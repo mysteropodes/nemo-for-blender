@@ -65,6 +65,7 @@ def ec(img, n):
     q = OUT + "/px.png"; bpy.ops.screen.screenshot(filepath=q); im = bpy.data.images.load(q, check_existing=False); w, h = im.size
     g = G("VIEW_3D", "WINDOW"); f = viewer.frame(bpy.context, g, A("VIEW_3D").spaces.active.region_3d); px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im)
     return px.reshape(h, w, 4)[int(g.y + f[1]) + 2:int(g.y + f[3]) - 2, int(g.x + f[0]) + 60:int(g.x + f[2]) - 2, :3]
+def cadre_vu(): g = G("VIEW_3D", "WINDOW"); return [round(v) for v in viewer.frame(bpy.context, g, A("VIEW_3D").spaces.active.region_3d)], (g.x, g.y, g.width, g.height), (W().width, W().height)
 def teintes():
     p = ec(0, 0); r, v, b = p[..., 0], p[..., 1], p[..., 2]
     return int(((r > .35) & (v < .25) & (b < .25)).sum()), int(((b > .35) & (r < .25)).sum()), int(((r > .6) & (v > .6) & (b > .6)).sum())
@@ -119,7 +120,7 @@ else:
     def vt(k):
         with vue(): bpy.ops.nemo_kit.tool(tool=k)
     def nb(f): return len(next(q for q in D().data.layers[0].frames if q.frame_number == f).drawing.strokes)
-    def oignon(): B["t"] = teintes(); ok("avant en rouge, après en bleu", B["t"][0] > 200 and B["t"][1] > 200, B["t"])
+    def oignon(): B["t"] = teintes(); ok("avant en rouge, après en bleu", B["t"][0] > 200 and B["t"][1] > 200, (B["t"], cadre_vu()))
     def ferme():
         x = D().data.layers[0].frames.new(20); x.drawing.add_strokes([5]); s = x.drawing.strokes[-1]; s.cyclic = True
         for p, q in zip(s.points, ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))): p.position = (*q, 0); p.radius = .05; p.opacity = 1
@@ -130,7 +131,7 @@ else:
      ferme, rien, outil("BUCKET"), rien, rien, lambda: ok("pot de peinture choisi", tools.current(bpy.context) == "BUCKET" or tools.current, bpy.context.mode), geste(lambda: (lambda g: tire(g.x + g.width / 2, g.y + g.height / 2, 0))(G("VIEW_3D", "WINDOW"))), rien, rien, rien, lambda: ok("le pot remplit", nb(20) >= 2, nb(20)), shot("pot"),
      outil("G_BOX"), rien, a(24), rien, dessine(-20), lambda: touche("RET"), rien, rien, lambda: ok("rectangle dessiné", 24 in L() and nb(24) >= 1, K()), shot("rect"),
      outil("STROKES"), rien, lambda: ok("choisir des traits", bpy.context.mode == "EDIT_GREASE_PENCIL"), outil("SELECT"), rien, a(4), rien, shot("fin2d"),
-     lambda: clic(XB[0], W().height - 13), rien, rien, rien, lambda: ok("bouton Motion : retour", not S().ak_2d and not S().ak_frames and D().modifiers[paint.MOD].show_viewport, (S().ak_2d, S().ak_frames)), rien, shot("after"), lambda: ok("sans pelure d'oignon", teintes()[0] < 50 and teintes()[2] > 100, teintes()),
+     lambda: clic(XB[0], W().height - 13), rien, rien, rien, lambda: ok("bouton Motion : retour", not S().ak_2d and not S().ak_frames and D().modifiers[paint.MOD].show_viewport, (S().ak_2d, S().ak_frames)), rien, shot("after"), lambda: ok("sans pelure d'oignon", teintes()[0] < 50 and teintes()[2] > 100, (teintes(), cadre_vu())),
      lambda: ev(900, 900), rien, lambda: ev(XB[1], W().height - 13), rien, lambda: clic(XB[1], W().height - 13), rien, rien, rien, lambda: ok("bouton Animation 2D", S().ak_2d), shot("retour"),
      lambda: (setattr(S().render, "resolution_percentage", 25), S().frame_set(4), setattr(S().render, "filepath", OUT + "/rendu.png"), bpy.ops.render.render(write_still=True)), lambda: rendu()]
     def rendu():

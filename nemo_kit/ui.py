@@ -77,8 +77,10 @@ class AK_PT_selected(_P):
                 r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = path
             link = (lambda r: r.prop(o, "ak_scale_free", text="", icon="UNLINKED" if o.ak_scale_free else "LINKED", emboss=False, invert_checkbox=True)) if path == "scale" else None
             v = panes.line(c, label, watch, link)
+            tall = path == "location" and len(fields) == 3      # à trois côte à côte, un nombre de trois chiffres perd le dernier
+            v = v.column(align=True) if tall else v
             for f in fields:
-                v.prop(o, f, text="")
+                v.prop(o, f, text=f[-1].upper() if tall else "")
         if o.get("ak_son"):
             line("Niveau (dB)", sound.PATH, ("ak_niveau",))
         if in_comp(context.scene) and not sound.pure(o):

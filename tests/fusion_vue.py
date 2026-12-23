@@ -26,6 +26,10 @@ def debut():
     t = ajoute("TEXT"); t.name = "Dessus"; t.location = (1.5, 1.2, 0)
 def cadre():
     with vue(): viewer.set_percent(bpy.context, 100)
+def carte_finie():
+    """Attend la carte graphique en lisant un pixel. Sous OpenGL, l'image active peut être vide à cet instant : la mesure est alors moins juste, la vue n'y est pour rien"""
+    try: gpu.state.active_framebuffer_get().read_color(0, 0, 1, 1, 4, 0, "FLOAT")
+    except ValueError: pass
 def lisse():
     """Attend l'image aux bords lissés"""
     if not fusion.LIVE: return
@@ -51,6 +55,9 @@ def ecran_reel(n, x):
     a, r = A("VIEW_3D"), G("VIEW_3D", "WINDOW"); sp = a.spaces.active; ov = sp.overlay.show_overlays, sp.show_gizmo; sp.overlay.show_overlays = sp.show_gizmo = False; sel(None)
     lisse()
     with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=18)
+    for _ in range(2 if logiciel() else 0):                  # sans carte graphique, la première image arrive en retard
+        time.sleep(2); bpy.context.view_layer.update(); A("VIEW_3D").tag_redraw(); lisse()
+        with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=6)
     shot(n + "_ecran")()
     sp.overlay.show_overlays, sp.show_gizmo = ov
     i = bpy.data.images.load(D + n + "_ecran.png", check_existing=False); i.colorspace_settings.name = "Non-Color"; W_, H_ = i.size; p = np.empty(W_ * H_ * 4, np.float32); i.pixels.foreach_get(p); bpy.data.images.remove(i); p = p.reshape(H_, W_, 4)

@@ -344,6 +344,7 @@ class AK_MT_help(bpy.types.Menu):
     def draw(self, context):
         l = self.layout
         l.operator_context = "INVOKE_DEFAULT"
+        l.operator("nemo_kit.docs", text="Aide en ligne", icon="HELP")
         l.operator("nemo_kit.find", text="Rechercher une commande…", icon="VIEWZOOM")
         cmd(l, "nemo_kit.help_keys", "Raccourcis de la timeline", tl=True)
         l.separator()

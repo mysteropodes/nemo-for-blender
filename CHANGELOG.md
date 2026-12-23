@@ -1,11 +1,11 @@
 # Changelog
 
-## [0.8.0] - 2026-12-23, for Mac, Windows and Linux
+## [0.8.0] - 2026-12-23, for Mac and Windows
 
-One file for the three systems. Needs Blender 5.2 or later, and nothing else.
+One file for the two systems; Linux is being tested and comes next. Needs Blender 5.2 or later, and nothing else.
 
 **New**
-- **Windows and Linux.** Expressions and scripts run there too, and `Ctrl` stands in for `Cmd`, in the shortcuts and in every text.
+- **Windows.** Expressions and scripts run there too, and `Ctrl` stands in for `Cmd`, in the shortcuts and in every text.
 - **Comps inside comps.** Drag a comp from the Project panel into another one. It opens in the timeline like a folder, or on its own, and its original follows every change made in either place. It has its own start time, and is cropped to its frame.
 - **Export to SVG**: the current frame, the selected layers, an image sequence, or straight to the clipboard. What SVG cannot draw is exported as a picture, and the export says so.
 - **22 effects**: Transform, Warp (15 styles), Mirror, Bend, Kaleidoscope, Black and White, Vibrance, gradient, iris, blocks and cards wipes, lightning, lens flare, hatching, cartoon, light rays and more. You also find them under the names you know.
@@ -14,12 +14,14 @@ One file for the three systems. Needs Blender 5.2 or later, and nothing else.
 - In the timeline, Transform, Effects and each effect fold and unfold.
 - **2D drawing**: a floating bar with perspective, symmetry, a curved ruler, predictive strokes, a shadow, a grid and a view filter. It also draws on several frames at once.
 - **In-betweens**: a new engine pairs the lines by how they touch each other. Colour follows the lines, and a line with no match is drawn in instead of fading.
+- **Online help**, in English and French, from the Help menu: getting started, timeline, effects, expressions, shortcuts.
 - Without Nemo Kit, blending modes now show in the view of plain Blender: close to the real ones, and exact once you allow the file to run its scripts.
 
 **Fixed**
 - With Blender in English, the Glow effect had no intensity. Projects saved with 0.7.0 are repaired when you open them.
 - The selection frame follows a layer that moves through its keys, a parent or an expression.
 - The Overlay blending mode has its right name in English.
+- The position of a 3D layer is no longer cut off in the Properties panel.
 
 **Known limits**
 - In a comp placed in another, the camera, the lights and the background of the original are not carried over, and hand-drawn strokes are not cropped. At partial opacity, its overlapping layers show through each other.

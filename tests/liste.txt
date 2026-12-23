@@ -254,3 +254,5 @@ l t_guides2d
 f flot_barre
 f flot_traits
 l t_sans_kit_retour
+f diag_rendus
+f aide_ecran

@@ -71,11 +71,11 @@ def mesure():
         t = time.perf_counter()
         for _i in range(5): bpy.ops.wm.redraw_timer(type="DRAW", iterations=1)
         R["d"] = (time.perf_counter() - t) / 5 * 1000
-    ok("600 cles : dessin", R["d"] < 60, f"{R['d']:.0f} ms")
+    vite("600 cles : dessin", R["d"] < 60, f"{R['d']:.0f} ms")
     S().ak_graph_kind = "SPEED"
     with dope():
         t = time.perf_counter(); bpy.ops.wm.redraw_timer(type="DRAW", iterations=1); d = (time.perf_counter() - t) * 1000
-    ok("600 cles : vitesse", d < 120, f"{d:.0f} ms"); S().ak_graph_kind = "VALUE"
+    vite("600 cles : vitesse", d < 120, f"{d:.0f} ms"); S().ak_graph_kind = "VALUE"
 def glisse():
     with dope():
         t = time.perf_counter(); fc = T.curves_for(O("C"), "location")[0]; r = ge.read(fc)

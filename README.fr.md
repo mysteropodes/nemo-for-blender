@@ -4,13 +4,13 @@
 
 [![Nemo Kit en deux minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
 
-**[▶ Voir le film, avec le son (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)**
+**[▶ Voir le film, avec le son (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Aide](https://mysteropodes.github.io/nemo-for-blender/fr/)**
 
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
 Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.0).
 
-> **La version 0.8.0 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
+> **La version 0.8.0 est sortie pour Mac et Windows** : [la télécharger](../../releases/latest). Linux est en test et arrive ensuite · [Ce qui change](CHANGELOG.md) (en anglais)
 
 ## Pour qui
 
@@ -20,7 +20,7 @@ Cette extension ajoute un onglet **Motion**. Une compo est une scène de Blender
 
 ## Installer
 
-Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce Apple, sous Windows ou sous Linux.
+Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce Apple ou sous Windows. Linux arrive ensuite.
 
 **[Le guide pas à pas, pour qui n'a jamais ouvert Blender →](docs/INSTALL.fr.md)**
 

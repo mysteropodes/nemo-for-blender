@@ -47,7 +47,7 @@ def cout():
     temps(); L = {True: [], False: []}
     for _ in range(4):
         for avec in (False, True): (cage._moved in H) != avec and (H.append if avec else H.remove)(cage._moved); L[avec].append(temps())
-    a, b = min(L[False]), min(L[True]); ok("coût par image, à la main", b - a < 2, f"{n} calques choisis : {a:.2f} ms sans, {b:.2f} ms avec")
+    a, b = min(L[False]), min(L[True]); vite("coût par image, à la main", b - a < 2, f"{n} calques choisis : {a:.2f} ms sans, {b:.2f} ms avec")
 def pendant():
     n = 2000; t = time.perf_counter(); [cage._moved() for _ in range(n)]; t = (time.perf_counter() - t) / n * 1e6; ok("coût pendant la lecture", t < 60 and any(w.screen.is_animation_playing for w in C.window_manager.windows), f"{t:.1f} millionièmes de seconde par image")
 pas(cout, joue, rien, pendant, joue)

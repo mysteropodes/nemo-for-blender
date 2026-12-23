@@ -36,10 +36,15 @@ def fil_tient():
     x0, y0, x1, y1 = T.whip; ok("le départ du fil reste sur sa ligne", abs(C().y + y0 - ligne(R["un"])[1]) < 2, (y0, ligne(R["un"])[1] - C().y)); ok("ce calque n'est plus à l'écran", R["un"] not in vue_liste())
 def vise():
     v = vue_liste(); R["cible"] = v[len(v) // 2]; R["m"] = px(), ligne(R["cible"])[1]; ev(*R["m"])
+def en_bas(v):
+    """Au ralenti, la liste est déjà au bout avant le premier relevé : descendre encore ne change rien"""
+    r = G("DOPESHEET_EDITOR", "CHANNELS")
+    with bpy.context.temp_override(window=W(), area=A("DOPESHEET_EDITOR"), region=r): T.scroll(bpy.context, r, v + 50)
+    d, S().ak_defile = S().ak_defile, v; return d == v
 def relie(): o = O(R["un"]); ok("parent = le calque visé, caché au départ", o.parent == O(R["cible"]) and ordre().index(R["cible"]) > R["n"], (o.parent and o.parent.name, R["cible"], R["n"]))
 P = os.environ.get("PART", "1"); Q = [debut, rien, rien, lambda: R.update(un=premier(), n=len(vue_liste())), lambda: ok("il y a plus de calques que de place", len(vue_liste()) < N - 8, len(vue_liste()))]
 if P == "1": Q += [*appui(px, y_de(0)), va(px, milieu), rien, defile("au milieu, rien ne défile", lambda v: v == 0), va(px, bas), *attend, defile("fil tiré en bas : la liste descend", lambda v: v > 40), shot("fil"), garde("d"), *attend,
-     lambda: ok("elle continue, souris immobile", S().ak_defile > R["d"], (R["d"], S().ak_defile)), fil_tient, va(px, milieu), garde("d"), rien, rien, rien, lambda: ok("elle s'arrête quand on revient au milieu", S().ak_defile == R["d"], (R["d"], S().ak_defile)),
+     lambda: ok("elle continue, souris immobile", S().ak_defile > R["d"] or en_bas(R["d"]), (R["d"], S().ak_defile)), fil_tient, va(px, milieu), garde("d"), rien, rien, rien, lambda: ok("elle s'arrête quand on revient au milieu", S().ak_defile == R["d"], (R["d"], S().ak_defile)),
      vise, rien, lache, rien, rien, relie, lambda: ok("plus de fil à l'écran", T.whip is None)]
 # --- puis vers le haut, fil lâché hors de la liste
 if P == "2": Q += [lambda: S().__setattr__("ak_defile", 300), rien, lambda: R.update(un=vue_liste()[3]), *appui(px, lambda: ligne(R["un"])[1]), va(px, milieu), va(px, haut), *attend, defile("fil tiré en haut : la liste remonte", lambda v: v < 290), *attend, *attend, *attend, *attend,

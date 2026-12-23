@@ -4,13 +4,13 @@
 
 [![Nemo Kit in two minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
 
-**[▶ Watch the film, with sound (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)**
+**[▶ Watch the film, with sound (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Help](https://mysteropodes.github.io/nemo-for-blender/)**
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
 In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.0).
 
-> **Version 0.8.0 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
+> **Version 0.8.0 is out for Mac and Windows**: [download it](../../releases/latest). Linux is being tested and comes next · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -20,7 +20,7 @@ This extension adds a **Motion** tab. A comp is a Blender scene, a layer is a Bl
 
 ## Install
 
-You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon, Windows or Linux.
+You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon or on Windows. Linux comes next.
 
 **[Step-by-step guide, for people who have never used Blender →](docs/INSTALL.md)**
 

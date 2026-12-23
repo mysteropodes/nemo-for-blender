@@ -4,7 +4,7 @@
 
 No experience with Blender needed. Do the steps in order.
 
-> **Version 0.8.0 is for Macs with Apple silicon, Windows and Linux.** The same file works on all three.
+> **Version 0.8.0 is for Macs with Apple silicon and Windows.** The same file works on both. Linux is being tested and comes next.
 
 > **Already use Blender?** Your own workspaces and projects stay. You can [go back](#uninstall-and-get-the-old-blender-back).
 
@@ -18,14 +18,14 @@ No experience with Blender needed. Do the steps in order.
 
 | File | Where |
 |---|---|
-| `nemo_kit-0.8.0.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.8.0-mac-windows.zip` | the [Releases page](../../../releases) of this repository |
 | Kease for Blender (optional) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Do not unzip** the add-on files. On a Mac, Safari may unzip them by itself: turn off *Safari › Settings › General › Open "safe" files after downloading*, and download again.
 
 ## 3. Install Nemo Kit
 
-1. Open Blender, and drag `nemo_kit-0.8.0.zip` from the Finder (or the Explorer) onto the Blender window.
+1. Open Blender, and drag `nemo_kit-0.8.0-mac-windows.zip` from the Finder (or the Explorer) onto the Blender window.
 2. A small window opens. Keep **User Default** and **Enable Add-on** as they are, and click **OK**.
 
 ![Dropping the zip on Blender](media/install-02-drop-zip.png)

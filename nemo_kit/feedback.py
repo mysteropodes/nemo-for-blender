@@ -8,9 +8,10 @@ import urllib.parse
 import urllib.request
 import bpy
 from bpy.props import BoolProperty, EnumProperty, PointerProperty, StringProperty
-from . import actions, updates
+from . import actions, langue, updates
 
 PAGE = "https://github.com/{}/nemo-for-blender/issues"
+DOCS = "https://{}.github.io/nemo-for-blender/"           # l'aide en ligne : l'anglais à la racine, le français dans fr/
 RELAY = "https://nemo-feedback.mysteropodes-auth.workers.dev/issue"  # le relais garde la clé GitHub : le kit n'en contient aucune
 LABEL = {"BUG": "bug", "IDEA": "idée", "OTHER": "avis"}
 LONG = 6000                                                         # au-delà, certains navigateurs coupent l'adresse
@@ -265,6 +266,20 @@ class AK_OT_feedback_list(bpy.types.Operator):
         return bpy.ops.wm.url_open(url=PAGE.format(updates.OWNER))
 
 
+def docs():
+    return DOCS.format(updates.OWNER) + ("" if langue.EN else "fr/")
+
+
+class AK_OT_docs(bpy.types.Operator):
+    "Ouvrir l'aide de Nemo Kit dans le navigateur : premiers pas, timeline, effets, expressions, raccourcis"
+    bl_idname = "nemo_kit.docs"
+    bl_label = "Aide en ligne"
+    bl_options = {"INTERNAL"}
+
+    def execute(self, context):
+        return bpy.ops.wm.url_open(url=docs())
+
+
 def button(l):
     """Dans la barre du haut, seulement pendant un enregistrement"""
     if actions.S["on"]:
@@ -273,7 +288,7 @@ def button(l):
         r.operator("nemo_kit.record", text="Arrêter l'enregistrement", icon="SNAP_FACE")
 
 
-CLASSES = (AK_Feedback, AK_OT_feedback, AK_OT_record, AK_OT_feedback_list)
+CLASSES = (AK_Feedback, AK_OT_feedback, AK_OT_record, AK_OT_feedback_list, AK_OT_docs)
 
 
 def register():

@@ -9,10 +9,10 @@ from .style import ACCENT_HI, DIM, FAINT, rgb
 from .units import T
 
 FILE = "colonnes.json"
-OUT = "Out" if langue.EN else "Sortie"                  # ailleurs, « Sortie » est celle du rendu
+IN, OUT = ("In", "Out") if langue.EN else ("Entrée", "Sortie")      # ailleurs, « Entrée » est la touche et « Sortie » celle du rendu
 COLS = [("NUM", "Numéro"), ("LABEL", "Étiquette"), ("SHY", "Timide"), ("OPTIONS", "Options fx, flou, 3D"), ("MODE", "Mode"), ("MATTE", "Cache"), ("PARENT", "Parent et lien"),
-        ("IN", "Entrée"), ("OUT", OUT), ("DUR", "Durée"), ("STRETCH", "Étirement")]
-TITLE = {"IN": "Entrée", "OUT": OUT, "DUR": "Durée", "STRETCH": "Étirement"}
+        ("IN", IN), ("OUT", OUT), ("DUR", "Durée"), ("STRETCH", "Étirement")]
+TITLE = {"IN": IN, "OUT": OUT, "DUR": "Durée", "STRETCH": "Étirement"}
 TIMES = tuple(TITLE)
 PANES = (("OPTIONS",), ("MODE", "MATTE"), TIMES)        # les trois volets d'After, et leurs boutons en bas à gauche
 SHY = 18                                                # largeur de la colonne du fantôme

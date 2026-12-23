@@ -119,7 +119,7 @@ if quoi == "vitesse":
         compo(1920, 1080, W); random.seed(1); base = [r("base%d" % i, 0, 0, forme=f, e=.1, c=(random.random(), random.random(), random.random())) for i, f in enumerate(("RECT", "ELLIPSE", "TEXT"))]; eff(base[0], "stroke", largeur=20)
         if genre == "effets": eff(base[1], "turb", quantite=60); eff(base[2], "shadow", lissage=20)
         for i in range(297): o = base[i % 3].copy(); o.data = o.data.copy(); sc.collection.objects.link(o); o.location = (random.uniform(-9, 9), random.uniform(-5, 5), 0); o.name = "Calque %03d" % i
-        C.view_layer.update(); t0 = time.time(); t, e = svg("trois_cents_" + genre); dt = time.time() - t0; ok(f"300 calques ({genre})", e.count == 300 and dt < (3 if genre == "simple" else 30), f"{dt:.2f} s, {len(t) // 1000} Ko")
+        C.view_layer.update(); t0 = time.time(); t, e = svg("trois_cents_" + genre); dt = time.time() - t0; ok(f"300 calques ({genre}) : tous là", e.count == 300, e.count); vite(f"300 calques ({genre})", dt < (3 if genre == "simple" else 30), f"{dt:.2f} s, {len(t) // 1000} Ko")
 print("FIN")
 if quoi == "effets_08":                                   # arrivés avec la 0.8 : du vecteur quand une forme peut le dire, une image sinon
     compo(480, 270, W); r("arc", -180, 60, "warp", force=60); r("drapeau", -60, 60, "warp", style=7, force=60); r("courbé", 60, 60, "bend", force=90); r("cercle", 180, 60, "polar", e=.12); r("gris", -180, -60, "bw"); r("vif", -60, -60, "vib", vib=100); r("remplacé", 60, -60, "swap", c1=(.1, .4, .9, 1), c2=(1, .3, 0, 1)); r("anneau", 180, -60, "warp", "ELLIPSE", style=14, force=80)

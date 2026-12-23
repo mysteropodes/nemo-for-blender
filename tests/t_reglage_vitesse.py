@@ -18,7 +18,7 @@ def met(n, sous):
     if sous: t = ajoute("TEXT"); t.name = "Haut"
     S().frame_set(1); W().view_layer.update(); lisse(); C["t"], C["n"] = [], (n, "sous un calque" if sous else "tout en haut"); ok(f"{C['n']}", len(fusion.cuts(S())) == (n if sous else 0)); joue()
 def mesure(*a, vieux=fusion._compose):
-    t = time.perf_counter(); yield from vieux(*a); gpu.state.active_framebuffer_get().read_color(0, 0, 1, 1, 4, 0, "FLOAT"); C["t"].append(time.perf_counter() - t)
+    t = time.perf_counter(); yield from vieux(*a); carte_finie(); C["t"].append(time.perf_counter() - t)
 fusion._compose = mesure
 def fin():
     d = time.time() - nb[1]; print("INFO", *C["n"], ":", round(nb[0] / d, 1), "images par seconde ; image composée", round(sorted(C["t"])[len(C["t"]) // 2] * 1000 if C["t"] else 0, 1), "ms")

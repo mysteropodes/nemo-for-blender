@@ -16,10 +16,12 @@ def eff(o, k, **q):
     for a, v in q.items(): fx.set_param(o, i, next(p for p in fx.FX[k][3] if p[0] in (a, langue.dico()['py'].get(a) if langue.EN else a)), v)
     C.view_layer.update(); return i
 def chrome(svg, png, w, h):
-    P = tempfile.mkdtemp(prefix="svgx_")
-    try: subprocess.run([CHROME, "--headless=new", "--user-data-dir=" + P, "--no-first-run", "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1", "--force-color-profile=srgb", f"--window-size={w},{h}", "--screenshot=" + png, "file://" + svg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=40)
+    """→ ce que Chrome dit s'il n'a pas dessiné. Sous Linux, sans son bac à sable : les machines d'essai le lui refusent, et la page est la nôtre"""
+    P = tempfile.mkdtemp(prefix="svgx_"); dit = "trop long"
+    a = [CHROME, "--headless=new", "--user-data-dir=" + P, "--no-first-run", "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1", "--force-color-profile=srgb", *(["--no-sandbox", "--disable-dev-shm-usage"] if sys.platform == "linux" else []), f"--window-size={w},{h}", "--screenshot=" + png, "file://" + svg]
+    try: r = subprocess.run(a, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=40); dit = f"code {r.returncode} " + r.stderr.decode("utf-8", "replace")[-300:].replace("\n", " / ")
     except subprocess.TimeoutExpired: pass
-    shutil.rmtree(P, ignore_errors=True)
+    shutil.rmtree(P, ignore_errors=True); return "" if os.path.exists(png) else dit
 def svg(nom, only=None, **q):
     with export_svg.Svg(C, only, **q) as e: t = e.build()
     open(os.path.join(D, nom + ".svg"), "w", encoding="utf-8").write(t); return t, e
@@ -33,7 +35,8 @@ def compare(nom, moyen=.6, gros=.0005, **q):
     sc.eevee.taa_render_samples = 32; rendu("svg/" + nom, f); t, e = svg(nom, **q)
     print("DIT", nom, export_svg.told(e.drawn, e.lost), len(t))
     if CHROME:
-        chrome(os.path.join(D, nom + ".svg"), os.path.join(D, nom + "_chrome.png"), w, h)
+        rate = chrome(os.path.join(D, nom + ".svg"), os.path.join(D, nom + "_chrome.png"), w, h)
+        if rate: print("A PART", nom, "| Chrome n'a pas dessiné, rien à comparer :", rate, flush=True); return t, e
         a, b = (pixels.read_png(os.path.join(D, nom + x + ".png"))[..., :3] * 255 for x in ("", "_chrome"))
         if a.shape != b.shape: ok(nom + " : superposé", False, (a.shape, b.shape)); return t, e
         brut = float(np.abs(a - b).mean()); d = np.maximum(loin(a, b), loin(b, a)); m, g = float(d.mean()), float((d > 24).mean())
