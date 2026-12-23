@@ -290,7 +290,7 @@ class AK_MT_columns(bpy.types.Menu):
 
     def draw(self, context):
         l, c = self.layout, None
-        for a in context.screen.areas:
+        for a in units.partout(context):
             if a.type == "DOPESHEET_EDITOR":
                 c = c or next((cols(r) for r in a.regions if r.type == "CHANNELS" and r.width > 8), None)
         names = dict(COLS)

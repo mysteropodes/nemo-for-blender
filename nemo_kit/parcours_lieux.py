@@ -175,8 +175,8 @@ def label(name, prop=None):
 def spot(name, x, prop=None, half=10):
     """Une case de la colonne de gauche : « EYE », « SOLO », « WATCH », « TWIRL »…"""
     w, _a, r, y0, y1 = row(name, prop)
-    u = T().px
-    return place(w, r, u(getattr(skin, x) - half), y0, u(getattr(skin, x) + half), y1)
+    u, x = T().px, getattr(tl_places, x, None) or getattr(skin, x)
+    return place(w, r, u(x - half), y0, u(x + half), y1)
 
 
 def column(name, k, wide):
@@ -333,7 +333,7 @@ _asked = {}                                             # onglet demandé : jusq
 def bring(tab, side):
     """Ouvre un volet : sa colonne entière si elle a été fermée, puis son onglet. Une colonne qui revient n'a ses onglets qu'après quelques dessins"""
     _asked[tab] = time.time() + 3
-    if side in ("L", "R") and not floating.state(side):
+    if side and not floating.state(side):
         bpy.ops.nemo_kit.pane(pane=side, do="DOCK")
     panes.show(bpy.context, tab)
 

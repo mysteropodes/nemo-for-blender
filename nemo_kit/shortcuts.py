@@ -3,9 +3,9 @@ import json
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anchor, fx, panes, pivot_place, trace
+from . import anchor, apercu_lecture, fx, panes, pivot_place, trace
 from .machine import CMD, MAC
-from .units import T, comp_view, in_comp, in_timeline
+from .units import T, comp_view, in_comp, in_timeline, voisine
 
 ALL = (CMD, "alt", "shift")
 CAM = [("nemo_kit.tool", k, (), {"tool": t}) for k, t in (("ONE", "ORBIT"), ("TWO", "PAN"), ("THREE", "DOLLY"))]
@@ -168,7 +168,7 @@ class AK_OT_number(bpy.types.Operator):
             return {"PASS_THROUGH"}
         so_far = typed[0] if now - typed[1] < .8 else ""
         if not so_far and self.n == 0:
-            return bpy.ops.screen.animation_play() and {"FINISHED"}
+            return apercu_lecture.joue(context) and {"FINISHED"}
         L = t.layers(context)
         num = so_far + str(self.n)
         if not 0 < int(num) <= len(L):
@@ -293,11 +293,11 @@ class AK_OT_in_view(bpy.types.Operator):
     args: StringProperty(default="{}")
 
     def invoke(self, context, event):
-        a = next((a for a in context.screen.areas if a.type == "VIEW_3D"), None)
+        a = voisine(context, "VIEW_3D")
         if not in_timeline(context) or not a:
             return {"PASS_THROUGH"}
         mod, name = self.op.split(".")
-        with context.temp_override(area=a, region=next(r for r in a.regions if r.type == "WINDOW")):
+        with context.temp_override(**a):
             try:
                 getattr(getattr(bpy.ops, mod), name)("INVOKE_DEFAULT", **json.loads(self.args))
             except RuntimeError as e:

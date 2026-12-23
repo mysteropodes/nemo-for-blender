@@ -38,6 +38,31 @@ def at_space(ws):
     return ws is not None and ws == space()
 
 
+def partout(context):
+    """Les zones de toutes les fenêtres : la compo et la timeline peuvent être dans deux fenêtres différentes"""
+    w, L = context.window, list(context.window_manager.windows)
+    return [a for q in sorted(L, key=lambda q: q != w) for a in q.screen.areas]
+
+
+def voisine(context, genre, bon=None):
+    """La compo (« VIEW_3D ») ou la timeline (« DOPESHEET_EDITOR »), dans cette fenêtre ou dans une autre : de quoi y agir par temp_override, ou None"""
+    w, L = context.window, list(context.window_manager.windows)
+    for q in sorted(L, key=lambda q: q != w):
+        a = next((a for a in q.screen.areas if a.type == genre and (bon is None or bon(a))), None)
+        if a and (q == w or q.workspace == (w or L[0]).workspace):
+            return {"window": q, "screen": q.screen, "area": a, "region": next(r for r in a.regions if r.type == "WINDOW")}
+    return None
+
+
+def dans_la_compo(context, op):
+    """Rejoue une commande du kit dans la fenêtre où est la compo : c'est elle qui suivra la souris"""
+    vue = voisine(context, "VIEW_3D")
+    if vue is None:
+        return {"CANCELLED"}
+    with context.temp_override(**vue):
+        return getattr(bpy.ops.nemo_kit, op)("INVOKE_DEFAULT")
+
+
 ROT, OPA = "rotation_euler", '["ak_opacite"]'
 
 

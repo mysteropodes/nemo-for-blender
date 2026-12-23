@@ -1,10 +1,10 @@
 """Raccourcis d'After. Ceux de la timeline marchent aussi quand la souris est sur la compo, comme dans After."""
 import json
 import bpy
-from . import shortcuts, vue_tournee
+from . import shortcuts, touches_after, touches_base, touches_menus, touches_muettes, touches_volets, vue_tournee
 from .machine import CMD
 
-KEYS = [("nemo_kit.comp_new", "N", (CMD, "alt"), {}), ("nemo_kit.comp_settings", "K", (CMD,), {}),
+KEYS = [("nemo_kit.comp_new", "N", (CMD,), {}), ("nemo_kit.comp_new", "N", (CMD, "alt"), {}), ("nemo_kit.comp_settings", "K", (CMD,), {}),
         ("nemo_kit.add_layer", "Y", (CMD,), {"kind": "SOLID"}),
         ("nemo_kit.add_layer", "T", (CMD, "alt", "shift"), {"kind": "TEXT"}),
         ("nemo_kit.add_layer", "Y", (CMD, "alt", "shift"), {"kind": "NULL"}),
@@ -24,9 +24,9 @@ GOTO = [("nemo_kit.goto", "I", (), {"out": False}), ("nemo_kit.goto", "O", (), {
 VIEW = [("nemo_kit.tool", "V", (), {"tool": "SELECT"}), ("nemo_kit.tool", "W", (), {"tool": "ROTATE"}), ("nemo_kit.tool", "Y", (), {"tool": "ANCHOR"}),
         ("nemo_kit.tool", "G", (), {"tool": "G"}), ("nemo_kit.tool", "G", ("shift",), {"tool": "POINTS"}), ("nemo_kit.tool", "Q", (), {"tool": "Q"}), ("nemo_kit.tool", "C", (), {"tool": "C"}), ("nemo_kit.tool", "H", (), {"tool": "H"}),
         ("nemo_kit.tool", "Z", (), {"tool": "ZOOM"}), ("nemo_kit.tool", "T", (CMD,), {"tool": "TEXT"}), ("nemo_kit.tool", "B", (CMD,), {"tool": "B"}),
-        ("nemo_kit.tool", "W", ("alt",), {"tool": "ROTO"}), ("nemo_kit.tool", "P", (CMD,), {"tool": "P"}), ("nemo_kit.comp_new", "N", (CMD,), {}),
+        ("nemo_kit.tool", "W", ("alt",), {"tool": "ROTO"}), ("nemo_kit.tool", "P", (CMD,), {"tool": "P"}),
         ("nemo_kit.comp_nav", "COMMA", (), {"action": "OUT"}), ("nemo_kit.comp_nav", "PERIOD", (), {"action": "IN"}),
-        ("nemo_kit.comp_nav", "SLASH", ("shift",), {"action": "FIT"}), ("screen.animation_play", "NUMPAD_0", (), {}),
+        ("nemo_kit.comp_nav", "SLASH", (), {"action": "FULL"}), ("nemo_kit.comp_nav", "SLASH", ("shift",), {"action": "FIT"}), ("nemo_kit.comp_nav", "SLASH", ("alt",), {"action": "FIT100"}), ("nemo_kit.apercu_joue", "NUMPAD_0", (), {}),
         ("object.select_all", "A", (CMD,), {"action": "SELECT"}), ("object.select_all", "A", (CMD, "shift"), {"action": "DESELECT"}),
         *[("nemo_kit.nudge", k, m, {"x": x * n, "y": y * n}) for k, x, y in (("LEFT_ARROW", -1, 0), ("RIGHT_ARROW", 1, 0), ("UP_ARROW", 0, -1), ("DOWN_ARROW", 0, 1))
           for m, n in (((), 1), (("shift",), 10))], *STEP, *GOTO]
@@ -44,7 +44,7 @@ KEYED = [("nemo_kit.ease", "F9", (), {"mode": "BOTH"}), ("nemo_kit.ease", "F9", 
          *[("nemo_kit.keys_nudge", k + "_ARROW", ("alt",) + m, {"frames": d * n}) for k, d in (("LEFT", -1), ("RIGHT", 1)) for m, n in (((), 1), (("shift",), 10))]]
 GRAPH = ("nemo_kit.graph_switch", "F3", ("shift",), {})
 # La timeline et sa liste seulement, et la compo par relais
-LIST = [GRAPH, ("nemo_kit.work_area", "B", (), {"side": "START"}), ("nemo_kit.work_area", "N", (), {"side": "END"}), ("nemo_kit.help_keys", "SLASH", ("shift",), {}), ("nemo_kit.marker", "NUMPAD_ASTERIX", (), {}),
+LIST = [GRAPH, ("nemo_kit.work_area", "B", (), {"side": "START"}), ("nemo_kit.work_area", "N", (), {"side": "END"}), ("nemo_kit.help_keys", "F1", (), {}), ("nemo_kit.marker", "NUMPAD_ASTERIX", (), {}),
         ("nemo_kit.keys_menu", "K", (CMD, "alt"), {}), ("nemo_kit.keys_kind", "H", (CMD, "alt"), {"kind": "TOGGLE_HOLD"}), ("nemo_kit.layer_rename", "RET", (), {}), ("nemo_kit.erase", "DEL", (), {}), ("nemo_kit.erase", "BACK_SPACE", (), {}),
         *[("nemo_kit.reveal", k, m, {"prop": k, "extend": bool(m)}) for k in "PSRT" for m in ((), ("shift",))]]
 ALL = [("nemo_kit.layers_all", "A", (CMD,), {"deselect": False}), ("nemo_kit.layers_all", "A", (CMD, "shift"), {"deselect": True}), ("nemo_kit.tl_escape", "ESC", (), {})]
@@ -52,14 +52,11 @@ _items = []
 
 
 def _add(km, op, key, mods=(), props=None, value="PRESS", **k):
-    i = km.keymap_items.new(op, key, value, **{m: True for m in mods}, **k)
-    for n, v in (props or {}).items():
-        setattr(i.properties, n, v)
-    _items.append((km, i))
+    touches_base.add(_items, km, op, key, mods, props, value, **k)
 
 
 def _via(km, op, key, mods, props, tl=False):
-    _add(km, "nemo_kit.key", key, mods, {"op": op, "args": json.dumps(props), "tl": tl})
+    touches_base.via(_items, km, op, key, mods, props, tl)
 
 
 def refresh():
@@ -68,13 +65,8 @@ def refresh():
     register()
 
 
-def register():
-    kc = bpy.context.window_manager.keyconfigs.addon
-    if not kc:
-        return
-    view = kc.keymaps.new(name="Object Mode", space_type="EMPTY")
-    dope, chan = kc.keymaps.new(name="Dopesheet", space_type="DOPESHEET_EDITOR"), kc.keymaps.new(name="Animation Channels", space_type="EMPTY")
-    after = shortcuts.wanted()                          # l'option « Raccourcis After Effects »
+def _timeline(kc, view, dope, chan, after):
+    """La timeline, sa liste, l'éditeur de courbes, puis les commandes de calque communes à la vue"""
     for km in (dope, chan):                             # d'abord la timeline : Blender donne la priorité au dernier inscrit, les touches du kit passent donc devant
         for k in KEYED + LIST + ALL if after else [k for k in LIST if k[0] == "nemo_kit.erase"]:
             _add(km, *k)
@@ -101,6 +93,10 @@ def register():
                 _add(nla, *k)
         for k in ("DEL", "BACK_SPACE"):
             _add(nla, "nemo_kit.fx_drop", k)
+
+
+def _outils(kc, view, dope, chan, after):
+    """Double-clic, rendu, et de quoi passer d'un outil à l'autre depuis la plume et la peinture"""
     _add(view, "nemo_kit.edit_text", "LEFTMOUSE", value="DOUBLE_CLICK")
     _add(view, "nemo_kit.fx_forget", "LEFTMOUSE", any=True)
     _add(kc.keymaps.new(name="Font", space_type="EMPTY"), "nemo_kit.edit_text", "ESC", props={"leave": True})
@@ -129,6 +125,10 @@ def register():
             _add(km, "nemo_kit.bucket", "LEFTMOUSE", ("alt",))
         if name == "Image Paint":
             _add(km, "view3d.cursor3d", "LEFTMOUSE", ("alt",))
+
+
+def _vue(kc, view, dope, chan, after):
+    """Naviguer dans la compo, dans tous les modes"""
     for name in ("Object Mode", "Curve", "Font", "Grease Pencil Draw Mode", "Grease Pencil Edit Mode", "Image Paint"):
         km = kc.keymaps.new(name=name, space_type="EMPTY")
         _add(km, "nemo_kit.comp_nav", "TRACKPADPAN", props={"action": "ZOOM"}, value="ANY")
@@ -138,8 +138,14 @@ def register():
             for v in ("PRESS", "DOUBLE_CLICK"):
                 _add(km, "nemo_kit.canvas_turn", "LEFTMOUSE", value=v, alt=True, shift=-1)
             _add(km, "nemo_kit.canvas_turn", "MOUSEROTATE", value="ANY", any=True)
+
+
+def _souris(kc, view, dope, chan, after):
+    """La souris dans la timeline"""
     rule = kc.keymaps.new(name="Time Scrub", space_type="EMPTY")
     _add(rule, "nemo_kit.tl_gesture", "LEFTMOUSE", ("alt",))
+    for m in ((), ("shift",)):
+        _add(rule, "nemo_kit.head", "LEFTMOUSE", m)
     for v in ("PRESS", "DOUBLE_CLICK"):
         _add(dope, "nemo_kit.tl_gesture", "LEFTMOUSE", value=v, any=True)
     _add(dope, "nemo_kit.tl_hover", "MOUSEMOVE", value="ANY", any=True)
@@ -164,6 +170,10 @@ def register():
     _add(flat, "nemo_kit.graph", "MIDDLEMOUSE")
     for w, d in (("WHEELUPMOUSE", -1), ("WHEELDOWNMOUSE", 1)):
         _add(flat, "nemo_kit.tl_scroll", w, props={"wheel": d}, any=True)
+
+
+def _relais(kc, view, dope, chan, after):
+    """La souris est sur la compo : la timeline répond quand même"""
     if after:
         for k in KEYED + LIST:                          # la souris est sur la compo : la timeline répond quand même
             _via(view, *k, True)
@@ -174,6 +184,10 @@ def register():
         for k in shortcuts.TL:
             for km in (view, dope, chan):
                 _via(km, *k, True) if km == view else _add(km, *k)
+
+
+def _dossiers_et_cases(kc, view, dope, chan, after):
+    """Dossier choisi, puis touches du dessin image par image"""
     for km in (view, dope, chan):                       # un dossier choisi : Entrée le renomme, Suppr l'efface
         for k in ("RET", "NUMPAD_ENTER") if after else ():
             _add(km, "nemo_kit.folder_key", k, props={"do": "RENAME"})
@@ -196,10 +210,32 @@ def register():
         _add(km, "nemo_kit.flip", "F")
 
 
+def _muettes(kc, view, dope, chan, after):
+    """D'abord : ce que Blender ferait dans une compo et qu'After ne fait pas"""
+    if after:
+        touches_muettes.put(kc, _items)
+
+
+def _gestes(kc, view, dope, chan, after):
+    """Les gestes d'After qui ont leur table à part, prioritaires"""
+    touches_after.mouse(kc, _items)
+    if after:
+        touches_after.put(kc, _items)
+        time = KEYED + LIST + ALL + shortcuts.TL
+        touches_menus.put(kc, _items, KEYS + shortcuts.KEYS, time, VIEW)
+        touches_volets.put(kc, _items, time, KEYS + shortcuts.KEYS + VIEW)
+
+
+def register():
+    kc = bpy.context.window_manager.keyconfigs.addon
+    if not kc:
+        return
+    view = kc.keymaps.new(name="Object Mode", space_type="EMPTY")
+    dope, chan = kc.keymaps.new(name="Dopesheet", space_type="DOPESHEET_EDITOR"), kc.keymaps.new(name="Animation Channels", space_type="EMPTY")
+    after = shortcuts.wanted()                          # l'option « Raccourcis After Effects »
+    for f in (_muettes, _timeline, _outils, _vue, _souris, _relais, _dossiers_et_cases, _gestes):      # l'ordre compte : Blender donne la priorité au dernier inscrit
+        f(kc, view, dope, chan, after)
+
+
 def unregister():
-    for km, i in _items:
-        try:
-            km.keymap_items.remove(i)
-        except (ReferenceError, RuntimeError):
-            pass
-    _items.clear()
+    touches_base.clear(_items)

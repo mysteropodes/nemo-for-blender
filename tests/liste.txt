@@ -171,6 +171,16 @@ p t_effets_plus couleurs
 p t_effets_plus cles
 f outils_groupes
 f panneaux
+f fenetres
+f dispositions
+f vrais_gestes
+l dispo_arbre
+l dispo_donnees
+f dispo_vie
+f dispo_rude
+f detache
+f detache_vie
+f ecran2
 f rapides_ecran
 f reglages_ecran
 l t_remap_dossier
@@ -304,7 +314,48 @@ f parcours_bords_ecran 2
 f parcours_bords_ecran 3
 l t_parcours
 l t_col_places
+l t_dispo_colonnes
 f col_bords
 f survol_liste
 f parents_bulle
 f caches_bulle
+f espace_main
+f vue_after
+f valeurs_choisies
+f temps_after
+f touches_muettes
+f outils_after
+f menus_touches
+f touches_volets
+f touches_after
+l t_apercu_memoire
+l t_apercu_son
+f apercu simple
+f apercu formes
+f apercu_lecture
+f apercu_gestes
+f apercu_medias
+f apercu_faux 1/8
+f apercu_faux 2/8
+f apercu_faux 3/8
+f apercu_faux 4/8
+f apercu_faux 5/8
+f apercu_faux 6/8
+f apercu_faux 7/8
+f apercu_faux 8/8
+f apercu_faux 1/8f
+f apercu_faux 2/8f
+f apercu_faux 3/8f
+f apercu_faux 4/8f
+f apercu_faux 5/8f
+f apercu_faux 6/8f
+f apercu_faux 7/8f
+f apercu_faux 8/8f
+f apercu_reglages 1/8
+f apercu_reglages 2/8
+f apercu_reglages 3/8
+f apercu_reglages 4/8
+f apercu_reglages 5/8
+f apercu_reglages 6/8
+f apercu_reglages 7/8
+f apercu_reglages 8/8

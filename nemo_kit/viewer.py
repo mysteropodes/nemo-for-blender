@@ -9,6 +9,7 @@ from gpu_extras.batch import batch_for_shader
 from . import blur, canvas, sound, units
 from .comp import PX, comp_camera, frame
 from .units import T, in_comp
+from .vue_prise import scaled
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
 RES = (("AUTO", "Automatique"), ("1", "Pleine"), ("2", "Demi"), ("4", "Quart"), ("8", "Un huitième"))
@@ -62,10 +63,8 @@ def percent(context, region=None, r3=None):
 
 def window(context):
     """(aire, région, région 3D) de la vue de la compo"""
-    for a in context.screen.areas:
-        if a.type == "VIEW_3D":
-            return a, next(r for r in a.regions if r.type == "WINDOW"), a.spaces.active.region_3d
-    return None, None, None
+    q = units.voisine(context, "VIEW_3D")
+    return (q["area"], q["region"], q["area"].spaces.active.region_3d) if q else (None, None, None)
 
 
 def _picture(c, keep=False):
@@ -170,8 +169,7 @@ def set_percent(context, pct):
     r3.update()
     now = percent(context, reg, r3)
     if now:
-        fac = (r3.view_camera_zoom / 50 + math.sqrt(2)) ** 2 / 4 * pct / now
-        r3.view_camera_zoom = max(-30, min(600, (math.sqrt(4 * fac) - math.sqrt(2)) * 50))
+        r3.view_camera_zoom = scaled(r3.view_camera_zoom, pct / now)
         r3.view_camera_offset = (0, 0)
         a.tag_redraw()
 
@@ -246,7 +244,7 @@ class AK_OT_viewer(bpy.types.Operator):
             a, reg, r3 = window(context)
             if canvas.straight(context, r3):            # Blender lit ce cadre dans la vue droite
                 self.report({"INFO"}, "La vue est remise droite pour tracer la zone")
-            with context.temp_override(area=a, region=reg):
+            with context.temp_override(**units.voisine(context, "VIEW_3D")):
                 return bpy.ops.view3d.render_border("INVOKE_DEFAULT") and {"FINISHED"}
         return self.execute(context)
 
@@ -256,7 +254,7 @@ class AK_OT_viewer(bpy.types.Operator):
         sp, cam = a.spaces.active, comp_camera(s)
         if self.do == "zoom":
             if v == "FIT":
-                with context.temp_override(area=a, region=_reg):
+                with context.temp_override(**units.voisine(context, "VIEW_3D")):
                     canvas.fit(context)
             else:
                 set_percent(context, float(v))

@@ -333,7 +333,8 @@ class AK_OT_anchor_drag(_Drag, bpy.types.Operator):
 
     def invoke(self, context, event):
         from .units import comp_view
-        from .tools import on_plane, under
+        from .tools import under
+        from .vue_prise import on_plane
         from .outil_actif import focus
         if not comp_view(context):
             return {"PASS_THROUGH"}
@@ -379,7 +380,7 @@ class AK_OT_snap(bpy.types.Operator):
     def execute(self, context):
         p = prefs()
         p.snapping = not p.snapping
-        for a in context.screen.areas if context.screen else ():
+        for a in units.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 

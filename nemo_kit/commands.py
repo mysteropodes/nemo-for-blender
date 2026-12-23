@@ -4,14 +4,12 @@ import bpy
 from bpy.props import BoolProperty, FloatProperty, StringProperty
 from . import curves, fx, multiparent, remap
 from .fx import rebuild
-from .units import T, comp_view, in_comp, in_timeline
+from .units import T, comp_view, in_comp, in_timeline, voisine
 
 
 def timeline_area(context):
-    for a in context.window.screen.areas:
-        if a.type == "DOPESHEET_EDITOR" and a.spaces.active.mode != "TIMELINE":
-            return a
-    return None
+    """De quoi agir dans la timeline, même détachée, ou None"""
+    return voisine(context, "DOPESHEET_EDITOR", lambda a: a.spaces.active.mode != "TIMELINE")
 
 
 DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
@@ -25,10 +23,11 @@ class AK_OT_key(bpy.types.Operator):
     op: StringProperty()
     args: StringProperty(default="{}")
     tl: BoolProperty(description="À exécuter dans la timeline")
-    menu: BoolProperty(default=False, options={"SKIP_SAVE"})
 
     def invoke(self, context, event):
-        if not (self.menu and in_comp(context.scene)) and not comp_view(context):
+        # venue d'un menu, la commande vaut partout ; venue d'une touche, dans la compo seulement. Pas de réglage pour les distinguer : Blender n'écrirait plus la touche dans le menu
+        menu = event.type == "LEFTMOUSE" or context.area is None or context.area.type not in {"VIEW_3D", "IMAGE_EDITOR"}
+        if not (menu and in_comp(context.scene)) and not comp_view(context):
             return {"PASS_THROUGH"}
         if self.op not in DIALOGS:
             return self.execute(context)
@@ -50,7 +49,7 @@ class AK_OT_key(bpy.types.Operator):
                 if a is None:
                     self.report({"INFO"}, "Ouvrir d'abord la timeline")
                     return {"CANCELLED"}
-                with context.temp_override(area=a, region=next(r for r in a.regions if r.type == "WINDOW")):
+                with context.temp_override(**a):
                     r = fn("INVOKE_DEFAULT", **json.loads(self.args))
             else:
                 r = fn("INVOKE_DEFAULT", **json.loads(self.args))

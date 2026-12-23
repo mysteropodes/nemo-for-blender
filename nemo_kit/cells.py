@@ -2,7 +2,7 @@
 Carré plein : un dessin. Carré vide : image clé vide. Bande teintée : dessin tenu. Petit trait en fin de bande : à glisser pour tenir plus ou moins longtemps."""
 import bpy
 from bpy.props import BoolProperty
-from . import anim2d, tl_appui, tween
+from . import anim2d, tl_appui, tween, units
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL2, TEXT, rgb
 from .units import T
 
@@ -305,7 +305,7 @@ class AK_OT_cells(bpy.types.Operator):
             if not span[1] <= sc.frame_current <= span[2]:
                 self.show(context, span[1])
         sc.frame_set(sc.frame_current)
-        for a in context.screen.areas:
+        for a in units.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 

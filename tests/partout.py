@@ -30,6 +30,8 @@ FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", 
 # Pas ici, et pourquoi : compté « à part » dans le bilan, jamais tu
 SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease2d": "module d'un autre auteur", "kease2d_ecran": "module d'un autre auteur", "kbar_ecran": "configuration de l'auteur", "scripts_ecran": "scripts d'After installés chez l'auteur",
         "scripts": "scripts d'After installés chez l'auteur", "scripts_tous": "scripts d'After installés chez l'auteur", "volets": "titres de fenêtres lus par macOS"}
+# Ces essais changent la disposition des volets, qui s'enregistre dans le profil : chacun a le sien, sinon l'essai d'à côté démarre avec la compo dans une autre fenêtre
+BOUGENT = {"volets", "panneaux", "fenetres", "dispositions", "vrais_gestes", "dispo_vie", "dispo_rude", "detache", "detache_vie", "ecran2", "vue_tournee_2d", "parcours_bords_ecran", "tenues"}
 FINI = "FIN DU SCRIPT"                                  # écrit par Blender après le script de l'essai
 VOULUES = {"avis"}                                      # provoque une erreur exprès, pour voir si l'enregistreur la note
 
@@ -100,8 +102,14 @@ def essai(q):
     tmp = os.path.join(OUT, "tmp", cle)                 # chacun le sien : deux Blenders à la fois écriraient le même fichier de plantage
     os.makedirs(tmp, exist_ok=True)
     env = {**BASE, "TMPDIR": tmp, "TEMP": tmp, "TMP": tmp, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "akg" else {"PARTIE": part} if part else {})}
+    seul = os.path.join(OUT, "iso_" + cle) if t[2:] in BOUGENT else ""
+    if seul:
+        shutil.copytree(ISO, seul, dirs_exist_ok=True, ignore=shutil.ignore_patterns("disposition.json*", "*.pyc*"))      # ce que l'autre Blender écrit peut-être en ce moment
+        env["BLENDER_USER_RESOURCES"] = seul
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
     c, s, d = blender([*args, "--python", os.path.join(ICI, t + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    if seul:
+        shutil.rmtree(seul, ignore_errors=True)
     for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
         for f in F:
             if re.search(r'[:*?"<>|]', f):

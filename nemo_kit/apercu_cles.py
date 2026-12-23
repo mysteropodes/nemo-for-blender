@@ -1,0 +1,271 @@
+"""L'aperçu en mémoire : la clé de chaque image. Deux images de même clé sont la même image ; un changement ne change que les clés des images qu'il touche, et l'annuler les rend.
+Dans le doute (Blender signale un changement que les fiches ne voient pas), la clé change : une image fausse est pire qu'une image à refaire."""
+import time
+import bpy
+import numpy as np
+from . import apercu_fiche, fusion_ordre, precomp, temps_lecture, tl_vue
+from .apercu_fiche import bref
+from .units import T, backstage, gesture, in_comp
+
+_fiches, _sales, _leves, _doutes = {}, set(), set(), {}
+_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "yeux": None}
+_carte = {}                                             # la dernière rendue : {"quoi": de quoi elle dépend, "cles": {image: clé}}
+
+
+def oublie():
+    """Autre projet, ou kit éteint : rien ne reste"""
+    for x in (_fiches, _sales, _leves, _doutes, _carte):
+        x.clear()
+    _etat.update(version=_etat["version"] + 1, tout=True, image=None, muet=0)       # un calcul coupé en plein milieu laisserait tout muet : plus aucun changement ne se verrait
+
+
+class muet:
+    """Pendant que l'aperçu change d'image pour lui-même, rien de ce que Blender signale n'est un changement"""
+    def __enter__(self):
+        _etat["muet"] += 1
+
+    def __exit__(self, *_a):
+        _etat["muet"] = max(0, _etat["muet"] - 1)
+
+
+def version():
+    return _etat["version"]
+
+
+# ---------------------------------------------------------------- ce que Blender signale
+@bpy.app.handlers.persistent
+def _change(scene, dg=None):
+    if _etat["muet"] or dg is None or not _fiches or not in_comp(scene) or backstage(scene):
+        return
+    yeux, sur = [o.hide_viewport for o in scene.objects], False
+    doute = yeux == _etat["yeux"]                       # montrer ou cacher un calque fait tout recalculer à Blender : une raison connue
+    _etat["yeux"] = yeux
+    for u in dg.updates:
+        x = u.id.original
+        if x.name.startswith(fusion_ordre.NAME):        # l'écran des modes de fusion : il montre l'image, il ne la change pas
+            continue
+        if x.is_embedded_data:
+            p = x.as_pointer()
+            _sales.update(k for k, f in _fiches.items() if p in f.greffes)
+        elif isinstance(x, bpy.types.Action):
+            _sales.update(k for k, f in _fiches.items() if f.table is not None)
+        else:
+            _sales.add(x.session_uid)
+            # une scène ou un calque sans rien de recalculé : une sélection, un œil, un réglage d'interface. Sa fiche se relit, et décidera seule
+            if u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading and not isinstance(x, bpy.types.Object):
+                if doute:
+                    _leves.add(x.session_uid)
+            elif isinstance(x, (bpy.types.Object, bpy.types.Scene)):
+                continue
+        sur = True
+    if sur:
+        _etat["version"] += 1
+
+
+@bpy.app.handlers.persistent
+def _annule(*_a):
+    """Après une annulation tout est relu : ce qui n'a pas changé retrouve ses images. Ce dont on doutait reste douteux"""
+    for k in _doutes:
+        _doutes[k] += 1
+    _leves.clear()
+    _etat.update(version=_etat["version"] + 1, tout=True)
+
+
+def ombre():
+    """Un calque caché à l'image où l'on est, Blender ne le suit pas : le retoucher ne signale rien. Une image relue ou peinte non plus. Après chaque geste, ces fiches-là sont à relire"""
+    _etat["ombre"] = True
+
+
+def _dans_l_ombre(vl):
+    suivis = {x.original.session_uid for x in vl.depsgraph.ids}
+    apercu_fiche.recharge()
+    return {k for k in _fiches if k not in suivis} | {x.session_uid for x in bpy.data.images}
+
+
+# ---------------------------------------------------------------- les fiches
+def _a_jour(scene, vl, plage, fin):
+    """Refait les fiches qui ont pu changer. False : le temps imparti est passé, la suite au prochain appel"""
+    if _etat["ombre"]:
+        _etat["ombre"] = False
+        _sales.update(_dans_l_ombre(vl))
+    if _etat["plage"] != plage or _etat["tout"]:
+        _sales.update(_fiches)
+        _etat.update(plage=plage, tout=False)
+        _etat["change"] = True
+    neuf, vus, todo = _etat.setdefault("neuf", set()), set(), [scene, *scene.objects]
+    while todo:
+        x = todo.pop()
+        k = x.session_uid
+        if k in vus or isinstance(x, bpy.types.Scene) and x != scene or x.name.startswith(fusion_ordre.NAME):
+            continue
+        vus.add(k)
+        f = _fiches.get(k)
+        if f is None or k in _sales:
+            if fin is not None and time.perf_counter() > fin:
+                return False
+            g = apercu_fiche.fiche(x, *plage)
+            if f is None or (f.fixe, f.entier) != (g.fixe, g.entier):
+                neuf.add(k)
+            f = _fiches[k] = g
+            _sales.discard(k)
+        todo.extend(f.refs)
+    for k in [k for k in _fiches if k not in vus]:
+        del _fiches[k]
+        neuf.add(k)
+    if _leves and not neuf and not _etat.pop("change", False) and _etat["image"] == scene.frame_current:
+        for k in _leves & vus:                          # Blender a refait quelque chose, et rien de ce qu'on sait lire n'a changé
+            _doutes[k] = _doutes.get(k, 0) + 1
+    if neuf:
+        _etat["version"] += 1
+    _etat.pop("change", None)
+    _etat["image"] = scene.frame_current
+    _leves.clear()
+    _sales.clear()
+    neuf.clear()
+    return True
+
+
+def _suite(k):
+    """Un élément et tout ce qu'il utilise, de proche en proche"""
+    out, todo = set(), [k]
+    while todo:
+        k = todo.pop()
+        if k not in out and k in _fiches:
+            out.add(k)
+            todo.extend(r.session_uid for r in _fiches[k].refs)
+    return out
+
+
+# ---------------------------------------------------------------- qui se voit, et quand
+def visibles(scene, a, b, vl):
+    """{calque: à chaque image, se voit-il ?}. Mêmes règles que tl_vue.refresh_visibility"""
+    F, say, out = np.arange(a, b + 1), tl_vue.judge(scene), {}
+    dehors = {}
+    for c in scene.collection.children_recursive:
+        k = precomp.ctl(c)
+        if k and k.ak_duree:
+            m = (F < k.ak_entree) | (F > k.ak_sortie)
+            for o in {*c.all_objects, k, k.get(precomp.BACK)} - {None}:
+                dehors[o] = dehors[o] | m if o in dehors else m
+    remap = temps_lecture.used(scene)
+    if remap:                                           # un dossier remappé a sa propre heure
+        horloges, loin = [temps_lecture.clock(scene, int(f)) for f in F], [precomp.outside(scene, int(f)) for f in F]
+    for o in scene.objects:
+        if o.name.startswith(fusion_ordre.NAME):
+            continue
+        pas = apercu_fiche.cache(o) or o.hide_get(view_layer=vl)
+        if pas:
+            out[o] = np.zeros(len(F), bool)
+        elif precomp.is_ctl(o) or o.library:
+            out[o] = np.ones(len(F), bool)
+        else:
+            on, (x, y) = say(o)
+            if not on:
+                out[o] = np.zeros(len(F), bool)
+            elif remap:
+                ombre = tl_vue.precomp_opacite.LOW in o
+                out[o] = np.array([x <= (int(f) if ombre else temps_lecture.case(h(o))) <= y and o not in l for f, h, l in zip(F, horloges, loin)])
+            else:
+                out[o] = (F >= x) & (F <= y) & ~dehors.get(o, False)
+    return out
+
+
+def _calcule(scene, vl, a, b, vue):
+    objs = visibles(scene, a, b, vl)
+    L = sorted(objs, key=lambda o: o.session_uid)
+    M = np.stack([objs[o] for o in L]) if L else np.zeros((0, b - a + 1), bool)
+    suites, out = {o: _suite(o.session_uid) for o in L}, {}
+    base, z = _suite(scene.session_uid), a - _etat["plage"][0]
+    groupes = {}
+    for i in range(b - a + 1):
+        groupes.setdefault(M[:, i].tobytes(), []).append(i)
+    for I in groupes.values():
+        ids, vus = set(base), [o.session_uid for o, on in zip(L, M[:, I[0]]) if on]
+        for o, on in zip(L, M[:, I[0]]):
+            if on:
+                ids |= suites[o]
+        ids = sorted(ids)
+        lents = set().union(*(_suite(k) for k in ids if _fiches[k].temps))      # ce qui se calcule d'après l'heure peut lire ailleurs que sur l'image : toutes ses clés comptent
+        tete = bref(vue, vus, [(k, _fiches[k].fixe, _doutes.get(k, 0), _fiches[k].entier if k in lents else 0) for k in ids])
+        tables = [_fiches[k].table for k in ids if _fiches[k].table is not None]
+        lignes = np.concatenate([t[z:] for t in tables], 1)[I] if tables else None
+        for n, i in enumerate(I):
+            out[a + i] = bref(tete, lignes[n].tobytes() if tables else b"", a + i if lents else 0)
+    return out
+
+
+def carte(scene, vl, a, b, vue, budget=None):
+    """{image: clé} de a à b, vues ainsi. None : pas encore prêt (budget, en secondes, dépassé). {} : cette compo ne se garde pas"""
+    quoi = scene.session_uid, vl.name, a, b, vue
+    if _carte.get("quoi") == (*quoi, _etat["version"]) and not _sales and not _etat["ombre"]:
+        return _carte["cles"]
+    plage = min(a, scene.frame_start), max(b, scene.frame_end)
+    if not _a_jour(scene, vl, plage, budget and time.perf_counter() + budget):
+        return None
+    cles = {} if any(f.histoire for f in _fiches.values()) else _calcule(scene, vl, a, b, vue)
+    if cles != _carte.get("cles"):
+        _etat["version"] += 1
+    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles)
+    return cles
+
+
+def derniere(scene):
+    """La carte telle qu'on la connaît, si rien n'a changé depuis ; sinon None"""
+    q = _carte.get("quoi")
+    return _carte["cles"] if q and q[0] == scene.session_uid and q[-1] == _etat["version"] else None
+
+
+def probable(scene):
+    """Pour la barre : la carte connue, même si Blender vient de signaler quelque chose. Pendant un geste qui change la compo, None : on ne sait plus"""
+    q = _carte.get("quoi")
+    if not q or q[0] != scene.session_uid:
+        return None
+    return _carte["cles"] if q[-1] == _etat["version"] or _etat["image"] != scene.frame_current or not gesture() else None
+
+
+def en_cours():
+    """Reste-t-il des fiches à lire ?"""
+    return bool(_sales or _etat["tout"] or _etat["ombre"])
+
+
+def en_attente(scene):
+    """Un réglage animé a-t-il été changé sans poser de clé ? Changer d'image le perdrait"""
+    if _etat["plage"] is None or scene.frame_subframe:
+        return True
+    i = scene.frame_current - _etat["plage"][0]
+    todo, vus = [scene, *scene.objects], set()
+    while todo:
+        x = todo.pop()
+        f = _fiches.get(x.session_uid)
+        if f is None or x.session_uid in vus or isinstance(x, bpy.types.Scene) and x != scene:
+            continue
+        vus.add(x.session_uid)
+        todo.extend(f.refs)
+        if f.table is None or not 0 <= i < len(f.table) or f.temps and temps_lecture.used(scene):
+            continue
+        pilotes = {(d.data_path, d.array_index) for d in x.animation_data.drivers} if x.animation_data else set()
+        for y in [x, *([x.node_tree] if getattr(x, "node_tree", None) else [])]:
+            for fc in T().curves_of(y):
+                if fc.mute or (fc.data_path, fc.array_index) in pilotes:
+                    continue
+                try:
+                    v = y.path_resolve(fc.data_path)
+                    v = v[fc.array_index] if hasattr(v, "__len__") and not isinstance(v, str) else v
+                except (ValueError, IndexError, TypeError):
+                    continue
+                if isinstance(v, float) and abs(v - fc.evaluate(scene.frame_current)) > 1e-3 * max(1, abs(v)):
+                    return True
+    return False
+
+
+HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post", _annule))
+
+
+def branche(on):
+    for k, f in HOOKS:
+        L = getattr(bpy.app.handlers, k)
+        if on and f not in L:
+            L.append(f)
+        elif not on and f in L:
+            L.remove(f)
+    oublie()

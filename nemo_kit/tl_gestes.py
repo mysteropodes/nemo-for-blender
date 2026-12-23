@@ -1,11 +1,9 @@
-"""Ce que les gestes de la timeline partagent : l'aimant, le rectangle de sélection, les deux bandes du haut, et la valeur qu'on tire."""
+"""Ce que les gestes de la timeline partagent : l'aimant, le rectangle de sélection, les deux bandes du haut, et Échap."""
 import bpy
-from bpy.props import IntProperty, StringProperty
-from . import tl_appui, tl_bords, tl_data, tl_keys, traj
-from .units import T
+from . import cle_valeur, tl_bords, tl_data, tl_keys, traj
+from .units import T, voisine
 
 PULL = 8                                                # l'aimant attrape à cette distance
-AXES = tl_data.AXES
 
 
 # ---------------------------------------------------------------- l'aimant
@@ -96,6 +94,8 @@ def double(context, event):
     rows, subs, top, _h = t.rows(context, context.region)
     if my >= t.marker_band(context.region)[0] or sc.ak_2d:
         return False
+    if cle_valeur.ask(context, mx, my):
+        return True
     for o, a, b, low, high in tl_bords.bars(context, rows, subs):
         if low <= my <= high and t.x_of(context.region, a) <= mx <= t.x_of(context.region, b + 1):
             c = precomp.folder(o, sc)
@@ -110,11 +110,11 @@ def double(context, event):
 
 def edit(context, o):
     """Double-clic sur un texte : son contenu se modifie dans la compo"""
-    area = next((a for a in context.window.screen.areas if a.type == "VIEW_3D"), None)
-    if area is None or context.mode != "OBJECT":
+    vue = voisine(context, "VIEW_3D")
+    if vue is None or context.mode != "OBJECT":
         return False
     T().pick(context, [o])
-    with context.temp_override(area=area, region=next(r for r in area.regions if r.type == "WINDOW")):
+    with context.temp_override(**vue):
         bpy.ops.nemo_kit.edit_text("INVOKE_DEFAULT", True)
     return True
 
@@ -151,89 +151,7 @@ def flip_key(context, o, p, ci=None):
         traj.settle(o)
 
 
-# ---------------------------------------------------------------- tirer une valeur
-class AK_OT_tl_value(bpy.types.Operator):
-    "Tirer une valeur pour la changer ; un simple clic permet de la taper"
-    bl_idname = "nemo_kit.tl_value"
-    bl_label = "Régler une valeur"
-    bl_options = {"UNDO"}
-    name: StringProperty()
-    path: StringProperty()
-    index: IntProperty(default=-1)
-
-    @tl_appui.follows
-    def invoke(self, context, event):
-        o = context.scene.objects.get(self.name)
-        if o is None:
-            return {"CANCELLED"}
-        self.o, self.i = o, None if self.index < 0 else self.index
-        self.x = self.last = event.mouse_region_x
-        self.was = self.v = T().read_value(o, self.path, self.i)
-        self.keep, self.live = self.memory(), False
-        context.window_manager.modal_handler_add(self)
-        return {"RUNNING_MODAL"}
-
-    def memory(self):
-        """La valeur entière : une échelle liée entraîne les autres axes"""
-        v = tl_data.value(self.o, self.path)
-        return tuple(v) if tl_data.many(v) else v
-
-    def rewind(self):
-        v = tl_data.value(self.o, self.path)
-        if tl_data.many(v) and tl_data.many(self.keep) and not self.expr():
-            for n, q in enumerate(self.keep):
-                v[n] = q
-            self.o.update_tag()
-        else:
-            T().write_value(self.o, self.path, self.i, self.was)
-
-    def expr(self):
-        from . import exprs
-        return exprs.on(self.o, self.path)
-
-    def pull(self, context, event):
-        """La valeur suit la souris jusqu'ici"""
-        t, o, p, i, x = T(), self.o, self.path, self.i, event.mouse_region_x
-        if not self.live:
-            if abs(x - self.x) < 2:
-                return
-            self.live = True
-            if not o.select_get():
-                t.pick(context, [o], extend=True)
-            context.window.cursor_modal_set("SCROLL_X")
-        fast = 10 if event.shift else .1 if event.ctrl or event.oskey else 1
-        self.v += (x - self.last) * t.drag_step(p) * fast          # pas à pas : changer de touche en route ne fait rien sauter
-        self.last = x
-        t.write_value(o, p, i, self.v)
-        axis = "" if i is None else " " + AXES[i]
-        context.area.header_text_set(f"{o.name}  {t.name_of(p)}{axis} : {t.value_text(p, t.read_value(o, p, i))}   (Maj : 10 fois plus, Cmd : précis, Échap : annuler)")
-        t.redraw()
-
-    def modal(self, context, event):
-        t, o, p, i = T(), self.o, self.path, self.i
-        if event.type == "MOUSEMOVE":
-            self.pull(context, event)
-            return {"RUNNING_MODAL"}
-        stop = event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS"
-        if not stop and not (event.type == "LEFTMOUSE" and event.value == "RELEASE"):
-            return {"RUNNING_MODAL"}
-        if not stop:
-            self.pull(context, event)                   # geste éclair : le relâchement peut arriver avant le dernier mouvement
-        if self.live:
-            context.window.cursor_modal_restore()
-            context.area.header_text_set(None)
-            if stop:
-                self.rewind()
-            else:
-                t.write_value(o, p, i, self.v)          # Blender a pu rejouer l'animation entre-temps, et reprendre l'ancienne valeur
-                t.key_if_animated(context, o, p, i)
-            t.redraw()
-            return {"CANCELLED"} if stop else {"FINISHED"}
-        if not stop:
-            bpy.ops.nemo_kit.value_type("INVOKE_DEFAULT", name=self.name, path=p, index=self.index)
-        return {"CANCELLED"}
-
-
+# ---------------------------------------------------------------- tout lâcher
 class AK_OT_tl_escape(bpy.types.Operator):
     "Échap dans la timeline : ne plus rien choisir, ni clé, ni point d'entrée ou de sortie, ni calque"
     bl_idname = "nemo_kit.tl_escape"
@@ -252,7 +170,7 @@ class AK_OT_tl_escape(bpy.types.Operator):
         return {"FINISHED"}
 
 
-classes = (AK_OT_tl_value, AK_OT_tl_escape)
+classes = (AK_OT_tl_escape,)
 
 
 def register():

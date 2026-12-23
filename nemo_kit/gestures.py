@@ -81,7 +81,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             mine = [(fc, k) for fc in t.curves_for(o, p, ci) for k in fc.keyframe_points if abs(k.co.x - self.grab) < tl_keys.BY_FRAME]
             on = any(k.select_control_point for _f, k in mine)
             if self.cmd:                               # Cmd : linéaire ou auto, sans toucher à la sélection
-                tl_keys.flip_shape(mine)
+                t.set_shape(mine, "TOGGLE_HOLD") if event.alt else t.flip_shape(mine)      # avec Alt : maintien
                 t.redraw()
                 return {"FINISHED"}
             self.mine, self.obj = mine, o

@@ -2,7 +2,7 @@
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
 from . import paint, units
-from .anim2d import after, blank, copy_key, cut_in, drawn, drop, holder, keys, pack, remap, shift, sync, targets, touch, unpack, view, zoom_cells
+from .anim2d import after, blank, copy_key, cut_in, drawn, drop, holder, keys, pack, remap, shift, sync, targets, touch, unpack, zoom_cells
 from .units import T, in_comp
 
 clip = []                                              # copie : [(décalage, [dessin de chaque sous-calque])]
@@ -42,7 +42,7 @@ class AK_OT_mode2d(bpy.types.Operator):
         zoom_cells(context, 20 if self.on else 0)
         bpy.ops.nemo_kit.tool(tool="SELECT") if context.area and context.area.type == "VIEW_3D" else None
         sync()
-        for a in context.screen.areas:
+        for a in units.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 
@@ -116,13 +116,15 @@ class AK_OT_frames(bpy.types.Operator):
         a, b = cells.range_of(context)
         done = getattr(self, do.lower())(context, os, a, b)
         s.frame_set(s.frame_current)
-        for q in context.screen.areas:
+        for q in units.partout(context):
             q.tag_redraw()
         return done or {"FINISHED"}
 
     def brush(self, context):
-        a, r = view(context)
-        with context.temp_override(area=a, region=r):
+        vue = units.voisine(context, "VIEW_3D")
+        if vue is None:
+            return {"CANCELLED"}
+        with context.temp_override(**vue):
             return bpy.ops.nemo_kit.tool(tool="BRUSH")
 
     # -------------------------------------------------- une fonction par commande

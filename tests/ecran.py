@@ -63,7 +63,10 @@ def lance(L, pas=.35):
 
 # ---------------------------------------------------------------- vrais glissés, étalés sur plusieurs pas
 rien = lambda: None
-def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
+def vue():
+    """Un contexte dans la compo, même détachée dans sa fenêtre"""
+    w, a = next((w, a) for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D")
+    return bpy.context.temp_override(window=w, area=a, region=next(r for r in a.regions if r.type == "WINDOW"))
 def geste(calc): return ("G", calc)
 def tire(x0, y0, dx, dy=0, fin=True, **m):
     P = [lambda: (ev(x0 - 40, y0), ev(x0 - 3, y0), ev(x0, y0, **m)), lambda: ev(x0, y0, "LEFTMOUSE", "PRESS", **m), *[(lambda q=q: ev(x0 + dx * q / 4, y0 + dy * q / 4, **m)) for q in range(1, 5)]]

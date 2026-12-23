@@ -156,7 +156,7 @@ class AK_OT_prop(bpy.types.Operator):
                 if bool(t.curves_for(x, p, i)) == off:
                     stopwatch(x, p, i) if i is not None and divided(x, p) else whole(context, x, p)
         t.redraw()
-        for a in context.screen.areas if context.screen else ():
+        for a in units.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 

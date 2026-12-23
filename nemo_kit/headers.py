@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells_ui, comp_ui, feedback, graph, kbar, keybar, snap, tc, units, updates, viewer
+from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, snap, tc, units, updates, viewer
 from .skin import timecode
 from .units import in_comp
 
@@ -102,6 +102,7 @@ def topbar(self, context):
     l = self.layout
     if context.region.alignment == "RIGHT":
         l.operator_context = "INVOKE_DEFAULT"
+        dock_menus.barre(l, context)
         l.operator("nemo_kit.find", text="Rechercher une commande", icon="VIEWZOOM")
         return
     r = l.row(align=True)

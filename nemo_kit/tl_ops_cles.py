@@ -143,6 +143,19 @@ class AK_OT_keys_align(_Keyed, bpy.types.Operator):
         return {"FINISHED"}
 
 
+def stops(context, L):
+    """Là où la tête de lecture s'arrête : clés, bords de ces calques, marqueurs"""
+    t = T()
+    with drawings.without("HIDDEN"):                    # les dessins comptent quand leur ligne est ouverte
+        t.here(context, L[0]) if L else None
+        X = {k.co.x + t.late(o, fc.data_path) for o in L for fc in t.all_curves([o]) for k in fc.keyframe_points}
+    X |= {m.frame for m in context.scene.timeline_markers}
+    for o in L:
+        if o.ak_duree:
+            X |= {o.ak_entree + t.late(o, t.BAR), o.ak_sortie + t.late(o, t.BAR)}
+    return X
+
+
 class AK_OT_keys_jump(_Keyed, bpy.types.Operator):
     "Aller à la clé, au bord de calque ou au marqueur suivant ou précédent"
     bl_idname, bl_label = "nemo_kit.keys_jump", "Aller à la clé voisine"
@@ -150,15 +163,8 @@ class AK_OT_keys_jump(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, sc = T(), context.scene
-        L, f = t.picked_layers(context) or t.layers(context), sc.frame_current
-        with drawings.without("HIDDEN"):                # les dessins comptent quand leur ligne est ouverte
-            t.here(context, L[0]) if L else None
-            X = {k.co.x + t.late(o, fc.data_path) for o in L for fc in t.all_curves([o]) for k in fc.keyframe_points}
-        X |= {m.frame for m in sc.timeline_markers}
-        for o in L:
-            if o.ak_duree:
-                X |= {o.ak_entree + t.late(o, t.BAR), o.ak_sortie + t.late(o, t.BAR)}
-        X = [x for x in X if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
+        f = sc.frame_current
+        X = [x for x in stops(context, t.picked_layers(context) or t.layers(context)) if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
         if not X:
             return {"CANCELLED"}
         sc.frame_set(round(min(X) if self.next else max(X)))
@@ -169,11 +175,12 @@ class AK_OT_tl_go(_Keyed, bpy.types.Operator):
     "Avancer ou reculer la tête de lecture"
     bl_idname, bl_label = "nemo_kit.tl_go", "Déplacer la tête de lecture"
     by: IntProperty(name="Images", options={"SKIP_SAVE"})
-    end: EnumProperty(items=[("NO", "Relatif", ""), ("START", "Au début", ""), ("END", "À la fin", "")], options={"SKIP_SAVE"})
+    end: EnumProperty(items=[("NO", "Relatif", ""), ("START", "Au début", ""), ("END", "À la fin", ""), ("WORK_IN", "Au début de la zone de travail", ""), ("WORK_OUT", "À la fin de la zone de travail", "")], options={"SKIP_SAVE"})
 
     def execute(self, context):
         sc = context.scene
-        sc.frame_set({"NO": sc.frame_current + self.by, "START": sc.frame_start, "END": sc.frame_end}[self.end])
+        a, b = T().work_span(sc)
+        sc.frame_set({"NO": sc.frame_current + self.by, "START": sc.frame_start, "END": sc.frame_end, "WORK_IN": a, "WORK_OUT": b}[self.end])
         return {"FINISHED"}
 
 

@@ -3,7 +3,7 @@ Ici : ce que font les touches F5, F6, F7… et le passage d'un mode à l'autre. 
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import paint
+from . import paint, units
 from .units import T, in_comp
 
 FAR = 1_000_000                                        # rangement provisoire pendant un déplacement
@@ -207,7 +207,7 @@ def sync():
         for lay in d.layers:
             if lay.use_onion_skinning != s.ak_onion:
                 lay.use_onion_skinning = s.ak_onion
-    for a in w.screen.areas:
+    for a in units.partout(c):
         if a.type == "VIEW_3D":
             v = a.spaces.active.overlay
             if v.use_gpencil_onion_skin != (s.ak_2d and s.ak_onion):
@@ -241,11 +241,9 @@ def _hook(*a):
 def zoom_cells(context, px):
     """Règle le zoom de la timeline : px pixels d'interface par image, 0 pour voir toute la compo"""
     t, s = T(), context.scene
-    for a in context.screen.areas:
-        if a.type != "DOPESHEET_EDITOR":
-            continue
-        r = next(q for q in a.regions if q.type == "WINDOW")
-        with context.temp_override(area=a, region=r):
+    for ou in filter(None, [units.voisine(context, "DOPESHEET_EDITOR")]):
+        a, r = ou["area"], ou["region"]
+        with context.temp_override(**ou):
             span = lambda: (r.view2d.region_to_view(0, 0)[0], r.view2d.region_to_view(r.width, 0)[0])
             pad = t.px(28)
             want = r.width / t.px(px) if px else (s.frame_end + 1 - s.frame_start) * r.width / max(1, r.width - 2 * pad)
@@ -262,7 +260,7 @@ def zoom_cells(context, px):
 
 def _changed(self, context):
     sync()
-    for a in context.screen.areas:
+    for a in units.partout(context):
         a.tag_redraw()
 
 

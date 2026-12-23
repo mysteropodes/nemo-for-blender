@@ -1,10 +1,10 @@
-"""Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
+"""Clics et clic droit dans la timeline, avec les gestes d'After."""
 import bpy
-from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (canvas, dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, panes, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes,
+from bpy.props import EnumProperty, StringProperty
+from . import (dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, panes, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes,
                tl_colonnes, tl_keys, tl_places, tl_survol, tlinks, trace, units)
 from .chrono import stopwatch
-from .units import T, comp_view, in_comp, in_timeline
+from .units import T, in_comp, in_timeline
 
 
 class AK_OT_tl_click(bpy.types.Operator):
@@ -428,64 +428,6 @@ class AK_OT_fx_color(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AK_OT_tl_scroll(bpy.types.Operator):
-    "Molette ou deux doigts : défile dans les calques. Avec Maj : dans le temps. Avec Alt ou Cmd : zoome dans le temps"
-    bl_idname = "nemo_kit.tl_scroll"
-    bl_label = "Défiler dans la timeline"
-    wheel: IntProperty(default=0, options={"SKIP_SAVE"})
-    zoom: IntProperty(default=0, options={"SKIP_SAVE"})
-
-    def invoke(self, context, event):
-        t = T()
-        if not in_timeline(context) or context.region.type not in {"WINDOW", "CHANNELS"}:
-            return {"PASS_THROUGH"}
-        if self.wheel:
-            dx, dy = 0, self.wheel * 2 * 20 * t.ui_scale()
-            if event.shift:
-                dx, dy = -dy * 1.5, 0
-        elif not self.zoom:
-            dx, dy = event.mouse_x - event.mouse_prev_x, event.mouse_y - event.mouse_prev_y
-        win = next(r for r in context.area.regions if r.type == "WINDOW")
-        curves = graph.on(context) and context.region.type == "WINDOW" and graph_edit.inside(context, event.mouse_region_y) and not self.zoom and not event.alt
-        if curves and (event.ctrl or event.oskey or abs(dy) >= abs(dx)):
-            graph_edit.scroll(context, event, self.wheel, dx, dy)
-            return {"FINISHED"}
-        with context.temp_override(region=win):
-            if self.zoom or event.alt or event.ctrl or event.oskey:
-                n = self.zoom or (1 if dy < 0 else -1)
-                f = .12 if n > 0 else -.12
-                bpy.ops.view2d.zoom_in("EXEC_REGION_WIN", zoomfacx=f, zoomfacy=0) if n > 0 else bpy.ops.view2d.zoom_out("EXEC_REGION_WIN", zoomfacx=f, zoomfacy=0)
-                return {"FINISHED"}
-            if abs(dx) > abs(dy):
-                bpy.ops.view2d.pan("EXEC_REGION_WIN", deltax=int(-dx), deltay=0)
-                return {"FINISHED"}
-        t.scroll(context, context.region, context.scene.ak_defile + dy)
-        t.redraw()
-        return {"FINISHED"}
-
-
-class AK_OT_comp_nav(bpy.types.Operator):
-    "Compo : molette ou deux doigts pour zoomer, bouton du milieu ou H pour déplacer"
-    bl_idname = "nemo_kit.comp_nav"
-    bl_label = "Naviguer dans la compo"
-    action: EnumProperty(items=[("ZOOM", "Zoom", ""), ("PAN", "Déplacer", ""), ("IN", "Zoom avant", ""), ("OUT", "Zoom arrière", ""), ("FIT", "Adapter", "")])
-
-    def invoke(self, context, event):
-        if not comp_view(context):
-            return {"PASS_THROUGH"}
-        r3 = context.space_data.region_3d
-        if self.action == "PAN":
-            return bpy.ops.view3d.move("INVOKE_DEFAULT") and {"FINISHED"}
-        if self.action == "FIT":
-            canvas.fit(context)
-            return {"FINISHED"}
-        d = {"IN": 5, "OUT": -5}.get(self.action)
-        if d is None:
-            d = (event.mouse_y - event.mouse_prev_y) * .12
-        r3.view_camera_zoom = max(-30, min(600, r3.view_camera_zoom + d))
-        return {"FINISHED"}
-
-
 class AK_OT_context_menu(bpy.types.Operator):
     "Clic droit : menu du calque, ou Nouveau dans le vide"
     bl_idname = "nemo_kit.context_menu"
@@ -595,7 +537,7 @@ class AK_OT_edit_text(bpy.types.Operator):
         return {"FINISHED"}
 
 
-classes = (AK_OT_tl_click, AK_OT_stopwatch, AK_OT_fx_color, AK_OT_tl_scroll, AK_OT_comp_nav, AK_OT_context_menu, AK_OT_edit_text)
+classes = (AK_OT_tl_click, AK_OT_stopwatch, AK_OT_fx_color, AK_OT_context_menu, AK_OT_edit_text)
 
 
 def _solo(self, context):

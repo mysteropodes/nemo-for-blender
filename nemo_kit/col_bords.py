@@ -5,7 +5,7 @@ from bpy.props import StringProperty
 from . import col_places, columns, comp_lien, liste_calque, mattes_image, precomp, sound, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
 from .fusion_modes import NAMES as MODES
 from .gfx import width
-from .units import T, in_timeline
+from .units import T, in_timeline, partout
 
 GRAB = 4                                                # distance où un bord se laisse prendre
 
@@ -86,11 +86,11 @@ class AK_OT_col_fit(bpy.types.Operator):
     col: StringProperty(options={"SKIP_SAVE", "HIDDEN"})
 
     def execute(self, context):
-        a = next((a for a in [context.area, *context.screen.areas] if a and a.type == "DOPESHEET_EDITOR" and a.spaces.active.mode != "TIMELINE"), None)
+        a = next((a for a in [context.area, *partout(context)] if a and a.type == "DOPESHEET_EDITOR" and a.spaces.active.mode != "TIMELINE"), None)
         r = a and next((r for r in a.regions if r.type == "CHANNELS" and r.width > 8), None)
         if not r:
             return {"CANCELLED"}
-        with context.temp_override(area=a, region=r):
+        with context.temp_override(window=next(w for w in context.window_manager.windows if a in list(w.screen.areas)), area=a, region=r):
             K = [q[0] for q in tl_colonnes.slots(r) if q[0] not in col_places.FIXED]
             if self.col and self.col not in K:
                 return {"CANCELLED"}

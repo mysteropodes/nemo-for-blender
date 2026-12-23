@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from mathutils import Vector
-from . import paint, pen, pen_points, rig
+from . import paint, pen, pen_points, rig, units
 from .comp import PX
 from .gfx import Pen, arc
 from .machine import CMD
@@ -326,7 +326,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
 
     def invoke(self, context, event):
         from .units import comp_view
-        from . import outil_actif, tools
+        from . import outil_actif, tools, vue_prise
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         wm = context.window_manager
@@ -370,7 +370,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
         if now:
             self.kind, self.o, self.keep = "RECT", now[0], set(sel["pts"]) if event.shift else set()
             return self.go(context)
-        u = tools.under(context, tools.on_plane(context, x, y), {"CURVE", "GREASEPENCIL"})
+        u = tools.under(context, vue_prise.on_plane(context, x, y), {"CURVE", "GREASEPENCIL"})
         outil_actif.focus(context, u) if u else None
         return {"FINISHED"}
 
@@ -507,7 +507,7 @@ class AK_OT_reshape_key(bpy.types.Operator):
             if now is None:
                 return {"PASS_THROUGH"}
             self.drop(context, *now)
-        for a in context.screen.areas:
+        for a in units.partout(context):
             if a.type == "VIEW_3D":
                 a.tag_redraw()
         return {"FINISHED"}

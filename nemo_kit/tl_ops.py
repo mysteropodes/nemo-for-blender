@@ -1,6 +1,6 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
-from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
+from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
 from . import folders, folders_ops, machine, nommer, precomp, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
@@ -286,37 +286,6 @@ class AK_OT_reveal(_Keyed, bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AK_OT_value_type(bpy.types.Operator):
-    "Taper la valeur"
-    bl_idname, bl_label, bl_options = "nemo_kit.value_type", "Valeur", UNDO
-    name: StringProperty(options={"HIDDEN"})
-    path: StringProperty(options={"HIDDEN"})
-    index: IntProperty(default=-1, options={"HIDDEN"})
-    value: FloatProperty(name="Valeur", precision=3)
-
-    def invoke(self, context, event):
-        o = context.scene.objects.get(self.name)
-        if o is None:
-            return {"CANCELLED"}
-        self.value = T().read_value(o, self.path, None if self.index < 0 else self.index)
-        return context.window_manager.invoke_props_dialog(self, width=220)
-
-    def draw(self, context):
-        self.layout.label(text=T().name_of(self.path, None if self.index < 0 else self.index))
-        c = self.layout.column()
-        c.activate_init = True
-        c.prop(self, "value", text="")
-
-    def execute(self, context):
-        t, o, i = T(), context.scene.objects.get(self.name), None if self.index < 0 else self.index
-        if o is None:
-            return {"CANCELLED"}
-        t.write_value(o, self.path, i, self.value)
-        t.key_if_animated(context, o, self.path, i)
-        t.redraw()
-        return {"FINISHED"}
-
-
 # ---------------------------------------------------------------- parent
 _choices = []                                           # Blender ne garde pas les textes d'une liste calculée : à nous de les tenir
 
@@ -484,17 +453,17 @@ class AK_OT_graph_switch(_Keyed, bpy.types.Operator):
 
 
 # ---------------------------------------------------------------- aide
-HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la composition"), ("I / O", "Entrée ou sortie du calque"),
-                      ("B / N", "Bornes de la zone de travail"), ("{cmd}+Alt+B", "Zone de travail sur les calques"), ("Alt ou {cmd}+molette", "Zoomer dans le temps"))),
+HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("I / O", "Entrée ou sortie du calque"),
+                      ("B / N", "Bornes de la zone de travail"), ("{cmd}+Alt+B", "Zone de travail sur les calques"), ("Alt ou {cmd}+molette, = -", "Zoomer dans le temps"), (";", "De près sur l'image, ou toute la composition"))),
         ("Afficher", (("P S R T", "Position, échelle, rotation, opacité"), ("Maj+P S R T", "Ajouter à l'affichage"), ("U", "Propriétés animées, deux fois : modifiées"), ("E", "Effets, deux fois : expressions"),
                       ("Maj+F3", "Barres ou courbes"))),
         ("Calques", (("[ ]  ou  Maj+I O", "Amener l'entrée ou la sortie ici"), ("Alt+[ ]  ou  Alt+I O", "Couper ici"), ("{cmd}+Maj+D", "Scinder"), ("{cmd}+D", "Dupliquer"), ("{cmd}+Alt+flèches", "Changer l'ordre"),
                      ("{cmd}+flèches", "Choisir le calque voisin"), ("Entrée", "Renommer"), ("Suppr", "Effacer les clés choisies, sinon les calques"))),
         ("Clés", (("F9", "Lissage de vitesse"), ("Maj+F9", "Lissage à l'approche"), ("{cmd}+Maj+F9", "Lissage à l'éloignement"), ("{cmd}+Maj+K", "Vitesse d'image clé"), ("{cmd}+Alt+K", "Menu des images clés"),
                   ("{cmd}+Alt+H", "Maintien"), ("Alt+Maj+P S R T", "Poser une clé"), ("Alt+flèches", "Décaler les clés d'une image, de dix avec Maj"))),
-        ("Souris sur les barres", (("Glisser une clé", "La déplacer, avec Maj : aimanter"), ("Alt+glisser une clé", "Étirer les clés choisies"), ("{cmd}+clic sur une clé", "Linéaire ou automatique"),
+        ("Souris sur les barres", (("Glisser une clé", "La déplacer, avec Maj : aimanter"), ("Alt+glisser une clé", "Étirer les clés choisies"), ("{cmd}+clic sur une clé", "Linéaire ou automatique, avec Alt : maintien"), ("Double-clic sur une clé", "Taper sa valeur"),
                                    ("Bord d'une barre", "Point d'entrée ou de sortie : clic pour le choisir, Maj pour en ajouter"), ("Glisser dans le vide", "Rectangle de sélection"), ("Double-clic sur une barre", "Ouvrir le dossier, la compo ou le texte"), ("Compo dans une compo", "La tirer du panneau Projet jusqu'ici. Son triangle la déplie, un double-clic l'ouvre"))),
-        ("Souris en haut", (("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))))
+        ("Souris en haut", (("Maj en tirant la tête", "L'accrocher aux clés, aux bords et aux marqueurs"), ("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))))
 
 
 class AK_OT_help_keys(_Keyed, bpy.types.Operator):
@@ -523,7 +492,7 @@ class AK_OT_help_keys(_Keyed, bpy.types.Operator):
 
 classes = (AK_OT_erase, AK_OT_layer_split, AK_OT_ease, AK_OT_keys_speed, AK_OT_keys_kind, AK_MT_keys_kind, AK_OT_keys_menu, AK_OT_keys_copy, AK_OT_keys_paste, AK_OT_keys_nudge, AK_OT_keys_align,
            AK_OT_keys_jump, AK_OT_tl_go, AK_OT_key_here, AK_OT_layer_edge, AK_OT_layer_order, AK_OT_cascade, AK_OT_layer_rename, AK_OT_layers_all, AK_OT_layer_label, AK_OT_label_color, AK_OT_reveal,
-           AK_OT_value_type, AK_OT_parent_list, AK_OT_parent_set, AK_OT_marker, AK_OT_marker_name, AK_OT_work_area, AK_OT_work_fit, AK_OT_graph_switch, AK_OT_divide, AK_OT_help_keys)
+           AK_OT_parent_list, AK_OT_parent_set, AK_OT_marker, AK_OT_marker_name, AK_OT_work_area, AK_OT_work_fit, AK_OT_graph_switch, AK_OT_divide, AK_OT_help_keys)
 
 
 def register():

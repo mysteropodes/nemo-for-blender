@@ -15,7 +15,7 @@ from .flow import FLOW, is_flow
 from .gfx import Pen, text, width
 from .inbetween import LINK
 from .style import rgb
-from .units import T, gesture, in_comp
+from .units import T, gesture, dans_la_compo, in_comp
 
 AUTO, CURVE, ARC, SIG, OWN, PTS = "ak_auto", "ak_curve", "ak_arc", "ak_sig", "ak_own", "ak_points"
 BOOK = "ak_courbes"                                    # courbes à plusieurs points, rangées dans le dessin ; le trait n'en porte que le numéro
@@ -460,7 +460,7 @@ class AK_OT_pairs(bpy.types.Operator):
     def invoke(self, context, event):
         a, r = anim2d.view(context)
         if a is None:
-            return {"CANCELLED"}
+            return dans_la_compo(context, "pairs")
         self.area, self.region = a, r
         self.o, self.k, self.e = here(context)
         self.first, self.hot, self.at = None, None, context.scene.frame_current

@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, canvas, floating, folders_ops, keylabels, langue, switches, units, workshop
+from . import actions, canvas, dock_menus, floating, folders_ops, keylabels, langue, switches, units, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -11,7 +11,7 @@ from .units import T, in_comp
 
 def cmd(lay, op, text, icon="NONE", tl=False, **args):
     o = lay.operator("nemo_kit.key", text=text, icon=icon)
-    o.op, o.args, o.tl, o.menu = op, json.dumps(args), tl, True
+    o.op, o.args, o.tl = op, json.dumps(args), tl
 
 
 class _M:
@@ -196,8 +196,9 @@ class AK_MT_anim(_M, bpy.types.Menu):
         cmd(l, "nemo_kit.keys_menu", "Interpolation d'image clé…", tl=True)
         cmd(l, "nemo_kit.keys_kind", "Activer/désactiver le maintien", tl=True, kind="TOGGLE_HOLD")
         l.separator()
-        for t, k in (("Position", "P"), ("Échelle", "S"), ("Rotation", "R"), ("Opacité", "T"), ("Propriétés animées", "U")):
-            cmd(l, "nemo_kit.reveal", f"Afficher : {t}", tl=True, prop=k)
+        for t, k in (("Position", "P"), ("Échelle", "S"), ("Rotation", "R"), ("Opacité", "T")):
+            cmd(l, "nemo_kit.reveal", f"Afficher : {t}", tl=True, prop=k, extend=False)      # les mêmes réglages que la touche : Blender l'écrit alors dans le menu
+        cmd(l, "nemo_kit.reveal_more", "Afficher : Propriétés animées", tl=True, k="U")
         cmd(l, "nemo_kit.reveal_more", "Afficher : Point d'ancrage", tl=True, k="A")
         l.separator()
         l.operator("nemo_kit.preset_save", text="Enregistrer le préréglage…")
@@ -322,9 +323,8 @@ class AK_MT_window(bpy.types.Menu):
         l = self.layout
         l.menu("AK_MT_spaces")
         l.separator()
-        floating.menu(l)
+        dock_menus.menu(l)
         l.separator()
-        l.operator("nemo_kit.show_effects", text="Options d'effet", icon="BLANK1")
         workshop.menu(l)
         l.separator()
         l.operator("wm.window_fullscreen_toggle", text="Plein écran", icon="BLANK1")

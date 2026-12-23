@@ -38,7 +38,7 @@ def redraw():
 
 def over(w, kind="VIEW_3D"):
     """Un contexte dans la vue (ou une autre zone) de cette fenêtre"""
-    a = next((a for a in w.screen.areas if a.type == kind), None) or w.screen.areas[0]
+    w, a = next(((q, a) for q in sorted(windows(), key=lambda q: q != w) for a in q.screen.areas if a.type == kind), (w, w.screen.areas[0]))
     return bpy.context.temp_override(window=w, screen=w.screen, area=a, region=next(r for r in a.regions if r.type == "WINDOW"))
 
 

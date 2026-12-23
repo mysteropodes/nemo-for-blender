@@ -47,6 +47,8 @@ def tire_zone(): a, b = pt(-5, 3), pt(1, -2); return tire(*a, b[0] - a[0], b[1] 
 def v_zone(): s = S().render; q = [round(v, 2) for v in (s.border_min_x, s.border_max_x, s.border_min_y, s.border_max_y)]; print("ZONE", s.use_border, q, deg()); ok("zone cible : la vue se remet droite, la zone est celle qu'on trace", s.use_border and not canvas.turned(r3()) and all(abs(a - b) < .03 for a, b in zip(q, (.24, .55, .31, .78))), q)
 def detache():
     with vue(): bpy.ops.nemo_kit.pane(pane="VIEW", do="FLOAT")
+def rattache():
+    with vue(): bpy.ops.nemo_kit.pane(pane="VIEW", do="DOCK")
 def flottante():
     w = floating.floating("VIEW"); a = next(a for a in w.screen.areas if a.type == "VIEW_3D")
     with bpy.context.temp_override(window=w, area=a, region=next(r for r in a.regions if r.type == "WINDOW")): bpy.ops.nemo_kit.canvas_view(do="RESET"); bpy.ops.nemo_kit.canvas_view(do="RIGHT")
@@ -60,5 +62,5 @@ Q = [esc, debut, rien, rien, calque, rien, rien]
 for i, (a, f) in enumerate(((-30, False), (50, True))):
     Q += [tourne(a, f), outil("BRUSH"), rien, rien, geste(main_levee), rien, v_trait, outil("BUCKET"), rien, lambda: clic(*pt(-2, 0)), rien, rien, rien, v_pot, outil("G_BOX"), rien, geste(boite), rien, lambda: touche("RET"), rien, rien, v_boite, shot(f"dessin{a}"), outil("BRUSH"), rien, geste(alt), rien, v_alt]
     Q += [lambda: L().frames[0].drawing.remove_strokes()]
-Q += [outil("SELECT"), tourne(-30), rien, zone, rien, rien, geste(tire_zone), rien, rien, v_zone, tourne(20), rien, rien, shot("zone"), lambda: setattr(S().render, "use_border", False), detache, *[rien] * 12, flottante, rien, rien, rien, v_detache]
+Q += [outil("SELECT"), tourne(-30), rien, zone, rien, rien, geste(tire_zone), rien, rien, v_zone, tourne(20), rien, rien, shot("zone"), lambda: setattr(S().render, "use_border", False), detache, *[rien] * 12, flottante, rien, rien, rien, v_detache, rattache, *[rien] * 12]
 deroule(Q if canvas.READY else [esc])

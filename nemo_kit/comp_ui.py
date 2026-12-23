@@ -2,7 +2,7 @@
 import bpy
 from bpy.props import BoolVectorProperty, EnumProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lien, folders, folders_ops, precomp, units
+from . import comp_layer as cl, comp_lien, floating, folders, folders_ops, precomp, units
 from .units import T, in_comp
 
 UNDO = {"REGISTER", "UNDO"}
@@ -138,12 +138,14 @@ _taken = [""]                                           # la compo que la souris
 
 
 def under(context, x, y):
-    """(zone, région) sous la souris, en pixels de la fenêtre"""
-    for a in context.window.screen.areas:
+    """(fenêtre, zone, région, x, y dans la région) sous la souris, même dans une autre fenêtre que celle d'où l'on tire"""
+    w, x, y = floating.sous(context.window, x, y)
+    for a in w.screen.areas if w else ():
         if a.x <= x < a.x + a.width and a.y <= y < a.y + a.height:
             R = [r for r in a.regions if r.width > 1 and r.x <= x < r.x + r.width and r.y <= y < r.y + r.height]
-            return a, next((r for r in R if r.type != "WINDOW"), R[0] if R else None)
-    return None, None
+            r = next((r for r in R if r.type != "WINDOW"), R[0] if R else None)
+            return (w, a, r, x - r.x, y - r.y) if r else None
+    return None
 
 
 class AK_OT_comp_drag(bpy.types.Operator):
@@ -167,12 +169,12 @@ class AK_OT_comp_drag(bpy.types.Operator):
         folders_ops.drop = None
         if s is None or not s.get("ak_compo") or not in_comp(scene) or context.mode != "OBJECT":
             return None
-        a, r = under(context, event.mouse_x, event.mouse_y)
-        if a is None or r is None:
+        ici = under(context, event.mouse_x, event.mouse_y)
+        if ici is None:
             return None
-        x, y = event.mouse_x - r.x, event.mouse_y - r.y
+        w, a, r, x, y = ici
         if a.type == "DOPESHEET_EDITOR" and r.type in {"WINDOW", "CHANNELS"} and scene.ak_timeline and not scene.ak_2d:
-            with context.temp_override(area=a, region=r):
+            with context.temp_override(window=w, screen=w.screen, area=a, region=r):
                 q = folders_ops.target(bpy.context, y, [])
                 if q is None and folders_ops.blocks(bpy.context):
                     return None
@@ -208,7 +210,7 @@ class AK_OT_comp_drag(bpy.types.Operator):
             return {"RUNNING_MODAL"}
         q = self.aim(context, event) if done and self.moved else None
         folders_ops.drop, _taken[0] = None, ""
-        for a in context.window.screen.areas:           # le panneau Projet aussi : sa ligne redevient une case
+        for a in units.partout(context):                # le panneau Projet aussi : sa ligne redevient une case
             a.tag_redraw()
         context.window.cursor_modal_restore()
         context.workspace.status_text_set(None)

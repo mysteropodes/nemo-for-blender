@@ -221,14 +221,19 @@ def smooth(objs, *a):
     return tl_keys.smooth(objs, *a)
 
 
-def set_shape(pairs, kind):
+def _held(pairs):
+    """Le garde peut refaire les clés d'un chemin courbe, et celles qu'on tenait ne valent plus rien : les reprendre à leur image"""
+    at = [(fc, k.co.x) for fc, k in pairs]
     traj.guard(T().picked_layers(bpy.context))
-    return tl_keys.set_shape(pairs, kind)
+    return [(fc, k) for fc, x in at for k in fc.keyframe_points if abs(k.co.x - x) < tl_keys.BY_FRAME]
+
+
+def set_shape(pairs, kind):
+    return tl_keys.set_shape(_held(pairs), kind)
 
 
 def flip_shape(pairs):
-    traj.guard(T().picked_layers(bpy.context))
-    return tl_keys.flip_shape(pairs)
+    return tl_keys.flip_shape(_held(pairs))
 
 
 def give_span(o, scene):

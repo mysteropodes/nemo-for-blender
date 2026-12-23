@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, FloatProperty, StringProperty
 from mathutils import Vector
-from . import pen, pen_points, reshape, rig, rig_math as rm, rig_paint, rig_shape
+from . import pen, pen_points, reshape, rig, rig_math as rm, rig_paint, rig_shape, units
 from .cage import PARTS
 from .comp import PX
 from .gfx import Pen, arc, text, width
@@ -124,7 +124,7 @@ class AK_OT_rig_tool(Pull, bpy.types.Operator):
 
     def invoke(self, context, event):
         from .units import comp_view
-        from . import outil_actif, tools
+        from . import outil_actif, tools, vue_prise
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         x, y, mode = event.mouse_region_x, event.mouse_region_y, context.window_manager.ak_rig_mode
@@ -132,7 +132,7 @@ class AK_OT_rig_tool(Pull, bpy.types.Operator):
         self.o = o = layer(context)
         cmd = event.oskey or event.ctrl
         if o is None:
-            u = tools.under(context, tools.on_plane(context, x, y), rig.KINDS)
+            u = tools.under(context, vue_prise.on_plane(context, x, y), rig.KINDS)
             if u is None or not rig.able(u):
                 self.report({"INFO"}, "Cliquer sur une forme, un texte, une image ou un dessin")
                 return {"CANCELLED"}
@@ -654,7 +654,7 @@ classes = (AK_OT_rig_tool, AK_OT_rig_hover, AK_OT_rig_do, AK_PT_rig)
 
 def _fresh(_wm, context):
     """Le geste choisi dans le volet se voit tout de suite dans la compo : la carte des influences"""
-    for a in context.screen.areas if context.screen else ():
+    for a in units.partout(context):
         a.tag_redraw()
 
 
