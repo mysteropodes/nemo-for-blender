@@ -26,7 +26,7 @@ def prep():
 
 
 def lot():
-    return bpy.data.collections["Lot"]
+    return bpy.data.collections["Lot 1"]
 
 
 def lignes():
