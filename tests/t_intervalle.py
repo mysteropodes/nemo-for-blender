@@ -60,7 +60,7 @@ def melange(graine, tete, bg, bd, corps, dep):
     B = [q + np.cumsum(g.normal(0, .004, q.shape), 0) for q in B]; o_ = g.permutation(len(B)); D_ = lambda q: {"loop": False, "cyc": False, "xy": np.c_[q, q[:, :1] * 0].astype(np.float32), "at": {}}
     P, _i = PR.pairs([D_(q) for q in A], [D_(B[k]) for k in o_]); return [i for i in range(len(A)) if i not in P or int(o_[P[i][0]]) != i]
 t0 = time.time(); faux = {n: melange(k, *v) for k, (n, v) in enumerate({"penche la tete": (20, 0, 0, 3, (.4, .1)), "leve un bras": (-8, 0, 95, 0, (0, .1)), "leve les deux bras": (5, -80, 80, 4, (.1, .2)), "saute de cote": (12, -40, 60, -8, (1.2, .5))}.items())}
-ok("personnage de 27 traits : chaque trait retrouve le sien", all(len(v) == 0 for v in faux.values()), faux); ok("personnage : calcul rapide", (time.time() - t0) / 4 < .5, round((time.time() - t0) / 4, 2))
+ok("personnage de 27 traits : chaque trait retrouve le sien", all(len(v) == 0 for v in faux.values()), faux); vite("personnage : calcul rapide", (time.time() - t0) / 4 < .5, round((time.time() - t0) / 4, 2))
 # un trait devient deux
 o = neuf(); pose(o, 1, [seg((-2, 0), (2, 0), 40)]); pose(o, 9, [seg((-2, 1), (0, 1)), seg((.4, -1), (2.4, -1))]); r = T(o); m = lit(o, 2); ok("un trait se separe en deux", r == (2, 0) and len(m) == 2 and max(abs(q[:, 1]).max() for q in m) < .2, r)
 r = (lambda: (anim2d.drop(o, [1, 9]), pose(o, 1, [seg((-2, 1), (0, 1)), seg((.4, -1), (2.4, -1))]), pose(o, 9, [seg((-2, 0), (2, 0), 40)]), T(o))[-1])(); ok("deux traits se rejoignent", r == (2, 0) and len(lit(o, 8)) == 2, r)

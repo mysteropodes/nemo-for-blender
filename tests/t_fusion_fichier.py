@@ -33,10 +33,11 @@ bpy.ops.wm.open_mainfile(filepath={p!r}, use_scripts=False)
 for n in {noms!r}:
     s = bpy.data.scenes[n]; bpy.context.window.scene = s
     for f in {F!r}: s.frame_set(f); s.render.filepath = {D!r} + f"/nu_{{n}}_{{f}}.png"; bpy.ops.render.render(write_still=True, scene=n)
-print("FAIT")
+print("FAIT", flush=True)
 """
 open(D + "/nu.py", "w").write(nu); env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"
-x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120 * 2 * float(os.environ.get("LENT", 1))); ok("Blender nu : rend", "FAIT" in x.stdout and "Traceback" not in x.stdout + x.stderr, (x.stdout + x.stderr)[-400:])
+x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120 * 2 * float(os.environ.get("LENT", 1))); fait = "FAIT" in x.stdout and "Traceback" not in x.stdout + x.stderr
+ok("Blender nu : rend", fait, "" if fait else (x.returncode, (x.stdout + x.stderr)[-400:]))             # scripts interdits exprès : Blender signale le lecteur bloqué, ce n'est pas un échec
 for n in noms:
     for f in F: d = np.abs(lit(f"{D}/kit_{n}_{f}.png") - lit(f"{D}/nu_{n}_{f}.png")).max(); ok(f"sans le kit, {n} image {f}", d <= 1.01, float(d))
 bpy.ops.wm.open_mainfile(filepath=p); ok("rouvert avec le kit : rien ne reste", etat()[0] == av[0] and not etat()[1] and etat()[2] == av[2], (av, etat()))

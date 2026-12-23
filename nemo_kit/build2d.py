@@ -7,7 +7,7 @@ from collections import Counter
 import bpy
 from mathutils import Matrix
 from . import fx, mattes, precomp, sysfonts
-from .comp import PX, setup, size_units
+from .comp import PX, drop_scene, setup, size_units
 from .layers import flat_material, plane_mesh, sync_stack
 from .net import Net
 from .pixels import png, read_png
@@ -625,7 +625,7 @@ def rasterize(context, doc, path, scale=2.0):
             s.frame_set(0)
             bpy.ops.render.render(write_still=True, scene=s.name)
     finally:
-        bpy.data.scenes.remove(s)
+        drop_scene(s)
         for k in ("objects", "collections", "meshes", "curves", "cameras", "worlds", "materials", "images", "node_groups"):
             for x in [x for x in getattr(bpy.data, k) if x not in keep[k] and not (k == "node_groups" and x.name.startswith("Nemo Kit"))]:
                 if k not in ("materials", "images", "node_groups") or not x.users:

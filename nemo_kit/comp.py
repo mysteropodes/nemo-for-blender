@@ -19,6 +19,12 @@ def pixels(scene):
     return tuple(scene["ak_taille"])[:2] if "ak_taille" in scene else (scene.render.resolution_x, scene.render.resolution_y)
 
 
+def drop_scene(scene):
+    """Supprime une scène, et ce qu'un rendu en garde. Sans cela Blender 5.3 relit la scène supprimée à la modification suivante : il tombe sous Windows (une scène lue par le compositeur d'une autre garde son moteur EEVEE ; seul ce réglage, réécrit, le libère)"""
+    scene.render.use_persistent_data = False
+    bpy.data.scenes.remove(scene)
+
+
 GREY = (.0232, .0232, .0232)                            # le fond d'une nouvelle compo : gris foncé, 2A2A2A à l'écran
 
 

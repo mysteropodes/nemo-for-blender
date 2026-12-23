@@ -1,5 +1,6 @@
 """Un calque ne se voit que de son entrée à sa sortie, œil ouvert : dans la vue comme au rendu, en lecture, sans fenêtre et par script."""
 import math
+import threading
 import bpy
 from . import folders, precomp, tl_data
 from .fx_comp import visibility
@@ -65,6 +66,18 @@ def _hide(o, picked):
         _solid(o)
 
 
+def _printed(o, on):
+    """Dans le fil d'un rendu : ce que le rendu regarde, et rien d'autre. La sélection et l'affichage de la vue servent à la fenêtre au même moment, y toucher fait tomber Blender ; _after les remet à la fin"""
+    if on:
+        if HID in o and o.hide_render and (not o[HID] & MARK or o[HID] & RENDER):
+            o.hide_render = False
+    else:
+        if HID not in o:
+            o[HID] = MARK | (0 if o.hide_render else RENDER)
+        if not o.hide_render:
+            o.hide_render = True
+
+
 def guides(scene):
     """{calque guide: dans la vue ?}. Comme dans After, un guide ne se voit que dans sa propre compo : celui d'un dossier, quand ce dossier est ouvert seul"""
     out, every = {}, scene.collection.children_recursive
@@ -118,7 +131,8 @@ def refresh_visibility(scene, only=None):
     from .folder_time import case, clock
     f, objs = math.floor(scene.frame_current_final + .5), list(scene.objects)      # la plus proche : pour dessiner l'image 10, le flou de mouvement passe par 9,75 et 10,25
     out, say, at = precomp.outside(scene, f), judge(scene), clock(scene, f)        # un dossier remappé a sa propre heure
-    vl = bpy.context.view_layer if scene == bpy.context.scene else scene.view_layers[0]
+    aside = threading.current_thread() is not threading.main_thread()
+    vl = None if aside else bpy.context.view_layer if scene == bpy.context.scene else scene.view_layers[0]
     for o in objs if only is None else [o for o in only if o is not None and scene.objects.get(o.name) == o]:
         if o is None or precomp.is_ctl(o) or o.library:
             continue
@@ -126,6 +140,8 @@ def refresh_visibility(scene, only=None):
         on = on and a <= (f if precomp.LOW in o else case(at(o))) <= b and o not in out
         if o.get("ak_adjust"):
             visibility(o, on and not (_render[0] and o in say.guides))
+        elif aside:
+            _printed(o, on and o not in say.guides)
         elif on and o in say.guides:
             _guide(o)
         elif on:

@@ -12,7 +12,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
 from . import folders, fusion_modes as modes, fx_comp, index
-from .comp import get_background
+from .comp import drop_scene, get_background
 from .fx import stack as effects
 from .net import Net
 from .precomp import LOW
@@ -385,7 +385,7 @@ def _drop(s):
         bpy.data.materials.remove(m)
         bpy.data.images.remove(img)
     g = s.compositing_node_group
-    bpy.data.scenes.remove(s)
+    drop_scene(s)
     if g and not g.users:
         bpy.data.node_groups.remove(g)
 
@@ -932,7 +932,7 @@ def clean():
     """Enlève tout ce qui n'a servi qu'à un rendu"""
     for s in [s for s in bpy.data.scenes if s.name.startswith(TEMP)]:
         cam = s.camera
-        bpy.data.scenes.remove(s)
+        drop_scene(s)
         if cam and not cam.users_scene:
             d = cam.data
             bpy.data.objects.remove(cam)
