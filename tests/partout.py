@@ -27,6 +27,14 @@ BASE = {**os.environ, "BLENDER_USER_RESOURCES": ISO, "KEASE_USER_FOLDER": KEASE,
 FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100"]
 # Pas ici : modules d'autres auteurs, scripts d'After installés chez l'auteur, titres de fenêtres lus par macOS
 SANS = {"t_kease2d", "kease2d_ecran", "kbar_ecran", "scripts_ecran", "t_scripts", "t_scripts_tous", "volets"}
+VOULUES = {"avis"}                                      # provoque une erreur exprès, pour voir si l'enregistreur la note
+
+
+def lire(l):
+    try:
+        return l.decode("utf-8")
+    except UnicodeDecodeError:
+        return l.decode("cp1252", "replace")
 
 
 def blender(args, env, log, temps):
@@ -36,8 +44,26 @@ def blender(args, env, log, temps):
             c = subprocess.run([BL, *args], env=env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=temps).returncode
         except subprocess.TimeoutExpired:
             c = "TROP LONG"
-    with open(log, encoding="utf-8", errors="replace") as f:
-        return c, f.read(), time.time() - t
+    with open(log, "rb") as f:                          # Windows : Blender et Python n'écrivent pas dans le même encodage
+        L = f.read().replace(b"\r", b"").split(b"\n")
+    return c, "\n".join(lire(l) for l in L), time.time() - t
+
+
+def erreurs(s):
+    """Les erreurs Python entières et ce que dit la carte graphique, chacune une fois"""
+    L, out, i = s.splitlines(), [], 0
+    while i < len(L):
+        if "Traceback (most recent" in L[i]:
+            j = i + 1
+            while j < len(L) and (L[j][:1] in " \t" or not L[j].strip()):
+                j += 1
+            b = "\n".join(x[:260] for x in L[i + 1:j + 1][-7:]); i = j
+            if b not in out:
+                out.append(b)
+        elif re.search(r"shader|GLSL|Vulkan|OpenGL|EGL", L[i], re.I) and re.search(r"error|fail|warn", L[i], re.I) and L[i][-160:] not in [x[-160:] for x in out]:
+            out.append("\n".join(x[:260] for x in L[i:i + 4] if "Traceback" not in x))
+        i += 1
+    return out
 
 
 def essai(q):
@@ -57,7 +83,7 @@ def essai(q):
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
     c, s, d = blender([*args, "--python", os.path.join(ICI, t + ".py")], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
     ok = s.count("RESULTAT ok")
-    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l]
+    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
     fini = bool(re.search(r"^FIN", s, re.M)) or not ecran and "Blender quit" in s
     vert = fini and not bad and c != "TROP LONG" and (ok or fini)
     return vert, cle, ok, c, d, bad, s
@@ -82,6 +108,15 @@ def main():
     if A.genre != "lot":
         c, s, _d = blender([*FENETRE, "--python", os.path.join(ICI, "taille.py"), "--python", os.path.join(ICI, "..", "disposition.py"), "--", "--enregistrer"], {**env, "AK_SHOT": os.path.join(OUT, "depart.png")}, os.path.join(OUT, "journaux", "_depart.txt"), 300)
         print("espace de travail :", c, *[l for l in s.splitlines() if re.search("Error|Trace", l)], flush=True)
+    for cas in ("nu", "kit", "compo", "fenetre"):       # la fermeture après un rendu, sans puis avec le kit
+        fond = [*FENETRE] if cas == "fenetre" else ["--background"]
+        c, s, d = blender([*fond, *(["--factory-startup"] if cas == "nu" else []), "--python", os.path.join(ICI, "diag_systeme.py")], {**env, "CAS": cas}, os.path.join(OUT, "journaux", "_diag_" + cas + ".txt"), 400)
+        print(f"diagnostic {cas} : {c}, {d:.0f} s", *[l for l in s.splitlines() if re.search("^DIAG|Traceback|Error|EXCEPTION", l)], sep="\n   ", flush=True)
+        for q in re.findall(r"[Ww]riting: (.*?crash\.txt)", s)[-1:]:
+            if os.path.isfile(q.strip()):
+                with open(q.strip(), encoding="utf-8", errors="replace") as f:
+                    t = f.read()
+                print("   " + t[t.find("Stack trace") if "Stack trace" in t else 0:][:3500].replace("\n", "\n   "), flush=True)
     L = []
     with open(os.path.join(ICI, "liste.txt"), encoding="utf-8") as f:
         for l in f:
@@ -101,8 +136,10 @@ def main():
             vert, cle, ok, c, d, bad, s = r
             R.append(r)
             print(f"{'  ok ' if vert else 'RATE '} {cle:44} {ok:4} ok  {d:5.0f} s", "" if vert else c, flush=True)
-            for l in bad[:12]:
+            for l in [l for l in bad if "Traceback" not in l][:12]:
                 print("        ", l[:300], flush=True)
+            for b in [] if vert else erreurs(s)[:10]:
+                print("         | " + b.replace("\n", "\n         | "), flush=True)
             if not vert and not bad:
                 print("        ", *s.splitlines()[-4:], sep="\n         ", flush=True)
     rate = [r[1] for r in R if not r[0]]

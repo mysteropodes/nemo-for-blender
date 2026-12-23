@@ -1788,6 +1788,7 @@
 "Le début suit": "The start follows",
 "Le début suit…": "The start follows…",
 "Le décalage part du milieu": "The offset starts from the middle",
+"Le ffmpeg de cette machine ne lit pas les WebP animés : {0}. Le mettre à jour, ou exporter en GIF, ProRes ou H.264": "The ffmpeg on this machine cannot read animated WebP files: {0}. Update it, or export as GIF, ProRes or H.264",
 "Le fichier n'a pas changé": "The file has not changed",
 "Le long du tracé": "Along the path",
 "Le long du trait": "Along Stroke",

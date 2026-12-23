@@ -61,4 +61,6 @@ def convert(path, film=None):
             return out
     if not tool:
         raise RuntimeError(f"Blender ne lit pas les fichiers {ext} : {name}. Avec ffmpeg installé sur cette machine, il serait converti tout seul ; sinon, l'exporter en {'ProRes ou H.264' if film else 'PNG'}")
+    if moving(path):
+        raise RuntimeError(f"Le ffmpeg de cette machine ne lit pas les WebP animés : {name}. Le mettre à jour, ou exporter en GIF, ProRes ou H.264")
     raise RuntimeError(f"La conversion de {name} a échoué. L'exporter en {'ProRes ou H.264' if film else 'PNG'} depuis son logiciel")

@@ -35,6 +35,7 @@ def shot(n):
     return f
 def esc(): touche("ESC")
 def lance(L, pas=.35):
+    pas *= LENT
     def run():
         if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
         f = L.pop(0)

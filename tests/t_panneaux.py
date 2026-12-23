@@ -1,7 +1,7 @@
 """Ranger les volets : prendre un titre par ses points, réordonner, changer de colonne, nouvel onglet, détacher, cacher ; colonnes échangées, barre d'outils, Kease ; dispositions gardées, réinitialiser"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import docking as D, floating as F, panes, peek, ui as volets
+from bl_ext.user_default.nemo_kit import docking as D, floating as F, kease, panes, peek, ui as volets
 def col_(s): return next((a for a in W().screen.areas if panes.side_of(a) == s), None)
 def reg(s): return next(q for q in col_(s).regions if q.type == "UI")
 def vus(s): return [D._name(q[0]) for q in peek.panels(reg(s))] if col_(s) else None
@@ -60,5 +60,5 @@ Q = [esc, op("RESET"), debut, *att, usine, montre("Propriétés"), *att, shot("d
      montre("Projet"), *att, glisse("R", P + "project", lambda: (A("VIEW_3D").x + 30, A("VIEW_3D").y + 300), photo="bord"), *long, *long, v("déposé au bord de la compo : la colonne revient", lambda: (col_("L") is not None and vus("L") == [P + "project"], vus("L"))), shot("revenue"),
      op("RESET"), *long, op("BAR", "TOP"), *att, v("barre d'outils en haut", lambda: (not A("VIEW_3D").spaces.active.show_region_toolbar,)), shot("barre_haut"), op("BAR", "RIGHT"), *att, v("barre d'outils à droite", lambda: (G("VIEW_3D", "TOOLS").alignment == "RIGHT" and A("VIEW_3D").spaces.active.show_region_toolbar, G("VIEW_3D", "TOOLS").alignment)), shot("barre_droite"),
      garder, op("RESET"), *att, v("barre d'outils revenue à gauche", lambda: (G("VIEW_3D", "TOOLS").alignment == "LEFT",)), op("LOAD", "Dessin"), *att, v("disposition gardée, reprise, écrite pour tous les projets", lambda: (D._now["bar"] == "RIGHT" and "Dessin" in fichier()["saved"] and fichier()["now"]["bar"] == "RIGHT", fichier()["now"]["bar"])),
-     op("DROP", "Dessin"), op("RESET"), *att, op("KEASE", "L"), *long, v("Kease à gauche de la timeline", lambda: (F.docked("KEASE") and F.docked("KEASE").x < F.docked("TIME").x,)), shot("kease"), op("RESET"), *long, v("Kease revenu à droite", lambda: (F.docked("KEASE") and F.docked("KEASE").x > F.docked("TIME").x,)), usine, shot("fin")]
+     op("DROP", "Dessin"), op("RESET"), *att, *([op("KEASE", "L"), *long, v("Kease à gauche de la timeline", lambda: (F.docked("KEASE") and F.docked("KEASE").x < F.docked("TIME").x,)), shot("kease"), op("RESET"), *long, v("Kease revenu à droite", lambda: (F.docked("KEASE") and F.docked("KEASE").x > F.docked("TIME").x,))] if kease.there() else []), usine, shot("fin")]
 deroule(Q)
