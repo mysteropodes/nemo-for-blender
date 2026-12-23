@@ -1,0 +1,14 @@
+{
+"Écrire l'expression dans la timeline. Entrée du pavé numérique, Cmd + Entrée ou clic dehors : valider. Échap : annuler": "Type the expression in the timeline. Numpad Enter, Cmd + Enter or a click outside: apply. Esc: cancel",
+"Écrire l'expression": "Write the Expression",
+"Tirer le bord du champ d'expression : plus ou moins de lignes": "Drag the edge of the expression field: more or fewer lines",
+"Hauteur du champ d'expression": "Expression Field Height",
+"Tirer jusqu'à une propriété, un calque ou un effet : sa référence s'écrit dans l'expression": "Drag to a property, a layer or an effect: its reference is written into the expression",
+"Fouet d'expression": "Expression Pick Whip",
+"Le résultat de l'expression se verra dans l'éditeur de graphes (Maj+F3)": "The result of the expression will show in the Graph Editor (Shift+F3)",
+"Expression supprimée": "Expression deleted",
+"Écrire l'expression de cette propriété, dans la timeline": "Write the expression of this property, in the timeline",
+"Agir sur l'expression": "Act on the expression",
+"Boucle": "Loop",
+"Variable": "Variable"
+}

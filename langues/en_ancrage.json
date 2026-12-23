@@ -1,0 +1,18 @@
+{
+"Accroche les calques qu'on déplace aux autres calques, à la compo et aux repères. Cmd tenu pendant le geste inverse ce réglage": "Snaps the layers you move to other layers, the comp and the guides. Hold Cmd while dragging to reverse this setting",
+"Afficher : Point d'ancrage": "Show: Anchor Point",
+"Afficher Point d'ancrage": "Show Anchor Point",
+"Aligner : accrocher les calques aux bords, aux centres et aux ancrages des autres, à la compo, aux marges et aux repères. Cmd tenu pendant le geste inverse ce réglage": "Snapping: snap layers to the edges, centers and anchor points of other layers, to the comp, the safe margins and the guides. Hold Cmd while dragging to reverse this setting",
+"Aligner pendant les gestes": "Snapping",
+"Déplacer le point d'ancrage": "Move Anchor Point",
+"Déplacer les calques choisis. Maj : un seul axe. Cmd : inverse l'aimantation": "Move the selected layers. Shift: one axis only. Cmd: reverse snapping",
+"Expression sur le point d'ancrage…": "Expression on Anchor Point…",
+"Glisser déplace le point d'ancrage sans bouger le calque": "Drag to move the anchor point without moving the layer",
+"L'anneau de rotation, posé sur le point d'ancrage": "The rotation ring, placed on the anchor point",
+"Pas de point d'ancrage sur ce calque": "This layer has no anchor point",
+"Redimensionner par cette poignée : le côté d'en face ne bouge pas. Maj : proportions. Cmd : inverse l'aimantation": "Resize from this handle: the opposite side stays put. Shift: keep proportions. Cmd: reverse snapping",
+"Redimensionner": "Resize",
+"Rotation autour du point d'ancrage": "Rotate around the anchor point",
+"Tirer le point d'ancrage. Le calque ne bouge pas : sa position compense. Maj : un seul axe. Cmd : inverse l'aimantation": "Drag the anchor point. The layer stays put: its position compensates. Shift: one axis only. Cmd: reverse snapping",
+"U : propriétés animées, deux fois : modifiées. E : effets, deux fois : expressions. M : tracé, deux fois : masque. F : contour progressif. A : point d'ancrage, Maj+A l'ajoute": "U: animated properties, twice: modified ones. E: effects, twice: expressions. M: path, twice: mask. F: feather. A: anchor point, Shift+A adds it"
+}

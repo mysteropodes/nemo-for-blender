@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "nemo_kit"
+version = "0.7.0"
+name = "Nemo Kit"
+tagline = "2D comps, layers, effects and text, the After Effects way"
+maintainer = "mysteropodes"
+type = "add-on"
+blender_version_min = "5.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Animation", "User Interface"]
+
+[permissions]
+files = "Import images, videos and sounds, export renders"
+network = "Check GitHub for a newer Nemo Kit"

@@ -1,0 +1,251 @@
+"""Panneaux « Options d'effet » (à gauche, F3) et « Effets et animations prédéfinies » (à droite)."""
+import bpy
+from . import curves, panes
+from . import exprs, fx, fx_clip, presets, text_range
+from .fx_geo import carte
+from .fx import C, CATS, CHOICE, FX, L, STILL, params, path, stack, where, fits
+from .units import T, in_comp
+
+SUB = {"vide": "tiret", "tdecal": "tiret", "couleur2": "grad", "gangle": "grad", "ondel": "onde", "ondep": "onde", "tremt": "trem", "treme": "trem"}      # réglage de contour → l'option qui le montre
+
+
+
+def idle(kind, key, o, i, t):
+    """Réglage sans effet pour l'instant : caché"""
+    g = lambda k, d=0: o.get(f"fx{i}_{k}", d)
+    if kind == "rope":
+        return key == "rafales" and not (g("vent") or t and t.curves_for(o, path(i, "vent")) or exprs.on(o, path(i, "vent"))) or key == "lache" and int(g("fixe", 2)) in (0, 4)
+    if kind == "tube":
+        return key in {"tour", "brins", "rot"} and g("genre", 1) < .5 or key == "brins" and g("genre", 1) > 2.5 or key == "fil" and g("genre", 1) < 2.5
+    return kind == "rough" and key in {"genre", "net"} and o.type == "GREASEPENCIL"      # sur un dessin, c'est le trait lui-même qui se creuse
+
+
+ICONS = {"Flou et netteté": "MATFLUID", "Correction colorimétrique": "COLOR", "Canal": "IMAGE_ALPHA", "Génération": "SHADERFX", "Style": "LIGHT_SUN",
+         "Perspective": "MOD_THICKNESS", "Déformation": "MOD_WAVE", "Bruit et grain": "TEXTURE", "Temps": "TIME", "Simulation": "PHYSICS", "Transition": "ARROW_LEFTRIGHT", "Incrustation": "EYEDROPPER", "Contrôles": "OPTIONS", "Texte": "FONT_DATA", "Formes": "CURVE_BEZCIRCLE"}
+
+
+class AK_PT_controls(bpy.types.Panel):
+    bl_space_type, bl_region_type, bl_category = "NLA_EDITOR", "UI", "Effets"
+    bl_label = "Options d'effet"
+    bl_order = 1
+
+    @classmethod
+    def poll(cls, context):
+        from . import docking
+        return in_comp(context.scene) and docking.here(cls, context)
+
+    def draw(self, context):
+        o, l, t = context.object, self.layout, T()
+        if o is None or not o.select_get():
+            c = l.column(align=True)
+            c.enabled = False
+            c.label(text="Sélectionner un calque")
+            c.label(text="pour voir ses effets.")
+            return
+        l.label(text=o.name, icon="LAYER_ACTIVE")
+        st = stack(o)
+        for i, kind, on in st:
+            if kind in {"texte", "chemin"}:             # il a son propre volet, « Texte »
+                continue
+            box = l.column(align=True)
+            r = box.row(align=True)
+            b = r.operator("nemo_kit.fx_edit", text="", icon="SHADERFX" if on else "BLANK1", depress=on)
+            b.do, b.i = "TOGGLE", i
+            n = r.row(align=True)
+            n.alignment = "LEFT"
+            n.operator("nemo_kit.fx_pick", text=fx.title(o, i, kind), emboss=fx_clip.lit(o, i), depress=fx_clip.lit(o, i), translate=False).i = i
+            r = r.row(align=True)
+            r.alignment = "RIGHT"
+            for do, icon in (("UP", "TRIA_UP"), ("DOWN", "TRIA_DOWN"), ("RESET", "LOOP_BACK"), ("REMOVE", "X")):
+                if do in {"UP", "DOWN"} and len(st) < 2:
+                    continue
+                b = r.operator("nemo_kit.fx_edit", text="", icon=icon, emboss=False)
+                b.do, b.i = do, i
+            c = box.column(align=True)
+            c.active = on
+            keys = [q[0] for q in FX[kind][3]]
+            if kind == "curves":
+                curves.ui(c, o, i)
+            for q in params(kind, o, i):
+                p = path(i, q[0])
+                r = c.row(align=True)
+                if q[2] == L:
+                    t_ = o.get(p[2:-2])
+                    r.label(text=q[1], translate=False)
+                    b = r.operator("nemo_kit.fx_layer", text=t_.name if t_ else "Aucun", icon="LAYER_ACTIVE")
+                    b.i, b.key = i, q[0]
+                    if kind == "effector" and not t_:
+                        h = c.row()
+                        h.active = False
+                        h.label(text="Choisir un nul : il porte la zone", icon="INFO")
+                    if kind == "disp" and carte(o, i) is None:
+                        h = c.row()
+                        h.active = False
+                        h.label(text="Choisir une image ou une vidéo de la compo", icon="INFO")
+                    continue
+                if (kind, q[0]) in CHOICE:
+                    s = r.split(factor=.5, align=True)
+                    s.label(text=q[1], translate=False)
+                    b = s.operator("nemo_kit.fx_choice", text=CHOICE[kind, q[0]][int(o.get(p[2:-2], q[3]))], icon="DOWNARROW_HLT", translate=False)
+                    b.i, b.key = i, q[0]
+                    continue
+                on_ = SUB.get(q[0]) if kind == "stroke" else None      # réglages d'une option éteinte : cachés
+                if on_ and not (o.get(f"fx{i}_{on_}", 0) or t and t.curves_for(o, path(i, on_))) or kind == "stroke" and q[0] == "gangle" and o.get(f"fx{i}_grad", 0) > 1.5 or kind == "follow" and q[0] == "pos" and o.get(f"fx{i}_ou", 1) < 1.5:
+                    continue
+                if idle(kind, q[0], o, i, t):
+                    continue
+                if (kind, q[0]) in STILL:
+                    s = r.split(factor=.55, align=True)
+                    s.label(text=q[1], translate=False)
+                    s.prop(o, f"ak_f{i}_{keys.index(q[0])}", text="")
+                    continue
+                keyed = bool(t and t.curves_for(o, p))
+                r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=keyed, depress=keyed).path = p
+                r.operator("nemo_kit.expr_open", text="", icon="DRIVER", emboss=False, depress=exprs.on(o, p)).path = p
+                s = r.split(factor=.55, align=True)
+                s.label(text=q[1], translate=False)
+                if kind == "check":
+                    s.prop(o, f"ak_b{i}", text="")
+                    continue
+                s.prop(o, f"ak_{'c' if q[2] == C else 'f'}{i}_{keys.index(q[0])}", text="")
+            if fx.aimed(o, i, kind):
+                s = c.split(factor=.5, align=True)
+                s.label(text="Agit sur")
+                s.operator("nemo_kit.fx_aim", text=fx.AIM[fx.aim(o, i, kind)], icon="DOWNARROW_HLT").i = i
+            if kind in {"trim", "stroke"} and o.type == "CURVE":
+                r = box.row(align=True)
+                r.menu("AK_MT_attach", text="Attacher un calque au tracé", icon="LINKED")
+            l.separator(factor=.6)
+        if where(o):
+            l.menu("AK_MT_effects", text="Ajouter un effet", icon="ADD")
+        elif fits(o, "slider"):
+            l.menu(MENUS["Contrôles"], text="Ajouter un contrôle", icon="ADD")
+        else:
+            c = l.column()
+            c.enabled = False
+            c.label(text="Pas d'effet possible sur ce calque.")
+
+
+class AK_MT_attach(bpy.types.Menu):
+    "Un calque, une flèche ou un point qui reste au bout du trait"
+    bl_label = "Attacher un calque au tracé"
+
+    def draw(self, context):
+        l = self.layout
+        l.operator_context = "INVOKE_DEFAULT"
+        for where_, name in (("1", "À la fin"), ("0", "Au début")):
+            l.label(text=name)
+            for new, text, icon in (("ARROW", "Nouvelle flèche", "FORWARD"), ("DOT", "Nouveau point", "DOT"), ("", "Calque de la compo…", "LAYER_ACTIVE")):
+                b = l.operator("nemo_kit.attach", text=text, icon=icon)
+                b.where = where_
+                if new:
+                    b.new = new
+            if where_ == "1":
+                l.separator()
+
+
+class AK_MT_effects(bpy.types.Menu):
+    bl_label = "Effet"
+
+    @classmethod
+    def poll(cls, context):
+        return in_comp(context.scene)
+
+    def draw(self, context):
+        l = self.layout
+        l.operator("nemo_kit.show_effects", text="Options d'effet")
+        b = l.operator("nemo_kit.fx_edit", text="Tout supprimer")
+        b.do = "CLEAR"
+        l.separator()
+        for c in CATS:
+            l.menu(MENUS[c], icon=ICONS.get(c, "SHADERFX"))
+
+
+def _menu(n, cat):
+    def draw(self, context):
+        for k, v in sorted(FX.items(), key=lambda x: x[1][0]):
+            if v[1] == cat:
+                self.layout.operator("nemo_kit.fx_add", text=v[0]).kind = k
+    return type(f"AK_MT_fx{n}", (bpy.types.Menu,), {"bl_label": cat, "bl_idname": f"AK_MT_fx{n}", "draw": draw})
+
+
+_menus = [_menu(n, c) for n, c in enumerate(CATS)]
+MENUS = {c: f"AK_MT_fx{n}" for n, c in enumerate(CATS)}
+PRESETS = [(v[0], k) for k, v in text_range.PRESETS.items()]
+
+
+def draw_browser(self, context):
+    """Liste filtrable, comme le panneau d'After : un clic applique au calque sélectionné."""
+    l, wm = self.layout, context.window_manager
+    l.prop(wm, "ak_fx_search", text="", icon="VIEWZOOM", placeholder="Rechercher un effet")
+    q = wm.ak_fx_search.strip().lower()
+    for c in CATS:
+        found = [(v[0], k) for k, v in sorted(FX.items(), key=lambda x: x[1][0]) if v[1] == c and (q in v[0].lower() or q in c.lower() or q and any(q in w.lower() for w in fx.spoken(k)))]
+        if not found:
+            continue
+        key = f"ak_open_{CATS.index(c)}"
+        shown = bool(q) or getattr(wm, key)
+        r = l.row(align=True)
+        r.alignment = "LEFT"
+        r.prop(wm, key, text=c, icon="DOWNARROW_HLT" if shown else "RIGHTARROW", emboss=False)
+        if shown:
+            col = l.column(align=True)
+            for name, k in found:
+                r = col.row(align=True)
+                r.alignment = "LEFT"
+                r.label(text="", icon="BLANK1")
+                r.operator("nemo_kit.fx_add", text=name, icon="SHADERFX", emboss=False).kind = k
+    texts = [p for p in PRESETS if q in ("texte animé " + p[0]).lower()]
+    if texts:
+        r = l.row(align=True)
+        r.alignment = "LEFT"
+        shown = bool(q) or wm.ak_open_text
+        r.prop(wm, "ak_open_text", text="Animations de texte", icon="DOWNARROW_HLT" if shown else "RIGHTARROW", emboss=False)
+        if shown:
+            col = l.column(align=True)
+            for n, k in texts:
+                r = col.row(align=True)
+                r.alignment = "LEFT"
+                r.label(text="", icon="BLANK1")
+                r.operator("nemo_kit.animate_text", text=n, icon="FONT_DATA", emboss=False).style = k
+    presets.browser(l, wm, q)
+
+
+class AK_OT_show_effects(bpy.types.Operator):
+    "Afficher les options d'effet du calque"
+    bl_idname = "nemo_kit.show_effects"
+    bl_label = "Options d'effet"
+
+    def execute(self, context):
+        panes.show(context, "Effets")
+        return {"FINISHED"}
+
+
+class AK_OT_show_text(bpy.types.Operator):
+    "Afficher le volet Texte : animations prêtes et animateurs"
+    bl_idname = "nemo_kit.show_text"
+    bl_label = "Animer le texte"
+
+    def execute(self, context):
+        text_range.show(context)
+        return {"FINISHED"}
+
+
+classes = (AK_PT_controls, AK_MT_attach, AK_MT_effects, *_menus, AK_OT_show_effects, AK_OT_show_text)
+
+
+def register():
+    W = bpy.types.WindowManager
+    W.ak_fx_search = bpy.props.StringProperty(name="Rechercher un effet", options={"TEXTEDIT_UPDATE"})
+    for n in range(len(CATS)):
+        setattr(W, f"ak_open_{n}", bpy.props.BoolProperty(name=CATS[n], default=False))
+    W.ak_open_text = bpy.props.BoolProperty(name="Animations de texte", default=False)
+    for c in classes:
+        bpy.utils.register_class(c)
+
+
+def unregister():
+    for c in reversed(classes):
+        bpy.utils.unregister_class(c)
+    for n in ["ak_fx_search", "ak_open_text"] + [f"ak_open_{n}" for n in range(len(CATS))]:
+        delattr(bpy.types.WindowManager, n)

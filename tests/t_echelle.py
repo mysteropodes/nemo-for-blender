@@ -1,0 +1,32 @@
+"""Interface agrandie : les colonnes Projet et Propriétés restent remplies, et la barre d'outils de Blender reste la sienne hors d'une compo"""
+GARDE = "Compo 1"
+import os, sys; sys.path.append(os.path.dirname(__file__))
+import taille
+from ecran import *
+from bl_ext.user_default.nemo_kit import panes
+taille.L[0] = 2000
+P = bpy.context.preferences
+cols = lambda: sorted((a for a in W().screen.areas if a.type == "NLA_EDITOR"), key=lambda a: a.x)
+def ech(k): return lambda: setattr(P.view, "ui_scale", k)
+def etat(quand):
+    def f():
+        L = [(a.width, next(r.width for r in a.regions if r.type == "UI"), panes.hidden(a)) for a in cols()]
+        ok(quand + " : Projet et Propriétés sont remplis", len(L) == 2 and not any(q[2] for q in L), (L, round(P.system.ui_scale, 2)))
+        K = sorted(a.type for a in W().screen.areas); ok(quand + " : mêmes zones, viewer large", K == R["zones"] and A("VIEW_3D").width > 700, (len(K), A("VIEW_3D").width))
+        ok(quand + " : pas de bande vide à côté du volet", all(q[0] - q[1] < 62 for q in L), L)
+    return f
+def debut(): R["zones"] = sorted(a.type for a in W().screen.areas)
+def liste():
+    c = bpy.types.VIEW3D_PT_tools_active
+    return [getattr(t, "idname", "") for t in c._tools_flatten(c.tools_from_context(bpy.context, "OBJECT"))]
+def outils():
+    a = liste(); ok("dans une compo, les outils du kit sont là", sum(i.startswith("ak.") for i in a) > 15, len(a))
+    with bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW")): r = bpy.ops.nemo_kit.tool(tool="RECT"); n = bpy.context.workspace.tools.from_space_view3d_mode("OBJECT").idname; bpy.ops.nemo_kit.tool(tool="SELECT")
+    ok("un outil du kit se prend toujours", n == "ak.rect", n); W().workspace = bpy.data.workspaces["Layout"]
+def ailleurs():
+    b = liste(); ok("en scène 3D, la barre d'origine", not S().get("ak_compo") and not any(i.startswith("ak.") for i in b) and "builtin.select_box" in b and "builtin.move" in b, (S().name, [i for i in b if i.startswith("ak.")]))
+def barre():
+    from bl_ext.user_default.nemo_kit import viewer
+    ok("le minuteur de la barre ne rend rien", all(viewer._bar(a) is None for a in W().screen.areas))
+attends = [rien] * 4
+lance([debut, *attends, etat("à 1"), ech(1.25), *attends, etat("à 1,25"), shot("e125"), ech(1.6), *attends, etat("à 1,6"), shot("e160"), ech(1), *attends, etat("revenu à 1"), shot("e100"), outils, rien, rien, ailleurs, barre], .6)

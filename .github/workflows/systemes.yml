@@ -1,0 +1,102 @@
+# Compile le moteur JavaScript pour Windows et Linux, fabrique le .zip, puis rejoue les essais dans le vrai Blender de chaque système.
+name: Windows et Linux
+on:
+  workflow_dispatch:
+    inputs:
+      genre: {description: "lot, ecran ou tout", default: tout}
+      seul: {description: "noms d'essais séparés par des virgules (vide : tous)", default: ""}
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BLENDER: "5.3.1"
+
+jobs:
+  moteur:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nom: linux-x64, os: ubuntu-latest, conteneur: "quay.io/pypa/manylinux_2_28_x86_64"}
+          - {nom: windows-x64, os: windows-latest}
+          - {nom: windows-arm64, os: windows-11-arm}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.conteneur }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: /opt/python/cp312-cp312/bin/python moteur/fabrique.py roues
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VS=%%i
+          if "%PROCESSOR_ARCHITECTURE%"=="ARM64" (call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" arm64) else (call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x64)
+          python moteur\fabrique.py roues
+      - uses: actions/upload-artifact@v4
+        with: {name: "roue-${{ matrix.nom }}", path: roues, if-no-files-found: error}
+
+  zip:
+    needs: moteur
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: roue-*, path: nemo_kit/wheels, merge-multiple: true}
+      - run: |
+          ls -l nemo_kit/wheels; python3 moteur/liste_roues.py; tail -8 nemo_kit/blender_manifest.toml
+          mkdir -p dist; cd nemo_kit; zip -qr ../dist/nemo_kit.zip . -x '*__pycache__*'
+      - uses: actions/upload-artifact@v4
+        with: {name: nemo_kit, path: dist, if-no-files-found: error}
+
+  essais:
+    needs: zip
+    if: ${{ !cancelled() && needs.zip.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        tranche: [1/3, 2/3, 3/3]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: nemo_kit, path: dist}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb ffmpeg libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgomp1 fonts-dejavu fonts-liberation xdg-utils > /dev/null
+          curl -fsSL "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-linux-x64.tar.xz" | tar -xJ -C "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP"/blender-* "$RUNNER_TEMP/blender"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue"; $B = $env:BLENDER; $M = $B.Substring(0, $B.LastIndexOf("."))
+          Invoke-WebRequest "https://download.blender.org/release/Blender$M/blender-$B-windows-x64.zip" -OutFile "$env:RUNNER_TEMP\b.zip"
+          7z x "$env:RUNNER_TEMP\b.zip" "-o$env:RUNNER_TEMP" -y | Out-Null; Move-Item "$env:RUNNER_TEMP\blender-$B-windows-x64" "$env:RUNNER_TEMP\blender"
+          # ces machines n'ont pas de carte graphique : Mesa la remplace par du calcul
+          Invoke-WebRequest "https://github.com/pal1000/mesa-dist-win/releases/download/25.2.6/mesa3d-25.2.6-release-msvc.7z" -OutFile "$env:RUNNER_TEMP\m.7z"
+          7z x "$env:RUNNER_TEMP\m.7z" "-o$env:RUNNER_TEMP\mesa" -y | Out-Null; Copy-Item "$env:RUNNER_TEMP\mesa\x64\*.dll" "$env:RUNNER_TEMP\blender"
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress | Out-Null }
+      - name: Essais
+        shell: bash
+        env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}
+        run: |
+          X=; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1200x24 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
+          eval $X python tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent 2 --jobs 2
+      - if: always()
+        shell: bash
+        id: n
+        run: echo "n=${{ runner.os }}-$(echo ${{ matrix.tranche }} | tr / -)" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-${{ steps.n.outputs.n }}
+          path: |
+            ${{ runner.temp }}/essais/journaux
+            ${{ runner.temp }}/essais/depart.png
+            ${{ runner.temp }}/essais/out/**/*.png

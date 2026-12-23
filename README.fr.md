@@ -1,0 +1,74 @@
+# Nemo for Blender
+
+[English](README.md) · **Français**
+
+[![Nemo Kit en deux minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
+
+**[▶ Voir le film, avec le son (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)**
+
+**Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
+
+Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.7.0).
+
+> **La version 0.7.0 est sortie pour Mac** (puce Apple) : [la télécharger](../../releases/latest). Windows et Linux sont à l'essai et arrivent ensuite.
+
+## Pour qui
+
+Tu connais After Effects. Tu ouvres Blender, et rien n'est là où tu l'attends.
+
+Cette extension ajoute un onglet **Motion**. Une compo est une scène de Blender, un calque est un objet de Blender, et tout ce que tu animes est de l'animation native. Le reste de Blender est toujours là, à un onglet.
+
+## Installer
+
+Il faut un Mac à puce Apple et **Blender 5.2 ou plus récent**, et rien d'autre. Windows et Linux arrivent ensuite.
+
+**[Le guide pas à pas, pour qui n'a jamais ouvert Blender →](docs/INSTALL.fr.md)**
+
+| | Nécessaire ? | À quoi ça sert | Licence |
+|---|---|---|---|
+| **Nemo Kit** (ce dépôt) | oui | l'extension | GPL-3.0-or-later |
+| **[Kease pour Blender](https://davideboscolo.com/product/kease-extension-for-after-effects/)**, de Davide Boscolo | facultatif | un volet de courbes de vitesse pour les clés choisies | GPL-3.0-or-later |
+
+## Ce que tu y trouves
+
+- **Animation** : timeline de calques avec sa ligne d'expression, dossiers qui servent de précomps et dont le temps se remappe, plusieurs parents par calque, éditeur de graphes, trajectoires, dimensions séparées, `P` `S` `R` `T` `U` et la plupart des raccourcis que tu connais.
+- **Graphisme** : formes et plume, masques, caches par calque, une cinquantaine d'effets, animateurs de texte, calques 3D et caméra.
+- **Dessin 2D** : image par image, pelure d'oignon, intervalles automatiques, pot de peinture, et un rig d'épingles nommé Shapper.
+- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu.
+- **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.
+
+**Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
+
+Les versions Windows et Linux sont à l'essai : [voir les résultats](../../actions).
+
+## Donner ton avis
+
+![Le panneau d'avis, ici en anglais](docs/media/feedback.png)
+
+Dans une compo, ouvre le menu **Aide** :
+
+- **Donner un avis…** signale un problème, propose une idée ou laisse un commentaire. **Envoyer d'ici** part directement vers le projet, sans compte GitHub ; il faut autoriser Blender à aller en ligne (**Préférences › Système › Autoriser l’accès en ligne**). **Ouvrir sur GitHub** ouvre une fiche déjà remplie dans ton navigateur. Tu la relis et tu la publies avec ton compte GitHub, et tu peux y ajouter des images.
+- **Enregistrer mes actions** note les commandes que tu utilises pendant que tu montres le problème. Clique le bouton rouge **Arrêter l'enregistrement** à la fin : le panneau revient avec la liste.
+- **Voir les avis déjà donnés** ouvre la liste sur GitHub.
+
+**Ce qui part avec ton message** : les versions de Nemo Kit, de Blender et de ton système. Pour un problème, aussi tes actions enregistrées ou, sans enregistrement, tes dernières commandes (20 au plus), avec leurs réglages. **Voir la liste** les montre avant l'envoi, et décocher **Joindre mes actions** les retire. Une idée ou un avis part sans tes commandes, sauf si tu viens d'enregistrer.
+
+**Ce qui ne part jamais** : les noms de calques et de fichiers, le texte tapé dans une compo, les chemins de dossiers. Rien ne part avant que tu cliques **Envoyer**.
+
+**Ton message pourra être lu par tout le monde sur GitHub.** N'y mets rien de privé.
+
+## Sous le capot
+
+Du Python, sans paquet à installer. Le code et ses commentaires sont en **français** ; l'interface anglaise est tirée d'un dictionnaire.
+
+- [Architecture, une ligne par module](docs/ARCHITECTURE.md) (en anglais)
+- [Fabriquer, tester, contribuer](CONTRIBUTING.md) (en anglais)
+- [Journal des versions](CHANGELOG.md) (en anglais)
+
+## Licence et crédits
+
+Nemo Kit est un logiciel libre sous **licence publique générale GNU, version 3 ou ultérieure**. Tu peux l'utiliser, l'étudier, le modifier et le partager, y compris pour un travail payé. Si tu distribues une version modifiée, tu dois en donner le code source sous la même licence. Ce que tu crées avec t'appartient. Texte complet : [LICENSE](LICENSE).
+
+Il s'appuie sur le travail d'autres personnes : Kease, la police Manrope, Acorn et bien sûr Blender. Le détail est dans [THIRD_PARTY.md](THIRD_PARTY.md).
+
+C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.

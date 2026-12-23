@@ -1,0 +1,115 @@
+"""Interface anglaise. Le code est écrit en français ; ce script rassemble les traductions dans nemo_kit/en.json, que langue.py applique si Blender n'est pas en français.
+python3 langues/anglais.py manque [n]   : les textes sans traduction
+python3 langues/anglais.py              : écrit nemo_kit/en.json"""
+import ast
+import glob
+import json
+import os
+import re
+import sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(ICI, "..", "nemo_kit")
+sys.path.insert(0, SRC)
+from langue import ASIS, pattern
+sys.path.pop(0)
+FR = re.compile(r"[éèêàâùûôîïçœÉÈÊÀ«»’…]|\b(le|la|les|des|du|un|une|et|ou|de|sur|dans|pour|avec|sans|calques?|images?|clés?|pas|au|aux|ce|cette|est|par|en|son|ses|tout|tous|toute|nouveau|nouvelle|aucun|aucune)\b|\b[ld]'", re.I)
+DICO = {}
+for p in sorted(glob.glob(os.path.join(ICI, "en*.json"))):
+    with open(p, encoding="utf-8") as f:
+        DICO.update(json.load(f))
+
+
+class Lit(ast.NodeVisitor):
+    def __init__(self):
+        self.vus = []
+
+    def visit_Module(self, n):
+        self.corps(n)
+
+    def corps(self, n):
+        b = n.body
+        doc = b and isinstance(b[0], ast.Expr) and isinstance(b[0].value, ast.Constant) and isinstance(b[0].value.value, str)
+        for x in b[1:] if doc and not isinstance(n, ast.ClassDef) else b:
+            self.visit(x)
+
+    def visit_FunctionDef(self, n):
+        for x in n.args.defaults + n.args.kw_defaults:
+            x and self.visit(x)
+        self.corps(n)
+
+    def visit_JoinedStr(self, n):
+        t, trous = pattern(n)
+        self.vus.append((t, n.lineno))
+        for v in trous:
+            self.visit(v)
+
+    def visit_FormattedValue(self, n):
+        self.visit(n.value)
+
+    def visit_Constant(self, n):
+        if isinstance(n.value, str):
+            self.vus.append((n.value, n.lineno))
+
+
+def textes():
+    out = {}
+    for p in sorted(glob.glob(os.path.join(SRC, "*.py"))):
+        if os.path.basename(p)[:-3] in ASIS:
+            continue
+        with open(p, encoding="utf-8") as f:
+            v = Lit()
+            v.visit(ast.parse(f.read()))
+        for t, l in v.vus:
+            out.setdefault(t, []).append(f"{os.path.basename(p)[:-3]}:{l}")
+    return out
+
+
+def utile(t):
+    if not re.search(r"[A-Za-zÀ-ÿ]{2}", t) or t in DICO:
+        return False
+    return bool(FR.search(t)) or t[:1].isupper() and not t.isupper() and "_" not in t and not re.match(r"[A-Z][a-z]+(Node|Socket)|NS[A-Z]|Nemo Kit|AK |ADBE|CC ", t)
+
+
+def americain(t):
+    for u, v in (("olour", "olor"), ("entre ", "enter "), ("entred", "entered"), ("eighbour", "eighbor"), ("nalyse", "nalyze"), ("tabilis", "tabiliz"), ("rey ", "ray ")):
+        t = t.replace(u, v)
+    return re.sub(r"\b([Cc])entre\b", r"\1enter", t)
+
+
+def noms(py):
+    """{anglais: français} des réglages d'effets : leur nom français est aussi celui des nœuds"""
+    with open(os.path.join(SRC, "fx.py"), encoding="utf-8") as f:
+        t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "FX")
+    out = {}
+    for v in t.value.values:
+        for q in (v, *(v.elts[3].elts if isinstance(v.elts[3], ast.List) else ())):
+            x = q.elts[0 if q is v else 1]
+            if isinstance(x, ast.Constant):
+                en = py.get(x.value, x.value)
+                if out.setdefault(en, x.value) != x.value:
+                    raise SystemExit(f"Deux réglages d'effets ont le même nom anglais : {en} = {x.value}, {out[en]}")
+    return out
+
+
+def construit():
+    with open(os.path.join(ICI, "js.json"), encoding="utf-8") as f:
+        js = json.load(f)
+    vus = textes()
+    py = {k: americain(v) for k, v in DICO.items() if k in vus}
+    dst = os.path.join(SRC, "en.json")
+    with open(dst, "w", encoding="utf-8") as f:
+        json.dump({"py": py, "js": js, "noms": noms(py)}, f, ensure_ascii=False, indent=0, sort_keys=True)
+    return dst, len(py), "textes,", len(DICO) - len(py), "qui ne servent plus,", sum(utile(t) and bool(FR.search(t)) for t in vus), "à regarder"
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["manque"]:
+        L = [(t, w) for t, w in textes().items() if utile(t)]
+        a = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+        n = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 6
+        print(len(L), sum(len(t) for t, _w in L))
+        for t, w in L[a:a + n]:
+            print(json.dumps(t, ensure_ascii=False), w[0] if len(sys.argv) > 4 else "")
+    else:
+        print(*construit())

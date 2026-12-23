@@ -1,0 +1,270 @@
+# Architecture
+
+One line per module. Each file in `nemo_kit/` starts with a longer explanation, in French.
+
+## The idea
+
+- A **comp** is a scene, a **layer** is an object, a **folder** is a collection with a hidden control object.
+- What you animate is native: curves, nodes, constraints, drivers. A saved file plays and renders without Nemo Kit.
+- The **timeline** is drawn over Blender's Dope Sheet. The rest of the kit talks to it through one module, `timeline.py` (`units.T()`).
+- Settings of an effect are properties of the object, named `fx<number>_<setting>`. Nodes read them.
+- Names stored in files stay French in both languages, so that a project opens everywhere.
+
+## Start here
+
+| Module | Role |
+|---|---|
+| `__init__.py` | Loads the modules in order. The order matters: later ones get the clicks and keys first. |
+| `comp.py` | The comp: a scene seen from above, 100 px = 1 unit, X/Y as in After Effects. |
+| `units.py` | Values shown as in After Effects: pixels from the top left corner, %, turns and degrees. Gives access to the timeline (`T()`). |
+| `langue.py` | French or English interface. Replaces the texts when the modules load, from `en.json`. |
+| `net.py` | A small node builder used by all the effects. |
+| `gfx.py` | Smooth 2D drawing (rounded rectangles, lines, triangles) in one call to the graphics card. |
+| `style.py` | The interface colours. |
+| `keymap.py` | All the shortcuts. |
+| `shortcuts.py` | The After Effects shortcuts option, and the small commands that only existed as keys. |
+| `ancien_nom.py` | Projects, settings and buttons made under the old names (After Kit, the “After” tab) keep working. |
+| `updates.py` | Once a day, asks this repository for a newer version. Installs it on a click, or by itself if you chose so. |
+
+## Interface
+
+| Module | Role |
+|---|---|
+| `headers.py` | After Effects headers and toolbar while a comp is shown. |
+| `menus.py` | The menus: File, Edit, Composition, Layer, Animation, View, Window, Help, and the right-click menu. |
+| `panes.py` | The left and right columns: NLA editors reduced to their side panel. |
+| `floating.py` | Panels that can be docked, floating or closed. |
+| `ui.py` | Right-hand panels: Properties, Align, Text, New layer, Composition. |
+| `project.py` | Project panel: comps, images, videos and sounds of the file. |
+| `viewer.py` | The bar under the comp: zoom, resolution, transparency, region of interest, channels, exposure, snapshot. |
+| `rulers.py` | Rulers and guides. |
+| `cage.py` | Selection box of drawing layers. |
+| `finder.py` | Command search by After Effects name, in French or English. |
+| `commands.py` | Small commands: tools, go to in point, nudge, duplicate, align. |
+| `extras.py` | More small commands: next layer, solid settings, camera, save frame. |
+| `comps.py` | Several comps at once: size, frame rate, length, copy, crop. |
+| `feedback.py` | Help › Send Feedback: the panel, the relay that needs no account, the form in the browser. It holds no key. |
+| `actions.py` | Record My Actions: commands, frames, settings and errors, without names, typed text or paths. Nothing is written to disk. |
+| `depart.py` | First launch: adds the **Motion** workspace, from `after.blend`. |
+| `theme.py` | The Nemo Kit look, and the way back to the previous one. |
+| `docking.py` | Arrange the panels: move, tab, detach or hide them. Toolbar on the left, right or top. |
+| `toolbar.py` | The toolbar by families: one button per family, which keeps the last tool. |
+| `canvas.py` | Turn and flip the view of the comp. |
+| `peek.py` | Where the panels are on screen. Reads Blender's memory, never writes. |
+| `align.py` | Align panel. |
+| `tc.py` | Exact frame rates, drop frame, start timecode. |
+
+## Timeline
+
+| Module | Role |
+|---|---|
+| `timeline.py` | The single entry point of the timeline for the rest of the kit. |
+| `tl_data.py` | What the timeline knows of a layer: duration, rank, colour, shown properties, opacity, parent. |
+| `tl_rows.py` | Where everything falls: scale, time, top bands, rows of layers and properties. |
+| `skin.py` | Draws the timeline: columns, bars, keys. |
+| `tl_dessin.py` | Shape of the keys, and a plain drawing if the main one fails. |
+| `columns.py` | Show or hide columns. |
+| `tl_gestes.py` | What the gestures share: magnet, selection rectangle, dragged values. |
+| `tl_appui.py` | Where the mouse was really pressed. |
+| `tl_bords.py` | In and out points: choose and drag several. |
+| `tl_defile.py` | The list scrolls by itself while you drag. |
+| `tl_keys.py` | Curves and keys: read, shift, reshape, copy. |
+| `tl_ops.py` | Timeline commands: keys, layers, markers, work area. |
+| `tl_ordre.py` | Up and down in the layer order. |
+| `tl_vue.py` | A layer shows only from its in point to its out point. |
+| `tl_natif.py` | When saving, writes what the timeline hides as native drivers, so that the file is right without the kit. |
+| `standalone.py` | The same for texts that change over time. |
+| `tl_reprise.py` | Carries over the projects made before 0.7. |
+| `workarea.py` | Work area: trim, lift, extract. |
+| `expr_field.py` | The expression row and its code. |
+| `text_field.py` | A code field, without Blender. |
+| `expr_complete.py` | What is offered while typing an expression. |
+| `mouse.py` | Clicks, scrolling and right-click in the timeline and the comp. |
+| `gestures.py` | Key box, layer box, influence, staggering. |
+| `keybar.py` | Playback controls and key tools. |
+| `keylabels.py` | Label colours on keys, stored in the key itself. |
+| `arrange.py` | Spread, align or reverse layers and keys in time. |
+| `graph.py` | Graph editor inside the timeline: what is shown. |
+| `graph_edit.py` | Graph editor: the gestures. |
+| `autokey.py` | Changing an animated property sets a key. |
+| `tlinks.py` | Parenting in time. |
+| `dims.py` | Separate dimensions. |
+| `press.py` | Copy, cut and paste layers, folders and keys. |
+| `kease.py` | Bridge to the Kease add-on. |
+
+## Layers
+
+| Module | Role |
+|---|---|
+| `layers.py` | Create layers. The timeline order drives the stacking order. |
+| `footage.py` | Import images, videos, sequences and sounds. |
+| `folders.py` | Layer folders: a Blender collection. |
+| `precomp.py` | The folder as a precomp: transform, duration, effects. |
+| `mattes.py` | Track mattes, from layers or folders. |
+| `blending.py` | The layer's material, its mode menu, and the three modes of older projects. |
+| `blur.py` | Per-layer motion blur. |
+| `switches.py` | Shy and auto-orient. |
+| `remap.py` | Time of videos and sequences: remap, freeze, stretch, reverse. |
+| `sound.py` | Audio layers, waveform, level in dB. |
+| `sound_keys.py` | Convert audio to keyframes. |
+
+## Drawing on the comp
+
+| Module | Role |
+|---|---|
+| `tools.py` | The toolbar: each tool, with the mouse in the comp. |
+| `pen.py` | The pen. |
+| `reshape.py` | Edit lines, on a pen path or a drawing. |
+| `shape_look.py` | Fill and stroke in Properties. |
+| `pivot.py` | Anchor point grid and transform reset. |
+| `trace.py` | Animated paths. |
+| `traj.py` | Motion path: shape and speed kept separate. |
+| `motion_path.py` | Motion path: drawing and mouse handling. |
+| `follow.py` | Follow a path. |
+| `puppet.py` | Puppet pins. |
+| `rig.py` | Shapper: chains of pins that bend a layer. |
+| `rig_math.py` | Shapper: the maths. Weights, two-bone arms, springs, wind. |
+| `rig_tool.py` | Shapper: the mouse tool and the panel. |
+| `connect.py` | Lines that follow layers, and path points attached to null objects. |
+
+## Effects and text
+
+| Module | Role |
+|---|---|
+| `fx.py` | The effect stack of a layer, and the table of all effects. |
+| `fx_ui.py` | Effect controls, and Effects & Presets. |
+| `fx_color.py` | Colour effects and image blur. |
+| `fx_geo.py` | Stroke, shadow, glow, soft edges and distortions, as geometry nodes. |
+| `fx_path.py` | Path operations: merge, round corners, offset, trim, zigzag. |
+| `fx_comp.py` | The effects of an adjustment layer, in the compositor. |
+| `fx_under.py` | Shadow, glow, stroke and repeat for a whole folder. |
+| `fx_time.py` | Echo and posterize time. |
+| `fx_points.py` | Effect points to drag in the view. |
+| `fx_turn.py` | The Drawing Slider. |
+| `curves.py` | The Curves effect. |
+| `presets.py` | Animation presets. |
+| `text_range.py` | Text animators and range selectors. |
+| `text_anim.py` | The old text animator, kept so that projects made before 0.5 still open. |
+| `source_text.py` | Source text that changes over time. |
+
+## Expressions and scripts
+
+| Module | Role |
+|---|---|
+| `js.py` | The Mac's JavaScript engine. |
+| `exprs.py` | JavaScript expressions, computed for the whole comp and stored in native drivers. |
+| `expr.py` | Native wiggle and loop, without JavaScript. |
+| `expr_ui.py` | The large expression editor. |
+| `links.py` | Pick whip between properties. |
+| `scripts.py` | Runs After Effects scripts, each in its own thread. Asks before writing files or running commands. |
+| `script_host.py` | What the scripts ask for, done on Blender comps. |
+| `script_ui.py` | The scripts' windows and the script list. |
+| `kbar.py` | The button bar. |
+
+## 2D animation
+
+| Module | Role |
+|---|---|
+| `anim2d.py` | 2D Animation mode, frame by frame. |
+| `cells.py` | The timeline of cells. |
+| `tween.py` | Automatic in-betweens and their settings. |
+| `inbetween.py` | In-betweens: the drawing engine. |
+| `pairing.py` | In-betweens: which stroke becomes which. |
+| `paint.py` | Paint layers. |
+| `bucket.py` | The paint bucket. |
+| `fill2d.py` | Paint bucket: finds the closed area around a point. |
+| `flow.py` | In-betweens: *Flowing* mode, through several drawings. |
+
+## Tracking and output
+
+| Module | Role |
+|---|---|
+| `track.py` | Motion tracking and stabilisation. |
+| `track_math.py` | Tracking: the maths. |
+| `export.py` | MP4, ProRes 4444 and PNG. |
+| `web.py` | GIF and Lottie. |
+| `renders.py` | The render queue. |
+
+## The Tools tab
+
+| Module | Role |
+|---|---|
+| `workshop.py` | The tab itself: its modules, their commands in the search and in the Window menu. |
+| `bench.py` | What the tools share: the panel, the chosen layers, simple curves from frame-by-frame values. |
+| `copies.py` | Copies in a grid, a line, a circle or along a path. |
+| `explode.py` | Text into letters, words or lines, a shape into its contours, and back. |
+| `names.py` | Rename and select many layers. Expressions follow the new names. |
+| `palette.py` | Colour palettes linked to layers. |
+| `physics.py` | 2D physics, written as light keys. |
+| `poses.py` | Pose controller: keys become positions of a joystick or a slider. |
+| `spring.py` | Overshoot, bounce, anticipation, stretch by speed, fewer keys. |
+
+## Opening documents
+
+| Module | Role |
+|---|---|
+| `documents.py` | `.ai`, `.psd` and `.svg`, as an image or as a comp with its layers. |
+| `import_ai.py` | Reads an `.ai` saved with its PDF, or a PDF page. |
+| `import_psd.py` | Reads `.psd` and `.psb`. |
+| `import_svg.py` | Reads SVG. |
+| `shapes2d.py` | The vector document read by these modules, before it becomes layers. |
+| `build2d.py` | From that document to layers. |
+| `pdf.py` | PDF reader. |
+| `glyphs.py` | Letter shapes embedded in a PDF. |
+| `sysfonts.py` | Finds the font a document asks for on the computer. |
+| `icc.py` | Document colours to sRGB. |
+| `modes.py` | Adobe and web blend modes to those of Nemo Kit. |
+| `pixels.py` | Writes PNG files and reads image sizes. |
+| `convert.py` | Formats Blender cannot read, through macOS or ffmpeg. |
+| `machine.py` | What differs between Mac, Windows and Linux: `Cmd` or `Ctrl`, folders, trash, ffmpeg. |
+
+## JavaScript (`nemo_kit/js/`)
+
+| File | Role |
+|---|---|
+| `expressions.js` | The After Effects expression language |
+| `dom.js` | After Effects as its scripts see it: project, comps, layers, properties, keys |
+| `scriptui.js` | ScriptUI windows and buttons |
+| `files.js` | ExtendScript: `$`, `File`, `Folder`, `system` |
+| `quickjs.js` | On Windows and Linux: error messages worded as on a Mac |
+| `operators.js` | Array maths such as `[10, 20] + [5, 5]` |
+| `repair.js` | Fixes writings that ExtendScript accepts and JavaScript refuses |
+| `acorn.js` | JavaScript parser, by others (see [THIRD_PARTY.md](../THIRD_PARTY.md)) |
+
+## Around the extension
+
+| File | Role |
+|---|---|
+| `construire.sh` | Builds the zip |
+| `moteur/` | The JavaScript engine for Windows and Linux: QuickJS-ng, a small C interface, and `fabrique.py`, which compiles them into a wheel |
+| `tests/partout.py` | Runs the tests on any system |
+| `nemo_kit/after.blend` | The **Motion** workspace, added by `depart.py` |
+| `disposition.py` | Builds the workspace from scratch and can save it as the startup file |
+| `icones.py` | Draws the icons |
+| `langues/` | English dictionary, and `anglais.py`, which writes `nemo_kit/en.json` |
+| `tests/` | See [CONTRIBUTING.md](../CONTRIBUTING.md) |
+
+## Added in 0.7
+
+| Module | Role |
+|---|---|
+| `anchor.py` | Animated anchor point. |
+| `snap.py` | Snapping in the comp. |
+| `multiparent.py` | Several parents per layer, each with its animated weight. |
+| `index.py` | Animated layer order. |
+| `folder_time.py` | Time remapping of a folder. |
+| `text_path.py` | Text along a path. |
+| `fx_clip.py` | Copy an effect or a property. |
+| `fx_more.py` | Copies effector, tube and rope, extrusion. |
+| `fx_rope.py` | Gravity on a stroke. |
+| `fx_rough.py` | Roughened edges. |
+| `rig_zone.py` | Shapper weights measured inside the shape. |
+| `rig_shape.py` | The shape at rest, cut into triangles, with its weights. |
+| `rig_paint.py` | Paint the weights of a pin. |
+| `tirer.py` | Dragging handles in a view. |
+| `drawings.py` | 2D drawings as keys in the Motion tab. |
+| `svg2d.py` | SVG, `.ai` and PDF as strokes and fills in a 2D drawing. |
+| `ease_strip.py` | The easing curve of each 2D in-between, under its cells. |
+| `ease_curve.py` | The points of that curve, without Blender. |
+| `fusion.py` | Blending modes and adjustment layers: the stack is cut into slices, blended by the graphics card in the view and by the compositor in the render. |
+| `fusion_modes.py` | The formula of each mode, once for both. |

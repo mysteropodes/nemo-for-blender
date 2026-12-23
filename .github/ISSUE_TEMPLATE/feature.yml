@@ -1,0 +1,15 @@
+name: Idea
+description: Something After Effects does, or that you miss / Une chose que fait After, ou qui te manque
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do? / Que veux-tu faire ?
+      description: The result you are after, more than the button you imagine. / Le résultat que tu cherches, plus que le bouton que tu imagines.
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today? / Comment fais-tu aujourd'hui ?
+      description: In After Effects, in Blender, or not at all. / Dans After, dans Blender, ou pas du tout.
