@@ -12,5 +12,6 @@
 "Basse": "Low",
 "Son": "Sound",
 "La hauteur suit": "The height follows",
-"calque introuvable": "layer not found"
+"calque introuvable": "layer not found",
+"{0} trait{1} sans pendant : tracé{2} au fil du mouvement. Bouton Intervalles › Paires de traits pour choisir": "{0} stroke{1} without a match: drawn on along the way. In-betweens button › Stroke pairs to choose"
 }
