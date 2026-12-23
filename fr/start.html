@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démarrer – Aide Nemo Kit</title>
+<meta name="description" content="Installer Nemo Kit, créer l&#x27;espace Motion et faire une première animation en quelques gestes.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../start.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../start.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html" aria-current="page">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Démarrer</h1>
+<p class="lead">Installer Nemo Kit, créer l'espace Motion et faire une première animation en quelques gestes.</p>
+<h2 id="install">Installer <a class="anchor" href="#install" aria-label="Lien vers cette section">#</a></h2>
+<p>Il te faut Blender 5.2 ou plus récent. Le guide complet est dans le dépôt : <a href="https://github.com/mysteropodes/nemo-for-blender/blob/main/docs/INSTALL.fr.md">guide d'installation</a>. En résumé :</p>
+<ol>
+<li>Télécharge le fichier <code>.zip</code>, le même pour Mac, Windows et Linux, sans le décompresser.</li>
+<li>Fais-le glisser dans la fenêtre de Blender et confirme.</li>
+<li>Dans les préférences de Blender, partie des extensions, ouvre Nemo Kit et clique sur <b class="ui">Créer l&#x27;espace Motion</b>.</li>
+<li>Garde cochés <b class="ui">Habillage Nemo Kit</b> et <b class="ui">Raccourcis After Effects</b> si tu viens d'After Effects, puis clique sur <b class="ui">Créer</b>.</li>
+</ol>
+<p>L'interface suit la langue de Blender : français ou anglais. Pour en changer : <b class="ui">Affichage <span aria-hidden="true">›</span> Langue</b>.</p>
+<p class="note">Sur Windows et Linux, remplace Cmd par Ctrl dans toute cette aide.</p>
+<h2 id="three-blender-words">Trois mots de Blender <a class="anchor" href="#three-blender-words" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Tu lis dans Blender</th><th scope="col">C'est dans After Effects</th></tr></thead><tbody>
+<tr><td>Scène</td><td>Une composition</td></tr>
+<tr><td>Objet</td><td>Un calque</td></tr>
+<tr><td>Collection</td><td>Un dossier de calques, le plus proche d'une précomposition</td></tr>
+</tbody></table></div>
+<p>Tu n'as pas à t'en servir : l'onglet <b class="ui">Motion</b> parle de compositions, de calques et de dossiers.</p>
+<h2 id="first-animation">Première animation <a class="anchor" href="#first-animation" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Ouvre l'onglet <b class="ui">Motion</b>. Fais <kbd>Cmd</kbd>+<kbd>K</kbd> pour régler la taille, la cadence et la durée de la compo.</li>
+<li>Fais <kbd>Cmd</kbd>+<kbd>Y</kbd> pour ajouter un solide, le fond.</li>
+<li>Appuie sur <kbd>Q</kbd> jusqu'à l'ellipse, puis glisse dans la compo. Tiens <kbd>Maj</kbd> pour un rond.</li>
+<li>Appuie sur <kbd>P</kbd> : la ligne <b class="ui">Position</b> s'ouvre sous le calque, dans la timeline.</li>
+<li>Clique sur le chronomètre pour poser une première clé.</li>
+<li>Avance la tête de lecture d'une seconde, puis déplace le rond avec <kbd>V</kbd>. La deuxième clé se pose toute seule.</li>
+<li>Clique sur le mot <b class="ui">Position</b> pour choisir ses clés, puis fais <kbd>F9</kbd> pour adoucir.</li>
+<li>Lance la lecture avec le bouton de la timeline, ou <kbd>Pavé num.</kbd>+<kbd>0</kbd>.</li>
+<li>Pour sortir une vidéo : <b class="ui">Fichier <span aria-hidden="true">›</span> Exporter</b>. Voir <a href="import-export.html">Import et export</a>.</li>
+</ol>
+<figure><a class="shot" href="../img/interface.png"><img src="../img/interface.png" width="1800" height="1100" alt="Une petite scène : ciel, soleil, collines et titre, avec les clés de position dans la timeline" loading="lazy"></a><figcaption>Le titre et le soleil ont chacun deux clés de position, adoucies.</figcaption></figure>
+<h2 id="cannot-find-a-command">Tu ne trouves pas une commande ? <a class="anchor" href="#cannot-find-a-command" aria-label="Lien vers cette section">#</a></h2>
+<p>Fais <kbd>Ctrl</kbd>+<kbd>Espace</kbd> et tape son nom. La recherche connaît les noms d'After Effects et ceux de Nemo Kit. Elle est aussi en haut à droite de la fenêtre.</p>
+<figure><a class="shot" href="../img/find.png"><img src="../img/find.png" width="1180" height="640" alt="La recherche de commandes ouverte, avec le mot glow tapé" loading="lazy"></a><figcaption>« glow » trouve l'effet Lueur.</figcaption></figure>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="index.html"><small>Précédent</small>Accueil</a><a rel="next" href="interface.html"><small>Suivant</small>Interface et timeline</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#install">Installer</a></li><li><a href="#three-blender-words">Trois mots de Blender</a></li><li><a href="#first-animation">Première animation</a></li><li><a href="#cannot-find-a-command">Tu ne trouves pas une commande ?</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

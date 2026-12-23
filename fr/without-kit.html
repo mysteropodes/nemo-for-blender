@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvrir un projet sans le kit – Aide Nemo Kit</title>
+<meta name="description" content="Ce que voit quelqu&#x27;un qui ouvre ton projet dans un Blender ordinaire, et comment le préparer.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../without-kit.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../without-kit.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html" aria-current="page">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Ouvrir un projet sans le kit</h1>
+<p class="lead">Ce que voit quelqu'un qui ouvre ton projet dans un Blender ordinaire, et comment le préparer.</p>
+<p>Un projet Nemo Kit est un fichier Blender normal. Il s'ouvre et se rend sur un ordinateur qui n'a pas le kit.</p>
+<h2 id="what-works">Ce qui marche <a class="anchor" href="#what-works" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Les calques, les clés, les dossiers, les effets, les expressions et les textes animés se lisent et se rendent pareil.</li>
+<li>Les modes de fusion sont exacts au rendu, et approchés dans la vue.</li>
+</ul>
+<h2 id="what-changes">Ce qui change <a class="anchor" href="#what-changes" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Les expressions et les textes animés sont figés tels qu'ils étaient à l'enregistrement. Ils se lisent, mais ne se modifient plus.</li>
+<li>Un texte qui montre plus de 1 500 textes différents ne garde que celui affiché à l'enregistrement.</li>
+<li>L'interface est celle de Blender : pas de timeline du kit, pas de menus du kit.</li>
+</ul>
+<h2 id="before-you-hand-over-a-project">Avant de donner un projet <a class="anchor" href="#before-you-hand-over-a-project" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Enregistre avec <b class="ui">Fichier <span aria-hidden="true">›</span> Enregistrer</b>. Les sauvegardes automatiques de Blender ne contiennent pas tout.</li>
+<li>Joins les images, les vidéos et les sons que tu as importés.</li>
+<li>Si tu dois éteindre le kit, fais-le après avoir enregistré. Un projet enregistré sans le kit montre tous ses calques tout le temps.</li>
+</ol>
+<p class="note">Blender demande parfois s'il peut lancer les scripts du projet. Dis oui seulement si tu fais confiance à la personne qui te l'a donné. Les modes de fusion sont alors exacts dans la vue aussi.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="import-export.html"><small>Précédent</small>Import et export</a><a rel="next" href="shortcuts.html"><small>Suivant</small>Raccourcis</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#what-works">Ce qui marche</a></li><li><a href="#what-changes">Ce qui change</a></li><li><a href="#before-you-hand-over-a-project">Avant de donner un projet</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

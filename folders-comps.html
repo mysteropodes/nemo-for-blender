@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folders and comps – Help Nemo Kit</title>
+<meta name="description" content="Group layers in a folder, or place a comp inside another as many times as you like.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/folders-comps.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/folders-comps.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html" aria-current="page">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Folders and comps</h1>
+<p class="lead">Group layers in a folder, or place a comp inside another as many times as you like.</p>
+<h2 id="which-one">Which one? <a class="anchor" href="#which-one" aria-label="Link to this section">#</a></h2>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Difference</th><th scope="col">Folder</th><th scope="col">Comp in a comp</th></tr></thead><tbody>
+<tr><td>Use it to</td><td>Tidy up and animate a group, once</td><td>Reuse the same thing in several places</td></tr>
+<tr><td>Make it with</td><td><kbd>Cmd</kbd>+<kbd>G</kbd></td><td>The <b class="ui">Project</b> panel</td></tr>
+<tr><td>Its own size</td><td>No</td><td>Yes, it is cropped to its frame</td></tr>
+</tbody></table></div>
+<h2 id="folders">Folders <a class="anchor" href="#folders" aria-label="Link to this section">#</a></h2>
+<p>Select layers and press <kbd>Cmd</kbd>+<kbd>G</kbd>. The folder has its own position, scale, opacity, duration, effects and blending mode, like a precomp.</p>
+<ul>
+<li>The triangle unfolds it in place: you work inside it without leaving the comp.</li>
+<li>Double-click it, or use <b class="ui">Open on its own</b>, to see it alone.</li>
+<li><b class="ui">Put into</b> and <b class="ui">Take out of the folder</b> move a layer. You can also drag it in the list.</li>
+<li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> ungroups the folder.</li>
+</ul>
+<h2 id="a-comp-inside-a-comp">A comp inside a comp <a class="anchor" href="#a-comp-inside-a-comp" aria-label="Link to this section">#</a></h2>
+<figure><a class="shot" href="img/comps.png"><img src="img/comps.png" width="1800" height="1020" alt="The Badge comp placed three times in Film; one is unfolded in the timeline" loading="lazy"></a><figcaption>“Badge” placed three times, at three moments. One of the three is unfolded.</figcaption></figure>
+<ol>
+<li>Drag a comp from the <b class="ui">Project</b> panel into the timeline or the view. The <kbd>+</kbd> button next to its name does the same, and so does <b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Add a comp</b>.</li>
+<li>Place it as many times as you like. Each one has its own moment, speed, place and effects.</li>
+<li>Unfold it with its triangle to adjust its layers in place, or double-click to open it.</li>
+<li>To go back: <b class="ui">Composition <span aria-hidden="true">›</span> Back to the parent comp</b>.</li>
+</ol>
+<p>A change made inside a placed comp changes the original, and so every copy. One <kbd>Cmd</kbd>+<kbd>Z</kbd> undoes it.</p>
+<p>When unfolded, a comp shifted in time shows a second playhead, in orange: that is its own time.</p>
+<h3 id="precompose">Precompose <a class="anchor" href="#precompose" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> puts the layers in a folder.</li>
+<li><b class="ui">Layer <span aria-hidden="true">›</span> Pre-compose into a separate comp…</b> makes a real comp you can reuse.</li>
+<li><b class="ui">Convert to comp</b> and <b class="ui">Convert to folder</b> switch between the two.</li>
+</ul>
+<h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>The opacity and effects of a folder or a comp apply layer by layer. At 50%, overlapping layers show through each other.</li>
+<li>The camera, lights and background color of the original comp are not carried over.</li>
+<li>Pencil drawings and folder shadows are not cropped to the frame.</li>
+<li>Only comps can be placed, not Blender's 3D scenes.</li>
+<li>A comp cannot contain itself.</li>
+<li>Beyond 32 comps in <b class="ui">Project</b>, use the <kbd>+</kbd> button: the rest cannot be dragged.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="mattes-blending.html"><small>Previous</small>Masks, mattes, blending</a><a rel="next" href="effects.html"><small>Next</small>Effects</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-one">Which one?</a></li><li><a href="#folders">Folders</a></li><li><a href="#a-comp-inside-a-comp">A comp inside a comp</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

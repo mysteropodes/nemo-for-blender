@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formes, plume et texte – Aide Nemo Kit</title>
+<meta name="description" content="Dessiner des formes, tracer à la plume, régler fond et contour, animer un texte et plier un calque.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../shapes-text.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../shapes-text.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html" aria-current="page">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Formes, plume et texte</h1>
+<p class="lead">Dessiner des formes, tracer à la plume, régler fond et contour, animer un texte et plier un calque.</p>
+<h2 id="shapes">Formes <a class="anchor" href="#shapes" aria-label="Lien vers cette section">#</a></h2>
+<p>Appuie sur <kbd>Q</kbd> pour passer du rectangle au rectangle arrondi, à l'ellipse, au polygone et à l'étoile. Puis glisse dans la compo.</p>
+<ul>
+<li><kbd>Maj</kbd> garde les côtés égaux, <kbd>Alt</kbd> dessine depuis le centre.</li>
+<li>Un simple clic pose la forme à sa taille par défaut.</li>
+<li>Si une image est choisie, la forme dessinée devient son masque. Désélectionne d'abord (<kbd>F2</kbd>) pour une forme libre.</li>
+</ul>
+<p>Le cube de la barre d'outils dessine des volumes : <b class="ui">Cube 3D</b>, <b class="ui">Sphère 3D</b>, <b class="ui">Cylindre 3D</b>, <b class="ui">Cône 3D</b>. Ils portent leur propre ombrage, sans lumière à poser.</p>
+<h3 id="fill-and-stroke">Fond et contour <a class="anchor" href="#fill-and-stroke" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans <b class="ui">Propriétés</b>, coche <b class="ui">Fond</b> ou <b class="ui">Contour</b>, puis règle la couleur et la largeur. Le reste du contour (tirets, effilé, dégradé, tremblé) est dans l'onglet <b class="ui">Effets</b>.</p>
+<p>La grille de neuf points place le <b class="ui">Point d&#x27;ancrage</b>. L'outil <kbd>Y</kbd> le déplace à la main, sans bouger le calque.</p>
+<h2 id="pen">Plume <a class="anchor" href="#pen" aria-label="Lien vers cette section">#</a></h2>
+<p>Appuie sur <kbd>G</kbd>.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Geste</th><th scope="col">Résultat</th></tr></thead><tbody>
+<tr><td>Clic</td><td>Un angle</td></tr>
+<tr><td>Glisser</td><td>Une courbe</td></tr>
+<tr><td>Clic sur le premier point</td><td>Ferme le tracé</td></tr>
+<tr><td>Clic sur le tracé</td><td>Ajoute un point</td></tr>
+<tr><td><kbd>Alt</kbd> et clic</td><td>Passe d'angle à courbe</td></tr>
+<tr><td><kbd>Cmd</kbd> et clic</td><td>Supprime le point</td></tr>
+</tbody></table></div>
+<p><kbd>Maj</kbd>+<kbd>G</kbd> ouvre <b class="ui">Modifier les lignes</b> : tire une ligne et elle plie en douceur, tire un point et son voisinage suit. Le mode <b class="ui">Aimant</b> pousse les points avec un cercle.</p>
+<p><kbd>Alt</kbd>+<kbd>W</kbd> découpe une image à la plume : fais le tour, ferme le tracé.</p>
+<h2 id="text">Texte <a class="anchor" href="#text" aria-label="Lien vers cette section">#</a></h2>
+<p>Fais <kbd>Cmd</kbd>+<kbd>T</kbd>, clique dans la compo et tape. <kbd>Échap</kbd> pour finir. Double-clique sur un texte pour le reprendre.</p>
+<p>Police, <b class="ui">Taille</b>, <b class="ui">Interligne</b>, <b class="ui">Approche</b> et alignement sont dans <b class="ui">Propriétés</b>. Un calque n'a qu'une police et qu'une couleur.</p>
+<p>Le chronomètre à côté du texte change les mots dans le temps. Ces clés sont toujours maintenues.</p>
+<h3 id="animate-text">Animer un texte <a class="anchor" href="#animate-text" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Choisis le texte et place la tête de lecture.</li>
+<li>Dans <b class="ui">Propriétés</b>, clique sur <b class="ui">Animer ce texte</b>. L'onglet <b class="ui">Texte</b> s'ouvre.</li>
+<li>Choisis <b class="ui">Apparition</b> ou <b class="ui">Disparition</b>, puis une animation : <b class="ui">Monte</b>, <b class="ui">Fondu</b>, <b class="ui">Grossit</b>, <b class="ui">Machine à écrire</b>…</li>
+</ol>
+<figure><a class="shot" href="../img/text.png"><img src="../img/text.png" width="1490" height="700" alt="Un titre dont les lettres montent une à une, avec l&#x27;onglet Texte ouvert à droite" loading="lazy"></a><figcaption>L'animation <b class="ui">Monte</b>, prise en cours de route.</figcaption></figure>
+<p>Sous les animations, <b class="ui">Animateurs</b> règle le détail : par lettre, mot ou ligne, début, fin, décalage, forme de la plage, et les propriétés à animer. <b class="ui">Ajouter un animateur</b> en empile un autre.</p>
+<h3 id="text-on-a-path">Texte sur un tracé <a class="anchor" href="#text-on-a-path" aria-label="Lien vers cette section">#</a></h3>
+<p>Ajoute l'effet <b class="ui">Texte sur un tracé</b> au texte, puis choisis la forme à suivre. Pour déplacer le texte, déplace son tracé. Seul le premier tracé de la forme sert.</p>
+<h3 id="break-up-a-text-or-a-shape">Séparer un texte ou une forme <a class="anchor" href="#break-up-a-text-or-a-shape" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans <b class="ui">Outils</b>, <b class="ui">Décomposer</b> change un texte en lettres, mots ou lignes, et une forme en un calque par contour. <b class="ui">Réunir</b> fait l'inverse pour les formes.</p>
+<h2 id="bend-a-layer">Plier un calque <a class="anchor" href="#bend-a-layer" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li><strong><b class="ui">Shapper</b></strong> (<kbd>Cmd</kbd>+<kbd>P</kbd> deux fois). Pose des pins en chaîne sur un calque, puis tire-les : il plie comme un bras. L'onglet <b class="ui">Shapper</b> règle l'influence, un ressort et le vent.</li>
+<li><strong><b class="ui">Coin de marionnette</b></strong> (<kbd>Cmd</kbd>+<kbd>P</kbd>). Pose des coins, puis tire-en un pour déformer le calque.</li>
+</ul>
+<p>Chaque pin est un calque nul : il a ses propres clés de position.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="keyframes.html"><small>Précédent</small>Clés, easing et graphe</a><a rel="next" href="mattes-blending.html"><small>Suivant</small>Masques, caches, fusion</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

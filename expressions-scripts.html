@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressions and scripts – Help Nemo Kit</title>
+<meta name="description" content="Write a JavaScript expression, pick a ready-made one and run an After Effects script.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/expressions-scripts.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/expressions-scripts.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html" aria-current="page">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Expressions and scripts</h1>
+<p class="lead">Write a JavaScript expression, pick a ready-made one and run an After Effects script.</p>
+<h2 id="write-an-expression">Write an expression <a class="anchor" href="#write-an-expression" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><kbd>Alt</kbd> and click a property's stopwatch.</li>
+<li>Type the expression in the row that opens under the property, in JavaScript as in After Effects.</li>
+<li>Confirm with <kbd>Numpad</kbd>+<kbd>Enter</kbd>, <kbd>Cmd</kbd>+<kbd>Enter</kbd> or a click elsewhere. <kbd>Esc</kbd> cancels.</li>
+</ol>
+<figure><a class="shot" href="img/expression.png"><img src="img/expression.png" width="1800" height="980" alt="An expression open in the timeline: the moon circles the planet" loading="lazy"></a><figcaption>The position of “Moon” follows an expression, with no keyframe.</figcaption></figure>
+<ul>
+<li>Drag the row's pick whip onto another property or layer to write its name.</li>
+<li><b class="ui">Insert an Expression</b> lists the words of the language.</li>
+<li><b class="ui">Large expression editor…</b> opens a separate window.</li>
+<li><kbd>E</kbd> twice shows all the layer's expressions.</li>
+<li><b class="ui">Convert to keyframes</b> replaces the expression with keyframes.</li>
+</ul>
+<p>An error shows under the row, with its line number.</p>
+<h2 id="ready-made-expressions">Ready-made expressions <a class="anchor" href="#ready-made-expressions" aria-label="Link to this section">#</a></h2>
+<p>They are in the expression row's menu. Each one starts with a few settings, explained.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Family</th><th scope="col">Expressions</th></tr></thead><tbody>
+<tr><td><b class="ui">Shake</b></td><td><b class="ui">Simple</b>, <b class="ui">Perfect loop</b></td></tr>
+<tr><td><b class="ui">Repeat</b></td><td><b class="ui">Start again</b>, <b class="ui">Back and forth</b>, <b class="ui">Keep going straight</b></td></tr>
+<tr><td><b class="ui">Bounce</b></td><td><b class="ui">Elastic</b>, <b class="ui">Like a ball</b></td></tr>
+<tr><td><b class="ui">Follow and offset</b></td><td><b class="ui">Follow with a delay</b>, <b class="ui">Offset by order</b>, <b class="ui">Animate on twos</b></td></tr>
+<tr><td><b class="ui">Rotation</b></td><td><b class="ui">Forever</b>, <b class="ui">Swing</b>, <b class="ui">Roll</b>, <b class="ui">Look at a layer</b></td></tr>
+<tr><td><b class="ui">Position</b></td><td><b class="ui">Float</b>, <b class="ui">Go in circles</b></td></tr>
+<tr><td><b class="ui">Scale</b></td><td><b class="ui">Beat</b>, <b class="ui">Squash and stretch</b>, <b class="ui">Keep its size</b></td></tr>
+<tr><td><b class="ui">Opacity</b></td><td><b class="ui">Fade</b>, <b class="ui">Blink</b></td></tr>
+<tr><td><b class="ui">Text</b></td><td><b class="ui">Counter</b>, <b class="ui">Counter, thousands</b>, <b class="ui">Countdown</b>, <b class="ui">Typewriter</b></td></tr>
+</tbody></table></div>
+<h2 id="run-a-script">Run a script <a class="anchor" href="#run-a-script" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><b class="ui">File <span aria-hidden="true">›</span> Scripts</b>, then <b class="ui">Run a script file…</b> for a <code>.jsx</code>, <code>.jsxinc</code> or <code>.js</code> file.</li>
+<li>The <b class="ui">Scripts</b> tab lists your scripts and keeps their windows open.</li>
+<li>The kit asks before a script writes a file or runs a command.</li>
+</ul>
+<h3 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>A protected script (<code>.jsxbin</code>) cannot work.</li>
+<li>An After Effects preset (<code>.ffx</code>) cannot be read.</li>
+<li>A script cannot duplicate a composition.</li>
+<li>A script that needs something the kit lacks stops with a message.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="effects.html"><small>Previous</small>Effects</a><a rel="next" href="3d-camera.html"><small>Next</small>3D and camera</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#write-an-expression">Write an expression</a></li><li><a href="#ready-made-expressions">Ready-made expressions</a></li><li><a href="#run-a-script">Run a script</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

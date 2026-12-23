@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D and camera – Help Nemo Kit</title>
+<meta name="description" content="Make a layer 3D, add a camera, orbit the scene, give volume.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/3d-camera.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/3d-camera.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html" aria-current="page">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>3D and camera</h1>
+<p class="lead">Make a layer 3D, add a camera, orbit the scene, give volume.</p>
+<h2 id="go-3d">Go 3D <a class="anchor" href="#go-3d" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Press <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or <b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Camera</b>. The comp switches to perspective. The 2D layers stay where they are.</li>
+<li>Click a layer's cube in the timeline, or <b class="ui">Layer <span aria-hidden="true">›</span> 3D layer</b>.</li>
+<li>With <kbd>P</kbd> and <kbd>R</kbd>, set its depth (Z) and its X and Y rotations.</li>
+</ol>
+<figure><a class="shot" href="img/threed.png"><img src="img/threed.png" width="1490" height="990" alt="A cube, a ball and a cone with volume, at three depths, seen at an angle by the camera" loading="lazy"></a><figcaption>Three solids at different depths. The camera is the last layer.</figcaption></figure>
+<p>The choice is also in <b class="ui">Composition <span aria-hidden="true">›</span> Composition Settings…</b>: <b class="ui">Camera</b> 2D or 3D.</p>
+<h2 id="move-the-camera">Move the camera <a class="anchor" href="#move-the-camera" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>C</kbd> to go from one tool to the next, then drag in the comp.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Key</th><th scope="col">Tool</th></tr></thead><tbody>
+<tr><td><kbd>1</kbd></td><td>Orbit</td></tr>
+<tr><td><kbd>2</kbd></td><td>Pan</td></tr>
+<tr><td><kbd>3</kbd></td><td>Move in or out</td></tr>
+</tbody></table></div>
+<p>The camera is a layer: <kbd>P</kbd> and <kbd>R</kbd> open its properties, with their stopwatches.</p>
+<p>With the hand tool, <kbd>Alt</kbd> and drag turns the working view without touching the camera.</p>
+<h2 id="solids">Solids <a class="anchor" href="#solids" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>The cube in the toolbar draws <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b> and <b class="ui">3D cone</b>.</li>
+<li>The <b class="ui">Extrude and Bevel</b> effect gives thickness to a shape or a text, even in a 2D comp.</li>
+</ul>
+<h2 id="go-further">Go further <a class="anchor" href="#go-further" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">3D scene</b> tab opens the usual Blender, with all its 3D tools. The <b class="ui">Motion</b> tab brings you back to your comp.</p>
+<h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>One camera per comp.</li>
+<li>A Blender 3D scene cannot be placed as a layer in a comp.</li>
+<li>The camera of a comp placed inside another is not carried over.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions-scripts.html"><small>Previous</small>Expressions and scripts</a><a rel="next" href="2d-animation.html"><small>Next</small>2D animation</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

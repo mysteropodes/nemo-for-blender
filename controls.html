@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls and parenting – Help Nemo Kit</title>
+<meta name="description" content="Link layers, drive poses with a joystick or a slider, use guide layers.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/controls.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/controls.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html" aria-current="page">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Controls and parenting</h1>
+<p class="lead">Link layers, drive poses with a joystick or a slider, use guide layers.</p>
+<h2 id="parenting">Parenting <a class="anchor" href="#parenting" aria-label="Link to this section">#</a></h2>
+<p>In the <b class="ui">Parent &amp; link</b> column, drag the pick whip onto the parent layer, or choose it in the list.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Drag the pick whip</td><td>Links to the parent</td></tr>
+<tr><td>Hold <kbd>Shift</kbd></td><td>Adds one more parent</td></tr>
+<tr><td>Hold <kbd>Alt</kbd></td><td>Switches to that parent from the current frame</td></tr>
+</tbody></table></div>
+<p>Each parent has an influence from 0 to 100%, which you can animate. So an object can go from one hand to another without a jump. <b class="ui">Release Parents Here</b> frees it from the current frame on.</p>
+<h3 id="parent-in-time">Parent in time <a class="anchor" href="#parent-in-time" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Parent in time</b> links bars: when one moves in time, the other follows. You can also hold <kbd>Alt</kbd> and drag one of the dots that appear on the bar.</p>
+<h3 id="change-the-order-along-the-way">Change the order along the way <a class="anchor" href="#change-the-order-along-the-way" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Order over Time</b> moves a layer in front or behind from the playhead on: <b class="ui">Bring to Front from Here</b>, <b class="ui">Send to Back from Here</b>.</p>
+<h2 id="joystick">Joystick <a class="anchor" href="#joystick" aria-label="Link to this section">#</a></h2>
+<p>A joystick blends five poses. Use it to turn a head or change an expression.</p>
+<figure><a class="shot" href="img/joystick.png"><img src="img/joystick.png" width="1490" height="700" alt="A simple face whose eyes and mouth follow a joystick, with the Pose Controller panel" loading="lazy"></a><figcaption>The stick is at the top right, so the face looks that way.</figcaption></figure>
+<ol>
+<li>Set five keyframes on the layers, one per pose, in this order: center, right, left, up, down.</li>
+<li>Select those keyframes in the timeline.</li>
+<li>In <b class="ui">Tools <span aria-hidden="true">›</span> Pose Controller</b>, click <b class="ui">Joystick</b>.</li>
+<li>Drag the stick in the comp. Animate it like any layer.</li>
+</ol>
+<ul>
+<li><kbd>Shift</kbd> keeps a single axis, a double-click brings it back to center.</li>
+<li><b class="ui">Bind to Selected Keyframes</b> adds more layers to a joystick.</li>
+<li><b class="ui">Get Poses Back</b> gives back the original keyframes. <b class="ui">Convert to Keyframes</b> turns the motion into real keyframes.</li>
+</ul>
+<h3 id="slider">Slider <a class="anchor" href="#slider" aria-label="Link to this section">#</a></h3>
+<p>A <b class="ui">Slider</b> does the same on a line: one keyframe per notch, from left to right, as many as you like.</p>
+<h2 id="expression-controls">Expression controls <a class="anchor" href="#expression-controls" aria-label="Link to this section">#</a></h2>
+<p>In <b class="ui">Effect <span aria-hidden="true">›</span> Controls</b>: <b class="ui">Slider</b>, <b class="ui">Angle</b>, <b class="ui">Color</b>, <b class="ui">Checkbox</b>, <b class="ui">3D Point</b>, <b class="ui">Layer</b>, <b class="ui">Dropdown Menu</b>… They change nothing in the picture: an expression reads their value.</p>
+<h2 id="hide-and-tidy-up">Hide and tidy up <a class="anchor" href="#hide-and-tidy-up" aria-label="Link to this section">#</a></h2>
+<h3 id="guide-layers">Guide layers <a class="anchor" href="#guide-layers" aria-label="Link to this section">#</a></h3>
+<p>Right-click a layer, <b class="ui">Guide Layer</b>. You see it in the comp, never in the render or the exports. Inside a folder, it only shows when you open that folder on its own.</p>
+<h3 id="hide-a-layer">Hide a layer <a class="anchor" href="#hide-a-layer" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>The eye, or <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>, hides the layer in the comp and in the render.</li>
+<li><b class="ui">Shy</b> only removes it from the list, when <b class="ui">Hide shy layers</b> is on.</li>
+<li>The solo dot only shows the marked layers.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="2d-animation.html"><small>Previous</small>2D animation</a><a rel="next" href="import-export.html"><small>Next</small>Import and export</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#parenting">Parenting</a></li><li><a href="#joystick">Joystick</a></li><li><a href="#expression-controls">Expression controls</a></li><li><a href="#hide-and-tidy-up">Hide and tidy up</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

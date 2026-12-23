@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import et export – Aide Nemo Kit</title>
+<meta name="description" content="Importer des images, vidéos, sons, SVG, AI et PSD ; exporter une vidéo, un GIF, un Lottie ou un SVG.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../import-export.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../import-export.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html" aria-current="page">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Import et export</h1>
+<p class="lead">Importer des images, vidéos, sons, SVG, AI et PSD ; exporter une vidéo, un GIF, un Lottie ou un SVG.</p>
+<h2 id="import">Importer <a class="anchor" href="#import" aria-label="Lien vers cette section">#</a></h2>
+<p>Fais <kbd>Cmd</kbd>+<kbd>I</kbd>, ou glisse les fichiers dans la fenêtre.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Fichier</th><th scope="col">Ce qui est repris</th></tr></thead><tbody>
+<tr><td>Images, vidéos, sons</td><td>Un calque</td></tr>
+<tr><td><code>.svg</code></td><td>Les formes, en calques</td></tr>
+<tr><td><code>.ai</code></td><td>Les formes, si le fichier a été enregistré compatible PDF</td></tr>
+<tr><td><code>.psd</code>, <code>.psb</code></td><td>Calques, groupes, masques, opacité, modes de fusion</td></tr>
+<tr><td><code>.pdf</code></td><td>La première page</td></tr>
+</tbody></table></div>
+<p><b class="ui">Importer sous</b> choisit le résultat : <b class="ui">Composition</b> garde les calques, <b class="ui">Métrage</b> fait un seul calque, <b class="ui">Dessin 2D</b> donne des traits à reprendre au pinceau.</p>
+<ul>
+<li>Tu peux coller un SVG copié depuis Figma avec <kbd>Cmd</kbd>+<kbd>V</kbd>.</li>
+<li>Les images liées à un SVG doivent rester à côté du fichier.</li>
+<li>Pour changer un fichier : <b class="ui">Calque <span aria-hidden="true">›</span> Remplacer le média…</b> S'il a changé sur le disque : <b class="ui">Calque <span aria-hidden="true">›</span> Recharger le métrage</b>.</li>
+</ul>
+<h3 id="sound">Son <a class="anchor" href="#sound" aria-label="Lien vers cette section">#</a></h3>
+<p><kbd>L</kbd> montre le niveau audio du calque. <b class="ui">Animation <span aria-hidden="true">›</span> Convertir l&#x27;audio en images clés</b> en tire des clés.</p>
+<h2 id="export-a-video">Exporter une vidéo <a class="anchor" href="#export-a-video" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Fichier <span aria-hidden="true">›</span> Exporter</b>, puis le format. <b class="ui">Durée</b> prend <b class="ui">Compo entière</b> ou <b class="ui">Zone de travail</b>.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Format</th><th scope="col">Fond transparent</th></tr></thead><tbody>
+<tr><td><b class="ui">MP4 H.264</b>, <b class="ui">MP4 H.265</b></td><td>Non</td></tr>
+<tr><td><b class="ui">ProRes</b></td><td>Oui, en 4444</td></tr>
+<tr><td><b class="ui">WebM VP9 + alpha</b></td><td>Oui</td></tr>
+<tr><td><b class="ui">PNG + alpha</b>, une image par fichier</td><td>Oui</td></tr>
+<tr><td><b class="ui">Son seul</b> : WAV, MP3 ou AAC</td><td>Pas d'image</td></tr>
+</tbody></table></div>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Enregistrer l&#x27;image…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) garde l'image affichée.</p>
+<h3 id="render-queue">File d'attente <a class="anchor" href="#render-queue" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Ajouter à la file de rendu</b>, ou <b class="ui">Ajouter la compo</b> dans l'onglet <b class="ui">Rendu</b>. Chaque ligne a son format, sa durée et son fichier. Puis <b class="ui">Lancer le rendu</b>.</p>
+<figure><a class="shot" href="../img/queue.png"><img src="../img/queue.png" width="1490" height="700" alt="L&#x27;onglet Rendu avec trois rendus en attente : MP4, ProRes et WebM" loading="lazy"></a><figcaption>La même compo, prête à partir dans trois formats.</figcaption></figure>
+<h2 id="export-an-svg">Exporter en SVG <a class="anchor" href="#export-an-svg" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Fichier <span aria-hidden="true">›</span> Exporter <span aria-hidden="true">›</span> SVG, image courante…</b> enregistre l'image affichée, en vecteurs.</p>
+<ul>
+<li><b class="ui">Calques</b> : tous, ou seulement ceux que tu as choisis.</li>
+<li><b class="ui">Cadre</b> : <b class="ui">Composition</b> ou <b class="ui">Ajusté au dessin</b>.</li>
+<li><b class="ui">Texte modifiable</b> garde le texte en texte. Sinon il devient des tracés.</li>
+<li><b class="ui">Suite d&#x27;images</b> fait un SVG par image.</li>
+</ul>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Copier en SVG</b> copie les calques choisis, à coller dans Illustrator ou dans Figma.</p>
+<p class="note">Ce qui ne peut pas être un vecteur part en image. À la fin, le kit donne la liste de ce qui est en image et de ce qui n'est pas repris.</p>
+<h2 id="gif-and-lottie">GIF et Lottie <a class="anchor" href="#gif-and-lottie" aria-label="Lien vers cette section">#</a></h2>
+<p>Dans <b class="ui">Outils <span aria-hidden="true">›</span> Export web</b>.</p>
+<ul>
+<li><strong>GIF</strong> demande <code>ffmpeg</code>, un logiciel gratuit à installer à part. Ses bords sont nets, sans demi-transparence.</li>
+<li><strong>Lottie</strong> reprend les formes, les textes, les clés et les expressions sous forme de clés.</li>
+</ul>
+<p>Lottie ne reprend pas : les vidéos, les caches et masques, les modes de fusion, les calques d'effets, la plupart des effets, les dessins image par image et la caméra. Le kit dit à la fin ce qui manque.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="controls.html"><small>Précédent</small>Contrôles et parents</a><a rel="next" href="without-kit.html"><small>Suivant</small>Sans le kit</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#import">Importer</a></li><li><a href="#export-a-video">Exporter une vidéo</a></li><li><a href="#export-an-svg">Exporter en SVG</a></li><li><a href="#gif-and-lottie">GIF et Lottie</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

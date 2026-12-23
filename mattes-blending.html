@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masks, mattes and blending modes – Help Nemo Kit</title>
+<meta name="description" content="Mask an image with a shape, use a layer as a matte, choose a blending mode.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/mattes-blending.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/mattes-blending.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html" aria-current="page">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Masks, mattes and blending modes</h1>
+<p class="lead">Mask an image with a shape, use a layer as a matte, choose a blending mode.</p>
+<h2 id="mask-an-image">Mask an image <a class="anchor" href="#mask-an-image" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Select the image.</li>
+<li>Draw a shape over it (<kbd>Q</kbd>), or a path with the pen (<kbd>G</kbd>).</li>
+</ol>
+<p>The shape becomes a mask layer. Its <b class="ui">Feather Edges</b>, <b class="ui">Expansion</b>, <b class="ui">Mask opacity</b> and <b class="ui">Invert</b> settings are in the <b class="ui">Effects</b> tab. It animates like any layer.</p>
+<p><kbd>M</kbd> twice shows the masks in the timeline, <kbd>F</kbd> shows their feather.</p>
+<h2 id="track-mattes">Track mattes <a class="anchor" href="#track-mattes" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">Matte</b> column of the timeline cuts a layer with another one, wherever it sits in the stack.</p>
+<figure><a class="shot" href="img/matte.png"><img src="img/matte.png" width="1800" height="900" alt="The word OCEAN filled with a four-color gradient by means of a matte" loading="lazy"></a><figcaption>“Colors” only shows inside the letters of “Word”.</figcaption></figure>
+<ul>
+<li>Drag the pick whip of the <b class="ui">Matte</b> column onto the layer that cuts, or choose it in the list.</li>
+<li><b class="ui">Alpha</b> follows the matte's transparency, <b class="ui">Luma</b> follows its lights and darks. You can invert it.</li>
+<li>A layer can have several mattes. <b class="ui">Intersect</b> keeps what all of them show, <b class="ui">Add</b> what any of them shows.</li>
+<li>A folder can be a matte.</li>
+<li>As in After Effects: <b class="ui">Layer <span aria-hidden="true">›</span> Matte <span aria-hidden="true">›</span> Use the layer above</b>.</li>
+</ul>
+<h2 id="blending-modes">Blending modes <a class="anchor" href="#blending-modes" aria-label="Link to this section">#</a></h2>
+<p>Choose the mode in the <b class="ui">Mode</b> column, in <b class="ui">Properties</b>, or with <b class="ui">Layer <span aria-hidden="true">›</span> Blending mode</b>. <kbd>Shift</kbd>+<kbd>=</kbd> and <kbd>Shift</kbd>+<kbd>-</kbd> go to the next and previous mode. A folder can have a mode too.</p>
+<p class="note">The view shows blending modes from Blender 5.3. In Blender 5.2 they only show in the render.</p>
+<h2 id="adjustment-layer">Adjustment layer <a class="anchor" href="#adjustment-layer" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Adjustment layer</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>): its effects act on everything below. Inside a folder, it only acts on that folder's content.</p>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="shapes-text.html"><small>Previous</small>Shapes, pen and text</a><a rel="next" href="folders-comps.html"><small>Next</small>Folders and comps</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started – Help Nemo Kit</title>
+<meta name="description" content="Install Nemo Kit, create the Motion workspace and make a first animation in a few steps.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/start.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/start.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html" aria-current="page">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Getting started</h1>
+<p class="lead">Install Nemo Kit, create the Motion workspace and make a first animation in a few steps.</p>
+<h2 id="install">Install <a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<p>You need Blender 5.2 or later. The full guide is in the repository: <a href="https://github.com/mysteropodes/nemo-for-blender/blob/main/docs/INSTALL.md">installation guide</a>. In short:</p>
+<ol>
+<li>Download the <code>.zip</code>, the same one for Mac, Windows and Linux. Do not unzip it.</li>
+<li>Drag it into the Blender window and confirm.</li>
+<li>In Blender's preferences, in the add-ons section, open Nemo Kit and click <b class="ui">Create the Motion workspace</b>.</li>
+<li>Leave <b class="ui">Nemo Kit look</b> and <b class="ui">After Effects shortcuts</b> ticked if you come from After Effects, then click <b class="ui">Create</b>.</li>
+</ol>
+<p>The interface follows Blender's language: English or French. To change it: <b class="ui">View <span aria-hidden="true">›</span> Language</b>.</p>
+<p class="note">On Windows and Linux, read Ctrl wherever this help says Cmd.</p>
+<h2 id="three-blender-words">Three Blender words <a class="anchor" href="#three-blender-words" aria-label="Link to this section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">In Blender you read</th><th scope="col">In After Effects it is</th></tr></thead><tbody>
+<tr><td>Scene</td><td>A composition</td></tr>
+<tr><td>Object</td><td>A layer</td></tr>
+<tr><td>Collection</td><td>A folder of layers, the closest thing to a precomp</td></tr>
+</tbody></table></div>
+<p>You do not need them: the <b class="ui">Motion</b> tab talks about compositions, layers and folders.</p>
+<h2 id="first-animation">First animation <a class="anchor" href="#first-animation" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Open the <b class="ui">Motion</b> tab. Press <kbd>Cmd</kbd>+<kbd>K</kbd> to set the size, frame rate and duration of the comp.</li>
+<li>Press <kbd>Cmd</kbd>+<kbd>Y</kbd> to add a solid for the background.</li>
+<li>Press <kbd>Q</kbd> until you get the ellipse, then drag in the comp. Hold <kbd>Shift</kbd> for a circle.</li>
+<li>Press <kbd>P</kbd>: the <b class="ui">Position</b> row opens under the layer, in the timeline.</li>
+<li>Click the stopwatch to set a first keyframe.</li>
+<li>Move the playhead one second later, then move the circle with <kbd>V</kbd>. The second keyframe is set for you.</li>
+<li>Click the word <b class="ui">Position</b> to select its keyframes, then press <kbd>F9</kbd> to ease them.</li>
+<li>Play with the button in the timeline, or <kbd>Numpad</kbd>+<kbd>0</kbd>.</li>
+<li>To export a video: <b class="ui">File <span aria-hidden="true">›</span> Export</b>. See <a href="import-export.html">Import and export</a>.</li>
+</ol>
+<figure><a class="shot" href="img/interface.png"><img src="img/interface.png" width="1800" height="1100" alt="A small scene: sky, sun, hills and title, with position keyframes in the timeline" loading="lazy"></a><figcaption>The title and the sun each have two position keyframes, eased.</figcaption></figure>
+<h2 id="cannot-find-a-command">Cannot find a command? <a class="anchor" href="#cannot-find-a-command" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>Ctrl</kbd>+<kbd>Space</kbd> and type its name. The search knows both the After Effects names and the Nemo Kit names. It is also at the top right of the window.</p>
+<figure><a class="shot" href="img/find.png"><img src="img/find.png" width="1180" height="640" alt="The command search open, with the word glow typed" loading="lazy"></a><figcaption>“glow” finds the Glow effect.</figcaption></figure>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="index.html"><small>Previous</small>Home</a><a rel="next" href="interface.html"><small>Next</small>Interface and timeline</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#install">Install</a></li><li><a href="#three-blender-words">Three Blender words</a></li><li><a href="#first-animation">First animation</a></li><li><a href="#cannot-find-a-command">Cannot find a command?</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

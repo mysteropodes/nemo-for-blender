@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shapes, pen and text – Help Nemo Kit</title>
+<meta name="description" content="Draw shapes, use the pen, set fill and stroke, animate text and bend a layer.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/shapes-text.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/shapes-text.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html" aria-current="page">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Shapes, pen and text</h1>
+<p class="lead">Draw shapes, use the pen, set fill and stroke, animate text and bend a layer.</p>
+<h2 id="shapes">Shapes <a class="anchor" href="#shapes" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>Q</kbd> to go from rectangle to rounded rectangle, ellipse, polygon and star. Then drag in the comp.</p>
+<ul>
+<li><kbd>Shift</kbd> keeps the sides equal, <kbd>Alt</kbd> draws from the center.</li>
+<li>A single click places the shape at its default size.</li>
+<li>If an image is selected, the shape you draw becomes its mask. Deselect first (<kbd>F2</kbd>) for a free shape.</li>
+</ul>
+<p>The cube in the toolbar draws solids: <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b>, <b class="ui">3D cone</b>. They carry their own shading, with no light to set up.</p>
+<h3 id="fill-and-stroke">Fill and stroke <a class="anchor" href="#fill-and-stroke" aria-label="Link to this section">#</a></h3>
+<p>In <b class="ui">Properties</b>, tick <b class="ui">Fill</b> or <b class="ui">Stroke</b>, then set color and width. The rest of the stroke (dashes, taper, gradient, wobble) is in the <b class="ui">Effects</b> tab.</p>
+<p>The grid of nine dots places the <b class="ui">Anchor point</b>. The <kbd>Y</kbd> tool moves it by hand, without moving the layer.</p>
+<h2 id="pen">Pen <a class="anchor" href="#pen" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>G</kbd>.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Click</td><td>A corner</td></tr>
+<tr><td>Drag</td><td>A curve</td></tr>
+<tr><td>Click the first point</td><td>Closes the path</td></tr>
+<tr><td>Click the path</td><td>Adds a point</td></tr>
+<tr><td><kbd>Alt</kbd> and click</td><td>Switches corner and curve</td></tr>
+<tr><td><kbd>Cmd</kbd> and click</td><td>Deletes the point</td></tr>
+</tbody></table></div>
+<p><kbd>Shift</kbd>+<kbd>G</kbd> opens <b class="ui">Edit lines</b>: pull a line and it bends softly, pull a point and its neighbors follow. <b class="ui">Magnet</b> mode pushes points with a circle.</p>
+<p><kbd>Alt</kbd>+<kbd>W</kbd> cuts out an image with the pen: go around it and close the path.</p>
+<h2 id="text">Text <a class="anchor" href="#text" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>Cmd</kbd>+<kbd>T</kbd>, click in the comp and type. <kbd>Esc</kbd> to finish. Double-click a text to edit it again.</p>
+<p>Font, <b class="ui">Size</b>, <b class="ui">Leading</b>, <b class="ui">Tracking</b> and alignment are in <b class="ui">Properties</b>. A layer has one font and one color.</p>
+<p>The stopwatch next to the text changes the words over time. Those keyframes always hold.</p>
+<h3 id="animate-text">Animate text <a class="anchor" href="#animate-text" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Select the text and place the playhead.</li>
+<li>In <b class="ui">Properties</b>, click <b class="ui">Animate this text</b>. The <b class="ui">Text</b> tab opens.</li>
+<li>Choose <b class="ui">Appear</b> or <b class="ui">Disappear</b>, then an animation: <b class="ui">Rise</b>, <b class="ui">Fade</b>, <b class="ui">Scale up</b>, <b class="ui">Typewriter</b>…</li>
+</ol>
+<figure><a class="shot" href="img/text.png"><img src="img/text.png" width="1490" height="700" alt="A title whose letters rise one by one, with the Text tab open on the right" loading="lazy"></a><figcaption>The <b class="ui">Rise</b> animation, caught midway.</figcaption></figure>
+<p>Below the animations, <b class="ui">Animators</b> sets the details: by letter, word or line, start, end, offset, range shape, and the properties to animate. <b class="ui">Add an animator</b> stacks another one.</p>
+<h3 id="text-on-a-path">Text on a path <a class="anchor" href="#text-on-a-path" aria-label="Link to this section">#</a></h3>
+<p>Add the <b class="ui">Text on a Path</b> effect to the text, then choose the shape to follow. To move the text, move its path. Only the first path of the shape is used.</p>
+<h3 id="break-up-a-text-or-a-shape">Break up a text or a shape <a class="anchor" href="#break-up-a-text-or-a-shape" aria-label="Link to this section">#</a></h3>
+<p>In <b class="ui">Tools</b>, <b class="ui">Break Up</b> turns a text into letters, words or lines, and a shape into one layer per outline. <b class="ui">Merge</b> does the reverse for shapes.</p>
+<h2 id="bend-a-layer">Bend a layer <a class="anchor" href="#bend-a-layer" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong><b class="ui">Shapper</b></strong> (<kbd>Cmd</kbd>+<kbd>P</kbd> twice). Place pins in a chain on a layer, then pull them: it bends like an arm. The <b class="ui">Shapper</b> tab sets the influence, a spring and wind.</li>
+<li><strong><b class="ui">Puppet pin</b></strong> (<kbd>Cmd</kbd>+<kbd>P</kbd>). Place pins, then pull one to distort the layer.</li>
+</ul>
+<p>Each pin is a null layer: it has its own position keyframes.</p>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="keyframes.html"><small>Previous</small>Keyframes, easing and graph</a><a rel="next" href="mattes-blending.html"><small>Next</small>Masks, mattes, blending</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

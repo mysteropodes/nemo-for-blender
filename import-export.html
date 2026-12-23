@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import and export – Help Nemo Kit</title>
+<meta name="description" content="Import images, videos, sounds, SVG, AI and PSD; export a video, a GIF, a Lottie or an SVG.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/import-export.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/import-export.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html" aria-current="page">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Import and export</h1>
+<p class="lead">Import images, videos, sounds, SVG, AI and PSD; export a video, a GIF, a Lottie or an SVG.</p>
+<h2 id="import">Import <a class="anchor" href="#import" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>Cmd</kbd>+<kbd>I</kbd>, or drag the files into the window.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">File</th><th scope="col">What comes in</th></tr></thead><tbody>
+<tr><td>Images, videos, sounds</td><td>A layer</td></tr>
+<tr><td><code>.svg</code></td><td>The shapes, as layers</td></tr>
+<tr><td><code>.ai</code></td><td>The shapes, if the file was saved with PDF compatibility</td></tr>
+<tr><td><code>.psd</code>, <code>.psb</code></td><td>Layers, groups, masks, opacity, blending modes</td></tr>
+<tr><td><code>.pdf</code></td><td>The first page</td></tr>
+</tbody></table></div>
+<p><b class="ui">Import As</b> chooses the result: <b class="ui">Composition</b> keeps the layers, <b class="ui">Footage</b> makes a single layer, <b class="ui">2D Drawing</b> gives strokes you can rework with the brush.</p>
+<ul>
+<li>You can paste an SVG copied from Figma with <kbd>Cmd</kbd>+<kbd>V</kbd>.</li>
+<li>Images linked to an SVG must stay next to the file.</li>
+<li>To swap a file: <b class="ui">Layer <span aria-hidden="true">›</span> Replace footage…</b> If it changed on disk: <b class="ui">Layer <span aria-hidden="true">›</span> Reload Footage</b>.</li>
+</ul>
+<h3 id="sound">Sound <a class="anchor" href="#sound" aria-label="Link to this section">#</a></h3>
+<p><kbd>L</kbd> shows the layer's audio level. <b class="ui">Animation <span aria-hidden="true">›</span> Convert audio to keyframes</b> makes keyframes from it.</p>
+<h2 id="export-a-video">Export a video <a class="anchor" href="#export-a-video" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">File <span aria-hidden="true">›</span> Export</b>, then the format. <b class="ui">Duration</b> takes <b class="ui">Whole comp</b> or <b class="ui">Work area</b>.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Format</th><th scope="col">Transparent background</th></tr></thead><tbody>
+<tr><td><b class="ui">MP4 H.264</b>, <b class="ui">MP4 H.265</b></td><td>No</td></tr>
+<tr><td><b class="ui">ProRes</b></td><td>Yes, in 4444</td></tr>
+<tr><td><b class="ui">WebM VP9 + alpha</b></td><td>Yes</td></tr>
+<tr><td><b class="ui">PNG + alpha</b>, one image per file</td><td>Yes</td></tr>
+<tr><td><b class="ui">Audio Only</b>: WAV, MP3 or AAC</td><td>No picture</td></tr>
+</tbody></table></div>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Save frame…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) saves the current frame.</p>
+<h3 id="render-queue">Render queue <a class="anchor" href="#render-queue" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Add to the render queue</b>, or <b class="ui">Add the comp</b> in the <b class="ui">Render</b> tab. Each row has its format, its duration and its file. Then <b class="ui">Start rendering</b>.</p>
+<figure><a class="shot" href="img/queue.png"><img src="img/queue.png" width="1490" height="700" alt="The Render tab with three renders waiting: MP4, ProRes and WebM" loading="lazy"></a><figcaption>The same comp, ready to go out in three formats.</figcaption></figure>
+<h2 id="export-an-svg">Export an SVG <a class="anchor" href="#export-an-svg" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">File <span aria-hidden="true">›</span> Export <span aria-hidden="true">›</span> SVG, Current Frame…</b> saves the current frame, as vectors.</p>
+<ul>
+<li><b class="ui">Layers</b>: all of them, or only the ones you selected.</li>
+<li><b class="ui">Frame</b>: <b class="ui">Composition</b> or <b class="ui">Fit to Artwork</b>.</li>
+<li><b class="ui">Editable Text</b> keeps text as text. Otherwise it becomes paths.</li>
+<li><b class="ui">Image Sequence</b> makes one SVG per frame.</li>
+</ul>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Copy as SVG</b> copies the selected layers, to paste into Illustrator or Figma.</p>
+<p class="note">What cannot be a vector goes out as an image. At the end, the kit lists what became an image and what was left out.</p>
+<h2 id="gif-and-lottie">GIF and Lottie <a class="anchor" href="#gif-and-lottie" aria-label="Link to this section">#</a></h2>
+<p>In <b class="ui">Tools <span aria-hidden="true">›</span> Web Export</b>.</p>
+<ul>
+<li><strong>GIF</strong> needs <code>ffmpeg</code>, free software you install separately. Its edges are hard, with no partial transparency.</li>
+<li><strong>Lottie</strong> carries shapes, texts, keyframes, and expressions as keyframes.</li>
+</ul>
+<p>Lottie does not carry: videos, mattes and masks, blending modes, adjustment layers, most effects, frame-by-frame drawings and the camera. The kit tells you at the end what is missing.</p>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="controls.html"><small>Previous</small>Controls and parenting</a><a rel="next" href="without-kit.html"><small>Next</small>Without the kit</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

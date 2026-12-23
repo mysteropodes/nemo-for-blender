@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D animation – Help Nemo Kit</title>
+<meta name="description" content="Draw frame by frame, compute in-betweens, fill with the paint bucket and use the guides.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/2d-animation.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/2d-animation.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>2D animation</h1>
+<p class="lead">Draw frame by frame, compute in-betweens, fill with the paint bucket and use the guides.</p>
+<p>Click the <b class="ui">2D Animation</b> tab. The timeline shows cells, one per frame.</p>
+<h2 id="draw">Draw <a class="anchor" href="#draw" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Click <b class="ui">New drawing</b>, then take the brush (<kbd>Cmd</kbd>+<kbd>B</kbd>).</li>
+<li>Draw. The top bar sets the brush, its color and its size.</li>
+<li>Move a few frames ahead and press <kbd>F7</kbd> for a new blank drawing.</li>
+</ol>
+<figure><a class="shot" href="img/draw.png"><img src="img/draw.png" width="1800" height="860" alt="A ball drawn at several moments of a bounce, with onion skin and the cells" loading="lazy"></a><figcaption>Onion skin shows the neighboring drawings.</figcaption></figure>
+<h3 id="keys">Keys <a class="anchor" href="#keys" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td><kbd>F5</kbd></td><td>Hold the drawing one more frame</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F5</kbd></td><td>Remove a frame</td></tr>
+<tr><td><kbd>F6</kbd></td><td>New keyframe, starting from the current drawing</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F6</kbd></td><td>Clear the keyframe</td></tr>
+<tr><td><kbd>F7</kbd></td><td>New blank keyframe</td></tr>
+<tr><td><kbd>D</kbd></td><td>Duplicate the drawing</td></tr>
+<tr><td><kbd>T</kbd></td><td>Compute the in-betweens</td></tr>
+<tr><td><kbd>O</kbd></td><td>Onion skin</td></tr>
+<tr><td><kbd>J</kbd> and <kbd>K</kbd></td><td>Previous drawing, next drawing</td></tr>
+<tr><td><kbd>,</kbd> and <kbd>.</kbd></td><td>One frame back, one frame forward</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Play</td></tr>
+</tbody></table></div>
+<p><b class="ui">Hold</b> gives every drawing the same length: 2 to animate on twos.</p>
+<h3 id="onion-skin">Onion skin <a class="anchor" href="#onion-skin" aria-label="Link to this section">#</a></h3>
+<p>Earlier drawings are red, later ones blue. Set how many and how opaque in the <b class="ui">Onion skin</b> menu. <b class="ui">Only the selected layer</b> hides the other layers'.</p>
+<h2 id="automatic-in-betweens">Automatic in-betweens <a class="anchor" href="#automatic-in-betweens" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Make two key drawings, with frames between them.</li>
+<li>Move between them and press <kbd>T</kbd>.</li>
+<li>Open <b class="ui">In-betweens</b> for the pace: <b class="ui">Soft</b>, <b class="ui">Even</b>, <b class="ui">Starts gently</b>, <b class="ui">Ends gently</b>, <b class="ui">Overshoots then comes back</b>… <b class="ui">One drawing every</b> sets the rate.</li>
+</ol>
+<ul>
+<li>If you change a key drawing, the in-betweens are redone.</li>
+<li>If you draw on an in-between, it becomes a keyframe.</li>
+<li><b class="ui">Stroke pairs…</b> shows which stroke becomes which. Fix them by hand if needed.</li>
+<li><kbd>Shift</kbd>+<kbd>F3</kbd> shows the curve of each in-between span under the cells.</li>
+</ul>
+<p class="note">Two identical legs or arms that cross may swap. Link them in <b class="ui">Stroke pairs…</b>, or add a key drawing at the crossing. A character turning from profile remains hard.</p>
+<h2 id="paint-bucket">Paint bucket <a class="anchor" href="#paint-bucket" aria-label="Link to this section">#</a></h2>
+<p>Pick the bucket in the toolbar, then click inside an area.</p>
+<ul>
+<li><b class="ui">Close gaps</b> fills even if the line is not closed. Hold <kbd>Alt</kbd> and drag to close a gap by hand.</li>
+<li><b class="ui">Bleed</b> extends the fill under the line.</li>
+<li>The fill is <b class="ui">Solid</b>, <b class="ui">Linear gradient</b> or <b class="ui">Radial gradient</b>.</li>
+<li>With <b class="ui">Follow the stroke</b>, the fill is recomputed when you fix the drawing.</li>
+</ul>
+<h2 id="floating-bar-and-guides">Floating bar and guides <a class="anchor" href="#floating-bar-and-guides" aria-label="Link to this section">#</a></h2>
+<p>The floating drawing bar holds the brush size and opacity, the line smoothing and the guides.</p>
+<ul>
+<li><b class="ui">Symmetry</b>: <b class="ui">Vertical</b>, <b class="ui">Horizontal</b>, <b class="ui">Free</b> or <b class="ui">Mandala</b>.</li>
+<li><b class="ui">Perspective</b>: one, two or three vanishing points.</li>
+<li><b class="ui">French curve</b>: the line follows a straight edge, an ellipse or a French curve.</li>
+<li><b class="ui">Predictive stroke</b> replaces a shaky stroke with a clean shape.</li>
+</ul>
+<figure><a class="shot" href="img/mandala.png"><img src="img/mandala.png" width="1174" height="560" alt="A rosette drawn with Mandala symmetry and the floating bar" loading="lazy"></a><figcaption>Three strokes, repeated twelve times around the center.</figcaption></figure>
+<h2 id="back-to-motion">Back to motion <a class="anchor" href="#back-to-motion" aria-label="Link to this section">#</a></h2>
+<p>A drawing is a layer: in the <b class="ui">Motion</b> tab it has its position, scale, parents and expressions. <b class="ui">Shapper</b> can bend it: see <a href="shapes-text.html#bend-a-layer">Bend a layer</a>.</p>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="controls.html"><small>Next</small>Controls and parenting</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

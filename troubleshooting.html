@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting and limits – Help Nemo Kit</title>
+<meta name="description" content="Common problems and how to solve them, known limits, and how to report a bug.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/troubleshooting.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/troubleshooting.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Troubleshooting and limits</h1>
+<p class="lead">Common problems and how to solve them, known limits, and how to report a bug.</p>
+<h2 id="common-problems">Common problems <a class="anchor" href="#common-problems" aria-label="Link to this section">#</a></h2>
+<h3 id="i-cannot-see-the-motion-tab">I cannot see the Motion tab <a class="anchor" href="#i-cannot-see-the-motion-tab" aria-label="Link to this section">#</a></h3>
+<p>It belongs to the project. In a project made without it, open the Nemo Kit preferences and click <b class="ui">Create the Motion workspace</b>.</p>
+<h3 id="the-menus-are-blender-s">The menus are Blender's <a class="anchor" href="#the-menus-are-blender-s" aria-label="Link to this section">#</a></h3>
+<p>Click the <b class="ui">Motion</b> tab. If you are already there, untick <b class="ui">View <span aria-hidden="true">›</span> Original Blender commands</b>.</p>
+<h3 id="a-shortcut-does-nothing">A shortcut does nothing <a class="anchor" href="#a-shortcut-does-nothing" aria-label="Link to this section">#</a></h3>
+<p>Put the mouse over the comp or the timeline. In Blender, a key goes to the panel under the mouse.</p>
+<p>On Linux, the desktop sometimes keeps <kbd>Ctrl</kbd>+<kbd>Alt</kbd> for itself. Change it in the desktop settings.</p>
+<h3 id="playback-is-slow">Playback is slow <a class="anchor" href="#playback-is-slow" aria-label="Link to this section">#</a></h3>
+<p>Lower the resolution in the bar under the comp. The render keeps full quality.</p>
+<h3 id="a-blending-mode-does-not-show">A blending mode does not show <a class="anchor" href="#a-blending-mode-does-not-show" aria-label="Link to this section">#</a></h3>
+<p>In Blender 5.2, modes only show in the render. The view shows them from Blender 5.3.</p>
+<h3 id="an-effect-cannot-be-added">An effect cannot be added <a class="anchor" href="#an-effect-cannot-be-added" aria-label="Link to this section">#</a></h3>
+<p>Each effect has its layer types: see the <a href="effects.html#every-effect">list</a>. A layer holds twelve effects at most.</p>
+<h3 id="a-script-stops">A script stops <a class="anchor" href="#a-script-stops" aria-label="Link to this section">#</a></h3>
+<p>The message says what is missing. See the <a href="expressions-scripts.html#limits">script limits</a>.</p>
+<h3 id="the-gif-does-not-export">The GIF does not export <a class="anchor" href="#the-gif-does-not-export" aria-label="Link to this section">#</a></h3>
+<p>You need <code>ffmpeg</code> on the computer. All the other exports work without it.</p>
+<h3 id="half-the-interface-is-in-another-language">Half the interface is in another language <a class="anchor" href="#half-the-interface-is-in-another-language" aria-label="Link to this section">#</a></h3>
+<p>Close and reopen Blender.</p>
+<h2 id="known-limits">Known limits <a class="anchor" href="#known-limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>An After Effects project (<code>.aep</code>) does not open.</li>
+<li>After Effects plugins do not work.</li>
+<li>The opacity and effects of a folder or a comp apply layer by layer: see <a href="folders-comps.html#limits">Folders and comps</a>.</li>
+<li>One font and one color per text layer.</li>
+<li>One camera per comp.</li>
+<li>No LUT, particles, shatter or audio spectrum yet.</li>
+</ul>
+<h2 id="report-a-problem">Report a problem <a class="anchor" href="#report-a-problem" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><b class="ui">Help <span aria-hidden="true">›</span> Record My Actions</b>, then show the problem.</li>
+<li>Stop recording and write a sentence in the window that opens.</li>
+<li>Read the attached list, then send.</li>
+</ol>
+<p>Your message is public: do not put anything private in it. Without Blender, <a href="https://github.com/mysteropodes/nemo-for-blender/issues">open an issue on GitHub</a>.</p>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="after-effects.html"><small>Previous</small>From After Effects to Nemo Kit</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#common-problems">Common problems</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#report-a-problem">Report a problem</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

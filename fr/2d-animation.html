@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation 2D – Aide Nemo Kit</title>
+<meta name="description" content="Dessiner image par image, calculer les intervalles, peindre au pot et se servir des guides.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../2d-animation.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../2d-animation.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html" aria-current="page">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Animation 2D</h1>
+<p class="lead">Dessiner image par image, calculer les intervalles, peindre au pot et se servir des guides.</p>
+<p>Clique sur l'onglet <b class="ui">Animation 2D</b>. La timeline montre des cases, une par image.</p>
+<h2 id="draw">Dessiner <a class="anchor" href="#draw" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Clique sur <b class="ui">Nouveau dessin</b>, puis prends le pinceau (<kbd>Cmd</kbd>+<kbd>B</kbd>).</li>
+<li>Dessine. La barre du haut règle le pinceau, sa couleur et sa taille.</li>
+<li>Avance de quelques images et fais <kbd>F7</kbd> pour un nouveau dessin vide.</li>
+</ol>
+<figure><a class="shot" href="../img/draw.png"><img src="../img/draw.png" width="1800" height="860" alt="Une balle dessinée à plusieurs moments d&#x27;un rebond, avec la pelure d&#x27;oignon et les cases" loading="lazy"></a><figcaption>La pelure d'oignon montre les dessins voisins.</figcaption></figure>
+<h3 id="keys">Les touches <a class="anchor" href="#keys" aria-label="Lien vers cette section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td><kbd>F5</kbd></td><td>Tenir le dessin une image de plus</td></tr>
+<tr><td><kbd>Maj</kbd>+<kbd>F5</kbd></td><td>Enlever une image</td></tr>
+<tr><td><kbd>F6</kbd></td><td>Nouvelle clé, qui reprend le dessin affiché</td></tr>
+<tr><td><kbd>Maj</kbd>+<kbd>F6</kbd></td><td>Effacer la clé</td></tr>
+<tr><td><kbd>F7</kbd></td><td>Nouvelle clé vide</td></tr>
+<tr><td><kbd>D</kbd></td><td>Dupliquer le dessin</td></tr>
+<tr><td><kbd>T</kbd></td><td>Calculer les intervalles</td></tr>
+<tr><td><kbd>O</kbd></td><td>Pelure d'oignon</td></tr>
+<tr><td><kbd>J</kbd> et <kbd>K</kbd></td><td>Dessin précédent, dessin suivant</td></tr>
+<tr><td><kbd>,</kbd> et <kbd>.</kbd></td><td>Une image avant, une image après</td></tr>
+<tr><td><kbd>Entrée</kbd></td><td>Lire</td></tr>
+</tbody></table></div>
+<p><b class="ui">Tenir</b> donne la même durée à chaque dessin : 2 pour animer sur deux images.</p>
+<h3 id="onion-skin">Pelure d'oignon <a class="anchor" href="#onion-skin" aria-label="Lien vers cette section">#</a></h3>
+<p>Les dessins d'avant sont en rouge, ceux d'après en bleu. Règle leur nombre et leur opacité dans le menu <b class="ui">Pelure d&#x27;oignon</b>. <b class="ui">Seulement le calque choisi</b> cache celle des autres calques.</p>
+<h2 id="automatic-in-betweens">Intervalles automatiques <a class="anchor" href="#automatic-in-betweens" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Fais deux dessins clés, avec des images entre les deux.</li>
+<li>Place-toi entre les deux et fais <kbd>T</kbd>.</li>
+<li>Ouvre <b class="ui">Intervalles</b> pour le rythme : <b class="ui">Doux</b>, <b class="ui">Régulier</b>, <b class="ui">Part doucement</b>, <b class="ui">Arrive doucement</b>, <b class="ui">Dépasse puis revient</b>… <b class="ui">Un dessin toutes les</b> règle la cadence.</li>
+</ol>
+<ul>
+<li>Si tu changes un dessin clé, les intervalles se refont.</li>
+<li>Si tu dessines sur un intervalle, il devient une clé.</li>
+<li><b class="ui">Paires de traits…</b> montre quel trait devient lequel. Corrige-les à la main si besoin.</li>
+<li><kbd>Maj</kbd>+<kbd>F3</kbd> montre la courbe de chaque intervalle sous les cases.</li>
+</ul>
+<p class="note">Deux jambes ou deux bras pareils qui se croisent peuvent s'échanger. Relie-les alors dans <b class="ui">Paires de traits…</b>, ou ajoute un dessin clé au croisement. Un personnage de profil qui se tourne reste difficile.</p>
+<h2 id="paint-bucket">Pot de peinture <a class="anchor" href="#paint-bucket" aria-label="Lien vers cette section">#</a></h2>
+<p>Choisis le pot dans la barre d'outils, puis clique dans une zone.</p>
+<ul>
+<li><b class="ui">Fermer les trous</b> remplit même si le trait n'est pas fermé. Tiens <kbd>Alt</kbd> et glisse pour fermer un trou à la main.</li>
+<li><b class="ui">Débord</b> agrandit l'aplat sous le trait.</li>
+<li>Le remplissage est <b class="ui">Uni</b>, <b class="ui">Dégradé linéaire</b> ou <b class="ui">Dégradé radial</b>.</li>
+<li>Avec <b class="ui">Suivre le trait</b>, l'aplat se recalcule quand tu corriges le dessin.</li>
+</ul>
+<h2 id="floating-bar-and-guides">Barre flottante et guides <a class="anchor" href="#floating-bar-and-guides" aria-label="Lien vers cette section">#</a></h2>
+<p>La barre flottante du dessin réunit la taille et l'opacité du pinceau, le lissage du trait et les guides.</p>
+<ul>
+<li><b class="ui">Symétrie</b> : <b class="ui">Vertical</b>, <b class="ui">Horizontal</b>, <b class="ui">Libre</b> ou <b class="ui">Mandala</b>.</li>
+<li><b class="ui">Perspective</b> : un, deux ou trois points de fuite.</li>
+<li><b class="ui">Règle courbe</b> : le trait suit une ligne, une ellipse ou un pistolet.</li>
+<li><b class="ui">Trait prédictif</b> remplace un trait hésitant par une forme nette.</li>
+</ul>
+<figure><a class="shot" href="../img/mandala.png"><img src="../img/mandala.png" width="1174" height="560" alt="Une rosace dessinée avec la symétrie Mandala et la barre flottante" loading="lazy"></a><figcaption>Trois traits, répétés douze fois autour du centre.</figcaption></figure>
+<h2 id="back-to-motion">Retour au motion <a class="anchor" href="#back-to-motion" aria-label="Lien vers cette section">#</a></h2>
+<p>Un dessin est un calque : dans l'onglet <b class="ui">Motion</b>, il a sa position, son échelle, ses parents et ses expressions. <b class="ui">Shapper</b> peut le plier : voir <a href="shapes-text.html#bend-a-layer">Plier un calque</a>.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="3d-camera.html"><small>Précédent</small>3D et caméra</a><a rel="next" href="controls.html"><small>Suivant</small>Contrôles et parents</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

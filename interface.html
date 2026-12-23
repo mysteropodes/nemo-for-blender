@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface and timeline – Help Nemo Kit</title>
+<meta name="description" content="The areas of the screen, the bar under the comp, the timeline columns and how to arrange the panels.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/interface.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/interface.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html" aria-current="page">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Interface and timeline</h1>
+<p class="lead">The areas of the screen, the bar under the comp, the timeline columns and how to arrange the panels.</p>
+<h2 id="the-areas">The areas <a class="anchor" href="#the-areas" aria-label="Link to this section">#</a></h2>
+<figure><a class="shot" href="img/interface.png"><img src="img/interface.png" width="1800" height="1100" alt="The Motion tab with five numbered marks" loading="lazy"><span class="mark" style="left:24.5%;top:2.6%" aria-hidden="true">1</span><span class="mark" style="left:8%;top:28%" aria-hidden="true">2</span><span class="mark" style="left:53%;top:30%" aria-hidden="true">3</span><span class="mark" style="left:91%;top:23%" aria-hidden="true">4</span><span class="mark" style="left:30%;top:79%" aria-hidden="true">5</span></a><figcaption>1 Menus and tabs. 2 Project and Effects. 3 Tools and composition. 4 Panels on the right. 5 Timeline.</figcaption></figure>
+<ul>
+<li><strong>Menus.</strong> <b class="ui">File</b>, <b class="ui">Edit</b>, <b class="ui">Composition</b>, <b class="ui">Layer</b>, <b class="ui">Effect</b>, <b class="ui">Animation</b>, <b class="ui">View</b>, <b class="ui">Window</b>, <b class="ui">Help</b>: laid out as in After Effects.</li>
+<li><strong>Tabs.</strong> <b class="ui">Motion</b> to work as in After Effects, <b class="ui">2D Animation</b> to draw frame by frame, <b class="ui">3D scene</b> to go back to Blender itself.</li>
+<li><strong>On the left.</strong> <b class="ui">Project</b> lists your comps and imports files. <b class="ui">Effects</b> shows the effect settings of the selected layer (<kbd>F3</kbd>).</li>
+<li><strong>On the right.</strong> <b class="ui">Properties</b> follows the selected layer: position, scale, fill, stroke, alignment, text. The other tabs are <b class="ui">Tools</b>, <b class="ui">Shapper</b>, <b class="ui">Tracking</b>, <b class="ui">Render</b>, <b class="ui">Buttons</b>, <b class="ui">Scripts</b> and <b class="ui">Text</b>.</li>
+</ul>
+<p>In a field, drag to change the value or click to type it.</p>
+<h2 id="the-composition">The composition <a class="anchor" href="#the-composition" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Zoom: wheel or two fingers, <kbd>,</kbd> and <kbd>.</kbd>, or <kbd>Shift</kbd>+<kbd>/</kbd> to fit.</li>
+<li>Pan: middle button, or the hand tool (<kbd>H</kbd>).</li>
+<li>Turn the view without touching the render: drag with <kbd>Alt</kbd>. Needs Blender 5.3.</li>
+<li>The magnet at the top right snaps layers to each other, to the comp and to guides. Hold <kbd>Cmd</kbd> during the drag to do the opposite.</li>
+<li>Rulers: <kbd>Cmd</kbd>+<kbd>R</kbd>. Drag a guide out of a ruler, and drag it back onto the ruler to remove it.</li>
+</ul>
+<p>The bar under the comp sets the display: zoom, resolution, view rotation, fast previews, transparency, guides, region of interest, channels, exposure and snapshot. None of it changes the render.</p>
+<h2 id="the-timeline">The timeline <a class="anchor" href="#the-timeline" aria-label="Link to this section">#</a></h2>
+<figure><a class="shot" href="img/timeline.png"><img src="img/timeline.png" width="1800" height="260" alt="The timeline columns, with the Position rows open under two layers" loading="lazy"></a><figcaption>Columns on the left, bars and keyframes on the right.</figcaption></figure>
+<ul>
+<li><strong>Along the top.</strong> Open comps as tabs, <kbd>+</kbd> for a new comp, the time, playback, the keyframe buttons, search and help.</li>
+<li><strong>Eye, solo, lock.</strong> Click, or drag across several rows at once.</li>
+<li><strong>Number.</strong> On the numeric keypad, type a layer's number to select it.</li>
+<li><strong>Switches.</strong> Shy, effects, motion blur, 3D.</li>
+<li><strong><b class="ui">Mode</b>, <b class="ui">Matte</b>, <b class="ui">Parent &amp; link</b>.</strong> See <a href="mattes-blending.html">Masks, mattes and blending modes</a> and <a href="controls.html#parenting">Parenting</a>.</li>
+</ul>
+<p>Right-click the column titles to show more: <b class="ui">In</b>, <b class="ui">Out</b>, <b class="ui">Duration</b>, <b class="ui">Stretch</b>. <kbd>F4</kbd> toggles switches and modes.</p>
+<h3 id="gestures-on-the-bars">Gestures on the bars <a class="anchor" href="#gestures-on-the-bars" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Drag a bar to move it, its edge to change the in or out point.</li>
+<li>Drag a keyframe to move it. Add <kbd>Shift</kbd> to snap, <kbd>Alt</kbd> to stretch the selected keyframes.</li>
+<li>Double-click a bar to open the folder, the comp or the text.</li>
+<li>Wheel to scroll the layers. <kbd>Alt</kbd> or <kbd>Cmd</kbd> and wheel to zoom in time.</li>
+<li>Double-click the marker strip to add or name a marker. <kbd>Cmd</kbd> and click to remove it.</li>
+<li>Double-click the work area to take the whole comp again.</li>
+</ul>
+<p>The question mark in the timeline opens the list of keys and gestures.</p>
+<h2 id="arrange-the-panels">Arrange the panels <a class="anchor" href="#arrange-the-panels" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Drag a panel by its four dots to move it.</li>
+<li>To put it in its own window: <b class="ui">Window <span aria-hidden="true">›</span> Detach into a window</b>.</li>
+<li>To keep your arrangement: <b class="ui">Window <span aria-hidden="true">›</span> Layout <span aria-hidden="true">›</span> Save layout…</b></li>
+<li>To start again: <b class="ui">Reset layout</b>.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="start.html"><small>Previous</small>Getting started</a><a rel="next" href="keyframes.html"><small>Next</small>Keyframes, easing and graph</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

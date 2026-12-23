@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossiers et compos – Aide Nemo Kit</title>
+<meta name="description" content="Regrouper des calques dans un dossier, ou poser une compo dans une autre autant de fois que voulu.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../folders-comps.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../folders-comps.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html" aria-current="page">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Dossiers et compos</h1>
+<p class="lead">Regrouper des calques dans un dossier, ou poser une compo dans une autre autant de fois que voulu.</p>
+<h2 id="which-one">Lequel choisir ? <a class="anchor" href="#which-one" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Différence</th><th scope="col">Dossier</th><th scope="col">Compo dans une compo</th></tr></thead><tbody>
+<tr><td>Pour</td><td>Ranger et animer un groupe, une seule fois</td><td>Réutiliser la même chose à plusieurs endroits</td></tr>
+<tr><td>Se crée avec</td><td><kbd>Cmd</kbd>+<kbd>G</kbd></td><td>Le panneau <b class="ui">Projet</b></td></tr>
+<tr><td>Taille propre</td><td>Non</td><td>Oui, elle est coupée à son cadre</td></tr>
+</tbody></table></div>
+<h2 id="folders">Dossiers <a class="anchor" href="#folders" aria-label="Lien vers cette section">#</a></h2>
+<p>Choisis des calques et fais <kbd>Cmd</kbd>+<kbd>G</kbd>. Le dossier a sa position, son échelle, son opacité, sa durée, ses effets et son mode de fusion, comme une précomposition.</p>
+<ul>
+<li>Le triangle le déplie sur place : tu travailles dedans sans quitter la compo.</li>
+<li>Double-clique, ou <b class="ui">Ouvrir seul</b>, pour ne voir que lui.</li>
+<li><b class="ui">Ranger dans</b> et <b class="ui">Sortir du dossier</b> déplacent un calque. Tu peux aussi le glisser dans la liste.</li>
+<li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>G</kbd> défait le dossier.</li>
+</ul>
+<h2 id="a-comp-inside-a-comp">Une compo dans une autre <a class="anchor" href="#a-comp-inside-a-comp" aria-label="Lien vers cette section">#</a></h2>
+<figure><a class="shot" href="../img/comps.png"><img src="../img/comps.png" width="1800" height="1020" alt="La compo Badge posée trois fois dans Film ; l&#x27;une est dépliée dans la timeline" loading="lazy"></a><figcaption>« Badge » posée trois fois, à trois moments. Une des trois est dépliée.</figcaption></figure>
+<ol>
+<li>Glisse une compo du panneau <b class="ui">Projet</b> jusque dans la timeline ou dans la vue. Le bouton <kbd>+</kbd> à côté de son nom fait pareil, comme <b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Ajouter une compo</b>.</li>
+<li>Pose-la autant de fois que tu veux. Chaque copie a son moment, sa vitesse, sa place et ses effets.</li>
+<li>Déplie-la avec son triangle pour régler ses calques sur place, ou double-clique pour l'ouvrir.</li>
+<li>Pour revenir : <b class="ui">Composition <span aria-hidden="true">›</span> Revenir à la compo parente</b>.</li>
+</ol>
+<p>Un réglage fait dans une compo posée change l'originale, donc toutes ses copies. Un seul <kbd>Cmd</kbd>+<kbd>Z</kbd> l'annule.</p>
+<p>Dépliée, une compo décalée dans le temps montre une seconde tête de lecture, orange : c'est son propre temps.</p>
+<h3 id="precompose">Précomposer <a class="anchor" href="#precompose" aria-label="Lien vers cette section">#</a></h3>
+<ul>
+<li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd> met les calques dans un dossier.</li>
+<li><b class="ui">Calque <span aria-hidden="true">›</span> Précomposer dans une compo à part…</b> en fait une vraie compo, réutilisable.</li>
+<li><b class="ui">Convertir en compo</b> et <b class="ui">Convertir en dossier</b> passent de l'un à l'autre.</li>
+</ul>
+<h2 id="limits">Limites <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>L'opacité et les effets d'un dossier ou d'une compo s'appliquent calque par calque. À 50 %, on voit les calques qui se chevauchent.</li>
+<li>La caméra, les lumières et la couleur de fond de la compo d'origine ne sont pas reprises.</li>
+<li>Les dessins au crayon et les ombres de dossier ne sont pas coupés au cadre.</li>
+<li>Seules les compos se posent, pas les scènes 3D de Blender.</li>
+<li>Une compo ne peut pas se contenir elle-même.</li>
+<li>Au-delà de 32 compos dans <b class="ui">Projet</b>, sers-toi du bouton <kbd>+</kbd> : on ne peut plus glisser les suivantes.</li>
+</ul>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="mattes-blending.html"><small>Précédent</small>Masques, caches, fusion</a><a rel="next" href="effects.html"><small>Suivant</small>Effets</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#which-one">Lequel choisir ?</a></li><li><a href="#folders">Dossiers</a></li><li><a href="#a-comp-inside-a-comp">Une compo dans une autre</a></li><li><a href="#limits">Limites</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

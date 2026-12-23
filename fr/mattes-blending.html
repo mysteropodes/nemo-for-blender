@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masques, caches et modes de fusion – Aide Nemo Kit</title>
+<meta name="description" content="Masquer une image avec une forme, se servir d&#x27;un calque comme cache, choisir un mode de fusion.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../mattes-blending.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../mattes-blending.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html" aria-current="page">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Masques, caches et modes de fusion</h1>
+<p class="lead">Masquer une image avec une forme, se servir d'un calque comme cache, choisir un mode de fusion.</p>
+<h2 id="mask-an-image">Masquer une image <a class="anchor" href="#mask-an-image" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Choisis l'image.</li>
+<li>Dessine une forme par-dessus (<kbd>Q</kbd>), ou un tracé à la plume (<kbd>G</kbd>).</li>
+</ol>
+<p>La forme devient un calque masque. Ses réglages <b class="ui">Contour progressif</b>, <b class="ui">Extension</b>, <b class="ui">Opacité du masque</b> et <b class="ui">Inverser</b> sont dans l'onglet <b class="ui">Effets</b>. Elle s'anime comme n'importe quel calque.</p>
+<p><kbd>M</kbd> deux fois montre les masques dans la timeline, <kbd>F</kbd> leur contour progressif.</p>
+<h2 id="track-mattes">Caches <a class="anchor" href="#track-mattes" aria-label="Lien vers cette section">#</a></h2>
+<p>La colonne <b class="ui">Cache</b> de la timeline découpe un calque avec un autre, où qu'il soit dans la pile.</p>
+<figure><a class="shot" href="../img/matte.png"><img src="../img/matte.png" width="1800" height="900" alt="Le mot OCEAN rempli d&#x27;un dégradé de quatre couleurs grâce à un cache" loading="lazy"></a><figcaption>« Colors » ne se voit que dans les lettres de « Word ».</figcaption></figure>
+<ul>
+<li>Tire le fouet de la colonne <b class="ui">Cache</b> jusqu'au calque qui découpe, ou choisis-le dans la liste.</li>
+<li><b class="ui">Alpha</b> suit la transparence du cache, <b class="ui">Luminance</b> suit ses clairs et ses foncés. Tu peux inverser.</li>
+<li>Un calque peut avoir plusieurs caches. <b class="ui">Croisé</b> garde ce que tous montrent, <b class="ui">Ajouté</b> ce que l'un ou l'autre montre.</li>
+<li>Un dossier peut servir de cache.</li>
+<li>Comme dans After Effects : <b class="ui">Calque <span aria-hidden="true">›</span> Cache <span aria-hidden="true">›</span> Utiliser le calque du dessus</b>.</li>
+</ul>
+<h2 id="blending-modes">Modes de fusion <a class="anchor" href="#blending-modes" aria-label="Lien vers cette section">#</a></h2>
+<p>Choisis le mode dans la colonne <b class="ui">Mode</b>, dans <b class="ui">Propriétés</b>, ou avec <b class="ui">Calque <span aria-hidden="true">›</span> Mode de fusion</b>. <kbd>Maj</kbd>+<kbd>=</kbd> et <kbd>Maj</kbd>+<kbd>-</kbd> passent au suivant et au précédent. Un dossier peut avoir son mode.</p>
+<p class="note">La vue montre les modes de fusion à partir de Blender 5.3. Dans Blender 5.2, ils se voient au rendu seulement.</p>
+<h2 id="adjustment-layer">Calque d'effets <a class="anchor" href="#adjustment-layer" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Calque d&#x27;effets</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) : ses effets touchent tout ce qui est dessous. Dans un dossier, il ne touche que le contenu de ce dossier.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="shapes-text.html"><small>Précédent</small>Formes, plume et texte</a><a rel="next" href="folders-comps.html"><small>Suivant</small>Dossiers et compos</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

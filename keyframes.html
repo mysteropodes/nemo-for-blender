@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyframes, easing and graph – Help Nemo Kit</title>
+<meta name="description" content="Set keyframes, ease a movement, shape its speed in the graph editor and fix a motion path.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/keyframes.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/keyframes.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html" aria-current="page">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Keyframes, easing and graph</h1>
+<p class="lead">Set keyframes, ease a movement, shape its speed in the graph editor and fix a motion path.</p>
+<h2 id="set-keyframes">Set keyframes <a class="anchor" href="#set-keyframes" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Select a layer and press <kbd>P</kbd>, <kbd>S</kbd>, <kbd>R</kbd> or <kbd>T</kbd>: position, scale, rotation, opacity.</li>
+<li>Click the stopwatch. A keyframe is set at the playhead.</li>
+<li>Move in time, then change the value. The next keyframe is set for you.</li>
+</ol>
+<ul>
+<li>Hold <kbd>Shift</kbd> to add a property to those already shown.</li>
+<li><kbd>U</kbd> shows the animated properties. <kbd>U</kbd> twice shows the ones you modified.</li>
+<li><kbd>J</kbd> and <kbd>K</kbd> jump to the previous and next keyframe.</li>
+<li>Click a property's name to select all its keyframes.</li>
+<li>Right-click a property to split its dimensions, reset it, copy or paste.</li>
+</ul>
+<h2 id="easing">Easing <a class="anchor" href="#easing" aria-label="Link to this section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><kbd>F9</kbd></td><td><b class="ui">Easy ease</b></td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F9</kbd></td><td><b class="ui">Easy ease in</b></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd></td><td><b class="ui">Easy ease out</b></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd></td><td><b class="ui">Hold</b></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td><b class="ui">Keyframe velocity…</b></td></tr>
+</tbody></table></div>
+<p>The same curves are buttons on the right of the timeline bar. They appear when keyframes are selected.</p>
+<p><kbd>Cmd</kbd> and click a keyframe to switch it between linear and automatic.</p>
+<h2 id="the-graph-editor">The graph editor <a class="anchor" href="#the-graph-editor" aria-label="Link to this section">#</a></h2>
+<p><kbd>Shift</kbd>+<kbd>F3</kbd> swaps the bars for curves, inside the timeline. Press it again to go back.</p>
+<figure><a class="shot" href="img/graph.png"><img src="img/graph.png" width="1800" height="400" alt="The speed curve of the title&#x27;s position, with its handles" loading="lazy"></a><figcaption>Speed curve: soft start, peak, long arrival.</figcaption></figure>
+<ul>
+<li><b class="ui">Value</b> shows the value over time, <b class="ui">Speed</b> shows the speed.</li>
+<li>Drag a keyframe, or a handle to change the curve.</li>
+<li>The box around the selected keyframes moves and stretches them together.</li>
+</ul>
+<p>For Blender's own curves: <b class="ui">Animation <span aria-hidden="true">›</span> Blender&#x27;s graph editor</b>.</p>
+<h2 id="the-motion-path-in-the-comp">The motion path in the comp <a class="anchor" href="#the-motion-path-in-the-comp" aria-label="Link to this section">#</a></h2>
+<p>A layer with an animated position shows its path: one dot per frame, one square per keyframe.</p>
+<ul>
+<li>Drag a square to move the keyframe.</li>
+<li>Drag with <kbd>Alt</kbd> to pull out the handles that bend the path. <kbd>Alt</kbd> and click brings back a corner.</li>
+<li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> hides or shows motion paths.</li>
+<li><b class="ui">Layer <span aria-hidden="true">›</span> Orient along path</b> turns the layer to face its movement.</li>
+</ul>
+<h2 id="keyframe-helpers">Keyframe helpers <a class="anchor" href="#keyframe-helpers" aria-label="Link to this section">#</a></h2>
+<p>In the <b class="ui">Tools</b> tab, <b class="ui">Keyframe Helpers</b> adds real keyframes you can edit:</p>
+<ul>
+<li><b class="ui">Overshoot</b>: goes a little too far, comes back, settles.</li>
+<li><b class="ui">Bounce</b>: the arrival becomes an impact.</li>
+<li><b class="ui">Anticipation</b>: a small step back before the start.</li>
+<li><b class="ui">Stretch by Speed</b>: the layer stretches when it moves fast.</li>
+<li><b class="ui">Reduce Keyframes</b>: as few keyframes as possible for the same movement.</li>
+</ul>
+<p>To make several layers start one after another: <b class="ui">Animation <span aria-hidden="true">›</span> Stagger the layers…</b></p>
+<h2 id="video-and-time">Video and time <a class="anchor" href="#video-and-time" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Time</b> sets how a video, an image sequence or a folder plays:</p>
+<ul>
+<li><b class="ui">Enable time remapping</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>): time becomes a property, with keyframes.</li>
+<li><b class="ui">Time-reverse the layer</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>).</li>
+<li><b class="ui">Freeze frame</b>: keeps the current frame for the whole duration.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="interface.html"><small>Previous</small>Interface and timeline</a><a rel="next" href="shapes-text.html"><small>Next</small>Shapes, pen and text</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#video-and-time">Video and time</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

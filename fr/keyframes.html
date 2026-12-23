@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clés, easing et graphe – Aide Nemo Kit</title>
+<meta name="description" content="Poser des clés, adoucir un mouvement, régler sa vitesse dans l&#x27;éditeur de graphes et corriger une trajectoire.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../keyframes.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../keyframes.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html" aria-current="page">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Clés, easing et graphe</h1>
+<p class="lead">Poser des clés, adoucir un mouvement, régler sa vitesse dans l'éditeur de graphes et corriger une trajectoire.</p>
+<h2 id="set-keyframes">Poser des clés <a class="anchor" href="#set-keyframes" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Choisis un calque et appuie sur <kbd>P</kbd>, <kbd>S</kbd>, <kbd>R</kbd> ou <kbd>T</kbd> : position, échelle, rotation, opacité.</li>
+<li>Clique sur le chronomètre. Une clé se pose à la tête de lecture.</li>
+<li>Change de moment, puis de valeur. La clé suivante se pose toute seule.</li>
+</ol>
+<ul>
+<li>Tiens <kbd>Maj</kbd> pour ajouter une propriété à celles déjà affichées.</li>
+<li><kbd>U</kbd> montre les propriétés animées. <kbd>U</kbd> deux fois montre celles que tu as modifiées.</li>
+<li><kbd>J</kbd> et <kbd>K</kbd> sautent à la clé d'avant et d'après.</li>
+<li>Clique sur le nom d'une propriété pour choisir toutes ses clés.</li>
+<li>Clic droit sur une propriété pour séparer ses dimensions, la réinitialiser, copier ou coller.</li>
+</ul>
+<h2 id="easing">Adoucir <a class="anchor" href="#easing" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Touche</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><kbd>F9</kbd></td><td><b class="ui">Lissage de vitesse</b></td></tr>
+<tr><td><kbd>Maj</kbd>+<kbd>F9</kbd></td><td><b class="ui">Lissage à l&#x27;approche</b></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>F9</kbd></td><td><b class="ui">Lissage à l&#x27;éloignement</b></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd></td><td><b class="ui">Maintien</b></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>K</kbd></td><td><b class="ui">Vitesse d&#x27;image clé…</b></td></tr>
+</tbody></table></div>
+<p>Les mêmes courbes sont en boutons à droite, dans la barre de la timeline. Ils apparaissent quand des clés sont choisies.</p>
+<p><kbd>Cmd</kbd> et clic sur une clé la fait passer de linéaire à automatique.</p>
+<h2 id="the-graph-editor">L'éditeur de graphes <a class="anchor" href="#the-graph-editor" aria-label="Lien vers cette section">#</a></h2>
+<p><kbd>Maj</kbd>+<kbd>F3</kbd> remplace les barres par les courbes, dans la timeline. Encore une fois pour revenir.</p>
+<figure><a class="shot" href="../img/graph.png"><img src="../img/graph.png" width="1800" height="400" alt="La courbe de vitesse de la position du titre, avec ses poignées" loading="lazy"></a><figcaption>Courbe de vitesse : départ doux, pointe, longue arrivée.</figcaption></figure>
+<ul>
+<li><b class="ui">Valeur</b> montre la valeur dans le temps, <b class="ui">Vitesse</b> montre la vitesse.</li>
+<li>Tire une clé, ou une poignée pour changer la courbe.</li>
+<li>La boîte autour des clés choisies les déplace et les étire ensemble.</li>
+</ul>
+<p>Pour les courbes de Blender lui-même : <b class="ui">Animation <span aria-hidden="true">›</span> Éditeur de graphes de Blender</b>.</p>
+<h2 id="the-motion-path-in-the-comp">La trajectoire dans la compo <a class="anchor" href="#the-motion-path-in-the-comp" aria-label="Lien vers cette section">#</a></h2>
+<p>Un calque dont la position est animée montre son chemin : un point par image, un carré par clé.</p>
+<ul>
+<li>Tire un carré pour déplacer la clé.</li>
+<li><kbd>Alt</kbd> en glissant sort les poignées qui courbent le chemin. <kbd>Alt</kbd> et clic remet un angle.</li>
+<li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>H</kbd> cache ou montre les trajectoires.</li>
+<li><b class="ui">Calque <span aria-hidden="true">›</span> Orienter le long de la trajectoire</b> tourne le calque dans le sens du mouvement.</li>
+</ul>
+<h2 id="keyframe-helpers">Aides de clés <a class="anchor" href="#keyframe-helpers" aria-label="Lien vers cette section">#</a></h2>
+<p>Dans l'onglet <b class="ui">Outils</b>, <b class="ui">Aides de clés</b> ajoute de vraies clés que tu peux retoucher :</p>
+<ul>
+<li><b class="ui">Dépassement</b> : dépasse un peu, revient, se pose.</li>
+<li><b class="ui">Rebond</b> : l'arrivée devient un impact.</li>
+<li><b class="ui">Anticipation</b> : un petit recul avant le départ.</li>
+<li><b class="ui">Étirer selon la vitesse</b> : le calque s'allonge quand il va vite.</li>
+<li><b class="ui">Alléger les clés</b> : le moins de clés possible pour le même mouvement.</li>
+</ul>
+<p>Pour faire partir plusieurs calques l'un après l'autre : <b class="ui">Animation <span aria-hidden="true">›</span> Décaler les calques en cascade…</b></p>
+<h2 id="video-and-time">Vidéo et temps <a class="anchor" href="#video-and-time" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Temps</b> règle la lecture d'une vidéo, d'une suite d'images ou d'un dossier :</p>
+<ul>
+<li><b class="ui">Activer le remappage temporel</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>) : le temps devient une propriété, avec des clés.</li>
+<li><b class="ui">Inverser le calque dans le temps</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>).</li>
+<li><b class="ui">Figer l&#x27;image</b> : garde l'image affichée pendant toute la durée.</li>
+</ul>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="interface.html"><small>Précédent</small>Interface et timeline</a><a rel="next" href="shapes-text.html"><small>Suivant</small>Formes, plume et texte</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#set-keyframes">Poser des clés</a></li><li><a href="#easing">Adoucir</a></li><li><a href="#the-graph-editor">L'éditeur de graphes</a></li><li><a href="#the-motion-path-in-the-comp">La trajectoire dans la compo</a></li><li><a href="#keyframe-helpers">Aides de clés</a></li><li><a href="#video-and-time">Vidéo et temps</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

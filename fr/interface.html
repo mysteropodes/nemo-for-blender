@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface et timeline – Aide Nemo Kit</title>
+<meta name="description" content="Les zones de l&#x27;écran, la barre sous la compo, les colonnes de la timeline et comment ranger les volets.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../interface.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../interface.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html" aria-current="page">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Interface et timeline</h1>
+<p class="lead">Les zones de l'écran, la barre sous la compo, les colonnes de la timeline et comment ranger les volets.</p>
+<h2 id="the-areas">Les zones <a class="anchor" href="#the-areas" aria-label="Lien vers cette section">#</a></h2>
+<figure><a class="shot" href="../img/interface.png"><img src="../img/interface.png" width="1800" height="1100" alt="L&#x27;onglet Motion avec cinq repères numérotés" loading="lazy"><span class="mark" style="left:24.5%;top:2.6%" aria-hidden="true">1</span><span class="mark" style="left:8%;top:28%" aria-hidden="true">2</span><span class="mark" style="left:53%;top:30%" aria-hidden="true">3</span><span class="mark" style="left:91%;top:23%" aria-hidden="true">4</span><span class="mark" style="left:30%;top:79%" aria-hidden="true">5</span></a><figcaption>1 Menus et onglets. 2 Projet et Effets. 3 Outils et composition. 4 Volets de droite. 5 Timeline.</figcaption></figure>
+<ul>
+<li><strong>Menus.</strong> <b class="ui">Fichier</b>, <b class="ui">Édition</b>, <b class="ui">Composition</b>, <b class="ui">Calque</b>, <b class="ui">Effet</b>, <b class="ui">Animation</b>, <b class="ui">Affichage</b>, <b class="ui">Fenêtre</b>, <b class="ui">Aide</b> : rangés comme dans After Effects.</li>
+<li><strong>Onglets.</strong> <b class="ui">Motion</b> pour travailler comme dans After Effects, <b class="ui">Animation 2D</b> pour dessiner image par image, <b class="ui">Scène 3D</b> pour retrouver Blender.</li>
+<li><strong>À gauche.</strong> <b class="ui">Projet</b> liste tes compos et importe des fichiers. <b class="ui">Effets</b> montre les réglages des effets du calque choisi (<kbd>F3</kbd>).</li>
+<li><strong>À droite.</strong> <b class="ui">Propriétés</b> suit le calque choisi : position, échelle, fond, contour, alignement, texte. Les autres onglets sont <b class="ui">Outils</b>, <b class="ui">Shapper</b>, <b class="ui">Suivi</b>, <b class="ui">Rendu</b>, <b class="ui">Boutons</b>, <b class="ui">Scripts</b> et <b class="ui">Texte</b>.</li>
+</ul>
+<p>Dans un champ, glisse pour changer la valeur ou clique pour la taper.</p>
+<h2 id="the-composition">La composition <a class="anchor" href="#the-composition" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Zoom : molette ou deux doigts, <kbd>,</kbd> et <kbd>.</kbd>, ou <kbd>Maj</kbd>+<kbd>/</kbd> pour tout voir.</li>
+<li>Se déplacer : bouton du milieu, ou l'outil main (<kbd>H</kbd>).</li>
+<li>Tourner la vue sans toucher au rendu : <kbd>Alt</kbd> en glissant. Demande Blender 5.3.</li>
+<li>L'aimant en haut à droite accroche les calques aux autres, à la compo et aux repères. Tiens <kbd>Cmd</kbd> pendant le geste pour faire l'inverse.</li>
+<li>Règles : <kbd>Cmd</kbd>+<kbd>R</kbd>. Tire un repère depuis une règle, et ramène-le sur la règle pour l'enlever.</li>
+</ul>
+<p>La barre sous la compo règle l'affichage : zoom, résolution, rotation de la vue, aperçus rapides, transparence, repères, zone cible, couches, exposition et instantané. Rien de tout cela ne change le rendu.</p>
+<h2 id="the-timeline">La timeline <a class="anchor" href="#the-timeline" aria-label="Lien vers cette section">#</a></h2>
+<figure><a class="shot" href="../img/timeline.png"><img src="../img/timeline.png" width="1800" height="260" alt="Les colonnes de la timeline, avec les lignes Position ouvertes sous deux calques" loading="lazy"></a><figcaption>À gauche les colonnes, à droite les barres et les clés.</figcaption></figure>
+<ul>
+<li><strong>Au-dessus.</strong> Les compos ouvertes en onglets, le <kbd>+</kbd> pour une nouvelle compo, le temps, la lecture, les boutons des clés, la recherche et l'aide.</li>
+<li><strong>Œil, solo, cadenas.</strong> Clique, ou glisse sur plusieurs lignes à la fois.</li>
+<li><strong>Numéro.</strong> Avec le pavé numérique, tape le numéro d'un calque pour le choisir.</li>
+<li><strong>Interrupteurs.</strong> Timide, effets, flou de mouvement, 3D.</li>
+<li><strong><b class="ui">Mode</b>, <b class="ui">Cache</b>, <b class="ui">Parent et lien</b>.</strong> Voir <a href="mattes-blending.html">Masques, caches et modes de fusion</a> et <a href="controls.html#parenting">Parents</a>.</li>
+</ul>
+<p>Clic droit sur les titres des colonnes pour en montrer d'autres : <b class="ui">Entrée</b>, <b class="ui">Sortie</b>, <b class="ui">Durée</b>, <b class="ui">Étirement</b>. <kbd>F4</kbd> alterne entre interrupteurs et modes.</p>
+<h3 id="gestures-on-the-bars">Les gestes sur les barres <a class="anchor" href="#gestures-on-the-bars" aria-label="Lien vers cette section">#</a></h3>
+<ul>
+<li>Glisse une barre pour la déplacer, son bord pour changer l'entrée ou la sortie.</li>
+<li>Glisse une clé pour la déplacer. Ajoute <kbd>Maj</kbd> pour l'aimanter, <kbd>Alt</kbd> pour étirer les clés choisies.</li>
+<li>Double-clique sur une barre pour ouvrir le dossier, la compo ou le texte.</li>
+<li>Molette pour monter et descendre dans les calques. <kbd>Alt</kbd> ou <kbd>Cmd</kbd> et molette pour zoomer dans le temps.</li>
+<li>Double-clique dans la bande des marqueurs pour en ajouter un ou le nommer. <kbd>Cmd</kbd> et clic pour le retirer.</li>
+<li>Double-clique sur la zone de travail pour reprendre toute la compo.</li>
+</ul>
+<p>Le point d'interrogation de la timeline ouvre la liste des touches et des gestes.</p>
+<h2 id="arrange-the-panels">Ranger les volets <a class="anchor" href="#arrange-the-panels" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Tire un volet par ses quatre points pour le déplacer.</li>
+<li>Pour le mettre dans sa propre fenêtre : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Détacher dans une fenêtre</b>.</li>
+<li>Pour garder ton rangement : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition <span aria-hidden="true">›</span> Enregistrer la disposition…</b></li>
+<li>Pour repartir de zéro : <b class="ui">Réinitialiser la disposition</b>.</li>
+</ul>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="start.html"><small>Précédent</small>Démarrer</a><a rel="next" href="keyframes.html"><small>Suivant</small>Clés, easing et graphe</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dépannage et limites – Aide Nemo Kit</title>
+<meta name="description" content="Les problèmes courants et leur solution, les limites connues, et comment signaler un bug.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../troubleshooting.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../troubleshooting.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html" aria-current="page">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Dépannage et limites</h1>
+<p class="lead">Les problèmes courants et leur solution, les limites connues, et comment signaler un bug.</p>
+<h2 id="common-problems">Problèmes courants <a class="anchor" href="#common-problems" aria-label="Lien vers cette section">#</a></h2>
+<h3 id="i-cannot-see-the-motion-tab">Je ne vois pas l'onglet Motion <a class="anchor" href="#i-cannot-see-the-motion-tab" aria-label="Lien vers cette section">#</a></h3>
+<p>Il appartient au projet. Dans un projet fait sans lui, ouvre les préférences de Nemo Kit et clique sur <b class="ui">Créer l&#x27;espace Motion</b>.</p>
+<h3 id="the-menus-are-blender-s">Les menus sont ceux de Blender <a class="anchor" href="#the-menus-are-blender-s" aria-label="Lien vers cette section">#</a></h3>
+<p>Clique sur l'onglet <b class="ui">Motion</b>. Si tu y es déjà, décoche <b class="ui">Affichage <span aria-hidden="true">›</span> Commandes Blender d&#x27;origine</b>.</p>
+<h3 id="a-shortcut-does-nothing">Un raccourci ne fait rien <a class="anchor" href="#a-shortcut-does-nothing" aria-label="Lien vers cette section">#</a></h3>
+<p>Mets la souris sur la compo ou sur la timeline. Dans Blender, une touche s'adresse au volet qui est sous la souris.</p>
+<p>Sous Linux, le bureau garde parfois <kbd>Ctrl</kbd>+<kbd>Alt</kbd> pour lui. Change-le dans les réglages du bureau.</p>
+<h3 id="playback-is-slow">La lecture rame <a class="anchor" href="#playback-is-slow" aria-label="Lien vers cette section">#</a></h3>
+<p>Baisse la résolution dans la barre sous la compo. Le rendu garde la pleine qualité.</p>
+<h3 id="a-blending-mode-does-not-show">Un mode de fusion ne se voit pas <a class="anchor" href="#a-blending-mode-does-not-show" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans Blender 5.2, les modes se voient au rendu seulement. La vue les montre à partir de Blender 5.3.</p>
+<h3 id="an-effect-cannot-be-added">Un effet ne se pose pas <a class="anchor" href="#an-effect-cannot-be-added" aria-label="Lien vers cette section">#</a></h3>
+<p>Chaque effet a ses types de calques : voir la <a href="effects.html#every-effect">liste</a>. Un calque porte douze effets au plus.</p>
+<h3 id="a-script-stops">Un script s'arrête <a class="anchor" href="#a-script-stops" aria-label="Lien vers cette section">#</a></h3>
+<p>Le message dit ce qui manque. Voir les <a href="expressions-scripts.html#limits">limites des scripts</a>.</p>
+<h3 id="the-gif-does-not-export">Le GIF ne part pas <a class="anchor" href="#the-gif-does-not-export" aria-label="Lien vers cette section">#</a></h3>
+<p>Il faut <code>ffmpeg</code> sur l'ordinateur. Tous les autres exports marchent sans lui.</p>
+<h3 id="half-the-interface-is-in-another-language">La moitié de l'interface est dans une autre langue <a class="anchor" href="#half-the-interface-is-in-another-language" aria-label="Lien vers cette section">#</a></h3>
+<p>Ferme et rouvre Blender.</p>
+<h2 id="known-limits">Limites connues <a class="anchor" href="#known-limits" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Un projet After Effects (<code>.aep</code>) ne s'ouvre pas.</li>
+<li>Les plugins After Effects ne marchent pas.</li>
+<li>L'opacité et les effets d'un dossier ou d'une compo passent calque par calque : voir <a href="folders-comps.html#limits">Dossiers et compos</a>.</li>
+<li>Une police et une couleur par calque de texte.</li>
+<li>Une caméra par compo.</li>
+<li>Pas encore de LUT, de particules, d'éclatement ni de spectre audio.</li>
+</ul>
+<h2 id="report-a-problem">Signaler un problème <a class="anchor" href="#report-a-problem" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li><b class="ui">Aide <span aria-hidden="true">›</span> Enregistrer mes actions</b>, puis montre le problème.</li>
+<li>Arrête l'enregistrement et écris une phrase dans la fenêtre qui s'ouvre.</li>
+<li>Relis la liste jointe, puis envoie.</li>
+</ol>
+<p>Ton message est public : n'y mets rien de privé. Sans Blender, <a href="https://github.com/mysteropodes/nemo-for-blender/issues">ouvre une fiche sur GitHub</a>.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="after-effects.html"><small>Précédent</small>D&#x27;After Effects à Nemo Kit</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#common-problems">Problèmes courants</a></li><li><a href="#known-limits">Limites connues</a></li><li><a href="#report-a-problem">Signaler un problème</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>
