@@ -93,13 +93,14 @@ class AK_OT_pane_grip(bpy.types.Operator):
     bl_idname = "nemo_kit.pane_grip"
     bl_label = "Déplacer un volet"
     bl_options = {"INTERNAL"}
+    vide: bpy.props.BoolProperty(options={"SKIP_SAVE", "HIDDEN"})      # aucun bouton n'a pris ce clic : le vide d'un en-tête se tient aussi
 
     @classmethod
     def poll(cls, context):
         return bool(docking._now) and context.area is not None and docking._chez_nous() and (dock_onglets.region_volets(context) is not None or dock_onglets.tete(context) is not None)
 
     def invoke(self, context, event):
-        z = dock_onglets.tete(context)
+        z = dock_onglets.tete(context) if self.vide else None
         self.quoi = ("zone", z) if z else dock_onglets.quoi(context, event.mouse_region_x, event.mouse_region_y)
         if self.quoi is None or etapes.occupe():
             return {"PASS_THROUGH"}                     # tout le reste appartient à Blender
@@ -186,7 +187,9 @@ def register():
     if kc:                                              # « Screen Editing » est lu avant les boutons, « Region Context Menu » après : le vide des en-têtes, sans gêner ce qu'ils contiennent
         for n in ("Screen Editing", "Region Context Menu"):
             km = kc.keymaps.new(name=n, space_type="EMPTY")
-            _keys.append((km, km.keymap_items.new("nemo_kit.pane_grip", "LEFTMOUSE", "PRESS")))
+            i = km.keymap_items.new("nemo_kit.pane_grip", "LEFTMOUSE", "PRESS")
+            i.properties.vide = n == "Region Context Menu"
+            _keys.append((km, i))
 
 
 def unregister():

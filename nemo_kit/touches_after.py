@@ -44,7 +44,7 @@ def put(kc, items):
     for km in (dope, chan):
         for k in BOTH + TIME:
             add(km, *k)
-    marqueurs_numeros.keys(items, (view,), (dope, chan))
+    marqueurs_numeros.keys(items, (view,), (dope, chan, *_maps(kc, "Animation")))      # Blender lit « Animation » avant la timeline
     for k, d in (("RIGHT_ARROW", 1), ("LEFT_ARROW", -1)):   # Blender sautait d'une seconde
         for m, n in (((), 1), (("shift",), 10)):
             add(frames, "tl_go", k, (CMD,) + m, {"by": d * n})

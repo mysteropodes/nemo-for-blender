@@ -40,6 +40,7 @@ def monde():
         bpy.ops.nemo_kit.add_layer(kind="RECT")
         C.object.name = "Forme"
         T.pick(C, [v])
+        T.drop_keys(C)                                  # Blender choisit les clés qu'il vient de poser
         bpy.ops.nemo_kit.tool(tool="SELECT")
     v["ak_montre"] = ""
 

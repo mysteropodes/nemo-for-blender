@@ -1,5 +1,5 @@
 """Marqueurs numérotés, comme dans After : Maj + un chiffre en pose un à la tête de lecture, le chiffre seul y retourne.
-Dans la vue, 1, 2 et 3 restent les outils de caméra ; la timeline prend les dix."""
+Dans la vue, 1, 2 et 3 restent les outils de caméra ; la souris sur la timeline, ils vont au marqueur s'il existe."""
 import bpy
 from bpy.props import EnumProperty, IntProperty
 from . import touches_base
@@ -26,7 +26,11 @@ class AK_OT_marker_n(bpy.types.Operator):
     do: EnumProperty(items=[("GO", "Y aller", ""), ("SET", "Poser", "")])
 
     def invoke(self, context, event):
-        return self.execute(context) if comp_view(context) or in_timeline(context) else {"PASS_THROUGH"}
+        if not (comp_view(context) or in_timeline(context)):
+            return {"PASS_THROUGH"}
+        if self.do == "GO" and KEYS[self.n] in CAMERA and str(self.n) not in context.scene.timeline_markers:
+            return {"PASS_THROUGH"}                     # pas de marqueur 1 : la touche reste celle de la caméra
+        return self.execute(context)
 
     def execute(self, context):
         sc = context.scene

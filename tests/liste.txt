@@ -322,6 +322,7 @@ l t_texte_poignees
 f texte_poignees_ecran
 f glisse_contenu
 f loupe_marqueurs
+f boutons_tete
 f tous_ensemble_ecran
 f col_bords
 f survol_liste

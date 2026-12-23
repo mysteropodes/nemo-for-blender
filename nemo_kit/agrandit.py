@@ -20,7 +20,7 @@ class AK_OT_maximize(bpy.types.Operator):
     bl_idname = "nemo_kit.maximize"
     bl_label = "Agrandir le volet sous la souris"
     bl_options = {"INTERNAL"}
-    par: bpy.props.EnumProperty(items=[("TOUCHE", "Touche", ""), ("TEXTE", "Touche sans nom", ""), ("DOUBLE", "Double-clic", "")], options={"SKIP_SAVE", "HIDDEN"})
+    par: bpy.props.EnumProperty(items=[("TOUCHE", "Touche", ""), ("TEXTE", "Touche sans nom", ""), ("DOUBLE", "Double-clic", ""), ("VIDE", "Double-clic dans le vide d'un en-tête", "")], options={"SKIP_SAVE", "HIDDEN"})
 
     @classmethod
     def poll(cls, context):
@@ -32,11 +32,11 @@ class AK_OT_maximize(bpy.types.Operator):
             return {"PASS_THROUGH"}
         if self.par == "TEXTE" and (event.unicode not in TOUCHES or event.type not in {"", "NONE"} or event.ctrl or event.oskey or event.alt):
             return {"PASS_THROUGH"}
-        if self.par == "DOUBLE":
+        if self.par in {"DOUBLE", "VIDE"}:
             x, y = event.mouse_region_x, event.mouse_region_y
             k = dock_onglets.titre(context, x, y)
             q = dock_onglets.quoi(context, x, y)
-            if q is None and k is None and dock_onglets.tete(context) is None:
+            if q is None and k is None and (self.par == "DOUBLE" or dock_onglets.tete(context) is None):      # sur un bouton d'en-tête, il n'est pas pour nous
                 return {"PASS_THROUGH"}
             if k and q is None:                         # le premier clic a replié le volet : on le remet comme il était
                 docking.commit(docking.plie(docking.a_jour(), k))
@@ -60,7 +60,7 @@ def register():
     bpy.utils.register_class(AK_OT_maximize)
     # « Screen Editing » passe avant les menus que Blender ouvre avec « ` » dans chaque éditeur
     kc = None if bpy.app.background else bpy.context.window_manager.keyconfigs.addon
-    for n, t, v, par in (("Screen Editing", "ACCENT_GRAVE", "PRESS", "TOUCHE"), ("Screen", "TEXTINPUT", "ANY", "TEXTE"), ("Screen Editing", "LEFTMOUSE", "DOUBLE_CLICK", "DOUBLE"), ("Region Context Menu", "LEFTMOUSE", "DOUBLE_CLICK", "DOUBLE")) if kc else ():
+    for n, t, v, par in (("Screen Editing", "ACCENT_GRAVE", "PRESS", "TOUCHE"), ("Screen", "TEXTINPUT", "ANY", "TEXTE"), ("Screen Editing", "LEFTMOUSE", "DOUBLE_CLICK", "DOUBLE"), ("Region Context Menu", "LEFTMOUSE", "DOUBLE_CLICK", "VIDE")) if kc else ():
         km = kc.keymaps.new(name=n, space_type="EMPTY")
         i = km.keymap_items.new("nemo_kit.maximize", t, v)
         i.properties.par = par

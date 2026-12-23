@@ -1,0 +1,71 @@
+"""Les boutons des en-têtes répondent au clic : tirer une fenêtre par son en-tête ne doit prendre que le vide. Un double-clic n'agrandit pas quand il tombe sur un bouton"""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+from ecran import *
+from bl_ext.user_default.nemo_kit import docking
+
+R = {}
+C = bpy.context
+U = lambda: C.preferences.system.ui_scale
+
+
+def droite(x, y=None):
+    """Un point de l'en-tête de la timeline, compté depuis son bord droit"""
+    r = G("DOPESHEET_EDITOR", "HEADER")
+    return r.x + r.width - x * U(), r.y + r.height / 2
+
+
+def gauche(x):
+    r = G("DOPESHEET_EDITOR", "HEADER")
+    return r.x + x * U(), r.y + r.height / 2
+
+
+def appuie(ou, x):
+    return [geste(lambda: presse(*ou(x))), rien, rien, rien]
+
+
+def deux(ou, x):
+    """Un vrai double-clic, sur place"""
+    def g():
+        a, b = ou(x)
+        return [lambda: ev(a + 2, b), lambda: ev(a, b), lambda: (clic(a, b), clic(a, b))]
+    return [geste(g), rien, rien, rien]
+
+
+def monde():
+    S().frame_end = 100
+    S().frame_set(10)
+    with vue():
+        bpy.ops.nemo_kit.add_layer(kind="RECT")
+    R.update(shy=S().ak_shy_on, rec=S().ak_key_all, flou=S().render.use_motion_blur)
+
+
+def change(nom, k, lit):
+    return lambda: ok(nom, lit() != R[k], lit())
+
+
+def en_haut():
+    docking._now.update(bar="TOP")
+    docking._bar()
+
+
+def outil():
+    with vue():
+        return bpy.context.workspace.tools.from_space_view3d_mode("OBJECT").idname
+
+
+def forme():
+    """Le bouton Main de la barre rangée en haut : le deuxième après le nom de la compo"""
+    r = G("VIEW_3D", "HEADER")
+    return r.x + 173 * U(), r.y + r.height / 2
+
+
+deroule([esc, monde, rien, rien, rien, shot("tete"),
+         *appuie(gauche, 473), lambda: ok("image suivante", S().frame_current == 11, S().frame_current),
+         *appuie(gauche, 433), lambda: ok("image d'avant", S().frame_current == 10, S().frame_current),
+         *appuie(droite, 83), change("le fantôme", "shy", lambda: S().ak_shy_on),
+         *appuie(droite, 103), change("clés automatiques", "rec", lambda: S().ak_key_all),
+         *appuie(droite, 63), change("flou de mouvement", "flou", lambda: S().render.use_motion_blur),
+         *deux(gauche, 473), lambda: ok("double-clic sur un bouton : rien ne s'agrandit", not W().screen.show_fullscreen and S().frame_current > 10, (W().screen.show_fullscreen, S().frame_current)),
+         en_haut, rien, rien, rien, rien, rien, shot("haut"), lambda: R.update(o=outil()), geste(lambda: presse(*forme())), rien, rien, lambda: ok("barre d'outils en haut : le bouton Main", outil() != R["o"], outil())])
