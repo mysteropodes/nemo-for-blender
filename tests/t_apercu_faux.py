@@ -52,7 +52,9 @@ def sommet():
     if hasattr(d, "splines") and d.splines: s = d.splines[0]; (s.bezier_points or s.points)[0].co.x += .8 if s.bezier_points else 0
     else: d.vertices[0].co.x += .8; d.update()
 def cam(): S().camera.location.x += .5
-def cam_anim(): bouge(S().camera, "location", (0, tuple(S().camera.location)), (39, (S().camera.location.x + 2, *S().camera.location[1:])))
+def cam_anim():
+    bouge(S().camera, "location", (0, tuple(S().camera.location)), (39, (S().camera.location.x + 2, *S().camera.location[1:])))
+    ok("caméra tirée sans clé : l'aperçu attend", (AG.geste(), S().view_layers[0].update(), AG.plan(S())) and AC.en_attente(S())); S().frame_set(S().frame_current)      # poser la clé de la fin a laissé la caméra à sa place de fin
 def modif(): m = O("Carré").modifiers.new("Onde", "SIMPLE_DEFORM"); m.deform_method = "TAPER"; m.factor = 1.2
 def contrainte(): c = O("Tard").constraints.new("COPY_ROTATION"); c.target = O("Carré")
 def tourne(): O("Carré").rotation_euler.z += .4

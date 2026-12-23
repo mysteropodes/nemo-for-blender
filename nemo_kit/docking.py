@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 import bpy
-from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, etapes, fenetres_os, floating, kease, largeurs, panes, peek, units, vue_tournee, zones
+from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, etapes, fenetres_os, floating, kease, largeurs, panes, peek, rangement, units, vue_tournee, zones
 from .dispositions import START, base, complete, ferme, fermes, fenetre, find, noms, origine, ou, ouvre, ramene, rend, tabs, tidy
 
 FILE = "disposition.json"
@@ -20,7 +20,7 @@ _vu = {"ecran": None, "taille": None, "neuve": None, "ecrit": True, "sel": "", "
 
 # ---------------------------------------------------------------- la disposition
 def _path():
-    return os.path.join(bpy.utils.extension_path_user(__package__, create=True), FILE)
+    return os.path.join(rangement.dossier(), FILE)
 
 
 def keep():

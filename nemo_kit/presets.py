@@ -5,14 +5,14 @@ import os
 import re
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anchor, exprs, fx, tl_reprise
+from . import anchor, exprs, fx, rangement, tl_reprise
 from .units import OPA, ROT, T, in_comp
 
 ADD = {"location", ROT, "delta_location"}
 
 
 def folder():
-    return bpy.utils.extension_path_user(__package__, path="prereglages", create=True)
+    return rangement.dossier("prereglages")
 
 
 # ---------------------------------------------------------------- lire et poser

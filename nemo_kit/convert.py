@@ -2,7 +2,7 @@
 import os
 import subprocess
 import bpy
-from . import machine
+from . import machine, rangement
 
 STILL = (".heic", ".heif", ".ppm", ".pgm", ".pbm", ".pnm", ".jxl", ".dng")
 FILM = (".3gp", ".3g2", ".apng")
@@ -55,7 +55,7 @@ def convert(path, film=None):
             return out
     elif tool:
         if st.pack:                                     # une vidéo ne s'inclut pas dans le projet, et le dossier temporaire disparaît
-            st.root = bpy.utils.extension_path_user(__package__, path="conversions", create=True)
+            st.root = rangement.dossier("conversions")
         out = st.file(stem, ".mov")                     # ProRes 4444 : garde la transparence et se lit image par image
         if run([tool, "-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file", "-i", "file:" + path, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", "-c:a", "pcm_s16le", "file:" + out]) and good(out):
             return out

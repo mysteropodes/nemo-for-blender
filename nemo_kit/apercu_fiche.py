@@ -33,7 +33,7 @@ SAUF = {
     "TextCurve": {"edit_format"},
     "ID": {"name"},
 }
-SOUS = {tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
+SOUS = {tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
 LOURDS = {"Mesh": {"vertices", "edges", "loops", "polygons", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "attributes", "color_attributes", "uv_layers", "vertex_colors", "uv_layer_clone", "uv_layer_stencil", "vertex_layers_float"},
           "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
 TEMPS = {"SIMULATION_INPUT", "SCENE_TIME", "INPUT_SCENE_TIME", "TIME", "MOVIECLIP"}       # nœuds qui lisent l'heure
@@ -203,8 +203,11 @@ class _Lecture:
             else:
                 self.renvoi(nom, v)
         elif isinstance(v, bpy.types.bpy_struct):
+            n = len(self.mots)
             self.mots.append(nom)
             self.lit(v, fond + 1)
+            if len(self.mots) == n + 2 and isinstance(v, bpy.types.PropertyGroup):       # un groupe de réglages encore vierge : Blender le crée dès qu'on le regarde
+                del self.mots[n:]
 
     def renvoi(self, nom, v):
         self.mots.append((nom, v.session_uid))

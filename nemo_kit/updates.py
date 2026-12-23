@@ -12,6 +12,7 @@ import traceback
 import urllib.request
 import bpy
 from bpy.props import BoolProperty
+from . import rangement
 
 INDEX = "https://github.com/{}/nemo-for-blender/releases/latest/download/index.json"
 OWNER = "mysteropodes"                                              # compte GitHub du dépôt ; vide tant qu'il n'est pas publié
@@ -32,7 +33,7 @@ def number(v):
 
 
 def _path():
-    return os.path.join(bpy.utils.extension_path_user(__package__, create=True), "maj.json")
+    return os.path.join(rangement.dossier(), "maj.json")
 
 
 def notes(**new):

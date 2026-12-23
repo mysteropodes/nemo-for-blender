@@ -100,7 +100,7 @@ class AK_OT_pane_grip(bpy.types.Operator):
         return bool(docking._now) and context.area is not None and docking._chez_nous() and (dock_onglets.region_volets(context) is not None or dock_onglets.tete(context) is not None)
 
     def invoke(self, context, event):
-        z = dock_onglets.tete(context) if self.vide else None
+        z = dock_onglets.prise(context, event.mouse_region_x, self.vide)
         self.quoi = ("zone", z) if z else dock_onglets.quoi(context, event.mouse_region_x, event.mouse_region_y)
         if self.quoi is None or etapes.occupe():
             return {"PASS_THROUGH"}                     # tout le reste appartient à Blender

@@ -14,7 +14,7 @@ from urllib.parse import unquote
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import fichiers, fx, panes, scripts, tl_reprise
+from . import fichiers, fx, panes, rangement, scripts, tl_reprise
 from .cherche import CMDS
 
 KINDS = (("CMD", "Commande", "Une commande de la recherche (Ctrl+Espace)"), ("FX", "Effet", "Pose un effet sur les calques choisis"), ("EXPR", "Expression", "Écrit une expression sur les propriétés choisies"),
@@ -27,7 +27,7 @@ FA = "/Library/Application Support/Adobe/CEP/extensions/KBar3"
 SOURCE = "~/Library/Preferences/aescripts/kbar/toolbars.json"
 EXPR = """(function(){var c=app.project.activeItem,L=c.selectedProperties,n=0;for(var i=0;i<L.length;i++)if(L[i].canSetExpression){L[i].expression=__E;n++}if(!n)alert("Choisir d'abord une propriété dans la timeline");})()"""
 _data, _pics, _items = {}, None, []
-here = lambda *a: os.path.join(bpy.utils.extension_path_user(__package__, create=True), *a)
+here = lambda *a: os.path.join(rangement.dossier(), *a)
 
 
 # ---------------------------------------------------------------- le fichier

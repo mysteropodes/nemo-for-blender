@@ -3,7 +3,7 @@ import os
 import shutil
 import bpy
 from bpy.app.handlers import persistent
-from . import units
+from . import rangement, units
 
 OLD, NEW = "After Kit", "Nemo Kit"
 
@@ -29,7 +29,7 @@ def spaces(*_a):
 
 
 def _files():
-    new = bpy.utils.extension_path_user(__package__, create=True)
+    new = rangement.dossier()
     old = os.path.join(os.path.dirname(new), "after_kit")
     if os.path.isdir(old) and not os.listdir(new):
         shutil.copytree(old, new, dirs_exist_ok=True)

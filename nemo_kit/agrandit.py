@@ -36,7 +36,7 @@ class AK_OT_maximize(bpy.types.Operator):
             x, y = event.mouse_region_x, event.mouse_region_y
             k = dock_onglets.titre(context, x, y)
             q = dock_onglets.quoi(context, x, y)
-            if q is None and k is None and (self.par == "DOUBLE" or dock_onglets.tete(context) is None):      # sur un bouton d'en-tête, il n'est pas pour nous
+            if q is None and k is None and dock_onglets.prise(context, x, self.par == "VIDE") is None:      # sur un bouton d'en-tête, il n'est pas pour nous
                 return {"PASS_THROUGH"}
             if k and q is None:                         # le premier clic a replié le volet : on le remet comme il était
                 docking.commit(docking.plie(docking.a_jour(), k))

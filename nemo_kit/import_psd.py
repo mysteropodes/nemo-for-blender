@@ -1,12 +1,11 @@
 """Lire un fichier Photoshop (.psd, .psb) : calques à leur place avec leurs pixels, groupes, masques, masques d'écrêtage, opacités et modes. Écrit d'après la description publique du format."""
 import math
-import mmap
 import os
 import struct
 import zlib
 from collections import Counter
 import numpy as np
-from . import icc
+from . import fichier_rendu, icc
 from .modes import NAMES, pick
 from .shapes2d import Doc, Grad, Group, Path, Picture, Shape
 
@@ -578,30 +577,34 @@ class Reader:
         return self.store.array(c, name)
 
 
-def open_file(path, store, notes=None):
+def _reader(d, store):
     try:
-        with open(path, "rb") as f:
-            d = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
-    except ValueError:
-        raise ValueError("Ce fichier est vide") from None
-    try:
-        return Reader(d, Counter() if notes is None else notes, store)
+        return Reader(d, Counter(), store)
     except (struct.error, IndexError, TypeError, OverflowError):
         raise ValueError("Fichier Photoshop tronqué ou abîmé") from None
 
 
-def read(path, store):
-    """Le document avec ses calques"""
-    r = open_file(path, store)
-    name = os.path.splitext(os.path.basename(path))[0]
+def _tree(r, name):
     if r.layers:
         return r.tree(name)
     p, size = r.merged("Arrière-plan")
     return Doc(name, r.w, r.h, Group(name, [Picture("Arrière-plan", (r.w, 0, 0, r.h, 0, 0), p, size)], keep=1), r.notes)
 
 
+def _merged(r, name):
+    return *r.merged(name), r.notes
+
+
+def _with(path, store, do):
+    name = os.path.splitext(os.path.basename(path))[0]
+    return fichier_rendu.pendant(path, lambda d: do(_reader(d, store), name), "Ce fichier est vide")
+
+
+def read(path, store):
+    """Le document avec ses calques"""
+    return _with(path, store, _tree)
+
+
 def flat(path, store):
     """Une seule image → (chemin, taille, remarques)"""
-    r = open_file(path, store)
-    p, size = r.merged(os.path.splitext(os.path.basename(path))[0])
-    return p, size, r.notes
+    return _with(path, store, _merged)

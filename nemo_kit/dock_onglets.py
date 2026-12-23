@@ -99,3 +99,9 @@ def tete(context):
         return None
     k = next((k for k, q in zones.zones(context.window.screen).items() if q == a), "")
     return k if k in ("VIEW", "TIME", "KEASE") else None
+
+
+def prise(context, x, vide):
+    """La zone que ce point de son en-tête permet de tenir, ou None. vide : aucun bouton n'a pris le clic. Sinon, seulement ses deux bouts, les points et le coin d'en face : là, Blender couperait la zone en deux avant qu'on sache s'il y a un bouton"""
+    k = tete(context)
+    return k if k and (vide or min(x, context.region.width - x) < 12 * context.preferences.system.ui_scale) else None

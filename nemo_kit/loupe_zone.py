@@ -2,6 +2,7 @@
 import bpy
 from .gfx import Pen
 from .style import ACCENT, ACCENT_HI, rgb
+from .units import T
 from .vue_prise import on_plane, scaled, stick
 
 LEAST = 6                                               # pixels : en dessous, un glissé raté n'est pas une zone
@@ -42,7 +43,7 @@ def go(context, box):
 def _draw():
     if _zone and bpy.context.region.as_pointer() == _zone["region"]:
         p = Pen()
-        p.rect(*_zone["box"], rgb(ACCENT, .14), 0, rgb(ACCENT_HI, .9), 1)
+        p.rect(*_zone["box"], rgb(ACCENT, .14), 1, rgb(ACCENT_HI, .95), max(1.5, T().px(1.5)))
         p.flush()
 
 

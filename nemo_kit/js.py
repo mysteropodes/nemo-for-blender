@@ -10,7 +10,7 @@ import re
 import sys
 import sysconfig
 import zipfile
-from . import langue
+from . import langue, rangement
 
 HERE = os.path.join(os.path.dirname(__file__), "js")
 _lib = None
@@ -181,7 +181,7 @@ def own(name, data):
     """Notre copie du moteur, la seule qu'on ouvre. Windows verrouille une bibliothèque ouverte : si c'était celle de Blender, il ne pourrait plus la remplacer
     quand on éteint, rallume ou met à jour le kit, et ne la remettrait jamais. Le nom suit le contenu : une nouvelle version s'écrit à côté de l'ancienne."""
     import bpy
-    d = bpy.utils.extension_path_user(__package__, path="moteur", create=True)
+    d = rangement.dossier("moteur")
     p = os.path.join(d, hashlib.sha256(data).hexdigest()[:12] + "-" + name)
     if not os.path.isfile(p) or os.path.getsize(p) != len(data):
         t = f"{p}.{os.getpid()}"

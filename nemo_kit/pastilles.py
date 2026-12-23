@@ -284,6 +284,8 @@ def unregister():
         L = getattr(bpy.app.handlers, h)
         if _watch in L:
             L.remove(_watch)
+    if bpy.app.timers.is_registered(_later):            # sinon il cherche nos réglages après leur départ
+        bpy.app.timers.unregister(_later)
     while _draws:
         bpy.types.SpaceView3D.draw_handler_remove(*_draws.pop())
     del bpy.types.WindowManager.ak_pastille
