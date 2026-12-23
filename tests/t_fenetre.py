@@ -38,5 +38,5 @@ def run():
     try:
         if STEPS: STEPS.pop(0)(); return 1.0
     except Exception: traceback.print_exc()
-    sys.stdout.flush(); os._exit(0)
+    print('FIN'); sys.stdout.flush(); os._exit(0)
 bpy.app.timers.register(run, first_interval=2, persistent=True)

@@ -1,8 +1,12 @@
 # Changelog
 
-## [0.7.0] - not released yet
+## Next
 
-First public version. Needs Blender 5.2 or later, and nothing else.
+- Windows and Linux: expressions and scripts run there too, `Ctrl` stands in for `Cmd`, in the shortcuts and in every text. Being tested.
+
+## [0.7.0] - 2026-12-23, for Mac
+
+First public version, for Macs with Apple silicon. Needs Blender 5.2 or later, and nothing else.
 
 **New since 0.6.0**
 - Nemo Kit has its own layer timeline. AE Timeline is no longer needed. Projects made with it are carried over when you open them.
@@ -18,7 +22,6 @@ First public version. Needs Blender 5.2 or later, and nothing else.
 - Rotate the view, tools grouped by family, panels that you move.
 - Exact 23.976, 29.97 and 59.94 frame rates, drop frame, start timecode.
 - The effects have their own names.
-- Windows and Linux: expressions and scripts run there too, `Ctrl` stands in for `Cmd`, in the shortcuts and in every text.
 
 **Fixed**
 - With motion blur on, a layer was half transparent on its first frame and left a ghost after its last one. Texts, counters and 2D drawings no longer mix two images on a key. A few frames of your older projects change.

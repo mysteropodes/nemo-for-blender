@@ -6,7 +6,7 @@
 
 In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.7.0).
 
-> **The first version is not out yet.** It works on a Mac; it is being built and tested on Windows and Linux. The download will appear on the [Releases page](../../releases).
+> **Version 0.7.0 is out for Mac** (Apple silicon): [download it](../../releases/latest). Windows and Linux are being tested and come next.
 
 ## Who it is for
 
@@ -16,7 +16,7 @@ This extension adds a **Motion** tab. A comp is a Blender scene, a layer is a Bl
 
 ## Install
 
-You need **Blender 5.2 or later**, and nothing else.
+You need a Mac with Apple silicon and **Blender 5.2 or later**, and nothing else. Windows and Linux come next.
 
 **[Step-by-step guide, for people who have never used Blender →](docs/INSTALL.md)**
 
@@ -35,7 +35,7 @@ You need **Blender 5.2 or later**, and nothing else.
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
 
-Made on a Mac. Windows and Linux versions are being tested: [see the results](../../actions).
+Windows and Linux versions are being tested: [see the results](../../actions).
 
 ## Feedback
 

@@ -4,6 +4,8 @@
 
 No experience with Blender needed. Do the steps in order.
 
+> **Version 0.7.0 is for Macs with Apple silicon.** The Windows and Linux versions are being tested. What this page says about them is ready for their release.
+
 > **Already use Blender?** Your own workspaces and projects stay. You can [go back](#uninstall-and-get-the-old-blender-back).
 
 ## 1. Get Blender
@@ -16,14 +18,14 @@ No experience with Blender needed. Do the steps in order.
 
 | File | Where |
 |---|---|
-| `nemo_kit-0.7.0.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.7.0-mac.zip` | the [Releases page](../../../releases) of this repository |
 | Kease for Blender (optional) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Do not unzip** the add-on files. On a Mac, Safari may unzip them by itself: turn off *Safari › Settings › General › Open "safe" files after downloading*, and download again.
 
 ## 3. Install Nemo Kit
 
-1. Open Blender, and drag `nemo_kit-0.7.0.zip` from the Finder (or the Explorer) onto the Blender window.
+1. Open Blender, and drag `nemo_kit-0.7.0-mac.zip` from the Finder (or the Explorer) onto the Blender window.
 2. A small window opens. Keep **User Default** and **Enable Add-on** as they are, and click **OK**.
 
 ![Dropping the zip on Blender](media/install-02-drop-zip.png)
@@ -116,8 +118,6 @@ A project you save with Nemo Kit opens in plain Blender, on a computer that does
 **The panels are narrow, or cut off.** Make the Blender window as large as you can. You can also drag the edge of a panel to widen it.
 
 **Half the interface is in another language.** Close and reopen Blender.
-
-**Expressions do not work at all.** Install the zip again: on Windows and Linux it brings its own JavaScript engine.
 
 **A script does not work.** Some use parts of After Effects that do not exist here. A `.jsxbin` script never works.
 

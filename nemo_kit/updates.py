@@ -3,6 +3,8 @@ Rien ne part sur le réseau tant que Blender n'y est pas autorisé (Préférence
 import hashlib
 import json
 import os
+import platform
+import sys
 import threading
 import time
 import tomllib
@@ -14,6 +16,7 @@ from bpy.props import BoolProperty
 INDEX = "https://github.com/{}/nemo-for-blender/releases/latest/download/index.json"
 OWNER = "mysteropodes"                                              # compte GitHub du dépôt ; vide tant qu'il n'est pas publié
 DAY, MAX = 24 * 3600, 50_000_000
+HERE = {"darwin": "macos", "win32": "windows"}.get(sys.platform, "linux") + "-" + {"aarch64": "arm64", "amd64": "x64", "x86_64": "x64"}.get(platform.machine().lower(), platform.machine().lower())
 S = {"found": None, "job": None, "out": None, "say": "", "done": False}
 
 
@@ -69,9 +72,10 @@ def _get(u, limit):
 
 
 def newest(index, here, blender):
-    """La version la plus récente du dépôt qui marche avec ce Blender, si elle est plus récente que la nôtre"""
+    """La version la plus récente du dépôt qui marche avec ce Blender et ce système, si elle est plus récente que la nôtre"""
     L = [e for e in index.get("data", []) if e.get("id") == "nemo_kit" and number(e.get("blender_version_min", "0.0.0")) <= blender
-         and not (e.get("blender_version_max") and number(e["blender_version_max"]) <= blender)]
+         and not (e.get("blender_version_max") and number(e["blender_version_max"]) <= blender)
+         and (not e.get("platforms") or HERE in e["platforms"])]
     e = max(L, key=lambda e: number(e["version"]), default=None)
     return e if e and number(e["version"]) > number(here) else None
 

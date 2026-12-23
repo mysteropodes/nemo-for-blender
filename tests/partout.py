@@ -65,7 +65,9 @@ def essai(q):
 
 def main():
     env = {**BASE, "AK_OUT": OUT}
-    if not os.path.isdir(os.path.join(ISO, "extensions", "user_default", "nemo_kit")):
+    if os.path.isdir(os.path.join(ISO, "extensions", "user_default", "nemo_kit")):
+        print("Attention : le kit déjà installé dans", ISO, "sert tel quel, pas le zip", flush=True)
+    else:
         c, s, _d = blender(["--offline-mode", "--command", "extension", "install-file", "-r", "user_default", "-e", os.path.abspath(A.zip)], env, os.path.join(OUT, "journaux", "_installation.txt"), 300)
         print("installation :", c, flush=True)
         if c:

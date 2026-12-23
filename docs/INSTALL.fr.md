@@ -4,6 +4,8 @@
 
 Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
+> **La version 0.7.0 est pour les Mac à puce Apple.** Les versions Windows et Linux sont à l'essai. Ce que cette page en dit est prêt pour leur sortie.
+
 > **Tu utilises déjà Blender ?** Tes espaces de travail et tes projets restent. Tu peux [revenir en arrière](#désinstaller-et-retrouver-le-blender-davant).
 
 ## 1. Installer Blender
@@ -16,14 +18,14 @@ Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
 | Fichier | Où |
 |---|---|
-| `nemo_kit-0.7.0.zip` | la [page Releases](../../../releases) de ce dépôt |
+| `nemo_kit-0.7.0-mac.zip` | la [page Releases](../../../releases) de ce dépôt |
 | Kease pour Blender (facultatif) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Ne décompresse pas** les fichiers des modules. Sur Mac, Safari le fait parfois tout seul : décoche *Safari › Réglages › Général › Ouvrir automatiquement les fichiers « fiables »*, et télécharge de nouveau.
 
 ## 3. Installer Nemo Kit
 
-1. Ouvre Blender, et glisse `nemo_kit-0.7.0.zip` depuis le Finder (ou l'Explorateur) sur la fenêtre de Blender.
+1. Ouvre Blender, et glisse `nemo_kit-0.7.0-mac.zip` depuis le Finder (ou l'Explorateur) sur la fenêtre de Blender.
 2. Une petite fenêtre s'ouvre. Laisse **User Default** et la case d'activation comme elles sont, et clique **OK**.
 
 ![Le zip glissé sur Blender](media/install-02-drop-zip.png)
@@ -116,8 +118,6 @@ Un projet enregistré avec Nemo Kit s'ouvre dans un Blender ordinaire, sur un or
 **Les volets sont étroits ou coupés.** Mets la fenêtre de Blender aussi grande que possible. Tu peux aussi tirer le bord d'un volet pour l'élargir.
 
 **La moitié de l'interface est dans une autre langue.** Ferme et rouvre Blender.
-
-**Aucune expression ne marche.** Réinstalle le zip : sous Windows et Linux, il apporte son propre moteur JavaScript.
 
 **Un script ne marche pas.** Certains se servent de parties d'After qui n'existent pas ici. Un script `.jsxbin` ne marche jamais.
 

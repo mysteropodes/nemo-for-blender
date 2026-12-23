@@ -6,7 +6,7 @@
 
 Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.7.0).
 
-> **La première version n'est pas encore sortie.** Elle marche sur Mac ; elle est en cours de fabrication et d'essai sous Windows et Linux. Le téléchargement apparaîtra sur la [page Releases](../../releases).
+> **La version 0.7.0 est sortie pour Mac** (puce Apple) : [la télécharger](../../releases/latest). Windows et Linux sont à l'essai et arrivent ensuite.
 
 ## Pour qui
 
@@ -16,7 +16,7 @@ Cette extension ajoute un onglet **Motion**. Une compo est une scène de Blender
 
 ## Installer
 
-Il faut **Blender 5.2 ou plus récent**, et rien d'autre.
+Il faut un Mac à puce Apple et **Blender 5.2 ou plus récent**, et rien d'autre. Windows et Linux arrivent ensuite.
 
 **[Le guide pas à pas, pour qui n'a jamais ouvert Blender →](docs/INSTALL.fr.md)**
 
@@ -35,7 +35,7 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre.
 
 **Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
 
-Fabriqué sur Mac. Les versions Windows et Linux sont à l'essai : [voir les résultats](../../actions).
+Les versions Windows et Linux sont à l'essai : [voir les résultats](../../actions).
 
 ## Donner ton avis
 

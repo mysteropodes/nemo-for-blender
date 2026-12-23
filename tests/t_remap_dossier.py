@@ -98,8 +98,8 @@ def reste():
     tri(); G_ = (4, 11, 16, 28, 38); ref = {g: px(f"r_ref_{g}", g) for g in G_}; ok("le reste bouge", all(ecart(ref[a], ref[b])[1] > 100 for a, b in zip(G_, G_[1:])))
     T.pick(C, [k]); A.time(do="REMAP"); r = {g: ecart(px(f"r_id_{g}", g), ref[g]) for g in G_}; ok("reste, allumé : rien ne change", all(v[1] == 0 for v in r.values()), r)
     ok("matière partagée avec un calque dehors : chacun la sienne", D.active_material != L["Echo"].active_material and not any(ft.ghost(d) for d in D.active_material.node_tree.animation_data.drivers))
-    fc = T.curves_for(k, fx.path(i, "teinte"))[0]; fc.mute = True; k[q] = 0.0; C.view_layer.update(); cles_du(k, [(1, 50), (50, 1)]); vu = {g: px(f"r_env_{g}", 51 - g) for g in G_}; fc.mute = False
-    T.pick(C, [k]); A.time(do="REMAP"); fc = T.curves_for(k, fx.path(i, "teinte"))[0]; fc.mute = True; k[q] = 0.0; tri(); ref0 = {g: px(f"r_ref0_{g}", g) for g in G_}; r = {g: ecart(vu[g], ref0[g]) for g in G_}; ok("reste, à l'envers", all(v[1] == 0 for v in r.values()), r)
+    fc = T.curves_for(k, fx.path(i, "teinte"))[0]; fc.mute = True; k[q] = 0.0; k.update_tag(); C.view_layer.update(); cles_du(k, [(1, 50), (50, 1)]); vu = {g: px(f"r_env_{g}", 51 - g) for g in G_}; fc.mute = False
+    T.pick(C, [k]); A.time(do="REMAP"); fc = T.curves_for(k, fx.path(i, "teinte"))[0]; fc.mute = True; k[q] = 0.0; k.update_tag(); tri(); ref0 = {g: px(f"r_ref0_{g}", g) for g in G_}; r = {g: ecart(vu[g], ref0[g]) for g in G_}; ok("reste, à l'envers", all(v[1] == 0 for v in r.values()), r)
     # l'effet du dossier, lui, est dans le temps du dossier vu de dehors : ses clés suivent la compo
 def sons():
     from bl_ext.user_default.nemo_kit import sound
