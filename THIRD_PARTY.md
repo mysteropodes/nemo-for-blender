@@ -1,0 +1,36 @@
+# Work by others
+
+Nemo Kit is under GPL-3.0-or-later. It includes, or works with, the following.
+
+## Included in this repository
+
+| What | Where | Author | Licence |
+|---|---|---|---|
+| **Manrope** 4.504, the interface font | `nemo_kit/fonts/Manrope-Regular.ttf` | Copyright 2019 The Manrope Project Authors, <https://github.com/sharanda/manrope> | SIL Open Font License 1.1, text in [`nemo_kit/fonts/OFL.txt`](nemo_kit/fonts/OFL.txt) |
+| **Acorn** 8.15.0, a JavaScript parser | `nemo_kit/js/acorn.js` | Copyright 2012-2022 by various contributors, <https://github.com/acornjs/acorn> | MIT, text in [`nemo_kit/js/acorn-LICENSE.txt`](nemo_kit/js/acorn-LICENSE.txt) |
+| **QuickJS-ng** 0.16.2, the JavaScript engine used on Windows and Linux | sources in `moteur/quickjs/`, compiled in `nemo_kit/wheels/` | Copyright 2017-2026 Fabrice Bellard, Charlie Gordon, Ben Noordhuis, Saúl Ibarra Corretgé and contributors, <https://github.com/quickjs-ng/quickjs> | MIT, text in [`moteur/quickjs/LICENSE`](moteur/quickjs/LICENSE) |
+
+The icons are drawn by `icones.py`, in this repository.
+
+## Installed separately, not included
+
+| What | Needed? | Author | Licence |
+|---|---|---|---|
+| **Kease for Blender**, an easing panel | no | Davide Boscolo, <https://davideboscolo.com/> | GPL-3.0-or-later, as stated in its `blender_manifest.toml` |
+
+How Nemo Kit uses them:
+
+- **Kease.** Nemo Kit tells it which keys are selected in the timeline (`nemo_kit/kease.py`). Its files are never changed.
+
+Versions before 0.7.0 relied on **AE Timeline**, by HYP6 ([official page](https://hyp6.booth.pm/items/9436130)). Since 0.7.0 Nemo Kit draws its own timeline and no longer uses it. `nemo_kit/tl_reprise.py` only carries over the projects made with it.
+
+## Provided by the system
+
+- **Blender**, by the Blender Foundation and its contributors, GPL-3.0-or-later. <https://www.blender.org/>. Motion tracking uses its libmv library.
+- **JavaScriptCore**, the JavaScript engine that comes with macOS, used on a Mac. It is called, not included.
+
+## Trademarks
+
+This project is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins, the Blender Foundation or any author named here.
+
+Adobe and After Effects are trademarks of Adobe in the United States and other countries. Blender is a trademark of the Blender Foundation. KBar and all other names belong to their owners. They are used only to say what this software is compatible with or similar to. No Adobe or KBar code, icon or preset is included.

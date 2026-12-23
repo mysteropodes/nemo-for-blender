@@ -1,0 +1,23 @@
+# Built files
+dist/
+__pycache__/
+*.pyc
+
+# System
+.DS_Store
+Thumbs.db
+.assemble
+
+# Blender backups and projects: they contain paths from your computer
+*.blend
+*.blend[0-9]*
+!nemo_kit/after.blend
+
+# Personal button bars and settings
+*.kbar
+toolbars.json
+boutons.json
+scripts_autorisations.json
+
+# Test output
+out/

@@ -1,0 +1,82 @@
+"""Un projet Nemo Kit ouvert dans un Blender nu (ni kit, ni timeline, scripts non autorisés) : chaque fonction rend-elle les mêmes images ?"""
+import os, sys, subprocess, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
+from commun import *
+import numpy as np
+from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, units, source_text, index, rig, press, traj
+C, A = bpy.context, bpy.ops.nemo_kit; F = (0, 12, 30); D = OUT + "/sans_kit"; os.makedirs(D, exist_ok=True); T = units.T(); cas = {}
+def tri(): folders.settle(sc); layers.sync_stack(sc); T.refresh_visibility(sc); C.view_layer.update()
+def lay(k, name, color=(1, 1, 1), x=0, y=0, s=1):
+    bpy.ops.object.select_all(action="DESELECT"); A.add_layer(kind=k, color=color); o = C.object; o.name = name; o.location.x += x; o.location.y += y; o.scale = (s, s, 1); return o
+def cles(o, p, *K):
+    for f, v in K: setattr(o, p, v); o.keyframe_insert(p, frame=f)
+def cles_id(o, q, *K):
+    for f, v in K: o[q] = v; o.keyframe_insert(f'["{q}"]', frame=f)
+def essai(f): cas[f.__name__] = f; return f
+@essai
+def cles_simples(): o = lay("RECT", "a", (1, 0, 0), s=.3); cles(o, "location", (0, (-1, 0, 0)), (30, (1, .3, 0))); T.ensure_opacity(o); o["ak_opacite"] = 100.0; o.keyframe_insert(units.OPA, frame=0); o["ak_opacite"] = 20.0; o.keyframe_insert(units.OPA, frame=30)
+@essai
+def entree_sortie(): o = lay("RECT", "a", (1, 0, 0), s=.3); o.ak_entree, o.ak_sortie, o.ak_duree = 10, 20, True
+@essai
+def cache_oeil(): lay("RECT", "a", (1, 0, 0), s=.3); o = lay("RECT", "b", (0, 1, 0), x=1, s=.2); o.ak_visible = False
+@essai
+def cache_matte(): b = lay("SOLID", "b", (0, 1, 0)); a = lay("ELLIPSE", "a", s=.4); cles(a, "location", (0, (-1, 0, 0)), (30, (1, 0, 0))); a.ak_entree, a.ak_sortie, a.ak_duree = 5, 40, True; tri(); T.pick(C, [b]); print("MATTE", A.track_matte(do="ABOVE"))
+@essai
+def dossier(): a, b = lay("RECT", "a", (1, 0, 0), x=-1, s=.2), lay("ELLIPSE", "b", (0, 0, 1), x=1, s=.2); c = folders.new(C, [a, b]); k = precomp.ctl(c); T.ensure_opacity(k); k["ak_opacite"] = 40.0; cles(k, "rotation_euler", (0, (0, 0, 0)), (30, (0, 0, 1))); fx.add(C, k, "shadow")
+@essai
+def effets(): o = lay("RECT", "a", (1, .4, 0), s=.3); [fx.add(C, o, k) for k in ("blur", "shadow", "wave", "rough", "hue")]
+@essai
+def calque_effets(): lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); fx.add(C, q, "blur"); fx.add(C, q, "vignette"); q.ak_entree, q.ak_sortie, q.ak_duree = 10, 20, True
+@essai
+def expression(): o = lay("RECT", "a", (1, 0, 0), s=.3); print("EXPR", exprs.put(o, "location", "[thisComp.width/2 + time*100, thisComp.height/2]"), exprs.put(o, units.ROT, "wiggle(3, 40)"))
+@essai
+def texte(): lay("TEXT", "t", s=.8)
+@essai
+def texte_source(): o = lay("TEXT", "t", s=.8); source_text.key(o, 0, "UN"); source_text.key(o, 12, "DEUX"); source_text.key(o, 30, "TROIS")
+@essai
+def texte_compteur(): o = lay("TEXT", "t", s=.8); print("EXPR", exprs.put(o, exprs.TEXT, 'Math.round(time * 60) + " €"'))
+@essai
+def texte_volume(): o = lay("TEXT", "t", (1, .4, 0), s=.6); o.data.shear = .4; o.data.extrude = .1; fx.add(C, o, "shadow"); source_text.key(o, 0, "UN"); source_text.key(o, 12, "Deux\nlignes"); source_text.key(o, 30, "TROIS")
+@essai
+def texte_cles_lettres(): o = lay("TEXT", "t", s=.8); LET(o); source_text.key(o, 0, "UN"); source_text.key(o, 12, "DEUX"); source_text.key(o, 30, "TROIS")
+@essai
+def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
+@essai
+def fusion(): lay("SOLID", "f", (.2, .4, .8)); [setattr(lay("ELLIPSE", "e" + m, (1, .5, .1), x=x, s=.25).active_material, "ak_mode", m) for m, x in (("MULTIPLY", -1.2), ("SCREEN", 0), ("ADD", 1.2))]
+@essai
+def rang(): lay("RECT", "a", (1, 0, 0), s=.3); b = lay("RECT", "b", (0, 1, 0), s=.2); tri(); index.key(b, 0, 1); index.key(b, 20, 2)
+@essai
+def trainee(): o = lay("RECT", "a", (1, 0, 0), s=.2); cles(o, "location", (0, (-1, 0, 0)), (30, (1, .3, 0))); fx.add(C, o, "echo")
+@essai
+def flou_mouvement(): o = lay("RECT", "a", (1, 0, 0), s=.2); cles(o, "location", (0, (-1.5, 0, 0)), (30, (1.5, 0, 0))); o.ak_flou = True; sc.render.use_motion_blur = True
+def LET(o):
+    from bl_ext.user_default.nemo_kit import text_range as tr
+    fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k
+R = {}; cas = {k: v for k, v in cas.items() if k in os.environ.get("PARTIE", k).split(",")}
+for n, f in cas.items():
+    try:
+        compo(320, 180, (.02, .02, .02)); sc.render.use_motion_blur = False; f(); tri(); exprs.settle()
+        im = sc.render.image_settings; im.media_type = "IMAGE"; im.file_format = "PNG"; im.color_mode = "RGBA"; sc.render.resolution_percentage = 100
+        p = f"{D}/{n}.blend"
+        for q in F: sc.frame_set(q); sc.render.filepath = f"{D}/{n}_kit_{q}.png"; bpy.ops.render.render(write_still=True)
+        bpy.ops.wm.save_as_mainfile(filepath=p, copy=True); R[n] = p
+    except Exception: traceback.print_exc(); print("RESULTAT ECHEC", n, "montage")
+nu = f"""import bpy
+for n in {list(R)!r}:
+    bpy.ops.wm.open_mainfile(filepath='{D}/'+n+'.blend', use_scripts=False); s = next(s for s in bpy.data.scenes if s.name == {sc.name!r}); bpy.context.window.scene = s
+    for q in {F!r}: s.frame_set(q); s.render.filepath = '{D}/'+n+'_nu_'+str(q)+'.png'; bpy.ops.render.render(write_still=True, scene=s.name)
+"""
+env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"; os.makedirs(D + "/vide", exist_ok=True); open(D + "/nu.py", "w").write(nu)
+x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=240); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
+if "texte_volume" in R:
+    n0 = (len(bpy.data.objects), len(bpy.data.node_groups), len(bpy.data.curves)); t0 = __import__("time").time(); bpy.ops.wm.save_as_mainfile(filepath=D + "/x.blend", copy=True); dt = __import__("time").time() - t0
+    ok("rien ne reste apres l'enregistrement", n0 == (len(bpy.data.objects), len(bpy.data.node_groups), len(bpy.data.curves)), n0)
+    for n in [n for n in ("texte_volume", "texte_cles_lettres", "texte_compteur") if n in R]:
+        bpy.ops.wm.open_mainfile(filepath=R[n]); q = bpy.context.scene; o = q.objects["t"]; q.frame_set(12); ok("rouvert avec le kit : " + n, "ak_texte_n" not in o and "AK Sans kit" not in o.modifiers and not [x for x in bpy.data.objects if x.name.startswith("AK Sans kit")] and not [g for g in bpy.data.node_groups if any(i.name == "Numéro" for i in g.interface.items_tree)], (o.data.body, [m.name for m in o.modifiers]))
+        q.render.filepath = f"{D}/{n}_re.png"; bpy.ops.render.render(write_still=True)
+def lu(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; v = np.array(i.pixels[:]).reshape(-1, 4); bpy.data.images.remove(i); return v[:, :3] * v[:, 3:]
+for n in R:
+    a = [lu(f"{D}/{n}_kit_{q}.png") for q in F]; b = [lu(f"{D}/{n}_nu_{q}.png") for q in F]; e = [round(float(np.abs(u - v).max(1).mean() * 255), 2) for u, v in zip(a, b)]; plat = [float(np.ptp(u)) < .02 for u in a]
+    ok(n, max(e) < .5, (e, "image vide aux images", [q for q, z in zip(F, plat) if z]))
+for n in R:
+    if os.path.exists(f"{D}/{n}_re.png"): e = float(np.abs(lu(f"{D}/{n}_re.png") - lu(f"{D}/{n}_kit_12.png")).max(1).mean() * 255); ok("rouvert avec le kit, meme image : " + n, e < .5, e)
+print("FIN")

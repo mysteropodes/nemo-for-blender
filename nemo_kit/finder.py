@@ -1,0 +1,155 @@
+"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
+import json
+import bpy
+from . import canvas, columns, docking, ease_strip, index, multiparent, snap, workshop
+from .keylabels import COLORS
+from .text_range import PRESETS
+from .fx import FX, OLD
+from .presets import _shelf
+
+SHELF = _shelf()
+
+EN = {"chemin": "Path Options, texte sur un tracé, text on path, courbe", "texte": "Text Animator, animateur, sélecteur de plage, Range Selector", "blur": "Gaussian Blur, flou", "glow": "Glow", "shadow": "Drop Shadow", "stroke": "Stroke, Trim Paths, réduire les tracés, trait", "fill": "Fill", "ramp": "Gradient Ramp, Ramp",
+      "hue": "Hue/Saturation", "bright": "Brightness & Contrast", "tint": "Tint, noir et blanc", "invert": "Invert, négatif", "turb": "Turbulent Displace",
+      "twirl": "Twirl, tourbillon, tordre", "bulge": "Bulge, renflement, loupe, gonfler", "wave": "Wave Warp", "vignette": "Vignette, CC Vignette", "aberration": "RGB split, optics", "curves": "Curves, courbe, contraste, étalonnage", "levels": "Levels, courbes, gamma, contraste", "fractal": "Fractal Noise, nuages, fumée, texture", "wipe": "Linear Wipe, volet, transition", "radial": "Radial Wipe, horloge, camembert", "key": "Keylight, Color Key, fond vert, chroma",
+      "mosaic": "Mosaic, pixels, pixeliser", "dblur": "Directional Blur, flou de bougé", "repeat": "Repeater, répéter, grille, copies", "mask": "Mask Feather, Mask Expansion, contour progressif du masque, extension, opacité du masque, inverser le masque", "slider": "Slider Control, glissière, contrôle, expression", "angle": "Angle Control", "color": "Color Control, couleur", "check": "Checkbox Control, interrupteur", "point": "Point Control", "layer": "Layer Control", "grain": "Noise, Add Grain, bruit",
+      "rblur": "Radial Blur, CC Radial Blur, zoom, spin", "sharp": "Sharpen, renforcement, accentuation", "expo": "Exposure", "seuil": "Threshold, noir et blanc", "postcol": "Posterize, aplats", "tri": "Tritone, trois couleurs, CC Toner", "quatre": "4-Color Gradient",
+      "rough": "Roughen Edges, bords rugueux, rongé, encre sèche, craie, papier déchiré, rouille, grunge", "grille": "Grid, quadrillage", "damier": "Checkerboard, échiquier", "stores": "Venetian Blinds, volets, bandes", "pin": "Corner Pin, perspective, incruster dans un écran", "tile": "Motion Tile, Offset, CC RepeTile, répéter, défilement en boucle",
+      "trim": "Trim Paths, dessiner un trait, tracé qui se dessine", "boole": "Merge Paths, union, soustraire, booléen, pathfinder", "corner": "Round Corners, coins arrondis", "offset": "Offset Paths, épaissir", "pucker": "Pucker & Bloat", "zigzag": "Zig Zag, dents",
+      "rope": "Rope, ficelle, corde qui pend, câble, guirlande, gravity, physics, simulation, chute, fil", "effector": "Effector, Mograph, Plain Effector, zone, champ, falloff, copies, clones", "tube": "Tube, rope, spring, braid, corde, tresse, ressort, câble, 3D Stroke",
+      "extrude": "Extrude, bevel, extrusion, biseau, volume, long shadow, texte 3D, relief",
+      "follow": "Follow Path, attacher au trait, flèche au bout, auto-orient",
+      "disp": "Displacement Map, dispersion, déformer par une image", "echo": "Echo, traînée, rémanence", "turn": "Drawing Slider, tour, turnaround, rotation dessinée, bouches, remappage des dessins, slider", "poster": "Posterize Time, saccadé, 12 images par seconde, stop motion"}
+# (nom After, autres mots, opérateur, réglages, à lancer dans la timeline)
+CMDS = [
+    ("Nouvelle composition…", "New Composition, Cmd+N", "nemo_kit.comp_new", {}, 0), ("Réglages de composition…", "Composition Settings, Cmd+K, durée, cadence, taille", "nemo_kit.comp_settings", {}, 0),
+    ("Importer (SVG, AI, PSD, image, vidéo, son)…", "Import, Cmd+I, importer un fichier, vecteur, image, vidéo, son, métrage, Illustrator, Photoshop, ai, psd, svg, pdf", "nemo_kit.import_footage", {}, 0),
+    *[(n, e, "nemo_kit.add_layer", {"kind": k}, 0) for k, n, e in (("TEXT", "Nouveau texte", "New Text, typo"), ("SOLID", "Nouveau solide", "New Solid, aplat, fond"), ("NULL", "Nouvel objet nul", "New Null Object, contrôleur"),
+        ("ADJUST", "Nouveau calque d'effets", "New Adjustment Layer, calque de réglage"), ("RECT", "Nouveau rectangle", "Shape Layer, calque de forme"), ("ELLIPSE", "Nouvelle ellipse", "Shape Layer, cercle, rond"), ("GRADIENT", "Nouveau dégradé", "Gradient"))],
+    *[(f"Outil {n}", e, "nemo_kit.tool", {"tool": k}, 0) for k, n, e in (("PEN", "Plume", "Pen tool, masque, tracé, forme libre"), ("ANCHOR", "Point d'ancrage", "Anchor point, Pan Behind"), ("HAND", "Main", "Hand tool"), ("ZOOM", "Zoom", "Loupe"),
+        ("ORBIT", "Orbite de la caméra", "Orbit tool, tourner la caméra"), ("PAN", "Panoramique de la caméra", "Pan camera"), ("DOLLY", "Avancer la caméra", "Dolly, travelling"), ("STAR", "Étoile", "Star tool"), ("POLYGON", "Polygone", "Polygon tool"),
+        ("ROUND", "Rectangle arrondi", "Rounded rectangle"), ("CUBE", "Cube 3D", "Parametric mesh"), ("SPHERE", "Sphère 3D", "Sphere"), ("CYLINDER", "Cylindre 3D", "Cylinder"), ("CONE", "Cône 3D", "Cone"), ("BRUSH", "Pinceau", "Brush tool, peindre, dessiner"),
+        ("STAMP", "Tampon de duplication", "Clone Stamp, tampon"), ("ERASER", "Gomme", "Eraser"), ("ROTO", "Roto à la main", "Roto Brush, détourer, masque"), ("PUPPET", "Coin de marionnette", "Puppet Pin, déformer"), ("POINTS", "Modifier les lignes", "points, vector sculpt, aimant, sélection directe, Direct Selection, tirer un trait, remodeler, Reshape, Liquify"), ("SHAPPER", "Shapper", "pins, bones, os, rig, bras, IK, ressort, vent, Rubberhose, Duik"))],
+    ("Réinitialiser les transformations", "Reset Transform, position, échelle, rotation, opacité", "nemo_kit.reset_transform", {}, 0),
+    ("Centrer le point d'ancrage dans le calque", "Center Anchor Point", "nemo_kit.arrange", {"action": "ANCHOR"}, 0), ("Centrer dans la vue", "Center In View", "nemo_kit.arrange", {"action": "CENTER"}, 0),
+    ("Ajuster à la composition", "Fit to Comp, remplir le cadre", "nemo_kit.arrange", {"action": "FIT"}, 0), ("Ajuster à la largeur", "Fit to Comp Width", "nemo_kit.arrange", {"action": "FITW"}, 0),
+    ("Ajuster à la hauteur", "Fit to Comp Height", "nemo_kit.arrange", {"action": "FITH"}, 0), ("Supprimer tous les marqueurs", "Delete All Markers", "nemo_kit.markers_clear", {}, 0),
+    ("Mes boutons", "KBar, barre d'outils, raccourcis, boutons", "nemo_kit.pane_show", {"name": "Boutons"}, 0), ("Montrer la source dans le projet", "Reveal Layer Source in Project", "nemo_kit.kbar_source", {}, 0),
+    ("Grouper dans un dossier", "Nouveau dossier, groupe de calques, Cmd+G, folder, group", "nemo_kit.folder", {"do": "NEW"}, 0), ("Dégrouper le dossier", "Ungroup, Cmd+Maj+G", "nemo_kit.folder", {"do": "UNGROUP"}, 0),
+    ("Précomposer…", "Pre-compose, regrouper, Cmd+Maj+C", "nemo_kit.folder", {"do": "NEW", "name": "Précomp"}, 0), ("Copier", "Copy, Cmd+C, calques, clés", "nemo_kit.press", {"do": "COPY"}, 0), ("Coller", "Paste, Cmd+V", "nemo_kit.press", {"do": "PASTE"}, 0), ("Coller à la tête de lecture", "Paste at playhead, Cmd+Alt+V", "nemo_kit.press", {"do": "PASTE_HEAD"}, 0),
+    ("Remplacer le média…", "Replace Footage, remplacer l'élément, changer la vidéo", "nemo_kit.replace", {}, 0), ("Recharger le métrage", "Reload Footage, relire le fichier modifié", "nemo_kit.reload", {}, 0), ("Niveaux audio", "Audio Levels, volume, son, L", "nemo_kit.reveal_sound", {}, 0),
+    ("Flou de mouvement du calque", "Motion Blur switch, obturateur, shutter", "nemo_kit.switch", {"do": "BLUR"}, 0), ("Suivi du mouvement", "Track Motion, Tracker, point de suivi, incrustation, corner pin", "nemo_kit.show_track", {}, 0), ("Stabilisation automatique", "Warp Stabilizer, stabiliser une vidéo", "nemo_kit.track_do", {"do": "AUTO"}, 0),
+    ("Enregistrer un préréglage…", "Save Animation Preset, animation prédéfinie, ffx", "nemo_kit.preset_save", {}, 0), ("Convertir l'audio en images clés", "Convert Audio to Keyframes, amplitude audio, Sound Keys, graves, aigus", "nemo_kit.sound_keys", {}, 0),
+    *[(f"Réagir au son : {b.lower()}", "Audio, beat, kick, amplitude, Sound Keys", "nemo_kit.sound_react", {"band": b}, 0) for b in ("Graves", "Médiums", "Aigus")],
+    *[(f"{g} : {n.lower()}", "Animation Preset, préréglage, animation prédéfinie", "nemo_kit.preset_apply", {"name": n, "group": g}, 0) for g, D in SHELF.items() for n in D],
+    ("Ajouter à la file de rendu", "Add to Render Queue, Ctrl+Cmd+M", "nemo_kit.queue", {"do": "ADD"}, 0), ("File d'attente de rendu", "Render Queue, Media Encoder", "nemo_kit.queue", {"do": "SHOW"}, 0),
+    ("Timide", "Shy, cacher de la timeline", "nemo_kit.switch", {"do": "SHY"}, 0), ("Masquer les calques timides", "Hide Shy Layers", "nemo_kit.switch", {"do": "HIDE_SHY"}, 0),
+    ("Orienter le long de la trajectoire", "Auto-Orient, orientation automatique", "nemo_kit.switch", {"do": "ORIENT"}, 0), ("Ouvrir le dossier seul", "Open precomp, ouvrir la précomposition", "nemo_kit.folder", {"do": "ENTER"}, 0), ("Revenir à la composition", "Fermer la précomposition", "nemo_kit.folder", {"do": "LEAVE"}, 0), ("Cache : le calque du dessus", "Track Matte, cache par alpha, cache par luminance, luma matte", "nemo_kit.track_matte", {"do": "ABOVE"}, 0), ("Pas de cache", "No Track Matte, retirer les caches", "nemo_kit.track_matte", {"do": "CLEAR"}, 0), ("Cache par la forme", "Track Matte, cache par les alphas, masque, mask, image dans le texte", "nemo_kit.matte", {}, 0),
+    ("Calque 3D", "3D Layer", "nemo_kit.layer_3d", {}, 0), ("Dupliquer", "Duplicate, Cmd+D", "nemo_kit.duplicate", {}, 0), ("Scinder le calque", "Split Layer, couper, Cmd+Maj+D", "nemo_kit.layer_split", {}, 1),
+    ("Renommer le calque…", "Rename, Entrée", "nemo_kit.layer_rename", {}, 1), ("Lissage de vitesse", "Easy Ease, F9", "nemo_kit.ease", {"mode": "BOTH"}, 1),
+    ("Lissage à l'approche", "Easy Ease In, Maj+F9", "nemo_kit.ease", {"mode": "IN"}, 1), ("Lissage à l'éloignement", "Easy Ease Out", "nemo_kit.ease", {"mode": "OUT"}, 1),
+    ("Vitesse d'image clé…", "Keyframe Velocity, influence", "nemo_kit.keys_speed", {}, 1), ("Activer/désactiver le maintien", "Toggle Hold, clé fixe", "nemo_kit.keys_kind", {"kind": "TOGGLE_HOLD"}, 1),
+    ("Éditeur de graphes", "Graph Editor, courbes, Maj+F3", "nemo_kit.graph_switch", {}, 1), ("Éditeur de graphes de Blender", "Graph Editor, courbes, Blender", "nemo_kit.graph_native", {}, 1), ("Options d'effet", "Effect Controls, F3", "nemo_kit.show_effects", {}, 0),
+    ("Afficher Position", "P", "nemo_kit.reveal", {"prop": "P"}, 1), ("Afficher Échelle", "Scale, S", "nemo_kit.reveal", {"prop": "S"}, 1), ("Afficher Rotation", "R", "nemo_kit.reveal", {"prop": "R"}, 1),
+    ("Afficher Point d'ancrage", "Anchor Point, A", "nemo_kit.reveal_more", {"k": "A"}, 1), ("Expression sur le point d'ancrage…", "Expression anchor point", "nemo_kit.expr_text", {"path": '["ak_anc"]'}, 0),
+    ("Afficher Opacité", "Opacity, T", "nemo_kit.reveal", {"prop": "T"}, 1), ("Afficher les propriétés animées", "U, keyframes", "nemo_kit.reveal", {"prop": "U"}, 1),
+    ("Raccourcir la composition à la zone de travail", "Trim Comp to Work Area, rogner", "nemo_kit.work", {"do": "TRIM"}, 0), ("Prélever la zone de travail", "Lift Work Area", "nemo_kit.work", {"do": "LIFT"}, 0),
+    ("Extraire la zone de travail", "Extract Work Area, refermer le trou", "nemo_kit.work", {"do": "EXTRACT"}, 0), ("Copier avec les liens de propriété", "Copy with Property Links", "nemo_kit.press", {"do": "LINK"}, 0),
+    ("Début de la zone de travail", "Work Area, B", "nemo_kit.work_area", {"side": "START"}, 1), ("Fin de la zone de travail", "Work Area, N", "nemo_kit.work_area", {"side": "END"}, 1),
+    ("Ajouter un marqueur", "Marker", "nemo_kit.marker", {}, 1), ("Décaler les calques en cascade", "Sequence Layers, Stagger, séquencer", "nemo_kit.cascade", {}, 1),
+    ("wiggle sur la position…", "expression, tremblement", "nemo_kit.expression", {"kind": "WIGGLE", "path": "location"}, 0), ("wiggle sur la rotation…", "expression", "nemo_kit.expression", {"kind": "WIGGLE", "path": "rotation_euler"}, 0),
+    ("wiggle sur l'échelle…", "expression", "nemo_kit.expression", {"kind": "WIGGLE", "path": "scale"}, 0), ('loopOut("cycle") sur la position', "expression, boucle", "nemo_kit.expression", {"kind": "CYCLE", "path": "location"}, 0),
+    ('loopOut("pingpong") sur la position', "expression, boucle", "nemo_kit.expression", {"kind": "PINGPONG", "path": "location"}, 0), ('loopOut("cycle") sur la rotation', "expression, boucle", "nemo_kit.expression", {"kind": "CYCLE", "path": "rotation_euler"}, 0),
+    *[(f"Texte animé : {n}", "Text Animator, animations prédéfinies", "nemo_kit.animate_text", {"style": k}, 0) for n, k in ((v[0].lower(), k) for k, v in PRESETS.items())],
+    ("Animation 2D", "Frame by frame, image par image, dessin animé, Nemo", "nemo_kit.mode2d", {"on": True}, 0), ("Timeline Motion", "Timeline After, retour, quitter l'animation 2D", "nemo_kit.mode2d", {"on": False}, 0),
+    ("Exporter en MP4", "Render, Media Encoder, H.264, file d'attente de rendu", "nemo_kit.export", {"kind": "MP4"}, 0), ("Exporter en ProRes avec transparence", "Render, mov, alpha", "nemo_kit.export", {"kind": "PRORES"}, 0),
+    ("Exporter en H.265", "HEVC, Render", "nemo_kit.export", {"kind": "H265"}, 0), ("Exporter en WebM avec transparence", "VP9, alpha, web, Render", "nemo_kit.export", {"kind": "WEBM"}, 0), ("Exporter le son seul", "WAV, MP3, AAC, audio", "nemo_kit.export", {"kind": "SOUND"}, 0),
+    ("Exporter en suite PNG", "PNG Sequence, Render", "nemo_kit.export", {"kind": "PNG"}, 0), ("Raccourcis de la timeline", "Keyboard Shortcuts, aide", "nemo_kit.help_keys", {}, 1),
+    ("Activer le remappage temporel", "Time Remapping, ralenti, accéléré, vitesse de la vidéo", "nemo_kit.time", {"do": "REMAP"}, 0), ("Inverser le calque dans le temps", "Time-Reverse Layer, à l'envers", "nemo_kit.time", {"do": "REVERSE"}, 0),
+    ("Figer l'image", "Freeze Frame, arrêt sur image", "nemo_kit.time", {"do": "FREEZE"}, 0), ("Étirement temporel…", "Time Stretch, ralentir", "nemo_kit.stretch", {}, 0),
+    *[(f"Couleur des clés : {n.lower()}", "Étiquette, label, image clé", "nemo_kit.key_label", {"n": i}, 1) for i, (n, _c) in enumerate(COLORS, 1)], ("Couleur des clés : retirer", "Étiquette, label, image clé", "nemo_kit.key_label", {"n": 0}, 1),
+    ("Animer un texte", "Text Animator, volet Texte, sélecteur de plage", "nemo_kit.show_text", {}, 0),
+    ("Règles", "Rulers, Cmd+R", "nemo_kit.rulers", {"do": "RULERS"}, 0), ("Repères", "Guides", "nemo_kit.rulers", {"do": "GUIDES"}, 0), ("Réglages de solide…", "Solid Settings", "nemo_kit.solid", {}, 0),
+    ("Nouvelle caméra", "New Camera, perspective, 3D", "nemo_kit.camera", {}, 0), ("Enregistrer l'image…", "Save Frame As, capture, PNG", "nemo_kit.still", {}, 0),
+    ("Suivre un tracé", "Position to path, coller le masque sur la position, trajectoire, motion path, vitesse constante", "nemo_kit.follow_path", {}, 0),
+    ("Vitesse constante sur la trajectoire", "Rove Across Time, images clés itinérantes", "nemo_kit.trajectory", {"do": "ROVE"}, 0), ("Trajectoire lisse", "Auto Bezier, courber le chemin", "nemo_kit.trajectory", {"do": "SMOOTH"}, 0),
+    ("Trajectoire droite", "Linear path", "nemo_kit.trajectory", {"do": "STRAIGHT"}, 0), ("Inverser le chemin", "Reverse path", "nemo_kit.trajectory", {"do": "REVERSE"}, 0),
+    ("Expression sur la position…", "Expression, javascript, Alt chronomètre", "nemo_kit.expr_open", {"path": "location"}, 0), ("Expression sur l'échelle…", "Expression scale", "nemo_kit.expr_open", {"path": "scale"}, 0),
+    ("Expression sur la rotation…", "Expression rotation", "nemo_kit.expr_open", {"path": "rotation_euler"}, 0), ("Expression sur l'opacité…", "Expression opacity", "nemo_kit.expr_open", {"path": '["ak_opacite"]'}, 0),
+    ("Expression sur le texte source…", "Source Text, compteur, sourceText, slider", "nemo_kit.expr_open", {"path": '["ak_texte"]'}, 0), ("Afficher les expressions", "EE, Reveal Expressions", "nemo_kit.expr", {"do": "REVEAL"}, 0),
+    ("Convertir toutes les expressions en images clés", "Convert Expression to Keyframes, bake", "nemo_kit.expr", {"do": "FREEZE", "path": ""}, 0),
+    ("Afficher les propriétés modifiées", "UU, Reveal Modified Properties", "nemo_kit.reveal_more", {"k": "U", "twice": True}, 1), ("Afficher le contour progressif", "F, Mask Feather", "nemo_kit.reveal_more", {"k": "F"}, 1),
+    ("Aller au temps…", "Go to Time, Alt+Maj+J", "nemo_kit.go_time", {}, 0), ("Appliquer le dernier effet", "Apply last effect", "nemo_kit.fx_last", {}, 0), ("Verrouiller les calques", "Lock Layer, Cmd+L", "nemo_kit.layers_do", {"do": "LOCK"}, 0),
+    ("Tout déverrouiller", "Unlock All Layers", "nemo_kit.layers_do", {"do": "UNLOCK"}, 0), ("Préférences", "Preferences, réglages", "screen.userpref_show", {}, 0)]
+CMDS += [("Volet Kease", "Afficher ou fermer Kease, courbes de vitesse, easing", "nemo_kit.pane", {"pane": "KEASE", "do": "SHOW"}, 0)]
+CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0) for k, n, e in (("L", "Projet et effets", "fenêtre flottante, Project window"), ("R", "Propriétés", "fenêtre flottante, Properties window"),
+    ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
+CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]
+CMDS += workshop.FIND + index.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + docking.FIND + multiparent.FIND
+CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
+
+
+def _entries():
+    """Chaque commande sous son nom, puis sous ses autres noms : « Drop Shadow → Effet : Ombre portée »"""
+    names = [(str(n), c[0], "") for n, c in enumerate(CMDS)]
+    for n, c in enumerate(CMDS):
+        for k, w in enumerate(w.strip() for w in c[1].split(",")):
+            if len(w) > 2 and "+" not in w and w.lower() not in c[0].lower():
+                names.append((f"{n}_{k}", f"{w[0].upper()}{w[1:]}  →  {c[0]}", ""))
+    return names
+
+
+_ENUM = _entries()
+
+
+class AK_OT_find(bpy.types.Operator):
+    "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace)"
+    bl_idname = "nemo_kit.find"
+    bl_label = "Rechercher une commande"
+    bl_property = "what"
+    direct: bpy.props.BoolProperty(default=False, options={"HIDDEN", "SKIP_SAVE"})
+    what: bpy.props.EnumProperty(items=_ENUM)
+
+    def invoke(self, context, event):
+        if event.type == "SPACE" and not self.direct:                    # ouverte pendant l'appui, la liste se refermerait au relâchement
+            where = {"window": context.window, "area": context.area, "region": context.region}
+            x, y = event.mouse_x, event.mouse_y
+
+            def later():
+                with bpy.context.temp_override(**where):
+                    bpy.ops.nemo_kit.find("INVOKE_DEFAULT", direct=True)
+                where["window"].cursor_warp(x, y)       # sans mouvement de souris, la liste attend et n'écoute pas le clavier
+            self.wait(later)
+            return {"FINISHED"}
+        context.window_manager.invoke_search_popup(self)
+        return {"FINISHED"}
+
+    @staticmethod
+    def wait(fn):
+        bpy.app.timers.register(fn, first_interval=.05)
+
+    def execute(self, context):
+        return run(context, CMDS[int(self.what.partition("_")[0])])
+
+
+def run(context, cmd):
+    """Joue une commande de la liste, dans la vue de composition"""
+    _n, _w, op, args, tl = cmd
+    view = next((a for a in context.window.screen.areas if a.type == "VIEW_3D"), None)
+    where = {"window": context.window}
+    if view:
+        where.update(area=view, region=next(r for r in view.regions if r.type == "WINDOW"))
+
+    def later():                                    # la liste doit se refermer avant qu'une fenêtre s'ouvre
+        with bpy.context.temp_override(**where):
+            bpy.ops.nemo_kit.key("EXEC_DEFAULT", True, op=op, args=json.dumps(args), tl=bool(tl))
+    bpy.app.timers.register(later, first_interval=.05)
+    return {"FINISHED"}
+
+
+def register():
+    bpy.utils.register_class(AK_OT_find)
+
+
+def unregister():
+    bpy.utils.unregister_class(AK_OT_find)

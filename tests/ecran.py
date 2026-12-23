@@ -1,0 +1,66 @@
+"""Outils communs aux tests avec fenêtre : clics et touches simulés, repérage des lignes de la timeline."""
+import bpy, os, sys, traceback, math
+W = lambda: bpy.context.window_manager.windows[0]
+S = lambda: W().scene
+OUT = os.environ["AK_OUT"]; R = {}
+sys.path.append(os.path.dirname(__file__))
+from bl_ext.user_default.nemo_kit import machine, skin, units
+T = units.T()
+A = lambda k: next(a for a in W().screen.areas if a.type == k)
+G = lambda k, r: next(x for x in A(k).regions if x.type == r)
+def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
+def simule(w, oskey=False, **m):
+    """Une touche ou un geste. Les essais disent Cmd : ailleurs que sur Mac, c'est Ctrl"""
+    if oskey: m[machine.CMD] = True
+    w.event_simulate(**m)
+def ev(x, y, t="MOUSEMOVE", v="NOTHING", **m): simule(W(), type=t, value=v, x=int(x), y=int(y), **m)
+def clic(x, y, t="LEFTMOUSE", **m): ev(x, y, **m); ev(x, y, t, "PRESS", **m); ev(x, y, t, "RELEASE", **m)
+def touche(k, ou="VIEW_3D", **m):
+    r = G(ou, "WINDOW"); clic(r.x + r.width // 2, r.y + r.height // 2, k, **m)
+def ligne(nom, p=None):
+    a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")
+    with bpy.context.temp_override(window=W(), area=a, region=r):
+        rows, subs, *_ = T.rows(bpy.context, r)
+    q = [(y0, y1) for _i, o, y0, y1 in rows if o.name == nom] if p is None else [(s[2], s[3]) for s in subs if s[0].name == nom and s[1] == p]
+    return r.x, r.y + sum(q[0]) / 2
+def col(nom, x, p=None, **m):
+    x0, y = ligne(nom, p); clic(x0 + T.px(x), y, **m)
+O = lambda n: bpy.data.objects[n]
+def shot(n):
+    """L'image lue peut être celle d'avant (fenêtre cachée) : on attend un dessin puis on lit deux fois"""
+    def f():
+        with bpy.context.temp_override(window=W()):
+            for _ in range(2): bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png"); bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)
+            bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
+    return f
+def esc(): touche("ESC")
+def lance(L, pas=.35):
+    def run():
+        if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
+        f = L.pop(0)
+        try: f()
+        except Exception: print("ECHEC", getattr(f, "__name__", f)); traceback.print_exc()
+        return pas
+    bpy.app.timers.register(run, first_interval=2.2, persistent=True)
+
+
+# ---------------------------------------------------------------- vrais glissés, étalés sur plusieurs pas
+rien = lambda: None
+def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
+def geste(calc): return ("G", calc)
+def tire(x0, y0, dx, dy=0, fin=True, **m):
+    P = [lambda: (ev(x0 - 40, y0), ev(x0 - 3, y0), ev(x0, y0, **m)), lambda: ev(x0, y0, "LEFTMOUSE", "PRESS", **m), *[(lambda q=q: ev(x0 + dx * q / 4, y0 + dy * q / 4, **m)) for q in range(1, 5)]]
+    return P + ([lambda: ev(x0 + dx, y0 + dy, "LEFTMOUSE", "RELEASE", **m), rien] if fin else [rien])
+LENT = float(os.environ.get("LENT", 1))                    # LENT=2 : Mac chargé, les gestes simulés ont besoin de plus de temps
+def deroule(Q, pas=.1):
+    pas *= LENT
+    out = []
+    def run():
+        f = out.pop(0) if out else Q.pop(0) if Q else None
+        if f is None: print("FIN"); sys.stdout.flush(); os._exit(0)
+        try:
+            if isinstance(f, tuple): out[:0] = f[1]()
+            else: f()
+        except Exception: print("ECHEC"); traceback.print_exc()
+        return pas
+    bpy.app.timers.register(run, first_interval=2.2, persistent=True)

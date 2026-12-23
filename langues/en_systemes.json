@@ -1,0 +1,8 @@
+{
+"Le moteur des expressions JavaScript manque à cette installation : remettre Nemo Kit depuis son fichier .zip": "The JavaScript expression engine is missing from this installation: install Nemo Kit again from its .zip file",
+"Le moteur JavaScript manque à cette installation : seules les expressions simples marchent": "The JavaScript engine is missing from this installation: only simple expressions work",
+"Importer des images, vidéos, sons, ou des documents Illustrator, Photoshop et SVG avec leurs calques. Glisser un fichier depuis son dossier marche aussi": "Import images, videos, sounds, or Illustrator, Photoshop and SVG documents with their layers. Dragging a file from its folder works too",
+"lancer une commande sur cet ordinateur": "run a command on this computer",
+"Reprendre les barres de KBar : celles d'After sur cet ordinateur, ou un fichier .kbar partagé": "Bring in your KBar bars: those from After on this computer, or a shared .kbar file",
+"Le GIF a besoin de ffmpeg, absent de cet ordinateur. Pour l'installer, dans un terminal : ": "GIF export needs ffmpeg, which is not on this computer. To install it, in a terminal: "
+}

@@ -1,0 +1,21 @@
+{
+"{0} clé{1} copiée{2}": "{0} key{1} copied",
+"Dessin ici": "Drawing Here",
+"Le dessin affiché devient une image clé ici, à modifier sans toucher au précédent": "The displayed drawing becomes a keyframe here, to edit without touching the previous one",
+"Dessin vide ici": "Empty Drawing Here",
+"Une image clé vide : plus rien ne s'affiche à partir d'ici": "An empty keyframe: nothing is displayed from here on",
+"Retirer le dessin affiché": "Remove the Displayed Drawing",
+"Le dessin d'avant est tenu à sa place": "The previous drawing is held in its place",
+"Choisir tous les dessins": "Select All Drawings",
+"Changer les intermédiaires en dessins": "Turn In-betweens into Drawings",
+"Ceux qui sont choisis, sinon tous ceux du calque": "The selected ones, otherwise all those of the layer",
+"Ouvrir dans Animation 2D": "Open in 2D Animation",
+"La même timeline, en cases, pour dessiner image par image": "The same timeline, as cells, to draw frame by frame",
+"Ajouter ou retirer un dessin": "Add or Remove a Drawing",
+"Dessins du calque": "Layer Drawings",
+"C'est le seul dessin du calque : il reste": "This is the layer's only drawing: it stays",
+"Il y a déjà un dessin ici": "There is already a drawing here",
+"Pas d'intermédiaire automatique sur ce calque": "No automatic in-between on this layer",
+"Un calque de dessin garde toujours un dessin : celui qui est affiché reste": "A drawing layer always keeps one drawing: the displayed one stays",
+"Sélectionner un calque de dessin pour y coller des dessins": "Select a drawing layer to paste drawings into"
+}

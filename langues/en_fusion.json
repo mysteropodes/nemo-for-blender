@@ -1,0 +1,19 @@
+{
+"Dissoudre": "Dissolve",
+"Densité linéaire -": "Linear Dodge",
+"Couleur plus sombre": "Darker Color",
+"Alpha métrique": "Stencil Alpha",
+"Luminance métrique": "Stencil Luma",
+"Silhouette alpha": "Silhouette Alpha",
+"Silhouette luminance": "Silhouette Luma",
+"Mode de fusion des calques et des dossiers sélectionnés": "Blending mode of the selected layers and folders",
+"Mode de fusion suivant ou précédent": "Next or Previous Blending Mode",
+"Passe les calques sélectionnés au mode de fusion suivant ou précédent": "Switches the selected layers to the next or previous blending mode",
+"Ses effets touchent tout ce qui est dessous": "Its effects touch everything below",
+". Agit sur tout ce qui est dessous, par un calque d'effets": ". Acts on everything below, through an adjustment layer",
+"Un calque d'effets agit sur ce qui est dessous : son rang se change dans la liste, il ne s'anime pas": "An adjustment layer affects what is below it: change its position in the list, it cannot be animated",
+"Mode suivant": "Next Mode",
+"Fondu au rendu ; dans la vue, à partir de Blender 5.3": "Blended when rendering; in the view from Blender 5.3",
+"Mode précédent": "Previous Mode",
+"Rend l'image ou l'animation avec les modes de fusion": "Renders the image or the animation with blending modes"
+}

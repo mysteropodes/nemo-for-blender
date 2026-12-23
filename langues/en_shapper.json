@@ -1,0 +1,18 @@
+{
+"Ce qu'un passage du pinceau ajoute ou retire": "What one pass of the brush adds or removes",
+"Cette forme ne se peint pas : Cmd sur un point de son tracé règle son influence": "This shape can't be painted: Cmd-drag a point of its path to set its influence",
+"Choisir d'abord un pin : son influence se peint ensuite": "Pick a pin first, then paint its influence",
+"Cliquer sur un pin": "Click a pin",
+"Cliquer sur un pin, puis peindre son influence. Alt : retirer. Maj : adoucir. Touches [ et ] : taille du pinceau": "Click a pin, then paint its influence. Alt: remove. Shift: smooth. [ and ] keys: brush size",
+"Forme – {0}": "Shape – {0}",
+"Garder le volume": "Keep Volume",
+"Influence de {0}": "Influence of {0}",
+"Influences": "Influences",
+"La distance entre un point et un pin se mesure dans la forme, sans traverser le vide : deux membres proches ne se tirent plus l'un l'autre": "The distance from a point to a pin is measured inside the shape, never across empty space: two limbs side by side no longer pull on each other",
+"Oublier les influences peintes et réglées à la main": "Forget the painted and hand-set influences",
+"Peindre": "Paint",
+"Suivre la forme": "Follow Shape",
+"Tout droit, à travers le vide : le calcul des premières versions": "Straight line, across empty space: the way the first versions did it",
+"Un membre plié garde sa largeur. À 0, il s'amincit de part et d'autre du pli": "A bent limb keeps its width. At 0, it gets thinner on both sides of the bend",
+"Un seul pin tient tout le calque : en poser un deuxième": "A single pin holds the whole layer: add a second one"
+}
