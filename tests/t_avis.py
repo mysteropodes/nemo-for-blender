@@ -25,7 +25,7 @@ def adresses():
     v = F.versions(); d = fiche("BUG", "Clé & courbe #1", "Étape 1", "Étape 2 : 50 % + ?", steps=False); q = lis(F.address(d))
     ok("web bug : modele et champs du depot", q == {"template": "bug.yml", "title": "Clé & courbe #1", "steps": "Étape 1\nÉtape 2 : 50 % + ?", "versions": v}, q)
     ok("versions", all(x in v for x in ("Nemo Kit " + updates.mine(), "Blender " + bpy.app.version_string)), v)
-    perso = [os.path.basename(os.path.expanduser("~")), os.uname().nodename.split(".")[0], "/"]
+    perso = [os.path.basename(os.path.expanduser("~")), __import__("platform").node().split(".")[0], "/"]
     ok("versions : ni nom, ni dossier, ni machine", not any(p.lower() in v.lower() for p in perso if p))
     q = lis(F.address(fiche("IDEA", "Duplicateur", "Comme After"))); ok("web idee", q == {"template": "feature.yml", "title": "Duplicateur", "need": "Comme After"}, q)
     q = lis(F.address(fiche("OTHER", "Bravo", "Top"))); ok("web avis", "template" not in q and q["body"].startswith("Top") and v in q["body"])

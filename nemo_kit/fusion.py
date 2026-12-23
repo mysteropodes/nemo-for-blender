@@ -153,9 +153,14 @@ def _shader(mode):
 def _pass(mode, below, top, org, bg=None):
     sh = _shader(mode)
     gpu.state.blend_set("NONE")
-    sh.uniform_sampler("da", below)
+    # un réglage qui ne sert pas à ce mode : les pilotes OpenGL et Vulkan l'enlèvent, et Blender refuse alors de le remplir. Metal le garde.
+    if mode not in ("SHOW", "BACK"):
+        sh.uniform_sampler("da", below)
     sh.uniform_sampler("ds", top)
-    sh.uniform_float("org", org)
+    try:
+        sh.uniform_float("org", org)
+    except ValueError:
+        pass
     if bg:
         sh.uniform_float("bg", bg)
     batch_for_shader(sh, "TRI_STRIP", {"pos": [(-1, -1), (1, -1), (-1, 1), (1, 1)]}).draw(sh)

@@ -38,6 +38,8 @@ def lire(l):
 
 
 def blender(args, env, log, temps):
+    if os.name == "nt":                                 # les essais écrivent ces dossiers dans d'autres scripts : pas de barres inverses
+        env = {k: v.replace("\\", "/") if k in {"S", "R", "AK_TESTS", "AK_OUT", "BLENDER_USER_RESOURCES", "KEASE_USER_FOLDER"} else v for k, v in env.items()}
     t = time.time()
     with open(log, "wb") as f:
         try:
