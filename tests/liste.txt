@@ -196,6 +196,7 @@ l t_dessin_remappe
 l t_fusion_fichier
 l t_reglage
 f fusion_ecran
+f fusion_capture
 f fusion_ecran2
 f fusion_ecran3
 f fusion_enregistre

@@ -62,6 +62,12 @@ def rendu(n):
     i = bpy.data.images.load(r.filepath); i.colorspace_settings.name = "Non-Color"; w, h = i.size; p = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(p); bpy.data.images.remove(i); p = p.reshape(h, w, 4); return p[..., :3], p[..., 3]
 def image(n, v): i = bpy.data.images.new(n, v.shape[1], v.shape[0]); i.pixels.foreach_set(np.dstack([v, np.ones(v.shape[:2])]).astype(np.float32).ravel()); i.filepath_raw = D + n + ".png"; i.file_format = "PNG"; i.save(); bpy.data.images.remove(i)
 def endroit(d, v, x): j, i = np.unravel_index(d.argmax(), d.shape); return (int(i), int(j)), [round(float(q) * 255) for q in v[j, i]], [round(float(q) * 255) for q in x[j, i]], int((d > 3).sum())
+def mini(n, *I):
+    """Dans le journal, faute de pouvoir ouvrir l'image : capture, rendu, écart, en petit, du plus sombre au plus clair"""
+    for nom, i in zip(("capture", "rendu", "écart"), I):
+        i = i[::-1] if i.ndim == 2 else i[::-1].mean(2) * 255; h, w = i.shape; print("MINI", n, nom, i.shape)
+        for y in range(24): print("DIAG |" + "".join(" .:-=+*#%@"[min(9, int(i[int((y + .5) * h / 24), int((x + .5) * w / 80)] / 25.6))] for x in range(80)) + "|")
+    r = G("VIEW_3D", "WINDOW"); print("DIAG vue", r.x, r.y, r.width, r.height, "fenêtre", W().width, W().height, [(a.type, a.x, a.y, a.width, a.height) for a in W().screen.areas], flush=True)
 def compare(n, seuil=2.5, bords=.03):      # sans aucun mode, les bords diffèrent déjà de 2,2 % : la vue n'est pas calée au pixel sur la compo
     if not fusion.LIVE: rendu(n); return print("INFO vue non fondue avant Blender 5.3 :", n)
     fusion.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu(n); d = np.abs(v - x).max(2) * 255 * C["dedans"]
@@ -72,7 +78,7 @@ def compare(n, seuil=2.5, bords=.03):      # sans aucun mode, les bords diffère
     plat[:3], plat[-3:], plat[:, :3], plat[:, -3:] = False, False, False, False      # le bord du cadre tombe entre deux pixels de la vue, même sans mode
     image(n + "_vue", v) if n.startswith(("3d", "zoom", "lueur", "apres")) else None
     if n in REEL:
-        e = np.abs(ecran_reel(n, x) - x).max(2) * 255; e[~C["dedans"]] = 0; ok("capture de la fenêtre = rendu, " + n, float((e[plat] > 4).mean()) < .003 and float((e > 24).mean()) < .03, (round(float((e[plat] > 4).mean()), 4), round(float((e > 24).mean()), 4), float(e[plat].max())))
+        er = ecran_reel(n, x); e = np.abs(er - x).max(2) * 255; e[~C["dedans"]] = 0; (e[plat] > 4).mean() >= .003 and mini(n, er, x, e); ok("capture de la fenêtre = rendu, " + n, float((e[plat] > 4).mean()) < .003 and float((e > 24).mean()) < .03, (round(float((e[plat] > 4).mean()), 4), round(float((e > 24).mean()), 4), float(e[plat].max())))
     m = float(d[plat].max()) if plat.any() else 0; loin = float((d > 12).mean()); C.setdefault("pire", []).append((round(m, 2), round(loin, 4), n)); ok("vue = rendu, " + n, m <= seuil and loin < bords, (round(m, 2), "pixels loin", round(loin, 4), "aplats", round(float(plat.mean()), 2), endroit(d * plat, v, x) if m > seuil else ""))
 def modes(L):
     for k in L:
