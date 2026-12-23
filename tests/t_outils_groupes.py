@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import canvas, toolbar, tools
 Y = {"SELECT": 75, "VIEW": 106, "ZOOM": 137, "CAMERA": 171, "SHAPE": 267, "PEN": 329, "PAINT": 394, "PUPPET": 425}        # hauteurs des boutons, fenêtre de 1100, échelle 1
-P = lambda k, d=0: (338, W().height - Y[k] + d)
+P = lambda k, d=0: (338, W().height - Y[k] * bpy.context.preferences.system.ui_scale + d)
 def outil():
     with vue(): return tools.current(bpy.context)
 def v(n, k): return lambda: ok(n, outil() == k, outil())
@@ -11,7 +11,8 @@ def bouton(k): return lambda: (ev(*P(k, 3)), clic(*P(k)))
 def tient(k): return [lambda: ev(*P(k, 3)), lambda: ev(*P(k)), lambda: ev(*P(k), "LEFTMOUSE", "PRESS"), *[rien] * 7]
 def ligne_menu(k, i):
     """Glisser jusqu'à la i-ème ligne et relâcher, d'un seul geste"""
-    x, y = P(k); return [lambda: ev(x + 60, y + 4 - 20 * i), lambda: ev(x + 64, y + 4 - 20 * i), lambda: ev(x + 64, y + 4 - 20 * i, "LEFTMOUSE", "RELEASE"), rien, rien]
+    def va(d, *a): x, y = P(k); return lambda: ev(x + d, y + 4 - 20 * bpy.context.preferences.system.ui_scale * i, *a)
+    return [va(60), va(64), va(64, "LEFTMOUSE", "RELEASE"), rien, rien]
 def debut():
     with vue():
         if not S().get("ak_compo"): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT")

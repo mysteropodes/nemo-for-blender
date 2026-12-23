@@ -198,6 +198,45 @@ def spin(v, a, s):
     return np.column_stack([v[:, 0] * c - v[:, 1] * d, v[:, 0] * d + v[:, 1] * c, v[:, 2]])
 
 
+class Bend:
+    """Un trait qui se plie : on suit l'angle et la longueur de chaque petit segment, au lieu d'aller tout droit d'un point à l'autre.
+    Sert là où la ligne droite écraserait le trait sur lui-même (un bras tendu qui se replie) ; w dit dans quelle mesure"""
+
+    def __init__(self, P, Q, loop):
+        self.w, self.loop = 0.0, loop
+        p, q = (np.diff(X[:, :2], axis=0) @ (1, 1j) for X in (P, Q))
+        self.lp, self.lq = abs(p), abs(q)
+        n, a, b = len(p), self.lp.sum(), self.lq.sum()
+        if n < 3 or min(a, b) < 1e-9:
+            return
+        kept = min(abs(p * (1 - t) + q * t).sum() / (a * (1 - t) + b * t) for t in (.35, .5, .65))      # ce qui reste de sa longueur à mi-chemin
+        self.w = float(np.clip((.95 - kept) / .12, 0, 1))
+        if not self.w:
+            return
+        s = np.concatenate([[0], np.cumsum(self.lp / a + self.lq / b)]) / 2
+        mid, soft = (s[1:] + s[:-1]) / 2, []
+        for X in (P, Q):                                # la direction générale, sans le tremblé de la main
+            z = X[:, :2] @ (1, 1j)
+            soft.append(np.angle(np.interp(mid + .06, s, z) - np.interp(mid - .06, s, z) + 1e-12))
+        d = np.unwrap(soft[1] - soft[0])
+        d -= 2 * np.pi * round(float((d * (self.lp / a + self.lq / b)).sum() / 2) / (2 * np.pi))
+        self.d = d + (np.angle(q * p.conj() + 1e-30) - d + np.pi) % (2 * np.pi) - np.pi
+        self.u = np.where(self.lp > 1e-9, p / np.maximum(self.lp, 1e-9), np.exp(1j * (np.angle(q + 1e-30) - self.d)))
+
+    def at(self, X, t):
+        """X : où irait le trait en ligne droite ; le trait plié garde ses bouts et son milieu au même endroit"""
+        if not self.w:
+            return X
+        e = np.maximum(self.lp * (1 - t) + self.lq * t, 0) * self.u * np.exp(1j * self.d * t)
+        z = np.concatenate([[0], np.cumsum(e)])
+        if self.loop:                                   # une boucle reste fermée
+            z -= z[-1] * np.linspace(0, 1, len(z))
+        x = X[:, :2] @ (1, 1j)
+        z += ((x - z).mean() if self.loop else ((x - z)[[0, -1]].sum() + (x - z).mean()) / 3)
+        x += (z - x) * self.w
+        return np.column_stack([x.real, x.imag, X[:, 2]])
+
+
 class Part:
     """Une paire de traits prête à être calculée à n'importe quel instant"""
 
@@ -207,7 +246,7 @@ class Part:
         self.P, self.Q = along(self.a, self.ia), along(self.b, self.ib)
         self.rank, self.cp, self.cq = rank, self.P.mean(0), self.Q.mean(0)
         self.ang, self.k = turn(self.P - self.cp, self.Q - self.cq)
-        self.joints = []
+        self.joints, self.bend = [], Bend(self.P, self.Q, self.a["loop"])
 
     def join(self, G):
         """Accorde la rotation du trait à celle de l'ensemble"""
@@ -231,7 +270,7 @@ class Part:
 
     def at(self, t, arc):
         p, q = self.P - self.cp, self.Q - self.cq
-        return self.centre(t, arc) + spin(p, self.ang * t, self.k ** t) * (1 - t) + spin(q, -self.ang * (1 - t), self.k ** (t - 1)) * t
+        return self.bend.at(self.centre(t, arc) + spin(p, self.ang * t, self.k ** t) * (1 - t) + spin(q, -self.ang * (1 - t), self.k ** (t - 1)) * t, t)
 
     def ride(self, xy, t, arc, end):
         """Un trait sans pendant, emporté par celui-ci"""
@@ -274,7 +313,7 @@ def frame(L, t, arc, flow=None):
         for end, r, u, v in q.joints:
             x, y = X[id(q)], X[id(r)]
             gap = (q.P[end] - r.P[u]) * (1 - t) + (q.Q[end] - r.Q[v]) * t
-            w = u * (1 - t) + v * t
+            w = min(max(u * (1 - t) + v * t, 0), len(y) - 1)                                # une courbe qui dépasse ne sort pas du trait
             i = int(w)
             want = y[i] + (y[min(i + 1, len(y) - 1)] - y[i]) * (w - i) + gap
             s = np.linspace(1, 0, len(x))[:, None]

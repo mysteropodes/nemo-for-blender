@@ -6,8 +6,8 @@ on:
       genre: {description: "lot, ecran ou tout", default: tout}
       seul: {description: "noms d'essais séparés par des virgules (vide : tous)", default: ""}
       systemes: {description: "machines", default: '["ubuntu-latest", "windows-latest"]'}
-      lent: {description: "ralentit les gestes simulés", default: "2"}
-      temps: {description: "secondes accordées à chaque série", default: "240"}
+      lent: {description: "ralentit les gestes simulés", default: "4"}
+      temps: {description: "secondes accordées à chaque série", default: "1800"}
   push:
     branches: [main]
 permissions:
@@ -63,10 +63,11 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(inputs.systemes || '["ubuntu-latest", "windows-latest"]') }}
-        tranche: [1/3, 2/3, 3/3]
+        tranche: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]   # rendu calculé par le processeur : à 3 tranches, la fin des listes ne passait jamais
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
+      - run: git config --global core.autocrlf false       # sinon Windows change des octets dans fixe.ppm, pris pour du texte
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {name: nemo_kit, path: dist}
@@ -98,8 +99,9 @@ jobs:
         shell: bash
         env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}
         run: |
-          X=; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1200x24 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
-          eval $X python tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '2' }} --jobs 2 --temps ${{ inputs.temps || '240' }}
+          # écran Linux haut de 1100, comme la fenêtre : posée en bas d'un écran plus haut, elle sortait décalée de 100 points sur les captures
+          X=; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
+          eval $X python tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '4' }} --jobs 2 --temps ${{ inputs.temps || '1800' }}
       - if: always()
         shell: bash
         id: n

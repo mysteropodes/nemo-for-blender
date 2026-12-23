@@ -68,7 +68,7 @@ def mini(n, *I):
         i = i[::-1] if i.ndim == 2 else i[::-1].mean(2) * 255; h, w = i.shape; print("MINI", n, nom, i.shape)
         for y in range(24): print("DIAG |" + "".join(" .:-=+*#%@"[min(9, int(i[int((y + .5) * h / 24), int((x + .5) * w / 80)] / 25.6))] for x in range(80)) + "|")
     r = G("VIEW_3D", "WINDOW"); print("DIAG vue", r.x, r.y, r.width, r.height, "fenêtre", W().width, W().height, [(a.type, a.x, a.y, a.width, a.height) for a in W().screen.areas], flush=True)
-def compare(n, seuil=2.5, bords=.03):      # sans aucun mode, les bords diffèrent déjà de 2,2 % : la vue n'est pas calée au pixel sur la compo
+def compare(n, seuil=2.5, bords=.01):      # la vue n'est pas calée au pixel sur la compo : selon la hauteur de la fenêtre, le cadre tombe entre deux pixels et 2 à 4 % des bords diffèrent, même sans mode. D'où une comparaison à un pixel de la vue près
     if not fusion.LIVE: rendu(n); return print("INFO vue non fondue avant Blender 5.3 :", n)
     fusion.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu(n); d = np.abs(v - x).max(2) * 255 * C["dedans"]
     plat = np.ones_like(d, bool)                          # loin de tout bord : un voisinage uni
@@ -79,7 +79,7 @@ def compare(n, seuil=2.5, bords=.03):      # sans aucun mode, les bords diffère
     image(n + "_vue", v) if n.startswith(("3d", "zoom", "lueur", "apres")) else None
     if n in REEL:
         er = ecran_reel(n, x); e = np.abs(er - x).max(2) * 255; e[~C["dedans"]] = 0; (e[plat] > 4).mean() >= .003 and mini(n, er, x, e); ok("capture de la fenêtre = rendu, " + n, float((e[plat] > 4).mean()) < .003 and float((e > 24).mean()) < .03, (round(float((e[plat] > 4).mean()), 4), round(float((e > 24).mean()), 4), float(e[plat].max())))
-    m = float(d[plat].max()) if plat.any() else 0; loin = float((d > 12).mean()); C.setdefault("pire", []).append((round(m, 2), round(loin, 4), n)); ok("vue = rendu, " + n, m <= seuil and loin < bords, (round(m, 2), "pixels loin", round(loin, 4), "aplats", round(float(plat.mean()), 2), endroit(d * plat, v, x) if m > seuil else ""))
+    m = float(d[plat].max()) if plat.any() else 0; e = max(1, q // 2); V = [np.roll(np.roll(x, dx, 1), dy, 0) for dx in range(-e, e + 1) for dy in range(-e, e + 1)]; loin = float((np.maximum(np.min(V, 0) - v, v - np.max(V, 0)).max(2) * 255 * C["dedans"] > 12).mean()); C.setdefault("pire", []).append((round(m, 2), round(loin, 4), n)); ok("vue = rendu, " + n, m <= seuil and loin < bords, (round(m, 2), "pixels loin", round(loin, 4), "aplats", round(float(plat.mean()), 2), endroit(d * plat, v, x) if m > seuil else ""))
 def modes(L):
     for k in L:
         C["B"].active_material.ak_mode = k; W().view_layer.update()

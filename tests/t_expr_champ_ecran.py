@@ -77,8 +77,8 @@ def draw(*a, **k): t = time.perf_counter(); _draw(*a, **k); M["dessin"].append((
 def key(*a, **k): t = time.perf_counter(); r = _key(*a, **k); M["touche"].append((time.perf_counter() - t) * 1000); return r
 def mesure(on=True): exprs.put, X.draw, X.Edit.key = (put, draw, key) if on else (_put, _draw, _key)
 GROS = "\n".join(f"const a{i} = [{i}, 2].map(v => v * 2); // ligne {i}" for i in range(40)) + "\n"
-pas(cl("Carré", A_, 0, 2), *deux, lambda: L().f.set(GROS), lambda: L().f.go(len(GROS)), mesure, *[(lambda c=c: frappe(c)) for c in "value / 2 + 7 * 3 - 1 * 5"], lambda: R.update(p=M["put"]), *([rien] * 8), lambda: mesure(False), lambda: ok("aucun calcul pendant la frappe, un seul après", (R["p"], M["put"]) == (0, 1), (R["p"], M["put"])),
-    lambda: ok("coût d'une touche et d'un dessin", sum(M["touche"]) / len(M["touche"]) < 4 and sum(M["dessin"]) / len(M["dessin"]) < 6, f'{sum(M["touche"]) / len(M["touche"]):.2f} ms par touche, {sum(M["dessin"]) / len(M["dessin"]):.2f} ms par dessin, 41 lignes'), tch("ESC"), tch("ESC"), *trois)
+pas(cl("Carré", A_, 0, 2), *deux, lambda: L().f.set(GROS), lambda: L().f.go(len(GROS)), mesure, *[(lambda c=c: frappe(c)) for c in "value / 2 + 7 * 3 - 1 * 5"], lambda: R.update(p=M["put"]), *([rien] * 8), lambda: mesure(False), lambda: vite("aucun calcul pendant la frappe, un seul après", (R["p"], M["put"]) == (0, 1), (R["p"], M["put"])),
+    lambda: vite("coût d'une touche et d'un dessin", sum(M["touche"]) / len(M["touche"]) < 4 and sum(M["dessin"]) / len(M["dessin"]) < 6, f'{sum(M["touche"]) / len(M["touche"]):.2f} ms par touche, {sum(M["dessin"]) / len(M["dessin"]):.2f} ms par dessin, 41 lignes'), tch("ESC"), tch("ESC"), *trois)
 # icônes
 pas(ic("Carré", A_, "ON"), *deux, lambda: ok("= coupe", not exprs.on(O("Carré"), A_) and O("Carré").ak_opacity == 100, O("Carré").ak_opacity), shot("6_coupee"), ic("Carré", A_, "ON"), *deux, lambda: ok("= rallume", O("Carré").ak_opacity == 55, O("Carré").ak_opacity))
 def fouet(vers, p, dx=None):

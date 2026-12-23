@@ -26,7 +26,7 @@ lon = lambda X: np.linalg.norm(np.diff(X, axis=0), axis=1).sum()
 if "--rejoue" in sys.argv:                              # autre Blender, sans rien recalculer : le fichier enregistré suffit
     calls = []; vrai = fx_rope.fill; fx_rope.fill = lambda *a: (calls.append(1), vrai(*a))
     for f in (33, 12): rendu(f"g_rejoue{f}", f)
-    o = bpy.data.objects["Fil"]; np.save(os.path.join(OUT, "g_rejoue.npy"), vu(o, 21)); print("RECALCULS", len(calls)); sys.exit()
+    o = bpy.data.objects["Fil"]; np.save(os.path.join(OUT, "g_rejoue.npy"), vu(o, 21)); print("RECALCULS", len(calls), flush=True); sys.exit()
 
 compo(640, 360, (.012, .02, .09))
 o = trait([(-2, 1), (2, 1)]); o.name = "Fil"; i = fx.add(C, o, "rope"); C.view_layer.update(); X = pose(o)
@@ -50,8 +50,8 @@ regle(o, i, reaction=0); Y = pose(o); ok("réaction 0 : elle suit sans traîner"
 rend = {}
 for f in (12, 33): rend[f] = open(sc.render.filepath, "rb").read() if rendu(f"g_{f}", f) and 0 else None
 v21 = vu(o, 21); blend = os.path.join(OUT, "gravite.blend"); bpy.ops.wm.save_as_mainfile(filepath=blend, copy=True)
-r = subprocess.run([bpy.app.binary_path, "--background", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_gravite.py"), "--", "--rejoue"], capture_output=True, text=True, timeout=80 * 2 * float(os.environ.get("LENT", 1)), stdin=subprocess.DEVNULL)
-ok("fichier rouvert : rien à recalculer", "RECALCULS 0" in r.stdout, r.stdout[-300:] + r.stderr[-300:] if "RECALCULS 0" not in r.stdout else "")
+r = subprocess.run([bpy.app.binary_path, "--background", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_gravite.py"), "--", "--rejoue"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=80 * 2 * float(os.environ.get("LENT", 1)), stdin=subprocess.DEVNULL)
+ok("fichier rouvert : rien à recalculer", "RECALCULS 0" in (r.stdout or ""), "" if "RECALCULS 0" in (r.stdout or "") else [l for l in (r.stdout or "").splitlines() if "RECALCULS" in l or "rror" in l][:4] or (r.returncode, (r.stdout or "")[-300:]))
 q = os.path.join(OUT, "g_rejoue.npy"); w = np.load(q) if os.path.exists(q) else np.zeros((1, 3)); ok("fichier rouvert : mêmes points", w.shape == v21.shape and np.abs(w - v21).max() < 1e-6)
 def pix(n): im = bpy.data.images.load(os.path.join(OUT, n + ".png"), check_existing=False); return np.array(im.pixels[:])
 for f in (12, 33): ok(f"rendu à part, image {f} : mêmes pixels", np.abs(pix(f"g_{f}") - pix(f"g_rejoue{f}")).max() < 2 / 255, np.abs(pix(f"g_{f}") - pix(f"g_rejoue{f}")).max())

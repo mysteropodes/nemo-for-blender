@@ -26,5 +26,5 @@ def ferme():
     """L'image de rendu ouverte dans une fenêtre à part ne gêne pas la suite"""
     for w in bpy.context.window_manager.windows[1:]:
         with bpy.context.temp_override(window=w): bpy.ops.wm.window_close()
-w = [rien] * 5
-lance([debut, cadre, rien, pret, rien, seul, *w, seul2, ferme, rien, seul, *w, seul2, ferme, rien, anim, *w, *w, anim2, ferme, rien, file, *w, *w, file2, lambda: compare("après")], .4)
+w = [quand(lambda: not attend(), 6)]                   # rendu fini : plus rien en route pendant six pas (la file enchaîne ses images)
+lance([debut, cadre, rien, pret, rien, seul, *w, seul2, ferme, rien, seul, *w, seul2, ferme, rien, anim, *w, anim2, ferme, rien, file, *w, file2, lambda: compare("après")], .4)

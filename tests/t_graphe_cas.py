@@ -13,7 +13,7 @@ def P(nom, f, cote=1):
         v = g.View(bpy.context); l = next(l for l in g.lines(bpy.context) if l.name == nom); q = next(q for q in g.points(l, S()) if abs(q[0] - f) < .1)
         return r.x + v.X(q[0]), r.y + v.Y(q[2 if cote > 0 else 1])
 def ppf():
-    with dope(): return T.x_of(G(D, "WINDOW"), 1) - T.x_of(G(D, "WINDOW"), 0)
+    with dope(): return (T.x_of(G(D, "WINDOW"), 100) - T.x_of(G(D, "WINDOW"), 0)) / 100       # sur 100 images : x_of est arrondi au pixel
 def op(nom, **k):
     with dope(): return getattr(bpy.ops.nemo_kit, nom)("EXEC_DEFAULT", True, **k)
 def seul(*N):

@@ -83,6 +83,20 @@ anim2d.drop(o, [11]); W.check(o); ok("derniere cle enlevee : ses intermediaires 
 # paire imposée
 o = neuf(); H = [seg((-1, 1), (1, 1)), seg((-1, -1), (1, -1))]; pose(o, 1, H); pose(o, 9, H); T(o); a = lit(o, 5)[0][:, 1].mean(); W.tie(o, 1, 9, (0, 0), (0, 1)); W.check(o); b = [q[:, 1].mean() for q in lit(o, 5)]; ok("paire imposee", abs(a - 1) < .01 and max(map(abs, b)) < .05, (a, b))
 W.tie(o, 1, 9, (0, 0), None); W.check(o); ok("trait laisse seul", len(lit(o, 5)) == 3, len(lit(o, 5)))
+# un visage qui tourne et un bras qui se plie : chaque trait reste chez lui
+from bl_ext.user_default.nemo_kit import pairing as PA
+rd = lambda x, y, r, a0=0, a1=360: [(x + r * math.cos(math.radians(a)), y + r * .8 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 24)]
+ligne = lambda *P: [tuple(np.array(P[i]) * (1 - t) + np.array(P[i + 1]) * t) for i in range(len(P) - 1) for t in np.linspace(0, 1, 9, endpoint=i == len(P) - 2)]
+def tete(x, y, reg):                                    # yeux ronds, pupilles, trois moustaches de chaque côté
+    return [rd(x, y, 2, 20, 370), rd(x - .75, y, .6), rd(x + .75, y, .6), ligne((x - .75 + reg, y + .06), (x - .72 + reg, y - .06)), ligne((x + .75 + reg, y + .05), (x + .77 + reg, y - .08)),
+            *[ligne((x + c * 1.7, y - .5 + k * .25), (x + c * 2.5, y - .6 + k * .35)) for c in (-1, 1) for k in range(3)]]
+o = neuf(); HA, HB = tete(-2, 1, .5), tete(3, .2, -.5); pose(o, 1, HA); pose(o, 9, HB); T(o); r_ = I.plan(*(I.strokes(fr(f)) for f in (1, 9)))[0]
+ok("visage : chaque trait retrouve le sien", len(r_) == 11 and max(np.linalg.norm(q.Q.mean(0)[:2] - np.array(HB[q.rank]).mean(0)) for q in r_) < .12, sorted((q.rank, round(float(np.linalg.norm(q.Q.mean(0)[:2] - np.array(HB[q.rank]).mean(0))), 2)) for q in r_))
+o = neuf(); pose(o, 1, [ligne((0, 0), (0, -2), (0, -4))]); pose(o, 9, [ligne((0, 0), (-2, 0), (0, -.35))]); T(o); W.tie(o, 1, 9, (0, 0), (0, 0)); W.check(o); L_ = [lit(o, f) for f in range(2, 9)]
+long_ = lambda p: float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum()); m_ = [round(long_(q[0]), 2) for q in L_]; ok("bras qui se plie : il garde sa longueur", all(len(q) == 1 for q in L_) and min(m_) > 3.7 and max(m_) < 4.3, m_)
+o = neuf(); pose(o, 1, [ligne((0, 3), (0, -3)), ligne((0, 3), (3, 1))]); pose(o, 9, [ligne((.5, 3), (0, -3)), ligne((.42, 2), (4, 2))]); T(o, curve=(.3, -.8, .7, 1))
+for k_ in (0, 1): W.tie(o, 1, 9, (0, k_), (0, k_))
+W.check(o); m_ = [round(float(np.ptp(lit(o, f)[1][:, 1])), 2) for f in range(2, 9)]; ok("anticipation : l'accroche ne saute pas a l'autre bout", max(m_) < 3, m_)
 # temps
 rng = np.random.default_rng(3); L = [np.cumsum(rng.normal(0, .05, (60, 2)), 0) + rng.uniform(-3, 3, 2) for _ in range(40)]; o = neuf(); pose(o, 1, L); pose(o, 25, [L[i] + (.4, .2) + rng.normal(0, .01, L[i].shape) for i in rng.permutation(40)])
 t0 = time.time(); r = T(o, 1, 25); t1 = time.time(); W.check(o); t2 = time.time(); print("TEMPS 40 traits, 23 dessins : %.2f s ; controle : %.3f s" % (t1 - t0, t2 - t1), r); ok("quarante traits retrouves", r[0] == 40, r)

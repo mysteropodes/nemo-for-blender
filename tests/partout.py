@@ -1,6 +1,7 @@
 """Lance les essais du kit sur n'importe quel système, sans zsh :
   python tests/partout.py --blender <programme> --zip <nemo_kit.zip> --out <dossier> [--ech <échantillons>] [--genre lot|ecran|tout] [--seul nom,nom] [--jobs 2] [--durs 1]
 Un profil neuf est fait dans <out>/iso, le kit y est installé depuis son .zip comme chez quelqu'un. --ech : dossier contenant ech, snd, vid et src.
+Trois comptes : réussi, raté, à part (ce que cette machine ne peut pas dire : raison écrite). Un plantage après la fin de l'essai est réussi, avec la mention ; pendant l'essai, il rate et sa pile est écrite.
 Sort avec 1 si un essai rate."""
 import argparse
 import concurrent.futures as cf
@@ -13,7 +14,7 @@ import time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 P = argparse.ArgumentParser()
-for a, d in (("blender", None), ("zip", None), ("out", None), ("ech", ""), ("genre", "tout"), ("seul", ""), ("jobs", "2"), ("lent", "1"), ("temps", "240"), ("tranche", "1/1")):
+for a, d in (("blender", None), ("zip", None), ("out", None), ("ech", ""), ("genre", "tout"), ("seul", ""), ("jobs", "2"), ("lent", "1"), ("temps", "240"), ("tranche", "1/1"), ("carte", "" if sys.platform == "darwin" else "opengl")):
     P.add_argument("--" + a, default=d, required=d is None)
 A = P.parse_args()
 OUT, BL = os.path.abspath(A.out), A.blender
@@ -24,9 +25,12 @@ for n in ("ech", "snd", "vid"):
     if A.ech and not os.path.isdir(os.path.join(OUT, n)):
         shutil.copytree(os.path.join(A.ech, n), os.path.join(OUT, n))
 BASE = {**os.environ, "BLENDER_USER_RESOURCES": ISO, "KEASE_USER_FOLDER": KEASE, "S": OUT, "R": os.path.dirname(ICI), "AK_TESTS": ICI, "LENT": A.lent, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
-FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100"]
-# Pas ici : modules d'autres auteurs, scripts d'After installés chez l'auteur, titres de fenêtres lus par macOS, projet d'une vieille version fabriqué par ancien.py
-SANS = {"vieux", "t_kease2d", "kease2d_ecran", "kbar_ecran", "scripts_ecran", "t_scripts", "t_scripts_tous", "volets"}
+FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100", *(["--gpu-backend", A.carte] if A.carte else [])]
+# --carte : sans Vulkan, Blender passe à OpenGL et ouvre une boîte d'avis au milieu de l'écran ; elle avale le premier geste et couvre l'image. Demander OpenGL d'emblée évite la boîte
+# Pas ici, et pourquoi : compté « à part » dans le bilan, jamais tu
+SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease2d": "module d'un autre auteur", "kease2d_ecran": "module d'un autre auteur", "kbar_ecran": "configuration de l'auteur", "scripts_ecran": "scripts d'After installés chez l'auteur",
+        "scripts": "scripts d'After installés chez l'auteur", "scripts_tous": "scripts d'After installés chez l'auteur", "volets": "titres de fenêtres lus par macOS"}
+FINI = "FIN DU SCRIPT"                                  # écrit par Blender après le script de l'essai
 VOULUES = {"avis"}                                      # provoque une erreur exprès, pour voir si l'enregistreur la note
 
 
@@ -68,6 +72,16 @@ def erreurs(s):
     return out
 
 
+def pile(s):
+    """La pile d'un plantage : Blender l'écrit dans un fichier et donne son nom"""
+    for q in re.findall(r"[Ww]riting: (.*?crash\.txt)", s)[-1:]:
+        if os.path.isfile(q.strip()):
+            with open(q.strip(), encoding="utf-8", errors="replace") as f:
+                t = f.read()
+            return t[max(t.find("backtrace"), t.find("Stack trace"), 0):][:3000]
+    return ""
+
+
 def essai(q):
     genre, nom, part = q
     ecran = genre in "fak"
@@ -81,14 +95,22 @@ def essai(q):
     os.makedirs(out, exist_ok=True)
     if A.ech:
         shutil.copytree(os.path.join(A.ech, "src"), os.path.join(out, "src"), dirs_exist_ok=True)
-    env = {**BASE, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "ak" else {"PARTIE": part} if part else {})}
+    tmp = os.path.join(OUT, "tmp", cle)                 # chacun le sien : deux Blenders à la fois écriraient le même fichier de plantage
+    os.makedirs(tmp, exist_ok=True)
+    env = {**BASE, "TMPDIR": tmp, "TEMP": tmp, "TMP": tmp, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "ak" else {"PARTIE": part} if part else {})}
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
-    c, s, d = blender([*args, "--python", os.path.join(ICI, t + ".py")], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    c, s, d = blender([*args, "--python", os.path.join(ICI, t + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
+        for f in F:
+            if re.search(r'[:*?"<>|]', f):
+                os.replace(os.path.join(r_, f), os.path.join(r_, re.sub(r'[:*?"<>|]', "-", f)))
     ok = s.count("RESULTAT ok")
-    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
-    fini = bool(re.search(r"^FIN", s, re.M)) or not ecran and "Blender quit" in s
-    vert = fini and not bad and c != "TROP LONG" and (ok or fini)
-    return vert, cle, ok, c, d, bad, s
+    fini = bool(re.search(r"^FIN", s, re.M))
+    plante = "EXCEPTION_ACCESS_VIOLATION" in s or isinstance(c, int) and (c < 0 or c > 0x80000000)
+    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and "EXCEPTION_ACCESS_VIOLATION" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
+    vert = fini and not bad and c != "TROP LONG"
+    mot = "" if not plante else "plante en se fermant, après la fin" if fini else "PLANTE PENDANT L'ESSAI\n" + pile(s)
+    return vert, cle, ok, c, d, bad, s, mot
 
 
 def main():
@@ -118,32 +140,33 @@ def main():
             t = [l for l in s.splitlines() if "drawab" not in l or "DIAG" in l]; t = t[next((i for i, l in enumerate(t) if "avant | U" in l), 0):]; t = [q for q in "\n".join(t).split("\n\n") if re.search("type:\\d+/U,", q)]
             t = "\n--\n".join(t[:3]).splitlines()
             print(len(t), *t[:110], sep="\n   ", flush=True)
-        for q in re.findall(r"[Ww]riting: (.*?crash\.txt)", s)[-1:]:
-            if os.path.isfile(q.strip()):
-                with open(q.strip(), encoding="utf-8", errors="replace") as f:
-                    t = f.read()
-                print("   " + t[t.find("Stack trace") if "Stack trace" in t else 0:][:3500].replace("\n", "\n   "), flush=True)
-    L = []
+        if pile(s):
+            print("   " + pile(s).replace("\n", "\n   "), flush=True)
+    L, absents, part = [], set(), []
     with open(os.path.join(ICI, "liste.txt"), encoding="utf-8") as f:
         for l in f:
             q = (l.split() + [""])[:3] if len(l.split()) < 3 else l.split()
             nom = {"a": "anim2d", "k": "touches"}.get(q[0], q[1])
-            if nom in SANS or not os.path.isfile(os.path.join(ICI, (nom if nom.startswith("t_") else "t_" + nom) + ".py")):
-                continue
+            court = nom.removeprefix("t_")
+            if not os.path.isfile(os.path.join(ICI, "t_" + court + ".py")):
+                absents.add(court); continue
             if A.genre == "lot" and q[0] in "fak" or A.genre == "ecran" and q[0] not in "fak":
                 continue
             if not A.seul and "diag" in nom:
                 continue
-            if A.seul and nom.removeprefix("t_") not in A.seul.split(","):
+            if A.seul and court not in A.seul.split(","):
                 continue
+            if court in SANS:
+                part.append((court, SANS[court])); continue
             L.append(q)
     i, n = map(int, A.tranche.split("/"))
     L, R = L[i - 1::n], []
     with cf.ThreadPoolExecutor(int(A.jobs)) as ex:
         for r in ex.map(essai, L):
-            vert, cle, ok, c, d, bad, s = r
+            vert, cle, ok, c, d, bad, s, mot = r
+            part += [(cle, l[7:].strip()) for l in s.splitlines() if l.startswith("A PART")]
             R.append(r)
-            print(f"{'  ok ' if vert else 'RATE '} {cle:44} {ok:4} ok  {d:5.0f} s", "" if vert else c, flush=True)
+            print(f"{'  ok ' if vert else 'RATE '} {cle:44} {ok:4} ok  {d:5.0f} s", "" if vert else c, "" if not mot else "| " + mot.replace("\n", "\n         | "), flush=True)
             for l in [l for l in s.splitlines() if l.startswith("DIAG")][:120]:
                 print("         " + l[:300], flush=True)
             for l in [l for l in bad if "Traceback" not in l][:12]:
@@ -153,7 +176,14 @@ def main():
             if not vert and not bad:
                 print("        ", *s.splitlines()[-4:], sep="\n         ", flush=True)
     rate = [r[1] for r in R if not r[0]]
+    ferme = [r[1] for r in R if r[0] and r[7]]
     print(f"\n{len(R) - len(rate)} séries sur {len(R)} sans échec, {sum(r[2] for r in R)} contrôles bons", "| ratées : " + ", ".join(rate) if rate else "")
+    if ferme:
+        print(f"{len(ferme)} réussies dont Blender plante en se fermant : " + ", ".join(ferme))
+    for n, q in sorted(set(part)) if part else ():
+        print(f"à part : {n}, {q}")
+    if absents:
+        print("dans la liste mais pas dans ce dossier : " + ", ".join(sorted(absents)))
     sys.exit(bool(rate))
 
 

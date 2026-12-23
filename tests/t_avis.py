@@ -78,7 +78,7 @@ def hors():
 def esc(): ev(5, 5, "ESC", "PRESS"); ev(5, 5, "ESC", "RELEASE")
 def ouvre(): F._open()
 def centre(): ev(900, 700)
-def fin(): bpy.ops.wm.quit_blender()
+def fin(): print("FIN", flush=True); bpy.ops.wm.quit_blender()
 PAS = [rien, rien, adresses, centre, rien, ouvre, rien, rien, shot("panneau"), rouge, rien, rien, rien, rien, rien, rien, shot("enregistre"), forme, rien, bouge, rien, image, rien, cle, rien, geste, rien, rien, outil, rien, rate, rien, annule, centre, rien, voir, fini, rien, rien, rien, rien,
        shot("actions"), esc, centre, rien, envoie, rien, rien, rien, shot("merci"), arrive, esc, centre, rien, refus, rien, rien, rien, shot("refus"), garde, esc, hors, centre, rien, ouvre, rien, rien, rien, shot("horsligne"), esc, fin]
 def boucle():

@@ -36,4 +36,4 @@ def c(n, **k): return lambda: compare(n, **k)
 P2 = [rien, rien]
 lance([debut, cadre, dessous, *P2, coupe, c("negatif"), shot("negatif"), total(40.0), rien, c("negatif40"), reg("ak_opacite", 50.0), rien, c("opacite50"), total(100.0), reg("ak_opacite", 100.0), mode, rien, c("mode_dessus"),
        anime, rien, c("image20"), va(45), rien, c("image45"), va(20), rien, joue, *[rien] * 6, stop, rien, c("apres_lecture"), lambda: (C["r"].animation_data_clear(), reg("ak_opacite", 100.0)()), rien,
-       change("blur", rayon=12.0), *P2, c("flou"), zoom, *P2, c("zoom_flou", seuil=6, bords=.06), cadre, change("vignette"), *P2, c("vignette"), *[rien] * 4, repos, *[rien] * 4, lambda: repos2("calque d'effets"), change("invert"), rien, dossier, *P2, c("dossier"), shot("dossier")], .4)
+       change("blur", rayon=12.0), *P2, c("flou"), zoom, *P2, c("zoom_flou", seuil=6), cadre, change("vignette"), *P2, c("vignette"), *[rien] * 4, repos, *[rien] * 4, lambda: repos2("calque d'effets"), change("invert"), rien, dossier, *P2, c("dossier"), shot("dossier")], .4)

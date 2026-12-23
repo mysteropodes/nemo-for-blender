@@ -130,8 +130,8 @@ else:
      ferme, rien, outil("BUCKET"), rien, rien, lambda: ok("pot de peinture choisi", tools.current(bpy.context) == "BUCKET" or tools.current, bpy.context.mode), geste(lambda: (lambda g: tire(g.x + g.width / 2, g.y + g.height / 2, 0))(G("VIEW_3D", "WINDOW"))), rien, rien, rien, lambda: ok("le pot remplit", nb(20) >= 2, nb(20)), shot("pot"),
      outil("G_BOX"), rien, a(24), rien, dessine(-20), lambda: touche("RET"), rien, rien, lambda: ok("rectangle dessiné", 24 in L() and nb(24) >= 1, K()), shot("rect"),
      outil("STROKES"), rien, lambda: ok("choisir des traits", bpy.context.mode == "EDIT_GREASE_PENCIL"), outil("SELECT"), rien, a(4), rien, shot("fin2d"),
-     lambda: clic(XB[0], 1087), rien, rien, rien, lambda: ok("bouton Motion : retour", not S().ak_2d and not S().ak_frames and D().modifiers[paint.MOD].show_viewport, (S().ak_2d, S().ak_frames)), rien, shot("after"), lambda: ok("sans pelure d'oignon", teintes()[0] < 50 and teintes()[2] > 100, teintes()),
-     lambda: ev(900, 900), rien, lambda: ev(XB[1], 1087), rien, lambda: clic(XB[1], 1087), rien, rien, rien, lambda: ok("bouton Animation 2D", S().ak_2d), shot("retour"),
+     lambda: clic(XB[0], W().height - 13), rien, rien, rien, lambda: ok("bouton Motion : retour", not S().ak_2d and not S().ak_frames and D().modifiers[paint.MOD].show_viewport, (S().ak_2d, S().ak_frames)), rien, shot("after"), lambda: ok("sans pelure d'oignon", teintes()[0] < 50 and teintes()[2] > 100, teintes()),
+     lambda: ev(900, 900), rien, lambda: ev(XB[1], W().height - 13), rien, lambda: clic(XB[1], W().height - 13), rien, rien, rien, lambda: ok("bouton Animation 2D", S().ak_2d), shot("retour"),
      lambda: (setattr(S().render, "resolution_percentage", 25), S().frame_set(4), setattr(S().render, "filepath", OUT + "/rendu.png"), bpy.ops.render.render(write_still=True)), lambda: rendu()]
     def rendu():
         import numpy as np
