@@ -211,3 +211,4 @@ l t_systeme
 l t_moteur
 l t_expr_pretes
 f expr_pretes_ecran
+f diag_vue

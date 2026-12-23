@@ -103,7 +103,7 @@ def main():
     # le profil est en français, comme les essais
     fr = os.path.join(OUT, "francais.py")
     with open(fr, "w", encoding="utf-8") as f:
-        f.write("import bpy\nv = bpy.context.preferences.view\nv.language = 'fr_FR'\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
+        f.write("import bpy\nv = bpy.context.preferences.view\nv.language = 'fr_FR'\nv.show_splash = False\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
                 "from bl_ext.user_default.nemo_kit import js, machine\nprint('SYSTEME', machine.KIND, '| moteur', js.lib() and js.lib()[1].__name__)\n")
     c, s, _d = blender(["--background", "--python", fr], env, os.path.join(OUT, "journaux", "_langue.txt"), 300)
     print(*[l for l in s.splitlines() if re.search("SYSTEME|Error|Trace", l)], flush=True)
@@ -132,6 +132,8 @@ def main():
                 continue
             if A.genre == "lot" and q[0] in "fak" or A.genre == "ecran" and q[0] not in "fak":
                 continue
+            if not A.seul and "diag" in nom:
+                continue
             if A.seul and nom.removeprefix("t_") not in A.seul.split(","):
                 continue
             L.append(q)
@@ -142,6 +144,8 @@ def main():
             vert, cle, ok, c, d, bad, s = r
             R.append(r)
             print(f"{'  ok ' if vert else 'RATE '} {cle:44} {ok:4} ok  {d:5.0f} s", "" if vert else c, flush=True)
+            for l in [l for l in s.splitlines() if l.startswith("DIAG")][:120]:
+                print("         " + l[:300], flush=True)
             for l in [l for l in bad if "Traceback" not in l][:12]:
                 print("        ", l[:300], flush=True)
             for b in [] if vert else erreurs(s)[:10]:

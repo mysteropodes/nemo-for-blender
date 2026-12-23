@@ -17,3 +17,9 @@ def taille():
                 F._send(n, "setFrame:display:", None, Rect(r.x, r.y, L[0] * k, 1100 * k + r.h - c.h), ctypes.c_bool(True))
     return .2 if N[0] < 8 else .5
 if sys.platform == "darwin": bpy.app.timers.register(taille, first_interval=.05, persistent=True)
+if sys.platform.startswith("linux"):                    # sans carte graphique, Blender ne relit pas sa fenêtre (tout noir) : on photographie l'écran
+    import os, subprocess
+    def capture(filepath="", **m):
+        bpy.context.window_manager.windows[0].screen.areas[0].tag_redraw(); vrai.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1); w = bpy.context.window_manager.windows[0]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "x11grab", "-video_size", f"{w.width}x{w.height}", "-i", os.environ["DISPLAY"] + "+0,0", "-frames:v", "1", filepath], check=True); return {"FINISHED"}
+    vrai = bpy.ops; faux = vrai._bpy_ops_submodule("screen"); faux.screenshot = capture; vrai.screen = faux
