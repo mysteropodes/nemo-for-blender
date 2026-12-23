@@ -316,6 +316,8 @@ l t_parcours
 l t_col_places
 l t_dispo_colonnes
 l t_tous_ensemble
+l t_teinte_dossier
+f teinte_dossier_ecran
 f tous_ensemble_ecran
 f col_bords
 f survol_liste

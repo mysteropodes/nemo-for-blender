@@ -6,6 +6,14 @@ from .comp_lien import title
 from .folders import branch, chosen, focus, inner, new, parents, picked, put, settle, tree, ungroup
 from .units import T, in_comp
 
+def geometry(scene, c):
+    """Montre ou cache la position, l'échelle, la rotation et l'opacité du dossier ; on l'ouvre pour les voir"""
+    from .precomp import make
+    k = make(scene, c)
+    T().unfold(k)
+    c.ak_ouvert = c.ak_ouvert or T().is_unfolded(k)
+
+
 drop = None                                            # pendant un glissé : (y du trait, retrait, bande du dossier visé ou None)
 
 
@@ -85,7 +93,7 @@ class AK_OT_folder(bpy.types.Operator):
     bl_label = "Dossier"
     bl_options = {"REGISTER", "UNDO"}
     do: EnumProperty(items=[("NEW", "Grouper dans un dossier", "Range les calques sélectionnés dans un nouveau dossier"), ("INTO", "Ranger dans le dossier", ""), ("OUT", "Sortir du dossier", ""),
-                            ("OPEN", "Ouvrir ou fermer le dossier", ""), ("UNGROUP", "Dégrouper le dossier", "Retire le dossier, ses calques restent"), ("DELETE", "Supprimer le dossier et ses calques", ""), ("ENTER", "Ouvrir seul, comme une précomposition", "Ne montre plus que ce dossier. Le nom de la composition, au-dessus de la timeline, ramène à tout"),
+                            ("OPEN", "Ouvrir ou fermer le dossier", ""), ("GEO", "Montrer ou cacher la géométrie du dossier", ""), ("UNGROUP", "Dégrouper le dossier", "Retire le dossier, ses calques restent"), ("DELETE", "Supprimer le dossier et ses calques", ""), ("ENTER", "Ouvrir seul, comme une précomposition", "Ne montre plus que ce dossier. Le nom de la composition, au-dessus de la timeline, ramène à tout"),
                             ("LEAVE", "Revenir à la composition", "")])
     name: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
 
@@ -126,6 +134,8 @@ class AK_OT_folder(bpy.types.Operator):
             precomp.enter(context, c)
         elif self.do == "OPEN":
             c.ak_ouvert = not c.ak_ouvert
+        elif self.do == "GEO":
+            geometry(scene, c)
         elif self.do == "UNGROUP":
             ungroup(scene, c)
         else:
@@ -336,7 +346,8 @@ class AK_MT_folder(bpy.types.Menu):
         l.separator()
         l.operator("nemo_kit.folder_rename", text="Renommer…")
         l.operator("nemo_kit.folder", text="Replier" if c.ak_ouvert else "Déplier").do = "OPEN"
-        l.prop_menu_enum(c, "color_tag", text="Étiquette")
+        l.menu("AK_MT_label")
+        l.operator("nemo_kit.folder", text="Cacher sa géométrie" if T().is_unfolded(context.object) else "Montrer sa géométrie").do = "GEO"
         from .switches import in_menu as options
         options(l, context)
         l.separator()

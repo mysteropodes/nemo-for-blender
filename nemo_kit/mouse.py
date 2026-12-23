@@ -1,7 +1,7 @@
 """Clics et clic droit dans la timeline, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, StringProperty
-from . import (dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, panes, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes,
+from . import (clic_dossier, dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, panes, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes,
                tl_colonnes, tl_keys, tl_places, tl_survol, tlinks, trace, units, valeurs_choisies)
 from .chrono import stopwatch
 from .units import T, in_comp, in_timeline
@@ -240,17 +240,11 @@ class AK_OT_tl_click(bpy.types.Operator):
 
     def dossier(self, context, event, sub, mx, u, t):
         from . import columns
-        near = lambda x: abs(mx - u(x)) <= u(8)
         c, w = sub[0], skin.cols(context.region)
         y, k, q = (sub[2] + sub[3]) / 2, precomp.ctl(c), tl_colonnes.slot(w, mx)
-        if mx < u(tl_places.EYE + 8):
-            c.ak_hide = not c.ak_hide
-        elif near(tl_places.SOLO):
-            c.ak_solo = not c.ak_solo
-        elif near(tl_places.LOCK):
-            c.ak_lock = not c.ak_lock
-        elif near(tl_places.TWIRL):
-            c.ak_ouvert = not c.ak_ouvert
+        done = clic_dossier.left(context, event, c, mx, u)
+        if done is not None:
+            self.menu = done or self.menu
         elif c.ak_lock and (q != "NAME" if k else q in columns.TIMES):
             pass
         elif q == "SHY":

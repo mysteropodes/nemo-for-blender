@@ -301,7 +301,8 @@ def clone(nodes, home):
                 continue
             new = bpy.data.collections.new(n[1].name)
             new["ak_dossier"] = 1
-            new.color_tag, new.ak_ouvert, new.ak_hide = n[1].color_tag, n[1].ak_ouvert, n[1].ak_hide
+            T().same_tint(new, n[1])
+            new.ak_ouvert, new.ak_hide = n[1].ak_ouvert, n[1].ak_hide
             c.children.link(new)
             twin[n[1]] = new
             k = ctl(n[1])

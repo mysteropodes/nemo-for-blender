@@ -205,7 +205,8 @@ def rows(context, region):
                 add(k, remap.PATH, None)
                 more_under(k, remap.PATH)
             if k and x.ak_ouvert:
-                under(k, _mattes(k) + [(TR_ROW, None)] + _props(k))
+                P = _props(k)                           # « Géométrie » ne se montre qu'une fois demandée : les calques du dossier d'abord
+                under(k, _mattes(k) + ([(TR_ROW, None)] if P else []) + P)
             continue
         if seen:
             depth[x.name] = d

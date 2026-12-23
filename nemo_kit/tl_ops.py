@@ -213,7 +213,9 @@ def _label(context, name, c):
     o = context.scene.objects.get(name)
     if o is None:
         return {"CANCELLED"}
-    for q in T().picked_layers(context) if o.select_get() else [o]:
+    x = precomp.folder(o, context.scene) or o           # le contrôle d'un dossier : c'est le dossier qui prend la couleur
+    L = precomp.items(T().picked_layers(context), context.scene)
+    for q in L if x in L else [x]:
         q.ak_teinte, q.ak_teinte_choisie = c, True
     T().redraw()
     return {"FINISHED"}
@@ -239,7 +241,8 @@ class AK_OT_label_color(bpy.types.Operator):
         o = context.scene.objects.get(self.name)
         if o is None:
             return {"CANCELLED"}
-        self.color = T().tint_of(o)
+        c = precomp.folder(o, context.scene)
+        self.color = T().folder_tint(c, (.6, .6, .7)) if c else T().tint_of(o)
         return context.window_manager.invoke_props_dialog(self, width=240)
 
     def draw(self, context):

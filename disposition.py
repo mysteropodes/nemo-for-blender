@@ -19,6 +19,7 @@ def split(a, direction, factor):
 
 def s1():
     from bl_ext.user_default.nemo_kit import theme
+    bpy.app.driver_namespace["ak_chantier"] = True          # sinon le kit remet en place les zones qu'on ferme
     theme.apply()
     bpy.ops.wm.save_userpref()
     old = [w for n in ("Motion", "After") for w in [bpy.data.workspaces.get(n)] if w]

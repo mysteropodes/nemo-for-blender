@@ -31,6 +31,7 @@ def champ(o, nom, *V, par=SOURIS):
     for v in V:
         setattr(o, E.twin(o, nom), v)
     E._geste.clear()
+    C.view_layer.update()
 
 
 def vals(nom, *Q):

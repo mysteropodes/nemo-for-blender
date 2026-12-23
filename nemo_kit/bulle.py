@@ -237,7 +237,7 @@ def lines(L, p, words, b, todo, y1, right):
 def tint(L, o):
     """La couleur de l'étiquette d'un calque ou d'un dossier"""
     c = _folder(o)
-    return L.t.FOLDER_TINTS.get(c.color_tag, rgb(KEY)[:3]) + (1,) if c else L.t.tint_of(o) + (1,)
+    return L.t.folder_tint(c, rgb(KEY)[:3]) + (1,) if c else L.t.tint_of(o) + (1,)
 
 
 def register():

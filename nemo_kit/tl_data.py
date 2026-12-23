@@ -172,18 +172,6 @@ def tint_of(o):
     return tuple(o.ak_teinte) if o.ak_duree or o.ak_teinte_choisie else T().type_tint(o)
 
 
-class _Tints:
-    """Étiquette de couleur d'une collection → sa couleur dans le thème de Blender"""
-
-    def get(self, tag, default=None):
-        n = tag[6:] if tag.startswith("COLOR_") else ""
-        L = bpy.context.preferences.themes[0].collection_color
-        return tuple(L[int(n) - 1].color[:3]) if n.isdigit() and 0 < int(n) <= len(L) else default
-
-
-FOLDER_TINTS = _Tints()
-
-
 def label_icon(n):
     """Pastille de l'étiquette n. 0 si l'image n'a pas pu se faire : le menu reste utilisable"""
     global _icons
@@ -628,7 +616,9 @@ OBJECT = {"ak_duree": _open(BoolProperty, "ak_duree", name="Durée propre", desc
           "ak_separe": StringProperty(name="Dimensions séparées"),
           "ak_os_ouvert": BoolProperty(name="Os affichés"),
           "ak_os_liste": BoolProperty(name="Liste des os dépliée", default=True)}
-COLLECTION = {"ak_ouvert": BoolProperty(name="Dossier déplié", default=True)}
+COLLECTION = {"ak_ouvert": BoolProperty(name="Dossier déplié", default=True),
+              "ak_teinte": FloatVectorProperty(name="Étiquette", subtype="COLOR", size=3, min=0, max=1, default=(.6, .6, .7)),
+              "ak_teinte_choisie": BoolProperty(name="Étiquette choisie")}
 SCENE = {"ak_timeline": BoolProperty(name="Timeline du kit", update=_opened),
          "ak_defile": IntProperty(name="Défilement", min=0)}
 HOMES = ((bpy.types.Object, OBJECT), (bpy.types.Collection, COLLECTION), (bpy.types.Scene, SCENE))

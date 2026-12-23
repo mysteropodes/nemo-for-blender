@@ -138,7 +138,7 @@ def mine(nodes):
         out = []
         for n in ns:
             x = n[1] if n[0] == "OBJ" else precomp.ctl(n[1])
-            out.append(name(x) if n[0] == "OBJ" else [name(x), n[1].ak_hide, n[1].ak_guide, n[1].color_tag, n[1].ak_mode, walk(n[2])])
+            out.append(name(x) if n[0] == "OBJ" else [name(x), n[1].ak_hide, n[1].ak_guide, precomp.T().folder_tag(n[1]), n[1].ak_mode, walk(n[2])])
         return out
     return json.dumps(walk(nodes), ensure_ascii=False)
 
@@ -164,6 +164,6 @@ def plan(nodes, of=None):
         for n in ns:
             x = n[1] if n[0] == "OBJ" else precomp.ctl(n[1])
             name = x.name if of is None else of[x].name if x in of else "?" + x.name
-            out.append(name if n[0] == "OBJ" else [name, n[1].ak_hide, n[1].ak_guide, n[1].color_tag, n[1].ak_mode, walk(n[2])])
+            out.append(name if n[0] == "OBJ" else [name, n[1].ak_hide, n[1].ak_guide, precomp.T().folder_tag(n[1]), n[1].ak_mode, walk(n[2])])
         return out
     return json.dumps(walk(nodes), ensure_ascii=False)

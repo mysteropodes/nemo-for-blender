@@ -36,8 +36,8 @@ def cree():
     S().frame_set(35); choisir("Rectangle", "Ellipse")
 pas(esc, esc, cree, rien, rien, lambda: touche("C", oskey=True, shift=True), rien, rien, lambda: ok("Cmd+Maj+C : precomposer = dossier", C("Précomp 1") and K("Précomp 1") and choisis() == {"Précomp 1"}, (list(bpy.data.collections), choisis())),
     lambda: touche("G", oskey=True, shift=True), rien, rien, lambda: ok("degroupe", not C("Précomp 1") and not [o for o in S().objects if precomp.inner(o)]), lambda: choisir("Rectangle", "Ellipse"), lambda: touche("G", oskey=True), rien, rien, rien,
-    lambda: ok("Cmd+G", choisis() == {"Dossier 1"}, choisis()), lambda: ok("lignes du dossier", lignes()[:5] == ["Texte", "Dossier 1", skin.TR_ROW, "Ellipse", "Rectangle"], lignes()), shot("dossier"))
-pas(lambda: cd(T.px(tl_places.WATCH), p=skin.TR_ROW), rien, rien, lambda: ok("Geometrie se deplie", [x for x in lignes() if x in ("location", "scale", "rotation_euler", units.OPA)] == ["location", "scale", "rotation_euler", units.OPA], lignes()), shot("geometrie"),
+    lambda: ok("Cmd+G", choisis() == {"Dossier 1"}, choisis()), lambda: ok("lignes du dossier", lignes()[:4] == ["Texte", "Dossier 1", "Ellipse", "Rectangle"], lignes()), shot("dossier"))
+pas(lambda: cd(T.px(tl_places.TWIRL), oskey=True), rien, rien, lambda: ok("Geometrie sur demande, avant les calques", lignes()[2] == skin.TR_ROW, lignes()), lambda: ok("Geometrie se deplie", [x for x in lignes() if x in ("location", "scale", "rotation_euler", units.OPA)] == ["location", "scale", "rotation_euler", units.OPA], lignes()), shot("geometrie"),
     lambda: cd(T.px(tl_places.WATCH), p="location"), rien, rien, lambda: ok("chronometre du dossier", len(T.curves_for(K(), "location", None)) >= 2), lambda: cd(T.px(tl_places.WATCH), p=skin.TR_ROW), rien)
 pas(lambda: touche("T", "DOPESHEET_EDITOR"), rien, rien, lambda: ok("T montre l'opacite du dossier", units.OPA in lignes() and "scale" not in lignes(), lignes()), lambda: touche("T", "DOPESHEET_EDITOR"), rien)
 # effet par la recherche habituelle, dossier choisi

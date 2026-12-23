@@ -125,7 +125,7 @@ def draw_bars():
             continue
         cy = (y0 + y1) / 2
         if path == t.ROW_FOLDER:
-            r, c = folders.span(o, sc), t.FOLDER_TINTS.get(o.color_tag, rgb(KEY)[:3])
+            r, c = folders.span(o, sc), t.folder_tint(o, rgb(KEY)[:3])
             if r:                                       # la barre d'un dossier va du premier début à la dernière fin
                 d = t.late(o)
                 x0, x1, sel = px(r[0], d), px(r[1] + 1, d), o in dirs

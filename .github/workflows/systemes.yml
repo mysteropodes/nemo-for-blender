@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {name: nemo_kit, path: dist}
-      - uses: actions/cache@v4                          # Blender et Mesa : téléchargés une fois, pas à chaque passage
+      - uses: actions/cache/restore@v4                  # Blender et Mesa : téléchargés une fois, pas à chaque passage
         id: reserve
         with: {path: "${{ runner.temp }}/blender", key: "blender-${{ env.BLENDER }}-${{ runner.os }}-1"}
       - if: runner.os == 'Linux'
@@ -95,6 +95,10 @@ jobs:
             7z x "$env:RUNNER_TEMP\m.7z" "-o$env:RUNNER_TEMP\mesa" -y | Out-Null; Copy-Item "$env:RUNNER_TEMP\mesa\x64\*.dll" "$env:RUNNER_TEMP\blender"
           }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress | Out-Null }
+      - if: steps.reserve.outputs.cache-hit != 'true'      # tout de suite : à la fin, un essai raté empêcherait de garder le téléchargement
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with: {path: "${{ runner.temp }}/blender", key: "blender-${{ env.BLENDER }}-${{ runner.os }}-1"}
       - name: Essais
         shell: bash
         env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}

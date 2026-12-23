@@ -112,7 +112,8 @@ def _lay(to_scene, ns, box, to, dirs):
         if n[0] == "COLL":
             d = dirs[to[x]]
             folders._relink(to_scene, ["COLL", d], box)
-            d.color_tag, d.ak_hide, d.ak_guide = n[1].color_tag, n[1].ak_hide, n[1].ak_guide
+            precomp.T().same_tint(d, n[1])
+            d.ak_hide, d.ak_guide = n[1].ak_hide, n[1].ak_guide
             if d.ak_mode != n[1].ak_mode:
                 d.ak_mode = n[1].ak_mode
             folders._relink(to_scene, ["OBJ", to[x]], box)

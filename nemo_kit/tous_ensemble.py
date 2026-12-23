@@ -36,11 +36,7 @@ def texts(context):
 
 def twin(o, name):
     """Le champ à dessiner pour ce réglage : le double si plusieurs calques sont choisis"""
-    return HEAD + name if name in PATHS and several(bpy.context) else name
-
-
-def real(name):
-    return name.removeprefix(HEAD)
+    return HEAD + name if (name in PATHS or name == "ak_round") and several(bpy.context) else name
 
 
 # ---------------------------------------------------------------- lire et écrire

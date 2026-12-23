@@ -142,6 +142,8 @@ def main():
     if A.genre != "lot":
         c, s, _d = blender([*FENETRE, "--python", os.path.join(ICI, "taille.py"), "--python", os.path.join(ICI, "..", "disposition.py"), "--", "--enregistrer"], {**env, "AK_SHOT": os.path.join(OUT, "depart.png")}, os.path.join(OUT, "journaux", "_depart.txt"), 300)
         print("espace de travail :", c, *[l for l in s.splitlines() if re.search("Error|Trace", l)], flush=True)
+        if c:                                           # sans lui, tous les essais à l'écran seraient faux
+            sys.exit(s[-3000:])
     for cas in ("fenetre", "bavard") if A.seul in ("diag",) else ():      # "nu", "kit", "compo" : la fermeture après un rendu, sans puis avec le kit
         fond = [*FENETRE, *(["--debug-events", "--debug-handlers"] if cas == "bavard" else [])] if cas in ("fenetre", "bavard") else ["--background"]
         c, s, d = blender([*fond, *(["--factory-startup"] if cas == "nu" else []), "--python", os.path.join(ICI, "diag_systeme.py")], {**env, "CAS": "fenetre" if cas == "bavard" else cas}, os.path.join(OUT, "journaux", "_diag_" + cas + ".txt"), 400)

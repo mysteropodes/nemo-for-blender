@@ -24,7 +24,7 @@ def glisse(): x, y = fantome("Chef"); return tire(x, y, 0, fantome("Carre")[1] -
 pas(geste(glisse), *att, lambda: ok("glisser sur les lignes voisines : timides aussi", O("Chef").ak_shy and O("Carre").ak_shy and not O("Fond").ak_shy, [(o.name, o.ak_shy) for o in S().objects]), shot("t_marques"))
 def dossier():
     c = bpy.data.collections[D["c"]]; ya = ligne("Dedans")[1]
-    h = abs(ligne("Rond")[1] - ligne("Fond")[1]); clic(chan().x + skin.cols(chan())["shy"], ya + 2 * h)       # la ligne du dossier, puis « Géométrie », puis son calque
+    h = abs(ligne("Rond")[1] - ligne("Fond")[1]); clic(chan().x + skin.cols(chan())["shy"], ya + h)       # la ligne du dossier, puis son calque
 pas(dossier, *att, lambda: ok("le fantôme d'un dossier", bpy.data.collections[D["c"]].ak_shy and not O("Dedans").ak_shy))
 def barre():
     r = G("DOPESHEET_EDITOR", "HEADER"); u = bpy.context.preferences.system.ui_scale; clic(r.x + r.width - float(os.environ.get("FX", 83)) * u, r.y + r.height / 2)

@@ -5,7 +5,8 @@ from . import tl_bords, tl_keys, units
 from .folders import ordered_layers
 from .folders_ops import delete as erase, split
 from .skin import draw_bars, draw_list, foot, type_tint
-from .tl_data import (FOLDER_TINTS, OPACITY, OPACITY_NODE, PROP_NAMES, ROW_BONE, ROW_BONES, ROW_FOLDER, bone_shown, bones, ensure_opacity, flip_split, folder_layers, in_degrees,
+from .teinte_dossier import FOLDER_TINTS, folder_tag, folder_tint, same_tint        # noqa
+from .tl_data import (OPACITY, OPACITY_NODE, PROP_NAMES, ROW_BONE, ROW_BONES, ROW_FOLDER, bone_shown, bones, ensure_opacity, flip_split, folder_layers, in_degrees,
                       is_unfolded, label_icon, path_of, pick_bone, picked_layers, picked_or_active, renumber, rotation_of, set_span, show, shown, split_of, tint_of, unfold,
                       unfold_bone, value_boxes, work_span)
 from .tl_gestes import pick_in_box

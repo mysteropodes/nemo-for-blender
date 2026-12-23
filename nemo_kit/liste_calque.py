@@ -153,7 +153,7 @@ def folder(L, o, y0, y1, depth):
     switch(L, "EYE", u(EYE), cy, u(6), not o.ak_hide, L.white, over)
     switch(L, "SOLO", u(SOLO), cy, u(8), o.ak_solo, rgb("E7C74C"), over)
     switch(L, "LOCK", u(LOCK), cy, u(6), o.ak_lock, L.white, over)
-    col, dx = t.FOLDER_TINTS.get(o.color_tag, rgb(KEY)[:3]) + (1,), INDENT * min(depth or 0, 6)
+    col, dx = t.folder_tint(o, rgb(KEY)[:3]) + (1,), INDENT * min(depth or 0, 6)
     p.dot(u(tl_places.LABEL), cy, u(5), col)
     icon(p, "OPEN" if o.ak_ouvert else "SHUT", u(tl_places.TWIRL), cy, u(7), L.white, u(1.6))
     icon(p, "COMP" if comp_lien.shown(o) else "FOLDER", u(tl_places.TYPE + dx), cy, u(7), col)

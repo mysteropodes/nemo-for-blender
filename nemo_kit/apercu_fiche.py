@@ -20,7 +20,7 @@ SAUF = {
     "RenderSettings": {"ffmpeg", "image_settings", "bake", "filepath", "stamp_note_text", "metadata_input", "threads", "use_file_extension", "use_overwrite", "use_placeholder"},
     "ViewLayer": {"objects", "depsgraph", "freestyle_settings"},
     "LayerCollection": {"collection"},
-    "Collection": {"name", "objects", "all_objects", "collection_children", "collection_objects", "children_recursive", "exporters", "active_exporter_index", "color_tag"},
+    "Collection": {"name", "objects", "all_objects", "collection_children", "collection_objects", "children_recursive", "exporters", "active_exporter_index", "color_tag", "ak_teinte", "ak_teinte_choisie", "ak_ouvert"},
     "PoseBone": {"matrix", "matrix_channel", "head", "tail", "motion_path"},
     bpy.types.Image.__name__: {"name", "pixels", "bindcode", "frame_duration", "render_slots", "has_data"},
     "ImageUser": {"frame_current"},

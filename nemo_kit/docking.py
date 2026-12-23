@@ -413,7 +413,7 @@ def _memes(a, b):
 
 def watch():
     """Deux fois par seconde. Une fenêtre ou un projet qui vient de s'ouvrir prend la disposition ; ensuite, c'est la disposition qui suit la fenêtre"""
-    if not _now or etapes.occupe():
+    if not _now or etapes.occupe() or bpy.app.driver_namespace.get("ak_chantier"):       # disposition.py est en train de découper l'écran
         return
     w = floating.main()
     if w.screen.show_fullscreen:
