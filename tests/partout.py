@@ -25,7 +25,7 @@ for n in ("ech", "snd", "vid"):
     if A.ech and not os.path.isdir(os.path.join(OUT, n)):
         shutil.copytree(os.path.join(A.ech, n), os.path.join(OUT, n))
 BASE = {**os.environ, "BLENDER_USER_RESOURCES": ISO, "KEASE_USER_FOLDER": KEASE, "S": OUT, "R": os.path.dirname(ICI), "AK_TESTS": ICI, "LENT": A.lent, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
-FENETRE = ["--debug-memory", "--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100", *(["--gpu-backend", A.carte] if A.carte else [])]
+FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100", *(["--gpu-backend", A.carte] if A.carte else [])]
 # --carte : sans Vulkan, Blender passe à OpenGL et ouvre une boîte d'avis au milieu de l'écran ; elle avale le premier geste et couvre l'image. Demander OpenGL d'emblée évite la boîte
 # Pas ici, et pourquoi : compté « à part » dans le bilan, jamais tu
 SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease2d": "module d'un autre auteur", "kease2d_ecran": "module d'un autre auteur", "kbar_ecran": "configuration de l'auteur", "scripts_ecran": "scripts d'After installés chez l'auteur",
