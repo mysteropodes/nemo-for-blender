@@ -6,7 +6,9 @@ F, L = P.FILL, P.LINE; C = bpy.context; B0 = {}
 _p = pastilles._pair                                       # où les carrés ont été dessinés, dans la région du moment
 def note(x, y, n, off, u, c): r = c.region; B0.update({F: (r.x + x + n * .3, r.y + y - n * .3), L: (r.x + x + off[0] + n * .8, r.y + y - off[1] - n * .8), "SWAP": (r.x + x + n + off[0] / 2, r.y + y - off[1] / 2), "NONE": (r.x + x + off[0] / 2, r.y + y - n - off[1] / 2), "PIP": (r.x + x + n * .8, r.y + y - n - off[1] - 18 * u)}); return _p(x, y, n, off, u, c)
 pastilles._pair = note
-def sur(k): return lambda: (ev(B0[k][0] + 2, B0[k][1]), clic(*B0[k]))
+def sur(k):                                                # la souris arrive, s'arrête, puis clique : un bouton tout juste dessiné ne prend pas un clic du même instant
+    def g(): x, y = B0[k]; return [lambda: ev(x + 2, y), lambda: ev(x, y), lambda: ev(x, y, "LEFTMOUSE", "PRESS"), lambda: ev(x, y, "LEFTMOUSE", "RELEASE")]
+    return geste(g)
 def pres(a, b, e=.006): return a is not None and b is not None and teintes.close(a, b, e)
 def cree():
     with vue():
@@ -27,14 +29,14 @@ def anime():
 T2 = [rien, rien]
 def roue():                                                # un vrai glissé dans la roue du sélecteur ouvert sous la souris
     x, y = R["roue"]; return tire(x, y, 24, 30)
-Q = [cree, *T2, sur(F), *T2, *T2, shot("1_choix"), garde("a", fond), garde("roue", lambda: (B0[F][0] - 6, B0[F][1] - 14)), geste(roue), *T2, shot("2_choisi"),
+Q = [devant, cree, *T2, sur(F), *T2, *T2, shot("1_choix"), garde("a", fond), garde("roue", lambda: (B0[F][0] - 6, B0[F][1] - 14)), geste(roue), *T2, shot("2_choisi"),
      lambda: ok("la roue change le fond", not pres(fond(), R["a"]), (R["a"], fond())), loin, *T2, *T2, lambda: ok("cliquer ailleurs referme, sans changer la sélection", O("R").select_get() and C.object == O("R"), C.object), annule, *T2, *T2, lambda: ok("un seul Cmd+Z le rend", pres(fond(), R["a"]), (fond(), len(S().objects))), *T2,
      sur("SWAP"), *T2, lambda: ok("double flèche : le fond part au contour", fond() is None and pres(trait(), (.8, .1, .1)), (fond(), trait())), annule, *T2, *T2, lambda: ok("Cmd+Z rend l'échange", pres(fond(), (.8, .1, .1)) and trait() is None, (fond(), trait())),
      sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), *T2, *T2, lambda: ok("pipette : la couleur exacte du solide", pres(fond(), (.05, .3, .9)), (couleurs.hexa(fond()), couleurs.hexa((.05, .3, .9)))), shot("3_pipette"), annule, *T2, *T2, lambda: ok("un seul Cmd+Z rend la pipette", pres(fond(), (.8, .1, .1)), fond()),
      sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, esc, *T2, lambda: ok("pipette : Échap ne change rien", pres(fond(), (.8, .1, .1)), fond()),
      sur(L), *T2, *T2, shot("4_contour"), loin, *T2, *T2, *T2, lambda: ok("cliquer le contour le met devant", C.window_manager.ak_pastille == L), sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), *T2, *T2, lambda: ok("la pipette va au contour, qui s'allume", pres(trait(), (.05, .3, .9)), trait()), shot("5_contour"),
      sur("NONE"), *T2, lambda: ok("aucune : le contour s'éteint", trait() is None and fond() is not None)]
-Q2 = [cree, *T2, lambda: seul(), *T2, lambda: setattr(C.window_manager, "ak_pastille", F), rien, sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), quand(lambda: pres(C.window_manager.ak_new_color, (.05, .3, .9)), 1, 20), lambda: ok("rien de choisi : les prochains calques", pres(C.window_manager.ak_new_color, (.05, .3, .9)) and pres(fond(), (.8, .1, .1)), tuple(C.window_manager.ak_new_color)), shot("6_rien"),
+Q2 = [devant, cree, *T2, lambda: seul(), *T2, lambda: setattr(C.window_manager, "ak_pastille", F), rien, sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), quand(lambda: pres(C.window_manager.ak_new_color, (.05, .3, .9)), 1, 20), lambda: ok("rien de choisi : les prochains calques", pres(C.window_manager.ak_new_color, (.05, .3, .9)) and pres(fond(), (.8, .1, .1)), tuple(C.window_manager.ak_new_color)), shot("6_rien"),
      lambda: docking._now.update(bar="RIGHT") or docking._bar(), *T2, *T2, lambda: seul("R"), *T2, *T2, sur("SWAP"), *T2, lambda: ok("à droite : la double flèche", fond() is None and trait() is not None, (fond(), trait())), shot("7_droite"),
      lambda: docking._now.update(bar="TOP") or docking._bar(), *T2, *T2, *T2, *T2, sur(L), *T2, *T2, shot("8_haut"), lambda: ok("en haut : clic sur le contour", C.window_manager.ak_pastille == L), loin, *T2, *T2, sur(F), *T2, *T2, lambda: ok("en haut : clic sur le fond", C.window_manager.ak_pastille == F), loin, *T2, *T2,
      lambda: docking._now.update(bar="LEFT") or docking._bar(), *T2, lambda: seul("R"), anime, *T2, *T2, lambda: R.__setitem__("n", pastilles._last[0][0].color), lambda: S().frame_set(20), *T2, *T2, lambda: ok("fond animé : le carré suit la tête de lecture", not pres(R["n"], pastilles._last[0][0].color), (R["n"], pastilles._last[0][0].color)), shot("9_anime")]

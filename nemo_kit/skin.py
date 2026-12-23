@@ -170,7 +170,7 @@ def draw_bars():
     for f in tl_rows.over:
         f(ctx, subs)
     if not rows:
-        t_ = "Compo vide : menu Calque › Nouveau, ou glisser un fichier ici"        # au milieu, et jamais sous la tête de lecture posée au début
+        t_ = "Aucun calque de ce nom" if ctx.space_data.dopesheet.filter_text.strip() and t.layers(ctx) else "Compo vide : menu Calque › Nouveau, ou glisser un fichier ici"        # au milieu, et jamais sous la tête de lecture posée au début
         tw = width(t_, u(12))
         text(max(u(16), (w - tw) / 2, min(X(sc.frame_start) + u(16), w - tw - u(8))), y_top - u(60), t_, u(12), rgb(DIM))
 

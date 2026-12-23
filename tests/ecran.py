@@ -49,6 +49,13 @@ def quand(cond, n=1, max=400):
     def f(): k[0] += 1; k[1] = k[1] + 1 if cond() else 0; return None if k[1] >= n or k[0] >= max else ATTENDS
     return f
 def esc(): touche("ESC")
+def devant():
+    """Windows : la pipette lit la fenêtre qui est sous la souris. Le terminal qui lance l'essai ne doit pas couvrir Blender"""
+    if sys.platform != "win32": return
+    import ctypes
+    u = ctypes.windll.user32; u.FindWindowW.restype = ctypes.c_void_p
+    h = u.FindWindowW("GHOST_WindowClass", None)
+    print("DEVANT", bool(h and u.SetWindowPos(ctypes.c_void_p(h), ctypes.c_void_p(-1), 0, 0, 0, 0, 0x13)), flush=True)      # au premier plan, sans bouger ni prendre le clavier
 def lance(L, pas=.35):
     pas *= LENT
     def run():
