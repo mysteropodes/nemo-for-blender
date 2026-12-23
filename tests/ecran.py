@@ -75,6 +75,9 @@ def vue():
     w, a = next((w, a) for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D")
     return bpy.context.temp_override(window=w, area=a, region=next(r for r in a.regions if r.type == "WINDOW"))
 def geste(calc): return ("G", calc)
+def presse(x, y):
+    """Un vrai clic sur un bouton : la souris arrive, s'arrête, appuie, relâche. Un bouton tout juste dessiné ne prend pas un clic du même instant"""
+    return [lambda: ev(x + 2, y), lambda: ev(x, y), lambda: ev(x, y, "LEFTMOUSE", "PRESS"), lambda: ev(x, y, "LEFTMOUSE", "RELEASE")]
 def tire(x0, y0, dx, dy=0, fin=True, **m):
     P = [lambda: (ev(x0 - 40, y0), ev(x0 - 3, y0), ev(x0, y0, **m)), lambda: ev(x0, y0, "LEFTMOUSE", "PRESS", **m), *[(lambda q=q: ev(x0 + dx * q / 4, y0 + dy * q / 4, **m)) for q in range(1, 5)]]
     return P + ([lambda: ev(x0 + dx, y0 + dy, "LEFTMOUSE", "RELEASE", **m), rien] if fin else [rien])

@@ -4,7 +4,7 @@ import bpy
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import canvas, puppet
+from . import canvas, loupe_zone, puppet
 from .blending import image_node
 from .comp import comp_camera, place_camera
 from .outil_actif import focus
@@ -35,7 +35,7 @@ class AK_OT_canvas(bpy.types.Operator):
         self.p = self.at = on_plane(context, self.x, self.y)
         self.carry = False
         if k == "ZOOM":
-            self.z, self.off = r3.view_camera_zoom, tuple(r3.view_camera_offset)
+            self.z, self.off, self.alone = r3.view_camera_zoom, tuple(r3.view_camera_offset), not event.alt
         elif k in CAMERA:
             cam = comp_camera(context.scene)
             if cam is None or context.scene.camera != cam:
@@ -91,7 +91,10 @@ class AK_OT_canvas(bpy.types.Operator):
             return self.cancel_all(context)
         if event.type != "LEFTMOUSE" or event.value != "RELEASE":
             return {"RUNNING_MODAL"}
-        if k == "ZOOM" and not self.moved:
+        box = loupe_zone.drop()
+        if k == "ZOOM" and box:
+            loupe_zone.go(context, box)
+        elif k == "ZOOM" and not self.moved:
             zoom_at(context, self.x, self.y, self.z + (-12 if event.alt else 12))
         elif k in CAMERA and self.moved and T():
             for p in ("location", "rotation_euler"):
@@ -112,7 +115,10 @@ class AK_OT_canvas(bpy.types.Operator):
         k = self.tool
         if k == "ZOOM":
             context.region_data.view_camera_offset = self.off
-            zoom_at(context, self.x, self.y, self.z + (dx + dy) * .25)
+            if self.alone:
+                loupe_zone.show(context, self.x, self.y, self.x + dx, self.y + dy)
+            else:
+                zoom_at(context, self.x, self.y, self.z + (dx + dy) * .25)
         elif k in CAMERA:
             if self.cam.data.type == "ORTHO":           # le cadre reste exactement le même au moment du passage
                 place_camera(context.scene, "3D")
@@ -158,6 +164,7 @@ class AK_OT_canvas(bpy.types.Operator):
 
     def cancel_all(self, context):
         if self.tool == "ZOOM":
+            loupe_zone.drop()
             context.region_data.view_camera_zoom, context.region_data.view_camera_offset = self.z, self.off
         elif self.tool in CAMERA:
             self.cam.matrix_world = self.m

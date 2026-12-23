@@ -6,9 +6,7 @@ F, L = P.FILL, P.LINE; C = bpy.context; B0 = {}
 _p = pastilles._pair                                       # où les carrés ont été dessinés, dans la région du moment
 def note(x, y, n, off, u, c): r = c.region; B0.update({F: (r.x + x + n * .3, r.y + y - n * .3), L: (r.x + x + off[0] + n * .8, r.y + y - off[1] - n * .8), "SWAP": (r.x + x + n + off[0] / 2, r.y + y - off[1] / 2), "NONE": (r.x + x + off[0] / 2, r.y + y - n - off[1] / 2), "PIP": (r.x + x + n * .8, r.y + y - n - off[1] - 18 * u)}); return _p(x, y, n, off, u, c)
 pastilles._pair = note
-def sur(k):                                                # la souris arrive, s'arrête, puis clique : un bouton tout juste dessiné ne prend pas un clic du même instant
-    def g(): x, y = B0[k]; return [lambda: ev(x + 2, y), lambda: ev(x, y), lambda: ev(x, y, "LEFTMOUSE", "PRESS"), lambda: ev(x, y, "LEFTMOUSE", "RELEASE")]
-    return geste(g)
+def sur(k): return geste(lambda: presse(*B0[k]))
 def pres(a, b, e=.006): return a is not None and b is not None and teintes.close(a, b, e)
 def cree():
     with vue():

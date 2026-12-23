@@ -27,11 +27,11 @@ def dossier():
     h = abs(ligne("Rond")[1] - ligne("Fond")[1]); clic(chan().x + skin.cols(chan())["shy"], ya + h)       # la ligne du dossier, puis son calque
 pas(dossier, *att, lambda: ok("le fantôme d'un dossier", bpy.data.collections[D["c"]].ak_shy and not O("Dedans").ak_shy))
 def barre():
-    r = G("DOPESHEET_EDITOR", "HEADER"); u = bpy.context.preferences.system.ui_scale; clic(r.x + r.width - float(os.environ.get("FX", 83)) * u, r.y + r.height / 2)
-pas(barre, *att, lambda: ok("le fantôme de la barre : la liste ne garde que les autres", S().ak_shy_on and set(liste()) & {"Rond", "Carre", "Chef", "Dedans", "Enfant", "Fond"} == {"Enfant", "Fond"}, (S().ak_shy_on, liste())), shot("t_caches"))
+    r = G("DOPESHEET_EDITOR", "HEADER"); u = bpy.context.preferences.system.ui_scale; return presse(r.x + r.width - float(os.environ.get("FX", 83)) * u, r.y + r.height / 2)
+pas(geste(barre), *att, lambda: ok("le fantôme de la barre : la liste ne garde que les autres", S().ak_shy_on and set(liste()) & {"Rond", "Carre", "Chef", "Dedans", "Enfant", "Fond"} == {"Enfant", "Fond"}, (S().ak_shy_on, liste())), shot("t_caches"))
 def image2(): D["cache"] = image("i1"); ok("timides et cachés de la liste : image identique au pixel près", D["cache"] == D["avant"] and len(set(D["avant"])) > 3)
 def parent(): x = O("Enfant").matrix_world.translation.x; O("Chef").location.x = 1; C.view_layer.update(); ok("un parent timide et caché commande toujours", abs(O("Enfant").matrix_world.translation.x - x - 1) < 1e-4); O("Chef").location.x = 0; C.view_layer.update()
-pas(image2, parent, barre, *att, lambda: ok("un second clic les remontre tous", not S().ak_shy_on and {"Rond", "Carre", "Chef", "Dedans", "Enfant", "Fond"} <= set(liste()), liste()))
+pas(image2, parent, geste(barre), *att, lambda: ok("un second clic les remontre tous", not S().ak_shy_on and {"Rond", "Carre", "Chef", "Dedans", "Enfant", "Fond"} <= set(liste()), liste()))
 def guide():
     with vue(): T.pick(C, [O("Fond")]); N.switch(do="GUIDE"); T.pick(C, [])
     bpy.data.collections[D["c"]].ak_guide = True

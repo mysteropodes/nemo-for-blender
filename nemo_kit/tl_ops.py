@@ -456,7 +456,7 @@ class AK_OT_graph_switch(_Keyed, bpy.types.Operator):
 
 
 # ---------------------------------------------------------------- aide
-HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("I / O", "Entrée ou sortie du calque"),
+HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("0 à 9", "Aller au marqueur de ce numéro, Maj : le poser ici"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("I / O", "Entrée ou sortie du calque"),
                       ("B / N", "Bornes de la zone de travail"), ("{cmd}+Alt+B", "Zone de travail sur les calques"), ("Alt ou {cmd}+molette, = -", "Zoomer dans le temps"), (";", "De près sur l'image, ou toute la composition"))),
         ("Afficher", (("P S R T", "Position, échelle, rotation, opacité"), ("Maj+P S R T", "Ajouter à l'affichage"), ("U", "Propriétés animées, deux fois : modifiées"), ("E", "Effets, deux fois : expressions"),
                       ("Maj+F3", "Barres ou courbes"))),

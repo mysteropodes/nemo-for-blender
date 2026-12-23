@@ -18,7 +18,7 @@ from .units import box
 TOOLS = {
     "SELECT": ("Sélection (V)", "Déplacer et redimensionner par le cadre", None), "HAND": ("Main (H)", "Glisser pour déplacer la vue. Double-clic sur l'outil : tout voir", "HAND"),
     "TURN": ("Tourner la vue (H)", "Glisser autour du centre pour tourner la compo sans toucher au rendu. Maj : par pas de 15°. Double-clic : remettre droit. Depuis les autres outils : Alt+glisser", "SCROLL_XY"),
-    "ZOOM": ("Zoom (Z)", "Clic : zoom avant. Alt+clic : zoom arrière. Glisser : zoom continu. Double-clic sur l'outil : 100 %", "ZOOM_IN"),
+    "ZOOM": ("Zoom (Z)", "Clic : zoom avant. Alt+clic : zoom arrière. Glisser : encadrer la zone à agrandir. Alt+glisser : zoom continu. Double-clic sur l'outil : 100 %", "ZOOM_IN"),
     "ORBIT": ("Orbite de la caméra (C)", "Tourner la caméra autour du calque choisi, ou du centre", "SCROLL_XY"), "PAN": ("Panoramique de la caméra (C)", "Déplacer la caméra de côté", "SCROLL_XY"),
     "DOLLY": ("Avancer la caméra (C)", "Glisser vers le haut pour avancer", "SCROLL_Y"), "ROTATE": ("Rotation (W)", "", None),
     "ANCHOR": ("Point d'ancrage (Y)", "Glisser déplace le point d'ancrage sans bouger le calque", "CROSSHAIR"),

@@ -1,5 +1,5 @@
 """Les gestes d'After qui passent devant les touches de Blender et celles du reste du kit : inscrits en dernier par keymap, donc prioritaires"""
-from . import touches_base
+from . import marqueurs_numeros, touches_base
 from .machine import CMD
 
 RES = ("viewer", "J", (CMD,), {"do": "res", "value": "1"}), ("viewer", "J", (CMD, "shift"), {"do": "res", "value": "2"}), ("viewer", "J", (CMD, "alt", "shift"), {"do": "res", "value": "4"})
@@ -44,6 +44,7 @@ def put(kc, items):
     for km in (dope, chan):
         for k in BOTH + TIME:
             add(km, *k)
+    marqueurs_numeros.keys(items, (view,), (dope, chan))
     for k, d in (("RIGHT_ARROW", 1), ("LEFT_ARROW", -1)):   # Blender sautait d'une seconde
         for m, n in (((), 1), (("shift",), 10)):
             add(frames, "tl_go", k, (CMD,) + m, {"by": d * n})
