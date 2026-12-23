@@ -52,9 +52,9 @@ def fidele():
 def debit():
     im = bpy.data.images.new("b", 320, 180); import random; random.seed(1); im.pixels = [random.random() for _ in range(320 * 180 * 4)]; im.filepath_raw = D + "/bruit.png"; im.file_format = "PNG"; im.save(); A.import_footage(filepath=D + "/bruit.png"); z = C.object
     for i in range(3): z.scale[0] = 1 + i / 10; z.keyframe_insert("scale", index=0, frame=i * 7)
-    sc.frame_end = 74; R = {}
+    sc.frame_end = 74; R = {}; lisse = sc.eevee.taa_render_samples; sc.eevee.taa_render_samples = 1        # 300 images : une demi-heure sans carte graphique, et le poids ne dépend pas du lissage
     for k, q in (("haute", {"quality": "HIGH"}), ("basse", {"quality": "LOW"}), ("d1", {"quality": "RATE", "rate": .2}), ("d4", {"quality": "RATE", "rate": .5})): sortir(k, "MP4", **q); R[k] = os.path.getsize(f"{D}/{k}.mp4") * 8 / 3 / 1e6
-    ok("la qualite change le poids", R["haute"] > R["basse"] * 1.5, R); ok("le debit demande est tenu", .12 < R["d1"] < .34 and .3 < R["d4"] < .7, R); bpy.data.objects.remove(z); sc.frame_end = 14
+    ok("la qualite change le poids", R["haute"] > R["basse"] * 1.5, R); ok("le debit demande est tenu", .12 < R["d1"] < .34 and .3 < R["d4"] < .7, R); bpy.data.objects.remove(z); sc.frame_end = 14; sc.eevee.taa_render_samples = lisse
 def zone():
     sc.use_preview_range = True; sc.frame_preview_start, sc.frame_preview_end = 3, 7; sortir("zone", "MP4", span="WORK"); v, _a, _f = lire(D + "/zone.mp4"); ok("export de la zone de travail", v["nb_read_packets"] == "5" and (sc.frame_start, sc.frame_end) == (0, 14), v["nb_read_packets"]); sc.use_preview_range = False
 def file():
@@ -63,6 +63,6 @@ def file():
 def vide():
     for s in list(sc.sequence_editor.strips): sc.sequence_editor.strips.remove(s)
     ok("sans son : dit, rien d'ecrit", sortir("rien", "SOUND") == {"CANCELLED"} and not os.path.exists(D + "/rien.wav"))
-for f in (sons, png, tailles, fidele, debit, zone, file, vide):
+for f in (sons, png, tailles, fidele, zone, file, debit, vide):
     try: f()
     except Exception: print("RESULTAT ECHEC", f.__name__); traceback.print_exc()

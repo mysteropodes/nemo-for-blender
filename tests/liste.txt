@@ -57,6 +57,8 @@ l t_manques_lot
 l t_dossier_ops
 l t_comps
 l t_comps_annule
+l t_rendu_fil
+l t_diag_scenes
 l t_vieux
 l t_texte
 l t_intervalle
@@ -256,3 +258,5 @@ f flot_traits
 l t_sans_kit_retour
 f diag_rendus
 f aide_ecran
+l t_diag_memoire
+l t_scenes_jetees

@@ -5,7 +5,7 @@ import os
 import bpy
 from mathutils import Matrix, Vector
 from . import anchor, exprs, folders, fx, mattes, multiparent, source_text, traj, units
-from .comp import PX
+from .comp import PX, drop_scene
 from .fusion_modes import ORDER
 from .langue import other
 from .precomp import folder, is_ctl
@@ -786,7 +786,7 @@ def host(op, *a):
         for o in list(s.objects):
             if len(o.users_scene) == 1:
                 bpy.data.objects.remove(o)
-        bpy.data.scenes.remove(s)
+        drop_scene(s)
         return None
     if op == "open":
         if bpy.context.window:

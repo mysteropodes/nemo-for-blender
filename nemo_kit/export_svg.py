@@ -710,7 +710,7 @@ class Svg:
     def strike(self, s):
         for o in list(s.collection.objects):
             s.collection.objects.unlink(o)
-        bpy.data.scenes.remove(s)
+        comp.drop_scene(s)
 
     def expose(self, s):
         """Rend cette scène → pixels de 0 à 1, première ligne en haut"""
@@ -842,7 +842,7 @@ class Svg:
             c = cam.data
             bpy.data.objects.remove(cam)
             bpy.data.cameras.remove(c)
-            bpy.data.scenes.remove(s)
+            comp.drop_scene(s)
 
     # ------------------------------------------------------------ caches
     def own(self, o):
