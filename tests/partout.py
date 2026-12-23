@@ -110,10 +110,14 @@ def main():
     if A.genre != "lot":
         c, s, _d = blender([*FENETRE, "--python", os.path.join(ICI, "taille.py"), "--python", os.path.join(ICI, "..", "disposition.py"), "--", "--enregistrer"], {**env, "AK_SHOT": os.path.join(OUT, "depart.png")}, os.path.join(OUT, "journaux", "_depart.txt"), 300)
         print("espace de travail :", c, *[l for l in s.splitlines() if re.search("Error|Trace", l)], flush=True)
-    for cas in ("nu", "kit", "compo", "fenetre"):       # la fermeture après un rendu, sans puis avec le kit
-        fond = [*FENETRE] if cas == "fenetre" else ["--background"]
-        c, s, d = blender([*fond, *(["--factory-startup"] if cas == "nu" else []), "--python", os.path.join(ICI, "diag_systeme.py")], {**env, "CAS": cas}, os.path.join(OUT, "journaux", "_diag_" + cas + ".txt"), 400)
+    for cas in ("fenetre", "bavard") if A.seul in ("diag",) else ():      # "nu", "kit", "compo" : la fermeture après un rendu, sans puis avec le kit
+        fond = [*FENETRE, *(["--debug-events", "--debug-handlers"] if cas == "bavard" else [])] if cas in ("fenetre", "bavard") else ["--background"]
+        c, s, d = blender([*fond, *(["--factory-startup"] if cas == "nu" else []), "--python", os.path.join(ICI, "diag_systeme.py")], {**env, "CAS": "fenetre" if cas == "bavard" else cas}, os.path.join(OUT, "journaux", "_diag_" + cas + ".txt"), 400)
         print(f"diagnostic {cas} : {c}, {d:.0f} s", *[l for l in s.splitlines() if re.search("^DIAG|Traceback|Error|EXCEPTION", l)], sep="\n   ", flush=True)
+        if cas == "bavard":
+            t = [l for l in s.splitlines() if "drawab" not in l or "DIAG" in l]; t = t[next((i for i, l in enumerate(t) if "avant | U" in l), 0):]; t = [q for q in "\n".join(t).split("\n\n") if re.search("type:\\d+/U,", q)]
+            t = "\n--\n".join(t[:3]).splitlines()
+            print(len(t), *t[:110], sep="\n   ", flush=True)
         for q in re.findall(r"[Ww]riting: (.*?crash\.txt)", s)[-1:]:
             if os.path.isfile(q.strip()):
                 with open(q.strip(), encoding="utf-8", errors="replace") as f:

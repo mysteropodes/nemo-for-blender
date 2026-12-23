@@ -22,7 +22,23 @@ if CAS == "fenetre":
     def milieu(ou): r = E.G(ou, "WINDOW"); return r.x + r.width // 2, r.y + r.height // 2
     def seul(k, ou, **m): return [lambda: E.ev(*milieu(ou)), E.rien, lambda: E.ev(*milieu(ou), k, "PRESS", **m), lambda: E.ev(*milieu(ou), k, "RELEASE", **m), E.rien]
     r3 = [E.rien] * 3
-    Q = [f, monte, *r3, montre("avant"), lambda: E.touche("U"), *r3, montre("U vue, d'un coup"), *seul("U", "VIEW_3D"), *r3, montre("U vue, à part"), lambda: E.touche("U", "DOPESHEET_EDITOR"), *r3, montre("U timeline, d'un coup"),
+    def touches():
+        wm = bpy.context.window_manager
+        dis("modaux", [o.bl_idname for o in E.W().modal_operators], "| option", K.wanted(), "| jeu", wm.keyconfigs.active.name)
+        for nom, kc in (("addon", wm.keyconfigs.addon), ("user", wm.keyconfigs.user)):
+            for km in kc.keymaps:
+                L = [(i.idname, i.active, i.any, i.shift, i.ctrl, i.alt, i.oskey, i.value) for i in km.keymap_items if i.type == "U"]
+                if L and km.name in ("Object Mode", "Dopesheet", "Animation Channels", "Animation", "Markers", "Window", "Screen", "User Interface"): dis("touche U", nom, km.name, L[:4])
+    def captures():
+        import subprocess, numpy as np, time
+        q = os.environ["AK_OUT"] + "/capture.png"
+        def lu(p):
+            i = bpy.data.images.load(p, check_existing=False); v = np.array(i.pixels[:]).reshape(-1, 4)[:, :3]; bpy.data.images.remove(i); return round(float(v.mean()), 3), round(float((v.max(1) > .02).mean()), 3)
+        for n in range(3):
+            with bpy.context.temp_override(window=E.W()): bpy.ops.screen.screenshot(filepath=q); dis("capture", n, lu(q)); bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1)
+        if sys.platform.startswith("linux"):
+            x = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "x11grab", "-video_size", "1800x1100", "-i", os.environ.get("DISPLAY", ":0") + "+0,0", "-frames:v", "1", q[:-4] + "_x.png"], capture_output=True, text=True); dis("x11grab", x.returncode, x.stderr[-200:], lu(q[:-4] + "_x.png") if not x.returncode else "")
+    Q = [f, captures, monte, *r3, touches, montre("avant"), lambda: E.touche("U"), *r3, montre("U vue, d'un coup"), *seul("U", "VIEW_3D"), *r3, montre("U vue, à part"), lambda: E.touche("U", "DOPESHEET_EDITOR"), *r3, montre("U timeline, d'un coup"),
          *seul("U", "DOPESHEET_EDITOR"), *r3, montre("U timeline, à part"), lambda: E.touche("I", oskey=True), *r3, montre("Cmd+I, d'un coup"), *seul("I", "VIEW_3D", oskey=True), *r3, *r3, montre("Cmd+I, à part"), lambda: os._exit(0)]
     def pas():
         g = Q.pop(0)
