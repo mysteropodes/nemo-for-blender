@@ -72,20 +72,23 @@ def lay():
             own = (hour,) if o.ak_duree and precomp.LOW not in o else None
             if precomp.LOW in o:                        # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
                 _narrow(held, None, *span)
-            elif hour and not own:                      # l'heure du dossier peut sortir de la compo
+            elif (hour or "ak_cp_bornes" in o) and not own:                      # l'heure du dossier peut sortir de la compo
                 _narrow(held, hour, *span)
-            acts = bool(o.get("ak_adjust"))
+            acts, only = bool(o.get("ak_adjust")), o in say.guides       # guide : dans la vue seulement ; un calque d'effets n'a pas ce choix, il s'éteint
+            on = on and not (acts and only)
             if not acts:
                 tl_vue.show_again(o)
             P = [p for p in ((ACTS,) if acts else FLAGS) if not _busy(o, p) and (acts or not getattr(o, p))]
             for p in P:
-                if on and (own or held):
+                if only and p == "hide_render":
+                    o.hide_render = True
+                elif on and (own or held):
                     _drive(o, p, own, held)
                 elif acts:
                     o["ak_vis"] = float(on)
                 elif not on:
                     setattr(o, p, True)
-            if P and (acts or not on or own or held):
+            if P and (acts or only or not on or own or held):
                 o[MARK] = " ".join(P)
 
 

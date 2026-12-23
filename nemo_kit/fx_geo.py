@@ -4,6 +4,7 @@ from .blending import image_node
 from .langue import fr
 from .comp import PX
 from .fx import F, FX, GEO, aim, full, prop
+from . import fx_plus
 from .net import Net
 
 VERSION = "16"
@@ -304,6 +305,7 @@ def leftover(net, sorts):
         out.append(net.math("LESS_THAN", net.math("MAXIMUM", p[0], p[1]), .5))
     if "echo" in sorts:
         out.append(net.math("SUBTRACT", 1.0, net("ShaderNodeAttribute", attribute_type="INSTANCER", attribute_name="ak_echo").outputs["Fac"]))
+    out += [fx_plus.left(net, s) for s in sorted(sorts) if s.startswith(fx_plus.FOLD)]
     for i in sorted(int(s[8:]) for s in sorts if s.startswith("effector")):
         from .fx_color import attr
         from .fx_more import zoned
@@ -401,7 +403,7 @@ def halo(net, geo, I, letters=False):
     return join(net, halos, shape, net("GeometryNodeSwitch", {0: alone, 1: main, 2: join(net, frame, line)}, input_type="GEOMETRY").outputs[0])
 
 
-HOLES = ("wipe", "radial", "stores", "rough")
+HOLES = ("wipe", "radial", "stores", "rough", *sorted(fx_plus.CUT))
 
 
 def tints_of(o, i):
@@ -436,9 +438,12 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     nt.nodes.clear()
     net = Net(nt)
     al = net.math("MULTIPLY", net.math("MULTIPLY", attr(net, "ak_opacite"), .01), net.math("SUBTRACT", 1.0, attr(net, "ak_trans")))
+    from .comp_layer import holes
     from .mattes import live, shade
     if o and live(o):
         al = net.math("MULTIPLY", al, shade(net, o))
+    for k in holes(net, o) if o else ():                # une compo posée est rognée à son cadre, contours et ombres compris
+        al = net.math("MULTIPLY", al, k)
     for k in leftover(net, extra):
         al = net.math("MULTIPLY", al, k)
     if letters:
@@ -479,8 +484,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
 
 
 BODY = {"pin": pin, "tile": tile, "disp": None, "echo": echo, "boole": None, "mask": mask, "repeat": repeat, "turb": turb, "wave": wave, "twirl": twirl, "bulge": bulge}
-BARE = {"rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin"}      # rendent des tracés, pas une surface
-BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin")
+BARE = {"rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
+BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND)
 HALO = ["Rayon", "Direction", "Distance", "Sorte", "Large"]
 
 
@@ -514,19 +519,19 @@ def build(o):
         ad.drivers.remove(c)
     for m in [m for m in o.modifiers if m.name.startswith(MOD)]:
         o.modifiers.remove(m)
-    from . import mattes, text_range
+    from . import comp_layer, mattes, text_range
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters_ = text_range.build(o, o.active_material)
-    own = o if mattes.live(o) else None               # avec des caches, ses propres matières
+    own = o if mattes.live(o) or comp_layer.frames(o) else None               # avec des caches, ses propres matières
     from . import fx_path
     from . import fx_more, fx_rope, fx_rough
-    BODY.update(fx_path.BODY, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
+    BODY.update(fx_path.BODY, **fx_plus.BODY, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
     img = image_node(o)
-    order = [(i, k) for g in GEO for i, k in on if k == g and not (k == "disp" and (img or carte(o, i) is None)) and not (k == "tile" and not img) and not (k == "boole" and not fusible(o, i))]
+    order = [(i, k) for g in GEO for i, k in on if k == g and not (k == "disp" and (img or carte(o, i) is None)) and not (k == "tile" and not img) and not (k in fx_plus.UV and img) and not (k == "boole" and not fusible(o, i))]
     if not img:
         blur = [(i, k) for i, k in on if k == "blur"]
         order += (blur or [(i, k) for i, k in on if k == "mask"])[:1]                               # en dernier : l'ombre et la lueur partent de la forme nette
-    order += [(i, k) for i, k in on if k == "tile" and not img] + [(i, k) for i, k in on if k == "repeat"] + [(i, k) for i, k in on if k == "effector"] + [(i, k) for i, k in on if k == "echo"]
+    order += [(i, k) for i, k in on if k == "tile" and not img] + [(i, k) for i, k in on if k in fx_plus.FOLD and not img] + [(i, k) for i, k in on if k == "repeat"] + [(i, k) for i, k in on if k == "effector"] + [(i, k) for i, k in on if k == "echo"]
     if any(k == "tube" for _i, k in order):             # le tube remplace le trait
         order = [q for q in order if q[1] != "stroke"]
     if o.type != "CURVE":
@@ -547,7 +552,7 @@ def build(o):
         order = [q for q in order if q[0] not in aims]
         at = next(n for n, q in enumerate(order) if q[1] == "stroke")
         order[at:at] = ([(0, "part")] if late else []) + late
-    extra = {k if k != "effector" else f"effector{i}" for i, k in order if k in {"echo", "effector"} or k == "tile" and not img}
+    extra = {k if k not in {"effector", *fx_plus.FOLD} else f"{k}{i}" for i, k in order if k in {"echo", "effector", *fx_plus.FOLD} or k == "tile" and not img}
     has_stroke = any(k == "stroke" for _i, k in order)
     mat = o.active_material
     order, rough = fx_rough.sort_out(o, order, homes)
@@ -576,6 +581,8 @@ def build(o):
             elif kind == "echo":
                 from .fx_time import holder
                 far = holder(o)
+            if kind in fx_plus.BODY:
+                body, name = fx_plus.recipe(o, i, kind, body, name)
             how, h = deform, homes.get(i)
             if kind in BEND and o.type not in {"MESH", "GREASEPENCIL"}:
                 how, name = (by_letter, name + " (lettres)") if letters else (outline_bare, name + " (contour)")

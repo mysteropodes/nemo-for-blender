@@ -2,11 +2,15 @@
 
 **English** · [Français](README.fr.md)
 
+[![Nemo Kit in two minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
+
+**[▶ Watch the film, with sound (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)**
+
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.7.0).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.0).
 
-> **Version 0.7.0 is out for Mac** (Apple silicon): [download it](../../releases/latest). Windows and Linux are being tested and come next.
+> **Version 0.8.0 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -16,7 +20,7 @@ This extension adds a **Motion** tab. A comp is a Blender scene, a layer is a Bl
 
 ## Install
 
-You need a Mac with Apple silicon and **Blender 5.2 or later**, and nothing else. Windows and Linux come next.
+You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon, Windows or Linux.
 
 **[Step-by-step guide, for people who have never used Blender →](docs/INSTALL.md)**
 
@@ -27,15 +31,13 @@ You need a Mac with Apple silicon and **Blender 5.2 or later**, and nothing else
 
 ## What you get
 
-- **Animation**: layer timeline with its expression row, folders that act as precomps and can be time-remapped, several parents per layer, graph editor, motion paths, separate dimensions, `P` `S` `R` `T` `U` and most of the shortcuts you know.
-- **Design**: shapes and pen, masks, track mattes, about fifty effects, text animators, 3D layers and a camera.
+- **Animation**: layer timeline with its expression row, comps inside comps, folders that act as precomps and can be time-remapped, several parents per layer, graph editor, motion paths, separate dimensions, `P` `S` `R` `T` `U` and most of the shortcuts you know.
+- **Design**: shapes and pen, masks, track mattes, more than seventy effects, text animators, 3D layers and a camera.
 - **2D drawing**: frame by frame, onion skin, automatic in-betweens, paint bucket, and a pins rig called Shapper.
-- **Files**: `.ai`, `.svg` and `.psd` with their layers, images, videos and sounds. Motion tracking. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue.
+- **Files**: `.ai`, `.svg` and `.psd` with their layers, images, videos and sounds. Motion tracking. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue, and to SVG.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
-
-Windows and Linux versions are being tested: [see the results](../../actions).
 
 ## Feedback
 

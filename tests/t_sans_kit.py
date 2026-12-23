@@ -25,6 +25,16 @@ def dossier(): a, b = lay("RECT", "a", (1, 0, 0), x=-1, s=.2), lay("ELLIPSE", "b
 @essai
 def effets(): o = lay("RECT", "a", (1, .4, 0), s=.3); [fx.add(C, o, k) for k in ("blur", "shadow", "wave", "rough", "hue")]
 @essai
+def effets_08():      # un rang de formes et une image, un ou deux effets de la 0.8 chacun, dont un animé
+    for n, K in enumerate((("warp", "bw"), ("mirror", "vib"), ("bend", "rramp"), ("polar",), ("kaleido",), ("iris", "sweep"), ("blocks", "flare"), ("hatch", "transfo"))):
+        o = lay("RECT", f"f{n}", (1, .4, 0), x=-3 + n * .85, s=.12); I = [fx.add(C, o, k) for k in K]
+        if n == 5: cles_id(o, fx.prop(I[0], "rayon"), (0, 0.0), (30, 60.0))
+        if n == 6: cles_id(o, fx.prop(I[0], "fin"), (0, 0.0), (30, 80.0))
+        if n == 0: cles_id(o, fx.prop(I[0], "force"), (0, -80.0), (30, 80.0))
+@essai
+def reglage_08():
+    lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); I = [fx.add(C, q, k) for k in ("mirror", "cartoon", "rays", "transfo", "bolt")]; cles_id(q, fx.prop(I[0], "angle"), (0, 0.0), (30, 90.0)); cles_id(q, fx.prop(I[3], "rot"), (0, 0.0), (30, 40.0))
+@essai
 def calque_effets(): lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); fx.add(C, q, "blur"); fx.add(C, q, "vignette"); q.ak_entree, q.ak_sortie, q.ak_duree = 10, 20, True
 @essai
 def expression(): o = lay("RECT", "a", (1, 0, 0), s=.3); print("EXPR", exprs.put(o, "location", "[thisComp.width/2 + time*100, thisComp.height/2]"), exprs.put(o, units.ROT, "wiggle(3, 40)"))
@@ -48,6 +58,16 @@ def rang(): lay("RECT", "a", (1, 0, 0), s=.3); b = lay("RECT", "b", (0, 1, 0), s
 def trainee(): o = lay("RECT", "a", (1, 0, 0), s=.2); cles(o, "location", (0, (-1, 0, 0)), (30, (1, .3, 0))); fx.add(C, o, "echo")
 @essai
 def flou_mouvement(): o = lay("RECT", "a", (1, 0, 0), s=.2); cles(o, "location", (0, (-1.5, 0, 0)), (30, (1.5, 0, 0))); o.ak_flou = True; sc.render.use_motion_blur = True
+def _deux():
+    from bl_ext.user_default.nemo_kit import comp, comp_layer as cl
+    A = C.scene; B = bpy.data.scenes.new("Posee"); comp.setup(B, 240, 140, 25, 2, (0, 0, 0), "2D", 1); C.window.scene = B
+    a = lay("RECT", "pa", (1, .3, 0), y=.2, s=.12); cles(a, "location", (1, (-.8, .2, 0)), (30, (.8, .2, 0))); b = lay("ELLIPSE", "pb", (0, .5, 1), x=.6, y=-.5, s=.18); layers.sync_stack(B); C.window.scene = A; return A, B, cl
+@essai
+def compo_posee(): lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); k = cl.place(C, B, frame=1); k.scale = (.6, .6, 1); q = cl.place(C, B, frame=9); q.location.x, q.rotation_euler.z = .7, .5; cl.settle(A)
+@essai
+def compo_reglee(): lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); k = cl.place(C, B, frame=1); T.ensure_opacity(k); k["ak_opacite"] = 50.0; k.update_tag(); C.scene.frame_set(1); T.pick(C, [k]); A_ = bpy.ops.nemo_kit.time(do="REVERSE"); cl.settle(A)
+@essai
+def compo_niveaux(): A, B, cl = _deux(); from bl_ext.user_default.nemo_kit import comp; M = bpy.data.scenes.new("Milieu"); comp.setup(M, 300, 170, 25, 2, (0, 0, 0), "2D", 1); C.window.scene = M; cl.place(C, B, frame=4); C.window.scene = A; k = cl.place(C, M, frame=3); k.scale = (.8, .8, 1); cl.settle(A)
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k

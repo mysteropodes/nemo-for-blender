@@ -1,0 +1,16 @@
+{
+"{0} clé{1} collée{2}": "{0} key{1} pasted",
+"Entrée {0}   Sortie {1}": "In {0}   Out {1}",
+"Transformation": "Transform",
+"Compo : molette ou deux doigts pour zoomer, bouton du milieu ou H pour déplacer": "Comp: wheel or two fingers to zoom, middle button or H to pan",
+"Coché : affiché. Un clic le cache ou le ramène": "Checked: shown. A click hides it or brings it back",
+"Tout ce qu'on peut faire d'un volet": "Everything you can do with a panel",
+"Afficher ou masquer": "Show or hide",
+"Groupes repliés": "Folded groups",
+"Profil": "Profile",
+"Haute": "High",
+"Basse": "Low",
+"Son": "Sound",
+"La hauteur suit": "The height follows",
+"calque introuvable": "layer not found"
+}

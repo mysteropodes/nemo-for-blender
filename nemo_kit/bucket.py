@@ -6,7 +6,7 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, PointerProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import anim2d, fill2d, inbetween, pairing, paint
+from . import anim2d, fill2d, inbetween, pairing, paint, tint
 from .comp import PX
 from .units import T, in_comp
 
@@ -186,8 +186,9 @@ def follow(A, B, at):
     return float(m[0]), float(m[1])
 
 
-def redo(context, o, dr, f, scope, grow, rows, src=None):
-    """Refait un aplat sur les traits de l'image f. src : (dessin, traits) d'où vient son apparence, s'il est repris d'un autre dessin"""
+def redo(context, o, dr, f, scope, grow, rows, src=None, held=False):
+    """Refait un aplat sur les traits de l'image f. src : (dessin, traits) d'où vient son apparence, s'il est repris d'un autre dessin
+    held : le contour suit déjà les traits, la zone ne le remplace que si c'est bien la même"""
     from_, those = src or (dr, rows)
     look, old = look_of(from_, those[0]), outline(from_, those)
     W = walls(context, o, f, scope)
@@ -200,6 +201,8 @@ def redo(context, o, dr, f, scope, grow, rows, src=None):
     size = lambda q: sum(abs(fill2d.area(l)) * (1 if n == 0 else -1) for n, l in enumerate(q))
     for at in tries:
         L, _k = find(W, at, gap, grow)
+        if held and L and (len(L) != len(old) or tint.common(L, old) < .97):
+            continue
         if L and .25 < size(L) / max(size(old), 1e-9) < 4:      # une zone sans rapport de taille n'est pas la même
             look = moved(look, old, L)
             look[SEED] = (*fill2d.heart(L), look[SEED][2])
@@ -313,10 +316,10 @@ def shut(context, o, P):
     return True
 
 
-def intervals(context, o, k, mid, seal):
+def intervals(context, o, k, mid, seal, held={}):
     """Sur les intermédiaires calculés, l'aplat vient du trait et non d'un mélange des deux contours"""
     s = context.scene.ak_pot
-    for lay in o.data.layers:
+    for no, lay in enumerate(o.data.layers):
         src = shown(lay, k)
         if src is None or not groups(src):
             continue
@@ -324,7 +327,7 @@ def intervals(context, o, k, mid, seal):
             dr = next((q.drawing for q in lay.frames if q.frame_number == f), None)
             for gid in list(groups(dr)) if dr else ():
                 rows = groups(dr).get(gid)
-                if rows and redo(context, o, dr, f, s.lines, s.grow / PX, rows):
+                if rows and redo(context, o, dr, f, s.lines, s.grow / PX, rows, held=gid in held.get(no, ())):
                     seal(dr)
 
 

@@ -9,6 +9,7 @@ f viewer
 f regles
 f plume
 f dossiers
+f comps_ecran
 f fenetre
 f liens
 f maquette
@@ -54,6 +55,8 @@ f avis
 l t_precomp_lot
 l t_manques_lot
 l t_dossier_ops
+l t_comps
+l t_comps_annule
 l t_vieux
 l t_texte
 l t_intervalle
@@ -145,6 +148,13 @@ l t_medias
 l t_multiparent
 f multiparent_ecran
 l t_noms_effets
+p t_effets_plus neutres
+p t_effets_plus pareil
+p t_effets_plus place
+p t_effets_plus styles
+p t_effets_plus transitions
+p t_effets_plus couleurs
+p t_effets_plus cles
 f outils_groupes
 f panneaux
 f rapides_ecran
@@ -153,6 +163,7 @@ l t_remap_dossier
 f remap_ecran
 l t_rogner
 l t_sans_kit_poids
+l t_sans_kit_option
 f simulation_ecran
 f son_ecran
 l t_svg_dessin
@@ -176,8 +187,10 @@ p t_prod son
 p t_prod file
 p t_sans_kit cles_simples,expression,trainee,texte_compteur
 p t_sans_kit cache_oeil,texte,flou_mouvement,texte_volume
+p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
 p t_sans_kit effets,rang,texte_source
+p t_sans_kit effets_08,reglage_08
 f defile_ecran
 f cles_numeros
 f tirer_anime
@@ -213,4 +226,27 @@ l t_moteur
 l t_rallume
 l t_expr_pretes
 f expr_pretes_ecran
+f plis_ecran
 f diag_vue
+l t_controles
+l t_manettes
+l t_guide
+f controles_ecran
+f manettes_ecran
+f timide_ecran
+f export_svg_ecran
+p t_export_svg formes
+p t_export_svg traits
+p t_export_svg couleurs
+p t_export_svg degrades
+p t_export_svg caches
+p t_export_svg dossiers
+p t_export_svg trois_d
+p t_export_svg dessin
+p t_export_svg retour
+p t_export_svg options
+p t_export_svg restes
+p t_export_svg vitesse
+p t_export_svg effets_08
+p t_export_svg compos
+f cadre_suit

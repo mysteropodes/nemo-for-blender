@@ -1,0 +1,4 @@
+{
+"Modes de fusion exacts sans Nemo Kit": "Exact Blend Modes Without Nemo Kit",
+"Un projet qui a des modes de fusion emporte un petit lecteur : sur un Blender sans Nemo Kit, un avertissement propose de l'autoriser, et la vue montre alors les modes exacts. Sans l'option, pas d'avertissement et des modes approchés dans la vue. Le rendu est juste dans les deux cas": "A project with blend modes carries a small reader: in a Blender without Nemo Kit, a warning offers to allow it, and the view then shows the exact modes. Without the option, there is no warning and the view shows approximate modes. The render is correct either way"
+}

@@ -85,6 +85,19 @@ def setup(scene, w, h, fps, seconds, color, mode, start=0):
     place_camera(scene, mode)
 
 
+def like(scene, model):
+    """Mêmes taille, cadence, durée, fond et caméra qu'une autre compo"""
+    r, cam = model.render, comp_camera(model)
+    fps = r.fps / r.fps_base
+    setup(scene, r.resolution_x, r.resolution_y, fps, (model.frame_end + 1 - model.frame_start) / fps, get_background(model), "3D" if cam and cam.data.type == "PERSP" else "2D", model.frame_start)
+    scene.frame_end = model.frame_end
+    scene.ak_tc_start, scene.ak_tc_drop, scene.ak_timeline = model.ak_tc_start, model.ak_tc_drop, model.ak_timeline
+    for n in ("film_transparent", "use_motion_blur", "motion_blur_shutter", "filter_size"):
+        setattr(scene.render, n, getattr(r, n))
+    for n in ("taa_samples", "taa_render_samples"):
+        setattr(scene.eevee, n, getattr(model.eevee, n))
+
+
 def _rate(self, _c):
     if self.rate != "CUSTOM":
         self.fps = float(self.rate)

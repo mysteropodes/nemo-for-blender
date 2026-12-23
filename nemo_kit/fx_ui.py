@@ -1,9 +1,10 @@
 """Panneaux « Options d'effet » (à gauche, F3) et « Effets et animations prédéfinies » (à droite)."""
+import textwrap
 import bpy
 from . import curves, panes
 from . import exprs, fx, fx_clip, presets, text_range
 from .fx_geo import carte
-from .fx import C, CATS, CHOICE, FX, L, STILL, params, path, stack, where, fits
+from .fx import C, CATS, CHOICE, FX, I, J, L, S, STILL, params, path, stack, where, fits
 from .units import T, in_comp
 
 SUB = {"vide": "tiret", "tdecal": "tiret", "couleur2": "grad", "gangle": "grad", "ondel": "onde", "ondep": "onde", "tremt": "trem", "treme": "trem"}      # réglage de contour → l'option qui le montre
@@ -21,7 +22,53 @@ def idle(kind, key, o, i, t):
 
 
 ICONS = {"Flou et netteté": "MATFLUID", "Correction colorimétrique": "COLOR", "Canal": "IMAGE_ALPHA", "Génération": "SHADERFX", "Style": "LIGHT_SUN",
-         "Perspective": "MOD_THICKNESS", "Déformation": "MOD_WAVE", "Bruit et grain": "TEXTURE", "Temps": "TIME", "Simulation": "PHYSICS", "Transition": "ARROW_LEFTRIGHT", "Incrustation": "EYEDROPPER", "Contrôles": "OPTIONS", "Texte": "FONT_DATA", "Formes": "CURVE_BEZCIRCLE"}
+         "Perspective": "MOD_THICKNESS", "Déformation": "MOD_WAVE", "Bruit et grain": "TEXTURE", "Temps": "TIME", "Simulation": "PHYSICS", "Transition": "ARROW_LEFTRIGHT", "Masquage par transparence": "EYEDROPPER", "Contrôles": "OPTIONS", "Texte": "FONT_DATA", "Formes": "CURVE_BEZCIRCLE"}
+
+
+def data_ui(c, o, i, kind, q):
+    """Un texte, un tableau, un objet ou une matrice : le champ, la grille, et ce qui ne va pas"""
+    s = c.split(factor=.35, align=True)
+    s.label(text=q[1], translate=False)
+    s.alert = (o.name, i) in fx.bad
+    s.prop(o, f"ak_t{i}", text="")
+    if (o.name, i) in fx.bad:                           # le message entier, sur autant de lignes qu'il en faut
+        w = c.column(align=True)
+        w.alert = True
+        for n, t in enumerate(textwrap.wrap(fx.bad[o.name, i][1], max(18, int(bpy.context.region.width / bpy.context.preferences.system.ui_scale / 7.5)))):
+            w.label(text=t, icon="ERROR" if not n else "BLANK1", translate=False)
+    M = fx.grid(o, i) if kind == "matrix" else None
+    if M:
+        for r, row in enumerate(M):
+            g = c.row(align=True)
+            for k in range(len(row)):
+                g.prop(o, f"ak_m{i}", index=r * fx.GRID + k, text="")
+        r = c.row(align=True)
+        for n, key, text in ((len(M), "rows", "Lignes"), (len(M[0]), "cols", "Colonnes")):
+            r.label(text=f"{text} : {n}")
+            for icon, d, ok in (("REMOVE", -1, n > 1), ("ADD", 1, n < fx.GRID)):
+                h = r.row(align=True)
+                h.enabled = ok
+                b = h.operator("nemo_kit.fx_matrix", text="", icon=icon)
+                b.i = i
+                setattr(b, key, d)
+
+
+def items_ui(c, o, i):
+    """Les éléments d'une liste, un par ligne"""
+    L = fx.items(o, i)
+    for j in range(len(L)):
+        r = c.split(factor=.09, align=True)
+        r.label(text=str(j + 1))
+        r = r.row(align=True)
+        r.prop(o, f"ak_e{j}", text="")
+        for do, icon, ok in (("UP", "TRIA_UP", j > 0), ("REMOVE", "X", len(L) > 1)):
+            h = r.row(align=True)
+            h.enabled = ok
+            b = h.operator("nemo_kit.fx_items", text="", icon=icon)
+            b.do, b.i, b.j = do, i, j
+    if len(L) < fx.ITEMS:
+        b = c.operator("nemo_kit.fx_items", text="Ajouter un élément", icon="ADD")
+        b.do, b.i = "ADD", i
 
 
 class AK_PT_controls(bpy.types.Panel):
@@ -68,6 +115,12 @@ class AK_PT_controls(bpy.types.Panel):
                 curves.ui(c, o, i)
             for q in params(kind, o, i):
                 p = path(i, q[0])
+                if q[2] in {S, J}:
+                    if q[0] != "elements":
+                        data_ui(c, o, i, kind, q)
+                    elif fx.editing == [o.name, i]:
+                        items_ui(c, o, i)
+                    continue
                 r = c.row(align=True)
                 if q[2] == L:
                     t_ = o.get(p[2:-2])
@@ -106,6 +159,16 @@ class AK_PT_controls(bpy.types.Panel):
                 s.label(text=q[1], translate=False)
                 if kind == "check":
                     s.prop(o, f"ak_b{i}", text="")
+                    continue
+                if kind == "menu":
+                    N, v, s = fx.items(o, i), int(o.get(p[2:-2], 1)), s.row(align=True)
+                    b = s.operator("nemo_kit.fx_choice", text=N[v - 1] if 0 < v <= len(N) else str(v), icon="DOWNARROW_HLT", translate=False)
+                    b.i, b.key = i, q[0]
+                    b = s.operator("nemo_kit.fx_items", text="", icon="GREASEPENCIL", depress=fx.editing == [o.name, i])
+                    b.do, b.i = "OPEN", i
+                    continue
+                if q[2] == I:
+                    s.prop(o, f"ak_i{i}", text="")
                     continue
                 s.prop(o, f"ak_{'c' if q[2] == C else 'f'}{i}_{keys.index(q[0])}", text="")
             if fx.aimed(o, i, kind):

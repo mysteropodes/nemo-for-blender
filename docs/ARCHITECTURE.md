@@ -268,3 +268,22 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `ease_curve.py` | The points of that curve, without Blender. |
 | `fusion.py` | Blending modes and adjustment layers: the stack is cut into slices, blended by the graphics card in the view and by the compositor in the render. |
 | `fusion_modes.py` | The formula of each mode, once for both. |
+
+## Added in 0.8
+
+| Module | Role |
+|---|---|
+| `comp_layer.py` | A comp placed in another one, like a layer: its layers are reflections that follow the original, and the other way round. |
+| `comp_ui.py` | The gestures for it: drag from the Project panel, open, go back, turn into a folder and back. |
+| `export_svg.py` | SVG export: one group per layer and per folder, in the order of the stack. |
+| `svg_read.py` | What the SVG export reads in Blender: gradients, and the geometry as the effects left it. |
+| `svg_trace.py` | The outlines of the SVG export: writing, trimming, finding Bézier curves in a faceted outline. |
+| `expr_words.py` | The words of the expression menu, and what each one does. |
+| `flybar.py` | The floating drawing bar. It changes with the tool. |
+| `fx_plus.py` | The effects added in 0.8. |
+| `guides2d.py` | Guides for frame-by-frame drawing: perspective, symmetry, curved ruler, predictive strokes. |
+| `strokes2d.py` | What the guides do to a finished stroke: mirror it, correct it, copy it to other drawings. |
+| `relations.py` | What the strokes of a drawing are to each other: which one touches which, where, and on which side. |
+| `tint.py` | Colour follows the line: between two drawings, a fill stays attached to the strokes around it. |
+| `sans_kit.py` | Blending modes in the view of a Blender without Nemo Kit, written into the project when you save. |
+| `lecteur.py` | The small reader that `sans_kit.py` leaves in the project. |

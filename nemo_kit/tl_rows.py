@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import drawings, folders, fx, multiparent, precomp, remap, tl_data, units
+from . import anchor, drawings, folders, fx, multiparent, precomp, remap, tl_data, units
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 from .units import T
 
@@ -8,6 +8,7 @@ EDGE_GRAB = KEY_GRAB = 6                                # distance où un bord, 
 RULER, WORK, MARKS = 30, 12, 18                         # hauteurs : la règle de Blender, puis nos deux bandes
 ROW = 1.4 * 20
 TR_ROW, MT_ROW, FX_ROW = "\x00TR", "\x00MT:", "\x00FX:"  # Géométrie d'un dossier, un cache, le titre d'un effet
+GR_ROW = "\x00GR:"                                     # titre d'un groupe : Transformation, Effets
 MP_ROW = "\x00MP"                                      # titre des influences d'un calque à plusieurs parents
 below = []                                              # f(contexte, calque, propriété ou None) → [(ligne, hauteur en pixels, 0 = une ligne)] à ajouter sous cette propriété, ou juste sous le calque
 over = []                                               # f(contexte, sous-lignes) : dessinés après tout le reste, donc devant notre tête de lecture
@@ -104,24 +105,31 @@ def parts(o, p):
 
 def _props(o):
     """[(ligne, complément)] sous un calque ou sous le contrôle d'un dossier"""
-    out, S = [], T().shown(o)
+    out, S, shut = [], T().shown(o), tl_data.plis(o)
     stack = fx.stack(o)
-    mine = {p for i, _k, _on in stack for p in (q for q in S if q.startswith(f'["fx{i}_'))}
+    place = [p for p in ("location", "scale", tl_data.rotation_of(o)) if p in S] if stack and not precomp.is_ctl(o) else []
+    full = len(place) == 3                              # le calque est déplié en entier : ses groupes ont un titre, comme dans After
+    move = {*place, tl_data.OPACITY, anchor.PATH} if full else ()
+    inside, mine = [], {p for i, _k, _on in stack for p in (q for q in S if q.startswith(f'["fx{i}_'))}
     for p in S:
         if p in mine or p.startswith(('["fx', multiparent.HEAD)) or tl_data.bone_of(p) or p == remap.PATH and precomp.is_ctl(o):
             continue
         if tl_data.value(o, p) is not None or p in known(o):
-            out += [(p, ci) for ci in parts(o, p)]
+            (inside if p in move else out).extend((p, ci) for ci in parts(o, p))
+    if full:
+        out += [(GR_ROW + "TR", None)] + ([] if "TR" in shut else inside)
     if multiparent.on(o):                               # « Parents », puis une ligne par parent
         L = [p for p in multiparent.paths(o) if p in S]
         if L or T().is_unfolded(o):
             out += [(MP_ROW, None)] + [(p, None) for p in L]
     order = {p: n for n, p in enumerate(fx.paths(o))} if mine else {}
-    for i, kind, _on in stack:
+    if full:
+        out.append((GR_ROW + "FX", None))
+    for i, kind, _on in () if full and "FX" in shut else stack:
         L = sorted((p for p in mine if p.startswith(f'["fx{i}_') and fx.spec(o, p)), key=lambda p: order.get(p, 999))
         if L or S and not fx.params(kind, o, i):        # un effet sans réglage montre au moins son nom
             out.append((f"{FX_ROW}{i}", None))
-            out += [(p, None) for p in L]
+            out += [(p, None) for p in L] if f"FX{i}" not in shut else []
     if o.type == "ARMATURE" and o.ak_os_ouvert:
         out.append((ROW_BONES, None))
         for b, d in tl_data.bones(o) if o.ak_os_liste else ():

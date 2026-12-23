@@ -27,7 +27,10 @@ def ghost(d):
     return d.driver.type == "SUM" and len(v) == 1 and v[0].name == NOW
 
 
-def rate(scene):
+def rate(scene, k=None):
+    """Images par seconde de la compo ; pour une compo posée (comp_layer.py), celles de son origine"""
+    if k is not None and "ak_cp_ips" in k:
+        return k["ak_cp_ips"]
     return scene.render.fps / scene.render.fps_base
 
 
@@ -38,8 +41,18 @@ def image(k, f, scene=None):
     fc = fc or next((c for c in T().curves_of(k) if c.data_path == PATH), None)
     if fc is not None and (len(fc.keyframe_points) or len(fc.modifiers)):
         v = fc.evaluate(f)
-    x = v * rate(scene or bpy.context.scene) + k.get(ZERO, 1)
+    x = v * rate(scene or bpy.context.scene, k) + k.get(ZERO, 1)
     return round(x) if abs(x - round(x)) < .002 else x
+
+
+def neutral(k, scene):
+    """Ce dossier lit-il chaque image au moment où elle passe ? Rien à piloter alors : une compo posée au début se règle comme si elle était ouverte"""
+    ad, r, z = k.animation_data, rate(scene, k), k.get(ZERO, 1)
+    if ad is None or any(d.data_path == PATH for d in ad.drivers):
+        return False
+    fc = next((c for c in T().curves_of(k) if c.data_path == PATH), None)
+    P = fc.keyframe_points if fc is not None and not fc.modifiers and not fc.mute and fc.extrapolation == "LINEAR" else ()
+    return len(P) > 1 and all(q.interpolation == "LINEAR" and abs(q.co.y * r + z - q.co.x) < .002 for q in P)
 
 
 def _open(scene):
@@ -58,7 +71,7 @@ def sources(scene):
                 out[o] = k
         for q in c.children:
             x = precomp.ctl(q)
-            walk(q, x if on_(x) and q not in free else k)
+            walk(q, x if on_(x) and q not in free and not ("ak_cp" in x and neutral(x, scene)) else k)
     walk(scene.collection, None)
     return out
 
@@ -154,6 +167,10 @@ def wire(k, scene):
         d.type = "SCRIPTED"
         _var(d, "r", k, PATH)
         _var(d, "z", k, f'["{ZERO}"]')
+        if "ak_cp_ips" in k:
+            _var(d, "f", k, '["ak_cp_ips"]')
+            d.expression = x.replace("{x}", "(r*f+z)")
+            continue
         _var(d, "f", scene, "render.fps", "SCENE")
         _var(d, "b", scene, "render.fps_base", "SCENE")
         d.expression = x.replace("{x}", "(r*f/b+z)")
@@ -165,7 +182,7 @@ def on(k, scene, keys=None):
     a, b = t.span_of(k, scene)
     k[WAS] = [int(k.ak_duree), int(k.ak_entree), int(k.ak_sortie)]
     t.give_span(k, scene)
-    z, fps = scene.frame_start, rate(scene)
+    z, fps = k[ZERO] if "ak_cp" in k and ZERO in k else scene.frame_start, rate(scene, k)
     k[ZERO], k[KEY], scene[FLAG] = float(z), 0.0, 1
     k.id_properties_ui(KEY).update(soft_min=0.0, soft_max=(scene.frame_end - z) / fps, description="Temps lu dans le dossier, en secondes")
     for f, x in keys or [(a, a), (max(b, a + 1), max(b, a + 1))]:
@@ -177,6 +194,26 @@ def on(k, scene, keys=None):
         fc.update()
     wire(k, scene)
     sync(scene)
+
+
+def natural(k, scene, z, a, b, span=None):
+    """Le temps ordinaire d'une compo posée : de l'image a à l'image b, elle se lit depuis son image z, à vitesse normale"""
+    from .mouse import _drop
+    if T().curves_for(k, PATH):
+        _drop(k, PATH)
+    k[ZERO], k[KEY], scene[FLAG] = float(z), 0.0, 1
+    k.id_properties_ui(KEY).update(soft_min=0.0, soft_max=(b + 1 - a) / rate(scene), description="Temps lu dans la compo, en secondes")
+    for f in (a, max(b, a + 1)):
+        k[KEY] = (f - a) / rate(scene)
+        k.keyframe_insert(PATH, frame=f)
+    for fc in T().curves_for(k, PATH):
+        fc.extrapolation = "LINEAR"                     # une compo rallongée se lit jusqu'au bout
+        for q in fc.keyframe_points:
+            q.interpolation = "LINEAR"
+        fc.update()
+    T().give_span(k, scene)
+    T().set_span(k, *(span or (a, b)))
+    wire(k, scene)
 
 
 def freeze(k, scene, f):
@@ -214,6 +251,13 @@ def stretch(k, z, q):
 def off(k, scene):
     """Coupe le remappage : le contenu n'a jamais changé, la durée du dossier redevient celle d'avant"""
     from .mouse import _drop
+    if "ak_cp" in k:                                    # une compo posée reprend sa vitesse normale, depuis sa première clé
+        from .comp_layer import start
+        fc = T().curves_for(k, PATH)
+        start(scene, k, round(fc[0].keyframe_points[0].co.x) if fc and len(fc[0].keyframe_points) else k.ak_entree)
+        T().show(k, set(T().shown(k)) - {PATH})
+        sync(scene)
+        return
     if T().curves_for(k, PATH):
         _drop(k, PATH)
     was = list(k[WAS]) if WAS in k else None
@@ -377,7 +421,7 @@ def _apart(o, x):
     """Le même dessin ou la même matière sert aussi hors du dossier : chacun son temps, donc chacun la sienne"""
     n = x.copy()
     for a, b in ((x, n), (getattr(x, "node_tree", None), getattr(n, "node_tree", None))):
-        if a is not None and a.animation_data and a.animation_data.action and b.animation_data:
+        if a is not None and a.animation_data and a.animation_data.action and b.animation_data and "ak_cp_de" not in o:     # un reflet garde les clés de son origine
             s = a.animation_data.action_slot
             b.animation_data.action = a.animation_data.action.copy()
             if s and b.animation_data.action_slot is None:
@@ -423,6 +467,10 @@ def _local(g, k, scene):
             _var(d, "i", k, f'["{NOW}"]')
             if name == "Frame":
                 d.type = "SUM"
+            elif "ak_cp_ips" in k:
+                d.type, d.expression = "SCRIPTED", "i/f"
+                _var(d, "f", k, '["ak_cp_ips"]')
+                d.expression = "i/f"
             else:
                 d.type = "SCRIPTED"
                 _var(d, "f", scene, "render.fps", "SCENE")

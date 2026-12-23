@@ -57,7 +57,11 @@ class AK_OT_tl_click(bpy.types.Operator):
             t.unfold(sub[0])
         elif sub and sub[1] == skin.MP_ROW:             # plie ou déplie les influences
             P, was = set(multiparent.paths(sub[0])), set(t.shown(sub[0]))
-            t.show(sub[0], was - P if was & P else was | P)
+            t.show(sub[0], was - P if was & P else was | P, keep=True)
+        elif sub and sub[1].startswith(skin.GR_ROW):    # plie ou déplie un groupe, et avec Cmd (Ctrl) tout ce qu'il contient
+            o, k = sub[0], sub[1][len(skin.GR_ROW):]
+            on = k not in tl_data.plis(o)
+            tl_data.plie(o, [k] + ([f"FX{q[0]}" for q in fx.stack(o)] if k == "FX" and (event.oskey or event.ctrl) else []), on)
         elif sub and sub[1].startswith(skin.MT_ROW):
             self.matte(context, sub[0], int(sub[1][len(skin.MT_ROW):]), mx, skin.cols(region), (sub[2] + sub[3]) / 2, u)
         elif sub and sub[1].startswith(skin.FX_ROW):
@@ -218,6 +222,8 @@ class AK_OT_tl_click(bpy.types.Operator):
             if o.get("ak_calque") and o.active_material:
                 self.pick(context, o, t)
                 self.menu = "AK_MT_mode"
+        elif "shy" in c and abs(mx - c["shy"]) <= u(9):
+            self.hush(context, o, event)
         elif "fx" in c and abs(mx - c["cube"]) <= u(10):
             self.pick(context, o, t)
             if bpy.ops.nemo_kit.layer_3d.poll():
@@ -255,6 +261,8 @@ class AK_OT_tl_click(bpy.types.Operator):
             c.ak_ouvert = not c.ak_ouvert
         elif c.ak_lock and mx >= (w["name"] if k else w["end"]):
             pass
+        elif "shy" in w and abs(mx - w["shy"]) <= u(9):
+            self.hush(context, c, event)
         elif mx >= w["end"]:
             return columns.pull(c.name, True, w, mx, event.alt)
         elif k and mx >= w["parent"]:
@@ -274,6 +282,18 @@ class AK_OT_tl_click(bpy.types.Operator):
         else:
             bpy.ops.nemo_kit.row_drag("INVOKE_DEFAULT", shift=event.shift, cmd=event.ctrl or event.oskey)
         return True
+
+    def hush(self, context, x, event):
+        """Le fantôme d'une ligne : ce calque ou ce dossier, et ceux qui sont choisis avec lui"""
+        sc, on = context.scene, not x.ak_shy
+        L = precomp.items(T().picked_layers(context), sc)
+        for q in L if x in L else [x]:
+            q.ak_shy = on
+        if not sc.ak_shy_on:                            # sinon les lignes s'en vont sous la souris
+            if isinstance(x, bpy.types.Object):
+                self.paint, self.my = ("ak_shy", on), event.mouse_region_y
+            if on:
+                self.report({"INFO"}, "Timide : allumer le petit fantôme en haut de la timeline pour cacher ces calques de la liste")
 
     def link(self, context, event, o, mx, c, y, u, home=None):
         """Colonne Parent : la spirale se tire (Maj ajoute un parent, Alt y passe à l'image affichée), le reste ouvre la liste. home : le dossier dont o est le contrôle"""
@@ -305,6 +325,8 @@ class AK_OT_tl_click(bpy.types.Operator):
         self.pick(context, o, t)
         if mx < u(skin.EYE + 10):
             bpy.ops.nemo_kit.fx_edit(do="TOGGLE", i=i)
+        elif abs(mx - u(skin.WATCH - 12)) <= u(8):      # triangle : ses réglages ; avec Cmd (Ctrl), ceux de tous les effets du calque
+            tl_data.plie(o, [f"FX{q[0]}" for q in fx.stack(o)] if event.oskey or event.ctrl else [f"FX{i}"], f"FX{i}" not in tl_data.plis(o))
         else:
             fx_clip.pick_fx(o, i, event.shift or event.oskey or event.ctrl)
             fx.show_controls(context)
@@ -424,6 +446,7 @@ def stopwatch(context, o, p):
     f = context.scene.frame_current
     v = exprs.raw(o, p, f) if exprs.on(o, p) and p != "location" else None
     o.keyframe_insert(p, frame=f)
+    fx.hold(o, p, f)
     if v is not None:                                  # la clé porte la valeur d'avant l'expression, pas son résultat
         for fc in t.curves_for(o, p):
             for k in fc.keyframe_points:

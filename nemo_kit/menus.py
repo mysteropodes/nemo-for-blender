@@ -29,8 +29,11 @@ class AK_MT_new(_M, bpy.types.Menu):
         for k, t, i in (("TEXT", "Texte", "FONT_DATA"), ("SOLID", "Solide", "MESH_PLANE"), ("NULL", "Objet nul", "EMPTY_AXIS"),
                         ("ADJUST", "Calque d'effets", "SHADERFX"), ("RECT", "Rectangle", "CHECKBOX_DEHLT"), ("ELLIPSE", "Ellipse", "MESH_CIRCLE"), ("GRADIENT", "Dégradé", "NODE_TEXTURE")):
             l.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
+        for k, t, i in (("JOY", "Manette", "EMPTY_ARROWS"), ("SLIDER", "Curseur", "DRIVER_DISTANCE")):
+            l.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
         l.operator("nemo_kit.camera", text="Caméra", icon="CAMERA_DATA")
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
+        l.menu("AK_MT_comps", icon="SEQUENCE")
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
 
@@ -139,6 +142,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_matte_layer")
         b = l.operator("nemo_kit.folder", text="Précomposer")
         b.do, b.name = "NEW", "Précomp"
+        l.operator("nemo_kit.comp", text="Précomposer dans une compo à part…").do = "NEW"
         l.separator()
         switches.in_menu(l, context)
         l.separator()
@@ -149,6 +153,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_layers_time")
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do
+        l.operator("nemo_kit.svg", text="Copier en SVG").to = "CLIP"
         l.operator("nemo_kit.duplicate", text="Dupliquer")
         cmd(l, "nemo_kit.layer_split", "Scinder le calque", tl=True)
         cmd(l, "nemo_kit.erase", "Supprimer", tl=True)
@@ -162,13 +167,15 @@ class AK_MT_comp(_M, bpy.types.Menu):
         l.operator_context = "INVOKE_DEFAULT"
         l.operator("nemo_kit.comp_new", text="Nouvelle composition…")
         l.operator("nemo_kit.comp_settings", text="Réglages de composition…")
+        l.menu("AK_MT_comps")
+        l.operator("nemo_kit.comp", text="Revenir à la compo parente").do = "BACK"
         l.separator()
         cmd(l, "nemo_kit.work_area", "Début de la zone de travail", tl=True, side="START")
         cmd(l, "nemo_kit.work_area", "Fin de la zone de travail", tl=True, side="END")
         l.operator("nemo_kit.work", text="Raccourcir la composition à la zone de travail").do = "TRIM"
         l.prop(r, "use_motion_blur", text="Flou de mouvement")
         l.separator()
-        l.operator_menu_enum("nemo_kit.export", "kind", text="Exporter")
+        l.menu("AK_MT_export")
         l.operator("nemo_kit.queue", text="Ajouter à la file de rendu").do = "ADD"
         l.operator("nemo_kit.queue", text="File d'attente de rendu").do = "SHOW"
         l.operator("nemo_kit.still", text="Enregistrer l'image…")
@@ -279,7 +286,7 @@ class AK_MT_file(bpy.types.Menu):
             l.operator("wm.save_mainfile", text="Incrémenter et enregistrer").incremental = True
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
-        l.operator_menu_enum("nemo_kit.export", "kind", text="Exporter", icon="EXPORT")
+        l.menu("AK_MT_export", icon="EXPORT")
         l.separator()
         l.menu("AK_MT_scripts", text="Scripts", icon="FILE_SCRIPT")
         l.operator("nemo_kit.pane_show", text="Mes boutons", icon="PROPERTIES").name = "Boutons"

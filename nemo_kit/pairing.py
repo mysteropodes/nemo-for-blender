@@ -2,14 +2,19 @@
 On part de la place, de la forme et de la longueur ; puis chaque trait doit suivre le mouvement de ses voisins : la main suit
 le bras, l'œil suit la tête. On recommence jusqu'à ce que plus rien ne change, depuis plusieurs départs, et le meilleur gagne."""
 import numpy as np
+from .relations import DOT, Net, Web
 
 FADE = .5                                               # ce que coûte un trait sans pendant : au-delà du double, mieux vaut un fondu
+POOR = .92                                              # une paire plus mauvaise que cela : deux fondus se voient moins
+STRAY = .3, .04, .4, .035                               # un trait parti sans ses voisins : coût, écart avec eux (part du dessin, part de sa longueur), et jusqu'où un voisin le touche
 LINK = "ak_lien"                                        # attribut de trait : paire choisie à la main
 SOFT = {"FLOAT", "FLOAT_COLOR", "BYTE_COLOR"}
 K = 24                                                  # points comparés par trait
 AT = np.array([0, 6, 12, 17, 23])                       # ceux dont on suit la place
-WS, WT, WP = (.2, .2), .2, 1.6                         # poids de la forme (telle quelle, en tournant), de l'enroulement, de la place
-BOND, TOUCH, CROSS = .3, .8, .6                         # poids des liens entre voisins, de « ces deux traits se touchent », et de deux traits jumeaux qui se croisent
+WS, WT, WP = (.1, .3), .2, 1.6                         # poids de la forme (telle quelle, en tournant), de l'enroulement, de la place
+BOND, TOUCH, CROSS = .3, .8, .6                         # premier avis : poids des liens entre voisins, de « ces deux traits se touchent », et de deux jumeaux qui se croisent
+SURE = .07, .3, .15                                     # second avis : ce qu'il doit gagner pour l'emporter, et de plus quand les traits sont courts, en part du dessin
+EASY = .16                                              # coût moyen par trait en dessous duquel le premier départ suffit
 MANY = 220                                              # au-delà, un seul départ
 
 
@@ -116,8 +121,9 @@ def fits(ab, ra, rb):
     return np.sqrt(np.maximum(s - 2 * ab.real, 0)) / m, np.sqrt(np.maximum(s - 2 * abs(ab), 0)) / m
 
 
-def compare(X, Y, D=None):
-    """Ce que coûterait chaque paire → (coûts, départ, sens). D : où les voisins emmènent les points AT des traits de X"""
+def compare(X, Y, D=None, each=False):
+    """Ce que coûterait chaque paire → (coûts, départ, sens). D : où les voisins emmènent les points AT des traits de X
+    each : les deux sens à part, coûts et départs [2, n, m]"""
     n, m = len(X.O), len(Y.O)
     norm = max(float(np.linalg.norm(np.maximum(X.hi, Y.hi) - np.minimum(X.lo, Y.lo))), 1e-6)
     sx, sy = (max(float(np.linalg.norm(q.hi - q.lo)), 1e-6) for q in (X, Y))
@@ -145,12 +151,13 @@ def compare(X, Y, D=None):
     firm = np.minimum(abs(u), abs(v)) > 40              # garder le sens d'enroulement : la forme tourne, elle ne se retourne pas
     same = u * v > 0
     lim = np.where(both, 2, 4)
+    dot = np.clip(np.maximum(X.l[:, None], Y.l[None]) / (DOT * norm), .15, 1)                   # un point n'a ni sens ni forme : c'est la main qui tremble
     out = []
     for back in (False, True):
         e, f = shape[back]
         other = shape[not back][0]
         bad = firm & (same == back) & (other <= lim * e)
-        out.append(np.where(bad, 9.0, 0) + WS[0] * e + WS[1] * f + (1e-6 if back else 0))
+        out.append(np.where(bad & (dot > .9), 9.0, 0) + dot * (WS[0] * e + WS[1] * f) + (1e-6 if back else 0))
     if D is None:
         go = [.5 * rel + .3 * far] * 2
     else:
@@ -166,8 +173,13 @@ def compare(X, Y, D=None):
     if both.any():
         st[np.ix_(i, j)] = np.where(back[np.ix_(i, j)], turn[1], turn[0])
     size = abs(np.log(X.r[:, None] / Y.r[None]))
-    cost = np.where(back, b, a) + .1 * ln + .08 * size + WT * np.minimum(abs(abs(u) - abs(v)) / 360, 1) + .5 * (X.mat[:, None] != Y.mat[None]) + .15 * (X.loop[:, None] != Y.loop[None])
-    return cost, st, back
+    more = dot * (.1 * ln + .08 * size) + dot * WT * np.minimum(abs(abs(u) - abs(v)) / 360, 1) + .5 * (X.mat[:, None] != Y.mat[None]) + .15 * (X.loop[:, None] != Y.loop[None])
+    if each:
+        ts = np.zeros((2, n, m))
+        if both.any():
+            ts[:, i[:, None], j[None]] = np.stack(turn)
+        return np.stack([a, b]) + more, ts
+    return np.where(back, b, a) + more, st, back
 
 
 def assign(cost, fade):
@@ -214,7 +226,7 @@ def tie(q):
 
 
 def lean(A, B):
-    """De combien tourner le dessin A pour qu'il recouvre au mieux B, sans rien savoir des paires"""
+    """Les meilleures façons de poser le dessin A sur B, tourné et mis à l'échelle, sans rien savoir des paires : [(écart, mouvement)]"""
     def cloud(L):
         l = np.array([np.linalg.norm(np.diff(q["xy"], axis=0), axis=1).sum() for q in L])
         n = np.maximum(2, np.round(160 * l / max(l.sum(), 1e-9))).astype(int)
@@ -223,15 +235,15 @@ def lean(A, B):
         return P - c, c, max(float(np.sqrt((P ** 2).sum(1).mean() - (c ** 2).sum())), 1e-6)
     P, a, ra = cloud(A)
     Q, b, rb = cloud(B)
-    best = None
+    out = []
     for k in range(24):
         ang = (k - 12) * np.pi / 12
         z = np.exp(1j * ang) * rb / ra
         d = np.sqrt(((carry((0, 0, z), P)[:, None] - Q[None]) ** 2).sum(2))
-        e = (d.min(1).mean() + d.min(0).mean()) / rb + .03 * abs(ang)
-        if best is None or e < best[0]:
-            best = e, (a, b, complex(z))
-    return best[1]
+        out.append(((d.min(1).mean() + d.min(0).mean()) / rb + .03 * abs(ang), k, (a, b, complex(z))))
+    e = [q[0] for q in out]
+    tops = sorted(q for q in out if q[0] <= min(e[q[1] - 1], e[(q[1] + 1) % 24]))      # un creux : mieux que l'angle d'avant et celui d'après
+    return [(q[0], q[2]) for q in tops]
 
 
 def field(X, Y, got, st, back, cost, wide, big):
@@ -266,6 +278,37 @@ def field(X, Y, got, st, back, cost, wide, big):
         W = w / (d + eps) ** 1.5 * (who[None] != me[a:a + 1500, None])
         out[a:a + 1500] = W @ rest / (W.sum(1) + k / ((wide * norm) ** 2 + eps) ** 1.5)[:, None]
     return (base + out).reshape(n, len(AT), 2)
+
+
+def total(cost, got):
+    return sum(cost[i, j] for i, j in got.items()) + FADE * (cost.shape[0] + cost.shape[1] - 2 * len(got))
+
+
+def weave(X, wx, Y, wy, tied=lambda c: c, D=None, turns=3):
+    """Toutes les paires ensemble, d'après la forme, la place, et ce que les traits sont les uns pour les autres
+    → (coût, paires, départs, sens, coûts, D, X). wx, wy : les relations de chaque dessin ; D : où les voisins emmènent les traits de X"""
+    best, near = None, ((.5, 2), (.3, 1), (.2, .5))
+    for r in range(turns + 1):
+        two, ts = compare(X, Y, D, True)
+        two = np.stack([tied(c) for c in two])
+        b = two[1] < two[0]
+        if r:                                           # les paires d'avant, jugées avec leur propre mouvement
+            b[list(got), list(got.values())] = [net.back[i, at[i]] == 1 for i in got]
+            cost = np.where(b, two[1], two[0])
+            e = total(cost, got) + net.links(at)
+            if best is None or e < best[0] - 1e-6:
+                best = e, got, np.where(b, ts[1], ts[0]), b, cost, D, X
+        if r == turns:
+            break
+        net = Net(wx, wy, X.c, Y.c, two, ts)
+        at = net.solve(FADE, assign)
+        new = net.got(at)
+        if r and new == got:
+            break
+        got = new
+        b[list(got), list(got.values())] = [net.back[i, at[i]] == 1 for i in got]
+        D = field(X, Y, got, np.where(b, ts[1], ts[0]), b, np.where(b, two[1], two[0]), *near[min(r, 2)])
+    return best
 
 
 class Bonds:
@@ -311,26 +354,9 @@ class Bonds:
         return BOND * float((w * (side + TOUCH * abs(self.a[1][p] - self.b[1][q]))).sum(1) @ (1 / (w.sum(1) + .5))) + CROSS * float(over.sum()) / 2
 
 
-def pairs(A, B):
-    """→ {trait de A: (trait de B, départ, sens)}, de quoi chercher les traits qui se séparent"""
-    n, m = len(A), len(B)
-    if not n or not m:
-        return {}, None
-    if max(n, m) > 2500:                                # dessin très chargé : dans l'ordre, sans tout comparer
-        return {i: (i, 0.0, False) for i in range(min(n, m))}, None
-    X0, Y, ta, tb = Side.of(A), Side.of(B), np.array([tie(q) for q in A]), np.array([tie(q) for q in B])
-    both = sorted({q for q in ta if q > 0} & {q for q in tb if q > 0})
-
-    def tied(cost):
-        cost[ta < 0] = cost[:, tb < 0] = 1e6
-        for q in both:
-            i, j = np.flatnonzero(ta == q), np.flatnonzero(tb == q)
-            cost[i] = cost[:, j] = 1e6
-            cost[i[0], j[0]] = -5
-        return cost
-
-    def total(cost, got):
-        return sum(cost[i, j] for i, j in got.items()) + FADE * (n + m - 2 * len(got))
+def first(X0, Y, starts, tied):
+    """Premier avis, d'après la place : chaque trait suit le mouvement de ses voisins. Sûr quand les deux poses se ressemblent"""
+    n, m, big = len(X0.O), len(Y.O), max(len(X0.O), len(Y.O)) > MANY
 
     def settle(X, got, st, back, cost, turns):
         """Suit les voisins jusqu'à ce que les paires ne changent plus"""
@@ -348,12 +374,13 @@ def pairs(A, B):
             seen.append(got)
             got = new
         return best
+
     def polish(best):
         """Échange deux à deux les traits qui se ressemblent, tant que l'ensemble y gagne"""
         tried = set()
+        tie_ = Bonds(best[6], Y)
         for _r in range(8):
             e0, got, st, back, cost, D, X = best
-            tie_ = bonds[id(X)] = bonds.get(id(X)) or Bonds(X, Y)
             r0 = tie_(got)
             far = e0 - total(cost, got) - r0
             I = np.array(list(got))
@@ -378,12 +405,6 @@ def pairs(A, B):
             if best[1] is got:
                 break
         return best
-    big = max(n, m) > MANY
-    starts = [(X0, 0.0)]
-    if n > 1 and m > 1 and not big:
-        G = lean(A, B)
-        if abs(np.angle(G[2])) > .2:                    # à égalité, le plus petit tour
-            starts.append((X0.carry(G), .06 * abs(np.angle(G[2])) * min(n, m)))
     best = None
     for X, far in starts:
         cost, st, back = compare(X, Y)
@@ -396,10 +417,146 @@ def pairs(A, B):
             if q and (best is None or q[0] + far < best[0] - 1e-6):
                 best = (q[0] + far, *q[1:])
     if n + m < 160 and n > 1 and m > 1:
-        bonds = {}
         best = polish((best[0] + Bonds(best[6], Y)(best[1]), *best[1:]))
+    return best
+
+
+def groups(a, b):
+    """Là où deux réponses ne sont pas d'accord : [(traits de A, pendants dans a, pendants dans b)], par petits groupes liés entre eux"""
+    ia, ib, left, out = {j: i for i, j in a.items()}, {j: i for i, j in b.items()}, {i for i in {*a, *b} if a.get(i) != b.get(i)}, []
+    while left:
+        todo, I = [left.pop()], set()
+        while todo:
+            i = todo.pop()
+            I.add(i)
+            for one, other in ((a, ib), (b, ia)):
+                k = other.get(one.get(i))
+                if k is not None and k in left:
+                    left.discard(k)
+                    todo.append(k)
+        out.append((I, {i: a[i] for i in I if i in a}, {i: b[i] for i in I if i in b}))
+    return out
+
+
+def judge(old, best, wx, wy, Y, tied):
+    """Second avis contre premier : les relations ne l'emportent que là où elles sont nettes. Entre deux traits courts et voisins,
+    le tremblé de la main pèse plus qu'elles, et la place dit mieux qui est qui"""
     _e, got, st, back, cost, D, X = best
-    return {i: (j, float(st[i, j]), bool(back[i, j])) for i, j in got.items()}, (cost, X, Y, D, X0)
+    L = groups(old, got)
+    if not L:
+        return got, st, back
+    two, ts = compare(X, Y, D, True)
+    two = np.stack([tied(c) for c in two])
+    net = Net(wx, wy, X.c, Y.c, two, ts, old, got)
+    e = net.energy(net.at(got)) - 2 * FADE * len(got)
+    norm = max(float(np.linalg.norm(X.hi - X.lo)), 1e-6)
+    for I, a, b in sorted(L, key=lambda q: len(q[0])):
+        new = {**{i: j for i, j in got.items() if i not in I}, **a}
+        f = net.energy(net.at(new)) - 2 * FADE * len(new)
+        size = max(X.l[i] for i in I) / norm
+        if f - e < SURE[0] + SURE[1] * np.exp(-(size / SURE[2]) ** 4):
+            got, e = new, f
+    at = net.at(got)
+    b = two[1] < two[0]
+    b[list(got), list(got.values())] = [net.back[i, at[i]] == 1 for i in got]
+    return got, np.where(b, ts[1], ts[0]), b
+
+
+def pairs(A, B):
+    """→ {trait de A: (trait de B, départ, sens)}, de quoi chercher les traits qui se séparent"""
+    n, m = len(A), len(B)
+    if not n or not m:
+        return {}, None
+    if max(n, m) > 2500:                                # dessin très chargé : dans l'ordre, sans tout comparer
+        return {i: (i, 0.0, False) for i in range(min(n, m))}, None
+    X, Y = Side.of(A), Side.of(B)
+    key = lambda Z: (len(Z.l), *np.round(np.sort(Z.l)[::-1][:3] / Z.l.sum(), 5), round(float(Z.c[:, 0].std()), 5))
+    turned = key(X) > key(Y)                            # toujours dans le même ordre : l'aller et le retour donnent la même réponse
+    if turned:
+        A, B, X, Y = B, A, Y, X
+    got, st, back, G = _pairs(A, B, X, Y)
+    P, info = placed(X, Y, {i: (j, float(st[i, j]) % 1, bool(back[i, j])) for i, j in got.items()}, G, False)
+    P = {i: q for i, q in P.items() if info[0][i, q[0]] < POOR or tie(A[i]) > 0}                # restés seuls chacun de leur côté, sans rien en commun
+    if 15 < len(P) <= MANY:                              # sur quelques traits espacés, n'avoir aucun voisin tout près ne dit rien
+        lost = strays(P, info)
+        P = {i: q for i, q in P.items() if i not in lost or tie(A[i]) > 0}
+    return reverse(P, info) if turned else (P, info)
+
+
+def strays(P, info):
+    """Les paires de deux traits sans rapport : l'un a disparu, l'autre est apparu ailleurs. Un vrai trait qui va loin emmène un voisin (la main suit son bras) ;
+    celui-ci quitte tous les siens et arrive au milieu d'autres"""
+    cost, X, Y, D, *_r = info
+    norm = max(float(np.linalg.norm(np.maximum(X.hi, Y.hi) - np.minimum(X.lo, Y.lo))), 1e-6)
+    I, J, out = np.array(list(P)), np.array([q[0] for q in P.values()]), set()
+    gap = np.linalg.norm((X.O[I][:, AT] + D[I]).mean(1) - Y.O[J][:, AT].mean(1), axis=1)
+    for k in np.flatnonzero((cost[I, J] > STRAY[0]) & (gap > STRAY[1] * norm) & (gap > STRAY[2] * np.maximum(X.l[I], Y.l[J]))):
+        d = np.maximum(*(np.linalg.norm(Z.O[H[k]][None, :, None] - Z.O[H][:, None], axis=3).min((1, 2)) for Z, H in ((X, I), (Y, J))))
+        d[k] = np.inf
+        if d.min() > STRAY[3] * norm:
+            out.add(int(I[k]))
+    return out
+
+
+def inverse(P):
+    """Les mêmes paires, de B vers A"""
+    return {j: (i, s if b else -s % 1, b) for j, i, s, b in sorted((j, i, s, b) for i, (j, s, b) in P.items())}
+
+
+def reverse(P, info):
+    """Ce que donnerait pairs(B, A), sans tout refaire"""
+    _c, _x, Y0, _d, X0, G, turned = info
+    return placed(Y0, X0, inverse(P), G, not turned)
+
+
+def placed(X, Y, P, G, turned):
+    """Pose le dessin A sur B et mesure ce que coûte chaque paire, une fois tous les voisins en mouvement
+    G : mouvement qui mène A sur B, ou B sur A si « turned »"""
+    X0 = X
+    if G is not None:
+        X = X.carry((G[1], G[0], 1 / G[2]) if turned else G)
+    cost, st, back = compare(X, Y)
+    for i, (j, s, b) in P.items():
+        st[i, j], back[i, j] = s, b
+    D, got = None, {i: q[0] for i, q in P.items()}
+    for near in ((.3, 1), (.2, .5)):
+        D = field(X, Y, got, st, back, cost, *near)
+        cost = compare(X, Y, D)[0]
+    return P, (cost, X, Y, D, X0, G, turned)
+
+
+def _pairs(A, B, X0, Y):
+    """→ (paires, départs, sens, mouvement qui pose A sur B)"""
+    n, m = len(A), len(B)
+    ta, tb = np.array([tie(q) for q in A]), np.array([tie(q) for q in B])
+    both = sorted({q for q in ta if q > 0} & {q for q in tb if q > 0})
+
+    def tied(cost):
+        cost[ta < 0] = cost[:, tb < 0] = 1e6
+        for q in both:
+            i, j = np.flatnonzero(ta == q), np.flatnonzero(tb == q)
+            cost[i] = cost[:, j] = 1e6
+            cost[i[0], j[0]] = -5
+        return cost
+    if max(n, m) > MANY:                                # dessin chargé : la place et la forme seulement
+        _e, got, st, back, *_r = first(X0, Y, [(X0, 0.0)], tied)
+        return got, st, back, None
+    wx, wy, k = Web(X0), Web(Y), min(n, m)
+    turn = lambda G: .06 * abs(np.angle(G[2])) * k      # à égalité, le plus petit tour
+    starts = [(0.0, X0, wx, None)]
+    L = [(weave(X0, wx, Y, wy, tied, turns=1), starts[0])]
+    _e, got, _s, _b, cost, *_r = L[0][0]
+    plain = total(cost, got) < EASY * (n + m) / 2       # les deux poses se ressemblent : inutile de tourner le dessin dans tous les sens
+    poses = lean(A, B) if n > 1 and m > 1 else []
+    for _e, G in poses[:0 if plain else 3]:
+        if abs(np.angle(G[2])) > .2 or abs(np.log(abs(G[2]))) > .2:
+            starts.append((turn(G), X0.carry(G), wx.moved(abs(G[2])), G))
+    L += [(weave(q[1], q[2], Y, wy, tied, turns=1), q) for q in starts[1:]]
+    L.sort(key=lambda q: q[0][0] + q[1][0])
+    L = [(min(w, weave(q[1], q[2], Y, wy, tied, w[5]), key=lambda z: z[0]), q) for w, q in L[:2]]
+    best, (_far, _X, w, G) = min(L, key=lambda q: q[0][0] + q[1][0])
+    old = first(X0, Y, [(X0, 0.0)] + [(X0.carry(g), turn(g)) for _e, g in sorted(poses, key=lambda q: q[0])[:1] if abs(np.angle(g[2])) > .2], tied)
+    return *judge(old[1], best, w, wy, Y, tied), G
 
 
 def piece(q, f0, f1):
@@ -412,12 +569,13 @@ def piece(q, f0, f1):
     return out
 
 
-def split(A, B, P, info, flip=False):
-    """Un trait de A devenu deux traits dans B : on le coupe où il faut → [(i, (morceau, trait de B, …), (morceau, …))].
-    Un trait de B mal apparié peut aussi être l'autre moitié : celui qu'il avait reste alors seul"""
+def split(A, B, P, info):
+    """Un trait de A devenu deux traits dans B : on le coupe où il faut → [(gain, i, (morceau, trait de B, …), (morceau, …))].
+    Un trait de B mal apparié peut aussi être l'autre moitié : celui qu'il avait reste alors seul.
+    Une coupe se mérite : les deux moitiés se touchent encore presque, et le trait entier allait nettement moins bien que chacune"""
     if info is None:
         return []
-    cost, X, Y, D, _x = info
+    cost, X, Y, D, *_r = info
     hosts = [i for i, (j, _s, b) in P.items() if not A[i]["loop"] and not B[j]["loop"] and not tie(A[i]) and not tie(B[j]) and len(A[i]["xy"]) > 3]
     of = {j: i for i, (j, *_r) in P.items()}
     if not hosts or len(A) > MANY:
@@ -464,10 +622,13 @@ def split(A, B, P, info, flip=False):
             ends = [np.where(b[:, None], Y.O[q][:, 0 if e else -1], Y.O[q][:, -1 if e else 0]) for b, q, e in ((bx, jj if swap else j0, 1), (by, j0 if swap else jj, 0))]
             gap = np.linalg.norm(ends[0] - ends[1], axis=1) / norm                              # les deux moitiés se suivent encore
             gain = cost[h, j0] + lost - cx - cy - (.4 * gap if few else (.12 if j not in of else .27) + .6 * gap)
+            if not few:
+                gain -= .6 * np.maximum(gap * norm / (.5 * X.l[h]) - .15, 0)
+                gain[cost[h, j0] < np.maximum(cx, cy) + .08] = -1
             gain[(np.maximum(cx, cy) > .4) | (j0 == j)] = -1
             for k in np.flatnonzero(gain > 0):
                 found.append((float(gain[k]), int(k), j, swap, float(cut[k]), bool(bx[k]), bool(by[k])))
-    for _g, k, j, swap, cut, bx, by in sorted(found, reverse=True):
+    for g, k, j, swap, cut, bx, by in sorted(found, reverse=True):
         i, a = hosts[k], int(j0[k])
         if i in taken or j in gone or a in gone or of.get(j) in taken:
             continue
@@ -475,5 +636,5 @@ def split(A, B, P, info, flip=False):
         gone |= {j, a}
         if j in of:                                     # son ancien pendant ne sert plus d'hôte
             taken.add(of[j])
-        out.append((i, (piece(A[i], 0, cut), j if swap else a, 0.0, bx), (piece(A[i], cut, 1), a if swap else j, 0.0, by)))
+        out.append((g, i, (piece(A[i], 0, cut), j if swap else a, 0.0, bx), (piece(A[i], cut, 1), a if swap else j, 0.0, by)))
     return out

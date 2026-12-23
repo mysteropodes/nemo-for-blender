@@ -16,7 +16,7 @@ LEVEL = '["ak_db"]'
 # ---------------------------------------------------------------- ce qui est choisi
 def able(o, p):
     q = fx.spec(o, p)
-    return q[2][2] != fx.L if q else p in {"location", "scale", ROT, OPA} or p == LEVEL and "ak_db" in o
+    return q[2][2] not in fx.FREE if q else p in {"location", "scale", ROT, OPA} or p == LEVEL and "ak_db" in o
 
 
 def chosen(context):
@@ -102,7 +102,7 @@ def read_fx(o, i, start, fps):
         if k.startswith(f"fx{i}_"):
             v = o[k]
             raw[k[len(f"fx{i}_"):]] = ("O", v.name) if isinstance(v, bpy.types.Object) else ("V", exprs.flat(v))
-    P = [(fx.path(i, q[0]), q[0]) for q in fx.FX[kind][3] if q[2] != fx.L]
+    P = [(fx.path(i, q[0]), q[0]) for q in fx.FX[kind][3] if q[2] not in fx.FREE]
     for p, k in P:                                      # une expression a pu écrire dans la valeur : c'est celle d'avant qu'on garde
         if k in raw and exprs.rec(o, p):
             raw[k] = ("V", _value(o, p))
@@ -206,7 +206,9 @@ def paste_fx(context, o, d, frame, fps):
             else:
                 lost.append(f"{here[k][1] if k in here else k} : {v}")
         else:
-            o[fx.prop(i, k)] = v
+            o[fx.prop(i, k)] = fx.cast(here[k], v) if k in here else v
+    if kind in fx.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
+        del o[fx.prop(i, "groupe")]
     if d["shape"]:
         curves.points(o, i, d["shape"])
     if d["nom"] and d["nom"] not in {fx.title(o, n, x) for n, x, _on in fx.stack(o) if n != i}:
@@ -219,7 +221,7 @@ def paste_fx(context, o, d, frame, fps):
             presets._write(o, c, P[-1], frame, fps)
     if held["link"]:
         for q in fx.FX[kind][3]:
-            if q[2] != fx.L and (kind, q[0]) not in fx.STILL and (kind, q[0]) not in fx.CHOICE:
+            if q[2] not in fx.FREE and (kind, q[0]) not in fx.STILL and (kind, q[0]) not in fx.CHOICE:
                 e = _follow(o, fx.path(i, q[0]), d["of"], fx.path(d["i"], q[0]))
                 if e:
                     lost.append(f"{q[1]} : {e}")

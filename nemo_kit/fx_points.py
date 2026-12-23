@@ -10,7 +10,8 @@ from .style import rgb
 from .units import T, in_comp
 
 CORNERS = (("hgx", "hgy", 0, 1), ("hdx", "hdy", 1, 1), ("bdx", "bdy", 1, 0), ("bgx", "bgy", 0, 0))
-CENTER = {"twirl", "bulge", "rblur"}
+CENTER = {"twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
+PAIRS = {"transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
 _handle, _box, _grab = None, {}, [None]
 
 
@@ -45,6 +46,8 @@ def points(o):
             out += [(i, a, b, Vector((x1 if u else x0, y1 if v else y0, 0)) + Vector((g(a) / PX, -g(b) / PX, 0)), "pin") for a, b, u, v in CORNERS]
         elif k in CENTER:
             out.append((i, "x", "y", Vector((g("x") / PX, -g("y") / PX, 0)), "centre"))
+        elif k in PAIRS:
+            out += [(i, a, b, Vector((g(a) / PX, -g(b) / PX, 0)), "centre") for a, b in PAIRS[k]]
         elif k == "point":
             w, h = size_units(bpy.context.scene)
             out.append((i, "px", "py", Vector((g("px") / PX - w / 2, h / 2 - g("py") / PX, 0)), "compo"))

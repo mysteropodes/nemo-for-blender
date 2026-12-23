@@ -105,6 +105,9 @@ def _safe(o, p, i, d, f, depth):
         if v.name == "frame":                           # temps d'un dossier remappé : f en vient déjà
             continue
         q = v.targets[0]
+        if v.type == "TRANSFORMS" and q.id and "ak_manette_genre" in q.id:      # le manche d'une manette, borné à son cadre
+            names[v.name] = max(-1.0, min(1.0, post(q.id, "location", f, depth + 1)["XYZ".index(q.transform_type[-1])]))
+            continue
         path, _s, n = q.data_path.partition("[")
         if q.data_path.startswith('["'):
             path, n = _own(q.data_path)
@@ -113,6 +116,8 @@ def _safe(o, p, i, d, f, depth):
             continue
         w = post(q.id, path, f, depth + 1)
         names[v.name] = w[int(n[:-1])] if n else w
+    if d.driver.type == "SUM":                          # un curseur : ses crans sont les clés du pilote
+        return d.evaluate(sum(names[v.name] for v in d.driver.variables))
     try:
         return float(eval(d.driver.expression, names))  # texte écrit par links.py, qui n'y laisse que des nombres et ses fonctions
     except Exception:
@@ -200,10 +205,10 @@ def _prop_sig(o, p, own=False, depth=0):
     if o.animation_data and not rec(o, p) and depth < 8:
         for d in o.animation_data.drivers:
             if d.data_path == p and d.driver.expression != "frame":
-                s.append(d.driver.expression)
+                s.append(d.driver.expression if d.driver.type == "SCRIPTED" else [k.co.y for k in d.keyframe_points])
                 for v in d.driver.variables:
                     q = v.targets[0]
-                    path = _own(q.data_path)[0] if q.data_path.startswith('["') else q.data_path.partition("[")[0]
+                    path = "location" if v.type == "TRANSFORMS" else _own(q.data_path)[0] if q.data_path.startswith('["') else q.data_path.partition("[")[0]
                     if q.id and path != "delta_location":
                         s.append(repr(_prop_sig(q.id, path, False, depth + 1)))
     return s
@@ -233,6 +238,9 @@ def _dep_sig(d):
         elif k == "F":
             o = bpy.data.objects.get(d[1])
             v = (o.get("ak_fx"), o.get("ak_fxn"), tuple(o[n].name for n in o.keys() if n.startswith("fx") and isinstance(o[n], bpy.types.Object))) if o else None
+        elif k == "D":
+            o = bpy.data.objects.get(d[1])
+            v = o.get(d[2][2:-2]) if o else None
         elif k == "R":
             o = bpy.data.objects.get(d[1])
             v = tuple(rect(o)) if o else None
@@ -252,7 +260,8 @@ def attr(o, n):
     if n in {"width", "height"}:
         a, b, c, d = rect(o)
         return round(c if n == "width" else d, 3)
-    return {"name": o.name, "hasParent": o.parent is not None, "parent": repr([p.name for p in multiparent.ups(o)]) if multiparent.on(o) else o.parent.name if o.parent else None, "active": not o.hide_render, "enabled": not o.hide_render,
+    seen = not (o.hide_viewport if o.ak_guide else o.hide_render)
+    return {"name": o.name, "hasParent": o.parent is not None, "parent": repr([p.name for p in multiparent.ups(o)]) if multiparent.on(o) else o.parent.name if o.parent else None, "active": seen, "enabled": seen,
             "hasVideo": o.type != "SPEAKER", "hasAudio": o.type == "SPEAKER", "sampleImageOk": False}.get(n)
 
 
@@ -398,6 +407,9 @@ def _host(op, *a):
     if op == "fx":
         _note("F", o.name)
         return _effect(o, a[1])
+    if op == "data":
+        _note("D", o.name, a[1])
+        return str(o.get(a[1][2:-2], ""))
     if op == "target":
         _note("F", o.name)
         t = o.get(a[1][2:-2])
@@ -411,8 +423,54 @@ def _effect(o, n):
     for k, (i, kind, active) in enumerate(st, 1):
         names = fx.names(o, i, kind)
         if k == n or isinstance(n, str) and n.lower() in {x.lower() for x in names}:
-            return {"name": names[0], "on": active, "params": [[fx.path(i, q[0]), [q[1], other(q[1]), q[0], *fx.WORDS.get((kind, q[0]), ())], q[2] == fx.L] for q in fx.FX[kind][3]]}
+            return {"name": names[0], "on": active, "params": settings(o, i, kind)}
     return None
+
+
+def settings(o, i, kind):
+    """[[propriété, ses noms, 0 : valeur, 1 : calque, 2 : texte, 3 : donnée, 4 : plusieurs réglages en un tableau]] : ce qu'une expression voit d'un effet"""
+    from . import fx
+    out = [[fx.path(i, q[0]), [q[1], other(q[1]), q[0], *fx.WORDS.get((kind, q[0]), ())], {fx.L: 1, fx.S: 2, fx.J: 3}.get(q[2], 0)] for q in fx.FX[kind][3] if q[0] != "elements"]
+    if kind in fx.GROUP:
+        name, keys, *more = fx.GROUP[kind]
+        out.insert(0 if fx.prop(i, "groupe") in o else len(out), [[fx.path(i, k) for k in keys], [name, other(name), *more], 4])
+    return out
+
+
+WRONG = {"tableau": "Il faut un tableau entre crochets, par exemple [1, 2, 3]", "objet": "Il faut un objet entre accolades, par exemple {x: 0, y: 0}", "matrice": "Il faut des lignes de nombres, par exemple [[1, 0], [0, 1]]",
+         "lignes": "Toutes les lignes de la matrice doivent avoir le même nombre de valeurs", "valeur": "Seulement des nombres, des textes, true, false, null, des tableaux et des objets, sans calcul", "vide": "Il manque une valeur entre deux virgules"}
+
+
+def wrong(kind, text):
+    """Pourquoi ce tableau, cet objet ou cette matrice ne va pas, ou rien. Le texte est lu, jamais exécuté"""
+    if not js.available():
+        try:
+            json.loads(text)
+            return None
+        except ValueError:
+            return "Sans moteur JavaScript, écrire la valeur en JSON"
+    try:
+        r = json.loads(engine().call("__check", kind, text))
+    except js.Error as e:
+        return french(str(e))
+    e = r.get("err")
+    t = e and (WRONG.get(e) or french(e))
+    return t and t[:1].upper() + t[1:] + (f" (caractère {r['at']})" if r.get("at") else "")
+
+
+_data = {}
+
+
+def data(text):
+    """La valeur d'un tableau, d'un objet ou d'une matrice"""
+    if text not in _data:
+        if len(_data) > 200:
+            _data.clear()
+        try:
+            _data[text] = json.loads(engine().call("__check", "", text)).get("v") if js.available() else json.loads(text)
+        except (js.Error, ValueError):
+            _data[text] = None
+    return _data[text]
 
 
 def engine():
@@ -481,7 +539,9 @@ def bake(o, p):
             z, full = anchor.zero(o), [raw(o, p, f0 + i) for i in range(n)]
             _res[k] = f0, [[v[S.index(i)] + z[i] if i in S else a[i] for i in range(3)] for a, v in zip(full, rows)]
         else:
-            _res[k] = f0, rows
+            from . import fx
+            q = fx.spec(o, p)
+            _res[k] = f0, [fx.cast(q[2], v, o, q[0]) for v in rows] if q and q[2][2] == fx.I else rows
     if p == TEXT or old != (r.get("err"), r.get("line")):
         R = recs(o)
         R[p] = r
@@ -589,7 +649,7 @@ def _put(o, p, v):
     if p == OPA:
         o["ak_opacite"] = float(v)
     elif p.startswith('["'):
-        o[p[2:-2]] = v
+        o[p[2:-2]] = math.floor(v + .5) if type(o.get(p[2:-2])) is int else v
     else:
         setattr(o, p, v)
 
@@ -776,6 +836,8 @@ def _watch(scene, *_a):
 
 @bpy.app.handlers.persistent
 def _loaded(*_a):
+    from . import fx
+    fx.bad.clear()
     for D in (_deps, _sig, _res, _off, _memo, _held):
         D.clear()
 

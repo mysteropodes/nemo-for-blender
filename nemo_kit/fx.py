@@ -1,6 +1,7 @@
 """Effets à la manière d'After : une pile par calque, réglages animables rangés dans le calque lui-même.
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
+import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
 from . import curves, multiparent
@@ -8,6 +9,8 @@ from .langue import other
 from .units import T
 
 C, F, L = "couleur", "nombre", "calque"
+I, S, J = "int", "txt", "js"                            # nombre entier ; texte ; tableau, objet ou matrice écrits en JavaScript
+FREE = {L, S, J}                                        # réglages sans clé ni expression
 W, K = (1, 1, 1, 1), (0, 0, 0, 1)
 # sur : F = forme ou texte, I = image, vidéo ou solide, A = calque d'effets (toute la compo)
 FX = {
@@ -44,7 +47,7 @@ FX = {
     "fractal": ("Nuages", "Bruit et grain", "FI", [("con", "Contraste", F, 100, 0, None), ("lum", "Luminosité", F, 0, -200, 200), ("taille", "Échelle", F, 100, 1, None), ("detail", "Complexité", F, 6, 1, 15), ("evolution", "Évolution", F, 0, None, None), ("opacite", "Opacité", F, 100, 0, 100)]),
     "wipe": ("Volet droit", "Transition", "FI", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("angle", "Angle de balayage", F, 90, None, None), ("doux", "Contour progressif", F, 0, 0, 100)]),
     "radial": ("Volet en éventail", "Transition", "FI", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("angle", "Angle de départ", F, 0, None, None), ("doux", "Contour progressif", F, 0, 0, 100)]),
-    "key": ("Effacer une couleur", "Incrustation", "I", [("couleur", "Couleur du fond", C, (.05, .6, .08, 1)), ("tol", "Tolérance", F, 25, 0, 100), ("doux", "Douceur", F, 15, 0, 100), ("bord", "Supprimer le débord", F, 100, 0, 100)]),
+    "key": ("Effacer une couleur", "Masquage par transparence", "I", [("couleur", "Couleur du fond", C, (.05, .6, .08, 1)), ("tol", "Tolérance", F, 25, 0, 100), ("doux", "Douceur", F, 15, 0, 100), ("bord", "Supprimer le débord", F, 100, 0, 100)]),
     "mosaic": ("Pixelliser", "Style", "IA", [("h", "Blocs horizontaux", F, 40, 1, 4000), ("v", "Blocs verticaux", F, 22, 1, 4000)]),
     "dblur": ("Flou filé", "Flou et netteté", "IA", [("angle", "Direction", F, 0, None, None), ("rayon", "Longueur du flou", F, 40, 0, 1000)]),
     "rblur": ("Flou zoom et rotation", "Flou et netteté", "IA", [("zoom", "Zoom", F, 20, 0, 200), ("rot", "Rotation", F, 0, -180, 180), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None)]),
@@ -88,20 +91,59 @@ FX = {
     "check": ("Case à cocher", "Contrôles", "FIAD", [("case", "Case à cocher", F, 0, 0, 1)]),
     "point": ("Point", "Contrôles", "FIAD", [("px", "Point X", F, 960, None, None), ("py", "Point Y", F, 540, None, None)]),
     "layer": ("Calque", "Contrôles", "FIAD", [("calque", "Calque", L, None)]),
+    "point3": ("Point 3D", "Contrôles", "FIAD", [("px", "Point X", F, 960, None, None), ("py", "Point Y", F, 540, None, None), ("pz", "Point Z", F, 0, None, None)]),
+    "menu": ("Liste déroulante", "Contrôles", "FIAD", [("choix", "Menu", I, 1, 1, None), ("elements", "Éléments", S, "Élément 1\nÉlément 2\nÉlément 3")]),
+    "integer": ("Nombre entier", "Contrôles", "FIAD", [("entier", "Nombre entier", I, 0, None, None)]),
+    "string": ("Texte", "Contrôles", "FIAD", [("chaine", "Texte", S, "Texte")]),
+    "array": ("Tableau", "Contrôles", "FIAD", [("tableau", "Tableau", J, "[1, 2, 3]")]),
+    "object": ("Objet JS", "Contrôles", "FIAD", [("objet", "Objet JS", J, "{x: 0, y: 0}")]),
+    "matrix": ("Matrice", "Contrôles", "FIAD", [("matrice", "Matrice", J, "[[1, 0, 0], [0, 1, 0], [0, 0, 1]]")]),
     "grain": ("Grain", "Bruit et grain", "FIA", [("quantite", "Quantité", F, 15, 0, 100)]),
+    # arrivés avec la 0.8 : fx_plus.py
+    "transfo": ("Transformer", "Déformation", "FIA", [("ax", "Ancre X", F, 0, None, None), ("ay", "Ancre Y", F, 0, None, None), ("px", "Position X", F, 0, None, None), ("py", "Position Y", F, 0, None, None), ("sx", "Échelle en largeur", F, 100, None, None), ("sy", "Échelle en hauteur", F, 100, None, None),
+                                                      ("skew", "Inclinaison", F, 0, -85, 85), ("saxe", "Axe d'inclinaison", F, 0, None, None), ("rot", "Rotation", F, 0, None, None), ("opacite", "Opacité", F, 100, 0, 100)]),
+    "warp": ("Déformer", "Déformation", "FI", [("style", "Style", F, 0, 0, 14), ("axe", "Axe", F, 0, 0, 1), ("force", "Inflexion", F, 50, -100, 100), ("dh", "Distorsion horizontale", F, 0, -100, 100), ("dv", "Distorsion verticale", F, 0, -100, 100)]),
+    "mirror": ("Miroir", "Déformation", "FIA", [("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("angle", "Angle", F, 0, None, None)]),
+    "bend": ("Courber", "Déformation", "FI", [("force", "Courbure", F, 60, -720, 720), ("dx", "Début X", F, 0, None, None), ("dy", "Début Y", F, 150, None, None), ("fx", "Fin X", F, 0, None, None), ("fy", "Fin Y", F, -150, None, None)]),
+    "polar": ("Enrouler en cercle", "Déformation", "FIA", [("part", "Enroulement", F, 100, 0, 100), ("sens", "Conversion", F, 0, 0, 1)]),
+    "kaleido": ("Kaléidoscope", "Style", "FIA", [("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("branches", "Branches", F, 6, 1, 64), ("rot", "Rotation", F, 0, None, None), ("ech", "Échelle", F, 100, 1, None)]),
+    "gwipe": ("Volet selon un dégradé", "Transition", "FI", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("doux", "Contour progressif", F, 10, 0, 100), ("carte", "Calque du dégradé", L, None), ("inverse", "Commence par", F, 0, 0, 1)]),
+    "iris": ("Volet en iris", "Transition", "FI", [("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("rayon", "Rayon", F, 0, 0, None), ("points", "Pointes", F, 32, 3, 64), ("dedans", "Rayon intérieur", F, 100, 1, 200), ("rot", "Rotation", F, 0, None, None),
+                                                   ("doux", "Bord doux", F, 0, 0, None), ("sens", "Ce qui disparaît", F, 0, 0, 1)]),
+    "blocks": ("Fondu en pavés", "Transition", "FI", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("largeur", "Largeur de case", F, 30, 1, None), ("hauteur", "Hauteur de case", F, 30, 1, None), ("doux", "Contour progressif", F, 0, 0, 100)]),
+    "cards": ("Volet en cartes", "Transition", "I", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("cols", "Colonnes", F, 8, 1, 200), ("rangs", "Rangées", F, 5, 1, 200), ("axe", "Les cartes tournent", F, 0, 0, 1), ("ordre", "Ordre", F, 0, 0, 5), ("etal", "Étalement", F, 60, 0, 99)]),
+    "bw": ("Noir et blanc", "Correction colorimétrique", "FIA", [("r", "Rouges", F, 40, -200, 300), ("j", "Jaunes", F, 60, -200, 300), ("v", "Verts", F, 40, -200, 300), ("c", "Cyans", F, 60, -200, 300), ("b", "Bleus", F, 20, -200, 300), ("m", "Magentas", F, 80, -200, 300),
+                                                                 ("teinter", "Quantité de teinte", F, 0, 0, 100), ("teinte_nb", "Couleur de la teinte", C, (.62, .38, .15, 1))]),
+    "vib": ("Vibrance", "Correction colorimétrique", "FIA", [("vib", "Vibrance", F, 50, -100, 100), ("sat", "Saturation", F, 0, -100, 100)]),
+    "swap": ("Remplacer une couleur", "Correction colorimétrique", "FIA", [("c1", "Couleur à remplacer", C, (1, .1, .05, 1)), ("c2", "Nouvelle couleur", C, (.05, .25, 1, 1)), ("tol", "Tolérance", F, 20, 0, 100), ("doux", "Douceur", F, 10, 0, 100), ("lumiere", "Garder la lumière", F, 100, 0, 100)]),
+    "luma": ("Transparence selon la lumière", "Canal", "FI", [("noir", "Point noir", F, 40, 0, 255), ("blanc", "Point blanc", F, 255, 0, 255), ("dn", "Douceur des noirs", F, 20, 0, 255), ("db", "Douceur des blancs", F, 0, 0, 255), ("inverse", "Ce qui reste", F, 0, 0, 1)]),
+    "rramp": ("Dégradé radial", "Génération", "FIA", [("a", "Couleur du centre", C, (1, .75, .15, 1)), ("b", "Couleur du bord", C, (.6, .03, .25, 1)), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("rayon", "Rayon", F, 300, .1, None), ("melange", "Mélange d'origine", F, 0, 0, 100)]),
+    "sweep": ("Reflet qui passe", "Génération", "FIA", [("couleur", "Couleur", C, W), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("angle", "Direction", F, 25, None, None), ("largeur", "Largeur", F, 80, 0, None), ("doux", "Douceur", F, 80, 0, 100), ("force", "Intensité", F, 80, 0, 1000)]),
+    "flare": ("Reflet d'objectif", "Génération", "FIA", [("couleur", "Couleur", C, (1, .72, .4, 1)), ("x", "Centre X", F, -300, None, None), ("y", "Centre Y", F, -160, None, None), ("taille", "Taille", F, 400, 1, None), ("force", "Intensité", F, 100, 0, 1000)]),
+    "bolt": ("Éclair", "Génération", "FIA", [("couleur", "Couleur du halo", C, (.15, .35, 1, 1)), ("coeur", "Couleur du cœur", C, W), ("dx", "Début X", F, -300, None, None), ("dy", "Début Y", F, 0, None, None), ("fx", "Fin X", F, 300, None, None), ("fy", "Fin Y", F, 0, None, None), ("largeur", "Largeur", F, 6, .1, None),
+                                             ("agit", "Agitation", F, 70, 0, None), ("cassure", "Taille des cassures", F, 160, 2, None), ("branches", "Branches", F, 2, 0, 4), ("evolution", "Évolution", F, 0, None, None), ("force", "Intensité", F, 100, 0, 1000)]),
+    "hatch": ("Hachures", "Style", "FI", [("angle", "Angle", F, -35, None, None), ("ecart", "Écart des lignes", F, 14, 1, None), ("largeur", "Épaisseur du trait", F, 7, .1, None), ("tremble", "Tremblé", F, 6, 0, None), ("evolution", "Évolution", F, 0, None, None), ("fin", "Fin", F, 100, 0, 100)]),
+    "edges": ("Lignes de contour", "Style", "A", [("force", "Intensité", F, 100, 0, 1000), ("epais", "Épaisseur", F, 1.5, .1, 50), ("fond", "Sur fond", F, 0, 0, 1), ("melange", "Mélange d'origine", F, 0, 0, 100)]),
+    "cartoon": ("Rendu dessin animé", "Style", "A", [("lisse", "Lissage", F, 5, 0, 40), ("niveaux", "Niveaux", F, 8, 2, 255), ("trait", "Force du trait", F, 100, 0, 100), ("epais", "Épaisseur", F, 1.5, .1, 50), ("seuil", "Seuil", F, 18, 0, 100), ("couleur", "Couleur", C, K)]),
+    "rays": ("Rayons de lumière", "Génération", "A", [("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("longueur", "Longueur", F, 30, 0, 100), ("force", "Intensité", F, 100, 0, 1000), ("seuil", "Seuil", F, 30, 0, 100)]),
 }
-CATS = ("Flou et netteté", "Correction colorimétrique", "Canal", "Génération", "Style", "Perspective", "Déformation", "Bruit et grain", "Simulation", "Temps", "Transition", "Incrustation", "Texte", "Formes", "Contrôles")
-CONTROL = {"slider", "angle", "color", "check", "point", "layer"}      # ne changent rien à l'image : des réglages pour les expressions
+CATS = ("Flou et netteté", "Correction colorimétrique", "Canal", "Génération", "Style", "Perspective", "Déformation", "Bruit et grain", "Simulation", "Temps", "Transition", "Masquage par transparence", "Texte", "Formes", "Contrôles")
+CONTROL = {"slider", "angle", "color", "check", "point", "layer", "point3", "menu", "integer", "string", "array", "object", "matrix"}      # ne changent rien à l'image : des réglages pour les expressions
 # noms anglais d'After, pour effect("Slider Control")("Slider")
 TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Control"), "angle": ("Angle Control", "Paramètre angle", "ADBE Angle Control"), "color": ("Color Control", "Paramètre couleur", "ADBE Color Control"),
           "check": ("Checkbox Control", "Paramètre case à cocher", "ADBE Checkbox Control"), "point": ("Point Control", "Paramètre point", "ADBE Point Control"), "layer": ("Layer Control", "Paramètre calque", "ADBE Layer Control"),
+          "point3": ("3D Point Control", "Paramètre point 3D", "ADBE Point3D Control"), "menu": ("Dropdown Menu Control", "Paramètre menu déroulant", "ADBE Dropdown Control"),
           "blur": ("Gaussian Blur", "ADBE Gaussian Blur 2", "Fast Box Blur"), "glow": ("Glow", "ADBE Glo2"), "shadow": ("Drop Shadow", "ADBE Drop Shadow"), "fill": ("Fill", "ADBE Fill"), "turb": ("Turbulent Displace", "ADBE Turbulent Displace"),
           "fractal": ("Fractal Noise", "ADBE Fractal Noise"), "wipe": ("Linear Wipe", "ADBE Linear Wipe"), "radial": ("Radial Wipe", "ADBE Radial Wipe"), "hue": ("Hue/Saturation", "ADBE HUE SATURATION"), "tint": ("Tint", "ADBE Tint"),
           "rblur": ("Radial Blur", "CC Radial Blur", "ADBE Radial Blur"), "sharp": ("Sharpen", "ADBE Sharpen"), "expo": ("Exposure", "ADBE Exposure2"), "seuil": ("Threshold", "ADBE Threshold2"), "postcol": ("Posterize", "ADBE Posterize"),
           "tri": ("Tritone", "CC Toner", "ADBE Tritone"), "quatre": ("4-Color Gradient", "ADBE 4ColorGradient"), "grille": ("Grid", "ADBE Grid"), "damier": ("Checkerboard", "ADBE Checkerboard"), "stores": ("Venetian Blinds", "ADBE Venetian Blinds"),
           "pin": ("Corner Pin", "ADBE Corner Pin"), "tile": ("Motion Tile", "Offset", "ADBE Tile"), "disp": ("Displacement Map", "ADBE Displacement Map"), "echo": ("Echo", "ADBE Echo"), "poster": ("Posterize Time", "ADBE Posterize Time"),
           "trim": ("Trim Paths", "ADBE Vector Filter - Trim"), "boole": ("Merge Paths", "ADBE Vector Filter - Merge"), "corner": ("Round Corners", "ADBE Vector Filter - RC"), "offset": ("Offset Paths", "ADBE Vector Filter - Offset"),
-          "pucker": ("Pucker & Bloat", "ADBE Vector Filter - PB"), "zigzag": ("Zig Zag", "ADBE Vector Filter - Zigzag"), "stroke": ("Stroke", "ADBE Vector Graphic - Stroke"), "follow": ("Follow Path",), "turn": ("Drawing Slider",), "rope": ("Rope", "Line Gravity"), "effector": ("Effector", "Plain Effector"), "tube": ("Tube", "Rope and Spring"), "extrude": ("Extrude", "Bevel Alpha", "ADBE Bevel Alpha"), "repeat": ("Repeater", "ADBE Vector Filter - Repeater"), "rough": ("Roughen Edges", "ADBE Roughen Edges")}
+          "pucker": ("Pucker & Bloat", "ADBE Vector Filter - PB"), "zigzag": ("Zig Zag", "ADBE Vector Filter - Zigzag"), "stroke": ("Stroke", "ADBE Vector Graphic - Stroke"), "follow": ("Follow Path",), "turn": ("Drawing Slider",), "rope": ("Rope", "Line Gravity"), "effector": ("Effector", "Plain Effector"), "tube": ("Tube", "Rope and Spring"), "extrude": ("Extrude", "Bevel Alpha", "ADBE Bevel Alpha"), "repeat": ("Repeater", "ADBE Vector Filter - Repeater"), "rough": ("Roughen Edges", "ADBE Roughen Edges"),
+          "transfo": ("Transform", "ADBE Geometry2"), "warp": ("Warp", "ADBE WRPMESH"), "mirror": ("Mirror", "ADBE Mirror"), "polar": ("Polar Coordinates", "Coordonnées polaires", "ADBE Polar Coordinates"), "bend": ("Bend It", "CC Bend It"), "kaleido": ("Kaleida", "CC Kaleida"), "gwipe": ("Gradient Wipe", "Balayage dégradé", "ADBE Gradient Wipe"),
+          "iris": ("Iris Wipe", "Balayage iris", "ADBE IRIS_WIPE"), "blocks": ("Block Dissolve", "Fondu par blocs", "ADBE Block Dissolve"), "cards": ("Card Wipe", "Balayage de cartes", "APC CardWipeCam"), "bw": ("Black & White", "ADBE Black&White"), "vib": ("Vibrance", "ADBE Vibrance"),
+          "swap": ("Change to Color", "Change Color", "ADBE Change To Color", "ADBE Change Color"), "luma": ("Extract", "Extraction", "ADBE Extract"), "sweep": ("Light Sweep", "CC Light Sweep"), "flare": ("Lens Flare", "Halo lumineux", "ADBE Lens Flare"), "bolt": ("Lightning", "Advanced Lightning", "ADBE Lightning", "ADBE Lightning 2"),
+          "hatch": ("Scribble", "Gribouillage", "ADBE Scribble Fill"), "edges": ("Find Edges", "Détection des contours", "ADBE Find Edges"), "cartoon": ("Cartoon", "Dessin animé", "ADBE Cartoonify"), "rays": ("Light Rays", "CC Light Burst 2.5", "CC Light Rays")}
 # nos noms d'avant la 0.7.0 : les expressions, les scripts et la recherche les comprennent toujours
 OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre portée", "trim": "Réduire les tracés", "boole": "Fusionner les tracés", "corner": "Arrondir les angles", "offset": "Décaler les tracés", "pucker": "Contraction et dilatation", "zigzag": "Zigzag",
        "fill": "Remplir", "ramp": "Dégradé de couleurs", "hue": "Teinte/Saturation", "bright": "Luminosité et contraste", "tint": "Teinte", "tri": "Trois tons", "invert": "Inverser", "turb": "Déplacement turbulent", "wave": "Onde",
@@ -110,21 +152,34 @@ OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre porté
        "repeat": "Répétition", "chemin": "Options de tracé", "texte": "Animateur de texte"}
 WORDS = {("trim", "debut"): ("Start", "ADBE Vector Trim Start"), ("trim", "fin"): ("End", "ADBE Vector Trim End"), ("trim", "decal"): ("Offset", "ADBE Vector Trim Offset"), ("stroke", "largeur"): ("Stroke Width", "Brush Size"), ("stroke", "debut"): ("Start",), ("stroke", "fin"): ("End",),
          ("slider", "curseur"): ("Slider", "ADBE Slider Control-0001"), ("angle", "degres"): ("ADBE Angle Control-0001",), ("color", "teinte_c"): ("Color", "ADBE Color Control-0001"), ("check", "case"): ("Checkbox", "ADBE Checkbox Control-0001"),
-         ("point", "px"): ("Point X",), ("point", "py"): ("Point Y",), ("layer", "calque"): ("Layer", "ADBE Layer Control-0001"), ("blur", "rayon"): ("Blurriness", "Blur Radius"), ("glow", "rayon"): ("Glow Radius",), ("glow", "force"): ("Glow Intensity",),
+         ("point", "px"): ("Point X",), ("point", "py"): ("Point Y",), ("point3", "px"): ("Point X",), ("point3", "py"): ("Point Y",), ("point3", "pz"): ("Point Z",), ("layer", "calque"): ("Layer", "ADBE Layer Control-0001"), ("blur", "rayon"): ("Blurriness", "Blur Radius"), ("glow", "rayon"): ("Glow Radius",), ("glow", "force"): ("Glow Intensity",),
          ("glow", "seuil"): ("Glow Threshold",), ("shadow", "opacite"): ("Opacity",), ("shadow", "direction"): ("Direction",), ("shadow", "distance"): ("Distance",), ("shadow", "lissage"): ("Softness",), ("shadow", "couleur"): ("Shadow Color",),
          ("fill", "couleur"): ("Color",), ("fill", "opacite"): ("Opacity",), ("turb", "quantite"): ("Amount",), ("turb", "taille"): ("Size",), ("turb", "evolution"): ("Evolution",), ("fractal", "con"): ("Contrast",), ("fractal", "lum"): ("Brightness",),
          ("fractal", "evolution"): ("Evolution",), ("wipe", "fin"): ("Transition Completion",), ("wipe", "angle"): ("Wipe Angle",), ("wipe", "doux"): ("Feather",), ("radial", "fin"): ("Transition Completion",),
-         ("rough", "genre"): ("Edge Type",), ("rough", "bord"): ("Border",), ("rough", "net"): ("Edge Sharpness",), ("rough", "taille"): ("Scale",), ("rough", "detail"): ("Complexity",), ("rough", "evolution"): ("Evolution",), ("rough", "graine"): ("Random Seed",)}
+         ("rough", "genre"): ("Edge Type",), ("rough", "bord"): ("Border",), ("rough", "net"): ("Edge Sharpness",), ("rough", "taille"): ("Scale",), ("rough", "detail"): ("Complexity",), ("rough", "evolution"): ("Evolution",), ("rough", "graine"): ("Random Seed",),
+         ("transfo", "skew"): ("Skew",), ("transfo", "saxe"): ("Skew Axis",), ("transfo", "opacite"): ("Opacity",), ("transfo", "sx"): ("Scale Width",), ("transfo", "sy"): ("Scale Height",), ("transfo", "rot"): ("Rotation",),
+         ("warp", "style"): ("Warp Style",), ("warp", "axe"): ("Warp Axis",), ("warp", "force"): ("Bend",), ("mirror", "angle"): ("Reflection Angle",), ("polar", "part"): ("Interpolation",), ("polar", "sens"): ("Type of Conversion",),
+         ("gwipe", "fin"): ("Transition Completion",), ("gwipe", "doux"): ("Transition Softness",), ("gwipe", "carte"): ("Gradient Layer",), ("blocks", "fin"): ("Transition Completion",), ("blocks", "largeur"): ("Block Width",), ("blocks", "hauteur"): ("Block Height",), ("cards", "fin"): ("Transition Completion",),
+         ("iris", "points"): ("Iris Points",), ("iris", "rayon"): ("Outer Radius",), ("iris", "dedans"): ("Inner Radius",), ("iris", "doux"): ("Feather",), ("bw", "teinter"): ("Tint",), ("bw", "teinte_nb"): ("Tint Color",)}
 CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "joint"): ("Arrondis", "Vifs", "Biseautés"), ("stroke", "place"): ("Au centre", "À l'intérieur", "À l'extérieur"), ("stroke", "grad"): ("Aucun", "Droit", "Le long du trait"), ("trim", "suite"): ("Tous ensemble", "L'un après l'autre"), ("boole", "mode"): ("Ajouter", "Soustraire", "Intersection", "Exclure l'intersection"),
           ("turn", "boucle"): ("Tient le dernier dessin", "Recommence"), ("follow", "ou"): ("Au début", "À la fin", "À une position"), ("follow", "orient"): ("Non", "Le long du tracé"),
           ("rope", "fixe"): ("Au début", "À la fin", "Aux deux bouts", "À chaque point", "Nulle part"), ("rope", "depart"): ("Tombe du dessin", "Pend déjà"), ("effector", "genre"): ("Cercle", "Bande"), ("effector", "agit"): ("Dans la zone", "En dehors"),
           **{("chemin", k): ("Non", "Oui") for k in ("c_inverse", "c_perp", "c_force")},
-          ("tube", "genre"): ("Tube", "Corde", "Tresse", "Ressort"), ("tube", "rendu"): ("Doux", "Aplats"), ("rough", "genre"): ("Rugueux", "Couper", "Pointes", "Rouille")}      # réglages à choisir dans une liste, sans clé
+          ("tube", "genre"): ("Tube", "Corde", "Tresse", "Ressort"), ("tube", "rendu"): ("Doux", "Aplats"), ("rough", "genre"): ("Rugueux", "Couper", "Pointes", "Rouille"),
+          ("warp", "style"): ("Arc", "Arc en bas", "Arc en haut", "Arche", "Renflement", "Coquille en bas", "Coquille en haut", "Drapeau", "Vague", "Poisson", "Montée", "Œil de poisson", "Gonflé", "Pressé", "Torsion"), ("warp", "axe"): ("Horizontal", "Vertical"),
+          ("polar", "sens"): ("De bande à cercle", "De cercle à bande"), ("gwipe", "inverse"): ("Les zones sombres", "Les zones claires"), ("iris", "sens"): ("L'intérieur", "L'extérieur"), ("cards", "axe"): ("Autour de la verticale", "Autour de l'horizontale"),
+          ("cards", "ordre"): ("De gauche à droite", "De droite à gauche", "De haut en bas", "De bas en haut", "Au hasard", "Toutes ensemble"), ("luma", "inverse"): ("Entre les deux points", "En dehors"), ("edges", "fond"): ("Blanc", "Noir")}      # réglages à choisir dans une liste, sans clé
+GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")
+STEP = {("menu", "choix"), ("check", "case")}           # leurs clés ne glissent pas de l'une à l'autre
+ITEMS = 24                                              # éléments d'une liste, au plus
+bad = {}                                                # (calque, numéro d'effet) → (texte refusé, pourquoi) : la valeur d'avant reste
 PATHS = {"trim", "boole", "corner", "offset", "pucker", "zigzag"}      # opérations sur les tracés d'une forme ou d'un texte
 STILL = {("poster", "ips")}                              # réglages sans clé : ils changent le montage des courbes, pas une image
-GEO = ("rope", "tile", "boole", "corner", "pucker", "zigzag", "offset", "mask", "twirl", "bulge", "turb", "wave", "disp", "pin", "trim", "tube", "stroke", "extrude", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
+GEO = ("rope", "tile", "boole", "corner", "pucker", "zigzag", "offset", "mask", "twirl", "bulge", "turb", "wave", "disp", "warp", "bend", "polar", "pin", "transfo", "trim", "tube", "stroke", "extrude", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
 FOLDER = ()                                             # effets possibles sur un dossier entier, donnés par precomp.py
 SLOTS, FIELDS = 12, 24                                  # effets par calque, réglages par effet
+GRID = 5                                                # une matrice plus grande se lit en texte seulement
+editing = [None, 0]                                     # (calque, numéro) de la liste dont le volet montre les éléments
 
 
 def stack(o):
@@ -157,7 +212,8 @@ def params(kind, o=None, i=0):
 
 
 AIM = ("Fond et contour", "Fond seul", "Contour seul")
-AIMED = PATHS - {"boole"} | {"turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough"}
+AIMED = PATHS - {"boole"} | {"turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough",
+                             "warp", "bend", "polar", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt"}
 
 
 def aimed(o, i, kind):
@@ -231,7 +287,7 @@ def label(o, p, ci=None):
 
 
 def paths(o):
-    return [path(i, q[0]) for i, kind, _on in stack(o) for q in params(kind, o, i) if q[2] != L and (kind, q[0]) not in STILL and (kind, q[0]) not in CHOICE]
+    return [path(i, q[0]) for i, kind, _on in stack(o) for q in params(kind, o, i) if q[2] not in FREE and (kind, q[0]) not in STILL and (kind, q[0]) not in CHOICE]
 
 
 def where(o):
@@ -267,8 +323,53 @@ def clamp(q, v):
     return max(lo if lo is not None else v, min(hi if hi is not None else v, v))
 
 
+def cast(q, v, o=None, i=0):
+    """La valeur dans le genre du réglage"""
+    if q[2] == F:
+        return clamp(q, float(v))
+    if q[2] == I:
+        v = math.floor(clamp(q, float(v)) + .5)
+        return min(v, max(1, len(items(o, i)))) if o and q[0] == "choix" else v
+    return str(v) if q[2] in {S, J} else tuple(v)
+
+
+def items(o, i):
+    """Les éléments d'une liste déroulante"""
+    return [t for t in str(o.get(prop(i, "elements"), "")).split("\n") if t]
+
+
+def put_text(o, i, q, v):
+    """Un texte, ou une donnée écrite en JavaScript. Rend pourquoi elle ne va pas, ou rien : l'ancienne reste alors en place"""
+    from . import exprs
+    v, k = str(v), (o.name, i)
+    err = exprs.wrong(next(s[1] for s in stack(o) if s[0] == i), v) if q[2] == J else None
+    if err:
+        bad[k] = v, err
+        return err
+    bad.pop(k, None)
+    if q[0] == "elements":
+        v = "\n".join([t.strip() for t in v.split("\n") if t.strip()][:ITEMS]) or "1"
+    o[prop(i, q[0])] = v
+    if q[0] == "elements" and not exprs.on(o, path(i, "choix")):
+        o[prop(i, "choix")] = min(o.get(prop(i, "choix"), 1), len(items(o, i)))
+    o.update_tag()
+    return None
+
+
+def hold(o, p, f):
+    """Une case ou une liste garde sa valeur jusqu'à la clé suivante, comme dans After"""
+    s = spec(o, p) if isinstance(o, bpy.types.Object) else None
+    if s and (s[1], s[2][0]) in STEP:
+        for fc in T().curves_for(o, p):
+            for k in fc.keyframe_points:
+                if abs(k.co.x - f) < .02:
+                    k.interpolation = "CONSTANT"
+
+
 def set_param(o, i, q, v):
     from . import exprs
+    if q[2] in {S, J}:
+        return put_text(o, i, q, v)
     if q[2] == L:
         if v is None:
             o.pop(prop(i, q[0]), None)
@@ -278,10 +379,10 @@ def set_param(o, i, q, v):
         if q[0] != "calque":                            # une carte se branche dans la matière ou la géométrie
             rebuild(o)
         return
-    v = clamp(q, float(v)) if q[2] == F else tuple(v)
+    v = cast(q, v, o, i)
     p = path(i, q[0])
     if exprs.on(o, p):
-        v = exprs.nudge(o, p, None, v) if q[2] == F else [exprs.nudge(o, p, k, w) for k, w in enumerate(v)]
+        v = [exprs.nudge(o, p, k, w) for k, w in enumerate(v)] if q[2] == C else cast(q, exprs.nudge(o, p, None, v), o, i)
     if q[0] == "genre" and (3 in (v, o.get(prop(i, q[0])))) and any(n == i and k == "tube" for n, k, _on in stack(o)):      # un ressort est plus serré qu'une corde : sa longueur de tour suit, si elle n'a pas été touchée
         a, b = (110.0, 45.0) if v == 3 else (45.0, 110.0)
         if o.get(prop(i, "tour")) == a:
@@ -317,6 +418,10 @@ def able(o, kind, x):
 def complete(o):
     """Un effet posé par une version d'avant reçoit les réglages arrivés depuis"""
     for i, kind, _on in stack(o):
+        if kind == "glow" and prop(i, "strength") in o:      # posée par la 0.7.0 dans un Blender anglais, sous un nom que la matière ne lisait pas
+            old = o.pop(prop(i, "strength"))
+            declare(o, i, next(q for q in FX[kind][3] if q[0] == "force"))
+            o[prop(i, "force")] = old
         for q in FX[kind][3]:
             if q[2] != L and prop(i, q[0]) not in o:
                 declare(o, i, q)
@@ -348,12 +453,14 @@ def rebuild(o):
 
 def declare(o, i, q):
     name = prop(i, q[0])
-    o[name] = float(q[3]) if q[2] == F else tuple(float(c) for c in q[3])
+    o[name] = tuple(float(c) for c in q[3]) if q[2] == C else cast(q, q[3])
     ui = o.id_properties_ui(name)
     if q[2] == C:
         ui.update(subtype="COLOR", min=0.0, max=1.0, description=q[1])
+    elif q[2] in {S, J}:
+        ui.update(description=q[1])
     else:
-        ui.update(description=q[1], **{k: float(v) for k, v in (("min", q[4]), ("max", q[5])) if v is not None})
+        ui.update(description=q[1], **{k: type(o[name])(v) for k, v in (("min", q[4]), ("max", q[5])) if v is not None})
 
 
 def add(context, o, kind):
@@ -364,6 +471,8 @@ def add(context, o, kind):
     for q in FX[kind][3]:
         if q[2] != L:
             declare(o, i, q)
+    if kind in GROUP:                                   # effect("Point")(1) est le point entier ; dans un projet d'avant la 0.8, c'était X seul
+        o[prop(i, "groupe")] = 1
     if kind == "curves":
         curves.tree(o, i)
     if kind == "texte":
@@ -377,6 +486,8 @@ def add(context, o, kind):
         start(o, i)
     if kind in {"tube", "extrude"}:
         tones(o, i, kind)
+    from .fx_plus import start
+    start(o, i, kind)
     save(o, st + [[i, kind, True]])
     if kind in CONTROL:
         unique(o, i, kind)
@@ -420,6 +531,7 @@ def drop(o, i):
         exprs.remove(o, p)
     if str(i) in o.get("ak_fxn", {}):
         rename(o, i, "") if any(n == i for n, _k, _on in stack(o)) else o["ak_fxn"].pop(str(i))
+    bad.pop((o.name, i), None)
     for k in [k for k in o.keys() if k.startswith(f"fx{i}_")]:
         if o.animation_data and o.animation_data.action:
             _drop(o, f'["{k}"]')
@@ -617,6 +729,68 @@ def _check(i):
     return dict(get=get, set=put, options={"SKIP_SAVE"})
 
 
+def _whole(i):
+    def get(o):
+        q = _find(o, i, 0)
+        return int(o.get(prop(i, q[0]), q[3])) if q and q[2] == I else 0
+
+    def put(o, v):
+        q = _find(o, i, 0)
+        if q and q[2] == I:
+            set_param(o, i, q, v)
+            _key(o, path(i, q[0]))
+    return dict(get=get, set=put, options={"SKIP_SAVE"})
+
+
+def _text(i):
+    def get(o):
+        q = _find(o, i, 0)
+        return bad.get((o.name, i), (o.get(prop(i, q[0]), ""),))[0] if q and q[2] in {S, J} else ""
+
+    def put(o, v):
+        q = _find(o, i, 0)
+        if q and q[2] in {S, J}:
+            set_param(o, i, q, v)
+    return dict(get=get, set=put, options={"SKIP_SAVE"})
+
+
+def grid(o, i):
+    """Les nombres d'une matrice, si elle tient dans la grille du volet"""
+    from . import exprs
+    M = exprs.data(o.get(prop(i, "matrice"), ""))
+    return M if M and len(M) <= GRID and len(M[0]) <= GRID else None
+
+
+def write_grid(o, i, M):
+    set_param(o, i, _find(o, i, 0), json.dumps([[int(v) if float(v).is_integer() else v for v in r] for r in M]))
+
+
+def _grid(i):
+    def get(o):
+        M = grid(o, i) or []
+        return tuple(float(M[r][c]) if r < len(M) and c < len(M[r]) else 0.0 for r in range(GRID) for c in range(GRID))
+
+    def put(o, v):
+        M, was = grid(o, i), get(o)
+        if M:                                           # seule la case touchée change : les autres gardent toute leur précision
+            write_grid(o, i, [[w if abs(v[r * GRID + c] - was[r * GRID + c]) < 1e-6 * max(1, abs(w)) else round(v[r * GRID + c], 5) for c, w in enumerate(row)] for r, row in enumerate(M)])
+    return dict(get=get, set=put, options={"SKIP_SAVE"})
+
+
+def _item(j):
+    """Un élément de la liste en cours de modification"""
+    def get(o):
+        L = items(o, editing[1]) if editing[0] == o.name else []
+        return L[j] if j < len(L) else ""
+
+    def put(o, v):
+        L = items(o, editing[1]) if editing[0] == o.name else []
+        if j < len(L) and v.strip():
+            L[j] = v.replace("\n", " ").strip()
+            put_text(o, editing[1], FX["menu"][3][1], "\n".join(L))
+    return dict(get=get, set=put, options={"SKIP_SAVE"})
+
+
 def _name(i):
     def get(o):
         return next((title(o, n, k) for n, k, _on in stack(o) if n == i), "")
@@ -675,18 +849,73 @@ class AK_OT_fx_choice(bpy.types.Operator):
         i, key = self.i, self.key
 
         def draw(menu, _context):
-            for n, name in enumerate(CHOICE[kind, key]):
+            for n, name in enumerate(items(context.object, i), 1) if kind == "menu" else enumerate(CHOICE[kind, key]):
                 b = menu.layout.operator("nemo_kit.fx_choice", text=name, translate=False)
                 b.i, b.key, b.v = i, key, n
         context.window_manager.popup_menu(draw, title=q[1])
         return {"FINISHED"}
 
     def execute(self, context):
-        set_param(context.object, self.i, self._q(context)[1], self.v)
+        q = self._q(context)[1]
+        set_param(context.object, self.i, q, self.v)
+        if q[2] == I:
+            _key(context.object, path(self.i, self.key))
         return {"FINISHED"}
 
 
-classes = (AK_OT_fx_add, AK_OT_fx_aim, AK_OT_fx_edit, AK_OT_fx_layer, AK_OT_fx_choice)
+class AK_OT_fx_items(bpy.types.Operator):
+    "Modifier les éléments de la liste"
+    bl_idname = "nemo_kit.fx_items"
+    bl_label = "Éléments de la liste"
+    bl_options = {"REGISTER", "UNDO"}
+    do: EnumProperty(items=[("OPEN", "Modifier les éléments", ""), ("ADD", "Ajouter un élément", ""), ("REMOVE", "Supprimer cet élément", ""), ("UP", "Monter", "")])
+    i: IntProperty()
+    j: IntProperty()
+
+    @classmethod
+    def description(cls, context, p):
+        return p.bl_rna.properties["do"].enum_items[p.do].name
+
+    def execute(self, context):
+        o, i, j = context.object, self.i, self.j
+        L = items(o, i)
+        if self.do == "OPEN":
+            editing[:] = [None, 0] if editing == [o.name, i] else [o.name, i]
+            return {"FINISHED"}
+        if self.do == "ADD" and len(L) < ITEMS:
+            L.append(f"Élément {len(L) + 1}")
+        elif self.do == "REMOVE" and len(L) > 1:
+            del L[j]
+        elif self.do == "UP" and j:
+            L[j - 1], L[j] = L[j], L[j - 1]
+        put_text(o, i, FX["menu"][3][1], "\n".join(L))
+        return {"FINISHED"}
+
+
+class AK_OT_fx_matrix(bpy.types.Operator):
+    "Taille de la matrice"
+    bl_idname = "nemo_kit.fx_matrix"
+    bl_label = "Taille de la matrice"
+    bl_options = {"REGISTER", "UNDO"}
+    i: IntProperty()
+    rows: IntProperty()                                 # lignes et colonnes en plus ou en moins
+    cols: IntProperty()
+
+    @classmethod
+    def description(cls, context, p):
+        return ("Ajouter une ligne" if p.rows > 0 else "Enlever une ligne") if p.rows else "Ajouter une colonne" if p.cols > 0 else "Enlever une colonne"
+
+    def execute(self, context):
+        o = context.object
+        M = grid(o, self.i)
+        if not M:
+            return {"CANCELLED"}
+        h, w = max(1, min(GRID, len(M) + self.rows)), max(1, min(GRID, len(M[0]) + self.cols))
+        write_grid(o, self.i, [[M[r][c] if r < len(M) and c < len(M[0]) else 0 for c in range(w)] for r in range(h)])
+        return {"FINISHED"}
+
+
+classes = (AK_OT_fx_add, AK_OT_fx_aim, AK_OT_fx_edit, AK_OT_fx_layer, AK_OT_fx_choice, AK_OT_fx_items, AK_OT_fx_matrix)
 
 
 def register():
@@ -694,16 +923,23 @@ def register():
         bpy.utils.register_class(c)
     for i in range(1, SLOTS + 1):
         setattr(bpy.types.Object, f"ak_b{i}", BoolProperty(name="Case", **_check(i)))
+        setattr(bpy.types.Object, f"ak_i{i}", IntProperty(name="Nombre entier", **_whole(i)))
+        setattr(bpy.types.Object, f"ak_t{i}", StringProperty(name="Valeur", description="Texte, ou valeur écrite comme en JavaScript : [1, 2, 3], {a: 1, b: \"deux\"}", **_text(i)))
+        setattr(bpy.types.Object, f"ak_m{i}", FloatVectorProperty(name="Matrice", size=GRID * GRID, precision=2, step=10, **_grid(i)))
         setattr(bpy.types.Object, f"ak_n{i}", StringProperty(name="Nom de l'effet", description="Double-cliquer pour renommer. Les expressions l'appellent par ce nom", **_name(i)))
         for j in range(FIELDS):
             setattr(bpy.types.Object, f"ak_f{i}_{j}", FloatProperty(name="Réglage", precision=1, step=100, **_field(i, j, False)))
             setattr(bpy.types.Object, f"ak_c{i}_{j}", FloatVectorProperty(name="Couleur", subtype="COLOR", size=4, min=0, max=1, **_field(i, j, True)))
+    for j in range(ITEMS):
+        setattr(bpy.types.Object, f"ak_e{j}", StringProperty(name="Élément", **_item(j)))
 
 
 def unregister():
+    for j in range(ITEMS):
+        delattr(bpy.types.Object, f"ak_e{j}")
     for i in range(1, SLOTS + 1):
-        delattr(bpy.types.Object, f"ak_b{i}")
-        delattr(bpy.types.Object, f"ak_n{i}")
+        for k in "bnitm":
+            delattr(bpy.types.Object, f"ak_{k}{i}")
         for j in range(FIELDS):
             delattr(bpy.types.Object, f"ak_f{i}_{j}")
             delattr(bpy.types.Object, f"ak_c{i}_{j}")

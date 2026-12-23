@@ -92,6 +92,16 @@ def layer_of(text, e, deep=0):
     return None
 
 
+def effect_of(text, e, deep=0):
+    """(calque, nom de l'effet) quand l'expression est un réglage d'effet, ou une variable qui en vient"""
+    m = re.search(r"""\beffect\s*\(\s*(["'`]?)([^"'`()]*)\1\s*\)\s*\((?:[^()]|\([^()]*\))*\)(?:\.value)?$""", e.strip().rstrip(";"))
+    if m:
+        return layer_of(text, e[:m.start()]), m[2]
+    v = re.fullmatch(r"\s*([A-Za-z_$][\w$]*)\s*", e)
+    q = re.findall(r"(?:^|[;{\n,]|\b(?:const|let|var)\b)\s*%s\s*=(?!=)\s*([^;\n]+)" % re.escape(v[1]), text) if v and deep < 4 else ()
+    return effect_of(text, q[-1], deep + 1) if q else None
+
+
 def suggest(text, pos, names, force=False):
     """(place où commence le mot, [(affiché, à écrire, sorte)]) ; names(sorte, calque, effet) donne les noms du projet"""
     head = text[:pos]
@@ -121,7 +131,11 @@ def suggest(text, pos, names, force=False):
     before = head[:start].rstrip()
     if before.endswith(".") and not re.search(r"(?:\.\.|(?<![\w$)\]])\d[\d_]*\.)$", before):
         e = chain(head, len(before) - (2 if before.endswith("?.") else 1))
-        K = kind_of(text, e).split()
+        K, own = kind_of(text, e).split(), effect_of(text, e)
+        if own and (q := names("shape", *own)):         # un texte, un tableau, un objet… : ce qu'il y a vraiment dedans
+            if q[0] == "object":
+                return start, pick(word, [(n, n, "Donnée") for n in q[1:] if re.fullmatch(r"[A-Za-z_$À-ÿ][\w$]*", n)])
+            K = q[0].split()
         return start, pick(word, [(n, n, "") for k in K for n in MEMBERS.get(k, ())])
     if not force and len(word) < 2 or re.search(r"[\d.]$", head[:start]) or re.search(r"\b(?:const|let|var|function|class)\s*$", head[:start]):
         return start, []

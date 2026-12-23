@@ -115,6 +115,9 @@ L_.effect = function (n) {
     var k = f.params.filter(function (p, i) { return typeof q === "number" ? i + 1 === q : p[1].some(function (w) { return w.toLowerCase() === String(q).toLowerCase(); }); })[0];
     if (!k && f.params.length === 1) k = f.params[0];
     if (!k) throw Error("réglage introuvable : " + q);
+    if (k[2] === 2) return __H("data", id, k[0]);
+    if (k[2] === 3) return __data(__H("data", id, k[0]));
+    if (k[2] === 4) return __group(id, k[0], k[1][0]);
     if (k[2]) { var o = __H("target", id, k[0]); if (o === null) throw Error("aucun calque choisi dans « " + f.name + " »"); return new Layer(o); }
     return new Layer(id).__get(k[0], k[1][0]);
   };
@@ -122,6 +125,51 @@ L_.effect = function (n) {
   return g;
 };
 L_.propertyGroup = function () { return this; };
+function __group(id, keys, name) {                      // un point : ses réglages X, Y et Z en un seul tableau, avec leurs clés
+  var l = new Layer(id), Q = keys.map(function (k) { return l.__get(k, name); }), g = new Property(id, keys.join(), name);
+  g.valueAtTime = g.getValueAtTime = function (t) { return Q.map(function (q) { return q.valueAtTime(t); }); };
+  g.__K = function () { var T = {}; Q.forEach(function (q) { q.__K().forEach(function (k) { T[k.time] = 1; }); }); return Object.keys(T).map(Number).sort(function (a, b) { return a - b; }).map(function (t, i) { return new __Key([t, g.valueAtTime(t), i + 1]); }); };
+  return g;
+}
+// tableaux, objets et matrices : un texte lu par Acorn, dont rien n'est exécuté
+var __datas = {};
+function __no(why, n) { var e = Error(why); e.at = n.start; throw e; }
+function __lit(n) {
+  if (n.type === "UnaryExpression" && /^[-+]$/.test(n.operator) && typeof n.argument.value === "number") { var v = __lit(n.argument); return n.operator === "-" ? -v : v; }
+  if (n.type === "Literal" && !n.regex && !n.bigint && (typeof n.value !== "number" || isFinite(n.value))) return n.value;
+  if (n.type === "TemplateLiteral" && !n.expressions.length) return n.quasis[0].value.cooked;
+  if (n.type === "ArrayExpression") return n.elements.map(function (e) { return e ? __lit(e) : __no("vide", n); });
+  if (n.type === "ObjectExpression") { var o = {}; n.properties.forEach(function (p) { if (p.type !== "Property" || p.kind !== "init" || p.computed || p.method || p.shorthand) __no("valeur", p); Object.defineProperty(o, p.key.type === "Identifier" ? p.key.name : p.key.value, {value: __lit(p.value), enumerable: true, configurable: true, writable: true}); }); return o; }
+  __no("valeur", n);
+}
+function __read(src) {
+  if (__datas[src] === undefined) {
+    var b = acorn.parse("(" + src + "\n)", {ecmaVersion: "latest"}).body;
+    if (b.length !== 1 || b[0].type !== "ExpressionStatement") __no("valeur", {start: 0});
+    if (Object.keys(__datas).length > 300) __datas = {};
+    __datas[src] = JSON.stringify(__lit(b[0].expression));
+  }
+  return JSON.parse(__datas[src]);
+}
+function __data(src) {                                 // une copie neuve à chaque lecture ; .value marche aussi, par habitude
+  var v = __read(src);
+  if (v && typeof v === "object") ["value", "valueAtTime"].forEach(function (n, i) { if (!(n in v)) Object.defineProperty(v, n, {value: i ? function () { return v; } : v}); });
+  return v;
+}
+["value", "valueAtTime"].forEach(function (n, i) { Object.defineProperty(String.prototype, n, {configurable: true, get: function () { var s = String(this); return i ? function () { return s; } : s; }}); });
+function __check(kind, src) {
+  var v, A = Array.isArray;
+  try {
+    v = __read(src);
+    if (kind === "array" && !A(v)) throw Error("tableau");
+    if (kind === "object" && (!v || typeof v !== "object" || A(v))) throw Error("objet");
+    if (kind === "matrix") {
+      if (!A(v) || !v.length || !v.every(function (r) { return A(r) && r.length && r.every(function (x) { return typeof x === "number"; }); })) throw Error("matrice");
+      if (v.some(function (r) { return r.length !== v[0].length; })) throw Error("lignes");
+    }
+  } catch (e) { var at = e.at !== undefined ? e.at : e.pos; return JSON.stringify({err: String(e.message).replace(/ \(\d+:\d+\)$/, ""), at: at === undefined ? 0 : Math.max(1, Math.min(at, src.length))}); }
+  return JSON.stringify({v: v});
+}
 function __pt(m, p) { p = __U(p); var x = p[0], y = p[1], z = p[2] || 0, o = [0, 1, 2].map(function (i) { return m[i][0] * x + m[i][1] * y + m[i][2] * z + m[i][3]; }); return p.length > 2 ? o : o.slice(0, 2); }
 [["toComp", 0], ["fromComp", 1], ["toWorld", 0], ["fromWorld", 1], ["fromCompToSurface", 1]].forEach(function (q) { L_[q[0]] = function (p, t) { return __pt(__H("mat", this.__id, t === undefined ? __run.time : __num(t), q[1]), p); }; });
 ["toCompVec", "fromCompVec", "toWorldVec", "fromWorldVec"].forEach(function (n) { L_[n] = function (p, t) { var f = n.slice(0, -3); return __sub(this[f](p, t), this[f](__mul(p, 0), t)); }; });

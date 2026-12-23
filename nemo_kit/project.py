@@ -1,7 +1,7 @@
 """Panneau Projet : compositions, images, vidéos et sons du fichier. Affiché dans un éditeur NLA dont on ne garde que le volet."""
 import os
 import bpy
-from . import floating, panes, tc, units
+from . import comp_ui, floating, panes, tc, units
 
 
 def items():
@@ -27,7 +27,7 @@ class AK_PT_project(bpy.types.Panel):
         l, wm = self.layout, context.window_manager
         s = context.scene
         c = l.column(align=True)
-        c.label(text=s.name, icon="SEQUENCE")
+        c.label(text=s.name, icon="SEQUENCE", translate=False)
         if s.get("ak_compo"):
             r = s.render
             c.label(text=f"{r.resolution_x} × {r.resolution_y}, {r.fps / r.fps_base:g} i/s", icon="BLANK1")
@@ -38,9 +38,7 @@ class AK_PT_project(bpy.types.Panel):
         c = l.column(align=True)
         for sc in bpy.data.scenes:
             if q in sc.name.lower() and not units.backstage(sc):
-                r = c.row(align=True)
-                r.alignment = "LEFT"
-                r.operator("nemo_kit.open_comp", text=sc.name, icon="SEQUENCE" if sc.get("ak_compo") else "VIEW3D", emboss=sc == s, depress=sc == s).name = sc.name
+                comp_ui.row(c, wm, sc, s)
         for x, ic in [(i, "FILE_MOVIE" if i.source == "MOVIE" else "FILE_IMAGE") for i in ims] + [(i, "FILE_SOUND") for i in sounds]:
             if q in x.name.lower():
                 r = c.row(align=True)

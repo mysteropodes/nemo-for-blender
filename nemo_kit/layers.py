@@ -171,7 +171,9 @@ class AK_OT_add_layer(bpy.types.Operator):
         ("SOLID", "Solide", "Aplat de la taille de la compo"), ("TEXT", "Texte", "Tab pour modifier le texte"),
         ("RECT", "Rectangle", "Tracé modifiable"), ("ELLIPSE", "Ellipse", "Tracé modifiable"),
         ("NULL", "Objet nul", "Contrôleur invisible au rendu"), ("GRADIENT", "Dégradé", "Fond en dégradé vertical"),
-        ("ADJUST", "Calque d'effets", "Ses effets touchent tout ce qui est dessous")])
+        ("ADJUST", "Calque d'effets", "Ses effets touchent tout ce qui est dessous"),
+        ("JOY", "Manette", "Un manche à tirer dans la compo. À associer ensuite à cinq clés choisies : centre, droite, gauche, haut, bas"),
+        ("SLIDER", "Curseur", "Un curseur à tirer dans la compo. À associer ensuite à des clés choisies, une par cran")])
     color: FloatVectorProperty(name="Couleur", subtype="COLOR", size=3, min=0, max=1, default=(0.8, 0.8, 0.8))
 
     @classmethod
@@ -179,7 +181,7 @@ class AK_OT_add_layer(bpy.types.Operator):
         return context.mode == "OBJECT"
 
     def draw(self, context):
-        if self.kind != "NULL":
+        if self.kind not in {"NULL", "JOY", "SLIDER"}:
             self.layout.prop(self, "color")
 
     def execute(self, context):
@@ -187,6 +189,10 @@ class AK_OT_add_layer(bpy.types.Operator):
         if self.kind == "ADJUST":
             from .fx import adjust_layer
             adjust_layer(context)
+            return {"FINISHED"}
+        if self.kind in {"JOY", "SLIDER"}:
+            from .poses import make
+            make(context, self.kind, True)
             return {"FINISHED"}
         name = {"SOLID": "Solide", "TEXT": "Texte", "RECT": "Rectangle", "ELLIPSE": "Ellipse", "NULL": "Nul", "GRADIENT": "Dégradé"}[self.kind]
         if self.kind == "NULL":
