@@ -82,10 +82,19 @@ TEXT = [("Texte", "String"), ("Police", "Font"), ("Taille", "Float"), ("Aligner 
         ("Cadre L", "Float"), ("Cadre H", "Float"), ("Décalage X", "Float"), ("Décalage Y", "Float")]
 
 
-def _source(net, _geo, I):
+def _cut(net, geo, I):
+    """Un texte dans un cadre : ce qui en dépasse ne se voit pas"""
+    return _source(net, geo, I, True)
+
+
+def _source(net, _geo, I, cut=False):
     s = net("GeometryNodeStringToCurves", {a: I[b] for a, b in (("String", "Texte"), ("Font", "Police"), ("Size", "Taille"), ("Align X", "Aligner X"), ("Align Y", "Aligner Y"), ("Character Spacing", "Approche"),
                                                                 ("Word Spacing", "Mots"), ("Line Spacing", "Interligne"), ("Text Box Width", "Cadre L"), ("Text Box Height", "Cadre H"))})
     s.inputs["Pivot Point"].default_value = "Midpoint"
+    if cut and "Overflow" in s.inputs:                  # un menu ou un réglage du nœud, selon la version de Blender
+        s.inputs["Overflow"].default_value = "Truncate"
+    elif cut:
+        s.overflow = "TRUNCATE"
     g, o = s.outputs[0], s.outputs
     move = net.xyz(I["Décalage X"], I["Décalage Y"])
     for name, v, kind in (("ak_l0", net("GeometryNodeInputIndex").outputs[0], "INT"), ("ak_l1", o["Word"], "INT"), ("ak_l2", o["Line"], "INT"), (PIV, net.vec("ADD", net.vec("ADD", o["Pivot Point"], net("GeometryNodeInputPosition").outputs[0]), move), "FLOAT_VECTOR"),
@@ -237,7 +246,7 @@ def build(o, mat):
         m = o.modifiers.new(name, "NODES")
         m.node_group, m.show_in_editmode = g, False
         return m, {it.name: it.identifier for it in g.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT"}
-    add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte", TEXT, _source))
+    add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
     for i, _k, on in animators(o):
         if not on:
             continue

@@ -25,7 +25,7 @@ def new(context, a, b=None):
     o = nouveau_calque.text(context)                    # couleurs des pastilles, nom qui suit le contenu
     if b:
         cu = o.data
-        cu.align_y = "TOP"
+        cu.align_y, cu.overflow = "TOP", "TRUNCATE"     # ce qui dépasse du cadre ne se voit pas
         q = cu.text_boxes[0]
         q.width, q.height, q.y = abs(b.x - a.x), abs(b.y - a.y), -cu.size      # Blender commence un cadre une ligne au-dessus de son point
     o.location.xy = (min(a.x, b.x), max(a.y, b.y)) if b else a.xy

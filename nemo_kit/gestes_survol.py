@@ -62,7 +62,7 @@ class AK_OT_tl_hover(bpy.types.Operator):
         else:
             tabs, now = [], (name, (), None)
         if gestes_dessin.hover is None or now[:2] != gestes_dessin.hover[:2]:
-            shape = {"K_LEFT": "SCROLL_X", "K_RIGHT": "SCROLL_X", "L_LEFT": "SCROLL_X", "L_RIGHT": "SCROLL_X", "EASE": "SCROLL_X", "EDGE": "MOVE_X", "BAND": "MOVE_X",
+            shape = {"K_LEFT": "SCROLL_X", "K_RIGHT": "SCROLL_X", "L_LEFT": "SCROLL_X", "L_RIGHT": "SCROLL_X", "EASE": "SCROLL_X", "EDGE": "MOVE_X", "B_SLIP": "HAND", "BAND": "MOVE_X",
                      "K_TOP": "MOVE_X", "K_BOTTOM": "MOVE_X", "L_TOP": "MOVE_X", "L_BOTTOM": "MOVE_X", "EXPR": "TEXT", "FIELD": "TEXT", "FIELD_H": "MOVE_Y"}.get(name, "DEFAULT")
             context.window.cursor_set(shape)
             context.area.tag_redraw()

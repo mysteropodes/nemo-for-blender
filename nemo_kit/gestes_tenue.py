@@ -2,11 +2,12 @@
 import bpy
 from . import gestes_dessin, precomp, remap, tc, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
 from .gestes_cles import put, store
+from .gestes_glisse import Glisse
 from .units import T
 
 
 # les retenir, les déplacer, les remettre : pour la timeline et pour les colonnes de temps
-class Tenue:
+class Tenue(Glisse):
     def hold(self, sc):
         """Retient les calques du geste, leurs clés et leur vidéo : tout se calcule depuis là, et Échap y revient"""
         t = T()
@@ -16,6 +17,7 @@ class Tenue:
             self.lkeys = [[(fc, k) for fc in t.all_curves([o]) for k in fc.keyframe_points] for o in self.layers]
             self.lorig = [store(q) for q in self.lkeys]
             self.films = [(s, s.get("ak_start", 0)) if s and "ak_start" in s else None for s in map(remap.film, self.layers)]
+            self.note(sc)
 
     def snap(self, context, points, d):
         """Aimante l'écart sur la tête de lecture, les marqueurs, les clés et les bords des autres calques"""
@@ -55,7 +57,7 @@ class Tenue:
 
     def apply_layers(self, context, event, raw, d):
         with tl_data.quiet():
-            say = self.place(context, event, raw, d)
+            say = self.slip(d) if self.kind == "B_SLIP" else self.place(context, event, raw, d)
         T().refresh_visibility(context.scene)
         return say
 

@@ -318,6 +318,9 @@ l t_dispo_colonnes
 l t_tous_ensemble
 l t_teinte_dossier
 f teinte_dossier_ecran
+l t_texte_poignees
+f texte_poignees_ecran
+f glisse_contenu
 f tous_ensemble_ecran
 f col_bords
 f survol_liste

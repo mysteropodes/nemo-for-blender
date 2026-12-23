@@ -1,5 +1,5 @@
 """Ce qui se tire dans la zone des barres : quelle zone est sous la souris"""
-from . import expr_saisie, folders, tl_bords
+from . import expr_saisie, folders, gestes_glisse, tl_bords
 from .gestes_cles import chosen, influence
 from .units import T
 
@@ -124,8 +124,12 @@ def hit(context, mx, my, event=None):
         for name, x in zip(("L_LEFT", "L_RIGHT"), b[5]):
             if abs(mx - x) <= u(4):
                 return name, b
-    if row and not row[1].hide_select and x0 <= mx <= x1:
-        return "B_MOVE", o
+    if row and not row[1].hide_select:
+        inside = x0 <= mx <= x1
+        if gestes_glisse.grabbed(context, o, mx, inside):
+            return "B_SLIP", o
+        if inside:
+            return "B_MOVE", o
     if b and b[1] <= my <= b[3] and not sub:
         return "L_FILL", b
     return None
