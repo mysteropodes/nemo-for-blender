@@ -2,6 +2,10 @@
 
 [English](README.md) · **Français**
 
+[![Nemo Kit en deux minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
+
+**[▶ Voir le film, avec le son (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)**
+
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
 Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.7.0).
