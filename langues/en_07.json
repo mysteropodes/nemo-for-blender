@@ -147,6 +147,7 @@
 "tracés sans fond ni contour, laissés de côté": "paths with neither fill nor stroke, skipped",
 "Rien à importer dans {0} : le document est vide": "Nothing to import from {0}: the document is empty",
 "{0} : converti, car Blender ne lit pas ce format": "{0}: converted, because Blender cannot read this format",
+"Le ffmpeg de cette machine ne lit pas les WebP animés : {0}. Le mettre à jour, ou exporter en GIF, ProRes ou H.264": "The ffmpeg on this machine cannot read animated WebP files: {0}. Update it, or export as GIF, ProRes or H.264",
 "La conversion de {0} a échoué. L'exporter en {1} depuis son logiciel": "Converting {0} failed. Export it as {1} from its own app",
 "ProRes ou H.264": "ProRes or H.264",
 "{0} média{1} rechargé{2}": "{0} media file{1} reloaded"

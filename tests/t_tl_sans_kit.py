@@ -58,7 +58,7 @@ for n in {list(R)!r}:
         s.render.filepath = '{D}/'+n+'_nu_'+str(q)+'.png'; bpy.ops.render.render(write_still=True, scene=s.name)
 """
 env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"; os.makedirs(D + "/vide", exist_ok=True); open(D + "/nu.py", "w").write(nu)
-x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=140); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
+x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=140 * 2 * float(os.environ.get("LENT", 1))); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
 def lu(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; v = np.array(i.pixels[:]).reshape(-1, 4); bpy.data.images.remove(i); return v[:, :3] * v[:, 3:]
 for n in R:
     a = [lu(f"{D}/{n}_kit_{q}.png") for q in F]; b = [lu(f"{D}/{n}_nu_{q}.png") for q in F]; e = [round(float(np.abs(u - v).max(1).mean() * 255), 2) for u, v in zip(a, b)]

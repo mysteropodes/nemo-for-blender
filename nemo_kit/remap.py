@@ -281,8 +281,9 @@ class AK_OT_time(bpy.types.Operator):
         if self.do != "REVERSE" and not films and not homes:
             self.report({"WARNING"}, "Sélectionner une vidéo, une suite d'images ou un dossier")
             return {"CANCELLED"}
+        stop = False
         if self.do == "REMAP":
-            stop = all("ak_remap" in o for o in films + homes)
+            stop = all("ak_remap" in o and ("ak_cp" not in o or PATH in t.shown(o)) for o in films + homes)     # une compo posée a toujours son temps : on montre ou on cache son réglage
             for o in films:
                 off(o, sc) if stop else "ak_remap" in o or on(o, sc)
             for k in homes:
@@ -308,7 +309,7 @@ class AK_OT_time(bpy.types.Operator):
             folder_time.sync(sc)
         if self.do != "REVERSE":
             for o in films + homes:
-                if "ak_remap" in o:
+                if "ak_remap" in o and not stop:
                     t.show(o, set(t.shown(o)) | {PATH})
         sc.frame_set(sc.frame_current)
         quiet(self, sc, L + films)

@@ -9,6 +9,13 @@ T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
 def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
+def logiciel():
+    """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement"""
+    import gpu; return any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
+def vite(n, c, i=""):
+    """Une mesure de temps : sans carte graphique, un dépassement ne dit rien du kit. Il se compte à part, il ne disparaît pas"""
+    if not c and logiciel(): print("A PART", n, "| trop lent ici, sans carte graphique :", i, flush=True)
+    else: ok(n, c, i)
 def simule(w, oskey=False, **m):
     """Une touche ou un geste. Les essais disent Cmd : ailleurs que sur Mac, c'est Ctrl"""
     if oskey: m[machine.CMD] = True
@@ -22,7 +29,9 @@ def ligne(nom, p=None):
     with bpy.context.temp_override(window=W(), area=a, region=r):
         rows, subs, *_ = T.rows(bpy.context, r)
     q = [(y0, y1) for _i, o, y0, y1 in rows if o.name == nom] if p is None else [(s[2], s[3]) for s in subs if s[0].name == nom and s[1] == p]
-    return r.x, r.y + sum(q[0]) / 2
+    y = sum(q[0]) / 2
+    if not T.px(20) < y < r.height: print("HORS VUE", nom, p, round(y), r.height, flush=True)       # un clic là ne toucherait rien
+    return r.x, r.y + y
 def col(nom, x, p=None, **m):
     x0, y = ligne(nom, p); clic(x0 + T.px(x), y, **m)
 O = lambda n: bpy.data.objects[n]
@@ -33,12 +42,20 @@ def shot(n):
             for _ in range(2): bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png"); bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)
             bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
     return f
+ATTENDS = "ATTENDS"                                       # une étape qui rend ce mot est rejouée au pas suivant
+def quand(cond, n=1, max=400):
+    """Attendre que cond soit vraie n pas de suite, au lieu d'un nombre de pas deviné ; au bout de max pas, on passe : le contrôle suivant dira ce qui manque"""
+    k = [0, 0]
+    def f(): k[0] += 1; k[1] = k[1] + 1 if cond() else 0; return None if k[1] >= n or k[0] >= max else ATTENDS
+    return f
 def esc(): touche("ESC")
 def lance(L, pas=.35):
+    pas *= LENT
     def run():
         if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
         f = L.pop(0)
-        try: f()
+        try:
+            if f() == ATTENDS: L.insert(0, f)
         except Exception: print("ECHEC", getattr(f, "__name__", f)); traceback.print_exc()
         return pas
     bpy.app.timers.register(run, first_interval=2.2, persistent=True)
@@ -60,7 +77,7 @@ def deroule(Q, pas=.1):
         if f is None: print("FIN"); sys.stdout.flush(); os._exit(0)
         try:
             if isinstance(f, tuple): out[:0] = f[1]()
-            else: f()
+            elif f() == ATTENDS: out.insert(0, f)
         except Exception: print("ECHEC"); traceback.print_exc()
         return pas
     bpy.app.timers.register(run, first_interval=2.2, persistent=True)

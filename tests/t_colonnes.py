@@ -29,7 +29,8 @@ def ancien(w):
     out.update(modew=u(58 if tight else 76), name=left - u(62), fx=left - u(51), blur=left - u(32), cube=left - u(13))
     return out
 def places():
-    bad = [w for w in range(60, 1400, 7) if any(skin.cols(Faux(w)).get(k) != v for k, v in ancien(w).items()) or set(skin.cols(Faux(w))) - set(ancien(w)) - {"end", "cache"}]
+    def pareil(w): c, a = skin.cols(Faux(w)), ancien(w); a["name"] -= T.px(columns.SHY) if "shy" in c else 0; return all(c.get(k) == v for k, v in a.items()) and not set(c) - set(a) - {"end", "cache", "shy"}        # le fantôme ne prend de place qu'au nom
+    bad = [w for w in range(60, 1400, 7) if not pareil(w)]
     ok("colonnes d'origine : mêmes places qu'avant, à toutes les largeurs", not bad, bad[:5])
     import itertools
     faux = []
@@ -38,9 +39,9 @@ def places():
             columns.hidden.clear(); columns.hidden.update(m); columns.place()
             for w in (260, 380, 450, 542, 640, 800, 1100):
                 c, u = skin.cols(Faux(w)), T.px
-                L = [("name", c["name"])] + ([("fx", c["fx"] - u(11))] if "fx" in c else []) + [(k, c[k]) for k in ("mode", "matte") if k in c] + ([("parent", c["parent"])] if c["parent"] < c["end"] else []) + [(k, c[k]) for k in columns.TIMES if k in c] + [("bord", w)]
+                L = [("name", c["name"])] + ([("shy", c["shy"] - u(9))] if "shy" in c else []) + ([("fx", c["fx"] - u(11))] if "fx" in c else []) + [(k, c[k]) for k in ("mode", "matte") if k in c] + ([("parent", c["parent"])] if c["parent"] < c["end"] else []) + [(k, c[k]) for k in columns.TIMES if k in c] + [("bord", w)]
                 if [q[1] for q in L] != sorted(q[1] for q in L) or c["name"] < u(skin.NAME) and w > 300 or any(k in c for k in m if k in columns.TIMES): faux.append((m, w, L))
-    ok("1024 choix de colonnes × 7 largeurs : jamais de colonnes qui se croisent", not faux, faux[:2])
+    ok(f"{2 ** len(columns.COLS)} choix de colonnes × 7 largeurs : jamais de colonnes qui se croisent", not faux, faux[:2])
     columns.show(columns.TIMES)
 def titre(x): r = chan(); m0, m1 = T.marker_band(r); return r.x + x, r.y + (m0 + m1) / 2 + 3
 def droit(k):

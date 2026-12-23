@@ -4,7 +4,7 @@
 
 Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
-> **La version 0.7.0 est pour les Mac à puce Apple.** Les versions Windows et Linux sont à l'essai. Ce que cette page en dit est prêt pour leur sortie.
+> **La version 0.8.0 est pour les Mac à puce Apple et Windows.** Le même fichier va sur les deux. Linux est en test et arrive ensuite.
 
 > **Tu utilises déjà Blender ?** Tes espaces de travail et tes projets restent. Tu peux [revenir en arrière](#désinstaller-et-retrouver-le-blender-davant).
 
@@ -18,14 +18,14 @@ Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
 | Fichier | Où |
 |---|---|
-| `nemo_kit-0.7.0-mac.zip` | la [page Releases](../../../releases) de ce dépôt |
+| `nemo_kit-0.8.0-mac-windows.zip` | la [page Releases](../../../releases) de ce dépôt |
 | Kease pour Blender (facultatif) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Ne décompresse pas** les fichiers des modules. Sur Mac, Safari le fait parfois tout seul : décoche *Safari › Réglages › Général › Ouvrir automatiquement les fichiers « fiables »*, et télécharge de nouveau.
 
 ## 3. Installer Nemo Kit
 
-1. Ouvre Blender, et glisse `nemo_kit-0.7.0-mac.zip` depuis le Finder (ou l'Explorateur) sur la fenêtre de Blender.
+1. Ouvre Blender, et glisse `nemo_kit-0.8.0-mac-windows.zip` depuis le Finder (ou l'Explorateur) sur la fenêtre de Blender.
 2. Une petite fenêtre s'ouvre. Laisse **User Default** et la case d'activation comme elles sont, et clique **OK**.
 
 ![Le zip glissé sur Blender](media/install-02-drop-zip.png)
@@ -101,7 +101,7 @@ Pour tout retirer, suis cet ordre :
 
 Un projet enregistré avec Nemo Kit s'ouvre dans un Blender ordinaire, sur un ordinateur qui ne l'a pas. Calques, clés, dossiers, effets, expressions et textes animés se lisent et se rendent pareil.
 
-- **Les modes de fusion et les calques d'effets se voient au rendu, pas dans la vue.** Dans la vue, un calque fondu paraît normal, et un calque d'effets placé sous un autre calque ou dans un dossier n'agit pas. Dans une compo qui en utilise, un calque ajouté sans Nemo Kit n'apparaît pas au rendu.
+- **Les modes de fusion sont approchés dans la vue, et exacts au rendu.** Pour les avoir exacts dans la vue aussi, laisse le projet lancer ses scripts quand Blender le demande (**Autoriser l'exécution**). Seulement pour un projet en qui tu as confiance.
 - **Enregistre normalement avant de donner le projet.** Les sauvegardes automatiques de Blender ne contiennent pas tout ça.
 - Sans Nemo Kit, les expressions et les textes animés sont figés tels qu'ils étaient à l'enregistrement : ils se lisent, mais ne se modifient plus.
 - Un calque de texte qui montre plus de 1 500 textes différents ne garde que celui affiché à l'enregistrement.

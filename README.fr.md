@@ -4,13 +4,13 @@
 
 [![Nemo Kit en deux minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
 
-**[▶ Voir le film, avec le son (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)**
+**[▶ Voir le film, avec le son (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Aide](https://mysteropodes.github.io/nemo-for-blender/fr/)**
 
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
-Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.7.0).
+Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.0).
 
-> **La version 0.7.0 est sortie pour Mac** (puce Apple) : [la télécharger](../../releases/latest). Windows et Linux sont à l'essai et arrivent ensuite.
+> **La version 0.8.0 est sortie pour Mac et Windows** : [la télécharger](../../releases/latest). Linux est en test et arrive ensuite · [Ce qui change](CHANGELOG.md) (en anglais)
 
 ## Pour qui
 
@@ -20,7 +20,7 @@ Cette extension ajoute un onglet **Motion**. Une compo est une scène de Blender
 
 ## Installer
 
-Il faut un Mac à puce Apple et **Blender 5.2 ou plus récent**, et rien d'autre. Windows et Linux arrivent ensuite.
+Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce Apple ou sous Windows. Linux arrive ensuite.
 
 **[Le guide pas à pas, pour qui n'a jamais ouvert Blender →](docs/INSTALL.fr.md)**
 
@@ -31,15 +31,13 @@ Il faut un Mac à puce Apple et **Blender 5.2 ou plus récent**, et rien d'autre
 
 ## Ce que tu y trouves
 
-- **Animation** : timeline de calques avec sa ligne d'expression, dossiers qui servent de précomps et dont le temps se remappe, plusieurs parents par calque, éditeur de graphes, trajectoires, dimensions séparées, `P` `S` `R` `T` `U` et la plupart des raccourcis que tu connais.
-- **Graphisme** : formes et plume, masques, caches par calque, une cinquantaine d'effets, animateurs de texte, calques 3D et caméra.
+- **Animation** : timeline de calques avec sa ligne d'expression, compos dans des compos, dossiers qui servent de précomps et dont le temps se remappe, plusieurs parents par calque, éditeur de graphes, trajectoires, dimensions séparées, `P` `S` `R` `T` `U` et la plupart des raccourcis que tu connais.
+- **Graphisme** : formes et plume, masques, caches par calque, plus de soixante-dix effets, animateurs de texte, calques 3D et caméra.
 - **Dessin 2D** : image par image, pelure d'oignon, intervalles automatiques, pot de peinture, et un rig d'épingles nommé Shapper.
-- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu.
+- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu, et en SVG.
 - **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.
 
 **Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
-
-Les versions Windows et Linux sont à l'essai : [voir les résultats](../../actions).
 
 ## Donner ton avis
 

@@ -48,7 +48,7 @@ def la(f): return lambda: ev(*f())
 def juste(n, k):
     s = next(s for s in lane(n).spans if s.k == k); L = np.array(s.shape[0]); X = lambda f: next(d.drawing for d in O(n).data.layers[0].frames if d.frame_number == f).strokes[0].points[9].position[0]
     return max(abs(X(f) - X(s.k) - (X(s.e) - X(s.k)) * np.interp((f - s.k) / (s.e - s.k), L[:, 0], L[:, 1])) for f in s.mid) < .003
-def montre(n): return lambda: (setattr(S(), "ak_defile", n if UI > 1.1 else 0), T.redraw())      # en grand, la troisième bande est sous le bord
+def montre(n): return lambda: (setattr(S(), "ak_defile", n if UI > 1.1 or W().height < 1090 else 0), T.redraw())      # en grand, ou sur un petit écran, la troisième bande est sous le bord
 def annule(): touche("Z", D, oskey=True)
 def note(n): return lambda: R.__setitem__(n, (q(), sorted(anim2d.keys(O("Balle")))))
 meme = lambda n: (q()["curve"], q()["pts"], sorted(anim2d.keys(O("Balle")))) == (R[n][0]["curve"], R[n][0]["pts"], R[n][1])

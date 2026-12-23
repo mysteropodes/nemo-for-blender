@@ -84,7 +84,7 @@ ok(".ai sans PDF", "compatible PDF" in refus(b"%!PS-Adobe-3.0\n%%Creator: Adobe 
 import random; random.seed(3); n = 0
 for i in range(60):
     b = bytearray(bon[:400000]);
-    for _ in range(random.randint(1, 40)): b[random.randrange(9, len(b) if i % 2 else 3000)] = random.randrange(256)
+    for _ in range(random.randint(1, 40)): b[random.randrange(9, len(b) if i % 2 else min(len(b), 3000))] = random.randrange(256)
     try: refus(bytes(b[:random.randrange(200, len(b))] if i % 3 == 0 else b), "abime.ai")
     except Exception as e: n += 1; print("ABIME", type(e).__name__, e)
 ok("60 fichiers abîmés : jamais d'erreur imprévue", n == 0, n)

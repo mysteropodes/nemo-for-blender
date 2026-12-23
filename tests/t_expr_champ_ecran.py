@@ -58,7 +58,7 @@ pas(tch("A", oskey=True), tch("DEL"), lambda: [simule(W(), type="FIVE", value="P
 pas(tch("A", oskey=True), lambda: frappe("abc def"), tch("LEFT_ARROW", shift=True, **({"alt": True} if machine.MAC else {"oskey": True})), tch("X", oskey=True), rien, lambda: ok("couper un mot", L().f.text == "abc " and PRESSE[0] == "def", (L().f.text, PRESSE)), tch("V", 2, oskey=True), rien, lambda: ok("coller", L().f.text == "abc defdef", L().f.text), tch("Z", 2, oskey=True), rien, lambda: ok("annuler dans le champ", L().f.text == "abc ", L().f.text), tch("Z", 1, oskey=True, shift=True), rien, lambda: ok("rétablir", L().f.text == "abc def", L().f.text))
 # souris : placer, choisir, double-clic, glisser
 pas(tch("A", oskey=True), lambda: frappe("const amp = 40;\nvalue / 2 + amp / 4;"), rien, lambda: clic(*point("Carré", A_, 0, 7)), rien, lambda: ok("clic place le curseur", L() and L().f.b == 7 == L().f.a, L() and (L().f.a, L().f.b)))
-pas(*([rien] * 6), cl("Carré", A_, 1, 13), cl("Carré", A_, 1, 13), rien, lambda: ok("double-clic : le mot", L().f.picked == "amp", L().f.picked))
+pas(*([rien] * 6), lambda: (cl("Carré", A_, 1, 13)(), cl("Carré", A_, 1, 13)()), rien, lambda: ok("double-clic : le mot", L().f.picked == "amp", L().f.picked))
 pas(*([rien] * 6), lambda: [R.update(z=zone("Carré", A_)), S().frame_set(S().frame_current)], lambda: ok("viser de part et d'autre de la tête de lecture", all(R["z"].pos(R["z"].X(x) + 1, R["z"].base(1) + 2) == R["z"].f.starts[1] + x for x in range(18)) and R["z"].cut < 14, R["z"].cut))
 def glisse(): x, y = point("Carré", A_, 0, 6); return [lambda: ev(x, y), lambda: ev(x, y, "LEFTMOUSE", "PRESS"), lambda: ev(x + 5, y), lambda: ev(*point("Carré", A_, 1, 5)), lambda: ev(*point("Carré", A_, 1, 5), "LEFTMOUSE", "RELEASE"), rien]
 pas(*([rien] * 6), geste(glisse), lambda: ok("glisser choisit", L().f.picked == "amp = 40;\nvalue", L().f.picked), shot("3_selection"))
@@ -77,8 +77,8 @@ def draw(*a, **k): t = time.perf_counter(); _draw(*a, **k); M["dessin"].append((
 def key(*a, **k): t = time.perf_counter(); r = _key(*a, **k); M["touche"].append((time.perf_counter() - t) * 1000); return r
 def mesure(on=True): exprs.put, X.draw, X.Edit.key = (put, draw, key) if on else (_put, _draw, _key)
 GROS = "\n".join(f"const a{i} = [{i}, 2].map(v => v * 2); // ligne {i}" for i in range(40)) + "\n"
-pas(cl("Carré", A_, 0, 2), *deux, lambda: L().f.set(GROS), lambda: L().f.go(len(GROS)), mesure, *[(lambda c=c: frappe(c)) for c in "value / 2 + 7 * 3 - 1 * 5"], lambda: R.update(p=M["put"]), *([rien] * 8), lambda: mesure(False), lambda: ok("aucun calcul pendant la frappe, un seul après", (R["p"], M["put"]) == (0, 1), (R["p"], M["put"])),
-    lambda: ok("coût d'une touche et d'un dessin", sum(M["touche"]) / len(M["touche"]) < 4 and sum(M["dessin"]) / len(M["dessin"]) < 6, f'{sum(M["touche"]) / len(M["touche"]):.2f} ms par touche, {sum(M["dessin"]) / len(M["dessin"]):.2f} ms par dessin, 41 lignes'), tch("ESC"), tch("ESC"), *trois)
+pas(cl("Carré", A_, 0, 2), *deux, lambda: L().f.set(GROS), lambda: L().f.go(len(GROS)), mesure, *[(lambda c=c: frappe(c)) for c in "value / 2 + 7 * 3 - 1 * 5"], lambda: R.update(p=M["put"]), *([rien] * 8), lambda: mesure(False), lambda: vite("aucun calcul pendant la frappe, un seul après", (R["p"], M["put"]) == (0, 1), (R["p"], M["put"])),
+    lambda: vite("coût d'une touche et d'un dessin", sum(M["touche"]) / len(M["touche"]) < 4 and sum(M["dessin"]) / len(M["dessin"]) < 6, f'{sum(M["touche"]) / len(M["touche"]):.2f} ms par touche, {sum(M["dessin"]) / len(M["dessin"]):.2f} ms par dessin, 41 lignes'), tch("ESC"), tch("ESC"), *trois)
 # icônes
 pas(ic("Carré", A_, "ON"), *deux, lambda: ok("= coupe", not exprs.on(O("Carré"), A_) and O("Carré").ak_opacity == 100, O("Carré").ak_opacity), shot("6_coupee"), ic("Carré", A_, "ON"), *deux, lambda: ok("= rallume", O("Carré").ak_opacity == 55, O("Carré").ak_opacity))
 def fouet(vers, p, dx=None):

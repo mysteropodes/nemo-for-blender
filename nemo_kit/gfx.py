@@ -228,9 +228,18 @@ def icon(p, kind, x, y, u, c, w=1.25):
     elif kind == "SHY":                               # une tête qui dépasse d'un mur
         p.line([(x - u, y - u * .3), (x + u, y - u * .3)], c, w)
         p.line(arc(x, y - u * .3, u * .6, 0, 180, 8), c, w)
+    elif kind == "GUIDE":                             # deux repères qui se croisent
+        for d in (-.42, .42):
+            p.line([(x + u * d, y - u), (x + u * d, y + u)], c, w)
+            p.line([(x - u, y + u * d), (x + u, y + u * d)], c, w)
     elif kind == "CROSS":
         p.line([(x - u * .6, y - u * .6), (x + u * .6, y + u * .6)], c, w)
         p.line([(x - u * .6, y + u * .6), (x + u * .6, y - u * .6)], c, w)
+    elif kind == "COMP":                              # une image et ses perforations
+        p.rect(x - u * .9, y - u * .7, x + u * .9, y + u * .7, (0, 0, 0, 0), u * .15, c, w)
+        for e in (-.45, 0, .45):
+            p.rect(x - u * .75, y + u * (e - .12), x - u * .45, y + u * (e + .12), c)
+            p.rect(x + u * .45, y + u * (e - .12), x + u * .75, y + u * (e + .12), c)
     elif kind == "FOLDER":
         p.rect(x - u * .9, y - u * .65, x + u * .9, y + u * .45, c, u * .2)
         p.rect(x - u * .9, y, x - u * .1, y + u * .75, c, u * .2)

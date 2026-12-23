@@ -1,10 +1,15 @@
 """Moteur JavaScript, pour les expressions et les scripts d'After. Sur Mac : JavaScriptCore, celui du système. Sous Windows et Linux : QuickJS-ng,
-livré avec le kit (dossier wheels, sources dans moteur). NEMO_KIT_JS=<bibliothèque> essaie QuickJS sur n'importe quelle machine."""
+livré avec le kit (dossier wheels, sources dans moteur). NEMO_KIT_JS=<bibliothèque> essaie QuickJS sur n'importe quelle machine ;
+NEMO_KIT_JS=kit prend celui du dossier wheels, même sur Mac."""
 import ctypes as C
+import glob
+import hashlib
 import json
 import os
 import re
 import sys
+import sysconfig
+import zipfile
 from . import langue
 
 HERE = os.path.join(os.path.dirname(__file__), "js")
@@ -109,10 +114,7 @@ class Quick:
     @staticmethod
     def path():
         p = os.environ.get("NEMO_KIT_JS")
-        if p:
-            return p
-        import nemo_js                                  # la roue de cette machine, dépliée par Blender à l'installation
-        return nemo_js.LIB
+        return p if p and p != "kit" else own(*shipped())
 
     @staticmethod
     def load():
@@ -162,6 +164,42 @@ class Quick:
         self.J.nj_free(self.c)
 
 
+def shipped():
+    """(nom, contenu) du moteur de cette machine : dans la roue livrée avec le kit, sinon là où Blender l'a dépliée"""
+    a = sysconfig.get_platform().split("-")             # win-amd64, linux-x86_64… : celui de ce Blender, qui peut être un Blender x64 sur un Windows ARM
+    for p in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "wheels", "nemo_js-*.whl"))):
+        if re.search(rf"-(?:many)?{a[0]}_(?:.*_)?{a[-1]}\.whl$", p):
+            with zipfile.ZipFile(p) as z:
+                n = next(n for n in z.namelist() if n.endswith((".dll", ".so", ".dylib")))
+                return os.path.basename(n), z.read(n)
+    import nemo_js
+    with open(nemo_js.LIB, "rb") as f:
+        return os.path.basename(nemo_js.LIB), f.read()
+
+
+def own(name, data):
+    """Notre copie du moteur, la seule qu'on ouvre. Windows verrouille une bibliothèque ouverte : si c'était celle de Blender, il ne pourrait plus la remplacer
+    quand on éteint, rallume ou met à jour le kit, et ne la remettrait jamais. Le nom suit le contenu : une nouvelle version s'écrit à côté de l'ancienne."""
+    import bpy
+    d = bpy.utils.extension_path_user(__package__, path="moteur", create=True)
+    p = os.path.join(d, hashlib.sha256(data).hexdigest()[:12] + "-" + name)
+    if not os.path.isfile(p) or os.path.getsize(p) != len(data):
+        t = f"{p}.{os.getpid()}"
+        with open(t, "wb") as f:
+            f.write(data)
+        try:
+            os.replace(t, p)
+        except OSError:                                 # un autre Blender vient d'écrire la même
+            os.remove(t)
+    for q in glob.glob(os.path.join(glob.escape(d), "*-" + name)):
+        if q != p:
+            try:
+                os.remove(q)                            # les anciennes ; sous Windows, celle d'un Blender ouvert reste jusqu'à la prochaine fois
+            except OSError:
+                pass
+    return p
+
+
 def lib():
     """(bibliothèque, sorte de moteur) ou False"""
     global _lib
@@ -170,8 +208,8 @@ def lib():
         kind = Mac if sys.platform == "darwin" and not os.environ.get("NEMO_KIT_JS") else Quick
         try:
             _lib = (kind.load(), kind)
-        except (OSError, AttributeError, ImportError):
-            pass
+        except (OSError, AttributeError, ImportError, ValueError, StopIteration, zipfile.BadZipFile) as e:
+            print("Nemo Kit : moteur JavaScript absent :", type(e).__name__, e)      # la raison, pour un signalement
     return _lib
 
 

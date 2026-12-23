@@ -75,7 +75,7 @@ class AK_OT_reveal_fx(bpy.types.Operator):
         if all(set(t.shown(o)) == set(P) for o, P in want.items()):      # la même touche referme
             want = dict.fromkeys(want, ())
         for o, P in want.items():
-            t.show(o, P)
+            t.show(o, P, keep=True)
         t.redraw()
         return {"FINISHED"}
 
@@ -207,6 +207,9 @@ class AK_OT_open_comp(bpy.types.Operator):
         if s.ak_dans:
             from .precomp import enter
             enter(context, None)
+        from .comp_layer import settle
+        settle(context.scene)                           # ce qu'on vient de changer se voit déjà dans celle qu'on ouvre
+        settle(s)
         context.window.scene = s
         return {"FINISHED"}
 

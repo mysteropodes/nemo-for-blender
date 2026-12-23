@@ -30,7 +30,7 @@ def milieu():
     ok("la tête reste ronde à mi-chemin", len(gros) == 1 and abs(np.ptp(gros[0], axis=0) - 4).max() < .25 and abs(gros[0].mean(axis=0)[0] + .5) < .5, [np.ptp(q, axis=0).round(2).tolist() for q in gros])
     yeux = [q for q, _o in L if np.ptp(q, axis=0).max() < .7]
     ok("les deux yeux se suivent sans se croiser", len(yeux) == 2 and all(abs(np.ptp(q, axis=0) - .5).max() < .1 for q in yeux) and sorted(round(float(q.mean(axis=0)[0]), 1) for q in yeux) == [-1.2, .2], [q.mean(axis=0).round(2).tolist() for q in yeux])
-    ok("le trait en plus arrive en fondu", len(L) == 5 and sum(o < .95 for _q, o in L) == 1, [round(float(o), 2) for _q, o in L])
+    plus = [q for q, _o in L if len(q) < 9 and np.ptp(q, axis=0).max() > .7]; ok("le trait en plus se trace, sans fondu", len(L) == 5 and min(o for _q, o in L) > .95 and len(plus) == 1 and .3 < np.linalg.norm(np.diff(plus[0], axis=0), axis=1).sum() / 4.67 < .7, [(len(q), round(float(o), 2)) for q, o in L])
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from bl_ext.user_default.nemo_kit import cage
 def ecr(x, y):

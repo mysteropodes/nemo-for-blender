@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, text_range
+from . import curves, fx_plus, text_range
 from .blending import apply_mode, image_node
 from .comp import PX
 from .fx import aim, full, prop
@@ -73,6 +73,8 @@ def visible(net, c, back=False):
 
 def simple(net, kind, src, val, col):
     """Effets de couleur communs aux calques et au composite de la compo. val(réglage) → nombre, col(réglage) → couleur"""
+    if kind in fx_plus.TONE:
+        return fx_plus.tone(net, kind, src, val, col)
     grey = lambda x: net.xyz(x, x, x)
     if kind == "expo":
         c = net.vec("MULTIPLY", src, grey(net.math("POWER", 2.0, val("expo"))))
@@ -99,7 +101,7 @@ def cells(net, a, home, line=0.0):
     return x, y
 
 
-COLORS = {"fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "grain"}
+COLORS = {"fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "grain"} | fx_plus.TONE | fx_plus.LIGHT
 
 
 def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
@@ -144,7 +146,9 @@ def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
         g = net.math("ADD", net.math("MULTIPLY", net.math("SUBTRACT", t.outputs[0], .5), net.math("MULTIPLY", p("con"), 2.2)), net.math("ADD", p("lum"), .5))
         g = net.math("POWER", net("ShaderNodeClamp", {0: g}).outputs[0], 2.2)
         return blend(p("opacite"), net("ShaderNodeCombineColor", {0: g, 1: g, 2: g}).outputs[0])
-    if kind in ("expo", "postcol", "seuil", "tri"):
+    if kind in fx_plus.LIGHT:
+        return blend(1.0, fx_plus.light(net, kind, src, a, lambda k: a(k, True), *fx_plus.here(net, home)))
+    if kind in {"expo", "postcol", "seuil", "tri"} | fx_plus.TONE:
         return blend(1.0, simple(net, kind, src, a, lambda k: a(k, True)))
     if kind == "quatre":
         g = net("ShaderNodeSeparateXYZ", {0: net.vec("ADD", place(net, home, size), (.5, .5, 0))}).outputs
@@ -203,6 +207,8 @@ def alpha_step(net, kind, i, src, flat, home=None, size=(1, 1), owner=None):
     a, p = (lambda k, color=False: attr(net, prop(i, k), color)), (lambda k: pct(net, prop(i, k)))
     if kind == "mask":
         return p("opacite")
+    if kind in fx_plus.CUT:
+        return fx_plus.cut(net, kind, i, src, home, owner, a, size)
     if kind == "rough" and not flat:
         from .fx_rough import shade
         return shade(net, i, home, owner)
@@ -371,11 +377,13 @@ def build(o):
                 (blocks if kind == "mosaic" else smear)(net, img, i)
             if kind in ("tile", "rblur") and img and img.id_data == nt:
                 (tiles if kind == "tile" else spin)(net, img, i)
+            if kind in fx_plus.UV and img and img.id_data == nt:
+                holes.append(fx_plus.unfold(net, img, i, kind, o))
             if kind == "disp" and img and img.id_data == nt and carte(o, i):
                 pushed(net, img, i, carte(o, i))
             if kind == "blur" and img and img.id_data == nt:
                 jitter(net, img, i)
-        moved = {f"effector{s[0]}" for s in fx if s[1] == "effector"}
+        moved = {f"effector{s[0]}" for s in fx if s[1] == "effector"} | {f"{s[1]}{s[0]}" for s in fx if s[1] in fx_plus.FOLD and not img}
         out = touched(net, moved, out, True)
         nt.links.new(out, e)
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie
@@ -384,6 +392,8 @@ def build(o):
         from .mattes import live, shade
         if live(o):
             holes.append(shade(net, o))
+        from .comp_layer import holes as frame
+        holes += frame(net, o)                          # une compo posée est rognée à son cadre
         for soft in (h for h in holes if h is not None):
             al = b.inputs["Alpha"]
             mul = chained(net("ShaderNodeMath", {1: soft}, operation="MULTIPLY"), 0)

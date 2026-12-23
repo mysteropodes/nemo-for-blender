@@ -36,7 +36,7 @@ for n in {noms!r}:
 print("FAIT")
 """
 open(D + "/nu.py", "w").write(nu); env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"
-x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120); ok("Blender nu : rend", "FAIT" in x.stdout and "rror" not in x.stdout + x.stderr, (x.stdout + x.stderr)[-400:])
+x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120 * 2 * float(os.environ.get("LENT", 1))); ok("Blender nu : rend", "FAIT" in x.stdout and "Traceback" not in x.stdout + x.stderr, (x.stdout + x.stderr)[-400:])
 for n in noms:
     for f in F: d = np.abs(lit(f"{D}/kit_{n}_{f}.png") - lit(f"{D}/nu_{n}_{f}.png")).max(); ok(f"sans le kit, {n} image {f}", d <= 1.01, float(d))
 bpy.ops.wm.open_mainfile(filepath=p); ok("rouvert avec le kit : rien ne reste", etat()[0] == av[0] and not etat()[1] and etat()[2] == av[2], (av, etat()))

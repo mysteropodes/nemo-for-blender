@@ -1,4 +1,4 @@
-"""Deux options de calque d'After : timide (caché de la liste, pas de l'image) et orientation automatique le long de la trajectoire."""
+"""Trois options de calque d'After : timide (caché de la liste, pas de l'image), guide (dans la vue, jamais au rendu) et orientation automatique le long de la trajectoire."""
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty
@@ -61,12 +61,19 @@ def _shy(self, context):
         T().redraw()
 
 
+def _guided(self, context):
+    if T() and context.scene:
+        T().refresh_visibility(context.scene)
+        T().redraw()
+
+
 class AK_OT_switch(bpy.types.Operator):
     "Option des calques sélectionnés"
     bl_idname = "nemo_kit.switch"
     bl_label = "Option de calque"
     bl_options = {"REGISTER", "UNDO"}
     do: EnumProperty(items=[("SHY", "Timide", "Caché de la timeline quand l'interrupteur « Masquer les calques timides » est allumé, mais toujours à l'image"),
+                            ("GUIDE", "Calque guide", "Visible dans la compo pour s'aider, jamais dans le rendu ni les exports. Dans un dossier, il ne se voit que quand ce dossier est ouvert seul"),
                             ("BLUR", "Flou de mouvement", "Ce calque est flouté par son mouvement au rendu, si l'interrupteur de la compo est allumé"), ("ORIENT", "Orienter le long de la trajectoire", "Le calque tourne tout seul dans le sens de son déplacement"), ("HIDE_SHY", "Masquer les calques timides", "")])
 
     @classmethod
@@ -94,6 +101,18 @@ class AK_OT_switch(bpy.types.Operator):
                 x.ak_shy = on
             if on and not sc.ak_shy_on:
                 self.report({"INFO"}, "Timide : allumer le petit fantôme en haut de la timeline pour cacher ces calques de la liste")
+        elif self.do == "GUIDE":
+            Q = [x for x in precomp.items(L, sc) if isinstance(x, bpy.types.Collection) or x.type not in {"CAMERA", "LIGHT"}]
+            if not Q:
+                self.report({"INFO"}, "Une caméra ou une lumière ne se voit pas : rien à changer")
+                return {"CANCELLED"}
+            on = not Q[0].ak_guide
+            for x in Q:
+                x.ak_guide = on
+            H, now = precomp.homes(sc), precomp.inside(sc)
+            up = next((H[x][0] for x in Q if H.get(x) and H[x][0] != now), None) if on else None
+            if up:                                      # dans une précomp : comme dans After, elle ne l'emporte pas
+                self.report({"INFO"}, f"Guide du dossier « {up.name} » : on ne le voit qu'en ouvrant ce dossier, par un double-clic")
         elif self.do == "BLUR":
             on = not L[0].ak_flou
             for o in L:
@@ -115,6 +134,7 @@ def in_menu(l, context):
         return
     x = folder(o, context.scene) if is_ctl(o) else o
     l.operator("nemo_kit.switch", text="Timide", icon="CHECKMARK" if x and x.ak_shy else "BLANK1").do = "SHY"
+    l.operator("nemo_kit.switch", text="Calque guide", icon="CHECKMARK" if x and x.ak_guide else "BLANK1").do = "GUIDE"
     l.operator("nemo_kit.switch", text="Flou de mouvement", icon="CHECKMARK" if o.ak_flou else "BLANK1").do = "BLUR"
     l.operator("nemo_kit.switch", text="Orienter le long de la trajectoire", icon="CHECKMARK" if o.ak_orient else "BLANK1").do = "ORIENT"
 
@@ -122,6 +142,7 @@ def in_menu(l, context):
 def register():
     for k in (bpy.types.Object, bpy.types.Collection):
         k.ak_shy = BoolProperty(name="Timide")
+        k.ak_guide = BoolProperty(name="Calque guide", description="Visible dans la compo, jamais au rendu", update=_guided)
     bpy.types.Object.ak_orient = BoolProperty(name="Orienter le long de la trajectoire", update=_oriented)
     bpy.types.Scene.ak_shy_on = BoolProperty(name="Masquer les calques timides", update=_shy)
     bpy.utils.register_class(AK_OT_switch)
@@ -134,4 +155,4 @@ def unregister():
         if _frame in h:
             h.remove(_frame)
     bpy.utils.unregister_class(AK_OT_switch)
-    del bpy.types.Object.ak_shy, bpy.types.Collection.ak_shy, bpy.types.Object.ak_orient, bpy.types.Scene.ak_shy_on
+    del bpy.types.Object.ak_guide, bpy.types.Collection.ak_guide, bpy.types.Object.ak_shy, bpy.types.Collection.ak_shy, bpy.types.Object.ak_orient, bpy.types.Scene.ak_shy_on

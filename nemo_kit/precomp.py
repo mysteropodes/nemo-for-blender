@@ -7,10 +7,12 @@ from mathutils import Matrix, Vector
 from . import anchor, curves, folders, fx, multiparent, tl_data, traj
 from .units import T, in_comp
 
+EDGE = "ak_cadre"                                       # le repère d'une compo posée (comp_layer.py)
 KEY, BACK, LOW = "ak_ctl", "ak_fond", "ak_dessous"      # sur le contrôle : lui-même, son objet du dessous ; sur l'objet du dessous : sa marque
 # effets que chaque calque du dossier reçoit, calculés dans l'espace du dossier
 SPREAD = ("fill", "ramp", "hue", "bright", "tint", "invert", "levels", "curves", "fractal", "wipe", "radial", "blur", "turb", "wave", "twirl", "bulge",
-          "expo", "seuil", "postcol", "tri", "quatre", "grille", "damier", "stores", "grain", "pin", "rough")
+          "expo", "seuil", "postcol", "tri", "quatre", "grille", "damier", "stores", "grain", "pin", "rough",
+          "warp", "bend", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt")
 # effets posés une fois, sous le dossier, d'après la silhouette de tout son contenu
 UNDER = ("shadow", "glow", "stroke", "repeat")
 fx.FOLDER = SPREAD + UNDER
@@ -23,7 +25,7 @@ def is_ctl(o):
 
 def inner(o):
     """Objet de travail d'un dossier : jamais montré dans la liste des calques"""
-    return KEY in o or LOW in o
+    return KEY in o or LOW in o or EDGE in o
 
 
 def ctl(c):
@@ -34,6 +36,11 @@ def ctl(c):
 def folder(o, scene=None):
     """Le dossier que ce contrôle commande"""
     return next((c for c in (scene or bpy.context.scene).collection.children_recursive if c.get(KEY) == o), None) if is_ctl(o) else None
+
+
+def folder_any(o):
+    """Le même, dans n'importe quelle compo"""
+    return next((c for c in bpy.data.collections if c.get(KEY) == o), None)
 
 
 def up(o):
@@ -98,6 +105,11 @@ def box(o):
     """Cadre d'un dossier, dans son propre repère : celui de ce qu'on y voit"""
     from . import units
     c = folder(o)
+    if "ak_cp" in o:                                    # une compo posée : son cadre, comme dans After
+        from .comp_layer import box as frame
+        P = frame(o)
+        if P:
+            return P
     inv, P = o.matrix_world.inverted_safe(), []
     for x in (c.all_objects if c else ()):
         if not inner(x) and x.type not in {"EMPTY", "CAMERA", "LIGHT"} and not x.hide_viewport:
@@ -130,17 +142,8 @@ def _identity(m):
     return all(abs(m[i][j] - (i == j)) < 1e-6 for i in range(4) for j in range(4))
 
 
-def attach(o, p):
-    """Change le parent sans rien changer à l'image ni aux clés"""
-    base = o.parent.matrix_world @ o.matrix_parent_inverse if o.parent else Matrix()
-    if p:
-        o.parent, o.parent_type = p, "OBJECT"
-        o.matrix_parent_inverse = p.matrix_world.inverted_safe() @ base
-        return
-    w = anchor.mat(o)
-    o.parent = None
-    if _identity(base):
-        return
+def shift_keys(o, base):
+    """Les clés de place, d'échelle et de rotation prennent à leur compte un décalage du repère"""
     for fc in T().curves_of(o):
         i, k = fc.array_index, None
         if fc.data_path == "location" and abs(base[0][1]) + abs(base[1][0]) < 1e-5:
@@ -155,6 +158,20 @@ def attach(o, p):
                 if fc.data_path == "location" and q.amplitude > 512:
                     traj.put(q, *(v * k[0] for v in traj.tangent(q)))
             fc.update()
+
+
+def attach(o, p):
+    """Change le parent sans rien changer à l'image ni aux clés"""
+    base = o.parent.matrix_world @ o.matrix_parent_inverse if o.parent else Matrix()
+    if p:
+        o.parent, o.parent_type = p, "OBJECT"
+        o.matrix_parent_inverse = p.matrix_world.inverted_safe() @ base
+        return
+    w = anchor.mat(o)
+    o.parent = None
+    if _identity(base):
+        return
+    shift_keys(o, base)
     z = o.delta_location.z
     o.delta_location.z = 0
     o.matrix_world = w
@@ -451,6 +468,10 @@ def inside(scene):
 
 def enter(context, c):
     scene = context.scene
+    if c and "ak_cp" in (ctl(c) or ()):                 # une compo posée s'ouvre dans son propre onglet
+        from .comp_layer import open_up
+        open_up(context, ctl(c))
+        return
     if c:
         make(scene, c)
         c.ak_ouvert = True

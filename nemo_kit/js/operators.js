@@ -40,10 +40,18 @@ function __rewrite(src, loose) {
       i++;
     }
   }
+  var soft = function (n) {                          // if (effect("Case")(1)), switch, === : la valeur du réglage, et non le réglage lui-même, qui compte toujours pour vrai
+    if (loose || !n) return;
+    if (n.type === "LogicalExpression") { soft(n.left); soft(n.right); } else if (/^(Call|Member|Chain)Expression$|^Identifier$/.test(n.type)) { put(n.start, "__U("); put(n.end, ")", true); }
+  };
   function walk(n) {
     if (!n || typeof n !== "object") return;
     if (Array.isArray(n)) { n.forEach(walk); return; }
     if (typeof n.type !== "string") return;
+    if (/^(If|While|DoWhile|For)Statement$|^ConditionalExpression$/.test(n.type)) soft(n.test);
+    else if (n.type === "SwitchStatement") soft(n.discriminant);
+    else if (n.type === "UnaryExpression" && n.operator === "!") soft(n.argument);
+    else if (n.type === "BinaryExpression" && /^[!=]==$/.test(n.operator)) { soft(n.left); soft(n.right); }
     if (n.type === "BinaryExpression" && __ops[n.operator] && !(n.left.type === "Literal" && n.right.type === "Literal") && !(loose && __text(n))) {
       var g = gap(n.left.end, n.right.start, n.operator);
       put(n.start, __ops[n.operator] + "(");

@@ -556,7 +556,7 @@ class AK_OT_frames(bpy.types.Operator):
         context.scene.frame_set(context.scene.frame_current)
         alone = sum(q[1] for q in done)
         if alone:
-            self.report({"INFO"}, f"{alone} trait{'s' * (alone > 1)} sans pendant : en fondu. Bouton Intervalles › Paires de traits pour choisir")
+            self.report({"INFO"}, f"{alone} trait{'s' * (alone > 1)} sans pendant : tracé{'s' * (alone > 1)} au fil du mouvement. Bouton Intervalles › Paires de traits pour choisir")
 
     def untween(self, context, os, a, b):
         from . import tween

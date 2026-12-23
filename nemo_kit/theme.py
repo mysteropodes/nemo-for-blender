@@ -135,6 +135,8 @@ class AK_Preferences(bpy.types.AddonPreferences):
     snapping: bpy.props.BoolProperty(name="Aligner pendant les gestes", description="Accroche les calques qu'on déplace aux autres calques, à la compo et aux repères. Cmd tenu pendant le geste inverse ce réglage")
     tl_follow: bpy.props.BoolProperty(name="Les clés suivent le calque", default=True, description="Quand son entrée ou sa sortie est amenée à la tête de lecture")
     tl_influence: bpy.props.FloatProperty(name="Influence des lissages (%)", default=33.33, min=.1, max=100)
+    reader: bpy.props.BoolProperty(name="Modes de fusion exacts sans Nemo Kit", default=True,
+                                   description="Un projet qui a des modes de fusion emporte un petit lecteur : sur un Blender sans Nemo Kit, un avertissement propose de l'autoriser, et la vue montre alors les modes exacts. Sans l'option, pas d'avertissement et des modes approchés dans la vue. Le rendu est juste dans les deux cas")
 
     def draw(self, context):
         from . import depart, updates
@@ -143,6 +145,7 @@ class AK_Preferences(bpy.types.AddonPreferences):
         self.layout.prop(self, "after_keys")
         self.layout.prop(self, "tl_follow")
         self.layout.prop(self, "tl_influence")
+        self.layout.prop(self, "reader")
         r = self.layout.row()
         r.operator("nemo_kit.theme", text="Habillage Nemo Kit")
         s = r.row()

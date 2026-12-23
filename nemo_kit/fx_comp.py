@@ -2,12 +2,12 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import tl_data
+from . import fx_plus, tl_data
 from .fx import prop, stack
 from .net import Net
 
 NAME, CUT = "Nemo Kit – compo", "ak_coupe"
-SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp"}       # ils mélangent des pixels voisins, transparence comprise
+SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", *fx_plus.MOVED, "rays"}       # ils mélangent des pixels voisins, transparence comprise
 turn = 0                                                # change à chaque construction : les scènes d'effets de fusion.py savent qu'elles sont périmées
 
 
@@ -72,6 +72,8 @@ def step(net, o, i, kind, img, scene, px=None):
     if kind in ("expo", "postcol", "seuil", "tri"):
         from .fx_color import simple
         return simple(net, kind, img, v, lambda k: color(net, o, prop(i, k)))
+    if kind in fx_plus.TONE | fx_plus.LIGHT | fx_plus.MOVED | fx_plus.ONLY:
+        return fx_plus.step(net, o, i, kind, img, scene, v, lambda k: color(net, o, prop(i, k)), size)
     if kind == "sharp":
         n = net("CompositorNodeFilter", {"Image": img, "Fac": v("total", .01)})
         n.inputs["Type"].default_value = "Diamond Sharpen"
@@ -177,7 +179,7 @@ def build(scene, apart=None):
         if not fx:
             continue
         img = layer(net, o, fx, img, scene)
-    keep = any(k in {"blur", "glow", "aberration", "rblur"} for _o, f in layers for _i, k, _n in f)
+    keep = any(k in {"blur", "glow", "aberration", "rblur", "rays", *fx_plus.MOVED} for _o, f in layers for _i, k, _n in f)
     if not keep:                                        # couleur seule : la transparence d'origine reste intacte
         img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha}).outputs[0]
     net("NodeGroupOutput", {0: img})

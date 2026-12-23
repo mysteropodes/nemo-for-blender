@@ -3,12 +3,12 @@ Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, 
 import traceback
 import bpy
 import gpu
-from . import (anchor, autokey, blending, drawings, ease_strip, expr, exprs, expr_field, folder_time, folders, fx, fx_clip, graph, graph_edit, index, keybar, keylabels, links, mattes, multiparent, pivot, precomp,
+from . import (anchor, autokey, blending, comp_layer, drawings, ease_strip, expr, exprs, expr_field, folder_time, folders, fx, fx_clip, graph, graph_edit, index, keybar, keylabels, links, mattes, multiparent, pivot, precomp,
                remap, sound, source_text, tc, tl_bords, tl_data, tl_dessin, tl_keys, tl_rows, trace, traj, units)
 from .fx_comp import visibility
 from .gfx import Pen, clip, fit, icon, text, width
 from .style import ACCENT, ACCENT_HI, BAR, BARS, BG, DIM, FAINT, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET, rgb
-from .tl_rows import FX_ROW, MP_ROW, MT_ROW, TR_ROW
+from .tl_rows import FX_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW
 from .units import T, in_comp
 
 EYE, SOLO, LOCK, LABEL, TWIRL, NUM, TYPE, NAME = 13, 30, 47, 65, 81, 92, 116, 129
@@ -115,7 +115,7 @@ def write_value(o, p, i, v):
         return
     s = fx.spec(o, p)
     if s:
-        if s[2][2] == fx.F:
+        if s[2][2] in {fx.F, fx.I}:
             fx.set_param(o, s[0], s[2], v)
         return
     units.set_value(o, p, i, v) if units.ae(o, p) and i is not None else tl_data.write_value(o, p, i, v)
@@ -145,6 +145,10 @@ def value_cells(o, p):
         return [(None, units.fr(multiparent.value(o, multiparent.number(p)), 0) + " %")]
     s = fx.spec(o, p)
     if s:
+        if s[2][2] == fx.I:
+            v, L = o.path_resolve(p), fx.items(o, s[0]) if s[1] == "menu" else ()
+            t = L[v - 1] if 0 < v <= len(L) else str(v)
+            return [(None, t if len(t) < 13 else t[:12] + "…")]
         return [] if s[2][2] == fx.C else [(None, units.fr(o.path_resolve(p)))]     # une couleur se dessine en pastille
     return [(i, units.show(p, read_value(o, p, i))) for i in units.comps(o, p)] if units.ae(o, p) else tl_data.value_cells(o, p)
 
@@ -221,6 +225,7 @@ def key_if_animated(context, o, p, i):
             return False
         for q in sorted({c.array_index for c in old}) if i is None and old and p in T().split_of(o) else [i]:
             o.keyframe_insert(p, frame=f) if q is None or units.ae(o, p) and p not in T().split_of(o) else o.keyframe_insert(p, index=q, frame=f)
+        fx.hold(o, p, f)
         return True
     if units.in_comp() and not autokey.every(context.scene) and not any(fc.data_path == p for fc in T().curves_of(o)):
         return False                                    # ni chronomètre, ni « Tout animer »
@@ -480,6 +485,16 @@ def draw_list():
         """Les deux bascules d'After : alpha ou luminance, puis inversé"""
         icon(p, "ALPHA" if q.mode == "ALPHA" else "LUMA", x + c["mw"] - u(28), cy, u(6), white, u(1.2))
         icon(p, "INVERT", x + c["mw"] - u(12), cy, u(6), rgb(ACCENT_HI) if q.invert else dim, u(1.2))
+    def badges(x, cy):
+        """Contre le bord droit du nom : sert de cache, guide, timide. Rend la place où le nom s'arrête"""
+        at = c["name"]
+        if "shy" in c:                                  # sa colonne : un clic l'allume
+            icon(p, "SHY", c["shy"], cy, u(5), white if x.ak_shy else faint, u(1.1))
+        for k, there, hue in (("MASK", x in masks, rgb(ACCENT_HI)), ("GUIDE", x.ak_guide, rgb(ACCENT_HI)), ("SHY", x.ak_shy and "shy" not in c, dim)):
+            if there:
+                at -= u(14)
+                icon(p, k, at + u(5), cy, u(5 if k != "GUIDE" else 4.2), hue, u(1.1))
+        return at
     for i, o, y0, y1 in rows:
         if not seen(y0, y1):
             continue
@@ -497,11 +512,7 @@ def draw_list():
         icon(p, "OPEN" if t.is_unfolded(o) else "SHUT", u(TWIRL), cy, u(7), dim, u(1.4))
         icon(p, type_icon(o), u(TYPE + dx), cy, u(6), dim if not on else white, u(1.2))
         say(u(NUM), ty, str(i + 1), u(10), rgb(ACCENT_HI) if index.KEY in o and index.keyed(o) else dim)      # en couleur : son rang change dans le temps
-        say(u(NAME + dx), ty, fit(o.name, s, c["name"] - u(NAME + dx + 6)), s, white if on and not locked else dim)
-        if o.ak_shy:
-            icon(p, "SHY", c["name"] - u(24), cy, u(5), dim, u(1.1))
-        if o in masks:                                  # ce calque sert de cache
-            icon(p, "MASK", c["name"] - u(10), cy, u(5), rgb(ACCENT_HI), u(1.1))
+        say(u(NAME + dx), ty, fit(comp_layer.title(o), s, badges(o, cy) - u(NAME + dx + 6)), s, white if on and not locked else dim)
         tail(o, y0, y1, cy, ty)
         columns.draw(c, say, sc, o, None, ty, u(10), locked)
         if "fx" in c and not sound.pure(o):
@@ -525,14 +536,10 @@ def draw_list():
             col, dx = t.FOLDER_TINTS.get(o.color_tag, rgb(KEY)[:3]) + (1,), INDENT * min(ci or 0, 6)
             p.dot(u(LABEL), cy, u(5), col)
             icon(p, "OPEN" if o.ak_ouvert else "SHUT", u(TWIRL), cy, u(7), white, u(1.6))
-            icon(p, "FOLDER", u(TYPE + dx), cy, u(7), col)
-            name, n = fit(o.name, u(12), c["name"] - u(NAME + dx + 30)), sum(not precomp.inner(x) for x in t.folder_layers(ctx, o))
+            icon(p, "COMP" if comp_layer.shown(o) else "FOLDER", u(TYPE + dx), cy, u(7), col)
+            name, n = fit(comp_layer.title(o), u(12), badges(o, cy) - u(NAME + dx + 30)), sum(not precomp.inner(x) for x in t.folder_layers(ctx, o))
             say(u(NAME + dx), ty, name, u(12), dim if o.ak_hide else white)
             say(u(NAME + dx + 8) + width(name, u(12)), ty, str(n), u(9), dim)
-            if o in masks:
-                icon(p, "MASK", c["name"] - u(10), cy, u(5), rgb(ACCENT_HI), u(1.1))
-            if o.ak_shy:
-                icon(p, "SHY", c["name"] - u(24), cy, u(5), dim, u(1.1))
             if precomp.ctl(o):
                 tail(precomp.ctl(o), y0, y1, cy, ty)
                 mode(o, y0, y1, cy, ty)
@@ -552,7 +559,14 @@ def draw_list():
                     p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(ACCENT, .22), u(5))
                 p.rect(u(EYE - 5), cy - u(5), u(EYE + 5), cy + u(5), rgb(ACCENT if s_[2] else BG, .9), u(2))
                 say(u(EYE), ty, "fx", u(8), rgb("FFFFFF") if s_[2] else dim, center=True)
-                say(u(WATCH - 4), ty, fx.title(o, s_[0], s_[1]), s, white if s_[2] else dim)
+                if fx.params(s_[1], o, s_[0]):
+                    icon(p, "SHUT" if f"FX{s_[0]}" in tl_data.plis(o) else "OPEN", u(WATCH - 12), cy, u(5), dim, u(1.2))
+                say(u(WATCH - 2), ty, fx.title(o, s_[0], s_[1]), s, white if s_[2] else dim)
+            continue
+        if path.startswith(GR_ROW):
+            k = path[len(GR_ROW):]
+            icon(p, "SHUT" if k in tl_data.plis(o) else "OPEN", u(WATCH - 24), cy, u(5), dim, u(1.2))
+            say(u(WATCH - 14), ty, "Transformation" if k == "TR" else "Effets", s, white)
             continue
         if path == TR_ROW:
             icon(p, "OPEN" if t.shown(o) else "SHUT", u(WATCH - 12), cy, u(5), dim, u(1.2))
@@ -634,11 +648,15 @@ def draw_list():
     p2.flush()
     if "fx" in c:
         icon(top, "CUBE", c["cube"], hy, u(5), dim, u(1.1))
+    if "shy" in c:
+        icon(top, "SHY", c["shy"], hy, u(5), dim, u(1.1))
+    if "fx" in c:
         icon(top, "BLUR", c["blur"], hy, u(5), dim, u(1.1))
     top.flush()
     ty = hy - u(4)
     text(u(NUM), ty, "N°", hs, dim)
-    text(u(NAME), ty, fit("Nom du calque", hs, c["name"] - u(NAME + 6)), hs, dim)
+    q = "Nom du calque"
+    text(u(NAME), ty, q if fit(q, hs, c["name"] - u(NAME + 6)) == q else "Nom", hs, dim)
     if "fx" in c:
         text(c["fx"], ty, "fx", hs, dim, center=True)
     if "mode" in c:

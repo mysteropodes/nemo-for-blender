@@ -48,5 +48,5 @@ def vitesse():
     X["a"] = lecture()
     for o in list(S().objects):
         if index.KEY in o: index.off(o)
-    layers.sync_stack(S()); X["b"] = lecture(); ok("lecture dans la fenêtre, avec puis sans Index (ms par image)", X["a"] < X["b"] * 1.4 + 3, (round(X["a"], 1), round(X["b"], 1)))
+    layers.sync_stack(S()); X["b"] = lecture(); vite("lecture dans la fenêtre, avec puis sans Index (ms par image)", X["a"] < X["b"] * 1.4 + 3, (round(X["a"], 1), round(X["b"], 1)))
 deroule([scene, rien, rien, droit, rien, rien, menu_vu, anim, rien, ajoute, rien, fin1, rien, losange, rien, rien, losange2, ("G", tirer), rien, tire_vu, seul, image(60), rien, rien, shot("f60"), image(80), rien, rien, shot("f80"), image(10), rien, rien, shot("f10"), chrono, rien, rien, chrono2, rien, rien, rien, rechrono, shot("fin"), vitesse], .25)

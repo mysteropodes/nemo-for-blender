@@ -28,6 +28,9 @@ def tint(i):
 def twin(o, own_data=True):
     """Copie d'un calque, pas encore rangée dans une collection. Son animation est à elle ; sa forme aussi, ou partagée"""
     n = o.copy()
+    if "ak_cp_de" in n or "ak_cp" in n:                 # un reflet, ou une compo posée
+        from .comp_layer import fresh
+        fresh(n)
     if own_data and o.data is not None:
         n.data = o.data.copy()
     for a, b in ((o, n), (o.data, n.data)) if own_data else ((o, n),):
@@ -100,7 +103,7 @@ def pick(context, objs, extend=False):
 # ---------------------------------------------------------------- la durée
 def span_of(o, scene):
     """Première et dernière image visibles"""
-    return (o.ak_entree, o.ak_sortie) if o.ak_duree else (scene.frame_start, scene.frame_end)
+    return (o.ak_entree, o.ak_sortie) if o.ak_duree else tuple(o.get("ak_cp_bornes") or (scene.frame_start, scene.frame_end))      # dans une compo posée : la durée de celle-ci
 
 
 def ensure_span(o):
@@ -285,10 +288,29 @@ def shown(o):
     return sorted(dict.fromkeys(_lines(o.ak_montre)), key=_place)
 
 
-def show(o, paths):
+def plis(o):
+    """Les groupes repliés d'un calque : "TR" Transformation, "FX" Effets, "FX3" l'effet n° 3"""
+    return set(_lines(o.ak_plis))
+
+
+def plie(o, names, on):
+    s = "".join(sorted(q + "\n" for q in (plis(o) | set(names) if on else plis(o) - set(names))))
+    if o.ak_plis != s:
+        o.ak_plis = s
+
+
+def groups(p):
+    return {"FX", "FX" + p[4:].partition("_")[0]} if p.startswith('["fx') else {"TR"}
+
+
+def show(o, paths, keep=False):
+    """keep : les groupes repliés le restent. Sinon, ce qu'on demande à voir se voit"""
     paths = sorted(paths) if isinstance(paths, (set, frozenset)) else list(paths or ())
     s = "".join(p + "\n" for p in dict.fromkeys(paths))
     if o.ak_montre != s:
+        if o.ak_plis and paths and not keep:
+            was = set(_lines(o.ak_montre))
+            plie(o, set().union(*(groups(p) for p in (paths if was - set(paths) else set(paths) - was))), False)
         o.ak_montre = s
 
 
@@ -312,7 +334,7 @@ def unfold(o):
         o.ak_os_ouvert = False
         return
     T().prepare_opacity(o)
-    show(o, T().base_props(o))
+    show(o, T().base_props(o), keep=True)
     if o.type == "ARMATURE":
         o.ak_os_ouvert = True
 
@@ -422,12 +444,20 @@ def key_if_animated(context, o, p, i):
     """Une clé à la tête de lecture si la propriété en a déjà, ou si Blender en pose tout seul"""
     if not (any(fc.data_path == p for fc in T().curves_of(o)) or context.scene.tool_settings.use_keyframe_insert_auto):
         return False
-    return add_key(o, p, i, context.scene.frame_current)
+    f = context.scene.frame_current
+    if "ak_cp_de" in o:                                 # dans une compo posée : à son heure à elle
+        from .folder_time import case, clock
+        f = case(clock(context.scene, f)(o))
+    return add_key(o, p, i, f)
 
 
 def add_key(o, p, i, frame):
     try:
-        return bool(o.keyframe_insert(p, index=-1 if i is None else i, frame=frame))
+        done = bool(o.keyframe_insert(p, index=-1 if i is None else i, frame=frame))
+        if done and p.startswith('["fx'):
+            from . import fx
+            fx.hold(o, p, frame)
+        return done
     except (TypeError, RuntimeError):
         return False
 
@@ -594,6 +624,7 @@ OBJECT = {"ak_duree": _open(BoolProperty, "ak_duree", name="Durée propre", desc
           "ak_teinte_choisie": BoolProperty(name="Étiquette choisie"),
           "ak_visible": _open(BoolProperty, "ak_visible", name="Visible", description="L'œil du calque", update=_seen),
           "ak_montre": StringProperty(name="Propriétés affichées"),
+          "ak_plis": StringProperty(name="Groupes repliés"),
           "ak_separe": StringProperty(name="Dimensions séparées"),
           "ak_os_ouvert": BoolProperty(name="Os affichés"),
           "ak_os_liste": BoolProperty(name="Liste des os dépliée", default=True)}

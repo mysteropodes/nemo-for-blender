@@ -429,7 +429,7 @@ def read(o, n):
             "threeDLayer": lambda: units.is_3d(o), "nullLayer": lambda: o.type == "EMPTY", "adjustmentLayer": lambda: bool(o.get("ak_adjust")), "label": lambda: int(o.get("ak_label", 0) or 0),
             "comment": lambda: o.get("ak_note", ""), "autoOrient": lambda: bool(getattr(o, "ak_orient", False)), "hasAudio": lambda: o.type == "SPEAKER" or bool(o.get("ak_son")), "hasVideo": lambda: o.type != "SPEAKER",
             "parent": lambda: getattr(multiparent.main(o), "session_uid", None), "comp": lambda: s.session_uid, "kind": lambda: kind(o), "solid": lambda: bool(o.type == "MESH" and not read(o, "file")),
-            "stretch": lambda: 100.0 / (o.get("ak_vitesse", 1) or 1), "time": lambda: f2t(s, s.frame_current), "guideLayer": lambda: False, "solo": lambda: False, "motionBlur": lambda: bool(o.ak_flou)}[n]()
+            "stretch": lambda: 100.0 / (o.get("ak_vitesse", 1) or 1), "time": lambda: f2t(s, s.frame_current), "guideLayer": lambda: bool(o.ak_guide), "solo": lambda: False, "motionBlur": lambda: bool(o.ak_flou)}[n]()
 
 
 def put(o, n, v):
@@ -484,7 +484,9 @@ def put(o, n, v):
         o["ak_label"] = int(v)
     elif n == "motionBlur":
         o.ak_flou = bool(v)
-    elif n not in {"solo", "guideLayer", "quality", "stretch"}:
+    elif n == "guideLayer":
+        o.ak_guide = bool(v)
+    elif n not in {"solo", "quality", "stretch"}:
         raise ValueError(f"« {n} » ne se change pas")
     else:
         note(n)
@@ -553,13 +555,20 @@ def add(s, what, a):
     with here(s):
         if what == "CAMERA":
             bpy.ops.nemo_kit.camera()
+        elif what == "COMP":
+            from . import comp_layer
+            src = scene(a["comp"])
+            k = comp_layer.place(bpy.context, src)
+            if k is None:
+                raise ValueError(f"« {src.name} » ne se pose pas ici : elle se retrouverait dans elle-même")
+            return k.session_uid
         elif what == "MEDIA":
             if bpy.ops.nemo_kit.place(path=a["path"]) != {"FINISHED"}:
                 raise ValueError("Fichier illisible : " + a["path"])
         else:
             kw = {"color": [max(0.0, min(1.0, float(c))) for c in a["color"][:3]]} if a.get("color") else {}
             bpy.ops.nemo_kit.add_layer(kind="RECT" if what == "SHAPE" else what, **kw)
-        o = bpy.context.object
+        o = s.view_layers[0].objects.active             # context.object resterait celui de la compo qu'on voit
         if what == "SOLID" and a.get("w"):
             w, h = exprs.rect(o)[2:]
             if w and h and (abs(w - a["w"]) > .5 or abs(h - a["h"]) > .5):
@@ -742,7 +751,7 @@ def mask(o, v):
 
 # ---------------------------------------------------------------- effets
 def effects(o):
-    return [[i, k, bool(on), fx.title(o, i, k), fx.TITLES.get(k, (fx.FX[k][0],))[-1], [[q[0], q[1], [*fx.WORDS.get((k, q[0]), ()), other(q[1])], q[2]] for q in fx.params(k, o, i)]] for i, k, on in fx.stack(o) if k in fx.FX]
+    return [[i, k, bool(on), fx.title(o, i, k), fx.TITLES.get(k, (fx.FX[k][0],))[-1], [[q[0], q[1], [*fx.WORDS.get((k, q[0]), ()), other(q[1])], q[2]] for q in fx.params(k, o, i) if q[2] not in {fx.S, fx.J}]] for i, k, on in fx.stack(o) if k in fx.FX]
 
 
 def find_fx(name):
@@ -752,7 +761,7 @@ def find_fx(name):
             return k
     return {"adbe box blur2": "blur", "fast blur": "blur", "adbe fast blur": "blur", "gaussian blur": "blur", "adbe gaussian blur": "blur", "adbe motion blur": "dblur", "adbe brightness & contrast 2": "bright", "adbe invert": "invert", "adbe tile": "tile",
             "adbe stroke": "stroke", "adbe ramp": "ramp", "gradient ramp": "ramp", "adbe wave warp": "wave", "adbe twirl": "twirl", "adbe bulge": "bulge", "adbe mosaic": "mosaic", "adbe echo": "echo", "adbe posterize time": "poster", "adbe corner pin": "pin",
-            "adbe displacement map": "disp", "adbe easy levels2": "levels", "adbe pro levels2": "levels", "adbe curvescustom": "curves", "adbe noise": "grain", "adbe slider control": "slider", "3d point control": "point", "adbe point3d control": "point"}.get(n) if n else None
+            "adbe displacement map": "disp", "adbe easy levels2": "levels", "adbe pro levels2": "levels", "adbe curvescustom": "curves", "adbe noise": "grain", "adbe slider control": "slider"}.get(n) if n else None
 
 
 # ---------------------------------------------------------------- les demandes
@@ -891,6 +900,8 @@ def host(op, *a):
             return fx.rename(o, a[1], str(a[3]))
         if a[2] == "enabled":
             return fx.save(o, [[i, k, bool(a[3]) if i == a[1] else on] for i, k, on in st])
+        if a[2] == "items":
+            return fx.put_text(o, a[1], fx.FX["menu"][3][1], "\n".join(str(t).replace("\n", " ") for t in a[3]))
         if a[2] == "remove":
             fx.drop(o, a[1])
             return fx.save(o, [x for x in st if x[0] != a[1]])

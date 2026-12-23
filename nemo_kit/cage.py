@@ -11,6 +11,7 @@ from .units import T, box, in_comp
 
 PARTS = [(-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (1, 0), (0, 1), (-1, 0)]      # coins, puis milieux des côtés
 _handle = None
+_last = []                          # les calques choisis et leur place, au dernier cadre mesuré
 
 
 def special(o):
@@ -212,8 +213,37 @@ def _draw():
         pass
 
 
+def _views():
+    return [a.spaces.active for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D"]
+
+
+@bpy.app.handlers.persistent
+def _moved(*_a):
+    """Un calque choisi bouge aussi par son parent, par plusieurs parents ou par une expression : Blender laisse alors son cadre à l'image d'avant.
+    Réécrire un réglage de la vue à l'identique lui fait remesurer le cadre, sans toucher au projet. Pendant la lecture, rien : le cadre se recale à l'arrêt"""
+    c = bpy.context
+    try:
+        if any(w.screen.is_animation_playing for w in c.window_manager.windows) or bpy.app.is_job_running("RENDER") or not in_comp(c.scene):
+            return
+        now = [(o.as_pointer(), *(v for r in o.matrix_world for v in r)) for o in c.view_layer.objects.selected]
+        if now != _last:
+            _last[:] = now
+            for v in _views() if now else ():
+                v.show_gizmo_tool = v.show_gizmo_tool
+    except (AttributeError, ReferenceError):
+        pass
+
+
+@bpy.app.handlers.persistent
+def _stopped(*_a):
+    """La lecture n'est pas tout à fait finie quand Blender prévient"""
+    if not bpy.app.timers.is_registered(_moved):
+        bpy.app.timers.register(_moved, first_interval=.02)
+
+
 def sync():
     """Le cadre de Blender s'efface quand le nôtre est là"""
+    _moved()
     try:
         for w in bpy.context.window_manager.windows:
             for a in w.screen.areas:
@@ -234,7 +264,7 @@ def _watch(*_a):
 
 
 classes = (AK_OT_drag_layer, AK_GT_cage, AK_GGT_cage)
-HOOKS = ("depsgraph_update_post", "undo_post", "redo_post", "load_post")
+HOOKS = tuple((h, _watch) for h in ("depsgraph_update_post", "undo_post", "redo_post", "load_post")) + (("frame_change_post", _moved), ("animation_playback_post", _stopped))
 
 
 def register():
@@ -243,8 +273,8 @@ def register():
         bpy.utils.register_class(c)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
-        for h in HOOKS:
-            getattr(bpy.app.handlers, h).append(_watch)
+        for h, f in HOOKS:
+            getattr(bpy.app.handlers, h).append(f)
 
 
 def unregister():
@@ -256,9 +286,9 @@ def unregister():
             for a in w.screen.areas:
                 if a.type == "VIEW_3D":
                     a.spaces.active.show_gizmo_tool = True
-    for h in HOOKS:
+    for h, f in HOOKS:
         q = getattr(bpy.app.handlers, h)
-        if _watch in q:
-            q.remove(_watch)
+        if f in q:
+            q.remove(f)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

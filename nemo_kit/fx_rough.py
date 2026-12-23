@@ -211,7 +211,7 @@ def sort_out(o, order, homes):
     way = {i: aim(o, i, "rough") if homes.get(i) is None else 0 for i, _k in mine}
     inner = [q for q in mine if way[q[0]] != 2]
     if inner:
-        at = next((n for n, q in enumerate(order) if q[1] in {"repeat", "effector", "echo"} or q[1] == "tile"), len(order))
+        at = next((n for n, q in enumerate(order) if q[1] in {"repeat", "effector", "echo"} or q[1] in {"tile", "mirror", "kaleido"}), len(order))
         order[at:at] = inner[:1] if o.type != "GREASEPENCIL" else inner
     return order, any(w != 1 for w in way.values())
 

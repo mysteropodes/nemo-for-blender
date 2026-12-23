@@ -63,7 +63,7 @@ b.ak_r = 10; bpy.context.view_layer.update(); E(b, R_, "value + time * 45"); sc.
 # enregistrer, relire, dupliquer
 p = OUT + "/expr.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p); sc = bpy.context.scene; b = bpy.data.objects["B"]; ok("relu", abs(lu(b, "ak_r", 26) - 75) < .2, lu(b, "ak_r", 26))
 T = units.T(); T.pick(bpy.context, [b]); ops.duplicate(); x = bpy.context.object; bpy.context.view_layer.update(); exprs.settle(); ok("dupliqué", x != b and exprs.on(x, R_) and abs(lu(x, "ak_r", 26) - 75) < .2, (x.name, lu(x, "ak_r", 26)))
-t = time.time(); [exprs.settle() for _ in range(50)]; ok("coût sans changement", (time.time() - t) / 50 < .003, "%.2f ms" % ((time.time() - t) * 20)); t = time.time(); exprs.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08, "%.1f ms" % ((time.time() - t) * 1000))
+L_ = 4 if float(os.environ.get("LENT") or 1) > 1 else 1; t = time.time(); [exprs.settle() for _ in range(50)]; ok("coût sans changement", (time.time() - t) / 50 < .003 * L_, "%.2f ms" % ((time.time() - t) * 20)); t = time.time(); exprs.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
 E(x, P, "[time * 480, 540]"); 
 import commun; commun.sc = sc
 for o in list(sc.objects):

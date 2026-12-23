@@ -13,7 +13,7 @@ def met(n):
     S().frame_set(1); W().view_layer.update(); lisse(); C["t"], C["n"] = [], n; joue()
 def mesure(*a, vieux=fusion._compose):
     """Temps d'une image fondue, carte graphique comprise"""
-    t = time.perf_counter(); yield from vieux(*a); gpu.state.active_framebuffer_get().read_color(0, 0, 1, 1, 4, 0, "FLOAT"); C["t"].append(time.perf_counter() - t)
+    t = time.perf_counter(); yield from vieux(*a); carte_finie(); C["t"].append(time.perf_counter() - t)
 fusion._compose = mesure; C["t"] = []
 def fin():
     d = time.time() - nb[1]; print("INFO", C["n"], "calques fondus :", round(nb[0] / d, 1), "images par seconde ; image fondue", round(sorted(C["t"])[len(C["t"]) // 2] * 1000 if C["t"] else 0, 1), "ms"); C[C["n"]] = nb[0] / d
@@ -21,4 +21,4 @@ def fin():
     bpy.app.handlers.frame_change_post.remove(compte)
 suite = [grand, cadre, rien, rien]
 for n in (0, 1, 3, 8): suite += [lambda n=n: met(n), *[rien] * 8, fin, rien]
-lance(suite + [lambda: ok("3 calques fondus : au moins 24 images par seconde", C[3] >= 24, C[3])], .4)
+lance(suite + [lambda: vite("3 calques fondus : au moins 24 images par seconde", C[3] >= 24, C[3])], .4)

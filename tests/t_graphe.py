@@ -37,7 +37,7 @@ def C(nom, f):
         v = g.View(bpy.context); l = next(l for l in g.lines(bpy.context) if l.name == nom)
         return r.x + v.X(f), r.y + v.Y(l.value(l.parts[0][0].evaluate(f)))
 def ppf():
-    with dope(): return T.x_of(G(D, "WINDOW"), 1) - T.x_of(G(D, "WINDOW"), 0)
+    with dope(): return (T.x_of(G(D, "WINDOW"), 100) - T.x_of(G(D, "WINDOW"), 0)) / 100       # sur 100 images : x_of est arrondi au pixel
 def vp():
     with dope(): return g.View(bpy.context).k
 def op(nom, **k):

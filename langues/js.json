@@ -3,7 +3,6 @@
 "Les préréglages .ffx d'After ne se lisent pas dans Blender": "After .ffx presets cannot be read in Blender",
 "calculateTransformFromPoints n'existe pas ici": "calculateTransformFromPoints does not exist here",
 "Pas de lumière dans une composition 2D": "No light in a 2D composition",
-"Une composition ne s'ajoute pas dans une autre : utiliser Précomposer": "A composition cannot be added to another one: use Pre-compose",
 "Dupliquer une composition n'est pas possible depuis un script": "A script cannot duplicate a composition",
 "Un script ne peut supprimer que les compositions qu'il a créées": "A script can only delete the compositions it created",
 "modifier un média du projet": "change a footage item of the project",

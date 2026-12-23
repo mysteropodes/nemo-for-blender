@@ -15,6 +15,7 @@ from .blending import image_node
 from .comp import PX
 from .layers import color_source
 from .units import OPA, T
+from .tl_vue import guides
 from .viewer import before_render
 
 
@@ -395,8 +396,9 @@ class Lottie:
         for o in s.objects:
             if o and index.KEY in o and index.keyed(o):
                 self.miss(o, "ordre animé (celui de la liste à la place)")
+        G = guides(s)
         for o in folders.ordered(s):
-            if o.type in {"CAMERA", "LIGHT", "EMPTY"} or not o.ak_visible or precomp.inner(o) or not o.get("ak_calque"):
+            if o.type in {"CAMERA", "LIGHT", "EMPTY"} or not o.ak_visible or precomp.inner(o) or not o.get("ak_calque") or o in G:
                 continue
             if o.type == "GREASEPENCIL" or o.get("ak_adjust"):
                 self.miss(o, "dessin image par image" if o.type == "GREASEPENCIL" else "calque d'effets")
@@ -485,6 +487,7 @@ class Pane(bench.Pane):
         r.operator_context = "INVOKE_DEFAULT"
         for k, n in (("GIF", "GIF…"), ("LOTTIE", "Lottie…")):
             r.operator("nemo_kit.web", text=n).kind = k
+        r.operator("nemo_kit.svg", text="SVG…").to = "FILE"
         if s.get("ak_web_dit"):
             c = l.column(align=True)
             c.scale_y = .8

@@ -1,5 +1,6 @@
 """Interface anglaise. Le code est écrit en français ; ce script rassemble les traductions dans nemo_kit/en.json, que langue.py applique si Blender n'est pas en français.
-python3 langues/anglais.py manque [n]   : les textes sans traduction
+python3 langues/anglais.py manque [n]   : les textes sans traduction, sauf ceux de tels_quels.json
+python3 langues/anglais.py relus        : range dans tels_quels.json ce que « manque » montre encore. À lancer après l'avoir relu : rien de ce qui s'affiche en français ne doit y entrer
 python3 langues/anglais.py              : écrit nemo_kit/en.json"""
 import ast
 import glob
@@ -11,13 +12,16 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ICI, "..", "nemo_kit")
 sys.path.insert(0, SRC)
-from langue import ASIS, pattern
+from langue import ASIS, NEVER, pattern
 sys.path.pop(0)
 FR = re.compile(r"[éèêàâùûôîïçœÉÈÊÀ«»’…]|\b(le|la|les|des|du|un|une|et|ou|de|sur|dans|pour|avec|sans|calques?|images?|clés?|pas|au|aux|ce|cette|est|par|en|son|ses|tout|tous|toute|nouveau|nouvelle|aucun|aucune)\b|\b[ld]'", re.I)
 DICO = {}
 for p in sorted(glob.glob(os.path.join(ICI, "en*.json"))):
     with open(p, encoding="utf-8") as f:
         DICO.update(json.load(f))
+RELUS = os.path.join(ICI, "tels_quels.json")            # relus un par un : noms de Blender, de nœuds, de formats, mots de recherche, notes du code
+with open(RELUS, encoding="utf-8") as f:
+    TELS = set(json.load(f))
 
 
 class Lit(ast.NodeVisitor):
@@ -66,7 +70,7 @@ def textes():
 
 
 def utile(t):
-    if not re.search(r"[A-Za-zÀ-ÿ]{2}", t) or t in DICO:
+    if not re.search(r"[A-Za-zÀ-ÿ]{2}", t) or t in DICO or t in TELS:
         return False
     return bool(FR.search(t)) or t[:1].isupper() and not t.isupper() and "_" not in t and not re.match(r"[A-Z][a-z]+(Node|Socket)|NS[A-Z]|Nemo Kit|AK |ADBE|CC ", t)
 
@@ -82,6 +86,9 @@ def noms(py):
     with open(os.path.join(SRC, "fx.py"), encoding="utf-8") as f:
         t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "FX")
     out = {}
+    lost = {q.value for k, v in zip(t.value.keys, t.value.values) for q in (k, *(x.elts[0] for x in v.elts[3].elts)) if q.value in py} - NEVER
+    if lost:                                            # « force » devenait « strength » : la matière ne trouvait plus le réglage
+        raise SystemExit(f"Clés de réglages d'effets traduites par erreur : {', '.join(sorted(lost))}. Changer le texte affiché du même nom")
     for v in t.value.values:
         for q in (v, *(v.elts[3].elts if isinstance(v.elts[3], ast.List) else ())):
             x = q.elts[0 if q is v else 1]
@@ -111,5 +118,11 @@ if __name__ == "__main__":
         print(len(L), sum(len(t) for t, _w in L))
         for t, w in L[a:a + n]:
             print(json.dumps(t, ensure_ascii=False), w[0] if len(sys.argv) > 4 else "")
+    elif sys.argv[1:2] == ["relus"]:
+        vus = textes()
+        L = sorted({t for t in vus if t in TELS} | {t for t in vus if utile(t)})
+        with open(RELUS, "w", encoding="utf-8") as f:
+            json.dump(L, f, ensure_ascii=False, indent=0)
+        print(len(L), "textes à laisser tels quels")
     else:
         print(*construit())

@@ -75,7 +75,7 @@ def beside(screen, a, kind="VIEW_3D", left=None):
 def _redraw(*_a):
     """Ces éditeurs ne se redessinent pas seuls quand la sélection ou une valeur change."""
     for w in bpy.context.window_manager.windows:
-        for a in w.screen.areas:
+        for a in w.screen.areas if w.screen else ():
             if a.type == "NLA_EDITOR":
                 a.tag_redraw()
 

@@ -34,10 +34,22 @@ def show_again(o):
     _solid(o)
 
 
+def _guide(o):
+    """Dans la vue, jamais au rendu"""
+    if HID in o and (not o[HID] & MARK or o[HID] & VIEW) or LOOK in o:
+        show_again(o)
+    if HID not in o:
+        o[HID] = MARK | (0 if o.hide_render else RENDER)
+    if not o.hide_render:
+        o.hide_render = True
+
+
 def _hide(o, picked):
     """Hors de l'image. Choisi, il reste en fil de fer dans la vue, pour qu'on puisse encore le retoucher"""
     if HID not in o:
         o[HID] = MARK | (0 if o.hide_render else RENDER) | (0 if o.hide_viewport else VIEW)
+    elif o[HID] & MARK and not o[HID] & VIEW and not o.hide_viewport:       # c'était un calque guide, encore dans la vue
+        o[HID] |= VIEW
     if not o.hide_render:
         o.hide_render = True
     n = o[HID]
@@ -53,14 +65,35 @@ def _hide(o, picked):
         _solid(o)
 
 
+def guides(scene):
+    """{calque guide: dans la vue ?}. Comme dans After, un guide ne se voit que dans sa propre compo : celui d'un dossier, quand ce dossier est ouvert seul"""
+    out, every = {}, scene.collection.children_recursive
+    if not any(o and o.ak_guide for o in scene.objects) and not any(c.ak_guide for c in every):
+        return out
+    inn = precomp.inside(scene)
+    home = inn or scene.collection
+
+    def walk(c, up):
+        for o in c.objects:
+            if o.ak_guide or up is not None:
+                out[o] = c == home and up is not False if o.ak_guide else up
+        for k in c.children:
+            if inn and (k == inn or inn in k.children_recursive):
+                walk(k, None)                           # vu de l'intérieur, un dossier guide est une compo comme une autre
+            else:
+                walk(k, c == home and up is not False if k.ak_guide else up)
+    walk(scene.collection, None)
+    return out
+
+
 def judge(scene):
-    """f(calque) → (montré si l'on ne compte que l'œil, les solos et les dossiers masqués ; ses première et dernière images)"""
+    """f(calque) → (montré si l'on ne compte que l'œil, les solos, les guides et les dossiers masqués ; ses première et dernière images). f.guides : ceux qui ne se rendent pas"""
     inn, hid = precomp.inside(scene), folders.marked(scene, "ak_hide")
     within = set(inn.all_objects) if inn else None
     alone = {o for o in scene.objects if o and getattr(o, "ak_solo", False)} | folders.marked(scene, "ak_solo")
-    first, last, homes = scene.frame_start, scene.frame_end, []
+    first, last, homes, G = scene.frame_start, scene.frame_end, [], guides(scene)
 
-    def say(o):
+    def look(o):
         if precomp.LOW in o:                            # l'ombre d'un dossier suit le dossier
             if not homes:
                 homes.append({precomp.ctl(c): c for c in scene.collection.children_recursive if precomp.ctl(c)})
@@ -71,7 +104,12 @@ def judge(scene):
         on = o.ak_visible and o not in hid
         if on and o.type not in FREE:
             on = (not alone or o in alone) and (within is None or o in within)
-        return on, (o.ak_entree, o.ak_sortie) if o.ak_duree else (first, last)
+        return on, (o.ak_entree, o.ak_sortie) if o.ak_duree else tuple(o.get("ak_cp_bornes") or (first, last))
+
+    def say(o):
+        on, r = look(o)
+        return on and G.get(o) is not False, r
+    say.guides = G
     return say
 
 
@@ -87,7 +125,9 @@ def refresh_visibility(scene, only=None):
         on, (a, b) = say(o)
         on = on and a <= (f if precomp.LOW in o else case(at(o))) <= b and o not in out
         if o.get("ak_adjust"):
-            visibility(o, on)
+            visibility(o, on and not (_render[0] and o in say.guides))
+        elif on and o in say.guides:
+            _guide(o)
         elif on:
             if HID in o or LOOK in o:
                 show_again(o)
@@ -100,6 +140,25 @@ def show_all():
     for o in bpy.data.objects:
         if o.library is None and (HID in o or LOOK in o):
             show_again(o)
+
+
+_render = [False]                                       # un calque d'effets n'a qu'un interrupteur : guide, il s'éteint le temps du rendu
+
+
+@bpy.app.handlers.persistent
+def _before(scene, *_a):
+    _render[0] = True
+    if not backstage(scene) and guides(scene):
+        refresh_visibility(scene)
+
+
+@bpy.app.handlers.persistent
+def _after(scene, *_a):
+    def back(s=scene.name):
+        _render[0] = False
+        if s in bpy.data.scenes and not backstage(bpy.data.scenes[s]):
+            refresh_visibility(bpy.data.scenes[s])
+    back() if bpy.app.background else bpy.app.timers.register(back, first_interval=.05)      # hors du fil du rendu
 
 
 @bpy.app.handlers.persistent
@@ -122,14 +181,19 @@ def _late():
     return None
 
 
+HOOKS = (("render_init", _before), ("render_complete", _after), ("render_cancel", _after))
+
+
 def register():
     bpy.app.handlers.frame_change_pre.insert(0, _frame)     # avant switches, qui regarde ce qui est visible
     bpy.app.handlers.load_post.append(_opened)
+    for k, f in HOOKS:
+        getattr(bpy.app.handlers, k).insert(0, f)
     bpy.app.timers.register(_late, first_interval=.1)       # pendant l'activation, Blender interdit de toucher aux données
 
 
 def unregister():
-    for L, f in ((bpy.app.handlers.frame_change_pre, _frame), (bpy.app.handlers.load_post, _opened)):
+    for L, f in ((bpy.app.handlers.frame_change_pre, _frame), (bpy.app.handlers.load_post, _opened), *((getattr(bpy.app.handlers, k), f) for k, f in HOOKS)):
         if f in L:
             L.remove(f)
     if bpy.app.timers.is_registered(_late):

@@ -2,13 +2,13 @@
 GARDE = "Compo 1|Solide|Projet|Mien"
 import os, sys; sys.path.append(os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import units, floating, ancien_nom, langue
+from bl_ext.user_default.nemo_kit import units, floating, ancien_nom, langue, kease
 L = lambda: bpy.data.workspaces
 noms = lambda: sorted(w.name for w in L())
 F = lambda n: OUT + "/" + n + ".blend"
 def ouvre(n): return lambda: bpy.ops.wm.open_mainfile(filepath=F(n), load_ui=True)
 def garde(n): bpy.ops.wm.save_as_mainfile(filepath=F(n), copy=True)
-volets = lambda: [floating.state(k) for k in ("L", "R", "KEASE")]
+volets = lambda: [floating.state(k) for k in ("L", "R", "KEASE")[:3 if kease.there() else 2]]; TOUS = lambda: ["DOCK"] * len(volets())
 def vieux(w):
     if "ak_espace" in w: del w["ak_espace"]
     w.name = "After"
@@ -21,7 +21,7 @@ def copie(nom):
         next(w for w in L() if w not in av).name = nom
     return f
 def debut():
-    w = W().workspace; ok("démarrage d'avant : l'onglet est Motion", w.name == "Motion" and units.at_space(w) and w.get("ak_espace") and "After" not in L(), noms()); ok("une compo, trois volets", bool(S().get("ak_compo")) and volets() == ["DOCK"] * 3, volets())
+    w = W().workspace; ok("démarrage d'avant : l'onglet est Motion", w.name == "Motion" and units.at_space(w) and w.get("ak_espace") and "After" not in L(), noms()); ok("une compo, trois volets", bool(S().get("ak_compo")) and volets() == TOUS(), volets())
     bpy.ops.mesh.primitive_plane_add(); O("Plane" if "Plane" in bpy.data.objects else bpy.context.object.name).name = "Mien"
     vieux(w); garde("ancien"); W().workspace = L()["Layout"]
 def ancien2(): garde("ancien_layout"); W().workspace = units.space()
@@ -31,7 +31,7 @@ def rouvert(actif):
         ok(f"ancien projet ({actif}) : calque gardé", "Mien" in bpy.data.objects)
         if actif != "Motion": bpy.ops.nemo_kit.open_space(name="After")                     # un bouton d'avant
     return f
-def compo(): ok("compo et volets en place", W().workspace.name == "Motion" and bool(S().get("ak_compo")) and volets() == ["DOCK"] * 3, (W().workspace.name, S().name, volets()))
+def compo(): ok("compo et volets en place", W().workspace.name == "Motion" and bool(S().get("ak_compo")) and volets() == TOUS(), (W().workspace.name, S().name, volets()))
 def ferme(): m = units.space(); del m["ak_espace"]; [bpy.ops.nemo_kit.pane(pane=k, do="SHOW") for k in ("L",)]
 def ferme2(): bpy.ops.nemo_kit.pane(pane="R", do="SHOW")
 def ferme3(): m = units.space(); ok("colonnes fermées : l'espace du kit se reconnaît encore", m is not None and m.name == "Motion" and not any(a.type == "NLA_EDITOR" for a in W().screen.areas), (m and m.name, volets())); bpy.ops.nemo_kit.pane(pane="L", do="SHOW")

@@ -64,7 +64,7 @@ ok("personnage de 27 traits : chaque trait retrouve le sien", all(len(v) == 0 fo
 # un trait devient deux
 o = neuf(); pose(o, 1, [seg((-2, 0), (2, 0), 40)]); pose(o, 9, [seg((-2, 1), (0, 1)), seg((.4, -1), (2.4, -1))]); r = T(o); m = lit(o, 2); ok("un trait se separe en deux", r == (2, 0) and len(m) == 2 and max(abs(q[:, 1]).max() for q in m) < .2, r)
 r = (lambda: (anim2d.drop(o, [1, 9]), pose(o, 1, [seg((-2, 1), (0, 1)), seg((.4, -1), (2.4, -1))]), pose(o, 9, [seg((-2, 0), (2, 0), 40)]), T(o))[-1])(); ok("deux traits se rejoignent", r == (2, 0) and len(lit(o, 8)) == 2, r)
-# trait sans pendant : suit son voisin en fondu
+# trait sans pendant : suit son voisin et se trace
 o = neuf(); pose(o, 1, [seg((-1, 0), (1, 0)), seg((0, .1), (0, .2), 4)]); pose(o, 9, [seg((2, 0), (4, 0))]); r = T(o); m = lit(o, 5); ok("l'orphelin suit", r == (1, 1) and abs(m[1][:, 0].mean() - 1.5) < .05, (r, [q.mean(0).round(2).tolist() for q in m]))
 # réglages : arc, courbe, pas
 o = neuf(); pose(o, 1, [seg((0, 0), (0, 1))]); pose(o, 9, [seg((4, 0), (4, 1))]); T(o, arc=.25); ok("arc", abs(lit(o, 5)[0][:, 1].mean() - 1.5) < .02, lit(o, 5)[0][:, 1].mean())
@@ -83,6 +83,53 @@ anim2d.drop(o, [11]); W.check(o); ok("derniere cle enlevee : ses intermediaires 
 # paire imposée
 o = neuf(); H = [seg((-1, 1), (1, 1)), seg((-1, -1), (1, -1))]; pose(o, 1, H); pose(o, 9, H); T(o); a = lit(o, 5)[0][:, 1].mean(); W.tie(o, 1, 9, (0, 0), (0, 1)); W.check(o); b = [q[:, 1].mean() for q in lit(o, 5)]; ok("paire imposee", abs(a - 1) < .01 and max(map(abs, b)) < .05, (a, b))
 W.tie(o, 1, 9, (0, 0), None); W.check(o); ok("trait laisse seul", len(lit(o, 5)) == 3, len(lit(o, 5)))
+# un visage qui tourne et un bras qui se plie : chaque trait reste chez lui
+from bl_ext.user_default.nemo_kit import pairing as PA
+rd = lambda x, y, r, a0=0, a1=360: [(x + r * math.cos(math.radians(a)), y + r * .8 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 24)]
+ligne = lambda *P: [tuple(np.array(P[i]) * (1 - t) + np.array(P[i + 1]) * t) for i in range(len(P) - 1) for t in np.linspace(0, 1, 9, endpoint=i == len(P) - 2)]
+def tete(x, y, reg):                                    # yeux ronds, pupilles, trois moustaches de chaque côté
+    return [rd(x, y, 2, 20, 370), rd(x - .75, y, .6), rd(x + .75, y, .6), ligne((x - .75 + reg, y + .06), (x - .72 + reg, y - .06)), ligne((x + .75 + reg, y + .05), (x + .77 + reg, y - .08)),
+            *[ligne((x + c * 1.7, y - .5 + k * .25), (x + c * 2.5, y - .6 + k * .35)) for c in (-1, 1) for k in range(3)]]
+o = neuf(); HA, HB = tete(-2, 1, .5), tete(3, .2, -.5); pose(o, 1, HA); pose(o, 9, HB); T(o); r_ = I.plan(*(I.strokes(fr(f)) for f in (1, 9)))[0]
+ok("visage : chaque trait retrouve le sien", len(r_) == 11 and max(np.linalg.norm(q.Q.mean(0)[:2] - np.array(HB[q.rank]).mean(0)) for q in r_) < .12, sorted((q.rank, round(float(np.linalg.norm(q.Q.mean(0)[:2] - np.array(HB[q.rank]).mean(0))), 2)) for q in r_))
+o = neuf(); pose(o, 1, [ligne((0, 0), (0, -2), (0, -4))]); pose(o, 9, [ligne((0, 0), (-2, 0), (0, -.35))]); T(o); W.tie(o, 1, 9, (0, 0), (0, 0)); W.check(o); L_ = [lit(o, f) for f in range(2, 9)]
+long_ = lambda p: float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum()); m_ = [round(long_(q[0]), 2) for q in L_]; ok("bras qui se plie : il garde sa longueur", all(len(q) == 1 for q in L_) and min(m_) > 3.7 and max(m_) < 4.3, m_)
+o = neuf(); pose(o, 1, [ligne((0, 3), (0, -3)), ligne((0, 3), (3, 1))]); pose(o, 9, [ligne((.5, 3), (0, -3)), ligne((.42, 2), (4, 2))]); T(o, curve=(.3, -.8, .7, 1))
+for k_ in (0, 1): W.tie(o, 1, 9, (0, k_), (0, k_))
+W.check(o); m_ = [round(float(np.ptp(lit(o, f)[1][:, 1])), 2) for f in range(2, 9)]; ok("anticipation : l'accroche ne saute pas a l'autre bout", max(m_) < 3, m_)
+o = neuf(); pose(o, 1, [seg((0, 3), (0, -3), 80), seg((0, 3), (3, 1))]); pose(o, 9, [seg((0, 3), (0, -3), 80), seg((0, 2), (3.5, 2))]); T(o, curve=(.3, -.8, .7, 1))
+for k_ in (0, 1): W.tie(o, 1, 9, (0, k_), (0, k_))
+W.check(o); m_ = [round(float(lit(o, f)[1][0, 1]), 2) for f in range(2, 9)]; ok("anticipation : un bras qui glisse le long du corps ne part pas a son autre bout", min(m_) > 1.9 and max(m_) < 3.1, m_)
+# un visage trois fois plus petit et plus loin, traits dans le désordre ; et la même réponse dans l'autre sens
+def essaie(A, B, graine):
+    g = np.random.default_rng(graine); B = [np.asarray(q) + np.cumsum(g.normal(0, .003, np.shape(q)), 0) for q in B]; o_ = g.permutation(len(B)); D_ = lambda L: [{"loop": False, "cyc": False, "xy": np.c_[q, q[:, :1] * 0].astype(np.float32), "at": {}} for q in L]
+    P, Q = PA.pairs(D_(A), D_([B[k] for k in o_]))[0], PA.pairs(D_([B[k] for k in o_]), D_(A))[0]
+    return sum(i not in P or int(o_[P[i][0]]) != i for i in range(len(A))), {(i, q[0]) for i, q in P.items()} == {(q[0], j) for j, q in Q.items()}
+V_ = perso()[0]; r_ = [essaie(V_, [q * .35 for q in tour(V_, 0, (0, 3), (3, 0))], k) for k in range(4)]; ok("visage rapetisse : chaque trait retrouve le sien", all(n == 0 for n, _m in r_), r_); ok("aller et retour : la meme reponse", all(m for _n, m in r_), r_)
+V_ = sum(perso(), []); r_ = [essaie(V_, [q * .35 for q in V_], k) for k in range(2)]; ok("personnage rapetisse : chaque trait retrouve le sien", all(n == 0 for n, _m in r_), r_)
+# les traits seuls se tracent, jamais en fondu
+plein = lambda o, f: min(p.opacity for s in fr(f).strokes for p in s.points)
+o = neuf(); pose(o, 1, [seg((-3, 0), (3, 0), 40)]); pose(o, 9, [seg((-3, 1), (3, 1), 40), seg((1, 1), (1, 3))]); T(o); L_ = [lit(o, f)[1] for f in (3, 5, 7)]
+ok("un trait nouveau pousse depuis le voisin qu'il touche", all(abs(q[0, 1] - h) < .05 and abs(np.ptp(q[:, 1]) - 2 * h) < .05 for q, h in zip(L_, (.25, .5, .75))) and plein(o, 5) > .99, [q[[0, -1]].round(2).tolist() for q in L_])
+a_ = np.linspace(0, np.pi, 30); o = neuf(); pose(o, 1, [seg((-3, 0), (3, 0), 40)]); pose(o, 9, [seg((-3, 0), (3, 0), 40), np.c_[-np.cos(a_), -2 * np.sin(a_)]]); T(o); L_ = [lit(o, f)[1] for f in (3, 5, 7)]
+ok("une bouche s'ouvre en se decollant", all(abs(np.ptp(q[:, 0]) - 2) < .1 and abs(q[:, 1].min() + 2 * h) < .1 for q, h in zip(L_, (.25, .5, .75))) and plein(o, 5) > .99, [(q.min(0).round(2).tolist(), q.max(0).round(2).tolist()) for q in L_])
+o = neuf(); pose(o, 1, [seg((-3, 0), (3, 0), 40)]); pose(o, 9, [seg((-3, 0), (3, 0), 40), rond((0, 1), 1, 1, -90, 260)], (1,)); T(o); q = lit(o, 5)[1]; s_ = fr(5).strokes[1]
+ok("un contour ferme s'ouvre en face de son accroche", not s_.cyclic and q[:, 1].min() < .05 and q[:, 1].max() < 1.3 and abs(np.linalg.norm(np.diff(q, axis=0), axis=1).sum() - np.pi) < .15 and fr(9).strokes[1].cyclic, (q.min(0).round(2).tolist(), q.max(0).round(2).tolist()))
+# une moustache disparait, une rayure apparait ailleurs : deux fondus, pas un trait qui traverse le dessin
+X_ = np.concatenate(V_); lo_, hi_ = X_.min(0), X_.max(0); h_ = hi_ - lo_; petit = lambda c: seg(lo_ + h_ * c, lo_ + h_ * c + h_[1] * np.array((.18, .06)))
+from bl_ext.user_default.nemo_kit import pairing as PA
+o = neuf(); pose(o, 1, V_ + [petit((1.04, .6))]); pose(o, 9, V_ + [petit((.58, 1.04))]); garde = PA.STRAY; PA.STRAY = (9, 9, 9, 9); r0 = T(o); PA.STRAY = garde; r = T(o)
+ok("un trait qui disparait ne devient pas un autre apparu ailleurs", tuple(r0) != tuple(r) == (len(V_), 2), (tuple(r0), tuple(r), len(V_)))
+# la couleur d'un bras qui se plie reste entre ses deux bords
+from bl_ext.user_default.nemo_kit import bucket as BU, tint as TI
+def bras(deg):
+    e, r = np.array((2, 0)), math.radians(deg); u = np.array((math.cos(r), math.sin(r))); n = np.array((-u[1], u[0])); m = np.array((0, 1)) + n; m = m / max(m @ n, .3)
+    return [np.concatenate([seg((0, c), e + m * c, 15)[:-1], seg(e + m * c, e + m * c + u * 2, 15)]) for c in (.25, -.25)]
+o = neuf(); LK = {"color": (1, .5, 0, 1), "alpha": 1.0, BU.SEED: (1, 0, .24), BU.COL2: (0, 0, 0, 1), BU.D0: (0, 0, 0), BU.D1: (1, 0, 0)}; surface = lambda L: [np.concatenate([L[0], L[1][::-1]])]
+for f_, d_ in ((1, 0), (9, 130)): L_ = bras(d_); BU.lay_down(pose(o, f_, L_), surface(L_), LK)
+T(o); m_ = []
+for f in range(2, 9): dr_ = fr(f); g_ = BU.groups(dr_); X_ = [q for i, q in enumerate(lit(o, f)) if i not in sum(g_.values(), [])]; m_.append(round(TI.common(BU.outline(dr_, next(iter(g_.values()))), surface(X_)), 2) if len(g_) == 1 and len(X_) == 2 else 0)
+ok("la couleur du bras suit ses bords", min(m_) > .85, m_)
 # temps
 rng = np.random.default_rng(3); L = [np.cumsum(rng.normal(0, .05, (60, 2)), 0) + rng.uniform(-3, 3, 2) for _ in range(40)]; o = neuf(); pose(o, 1, L); pose(o, 25, [L[i] + (.4, .2) + rng.normal(0, .01, L[i].shape) for i in rng.permutation(40)])
 t0 = time.time(); r = T(o, 1, 25); t1 = time.time(); W.check(o); t2 = time.time(); print("TEMPS 40 traits, 23 dessins : %.2f s ; controle : %.3f s" % (t1 - t0, t2 - t1), r); ok("quarante traits retrouves", r[0] == 40, r)

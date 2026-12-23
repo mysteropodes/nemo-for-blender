@@ -13,7 +13,7 @@ def P(nom, f, cote=1):
         v = g.View(bpy.context); l = next(l for l in g.lines(bpy.context) if l.name == nom); q = next(q for q in g.points(l, S()) if abs(q[0] - f) < .1)
         return r.x + v.X(q[0]), r.y + v.Y(q[2 if cote > 0 else 1])
 def ppf():
-    with dope(): return T.x_of(G(D, "WINDOW"), 1) - T.x_of(G(D, "WINDOW"), 0)
+    with dope(): return (T.x_of(G(D, "WINDOW"), 100) - T.x_of(G(D, "WINDOW"), 0)) / 100       # sur 100 images : x_of est arrondi au pixel
 def op(nom, **k):
     with dope(): return getattr(bpy.ops.nemo_kit, nom)("EXEC_DEFAULT", True, **k)
 def seul(*N):
@@ -71,11 +71,11 @@ def mesure():
         t = time.perf_counter()
         for _i in range(5): bpy.ops.wm.redraw_timer(type="DRAW", iterations=1)
         R["d"] = (time.perf_counter() - t) / 5 * 1000
-    ok("600 cles : dessin", R["d"] < 60, f"{R['d']:.0f} ms")
+    vite("600 cles : dessin", R["d"] < 60, f"{R['d']:.0f} ms")
     S().ak_graph_kind = "SPEED"
     with dope():
         t = time.perf_counter(); bpy.ops.wm.redraw_timer(type="DRAW", iterations=1); d = (time.perf_counter() - t) * 1000
-    ok("600 cles : vitesse", d < 120, f"{d:.0f} ms"); S().ak_graph_kind = "VALUE"
+    vite("600 cles : vitesse", d < 120, f"{d:.0f} ms"); S().ak_graph_kind = "VALUE"
 def glisse():
     with dope():
         t = time.perf_counter(); fc = T.curves_for(O("C"), "location")[0]; r = ge.read(fc)

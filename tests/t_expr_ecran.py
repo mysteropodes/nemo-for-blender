@@ -44,5 +44,5 @@ def glisse():
 pas(lambda: (exprs.put(O("Carré"), "location", "value + [0, 60]"), T.pick(bpy.context, [O("Carré")])), *trois, lambda: R.update(y=O("Carré").ak_y, n=len(T.curves_for(O("Carré"), "location")[0].keyframe_points)), geste(glisse), *trois, lambda: ok("tirer un calque a expression", O("Carré").ak_y - R["y"] > 30 and len(T.curves_for(O("Carré"), "location")[0].keyframe_points) == R["n"] + 1, (R["y"], O("Carré").ak_y)), shot("tire"))
 # lecture
 def joue(): R["t"], R["f"] = time.time(), S().frame_current; op("screen.animation_play")
-pas(joue, *([rien] * 20), lambda: R.update(d=(S().frame_current - R["f"]) / (time.time() - R["t"])), lambda: op("screen.animation_play"), lambda: ok("lecture fluide", R["d"] > S().render.fps * .8, round(R["d"], 1)), lambda: ok("dessin sans erreur", not skin._error, skin._error))
+pas(joue, *([rien] * 20), lambda: R.update(d=(S().frame_current - R["f"]) / (time.time() - R["t"])), lambda: op("screen.animation_play"), lambda: vite("lecture fluide", R["d"] > S().render.fps * .8, round(R["d"], 1)), lambda: ok("dessin sans erreur", not skin._error, skin._error))
 deroule(Q)

@@ -504,8 +504,13 @@ class Edit:
         if kind == "effect":
             return [fx.title(o, i, k) for i, k, _on in st]
         n = int(effect) if effect.isdigit() else 0
-        k = next((k for c, (i, k, _on) in enumerate(st, 1) if c == n or effect.lower() in {x.lower() for x in fx.names(o, i, k)}), None)
-        return [q[1] for q in fx.FX[k][3]] if k else []
+        i, k = next(((i, k) for c, (i, k, _on) in enumerate(st, 1) if c == n or effect.lower() in {x.lower() for x in fx.names(o, i, k)}), (0, None))
+        if kind == "param":
+            return [q[1][0] for q in exprs.settings(o, i, k)] if k else []
+        if k == "object":                               # « shape » : la sorte de ce que rend l'effet, puis les noms rangés dedans
+            v = exprs.data(o.get(fx.prop(i, "objet"), ""))
+            return ["object", *(v if isinstance(v, dict) else ())]
+        return [{"string": "string", "array": "array", "matrix": "array", "layer": "layer", "menu": "prop", "integer": "prop"}.get(k, "prop array")] if k else []
 
     def look(self, force=False):
         """Cherche des propositions"""

@@ -23,9 +23,10 @@ def calque(k):
 def rendu(nom):
     r.filepath = OUT + "/" + nom + ".png"; t = time.time(); bpy.ops.render.render(write_still=True)
     i = bpy.data.images.load(r.filepath); p = np.empty(len(i.pixels), np.float32); i.pixels.foreach_get(p); bpy.data.images.remove(i); return p.reshape(-1, 4), time.time() - t
-VAL = {"trim": {"fin": 50}, "twirl": {"angle": 200}, "expo": {"expo": -2}, "stores": {"fin": 50}, "grain": {"quantite": 80}, "pin": {"hgx": 200, "hgy": 100}, "grille": {"l": 60, "h": 60}, "corner": {"rayon": 80}, "rope": {"gravite": 400}, "texte": {"t_y": 60}}
+VAL = {"trim": {"fin": 50}, "twirl": {"angle": 200}, "expo": {"expo": -2}, "stores": {"fin": 50}, "grain": {"quantite": 80}, "pin": {"hgx": 200, "hgy": 100}, "grille": {"l": 60, "h": 60}, "corner": {"rayon": 80}, "rope": {"gravite": 400}, "texte": {"t_y": 60},
+       "transfo": {"rot": 20, "skew": 30}, "gwipe": {"fin": 75}, "iris": {"rayon": 120}, "blocks": {"fin": 50}, "cards": {"fin": 50}, "luma": {"noir": 240}, "swap": {"c1": (.1, .5, .9, 1), "tol": 40}, "bend": {"force": 90}}
 # sans autre calque, sans mouvement ou sans réglage, ceux-ci ne doivent rien changer ; leurs effets sont mesurés dans t_effets2, t_traces, t_turn, t_texte, t_manques_lot
-NEUTRES = {"slider", "angle", "color", "check", "point", "layer", "follow", "boole", "disp", "echo", "poster", "curves", "chemin"}
+NEUTRES = {"slider", "angle", "color", "check", "point", "layer", "point3", "menu", "integer", "string", "array", "object", "matrix", "follow", "boole", "disp", "echo", "poster", "curves", "chemin"}
 noms = []
 for k in ("TEXT", "ELLIPSE", "IMG"):
     efface(); calque(k); ref, _ = rendu(f"{k}_0"); noms.append(f"{k}_0")
@@ -47,7 +48,7 @@ for k in ("TEXT", "ELLIPSE", "IMG"):
                 if q[0] in v: fx.set_param(o, 1, q, v[q[0]])
                 if kind == "stroke" and q[0] == "fin" and k == "ELLIPSE": fx.set_param(o, 1, q, 70)
             bpy.context.view_layer.update(); p, t = rendu(f"{k}_{kind}"); noms.append(f"{k}_{kind}")
-            d = float(np.abs(p - ref).mean()); ok(f"{label} sur {k} : rien sans réglage", d < 5e-5, d) if kind in NEUTRES else ok(f"{label} sur {k} : un rond n'a rien à montrer", d < 1e-4, d) if k == "ELLIPSE" and kind in ("twirl", "corner") else ok(f"{label} sur {k}", d > (.0001 if kind in ('shadow', 'rope') else .0005 if kind == 'grille' else .0008) and t < 12, (round(d, 5), round(t, 1)))
+            d = float(np.abs(p - ref).mean()); ok(f"{label} sur {k} : rien sans réglage", d < 5e-5, d) if kind in NEUTRES else ok(f"{label} sur {k} : un rond n'a rien à montrer", d < 1e-4, d) if k == "ELLIPSE" and kind in ("twirl", "corner", "mirror", "kaleido") else ok(f"{label} sur {k}", d > (.0001 if kind in ('shadow', 'rope') else .0005 if kind == 'grille' else .0008) and t < 12, (round(d, 5), round(t, 1)))
             i = fx.stack(o)[0][0]; bpy.ops.nemo_kit.fx_edit(do="REMOVE", i=i)
             if kind in ("shadow", "hue", "blur", "turb", "vignette"):
                 p, _ = rendu("retour"); ok(f"  {label} retire : image d'origine", float(np.abs(p - ref).max()) < .02 or float(np.abs(p - ref).mean()) < 1e-4, float(np.abs(p - ref).mean()))

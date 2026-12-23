@@ -82,7 +82,9 @@ def lit(*L):
     out = []
     for f in L: out += [w, w, sonde, f]
     return out
-deroule([esc, prep, w, w, *lit(barre, note("base")), shot("a"),
+def rouge(): sonde(); return r("rouge")[0] - r("rouge")[1] > .3
+deroule([esc, prep, w, w, quand(rouge, 2, 60),      # sans carte graphique, la matière met plusieurs secondes à se préparer : la première lecture donnait le gris du fond
+ *lit(barre, note("base")), shot("a"),
  zoom("100"), w, w, ok_zoom(100), zoom("50"), w, w, ok_zoom(50), zoom("FIT"), w, w,
  lambda: V("channel", "R"), *lit(ch("rouge", 0)), lambda: V("channel", "G"), *lit(ch("verte", 1)), lambda: V("channel", "B"), *lit(ch("bleue", 2)), lambda: V("channel", "A"), w, *lit(alpha), lambda: V("channel", "RGB"),
  lambda: V("alpha"), w, *lit(damier), shot("b"), lambda: V("alpha"), w, w,

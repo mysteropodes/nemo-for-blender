@@ -3,6 +3,9 @@ import os, sys, glob, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 from bl_ext.user_default.nemo_kit import footage, remap, sound, layers
 D = os.environ["S"] + "/ech/"; C = bpy.context
+def webp_lu():
+    from bl_ext.user_default.nemo_kit import machine; import subprocess
+    return subprocess.run([machine.ffmpeg(), "-nostdin", "-v", "error", "-i", D + "anime.webp", "-f", "null", "-"], capture_output=True).returncode == 0
 def un(f, **k):
     for o in list(bpy.data.objects): 
         if o.type != "CAMERA": bpy.data.objects.remove(o)
@@ -19,6 +22,7 @@ for f in sorted(os.listdir(D)):
     if f.startswith("son."):
         o, r = un(f); d = (o.ak_sortie - o.ak_entree + 1) if o else 0; ok("son " + e, o is not None and "ak_son" in o and abs(d - 48) <= 3, r if o is None else d); continue
     o, r = un(f)
+    if o is None and f == "anime.webp" and not webp_lu(): print("INFO ffmpeg trop ancien pour les WebP animés : refus attendu"); continue
     if o is None: ok(f, False, r); continue
     if f == "fixe.pdf": continue
     if f.startswith("fixe"):

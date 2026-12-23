@@ -121,7 +121,7 @@ def fit(context):
 
 
 # le compositeur de la vue travaille à plat sur l'écran : dans une vue tournée, ces effets-là partiraient dans une mauvaise direction
-FLAT_FX = {"dblur", "rblur", "mosaic", "vignette", "aberration"}
+FLAT_FX = {"dblur", "rblur", "mosaic", "vignette", "aberration", "transfo", "mirror", "polar", "kaleido", "rramp", "sweep", "flare", "bolt", "rays"}
 HIDDEN = "ak_effets_vue"                                # sur l'écran : le réglage de Blender à remettre une fois la vue droite
 
 

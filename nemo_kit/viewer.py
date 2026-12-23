@@ -13,7 +13,7 @@ from .units import T, in_comp
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
 RES = (("AUTO", "Automatique"), ("1", "Pleine"), ("2", "Demi"), ("4", "Quart"), ("8", "Un huitième"))
-GUIDES = (("safe", "Zones de sécurité titre et action"), ("thirds", "Tiers"), ("center", "Centre"), ("grid", "Grille de 100 pixels"))
+GUIDES = (("safe", "Zones de sécurité titre et action"), ("thirds", "Tiers"), ("center", "Centre"), ("grid", "Grille"))
 _shader, _handle, _shot, _take, _last, _busy, _off = None, None, None, False, None, False, {}
 
 
@@ -25,7 +25,7 @@ def _get():
         s.smooth("VEC2", "at")
         i.push_constant("MAT4", "ModelViewProjectionMatrix")
         i.push_constant("VEC4", "rect")
-        i.push_constant("VEC4", "opt")                  # couche, gain, damier
+        i.push_constant("VEC4", "opt")                  # couche, gain, damier, filtre de la barre flottante (flybar.py)
         i.push_constant("FLOAT", "cell")
         i.sampler(0, "FLOAT_2D", "img")
         i.vertex_in(0, "VEC2", "pos")
@@ -46,6 +46,11 @@ def _get():
             }
             k = pow(pow(max(k, vec3(0.0)), vec3(2.2)) * opt.y, vec3(1.0 / 2.2));
             if (m > 0) k = vec3(m == 1 ? k.r : m == 2 ? k.g : k.b);
+            int q = int(opt.w + 0.5);
+            float g = dot(k, vec3(0.2126, 0.7152, 0.0722));
+            if (q == 1) k = vec3(g);
+            if (q == 2) k = clamp((mix(vec3(g), k, 1.1) - 0.5) * 1.6 + 0.5, 0.0, 1.0);
+            if (q == 3) k *= 0.55;
             fragColor = vec4(lin(k), 1.0); }""")
         _shader = gpu.shader.create_from_info(i)
     return _shader
@@ -80,7 +85,7 @@ def window(context):
 def _picture(c, keep=False):
     """La compo recalculée à part, avec sa transparence : la vue ne laisse lire que sa surcouche"""
     reg, v = c.region, c.space_data
-    size, r3 = (reg.width, reg.height), v.region_3d
+    size, r3, back = (reg.width, reg.height), v.region_3d, gpu.state.active_framebuffer_get()
     if keep or _off.get("size") != size:
         off = gpu.types.GPUOffScreen(*size, format="RGBA16F")
         if not keep:
@@ -89,6 +94,8 @@ def _picture(c, keep=False):
     from . import fusion
     with fusion.offscreen(c.scene, c.view_layer, reg, v):
         off.draw_view3d(c.scene, c.view_layer, v, reg, r3.view_matrix, r3.window_matrix, do_color_management=True, draw_background=False)
+    if gpu.state.active_framebuffer_get() != back:      # le premier calcul fait perdre la vue en cours, grille et barre avec : on la redessine aussitôt
+        bpy.app.timers.register(lambda a=c.area: _bar(a, "WINDOW"), first_interval=0)
     return off
 
 
@@ -122,11 +129,11 @@ def _paint(tex, seen, f, opt):
     b.draw(sh)
 
 
-def _bar(a):
-    """Redessine la barre du viewer. Un minuteur ne doit rendre que None ; la zone a pu être fermée entre-temps"""
+def _bar(a, kind="TOOL_HEADER"):
+    """Redessine la barre du viewer, ou la vue. Un minuteur ne doit rendre que None ; la zone a pu être fermée entre-temps"""
     try:
         for r in a.regions:
-            if r.type == "TOOL_HEADER":
+            if r.type == kind:
                 r.tag_redraw()
     except ReferenceError:
         pass
@@ -155,12 +162,12 @@ def _draw():
             _take = False
             _shot = _picture(c, True), _seen(f, turn, size)
         ch = [q[0] for q in CHANNELS].index(s.ak_channel)
-        opt = [ch, 2 ** s.ak_exposure, float(s.ak_alpha), 0]
+        opt = [ch, 2 ** s.ak_exposure, float(s.ak_alpha), ("NONE", "GRAY", "HARD", "DARK").index(s.ak_flot.look) if s.ak_2d else 0]
         old = s.ak_see_shot and _shot
-        pic = _shot if old else (_picture(c), _seen(f, turn, size)) if ch or s.ak_exposure or s.ak_alpha else None
+        pic = _shot if old else (_picture(c), _seen(f, turn, size)) if ch or s.ak_exposure or s.ak_alpha or opt[3] else None
         with turn.draw():
             if pic:
-                _paint(pic[0].texture_color, pic[1], f, opt[:2] + [0 if old else opt[2], 0])
+                _paint(pic[0].texture_color, pic[1], f, opt[:2] + [0 if old else opt[2], opt[3]])
             elif floor(c.space_data) and s.camera.data.type == "ORTHO":
                 _flat_floor(c, f, box, turn)
             if s.ak_grid:
@@ -193,14 +200,15 @@ def floor(sp, v=None):
     return o.show_floor and o.show_overlays
 
 
-def _grid(s, f, box, turn, k):
-    """La grille de 100 pixels ; k : taille d'un carreau à l'écran"""
+def _grid(s, f, box, turn, z):
+    """La grille de la compo, de 100 pixels au départ ; z : zoom en %"""
     from .gfx import Pen
-    p = Pen()
+    p, step = Pen(), s.ak_flot.step
+    k = z * step / 100
     if k > 4:
-        for i in range(1, int(s.render.resolution_x / 100) + 1):
+        for i in range(1, int(s.render.resolution_x / step) + 1):
             turn.bar(p, f[0] + i * k, box[1], f[0] + i * k + 1, box[3], (.4, .6, 1, .35))
-        for i in range(1, int(s.render.resolution_y / 100) + 1):
+        for i in range(1, int(s.render.resolution_y / step) + 1):
             turn.bar(p, box[0], f[3] - i * k, box[2], f[3] - i * k + 1, (.4, .6, 1, .35))
     p.flush()
 

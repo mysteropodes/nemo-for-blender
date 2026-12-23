@@ -14,4 +14,11 @@ def rendu(nom, frame=1):
     return lambda x, y: tuple(round(v * 255) for v in p[(y * w + x) * 4:(y * w + x) * 4 + 4])
 def ok(nom, cond, info=""):
     print("RESULTAT", "ok " if cond else "ECHEC", nom, info, flush=True)
+def vite(nom, cond, info=""):
+    """Une mesure de temps : sans carte graphique (machines de GitHub), un dépassement ne dit rien du kit. Il se compte à part"""
+    import gpu
+    try: lent = any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
+    except Exception: lent = bool(os.environ.get("CI"))
+    if not cond and lent: print("A PART", nom, "| trop lent ici, sans carte graphique :", info, flush=True)
+    else: ok(nom, cond, info)
 def proche(a, b, t=3): return all(abs(x - y) <= t for x, y in zip(a, b))

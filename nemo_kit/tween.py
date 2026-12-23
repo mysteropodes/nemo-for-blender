@@ -155,8 +155,9 @@ def ease_of(q):
 
 def compute(o, k, e, q, mid=None, ready=None):
     anim2d.drop(o, mid if mid is not None else next((m for a, _b, m in spans(o)[0] if a == k), []))
-    done = inbetween.fill(o, k, e, max(1, q["step"]), ease_of(q), q["arc"], seal, around(o, k, e) if is_flow(q) else None, crc, ready)
-    bucket.intervals(bpy.context, o, k, [f for f, v in anim2d.keys(o).items() if v == "TWEEN" and k < f < e], seal)
+    held = {}
+    done = inbetween.fill(o, k, e, max(1, q["step"]), ease_of(q), q["arc"], seal, around(o, k, e) if is_flow(q) else None, crc, ready, held)
+    bucket.intervals(bpy.context, o, k, [f for f, v in anim2d.keys(o).items() if v == "TWEEN" and k < f < e], seal, held)
     q["sig"] = mark(o, k, e, q)
     write(o, k, q)
     anim2d.touch(o)

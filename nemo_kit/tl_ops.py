@@ -440,7 +440,8 @@ class AK_OT_layer_rename(_Keyed, bpy.types.Operator):
         o = context.view_layer.objects.active
         if o is None:
             return {"CANCELLED"}
-        self.new_name = o.name
+        from .comp_layer import title
+        self.new_name = title(o)
         return context.window_manager.invoke_props_dialog(self, width=280)
 
     def draw(self, context):
@@ -448,8 +449,9 @@ class AK_OT_layer_rename(_Keyed, bpy.types.Operator):
         self.layout.prop(self, "new_name", text="")
 
     def execute(self, context):
+        from .comp_layer import title
         o, s = context.view_layer.objects.active, self.new_name.strip()
-        if o is None or not s:
+        if o is None or not s or s == title(o):
             return {"CANCELLED"}
         o.name = s
         T().redraw()
@@ -799,7 +801,7 @@ HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("Page préc. 
         ("Clés", (("F9", "Lissage de vitesse"), ("Maj+F9", "Lissage à l'approche"), ("{cmd}+Maj+F9", "Lissage à l'éloignement"), ("{cmd}+Maj+K", "Vitesse d'image clé"), ("{cmd}+Alt+K", "Menu des images clés"),
                   ("{cmd}+Alt+H", "Maintien"), ("Alt+Maj+P S R T", "Poser une clé"), ("Alt+flèches", "Décaler les clés d'une image, de dix avec Maj"))),
         ("Souris sur les barres", (("Glisser une clé", "La déplacer, avec Maj : aimanter"), ("Alt+glisser une clé", "Étirer les clés choisies"), ("{cmd}+clic sur une clé", "Linéaire ou automatique"),
-                                   ("Bord d'une barre", "Point d'entrée ou de sortie : clic pour le choisir, Maj pour en ajouter"), ("Glisser dans le vide", "Rectangle de sélection"), ("Double-clic sur une barre", "Ouvrir le dossier ou le texte"))),
+                                   ("Bord d'une barre", "Point d'entrée ou de sortie : clic pour le choisir, Maj pour en ajouter"), ("Glisser dans le vide", "Rectangle de sélection"), ("Double-clic sur une barre", "Ouvrir le dossier, la compo ou le texte"), ("Compo dans une compo", "La tirer du panneau Projet jusqu'ici. Son triangle la déplie, un double-clic l'ouvre"))),
         ("Souris en haut", (("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))))
 
 

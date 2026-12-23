@@ -5,7 +5,7 @@ from bpy.props import BoolProperty, EnumProperty, StringProperty
 from . import tl_appui, tl_defile
 from .units import T, in_comp
 
-inner = lambda o: "ak_ctl" in o or "ak_dessous" in o       # objets de travail d'un dossier (voir precomp.py), jamais dans la liste
+inner = lambda o: "ak_ctl" in o or "ak_dessous" in o or "ak_cadre" in o       # objets de travail d'un dossier (voir precomp.py), jamais dans la liste
 drop = None                                            # pendant un glissé : (y du trait, retrait, bande du dossier visé ou None)
 
 
@@ -151,6 +151,9 @@ def _take(nodes, items):
 
 def put(scene, items, dest=None, anchor=None, after=False):
     """Range des calques ou des dossiers dans `dest` (la racine pour None), avant ou après `anchor` (à la fin pour None)"""
+    from .comp_layer import refused
+    if refused(scene, items, dest):                     # une compo ne se range pas dans elle-même
+        return
     nodes = tree(scene)
     line = branch(nodes, dest)
     i = next((k + after for k, n in enumerate(line) if n[1] == anchor), len(line))
@@ -215,7 +218,10 @@ def new(context, objs, name="Dossier"):
 
 
 def ungroup(scene, c):
-    from .precomp import drop_ctl
+    from .precomp import ctl, drop_ctl
+    if "ak_cp" in (ctl(c) or ()):                       # une compo posée devient d'abord un dossier ordinaire
+        from .comp_layer import free
+        free(scene, ctl(c))
     drop_ctl(scene, c)
     nodes = tree(scene)
     up = parents(nodes).get(c)
@@ -366,12 +372,14 @@ class AK_OT_folder_rename(bpy.types.Operator):
         c = chosen(context)
         if c is None:
             return {"CANCELLED"}
-        self.name = self.old = c.name
+        from .comp_layer import title
+        self.old, self.name = c.name, title(c)
         return context.window_manager.invoke_props_dialog(self)
 
     def execute(self, context):
         c = bpy.data.collections.get(self.old)
-        if c is None or not self.name.strip():
+        from .comp_layer import title
+        if c is None or not self.name.strip() or self.name.strip() == title(c):
             return {"CANCELLED"}
         c.name = self.name.strip()
         self.old = c.name
@@ -426,6 +434,9 @@ def target(context, my, items):
         return (None, None, False, B[-1][1], 0, None) if my < B[-1][1] else (None, next(b[2] for b in B if up[b[2]] is None), False, B[0][0], 0, None)
     y1, y0, o = hit
     if any(is_dir(i) and (o == i or i in _ups(o, up)) for i in items):       # un dossier ne se range pas dans lui-même
+        return None
+    from .comp_layer import refused
+    if refused(context.scene, items, o if is_dir(o) else up[o]):
         return None
     depth = len(_ups(o, up))
     if is_dir(o):
@@ -544,7 +555,12 @@ class AK_MT_folder(bpy.types.Menu):
         if c is None:
             l.label(text="Aucun dossier choisi")
             return
-        l.operator("nemo_kit.folder", text="Ouvrir seul").do = "ENTER"
+        from .comp_layer import shown
+        from .comp_ui import in_menu as as_comp
+        if not shown(c):
+            l.operator("nemo_kit.folder", text="Ouvrir seul").do = "ENTER"
+        as_comp(l, context, c)
+        l.separator()
         l.operator("nemo_kit.folder_rename", text="Renommer…")
         l.operator("nemo_kit.folder", text="Replier" if c.ak_ouvert else "Déplier").do = "OPEN"
         l.prop_menu_enum(c, "color_tag", text="Étiquette")
@@ -561,8 +577,9 @@ class AK_MT_folder(bpy.types.Menu):
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do
         l.operator("nemo_kit.duplicate", text="Dupliquer")
-        l.operator("nemo_kit.folder", text="Dégrouper le dossier").do = "UNGROUP"
-        l.operator("nemo_kit.folder", text="Supprimer le dossier et ses calques").do = "DELETE"
+        if not shown(c):
+            l.operator("nemo_kit.folder", text="Dégrouper le dossier").do = "UNGROUP"
+        l.operator("nemo_kit.folder", text="Supprimer le calque" if shown(c) else "Supprimer le dossier et ses calques").do = "DELETE"
 
 
 class AK_MT_into(bpy.types.Menu):

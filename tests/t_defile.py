@@ -21,7 +21,7 @@ def bande(nom, scroll, controle=True):
         for r in ("WINDOW", "CHANNELS"):
             g = G("DOPESHEET_EDITOR", r); y0 = T.marker_band(g)[0] + 2; out[r] = a[int((g.y + y0) * k):int((g.y + g.height) * k), int(g.x * k) + 2:int((g.x + g.width) * k) - 2]
         if nom not in REF: REF[nom] = out; return
-        for r, q in out.items(): d = np.abs(q - REF[nom][r]).max(2) > .04; ok(f"{nom}, défilé de {scroll} : en-tête intact ({r})", d.sum() < 6, (int(d.sum()), "pixels", np.argwhere(d.any(1)).ravel()[[0, -1]].tolist() if d.any() else ""))
+        for r, q in out.items(): d = np.abs(q - REF[nom][r]).max(2) > .04; ok(f"{nom}, défilé de {scroll} : en-tête intact ({r})", d.sum() < 6, (int(d.sum()), "pixels", [np.argwhere(d.any(k)).ravel()[[0, -1]].tolist() for k in (1, 0)] if d.any() else "", q[d][:3].round(2).tolist(), REF[nom][r][d][:3].round(2).tolist()))
     return [pose, rien, rien, lit]
 def menu():
     """clic droit dans l'en-tête, au-dessus d'une ligne cachée"""

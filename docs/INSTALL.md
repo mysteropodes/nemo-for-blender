@@ -4,7 +4,7 @@
 
 No experience with Blender needed. Do the steps in order.
 
-> **Version 0.7.0 is for Macs with Apple silicon.** The Windows and Linux versions are being tested. What this page says about them is ready for their release.
+> **Version 0.8.0 is for Macs with Apple silicon and Windows.** The same file works on both. Linux is being tested and comes next.
 
 > **Already use Blender?** Your own workspaces and projects stay. You can [go back](#uninstall-and-get-the-old-blender-back).
 
@@ -18,14 +18,14 @@ No experience with Blender needed. Do the steps in order.
 
 | File | Where |
 |---|---|
-| `nemo_kit-0.7.0-mac.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.8.0-mac-windows.zip` | the [Releases page](../../../releases) of this repository |
 | Kease for Blender (optional) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Do not unzip** the add-on files. On a Mac, Safari may unzip them by itself: turn off *Safari › Settings › General › Open "safe" files after downloading*, and download again.
 
 ## 3. Install Nemo Kit
 
-1. Open Blender, and drag `nemo_kit-0.7.0-mac.zip` from the Finder (or the Explorer) onto the Blender window.
+1. Open Blender, and drag `nemo_kit-0.8.0-mac-windows.zip` from the Finder (or the Explorer) onto the Blender window.
 2. A small window opens. Keep **User Default** and **Enable Add-on** as they are, and click **OK**.
 
 ![Dropping the zip on Blender](media/install-02-drop-zip.png)
@@ -101,7 +101,7 @@ To remove everything, follow this order:
 
 A project you save with Nemo Kit opens in plain Blender, on a computer that does not have it. Layers, keys, folders, effects, expressions and animated texts play and render the same.
 
-- **Blending modes and adjustment layers show in the render, not in the view.** In the view, a blended layer looks normal, and an adjustment layer that sits below another layer or in a folder has no effect. In a comp that uses either, a layer added without Nemo Kit does not appear in the render.
+- **Blending modes look close in the view, and exact in the render.** To have them exact in the view too, allow the file to run its scripts when Blender asks (**Allow Execution**). Only do so for a project you trust.
 - **Save the project normally before you hand it over.** Blender's automatic backups do not hold all of this.
 - Without Nemo Kit, expressions and animated texts are frozen as they were when you saved: they play, but they cannot be edited.
 - A text layer that shows more than 1,500 different texts keeps only the one shown when you saved.

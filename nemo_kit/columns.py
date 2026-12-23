@@ -9,12 +9,13 @@ from .style import ACCENT_HI, DIM, FAINT, rgb
 from .units import T
 
 FILE = "colonnes.json"
-OUT = "Out" if langue.EN else "Sortie"                  # ailleurs, « Sortie » est celle du rendu
-COLS = [("NUM", "Numéro"), ("LABEL", "Étiquette"), ("OPTIONS", "Options fx, flou, 3D"), ("MODE", "Mode"), ("MATTE", "Cache"), ("PARENT", "Parent et lien"),
-        ("IN", "Entrée"), ("OUT", OUT), ("DUR", "Durée"), ("STRETCH", "Étirement")]
-TITLE = {"IN": "Entrée", "OUT": OUT, "DUR": "Durée", "STRETCH": "Étirement"}
+IN, OUT = ("In", "Out") if langue.EN else ("Entrée", "Sortie")      # ailleurs, « Entrée » est la touche et « Sortie » celle du rendu
+COLS = [("NUM", "Numéro"), ("LABEL", "Étiquette"), ("SHY", "Timide"), ("OPTIONS", "Options fx, flou, 3D"), ("MODE", "Mode"), ("MATTE", "Cache"), ("PARENT", "Parent et lien"),
+        ("IN", IN), ("OUT", OUT), ("DUR", "Durée"), ("STRETCH", "Étirement")]
+TITLE = {"IN": IN, "OUT": OUT, "DUR": "Durée", "STRETCH": "Étirement"}
 TIMES = tuple(TITLE)
 PANES = (("OPTIONS",), ("MODE", "MATTE"), TIMES)        # les trois volets d'After, et leurs boutons en bas à gauche
+SHY = 18                                                # largeur de la colonne du fantôme
 WIDE = 60                                               # largeur d'une colonne de temps
 AWAY = -1000                                            # place d'une colonne masquée : hors de la liste, rien ne s'y dessine ni ne s'y clique
 hidden = set(TIMES)
@@ -57,13 +58,16 @@ def cols(region):
     if modes and on("OPTIONS"):
         out.update(fx=left - u(51), blur=left - u(32), cube=left - u(13))
         left -= u(62)
+    if modes and on("SHY") and left - u(SHY) >= least:  # il ne prend de place qu'au nom
+        out["shy"] = left - u(SHY / 2)
+        left -= u(SHY)
     out["name"] = left
     return out
 
 
 def lacks(c, k):
     """Colonne cochée, mais la liste est trop étroite pour elle"""
-    return k not in hidden and {"OPTIONS": "fx", "MODE": "mode", "MATTE": "matte"}.get(k, k) not in c and k not in ("NUM", "LABEL", "PARENT") or k == "PARENT" and k not in hidden and c["parent"] > c["end"]
+    return k not in hidden and {"SHY": "shy", "OPTIONS": "fx", "MODE": "mode", "MATTE": "matte"}.get(k, k) not in c and k not in ("NUM", "LABEL", "PARENT") or k == "PARENT" and k not in hidden and c["parent"] > c["end"]
 
 
 def at(region, mx):
@@ -80,6 +84,8 @@ def at(region, mx):
         return "MODE"
     if "fx" in c and c["fx"] - u(11) <= mx < c["cube"] + u(13):
         return "OPTIONS"
+    if "shy" in c and abs(mx - c["shy"]) <= u(SHY / 2):
+        return "SHY"
     if abs(mx - u(skin.LABEL)) <= u(8):
         return "LABEL"
     return "NUM" if "NUM" not in hidden and u(skin.NUM - 5) <= mx < u(skin.TYPE - 8) else ""

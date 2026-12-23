@@ -25,7 +25,7 @@ def adresses():
     v = F.versions(); d = fiche("BUG", "Clé & courbe #1", "Étape 1", "Étape 2 : 50 % + ?", steps=False); q = lis(F.address(d))
     ok("web bug : modele et champs du depot", q == {"template": "bug.yml", "title": "Clé & courbe #1", "steps": "Étape 1\nÉtape 2 : 50 % + ?", "versions": v}, q)
     ok("versions", all(x in v for x in ("Nemo Kit " + updates.mine(), "Blender " + bpy.app.version_string)), v)
-    perso = [os.path.basename(os.path.expanduser("~")), os.uname().nodename.split(".")[0], "/"]
+    perso = [os.path.basename(os.path.expanduser("~")), __import__("platform").node().split(".")[0], "/"]
     ok("versions : ni nom, ni dossier, ni machine", not any(p.lower() in v.lower() for p in perso if p))
     q = lis(F.address(fiche("IDEA", "Duplicateur", "Comme After"))); ok("web idee", q == {"template": "feature.yml", "title": "Duplicateur", "need": "Comme After"}, q)
     q = lis(F.address(fiche("OTHER", "Bravo", "Top"))); ok("web avis", "template" not in q and q["body"].startswith("Top") and v in q["body"])
@@ -78,7 +78,7 @@ def hors():
 def esc(): ev(5, 5, "ESC", "PRESS"); ev(5, 5, "ESC", "RELEASE")
 def ouvre(): F._open()
 def centre(): ev(900, 700)
-def fin(): bpy.ops.wm.quit_blender()
+def fin(): print("FIN", flush=True); bpy.ops.wm.quit_blender()
 PAS = [rien, rien, adresses, centre, rien, ouvre, rien, rien, shot("panneau"), rouge, rien, rien, rien, rien, rien, rien, shot("enregistre"), forme, rien, bouge, rien, image, rien, cle, rien, geste, rien, rien, outil, rien, rate, rien, annule, centre, rien, voir, fini, rien, rien, rien, rien,
        shot("actions"), esc, centre, rien, envoie, rien, rien, rien, shot("merci"), arrive, esc, centre, rien, refus, rien, rien, rien, shot("refus"), garde, esc, hors, centre, rien, ouvre, rien, rien, rien, shot("horsligne"), esc, fin]
 def boucle():

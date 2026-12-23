@@ -2,7 +2,7 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import bench, comp, exprs, folder_time, fx, mattes, multiparent, names, remap, tc, traj, units
+from . import bench, comp, comp_layer, exprs, folder_time, fx, mattes, multiparent, names, remap, tc, traj, units
 from mathutils import Matrix
 from .comp import PX
 from .units import T, in_comp
@@ -29,6 +29,8 @@ def curves(s):
     """Toutes les courbes qui servent à cette compo : calques, tracés, matières, réglages de la scène"""
     seen, out = set(), []
     for o in s.objects:
+        if o and "ak_cp_de" in o:                       # le contenu d'une compo posée a ses clés dans la sienne
+            continue
         for x in (o, o.data, *[m.material for m in o.material_slots], *[m.material.node_tree for m in o.material_slots if m.material]) if o else ():
             if x and x not in seen and x.animation_data and x.animation_data.action:
                 seen.add(x)
@@ -47,11 +49,13 @@ def set_fps(s, fps):
     remap.scale(curves(s), a, k)
     at = lambda f: round(a + (f - a) * k)
     for o in s.objects:
+        if "ak_cp_de" in o:
+            continue
         if o.ak_duree:
             T().set_span(o, at(o.ak_entree), max(at(o.ak_entree), at(o.ak_sortie + 1) - 1))
         if "ak_start" in o:
             o["ak_start"] = a + (o["ak_start"] - a) * k
-    for g in {o.data for o in s.objects if o.type == "GREASEPENCIL"}:       # les dessins 2D changent d'image
+    for g in {o.data for o in s.objects if o.type == "GREASEPENCIL" and "ak_cp_de" not in o}:       # les dessins 2D changent d'image
         for lay in g.layers:
             F, seen = sorted((f.frame_number for f in lay.frames), reverse=k > 1), set()
             for f in F:
@@ -155,6 +159,8 @@ def twin(context, s):
         if same:
             copies[o] = same[0]
     multiparent.moved_in(copies)
+    for c in fresh:                                     # les compos posées dans la copie montrent toujours la leur
+        comp_layer.fresh(c)
     own = {}
     for c in fresh:                                     # chaque compo a ses propres couleurs
         for m in c.material_slots:
