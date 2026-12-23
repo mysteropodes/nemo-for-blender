@@ -1,7 +1,7 @@
 """Points d'entrée et de sortie : les choisir un par un, à plusieurs, au rectangle, et les tirer ensemble."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import folders, precomp, tl_bords, tlinks
+from bl_ext.user_default.nemo_kit import folders, folders_ops, precomp, tl_bords, tlinks
 Q = []; pas = lambda *F: Q.extend(F)
 L = ("Rectangle", "Ellipse", "Texte")
 P = lambda n: T.span_of(O(n), S())
@@ -71,7 +71,7 @@ def range_():
     with vue(): folders.new(bpy.context, [O("Rectangle"), O("Ellipse")])
     k = O("Dossier 1"); T.give_span(k, S()); T.set_span(k, 30, 120)
 def YD():
-    with bpy.context.temp_override(window=W(), area=A("DOPESHEET_EDITOR"), region=G("DOPESHEET_EDITOR", "WINDOW")): return next((b[0] + b[1]) / 2 for b in folders.blocks(bpy.context) if b[2].name == "Dossier 1") + G("DOPESHEET_EDITOR", "WINDOW").y
+    with bpy.context.temp_override(window=W(), area=A("DOPESHEET_EDITOR"), region=G("DOPESHEET_EDITOR", "WINDOW")): return next((b[0] + b[1]) / 2 for b in folders_ops.blocks(bpy.context) if b[2].name == "Dossier 1") + G("DOPESHEET_EDITOR", "WINDOW").y
 pas(range_, rien, rien, rien, lambda: clic(B("Dossier 1", "out"), YD()), rien, rien, v("la barre d'un dossier a ses points", lambda: pris() == {("Dossier 1", "out")}), shot("bords_dossier"),
     geste(lambda: tire(B("Dossier 1", "out"), YD(), D(-10))), rien, v("tirer le point du dossier le raccourcit, lui seul", lambda: P("Dossier 1") == (30, 110) and spans()[:2] == DEP[:2], lambda: (P("Dossier 1"), spans())))
 # barres courtes

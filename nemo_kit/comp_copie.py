@@ -1,7 +1,7 @@
 """Compo posée dans une autre : copier ses calques vers l'origine, ou de l'origine vers le reflet"""
 import bpy
 from mathutils import Matrix
-from . import curves, folders, multiparent, paint, precomp, precomp_opacite, temps_contenu
+from . import anchor, curves, folders, multiparent, paint, precomp, precomp_opacite, temps_contenu
 from .comp_cadre import ensure_frame
 from .comp_empreinte import OWN, _moving, _write, sign
 from .comp_lien import COMP, CROP, FRAME, KNOWN, LINKS, OF, PLAN, every, scan, source, title
@@ -231,3 +231,21 @@ def _alive_objects(nodes):
         if n[0] == "COLL":
             out += _alive_objects(n[2])
     return out
+
+
+def loose(scene, twin):
+    """Collé dans une autre compo : on oublie parents, caches et liens restés dans la première, sans bouger"""
+    here = set(scene.objects)
+    kids = [o for o in twin.values() if isinstance(o, bpy.types.Object)]
+    for o in kids:
+        if multiparent.loose(o, here):
+            pass
+        elif o.parent and o.parent not in here:
+            w = anchor.mat(o)
+            o.parent = None
+            o.matrix_world = w
+        for i in reversed([i for i, q in enumerate(o.ak_mattes) if (q.obj and q.obj not in here) or (q.coll and q.coll not in scene.collection.children_recursive)]):
+            o.ak_mattes.remove(i)
+        for l in (o.ak_tl_in, o.ak_tl_out):
+            if l.obj and l.obj not in here:
+                l.obj = None

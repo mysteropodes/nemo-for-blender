@@ -197,9 +197,9 @@ def build(scene, apart=None):
         for a in w.screen.areas:
             if a.type == "VIEW_3D" and w.scene == scene:
                 a.spaces.active.shading.use_compositor = "CAMERA"
-                from . import canvas
-                w.screen.pop(canvas.HIDDEN, None)
-                canvas.settle(a, scene)
+                from . import vue_tournee
+                w.screen.pop(vue_tournee.HIDDEN, None)
+                vue_tournee.settle(a, scene)
     return True
 
 

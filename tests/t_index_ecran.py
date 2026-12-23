@@ -1,6 +1,7 @@
 """Animer l'ordre des calques, dans la vraie fenêtre : clic droit sur le numéro, ligne Index, clés, lecture"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import index, index_ui, folders, precomp, layers
 C = bpy.context; N = bpy.ops.nemo_kit; X = {}
 def scene():
@@ -14,7 +15,7 @@ def scene():
         c = folders.new(C, [O("Planète"), O("Anneau")], "Saturne"); c.ak_ouvert = True
         o = O("Lune"); [(setattr(o.location, "x", x), o.keyframe_insert("location", frame=f)) for f, x in ((0, -5), (50, 5), (99, -5))]
         layers.sync_stack(S()); S().frame_set(0); T.pick(C, [O("Lune")])
-def droit(): x, y = ligne("Lune"); X["m"] = (x + T.px(skin.NUM + 5), y); clic(*X["m"], "RIGHTMOUSE")
+def droit(): x, y = ligne("Lune"); X["m"] = (x + T.px(tl_places.NUM + 5), y); clic(*X["m"], "RIGHTMOUSE")
 def menu_vu(): shot("menu")()
 def anim(): ev(X["m"][0] + 30, X["m"][1] - 12); esc()
 def ajoute():
@@ -29,9 +30,9 @@ def fin1():
     ok("une ligne Index sous le calque et sous le dossier", sum(q[1] == index.PATH for q in subs) == 2, [q[1] for q in subs])
 def losange(): S().frame_set(20); X["n"] = len(index.curve(O("Lune")).keyframe_points); col("Lune", skin.K_KEY, index.PATH)
 def losange2(): q = index.curve(O("Lune")).keyframe_points; ok("le losange ajoute une clé maintenue", len(q) == X["n"] + 1 and all(k.interpolation == "CONSTANT" for k in q), len(q)); shot("timeline")()
-def tirer(): x, y = ligne("Lune", index.PATH); return tire(x + T.px(skin.VALUE + 3), y, -T.px(60))
+def tirer(): x, y = ligne("Lune", index.PATH); return tire(x + T.px(tl_places.VALUE + 3), y, -T.px(60))
 def tire_vu(): ok("tirer la valeur vers la gauche fait monter le calque", O("Lune")[index.KEY] < 4, O("Lune")[index.KEY]); X["v"] = O("Lune")[index.KEY]
-def chrono(): col("Lune", skin.WATCH, index.PATH)
+def chrono(): col("Lune", tl_places.WATCH, index.PATH)
 def chrono2(): ok("chronomètre coupé d'un clic", not index.keyed(O("Lune")) and index.KEY in O("Lune")); touche("Z", oskey=True)
 def rechrono(): ok("annuler rend les clés", index.keyed(O("Lune")), index.keyed(O("Lune")))
 def image(f):                                             # par la commande de Blender : la vue se redessine comme pour un vrai déplacement

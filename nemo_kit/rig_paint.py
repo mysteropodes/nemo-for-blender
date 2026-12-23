@@ -2,7 +2,7 @@
 import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
-from . import reshape, rig, rig_math as rm, rig_shape, rig_zone as rz
+from . import rig, rig_math as rm, rig_shape, rig_zone as rz, traits_points
 from .rig_choix import nearest, pick, picked, verts
 
 RAMP = np.array([(.10, .16, .62), (.05, .62, .85), (.16, .80, .33), (.98, .84, .14), (.93, .20, .12)])      # 0 % … 100 %
@@ -45,7 +45,7 @@ class Brush:
         """Un passage de la dernière place du pinceau à celle-ci"""
         P, d = rig.bent(self.o, self.V)[0], p - self.at
         t = np.clip((P - self.at) @ d / max(d @ d, 1e-9), 0, 1)
-        f = reshape.bell(np.linalg.norm(P - self.at - t[:, None] * d, axis=1) / max(self.r, 1e-6))
+        f = traits_points.bell(np.linalg.norm(P - self.at - t[:, None] * d, axis=1) / max(self.r, 1e-6))
         self.at, self.M = p, np.maximum(self.M, f)
         if self.how == "SMOOTH":
             self.W = rz.soften(self.W, self.F, 4, f * self.force)
@@ -118,7 +118,7 @@ def draw(context, o, c):
         if not len(V):
             return None
         w = W[:, L.index(c)]
-    S = reshape.project(context, o, rig.bent(o, V)[0])
+    S = traits_points.project(context, o, rig.bent(o, V)[0])
     sh = gpu.shader.from_builtin("SMOOTH_COLOR")
     gpu.state.blend_set("ALPHA")
     batch_for_shader(sh, "TRIS", {"pos": S.astype(np.float32), "color": np.concatenate([heat(w), np.full((len(w), 1), .82)], 1).astype(np.float32)}, indices=F.astype(np.int32)).draw(sh)

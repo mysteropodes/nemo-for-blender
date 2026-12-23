@@ -51,9 +51,11 @@ class AK_OT_key(bpy.types.Operator):
                     self.report({"INFO"}, "Ouvrir d'abord la timeline")
                     return {"CANCELLED"}
                 with context.temp_override(area=a, region=next(r for r in a.regions if r.type == "WINDOW")):
-                    fn("INVOKE_DEFAULT", **json.loads(self.args))
+                    r = fn("INVOKE_DEFAULT", **json.loads(self.args))
             else:
-                fn("INVOKE_DEFAULT", **json.loads(self.args))
+                r = fn("INVOKE_DEFAULT", **json.loads(self.args))
+            if r == {"CANCELLED"}:                      # rien n'a changé : pas d'étape d'annulation vide
+                return r
         except RuntimeError as e:
             self.report({"INFO"}, str(e).strip().splitlines()[-1])
             return {"CANCELLED"}
@@ -157,11 +159,11 @@ class AK_OT_duplicate(bpy.types.Operator):
 
 
 def copy_whole(context):
-    from . import folders, precomp
+    from . import folders, folders_ops, precomp
     scene = context.scene
     nodes, items = folders.tree(scene), precomp.items(T().picked_layers(context), scene)
     up = folders.parents(nodes)
-    items = [x for x in items if not any(a in items for a in folders._ups(x, up))]
+    items = [x for x in items if not any(a in items for a in folders_ops._ups(x, up))]
     made, twins = [], {}
     for x in items:
         n = ["COLL", x, folders.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x]

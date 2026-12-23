@@ -5,7 +5,7 @@ import numpy as np
 from bpy.props import IntProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_location_3d
 from mathutils import Matrix, Vector
-from . import anchor, cage, canvas, multiparent, pivot, rulers, units
+from . import anchor, anchor_vue, cage, canvas, multiparent, pivot_place, rulers, units
 from .comp import frame
 from .gfx import Pen
 from .rulers import rgb
@@ -47,7 +47,7 @@ def corners(o):
     """Les quatre coins du calque avant ses effets"""
     if o.type in {"EMPTY", "LIGHT", "SPEAKER", "CAMERA"} and "ak_ctl" not in o:
         return [Vector()]
-    x, y = pivot._bare(o)
+    x, y = pivot_place._bare(o)
     return [Vector((a, b, 0)) for a in (min(x), max(x)) for b in (min(y), max(y))]
 
 
@@ -333,16 +333,17 @@ class AK_OT_anchor_drag(_Drag, bpy.types.Operator):
 
     def invoke(self, context, event):
         from .units import comp_view
-        from .tools import focus, on_plane, under
+        from .tools import on_plane, under
+        from .outil_actif import focus
         if not comp_view(context):
             return {"PASS_THROUGH"}
-        L, m = anchor.marks(context), Vector((event.mouse_region_x, event.mouse_region_y))
+        L, m = anchor_vue.marks(context), Vector((event.mouse_region_x, event.mouse_region_y))
         far = lambda o: (q - m).length if (q := location_3d_to_region_2d(context.region, context.region_data, anchor.world(o))) else 1e9
         if not L or min(map(far, L)) > ui(14):          # clic à côté de la cible : sur un autre calque, il devient le calque choisi
             o = under(context, on_plane(context, m.x, m.y))
             if o and o not in L:
                 focus(context, o)
-                L = anchor.marks(context)
+                L = anchor_vue.marks(context)
         if not L:
             return {"CANCELLED"}
         self.L = [(o.name, o.matrix_world.inverted_safe(), anchor.world(o)) for o in L]

@@ -2,6 +2,7 @@
 GARDE = "Compo 1|clip"
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import folders, footage, sound, press, curves, fx, precomp
 Q = []; pas = lambda *F: Q.extend(F); M = os.environ["S"] + "/snd/"
 def choisir(*n):
@@ -18,7 +19,7 @@ def cree():
 X = lambda f: G("DOPESHEET_EDITOR", "WINDOW").x + T.x_of(G("DOPESHEET_EDITOR", "WINDOW"), f)
 B = lambda n="bip": S().sequence_editor.strips_all[O(n)["ak_sid"]]
 pas(esc, esc, cree, rien, rien, rien, rien, rien, lambda: ok("son et video en calques", "bip" in bpy.data.objects and "clip" in bpy.data.objects and len(S().sequence_editor.strips_all) == 3, [o.name for o in S().objects]), lambda: choisir("bip"), rien, shot("son"),
-    lambda: touche("L", "DOPESHEET_EDITOR"), rien, rien, lambda: ok("L montre le niveau", lignes() == [("bip", sound.PATH)], lignes()), lambda: col("bip", skin.WATCH, sound.PATH), rien, rien, lambda: ok("chronometre du niveau", len(T.curves_for(O("bip"), sound.PATH, None)) == 1), shot("niveau"),
+    lambda: touche("L", "DOPESHEET_EDITOR"), rien, rien, lambda: ok("L montre le niveau", lignes() == [("bip", sound.PATH)], lignes()), lambda: col("bip", tl_places.WATCH, sound.PATH), rien, rien, lambda: ok("chronometre du niveau", len(T.curves_for(O("bip"), sound.PATH, None)) == 1), shot("niveau"),
     geste(lambda: tire(X(50), ligne("bip")[1], X(60) - X(50))), rien, rien, rien, rien, rien, lambda: ok("glisser la barre deplace le son", T.span_of(O("bip"), S())[0] == 30 and round(B().content_start) == 30, (T.span_of(O("bip"), S()), B().content_start)),
     lambda: touche("Z", oskey=True), rien, rien, rien, rien, rien, lambda: ok("Cmd+Z le ramene", T.span_of(O("bip"), S())[0] == 20 and round(B().content_start) == 20, (T.span_of(O("bip"), S()), B().content_start)),
     lambda: col("bip", skin.EYE), rien, rien, rien, rien, rien, lambda: ok("oeil : muet", B().mute), lambda: col("bip", skin.EYE), rien, rien, rien, rien, rien, lambda: ok("rallume", not B().mute))

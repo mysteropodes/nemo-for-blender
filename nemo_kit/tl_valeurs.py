@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, drawings, folders, fx, index, multiparent, pivot, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, autokey, drawings, folders, fx, index, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -147,7 +147,7 @@ def animated(o):
 
 
 def base_props(o):
-    return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot.able(o) else []) + tl_data.base_props(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + fx.paths(o)
+    return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot_place.able(o) else []) + tl_data.base_props(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + fx.paths(o)
 
 
 def name_of(p, ci=None):

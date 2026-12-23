@@ -1,7 +1,9 @@
 """Point d'entrée de la timeline : tout ce que le reste du kit lui demande passe par ici, sous un seul nom (units.T()).
 Une fonction qui existe à deux étages est prise à l'étage du dessus : skin et folders connaissent les dossiers et les effets, tl_data et tl_keys un calque tout nu."""
-from . import tl_bords, tl_keys
-from .folders import delete as erase, ordered_layers, split
+import sys
+from . import tl_bords, tl_keys, units
+from .folders import ordered_layers
+from .folders_ops import delete as erase, split
 from .skin import draw_bars, draw_list, foot, type_tint
 from .tl_data import (FOLDER_TINTS, OPACITY, OPACITY_NODE, PROP_NAMES, ROW_BONE, ROW_BONES, ROW_FOLDER, bone_shown, bones, ensure_opacity, flip_split, folder_layers, in_degrees,
                       is_unfolded, label_icon, path_of, pick_bone, picked_layers, picked_or_active, renumber, rotation_of, set_span, show, shown, split_of, tint_of, unfold,
@@ -24,3 +26,6 @@ def drop_keys(context):
     """Plus rien de choisi dans la zone des barres : ni clé, ni point d'entrée ou de sortie"""
     tl_bords.drop()
     tl_keys.drop_keys(context)
+
+
+units._T[:] = [sys.modules[__name__]]

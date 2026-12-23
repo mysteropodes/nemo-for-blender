@@ -342,7 +342,7 @@ def ground(context, o, x, y):
 
 
 def ready(context):
-    from .tools import current
+    from .outil_actif import current
     return context.mode == "PAINT_GREASE_PENCIL" and in_comp(context.scene) and current(context) == "BUCKET"
 
 

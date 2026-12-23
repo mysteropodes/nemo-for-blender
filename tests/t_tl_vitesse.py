@@ -25,6 +25,9 @@ def dessine(nom, r, f, borne):
         m = med(f); vite(f"{N} calques : {nom}", m < borne, f"{m} ms")
 def mesure(etat):
     dessine(f"disposition des lignes, {etat}", "WINDOW", lambda: T.rows(bpy.context, G(D, "WINDOW")), 8)
+    from types import SimpleNamespace as NS
+    from bl_ext.user_default.nemo_kit import liste_survol
+    dessine(f"survol de la liste, {etat}", "CHANNELS", lambda: liste_survol.look(bpy.context, NS(mouse_region_x=T.px(130), mouse_region_y=G(D, "CHANNELS").height // 2)), 6)
     dessine(f"dessin des barres, {etat}", "WINDOW", skin.draw_bars, 16); dessine(f"dessin de la liste, {etat}", "CHANNELS", skin.draw_list, 16)
 def images():
     k = [20]

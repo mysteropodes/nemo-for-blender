@@ -3,8 +3,9 @@ import json
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
 from . import curves
-from .fx import AIM, able, add, adjust_layer, drop, fits, items, label, path, prop, put_text, rebuild, rename, save, set_param, show_controls, stack, title, where, zone
+from .fx import AIM, able, add, adjust_layer, drop, fits, items, label, path, prop, put_text, rebuild, rename, save, set_param, stack, title, where, zone
 from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, bad, editing
+from .panes import show_controls
 from .units import T
 
 

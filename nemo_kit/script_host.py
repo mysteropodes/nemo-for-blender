@@ -593,7 +593,7 @@ def content(o):
     """Le contenu d'un calque de forme, comme After le montre : groupes, tracés, fond, contour"""
     if "ak_contenu" in o:
         return json.loads(o["ak_contenu"])
-    from .pen import read as paths
+    from .pen_points import read as paths
     G = {"t": "group", "n": o.name, "c": [], "tr": {}}
     for i, q in enumerate(paths(o.data), 1):
         G["c"].append({"t": "path", "n": f"Tracé {i}", "v": shape_js(q)})
@@ -679,7 +679,7 @@ def pose(o, do, *a):
 
 
 def draw_content(o, C):
-    from .pen import write as put_paths
+    from .pen_points import write as put_paths
     out, look = [], {}
 
     def walk(L, m):
@@ -729,7 +729,7 @@ def draw_content(o, C):
 
 def mask(o, v):
     """Un masque dessiné par un script : une forme posée en cache, comme avec la plume"""
-    from .pen import new_layer, write as put_paths
+    from .pen_points import new_layer, write as put_paths
     if o.type != "MESH":
         raise ValueError("Un masque se pose sur une image, une vidéo ou un solide")
     a = space(o)

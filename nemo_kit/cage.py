@@ -4,7 +4,7 @@ Partout, les gestes sont les nôtres (snap.py) : déplacer et redimensionner acc
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import anchor, fx_points, motion_path, rulers
+from . import anchor_vue, fx_cadre, fx_points, motion_path, rulers
 from .gfx import Pen
 from .style import rgb
 from .units import T, box, in_comp
@@ -27,7 +27,7 @@ def ours(context):
         L = [o for o in context.selected_objects if not o.hide_select]
         if not any(special(o) for o in L):
             return []
-        from .tools import current
+        from .outil_actif import current
         return L if current(context) == "SELECT" else []
     except (AttributeError, ReferenceError):
         return []
@@ -41,7 +41,7 @@ def others(context):
         L = [o for o in context.selected_objects if not o.hide_select and o.type != "EMPTY"]
         if not L or any(special(o) for o in L):
             return []
-        from .tools import current
+        from .outil_actif import current
         return L if current(context) == "SELECT" else []
     except (AttributeError, ReferenceError):
         return []
@@ -53,7 +53,7 @@ def nulls(context):
         if context.mode != "OBJECT" or not in_comp(context.scene):
             return []
         L = [o for o in context.selected_objects if not o.hide_select]
-        from .tools import current
+        from .outil_actif import current
         return L if L and all(o.type == "EMPTY" and "ak_ctl" not in o for o in L) and current(context) == "SELECT" else []
     except (AttributeError, ReferenceError):
         return []
@@ -70,7 +70,7 @@ def plain(o):
     """Le cadre que Blender dessine : celui du calque avant ses effets, comme dans After"""
     if o.type not in {"MESH", "CURVE", "FONT"}:
         return box(o)
-    a, b, c, d = fx_points.frame(o)
+    a, b, c, d = fx_cadre.frame(o)
     return [Vector((x, y, 0)) for x in (a, c) for y in (b, d)]
 
 
@@ -250,7 +250,7 @@ def sync():
                 if a.type == "VIEW_3D":
                     g = next(r for r in a.regions if r.type == "WINDOW")
                     with bpy.context.temp_override(window=w, area=a, region=g):
-                        on = not ours(bpy.context) and not anchor.turning(bpy.context)
+                        on = not ours(bpy.context) and not anchor_vue.turning(bpy.context)
                     if a.spaces.active.show_gizmo_tool != on:
                         a.spaces.active.show_gizmo_tool = on
     except (AttributeError, StopIteration, ReferenceError, RuntimeError):

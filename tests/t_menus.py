@@ -5,7 +5,7 @@ S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
 sys.path.append(os.path.dirname(__file__))
 import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); from ecran import simule
-from bl_ext.user_default.nemo_kit import columns, skin, units; columns.hidden.clear(); columns.hidden.update(columns.TIMES); columns.place()
+from bl_ext.user_default.nemo_kit import columns, skin, tl_places, units; columns.hidden.clear(); columns.hidden.update(columns.TIMES); columns.place()
 T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
@@ -31,9 +31,9 @@ def cree():
     bpy.context.view_layer.objects.active = O("Rectangle"); S().frame_set(10)
 def shot(n): return lambda: bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
 def esc(): touche("ESC")
-def m_label(): R["c"] = tuple(O("Rectangle").ak_teinte); col("Rectangle", skin.LABEL)
+def m_label(): R["c"] = tuple(O("Rectangle").ak_teinte); col("Rectangle", tl_places.LABEL)
 def m_mode(): ok("etiquette inchangee par un simple clic", tuple(O("Rectangle").ak_teinte) == R["c"]); r = G("DOPESHEET_EDITOR", "CHANNELS"); x0, y = ligne("Rectangle"); clic(x0 + skin.cols(r)["mode"] + 20, y)
-def m_droit(): ok("mode inchange par un simple clic", O("Rectangle").active_material.ak_mode == "NORMAL"); col("Rectangle", skin.NAME + 20, None) or None; x0, y = ligne("Rectangle"); clic(x0 + T.px(skin.NAME + 20), y, "RIGHTMOUSE")
+def m_droit(): ok("mode inchange par un simple clic", O("Rectangle").active_material.ak_mode == "NORMAL"); col("Rectangle", tl_places.NAME + 20, None) or None; x0, y = ligne("Rectangle"); clic(x0 + T.px(tl_places.NAME + 20), y, "RIGHTMOUSE")
 def m_vide(): r = G("DOPESHEET_EDITOR", "WINDOW"); clic(r.x + 300, r.y + 90, "RIGHTMOUSE")
 def zoomt():
     r = G("DOPESHEET_EDITOR", "WINDOW"); R["fx"] = r.view2d.region_to_view(r.width, 0)[0] - r.view2d.region_to_view(0, 0)[0]; clic(r.x + 300, r.y + 90, "EQUAL")

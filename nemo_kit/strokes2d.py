@@ -14,7 +14,7 @@ live = {"o": "", "n": 0, "on": False, "key": False}     # le trait en cours : so
 
 def tool(context):
     """L'outil de dessin, sauf ceux de Blender que le kit ne connaît pas (ils se diraient pinceau)"""
-    from .tools import DRAW, current
+    from .outil_actif import DRAW, current
     q = context.workspace.tools.from_space_view3d_mode(context.mode)
     k = current(context)
     return k if context.mode == "PAINT_GREASE_PENCIL" and q and (q.idname in DRAW.values() or "Fill" in q.idname or "rase" in q.idname) else ""

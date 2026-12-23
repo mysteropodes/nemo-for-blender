@@ -6,7 +6,7 @@ import hashlib
 import json
 import bpy
 from bpy.props import EnumProperty, StringProperty
-from . import canvas, floating, kease, panes, peek, units
+from . import floating, kease, panes, peek, units, vue_tournee
 from .gfx import Pen, text, width
 from .style import rgb
 from .units import T
@@ -320,7 +320,7 @@ def watch():
         return
     _bar()
     for q, a in _viewers():
-        canvas.settle(a, q.scene)
+        vue_tournee.settle(a, q.scene)
     for s in "LR":
         dock = floating.docked(s)
         if dock and not _now[s]:

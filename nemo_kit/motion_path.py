@@ -61,7 +61,7 @@ def shown(context):
     """Les calques dont on voit la trajectoire"""
     if context.mode != "OBJECT" or not in_comp(context.scene) or context.scene.ak_2d or not T() or not context.space_data.overlay.show_overlays or not context.scene.ak_paths:
         return []
-    from .tools import current
+    from .outil_actif import current
     if current(context) not in ("SELECT", "ROTATE", "ANCHOR") or context.screen.is_animation_playing:
         return []
     return [(o, C) for o in context.selected_objects[:8] if o.type != "CAMERA" for C in (curves(o),) if C]

@@ -50,7 +50,7 @@ def sien2():
     bpy.ops.nemo_kit.open_space(name="Motion")
 def sien3(): ok("l'onglet mène à celui du kit", W().workspace.name == "After" and units.at_space(W().workspace), W().workspace.name)
 def noms_volets():
-    P = {c.bl_category for c in bpy.types.Panel.__subclasses__() if c.__module__.startswith("bl_ext.user_default.nemo_kit") and getattr(c, "bl_space_type", "") == "VIEW_3D"}; ok("volet N des scènes 3D : Motion", "Motion" in P and "After" not in P, P)
+    P = {getattr(c, "bl_category", "") for c in bpy.types.Panel.__subclasses__() if c.__module__.startswith("bl_ext.user_default.nemo_kit") and getattr(c, "bl_space_type", "") == "VIEW_3D"}; ok("volet N des scènes 3D : Motion", "Motion" in P and "After" not in P, P)
     ok("texte du bouton de création", bpy.ops.nemo_kit.start.get_rna_type().name == ("Create the Motion workspace" if langue.EN else "Créer l'espace " + "Motion"), bpy.ops.nemo_kit.start.get_rna_type().name)
 at = [rien] * 4
 lance([debut, *at, ancien2, *at, ouvre("ancien"), *at, rouvert("Motion"), *at, compo, shot("ancien"), ouvre("ancien_layout"), *at, rouvert("Layout"), *at, compo, noms_volets,

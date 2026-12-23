@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells, comp_ui, feedback, graph, kbar, keybar, snap, tc, units, updates, viewer
+from . import cells_ui, comp_ui, feedback, graph, kbar, keybar, snap, tc, units, updates, viewer
 from .skin import timecode
 from .units import in_comp
 
@@ -35,7 +35,7 @@ def head_timeline(self, context):
         return _old["DOPESHEET_HT_header"](self, context)
     s, l = context.scene, self.layout
     if s.ak_2d:
-        return cells.head(self, context)
+        return cells_ui.head(self, context)
     tabs = [c for c in bpy.data.scenes if c.get("ak_compo")]
     r = keybar.left(l, context, 11.2, 1.5 + sum(1.2 + .42 * len(c.name) for c in tabs) + (6 if s.ak_dans else 0) + 1.2)
     r.alignment = "LEFT"
@@ -73,23 +73,27 @@ def head_timeline(self, context):
 
 def head_comp(self, context):
     s, l = context.scene, self.layout
-    from . import docking, toolbar
-    l.label(text=f"Composition : {s.name}")
+    from . import docking, pastilles, toolbar
     top = docking.on_top()
-    if top:                                             # la barre d'outils rangée en haut
+    if not top:
+        l.label(text=f"Composition : {s.name}")
+    else:                                               # la barre d'outils rangée en haut
+        pastilles.head(l, context)
         toolbar.bar(l.row(align=True), context)
+        pastilles.strip(l, context)
     l.separator_spacer()
-    kbar.strip(l, max(4, int((context.region.width / context.preferences.system.ui_scale - (760 if top else 420)) / 30)))
+    kbar.strip(l, max(4, int((context.region.width / context.preferences.system.ui_scale - (900 if top else 420)) / 30)))
     l.separator_spacer()
     l.label(text=f"{s.render.resolution_x}×{s.render.resolution_y}")
     snap.button(l)
 
 
 def tools(self, context):
-    from .toolbar import bar
+    from . import pastilles, toolbar
     c = self.layout.column(align=True)
     c.scale_y = c.scale_x = 1.55
-    bar(c, context)
+    toolbar.bar(c, context)
+    pastilles.block(self.layout.column(align=True), context)
 
 
 def topbar(self, context):

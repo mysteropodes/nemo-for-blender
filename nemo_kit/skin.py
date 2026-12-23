@@ -1,28 +1,19 @@
 """La timeline telle qu'on la voit : colonnes, barres et clés à la manière d'After, valeurs dans ses unités.
 Ce qu'elle lit et écrit dans un calque est dans tl_valeurs.py"""
 import traceback
+from types import SimpleNamespace
 import bpy
 import gpu
-from . import (comp_lien, drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, folders, fx, fx_clip, graph, index, keybar, keylabels, links, mattes_image, multiparent, precomp, sound, tc, temps_lecture, tl_bords, tl_data,
-               tl_dessin, tl_rows, units)
-from .gfx import Pen, clip, fit, icon, text, width
+from . import columns, drawings, ease_strip, expr_dessin, folders, folders_ops, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, mattes_image, precomp, sound, tc, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from .columns import cols
+from .gfx import Pen, clip, text, width
+from .liste_calque import INDENT
 from .style import ACCENT, ACCENT_HI, BAR, BARS, BG, DIM, FAINT, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET, rgb
-from .tl_rows import FX_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW
+from .tl_places import EYE, K_KEY, K_NEXT, K_PREV, LOCK, SOLO       # noqa : d'autres fichiers les lisent ici
+from .tl_rows import FX_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW        # noqa
 from .units import T
 
-EYE, SOLO, LOCK, LABEL, TWIRL, NUM, TYPE, NAME = 13, 30, 47, 65, 81, 92, 116, 129
-K_PREV, K_KEY, K_NEXT, WATCH, PROP, LINK, VALUE = 13, 28, 43, 104, 116, 208, 222
-from .fusion_modes import NAMES as MODES
-
-# ces places changent quand une colonne est masquée : voir columns.place
-INDENT = 14                                            # retrait d'un calque rangé dans un dossier
 _error = tl_dessin.error                               # la dernière erreur de dessin ; vide quand tout va bien
-
-
-def cols(region):
-    """Bords des colonnes de droite (voir columns.py)"""
-    from .columns import cols
-    return cols(region)
 
 
 def type_tint(o):
@@ -30,7 +21,7 @@ def type_tint(o):
 
 
 def bone_triangle_x(p, depth):
-    return T().px(WATCH if p == T().ROW_BONES else WATCH + 10 + 8 * min(depth or 0, 8))
+    return liste_lignes.bone_triangle_x(SimpleNamespace(u=T().px, t=T()), p, depth)
 
 
 # ---------------------------------------------------------------- dessin
@@ -183,220 +174,32 @@ def draw_bars():
         text(max(u(16), (w - tw) / 2, min(X(sc.frame_start) + u(16), w - tw - u(8))), y_top - u(60), t_, u(12), rgb(DIM))
 
 
-def type_icon(o):
-    from .blending import image_node
-    if o.get("ak_adjust"):
-        return "ADJUST"
-    if sound.pure(o):
-        return "SOUND"
-    return "IMAGE" if o.type == "MESH" and image_node(o) else o.type if o.type in {"MESH", "FONT", "CURVE", "EMPTY", "CAMERA", "LIGHT"} else "AUTRE"
-
-
 def draw_list():
     ctx, t = bpy.context, T()
     if not t.is_open(ctx):
         return
-    from . import columns
     region, sc, u = ctx.region, ctx.scene, t.px
     rows, subs, y_top, _rh = T().rows(ctx, region)
-    w, p, c, words = region.width, Pen(), cols(region), []
-    say = lambda *a, **k: words.append((a, k))
-    white, dim, faint = rgb(TEXT), rgb(DIM), rgb(FAINT)
-    act, now, s = ctx.view_layer.objects.active, sc.frame_current, u(11)
-    clock = temps_lecture.clock(sc, now)
+    w, p, words, act = region.width, Pen(), [], ctx.view_layer.objects.active
     seen = lambda y0, y1: y0 < y_top and y1 > 0
     p.rect(0, 0, w, region.height - u(23), rgb(BG))      # tout sauf la recherche
     p.flush()
-    hid, dirs = folders.marked(sc, "ak_hide"), folders.picked(ctx)
     masks = {}                                          # calque ou dossier → un calque s'en sert de cache
     for o in t.layers(ctx):
         for q in o.ak_mattes:
             masks[mattes_image.target(q)] = o
-
-    def tail(o, y0, y1, cy, ty):
-        """Colonnes de droite d'un calque ou d'un dossier : fx, cache, parent"""
-        if "fx" in c:
-            st = fx.stack(o)
-            mods = [m for m in o.modifiers if m.name not in ("Encre", mattes_image.MOD)]
-            if st or mods:
-                live = any(q[2] for q in st) if st else any(m.show_viewport for m in mods)
-                say(c["fx"], ty, "fx", s, white if live else faint, center=True)
-        if "matte" in c and (precomp.is_ctl(o) or mattes_image.can(o)):
-            x, n = c["matte"], len(o.ak_mattes)
-            q = o.ak_mattes[0] if n else None
-            icon(p, "WHIP", x + u(8), cy, u(6), white if n else dim, u(1.1))
-            p.rect(x + u(18), y0 + u(4), x + c["mw"] - u(38 if n == 1 else 6), y1 - u(4), rgb(BG, .55), u(4))
-            z = mattes_image.target(q) if q else None
-            say(x + u(24), ty, fit("Pas de cache" if not n else z.name if n == 1 and z else f"{n} caches", u(10), c["mw"] - u(66 if n == 1 else 34)), u(10), white if n else dim)
-            if n == 1:
-                toggles(q, x, cy, ty)
-        if c["parent"] < c["end"]:
-            icon(p, "WHIP", c["parent"] + u(8), cy, u(6), white if precomp.up(o) else dim, u(1.1))
-            p.rect(c["parent"] + u(18), y0 + u(4), c["end"] - u(4), y1 - u(4), rgb(BG, .55), u(4))
-            say(c["parent"] + u(24), ty, fit(t.parent_name(o) if precomp.up(o) else "Aucun", u(10), c["end"] - c["parent"] - u(32)), u(10), white if precomp.up(o) else dim)
-
-    def mode(m, y0, y1, cy, ty):
-        """Colonne Mode : m porte le mode de fusion, une matière ou un dossier"""
-        if "mode" in c and m:
-            p.rect(c["mode"], y0 + u(4), c["mode"] + c["modew"], y1 - u(4), rgb(BG, .55), u(4))
-            say(c["mode"] + u(6), ty, fit(MODES.get(m.ak_mode, "Normal"), u(10), c["modew"] - u(20)), u(10), white if m.ak_mode != "NORMAL" else dim)
-            icon(p, "OPEN", c["mode"] + c["modew"] - u(8), cy, u(5), dim, u(1.2))
-
-    def toggles(q, x, cy, ty):
-        """Les deux bascules d'After : alpha ou luminance, puis inversé"""
-        icon(p, "ALPHA" if q.mode == "ALPHA" else "LUMA", x + c["mw"] - u(28), cy, u(6), white, u(1.2))
-        icon(p, "INVERT", x + c["mw"] - u(12), cy, u(6), rgb(ACCENT_HI) if q.invert else dim, u(1.2))
-    def badges(x, cy):
-        """Contre le bord droit du nom : sert de cache, guide, timide. Rend la place où le nom s'arrête"""
-        at = c["name"]
-        if "shy" in c:                                  # sa colonne : un clic l'allume
-            icon(p, "SHY", c["shy"], cy, u(5), white if x.ak_shy else faint, u(1.1))
-        for k, there, hue in (("MASK", x in masks, rgb(ACCENT_HI)), ("GUIDE", x.ak_guide, rgb(ACCENT_HI)), ("SHY", x.ak_shy and "shy" not in c, dim)):
-            if there:
-                at -= u(14)
-                icon(p, k, at + u(5), cy, u(5 if k != "GUIDE" else 4.2), hue, u(1.1))
-        return at
+    L = SimpleNamespace(ctx=ctx, t=t, sc=sc, u=u, w=w, p=p, c=cols(region), say=lambda *a, **k: words.append((a, k)), s=u(11), white=rgb(TEXT), dim=rgb(DIM), faint=rgb(FAINT),
+                        act=act, clock=temps_lecture.clock(sc, sc.frame_current), hid=folders.marked(sc, "ak_hide"), dirs=folders.picked(ctx), masks=masks,
+                        hues=graph.tints(graph.lines(ctx)) if graph.on(ctx) else {}, bone=act.data.bones.active.name if act and act.type == "ARMATURE" and act.data.bones.active else None)
     for i, o, y0, y1 in rows:
-        if not seen(y0, y1):
-            continue
-        cy, ty, sel, on, locked, dx = (y0 + y1) / 2, (y0 + y1) / 2 - u(4), o.select_get(), o.ak_visible, o.hide_select, INDENT * min(tl_rows.depth.get(o.name, 0), 6)
-        p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(PANEL3 if sel else PANEL), u(5))
-        if sel:
-            p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(ACCENT, .34 if o == act else .2), u(5))
-        icon(p, "EYE", u(EYE), cy, u(6), faint if o in hid else white, u(1.2)) if on else p.dot(u(EYE), cy, u(1.5), faint)
-        icon(p, "SOLO", u(SOLO), cy, u(8), rgb("E7C74C")) if o.ak_solo else p.dot(u(SOLO), cy, u(1.5), faint)
-        icon(p, "LOCK", u(LOCK), cy, u(6), faint if "ak_verrou" in o else white, u(1.2)) if locked else p.dot(u(LOCK), cy, u(1.5), faint)
-        on = on and o not in hid                        # éteint par son dossier : œil et nom grisés
-        if dx:
-            p.rect(u(TYPE), y0, u(TYPE) + 1, y1, rgb(DIM, .45))
-        p.dot(u(LABEL), cy, u(5), t.tint_of(o) + (1,))
-        icon(p, "OPEN" if t.is_unfolded(o) else "SHUT", u(TWIRL), cy, u(7), dim, u(1.4))
-        icon(p, type_icon(o), u(TYPE + dx), cy, u(6), dim if not on else white, u(1.2))
-        say(u(NUM), ty, str(i + 1), u(10), rgb(ACCENT_HI) if index.KEY in o and index.keyed(o) else dim)      # en couleur : son rang change dans le temps
-        say(u(NAME + dx), ty, fit(comp_lien.title(o), s, badges(o, cy) - u(NAME + dx + 6)), s, white if on and not locked else dim)
-        tail(o, y0, y1, cy, ty)
-        columns.draw(c, say, sc, o, None, ty, u(10), locked)
-        if "fx" in c and not sound.pure(o):
-            icon(p, "CUBE", c["cube"], cy, u(6), white if units.is_3d(o) else faint, u(1.1))
-            icon(p, "BLUR", c["blur"], cy, u(6), (white if sc.render.use_motion_blur else dim) if o.ak_flou else faint, u(1.1))
-        mode(o.active_material if o.get("ak_calque") else None, y0, y1, cy, ty)
-    hues = graph.tints(graph.lines(ctx)) if graph.on(ctx) else {}
-    bone = act.data.bones.active.name if act and act.type == "ARMATURE" and act.data.bones.active else None
+        if seen(y0, y1):
+            liste_calque.layer(L, i, o, y0, y1)
     for o, path, y0, y1, ci in subs:
-        if not seen(y0, y1):
-            continue
-        cy, ty = (y0 + y1) / 2, (y0 + y1) / 2 - u(4)
-        if path == t.ROW_FOLDER:
-            p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(PANEL3), u(5))
-            if o in dirs:
-                p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(ACCENT, .34), u(5))
-            dot = lambda x: p.dot(u(x), cy, u(1.5), faint)
-            dot(EYE) if o.ak_hide else icon(p, "EYE", u(EYE), cy, u(6), white, u(1.2))
-            icon(p, "SOLO", u(SOLO), cy, u(8), rgb("E7C74C")) if o.ak_solo else dot(SOLO)
-            icon(p, "LOCK", u(LOCK), cy, u(6), white, u(1.2)) if o.ak_lock else dot(LOCK)
-            col, dx = t.FOLDER_TINTS.get(o.color_tag, rgb(KEY)[:3]) + (1,), INDENT * min(ci or 0, 6)
-            p.dot(u(LABEL), cy, u(5), col)
-            icon(p, "OPEN" if o.ak_ouvert else "SHUT", u(TWIRL), cy, u(7), white, u(1.6))
-            icon(p, "COMP" if comp_lien.shown(o) else "FOLDER", u(TYPE + dx), cy, u(7), col)
-            name, n = fit(comp_lien.title(o), u(12), badges(o, cy) - u(NAME + dx + 30)), sum(not precomp.inner(x) for x in t.folder_layers(ctx, o))
-            say(u(NAME + dx), ty, name, u(12), dim if o.ak_hide else white)
-            say(u(NAME + dx + 8) + width(name, u(12)), ty, str(n), u(9), dim)
-            if precomp.ctl(o):
-                tail(precomp.ctl(o), y0, y1, cy, ty)
-                mode(o, y0, y1, cy, ty)
-            columns.draw(c, say, sc, precomp.ctl(o), o, ty, u(10), o.ak_lock)
-            continue
-        if path == ease_strip.CV:
-            ease_strip.draw_row(p, say, o, y0, y1, w)
-            continue
-        if path.startswith(expr_saisie.EX):
-            expr_dessin.draw_row(p, say, o, path, y0, y1, w)
-            continue
-        p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(PANEL2), u(5))
-        if path.startswith(FX_ROW):
-            s_ = next((q for q in fx.stack(o) if FX_ROW + str(q[0]) == path), None)
-            if s_:
-                if fx_clip.lit(o, s_[0]):
-                    p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(ACCENT, .22), u(5))
-                p.rect(u(EYE - 5), cy - u(5), u(EYE + 5), cy + u(5), rgb(ACCENT if s_[2] else BG, .9), u(2))
-                say(u(EYE), ty, "fx", u(8), rgb("FFFFFF") if s_[2] else dim, center=True)
-                if fx.params(s_[1], o, s_[0]):
-                    icon(p, "SHUT" if f"FX{s_[0]}" in tl_data.plis(o) else "OPEN", u(WATCH - 12), cy, u(5), dim, u(1.2))
-                say(u(WATCH - 2), ty, fx.title(o, s_[0], s_[1]), s, white if s_[2] else dim)
-            continue
-        if path.startswith(GR_ROW):
-            k = path[len(GR_ROW):]
-            icon(p, "SHUT" if k in tl_data.plis(o) else "OPEN", u(WATCH - 24), cy, u(5), dim, u(1.2))
-            say(u(WATCH - 14), ty, "Transformation" if k == "TR" else "Effets", s, white)
-            continue
-        if path == TR_ROW:
-            icon(p, "OPEN" if t.shown(o) else "SHUT", u(WATCH - 12), cy, u(5), dim, u(1.2))
-            say(u(WATCH), ty, "Géométrie", s, rgb(TEXT, .75))
-            continue
-        if path == MP_ROW:
-            icon(p, "OPEN" if any(q in t.shown(o) for q in multiparent.paths(o)) else "SHUT", u(WATCH - 12), cy, u(5), dim, u(1.2))
-            say(u(WATCH), ty, "Parents", s, rgb(TEXT, .75))
-            q = multiparent.main(o)                     # celui qui compte le plus en ce moment
-            say(u(VALUE), ty, fit(q.name if q else "Aucun", s, c["name"] - u(VALUE + 6)), s, dim)
-            continue
-        if path.startswith(MT_ROW):
-            n = int(path[len(MT_ROW):])
-            if n < len(o.ak_mattes):
-                q = o.ak_mattes[n]
-                z = mattes_image.target(q)
-                icon(p, "MASK", u(WATCH), cy, u(5), dim, u(1.1))
-                say(u(PROP), ty, f"Cache {n + 1}", s, rgb(TEXT, .75))
-                if n:                                   # comment il se combine avec ceux du dessus
-                    say(u(PROP + 58), ty, "ajouté" if q.op == "ADD" else "croisé", s, rgb(ACCENT_HI))
-                x = c["cache"]
-                icon(p, "WHIP", x + u(8), cy, u(6), white, u(1.1))
-                wide = c.get("mw", u(104)) - u(38 if "mw" in c else 6)
-                p.rect(x + u(18), y0 + u(4), x + wide, y1 - u(4), rgb(BG, .55), u(4))
-                say(x + u(24), ty, fit(z.name if z else "?", u(10), wide - u(28)), u(10), white)
-                if "matte" in c:
-                    toggles(q, x, cy, ty)
-                    icon(p, "CROSS", c["parent"] + u(8), cy, u(5), dim, u(1.2))        # Parent masqué : le menu du cache le retire
-            continue
-        if path.startswith("\x00"):
-            name = path[len(t.ROW_BONE):] if path.startswith(t.ROW_BONE) else None
-            x = bone_triangle_x(path, ci)
-            icon(p, "OPEN" if (o.ak_os_liste if name is None else t.bone_shown(o, name)) else "SHUT", x, cy, u(7), dim, u(1.4))
-            say(x + u(12), ty, "Os" if name is None else name, s, rgb(ACCENT_HI) if name and name == bone and o == act else white)
-            continue
-        if hues and (o.name, path, ci) in graph.picks or fx_clip.lit(o, None, path, ci):
-            p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(ACCENT, .22), u(5))
-        frames = [f for f, _s in t.key_marks(o, path, ci)]
-        now = clock(o)
-        if frames:                                      # navigateur de clés : ◀ ◆ ▶
-            here = any(abs(f - now) < .5 for f in frames)
-            icon(p, "PREV", u(K_PREV), cy, u(7), white if min(frames) < now - .5 else faint)
-            icon(p, "NEXT", u(K_NEXT), cy, u(7), white if max(frames) > now + .5 else faint)
-            p.diamond(u(K_KEY), cy, u(5), rgb(ACCENT_HI) if here else (0, 0, 0, 0), rgb(ACCENT_HI if here else DIM), u(1.2))
-        icon(p, "PENCIL" if path == drawings.PATH else "WATCH", u(WATCH), cy, u(6), rgb(ACCENT_HI) if frames else dim, u(1.3))
-        expr_dessin.mark(p, say, o, path, cy)
-        label = multiparent.label(o, multiparent.number(path)) if path.startswith(multiparent.HEAD) else fx.label(o, path) if ci is None else f"{fx.label(o, path)} {'XYZW'[ci]}"
-        say(u(PROP), ty, fit(label, s, u(VALUE - PROP - 6)), s, white if frames else rgb(TEXT, .75))
-        if path == "scale" and ci is None and units.ae(o, path) and not o.ak_scale_free:
-            icon(p, "LINK", u(LINK), cy, u(6), dim, u(1.1))
-        q = fx.spec(o, path)
-        if q and q[2][2] == fx.C:
-            col = tuple(o.path_resolve(path))
-            p.rect(u(VALUE), cy - u(6), u(VALUE + 30), cy + u(6), tuple(max(0, c) ** (1 / 2.2) for c in col[:3]) + (1,), u(3), rgb(DIM, .6), 1)
-        for _i, val, xa, xb in t.value_boxes(o, path, ci):
-            hue = hues.get((o.name, path, _i or 0))     # la valeur prend la couleur de sa courbe
-            if hue:
-                p.rect(xa, y0 + u(2), xb, y0 + u(3.5), rgb(hue))
-            say(xa, ty, val, s, rgb(hue) if hue else rgb("F08A80" if links.drivers(o, path) or expr.has(o, path) or exprs.on(o, path) else ACCENT_HI))      # rouge : une expression commande
-        if path != drawings.PATH:
-            icon(p, "WHIP", c["parent"] + u(8), cy, u(5.5), rgb("F08A80") if links.drivers(o, path) else faint, u(1.1))
-    # titres des colonnes, à hauteur des marqueurs
+        if seen(y0, y1):
+            liste_lignes.line(L, o, path, y0, y1, ci)
     m0, m1 = t.marker_band(region)
-    hy, hs = (m0 + m1) / 2 + u(5), u(10)
-    top = Pen()
-    for k, x in (("EYE", u(EYE)), ("SOLO", u(SOLO)), ("LOCK", u(LOCK))):
-        icon(top, k, x, hy, u(5), dim, u(1.1))
     drops(p, w, u)
-    b0, b1 = t.foot(region)
+    b1 = t.foot(region)[1]
     p2 = Pen()
     p2.rect(0, 0, w, b1, rgb(PANEL2))
     columns.buttons(p2, region)
@@ -406,44 +209,30 @@ def draw_list():
             if b1 - u(4) < a[1] < m0:
                 text(*a, **k)
     p2.rect(0, m0, w, t.work_band(region)[1], rgb(PANEL2))
+    L.p = p2
+    liste_titres.under(L, m0, m1)
     p2.flush()
-    if "fx" in c:
-        icon(top, "CUBE", c["cube"], hy, u(5), dim, u(1.1))
-    if "shy" in c:
-        icon(top, "SHY", c["shy"], hy, u(5), dim, u(1.1))
-    if "fx" in c:
-        icon(top, "BLUR", c["blur"], hy, u(5), dim, u(1.1))
-    top.flush()
-    ty = hy - u(4)
-    text(u(NUM), ty, "N°", hs, dim)
-    q = "Nom du calque"
-    text(u(NAME), ty, q if fit(q, hs, c["name"] - u(NAME + 6)) == q else "Nom", hs, dim)
-    if "fx" in c:
-        text(c["fx"], ty, "fx", hs, dim, center=True)
-    if "mode" in c:
-        text(c["mode"] + u(6), ty, "Mode", hs, dim)
-    if "matte" in c:
-        text(c["matte"] + u(4), ty, "Cache", hs, dim)
-    if c["parent"] < c["end"]:
-        text(c["parent"] + u(4), ty, "Parent et lien" if c["end"] - c["parent"] > u(100) else "Parent", hs, dim)
-    columns.titles(c, text, ty, hs)
+    liste_titres.draw(L, m0, m1)
     if t.whip:
         x0, y0, x1, y1 = t.whip
         with clip(0, 0, w + u(20), m0):                 # la liste a défilé : le fil part de derrière les titres
             p.line([(x0, y0), (x1, y1)], rgb(ACCENT_HI), u(1.5))
             p.dot(x1, y1, u(4), rgb(ACCENT_HI))
             p.flush()
+    liste_titres.moving(L, b1, m0, m1)
+    for f in tl_survol.over:
+        f(L)
     gpu.state.blend_set("NONE")
 
 
 def drops(p, w, u, names=True):
     """Pendant qu'on glisse un calque dans la liste : le trait où il tombera, ou le dossier qui le recevra"""
-    if folders.drop:
-        y, depth, into = folders.drop
+    if folders_ops.drop:
+        y, depth, into = folders_ops.drop
         if into:
             p.rect(u(3) if names else 0, into[0], w + u(9), into[1], rgb(ACCENT, .3), u(5), rgb(ACCENT_HI), u(1.5))
         else:
-            p.rect(u(TYPE - 8 + INDENT * depth) if names else 0, y - u(1), w, y + u(1), rgb(ACCENT_HI), u(1))
+            p.rect(u(tl_places.TYPE - 8 + INDENT * depth) if names else 0, y - u(1), w, y + u(1), rgb(ACCENT_HI), u(1))
 
 
 def foot(region):

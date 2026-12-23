@@ -1,7 +1,8 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import folders, machine, precomp, tl_data, tl_keys, traj
+from . import folders, folders_ops, machine, nommer, precomp, tl_data, tl_keys, traj
+from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
                           AK_OT_tl_go)
@@ -74,7 +75,7 @@ def split_layers(self, context):
 def erase_layers(self, context):
     """Les clés choisies d'abord ; sinon les calques"""
     t, scene = T(), context.scene
-    K = folders.live_keys(context)
+    K = folders_ops.live_keys(context)
     if K:
         traj.guard({o for o, _fc, _k in K})
         n = tl_keys.erase(context, K)
@@ -98,7 +99,7 @@ class AK_OT_erase(_Keyed, bpy.types.Operator):
     bl_idname, bl_label, bl_options = "nemo_kit.erase", "Supprimer", UNDO
 
     def execute(self, context):
-        return folders.delete(self, context)
+        return folders_ops.delete(self, context)
 
 
 class AK_OT_layer_split(_Keyed, bpy.types.Operator):
@@ -106,7 +107,7 @@ class AK_OT_layer_split(_Keyed, bpy.types.Operator):
     bl_idname, bl_label, bl_options = "nemo_kit.layer_split", "Scinder le calque", UNDO
 
     def execute(self, context):
-        return folders.split(self, context)
+        return folders_ops.split(self, context)
 
 
 # ---------------------------------------------------------------- calques
@@ -177,9 +178,8 @@ class AK_OT_layer_rename(_Keyed, bpy.types.Operator):
 
     def ask(self, context, event):
         o = context.view_layer.objects.active
-        if o is None:
+        if o is None or nommer.ask(nommer.shown(o)):       # la saisie en place posera sa propre étape d'annulation
             return {"CANCELLED"}
-        from .comp_lien import title
         self.new_name = title(o)
         return context.window_manager.invoke_props_dialog(self, width=280)
 
@@ -188,11 +188,9 @@ class AK_OT_layer_rename(_Keyed, bpy.types.Operator):
         self.layout.prop(self, "new_name", text="")
 
     def execute(self, context):
-        from .comp_lien import title
-        o, s = context.view_layer.objects.active, self.new_name.strip()
-        if o is None or not s or s == title(o):
+        o = context.view_layer.objects.active
+        if o is None or not nommer.name(nommer.shown(o), self.new_name):
             return {"CANCELLED"}
-        o.name = s
         T().redraw()
         return {"FINISHED"}
 

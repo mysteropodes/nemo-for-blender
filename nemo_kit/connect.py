@@ -3,8 +3,9 @@ Le trait est une forme comme une autre : contour, tirets, début et fin s'animen
 import bpy
 from bpy.props import EnumProperty
 from mathutils import Vector
-from . import bench, folders, pen, precomp, shape_look, trace
+from . import bench, folders, pen_points, precomp, shape_look, trace
 from .layers import sync_stack
+from .pen_points import hooked, shown
 from .units import T
 
 HOW = [("CHAIN", "À la suite", "Du premier au dernier, dans l'ordre de la timeline"), ("LOOP", "En boucle", "Le dernier revient au premier"), ("STAR", "En étoile", "Du calque actif vers chacun des autres"), ("ALL", "Tous entre eux", "Un trait entre chaque paire de calques")]
@@ -55,7 +56,7 @@ def wire(line, R, bend):
     """Écrit les points et leurs pilotes"""
     cu = line.data
     P = [[o.matrix_world.translation.copy() for o in S] for S, _c in R]
-    pen.write(cu, [{"closed": c, "pts": [[Vector((p.x, p.y, 0)) for _k in range(3)] + [False] for p in Q]} for Q, (_S, c) in zip(P, R)])
+    pen_points.write(cu, [{"closed": c, "pts": [[Vector((p.x, p.y, 0)) for _k in range(3)] + [False] for p in Q]} for Q, (_S, c) in zip(P, R)])
     ch = ("LOC_X", "LOC_Y")
     for s, (S, closed) in enumerate(R):
         for n, o in enumerate(S):
@@ -78,7 +79,7 @@ def wire(line, R, bend):
 
 def connect(context, L, how, bend, under=True):
     R = routes(L, how, context.view_layer.objects.active)
-    line = pen.new_layer(context)
+    line = pen_points.new_layer(context)
     line.name = line.data.name = "Lien"
     line[BOW] = 50.0
     line.id_properties_ui(BOW).update(min=-200, max=200, soft_min=-100, soft_max=100, precision=0, description="Force de la courbe, en %")
@@ -148,24 +149,6 @@ class AK_OT_connect(bench.Op, bpy.types.Operator):
         return {"FINISHED"}
 
 
-def hooked(o):
-    """Les attaches des points de cette forme à des nuls"""
-    return [m for m in o.modifiers if m.type == "HOOK" and m.name.startswith("Point ")] if o.type == "CURVE" else []
-
-
-def shown(o):
-    """Le tracé tel qu'il s'affiche, points tirés par leurs nuls compris"""
-    P, H, k = pen.read(o.data), {m.name: m for m in hooked(o)}, 0
-    for q in P if H else ():
-        for p in q["pts"]:
-            k += 1
-            m = H.get(f"Point {k}")
-            if m and m.object:
-                M = o.matrix_world.inverted() @ m.object.matrix_world @ m.matrix_inverse
-                p[:3] = [Vector((*(M @ v)[:2], 0)) for v in p[:3]]
-    return P
-
-
 class AK_OT_unhook(bench.Op, bpy.types.Operator):
     "Le trait garde sa forme de maintenant et ne suit plus rien"
     bl_idname = "nemo_kit.unhook"
@@ -181,12 +164,12 @@ class AK_OT_unhook(bench.Op, bpy.types.Operator):
                 P = shown(o)
                 for m in H:
                     o.modifiers.remove(m)
-                pen.write(o.data, P)
+                pen_points.write(o.data, P)
             if KEY in o:
-                P = pen.read(o.data)
+                P = pen_points.read(o.data)
                 for fc in list(o.data.animation_data.drivers) if o.data.animation_data else ():
                     o.data.driver_remove(fc.data_path, fc.array_index)
-                pen.write(o.data, P)
+                pen_points.write(o.data, P)
                 del o[KEY]
             o.update_tag()
             n += 1

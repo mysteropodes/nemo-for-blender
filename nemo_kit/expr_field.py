@@ -281,12 +281,12 @@ class AK_OT_expr_field(bpy.types.Operator):
         return {"PASS_THROUGH"}
 
     def own_icon(self, context, event):
-        from . import skin
+        from . import tl_places
         r = next((r for r in self.area.regions if r.type == "CHANNELS"), None)
         if r is None or not (r.x <= event.mouse_x < r.x + r.width and r.y <= event.mouse_y < r.y + r.height):
             return False
         q, x, y, u = row_of(context, r, self.e.o, self.e.path), event.mouse_x - r.x, event.mouse_y - r.y, T().px
-        return bool(q) and q[2] <= y < q[3] and any(abs(x - u(skin.VALUE + ICONS[n])) <= u(9) for n in ("WHIP", "WORDS"))
+        return bool(q) and q[2] <= y < q[3] and any(abs(x - u(tl_places.VALUE + ICONS[n])) <= u(9) for n in ("WHIP", "WORDS"))
 
 
 class AK_OT_expr_size(bpy.types.Operator):
@@ -402,12 +402,12 @@ class AK_OT_expr_whip(bpy.types.Operator):
 # ---------------------------------------------------------------- clics dans la colonne des calques
 def click(op, context, event, sub, mx):
     """Clic sur la ligne « Expression ». op : l'opérateur des clics de la timeline, qui ouvre les menus au relâchement"""
-    from . import skin
+    from . import tl_places
     o, p, u = sub[0], sub[1][len(EX):], T().px
     if o.hide_select:
         return True
     pick(context, o)
-    k = next((k for k, x in ICONS.items() if abs(mx - u(skin.VALUE + x)) <= u(9.5)), None)
+    k = next((k for k, x in ICONS.items() if abs(mx - u(tl_places.VALUE + x)) <= u(9.5)), None)
     if k == "ON":
         switch(o, p)
     elif k == "GRAPH":

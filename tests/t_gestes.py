@@ -5,7 +5,7 @@ S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
 sys.path.append(os.path.dirname(__file__))
 import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); from ecran import simule
-from bl_ext.user_default.nemo_kit import skin, units
+from bl_ext.user_default.nemo_kit import skin, tl_places, units
 T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
@@ -44,13 +44,13 @@ def v_oeil(): ok("oeil cache le calque", not O("Texte").ak_visible and O("Texte"
 def c_solo(): col("Ellipse", skin.SOLO)
 def v_solo(): ok("solo cache les autres", O("Ellipse").ak_solo and O("Rectangle").hide_render and not O("Ellipse").hide_render); col("Ellipse", skin.SOLO)
 def c_lock(): ok("solo retire", not O("Rectangle").hide_render); col("Ellipse", skin.LOCK)
-def v_lock(): ok("verrou", O("Ellipse").hide_select); col("Ellipse", skin.NAME + 10)
+def v_lock(): ok("verrou", O("Ellipse").hide_select); col("Ellipse", tl_places.NAME + 10)
 def v_lock2(): ok("calque verrouille non selectionnable", not O("Ellipse").select_get()); col("Ellipse", skin.LOCK)
-def c_sel(): col("Rectangle", skin.NAME + 10)
+def c_sel(): col("Rectangle", tl_places.NAME + 10)
 def v_sel(): ok("clic = selection", O("Rectangle").select_get() and bpy.context.view_layer.objects.active == O("Rectangle"))
 def c_p(): touche("P")
 def v_p(): ok("P affiche Position (souris sur la compo)", T.shown(O("Rectangle")) == ["location"], T.shown(O("Rectangle")))
-def c_watch(): col("Rectangle", skin.WATCH, "location")
+def c_watch(): col("Rectangle", tl_places.WATCH, "location")
 def v_watch():
     bpy.ops.screen.screenshot(filepath=OUT + "/gestes0.png")
     n = {f for f, _ in T.key_marks(O("Rectangle"), "location", None)}; ok("chronometre pose une cle", n == {10}, n)
@@ -59,7 +59,7 @@ def v_auto(): n = {f for f, _ in T.key_marks(O("Rectangle"), "location", None)};
 def c_prev(): col("Rectangle", skin.K_PREV, "location")
 def v_prev(): ok("fleche : cle precedente", S().frame_current == 10, S().frame_current); col("Rectangle", skin.K_NEXT, "location")
 def v_next(): ok("fleche : cle suivante", S().frame_current == 40, S().frame_current); touche("F9")
-def v_f9(): bpy.ops.screen.screenshot(filepath=OUT + "/gestes1.png"); S().frame_set(20); R["v"] = O("Rectangle").ak_x; col("Rectangle", skin.WATCH, "location")
+def v_f9(): bpy.ops.screen.screenshot(filepath=OUT + "/gestes1.png"); S().frame_set(20); R["v"] = O("Rectangle").ak_x; col("Rectangle", tl_places.WATCH, "location")
 def v_watch2(): ok("chronometre efface en gardant la valeur", not T.curves_for(O("Rectangle"), "location") and abs(O("Rectangle").ak_x - R["v"]) < .01, (R["v"], O("Rectangle").ak_x))
 def c_s(): touche("S")
 def v_s(): ok("S affiche Echelle", T.shown(O("Rectangle")) == ["scale"], T.shown(O("Rectangle"))); touche("T")
@@ -68,12 +68,12 @@ def v_fl(): ok("fleches : 10 px", abs(O("Rectangle").ak_x - R["x"] - 10) < .01, 
 def v_dup():
     n = [o for o in S().objects if o.name.startswith("Rectangle")]; ok("Cmd+D duplique", len(S().objects) == R["n"] + 1 and len(n) == 2, [o.name for o in n])
     ok("couleurs independantes", len({o.active_material for o in n}) == 2); touche("DEL")
-def v_del(): ok("Suppr efface le calque", len(S().objects) == R["n"], len(S().objects)); col("Rectangle", skin.NAME + 10)
+def v_del(): ok("Suppr efface le calque", len(S().objects) == R["n"], len(S().objects)); col("Rectangle", tl_places.NAME + 10)
 def c_y(): touche("Y")
 def v_y(): ok("Y : point d'ancrage", bpy.context.workspace.tools.from_space_view3d_mode("OBJECT").idname == "ak.anchor"); touche("V")
 def v_v(): ok("V : selection", not S().tool_settings.use_transform_data_origin and bpy.context.workspace.tools.from_space_view3d_mode("OBJECT").idname == "builtin.scale_cage"); R["z"] = A("VIEW_3D").spaces.active.region_3d.view_camera_zoom; touche("PERIOD")
 def v_zoom(): ok(". zoome la compo", A("VIEW_3D").spaces.active.region_3d.view_camera_zoom > R["z"]); touche("SLASH", shift=True)
-def v_fit(): col("Rectangle", skin.LABEL)
+def v_fit(): col("Rectangle", tl_places.LABEL)
 def v_menu(): bpy.ops.screen.screenshot(filepath=OUT + "/gestes2.png"); touche("ESC")
 def c_3d(): r = G("DOPESHEET_EDITOR", "CHANNELS"); x0, y = ligne("Rectangle"); clic(x0 + skin.cols(r)["cube"], y)
 def v_3d(): ok("cube = calque 3D", units.is_3d(O("Rectangle"))); r = G("DOPESHEET_EDITOR", "CHANNELS"); x0, y = ligne("Rectangle"); clic(x0 + skin.cols(r)["cube"], y)

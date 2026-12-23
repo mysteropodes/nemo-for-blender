@@ -2,7 +2,7 @@
 import bpy
 from bpy.props import BoolVectorProperty, EnumProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lien, folders, precomp, units
+from . import comp_layer as cl, comp_lien, folders, folders_ops, precomp, units
 from .units import T, in_comp
 
 UNDO = {"REGISTER", "UNDO"}
@@ -164,7 +164,7 @@ class AK_OT_comp_drag(bpy.types.Operator):
     def aim(self, context, event):
         """Où tomberait la compo → {réglages de comp_layer.place}, None si ce n'est pas un endroit pour elle"""
         s, scene = bpy.data.scenes.get(self.name), context.scene
-        folders.drop = None
+        folders_ops.drop = None
         if s is None or not s.get("ak_compo") or not in_comp(scene) or context.mode != "OBJECT":
             return None
         a, r = under(context, event.mouse_x, event.mouse_y)
@@ -173,15 +173,15 @@ class AK_OT_comp_drag(bpy.types.Operator):
         x, y = event.mouse_x - r.x, event.mouse_y - r.y
         if a.type == "DOPESHEET_EDITOR" and r.type in {"WINDOW", "CHANNELS"} and scene.ak_timeline and not scene.ak_2d:
             with context.temp_override(area=a, region=r):
-                q = folders.target(bpy.context, y, [])
-                if q is None and folders.blocks(bpy.context):
+                q = folders_ops.target(bpy.context, y, [])
+                if q is None and folders_ops.blocks(bpy.context):
                     return None
             f = round(r.view2d.region_to_view(x, 0)[0]) if r.type == "WINDOW" else None
             if q is None:
                 return {} if not comp_lien.loops(scene, s) else None
             if comp_lien.loops(comp_lien.host(scene, q[0]), s):
                 return None
-            folders.drop = q[3:]
+            folders_ops.drop = q[3:]
             return {"dest": q[0], "anchor": q[1], "after": q[2], "frame": f}
         if a.type == "VIEW_3D" and r.type == "WINDOW" and not comp_lien.loops(scene, s):
             v = a.spaces.active.region_3d
@@ -207,7 +207,7 @@ class AK_OT_comp_drag(bpy.types.Operator):
         if not done and event.type not in {"RIGHTMOUSE", "ESC"}:
             return {"RUNNING_MODAL"}
         q = self.aim(context, event) if done and self.moved else None
-        folders.drop, _taken[0] = None, ""
+        folders_ops.drop, _taken[0] = None, ""
         for a in context.window.screen.areas:           # le panneau Projet aussi : sa ligne redevient une case
             a.tag_redraw()
         context.window.cursor_modal_restore()
@@ -224,7 +224,7 @@ class AK_OT_comp_drag(bpy.types.Operator):
         return {"FINISHED"} if self.moved else {"FINISHED", "PASS_THROUGH"}     # un simple clic : le panneau attend aussi le relâchement
 
     def cancel(self, context):
-        folders.drop, _taken[0] = None, ""
+        folders_ops.drop, _taken[0] = None, ""
 
 
 def _held(self, n=0):

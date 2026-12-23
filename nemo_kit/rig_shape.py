@@ -43,17 +43,17 @@ def curve(o):
 
 def drawn(o):
     """Tous les dessins d'un calque : (traits, aplats)"""
-    from . import bucket, paint, reshape
+    from . import bucket, paint, traits_points
     S, F = [], []
     for lay in o.data.layers:
         for f in lay.frames if not lay.hide else ():
             dr = f.drawing
             if not len(dr.strokes):
                 continue
-            P, R = reshape.places(dr)[:, :2].astype(float) * PX, dr.attributes.get("radius")
+            P, R = traits_points.places(dr)[:, :2].astype(float) * PX, dr.attributes.get("radius")
             R = floats(R.data, "value", 1)[:, 0] * PX if R else np.ones(len(P))
             m, cyc = bucket.column(dr, "material_index"), bucket.column(dr, "cyclic")
-            for k, (a, b) in enumerate(reshape.ranges(dr)):
+            for k, (a, b) in enumerate(traits_points.ranges(dr)):
                 if b > a:
                     F.append(P[a:b]) if m[k] == paint.FILL else S.append((P[a:b], bool(cyc[k]), float(np.median(R[a:b]))))
     return S, F

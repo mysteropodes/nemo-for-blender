@@ -3,7 +3,7 @@ import json
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anchor, fx, panes, pivot, trace
+from . import anchor, fx, panes, pivot_place, trace
 from .machine import CMD, MAC
 from .units import T, comp_view, in_comp, in_timeline
 
@@ -113,7 +113,7 @@ class AK_OT_reveal_more(bpy.types.Operator):
             return bpy.ops.nemo_kit.reveal_fx() if self.k == "E" else bpy.ops.nemo_kit.trace()
         if self.k == "E":
             return bpy.ops.nemo_kit.expr(do="REVEAL")
-        find = {"U": changed, "A": lambda o: [anchor.PATH] if pivot.able(o) else [], "F": lambda o: masks(o, ("doux",)), "M": lambda o: masks(o, ("doux", "ext", "opacite", "inverse")) + ([trace.PATH] if "ak_trace" in o else [])}[self.k]
+        find = {"U": changed, "A": lambda o: [anchor.PATH] if pivot_place.able(o) else [], "F": lambda o: masks(o, ("doux",)), "M": lambda o: masks(o, ("doux", "ext", "opacite", "inverse")) + ([trace.PATH] if "ak_trace" in o else [])}[self.k]
         L = [(o, set(find(o))) for o in t.picked_layers(context) or t.layers(context)]
         if not any(P for _o, P in L):
             self.report({"INFO"}, "Rien de modifié" if self.k == "U" else "Pas de point d'ancrage sur ce calque" if self.k == "A" else "Pas de masque sur ce calque")

@@ -156,27 +156,27 @@ def popup(z, region, low, high):
 
 def mark(p, say, o, path, cy):
     """Sur la ligne de la propriété : le triangle qui déplie l'expression, et l'alerte si elle ne marche pas"""
-    from . import skin
+    from . import tl_places
     u = T().px
     if editing(o, path) or has(o, path):
-        icon(p, "OPEN" if is_open(o, path) else "SHUT", u(skin.WATCH - 13), cy, u(6), rgb(DIM), u(1.3))
+        icon(p, "OPEN" if is_open(o, path) else "SHUT", u(tl_places.WATCH - 13), cy, u(6), rgb(DIM), u(1.3))
         if fault(o, path):
-            warn(p, u(skin.WATCH - 28), cy, u(5.5))
-            say(u(skin.WATCH - 28), cy - u(3.5), "!", u(8), rgb(BG), center=True)
+            warn(p, u(tl_places.WATCH - 28), cy, u(5.5))
+            say(u(tl_places.WATCH - 28), cy - u(3.5), "!", u(8), rgb(BG), center=True)
 
 
 def draw_row(p, say, o, row, y0, y1, w):
     """À gauche : « Expression : Opacité » et ses icônes"""
-    from . import skin
+    from . import tl_places
     u, path = T().px, row[len(EX):]
     r, d = exprs.rec(o, path), folds(o).get(path, [0, 0])
     p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb("17161A"), u(5))
     cy = y1 - u(17)
     name = f"Expression : {fx.label(o, path)}"
-    room = u(skin.VALUE - skin.PROP + 5)
+    room = u(tl_places.VALUE - tl_places.PROP + 5)
     s = next((q for q in (11, 10, 9) if fit(name, u(q), room) == name), 9)
-    say(u(skin.PROP), cy - u(4), fit(name, u(s), room), u(s), rgb(TEXT, .85))
-    X = {k: u(skin.VALUE + v) for k, v in ICONS.items()}
+    say(u(tl_places.PROP), cy - u(4), fit(name, u(s), room), u(s), rgb(TEXT, .85))
+    X = {k: u(tl_places.VALUE + v) for k, v in ICONS.items()}
     on = active(o, path) or editing(o, path)
     x = X["ON"]
     if on:
@@ -199,8 +199,8 @@ def draw_row(p, say, o, row, y0, y1, w):
     p.line([(x - u(2), cy - u(2)), (x + u(2.4), cy + u(2.4))], c, u(1.1))
     p.line([(x - u(.4), cy + u(2.6)), (x + u(2.6), cy + u(2.6)), (x + u(2.6), cy - u(.4))], c, u(1.1))
     if fault(o, path):
-        warn(p, u(skin.WATCH), cy, u(6))
-        say(u(skin.WATCH), cy - u(4), "!", u(9), rgb(BG), center=True)
+        warn(p, u(tl_places.WATCH), cy, u(6))
+        say(u(tl_places.WATCH), cy - u(4), "!", u(9), rgb(BG), center=True)
 
 
 # ---------------------------------------------------------------- allumer, couper, montrer le graphe du résultat

@@ -6,14 +6,11 @@ from mathutils import Vector
 from . import langue
 from .comp import PX
 
-_T = []
+_T = []                                                 # la timeline du kit : elle s'inscrit ici d'elle-même, voir timeline.py
 
 
 def T():
-    """La timeline du kit (timeline.py), chargée au premier appel : ses modules ont eux-mêmes besoin de celui-ci"""
-    if not _T:
-        from . import timeline
-        _T.append(timeline)
+    """La timeline du kit"""
     return _T[0]
 
 

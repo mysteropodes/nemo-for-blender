@@ -1,6 +1,7 @@
 """Plusieurs parents, à la souris : fil avec Maj et Alt, liste, lignes Parents, valeur tirée, chronomètre, Propriétés, clic droit, annulation, glisser dans la vue"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bpy_extras.view3d_utils import location_3d_to_region_2d as P2
 from bl_ext.user_default.nemo_kit import multiparent as mp, panes, snap, finder, mouse
 def pt(v): r = G("VIEW_3D", "WINDOW"); q = P2(r, A("VIEW_3D").spaces.active.region_3d, v); return r.x + q.x, r.y + q.y
@@ -30,14 +31,14 @@ def liste(n, **m): return lambda: clic(colx() + T.px(45), ligne(n)[1], **m)
 def annule(): touche("Z", oskey=True)
 def bouge_main(): O("Main").ak_y -= 200; O("Main").update_tag()
 def valeur(n, d):
-    def f(): r = G("DOPESHEET_EDITOR", "CHANNELS"); x, y = ligne("Tasse", mp.path(n)); return tire(x + T.px(skin.VALUE + 8), y, d, 0)
+    def f(): r = G("DOPESHEET_EDITOR", "CHANNELS"); x, y = ligne("Tasse", mp.path(n)); return tire(x + T.px(tl_places.VALUE + 8), y, d, 0)
     return geste(f)
 def v_annule(): ok("Cmd+Z : de nouveau un seul parent", O("Tasse").parent == O("Main") and not mp.on(O("Tasse")) and fixe(), noms())
 def pas_de_saut(): ok("rien ne saute au passage", fixe(), loin(R["c"], coins("Tasse")))
 def cles(i): return [(round(k.co.x), round(k.co.y)) for fc in T.curves_for(O("Tasse"), mp.path(i)) for k in fc.keyframe_points]
 def tire_vue(): x, y = pt(O("Tasse").matrix_world.translation); R["p"] = O("Tasse").matrix_world.translation.copy(); return tire(x + 6, y + 6, 80, 40)
 def v_vue(): d = (O("Tasse").matrix_world.translation - R["p"]); a, b = pt(R["p"]), pt(O("Tasse").matrix_world.translation); ok("glisser dans la vue : le calque suit la souris", abs(b[0] - a[0] - 80) < 4 and abs(b[1] - a[1] - 40) < 4, (b[0] - a[0], b[1] - a[1]))
-def menu_calque(): x, y = ligne("Tasse"); clic(x + T.px(skin.NAME + 20), y, "RIGHTMOUSE")
+def menu_calque(): x, y = ligne("Tasse"); clic(x + T.px(tl_places.NAME + 20), y, "RIGHTMOUSE")
 def cherche(): ok("recherche de commandes", sum("multi parent" in (q[0] + q[1]).lower() for q in finder.CMDS) >= 5)
 def fondu(): W(); bpy.context.window_manager.ak_mp_fade = 8
 def cliquer_vers(n):
@@ -47,7 +48,7 @@ def cliquer_vers(n):
 def ouvre():
     with vue(): T.unfold(O("Tasse"))
 def chrono():
-    x, y = ligne("Tasse", mp.path(1)); clic(x + T.px(skin.WATCH), y)
+    x, y = ligne("Tasse", mp.path(1)); clic(x + T.px(tl_places.WATCH), y)
 def dossier():
     with vue(): choisir("Table"); bpy.ops.nemo_kit.folder("EXEC_DEFAULT", True, do="NEW"); choisir("Tasse")
 def cles_choisies(f):
@@ -65,7 +66,7 @@ Q = [esc, debut, rien, rien, lambda: choisir("Tasse"), rien, note, fil("Tasse", 
      lambda: bpy.ops.ed.undo_push(message="x"), rien, fil("Tasse", "Table", shift=True), rien, rien, lambda: ok("Maj+fil : un parent de plus, rien ne bouge", noms() == ["Main", "Table"] and fixe(), (noms(), loin(R["c"], coins("Tasse")))), lambda: ok("la colonne le dit", T.parent_name(O("Tasse")) == "2 parents"),
      lambda: ok("les lignes se montrent", lignes("Tasse")[-3:] == [skin.MP_ROW, mp.path(1), mp.path(2)], lignes("Tasse")), rien, shot("mp_lignes"),
      annule, rien, rien, rien, v_annule, fil("Tasse", "Table", shift=True), rien, rien,
-     lambda: clic(ligne("Tasse", skin.MP_ROW)[0] + T.px(skin.WATCH + 10), ligne("Tasse", skin.MP_ROW)[1]), rien, lambda: ok("clic sur Parents : replie", mp.path(1) not in lignes("Tasse"), lignes("Tasse")),
+     lambda: clic(ligne("Tasse", skin.MP_ROW)[0] + T.px(tl_places.WATCH + 10), ligne("Tasse", skin.MP_ROW)[1]), rien, lambda: ok("clic sur Parents : replie", mp.path(1) not in lignes("Tasse"), lignes("Tasse")),
      lambda: T.show(O("Tasse"), set(mp.paths(O("Tasse")))), rien, valeur(2, -100), rien, rien, lambda: ok("tirer une influence", 0 <= mp.value(O("Tasse"), 2) < 90 and mp.value(O("Tasse"), 1) == 100, [mp.value(O("Tasse"), i) for i in (1, 2)]), annule, rien, rien, rien, lambda: ok("Cmd+Z rend l'influence", mp.value(O("Tasse"), 2) == 100, mp.value(O("Tasse"), 2)),
      lambda: T.show(O("Tasse"), set(mp.paths(O("Tasse")))), rien, chrono, rien, rien, lambda: ok("chronometre : une cle", len(cles(1)) == 1, cles(1)), chrono, rien, rien, lambda: ok("chronometre coupe", not cles(1)),
      liste("Tasse"), rien, rien, rien, shot("mp_liste"), esc, rien, rien, menu_calque, rien, rien, shot("mp_menu"), esc, rien, rien,

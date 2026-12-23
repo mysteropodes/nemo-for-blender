@@ -1,7 +1,8 @@
 """Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre. Avec des images clés choisies, ce sont elles qu'on copie ; avec un effet ou une propriété, voir fx_clip.py."""
 import bpy
 from bpy.props import EnumProperty
-from . import anchor, folders, fx_clip, graph_edit, keylabels, multiparent, precomp, precomp_opacite
+from . import anchor, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp, precomp_opacite
+from .comp_copie import loose
 from .units import T, in_comp
 
 NAME = "AK_presse"
@@ -36,7 +37,7 @@ def picked(context):
     scene = context.scene
     nodes = folders.tree(scene)
     L, up = precomp.items([o for o in T().picked_layers(context) if precomp_opacite.LOW not in o], scene), folders.parents(nodes)
-    L = [x for x in L if not any(a in L for a in folders._ups(x, up))]
+    L = [x for x in L if not any(a in L for a in folders_ops._ups(x, up))]
     return [["COLL", x, folders.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x] for x in L]
 
 
@@ -50,24 +51,6 @@ def copy(context, link=False):
     of = {b.name: a.name for a, b in tw.items() if isinstance(b, bpy.types.Object)} if link else {}
     _held.update(what="LAYERS", of=of, names=[(x.name, isinstance(x, bpy.types.Collection)) for x in tops], scene=context.scene.name)
     return len(tops)
-
-
-def loose(scene, twin):
-    """Collé dans une autre compo : on oublie parents, caches et liens restés dans la première, sans bouger"""
-    here = set(scene.objects)
-    kids = [o for o in twin.values() if isinstance(o, bpy.types.Object)]
-    for o in kids:
-        if multiparent.loose(o, here):
-            pass
-        elif o.parent and o.parent not in here:
-            w = anchor.mat(o)
-            o.parent = None
-            o.matrix_world = w
-        for i in reversed([i for i, q in enumerate(o.ak_mattes) if (q.obj and q.obj not in here) or (q.coll and q.coll not in scene.collection.children_recursive)]):
-            o.ak_mattes.remove(i)
-        for l in (o.ak_tl_in, o.ak_tl_out):
-            if l.obj and l.obj not in here:
-                l.obj = None
 
 
 def paste(context, at_head=False):
@@ -120,7 +103,7 @@ class AK_OT_press(bpy.types.Operator):
 
     def execute(self, context):
         t = T()
-        keys = folders.live_keys(context)
+        keys = folders_ops.live_keys(context)
         if self.do in {"COPY", "CUT", "LINK"}:
             from .svg2d import copied
             copied(context)

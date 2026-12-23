@@ -7,10 +7,11 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import canvas, fx, paint, pen, puppet
+from . import canvas, fond_contour, fx, nouveau_calque, paint, pen, puppet
 from .blending import image_node
 from .comp import comp_camera, place_camera
 from .layers import add_layer, flat_material
+from .outil_actif import DRAW, current, focus
 from .outils_familles import CAMERA, DRAWN, PAINT, SHAPES, SOLIDS, VIEWS
 from .units import T, box
 
@@ -37,7 +38,6 @@ TOOLS = {
     "POINTS": ("Modifier les lignes (Maj+G)", "Tirer une ligne : elle plie en douceur. Tirer un de ses points : lui et son voisinage. Mode Aimant : un cercle qui pousse. Pour les dessins comme pour les tracés à la plume", None),
     "SHAPPER": ("Shapper (Cmd+P)", "Poser des pins en chaîne sur un calque, puis les tirer : il se plie comme un bras. Réglages, ressort et vent dans le volet Shapper", None)}
 CYCLES = {"H": VIEWS, "Q": SHAPES, "C": CAMERA, "G": ("PEN", "POINTS"), "B": (*PAINT, "ROTO"), "P": ("PUPPET", "SHAPPER")}
-DRAW = {"BRUSH": "builtin.brush", "BUCKET": "builtin_brush.Fill", "ERASER": "builtin_brush.Erase", "G_LINE": "builtin.line", "G_BOX": "builtin.box", "G_CIRCLE": "builtin.circle"}
 CYCLES_2D = {"H": VIEWS, "G": ("PEN", "POINTS"), "Q": DRAWN, "C": ("SELECT",), "B": ("BRUSH", "BUCKET", "ERASER"), "P": ("PUPPET", "SHAPPER")}
 PICTURE = {"G_LINE": "g_line", "G_BOX": "rect", "G_CIRCLE": "ellipse"}
 HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre. Image choisie : pose un masque"),
@@ -53,25 +53,6 @@ def load(name):
     """Lit l'image maintenant, plutôt qu'au premier affichage"""
     if _icons and name in _icons:
         _icons[name].icon_size[:]
-
-
-def current(context):
-    """L'outil en cours, d'après l'état réel de Blender"""
-    cur = context.workspace.tools.from_space_view3d_mode(context.mode)
-    cur, m, o = cur.idname if cur else "", context.mode, context.object
-    if m == "PAINT_GREASE_PENCIL":
-        return next((k for k, v in DRAW.items() if v == cur), "ERASER" if "rase" in cur else "BRUSH")
-    if m == "EDIT_GREASE_PENCIL":
-        return "STROKES"
-    if m == "PAINT_TEXTURE":
-        return "STAMP" if "clone" in cur else "ERASER"
-    if m == "EDIT_CURVE":
-        return "PEN"
-    if m == "EDIT_TEXT":
-        return "TEXT"
-    if cur.startswith("ak."):
-        return cur[3:].upper()
-    return "ROTATE" if cur == "builtin.rotate" else "SELECT"
 
 
 # ---------------------------------------------------------------- géométrie
@@ -123,8 +104,7 @@ def new_shape(context, kind):
     write_shape(cu, kind, .01, .01)
     o = add_layer(context, bpy.data.objects.new(name, cu), flat_material(name, (.8, .8, .8)))
     o["ak_trace"] = 0.0
-    from .shape_look import dress
-    dress(o)
+    fond_contour.dress(o)
     return o
 
 
@@ -182,14 +162,6 @@ def under(context, p, only=None):
         if min(v.x for v in c) <= q.x <= max(v.x for v in c) and min(v.y for v in c) <= q.y <= max(v.y for v in c):
             return o
     return None
-
-
-def focus(context, o):
-    for x in context.selected_objects:
-        x.select_set(False)
-    if o:
-        o.select_set(True)
-        context.view_layer.objects.active = o
 
 
 def zoom_at(context, x, y, z):
@@ -261,9 +233,7 @@ class AK_OT_canvas(bpy.types.Operator):
         p = on_plane(context, self.x, self.y)
         o = under(context, p, {"FONT"})
         if o is None:
-            cu = bpy.data.curves.new("Texte", "FONT")
-            cu.body, cu.size, cu.align_x, cu.align_y = "Texte", 1.0, "LEFT", "TOP_BASELINE"
-            o = add_layer(context, bpy.data.objects.new("Texte", cu), flat_material("Texte", (.9, .9, .9)))
+            o = nouveau_calque.text(context)
             o.location.xy = p.xy
         focus(context, o)
         bpy.ops.object.mode_set(mode="EDIT")

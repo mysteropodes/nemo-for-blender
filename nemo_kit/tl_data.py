@@ -418,7 +418,7 @@ def value_cells(o, p):
 def value_boxes(o, p, ci=None):
     """[(composante, texte, gauche, droite)] : le dessin et le clic lisent la même place"""
     from .gfx import width
-    from .skin import VALUE
+    from .tl_places import VALUE
     u, out = T().px, []
     x = u(VALUE)
     for i, s in T().value_cells(o, p):

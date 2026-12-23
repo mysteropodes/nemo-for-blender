@@ -1,6 +1,6 @@
 """Parcours guidés : ce qui entoure une leçon. Les leçons finies, les fenêtres, la vue à remettre comme avant, et le ménage de la compo d'exemple"""
 import bpy
-from . import comp, scripts
+from . import comp, fichiers
 
 FILE = "parcours.json"                                  # les leçons finies
 MARK = "ak_parcours"                                    # marque la compo d'exemple ; sa valeur : la compo d'où l'on vient
@@ -8,14 +8,14 @@ MARK = "ak_parcours"                                    # marque la compo d'exem
 
 # ---------------------------------------------------------------- leçons finies
 def finished():
-    d = scripts.store(FILE, None)[1]
+    d = fichiers.store(FILE, None)[1]
     return set(d.get("faites", ())) if isinstance(d, dict) else set()
 
 
 def tick(name=None):
     """Coche une leçon ; sans nom, efface toutes les coches"""
     try:
-        scripts.keep(FILE, {"faites": sorted(finished() | {name}) if name else []})
+        fichiers.keep(FILE, {"faites": sorted(finished() | {name}) if name else []})
     except OSError:                                     # dossier en lecture seule
         pass
 

@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, canvas, floating, folders, keylabels, langue, switches, units, workshop
+from . import actions, canvas, floating, folders_ops, keylabels, langue, switches, units, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -146,7 +146,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.separator()
         switches.in_menu(l, context)
         l.separator()
-        folders.in_menu(l, context)
+        folders_ops.in_menu(l, context)
         l.separator()
         l.menu("AK_MT_remap")
         l.menu("AK_MT_time")

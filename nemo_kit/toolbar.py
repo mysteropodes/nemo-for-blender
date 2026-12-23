@@ -1,7 +1,7 @@
 """La barre d'outils rangée par familles, comme dans After : un bouton par famille, qui garde le dernier outil pris. Clic : cet outil. Clic long ou clic droit : toute la famille.
 Le raccourci d'une famille passe d'un outil au suivant."""
 import bpy
-from . import tools
+from . import outil_actif, tools
 from .outils_familles import FAMILY, last
 from .tools import TOOLS
 
@@ -15,7 +15,7 @@ def image(k):
 
 
 def rows(l, context, key):
-    now = tools.current(context)
+    now = outil_actif.current(context)
     for k in FAMILY[key][1]:
         l.operator("nemo_kit.tool", text=TOOLS[k][0], icon_value=image(k), depress=k == now).tool = k
 
@@ -26,7 +26,7 @@ def _menu(key):
 
 def bar(lay, context):
     """La barre, dessinée dans la colonne de gauche de la compo, ou dans son en-tête"""
-    now = tools.current(context)
+    now = outil_actif.current(context)
     for n, part in enumerate(BAR_2D if context.scene.ak_2d else BAR):
         if n:
             lay.separator(factor=.35)

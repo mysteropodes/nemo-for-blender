@@ -1,14 +1,13 @@
 """Panneaux « Options d'effet » (à gauche, F3) et « Effets et animations prédéfinies » (à droite)."""
 import textwrap
 import bpy
-from . import curves, panes
+from . import curves, panes, text_range_ui
 from . import exprs, fx, fx_clip, fx_lut, fx_ops, presets, text_range
 from .fx_build import carte
 from .fx import C, CATS, CHOICE, FX, I, J, L, S, STILL, params, path, stack, where, fits
 from .units import T, in_comp
 
 SUB = {"vide": "tiret", "tdecal": "tiret", "couleur2": "grad", "gangle": "grad", "ondel": "onde", "ondep": "onde", "tremt": "trem", "treme": "trem"}      # réglage de contour → l'option qui le montre
-
 
 
 def idle(kind, key, o, i, t):
@@ -308,7 +307,7 @@ class AK_OT_show_text(bpy.types.Operator):
     bl_label = "Animer le texte"
 
     def execute(self, context):
-        text_range.show(context)
+        text_range_ui.show(context)
         return {"FINISHED"}
 
 

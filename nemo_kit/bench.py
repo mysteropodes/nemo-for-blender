@@ -1,7 +1,7 @@
 """Ce que partagent les outils de l'onglet « Outils » : le volet, les calques choisis, des courbes de Bézier simples tirées de valeurs image par image."""
 import numpy as np
 from mathutils import Vector
-from . import exprs, pivot, precomp, units
+from . import exprs, pivot_place, precomp, units
 from .comp import PX
 from .units import T, in_comp
 
@@ -55,7 +55,7 @@ def shift(o, d):
     """Déplace le calque de d, donné dans la compo, avec toutes ses clés de position"""
     if o.parent:
         d = (o.parent.matrix_world @ o.matrix_parent_inverse).to_3x3().inverted_safe() @ Vector((d[0], d[1], 0))
-    pivot._offset(o, Vector((d[0], d[1], 0)))
+    pivot_place._offset(o, Vector((d[0], d[1], 0)))
 
 
 def field(o, path):

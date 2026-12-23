@@ -1,7 +1,7 @@
 """La timeline à l'écran : clés, bandes du haut, liste, touches, double-clics, hauteurs de ligne, dessin de secours (partie 9 du cahier). PARTIE = 1, 2 ou 3"""
 import math, os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import folders, precomp, skin, tl_bords, tl_dessin, tl_gestes, tl_rows, tl_vue
+from bl_ext.user_default.nemo_kit import folders, precomp, skin, tl_places, tl_bords, tl_dessin, tl_gestes, tl_rows, tl_vue
 Q = []; pas = lambda *F: Q.extend(F); PART = os.environ.get("PARTIE", "1"); D = "DOPESHEET_EDITOR"; R = {}
 def X(f): r = G(D, "WINDOW"); return r.x + T.x_of(r, f)
 def L(n, p=None): return ligne(n, p)[1]
@@ -92,7 +92,7 @@ if PART == "2":
     pas(remet, rien, casse, rien, rien, shot("secours_total"), rien, casse2, rien, rien, T.redraw, rien, shot("secours"), rien, T.redraw, rien, shot("secours"), v("41 dessin en panne : une seule erreur par cause", lambda: 1 <= len(tl_dessin.error) <= 4 and len(set(tl_dessin.error)) == len(tl_dessin.error), lambda: len(tl_dessin.error)), lambda: (setattr(tl_bords, "draw", R["b"]), T.redraw()), rien, rien, shot("secours_fini"))
 if PART == "3":
     B = lambda n, p, i=0: next(b for b in T.value_boxes(O(n), p) if b[0] in (i, None)) if T.value_boxes(O(n), p) else None
-    VX = lambda: G(D, "CHANNELS").x + T.px(skin.VALUE + 14)
+    VX = lambda: G(D, "CHANNELS").x + T.px(tl_places.VALUE + 14)
     pas(remet, rien, lambda: S().frame_set(75), geste(lambda: tire(VX(), RL(), 30)), rien, lambda: R.update(x=T.read_value(O("Rectangle"), "location", 0)), v("33 tirer X : clé posée, la propriété étant animée", lambda: 75 in F("Rectangle"), lambda: (F("Rectangle"), R["x"])), shot("valeur"), zed, rien, rien, rien, v("42 un seul Cmd+Z", lambda: F("Rectangle") == [40, 60, 100], lambda: F("Rectangle")))
     pas(lambda: (O("Texte").animation_data_clear(), T.show(O("Texte"), ["location"])), rien, rien, lambda: R.update(x=T.read_value(O("Texte"), "location", 0)), geste(lambda: tire(VX(), L("Texte", "location"), 30)), rien, lambda: R.update(d=T.read_value(O("Texte"), "location", 0) - R["x"]), v("33 sans animation : pas de clé", lambda: abs(R["d"]) > 5 and not F("Texte"), lambda: R["d"]),
         lambda: R.update(x=T.read_value(O("Texte"), "location", 0)), geste(lambda: tire(VX(), L("Texte", "location"), 30, shift=True)), rien, v("33 Maj : dix fois plus", lambda: 8 < (T.read_value(O("Texte"), "location", 0) - R["x"]) / R["d"] < 12, lambda: (T.read_value(O("Texte"), "location", 0) - R["x"]) / R["d"]),

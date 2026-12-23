@@ -181,7 +181,7 @@ class AK_OT_comp_settings(_CompProps, bpy.types.Operator):
         if s.get("ak_compo") and not self.properties.is_property_set("color"):
             self.color = get_background(s)
         if s.get("ak_compo"):                           # les clés gardent leur place en secondes, comme dans After
-            from .comps import set_fps
+            from .cadence import set_fps
             set_fps(s, self.fps)
             start = s.frame_start
         setup(s, *self.size(), self.fps, self.seconds, self.color, self.mode, start)

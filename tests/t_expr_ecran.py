@@ -1,6 +1,7 @@
 """Expressions à la souris et au clavier : Alt+clic, saisie, erreur, panneau d'effets, grand éditeur, annulation, lecture."""
 import os, sys, time; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import exprs, fx, expr_ui, links, source_text
 Q = []; pas = lambda *F: Q.extend(F); D = "DOPESHEET_EDITOR"
 trois = (rien,) * 4
@@ -14,7 +15,7 @@ def cree():
         bpy.ops.nemo_kit.fx_add(kind="layer"); bpy.ops.nemo_kit.fx_add(kind="check"); bpy.ops.nemo_kit.fx_add(kind="color")
         T.pick(bpy.context, [t]); T.show(o, {"location", units.ROT}); S().frame_set(30); bpy.ops.ed.undo_push(message="pose")
 def tape(s): w = W(); [simule(w, type="A", value="PRESS", x=900, y=500, unicode=c) or simule(w, type="A", value="RELEASE", x=900, y=500) for c in s]
-pas(esc, esc, cree, *trois, lambda: col("Carré", skin.WATCH, units.ROT, alt=True), *trois, shot("menu"), esc, *trois)
+pas(esc, esc, cree, *trois, lambda: col("Carré", tl_places.WATCH, units.ROT, alt=True), *trois, shot("menu"), esc, *trois)
 def pose(): R["e"] = exprs.put(O("Carré"), units.ROT, "time * 90"), exprs.put(O("Carré"), "location", 'v = value;\nv + [0, Math.sin(time * 6) * 120]'), exprs.put(O("Titre"), exprs.TEXT, 'Math.round(effect("Curseur")("Curseur")) + " %"'), exprs.put(O("Titre"), units.OPA, 'efect(1)'); T.show(O("Titre"), {exprs.TEXT, units.OPA, '["fx1_curseur"]'}); bpy.ops.ed.undo_push(message="expr")
 pas(pose, *trois, lambda: S().frame_set(31), *trois, shot("timeline"), lambda: ok("texte compte", O("Titre").data.body == "51 %", O("Titre").data.body), lambda: ok("trois bonnes, une fausse", R["e"][:3] == (None,) * 3 and "efect" in (R["e"][3] or ""), R["e"]))
 pas(lambda: T.pick(bpy.context, [O("Carré")]), *trois, lambda: op("nemo_kit.expr_text", path=units.ROT), *trois, lambda: simule(W(), type="A", value="PRESS", x=900, y=500, oskey=True), rien, lambda: tape("value-time*45"), rien, shot("saisie"), lambda: simule(W(), type="RET", value="PRESS", x=900, y=500), rien, lambda: simule(W(), type="RET", value="PRESS", x=900, y=500), *trois,

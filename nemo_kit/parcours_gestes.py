@@ -1,7 +1,7 @@
 """Parcours guidés : de quoi écrire une leçon. L'étape et la leçon, ce qui se mesure, et ce qui remet l'exemple dans l'état qu'une étape demande.
 Une étape : titre, texte, where (ce qu'on encadre), measure (ce qu'on mesure), done (ce qui compte comme fait ; sans lui, tout changement), before (ce qu'elle suppose déjà fait : on a pu passer la précédente)."""
 import bpy
-from . import tools, viewer
+from . import outil_actif, viewer
 from .parcours_lieux import obj
 from .units import T
 
@@ -134,7 +134,7 @@ def zoom():
 
 
 def hold():
-    return tools.current(bpy.context)
+    return outil_actif.current(bpy.context)
 
 
 def playing():

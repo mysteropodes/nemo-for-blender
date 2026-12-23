@@ -1,7 +1,7 @@
 """Raccourcis d'After. Ceux de la timeline marchent aussi quand la souris est sur la compo, comme dans After."""
 import json
 import bpy
-from . import canvas, shortcuts
+from . import shortcuts, vue_tournee
 from .machine import CMD
 
 KEYS = [("nemo_kit.comp_new", "N", (CMD, "alt"), {}), ("nemo_kit.comp_settings", "K", (CMD,), {}),
@@ -134,7 +134,7 @@ def register():
         _add(km, "nemo_kit.comp_nav", "TRACKPADPAN", props={"action": "ZOOM"}, value="ANY")
         _add(km, "nemo_kit.comp_nav", "TRACKPADPAN", ("shift",), {"action": "PAN"}, value="ANY")
         _add(km, "nemo_kit.comp_nav", "MIDDLEMOUSE", props={"action": "PAN"})
-        if canvas.READY:
+        if vue_tournee.READY:
             for v in ("PRESS", "DOUBLE_CLICK"):
                 _add(km, "nemo_kit.canvas_turn", "LEFTMOUSE", value=v, alt=True, shift=-1)
             _add(km, "nemo_kit.canvas_turn", "MOUSEROTATE", value="ANY", any=True)

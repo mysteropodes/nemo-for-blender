@@ -4,7 +4,7 @@ elle suit donc la clé quand on la déplace, la duplique, annule ou enregistre."
 import random
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import scripts
+from . import fichiers
 from .units import T
 
 REST, STEP = 1.70158, 1e-4
@@ -144,7 +144,7 @@ class AK_OT_key_numbers(bpy.types.Operator):
         global numbers
         numbers = not numbers
         try:
-            scripts.keep(FILE, {"numeros": numbers})
+            fichiers.keep(FILE, {"numeros": numbers})
         except OSError:                                 # dossier en lecture seule : le choix vaut jusqu'à la fermeture
             pass
         T().redraw()
@@ -202,7 +202,7 @@ def register():
     global numbers
     for c in classes:
         bpy.utils.register_class(c)
-    d = scripts.store(FILE, None)[1]
+    d = fichiers.store(FILE, None)[1]
     numbers = isinstance(d, dict) and d.get("numeros") is True
     _pictures()
     m = getattr(bpy.types, "AK_MT_keys_kind", None)

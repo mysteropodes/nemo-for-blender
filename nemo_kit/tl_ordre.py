@@ -1,5 +1,5 @@
 """Monter et descendre dans l'ordre des calques, sans quitter son dossier."""
-from . import folders, precomp
+from . import folders, folders_ops, precomp
 from .units import T
 
 
@@ -31,7 +31,7 @@ def step(self, context):
         return {"CANCELLED"}
     nodes = folders.tree(scene)
     up = folders.parents(nodes)
-    chosen = {x for x in chosen if not any(a in chosen for a in folders._ups(x, up))}     # un dossier emporte déjà son contenu
+    chosen = {x for x in chosen if not any(a in chosen for a in folders_ops._ups(x, up))}     # un dossier emporte déjà son contenu
     was = [id(n[1]) for n in _all(nodes)]
     for home in {up.get(x) for x in chosen}:
         line = folders.branch(nodes, home)

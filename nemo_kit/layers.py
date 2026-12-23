@@ -1,6 +1,6 @@
 """Créer et ranger des calques. L'ordre de la timeline AE pilote l'empilement à l'image."""
 import bpy
-from bpy.props import EnumProperty, FloatVectorProperty
+from bpy.props import EnumProperty
 from mathutils import Vector
 from . import anchor, multiparent, units
 from .comp import size_units
@@ -161,59 +161,6 @@ def shape_curve(name, kind, size):
     return cu
 
 
-class AK_OT_add_layer(bpy.types.Operator):
-    "Ajouter un calque au-dessus des autres"
-    bl_idname = "nemo_kit.add_layer"
-    bl_label = "Nouveau calque"
-    bl_options = {"REGISTER", "UNDO"}
-    kind: EnumProperty(name="Type", items=[
-        ("SOLID", "Solide", "Aplat de la taille de la compo"), ("TEXT", "Texte", "Tab pour modifier le texte"),
-        ("RECT", "Rectangle", "Tracé modifiable"), ("ELLIPSE", "Ellipse", "Tracé modifiable"),
-        ("NULL", "Objet nul", "Contrôleur invisible au rendu"), ("GRADIENT", "Dégradé", "Fond en dégradé vertical"),
-        ("ADJUST", "Calque d'effets", "Ses effets touchent tout ce qui est dessous"),
-        ("JOY", "Manette", "Un manche à tirer dans la compo. À associer ensuite à cinq clés choisies : centre, droite, gauche, haut, bas"),
-        ("SLIDER", "Curseur", "Un curseur à tirer dans la compo. À associer ensuite à des clés choisies, une par cran")])
-    color: FloatVectorProperty(name="Couleur", subtype="COLOR", size=3, min=0, max=1, default=(0.8, 0.8, 0.8))
-
-    @classmethod
-    def poll(cls, context):
-        return context.mode == "OBJECT"
-
-    def draw(self, context):
-        if self.kind not in {"NULL", "JOY", "SLIDER"}:
-            self.layout.prop(self, "color")
-
-    def execute(self, context):
-        w, h = size_units(context.scene)
-        if self.kind == "ADJUST":
-            from .fx import adjust_layer
-            adjust_layer(context)
-            return {"FINISHED"}
-        if self.kind in {"JOY", "SLIDER"}:
-            from .poses import make
-            make(context, self.kind, True)
-            return {"FINISHED"}
-        name = {"SOLID": "Solide", "TEXT": "Texte", "RECT": "Rectangle", "ELLIPSE": "Ellipse", "NULL": "Nul", "GRADIENT": "Dégradé"}[self.kind]
-        if self.kind == "NULL":
-            o = bpy.data.objects.new(name, None)
-            o.empty_display_type, o.empty_display_size = "CUBE", 0.5
-            add_layer(context, o)
-            return {"FINISHED"}
-        if self.kind in {"SOLID", "GRADIENT"}:
-            data = plane_mesh(name, w, h)
-        elif self.kind == "TEXT":
-            data = bpy.data.curves.new(name, "FONT")
-            data.body, data.size = "Texte", 2.0
-            data.align_x, data.align_y = "CENTER", "CENTER"
-        else:
-            data = shape_curve(name, self.kind, 4.0)
-        m = flat_material(name, self.color)
-        if self.kind == "GRADIENT":
-            make_gradient(m, self.color, tuple(c * 0.15 for c in self.color))
-        add_layer(context, bpy.data.objects.new(name, data), m)
-        return {"FINISHED"}
-
-
 class AK_OT_group(bpy.types.Operator):
     "Range les calques sélectionnés dans un dossier de la timeline et les attache à un nul commun"
     bl_idname = "nemo_kit.group"
@@ -279,10 +226,10 @@ class AK_OT_arrange(bpy.types.Operator):
             for k in dirs:
                 precomp.center(k)
             rest = [o for o in context.selected_objects if o not in dirs]
-            from . import pivot
+            from . import pivot_place
             for o in rest:
-                if pivot.able(o):
-                    pivot.move(o, pivot.spot(o, "MC"))
+                if pivot_place.able(o):
+                    pivot_place.move(o, pivot_place.spot(o, "MC"))
             return {"FINISHED"}
         w, h = size_units(context.scene)
         for o in context.selected_objects:
@@ -324,7 +271,7 @@ class AK_OT_layer_3d(bpy.types.Operator):
         return {"FINISHED"}
 
 
-classes = (AK_OT_add_layer, AK_OT_group, AK_OT_arrange, AK_OT_layer_3d)
+classes = (AK_OT_group, AK_OT_arrange, AK_OT_layer_3d)
 
 
 def register():

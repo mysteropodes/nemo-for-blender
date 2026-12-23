@@ -10,7 +10,7 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
-from . import anim2d, bucket, inbetween, kease, units
+from . import anim2d, bucket, inbetween, kease
 from .flow import FLOW, is_flow
 from .gfx import Pen, text, width
 from .inbetween import LINK
@@ -408,69 +408,6 @@ def take(context):
         compute(o, k, e, q)
 
 
-def card(l, context):
-    """Le contenu du volet « Intervalle »"""
-    s, h = context.scene, here(context)
-    if not h:
-        c = l.column(align=True)
-        c.enabled = False
-        c.label(text="Se placer entre deux dessins")
-        c.label(text="du calque choisi.")
-        return
-    o, k, e = h
-    q = read(o, k)
-    l.label(text=f"De l'image {k - s.frame_start} à l'image {e - s.frame_start}" if s.ak_frames else f"Images {k} à {e}")
-    r = l.row(align=True)
-    r.operator("nemo_kit.frames", text="Refaire" if q["step"] else "Calculer (T)", icon="FILE_REFRESH").do = "TWEEN"
-    r.operator("nemo_kit.frames", text="", icon="TRASH").do = "UNTWEEN"
-    c = l.column()
-    c.active = q["step"] > 0
-    c.prop(s, "ak_iv_live")
-    c.prop(s, "ak_iv_step", text="Un dessin toutes les")
-    now = cut_curve(q)
-    g = c.grid_flow(columns=2, even_columns=True, align=True)
-    for key, name, _c in EASES:
-        g.operator("nemo_kit.ease2d", text=name, depress=key == now).kind = key
-    if kease.there():
-        c.operator("nemo_kit.ease2d", text="Appliquer la courbe de Kease", icon="CHECKMARK" if now == "PTS" else "NONE").kind = "KEASE"
-    if now == "PTS":
-        c.label(text="Courbe à plusieurs points")
-    g = c.column(align=True)
-    g.prop(s, "ak_iv_out", slider=True)
-    g.prop(s, "ak_iv_in", slider=True)
-    c.prop(s, "ak_iv_arc", slider=True)
-    c.operator("nemo_kit.pairs", icon="LINKED")
-
-
-class AK_PT_tween_pop(bpy.types.Panel):
-    bl_label = "Intervalles"
-    bl_space_type = "DOPESHEET_EDITOR"
-    bl_region_type = "HEADER"
-    bl_options = {"INSTANCED"}
-    bl_ui_units_x = 13
-
-    def draw(self, context):
-        card(self.layout, context)
-
-
-class _Tween:
-    bl_space_type, bl_region_type, bl_category = "NLA_EDITOR", "UI", "Propriétés"
-    bl_label = "Intervalles"
-    bl_order = 1
-
-    @classmethod
-    def poll(cls, context):
-        from . import docking
-        return (context.area.type == "VIEW_3D" or docking.here(cls, context)) and in_comp(context.scene) and context.scene.ak_2d and anim2d.drawn(context.object)
-
-    def draw(self, context):
-        card(self.layout, context)
-
-
-AK_PT_tween = type("AK_PT_tween", (_Tween, bpy.types.Panel), {"bl_label": "Intervalles", "bl_idname": "AK_PT_tween"})
-AK_PT_tween_3d = type("AK_PT_tween_3d", (_Tween, bpy.types.Panel), {"bl_label": "Intervalles", "bl_idname": "AK_PT_tween_3d", "bl_space_type": "VIEW_3D", "bl_category": units.SPACE})
-
-
 # ---------------------------------------------------------------- choisir les paires à la main
 HUES = ("FF6B8B", "4EA9FF", "59D38A", "E8B64C", "B98CFF", "4FD6D6", "FF9A5C", "C6E05A", "F58BD8", "8FB4FF")
 
@@ -639,7 +576,7 @@ def seg(x, y, a, b):
     return ((x - a[0] - dx * t) ** 2 + (y - a[1] - dy * t) ** 2) ** .5
 
 
-classes = (AK_OT_ease2d, AK_OT_pairs, AK_PT_tween_pop, AK_PT_tween, AK_PT_tween_3d)
+classes = (AK_OT_ease2d, AK_OT_pairs)
 HOOKS = ("depsgraph_update_post", "undo_post", "redo_post")
 PROPS = ("ak_iv_live", "ak_iv_step", "ak_iv_out", "ak_iv_in", "ak_iv_arc")
 

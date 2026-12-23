@@ -5,12 +5,13 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from mathutils import Vector
-from . import paint, pen, rig
+from . import paint, pen, pen_points, rig
 from .comp import PX
 from .gfx import Pen, arc
 from .machine import CMD
 from .style import ACCENT_HI, rgb
 from .tirer import Pull
+from .traits_points import bell, places, project, ranges
 from .units import T, in_comp
 
 MODES = (("POINTS", "Ligne et points", "Tirer la ligne : elle plie en douceur. Tirer un de ses points : lui seul et ce qui l'entoure. Cmd : déplacer la ligne entière"),
@@ -20,7 +21,6 @@ state = {"mouse": None, "hot": None, "box": None, "drag": False}
 STEPS = 16
 _handle = None
 unit = lambda v=1: T().px(v) if T() else v
-bell = lambda d: np.where(d < 1, .5 + .5 * np.cos(np.pi * np.minimum(d, 1)), 0.0)
 
 
 # ---------------------------------------------------------------- les lignes d'un calque
@@ -35,27 +35,15 @@ def sheets(o, f):
     return [(i, dr) for i, dr in out if dr is not None and len(dr.strokes)]
 
 
-def places(dr):
-    v = np.empty(len(dr.attributes["position"].data) * 3, np.float32)
-    dr.attributes["position"].data.foreach_get("vector", v)
-    return v.reshape(-1, 3)
-
-
-def ranges(dr):
-    """Début et fin de chaque trait dans la liste des points"""
-    n = np.cumsum([0, *(len(s.points) for s in dr.strokes)])
-    return list(zip(n[:-1], n[1:]))
-
-
 def lines(o, f):
     """Toutes les lignes, en pixels de calque : [{"id", "xy", "closed", "at"}]. at : (segment, place) de chaque point d'une courbe"""
     out = []
     if o.type == "CURVE":
         t = np.linspace(0, 1, STEPS + 1)[:, None]
-        for s, q in enumerate(pen.read(o.data)):
+        for s, q in enumerate(pen_points.read(o.data)):
             P = [[np.array(v[:2]) * PX for v in p[:3]] for p in q["pts"]]
             xy, at = [], []
-            for a, b in pen.segments(q):
+            for a, b in pen_points.segments(q):
                 A, B, C, D = P[a][0], P[a][2], P[b][1], P[b][0]
                 c = (1 - t) ** 3 * A + 3 * (1 - t) ** 2 * t * B + 3 * (1 - t) * t * t * C + t ** 3 * D
                 xy.append(c if not xy else c[1:])
@@ -126,17 +114,6 @@ def points(o, q):
     return sel["knots"]
 
 
-# ---------------------------------------------------------------- à l'écran
-def project(context, o, P):
-    """Points du calque (pixels) → écran"""
-    r = context.region
-    m = np.array(context.region_data.perspective_matrix @ o.matrix_world)
-    P = np.asarray(P, float).reshape(-1, 2) / PX
-    v = P @ m[:, :2].T + m[:, 3]
-    w = np.where(np.abs(v[:, 3]) < 1e-9, 1e-9, v[:, 3])
-    return np.stack(((v[:, 0] / w + 1) * r.width / 2, (v[:, 1] / w + 1) * r.height / 2), 1)
-
-
 def look(o, P):
     """Les points tels qu'on les voit, une fois pliés par Shapper"""
     return rig.bent(o, P)[0] if rig.pins(o) else np.asarray(P, float).reshape(-1, 2)
@@ -192,7 +169,7 @@ def forget():
 
 
 def choose(context, o, q):
-    from .tools import focus
+    from .outil_actif import focus
     if sel["o"] != o.name or sel["id"] != q["id"] or sel["n"] != len(q["xy"]):
         sel.update(o=o.name, id=q["id"], n=len(q["xy"]), pts=set(), knots=[])
     if context.object != o or not o.select_get() or len(context.selected_objects) > 1:
@@ -204,7 +181,7 @@ class Push:
     def __init__(self, context, o):
         self.o, self.f, self.grab, self.smooth = o, context.scene.frame_current, None, False
         if o.type == "CURVE":
-            self.back = pen.read(o.data)
+            self.back = pen_points.read(o.data)
             R = [np.array([[v[:2] for v in p[:3]] for p in q["pts"]], float).reshape(-1, 3, 2) * PX for q in self.back]
             self.W = [np.zeros((len(q["pts"]), 3)) for q in self.back]
         else:
@@ -242,7 +219,7 @@ class Push:
             return
         P, m = self.back[n]["pts"], len(self.back[n]["pts"])
         at = [min(i * STEPS, len(s) - 1) for i in range(m)]
-        size = {(x, y): (s[(x + 1) * STEPS] if (x + 1) * STEPS < len(s) else total) - s[x * STEPS] for x, y in pen.segments(self.back[n])}
+        size = {(x, y): (s[(x + 1) * STEPS] if (x + 1) * STEPS < len(s) else total) - s[x * STEPS] for x, y in pen_points.segments(self.back[n])}
         seg = min(k // STEPS, len(size) - 1)
         u = (k + t) / STEPS - seg                       # place dans la courbe de Bézier
         self.grab = n, seg, (seg + 1) % m, min(max(u, .04), .96)
@@ -276,7 +253,7 @@ class Push:
             for q, W in zip(out, self.W):
                 for i in np.flatnonzero(W[:, 0] > 0):
                     pen.smooth(q, int(i))
-        pen.write(o.data, out)
+        pen_points.write(o.data, out)
 
     def fit(self, out, d):
         """La courbe passe exactement sous la souris"""
@@ -299,7 +276,7 @@ class Push:
                 align(Q[i])
 
     def restore(self):
-        self.move(np.zeros(2)) if self.o.type != "CURVE" else pen.write(self.o.data, self.back)
+        self.move(np.zeros(2)) if self.o.type != "CURVE" else pen_points.write(self.o.data, self.back)
 
     def done(self, context):
         o = self.o
@@ -349,7 +326,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
 
     def invoke(self, context, event):
         from .units import comp_view
-        from . import tools
+        from . import outil_actif, tools
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         wm = context.window_manager
@@ -364,7 +341,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
                     self.report({"INFO"}, "Choisir d'abord un dessin ou une forme")
                     return {"CANCELLED"}
                 o = hit[0]
-                tools.focus(context, o)
+                outil_actif.focus(context, o)
             self.o, self.p = o, self.local(context, o, x, y)
             self.push = circle(context, o, self.p, wm.ak_line_radius, now and now[1], wm.ak_line_smooth)
             if self.push is None:
@@ -394,7 +371,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
             self.kind, self.o, self.keep = "RECT", now[0], set(sel["pts"]) if event.shift else set()
             return self.go(context)
         u = tools.under(context, tools.on_plane(context, x, y), {"CURVE", "GREASEPENCIL"})
-        tools.focus(context, u) if u else None
+        outil_actif.focus(context, u) if u else None
         return {"FINISHED"}
 
     def go(self, context):
@@ -413,7 +390,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
         self.o, self.p = o, self.local(context, o, self.x, self.y)
         if o.type == "CURVE" and len(sel["pts"]) == 1:
             i = next(iter(sel["pts"]))
-            p = pen.read(o.data)[q["id"]]["pts"][i]
+            p = pen_points.read(o.data)[q["id"]]["pts"][i]
             for c in (2, 1):
                 if (p[c] - p[0]).length > 1e-5 and np.linalg.norm(project(context, o, look(o, np.array([p[c][:2]]) * PX))[0] - m) < unit(8):
                     self.kind, self.i, self.c = "GRIP", i, c
@@ -425,13 +402,13 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
         if d[i] > unit(9):
             return None
         if event.alt and o.type == "CURVE":             # angle ou courbe
-            paths = pen.read(o.data)
+            paths = pen_points.read(o.data)
             pt = paths[q["id"]]["pts"][i]
             if (pt[1] - pt[0]).length + (pt[2] - pt[0]).length > 1e-5:
                 pt[1], pt[2], pt[3] = pt[0].copy(), pt[0].copy(), False
             else:
                 pen.smooth(paths[q["id"]], i)
-            pen.write(o.data, paths)
+            pen_points.write(o.data, paths)
             pen.keyed(context, o)
             sel["pts"] = {i}
             return {"FINISHED"}
@@ -502,7 +479,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
             p[3] = False
         elif p[3] and (p[self.c] - p[0]).length > 1e-6:
             p[o] = p[0] - (p[self.c] - p[0]).normalized() * (p[o] - p[0]).length
-        pen.write(self.o.data, out)
+        pen_points.write(self.o.data, out)
 
 
 class AK_OT_reshape_key(bpy.types.Operator):
@@ -539,7 +516,7 @@ class AK_OT_reshape_key(bpy.types.Operator):
         """Points choisis : ils partent et la ligne se tend. Aucun : la ligne entière part"""
         pts = sorted(sel["pts"], reverse=True)
         if o.type == "CURVE":
-            paths = pen.read(o.data)
+            paths = pen_points.read(o.data)
             if pts and len(pts) < len(paths[q["id"]]["pts"]) - 1:
                 for i in pts:
                     pen.remove_point(paths, q["id"], i)
@@ -548,7 +525,7 @@ class AK_OT_reshape_key(bpy.types.Operator):
             if not paths:
                 bpy.data.objects.remove(o)
             else:
-                pen.write(o.data, paths)
+                pen_points.write(o.data, paths)
                 pen.keyed(context, o)
             forget()
             return
@@ -639,7 +616,7 @@ def _draw():
             p.line([*S[::step], S[-1]], line, u(1.4), closed=q["closed"])
             K = points(o, q)
             if o.type == "CURVE" and len(sel["pts"]) == 1:
-                pt = pen.read(o.data)[q["id"]]["pts"][next(iter(sel["pts"]))]
+                pt = pen_points.read(o.data)[q["id"]]["pts"][next(iter(sel["pts"]))]
                 H = project(c, o, look(o, np.array([v[:2] for v in pt[:3]]) * PX))
                 for n in (1, 2):
                     if (pt[n] - pt[0]).length > 1e-5:

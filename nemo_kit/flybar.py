@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, bucket, canvas, guides2d, rulers, scripts, strokes2d, viewer
+from . import anim2d, bucket, canvas, fichiers, guides2d, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .gfx import Pen, text, width
 from .style import ACCENT, ACCENT_HI, DIM, FAINT, PANEL, PANEL2, PANEL3, TEXT, rgb as flat
@@ -18,7 +18,7 @@ NAMES = {"brush": "Pinceau", "shadow": "Pinceau d'ombre", "sym": "Symétrie", "p
 END = ("grid", "look")
 SETS = {"BRUSH": ("brush", "shadow", "sym", "persp", "curve", "predict", "multi", *END), "BUCKET": ("pot", "marks", *END), "ERASER": ("brush", "trim", *END), "G_LINE": ("brush", "sym", "persp", "multi", *END),
         "G_BOX": ("brush", "sym", "multi", *END), "G_CIRCLE": ("brush", "sym", "multi", *END), "STROKES": ("box", "lasso", *END)}
-ALWAYS = ("flip", "mirror") if canvas.READY else ("flip",)      # vue en miroir : à partir de Blender 5.3
+ALWAYS = ("flip", "mirror") if vue_tournee.READY else ("flip",)      # vue en miroir : à partir de Blender 5.3
 BRUSHES = (("Pen", "Stylo"), ("Ink Pen", "Encre"), ("Pencil", "Crayon"), ("Marker Bold", "Marqueur"), ("Airbrush", "Aérographe"))
 NATIVE = {"trim": "builtin.trim", "box": "builtin.select_box", "lasso": "builtin.select_lasso"}
 SAY = {"predict": "Une ligne, une ellipse ou un rectangle tracés à la main deviennent nets", "mirror": "Retourne la vue pour contrôler le dessin", "trim": "Entourer un bout de trait : il s'arrête aux croisements",
@@ -41,7 +41,7 @@ def visible(context):
 
 
 def tiles(context):
-    from .tools import current
+    from .outil_actif import current
     k = "ERASER" if native(context) == NATIVE["trim"] else current(context)
     return SETS.get(k, END) if anim2d.drawn(context.object) else END
 
@@ -109,7 +109,7 @@ def rows(context, k):
     """Les rangées de réglages d'un bouton : (sorte, clé, mot, …)"""
     f, b = context.scene.ak_flot, brush(context)
     if k == "brush" and b:
-        from .tools import current
+        from .outil_actif import current
         size = ("step", "size", "Taille", 1, 300, 1, " px")
         if current(context) == "ERASER" or native(context) == NATIVE["trim"]:
             return [[size]]
@@ -451,7 +451,7 @@ def toggle(context, k):
             bpy.ops.wm.tool_set_by_id(name="builtin.select" if on else NATIVE[k])
         return False
     if k == "mirror":
-        if canvas.READY:
+        if vue_tournee.READY:
             bpy.ops.nemo_kit.canvas_view(do="FLIP")
         return False
     if k in ("brush", "pot"):                           # rien à allumer : le clic garde les réglages ouverts
@@ -640,13 +640,13 @@ class AK_OT_flybar_do(bpy.types.Operator):
 
 def keep():
     try:
-        scripts.keep(FILE, bar)
+        fichiers.keep(FILE, bar)
     except OSError:                                     # dossier en lecture seule : le choix vaut jusqu'à la fermeture
         pass
 
 
 def load():
-    d = scripts.store(FILE, None)[1]
+    d = fichiers.store(FILE, None)[1]
     if isinstance(d, dict):
         bar.update({k: type(v)(d[k]) for k, v in bar.items() if isinstance(d.get(k), (int, float))})
 

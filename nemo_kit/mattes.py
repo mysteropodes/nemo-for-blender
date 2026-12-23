@@ -125,7 +125,7 @@ class AK_OT_track_matte(bpy.types.Operator):
         if not L:
             self.report({"WARNING"}, "Sélectionner d'abord un calque")
             return {"CANCELLED"}
-        if self.do in ("SET", "ADD", "ABOVE"):
+        if self.do in ("SET", "SWAP", "ADD", "ABOVE"):
             x = (bpy.data.collections if self.folder else bpy.data.objects).get(self.name)
             if self.do == "ABOVE":
                 from . import folders                   # le voisin du dessus, au même niveau : calque ou dossier

@@ -1,8 +1,8 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (canvas, dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys,
-               tlinks, trace, units)
+from . import (canvas, dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, panes, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes,
+               tl_colonnes, tl_keys, tl_places, tl_survol, tlinks, trace, units)
 from .chrono import stopwatch
 from .units import T, comp_view, in_comp, in_timeline
 
@@ -18,15 +18,15 @@ class AK_OT_tl_click(bpy.types.Operator):
         from . import columns
         t = T()
         self.menu, self.paint, self.whip, self.to = "", None, None, None
-        if not in_timeline(context):
-            return {"PASS_THROUGH"}
+        done = in_timeline(context) and context.region.type == "CHANNELS" and tl_survol.tap(context, event)
+        if done or not in_timeline(context):            # les titres des colonnes, la bulle des parents
+            return done or {"PASS_THROUGH"}
         region, mx, my, u = context.region, event.mouse_region_x, event.mouse_region_y, t.px
         rows, subs, y_top, _rh = t.rows(context, region)
         if region.type == "CHANNELS" and my <= t.foot(region)[1] and columns.press(region, mx):
             return {"FINISHED"}
         if my >= t.marker_band(region)[0] or my <= t.foot(region)[1]:
-            band = region.type == "CHANNELS" and t.marker_band(region)[0] <= my < t.work_band(region)[1]
-            return {"FINISHED"} if band else {"PASS_THROUGH"}       # les titres des colonnes ne font rien ; la recherche, au-dessus, reste à Blender
+            return {"PASS_THROUGH"}                     # la recherche, au-dessus, reste à Blender
         row, sub = t.row_at(rows, y_top, my), t.row_at(subs, y_top, my)
         if region.type == "WINDOW":                     # un calque verrouillé ne bouge pas
             o = row[1] if row else sub[0] if sub and sub[1] != t.ROW_FOLDER else None
@@ -164,7 +164,7 @@ class AK_OT_tl_click(bpy.types.Operator):
             return True
         one = i if i >= 0 else 0 if n == 1 else None
         wm.ak_matte_on, wm.ak_matte_i = o.name, i
-        if i >= 0 and "matte" in c and abs(mx - c["parent"] - u(8)) <= u(8):
+        if i >= 0 and "matte" in c and abs(mx - c["cross"]) <= u(8):
             bpy.ops.nemo_kit.track_matte(do="REMOVE", layer=o.name, i=i)
         elif x < u(17):
             at = c["cache"] + u(8), y
@@ -180,41 +180,41 @@ class AK_OT_tl_click(bpy.types.Operator):
     def layer(self, context, event, row, mx, c, u, t):
         from . import columns
         o = row[1]
-        near = lambda x: abs(mx - u(x)) <= u(8)
-        if mx < u(skin.EYE + 8):
+        near, k = lambda x: abs(mx - u(x)) <= u(8), tl_colonnes.slot(c, mx)
+        if mx < u(tl_places.EYE + 8):
             o.ak_visible = not o.ak_visible
             self.paint, self.my = ("ak_visible", o.ak_visible), event.mouse_region_y
-        elif near(skin.SOLO):
+        elif near(tl_places.SOLO):
             o.ak_solo = not o.ak_solo
             self.paint, self.my = ("ak_solo", o.ak_solo), event.mouse_region_y
-        elif near(skin.LOCK) and "ak_verrou" in o:
+        elif near(tl_places.LOCK) and "ak_verrou" in o:
             self.report({"INFO"}, "Verrouillé par son dossier")
-        elif near(skin.LOCK):
+        elif near(tl_places.LOCK):
             o.hide_select = not o.hide_select
             self.paint, self.my = ("hide_select", o.hide_select), event.mouse_region_y
             if o.hide_select:
                 o.select_set(False)
-        elif near(skin.LABEL):
+        elif near(tl_places.LABEL):
             if not o.select_get():
                 t.pick(context, [o])
             context.view_layer.objects.active = o
             self.menu = "AK_MT_label"
-        elif near(skin.TWIRL):
+        elif near(tl_places.TWIRL):
             t.unfold(o)
         elif o.hide_select:
             return True
-        elif mx >= c["end"]:
+        elif k in columns.TIMES:
             return columns.pull(o.name, False, c, mx, event.alt)
-        elif mx >= c["parent"]:
+        elif k == "PARENT":
             self.link(context, event, o, mx, c, (row[2] + row[3]) / 2, u)
-        elif "matte" in c and mx >= c["matte"]:
+        elif k == "MATTE":
             self.pick(context, o, t)
             return self.matte(context, o, -1, mx, c, (row[2] + row[3]) / 2, u)
-        elif "mode" in c and mx >= c["mode"]:
+        elif k == "MODE":
             if o.get("ak_calque") and o.active_material:
                 self.pick(context, o, t)
                 self.menu = "AK_MT_mode"
-        elif "shy" in c and abs(mx - c["shy"]) <= u(9):
+        elif k == "SHY":
             self.hush(context, o, event)
         elif "fx" in c and abs(mx - c["cube"]) <= u(10):
             self.pick(context, o, t)
@@ -242,28 +242,28 @@ class AK_OT_tl_click(bpy.types.Operator):
         from . import columns
         near = lambda x: abs(mx - u(x)) <= u(8)
         c, w = sub[0], skin.cols(context.region)
-        y, k = (sub[2] + sub[3]) / 2, precomp.ctl(c)
-        if mx < u(skin.EYE + 8):
+        y, k, q = (sub[2] + sub[3]) / 2, precomp.ctl(c), tl_colonnes.slot(w, mx)
+        if mx < u(tl_places.EYE + 8):
             c.ak_hide = not c.ak_hide
-        elif near(skin.SOLO):
+        elif near(tl_places.SOLO):
             c.ak_solo = not c.ak_solo
-        elif near(skin.LOCK):
+        elif near(tl_places.LOCK):
             c.ak_lock = not c.ak_lock
-        elif near(skin.TWIRL):
+        elif near(tl_places.TWIRL):
             c.ak_ouvert = not c.ak_ouvert
-        elif c.ak_lock and mx >= (w["name"] if k else w["end"]):
+        elif c.ak_lock and (q != "NAME" if k else q in columns.TIMES):
             pass
-        elif "shy" in w and abs(mx - w["shy"]) <= u(9):
+        elif q == "SHY":
             self.hush(context, c, event)
-        elif mx >= w["end"]:
+        elif q in columns.TIMES:
             return columns.pull(c.name, True, w, mx, event.alt)
-        elif k and mx >= w["parent"]:
+        elif k and q == "PARENT":
             self.link(context, event, k, mx, w, y, u, c)
-        elif k and "matte" in w and mx >= w["matte"]:
+        elif k and q == "MATTE":
             if not k.select_get():
                 folders.focus(context, c)
             return self.matte(context, k, -1, mx, w, y, u)
-        elif k and "mode" in w and mx >= w["mode"]:
+        elif k and q == "MODE":
             folders.focus(context, c)
             self.menu = "AK_MT_mode"
         elif k and "fx" in w and abs(mx - w["fx"]) <= u(10) and fx.stack(k):
@@ -315,13 +315,13 @@ class AK_OT_tl_click(bpy.types.Operator):
     def effect(self, context, event, o, i, mx, u, t):
         """Titre d'un effet : « fx » l'éteint ou l'allume, le nom le choisit et le montre dans Options d'effet."""
         self.pick(context, o, t)
-        if mx < u(skin.EYE + 10):
+        if mx < u(tl_places.EYE + 10):
             bpy.ops.nemo_kit.fx_edit(do="TOGGLE", i=i)
-        elif abs(mx - u(skin.WATCH - 12)) <= u(8):      # triangle : ses réglages ; avec Cmd (Ctrl), ceux de tous les effets du calque
+        elif abs(mx - u(tl_places.WATCH - 12)) <= u(8):      # triangle : ses réglages ; avec Cmd (Ctrl), ceux de tous les effets du calque
             tl_data.plie(o, [f"FX{q[0]}" for q in fx.stack(o)] if event.oskey or event.ctrl else [f"FX{i}"], f"FX{i}" not in tl_data.plis(o))
         else:
             fx_clip.pick_fx(o, i, event.shift or event.oskey or event.ctrl)
-            fx.show_controls(context)
+            panes.show_controls(context)
         return True
 
     def prop(self, context, event, o, p, ci, mx, u, t):
@@ -331,42 +331,42 @@ class AK_OT_tl_click(bpy.types.Operator):
         if p == drawings.PATH:
             return drawings.click(self, context, event, o, mx, u)
         frames, now = sorted(f for f, _s in t.key_marks(o, p, ci)), t.here(context, o, p)       # à l'heure du calque, dans une compo posée plus tard
-        x = skin.cols(context.region)["parent"] + u(8)
+        x = skin.cols(context.region)["whip"]
         if abs(mx - x) <= u(8):                         # pickwhip : tirer jusqu'à la propriété à suivre
             y0, y1 = next((q[2], q[3]) for q in t.rows(context, context.region)[1] if q[0] == o and q[1] == p and q[4] == ci)
             self.whip = o, p, ci, (x, (y0 + y1) / 2)
             return True
-        if near(skin.K_PREV, 7):
+        if near(tl_places.K_PREV, 7):
             before = [f for f in frames if f < now - .5]
             if before:
                 sc.frame_set(round(before[-1]) + t.late(o, p))
-        elif near(skin.K_NEXT, 7):
+        elif near(tl_places.K_NEXT, 7):
             after = [f for f in frames if f > now + .5]
             if after:
                 sc.frame_set(round(after[0]) + t.late(o, p))
-        elif p == source_text.PATH and near(skin.K_KEY, 7) and frames:
+        elif p == source_text.PATH and near(tl_places.K_KEY, 7) and frames:
             if any(abs(f - now) < .5 for f in frames):
                 o.keyframe_delete(p, frame=now)
             else:
                 source_text.key(o, now)
-        elif p == trace.PATH and near(skin.K_KEY, 7) and frames:      # losange : ajoute ou retire la clé de forme
+        elif p == trace.PATH and near(tl_places.K_KEY, 7) and frames:      # losange : ajoute ou retire la clé de forme
             if any(abs(f - now) < .5 for f in frames):
                 o.keyframe_delete(p, frame=now)
             else:
                 trace.key(o, now)
-        elif near(skin.WATCH) and event.alt:            # Alt+clic sur le chronomètre : expression
+        elif near(tl_places.WATCH) and event.alt:            # Alt+clic sur le chronomètre : expression
             expr_field.stopwatch(self, context, o, p)
-        elif near(skin.WATCH - 13, 5) and expr_saisie.has(o, p):
+        elif near(tl_places.WATCH - 13, 5) and expr_saisie.has(o, p):
             expr_field.twirl(o, p)
-        elif near(skin.WATCH):
+        elif near(tl_places.WATCH):
             dims.stopwatch(o, p, ci) if ci is not None and dims.divided(o, p) else stopwatch(context, o, p)
-        elif p == "scale" and ci is None and near(skin.LINK) and units.ae(o, p):
+        elif p == "scale" and ci is None and near(tl_places.LINK) and units.ae(o, p):
             o.ak_scale_free = not o.ak_scale_free
-        elif mx >= u(skin.VALUE - 4) and (fx.spec(o, p) or (0, 0, (0, 0, 0)))[2][2] == fx.C:
+        elif mx >= u(tl_places.VALUE - 4) and (fx.spec(o, p) or (0, 0, (0, 0, 0)))[2][2] == fx.C:
             i, kind, q = fx.spec(o, p)
             self.pick(context, o, t)
             bpy.ops.nemo_kit.fx_color("INVOKE_DEFAULT", field=f"ak_c{i}_{[x[0] for x in fx.FX[kind][3]].index(q[0])}", label=q[1])
-        elif u(skin.PROP - 2) <= mx < u(skin.LINK - 8):     # le nom de la propriété sélectionne toutes ses clés
+        elif u(tl_places.PROP - 2) <= mx < u(tl_places.LINK - 8):     # le nom de la propriété sélectionne toutes ses clés
             if not event.shift:
                 t.drop_keys(context)
             t.pick(context, [o], extend=event.shift)
@@ -378,7 +378,7 @@ class AK_OT_tl_click(bpy.types.Operator):
                 fx_clip.pick(("PROP", o.name, p, ci), event.shift)
             else:
                 fx_clip.clear()
-        elif near(skin.K_KEY):                          # losange : ajoute ou retire la clé à la tête de lecture
+        elif near(tl_places.K_KEY):                          # losange : ajoute ou retire la clé à la tête de lecture
             tl_gestes.flip_key(context, o, p, ci)
         else:
             z = next((i for i, _s, a, b in t.value_boxes(o, p, ci) if a - u(3) <= mx <= b + u(3)), "")
@@ -563,10 +563,10 @@ class AK_OT_context_menu(bpy.types.Operator):
         if row and not row[1].hide_select:
             AK_OT_tl_click.pick(context, row[1], t)
         context.window_manager.ak_matte_on = ""
-        if row and region.type == "CHANNELS" and not row[1].hide_select and "NUM" not in columns.hidden and t.px(skin.NUM - 4) <= event.mouse_region_x < t.px(skin.TYPE - 6):
+        if row and region.type == "CHANNELS" and not row[1].hide_select and "NUM" not in columns.hidden and t.px(tl_places.NUM - 4) <= event.mouse_region_x < t.px(tl_places.TYPE - 6):
             bpy.ops.wm.call_menu(name="AK_MT_index")    # clic droit sur le numéro : l'ordre dans le temps
             return {"FINISHED"}
-        if row and region.type == "CHANNELS" and not row[1].hide_select and skin.cols(region)["parent"] <= event.mouse_region_x < skin.cols(region)["end"]:
+        if row and region.type == "CHANNELS" and not row[1].hide_select and columns.at(region, event.mouse_region_x) == "PARENT":
             bpy.ops.wm.call_menu(name="AK_MT_parents")
             return {"FINISHED"}
         bpy.ops.wm.call_menu(name="AK_MT_layer" if row else "AK_MT_new")

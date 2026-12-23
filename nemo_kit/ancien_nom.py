@@ -45,7 +45,7 @@ def _files():
 
 def _font():
     """La police de l'interface était dans le dossier de l'ancienne extension"""
-    from .theme import FONT
+    from .style import FONT
     v = bpy.context.preferences.view
     if v.font_path_ui != FONT and v.font_path_ui.endswith(os.path.join("fonts", "Manrope-Regular.ttf")):
         v.font_path_ui = FONT

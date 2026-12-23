@@ -225,6 +225,12 @@ def _cover():
         batch_for_shader(shader, "TRI_FAN", {"pos": ((0, 0), (w, 0), (w, h), (0, h))}).draw(shader)
 
 
+def show_controls(context):
+    """Met « Effets » devant dans la colonne de gauche, comme le fait After à la pose d'un effet."""
+    from .panes import show
+    show(context, "Effets")
+
+
 HOOKS = ("depsgraph_update_post", "frame_change_post", "undo_post", "redo_post", "load_post")
 
 

@@ -11,6 +11,7 @@ from mathutils import Vector
 from . import exprs, fx, remap, track_math as tm
 from .blending import image_node
 from .comp import PX
+from .courbes import dense
 from .gfx import Pen, text
 from .style import rgb
 from .units import ROT, T, in_comp
@@ -309,36 +310,6 @@ class AK_OT_track(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
 
-# ---------------------------------------------------------------- écrire des clés
-def dense(o, path, i, X, Y, line=True):
-    """Une clé par image, à la place de celles qui étaient là"""
-    v = o.path_resolve(path)
-    if i is None:
-        fx_put(o, path, float(Y[0]))
-    else:
-        v[i] = float(Y[0])
-    o.keyframe_insert(path, index=-1 if i is None else i, frame=float(X[0]))
-    fc = next(c for c in T().curves_for(o, path) if i is None or c.array_index == i)
-    P = fc.keyframe_points
-    for k in reversed(range(len(P))):
-        if X[0] - .01 <= P[k].co.x <= X[-1] + .01:
-            P.remove(P[k], fast=True)
-    a = len(P)
-    P.add(len(X))
-    n = len(P)
-    co, typ = np.empty(n * 2, np.float32), np.empty(n, np.int32)
-    P.foreach_get("co", co)
-    P.foreach_get("interpolation", typ)
-    co[a * 2:], typ[a:] = np.stack((X, Y), 1).astype(np.float32).ravel(), 1
-    P.foreach_set("co", co)
-    P.foreach_set("interpolation", typ)
-    fc.update()
-
-
-def fx_put(o, path, v):
-    o[path[2:-2]] = v
-
-
 def path_of(src, t, scene, tab=None):
     """[(image de la compo, place du point dans le calque, coins)] là où le suivi a réussi"""
     M = marks(t)
@@ -403,7 +374,8 @@ def attach(context, src, target, P):
 
 def pin(context, src, target, P):
     """Quatre points, ou les quatre coins d'une surface : l'effet Quatre coins de la cible les épouse"""
-    from .fx_points import CORNERS, frame as box
+    from .fx_points import CORNERS
+    from .fx_cadre import frame as box
     F, A, C = together(src, context.scene, P)
     if len(F) < 2:
         return "Analyser d'abord : ces points n'ont pas deux images en commun"

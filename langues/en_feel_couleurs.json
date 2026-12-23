@@ -1,0 +1,21 @@
+{
+"Prendre les couleurs des pastilles Fond et Contour": "Take the colors of the Fill and Stroke swatches",
+"Ce calque n'a pas de contour": "This layer has no stroke",
+"Couleurs différentes dans la sélection": "Different colors in the selection",
+"Couleur de fond des calques choisis. Rien de choisi : celle des prochaines formes et des prochains textes": "Fill color of the selected layers. Nothing selected: the color of the next shapes and texts",
+"Couleur du contour des calques choisis. Rien de choisi : celle des prochaines formes et des prochains textes": "Stroke color of the selected layers. Nothing selected: the color of the next shapes and texts",
+"Échanger": "Swap",
+"Échanger le fond et le contour": "Swap fill and stroke",
+"Aucune couleur": "No color",
+"Enlever la couleur du carré de devant : le fond, ou le contour si c'est lui qu'on a cliqué en dernier": "Remove the color of the front square: the fill, or the stroke if you clicked it last",
+"Un solide n'a que son fond : rien à changer": "A solid only has a fill: nothing to change",
+"Prendre une couleur : cliquer n'importe où dans la compo ou l'interface. Glisser : la moyenne. Échap : abandonner. La couleur va au carré de devant ; Maj+clic : à l'autre": "Pick a color: click anywhere in the comp or the interface. Drag: average. Esc: cancel. The color goes to the front square; Shift+click: to the other one",
+"Pipette": "Eyedropper",
+"Carré de devant": "Front square",
+"Hexadécimal": "Hexadecimal",
+"La couleur en six chiffres : 3F95F3": "The color as six digits: 3F95F3",
+"Allumer ou éteindre, sur tous les calques choisis": "Turn on or off, on all selected layers",
+"Le nom en cours d'écriture, et la place qu'il occupe": "The name being typed, and the space it takes",
+"Écrire le nom à sa place dans la timeline. Entrée ou clic ailleurs : valider. Échap : annuler": "Type the name right in the timeline. Enter or click elsewhere: confirm. Esc: cancel",
+"Écrire le nom": "Type the name"
+}

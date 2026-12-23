@@ -48,7 +48,7 @@ def smooth(v, fall):
 
 def convert(context, L, fall, stretch):
     import numpy as np
-    from .track import dense
+    from .courbes import dense
     t, s = T(), context.scene
     fps, F = s.render.fps / s.render.fps_base, np.arange(s.frame_start, s.frame_end + 1)
     total = np.zeros((len(F), 6))

@@ -1,7 +1,7 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import exprs, folders, precomp, precomp_opacite, remap, sound
+from . import exprs, folders, folders_ops, precomp, precomp_opacite, remap, sound
 from .units import T, in_comp
 
 
@@ -78,7 +78,7 @@ def targets(context):
     nodes = folders.tree(s)
     up = folders.parents(nodes)
     L = precomp.items([o for o in t.picked_layers(context) if precomp_opacite.LOW not in o], s) or [n[1] for n in nodes]
-    L = [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in L if not any(a in L for a in folders._ups(x, up))]
+    L = [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in L if not any(a in L for a in folders_ops._ups(x, up))]
     here = set(t.layers(context))
     return [o for o in L if o and not o.hide_select and o in here]
 

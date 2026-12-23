@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import bench, comp, connect, explode, export, exprs, folders, fusion, fx, index, machine, mattes_image, multiparent, palette, precomp, renders, source_text, trace
+from . import bench, comp, export, exprs, folders, formes_coupe, fusion, fx, index, machine, mattes_image, multiparent, palette, pen_points, precomp, renders, source_text, trace
 from .blending import image_node
 from .comp import PX
 from .layers import color_source
@@ -245,15 +245,15 @@ class Lottie:
             X = self.F
             S = [trace.at(o, f) for f in X]
             P = [shape(_loose(x)) for x in S]
-        elif connect.hooked(o) or o.data.animation_data and o.data.animation_data.drivers:
+        elif pen_points.hooked(o) or o.data.animation_data and o.data.animation_data.drivers:
             now, P = self.s.frame_current, []
             for f in self.F:
                 self.s.frame_set(f)
                 self.c.view_layer.update()
-                P.append(shape(connect.shown(o)))
+                P.append(shape(pen_points.shown(o)))
             self.s.frame_set(now)
         else:
-            return [{"ty": "sh", "ks": {"a": 0, "k": straight(q)}} for q in shape(connect.shown(o))]
+            return [{"ty": "sh", "ks": {"a": 0, "k": straight(q)}} for q in shape(pen_points.shown(o))]
         flat = lambda L: [c for q in L for k in "vio" for p in q[k] for c in p]
         if len({len(flat(p)) for p in P}) > 1:
             self.miss(o, "tracé animé dont le nombre de points change (figé à la première image)")
@@ -382,7 +382,7 @@ class Lottie:
         elif o.type == "FONT":
             if source_text.KEY in o:
                 self.miss(o, "texte source animé (figé)")
-            P = [{"ty": "sh", "ks": {"a": 0, "k": straight(outline(q, True))}} for _t, _f, _at, S in explode.cut(self.c, o, "LINE") for q in S]
+            P = [{"ty": "sh", "ks": {"a": 0, "k": straight(outline(q, True))}} for _t, _f, _at, S in formes_coupe.cut(self.c, o, "LINE") for q in S]
         else:
             P = self.paths(o)
         G = self.paint(o, P)

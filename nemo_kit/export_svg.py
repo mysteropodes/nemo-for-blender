@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from mathutils import Matrix
-from . import bench, comp, comp_lien, connect, folders, fx, index, machine, mattes_image, precomp, precomp_opacite, svg2d, svg_trace as tr, tl_vue
+from . import bench, comp, comp_lien, folders, fx, index, machine, mattes_image, pen_points, precomp, precomp_opacite, svg2d, svg_trace as tr, tl_vue
 from .couleurs import hexa, srgb
 from .comp import PX
 from .fusion_modes import NAMES
@@ -38,12 +38,12 @@ class Svg(Look, Shape, Shot):
     # ------------------------------------------------------------ petites choses
     def points_of(self, o):
         """Les points d'un tracé, tels que ses points reliés les tiennent"""
-        return connect.shown(o)
+        return pen_points.shown(o)
 
     def rows(self, o):
         """Un texte, ligne par ligne"""
-        from . import explode
-        return explode.cut(self.c, o, "LINE")
+        from . import formes_coupe
+        return formes_coupe.cut(self.c, o, "LINE")
 
     def miss(self, o, what):
         self.lost.setdefault(what, []).append(o.name)

@@ -1,6 +1,7 @@
 """Parent dans le temps : Alt montre les points, tirer pour lier, suivre, délier, refuser une boucle, annuler, enregistrer."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import folders, tlinks, gestures
 Q = []; pas = lambda *F: Q.extend(F)
 P = lambda n: T.span_of(O(n), S())
@@ -67,7 +68,7 @@ def boucle():
     with vue(): R["l"] = bpy.ops.nemo_kit.time_link(mode="whole", src="Texte")
 pas(boucle, lambda: ok("boucle par un dossier refusee", R["l"] == {"CANCELLED"} and not O("Rectangle").ak_tl_in.obj, R["l"]))
 # menu, copie, enregistrement, suppression
-def menu(): choisir("Texte"); x, y = ligne("Texte"); clic(x + T.px(skin.NAME + 20), y, "RIGHTMOUSE")
+def menu(): choisir("Texte"); x, y = ligne("Texte"); clic(x + T.px(tl_places.NAME + 20), y, "RIGHTMOUSE")
 def sous(n):
     def f():
         with bpy.context.temp_override(window=W(), area=A("DOPESHEET_EDITOR"), region=G("DOPESHEET_EDITOR", "WINDOW")): bpy.ops.wm.call_menu(name=n)

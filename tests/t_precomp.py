@@ -1,6 +1,7 @@
 """Dossier-précomp et colonne Cache dans la vraie interface : lignes, clics, listes, fil à tirer, ouvrir seul, barre."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import folders, layers, mattes, precomp, fx
 from types import SimpleNamespace as NS
 def double(x, y):                                          # Blender ne simule pas les doubles clics : on change le second appui
@@ -36,8 +37,8 @@ def cree():
 pas(esc, esc, cree, rien, rien, lambda: touche("C", oskey=True, shift=True), rien, rien, lambda: ok("Cmd+Maj+C : precomposer = dossier", C("Précomp 1") and K("Précomp 1") and choisis() == {"Précomp 1"}, (list(bpy.data.collections), choisis())),
     lambda: touche("G", oskey=True, shift=True), rien, rien, lambda: ok("degroupe", not C("Précomp 1") and not [o for o in S().objects if precomp.inner(o)]), lambda: choisir("Rectangle", "Ellipse"), lambda: touche("G", oskey=True), rien, rien, rien,
     lambda: ok("Cmd+G", choisis() == {"Dossier 1"}, choisis()), lambda: ok("lignes du dossier", lignes()[:5] == ["Texte", "Dossier 1", skin.TR_ROW, "Ellipse", "Rectangle"], lignes()), shot("dossier"))
-pas(lambda: cd(T.px(skin.WATCH), p=skin.TR_ROW), rien, rien, lambda: ok("Geometrie se deplie", [x for x in lignes() if x in ("location", "scale", "rotation_euler", units.OPA)] == ["location", "scale", "rotation_euler", units.OPA], lignes()), shot("geometrie"),
-    lambda: cd(T.px(skin.WATCH), p="location"), rien, rien, lambda: ok("chronometre du dossier", len(T.curves_for(K(), "location", None)) >= 2), lambda: cd(T.px(skin.WATCH), p=skin.TR_ROW), rien)
+pas(lambda: cd(T.px(tl_places.WATCH), p=skin.TR_ROW), rien, rien, lambda: ok("Geometrie se deplie", [x for x in lignes() if x in ("location", "scale", "rotation_euler", units.OPA)] == ["location", "scale", "rotation_euler", units.OPA], lignes()), shot("geometrie"),
+    lambda: cd(T.px(tl_places.WATCH), p="location"), rien, rien, lambda: ok("chronometre du dossier", len(T.curves_for(K(), "location", None)) >= 2), lambda: cd(T.px(tl_places.WATCH), p=skin.TR_ROW), rien)
 pas(lambda: touche("T", "DOPESHEET_EDITOR"), rien, rien, lambda: ok("T montre l'opacite du dossier", units.OPA in lignes() and "scale" not in lignes(), lignes()), lambda: touche("T", "DOPESHEET_EDITOR"), rien)
 # effet par la recherche habituelle, dossier choisi
 def ajoute(k):
@@ -56,7 +57,7 @@ X = lambda f: G("DOPESHEET_EDITOR", "WINDOW").x + T.x_of(G("DOPESHEET_EDITOR", "
 pas(geste(lambda: tire(X(60), ldos()[1], X(70) - X(60))), rien, rien, shot("barre"), lambda: ok("barre du dossier : tout suit", T.span_of(O("Rectangle"), S()) == (20, 50) and T.span_of(O("Ellipse"), S()) == (40, 100) and T.span_of(K(), S()) == (20, 100), (T.span_of(O("Rectangle"), S()), T.span_of(O("Ellipse"), S()))),
     geste(lambda: tire(X(101) - 2, ldos()[1], X(81) - X(101))), rien, rien, lambda: ok("bord du dossier : lui seul raccourcit", T.span_of(K(), S()) == (20, 80) and T.span_of(O("Ellipse"), S()) == (40, 100), T.span_of(K(), S())), lambda: S().frame_set(90), rien, lambda: ok("coupe : contenu invisible apres", O("Ellipse").hide_render), lambda: S().frame_set(45), rien, lambda: ok("visible avant", not O("Ellipse").hide_render))
 # ouvrir seul
-pas(lambda: choisir(), rien, lambda: double(ldos()[0] + T.px(skin.NAME + 20), ldos()[1]), rien, rien, rien, lambda: ok("double-clic : ouvert seul", S().ak_dans == "Dossier 1" and "Texte" not in lignes() and O("Texte").hide_render and not O("Ellipse").hide_render, (S().ak_dans, lignes())), shot("ouvert"),
+pas(lambda: choisir(), rien, lambda: double(ldos()[0] + T.px(tl_places.NAME + 20), ldos()[1]), rien, rien, rien, lambda: ok("double-clic : ouvert seul", S().ak_dans == "Dossier 1" and "Texte" not in lignes() and O("Texte").hide_render and not O("Ellipse").hide_render, (S().ak_dans, lignes())), shot("ouvert"),
     lambda: bpy.ops.nemo_kit.add_layer(kind="NULL") if False else ajoute_nul(), rien, rien, rien, rien, rien, lambda: ok("nouveau calque dans le dossier", "Nul" in C().objects, [o.name for o in C().objects]), lambda: bpy.ops.nemo_kit.folder(do="LEAVE"), rien, rien, lambda: ok("retour a la compo", not S().ak_dans and "Texte" in lignes() and not O("Texte").hide_render))
 def ajoute_nul():
     with vue(): bpy.ops.nemo_kit.add_layer(kind="NULL")

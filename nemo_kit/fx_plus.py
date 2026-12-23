@@ -384,7 +384,7 @@ def step(net, o, i, kind, img, scene, v, col, size):
 def start(o, i, kind):
     """Le centre ou les deux points de l'effet se placent d'après le calque : un texte n'a pas son origine au milieu"""
     from .fx import prop
-    from .fx_points import frame
+    from .fx_cadre import frame
     if o.type not in {"MESH", "CURVE", "FONT"} and "ak_ctl" not in o:
         return
     x0, y0, x1, y1 = (v * PX for v in frame(o))

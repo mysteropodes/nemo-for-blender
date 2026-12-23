@@ -3,114 +3,17 @@ Le choix vaut pour tous les projets. Ici aussi : Entrée, Sortie, Durée et Éti
 from types import SimpleNamespace
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import cage, folders, gestes_cles, langue, precomp, precomp_opacite, remap, scripts, skin, sound, tc, tl_appui, tlinks, units
+from . import cage, col_places, folders, gestes_cles, precomp, precomp_opacite, remap, sound, tc, tl_appui, tl_survol, tlinks, units
 from .gestes_tenue import Tenue
-from .gfx import icon
+from .gfx import fit, icon
 from .style import ACCENT_HI, DIM, FAINT, rgb
+from .tl_colonnes import COLS, IN, OUT, SHY, TIMES, at, cols, hidden, lacks, lire, load, order, place, poser, save, show, widths       # noqa : le reste du kit les lit ici
+from .tl_colonnes import FILE       # noqa
 from .units import T
 
-FILE = "colonnes.json"
-IN, OUT = ("In", "Out") if langue.EN else ("Entrée", "Sortie")      # ailleurs, « Entrée » est la touche et « Sortie » celle du rendu
-COLS = [("NUM", "Numéro"), ("LABEL", "Étiquette"), ("SHY", "Timide"), ("OPTIONS", "Options fx, flou, 3D"), ("MODE", "Mode"), ("MATTE", "Cache"), ("PARENT", "Parent et lien"),
-        ("IN", IN), ("OUT", OUT), ("DUR", "Durée"), ("STRETCH", "Étirement")]
 TITLE = {"IN": IN, "OUT": OUT, "DUR": "Durée", "STRETCH": "Étirement"}
-TIMES = tuple(TITLE)
 PANES = (("OPTIONS",), ("MODE", "MATTE"), TIMES)        # les trois volets d'After, et leurs boutons en bas à gauche
-SHY = 18                                                # largeur de la colonne du fantôme
-WIDE = 60                                               # largeur d'une colonne de temps
-AWAY = -1000                                            # place d'une colonne masquée : hors de la liste, rien ne s'y dessine ni ne s'y clique
-hidden = set(TIMES)
 under = ""                                              # colonne visée par le clic droit
-
-
-# ---------------------------------------------------------------- places
-def place():
-    """Colonnes de gauche : ce qui est masqué laisse sa place au nom"""
-    a = 16 if "LABEL" in hidden else 0
-    b = a + (17 if "NUM" in hidden else 0)
-    skin.LABEL, skin.NUM = AWAY if "LABEL" in hidden else 65, AWAY if "NUM" in hidden else 92 - a
-    skin.TWIRL, skin.TYPE, skin.NAME = 81 - a, 116 - b, 129 - b
-    skin.WATCH, skin.PROP, skin.LINK, skin.VALUE = 104 - b, 116 - b, 208 - b, 222 - b
-
-
-def cols(region):
-    """Bord gauche des colonnes de droite. Quand la liste est étroite, les caches partent d'abord, puis les modes et les options, puis le parent, puis les temps"""
-    u, w = T().px, region.width
-    on = lambda k: k not in hidden
-    times, least = [k for k in TIMES if on(k)], u(skin.NAME + 60)
-    while times and w - u(WIDE) * len(times) < least:
-        times.pop()
-    end = w - u(WIDE) * len(times)
-    parent = on("PARENT") and (not times or end - u(104) >= least)
-    name = lambda matte, mode, par: end - u((matte if on("MATTE") else 0) + (mode if on("MODE") else 0) + (62 if on("OPTIONS") else 0) + (par if parent else 0) - skin.NAME + 129)      # place laissée au nom
-    matte = on("MATTE") and name(110, 64, 84) >= u(190)
-    tight = matte and name(132, 82, 104) < u(260)       # tout y est, en plus serré
-    modes = matte or name(0, 82, 104) >= u(152)
-    out = {"end": end, **{k: end + u(WIDE) * n for n, k in enumerate(times)}}
-    left = end - u(84 if tight else 104) if parent else end
-    out["parent"] = left if parent else 10 ** 6
-    if matte:                                           # les caches, à la place où After les met
-        out["mw"] = u(110 if tight else 132)
-        left = out["matte"] = left - out["mw"]
-    out["cache"] = out.get("matte", out["parent"] if parent else end - u(104))       # ligne d'un cache : son calque se lit ici
-    if modes and on("MODE"):
-        out["modew"] = u(58 if tight else 76)
-        left = out["mode"] = left - u(64 if tight else 82)
-    if modes and on("OPTIONS"):
-        out.update(fx=left - u(51), blur=left - u(32), cube=left - u(13))
-        left -= u(62)
-    if modes and on("SHY") and left - u(SHY) >= least:  # il ne prend de place qu'au nom
-        out["shy"] = left - u(SHY / 2)
-        left -= u(SHY)
-    out["name"] = left
-    return out
-
-
-def lacks(c, k):
-    """Colonne cochée, mais la liste est trop étroite pour elle"""
-    return k not in hidden and {"SHY": "shy", "OPTIONS": "fx", "MODE": "mode", "MATTE": "matte"}.get(k, k) not in c and k not in ("NUM", "LABEL", "PARENT") or k == "PARENT" and k not in hidden and c["parent"] > c["end"]
-
-
-def at(region, mx):
-    """Colonne sous la souris, ou rien"""
-    u, c = T().px, cols(region)
-    for k in TIMES:
-        if k in c and c[k] <= mx < c[k] + u(WIDE):
-            return k
-    if c["parent"] <= mx < c["end"]:
-        return "PARENT"
-    if "matte" in c and c["matte"] <= mx < c["matte"] + c["mw"]:
-        return "MATTE"
-    if "mode" in c and c["mode"] <= mx < c["mode"] + c["modew"] + u(6):
-        return "MODE"
-    if "fx" in c and c["fx"] - u(11) <= mx < c["cube"] + u(13):
-        return "OPTIONS"
-    if "shy" in c and abs(mx - c["shy"]) <= u(SHY / 2):
-        return "SHY"
-    if abs(mx - u(skin.LABEL)) <= u(8):
-        return "LABEL"
-    return "NUM" if "NUM" not in hidden and u(skin.NUM - 5) <= mx < u(skin.TYPE - 8) else ""
-
-
-def show(new):
-    """Affiche tout sauf ces colonnes, et le retient"""
-    hidden.clear()
-    hidden.update(new)
-    place()
-    try:
-        scripts.keep(FILE, {"masquees": sorted(hidden)})
-    except OSError:                                     # dossier en lecture seule : le choix vaut jusqu'à la fermeture
-        pass
-    if T():
-        T().redraw()
-
-
-def load():
-    d = scripts.store(FILE, None)[1]
-    if isinstance(d, dict) and isinstance(d.get("masquees"), list):
-        hidden.clear()
-        hidden.update({k for k, _n in COLS} & {str(q) for q in d["masquees"]})
-    place()
 
 
 # ---------------------------------------------------------------- Entrée, Sortie, Durée, Étirement
@@ -129,7 +32,13 @@ def value(sc, k, o, r):
     a, b = r
     if k == "STRETCH":
         return units.point(f"{stretched(o) if o else 100:.1f}") + " %"
-    return tc.length(sc, b - a + 1) if k == "DUR" else skin.timecode(sc, {"IN": a, "OUT": b}[k])       # une durée ne compte pas le timecode de départ
+    return tc.length(sc, b - a + 1) if k == "DUR" else tc.show(sc, {"IN": a, "OUT": b}[k])       # une durée ne compte pas le timecode de départ
+
+
+def span(sc, o, folder):
+    """Début et fin d'un calque ou d'un dossier, à l'heure de la timeline"""
+    r = folders.span(folder, sc) if folder else T().span_of(o, sc)
+    return r and [f + T().late(folder or o) for f in r]
 
 
 def draw(c, say, sc, o, folder, y, size, off):
@@ -137,17 +46,16 @@ def draw(c, say, sc, o, folder, y, size, off):
     shown = [k for k in TIMES if k in c]
     if not shown:
         return
-    r = folders.span(folder, sc) if folder else T().span_of(o, sc)
-    r = r and [f + T().late(folder or o) for f in r]
+    r = span(sc, o, folder)
     for k in shown if r else ():
-        say(c[k] + T().px(4), y, value(sc, k, o, r), size, rgb(DIM) if off or o and fixed(o, k) else rgb(ACCENT_HI, .9))
+        say(c[k] + T().px(4), y, fit(value(sc, k, o, r), size, c["tw"][k] - T().px(5)), size, rgb(DIM) if off or o and fixed(o, k) else rgb(ACCENT_HI, .9))
 
 
 def titles(c, text, y, size):
     u = T().px
     for k in TIMES:
         if k in c:
-            text(c[k] + u(4), y, TITLE[k], size, rgb(DIM))
+            text(c[k] + u(4), y, fit(TITLE[k], size, c["tw"][k] - u(5)), size, rgb(DIM))
 
 
 def owner(context, name, folder):
@@ -343,7 +251,7 @@ class AK_OT_columns(bpy.types.Operator):
     bl_idname = "nemo_kit.columns"
     bl_label = "Colonnes de la timeline"
     do: EnumProperty(items=[("TOGGLE", "Afficher ou masquer", "Afficher ou masquer cette colonne, dans tous les projets"), ("SWAP", "Options ou Modes", "Alterner Options, Modes et caches, puis les deux (F4)"),
-                            ("PANE", "Volet", "Afficher ou masquer ces colonnes"), ("ALL", "Tout afficher", "Afficher toutes les colonnes"), ("RESET", "Colonnes d'origine", "Reprendre les colonnes d'origine")])
+                            ("PANE", "Volet", "Afficher ou masquer ces colonnes"), ("ALL", "Tout afficher", "Afficher toutes les colonnes"), ("RESET", "Colonnes d'origine", "Reprendre les colonnes, les largeurs et l'ordre d'origine")])
     col: StringProperty(options={"SKIP_SAVE"})
 
     @classmethod
@@ -368,8 +276,11 @@ class AK_OT_columns(bpy.types.Operator):
                 new |= b
             elif not a & hidden:
                 new |= a
-        else:
-            new = set() if self.do == "ALL" else set(TIMES)
+        elif self.do == "ALL":
+            new = set()
+        else:                                           # colonnes, largeurs et ordre
+            poser({"masquees": list(TIMES)})
+            return {"FINISHED"}
         show(new)
         return {"FINISHED"}
 
@@ -386,6 +297,8 @@ class AK_MT_columns(bpy.types.Menu):
         if under:
             b = l.operator("nemo_kit.columns", text="Masquer cette colonne")
             b.do, b.col = "TOGGLE", under
+            if under in col_places.LEAST:
+                l.operator("nemo_kit.col_fit", text="Ajuster cette colonne").col = under
             l.separator()
         for k, n in COLS:
             if k == "IN":
@@ -395,12 +308,15 @@ class AK_MT_columns(bpy.types.Menu):
         l.separator()
         l.operator("nemo_kit.columns", text="Alterner Options et Modes").do = "SWAP"
         l.operator("nemo_kit.columns", text="Tout afficher").do = "ALL"
+        l.operator("nemo_kit.col_fit", text="Ajuster toutes les largeurs").col = ""
         l.operator("nemo_kit.columns", text="Colonnes d'origine").do = "RESET"
 
 
 def menu(context, event):
     """Clic droit sur les titres des colonnes, ou sur les petits boutons du bas"""
     global under
+    for f in tl_survol.menus:
+        f()
     r, t, my = context.region, T(), event.mouse_region_y
     low = my <= t.foot(r)[1]
     if r.type != "CHANNELS" or not (low or t.marker_band(r)[0] <= my < r.height - t.px(23)):
@@ -432,7 +348,7 @@ def press(region, mx):
 
 def pull(name, folder, c, mx, alt):
     """Clic dans une colonne de temps : tirer sa valeur, ou la taper"""
-    k = next((k for k in TIMES if k in c and c[k] <= mx < c[k] + T().px(WIDE)), None)
+    k = next((k for k in TIMES if k in c and c[k] <= mx < c[k] + c["tw"][k]), None)
     if k:
         bpy.ops.nemo_kit.col_time("INVOKE_DEFAULT", col=k, name=name, folder=folder, alt=alt)
     return True
@@ -440,6 +356,7 @@ def pull(name, folder, c, mx, alt):
 
 FIND = [("Colonnes : toutes les afficher", "Columns, Entrée, Sortie, Durée, Étirement, In, Out, Duration, Stretch", "nemo_kit.columns", {"do": "ALL"}, 0),
         ("Colonnes d'origine", "Columns, colonnes de la timeline, réinitialiser", "nemo_kit.columns", {"do": "RESET"}, 0),
+        ("Colonnes : ajuster les largeurs", "Columns, largeur, width, colonnes de la timeline, ajuster au contenu", "nemo_kit.col_fit", {}, 0),
         ("Alterner Options et Modes", "Toggle Switches / Modes, colonnes, F4", "nemo_kit.columns", {"do": "SWAP"}, 0)]
 classes = (AK_OT_col_time, AK_OT_col_type, AK_OT_columns, AK_MT_columns)
 

@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
 import bpy
-from . import align, bucket, dims, exprs, floating, fusion_ordre, multiparent, panes, pivot, precomp, reshape, shape_look, sound, source_text, units
+from . import align, bucket, dims, exprs, floating, fond_contour, fusion_ordre, multiparent, panes, pivot, pivot_place, precomp, reshape, shape_look, sound, source_text, units
 from .fx_ui import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -38,7 +38,7 @@ class AK_PT_selected(_P):
             c = lay.column()
             c.enabled = False
             c.label(text="Aucun calque sélectionné")
-            from .tools import current
+            from .outil_actif import current
             from .outils_familles import SHAPES
             if context.mode == "OBJECT" and in_comp(context.scene) and current(context) in {*SHAPES, "PEN"}:
                 shape_look.draw_new(lay, context)
@@ -85,7 +85,7 @@ class AK_PT_selected(_P):
         if o.get("ak_son"):
             line("Niveau (dB)", sound.PATH, ("ak_niveau",))
         if in_comp(context.scene) and not sound.pure(o):
-            if o.mode == "OBJECT" and pivot.able(o):
+            if o.mode == "OBJECT" and pivot_place.able(o):
                 pivot.draw(c, context, o)
                 c.separator()
             d3 = units.is_3d(o)
@@ -97,7 +97,7 @@ class AK_PT_selected(_P):
             multiparent.draw(c, context, o)
         c = lay.column(align=True)
         n = color_source(o)
-        if shape_look.able(o) and in_comp(context.scene):
+        if fond_contour.able(o) and in_comp(context.scene):
             shape_look.draw(c, o)
             if n and n.type == "VALTORGB":
                 c.template_color_ramp(n, "color_ramp")
@@ -142,6 +142,8 @@ class AK_PT_text(_P):
             c = l.column(align=True)
             for q, n in (("size", "Taille"), ("space_line", "Interligne"), ("space_character", "Approche")):
                 panes.line(c, n).prop(d, q, text="")
+            if in_comp(context.scene) and o.select_get():
+                shape_look.draw_text(c, context)
             l.row(align=True).prop(d, "align_x", expand=True, icon_only=True)
             l.operator("nemo_kit.show_text", text="Animer ce texte", icon="FONT_DATA")
         m = modifier_of(o)

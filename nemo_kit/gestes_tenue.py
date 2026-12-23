@@ -1,6 +1,6 @@
 """Ce qu'un geste tient pendant qu'on tire : calques, clés, points d'entrée et de sortie"""
 import bpy
-from . import gestes_dessin, precomp, remap, skin, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
+from . import gestes_dessin, precomp, remap, tc, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
 from .gestes_cles import put, store
 from .units import T
 
@@ -85,7 +85,7 @@ class Tenue:
             return f"Décaler les calques en escalier : {raw / n:+.1f} images entre deux calques"
         q = self.obj if k.startswith("B_") else self.layers[0]
         a, b = (x + t.late(q, t.BAR) for x in t.span_of(q, sc))
-        return f"{d:+d} image{'s' * (abs(d) > 1)}   Entrée {skin.timecode(sc, a)}   Sortie {skin.timecode(sc, b)}   (Maj : aimanter)"
+        return f"{d:+d} image{'s' * (abs(d) > 1)}   Entrée {tc.show(sc, a)}   Sortie {tc.show(sc, b)}   (Maj : aimanter)"
 
     def restore_ease(self):
         for fc, k, l, r, lt, rt, it in self.all:

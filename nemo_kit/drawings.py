@@ -348,17 +348,17 @@ def draw(p, o, X, y0, y1, w, end, u):
 # ---------------------------------------------------------------- gestes et commandes
 def click(self, context, event, o, mx, u):
     """Clic sur la ligne, dans la liste : flèches, losange, nom"""
-    from . import skin
+    from . import tl_places
     t, sc = T(), context.scene
     f, F = sc.frame_current, state(o.data)[0]
     near = lambda x: abs(mx - u(x)) <= u(7)
-    if near(skin.K_PREV) or near(skin.K_NEXT):
-        g = anim2d.after(F, f) if near(skin.K_NEXT) else max((q for q in F if q < f), default=None)
+    if near(tl_places.K_PREV) or near(tl_places.K_NEXT):
+        g = anim2d.after(F, f) if near(tl_places.K_NEXT) else max((q for q in F if q < f), default=None)
         if g is not None:
             sc.frame_set(g)
-    elif near(skin.K_KEY):
+    elif near(tl_places.K_KEY):
         run(self, context, o, "TOGGLE")
-    elif mx >= u(skin.WATCH - 8):                       # l'icône, le nom ou le compte : tous les dessins
+    elif mx >= u(tl_places.WATCH - 8):                       # l'icône, le nom ou le compte : tous les dessins
         if not event.shift:
             t.drop_keys(context)
         t.pick(context, [o], extend=event.shift)

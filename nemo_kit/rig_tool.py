@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, FloatProperty, StringProperty
 from mathutils import Vector
-from . import pen, reshape, rig, rig_math as rm, rig_paint, rig_shape
+from . import pen, pen_points, reshape, rig, rig_math as rm, rig_paint, rig_shape
 from .cage import PARTS
 from .comp import PX
 from .gfx import Pen, arc, text, width
@@ -124,7 +124,7 @@ class AK_OT_rig_tool(Pull, bpy.types.Operator):
 
     def invoke(self, context, event):
         from .units import comp_view
-        from . import tools
+        from . import outil_actif, tools
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         x, y, mode = event.mouse_region_x, event.mouse_region_y, context.window_manager.ak_rig_mode
@@ -136,7 +136,7 @@ class AK_OT_rig_tool(Pull, bpy.types.Operator):
             if u is None or not rig.able(u):
                 self.report({"INFO"}, "Cliquer sur une forme, un texte, une image ou un dessin")
                 return {"CANCELLED"}
-            tools.focus(context, u)
+            outil_actif.focus(context, u)
             self.o = o = u
             if mode != "PIN":
                 return {"FINISHED"}
@@ -350,12 +350,12 @@ def subdivide(o):
     """Un point au milieu de chaque segment, dans toutes les poses du tracé"""
     from . import trace
     cu, H = o.data, rig.hand(o)
-    P, back = pen.read(cu), {}
+    P, back = pen_points.read(cu), {}
 
     def denser(paths):
         for q in paths:
-            for a, _b in reversed(pen.segments(q)):
-                pen.insert(q, a, .5)
+            for a, _b in reversed(pen_points.segments(q)):
+                pen_points.insert(q, a, .5)
         return paths
     n = m = 0                                           # les influences réglées à la main suivent leurs points
     for q in P:
@@ -369,7 +369,7 @@ def subdivide(o):
     for k, sh in ps.items():
         Q = denser([{"closed": s[0], "pts": [[v(*p[1:3]), v(*p[3:5]), v(*p[5:7]), bool(p[0])] for p in s[1:]]} for s in sh])
         ps[k] = [[q["closed"], *([int(p[3]), *(round(c, 5) for h in p[:3] for c in h[:2])] for p in q["pts"])] for q in Q]
-    pen.write(cu, denser(P))
+    pen_points.write(cu, denser(P))
     if ps:
         o["ak_poses"] = json.dumps(ps)
     if H:

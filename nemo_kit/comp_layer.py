@@ -23,7 +23,7 @@ came = {}                                               # {compo ouverte : compo
 # ---------------------------------------------------------------- tenir d'accord
 def _names(link):
     """Un reflet renommé renomme son origine ; une origine renommée, ses reflets"""
-    from . import names
+    from . import renommer
     done = False
     for m, s in link.items():
         a = precomp.folder_any(m) if precomp.is_ctl(m) else m
@@ -32,7 +32,7 @@ def _names(link):
             continue
         mine, its = list(m.get(NAMED) or ("", ""))
         if mine and a.name != mine:
-            names.rename([(b, a.name), (a, a.name)])
+            renommer.rename([(b, a.name), (a, a.name)])
         elif its == b.name and mine:
             continue
         else:
@@ -298,7 +298,7 @@ def free(scene, k):
 
 def convert(context, c, name=""):
     """Le dossier devient une compo à part, de même taille et de même durée, posée à sa place → (compo, nombre de liens coupés)"""
-    from . import comp, fusion_ordre, fx, press
+    from . import comp, comp_copie, fusion_ordre, fx
     scene, k = context.scene, precomp.make(context.scene, c)
     home, r = host(scene, c), scene.render
     was = context.window.scene
@@ -323,7 +323,7 @@ def convert(context, c, name=""):
         A = scan(scene, k)
         _transfer(A, s, None, {}, set(), True, k)
         link = links(s, A)
-        press.loose(s, {m: x for m, x in link.items()})
+        comp_copie.loose(s, {m: x for m, x in link.items()})
         k[PLAN] = ""
         _names(link)
         k[PLAN] = mine(scan(scene, k))

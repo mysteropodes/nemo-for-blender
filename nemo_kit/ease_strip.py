@@ -240,7 +240,7 @@ def draw_row(p, say, o, y0, y1, w):
     p.rect(u(3), y0 + 1, w + u(9), y1 + u(5), rgb(PANEL3 if on else PANEL), u(5))
     if on:
         p.rect(u(3), y0 + 1, w + u(9), y1 + u(5), rgb(ACCENT, .34 if o == c.view_layer.objects.active else .2), u(5))
-    from . import skin
+    from . import tl_places
     for v, s in ((0, "0 %"), (1, "100 %")):
         say(w - u(6), z.Y(v) - u(3), s, u(9), rgb(DIM), right=True)
     h = tween.here(c) if o == c.view_layer.objects.active else None
@@ -248,7 +248,7 @@ def draw_row(p, say, o, y0, y1, w):
     if s:                                               # le rythme de l'intervalle où l'on est
         n = "" if s.kind in ("HELD", "SHORT") else tween.cut_curve({**s.q, **C.pack(s.P)} if s.key in now else s.q)
         name = "Tenu" if s.kind in ("HELD", "SHORT") else "Courbe à plusieurs points" if n == "PTS" else next((q[1] for q in tween.EASES if q[0] == n), "Sur mesure")
-        say(u(skin.PROP), (z.Y(0) + z.Y(1)) / 2 - u(4), fit(name, u(11), w - u(skin.PROP + 50)), u(11), rgb(TEXT, .75))
+        say(u(tl_places.PROP), (z.Y(0) + z.Y(1)) / 2 - u(4), fit(name, u(11), w - u(tl_places.PROP + 50)), u(11), rgb(TEXT, .75))
 
 
 # ---------------------------------------------------------------- souris

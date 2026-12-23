@@ -1,10 +1,8 @@
 """Habillage de Blender aux couleurs de Nemo, avec sa police. Les réglages d'avant sont gardés pour pouvoir revenir."""
 import json
-import os
 import bpy
-from .style import ACCENT, ACCENT_HI, BG, DIM, GUTTER, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET
+from .style import ACCENT, ACCENT_HI, BG, DIM, FONT, GUTTER, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET
 
-FONT = os.path.join(os.path.dirname(__file__), "fonts", "Manrope-Regular.ttf")
 SPACES = ("view_3d", "graph_editor", "file_browser", "nla_editor", "dopesheet_editor", "image_editor", "sequence_editor",
           "properties", "text_editor", "node_editor", "outliner", "info", "preferences", "console", "clip_editor",
           "topbar", "statusbar", "spreadsheet")

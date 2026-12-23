@@ -5,6 +5,12 @@ f inter
 f gestes
 f chemin
 f outils
+f pastilles_ecran 1
+f pastilles_ecran 2
+f caractere_ecran
+l t_noms_texte
+f nommer_ecran 1
+f nommer_ecran 2
 f viewer
 f regles
 f plume
@@ -105,6 +111,7 @@ p t_rig fichier
 l t_kease2d
 l t_pivot
 l t_contour
+l t_peinture
 l t_reglages
 l t_ancien_nom
 l t_maj
@@ -296,3 +303,8 @@ f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
 l t_parcours
+l t_col_places
+f col_bords
+f survol_liste
+f parents_bulle
+f caches_bulle

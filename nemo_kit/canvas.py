@@ -11,8 +11,8 @@ from bpy.props import EnumProperty, FloatProperty
 from mathutils import Matrix
 from . import units
 from .units import T, in_comp
+from .vue_tournee import HIDDEN, READY, settle, turned
 
-READY = "view_camera_roll" in bpy.types.RegionView3D.bl_rna.properties
 STEP = math.radians(15)
 _hold = None                                            # geste en cours : place de la souris
 _handle = None
@@ -99,10 +99,6 @@ def set_angle(r3, v):
     r3.view_camera_roll = (v if r3.use_view_flip_x else -v) if abs(v) > 1e-5 else 0.0
 
 
-def turned(r3):
-    return bool(READY and r3 and (abs(r3.view_camera_roll) > 1e-6 or r3.use_view_flip_x))
-
-
 def straight(context, r3=None):
     """La vue droite, sans miroir ; rend vrai si elle ne l'était pas"""
     a, q = view(context)
@@ -118,26 +114,6 @@ def fit(context):
     """Réinitialiser la vue : droite, et adaptée à la fenêtre"""
     straight(context, context.region_data)
     bpy.ops.view3d.view_center_camera()
-
-
-# le compositeur de la vue travaille à plat sur l'écran : dans une vue tournée, ces effets-là partiraient dans une mauvaise direction
-FLAT_FX = {"dblur", "rblur", "mosaic", "vignette", "aberration", "transfo", "mirror", "polar", "kaleido", "rramp", "sweep", "flare", "bolt", "rays"}
-HIDDEN = "ak_effets_vue"                                # sur l'écran : le réglage de Blender à remettre une fois la vue droite
-
-
-def settle(a, scene=None):
-    """Masque les calques d'effets d'une vue tournée quand l'un d'eux a une direction ou un centre. Le rendu ne change pas"""
-    if not READY or a is None or a.type != "VIEW_3D":
-        return
-    from .fx import stack
-    from .fx_comp import adjusts, ours
-    scene, sh, scr = scene or bpy.context.scene, a.spaces.active.shading, a.id_data
-    hide = turned(a.spaces.active.region_3d) and ours(scene) and any(q[2] and q[1] in FLAT_FX for o in adjusts(scene) for q in stack(o))
-    if hide and HIDDEN not in scr:
-        scr[HIDDEN], sh.use_compositor = sh.use_compositor, "DISABLED"
-    elif not hide and HIDDEN in scr:
-        sh.use_compositor = scr[HIDDEN]
-        del scr[HIDDEN]
 
 
 def show(a):
@@ -203,7 +179,7 @@ class AK_OT_canvas_turn(bpy.types.Operator):
     def poll(cls, context):
         if not READY or not in_comp(context.scene) or context.region_data is None or context.region_data.view_perspective != "CAMERA":
             return False
-        from .tools import current
+        from .outil_actif import current
         m = context.mode                                # le pot, les formes dessinées et le tampon ont déjà leur Alt
         return m not in {"PAINT_GREASE_PENCIL", "PAINT_TEXTURE"} or current(context) in {"BRUSH", "ERASER"}
 

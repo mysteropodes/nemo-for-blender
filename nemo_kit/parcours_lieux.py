@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import comp, docking, floating, layers, panes, peek, skin, tl_rows, toolbar, tools, units
+from . import comp, docking, floating, layers, panes, peek, skin, tl_places, tl_rows, toolbar, tools, units
 from .parcours_etat import by
 from .units import T
 
@@ -168,8 +168,8 @@ def label(name, prop=None):
     w, _a, r, y0, y1 = row(name, prop)
     u = T().px
     if prop:
-        return place(w, r, u(skin.PROP - 6), y0, u(skin.LINK - 8), y1)
-    return place(w, r, u(skin.TYPE - 12), y0, skin.cols(r)["name"], y1)
+        return place(w, r, u(tl_places.PROP - 6), y0, u(tl_places.LINK - 8), y1)
+    return place(w, r, u(tl_places.TYPE - 12), y0, skin.cols(r)["name"], y1)
 
 
 def spot(name, x, prop=None, half=10):
@@ -418,9 +418,9 @@ FOOT = {"zoom": (2, 88), "res": (90, 210), "alpha": (328, 350), "roi": (388, 410
 
 def footer(k):
     """Un réglage de la barre sous la compo"""
-    from . import canvas as c
+    from . import vue_tournee
     x0, x1 = FOOT[k]
-    n = 0 if c.READY or x0 < 212 else -90                # sans la rotation de la vue, la suite est plus à gauche
+    n = 0 if vue_tournee.READY or x0 < 212 else -90                # sans la rotation de la vue, la suite est plus à gauche
     return strip("VIEW_3D", "Composition", "VIEW", "TOOL_HEADER", x0 + n, x1 + n)
 
 

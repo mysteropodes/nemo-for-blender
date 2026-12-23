@@ -9,27 +9,13 @@ import tempfile
 import threading
 import traceback
 import bpy
-from . import js, machine, tl_reprise, units
+from . import js, machine, units
+from .fichiers import keep, store
 
 WINDOWS = "$.os='Windows 10/64 10.0 (64-bit)';system.osName='Windows';system.osVersion='10.0';File.fs=Folder.fs='Windows';app.system='Windows'"
 FILES = ("operators.js", "dom.js", "files.js", "scriptui.js")
 open_ = []                                             # scripts dont une fenêtre est encore là
 BIN = "@JSXBIN@"
-
-
-def store(name, default):
-    p = os.path.join(bpy.utils.extension_path_user(__package__, create=True), name)
-    try:
-        with open(p, encoding="utf-8") as f:
-            return p, json.loads(tl_reprise.words(f.read()))      # un bouton d'avant la 0.7 cite d'anciennes commandes
-    except (OSError, ValueError):
-        return p, default
-
-
-def keep(name, data):
-    p, _d = store(name, None)
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
 
 
 # ---------------------------------------------------------------- lire un script

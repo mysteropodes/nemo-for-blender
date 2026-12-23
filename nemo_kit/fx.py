@@ -395,9 +395,3 @@ def adjust_layer(context):
     else:
         o["ak_opacite"] = 100.0
     return o
-
-
-def show_controls(context):
-    """Met « Effets » devant dans la colonne de gauche, comme le fait After à la pose d'un effet."""
-    from .panes import show
-    show(context, "Effets")
