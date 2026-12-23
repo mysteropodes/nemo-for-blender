@@ -50,7 +50,7 @@ regle(o, i, reaction=0); Y = pose(o); ok("réaction 0 : elle suit sans traîner"
 rend = {}
 for f in (12, 33): rend[f] = open(sc.render.filepath, "rb").read() if rendu(f"g_{f}", f) and 0 else None
 v21 = vu(o, 21); blend = os.path.join(OUT, "gravite.blend"); bpy.ops.wm.save_as_mainfile(filepath=blend, copy=True)
-r = subprocess.run([bpy.app.binary_path, "--background", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_gravite.py"), "--", "--rejoue"], capture_output=True, text=True, timeout=80, stdin=subprocess.DEVNULL)
+r = subprocess.run([bpy.app.binary_path, "--background", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_gravite.py"), "--", "--rejoue"], capture_output=True, text=True, timeout=80 * 2 * float(os.environ.get("LENT", 1)), stdin=subprocess.DEVNULL)
 ok("fichier rouvert : rien à recalculer", "RECALCULS 0" in r.stdout, r.stdout[-300:] + r.stderr[-300:] if "RECALCULS 0" not in r.stdout else "")
 q = os.path.join(OUT, "g_rejoue.npy"); w = np.load(q) if os.path.exists(q) else np.zeros((1, 3)); ok("fichier rouvert : mêmes points", w.shape == v21.shape and np.abs(w - v21).max() < 1e-6)
 def pix(n): im = bpy.data.images.load(os.path.join(OUT, n + ".png"), check_existing=False); return np.array(im.pixels[:])

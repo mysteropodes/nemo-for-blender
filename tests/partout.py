@@ -25,8 +25,8 @@ for n in ("ech", "snd", "vid"):
         shutil.copytree(os.path.join(A.ech, n), os.path.join(OUT, n))
 BASE = {**os.environ, "BLENDER_USER_RESOURCES": ISO, "KEASE_USER_FOLDER": KEASE, "S": OUT, "R": os.path.dirname(ICI), "AK_TESTS": ICI, "LENT": A.lent, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
 FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100"]
-# Pas ici : modules d'autres auteurs, scripts d'After installés chez l'auteur, titres de fenêtres lus par macOS
-SANS = {"t_kease2d", "kease2d_ecran", "kbar_ecran", "scripts_ecran", "t_scripts", "t_scripts_tous", "volets"}
+# Pas ici : modules d'autres auteurs, scripts d'After installés chez l'auteur, titres de fenêtres lus par macOS, projet d'une vieille version fabriqué par ancien.py
+SANS = {"vieux", "t_kease2d", "kease2d_ecran", "kbar_ecran", "scripts_ecran", "t_scripts", "t_scripts_tous", "volets"}
 VOULUES = {"avis"}                                      # provoque une erreur exprès, pour voir si l'enregistreur la note
 
 

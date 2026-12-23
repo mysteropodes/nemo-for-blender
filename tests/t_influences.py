@@ -130,6 +130,6 @@ def _():
     o = forme([J]); L = pins(o, JG, JD); L[5].location.x += 1; bpy.context.window_manager.ak_line_radius = 60; b = rp.Brush(C, o, L[1], np.array((60., -200.)), "MORE"); b.dab(b.p); b.done(C); n = rig.add_null(C, o, -.55, -2.8)
     a = points(o); p = OUT + "/influences.blend"; bpy.ops.wm.save_as_mainfile(filepath=p); np.save(OUT + "/influences.npy", a)
     code = f"import bpy,numpy as np\no=bpy.data.objects['Perso']; s=bpy.data.scenes[{sc.name!r}]; bpy.context.window.scene=s; s.frame_set(30)\ne=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me=e.to_mesh(); v=np.array([q.co[:2] for q in me.vertices])*100; a=np.load({OUT + '/influences.npy'!r}); print('ECART', len(v)==len(a) and float(np.abs(v-a).max()))"
-    r = subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", p, "--python-expr", code], capture_output=True, text=True, timeout=60).stdout
+    r = subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", p, "--python-expr", code], capture_output=True, text=True, timeout=60 * 2 * float(os.environ.get("LENT", 1))).stdout
     e = [l for l in r.splitlines() if "ECART" in l]; ok("même forme sans l'extension", e and e[0] != "ECART False" and float(e[0].split()[1]) < .01, e or r[-400:])
 print("FIN")

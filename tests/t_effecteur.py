@@ -37,7 +37,7 @@ R = {}
 for f in (1, 20, 39, 20): sc.frame_set(f); R.setdefault(f, []).append(copies(o))
 ok("la zone traverse", max(R[1][0], key=lambda p: p[2])[0] < -2 < 2 < max(R[39][0], key=lambda p: p[2])[0]); ok("même image quel que soit l'ordre", R[20][0] == R[20][1])
 r20 = rendu("e_20", 20); blend = os.path.join(OUT, "effecteur.blend"); bpy.ops.wm.save_as_mainfile(filepath=blend, copy=True)
-subprocess.run([bpy.app.binary_path, "--background", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_effecteur.py"), "--", "--rejoue"], capture_output=True, timeout=80, stdin=subprocess.DEVNULL)
+subprocess.run([bpy.app.binary_path, "--background", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_effecteur.py"), "--", "--rejoue"], capture_output=True, timeout=80 * 2 * float(os.environ.get("LENT", 1)), stdin=subprocess.DEVNULL)
 import numpy as np
 def pix(n): return np.array(bpy.data.images.load(os.path.join(OUT, n + ".png"), check_existing=False).pixels[:])
 ok("fichier rouvert, rendu à part : mêmes pixels", np.abs(pix("e_20") - pix("e_rejoue")).max() < 2 / 255); z.animation_data_clear(); z.location = (0, 0, 0)

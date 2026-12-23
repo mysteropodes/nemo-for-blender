@@ -78,6 +78,8 @@ jobs:
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          # la fenêtre d'essai fait 1800 × 1100 ; l'écran de ces machines, 1024 × 768 au départ
+          foreach ($t in @(@(1920,1200), @(2560,1440), @(2560,1600), @(1920,1080))) { try { Set-DisplayResolution -Width $t[0] -Height $t[1] -Force -ErrorAction Stop } catch { "refusé : $t" }; Add-Type -AssemblyName System.Windows.Forms; $e = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "écran : $e"; if ($e.Width -ge 1900) { break } }
           $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue"; $B = $env:BLENDER; $M = $B.Substring(0, $B.LastIndexOf("."))
           Invoke-WebRequest "https://download.blender.org/release/Blender$M/blender-$B-windows-x64.zip" -OutFile "$env:RUNNER_TEMP\b.zip"
           7z x "$env:RUNNER_TEMP\b.zip" "-o$env:RUNNER_TEMP" -y | Out-Null; Move-Item "$env:RUNNER_TEMP\blender-$B-windows-x64" "$env:RUNNER_TEMP\blender"

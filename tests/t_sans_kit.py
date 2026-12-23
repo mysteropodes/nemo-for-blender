@@ -66,7 +66,7 @@ for n in {list(R)!r}:
     for q in {F!r}: s.frame_set(q); s.render.filepath = '{D}/'+n+'_nu_'+str(q)+'.png'; bpy.ops.render.render(write_still=True, scene=s.name)
 """
 env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"; os.makedirs(D + "/vide", exist_ok=True); open(D + "/nu.py", "w").write(nu)
-x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=240); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
+x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=240 * 2 * float(os.environ.get("LENT", 1))); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
 if "texte_volume" in R:
     n0 = (len(bpy.data.objects), len(bpy.data.node_groups), len(bpy.data.curves)); t0 = __import__("time").time(); bpy.ops.wm.save_as_mainfile(filepath=D + "/x.blend", copy=True); dt = __import__("time").time() - t0
     ok("rien ne reste apres l'enregistrement", n0 == (len(bpy.data.objects), len(bpy.data.node_groups), len(bpy.data.curves)), n0)

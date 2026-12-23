@@ -93,7 +93,7 @@ for q in {F!r}: s.frame_set(q); s.render.filepath = {D!r} + '/nu_' + str(q) + '.
 print('RENDU', round((time.time() - t) / {len(F)}, 2))
 """
 env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"; os.makedirs(D + "/vide", exist_ok=True); open(D + "/nu.py", "w").write(nu)
-x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=140); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
+x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=140 * 2 * float(os.environ.get("LENT", 1))); open(D + "/nu.log", "w").write(x.stdout + x.stderr)
 def lu(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; v = np.array(i.pixels[:]).reshape(540, 960, 4)[::-1]; bpy.data.images.remove(i); return v[..., :3] * v[..., 3:]
 for q in F:
     a, b = lu(f"{D}/kit_{q}.png"), lu(f"{D}/nu_{q}.png"); d = np.abs(a - b).max(2) * 255; m = d > 8; y, z = np.nonzero(m); ok(f"image {q}", d.mean() < .3 and m.mean() < .002, (round(float(d.mean()), 3), f"{m.mean() * 100:.2f} % de pixels", (int(z.min()), int(y.min()), int(z.max()), int(y.max())) if len(z) else ""))

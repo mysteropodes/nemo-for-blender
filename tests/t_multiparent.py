@@ -166,7 +166,7 @@ def pile_():
 def fichier():
     a, b, o, v = monte(); a["ak_t"] = 1; p = OUT + "/mp.blend"; maj(); R1 = [R_("mp_a%d" % f, f) for f in (1, 15, 17, 25)]; bpy.ops.wm.save_as_mainfile(filepath=p)
     env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = OUT + "/vide"; os.makedirs(OUT + "/vide", exist_ok=True); os.makedirs(OUT + "/nu", exist_ok=True)
-    x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", p, "-o", OUT + "/nu/mp_####", "-F", "PNG", "-s", "1", "-e", "25", "-a"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=80)
+    x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", p, "-o", OUT + "/nu/mp_####", "-F", "PNG", "-s", "1", "-e", "25", "-a"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=80 * 2 * float(os.environ.get("LENT", 1)))
     def lu(n): i = bpy.data.images.load(n, check_existing=False); i.colorspace_settings.name = "Non-Color"; q = [round(t * 255) for t in i.pixels]; bpy.data.images.remove(i); return q
     D = []
     for f in (1, 15, 17, 25):
