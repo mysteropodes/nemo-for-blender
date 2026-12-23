@@ -184,7 +184,10 @@ def main():
         print(f"à part : {n}, {q}")
     if absents:
         print("dans la liste mais pas dans ce dossier : " + ", ".join(sorted(absents)))
-    sys.exit(bool(rate))
+    perdus = sorted(set(A.seul.split(",")) & {re.sub("^t_", "", n) for n in absents}) if A.seul else []
+    if perdus:                                          # demandé et absent : un lot vide ne doit jamais sortir en vert
+        print("RATE  demandés mais introuvables : " + ", ".join(perdus))
+    sys.exit(bool(rate or perdus))
 
 
 main()
