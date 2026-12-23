@@ -210,8 +210,9 @@ def _button(self, context):
     o = context.object
     if q is None or not isinstance(x, bpy.types.Object) or x != o or not in_comp(context.scene):
         return
-    f = units.FIELDS.get(q.identifier)
-    p = f[0] if f else {"ak_opacity": OPA, "ak_ax": anchor.PATH, "ak_ay": anchor.PATH, "ak_az": anchor.PATH}.get(q.identifier)
+    n = q.identifier.removeprefix("ak_ens_")            # le double qui règle tous les calques choisis
+    f = units.FIELDS.get(n)
+    p = f[0] if f else {"ak_opacity": OPA, "ak_ax": anchor.PATH, "ak_ay": anchor.PATH, "ak_az": anchor.PATH}.get(n)
     if p:
         self.layout.separator()
         self.layout.operator_context = "INVOKE_DEFAULT"

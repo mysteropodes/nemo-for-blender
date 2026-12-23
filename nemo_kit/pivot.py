@@ -1,7 +1,7 @@
 """Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import anchor, exprs, precomp, units
+from . import anchor, exprs, precomp, tous_ensemble, units
 from .pivot_place import _home, able, move, shift, spot
 from .units import OPA, T
 
@@ -100,10 +100,10 @@ def draw(l, context, o):
     r = s.row(align=True)
     c = r.column(align=True)
     c.label(text="Point d'ancrage")
-    c.prop(o, "ak_ax", text="X")
-    c.prop(o, "ak_ay", text="Y")
+    c.prop(o, tous_ensemble.twin(o, "ak_ax"), text="X")
+    c.prop(o, tous_ensemble.twin(o, "ak_ay"), text="Y")
     if units.is_3d(o):
-        c.prop(o, "ak_az", text="Z")
+        c.prop(o, tous_ensemble.twin(o, "ak_az"), text="Z")
     r.separator(factor=.4)
     on = anchor.on(o) and bool(T().curves_for(o, anchor.PATH))
     r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = anchor.PATH

@@ -1,5 +1,6 @@
 """Une valeur changée sur un calque choisi change sur tous les calques choisis : tirée, chacun garde son écart ; tapée, tous prennent la même"""
 from . import anchor, drawings, exprs, fx, index, multiparent, remap, source_text, tl_data, trace
+from .chrono import stopwatch
 from .units import T
 
 OWN = {drawings.PATH, index.PATH, remap.PATH, source_text.PATH, trace.PATH}      # propres à un calque : rien à partager
@@ -58,3 +59,12 @@ class Lot:                                              # les compagnons d'un ge
     def key(self, context):
         for m, *_ in self.L:
             T().key_if_animated(context, m, self.p, self.i)
+
+
+def chrono(context, o, p):
+    """Le chronomètre des Propriétés : tous les calques choisis s'animent, ou plus aucun, selon ce que fait celui-ci"""
+    was, L = bool(T().curves_for(o, p)), mates(context, o, p)
+    stopwatch(context, o, p)
+    for m in L:
+        if bool(T().curves_for(m, p)) == was:
+            stopwatch(context, m, p)
