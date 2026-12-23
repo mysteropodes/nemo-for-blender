@@ -5,7 +5,7 @@ from bpy.props import EnumProperty, FloatProperty
 from mathutils import Matrix, Vector
 from . import anchor, exprs, multiparent, precomp, rig, trace, units
 from .comp import PX
-from .units import OPA, ROT, T
+from .units import OPA, T
 
 SPOTS = ("TL", "TC", "TR", "ML", "MC", "MR", "BL", "BC", "BR")
 NAMES = ("En haut à gauche", "En haut au centre", "En haut à droite", "Au milieu à gauche", "Au centre", "Au milieu à droite", "En bas à gauche", "En bas au centre", "En bas à droite")

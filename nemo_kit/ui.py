@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
 import bpy
-from . import align, bucket, dims, exprs, floating, fusion, multiparent, panes, pivot, reshape, shape_look, sound, source_text, units
+from . import align, bucket, dims, exprs, floating, fusion_ordre, multiparent, panes, pivot, precomp, reshape, shape_look, sound, source_text, units
 from .fx_ui import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -38,7 +38,8 @@ class AK_PT_selected(_P):
             c = lay.column()
             c.enabled = False
             c.label(text="Aucun calque sélectionné")
-            from .tools import SHAPES, current
+            from .tools import current
+            from .outils_familles import SHAPES
             if context.mode == "OBJECT" and in_comp(context.scene) and current(context) in {*SHAPES, "PEN"}:
                 shape_look.draw_new(lay, context)
             return
@@ -106,7 +107,9 @@ class AK_PT_selected(_P):
             c.template_color_ramp(n, "color_ramp")
         for x in blended(context, [o]):
             panes.line(c, "Mode").prop(x, "ak_mode", text="")
-            if not fusion.LIVE and fusion.KEY in x and x.ak_mode != "NORMAL":
+            if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
+                panes.line(c, "").prop(precomp.ctl(x), "ak_entier")
+            if not fusion_ordre.LIVE and fusion_ordre.KEY in x and x.ak_mode != "NORMAL":
                 c.label(text="Fondu au rendu ; dans la vue, à partir de Blender 5.3", icon="INFO")
 
 

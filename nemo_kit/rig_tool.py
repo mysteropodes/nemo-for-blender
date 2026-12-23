@@ -9,6 +9,7 @@ from . import pen, reshape, rig, rig_math as rm, rig_paint, rig_shape
 from .cage import PARTS
 from .comp import PX
 from .gfx import Pen, arc, text, width
+from .rig_choix import at, nearest, pick, picked, unit, verts
 from .style import rgb
 from .tirer import Pull
 from .units import T, in_comp
@@ -19,27 +20,12 @@ MODES = (("PIN", "Poser", "Cliquer pour poser les pins l'un après l'autre, du h
 COLORS = ("4F8CFF", "FF9F45", "3DDC97", "FF5D8F", "B78CFF", "FFD84D")
 state = {"mouse": None, "cmd": False, "vert": None, "anchor": None, "box": None, "new": False}
 _handle = None
-unit = lambda v=1: T().px(v) if T() else v
 
 
 # ---------------------------------------------------------------- ce qu'on tient
 def layer(context):
     o = context.object
     return rig.of(o) if o and o.select_get() and not o.hide_select else None
-
-
-def picked(o):
-    return [c for c in rig.pins(o) if c.select_get()] if o else []
-
-
-def pick(context, L, extend=False):
-    if not extend:
-        for x in context.selected_objects:
-            x.select_set(False)
-    for c in L:
-        c.select_set(True)
-    if L:
-        context.view_layer.objects.active = L[-1]
 
 
 def key(context, L):
@@ -56,28 +42,9 @@ def active(context):
     return t is not None and t.idname == "ak.shapper"
 
 
-def at(context, o, p):
-    """Un point du calque, en pixels de calque → pixels d'écran"""
-    return pen.screen(context.region, context.region_data, o, Vector((p[0] / PX, p[1] / PX, 0)))
-
-
 def under(context, o, x, y):
     v = pen.local(context, o, x, y)
     return np.array([v.x * PX, v.y * PX])
-
-
-def verts(o):
-    """Points du tracé au repos, en pixels, avec leur adresse"""
-    if o.type != "CURVE":
-        return np.zeros((0, 2)), []
-    A = [(s, i) for s, sp in enumerate(o.data.splines) for i in range(len(sp.bezier_points))]
-    return np.array([o.data.splines[s].bezier_points[i].co[:2] for s, i in A], float).reshape(-1, 2) * PX, A
-
-
-def nearest(context, o, P, x, y, r=11):
-    d = [(at(context, o, p) - Vector((x, y))).length for p in P]
-    k = min(range(len(d)), key=d.__getitem__, default=None)
-    return k if k is not None and d[k] < unit(r) else None
 
 
 # ---------------------------------------------------------------- le cadre de plusieurs pins
@@ -156,7 +123,7 @@ class AK_OT_rig_tool(Pull, bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     def invoke(self, context, event):
-        from .mouse import comp_view
+        from .units import comp_view
         from . import tools
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}

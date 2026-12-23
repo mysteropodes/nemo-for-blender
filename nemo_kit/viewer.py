@@ -5,10 +5,9 @@ import traceback
 import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
-from bpy_extras.view3d_utils import location_3d_to_region_2d
 from gpu_extras.batch import batch_for_shader
 from . import blur, canvas, sound, units
-from .comp import PX, comp_camera
+from .comp import PX, comp_camera, frame
 from .units import T, in_comp
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
@@ -56,19 +55,6 @@ def _get():
     return _shader
 
 
-def frame(context, region=None, r3=None):
-    """Cadre de la compo dans la vue, en pixels : x0, y0, x1, y1. Vue tournée : le cadre tel qu'il serait droit, autour du même centre (voir canvas.py)"""
-    region, r3, s = region or context.region, r3 or context.space_data.region_3d, context.scene
-    cam = s.camera
-    if not cam or not r3 or r3.view_perspective != "CAMERA":
-        return None
-    seen = r3.view_matrix.inverted()                    # la caméra telle que la vue l'a dessinée : pendant la lecture, l'objet a déjà une image d'avance
-    p = [location_3d_to_region_2d(region, r3, seen @ v) for v in cam.data.view_frame(scene=s)]
-    if any(q is None for q in p):
-        return None
-    return min(q.x for q in p), min(q.y for q in p), max(q.x for q in p), max(q.y for q in p)
-
-
 def percent(context, region=None, r3=None):
     f = frame(context, region, r3)
     return (f[2] - f[0]) / context.scene.render.resolution_x * 100 if f else 0.0
@@ -91,8 +77,8 @@ def _picture(c, keep=False):
         if not keep:
             _off.update(size=size, off=off)
     off = off if keep else _off["off"]
-    from . import fusion
-    with fusion.offscreen(c.scene, c.view_layer, reg, v):
+    from . import fusion_vue
+    with fusion_vue.offscreen(c.scene, c.view_layer, reg, v):
         off.draw_view3d(c.scene, c.view_layer, v, reg, r3.view_matrix, r3.window_matrix, do_color_management=True, draw_background=False)
     if gpu.state.active_framebuffer_get() != back:      # le premier calcul fait perdre la vue en cours, grille et barre avec : on la redessine aussitôt
         bpy.app.timers.register(lambda a=c.area: _bar(a, "WINDOW"), first_interval=0)

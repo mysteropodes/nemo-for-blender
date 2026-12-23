@@ -10,6 +10,7 @@ import marshal
 import os
 import re
 import sys
+
 try:
     from . import machine
 except ImportError:                                     # lu par langues/anglais.py, hors de Blender
@@ -17,9 +18,9 @@ except ImportError:                                     # lu par langues/anglais
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = "1"
-ASIS = {"langue", "machine", "net", "gfx", "fx_geo", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "standalone", "fusion", "sans_kit", "lecteur"}      # que des noms de nœuds
+ASIS = {"langue", "machine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_pieces", "fx_audio", "fx_shift", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur"}      # que des noms de nœuds
 TOP = {"text_range": {"TEXT", "ANIM", "FIRST", "LAST", "_source", "_finish", "_animator", "_tree", "inputs", "facts", "follow", "build"}, "text_path": {"ROAD", "NAME", "source", "road", "naked", "pose", "tick", "bare", "feed", "first"}}
-KEEP = {"ui": {"Matériau"}, "paint": {"Matière", "Encre", "Couleur"}, "skin": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "mattes": {"Géométrie"}}
+KEEP = {"ui": {"Matériau"}, "paint": {"Matière", "Encre", "Couleur"}, "skin": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "mattes_image": {"Géométrie"}, "fx_lut": {"Image"}}
 NEVER = {"calque", "ou", "avec", "en"}                  # clés de réglages, pas des mots affichés
 EN, _dico, _back = False, None, None
 

@@ -3,7 +3,7 @@ import math
 import bpy
 import numpy as np
 from mathutils import Matrix
-from . import palette
+from .couleurs import srgb
 from .comp import PX
 
 
@@ -43,7 +43,7 @@ def plane(f):
 def read_ramp(n, box):
     """Le dégradé d'une matière (build2d.gradient, layers.make_gradient) → ce qu'il faut pour l'écrire. ValueError si on ne le reconnaît pas"""
     ramp, s = n.color_ramp, n.inputs[0]
-    g = {"f": lambda t: (*(palette.srgb(v) for v in ramp.evaluate(t)[:3]), ramp.evaluate(t)[3]), "spread": "pad", "focal": (0, 0), "inner": 0.0,
+    g = {"f": lambda t: (*(srgb(v) for v in ramp.evaluate(t)[:3]), ramp.evaluate(t)[3]), "spread": "pad", "focal": (0, 0), "inner": 0.0,
          "knots": [q for e in ramp.elements for q in ((e.position,) if ramp.interpolation != "CONSTANT" else (e.position - 1e-4, e.position))]}
     if ramp.interpolation == "CONSTANT":
         g["hard"] = True

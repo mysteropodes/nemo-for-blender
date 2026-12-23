@@ -3,7 +3,7 @@ Carré plein : un dessin. Carré vide : image clé vide. Bande teintée : dessin
 import bpy
 from bpy.props import BoolProperty
 from . import anim2d, keybar, tl_appui, tween
-from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL2, PANEL3, TEXT, rgb
+from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL2, TEXT, rgb
 from .units import T
 
 RED, BLUE = "FF4D4D", "4D8CFF"

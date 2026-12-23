@@ -6,9 +6,9 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty
 from gpu_extras.batch import batch_for_shader
-from . import anchor, drawings, fx, index, keylabels, links, remap, sound, source_text, trace, traj, units
-from .gfx import clip, text, width
-from .style import ACCENT, ACCENT_HI, BG, DIM, FAINT, PANEL2, PANEL3, TEXT, rgb
+from . import anchor, drawings, fx, index, keylabels, remap, sound, source_text, trace, traj, units
+from .gfx import clip, width
+from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL2, PANEL3, TEXT, rgb
 from .units import T
 
 AXES = ("F2696B", "7CD069", "5C9DFF", "C89BFF")        # X, Y, Z et W, ou rouge, vert, bleu et alpha
@@ -245,14 +245,22 @@ def samples(l, sc, f0, f1, step):
 
 
 # ---------------------------------------------------------------- repère
+def late(context):
+    """Les courbes d'une compo posée plus tard s'écrivent au temps de la timeline. Des calques décalés différemment restent au leur"""
+    t = T()
+    D = {t.late(o, p) for o in t.picked_layers(context) if not o.hide_select for p, _ci in shown(context, o)}
+    return D.pop() if len(D) == 1 else 0
+
+
 class View:
     """Passage des images et des valeurs aux pixels"""
 
     def __init__(self, context, L=None, S=None):
         t, self.region, sc = T(), context.region, context.scene
         self.y0, self.y1 = t.foot(self.region)[1], t.marker_band(self.region)[0]
-        self.X = lambda f: t.x_of(self.region, f)
-        self.F = lambda x: self.region.view2d.region_to_view(x, 0)[0]
+        self.late = d = late(context)
+        self.X = lambda f: t.x_of(self.region, f, d)
+        self.F = lambda x: self.region.view2d.region_to_view(x, 0)[0] - d
         if S is not None and sc.ak_graph_auto and not hold[0] or sc.name not in span:
             span[sc.name] = fit(L or [], S or [], sc)
         self.lo, self.hi = span[sc.name]
@@ -330,11 +338,12 @@ def draw(context, p, X, y_top, words):
     t, sc, region = T(), context.scene, context.region
     u, w, speed = t.px, region.width, sc.ak_graph_kind == "SPEED"
     L = lines(context)
-    f0, f1 = region.view2d.region_to_view(0, 0)[0], region.view2d.region_to_view(w, 0)[0]
+    d = late(context)
+    f0, f1 = region.view2d.region_to_view(0, 0)[0] - d, region.view2d.region_to_view(w, 0)[0] - d
     step = (f1 - f0) / max(w, 1) * (2 if len(L) < 9 else 4)
     S = [samples(l, sc, f0, f1, step) for l in L]
-    from . import expr_field
-    R = expr_field.results(context, f0, f1)             # après expression, pour celles dont l'icône est allumée
+    from . import expr_dessin
+    R = expr_dessin.results(context, f0, f1)             # après expression, pour celles dont l'icône est allumée
     v = View(context, L, S + [[(0, c)] for _c, c in R])
     p.rect(0, v.y0, w, v.y1, rgb(PANEL2, .55))
     if not L and not R:
@@ -357,7 +366,7 @@ def draw(context, p, X, y_top, words):
     if b:
         p.rect(*b, rgb(ACCENT, .07), u(2), rgb(ACCENT_HI, .55), 1)
     p.flush()
-    now, tags = sc.frame_current, []
+    now, tags = sc.frame_current - d, []
     with clip(0, v.y0, w, v.y1):
         for l, s in zip(L, S):
             col = rgb(l.color)
@@ -393,7 +402,7 @@ def draw(context, p, X, y_top, words):
     for i, q in enumerate(tags):                        # valeurs à la tête de lecture, sans se chevaucher
         if i:
             q[0] = max(q[0], tags[i - 1][0] + u(13))
-    x = X(now)
+    x = v.X(now)
     for y, s, col in tags:
         if -u(5) < x < w:
             k = width(s, u(10))

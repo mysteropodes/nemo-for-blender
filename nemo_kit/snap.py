@@ -5,11 +5,11 @@ import numpy as np
 from bpy.props import IntProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_location_3d
 from mathutils import Matrix, Vector
-from . import anchor, cage, canvas, multiparent, pivot, precomp, rulers, units
+from . import anchor, cage, canvas, multiparent, pivot, rulers, units
+from .comp import frame
 from .gfx import Pen
 from .rulers import rgb
-from .units import T, in_comp
-from .viewer import frame
+from .units import T
 
 NEAR = 8                                                # portée, en pixels d'écran
 live = []                                               # traits à montrer : (x0, y0, x1, y1)
@@ -332,7 +332,7 @@ class AK_OT_anchor_drag(_Drag, bpy.types.Operator):
     grip = False
 
     def invoke(self, context, event):
-        from .mouse import comp_view
+        from .units import comp_view
         from .tools import focus, on_plane, under
         if not comp_view(context):
             return {"PASS_THROUGH"}

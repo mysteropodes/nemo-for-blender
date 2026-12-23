@@ -785,7 +785,7 @@ def S_all(o, p):
 
 
 def _drop(o, fc):
-    from .mouse import _drop as drop
+    from .courbes import _drop as drop
     drop(o, fc.data_path)
 
 

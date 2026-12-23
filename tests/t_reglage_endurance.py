@@ -1,9 +1,10 @@
 # Calques d'effets et modes : une minute de gestes mêlés (calques ajoutés, supprimés, déplacés, modes, annulations, images) pendant que la vue se refait
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
+from bl_ext.user_default.nemo_kit import fusion_vue
 import random; random.seed(3); N = [0, 0]
-def note(*a, vieux=fusion._compose): N[0] += 1; yield from vieux(*a)
-fusion._compose = note
+def note(*a, vieux=fusion_vue._compose): N[0] += 1; yield from vieux(*a)
+fusion_vue._compose = note
 def geste():
     N[1] += 1; k = N[1] % 8; L = [o for o in S().objects if o.name.startswith("Passe")]
     if k == 1: o = ajoute("RECT", color=(random.random(), .4, .2)); o.name = f"Passe{N[1]}"; o.active_material.ak_mode = random.choice(["MULTIPLY", "OVERLAY", "HUE", "STENCIL_ALPHA"][:3]); sel(o)

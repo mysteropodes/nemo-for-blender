@@ -42,7 +42,7 @@ def key(o, f, body=None):
 
 
 def clear(o):
-    from .mouse import _drop
+    from .courbes import _drop
     if o.animation_data and o.animation_data.action:
         _drop(o, PATH)
     for k in (KEY, "ak_texte"):
@@ -62,7 +62,7 @@ def body(o, f):
 
 def here(o):
     """L'image courante, ou celle que son dossier remappé montre"""
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     s = bpy.context.scene
     return case(clock(s, s.frame_current)(o))
 
@@ -106,7 +106,7 @@ def _watch(scene, *_a):
 
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     from .blur import whole
     at_ = clock(scene, whole(scene))
     for o in scene.objects:

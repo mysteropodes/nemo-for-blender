@@ -2,14 +2,14 @@
 import os, sys, subprocess, json, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import fusion, sans_kit, exprs, source_text, lecteur
+from bl_ext.user_default.nemo_kit import fusion, fusion_ordre, sans_kit, exprs, source_text, lecteur
 import sans_kit_cas as K
 D = OUT + "/retour"; os.makedirs(D + "/vide", exist_ok=True)
 def image(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; v = np.empty(len(i.pixels), np.float32); i.pixels.foreach_get(v); bpy.data.images.remove(i); return v.reshape(-1, 4)[:, :3]
 def rend(p): s = bpy.context.scene; s.frame_set(24); s.render.image_settings.file_format = "PNG"; s.render.filepath = p; bpy.ops.render.render(write_still=True); return image(p)
-def restes(): return [t.name for t in bpy.data.texts if t.name.startswith(sans_kit.TEXT)] + [s.name for s in bpy.data.scenes if s.name.startswith(fusion.TEMP) or {lecteur.FLAG, lecteur.ROOT, fusion.PACKED, fusion.ASIDE} & set(s.keys()) or not all(l.use for l in s.view_layers)] + [m.name for m in bpy.data.materials if m.node_tree and any(n.name.startswith(sans_kit.NODE) for n in m.node_tree.nodes)] + [g.name for g in bpy.data.node_groups if g.name.startswith(fusion.TEMP)]
+def restes(): return [t.name for t in bpy.data.texts if t.name.startswith(sans_kit.TEXT)] + [s.name for s in bpy.data.scenes if s.name.startswith(fusion.TEMP) or {lecteur.FLAG, lecteur.ROOT, fusion_ordre.PACKED, fusion_ordre.ASIDE} & set(s.keys()) or not all(l.use for l in s.view_layers)] + [m.name for m in bpy.data.materials if m.node_tree and any(n.name.startswith(sans_kit.NODE) for n in m.node_tree.nodes)] + [g.name for g in bpy.data.node_groups if g.name.startswith(fusion.TEMP)]
 def etat():
-    s = bpy.context.scene; M = {q.material for o in s.objects for q in o.material_slots if q.material and not o.name.startswith('Ajout')}; return {"modes": sorted((m.name, m.ak_mode) for m in M if fusion.KEY in m), "expressions": sorted((o.name, k, str(o[k])) for o in s.objects for k in o.keys() if "expr" in k), "noeuds": sorted((m.name, len(m.node_tree.nodes), len(m.node_tree.links)) for m in M if m.node_tree), "calques": len([o for o in s.objects if not o.name.startswith("Ajout")]), "arbre": s.compositing_node_group.name if s.compositing_node_group else None, "actif": s.render.use_compositing, "textes": [t.name for t in bpy.data.texts]}
+    s = bpy.context.scene; M = {q.material for o in s.objects for q in o.material_slots if q.material and not o.name.startswith('Ajout')}; return {"modes": sorted((m.name, m.ak_mode) for m in M if fusion_ordre.KEY in m), "expressions": sorted((o.name, k, str(o[k])) for o in s.objects for k in o.keys() if "expr" in k), "noeuds": sorted((m.name, len(m.node_tree.nodes), len(m.node_tree.links)) for m in M if m.node_tree), "calques": len([o for o in s.objects if not o.name.startswith("Ajout")]), "arbre": s.compositing_node_group.name if s.compositing_node_group else None, "actif": s.render.use_compositing, "textes": [t.name for t in bpy.data.texts]}
 NU = """import bpy, sys
 d, n = sys.argv[-2:]
 bpy.ops.wm.open_mainfile(filepath=f"{d}/{n}.blend", use_scripts=False); s = bpy.context.scene; print("AVERTIT", bpy.app.autoexec_fail)

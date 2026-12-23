@@ -2,9 +2,9 @@
 import math
 import threading
 import bpy
-from . import folders, precomp, tl_data
+from . import folders, precomp, precomp_opacite, tl_data
 from .fx_comp import visibility
-from .units import T, backstage
+from .units import backstage
 
 HID, LOOK = "ak_eclipse", "ak_aspect"                   # caché par la timeline ; affichage d'avant le fil de fer
 RENDER, VIEW, MARK = 1, 2, 4                            # ce qu'elle a caché elle-même. Un ancien projet n'a que la marque 1 : elle vaut pour les deux
@@ -107,7 +107,7 @@ def judge(scene):
     first, last, homes, G = scene.frame_start, scene.frame_end, [], guides(scene)
 
     def look(o):
-        if precomp.LOW in o:                            # l'ombre d'un dossier suit le dossier
+        if precomp_opacite.LOW in o:                            # l'ombre d'un dossier suit le dossier
             if not homes:
                 homes.append({precomp.ctl(c): c for c in scene.collection.children_recursive if precomp.ctl(c)})
             c = homes[0].get(o.parent)
@@ -128,7 +128,7 @@ def judge(scene):
 
 def refresh_visibility(scene, only=None):
     """Met chaque calque dans l'état que demande l'image courante. Rien ne s'écrit sans changement : la lecture doit rester légère"""
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     f, objs = math.floor(scene.frame_current_final + .5), list(scene.objects)      # la plus proche : pour dessiner l'image 10, le flou de mouvement passe par 9,75 et 10,25
     out, say, at = precomp.outside(scene, f), judge(scene), clock(scene, f)        # un dossier remappé a sa propre heure
     aside = threading.current_thread() is not threading.main_thread()
@@ -137,7 +137,7 @@ def refresh_visibility(scene, only=None):
         if o is None or precomp.is_ctl(o) or o.library:
             continue
         on, (a, b) = say(o)
-        on = on and a <= (f if precomp.LOW in o else case(at(o))) <= b and o not in out
+        on = on and a <= (f if precomp_opacite.LOW in o else case(at(o))) <= b and o not in out
         if o.get("ak_adjust"):
             visibility(o, on and not (_render[0] and o in say.guides))
         elif aside:

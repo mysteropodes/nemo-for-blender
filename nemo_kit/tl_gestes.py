@@ -10,15 +10,15 @@ AXES = tl_data.AXES
 
 # ---------------------------------------------------------------- l'aimant
 def magnet(context, points, d, still=()):
-    """(écart corrigé, image qui attire ou None). points : les images tirées ; still : les calques que le geste emporte, qui n'attirent pas"""
+    """(écart corrigé, image qui attire ou None). points : les images tirées, au temps de la timeline ; still : les calques que le geste emporte, qui n'attirent pas"""
     t, sc = T(), context.scene
     goals = {sc.frame_current, sc.frame_start, sc.frame_end + 1, *(m.frame for m in sc.timeline_markers)}
     layers = t.layers(context)
     for o in layers:
         if o not in still:
             a, b = t.span_of(o, sc)
-            goals |= {a, b + 1}
-    goals |= {k.co.x for fc in t.all_curves(layers) for k in fc.keyframe_points if not k.select_control_point}
+            goals |= {a + t.late(o, t.BAR), b + 1 + t.late(o, t.BAR)}
+        goals |= {k.co.x + t.late(o) for fc in t.all_curves([o]) for k in fc.keyframe_points if not k.select_control_point}
     reach, best = t.px(PULL) * t.frames_per_pixel(context.region), None
     for p in points:
         near = min(goals, key=lambda g: abs(g - p - d))
@@ -46,7 +46,7 @@ def pick_in_box(context, rect, extend=False):
             continue
         for fc in t.curves_for(o, p, ci):
             for k in fc.keyframe_points:
-                if x0 <= t.x_of(region, k.co.x) <= x1:
+                if x0 <= t.x_of(region, k.co.x, t.late(o, p)) <= x1:
                     tl_keys.pick_key(k)
                     hit.append(o)
     for o, side in edges:
@@ -122,7 +122,7 @@ def edit(context, o):
 # ---------------------------------------------------------------- une clé à la tête de lecture
 def flip_key(context, o, p, ci=None):
     """Losange : retire la clé posée à la tête de lecture, ou en pose une"""
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     t, f = T(), context.scene.frame_current
     f = case(clock(context.scene, f)(o))                # à l'heure du dossier, quand il est remappé
     if p == "ak_dessins":                               # un dessin : le losange passe par les commandes d'Animation 2D

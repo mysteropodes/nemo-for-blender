@@ -2,7 +2,7 @@
 CAS=1 à 5 : un seul cas. AK_SANS=1 : sans la garde du kit, pour vérifier que le test voit bien le défaut."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import autokey, floating, gestures, source_text, tlinks, traj, units as U
+from bl_ext.user_default.nemo_kit import autokey, floating, gestures, gestes_zones, source_text, tlinks, traj, units as U
 CAS, TL = os.environ.get("CAS", ""), "DOPESHEET_EDITOR"
 if "AK_SANS" in os.environ:
     for m in (autokey, tlinks, traj, source_text): m.gesture = lambda *_a: False
@@ -34,7 +34,7 @@ def lent(calc, note, n=30, tient=0):
                 lambda: R.update(modal=[m.bl_idname for m in W().modal_operators]), lambda: ev(x + dx / 2, y + dy / 2, "LEFTMOUSE", "RELEASE"), rien]
     return ("G", f)
 def bord():
-    r, _rows, subs, *_ = lignes(); b = gestures.key_box(r, subs); return r.x + b[2] - 2, r.y + (b[1] + b[3]) / 2, 150, 0
+    r, _rows, subs, *_ = lignes(); b = gestes_zones.key_box(r, subs); return r.x + b[2] - 2, r.y + (b[1] + b[3]) / 2, 150, 0
 
 Q += [esc, esc]
 # 1. la boîte de clés s'étire : X, Y et Z ont leurs clés à des instants différents, tête de lecture au milieu
@@ -81,7 +81,7 @@ def trois_():
     r, rows, *_ = lignes(); R["o"] = [q[1] for q in sorted(rows, key=lambda q: -q[3])]
     tlinks.link(S(), R["o"][2], R["o"][1], "whole"); S().frame_set(33); R["L"] = L; R["n"] = cles(L)
 def bas():
-    r, rows, *_ = lignes(); b = gestures.layer_box(r, rows); return r.x + T.x_of(r, 35), r.y + b[1] + 2, 150, 0
+    r, rows, *_ = lignes(); b = gestes_zones.layer_box(r, rows); return r.x + T.x_of(r, 35), r.y + b[1] + 2, 150, 0
 def sortie():
     r, rows, *_ = lignes(); q = next(q for q in rows if q[1] == R["o"][1]); return r.x + T.x_of(r, 61) - 1, r.y + (q[2] + q[3]) / 2, 150, 0
 def ecarts(): return [(round(T.span_of(o, S())[0]) - 5, {round(k.co.x) - x for fc in F(o) for k, x in zip(fc.keyframe_points, (10, 20, 30, 40, 50))}) for o in R["o"]]

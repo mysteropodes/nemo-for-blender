@@ -78,15 +78,15 @@ def in_box(context, rows, subs, rect):
 
 
 def bars(context, rows, subs):
-    """[(calque ou contrôle de dossier, entrée, sortie, bas, haut)] des barres que l'on peut tirer"""
+    """[(calque ou contrôle de dossier, entrée, sortie, bas, haut)] des barres que l'on peut tirer, au temps de la timeline"""
     t, scene, u = T(), context.scene, T().px
     flat = scene.ak_2d
-    out = [(o, *t.span_of(o, scene), y0 + u(3), y1 - u(3)) for _i, o, y0, y1 in rows if not o.hide_select and not (flat and o.type == "GREASEPENCIL")]
+    out = [(o, *(f + t.late(o) for f in t.span_of(o, scene)), y0 + u(3), y1 - u(3)) for _i, o, y0, y1 in rows if not o.hide_select and not (flat and o.type == "GREASEPENCIL")]
     for c, p, y0, y1, _d in subs:
         if p == t.ROW_FOLDER and not c.ak_lock and precomp.ctl(c):
             r = folders.span(c, scene)
             if r:
-                out.append((precomp.ctl(c), *r, y0 + u(5), y1 - u(5)))
+                out.append((precomp.ctl(c), *(f + t.late(c) for f in r), y0 + u(5), y1 - u(5)))
     return out
 
 

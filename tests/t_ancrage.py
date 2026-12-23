@@ -3,7 +3,7 @@ import sys, os, math, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__
 from commun import *
 import numpy as np
 from mathutils import Matrix, Vector, Euler
-from bl_ext.user_default.nemo_kit import anchor, dims, exprs, graph, links, mouse, pivot, precomp, press, skin, trace, units, folders
+from bl_ext.user_default.nemo_kit import anchor, dims, exprs, graph, links, mouse, courbes, pivot, precomp, press, skin, tl_valeurs, trace, units, folders
 ops, T = bpy.ops.nemo_kit, units.T()
 P = anchor.PATH
 def seul(*L):
@@ -20,7 +20,7 @@ compo(1920, 1080); S = bpy.context.scene; S.tool_settings.use_keyframe_insert_au
 # sans chronomètre, rien de plus sur le calque
 o = faire("RECT"); o.ak_ax += 20; ops.anchor("EXEC_DEFAULT", spot="TL")
 ok("sans chronometre : ni contrainte, ni propriete", not len(o.constraints) and anchor.KEY not in o and not (o.animation_data and len(o.animation_data.drivers)))
-ok("la ligne existe quand meme, en premier", skin.base_props(o)[0] == P and [round(v) for _i, v in [(i, anchor.now(o)[i]) for i in (0, 1)]] == [0, 0], skin.value_cells(o, P))
+ok("la ligne existe quand meme, en premier", tl_valeurs.base_props(o)[0] == P and [round(v) for _i, v in [(i, anchor.now(o)[i]) for i in (0, 1)]] == [0, 0], tl_valeurs.value_cells(o, P))
 o.ak_montre = "\n".join(["location", P, "scale"]); ok("rangee avant Position", T.shown(o)[0] == P, T.shown(o))
 # passer à l'ancrage animable ne bouge rien, et le retirer non plus
 for k in ("RECT", "TEXT", "SOLID", "ELLIPSE"):
@@ -84,7 +84,7 @@ lot = lambda n: [image(f"{n}{f}{b}", f) for b in (0, 1) if setattr(S.render, "us
 V = lot("a")
 M = {}
 for f in range(-1, 24): S.frame_set(f); M[f] = o.matrix_world.translation.copy()
-anchor.forget(o); mouse._drop(o, P)
+anchor.forget(o); courbes._drop(o, P)
 for f, m in M.items():
     for i in range(2): o.location[i] = m[i]
     o.keyframe_insert("location", frame=f)

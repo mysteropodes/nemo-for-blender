@@ -84,11 +84,13 @@ def pile(s):
 
 def essai(q):
     genre, nom, part = q
-    ecran = genre in "fak"
+    ecran = genre in "fakg"
     if genre == "a":
         nom, part = "anim2d", nom
     if genre == "k":
         nom, part = "touches", nom
+    if genre == "g":                                    # une leçon des parcours guidés
+        nom, part = "parcours_ecran", nom
     t = nom if nom.startswith("t_") else "t_" + nom
     cle = re.sub(r"[^\w-]+", "-", t[2:] + ("_" + part if part else ""))[:60]
     out = os.path.join(OUT, "out", cle)
@@ -97,7 +99,7 @@ def essai(q):
         shutil.copytree(os.path.join(A.ech, "src"), os.path.join(out, "src"), dirs_exist_ok=True)
     tmp = os.path.join(OUT, "tmp", cle)                 # chacun le sien : deux Blenders à la fois écriraient le même fichier de plantage
     os.makedirs(tmp, exist_ok=True)
-    env = {**BASE, "TMPDIR": tmp, "TEMP": tmp, "TMP": tmp, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "ak" else {"PARTIE": part} if part else {})}
+    env = {**BASE, "TMPDIR": tmp, "TEMP": tmp, "TMP": tmp, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "akg" else {"PARTIE": part} if part else {})}
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
     c, s, d = blender([*args, "--python", os.path.join(ICI, t + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
     for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
@@ -146,11 +148,11 @@ def main():
     with open(os.path.join(ICI, "liste.txt"), encoding="utf-8") as f:
         for l in f:
             q = (l.split() + [""])[:3] if len(l.split()) < 3 else l.split()
-            nom = {"a": "anim2d", "k": "touches"}.get(q[0], q[1])
+            nom = {"a": "anim2d", "k": "touches", "g": "parcours_ecran"}.get(q[0], q[1])
             court = nom.removeprefix("t_")
             if not os.path.isfile(os.path.join(ICI, "t_" + court + ".py")):
                 absents.add(court); continue
-            if A.genre == "lot" and q[0] in "fak" or A.genre == "ecran" and q[0] not in "fak":
+            if A.genre == "lot" and q[0] in "fakg" or A.genre == "ecran" and q[0] not in "fakg":
                 continue
             if not A.seul and "diag" in nom:
                 continue

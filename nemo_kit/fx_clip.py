@@ -1,10 +1,9 @@
 """Copier un effet ou une propriété, comme dans After : on clique son nom (timeline ou volet Effets), Cmd+C, puis Cmd+V sur d'autres calques.
 L'effet part entier : réglages, clés, expressions, nom. La propriété part avec ses clés, posées à partir de la tête de lecture, ou avec sa valeur."""
-import json
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims, exprs, fx, links, presets, units
+from . import curves, dims, exprs, fx, links, presets
 from .units import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -275,9 +274,9 @@ def paste_prop(context, o, d, frame, fps):
 
 def paste(context):
     """Colle sur chaque calque sélectionné. Rend (nombre de calques servis, ce qui manque)"""
-    from . import precomp
+    from . import precomp_opacite
     t, s = T(), context.scene
-    L = [o for o in t.picked_layers(context) if not o.hide_select and precomp.LOW not in o]
+    L = [o for o in t.picked_layers(context) if not o.hide_select and precomp_opacite.LOW not in o]
     if not L:
         return 0, ["Sélectionner d'abord un calque"]
     fps, n, lost, new = _fps(s), 0, [], []
@@ -338,7 +337,7 @@ def delete(context):
 
 def cut(context):
     """Couper : l'effet s'en va, la propriété perd ses clés en gardant sa valeur"""
-    from .mouse import stopwatch
+    from .chrono import stopwatch
     if picked and picked[0][0] == "FX":
         delete(context)
         return

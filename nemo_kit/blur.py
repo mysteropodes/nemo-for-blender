@@ -68,9 +68,9 @@ def settle(s):
 
 def _drawing(o, on):
     """Un dessin ne change qu'à l'image entière : sans quoi l'image de la clé montre l'ancien et le nouveau à moitié"""
-    from . import folder_time, fx_turn
+    from . import fx_turn, temps_lecture
     m = o.modifiers.get(GP)
-    on = on and folder_time.GP not in o.modifiers and fx_turn.NAME not in o.modifiers and not o.library and any(len(l.frames) > 1 for l in o.data.layers)
+    on = on and temps_lecture.GP not in o.modifiers and fx_turn.NAME not in o.modifiers and not o.library and any(len(l.frames) > 1 for l in o.data.layers)
     if on and m is None:
         m = o.modifiers.new(GP, "GREASE_PENCIL_TIME")
         m.mode, m.show_expanded = "FIX", False

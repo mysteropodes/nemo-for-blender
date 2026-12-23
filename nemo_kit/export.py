@@ -4,7 +4,6 @@ import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 from . import machine
-from .viewer import before_render
 
 # Le numéro de chaque format est écrit dans les projets : ne jamais le changer
 KINDS = [("MP4", "MP4 H.264", "Avec le fond de la compo", 0), ("H265", "MP4 H.265", "Avec le fond de la compo ; deux fois plus léger que le H.264, moins lu partout", 4),

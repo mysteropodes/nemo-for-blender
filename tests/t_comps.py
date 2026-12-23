@@ -3,7 +3,7 @@ import os, sys, time, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 import commun
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comps, folders, folder_time as ft, fx, layers, mattes, precomp, units
+from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, comps, folders, folder_time as ft, temps_lecture, fx, layers, mattes, precomp, units
 T = units.T(); C = bpy.context; D = bpy.data; O = D.objects
 def essai(f):
     try: t = time.time(); f(); print("RESULTAT ok  duree", f.__name__, "%.1f s" % (time.time() - t), flush=True)
@@ -35,12 +35,12 @@ def px(nom, f):
 def ecart(a, b): d = np.abs(a - b).max(axis=2); return int(d.max()), int((d > 3).sum())
 def logo(**k):
     s = neuve("Logo", **k); a = lay("RECT", "Carré", (1, 0, 0), -1, 0, .15); lin(a, "location", (1, -1.5), (50, 1.5), i=0); b = lay("ELLIPSE", "Rond", (0, .5, 1), 1, .6, .15); t = lay("TEXT", "Mot", (1, 1, 0), 0, -.8, .5); lin(t, "rotation_euler", (1, 0), (50, 1), i=2); T.give_span(b, s); T.set_span(b, 10, 30); tri(); return s
-def membres(k, s=None): return {cl.title(x): x for x in cl.every(cl.scan(s or C.scene, k))}
+def membres(k, s=None): return {comp_lien.title(x): x for x in cl.every(cl.scan(s or C.scene, k))}
 def base():
     A = vide(); B = logo(); ref = {f: px(f"ref{f}", f) for f in (1, 9, 10, 25, 30, 31, 45)}; va(A)
     t = time.perf_counter(); k = cl.place(C, B); dt = (time.perf_counter() - t) * 1000; tri()
     ok("posée", k is not None and cl.comp_of(k) == B and set(membres(k)) == {"Carré", "Rond", "Mot"}, f"{dt:.0f} ms {list(membres(k))}")
-    ok("au début : rien à piloter", ft.neutral(k, A) and not any(ft.ghost(d) for o in cl.every(cl.scan(A, k)) if o.animation_data for d in o.animation_data.drivers))
+    ok("au début : rien à piloter", temps_lecture.neutral(k, A) and not any(temps_lecture.ghost(d) for o in cl.every(cl.scan(A, k)) if o.animation_data for d in o.animation_data.drivers))
     r = {f: ecart(px(f"pose{f}", f), ref[f]) for f in ref}; ok("même image que l'origine", all(v[1] == 0 for v in r.values()), r)
     k2 = cl.place(C, B, frame=11); tri(); D.collections["Logo"].ak_hide = True; r = {f: ecart(px(f"dec{f}", f + 10), ref[f]) for f in (1, 9, 10, 25, 30, 31)}; ok("deuxième utilisation, 10 images plus tard", all(v[1] == 0 for v in r.values()), r)
     r = px("avant", 5); ok("rien avant son entrée", r[..., :3].max() <= 1, int(r[..., :3].max())); D.collections["Logo"].ak_hide = False
@@ -59,7 +59,7 @@ def partout():
     fc = T.curves_for(m["Carré"], "location")[0]; fc.keyframe_points[1].co.y = 2.2; m["Carré"].update_tag(); C.view_layer.update(); tri(); y = {z.name: T.curves_for(z, "location")[0].keyframe_points[1].co.y for z in (O["Carré"], n["Carré"])}; ok("clé changée sur place", all(abs(v - 2.2) < 1e-5 for v in y.values()), y)
     A.frame_set(20); a = n["Carré"].matrix_world.translation.x - q.matrix_world.translation.x; d = T.curves_for(O["Carré"], "location")[0].evaluate(13); C.view_layer.update(); a = n["Carré"].evaluated_get(C.evaluated_depsgraph_get()).matrix_world.translation.x - 1; ok("lue à l'heure de chacune", abs(a - d) < 1e-4, (a, d))
     # ordre, suppression, ajout, dossier, sur place
-    c = precomp.folder(k, A); folders.put(A, [m["Mot"]], c, m["Neuf"]); tri(); L = lambda s, z=None: [cl.title(x) for x in cl.every(cl.scan(s, z))]; ok("ordre changé sur place", L(B)[0] == "Mot" and L(A, q) == L(B) == L(A, k), (L(B), L(A, q)))
+    c = precomp.folder(k, A); folders.put(A, [m["Mot"]], c, m["Neuf"]); tri(); L = lambda s, z=None: [comp_lien.title(x) for x in cl.every(cl.scan(s, z))]; ok("ordre changé sur place", L(B)[0] == "Mot" and L(A, q) == L(B) == L(A, k), (L(B), L(A, q)))
     m = membres(k); O.remove(m["Neuf"]); tri(); ok("supprimé sur place : partout", "Neuf" not in L(B) and L(A, q) == L(B) and "Neuf" not in O, L(B))
     e = lay("ELLIPSE", "Dehors", s=.1); tri(); folders.put(A, [e], c); tri(); ok("rangé dedans : partout", "Dehors" in L(B) and L(A, q) == L(B) == L(A, k), (L(B), L(A, k), L(A, q)))
     m = membres(k); folders.put(A, [m["Dehors"]], None); tri(); ok("ressorti : retiré de l'origine", "Dehors" not in L(B) and L(A, q) == L(B) and cl.OF not in O["Dehors"], (L(B), [o.name for o in A.objects]))
@@ -72,8 +72,8 @@ def niveaux():
     va(A); k = cl.place(C, M, frame=4); tri(); r = {f: ecart(px(f"niv{f}", f + 3), ref[f]) for f in ref}; ok("trois niveaux", all(v[1] == 0 for v in r.values()), r)
     ok("boucles refusées", cl.place(C, A) is None and cl.loops(B, A) and cl.loops(B, M) and cl.loops(M, A) and not cl.loops(A, B)); va(B); ok("boucle refusée, directe et indirecte", cl.place(C, A) is None and cl.place(C, M) is None and cl.place(C, B) is None); va(A)
     seul = cl.place(C, A2 := D.scenes["Logo"]); c = precomp.folder(k, A); kk = next(x for x in cl.every(cl.scan(A, k)) if precomp.is_ctl(x)); c2 = precomp.folder(kk, A); u = cl.place(C, M, frame=1); folders.put(A, [precomp.folder(u, A)], c2); ok("boucle refusée en rangeant", precomp.folder(u, A).name in A.collection.children); precomp.wipe(A, precomp.folder(u, A)); precomp.wipe(A, precomp.folder(seul, A)); tri()
-    r = next(x for x in cl.every(cl.scan(A, k)) if cl.title(x) == "Rond"); r.location.x = -.7; r.update_tag(); tri(); ok("réglé tout au fond : remonte jusqu'à l'origine", abs(O["Rond"].location.x + .7) < 1e-5 and all(abs(o.location.x + .7) < 1e-5 for o in O if cl.title(o) == "Rond"), [(o.name, round(o.location.x, 2)) for o in O if cl.title(o) == "Rond"])
-    va(B); O["Carré"].scale.y = .3; tri(); va(A); tri(); ok("changé tout au fond : redescend partout", all(abs(o.scale.y - .3) < 1e-5 for o in O if cl.title(o) == "Carré"), [(o.name, round(o.scale.y, 2)) for o in O if cl.title(o) == "Carré"])
+    r = next(x for x in cl.every(cl.scan(A, k)) if comp_lien.title(x) == "Rond"); r.location.x = -.7; r.update_tag(); tri(); ok("réglé tout au fond : remonte jusqu'à l'origine", abs(O["Rond"].location.x + .7) < 1e-5 and all(abs(o.location.x + .7) < 1e-5 for o in O if comp_lien.title(o) == "Rond"), [(o.name, round(o.location.x, 2)) for o in O if comp_lien.title(o) == "Rond"])
+    va(B); O["Carré"].scale.y = .3; tri(); va(A); tri(); ok("changé tout au fond : redescend partout", all(abs(o.scale.y - .3) < 1e-5 for o in O if comp_lien.title(o) == "Carré"), [(o.name, round(o.scale.y, 2)) for o in O if comp_lien.title(o) == "Carré"])
     va(M); ref = px("mil_b", 20); va(A); r = ecart(px("niv_b", 23), ref); ok("trois niveaux, après", r[1] == 0, r)
 DIT = []
 _tr = cl._transfer
@@ -97,12 +97,12 @@ def ensemble():
     w = {n: o.matrix_world.copy() for n, o in membres(k).items()}; k.rotation_euler.x = .7; k.update_tag(); C.view_layer.update(); ok("tournée en 3D, en bloc", all((o.matrix_world.translation - w[n].translation).length > 0 or n == "Carré" for n, o in membres(k).items()) and abs(membres(q)["Mot"].matrix_world.to_euler().x) < 1e-5); k.rotation_euler.x = 0
 def gestes():
     A = vide(); B = logo(); va(A); op = bpy.ops.nemo_kit; op.comp(do="PLACE", name="Logo"); tri(); k = cl.uses(A)[0]; c = precomp.folder(k, A); ok("posée par le menu, choisie", c.name.startswith("Logo") and k.select_get() and folders.chosen(C) == c, (c.name, k.select_get(), folders.chosen(C), C.selected_objects))
-    T.pick(C, [k]); op.duplicate(); tri(); U = cl.uses(A); q = next(x for x in U if x != k); ok("dupliquée : une utilisation de plus", len(U) == 2 and cl.comp_of(q) == B and set(membres(q)) == {"Mot", "Rond", "Carré"} and len(cl.every(cl.scan(B))) == 3 and all(x.animation_data.action == O[cl.title(x)].animation_data.action for x in cl.every(cl.scan(A, q)) if x.animation_data and x.animation_data.action), [precomp.folder(u, A).name for u in U])
-    m = membres(k); T.pick(C, [m["Rond"]]); op.duplicate(); tri(); L = [cl.title(x) for x in cl.every(cl.scan(B))]; ok("calque dupliqué dedans : partout", len(L) == 4 and [cl.title(x) for x in cl.every(cl.scan(A, q))] == L == [cl.title(x) for x in cl.every(cl.scan(A, k))], L)
+    T.pick(C, [k]); op.duplicate(); tri(); U = cl.uses(A); q = next(x for x in U if x != k); ok("dupliquée : une utilisation de plus", len(U) == 2 and cl.comp_of(q) == B and set(membres(q)) == {"Mot", "Rond", "Carré"} and len(cl.every(cl.scan(B))) == 3 and all(x.animation_data.action == O[comp_lien.title(x)].animation_data.action for x in cl.every(cl.scan(A, q)) if x.animation_data and x.animation_data.action), [precomp.folder(u, A).name for u in U])
+    m = membres(k); T.pick(C, [m["Rond"]]); op.duplicate(); tri(); L = [comp_lien.title(x) for x in cl.every(cl.scan(B))]; ok("calque dupliqué dedans : partout", len(L) == 4 and [comp_lien.title(x) for x in cl.every(cl.scan(A, q))] == L == [comp_lien.title(x) for x in cl.every(cl.scan(A, k))], L)
     T.pick(C, [k]); A.frame_set(20); op.comp(do="OPEN"); ok("ouverte dans son onglet, à la même image", C.window.scene == B and B.frame_current == 20, B.frame_current); op.comp(do="BACK"); ok("retour à la parente", C.window.scene == A); commun.sc = A
     T.pick(C, [k]); op.folder(do="ENTER"); ok("double-clic (Ouvrir seul) : son onglet", C.window.scene == B and not A.ak_dans); op.comp(do="BACK")
     B.name = "Marque"; tri(); ok("compo renommée : le calque suit", sorted(precomp.folder(u, A).name for u in cl.uses(A))[0].startswith("Marque"), [precomp.folder(u, A).name for u in cl.uses(A)])
-    m = membres(k); C.view_layer.objects.active = m["Mot"]; op.layer_rename(new_name="Titre"); tri(); ok("renommé dedans par le menu", "Titre" in B.objects and cl.title(membres(q)["Titre"]) == "Titre", list(membres(k)))
+    m = membres(k); C.view_layer.objects.active = m["Mot"]; op.layer_rename(new_name="Titre"); tri(); ok("renommé dedans par le menu", "Titre" in B.objects and comp_lien.title(membres(q)["Titre"]) == "Titre", list(membres(k)))
     n = len(O); T.pick(C, [q]); op.folder(do="DELETE"); tri(); ok("supprimée : l'origine reste, sans restes", len(cl.uses(A)) == 1 and len(cl.every(cl.scan(B))) == 4 and len(O) == n - 6, (n, len(O)))
     r0 = px("ges0", 25); T.pick(C, [k]); op.comp(do="PLAIN"); tri(); c = folders.chosen(C); r = ecart(px("ges1", 25), r0); ok("en dossier : même image, plus de lien", r[1] == 0 and not cl.uses(A) and cl.HERE not in A and not any(x in o for o in A.objects for x in cl.LINKS) and ft.KEY not in precomp.ctl(c), r)
     x = next(o for o in c.all_objects if o.name.startswith("Rond")); y0 = O["Rond"].location.y; x.location.y += .3; T.curves_for(next(o for o in c.all_objects if o.name.startswith("Carré")), "location")[0].keyframe_points[0].co.y = -9; tri(); ok("dossier détaché : l'origine ne bouge plus", O["Rond"].location.y == y0 and T.curves_for(B.objects["Carré"], "location")[0].keyframe_points[0].co.y > -2)
@@ -125,7 +125,7 @@ def px_de(s, nom, f): va(s); return px(nom, f)
 def fichier():
     A = vide(); B = logo(); M = neuve("Milieu", 240, 135); cl.place(C, B, frame=4); va(A); k = cl.place(C, M, frame=3); q = cl.place(C, B, frame=11); q.location.x = .6; tri(); r0 = {f: px(f"fic{f}", f) for f in (12, 30)}; p = os.path.join(OUT, "comps.blend"); bpy.ops.wm.save_as_mainfile(filepath=p, copy=True)
     bpy.ops.wm.open_mainfile(filepath=p); globals()["O"] = bpy.data.objects; va(D.scenes["Hote"]); DIT.clear(); ok("rouvert : rien à refaire", not cl.settle(C.scene), DIT); r = {f: ecart(px(f"fic_r{f}", f), r0[f]) for f in r0}; ok("même image après réouverture", all(v[1] == 0 for v in r.values()), r)
-    b = O["Rond"]; b.location.y = -.5; tri(); ok("toujours liée", all(abs(o.location.y + .5) < 1e-5 for o in O if cl.title(o) == "Rond"))
+    b = O["Rond"]; b.location.y = -.5; tri(); ok("toujours liée", all(abs(o.location.y + .5) < 1e-5 for o in O if comp_lien.title(o) == "Rond"))
 def annule():
     A = vide(); B = logo(); va(A); bpy.ops.ed.undo_push(message="base"); bpy.ops.nemo_kit.comp("EXEC_DEFAULT", True, do="PLACE", name="Logo"); n = len(cl.uses(C.scene)); bpy.ops.ed.undo(); a = len(cl.uses(C.scene)); bpy.ops.ed.redo(); ok("annuler, rétablir la pose", (n, a, len(cl.uses(C.scene))) == (1, 0, 1), (n, a, len(cl.uses(C.scene))))
     veille(); y = lambda: (round(D.objects["Rond"].location.y, 3), round(membres(cl.uses(C.scene)[0])["Rond"].location.y, 3)); V = [y()]

@@ -6,9 +6,8 @@ import math
 from bisect import bisect_left
 import numpy as np
 import bpy
-from bpy.props import EnumProperty
-from . import folders, precomp
-from .units import T, in_comp
+from . import folders, precomp, precomp_opacite
+from .units import T
 
 KEY, PATH = "ak_index", '["ak_index"]'
 FLAG = "ak_index_noms"                                  # sur la compo : la propriété sert ici ; retient aussi les noms des calques, du haut en bas
@@ -326,7 +325,7 @@ def sync(scene):
         pile = {o for o in flat if o.get("ak_calque") and not o.get("ak_3d")}
         f = scene.frame_current
         n, S = len(pile), {o: [] for o in pile}
-        backs = [(k[precomp.BACK], pile.intersection(c.all_objects)) for c in scene.collection.children_recursive for k in [precomp.ctl(c)] if k and k.get(precomp.BACK)]
+        backs = [(k[precomp_opacite.BACK], pile.intersection(c.all_objects)) for c in scene.collection.children_recursive for k in [precomp.ctl(c)] if k and k.get(precomp_opacite.BACK)]
         under, kids = {b: [] for b, _q in backs}, {o for o in pile if o.parent is not None}
         for g, line in P.orders(scene, flat):
             W = {o: (n - i) * STEP for i, o in enumerate(o for o in line if o in pile)}
@@ -414,7 +413,7 @@ def key(o, f, v=None):
 
 def watch(o, f):
     """Le chronomètre : une première clé, ou plus aucune (le calque retrouve sa place dans la liste)"""
-    from .mouse import _drop
+    from .courbes import _drop
     if T().curves_for(o, PATH):
         _drop(o, PATH)
         o.update_tag()
@@ -423,98 +422,10 @@ def watch(o, f):
         key(o, f)
 
 
-def off(o):
-    from . import exprs, links
-    if exprs.rec(o, PATH):
-        links.remove(o, PATH, keep=False)
-    if o.animation_data and T().curves_for(o, PATH):
-        from .mouse import _drop
-        _drop(o, PATH)
-    if KEY in o:
-        del o[KEY]
-    T().show(o, [p for p in T().shown(o) if p != PATH])
-
-
-DO = (("ANIM", "Animer l'ordre", "Ajoute la propriété Index, avec une première clé : le calque peut passer devant ou derrière les autres en cours de route"),
-      ("FRONT", "Passer devant à partir d'ici", "Pose une clé d'Index : le calque passe devant tous les autres. Dans un dossier, devant ceux du dossier"),
-      ("BACK", "Passer derrière à partir d'ici", "Pose une clé d'Index : le calque passe derrière tous les autres. Dans un dossier, derrière ceux du dossier"),
-      ("HOME", "Reprendre sa place à partir d'ici", "Pose une clé d'Index : le calque revient à son numéro dans la liste"),
-      ("OFF", "Ne plus animer l'ordre", "Retire la propriété Index et ses clés : seule la liste décide"))
-
-
-class AK_OT_index(bpy.types.Operator):
-    "Faire passer un calque devant ou derrière les autres en cours de route"
-    bl_idname = "nemo_kit.index"
-    bl_label = "Animer l'ordre"
-    bl_options = {"REGISTER", "UNDO"}
-    do: EnumProperty(name="Action", items=DO)
-
-    @classmethod
-    def description(cls, _context, p):
-        return p.bl_rna.properties["do"].enum_items[p.do].description
-
-    @classmethod
-    def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT" and bool(context.selected_objects)
-
-    def execute(self, context):
-        t, s, f = T(), context.scene, context.scene.frame_current
-        L, no = [o for o in t.picked_layers(context) if precomp.LOW not in o], ""
-        good = [o for o in L if not able(o)]
-        if self.do == "OFF":
-            for o in L:
-                off(o)
-            sync(s)
-        elif not good:
-            self.report({"WARNING"}, able(L[0]) if L else "Choisir d'abord un calque")
-            return {"CANCELLED"}
-        else:
-            P = Plan(s, False)
-            for o in good:
-                x = precomp.folder(o, s) if precomp.is_ctl(o) else o
-                if P.line(x) is None:
-                    continue
-                ns, at = P.line(x)
-                v = {"FRONT": at, "BACK": at + sum(P.size[n[1]] for n in ns) - P.size[x]}.get(self.do, P.first[x])
-                if self.do in {"FRONT", "BACK"} and not keyed(o) and f > s.frame_start:
-                    key(o, s.frame_start)               # avant cette image, sa place habituelle
-                if self.do != "ANIM" or not keyed(o):
-                    key(o, f, v)
-                t.show(o, {*t.shown(o), PATH})
-            if len(good) < len(L):
-                no = next(able(o) for o in L if able(o))
-                self.report({"INFO"}, no)
-        t.redraw()
-        return {"FINISHED"}
-
-
-class AK_MT_index(bpy.types.Menu):
-    bl_label = "Ordre dans le temps"
-
-    def draw(self, context):
-        l, o = self.layout, context.object
-        has = o is not None and KEY in o
-        why = able(o) if o is not None else "Choisir d'abord un calque"
-        if why and not has:
-            l.label(text=why, icon="INFO")
-            return
-        for k, name, _d in DO:
-            if k == "ANIM" and has or k == "OFF" and not has:
-                continue
-            if k == "OFF":
-                l.separator()
-            l.operator("nemo_kit.index", text=name).do = k
-
-
-FIND = [("Animer l'ordre d'un calque", "Index, layer order, z-order, stacking, passer devant, passer derrière, ordre des calques", "nemo_kit.index", {"do": "ANIM"}, 0),
-        ("Passer devant à partir d'ici", "Bring to front, ordre, index", "nemo_kit.index", {"do": "FRONT"}, 0), ("Passer derrière à partir d'ici", "Send to back, ordre, index", "nemo_kit.index", {"do": "BACK"}, 0)]
-classes = (AK_OT_index, AK_MT_index)
 HOOKS = (("depsgraph_update_post", _watch), ("render_init", _before), ("save_pre", _before))
 
 
 def register():
-    for c in classes:
-        bpy.utils.register_class(c)
     for h, f in HOOKS:
         getattr(bpy.app.handlers, h).append(f)
 
@@ -524,5 +435,3 @@ def unregister():
         q = getattr(bpy.app.handlers, h)
         if f in q:
             q.remove(f)
-    for c in reversed(classes):
-        bpy.utils.unregister_class(c)

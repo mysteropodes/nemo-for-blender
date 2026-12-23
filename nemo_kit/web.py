@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import bench, comp, connect, explode, export, exprs, folders, fusion, fx, index, machine, mattes, multiparent, palette, precomp, renders, source_text, trace
+from . import bench, comp, connect, explode, export, exprs, folders, fusion, fx, index, machine, mattes_image, multiparent, palette, precomp, renders, source_text, trace
 from .blending import image_node
 from .comp import PX
 from .layers import color_source
@@ -350,7 +350,7 @@ class Lottie:
         for i, k, on in fx.stack(o):
             if on and k not in can or on and k == "texte":
                 self.miss(o, f"effet {fx.FX[k][0]}")
-        if mattes.live(o):
+        if mattes_image.live(o):
             self.miss(o, "cache ou masque")
         m = next((s.material for s in o.material_slots if s.material), None)
         mode = getattr(m, "ak_mode", "NORMAL")

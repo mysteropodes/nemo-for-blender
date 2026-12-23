@@ -1,5 +1,4 @@
 """Créer et ranger des calques. L'ordre de la timeline AE pilote l'empilement à l'image."""
-import sys
 import bpy
 from bpy.props import EnumProperty, FloatVectorProperty
 from mathutils import Vector

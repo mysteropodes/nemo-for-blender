@@ -32,5 +32,11 @@
 "Pre-compose, vraie compo, compo imbriquée, nested comp": "Pre-compose, nested comp",
 "Pre-compose, dossier vers compo": "Pre-compose, folder to comp",
 "Compo vers dossier, détacher, unlink": "Comp to folder, detach, unlink",
-"Composition Mini-Flowchart, remonter, flowchart": "Composition Mini-Flowchart, go up, flowchart"
+"Composition Mini-Flowchart, remonter, flowchart": "Composition Mini-Flowchart, go up, flowchart",
+"Compo {0}": "Comp {0}",
+"D'un bloc": "As One Image",
+"Compose d'abord tout le contenu, puis applique l'opacité, le flou et le mode à l'image entière, comme une précomposition d'After. Sinon, chaque calque les reçoit à part": "Composes all the content first, then applies opacity, blur and mode to the whole image, like an After Effects precomp. Otherwise, each layer gets them separately",
+"« {0} » est posée sans sa caméra ni ses lumières : celles d'ici comptent": "“{0}” is placed without its camera or lights: the ones here are used",
+"« {0} » est posée sans sa caméra : celle d'ici compte": "“{0}” is placed without its camera: the one here is used",
+"« {0} » est posée sans ses lumières : celles d'ici comptent": "“{0}” is placed without its lights: the ones here are used"
 }

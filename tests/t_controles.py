@@ -1,7 +1,7 @@
 """Contrôles pour expressions : le type que reçoit l'expression, clés, saisies refusées, recalcul, copies, relecture. NEMO_KIT_JS=<QuickJS> compare les deux moteurs."""
 import os, sys, json, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, units, fx, fx_clip, js, expr_complete, expr_field, presets, scripts, skin, tl_data
+from bl_ext.user_default.nemo_kit import exprs, units, fx, fx_clip, js, expr_complete, expr_field, presets, scripts, skin, tl_valeurs, tl_data
 GARDE = "Cible"
 T = units.T(); C = bpy.context; ops = bpy.ops.nemo_kit; LIB = os.environ.get("NEMO_KIT_JS")
 def neuf(kind="RECT", nom="A"): ops.add_layer(kind=kind); o = C.object; o.name = nom; C.view_layer.update(); return o
@@ -55,7 +55,7 @@ def suivi():
     i = num(c, "matrix"); met(c, "matrix", "[[1, 2.123456789], [3, 4]]"); G = [0.0] * 25; G = list(getattr(c, f"ak_m{i}")); G[5] = 7.25; setattr(c, f"ak_m{i}", G); ok("grille : une case change, les autres gardent leur précision", exprs.data(c[fx.prop(i, "matrice")]) == [[1, 2.123456789], [7.25, 4]], c[fx.prop(i, "matrice")])
     T.pick(C, [c]); ops.fx_matrix(i=i, cols=1); ops.fx_matrix(i=i, rows=1); ops.fx_matrix(i=i, rows=-1); ok("grille : colonne en plus", exprs.data(c[fx.prop(i, "matrice")]) == [[1, 2.123456789, 0], [7.25, 4, 0]], c[fx.prop(i, "matrice")])
     i = num(c, "menu"); ops.fx_items(do="OPEN", i=i); c.ak_e0 = "Rouge"; ops.fx_items(do="ADD", i=i); ops.fx_items(do="UP", i=i, j=1); ok("éléments : renommer, ajouter, monter", fx.items(c, i)[:2] == ["Élément 2", "Rouge"] and len(fx.items(c, i)) == 4, fx.items(c, i))
-    met(c, "menu", 9); ok("choix borné au nombre d'éléments", c[fx.prop(i, "choix")] == 4, c[fx.prop(i, "choix")]); ops.fx_items(do="REMOVE", i=i, j=3); ok("élément enlevé : le choix suit", c[fx.prop(i, "choix")] == 3); p = fx.path(i, "choix"); ok("timeline : le nom de l'élément", skin.value_cells(c, p) == [(None, "Élément 3")], skin.value_cells(c, p))
+    met(c, "menu", 9); ok("choix borné au nombre d'éléments", c[fx.prop(i, "choix")] == 4, c[fx.prop(i, "choix")]); ops.fx_items(do="REMOVE", i=i, j=3); ok("élément enlevé : le choix suit", c[fx.prop(i, "choix")] == 3); p = fx.path(i, "choix"); ok("timeline : le nom de l'élément", tl_valeurs.value_cells(c, p) == [(None, "Élément 3")], tl_valeurs.value_cells(c, p))
 def cles():
     b, c, d = deux()
     def K(k, n, *V):
@@ -68,7 +68,7 @@ def cles():
     K("check", 0, (1, 1), (11, 0)); V = [dit(c, 'effect("Case à cocher")(1)', f) for f in (1, 6, 10, 11)]; ok("case animée : 0 ou 1, rien entre", V == ["1", "1", "1", "0"], V)
     K("point3", 2, (1, 0), (11, 100)); ok("point 3D animé, et ses clés lues d'un bloc", dit(c, 'effect("Point 3D")(1)', 6) == "960,540,50" and dit(c, 'var p = effect("Point 3D")(1); p.numKeys + "|" + p.key(2).value + "|" + p.valueAtTime(0)[2] + "|" + (p.velocityAtTime(.2)[2] > 100)') == "2|960,540,100|0|true", c.data.body)
     ok("lignes de la timeline", {fx.spec(c, p)[2][0] for p in fx.paths(c)} == {"degres", "teinte_c", "case", "px", "py", "pz", "choix", "entier"}, [p for p in fx.paths(c)])
-    e = exprs.put(d, fx.path(1, "curseur"), "time * 3"); i = num(c, "integer"); p = fx.path(i, "entier"); from bl_ext.user_default.nemo_kit.mouse import _drop; _drop(c, p); e = exprs.put(c, p, "2.6 + time"); sc.frame_set(1); ok("expression sur l'entier : arrondie, même résultat partout", e is None and c[p[2:-2]] == 3 and dit(d, 'thisComp.layer("C").effect("Nombre entier")(1)') == "3", (e, c[p[2:-2]], d.data.body)); exprs.remove(c, p); ok("expression retirée : reste un entier", type(c[p[2:-2]]) is int, repr(c[p[2:-2]]))
+    e = exprs.put(d, fx.path(1, "curseur"), "time * 3"); i = num(c, "integer"); p = fx.path(i, "entier"); from bl_ext.user_default.nemo_kit.courbes import _drop; _drop(c, p); e = exprs.put(c, p, "2.6 + time"); sc.frame_set(1); ok("expression sur l'entier : arrondie, même résultat partout", e is None and c[p[2:-2]] == 3 and dit(d, 'thisComp.layer("C").effect("Nombre entier")(1)') == "3", (e, c[p[2:-2]], d.data.body)); exprs.remove(c, p); ok("expression retirée : reste un entier", type(c[p[2:-2]]) is int, repr(c[p[2:-2]]))
 def survie():
     global sc
     b, c, d = deux(); E = {k: typ(c, f'thisComp.layer("C").effect("{fx.FX[k][0]}")(1)') for k in SORTES[1:]}

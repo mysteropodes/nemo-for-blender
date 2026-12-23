@@ -245,7 +245,7 @@ def _supports(o, f, w, plans, c, now, depth=0):
 
 def _state(o, f, depth=0):
     """Supports à l'image f, et centre du mélange"""
-    from .folder_time import clock
+    from .temps_lecture import clock
     H, s = o[KEY], bpy.context.scene
     now = clock(s, s.frame_current)(o) if depth == 0 else None
     c = next((c for g, c in reversed(_turns(H)) if g <= f + 1e-4), _turns(H)[0][1])
@@ -297,7 +297,7 @@ def current(o):
         m = o.parent.matrix_world.copy()
         return (m @ _bone(o.parent, o.parent_bone) if o.parent_type == "BONE" else m) @ o.matrix_parent_inverse
     s = bpy.context.scene
-    from .folder_time import clock
+    from .temps_lecture import clock
     f = clock(s, s.frame_current)(o)
     h, j, c = _state(o, f)
     return _frame(o, h, j, c, f)
@@ -412,7 +412,7 @@ def wire(o):
 
 def _hold(x, S, k):
     """matrix_parent_inverse par paliers : fixe s'il ne change jamais, sinon en pilotes natifs. k : dossier remappé dont on suit le temps"""
-    from .folder_time import NOW, _frame as clocked
+    from .temps_contenu import NOW, _frame as clocked
     ad = x.animation_data
     mine = {d.array_index: d for d in ad.drivers if d.data_path == "matrix_parent_inverse"} if ad else {}
     f = bpy.context.scene.frame_current
@@ -488,7 +488,7 @@ def _write(o, k):
 
 def purge(o):
     """Oublie le mécanisme, sans toucher au parent en place. Le support et ses attaches, que plus rien ne retient, ne sont pas enregistrés"""
-    from .mouse import _drop
+    from .courbes import _drop
     names = [n for n in o.keys() if n.startswith(INF) and n[len(INF):].isdigit()]
     ad = o.animation_data
     for d in [d for d in ad.drivers if d.data_path == "matrix_parent_inverse" and d.driver.expression == CODE or d.data_path.startswith(HEAD)] if ad else ():
@@ -659,7 +659,7 @@ def _lost(o, n, k):
 def _cut(o, i):
     """Retire un parent de la liste"""
     from . import exprs
-    from .mouse import _drop
+    from .courbes import _drop
     p = path(i)
     ad = o.animation_data
     for d in [d for d in ad.drivers if d.data_path == p] if ad else ():
@@ -691,7 +691,7 @@ def _sign(o, k):
 
 def _tidy(scene, o, src):
     """Remet un calque en ordre : copies, parents disparus, dossier changé, clés déplacées. Vrai si quelque chose a changé"""
-    from .folder_time import clock
+    from .temps_lecture import clock
     if KEY not in o:                                    # un morceau du calque, parenté au même support
         a = owner(o.parent)
         if a is None or not on(a) or units.gesture():
@@ -765,7 +765,7 @@ def settle(scene):
         scene[FLAG] = 1
     _busy[0], done = True, False
     try:
-        from .folder_time import FLAG as TIMED, sources
+        from .temps_lecture import FLAG as TIMED, sources
         src = sources(scene) if TIMED in scene else {}
         for o in L:
             done |= _tidy(scene, o, src)
@@ -786,7 +786,7 @@ def now(scene=None):
 # ---------------------------------------------------------------- copies et réglages venus d'ailleurs
 def _follow(a, b):
     """Donne au calque b les influences de a, clés comprises"""
-    from .folder_time import _copy, _pack
+    from .temps_contenu import _copy, _pack
     for i in nums(a):
         if f"{INF}{i}" not in b:
             _put(b, i, value(a, i))
@@ -869,7 +869,7 @@ def _who(k):
 
 
 def _clock(o):
-    from .folder_time import FLAG as TIMED, sources
+    from .temps_lecture import FLAG as TIMED, sources
     s = bpy.context.scene
     return sources(s).get(o) if TIMED in s else None
 
@@ -1041,7 +1041,7 @@ def _set_keys(o, i, L, new=()):
 def pass_to(o, p, bone="", fade=0):
     """Passe à ce parent (ou à aucun) à partir de l'image affichée : des clés d'influence, tenues ou fondues. Rend un message si c'est impossible"""
     from . import exprs, precomp
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     s = bpy.context.scene
     bpy.context.view_layer.update()
     f = float(case(clock(s, s.frame_current)(o)))
@@ -1175,9 +1175,9 @@ class AK_OT_parents(bpy.types.Operator):
             self.layout.prop(self, "fade")
 
     def execute(self, context):
-        from . import precomp
+        from . import precomp, precomp_opacite
         s, t = context.scene, T()
-        L = [o for o in map(s.objects.get, self.names.split("\n")) if o] if self.names else [o for o in t.picked_layers(context) if precomp.LOW not in o]
+        L = [o for o in map(s.objects.get, self.names.split("\n")) if o] if self.names else [o for o in t.picked_layers(context) if precomp_opacite.LOW not in o]
         L = [o for o in L if not o.hide_select]
         if not L:
             self.report({"WARNING"}, "Choisir d'abord un calque")
@@ -1340,7 +1340,7 @@ class AK_OT_parent_watch(bpy.types.Operator):
         return context.object is not None and bool(T()) and context.mode == "OBJECT"
 
     def execute(self, context):
-        from .mouse import stopwatch
+        from .chrono import stopwatch
         o = context.object
         ensure(o)
         if self.i not in nums(o):

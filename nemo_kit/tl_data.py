@@ -446,7 +446,7 @@ def key_if_animated(context, o, p, i):
         return False
     f = context.scene.frame_current
     if "ak_cp_de" in o:                                 # dans une compo posée : à son heure à elle
-        from .folder_time import case, clock
+        from .temps_lecture import case, clock
         f = case(clock(context.scene, f)(o))
     return add_key(o, p, i, f)
 

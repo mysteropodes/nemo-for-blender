@@ -7,10 +7,11 @@ import re
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import bench, fx, precomp, shape_look
+from . import bench, fx, shape_look
 from .blending import image_node
+from .couleurs import from_hex, hexa, linear, srgb
 from .layers import color_source
-from .units import T, in_comp
+from .units import T
 
 STORE, KEY = ".AK Palettes", "ak_teintes"
 _busy = [False]
@@ -18,25 +19,6 @@ _pics = None
 
 
 # ---------------------------------------------------------------- couleurs
-def linear(c):
-    return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
-
-
-def srgb(c):
-    c = min(1.0, max(0.0, c))
-    return c * 12.92 if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
-
-
-def hexa(c):
-    return "".join(f"{round(srgb(v) * 255):02X}" for v in c[:3])
-
-
-def from_hex(h):
-    h = h.lstrip("#")
-    h = "".join(x * 2 for x in h) if len(h) == 3 else h
-    return tuple(linear(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4))
-
-
 def close(a, b, e=.006):
     """Même couleur à l'écran, à un pas de 8 bits près"""
     return all(abs(srgb(x) - srgb(y)) < e for x, y in zip(a[:3], b[:3]))

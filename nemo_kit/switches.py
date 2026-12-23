@@ -40,7 +40,7 @@ def turn(o, f):
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
     if T() and scene.get("ak_compo"):
-        from .folder_time import clock
+        from .temps_lecture import clock
         from .blur import hour
         for o in scene.objects:
             if o and o.ak_orient:

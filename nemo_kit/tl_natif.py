@@ -3,8 +3,8 @@ que toute machine sait lire, scripts interdits compris. Ils ne vivent que dans l
 ni les solos, ni la lecture."""
 import bpy
 from bpy.app.handlers import persistent
-from . import precomp, tl_data, tl_vue
-from .folder_time import CASE, sources
+from . import precomp, precomp_opacite, tl_data, tl_vue
+from .temps_lecture import CASE, sources
 from .units import T, backstage
 
 MARK = "ak_natif"                                       # ce qui a été posé sur ce calque
@@ -18,7 +18,7 @@ def _bounds(scene, src):
     for c in scene.collection.children_recursive:
         k = precomp.ctl(c)
         if k and k.ak_duree:
-            for o in {*c.all_objects, k.get(precomp.BACK)} - {None}:
+            for o in {*c.all_objects, k.get(precomp_opacite.BACK)} - {None}:
                 _narrow(out.setdefault(o, {}), src.get(k), k.ak_entree, k.ak_sortie)
     return out
 
@@ -64,13 +64,13 @@ def lay():
         say, src = tl_vue.judge(scene), sources(scene)
         B = _bounds(scene, src)
         for o in scene.objects:
-            if o is None or o in done or o.library or o.override_library or precomp.is_ctl(o) and precomp.LOW not in o:
+            if o is None or o in done or o.library or o.override_library or precomp.is_ctl(o) and precomp_opacite.LOW not in o:
                 continue
             done.add(o)
             on, span = say(o)
             hour, held = src.get(o), B.get(o, {})
-            own = (hour,) if o.ak_duree and precomp.LOW not in o else None
-            if precomp.LOW in o:                        # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
+            own = (hour,) if o.ak_duree and precomp_opacite.LOW not in o else None
+            if precomp_opacite.LOW in o:                        # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
                 _narrow(held, None, *span)
             elif (hour or "ak_cp_bornes" in o) and not own:                      # l'heure du dossier peut sortir de la compo
                 _narrow(held, hour, *span)

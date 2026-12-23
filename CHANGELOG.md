@@ -18,6 +18,7 @@ One file for the two systems; Linux is being tested and comes next. Needs Blende
 - Without Nemo Kit, blending modes now show in the view of plain Blender: close to the real ones, and exact once you allow the file to run its scripts.
 
 **Fixed**
+- Blender could close by itself when a render started from the window, or after a render with blending modes.
 - With Blender in English, the Glow effect had no intensity. Projects saved with 0.7.0 are repaired when you open them.
 - The selection frame follows a layer that moves through its keys, a parent or an expression.
 - The Overlay blending mode has its right name in English.

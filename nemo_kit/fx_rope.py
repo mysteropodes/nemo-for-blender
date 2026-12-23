@@ -10,7 +10,6 @@ import bpy
 import numpy as np
 from mathutils.geometry import interpolate_bezier
 from . import exprs, fx, fx_time, trace
-from .comp import PX
 from .units import T, in_comp
 
 KEY, TAG = "ak_ficelle", "AK Ficelle · "
@@ -387,8 +386,8 @@ def settle(s=None, now=False):
             old = o.get(KEY)
             h = holder(o)
             if h != old:                                # calque tout juste dupliqué : il lit encore la ficelle de l'autre
-                from . import fx_geo
-                fx_geo.build(o)
+                from . import fx_build
+                fx_build.build(o)
             k = sign(o, s, i)
             if _sig.get(o.name) == k and len(h.data.vertices):
                 continue

@@ -20,6 +20,17 @@ env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_
 def nu(n):
     x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", D + "/nu.py", "--", D, n], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600); p = f"{D}/{n}.json"
     return json.load(open(p)) if os.path.exists(p) else print("ECHEC Blender nu", (x.stdout + x.stderr)[-800:])
+def orphelins():
+    """Les noms que le lecteur demande et que son texte ne contient pas : dans la vue, il s'arrêterait dessus"""
+    import builtins, types; ns = {"__name__": "lecteur_seul"}; exec(compile(sans_kit.source(), "lecteur", "exec"), ns); out = set()
+    def lit(c):
+        import dis; out.update(i.argval for i in dis.get_instructions(c) if i.opname in ("LOAD_GLOBAL", "LOAD_NAME") and i.argval not in ns and not hasattr(builtins, i.argval)); [lit(q) for q in c.co_consts if isinstance(q, types.CodeType)]
+    for f in ns.values():
+        for g in (vars(f).values() if isinstance(f, type) else (f,)):
+            g = getattr(g, "__wrapped__", getattr(g, "__func__", g))
+            if isinstance(g, types.FunctionType) and g.__globals__ is ns: lit(g.__code__)
+    return sorted(out)
+ok("le lecteur se suffit à lui-même", not orphelins(), orphelins())
 ok("cochée au départ", P.reader is True and sans_kit.wished())
 try:
     for cas in ("modes", "modes_et_effets_haut"):

@@ -112,7 +112,7 @@ def edited(context, o):
 
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
-    from .folder_time import clock
+    from .temps_lecture import clock
     from .blur import hour
     for o in scene.objects:
         if o.type == "CURVE" and "ak_trace" in o:

@@ -1,10 +1,9 @@
 """Effets de temps : écho et postérisation temporelle.
 L'écho lit la trace du calque : un maillage caché, un point par image, qui porte la place du calque à cette image. Tout est natif, donc
 le rendu marche sans Nemo Kit. La postérisation pose un palier sur toutes les courbes du calque."""
-import math
 import bpy
 from . import anchor, exprs, follow, fx, multiparent
-from .units import OPA, ROT, T, in_comp
+from .units import ROT, T, in_comp
 
 TRACE, STEP = "AK Trace · ", "ak_pas"
 _sig, _busy = {}, [False]
@@ -109,7 +108,7 @@ def settle(s=None):
     try:
         fps, stacks = s.render.fps / s.render.fps_base, [(o, o.get("ak_fx", "")) for o in s.objects]
         for o, st in stacks:
-            if '"echo"' in st and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
+            if ('"echo"' in st or '"particles"' in st) and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
                 trace(o, s)
         poster = any('"poster"' in st for _o, st in stacks)
         above = [(getattr(o, "ak_ordre", 0), o.get(fx.prop(i, "ips"), 12)) for o, st in stacks if poster and o.get("ak_adjust") and o.ak_visible for i, k, on in fx.stack(o) if k == "poster" and on]

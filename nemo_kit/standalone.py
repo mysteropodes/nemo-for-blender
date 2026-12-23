@@ -11,7 +11,7 @@ _undo = []
 
 def changes(o, s):
     """(textes différents, rang de chacun image par image), ou rien si le texte est fixe"""
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     if o.type != "FONT" or o.library or o.mode != "OBJECT" or not (source_text.KEY in o or exprs.rec(o, exprs.TEXT)):
         return None
     L, N = {}, []
@@ -91,7 +91,7 @@ def _shapes(o, L):
 
 @bpy.app.handlers.persistent
 def _before(*_a):
-    from .fx_geo import drive
+    from .fx_build import drive
     _after()
     for s in bpy.data.scenes:
         for o in s.objects:

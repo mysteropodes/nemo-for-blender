@@ -81,6 +81,13 @@ def compo_posee():
     H0, w = S(), bpy.context.window; lay("SOLID", "f", (.1, .15, .3)); tri(); B = bpy.data.scenes.new("Posee"); comp.setup(B, 240, 140, 25, 3, (0, 0, 0), "2D", 0); w.scene = B
     bouge(lay("RECT", "pa", (1, .3, 0), y=.2, s=.2), -1.3, 1.3); lay("ELLIPSE", "pb", (0, .5, 1), x=.7, y=-.4, s=.3); layers.sync_stack(B); w.scene = H0
     a, b, c = (cl.place(bpy.context, B, frame=f, at=q) for f, q in ((0, (-1.1, .5)), (15, (1.1, .5)), (6, (0, -.7)))); b.rotation_euler.z = .4; b.scale = (.8, .8, 1); T.ensure_opacity(c); c["ak_opacite"] = 50.0; c.update_tag(); cl.settle(H0)
+@cas
+def compo_bloc():
+    """Une compo à moitié opaque, une autre floutée, une troisième dont l'opacité s'anime : chacune d'un bloc"""
+    from bl_ext.user_default.nemo_kit import comp, comp_layer as cl
+    H0, w = S(), bpy.context.window; lay("SOLID", "f", (.1, .15, .3)); tri(); B = bpy.data.scenes.new("Bloc"); comp.setup(B, 240, 140, 25, 3, (0, 0, 0), "2D", 0); w.scene = B
+    lay("RECT", "pa", (1, .3, 0), y=.1, s=.4); bouge(lay("ELLIPSE", "pb", (0, .5, 1), s=.3), -.5, .5); layers.sync_stack(B); w.scene = H0
+    a, b, c = (cl.place(bpy.context, B, at=q) for q in ((-1.1, .5), (1.1, .5), (0, -.7))); [T.ensure_opacity(k) for k in (a, b, c)]; a["ak_opacite"] = 50.0; fx.add(bpy.context, b, "blur"); c["ak_opacite"] = 20.0; c.keyframe_insert('["ak_opacite"]', frame=1); c["ak_opacite"] = 100.0; c.keyframe_insert('["ak_opacite"]', frame=30); [k.update_tag() for k in (a, b, c)]; cl.settle(H0); layers.sync_stack(H0)
 def monte(n):
     """La compo du cas n, dans la scène courante"""
     s = bpy.context.scene

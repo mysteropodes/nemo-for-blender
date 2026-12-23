@@ -11,7 +11,7 @@ from . import icc
 from .glyphs import Font
 from .modes import pick
 from .pdf import END, Lexer, Name, Op, Pdf, PdfError, Ref, Stream
-from .shapes2d import IDENT, Doc, Grad, Group, Path, Picture, Shape, Words, at, bounds, det, inverse, is_rect, mul, repeat, shapes_of
+from .shapes2d import IDENT, Doc, Grad, Group, Path, Picture, Shape, Words, at, det, inverse, is_rect, mul, repeat, shapes_of
 
 MAX, STEPS, DEEP = 700 << 20, 6_000_000, 14
 MODES = {"Normal": "NORMAL", "Compatible": "NORMAL", "Multiply": "MULTIPLY", "Screen": "SCREEN", "Overlay": "OVERLAY", "Darken": "DARKEN", "Lighten": "LIGHTEN", "ColorDodge": "COLOR_DODGE", "ColorBurn": "COLOR_BURN", "HardLight": "HARD_LIGHT",

@@ -4,7 +4,6 @@ import bpy
 from bpy.props import EnumProperty
 from . import fx, text_range
 from .comp import PX
-from .langue import fr
 from .units import T, in_comp
 
 KIND, NAME, BARE = "chemin", "AK Tracé", "ak_nu"
@@ -158,7 +157,7 @@ def feed(I, x, back):
 
 def pose(o, add):
     """Le modificateur du tracé, après les animateurs ; add vient de text_range.build"""
-    from .fx_geo import drive
+    from .fx_build import drive
     i, x = spec(o)
     m, ids = add(NAME, text_range._tree("Tracé", ROAD, road))
     I = text_range.inputs(m)

@@ -20,23 +20,8 @@ def _tc_get(s):
     return timecode(s)
 
 
-def read_time(s, v, now, length=False):
-    """Un temps tapé, en images depuis le début de la compo, comme dans After : 0:00:02:10, 2:10 ou 210 = 2 s 10 images ; +15 et -15 avancent et reculent. length : une durée, sans le timecode de départ"""
-    v, first = v.strip(), 0 if length else s.ak_tc_start
-    try:
-        if s.ak_frames and v.isdigit():
-            f = int(v) - first
-        elif v[:1] in "+-" and v[1:].isdigit():
-            f = now + int(v)
-        else:
-            f = tc.parse(s, v) - first
-    except ValueError:
-        return None
-    return f
-
-
 def _tc_set(s, v):
-    f = read_time(s, v, s.frame_current - s.frame_start)
+    f = tc.read_time(s, v, s.frame_current - s.frame_start)
     if f is not None:
         s.frame_set(s.frame_start + max(0, f))
 

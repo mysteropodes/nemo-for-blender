@@ -193,7 +193,7 @@ class AK_OT_pen(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     def invoke(self, context, event):
-        from .mouse import comp_view
+        from .units import comp_view
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         mx, my = event.mouse_region_x, event.mouse_region_y

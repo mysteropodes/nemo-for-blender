@@ -792,7 +792,7 @@ def follow(o, path, f0, f1, constant=True):
     if on(o):
         forget(o)
     if curves(o):
-        from .mouse import _drop
+        from .courbes import _drop
         _drop(o, "location")
     z = o.location.z
     n = len(pts) - 1

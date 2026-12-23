@@ -148,6 +148,18 @@ def fresh(o):
     gradient(m)
 
 
+def own(o):
+    """L'encre d'un dessin posé dans une autre compo se sert de la matière de cette copie : c'est elle qui est rognée au cadre"""
+    md = o.modifiers.get(MOD) if o.type == "GREASEPENCIL" else None
+    if md is None or md.node_group is None or len(o.material_slots) <= LINE or o.material_slots[LINE].link != "OBJECT":
+        return
+    for it in md.node_group.interface.items_tree:
+        if it.in_out == "INPUT" and it.name == "Matière":
+            s = getattr(md.properties.inputs, it.identifier)
+            if s.value != o.material_slots[LINE].material:
+                s.value = o.material_slots[LINE].material
+
+
 def new_layer(context, name="Peinture"):
     d = bpy.data.grease_pencils.new(name)
     lay = d.layers.new(name)

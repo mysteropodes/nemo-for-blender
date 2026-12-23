@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_plus, text_range
+from . import curves, fx_edge, fx_lut, fx_shift, fx_plus, text_range
 from .blending import apply_mode, image_node
 from .comp import PX
 from .fx import aim, full, prop
@@ -32,6 +32,8 @@ def clean(nt, b):
     for n in [n for n in nt.nodes if n.type == "TEX_IMAGE" and n.inputs[0].is_linked and n.inputs[0].links[0].from_node.name.startswith(TAG)]:
         src = base(n.inputs[0].links[0].from_socket)
         nt.links.new(src, n.inputs[0]) if src else nt.links.remove(n.inputs[0].links[0])
+    for l in [l for l in nt.links if "ak_rend" in l.from_node and not l.to_node.name.startswith(TAG)]:
+        nt.links.new(base(l.from_socket), l.to_socket)
     for n in [n for n in nt.nodes if n.type == "TEX_IMAGE" and "ak_bords" in n]:
         n.extension = n["ak_bords"]
         del n["ak_bords"]
@@ -101,7 +103,7 @@ def cells(net, a, home, line=0.0):
     return x, y
 
 
-COLORS = {"fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "grain"} | fx_plus.TONE | fx_plus.LIGHT
+COLORS = {"fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "grain", "lut"} | fx_plus.TONE | fx_plus.LIGHT
 
 
 def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
@@ -115,6 +117,9 @@ def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
         return n.outputs[2]
     if kind == "fill":
         return blend(p("opacite"), a("couleur", True))
+    if kind == "lut":
+        img = fx_lut.table(owner, i) if owner else None
+        return blend(p("total"), fx_lut.shader(net, img, src)) if img else src
     if kind == "invert":
         inv = net("ShaderNodeInvert", {"Fac": 1.0, "Color": src})
         return blend(p("total"), inv.outputs[0])
@@ -295,7 +300,7 @@ def tiles(net, node, i):
 
 def pushed(net, node, i, far):
     """Déplacement par carte : le rouge pousse en largeur, le vert en hauteur, le gris moyen ne bouge rien"""
-    from .mattes import image_at
+    from .mattes_image import image_at
     old = lookup(net, node)
     w, h = node.image.size if node.image else (0, 0)
     t = image_at(net, far)
@@ -342,7 +347,8 @@ def jitter(net, node, i):
 def build(o):
     from .comp import size_units
     from .fx_rough import image as rough
-    from .fx_geo import carte, leftover
+    from .fx_geo import leftover
+    from .fx_build import carte
     fx, size = [s for s in full(o) if s[2]], size_units(next(iter(o.users_scene), bpy.context.scene))
     img = image_node(o)
     for slot in getattr(o, "material_slots", ()):
@@ -379,6 +385,8 @@ def build(o):
                 (tiles if kind == "tile" else spin)(net, img, i)
             if kind in fx_plus.UV and img and img.id_data == nt:
                 holes.append(fx_plus.unfold(net, img, i, kind, o))
+            if kind == "choke" and img and img.id_data == nt:
+                holes.append(fx_edge.image(net, img, i, o, [(n, k, h) for n, k, _a, h in fx[:fx.index((i, kind, _on, home))] if k in fx_edge.KEYED]))
             if kind == "disp" and img and img.id_data == nt and carte(o, i):
                 pushed(net, img, i, carte(o, i))
             if kind == "blur" and img and img.id_data == nt:
@@ -389,14 +397,17 @@ def build(o):
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie
             holes.append(net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"])
         holes += leftover(net, {s[1] for s in fx if s[1] == "echo" or s[1] == "tile" and not img} | moved)
-        from .mattes import live, shade
+        from .mattes_image import live, shade
         if live(o):
             holes.append(shade(net, o))
-        from .comp_layer import holes as frame
+        from .comp_cadre import holes as frame
         holes += frame(net, o)                          # une compo posée est rognée à son cadre
         for soft in (h for h in holes if h is not None):
             al = b.inputs["Alpha"]
             mul = chained(net("ShaderNodeMath", {1: soft}, operation="MULTIPLY"), 0)
             net.put(mul.inputs[0], al.links[0].from_socket if al.is_linked else al.default_value)
             nt.links.new(mul.outputs[0], al)
+        for i, kind, _on, _home in fx:                  # en dernier : il remplace l'image à la source, pour tous les effets d'avant
+            if kind == "shift" and img and img.id_data == nt:
+                fx_shift.shader(net, img, i, o)
         apply_mode(m)

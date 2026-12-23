@@ -46,9 +46,9 @@ ROT, OPA = "rotation_euler", '["ak_opacite"]'
 
 def gesture(*but):
     """Un geste est-il en cours ? Il tient des clés par la main : en ajouter, en retirer ou en trier une les déplace toutes en mémoire, et Blender plante.
-    Le filtre de Kease écoute le clavier tant que sa liste est ouverte : ce n'est pas un geste. but : débuts de noms à ignorer aussi"""
+    Le filtre de Kease écoute le clavier tant que sa liste est ouverte : ce n'est pas un geste, ni l'oreille d'une leçon. but : débuts de noms à ignorer aussi"""
     wm = bpy.context.window_manager
-    return wm is not None and any(not m.bl_idname.startswith(("KEASE_OT_group_filter", "AK_OT_fx_pick", "NEMO_KIT_OT_fx_pick", *but)) for w in wm.windows for m in w.modal_operators)
+    return wm is not None and any(not m.bl_idname.startswith(("KEASE_OT_group_filter", "AK_OT_fx_pick", "NEMO_KIT_OT_fx_pick", "NEMO_KIT_OT_parcours_ear", *but)) for w in wm.windows for m in w.modal_operators)
 
 
 def backstage(scene):
@@ -209,6 +209,16 @@ def _opa_set(o, v):
 FIELDS = {"ak_x": ("location", 0, "X"), "ak_y": ("location", 1, "Y"), "ak_z": ("location", 2, "Z"),
           "ak_sx": ("scale", 0, "Échelle X"), "ak_sy": ("scale", 1, "Échelle Y"), "ak_sz": ("scale", 2, "Échelle Z"),
           "ak_rx": (ROT, 0, "Rotation X"), "ak_ry": (ROT, 1, "Rotation Y"), "ak_r": (ROT, 2, "Rotation")}
+
+
+def comp_view(context):
+    """Dans la vue d'une compo, cadrée par sa caméra ?"""
+    r = getattr(context.space_data, "region_3d", None)
+    return in_comp(context.scene) and r is not None and r.view_perspective == "CAMERA"
+
+
+def in_timeline(context):
+    return bool(T()) and T().is_open(context)
 
 
 def register():

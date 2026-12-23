@@ -2,7 +2,7 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import bench, comp, comp_layer, exprs, folder_time, fx, mattes, multiparent, names, remap, tc, traj, units
+from . import bench, comp, comp_layer, exprs, folder_time, fx, mattes_image, multiparent, names, remap, tc, temps_lecture, traj, units
 from mathutils import Matrix
 from .comp import PX
 from .units import T, in_comp
@@ -170,9 +170,9 @@ def twin(context, s):
                 m.material = own.get(m.material, m.material)
         if "ak_start" in c and remap.source(c) == c:
             remap.bind(c, n)
-        if folder_time.on_(c):
+        if temps_lecture.on_(c):
             folder_time.wire(c, n)
-        if c.get("ak_fx") or c.get("ak_fxs") or mattes.live(c):
+        if c.get("ak_fx") or c.get("ak_fxs") or mattes_image.live(c):
             fx.rebuild(c)
     names.follow({o.name: c.name for o, c in copies.items()}, fresh)
     return n
@@ -237,7 +237,7 @@ class AK_OT_comps(bench.Op, bpy.types.Operator):
             a, b = min(x for x, _y in L), max(y for _x, y in L)
             d = home.frame_start - a
             if d:
-                fixe = folder_time.sealed(home)         # le contenu d'un dossier remappé reste à son heure
+                fixe = temps_lecture.sealed(home)         # le contenu d'un dossier remappé reste à son heure
                 K = [o for o in home.objects if o.type not in {"LIGHT"} and "ak_dessous" not in o and o not in fixe]
                 T().move_keys(K, d)                    # emmène aussi vidéos, sons et dessins
                 for o in K:

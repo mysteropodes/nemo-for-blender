@@ -37,7 +37,6 @@ def give(o, path, start):
     level(o)
 
 
-
 def new(context, path):
     from . import layers
     s = context.scene
@@ -103,14 +102,14 @@ def steady(o, scene, a, b):
 
 def hushed(scene, objs):
     """Un son de ces calques se tait-il à cause d'un temps modifié ?"""
-    from . import folder_time, precomp
+    from . import precomp, temps_lecture
     where = precomp.homes(scene)
-    return any(o.get("ak_son") and (steady(o, scene, *T().span_of(o, scene)) is None or folder_time.slide(o, scene, where.get(o, [])) is None) for o in objs)
+    return any(o.get("ak_son") and (steady(o, scene, *T().span_of(o, scene)) is None or temps_lecture.slide(o, scene, where.get(o, [])) is None) for o in objs)
 
 
 def settle(scene):
     """Met chaque bande d'accord avec son calque"""
-    from . import folder_time, precomp
+    from . import precomp, temps_lecture
     L, se = [o for o in scene.objects if o and o.get("ak_son")], scene.sequence_editor
     old = {x.name: x for x in se.strips_all if x.name.startswith("ak_") and x.type == "SOUND"} if se else {}
     if not L and not old:
@@ -139,7 +138,7 @@ def settle(scene):
         _wire(scene, x, o)
         a, b = (o.ak_entree, o.ak_sortie) if o.ak_duree else (scene.frame_start, scene.frame_end)
         z, n = steady(o, scene, a, b), max(1, round(x.content_duration))
-        steps = folder_time.slide(o, scene, where.get(o, []))
+        steps = temps_lecture.slide(o, scene, where.get(o, []))
         for d, k in steps or () if z is not None else ():                        # la durée de ses dossiers le coupe aussi ; un dossier remappé qui garde sa vitesse le décale
             a, b, z = a - d, b - d, z - d
             if k and k.ak_duree:
@@ -245,8 +244,6 @@ class AK_OT_reveal_sound(bpy.types.Operator):
             t.show(o, [] if same else [PATH])
         t.redraw()
         return {"FINISHED"}
-
-
 
 
 def register():

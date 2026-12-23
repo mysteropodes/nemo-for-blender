@@ -10,6 +10,8 @@ f regles
 f plume
 f dossiers
 f comps_ecran
+f bloc_ecran
+f lignes_ecran
 f fenetre
 f liens
 f maquette
@@ -59,6 +61,9 @@ l t_comps
 l t_comps_annule
 l t_rendu_fil
 l t_diag_scenes
+l t_comps_etape
+l t_comps_dessin
+l t_bloc
 l t_vieux
 l t_texte
 l t_intervalle
@@ -193,6 +198,7 @@ p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
 p t_sans_kit effets,rang,texte_source
 p t_sans_kit effets_08,reglage_08
+p t_sans_kit effets_09,decalage_09
 f defile_ecran
 f cles_numeros
 f tirer_anime
@@ -260,3 +266,33 @@ f diag_rendus
 f aide_ecran
 l t_diag_memoire
 l t_scenes_jetees
+p t_effets_09 choke
+p t_effets_09 bezier
+p t_effets_09 lut
+p t_effets_09 shatter
+p t_effets_09 particles
+p t_effets_09 audio
+p t_effets_09 temps
+p t_effets_09 noms
+p t_effets_09 bouton
+g tour
+g cles
+g touches
+g bornes
+g parents
+g dossiers
+g graphe
+g vue
+g affichage
+g selection
+g formes
+g plume
+g texte
+g effet
+g effet_cles
+g dessin
+g intervalles
+f parcours_bords_ecran 1
+f parcours_bords_ecran 2
+f parcours_bords_ecran 3
+l t_parcours

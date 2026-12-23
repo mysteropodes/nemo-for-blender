@@ -1,7 +1,7 @@
 """Avec fenêtre : tirer une compo du panneau Projet dans la timeline et dans la vue, la déplier, régler dedans, l'ouvrir d'un double-clic, revenir, annuler."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_ui, folders, layers, precomp
+from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, comp_ui, folders, layers, precomp
 Q = []; pas = lambda *F: Q.extend(F); D = bpy.data; NM = skin.NAME + 25
 def lay(k, n, color, x, y, s):
     with vue(): bpy.ops.nemo_kit.add_layer(kind=k, color=color)
@@ -20,7 +20,7 @@ def bouton(nom):
 HAUT = [135]
 def ligne_(nom, k=0):
     a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")
-    with bpy.context.temp_override(window=W(), area=a, region=r): b = next(b for b in folders.blocks(bpy.context) if cl.title(b[2]) == nom or b[2].name == nom)
+    with bpy.context.temp_override(window=W(), area=a, region=r): b = next(b for b in folders.blocks(bpy.context) if comp_lien.title(b[2]) == nom or b[2].name == nom)
     return r.x, (r.y + (b[0] + b[1]) / 2) + k * (b[0] - b[1])
 X = lambda f: G("DOPESHEET_EDITOR", "WINDOW").x + T.x_of(G("DOPESHEET_EDITOR", "WINDOW"), f)
 def porte(nom, x, y):
@@ -28,7 +28,7 @@ def porte(nom, x, y):
     a, b = bouton(nom); return [lambda: (ev(a - 5, b), ev(a, b)), lambda: ev(a, b, "LEFTMOUSE", "PRESS"), *[(lambda q=q: ev(a + (x - a) * q / 5, b + (y - b) * q / 5)) for q in range(1, 6)], rien]
 def lache(x, y): return lambda: ev(x, y, "LEFTMOUSE", "RELEASE")
 def H(): return D.scenes["Film"]
-def corps(k): return {cl.title(o): o for o in cl.every(cl.scan(H(), k))}
+def corps(k): return {comp_lien.title(o): o for o in cl.every(cl.scan(H(), k))}
 def dans():
     x, y = ligne_("Fond", .4); return porte("Logo", X(20), y) + [shot("glisse_timeline"), lache(X(20), y), rien, rien, rien]
 def dansvue():
@@ -50,7 +50,7 @@ P = [esc, esc, cree, rien, rien, rien]
 pas(*P, geste(dans), lambda: ok("tirée de Projet dans la timeline : posée, à l'image du curseur", len(U()) == 1 and abs(U()[0].ak_entree - 20) <= 1 and not folders.drop, [(k.name, k.ak_entree, k.ak_sortie) for k in U()]), lambda: ok("au-dessus de Fond", [n[1].name for n in folders.tree(H())][:2] == ["Logo", "Fond"], [n[1].name for n in folders.tree(H())]), shot("posee"))
 pas(geste(dansvue), lambda: ok("tirée dans la vue : posée à cet endroit", len(U()) == 2 and any(k.location.x > 1 and k.location.y < -.5 for k in U()), [tuple(k.location) for k in U()]))
 pas(lambda: plie("Logo"), rien, rien, lambda: ok("dépliée comme un dossier", D.collections["Logo"].ak_ouvert), shot("depliee"))
-pas(drag_mot, rien, rien, rien, rien, rien, rien, lambda: ok("réglée sur place : partout, sans rien faire d'autre", all(abs(o.location.y + 1.2) < 1e-4 for o in D.objects if cl.title(o) == "Mot"), [(o.name, round(o.location.y, 2)) for o in D.objects if cl.title(o) == "Mot"]), shot("reglee"))
+pas(drag_mot, rien, rien, rien, rien, rien, rien, lambda: ok("réglée sur place : partout, sans rien faire d'autre", all(abs(o.location.y + 1.2) < 1e-4 for o in D.objects if comp_lien.title(o) == "Mot"), [(o.name, round(o.location.y, 2)) for o in D.objects if comp_lien.title(o) == "Mot"]), shot("reglee"))
 pas(lambda: touche("Z", oskey=True), rien, rien, rien, rien, rien)
 pas(lambda: double("Logo"), rien, rien, rien, lambda: ok("double-clic : ouverte dans son onglet", W().scene.name == "Logo", W().scene.name), shot("ouverte"))
 pas(lambda: setattr(D.objects["Rond"], "location", (2.4, -.4, D.objects["Rond"].location.z)), rien, lambda: bpy.ops.nemo_kit.comp(do="BACK"), rien, rien, rien, lambda: ok("retour, changement visible", W().scene.name == "Film" and all(abs(corps(k)["Rond"].location.y + .4) < 1e-4 for k in U()), W().scene.name), shot("retour"))

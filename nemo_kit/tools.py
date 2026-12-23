@@ -1,5 +1,4 @@
 """La barre d'outils d'After : chaque outil agit à la souris dans la compo, avec les mêmes touches."""
-import json
 import math
 import os
 import bmesh
@@ -12,6 +11,7 @@ from . import canvas, fx, paint, pen, puppet
 from .blending import image_node
 from .comp import comp_camera, place_camera
 from .layers import add_layer, flat_material
+from .outils_familles import CAMERA, DRAWN, PAINT, SHAPES, SOLIDS, VIEWS
 from .units import T, box
 
 # clé : (nom, aide, curseur) ; ceux sans curseur s'appuient sur un outil de Blender
@@ -36,11 +36,8 @@ TOOLS = {
     "PUPPET": ("Coin de marionnette (Cmd+P)", "Cliquer sur un calque pour poser un coin, puis tirer un coin pour déformer", "CROSS"),
     "POINTS": ("Modifier les lignes (Maj+G)", "Tirer une ligne : elle plie en douceur. Tirer un de ses points : lui et son voisinage. Mode Aimant : un cercle qui pousse. Pour les dessins comme pour les tracés à la plume", None),
     "SHAPPER": ("Shapper (Cmd+P)", "Poser des pins en chaîne sur un calque, puis les tirer : il se plie comme un bras. Réglages, ressort et vent dans le volet Shapper", None)}
-SHAPES, SOLIDS, CAMERA, PAINT = ("RECT", "ROUND", "ELLIPSE", "POLYGON", "STAR"), ("CUBE", "SPHERE", "CYLINDER", "CONE"), ("ORBIT", "PAN", "DOLLY"), ("BRUSH", "STAMP", "ERASER")
-VIEWS = ("HAND", "TURN") if "view_camera_roll" in bpy.types.RegionView3D.bl_rna.properties else ("HAND",)
 CYCLES = {"H": VIEWS, "Q": SHAPES, "C": CAMERA, "G": ("PEN", "POINTS"), "B": (*PAINT, "ROTO"), "P": ("PUPPET", "SHAPPER")}
 DRAW = {"BRUSH": "builtin.brush", "BUCKET": "builtin_brush.Fill", "ERASER": "builtin_brush.Erase", "G_LINE": "builtin.line", "G_BOX": "builtin.box", "G_CIRCLE": "builtin.circle"}
-DRAWN = ("G_LINE", "G_BOX", "G_CIRCLE")
 CYCLES_2D = {"H": VIEWS, "G": ("PEN", "POINTS"), "Q": DRAWN, "C": ("SELECT",), "B": ("BRUSH", "BUCKET", "ERASER"), "P": ("PUPPET", "SHAPPER")}
 PICTURE = {"G_LINE": "g_line", "G_BOX": "rect", "G_CIRCLE": "ellipse"}
 HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre. Image choisie : pose un masque"),
@@ -228,7 +225,7 @@ class AK_OT_canvas(bpy.types.Operator):
     tool: EnumProperty(items=[(k, v[0], "") for k, v in TOOLS.items()], options={"HIDDEN"})
 
     def invoke(self, context, event):
-        from .mouse import comp_view
+        from .units import comp_view
         if not comp_view(context):
             return {"PASS_THROUGH"}
         self.x, self.y, self.moved, self.o = event.mouse_region_x, event.mouse_region_y, False, None
@@ -458,14 +455,14 @@ class AK_OT_tool(bpy.types.Operator):
         return f"{n}. {d}" if d else n
 
     def execute(self, context):
-        from . import toolbar
+        from . import outils_familles
         done = self.take(context)
         if done == {"FINISHED"}:
-            toolbar.took(self.now)
+            outils_familles.took(self.now)
         return done
 
     def take(self, context):
-        from . import toolbar
+        from . import outils_familles
         k, wm, o = self.tool, context.window_manager, context.object
         n = image_node(o) if o and o.select_get() else None
         still = bool(n and n.image and n.image.source not in {"MOVIE", "SEQUENCE"})
@@ -474,7 +471,7 @@ class AK_OT_tool(bpy.types.Operator):
             g, now = (CYCLES_2D if flat else CYCLES)[k], current(context)
             if k == "B" and not flat and not still:     # sans image, ni tampon ni détourage ; une vidéo se détoure, mais ne se retouche pas
                 g = ("BRUSH", "ROTO") if n else ("BRUSH", "ERASER")
-            k = g[(g.index(now) + 1) % len(g)] if now in g else (wm.ak_shape if k == "Q" and not flat else toolbar.last("VIEW") if k == "H" else g[0])
+            k = g[(g.index(now) + 1) % len(g)] if now in g else (wm.ak_shape if k == "Q" and not flat else outils_familles.last("VIEW") if k == "H" else g[0])
         if k == "ROTO" and not n:
             self.report({"WARNING"}, "Choisir d'abord l'image ou la vidéo à détourer")
             return {"CANCELLED"}

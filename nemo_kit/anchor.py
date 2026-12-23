@@ -206,7 +206,7 @@ def reset(o):
 def watch(context, o):
     """Chronomètre"""
     from . import exprs
-    from .mouse import _drop
+    from .courbes import _drop
     f = context.scene.frame_current
     if T().curves_for(o, PATH):
         v = exprs.raw(o, PATH, f)

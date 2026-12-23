@@ -1,12 +1,10 @@
 """Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume."""
 import json
 import bpy
-from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
-from . import anchor, curves, fx, multiparent, remap
+from bpy.props import BoolProperty, FloatProperty, StringProperty
+from . import curves, fx, multiparent, remap
 from .fx import rebuild
-from .layers import add_layer, flat_material
-from .mouse import comp_view, in_timeline
-from .units import T, in_comp
+from .units import T, comp_view, in_comp, in_timeline
 
 
 def timeline_area(context):
@@ -91,7 +89,9 @@ class AK_OT_goto(bpy.types.Operator):
         return context.object is not None and bool(T())
 
     def execute(self, context):
-        context.scene.frame_set(T().span_of(context.object, context.scene)[int(self.out)])
+        o = context.object
+        T().here(context, o)
+        context.scene.frame_set(T().span_of(o, context.scene)[int(self.out)] + T().late(o, T().BAR))
         return {"FINISHED"}
 
 
@@ -125,7 +125,7 @@ class AK_OT_duplicate(bpy.types.Operator):
         return bool(T()) and context.mode == "OBJECT" and bool(context.selected_objects)
 
     def execute(self, context):
-        from . import folders, mattes, precomp
+        from . import folders, mattes_image, precomp
         if folders.picked(context):                     # un dossier se copie avec tout ce qu'il contient
             copy_whole(context)
             return {"FINISHED"}
@@ -150,7 +150,7 @@ class AK_OT_duplicate(bpy.types.Operator):
                     s.material = s.material.copy()
             if "ak_start" in o and remap.source(o) == o:
                 remap.bind(o, context.scene)
-            if o.get("ak_fx") or o.get("ak_fxs") or mattes.live(o):
+            if o.get("ak_fx") or o.get("ak_fxs") or mattes_image.live(o):
                 rebuild(o)
         T().redraw()
         return {"FINISHED"}

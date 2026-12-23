@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import anchor, drawings, folders, fx, multiparent, precomp, remap, tl_data, units
+from . import anchor, folders, fx, multiparent, precomp, remap, temps_lecture, tl_data, units
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 from .units import T
 
@@ -8,10 +8,12 @@ EDGE_GRAB = KEY_GRAB = 6                                # distance où un bord, 
 RULER, WORK, MARKS = 30, 12, 18                         # hauteurs : la règle de Blender, puis nos deux bandes
 ROW = 1.4 * 20
 TR_ROW, MT_ROW, FX_ROW = "\x00TR", "\x00MT:", "\x00FX:"  # Géométrie d'un dossier, un cache, le titre d'un effet
+BAR = temps_lecture.BAR
 GR_ROW = "\x00GR:"                                     # titre d'un groupe : Transformation, Effets
 MP_ROW = "\x00MP"                                      # titre des influences d'un calque à plusieurs parents
 below = []                                              # f(contexte, calque, propriété ou None) → [(ligne, hauteur en pixels, 0 = une ligne)] à ajouter sous cette propriété, ou juste sous le calque
 over = []                                               # f(contexte, sous-lignes) : dessinés après tout le reste, donc devant notre tête de lecture
+late_ = {}                                              # décalage de chaque calque dans la timeline, voir folder_time.lags ; relu par rows()
 depth = {}                                              # {nom du calque: retrait}, rempli par rows() pour le dessin
 
 
@@ -40,8 +42,25 @@ def redraw():
                 a.tag_redraw()
 
 
-def x_of(region, frame):
-    return region.view2d.view_to_region(frame, 0, clip=False)[0]
+def x_of(region, frame, late=0):
+    return region.view2d.view_to_region(frame + late, 0, clip=False)[0]
+
+
+def late(o, p=None):
+    """Images à ajouter au temps du calque pour l'écrire dans la timeline : 0, sauf dans une compo posée plus tôt ou plus tard. p : sa barre (BAR) ou une de ses propriétés"""
+    u = o.session_uid
+    return late_.get((u,), late_.get(u, 0)) if p in (BAR, remap.PATH) else late_.get(u, 0)
+
+
+def relate(scene):
+    late_.clear()
+    late_.update(temps_lecture.lags(scene))
+
+
+def here(context, o, p=None):
+    """La tête de lecture, au temps du calque"""
+    relate(context.scene)
+    return context.scene.frame_current - late(o, p)
 
 
 def frames_per_pixel(region):
@@ -156,6 +175,7 @@ def rows(context, region):
     y, main, subs, rank = marker_band(region)[0] + scene.ak_defile, [], [], 0
     flat = scene.ak_2d
     depth.clear()
+    relate(scene)
 
     def add(o, p, more, tall=0):
         nonlocal y
@@ -217,5 +237,5 @@ def key_at(context, mx, my):
     s = row_at(subs, top, my)
     if s is None or s[1].startswith("\x00"):
         return None
-    near = min((abs(x_of(region, f) - mx), f) for f, _on in t.key_marks(s[0], s[1], s[4])) if t.key_marks(s[0], s[1], s[4]) else None
+    near = min((abs(x_of(region, f, late(s[0], s[1])) - mx), f) for f, _on in t.key_marks(s[0], s[1], s[4])) if t.key_marks(s[0], s[1], s[4]) else None
     return (s[0], s[1], s[4], near[1]) if near and near[0] <= px(KEY_GRAB) else None

@@ -3,7 +3,6 @@ les nœuds y lisent les influences. Les retouches au pinceau y sont rangées à 
 import zlib
 import numpy as np
 import bpy
-from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from . import rig_math as rm, rig_zone as rz
 from .comp import PX

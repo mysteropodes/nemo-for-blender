@@ -3,7 +3,7 @@ quelle que soit la cadence de la compo, et se règle : remappage temporel, image
 import bpy
 from bpy.props import EnumProperty, FloatProperty
 from .blending import image_node
-from . import folder_time, precomp, sound
+from . import folder_time, precomp, sound, temps_lecture
 from .units import T
 
 PATH = '["ak_remap"]'
@@ -69,9 +69,9 @@ def wire(scene, src, node):
         var("f", scene, "render.fps", "SCENE")
         var("b", scene, "render.fps_base", "SCENE")
         at = "(frame-z)*s*b/f*100/max(e,1)"
-        k = folder_time.sources(scene).get(src) if folder_time.used(scene) else None
+        k = temps_lecture.sources(scene).get(src) if temps_lecture.used(scene) else None
         if k is not None:                               # vidéo d'un dossier remappé : elle suit le temps du dossier
-            var("i", k, f'["{folder_time.NOW}"]')
+            var("i", k, f'["{temps_lecture.NOW}"]')
             at = at.replace("frame", "i")
     if "ak_pas" in src:                                 # postérisation temporelle : le temps avance par paliers
         var("q", src, '["ak_pas"]')
@@ -99,6 +99,12 @@ def bind(o, scene=None):
     o.update_tag()                                      # un calque caché derrière son masque ne serait pas relu
     own(o)
     wire(scene, o, image_node(o))
+    main = image_node(o)
+    for n in [n for n in main.id_data.nodes if n.name.startswith("AK_fx_cache_soi")]:      # un effet qui relit la vidéo, au même moment
+        n.image = main.image
+        wire(scene, o, n)
+    from . import fx_shift
+    fx_shift.wire(o, scene, main)
     for m in bpy.data.materials:
         nt = m.node_tree
         c, t = (nt.nodes.get("AK_cache_coord"), nt.nodes.get("AK_cache_image")) if nt else (None, None)
@@ -145,7 +151,7 @@ def fit(o, scene):
 
 def now(o, scene, f=None):
     """Temps lu dans la vidéo à l'image f, en secondes"""
-    f = folder_time.clock(scene, scene.frame_current)(o) if f is None else f
+    f = temps_lecture.clock(scene, scene.frame_current)(o) if f is None else f
     if "ak_remap" in o:
         fc = next(iter(T().curves_for(o, PATH)), None) if T() else None
         return fc.evaluate(f) if fc else o["ak_remap"]
@@ -171,7 +177,7 @@ def on(o, scene, keys=None):
 
 
 def off(o, scene):
-    from .mouse import _drop
+    from .courbes import _drop
     if T().curves_for(o, PATH):
         _drop(o, PATH)
     if "ak_remap" in o:
@@ -295,7 +301,7 @@ class AK_OT_time(bpy.types.Operator):
                     off(o, sc)
                 on(o, sc, [(sc.frame_current, v)])
             for k in homes:
-                f = folder_time.clock(sc, sc.frame_current)(k)
+                f = temps_lecture.clock(sc, sc.frame_current)(k)
                 folder_time.freeze(k, sc, f)
         else:
             for o in dict.fromkeys(L + films):

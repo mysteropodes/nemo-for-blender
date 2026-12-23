@@ -2,7 +2,7 @@
 import sys, os, traceback; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import fx, fx_plus, fx_points
+from bl_ext.user_default.nemo_kit import fx, fx_bend, fx_plus, fx_points
 C, A = bpy.context, bpy.ops.nemo_kit
 W_, H_ = 480, 270
 def png(nom, a):
@@ -65,11 +65,11 @@ def _():
 def _():
     compo(W_, H_); o = image("photo2"); C.view_layer.update(); ref = tout("w0"); i = pose(o, "warp"); q = {s[0]: s for s in fx.FX["warp"][3]}; vus = {}
     for axe in (0, 1):
-        for n, (nom, _f) in enumerate(fx_plus.STYLES):
+        for n, (nom, _f) in enumerate(fx_bend.STYLES):
             fx.set_param(o, i, q["axe"], axe); fx.set_param(o, i, q["style"], n); p = tout(f"warp_{axe}_{n:02d}"); d = ecart(p, ref); proches = [k for k, v in vus.items() if ecart(v, p) < 1.0]; vus[nom, axe] = p
             permis = {(nom, 0)} if nom in ("Torsion",) else {("Gonflé", 0), ("Pressé", 0), (nom, 0)} if nom in ("Œil de poisson", "Gonflé", "Pressé") else set()
             ok(f"Déformer : {nom}, axe {axe}, a son propre dessin", d > 1 and not set(proches) - permis, (round(d, 1), proches))
-    ok("les noms de la liste suivent les formules", tuple(s[0] for s in fx_plus.STYLES) == fx.CHOICE["warp", "style"])
+    ok("les noms de la liste suivent les formules", tuple(s[0] for s in fx_bend.STYLES) == fx.CHOICE["warp", "style"])
     from bl_ext.user_default.nemo_kit import precomp
     compo(W_, H_); x = image("petit"); A.add_layer(kind="TEXT", color=(1, 1, 1)); y = C.object; x.select_set(True); A.folder(do="NEW"); k = precomp.ctl(C.scene.collection.children[0]); C.view_layer.update(); r0 = tout("dossier0"); pose(k, "warp", force=80); p = tout("dossier"); ok("Déformer un dossier entier", ecart(p, r0) > 3, ecart(p, r0))
 @essai("transitions")

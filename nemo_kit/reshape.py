@@ -1,7 +1,6 @@
 """Modifier les lignes, une par une, dans un dessin comme dans un tracé à la plume.
 Tirer la ligne n'importe où : le reste suit de moins en moins loin (Rive). Tirer un point : lui et son voisinage. Aimant : tout ce que le cercle attrape (Shapper).
 Un trait dessiné à la main a des centaines de points : on n'en montre que quelques-uns, ceux qui font sa forme."""
-import math
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
@@ -349,7 +348,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     def invoke(self, context, event):
-        from .mouse import comp_view
+        from .units import comp_view
         from . import tools
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}

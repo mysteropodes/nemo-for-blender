@@ -1,6 +1,7 @@
 """Le temps des vidéos : vitesse, déplacement, remappage, étirement. Chaque image du film a son gris : on lit donc laquelle s'affiche."""
 import os, sys, shutil, subprocess; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_valeurs
 from bl_ext.user_default.nemo_kit import remap, footage
 import numpy as np
 F = OUT + "/film.mp4"
@@ -27,7 +28,7 @@ Q = [esc, lambda: (S().frame_set(1), imp()), lambda: R.update(a=act()), lambda: 
   lambda: ok("la barre dure 1,2 s", T.span_of(act(), S()) == (1, 30), T.span_of(act(), S())), dit("vraie vitesse dans une compo à 25", (1, 11, 21, 30), (0, 20, 40, 58)),
   lambda: (T.move_span(act(), 10, True), T.refresh_visibility(S())), dit("déplacer le calque décale la vidéo", (11, 21, 40), (0, 20, 58)), lambda: (T.move_span(act(), -10, False), T.move_span(act(), 10, False)), dit("glisser sans les clés garde le contenu", (21,), (20,)),
   lambda: T.move_span(act(), -10, True), op("time", do="REMAP"), lambda: ok("remappage : deux clés, 0 et 1,2 s", [(k.co.x, round(k.co.y, 2)) for k in fc().keyframe_points] == [(1, 0), (31, 1.2)], [(k.co.x, round(k.co.y, 2)) for k in fc().keyframe_points]),
-  lambda: ok("ligne dans la timeline", remap.PATH in T.shown(act()) and skin.name_of(remap.PATH) == "Remappage temporel" and skin.value_cells(act(), remap.PATH)[0][1].endswith(" s"), skin.value_cells(act(), remap.PATH)), dit("rien ne change à l'image", (1, 11, 21), (0, 20, 40)), shot("remap"),
+  lambda: ok("ligne dans la timeline", remap.PATH in T.shown(act()) and tl_valeurs.name_of(remap.PATH) == "Remappage temporel" and tl_valeurs.value_cells(act(), remap.PATH)[0][1].endswith(" s"), tl_valeurs.value_cells(act(), remap.PATH)), dit("rien ne change à l'image", (1, 11, 21), (0, 20, 40)), shot("remap"),
   lambda: setattr(fc().keyframe_points[1], "co", (16, 1.2)), dit("clé rapprochée : deux fois plus vite", (1, 6, 11), (0, 20, 40)),
   op("time", do="REMAP"), lambda: ok("un deuxième clic le coupe", "ak_remap" not in act() and fc() is None), dit("et rend la lecture normale", (11,), (20,)),
   op("time", do="REVERSE"), dit("à l'envers", (1, 11, 30), (58, 38, 0), 2), op("time", do="REVERSE"), dit("deux fois à l'envers : à l'endroit", (1, 11, 30), (0, 20, 58), 2), op("time", do="REMAP"),

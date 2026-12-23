@@ -1,7 +1,4 @@
 """Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris. Écrit d'après la norme ICC.1."""
-import glob
-import math
-import os
 import struct
 import numpy as np
 

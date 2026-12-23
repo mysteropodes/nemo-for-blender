@@ -1,8 +1,8 @@
 """La compo : vue de dessus, 100 px = 1 unité, X/Y comme dans After (Y vers le haut)."""
 import bpy
 from mathutils import Vector
-from bpy.props import (BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty,
-                       IntProperty, StringProperty)
+from bpy.props import EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
+from bpy_extras.view3d_utils import location_3d_to_region_2d
 from . import tc
 
 PX = 100.0                 # pixels par unité Blender
@@ -208,6 +208,19 @@ class AK_OT_comp_new(_CompProps, bpy.types.Operator):
         if context.window:
             context.window.scene = s
         return {"FINISHED"}
+
+
+def frame(context, region=None, r3=None):
+    """Cadre de la compo dans la vue, en pixels : x0, y0, x1, y1. Vue tournée : le cadre tel qu'il serait droit, autour du même centre (voir canvas.py)"""
+    region, r3, s = region or context.region, r3 or context.space_data.region_3d, context.scene
+    cam = s.camera
+    if not cam or not r3 or r3.view_perspective != "CAMERA":
+        return None
+    seen = r3.view_matrix.inverted()                    # la caméra telle que la vue l'a dessinée : pendant la lecture, l'objet a déjà une image d'avance
+    p = [location_3d_to_region_2d(region, r3, seen @ v) for v in cam.data.view_frame(scene=s)]
+    if any(q is None for q in p):
+        return None
+    return min(q.x for q in p), min(q.y for q in p), max(q.x for q in p), max(q.y for q in p)
 
 
 classes = (AK_OT_comp_settings, AK_OT_comp_new)

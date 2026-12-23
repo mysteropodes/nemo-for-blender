@@ -1,69 +1,28 @@
 """La timeline telle qu'on la voit : colonnes, barres et clés à la manière d'After, valeurs dans ses unités.
-Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit."""
+Ce qu'elle lit et écrit dans un calque est dans tl_valeurs.py"""
 import traceback
 import bpy
 import gpu
-from . import (anchor, autokey, blending, comp_layer, drawings, ease_strip, expr, exprs, expr_field, folder_time, folders, fx, fx_clip, graph, graph_edit, index, keybar, keylabels, links, mattes, multiparent, pivot, precomp,
-               remap, sound, source_text, tc, tl_bords, tl_data, tl_dessin, tl_keys, tl_rows, trace, traj, units)
-from .fx_comp import visibility
+from . import (comp_lien, drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, folders, fx, fx_clip, graph, index, keybar, keylabels, links, mattes_image, multiparent, precomp, sound, tc, temps_lecture, tl_bords, tl_data,
+               tl_dessin, tl_rows, units)
 from .gfx import Pen, clip, fit, icon, text, width
 from .style import ACCENT, ACCENT_HI, BAR, BARS, BG, DIM, FAINT, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET, rgb
 from .tl_rows import FX_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW
-from .units import T, in_comp
+from .units import T
 
 EYE, SOLO, LOCK, LABEL, TWIRL, NUM, TYPE, NAME = 13, 30, 47, 65, 81, 92, 116, 129
 K_PREV, K_KEY, K_NEXT, WATCH, PROP, LINK, VALUE = 13, 28, 43, 104, 116, 208, 222
 from .fusion_modes import NAMES as MODES
+
 # ces places changent quand une colonne est masquée : voir columns.place
 INDENT = 14                                            # retrait d'un calque rangé dans un dossier
 _error = tl_dessin.error                               # la dernière erreur de dessin ; vide quand tout va bien
-LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
-SHORT = {"noir": "Noirs vers", "blanc": "Blancs vers", "melange": "Mélange", "fond": "Garder fond", "a": "Couleur début", "b": "Couleur fin", "total": "Niveau"}
-LABELS.update(SHORT)
 
 
 def cols(region):
     """Bords des colonnes de droite (voir columns.py)"""
     from .columns import cols
     return cols(region)
-
-
-def layers(context):
-    """La caméra d'une compo 2D n'est qu'un cadrage : After ne la montrerait pas."""
-    out = [o for o in tl_data.layers(context) if not (o.get("ak_camera") and o.data.type == "ORTHO" or precomp.inner(o) or "ak_os" in o and o.parent and not o.parent.ak_rig.listed)]
-    return out + [o for o in scene_layers(context) if precomp.is_ctl(o)]       # les dossiers, eux aussi, ont des clés et une durée
-
-
-def scene_layers(context):
-    return [o for o in tl_data.scene_layers(context) if precomp.LOW not in o]
-
-
-def span_of(o, scene):
-    """Un dossier sans durée à lui va du premier début à la dernière fin de ses calques"""
-    if precomp.is_ctl(o) and not o.ak_duree:
-        c = precomp.folder(o, scene)
-        return c and folders.span(c, scene) or (scene.frame_start, scene.frame_end)
-    return tl_data.span_of(o, scene)
-
-
-def prepare_opacity(o):
-    """Celle d'un dossier se transmet à ses calques : pas de matière sur son contrôle"""
-    return T().ensure_opacity(o) if precomp.is_ctl(o) else tl_data.prepare_opacity(o)
-
-
-def parent_name(o):
-    return multiparent.words(o) if multiparent.on(o) else tl_data.parent_name(o)
-
-
-def attach(child, parent, bone=""):
-    if not multiparent.before_set(child, parent, bone):
-        return False
-    done = tl_data.attach(child, parent, bone) if not anchor.on(child) else anchor.link(child, lambda: tl_data.attach(child, parent, bone))
-    if done and precomp.is_ctl(parent):
-        child["ak_lien"] = 1                            # parenté voulue, et non simple rangement
-    elif done and "ak_lien" in child:
-        del child["ak_lien"]
-    return done
 
 
 def type_tint(o):
@@ -74,225 +33,57 @@ def bone_triangle_x(p, depth):
     return T().px(WATCH if p == T().ROW_BONES else WATCH + 10 + 8 * min(depth or 0, 8))
 
 
-# ---------------------------------------------------------------- valeurs
-def read_value(o, p, i):
-    if p in (trace.PATH, source_text.PATH, drawings.PATH):
-        return 0.0
-    if p == remap.PATH:
-        return float(o.get("ak_remap", 0))
-    if p == sound.PATH:
-        return float(o.get("ak_db", 0))
-    if p == index.PATH:
-        return float(index.get(o))
-    if p == anchor.PATH:
-        return float(anchor.now(o)[i or 0])
-    if p.startswith(multiparent.HEAD):
-        return multiparent.value(o, multiparent.number(p))
-    if p.startswith('["fx'):
-        v = o.path_resolve(p)
-        return float(v) if isinstance(v, (int, float)) else 0.0
-    return units.to_ae(o, p, i, getattr(o, p)[i] + units.bow(o, p, i)) if units.ae(o, p) and i is not None else tl_data.read_value(o, p, i)
-
-
-def write_value(o, p, i, v):
-    if p in (trace.PATH, source_text.PATH, drawings.PATH):
-        return
-    if p == remap.PATH:
-        o["ak_remap"] = max(0.0, v)
-        return
-    if p == sound.PATH:
-        o["ak_db"] = max(sound.LOW, min(sound.HIGH, v))
-        o.update_tag()
-        return
-    if p == index.PATH:
-        index.put(o, v)
-        return
-    if p == anchor.PATH:
-        anchor.put(o, i or 0, v)
-        return
-    if p.startswith(multiparent.HEAD):
-        multiparent.set_value(o, multiparent.number(p), v)
-        return
-    s = fx.spec(o, p)
-    if s:
-        if s[2][2] in {fx.F, fx.I}:
-            fx.set_param(o, s[0], s[2], v)
-        return
-    units.set_value(o, p, i, v) if units.ae(o, p) and i is not None else tl_data.write_value(o, p, i, v)
-
-
-def value_text(p, v):
-    return units.show(p, v) if in_comp() and p in {"location", "scale", units.ROT} else units.point(tl_data.value_text(p, v)).replace("%", " %")
-
-
-def value_cells(o, p):
-    if p == trace.PATH:
-        return []
-    if p == drawings.PATH:
-        return [(None, drawings.words(o))]
-    if p == source_text.PATH:
-        s = o.data.body.replace("\n", " ") if o.type == "FONT" else ""
-        return [(None, s if len(s) < 13 else s[:12] + "…")]
-    if p == remap.PATH:
-        return [(None, units.fr(o.get("ak_remap", 0), 2) + " s")]
-    if p == sound.PATH:
-        return [(None, units.fr(o.get("ak_db", 0)) + " dB")]
-    if p == index.PATH:
-        return [(None, str(index.get(o)))]
-    if p == anchor.PATH:
-        return [(i, units.fr(v)) for i, v in zip(units.comps(o, p), anchor.now(o))]
-    if p.startswith(multiparent.HEAD):
-        return [(None, units.fr(multiparent.value(o, multiparent.number(p)), 0) + " %")]
-    s = fx.spec(o, p)
-    if s:
-        if s[2][2] == fx.I:
-            v, L = o.path_resolve(p), fx.items(o, s[0]) if s[1] == "menu" else ()
-            t = L[v - 1] if 0 < v <= len(L) else str(v)
-            return [(None, t if len(t) < 13 else t[:12] + "…")]
-        return [] if s[2][2] == fx.C else [(None, units.fr(o.path_resolve(p)))]     # une couleur se dessine en pastille
-    return [(i, units.show(p, read_value(o, p, i))) for i in units.comps(o, p)] if units.ae(o, p) else tl_data.value_cells(o, p)
-
-
-def key_marks(o, path=None, ci=None):
-    """Un calque replié garde une barre vide : ses clés ne s'y voient pas et ne s'y attrapent pas"""
-    return [] if path is None else tl_keys.key_marks(o, path, ci)
-
-
-def all_curves(objs):
-    """Les dessins des calques 2D passent pour une courbe de plus (voir drawings.py)"""
-    objs = list(objs)
-    yield from tl_keys.all_curves(objs)
-    yield from drawings.curves(objs)
-
-
-def curves_for(o, path=None, ci=None):
-    return list(drawings.curves([o])) if path == drawings.PATH else tl_keys.curves_for(o, path, ci)
-
-
-def animated(o):
-    return tl_data.animated(o) if not drawings.has(o) else sorted([*tl_data.animated(o), drawings.PATH], key=tl_data._place)
-
-
-def base_props(o):
-    return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot.able(o) else []) + tl_data.base_props(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + fx.paths(o)
-
-
-def name_of(p, ci=None):
-    if p == trace.PATH:
-        return "Tracé"
-    if p == drawings.PATH:
-        return "Dessins"
-    if p == source_text.PATH:
-        return "Texte source"
-    if p == remap.PATH:
-        return "Remappage temporel"
-    if p == sound.PATH:
-        return "Niveaux audio"
-    if p == index.PATH:
-        return "Index"
-    if p == anchor.PATH:
-        return "Point d'ancrage"
-    if p.startswith(multiparent.HEAD):
-        return f"Influence {multiparent.number(p)}"
-    if p.startswith('["fx'):
-        key = p[4:-2].partition("_")[2]
-        return LABELS.get(key, key)
-    return tl_data.name_of(p, ci)
-
-
-def drag_step(p):
-    if p.startswith('["fx'):
-        return .5
-    if p == remap.PATH:
-        return .04
-    if p in (sound.PATH, index.PATH):
-        return .1
-    return {"location": 1.0, anchor.PATH: 1.0, "scale": 0.5}.get(p, 0.5) if in_comp() and not p.startswith("pose") else tl_data.drag_step(p)
-
-
-def splits(o, p):
-    return p not in (trace.PATH, remap.PATH, sound.PATH, source_text.PATH, index.PATH, anchor.PATH, drawings.PATH) and not p.startswith(('["fx', multiparent.HEAD)) and not (units.ae(o, p) and len(units.comps(o, p)) < 2) and tl_data.splits(o, p)
-
-
-def key_if_animated(context, o, p, i):
-    """After pose une clé sur toute la propriété, sauf si ses dimensions sont séparées."""
-    if p == drawings.PATH:
-        return False
-    f = folder_time.case(folder_time.clock(context.scene, context.scene.frame_current)(o))
-    if f != context.scene.frame_current and isinstance(o, bpy.types.Object):        # dans un dossier remappé : la clé va à l'heure du dossier
-        old = T().curves_for(o, p)
-        if not old and not autokey.every(context.scene):
-            return False
-        for q in sorted({c.array_index for c in old}) if i is None and old and p in T().split_of(o) else [i]:
-            o.keyframe_insert(p, frame=f) if q is None or units.ae(o, p) and p not in T().split_of(o) else o.keyframe_insert(p, index=q, frame=f)
-        fx.hold(o, p, f)
-        return True
-    if units.in_comp() and not autokey.every(context.scene) and not any(fc.data_path == p for fc in T().curves_of(o)):
-        return False                                    # ni chronomètre, ni « Tout animer »
-    if units.ae(o, p) and p in T().split_of(o) and not autokey.every(context.scene):      # chaque axe a son chronomètre
-        P = [q for q in units.comps(o, p) if i in (None, q) and T().curves_for(o, p, q)]
-        for q in P:
-            tl_data.key_if_animated(context, o, p, q)
-        return bool(P)
-    if p == anchor.PATH:
-        anchor.ensure(o)
-        i = None
-    r = tl_data.key_if_animated(context, o, p, None if units.ae(o, p) and p not in T().split_of(o) else i)
-    if r and p == "location" and traj.on(o):
-        traj.settle(o)
-    return r
-
-
-def smooth(objs, *a):
-    traj.guard(objs)
-    return tl_keys.smooth(objs, *a)
-
-
-def set_shape(pairs, kind):
-    traj.guard(T().picked_layers(bpy.context))
-    return tl_keys.set_shape(pairs, kind)
-
-
-def flip_shape(pairs):
-    traj.guard(T().picked_layers(bpy.context))
-    return tl_keys.flip_shape(pairs)
-
-
-def give_span(o, scene):
-    if precomp.is_ctl(o) and not o.ak_duree:
-        T().set_span(o, *span_of(o, scene))
-        o.ak_duree = True
-        return
-    tl_data.give_span(o, scene)
-
-
-def move_span(o, delta, with_keys):
-    """Un dossier se déplace dans le temps avec tout ce qu'il contient"""
-    s = bpy.context.scene
-    for x in precomp.spread([o], s) if precomp.is_ctl(o) else [o]:
-        if precomp.is_ctl(x) and not x.ak_duree:
-            if with_keys:
-                T().move_keys([x], delta)
-            continue
-        give_span(x, s)
-        tl_data.move_span(x, delta, with_keys)
-
-
-def move_keys(objs, delta):
-    """Quand un calque se déplace avec ses clés, sa vidéo suit"""
-    objs = list(objs)
-    tl_keys.move_keys(objs, delta)
-    if delta:
-        remap.shift(objs, delta)
-
-
-def pick(context, objs, extend=False):
-    return tl_data.pick(context, [o for o in objs if not o.hide_select], extend)
-
-
 # ---------------------------------------------------------------- dessin
 def timecode(sc, f=None):
     return tc.show(sc, f)
+
+
+def draw_keys(p, o, path, ci, cy, XL, px, words):
+    """Les clés d'une ligne de propriété : leur forme, leur couleur, leur numéro"""
+    t, u = T(), T().px
+    kinds, tags = t.key_shapes(o, path, ci), keylabels.on_line(t, o, path, ci)
+    if len(kinds) > 1:
+        p.rect(px(min(kinds)), cy - .75, px(max(kinds)), cy + .75, rgb(VIOLET, .55))
+    ranks, free = keylabels.rank_of(o, path) if keylabels.numbers else {}, -1e9
+    for f, (ks, left, right) in sorted(kinds.items()):
+        eased = "EASE" in (left, right) or "AUTO" in (left, right)
+        if ks:
+            p.dot(XL(f), cy, u(9), rgb(ACCENT, .35))
+        tag = tags.get(f)
+        n = str(ranks.get(round(f, 3), ""))
+        half = max(u(6), width(n, u(9)) / 2 + u(2.5)) if n else 0
+        if n and XL(f) - half >= free:               # trop serrées pour se lire, elles gardent leur forme
+            free = XL(f) + half
+            c = rgb(keylabels.COLORS[tag - 1][1]) if tag else rgb("FFFFFF") if ks else rgb(VIOLET if eased else KEY)
+            p.rect(XL(f) - half, cy - u(6.5), XL(f) + half, cy + u(6.5), c, u(2.5), rgb("FFFFFF") if ks else c, u(1.5) if ks else 0)
+            words.append((XL(f), cy - u(3.2), n, u(9), rgb(BG)))
+            continue
+        if ks and tag:                              # choisie et colorée : un liseré blanc autour de sa couleur
+            tl_dessin.glyph(p, left, right, XL(f), cy, u(7.5), rgb("FFFFFF"))
+        tl_dessin.glyph(p, left, right, XL(f), cy, u(5.5), rgb(keylabels.COLORS[tag - 1][1]) if tag else rgb("FFFFFF") if ks else rgb(VIOLET if eased else KEY))
+
+
+def draw_bands(ctx, p, w, X, px, xs, xe, flat):
+    """Bandes du haut : zone de travail, puis marqueurs"""
+    from . import cells
+    t, region, sc, u = T(), ctx.region, ctx.scene, T().px
+    wa, wb = t.work_span(sc)
+    y0, y1 = t.work_band(region)
+    m0, m1 = t.marker_band(region)
+    with clip(0, 0, w, m0):                             # un calque défilé s'arrête sous les bandes, sans mordre sur la règle
+        p.flush()
+    p.rect(0, m0, w, y1, rgb(PANEL2))
+    p.rect(0, m0, w, m0 + 1, rgb(BG))
+    p.rect(px(wa), y0 + u(3), px(wb + 1), y1 - u(2), rgb(ACCENT, .45 if sc.use_preview_range else .28), u(3))
+    for x in (xs, xe - u(5)):
+        p.rect(x, y0 + u(2), x + u(5), y1 - u(1), rgb(ACCENT), u(2))
+    if flat:
+        cells.draw_onion(ctx, p, X)
+    for mk in sc.timeline_markers:
+        x, c = X(mk.frame), rgb(ACCENT_HI if mk.select else KEY)
+        p.rect(round(x), 0, round(x) + 1, m0, c[:3] + (.25,))
+        p.rect(x - u(4), m0 + u(7), x + u(4), m1 - u(3), c, u(1.5))
+        p.tri((x - u(4), m0 + u(8)), (x + u(4), m0 + u(8)), (x, m0 + u(3)), c)
 
 
 def draw_bars():
@@ -302,7 +93,7 @@ def draw_bars():
     region, sc, u = ctx.region, ctx.scene, t.px
     rows, subs, y_top, _rh = T().rows(ctx, region)
     w, p, X = region.width, Pen(), lambda f: t.x_of(region, f)
-    px = lambda f: max(-50, min(w + 50, X(f)))
+    px = lambda f, late=0: max(-50, min(w + 50, t.x_of(region, f, late)))
     p.rect(0, 0, w, region.height - u(23), rgb(BG))      # tout sauf la règle du temps
     p.flush()
     wa, wb = t.work_span(sc)
@@ -330,11 +121,12 @@ def draw_bars():
         if not seen(y0, y1) or flat and o.type == "GREASEPENCIL":
             continue
         sel, on, (a, b) = o.select_get(), o.ak_visible and o not in hid, t.span_of(o, sc)
-        c, x0, x1 = t.tint_of(o), px(a), px(b + 1)
+        c, d = t.tint_of(o), t.late(o)
+        x0, x1 = px(a, d), px(b + 1, d)
         b0, b1 = y0 + u(3), y1 - u(3)
         p.rect(x0, b0, x1, b1, c + ((1 if sel else .72) * (1 if on else .3),), u(6), rgb(TEXT, .95) if sel else c + (.0,), u(1.5) if sel else 0)
         if o.get("ak_son"):
-            sound.draw(p, o, sc, X, x0, x1, b0, b1, w, rgb(BG, .5 if on else .25), u(2.5))
+            sound.draw(p, o, sc, lambda f: t.x_of(region, f, d), x0, x1, b0, b1, w, rgb(BG, .5 if on else .25), u(2.5))
         tl_bords.draw(p, o, x0, x1, (y0 + y1) / 2, c)
     words = []
     for o, path, y0, y1, ci in () if curves else subs:
@@ -344,61 +136,30 @@ def draw_bars():
         if path == t.ROW_FOLDER:
             r, c = folders.span(o, sc), t.FOLDER_TINTS.get(o.color_tag, rgb(KEY)[:3])
             if r:                                       # la barre d'un dossier va du premier début à la dernière fin
-                x0, x1, sel = px(r[0]), px(r[1] + 1), o in dirs
+                d = t.late(o)
+                x0, x1, sel = px(r[0], d), px(r[1] + 1, d), o in dirs
                 p.rect(x0, y0 + u(5), x1, y1 - u(5), c + ((.55 if sel else .3) * (.4 if o.ak_hide else 1),), u(4), rgb(TEXT, .95) if sel else c + (.8,), u(1.5) if sel else 1)
                 tl_bords.draw(p, None if o.ak_lock else precomp.ctl(o), x0, x1, cy, (0, 0, 0), 4)
             continue
         if path.startswith("\x00"):
             continue
+        d = t.late(o, path)
+        XL = lambda f: t.x_of(region, f, d)
         if path == drawings.PATH:
-            drawings.draw(p, o, X, y0, y1, w, t.span_of(o, sc)[1], u)
+            drawings.draw(p, o, XL, y0, y1, w, t.span_of(o, sc)[1], u)
             continue
-        kinds, tags = t.key_shapes(o, path, ci), keylabels.on_line(t, o, path, ci)
-        if len(kinds) > 1:
-            p.rect(px(min(kinds)), cy - .75, px(max(kinds)), cy + .75, rgb(VIOLET, .55))
-        ranks, free = keylabels.rank_of(o, path) if keylabels.numbers else {}, -1e9
-        for f, (ks, left, right) in sorted(kinds.items()):
-            eased = "EASE" in (left, right) or "AUTO" in (left, right)
-            if ks:
-                p.dot(X(f), cy, u(9), rgb(ACCENT, .35))
-            tag = tags.get(f)
-            n = str(ranks.get(round(f, 3), ""))
-            half = max(u(6), width(n, u(9)) / 2 + u(2.5)) if n else 0
-            if n and X(f) - half >= free:               # trop serrées pour se lire, elles gardent leur forme
-                free = X(f) + half
-                c = rgb(keylabels.COLORS[tag - 1][1]) if tag else rgb("FFFFFF") if ks else rgb(VIOLET if eased else KEY)
-                p.rect(X(f) - half, cy - u(6.5), X(f) + half, cy + u(6.5), c, u(2.5), rgb("FFFFFF") if ks else c, u(1.5) if ks else 0)
-                words.append((X(f), cy - u(3.2), n, u(9), rgb(BG)))
-                continue
-            if ks and tag:                              # choisie et colorée : un liseré blanc autour de sa couleur
-                tl_dessin.glyph(p, left, right, X(f), cy, u(7.5), rgb("FFFFFF"))
-            tl_dessin.glyph(p, left, right, X(f), cy, u(5.5), rgb(keylabels.COLORS[tag - 1][1]) if tag else rgb("FFFFFF") if ks else rgb(VIOLET if eased else KEY))
+        draw_keys(p, o, path, ci, cy, XL, lambda f: px(f, d), words)
     if not curves:
-        folder_time.heads(ctx, p, X, rows, subs, seen, u, rgb("F5A623"))
-    from . import gestures
+        temps_lecture.heads(ctx, p, X, rows, subs, seen, u, rgb("F5A623"))
+    from . import gestes_dessin
     from . import cells
-    graph.draw(ctx, p, X, y_top, words) if curves else cells.draw(ctx, p, X, rows, y_top, words) if flat else gestures.draw(ctx, p, X, rows, subs, y_top, words)
+    graph.draw(ctx, p, X, y_top, words) if curves else cells.draw(ctx, p, X, rows, y_top, words) if flat else gestes_dessin.draw(ctx, p, X, rows, subs, y_top, words)
     if flat and not curves:
         ease_strip.draw(ctx, p, X, subs, y_top, words)
     if not curves:
         drops(p, w, u, False)
-    # bandes du haut : zone de travail, puis marqueurs
-    y0, y1 = t.work_band(region)
-    m0, m1 = t.marker_band(region)
-    with clip(0, 0, w, m0):                             # un calque défilé s'arrête sous les bandes, sans mordre sur la règle
-        p.flush()
-    p.rect(0, m0, w, y1, rgb(PANEL2))
-    p.rect(0, m0, w, m0 + 1, rgb(BG))
-    p.rect(px(wa), y0 + u(3), px(wb + 1), y1 - u(2), rgb(ACCENT, .45 if sc.use_preview_range else .28), u(3))
-    for x in (xs, xe - u(5)):
-        p.rect(x, y0 + u(2), x + u(5), y1 - u(1), rgb(ACCENT), u(2))
-    if flat:
-        cells.draw_onion(ctx, p, X)
-    for mk in sc.timeline_markers:
-        x, c = X(mk.frame), rgb(ACCENT_HI if mk.select else KEY)
-        p.rect(round(x), 0, round(x) + 1, m0, c[:3] + (.25,))
-        p.rect(x - u(4), m0 + u(7), x + u(4), m1 - u(3), c, u(1.5))
-        p.tri((x - u(4), m0 + u(8)), (x + u(4), m0 + u(8)), (x, m0 + u(3)), c)
+    draw_bands(ctx, p, w, X, px, xs, xe, flat)
+    m0 = t.marker_band(region)[0]
     x = X(sc.frame_current)
     p.rect(round(x) - u(1) / 2, 0, round(x) + u(1) / 2 + .5, y_top, rgb(ACCENT))
     if t.frame_box:
@@ -407,9 +168,9 @@ def draw_bars():
     p.rect(0, 0, w, b1, rgb(PANEL2))
     p.flush()
     for a in words:
-        if a[1] < m0 - u(2) or gestures.offset:
+        if a[1] < m0 - u(2) or gestes_dessin.offset:
             text(*a, center=not curves and len(a[2]) < 12 and not a[2].startswith("="))
-    expr_field.draw(ctx, subs, b1, m0, curves)
+    expr_dessin.draw(ctx, subs, b1, m0, curves)
     gpu.state.blend_set("NONE")
     for mk in sc.timeline_markers:
         if -u(10) <= X(mk.frame) <= w:
@@ -442,7 +203,7 @@ def draw_list():
     say = lambda *a, **k: words.append((a, k))
     white, dim, faint = rgb(TEXT), rgb(DIM), rgb(FAINT)
     act, now, s = ctx.view_layer.objects.active, sc.frame_current, u(11)
-    clock = folder_time.clock(sc, now)
+    clock = temps_lecture.clock(sc, now)
     seen = lambda y0, y1: y0 < y_top and y1 > 0
     p.rect(0, 0, w, region.height - u(23), rgb(BG))      # tout sauf la recherche
     p.flush()
@@ -450,22 +211,22 @@ def draw_list():
     masks = {}                                          # calque ou dossier → un calque s'en sert de cache
     for o in t.layers(ctx):
         for q in o.ak_mattes:
-            masks[mattes.target(q)] = o
+            masks[mattes_image.target(q)] = o
 
     def tail(o, y0, y1, cy, ty):
         """Colonnes de droite d'un calque ou d'un dossier : fx, cache, parent"""
         if "fx" in c:
             st = fx.stack(o)
-            mods = [m for m in o.modifiers if m.name not in ("Encre", mattes.MOD)]
+            mods = [m for m in o.modifiers if m.name not in ("Encre", mattes_image.MOD)]
             if st or mods:
                 live = any(q[2] for q in st) if st else any(m.show_viewport for m in mods)
                 say(c["fx"], ty, "fx", s, white if live else faint, center=True)
-        if "matte" in c and (precomp.is_ctl(o) or mattes.can(o)):
+        if "matte" in c and (precomp.is_ctl(o) or mattes_image.can(o)):
             x, n = c["matte"], len(o.ak_mattes)
             q = o.ak_mattes[0] if n else None
             icon(p, "WHIP", x + u(8), cy, u(6), white if n else dim, u(1.1))
             p.rect(x + u(18), y0 + u(4), x + c["mw"] - u(38 if n == 1 else 6), y1 - u(4), rgb(BG, .55), u(4))
-            z = mattes.target(q) if q else None
+            z = mattes_image.target(q) if q else None
             say(x + u(24), ty, fit("Pas de cache" if not n else z.name if n == 1 and z else f"{n} caches", u(10), c["mw"] - u(66 if n == 1 else 34)), u(10), white if n else dim)
             if n == 1:
                 toggles(q, x, cy, ty)
@@ -512,7 +273,7 @@ def draw_list():
         icon(p, "OPEN" if t.is_unfolded(o) else "SHUT", u(TWIRL), cy, u(7), dim, u(1.4))
         icon(p, type_icon(o), u(TYPE + dx), cy, u(6), dim if not on else white, u(1.2))
         say(u(NUM), ty, str(i + 1), u(10), rgb(ACCENT_HI) if index.KEY in o and index.keyed(o) else dim)      # en couleur : son rang change dans le temps
-        say(u(NAME + dx), ty, fit(comp_layer.title(o), s, badges(o, cy) - u(NAME + dx + 6)), s, white if on and not locked else dim)
+        say(u(NAME + dx), ty, fit(comp_lien.title(o), s, badges(o, cy) - u(NAME + dx + 6)), s, white if on and not locked else dim)
         tail(o, y0, y1, cy, ty)
         columns.draw(c, say, sc, o, None, ty, u(10), locked)
         if "fx" in c and not sound.pure(o):
@@ -536,8 +297,8 @@ def draw_list():
             col, dx = t.FOLDER_TINTS.get(o.color_tag, rgb(KEY)[:3]) + (1,), INDENT * min(ci or 0, 6)
             p.dot(u(LABEL), cy, u(5), col)
             icon(p, "OPEN" if o.ak_ouvert else "SHUT", u(TWIRL), cy, u(7), white, u(1.6))
-            icon(p, "COMP" if comp_layer.shown(o) else "FOLDER", u(TYPE + dx), cy, u(7), col)
-            name, n = fit(comp_layer.title(o), u(12), badges(o, cy) - u(NAME + dx + 30)), sum(not precomp.inner(x) for x in t.folder_layers(ctx, o))
+            icon(p, "COMP" if comp_lien.shown(o) else "FOLDER", u(TYPE + dx), cy, u(7), col)
+            name, n = fit(comp_lien.title(o), u(12), badges(o, cy) - u(NAME + dx + 30)), sum(not precomp.inner(x) for x in t.folder_layers(ctx, o))
             say(u(NAME + dx), ty, name, u(12), dim if o.ak_hide else white)
             say(u(NAME + dx + 8) + width(name, u(12)), ty, str(n), u(9), dim)
             if precomp.ctl(o):
@@ -548,8 +309,8 @@ def draw_list():
         if path == ease_strip.CV:
             ease_strip.draw_row(p, say, o, y0, y1, w)
             continue
-        if path.startswith(expr_field.EX):
-            expr_field.draw_row(p, say, o, path, y0, y1, w)
+        if path.startswith(expr_saisie.EX):
+            expr_dessin.draw_row(p, say, o, path, y0, y1, w)
             continue
         p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb(PANEL2), u(5))
         if path.startswith(FX_ROW):
@@ -582,7 +343,7 @@ def draw_list():
             n = int(path[len(MT_ROW):])
             if n < len(o.ak_mattes):
                 q = o.ak_mattes[n]
-                z = mattes.target(q)
+                z = mattes_image.target(q)
                 icon(p, "MASK", u(WATCH), cy, u(5), dim, u(1.1))
                 say(u(PROP), ty, f"Cache {n + 1}", s, rgb(TEXT, .75))
                 if n:                                   # comment il se combine avec ceux du dessus
@@ -612,7 +373,7 @@ def draw_list():
             icon(p, "NEXT", u(K_NEXT), cy, u(7), white if max(frames) > now + .5 else faint)
             p.diamond(u(K_KEY), cy, u(5), rgb(ACCENT_HI) if here else (0, 0, 0, 0), rgb(ACCENT_HI if here else DIM), u(1.2))
         icon(p, "PENCIL" if path == drawings.PATH else "WATCH", u(WATCH), cy, u(6), rgb(ACCENT_HI) if frames else dim, u(1.3))
-        expr_field.mark(p, say, o, path, cy)
+        expr_dessin.mark(p, say, o, path, cy)
         label = multiparent.label(o, multiparent.number(path)) if path.startswith(multiparent.HEAD) else fx.label(o, path) if ci is None else f"{fx.label(o, path)} {'XYZW'[ci]}"
         say(u(PROP), ty, fit(label, s, u(VALUE - PROP - 6)), s, white if frames else rgb(TEXT, .75))
         if path == "scale" and ci is None and units.ae(o, path) and not o.ak_scale_free:

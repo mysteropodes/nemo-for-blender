@@ -77,7 +77,7 @@ class Turn:
 
 def of(context, region=None, r3=None, f=None):
     """Le passage de cette vue"""
-    from .viewer import frame
+    from .comp import frame
     r3 = r3 or context.region_data
     return Turn(r3, f or frame(context, region, r3)) if READY and r3 and (r3.view_camera_roll or r3.use_view_flip_x) else Turn(None)
 

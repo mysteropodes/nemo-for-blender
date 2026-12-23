@@ -68,7 +68,7 @@ def _straight(o):
 
 def stopwatch(o, p, i):
     """Le chronomètre d'un seul axe"""
-    from .mouse import _drop
+    from .courbes import _drop
     t = T()
     if t.curves_for(o, p, i):
         v = getattr(o, p)[i]
@@ -150,7 +150,7 @@ class AK_OT_prop(bpy.types.Operator):
                     for k in fc.keyframe_points:
                         k.select_control_point = True
         else:
-            from .mouse import stopwatch as whole
+            from .chrono import stopwatch as whole
             off = bool(t.curves_for(o, p, i))
             for x in L:
                 if bool(t.curves_for(x, p, i)) == off:

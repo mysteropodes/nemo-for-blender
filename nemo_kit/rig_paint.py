@@ -3,6 +3,7 @@ import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
 from . import reshape, rig, rig_math as rm, rig_shape, rig_zone as rz
+from .rig_choix import nearest, pick, picked, verts
 
 RAMP = np.array([(.10, .16, .62), (.05, .62, .85), (.16, .80, .33), (.98, .84, .14), (.93, .20, .12)])      # 0 % … 100 %
 
@@ -63,7 +64,6 @@ class Brush:
         rig_shape.retouch(self.o, self.L, self.x, self.W)
         H = rig.hand(self.o)                            # les points réglés un par un que le pinceau a touchés suivent la peinture
         if H:
-            from .rig_tool import verts
             I, S = rig_shape.spot(self.x, verts(self.o)[0])
             on = (self.M[I] * S).sum(1) > .1
             rig.keep_hand(self.o, {i: q for i, q in H.items() if not on[i]})
@@ -72,15 +72,15 @@ class Brush:
 
 def begin(op, context, event):
     """Le clic : sur un pin il le choisit, ailleurs il peint"""
-    from . import rig_tool as rt
+    from . import rig_choix
     o, L = op.o, rig.pins(op.o)
     if not L:
         op.report({"INFO"}, "Poser d'abord des pins")
         return {"CANCELLED"}
-    k = rt.nearest(context, o, rig.now(o, L)[0], op.x, op.y)
-    c = next(iter(rt.picked(o)[-1:]), None)
+    k = rig_choix.nearest(context, o, rig.now(o, L)[0], op.x, op.y)
+    c = next(iter(rig_choix.picked(o)[-1:]), None)
     if k is not None and L[k] != c:
-        rt.pick(context, [L[k]])
+        rig_choix.pick(context, [L[k]])
         context.area.tag_redraw()
         return {"FINISHED"}
     if c is None:

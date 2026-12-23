@@ -1,7 +1,6 @@
 """Panneau Projet : compositions, images, vidéos et sons du fichier. Affiché dans un éditeur NLA dont on ne garde que le volet."""
-import os
 import bpy
-from . import comp_ui, floating, panes, tc, units
+from . import comp_ui, floating, tc, units
 
 
 def items():

@@ -1,11 +1,10 @@
 """Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour. Et l'inverse : réunir plusieurs formes en une seule.
 Chaque morceau est un vrai calque, exactement à sa place, avec son point d'ancrage au milieu et les effets de l'original."""
-import json
 import bpy
 from bpy.props import BoolProperty, EnumProperty
 from mathutils import Matrix, Vector
-from . import anchor, bench, exprs, folders, follow, fx, multiparent, pen, pivot, precomp, presets, trace, units
-from .layers import color_source, sync_stack
+from . import anchor, bench, exprs, folders, follow, fx, multiparent, pen, pivot, presets, trace, units
+from .layers import sync_stack
 from .units import T
 
 BY = [("LETTER", "Lettres", "Un calque par lettre"), ("WORD", "Mots", "Un calque par mot"), ("LINE", "Lignes", "Un calque par ligne")]

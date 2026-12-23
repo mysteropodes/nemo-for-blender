@@ -89,7 +89,7 @@ def add_image(context, path, sequence=False):
 
 def swap(o, path, scene):
     """Change le média d'un calque : il garde sa place, ses clés, ses effets et ses caches"""
-    from . import fx, remap
+    from . import fx, fx_audio, remap
     from .blending import image_node
     ext, stem = os.path.splitext(path)[1].lower(), os.path.splitext(os.path.basename(path))[0]
     old = o.get("ak_son") or ""
@@ -97,6 +97,7 @@ def swap(o, path, scene):
         if ext not in SND + MOV or not sound.readable(path):
             return "Ce fichier ne contient pas de son"
         o["ak_son"] = path
+        fx_audio.refresh(o)
     else:
         src = remap.source(o) or o
         n = image_node(src)

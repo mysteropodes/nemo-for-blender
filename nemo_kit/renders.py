@@ -5,7 +5,7 @@ import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
 from . import export, fusion, machine
 from .export import KINDS, SPANS, configure
-from .units import T, in_comp
+from .units import in_comp
 from .viewer import before_render
 
 STATES = {"WAIT": ("En attente", "TIME"), "RUN": ("En cours", "RENDER_ANIMATION"), "DONE": ("Terminé", "CHECKMARK"), "STOP": ("Arrêté", "CANCEL"), "FAIL": ("Échec", "ERROR")}

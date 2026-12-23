@@ -2,7 +2,7 @@
 import bpy, os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np, gpu
-from bl_ext.user_default.nemo_kit import fusion, fusion_modes as FM, viewer, layers, precomp
+from bl_ext.user_default.nemo_kit import fusion, fusion_tranches, fusion_vue, fusion_modes as FM, viewer, layers, precomp
 D = OUT + "/"; C = {}; REEL = {"NORMAL", "MULTIPLY", "HARD_MIX", "zoom60", "lueur", "bouge", "3d", "3d_penche", "sans_mode"}
 def sel(o):
     for x in S().objects: x.select_set(x == o)
@@ -35,16 +35,16 @@ def lisse():
     if not fusion.LIVE: return
     for _ in range(120):
         with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1)
-        if fusion._view.get("fine") and not fusion._view.get("stale"): break
-        for f in (fusion._prepare, fusion._show, fusion._poke):     # les minuteurs, bloqués pendant l'essai
+        if fusion_tranches._view.get("fine") and not fusion_tranches._view.get("stale"): break
+        for f in (fusion_vue._prepare, fusion_vue._show, fusion_vue._poke):     # les minuteurs, bloqués pendant l'essai
             if bpy.app.timers.is_registered(f): bpy.app.timers.unregister(f); f()
         A("VIEW_3D").tag_redraw()
-    fusion._show(); W().view_layer.update()
+    fusion_vue._show(); W().view_layer.update()
     with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)
 def vu():
     """La vue telle qu'elle est dessinée, en valeurs d'écran, ramenée aux pixels de la compo"""
     a, r = A("VIEW_3D"), G("VIEW_3D", "WINDOW"); sp = a.spaces.active; r3 = sp.region_3d; off = gpu.types.GPUOffScreen(r.width, r.height, format="RGBA16F"); ov = sp.overlay.show_overlays; sp.overlay.show_overlays = False
-    with fusion.offscreen(S(), W().view_layer, r, sp): off.draw_view3d(S(), W().view_layer, sp, r, r3.view_matrix, r3.window_matrix, do_color_management=False, draw_background=False)
+    with fusion_vue.offscreen(S(), W().view_layer, r, sp): off.draw_view3d(S(), W().view_layer, sp, r, r3.view_matrix, r3.window_matrix, do_color_management=False, draw_background=False)
     sp.overlay.show_overlays = ov
     b = off.texture_color.read(); b.dimensions = r.width * r.height * 4; p = np.array(b, dtype=np.float32).reshape(r.height, r.width, 4)
     c = type("C", (), {"region": r, "space_data": sp, "scene": S()}); f = viewer.frame(c, r, r3); w, h = S().render.resolution_x, S().render.resolution_y
@@ -77,7 +77,7 @@ def mini(n, *I):
     r = G("VIEW_3D", "WINDOW"); print("DIAG vue", r.x, r.y, r.width, r.height, "fenêtre", W().width, W().height, [(a.type, a.x, a.y, a.width, a.height) for a in W().screen.areas], flush=True)
 def compare(n, seuil=2.5, bords=.01):      # la vue n'est pas calée au pixel sur la compo : selon la hauteur de la fenêtre, le cadre tombe entre deux pixels et 2 à 4 % des bords diffèrent, même sans mode. D'où une comparaison à un pixel de la vue près
     if not fusion.LIVE: rendu(n); return print("INFO vue non fondue avant Blender 5.3 :", n)
-    fusion.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu(n); d = np.abs(v - x).max(2) * 255 * C["dedans"]
+    fusion_vue.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu(n); d = np.abs(v - x).max(2) * 255 * C["dedans"]
     plat = np.ones_like(d, bool)                          # loin de tout bord : un voisinage uni
     c = type("C", (), {"region": G("VIEW_3D", "WINDOW"), "space_data": A("VIEW_3D").spaces.active, "scene": S()}); q = int(np.ceil(2 / min(1, viewer.percent(c, c.region, c.space_data.region_3d) / 100 + .01)))      # 2 pixels de la vue
     for dx in range(-q, q + 1):
@@ -122,7 +122,7 @@ def regle():
 def transp(): S().render.film_transparent = S().ak_alpha = True
 def transp2():
     if not fusion.LIVE: return
-    fusion.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu("transparent"); d = np.abs(va - xa) * C["dedans"]; ok("transparence : vue = rendu", (d > .05).mean() < .02, (float((d > .05).mean()), xa.min(), xa.max())); S().render.film_transparent = S().ak_alpha = False
+    fusion_vue.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu("transparent"); d = np.abs(va - xa) * C["dedans"]; ok("transparence : vue = rendu", (d > .05).mean() < .02, (float((d > .05).mean()), xa.min(), xa.max())); S().render.film_transparent = S().ak_alpha = False
 def annule():
     C["B"] = O("Fondu"); m = C["B"].active_material; sel(C["B"])
     with vue(): bpy.ops.ed.undo_push(message="a"); bpy.ops.nemo_kit.set_mode("EXEC_DEFAULT", True, mode="DIFFERENCE"); bpy.ops.ed.undo()
@@ -130,7 +130,7 @@ def annule2():
     C["B"] = O("Fondu"); ok("annuler rend le mode d'avant", C["B"].active_material.ak_mode == "OVERLAY", C["B"].active_material.ak_mode); compare("annulé")
 def normal():
     C["B"].active_material.ak_mode = "NORMAL"; W().view_layer.update()
-def normal2(): lisse(); ok("sans mode, l'écran est caché et rien ne se calcule", "prog" not in fusion._view and all(o.hide_viewport for o in S().objects if "ak_ecran" in o), fusion._view.keys()); compare("sans_mode")
+def normal2(): lisse(); ok("sans mode, l'écran est caché et rien ne se calcule", "prog" not in fusion_tranches._view and all(o.hide_viewport for o in S().objects if "ak_ecran" in o), fusion_tranches._view.keys()); compare("sans_mode")
 def bouge():
     C["B"].active_material.ak_mode = "MULTIPLY"; b = C["B"]; b.location.x = -2; b.keyframe_insert("location", frame=0); b.location.x = 2; b.keyframe_insert("location", frame=60); S().frame_end = 60; S().frame_set(30)
 nb = [0, 0]
@@ -145,10 +145,10 @@ def stop():
     bpy.app.handlers.frame_change_post.remove(compte)
 def repos():
     """Au repos, rien ne doit se recalculer"""
-    vieux = fusion._compose; C["n"] = 0
+    vieux = fusion_vue._compose; C["n"] = 0
     def note(*a): C["n"] += 1; return vieux(*a)
-    fusion._compose = note; C["vieux"] = vieux
-def repos2(n): fusion._compose = C["vieux"]; ok("au repos rien ne se recalcule, " + n, C["n"] <= 1, C["n"])
+    fusion_vue._compose = note; C["vieux"] = vieux
+def repos2(n): fusion_vue._compose = C["vieux"]; ok("au repos rien ne se recalcule, " + n, C["n"] <= 1, C["n"])
 def trois():
     with vue(): bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=960, height=540, fps=25, seconds=4, color=(.05, .06, .08), mode="3D")
     C["B"].active_material.ak_mode = "MULTIPLY"; C["B"].animation_data_clear(); W().view_layer.update()

@@ -15,6 +15,7 @@ import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from . import fx, panes, scripts, tl_reprise
+from .cherche import CMDS
 
 KINDS = (("CMD", "Commande", "Une commande de la recherche (Ctrl+Espace)"), ("FX", "Effet", "Pose un effet sur les calques choisis"), ("EXPR", "Expression", "Écrit une expression sur les propriétés choisies"),
          ("JS", "Code", "Un bout de script d'After"), ("FILE", "Fichier de script", "Un script .jsx sur le disque"))
@@ -244,7 +245,6 @@ def menu(v):
 
 
 def command(name):
-    from .finder import CMDS
     return next((c for c in CMDS if c[0].rstrip("… ") == name.rstrip("… ")), None)
 
 
@@ -383,7 +383,6 @@ class AK_OT_kbar_import(bpy.types.Operator):
 
 
 def _cmds(self, context, text):
-    from .finder import CMDS
     return [c[0] for c in CMDS if text.lower() in c[0].lower()]
 
 

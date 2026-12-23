@@ -45,5 +45,5 @@ def colonne_duree():
     from bl_ext.user_default.nemo_kit import columns, headers
     sc.ak_tc_start = 90000; A.add_layer(kind="RECT", color=(1, 0, 0)); o = C.object; r = (sc.frame_start, sc.frame_start + 49); f = round(sc.render.fps / sc.render.fps_base)
     ok("duree : sans le timecode de depart", columns.value(sc, "DUR", o, r).startswith("0:00:0"), columns.value(sc, "DUR", o, r)); ok("entree : avec le timecode de depart", not columns.value(sc, "IN", o, r).startswith("0:00:00:00"), columns.value(sc, "IN", o, r))
-    ok("duree tapee : 50 images", headers.read_time(sc, columns.value(sc, "DUR", o, r), 0, True) == 50); ok("entree tapee : premiere image", headers.read_time(sc, columns.value(sc, "IN", o, r), 0) == 0); sc.ak_tc_start = 0
+    ok("duree tapee : 50 images", tc.read_time(sc, columns.value(sc, "DUR", o, r), 0, True) == 50); ok("entree tapee : premiere image", tc.read_time(sc, columns.value(sc, "IN", o, r), 0) == 0); sc.ak_tc_start = 0
 essai(colonne_duree)

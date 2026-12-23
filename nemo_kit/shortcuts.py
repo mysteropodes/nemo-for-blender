@@ -3,10 +3,9 @@ import json
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anchor, expr_field, fx, panes, pivot, trace
+from . import anchor, fx, panes, pivot, trace
 from .machine import CMD, MAC
-from .mouse import comp_view, in_timeline
-from .units import T, in_comp
+from .units import T, comp_view, in_comp, in_timeline
 
 ALL = (CMD, "alt", "shift")
 CAM = [("nemo_kit.tool", k, (), {"tool": t}) for k, t in (("ONE", "ORBIT"), ("TWO", "PAN"), ("THREE", "DOLLY"))]

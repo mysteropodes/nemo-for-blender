@@ -1,18 +1,10 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import anchor, canvas, dims, drawings, ease_strip, expr_field, exprs, folders, fx, fx_clip, graph, graph_edit, index, links, mattes, multiparent, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tlinks, trace, traj, units
-from .units import T, in_comp
-
-
-def comp_view(context):
-    """Dans la vue d'une compo, cadrée par sa caméra ?"""
-    r = getattr(context.space_data, "region_3d", None)
-    return in_comp(context.scene) and r is not None and r.view_perspective == "CAMERA"
-
-
-def in_timeline(context):
-    return bool(T()) and T().is_open(context)
+from . import (canvas, dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys,
+               tlinks, trace, units)
+from .chrono import stopwatch
+from .units import T, comp_view, in_comp, in_timeline
 
 
 class AK_OT_tl_click(bpy.types.Operator):
@@ -51,7 +43,7 @@ class AK_OT_tl_click(bpy.types.Operator):
             self.dossier(context, event, sub, mx, u, t)
         elif sub and sub[1] == ease_strip.CV:
             ease_strip.click(context, event, sub[0])
-        elif sub and sub[1].startswith(expr_field.EX):
+        elif sub and sub[1].startswith(expr_saisie.EX):
             expr_field.click(self, context, event, sub, mx)
         elif sub and sub[1] == skin.TR_ROW:
             t.unfold(sub[0])
@@ -166,7 +158,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         """Colonne Cache : spirale à tirer, liste, alpha ou luminance, inversé. i = -1 : la ligne du calque"""
         x, n, wm = mx - c["cache"], len(o.ak_mattes), context.window_manager
         wide = c.get("mw", u(200))
-        if o.hide_select or not mattes.can(o):
+        if o.hide_select or not mattes_image.can(o):
             return True
         if x < 0:
             return True
@@ -338,33 +330,33 @@ class AK_OT_tl_click(bpy.types.Operator):
             return True
         if p == drawings.PATH:
             return drawings.click(self, context, event, o, mx, u)
-        frames = sorted(f for f, _s in t.key_marks(o, p, ci))
+        frames, now = sorted(f for f, _s in t.key_marks(o, p, ci)), t.here(context, o, p)       # à l'heure du calque, dans une compo posée plus tard
         x = skin.cols(context.region)["parent"] + u(8)
         if abs(mx - x) <= u(8):                         # pickwhip : tirer jusqu'à la propriété à suivre
             y0, y1 = next((q[2], q[3]) for q in t.rows(context, context.region)[1] if q[0] == o and q[1] == p and q[4] == ci)
             self.whip = o, p, ci, (x, (y0 + y1) / 2)
             return True
         if near(skin.K_PREV, 7):
-            before = [f for f in frames if f < sc.frame_current - .5]
+            before = [f for f in frames if f < now - .5]
             if before:
-                sc.frame_set(round(before[-1]))
+                sc.frame_set(round(before[-1]) + t.late(o, p))
         elif near(skin.K_NEXT, 7):
-            after = [f for f in frames if f > sc.frame_current + .5]
+            after = [f for f in frames if f > now + .5]
             if after:
-                sc.frame_set(round(after[0]))
+                sc.frame_set(round(after[0]) + t.late(o, p))
         elif p == source_text.PATH and near(skin.K_KEY, 7) and frames:
-            if any(abs(f - sc.frame_current) < .5 for f in frames):
-                o.keyframe_delete(p, frame=sc.frame_current)
+            if any(abs(f - now) < .5 for f in frames):
+                o.keyframe_delete(p, frame=now)
             else:
-                source_text.key(o, sc.frame_current)
+                source_text.key(o, now)
         elif p == trace.PATH and near(skin.K_KEY, 7) and frames:      # losange : ajoute ou retire la clé de forme
-            if any(abs(f - sc.frame_current) < .5 for f in frames):
-                o.keyframe_delete(p, frame=sc.frame_current)
+            if any(abs(f - now) < .5 for f in frames):
+                o.keyframe_delete(p, frame=now)
             else:
-                trace.key(o, sc.frame_current)
+                trace.key(o, now)
         elif near(skin.WATCH) and event.alt:            # Alt+clic sur le chronomètre : expression
             expr_field.stopwatch(self, context, o, p)
-        elif near(skin.WATCH - 13, 5) and expr_field.has(o, p):
+        elif near(skin.WATCH - 13, 5) and expr_saisie.has(o, p):
             expr_field.twirl(o, p)
         elif near(skin.WATCH):
             dims.stopwatch(o, p, ci) if ci is not None and dims.divided(o, p) else stopwatch(context, o, p)
@@ -398,70 +390,6 @@ class AK_OT_tl_click(bpy.types.Operator):
             else:
                 bpy.ops.nemo_kit.tl_value("INVOKE_DEFAULT", True, name=o.name, path=p, index=-1 if z is None else z)
         return True
-
-
-def stopwatch(context, o, p):
-    """Chronomètre : pose une première clé, ou efface toutes les clés en gardant la valeur du moment."""
-    t = T()
-    if p == trace.PATH:
-        _drop(o, p) if t.curves_for(o, p) else trace.key(o, context.scene.frame_current)
-        return
-    if p == source_text.PATH:
-        source_text.clear(o) if t.curves_for(o, p) else source_text.key(o, context.scene.frame_current)
-        return
-    if p == index.PATH:
-        index.watch(o, context.scene.frame_current)
-        return
-    if p == anchor.PATH:
-        anchor.watch(context, o)
-        return
-    if t.curves_for(o, p):
-        if exprs.on(o, p) and p != "location":          # la valeur d'avant l'expression reste
-            v = exprs.raw(o, p, context.scene.frame_current)
-            _drop(o, p)
-            for i, w in enumerate(v if isinstance(v, list) else [v]):
-                R = exprs.recs(o)
-                if isinstance(v, list):
-                    R[p]["base"][i] = w
-                else:
-                    R[p]["base"] = w
-                exprs._save(o, R)
-            o.update_tag()
-            return
-        v = o.path_resolve(p)
-        v = v.copy() if hasattr(v, "copy") else v
-        if traj.on(o) and p == "location":
-            _drop(o, p)
-            traj.forget(o)
-            return
-        _drop(o, p)
-        try:
-            setattr(o, p, v)
-        except (AttributeError, TypeError):
-            o[p[2:-2]] = v
-            o.update_tag()
-        return
-    if p == units.OPA:
-        t.prepare_opacity(o)
-    f = context.scene.frame_current
-    v = exprs.raw(o, p, f) if exprs.on(o, p) and p != "location" else None
-    o.keyframe_insert(p, frame=f)
-    fx.hold(o, p, f)
-    if v is not None:                                  # la clé porte la valeur d'avant l'expression, pas son résultat
-        for fc in t.curves_for(o, p):
-            for k in fc.keyframe_points:
-                k.co.y = v[fc.array_index] if isinstance(v, list) else v
-            fc.update()
-
-
-def _drop(o, path, i=None):
-    act = o.animation_data.action
-    for layer in getattr(act, "layers", ()):
-        for strip in layer.strips:
-            for bag in getattr(strip, "channelbags", ()):
-                if bag.slot == o.animation_data.action_slot:
-                    for fc in [f for f in bag.fcurves if f.data_path == path and i in (None, f.array_index)]:
-                        bag.fcurves.remove(fc)
 
 
 class AK_OT_stopwatch(bpy.types.Operator):
@@ -609,8 +537,8 @@ class AK_OT_context_menu(bpy.types.Operator):
             return {"FINISHED"}
         if ease_strip.menu(context, event, sub):
             return {"FINISHED"}
-        if sub and str(sub[1]).startswith(expr_field.EX):
-            expr_field.menu(context, sub[0], sub[1][len(expr_field.EX):])
+        if sub and str(sub[1]).startswith(expr_saisie.EX):
+            expr_field.menu(context, sub[0], sub[1][len(expr_saisie.EX):])
             return {"FINISHED"}
         if sub and isinstance(sub[0], bpy.types.Object) and not sub[0].hide_select and not str(sub[1]).startswith("\x00") and hasattr(sub[0], "ak_scale_free"):
             AK_OT_tl_click.pick(context, sub[0], t)

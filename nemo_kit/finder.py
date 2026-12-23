@@ -1,7 +1,8 @@
 """Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
 import json
 import bpy
-from . import canvas, columns, docking, ease_strip, export_svg, flybar, index, multiparent, snap, workshop
+from . import canvas, columns, docking, ease_strip, flybar, index_ui, multiparent, snap, workshop
+from .cherche import CMDS
 from .keylabels import COLORS
 from .text_range import PRESETS
 from .fx import FX, OLD
@@ -20,13 +21,16 @@ EN = {"chemin": "Path Options, texte sur un tracé, text on path, courbe", "text
       "extrude": "Extrude, bevel, extrusion, biseau, volume, long shadow, texte 3D, relief",
       "follow": "Follow Path, attacher au trait, flèche au bout, auto-orient",
       "disp": "Displacement Map, dispersion, déformer par une image", "echo": "Echo, traînée, rémanence", "turn": "Drawing Slider, tour, turnaround, rotation dessinée, bouches, remappage des dessins, slider", "poster": "Posterize Time, saccadé, 12 images par seconde, stop motion",
-      "transfo": "Transform, transformation, inclinaison, skew, échelle, tremblement de caméra", "warp": "Warp, Bezier Warp, arc, drapeau, flag, poisson, fish, arche, œil de poisson, fisheye, torsion", "mirror": "Mirror, reflet, symétrie", "bend": "CC Bend It, plier, tordre, courbure", "polar": "Polar Coordinates, coordonnées polaires, texte en cercle, petite planète, tiny planet",
+      "transfo": "Transform, transformation, inclinaison, skew, échelle, tremblement de caméra", "warp": "Warp, arc, drapeau, flag, poisson, fish, arche, œil de poisson, fisheye, torsion", "mirror": "Mirror, reflet, symétrie", "bend": "CC Bend It, plier, tordre, courbure", "polar": "Polar Coordinates, coordonnées polaires, texte en cercle, petite planète, tiny planet",
       "kaleido": "CC Kaleida, kaleidoscope, mandala, symétrie", "gwipe": "Gradient Wipe, balayage dégradé, luma wipe, transition", "iris": "Iris Wipe, balayage iris, cercle qui s'ouvre, étoile, transition", "blocks": "Block Dissolve, fondu par blocs, pixels, transition", "cards": "Card Wipe, balayage de cartes, volets, flip, transition",
       "bw": "Black & White, noir et blanc, monochrome, désaturer, sépia", "vib": "Vibrance, saturation, couleurs vives", "swap": "Change to Color, Change Color, remplacer la couleur, recolorer", "luma": "Extract, extraction, luma key, incrustation par luminance", "rramp": "Gradient Ramp, Ramp, radial, dégradé circulaire",
       "sweep": "CC Light Sweep, brillance, logo, shine, éclat", "flare": "Lens Flare, halo lumineux, optical flares, soleil", "bolt": "Lightning, Advanced Lightning, foudre, électricité, orage", "hatch": "Scribble, gribouillage, hachurer, crayon, trait à la main", "edges": "Find Edges, détection des contours, croquis",
-      "cartoon": "Cartoon, dessin animé, cel shading, toon, BD", "rays": "CC Light Rays, CC Light Burst, god rays, rayons, soleil, volumétrique"}
+      "cartoon": "Cartoon, dessin animé, cel shading, toon, BD", "rays": "CC Light Rays, CC Light Burst, god rays, rayons, soleil, volumétrique",
+      "spectrum": "Audio Spectrum, spectre audio, égaliseur, barres, musique, fréquences, visualiseur", "scope": "Audio Waveform, forme d'onde audio, onde sonore, oscilloscope, voix, podcast, visualiseur", "shift": "Time Displacement, slit scan, balayage du temps, étirement, vague",
+      "shatter": "Shatter, fragmenter, exploser, briser, casser, verre, éclats, morceaux, Pixel Polly, explosion", "particles": "Particle Playground, CC Particle World, Particular, neige, pluie, confettis, étincelles, poussière, feu, traînée, émetteur",
+      "lut": "Apply Color LUT, cube, Lumetri, étalonnage, look, 3D LUT, ambiance, film, log", "choke": "Simple Choker, Matte Choker, cache, éroder, dilater, grossir le contour, metaball, gooey, liquide, fondre les formes", "bezier": "Bezier Warp, mesh, coins, drapeau, courber les bords, déformation de Bézier"}
 # (nom After, autres mots, opérateur, réglages, à lancer dans la timeline)
-CMDS = [
+CMDS[:] = [
     ("Nouvelle composition…", "New Composition, Cmd+N", "nemo_kit.comp_new", {}, 0), ("Réglages de composition…", "Composition Settings, Cmd+K, durée, cadence, taille", "nemo_kit.comp_settings", {}, 0),
     ("Importer (SVG, AI, PSD, image, vidéo, son)…", "Import, Cmd+I, importer un fichier, vecteur, image, vidéo, son, métrage, Illustrator, Photoshop, ai, psd, svg, pdf", "nemo_kit.import_footage", {}, 0),
     *[(n, e, "nemo_kit.add_layer", {"kind": k}, 0) for k, n, e in (("TEXT", "Nouveau texte", "New Text, typo"), ("SOLID", "Nouveau solide", "New Solid, aplat, fond"), ("NULL", "Nouvel objet nul", "New Null Object, contrôleur"),
@@ -92,7 +96,8 @@ CMDS += [("Volet Kease", "Afficher ou fermer Kease, courbes de vitesse, easing",
 CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0) for k, n, e in (("L", "Projet et effets", "fenêtre flottante, Project window"), ("R", "Propriétés", "fenêtre flottante, Properties window"),
     ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
 CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]
-CMDS += workshop.FIND + index.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + docking.FIND + multiparent.FIND + flybar.FIND + export_svg.FIND
+CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + docking.FIND + multiparent.FIND + flybar.FIND
+CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
 CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 
 

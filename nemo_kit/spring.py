@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, FloatProperty, IntProperty, PointerProperty
 from . import bench, drawings, exprs, trace, traj
-from .units import OPA, ROT, T
+from .units import ROT, T
 
 
 class AK_Spring(bpy.types.PropertyGroup):

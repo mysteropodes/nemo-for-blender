@@ -2,10 +2,10 @@
 GARDE = "Rond|Carré|Source|Suit|Fond bleu"
 import os, sys, time; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import exprs, expr_field as X, expr_ui, fx, graph, links, source_text
+from bl_ext.user_default.nemo_kit import exprs, expr_field as X, expr_dessin, expr_saisie, expr_ui, fx, graph, links, source_text
 Q = []; pas = lambda *F: Q.extend(F); D = "DOPESHEET_EDITOR"; P_, A_, R_ = "location", units.OPA, units.ROT
 deux, trois = (rien,) * 2, (rien,) * 4
-PRESSE = [""]; X.clip_get = lambda: PRESSE[0]
+PRESSE = [""]; expr_saisie.clip_get = lambda: PRESSE[0]
 def _met(s): PRESSE[0] = s
 X.clip_set = _met
 UI = os.environ.get("AK_UI")                          # échelle de l'interface ; en grand, moins de lignes tiennent
@@ -24,7 +24,7 @@ def tch(k, n=1, **m):
     return f
 def zone(nom, p):
     with bpy.context.temp_override(window=W(), area=A(D), region=G(D, "WINDOW")):
-        return next(z for z in X.zones(bpy.context, G(D, "WINDOW")) if z.o.name == nom and z.p == p)
+        return next(z for z in expr_saisie.zones(bpy.context, G(D, "WINDOW")) if z.o.name == nom and z.p == p)
 def point(nom, p, k, x):
     """Pixel de la case x de la ligne k du champ"""
     z = zone(nom, p); r = G(D, "WINDOW"); return r.x + z.X(x) + 1, r.y + z.base(k) + 2
@@ -36,7 +36,7 @@ def icy(nom, p):
     return r.y + q[3] - T.px(17)
 def haut(n=0): S().ak_defile = n; T.redraw()
 E = lambda n, p: (exprs.rec(O(n), p) or {}).get("t")
-L = lambda: X.live
+L = lambda: expr_saisie.live
 def cree():
     with vue():
         bpy.ops.nemo_kit.add_layer(kind="RECT"); o = bpy.context.object; o.name = "Carré"; o.scale = (.3, .3, 1)
@@ -71,11 +71,11 @@ pas(cl("Carré", A_, 0, 2), *deux, lambda: ok("clic dans le champ : on écrit", 
 # clic dehors : valide, et le clic agit
 pas(cl("Carré", A_, 0, 2), *deux, lambda: frappe("55"), rien, haut, rien, lambda: col("Rond", 150), *trois, lambda: ok("clic dehors valide et choisit l'autre calque", L() is None and E("Carré", A_) == "55" and O("Rond").select_get() and not O("Carré").select_get(), (L(), E("Carré", A_), O("Rond").select_get())))
 # fluide : pas de calcul pendant la frappe, un seul après ; coût d'un dessin et d'une touche
-M = {"put": 0, "dessin": [], "touche": []}; _put, _draw, _key = exprs.put, X.draw, X.Edit.key
+M = {"put": 0, "dessin": [], "touche": []}; _put, _draw, _key = exprs.put, expr_dessin.draw, X.Edit.key
 def put(*a, **k): M["put"] += 1; return _put(*a, **k)
 def draw(*a, **k): t = time.perf_counter(); _draw(*a, **k); M["dessin"].append((time.perf_counter() - t) * 1000)
 def key(*a, **k): t = time.perf_counter(); r = _key(*a, **k); M["touche"].append((time.perf_counter() - t) * 1000); return r
-def mesure(on=True): exprs.put, X.draw, X.Edit.key = (put, draw, key) if on else (_put, _draw, _key)
+def mesure(on=True): exprs.put, expr_dessin.draw, X.Edit.key = (put, draw, key) if on else (_put, _draw, _key)
 GROS = "\n".join(f"const a{i} = [{i}, 2].map(v => v * 2); // ligne {i}" for i in range(40)) + "\n"
 pas(cl("Carré", A_, 0, 2), *deux, lambda: L().f.set(GROS), lambda: L().f.go(len(GROS)), mesure, *[(lambda c=c: frappe(c)) for c in "value / 2 + 7 * 3 - 1 * 5"], lambda: R.update(p=M["put"]), *([rien] * 8), lambda: mesure(False), lambda: vite("aucun calcul pendant la frappe, un seul après", (R["p"], M["put"]) == (0, 1), (R["p"], M["put"])),
     lambda: vite("coût d'une touche et d'un dessin", sum(M["touche"]) / len(M["touche"]) < 4 and sum(M["dessin"]) / len(M["dessin"]) < 6, f'{sum(M["touche"]) / len(M["touche"]):.2f} ms par touche, {sum(M["dessin"]) / len(M["dessin"]):.2f} ms par dessin, 41 lignes'), tch("ESC"), tch("ESC"), *trois)

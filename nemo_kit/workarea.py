@@ -1,7 +1,7 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import comps, exprs, folders, precomp, remap, sound
+from . import exprs, folders, precomp, precomp_opacite, remap, sound
 from .units import T, in_comp
 
 
@@ -35,7 +35,7 @@ def trim(context):
     if (a, b) == (s.frame_start, s.frame_end):
         return False
     if d:
-        L = [o for o in s.objects if o and precomp.LOW not in o]
+        L = [o for o in s.objects if o and precomp_opacite.LOW not in o]
         seen, F = set(), []
         for fc in [fc for o in L for fc in lanes(o)] + list(t.curves_of(s)):
             if fc.as_pointer() not in seen:
@@ -77,7 +77,7 @@ def targets(context):
     t, s = T(), context.scene
     nodes = folders.tree(s)
     up = folders.parents(nodes)
-    L = precomp.items([o for o in t.picked_layers(context) if precomp.LOW not in o], s) or [n[1] for n in nodes]
+    L = precomp.items([o for o in t.picked_layers(context) if precomp_opacite.LOW not in o], s) or [n[1] for n in nodes]
     L = [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in L if not any(a in L for a in folders._ups(x, up))]
     here = set(t.layers(context))
     return [o for o in L if o and not o.hide_select and o in here]

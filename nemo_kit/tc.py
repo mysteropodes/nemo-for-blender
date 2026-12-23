@@ -80,6 +80,21 @@ def parse(s, v):
     return (m * 60 + sec) * fps + fr - d * (m - m // 10)
 
 
+def read_time(s, v, now, length=False):
+    """Un temps tapé, en images depuis le début de la compo, comme dans After : 0:00:02:10, 2:10 ou 210 = 2 s 10 images ; +15 et -15 avancent et reculent. length : une durée, sans le timecode de départ"""
+    v, first = v.strip(), 0 if length else s.ak_tc_start
+    try:
+        if s.ak_frames and v.isdigit():
+            f = int(v) - first
+        elif v[:1] in "+-" and v[1:].isdigit():
+            f = now + int(v)
+        else:
+            f = parse(s, v) - first
+    except ValueError:
+        return None
+    return f
+
+
 def register():
     bpy.types.Scene.ak_tc_start = IntProperty(name="Timecode de départ")
     bpy.types.Scene.ak_tc_drop = BoolProperty(name="Drop frame")

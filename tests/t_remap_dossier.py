@@ -3,7 +3,7 @@ Méthode : l'image f du dossier remappé doit être, au pixel, l'image g de la c
 import os, sys, time; sys.path.insert(0, os.environ["AK_TESTS"])
 exec(open(os.environ["AK_TESTS"] + "/t_precomp_lot.py").read().split("def place()")[0])
 import numpy as np
-from bl_ext.user_default.nemo_kit import folder_time as ft, exprs, footage, mattes, paint, remap, source_text, switches, text_range, units
+from bl_ext.user_default.nemo_kit import folder_time as ft, temps_lecture, exprs, footage, mattes, paint, remap, source_text, switches, text_range, units
 A, C = bpy.ops.nemo_kit, bpy.context
 def lin(o, p, *pts, i=None):
     for f, v in pts:
@@ -67,9 +67,9 @@ def tout():
     # une clé du contenu change : le dossier suit
     p = next(f for f in T.curves_for(L["a"], "location") if f.array_index == 0).keyframe_points[1]; y = p.co.y; p.co.y = 2.5; C.view_layer.update(); L["a"].update_tag(); C.view_layer.update(); sc.frame_set(31); x = L["a"].evaluated_get(C.evaluated_depsgraph_get()).location.x; ok("une clé retouchée se voit aussitôt", abs(x - 2.5) < .01, x); p.co.y = y; L["a"].update_tag(); C.view_layer.update()
     # ouvert seul : son temps à lui
-    precomp.enter(C, c); r = ecart(px("dedans", 27), ref[27]); ok("ouvert seul : son propre temps, sans pilotes", r[1] == 0 and not any(ft.ghost(d) for d in L["a"].animation_data.drivers), r); precomp.enter(C, None); r = ecart(px("dehors", 51 - 27), ref[27]); ok("refermé : le temps du dossier", r[1] == 0, r)
+    precomp.enter(C, c); r = ecart(px("dedans", 27), ref[27]); ok("ouvert seul : son propre temps, sans pilotes", r[1] == 0 and not any(temps_lecture.ghost(d) for d in L["a"].animation_data.drivers), r); precomp.enter(C, None); r = ecart(px("dehors", 51 - 27), ref[27]); ok("refermé : le temps du dossier", r[1] == 0, r)
     # enregistré, rouvert
-    T.pick(C, [k]); A.time(do="REMAP"); ok("coupé : plus de propriété ni de pilote", "ak_remap" not in k and ft.FLAG not in sc and not any(ft.ghost(d) for o in objs if o.animation_data for d in o.animation_data.drivers) and ft.GP not in L["g"].modifiers and not any(g.get("ak_de") for g in bpy.data.node_groups), [g.name for g in bpy.data.node_groups if g.get("ak_de")])
+    T.pick(C, [k]); A.time(do="REMAP"); ok("coupé : plus de propriété ni de pilote", "ak_remap" not in k and ft.FLAG not in sc and not any(temps_lecture.ghost(d) for o in objs if o.animation_data for d in o.animation_data.drivers) and temps_lecture.GP not in L["g"].modifiers and not any(g.get("ak_de") for g in bpy.data.node_groups), [g.name for g in bpy.data.node_groups if g.get("ak_de")])
     r = {g: ecart(px(f"off_{g}", g), ref[g]) for g in G}; ok("coupé : comme avant, au pixel", all(v[1] == 0 for v in r.values()) and cles(objs) == avant and not k.ak_duree, r)
 def commandes():
     L = monde(); k, c = L["k"], L["c"]; ref = {g: px(f"cref_{g}", g) for g in (1, 9, 16, 27, 42)}; dehors = lambda f: None
@@ -97,7 +97,7 @@ def reste():
     fx_time.settle(); tri(); D = lay("RECT", "Meme matiere", s=.06, x=-2, y=0); D.active_material = L["Echo"].active_material; mt = D.active_material.node_tree; r = next(z for z in mt.nodes if z.type == "RGB"); r.outputs[0].keyframe_insert("default_value", frame=1); r.outputs[0].default_value = (0, 0, 1, 1); r.outputs[0].keyframe_insert("default_value", frame=45); D.ak_visible = False
     tri(); G_ = (4, 11, 16, 28, 38); ref = {g: px(f"r_ref_{g}", g) for g in G_}; ok("le reste bouge", all(ecart(ref[a], ref[b])[1] > 100 for a, b in zip(G_, G_[1:])))
     T.pick(C, [k]); A.time(do="REMAP"); r = {g: ecart(px(f"r_id_{g}", g), ref[g]) for g in G_}; ok("reste, allumé : rien ne change", all(v[1] == 0 for v in r.values()), r)
-    ok("matière partagée avec un calque dehors : chacun la sienne", D.active_material != L["Echo"].active_material and not any(ft.ghost(d) for d in D.active_material.node_tree.animation_data.drivers))
+    ok("matière partagée avec un calque dehors : chacun la sienne", D.active_material != L["Echo"].active_material and not any(temps_lecture.ghost(d) for d in D.active_material.node_tree.animation_data.drivers))
     fc = T.curves_for(k, fx.path(i, "teinte"))[0]; fc.mute = True; k[q] = 0.0; k.update_tag(); C.view_layer.update(); cles_du(k, [(1, 50), (50, 1)]); vu = {g: px(f"r_env_{g}", 51 - g) for g in G_}; fc.mute = False
     T.pick(C, [k]); A.time(do="REMAP"); fc = T.curves_for(k, fx.path(i, "teinte"))[0]; fc.mute = True; k[q] = 0.0; k.update_tag(); tri(); ref0 = {g: px(f"r_ref0_{g}", g) for g in G_}; r = {g: ecart(vu[g], ref0[g]) for g in G_}; ok("reste, à l'envers", all(v[1] == 0 for v in r.values()), r)
     # l'effet du dossier, lui, est dans le temps du dossier vu de dehors : ses clés suivent la compo

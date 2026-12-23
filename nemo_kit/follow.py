@@ -2,7 +2,7 @@
 Il lit les réglages de « Réduire les tracés » (ou du Contour) de cette forme : quand le trait pousse, la flèche reste au bout.
 Tout passe par deux contraintes natives, donc le rendu marche sans Nemo Kit."""
 import bpy
-from bpy.props import EnumProperty, StringProperty
+from bpy.props import EnumProperty
 from . import anchor, fx
 from .comp import PX
 from .units import T, in_comp

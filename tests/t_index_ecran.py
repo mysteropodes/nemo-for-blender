@@ -1,7 +1,7 @@
 """Animer l'ordre des calques, dans la vraie fenêtre : clic droit sur le numéro, ligne Index, clés, lecture"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import index, folders, precomp, layers
+from bl_ext.user_default.nemo_kit import index, index_ui, folders, precomp, layers
 C = bpy.context; N = bpy.ops.nemo_kit; X = {}
 def scene():
     for o in list(bpy.data.objects):
@@ -47,6 +47,6 @@ def lecture():
 def vitesse():
     X["a"] = lecture()
     for o in list(S().objects):
-        if index.KEY in o: index.off(o)
+        if index.KEY in o: index_ui.off(o)
     layers.sync_stack(S()); X["b"] = lecture(); vite("lecture dans la fenêtre, avec puis sans Index (ms par image)", X["a"] < X["b"] * 1.4 + 3, (round(X["a"], 1), round(X["b"], 1)))
 deroule([scene, rien, rien, droit, rien, rien, menu_vu, anim, rien, ajoute, rien, fin1, rien, losange, rien, rien, losange2, ("G", tirer), rien, tire_vu, seul, image(60), rien, rien, shot("f60"), image(80), rien, rien, shot("f80"), image(10), rien, rien, shot("f10"), chrono, rien, rien, chrono2, rien, rien, rien, rechrono, shot("fin"), vitesse], .25)

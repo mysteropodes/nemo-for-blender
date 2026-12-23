@@ -1,14 +1,15 @@
 """La partie « Blender sans Nemo Kit » de la vue : sans_kit.py la met bout à bout avec les formules de fusion_modes.py et la vue de fusion.py, et range
 le tout en clair dans le projet. Rien n'y est écrit deux fois. Ces quelques lignes tiennent lieu du reste du kit ; dans le kit, elles ne servent pas."""
 import bpy
-from bpy_extras.view3d_utils import location_3d_to_region_2d
 from .blending import ITEMS
 from .folders import tree
-from .fusion import KEY, NAME, ASIDE, SCREEN, TURN, _frame, _seen, _turn, _undone, _watch, wanted
+from .fusion_ecran import _turn
 from .fusion_modes import glsl
+from .fusion_ordre import ASIDE, SCREEN, TURN, wanted, world
+from .fusion_vue import _frame, _seen, _undone, _watch
 
 FLAG, ROOT, RUN = "ak_sans", "ak_lecteur", "nemo_kit_lecteur"      # sur la compo : la vue de Blender approche les modes ; ce qui demande l'autorisation ; déjà en route
-LOW, INDEX = "ak_dessous", "ak_index_noms"
+LOW, EDGE, INDEX = "ak_dessous", "ak_cadre", "ak_index_noms"
 
 
 # ---------------------------------------------------------------- à la place du kit
@@ -17,7 +18,7 @@ def in_comp(scene=None):
 
 
 def inner(o):
-    return "ak_ctl" in o or LOW in o
+    return "ak_ctl" in o or LOW in o or EDGE in o
 
 
 def effects(o):
@@ -28,7 +29,7 @@ def effects(o):
 def arranged(scene):
     """L'arbre des calques. Si leur ordre change en route, c'est leur hauteur du moment qui le dit"""
     def high(n):
-        return max(map(high, n[2]), default=-1e6) if n[0] == "COLL" else n[1].matrix_world.translation.z
+        return max(map(high, n[2]), default=-1e6) if n[0] == "COLL" else world(n[1]).translation.z
 
     def walk(ns):
         rest = iter(sorted((n for n in ns if "ak_adjust" not in n[1]), key=high, reverse=True))

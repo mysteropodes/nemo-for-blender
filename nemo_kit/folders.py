@@ -151,7 +151,7 @@ def _take(nodes, items):
 
 def put(scene, items, dest=None, anchor=None, after=False):
     """Range des calques ou des dossiers dans `dest` (la racine pour None), avant ou après `anchor` (à la fin pour None)"""
-    from .comp_layer import refused
+    from .comp_lien import refused
     if refused(scene, items, dest):                     # une compo ne se range pas dans elle-même
         return
     nodes = tree(scene)
@@ -372,13 +372,13 @@ class AK_OT_folder_rename(bpy.types.Operator):
         c = chosen(context)
         if c is None:
             return {"CANCELLED"}
-        from .comp_layer import title
+        from .comp_lien import title
         self.old, self.name = c.name, title(c)
         return context.window_manager.invoke_props_dialog(self)
 
     def execute(self, context):
         c = bpy.data.collections.get(self.old)
-        from .comp_layer import title
+        from .comp_lien import title
         if c is None or not self.name.strip() or self.name.strip() == title(c):
             return {"CANCELLED"}
         c.name = self.name.strip()
@@ -435,7 +435,7 @@ def target(context, my, items):
     y1, y0, o = hit
     if any(is_dir(i) and (o == i or i in _ups(o, up)) for i in items):       # un dossier ne se range pas dans lui-même
         return None
-    from .comp_layer import refused
+    from .comp_lien import refused
     if refused(context.scene, items, o if is_dir(o) else up[o]):
         return None
     depth = len(_ups(o, up))
@@ -555,7 +555,7 @@ class AK_MT_folder(bpy.types.Menu):
         if c is None:
             l.label(text="Aucun dossier choisi")
             return
-        from .comp_layer import shown
+        from .comp_lien import shown
         from .comp_ui import in_menu as as_comp
         if not shown(c):
             l.operator("nemo_kit.folder", text="Ouvrir seul").do = "ENTER"

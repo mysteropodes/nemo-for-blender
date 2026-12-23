@@ -1,8 +1,7 @@
 """Ce que partagent les outils de l'onglet « Outils » : le volet, les calques choisis, des courbes de Bézier simples tirées de valeurs image par image."""
-import bpy
 import numpy as np
 from mathutils import Vector
-from . import exprs, panes, pivot, precomp, units
+from . import exprs, pivot, precomp, units
 from .comp import PX
 from .units import T, in_comp
 

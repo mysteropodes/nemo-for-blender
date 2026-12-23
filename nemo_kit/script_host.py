@@ -5,6 +5,7 @@ import os
 import bpy
 from mathutils import Matrix, Vector
 from . import anchor, exprs, folders, fx, mattes, multiparent, source_text, traj, units
+from .cherche import CMDS
 from .comp import PX, drop_scene
 from .fusion_modes import ORDER
 from .langue import other
@@ -1040,7 +1041,7 @@ def props(o, op, k, *a):
 
 
 def _wipe(o, c):
-    from .mouse import _drop
+    from .courbes import _drop
     if c.data_path in {x.data_path for x in T().curves_of(o)}:
         _drop(o, c.data_path)
 
@@ -1093,7 +1094,6 @@ IDS = {16: ("ed.undo", {}, 0), 18: ("nemo_kit.press", {"do": "CUT"}, 0), 19: ("n
 
 
 def menu(name):
-    from .finder import CMDS
     n = name.lower().replace("...", "").replace("…", "").strip()
     for i, (a, b, *_r) in enumerate(CMDS):
         if n == a.lower().rstrip("… ") or n in [x.strip().lower() for x in b.split(",")]:
@@ -1102,7 +1102,6 @@ def menu(name):
 
 
 def run_menu(i):
-    from .finder import CMDS
     if i >= 900000:
         _a, _b, op, args, tl = CMDS[i - 900000]
     elif i in IDS:

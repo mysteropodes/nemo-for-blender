@@ -5,10 +5,10 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty
 from . import anim2d, bucket, canvas, guides2d, rulers, scripts, strokes2d, viewer
+from .comp import frame
 from .gfx import Pen, text, width
 from .style import ACCENT, ACCENT_HI, DIM, FAINT, PANEL, PANEL2, PANEL3, TEXT, rgb as flat
 from .units import T, in_comp
-from .viewer import frame, window
 
 FILE = "barre_flottante.json"
 rgb = rulers.rgb                                        # pour les formes ; les mots et le curseur, eux, gardent la couleur telle quelle (flat)
@@ -632,7 +632,7 @@ class AK_OT_flybar_do(bpy.types.Operator):
             arm(False)
         else:
             toggle(context, self.do)
-        a = window(context)[0]
+        a = viewer.window(context)[0]
         if a:
             a.tag_redraw()
         return {"FINISHED"}

@@ -1,7 +1,7 @@
 """Le grand éditeur d'expression : une fenêtre de texte, appliquée pendant qu'on écrit, avec le menu du langage d'After."""
 import bpy
-from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import exprs, floating, fx, js
+from bpy.props import BoolProperty, EnumProperty, StringProperty
+from . import comp_layer, exprs, floating, fx, js
 from .expr_words import MODELS, WORDS, commented
 from .units import T, in_comp
 
@@ -55,8 +55,8 @@ def _live():
     if w is None:
         _seen.clear()
         _done.clear()
-        from . import expr_field
-        for n, p in [q for q in exprs._held if not (expr_field.live and (expr_field.live.name, expr_field.live.path) == q)]:      # fenêtre fermée sur une faute : l'expression s'arrête, comme dans After
+        from . import expr_saisie
+        for n, p in [q for q in exprs._held if not (expr_saisie.live and (expr_saisie.live.name, expr_saisie.live.path) == q)]:      # fenêtre fermée sur une faute : l'expression s'arrête, comme dans After
             exprs._held.discard((n, p))
             o = bpy.data.objects.get(n)
             if o and (exprs.rec(o, p) or {}).get("err"):
@@ -73,6 +73,7 @@ def _live():
                 now = t.as_string().rstrip("\n")
             if now == _seen.get(t.name) and now.strip() and now != (r["t"].rstrip("\n") if r else None) and (r or now != "value"):
                 exprs.put(*q, now, hold=True)
+                comp_layer.fold()
                 bpy.ops.ed.undo_push(message="Expression")
                 for a in w.screen.areas:
                     a.tag_redraw()

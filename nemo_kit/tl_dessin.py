@@ -46,7 +46,7 @@ def _plain():
                 p.rect(0, y0 + 1, w, y1 - 1, rgb(PANEL))
                 if region.type == "WINDOW":
                     a, b = t.span_of(o, ctx.scene)
-                    p.rect(max(0, t.x_of(region, a)), y0 + u(4), min(w, t.x_of(region, b + 1)), y1 - u(4), rgb(DIM, .6))
+                    p.rect(max(0, t.x_of(region, a, t.late(o))), y0 + u(4), min(w, t.x_of(region, b + 1, t.late(o))), y1 - u(4), rgb(DIM, .6))
                 else:
                     words.append((u(12), (y0 + y1) / 2 - u(4), fit(o.name, u(11), w - u(20)), u(11), rgb(TEXT)))
     except Exception:                                   # la mise en page aussi est en panne : il reste la phrase

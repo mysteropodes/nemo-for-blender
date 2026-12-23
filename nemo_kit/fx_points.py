@@ -3,15 +3,15 @@ import math
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import fx, shape_look
+from . import fx, fx_bend, fx_ops, shape_look
 from .comp import PX, size_units
 from .gfx import Pen
 from .style import rgb
 from .units import T, in_comp
 
 CORNERS = (("hgx", "hgy", 0, 1), ("hdx", "hdy", 1, 1), ("bdx", "bdy", 1, 0), ("bgx", "bgy", 0, 0))
-CENTER = {"twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
-PAIRS = {"transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
+CENTER = {"shatter", "twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
+PAIRS = {**{k: (("ax", "ay"), ("bx", "by")) for k in ("spectrum", "scope")}, "transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
 _handle, _box, _grab = None, {}, [None]
 
 
@@ -44,9 +44,12 @@ def points(o):
         if k == "pin":
             x0, y0, x1, y1 = frame(o)
             out += [(i, a, b, Vector((x1 if u else x0, y1 if v else y0, 0)) + Vector((g(a) / PX, -g(b) / PX, 0)), "pin") for a, b, u, v in CORNERS]
+        elif k == "bezier":
+            x0, y0, x1, y1 = frame(o)
+            out += [(i, a + "x", a + "y", Vector((x0 + (x1 - x0) * u + g(a + "x") / PX, y0 + (y1 - y0) * v - g(a + "y") / PX, 0)), "bezier") for a, _n, u, v in fx_bend.EDGES]
         elif k in CENTER:
             out.append((i, "x", "y", Vector((g("x") / PX, -g("y") / PX, 0)), "centre"))
-        elif k in PAIRS:
+        elif k in PAIRS and not (k in {"spectrum", "scope"} and g("ligne") > .5 and o.type in {"CURVE", "FONT"}):
             out += [(i, a, b, Vector((g(a) / PX, -g(b) / PX, 0)), "centre") for a, b in PAIRS[k]]
         elif k == "point":
             w, h = size_units(bpy.context.scene)
@@ -166,7 +169,7 @@ class AK_OT_fx_point(bpy.types.Operator):
         for n, x in zip(self.names, v):
             q = next(q for k, kind, _on in fx.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
             fx.set_param(o, self.i, q, x)
-            fx._key(o, fx.path(self.i, n))
+            fx_ops._key(o, fx.path(self.i, n))
 
     def modal(self, context, event):
         o = bpy.data.objects.get(self.o)
@@ -240,6 +243,16 @@ def _draw():
             if len(L) == 4:
                 p.line(L + L[:1], dark[:3] + (.4,), u(2.4))
                 p.line(L + L[:1], blue[:3] + (1,), u(1))
+        for i in {q[0] for q in P if q[4] == "bezier"}:
+            L = [s for q, s in S if q[0] == i and s]
+            if len(L) == 12:
+                for k in range(0, 12, 3):               # chaque bord, et ses deux poignées
+                    a, b, d, e = L[k], L[k + 1], L[k + 2], L[(k + 3) % 12]
+                    B = [a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + d * 3 * t * t * (1 - t) + e * t ** 3 for t in (n / 24 for n in range(25))]
+                    p.line(B, dark[:3] + (.4,), u(2.4))
+                    p.line(B, blue[:3] + (1,), u(1))
+                    for m in ((a, b), (e, d)):
+                        p.line(m, white[:3] + (.6,), u(1))
         for q, s in S:
             if s is None:
                 continue

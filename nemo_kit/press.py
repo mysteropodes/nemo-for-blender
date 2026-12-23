@@ -1,7 +1,7 @@
 """Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre. Avec des images clés choisies, ce sont elles qu'on copie ; avec un effet ou une propriété, voir fx_clip.py."""
 import bpy
 from bpy.props import EnumProperty
-from . import anchor, folders, fx_clip, graph_edit, keylabels, multiparent, precomp
+from . import anchor, folders, fx_clip, graph_edit, keylabels, multiparent, precomp, precomp_opacite
 from .units import T, in_comp
 
 NAME = "AK_presse"
@@ -35,7 +35,7 @@ def picked(context):
     """Calques et dossiers choisis, chacun avec son contenu"""
     scene = context.scene
     nodes = folders.tree(scene)
-    L, up = precomp.items([o for o in T().picked_layers(context) if precomp.LOW not in o], scene), folders.parents(nodes)
+    L, up = precomp.items([o for o in T().picked_layers(context) if precomp_opacite.LOW not in o], scene), folders.parents(nodes)
     L = [x for x in L if not any(a in L for a in folders._ups(x, up))]
     return [["COLL", x, folders.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x] for x in L]
 

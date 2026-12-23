@@ -1,9 +1,9 @@
 """Relier des calques par un trait qui les suit, et attacher les points d'une forme à des nuls.
 Le trait est une forme comme une autre : contour, tirets, début et fin s'animent dans Options d'effet."""
 import bpy
-from bpy.props import BoolProperty, EnumProperty, FloatProperty
-from mathutils import Matrix, Vector
-from . import bench, folders, fx, pen, precomp, shape_look, trace
+from bpy.props import EnumProperty
+from mathutils import Vector
+from . import bench, folders, pen, precomp, shape_look, trace
 from .layers import sync_stack
 from .units import T
 

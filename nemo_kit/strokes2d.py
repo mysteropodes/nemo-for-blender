@@ -3,12 +3,9 @@ Quand un guide doit tenir la main (perspective, règle courbe) ou que le trait n
 Pinceau d'ombre : des traits de couleur qui séparent les zones pour le pot, visibles à l'écran seulement."""
 import bpy
 import numpy as np
-from bpy.props import StringProperty
-from mathutils import Vector
 from . import anim2d, bucket, canvas, cells, guides2d, paint
-from .comp import PX
+from .comp import PX, frame
 from .units import T, in_comp
-from .viewer import frame
 
 SHADE = "ombre_couleur"                                 # sur un trait d'ombre : le numéro de sa couleur, à partir de 1
 TINTS = ("FF3355", "FF8800", "FFDD00", "22CC55", "2288FF", "AA55FF")

@@ -7,7 +7,7 @@ from bpy.props import EnumProperty, IntProperty, StringProperty
 from mathutils import Vector
 from . import anim2d, fx, tween
 from .keylabels import COLORS, REST, STEP, rank
-from .style import ACCENT, ACCENT_HI, DIM, KEY, TEXT, rgb
+from .style import ACCENT, DIM, KEY, rgb
 from .units import T, gesture
 
 PATH, INK = "ak_dessins", "ak_couleurs"                # la propriété ; la couleur des clés, rangée avec les dessins
@@ -502,13 +502,13 @@ def tell(self):
 
 # ---------------------------------------------------------------- presse-papiers, mélangé aux clés ordinaires
 def copy(self, context):
-    from . import tl_ops
+    from . import tl_keys
     t = T()
     L = t.picked_keys_by_layer(context)
     A, B = [k.co.x for _o, fc, k in L if not mine(fc)], [(o, k) for o, fc, k in L if mine(fc)]
     if A or not B:
         with without():
-            r = tl_ops.copy_keys(self, context)
+            r = tl_keys.copy_keys(self, context)
         if "FINISHED" not in r:
             return r
     else:
@@ -529,11 +529,11 @@ def copy(self, context):
 
 
 def paste(self, context):
-    from . import tl_ops
+    from . import tl_keys
     t, f0 = T(), context.scene.frame_current
     r = {"CANCELLED"}
     if t.key_clipboard or not clip:
-        r = tl_ops.paste_keys(self, context)
+        r = tl_keys.paste_keys(self, context)
     if not clip:
         return r
     src, picked = {c[0] for c in clip}, [o for o in t.picked_layers(context) if anim2d.drawn(o) and not o.hide_select]

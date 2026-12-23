@@ -3,10 +3,11 @@ import json
 import math
 import bpy
 from . import canvas
+from .comp import frame
 from .gfx import Pen, text
 from .style import rgb as _rgb
 from .units import T, in_comp
-from .viewer import frame, window
+from .viewer import window
 
 W = 16                                                  # largeur des règles
 rgb = lambda h: tuple(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in _rgb(h)[:3]) + (1,)      # la vue réencode les couleurs

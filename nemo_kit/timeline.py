@@ -2,15 +2,17 @@
 Une fonction qui existe à deux étages est prise à l'étage du dessus : skin et folders connaissent les dossiers et les effets, tl_data et tl_keys un calque tout nu."""
 from . import tl_bords, tl_keys
 from .folders import delete as erase, ordered_layers, split
-from .skin import (all_curves, animated, attach, base_props, curves_for, draw_bars, draw_list, drag_step, flip_shape, foot, give_span, key_if_animated, key_marks, layers, move_keys, move_span, name_of, parent_name, pick,
-                   prepare_opacity, read_value, scene_layers, set_shape, smooth, span_of, splits, type_tint, value_cells, value_text, write_value)
+from .skin import draw_bars, draw_list, foot, type_tint
 from .tl_data import (FOLDER_TINTS, OPACITY, OPACITY_NODE, PROP_NAMES, ROW_BONE, ROW_BONES, ROW_FOLDER, bone_shown, bones, ensure_opacity, flip_split, folder_layers, in_degrees,
                       is_unfolded, label_icon, path_of, pick_bone, picked_layers, picked_or_active, renumber, rotation_of, set_span, show, shown, split_of, tint_of, unfold,
                       unfold_bone, value_boxes, work_span)
 from .tl_gestes import pick_in_box
 from .tl_keys import around, curves_of, drop_curve, is_key_picked, key_shapes, picked_keys, picked_keys_by_layer
-from .tl_ops import copy_layers, erase_layers, native_graph, run_tool, split_layers
-from .tl_rows import EDGE_GRAB, KEY_GRAB, frames_per_pixel, is_open, key_at, marker_band, px, redraw, row_at, rows, scroll, tree_rows, ui_scale, work_band, x_of
+from .tl_ops import copy_layers, erase_layers, native_graph, split_layers
+from .tl_ops_cles import run_tool
+from .tl_rows import BAR, EDGE_GRAB, KEY_GRAB, frames_per_pixel, here, is_open, key_at, late, marker_band, px, redraw, row_at, rows, scroll, tree_rows, ui_scale, work_band, x_of
+from .tl_valeurs import (all_curves, animated, attach, base_props, curves_for, drag_step, flip_shape, give_span, key_if_animated, key_marks, layers, move_keys, move_span, name_of, parent_name, pick, prepare_opacity, read_value,
+                         scene_layers, set_shape, smooth, span_of, splits, value_cells, value_text, write_value)
 from .tl_vue import refresh_visibility, show_again
 
 frame_box = None                                        # rectangle de sélection en cours : (gauche, bas, droite, haut)

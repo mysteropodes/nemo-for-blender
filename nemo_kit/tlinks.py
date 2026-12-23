@@ -173,7 +173,7 @@ def bars(context, rows, subs):
     for o, y0, y1 in [(r[1], r[2], r[3]) for r in rows] + [(s[0], s[2], s[3]) for s in subs if s[1] == t.ROW_FOLDER]:
         r = folders.span(o, context.scene) if isinstance(o, bpy.types.Collection) else t.span_of(o, context.scene)
         if r:
-            out.append((o, y0, y1, places(context.region, *r)))
+            out.append((o, y0, y1, places(context.region, *(f + t.late(o) for f in r))))
     return out
 
 

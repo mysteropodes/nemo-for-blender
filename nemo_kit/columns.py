@@ -3,7 +3,8 @@ Le choix vaut pour tous les projets. Ici aussi : Entrée, Sortie, Durée et Éti
 from types import SimpleNamespace
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import cage, folders, gestures, langue, precomp, remap, scripts, skin, sound, tc, tl_appui, tlinks, units
+from . import cage, folders, gestes_cles, langue, precomp, precomp_opacite, remap, scripts, skin, sound, tc, tl_appui, tlinks, units
+from .gestes_tenue import Tenue
 from .gfx import icon
 from .style import ACCENT_HI, DIM, FAINT, rgb
 from .units import T
@@ -137,6 +138,7 @@ def draw(c, say, sc, o, folder, y, size, off):
     if not shown:
         return
     r = folders.span(folder, sc) if folder else T().span_of(o, sc)
+    r = r and [f + T().late(folder or o) for f in r]
     for k in shown if r else ():
         say(c[k] + T().px(4), y, value(sc, k, o, r), size, rgb(DIM) if off or o and fixed(o, k) else rgb(ACCENT_HI, .9))
 
@@ -176,7 +178,7 @@ def move(context, L, d):
             t.move_span(o, d, True)
 
 
-class AK_OT_col_time(bpy.types.Operator):
+class AK_OT_col_time(Tenue, bpy.types.Operator):
     "Entrée et Sortie : tirer déplace le calque avec ses clés, Alt ne tire que ce bord. Durée et Étirement : tirer étire le calque. Clic : taper une valeur"
     bl_idname = "nemo_kit.col_time"
     bl_label = "Entrée, Sortie, Durée, Étirement"
@@ -185,7 +187,6 @@ class AK_OT_col_time(bpy.types.Operator):
     name: StringProperty(options={"HIDDEN"})
     folder: BoolProperty(options={"HIDDEN"})
     alt: BoolProperty(options={"HIDDEN", "SKIP_SAVE"})
-    hold, slide, held, apply_layers, place, carry, tidy, cancel = (getattr(gestures.AK_OT_tl_gesture, k) for k in ("hold", "slide", "held", "apply_layers", "place", "carry", "tidy", "cancel"))
 
     @tl_appui.follows
     def invoke(self, context, event):
@@ -207,7 +208,7 @@ class AK_OT_col_time(bpy.types.Operator):
             if fixed(o, self.col):
                 return {"FINISHED"}
             self.pivot = {q: a for q, a in remap.spans(L, sc).items() if not sound.pure(q)}
-            self.layers = [q for q in self.pivot if q.name in sc.objects and precomp.LOW not in q]
+            self.layers = [q for q in self.pivot if q.name in sc.objects and precomp_opacite.LOW not in q]
         self.hold(sc)
         a, b = t.span_of(o, sc)
         self.long, self.per = b - a + 1, stretched(o)
@@ -229,7 +230,7 @@ class AK_OT_col_time(bpy.types.Operator):
                 n = round(z + (a - z) * fac)
                 t.set_span(o, n, n + max(1, round((b - a + 1) * fac)) - 1)
             for (_f, k), old in zip(self.lkeys[i], self.lorig[i]):
-                gestures.put(k, old, round(z + (old[0] - z) * fac), fac)
+                gestes_cles.put(k, old, round(z + (old[0] - z) * fac), fac)
         tlinks.sync(sc, self.slide, self.held)
         t.refresh_visibility(sc)
 
@@ -248,7 +249,7 @@ class AK_OT_col_time(bpy.types.Operator):
                 say = f"Durée {tc.length(sc, round(self.long * fac))}   Étirement {self.per * fac:.1f} %   (Maj : 10 fois plus, Cmd : précis, Échap : annuler)"
             elif self.edges:
                 self.carry(context, round(self.v))
-                a, b = t.span_of(self.obj, sc)
+                a, b = (f + t.late(self.obj, t.BAR) for f in t.span_of(self.obj, sc))
                 say = f"Entrée {tc.show(sc, a)}   Sortie {tc.show(sc, b)}"
             else:
                 say = self.apply_layers(context, SimpleNamespace(shift=False), round(self.v), round(self.v))
@@ -270,7 +271,7 @@ class AK_OT_col_time(bpy.types.Operator):
             if done:
                 remap.stretch(context, chosen(context), self.factor())
         else:
-            gestures.finish([q for r in self.lkeys for q in r] if self.layers else [])
+            gestes_cles.finish([q for r in self.lkeys for q in r] if self.layers else [])
             self.tidy(context)
         t.refresh_visibility(sc)
         cage.follow(context)
@@ -290,7 +291,8 @@ class AK_OT_col_type(bpy.types.Operator):
 
     def now(self, context):
         o = owner(context, self.name, self.folder)
-        return o, T().span_of(o, context.scene) if o else None
+        T().here(context, o) if o else None
+        return o, [f + T().late(o, T().BAR) for f in T().span_of(o, context.scene)] if o else None
 
     def invoke(self, context, event):
         o, r = self.now(context)
@@ -304,7 +306,6 @@ class AK_OT_col_type(bpy.types.Operator):
         self.layout.prop(self, "value", text="")
 
     def execute(self, context):
-        from .headers import read_time
         t, sc = T(), context.scene
         o, r = self.now(context)
         if o is None or fixed(o, self.col):
@@ -322,7 +323,7 @@ class AK_OT_col_type(bpy.types.Operator):
             remap.stretch(context, L, v / stretched(o))
             return {"FINISHED"}
         old = {"IN": a - sc.frame_start, "OUT": b - sc.frame_start, "DUR": b - a + 1}[self.col]
-        f = read_time(sc, self.value, old, self.col == "DUR") if self.value.strip() else None
+        f = tc.read_time(sc, self.value, old, self.col == "DUR") if self.value.strip() else None
         if f is None or self.col == "DUR" and f < 1:
             self.report({"WARNING"}, "Taper un temps, par exemple 210 pour 2 s 10 images")
             return {"CANCELLED"}

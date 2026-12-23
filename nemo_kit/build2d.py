@@ -5,13 +5,12 @@ import os
 import time
 from collections import Counter
 import bpy
-from mathutils import Matrix
-from . import fx, mattes, precomp, sysfonts
-from .comp import PX, drop_scene, setup, size_units
+from . import fx, mattes, mattes_image, precomp, sysfonts
+from .comp import PX, drop_scene, setup
 from .layers import flat_material, plane_mesh, sync_stack
 from .net import Net
 from .pixels import png, read_png
-from .shapes2d import Doc, Grad, Group, Picture, Shape, Words, at, bounds, det, even, finite, flatten, frame, inverse, moved, mul, ramp, segments, shapes_of, shoelace, straight, tidy, to_linear
+from .shapes2d import Doc, Grad, Group, Picture, Shape, Words, at, bounds, det, even, flatten, frame, inverse, moved, mul, ramp, segments, shapes_of, shoelace, straight, tidy, to_linear
 from .units import T
 
 MOST = 2500                                             # calques : au-delà, la compo ne serait plus utilisable
@@ -198,7 +197,7 @@ def sure_fill(o, m):
         net = Net(g)
         i = net("NodeGroupInput").outputs
         net("NodeGroupOutput", {0: net("GeometryNodeSetMaterial", {"Geometry": net("GeometryNodeFillCurve", {0: i[0]}).outputs[0], "Material": i[1]}).outputs[0]})
-    o.data.fill_mode = "NONE"                           # voir fx_geo.build
+    o.data.fill_mode = "NONE"                           # voir fx_build.build
     mod = o.modifiers.new("Remplissage", "NODES")
     mod.node_group = g
     getattr(mod.properties.inputs, next(s.identifier for s in g.interface.items_tree if s.item_type == "SOCKET" and s.socket_type == "NodeSocketMaterial")).value = m
@@ -487,7 +486,7 @@ class Build:
             return None
         for s in S:
             s.name, s.fill, s.line, s.opacity, s.fill_a, s.hidden = name, (1.0, 1.0, 1.0), None, 1.0, 1.0, False
-        if len(S) > mattes.MOST or len(S) > 1 and not touching(S):       # ensemble, elles ne font qu'une forme
+        if len(S) > mattes_image.MOST or len(S) > 1 and not touching(S):       # ensemble, elles ne font qu'une forme
             S = [Shape(name, [q for s in S for q in s.subs], (1.0, 1.0, 1.0), rule="nonzero" if touching(S) else S[0].rule)]
         if len(S) == 1:
             return self.shape(S[0], coll)
@@ -538,7 +537,7 @@ class Build:
                 q.coll = x
             else:
                 q.obj = x
-            q["mode"] = [m[0] for m in mattes.MODE].index(how)
+            q["mode"] = [m[0] for m in mattes_image.MODE].index(how)
             if not seen:
                 mattes.hide(x)
         sync_stack(s)
@@ -585,7 +584,7 @@ def soft(context, doc, store):
         q = g.luma
         if isinstance(q, Group):
             S = list(shapes_of(q))
-            if len(S) > mattes.MOST or any(not isinstance(s, Shape) or isinstance(s.fill, Grad) or isinstance(s.line, Grad) or s.blur for s in S) or not g.alpha and len(S) > 1:
+            if len(S) > mattes_image.MOST or any(not isinstance(s, Shape) or isinstance(s.fill, Grad) or isinstance(s.line, Grad) or s.blur for s in S) or not g.alpha and len(S) > 1:
                 p = store.file("masque")
                 w, h = rasterize(context, Doc("Masque", doc.w, doc.h, q, doc.notes), p, 2.0)
                 g.luma = Picture("Masque", (w, 0, 0, h, 0, 0), p)

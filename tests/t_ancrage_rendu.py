@@ -2,7 +2,7 @@
 import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anchor, exprs, folders, fx, mattes, mouse, paint, scripts, trace, units
+from bl_ext.user_default.nemo_kit import anchor, exprs, folders, fx, mattes, mouse, courbes, paint, scripts, trace, units
 ops, T, P = bpy.ops.nemo_kit, units.T(), anchor.PATH
 def vide():
     global S
@@ -19,7 +19,7 @@ def main_(L):
     """Retire le mécanisme et pose à la main, image par image, la même place"""
     M = {}
     for f in range(0, 25): S.frame_set(f); M[f] = [(o.matrix_basis.inverted() @ (o.parent.matrix_world @ o.matrix_parent_inverse if o.parent else o.matrix_world.__class__()).inverted() @ o.matrix_world, o.matrix_basis.copy()) for o in L]
-    for o in L: anchor.forget(o); mouse._drop(o, P)
+    for o in L: anchor.forget(o); courbes._drop(o, P)
     for f, V in M.items():
         for o, (d, b) in zip(L, V):
             o.location[:2] = (b @ d).translation[:2]; o.keyframe_insert("location", frame=f)

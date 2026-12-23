@@ -230,7 +230,7 @@ def build(o, mat):
     if not active(o):
         return False
     from . import text_path
-    from .fx_geo import drive
+    from .fx_build import drive
     road = text_path.spec(o)
 
     def add(name, g):
@@ -411,7 +411,7 @@ class AK_OT_animator(bpy.types.Operator):
         elif self.do == "PROP":
             set_use(o, i, used(o, i) + [self.key])
         elif self.do == "UNPROP":
-            from .mouse import _drop
+            from .courbes import _drop
             if o.animation_data and o.animation_data.action:
                 _drop(o, fx.path(i, self.key))
             set_use(o, i, [k for k in used(o, i) if k != self.key])

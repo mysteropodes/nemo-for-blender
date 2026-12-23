@@ -2,7 +2,7 @@
 GARDE = "Rond|Carré|Source|Suit|Fond bleu"
 import os, sys, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import expr_complete as C, expr_field as X, exprs, fx, js, links, text_field as F, units
+from bl_ext.user_default.nemo_kit import expr_complete as C, expr_field as X, expr_dessin, expr_saisie, exprs, fx, js, links, text_field as F, units
 T = units.T(); compo(1920, 1080); ops = bpy.ops.nemo_kit
 sc.frame_start, sc.frame_end = 1, 50
 P, S_, R_, A_ = "location", "scale", units.ROT, units.OPA
@@ -76,11 +76,11 @@ E(b, A_, "transform.opacity / 2"); v = [lu(b, "ak_opacity")]; [exprs.bake(b, A_)
 r = E(b, A_, "transform.opacity / (", hold=True); q = exprs.rec(b, A_); ok("faute de frappe : l'image garde le dernier bon résultat", r and q["err"] and lu(b, "ak_opacity") == 40 and exprs.on(b, A_), (r, lu(b, "ak_opacity")))
 r = E(b, A_, "transform.opacity / 4", hold=True); ok("corrigée : elle suit", r is None and lu(b, "ak_opacity") == 20, (r, lu(b, "ak_opacity")))
 E(b, A_, "xx.yy", hold=True); r = E(b, A_, "xx.yy"); ok("validée avec une faute : valeur d'avant, comme dans After", r and lu(b, "ak_opacity") == 80 and not exprs.on(b, A_), (r, lu(b, "ak_opacity")))
-e = X.Edit(b, A_, "50"); e.f.set("30"); X.live = e; ok("aperçu", e.attempt() and lu(b, "ak_opacity") == 30, lu(b, "ak_opacity")); X.close(False); ok("Échap : l'ancienne revient", exprs.rec(b, A_)["t"] == "xx.yy" and lu(b, "ak_opacity") == 80 and X.live is None, exprs.rec(b, A_))
-exprs.remove(b, A_); e = X.live = X.Edit(b, A_); ok("texte de départ, tout choisi", e.f.text == "transform.opacity" == e.f.picked, e.f.text)
+e = X.Edit(b, A_, "50"); e.f.set("30"); expr_saisie.live = e; ok("aperçu", e.attempt() and lu(b, "ak_opacity") == 30, lu(b, "ak_opacity")); X.close(False); ok("Échap : l'ancienne revient", exprs.rec(b, A_)["t"] == "xx.yy" and lu(b, "ak_opacity") == 80 and expr_saisie.live is None, exprs.rec(b, A_))
+exprs.remove(b, A_); e = expr_saisie.live = X.Edit(b, A_); ok("texte de départ, tout choisi", e.f.text == "transform.opacity" == e.f.picked, e.f.text)
 e.f.insert("25"); e.attempt(); X.close(False); ok("Échap sur une neuve : plus rien", exprs.rec(b, A_) is None and lu(b, "ak_opacity") == 80 and not X.has(b, A_), lu(b, "ak_opacity"))
-e = X.live = X.Edit(b, A_); e.f.insert("35"); X.close(); ok("valider", exprs.rec(b, A_)["t"] == "35" and lu(b, "ak_opacity") == 35 and X.is_open(b, A_) and X.height(b, A_) > 0, lu(b, "ak_opacity"))
-e = X.live = X.Edit(b, A_); e.f.insert(""); X.close(); ok("texte vidé : expression retirée", not X.has(b, A_) and not X.is_open(b, A_) and lu(b, "ak_opacity") == 80, X.folds(b))
+e = expr_saisie.live = X.Edit(b, A_); e.f.insert("35"); X.close(); ok("valider", exprs.rec(b, A_)["t"] == "35" and lu(b, "ak_opacity") == 35 and X.is_open(b, A_) and X.height(b, A_) > 0, lu(b, "ak_opacity"))
+e = expr_saisie.live = X.Edit(b, A_); e.f.insert(""); X.close(); ok("texte vidé : expression retirée", not X.has(b, A_) and not X.is_open(b, A_) and lu(b, "ak_opacity") == 80, X.folds(b))
 # anciennes expressions : lien du pickwhip et tremblement, écrits comme dans After
 class Moi:
     def report(self, *a): pass
@@ -92,4 +92,4 @@ def lien(o, p, ci, t, src=None, sp=None, sci=None):
     ok("ancien lien : " + t, r is None and q is None and all(abs(x - y) < .05 for x, y in zip(V, W)), (r, q, s, V, W)); links.remove(o, p)
 c = neuf(nom="Source"); c.ak_x, c.ak_y, c.rotation_euler[2] = 300, 200, -.5; d = neuf(nom="Suit")
 lien(d, P, None, "valeur", c, P); lien(d, P, None, "valeur * 2 + 10", c, P); lien(d, R_, None, "valeur + sin(time)", c, R_); lien(d, P, None, "[valeur[1], valeur]", c, P); lien(d, S_, None, "valeur / 3", c, R_); lien(d, A_, None, "valeur / 10", c, P, 0)
-E(b, R_, "time * 90"); X.fold(b, R_, True, post=True); T.pick(bpy.context, [b]); L = X.results(bpy.context, 1, 26); ok("graphe après expression", len(L) == 1 and len(L[0][1]) == 27 - 0 and abs(L[0][1][25][1] - 90) < .5, (len(L), L and L[0][1][25]))
+E(b, R_, "time * 90"); X.fold(b, R_, True, post=True); T.pick(bpy.context, [b]); L = expr_dessin.results(bpy.context, 1, 26); ok("graphe après expression", len(L) == 1 and len(L[0][1]) == 27 - 0 and abs(L[0][1][25][1] - 90) < .5, (len(L), L and L[0][1][25]))
