@@ -39,15 +39,24 @@
 <li>If the shape has a stroke, <b class="ui">Applies To</b> chooses: <b class="ui">Fill and Stroke</b>, <b class="ui">Fill Only</b> or <b class="ui">Stroke Only</b>.</li>
 </ul>
 <p>To keep a setup: <b class="ui">Animation <span aria-hidden="true">›</span> Save the preset…</b> It stores the layer's effects, keyframes and expressions.</p>
+<h2 id="effects-that-need-something">Effects that need something <a class="anchor" href="#effects-that-need-something" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong><b class="ui">Color Lookup Table</b></strong>: click <b class="ui">Choose a .cube file…</b>, then adjust with <b class="ui">Amount</b>. The table is stored in the project, so you can move the file afterwards.</li>
+<li><strong><b class="ui">Sound Spectrum</b></strong> and <strong><b class="ui">Sound Wave</b></strong>: add the effect to a shape or a solid, then choose the sound in <b class="ui">Sound layer</b>. The drawing goes from one point to another, or follows the layer's path.</li>
+<li><strong><b class="ui">Time Offset by Map</b></strong>: for a video or an image sequence. In <b class="ui">Map layer</b>, choose the layer whose lights and darks shift the time.</li>
+<li><strong><b class="ui">Particles</b></strong>: the grains leave from the whole surface, the outline or the center of the layer. Another layer can be used as the grain.</li>
+<li><strong><b class="ui">Break into Pieces</b></strong>: choose the shape of the pieces and the point of impact, then the force and gravity.</li>
+<li><strong><b class="ui">Bezier Edge Warp</b></strong>: pull the four corners and the eight handles, in the comp.</li>
+</ul>
 <h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Twelve effects per layer at most.</li>
 <li>Effects that change the shape run in a fixed order, whatever their order in the stack.</li>
 <li>An effect that only works on an <b class="ui">Adjustment layer</b> creates one if needed.</li>
-<li>No LUT, particles, shatter or audio spectrum yet.</li>
+<li><b class="ui">Break into Pieces</b> makes 3,000 pieces at most, <b class="ui">Particles</b> 20,000 grains.</li>
 </ul>
 <h2 id="every-effect">Every effect <a class="anchor" href="#every-effect" aria-label="Link to this section">#</a></h2>
-<p>The (0.8) mark shows the new ones. For expression controls, see <a href="controls.html#expression-controls">Controls</a>.</p>
+<p>The (0.8.1) mark shows the new ones. For expression controls, see <a href="controls.html#expression-controls">Controls</a>.</p>
 <h3 id="blur-sharpen">Blur &amp; Sharpen <a class="anchor" href="#blur-sharpen" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
@@ -64,18 +73,20 @@
 <tr id="fx-expo"><td><b class="ui">Exposure</b></td><td>Sets exposure, offset and gamma.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-bright"><td><b class="ui">Light and Contrast</b></td><td>Sets brightness and contrast.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-levels"><td><b class="ui">Levels</b></td><td>Sets black, white and gamma, on input and output.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
-<tr id="fx-bw"><td><b class="ui">Black and White</b> (0.8)</td><td>Turns to black and white, weighing each color family.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
-<tr id="fx-swap"><td><b class="ui">Replace a Color</b> (0.8)</td><td>Changes one chosen color into another.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-bw"><td><b class="ui">Black and White</b></td><td>Turns to black and white, weighing each color family.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-swap"><td><b class="ui">Replace a Color</b></td><td>Changes one chosen color into another.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-lut"><td><b class="ui">Color Lookup Table</b> (0.8.1)</td><td>Gives the layer the colors of a .cube file.</td><td>shapes, text, images, adjustment layer</td></tr>
 <tr id="fx-hue"><td><b class="ui">Hue, Saturation, Lightness</b></td><td>Changes hue, saturation and lightness.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-tri"><td><b class="ui">Three Colors</b></td><td>One color each for highlights, midtones and shadows.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
-<tr id="fx-vib"><td><b class="ui">Vibrance</b> (0.8)</td><td>Boosts mostly the dull colors.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-vib"><td><b class="ui">Vibrance</b></td><td>Boosts mostly the dull colors.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 </tbody></table></div>
 <h3 id="channel">Channel <a class="anchor" href="#channel" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-mask"><td><b class="ui">Mask</b></td><td>Feathers, expands or inverts the mask this shape makes.</td><td>shapes, text</td></tr>
 <tr id="fx-invert"><td><b class="ui">Negative</b></td><td>Inverts the colors.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
-<tr id="fx-luma"><td><b class="ui">Transparency from Light</b> (0.8)</td><td>Makes the blacks or the whites transparent.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-choke"><td><b class="ui">Shrink or Expand</b> (0.8.1)</td><td>Pulls the edge of the layer in or pushes it out.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-luma"><td><b class="ui">Transparency from Light</b></td><td>Makes the blacks or the whites transparent.</td><td>shapes, text, images, folders</td></tr>
 </tbody></table></div>
 <h3 id="generate">Generate <a class="anchor" href="#generate" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -85,14 +96,16 @@
 <tr id="fx-damier"><td><b class="ui">Checkerboard</b></td><td>Squares of a color, every other one.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-ramp"><td><b class="ui">Gradient</b></td><td>Gradient between two colors, with an angle.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-quatre"><td><b class="ui">Four Corner Gradient</b></td><td>Gradient between four colors, one per corner.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-rramp"><td><b class="ui">Radial gradient</b> (0.8)</td><td>Gradient from a center.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-rramp"><td><b class="ui">Radial gradient</b></td><td>Gradient from a center.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-repeat"><td><b class="ui">Duplicator</b></td><td>Repeats the layer with an offset, in one or more rows.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-effector"><td><b class="ui">Copies Effector</b></td><td>An area that changes the Duplicator's copies as it passes.</td><td>shapes, text, images</td></tr>
-<tr id="fx-bolt"><td><b class="ui">Lightning Bolt</b> (0.8)</td><td>A lightning bolt between two points, with branches.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-bolt"><td><b class="ui">Lightning Bolt</b></td><td>A lightning bolt between two points, with branches.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-grille"><td><b class="ui">Grid</b></td><td>A grid of lines.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-rays"><td><b class="ui">Rays of Light</b> (0.8)</td><td>Rays that spread from the bright areas of everything below.</td><td>adjustment layer</td></tr>
-<tr id="fx-flare"><td><b class="ui">Lens Reflection</b> (0.8)</td><td>A glow with its glints, as in a camera lens.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
-<tr id="fx-sweep"><td><b class="ui">Passing Shine</b> (0.8)</td><td>A band of light to move across the layer.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-scope"><td><b class="ui">Sound Wave</b> (0.8.1)</td><td>Draws the vibration of a sound.</td><td>shapes, text, images</td></tr>
+<tr id="fx-rays"><td><b class="ui">Rays of Light</b></td><td>Rays that spread from the bright areas of everything below.</td><td>adjustment layer</td></tr>
+<tr id="fx-flare"><td><b class="ui">Lens Reflection</b></td><td>A glow with its glints, as in a camera lens.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-sweep"><td><b class="ui">Passing Shine</b></td><td>A band of light to move across the layer.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-spectrum"><td><b class="ui">Sound Spectrum</b> (0.8.1)</td><td>Draws the lows and highs of a sound as bars, dots or a line.</td><td>shapes, text, images</td></tr>
 <tr id="fx-tube"><td><b class="ui">Tube, Rope, Spring</b></td><td>Dresses a path as a tube, a rope or a spring.</td><td>shapes, text</td></tr>
 </tbody></table></div>
 <h3 id="style">Style <a class="anchor" href="#style" aria-label="Link to this section">#</a></h3>
@@ -101,12 +114,12 @@
 <tr id="fx-postcol"><td><b class="ui">Color Steps</b></td><td>Reduces the number of tones.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-rough"><td><b class="ui">Rough Edges</b></td><td>Uneven edges you can animate over time.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-tile"><td><b class="ui">Tiling</b></td><td>Repeats the picture as tiles, with mirrored edges if you like.</td><td>shapes, text, images</td></tr>
-<tr id="fx-hatch"><td><b class="ui">Hatching</b> (0.8)</td><td>Fills the shape with pen-like lines.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-kaleido"><td><b class="ui">Kaleidoscope</b> (0.8)</td><td>Repeats a slice of the picture around a center.</td><td>shapes, text, images, adjustment layer</td></tr>
-<tr id="fx-edges"><td><b class="ui">Outline Drawing</b> (0.8)</td><td>Keeps only the outlines of the picture.</td><td>adjustment layer</td></tr>
+<tr id="fx-hatch"><td><b class="ui">Hatching</b></td><td>Fills the shape with pen-like lines.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-kaleido"><td><b class="ui">Kaleidoscope</b></td><td>Repeats a slice of the picture around a center.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-edges"><td><b class="ui">Outline Drawing</b></td><td>Keeps only the outlines of the picture.</td><td>adjustment layer</td></tr>
 <tr id="fx-glow"><td><b class="ui">Glow</b></td><td>A halo of light around the layer.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-mosaic"><td><b class="ui">Pixelate</b></td><td>Big pixels.</td><td>images, adjustment layer</td></tr>
-<tr id="fx-cartoon"><td><b class="ui">Cartoon Look</b> (0.8)</td><td>Flat tones and a dark line, on everything below.</td><td>adjustment layer</td></tr>
+<tr id="fx-cartoon"><td><b class="ui">Cartoon Look</b></td><td>Flat tones and a dark line, on everything below.</td><td>adjustment layer</td></tr>
 <tr id="fx-seuil"><td><b class="ui">Threshold</b></td><td>Black or white, nothing in between.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-vignette"><td><b class="ui">Vignette</b></td><td>Darkens the edges of the picture.</td><td>adjustment layer</td></tr>
 </tbody></table></div>
@@ -120,15 +133,16 @@
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-aberration"><td><b class="ui">Chromatic Aberration</b></td><td>Shifts red and blue toward the edges.</td><td>adjustment layer</td></tr>
-<tr id="fx-bend"><td><b class="ui">Bend</b> (0.8)</td><td>Bends the layer between two points.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-warp"><td><b class="ui">Shape Warp</b> (0.8)</td><td>15 styles: arc, flag, fish, twist…</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-bend"><td><b class="ui">Bend</b></td><td>Bends the layer between two points.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-warp"><td><b class="ui">Shape Warp</b></td><td>15 styles: arc, flag, fish, twist…</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-bezier"><td><b class="ui">Bezier Edge Warp</b> (0.8.1)</td><td>Bends the picture by its four sides, with handles.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-disp"><td><b class="ui">Image Warp</b></td><td>Distorts according to another layer's brightness.</td><td>shapes, text, images</td></tr>
-<tr id="fx-polar"><td><b class="ui">Wrap into a Circle</b> (0.8)</td><td>Wraps a strip into a circle, or the reverse.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-polar"><td><b class="ui">Wrap into a Circle</b></td><td>Wraps a strip into a circle, or the reverse.</td><td>shapes, text, images, adjustment layer</td></tr>
 <tr id="fx-bulge"><td><b class="ui">Swelling</b></td><td>Swells or pinches around a center.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-mirror"><td><b class="ui">Mirror</b> (0.8)</td><td>Reflects one half onto the other.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-mirror"><td><b class="ui">Mirror</b></td><td>Reflects one half onto the other.</td><td>shapes, text, images, adjustment layer</td></tr>
 <tr id="fx-pin"><td><b class="ui">Corner Perspective</b></td><td>Moves the four corners, in perspective.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-twirl"><td><b class="ui">Swirl</b></td><td>Twists the layer around a center.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-transfo"><td><b class="ui">Transform</b> (0.8)</td><td>A second transform, with skew.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-transfo"><td><b class="ui">Transform</b></td><td>A second transform, with skew.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-turb"><td><b class="ui">Turbulence</b></td><td>Distorts with an evolving noise.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-wave"><td><b class="ui">Wave</b></td><td>Distorts in waves.</td><td>shapes, text, images, folders</td></tr>
 </tbody></table></div>
@@ -141,25 +155,28 @@
 <h3 id="simulation">Simulation <a class="anchor" href="#simulation" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
+<tr id="fx-shatter"><td><b class="ui">Break into Pieces</b> (0.8.1)</td><td>Breaks the layer into pieces that fly and fall.</td><td>shapes, text, images</td></tr>
 <tr id="fx-rope"><td><b class="ui">Line Gravity</b></td><td>A path that hangs and swings like a rope.</td><td>shapes, text</td></tr>
+<tr id="fx-particles"><td><b class="ui">Particles</b> (0.8.1)</td><td>Sends grains out of the layer: snow, sparks, confetti.</td><td>shapes, text, images</td></tr>
 </tbody></table></div>
 <h3 id="time">Time <a class="anchor" href="#time" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-poster"><td><b class="ui">Lower Frame Rate</b></td><td>Steps the animation at the rate you choose.</td><td>shapes, text, images, adjustment layer</td></tr>
 <tr id="fx-turn"><td><b class="ui">Drawing Slider</b></td><td>Scrubs an animation with a slider, both ways.</td><td>shapes, text</td></tr>
+<tr id="fx-shift"><td><b class="ui">Time Offset by Map</b> (0.8.1)</td><td>Shifts the time of a video following the lights and darks of another layer.</td><td>images</td></tr>
 <tr id="fx-echo"><td><b class="ui">Trail</b></td><td>Leaves copies of the movement behind the layer.</td><td>shapes, text, images</td></tr>
 </tbody></table></div>
 <h3 id="transition">Transition <a class="anchor" href="#transition" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
-<tr id="fx-blocks"><td><b class="ui">Tile Dissolve</b> (0.8)</td><td>Wipes tile by tile, at random.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-blocks"><td><b class="ui">Tile Dissolve</b></td><td>Wipes tile by tile, at random.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-stores"><td><b class="ui">Slats</b></td><td>Wipes in strips.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-wipe"><td><b class="ui">Straight Wipe</b></td><td>Wipes the layer along a straight line.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-cards"><td><b class="ui">Flipping Cards</b> (0.8)</td><td>Cuts the picture into cards that flip.</td><td>images</td></tr>
+<tr id="fx-cards"><td><b class="ui">Flipping Cards</b></td><td>Cuts the picture into cards that flip.</td><td>images</td></tr>
 <tr id="fx-radial"><td><b class="ui">Clock Wipe</b></td><td>Wipes the layer like a clock hand.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-iris"><td><b class="ui">Iris Shutter</b> (0.8)</td><td>Wipes as a circle, a polygon or a star.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-gwipe"><td><b class="ui">Wipe Along a Gradient</b> (0.8)</td><td>Wipes following a layer's lights and darks.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-iris"><td><b class="ui">Iris Shutter</b></td><td>Wipes as a circle, a polygon or a star.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-gwipe"><td><b class="ui">Wipe Along a Gradient</b></td><td>Wipes following a layer's lights and darks.</td><td>shapes, text, images, folders</td></tr>
 </tbody></table></div>
 <h3 id="keying">Keying <a class="anchor" href="#keying" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -185,8 +202,8 @@
 </tbody></table></div>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="folders-comps.html"><small>Previous</small>Folders and comps</a><a rel="next" href="expressions-scripts.html"><small>Next</small>Expressions and scripts</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#effects-that-need-something">Effects that need something</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

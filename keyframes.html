@@ -35,9 +35,17 @@
 <li>Hold <kbd>Shift</kbd> to add a property to those already shown.</li>
 <li><kbd>U</kbd> shows the animated properties. <kbd>U</kbd> twice shows the ones you modified.</li>
 <li><kbd>J</kbd> and <kbd>K</kbd> jump to the previous and next keyframe.</li>
-<li>Click a property's name to select all its keyframes.</li>
+<li>Click a property's name to select all its keyframes. <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> selects every visible keyframe.</li>
+<li>Double-click a keyframe to type its value.</li>
 <li>Right-click a property to split its dimensions, reset it, copy or paste.</li>
 </ul>
+<h3 id="stretch-keyframes">Stretch keyframes <a class="anchor" href="#stretch-keyframes" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Select the keyframes in the timeline, on one or several layers.</li>
+<li>Hold <kbd>Alt</kbd> and drag the first one: the last one stays put, and everything tightens or spreads out in between.</li>
+<li>Drag the last one with <kbd>Alt</kbd>, and the first one stays put.</li>
+</ol>
+<p>Add <kbd>Shift</kbd> during the drag to snap.</p>
 <h2 id="easing">Easing <a class="anchor" href="#easing" aria-label="Link to this section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody>
@@ -48,7 +56,7 @@
 <tr><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td><b class="ui">Keyframe velocity…</b></td></tr>
 </tbody></table></div>
 <p>The same curves are buttons on the right of the timeline bar. They appear when keyframes are selected.</p>
-<p><kbd>Cmd</kbd> and click a keyframe to switch it between linear and automatic.</p>
+<p><kbd>Cmd</kbd> and click a keyframe to switch it between linear and automatic. <kbd>Cmd</kbd>+<kbd>Alt</kbd> and click makes it a hold.</p>
 <h2 id="the-graph-editor">The graph editor <a class="anchor" href="#the-graph-editor" aria-label="Link to this section">#</a></h2>
 <p><kbd>Shift</kbd>+<kbd>F3</kbd> swaps the bars for curves, inside the timeline. Press it again to go back.</p>
 <figure><a class="shot" href="img/graph.png"><img src="img/graph.png" width="1800" height="400" alt="The speed curve of the title&#x27;s position, with its handles" loading="lazy"></a><figcaption>Speed curve: soft start, peak, long arrival.</figcaption></figure>
@@ -87,6 +95,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#video-and-time">Video and time</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

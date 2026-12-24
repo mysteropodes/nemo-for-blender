@@ -29,12 +29,22 @@
 <p>Press <kbd>Q</kbd> to go from rectangle to rounded rectangle, ellipse, polygon and star. Then drag in the comp.</p>
 <ul>
 <li><kbd>Shift</kbd> keeps the sides equal, <kbd>Alt</kbd> draws from the center.</li>
-<li>A single click places the shape at its default size.</li>
+<li>A single click places the shape at its default size. Double-click the tool to make it the size of the comp.</li>
+<li>Hold <kbd>Space</kbd> while you draw to move the shape.</li>
 <li>If an image is selected, the shape you draw becomes its mask. Deselect first (<kbd>F2</kbd>) for a free shape.</li>
 </ul>
 <p>The cube in the toolbar draws solids: <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b>, <b class="ui">3D cone</b>. They carry their own shading, with no light to set up.</p>
 <h3 id="fill-and-stroke">Fill and stroke <a class="anchor" href="#fill-and-stroke" aria-label="Link to this section">#</a></h3>
 <p>In <b class="ui">Properties</b>, tick <b class="ui">Fill</b> or <b class="ui">Stroke</b>, then set color and width. The rest of the stroke (dashes, taper, gradient, wobble) is in the <b class="ui">Effects</b> tab.</p>
+<h3 id="the-two-color-squares">The two color squares <a class="anchor" href="#the-two-color-squares" aria-label="Link to this section">#</a></h3>
+<p>In the toolbar, one square shows the fill, the other the stroke.</p>
+<ul>
+<li>Click a square to choose its color, or type its six-digit code.</li>
+<li>The double arrow swaps the two colors. A crossed-out square means none.</li>
+<li>The eyedropper picks a color from the picture: click, or drag for the average of an area.</li>
+</ul>
+<p>The color goes to every selected layer, texts included. If nothing is selected, it is used for the next shapes and texts.</p>
+<h3 id="anchor-point">Anchor point <a class="anchor" href="#anchor-point" aria-label="Link to this section">#</a></h3>
 <p>The grid of nine dots places the <b class="ui">Anchor point</b>. The <kbd>Y</kbd> tool moves it by hand, without moving the layer.</p>
 <h2 id="pen">Pen <a class="anchor" href="#pen" aria-label="Link to this section">#</a></h2>
 <p>Press <kbd>G</kbd>.</p>
@@ -51,7 +61,15 @@
 <p><kbd>Alt</kbd>+<kbd>W</kbd> cuts out an image with the pen: go around it and close the path.</p>
 <h2 id="text">Text <a class="anchor" href="#text" aria-label="Link to this section">#</a></h2>
 <p>Press <kbd>Cmd</kbd>+<kbd>T</kbd>, click in the comp and type. <kbd>Esc</kbd> to finish. Double-click a text to edit it again.</p>
-<p>Font, <b class="ui">Size</b>, <b class="ui">Leading</b>, <b class="ui">Tracking</b> and alignment are in <b class="ui">Properties</b>. A layer has one font and one color.</p>
+<h3 id="text-in-a-box">Text in a box <a class="anchor" href="#text-in-a-box" aria-label="Link to this section">#</a></h3>
+<p>Instead of clicking, drag in the comp: the text wraps at the edge of the box.</p>
+<ul>
+<li>While you type, the eight handles resize the box. The letters keep their size.</li>
+<li><kbd>Shift</kbd> keeps the proportions, <kbd>Cmd</kbd> works from the center.</li>
+<li>Once you leave the text, the handles scale the whole layer, letters included.</li>
+</ul>
+<h3 id="font-and-color">Font and color <a class="anchor" href="#font-and-color" aria-label="Link to this section">#</a></h3>
+<p>Font, <b class="ui">Size</b>, <b class="ui">Leading</b>, <b class="ui">Tracking</b> and alignment are in <b class="ui">Properties</b>. <b class="ui">Fill</b> and <b class="ui">Stroke</b> set the color there, like the <a href="#the-two-color-squares">two squares</a> in the toolbar. A layer has one font and one color.</p>
 <p>The stopwatch next to the text changes the words over time. Those keyframes always hold.</p>
 <h3 id="animate-text">Animate text <a class="anchor" href="#animate-text" aria-label="Link to this section">#</a></h3>
 <ol>
@@ -75,6 +93,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

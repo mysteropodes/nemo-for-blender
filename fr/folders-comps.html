@@ -39,6 +39,8 @@
 <li>Double-clique, ou <b class="ui">Ouvrir seul</b>, pour ne voir que lui.</li>
 <li><b class="ui">Ranger dans</b> et <b class="ui">Sortir du dossier</b> déplacent un calque. Tu peux aussi le glisser dans la liste.</li>
 <li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>G</kbd> défait le dossier.</li>
+<li>Clique sur la pastille de couleur à gauche de son nom pour changer sa couleur, comme pour un calque.</li>
+<li>Déplié, un dossier montre d'abord ses calques. Pour voir sa position, son échelle et le reste : clic droit, <b class="ui">Montrer sa géométrie</b>, ou <kbd>Cmd</kbd> et clic sur le triangle.</li>
 </ul>
 <h2 id="a-comp-inside-a-comp">Une compo dans une autre <a class="anchor" href="#a-comp-inside-a-comp" aria-label="Lien vers cette section">#</a></h2>
 <figure><a class="shot" href="../img/comps.png"><img src="../img/comps.png" width="1800" height="1020" alt="La compo Badge posée trois fois dans Film ; l&#x27;une est dépliée dans la timeline" loading="lazy"></a><figcaption>« Badge » posée trois fois, à trois moments. Une des trois est dépliée.</figcaption></figure>
@@ -49,7 +51,20 @@
 <li>Pour revenir : <b class="ui">Composition <span aria-hidden="true">›</span> Revenir à la compo parente</b>.</li>
 </ol>
 <p>Un réglage fait dans une compo posée change l'originale, donc toutes ses copies. Un seul <kbd>Cmd</kbd>+<kbd>Z</kbd> l'annule.</p>
-<p>Dépliée, une compo décalée dans le temps montre une seconde tête de lecture, orange : c'est son propre temps.</p>
+<p>Dépliée, ses barres et ses clés s'affichent au moment où on les voit dans ta compo. Si tu as changé sa vitesse ou remappé son temps, elles gardent leur propre temps : une seconde tête de lecture, orange, le montre.</p>
+<h3 id="as-one-image">D'un bloc <a class="anchor" href="#as-one-image" aria-label="Lien vers cette section">#</a></h3>
+<p>La case <b class="ui">D&#x27;un bloc</b>, dans <b class="ui">Propriétés</b>, assemble d'abord tout le contenu, puis applique l'opacité, le flou et le mode à l'image entière. À 50 %, on ne voit plus les calques se chevaucher.</p>
+<ul>
+<li>Elle est cochée d'office pour une compo posée. Pour un dossier, coche-la toi-même.</li>
+<li>Les effets <b class="ui">Flou</b>, <b class="ui">Flou filé</b>, <b class="ui">Pixelliser</b>, <b class="ui">Netteté</b> et <b class="ui">Aberration chromatique</b> passent alors sur l'image entière. Les autres passent calque par calque.</li>
+</ul>
+<p class="note">Il faut Blender 5.3 pour ces effets, et pour voir le résultat dans la vue. Dans Blender 5.2, l'opacité d'un bloc n'est juste qu'au rendu.</p>
+<h3 id="through-its-camera">Par sa caméra <a class="anchor" href="#through-its-camera" aria-label="Lien vers cette section">#</a></h3>
+<p>La case <b class="ui">Par sa caméra</b>, dans <b class="ui">Propriétés</b>, montre la compo posée comme sa propre caméra la filme, avec ses lumières et ses volumes. C'est une image à plat, comme une précomposition d'After Effects.</p>
+<ul>
+<li>Elle s'allume seule si la caméra de la compo bouge ou regarde de biais, si la compo a des lumières, ou des objets en volume. Un message te le dit.</li>
+<li>Éteinte, les calques de la compo se mêlent à ceux d'ici, sous la caméra d'ici.</li>
+</ul>
 <h3 id="precompose">Précomposer <a class="anchor" href="#precompose" aria-label="Lien vers cette section">#</a></h3>
 <ul>
 <li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd> met les calques dans un dossier.</li>
@@ -58,17 +73,17 @@
 </ul>
 <h2 id="limits">Limites <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
 <ul>
-<li>L'opacité et les effets d'un dossier ou d'une compo s'appliquent calque par calque. À 50 %, on voit les calques qui se chevauchent.</li>
-<li>La caméra, les lumières et la couleur de fond de la compo d'origine ne sont pas reprises.</li>
-<li>Les dessins au crayon et les ombres de dossier ne sont pas coupés au cadre.</li>
+<li>Sans la case <b class="ui">D&#x27;un bloc</b>, l'opacité et les effets s'appliquent calque par calque : les calques qui se chevauchent se voient l'un sous l'autre.</li>
+<li>La couleur de fond de la compo d'origine n'est pas reprise.</li>
+<li>Une compo montrée <b class="ui">Par sa caméra</b> ne peut pas servir de cache.</li>
 <li>Seules les compos se posent, pas les scènes 3D de Blender.</li>
 <li>Une compo ne peut pas se contenir elle-même.</li>
-<li>Au-delà de 32 compos dans <b class="ui">Projet</b>, sers-toi du bouton <kbd>+</kbd> : on ne peut plus glisser les suivantes.</li>
+<li>Au-delà de 256 compos dans <b class="ui">Projet</b>, sers-toi du bouton <kbd>+</kbd> : on ne peut plus glisser les suivantes.</li>
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="mattes-blending.html"><small>Précédent</small>Masques, caches, fusion</a><a rel="next" href="effects.html"><small>Suivant</small>Effets</a></nav>
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#which-one">Lequel choisir ?</a></li><li><a href="#folders">Dossiers</a></li><li><a href="#a-comp-inside-a-comp">Une compo dans une autre</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

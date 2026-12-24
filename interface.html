@@ -34,10 +34,22 @@
 <li><strong>On the right.</strong> <b class="ui">Properties</b> follows the selected layer: position, scale, fill, stroke, alignment, text. The other tabs are <b class="ui">Tools</b>, <b class="ui">Shapper</b>, <b class="ui">Tracking</b>, <b class="ui">Render</b>, <b class="ui">Buttons</b>, <b class="ui">Scripts</b> and <b class="ui">Text</b>.</li>
 </ul>
 <p>In a field, drag to change the value or click to type it.</p>
+<h3 id="several-layers-at-once">Several layers at once <a class="anchor" href="#several-layers-at-once" aria-label="Link to this section">#</a></h3>
+<p>Select several layers: <b class="ui">Properties</b> shows how many and acts on all of them.</p>
+<ul>
+<li>Drag in a field: each layer keeps its difference from the others.</li>
+<li>Type a value: they all take the same one.</li>
+<li>This also works for fill, stroke and corners, and for the font, size and alignment of texts.</li>
+</ul>
+<p>In the timeline too, changing a value changes every selected layer.</p>
 <h2 id="the-composition">The composition <a class="anchor" href="#the-composition" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>Zoom: wheel or two fingers, <kbd>,</kbd> and <kbd>.</kbd>, or <kbd>Shift</kbd>+<kbd>/</kbd> to fit.</li>
-<li>Pan: middle button, or the hand tool (<kbd>H</kbd>).</li>
+<li>Zoom: wheel, two fingers, or <kbd>,</kbd> and <kbd>.</kbd>. <kbd>Shift</kbd>+<kbd>/</kbd> shows the whole comp, <kbd>/</kbd> goes back to 100%.</li>
+<li>Zoom tool (<kbd>Z</kbd>): click to zoom in, <kbd>Alt</kbd> and click to zoom out, or drag a frame around the area you want to see up close.</li>
+<li>Pan: hold <kbd>Space</kbd> and drag. The middle button and the hand tool (<kbd>H</kbd>) do the same.</li>
+<li>Select: drag from an empty spot to frame layers. <kbd>Shift</kbd> adds more.</li>
+<li>Rotate a layer: put the mouse just outside a corner of its box. A curved arrow appears, then drag. The layer turns around its anchor point, and <kbd>Shift</kbd> moves in 45-degree steps.</li>
+<li>Right-click a layer for its menu, or an empty spot to create one.</li>
 <li>Turn the view without touching the render: drag with <kbd>Alt</kbd>. Needs Blender 5.3.</li>
 <li>The magnet at the top right snaps layers to each other, to the comp and to guides. Hold <kbd>Cmd</kbd> during the drag to do the opposite.</li>
 <li>Rulers: <kbd>Cmd</kbd>+<kbd>R</kbd>. Drag a guide out of a ruler, and drag it back onto the ruler to remove it.</li>
@@ -53,27 +65,70 @@
 <li><strong><b class="ui">Mode</b>, <b class="ui">Matte</b>, <b class="ui">Parent &amp; link</b>.</strong> See <a href="mattes-blending.html">Masks, mattes and blending modes</a> and <a href="controls.html#parenting">Parenting</a>.</li>
 </ul>
 <p>Right-click the column titles to show more: <b class="ui">In</b>, <b class="ui">Out</b>, <b class="ui">Duration</b>, <b class="ui">Stretch</b>. <kbd>F4</kbd> toggles switches and modes.</p>
+<ul>
+<li><strong>Width.</strong> Drag the edge of a column. Double-click that edge to fit it to its content.</li>
+<li><strong>Order.</strong> Drag a column title to move it.</li>
+<li><strong>Going back.</strong> Right-click a title: <b class="ui">Fit All Widths</b> or <b class="ui">Default Columns</b>.</li>
+</ul>
+<h3 id="rename-a-layer">Rename a layer <a class="anchor" href="#rename-a-layer" aria-label="Link to this section">#</a></h3>
+<p>Select it and press <kbd>Enter</kbd>: you type the name on its row. <kbd>Enter</kbd> or a click elsewhere accepts it, <kbd>Esc</kbd> cancels. Expressions that use the name follow.</p>
 <h3 id="gestures-on-the-bars">Gestures on the bars <a class="anchor" href="#gestures-on-the-bars" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>Drag a bar to move it, its edge to change the in or out point.</li>
-<li>Drag a keyframe to move it. Add <kbd>Shift</kbd> to snap, <kbd>Alt</kbd> to stretch the selected keyframes.</li>
+<li>On a trimmed video or sound, drag the pale part that sticks out of the bar: the content slides, the in and out points stay. The <kbd>Y</kbd> tool does the same when you drag the bar. Placed comps cannot do this yet.</li>
+<li>Drag a keyframe to move it. Add <kbd>Shift</kbd> to snap, <kbd>Alt</kbd> to <a href="keyframes.html#stretch-keyframes">stretch the selected keyframes</a>.</li>
+<li>Double-click a keyframe to type its value.</li>
+<li>Hold <kbd>Shift</kbd> while dragging the playhead: it snaps to keyframes, layer edges and markers.</li>
 <li>Double-click a bar to open the folder, the comp or the text.</li>
 <li>Wheel to scroll the layers. <kbd>Alt</kbd> or <kbd>Cmd</kbd> and wheel to zoom in time.</li>
-<li>Double-click the marker strip to add or name a marker. <kbd>Cmd</kbd> and click to remove it.</li>
 <li>Double-click the work area to take the whole comp again.</li>
 </ul>
-<p>The question mark in the timeline opens the list of keys and gestures.</p>
-<h2 id="arrange-the-panels">Arrange the panels <a class="anchor" href="#arrange-the-panels" aria-label="Link to this section">#</a></h2>
+<h3 id="markers">Markers <a class="anchor" href="#markers" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Drag a panel by its four dots to move it.</li>
-<li>To put it in its own window: <b class="ui">Window <span aria-hidden="true">›</span> Detach into a window</b>.</li>
-<li>To keep your arrangement: <b class="ui">Window <span aria-hidden="true">›</span> Layout <span aria-hidden="true">›</span> Save layout…</b></li>
-<li>To start again: <b class="ui">Reset layout</b>.</li>
+<li>Double-click the marker strip to add or name a marker. <kbd>Cmd</kbd> and click to remove it.</li>
+<li><kbd>Shift</kbd> and a digit, 0 to 9, sets a numbered marker at the playhead. The digit alone goes back to it.</li>
+<li>With the mouse over the comp, <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd> remain the camera tools.</li>
+</ul>
+<p>The question mark in the timeline, or <kbd>F1</kbd>, opens the list of keys and gestures.</p>
+<!-- APERCU-DEBUT -->
+<h2 id="preview-in-memory">Preview in memory <a class="anchor" href="#preview-in-memory" aria-label="Link to this section">#</a></h2>
+<p class="note">On trial: this option is off to begin with and may still change.</p>
+<p>The kit keeps the frames it has already computed in memory, then plays them back with the sound.</p>
+<ol>
+<li>Tick <b class="ui">Preview in Memory</b>, in the <b class="ui">View</b> menu, in the small arrow next to the play button, or in the Nemo Kit preferences.</li>
+<li>Set the work area with <kbd>B</kbd> and <kbd>N</kbd>.</li>
+<li>Leave everything alone for a moment: a green bar moves along the ruler. It marks the frames that are ready.</li>
+<li>Play.</li>
+</ol>
+<ul>
+<li><b class="ui">Preview memory (MB)</b> sets how much room to take. If the work area does not fit, only part of it is kept.</li>
+<li><b class="ui">Purge Preview</b> frees it.</li>
+<li>It also works in 2D animation. Change a key: only the frames it touches are computed again.</li>
+<li>It steps aside when the view is rotated, with exposure, the checkerboard or a single channel, and for a placed comp shown <b class="ui">Through Its Camera</b>.</li>
+</ul>
+<!-- APERCU-FIN -->
+<h2 id="arrange-the-panels">Arrange the panels <a class="anchor" href="#arrange-the-panels" aria-label="Link to this section">#</a></h2>
+<h3 id="move-a-panel">Move a panel <a class="anchor" href="#move-a-panel" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Drag a panel by the dots in its title, or by its tab. Drag the bottom of the tab strip to take the whole group.</li>
+<li>Drag the comp and the timeline by the empty part of their header.</li>
+<li>A blue area shows where it will go: an edge puts it alongside, the middle makes it a tab. Dropped on the comp or outside the window, it gets its own window. <kbd>Esc</kbd> cancels.</li>
+<li>The <b class="ui">Window</b> menu lists every panel: a check mark shows the open ones. <b class="ui">Window <span aria-hidden="true">›</span> Detach into a window</b> takes one out.</li>
+<li>Double-click a tab or a title to enlarge the panel, and again to go back. The key above Tab does the same under the mouse.</li>
+</ul>
+<h3 id="layouts">Layouts <a class="anchor" href="#layouts" aria-label="Link to this section">#</a></h3>
+<p>A layout remembers where the panels are. It works for all your projects.</p>
+<ul>
+<li>Their names are at the top right of the window: click one to switch. They are also in <b class="ui">Window <span aria-hidden="true">›</span> Layout</b>.</li>
+<li>The kit comes with five: <b class="ui">Standard</b>, <b class="ui">Animation</b>, <b class="ui">Text</b>, <b class="ui">2D Drawing</b> and <b class="ui">Small Screen</b>.</li>
+<li>To keep your own: <b class="ui">Window <span aria-hidden="true">›</span> Layout <span aria-hidden="true">›</span> Save as…</b> To update it: <b class="ui">Save Changes</b>.</li>
+<li>To undo what you moved: <b class="ui">Reset to Saved Layout</b>. To get a kit layout back as it first was: <b class="ui">Restore the Original</b>.</li>
+<li>The same menu swaps the two columns and puts the toolbar on the left, at the top or on the right.</li>
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="start.html"><small>Previous</small>Getting started</a><a rel="next" href="keyframes.html"><small>Next</small>Keyframes, easing and graph</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

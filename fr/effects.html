@@ -39,15 +39,24 @@
 <li>Si la forme a un contour, <b class="ui">Agit sur</b> choisit : <b class="ui">Fond et contour</b>, <b class="ui">Fond seul</b> ou <b class="ui">Contour seul</b>.</li>
 </ul>
 <p>Pour garder un réglage : <b class="ui">Animation <span aria-hidden="true">›</span> Enregistrer le préréglage…</b> Il range les effets, les clés et les expressions du calque.</p>
+<h2 id="effects-that-need-something">Effets qui demandent quelque chose <a class="anchor" href="#effects-that-need-something" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li><strong><b class="ui">Table de couleurs</b></strong> : clique sur <b class="ui">Choisir un fichier .cube…</b>, puis dose avec <b class="ui">Quantité</b>. La table est rangée dans le projet : tu peux ensuite déplacer le fichier.</li>
+<li><strong><b class="ui">Spectre du son</b></strong> et <strong><b class="ui">Onde du son</b></strong> : pose l'effet sur une forme ou un solide, puis choisis le son dans <b class="ui">Calque de son</b>. Le dessin va d'un point à l'autre, ou suit le tracé du calque.</li>
+<li><strong><b class="ui">Décalage temporel</b></strong> : pour une vidéo ou une suite d'images. Choisis dans <b class="ui">Calque de la carte</b> le calque dont les clairs et les foncés décalent le temps.</li>
+<li><strong><b class="ui">Particules</b></strong> : les grains partent de toute la surface, du contour ou du centre du calque. Un autre calque peut servir de grain.</li>
+<li><strong><b class="ui">Briser en morceaux</b></strong> : choisis la forme des morceaux et le point d'impact, puis la force et la gravité.</li>
+<li><strong><b class="ui">Déformer par les bords</b></strong> : tire les quatre coins et les huit poignées, dans la compo.</li>
+</ul>
 <h2 id="limits">Limites <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Douze effets par calque au plus.</li>
 <li>Les effets qui changent la forme passent dans un ordre fixe, quel que soit leur ordre dans la pile.</li>
 <li>Un effet qui ne marche que sur un <b class="ui">Calque d&#x27;effets</b> en crée un si besoin.</li>
-<li>Pas encore de LUT, de particules, d'éclatement ni de spectre audio.</li>
+<li><b class="ui">Briser en morceaux</b> fait 3 000 morceaux au plus, <b class="ui">Particules</b> 20 000 grains.</li>
 </ul>
 <h2 id="every-effect">Tous les effets <a class="anchor" href="#every-effect" aria-label="Lien vers cette section">#</a></h2>
-<p>La marque (0.8) signale les nouveaux. Pour les contrôles d'expression, voir <a href="controls.html#expression-controls">Contrôles</a>.</p>
+<p>La marque (0.8.1) signale les nouveaux. Pour les contrôles d'expression, voir <a href="controls.html#expression-controls">Contrôles</a>.</p>
 <h3 id="blur-sharpen">Flou et netteté <a class="anchor" href="#blur-sharpen" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
@@ -64,18 +73,20 @@
 <tr id="fx-expo"><td><b class="ui">Exposition</b></td><td>Règle l'exposition, le décalage et le gamma.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-bright"><td><b class="ui">Lumière et contraste</b></td><td>Règle la luminosité et le contraste.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-levels"><td><b class="ui">Niveaux</b></td><td>Règle le noir, le blanc et le gamma, en entrée et en sortie.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-bw"><td><b class="ui">Noir et blanc</b> (0.8)</td><td>Passe en noir et blanc, en dosant chaque famille de couleurs.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-swap"><td><b class="ui">Remplacer une couleur</b> (0.8)</td><td>Change une couleur précise en une autre.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-bw"><td><b class="ui">Noir et blanc</b></td><td>Passe en noir et blanc, en dosant chaque famille de couleurs.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-swap"><td><b class="ui">Remplacer une couleur</b></td><td>Change une couleur précise en une autre.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-lut"><td><b class="ui">Table de couleurs</b> (0.8.1)</td><td>Donne au calque les couleurs d'un fichier .cube.</td><td>formes, texte, images, calque d'effets</td></tr>
 <tr id="fx-hue"><td><b class="ui">Teinte, saturation, lumière</b></td><td>Change la teinte, la saturation et la luminosité.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-tri"><td><b class="ui">Trois couleurs</b></td><td>Une couleur pour les tons clairs, moyens et foncés.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-vib"><td><b class="ui">Vibrance</b> (0.8)</td><td>Ravive surtout les couleurs ternes.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-vib"><td><b class="ui">Vibrance</b></td><td>Ravive surtout les couleurs ternes.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 </tbody></table></div>
 <h3 id="channel">Canal <a class="anchor" href="#channel" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-mask"><td><b class="ui">Masque</b></td><td>Adoucit, élargit ou inverse le masque que porte cette forme.</td><td>formes, texte</td></tr>
 <tr id="fx-invert"><td><b class="ui">Négatif</b></td><td>Inverse les couleurs.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-luma"><td><b class="ui">Transparence selon la lumière</b> (0.8)</td><td>Rend transparents les noirs ou les blancs.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-choke"><td><b class="ui">Rétrécir ou élargir</b> (0.8.1)</td><td>Resserre ou élargit le bord du calque.</td><td>formes, texte, images, calque d'effets</td></tr>
+<tr id="fx-luma"><td><b class="ui">Transparence selon la lumière</b></td><td>Rend transparents les noirs ou les blancs.</td><td>formes, texte, images, dossiers</td></tr>
 </tbody></table></div>
 <h3 id="generate">Génération <a class="anchor" href="#generate" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -85,14 +96,16 @@
 <tr id="fx-damier"><td><b class="ui">Damier</b></td><td>Cases d'une couleur, une sur deux.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-ramp"><td><b class="ui">Dégradé</b></td><td>Dégradé entre deux couleurs, avec un angle.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-quatre"><td><b class="ui">Dégradé aux quatre coins</b></td><td>Dégradé entre quatre couleurs, une par coin.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-rramp"><td><b class="ui">Dégradé radial</b> (0.8)</td><td>Dégradé qui part d'un centre.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-rramp"><td><b class="ui">Dégradé radial</b></td><td>Dégradé qui part d'un centre.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-repeat"><td><b class="ui">Duplicateur</b></td><td>Répète le calque avec un décalage, sur une ou plusieurs rangées.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-effector"><td><b class="ui">Effecteur de copies</b></td><td>Une zone qui change les copies du Duplicateur sur son passage.</td><td>formes, texte, images</td></tr>
-<tr id="fx-bolt"><td><b class="ui">Éclair</b> (0.8)</td><td>Un éclair entre deux points, avec des branches.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-bolt"><td><b class="ui">Éclair</b></td><td>Un éclair entre deux points, avec des branches.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-grille"><td><b class="ui">Grille</b></td><td>Quadrillage.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-rays"><td><b class="ui">Rayons de lumière</b> (0.8)</td><td>Des rayons qui partent des zones claires de tout ce qui est dessous.</td><td>calque d'effets</td></tr>
-<tr id="fx-flare"><td><b class="ui">Reflet d&#x27;objectif</b> (0.8)</td><td>Un halo avec ses reflets, comme dans un objectif.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-sweep"><td><b class="ui">Reflet qui passe</b> (0.8)</td><td>Une bande de lumière à faire passer sur le calque.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-scope"><td><b class="ui">Onde du son</b> (0.8.1)</td><td>Dessine la vibration d'un son.</td><td>formes, texte, images</td></tr>
+<tr id="fx-rays"><td><b class="ui">Rayons de lumière</b></td><td>Des rayons qui partent des zones claires de tout ce qui est dessous.</td><td>calque d'effets</td></tr>
+<tr id="fx-flare"><td><b class="ui">Reflet d&#x27;objectif</b></td><td>Un halo avec ses reflets, comme dans un objectif.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-sweep"><td><b class="ui">Reflet qui passe</b></td><td>Une bande de lumière à faire passer sur le calque.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-spectrum"><td><b class="ui">Spectre du son</b> (0.8.1)</td><td>Dessine les graves et les aigus d'un son en barres, en points ou en ligne.</td><td>formes, texte, images</td></tr>
 <tr id="fx-tube"><td><b class="ui">Tube, corde, ressort</b></td><td>Habille un tracé en tube, en corde ou en ressort.</td><td>formes, texte</td></tr>
 </tbody></table></div>
 <h3 id="style">Style <a class="anchor" href="#style" aria-label="Lien vers cette section">#</a></h3>
@@ -101,12 +114,12 @@
 <tr id="fx-postcol"><td><b class="ui">Aplats de couleur</b></td><td>Réduit le nombre de tons.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-rough"><td><b class="ui">Bords rugueux</b></td><td>Bords irréguliers, animables avec Évolution.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-tile"><td><b class="ui">Carrelage</b></td><td>Répète l'image en carreaux, bords en miroir au choix.</td><td>formes, texte, images</td></tr>
-<tr id="fx-hatch"><td><b class="ui">Hachures</b> (0.8)</td><td>Remplit la forme de traits, comme au stylo.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-kaleido"><td><b class="ui">Kaléidoscope</b> (0.8)</td><td>Répète une part de l'image autour d'un centre.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-edges"><td><b class="ui">Lignes de contour</b> (0.8)</td><td>Ne garde que les contours de l'image.</td><td>calque d'effets</td></tr>
+<tr id="fx-hatch"><td><b class="ui">Hachures</b></td><td>Remplit la forme de traits, comme au stylo.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-kaleido"><td><b class="ui">Kaléidoscope</b></td><td>Répète une part de l'image autour d'un centre.</td><td>formes, texte, images, calque d'effets</td></tr>
+<tr id="fx-edges"><td><b class="ui">Lignes de contour</b></td><td>Ne garde que les contours de l'image.</td><td>calque d'effets</td></tr>
 <tr id="fx-glow"><td><b class="ui">Lueur</b></td><td>Un halo de lumière autour du calque.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-mosaic"><td><b class="ui">Pixelliser</b></td><td>Gros pixels.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-cartoon"><td><b class="ui">Rendu dessin animé</b> (0.8)</td><td>Aplats et trait noir, sur tout ce qui est dessous.</td><td>calque d'effets</td></tr>
+<tr id="fx-cartoon"><td><b class="ui">Rendu dessin animé</b></td><td>Aplats et trait noir, sur tout ce qui est dessous.</td><td>calque d'effets</td></tr>
 <tr id="fx-seuil"><td><b class="ui">Seuil</b></td><td>Noir ou blanc, rien entre les deux.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-vignette"><td><b class="ui">Vignettage</b></td><td>Assombrit les bords de l'image.</td><td>calque d'effets</td></tr>
 </tbody></table></div>
@@ -120,15 +133,16 @@
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-aberration"><td><b class="ui">Aberration chromatique</b></td><td>Décale le rouge et le bleu sur les bords.</td><td>calque d'effets</td></tr>
-<tr id="fx-bend"><td><b class="ui">Courber</b> (0.8)</td><td>Plie le calque entre deux points.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-warp"><td><b class="ui">Déformer</b> (0.8)</td><td>15 styles : arc, drapeau, poisson, torsion…</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-bend"><td><b class="ui">Courber</b></td><td>Plie le calque entre deux points.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-warp"><td><b class="ui">Déformer</b></td><td>15 styles : arc, drapeau, poisson, torsion…</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-bezier"><td><b class="ui">Déformer par les bords</b> (0.8.1)</td><td>Déforme l'image par ses quatre bords, avec des poignées.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-disp"><td><b class="ui">Déformer par une image</b></td><td>Déforme selon la lumière d'un autre calque.</td><td>formes, texte, images</td></tr>
-<tr id="fx-polar"><td><b class="ui">Enrouler en cercle</b> (0.8)</td><td>Enroule une bande en cercle, ou l'inverse.</td><td>formes, texte, images, calque d'effets</td></tr>
+<tr id="fx-polar"><td><b class="ui">Enrouler en cercle</b></td><td>Enroule une bande en cercle, ou l'inverse.</td><td>formes, texte, images, calque d'effets</td></tr>
 <tr id="fx-bulge"><td><b class="ui">Gonflement</b></td><td>Gonfle ou creuse autour d'un centre.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-mirror"><td><b class="ui">Miroir</b> (0.8)</td><td>Reflète une moitié sur l'autre.</td><td>formes, texte, images, calque d'effets</td></tr>
+<tr id="fx-mirror"><td><b class="ui">Miroir</b></td><td>Reflète une moitié sur l'autre.</td><td>formes, texte, images, calque d'effets</td></tr>
 <tr id="fx-pin"><td><b class="ui">Perspective par les coins</b></td><td>Déplace les quatre coins, en perspective.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-twirl"><td><b class="ui">Spirale</b></td><td>Enroule le calque autour d'un centre.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-transfo"><td><b class="ui">Transformer</b> (0.8)</td><td>Une deuxième transformation, avec inclinaison.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-transfo"><td><b class="ui">Transformer</b></td><td>Une deuxième transformation, avec inclinaison.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-turb"><td><b class="ui">Turbulence</b></td><td>Déforme avec un bruit qui évolue.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-wave"><td><b class="ui">Vague</b></td><td>Déforme en vagues.</td><td>formes, texte, images, dossiers</td></tr>
 </tbody></table></div>
@@ -141,25 +155,28 @@
 <h3 id="simulation">Simulation <a class="anchor" href="#simulation" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
+<tr id="fx-shatter"><td><b class="ui">Briser en morceaux</b> (0.8.1)</td><td>Casse le calque en morceaux qui volent et tombent.</td><td>formes, texte, images</td></tr>
 <tr id="fx-rope"><td><b class="ui">Gravité sur un trait</b></td><td>Un tracé qui pend et se balance comme une corde.</td><td>formes, texte</td></tr>
+<tr id="fx-particles"><td><b class="ui">Particules</b> (0.8.1)</td><td>Fait partir des grains du calque : neige, étincelles, confettis.</td><td>formes, texte, images</td></tr>
 </tbody></table></div>
 <h3 id="time">Temps <a class="anchor" href="#time" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-poster"><td><b class="ui">Cadence réduite</b></td><td>Saccade l'animation à la cadence choisie.</td><td>formes, texte, images, calque d'effets</td></tr>
 <tr id="fx-turn"><td><b class="ui">Dessin au curseur</b></td><td>Fait défiler une animation avec un curseur, dans les deux sens.</td><td>formes, texte</td></tr>
+<tr id="fx-shift"><td><b class="ui">Décalage temporel</b> (0.8.1)</td><td>Décale le temps d'une vidéo selon les clairs et les foncés d'un autre calque.</td><td>images</td></tr>
 <tr id="fx-echo"><td><b class="ui">Traînée</b></td><td>Laisse des copies du mouvement derrière le calque.</td><td>formes, texte, images</td></tr>
 </tbody></table></div>
 <h3 id="transition">Transition <a class="anchor" href="#transition" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
-<tr id="fx-blocks"><td><b class="ui">Fondu en pavés</b> (0.8)</td><td>Efface carreau par carreau, au hasard.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-blocks"><td><b class="ui">Fondu en pavés</b></td><td>Efface carreau par carreau, au hasard.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-stores"><td><b class="ui">Lamelles</b></td><td>Efface en bandes.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-wipe"><td><b class="ui">Volet droit</b></td><td>Efface le calque selon une ligne droite.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-cards"><td><b class="ui">Volet en cartes</b> (0.8)</td><td>Découpe l'image en cartes qui se retournent.</td><td>images</td></tr>
+<tr id="fx-cards"><td><b class="ui">Volet en cartes</b></td><td>Découpe l'image en cartes qui se retournent.</td><td>images</td></tr>
 <tr id="fx-radial"><td><b class="ui">Volet en éventail</b></td><td>Efface le calque comme l'aiguille d'une horloge.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-iris"><td><b class="ui">Volet en iris</b> (0.8)</td><td>Efface en rond, en polygone ou en étoile.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-gwipe"><td><b class="ui">Volet selon un dégradé</b> (0.8)</td><td>Efface selon les clairs et les foncés d'un calque.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-iris"><td><b class="ui">Volet en iris</b></td><td>Efface en rond, en polygone ou en étoile.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-gwipe"><td><b class="ui">Volet selon un dégradé</b></td><td>Efface selon les clairs et les foncés d'un calque.</td><td>formes, texte, images, dossiers</td></tr>
 </tbody></table></div>
 <h3 id="keying">Masquage par transparence <a class="anchor" href="#keying" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -185,8 +202,8 @@
 </tbody></table></div>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="folders-comps.html"><small>Précédent</small>Dossiers et compos</a><a rel="next" href="expressions-scripts.html"><small>Suivant</small>Expressions et scripts</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#effects-that-need-something">Effets qui demandent quelque chose</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

@@ -39,6 +39,8 @@
 <li>Double-click it, or use <b class="ui">Open on its own</b>, to see it alone.</li>
 <li><b class="ui">Put into</b> and <b class="ui">Take out of the folder</b> move a layer. You can also drag it in the list.</li>
 <li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> ungroups the folder.</li>
+<li>Click the colored dot to the left of its name to change its color, as for a layer.</li>
+<li>Unfolded, a folder shows its layers first. To see its position, scale and the rest: right-click, <b class="ui">Show Its Transform</b>, or <kbd>Cmd</kbd> and click the triangle.</li>
 </ul>
 <h2 id="a-comp-inside-a-comp">A comp inside a comp <a class="anchor" href="#a-comp-inside-a-comp" aria-label="Link to this section">#</a></h2>
 <figure><a class="shot" href="img/comps.png"><img src="img/comps.png" width="1800" height="1020" alt="The Badge comp placed three times in Film; one is unfolded in the timeline" loading="lazy"></a><figcaption>“Badge” placed three times, at three moments. One of the three is unfolded.</figcaption></figure>
@@ -49,7 +51,20 @@
 <li>To go back: <b class="ui">Composition <span aria-hidden="true">›</span> Back to the parent comp</b>.</li>
 </ol>
 <p>A change made inside a placed comp changes the original, and so every copy. One <kbd>Cmd</kbd>+<kbd>Z</kbd> undoes it.</p>
-<p>When unfolded, a comp shifted in time shows a second playhead, in orange: that is its own time.</p>
+<p>When unfolded, its bars and keyframes show at the moment you see them in your comp. If you changed its speed or remapped its time, they keep their own time: a second playhead, in orange, shows it.</p>
+<h3 id="as-one-image">As one image <a class="anchor" href="#as-one-image" aria-label="Link to this section">#</a></h3>
+<p>The <b class="ui">As One Image</b> box, in <b class="ui">Properties</b>, first puts all the content together, then applies opacity, blur and mode to the whole picture. At 50%, overlapping layers no longer show through each other.</p>
+<ul>
+<li>It is ticked from the start for a placed comp. For a folder, tick it yourself.</li>
+<li>The <b class="ui">Blur</b>, <b class="ui">Motion Streak</b>, <b class="ui">Pixelate</b>, <b class="ui">Sharpen</b> and <b class="ui">Chromatic Aberration</b> effects then act on the whole picture. The others apply layer by layer.</li>
+</ul>
+<p class="note">These effects need Blender 5.3, and so does seeing the result in the view. In Blender 5.2, the opacity of a block is only right in the render.</p>
+<h3 id="through-its-camera">Through its camera <a class="anchor" href="#through-its-camera" aria-label="Link to this section">#</a></h3>
+<p>The <b class="ui">Through Its Camera</b> box, in <b class="ui">Properties</b>, shows the placed comp as its own camera films it, with its lights and 3D objects. It is a flat picture, like an After Effects precomp.</p>
+<ul>
+<li>It turns on by itself if the comp's camera moves or looks at an angle, or if the comp has lights or 3D objects. A message tells you.</li>
+<li>When off, the comp's layers mix with the ones here, under the camera here.</li>
+</ul>
 <h3 id="precompose">Precompose <a class="anchor" href="#precompose" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> puts the layers in a folder.</li>
@@ -58,17 +73,17 @@
 </ul>
 <h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>The opacity and effects of a folder or a comp apply layer by layer. At 50%, overlapping layers show through each other.</li>
-<li>The camera, lights and background color of the original comp are not carried over.</li>
-<li>Pencil drawings and folder shadows are not cropped to the frame.</li>
+<li>Without the <b class="ui">As One Image</b> box, opacity and effects apply layer by layer: overlapping layers show through each other.</li>
+<li>The background color of the original comp is not carried over.</li>
+<li>A comp shown <b class="ui">Through Its Camera</b> cannot be used as a matte.</li>
 <li>Only comps can be placed, not Blender's 3D scenes.</li>
 <li>A comp cannot contain itself.</li>
-<li>Beyond 32 comps in <b class="ui">Project</b>, use the <kbd>+</kbd> button: the rest cannot be dragged.</li>
+<li>Beyond 256 comps in <b class="ui">Project</b>, use the <kbd>+</kbd> button: the rest cannot be dragged.</li>
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="mattes-blending.html"><small>Previous</small>Masks, mattes, blending</a><a rel="next" href="effects.html"><small>Next</small>Effects</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-one">Which one?</a></li><li><a href="#folders">Folders</a></li><li><a href="#a-comp-inside-a-comp">A comp inside a comp</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

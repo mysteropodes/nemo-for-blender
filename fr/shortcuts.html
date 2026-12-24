@@ -25,13 +25,15 @@
 <main id="main">
 <h1>Raccourcis</h1>
 <p class="lead">Tous les raccourcis clavier de Nemo Kit, par sujet.</p>
-<p class="note">Sur Windows et Linux, lis Ctrl à la place de Cmd. Mets la souris sur la compo ou sur la timeline : la touche va au volet qui est dessous.</p>
-<p>Dans la timeline, <kbd>Maj</kbd>+<kbd>/</kbd> montre ces touches à l'écran. <kbd>Ctrl</kbd>+<kbd>Espace</kbd> cherche une commande par son nom.</p>
+<p class="note">Sur Windows et Linux, lis Ctrl à la place de Cmd. Une touche va au volet qui est sous la souris : mets-la sur la compo ou sur la timeline. Les raccourcis marchent aussi depuis <b class="ui">Projet</b>, <b class="ui">Propriétés</b> et <b class="ui">Effets</b>.</p>
+<p>Dans la timeline, <kbd>F1</kbd> montre ces touches à l'écran. Les menus les affichent aussi. <kbd>Ctrl</kbd>+<kbd>Espace</kbd> cherche une commande par son nom.</p>
+<p>Sur un clavier français, c'est le signe tapé qui compte, pour <kbd>/</kbd>, <kbd>.</kbd>, <kbd>&#x27;</kbd>, <kbd>[</kbd> et <kbd>]</kbd>.</p>
 <h2 id="tools">Outils <a class="anchor" href="#tools" aria-label="Lien vers cette section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Outil</th></tr></thead><tbody>
 <tr><td><kbd>V</kbd></td><td>Sélection</td></tr>
 <tr><td><kbd>H</kbd></td><td>Main, puis tourner la vue</td></tr>
+<tr><td><kbd>Espace</kbd> tenue</td><td>Main, le temps de glisser</td></tr>
 <tr><td><kbd>Z</kbd></td><td>Zoom</td></tr>
 <tr><td><kbd>W</kbd></td><td>Rotation</td></tr>
 <tr><td><kbd>Y</kbd></td><td>Point d'ancrage</td></tr>
@@ -60,6 +62,8 @@
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
 <tr><td><kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd> (ou <kbd>S</kbd>, <kbd>R</kbd>, <kbd>T</kbd>)</td><td>Pose une clé</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>A</kbd></td><td>Pose une clé de point d'ancrage</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd></td><td>Choisit toutes les clés visibles</td></tr>
 <tr><td><kbd>F9</kbd></td><td><b class="ui">Lissage de vitesse</b></td></tr>
 <tr><td><kbd>Maj</kbd>+<kbd>F9</kbd></td><td><b class="ui">Lissage à l&#x27;approche</b></td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>F9</kbd></td><td><b class="ui">Lissage à l&#x27;éloignement</b></td></tr>
@@ -72,6 +76,7 @@
 <h2 id="time">Temps <a class="anchor" href="#time" aria-label="Lien vers cette section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td><kbd>Espace</kbd></td><td>Lecture ou arrêt</td></tr>
 <tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Clé, bord ou marqueur voisin</td></tr>
 <tr><td><kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd></td><td>Une image, dix avec <kbd>Maj</kbd></td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>←</kbd> / <kbd>Cmd</kbd>+<kbd>→</kbd></td><td>Une image, dix avec <kbd>Maj</kbd></td></tr>
@@ -80,8 +85,12 @@
 <tr><td><kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>J</kbd></td><td>Aller à un moment. Tape 210 pour 2 secondes 10 images, +15 pour avancer de 15</td></tr>
 <tr><td><kbd>B</kbd> / <kbd>N</kbd></td><td>Début ou fin de la zone de travail</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd></td><td>Zone de travail sur les calques</td></tr>
+<tr><td><kbd>Maj</kbd>+<kbd>Début</kbd> / <kbd>Maj</kbd>+<kbd>Fin</kbd></td><td>Aller au début ou à la fin de la zone de travail</td></tr>
+<tr><td><kbd>;</kbd></td><td>Zoom sur la tête de lecture, puis toute la compo</td></tr>
 <tr><td><kbd>=</kbd> / <kbd>-</kbd></td><td>Zoom dans le temps</td></tr>
 <tr><td><kbd>Pavé num.</kbd>+<kbd>*</kbd></td><td>Marqueur</td></tr>
+<tr><td><kbd>Maj</kbd>+<kbd>0</kbd> à <kbd>Maj</kbd>+<kbd>9</kbd></td><td>Pose un marqueur numéroté</td></tr>
+<tr><td><kbd>0</kbd> à <kbd>9</kbd></td><td>Va à ce marqueur</td></tr>
 <tr><td><kbd>Pavé num.</kbd>+<kbd>0</kbd></td><td>Aperçu</td></tr>
 </tbody></table></div>
 <h2 id="layers">Calques <a class="anchor" href="#layers" aria-label="Lien vers cette section">#</a></h2>
@@ -104,6 +113,7 @@
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td><td>Inverser le temps</td></tr>
 <tr><td><kbd>X</kbd></td><td>Amène le calque choisi à l'écran</td></tr>
 <tr><td><kbd>F2</kbd></td><td>Tout désélectionner</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>F</kbd></td><td>Chercher dans la timeline</td></tr>
 </tbody></table></div>
 <h2 id="create">Créer <a class="anchor" href="#create" aria-label="Lien vers cette section">#</a></h2>
 <div class="table"><table class="c2">
@@ -121,7 +131,13 @@
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
 <tr><td><kbd>,</kbd> / <kbd>.</kbd></td><td>Zoom</td></tr>
+<tr><td><kbd>/</kbd></td><td>Zoom à 100 %</td></tr>
 <tr><td><kbd>Maj</kbd>+<kbd>/</kbd></td><td>Adapter à la fenêtre</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>/</kbd></td><td>Adapter, sans dépasser 100 %</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>J</kbd></td><td>Résolution pleine</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>J</kbd></td><td>Demi-résolution</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>J</kbd></td><td>Quart de résolution</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>1</kbd> <kbd>Alt</kbd>+<kbd>2</kbd> <kbd>Alt</kbd>+<kbd>3</kbd> <kbd>Alt</kbd>+<kbd>4</kbd></td><td>Couche rouge, verte, bleue, alpha. Encore : toutes</td></tr>
 <tr><td>Flèches</td><td>Déplace d'un pixel, de dix avec <kbd>Maj</kbd></td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Début</kbd></td><td>Centre dans la vue</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Début</kbd></td><td>Centre le point d'ancrage</td></tr>
@@ -130,6 +146,8 @@
 <tr><td><kbd>Cmd</kbd>+<kbd>&#x27;</kbd></td><td>Grille</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>R</kbd></td><td>Règles</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>;</kbd></td><td>Repères</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>;</kbd></td><td>Aimant</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>Compos voisines : celle qui contient, celles qui sont dedans</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>H</kbd></td><td>Tracés et poignées</td></tr>
 <tr><td><kbd>Maj</kbd>+<kbd>F5</kbd>, puis <kbd>F5</kbd></td><td>Prend un instantané, puis le montre</td></tr>
 </tbody></table></div>
@@ -149,9 +167,12 @@
 <tr><td><kbd>Cmd</kbd>+<kbd>6</kbd></td><td><b class="ui">Texte</b></td></tr>
 <tr><td><kbd>F4</kbd></td><td>Interrupteurs ou modes</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>E</kbd></td><td>Dernier effet</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>E</kbd></td><td>Enlever tous les effets</td></tr>
+<tr><td>Touche au-dessus de <kbd>Tab</kbd></td><td>Agrandir le volet sous la souris</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td>Enregistrer l'image</td></tr>
 <tr><td><kbd>Ctrl</kbd>+<kbd>Cmd</kbd>+<kbd>M</kbd></td><td>Ajouter à la file de rendu, <kbd>Ctrl</kbd>+<kbd>M</kbd> sur Windows et Linux</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd></td><td>Montrer la file de rendu</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd></td><td>Enregistrer une copie numérotée</td></tr>
 </tbody></table></div>
 <h2 id="2d-animation">Animation 2D <a class="anchor" href="#2d-animation" aria-label="Lien vers cette section">#</a></h2>
 <p>Voir <a href="2d-animation.html#keys">les touches de l'animation 2D</a>.</p>
@@ -159,6 +180,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#tools">Outils</a></li><li><a href="#show-properties">Afficher les propriétés</a></li><li><a href="#keyframes">Clés</a></li><li><a href="#time">Temps</a></li><li><a href="#layers">Calques</a></li><li><a href="#create">Créer</a></li><li><a href="#in-the-comp">Dans la compo</a></li><li><a href="#copy">Copier</a></li><li><a href="#panels-effects-and-rendering">Volets, effets et rendu</a></li><li><a href="#2d-animation">Animation 2D</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

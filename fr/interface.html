@@ -34,10 +34,22 @@
 <li><strong>À droite.</strong> <b class="ui">Propriétés</b> suit le calque choisi : position, échelle, fond, contour, alignement, texte. Les autres onglets sont <b class="ui">Outils</b>, <b class="ui">Shapper</b>, <b class="ui">Suivi</b>, <b class="ui">Rendu</b>, <b class="ui">Boutons</b>, <b class="ui">Scripts</b> et <b class="ui">Texte</b>.</li>
 </ul>
 <p>Dans un champ, glisse pour changer la valeur ou clique pour la taper.</p>
+<h3 id="several-layers-at-once">Plusieurs calques à la fois <a class="anchor" href="#several-layers-at-once" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis plusieurs calques : <b class="ui">Propriétés</b> annonce leur nombre et agit sur tous.</p>
+<ul>
+<li>Glisse dans un champ : chaque calque garde son écart avec les autres.</li>
+<li>Tape une valeur : tous prennent la même.</li>
+<li>Cela vaut aussi pour le fond, le contour et les coins, et pour la police, la taille et l'alignement des textes.</li>
+</ul>
+<p>Dans la timeline aussi, une valeur changée change tous les calques choisis.</p>
 <h2 id="the-composition">La composition <a class="anchor" href="#the-composition" aria-label="Lien vers cette section">#</a></h2>
 <ul>
-<li>Zoom : molette ou deux doigts, <kbd>,</kbd> et <kbd>.</kbd>, ou <kbd>Maj</kbd>+<kbd>/</kbd> pour tout voir.</li>
-<li>Se déplacer : bouton du milieu, ou l'outil main (<kbd>H</kbd>).</li>
+<li>Zoom : molette, deux doigts, ou <kbd>,</kbd> et <kbd>.</kbd>. <kbd>Maj</kbd>+<kbd>/</kbd> montre toute la compo, <kbd>/</kbd> revient à 100 %.</li>
+<li>Loupe (<kbd>Z</kbd>) : clique pour avancer, <kbd>Alt</kbd> et clic pour reculer, ou glisse pour encadrer la zone à voir de près.</li>
+<li>Se déplacer : tiens <kbd>Espace</kbd> et glisse. Le bouton du milieu et l'outil main (<kbd>H</kbd>) font pareil.</li>
+<li>Choisir : glisse dans le vide pour entourer des calques. <kbd>Maj</kbd> en ajoute.</li>
+<li>Tourner un calque : pose la souris juste à l'extérieur d'un coin du cadre. Une flèche courbe apparaît, tire. Le calque tourne autour de son point d'ancrage, <kbd>Maj</kbd> avance de 45 en 45 degrés.</li>
+<li>Clic droit sur un calque pour son menu, dans le vide pour en créer un.</li>
 <li>Tourner la vue sans toucher au rendu : <kbd>Alt</kbd> en glissant. Demande Blender 5.3.</li>
 <li>L'aimant en haut à droite accroche les calques aux autres, à la compo et aux repères. Tiens <kbd>Cmd</kbd> pendant le geste pour faire l'inverse.</li>
 <li>Règles : <kbd>Cmd</kbd>+<kbd>R</kbd>. Tire un repère depuis une règle, et ramène-le sur la règle pour l'enlever.</li>
@@ -53,27 +65,70 @@
 <li><strong><b class="ui">Mode</b>, <b class="ui">Cache</b>, <b class="ui">Parent et lien</b>.</strong> Voir <a href="mattes-blending.html">Masques, caches et modes de fusion</a> et <a href="controls.html#parenting">Parents</a>.</li>
 </ul>
 <p>Clic droit sur les titres des colonnes pour en montrer d'autres : <b class="ui">Entrée</b>, <b class="ui">Sortie</b>, <b class="ui">Durée</b>, <b class="ui">Étirement</b>. <kbd>F4</kbd> alterne entre interrupteurs et modes.</p>
+<ul>
+<li><strong>Largeur.</strong> Tire le bord d'une colonne. Un double-clic sur ce bord l'ajuste au contenu.</li>
+<li><strong>Ordre.</strong> Tire le titre d'une colonne pour la changer de place.</li>
+<li><strong>Retour.</strong> Clic droit sur un titre : <b class="ui">Ajuster toutes les largeurs</b> ou <b class="ui">Colonnes d&#x27;origine</b>.</li>
+</ul>
+<h3 id="rename-a-layer">Renommer un calque <a class="anchor" href="#rename-a-layer" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis-le et fais <kbd>Entrée</kbd> : le nom s'écrit sur sa ligne. <kbd>Entrée</kbd> ou un clic ailleurs le valide, <kbd>Échap</kbd> annule. Les expressions qui citent ce nom suivent.</p>
 <h3 id="gestures-on-the-bars">Les gestes sur les barres <a class="anchor" href="#gestures-on-the-bars" aria-label="Lien vers cette section">#</a></h3>
 <ul>
 <li>Glisse une barre pour la déplacer, son bord pour changer l'entrée ou la sortie.</li>
-<li>Glisse une clé pour la déplacer. Ajoute <kbd>Maj</kbd> pour l'aimanter, <kbd>Alt</kbd> pour étirer les clés choisies.</li>
+<li>Sur une vidéo ou un son coupé, tire la partie pâle qui dépasse de la barre : le contenu glisse, l'entrée et la sortie ne bougent pas. L'outil <kbd>Y</kbd> fait pareil en tirant la barre. Les compos posées ne le font pas encore.</li>
+<li>Glisse une clé pour la déplacer. Ajoute <kbd>Maj</kbd> pour l'aimanter, <kbd>Alt</kbd> pour <a href="keyframes.html#stretch-keyframes">étirer les clés choisies</a>.</li>
+<li>Double-clique sur une clé pour taper sa valeur.</li>
+<li>Tiens <kbd>Maj</kbd> en tirant la tête de lecture : elle s'accroche aux clés, aux bords des calques et aux marqueurs.</li>
 <li>Double-clique sur une barre pour ouvrir le dossier, la compo ou le texte.</li>
 <li>Molette pour monter et descendre dans les calques. <kbd>Alt</kbd> ou <kbd>Cmd</kbd> et molette pour zoomer dans le temps.</li>
-<li>Double-clique dans la bande des marqueurs pour en ajouter un ou le nommer. <kbd>Cmd</kbd> et clic pour le retirer.</li>
 <li>Double-clique sur la zone de travail pour reprendre toute la compo.</li>
 </ul>
-<p>Le point d'interrogation de la timeline ouvre la liste des touches et des gestes.</p>
-<h2 id="arrange-the-panels">Ranger les volets <a class="anchor" href="#arrange-the-panels" aria-label="Lien vers cette section">#</a></h2>
+<h3 id="markers">Marqueurs <a class="anchor" href="#markers" aria-label="Lien vers cette section">#</a></h3>
 <ul>
-<li>Tire un volet par ses quatre points pour le déplacer.</li>
-<li>Pour le mettre dans sa propre fenêtre : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Détacher dans une fenêtre</b>.</li>
-<li>Pour garder ton rangement : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition <span aria-hidden="true">›</span> Enregistrer la disposition…</b></li>
-<li>Pour repartir de zéro : <b class="ui">Réinitialiser la disposition</b>.</li>
+<li>Double-clique dans la bande des marqueurs pour en ajouter un ou le nommer. <kbd>Cmd</kbd> et clic pour le retirer.</li>
+<li><kbd>Maj</kbd> et un chiffre, de 0 à 9, pose un marqueur numéroté à la tête de lecture. Le chiffre seul y retourne.</li>
+<li>Si la souris est sur la compo, <kbd>1</kbd>, <kbd>2</kbd> et <kbd>3</kbd> restent les outils de caméra.</li>
+</ul>
+<p>Le point d'interrogation de la timeline, ou <kbd>F1</kbd>, ouvre la liste des touches et des gestes.</p>
+<!-- APERCU-DEBUT -->
+<h2 id="preview-in-memory">Aperçu en mémoire <a class="anchor" href="#preview-in-memory" aria-label="Lien vers cette section">#</a></h2>
+<p class="note">À l'essai : cette option est éteinte au départ et peut encore changer.</p>
+<p>Le kit garde en mémoire les images déjà calculées, puis les relit avec le son.</p>
+<ol>
+<li>Coche <b class="ui">Aperçu en mémoire</b>, dans le menu <b class="ui">Affichage</b>, dans la petite flèche à côté du bouton de lecture, ou dans les préférences de Nemo Kit.</li>
+<li>Règle la zone de travail avec <kbd>B</kbd> et <kbd>N</kbd>.</li>
+<li>Ne touche à rien un moment : une barre verte avance dans la règle. Elle marque les images prêtes.</li>
+<li>Lance la lecture.</li>
+</ol>
+<ul>
+<li><b class="ui">Mémoire de l&#x27;aperçu (Mo)</b> fixe la place à prendre. Si la zone de travail n'y tient pas, seule une partie est gardée.</li>
+<li><b class="ui">Vider l&#x27;aperçu</b> rend cette place.</li>
+<li>Il marche aussi en animation 2D. Change une clé : seules les images concernées se recalculent.</li>
+<li>Il se met de côté quand la vue est tournée, avec l'exposition, le damier ou une seule couche, et pour une compo posée <b class="ui">Par sa caméra</b>.</li>
+</ul>
+<!-- APERCU-FIN -->
+<h2 id="arrange-the-panels">Ranger les volets <a class="anchor" href="#arrange-the-panels" aria-label="Lien vers cette section">#</a></h2>
+<h3 id="move-a-panel">Déplacer un volet <a class="anchor" href="#move-a-panel" aria-label="Lien vers cette section">#</a></h3>
+<ul>
+<li>Tire un volet par les points de son titre, ou par son onglet. Tire le bas de la bande d'onglets pour prendre tout le groupe.</li>
+<li>La compo et la timeline se tirent par le vide de leur en-tête.</li>
+<li>Une zone bleue montre où il va : un bord le pose à côté, le milieu le range en onglet. Lâché sur la compo ou hors de la fenêtre, il a sa propre fenêtre. <kbd>Échap</kbd> annule.</li>
+<li>Le menu <b class="ui">Fenêtre</b> liste tous les volets : une coche marque ceux qui sont ouverts. <b class="ui">Fenêtre <span aria-hidden="true">›</span> Détacher dans une fenêtre</b> en sort un.</li>
+<li>Double-clique sur un onglet ou un titre pour agrandir le volet, encore une fois pour revenir. La touche au-dessus de Tab fait pareil sous la souris.</li>
+</ul>
+<h3 id="layouts">Dispositions <a class="anchor" href="#layouts" aria-label="Lien vers cette section">#</a></h3>
+<p>Une disposition retient la place des volets. Elle vaut pour tous tes projets.</p>
+<ul>
+<li>Leurs noms sont en haut à droite de la fenêtre : un clic en change. Elles sont aussi dans <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition</b>.</li>
+<li>Le kit en donne cinq : <b class="ui">Standard</b>, <b class="ui">Animation</b>, <b class="ui">Texte</b>, <b class="ui">Dessin 2D</b> et <b class="ui">Petit écran</b>.</li>
+<li>Pour garder la tienne : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition <span aria-hidden="true">›</span> Enregistrer sous…</b> Pour la mettre à jour : <b class="ui">Enregistrer les changements</b>.</li>
+<li>Pour annuler ce que tu as déplacé : <b class="ui">Revenir à la disposition enregistrée</b>. Pour retrouver une disposition du kit comme au premier jour : <b class="ui">Remettre celle d&#x27;origine</b>.</li>
+<li>Le même menu échange les deux colonnes et met la barre d'outils à gauche, en haut ou à droite.</li>
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="start.html"><small>Précédent</small>Démarrer</a><a rel="next" href="keyframes.html"><small>Suivant</small>Clés, easing et graphe</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

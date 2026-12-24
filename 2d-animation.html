@@ -60,10 +60,23 @@
 <ul>
 <li>If you change a key drawing, the in-betweens are redone.</li>
 <li>If you draw on an in-between, it becomes a keyframe.</li>
-<li><b class="ui">Stroke pairs…</b> shows which stroke becomes which. Fix them by hand if needed.</li>
+<li><b class="ui">Stroke pairs…</b> shows which stroke becomes which, and lets you <a href="#fix-the-pairs">fix them</a>.</li>
 <li><kbd>Shift</kbd>+<kbd>F3</kbd> shows the curve of each in-between span under the cells.</li>
 </ul>
 <p class="note">Two identical legs or arms that cross may swap. Link them in <b class="ui">Stroke pairs…</b>, or add a key drawing at the crossing. A character turning from profile remains hard.</p>
+<h3 id="fix-the-pairs">Fix the pairs <a class="anchor" href="#fix-the-pairs" aria-label="Link to this section">#</a></h3>
+<p>Move between two drawings and click <b class="ui">Stroke pairs…</b> Three frames open: the start, the end and the result.</p>
+<ol>
+<li>Drag from a stroke in the start frame to the one it should become.</li>
+<li>To link several, frame them on one side, then frame the ones on the other side.</li>
+<li><b class="ui">Check next</b> (<kbd>Tab</kbd>) goes to the next stroke the kit is unsure about.</li>
+<li><kbd>Enter</kbd> keeps your corrections, <kbd>Esc</kbd> drops them.</li>
+</ol>
+<ul>
+<li>Select a stroke, then <b class="ui">Leave alone</b> (<kbd>X</kbd>) so that it becomes nothing, <b class="ui">Reverse direction</b> (<kbd>R</kbd>) if it flips over, or <b class="ui">Automatic</b> (<kbd>A</kbd>) to forget your correction.</li>
+<li>With a stroke selected, two handles appear in the result. Drag one to bend its path. A double-click gives it back its original path.</li>
+<li><kbd>←</kbd> and <kbd>→</kbd> go to the previous and next interval.</li>
+</ul>
 <h2 id="paint-bucket">Paint bucket <a class="anchor" href="#paint-bucket" aria-label="Link to this section">#</a></h2>
 <p>Pick the bucket in the toolbar, then click inside an area.</p>
 <ul>
@@ -87,6 +100,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>
