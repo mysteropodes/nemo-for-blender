@@ -21,7 +21,7 @@ pan = lambda: G("NLA_EDITOR", "UI")
 def place(n, dx=110, genre="ROW"):
     r = pan(); q = Z_.box(r, genre, by(n).key if genre == "ROW" else n); return r.x + q[0] + dx, r.y + (q[1] + q[3]) / 2
 def clic(n, **k): return lambda: (lambda x, y: [lambda: ev(x - 3, y), lambda: ev(x, y), rien, lambda: ev(x, y, "LEFTMOUSE", "PRESS", **k), lambda: ev(x, y, "LEFTMOUSE", "RELEASE", **k), rien, rien])(*place(n))
-def deux(n): return lambda: (lambda x, y: [lambda: ev(x - 3, y), lambda: ev(x, y), rien, *[(lambda v=v: ev(x, y, "LEFTMOUSE", v)) for v in ("PRESS", "RELEASE", "PRESS", "RELEASE")], rien, rien])(*place(n))
+def deux(n): return lambda: (lambda x, y: [lambda: ev(x - 3, y), lambda: ev(x, y), rien, lambda: [ev(x, y, "LEFTMOUSE", v) for v in ("PRESS", "RELEASE", "PRESS", "RELEASE")], rien, rien])(*place(n))
 def zone(genre, k, bouton="LEFTMOUSE"): return lambda: (lambda x, y: [lambda: ev(x - 2, y), lambda: ev(x, y), rien, lambda: ev(x, y, bouton, "PRESS"), lambda: ev(x, y, bouton, "RELEASE"), rien, rien, rien])(*(lambda r, q: (r.x + (q[0] + q[2]) / 2, r.y + (q[1] + q[3]) / 2))(pan(), Z_.box(pan(), genre, k)))
 def tire(n, ou):
     def f():

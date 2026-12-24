@@ -1,7 +1,7 @@
 """Le panneau Projet : dossiers, étiquettes, tri, recherche, à quoi sert chaque élément, rangement automatique, fichiers déplacés, projet rassemblé"""
 import os, sys, shutil; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, projet_lu as P, projet_range as R, projet_liens as L_, projet_ligne as V, tl_data
-C, A = bpy.context, bpy.ops.nemo_kit; D = os.path.join(OUT, "projet"); shutil.rmtree(D, ignore_errors=True); os.makedirs(D + "/a/photos"); os.makedirs(D + "/b")
+C, A, N_ = bpy.context, bpy.ops.nemo_kit, os.path.normpath; D = os.path.join(OUT, "projet"); shutil.rmtree(D, ignore_errors=True); os.makedirs(D + "/a/photos"); os.makedirs(D + "/b")
 def png(p, c):
     i = bpy.data.images.new("t", 64, 36); i.pixels = list(c) * (64 * 36); i.filepath_raw = p; i.file_format = "PNG"; i.save(); bpy.data.images.remove(i)
 for n, c in (("plan 2.png", (1, 0, 0, 1)), ("plan 10.png", (0, 1, 0, 1)), ("jamais.png", (0, 0, 1, 1))): png(D + "/a/photos/" + n, c)
@@ -45,12 +45,12 @@ ok("tout reclassé et numéroté, sans doublon ni dossier vide", h["voix.wav"] =
 R.arrivals(""); png(D + "/b/neuf.png", (1, 1, 1, 1)); A.import_footage(filepath=D + "/b/neuf.png", alone=True); R.arrivals(""); ok("ce qui arrive se range tout seul", by("neuf.png").home == by("plan 2.png").home); A.project_tidy("EXEC_DEFAULT", how="DISK", loose=False); ok("comme sur le disque", {"photos", "b", "a"} <= {d["nom"] for d in P.folders()}, [d["nom"] for d in P.folders()])
 # fichiers déplacés
 bpy.ops.wm.save_mainfile(); os.rename(D + "/a/photos", D + "/b/photos"); os.rename(D + "/a/voix.wav", D + "/b/voix.wav"); _u, lost = frais(); ok("introuvables vus", len(lost) == 4, lost); ok("chercher « introuvable »", len(noms(text="introuvable")) == 4)
-A.project_find("EXEC_DEFAULT", directory=D + "/b"); _u, lost = frais(); o2 = next(o for o in H.objects if o.name.startswith("plan 2")); ok("tous retrouvés d'un coup", not lost and by("plan 2.png").path == D + "/b/photos/plan 2.png" and by("plan 2.png").home, (lost, by("plan 2.png").path)); s = next(q for q in H.sequence_editor.strips_all if q.type == "SOUND"); ok("le son relu au nouvel endroit", bpy.path.abspath(s.sound.filepath) == D + "/b/voix.wav", s.sound.filepath)
+A.project_find("EXEC_DEFAULT", directory=D + "/b"); _u, lost = frais(); o2 = next(o for o in H.objects if o.name.startswith("plan 2")); ok("tous retrouvés d'un coup", not lost and by("plan 2.png").path == N_(D + "/b/photos/plan 2.png") and by("plan 2.png").home, (lost, by("plan 2.png").path)); s = next(q for q in H.sequence_editor.strips_all if q.type == "SOUND"); ok("le son relu au nouvel endroit", N_(bpy.path.abspath(s.sound.filepath)) == N_(D + "/b/voix.wav"), s.sound.filepath)
 # remplacer
 V.chosen[:] = [by("plan 2.png").key]; A.project_replace("EXEC_DEFAULT", filepath=D + "/b/neuf.png"); u, _l = frais(); ok("remplacé partout", ("Film", o2.name) in u[by("neuf.png").key], u[by("neuf.png").key])
 # rassembler
 bpy.ops.wm.save_mainfile(); avant = {x.name: x.path for x in P.media()}; os.makedirs(D + "/don"); A.project_collect("EXEC_DEFAULT", directory=D + "/don"); T_ = D + "/don/essai (rassemblé)"; faits = sorted(f for _b, _d, F_ in os.walk(T_) for f in F_)
-ok("copie complète, sans les inutilisés", faits == ["essai.blend", "neuf.png", "plan 10.png", "voix.wav"], faits); ok("le projet ouvert n'a pas bougé", {x.name: x.path for x in P.media()} == avant and bpy.data.filepath == F)
+ok("copie complète, sans les inutilisés", faits == ["essai.blend", "neuf.png", "plan 10.png", "voix.wav"], faits); ok("le projet ouvert n'a pas bougé", {x.name: x.path for x in P.media()} == avant and N_(bpy.data.filepath) == N_(F))
 os.rename(D + "/b", D + "/ailleurs"); os.rename(T_, D + "/chez un ami"); bpy.ops.wm.open_mainfile(filepath=D + "/chez un ami/essai.blend"); _u, lost = frais(); seuls = [k for k in lost if "plan 2" not in k and "jamais" not in k]; H = bpy.data.scenes["Film"]
-ok("ouverte ailleurs, tout se lit", not seuls and by("neuf.png").path.startswith(D + "/chez un ami/Médias/") and any(q.type == "SOUND" and os.path.exists(bpy.path.abspath(q.sound.filepath)) for q in H.sequence_editor.strips_all), (lost, by("neuf.png").path))
+ok("ouverte ailleurs, tout se lit", not seuls and by("neuf.png").path.startswith(N_(D + "/chez un ami/Médias/")) and any(q.type == "SOUND" and os.path.exists(bpy.path.abspath(q.sound.filepath)) for q in H.sequence_editor.strips_all), (lost, by("neuf.png").path))
 print("FIN")

@@ -162,8 +162,8 @@ class AK_PT_planche(bpy.types.Panel):
 def under(context, event):
     """La carte sous la souris : Blender ne dit pas où sont ses vignettes, mais il dit où est le volet, et la planche en est la fin"""
     r, unit = context.region, 20 * context.preferences.system.ui_scale
-    P = next((q for q in peek.panels(r) if q[0].startswith("AK_PT_planche") and not q[6]), None) if r and r.type == "UI" else None
-    if P is None or not _state["rows"]:
+    P = peek.panel(r, "AK_PT_planche") if r and r.type == "UI" else None
+    if P is None or P[6] or not _state["rows"]:
         return ""
     pad = .5 * unit
     x, y = event.mouse_region_x - P[1] - pad, event.mouse_region_y - P[2] - pad

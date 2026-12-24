@@ -8,7 +8,7 @@ def V(do, v=""):
     with vue(): bpy.ops.nemo_kit.viewer(do=do, value=v)
 def sonde():
     """Couleurs lues dans une capture de l'écran, en fractions du cadre de la compo"""
-    q = OUT + "/px.png"; [(bpy.ops.screen.screenshot(filepath=q), bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)) for _ in range(2)]; bpy.ops.screen.screenshot(filepath=q); im = bpy.data.images.load(q, check_existing=False); w, h = im.size
+    q = OUT + "/px.png"; photo(q); im = bpy.data.images.load(q, check_existing=False); w, h = im.size
     g = G("VIEW_3D", "WINDOW"); f = viewer.frame(bpy.context, g, A("VIEW_3D").spaces.active.region_3d); P["f"] = f; k = w / 1800
     import numpy as np
     px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)

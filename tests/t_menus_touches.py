@@ -10,7 +10,7 @@ def debut():
     S().frame_set(20)
 def fenetre(): return [i for i in bpy.context.window_manager.keyconfigs.addon.keymaps["Window"].keymap_items if i.idname.startswith("nemo_kit")]
 def muettes(): return [i for i in fenetre() if i.value == "NOTHING"]
-def vives(): return [(i.idname, i.type) for i in fenetre() if i.value != "NOTHING" and i.idname not in {"nemo_kit.space_hand", "nemo_kit.list_leave", "nemo_kit.apercu_guet"}]      # celles qui répondent pour de bon : la main, le survol, le guet de la lecture
+def vives(): return [(i.idname, i.type) for i in fenetre() if i.value != "NOTHING" and i.idname not in {"nemo_kit.space_hand", "nemo_kit.list_leave", "nemo_kit.project_leave", "nemo_kit.apercu_guet"}]      # celles qui répondent pour de bon : la main, le survol, le guet de la lecture
 def ouvre(nom):
     def f():
         with vue(): bpy.ops.wm.call_menu(name=nom)

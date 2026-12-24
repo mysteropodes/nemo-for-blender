@@ -8,6 +8,8 @@ import concurrent.futures as cf
 import os
 import re
 import shutil
+import contextlib
+import itertools
 import subprocess
 import sys
 import time
@@ -43,11 +45,33 @@ def lire(l):
         return l.decode("cp1252", "replace")
 
 
+_ecrans = itertools.count(150)
+
+
+@contextlib.contextmanager
+def ecran_seul(args, env):
+    """Linux : un écran pour chaque Blender. Deux fenêtres sur le même se couvrent, et une capture photographie l'essai d'à côté"""
+    if not sys.platform.startswith("linux") or "--enable-event-simulate" not in args or not shutil.which("Xvfb"):
+        yield env
+        return
+    n = next(_ecrans)
+    x = subprocess.Popen(["Xvfb", f":{n}", "-screen", "0", "1920x1100x24", "-dpi", "96", "+extension", "GLX", "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(100):
+        if os.path.exists(f"/tmp/.X11-unix/X{n}"):
+            break
+        time.sleep(.1)
+    try:
+        yield {**{k: v for k, v in env.items() if k != "XAUTHORITY"}, "DISPLAY": f":{n}"}
+    finally:
+        x.terminate()
+        x.wait()
+
+
 def blender(args, env, log, temps):
     if os.name == "nt":                                 # les essais écrivent ces dossiers dans d'autres scripts : pas de barres inverses
         env = {k: v.replace("\\", "/") if k in {"S", "R", "AK_TESTS", "AK_OUT", "BLENDER_USER_RESOURCES", "KEASE_USER_FOLDER"} else v for k, v in env.items()}
     t = time.time()
-    with open(log, "wb") as f:
+    with open(log, "wb") as f, ecran_seul(args, env) as env:
         try:
             c = subprocess.run([BL, *args], env=env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=temps).returncode
         except subprocess.TimeoutExpired:

@@ -1,13 +1,13 @@
 """La souris dans le panneau Projet : ce qu'elle survole, ce qu'un clic fait de chaque chose dessinée par projet_dessin.py"""
 import bpy
 from bpy.props import BoolProperty
-from . import projet_dessin as D, projet_ligne as V, projet_lu as P, projet_range, projet_zones as Z
+from . import peek, projet_dessin as D, projet_ligne as V, projet_lu as P, projet_range, projet_zones as Z
 from .shortcuts import prefs
 
 
 def ours(context):
     r = context.region
-    return r is not None and r.type == "UI" and context.area.type == "NLA_EDITOR" and r.active_panel_category == "Projet"
+    return r is not None and r.type == "UI" and context.area.type == "NLA_EDITOR" and peek.panel(r, "AK_PT_project") is not None
 
 
 def refresh():

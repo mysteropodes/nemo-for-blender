@@ -352,17 +352,18 @@ def tool(p, k, x, y, u, c):
 def foot(g):
     """Toujours en bas du volet, même quand la liste défile"""
     p, u, r, words = g.p, g.u, g.r, []
-    y1, cy = FOOT * u, FOOT * u / 2
-    p.rect(g.w0, 0, g.w1, y1, rgb(PANEL3), 0)
+    y0, y1 = g.low - FOOT * u, g.low
+    cy = (y0 + y1) / 2
+    p.rect(g.w0, y0, g.w1, y1, rgb(PANEL3), 0)
     p.rect(g.w0, y1 - max(1, u * .8), g.w1, y1, rgb(WHITE, .07))
-    g.zone(g.w0, 0, g.w1, y1, "BAR", "")
+    g.zone(g.w0, y0, g.w1, y1, "BAR", "")
     x = g.x0 + 9 * u
     for k in ("LIST", "GRID"):
         on = now["grid"] == (k == "GRID")
         if on:
             p.rect(x - 10 * u, cy - 9 * u, x + 10 * u, cy + 9 * u, rgb(WHITE, .1), 5 * u)
         tool(p, k, x, cy, u, rgb(TEXT if on or Z.hot(r, "MODE", k) else DIM))
-        g.zone(x - 11 * u, 0, x + 11 * u, y1, "MODE", k)
+        g.zone(x - 11 * u, y0, x + 11 * u, y1, "MODE", k)
         x += 23 * u
     room = g.x1 - 9 * u - (len(TOOLS) - .4) * 24 * u - x    # ce que laissent les outils
     a, b = x - 1 * u, x + max(1, min(70 * u, room - 6 * u))
@@ -372,14 +373,14 @@ def foot(g):
         p.line([(a, cy), (b, cy)], rgb(WHITE, .16), 3 * u)
         p.line([(a, cy), (k, cy)], rgb(ACCENT), 3 * u)
         p.dot(k, cy, 5 * u, rgb(WHITE if Z.hot(r, "ZOOM", "") else "D5D5DB"))
-        g.zone(a - 6 * u, 0, b + 6 * u, y1, "ZOOM", "")
+        g.zone(a - 6 * u, y0, b + 6 * u, y1, "ZOOM", "")
     x = g.x1 - 9 * u
     for k, _n in reversed(TOOLS):
         hot = Z.hot(r, "TOOL", k)
         if hot:
             p.rect(x - 11 * u, cy - 10 * u, x + 11 * u, cy + 10 * u, rgb(WHITE, .1), 5 * u)
         tool(p, k, x, cy, u, rgb(WHITE if hot else "B9B8BC"))
-        g.zone(x - 12 * u, 0, x + 12 * u, y1, "TOOL", k)
+        g.zone(x - 12 * u, y0, x + 12 * u, y1, "TOOL", k)
         x -= 24 * u
     p.flush()
     say(words)
@@ -421,17 +422,17 @@ def nothing(g, y):
         text((g.x0 + g.x1) / 2, y - (22 + 15 * i) * u, bpy.app.translations.pgettext_iface(t), 10.5 * u, rgb(FAINT), center=True)
 
 
-def draw(r, q, u):
-    """r : la région ; q : la place du volet, donnée par peek.panels"""
+def draw(r, q, u, shared):
+    """r : la région ; q : la place du volet, donnée par peek.panels ; shared : un autre volet est posé dessous, la barre s'arrête à lui"""
     L = Z.start(r)
     pad = 9 * u
-    g = SimpleNamespace(p=Pen(), r=r, u=u, x0=q[1] + pad, x1=q[3] - pad, w0=q[1], w1=q[3], low=FOOT * u, words=[], used=0, zone=lambda *a: L.append(a))
+    g = SimpleNamespace(p=Pen(), r=r, u=u, x0=q[1] + pad, x1=q[3] - pad, w0=q[1], w1=q[3], low=FOOT * u + (max(0, q[2]) if shared else 0), words=[], used=0, zone=lambda *a: L.append(a))
     g.zone(q[1], q[2], q[3], q[5], "FLOOR", "")
     card(g, now["card"], q[5] - 4 * u)
     want = height(g.x1 - g.x0, u)
     y = q[2] + need.get(r.as_pointer(), want) + 5 * u
     y = F.bar(g, now, round(y)) - GAP * u
-    with clip(0, FOOT * u, r.width, r.height):
+    with clip(0, g.low, r.width, r.height):
         (tiles if now["grid"] else listing)(g, y)
         if len(now["rows"]) < 2:
             nothing(g, y - (HEAD + (row_height() if now["rows"] else 0)) * u)

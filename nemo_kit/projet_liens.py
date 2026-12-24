@@ -42,7 +42,7 @@ def search(folder, names):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         for f in files:
             if f.casefold() in names:
-                out.setdefault(f.casefold(), []).append(os.path.join(base, f))
+                out.setdefault(f.casefold(), []).append(os.path.normpath(os.path.join(base, f)))
         if time.monotonic() > end:
             return out, True
     return out, False

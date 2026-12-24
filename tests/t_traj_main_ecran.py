@@ -1,5 +1,5 @@
 """Dessiner la trajectoire à la souris, pour de vrai : appuyer, bouger, relâcher ; Échap ; annuler."""
-import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
+import os, sys; sys.path.insert(0, os.environ["R"] + "/tests"); LENT = float(os.environ.get("LENT", 1))
 src = open(os.environ["R"] + "/tests/t_graphe.py").read().split("def cree()")[0]; exec(src)
 import math
 from bl_ext.user_default.nemo_kit import motion_path as mp, traj_cles, traj_main_ui as U
@@ -8,7 +8,7 @@ o_ = lambda: O("Boite")
 def ecr(x, y): r = G("VIEW_3D", "WINDOW"); q = location_3d_to_region_2d(r, A("VIEW_3D").spaces.active.region_3d, ((x - 960) / 100, (540 - y) / 100, 0)); return r.x + q.x, r.y + q.y
 def cree():
     with vue():
-        S().frame_start, S().frame_end = 1, 200
+        S().frame_start, S().frame_end = 1, 200 if LENT == 1 else 9000      # au ralenti, le geste dure plus que huit secondes
         bpy.ops.nemo_kit.add_layer(kind="SOLID", color=(.12, .13, .2)); bpy.ops.nemo_kit.add_layer(kind="RECT"); o = bpy.context.object; o.name = "Boite"; o.scale = (.4, .4, 1); o.location = (-6, -2, 0)
         S().frame_set(11); bpy.ops.ed.undo_push(message="pose")
 rond = [(360 + 1200 * u, 740 - 420 * math.sin(u * math.pi * 1.5)) for u in [i / 24 for i in range(25)]]

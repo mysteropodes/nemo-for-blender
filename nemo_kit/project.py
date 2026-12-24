@@ -49,29 +49,29 @@ class AK_PT_project(bpy.types.Panel):
         q.prop(wm, "ak_search", text="", icon="VIEWZOOM", placeholder="Rechercher")
         q.menu("AK_MT_project", text="", icon="DOWNARROW_HLT")
         k = r.as_pointer()
-        h = max(D.height(_wide.get(k, r.width - 46 * u), u), r.height - (D.CARD + 74) * u)       # la barre du bas reste en bas
+        h = max(D.height(_wide.get(k, r.width - 46 * u), u), r.height - (D.CARD + 74) * u - _others.get(k, 0))       # la barre du bas reste en bas ; ce que prennent les autres volets de l'onglet leur reste
         D.need[k] = h
         room(l, h)
         if P.waiting():
             later()
 
 
-_wide = {}                                              # région → largeur utile, vue au dernier dessin
+_wide, _others = {}, {}                                 # région → largeur utile, et hauteur des autres volets du même onglet, vues au dernier dessin
 
 
 def _paint():
     r = bpy.context.region
-    if bpy.context.area is None or r is None or r.active_panel_category != "Projet" or not D.now:
+    if bpy.context.area is None or r is None or not D.now:
         return
-    q = next((q for q in peek.panels(r) if q[0] == "AK_PT_project"), None)
+    L, q = peek.panels(r), peek.panel(r, "AK_PT_project")
     if q is None or q[6]:
         Z.start(r)
         return
     u = bpy.context.preferences.system.ui_scale
-    D.draw(r, q, u)
-    w = q[3] - q[1] - 18 * u
-    if abs(_wide.get(r.as_pointer(), 0) - w) > 1:       # une autre largeur : les filtres ou la grille ne prennent plus la même hauteur
-        _wide[r.as_pointer()] = w
+    D.draw(r, q, u, any(o[4] <= q[2] + 1 for o in L if o[0] != q[0]))
+    k, w, h = r.as_pointer(), q[3] - q[1] - 18 * u, sum(o[4] - o[2] + 4 * u for o in L if o[0] != q[0])
+    if abs(_wide.get(k, 0) - w) > 1 or abs(_others.get(k, 0) - h) > 1:       # une autre largeur : les filtres ou la grille ne prennent plus la même hauteur
+        _wide[k], _others[k] = w, h
         later(.01)
 
 

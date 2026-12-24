@@ -37,7 +37,7 @@ Q = [scene, rien, rien, rien] + etapes([(P.EYE, "l'œil", "EYE", "Tasse", "DEFAU
      sur(lambda: c()["DUR"] + 5) , rien, lambda: ok("Durée se tire : curseur ↔", V.spot is None or V.spot[0] == "DUR" and liste_survol.AK_OT_list_hover.shape == "SCROLL_X", (V.spot, "DUR" in c())),
      lambda: ev(chan().x + next(x for _n, x in __import__("bl_ext.user_default.nemo_kit.col_places", fromlist=["x"]).borders(K.slots(chan()))), titre()), rien, lambda: ok("un bord de colonne : trait allumé, curseur ↔", V.edge is not None and V.row is None and liste_survol.AK_OT_list_hover.shape == "MOVE_X", (V.edge, liste_survol.AK_OT_list_hover.shape)), shot("bord"),
      lambda: ev(chan().x + c()["parent"] + T.px(40), titre()), rien, lambda: ok("un titre s'éclaire", V.spot and V.spot[0] == "TITLE", V.spot),
-     sur(P.NAME + 9), rien, rien, compte, rien, bouge, rien, rien, lambda: ok("bouger sur la même case ne redessine pas la liste", X["n"] <= len(T.layers(bpy.context)), X["n"]),
+     sur(P.NAME + 9), *([rien] * 8), compte, rien, bouge, rien, rien, lambda: ok("bouger sur la même case ne redessine pas la liste", X["n"] <= len(T.layers(bpy.context)), X["n"]),
      dehors, rien, rien, lambda: ok("la souris sort : tout s'éteint", V.row is None and V.spot is None and V.edge is None and V.rect is None, (V.row, V.rect)), shot("dehors"),
      sur(P.NAME + 9), rien, lambda: ok("elle revient : la ligne se rallume", V.row is not None), lambda: columns.poser({"masquees": list(columns.TIMES)}), rien]
 deroule(Q)

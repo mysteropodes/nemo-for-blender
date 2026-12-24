@@ -28,7 +28,7 @@ def photo(n, k):
     def f():
         w = FW(k)
         with bpy.context.temp_override(window=w):
-            for _ in range(2): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2); bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
+            __import__("ecran").photo(OUT + "/" + n + ".png")
     return f
 def tapes(k, s): w, a, r = reg(k); x, y = r.x + r.width / 2, r.y + r.height / 2; [(simule(w, type=c.upper(), value="PRESS", x=int(x), y=int(y), unicode=c), simule(w, type=c.upper(), value="RELEASE", x=int(x), y=int(y))) for c in s]
 def touche_(k, t, **m):

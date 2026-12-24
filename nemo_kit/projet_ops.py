@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import comp_lu, projet_liens, projet_ligne as V, projet_lu as P, projet_range as R, projet_vignettes as pics, reperes
+from . import comp_lu, peek, projet_liens, projet_ligne as V, projet_lu as P, projet_range as R, projet_vignettes as pics, reperes
 from .comp import drop_scene
 from .reperes import T
 
@@ -11,7 +11,7 @@ UNDO = {"REGISTER", "UNDO"}
 
 def there(context):
     """La souris est-elle sur le panneau Projet ? Suppr et Entrée ne doivent rien lui faire depuis un autre volet"""
-    return bpy.app.background or context.region is not None and context.region.type == "UI" and context.region.active_panel_category == "Projet"
+    return bpy.app.background or context.region is not None and context.region.type == "UI" and peek.panel(context.region, "AK_PT_project") is not None
 
 
 def many(n, one, more):

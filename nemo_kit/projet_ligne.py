@@ -3,7 +3,7 @@ import time
 import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lu, filmed, floating, folders, folders_ops, projet_lu as P, projet_range, projet_zones as Z, reperes
+from . import comp_layer as cl, comp_lu, filmed, floating, folders, folders_ops, peek, projet_lu as P, projet_range, projet_zones as Z, reperes
 from .reperes import T, in_comp
 from .shortcuts import prefs
 
@@ -39,7 +39,7 @@ def redraw():
 def spot(context, x, y):
     """(région du panneau Projet, x, y dedans) sous la souris, dans n'importe quelle fenêtre"""
     ici = under(context, x, y)
-    if ici is None or ici[1].type != "NLA_EDITOR" or ici[2].type != "UI" or ici[2].active_panel_category != "Projet":
+    if ici is None or ici[1].type != "NLA_EDITOR" or ici[2].type != "UI" or peek.panel(ici[2], "AK_PT_project") is None:
         return None
     return ici[2], ici[3], ici[4]
 

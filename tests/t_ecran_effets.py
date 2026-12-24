@@ -31,6 +31,7 @@ def mene():
     clic(265, W().height - 13)
 def v_menu(): shot("ex_menu_effet")(); esc()
 def wig():
+    __import__("random").seed(4)                          # le tirage du kit est au hasard : ici, toujours le même
     with vue(): bpy.ops.nemo_kit.expression("EXEC_DEFAULT", kind="WIGGLE", path="location", freq=3, amp=50)
 def v_wig():
     f = T.curves_for(o(), "location"); v = []
