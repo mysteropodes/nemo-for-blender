@@ -8,9 +8,9 @@
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.0).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.1).
 
-> **Version 0.8.0 is out for Mac and Windows**: [download it](../../releases/latest). Linux is being tested and comes next · [What is new](CHANGELOG.md)
+> **Version 0.8.1 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -20,7 +20,7 @@ This extension adds a **Motion** tab. A comp is a Blender scene, a layer is a Bl
 
 ## Install
 
-You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon or on Windows. Linux comes next.
+You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon, on Windows, or on Linux (64-bit Intel or AMD).
 
 **[Step-by-step guide, for people who have never used Blender →](docs/INSTALL.md)**
 
@@ -36,6 +36,8 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 - **2D drawing**: frame by frame, onion skin, automatic in-betweens, paint bucket, and a pins rig called Shapper.
 - **Files**: `.ai`, `.svg` and `.psd` with their layers, images, videos and sounds. Motion tracking. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue, and to SVG.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.
+
+**Guided tours** inside Blender teach you all this: 17 short lessons, in the **Help** menu of a comp.
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
 

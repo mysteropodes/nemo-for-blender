@@ -8,9 +8,9 @@
 
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
-Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.0).
+Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.1).
 
-> **La version 0.8.0 est sortie pour Mac et Windows** : [la télécharger](../../releases/latest). Linux est en test et arrive ensuite · [Ce qui change](CHANGELOG.md) (en anglais)
+> **La version 0.8.1 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
 
 ## Pour qui
 
@@ -20,7 +20,7 @@ Cette extension ajoute un onglet **Motion**. Une compo est une scène de Blender
 
 ## Installer
 
-Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce Apple ou sous Windows. Linux arrive ensuite.
+Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce Apple, sous Windows ou sous Linux (Intel ou AMD 64 bits).
 
 **[Le guide pas à pas, pour qui n'a jamais ouvert Blender →](docs/INSTALL.fr.md)**
 
@@ -36,6 +36,8 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce App
 - **Dessin 2D** : image par image, pelure d'oignon, intervalles automatiques, pot de peinture, et un rig d'épingles nommé Shapper.
 - **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu, et en SVG.
 - **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.
+
+**Des parcours guidés** dans Blender t'apprennent tout ça : 17 leçons courtes, dans le menu **Aide** d'une compo.
 
 **Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
 

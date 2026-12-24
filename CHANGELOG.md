@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.8.1] - 2026-12-24, for Mac, Windows and Linux
+
+One file for the three systems. Needs Blender 5.2 or later, and nothing else.
+
+**New**
+- **Linux** (64-bit Intel or AMD).
+- **Guided tours**: 17 short lessons inside Blender, from the Help menu. They point at the real buttons and move on when you do the gesture.
+- **Playback preview** (View menu, off by default): finished frames are kept and play back in real time, with a green bar above the timeline. Change a key and only the frames it touches are drawn again. Works in 2D Animation too.
+- **Rotate from the corners** of the transform box, around the anchor point. `Shift` snaps every 45 degrees.
+- **Fill and stroke swatches** in the toolbar, with swap, none and an eyedropper. Text colour is now in the Character panel.
+- **Edit several layers at once** in the Properties panel.
+- **Panels**: drag a panel by its title, even the comp or the timeline, into a window of its own and back. Saved layouts keep their sizes and their windows.
+- **Timeline**: resize the columns, rename a layer right on its row, numbered markers from 0 to 9, scroll while you drag, slide the contents of a trimmed layer, and hover an icon to see a layer's parents or the layers it mattes.
+- **Space** shows the hand in the view; press and release to play.
+- **8 effects**: Shrink or Expand, Bezier Edge Warp, Color Lookup Table, Break into Pieces, Particles, Sound Spectrum, Sound Wave, Time Offset by Map.
+- **Comps inside comps**: opacity and blur on the whole comp, its own camera and 3D, and three times faster while you adjust inside it.
+- **2D drawing**: choose by hand which line becomes which, and bend the path each one takes.
+- Folders take any label colour.
+
+**Fixed**
+- Replacing a matte with another one did nothing.
+- The selection box could miss a row while the timeline scrolled.
+- On Windows, a PSD stayed locked after its import.
+- Opening a project made with Kease, on a machine without it, left an empty area.
+- A long but correct expression could be refused on a slow computer.
+- Time Offset by Map could turn a layer pink on some graphics cards. It now uses the same number of moments on every computer.
+- A tooltip no longer covers the picture when the mouse rests on a selected layer.
+- After changing the interface size, the side panels could stay empty.
+- In Shapper, `Enter`, `Delete` and `Esc` went to Blender instead of the pin you had selected.
+- Part of the text shown while trimming a layer stayed in French in the English interface.
+- A script asking for a comp without its duration left an empty comp in the project.
+
+**Known limits**
+- On Windows, Blender can close by itself during a render when its own **Lock Interface** option is on. It is off by default, and Nemo Kit never turns it on.
+- The playback preview does not run with a rotated view, the exposure, the channels or the checkerboard, nor for a comp placed through its own camera: the view is drawn as usual.
+- In-betweens still struggle with a head that turns, or a character seen from the other side: pair those lines by hand.
+
 ## [0.8.0] - 2026-12-23, for Mac and Windows
 
 One file for the two systems; Linux is being tested and comes next. Needs Blender 5.2 or later, and nothing else.
