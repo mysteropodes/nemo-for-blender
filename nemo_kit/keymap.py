@@ -1,7 +1,7 @@
 """Raccourcis d'After. Ceux de la timeline marchent aussi quand la souris est sur la compo, comme dans After."""
 import json
 import bpy
-from . import shortcuts, touches_after, touches_base, touches_menus, touches_muettes, touches_volets, vue_tournee
+from . import shortcuts, touches_after, touches_base, touches_menus, touches_muettes, touches_resolve, touches_volets, vue_tournee
 from .machine import CMD
 
 KEYS = [("nemo_kit.comp_new", "N", (CMD,), {}), ("nemo_kit.comp_new", "N", (CMD, "alt"), {}), ("nemo_kit.comp_settings", "K", (CMD,), {}),
@@ -226,6 +226,13 @@ def _gestes(kc, view, dope, chan, after):
         touches_volets.put(kc, _items, time, KEYS + shortcuts.KEYS + VIEW)
 
 
+def _dernieres(kc, view, dope, chan, after):
+    """La console, quel que soit le clavier choisi ; puis les touches de Resolve, qui passent devant tout"""
+    _add(kc.keymaps.new(name="Frames", space_type="EMPTY"), "nemo_kit.console", "SPACE", ("shift",))
+    if after and shortcuts.resolve():
+        touches_resolve.put(kc, _items)
+
+
 def register():
     kc = bpy.context.window_manager.keyconfigs.addon
     if not kc:
@@ -233,7 +240,7 @@ def register():
     view = kc.keymaps.new(name="Object Mode", space_type="EMPTY")
     dope, chan = kc.keymaps.new(name="Dopesheet", space_type="DOPESHEET_EDITOR"), kc.keymaps.new(name="Animation Channels", space_type="EMPTY")
     after = shortcuts.wanted()                          # l'option « Raccourcis After Effects »
-    for f in (_muettes, _timeline, _outils, _vue, _souris, _relais, _dossiers_et_cases, _gestes):      # l'ordre compte : Blender donne la priorité au dernier inscrit
+    for f in (_muettes, _timeline, _outils, _vue, _souris, _relais, _dossiers_et_cases, _gestes, _dernieres):      # l'ordre compte : Blender donne la priorité au dernier inscrit
         f(kc, view, dope, chan, after)
 
 

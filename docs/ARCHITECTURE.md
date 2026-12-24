@@ -35,11 +35,18 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `panes.py` | The left and right columns: NLA editors reduced to their side panel. |
 | `floating.py` | Panels that can be docked, floating or closed. |
 | `ui.py` | Right-hand panels: Properties, Align, Text, New layer, Composition. |
-| `project.py` | Project panel: comps, images, videos and sounds of the file. |
+| `project.py` | Project panel: comps, images, videos and sounds of the file, as thumbnails or as a list. |
+| `medias.py` | The media of the project, one entry per file, and their in and out points. |
+| `visionneuse.py` | Source viewer over the comp: play a media, set its in and out, place it. |
+| `film.py` | Reads the frames of a video one by one, without touching the comp. Needs a window. |
 | `viewer.py` | The bar under the comp: zoom, resolution, transparency, region of interest, channels, exposure, snapshot. |
 | `rulers.py` | Rulers and guides. |
 | `cage.py` | Selection box of drawing layers. |
 | `finder.py` | Command search by After Effects name, in French or English. |
+| `console.py` | The console (Shift+Space): effects, layers, presets, tools and commands, typed and run from one box over the comp. |
+| `console_tri.py` | Which commands answer what is typed, and in which order. No Blender in it. |
+| `ips.py` | Real frame rate and dropped frames while the comp plays. |
+| `touches_resolve.py` | DaVinci Resolve shortcuts, chosen in the preferences. |
 | `commands.py` | Small commands: tools, go to in point, nudge, duplicate, align. |
 | `extras.py` | More small commands: next layer, solid settings, camera, save frame. |
 | `comps.py` | Several comps at once: size, frame rate, length, copy, crop. |
@@ -180,6 +187,15 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | Module | Role |
 |---|---|
 | `track.py` | Motion tracking and stabilisation. |
+| `camera_vue.py` | 3D camera tracker on screen: one button, the points over the video, click to place a layer in the scene. |
+| `roto_auto.py` | Cut Out Subject: click a subject, its masks become the matte of the video. |
+| `roto_moteur.py` | Sends the frames to a local model in another program and keeps the same subject from frame to frame. |
+| `roto_vision.js` | Run by `osascript`: the subject model that comes with macOS. |
+| `roto_sam2.py` | Run by the Python that the user chose: SAM 2. Never imported by Blender. |
+| `groupes_3d.py` | 3D groups, and the mask drawn on a whole folder. |
+| `camera_solve.py` | Finds the shot, tracks its details, leaves out what moves on its own, and solves the camera. |
+| `camera_monde.py` | From the solve to the comp: a still camera, and a null that carries the scene. |
+| `camera_math.py` | The geometry behind it. No Blender in it. |
 | `track_math.py` | Tracking: the maths. |
 | `export.py` | MP4, ProRes 4444 and PNG. |
 | `web.py` | GIF and Lottie. |

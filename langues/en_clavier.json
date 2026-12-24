@@ -1,0 +1,23 @@
+{
+"Raccourcis": "Shortcuts",
+"After Effects": "After Effects",
+"DaVinci Resolve": "DaVinci Resolve",
+"V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… comme dans After, dans la compo et la timeline seulement": "V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… as in After Effects, in the comp and the timeline only",
+"J K L, I O, B, M, N, flèches… comme dans la page Montage de Resolve. Les autres touches restent celles d'After": "J K L, I O, B, M, N, arrows… as on Resolve's Edit page. The other keys stay as in After Effects",
+"Le clavier reste celui de Blender": "The keyboard stays Blender's",
+"Lire en arrière, arrêter, lire, avancer image par image ou de coupe en coupe, comme dans Resolve": "Play backward, stop, play, step by frame or from cut to cut, as in Resolve",
+"Navette": "Shuttle",
+"Lire en arrière": "Play Backward",
+"Lire": "Play",
+"Image d'avant": "Previous Frame",
+"Image d'après": "Next Frame",
+"Une seconde avant": "One Second Back",
+"Une seconde après": "One Second Forward",
+"Coupe d'avant": "Previous Cut",
+"Coupe d'après": "Next Cut",
+"Touche de Resolve": "Resolve Key",
+"Choisir les raccourcis : ceux d'After Effects, de Resolve ou de Blender": "Choose the shortcuts: After Effects, Resolve or Blender",
+"Raccourcis : ": "Shortcuts: ",
+"Raccourcis : {0}": "Shortcuts: {0}",
+"Keyboard Shortcuts, clavier, touches, preset": "Keyboard Shortcuts, keys, preset"
+}

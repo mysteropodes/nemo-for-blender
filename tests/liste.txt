@@ -28,6 +28,11 @@ f maquette
 f menus
 f temps
 f volets
+f volets_pleins
+f console
+f camera_vue
+l t_console_tri
+l t_camera
 f ecran_effets
 f defile
 f precomp
@@ -394,3 +399,6 @@ f apercu_reglages 5/8
 f apercu_reglages 6/8
 f apercu_reglages 7/8
 f apercu_reglages 8/8
+f groupes_3d
+f chutier
+f roto_auto

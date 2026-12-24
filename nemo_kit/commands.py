@@ -223,10 +223,14 @@ class AK_OT_place(bpy.types.Operator):
     path: StringProperty()
 
     def execute(self, context):
+        from . import medias
         from .footage import MOV, SND, add_image, add_sound
         p = bpy.path.abspath(self.path)
         try:
-            add_sound(context, p) if p.lower().endswith(SND) else add_image(context, p)
+            o = add_sound(context, p) if p.lower().endswith(SND) else add_image(context, p)
+            B = medias.bornes(p)
+            if B and "ak_fps" in o:                     # une entrée et une sortie choisies dans la visionneuse
+                medias.coupe(context, o, B)
         except (RuntimeError, ValueError, OSError) as e:
             self.report({"WARNING"}, str(e))
             return {"CANCELLED"}

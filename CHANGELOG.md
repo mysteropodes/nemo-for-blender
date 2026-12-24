@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+**New**
+- **3D camera tracker** (Tracking panel): one button finds the camera of the shot. Click in the picture to place a text, a solid, a null or your own layer.
+- **Cut Out Subject** (Layer menu): click a person or an object to remove the background over the whole video. Uses the model built into macOS 14 and later, or your own local SAM 2. Nothing is sent anywhere.
+- **3D groups** (Layer menu): a folder turns in X, Y and Z and moves in depth as one block. The Roto tool can mask a whole folder.
+- **Media pool** (Project panel): thumbnails or list, filter by kind, number of uses. Click a video to preview it, set in and out points, and place only that part.
+- **Console** (`Shift+Space`): type a few letters to add an effect, a layer or a preset, or to run a command.
+- **DaVinci Resolve shortcuts**, off by default, in the preferences.
+- **Frame rate** shown in the comp while it plays: green when it holds, red when it drops.
+
+**Fixed**
+- The side columns kept an empty strip when their channel list was open.
+- After `Esc`, tracking and stabilization could stop after one frame.
+- In English, importing an SVG or AI file as a single picture failed.
+- The Tracking panel could show an error for a video that had just become a matte.
+
 ## [0.8.1] - 2026-12-24, for Mac, Windows and Linux
 
 One file for the three systems. Needs Blender 5.2 or later, and nothing else.

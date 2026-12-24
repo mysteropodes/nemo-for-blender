@@ -40,6 +40,12 @@ def wanted():
     return p is None or p.after_keys
 
 
+def resolve():
+    """Le clavier de Resolve est-il choisi ?"""
+    p = prefs()
+    return p is not None and p.after_keys and p.resolve_keys
+
+
 # ---------------------------------------------------------------- afficher des propriétés
 def value(o, p):
     try:

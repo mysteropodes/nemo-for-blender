@@ -51,7 +51,7 @@ def regle(a, r, points, force=False):
 
 
 def suit():
-    """Chaque volet remplit sa zone, quelle que soit sa taille. Vrai si l'un d'eux a changé.
+    """Chaque volet remplit sa zone, quelle que soit sa taille. Vrai si l'un d'eux a changé. La liste des canaux, si elle s'est rouverte, se referme.
     Une largeur retenue plus grande que la zone : Blender cache le volet, et continue de donner la largeur qu'il avait. Il ne le remontre qu'en replaçant la zone"""
     k, out = bpy.context.preferences.system.ui_scale, False
     for w in bpy.context.window_manager.windows:
@@ -60,6 +60,10 @@ def suit():
             sp = a.spaces.active
             if not r or not sp.show_region_ui or sp.show_region_header or a.width <= 40:
                 continue
+            if getattr(sp, "show_region_channels", False) and sp.dopesheet.filter_text[:1] == "§":      # la liste des canaux s'est rouverte : elle n'a rien à montrer ici
+                with chez(a):
+                    sp.show_region_channels = False
+                out = True
             ici, vide = a.as_pointer(), cache(a)
             force = vide and _essais.get(ici) != (a.width, k)
             if vide:

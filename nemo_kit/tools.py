@@ -7,7 +7,7 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import fond_contour, paint, pen, reperes
+from . import dossier, fond_contour, paint, pen, reperes
 from .aplats import flat_material
 from .cadres import box
 from .comp import comp_camera, place_camera
@@ -245,8 +245,8 @@ class AK_OT_tool(bpy.types.Operator):
             if k == "B" and not flat and not still:     # sans image, ni tampon ni détourage ; une vidéo se détoure, mais ne se retouche pas
                 g = ("BRUSH", "ROTO") if n else ("BRUSH", "ERASER")
             k = g[(g.index(now) + 1) % len(g)] if now in g else (wm.ak_shape if k == "Q" and not flat else outils_familles.last("VIEW") if k == "H" else g[0])
-        if k == "ROTO" and not n:
-            self.report({"WARNING"}, "Choisir d'abord l'image ou la vidéo à détourer")
+        if k == "ROTO" and not n and not (dossier.is_ctl(o) and o.select_get()):
+            self.report({"WARNING"}, "Choisir d'abord l'image, la vidéo ou le dossier à détourer")
             return {"CANCELLED"}
         if k == "STAMP" and not still:
             self.report({"WARNING"}, "Choisir d'abord une image fixe : une vidéo ne se retouche pas image par image dans Blender" if n else "Choisir d'abord une image fixe")

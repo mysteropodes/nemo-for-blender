@@ -103,7 +103,7 @@ def topbar(self, context):
     if context.region.alignment == "RIGHT":
         l.operator_context = "INVOKE_DEFAULT"
         dock_menus.barre(l, context)
-        l.operator("nemo_kit.find", text="Rechercher une commande", icon="VIEWZOOM")
+        l.operator("nemo_kit.console", text="Rechercher une commande", icon="VIEWZOOM")
         return
     r = l.row(align=True)
     for m in BAR:

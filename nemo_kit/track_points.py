@@ -168,10 +168,17 @@ def run(context, clip, f, n, back=False):
     if not os.path.exists(bpy.path.abspath(clip.filepath)):        # Blender plante sur une vidéo absente
         raise ValueError("Vidéo introuvable : " + os.path.basename(clip.filepath))
     end = max(1, f - n) if back else min(clip.frame_duration, f + n)
-    for t in clip.tracking.tracks:
-        t.frames_limit = n
-    with moment(context, clip, f):
-        bpy.ops.clip.track_markers("EXEC_DEFAULT", backwards=back, sequence=True)
+    pas, choisis = -1 if back else 1, [t for t in clip.tracking.tracks if t.select]
+    while f != end:
+        for t in clip.tracking.tracks:
+            t.frames_limit = abs(end - f)
+        with moment(context, clip, f):
+            bpy.ops.clip.track_markers("EXEC_DEFAULT", backwards=back, sequence=True)
+        # Échap pressée une fois, même bien avant, et Blender n'avance plus que d'une image par appel : on relance tant qu'il reste du chemin
+        if not any(f + pas in marks(t) for t in choisis):
+            break
+        while f != end and any(f + pas in marks(t) for t in choisis):
+            f += pas
     return end
 
 
