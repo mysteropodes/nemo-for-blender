@@ -124,6 +124,14 @@ def compo_posee(): lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); k = cl.
 def compo_reglee(): lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); k = cl.place(C, B, frame=1); T.ensure_opacity(k); k["ak_opacite"] = 50.0; k.update_tag(); C.scene.frame_set(1); T.pick(C, [k]); A_ = bpy.ops.nemo_kit.time(do="REVERSE"); cl.settle(A)
 @essai
 def compo_niveaux(): A, B, cl = _deux(); from bl_ext.user_default.nemo_kit import comp; M = bpy.data.scenes.new("Milieu"); comp.setup(M, 300, 170, 25, 2, (0, 0, 0), "2D", 1); C.window.scene = M; cl.place(C, B, frame=4); C.window.scene = A; k = cl.place(C, M, frame=3); k.scale = (.8, .8, 1); cl.settle(A)
+@essai
+def compo_exposee():      # réglages exposés : un texte, une couleur et une place animés sur l'exemplaire, plus tard que l'original
+    from bl_ext.user_default.nemo_kit import expose as ex, expose_habit as eh
+    lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); C.window.scene = B; t = lay("TEXT", "titre", (1, 1, 0), s=.5); r = next(o for o in B.objects if o.type in {"MESH", "CURVE"} and ex.raw(o, ex.COL)); C.window.scene = A; T.prepare_opacity(r)
+    for o, p, i in ((t, ex.TXT, None), (r, ex.COL, None), (t, "location", 1), (r, ex.OPA, None)): print("EXPOSE", ex.add(B, [(o, p, i)])[1])
+    k = cl.place(C, B, frame=1); q = cl.place(C, B, frame=9); q.location.x = .6; cl.settle(A); q["ak_rg1"] = "Autre"; k["ak_rg4"] = 40.0
+    for f, c, y in ((1, (1, 0, 0, 1), 20.0), (30, (0, .3, 1, 1), 120.0)): q["ak_rg2"] = c; q["ak_rg3"] = y; q.keyframe_insert('["ak_rg2"]', frame=f); q.keyframe_insert('["ak_rg3"]', frame=f)
+    cl.settle(A); print("HABITS", [len(eh.worn(m)["e"]) for m in cl.every(cl.scan(A, q)) if eh.worn(m)])
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k

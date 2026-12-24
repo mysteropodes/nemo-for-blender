@@ -348,12 +348,6 @@ def drop(s, e):
     s.ak_expose.remove(next(i for i, q in enumerate(s.ak_expose) if q.num == e.num))
 
 
-def tidy(s):
-    """Oublie les réglages dont tous les calques ont été effacés"""
-    for e in [e for e in s.ak_expose if not live(s, e)]:
-        drop(s, e)
-
-
 def groups(s):
     """[(groupe, [réglages])], comme on les montre : un groupe se place d'après son premier réglage"""
     out = {}

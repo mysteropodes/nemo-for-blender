@@ -287,3 +287,14 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `tint.py` | Colour follows the line: between two drawings, a fill stays attached to the strokes around it. |
 | `sans_kit.py` | Blending modes in the view of a Blender without Nemo Kit, written into the project when you save. |
 | `lecteur.py` | The small reader that `sans_kit.py` leaves in the project. |
+
+## Added after 0.8.2
+
+| Module | Role |
+|---|---|
+| `expose.py` | Exposed settings of a comp: what each placed instance can set for itself. The list, the values and their units. Design: `REGLAGES_EXPOSES.md` (in French). |
+| `expose_habit.py` | An instance wears its settings: written into its reflections, taken off before a layer goes back up to the original, put on again afterwards. |
+| `expose_propose.py` | What the kit suggests exposing: texts, colours shared by several layers, still images. |
+| `expose_variantes.py` | Named variants: a language, a colour, a client. |
+| `expose_ops.py` | The commands and the right-click entry. |
+| `expose_ui.py` | The “Exposed settings” panel. |
