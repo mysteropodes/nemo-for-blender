@@ -14,8 +14,12 @@ for n in ast.parse(open(D + os.environ["AK_T"] + ".py").read()).body:
     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("GARDE", "DIT"):
         v = ast.literal_eval(n.value)
         if isinstance(v, dict): words = {**words, **v}
-        else: garde = set(v.split("|")); words = {k: w for k, w in words.items() if k not in garde}
-PAT = [(re.compile("".join(f"(?P<h{q[1:-1]}>\\d+)" if re.fullmatch(r"\{\d\}", q) else re.escape(q) for q in re.split(r"(\{\d\})", k))), re.sub(r"\{(\d)\}", r"\\g<h\1>", v)) for k, v in words.items() if re.search(r"\{\d\}", k) and 3 < len(k) < 40]
+        elif isinstance(v, str): garde = set(v.split("|")); words = {k: w for k, w in words.items() if k not in garde}
+def trous(k):
+    """Un texte à trous en motif ; le même trou une deuxième fois doit porter le même nombre"""
+    vus = set(); trou = lambda q: f"(?P=h{q[1:-1]})" if q in vus else (vus.add(q), f"(?P<h{q[1:-1]}>\\d+)")[1]
+    return re.compile("".join(trou(q) if re.fullmatch(r"\{\d\}", q) else re.escape(q) for q in re.split(r"(\{\d\})", k)))
+PAT = [(trous(k), re.sub(r"\{(\d)\}", r"\\g<h\1>", v)) for k, v in words.items() if re.search(r"\{\d\}", k) and 3 < len(k) < 40]
 class Tr(langue.Translate):
     def visit_Assign(self, n): return n if getattr(n.targets[0], "id", "") in ("GARDE", "DIT") else self.generic_visit(n)
     def visit_Subscript(self, n):                        # les entrées de nœuds gardent leur nom français dans les fichiers

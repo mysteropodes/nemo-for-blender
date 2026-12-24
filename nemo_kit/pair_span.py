@@ -1,7 +1,7 @@
 """Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne.
 Rien n'est écrit dans le projet avant apply()."""
 import numpy as np
-from . import anim2d, bow, inbetween, ties, tint, tween
+from . import anim2d, bow, inbetween, jumeaux, ties, tint, tween
 from .flow import Flow, is_flow
 from .pairing import pairs
 
@@ -222,7 +222,7 @@ def put(dr, name, v):
 def spans(o):
     """Les intervalles qu'on peut ouvrir : deux dessins qui se suivent, avec de la place entre eux"""
     L, ks = tween.spans(o)
-    return [(k, e) for k, e, _m in L if e is not None and ks[k] == ks[e] == "FULL" and e - k > 1]
+    return [(k, e) for k, e, _m in L if e is not None and jumeaux.lead(o, k, e)[0] == k and ks[k] == ks[e] == "FULL" and e - k > 1]
 
 
 def apply(done, bare=None):

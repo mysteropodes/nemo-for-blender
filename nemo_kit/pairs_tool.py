@@ -2,7 +2,7 @@
 import time
 import bpy
 import numpy as np
-from . import anim2d, pair_span, tween
+from . import anim2d, jumeaux, pair_span, tween
 from .gfx import Pen, clip, text, width
 from .machine import CMD
 from .pair_bow import Bow
@@ -11,9 +11,18 @@ from .style import ACCENT_HI, PANEL3, TEXT, rgb
 from .units import T, in_comp
 from .reperes import dans_la_compo
 
-WAIT = .4                                               # temps d'arrêt sur la dernière image de l'aperçu
+WAIT = .4                                               # temps d'arrêt aux deux bouts de l'aperçu, en secondes
 KEYS = {"X": "ALONE", "DEL": "ALONE", "BACK_SPACE": "ALONE", "R": "FLIP", "A": "AUTO", "TAB": "NEXT", "RET": "DONE", "NUMPAD_ENTER": "DONE", "SPACE": "PLAY",
         "LEFT_ARROW": "BEFORE", "RIGHT_ARROW": "AFTER"}
+
+
+def swing(head, way, rest, dt, fps, last):
+    """L'aperçu va du départ à l'arrivée puis revient, avec un arrêt à chaque bout : jamais de saut d'un bout à l'autre → (image, sens, arrêt restant)"""
+    dt, rest = max(0.0, dt - rest), max(0.0, rest - dt)
+    head += way * dt * fps
+    if dt and not 0 < head < last:
+        return (0.0, 1, WAIT) if way < 0 else (float(last), -1, WAIT)
+    return head, way, rest
 
 
 class AK_OT_pairs(bpy.types.Operator):
@@ -31,6 +40,7 @@ class AK_OT_pairs(bpy.types.Operator):
         if self.area is None:                           # lancé depuis une autre fenêtre : la compo est ailleurs
             return dans_la_compo(context, "pairs")
         self.o, k, e = tween.here(context)
+        k, e, _back = jumeaux.lead(self.o, k, e)        # un jumeau se corrige chez celui qu'il suit
         self.scene, self.at = context.scene, context.scene.frame_current
         self.all, self.open_, self.first = pair_span.spans(self.o), {}, (k, e)
         if (k, e) not in self.all:
@@ -38,7 +48,7 @@ class AK_OT_pairs(bpy.types.Operator):
             return {"CANCELLED"}
         self.board, self.bow = Board(self.region, T().px, np.array(self.o.matrix_world)), Bow(self)
         self.mouse, self.down, self.spots, self.note = (0, 0), None, {}, ""
-        self.play, self.head, self.clock, self.asked = True, 0.0, time.perf_counter(), False
+        self.play, self.head, self.way, self.rest, self.clock, self.asked = True, 0.0, 1, WAIT, time.perf_counter(), False
         self.show(k, e)
         self.view = self.area.spaces.active
         self.handles, self.view.show_gizmo = self.view.show_gizmo, False       # ni poignées ni bulles d'aide par-dessus les dessins
@@ -57,7 +67,7 @@ class AK_OT_pairs(bpy.types.Operator):
         self.board.open(self.span)
         self.board.layout()
         self.fresh()
-        self.head = 0.0
+        self.head, self.way, self.rest = 0.0, 1, WAIT
 
     def fresh(self):
         """Après chaque correction"""
@@ -215,7 +225,7 @@ class AK_OT_pairs(bpy.types.Operator):
         dt, self.clock = min(now - self.clock, .2), now
         if self.play and not (self.down and self.down["kind"] == "SCRUB"):
             old, fps = self.frame(), self.scene.render.fps / self.scene.render.fps_base
-            self.head = (self.head + dt * fps) % (self.now[1] - self.now[0] + 1 + WAIT * fps)
+            self.head, self.way, self.rest = swing(self.head, self.way, self.rest, dt, fps, self.now[1] - self.now[0])
             if self.frame() != old:
                 self.area.tag_redraw()
 

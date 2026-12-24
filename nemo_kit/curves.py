@@ -40,7 +40,7 @@ def group(net, o, i, src):
 
 def own(o):
     """Un calque copié a ses propres courbes"""
-    for k in [k for k in o.keys() if k.startswith("ak_crb")]:
+    for k in [k for k in o.keys() if k.startswith(("ak_crb", "ak_vie"))]:
         if o[k] is not None:
             o[k] = o[k].copy()
 

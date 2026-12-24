@@ -2,12 +2,14 @@
 import json
 import math
 import bpy
-from . import parents_lus
+from . import fx_table_plus, parents_lus
+from .fx_groupes import TABLES
 from .fx_noeuds import image_node
 from .fx_table import CHOICE, CONTROL, F, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
 from .langue import other
 from .reperes import T
 
+START = {k: {q[0]: q[3] for q in t.PARAMS} for k, t in TABLES.items()}
 FOLDER = ()                                             # effets possibles sur un dossier entier, donnés par precomp.py
 REFAIRE = []                                            # refaire la pile d'un dossier entier, donné par precomp
 
@@ -35,6 +37,10 @@ def params(kind, o=None, i=0):
     if kind == "texte" and o is not None:
         from .text_lu import shown
         return shown(o, i)
+    if kind in TABLES and o is not None:                # un réglage sans effet se cache, sauf s'il a des clés
+        live = {c.data_path for c in T().curves_of(o)}
+        get = lambda k: o.get(prop(i, k), START[kind][k]) or (1 if path(i, k) in live else 0)
+        return [q for q in FX[kind][3] if path(i, q[0]) in live or not TABLES[kind].idle(q[0], get)]
     hide = {"seuil"} if o is None or not o.get("ak_adjust") else {"couleur"}
     if kind == "mosaic" and hide == {"couleur"}:        # sur toute la compo, les blocs restent carrés
         return FX[kind][3][:1]
@@ -42,8 +48,8 @@ def params(kind, o=None, i=0):
 
 
 AIM = ("Fond et contour", "Fond seul", "Contour seul")
-AIMED = PATHS - {"boole"} | {"lut", "turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough",
-                             "warp", "bezier", "bend", "polar", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt"}
+AIMED = PATHS - {"boole", "forme"} | {"lut", "turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough",
+                             "warp", "bezier", "bend", "polar", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt"} | fx_table_plus.AIMED
 
 
 def aimed(o, i, kind):
@@ -135,13 +141,13 @@ def where(o):
 def fits(o, kind):
     """Cet effet va-t-il sur ce calque ou ce dossier ?"""
     w = where(o)
-    if kind in {"texte", "chemin"} and o.type != "FONT":
+    if kind in {"texte", "chemin", "boite"} and o.type != "FONT":
         return False
-    if kind == "rope":
+    if kind in {"rope", "forme"}:
         return o.type == "CURVE" and w == "F"
     if kind in PATHS | {"tube", "extrude"} and o.type not in {"CURVE", "FONT"}:
         return False
-    if kind in {"choke", "shatter", "particles"} and o.type == "GREASEPENCIL":
+    if kind in {"choke", "shatter", "particles", "grains"} and o.type == "GREASEPENCIL":
         return False
     if kind == "shift":                                 # il faut plusieurs moments à montrer
         from .fx_noeuds import able as moving

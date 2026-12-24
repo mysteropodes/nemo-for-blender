@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import dossier, folders, folders_ops, machine, nommer, precomp, tl_data, tl_keys, traj
+from . import dossier, folders, folders_ops, machine, marques, nommer, precomp, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -362,10 +362,16 @@ class AK_OT_marker(_Keyed, bpy.types.Operator):
     bl_idname, bl_label, bl_options = "nemo_kit.marker", "Ajouter un marqueur", UNDO
     frame: IntProperty(name="Image", options={"SKIP_SAVE"})
 
+    def ask(self, context, event):
+        """Au clavier, comme dans After : un calque est choisi, le marqueur est pour lui ; sinon, pour la compo"""
+        if T().picked_layers(context) and not context.scene.ak_2d and event.type not in {"LEFTMOUSE", "RET", "NONE"}:
+            return bpy.ops.nemo_kit.layer_marker()
+        return self.execute(context)
+
     def execute(self, context):
         sc = context.scene
         f, M = self.frame if self.properties.is_property_set("frame") else sc.frame_current, sc.timeline_markers
-        m = next((m for m in M if m.frame == f), None) or M.new(f"F_{f:02d}", frame=f)
+        m = marques.new(sc, f"F_{f:02d}", f)
         for q in M:
             q.select = q == m
         T().redraw()
@@ -390,7 +396,7 @@ class AK_OT_marker_name(bpy.types.Operator):
         m, s = context.scene.timeline_markers.get(self.marker), self.new_name.strip()
         if m is None or not s:
             return {"CANCELLED"}
-        m.name = s
+        marques.rename(context.scene, m, s)
         T().redraw()
         return {"FINISHED"}
 

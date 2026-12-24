@@ -18,10 +18,11 @@ except ImportError:                                     # lu par langues/anglais
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = "1"
-ASIS = {"langue", "machine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_pieces", "fx_audio", "fx_shift", "fx_noeuds", "fx_calques", "fx_reste", "fx_rope_suivi", "fx_alpha", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur"}      # que des noms de nœuds
-TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "ANIM", "FIRST", "LAST", "_source", "_finish", "_animator", "_tree", "inputs", "facts", "follow", "build"}, "text_path": {"ROAD", "NAME", "source", "road", "naked", "pose", "tick", "bare", "feed", "first"}}
-KEEP = {"ui": {"Matériau"}, "paint": {"Matière", "Encre", "Couleur"}, "liste_calque": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Matière"}, "mattes_image": {"Géométrie"}, "fx_lut": {"Image"}}
-NEVER = {"calque", "ou", "avec", "en"}                  # clés de réglages, pas des mots affichés
+ASIS = {"langue", "machine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_tons", "fx_lentille", "fx_dedans", "fx_papier", "fx_reseau", "fx_maille", "fx_pieces", "fx_audio", "fx_shift", "fx_noeuds", "fx_calques", "fx_grains", "fx_grains_choc", "fx_grains_dessin", "fx_grains_vol", "fx_reste", "fx_rope_suivi", "fx_alpha", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur", "lettres", "lettres_noeuds", "lettres_pieces", "boite", "boite_forme", "boite_coupe", "boite_pose", "net_nid"}      # que des noms de nœuds
+TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "ANIM", "FIRST", "LAST", "_source", "_finish", "_animator", "_tree", "inputs", "facts", "follow", "build"}, "text_path": {"ROAD", "NAME", "source", "road", "naked", "pose", "tick", "bare", "feed", "first"}, "fx_forme": {"draw"}, "puppet": {"MOD"}, "tremble": {"NAME", "GROUP"}, "fx_turn": {"NAME"}, "fx_grains_vie": {"NAMES"}, "ancien_nom": {"MODIFS"}, "text_anim": {"GROUP"}}
+KEEP = {"ui": {"Matériau"}, "paint": {"Matière", "Encre", "Couleur"}, "espace": {"Matière", "Encre en volume", "Volume guide"}, "liste_calque": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Matière"}, "mattes_image": {"Géométrie"}, "fx_lut": {"Image"}, "export_rive_formes": {"Image"}, "export_rive_scene": {"Image"}, "export_rive_rml": {"Image"}, "film_rendu": {"Image"}, "plume_masque": {"Matière", "Matière 2", "Contour progressif", "Rayon"}, "traces2d": {"Remplissage", "Nemo Kit · remplissage"},
+        "import_svg": {"Image"}, "ai_images": {"Image"}, "build2d": {"Image"}, "project": {"Images"}, "projet_filtres": {"Images"}, "projet_range": {"Images"}}      # ici, une photo ou un dessin : « Image » en anglais aussi, pas « Frame »
+NEVER = {"calque", "ou", "avec", "en", "dans", "images"}                  # clés de réglages, pas des mots affichés
 EN, _dico, _back = False, None, None
 
 
@@ -95,7 +96,7 @@ class Translate(ast.NodeTransformer):
 
     def visit_Call(self, n):
         f = n.func
-        if isinstance(f, ast.Attribute) and f.attr == "get" and isinstance(f.value, ast.Attribute) and f.value.attr == "nodes":
+        if isinstance(f, ast.Attribute) and (f.attr == "new_socket" or f.attr == "get" and isinstance(f.value, ast.Attribute) and f.value.attr == "nodes"):      # le nom d'une prise ou d'un nœud
             f.value = self.visit(f.value)
             return n
         return self.generic_visit(n)

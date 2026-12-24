@@ -55,11 +55,8 @@
 "durée de la boucle, en secondes": "length of the loop, in seconds",
 "plus grand : plus vite calmé": "higher: settles faster",
 "élasticité, de 0 à 1": "elasticity, 0 to 1",
-"poids": "weight",
 "rebonds au plus": "bounces at most",
-"images": "frames",
 "rayon, en pixels": "radius, in pixels",
-"secondes": "seconds",
 "durée, en secondes": "length, in seconds",
 "départ": "start",
 "arrivée": "end",
@@ -127,5 +124,8 @@
 "Une vague": "A wave",
 "Une vague décalée": "A shifted wave",
 "Angle d'une direction": "Angle of a direction",
-"Arrondir": "Round"
+"Arrondir": "Round",
+"force de la chute": "strength of the fall",
+"nombre d'images": "number of frames",
+"en secondes": "in seconds"
 }

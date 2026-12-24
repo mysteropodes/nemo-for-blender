@@ -1,4 +1,5 @@
 """Manette et curseur créés vides, puis associés aux clés choisies : instants, propriétés, plusieurs calques, plusieurs manettes, retour aux clés, relecture"""
+DIT = {"Manette 1 · manche": "Joystick 1 · stick", "Curseur 1 · manche": "Slider 1 · stick"}
 import sys, os, bpy, traceback; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 from bl_ext.user_default.nemo_kit import units, poses as Q, poses_faites, fx, exprs, expr_commandes, layers, menus

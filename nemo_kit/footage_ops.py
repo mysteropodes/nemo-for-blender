@@ -2,8 +2,8 @@
 import os
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import convert, documents, formats
-from .footage import ALL, IMG, MOV, SND, add_image, add_sound, swap
+from . import convert, documents, formats, rive_calque, rive_volet
+from .footage import ALL, IMG, MOV, SND, add_image, add_sound, keep, swap
 from .reperes import in_comp
 
 
@@ -30,7 +30,11 @@ class AK_OT_replace(bpy.types.Operator):
     def execute(self, context):
         o, said = context.object, {}
         try:
-            if self.filepath.lower().endswith(formats.DOCS):
+            if self.filepath.lower().endswith(formats.PLAYED):
+                bad = "" if rive_calque.CLE in o else "Seul un calque Rive se remplace par un .riv"
+                if not bad:
+                    rive_volet.dit(self, rive_calque.change(context, o, src=self.filepath))
+            elif self.filepath.lower().endswith(formats.DOCS):
                 bad, said = documents.swap(context, o, self.filepath, self.page)
             else:
                 bad = swap(o, self.filepath, context.scene)
@@ -63,6 +67,8 @@ class AK_OT_import_footage(bpy.types.Operator):
         ("OPEN", "Compo ouverte", "Un dossier au nom du fichier, dans la compo ouverte"), ("NEW", "Nouvelle compo", "Une nouvelle compo, à la taille du document")])
     page: IntProperty(name="Plan de travail", description="Pour un .ai ou un .pdf : numéro du plan de travail ou de la page. 0 prend le premier qui n'est pas vide", default=0, min=0, max=1000, options={"SKIP_SAVE"})
 
+    alone: BoolProperty(name="Dans le projet seulement", description="Sans l'ajouter à la compo ouverte. Un document à calques devient une compo", default=False, options={"SKIP_SAVE"})
+
     @classmethod
     def poll(cls, context):
         return context.mode == "OBJECT" or bool(context.scene.get("ak_compo"))      # pinceau, plume ou texte en main : on les pose d'abord
@@ -76,6 +82,8 @@ class AK_OT_import_footage(bpy.types.Operator):
             self.how = "DRAWING"
         elif self.how == "DRAWING":
             self.how = "COMP"
+        if P and context.area and context.area.type == "NLA_EDITOR":        # lâché sur le panneau Projet
+            self.alone = True
         if P:                                           # glisser-déposer
             if any(p.lower().endswith(formats.VECTOR + formats.LAYERED) for p in P):
                 return context.window_manager.invoke_props_dialog(self, width=340, title="Importer le document", confirm_text="Importer")
@@ -95,11 +103,13 @@ class AK_OT_import_footage(bpy.types.Operator):
             c.prop(self, "how", expand=True)
             r = c.column()
             r.active = self.how == "COMP"
-            r.prop(self, "where", expand=True)
+            if not self.alone:
+                r.prop(self, "where", expand=True)
             if has((".ai", ".ait", ".pdf")):
                 c.prop(self, "page")
         if has(IMG):
             l.prop(self, "sequence")
+        l.prop(self, "alone")
 
     def document(self, context, p):
         """Un document avec des calques"""
@@ -110,7 +120,7 @@ class AK_OT_import_footage(bpy.types.Operator):
                 raise ValueError(f"Rien à dessiner dans {os.path.basename(p)}")
             self.report({"INFO"}, f"{n} tracé{'s' * (n > 1)} dans « {o.name} »")
         elif self.how != "FOOTAGE":
-            _c, said = documents.comp(context, p, self.where == "NEW", self.page)
+            _c, said = documents.comp(context, p, self.alone or self.where == "NEW", self.page)
         else:
             _o, said = documents.footage(context, p, self.page)
         if said:
@@ -138,6 +148,10 @@ class AK_OT_import_footage(bpy.types.Operator):
             try:
                 if ext in formats.DOCS:
                     self.document(context, p)
+                elif ext in formats.PLAYED:
+                    rive_volet.dit(self, rive_calque.ajoute(context, p)[1])
+                elif self.alone and ext in SND + IMG + MOV:
+                    keep(p, self.sequence and ext in IMG)
                 elif ext in SND:
                     add_sound(context, p)
                 elif ext in IMG + MOV:

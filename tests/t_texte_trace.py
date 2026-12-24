@@ -47,6 +47,12 @@ def rond():
         ok(f"cercle {'horaire : dehors' if h else 'antihoraire, inverse : dedans'}", (min(d) > 1 if h else max(d) < 1) and (tour < 0) == h and abs(L[0][0]) < .25 and abs(L[0][1]) > .8, (round(tour, 2), R(L)[:2], [round(v, 2) for v in d][:3])); L1 = R(L) if h else L1
     compo(480, 270); o = texte("ABCDEFGHIJ", taille=.3); x = cercle(1, False); i = pris(o, x); K = lettres(o); ok("cercle dessine a l'envers : dehors aussi, meme depart", R(K)[1:] == L1[1:] or max(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(K, L1)) < .01, (R(K)[:2], L1[:2])); fx.set_param(o, i, text_path.SPEC["c_inverse"], 1); L = lettres(o)
     n = 2 * math.pi * 100; fx.set_param(o, i, text_path.SPEC["c_debut"], n); M = lettres(o); ok("un tour complet revient au depart", max(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(L, M)) < .02, R(M)[:2]); fx.set_param(o, i, text_path.SPEC["c_debut"], -100); M = lettres(o); e = [math.remainder(b[2] - a[2], 2 * math.pi) for a, b in zip(L, M)]; ok("marge negative sur un trace ferme : recule de 100 px, soit 1 radian", all(abs(v + 1) < .004 for v in e), [round(v, 3) for v in e])
+def stylee():
+    """Une grande lettre au milieu : les suivantes reculent d'autant le long du tracé, toutes au même écart du cercle"""
+    from bl_ext.user_default.nemo_kit import lettres as Y
+    o = texte("ABCDEFGHIJ", taille=.3); x = cercle(1); pris(o, x); L = lettres(o); Y.dress(o, (2,), size=200, color=(1, 0, 0)); fx.rebuild(o); M = lettres(o); ang = lambda q: math.atan2(q[0], q[1])
+    ok("styles sur un tracé : avant la grande lettre rien ne bouge, après tout recule du même pas", len(M) == 10 and all(abs(ang(M[i]) - ang(L[i])) < .02 for i in (0, 1)) and M[2][3] > 1.8 * L[2][3] * .9 and (d := [math.remainder(ang(M[i]) - ang(L[i]), 2 * math.pi) for i in range(3, 10)]) and min(d) > .1 and max(d) - min(d) < .03, ([round(ang(b) - ang(a), 3) for a, b in zip(L, M)], R(M)[:4]))
+    ok("et chacune reste posée dessus", all(abs(math.hypot(*M[i][:2]) - math.hypot(*L[i][:2])) < .02 for i in range(10) if i != 2), [round(math.hypot(*q[:2]), 3) for q in M]); rendu("tr_stylee")
 def trous():
     o = texte("ABCDEFGHIJ", taille=.3); x = cercle(1); pris(o, x); L = R(lettres(o)); s = x.data.splines.new("BEZIER"); s.bezier_points.add(2); s.use_cyclic_u, s.resolution_u = True, 24
     for p, q in zip(s.bezier_points, ((-.3, -.3), (.3, -.3), (0, .3))): p.handle_left_type = p.handle_right_type = "FREE"; p.co = p.handle_left = p.handle_right = (*q, 0)
@@ -79,4 +85,4 @@ def garde():
 def lettres2(o):
     global C
     C = bpy.context; return lettres(o)
-for f in (droit, coin, rond, trous, anime, animateurs, mots, masque, cadre, effets, garde): essai(f)
+for f in (droit, coin, rond, stylee, trous, anime, animateurs, mots, masque, cadre, effets, garde): essai(f)

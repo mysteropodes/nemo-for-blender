@@ -103,3 +103,8 @@ def panels(region):
             out.append((name, x0, y0, x1, y1, v.view_to_region(x, top, clip=False)[1], shut))
         at = _read(ctypes.c_void_p, at + P["next"])
     return sorted(out, key=lambda q: -q[4])
+
+
+def panel(region, name):
+    """La place d'un volet dans cette région, None s'il n'y est pas. Son identifiant porte la marque de la disposition, et son onglet peut avoir changé : le début du nom suffit"""
+    return next((q for q in panels(region) if q[0].startswith(name)), None)

@@ -4,7 +4,7 @@ import re
 from collections import namedtuple
 import bpy
 from bpy.props import BoolProperty, FloatProperty, FloatVectorProperty, StringProperty
-from . import bench, fond_contour, teintes
+from . import bench, fond_contour, lettres_choisies, teintes
 from .couleurs import from_hex, hexa
 
 FILL, LINE = "FILL", "LINE"
@@ -35,8 +35,16 @@ def color(o, what):
     return (teintes.get(o, "fond") or ())[:3] or None if fond_contour.fill_get(o) else None
 
 
+def base(o):
+    """La couleur du calque, celle des lettres sans style"""
+    return (teintes.get(o, "fond") or (1.0, 1.0, 1.0))[:3]
+
+
 def read(context, what):
     """Ce que montre la pastille"""
+    o = lettres_choisies.editing(context) if what == FILL else None
+    if o and (c := lettres_choisies.reading(o)[0]):     # on écrit : la couleur de la lettre sous le curseur
+        return State(tuple(c), False, 1)
     if not picked(context):
         w = context.window_manager
         on, c = KEYS[what]
@@ -65,6 +73,9 @@ def paint(o, what, c):
 
 def write(context, what, c):
     """Peint toute la sélection. Cette couleur sert aussi aux prochains calques, comme dans After. Rend le nombre de calques peints"""
+    o = lettres_choisies.editing(context) if what == FILL and c else None
+    if o and o.data.has_selection and lettres_choisies.change(context, o, color=c) != "ALL":
+        return 1
     n = sum(paint(o, what, c) for o in picked(context))
     if n or not picked(context):
         following(context, what, c)

@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_edge, fx_lut, fx_plus, fx_shift, text_noeuds, text_range
+from . import curves, fx_edge, fx_lut, fx_dedans, fx_plus, fx_shift, fx_tons, plume_masque, text_noeuds, text_range
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
@@ -29,7 +29,7 @@ def cells(net, a, home, line=0.0):
     return x, y
 
 
-COLORS = {"fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "grain", "lut"} | fx_plus.TONE | fx_plus.LIGHT
+COLORS = {"fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "grain", "lut", "couche"} | fx_plus.TONE | fx_plus.LIGHT
 
 
 def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
@@ -78,7 +78,9 @@ def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
         g = net.math("POWER", net("ShaderNodeClamp", {0: g}).outputs[0], 2.2)
         return blend(p("opacite"), net("ShaderNodeCombineColor", {0: g, 1: g, 2: g}).outputs[0])
     if kind in fx_plus.LIGHT:
-        return blend(1.0, fx_plus.light(net, kind, src, a, lambda k: a(k, True), *fx_plus.here(net, home)))
+        return blend(1.0, fx_plus.light(net, kind, src, a, lambda k: a(k, True), *fx_plus.here(net, home), fx_plus.opts(owner, i, kind)))
+    if kind == "couche":
+        return blend(1.0, fx_tons.couche(net, i, src, owner, a))
     if kind in {"expo", "postcol", "seuil", "tri"} | fx_plus.TONE:
         return blend(1.0, simple(net, kind, src, a, lambda k: a(k, True)))
     if kind == "quatre":
@@ -267,6 +269,8 @@ def build(o):
                 holes.append(fx_plus.unfold(net, img, i, kind, o))
             if kind == "choke" and img and img.id_data == nt:
                 holes.append(fx_edge.image(net, img, i, o, [(n, k, h) for n, k, _a, h in fx[:fx.index((i, kind, _on, home))] if k in fx_edge.KEYED]))
+            if kind in fx_dedans.IMAGE and img and img.id_data == nt:
+                out = fx_dedans.image(net, img, kind, i, home or o, o, out)
             if kind == "disp" and img and img.id_data == nt and carte(o, i):
                 pushed(net, img, i, carte(o, i))
             if kind == "blur" and img and img.id_data == nt:
@@ -275,7 +279,8 @@ def build(o):
         out = touched(net, moved, out, True)
         nt.links.new(out, e)
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie
-            holes.append(net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"])
+            far = net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
+            holes.append(net("ShaderNodeClamp", {0: far}).outputs[0] if plume_masque.used(o) else far)
         holes += leftover(net, {s[1] for s in fx if s[1] == "echo" or s[1] == "tile" and not img} | moved)
         from .mattes_image import shade
         from .caches import live

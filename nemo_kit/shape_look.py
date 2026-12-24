@@ -1,7 +1,7 @@
 """Fond et Contour des formes et des textes, en direct dans le panneau Propriétés. Le contour est l'effet « Contour » : ses autres réglages (tirets, effilé, début, fin) sont dans Options d'effet."""
 import bpy
 from bpy.props import BoolProperty, FloatProperty, FloatVectorProperty
-from . import fx, panes, peinture
+from . import fx, fx_degrade_ui, panes, peinture
 from .coins import angular, corner, round_get, round_set
 from .fond_contour import fill_get, fill_set, lay, put, stroke, value
 from .layers import color_source
@@ -14,14 +14,27 @@ def _line(l, data, on, label):
     return v
 
 
+def of_line(o):
+    """Un dégradé propre au contour ; celui qui couvre tout se montre déjà sous le fond"""
+    s = fx_degrade_ui.on(o, 2)
+    return s if s and s != fx_degrade_ui.on(o, 1) else None
+
+
 def draw(l, o):
     c, n = l, color_source(o)
     v = _line(c, o, "ak_fill_on", "Fond")
-    if n and n.type == "RGB":
+    if fx_degrade_ui.on(o, 1):
+        fx_degrade_ui.name(v, o, 1)
+    elif n and n.type == "RGB":
         v.prop(n.outputs[0], "default_value", text="")
+        fx_degrade_ui.button(v, o, 1)
+    fx_degrade_ui.row(c, o, 1)
     v = _line(c, o, "ak_line_on", "Contour")
-    v.prop(o, "ak_line_color", text="")
+    fx_degrade_ui.name(v, o, 2) if of_line(o) else v.prop(o, "ak_line_color", text="")
     v.prop(o, "ak_line_width", text="")
+    fx_degrade_ui.button(v, o, 2)
+    if of_line(o):
+        fx_degrade_ui.row(c, o, 2)
     if corner(o) or angular(o) or o.type == "FONT":
         s = corner(o)
 

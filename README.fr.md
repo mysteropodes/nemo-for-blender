@@ -8,9 +8,9 @@
 
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
-Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.1).
+Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.2).
 
-> **La version 0.8.1 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
+> **La version 0.8.2 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
 
 ## Pour qui
 
@@ -32,9 +32,10 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce App
 ## Ce que tu y trouves
 
 - **Animation** : timeline de calques avec sa ligne d'expression, compos dans des compos, dossiers qui servent de précomps et dont le temps se remappe, plusieurs parents par calque, éditeur de graphes, trajectoires, dimensions séparées, `P` `S` `R` `T` `U` et la plupart des raccourcis que tu connais.
-- **Graphisme** : formes et plume, masques, caches par calque, plus de soixante-dix effets, animateurs de texte, calques 3D et caméra.
-- **Dessin 2D** : image par image, pelure d'oignon, intervalles automatiques, pot de peinture, et un rig d'épingles nommé Shapper.
-- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu, et en SVG.
+- **Graphisme** : formes et plume, masques, caches par calque, plus de quatre-vingts effets, animateurs de texte, particules, calques 3D et caméra.
+- **Dessin 2D** : image par image, avec des brosses réglables, pelure d'oignon, intervalles automatiques, couleur sur son propre calque, synchro des lèvres, dessin dans l'espace 3D, et un rig d'épingles nommé Shapper.
+- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu, en SVG et vers Rive. Un fichier `.riv` se joue comme un calque (Mac seulement pour l'instant).
+- **Un panneau Projet** qui range tes médias dans des dossiers, avec étiquettes de couleur, vignettes et recherche, et qui retrouve les fichiers déplacés.
 - **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.
 
 **Des parcours guidés** dans Blender t'apprennent tout ça : 17 leçons courtes, dans le menu **Aide** d'une compo.
@@ -69,6 +70,6 @@ Du Python, sans paquet à installer. Le code et ses commentaires sont en **fran�
 
 Nemo Kit est un logiciel libre sous **licence publique générale GNU, version 3 ou ultérieure**. Tu peux l'utiliser, l'étudier, le modifier et le partager, y compris pour un travail payé. Si tu distribues une version modifiée, tu dois en donner le code source sous la même licence. Ce que tu crées avec t'appartient. Texte complet : [LICENSE](LICENSE).
 
-Il s'appuie sur le travail d'autres personnes : Kease, la police Manrope, Acorn et bien sûr Blender. Le détail est dans [THIRD_PARTY.md](THIRD_PARTY.md).
+Il s'appuie sur le travail d'autres personnes : Kease, la police Manrope, Acorn, le moteur de Rive et bien sûr Blender. Le détail est dans [THIRD_PARTY.md](THIRD_PARTY.md).
 
 C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.

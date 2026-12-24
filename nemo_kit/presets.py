@@ -4,11 +4,11 @@ import json
 import os
 import re
 import bpy
-from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from . import anchor, anciens_mots, ancre, expr_commandes, expr_notes, expr_valeurs, fx, fx_pile, fx_table, rangement
-from .reperes import OPA, ROT, T, in_comp
+from .reperes import OPA, ROT, T
 
 ADD = {"location", ROT, "delta_location"}
+FXKEY = re.compile(r'\["fx(\d+)_(.+)"\]$')
 
 
 def folder():
@@ -16,28 +16,37 @@ def folder():
 
 
 # ---------------------------------------------------------------- lire et poser
-def _keys(o, path, start, fps):
+def _keys(o, path, start, fps, picked=False):
     for fc in T().curves_for(o, path):
         K = [[(k.co.x - start) / fps, k.co.y, k.interpolation, k.easing, k.handle_left_type, (k.handle_left.x - k.co.x) / fps, k.handle_left.y - k.co.y, k.handle_right_type,
-              (k.handle_right.x - k.co.x) / fps, k.handle_right.y - k.co.y, k.back, k.amplitude, k.period, k.type] for k in fc.keyframe_points]
+              (k.handle_right.x - k.co.x) / fps, k.handle_right.y - k.co.y, k.back, k.amplitude, k.period, k.type] for k in fc.keyframe_points if not picked or k.select_control_point]
         if K:
             yield {"p": path, "i": fc.array_index, "k": K, "m": [[m.type, m.mode_before, m.mode_after] for m in fc.modifiers if m.type == "CYCLES"]}
 
 
-def read(o, rest="LAST"):
-    """Ce qui est animé ou posé sur le calque. rest : la clé qui correspond à la place normale du calque, FIRST, LAST, ou NONE pour des valeurs exactes"""
+def moving(o, what="ANIM"):
+    """Ce qui bouge sur ce calque → (les réglages animés, l'image de la première clé ou None)"""
+    only = what == "CLES"
+    paths = [p for p in dict.fromkeys(fc.data_path for fc in T().curves_of(o) if not fc.data_path.startswith("pose")) if what != "EFFETS" or FXKEY.match(p)]
+    return paths, min((k.co.x for p in paths for fc in T().curves_for(o, p) for k in fc.keyframe_points if not only or k.select_control_point), default=None)
+
+
+def read(o, rest="LAST", what="ANIM"):
+    """Ce qui est animé ou posé sur le calque. rest : la clé qui correspond à la place normale du calque, FIRST, LAST, ou NONE pour des valeurs exactes.
+    what : ANIM tout, EFFETS les effets et leur animation, CLES les clés choisies seulement"""
     s = bpy.context.scene
     fps = s.render.fps / s.render.fps_base
-    st = [q for q in fx_pile.stack(o) if q[1] != "texte" or o.type == "FONT"]
-    paths = list(dict.fromkeys(fc.data_path for fc in T().curves_of(o) if not fc.data_path.startswith("pose")))
-    first = [min(k.co.x for k in fc.keyframe_points) for p in paths for fc in T().curves_for(o, p) if len(fc.keyframe_points)]
-    start, cles = min(first) if first else s.frame_current, []
+    only = what == "CLES"
+    paths, start = moving(o, what)
+    start, cles = s.frame_current if start is None else start, []
     for p in paths:
-        for c in _keys(o, p, start, fps):
+        for c in _keys(o, p, start, fps, only):
             v = c["k"][0 if rest == "FIRST" else -1][1]
             c["r"], c["mode"] = v, "SET" if rest == "NONE" else "ADD" if p in ADD else "MUL" if p == "scale" and abs(v) > 1e-6 else "SET"
             cles.append(c)
-    E = {p: r["t"] for p, r in expr_notes.recs(o).items() if r.get("on")}
+    E = {} if only else {p: r["t"] for p, r in expr_notes.recs(o).items() if r.get("on") and (what != "EFFETS" or FXKEY.match(p))}
+    on_fx = {int(m[1]) for c in cles if (m := FXKEY.match(c["p"]))}      # des clés d'un effet : l'effet vient avec
+    st = [q for q in fx_pile.stack(o) if (q[1] != "texte" or o.type == "FONT") and (not only or q[0] in on_fx)]
     F = [{"n": i, "sorte": k, "actif": on, "nom": o.get("ak_fxn", {}).get(str(i), ""),
           "v": {q[0]: expr_valeurs.flat(o[fx_pile.prop(i, q[0])]) for q in fx_table.FX[k][3] if q[2] != fx_table.L and fx_pile.prop(i, q[0]) in o and fx_pile.path(i, q[0]) not in E}} for i, k, on in st]
     return {"effets": F, "cles": cles, "expressions": E}
@@ -104,7 +113,7 @@ def apply(context, o, d, frame):
             fx.save(o, [[n, x, on and n != i] for n, x, on in fx_pile.stack(o)])
 
     def to(p):
-        m = re.match(r'\["fx(\d+)_(.+)"\]$', p)
+        m = FXKEY.match(p)
         return p if not m else fx_pile.path(new[int(m[1])], m[2]) if int(m[1]) in new else None
     for c in d.get("cles", []):
         p = to(c["p"])
@@ -133,7 +142,7 @@ def _k(p, i, mode, *keys, rest=0.0, out=False):
 
 
 def _shelf():
-    op = lambda a, b, t=.5, o=False: _k(OPA, 0, "SET", (0, a), (t, b), out=o)
+    op = lambda a, b, t=.5, o=False: _k(OPA, 0, "SET", (0, 100 * a), (t, 100 * b), out=o)
     move = lambda i, d, o=False: _k("location", i, "ADD", *(((0, 0), (.6, d)) if o else ((0, d), (.8, 0))), out=o)
     size = lambda a, b, t=.7, o=False: [_k("scale", i, "MUL", (0, a), (t, b), rest=1.0, out=o) for i in (0, 1)]
     blur = lambda a, b, t=.6, o=False: ([{"n": 1, "sorte": "blur", "actif": True, "nom": "", "v": {}}], [_k('["fx1_rayon"]', 0, "SET", (0, a), (t, b), out=o)])
@@ -150,168 +159,29 @@ def _shelf():
 
 
 def mine():
-    try:
-        return sorted((f[:-5] for f in os.listdir(folder()) if f.endswith(".json")), key=str.lower)
-    except OSError:
-        return []
+    """Mes préréglages : « Dossier/Nom », sans l'extension"""
+    out, top = [], folder()
+    for d, D, F in os.walk(top):
+        D[:] = [n for n in D if n[0] != "."]
+        home = os.path.relpath(d, top).replace(os.sep, "/")
+        out += [("" if home == "." else home + "/") + f[:-5] for f in F if f.endswith(".json") and f[0] != "."]
+    return sorted(out, key=str.lower)
+
+
+def path(key, end=".json"):
+    return os.path.join(folder(), *key.split("/")) + end
 
 
 def get(name, group=""):
     if group:
         return _shelf()[group][name]
-    with open(os.path.join(folder(), name + ".json"), encoding="utf-8") as f:
-        return json.loads(anciens_mots.words(f.read()))      # un préréglage d'avant la 0.7, ou reçu de quelqu'un
+    with open(path(name), encoding="utf-8") as f:
+        return sound(json.loads(anciens_mots.words(f.read())))      # un préréglage d'avant la 0.7, ou reçu de quelqu'un
 
 
-# ---------------------------------------------------------------- commandes
-class _Op:
-    bl_options = {"REGISTER", "UNDO"}
-
-    @classmethod
-    def poll(cls, context):
-        return bool(T()) and in_comp(context.scene)
-
-
-class AK_OT_preset_save(_Op, bpy.types.Operator):
-    "Garder les effets, les clés et les expressions du calque pour les reposer ailleurs"
-    bl_idname = "nemo_kit.preset_save"
-    bl_label = "Enregistrer le préréglage"
-    name: StringProperty(name="Nom")
-    rest: EnumProperty(name="Place du calque", items=[("LAST", "À la fin", "Une entrée : le calque arrive à sa place"), ("FIRST", "Au début", "Une sortie : le calque part de sa place"),
-                                                      ("NONE", "Valeurs exactes", "Mêmes coordonnées, où que soit le calque")])
-
-    def invoke(self, context, event):
-        o = context.object
-        if o is None or not o.select_get():
-            self.report({"INFO"}, "Sélectionner d'abord un calque animé")
-            return {"CANCELLED"}
-        self.name = o.name
-        return context.window_manager.invoke_props_dialog(self, width=360)
-
-    def draw(self, context):
-        self.layout.use_property_split = True
-        self.layout.prop(self, "name")
-        self.layout.prop(self, "rest", expand=True)
-
-    def execute(self, context):
-        o = context.object
-        n = re.sub(r'[\\/:*?"<>|]', "-", self.name).strip(" .")
-        d = read(o, self.rest) if o else {}
-        if not n or not any(d.values()):
-            self.report({"WARNING"}, "Rien à garder : ce calque n'a ni effet, ni clé, ni expression" if n else "Donner un nom")
-            return {"CANCELLED"}
-        p, k = os.path.join(folder(), n + ".json"), 2
-        while os.path.exists(p):                        # jamais d'écrasement
-            p, k = os.path.join(folder(), f"{n} {k}.json"), k + 1
-        with open(p, "w", encoding="utf-8") as f:
-            json.dump({"nemo_kit": 1, **d}, f, ensure_ascii=False)
-        context.window_manager.ak_pre_mine = True
-        self.report({"INFO"}, f"Préréglage « {os.path.basename(p)[:-5]} » enregistré")
-        return {"FINISHED"}
-
-
-class AK_OT_preset_apply(_Op, bpy.types.Operator):
-    "Poser ce préréglage sur les calques sélectionnés, à partir de l'image courante"
-    bl_idname = "nemo_kit.preset_apply"
-    bl_label = "Appliquer le préréglage"
-    name: StringProperty()
-    group: StringProperty()
-
-    def execute(self, context):
-        t, s = T(), context.scene
-        L = [o for o in t.layers(context) if o.select_get() and not o.hide_select] or [o for o in t.picked_layers(context) if not o.hide_select]
-        if not L:
-            self.report({"INFO"}, "Sélectionner d'abord un calque")
-            return {"CANCELLED"}
-        try:
-            d = get(self.name, self.group)
-        except (OSError, ValueError, KeyError):
-            self.report({"ERROR"}, f"Préréglage « {self.name} » illisible")
-            return {"CANCELLED"}
-        lost = []
-        for n, o in enumerate(L):
-            lost += apply(context, o, d, s.frame_current + n * context.window_manager.ak_pre_step)
-        for o in L:
-            t.show(o, list(dict.fromkeys([*t.shown(o), *[c["p"] for c in d["cles"] if not c["p"].startswith("[")]])))
-        s.frame_set(s.frame_current)
-        t.redraw()
-        if lost:
-            self.report({"WARNING"}, "Non posé : " + ", ".join(dict.fromkeys(lost)))
-        return {"FINISHED"}
-
-
-class AK_OT_preset_do(bpy.types.Operator):
-    "Gérer mes préréglages"
-    bl_idname = "nemo_kit.preset_do"
-    bl_label = "Préréglages"
-    do: EnumProperty(items=[("DELETE", "Supprimer", "Supprimer ce préréglage"), ("FOLDER", "Ouvrir le dossier", "Ouvrir le dossier de mes préréglages")])
-    name: StringProperty()
-
-    def invoke(self, context, event):
-        if self.do == "DELETE":
-            return context.window_manager.invoke_confirm(self, event, title="Supprimer le préréglage", message=f"« {self.name} » sera supprimé de la liste et du disque.", confirm_text="Supprimer")
-        return self.execute(context)
-
-    def execute(self, context):
-        if self.do == "FOLDER":
-            bpy.ops.wm.path_open(filepath=folder())
-        elif self.name in mine():
-            os.remove(os.path.join(folder(), self.name + ".json"))
-        return {"FINISHED"}
-
-
-def browser(l, wm, q):
-    """La fin de la liste des effets : mes préréglages, puis ceux qui sont livrés"""
-    def head(prop, text):
-        shown = bool(q) or getattr(wm, prop)
-        r = l.row(align=True)
-        r.alignment = "LEFT"
-        r.prop(wm, prop, text=text, icon="DOWNARROW_HLT" if shown else "RIGHTARROW", emboss=False)
-        return l.column(align=True) if shown else None
-
-    def line(c, n, g):
-        r = c.row(align=True)
-        a = r.row(align=True)
-        a.alignment = "LEFT"
-        a.label(text="", icon="BLANK1")
-        b = a.operator("nemo_kit.preset_apply", text=n, icon="PRESET", emboss=False)
-        b.name, b.group = n, g
-        return r
-    M = [n for n in mine() if q in ("préréglage " + n).lower()]
-    if M or not q:
-        c = head("ak_pre_mine", "Mes préréglages")
-        if c:
-            for n in M:
-                r = line(c, n, "")
-                r.label(text="")
-                b = r.operator("nemo_kit.preset_do", text="", icon="X", emboss=False)
-                b.do, b.name = "DELETE", n
-            r = c.row(align=True)
-            r.operator("nemo_kit.preset_save", text="Enregistrer le calque…", icon="ADD")
-            r.operator("nemo_kit.preset_do", text="", icon="FILE_FOLDER").do = "FOLDER"
-    for k, (g, D) in enumerate(_shelf().items()):
-        F = [n for n in D if q in f"préréglage {g} {n}".lower()]
-        c = head(f"ak_pre_{k}", g) if F else None
-        for n in F if c else ():
-            line(c, n, g)
-    if not q and any(getattr(wm, p) for p in ("ak_pre_mine", "ak_pre_0", "ak_pre_1", "ak_pre_2")):
-        l.prop(wm, "ak_pre_step")
-
-
-classes = (AK_OT_preset_save, AK_OT_preset_apply, AK_OT_preset_do)
-
-
-def register():
-    W = bpy.types.WindowManager
-    for n in ("mine", "0", "1", "2"):
-        setattr(W, "ak_pre_" + n, BoolProperty(name="Préréglages"))
-    W.ak_pre_step = IntProperty(name="Cascade (images)", min=0, max=200, description="Décalage d'un calque sélectionné au suivant quand on applique un préréglage")
-    for c in classes:
-        bpy.utils.register_class(c)
-
-
-def unregister():
-    for c in reversed(classes):
-        bpy.utils.unregister_class(c)
-    for n in ("mine", "0", "1", "2", "step"):
-        delattr(bpy.types.WindowManager, "ak_pre_" + n)
+def sound(d):
+    """Ce préréglage, s'il a bien la forme d'un préréglage. ValueError sinon"""
+    many = d.get("calques", [d]) if isinstance(d, dict) else None
+    if not isinstance(many, list) or not all(isinstance(q, dict) and isinstance(q.get("cles", []), list) and isinstance(q.get("effets", []), list) and isinstance(q.get("expressions", {}), dict) for q in many):
+        raise ValueError("Préréglage illisible")
+    return d

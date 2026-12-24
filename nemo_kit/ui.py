@@ -1,7 +1,7 @@
-"""Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
+"""Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, multiparent, panes, pivot, pivot_place, precomp, reshape, shape_look, sound, source_text, tous_ensemble, units
-from .fx_ui import draw_browser
+from . import align, boite_ui, brosses_ui, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
+from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
 from .text_anim import inputs_of, modifier_of
@@ -54,10 +54,13 @@ class AK_PT_selected(_P):
             bucket.options(lay, context)
         elif b:
             c = lay.column(align=True)
-            c.prop(b, "size", text="Taille du pinceau", slider=True)
+            gp = o.mode == "PAINT_GREASE_PENCIL"
+            c.prop(context.window_manager.ak_brosse if gp else b, "taille" if gp else "size", text="Taille du pinceau", slider=True)
             c.prop(b, "strength", text="Force", slider=True)
-            if o.mode == "PAINT_GREASE_PENCIL":
+            if gp:
                 c.prop(b, "color", text="")
+                if in_comp(context.scene):
+                    brosses_ui.options(lay, context)
         t = T()
         c = lay.column(align=True)
 
@@ -78,7 +81,7 @@ class AK_PT_selected(_P):
                 r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = path
             link = (lambda r: r.prop(o, "ak_scale_free", text="", icon="UNLINKED" if o.ak_scale_free else "LINKED", emboss=False, invert_checkbox=True)) if path == "scale" else None
             v = panes.line(c, label, watch, link)
-            tall = path == "location" and len(fields) == 3      # à trois côte à côte, un nombre de trois chiffres perd le dernier
+            tall = path in {"location", "scale"} and len(fields) == 3      # à trois côte à côte, un nombre de trois chiffres perd le dernier
             v = v.column(align=True) if tall else v
             for f in fields:
                 v.prop(o, tous_ensemble.twin(o, f), text=f[-1].upper() if tall else "")
@@ -101,6 +104,7 @@ class AK_PT_selected(_P):
             tous_ensemble.draw_paint(c, context)
         elif fond_contour.able(o) and in_comp(context.scene):
             shape_look.draw(c, o)
+            forme_vive.draw(c, o)
             if n and n.type == "VALTORGB":
                 c.template_color_ramp(n, "color_ramp")
         elif n and n.type == "RGB":
@@ -147,6 +151,8 @@ class AK_PT_text(_P):
             r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=keyed, depress=keyed).path = source_text.PATH
             r.prop(d, "body", text="")
             r.operator("nemo_kit.expr_open", text="", icon="DRIVER", depress=exprs.on(o, source_text.PATH)).path = source_text.PATH
+            if in_comp(context.scene) and o.select_get():
+                lettres_ui.draw(l, context)
             l.template_ID(d, "font", open="font.open", unlink="font.unlink")
             c = l.column(align=True)
             for q, n in (("size", "Taille"), ("space_line", "Interligne"), ("space_character", "Approche")):
@@ -154,6 +160,7 @@ class AK_PT_text(_P):
             if in_comp(context.scene) and o.select_get():
                 shape_look.draw_text(c, context)
             l.row(align=True).prop(d, "align_x", expand=True, icon_only=True)
+            boite_ui.button(l, context)
             l.operator("nemo_kit.show_text", text="Animer ce texte", icon="FONT_DATA")
         m = modifier_of(o)
         if m:
@@ -164,7 +171,7 @@ class AK_PT_text(_P):
 
 
 class AK_PT_presets(_P):
-    bl_label = "Effets et animations prédéfinies"
+    bl_label = "Liste d'effets"
     bl_order = 3
 
     @classmethod
@@ -184,6 +191,7 @@ class AK_PT_layers(_P):
                         ("ELLIPSE", "Ellipse", "MESH_CIRCLE"), ("GRADIENT", "Dégradé", "NODE_TEXTURE"), ("NULL", "Objet nul", "EMPTY_AXIS"), ("ADJUST", "Calque d'effets", "SHADERFX"),
                         ("JOY", "Manette", "EMPTY_ARROWS"), ("SLIDER", "Curseur", "DRIVER_DISTANCE")):
             g.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
+        g.operator("nemo_kit.espace", text="Dessin dans l'espace", icon="GREASEPENCIL").do = "NEW"
 
 
 class AK_PT_comp(_P):

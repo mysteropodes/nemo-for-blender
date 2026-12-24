@@ -3,7 +3,7 @@ import os
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import machine
+from . import fx_echelle, machine
 
 # Le numéro de chaque format est écrit dans les projets : ne jamais le changer
 KINDS = [("MP4", "MP4 H.264", "Avec le fond de la compo", 0), ("H265", "MP4 H.265", "Avec le fond de la compo ; deux fois plus léger que le H.264, moins lu partout", 4),
@@ -106,6 +106,8 @@ def shrink(s, opt):
     s["ak_taille"] = [r.resolution_x, r.resolution_y, r.resolution_percentage]
     r.resolution_percentage = 100
     for nt in list(_trees(s.compositing_node_group, set())):
+        if fx_echelle.ZOOM in nt.nodes:                 # cet arbre mesure lui-même son échelle : compter la réduction ici l'appliquerait deux fois
+            continue
         for n in list(nt.nodes):
             q = n.inputs.get("Size") if n.bl_idname == "CompositorNodeBlur" else n.inputs[1] if n.bl_idname == "CompositorNodePixelate" else None
             if q is None or not q.links:

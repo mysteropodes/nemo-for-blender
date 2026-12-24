@@ -3,7 +3,7 @@ import json
 import bpy
 from bpy.props import FloatProperty, StringProperty
 from mathutils import Vector
-from . import rig, rig_shape
+from . import maille_outil, maille_volet, rig, rig_shape
 from .comp import PX
 from .reperes import T, in_comp
 from .rig_choix import pick, picked, verts
@@ -11,6 +11,7 @@ from .rig_prise import active, flip, key, layer, limb, state
 
 MODES = (("PIN", "Poser", "Cliquer pour poser les pins l'un après l'autre, du haut du membre vers son bout"), ("MOVE", "Bouger", "Tirer un pin ou plusieurs. Maj pour en ajouter, tirer dans le vide pour encadrer"),
          ("IK", "Bras", "Tirer la main : l'épaule reste en place et le coude se plie. Alt+clic : plier dans l'autre sens"), ("MAGNET", "Aimant", "Pousser les points du tracé pris dans le cercle"),
+         ("BONE", "Os", "Pour une image : cliquer pour poser des os à la suite, tirer un os pour le plier. Entrée : autre chaîne"),
          ("PAINT", "Peindre", "Cliquer sur un pin, puis peindre son influence. Alt : retirer. Maj : adoucir. Touches [ et ] : taille du pinceau"))
 
 
@@ -65,6 +66,8 @@ class AK_OT_rig_do(bpy.types.Operator):
 
     def execute(self, context):
         k, o, wm = self.do, layer(context), context.window_manager
+        if maille_outil.on(context) and k in {"CHAIN", "DROP", "REST", "KEYS"}:
+            return maille_outil.typed(context, k)
         if k == "OPEN":
             from . import panes
             panes.show(context, "Shapper", "R")
@@ -156,6 +159,9 @@ class AK_PT_rig(bpy.types.Panel):
                 r.prop_enum(wm, "ak_rig_mode", k)
         else:
             c.operator("nemo_kit.tool", text="Prendre l'outil Shapper", icon="GROUP_BONE").tool = "SHAPPER"
+        if maille_outil.on(context):
+            maille_volet.draw(lay, context)
+            return
         if o is None:
             c = lay.column()
             c.enabled = False

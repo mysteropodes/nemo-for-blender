@@ -2,7 +2,7 @@
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
 import bpy
-from . import curves, fx_pile
+from . import curves, fx_grains_trace, fx_grains_vie, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing
 from .reperes import T, scenes
@@ -46,6 +46,9 @@ def set_param(o, i, q, v):
         return
     v = cast(q, v, o, i)
     p = path(i, q[0])
+    if q[0] in {"colonnes", "rangees"}:
+        from .fx_maille import resize
+        resize(o, i, q[0], int(v))
     if expr_notes.on(o, p):
         v = [exprs.nudge(o, p, k, w) for k, w in enumerate(v)] if q[2] == C else cast(q, exprs.nudge(o, p, None, v), o, i)
     if q[0] == "genre" and (3 in (v, o.get(prop(i, q[0])))) and any(n == i and k == "tube" for n, k, _on in stack(o)):      # un ressort est plus serré qu'une corde : sa longueur de tour suit, si elle n'a pas été touchée
@@ -119,6 +122,8 @@ def add(context, o, kind):
         o[prop(i, "groupe")] = 1
     if kind == "curves":
         curves.tree(o, i)
+    if kind == "grains":
+        fx_grains_vie.tree(o, i)
     if kind == "texte":
         from .text_range import start
         start(o, i)
@@ -128,8 +133,17 @@ def add(context, o, kind):
     if kind == "rough":
         from .fx_rough import start
         start(o, i)
+    if kind == "boite":
+        from .boite_pose import dress
+        dress(o, i, "simple")
     if kind in {"tube", "extrude"}:
         tones(o, i, kind)
+    if kind == "forme":
+        from . import fx_forme
+        fx_forme.start(o, i)
+    if kind == "degrade":
+        from . import fx_degrade
+        fx_degrade.start(o, i, *scenes(o)[:1])
     from .fx_plus import start
     start(o, i, kind)
     save(o, st + [[i, kind, True]])
@@ -171,16 +185,21 @@ def zone(context, L, i_of):
 def drop(o, i):
     from . import expr_notes, exprs
     from .courbes import _drop
+    from .tl_data import plie
     for p in [p for p in expr_notes.recs(o) if p.startswith(f'["fx{i}_')]:
         exprs.remove(o, p)
     if str(i) in o.get("ak_fxn", {}):
         rename(o, i, "") if any(n == i for n, _k, _on in stack(o)) else o["ak_fxn"].pop(str(i))
     bad.pop((o.name, i), None)
+    if o.ak_plis:                                       # le prochain effet qui prendra ce numéro s'ouvre
+        plie(o, [f"FX{i}", f"V{i}"], False)
     for k in [k for k in o.keys() if k.startswith(f"fx{i}_")]:
         if o.animation_data and o.animation_data.action:
             _drop(o, f'["{k}"]')
         del o[k]
     curves.drop(o, i)
+    fx_grains_vie.drop(o, i)
+    fx_grains_trace.forget(o, i)
 
 
 def adjust_layer(context):

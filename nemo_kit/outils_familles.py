@@ -7,7 +7,7 @@ DRAWN = ("G_LINE", "G_BOX", "G_CIRCLE")
 
 
 #          titre, outils, touche
-FAMILY = {"VIEW": ("Vue", VIEWS, "H"), "CAMERA": ("Caméra", CAMERA, "C"), "SHAPE": ("Formes", SHAPES, "Q"), "SOLID": ("Objets 3D", SOLIDS, ""), "PEN": ("Plume", ("PEN", "POINTS"), "G"),
+FAMILY = {"VIEW": ("Vue", VIEWS, "H"), "CAMERA": ("Caméra", CAMERA, "C"), "SHAPE": ("Formes", SHAPES, "Q"), "SOLID": ("Objets 3D", SOLIDS, ""), "PEN": ("Plume", ("PEN", "POINTS", "FEATHER"), "G"),
           "PAINT": ("Peinture", (*PAINT, "ROTO"), "B"), "PUPPET": ("Marionnette", ("PUPPET", "SHAPPER"), "P"),
           "LINES": ("Traits dessinés", ("STROKES", "POINTS"), ""), "DRAWN": ("Formes dessinées", DRAWN, "Q")}
 _last = {}                                              # famille : le dernier outil pris

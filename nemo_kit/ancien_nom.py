@@ -6,6 +6,8 @@ from bpy.app.handlers import persistent
 from . import rangement, reperes
 
 OLD, NEW = "After Kit", "Nemo Kit"
+# Le kit cherche ces modificateurs par leur nom. Jusqu'à la 0.8.1, un Blender anglais les enregistrait traduits
+MODIFS = {"Puppet": "Marionnette", "Shaky line": "Trait qui tremble", "Drawing Slider": "Dessin au curseur", "Fill": "Remplissage"}
 
 
 @persistent
@@ -14,6 +16,16 @@ def projects(*_a):
     for g in bpy.data.node_groups:
         if g.name.startswith(OLD) and g.library is None and NEW + g.name[len(OLD):] not in bpy.data.node_groups:
             g.name = NEW + g.name[len(OLD):]
+
+
+@persistent
+def modifs(*_a):
+    """Un projet fait dans un Blender anglais se retrouve dans les deux langues. Renommer suit les pilotes et les clés"""
+    for o in bpy.data.objects:
+        for m in o.modifiers if not (o.library or o.override_library) else ():
+            g = getattr(m, "node_group", None)
+            if m.name in MODIFS and (m.type == "GREASE_PENCIL_TIME" or g and g.name.startswith(NEW)) and MODIFS[m.name] not in o.modifiers:
+                m.name = MODIFS[m.name]
 
 
 @persistent
@@ -53,6 +65,7 @@ def _font():
 
 def _late():
     projects()
+    modifs()
     spaces()
     _font()
     return None
@@ -63,12 +76,12 @@ def register():
         _files()
     except (OSError, ValueError) as e:
         print("Nemo Kit, anciens réglages :", e)
-    bpy.app.handlers.load_post[:0] = (projects, spaces)
+    bpy.app.handlers.load_post[:0] = (projects, modifs, spaces)
     bpy.app.timers.register(_late, first_interval=.05)
 
 
 def unregister():
-    for f in (projects, spaces):
+    for f in (projects, modifs, spaces):
         if f in bpy.app.handlers.load_post:
             bpy.app.handlers.load_post.remove(f)
     if bpy.app.timers.is_registered(_late):

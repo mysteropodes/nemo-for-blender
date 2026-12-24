@@ -2,6 +2,7 @@
 il suit donc le projet partout, même sans Nemo Kit. L'ordre de la liste reste celui de l'empilement à l'image."""
 import bpy
 from bpy.props import BoolProperty
+from . import maille_calque
 from .dossiers_lus import branch, chosen, commit, content, flat, inner, marked, ordered, ordered_layers, parents, picked, span, tree
 from .reperes import T
 
@@ -33,6 +34,7 @@ def put(scene, items, dest=None, anchor=None, after=False):
     from .comp_lu import refused
     if refused(scene, items, dest):                     # une compo ne se range pas dans elle-même
         return
+    items = maille_calque.along(items)
     nodes = tree(scene)
     line = branch(nodes, dest)
     i = next((k + after for k, n in enumerate(line) if n[1] == anchor), len(line))

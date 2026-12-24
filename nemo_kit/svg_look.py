@@ -1,7 +1,7 @@
 """Ce que l'export SVG sait dire d'un calque : par quel chemin il passe, son fond, son dégradé, ses contours."""
 import math
 import numpy as np
-from . import dossier, fx_pile, fx_table, mattes_image, shapes2d, svg_trace as tr
+from . import dossier, fx_degrade, fx_pile, fx_table, lettres, mattes_image, shapes2d, svg_trace as tr
 from .aplats import color_source
 from .couleurs import srgb
 from .comp import PX
@@ -20,9 +20,13 @@ class Look:
             self.cache[k] = self._plan(o)
         return self.cache[k]
 
+    def effects(self, o):
+        """Les effets à dire : (numéro, sorte, dossier d'où il vient)"""
+        return [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL]
+
     def _plan(self, o):
-        E = [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL]
-        K = {k for _i, k, _h in E}
+        E = self.effects(o)
+        K = {k for _i, k, _h in E} | ({"texte"} if lettres.on(o) else set())             # plusieurs styles : les nœuds écrivent le texte, comme avec un animateur
         P = {"E": E, "K": K, "halo": [(i, k) for i, k, _h in E if k in ("shadow", "glow")], "alpha": 1.0, "line": [], "tint": [(i, k, h) for i, k, h in E if k in FLAT]}
         image = lambda why: {**P, "how": "IMAGE", "why": why}
         said = lambda L: image(" et ".join(sorted({fx_table.FX[k][0] for k in L})))
@@ -40,7 +44,7 @@ class Look:
             return {**P, "how": "PICTURE", "node": n}
         if o.type not in {"MESH", "CURVE", "FONT"}:
             return image("objet 3D")
-        bad = rest - FLAT - SHAPE - {"stroke", "trim", "ramp"}
+        bad = rest - FLAT - SHAPE - {"stroke", "trim", "ramp", "degrade"}
         for i, k, _h in E:
             if k == "mask":
                 if self.fxv(o, i, k, "doux") > .01:
@@ -51,8 +55,8 @@ class Look:
         if bad:
             return said(bad)
         for i, k, h in E:
-            if k == "ramp" and (h is not None or P["tint"]):
-                return said({"ramp"})
+            if k in {"ramp", "degrade"} and (h is not None or P["tint"]):
+                return said({k})
         box = self._local(o)
         if node is None or node.type not in ("RGB", "VALTORGB"):
             return image("matière faite de nœuds")
@@ -66,6 +70,12 @@ class Look:
         r = next((i for i, k, _h in E if k == "ramp"), None)
         if r is not None:
             P["grad"] = self._axis(o, r, node, box)
+        for i, k, _h in E:
+            if k == "degrade":
+                a = fx_pile.aim(o, i, k)
+                base = tuple(node.outputs[0].default_value)[:3] if node.type == "RGB" else None
+                g = fx_degrade.written(lambda q: self.fxv(o, i, k, q), base, lambda f: plane(lambda p: f(p[0] * PX, -p[1] * PX)), srgb)
+                P.update({n: g for n, no in (("grad", 2), ("ink", 1)) if a != no})
         if any(m.type not in {"NODES", "HOOK"} for m in o.modifiers) or any(m.type == "NODES" and not m.name.startswith("AK ") for m in o.modifiers):
             P["warp"] = True                            # un os, une grille, un groupe de nœuds à lui
         hard = SHAPE & K or "warp" in P or o.type == "MESH" and self._square(o) is None
@@ -208,6 +218,8 @@ class Look:
 
     def ink(self, o, i, v):
         """Couleur du contour i"""
+        if "ink" in self.plan(o):
+            return self.plan(o)["ink"]
         c, c2 = tuple(v["couleur"])[:3], tuple(v["couleur2"])[:3]
         if v["grad"] > .5:                              # dégradé droit : la géométrie du trait dit où l'on en est, il reste à retrouver son axe
             X = []

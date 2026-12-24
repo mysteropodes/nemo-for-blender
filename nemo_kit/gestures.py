@@ -55,6 +55,8 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             self.kind = "VOID"
             return self.start(context)
         self.kind, d = z
+        if self.kind == "TAG":                         # un marqueur de calque : son propre geste, avec sa propre annulation
+            return {"FINISHED"} if bpy.ops.nemo_kit.layer_marker_drag("INVOKE_DEFAULT") == {"FINISHED"} else {"CANCELLED"}
         if self.kind == "EXPR":
             t.pick(context, [d[0]])
             bpy.ops.nemo_kit.expr_open(path=d[1], ci=-1 if d[2] is None else d[2])
@@ -223,26 +225,26 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             return "Choisir ce que le rectangle touche   (Maj : ajouter)"
         if k == "WORK":
             a, b, _on = self.keep
-            if event.shift:
+            if self.pulls(context, event):
                 d = self.snap(context, {"IN": [a], "OUT": [b + 1]}.get(self.obj, [a, b + 1]), d)
             a, b = tl_gestes.work_at(self.obj, a, b, d)
             tl_durees.set_work(sc, a, b)
             return f"Zone de travail : {skin.timecode(sc, a)} à {skin.timecode(sc, b)}   (Maj : aimanter)"
         if k == "MARK":
-            if event.shift:
+            if self.pulls(context, event):
                 d = self.snap(context, [self.grab], d)
             for m, f in self.marks:
                 m.frame = f + d
             return f"Marqueur : {skin.timecode(sc, self.grab + d)}   ({d:+d})"
         if k == "STRETCH":
-            x = self.grab + (self.snap(context, [self.grab], d) if event.shift else d)
+            x = self.grab + (self.snap(context, [self.grab], d) if self.pulls(context, event) else d)
             x = max(x, self.pivot + 1) if self.grab > self.pivot else min(x, self.pivot - 1)
             fac = (x - self.pivot) / (self.grab - self.pivot)
             for (_f, q), o, l in zip(self.keys, self.orig, self.late):
                 put(q, o, round(self.pivot + (o[0] + l - self.pivot) * fac) - l, fac)
             return f"Étirer les clés : {fac * 100:.0f} %"
         if k in CARRY and not (k == "K_FILL" and self.cmd):
-            if event.shift:
+            if self.pulls(context, event):
                 near = {q[0] + l for q, l in zip(self.orig, self.late)}
                 ends = [x + t.late(self.obj, t.BAR) for x in tl_bords.grabs({self.obj: {self.side}}, {self.obj: self.was[self.obj][0]})] if k == "EDGE" else [self.grab + self.lead] if k != "K_FILL" else [min(near), max(near)]
                 d = self.snap(context, ends, d)

@@ -18,7 +18,7 @@ def photo(n, k):
     def f():
         w = F1(k)
         with bpy.context.temp_override(window=w):
-            for _ in range(2): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2); bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
+            __import__("ecran").photo(OUT + "/" + n + ".png")
     return f
 def debut():
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT") if not S().get("ak_compo") else None; bpy.ops.nemo_kit.add_layer(kind="RECT"); bpy.ops.ed.undo_push(message="un"); bpy.ops.nemo_kit.add_layer(kind="ELLIPSE"); bpy.ops.ed.undo_push(message="deux")

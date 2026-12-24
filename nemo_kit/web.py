@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, index, machine, palette, parents_lus, pen_points, renders, source_text, trace
+from . import bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, lettres, index, machine, palette, parents_lus, pen_points, renders, source_text, trace
 from .aplats import color_source
 from .comp import PX
 from .fx_noeuds import image_node
@@ -382,6 +382,8 @@ class Lottie:
         elif o.type == "FONT":
             if source_text.KEY in o:
                 self.miss(o, "texte source animé (figé)")
+            if lettres.on(o):
+                self.miss(o, "couleurs des lettres (une seule)")
             P = [{"ty": "sh", "ks": {"a": 0, "k": straight(outline(q, True))}} for _t, _f, _at, S in formes_coupe.cut(self.c, o, "LINE") for q in S]
         else:
             P = self.paths(o)

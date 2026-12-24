@@ -1,7 +1,7 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx, fx_clip, fx_pile, graph, graph_edit, links, mattes_image, panes, parents_commandes, parents_lus,
+from . import (canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, mattes_image, panes, parents_commandes, parents_lus,
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
@@ -51,10 +51,8 @@ class AK_OT_tl_click(bpy.types.Operator):
         elif sub and sub[1] == skin.MP_ROW:             # plie ou déplie les influences
             P, was = set(parents_lus.paths(sub[0])), set(t.shown(sub[0]))
             t.show(sub[0], was - P if was & P else was | P, keep=True)
-        elif sub and sub[1].startswith(skin.GR_ROW):    # plie ou déplie un groupe, et avec Cmd (Ctrl) tout ce qu'il contient
-            o, k = sub[0], sub[1][len(skin.GR_ROW):]
-            on = k not in tl_data.plis(o)
-            tl_data.plie(o, [k] + ([f"FX{q[0]}" for q in fx_pile.stack(o)] if k == "FX" and (event.oskey or event.ctrl) else []), on)
+        elif sub and sub[1].startswith((skin.GR_ROW, skin.GP_ROW)):    # plie ou déplie un groupe, et avec Cmd (Ctrl) tout ce qu'il contient
+            clic_dossier.titre(event, sub[0], sub[1])
         elif sub and sub[1].startswith(skin.MT_ROW):
             self.matte(context, sub[0], int(sub[1][len(skin.MT_ROW):]), mx, skin.cols(region), (sub[2] + sub[3]) / 2, u)
         elif sub and sub[1].startswith(skin.FX_ROW):
@@ -436,8 +434,7 @@ class AK_OT_context_menu(bpy.types.Operator):
         region, my = context.region, event.mouse_region_y
         if columns.menu(context, event):
             return {"FINISHED"}
-        if region.type == "WINDOW" and t.work_band(region)[0] <= my <= t.work_band(region)[1] and context.scene.use_preview_range:
-            bpy.ops.wm.call_menu(name="AK_MT_work")
+        if region.type == "WINDOW" and marqueurs.menu(context, event):      # zone de travail, marqueurs
             return {"FINISHED"}
         if region.type == "WINDOW" and graph.on(context) and graph_edit.menu(context, event):
             return {"FINISHED"}

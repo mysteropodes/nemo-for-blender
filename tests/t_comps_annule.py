@@ -24,7 +24,8 @@ def coup():
         if cl.settle(C.scene): BAD.append(("encore", a))
         for x in D.objects:
             q = comp_lien.source(x)
-            if q is not None and "location" not in comp_empreinte._alive(x) and abs(x.location.y - q.location.y) > 1e-4 and x.parent and cl.COMP in x.parent: BAD.append(("écart", a, x.name))
+            if q is not None and "location" not in comp_empreinte._alive(x) and abs(x.location.y - q.location.y) > 1e-4 and x.parent and cl.COMP in x.parent:
+                BAD.append(("écart", a, x.name)); print("ECART", g, a, x.name, tuple(round(v, 4) for v in x.location), "origine", q.name, tuple(round(v, 4) for v in q.location), "vu", list(x.get(cl.SEEN) or ()), "empreintes", comp_empreinte.sign(q), comp_empreinte.sign(x, True), [(u.name, [round(v, 4) for m in cl.every(cl.scan(s, u)) if comp_lien.source(m) is q for v in m.location]) for u in cl.uses(s)], flush=True)
     for x in D.objects:
         n = len(x.data.materials) if x.data and hasattr(x.data, "materials") else 0
         if n != len(x.material_slots): print("DESACCORD", x.name, n, len(x.material_slots), flush=True)

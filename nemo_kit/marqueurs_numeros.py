@@ -3,7 +3,7 @@ Dans la vue, 1, 2 et 3 restent les outils de caméra ; la souris sur la timeline
 Sur un clavier français, la touche du 4 écrit « ' » : tant qu'il n'y a pas de marqueur 4, elle garde son raccourci (zones de sécurité)."""
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import petites_touches, touches_base
+from . import marques, petites_touches, touches_base
 from .units import T, comp_view, in_timeline
 
 KEYS = "ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"
@@ -13,6 +13,7 @@ CAMERA = "ONE", "TWO", "THREE"
 def put(scene, n):
     """Pose le marqueur n à la tête de lecture. S'il existe déjà, il s'y déplace"""
     M = scene.timeline_markers
+    marques.sweep(scene)
     m = M.get(str(n)) or M.new(str(n), frame=scene.frame_current)
     m.frame = scene.frame_current
     for q in M:

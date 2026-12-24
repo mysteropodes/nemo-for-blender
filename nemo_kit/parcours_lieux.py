@@ -434,7 +434,7 @@ def speed():
 def cell_bar(k):
     """Un bouton de la barre d'Animation 2D, large comme son texte dans la langue de l'interface"""
     from . import gfx
-    u = bpy.context.preferences.system.ui_scale
+    u = bpy.context.preferences.system.ui_scale or 1      # 0 dans un Blender sans fenêtre au profil neuf
     wide = lambda t: gfx.width(t, 11 * u) / u * 1.1 + 36  # la police des boutons peut être un peu plus large
     x0, x1 = (193, 194 + wide("Nouveau dessin")) if k == "new" else (-167 - wide("Pelure d'oignon"), -139)
     return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", x0, x1)

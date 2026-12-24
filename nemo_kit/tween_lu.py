@@ -4,7 +4,7 @@ import zlib
 import bpy
 import numpy as np
 from functools import lru_cache
-from . import anim2d
+from . import anim2d, liens
 
 AUTO, CURVE, ARC, SIG, OWN, PTS = "ak_auto", "ak_curve", "ak_arc", "ak_sig", "ak_own", "ak_points"
 BOOK = "ak_courbes"                                    # courbes à plusieurs points, rangées dans le dessin ; le trait n'en porte que le numéro
@@ -40,6 +40,10 @@ def put(dr, name, v):
 def read(o, k):
     """{pas (0 : pas d'intervalle), direct, courbe, arc, empreinte}"""
     out = {"step": 0, "live": False, "curve": SOFT, "arc": 0.0, "sig": 0, "pts": None}
+    r = liens.notes(o.data).get(k)
+    if r:                                               # dessin lié : ses réglages sont ceux de cette image
+        q = r["q"]
+        return {**out, **q, "curve": tuple(q["curve"]), "pts": tuple(map(tuple, q["pts"])) if q["pts"] else None}
     for dr in at(o, k):
         v = get(dr, AUTO)
         if v is None or not v.any():
@@ -76,7 +80,13 @@ def shelve(o, P):
     return n
 
 
-def write(o, k, q):
+def write(o, k, q, suit=None):
+    """suit : l'intervalle à reprendre (liens.SAME, liens.BACK), "" pour n'en suivre aucun, rien pour ne pas y toucher"""
+    r = liens.notes(o.data).get(k)
+    if r or suit or k in liens.groups(o):
+        liens.note(o.data, {k: {"q": {"step": int(q["step"]), "live": bool(q["live"]), "curve": [round(float(v), 4) for v in q["curve"]], "arc": round(float(q["arc"]), 6), "sig": int(q["sig"]), "pts": q.get("pts")},
+                                "suit": (r or {}).get("suit", "") if suit is None else suit}})
+        return
     n = shelve(o, q.get("pts"))
     for dr in at(o, k):
         if n or get(dr, PTS) is not None:

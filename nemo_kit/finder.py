@@ -1,7 +1,7 @@
 """Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
 import json
 import bpy
-from . import agrandit, canvas, columns, dock_menus, ease_strip, flybar, index_ui, multiparent, reperes, snap, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, index_ui, multiparent, reperes, rythme, snap, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -10,7 +10,7 @@ from .text_prets import PRESETS
 
 SHELF = _shelf()
 
-EN = {"chemin": "Path Options, texte sur un tracé, text on path, courbe", "texte": "Text Animator, animateur, sélecteur de plage, Range Selector", "blur": "Gaussian Blur, flou", "glow": "Glow", "shadow": "Drop Shadow", "stroke": "Stroke, Trim Paths, réduire les tracés, trait", "fill": "Fill", "ramp": "Gradient Ramp, Ramp",
+EN = {"boite": "Text Box, box, label, highlight, boîte de texte, cadre, fond de texte, étiquette, cartouche, surligneur, surlignage, souligné, encadrer un mot, bulle, sous-titres, bandeau, karaoké", "chemin": "Path Options, texte sur un tracé, text on path, courbe", "texte": "Text Animator, animateur, sélecteur de plage, Range Selector", "blur": "Gaussian Blur, flou", "glow": "Glow", "shadow": "Drop Shadow", "stroke": "Stroke, Trim Paths, réduire les tracés, trait", "fill": "Fill", "ramp": "Gradient Ramp, Ramp",
       "hue": "Hue/Saturation", "bright": "Brightness & Contrast", "tint": "Tint, noir et blanc", "invert": "Invert, négatif", "turb": "Turbulent Displace",
       "twirl": "Twirl, tourbillon, tordre", "bulge": "Bulge, renflement, loupe, gonfler", "wave": "Wave Warp", "vignette": "Vignette, CC Vignette", "aberration": "RGB split, optics", "curves": "Curves, courbe, contraste, étalonnage", "levels": "Levels, courbes, gamma, contraste", "fractal": "Fractal Noise, nuages, fumée, texture", "wipe": "Linear Wipe, volet, transition", "radial": "Radial Wipe, horloge, camembert", "key": "Keylight, Color Key, fond vert, chroma",
       "mosaic": "Mosaic, pixels, pixeliser", "dblur": "Directional Blur, flou de bougé", "repeat": "Repeater, répéter, grille, copies", "mask": "Mask Feather, Mask Expansion, contour progressif du masque, extension, opacité du masque, inverser le masque", "slider": "Slider Control, glissière, contrôle, expression", "angle": "Angle Control", "color": "Color Control, couleur", "check": "Checkbox Control, interrupteur", "point": "Point Control", "layer": "Layer Control", "point3": "3D Point Control", "menu": "Dropdown Menu Control, menu déroulant, switch, choix", "integer": "Integer, int, entier", "string": "String, chaîne, texte libre", "array": "Array, liste de valeurs", "object": "JS Object, JSON, données", "matrix": "Matrix, tableau de tableaux", "grain": "Noise, Add Grain, bruit",
@@ -27,15 +27,18 @@ EN = {"chemin": "Path Options, texte sur un tracé, text on path, courbe", "text
       "sweep": "CC Light Sweep, brillance, logo, shine, éclat", "flare": "Lens Flare, halo lumineux, optical flares, soleil", "bolt": "Lightning, Advanced Lightning, foudre, électricité, orage", "hatch": "Scribble, gribouillage, hachurer, crayon, trait à la main", "edges": "Find Edges, détection des contours, croquis",
       "cartoon": "Cartoon, dessin animé, cel shading, toon, BD", "rays": "CC Light Rays, CC Light Burst, god rays, rayons, soleil, volumétrique",
       "spectrum": "Audio Spectrum, spectre audio, égaliseur, barres, musique, fréquences, visualiseur", "scope": "Audio Waveform, forme d'onde audio, onde sonore, oscilloscope, voix, podcast, visualiseur", "shift": "Time Displacement, slit scan, balayage du temps, étirement, vague",
-      "shatter": "Shatter, fragmenter, exploser, briser, casser, verre, éclats, morceaux, Pixel Polly, explosion", "particles": "Particle Playground, CC Particle World, Particular, neige, pluie, confettis, étincelles, poussière, feu, traînée, émetteur",
+      "shatter": "Shatter, fragmenter, exploser, briser, casser, verre, éclats, morceaux, Pixel Polly, explosion", "grains": "Particle Playground, CC Particle World, neige, pluie, confettis, étincelles, poussière, feu, fumée, feu d'artifice, bulles, traînée, émetteur, rebond, turbulence, simulation", "particles": "particules de la 0.8",
       "lut": "Apply Color LUT, cube, Lumetri, étalonnage, look, 3D LUT, ambiance, film, log", "choke": "Simple Choker, Matte Choker, cache, éroder, dilater, grossir le contour, metaball, gooey, liquide, fondre les formes", "bezier": "Bezier Warp, mesh, coins, drapeau, courber les bords, déformation de Bézier"}
 # (nom After, autres mots, opérateur, réglages, à lancer dans la timeline)
 CMDS[:] = [
+    ("Tempo de la musique…", "tempo, BPM, beat, grille, rythme, mesure", "nemo_kit.tempo_show", {}, 0), ("Trouver le tempo d'après le son", "detect tempo, BPM, beat detection", "nemo_kit.tempo", {"do": "FIND"}, 0),
+    ("Taper au rythme", "tap tempo, BPM", "nemo_kit.tempo_tap", {}, 1), ("Poser un marqueur à chaque mesure", "beat markers, BPM, tempo, marqueurs", "nemo_kit.tempo_marks", {}, 0),
+    ("Copier les marqueurs", "copy markers", "nemo_kit.marker_copy", {}, 0), ("Coller les marqueurs", "paste markers", "nemo_kit.marker_paste", {}, 0), ("Couleur du marqueur", "marker label, marker color, étiquette", "nemo_kit.marker_color", {}, 0),
     ("Nouvelle composition…", "New Composition, Cmd+N", "nemo_kit.comp_new", {}, 0), ("Réglages de composition…", "Composition Settings, Cmd+K, durée, cadence, taille", "nemo_kit.comp_settings", {}, 0),
     ("Importer (SVG, AI, PSD, image, vidéo, son)…", "Import, Cmd+I, importer un fichier, vecteur, image, vidéo, son, métrage, Illustrator, Photoshop, ai, psd, svg, pdf", "nemo_kit.import_footage", {}, 0),
     *[(n, e, "nemo_kit.add_layer", {"kind": k}, 0) for k, n, e in (("TEXT", "Nouveau texte", "New Text, typo"), ("SOLID", "Nouveau solide", "New Solid, aplat, fond"), ("NULL", "Nouvel objet nul", "New Null Object, contrôleur"),
         ("ADJUST", "Nouveau calque d'effets", "New Adjustment Layer, calque de réglage"), ("RECT", "Nouveau rectangle", "Shape Layer, calque de forme"), ("ELLIPSE", "Nouvelle ellipse", "Shape Layer, cercle, rond"), ("GRADIENT", "Nouveau dégradé", "Gradient"))],
-    *[(f"Outil {n}", e, "nemo_kit.tool", {"tool": k}, 0) for k, n, e in (("PEN", "Plume", "Pen tool, masque, tracé, forme libre"), ("ANCHOR", "Point d'ancrage", "Anchor point, Pan Behind"), ("HAND", "Main", "Hand tool"), ("ZOOM", "Zoom", "Loupe"),
+    *[(f"Outil {n}", e, "nemo_kit.tool", {"tool": k}, 0) for k, n, e in (("PEN", "Plume", "Pen tool, masque, tracé, forme libre"), ("FEATHER", "Plume de contour progressif", "Mask Feather tool, flou de masque, bord doux"), ("ANCHOR", "Point d'ancrage", "Anchor point, Pan Behind"), ("HAND", "Main", "Hand tool"), ("ZOOM", "Zoom", "Loupe"),
         ("ORBIT", "Orbite de la caméra", "Orbit tool, tourner la caméra"), ("PAN", "Panoramique de la caméra", "Pan camera"), ("DOLLY", "Avancer la caméra", "Dolly, travelling"), ("STAR", "Étoile", "Star tool"), ("POLYGON", "Polygone", "Polygon tool"),
         ("ROUND", "Rectangle arrondi", "Rounded rectangle"), ("CUBE", "Cube 3D", "Parametric mesh"), ("SPHERE", "Sphère 3D", "Sphere"), ("CYLINDER", "Cylindre 3D", "Cylinder"), ("CONE", "Cône 3D", "Cone"), ("BRUSH", "Pinceau", "Brush tool, peindre, dessiner"),
         ("STAMP", "Tampon de duplication", "Clone Stamp, tampon"), ("ERASER", "Gomme", "Eraser"), ("ROTO", "Roto à la main", "Roto Brush, détourer, masque"), ("PUPPET", "Coin de marionnette", "Puppet Pin, déformer"), ("POINTS", "Modifier les lignes", "points, vector sculpt, aimant, sélection directe, Direct Selection, tirer un trait, remodeler, Reshape, Liquify"), ("SHAPPER", "Shapper", "pins, bones, os, rig, bras, IK, ressort, vent, Rubberhose, Duik"))],
@@ -67,7 +70,7 @@ CMDS[:] = [
     ("Raccourcir la composition à la zone de travail", "Trim Comp to Work Area, rogner", "nemo_kit.work", {"do": "TRIM"}, 0), ("Prélever la zone de travail", "Lift Work Area", "nemo_kit.work", {"do": "LIFT"}, 0),
     ("Extraire la zone de travail", "Extract Work Area, refermer le trou", "nemo_kit.work", {"do": "EXTRACT"}, 0), ("Copier avec les liens de propriété", "Copy with Property Links", "nemo_kit.press", {"do": "LINK"}, 0),
     ("Début de la zone de travail", "Work Area, B", "nemo_kit.work_area", {"side": "START"}, 1), ("Fin de la zone de travail", "Work Area, N", "nemo_kit.work_area", {"side": "END"}, 1),
-    ("Ajouter un marqueur", "Marker", "nemo_kit.marker", {}, 1), ("Décaler les calques en cascade", "Sequence Layers, Stagger, séquencer", "nemo_kit.cascade", {}, 1),
+    ("Ajouter un marqueur", "Marker", "nemo_kit.marker", {}, 1), ("Ajouter un marqueur au calque", "Layer Marker, commentaire, durée", "nemo_kit.layer_marker", {}, 1), ("Décaler les calques en cascade", "Sequence Layers, Stagger, séquencer", "nemo_kit.cascade", {}, 1),
     ("wiggle sur la position…", "expression, tremblement", "nemo_kit.expression", {"kind": "WIGGLE", "path": "location"}, 0), ("wiggle sur la rotation…", "expression", "nemo_kit.expression", {"kind": "WIGGLE", "path": "rotation_euler"}, 0),
     ("wiggle sur l'échelle…", "expression", "nemo_kit.expression", {"kind": "WIGGLE", "path": "scale"}, 0), ('loopOut("cycle") sur la position', "expression, boucle", "nemo_kit.expression", {"kind": "CYCLE", "path": "location"}, 0),
     ('loopOut("pingpong") sur la position', "expression, boucle", "nemo_kit.expression", {"kind": "PINGPONG", "path": "location"}, 0), ('loopOut("cycle") sur la rotation', "expression, boucle", "nemo_kit.expression", {"kind": "CYCLE", "path": "rotation_euler"}, 0),
@@ -82,6 +85,8 @@ CMDS[:] = [
     ("Animer un texte", "Text Animator, volet Texte, sélecteur de plage", "nemo_kit.show_text", {}, 0),
     ("Règles", "Rulers, Cmd+R", "nemo_kit.rulers", {"do": "RULERS"}, 0), ("Repères", "Guides", "nemo_kit.rulers", {"do": "GUIDES"}, 0), ("Réglages de solide…", "Solid Settings", "nemo_kit.solid", {}, 0),
     ("Nouvelle caméra", "New Camera, perspective, 3D", "nemo_kit.camera", {}, 0), ("Enregistrer l'image…", "Save Frame As, capture, PNG", "nemo_kit.still", {}, 0),
+    ("Un seul style dans le texte", "enlever les styles de lettres, couleur de lettres, mise en forme, characters, uniformiser", "nemo_kit.letters", {"do": "WIPE"}, 0),
+    ("Dessiner la trajectoire à la souris", "Motion Sketch, dessin de trajectoire, enregistrer un geste, capture du mouvement, au rythme de la main", "nemo_kit.traj_hand", {}, 0),
     ("Suivre un tracé", "Position to path, coller le masque sur la position, trajectoire, motion path, vitesse constante", "nemo_kit.follow_path", {}, 0),
     ("Vitesse constante sur la trajectoire", "Rove Across Time, images clés itinérantes", "nemo_kit.trajectory", {"do": "ROVE"}, 0), ("Trajectoire lisse", "Auto Bezier, courber le chemin", "nemo_kit.trajectory", {"do": "SMOOTH"}, 0),
     ("Trajectoire droite", "Linear path", "nemo_kit.trajectory", {"do": "STRAIGHT"}, 0), ("Inverser le chemin", "Reverse path", "nemo_kit.trajectory", {"do": "REVERSE"}, 0),
@@ -97,8 +102,10 @@ CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0)
     ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
 CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]
 CMDS += [("Paires de traits", "Corriger les intermédiaires, réapparier, lier deux traits, match strokes, inbetween, tween", "nemo_kit.pairs", {}, 0)]
-CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + flybar.FIND
+CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + flybar.FIND + vecto_ops.FIND + autre_projet_ops.FIND + tremble_ui.FIND + cells_ui.FIND + rythme.FIND + bouches_ui.FIND + brosses_ui.FIND + espace_ui.FIND
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
+EN |= fx_table_plus.FIND
+CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]
 CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 
 

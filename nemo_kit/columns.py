@@ -139,6 +139,7 @@ class AK_OT_col_time(Tenue, bpy.types.Operator):
                 t.set_span(o, n, n + max(1, round((b - a + 1) * fac)) - 1)
             for (_f, k), old in zip(self.lkeys[i], self.lorig[i]):
                 gestes_cles.put(k, old, round(z + (old[0] - z) * fac), fac)
+            self.tags(i, lambda f: z + (f - z) * fac)
         tlinks.sync(sc, self.slide, self.held)
         t.refresh_visibility(sc)
 

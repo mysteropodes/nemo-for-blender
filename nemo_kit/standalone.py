@@ -1,7 +1,7 @@
 """Un fichier enregistré se lit aussi sans Nemo Kit. Blender ne sait pas animer un texte : juste avant l'enregistrement, chaque texte qui change
 reçoit une bascule native entre ses textes, retirée juste après. À l'écran, avec le kit, rien ne change et rien ne coûte."""
 import bpy
-from . import blur, expr_notes, expr_valeurs, source_text, text_noeuds, text_range
+from . import blur, expr_notes, expr_valeurs, lettres, source_text, text_noeuds, text_range
 from .net import Net
 
 MOD, WHICH = "AK Sans kit", "ak_texte_n"
@@ -37,17 +37,27 @@ def _number(g):
 
 
 def _strings(o, L):
-    """Lettres animées : elles partent déjà d'une chaîne, qui devient la bonne chaîne du moment"""
-    m = o.modifiers[text_range.FIRST]
+    """Lettres animées, ou à plusieurs styles : elles partent déjà d'une chaîne, qui devient la bonne chaîne du moment"""
+    out = [_swap(o.modifiers[text_range.FIRST], {"Texte": L})]
+    if lettres.on(o) and lettres.MOD in o.modifiers:    # et la suite de leurs styles avec elle
+        out.append(_swap(o.modifiers[lettres.MOD], {"Texte": L, "Lettres": lettres.table(o, L)[3]}))
+    return out
+
+
+def _swap(m, given):
+    """Dans ce modificateur, chaque prise de texte nommée devient un choix parmi ses valeurs"""
     old = m.node_group
     g = old.copy()
     sid, net = _number(g), Net(g)
     ins = [n for n in g.nodes if n.type == "GROUP_INPUT"]
-    w = _switch(net, "STRING", L, ins[0].outputs["Numéro"])
-    for i, v in enumerate(L):
-        w.inputs[i + 1].default_value = v
-    for q in [q for n in ins for q in n.outputs["Texte"].links]:
-        g.links.new(w.outputs[0], q.to_socket)
+    for name, L in given.items():
+        if name not in ins[0].outputs:
+            continue
+        w = _switch(net, "STRING", L, ins[0].outputs["Numéro"])
+        for i, v in enumerate(L):
+            w.inputs[i + 1].default_value = v
+        for q in [q for n in ins for q in n.outputs[name].links]:
+            g.links.new(w.outputs[0], q.to_socket)
     I = {k: v.value for k, v in text_noeuds.inputs(m).items()}
 
     def fill(g):
@@ -86,7 +96,7 @@ def _shapes(o, L):
         bpy.data.batch_remove(made)
         bpy.data.batch_remove(D)
     _undo.append(back)
-    return m, sid
+    return [(m, sid)]
 
 
 @bpy.app.handlers.persistent
@@ -101,12 +111,14 @@ def _before(*_a):
             path = f'["{WHICH}"]'
             o[WHICH] = 0.0
             expr_valeurs._curve(o, path, None, s.frame_start, q[1])
-            m, sid = (_strings if text_range.FIRST in o.modifiers else _shapes)(o, q[0])
-            line = f'modifiers["{m.name}"].properties.inputs.{sid}.value'
-            drive(o, m, sid, WHICH)
+            lines = []
+            for m, sid in (_strings if text_range.FIRST in o.modifiers else _shapes)(o, q[0]):
+                lines.append(f'modifiers["{m.name}"].properties.inputs.{sid}.value')
+                drive(o, m, sid, WHICH)
 
-            def clean(o=o, path=path, line=line):
-                o.driver_remove(line)
+            def clean(o=o, path=path, lines=lines):
+                for line in lines:
+                    o.driver_remove(line)
                 o.driver_remove(path)
                 del o[WHICH]
             _undo.append(clean)

@@ -25,6 +25,11 @@ def dossier(): a, b = lay("RECT", "a", (1, 0, 0), x=-1, s=.2), lay("ELLIPSE", "b
 @essai
 def effets(): o = lay("RECT", "a", (1, .4, 0), s=.3); [fx.add(C, o, k) for k in ("blur", "shadow", "wave", "rough", "hue")]
 @essai
+def boite():      # l'effet Boîte : par mot, découpe, tracé rond, ombre, et une arrivée
+    from bl_ext.user_default.nemo_kit import boite_ui, boite_anim, text_suivi
+    for n, (y, k, v) in enumerate(((1.5, "bulle", {}), (.4, "troue", {}), (-.7, "mots", {"cache": 3}), (-1.7, "surligneur", {"oopa": 60}))):
+        o = lay("TEXT", f"b{n}", (1, 1, 1), y=y, s=.6); o.data.body = "Un mot en boite"; i = fx.add(C, o, "boite"); boite_ui.model(o, i, k); [o.__setitem__(fx.prop(i, q), float(z)) for q, z in v.items()]; fx.rebuild(o); sc.frame_set(1); boite_anim.arrive(C, o, i, "0" if n else "REBOND")
+@essai
 def effets_08():      # un rang de formes et une image, un ou deux effets de la 0.8 chacun, dont un animé
     for n, K in enumerate((("warp", "bw"), ("mirror", "vib"), ("bend", "rramp"), ("polar",), ("kaleido",), ("iris", "sweep"), ("blocks", "flare"), ("hatch", "transfo"))):
         o = lay("RECT", f"f{n}", (1, .4, 0), x=-3 + n * .85, s=.12); I = [fx.add(C, o, k) for k in K]
@@ -44,10 +49,41 @@ def effets_09():      # la 0.9 : tout est calculé à partir de l'heure, donc sa
     from bl_ext.user_default.nemo_kit import footage, sound
     x = footage.add_sound(C, D + "/s.wav"); sound.settle(sc); e = lay("RECT", "e", s=.2, y=.8); P(e, fx.add(C, e, "spectrum"), ax=-600, bx=0); g = lay("RECT", "g", s=.2, y=.8); P(g, fx.add(C, g, "scope"), ax=100, bx=700); print("SON", e.get("fx1_carte"), g.get("fx1_carte"))
 @essai
+def effets_nemo():      # la 0.8.2 : formes, texte, et un effet animé par son réglage
+    def P(o, k, **v): i = fx.add(C, o, k); [fx.set_param(o, i, q, v[q[0]]) for q in fx.FX[k][3] if q[0] in v]; return i
+    for n, K in enumerate(("inner", "relief", "photo", "balance", "lens", "haze", "ondes", "caustic", "reseau")): P(lay("ELLIPSE" if n % 2 else "RECT", f"n{n}", (1, .4, 0), x=-3 + n * .75, s=.12), K)
+    t = lay("TEXT", "t", (1, 1, 1), y=.9, s=.5); P(t, "relief"); P(lay("RECT", "m", (.2, .8, .5), y=-1, s=.2), "maille", points=(0, 0, 60, -60, -30, 0, 0, 40) * 4); i = P(t, "haze"); cles_id(t, fx.prop(i, "quantite"), (0, 0.0), (30, 20.0))
+@essai
+def reglage_nemo():
+    lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); I = [fx.add(C, q, k) for k in ("photo", "balance", "lens", "haze", "minmax", "ondes", "caustic", "aqua")]; cles_id(q, fx.prop(I[2], "force"), (0, -60.0), (30, 60.0))
+@essai
 def decalage_09():      # une vidéo lue à plusieurs moments
     import subprocess
     from bl_ext.user_default.nemo_kit import footage
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=480x270:r=25:d=2", "-pix_fmt", "yuv420p", D + "/v.mp4"], check=True); footage.add_image(C, D + "/v.mp4"); fx.add(C, C.object, "shift")
+@essai
+def cycle_10():      # dessins liés, aller-retour et calque de couleur
+    from bl_ext.user_default.nemo_kit import bucket, couleur, paint, repetes, tween
+    o = paint.new_layer(C, "Dessin"); L = o.data.layers[0]; [L.frames.remove(f) for f in [q.frame_number for q in L.frames]]; t = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    for k, x, y in ((0, -1, -.3), (8, 0, .4), (16, 1, -.3)):
+        dr = L.frames.new(k).drawing; dr.add_strokes([40]); q = dr.strokes[0]; q.cyclic = True; q.material_index = 0
+        for p, a in zip(q.points, t): p.position, p.radius, p.opacity = (x + .35 * np.cos(a), y + .3 * np.sin(a), 0), .03, 1
+        dr.tag_positions_changed()
+    tween.apply([(o, 0, 8), (o, 8, 16)], {}); repetes.back(o, 0, 16, True); sc.ak_pot.apart = True; sc.frame_set(0); r = bucket.pour(C, o, (-1, -.3)); couleur.check(C, o, None); print("NOTE", r)
+@essai
+def tremble_11():      # le trait qui tremble et sa couleur
+    from bl_ext.user_default.nemo_kit import tremble
+    cycle_10(); o = C.scene.objects["Dessin"]; tremble.put(o); o["ak_tremble_force"] = 9.0; o.update_tag()
+@essai
+def bouches_12():      # une suite de bouches posée d'après une voix : des images clés ordinaires
+    import numpy as np
+    from bl_ext.user_default.nemo_kit import anim2d, bouches, paint, planche
+    o = paint.new_layer(C, "Bouches"); [o.data.layers[0].frames.remove(q) for q in [q.frame_number for q in o.data.layers[0].frames]]
+    for i, h in enumerate((.02, .5, 1)):
+        dr = o.data.layers[0].frames.new(i).drawing; dr.add_strokes([24]); dr.strokes[0].cyclic = True
+        for k, p in enumerate(dr.strokes[0].points): p.position, p.radius, p.opacity = (np.cos(k / 12 * np.pi), np.sin(k / 12 * np.pi) * h, 0), .04, 1
+    for r, c in zip(("CLOSED", "SMALL", "WIDE"), planche.cards(o)): bouches.choose(o, r, c, r)
+    bouches.lay(o, [(f, r) for f, r in zip(range(0, 40, 4), ("CLOSED", "WIDE", "SMALL") * 4)], 0, 39)
 @essai
 def calque_effets(): lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); fx.add(C, q, "blur"); fx.add(C, q, "vignette"); q.ak_entree, q.ak_sortie, q.ak_duree = 10, 20, True
 @essai
@@ -62,6 +98,12 @@ def texte_compteur(): o = lay("TEXT", "t", s=.8); print("EXPR", expr_commandes.p
 def texte_volume(): o = lay("TEXT", "t", (1, .4, 0), s=.6); o.data.shear = .4; o.data.extrude = .1; fx.add(C, o, "shadow"); source_text.key(o, 0, "UN"); source_text.key(o, 12, "Deux\nlignes"); source_text.key(o, 30, "TROIS")
 @essai
 def texte_cles_lettres(): o = lay("TEXT", "t", s=.8); LET(o); source_text.key(o, 0, "UN"); source_text.key(o, 12, "DEUX"); source_text.key(o, 30, "TROIS")
+@essai
+def texte_styles():
+    from bl_ext.user_default.nemo_kit import lettres
+    for n, (y, F) in enumerate(((.45, None), (-.45, bpy.data.fonts.load(os.path.join(bpy.utils.system_resource("DATAFILES"), "fonts", "DejaVuSansMono.woff2"), check_existing=True)))):
+        o = lay("TEXT", f"t{n}", y=y, s=.8); source_text.key(o, 0, "UN DEUX"); source_text.key(o, 12, "Trois mots ici"); source_text.key(o, 30, "Fin"); sc.frame_set(0); C.view_layer.update()
+        lettres.dress(o, (0, 1), color=(1, .1, .1), size=150); lettres.dress(o, (3,), color=(.1, 1, .2), face=F or 0); fx.rebuild(o); C.view_layer.update(); sc.frame_set(12); C.view_layer.update(); lettres.dress(o, (0, 5), color=(.2, .4, 1), size=70); fx.rebuild(o); C.view_layer.update()
 @essai
 def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
 @essai

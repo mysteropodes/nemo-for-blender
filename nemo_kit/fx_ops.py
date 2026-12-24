@@ -1,11 +1,13 @@
 """Les boutons et les champs du panneau des effets : poser, viser, ranger, choisir, écrire une valeur."""
 import json
+import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import curves
+from . import curves, fx_choisis
 from .fx import add, adjust_layer, drop, put_text, rebuild, save, set_param, zone
 from .fx_pile import AIM, able, fits, items, label, path, prop, rename, stack, title, where
 from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, bad, editing
+from .fx_unites import FAMILIES, RANKS
 from .panes import show_controls
 from .reperes import T
 
@@ -60,6 +62,7 @@ class AK_OT_fx_add(bpy.types.Operator):
             context.view_layer.objects.active = good[0]
             good[0].select_set(True)
         context.window_manager["ak_fx_last"] = self.kind
+        fx_choisis.used(self.kind)
         show_controls(context)
         return {"FINISHED"}
 
@@ -152,18 +155,19 @@ def _key(o, p):
         T().key_if_animated(bpy.context, o, p, None)
 
 
-def _field(i, j, color):
+def _field(i, j, color, turn=None):
+    """turn : ce que Blender attend à la place de nos degrés"""
     def get(o):
         q = _find(o, i, j)
         if not q or (q[2] == C) != color:
             return W if color else 0.0
         v = o.get(prop(i, q[0]), q[3])
-        return tuple(v) if color else v
+        return tuple(v) if color else turn(v) if turn else v
 
     def put(o, v):
         q = _find(o, i, j)
         if q and (q[2] == C) == color:
-            set_param(o, i, q, v)
+            set_param(o, i, q, round(math.degrees(v), 4) if turn else v)
             _key(o, path(i, q[0]))
     return dict(get=get, set=put, options={"SKIP_SAVE"})
 
@@ -193,14 +197,19 @@ def _whole(i):
     return dict(get=get, set=put, options={"SKIP_SAVE"})
 
 
+def _written(o, i):
+    """Le réglage d'un effet qui s'écrit au clavier : il n'en a qu'un, pas toujours le premier"""
+    return next((q for n, k, _on in stack(o) if n == i for q in FX[k][3] if q[2] in {S, J}), None)
+
+
 def _text(i):
     def get(o):
-        q = _find(o, i, 0)
-        return bad.get((o.name, i), (o.get(prop(i, q[0]), ""),))[0] if q and q[2] in {S, J} else ""
+        q = _written(o, i)
+        return bad.get((o.name, i), (o.get(prop(i, q[0]), ""),))[0] if q else ""
 
     def put(o, v):
-        q = _find(o, i, 0)
-        if q and q[2] in {S, J}:
+        q = _written(o, i)
+        if q:
             set_param(o, i, q, v)
     return dict(get=get, set=put, options={"SKIP_SAVE"})
 
@@ -381,6 +390,9 @@ def register():
         for j in range(FIELDS):
             setattr(bpy.types.Object, f"ak_f{i}_{j}", FloatProperty(name="Réglage", precision=1, step=100, **_field(i, j, False)))
             setattr(bpy.types.Object, f"ak_c{i}_{j}", FloatVectorProperty(name="Couleur", subtype="COLOR", size=4, min=0, max=1, **_field(i, j, True)))
+        for f, (unit, ends) in FAMILIES.items():        # les mêmes réglages, écrits avec leur unité
+            for j in RANKS[f]:
+                setattr(bpy.types.Object, f"ak_{f}{i}_{j}", FloatProperty(name="Réglage", subtype=unit, precision=1, step=100, **({"soft_min": ends[0], "soft_max": ends[1]} if ends else {}), **_field(i, j, False, math.radians if f == "a" else None)))
     for j in range(ITEMS):
         setattr(bpy.types.Object, f"ak_e{j}", StringProperty(name="Élément", **_item(j)))
 
@@ -394,5 +406,8 @@ def unregister():
         for j in range(FIELDS):
             delattr(bpy.types.Object, f"ak_f{i}_{j}")
             delattr(bpy.types.Object, f"ak_c{i}_{j}")
+        for f in FAMILIES:
+            for j in RANKS[f]:
+                delattr(bpy.types.Object, f"ak_{f}{i}_{j}")
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

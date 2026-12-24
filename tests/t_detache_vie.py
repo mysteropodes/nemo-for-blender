@@ -28,7 +28,7 @@ def photo(n, k):
     def f():
         w = FW(k)
         with bpy.context.temp_override(window=w):
-            for _ in range(2): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2); bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
+            __import__("ecran").photo(OUT + "/" + n + ".png")
     return f
 def tapes(k, s): w, a, r = reg(k); x, y = r.x + r.width / 2, r.y + r.height / 2; [(simule(w, type=c.upper(), value="PRESS", x=int(x), y=int(y), unicode=c), simule(w, type=c.upper(), value="RELEASE", x=int(x), y=int(y))) for c in s]
 def touche_(k, t, **m):
@@ -55,7 +55,7 @@ def pose(k, ou):
     def f():
         w, m = FW(k), W(); X_, Y_ = ou(); X_, Y_ = X_ + w.x - m.x, Y_ + w.y - m.y; x, y = 100, 900
         def pars():
-            with bpy.context.temp_override(window=m, area=Zo("L"), region=next(r for r in Zo("L").regions if r.type == "UI")): bpy.ops.nemo_kit.comp_drag("INVOKE_DEFAULT", name="Logo")
+            with bpy.context.temp_override(window=m, area=Zo("L"), region=next(r for r in Zo("L").regions if r.type == "UI")): bpy.ops.nemo_kit.project_row("INVOKE_DEFAULT", key="C:Logo")
         return [lambda: e(m, x, y), rien, pars, lambda: e(m, x + 60, y), lambda: e(m, X_, Y_), rien, lambda: e(m, X_ + 1, Y_), rien, lambda: e(m, X_, Y_, "LEFTMOUSE", "RELEASE"), rien]
     return geste(f)
 def haut(op, **k):

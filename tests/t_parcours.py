@@ -5,7 +5,7 @@ from commun import *
 from bl_ext.user_default.nemo_kit import gfx, langue, parcours as P, parcours_etat as etat, parcours_lecons as L, parcours_lieux as at, reperes, units
 T = units.T()
 C = list(L.COURSES.values())
-ok("dix-sept leçons, six thèmes", len(C) == 17 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
+ok("dix-neuf leçons, six thèmes", len(C) == 19 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
 bad = [(c.name, len(c.steps)) for c in C if not 4 <= len(c.steps) <= 8]; ok("de quatre à huit étapes", not bad, bad)
 bad = [(c.name, i + 1) for c in C for i, s in enumerate(c.steps) if not (s.title and s.text and callable(s.where) and callable(s.measure))]; ok("chaque étape a son texte, son lieu, sa mesure", not bad, bad)
 bad = [(c.name, i + 1, len(s.text)) for c in C for i, s in enumerate(c.steps) if len(s.text) > 130 or len(s.title) > 34]; ok("textes courts", not bad, bad)
@@ -50,7 +50,7 @@ at.home, at.timeline, at.need, at.strip = KEPT; s.ak_defile = 0
 import time, traceback
 B = bpy.data                                            # par attribut : l'essai en anglais traduit les chaînes
 data = lambda: {n: sorted(q.name for q in K) for n, K in enumerate((B.scenes, B.objects, B.curves, B.meshes, B.materials, B.actions, B.collections, B.worlds, B.cameras, B.grease_pencils, B.node_groups, B.images, B.workspaces))}
-from bl_ext.user_default.nemo_kit import anim2d, anim2d_ops, canvas, viewer
+from bl_ext.user_default.nemo_kit import anim2d, anim2d_ops, canvas, depart, viewer
 etat.stretch = at.fit = anim2d.zoom_cells = anim2d_ops.zoom_cells = canvas.fit = viewer.set_percent = lambda *_a, **_k: None         # jamais dessinées sans fenêtre, la timeline et la vue ne se déplacent pas : Blender y plante
 P.reperes = Sn(**{**vars(reperes), "gesture": lambda *_a: False})
 def leçon(c):
@@ -72,6 +72,9 @@ def leçon(c):
         r.beat()
     return faults
 if bpy.context.window_manager.windows:
+    if not reperes.space():                             # un profil neuf : l'espace Motion vient du fichier du kit, comme au premier lancement (depart.py)
+        with bpy.data.libraries.load(depart.BLEND) as (_there, here): here.workspaces = [reperes.SPACE]
+        here.workspaces[0]["ak_espace"] = True
     was = data()
     for c in C:
         f = leçon(c); left = {k: sorted(set(v) ^ set(was[k])) for k, v in data().items() if v != was[k]}

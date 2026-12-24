@@ -17,7 +17,7 @@ def group(name, floats, body, home=False, other=False):
         return g
     g = bpy.data.node_groups.new(full, "GeometryNodeTree")
     g.is_modifier = True
-    for n, t, way in [("Géométrie", "Geometry", "INPUT")] + [(f, "Float", "INPUT") for f in floats] + [("Matière", "Material", "INPUT"), ("Matière 2", "Material", "INPUT"), ("Matière 3", "Material", "INPUT")] + [("Dossier", "Object", "INPUT")] * home + [("Calque", "Object", "INPUT")] * other + [("Géométrie", "Geometry", "OUTPUT")]:
+    for n, t, way in [("Géométrie", "Geometry", "INPUT")] + [(f, "Float", "INPUT") for f in floats] + [("Matière", "Material", "INPUT"), ("Matière 2", "Material", "INPUT"), ("Matière 3", "Material", "INPUT")] + [("Dossier", "Object", "INPUT")] * home + [(*(q if isinstance(q, tuple) else (q, "Object")), "INPUT") for q in (other if isinstance(other, tuple) else ("Calque",) * other)] + [("Géométrie", "Geometry", "OUTPUT")]:
         g.interface.new_socket(n, in_out=way, socket_type="NodeSocket" + t)
     net = Net(g)
     gi = net("NodeGroupInput")

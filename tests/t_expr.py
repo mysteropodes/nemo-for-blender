@@ -1,5 +1,6 @@
 """Expressions d'After : calcul, dépendances, erreurs, conversion en clés, rendu."""
-DIT = {"« wigle » n'existe pas": "“wigle” does not exist", "inattendue": "unexpected", "trop long": "too long"}
+DIT = {"« wigle » n'existe pas": "“wigle” does not exist", "inattendue": "unexpected", "trop long": "too long", "calque introuvable : Zz": "layer not found: Zz", "effet introuvable": "effect not found"}
+GARDE = "Force"
 import os, sys, time, math; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 from bl_ext.user_default.nemo_kit import exprs, expr_commandes, units, fx, traj, links, source_text, js

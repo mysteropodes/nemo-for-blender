@@ -1,7 +1,7 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-from . import fx_pile, fx_table
+from . import boite_pose, fx_pile, fx_table, lettres
 from .langue import fr
 from .reperes import T
 from .text_lu import KIND, PROPS, RANGE, SPEC, WIG, get, used
@@ -16,7 +16,7 @@ def animators(o):
 
 def active(o):
     from .text_path import spec
-    return o.type == "FONT" and (any(s[2] for s in animators(o)) or spec(o) is not None)
+    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "boite"} for s in fx_pile.stack(o)) or lettres.on(o) or spec(o) is not None)
 
 
 def start(o, i):
@@ -139,7 +139,7 @@ def follow(o):
     """Le texte a été retapé, agrandi, aligné autrement : les lettres suivent"""
     m = o.modifiers.get(FIRST)
     if not m or not m.node_group:
-        return
+        return True
     I, moved = inputs(m), False
     for k, v in facts(o).items():
         old = I[k].value
@@ -152,8 +152,10 @@ def follow(o):
             q = inputs(m)["Ancrage"]
             if abs(q.value - side) > 1e-6:
                 q.value, moved = side, True
-    if moved:
+    styled = lettres.follow(o, facts(o))
+    if boite_pose.follow(o) or moved or styled:
         o.update_tag()
+    return styled is not None                           # faux : un style ou une police de plus, il faut d'autres nœuds
 
 
 def build(o, mat):
@@ -169,6 +171,9 @@ def build(o, mat):
         m.node_group, m.show_in_editmode = g, False
         return m, {it.name: it.identifier for it in g.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT"}
     add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
+    lettres.build(o, add, text_path.source if road else None, TEXT)
+    if boite_pose.boxes(o):
+        boite_pose.landmarks(add)
     for i, _k, on in animators(o):
         if not on:
             continue
@@ -188,6 +193,7 @@ def build(o, mat):
             I[n].value = v
     if road:
         text_path.pose(o, add)
+    boite_pose.landed(o, add)
     m, _ids = add(LAST, _tree("Lettres", [("Matière", "Material")], _finish))
     inputs(m)["Matière"].value = mat
     follow(o)

@@ -1,15 +1,17 @@
 """Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins.
 Quand un guide doit tenir la main (perspective, règle courbe) ou que le trait n'est pas un vrai trait (ombre), c'est le geste d'ici qui l'écrit.
 Pinceau d'ombre : des traits de couleur qui séparent les zones pour le pot, visibles à l'écran seulement."""
+import time
 import bpy
 import numpy as np
-from . import anim2d, bucket, canvas, cases, guides2d, paint
+from . import anim2d, brosses, bucket, canvas, cases, guides2d, liens, paint
 from .comp import PX, frame
 from .reperes import T, in_comp
+from .traits_pose import add, flat, plane, rewrite, take
 
 SHADE = "ombre_couleur"                                 # sur un trait d'ombre : le numéro de sa couleur, à partir de 1
 TINTS = ("FF3355", "FF8800", "FFDD00", "22CC55", "2288FF", "AA55FF")
-live = {"o": "", "n": 0, "on": False, "key": False}     # le trait en cours : son calque, et combien de traits il y avait avant
+live = {"o": "", "n": 0, "on": False, "key": False, "path": None}     # le trait en cours : son calque, et combien de traits il y avait avant
 
 
 def tool(context):
@@ -22,85 +24,14 @@ def tool(context):
 
 def drawing(context):
     s = context.scene
-    return in_comp(s) and s.ak_2d and context.region_data is not None and not context.window_manager.ak_native and anim2d.drawn(context.object)
+    return in_comp(s) and s.ak_2d and context.region_data is not None and not context.window_manager.ak_native and anim2d.drawn(context.object) and "ak_espace" not in context.object
 
 
 def held(f, k):
     """Le trait doit-il être écrit par le geste d'ici ?"""
     if k == "BRUSH":
-        return f.persp or f.curve or f.shadow
-    return k in {"G_LINE", "G_BOX", "G_CIRCLE"} and (f.sym or f.multi or k == "G_LINE" and f.persp)
-
-
-def plane(o, s):
-    """(aller, retour) entre le plan du calque et les pixels de la compo"""
-    m = o.matrix_world
-    a = np.array([[m[0][0], m[0][1]], [-m[1][0], -m[1][1]]]) * PX
-    b = np.array((m[0][3] * PX, -m[1][3] * PX)) + np.array(guides2d.size(s)) / 2
-    back = np.linalg.pinv(a)
-    return (lambda P: np.asarray(P, float)[:, :2] @ a.T + b), (lambda P: (np.asarray(P, float) - b) @ back.T)
-
-
-# ---------------------------------------------------------------- prendre et poser des traits
-def take(dr, rows):
-    """Une copie de ces traits, avec tout ce qu'ils portent"""
-    n = np.array([len(q.points) for q in dr.strokes], int)
-    at = np.r_[0, np.cumsum(n)]
-    pts = np.concatenate([np.arange(at[i], at[i + 1]) for i in rows]) if len(rows) else np.zeros(0, int)
-    out = {"sizes": [int(n[i]) for i in rows], "attrs": {}}
-    for a in dr.attributes:
-        if a.name[0] != "." and a.data_type in anim2d.FIELD and len(a.data):
-            name, w, kind = anim2d.FIELD[a.data_type]
-            v = np.empty(len(a.data) * w, kind)
-            a.data.foreach_get(name, v)
-            out["attrs"][a.name] = (a.data_type, a.domain, v.reshape(-1, w)[pts if a.domain == "POINT" else list(rows)])
-    return out
-
-
-def add(dr, src):
-    """Pose ces traits par-dessus les autres → leurs numéros"""
-    n, k = len(dr.strokes), len(src["sizes"])
-    if not k:
-        return range(n, n)
-    p = sum(len(q.points) for q in dr.strokes)
-    dr.add_strokes(src["sizes"])
-    for name, (kind, domain, v) in src["attrs"].items():
-        if name == "curve_type":
-            for t, word in enumerate(("CATMULL_ROM", "POLY", "BEZIER", "NURBS")):
-                i = [n + int(q) for q in np.flatnonzero(v[:, 0] == t)]
-                if i:
-                    dr.set_types(type=word, indices=i)
-            continue
-        a = dr.attributes.get(name) or dr.attributes.new(name, kind, domain)
-        if a.data_type != kind or a.domain != domain:
-            continue
-        f, w, typ = anim2d.FIELD[kind]
-        whole = np.empty(len(a.data) * w, typ)
-        a.data.foreach_get(f, whole)
-        whole[(p if domain == "POINT" else n) * w:] = v.ravel()
-        a.data.foreach_set(f, whole)
-    dr.tag_positions_changed()
-    return range(n, n + k)
-
-
-def flat(dr, i):
-    return np.array([p.position[:] for p in dr.strokes[i].points], float).reshape(-1, 3)
-
-
-def rewrite(dr, i, P, closed=None):
-    """Donne une autre forme à un trait, avec son épaisseur médiane"""
-    st = dr.strokes[i]
-    q = st.points[len(st.points) // 2]
-    r, a, c, z = float(np.median([p.radius for p in st.points])), q.opacity, tuple(q.vertex_color), q.position[2]
-    d = len(P) - len(st.points)
-    st.add_points(d) if d > 0 else st.remove_points(-d) if d < 0 else None
-    st = dr.strokes[i]
-    for p, xy in zip(st.points, P):
-        p.position, p.radius, p.opacity, p.vertex_color = (*xy, z), r, a, c
-    if closed is not None:
-        st.cyclic = closed
-        dr.set_types(type="POLY", indices=[i])
-    dr.tag_positions_changed()
+        return f.persp or f.curve or f.shadow or brosses.on()
+    return k in {"G_LINE", "G_BOX", "G_CIRCLE"} and (f.sym or f.multi or k == "G_LINE" and f.persp or brosses.on())
 
 
 # ---------------------------------------------------------------- après le trait
@@ -113,7 +44,8 @@ def others(context, o, lay, f, scope):
     else:
         a, b = cases.range_of(context)
         L = {anim2d.holder(ks, q) for q in range(a, b + 1)}
-    return [ks[k].drawing for k in sorted(k for k in L if k is not None and k != here)]
+    L = [ks[k] for k in sorted(k for k in L if k is not None and k != here)]
+    return [q.drawing for q in liens.once([ks[here], *L])][1:] if here is not None else [q.drawing for q in liens.once(L)]
 
 
 def finish(context, o, n, straight=False):
@@ -216,61 +148,20 @@ class AK_OT_stroke_guided(bpy.types.Macro):
 
 
 # ---------------------------------------------------------------- le geste d'ici
-class AK_OT_stroke(bpy.types.Operator):
-    "Dessiner en suivant la perspective ou la règle courbe"
-    bl_idname = "nemo_kit.stroke"
-    bl_label = "Trait"
-    bl_options = {"UNDO"}
+def open_frame(o, lay, s, n):
+    """Le dessin où écrire : sur une image tenue, il s'en ouvre un neuf → son image, ou None s'il existait"""
+    f = s.frame_current
+    if f in {q.frame_number for q in lay.frames} or not (s.tool_settings.use_keyframe_insert_auto or bucket.shown(lay, f) is None):
+        return None
+    old = anim2d.holder({q.frame_number for q in lay.frames}, f)
+    lay.frames.copy(old, f) if n else lay.frames.new(f)
+    liens.copied(o.data, old, f) if n else liens.note(o.data, {f: None})
+    next(q for q in lay.frames if q.frame_number == f).keyframe_type = "KEYFRAME"
+    return f
 
-    @classmethod
-    def poll(cls, context):
-        return drawing(context) and context.object.data.layers.active is not None and held(context.scene.ak_flot, tool(context))
 
-    def invoke(self, context, event):
-        o, s, f = context.object, context.scene, context.scene.ak_flot
-        lay = o.data.layers.active
-        if lay.lock or lay.hide:
-            self.report({"WARNING"}, "Ce sous-calque est verrouillé ou masqué")
-            return {"CANCELLED"}
-        self.kind, self.fr = tool(context), s.frame_current
-        self.shade = f.shadow and self.kind == "BRUSH"
-        n, self.new = before(context), None
-        if self.fr not in {q.frame_number for q in lay.frames} and (s.tool_settings.use_keyframe_insert_auto or bucket.shown(lay, self.fr) is None):
-            old = anim2d.holder({q.frame_number for q in lay.frames}, self.fr)
-            lay.frames.copy(old, self.fr) if n else lay.frames.new(self.fr)
-            next(q for q in lay.frames if q.frame_number == self.fr).keyframe_type = "KEYFRAME"
-            self.new = self.fr
-        b = s.tool_settings.gpencil_paint.brush
-        r3, k = context.region_data, frame(context)
-        self.k = (k[2] - k[0]) / s.render.resolution_x   # pixels d'écran par pixel de compo
-        scale = max(1e-6, abs(o.matrix_world.to_2x2().determinant()) ** .5)
-        self.r = (b.unprojected_size / 2 if b.use_locked_size == "SCENE" else b.size / 2 / self.k / PX) / scale
-        self.brush = b
-        x, y = event.mouse_region_x, event.mouse_region_y
-        p = self.at(context, x, y)
-        self.P, self.R, self.A, self.a, self.raw, self.pull = [p], [self.push(event)], [self.alpha(event)], p, p, np.array((x, y), float)
-        self.rule, self.rank = None, 0
-        if f.curve and self.kind == "BRUSH":
-            R, closed = guides2d.ruler(f)
-            d, i, q = guides2d.touch(R, closed, p)
-            if d * self.k < 16 * (T().px(1) if T() else 1):
-                self.rule, self.rank, self.P[0] = (R, closed), i, q
-        self.axes = guides2d.axes(f, p) if f.persp and self.kind in {"BRUSH", "G_LINE"} and self.rule is None else []
-        self.home = plane(o, s)[1]
-        live.update(o=o.name, n=n, on=True)
-        dr = bucket.shown(lay, self.fr)
-        self.n = len(dr.strokes)
-        dr.add_strokes([1])
-        st = dr.strokes[self.n]
-        st.material_index = paint.LINE
-        dr.set_types(type="POLY", indices=[self.n])
-        caps = b.gpencil_settings.caps_type if hasattr(b.gpencil_settings, "caps_type") else "ROUND"
-        if caps == "FLAT":
-            st.start_cap = st.end_cap = 1
-        self.write(context)
-        context.window_manager.modal_handler_add(self)
-        return {"RUNNING_MODAL"}
-
+class Geste:
+    """Ce que font tous les gestes d'ici : suivre la main, écrire le trait au fur et à mesure, annuler, finir. La boîte de Blender est dans les classes qui en héritent"""
     def at(self, context, x, y):
         """La souris en pixels de la compo"""
         g = frame(context)
@@ -304,14 +195,21 @@ class AK_OT_stroke(bpy.types.Operator):
             self.P += way
             self.R += [r] * len(way)
             self.A += [a] * len(way)
+            self.F += [event.pressure] * len(way)
+            self.H += [self.now()] * len(way)
             self.rank = i
         elif self.axes:
             q = guides2d.lean(self.axes, self.a, q, f.force / 100)
             if f.force >= 100:                          # droit à la règle : un seul segment
-                self.P, self.R, self.A = self.P[:1], self.R[:1], self.A[:1]
+                self.P, self.R, self.A, self.F, self.H = (v[:1] for v in (self.P, self.R, self.A, self.F, self.H))
         self.P.append(q)
         self.R.append(r)
         self.A.append(a)
+        self.F.append(event.pressure)
+        self.H.append(self.now())
+
+    def now(self):
+        return time.perf_counter() - self.t0
 
     def shape(self, b, even, f):
         a, n = self.a, 24
@@ -332,10 +230,25 @@ class AK_OT_stroke(bpy.types.Operator):
                 t = np.linspace(0, 2 * np.pi, 65)[:-1, None]
                 P = a + d / 2 + d / 2 * np.c_[np.cos(t), np.sin(t)]
         self.P, self.R, self.A = list(P), [self.r] * len(P), [self.A[0]] * len(P)
+        self.F, self.H = [1.0] * len(P), list(np.arange(len(P)) * .02)
 
-    def write(self, context):
+    def neat(self):
+        """Le trait prédictif, avec la matière de la brosse"""
+        g = guides2d.guess(np.array(self.P))
+        if g:
+            P = np.r_[g[0], g[0][:1]] if g[1] else g[0]
+            u, v = np.linspace(0, 1, len(P)), np.linspace(0, 1, len(self.F))
+            self.F, self.H = list(np.interp(u, v, self.F)), list(np.interp(u, v, self.H))
+            self.P, self.closed = list(P), g[1]
+
+    def write(self, context, last=False):
         o = context.object
         dr = bucket.shown(o.data.layers.active, self.fr)
+        if self.look:
+            live["path"] = self.look.write(dr, self.n, self, last)
+            anim2d.touch(o)
+            context.area.tag_redraw()
+            return
         st = dr.strokes[self.n]
         d = len(self.P) - len(st.points)
         st.add_points(d) if d > 0 else st.remove_points(-d) if d < 0 else None
@@ -364,27 +277,94 @@ class AK_OT_stroke(bpy.types.Operator):
             if self.new is not None:
                 lay.frames.remove(self.new)
             else:
-                bucket.shown(lay, self.fr).remove_strokes(indices=[self.n])
+                (lambda d: d.remove_strokes(indices=list(range(self.n, len(d.strokes)))))(bucket.shown(lay, self.fr))
             anim2d.touch(o)
             context.area.tag_redraw()
             return {"CANCELLED"}
         if event.type != "LEFTMOUSE" or event.value != "RELEASE":
             return {"RUNNING_MODAL"}
-        live["on"] = False
+        live.update(on=False, path=None)
         if self.kind == "BRUSH" and not self.rule and len(self.P) > 8 and context.scene.ak_flot.force < 100:
             P = np.array(self.P)
             for _ in range(3):
                 P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
             self.P = list(P)
-        self.write(context)
+        if self.look and context.scene.ak_flot.predict and self.kind == "BRUSH":
+            self.neat()
+        self.write(context, True)
         dr, n = bucket.shown(lay, self.fr), self.n
         if self.shade:
             shade(dr, n, context.scene.ak_flot.tint)
         if context.scene.tool_settings.use_gpencil_draw_onback and n:
-            dr.reorder_strokes(new_indices=[n, *range(n)])
-        tell(self, context, finish(context, o, n, straight=True))
+            dr.reorder_strokes(new_indices=[*range(n, len(dr.strokes)), *range(n)])
+        self.finish(context, o, n)
         context.area.tag_redraw()
         return {"FINISHED"}
+
+    def begin(self, event, p):
+        """Le premier point"""
+        self.P, self.R, self.A, self.a, self.raw, self.pull = [p], [self.push(event)], [self.alpha(event)], p, p, np.array((event.mouse_region_x, event.mouse_region_y), float)
+        self.F, self.H, self.t0 = [event.pressure], [0.0], time.perf_counter()
+        self.rule, self.rank, self.axes, live["path"] = None, 0, [], None
+
+    def finish(self, context, o, n):
+        tell(self, context, finish(context, o, n, straight=True))
+
+
+class AK_OT_stroke(Geste, bpy.types.Operator):
+    "Dessiner en suivant la perspective ou la règle courbe"
+    bl_idname = "nemo_kit.stroke"
+    bl_label = "Trait"
+    bl_options = {"UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return drawing(context) and context.object.data.layers.active is not None and held(context.scene.ak_flot, tool(context))
+
+    def invoke(self, context, event):
+        o, s, f = context.object, context.scene, context.scene.ak_flot
+        lay = o.data.layers.active
+        if lay.lock or lay.hide:
+            self.report({"WARNING"}, "Ce sous-calque est verrouillé ou masqué")
+            return {"CANCELLED"}
+        self.kind, self.fr = tool(context), s.frame_current
+        self.shade = f.shadow and self.kind == "BRUSH"
+        n = before(context)
+        self.new = open_frame(o, lay, s, n)
+        b = s.tool_settings.gpencil_paint.brush
+        r3, k = context.region_data, frame(context)
+        self.k = (k[2] - k[0]) / s.render.resolution_x   # pixels d'écran par pixel de compo
+        scale = max(1e-6, abs(o.matrix_world.to_2x2().determinant()) ** .5)
+        self.wide = PX * scale                          # pixels de la compo par unité de rayon
+        self.r = (b.unprojected_size / 2 if b.use_locked_size == "SCENE" else b.size / 2 / self.k / PX) / scale
+        self.brush, self.look = b, None if self.shade else brosses.start(b)
+        x, y = event.mouse_region_x, event.mouse_region_y
+        p = self.at(context, x, y)
+        self.begin(event, p)
+        if f.curve and self.kind == "BRUSH":
+            R, closed = guides2d.ruler(f)
+            d, i, q = guides2d.touch(R, closed, p)
+            if d * self.k < 16 * (T().px(1) if T() else 1):
+                self.rule, self.rank, self.P[0] = (R, closed), i, q
+        self.axes = guides2d.axes(f, p) if f.persp and self.kind in {"BRUSH", "G_LINE"} and self.rule is None else []
+        self.home = plane(o, s)[1]
+        live.update(o=o.name, n=n, on=True)
+        dr = bucket.shown(lay, self.fr)
+        self.n = len(dr.strokes)
+        if self.look:
+            self.write(context)
+            context.window_manager.modal_handler_add(self)
+            return {"RUNNING_MODAL"}
+        dr.add_strokes([1])
+        st = dr.strokes[self.n]
+        st.material_index = paint.LINE
+        dr.set_types(type="POLY", indices=[self.n])
+        caps = b.gpencil_settings.caps_type if hasattr(b.gpencil_settings, "caps_type") else "ROUND"
+        if caps == "FLAT":
+            st.start_cap = st.end_cap = 1
+        self.write(context)
+        context.window_manager.modal_handler_add(self)
+        return {"RUNNING_MODAL"}
 
 
 # ---------------------------------------------------------------- traits d'ombre
@@ -436,6 +416,8 @@ def current(context):
     o = context.object
     if not live["on"] or o is None or o.name != live["o"] or not o.data.layers.active:
         return None
+    if live["path"] is not None:
+        return live["path"]
     dr = bucket.shown(o.data.layers.active, context.scene.frame_current)
     if dr is None or len(dr.strokes) <= live["n"]:
         return None

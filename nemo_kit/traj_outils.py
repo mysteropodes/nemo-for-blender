@@ -175,6 +175,7 @@ class AK_MT_traj(bpy.types.Menu):
     def draw(self, context):
         l = self.layout
         l.operator_context = "INVOKE_DEFAULT"
+        l.operator("nemo_kit.traj_hand", text="Dessiner à la souris…")
         l.operator("nemo_kit.follow_path", text="Suivre un tracé")
         l.separator()
         for do in ("ROVE", "FIX"):

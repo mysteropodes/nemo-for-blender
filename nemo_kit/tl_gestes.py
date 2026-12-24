@@ -1,25 +1,34 @@
 """Ce que les gestes de la timeline partagent : l'aimant, le rectangle de sélection, les deux bandes du haut, et la valeur qu'on tire."""
 import bpy
 from bpy.props import IntProperty, StringProperty
-from . import cle_valeur, tl_bords, tl_data, tl_keys, traj, traj_cles
+from . import cle_valeur, marques_calque, tempo, tl_bords, tl_data, tl_keys, traj, traj_cles
 from .reperes import T, voisine
 
 PULL = 8                                                # l'aimant attrape à cette distance
 
 
 # ---------------------------------------------------------------- l'aimant
-def magnet(context, points, d, still=()):
-    """(écart corrigé, image qui attire ou None). points : les images tirées, au temps de la timeline ; still : les calques que le geste emporte, qui n'attirent pas"""
+def magnet(context, points, d, still=(), full=True):
+    """(écart corrigé, image qui attire ou None). points : les images tirées, au temps de la timeline ; still : les calques que le geste emporte, qui n'attirent pas. Sans « full », seul le tempo attire"""
     t, sc = T(), context.scene
+    beats = {tempo.near(sc, p + d) for p in points} if tempo.holds(sc) else set()
+    if not full:
+        return pulled(context, beats, points, d)
     goals = {sc.frame_current, sc.frame_start, sc.frame_end + 1, *(m.frame for m in sc.timeline_markers)}
     layers = t.layers(context)
     for o in layers:
         if o not in still:
             a, b = t.span_of(o, sc)
-            goals |= {a + t.late(o, t.BAR), b + 1 + t.late(o, t.BAR)}
+            goals |= {f + t.late(o, t.BAR) for f in (a, b + 1, *(m["f"] for m in marques_calque.of(o) if not marques_calque.is_on(o, m)))}
         goals |= {k.co.x + t.late(o) for fc in t.all_curves([o]) for k in fc.keyframe_points if not k.select_control_point}
+    return pulled(context, goals | beats, points, d)
+
+
+def pulled(context, goals, points, d):
+    """Le but le plus proche d'un des points, s'il est à portée"""
+    t = T()
     reach, best = t.px(PULL) * t.frames_per_pixel(context.region), None
-    for p in points:
+    for p in points if goals else ():
         near = min(goals, key=lambda g: abs(g - p - d))
         gap = near - p - d
         if abs(gap) <= reach and (best is None or abs(gap) < abs(best[0])):
@@ -95,6 +104,10 @@ def double(context, event):
     rows, subs, top, _h = t.rows(context, context.region)
     if my >= t.marker_band(context.region)[0] or sc.ak_2d:
         return False
+    z = marques_calque.under(context, mx, my)
+    if z:
+        bpy.ops.nemo_kit.layer_marker_edit("INVOKE_DEFAULT", True, layer=z[0].name, frame=z[1]["f"])
+        return True
     if cle_valeur.ask(context, mx, my):
         return True
     for o, a, b, low, high in tl_bords.bars(context, rows, subs):

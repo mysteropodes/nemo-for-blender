@@ -39,9 +39,10 @@ TOOLS = {
     "BUCKET": ("Pot de peinture (Cmd+B)", "Cliquer dans une zone pour la remplir, glisser pour diriger le dégradé, Alt+glisser pour fermer un trou d'un trait invisible. Réglages dans Propriétés", None), "G_LINE": ("Ligne (Q)", "Glisser pour tracer, clic du milieu ou Entrée pour valider", None),
     "G_BOX": ("Rectangle dessiné (Q)", "Glisser pour tracer, Entrée pour valider", None), "G_CIRCLE": ("Ellipse dessinée (Q)", "Glisser pour tracer, Entrée pour valider", None),
     "PUPPET": ("Coin de marionnette (Cmd+P)", "Cliquer sur un calque pour poser un coin, puis tirer un coin pour déformer", "CROSS"),
+    "FEATHER": ("Plume de contour progressif (G)", "Adoucir le bord d'un masque ou d'une forme, plus ou moins selon l'endroit. Tirer le tracé vers l'extérieur ou l'intérieur. Alt : tout le tour. Cmd+clic : bord net ici", None),
     "POINTS": ("Modifier les lignes (Maj+G)", "Tirer une ligne : elle plie en douceur. Tirer un de ses points : lui et son voisinage. Mode Aimant : un cercle qui pousse. Pour les dessins comme pour les tracés à la plume", None),
     "SHAPPER": ("Shapper (Cmd+P)", "Poser des pins en chaîne sur un calque, puis les tirer : il se plie comme un bras. Réglages, ressort et vent dans le volet Shapper", None)}
-CYCLES = {"H": VIEWS, "Q": SHAPES, "C": CAMERA, "G": ("PEN", "POINTS"), "B": (*PAINT, "ROTO"), "P": ("PUPPET", "SHAPPER")}
+CYCLES = {"H": VIEWS, "Q": SHAPES, "C": CAMERA, "G": ("PEN", "POINTS", "FEATHER"), "B": (*PAINT, "ROTO"), "P": ("PUPPET", "SHAPPER")}
 CYCLES_2D = {"H": VIEWS, "G": ("PEN", "POINTS"), "Q": DRAWN, "C": ("SELECT",), "B": ("BRUSH", "BUCKET", "ERASER"), "P": ("PUPPET", "SHAPPER")}
 PICTURE = {"G_LINE": "g_line", "G_BOX": "rect", "G_CIRCLE": "ellipse"}
 HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Image choisie : pose un masque"),
@@ -265,8 +266,8 @@ class AK_OT_tool(bpy.types.Operator):
         elif k in {"PEN", "ROTO"}:
             pen.mouse = None
             use("ak." + k.lower())
-        elif k == "POINTS":
-            use("ak.points")
+        elif k in {"POINTS", "FEATHER"}:
+            use("ak." + k.lower())
         elif k == "SHAPPER":
             use("ak.shapper")
             bpy.ops.nemo_kit.rig_do(do="OPEN")

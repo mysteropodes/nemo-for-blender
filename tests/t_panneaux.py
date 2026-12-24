@@ -1,6 +1,6 @@
 """Ranger les volets un par un : prendre un titre par ses points, réordonner, changer de colonne, nouvel onglet, détacher, fermer ; colonnes échangées, barre d'outils"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
-from disposer import *; from bl_ext.user_default.nemo_kit import ui as volets
+from disposer import *; from bl_ext.user_default.nemo_kit import ui as volets, projet_zones as PZ
 def boite(g, k): r = reg(g); return r, next(q for q in peek.panels(r) if D.name(q[0]) == k)
 def avant(g, k): return lambda: (reg(g).x + 120, reg(g).y + boite(g, k)[1][4] - 3)
 def apres(g, k): return lambda: (reg(g).x + 120, reg(g).y + boite(g, k)[1][2] + 3)
@@ -20,7 +20,8 @@ Q = [calme(), esc, lambda: [D.supprime(n) for n in list(D._saved)], *fin, debut,
      v("lecture des volets : ceux de l'onglet, dans l'ordre", lambda: (vus("R")[:3] == [P + "selected", P + "align", P + "presets"], vus("R"))),
      glisse(prise("align"), avant("R", P + "selected"), photo="trait"), *fin, v("Aligner passe au-dessus de Propriétés", lambda: (vus("R")[:2] == [P + "align", P + "selected"], vus("R"))),
      menu_vu, lambda: clic(*points(P + "align")), *att, v("clic sur les points : le menu du volet", lambda: (R["m"] > 0 and M_.menu_of[0] == P + "align", R["m"])), shot("menu"), esc, *att,
-     montre("Projet"), *att, glisse(prise("align"), apres("L", P + "project"), photo="colonne"), *fin, v("Aligner passe sous Projet, colonne de gauche", lambda: (vus("L") == [P + "project", P + "align"] and P + "align" not in vus("R"), (vus("L"), vus("R")))), shot("gauche"),
+     montre("Projet"), *att, glisse(prise("align"), apres("L", P + "project"), photo="colonne"), *fin, v("Aligner passe sous Projet, colonne de gauche", lambda: (vus("L") == [P + "project", P + "align"] and P + "align" not in vus("R"), (vus("L"), vus("R")))), shot("gauche"), lambda: ok("déplacé un volet : Projet se dessine toujours", bool(PZ.box(reg("L"), "TOOL")), len(PZ._all.get(reg("L").as_pointer(), ()))),
+     v("les deux se voient en entier : Projet laisse sa place à Aligner", lambda: (boite("L", P + "align")[1][2] >= -2 and boite("L", P + "project")[1][2] > boite("L", P + "align")[1][4] - 6, (boite("L", P + "align")[1][1:], boite("L", P + "project")[1][1:]))),
      glisse(prise("align"), lambda: (reg("L").x + reg("L").width - 8, reg("L").y + 200), photo="onglet"), *fin, v("déposé sur les onglets : son propre onglet", lambda: (onglets("L") == ["Projet", "Effets", "Aligner"] and vus("L") == [P + "align"], (onglets("L"), vus("L")))), shot("son_onglet"),
      glisse(prise("align"), lambda: dans("VIEW"), photo="detacher"), *fin, *att, v("déposé dans la compo : sa fenêtre, qui ne montre que lui", lambda: (vus("G1", F.nos()["W1"]) == [P + "align"], D._now["fen"])),
      fermer, *fin, *att, *att, *fin, v("fenêtre fermée : il revient à sa place", lambda: (not D._now["fen"] and onglets("L") == ["Projet", "Effets", "Aligner"], (D._now["fen"], onglets("L")))),

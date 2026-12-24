@@ -1,4 +1,5 @@
 """Dessin au curseur : les dessins défilent avec un réglage, animable, qui tient ou recommence, et se tait pendant qu'on dessine"""
+GARDE = "Dessin au curseur"                             # le nom du modificateur, le même dans les deux langues
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 from bl_ext.user_default.nemo_kit import paint, fx, fx_pile, tween as W

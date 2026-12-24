@@ -53,6 +53,10 @@ def loops(scene, s):
     return s == scene or scene in parts(s)
 
 
+def said_loop(s):
+    return f"« {s.name} » ne se pose pas ici : elle se retrouverait dans elle-même"
+
+
 def host(scene, c):
     """La compo à qui appartient vraiment le contenu du dossier c"""
     while c is not None:

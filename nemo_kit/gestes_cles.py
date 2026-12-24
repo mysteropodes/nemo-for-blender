@@ -1,5 +1,5 @@
 """Déplacer des images clés sans les perdre : les poser, les trier à la fin du geste, régler leur influence, ajouter ou retirer du temps"""
-from . import dossier, dossiers_lus, drawings, remap, temps_lecture, tlinks
+from . import dossier, dossiers_lus, drawings, marques_calque, remap, temps_lecture, tlinks
 from .reperes import T
 
 
@@ -115,6 +115,7 @@ def time_offset(context, c, n):
                 o2 = b
             t.give_span(o, sc)
             t.set_span(o, i2, max(i2, o2))
+        marques_calque.remap(o, move)
         film = remap.film(o)
         if film and "ak_start" in film and film["ak_start"] >= c:
             remap.place(film, move(film["ak_start"]))

@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import ancre, dossier, dossiers_lus, film_marques, fx_pile, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
+from . import ancre, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
 from .reperes import T
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 
@@ -9,6 +9,7 @@ RULER, WORK, MARKS = 30, 12, 18                         # hauteurs : la règle d
 ROW = 1.4 * 20
 TR_ROW, MT_ROW, FX_ROW = "\x00TR", "\x00MT:", "\x00FX:"  # Géométrie d'un dossier, un cache, le titre d'un effet
 BAR = temps_lecture.BAR
+GP_ROW = "\x00GP:"                                     # titre d'un groupe de réglages, dans un effet : numéro de l'effet, groupe
 GR_ROW = "\x00GR:"                                     # titre d'un groupe : Transformation, Effets
 MP_ROW = "\x00MP"                                      # titre des influences d'un calque à plusieurs parents
 below = []                                              # f(contexte, calque, propriété ou None) → [(ligne, hauteur en pixels, 0 = une ligne)] à ajouter sous cette propriété, ou juste sous le calque
@@ -148,12 +149,28 @@ def _props(o):
         L = sorted((p for p in mine if p.startswith(f'["fx{i}_') and fx_pile.spec(o, p)), key=lambda p: order.get(p, 999))
         if L or S and not fx_pile.params(kind, o, i):        # un effet sans réglage montre au moins son nom
             out.append((f"{FX_ROW}{i}", None))
+            if kind in fx_groupes.GROUPS and f"FX{i}" not in shut:
+                out += grouped(i, kind, [p for p in L if p in order], shut)
+                continue
             out += [(p, None) for p in L] if f"FX{i}" not in shut else []
     if o.type == "ARMATURE" and o.ak_os_ouvert:
         out.append((ROW_BONES, None))
         for b, d in tl_data.bones(o) if o.ak_os_liste else ():
             out.append((ROW_BONE + b.name, d))
             out += [(p, ci) for p in T().bone_shown(o, b.name) if tl_data.value(o, p) is not None for ci in parts(o, p)]
+    return out
+
+
+def grouped(i, kind, L, shut):
+    """Les réglages d'un effet long, sous le titre de leur groupe"""
+    out, here = [], None
+    for p in L:
+        g = fx_groupes.WHERE[kind, p[4:-2].partition("_")[2]]
+        if g != here:
+            out.append((f"{GP_ROW}{i}:{g}", None))
+            here = g
+        if not fx_groupes.folded(shut, i, g):
+            out.append((p, None))
     return out
 
 

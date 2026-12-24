@@ -3,7 +3,7 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_pile, fx_table, liens_lus, links, presets
+from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_pile, fx_table, liens_lus, links, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -105,7 +105,7 @@ def read_fx(o, i, start, fps):
     for p, k in P:                                      # une expression a pu écrire dans la valeur : c'est celle d'avant qu'on garde
         if k in raw and expr_notes.rec(o, p):
             raw[k] = ("V", _value(o, p))
-    return {"kind": kind, "on": on, "nom": o.get("ak_fxn", {}).get(str(i), ""), "raw": raw, "of": o.name, "i": i, "shape": curves.points(o, i) if kind == "curves" else None,
+    return {"kind": kind, "on": on, "nom": o.get("ak_fxn", {}).get(str(i), ""), "raw": raw, "of": o.name, "i": i, "shape": curves.points(o, i) if kind == "curves" else fx_grains_vie.read(o, i) if kind == "grains" else None,
             "keys": {k: [{**c, "r": 0.0, "mode": "SET"} for c in presets._keys(o, p, start, fps)] for p, k in P if T().curves_for(o, p)},
             "drive": {k: d for p, k in P for d in [_drive(o, p)] if d}}
 
@@ -209,7 +209,7 @@ def paste_fx(context, o, d, frame, fps):
     if kind in fx_table.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
         del o[fx_pile.prop(i, "groupe")]
     if d["shape"]:
-        curves.points(o, i, d["shape"])
+        fx_grains_vie.write(fx_grains_vie.tree(o, i), d["shape"]) if kind == "grains" else curves.points(o, i, d["shape"])
     if d["nom"] and d["nom"] not in {fx_pile.title(o, n, x) for n, x, _on in fx_pile.stack(o) if n != i}:
         fx_pile.rename(o, i, d["nom"])
     fx.save(o, [[n, x, on if n != i else d["on"]] for n, x, on in fx_pile.stack(o)])      # reconstruit l'effet avec ses vrais réglages
@@ -456,6 +456,9 @@ class AK_MT_fx_row(bpy.types.Menu):
         q = next((q for q in picked if q[0] == "FX"), None)
         l.separator()
         if q:
+            for do, text, icon in (("UP", "Monter", "TRIA_UP"), ("DOWN", "Descendre", "TRIA_DOWN"), ("RESET", "Réinitialiser", "LOOP_BACK")):
+                b = l.operator("nemo_kit.fx_edit", text=text, icon=icon)
+                b.do, b.i = do, q[2]
             l.operator("nemo_kit.fx_rename", text="Renommer…").i = q[2]
         l.operator("nemo_kit.fx_drop", text="Supprimer")
 

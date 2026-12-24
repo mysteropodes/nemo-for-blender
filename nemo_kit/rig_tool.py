@@ -251,7 +251,7 @@ class AK_OT_rig_hover(bpy.types.Operator):
 def _draw():
     c = bpy.context
     try:
-        if not active(c) or c.region_data is None or c.screen.is_animation_playing:
+        if not active(c) or c.region_data is None or c.screen.is_animation_playing or c.window_manager.ak_rig_mode == "BONE":
             return
         o, u, p, m, mode = layer(c), unit, Pen(), state["mouse"], c.window_manager.ak_rig_mode
         white, dark, words = rgb("FFFFFF"), rgb("10141C"), []
@@ -329,7 +329,8 @@ ev = lambda t, v="PRESS", **m: {"type": t, "value": v, **m}
 _do = lambda t, k, value=0.0, **m: ("nemo_kit.rig_do", ev(t, **m), {"properties": [("do", k), ("value", value)]})
 AK_T_shapper = type("AK_T_shapper", (bpy.types.WorkSpaceTool,), {
     "bl_space_type": "VIEW_3D", "bl_context_mode": "OBJECT", "bl_idname": "ak.shapper", "bl_label": "Shapper", "bl_description": "Plier un calque avec des pins", "bl_icon": "ops.generic.select", "bl_cursor": "DEFAULT", "bl_widget": None,
-    "bl_keymap": (("nemo_kit.rig_tool", ev("LEFTMOUSE", any=True), None), ("nemo_kit.rig_hover", ev("MOUSEMOVE", "ANY", any=True), None),
+    "bl_keymap": (("nemo_kit.rig_tool", ev("LEFTMOUSE", any=True), None), ("nemo_kit.maille_os", ev("LEFTMOUSE", any=True), None),      # Blender les lit à l'envers : les os d'abord
+                  ("nemo_kit.rig_hover", ev("MOUSEMOVE", "ANY", any=True), None),
                   *(("nemo_kit.rig_hover", ev(k, "ANY", any=True), None) for k in ("OSKEY", "LEFT_CTRL", "RIGHT_CTRL")),
                   _do("BACK_SPACE", "DROP"), _do("DEL", "DROP"), _do("RET", "CHAIN"), _do("LEFT_BRACKET", "RADIUS", .87), _do("RIGHT_BRACKET", "RADIUS", 1.15),
                   ("nemo_kit.tool", ev("ESC"), {"properties": [("tool", "SELECT")]}))})

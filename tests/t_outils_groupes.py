@@ -32,7 +32,7 @@ def tour(k, L, titre):
     return f
 def tours():
     with vue(): bpy.ops.object.select_all(action="DESELECT")
-    for k, L, t in (("H", tools.VIEWS, "vue"), ("C", tools.CAMERA, "caméra"), ("Q", tools.SHAPES, "formes"), ("G", ("PEN", "POINTS"), "plume"), ("P", ("PUPPET", "SHAPPER"), "marionnette"), ("B", ("BRUSH", "ERASER"), "peinture sans image")): tour(k, L, t)()
+    for k, L, t in (("H", tools.VIEWS, "vue"), ("C", tools.CAMERA, "caméra"), ("Q", tools.SHAPES, "formes"), ("G", ("PEN", "POINTS", "FEATHER"), "plume"), ("P", ("PUPPET", "SHAPPER"), "marionnette"), ("B", ("BRUSH", "ERASER"), "peinture sans image")): tour(k, L, t)()
 def deux(): 
     with vue(): bpy.ops.nemo_kit.mode2d(on=True)
 Q = [esc, debut, rien, shot("motion"), bouton("PUPPET"), rien, rien, v("un clic : Coin de marionnette", "PUPPET"), select, rien, *tient("PUPPET"), shot("clic_long"), *ligne_menu("PUPPET", 1), v("clic long, relâché sur la deuxième ligne : Shapper", "SHAPPER"), shot("shapper"),

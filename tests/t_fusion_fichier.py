@@ -47,7 +47,8 @@ for o in sc.objects:
     for m in (q.material for q in o.material_slots):
         if m and m.ak_mode != "NORMAL": m.ak_mode = "NORMAL"
     if "ak_adjust" in o: o["ak_vis"] = o.get("ak_vis", 1)
+print("PREVU interdit/f.blend")
 try: bpy.ops.wm.save_as_mainfile(filepath=D + "/interdit/f.blend")
-except RuntimeError as e: print("échec attendu", str(e)[:80])
+except RuntimeError as e: print("échec attendu", str(e).strip()[-90:])
 ok("enregistrement raté : rien ne reste", not [q for q in bpy.data.scenes if fusion_ordre.PACKED in q or q.name.startswith(fusion.TEMP)])
 print("TEMPS enregistrer", round(t1, 3)); print("FIN")

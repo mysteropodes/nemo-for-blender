@@ -1,8 +1,9 @@
 """Préréglages, son converti en clés, file de rendu. PARTIE presets|son|file"""
+GARDE = "Force"
 import sys, os, traceback, wave, json, shutil; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import presets, sound_keys, renders, fx, fx_pile, exprs, expr_commandes, units, sound, scripts
+from bl_ext.user_default.nemo_kit import presets, sound_keys, renders, fx, fx_pile, exprs, expr_commandes, units, sound, scripts, langue
 C = bpy.context; T = units.T; OPA, ROT = units.OPA, units.ROT; ops = bpy.ops.nemo_kit; part = os.environ.get("PARTIE", "")
 def essai(nom):
     def d(f):
@@ -47,6 +48,8 @@ def _():
     sc.frame_set(0); o = sound.new(C, p); r = ops.sound_keys(fall=0, stretch=False); n = C.object; ok("un nul et six curseurs", n.name == "Amplitude audio" and [fx_pile.title(n, i, k) for i, k, _ in fx.stack(n)] == list(sound_keys.SLIDERS), fx.stack(n)); v = lambda name, f: a(n, fx.path(sound_keys.SLIDERS.index(name) + 1, "curseur"), f)
     ok("grosse caisse : graves sur les temps", min(v("Graves", f) for f in (0, 13, 25, 38)) > 8 * max(v("Graves", f) for f in (8, 20, 33, 46)), [round(v("Graves", f), 1) for f in (0, 13, 25, 38, 8, 20)]); ok("cymbale : aigus seulement", v("Aigus", 20) > 10 and v("Graves", 20) < 1 and v("Aigus", 26) < 1, (v("Aigus", 20), v("Graves", 20), v("Aigus", 26))); ok("canaux séparés", v("Canal gauche", 1) > 5 and v("Canal droit", 1) < .5 and v("Canal droit", 20) > 5)
     c = calque("RECT", "C"); c.scale = (.5, .5, 1); T().pick(C, [c]); ops.sound_react(band="Graves", amount=100); m = [exprs.matrix(c, f).to_scale().x for f in (0, 8)]; ok("une forme réagit aux graves", m[0] > m[1] * 1.05, m)
+    n.name = langue.other(sound_keys.NAME); [fx_pile.rename(n, i, langue.other(fx_pile.title(n, i, k))) for i, k, _ in fx.stack(n)]; nuls = len(sc.objects); e = calque("RECT", "E"); e.scale = (.5, .5, 1); T().pick(C, [e]); ops.sound_react(band="Graves", amount=100); m = [exprs.matrix(e, f).to_scale().x for f in (0, 8)]
+    ok("le nul d'un projet fait dans l'autre langue sert encore", n.name != sound_keys.NAME and len(sc.objects) == nuls + 1 and m[0] > m[1] * 1.05, (n.name, len(sc.objects) - nuls, m)); n.name = sound_keys.NAME; [fx_pile.rename(n, i, t) for (i, _k, _on), t in zip(fx.stack(n), sound_keys.SLIDERS)]
     o.select_set(True); T().pick(C, [o]); o["ak_start"] = 10.0; ops.sound_keys(); n = C.object; f5 = a(n, fx.path(4, "curseur"), 5); ok("son décalé, montée jusqu'à 100", f5 == 0 and max(a(n, fx.path(4, "curseur"), f) for f in range(50)) > 99.9, f5)
 @essai("file")
 def _():
@@ -54,7 +57,7 @@ def _():
     D = os.path.join(OUT, "file"); shutil.rmtree(D, ignore_errors=True); os.makedirs(D); compo(160, 90); calque("RECT").scale = (.2, .2, 1); sc.frame_end = 5; s1 = sc; keep = renders._keep(s1)
     q = renders.add(s1, D + "/un", "MP4"); q2 = renders.add(s1, D + "/un", "MP4"); ok("deux sorties, deux noms", (os.path.basename(q.path), os.path.basename(s1.ak_rendus[1].path)) == ("un.mp4", "un 2.mp4"), [x.path for x in s1.ak_rendus])
     s2 = bpy.data.scenes.new("Deux"); C.window.scene = s2; bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=80, height=60, fps=25, seconds=1, color=(1, 0, 0), mode="2D"); s2.frame_end = 4; s2.use_preview_range = True; s2.frame_preview_start, s2.frame_preview_end = 1, 3; renders.add(s2, D + "/deux", "PNG", "WORK"); renders.add(s2, D + "/trois", "PRORES"); s2.ak_rendus[1].on = False; C.window.scene = s1
-    ops.queue(do="RUN"); F = sorted(os.listdir(D)); ok("tout est rendu, sauf ce qui est décoché", F == sorted(["un.mp4", "un 2.mp4"] + [f"deux_{k:04d}.png" for k in (1, 2, 3)]), F); ok("états", [q.state for _s, _i, q in renders.every()] == ["DONE", "DONE", "DONE", "WAIT"], [q.state for _s, _i, q in renders.every()])
+    ops.queue(do="RUN"); F = sorted(os.listdir(D)); ok("tout est rendu, sauf ce qui est décoché", F == sorted(["un.mp4", "un 2.mp4"] + [f"deux_{k:04d}.png" for k in (1, 2, 3)]), F); etats = {s.name: [q.state for q in s.ak_rendus] for s in bpy.data.scenes}; ok("états", {k: v for k, v in etats.items() if v} == {s1.name: ["DONE", "DONE"], s2.name: ["DONE", "WAIT"]}, etats)
     ok("réglages remis, compo de départ affichée", renders._keep(s1) == keep and C.window.scene == s1 and (s2.frame_start, s2.frame_end) == (0, 4), (s2.frame_start, s2.frame_end)); ok("la film a six images", bpy.data.movieclips.load(D + "/un.mp4").frame_duration == 6)
     ops.queue(do="AGAIN", scene=s1.name, i=0); renders.run(C); ok("relancé : nouveau fichier", os.path.exists(D + "/un 3.mp4"), sorted(os.listdir(D)))
 print("FIN")

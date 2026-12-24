@@ -49,8 +49,8 @@ MODELS = {
 
 # Les réglages : (nom, ce qu'il fait), dans les codes ci-dessus
 SAYS = {
-    "freq": "fois par seconde", "amp": "force de l'effet", "loop": "durée de la boucle, en secondes", "decay": "plus grand : plus vite calmé", "e": "élasticité, de 0 à 1", "g": "poids", "most": "rebonds au plus",
-    "delay": "images", "frames": "images", "r": "rayon, en pixels", "every": "secondes", "d": "durée, en secondes", "a": "départ", "b": "arrivée", "from": "départ, en secondes", "speed": "lettres par seconde",
+    "freq": "fois par seconde", "amp": "force de l'effet", "loop": "durée de la boucle, en secondes", "decay": "plus grand : plus vite calmé", "e": "élasticité, de 0 à 1", "g": "force de la chute", "most": "rebonds au plus",
+    "delay": "nombre d'images", "frames": "nombre d'images", "r": "rayon, en pixels", "every": "en secondes", "d": "durée, en secondes", "a": "départ", "b": "arrivée", "from": "départ, en secondes", "speed": "lettres par seconde",
 }
 
 WORDS = {

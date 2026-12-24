@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from mathutils import Vector
-from . import anim2d, fx_pile, tween, tween_coupe, tween_lu
+from . import anim2d, fx_pile, liens, tween, tween_coupe, tween_lu
 from .courbes import REST, STEP
 from .encres import PATH, ink, inks
 from .keylabels import COLORS, get, rank
@@ -214,8 +214,7 @@ def flag(d, want):
 
 def loose(o, k, frames):
     """L'intervalle qui part de k n'est plus automatique : ses intermédiaires deviennent des dessins comme les autres"""
-    for dr in tween_lu.at(o, k):
-        tween_lu.put(dr, tween_lu.AUTO, 0)
+    tween_lu.write(o, k, {**tween_lu.read(o, k), "step": 0}, "" if k in liens.notes(o.data) else None)
     for lay in o.data.layers:
         for q in lay.frames:
             if q.frame_number in frames:

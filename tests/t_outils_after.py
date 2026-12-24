@@ -1,5 +1,5 @@
 """Les gestes d'After sur les outils : cadre de texte tiré, forme déplacée avec Espace, double-clic sur un bouton d'outil"""
-import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from types import SimpleNamespace as N
 from ecran import *
 from mathutils import Vector
@@ -7,6 +7,8 @@ from bpy_extras.view3d_utils import location_3d_to_region_2d as l2d
 from bl_ext.user_default.nemo_kit import canvas, footage, outils_clic, texte_cadre, viewer
 R, at = {}, [rien] * 2
 bpy.context.preferences.inputs.mouse_double_click_time = 1000                     # une machine sans carte graphique met plus d'un tiers de seconde entre deux clics
+HORLOGE = float(os.environ.get("LENT", 1))
+outils_clic.time = type("Horloge", (), {"monotonic": staticmethod(lambda: time.monotonic() / HORLOGE)})      # gestes ralentis : l'horloge du double-clic ralentit autant
 act = lambda: bpy.context.view_layer.objects.active
 def ecr(x, y): r = G("VIEW_3D", "WINDOW"); p = l2d(r, r.data, Vector(((x - 960) / 100, (540 - y) / 100, 0))); return r.x + p.x, r.y + p.y
 def outil(k):
@@ -60,9 +62,12 @@ Q = [esc, rien, rien, outil("TEXT"), rien, n0, va(400, 300), va(400, 300, "LEFTM
      image, rien, lambda: (setattr(R["img"], "ak_x", 700), setattr(R["img"], "ak_y", 400), T.pick(bpy.context, [R["img"]])), rien, bouton("RECT"), *at, lambda: ok("image choisie : le masque a les mesures de l'image", act() != R["img"] and near(cadre(act()), cadre(R["img"])), (act().name, cadre(act()), cadre(R["img"]))),
      lambda: A("VIEW_3D").spaces.active.region_3d.__setattr__("view_camera_zoom", 40), rien, bouton("ZOOM"), *at, lambda: ok("Zoom deux fois : 100 %", (lambda: [vue().__enter__(), abs(viewer.percent(bpy.context) - 100) < 1][1])()), bouton("HAND"), *at, lambda: ok("Main deux fois : toute la compo se voit", (lambda a, b, r: a[0] >= r.x and b[0] <= r.x + r.width)(ecr(0, 1080), ecr(1920, 0), G("VIEW_3D", "WINDOW")))]
 # les vrais boutons, à la souris : places relevées sur une capture de 1800 x 1100
+def encore():
+    """Deux clics d'affilée, même si la machine met plus d'une seconde à les jouer"""
+    outils_clic._click[1] = time.monotonic()
 def bouton_vrai(y, n=2):
     def f():
-        k = W().width / 1800; return [lambda: ev(338 * k, W().height - y * k)] + [lambda: clic(338 * k, W().height - y * k)] * n + [rien]
+        k = W().width / 1800; return [lambda: ev(338 * k, W().height - y * k)] + [encore, lambda: clic(338 * k, W().height - y * k)] * n + [rien]
     return geste(f)
 Q += [lambda: outils_clic._click.__setitem__(0, ""), lambda: T.pick(bpy.context, []), lambda: A("VIEW_3D").spaces.active.region_3d.__setattr__("view_camera_zoom", 40), rien, bouton_vrai(137), *at, lambda: ok("vrai bouton Zoom, deux clics : 100 %", (lambda: [vue().__enter__(), abs(viewer.percent(bpy.context) - 100) < 1][1])()),
       bouton_vrai(106), *at, lambda: ok("vrai bouton Main, deux clics : tout se voit", ecr(0, 1080)[0] >= G("VIEW_3D", "WINDOW").x, ecr(0, 1080)), n0, bouton_vrai(267, 1), *at, lambda: ok("vrai bouton Forme, un clic : rien", len(S().objects) == R["n"], len(S().objects) - R["n"]), lambda: outils_clic._click.__setitem__(0, ""),

@@ -29,12 +29,15 @@ def _texte():
 
 
 def _dessin():
-    """Le plus de place possible à la compo : une seule colonne, pas de Kease, une timeline basse"""
+    """Le plus de place possible à la compo : une seule colonne, les brosses sous les Propriétés, pas de Kease, une timeline basse"""
     d = usine()
     G = d["G"]
+    G["G1"] = []
+    put(d, "AK_PT_brosses_volet", "G1")
+    G = d["G"]
     G["R"], G["L"] = G["L"] + G["R"], []
-    d["arbre"] = {"d": "r", "n": [{"d": "c", "n": ["VIEW", "R"], "t": [1490, 300]}, "TIME"], "t": [780, 264]}
-    d["devant"] = {"R": "Propriétés"}
+    d["arbre"] = {"d": "r", "n": [{"d": "c", "n": ["VIEW", {"d": "r", "n": ["R", "G1"], "t": [330, 446]}], "t": [1490, 300]}, "TIME"], "t": [780, 264]}
+    d["devant"] = {"R": "Propriétés", "G1": "Brosses"}
     return d
 
 

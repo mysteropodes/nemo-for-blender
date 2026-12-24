@@ -8,9 +8,9 @@
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.1).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.2).
 
-> **Version 0.8.1 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
+> **Version 0.8.2 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -32,9 +32,10 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 ## What you get
 
 - **Animation**: layer timeline with its expression row, comps inside comps, folders that act as precomps and can be time-remapped, several parents per layer, graph editor, motion paths, separate dimensions, `P` `S` `R` `T` `U` and most of the shortcuts you know.
-- **Design**: shapes and pen, masks, track mattes, more than seventy effects, text animators, 3D layers and a camera.
-- **2D drawing**: frame by frame, onion skin, automatic in-betweens, paint bucket, and a pins rig called Shapper.
-- **Files**: `.ai`, `.svg` and `.psd` with their layers, images, videos and sounds. Motion tracking. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue, and to SVG.
+- **Design**: shapes and pen, masks, track mattes, more than eighty effects, text animators, particles, 3D layers and a camera.
+- **2D drawing**: frame by frame, with brushes you can tune, onion skin, automatic in-betweens, color on its own layer, lip-sync, drawing in a 3D space, and a pins rig called Shapper.
+- **Files**: `.ai`, `.svg` and `.psd` with their layers, images, videos and sounds. Motion tracking. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue, to SVG, and to Rive. A `.riv` file plays as a layer (Mac only for now).
+- **A project panel** that sorts your media into folders, with color labels, thumbnails and search, and finds missing files.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.
 
 **Guided tours** inside Blender teach you all this: 17 short lessons, in the **Help** menu of a comp.
@@ -69,6 +70,6 @@ Python, with no package to install. The source code and its comments are in **Fr
 
 Nemo Kit is free software under the **GNU General Public License, version 3 or later**. You may use it, study it, change it and share it, including for paid work. If you distribute a modified version, you must share its source under the same licence. What you create with it is yours. Full text: [LICENSE](LICENSE).
 
-It relies on work by others: Kease, the Manrope font, Acorn and, of course, Blender. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
+It relies on work by others: Kease, the Manrope font, Acorn, the Rive runtime and, of course, Blender. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.

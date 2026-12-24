@@ -1,10 +1,12 @@
 """Ce que la timeline sait d'un calque : sa durée, son rang, sa couleur, les propriétés qu'il montre, son opacité, ses os, son parent.
 Tout est rangé dans le projet. Les versions qui tiennent compte des dossiers et des effets du kit sont dans skin.py et folders.py."""
+import json
 import math
 import re
 import bpy
 from bpy.props import BoolProperty, FloatVectorProperty, IntProperty, StringProperty
 from mathutils import Matrix
+from . import fx_groupes
 from .reperes import OPA, OPACITY_NODE, ROT, T
 from .tl_durees import READ, _hold, ensure_span, give_span, move_span, quiet, set_span, set_work, span_of, work_span
 
@@ -17,6 +19,7 @@ AXES = "XYZW"
 # les seize étiquettes, dans l'ordre du menu
 TINTS = ("C8443F", "E2CF55", "7FD1C8", "E79CC0", "A9A3E0", "EDB38A", "9CC9A8", "5B7FE0", "5FAE55", "9363C4", "E08A3C", "8D6440", "D45BC0", "4FC4E0", "B9A98A", "3F7A4C")
 _icons = None
+LABELS = ("Rouge", "Jaune", "Aqua", "Rose", "Lavande", "Pêche", "Écume", "Bleu", "Vert", "Violet", "Orange", "Brun", "Fuchsia", "Cyan", "Grès", "Vert foncé")
 
 
 def tint(i):
@@ -104,15 +107,15 @@ def tint_of(o):
 
 
 def label_icon(n):
-    """Pastille de l'étiquette n. 0 si l'image n'a pas pu se faire : le menu reste utilisable"""
+    """Pastille de l'étiquette n, ou d'une couleur. 0 si l'image n'a pas pu se faire : le menu reste utilisable"""
     global _icons
     try:
         if _icons is None:
             import bpy.utils.previews
             _icons = bpy.utils.previews.new()
-        name = str(n)
+        name = str(n)                                   # une couleur (r, g, b) ou un rang d'étiquette
         if name not in _icons:
-            side, c, px = 32, tint(n), []
+            side, c, px = 32, n if isinstance(n, tuple) else tint(n), []
             for y in range(side):
                 for x in range(side):                   # carré aux coins ronds : 13 de demi-côté, 5 de rayon
                     dx, dy = max(0, abs(x - 15.5) - 8), max(0, abs(y - 15.5) - 8)
@@ -227,6 +230,9 @@ def show(o, paths, keep=False):
     paths = sorted(paths) if isinstance(paths, (set, frozenset)) else list(paths or ())
     s = "".join(p + "\n" for p in dict.fromkeys(paths))
     if o.ak_montre != s:
+        shut, wide = ((), ()) if keep else fx_groupes.opens(set(paths) - set(_lines(o.ak_montre)), {str(q[0]): q[1] for q in json.loads(o.get("ak_fx", "[]"))})
+        plie(o, shut, False)
+        plie(o, wide, True)
         if o.ak_plis and paths and not keep:
             was = set(_lines(o.ak_montre))
             plie(o, set().union(*(groups(p) for p in (paths if was - set(paths) else set(paths) - was))), False)

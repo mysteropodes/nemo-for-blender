@@ -4,7 +4,7 @@
 
 Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
-> **La version 0.8.1 est pour les Mac à puce Apple, Windows et Linux (Intel ou AMD 64 bits).** Le même fichier va sur les trois.
+> **La version 0.8.2 est pour les Mac à puce Apple, Windows et Linux (Intel ou AMD 64 bits).** Le même fichier va sur les trois.
 
 > **Tu utilises déjà Blender ?** Tes espaces de travail et tes projets restent. Tu peux [revenir en arrière](#désinstaller-et-retrouver-le-blender-davant).
 
@@ -18,14 +18,14 @@ Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
 | Fichier | Où |
 |---|---|
-| `nemo_kit-0.8.1.zip` | la [page Releases](../../../releases) de ce dépôt |
+| `nemo_kit-0.8.2.zip` | la [page Releases](../../../releases) de ce dépôt |
 | Kease pour Blender (facultatif) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Ne décompresse pas** les fichiers des modules. Sur Mac, Safari le fait parfois tout seul : décoche *Safari › Réglages › Général › Ouvrir automatiquement les fichiers « fiables »*, et télécharge de nouveau.
 
 ## 3. Installer Nemo Kit
 
-1. Ouvre Blender, et glisse `nemo_kit-0.8.1.zip` depuis le Finder (ou ton gestionnaire de fichiers) sur la fenêtre de Blender.
+1. Ouvre Blender, et glisse `nemo_kit-0.8.2.zip` depuis le Finder (ou ton gestionnaire de fichiers) sur la fenêtre de Blender.
 2. Une petite fenêtre s'ouvre. Laisse **User Default** et la case d'activation comme elles sont, et clique **OK**.
 
 ![Le zip glissé sur Blender](media/install-02-drop-zip.png)

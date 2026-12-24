@@ -3,7 +3,7 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import ancre, curves, fx, fx_pile, parents_lus, parents_passages, tl_data
+from . import ancre, curves, fx, fx_pile, maille_calque, parents_lus, parents_passages, tl_data
 from .attache import attach
 from .cadres import tour as box
 from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
@@ -217,6 +217,7 @@ def clone(nodes, home):
             inv = o.matrix_parent_inverse.copy()
             n.parent = twin[o.parent]
             n.matrix_parent_inverse = inv
+        maille_calque.twin(o, n, twin.get(maille_calque.armature(o)))
         for d in n.animation_data.drivers if n.animation_data else ():
             for v in d.driver.variables:
                 for t in v.targets:

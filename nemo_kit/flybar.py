@@ -4,8 +4,9 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, bucket, canvas, fichiers, guides2d, rulers, strokes2d, viewer, vue_tournee
+from . import anim2d, brosses, bucket, canvas, espace, espace_ui, fichiers, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
+from .flybar_icones import glyph
 from .gfx import Pen, text, width
 from .reperes import T, in_comp
 from .style import ACCENT, ACCENT_HI, DIM, FAINT, PANEL, PANEL2, PANEL3, TEXT, rgb as flat
@@ -14,7 +15,7 @@ FILE = "barre_flottante.json"
 rgb = rulers.rgb                                        # pour les formes ; les mots et le curseur, eux, gardent la couleur telle quelle (flat)
 NAMES = {"brush": "Pinceau", "shadow": "Pinceau d'ombre", "sym": "Symétrie", "persp": "Perspective", "curve": "Règle courbe", "predict": "Trait prédictif", "multi": "Dessiner sur plusieurs images",
          "grid": "Grille", "look": "Filtre de vue", "flip": "Feuilleter", "mirror": "Vue en miroir", "pot": "Pot de peinture", "marks": "Traits d'ombre", "trim": "Couper aux croisements",
-         "box": "Choisir au rectangle", "lasso": "Choisir au lasso"}
+         "box": "Choisir au rectangle", "lasso": "Choisir au lasso", **espace_ui.NAMES}
 END = ("grid", "look")
 SETS = {"BRUSH": ("brush", "shadow", "sym", "persp", "curve", "predict", "multi", *END), "BUCKET": ("pot", "marks", *END), "ERASER": ("brush", "trim", *END), "G_LINE": ("brush", "sym", "persp", "multi", *END),
         "G_BOX": ("brush", "sym", "multi", *END), "G_CIRCLE": ("brush", "sym", "multi", *END), "STROKES": ("box", "lasso", *END)}
@@ -36,13 +37,15 @@ def native(context):
 
 def visible(context):
     s = context.scene
-    return bool(bar["show"] and in_comp(s) and s.ak_2d and context.region_data is not None and context.region_data.view_perspective == "CAMERA"
+    return bool(bar["show"] and in_comp(s) and context.region_data is not None and (espace.active(context) or s.ak_2d and context.region_data.view_perspective == "CAMERA")
                 and not context.window_manager.ak_native and not context.screen.is_animation_playing)
 
 
 def tiles(context):
     from .outil_actif import current
     k = "ERASER" if native(context) == NATIVE["trim"] else current(context)
+    if espace.active(context):
+        return espace_ui.tiles(k)
     return SETS.get(k, END) if anim2d.drawn(context.object) else END
 
 
@@ -51,6 +54,8 @@ def lit(context, k):
     f = s.ak_flot
     if k in NATIVE:
         return native(context) == NATIVE[k]
+    if k in espace_ui.NAMES:
+        return espace_ui.lit(context, k)
     if k == "mirror":
         r3 = context.region_data
         return bool(getattr(r3, "use_view_flip_x", False))
@@ -76,7 +81,7 @@ def get(context, k):
     if k in bar:
         return bar[k]
     a, n = k.split(".")
-    return getattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b}[a], n)
+    return getattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace}[a], n)
 
 
 def put(context, k, v):
@@ -98,7 +103,7 @@ def put(context, k, v):
         bar[k] = v
     else:
         a, n = k.split(".")
-        setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b}[a], n, v)
+        setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace}[a], n, v)
 
 
 def picks(k):
@@ -108,15 +113,17 @@ def picks(k):
 def rows(context, k):
     """Les rangées de réglages d'un bouton : (sorte, clé, mot, …)"""
     f, b = context.scene.ak_flot, brush(context)
+    if k in espace_ui.NAMES:
+        return espace_ui.rows(k)
     if k == "brush" and b:
         from .outil_actif import current
         size = ("step", "size", "Taille", 1, 300, 1, " px")
         if current(context) == "ERASER" or native(context) == NATIVE["trim"]:
             return [[size]]
-        return [[("pick", "brush", BRUSHES)], [size, ("step", "alpha", "Opacité", 1, 100, 1, " %"), ("step", "steady", "Stabilisateur", 0, 6, 1, ""), ("step", "smooth", "Lissage du trait", 0, 100, 5, " %")],
+        return [[("pick", "brush", BRUSHES), ("say", "", "Brosse"), ("do", "LOOK", brosses.held().nom)], [size, ("step", "alpha", "Opacité", 1, 100, 1, " %"), ("step", "steady", "Stabilisateur", 0, 6, 1, ""), ("step", "smooth", "Lissage du trait", 0, 100, 5, " %")],
                 [("say", "", "Pression du stylet"), ("bool", "b.use_pressure_size", "Taille"), ("bool", "b.use_pressure_strength", "Opacité")]]
     if k == "pot":
-        return [[("step", "pot.gap", "Fermer les trous", 0, 400, 2, " px"), ("step", "pot.grow", "Débord", -50, 50, 1, " px"), ("do", "REFRESH", "Recalculer")]]
+        return [[("step", "pot.gap", "Fermer les trous", 0, 400, 2, " px"), ("step", "pot.grow", "Débord", -50, 50, 1, " px"), ("bool", "pot.apart", "Calque de couleur"), ("do", "REFRESH", "Recalculer")]]
     if k == "shadow":
         return [[*(("tint", i, "") for i in range(6)), ("bool", "f.marks", "Montrer"), ("do", "CLEAR", "Effacer")]]
     if k == "marks":
@@ -136,35 +143,6 @@ def rows(context, k):
     if k == "flip":
         return [[("say", "", "Garder appuyé"), ("step", "speed", "Vitesse", 2, 24, 1, " i/s"), ("step", "reach", "Dessins de chaque côté", 1, 6, 1, "")]]
     return [[("say", "", SAY[k])]] if k in SAY else []
-
-
-# ---------------------------------------------------------------- icônes, dans une case de 24, y vers le bas
-RAYS = [(3, 20), (9, 20), (15, 20), (21, 20)]
-S_ = [(4 + 16 * i / 16, 12 - 7 * math.sin((i / 16 - .5) * 2 * math.pi) * .9) for i in range(17)]
-ICONS = {
-    "brush": [[(20, 4), (11.5, 12.5)], (7.5, 16.5, 4)], "shadow": [[(5, 19), (19, 5)], [(4, 12), (12, 4)], [(12, 20), (20, 12)]], "persp": [[(3, 7), (21, 7)], *[[(12, 7), q] for q in RAYS]],
-    "sym": [[(12, 3), (12, 6)], [(12, 9), (12, 12)], [(12, 15), (12, 18)], [(8.5, 5), (4, 8), (4, 14), (8.5, 19)], [(15.5, 5), (20, 8), (20, 14), (15.5, 19)]],
-    "curve": [S_], "predict": [[(3, 9), (6, 5), (9, 10), (13, 5), (17, 10), (21, 6)], [(3, 18), (21, 18)]], "multi": [[(4, 8), (15, 8), (15, 20), (4, 20), (4, 8)], [(8, 8), (8, 4), (20, 4), (20, 16), (15, 16)]],
-    "grid": [[(4, 4), (20, 4), (20, 20), (4, 20), (4, 4)], [(4, 12), (20, 12)], [(12, 4), (12, 20)]], "look": ["half"], "flip": [[(12, 6), (4, 4), (4, 17), (12, 20), (12, 6), (20, 4), (20, 17), (12, 20)]],
-    "mirror": [[(12, 3), (12, 21)], [(9, 7), (9, 17), (3, 17), (9, 7)], [(15, 7), (15, 17), (21, 17), (15, 7)]], "pot": [[(4, 12), (11, 5), (18, 12), (11, 19), (4, 12)], [(4, 12), (18, 12)], (20.5, 17.5, 2)],
-    "marks": [[(5, 19), (19, 5)], [(4, 12), (12, 4)], [(12, 20), (20, 12)]], "trim": [[(5, 5), (16, 18)], [(19, 5), (8, 18)], (6.5, 19, 2.4), (17.5, 19, 2.4)],
-    "box": [[(4, 6), (9, 6)], [(15, 6), (20, 6), (20, 10)], [(20, 14), (20, 18), (15, 18)], [(9, 18), (4, 18), (4, 14)], [(4, 10), (4, 6)]],
-    "lasso": [[(12 + 8 * math.cos(t), 10 + 6 * math.sin(t)) for t in (math.pi * i / 10 for i in range(21))], [(7, 15), (6, 21)]], "fold": [[(14, 7), (9, 12), (14, 17)]], "open": [[(10, 7), (15, 12), (10, 17)]]}
-
-
-def glyph(p, k, x, y, z, col):
-    at = lambda q: (x + (q[0] - 12) * z, y - (q[1] - 12) * z)
-    w = max(1.2, 1.7 * z)
-    for q in ICONS[k]:
-        if q == "half":
-            L = [at((12 + 8 * math.sin(math.pi * i / 12), 12 - 8 * math.cos(math.pi * i / 12))) for i in range(25)]
-            p.line(L, col, w)
-            for a, b in zip(L[:12], L[1:13]):
-                p.tri(at((12, 12)), a, b, col)
-        elif isinstance(q, tuple):
-            p.dot(*at(q), q[2] * z, col)
-        else:
-            p.line([at(v) for v in q], col, w)
 
 
 # ---------------------------------------------------------------- dessin de la barre
@@ -318,8 +296,8 @@ def _draw():
         return
     u, f = (lambda v: v * T().ui_scale()), c.scene.ak_flot
     at, k = place(c)
-    if at is None:
-        return
+    if at is None or espace.active(c):
+        return draw_bar(c, u)
     p = Pen()
     guides2d.draw(p, f, at, (0, 0, c.region.width, c.region.height), u, rgb, tiles(c))
     o, st = c.object, strokes2d.live
@@ -393,7 +371,7 @@ def hit(context, x, y):
         if a <= x <= c and b <= y <= d:
             return act
     u, f = (lambda v: v * T().ui_scale()), context.scene.ak_flot
-    if f.persp or f.sym or f.curve:
+    if (f.persp or f.sym or f.curve) and not espace.active(context):
         at, _k = place(context)
         for n, a, b, _c, _in in reversed(spots(context, at, u)) if at else ():
             if math.hypot(a - x, b - y) < u(10) and not (f.lock and (n[0] == "v" or n == "horizon")):
@@ -454,6 +432,8 @@ def toggle(context, k):
         if vue_tournee.READY:
             bpy.ops.nemo_kit.canvas_view(do="FLIP")
         return False
+    if k in espace_ui.NAMES:
+        return espace_ui.toggle(context, k, over)
     if k in ("brush", "pot"):                           # rien à allumer : le clic garde les réglages ouverts
         over["pin"] = "" if over["pin"] == k else k
         return False
@@ -498,7 +478,7 @@ class AK_OT_flybar(bpy.types.Operator):
             return self.end(context, True)
         if kind == "flag":
             put(context, h[1], not get(context, h[1]))
-            return self.end(context, h[1][0] == "f")
+            return self.end(context, h[1][0] in "fe")
         if kind == "do":
             return self.run(context, h[1])
         if kind == "add":
@@ -530,6 +510,10 @@ class AK_OT_flybar(bpy.types.Operator):
     def run(self, context, k):
         if k[:2] == "R_":
             guides2d.reset(context.scene.ak_flot, context.scene, k[2:])
+        elif k == "LOOK":
+            return bpy.ops.nemo_kit.brosses_open("INVOKE_DEFAULT")
+        elif k[:2] == "E_":
+            return bpy.ops.nemo_kit.espace(do=k)
         elif k == "CLEAR":
             return bpy.ops.nemo_kit.shades_clear()
         else:
@@ -539,10 +523,10 @@ class AK_OT_flybar(bpy.types.Operator):
     def leaf(self, context):
         """Feuilleter : les dessins voisins défilent tant qu'on appuie"""
         o, s = context.object, context.scene
-        ks = list(anim2d.keys(o)) if anim2d.drawn(o) else []
+        ks = pelure.real(anim2d.keys(o)) if anim2d.drawn(o) else []
         k = anim2d.holder(ks, s.frame_current)
         if k is None or len(ks) < 2:
-            self.report({"INFO"}, "Il faut au moins deux dessins pour feuilleter")
+            self.report({"INFO"}, "Il faut au moins deux poses clés pour feuilleter")
             return {"CANCELLED"}
         i, n = ks.index(k), bar["reach"]
         near = ks[max(0, i - n):i + n + 1]

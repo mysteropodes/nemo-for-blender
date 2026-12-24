@@ -1,5 +1,5 @@
 """Import SVG : calques, noms, ordre, places et pixels"""
-GARDE = "Fond"
+GARDE = "Fond|Traits|Bonjour"
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 import base64
 from bl_ext.user_default.nemo_kit import build2d, import_svg, pixels, precomp

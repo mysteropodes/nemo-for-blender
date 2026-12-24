@@ -10,6 +10,7 @@ f pastilles_ecran 1
 f pastilles_ecran 2
 f caractere_ecran
 l t_noms_texte
+l t_rive_lecteur
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
@@ -17,6 +18,8 @@ f regles
 f plume
 f dossiers
 f comps_ecran
+f projet_ecran
+l t_projet
 f comp_retour
 f bloc_ecran
 f film_ecran 1
@@ -29,11 +32,21 @@ f menus
 f temps
 f volets
 f ecran_effets
+f grains_ecran
 f defile
 f precomp
 f manques
 f etiquettes
 f intervalle_ecran
+f intervalle_suit
+f pelure
+f dessins_lies_ecran
+f calque_couleur_ecran
+f planche_ecran
+f tremble_ecran
+f rythme_ecran
+f contour_ecran
+f bouches_ecran
 f paires_ecran
 f trajectoire_ecran
 f traj_ecran
@@ -70,7 +83,8 @@ l t_precomp_lot
 l t_manques_lot
 l t_dossier_ops
 p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine
-p t_comps convertir,reglages,fichier,annule,nouveau08,bords,effets08
+p t_comps convertir,reglages,fichier,annule
+p t_comps nouveau08,bords,effets08
 l t_comps_annule
 l t_rendu_fil
 l t_diag_scenes
@@ -84,6 +98,13 @@ p t_comps_film gestes3,ordre,fichier3,moteurs,feuille_svg
 l t_vieux
 l t_texte
 l t_intervalle
+l t_dessins_lies
+l t_calque_couleur
+l t_planche
+l t_tremble
+l t_rythme
+l t_voix
+l t_bouches
 l t_paires
 l t_trajectoire
 l t_lueur
@@ -234,8 +255,13 @@ p t_sans_kit cache_oeil,texte,flou_mouvement,texte_volume
 p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
 p t_sans_kit effets,rang,texte_source
+p t_sans_kit texte_styles
 p t_sans_kit effets_08,reglage_08
 p t_sans_kit effets_09,decalage_09
+p t_sans_kit effets_nemo,reglage_nemo
+p t_sans_kit cycle_10
+p t_sans_kit tremble_11
+p t_sans_kit bouches_12
 f defile_ecran
 l defile_bord
 f cles_numeros
@@ -297,6 +323,16 @@ p t_export_svg restes
 p t_export_svg vitesse
 p t_export_svg effets_08
 p t_export_svg compos
+p t_export_rive formes
+p t_export_rive cles
+p t_export_rive couleurs
+p t_export_rive traces
+p t_export_rive dessin
+p t_export_rive caches
+p t_export_rive trois_d
+p t_export_rive importe
+p t_export_rive compos
+p t_export_rive restes
 f cadre_suit
 l t_guides2d
 f flot_barre
@@ -315,6 +351,16 @@ p t_effets_09 audio
 p t_effets_09 temps
 p t_effets_09 noms
 p t_effets_09 bouton
+p t_effets_nemo neutres
+p t_effets_nemo dedans
+p t_effets_nemo couleurs
+p t_effets_nemo optique
+p t_effets_nemo etendre
+p t_effets_nemo ondes
+p t_effets_nemo reseau
+p t_effets_nemo couche
+p t_effets_nemo aquarelle
+p t_effets_nemo fichier
 g tour
 g cles
 g touches
@@ -363,6 +409,8 @@ f touches_volets
 f touches_after
 l t_apercu_memoire
 l t_apercu_son
+l t_epaisseur
+l t_maille
 f apercu simple
 f apercu formes
 f apercu_2d 1/2
@@ -394,3 +442,54 @@ f apercu_reglages 5/8
 f apercu_reglages 6/8
 f apercu_reglages 7/8
 f apercu_reglages 8/8
+l t_marqueurs_couleur
+l t_tempo
+f tempo_gestes
+l t_maille_rive
+f maille_ecran
+l t_vectoriser
+l t_autre_projet
+f entrees_ecran
+l t_grains
+l t_brosses
+l t_dessin_espace
+f dessin_espace_ecran
+f brosses_ecran
+f brosses_atelier_ecran
+l t_plume_masque
+f plume_ecran
+f fx_vitrine_ecran
+f fx_cartes_ecran
+l t_prereglages
+f prereglages_ecran
+l t_maille_os
+f maille_os_ecran
+l t_flou_dossier
+l t_meme_image
+l t_cadre_taille
+l t_demi
+f cadre_taille_ecran
+f flou_vue
+f props_3d_ecran
+l t_flou_zone
+l t_forme
+f forme_ecran
+l t_degrade
+f degrade_ecran
+l t_marques_calque
+f marques_calque_ecran
+l t_traj_main
+f traj_main_ecran
+l t_lettres
+l t_lettres_choisies
+l t_lettres_ailleurs
+f lettres_ecran
+l t_anglais_nouveautes
+l t_premiere_fois
+p t_boite formes,choix,bouton
+p t_boite decoupage,cache,dehors
+p t_boite modeles
+p t_boite arrivees
+p t_boite reste
+f boite_ecran
+p t_sans_kit boite

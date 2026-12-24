@@ -28,7 +28,7 @@ for w in ("text", "num", "numslider", "progress"):
     VALUES.update({f"{UI}wcol_{w}.inner": "121115FF", f"{UI}wcol_{w}.inner_sel": "0B0A0DFF"})
 VALUES.update({
     UI + "wcol_toolbar_item.inner": PANEL2 + "FF", UI + "wcol_toolbar_item.inner_sel": "3F6BF566", UI + "wcol_text.outline_sel": ACCENT + "FF",
-    UI + "wcol_num.item": ACCENT_HI + "FF", UI + "wcol_num.text": ACCENT_HI, UI + "wcol_numslider.item": ACCENT + "FF", UI + "wcol_numslider.text": TEXT,
+    UI + "wcol_num.item": ACCENT_HI + "FF", UI + "wcol_num.text": ACCENT_HI, UI + "wcol_numslider.item": "3650B4FF", UI + "wcol_numslider.text": TEXT,
     UI + "wcol_progress.item": ACCENT + "FF", UI + "wcol_scroll.item": "4A4852FF", UI + "wcol_scroll.inner": "00000000",
     UI + "wcol_box.inner": PANEL2 + "FF", UI + "wcol_menu_back.inner": PANEL + "FA", UI + "wcol_tooltip.inner": PANEL + "FA",
     UI + "wcol_tab.inner": PANEL2 + "FF", UI + "wcol_tab.inner_sel": PANEL3 + "FF", UI + "wcol_tab.text": DIM, UI + "wcol_tab.text_sel": TEXT,

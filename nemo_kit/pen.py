@@ -179,6 +179,7 @@ class AK_OT_pen(bpy.types.Operator):
             if end and cur["o"] != self.o.name and not event.alt:          # bout d'un tracé ouvert : on le reprend
                 if self.i == 0:
                     q["pts"] = [[a, c, b, s] for a, b, c, s in reversed(q["pts"])]
+                    q["plume"] = q["plume"][::-1]
                     self.i = len(q["pts"]) - 1
                 cur.update(o=self.o.name, s=self.s)
             if event.alt:
@@ -296,6 +297,8 @@ def snap(a, p):
 def remove_point(paths, s, i):
     q = paths[s]
     q["pts"].pop(i)
+    if len(q.get("plume") or ()) > i:
+        q["plume"].pop(i)
     if len(q["pts"]) < 3:
         q["closed"] = False
     if not q["pts"]:

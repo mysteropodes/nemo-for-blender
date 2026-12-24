@@ -8,7 +8,7 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
-from . import anim2d, bow, bucket, inbetween, kease_appel, ties
+from . import anim2d, bow, bucket, couleur, inbetween, jumeaux, kease_appel, liens, ties
 from .anim2d import blank, copy_key, holder, keys
 from .flow import FLOW, is_flow
 from .gfx import Pen, text, width
@@ -71,16 +71,22 @@ def compute(o, k, e, q, mid=None, ready=None):
     bucket.intervals(bpy.context, o, k, [f for f, v in anim2d.keys(o).items() if v == "TWEEN" and k < f < e], seal, held)
     q["sig"] = mark(o, k, e, q)
     write(o, k, q)
+    jumeaux.align(o)
     anim2d.touch(o)
     return done
 
 
 def apply(L, new, ready=None):
     """Donne ces réglages à plusieurs intervalles [(calque, clé, clé suivante)] et recalcule. ready : {(calque, clé): paires déjà cherchées}"""
+    told = {}
+    for o, k, e in L:                                   # un jumeau se règle chez celui qu'il suit
+        a, b, back = jumeaux.lead(o, k, e)
+        told.setdefault((o.name, a), (o, a, b, jumeaux.flipped(new) if back else new))
+    L = [q[:3] for q in told.values()]
     chain = {o for o, _k, _e in L if any(is_flow({"step": 1, "curve": (0,), **q}) for q in (new, *(read(o, a) for a, _e, _m in spans(o)[0])))} if L else ()
     for o, k, _e in L:                                  # d'abord les réglages : un intervalle enchaîné regarde ses voisins
         q = read(o, k)
-        write(o, k, {**q, **new, "live": q["live"] or not q["step"], "step": max(1, q["step"]), "sig": 0})
+        write(o, k, {**q, **told[o.name, k][3], "live": q["live"] or not q["step"], "step": max(1, q["step"]), "sig": 0})
     for o, k, e in L:
         if e - k > 1:
             compute(o, k, e, read(o, k), ready=(ready or {}).get((o.name, k)))
@@ -90,11 +96,12 @@ def apply(L, new, ready=None):
 
 def check(o):
     """Refait les intervalles directs qui ne correspondent plus à leurs deux dessins → combien"""
-    n = 0
+    n = jumeaux.align(o)
     L, ks = spans(o)
     if not any(v == "TWEEN" for v in ks.values()) and not any(read(o, k)["live"] for k, _e, _m in L):
-        return 0
-    hand = [(f, k) for k, _e, mid in L if mid and read(o, k)["live"] for f in mid if any(touched(dr) for dr in at(o, f))]
+        return n
+    ties_ = {k for k, r in liens.notes(o.data).items() if r.get("suit")}          # leurs intermédiaires sont ceux d'un autre
+    hand = [(f, k) for k, _e, mid in L if mid and k not in ties_ and read(o, k)["live"] for f in mid if any(touched(dr) for dr in at(o, f))]
     for k, e, mid in L if hand else ():
         F = [f for f, a in hand if a == k]
         if F:
@@ -102,8 +109,12 @@ def check(o):
     for f, k in hand:
         promote(o, f, k)
     if hand:
+        n += jumeaux.align(o)
         L, ks = spans(o)
+        ties_ = {k for k, r in liens.notes(o.data).items() if r.get("suit")}
     for k, e, mid in L:
+        if k in ties_:
+            continue
         q = read(o, k)
         old = [f for f in mid if any((v := get(dr, OWN)) is not None and v.any() for dr in at(o, f))]
         if q["live"] and e is not None and ks[e] == "FULL" and e - k > 1:
@@ -112,6 +123,7 @@ def check(o):
                 n += 1
         elif old and (q["live"] or not q["step"]):      # la clé d'arrivée ou de départ a disparu : ses intermédiaires aussi
             anim2d.drop(o, old)
+            jumeaux.align(o)
             n += 1
     return n
 
@@ -146,15 +158,18 @@ def _run():
             try:
                 t0 = time.time()
                 k = check(o)
+                some, more = couleur.check(bpy.context, o)
                 _cost[0] = time.time() - t0 if k else _cost[0]
-                n += k
+                n += k + some
+                if more:                                # longue suite à colorier : le reste au prochain tour
+                    _todo.add(o.name)
             except (ValueError, IndexError, RuntimeError) as err:
                 print("Nemo Kit, intervalles :", err)
     if n:
         for w in bpy.context.window_manager.windows:
             for a in w.screen.areas:
                 a.tag_redraw()
-    return None
+    return .02 if _todo else None
 
 
 @bpy.app.handlers.persistent
@@ -205,6 +220,8 @@ def _prop(kind, key, **kw):
         q["sig"] = 0
         if key in {"out", "in"}:
             q["pts"] = None
+        k, e, back = jumeaux.lead(o, k, e)
+        q = jumeaux.flipped(q) if back else q
         write(o, k, q)
         if q["live"]:
             soon(o, .08)
@@ -303,7 +320,8 @@ def take(context):
         else:
             q["pts"] = P
         q.update(live=q["live"] or not q["step"], step=max(1, q["step"]))
-        compute(o, k, e, q)
+        k, e, back = jumeaux.lead(o, k, e)
+        compute(o, k, e, jumeaux.flipped(q) if back else q)
 
 
 # ---------------------------------------------------------------- choisir les paires à la main

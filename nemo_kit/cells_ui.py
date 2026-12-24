@@ -23,6 +23,17 @@ class AK_MT_repeat(bpy.types.Menu):
     def draw(self, context):
         for n in (1, 2, 3, 5, 10):
             _f(self.layout, f"{n} fois", "REPEAT", n)
+        self.layout.separator()
+        self.layout.prop(context.scene, "ak_lies", text="Dessins liés : corriger l'un corrige les autres")
+
+
+class AK_MT_pingpong(bpy.types.Menu):
+    bl_label = "Aller-retour en boucle"
+
+    def draw(self, context):
+        for n in (2, 3, 5, 10):
+            _f(self.layout, f"{n} fois", "PINGPONG", n)
+        self.layout.label(text="1-2-3-2-1-2-3-2-1…", translate=False)
 
 
 class AK_MT_tween(bpy.types.Menu):
@@ -53,7 +64,11 @@ class AK_MT_cells(bpy.types.Menu):
         l.separator()
         l.menu("AK_MT_step")
         l.menu("AK_MT_repeat")
+        _f(l, "Aller-retour : 1-2-3-2-1", "PINGPONG")
+        l.menu("AK_MT_pingpong")
+        _f(l, "Rendre indépendant", "FREE")
         l.menu("AK_MT_tween")
+        l.operator("nemo_kit.pace", text="Poser des cases vides selon un rythme…")
         _f(l, "Convertir en images clés", "CONVERT")
         _f(l, "Inverser l'ordre des dessins", "REVERSE")
         l.separator()
@@ -76,6 +91,11 @@ class AK_PT_onion(bpy.types.Panel):
         r.prop(s, "ak_onion_in")
         r.prop(s, "ak_onion_out")
         l.prop(s, "ak_onion_opacity", slider=True)
+        c = l.column(align=True)
+        c.active = s.ak_onion_by == "DRAWING"
+        c.prop(s, "ak_onion_keys")
+        c.prop(s, "ak_onion_loop", text="Boucler : la première pose à la fin")
+        l.prop(s, "ak_onion_line")
         for a in reperes.partout(context):
             if a.type == "VIEW_3D":
                 l.prop(a.spaces.active.overlay, "use_gpencil_onion_skin_active_object", text="Seulement le calque choisi")
@@ -116,7 +136,10 @@ def head(self, context):
     r.operator("nemo_kit.find", text="", icon="VIEWZOOM")
 
 
-classes = (AK_MT_step, AK_MT_repeat, AK_MT_tween, AK_MT_cells, AK_PT_onion)
+classes = (AK_MT_step, AK_MT_repeat, AK_MT_pingpong, AK_MT_tween, AK_MT_cells, AK_PT_onion)
+
+
+FIND = [("Aller-retour : 1-2-3-2-1", "Ping-pong, cycle, boucle, répéter à l'envers, 1-2-3-2-1", "nemo_kit.frames", {"do": "PINGPONG"}, 0), ("Rendre indépendant", "Dessins liés, délier, unlink, copie à part", "nemo_kit.frames", {"do": "FREE"}, 0)]
 
 
 def register():

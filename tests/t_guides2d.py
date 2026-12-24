@@ -35,6 +35,11 @@ C = np.array(((0, 0), (300, 0), (300, 180), (0, 180), (0, 0)), float); B = np.co
 Z = np.c_[np.linspace(0, 500, 80), 90 * np.sin(np.linspace(0, 9, 80))]
 r = g.guess(L); ok("ligne", r and not r[1] and len(r[0]) == 16); r = g.guess(E); ok("ellipse", r and r[1] and len(r[0]) == 64 and near(np.ptp(r[0], 0), (400, 240), 14))
 r = g.guess(B); ok("rectangle", r and r[1] and len(r[0]) == 4 and near(np.ptp(r[0], 0), (300, 180), 14), r and np.ptp(r[0], 0)); ok("vague : on n'y touche pas", g.guess(Z) is None); ok("point : rien", g.guess(np.zeros((5, 2))) is None)
+def boucle(C, n=9): C = np.array((*C, C[0]), float); return np.concatenate([a + (b - a) * np.linspace(0, 1, n, endpoint=False)[:, None] for a, b in zip(C, C[1:])])
+def main_(P, k, rng): return P + np.repeat(rng.uniform(-k, k, (len(P) // 3 + 1, 2)), 3, 0)[:len(P)]
+rng = np.random.default_rng(7); R_ = [g.guess(main_(boucle(((0, 0), (w, 0), (w, h), (0, h))), 12, rng)) for w, h in ((480, 420), (300, 300), (500, 220), (420, 400)) * 5]
+ok("vingt carrés tremblés : vingt rectangles", all(r and len(r[0]) == 4 for r in R_), [r and len(r[0]) for r in R_])
+D_ = np.concatenate((np.c_[200 * np.cos(T_[:46]), 200 * np.sin(T_[:46])], np.c_[np.linspace(-200, 200, 20)[1:], np.zeros(19)])); ok("demi-disque : on n'y touche pas", g.guess(D_) is None); ok("triangle : on n'y touche pas", g.guess(boucle(((0, 0), (400, 0), (150, 300)))) is None)
 # copies de traits dans un vrai dessin
 gd = bpy.data.grease_pencils.new("d"); o = bpy.data.objects.new("d", gd); s.collection.objects.link(o); o.location = (1, 2, 0); o.scale = (2, 2, 1); o.rotation_euler.z = .4
 bpy.context.view_layer.objects.active = o; bpy.context.view_layer.update()

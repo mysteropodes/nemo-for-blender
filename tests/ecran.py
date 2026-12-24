@@ -35,12 +35,20 @@ def ligne(nom, p=None):
 def col(nom, x, p=None, **m):
     x0, y = ligne(nom, p); clic(x0 + T.px(x), y, **m)
 O = lambda n: bpy.data.objects[n]
+def photo(q):
+    """Une capture de la fenêtre dans le fichier q. L'image lue peut être celle d'avant : on dessine et on relit. Sans carte graphique, elle a parfois plusieurs dessins de retard : on relit jusqu'à trois images pareilles"""
+    import hashlib, time
+    lent, L = logiciel(), []
+    for _ in range(14 if lent else 3):
+        bpy.ops.screen.screenshot(filepath=q)
+        L.append(hashlib.md5(open(q, "rb").read()).digest())
+        if lent and len(L) > 4 and len(set(L[-3:])) == 1: break
+        if len(L) < (14 if lent else 3):
+            bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)
+            if lent: time.sleep(.15)
 def shot(n):
-    """L'image lue peut être celle d'avant (fenêtre cachée) : on attend un dessin puis on lit deux fois"""
     def f():
-        with bpy.context.temp_override(window=W()):
-            for _ in range(2): bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png"); bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)
-            bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
+        with bpy.context.temp_override(window=W()): photo(OUT + "/" + n + ".png")
     return f
 ATTENDS = "ATTENDS"                                       # une étape qui rend ce mot est rejouée au pas suivant
 def quand(cond, n=1, max=400):

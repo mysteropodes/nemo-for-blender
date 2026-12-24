@@ -8,7 +8,7 @@ def V(do, v=""):
     with vue(): bpy.ops.nemo_kit.viewer(do=do, value=v)
 def sonde():
     """Couleurs lues dans une capture de l'écran, en fractions du cadre de la compo"""
-    q = OUT + "/px.png"; [(bpy.ops.screen.screenshot(filepath=q), bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=2)) for _ in range(2)]; bpy.ops.screen.screenshot(filepath=q); im = bpy.data.images.load(q, check_existing=False); w, h = im.size
+    q = OUT + "/px.png"; photo(q); im = bpy.data.images.load(q, check_existing=False); w, h = im.size
     g = G("VIEW_3D", "WINDOW"); f = viewer.frame(bpy.context, g, A("VIEW_3D").spaces.active.region_3d); P["f"] = f; k = w / 1800
     import numpy as np
     px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)
@@ -83,7 +83,7 @@ def lit(*L):
     for f in L: out += [w, w, sonde, f]
     return out
 def rouge(): sonde(); return r("rouge")[0] - r("rouge")[1] > .3
-deroule([esc, prep, w, w, quand(rouge, 2, 60),      # sans carte graphique, la matière met plusieurs secondes à se préparer : la première lecture donnait le gris du fond
+deroule([esc, prep, w, w, quand(rouge, 2, 240),      # sans carte graphique, la matière met plusieurs secondes à se préparer : la première lecture donnait le gris du fond
  *lit(barre, note("base")), shot("a"),
  zoom("100"), w, w, ok_zoom(100), zoom("50"), w, w, ok_zoom(50), zoom("FIT"), w, w,
  lambda: V("channel", "R"), *lit(ch("rouge", 0)), lambda: V("channel", "G"), *lit(ch("verte", 1)), lambda: V("channel", "B"), *lit(ch("bleue", 2)), lambda: V("channel", "A"), w, *lit(alpha), lambda: V("channel", "RGB"),

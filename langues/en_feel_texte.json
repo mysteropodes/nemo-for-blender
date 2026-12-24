@@ -1,5 +1,5 @@
 {
-"Retailler le cadre du texte : il repasse à la ligne, les lettres gardent leur taille. Maj : garder les proportions, Cmd (Ctrl) : autour du centre": "Resize the text box: the text wraps again, the letters keep their size. Shift: keep proportions, Cmd (Ctrl): around the center",
+"Retailler le cadre du texte : il repasse à la ligne, les lettres gardent leur taille. Maj : garder les proportions, Cmd ou Ctrl : autour du centre": "Resize the text box: the text wraps again, the letters keep their size. Shift: keep proportions, Cmd or Ctrl: around the center",
 "Retailler le cadre du texte": "Resize Text Box",
 "Cadre : {0} × {1} px": "Box: {0} × {1} px",
 "Cadre du texte": "Text Box"

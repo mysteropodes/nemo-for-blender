@@ -1,5 +1,60 @@
 # Changelog
 
+## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
+
+One file for the three systems. Needs Blender 5.2 or later, and nothing else.
+
+**New: drawing**
+- **Brushes**: twenty to start with, in four families (inks, pencils, paint, textures). Tune the tips, the nib and the texture, and keep your own from one project to the next. Give a brush to strokes you already drew.
+- **Brushes tab**: a real stroke of every brush, as thumbnails or a list, with favorites, recent, search and your own folders. Each brush keeps its size and opacity. A single `.nemobrosses` file shares one brush, a folder, or all of yours.
+- **Brush studio**: a pad to try the brush, where your strokes are redone with every setting, and handles to drag on the nib, the tips and the pressure curve. The 2D Drawing layout keeps the brushes under Properties.
+- **Draw in space**: strokes in a 3D scene, on a drawing plane you move and turn, with guide volumes that never render.
+- **Drawings panel**: every key drawing as a thumbnail. Click one to place it, linked or as a copy.
+- **Linked drawings**: fix one and every repeat follows. Loops back and forth in one command.
+- **Color on its own layer**: one click fills the area on every drawing, and the color follows the line.
+- **Shaky line**, frames placed on a rhythm, onion skin on key poses or as outlines.
+- **Mouths**: a lip-sync track suggested from the voice, one click to correct.
+
+**New: shapes and text**
+- **Gradients with two to eight colors** on a fill or a stroke, straight or round, with keyframes on each color.
+- **Stars and polygons stay adjustable**: points, inner radius and rounded tips, in Properties, with a stopwatch.
+- **A box behind a text**: labels, highlights, speech bubbles, ribbons, subtitles. One box for the whole text, per line, per word or per letter, or only on the words you select. 29 presets shown as pictures, 13 shapes, and 28 ready-made ways in and out.
+- **Several styles in one text**: select letters, then change their color, size or font.
+- **Mask Feather tool**: press `G` until you reach it, then pull the outline of a mask to soften its edge there, more or less from one place to the next. The widths animate with the mask path.
+
+**New: motion**
+- **Motion path drawn with the mouse**: press, move, release. The layer follows your hand at the same pace, with as few keyframes as possible.
+- **Layer markers** with a comment, a duration and a color. They follow their layer, and expressions can read them. The `*` key now puts the marker on the selected layer; with nothing selected, it still goes on the comp.
+- **Bones for images**: cut-out pictures get a mesh and bend with bones, from the Shapper panel.
+- **Soft mesh**: a grid of points to pull on any image, shape or text.
+- **Particles**, rewritten: birth, life, wind, bounces, trails and ten ready-made looks.
+- **12 effects**: inner shadow, bevel, color balance, haze, water reflections, watercolor…
+- **Effect cards**: one card per effect, which you can fold, with units, sliders and menus. X and Y share one line, keyframe arrows show only on animated values, and a right-click adds an expression.
+- **Effect list with pictures**: favorites, recent, categories and search, as thumbnails, animated thumbnails or a list.
+- **Presets tab**: keep keyframes, effects, an animation, layers or a whole comp, and put them back at the playhead. With your own folders, favorites, a stagger between layers, and a single `.nemopresets` file to share them.
+- **Tempo grid**: beats and bars found from the sound or tapped, with snapping. Colored markers.
+- **Trace an image** into shapes, and bring layers over from another project (File menu).
+- **Rive**: export an animated project, and play a `.riv` file as a layer (Mac only for now).
+
+**New: project panel**
+- Media sorted in folders, with color labels, thumbnails, a list or a grid, filters and search.
+- **Tidy up** files the whole project by kind, as on your disk, or by color, and can file the next imports too.
+- Find missing files, replace, reload, collect everything in one folder, remove what is not used.
+- One click now selects an item; double-click opens a comp. Importing from this panel adds the file to the project only.
+
+**Fixed**
+- Exporting at another size shrank the blur of adjustment layers twice.
+- An error could show in the color squares right after detaching a panel.
+- In a brand new Blender, layers landed in the default "Collection" folder, so an adjustment layer did not touch the background. New comps now start clean, with the playhead at 0.
+- An animated text broken up into shapes became invisible.
+- An extruded shape became flat when the project was opened again. Projects already flattened get their depth back.
+- Blur and other spreading effects on an adjustment layer looked too strong when the view was zoomed out, and came out twice as wide at half resolution. The view now matches the render.
+- In boxed text, changing the font size moved the top of the box.
+- Clean shapes: a square or a rectangle drawn by hand sometimes turned into an ellipse, or was left as it was. Both are now recognized.
+- Ready-made presets that play on opacity ended at 1% instead of 100%.
+- With Blender in English, rendering a comp filmed by a camera stopped with an error, and so did importing a page flattened to a picture.
+- With two Blender windows open, closing a comp in one could lose your own automatic keyframe settings in the other.
+
 ## [0.8.1] - 2026-12-24, for Mac, Windows and Linux
 
 One file for the three systems. Needs Blender 5.2 or later, and nothing else.

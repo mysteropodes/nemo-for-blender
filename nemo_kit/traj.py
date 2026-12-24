@@ -138,9 +138,19 @@ def adopt(o):
     for f in F:
         for i in (0, 1):
             put(key_at(C[i], f), tan[f][0][i], tan[f][1][i])
+    paced(o, C, tan)
+    for fc in C.values():
+        fc.update()
+    o[KEY] = [0.0]
+    settle(o, True)
+    return True
+
+
+def paced(o, C, tan, only=None):
+    """L'allure de chaque morceau courbe, mesurée le long du chemin au lieu de l'être sur X et Y. only : seulement entre ces clés"""
     M = Model(read(o), tuple(o.location))
     for s in M.segs:
-        if s.bent:
+        if s.bent and (only is None or s.f0 in only and s.f1 in only):
             n = s.f1 - s.f0
             u, v = (key_at(C[0], s.f0).handle_right.x - s.f0) / n, (s.f1 - key_at(C[0], s.f1).handle_left.x) / n
             u, v = (u / max(1, u + v), v / max(1, u + v))
@@ -151,11 +161,20 @@ def adopt(o):
                         k = key_at(C[i], f)
                         k.handle_left_type = k.handle_right_type = "FREE"
                         setattr(k, h, (x, k.co.y + sign * part * s.vec[i]))
+
+
+def joined(o, F, speed):
+    """Des clés neuves, à poignées ordinaires, sur un chemin déjà rangé en tangentes : elles prennent la même forme"""
+    C, tan = curves(o), {f: [np.zeros(2), np.zeros(2)] for f in F}
+    for n, f in enumerate(F if speed else ()):
+        a, b = F[max(0, n - 1)] - f, F[min(len(F) - 1, n + 1)] - f
+        tan[f] = [np.array(speed[f]) * a / 3, np.array(speed[f]) * b / 3]
+        for i in (0, 1):
+            put(key_at(C[i], f), tan[f][0][i], tan[f][1][i])
+    paced(o, C, tan, set(F))
     for fc in C.values():
         fc.update()
-    o[KEY] = [0.0]
     settle(o, True)
-    return True
 
 
 def guard(objs):

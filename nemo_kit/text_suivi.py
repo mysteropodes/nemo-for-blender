@@ -1,7 +1,7 @@
 """Un texte animé suit ses réglages et la forme sur laquelle il est posé"""
 import bpy
 from bpy.props import EnumProperty
-from . import fx, fx_pile, text_noeuds
+from . import fx, fx_pile, lettres, text_noeuds
 from .text_path import KIND, NAME, SPEC, feed, mine, spec
 from .text_range import FIRST, follow
 
@@ -12,9 +12,13 @@ BY = ("Lettres", "Mots", "Lignes")
 def _tick(scene, *_a):
     from . import text_path
     for o in scene.objects:
-        if o.type == "FONT" and (FIRST in o.modifiers or text_path.mine(o)):
+        if o.type == "FONT" and (FIRST in o.modifiers or text_path.mine(o) or lettres.on(o)):
             tick(o)
-            follow(o)
+            still = o.mode == "OBJECT"
+            if still and lettres.on(o):
+                lettres.keep(o)
+            if (not follow(o) or lettres.on(o) != (lettres.MOD in o.modifiers)) and still:
+                fx.rebuild(o)
 
 
 def tick(o):

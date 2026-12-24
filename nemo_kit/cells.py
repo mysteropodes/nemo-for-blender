@@ -1,8 +1,8 @@
 """La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo.
-Carré plein : un dessin. Carré vide : image clé vide. Bande teintée : dessin tenu. Petit trait en fin de bande : à glisser pour tenir plus ou moins longtemps."""
+Carré plein : un dessin. Carré vide : image clé vide. Carré cerclé : dessin lié. Bande teintée : dessin tenu. Petit trait en fin de bande : à glisser pour tenir plus ou moins longtemps."""
 import bpy
 from bpy.props import BoolProperty
-from . import anim2d, cases, reperes, tl_appui, tween_lu
+from . import anim2d, cases, liens, pelure, reperes, tl_appui, tween_lu
 from .reperes import T
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL2, TEXT, rgb
 
@@ -21,9 +21,9 @@ def holds(o, sc, ks=None):
 
 
 def onion_ks(context):
-    """Les images clés comptées par la pelure d'oignon : celles du calque choisi"""
+    """Les dessins du calque choisi, que compte la pelure d'oignon"""
     o = context.view_layer.objects.active
-    return list(anim2d.keys(o)) if anim2d.drawn(o) else []
+    return anim2d.keys(o) if anim2d.drawn(o) else {}
 
 
 def onion_ends(context):
@@ -32,10 +32,8 @@ def onion_ends(context):
     f = sc.frame_current
     if sc.ak_onion_by == "FRAME":
         return f - sc.ak_onion_in, f + sc.ak_onion_out
-    ks = onion_ks(context)
-    now = anim2d.holder(ks, f)
-    old, new = [k for k in ks if now is not None and k < now], [k for k in ks if k > f]
-    return old[-sc.ak_onion_in:][0] if old and sc.ak_onion_in else f, new[:sc.ak_onion_out][-1] if new and sc.ak_onion_out else f
+    old, new = pelure.shown(onion_ks(context), f, sc.ak_onion_in, sc.ak_onion_out, sc.ak_onion_keys)
+    return old[0] if old else f, new[-1] if new else f
 
 
 def onion_set(context, side, x):
@@ -45,9 +43,8 @@ def onion_set(context, side, x):
     if sc.ak_onion_by == "FRAME":
         n = f - g if side == "IN" else g - f
     else:
-        ks = onion_ks(context)
-        now = anim2d.holder(ks, f)
-        n = sum(g <= k and now is not None and k < now for k in ks) if side == "IN" else sum(f < k <= g for k in ks)
+        old, new = pelure.shown(onion_ks(context), f, 10 ** 6, 10 ** 6, sc.ak_onion_keys)
+        n = sum(g <= k for k in old) if side == "IN" else sum(k <= g for k in new)
     setattr(sc, "ak_onion_in" if side == "IN" else "ak_onion_out", max(0, n))
 
 
@@ -86,6 +83,8 @@ def draw(ctx, p, X, rows, y_top, words):
             if _mid and e is not None and k <= f1 and e >= f0 and tween_lu.read(o, k)["live"]:
                 p.rect(max(0, X(k) + ppf / 2), cy - u(.75), min(w, X(e) + ppf / 2), cy + u(.75), c + (.8 * k_on,))
         r = min(u(4.5), ppf * .38)
+        tied = liens.groups(o)
+        here = tied.get(anim2d.holder(ks, cf), ())
         for k, e, kind in holds(o, sc, ks):
             if e < f0 or k > f1:
                 continue
@@ -96,6 +95,8 @@ def draw(ctx, p, X, rows, y_top, words):
                 p.box(cx, cy, r, r, (0, 0, 0, 0), u(1.5), rgb(DIM, k_on), u(1.2))
             else:
                 p.box(cx, cy, r, r, c + (k_on,), u(1.5))
+            if k in tied and kind != "TWEEN" and not (ghost and o.name in ghost):      # dessin lié : cerclé, et plus vif s'il est le même que celui affiché
+                p.dot(cx, cy, r * 1.75, (0, 0, 0, 0), rgb("FFFFFF", k_on) if k in here else c + (.75 * k_on,), u(1.6 if k in here else 1.3))
             if ppf >= 7 and kind != "TWEEN":            # fin de tenue, à glisser
                 lit = hot == (o.name, k)
                 x = X(e + 1) - u(3)
@@ -294,6 +295,10 @@ class AK_OT_cells(bpy.types.Operator):
             if not cases.span[1] <= sc.frame_current <= cases.span[2]:
                 self.show(context, cases.span[1])
         sc.frame_set(sc.frame_current)
+        if self.d and self.kind in ("HOLD", "MOVE"):    # frame_set vient d'avaler l'annonce du changement
+            from .tween import soon
+            for o in [self.o] if self.kind == "HOLD" else self.objs:
+                soon(o)
         for a in reperes.partout(context):
             a.tag_redraw()
         return {"FINISHED"}

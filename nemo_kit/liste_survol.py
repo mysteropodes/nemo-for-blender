@@ -82,6 +82,8 @@ def under(context, region, mx, my):
     fold = lambda x: _box(mx, [("TWIRL", u(tl_places.WATCH - x), u(8))])
     if p in (skin.TR_ROW, skin.MP_ROW):
         return (o, p, ci), fold(12)
+    if p.startswith(skin.GP_ROW):
+        return (o, p, ci), fold(0)
     if p.startswith(skin.GR_ROW):
         return (o, p, ci), fold(24)
     if p.startswith(skin.FX_ROW):

@@ -91,9 +91,9 @@ def compo_bloc():
 def monte(n):
     """La compo du cas n, dans la scène courante"""
     s = bpy.context.scene
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o)       # profil neuf : la scène de Blender a un cube, une lampe et une caméra
+    for c in list(bpy.data.collections): bpy.data.collections.remove(c)
     if s.get("ak_compo"):
-        for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-        for c in list(bpy.data.collections): bpy.data.collections.remove(c)
         s.compositing_node_group = None; [bpy.data.node_groups.remove(g) for g in list(bpy.data.node_groups) if g.bl_idname == "CompositorNodeTree"]
     A.comp_settings(preset="CUSTOM", width=W, height=H, fps=25, seconds=3, color=(.02, .03, .05), mode="2D"); s.eevee.taa_render_samples = s.eevee.taa_samples = 16
     CAS[n](); tri(); exprs.settle(); im = s.render.image_settings; im.media_type = "IMAGE"; im.file_format = "PNG"; im.color_mode = "RGBA"; s.render.resolution_percentage = 100

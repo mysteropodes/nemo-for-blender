@@ -7,15 +7,16 @@ from .fx_noeuds import visible
 from .reperes import scenes
 
 TAU = 2 * math.pi
-TONE = {"bw", "vib", "swap"}                            # une couleur en devient une autre
-LIGHT = {"rramp", "sweep", "flare", "bolt"}             # une couleur qui dépend de la place
+TONE = {"bw", "vib", "swap", "photo", "balance"}                            # une couleur en devient une autre
+LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic"}             # une couleur qui dépend de la place
 CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo"}      # ce qu'on ne voit plus
-BEND = ("warp", "bezier", "bend", "polar", "transfo")             # la forme bouge
+BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo")             # la forme bouge
 FOLD = ("mirror", "kaleido")                            # sur une forme : des copies dont chacune ne montre qu'un morceau
-UV = {"polar", "mirror", "kaleido", "cards"}            # sur une image : chaque pixel va lire ailleurs
-MOVED = {"transfo", "mirror", "kaleido", "polar"}       # sur un calque d'effets : déplacent l'image, transparence comprise
-ONLY = {"edges", "cartoon", "rays"}                     # calque d'effets seulement
-MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep"}      # leur centre se pose au milieu du calque
+UV = {"polar", "mirror", "kaleido", "cards", "lens", "haze"}            # sur une image : chaque pixel va lire ailleurs
+MOVED = {"transfo", "mirror", "kaleido", "polar", "lens", "haze"}       # sur un calque d'effets : déplacent l'image, transparence comprise
+ONLY = {"edges", "cartoon", "rays", "minmax", "aqua"}                     # calque d'effets seulement
+MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes"}      # leur centre se pose au milieu du calque
+TONES, LIGHTS, SOURCES, WHOLE = {}, {}, {}, {}           # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier) : sorte → fonction
 
 
 class N:
@@ -111,6 +112,8 @@ def here(net, home):
 def tone(net, kind, src, val, col):
     """Couleur d'arrivée. val(réglage) → nombre, col(réglage) → couleur"""
     v = lambda k: N(net, val(k))
+    if kind in TONES:
+        return TONES[kind](net, src, v, col)
     if kind == "swap":                                  # on compare les teintes : l'ombre et la lumière de l'objet restent
         def hue(c):
             r, g, b = rgb(net, c)
@@ -142,8 +145,10 @@ def tone(net, kind, src, val, col):
     return seen(net, net.vec("MAXIMUM", net.vec("ADD", y, times(net, net.vec("SUBTRACT", c, y), k)), (0, 0, 0)), True)
 
 
-def light(net, kind, src, val, col, x, y):
+def light(net, kind, src, val, col, x, y, opt=None):
     v = lambda k: N(net, val(k))
+    if kind in LIGHTS:
+        return LIGHTS[kind](net, src, v, col, x, y, bool(opt and opt.get("forme")))
     plus = lambda c, k: net.vec("ADD", src, times(net, c, k))
     if kind == "bolt":
         return bolt(net, src, v, col, x, y)
@@ -260,6 +265,8 @@ def cut(net, kind, i, src, home, owner, a, size=(1, 1)):
 # ---------------------------------------------------------------- place : où chaque pixel va lire
 def source(net, kind, v, x, y, w, h, opt):
     """(x, y) d'arrivée → (x, y) de départ, et ce qui reste visible ou rien"""
+    if kind in SOURCES:
+        return SOURCES[kind](net, v, x, y, w, h)
     if kind == "transfo":
         X, Y = turned(x - v("ax") - v("px"), y - v("ay") - v("py"), -v("rot").rad())
         t = v("saxe").rad()
@@ -302,7 +309,7 @@ def source(net, kind, v, x, y, w, h, opt):
     return x - lx + X, y - ly + Y, ok
 
 
-EDGE = {"polar": "EXTEND", "mirror": "CLIP", "kaleido": "MIRROR", "cards": "EXTEND"}
+EDGE = {"polar": "EXTEND", "mirror": "CLIP", "kaleido": "MIRROR", "cards": "EXTEND", "lens": "CLIP", "haze": "EXTEND"}
 
 
 def choices(o, i, kind):
@@ -310,6 +317,19 @@ def choices(o, i, kind):
     from .fx_table import CHOICE, FX
     from .fx_pile import prop
     return {q[0]: int(min(max(o.get(prop(i, q[0]), q[3]), 0), len(CHOICE[kind, q[0]]) - 1)) for q in FX[kind][3] if (kind, q[0]) in CHOICE}
+
+
+def rank(owner, i, key):
+    """Le numéro de l'effet là où il est posé : un dossier porte ses réglages sous son propre numéro"""
+    from .fx_pile import prop
+    return i if owner is None or prop(i, key) in owner else i % 100
+
+
+def opts(owner, i, kind):
+    """Les listes d'un effet, lues sur le calque ou sur son dossier"""
+    from .fx_table import CHOICE
+    keys = [k for n, k in CHOICE if n == kind]
+    return choices(owner, rank(owner, i, keys[0]), kind) if owner is not None and keys else {}
 
 
 def unfold(net, node, i, kind, o):
@@ -346,7 +366,7 @@ def step(net, o, i, kind, img, scene, v, col, size):
     g = net("ShaderNodeSeparateXYZ", {0: net("CompositorNodeImageCoordinates", {0: img}).outputs["Normalized"]}).outputs
     x, y = (N(net, g[0]) - .5) * w, (.5 - N(net, g[1])) * h
     if kind in LIGHT:
-        return light(net, kind, img, v, col, x, y)
+        return light(net, kind, img, v, col, x, y, choices(o, i, kind))
     n = lambda k: N(net, v(k))
 
     def read(X, Y, im=img, edge="Clip"):
@@ -358,8 +378,10 @@ def step(net, o, i, kind, img, scene, v, col, size):
         X, Y, _ok = source(net, kind, n, x, y, w, h, choices(o, i, kind))
         if kind == "kaleido":                           # au-delà du cadre, l'image se replie
             X, Y = (X + w * .5).op("PINGPONG", w) - w * .5, (Y + h * .5).op("PINGPONG", h) - h * .5
-        out = read(X, Y, edge="Clip" if kind in {"transfo", "mirror"} else "Extend")
+        out = read(X, Y, edge="Clip" if kind in {"transfo", "mirror", "lens"} else "Extend")
         return net.mix((n("opacite") * .01).v, img, out) if kind == "transfo" else out
+    if kind in WHOLE:
+        return WHOLE[kind](net, img, n, col, x, y, w, h, read, size, choices(o, i, kind))
     if kind == "rays":
         q = net("CompositorNodeGlare", {"Image": img, "Threshold": v("seuil", .01), "Strength": v("force", .01), "Size": v("longueur", .01), "Sun Position": net.xyz((n("x") / w + .5).v, (.5 - n("y") / h).v)})
         q.inputs["Type"].default_value = "Sun Beams"
@@ -404,6 +426,14 @@ def start(o, i, kind):
     if kind in {"spectrum", "scope"}:                   # d'un bord à l'autre, avec le son de la compo s'il n'y en a qu'un
         put("ax", x0), put("bx", x1), put("ay", cy), put("by", cy)
         pick(o, i)
+    if kind == "ondes":
+        put("portee", max(20, math.hypot(x1 - x0, y1 - y0) / 2))
+    if kind == "reseau":                                # sur une image, le réseau vient par-dessus ; une forme lui laisse la place
+        from .fx_noeuds import image_node
+        put("fond", 100 if image_node(o) else 0)
+        n = 220 if o.type == "FONT" else 110
+        gap = math.sqrt(max(1.0, (x1 - x0) * (y1 - y0)) * (.3 if o.type == "FONT" else 1) / n)
+        put("n", n), put("lien", gap * 1.65), put("taille", min(7, gap * .3)), put("epais", max(.3, min(1.6, gap * .05))), put("agit", min(30, gap * .45))
     if kind == "rramp":
         put("rayon", max(10, max(x1 - x0, y1 - y0) / 2))
     if kind == "bolt":

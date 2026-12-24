@@ -1,7 +1,7 @@
 """Commandes de la timeline : les images clés. Lisser, changer de forme, copier, décaler, aligner, aller de l'une à l'autre"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import drawings, gestes_cles, tl_data, tl_keys, traj, traj_cles
+from . import drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
 from .reperes import T
 from .tl_ops_base import UNDO, _Keyed, free, influence, opaque
 
@@ -151,6 +151,7 @@ def stops(context, L):
         X = {k.co.x + t.late(o, fc.data_path) for o in L for fc in t.all_curves([o]) for k in fc.keyframe_points}
     X |= {m.frame for m in context.scene.timeline_markers}
     for o in L:
+        X |= {m["f"] + t.late(o, t.BAR) for m in marques_calque.of(o)}
         if o.ak_duree:
             X |= {o.ak_entree + t.late(o, t.BAR), o.ak_sortie + t.late(o, t.BAR)}
     return X
