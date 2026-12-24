@@ -90,6 +90,13 @@ def reglages(v):
     return [q for g in t.value.elts for q in g.elts[3].elts]
 
 
+def lus(q):
+    """[(clé, nom affiché)] d'un réglage écrit, ou d'une suite de réglages numérotés écrite d'un seul trait : Couleur 1, Couleur 2…"""
+    if isinstance(q, ast.Tuple):
+        return [(q.elts[0].value, q.elts[1].value)] if isinstance(q.elts[1], ast.Constant) else []
+    return [t[:2] for t in eval(compile(ast.Expression(q.value), "réglages", "eval"), {"F": 0, "C": 0, "L": 0, "W": 0, "range": range})]
+
+
 def noms(py):
     """{anglais: français} des réglages d'effets : leur nom français est aussi celui des nœuds"""
     K, V = [], []
@@ -98,16 +105,16 @@ def noms(py):
             t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "FX")
         K, V = K + t.value.keys, V + t.value.values
     out = {}
-    lost = {q.value for k, v in zip(K, V) for q in (k, *(x.elts[0] for x in reglages(v))) if q.value in py} - NEVER
+    def anglais(t):
+        n = re.search(r"\d+", t)
+        return py.get(t) or (py.get(t.replace(n[0], "{0}"), t).replace("{0}", n[0]) if n else t)
+    lost = {t for k, v in zip(K, V) for t in (k.value, *(c for q in reglages(v) for c, _n in lus(q))) if t in py} - NEVER
     if lost:                                            # « force » devenait « strength » : la matière ne trouvait plus le réglage
         raise SystemExit(f"Clés de réglages d'effets traduites par erreur : {', '.join(sorted(lost))}. Changer le texte affiché du même nom")
     for v in V:
-        for q in (v, *reglages(v)):
-            x = q.elts[0 if q is v else 1]
-            if isinstance(x, ast.Constant):
-                en = py.get(x.value, x.value)
-                if out.setdefault(en, x.value) != x.value:
-                    raise SystemExit(f"Deux réglages d'effets ont le même nom anglais : {en} = {x.value}, {out[en]}")
+        for t in (v.elts[0].value, *(n for q in reglages(v) for _c, n in lus(q))):
+            if out.setdefault(anglais(t), t) != t:
+                raise SystemExit(f"Deux réglages d'effets ont le même nom anglais : {anglais(t)} = {t}, {out[anglais(t)]}")
     return out
 
 
@@ -116,9 +123,9 @@ def construit():
         js = json.load(f)
     vus = textes()
     py = {k: americain(v) for k, v in DICO.items() if k in vus}
-    dst = os.path.join(SRC, "en.json")
+    dst, names = os.path.join(SRC, "en.json"), noms(py)
     with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"py": py, "js": js, "noms": noms(py)}, f, ensure_ascii=False, indent=0, sort_keys=True)
+        json.dump({"py": py, "js": js, "noms": names}, f, ensure_ascii=False, indent=0, sort_keys=True)
     return dst, len(py), "textes,", len(DICO) - len(py), "qui ne servent plus,", sum(utile(t) and bool(FR.search(t)) for t in vus), "à regarder"
 
 

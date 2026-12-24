@@ -1,4 +1,4 @@
-"""Le cadre d'un texte posé sur un tracé"""
+"""Le cadre d'un texte dont les nœuds placent les lettres : posé sur un tracé, ou à plusieurs styles"""
 import bpy
 
 

@@ -1,5 +1,5 @@
 """Ce qui se tire dans la zone des barres : quelle zone est sous la souris"""
-from . import expr_saisie, folders, gestes_glisse, tl_bords
+from . import expr_saisie, folders, gestes_glisse, marques_calque, tl_bords
 from .gestes_cles import chosen, influence
 from .units import T
 
@@ -83,6 +83,9 @@ def hit(context, mx, my, event=None):
     z = expr_saisie.hit(region, subs, mx, my)
     if z:
         return z
+    z = marques_calque.hit(context, mx, my, rows, subs)
+    if z:
+        return "TAG", z
     row, sub = t.row_at(rows, y_top, my), t.row_at(subs, y_top, my)
     if sub and not sub[1].startswith("\x00") and not sub[0].hide_select:
         o, p, _y0, _y1, ci = sub

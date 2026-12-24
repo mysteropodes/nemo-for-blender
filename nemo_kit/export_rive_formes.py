@@ -16,7 +16,7 @@ from .shapes2d import bounds
 from .svg_bits import FLAT, SHAPE
 
 CAP, JOIN, SIDE = ("round", "butt", "square"), ("round", "miter", "bevel"), ("center", "inside", "outside")
-OURS, STATES = FLAT | SHAPE | {"stroke", "trim", "ramp", "shadow", "glow"}, 240
+OURS, STATES = FLAT | SHAPE | {"stroke", "trim", "ramp", "degrade", "shadow", "glow"}, 240
 
 
 def read_d(t):
@@ -56,7 +56,7 @@ class Forms(Read):
         self.drop.pop(o, None)
         P = super()._plan(o)
         K = {k for _i, k, _h in super().effects(o)}
-        for off in (K - OURS, K - OURS | FLAT & K, K - OURS | FLAT & K | {"ramp"}, K):
+        for off in (K - OURS, K - OURS | FLAT & K, K - OURS | FLAT & K | {"ramp", "degrade"}, K):
             if P["how"] != "IMAGE" or not off or dossier.LOW in o:
                 break
             self.drop[o] = off
@@ -215,7 +215,7 @@ class Forms(Read):
             if w == 0:
                 continue
             key = f'["{fx_pile.prop(i, "couleur")}"]'
-            if v["grad"] > .5:
+            if v["grad"] > .5 or "ink" in P:
                 c = self.ink(o, i, v)
                 kind, place, L = self.ramp_of(o, c, S) if isinstance(c, dict) else (0, 0, 0)
                 c = {kind: place, "stops": L} if kind else (*c[0], 1.0)

@@ -2,7 +2,7 @@
 import math
 import re
 import bpy
-from . import ancre, cadres, reperes, valeurs
+from . import ancre, cadres, marques_calque, reperes, valeurs
 from .comp import PX
 from .expr_notes import TEXT, _res, rec
 from .reperes import OPA, ROT, T
@@ -91,8 +91,11 @@ def rect(o):
     return min(x) * PX, -max(y) * PX, (max(x) - min(x)) * PX, (max(y) - min(y)) * PX
 
 
-def marks(_o):
-    s = bpy.context.scene
+def marks(name):
+    """Les marqueurs de la compo, ou ceux d'un calque"""
+    s, o = bpy.context.scene, marques_calque.layer(name)
+    if o is not None:
+        return marques_calque.told(o, s)
     fps = s.render.fps / s.render.fps_base
     return [((m.frame - s.frame_start) / fps, m.name, 0) for m in sorted(s.timeline_markers, key=lambda m: m.frame)]
 

@@ -2,7 +2,7 @@
 quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import dossier, folder_time, sound, temps_lecture
+from . import dossier, folder_time, marques_calque, sound, temps_lecture
 from .fx_noeuds import image_node
 from .reperes import T
 from .temps_video import PATH, adopt, now, source
@@ -20,7 +20,9 @@ def film(o):
 
 
 def shift(objs, delta):
-    """Un calque se déplace avec ses clés : sa vidéo et son son le suivent"""
+    """Un calque se déplace avec ses clés : sa vidéo, son son et ses marqueurs le suivent"""
+    objs = list(objs)
+    marques_calque.shift(objs, delta)
     for s in {film(o) for o in objs} - {None}:
         place(s, (s["ak_start"] if "ak_start" in s else image_node(s).image_user.frame_start) + delta)
 
@@ -130,6 +132,7 @@ def stretch(context, objs, k):
         else:
             o["ak_etire"] = float(o.get("ak_etire", 100)) * k      # total affiché dans la colonne Étirement
         whole = dossier.is_ctl(o)
+        marques_calque.remap(o, lambda f: z + (f - z) * k)
         scale([c for c in t.curves_for(o) if not (whole and c.data_path == PATH)], z, k)
         if whole:
             folder_time.stretch(o, z, k)

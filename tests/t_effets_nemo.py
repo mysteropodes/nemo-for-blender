@@ -144,7 +144,7 @@ def _():
     from bl_ext.user_default.nemo_kit.fx_cadre import frame
     ok("des points, et le calque caché", 20 < v.sum() < 40 * 90 and p[..., 1].max() < 90, (int(v.sum()), p[..., 1].max())); regle(o, i, lien=80, epais=2, couleur2=(0, 1, 0, 1)); q = tout("p1"); ok("des liens verts entre voisins", (q[..., 1] > 128).sum() > 200)
     regle(o, i, agit=30, vitesse=100); ok("les points dérivent", ecart(tout("p2", 1), tout("p3", 25)) > .3); regle(o, i, graine=5); a = tout("p4"); regle(o, i, graine=1); ok("autre hasard, autre dessin", ecart(a, tout("p5")) > .3)
-    regle(o, i, n=300, lien=9999); import time; t = time.time(); tout("p6"); ok("300 points tous reliés : moins de 6 s", time.time() - t < 6, round(time.time() - t, 2))
+    regle(o, i, n=300, lien=9999); import time; t = time.time(); tout("p6"); ok("300 points tous reliés : moins de 6 s", time.time() - t < 6 * float(os.environ.get("LENT", 1)), round(time.time() - t, 2))
 
 
 @essai("couche")

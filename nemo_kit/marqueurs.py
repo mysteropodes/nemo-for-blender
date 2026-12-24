@@ -1,7 +1,7 @@
 """Marqueurs de la timeline : les colorer, les copier, les supprimer, et le clic droit sur les deux bandes du haut"""
 import bpy
 from bpy.props import FloatVectorProperty, IntProperty
-from . import marques, tl_data, tl_gestes
+from . import marques, marques_calque_ui, tl_data, tl_gestes
 from .marques import picked
 from .menus import LABELS
 from .reperes import T, in_comp
@@ -130,8 +130,8 @@ class AK_MT_marker(bpy.types.Menu):
 def menu(context, event):
     """Clic droit sur les bandes du haut. Rend vrai s'il a servi"""
     z = tl_gestes.on_band(context, event.mouse_region_x, event.mouse_region_y)
-    if z is None:
-        return False
+    if z is None:                                       # plus bas, sur une barre : le marqueur d'un calque
+        return marques_calque_ui.menu(context, event)
     if z[0] == "WORK":
         if context.scene.use_preview_range:
             bpy.ops.wm.call_menu(name="AK_MT_work")

@@ -1,7 +1,7 @@
 """Les dossiers de la timeline : commandes, menus, et le glisser des lignes"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import nommer, tl_appui, tl_defile
+from . import marques_calque, nommer, tl_appui, tl_defile
 from .dossiers_lus import branch, chosen, inner, parents, picked, tree
 from .folders import focus, locks, new, put, settle
 from .reperes import T, in_comp
@@ -33,6 +33,10 @@ def delete(self, context):
     from . import drawings, fx_clip, precomp
     from .graph_edit import widen
     t, scene = T(), context.scene
+    if marques_calque.chosen(context):                  # un marqueur de calque est choisi : lui seul
+        marques_calque.erase(context)
+        t.redraw()
+        return {"FINISHED"}
     if not live_keys(context) and fx_clip.delete(context):  # un effet est choisi : c'est lui qu'on supprime
         t.redraw()
         return {"FINISHED"}

@@ -16,8 +16,8 @@ _last = []                          # les calques choisis et leur place, au dern
 
 
 def special(o):
-    """Blender mesure mal ce calque : dessin, dossier, ou texte posé sur un tracé"""
-    return o.type == "GREASEPENCIL" or "ak_ctl" in o or "AK Tracé" in o.modifiers
+    """Blender mesure mal ce calque : dessin, dossier, texte posé sur un tracé ou à plusieurs styles"""
+    return o.type == "GREASEPENCIL" or "ak_ctl" in o or "AK Tracé" in o.modifiers or "AK Styles" in o.modifiers
 
 
 def ours(context):

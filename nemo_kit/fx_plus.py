@@ -8,7 +8,7 @@ from .reperes import scenes
 
 TAU = 2 * math.pi
 TONE = {"bw", "vib", "swap", "photo", "balance"}                            # une couleur en devient une autre
-LIGHT = {"rramp", "sweep", "flare", "bolt", "ondes", "caustic"}             # une couleur qui dépend de la place
+LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic"}             # une couleur qui dépend de la place
 CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo"}      # ce qu'on ne voit plus
 BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo")             # la forme bouge
 FOLD = ("mirror", "kaleido")                            # sur une forme : des copies dont chacune ne montre qu'un morceau

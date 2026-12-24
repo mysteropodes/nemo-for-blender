@@ -252,6 +252,7 @@ p t_sans_kit cache_oeil,texte,flou_mouvement,texte_volume
 p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
 p t_sans_kit effets,rang,texte_source
+p t_sans_kit texte_styles
 p t_sans_kit effets_08,reglage_08
 p t_sans_kit effets_09,decalage_09
 p t_sans_kit effets_nemo,reglage_nemo
@@ -461,3 +462,17 @@ f cadre_taille_ecran
 f flou_vue
 f props_3d_ecran
 l t_flou_zone
+l t_forme
+f forme_ecran
+l t_degrade
+f degrade_ecran
+l t_marques_calque
+f marques_calque_ecran
+l t_traj_main
+f traj_main_ecran
+l t_lettres
+l t_lettres_choisies
+l t_lettres_ailleurs
+f lettres_ecran
+l t_anglais_nouveautes
+l t_premiere_fois

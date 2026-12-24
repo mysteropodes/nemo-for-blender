@@ -55,6 +55,8 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             self.kind = "VOID"
             return self.start(context)
         self.kind, d = z
+        if self.kind == "TAG":                         # un marqueur de calque : son propre geste, avec sa propre annulation
+            return {"FINISHED"} if bpy.ops.nemo_kit.layer_marker_drag("INVOKE_DEFAULT") == {"FINISHED"} else {"CANCELLED"}
         if self.kind == "EXPR":
             t.pick(context, [d[0]])
             bpy.ops.nemo_kit.expr_open(path=d[1], ci=-1 if d[2] is None else d[2])

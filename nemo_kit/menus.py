@@ -153,6 +153,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_remap")
         l.menu("AK_MT_time")
         l.menu("AK_MT_layers_time")
+        l.operator("nemo_kit.layer_marker")
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do
         l.operator("nemo_kit.svg", text="Copier en SVG").to = "CLIP"

@@ -1,6 +1,6 @@
 """Ce qu'un geste tient pendant qu'on tire : calques, clés, points d'entrée et de sortie"""
 import bpy
-from . import gestes_dessin, precomp, remap, tc, tempo, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
+from . import gestes_dessin, marques_calque, precomp, remap, tc, tempo, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
 from .gestes_cles import put, store
 from .gestes_glisse import Glisse
 from .units import T
@@ -17,6 +17,7 @@ class Tenue(Glisse):
             self.lkeys = [[(fc, k) for fc in t.all_curves([o]) for k in fc.keyframe_points] for o in self.layers]
             self.lorig = [store(q) for q in self.lkeys]
             self.films = [(s, s.get("ak_start", 0)) if s and "ak_start" in s else None for s in map(remap.film, self.layers)]
+            self.tags = marques_calque.hold(self.layers)
             self.note(sc)
 
     def snap(self, context, points, d):
@@ -58,6 +59,7 @@ class Tenue(Glisse):
             put(k, old, old[0] + d)
         if self.films[i]:
             remap.place(self.films[i][0], self.films[i][1] + d)
+        self.tags(i, lambda f: f + d)
         return True
 
     def apply_layers(self, context, event, raw, d):
@@ -76,6 +78,7 @@ class Tenue(Glisse):
             if precomp.is_ctl(o) and k == "B_MOVE" and not self.used[i]:      # sans durée à lui, un dossier suit celle de ses calques
                 for (_f, x), old in zip(self.lkeys[i], self.lorig[i]):
                     put(x, old, old[0] + d)
+                self.tags(i, lambda f: f + d)
                 continue
             q = d if k in ("L_FILL", "B_MOVE") else round(raw * ((n - i) / n if k == "L_TOP" else i / n))
             if q or self.used[i]:
@@ -87,6 +90,7 @@ class Tenue(Glisse):
                     put(x, old, old[0] + q)
                 if self.films[i]:
                     remap.place(self.films[i][0], self.films[i][1] + q)
+                self.tags(i, lambda f: f + q)
         tlinks.sync(sc, self.slide, self.held)
         if k in ("L_TOP", "L_BOTTOM"):
             return f"Décaler les calques en escalier : {raw / n:+.1f} images entre deux calques"
@@ -135,6 +139,7 @@ class Tenue(Glisse):
             o.ak_duree = self.used[i]
             if self.films[i]:
                 remap.place(*self.films[i])
+            self.tags(i)
             for (_f, k), old in zip(self.lkeys[i], self.lorig[i]):
                 put(k, old, old[0])
         if self.layers:

@@ -1,12 +1,13 @@
 """Couper un calque en ses formes, ses lettres ou ses lignes"""
 import bpy
 from mathutils import Vector
+from . import lettres, lettres_pieces
 
 
 # ---------------------------------------------------------------- lire un texte lettre par lettre
 def _glyphs(context, data):
     """{rang de la lettre: [tracé Bézier, …]} : chaque lettre reçoit un numéro de matière, que ses contours gardent"""
-    d = data.copy()
+    d = lettres.strip(data.copy())
     x = bpy.data.objects.new("AK essai", d)
     context.scene.collection.objects.link(x)
     try:
@@ -27,7 +28,7 @@ def _glyphs(context, data):
 
 def _bare(data, body, fmt=None):
     """Le même texte, réduit à ces lettres, écrit à partir de zéro vers la droite"""
-    d = data.copy()
+    d = lettres.strip(data.copy())
     d.body = body
     for i, f in enumerate(d.body_format):
         for k in ("use_bold", "use_italic", "use_underline", "use_small_caps", "kerning"):
@@ -45,6 +46,23 @@ def _low(G):
     return min(p[0].x for q in G for p in q["pts"]), min(p[0].y for q in G for p in q["pts"])
 
 
+def _restyle(context, o, G, at, fmt):
+    """Un texte à plusieurs styles : les contours et la place de chaque lettre sont ceux de son style"""
+    real, seen, M = lettres_pieces.corners(context, o), {}, lettres.marks(o)
+    for i in list(G):
+        key = o.data.body[i], M[i], tuple(fmt[i].values())
+        if key not in seen:
+            d = _bare(o.data, o.data.body[i], [fmt[i]])
+            lettres_pieces.as_drawn(context, o, d, i)
+            seen[key] = _glyphs(context, d)[0]
+            bpy.data.curves.remove(d)
+        S = seen[key]
+        a = _low(S)
+        if i in real:
+            at[i] = v = Vector((real[i].x - a[0], real[i].y - a[1], 0))
+            G[i] = [{"closed": q["closed"], "pts": [[p[0] + v, p[1] + v, p[2] + v, p[3]] for p in q["pts"]]} for q in S]
+
+
 def cut(context, o, by):
     """Les morceaux d'un texte : [(texte, mise en forme, décalage de sa ligne de base, contours)]"""
     data, body = o.data, o.data.body
@@ -59,6 +77,10 @@ def cut(context, o, by):
             bpy.data.curves.remove(d)
         a = _low(S)
         at[i] = Vector((a[0] - seen[key][0], a[1] - seen[key][1], 0))
+    if lettres.on(o):
+        _restyle(context, o, G, at, fmt)
+    for i, f in enumerate(fmt):
+        f["rang"] = i
     runs, run, tall = [], [], max(data.size * .1, 1e-4)
     for i, ch in enumerate(body):
         down = run and i in at and abs(at[i].y - next(at[k].y for k in run if k in at)) > tall

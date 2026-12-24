@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, mattes_image, precomp, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -152,6 +152,7 @@ def draw_bars():
             continue
         draw_keys(p, o, path, ci, cy, XL, lambda f: px(f, d), words)
     if not curves:
+        marques_calque.draw(ctx, p, rows, subs, seen)
         temps_lecture.heads(ctx, p, X, rows, subs, seen, u, rgb("F5A623"))
     from . import gestes_dessin
     from . import cells
@@ -174,6 +175,8 @@ def draw_bars():
             text(*a, center=not curves and len(a[2]) < 12 and not a[2].startswith("="))
     expr_dessin.draw(ctx, subs, b1, m0, curves)
     gpu.state.blend_set("NONE")
+    if not curves:
+        marques_calque.write(m0)
     for mk in sc.timeline_markers:
         if -u(10) <= X(mk.frame) <= w:
             text(X(mk.frame) + u(8), m0 + u(5), mk.name, u(10), rgb(ACCENT_HI if mk.select else TEXT, .9))

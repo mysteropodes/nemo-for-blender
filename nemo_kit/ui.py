@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
 import bpy
-from . import align, brosses_ui, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, multiparent, panes, pivot, pivot_place, precomp, reshape, shape_look, sound, source_text, tous_ensemble, units
+from . import align, brosses_ui, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
 from .fx_ui import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -104,6 +104,7 @@ class AK_PT_selected(_P):
             tous_ensemble.draw_paint(c, context)
         elif fond_contour.able(o) and in_comp(context.scene):
             shape_look.draw(c, o)
+            forme_vive.draw(c, o)
             if n and n.type == "VALTORGB":
                 c.template_color_ramp(n, "color_ramp")
         elif n and n.type == "RGB":
@@ -150,6 +151,8 @@ class AK_PT_text(_P):
             r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=keyed, depress=keyed).path = source_text.PATH
             r.prop(d, "body", text="")
             r.operator("nemo_kit.expr_open", text="", icon="DRIVER", depress=exprs.on(o, source_text.PATH)).path = source_text.PATH
+            if in_comp(context.scene) and o.select_get():
+                lettres_ui.draw(l, context)
             l.template_ID(d, "font", open="font.open", unlink="font.unlink")
             c = l.column(align=True)
             for q, n in (("size", "Taille"), ("space_line", "Interligne"), ("space_character", "Approche")):

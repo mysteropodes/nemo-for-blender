@@ -49,6 +49,8 @@ if quoi == "formes":
     eff(r("Trait", 50, 70, "ELLIPSE"), "stroke", largeur=40, couleur=NOIR); eff(r("Vif", 170, 70, c=(.9, .6, .1)), "stroke", largeur=40, joint=1, place=1, couleur=(0, 0, .5, 1))
     r("Titre", -150, -60, "TEXT", .5, (0, 0, 0)); eff(r("Tirets", 20, -60, "ELLIPSE"), "stroke", largeur=24, tiret=60, vide=40, tdecal=20, bout=1, couleur=NOIR); g = new("GRADIENT", "Dégradé", 160, -70); g.scale = (.2, .2, 1)
     t, e = compare("formes", [0]); ok("rectangle, ovale et tracé restent ce qu'ils sont", "<Rectangle" in t and "<Ellipse" in t and "<CubicDetachedVertex" in t); ok("rien de cuit, rien de perdu", not e.cooked and not e.lost and not e.near, (e.cooked, e.near, e.lost))
+    from bl_ext.user_default.nemo_kit import fx, lettres; compo(480, 270, W); o = r("styles", 0, 0, "TEXT", .8, (0, 0, 0)); o.data.body = "Styles"; lettres.dress(o, (0, 1, 2), color=(1, .1, .1), size=160); lettres.dress(o, (4,), color=(.1, .4, 1), size=60); fx.rebuild(o); C.view_layer.update()
+    t, e = compare("styles", [0]); ok("plusieurs styles : trois couleurs, rien de perdu", not e.lost and t.count("<SolidColor") >= 3, (e.cooked, e.near, e.lost))
 if quoi == "cles":
     compo(480, 270, W); a = r("Balle", -180, 80, "ELLIPSE", .15, ROUGE); cle(a, "location", (0, (-1.8, .8, 0)), (20, (1.8, .8, 0)), (45, (0, .3, 0))); b = r("Bras", -120, -20, e=.2); cle(b, "rotation_euler", (0, 0.0), (30, 2.2), i=2); cle(b, "scale", (5, (.2, .2, 1)), (25, (.3, .12, 1)), mode="LINEAR")
     m = r("Main", 60, 0, "ELLIPSE", .5, (.1, .7, .3)); m.parent = b; m.location = (1.5, 0, 0); m["ak_ordre"] = 0; p = r("Saute", 150, -80, e=.12, c=(.5, .1, .7)); cle(p, "location", (0, (1.5, -.8, 0)), (12, (1.9, -.8, 0)), (30, (1.5, -.3, 0)), mode="CONSTANT")

@@ -2,7 +2,7 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, marques, mattes, parents_passages, reperes, source_text, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, marques, marques_calque, mattes, parents_passages, reperes, source_text, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
 from .langue import other
@@ -127,6 +127,13 @@ def _calque(o, op, *a):
         return put(o, a[1], a[2])
     if op == "parent":
         return parent(o, layer(a[1]) if a[1] else None, a[2])
+    if op == "lmarks":
+        return [list(m) for m in marques_calque.told(o, s0)]
+    if op in ("lmark", "lunmark"):
+        f = round(t2f(s0, a[1]))
+        rest = [m for m in marques_calque.of(o) if m["f"] != f]
+        marques_calque.put(o, rest + ([{"f": f, "d": round(float(a[3]) * fps(s0)), "t": str(a[2]), "c": None}] if op == "lmark" else []))
+        return None
     if op == "move":
         s = home(o)
         up = dossiers_lus.parents(dossiers_lus.tree(s))

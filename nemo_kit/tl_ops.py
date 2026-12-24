@@ -362,6 +362,12 @@ class AK_OT_marker(_Keyed, bpy.types.Operator):
     bl_idname, bl_label, bl_options = "nemo_kit.marker", "Ajouter un marqueur", UNDO
     frame: IntProperty(name="Image", options={"SKIP_SAVE"})
 
+    def ask(self, context, event):
+        """Au clavier, comme dans After : un calque est choisi, le marqueur est pour lui ; sinon, pour la compo"""
+        if T().picked_layers(context) and not context.scene.ak_2d and event.type not in {"LEFTMOUSE", "RET", "NONE"}:
+            return bpy.ops.nemo_kit.layer_marker()
+        return self.execute(context)
+
     def execute(self, context):
         sc = context.scene
         f, M = self.frame if self.properties.is_property_set("frame") else sc.frame_current, sc.timeline_markers

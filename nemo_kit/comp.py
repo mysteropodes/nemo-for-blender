@@ -75,7 +75,26 @@ def place_camera(scene, mode):
     return cam
 
 
+def unpack(scene):
+    """La scène de départ de Blender range tout dans un dossier « Collection » que personne n'a créé : un calque d'effets n'y toucherait ni le fond ni ce qui est dehors. Ses objets passent à la racine"""
+    L = list(scene.collection.children)
+    c = L[0] if len(L) == 1 else None
+    if c is None or c.name != "Collection" or c.library or c.override_library or c.children or c.keys() or c.hide_viewport or c.hide_render or c.color_tag != "NONE":
+        return
+    if sum(c.name in s.collection.children for s in bpy.data.scenes) > 1 or any(o.instance_collection == c for o in bpy.data.objects):
+        return
+    for o in list(c.objects):
+        if o.name not in scene.collection.objects:
+            scene.collection.objects.link(o)
+        c.objects.unlink(o)
+    bpy.data.collections.remove(c)
+
+
 def setup(scene, w, h, fps, seconds, color, mode, start=0):
+    if "ak_compo" not in scene:
+        unpack(scene)
+        if scene.frame_current == 1:                    # la place de départ de Blender : un calque ajouté là commencerait une image trop tard
+            scene.frame_current = start
     r = scene.render
     r.engine = "BLENDER_EEVEE"
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100

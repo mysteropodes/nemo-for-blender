@@ -1,7 +1,7 @@
 """Point d'entrée de la timeline : tout ce que le reste du kit lui demande passe par ici, sous un seul nom (units.T()).
 Une fonction qui existe à deux étages est prise à l'étage du dessus : skin et folders connaissent les dossiers et les effets, tl_data et tl_keys un calque tout nu."""
 import sys
-from . import reperes, tl_bords, tl_keys
+from . import marques_calque, reperes, tl_bords, tl_keys
 from .dossiers_lus import ordered_layers
 from .folders_ops import delete as erase, split
 from .reperes import OPACITY_NODE
@@ -25,7 +25,8 @@ key_clipboard = []                                      # clés copiées
 
 
 def drop_keys(context):
-    """Plus rien de choisi dans la zone des barres : ni clé, ni point d'entrée ou de sortie"""
+    """Plus rien de choisi dans la zone des barres : ni clé, ni point d'entrée ou de sortie, ni marqueur de calque"""
+    marques_calque.picked.clear()
     tl_bords.drop()
     tl_keys.drop_keys(context)
 

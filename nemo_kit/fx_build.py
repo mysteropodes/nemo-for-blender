@@ -107,7 +107,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
 
 BODY = {"pin": pin, "tile": tile, "disp": None, "echo": echo, "boole": None, "mask": mask, "repeat": repeat, "turb": turb, "wave": wave, "twirl": twirl, "bulge": bulge}
 PARTED = {"particles", "grains", "spectrum", "scope", "reseau"}             # dessinent autre chose que le calque, de leurs deux couleurs
-BARE = {"rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
+BARE = {"forme", "rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
 BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND)
 HALO = ["Rayon", "Direction", "Distance", "Sorte", "Large"]
 
@@ -202,7 +202,7 @@ class Pile:
 
     def fitted(self, i, kind, body, name, far):
         """Le même effet, selon ce qu'est le calque (lettres, tracés, dossier) et ce que disent ses listes"""
-        from . import fx_more, fx_path, fx_rope
+        from . import fx_forme, fx_more, fx_path, fx_rope
         from .comp import size_units
         o, letters, order, how, h = self.o, self.letters, self.order, deform, self.homes.get(i)
         if kind in BEND and o.type not in {"MESH", "GREASEPENCIL"}:
@@ -222,6 +222,9 @@ class Pile:
             body, name = fx_path.boole(op, far is None, o.type == "FONT"), f"{name} ({fx_path.OPS[op]}{', seul' if far is None else ''}{', texte' if o.type == 'FONT' else ''})"
         elif kind == "rope":
             far = fx_rope.holder(o)
+        elif kind == "forme":
+            sort = int(o.get(prop(i, "genre"), 3))
+            body, name = fx_forme.body(sort), f"{name} ({sort})"
         elif kind == "effector":
             far, band, out = o.get(prop(i, "zone")), o.get(prop(i, "genre"), 0) > .5, o.get(prop(i, "agit"), 0) > .5
             far = far if isinstance(far, bpy.types.Object) else None
@@ -324,7 +327,7 @@ def build(o):
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
     own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières
-    BODY.update(fx_path.BODY, **fx_bend.BODY, **fx_dedans.BODY, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
+    BODY.update(fx_path.BODY, **fx_bend.BODY, **fx_dedans.BODY, forme=None, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))
     p.build()

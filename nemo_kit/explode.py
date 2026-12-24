@@ -3,7 +3,7 @@ Chaque morceau est un vrai calque, exactement à sa place, avec son point d'ancr
 import bpy
 from bpy.props import BoolProperty, EnumProperty
 from mathutils import Matrix, Vector
-from . import anchor, ancre, bench, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
+from . import anchor, ancre, bench, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, lettres, lettres_pieces, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
 from .empile import sync_stack
 from .formes_coupe import _bare, cut
 from .reperes import T
@@ -131,9 +131,12 @@ def text(context, o, by, shapes, folder):
         if shapes:
             d = _middle(S)
             n = _shape(context, o, _moved(S, d), body[:24])
+            if lettres.on(o):
+                lettres_pieces.give(o, n, [f["rang"] for f in fmt])
             place(context, o, n, d)
             context.view_layer.update()
             _dress(context, o, n)
+            fx.rebuild(n)                               # la matière d'un texte aux lettres animées lit chaque lettre : une forme n'en a pas
         else:
             n = o.copy()
             n.data = _bare(o.data, body, fmt)
@@ -144,6 +147,8 @@ def text(context, o, by, shapes, folder):
                     s.material = s.material.copy()
             n.name = n.data.name = body[:24]
             _strip(n)
+            if lettres.on(o):
+                lettres_pieces.give(o, n, [f["rang"] for f in fmt])
             place(context, o, n, at)
             context.view_layer.update()
             fx.rebuild(n)

@@ -2,7 +2,7 @@
 import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import explode as X, fx, folders, dossiers_lus, precomp, pen, units, cadres
+from bl_ext.user_default.nemo_kit import explode as X, fx, folders, dossiers_lus, precomp, pen, units, cadres, lettres
 from mathutils import Vector
 S = bpy.context.scene; W_, H_ = 600, 300
 def image(n, f=1):
@@ -22,6 +22,10 @@ for by, n in (("LETTER", 14), ("WORD", 5), ("LINE", 2)):
         bpy.ops.nemo_kit.explode_text(by=by, shapes=f, folder=False); L = calques(); b = image(f"ap_{by}_{int(f)}"); e = ecart(a, b)
         n = {"LETTER": 16, "WORD": 5, "LINE": 2}[by]
         ok(f"{by} {'formes' if f else 'textes'} : même image, {n} calques", len(L) == n and e < .35 and all(q.type == ("CURVE" if f else "FONT") for q in L), (len(L), e, [q.name for q in L][:6]))
+for by, f in (("LETTER", False), ("WORD", False), ("LINE", False), ("LETTER", True)):
+    o = texte("Styles", align_x="CENTER"); lettres.dress(o, (0, 1, 2), color=(1, .1, .1), size=160); lettres.dress(o, (4,), color=(.1, 1, .1), size=60); fx.rebuild(o); bpy.context.view_layer.update(); a = image("st")
+    bpy.ops.nemo_kit.explode_text(by=by, shapes=f, folder=False); L2 = calques(); b = image(f"st_{by}_{int(f)}"); ok(f"plusieurs styles, {by} {'formes' if f else 'textes'} : même image", ecart(a, b) < .35 and len(L2) == (6 if by == "LETTER" else 1), (len(L2), ecart(a, b)))
+o = texte("AVA To éclat\nde Rire"); bpy.ops.nemo_kit.explode_text(by="LINE", shapes=False, folder=False); L = calques()
 ok("ordre de lecture dans la timeline", [q.name for q in dossiers_lus.ordered(S) if q in L] == ["AVA To éclat", "de Rire"], [q.name for q in dossiers_lus.ordered(S)])
 def cerne(by, f): o = texte("Un deux", align_x="RIGHT"); o.ak_line_on = True; o.ak_line_color = (1, 0, 0, 1); o.ak_line_width = 6; bpy.ops.nemo_kit.explode_text(by=by, shapes=True, folder=f); return image("c" + by)
 a = cerne("LINE", False); b = cerne("LETTER", True); L = [q for q in S.objects if q.type == "CURVE"]

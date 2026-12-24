@@ -135,6 +135,12 @@ def add(context, o, kind):
         start(o, i)
     if kind in {"tube", "extrude"}:
         tones(o, i, kind)
+    if kind == "forme":
+        from . import fx_forme
+        fx_forme.start(o, i)
+    if kind == "degrade":
+        from . import fx_degrade
+        fx_degrade.start(o, i, *scenes(o)[:1])
     from .fx_plus import start
     start(o, i, kind)
     save(o, st + [[i, kind, True]])

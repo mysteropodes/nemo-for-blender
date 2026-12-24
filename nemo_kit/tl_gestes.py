@@ -1,7 +1,7 @@
 """Ce que les gestes de la timeline partagent : l'aimant, le rectangle de sélection, les deux bandes du haut, et la valeur qu'on tire."""
 import bpy
 from bpy.props import IntProperty, StringProperty
-from . import cle_valeur, tempo, tl_bords, tl_data, tl_keys, traj, traj_cles
+from . import cle_valeur, marques_calque, tempo, tl_bords, tl_data, tl_keys, traj, traj_cles
 from .reperes import T, voisine
 
 PULL = 8                                                # l'aimant attrape à cette distance
@@ -19,7 +19,7 @@ def magnet(context, points, d, still=(), full=True):
     for o in layers:
         if o not in still:
             a, b = t.span_of(o, sc)
-            goals |= {a + t.late(o, t.BAR), b + 1 + t.late(o, t.BAR)}
+            goals |= {f + t.late(o, t.BAR) for f in (a, b + 1, *(m["f"] for m in marques_calque.of(o) if not marques_calque.is_on(o, m)))}
         goals |= {k.co.x + t.late(o) for fc in t.all_curves([o]) for k in fc.keyframe_points if not k.select_control_point}
     return pulled(context, goals | beats, points, d)
 
@@ -104,6 +104,10 @@ def double(context, event):
     rows, subs, top, _h = t.rows(context, context.region)
     if my >= t.marker_band(context.region)[0] or sc.ak_2d:
         return False
+    z = marques_calque.under(context, mx, my)
+    if z:
+        bpy.ops.nemo_kit.layer_marker_edit("INVOKE_DEFAULT", True, layer=z[0].name, frame=z[1]["f"])
+        return True
     if cle_valeur.ask(context, mx, my):
         return True
     for o, a, b, low, high in tl_bords.bars(context, rows, subs):

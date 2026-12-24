@@ -12,7 +12,7 @@ from .style import rgb
 
 CORNERS = (("hgx", "hgy", 0, 1), ("hdx", "hdy", 1, 1), ("bdx", "bdy", 1, 0), ("bgx", "bgy", 0, 0))
 CENTER = {"shatter", "twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays", "lens", "ondes"}
-PAIRS = {**{k: (("ax", "ay"), ("bx", "by")) for k in ("spectrum", "scope")}, "transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
+PAIRS = {"degrade": (("dx", "dy"), ("fx", "fy")), **{k: (("ax", "ay"), ("bx", "by")) for k in ("spectrum", "scope")}, "transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
 _handle, _grab = None, [None]
 
 

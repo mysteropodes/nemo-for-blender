@@ -94,6 +94,12 @@ def texte_volume(): o = lay("TEXT", "t", (1, .4, 0), s=.6); o.data.shear = .4; o
 @essai
 def texte_cles_lettres(): o = lay("TEXT", "t", s=.8); LET(o); source_text.key(o, 0, "UN"); source_text.key(o, 12, "DEUX"); source_text.key(o, 30, "TROIS")
 @essai
+def texte_styles():
+    from bl_ext.user_default.nemo_kit import lettres
+    for n, (y, F) in enumerate(((.45, None), (-.45, bpy.data.fonts.load(os.path.join(bpy.utils.system_resource("DATAFILES"), "fonts", "DejaVuSansMono.woff2"), check_existing=True)))):
+        o = lay("TEXT", f"t{n}", y=y, s=.8); source_text.key(o, 0, "UN DEUX"); source_text.key(o, 12, "Trois mots ici"); source_text.key(o, 30, "Fin"); sc.frame_set(0); C.view_layer.update()
+        lettres.dress(o, (0, 1), color=(1, .1, .1), size=150); lettres.dress(o, (3,), color=(.1, 1, .2), face=F or 0); fx.rebuild(o); C.view_layer.update(); sc.frame_set(12); C.view_layer.update(); lettres.dress(o, (0, 5), color=(.2, .4, 1), size=70); fx.rebuild(o); C.view_layer.update()
+@essai
 def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
 @essai
 def fusion(): lay("SOLID", "f", (.2, .4, .8)); [setattr(lay("ELLIPSE", "e" + m, (1, .5, .1), x=x, s=.25).active_material, "ak_mode", m) for m, x in (("MULTIPLY", -1.2), ("SCREEN", 0), ("ADD", 1.2))]

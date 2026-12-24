@@ -2,7 +2,7 @@
 import textwrap
 import bpy
 from . import curves, expr_notes, fx_pile, panes, text_prets, text_range_ui
-from . import fx, fx_clip, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops, presets
+from . import fx, fx_clip, fx_degrade_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops, presets
 from .fx import C, CATS, CHOICE, FX, I, J, L, S, STILL
 from .fx_table_plus import G
 from .fx_pile import carte, fits, params, path, stack, where
@@ -22,6 +22,8 @@ def idle(kind, key, o, i, t):
         return key in {"ax", "ay", "bx", "by"} and g("ligne") > .5 and o.type in {"CURVE", "FONT"} or key == "ligne" and o.type not in {"CURVE", "FONT"}
     if kind == "particles":
         return key == "carte" and g("dessin") < 3.5 or key in {"couleur", "couleur2", "fondu"} and g("dessin") > 3.5 or key == "rot" and g("dessin") in (0, 3)
+    if kind == "forme":
+        return fx_forme.idle(key, g)
     if kind == "tube":
         return key in {"tour", "brins", "rot"} and g("genre", 1) < .5 or key == "brins" and g("genre", 1) > 2.5 or key == "fil" and g("genre", 1) < 2.5
     return kind == "rough" and key in {"genre", "net"} and o.type == "GREASEPENCIL"      # sur un dessin, c'est le trait lui-même qui se creuse
@@ -193,6 +195,8 @@ class AK_PT_controls(bpy.types.Panel):
             line = lambda q: param_ui(c, o, i, kind, q, keys.index(q[0]), t)
             if kind == "grains":
                 fx_grains_ui.draw(c, o, i, params(kind, o, i), line)
+            elif kind == "degrade":
+                fx_degrade_ui.draw(c, o, i, line)
             else:
                 for q in params(kind, o, i):
                     line(q)
