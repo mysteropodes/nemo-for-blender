@@ -70,6 +70,13 @@ def ecran_reel(n, x):
     c = type("C", (), {"region": r, "space_data": sp, "scene": S()}); f = viewer.frame(c, r, sp.region_3d); w, h = S().render.resolution_x, S().render.resolution_y; k = W_ / W().width
     X = np.floor((r.x + f[0] + (np.arange(w) + .5) / w * (f[2] - f[0])) * k).astype(int).clip(0, W_ - 1); Y = np.floor((r.y + f[1] + (np.arange(h) + .5) / h * (f[3] - f[1])) * k).astype(int).clip(0, H_ - 1)
     return p[np.ix_(Y, X)][..., :3]
+def posee():
+    """La vue une fois ses calques peints : sans carte graphique, une compo filmée y vient plusieurs secondes après le reste"""
+    a = vu(); calme = 0
+    for _ in range(12 if logiciel() else 0):
+        time.sleep(1); A("VIEW_3D").tag_redraw(); lisse(); b = vu(); calme = calme + 1 if a[0].shape == b[0].shape and float((np.abs(a[0] - b[0]).max(2) > .1).mean()) < 1e-3 else 0; a = b
+        if calme >= 3: break
+    return a
 def rendu(n):
     r = S().render; r.image_settings.media_type = "IMAGE"; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"; r.filepath = D + n + ".png"; bpy.ops.render.render(write_still=True); fusion.disarm() if fusion._armed else None
     i = bpy.data.images.load(r.filepath); i.colorspace_settings.name = "Non-Color"; w, h = i.size; p = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(p); bpy.data.images.remove(i); p = p.reshape(h, w, 4); return p[..., :3], p[..., 3]
@@ -83,7 +90,7 @@ def mini(n, *I):
     r = G("VIEW_3D", "WINDOW"); print("DIAG vue", r.x, r.y, r.width, r.height, "fenêtre", W().width, W().height, [(a.type, a.x, a.y, a.width, a.height) for a in W().screen.areas], flush=True)
 def compare(n, seuil=2.5, bords=.01):      # la vue n'est pas calée au pixel sur la compo : selon la hauteur de la fenêtre, le cadre tombe entre deux pixels et 2 à 4 % des bords diffèrent, même sans mode. D'où une comparaison à un pixel de la vue près
     if not fusion.LIVE: rendu(n); return print("INFO vue non fondue avant Blender 5.3 :", n)
-    fusion_vue.refresh(S()); lisse(); (v, va), (x, xa) = vu(), rendu(n); d = np.abs(v - x).max(2) * 255 * C["dedans"]
+    fusion_vue.refresh(S()); lisse(); (v, va), (x, xa) = posee(), rendu(n); d = np.abs(v - x).max(2) * 255 * C["dedans"]
     plat = np.ones_like(d, bool)                          # loin de tout bord : un voisinage uni
     c = type("C", (), {"region": G("VIEW_3D", "WINDOW"), "space_data": A("VIEW_3D").spaces.active, "scene": S()}); q = int(np.ceil(2 / min(1, viewer.percent(c, c.region, c.space_data.region_3d) / 100 + .01)))      # 2 pixels de la vue
     for dx in range(-q, q + 1):

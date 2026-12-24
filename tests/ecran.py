@@ -10,8 +10,8 @@ A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
 def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
 def logiciel():
-    """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement"""
-    import gpu; return any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
+    """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement. AK_LOGICIEL=1 : faire comme si, pour rejouer ici ce qui échoue là-bas"""
+    import gpu; return bool(os.environ.get("AK_LOGICIEL")) or any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
 def vite(n, c, i=""):
     """Une mesure de temps : sans carte graphique, un dépassement ne dit rien du kit. Il se compte à part, il ne disparaît pas"""
     if not c and logiciel(): print("A PART", n, "| trop lent ici, sans carte graphique :", i, flush=True)
@@ -53,9 +53,12 @@ def devant():
     """Windows : la pipette lit la fenêtre qui est sous la souris. Le terminal qui lance l'essai ne doit pas couvrir Blender"""
     if sys.platform != "win32": return
     import ctypes
-    u = ctypes.windll.user32; u.FindWindowW.restype = ctypes.c_void_p
-    h = u.FindWindowW("GHOST_WindowClass", None)
-    print("DEVANT", bool(h and u.SetWindowPos(ctypes.c_void_p(h), ctypes.c_void_p(-1), 0, 0, 0, 0, 0x13)), flush=True)      # au premier plan, sans bouger ni prendre le clavier
+    u = ctypes.windll.user32; V = ctypes.c_void_p; P = ctypes.WINFUNCTYPE(ctypes.c_bool, V, V); n = [0]
+    def une(h, _):                                      # les siennes seulement : deux essais tournent à la fois, monter la fenêtre de l'autre couvrirait celle-ci
+        d = ctypes.c_ulong(); u.GetWindowThreadProcessId(V(h), ctypes.byref(d)); c = ctypes.create_unicode_buffer(64); u.GetClassNameW(V(h), c, 64)
+        if d.value == os.getpid() and c.value == "GHOST_WindowClass": n[0] += bool(u.SetWindowPos(V(h), V(-1), 0, 0, 0, 0, 0x13))      # au premier plan, sans bouger ni prendre le clavier
+        return True
+    u.EnumWindows(P(une), None); print("DEVANT", n[0], flush=True)
 def lance(L, pas=.35):
     pas *= LENT
     def run():
