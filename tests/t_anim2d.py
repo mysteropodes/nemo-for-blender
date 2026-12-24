@@ -120,7 +120,19 @@ else:
     def vt(k):
         with vue(): bpy.ops.nemo_kit.tool(tool=k)
     def nb(f): return len(next(q for q in D().data.layers[0].frames if q.frame_number == f).drawing.strokes)
-    def oignon(): B["t"] = teintes(); ok("avant en rouge, après en bleu", B["t"][0] > 200 and B["t"][1] > 200, (B["t"], cadre_vu()))
+    def carte():
+        """Ce que la vue montre, en petit et en lettres : lisible dans le journal d'une machine d'essai"""
+        import numpy as np
+        p = ec(0, 0); h, w, _ = p.shape; r, v, b = p[..., 0], p[..., 1], p[..., 2]; Z = np.zeros((h, w), int); Z[(r > .6) & (v > .6) & (b > .6)] = 1; Z[(b > .35) & (r < .25)] = 2; Z[(r > .35) & (v < .25) & (b < .25)] = 3
+        for y in range(0, h - 23, 24): print("DIAG", "".join(".#br"[Z[y:y + 24, x:x + 12].max()] for x in range(0, w - 11, 12)), flush=True)
+        q = D().data; l = q.layers[0]; print("DIAG", l.use_onion_skinning, q.onion_mode, q.ghost_before_range, q.ghost_after_range, [round(x, 2) for x in (*q.before_color, *q.after_color)], S().frame_current, bpy.context.mode, D().modifiers[paint.MOD].show_viewport, flush=True)
+    def oignon():
+        t = teintes()
+        if min(t[:2]) <= 200 or os.environ.get("AK_CARTE"):                               # déjà attendu : est-ce lent, ou est-ce faux ?
+            carte()
+            with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=60)
+            print("DIAG après 60 dessins de plus", teintes(), flush=True); carte()
+        B["t"] = teintes(); ok("avant en rouge, après en bleu", B["t"][0] > 200 and B["t"][1] > 200, (B["t"], cadre_vu()))
     def ferme():
         x = D().data.layers[0].frames.new(20); x.drawing.add_strokes([5]); s = x.drawing.strokes[-1]; s.cyclic = True
         for p, q in zip(s.points, ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))): p.position = (*q, 0); p.radius = .05; p.opacity = 1
