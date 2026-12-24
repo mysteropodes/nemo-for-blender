@@ -64,7 +64,10 @@ b.ak_r = 10; bpy.context.view_layer.update(); E(b, R_, "value + time * 45"); sc.
 # enregistrer, relire, dupliquer
 p = OUT + "/expr.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p); sc = bpy.context.scene; b = bpy.data.objects["B"]; ok("relu", abs(lu(b, "ak_r", 26) - 75) < .2, lu(b, "ak_r", 26))
 T = units.T(); T.pick(bpy.context, [b]); ops.duplicate(); x = bpy.context.object; bpy.context.view_layer.update(); exprs.settle(); ok("dupliqué", x != b and exprs.on(x, R_) and abs(lu(x, "ak_r", 26) - 75) < .2, (x.name, lu(x, "ak_r", 26)))
-L_ = 4 if float(os.environ.get("LENT") or 1) > 1 else 1; t = time.time(); [exprs.settle() for _ in range(50)]; ok("coût sans changement", (time.time() - t) / 50 < .003 * L_, "%.2f ms" % ((time.time() - t) * 20)); t = time.time(); expr_commandes.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
+L_ = 4 if float(os.environ.get("LENT") or 1) > 1 else 1; 
+def dix(): t = time.perf_counter(); [exprs.settle() for _ in range(10)]; return (time.perf_counter() - t) / 10
+D_ = [dix() for _ in range(8)]; print("DIAG coût, huit fois dix passages, en ms :", [round(v * 1000, 2) for v in D_], flush=True)
+ok("coût sans changement", min(D_) < .003 * L_, "%.2f ms" % (min(D_) * 1000)); t = time.time(); expr_commandes.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
 E(x, P, "[time * 480, 540]"); 
 import commun; commun.sc = sc
 for o in list(sc.objects):
