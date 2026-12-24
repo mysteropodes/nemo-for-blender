@@ -52,5 +52,9 @@ P.hold(k, sc, 20, 10); ok("tenue jusqu'au changement suivant", im() == [0, 3, 7,
 sc.frame_set(12); L = P.comp_cards(k); ok("la carte affichée", P.now(k, L, sc) is L[1])
 q = [x for x in sc.objects if anim2d.drawn(x)][0]; dg = C.evaluated_depsgraph_get()
 z = calque({f: [rond(f * .01, 0, 1, 1, 60) for _ in range(12)] for f in range(100)}, "Cent"); t0 = time.time(); L = P.cards(z); t1 = time.time(); S = [c.shapes() for c in L]; t2 = time.time(); [V.picture(s, (-1.2, -1.2, 2.4), 112) for s in S[:20]]; t3 = time.time()
+T_ = V; noir, blanc = [[("LINE", [], [], False, (.05, .05, .06, 1))]], [[("LINE", [], [], False, (1, 1, 1, 1))]]
+ok("encre noire sur papier : le fond de la compo", T_.ground((.98, .96, .9, 1), noir)[:3] == (.98, .96, .9), T_.ground((.98, .96, .9, 1), noir))
+ok("encre noire sur fond foncé : un papier clair", T_.ground((.16, .16, .16, 1), noir) == T_.PAPER); ok("encre blanche sur fond foncé : il reste foncé", max(T_.ground((.16, .16, .16, 1), blanc)[:3]) < .2)
+ok("encre blanche sur papier : un fond foncé", T_.ground((.98, .96, .9, 1), blanc) == T_.DARK); ok("rien de dessiné : foncé", max(T_.ground((0, 0, 0, 1), [])[:3]) < .2)
 print("NOTE cent dessins de douze traits : lus en", round((t1 - t0) * 1e3), "ms, formes", round((t2 - t1) * 1e3), "ms, une vignette", round((t3 - t2) / 20 * 1e3, 1), "ms")
 print("FIN")

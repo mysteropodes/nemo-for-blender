@@ -124,6 +124,7 @@ def _():
         regle(o, i, par=par, mx=1 if par == 3 else 2, my=0, forme=0); P = compte(o, i); ok(f"{t.LISTS['par'][par]}", P == n, (P, n))
     regle(o, i, par=2, lesquels="2"); ok("le deuxieme mot", compte(o, i) == 1)
     regle(o, i, par=2, lesquels="trois, Un"); ok("deux mots par leur nom", compte(o, i) == 2, pose_.mask(o, i))
+    setattr(o, f"ak_t{i}", "2-3"); C.view_layer.update(); ok("tape dans le champ de la carte", getattr(o, f"ak_t{i}") == o[fx.prop(i, "lesquels")] == "2-3" and compte(o, i) == 2, (getattr(o, f"ak_t{i}"), compte(o, i)))
     regle(o, i, par=2, lesquels="1-2", reunir=1); ok("voisins reunis", compte(o, i) == 1)
     regle(o, i, par=2, lesquels="", reunir=1); ok("reunis par ligne seulement", compte(o, i) == 2)
     regle(o, i, par=2, lesquels="-1", reunir=0); o.data.body = "Un deux trois quatre cinq"; C.view_layer.update(); pose_.follow(o); C.view_layer.update()

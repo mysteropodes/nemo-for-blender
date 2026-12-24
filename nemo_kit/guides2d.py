@@ -213,17 +213,6 @@ def even(P, n):
     return np.c_[np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1])]
 
 
-def thin(P, eps):
-    """Les sommets qui comptent (Ramer, Douglas et Peucker)"""
-    if len(P) < 3:
-        return P
-    d = P[-1] - P[0]
-    n = np.linalg.norm(d)
-    h = np.abs(d[0] * (P[:, 1] - P[0, 1]) - d[1] * (P[:, 0] - P[0, 0])) / n if n > 1e-9 else np.linalg.norm(P - P[0], axis=1)
-    i = int(np.argmax(h))
-    return np.concatenate((thin(P[:i + 1], eps)[:-1], thin(P[i:], eps))) if h[i] > eps else P[[0, -1]]
-
-
 def guess(P):
     """(points, fermé) de la forme nette que le trait voulait être ; rien si ce n'en est pas une"""
     keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-6] if len(P) else np.zeros(0, bool)
@@ -242,24 +231,33 @@ def guess(P):
         return None
     lo, hi = Q.min(0), Q.max(0)
     c, r = (lo + hi) / 2, np.maximum((hi - lo) / 2, 1e-6)
-    if np.linalg.norm((Q - c) / r, axis=1).std() < .09:
-        t = np.linspace(0, 2 * math.pi, 65)[:-1, None]
-        return c + r * np.c_[np.cos(t), np.sin(t)], True
-    k = int(np.argmax(np.linalg.norm(Q - Q.mean(0), axis=1)))      # la boucle s'ouvre à un coin
-    eps = max(6, .03 * L)
-    C = thin(np.concatenate((Q[k:], Q[:k + 1])), eps)[:-1]
-    if len(C) != 4:
-        return None
-    E = np.roll(C, -1, 0) - C
-    E = E / np.maximum(np.linalg.norm(E, axis=1), 1e-9)[:, None]
-    if max(abs(float(E[i] @ E[(i + 1) % 4])) for i in range(4)) > .35:
-        return None
-    a = E[0] if abs(E[0] @ E[2]) > abs(E[1] @ E[3]) else np.array((E[1][1], -E[1][0]))
-    if min(abs(a[0]), abs(a[1])) < math.sin(math.radians(8)):       # presque droit : droit
-        a = np.array((1., 0.)) if abs(a[0]) > abs(a[1]) else np.array((0., 1.))
-    b, m = np.array((-a[1], a[0])), C.mean(0)
-    u, v = np.abs((C - m) @ a).mean(), np.abs((C - m) @ b).mean()
-    return np.array([m + a * u * i + b * v * j for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), True
+    t = np.linspace(0, 2 * math.pi, 65)[:-1, None]
+    oval, (box, off) = c + r * np.c_[np.cos(t), np.sin(t)], rectangle(Q)
+    if np.linalg.norm((Q - c) / r, axis=1).std() < .09 and sum(touch(oval, True, q)[0] for q in Q) / len(Q) < off:
+        return oval, True
+    sharp = .2 * min(np.linalg.norm(box[1] - box[0]), np.linalg.norm(box[2] - box[1]))
+    met = all(np.linalg.norm(Q - q, axis=1).min() < sharp for q in box)     # un trait arrondi passe loin des coins
+    return (box, True) if met and off < .012 * L else None
+
+
+def framed(Q, turn):
+    """Le rectangle tourné de cet angle qui longe le trait, et leur écart moyen"""
+    a = np.array((math.cos(turn), math.sin(turn)))
+    M = np.array((a, (-a[1], a[0])))
+    X = Q @ M.T
+    lo, hi = X.min(0), X.max(0)
+    near = .12 * (hi - lo).min()
+    lo, hi = (np.array([X[abs(X[:, k] - e[k]) <= near, k].mean() for k in (0, 1)]) for e in (lo, hi))     # le bord, sans le tremblement
+    d = np.abs(X - (lo + hi) / 2) - (hi - lo) / 2
+    off = np.where((d > 0).any(1), np.linalg.norm(np.maximum(d, 0), axis=1), -d.max(1))
+    return np.array([(x, y) for x, y in ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1]))]) @ M, float(off.mean())
+
+
+def rectangle(Q):
+    """(les quatre coins du rectangle le plus proche de la boucle, leur écart moyen) ; presque droit, il devient droit"""
+    turn = min((math.radians(k) for k in range(-45, 45, 2)), key=lambda q: framed(Q, q)[1])
+    turn = min((turn + math.radians(k / 4) for k in range(-6, 7)), key=lambda q: framed(Q, q)[1])
+    return framed(Q, 0. if abs(turn) < math.radians(8) else turn)
 
 
 # ---------------------------------------------------------------- dessin

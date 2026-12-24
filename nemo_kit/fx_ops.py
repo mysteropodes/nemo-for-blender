@@ -197,14 +197,19 @@ def _whole(i):
     return dict(get=get, set=put, options={"SKIP_SAVE"})
 
 
+def _written(o, i):
+    """Le réglage d'un effet qui s'écrit au clavier : il n'en a qu'un, pas toujours le premier"""
+    return next((q for n, k, _on in stack(o) if n == i for q in FX[k][3] if q[2] in {S, J}), None)
+
+
 def _text(i):
     def get(o):
-        q = _find(o, i, 0)
-        return bad.get((o.name, i), (o.get(prop(i, q[0]), ""),))[0] if q and q[2] in {S, J} else ""
+        q = _written(o, i)
+        return bad.get((o.name, i), (o.get(prop(i, q[0]), ""),))[0] if q else ""
 
     def put(o, v):
-        q = _find(o, i, 0)
-        if q and q[2] in {S, J}:
+        q = _written(o, i)
+        if q:
             set_param(o, i, q, v)
     return dict(get=get, set=put, options={"SKIP_SAVE"})
 

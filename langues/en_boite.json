@@ -67,7 +67,8 @@
 "Dessins par seconde": "Drawings per second",
 "Animation de la boîte": "Box animation",
 "Façon d'arriver": "Way in",
-"Fermeture": "Close",
+"S'ouvre": "Open",
+"Se ferme": "Close",
 "Façon de partir": "Way out",
 "L'une après l'autre": "One after another",
 "Texte et boîte": "Text and box",
@@ -137,5 +138,7 @@
 "Pointe": "Tip",
 "Place, hasard": "Position, random",
 "À la main": "Hand-drawn",
-"Couleur dedans": "Colour inside"
+"Couleur dedans": "Colour inside",
+"Tous, ou 1, 3-5…": "All, or 1, 3-5…",
+"Voisins réunis": "Join neighbors"
 }

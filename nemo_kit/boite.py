@@ -224,7 +224,7 @@ def moved(net, g, I, C):
     def local(name):
         p = N(net, I[name]) * .01
         return ((p - wait * casc * slot) / slot).least(0).most(1) if C["par"] else p.least(0).most(1)
-    a, f = local("Ouverture"), local("Fermeture")
+    a, f = local("S'ouvre"), local("Se ferme")
     g = note(net, g, {"ak_pa": a, "ak_pf": f, "ak_rang": net("GeometryNodeInputIndex").outputs[0]})
     a, f = F(net, "ak_pa"), F(net, "ak_pf")
     come = ways(C["entree"], eased(a, I, C["entree"] in (0, 1, 2, 3, 4, 5, 6, 9)), False, C)

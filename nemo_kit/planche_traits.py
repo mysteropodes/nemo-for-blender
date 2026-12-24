@@ -3,6 +3,7 @@ Chaque forme est comptée ligne par ligne : où l'on y entre, où l'on en sort. 
 import numpy as np
 
 FINE = 3                                                # pixels calculés pour un pixel montré : c'est ce qui lisse les bords
+DARK, PAPER = (.17, .17, .19, 1), (.93, .92, .89, 1)       # les deux fonds de secours d'une vignette
 
 
 def _count(rows, cols, step, n):
@@ -58,6 +59,17 @@ def picture(shapes, box, size, ground=(0, 0, 0, 0)):
         out[..., :3] = (np.asarray(s[-1][:3]) * a + out[..., :3] * under) / np.maximum(full, 1e-6)
         out[..., 3:] = full
     return out
+
+
+def ground(back, drawings):
+    """Le fond des vignettes : celui de la compo ; si les traits s'y perdent, un papier clair ou foncé"""
+    light = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]
+    T = [light(s[-1]) for S in drawings for s in S if s[0] == "LINE"] or [light(s[-1]) for S in drawings for s in S]
+    back = max(.17, back[0]), max(.17, back[1]), max(.19, back[2]), 1       # jamais plus foncé que le volet
+    ink = float(np.median(T)) if T else 1.0
+    if abs(ink - light(back)) > .3:
+        return tuple(round(float(v), 3) for v in back)
+    return PAPER if ink < .5 else DARK
 
 
 def frame(points, margin=.08):

@@ -42,7 +42,7 @@ def ink(o):
     return (tuple(M[0].color) if M else (.9,) * 4), (tuple(M[1].fill_color) if len(M) > 1 else (.9,) * 4)
 
 
-def _tint(c, own):
+def as_seen(c, own=(0, 0, 0)):
     """Une couleur de la compo, telle qu'on la voit ; own : celle du calque, pour un trait qui n'a pas la sienne"""
     v = np.asarray(own[:3]) * (1 - c[3]) + np.asarray(c[:3]) * c[3]
     return tuple(np.where(v <= .0031308, v * 12.92, 1.055 * np.clip(v, 0, None) ** (1 / 2.4) - .055))
@@ -72,9 +72,9 @@ def shapes(o, drs, m=None):
             if (mat[i] == paint.FILL or gid[i]) and gid[i] not in done:
                 rows = np.flatnonzero(gid == gid[i]) if gid[i] else [i]
                 done |= {gid[i]} - {0}
-                out.append(("FILL", [P[ends[q]:ends[q + 1]] for q in rows], (*_tint(F[i], fill), float(fa[i]))))
+                out.append(("FILL", [P[ends[q]:ends[q + 1]] for q in rows], (*as_seen(F[i], fill), float(fa[i]))))
             if mat[i] != paint.FILL and not hid[i]:
-                out.append(("LINE", P[part], R[part], bool(cyc[i]), (*_tint(C[part].mean(0), line), float(A[part].mean()))))
+                out.append(("LINE", P[part], R[part], bool(cyc[i]), (*as_seen(C[part].mean(0), line), float(A[part].mean()))))
     return out
 
 

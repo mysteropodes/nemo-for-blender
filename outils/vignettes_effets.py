@@ -112,7 +112,7 @@ def cas(kind):
         return
     if kind in {"spectrum", "scope"}:
         bpy.ops.nemo_kit.place(path=OUT + "/son.wav"); s = C.object; o = pose("RECT"); bpy.ops.nemo_kit.fx_add(kind=kind); regle(o, kind, dict(V, carte=s)); return
-    o = pose(base, *((1, 1, 1), "Titre") if kind == "boite" else (CORAIL, "abcde" if kind == "texte" else None))
+    o = pose(base, *((1, 1, 1), "Nemo") if kind == "boite" else (CORAIL, "abcde" if kind == "texte" else None))
     if base in {SQ, EL}: taille(o, 350)
     if base == TX: taille(o, 640 if kind == "texte" else 420 if kind == "boite" else 480)
     if kind == "trim": bpy.ops.nemo_kit.fx_add(kind="stroke"); regle(o, "stroke", dict(largeur=34, couleur=(1, .23, .12, 1), fond=0))

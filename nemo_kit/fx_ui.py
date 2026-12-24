@@ -36,10 +36,9 @@ ICONS = {"Flou et netteté": "MATFLUID", "Correction colorimétrique": "COLOR", 
 
 def data_ui(c, o, i, kind, q):
     """Un texte, un tableau, un objet ou une matrice : le champ, la grille, et ce qui ne va pas"""
-    s = c.split(factor=.35, align=True)
-    s.label(text=q[1], translate=False)
+    s = cartes.blank(c, name(kind, q))
     s.alert = (o.name, i) in fx.bad
-    s.prop(o, f"ak_t{i}", text="")
+    s.prop(o, f"ak_t{i}", text="", placeholder="Tous, ou 1, 3-5…" if kind == "boite" else "")
     if (o.name, i) in fx.bad:                           # le message entier, sur autant de lignes qu'il en faut
         w = c.column(align=True)
         w.alert = True

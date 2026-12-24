@@ -27,7 +27,7 @@ GROUPS = (
     ("bmain", "Fait main", False, [
         ("main", "Dessinée à la main", F, 0, 0, 1), ("tremb", "Tremblé", F, 6, 0, None), ("trembt", "Taille du tremblé", F, 60, 2, None), ("trembi", "Dessins par seconde", F, 8, 0, 60)]),
     ("banim", "Animation de la boîte", True, [
-        ("ouvre", "Ouverture", F, 100, 0, 100), ("entree", "Façon d'arriver", F, 0, 0, 10), ("ferme", "Fermeture", F, 0, 0, 100), ("sortie", "Façon de partir", F, 0, 0, 10),
+        ("ouvre", "S'ouvre", F, 100, 0, 100), ("entree", "Façon d'arriver", F, 0, 0, 10), ("ferme", "Se ferme", F, 0, 0, 100), ("sortie", "Façon de partir", F, 0, 0, 10),
         ("casc", "L'une après l'autre", F, 0, 0, 100), ("ordre", "Ordre", F, 0, 0, 4), ("doux", "Douceur", F, 0, 0, 100), ("depasse", "Dépassement", F, 0, 0, 200)]),
     ("bcache", "Texte et boîte", False, [
         ("cache", "Le texte", F, 0, 0, 4), ("lcouleur", "Couleur dans la boîte", C, (1, 1, 1, 1)), ("plan", "La boîte passe", F, 0, 0, 1), ("graine", "Hasard", F, 1, 0, None)]),

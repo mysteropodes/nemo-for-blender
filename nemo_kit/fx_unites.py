@@ -31,7 +31,7 @@ SHORT = {("tint", "noir"): "Noirs", ("tint", "blanc"): "Blancs", ("tint", "total
          ("particles", "taille2"): "Taille, fin", ("particles", "couleur"): "Couleur, début", ("particles", "couleur2"): "Couleur, fin", ("shift", "maxi"): "Décalage (s)", ("shift", "inverse"): "Sens", ("shatter", "depart"): "Départ (s)",
          ("shatter", "motif"): "Forme", ("shatter", "taille"): "Taille", ("grille", "bord"): "Épaisseur", ("particles", "depart"): "Départ (s)",
          **{("boite", k): "Couleur" for k in ("couleur", "tcouleur", "ocouleur")}, **{("boite", k): "Opacité" for k in ("opacite", "topa", "oopa")}, ("boite", "couleur2"): "Couleur 2", ("boite", "couvre"): "Couvre",
-         ("boite", "egal"): "Même largeur", ("boite", "pointe"): "Pointe", ("boite", "cote"): "Côté", ("boite", "place"): "Place", ("boite", "hrot"): "Angle, hasard", ("boite", "hpos"): "Place, hasard", ("boite", "gangle"): "Angle",
+         ("boite", "egal"): "Même largeur", ("boite", "reunir"): "Voisins réunis", ("boite", "pointe"): "Pointe", ("boite", "cote"): "Côté", ("boite", "place"): "Place", ("boite", "hrot"): "Angle, hasard", ("boite", "hpos"): "Place, hasard", ("boite", "gangle"): "Angle",
          ("boite", "trait"): "Épaisseur", ("boite", "tlong"): "Longueur", ("boite", "tecart"): "Écart", ("boite", "tdeb"): "Début", ("boite", "tfin"): "Fin", ("boite", "tdecal"): "Décalage", ("boite", "ox"): "Décalage X",
          ("boite", "oy"): "Décalage Y", ("boite", "oflou"): "Flou", ("boite", "main"): "À la main", ("boite", "trembt"): "Taille", ("boite", "trembi"): "Par seconde", ("boite", "lcouleur"): "Couleur dedans"}
 

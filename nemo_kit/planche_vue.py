@@ -5,13 +5,13 @@ import bpy
 import bpy.utils.previews
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, PointerProperty, StringProperty
-from . import anim2d, docking, peek, planche, planche_traits
+from . import anim2d, comp, docking, peek, planche, planche_traits
 from .reperes import T, in_comp
 
 SIZE, KEEP, WIDE = 112, 600, 84                         # côté d'une vignette en pixels ; combien on en garde ; largeur visée à l'écran, en points
 ROOM, PAUSE = .012, .2                                  # secondes de calcul par passage ; attente après un changement
 _pics = None
-_state = {"of": "", "cards": [], "box": (0, 0, 1), "stale": True, "rows": [], "over": "", "cost": 0.0}
+_state = {"of": "", "cards": [], "box": (0, 0, 1), "stale": True, "rows": [], "over": "", "cost": 0.0, "ground": planche_traits.DARK}
 
 
 # ---------------------------------------------------------------- tenir la liste à jour
@@ -33,7 +33,8 @@ def read(context):
     t0, L = time.perf_counter(), planche.all_of(o) if o else []
     for c in L:                                         # lu tout de suite : un dessin peut disparaître avant qu'on le peigne
         c.shapes = c.shapes()
-    _state.update(of=where(context, o), cards=L, stale=False, box=planche_traits.frame([_bounds(c.shapes) for c in L if c.shapes]))
+    _state.update(of=where(context, o), cards=L, stale=False, box=planche_traits.frame([_bounds(c.shapes) for c in L if c.shapes]),
+                  ground=planche_traits.ground(planche.as_seen((*comp.get_background(context.scene), 1)), [c.shapes for c in L]))
     _state["cost"] = time.perf_counter() - t0
 
 
@@ -47,12 +48,12 @@ def _bounds(S):
 
 
 def key(c):
-    return f"{c.look}:{_state['box']}"
+    return f"{c.look}:{_state['box']}:{_state['ground']}"
 
 
 def paint(c):
-    """Peint une vignette. Le fond est celui de la compo, un peu plus clair que le volet"""
-    img = planche_traits.picture(c.shapes, _state["box"], SIZE, (.17, .17, .19, 1))
+    """Peint une vignette, sur le fond de la compo"""
+    img = planche_traits.picture(c.shapes, _state["box"], SIZE, _state["ground"])
     if len(_pics) > KEEP:
         used = {key(q) for q in _state["cards"]}
         for k in [k for k in _pics if k not in used]:
@@ -92,7 +93,7 @@ def ask():
 def _changed(scene, dg=None):
     if _state["stale"]:
         return
-    if dg is None or any(isinstance(u.id, (bpy.types.GreasePencil, bpy.types.Material)) for u in dg.updates):
+    if dg is None or any(isinstance(u.id, (bpy.types.GreasePencil, bpy.types.Material, bpy.types.World)) for u in dg.updates):
         _state["stale"] = True
         redraw()
 
