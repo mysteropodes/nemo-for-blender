@@ -10,6 +10,7 @@ on:
       temps: {description: "secondes accordées à chaque série", default: "1800"}
       fois: {description: "rejoue chaque essai autant de fois", default: "1"}
       langue: {description: "fr ou en", default: "fr"}
+      tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
       maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}
   push:
     branches: [main]
@@ -66,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(inputs.systemes || '["ubuntu-latest", "windows-latest"]') }}
-        tranche: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]   # rendu calculé par le processeur : à 3 tranches, la fin des listes ne passait jamais
+        tranche: ${{ fromJSON(inputs.tranches || '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]') }}   # rendu calculé par le processeur : à 3 tranches, la fin des listes ne passait jamais
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     steps:
@@ -120,7 +121,7 @@ jobs:
           [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
           eval $X $P tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '4' }} --jobs 2 --temps ${{ inputs.temps || '1800' }} --fois ${{ inputs.fois || '1' }} --langue ${{ inputs.langue || 'fr' }}
       - name: Mise à jour par-dessus la version publique
-        if: ${{ !cancelled() && inputs.maj == 'oui' && matrix.tranche == '1/8' }}
+        if: ${{ !cancelled() && inputs.maj == 'oui' && startsWith(matrix.tranche, '1/') }}
         shell: bash
         run: |
           P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && E="$RUNNER_TEMP/blender/blender"
