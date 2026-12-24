@@ -59,6 +59,12 @@ def ecran_reel(n, x):
         time.sleep(2); bpy.context.view_layer.update(); A("VIEW_3D").tag_redraw(); lisse()
         with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=6)
     shot(n + "_ecran")()
+    for _ in range(10):                                      # une vue encore vide est unie : la photographier ne dirait rien des modes
+        i = bpy.data.images.load(D + n + "_ecran.png", check_existing=False); W_, H_ = i.size; p = np.empty(W_ * H_ * 4, np.float32); i.pixels.foreach_get(p); bpy.data.images.remove(i); k = W_ / W().width
+        if p.reshape(H_, W_, 4)[int((r.y + r.height * .2) * k):int((r.y + r.height * .8) * k), int((r.x + r.width * .2) * k):int((r.x + r.width * .8) * k), :3].std() > .02: break
+        time.sleep(2); A("VIEW_3D").tag_redraw()
+        with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=18)
+        shot(n + "_ecran")()
     sp.overlay.show_overlays, sp.show_gizmo = ov
     i = bpy.data.images.load(D + n + "_ecran.png", check_existing=False); i.colorspace_settings.name = "Non-Color"; W_, H_ = i.size; p = np.empty(W_ * H_ * 4, np.float32); i.pixels.foreach_get(p); bpy.data.images.remove(i); p = p.reshape(H_, W_, 4)
     c = type("C", (), {"region": r, "space_data": sp, "scene": S()}); f = viewer.frame(c, r, sp.region_3d); w, h = S().render.resolution_x, S().render.resolution_y; k = W_ / W().width
