@@ -99,7 +99,10 @@ def compare(n, seuil=2.5, bords=.01):      # la vue n'est pas calée au pixel su
     image(n + "_vue", v) if n.startswith(("3d", "zoom", "lueur", "apres")) else None
     if n in REEL:
         er = ecran_reel(n, x); e = np.abs(er - x).max(2) * 255; e[~C["dedans"]] = 0; (e[plat] > 4).mean() >= .003 and mini(n, er, x, e); ok("capture de la fenêtre = rendu, " + n, float((e[plat] > 4).mean()) < .003 and float((e > 24).mean()) < .03, (round(float((e[plat] > 4).mean()), 4), round(float((e > 24).mean()), 4), float(e[plat].max())))
-    m = float(d[plat].max()) if plat.any() else 0; e = max(1, q // 2); V = [np.roll(np.roll(x, dx, 1), dy, 0) for dx in range(-e, e + 1) for dy in range(-e, e + 1)]; loin = float((np.maximum(np.min(V, 0) - v, v - np.max(V, 0)).max(2) * 255 * C["dedans"] > 12).mean()); C.setdefault("pire", []).append((round(m, 2), round(loin, 4), n)); ok("vue = rendu, " + n, m <= seuil and loin < bords, (round(m, 2), "pixels loin", round(loin, 4), "aplats", round(float(plat.mean()), 2), endroit(d * plat, v, x) if m > seuil else ""))
+    m = float(d[plat].max()) if plat.any() else 0; e = max(1, q // 2); V = [np.roll(np.roll(x, dx, 1), dy, 0) for dx in range(-e, e + 1) for dy in range(-e, e + 1)]; loin = float((np.maximum(np.min(V, 0) - v, v - np.max(V, 0)).max(2) * 255 * C["dedans"] > 12).mean()); C.setdefault("pire", []).append((round(m, 2), round(loin, 4), n))
+    if not (m <= seuil and loin < bords):
+        L = np.maximum(np.min(V, 0) - v, v - np.max(V, 0)).max(2) * 255 * C["dedans"]; mini(n, v, x, L); J, I = np.nonzero(L > 12); print("DIAG", n, "où", (I.min(), J.min(), I.max(), J.max()) if len(I) else "", "vue", [(np.quantile(v[J, I], z, 0) * 255).round().tolist() for z in (.1, .5, .9)] if len(I) else "", "rendu", [(np.quantile(x[J, I], z, 0) * 255).round().tolist() for z in (.1, .5, .9)] if len(I) else "", flush=True)
+    ok("vue = rendu, " + n, m <= seuil and loin < bords, (round(m, 2), "pixels loin", round(loin, 4), "aplats", round(float(plat.mean()), 2), endroit(d * plat, v, x) if m > seuil else ""))
 def modes(L):
     for k in L:
         C["B"].active_material.ak_mode = k; W().view_layer.update()
