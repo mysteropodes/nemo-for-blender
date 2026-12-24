@@ -81,6 +81,24 @@ def lance(L, pas=.35):
 
 # ---------------------------------------------------------------- vrais glissés, étalés sur plusieurs pas
 rien = lambda: None
+def dessous(k, r="UI"):
+    """La commande du bouton qui est sous la souris, telle que Blender la donne ; vide s'il n'y en a pas"""
+    wm = bpy.context.window_manager; wm.clipboard = ""
+    for a in W().screen.areas:
+        for q in a.regions if a.type == k else ():
+            if q.type != r or wm.clipboard: continue
+            try:
+                with bpy.context.temp_override(window=W(), area=a, region=q): bpy.ops.ui.copy_python_command_button()
+            except RuntimeError: pass
+    return wm.clipboard
+def amene(ou, max=60):
+    """Le bouton est sous le bord de son volet (fenêtre basse) : la molette, comme à la main, jusqu'à ce qu'il se voie. ou() donne (région, x, y)"""
+    k = [0]
+    def f():
+        r, x, y = ou(); k[0] += 1
+        if r.y + 12 <= y <= r.y + r.height - 12 or k[0] > max: return None
+        c = r.x + r.width // 2, r.y + r.height // 2; ev(*c); ev(*c, "WHEELDOWNMOUSE" if y < r.y + 12 else "WHEELUPMOUSE", "PRESS"); return ATTENDS
+    return f
 def vue():
     """Un contexte dans la compo, même détachée dans sa fenêtre"""
     w, a = next((w, a) for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D")
