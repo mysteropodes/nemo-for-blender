@@ -44,13 +44,14 @@ def regle(a, r, points):
 
 
 def suit():
-    """Chaque volet remplit sa zone, quelle que soit sa taille. Vrai si l'un d'eux a changé"""
+    """Chaque volet remplit sa zone, quelle que soit sa taille. Vrai si l'un d'eux a changé.
+    Une largeur retenue plus grande que la zone : Blender cache le volet, et continue de donner la largeur qu'il avait"""
     k, out = bpy.context.preferences.system.ui_scale, False
     for w in bpy.context.window_manager.windows:
         for a in w.screen.areas:
             r = next((r for r in a.regions if r.type == VOLETS.get(a.type)), None)
             sp = a.spaces.active
-            if r and sp.show_region_ui and not sp.show_region_header and a.width > 40 and not 0 <= a.width - BORD - r.width <= 1:      # un point de trop, et Blender cache le volet entier
+            if r and sp.show_region_ui and not sp.show_region_header and a.width > 40 and (abs(a.width - BORD - r.width) > 1 or largeur(r) * k > a.width):
                 out |= regle(a, r, (a.width - BORD) / k)
     return out
 

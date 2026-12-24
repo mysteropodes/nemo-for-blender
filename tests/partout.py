@@ -128,7 +128,7 @@ def main():
     if os.path.isdir(os.path.join(ISO, "extensions", "user_default", "nemo_kit")):
         print("Attention : le kit déjà installé dans", ISO, "sert tel quel, pas le zip", flush=True)
     else:
-        for essai in range(3):                          # les machines Windows de GitHub plantent parfois au démarrage de Blender, avant toute installation
+        for _fois in range(3):                          # les machines Windows de GitHub plantent parfois au démarrage de Blender, avant toute installation
             c, s, _d = blender(["--offline-mode", "--command", "extension", "install-file", "-r", "user_default", "-e", os.path.abspath(A.zip)], env, os.path.join(OUT, "journaux", "_installation.txt"), 300)
             print("installation :", c, flush=True)
             if not (isinstance(c, int) and c > 0x80000000):
