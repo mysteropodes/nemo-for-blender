@@ -28,5 +28,5 @@ def menu():
     g = G("DOPESHEET_EDITOR", "WINDOW"); T.pick(bpy.context, []); R["n"] = sum(o.select_get() for o in S().objects); y = g.y + T.marker_band(g)[0] + 6; clic(g.x + 300, y, "RIGHTMOUSE")
 Q = [esc, *[q for i in range(9) for q in (op("add_layer", kind="RECT" if i % 2 else "ELLIPSE"), rien)], calques, rien,
      *[q for d in (0, 7, 18, 30, 44, 61, 90) for q in bande("compo", d)], menu, rien, lambda: ok("clic droit sur l'en-tête : aucune ligne cachée choisie", not any(o.select_get() for o in S().objects)), lambda: touche("ESC", "DOPESHEET_EDITOR"), rien,
-     op("mode2d", on=True), rien, rien, *[q for d in (0, 18, 44) for q in bande("anim2d", d)]]
+     op("mode2d", on=True), *[rien] * 12, *[q for d in (0, 18, 44) for q in bande("anim2d", d)]]
 deroule(Q, .12)

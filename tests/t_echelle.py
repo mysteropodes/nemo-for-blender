@@ -15,6 +15,11 @@ def etat(quand):
         K = sorted(a.type for a in W().screen.areas); ok(quand + " : mêmes zones, viewer large", K == R["zones"] and A("VIEW_3D").width > 700, (len(K), A("VIEW_3D").width))
         ok(quand + " : pas de bande vide à côté du volet", all(q[0] - q[1] < 62 for q in L), L)
     return f
+def trop_large():
+    """Une fenêtre Windows à 100 % : la largeur retenue tombe un point au-dessus de la place, et Blender cache le volet"""
+    from bl_ext.user_default.nemo_kit import largeurs
+    for a in cols():
+        r = next(r for r in a.regions if r.type == "UI"); largeurs.regle(a, r, a.width / P.system.ui_scale)
 def debut(): R["zones"] = sorted(a.type for a in W().screen.areas)
 def liste():
     c = bpy.types.VIEW3D_PT_tools_active
@@ -29,4 +34,4 @@ def barre():
     from bl_ext.user_default.nemo_kit import viewer
     ok("le minuteur de la barre ne rend rien", all(viewer._bar(a) is None for a in W().screen.areas))
 attends = [rien] * 4
-lance([debut, *attends, etat("à 1"), ech(1.25), *attends, etat("à 1,25"), shot("e125"), ech(1.6), *attends, etat("à 1,6"), shot("e160"), ech(1), *attends, quand(lambda: not any(panes.hidden(a) for a in cols()), 2, 20), etat("revenu à 1"), shot("e100"), outils, rien, rien, ailleurs, barre], .6)
+lance([debut, *attends, etat("à 1"), ech(1.25), *attends, etat("à 1,25"), shot("e125"), ech(1.6), *attends, etat("à 1,6"), shot("e160"), ech(1), *attends, quand(lambda: not any(panes.hidden(a) for a in cols()), 2, 20), etat("revenu à 1"), shot("e100"), trop_large, *attends, quand(lambda: not any(panes.hidden(a) for a in cols()), 2, 20), etat("un point trop large"), outils, rien, rien, ailleurs, barre], .6)

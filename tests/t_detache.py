@@ -43,6 +43,9 @@ def clic_ligne(nom):
 def sel(): return {o.name for o in W().view_layer.objects if o.select_get()}
 def cherche(): w, a, r = region("TIME"); i = next(i for i, c in enumerate(finder.CMDS) if c[2] == "nemo_kit.snap"); R["snap"] = viewer.canvas is not None; \
     exec("with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=r): finder.run(bpy.context, finder.CMDS[i])", {**globals(), **locals()})
+def veille(f=lambda d: [(q["id"], AR.feuilles(q["a"])) for q in d["fen"]]):
+    """Ce que voit la surveillance des fenêtres, pour comprendre un échec sur une machine lointaine"""
+    d = D._releve(); return {"fenêtres": [(w.width, w.height, F.titre(w), F.pane(w)) for w in bpy.context.window_manager.windows], "nos": list(F.nos()), "occupé": etapes.occupe(), "chez nous": D._chez_nous(), "même écran": D._vu["ecran"] == D._cle(F.main()), "taille": (D._vu["taille"], D._vu["neuve"], D._taille(F.main())), "noté": f(D._now), "relevé": d and f(d), "dit": list(panes._dits)}
 def croix(k):
     def f():
         with bpy.context.temp_override(window=F1(k)): bpy.ops.wm.window_close()
@@ -73,7 +76,7 @@ Q = [calme(), esc, lambda: [D.supprime(n) for n in list(D._saved)], *fin, debut,
      # deux fenêtres, puis la croix
      fais("pane", pane="TIME", do="FLOAT"), *fin, *att, v("les deux détachées : deux fenêtres, les volets restent", lambda: (len(F.nos()) == 2 and Zo("VIEW") is None and Zo("TIME") is None and tout(), (forme(), D._now["fen"]))), shot("sans_rien"), lambda: R.update(c={k: OS_.lieu(w, F.titre(w)) for k, w in F.nos().items()}), sauve, *fin, *fin, *fin,
      v("projet rouvert : les deux fenêtres, à leur place", lambda: ({k: OS_.lieu(w, F.titre(w)) for k, w in F.nos().items()} == R["c"] and len(bpy.context.window_manager.windows) == 3 and tout(), (R["c"], {k: OS_.lieu(w, F.titre(w)) for k, w in F.nos().items()}))),
-     croix("TIME"), *att, *att, *att, *att, *fin, v("la croix de la timeline : elle revient à sa place, en bas", lambda: (Zo("TIME") and tout() and len(F.nos()) == 1 and all(Zo("TIME").y <= a.y for a in W().screen.areas), forme())),
+     croix("TIME"), *att, *att, *att, *att, *fin, v("la croix de la timeline : elle revient à sa place, en bas", lambda: (Zo("TIME") and tout() and len(F.nos()) == 1 and all(Zo("TIME").y <= a.y for a in W().screen.areas), (forme(), veille()))),
      croix("VIEW"), *att, *att, *att, *att, *fin, v("la croix de la compo : tout est comme au début", lambda: (not F.nos() and pareil() and AR.forme(D._now["arbre"]) == AR.forme(D.fournies.garde(D._saved, "@standard")["arbre"]), forme())), v("et elle garde ses réglages", lambda: (vues()["VIEW"] == R["v"]["VIEW"], vues())), shot("fin"),
      # la compo dans la fenêtre de la timeline, et l'échange d'une fenêtre à l'autre
      fais("pane", pane="VIEW", do="FLOAT"), *fin, *att, tirer("VIEW", lambda: dans("TIME", .5, .5), photo="z_echange"), *fin, *att, v("la compo lâchée au milieu de la timeline : elles s'échangent", lambda: (Zo("VIEW") and F1("TIME") and tout(), (R["texte"], forme(), D._now["fen"]))),

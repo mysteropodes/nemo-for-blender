@@ -188,7 +188,7 @@ class AK_GGT_cage(bpy.types.GizmoGroup):
     def setup(self, context):
         for i in range(9):
             g = self.gizmos.new("AK_GT_cage")
-            g.part = i
+            g.part, g.use_tooltip = i, False          # pas de bulle sur l'image quand la souris s'y repose
             g.op = g.target_set_operator("nemo_kit.grow" if i < 8 else "nemo_kit.drag_layer")
             if i < 8:
                 g.op.part = i
@@ -242,6 +242,15 @@ def _stopped(*_a):
         bpy.app.timers.register(_moved, first_interval=.02)
 
 
+def upright(context):
+    """Un seul calque : son cadre tourne avec lui. Plusieurs : un cadre droit, celui que mesurent rect et ses poignées ; Blender l'aurait penché comme le calque actif"""
+    L = others(context)
+    if L:
+        slot, w = context.scene.transform_orientation_slots[0], "LOCAL" if len(L) == 1 else "GLOBAL"
+        if slot.type != w:
+            slot.type = w
+
+
 def sync():
     """Le cadre de Blender s'efface quand le nôtre est là"""
     _moved()
@@ -252,6 +261,7 @@ def sync():
                     g = next(r for r in a.regions if r.type == "WINDOW")
                     with bpy.context.temp_override(window=w, area=a, region=g):
                         on = not ours(bpy.context) and not anchor_vue.turning(bpy.context)
+                        upright(bpy.context)
                     if a.spaces.active.show_gizmo_tool != on:
                         a.spaces.active.show_gizmo_tool = on
     except (AttributeError, StopIteration, ReferenceError, RuntimeError):

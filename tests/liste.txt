@@ -1,6 +1,7 @@
 f graphe
 f graphe_cas
 f cadre
+f cadre_tourne
 f inter
 f gestes
 f chemin
@@ -203,7 +204,9 @@ f svg_ecran
 l t_texte_trace
 f texte_trace_ecran
 f tl_bords
-f tl_ecran
+f tl_ecran 1
+f tl_ecran 2
+f tl_ecran 3
 l t_tl_lot
 l t_tl_png
 f tl_vitesse
@@ -225,6 +228,7 @@ p t_sans_kit effets,rang,texte_source
 p t_sans_kit effets_08,reglage_08
 p t_sans_kit effets_09,decalage_09
 f defile_ecran
+l defile_bord
 f cles_numeros
 f tirer_anime
 l t_graphe2d

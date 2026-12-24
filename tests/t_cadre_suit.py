@@ -3,6 +3,7 @@ On compare la vue, au pixel près, à celle d'un calque qu'on vient de choisir �
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np
+from bpy_extras.view3d_utils import location_3d_to_region_2d
 from bl_ext.user_default.nemo_kit import cage, exprs, expr_commandes, multiparent as mp
 C, D, Q = bpy.context, {}, []; pas = lambda *F: Q.extend(F); att = (rien,) * 3
 def lay(k, n, x, y):
@@ -20,6 +21,10 @@ def cree():
 def pixels(n):
     shot(n)(); i = bpy.data.images.load(OUT + "/" + n + ".png", check_existing=False); w, h = i.size; a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); bpy.data.images.remove(i)
     g = G("VIEW_3D", "WINDOW"); return a.reshape(h, w, 4)[g.y + 40:g.y + g.height - 60, g.x + 60:g.x + g.width - 60, :3]
+def pres(n, a, r=42):
+    """Autour du calque choisi : le bord lissé d'un autre calque peut changer d'une image à l'autre, le cadre n'y est pour rien"""
+    q = location_3d_to_region_2d(G("VIEW_3D", "WINDOW"), A("VIEW_3D").spaces.active.region_3d, O(n).matrix_world.translation); x, y, r = round(q.x) - 60, round(q.y) - 40, round(T.px(r)); return a[max(0, y - r):y + r, max(0, x - r):x + r]
+def ecart(n, a, b): return int((np.abs(pres(n, a) - pres(n, b)).max(2) > .1).sum())
 def choisit(*n): return lambda: T.pick(C, [O(q) for q in n])
 def va(f): return lambda: S().frame_set(f)
 def cas(*n):
@@ -37,7 +42,8 @@ def compte(*_a): D["ecrit"] = D.get("ecrit", 0) + 1
 def temoin(): D["maj"] = []; bpy.app.handlers.depsgraph_update_post.append(compte); D["ecrit"] = 0; [S().frame_set(f) for f in range(1, 30)]
 def lue():
     f = S().frame_current; D["lu"] = pixels("lu"); ok("la lecture a avancé", f != 1, f)
-pas(va(1), choisit(), choisit("Fils"), *att, joue, rien, rien, rien, joue, *att, lue, choisit(), *att, choisit("Fils"), *att, lambda: ok("après la lecture, le cadre est sur le calque", int((np.abs(D["lu"] - pixels("lu_b")).max(2) > .1).sum()) < 12))
+pas(va(1), choisit(), choisit("Fils"), *att, joue, rien, rien, rien, joue, *att, lue, choisit(), *att, lambda: D.update(lu0=pixels("lu_0")), choisit("Fils"), *att, lambda: D.update(lu1=pixels("lu_b")),
+    lambda: ok("après la lecture, le cadre est sur le calque", ecart("Fils", D["lu"], D["lu1"]) < 12 and ecart("Fils", D["lu0"], D["lu1"]) > 100, (ecart("Fils", D["lu"], D["lu1"]), "pixels d'écart, le cadre en fait", ecart("Fils", D["lu0"], D["lu1"]))))
 pas(lambda: bpy.ops.wm.save_as_mainfile(filepath=OUT + "/suit.blend"), rien, temoin, *att, lambda: ok("suivre n'écrit rien dans le projet", D["ecrit"] == 0 and not bpy.data.is_dirty, (D["ecrit"], bpy.data.is_dirty)), lambda: bpy.app.handlers.depsgraph_update_post.remove(compte))
 def cout():
     for i in range(200): o = O("Fils").copy(); S().collection.objects.link(o)

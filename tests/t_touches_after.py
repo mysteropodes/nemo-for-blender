@@ -43,12 +43,12 @@ def ouvre(k, **m):
         for q in ("LEFT_ALT", "LEFT_SHIFT"): ev(*R["xy"], q, "RELEASE")
     return g
 long = [rien] * 14
-Q += [remet, *at, ouvre("RET"), *long, shot("renommer"), frappe("Z", "z"), *at, frappe("RET"), *at, frappe("RET"), *long, lambda: ok("Entrée : renomme le calque", "z" in [o.name for o in S().objects], [o.name for o in S().objects]),
+Q += [remet, *at, ouvre("RET"), *long, shot("renommer"), frappe("Z", "z"), *at, frappe("RET"), *long, lambda: ok("Entrée : renomme le calque", "z" in [o.name for o in S().objects], [o.name for o in S().objects]),
       lambda: S().frame_set(30), *at, ouvre("J", alt=True, shift=True), *long, shot("aller"), frappe("ONE", "1"), *at, frappe("TWO", "2"), *at, frappe("RET"), *at, frappe("RET"), *long, lambda: ok("Alt+Maj+J : va au temps tapé", f() == S().frame_start + 12 or f() == 12, f()), shot("apres")]
 cherche = lambda: A(DO).spaces.active.dopesheet.filter_text
 for ou, lieu in ((DO, "timeline"), ("VIEW_3D", "compo"), ("NLA_EDITOR", "un volet")):
     def cmdf(ou=ou):
         r = G(ou, "WINDOW"); R["xy"] = r.x + r.width / 2, r.y + 60; ev(R["xy"][0] - 5, R["xy"][1]); ev(*R["xy"]); ev(*R["xy"], "F", "PRESS", **CMD); ev(*R["xy"], "F", "RELEASE", **CMD)
         for q in ("OSKEY", "LEFT_CTRL"): ev(*R["xy"], q, "RELEASE")
-    Q += [cmdf, *at, *at, frappe("C", "c"), *at, frappe("RET"), *at, lambda lieu=lieu: ok(f"Cmd+F depuis {lieu} : on écrit dans la recherche", cherche() == "c", cherche()), shot("cherche"), lambda: ok("le volet Projet reste le même", all(not a.spaces.active.dopesheet.filter_text or a.spaces.active.dopesheet.filter_text == "§" for a in W().screen.areas if a.type == "NLA_EDITOR"), [a.spaces.active.dopesheet.filter_text for a in W().screen.areas if a.type == "NLA_EDITOR"]), lambda: setattr(A(DO).spaces.active.dopesheet, "filter_text", ""), *at]
+    Q += [cmdf, *at, *at, frappe("C", "c"), *at, frappe("RET"), *at, lambda lieu=lieu: ok(f"Cmd+F depuis {lieu} : on écrit dans la recherche", cherche() == "c", cherche()), shot("cherche"), lambda: ok("le volet Projet reste le même", all(not a.spaces.active.dopesheet.filter_text or a.spaces.active.dopesheet.filter_text[0] == "§" for a in W().screen.areas if a.type == "NLA_EDITOR"), [a.spaces.active.dopesheet.filter_text for a in W().screen.areas if a.type == "NLA_EDITOR"]), lambda: setattr(A(DO).spaces.active.dopesheet, "filter_text", ""), *at]
 deroule(Q, .07)

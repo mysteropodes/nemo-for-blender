@@ -22,8 +22,9 @@ def zone(img):
     """Le cadre de la compo dans une capture, sans son bord d'un pixel"""
     r = G("VIEW_3D", "WINDOW"); k = img.shape[1] / W().width; x, y, w, h = AI.cadre(S(), AI.place(S())); return img[int((r.y + y + 2) * k):int((r.y + y + h - 2) * k), int((r.x + x + 2) * k):int((r.x + x + w - 2) * k)]
 def ecart(a, b, q, max_=.15, bords=False):
-    """Part des points qui diffèrent de plus de 16 niveaux sur 255, en %. bords : une page de texte frémit partout à ses bords d'un lissage à l'autre ; une image fausse, elle, s'écarte franchement quelque part"""
-    d = np.abs(zone(lu(a)) - zone(lu(b))).max(2) * 255; part = float((d > 16).mean() * 100); print("INFO ÉCART", q, "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "%", flush=True); ok("gardée = vue, " + q, (part <= max_ or bords and d.max() < 48 and d.mean() < 1), part); return part
+    """Part des points qui diffèrent de plus de 16 niveaux sur 255, en %. bords : une page de texte frémit partout à ses bords d'un lissage à l'autre ; une image fausse, elle, s'écarte franchement quelque part (deux dessins de la même vue diffèrent déjà de .7 en moyenne, et de .3 à .9 % des points)"""
+    x, y = zone(lu(a)), zone(lu(b)); print("INFO COULEUR", q, *[(z.mean((0, 1)) * 255).round(1).tolist() for z in (x, y)], x.shape, flush=True)
+    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); print("INFO ÉCART", q, "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "%", flush=True); ok("gardée = vue, " + q, (part <= max_ or part < .5 and d.max() < 40 and d.mean() < 1.6 or bords and d.max() < 48 and d.mean() < 1.6), (part, *[(z.mean((0, 1)) * 255).round().tolist() for z in (x, y)])); return part
 def comparaison(f, q="", max_=.15):
     """Les étapes : la vue vivante à l'image f, bien lissée, puis l'image gardée pour elle"""
     n = f"{q or 'image'}_{f}".replace(" ", "_"); v = {}

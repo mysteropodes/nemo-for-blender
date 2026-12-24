@@ -82,4 +82,4 @@ deroule([esc, monde, rien, rien, rien, shot("tete"),
          *appuie(droite, 63), change("flou de mouvement", "flou", lambda: S().render.use_motion_blur),
          *deux(gauche, 473), lambda: ok("double-clic sur un bouton : rien ne s'agrandit", not W().screen.show_fullscreen and S().frame_current > 10, (W().screen.show_fullscreen, S().frame_current)),
          *tire_tete(droite, 83), lambda: ok("un bouton ne se tire pas", not R["tenu"], R["tenu"]),
-         en_haut, rien, rien, rien, rien, rien, shot("haut"), lambda: R.update(o=outil()), geste(lambda: presse(*forme())), rien, rien, lambda: ok("barre d'outils en haut : le bouton Main", outil() != R["o"], outil())])
+         en_haut, rien, rien, rien, rien, rien, shot("haut"), lambda: R.update(o=outil()), geste(lambda: presse(*forme())), rien, rien, lambda: ok("barre d'outils en haut : le bouton Main", outil() != R["o"], (outil(), R["o"], U(), G("VIEW_3D", "HEADER").width))])

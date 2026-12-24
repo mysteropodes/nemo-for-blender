@@ -2,7 +2,7 @@
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
-from bl_ext.user_default.nemo_kit import mattes, folder_time, tl_vue, units
+from bl_ext.user_default.nemo_kit import expr_commandes, mattes, folder_time, tl_vue, units
 N, B = 40, {}; F = list(range(0, N, 3)); PA = os.environ.get("PARTIE", ""); FUS = os.environ.get("FUSION") or PA.endswith("f"); O = lambda n: S().objects[n]
 def monte():
     AG.reglages().apercu = True; AG.REPOS = 1e9; compo(n=N); ajoute("GRADIENT", "Fond", color=(.1, .2, .5))
@@ -11,7 +11,7 @@ def monte():
     t = ajoute("TEXT", "Titre", y=-3, s=.6); source_text.key(t, 0, "Un"); source_text.key(t, 20, "Deux")
     c = ajoute("RECT", "Tard", color=(1, 1, 0), x=-6, y=-3, s=.2); plage(c, 25, 39)
     e = ajoute("STAR" if False else "ELLIPSE", "Enfant", color=(1, .2, .8), x=-3, y=3, s=.15); e.parent = a
-    x = ajoute("RECT", "Expr", color=(.3, .3, 1), x=6, y=-2, s=.15); exprs.put(x, units.ROT, "time*90")
+    x = ajoute("RECT", "Expr", color=(.3, .3, 1), x=6, y=-2, s=.15); expr_commandes.put(x, units.ROT, "time*90")
     d1 = ajoute("RECT", "D1", color=(.6, 1, .2), x=-6, y=2, s=.15); d2 = ajoute("ELLIPSE", "D2", color=(1, 1, 1), x=-5, y=2, s=.1); bouge(d2, "location", (0, (-5, 2, 0)), (39, (-3, 2, 0)))
     k = precomp.ctl(folders.new(bpy.context, [d1, d2])); k.name = "Dossier"
     m1 = ajoute("RECT", "Masqué", color=(1, .5, .5), x=0, y=3, s=.25); m2 = ajoute("ELLIPSE", "Cache", x=0, y=3, s=.15); mattes.give(bpy.context, m1, m2)
@@ -63,8 +63,8 @@ CAS = [cas("rien", lambda: None, (N, N)), cas("sélection", lambda: (O("Carré")
        cas("clé déplacée", cle_x, (0, N - 15)), cas("valeur d'une clé", cle_v, (0, N - 15)), cas("position d'un calque tard", lambda: O("Tard").location.__setitem__(1, -2), (25, 25)), cas("couleur", lambda: couleur(O("Tard")), (25, 25)),
        cas("matière remplacée", mat_neuve), cas("réglage d'effet", param, (0, 0)), cas("effet ajouté", lambda: effet(O("Tard"), "glow"), (25, 25)), cas("effet sur le premier", lambda: effet(O("Titre"), "blur"), (0, 0)),
        cas("entrée avancée", lambda: plage(O("Tard"), 20, 39), (35, 35)), cas("œil", lambda: setattr(O("Rond"), "ak_visible", False), (0, 0)), cas("œil rendu", lambda: setattr(O("Rond"), "ak_visible", True), (N, N)),
-       cas("texte", lambda: source_text.key(O("Titre"), 20, "Trois"), (0, 20)), cas("police", lambda: setattr(O("Titre").data, "size", O("Titre").data.size * 1.4), (0, 0)), cas("expression", lambda: exprs.put(O("Expr"), units.ROT, "time*200"), (0, 1)),
-       cas("expression du temps", lambda: exprs.put(O("Expr"), "location", "[thisComp.width/2+200*Math.sin(time*3), 700]"), (0, 1)), cas("parent", lambda: setattr(O("Enfant"), "parent", None), (0, 0)), cas("dossier déplacé", lambda: O("Dossier").location.__setitem__(1, .6), (0, 0)),
+       cas("texte", lambda: source_text.key(O("Titre"), 20, "Trois"), (0, 20)), cas("police", lambda: setattr(O("Titre").data, "size", O("Titre").data.size * 1.4), (0, 0)), cas("expression", lambda: expr_commandes.put(O("Expr"), units.ROT, "time*200"), (0, 1)),
+       cas("expression du temps", lambda: expr_commandes.put(O("Expr"), "location", "[thisComp.width/2+200*Math.sin(time*3), 700]"), (0, 1)), cas("parent", lambda: setattr(O("Enfant"), "parent", None), (0, 0)), cas("dossier déplacé", lambda: O("Dossier").location.__setitem__(1, .6), (0, 0)),
        cas("dossier remappé", lambda: folder_time.on(O("Dossier"), S(), [(0, 0), (39, 10)]), (0, 1)), cas("cache déplacé", lambda: O("Cache").location.__setitem__(0, .7), (0, 0)), cas("sommet", sommet, (0, 0)), cas("modificateur", modif, (0, 0)), cas("contrainte", contrainte),
        cas("ce que lit la contrainte", tourne, (0, 0)), cas("fond", lambda: S().__setitem__("ak_essai", 1), (N, N)), cas("caméra", cam, (0, 0)), cas("caméra animée", cam_anim, (0, 1)), cas("mode de fusion", lambda: setattr(O("Tard").active_material, "ak_mode", "MULTIPLY"))]
 def pousse(m): return lambda: bpy.ops.ed.undo_push(message=m)

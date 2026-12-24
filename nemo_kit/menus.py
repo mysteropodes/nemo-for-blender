@@ -347,7 +347,7 @@ class AK_MT_help(bpy.types.Menu):
         l.operator("nemo_kit.docs", text="Aide en ligne", icon="HELP")
         l.operator("nemo_kit.find", text="Rechercher une commande…", icon="VIEWZOOM")
         cmd(l, "nemo_kit.help_keys", "Raccourcis de la timeline", tl=True)
-        l.menu("AK_MT_parcours", icon="HELP")
+        l.menu("AK_MT_parcours", icon="BOOKMARKS")
         l.separator()
         l.operator("nemo_kit.feedback", text="Donner un avis…", icon="COMMUNITY")
         l.operator("nemo_kit.record", text="Enregistrer mes actions", icon="RADIOBUT_ON", depress=actions.S["on"])

@@ -386,6 +386,7 @@ def bake(o, p):
     _open.append((*k, f0, n))
     S = shape(o, p)
     try:
+        engine().limit(min(6, 1.5 + n * .002))          # une longue compo sur un ordinateur lent : il lui faut plus de temps, ce n'est pas une boucle sans fin
         q = json.loads(engine().call("__bake", r["t"], o.name, "ROT" if p == ROT else "OPA" if p == OPA else "TEXT" if p == TEXT else p, "text" if p == TEXT else len(S) if S else 0, 0, 1 / fps, n, seed, 1 / fps))
     except js.Error as e:
         q = {"err": str(e), "line": e.line}

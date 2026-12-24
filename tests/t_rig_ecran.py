@@ -22,6 +22,7 @@ def un(x, y): a, b = px(0, 0), px(x, y); return b[0] - a[0], b[1] - a[1]
 g = lambda p, d, **m: geste(lambda: tire(*px(*(p() if callable(p) else p)), *un(*d), **m))
 cl = lambda p, **m: geste(lambda: (lambda q: [lambda: ev(q[0] - 5, q[1]), lambda: ev(*q, **m), lambda: ev(*q, "LEFTMOUSE", "PRESS", **m), lambda: ev(*q, "LEFTMOUSE", "RELEASE", **m), rien])(px(*(p() if callable(p) else p))))
 P = lambda i: (lambda: tuple(loc()[i]))
+def survole(): r = G("VIEW_3D", "WINDOW"); ev(r.x + r.width // 2 - 6, r.y + r.height // 2); ev(r.x + r.width // 2, r.y + r.height // 2)
 def garde(): B["a"] = loc()
 def dd(): return np.round(loc() - B["a"], 1).tolist()
 nk = lambda c: sum(len(fc.keyframe_points) for fc in T.curves_of(c) if fc.data_path == "location" and fc.array_index == 0)
@@ -40,7 +41,7 @@ Q = [esc, debut, rien, rien, rien, mode("PIN"), cl((-280, 0)), cl((-100, 0)), cl
      garde, cl(P(3), alt=True), rien, lambda: ok("Alt : plie dans l'autre sens", np.abs(dd()[2]).max() > 2 and np.abs(dd()[3]).max() < .5, dd()), shot("bras2"),
      mode("MOVE"), cl(P(3)), rien, geste(lambda: (lambda p: tire(*px(*p), 90, 0, oskey=True))(rig.bent(O("Bras"), np.array([(0, 30.)]))[0][0])), rien, lambda: ok("Cmd : influence d'un point", rig.hand(O("Bras")).get(4, {}).get("4", 0) > .3, rig.hand(O("Bras"))), lambda: ev(900, 700, oskey=True), shot("poids"), lambda: ev(910, 700),
      mode("MAGNET"), lambda: B.update(v=np.array([p.co[:2] for p in O("Bras").data.splines[0].bezier_points])), rien, g(lambda: tuple(rig.bent(O("Bras"), np.array([(0, -30.)]))[0][0]), (0, -50)), rien, lambda: ok("aimant : le tracé bouge", np.abs(np.array([p.co[:2] for p in O("Bras").data.splines[0].bezier_points]) - B["v"]).max() > .2, np.round(np.abs(np.array([p.co[:2] for p in O("Bras").data.splines[0].bezier_points]) - B["v"]).max(), 2)), shot("aimant"),
-     mode("PIN"), lambda: touche("RET"), rien, cl((-150, 160)), rien, lambda: ok("Entrée : nouvelle chaîne", rig.chains(L())[-1] == 2, rig.chains(L())), lambda: touche("DEL"), rien, rien, lambda: ok("Suppr enlève le pin", len(L()) == 4, len(L())),
+     mode("PIN"), rien, survole, rien, lambda: touche("RET"), rien, rien, cl((-150, 160)), rien, lambda: ok("Entrée : nouvelle chaîne", rig.chains(L())[-1] == 2, rig.chains(L())), survole, rien, lambda: touche("DEL"), rien, rien, lambda: ok("Suppr enlève le pin", len(L()) == 4, len(L())),
      lambda: (setattr(O("Bras").ak_rig, "amount", 100), setattr(O("Bras").ak_rig, "gravity", 50)), rien, rien, rien, rien, rien, rien, rien, lambda: ok("le ressort se calcule tout seul", bool(O("Bras").get("ak_rig_sim")) and np.abs(rig.shift(O("Bras"), L(), 30)).max() > 1, np.abs(rig.shift(O("Bras"), L(), 30)).max()), lambda: S().frame_set(30), rien, shot("ressort"),
      outil := (lambda: [bpy.ops.nemo_kit.tool(tool="SELECT") for _ in [0] if [vue().__enter__()]]), rien, shot("fin")]
 deroule(Q, .12)

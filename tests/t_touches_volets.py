@@ -1,10 +1,10 @@
 """La souris sur Projet, Propriétés ou Kease : les raccourcis d'After agissent sur la compo et la timeline. Dans un champ, on écrit ; dans un autre espace de Blender, rien ne change"""
-import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+import importlib.util, os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import tools, touches_volets, units
 at, CMD, R = [rien] * 3, {"oskey": True} if sys.platform == "darwin" else {"ctrl": True}, {}
 def volets():
-    L = sorted((a for a in W().screen.areas if a.type == "NLA_EDITOR"), key=lambda a: a.x); return {"Projet": L[0], "Propriétés": L[-1], "Kease": A("NODE_EDITOR")}
+    L = sorted((a for a in W().screen.areas if a.type == "NLA_EDITOR"), key=lambda a: a.x); return {"Projet": L[0], "Propriétés": L[-1], "Kease": next((a for a in W().screen.areas if a.type == "NODE_EDITOR"), None)}
 def sur(nom, k, bas=60, **m):
     """La touche, souris dans le vide du volet"""
     def f():
@@ -22,7 +22,7 @@ def outil():
     with vue(): return tools.current(bpy.context)
 n = lambda: len([o for o in S().objects if o.get("ak_calque")])
 Q = [esc, debut, *at]
-for nom in ("Projet", "Propriétés", "Kease"):
+for nom in ("Projet", "Propriétés", *(["Kease"] if importlib.util.find_spec("bl_ext.user_default.kease") else [])):
     v = lambda t, c, i=lambda: "", nom=nom: lambda: ok(f"{nom} : {t}", c(), i())
     Q += [lambda: (S().frame_set(30), T.pick(bpy.context, [O("A")])), rien, sur(nom, "K"), *at, v("K va à la clé suivante", lambda: S().frame_current == 50, lambda: S().frame_current), sur(nom, "J"), *at, v("J à la précédente", lambda: S().frame_current == 10, lambda: S().frame_current), lambda: T.hide_all(bpy.context) if hasattr(T, "hide_all") else O("A").__setitem__("ak_vu", ""), rien,
           sur(nom, "P"), *at, v("P montre la position", lambda: "location" in T.shown(O("A")), lambda: T.shown(O("A"))), sur(nom, "P"), *at, sur(nom, "W"), *at, v("W : l'outil Rotation", lambda: outil() == "ROTATE", outil), sur(nom, "V"), *at, v("V : l'outil Sélection", lambda: outil() == "SELECT", outil),

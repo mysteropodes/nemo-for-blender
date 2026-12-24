@@ -31,7 +31,7 @@ def monte4():
     print("INFO calques", [(o.name, o.type, "ak_n" in o) for o in S().objects], flush=True); recadre()
 def disque(): image_(OUT + "/fixe.png", np.full((64, 64, 3), (20, 240, 40))); [i.reload() for i in bpy.data.images if "fixe" in i.filepath]
 def dans_logo(f):
-    def g(): C["ici"] = S().name; W().scene = bpy.data.scenes["Logo"]; f()
+    def g(): C["ici"], C["cles"] = S().name, set((AC._carte.get("cles") or {}).values()); W().scene = bpy.data.scenes["Logo"]; f()
     return g
 def retour(): W().scene = bpy.data.scenes["Hote"]
 def rouge(): couleur(bpy.data.objects["Logo carré"])
@@ -57,7 +57,8 @@ def cam2():
 CAS3 = [cas("vidéo déplacée", lambda: setattr(O("Vidéo").location, "y", 1), (0, 0)), cas("vidéo remappée", remappe), cas("image du disque", disque), cas("pixels peints", disque2), cas("relecture demandée", relit, (0, 0)), cas("solo", solo(True), (0, 0)), cas("solo rendu", solo(False), (N, N)), cas("ordre", ordre), cas("clé d'effet", cle_effet, (10, 12)), cas("tracé animé", lambda: (S().frame_set(30), sommet(), trace.key(O("Rond"), 30))),
         cas("après le tracé", lambda: S().frame_set(0), (N, N)), cas("une autre caméra", cam2)]
 def logo1():
-    ok("rien de gardé pour la mauvaise compo", AC.probable(S()) is None or S().name == "Hote", S().name)
+    """Logo a peut-être déjà sa propre carte : ce qui compte, c'est qu'aucune image de Hote n'y serve"""
+    L = set((AC.probable(S()) or {}).values()); ok("rien de gardé pour la mauvaise compo", S().name == "Logo" and C["cles"] and not L & C["cles"] and not AG.pretes(S()), (S().name, len(C["cles"]), len(L), len(L & C["cles"]), len(AG.pretes(S()))))
 POSE = [dans_logo(rouge), *[rien] * 6, logo1, retour, *[rien] * 8, *cas("compo posée recolorée", lambda: None), dans_logo(lambda: bpy.data.objects["Logo carré"].location.__setitem__(1, .5)), *[rien] * 6, retour, *[rien] * 8, *cas("compo posée déplacée", lambda: None)]
 COMPARE = [*comparaison(0, "video"), dit("comparée"), *comparaison(21, "video"), dit("fin")]      # l'image gardée contre la vue finie : sans carte graphique, t_apercu le fait
 lance([monte3, *[rien] * 5, monte4, *[rien] * 8, pret, *[e for c in CAS3 for e in c], *POSE, lambda: bpy.app.handlers.depsgraph_update_post.append(esp), dit("avant"), lambda: S().frame_set(12), *[rien] * 4, dit("image 12"), lambda: S().frame_set(0), *[rien] * 4, dit("image 0"), *(COMPARE if not logiciel() else [])], .12)

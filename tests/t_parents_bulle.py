@@ -57,7 +57,7 @@ def serree():
 def lire():
     with vue(): bpy.ops.screen.animation_play()
 def glisse(): x, y = icone("Tasse"); ev(x, y, "LEFTMOUSE", "PRESS"); ev(x - 40, y - 30)
-Q = [scene, rien, rien, rien, contenu, sur("Tasse"), rien, lambda: ok("rien avant le délai", not B.opened), quand(ouverte, max=25), rien, lambda: ok("la bulle s'ouvre", ouverte()), etat, shot("bulle"),
+Q = [scene, rien, rien, rien, contenu, sur("Tasse"), rien, lambda: vite("rien avant le délai", not B.opened), quand(ouverte, max=25), rien, lambda: ok("la bulle s'ouvre", ouverte()), etat, shot("bulle"),
      lambda: ev(*dans(1)), rien, lambda: ok("on entre dans la bulle : elle reste, le nom s'éclaire", ouverte() and B.opened.over == 1, B.opened), shot("bulle_nom"), lambda: clic(*dans(1)), rien, rien, lambda: ok("un clic sur un nom choisit ce calque", bpy.context.view_layer.objects.active == O("Main gauche") and O("Main gauche").select_get() and not O("Fond").select_get() and not B.opened, bpy.context.view_layer.objects.active), shot("choisi"),
      *ouvre("Tasse"), *([lambda: ok("en grand, la place manque : la chaîne part, les deux parents restent", [q[0] for q in B.opened.spots] == [O("Table"), O("Main gauche")], B.opened.spots)] if UI else
      [lambda: ev(*dans(2)), rien, lambda: clic(*dans(2)), rien, rien, lambda: ok("… et un nom de la chaîne aussi", bpy.context.view_layer.objects.active == O("Bras"), bpy.context.view_layer.objects.active)]),

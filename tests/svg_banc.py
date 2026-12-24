@@ -41,5 +41,5 @@ def compare(nom, moyen=.6, gros=.0005, **q):
         if a.shape != b.shape: ok(nom + " : superposé", False, (a.shape, b.shape)); return t, e
         brut = float(np.abs(a - b).mean()); d = np.maximum(loin(a, b), loin(b, a)); m, g = float(d.mean()), float((d > 24).mean())
         pixels.png(os.path.join(D, nom + "_ecart.png"), np.dstack([np.clip(d * 4, 0, 255)] * 3).astype(np.uint8))
-        ok(nom + " : superposé", m <= moyen and g <= gros, f"écart {m:.3f}/255, pixels faux {100 * g:.3f} %, pire {d.max():.0f} ; brut, bords compris {brut:.2f}")
+        ok(nom + " : superposé", m <= moyen and g <= gros, f"écart {m:.3f}/255, pixels faux {100 * g:.3f} %, pire {d.max():.0f} ; brut, bords compris {brut:.2f} ; couleur moyenne {a.mean((0, 1)).round()} et {b.mean((0, 1)).round()}")
     return t, e

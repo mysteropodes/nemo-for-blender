@@ -45,7 +45,7 @@ def choisi(n, nom): return lambda: ok(n, bpy.context.view_layer.objects.active =
 DEUX = [("Titre", "Luminance", "inversé"), ("Photo", "Alpha", "")]
 Q = [scene, rien, rien, rien,
      lambda: ok("les lectures : qui se sert de Forme", [CL.title(o) for o, _q in CL.users(bpy.context, O("Forme"))] == ["Titre", "Photo", "Range"], CL.users(bpy.context, O("Forme"))),
-     sur(badge, "Forme"), rien, lambda: ok("le badge s'éclaire, la bulle attend", V.spot and V.spot[0] == "MASK" and not B.opened, V.spot), shot("badge"), quand(ouverte, max=25), rien,
+     sur(badge, "Forme"), rien, lambda: (ok("le badge s'éclaire", V.spot and V.spot[0] == "MASK", V.spot), vite("la bulle attend", not B.opened)), shot("badge"), quand(ouverte, max=25), rien,
      dit("plusieurs usages : nom, alpha ou luminance, inversé", "Sert de cache à", DEUX + [("Range", "Alpha", "")]), place, shot("bulle"),
      lambda: ev(*dans(1)), rien, lambda: ok("on entre dans la bulle, le nom s'éclaire", ouverte() and B.opened.over == 1), lambda: clic(*dans(1)), rien, rien, choisi("un clic choisit ce calque", "Photo"),
      *ouvre(badge, "Forme"), lambda: ok("le calque du dossier fermé n'est pas dans la liste", rangee("Range") is None and not X["c"].ak_ouvert), lambda: clic(*dans(2)), rien, rien, choisi("… et celui d'un dossier fermé : le dossier s'ouvre, sa ligne se voit", "Range"), shot("dossier_ouvert"),

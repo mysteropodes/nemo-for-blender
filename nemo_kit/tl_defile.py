@@ -46,6 +46,23 @@ def _rate(context, y):
     return speed(*_ends(context), y, T().px)
 
 
+def awake(op, y, rate, u):
+    """Un geste commencé tout près du bord ne défile pas tant que la souris n'a pas quitté la bande, ou avancé vers le bord : sinon la liste filait dès l'appui"""
+    if not getattr(op, "sleep", None):
+        op.sleep = [y, rate]
+    y0, r0 = op.sleep
+    if r0 and (rate * r0 <= 0 or (y0 - y) * r0 > u(4) * abs(r0)):
+        op.sleep[1] = 0
+    return not op.sleep[1]
+
+
+def _pull(op, context, event):
+    """La vitesse de défilement que demande ce geste, 0 s'il dort encore"""
+    y = event.mouse_region_y
+    v = _rate(context, y)
+    return v if awake(op, y, v, T().px) else 0
+
+
 def _roll(context, d):
     """Défile de d pixels → ce dont les lignes ont bougé pour de vrai"""
     sc, t = context.scene, T()
@@ -80,7 +97,7 @@ def rolling(live):
                 if not clock:
                     return {"RUNNING_MODAL"}
                 now = time.perf_counter()
-                self.rest += _rate(context, event.mouse_region_y) * min(.1, now - self.tick) if going else 0
+                self.rest += _pull(self, context, event) * min(.1, now - self.tick) if going else 0
                 self.tick, n = now, int(self.rest)
                 self.rest -= n
                 d = _roll(context, n) if n else 0
@@ -89,7 +106,7 @@ def rolling(live):
                 self.rolled(d)
                 event = _Move(event)
             out = modal(self, context, event)
-            _clock(self, context, out == {"RUNNING_MODAL"} and live(self, event) and _rate(context, event.mouse_region_y) != 0)
+            _clock(self, context, out == {"RUNNING_MODAL"} and live(self, event) and _pull(self, context, event) != 0)
             return out
         run.__doc__ = modal.__doc__
         return run

@@ -206,7 +206,9 @@ class AK_GGT_fx_point(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_fx_point").target_set_operator("nemo_kit.fx_point")
+        g = self.gizmos.new("AK_GT_fx_point")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.fx_point")
 
 
 def _draw():

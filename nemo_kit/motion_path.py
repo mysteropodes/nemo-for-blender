@@ -229,7 +229,9 @@ class AK_GGT_path(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_path").target_set_operator("nemo_kit.path")
+        g = self.gizmos.new("AK_GT_path")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.path")
 
 
 def _draw():

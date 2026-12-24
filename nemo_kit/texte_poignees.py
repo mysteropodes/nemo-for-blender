@@ -150,7 +150,7 @@ class AK_GGT_text_box(bpy.types.GizmoGroup):
     def setup(self, context):
         for i in range(8):
             g = self.gizmos.new("AK_GT_text_box")
-            g.part = i
+            g.part, g.use_tooltip = i, False
             g.target_set_operator("nemo_kit.text_box").part = i
 
 

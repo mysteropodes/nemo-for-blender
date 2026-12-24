@@ -6,6 +6,7 @@ from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as l2d
 from bl_ext.user_default.nemo_kit import canvas, footage, outils_clic, texte_cadre, viewer
 R, at = {}, [rien] * 2
+bpy.context.preferences.inputs.mouse_double_click_time = 1000                     # une machine sans carte graphique met plus d'un tiers de seconde entre deux clics
 act = lambda: bpy.context.view_layer.objects.active
 def ecr(x, y): r = G("VIEW_3D", "WINDOW"); p = l2d(r, r.data, Vector(((x - 960) / 100, (540 - y) / 100, 0))); return r.x + p.x, r.y + p.y
 def outil(k):

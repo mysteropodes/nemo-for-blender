@@ -358,7 +358,9 @@ class AK_GGT_track(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_track").target_set_operator("nemo_kit.track_point")
+        g = self.gizmos.new("AK_GT_track")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.track_point")
 
 
 def _draw():

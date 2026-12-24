@@ -203,7 +203,9 @@ class AK_GGT_guide(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_guide").target_set_operator("nemo_kit.guide")
+        g = self.gizmos.new("AK_GT_guide")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.guide")
 
 
 def step(scale):

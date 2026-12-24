@@ -9,6 +9,18 @@ from . import reperes
 
 KEY, NODE = "ak_decale", "AK_fx_cache_moment"
 COUNTS = (8, 16, 24)
+EEVEE = 12                                              # les images que Blender garde pour lui dans une matière
+
+
+def moments(o, i, nt):
+    """Combien de moments lire : ce que dit Finesse, sans dépasser ce que la carte graphique peut lire à la fois (32 images sous OpenGL, 64 sur Mac). Au-delà, la matière sortirait rose"""
+    n = COUNTS[int(o.get(prop(i, "paliers"), 1))]
+    try:
+        import gpu
+        most = gpu.capabilities.max_textures_frag_get()
+    except (SystemError, RuntimeError):                 # sans fenêtre, Blender ne le sait pas toujours
+        return n
+    return max(2, min(n, most - EEVEE - len({x.image for x in nt.nodes if x.type == "TEX_IMAGE" and x.image})))
 
 
 def twin(img, k):
@@ -56,8 +68,8 @@ def shader(net, node, i, o):
     from .fx_noeuds import attr, chained, lookup
     if not able(o):
         return
-    nt, count = net.tree, COUNTS[int(o.get(prop(i, "paliers"), 1))]
     f = level(net, o, i).least(0).most(1)
+    nt, count = net.tree, moments(o, i, net.tree)
     f = (f + (1 - f * 2) * N(net, attr(net, prop(i, "inverse"))).over(.5)) * (count - 1)
     at, color, alpha = lookup(net, node), [N(net, 0.0)] * 3, N(net, 0.0)
     for j in range(count):

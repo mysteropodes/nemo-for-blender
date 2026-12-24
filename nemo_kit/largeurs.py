@@ -50,7 +50,7 @@ def suit():
         for a in w.screen.areas:
             r = next((r for r in a.regions if r.type == VOLETS.get(a.type)), None)
             sp = a.spaces.active
-            if r and sp.show_region_ui and not sp.show_region_header and a.width > 40 and abs(a.width - BORD - r.width) > 1:
+            if r and sp.show_region_ui and not sp.show_region_header and a.width > 40 and not 0 <= a.width - BORD - r.width <= 1:      # un point de trop, et Blender cache le volet entier
                 out |= regle(a, r, (a.width - BORD) / k)
     return out
 

@@ -214,7 +214,9 @@ class AK_GGT_poses(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_poses").target_set_operator("nemo_kit.poses_drag")
+        g = self.gizmos.new("AK_GT_poses")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.poses_drag")
 
 
 def _draw():
