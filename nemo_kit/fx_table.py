@@ -206,6 +206,7 @@ GEO = ("boite", "forme", "rope", "tile", "boole", "corner", "pucker", "zigzag", 
 GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration"}                    # effets qui passent sur l'image entière d'un bloc
 TINT = {"fill", "hue", "bright", "tint", "invert", "levels", "curves", "expo", "seuil", "postcol", "tri", "bw", "vib", "swap", "photo", "balance"}      # sur une compo filmée (filmed.py) : couleurs, que le compositeur refait au rendu
 HOLES = {"wipe", "radial", "gwipe", "iris", "blocks"}   # et découpes, que porte la feuille elle-même
+WIDE = 60                                               # contrôles d'un calque Rive : un fichier peut en avoir bien plus de douze
 SLOTS, FIELDS = 12, max(len(t.PARAMS) for t in (fx_grains_table, boite_table))                                  # effets par calque, réglages par effet
 GRID = 5                                                # une matrice plus grande se lit en texte seulement
 editing = [None, 0]                                     # (calque, numéro) de la liste dont le volet montre les éléments

@@ -110,9 +110,9 @@ def declare(o, i, q):
         ui.update(description=q[1], **{k: type(o[name])(v) for k, v in (("min", q[4]), ("max", q[5])) if v is not None})
 
 
-def add(context, o, kind):
+def add(context, o, kind, most=SLOTS):
     st = stack(o)
-    i = next((n for n in range(1, SLOTS + 1) if n not in {s[0] for s in st}), None)
+    i = next((n for n in range(1, most + 1) if n not in {s[0] for s in st}), None)
     if i is None:
         return None
     for q in FX[kind][3]:

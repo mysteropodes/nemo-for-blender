@@ -9,6 +9,7 @@ from .fx_pile import path, stack
 from .fx_unites import FAMILY, SLIDERS, field, name
 from .reperes import T, in_comp
 
+ailleurs = []                                           # fonctions : les contrôles d'un calque qui se montrent autrement qu'en cartes (calque Rive)
 NAME = .44                                              # part du nom sur la ligne ; le reste est au champ
 
 

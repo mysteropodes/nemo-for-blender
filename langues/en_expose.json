@@ -60,5 +60,6 @@
 "Exposer aussi dans cette compo": "Expose in this comp too",
 "Nom, groupe, limites…": "Name, group, limits…",
 "Exposer un réglage de plus": "Expose one more setting",
-"Pour tout autre réglage : clic droit dessus": "For any other setting: right-click it"
+"Pour tout autre réglage : clic droit dessus": "For any other setting: right-click it",
+"Un calque Rive calcule ses images une fois pour tous les exemplaires : dupliquer plutôt la compo": "A Rive layer renders its pictures once for every instance: duplicate the comp instead"
 }

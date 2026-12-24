@@ -4,7 +4,7 @@ Ce qu'en fait chaque exemplaire est dans expose_habit.py."""
 import math
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
-from . import aplats, expr_notes, fx_noeuds, fx_pile, fx_table, fx_unites, liens_lus, parents_lus, source_text, temps_lecture, traj_cles
+from . import aplats, expr_notes, fx_noeuds, fx_pile, fx_table, fx_unites, liens_lus, parents_lus, rive_options, source_text, temps_lecture, traj_cles
 from .comp import PX
 from .comp_lien import source
 from .comp_lu import comp_of
@@ -305,6 +305,8 @@ def shape(o, p, ci=None):
 def why_not(o, p):
     """Pourquoi ce réglage ne s'expose pas, ou une phrase vide"""
     s = fx_pile.spec(o, p)
+    if s and rive_options.CLE in o:
+        return "Un calque Rive calcule ses images une fois pour tous les exemplaires : dupliquer plutôt la compo"
     if s and (s[2][2] in fx_table.FREE or (s[1], s[2][0]) in fx_table.STILL):
         return "Ce réglage reconstruit l'effet : il reste le même sur tous les exemplaires"
     if p == TXT and expr_notes.rec(o, expr_notes.TEXT) or p not in (COL, TXT, IMG) and (expr_notes.on(o, p) or liens_lus.drivers(o, p)):

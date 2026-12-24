@@ -298,3 +298,7 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `expose_variantes.py` | Named variants: a language, a colour, a client. |
 | `expose_ops.py` | The commands and the right-click entry. |
 | `expose_ui.py` | The “Exposed settings” panel. |
+| `rive_options.py` | How a Rive layer plays: size, fit and alignment, background, loop, ViewModel instance, mouse. What is not set means “as in the file”, and an older layer keeps its images. |
+| `rive_vignettes.py` | The artboards of a `.riv` as thumbnails, on import and from the panel. |
+| `rive_calque.py`, `rive_volet.py` | The Rive layer and its panel: every input and ViewModel value is a control with keyframes, one line each, in groups. |
+| `rive_moteur.py`, `rive_atelier.py` | Calls the player library (`moteur_rive/`, C++, built by the `systemes.yml` workflow for Mac, Linux and Windows) and computes the images in the background. `tests/lecteur_seul.py` tries it without Blender. |

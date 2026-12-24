@@ -11,6 +11,7 @@ f pastilles_ecran 2
 f caractere_ecran
 l t_noms_texte
 l t_rive_lecteur
+l t_rive_options
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
