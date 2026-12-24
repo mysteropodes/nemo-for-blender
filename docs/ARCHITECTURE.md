@@ -305,3 +305,4 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `brosse_motifs.py` | The kit's own brush textures, computed: papers, chalk, bristles, chevrons, rope, chain… |
 | `brosse_texture.py` | An image on the strokes of a drawing, repeated, stretched or stamped. The image is packed in the project and a second node group shows it; a drawing without texture keeps the display it had. |
 | `brosses_images.py` | The “Texture” page of the brush workshop. |
+| `lecture_media.py` | “Frame Rate and Loop”: the rate of a video or an image sequence, and how many times it plays in a row. The reading itself stays in `temps_video.py`. |

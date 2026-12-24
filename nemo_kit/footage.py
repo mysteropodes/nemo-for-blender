@@ -130,7 +130,7 @@ def swap(o, path, scene):
         n = image_node(src)
         n.image_user.driver_remove("frame_offset")
         n.image = img
-        for k in ("ak_start", "ak_first", "ak_n", "ak_fps", "ak_stretch", "ak_remap", "ak_son", "ak_sid"):
+        for k in ("ak_start", "ak_first", "ak_n", "ak_fps", temps_video.TOURS, temps_video.DU_FICHIER, "ak_stretch", "ak_remap", "ak_son", "ak_sid"):
             if k in src:
                 del src[k]
         if src.type == "MESH" and w0 and h0 and (w, h) != (w0, h0):

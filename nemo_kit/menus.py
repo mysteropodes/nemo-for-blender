@@ -131,6 +131,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         cmd(l, "nemo_kit.layer_rename", "Renommer…", tl=True)
         l.operator("nemo_kit.solid", text="Réglages de solide…")
         l.operator("nemo_kit.replace", text="Remplacer le média…")
+        l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
         l.operator("nemo_kit.reload")
         vecto_ops.in_menu(l, "NONE")
         l.menu("AK_MT_mode")

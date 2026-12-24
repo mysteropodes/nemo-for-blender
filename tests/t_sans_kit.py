@@ -133,6 +133,10 @@ def compo_exposee():      # réglages exposés : un texte, une couleur et une pl
     for f, c, y in ((1, (1, 0, 0, 1), 20.0), (30, (0, .3, 1, 1), 120.0)): q["ak_rg2"] = c; q["ak_rg3"] = y; q.keyframe_insert('["ak_rg2"]', frame=f); q.keyframe_insert('["ak_rg3"]', frame=f)
     cl.settle(A); print("HABITS", [len(eh.worn(m)["e"]) for m in cl.every(cl.scan(A, q)) if eh.worn(m)])
 @essai
+def media_repete():       # une suite d'images à une autre cadence, lue trois fois
+    s0 = OUT + "/src/seq/"; sc.frame_set(1); bpy.ops.nemo_kit.import_footage(directory=s0, files=[{"name": "s_%04d.png" % i} for i in range(10, 20)], sequence=True)
+    bpy.ops.nemo_kit.lecture_media(cadence=20.0, tours=3); print("LU", C.object.ak_sortie)
+@essai
 def brosses_textures():   # une matière, un motif et des tampons : l'image est dans le projet, les nœuds sont ceux de Blender
     import types, numpy as np
     from bl_ext.user_default.nemo_kit import anim2d, bucket, paint, brosses as br, brosse_trait as bt, traits_pose as tp

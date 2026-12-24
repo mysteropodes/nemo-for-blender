@@ -90,7 +90,7 @@ def _heard(scene):
 
 def steady(o, scene, a, b):
     """Image où commence le son, tant que la vidéo passe à sa vraie vitesse. None quand elle est ralentie, accélérée, retournée ou figée"""
-    if abs(o.get("ak_stretch", 100) - 100) > .01:
+    if abs(o.get("ak_stretch", 100) - 100) > .01 or abs(o.get("ak_fps0", o.get("ak_fps", 0)) - o.get("ak_fps", 0)) > .01:
         return None
     if "ak_remap" not in o:
         return round(o["ak_start"])

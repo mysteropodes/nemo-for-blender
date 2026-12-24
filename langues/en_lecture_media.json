@@ -1,0 +1,11 @@
+{
+"Cadence et boucle…": "Frame Rate and Loop…",
+"Cadence et boucle": "Frame Rate and Loop",
+"Interpret Footage, interpréter le métrage, conformer, images par seconde, répéter la vidéo, loop": "Interpret Footage, conform, frames per second, repeat video, loop",
+"Changer la cadence d'une vidéo ou d'une suite d'images, ou la lire plusieurs fois de suite": "Change the frame rate of a video or an image sequence, or play it several times in a row",
+"La cadence du média. Une suite d'images dessinée à 12 images par seconde se lit à 12, quelle que soit celle de la compo": "The frame rate of the media. An image sequence drawn at 12 frames per second plays at 12, whatever the comp's own rate",
+"Lectures": "Plays",
+"Combien de fois le média se lit de suite": "How many times the media plays in a row",
+"Remappé : sa vitesse vient de ses clés": "Time remapped: its speed comes from its keys",
+"Le son ne se lit qu'une fois": "The sound plays only once"
+}

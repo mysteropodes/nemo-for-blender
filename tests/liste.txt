@@ -205,6 +205,7 @@ f index_ecran
 l t_lettres_pivot
 f lignes
 l t_medias
+l t_lecture_media
 l t_multiparent
 f multiparent_ecran
 l t_noms_effets
@@ -263,6 +264,7 @@ p t_sans_kit cache_oeil,texte,flou_mouvement,texte_volume
 p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit compo_exposee
 p t_sans_kit brosses_textures
+p t_sans_kit media_repete
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
 p t_sans_kit effets,rang,texte_source
 p t_sans_kit texte_styles
