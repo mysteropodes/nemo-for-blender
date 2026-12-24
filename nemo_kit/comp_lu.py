@@ -109,7 +109,8 @@ def holes(net, o):
 
 
 OF, SEEN, NAMED, SPAN = "ak_cp_de", "ak_cp_vu", "ak_cp_nom", "ak_cp_bornes"     # sur un reflet : son calque d'origine, les deux empreintes, les deux noms, la durée de l'origine
-LINKS = (OF, SEEN, NAMED, SPAN)
+HABIT = "ak_cp_habit"                                   # les réglages de l'exemplaire que porte ce reflet : expose_habit.py
+LINKS = (OF, SEEN, NAMED, SPAN, HABIT)
 
 
 def fresh(n):

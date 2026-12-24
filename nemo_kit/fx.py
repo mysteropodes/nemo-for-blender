@@ -3,7 +3,7 @@ Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; ma
 import json
 import bpy
 from . import curves, fx_grains_trace, fx_grains_vie, fx_pile
-from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, title, unique, where
+from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, swatch, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing
 from .reperes import T, scenes
 

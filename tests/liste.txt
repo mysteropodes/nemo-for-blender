@@ -18,6 +18,7 @@ f regles
 f plume
 f dossiers
 f comps_ecran
+f expose_ecran
 f projet_ecran
 l t_projet
 f comp_retour
@@ -90,6 +91,7 @@ l t_rendu_fil
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
+l t_expose
 l t_bloc
 p t_comps_film base_film,temps,monde,taille
 p t_comps_film pareil

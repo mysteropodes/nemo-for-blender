@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, boite_ui, brosses_ui, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
+from . import align, boite_ui, brosses_ui, bucket, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -124,6 +124,21 @@ class AK_PT_selected(_P):
                 c.label(text="Fondu au rendu ; dans la vue, à partir de Blender 5.3", icon="INFO")
 
 
+class AK_PT_expose(_P):
+    bl_label = "Réglages exposés"
+    bl_order = 1
+
+    @classmethod
+    def shown(cls, context):
+        return expose_ui.shown(context)
+
+    def draw_header_preset(self, context):
+        expose_ui.head(self.layout, context)
+
+    def draw(self, context):
+        expose_ui.draw(self.layout, context)
+
+
 class AK_PT_align(_P):
     bl_label = "Aligner"
     bl_order = 1
@@ -212,7 +227,7 @@ class AK_PT_comp(_P):
         lay.menu("AK_MT_export", icon="RENDER_ANIMATION")
 
 
-_base = (AK_PT_selected, AK_PT_align, AK_PT_text, AK_PT_presets, AK_PT_layers, AK_PT_comp)
+_base = (AK_PT_selected, AK_PT_expose, AK_PT_align, AK_PT_text, AK_PT_presets, AK_PT_layers, AK_PT_comp)
 
 
 def _both(c):

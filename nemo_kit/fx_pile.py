@@ -5,7 +5,7 @@ import bpy
 from . import fx_table_plus, parents_lus
 from .fx_groupes import TABLES
 from .fx_noeuds import image_node
-from .fx_table import CHOICE, CONTROL, F, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
+from .fx_table import C, CHOICE, CONTROL, F, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
 from .langue import other
 from .reperes import T
 
@@ -116,10 +116,24 @@ def spec(o, p):
     return None
 
 
+EXPO = '["ak_rg'                                        # un réglage exposé, sur l'exemplaire d'une compo (expose.py)
+
+
 def label(o, p, ci=None):
     """Nom d'une propriété sur ce calque : deux effets peuvent nommer différemment le même réglage"""
+    if o and p.startswith(EXPO) and p[2:-2] in o:
+        return o.id_properties_ui(p[2:-2]).as_dict().get("description") or T().name_of(p, ci)
     q = spec(o, p) if o else None
     return q[2][1] if q else T().name_of(p, ci)
+
+
+def swatch(o, p):
+    """Le champ de la couleur que montre cette ligne de la timeline, ou une phrase vide"""
+    if p.startswith(EXPO):
+        v = o.get(p[2:-2])
+        return p if hasattr(v, "__len__") and not isinstance(v, str) and len(v) == 4 else ""
+    q = spec(o, p)
+    return f"ak_c{q[0]}_{[x[0] for x in FX[q[1]][3]].index(q[2][0])}" if q and q[2][2] == C else ""
 
 
 def paths(o):
