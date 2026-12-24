@@ -62,12 +62,16 @@ def cadre(f):
 
 def boucle(f):
     def ou(b, s):
-        f.joue(0, 1, 4, None, -1, b)
+        f.joue(0, 1, 4, None, -2, b)
         for _ in range(round(s * 60)): f.avance(1 / 60)
         return milieu(image(f))
     x = [ou(-1, .25), ou(-1, 1.25), ou(1, 1.25), ou(2, 1.6)]
     ok("une fois, comme le fichier", x[0] and abs(x[0] - 60) <= 1.5 and x[1] is not None and x[1] >= 170, x)
     ok("en boucle", x[2] and abs(x[2] - 60) <= 1.5, x)
+    f.joue(0, 1, 4, None, -2); f.regle(1, "teinte", "color", 0xff0000ff); px = image(f); a = px(50, 50) if pres(px(50, 50), BLEU) else px(20, 50)
+    ok("une animation seule suit les réglages du ViewModel", pres(a, BLEU), a)
+    f.joue(0, 1, 0); f.avance(.1); px = image(f)
+    ok("comme avant la version 2 : elle les ignore", pres(px(50, 50), VERT), px(50, 50))
     ok("aller-retour", x[3] and abs(x[3] - 84) <= 1.5, x)
 
 

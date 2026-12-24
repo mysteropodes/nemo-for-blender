@@ -129,7 +129,7 @@ struct Reader {
     std::unique_ptr<rive::Scene> scene;
     rive::rcp<rive::ViewModelInstance> vmi;
     rive::rcp<rive::ViewModelInstanceRuntime> vm;
-    bool settled = false;
+    bool settled = false, alone = false;                                                 // alone : une animation sans state machine, qui suit les réglages du ViewModel
     std::unique_ptr<surface::Target> target;
     int w = 0, h = 0;
     rive::Fit fit = rive::Fit::contain;                                                  // le cadre : comment l'artboard remplit l'image, et la taille de celle-ci à l'échelle 1
@@ -163,7 +163,7 @@ void values(rive::ViewModelInstanceRuntime* vm, const std::string& prefix, int d
         const std::string path = prefix + d.name;
         if (d.type == rive::DataType::number) { if (auto* p = vm->propertyNumber(d.name)) prop(o, path, "number", number(p->value())); }
         else if (d.type == rive::DataType::boolean) { if (auto* p = vm->propertyBoolean(d.name)) prop(o, path, "boolean", p->value() ? "true" : "false"); }
-        else if (d.type == rive::DataType::color) { if (auto* p = vm->propertyColor(d.name)) prop(o, path, "color", number((double)(uint32_t)p->value())); }
+        else if (d.type == rive::DataType::color) { if (auto* p = vm->propertyColor(d.name)) prop(o, path, "color", std::to_string((uint32_t)p->value())); }
         else if (d.type == rive::DataType::string) { if (auto* p = vm->propertyString(d.name)) prop(o, path, "string", quoted(p->value())); }
         else if (d.type == rive::DataType::trigger) prop(o, path, "trigger", "0");
         else if (d.type == rive::DataType::enumType) {
@@ -189,7 +189,8 @@ rive::Mat2D placed(const Reader& r) {
 }
 
 // kind : 0 = ce que le fichier joue par défaut, 1 = l'animation n, 2 = la state machine n. instance : celle du ViewModel, loop : 0 une fois,
-// 1 en boucle, 2 aller-retour ; -1 : comme le fichier
+// 1 en boucle, 2 aller-retour ; -1 : comme le fichier. instance -2 : celle du fichier aussi, et une animation seule suit ses réglages (avant la version 2,
+// elle les ignorait ; -1 garde l'image des anciens projets)
 bool begin(Reader& r, int board, int kind, int n, int instance, int loop) {
     r.drop();
     if (board < 0 || board >= (int)r.file->artboardCount()) return fail("no such artboard");
@@ -212,10 +213,17 @@ bool begin(Reader& r, int board, int kind, int n, int instance, int loop) {
     }
     if (!r.vmi) r.vmi = r.file->createDefaultViewModelInstance(r.board.get());
     if (r.vmi) {
-        r.scene->bindViewModelInstance(r.vmi);
+        r.alone = instance != -1 && (kind == 1 || (kind == 0 && !r.board->stateMachineCount()));       // pas de state machine : c'est l'artboard qui les écoute
+        if (r.alone) r.board->bindViewModelInstance(r.vmi);
+        else r.scene->bindViewModelInstance(r.vmi);
         r.vm = rive::make_rcp<rive::ViewModelInstanceRuntime>(r.vmi);
     }
     return true;
+}
+
+void step(Reader& r, double seconds) {
+    if (r.alone) r.board->updateDataBinds(false);
+    r.scene->advanceAndApply((float)seconds);
 }
 
 bool sized(Reader& r, int w, int h) {
@@ -230,7 +238,7 @@ bool sized(Reader& r, int w, int h) {
 
 bool draw(Reader& r, int w, int h) {
     if (!sized(r, w, h)) return false;
-    if (!r.settled) { r.scene->advanceAndApply(0); r.settled = true; }                   // les valeurs changées arrivent au dessin
+    if (!r.settled) { step(r, 0); r.settled = true; }                                    // les valeurs changées arrivent au dessin
     Sink sink(r.target->target(), w, h);
     r.session->oreContext().setTarget(rive::ore::Context::TargetDesc::color8((uint32_t)w, (uint32_t)h, false));
     r.session->recordOreReplayMarker();
@@ -419,7 +427,7 @@ API int rvn_pointer(void* h, int what, double x, double y) {
     Call call;
     Reader& r = *(Reader*)h;
     if (!r.scene) return fail("nothing is playing");
-    if (!r.settled) { r.scene->advanceAndApply(0); r.settled = true; }                   // une zone sensible se cherche là où elle est vraiment
+    if (!r.settled) { step(r, 0); r.settled = true; }                                    // une zone sensible se cherche là où elle est vraiment
     const rive::Vec2D p = (r.fw > 0 ? placed(r).invertOrIdentity() : rive::Mat2D()) * rive::Vec2D((float)x, (float)y);
     if (what == 0) r.scene->pointerMove(p);
     else if (what == 1) r.scene->pointerDown(p);
@@ -433,7 +441,7 @@ API int rvn_advance(void* h, double seconds) {
     Call call;
     Reader& r = *(Reader*)h;
     if (!r.scene) return fail("nothing is playing");
-    for (double left = seconds; left > 1e-9; left -= kStep) r.scene->advanceAndApply((float)(left > kStep ? kStep : left));
+    for (double left = seconds; left > 1e-9; left -= kStep) step(r, left > kStep ? kStep : left);
     if (seconds > 1e-9) r.settled = true;
     return 1;
 }
