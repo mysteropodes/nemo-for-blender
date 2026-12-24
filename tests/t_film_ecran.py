@@ -31,18 +31,9 @@ def temps():
 import time
 def fine():
     """L'image filmée se fait vite, un échantillon et des ombres à peine posées, puis finement. La seconde vient d'un minuteur, qui attend que l'essai rende la main"""
-    A("VIEW_3D").tag_redraw(); K["n"] = K.get("n", 0) + 1; return film_vue._look.get("fine") and not film_vue._look.get("stale")
-def etat(): print("DIAG image filmée fine :", bool(film_vue._look.get("fine")), "après", K.pop("n", 0), "pas", flush=True)
-def refait(): film_vue.refresh()
-def releve(q):
-    """La face du dessus du cube : dans la vue, au rendu, et dans l'image filmée elle-même, ses couleurs pleines les plus fréquentes"""
-    def f():
-        v, x = vu()[0], rendu("releve")[0]; t = gpu.texture.from_image(filmed.picture(K["k"][filmed.SHEET])); b = t.read(); b.dimensions = t.width * t.height * 4; p = np.array(b, dtype=np.float32).reshape(-1, 4); p = p[p[:, 3] > .99][:, :3]; c, n = np.unique((p * 100).round(), axis=0, return_counts=True)
-        print("DIAG", q, "vue", [(v[j, i] * 255).round().tolist() for i, j in ((540, 350), (560, 345))], "rendu", [(x[j, i] * 255).round().tolist() for i, j in ((540, 350), (560, 345))], "| image filmée", (t.width, t.height), [(c[i].tolist(), int(n[i])) for i in np.argsort(-n)[:4]], flush=True)
-    return f
+    A("VIEW_3D").tag_redraw(); return film_vue._look.get("fine") and not film_vue._look.get("stale")
 E = []
-E += [lambda: print("DIAG carte", gpu.platform.vendor_get(), "|", gpu.platform.renderer_get(), "|", gpu.platform.backend_type_get(), flush=True)]
-for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, quand(fine, 3, 240), etat, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu"), *([releve(n)] if n in {"film_demi", "film_penche"} else []), *([refait, rien, rien, quand(fine, 3, 240), rien, rien, releve(n + " refaite")] * 2 if n == "film_penche" else [])]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
+for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, quand(fine, 3, 240), rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu")]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
 def taille(k):
     def f(): K["k"].rotation_euler.y = 0; K["k"].scale = (k, k, 1); K["k"].update_tag(); W().view_layer.update()
     return f
@@ -56,4 +47,7 @@ def entier():
     x = rendu("entier")[0]; n = int((np.abs(x - x[3, 3]).max(2) > .1).sum()); R.setdefault("faces", []).append(n); len(R["faces"]) == 2 and ok("éteinte puis rallumée : l'image est la même", R["faces"][0] > 500 and abs(R["faces"][1] / R["faces"][0] - 1) < .02, R["faces"])
 def nette(): K["k"]["ak_opacite"] = 100.0; K["k"].update_tag(); cl.settle(S())
 P = [nette] + [g for k in (.5, .35, .2, .1) for g in (taille(k), rien, rien, quand(fine, 3, 240), rien, rien, petit(k))]
-lance([fond, rien, cadre, pose, rien, rien, *E, garde(False), taille(.35), rien, rien, entier, eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, rien, entier, shot("film_rallume_vu"), temps, *P], .25)
+DEBUT = [fond, rien, cadre, pose, rien, rien]          # PARTIE=1 : tel qu'il se rend ; PARTIE=2 : éteint, rallumé, réduit. Ensemble, trop long sans carte graphique
+L1 = [*E, garde(False), eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps]
+L2 = [image(24), rien, rien, taille(.35), rien, rien, entier, eteint, rien, rien, rien, allume, rien, rien, rien, entier, *P]
+Q = os.environ.get("PARTIE"); lance([*DEBUT, *(L1 if Q != "2" else []), *(L2 if Q != "1" else [])], .25)
