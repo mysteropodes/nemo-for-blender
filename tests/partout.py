@@ -31,7 +31,7 @@ FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", 
 # --carte : sans Vulkan, Blender passe à OpenGL et ouvre une boîte d'avis au milieu de l'écran ; elle avale le premier geste et couvre l'image. Demander OpenGL d'emblée évite la boîte
 # Pas ici, et pourquoi : compté « à part » dans le bilan, jamais tu
 SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease2d": "module d'un autre auteur", "kease2d_ecran": "module d'un autre auteur", "kbar_ecran": "configuration de l'auteur", "scripts_ecran": "scripts d'After installés chez l'auteur",
-        "scripts": "scripts d'After installés chez l'auteur", "scripts_tous": "scripts d'After installés chez l'auteur", "volets": "titres de fenêtres lus par macOS"}
+        "scripts": "scripts d'After installés chez l'auteur", "scripts_tous": "scripts d'After installés chez l'auteur", **({} if sys.platform == "darwin" else {"volets": "titres de fenêtres lus par macOS"})}
 # Ces essais changent la disposition des volets, qui s'enregistre dans le profil : chacun a le sien, sinon l'essai d'à côté démarre avec la compo dans une autre fenêtre
 BOUGENT = {"volets", "panneaux", "fenetres", "dispositions", "vrais_gestes", "dispo_vie", "dispo_rude", "detache", "detache_vie", "ecran2", "vue_tournee_2d", "parcours_bords_ecran", "tenues", "auto"}
 FINI = "FIN DU SCRIPT"                                  # écrit par Blender après le script de l'essai
