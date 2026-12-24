@@ -1,7 +1,7 @@
 # Une compo posée « par sa caméra » : ce qu'on voit dans la vue est ce qu'on rend, à l'arrêt comme après un changement d'image
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
-from bl_ext.user_default.nemo_kit import apercu_image, comp, comp_layer as cl, filmed, folders, fx, precomp, units
+from bl_ext.user_default.nemo_kit import apercu_image, comp, comp_layer as cl, film_vue, filmed, folders, fx, precomp, units
 T = units.T(); K = {}; D = bpy.data
 def fond():
     with vue(): bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=960, height=540, fps=25, seconds=2, color=(.05, .06, .08), mode="2D")
@@ -29,6 +29,10 @@ def temps():
         S().frame_set(f); bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1); n += 1
     print("DIT images par seconde, filmée", round(n / (time.perf_counter() - t), 1), flush=True)
 import time
+def fine():
+    """L'image filmée se fait vite, un échantillon et des ombres à peine posées, puis finement. La seconde vient d'un minuteur, qui attend que l'essai rende la main"""
+    A("VIEW_3D").tag_redraw(); K["n"] = K.get("n", 0) + 1; return film_vue._look.get("fine") and not film_vue._look.get("stale")
+def etat(): print("DIAG image filmée fine :", bool(film_vue._look.get("fine")), "après", K.pop("n", 0), "pas", flush=True)
 E = []
-for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu")]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
+for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, quand(fine, 3, 240), etat, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu")]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
 lance([fond, rien, cadre, pose, rien, rien, *E, garde(False), eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps], .25)
