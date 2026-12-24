@@ -187,7 +187,7 @@ CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "join
           ("polar", "sens"): ("De bande à cercle", "De cercle à bande"), ("gwipe", "inverse"): ("Les zones sombres", "Les zones claires"), ("iris", "sens"): ("L'intérieur", "L'extérieur"), ("cards", "axe"): ("Autour de la verticale", "Autour de l'horizontale"),
           ("cards", "ordre"): ("De gauche à droite", "De droite à gauche", "De haut en bas", "De bas en haut", "Au hasard", "Toutes ensemble"), ("luma", "inverse"): ("Entre les deux points", "En dehors"), ("edges", "fond"): ("Blanc", "Noir")}      # réglages à choisir dans une liste, sans clé
 CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum", "scope")}, **{(k, "ligne"): ("Entre deux points", "Le tracé du calque") for k in ("spectrum", "scope")}, ("spectrum", "cote"): ("Des deux côtés", "Au-dessus", "En dessous"),
-           ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "24 moments")}
+           ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
 GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")
 STEP = {("menu", "choix"), ("check", "case")}           # leurs clés ne glissent pas de l'une à l'autre

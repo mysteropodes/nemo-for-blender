@@ -34,6 +34,10 @@ def cas(*n):
         e = lambda a, b: int((np.abs(D[a] - D[b]).max(2) > .1).sum()); ok("le cadre suit : " + ", ".join(n), e(k, k + "1") < 12 and e(k + "0", k + "1") > 100, (e(k, k + "1"), "pixels d'écart, le cadre en fait", e(k + "0", k + "1")))
     pas(dit)
 pas(cree, rien, lambda: ok("plusieurs parents montés", D["multi"]), lambda: O("Clés").select_set(False))
+def peinte():
+    """Deux photos de suite pareilles : sans carte graphique, les calques d'un projet neuf mettent plusieurs secondes à se peindre"""
+    a, D["avant"] = D.get("avant"), pixels("attente"); return a is not None and a.shape == D["avant"].shape and not (np.abs(a - D["avant"]).max(2) > .1).any()
+pas(va(25), rien, quand(peinte, 2, 60), lambda: print("INFO vue peinte :", peinte()))
 for n in (("Clés",), ("Fils",), ("Multiple",), ("Expression",), ("Dessous",), ("Fils", "Expression")): cas(*n)
 # lecture, puis arrêt : le cadre est au bon endroit, et rien n'est écrit
 def joue():

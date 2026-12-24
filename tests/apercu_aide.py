@@ -11,6 +11,14 @@ def dessine(n):
     with bpy.context.temp_override(window=W()): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=n)
 def photo(n):
     with bpy.context.temp_override(window=W()): bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
+def peinte(n, max_=25):
+    """Une photo de la vue une fois qu'elle ne change plus : sans carte graphique, les calques d'un projet neuf mettent plusieurs secondes à se peindre"""
+    photo(n); a = lu(n)
+    for i in range(max_):
+        dessine(10); photo(n); b = lu(n)
+        if a.shape == b.shape and (np.abs(a - b).max(2) * 255 > 2).mean() < 1e-4: break
+        a = b
+    print("INFO vue peinte", n, "au bout de", i + 1, "photos", flush=True)
 def _force():
     k = C.get("montre")
     if k and bpy.context.region == G("VIEW_3D", "WINDOW"): AI.montre(*k)
@@ -24,13 +32,13 @@ def zone(img):
 def ecart(a, b, q, max_=.15, bords=False):
     """Part des points qui diffèrent de plus de 16 niveaux sur 255, en %. bords : une page de texte frémit partout à ses bords d'un lissage à l'autre ; une image fausse, elle, s'écarte franchement quelque part (deux dessins de la même vue diffèrent déjà de .7 en moyenne, et de .3 à .9 % des points)"""
     x, y = zone(lu(a)), zone(lu(b)); print("INFO COULEUR", q, *[(z.mean((0, 1)) * 255).round(1).tolist() for z in (x, y)], x.shape, flush=True)
-    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); print("INFO ÉCART", q, "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "%", flush=True); ok("gardée = vue, " + q, (part <= max_ or part < .5 and d.max() < 40 and d.mean() < 1.6 or bords and d.max() < 48 and d.mean() < 1.6), (part, *[(z.mean((0, 1)) * 255).round().tolist() for z in (x, y)])); return part
+    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); print("INFO ÉCART", q, "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "%", flush=True); ok("gardée = vue, " + q, (part <= max_ or part < .5 and d.max() < 40 and d.mean() < 1.6 or bords and d.max() < 48 and d.mean() < 1.6), (part, "moyen", round(float(d.mean()), 2), "max", round(float(d.max())), *[(z.mean((0, 1)) * 255).round().tolist() for z in (x, y)])); return part
 def comparaison(f, q="", max_=.15):
     """Les étapes : la vue vivante à l'image f, bien lissée, puis l'image gardée pour elle"""
     n = f"{q or 'image'}_{f}".replace(" ", "_"); v = {}
     def va():
         pause(); sp = A("VIEW_3D").spaces.active; v["s"] = sp.overlay.show_overlays, sp.show_gizmo; sp.overlay.show_overlays = sp.show_gizmo = False; S().frame_set(f); A("VIEW_3D").spaces.active.region_3d.view_camera_zoom += 5; A("VIEW_3D").tag_redraw()       # une vue neuve : après un simple changement d'image, celle des modes de fusion garde des bords non lissés
-    def vivante(): A("VIEW_3D").tag_redraw(); dessine(30); photo("v_" + n)
+    def vivante(): A("VIEW_3D").tag_redraw(); dessine(30); peinte("v_" + n)
     def gardee():
         K = carte(); t = AG.RESERVE.prend(K[f]) if K else None; ok(f"image {f} gardée ({q})", t is not None)
         if t is not None: C["montre"] = t, AI.cadre(S(), AI.place(S())); G("VIEW_3D", "WINDOW").tag_redraw(); dessine(2); photo("g_" + n); ecart("v_" + n, "g_" + n, f"{q} {f}", max_)

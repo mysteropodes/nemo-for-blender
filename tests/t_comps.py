@@ -180,4 +180,5 @@ def effets08():
         C.view_layer.update(); ref = px("e8_" + q, 20); muets += [q] if ecart(ref, nu)[1] == 0 else []; va(A); k = cl.place(C, B); tri(); r = ecart(px("e8_" + q + "_p", 20), ref)
         if r[1]: faux[q] = r
     print("DIT effets essayés", neufs, "sans effet visible à leurs réglages de départ", muets); ok("effets de la 0.8 : même image une fois posés", not faux and set(muets) <= {"cards", "swap"}, (faux, muets))      # ces deux-là attendent une avancée, ou une couleur présente
-for f in ([globals()[q] for q in os.environ["AK_Q"].split(",")] if os.environ.get("AK_Q") else (base, partout, niveaux, cadre, ensemble, gestes, origine, convertir, reglages, fichier, annule, nouveau08, bords, effets08)): essai(f)
+AK_Q = os.environ.get("AK_Q") or os.environ.get("PARTIE")
+for f in ([globals()[q] for q in AK_Q.split(",")] if AK_Q else (base, partout, niveaux, cadre, ensemble, gestes, origine, convertir, reglages, fichier, annule, nouveau08, bords, effets08)): essai(f)

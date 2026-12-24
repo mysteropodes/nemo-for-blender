@@ -16,7 +16,8 @@ def alpha(p, x, y, w):
     return tuple(b[i:i + 4])
 def bruit(o):
     return o
-compo(320, 180); sc.render.fps = 25; sc.render.fps_base = 1.0; sc.frame_end = 14
+compo(320, 180); sc.render.fps = 25; sc.render.fps_base = 1.0; sc.frame_end = 14; PART = os.environ.get("PARTIE") or "films,reste"        # par morceaux : d'un bloc, une demi-heure sans carte graphique
+if os.environ.get("CI"): sc.eevee.taa_render_samples = 8
 A.add_layer(kind="RECT", color=(1, .5, 0)); o = C.object; o.scale = (.3, .3, 1)
 from bl_ext.user_default.nemo_kit.footage import add_sound
 add_sound(C, M + "bip.wav")
@@ -29,10 +30,11 @@ def film(nom, kind, fin, codec, profil, son, pix, fond, **k):
         ok(nom + (" : fond opaque" if fond else " : fond transparent"), (a0[3] == 255) == fond and a1[3] > 250 and a1[0] > 200, (a0, a1))
         return v, a, f
     except Exception: print("RESULTAT ECHEC", nom); traceback.print_exc(); return {}, {}, {}
-film("h264", "MP4", ".mp4", "h264", None, "aac", "yuv420p", True)
-v, _a, _f = film("h265", "H265", ".mp4", "hevc", None, "aac", "yuv420p", True); ok("h265 lisible par QuickTime", v.get("codec_tag_string") == "hvc1", v.get("codec_tag_string"))
-for p, n, pix in (("422_PROXY", "Proxy", "422"), ("422_LT", "LT", "422"), ("422_STD", "Standard", "422"), ("422_HQ", "HQ", "422"), ("4444", "4444", "yuva444")): film("prores_" + p, "PRORES", ".mov", "prores", n, "pcm_s16le", pix, p != "4444", profile=p)
-film("webm", "WEBM", ".webm", "vp9", None, "opus", "1", False)
+if "films" in PART:
+    film("h264", "MP4", ".mp4", "h264", None, "aac", "yuv420p", True)
+    v, _a, _f = film("h265", "H265", ".mp4", "hevc", None, "aac", "yuv420p", True); ok("h265 lisible par QuickTime", v.get("codec_tag_string") == "hvc1", v.get("codec_tag_string"))
+    for p, n, pix in (("422_PROXY", "Proxy", "422"), ("422_LT", "LT", "422"), ("422_STD", "Standard", "422"), ("422_HQ", "HQ", "422"), ("4444", "4444", "yuva444")): film("prores_" + p, "PRORES", ".mov", "prores", n, "pcm_s16le", pix, p != "4444", profile=p)
+    film("webm", "WEBM", ".webm", "vp9", None, "opus", "1", False)
 ok("les reglages de la compo reviennent", renders._keep(sc) == garde and not renders._now, [(a, b) for a, b in zip(renders._keep(sc)["ffmpeg"], garde["ffmpeg"]) if a != b])
 def sons():
     for c, e, n in (("WAV", ".wav", "pcm_s16le"), ("MP3", ".mp3", "mp3"), ("AAC", ".aac", "aac")):
@@ -63,6 +65,6 @@ def file():
 def vide():
     for s in list(sc.sequence_editor.strips): sc.sequence_editor.strips.remove(s)
     ok("sans son : dit, rien d'ecrit", sortir("rien", "SOUND") == {"CANCELLED"} and not os.path.exists(D + "/rien.wav"))
-for f in (sons, png, tailles, fidele, zone, file, debit, vide):
+for f in (sons, png, tailles, fidele, zone, file, debit, vide) if "reste" in PART else ():
     try: f()
     except Exception: print("RESULTAT ECHEC", f.__name__); traceback.print_exc()

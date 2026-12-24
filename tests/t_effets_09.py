@@ -172,7 +172,7 @@ def _():
     ok("un calque sans son n'est pas proposé", not fx.able(c, "scope", o) and fx.able(c, "scope", x))
 @essai("temps")
 def _():
-    import glob, gpu; gpu.init()                        # ce que la carte sait lire à la fois : 32 images sous OpenGL, 64 sur Mac
+    import glob                                         # une matière lit 32 images sous Windows et Linux, 64 sur Mac : le projet doit s'ouvrir partout
     # une suite de 50 images : le gris de l'image n vaut 4·n
     os.makedirs(f"{OUT}/suite", exist_ok=True)
     for n in range(50):
@@ -182,7 +182,7 @@ def _():
     if not os.path.exists(v): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "25", "-i", f"{OUT}/suite/i_%03d.png", "-vf", "scale=480:270:flags=neighbor,format=yuv420p", "-crf", "6", "-g", "1", v], check=True)
     compo(W_, H_); o = image("quatre"); ok("une image fixe : l'effet n'est pas proposé", not fx_pile.fits(o, "shift"))
     compo(W_, H_); footage.add_image(C, v); o = C.object; ok("une vidéo : il l'est", fx_pile.fits(o, "shift")); C.view_layer.update(); ref = tout("t0", 26)[..., 0]; pente = float((tout("t1", 36)[..., 0] - ref).mean() / 10); ok("la vidéo témoin avance", 3 < pente < 5, pente)
-    plein = gpu.capabilities.max_textures_frag_get() - 13; i = pose(o, "shift", maxi=.4); q = {s[0]: s for s in fx.FX["shift"][3]}; p = tout("sans_carte", 26)[..., 0]; d = (p - ref).mean(1) / pente; ok("sans carte, du haut (10 images plus tôt) au bas (10 plus tard) : le temps glisse", abs(d[8] - 9.4) < 1.6 and abs(d[-8] + 9.4) < 1.6 and abs(d[135]) < 1.2, (d[8], d[135], d[-8]))
+    plein = 32 - 13; i = pose(o, "shift", maxi=.4); q = {s[0]: s for s in fx.FX["shift"][3]}; p = tout("sans_carte", 26)[..., 0]; d = (p - ref).mean(1) / pente; ok("sans carte, du haut (10 images plus tôt) au bas (10 plus tard) : le temps glisse", abs(d[8] - 9.4) < 1.6 and abs(d[-8] + 9.4) < 1.6 and abs(d[135]) < 1.2, (d[8], d[135], d[-8]))
     fx.set_param(o, i, q["inverse"], 1); p2 = tout("inverse", 26)[..., 0]; ok("Sens inverse", abs((p2 - ref).mean(1)[8] / pente + 9.4) < 1.6, (p2 - ref).mean(1)[8] / pente); fx.set_param(o, i, q["inverse"], 0)
     fx.set_param(o, i, q["maxi"], 0); ok("à zéro, rien ne change", ecart(tout("zero", 26)[..., :1], ref[..., None]) < .6); fx.set_param(o, i, q["maxi"], .4)
     for k, n in ((0, 8), (2, 24)): fx.set_param(o, i, q["paliers"], k); p = tout(f"paliers{n}", 26)[..., 0]; n = min(n, plein); ok(f"{n} moments : autant de copies de la vidéo, pas plus", sum("ak_decale" in j for j in bpy.data.images) == n, sum("ak_decale" in j for j in bpy.data.images))

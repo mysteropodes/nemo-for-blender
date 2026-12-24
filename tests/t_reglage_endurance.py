@@ -20,4 +20,5 @@ def geste():
     elif k == 0: S().camera.rotation_euler.x = random.choice([0, 0, .2])
     else: O("Fondu").location.x = random.uniform(-2, 2)
     W().view_layer.update(); A("VIEW_3D").tag_redraw()
-lance([debut, cadre, *[geste] * 400, lambda: ok("400 gestes sans tomber", True, f"{N[0]} images fondues")], .06)
+NB = 100 if logiciel() else 400                       # sans carte graphique, 400 gestes dépassent la demi-heure
+lance([debut, cadre, *[geste] * NB, lambda: ok(f"{NB} gestes sans tomber", True, f"{N[0]} images fondues")], .06)

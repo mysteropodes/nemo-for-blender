@@ -68,14 +68,18 @@ f avis
 l t_precomp_lot
 l t_manques_lot
 l t_dossier_ops
-l t_comps
+p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine
+p t_comps convertir,reglages,fichier,annule,nouveau08,bords,effets08
 l t_comps_annule
 l t_rendu_fil
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
 l t_bloc
-l t_comps_film
+p t_comps_film base_film,temps,monde,taille
+p t_comps_film pareil
+p t_comps_film penchee,dedans,niveaux3,bascule
+p t_comps_film gestes3,ordre,fichier3,moteurs,feuille_svg
 l t_vieux
 l t_texte
 l t_intervalle
@@ -154,8 +158,12 @@ l t_copie_effet
 f dessins_cles
 l t_distribue
 l t_effecteur
-l t_effets
-l t_exports
+p t_effets TEXT
+p t_effets ELLIPSE
+p t_effets IMG
+p t_effets piles
+p t_exports films
+p t_exports reste
 f exports_ecran
 l t_expr_champ
 f expr_champ_ecran

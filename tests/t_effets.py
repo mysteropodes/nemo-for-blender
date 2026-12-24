@@ -1,6 +1,6 @@
 """Un rendu par effet, comparé au même calque sans effet. Planche dans AK_OUT/effets.png (ffmpeg)."""
 import bpy, os, sys, time, traceback
-OUT = os.environ["AK_OUT"]; bad = 0
+OUT = os.environ["AK_OUT"]; bad = 0; PART = os.environ.get("PARTIE") or "TEXT,ELLIPSE,IMG,piles"        # par morceaux : d'un bloc, une demi-heure sans carte graphique
 def ok(n, c, d=""):
     global bad; bad += not c; print("RESULTAT", "ok   " if c else "ECHEC", n, d if not c else "")
 def vite(n, c, d=""):
@@ -11,7 +11,7 @@ def vite(n, c, d=""):
 from bl_ext.user_default.nemo_kit import fx, blending
 import numpy as np
 bpy.ops.nemo_kit.comp_new(preset="16_9", fps=25, seconds=4, comp_name="E", color=(.03, .03, .08)); sc = bpy.context.scene
-r = sc.render; r.resolution_percentage = 25; sc.eevee.taa_render_samples = 24
+r = sc.render; r.resolution_percentage = 25; sc.eevee.taa_render_samples = 4 if os.environ.get("CI") else 24
 img = bpy.data.images.new("damier", 960, 540); a = np.zeros((540, 960, 4), np.float32); a[..., 3] = 1
 yy, xx = np.mgrid[0:540, 0:960]; c = ((yy // 60 + xx // 60) % 2).astype(bool); a[c] = (1, .8, .2, 1); a[~c] = (.1, .3, .7, 1); img.pixels.foreach_set(a.ravel()); img.filepath_raw = OUT + "/damier.png"; img.file_format = "PNG"; img.save()
 def efface():
@@ -33,7 +33,7 @@ VAL = {"trim": {"fin": 50}, "twirl": {"angle": 200}, "expo": {"expo": -2}, "stor
 # sans autre calque, sans mouvement ou sans réglage, ceux-ci ne doivent rien changer ; leurs effets sont mesurés dans t_effets2, t_traces, t_turn, t_texte, t_manques_lot, t_effets_09
 NEUTRES = {"slider", "angle", "color", "check", "point", "layer", "point3", "menu", "integer", "string", "array", "object", "matrix", "follow", "boole", "disp", "echo", "poster", "curves", "chemin", "lut"}
 noms = []
-for k in ("TEXT", "ELLIPSE", "IMG"):
+for k in [k for k in ("TEXT", "ELLIPSE", "IMG") if k in PART]:
     efface(); calque(k); ref, _ = rendu(f"{k}_0"); noms.append(f"{k}_0")
     for kind, (label, _c, on, qs) in fx.FX.items():
         if k != "TEXT" and ("I" if k == "IMG" else "F") not in on or k == "TEXT" and not ({"F", "A"} & set(on)): continue
@@ -58,16 +58,17 @@ for k in ("TEXT", "ELLIPSE", "IMG"):
             if kind in ("shadow", "hue", "blur", "turb", "vignette"):
                 p, _ = rendu("retour"); ok(f"  {label} retire : image d'origine", float(np.abs(p - ref).max()) < .02 or float(np.abs(p - ref).mean()) < 1e-4, float(np.abs(p - ref).mean()))
         except Exception: traceback.print_exc(); ok(label, False, "exception")
-for k in ("TEXT", "ELLIPSE", "IMG"):           # les piles que l'on fait vraiment
+for k in ("TEXT", "ELLIPSE", "IMG") if "piles" in PART else ():           # les piles que l'on fait vraiment
     for nom, pile in (("ombre+lueur", "glow shadow"), ("tout", "turb stroke shadow blur"), ("contour seul", "stroke shadow")):
         efface(); bpy.ops.nemo_kit.add_layer(kind="RECT", color=(.9, .9, .2)); q = bpy.context.object; q.scale = (.7, .7, 1); o = calque(k)
         for kind in pile.split(): bpy.ops.nemo_kit.fx_add(kind=kind)
         if nom == "contour seul": o["fx1_fond"] = 0.0; o.update_tag()
         rendu(f"{k}_{nom.replace(' ', '_')}"); noms.append(f"{k}_{nom.replace(' ', '_')}")
-efface(); calque("TEXT"); sc.frame_set(5); ref, _ = rendu("cadre_0"); bpy.ops.nemo_kit.fx_add(kind="invert"); o = bpy.context.object
-bpy.ops.object.select_all(action="DESELECT"); bpy.ops.nemo_kit.fx_add(kind="vignette"); a = bpy.context.object; avec, _ = rendu("cadre_1")
-a.ak_entree, a.ak_sortie, a.ak_duree = 10, 20, True
-for f, dedans in ((5, False), (10, True), (20, True), (21, False)):
-    sc.frame_set(f); p, _ = rendu("cadre_f"); d = float(np.abs(p - avec).mean()); ok(f"calque d'effets a l'image {f} : {'actif' if dedans else 'eteint'}", (d < 1e-4) == dedans, d)
-a["fx1_quantite"] = 100.0; a.update_tag(); sc.frame_set(12); p, _ = rendu("cadre_f"); ok("ses reglages pilotent le composite", float(np.abs(p - avec).mean()) > .001)
+if "piles" in PART:
+    efface(); calque("TEXT"); sc.frame_set(5); ref, _ = rendu("cadre_0"); bpy.ops.nemo_kit.fx_add(kind="invert"); o = bpy.context.object
+    bpy.ops.object.select_all(action="DESELECT"); bpy.ops.nemo_kit.fx_add(kind="vignette"); a = bpy.context.object; avec, _ = rendu("cadre_1")
+    a.ak_entree, a.ak_sortie, a.ak_duree = 10, 20, True
+    for f, dedans in ((5, False), (10, True), (20, True), (21, False)):
+        sc.frame_set(f); p, _ = rendu("cadre_f"); d = float(np.abs(p - avec).mean()); ok(f"calque d'effets a l'image {f} : {'actif' if dedans else 'eteint'}", (d < 1e-4) == dedans, d)
+    a["fx1_quantite"] = 100.0; a.update_tag(); sc.frame_set(12); p, _ = rendu("cadre_f"); ok("ses reglages pilotent le composite", float(np.abs(p - avec).mean()) > .001)
 open(OUT + "/liste.txt", "w").write("\n".join(noms)); print("BILAN", bad)

@@ -11,7 +11,7 @@ def monte():
 def etat(q=""): print("INFO", P, q, "gardées", len(AG.pretes(S())), f"/ {NB}, images", len(AG.RESERVE), "Mo", round(AG.RESERVE.total / 1e6), "durées", {k: round(v * 1000) for k, v in AG._vie["duree"].items()}, "finesse", sorted({x[2] for x in AG.RESERVE.images.values()}), "image", S().frame_current, flush=True)
 def nue(on): sp = A("VIEW_3D").spaces.active; sp.overlay.show_overlays = sp.show_gizmo = on; A("VIEW_3D").tag_redraw()
 def neuve(): nue(False); A("VIEW_3D").spaces.active.region_3d.view_camera_zoom += 5; A("VIEW_3D").tag_redraw()
-def fraiche(): dessine(30); photo("fraiche"); nue(True); AG.reglages().apercu = True
+def fraiche(): dessine(30); peinte("fraiche"); nue(True); AG.reglages().apercu = True
 LISSE = lambda: not fusion_vue._view or fusion_vue._view.get("fine") and not fusion_vue._view.get("stale")
 def memes():
     """La vue d'avant tout aperçu, et l'image gardée pour elle"""

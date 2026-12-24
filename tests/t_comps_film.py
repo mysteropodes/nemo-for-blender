@@ -89,5 +89,5 @@ def feuille_svg():
     A = vide(); B = decor(); va(A); k = pose(B); tri(); A.frame_set(20); film_rendu.develop(k, A); i = filmed.picture(k[precomp.SHEET]); a = np.array(i.pixels[:]).reshape(i.size[1], i.size[0], 4); ok("l'image se développe sans la vue", tuple(i.size) == (480, 270) and a[..., 0].max() > .2 and a[2, 2, 3] == 0, (tuple(i.size), float(a[..., 0].max())))
 def ordre():
     A = vide(); B = decor(); va(A); k = pose(B); h = lay("RECT", "Devant", (0, 1, 0), s=.4); tri(); n = lambda: [x[1].name.split(".")[0] for x in folders.tree(A) if x[0] == "COLL" or x[1].type != "CAMERA"]; w = n(); filme(k, False); a = n(); filme(k); b = n(); ok("cocher ou décocher ne change pas l'ordre des calques", w == a == b and w[0] == "Devant", (w, a, b)); va(B); lay("RECT", "Ajouté", s=.1); tri(); va(A); tri(); ok("un calque de plus dans la compo non plus", n() == w, n())
-for f in [globals()[n] for n in os.environ.get("AK_F", "base_film,temps,monde,taille,pareil,penchee,dedans,niveaux3,bascule,gestes3,ordre,fichier3,moteurs,feuille_svg").split(",")]: essai(f)
+for f in [globals()[n] for n in (os.environ.get("AK_F") or os.environ.get("PARTIE") or "base_film,temps,monde,taille,pareil,penchee,dedans,niveaux3,bascule,gestes3,ordre,fichier3,moteurs,feuille_svg").split(",")]: essai(f)
 print("FIN")

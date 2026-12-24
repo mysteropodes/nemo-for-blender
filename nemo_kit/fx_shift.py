@@ -9,18 +9,14 @@ from . import reperes
 
 KEY, NODE = "ak_decale", "AK_fx_cache_moment"
 COUNTS = (8, 16, 24)
+PARTOUT = 32                                            # les images qu'une matière peut lire sous Windows et Linux
 EEVEE = 12                                              # les images que Blender garde pour lui dans une matière
 
 
 def moments(o, i, nt):
-    """Combien de moments lire : ce que dit Finesse, sans dépasser ce que la carte graphique peut lire à la fois (32 images sous OpenGL, 64 sur Mac). Au-delà, la matière sortirait rose"""
+    """Combien de moments lire : ce que dit Finesse, sans dépasser ce que toute carte graphique lit à la fois. Le Mac en lit 64 ; mais là où il y en a trop, la matière sort rose, et le projet s'ouvre aussi ailleurs"""
     n = COUNTS[int(o.get(prop(i, "paliers"), 1))]
-    try:
-        import gpu
-        most = gpu.capabilities.max_textures_frag_get()
-    except (SystemError, RuntimeError):                 # sans fenêtre, Blender ne le sait pas toujours
-        return n
-    return max(2, min(n, most - EEVEE - len({x.image for x in nt.nodes if x.type == "TEX_IMAGE" and x.image})))
+    return max(2, min(n, PARTOUT - EEVEE - len({x.image for x in nt.nodes if x.type == "TEX_IMAGE" and x.image})))
 
 
 def twin(img, k):
