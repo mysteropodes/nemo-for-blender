@@ -1,7 +1,7 @@
 """Gestes repris de la maquette Nemo : boîtes, escalier, espacement, influence, TimeOffset, pickwhip, expressions, interrupteurs."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import gestures, links
+from bl_ext.user_default.nemo_kit import gestures, gestes_cles, links
 L = ("Rectangle", "Ellipse", "Texte")
 def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
 def X(f): r = G("DOPESHEET_EDITOR", "WINDOW"); return r.x + T.x_of(r, f)
@@ -55,7 +55,7 @@ pas(lambda: select(["Rectangle"], only=(20,)), geste(lambda: tire(X(20), Y("Rect
 pas(lambda: select(["Rectangle"], keys=False), geste(lambda: tire(X(30), Y("Rectangle", "location"), D(5))), lambda: ok("le trait entre deux cles prend les deux", cles("Rectangle") == [25, 45, 60], cles("Rectangle")), remet, rien)
 # influence
 pas(lambda: select(["Rectangle"], only=(40,)), rien, lambda: (ev(X(40) + 30, Y("Rectangle", "location")), ev(X(40) + 28, Y("Rectangle", "location"))), rien, rien, shot("m_influence"), geste(lambda: tire(X(40) + 28, Y("Rectangle", "location"), 40)),
-    lambda: (lambda v: ok("case d'influence : +40 % en tirant 40 px", 60 < v < 85, v))(gestures.influence(*[(f, k) for f in T.curves_for(O("Rectangle"), "location")[:1] for k in f.keyframe_points if k.co.x == 40][0], "OUT")), remet, rien)
+    lambda: (lambda v: ok("case d'influence : +40 % en tirant 40 px", 60 < v < 85, v))(gestes_cles.influence(*[(f, k) for f in T.curves_for(O("Rectangle"), "location")[:1] for k in f.keyframe_points if k.co.x == 40][0], "OUT")), remet, rien)
 # calques
 COUR[0] = 2
 def spans(): return [(O(n).ak_entree, O(n).ak_sortie) for n in L]

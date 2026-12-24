@@ -1,16 +1,16 @@
 """Le grand éditeur d'expression : une fenêtre de texte, appliquée pendant qu'on écrit, avec le menu du langage d'After."""
 import bpy
-from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import exprs, floating, fx, js
+from bpy.props import BoolProperty, EnumProperty, StringProperty
+from . import comp_layer, expr_commandes, expr_notes, exprs, floating, fx_pile, js
 from .expr_words import MODELS, WORDS, commented
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 
 def _text(o, p):
-    n = f"{o.name} · {fx.label(o, p)}"
+    n = f"{o.name} · {fx_pile.label(o, p)}"
     t = next((t for t in bpy.data.texts if t.get("ak_obj") == o.name and t.get("ak_path") == p), None) or bpy.data.texts.new(n)
     t.name, t["ak_obj"], t["ak_path"] = n, o.name, p
-    r = exprs.rec(o, p)
+    r = expr_notes.rec(o, p)
     s = r["t"] if r else "value"
     if t.as_string().rstrip("\n") != s.rstrip("\n"):
         t.clear()
@@ -55,30 +55,31 @@ def _live():
     if w is None:
         _seen.clear()
         _done.clear()
-        from . import expr_field
-        for n, p in [q for q in exprs._held if not (expr_field.live and (expr_field.live.name, expr_field.live.path) == q)]:      # fenêtre fermée sur une faute : l'expression s'arrête, comme dans After
-            exprs._held.discard((n, p))
+        from . import expr_saisie
+        for n, p in [q for q in expr_notes._held if not (expr_saisie.live and (expr_saisie.live.name, expr_saisie.live.path) == q)]:      # fenêtre fermée sur une faute : l'expression s'arrête, comme dans After
+            expr_notes._held.discard((n, p))
             o = bpy.data.objects.get(n)
-            if o and (exprs.rec(o, p) or {}).get("err"):
-                exprs.put(o, p, exprs.rec(o, p)["t"])
+            if o and (expr_notes.rec(o, p) or {}).get("err"):
+                expr_commandes.put(o, p, expr_notes.rec(o, p)["t"])
         return None
     try:
         s = w.screen.areas[0].spaces.active
         t = s.text if w.screen.areas[0].type == "TEXT_EDITOR" else None
         q = target(t)
         if q:
-            now, r = t.as_string().rstrip("\n"), exprs.rec(*q)
+            now, r = t.as_string().rstrip("\n"), expr_notes.rec(*q)
             if r and now == _seen.get(t.name) and now != r["t"].rstrip("\n") and now == _done.get(t.name):          # changée depuis la timeline : même texte ici
                 _text(*q)
                 now = t.as_string().rstrip("\n")
             if now == _seen.get(t.name) and now.strip() and now != (r["t"].rstrip("\n") if r else None) and (r or now != "value"):
-                exprs.put(*q, now, hold=True)
+                expr_commandes.put(*q, now, hold=True)
+                comp_layer.fold()
                 bpy.ops.ed.undo_push(message="Expression")
                 for a in w.screen.areas:
                     a.tag_redraw()
                 T().redraw()
             _seen[t.name] = now
-            if r and now == exprs.rec(*q)["t"].rstrip("\n"):
+            if r and now == expr_notes.rec(*q)["t"].rstrip("\n"):
                 _done[t.name] = now
     except (ReferenceError, AttributeError, RuntimeError):
         pass
@@ -104,7 +105,7 @@ class AK_OT_expr_editor(bpy.types.Operator):
             self.report({"WARNING"}, "Le moteur des expressions JavaScript manque à cette installation : remettre Nemo Kit depuis son fichier .zip")
             return {"CANCELLED"}
         o, p = context.object, path_of(context, self.path)
-        if p == exprs.TEXT and o.type != "FONT":
+        if p == expr_notes.TEXT and o.type != "FONT":
             return {"CANCELLED"}
         name, key = o.name, p
         floating._do(lambda: _open(_text(bpy.data.objects[name], key)))
@@ -152,15 +153,15 @@ class AK_OT_expr(bpy.types.Operator):
         return bool(T()) and in_comp(context.scene)
 
     def execute(self, context):
-        from . import expr_field, links
+        from . import expr_field, liens_lus
         t, n = T(), 0
         objs = list(context.selected_objects) or ([context.object] if context.object else [])
         if self.do == "REVEAL":
             objs = objs or list(t.layers(context))
         for o in objs:
-            P = list(exprs.recs(o)) if not self.path or self.do == "REVEAL" else [self.path] if exprs.rec(o, self.path) else []
+            P = list(expr_notes.recs(o)) if not self.path or self.do == "REVEAL" else [self.path] if expr_notes.rec(o, self.path) else []
             if self.do == "REVEAL":
-                P += [p for p in ({d.data_path for d in o.animation_data.drivers} if o.animation_data else ()) if links.drivers(o, p) and p in t.base_props(o)]
+                P += [p for p in ({d.data_path for d in o.animation_data.drivers} if o.animation_data else ()) if liens_lus.drivers(o, p) and p in t.base_props(o)]
                 P = expr_field.unfold(o, P)
                 t.show(o, set(P))
                 n += len(P)
@@ -168,10 +169,10 @@ class AK_OT_expr(bpy.types.Operator):
             for p in P:
                 n += 1
                 if self.do == "SWITCH":
-                    exprs.switch(o, p)
+                    expr_commandes.switch(o, p)
                 elif self.do == "REMOVE":
                     exprs.remove(o, p)
-                elif not exprs.freeze(o, p):
+                elif not expr_commandes.freeze(o, p):
                     self.report({"WARNING"}, "Un texte ne se convertit pas ainsi : poser des clés de texte source")
         t.redraw()
         if not n:
@@ -217,7 +218,7 @@ def _header(self, context):
     q = target(t)
     if not q:
         return
-    l, r = self.layout, exprs.rec(*q)
+    l, r = self.layout, expr_notes.rec(*q)
     l.menu("AK_MT_words", text="Insérer une expression")
     if r and r.get("err"):
         l.label(text=(f"Ligne {r['line']} : " if r.get("line") else "") + r["err"], icon="ERROR")

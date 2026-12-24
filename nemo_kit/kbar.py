@@ -14,7 +14,8 @@ from urllib.parse import unquote
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import fx, panes, scripts, tl_reprise
+from . import anciens_mots, fichiers, fx, panes, rangement, scripts
+from .cherche import CMDS
 
 KINDS = (("CMD", "Commande", "Une commande de la recherche (Ctrl+Espace)"), ("FX", "Effet", "Pose un effet sur les calques choisis"), ("EXPR", "Expression", "Écrit une expression sur les propriétés choisies"),
          ("JS", "Code", "Un bout de script d'After"), ("FILE", "Fichier de script", "Un script .jsx sur le disque"))
@@ -26,18 +27,18 @@ FA = "/Library/Application Support/Adobe/CEP/extensions/KBar3"
 SOURCE = "~/Library/Preferences/aescripts/kbar/toolbars.json"
 EXPR = """(function(){var c=app.project.activeItem,L=c.selectedProperties,n=0;for(var i=0;i<L.length;i++)if(L[i].canSetExpression){L[i].expression=__E;n++}if(!n)alert("Choisir d'abord une propriété dans la timeline");})()"""
 _data, _pics, _items = {}, None, []
-here = lambda *a: os.path.join(bpy.utils.extension_path_user(__package__, create=True), *a)
+here = lambda *a: os.path.join(rangement.dossier(), *a)
 
 
 # ---------------------------------------------------------------- le fichier
 def data():
     if not _data:
-        _data.update(scripts.store("boutons.json", {"bars": []})[1])
+        _data.update(fichiers.store("boutons.json", {"bars": []})[1])
     return _data
 
 
 def save():
-    scripts.keep("boutons.json", data())
+    fichiers.keep("boutons.json", data())
     for w in bpy.context.window_manager.windows:
         for a in w.screen.areas:
             if a.type in {"NLA_EDITOR", "VIEW_3D"}:
@@ -91,11 +92,11 @@ def read(path):
     """[(nom de la barre, boutons)] d'un toolbars.json ou d'un .kbar partagé"""
     if path.lower().endswith(".json"):
         with open(path, encoding="utf-8") as f:
-            d = json.loads(tl_reprise.words(f.read()))
+            d = json.loads(anciens_mots.words(f.read()))
         return [(t.get("name") or "Barre", [convert(b) for b in t["buttons"]]) for t in d.get("toolbars", [])]
     root = here("boutons_fichiers", os.path.splitext(os.path.basename(path))[0])
     with zipfile.ZipFile(path) as z:
-        man = json.loads(tl_reprise.words(z.read("manifest.json").decode("utf-8")))
+        man = json.loads(anciens_mots.words(z.read("manifest.json").decode("utf-8")))
         for n in z.namelist():                          # seulement les scripts, et jamais en dehors du dossier
             p = os.path.normpath(os.path.join(root, n))
             if p.startswith(root + os.sep) and n.lower().endswith((".jsx", ".jsxbin", ".jsxinc", ".js")):
@@ -244,7 +245,6 @@ def menu(v):
 
 
 def command(name):
-    from .finder import CMDS
     return next((c for c in CMDS if c[0].rstrip("… ") == name.rstrip("… ")), None)
 
 
@@ -347,7 +347,7 @@ class AK_OT_kbar_source(bpy.types.Operator):
         return context.object is not None
 
     def execute(self, context):
-        from .precomp import inner
+        from .dossier import inner
         o = context.object
         im = next((n.image for m in getattr(o.data, "materials", None) or [] if m and m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), None)
         name = im.name if im else inner(o).name if inner(o) else o.name
@@ -383,7 +383,6 @@ class AK_OT_kbar_import(bpy.types.Operator):
 
 
 def _cmds(self, context, text):
-    from .finder import CMDS
     return [c[0] for c in CMDS if text.lower() in c[0].lower()]
 
 

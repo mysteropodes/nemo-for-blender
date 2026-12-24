@@ -6,14 +6,14 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty
 from gpu_extras.batch import batch_for_shader
-from . import anchor, drawings, fx, index, keylabels, links, remap, sound, source_text, trace, traj, units
-from .gfx import clip, text, width
-from .style import ACCENT, ACCENT_HI, BG, DIM, FAINT, PANEL2, PANEL3, TEXT, rgb
-from .units import T
+from . import ancre, encres, fx_pile, index, keylabels, reperes, sound, source_text, temps_video, trace, traj, traj_cles, valeurs
+from .gfx import clip, width
+from .reperes import T
+from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL2, PANEL3, TEXT, rgb
 
 AXES = ("F2696B", "7CD069", "5C9DFF", "C89BFF")        # X, Y, Z et W, ou rouge, vert, bleu et alpha
 ALONE = ("B99AFF", "F2B84B", "45CFC3", "FF8CC3", "A5D750", "6FA8FF", "FF9566")
-UNITS = {"location": " px", "scale": " %", units.ROT: "°", units.OPA: " %", remap.PATH: " s", sound.PATH: " dB", anchor.PATH: " px"}
+UNITS = {"location": " px", "scale": " %", reperes.ROT: "°", reperes.OPA: " %", temps_video.PATH: " s", sound.PATH: " dB", ancre.PATH: " px"}
 MOST = 24                                              # courbes affichées à la fois
 picks = []                                             # propriétés choisies dans la liste : (calque, propriété, composante) ; vide = toutes celles des calques choisis
 span = {}                                              # {compo: (bas, haut)} hauteur affichée quand le zoom n'est pas automatique
@@ -30,9 +30,9 @@ def on(context):
 # ---------------------------------------------------------------- quoi montrer
 def affine(o, p, i):
     """Valeur affichée = a × valeur de Blender + b"""
-    if i is not None and units.ae(o, p):
-        b = units.to_ae(o, p, i, 0.0)
-        return units.to_ae(o, p, i, 1.0) - b, b
+    if i is not None and reperes.ae(o, p):
+        b = valeurs.to_ae(o, p, i, 0.0)
+        return valeurs.to_ae(o, p, i, 1.0) - b, b
     return (180 / math.pi if T().in_degrees(p) else 1.0), 0.0
 
 
@@ -66,7 +66,7 @@ class Line:
         self.key = o.name, p, parts[0][0].array_index
         self.all = all_                                 # toutes les composantes que le temps lie
         self.unit, self.off, self.mul = UNITS.get(p, ""), 0.0, 1.0
-        self.path = p == "location" and traj.on(o)      # chemin courbe : la vitesse se compte le long de la trajectoire
+        self.path = p == "location" and traj_cles.on(o)      # chemin courbe : la vitesse se compte le long de la trajectoire
         self.fresh()
 
     def fresh(self):
@@ -86,7 +86,7 @@ class Line:
 def shown(context, o):
     """Propriétés d'un calque à dessiner : celles qu'on a choisies, sinon celles qui sont ouvertes, sinon toutes les animées"""
     t = T()
-    moving = [p for p in t.animated(o) if p not in (trace.PATH, source_text.PATH, index.PATH, drawings.PATH) and any(len(fc.keyframe_points) for fc in t.curves_for(o, p))]
+    moving = [p for p in t.animated(o) if p not in (trace.PATH, source_text.PATH, index.PATH, encres.PATH) and any(len(fc.keyframe_points) for fc in t.curves_for(o, p))]
     mine = [(p, ci) for n, p, ci in picks if n == o.name and p in moving]
     if mine:
         return mine
@@ -104,13 +104,13 @@ def lines(context):
         for p, ci in shown(context, o):
             fcs = [fc for fc in sorted(t.curves_for(o, p, ci), key=lambda f: f.array_index) if len(fc.keyframe_points)]
             vec = len(t.curves_for(o, p)) > 1 or t.splits(o, p)
-            if units.ae(o, p) or p == anchor.PATH:
-                keep = units.comps(o, p)
+            if reperes.ae(o, p) or p == ancre.PATH:
+                keep = reperes.comps(o, p)
                 fcs = [fc for fc in fcs if fc.array_index in keep]
                 vec = len(keep) > 1
             joint = [] if p in t.split_of(o) else fcs
-            label = (o.name + " · " if len(objs) > 1 else "") + fx.label(o, p)
-            parts = [(fc, *affine(o, p, fc.array_index if vec or units.ae(o, p) else None)) for fc in fcs]
+            label = (o.name + " · " if len(objs) > 1 else "") + fx_pile.label(o, p)
+            parts = [(fc, *affine(o, p, fc.array_index if vec or reperes.ae(o, p) else None)) for fc in fcs]
             if speed and p == "location" and len(parts) > 1:
                 out.append(Line(o, p, parts, ALONE[n % len(ALONE)], label, joint))
                 n += 1
@@ -245,14 +245,22 @@ def samples(l, sc, f0, f1, step):
 
 
 # ---------------------------------------------------------------- repère
+def late(context):
+    """Les courbes d'une compo posée plus tard s'écrivent au temps de la timeline. Des calques décalés différemment restent au leur"""
+    t = T()
+    D = {t.late(o, p) for o in t.picked_layers(context) if not o.hide_select for p, _ci in shown(context, o)}
+    return D.pop() if len(D) == 1 else 0
+
+
 class View:
     """Passage des images et des valeurs aux pixels"""
 
     def __init__(self, context, L=None, S=None):
         t, self.region, sc = T(), context.region, context.scene
         self.y0, self.y1 = t.foot(self.region)[1], t.marker_band(self.region)[0]
-        self.X = lambda f: t.x_of(self.region, f)
-        self.F = lambda x: self.region.view2d.region_to_view(x, 0)[0]
+        self.late = d = late(context)
+        self.X = lambda f: t.x_of(self.region, f, d)
+        self.F = lambda x: self.region.view2d.region_to_view(x, 0)[0] - d
         if S is not None and sc.ak_graph_auto and not hold[0] or sc.name not in span:
             span[sc.name] = fit(L or [], S or [], sc)
         self.lo, self.hi = span[sc.name]
@@ -290,7 +298,7 @@ def nice(d):
 
 def number(v, unit="", step=None):
     n = 0 if step and step >= 1 or not step and abs(v) >= 1000 else 1 if not step or step >= .1 else 2 if step >= .01 else 3
-    return units.fr(v, n) + unit
+    return reperes.fr(v, n) + unit
 
 
 # ---------------------------------------------------------------- dessin
@@ -330,11 +338,12 @@ def draw(context, p, X, y_top, words):
     t, sc, region = T(), context.scene, context.region
     u, w, speed = t.px, region.width, sc.ak_graph_kind == "SPEED"
     L = lines(context)
-    f0, f1 = region.view2d.region_to_view(0, 0)[0], region.view2d.region_to_view(w, 0)[0]
+    d = late(context)
+    f0, f1 = region.view2d.region_to_view(0, 0)[0] - d, region.view2d.region_to_view(w, 0)[0] - d
     step = (f1 - f0) / max(w, 1) * (2 if len(L) < 9 else 4)
     S = [samples(l, sc, f0, f1, step) for l in L]
-    from . import expr_field
-    R = expr_field.results(context, f0, f1)             # après expression, pour celles dont l'icône est allumée
+    from . import expr_dessin
+    R = expr_dessin.results(context, f0, f1)             # après expression, pour celles dont l'icône est allumée
     v = View(context, L, S + [[(0, c)] for _c, c in R])
     p.rect(0, v.y0, w, v.y1, rgb(PANEL2, .55))
     if not L and not R:
@@ -357,7 +366,7 @@ def draw(context, p, X, y_top, words):
     if b:
         p.rect(*b, rgb(ACCENT, .07), u(2), rgb(ACCENT_HI, .55), 1)
     p.flush()
-    now, tags = sc.frame_current, []
+    now, tags = sc.frame_current - d, []
     with clip(0, v.y0, w, v.y1):
         for l, s in zip(L, S):
             col = rgb(l.color)
@@ -393,7 +402,7 @@ def draw(context, p, X, y_top, words):
     for i, q in enumerate(tags):                        # valeurs à la tête de lecture, sans se chevaucher
         if i:
             q[0] = max(q[0], tags[i - 1][0] + u(13))
-    x = X(now)
+    x = v.X(now)
     for y, s, col in tags:
         if -u(5) < x < w:
             k = width(s, u(10))
@@ -419,7 +428,7 @@ def toggled(s, context):
     t = T()
     if s.ak_graph and t and context.window:             # les propriétés animées doivent se voir dans la liste
         for o in t.picked_layers(context):
-            A = [p for p in t.animated(o) if p not in (trace.PATH, source_text.PATH, index.PATH, drawings.PATH)]
+            A = [p for p in t.animated(o) if p not in (trace.PATH, source_text.PATH, index.PATH, encres.PATH)]
             if A and not any(p in A for p in t.shown(o)):
                 t.show(o, set(t.shown(o)) | set(A))
     redraw()

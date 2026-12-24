@@ -2,7 +2,7 @@
 import json, math, os, random, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anim2d, cells, ease_curve as C, ease_strip as E, flow, inbetween, kease, skin, tween, units
+from bl_ext.user_default.nemo_kit import anim2d, cells, cases, ease_curve as C, ease_strip as E, flow, inbetween, kease, skin, tween, units
 T = units.T(); S = lambda: bpy.context.scene
 compo(480, 270)
 # ---- les points, seuls
@@ -51,7 +51,7 @@ def calque(nom, cles):
 A = calque("A", ((0, 0), (10, 1), (20, 3), (30, None))); B = calque("B", ((0, 0), (12, 2)))
 def choisir(o, f):
     for q in S().objects: q.select_set(q == o)
-    bpy.context.view_layer.objects.active = o; cells.span = None; S().frame_set(f)
+    bpy.context.view_layer.objects.active = o; cases.span = None; S().frame_set(f)
 fr = lambda o, f: next(q.drawing for q in o.data.layers[0].frames if q.frame_number == f)
 xm = lambda o, f: fr(o, f).strokes[0].points[3].position[0]
 TW = lambda o: [f for f, v in anim2d.keys(o).items() if v == "TWEEN"]
@@ -89,7 +89,7 @@ tween.apply([(A, 0, 10)], C.pack(C.move(C.split(SOFT, .4)[0], {1}, .05, .3))); r
 presse = "rien"; do("COPY"); choisir(B, 4); do("PASTE")
 ok("copier, coller", tween.read(B, 0)["pts"] == ref and juste(B, 0, 2) < .001)
 do("RESET"); ok("réinitialiser", tween.read(B, 0)["curve"] == tween.SOFT and not tween.read(B, 0)["pts"])
-choisir(B, 4); A.select_set(True); cells.span = (("A", "B"), 0, 15)
+choisir(B, 4); A.select_set(True); cases.span = (("A", "B"), 0, 15)
 L = [(o.name, k) for o, k, _e in tween.chosen(bpy.context)]; do("PASTE")
 ok("plusieurs intervalles reçoivent la courbe", len(L) >= 3 and all(tween.read(bpy.data.objects[n], k)["pts"] == ref for n, k in L), L)
 choisir(A, 3); E.act = ("A", 0); E.picks = {1}; do("CORNER"); q = tween.read(A, 0)["pts"][1]; ok("point d'angle", q[:2] == q[2:4] == q[4:6], q)

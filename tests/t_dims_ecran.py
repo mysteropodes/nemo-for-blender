@@ -5,7 +5,7 @@ S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
 sys.path.append(os.path.dirname(__file__))
 import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); from ecran import simule
-from bl_ext.user_default.nemo_kit import skin, units
+from bl_ext.user_default.nemo_kit import skin, tl_places, units
 T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
@@ -33,19 +33,19 @@ def shot(n): return lambda: bpy.ops.screen.screenshot(filepath=OUT + "/" + n + "
 def esc(): touche("ESC")
 def ouvre():
     o = O("Rectangle"); T.show(o, {"location", "scale", units.ROT}); bpy.ops.nemo_kit.prop(do="WATCH", name=o.name, path="location")
-def droit(p): return lambda: (lambda q: clic(q[0] + T.px(skin.PROP + 14), q[1], "RIGHTMOUSE"))(ligne("Rectangle", p))
+def droit(p): return lambda: (lambda q: clic(q[0] + T.px(tl_places.PROP + 14), q[1], "RIGHTMOUSE"))(ligne("Rectangle", p))
 def lignes(p):
     with bpy.context.temp_override(window=W(), area=A("DOPESHEET_EDITOR"), region=G("DOPESHEET_EDITOR", "CHANNELS")): return [s[4] for s in T.rows(bpy.context, G("DOPESHEET_EDITOR", "CHANNELS"))[1] if s[0].name == "Rectangle" and s[1] == p]
 def choisit(): x = W(); ev(R["x"], R["y"]); touche_ici("RET")
 def premier():
-    q = ligne("Rectangle", "location"); x, y = q[0] + T.px(skin.PROP + 14), q[1]
+    q = ligne("Rectangle", "location"); x, y = q[0] + T.px(tl_places.PROP + 14), q[1]
     ev(x + 30, y - 4); ev(x + 34, y - 6)
 def valide(): simule(W(), type="S", value="PRESS"); simule(W(), type="S", value="RELEASE")
 def v_lignes(): ok("deux lignes, X et Y", lignes("location") == [0, 1], lignes("location")); shot("dims_lignes")()
 def x_off():
     a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")
     with bpy.context.temp_override(window=W(), area=a, region=r): q = next(s for s in T.rows(bpy.context, r)[1] if s[1] == "location" and s[4] == 0)
-    clic(r.x + T.px(skin.WATCH), r.y + (q[2] + q[3]) / 2)
+    clic(r.x + T.px(tl_places.WATCH), r.y + (q[2] + q[3]) / 2)
 def v_off(): o = O("Rectangle"); ok("chronomètre de X seul", not T.curves_for(o, "location", 0) and T.curves_for(o, "location", 1))
 def champ():
     a = next((a for a in W().screen.areas if a.type == "PROPERTIES"), None) or A("VIEW_3D"); r = next((x for x in a.regions if x.type == ("WINDOW" if a.type == "PROPERTIES" else "UI")), None); R["p"] = (a.type, r and (r.x, r.y, r.width, r.height)); print("PANNEAU", [(a.type, a.x, a.y, a.width, a.height) for a in W().screen.areas])

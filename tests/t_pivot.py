@@ -3,14 +3,14 @@ import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__
 from commun import *
 import numpy as np
 from mathutils import Vector
-from bl_ext.user_default.nemo_kit import pivot, units, trace, rig, precomp, pen
+from bl_ext.user_default.nemo_kit import pivot, units, cadres, trace, rig, precomp, pen
 ops = bpy.ops.nemo_kit
 def seul(o):
     for x in bpy.context.scene.objects: x.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active = o
 def faire(k): ops.add_layer("EXEC_DEFAULT", kind=k); return bpy.context.object
 def ecran(o):
-    bpy.context.view_layer.update(); m = o.matrix_world; return np.array([list(m @ v)[:2] for v in units.box(o)])
+    bpy.context.view_layer.update(); m = o.matrix_world; return np.array([list(m @ v)[:2] for v in cadres.box(o)])
 compo(1920, 1080); S = bpy.context.scene
 for k in ("RECT", "TEXT", "SOLID"):
     o = faire(k); seul(o); o.ak_x, o.ak_y, o.ak_r, o.ak_scale_free = 700, 300, 30, True; o.ak_sx, o.ak_sy = 150, 60

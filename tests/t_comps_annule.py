@@ -1,5 +1,7 @@
 """Annulations en rafale, avec des accords non enregistrés entre deux étapes"""
 import os; os.environ["AK_Q"] = "vide"; exec(open(os.environ["AK_TESTS"] + "/t_comps.py").read())
+from bl_ext.user_default.nemo_kit import comp_empreinte
+from bl_ext.user_default.nemo_kit import comp_lien
 import random, faulthandler; faulthandler.enable()
 def film():
     A = vide(); lay("SOLID", "Fond", (.1, .1, .2), s=1); B = neuve("Logo", 1100, 700, 100)
@@ -21,8 +23,8 @@ def coup():
         veille()
         if cl.settle(C.scene): BAD.append(("encore", a))
         for x in D.objects:
-            q = cl.source(x)
-            if q is not None and "location" not in cl._alive(x) and abs(x.location.y - q.location.y) > 1e-4 and x.parent and cl.COMP in x.parent: BAD.append(("écart", a, x.name))
+            q = comp_lien.source(x)
+            if q is not None and "location" not in comp_empreinte._alive(x) and abs(x.location.y - q.location.y) > 1e-4 and x.parent and cl.COMP in x.parent: BAD.append(("écart", a, x.name))
     for x in D.objects:
         n = len(x.data.materials) if x.data and hasattr(x.data, "materials") else 0
         if n != len(x.material_slots): print("DESACCORD", x.name, n, len(x.material_slots), flush=True)

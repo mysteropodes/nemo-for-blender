@@ -1,7 +1,8 @@
 """PART=1 fil, 2 fil vers le haut, 3 glisser un calque, 4 molette, œil et rectangle. Beaucoup de calques : la liste défile quand on tire un fil, un calque, l'œil ou le rectangle vers le haut ou le bas, et à la molette pendant le geste"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import tl_defile, multiparent as mp, folders
+from bl_ext.user_default.nemo_kit import tl_places
+from bl_ext.user_default.nemo_kit import tl_defile, multiparent as mp, folders, folders_ops
 N = 40; D = "DOPESHEET_EDITOR"
 C = lambda: next(r for r in A(D).regions if r.type == "CHANNELS")
 def borne():
@@ -50,19 +51,19 @@ if P == "1": Q += [*appui(px, y_de(0)), va(px, milieu), rien, defile("au milieu,
 if P == "2": Q += [lambda: S().__setattr__("ak_defile", 300), rien, lambda: R.update(un=vue_liste()[3]), *appui(px, lambda: ligne(R["un"])[1]), va(px, milieu), va(px, haut), *attend, defile("fil tiré en haut : la liste remonte", lambda v: v < 290), *attend, *attend, *attend, *attend,
       defile("jusqu'à la première ligne, pas plus loin", lambda v: v == 0), va(px, lambda: borne()[0] - 30), lache, rien, lambda: ok("lâché hors de la liste : pas de parent", O(R["un"]).parent is None, O(R["un"]).parent)]
 # --- glisser un calque
-nx = lambda: C().x + T.px(skin.NAME + 20)
+nx = lambda: C().x + T.px(tl_places.NAME + 20)
 def range_():
     L = ordre(); v = vue_liste(); R["voisin"] = v[len(v) // 2]; R["m"] = nx(), ligne(R["voisin"])[1] - 3; ev(*R["m"])
 def a_change():
     L = ordre(); ok("le calque est rangé sous celui qu'on visait", L.index(R["un"]) == L.index(R["voisin"]) + 1 and L.index(R["un"]) > R["n"] and len(L) == N, (L.index(R["un"]), L.index(R["voisin"]), R["n"]))
 if P == "3": Q += [lambda: S().__setattr__("ak_defile", 0), rien, lambda: R.update(un=premier()), *appui(nx, y_de(0)), va(nx, milieu), rien, va(nx, bas), *attend, *attend, defile("calque glissé en bas : la liste descend", lambda v: v > 40),
-      lambda: ok("un trait montre où il tombera, dans la partie visible", folders.drop and borne()[0] - C().y - 2 <= folders.drop[0] <= borne()[1] - C().y + 2, folders.drop), shot("calque"), range_, rien, lache, rien, rien, a_change,
+      lambda: ok("un trait montre où il tombera, dans la partie visible", folders_ops.drop and borne()[0] - C().y - 2 <= folders_ops.drop[0] <= borne()[1] - C().y + 2, folders_ops.drop), shot("calque"), range_, rien, lache, rien, rien, a_change,
       lambda: R.update(un=vue_liste()[4]), *appui(nx, lambda: ligne(R["un"])[1]), va(nx, milieu), va(nx, haut), *attend, *attend, *attend, *attend, *attend, defile("glissé en haut : la liste remonte jusqu'en haut", lambda v: v == 0), lache, rien, rien, lambda: ok("rangé tout en haut", ordre()[0] == R["un"], (ordre()[:2], R["un"])),
       lambda: touche("Z", oskey=True), rien, rien, lambda: ok("Cmd+Z le remet à sa place", ordre()[0] != R["un"], ordre()[0])]
 # --- molette pendant le geste, Échap, simple clic près du bord
 def molette(s): return lambda: ev(*R["m"], s, "PRESS")
 if P == "4": Q += [lambda: S().__setattr__("ak_defile", 0), rien, lambda: R.update(un=premier(), l=ordre()), *appui(nx, y_de(0)), va(nx, milieu), rien, *[molette("WHEELDOWNMOUSE")] * 3, rien, defile("molette pendant qu'on glisse : la liste descend", lambda v: v > 60), molette("WHEELUPMOUSE"), rien,
-      lambda: ev(*R["m"], "ESC", "PRESS"), rien, lache, lambda: ok("Échap : rien ne bouge", ordre() == R["l"] and folders.drop is None), garde("d"), lambda: clic(nx(), ligne(vue_liste()[-1])[1]), rien, rien, rien, lambda: ok("simple clic sur la dernière ligne : pas de défilement", S().ak_defile == R["d"], (R["d"], S().ak_defile))]
+      lambda: ev(*R["m"], "ESC", "PRESS"), rien, lache, lambda: ok("Échap : rien ne bouge", ordre() == R["l"] and folders_ops.drop is None), garde("d"), lambda: clic(nx(), ligne(vue_liste()[-1])[1]), rien, rien, rien, lambda: ok("simple clic sur la dernière ligne : pas de défilement", S().ak_defile == R["d"], (R["d"], S().ak_defile))]
 # --- œil peint, rectangle dans les barres
 ex = lambda: C().x + T.px(skin.EYE)
 if P == "4": Q += [lambda: S().__setattr__("ak_defile", 0), rien, *appui(ex, y_de(0)), va(ex, milieu), va(ex, bas), *attend, *attend, defile("œil glissé vers le bas : la liste descend", lambda v: v > 40), lache, rien,

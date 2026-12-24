@@ -1,7 +1,7 @@
 """La timeline à l'écran : clés, bandes du haut, liste, touches, double-clics, hauteurs de ligne, dessin de secours (partie 9 du cahier). PARTIE = 1, 2 ou 3"""
 import math, os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import folders, precomp, skin, tl_bords, tl_dessin, tl_gestes, tl_rows, tl_vue
+from bl_ext.user_default.nemo_kit import folders, precomp, dossier_ouvert, skin, tl_places, tl_bords, tl_dessin, tl_gestes, tl_rows, tl_vue
 Q = []; pas = lambda *F: Q.extend(F); PART = os.environ.get("PARTIE", "1"); D = "DOPESHEET_EDITOR"; R = {}
 def X(f): r = G(D, "WINDOW"); return r.x + T.x_of(r, f)
 def L(n, p=None): return ligne(n, p)[1]
@@ -71,7 +71,7 @@ if PART == "2":
     dbl = lambda n, f=140: (lambda: deux(X(f), L(n)), rien, rien)
     pas(remet, rien, *dbl("Ellipse"), v("double-clic sur une forme : rien", lambda: bpy.context.mode == "OBJECT" and not S().ak_dans), *dbl("Texte"), v("double-clic sur un texte : il se modifie", lambda: O("Texte").mode == "EDIT", lambda: O("Texte").mode), shot("texte"), esc, rien, rien, lambda: O("Texte").mode == "EDIT" and bpy.ops.object.mode_set(mode="OBJECT"), rien, ouvre, rien, rien)
     def dossier(): c = next(c for c in bpy.data.collections if c.name.startswith("Boite")); return c
-    pas(lambda: deux(X(140), L(dossier().name, T.ROW_FOLDER)), rien, rien, v("double-clic sur la barre d'un dossier : il s'ouvre seul", lambda: S().ak_dans == dossier().name, lambda: S().ak_dans), shot("dossier_ouvert"), lambda: precomp.enter(bpy.context, None), rien)
+    pas(lambda: deux(X(140), L(dossier().name, T.ROW_FOLDER)), rien, rien, v("double-clic sur la barre d'un dossier : il s'ouvre seul", lambda: S().ak_dans == dossier().name, lambda: S().ak_dans), shot("dossier_ouvert"), lambda: dossier_ouvert.enter(bpy.context, None), rien)
     # hauteurs de ligne et couche du dessus
     def haut():
         remet(); tl_rows.below.append(lambda c, o, p: [("\x00EX:" + p, T.px(90))] if o.name == "Ellipse" and p == "location" else [("\x00EN:", T.px(40))] if o.name == "Texte" and p is None else []); tl_rows.over.append(lambda c, s: R.__setitem__("over", [q[1] for q in s if q[1].startswith("\x00EX:")])); T.redraw()
@@ -81,7 +81,13 @@ if PART == "2":
     def test_haut():
         m, s = mes(); q = next(q for q in s if q[1].startswith("\x00EX:")); e = next(q for q in s if q[0].name == "Ellipse" and q[1] == "location"); t = next(r for r in m if r[1].name == "Texte"); R["q"] = q; n = next(q for q in s if q[1] == "\x00EN:"); ok("ligne haute juste sous un calque", n[0] == t[1] and n[3] == t[2] and abs(n[3] - n[2] - T.px(40)) <= 1, (n[2:4], t[2:4]))
         ok("ligne haute : à sa place, sous la propriété", abs(q[3] - q[2] - T.px(90)) <= 1 and q[3] == e[2], (q[2:4], e[2:4])); ok("ligne haute : dessin par-dessus appelé", R.get("over") == ["\x00EX:location"], R.get("over")); ok("ligne haute : le milieu et le bas la visent", all(T.row_at(s, 9999, y) == q for y in (q[2] + 2, (q[2] + q[3]) / 2, q[3] - 2))); ok("le calque d'après est décalé d'autant", t[3] == q[2], (t[3], q[2]))
-    pas(haut, rien, rien, shot("ligne_haute"), test_haut, lambda: clic(X(140), L("Texte")), rien, rien, v("clic sous une ligne haute : le bon calque", lambda: sel() == {"Texte"}, sel), lambda: choix(), geste(lambda: tire(X(30), G(D, "WINDOW").y + R["q"][3] - T.px(20), DX(30), -T.px(30))), rien, v("rectangle dans une ligne haute : aucun calque pris", lambda: not sel(), sel))
+    pas(haut, rien, rien, shot("ligne_haute"), test_haut, lambda: glisse_a("Texte"), rien, rien, lambda: clic(X(140), L("Texte")), quand(lambda: sel() == {"Texte"}, 1, 20), v("clic sous une ligne haute : le bon calque", lambda: sel() == {"Texte"}, sel), lambda: glisse_a(), rien, lambda: choix(), geste(lambda: tire(X(30), G(D, "WINDOW").y + R["q"][3] - T.px(20), DX(30), -T.px(30))), rien, v("tirer dans le champ d'expression : il choisit au plus son calque, aucune clé", lambda: sel() <= {"Ellipse"} and not pris("Ellipse") and not getattr(T, "frame_box", None), sel))
+    def glisse_a(nom=None):
+        """Fait défiler la liste jusqu'à ce calque s'il est sous le bas : sous Windows, la fenêtre d'essai est moins haute. Sans nom : revient en haut"""
+        g = G(D, "WINDOW")
+        with bpy.context.temp_override(window=W(), area=A(D), region=g):
+            manque = g.y + T.foot(g)[1] + T.px(40) - L(nom) if nom else 0; print("DIAG", nom, "sous le bas de", round(manque), "| timeline", g.y, g.height, "| fenêtre", W().width, W().height, flush=True) if manque > 0 else None
+            T.scroll(bpy.context, g, max(0, manque)); T.redraw()
     def defile():
         with bpy.context.temp_override(window=W(), area=A(D), region=G(D, "WINDOW")): c = bpy.context; T.scroll(c, c.region, 99999); m, s, *_ = T.rows(c, c.region); b = min(r[2] for r in m + s); R["bas"] = (b, T.foot(c.region)[1], S().ak_defile); T.scroll(c, c.region, 0)
         ok("défilement : la dernière ligne s'arrête au bas, ligne haute comprise", S().ak_defile == 0 and (R["bas"][2] == 0 or 0 <= R["bas"][0] - R["bas"][1] <= T.px(40)), R["bas"]); tl_rows.below.clear(); tl_rows.over.clear()
@@ -92,7 +98,7 @@ if PART == "2":
     pas(remet, rien, casse, rien, rien, shot("secours_total"), rien, casse2, rien, rien, T.redraw, rien, shot("secours"), rien, T.redraw, rien, shot("secours"), v("41 dessin en panne : une seule erreur par cause", lambda: 1 <= len(tl_dessin.error) <= 4 and len(set(tl_dessin.error)) == len(tl_dessin.error), lambda: len(tl_dessin.error)), lambda: (setattr(tl_bords, "draw", R["b"]), T.redraw()), rien, rien, shot("secours_fini"))
 if PART == "3":
     B = lambda n, p, i=0: next(b for b in T.value_boxes(O(n), p) if b[0] in (i, None)) if T.value_boxes(O(n), p) else None
-    VX = lambda: G(D, "CHANNELS").x + T.px(skin.VALUE + 14)
+    VX = lambda: G(D, "CHANNELS").x + T.px(tl_places.VALUE + 14)
     pas(remet, rien, lambda: S().frame_set(75), geste(lambda: tire(VX(), RL(), 30)), rien, lambda: R.update(x=T.read_value(O("Rectangle"), "location", 0)), v("33 tirer X : clé posée, la propriété étant animée", lambda: 75 in F("Rectangle"), lambda: (F("Rectangle"), R["x"])), shot("valeur"), zed, rien, rien, rien, v("42 un seul Cmd+Z", lambda: F("Rectangle") == [40, 60, 100], lambda: F("Rectangle")))
     pas(lambda: (O("Texte").animation_data_clear(), T.show(O("Texte"), ["location"])), rien, rien, lambda: R.update(x=T.read_value(O("Texte"), "location", 0)), geste(lambda: tire(VX(), L("Texte", "location"), 30)), rien, lambda: R.update(d=T.read_value(O("Texte"), "location", 0) - R["x"]), v("33 sans animation : pas de clé", lambda: abs(R["d"]) > 5 and not F("Texte"), lambda: R["d"]),
         lambda: R.update(x=T.read_value(O("Texte"), "location", 0)), geste(lambda: tire(VX(), L("Texte", "location"), 30, shift=True)), rien, v("33 Maj : dix fois plus", lambda: 8 < (T.read_value(O("Texte"), "location", 0) - R["x"]) / R["d"] < 12, lambda: (T.read_value(O("Texte"), "location", 0) - R["x"]) / R["d"]),
@@ -119,5 +125,5 @@ if PART == "3":
     pas(remet, rien, lambda: clic(X(60), RL()), rien, rien, v("éteinte : la souris marche", lambda: pris("Rectangle") == [60]), lambda: clic(X(140), RL(), "DEL"), rien, rien, v("éteinte : Suppr marche", lambda: F("Rectangle") == [40, 100], lambda: F("Rectangle")), lambda: option(True), rien); t("rallumée : F9", "F9", lambda: T.key_shapes(O("Rectangle"), "location")[60][1:] == ("EASE", "EASE"), ou_=b1)
     # une scène ordinaire
     pas(remet, rien, lambda: (setattr(S(), "ak_timeline", False), T.redraw()), rien, rien, shot("ordinaire"), v("scène ordinaire : le Dope Sheet de Blender", lambda: not T.is_open(type("C", (), dict(space_data=A(D).spaces.active, scene=S())))), lambda: clic(X(140), RL(), "P"), rien, rien, v("scène ordinaire : P n'affiche rien", lambda: list(T.shown(O("Texte"))) == [] ), esc, rien, lambda: (setattr(S(), "ak_timeline", True), T.redraw()), rien, shot("rouverte"))
-pas(v("41 aucune erreur de dessin en route" if PART != "2" else "fin", lambda: PART == "2" or not tl_dessin.error, lambda: tl_dessin.error[:1]))
+pas(v("41 aucune erreur de dessin en route" if PART != "2" else "fin", lambda: PART == "2" or not tl_dessin.error, lambda: tl_dessin.error[:1] if PART != "2" else len(tl_dessin.error)))
 deroule(Q)

@@ -1,7 +1,7 @@
 """Palettes reliées aux calques"""
 import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import palette as P, fx, layers, shape_look
+from bl_ext.user_default.nemo_kit import palette as P, fx, layers, aplats, shape_look
 wm = bpy.context.window_manager; compo(400, 200)
 def forme(k, x, c):
     bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind=k, color=c); o = bpy.context.object; o.scale = (.25,) * 3; o.location.x = x; return o
@@ -18,13 +18,13 @@ ok("changer la teinte change ses deux calques au rendu, pas l'autre", proche(q(6
 choisir(c); wm.ak_pal_where = "LINE"; bpy.ops.nemo_kit.swatch(uid=p.swatches[0].uid)
 ok("contour posé et relié", c.ak_line_on and P.close(c.ak_line_color, B) and len(P.links(c)) == 2, P.links(c))
 p.swatches[0].color = R; ok("le contour suit", P.close(c.ak_line_color, R))
-wm.ak_pal_where = "FILL"; bpy.ops.nemo_kit.duplicate(); d = bpy.context.object; p.swatches[1].color = (1, 1, 1); ok("une copie reste reliée", d != c and P.close(layers.flat_color(d), (1, 1, 1)) and P.close(layers.flat_color(c), (1, 1, 1)))
-choisir(d); bpy.ops.nemo_kit.palette(do="FREE"); p.swatches[1].color = V; ok("détachée, elle garde sa couleur", P.close(layers.flat_color(d), (1, 1, 1)) and P.close(layers.flat_color(c), V))
+wm.ak_pal_where = "FILL"; bpy.ops.nemo_kit.duplicate(); d = bpy.context.object; p.swatches[1].color = (1, 1, 1); ok("une copie reste reliée", d != c and P.close(aplats.flat_color(d), (1, 1, 1)) and P.close(aplats.flat_color(c), (1, 1, 1)))
+choisir(d); bpy.ops.nemo_kit.palette(do="FREE"); p.swatches[1].color = V; ok("détachée, elle garde sa couleur", P.close(aplats.flat_color(d), (1, 1, 1)) and P.close(aplats.flat_color(c), V))
 wm.clipboard = "https://coolors.co/264653-2a9d8f-e9c46a  .x{color:#F4A261}"; bpy.ops.nemo_kit.palette(do="PASTE"); n = P.current()
 ok("codes collés (adresse et css)", not bpy.app.background and [P.hexa(w.color) for w in n.swatches] == ["264653", "2A9D8F", "E9C46A", "F4A261"] or [P.hexa(x) for _n, x in P.read_text("https://coolors.co/264653-2a9d8f-e9c46a  .x{color:#F4A261}")] == ["264653", "2A9D8F", "E9C46A", "F4A261"])
 if n == p or len(n.swatches) != 4: n = P.new("Autre", [P.from_hex(h) for h in ("264653", "2A9D8F", "E9C46A", "F4A261")])
-choisir(); bpy.ops.nemo_kit.palette(do="SWAP"); ok("échange de palette, teinte pour teinte", P.hexa(layers.flat_color(a)) == "264653" and P.hexa(layers.flat_color(c)) == "2A9D8F", [P.hexa(layers.flat_color(o)) for o in (a, b, c)])
-choisir(a, b, c); bpy.ops.nemo_kit.palette(do="SPREAD"); L = [P.hexa(layers.flat_color(o)) for o in P.bench.picked(bpy.context)]; ok("répartir dans l'ordre", L == ["264653", "2A9D8F", "E9C46A"], L)
+choisir(); bpy.ops.nemo_kit.palette(do="SWAP"); ok("échange de palette, teinte pour teinte", P.hexa(aplats.flat_color(a)) == "264653" and P.hexa(aplats.flat_color(c)) == "2A9D8F", [P.hexa(aplats.flat_color(o)) for o in (a, b, c)])
+choisir(a, b, c); bpy.ops.nemo_kit.palette(do="SPREAD"); L = [P.hexa(aplats.flat_color(o)) for o in P.bench.picked(bpy.context)]; ok("répartir dans l'ordre", L == ["264653", "2A9D8F", "E9C46A"], L)
 bpy.ops.nemo_kit.swatch_edit(do="PICK", i=1); ok("trouver les calques d'une teinte", len(bpy.context.selected_objects) >= 1 and all("ak_teintes" in o for o in bpy.context.selected_objects))
 import struct
 def bloc(n, v): s = (n + "\0").encode("utf-16-be"); d = struct.pack(">H", len(n) + 1) + s + b"RGB " + struct.pack(">3fH", *v, 0); return struct.pack(">HI", 1, len(d)) + d

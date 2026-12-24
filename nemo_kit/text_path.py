@@ -1,26 +1,24 @@
 """Options de tracé d'un texte, comme dans After : ses lettres se posent le long d'une forme ou d'un masque, après les animateurs.
 Le texte reste le calque d'origine ; c'est un effet « chemin » de sa pile, donc ses marges ont leurs lignes et leurs clés dans la timeline."""
 import bpy
-from bpy.props import EnumProperty
-from . import fx, text_range
+from . import fx_pile, fx_table, text_noeuds
 from .comp import PX
-from .langue import fr
-from .units import T, in_comp
+from .reperes import T
 
 KIND, NAME, BARE = "chemin", "AK Tracé", "ak_nu"
-SPEC = {q[0]: q for q in fx.FX[KIND][3]}
+SPEC = {q[0]: q for q in fx_table.FX[KIND][3]}
 SWITCHES = ("c_inverse", "c_perp", "c_force")
 
 
 def mine(o):
     """Le numéro de l'effet et s'il est allumé, ou None"""
-    return next(((i, on) for i, k, on in fx.stack(o) if k == KIND), None)
+    return next(((i, on) for i, k, on in fx_pile.stack(o) if k == KIND), None)
 
 
 def spec(o):
     """(numéro, forme suivie) ou None"""
     q = mine(o) if o.type == "FONT" else None
-    x = o.get(fx.prop(q[0], "c_trace")) if q and q[1] else None
+    x = o.get(fx_pile.prop(q[0], "c_trace")) if q and q[1] else None
     return (q[0], x) if isinstance(x, bpy.types.Object) and x.type == "CURVE" and x.data.splines else None
 
 
@@ -37,7 +35,7 @@ def bare(x):
         h = bpy.data.objects.new("AK tracé nu · " + x.name, x.data)
         h["ak_de"], h["ak_interne"] = x.name, 1
         m = h.modifiers.new("AK Nu", "NODES")
-        m.node_group = text_range._tree("Tracé nu", [], naked)
+        m.node_group = text_noeuds._tree("Tracé nu", [], naked)
         x[BARE] = h
     if h.data != x.data:
         h.data = x.data
@@ -52,7 +50,7 @@ def naked(net, geo, _I):
 
 def source(net, geo, I):
     """Les lettres, plus la place de chacune sur sa ligne de base : son milieu et ses deux bords"""
-    from .text_range import PIV, _named, _source, _store
+    from .text_noeuds import PIV, _named, _source, _store
     g = _source(net, geo, I)
     where = net("GeometryNodeInputPosition").outputs[0]
     g = _store(net, g, "ak_av", net("ShaderNodeSeparateXYZ", {0: _named(net, PIV, "FLOAT_VECTOR")}).outputs[0], "FLOAT")
@@ -75,7 +73,7 @@ ROAD = [("Tracé", "Object"), ("Calque", "Object"), ("Première marge", "Float")
 
 def road(net, geo, I):
     """Pose chaque lettre à sa distance sur le tracé. Tout ce que les animateurs ont fait tourne avec elle"""
-    from .text_range import _named, _store
+    from .text_noeuds import _named, _store
     m = net.math
     line = net("GeometryNodeMeshToPoints", {0: net("GeometryNodeObjectInfo", {0: I["Tracé"]}, transform_space="ORIGINAL").outputs["Geometry"]}).outputs[0]
     line = net("GeometryNodeDeleteGeometry", {0: line, 1: net("FunctionNodeCompare", {"A": net("GeometryNodeInputIndex").outputs[0], "B": I["Points"]}, data_type="INT", operation="GREATER_EQUAL").outputs[0]}, domain="POINT").outputs[0]
@@ -158,59 +156,15 @@ def feed(I, x, back):
 
 def pose(o, add):
     """Le modificateur du tracé, après les animateurs ; add vient de text_range.build"""
-    from .fx_geo import drive
+    from .fx_noeuds import drive
     i, x = spec(o)
-    m, ids = add(NAME, text_range._tree("Tracé", ROAD, road))
-    I = text_range.inputs(m)
-    feed(I, x, o.get(fx.prop(i, "c_inverse"), 0) > .5)
+    m, ids = add(NAME, text_noeuds._tree("Tracé", ROAD, road))
+    I = text_noeuds.inputs(m)
+    feed(I, x, o.get(fx_pile.prop(i, "c_inverse"), 0) > .5)
     for k, n in (("c_debut", "Première marge"), ("c_fin", "Dernière marge")):
-        drive(o, m, ids[n], fx.prop(i, k))
+        drive(o, m, ids[n], fx_pile.prop(i, k))
     for k, n in (("c_perp", "Perpendiculaire"), ("c_force", "Forcer")):
-        I[n].value = o.get(fx.prop(i, k), SPEC[k][3]) > .5
-
-
-def frame(o):
-    """Le cadre du texte là où ses lettres sont posées ; Blender, lui, garde celui du texte droit"""
-    import numpy as np
-    from mathutils import Vector
-    dg = bpy.context.view_layer.depsgraph
-    e = o.evaluated_get(dg) if dg else o
-    g = e.evaluated_geometry() if e.is_evaluated else None          # à garder : la surface disparaît avec lui
-    me = g.mesh if g else None
-    if me is None or not len(me.vertices):
-        return None
-    v = np.empty(len(me.vertices) * 3, np.float32)
-    me.vertices.foreach_get("co", v)
-    a, b = v.reshape(-1, 3).min(0), v.reshape(-1, 3).max(0)
-    return [Vector((float(x), float(y), float(z))) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]
-
-
-def tick(o):
-    """La forme suivie a changé de données, ou elle a disparu"""
-    q, m = spec(o), o.modifiers.get(NAME)
-    if (q is None) != (m is None):
-        fx.rebuild(o)
-    elif q and m.node_group and feed(text_range.inputs(m), q[1], o.get(fx.prop(q[0], "c_inverse"), 0) > .5):
-        o.update_tag()
-
-
-# ---------------------------------------------------------------- choix du tracé
-def attach(context, o, x):
-    """Le texte prend ce tracé ; x None : il redevient droit"""
-    q = mine(o)
-    if x is None:
-        if q:
-            fx.drop(o, q[0])
-            fx.save(o, [s for s in fx.stack(o) if s[0] != q[0]])
-        return True
-    if not fx.able(o, KIND, x):
-        return False
-    i = q[0] if q else fx.add(context, o, KIND)
-    if i is None:
-        return False
-    fx.set_param(o, i, SPEC["c_trace"], x)
-    o.update_tag()
-    return True
+        I[n].value = o.get(fx_pile.prop(i, k), SPEC[k][3]) > .5
 
 
 _kept = []
@@ -221,107 +175,5 @@ def _shapes(self, context):
     o, s = context.object, context.scene
     L = [x for x in T().ordered_layers(context) if x.type == "CURVE" and x != o]
     L += [x for x in s.objects if x.type == "CURVE" and x not in L and x != o and x.get("ak_calque") and not x.get("ak_interne")]       # un masque caché de la timeline
-    _kept = [("NONE", "Aucun", "Texte droit"), *((x.name, x.name, "") for x in L if fx.able(o, KIND, x))]
+    _kept = [("NONE", "Aucun", "Texte droit"), *((x.name, x.name, "") for x in L if fx_pile.able(o, KIND, x))]
     return _kept
-
-
-class AK_OT_text_path(bpy.types.Operator):
-    "Poser ce texte sur une forme ou un masque de la composition. Le texte suit le tracé, même animé ; pour le déplacer, déplacer le tracé"
-    bl_idname = "nemo_kit.text_path"
-    bl_label = "Tracé du texte"
-    bl_options = {"REGISTER", "UNDO"}
-    bl_property = "to"
-    to: EnumProperty(name="Tracé", items=_shapes)
-
-    @classmethod
-    def poll(cls, context):
-        o = context.object
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT" and o is not None and o.type == "FONT" and bool(o.get("ak_calque"))
-
-    def invoke(self, context, event):
-        context.window_manager.invoke_search_popup(self)
-        return {"FINISHED"}
-
-    def execute(self, context):
-        x = None if self.to == "NONE" else bpy.data.objects.get(self.to)
-        L = [o for o in {context.object, *context.selected_objects} if o.type == "FONT" and o.get("ak_calque")]
-        if not all([attach(context, o, x) for o in L]):
-            self.report({"WARNING"}, "Ce texte ne peut pas suivre ce tracé")
-            return {"CANCELLED"}
-        T().redraw()
-        return {"FINISHED"}
-
-
-class AK_OT_text_path_set(bpy.types.Operator):
-    "Options de tracé"
-    bl_idname = "nemo_kit.text_path_set"
-    bl_label = "Options de tracé"
-    bl_options = {"REGISTER", "UNDO"}
-    key: EnumProperty(items=[("c_inverse", "Inverser le tracé", "Le texte part dans l'autre sens et passe de l'autre côté : dedans pour un tracé fermé"), ("c_perp", "Perpendiculaire au tracé", "Chaque lettre tourne avec le tracé ; sinon elle reste droite"),
-                             ("c_force", "Forcer l'alignement", "Étale les lettres d'une marge à l'autre")])
-
-    @classmethod
-    def description(cls, _c, p):
-        return p.bl_rna.properties["key"].enum_items[p.key].description
-
-    def execute(self, context):
-        o = context.object
-        q = mine(o) if o else None
-        if not q:
-            return {"CANCELLED"}
-        fx.set_param(o, q[0], SPEC[self.key], 0.0 if o.get(fx.prop(q[0], self.key), 0) > .5 else 1.0)
-        return {"FINISHED"}
-
-
-def draw(self, context):
-    o, l, t = context.object, self.layout, T()
-    if o is None or o.type != "FONT" or not o.select_get():
-        c = l.column()
-        c.enabled = False
-        c.label(text="Sélectionner un calque texte")
-        return
-    q = mine(o)
-    x = o.get(fx.prop(q[0], "c_trace")) if q else None
-    r = l.row(align=True)
-    s = r.split(factor=.38, align=True)
-    s.label(text="Tracé")
-    s.operator("nemo_kit.text_path", text=x.name if x else "Aucun", icon="CURVE_BEZCURVE", translate=False)
-    if not q:
-        return
-    b = r.operator("nemo_kit.fx_edit", text="", icon="HIDE_OFF" if q[1] else "HIDE_ON", emboss=False)
-    b.do, b.i = "TOGGLE", q[0]
-    b = r.operator("nemo_kit.fx_edit", text="", icon="X", emboss=False)
-    b.do, b.i = "REMOVE", q[0]
-    c = l.column(align=True)
-    c.active = q[1] and x is not None
-    for k in SWITCHES:
-        on = o.get(fx.prop(q[0], k), 0) > .5
-        r = c.row(align=True)
-        r.alignment = "LEFT"
-        r.operator("nemo_kit.text_path_set", text=SPEC[k][1], icon="CHECKBOX_HLT" if on else "CHECKBOX_DEHLT", emboss=False).key = k
-    c.separator()
-    for k in ("c_debut", "c_fin"):
-        text_range.slider(c, o, q[0], SPEC[k], t, kind=KIND)
-    if x is not None:
-        l.label(text="Pour déplacer le texte, déplacer son tracé", icon="INFO")
-    if x is not None and len(x.data.splines) > 1:
-        l.label(text="Seul le premier tracé de cette forme sert", icon="INFO")
-
-
-class AK_PT_text_path(text_range._Text):
-    bl_label = "Options de tracé"
-    bl_order = 22
-    draw = draw
-
-
-classes = (AK_OT_text_path, AK_OT_text_path_set, *text_range._both(AK_PT_text_path))
-
-
-def register():
-    for c in classes:
-        bpy.utils.register_class(c)
-
-
-def unregister():
-    for c in reversed(classes):
-        bpy.utils.unregister_class(c)

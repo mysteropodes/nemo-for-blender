@@ -2,8 +2,8 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty
-from . import precomp, traj
-from .units import T, in_comp
+from . import dossier, traj, traj_cles
+from .reperes import T, in_comp
 
 
 # ---------------------------------------------------------------- orientation le long de la trajectoire
@@ -13,7 +13,7 @@ def heading(o, f):
     keys = sorted({round(k.co.x, 3) for fc in C.values() for k in fc.keyframe_points})
     if len(keys) < 2:
         return None
-    bow = {d.array_index: d for d in o.animation_data.drivers if d.data_path == traj.OFF} if traj.on(o) else {}
+    bow = {d.array_index: d for d in o.animation_data.drivers if d.data_path == traj.OFF} if traj_cles.on(o) else {}
     at = lambda i, t: (C[i].evaluate(t) if i in C else 0.0) + (bow[i].evaluate(t) if i in bow else 0.0)
 
     def way(a, b):
@@ -40,7 +40,7 @@ def turn(o, f):
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
     if T() and scene.get("ak_compo"):
-        from .folder_time import clock
+        from .temps_lecture import clock
         from .blur import hour
         for o in scene.objects:
             if o and o.ak_orient:
@@ -95,21 +95,21 @@ class AK_OT_switch(bpy.types.Operator):
             self.report({"INFO"}, "Sélectionner d'abord un calque")
             return {"CANCELLED"}
         if self.do == "SHY":
-            Q = precomp.items(L, sc)
+            Q = dossier.items(L, sc)
             on = not Q[0].ak_shy
             for x in Q:
                 x.ak_shy = on
             if on and not sc.ak_shy_on:
                 self.report({"INFO"}, "Timide : allumer le petit fantôme en haut de la timeline pour cacher ces calques de la liste")
         elif self.do == "GUIDE":
-            Q = [x for x in precomp.items(L, sc) if isinstance(x, bpy.types.Collection) or x.type not in {"CAMERA", "LIGHT"}]
+            Q = [x for x in dossier.items(L, sc) if isinstance(x, bpy.types.Collection) or x.type not in {"CAMERA", "LIGHT"}]
             if not Q:
                 self.report({"INFO"}, "Une caméra ou une lumière ne se voit pas : rien à changer")
                 return {"CANCELLED"}
             on = not Q[0].ak_guide
             for x in Q:
                 x.ak_guide = on
-            H, now = precomp.homes(sc), precomp.inside(sc)
+            H, now = dossier.homes(sc), dossier.inside(sc)
             up = next((H[x][0] for x in Q if H.get(x) and H[x][0] != now), None) if on else None
             if up:                                      # dans une précomp : comme dans After, elle ne l'emporte pas
                 self.report({"INFO"}, f"Guide du dossier « {up.name} » : on ne le voit qu'en ouvrant ce dossier, par un double-clic")
@@ -128,7 +128,7 @@ class AK_OT_switch(bpy.types.Operator):
 
 
 def in_menu(l, context):
-    from .precomp import folder, is_ctl
+    from .dossier import folder, is_ctl
     o = context.object
     if o is None:
         return

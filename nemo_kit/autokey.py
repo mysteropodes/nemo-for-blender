@@ -5,13 +5,14 @@ import json
 import os
 import bpy
 from bpy.props import BoolProperty
-from .units import T, gesture, in_comp
+from .reperes import T, gesture, in_comp
+from . import rangement
 
 PREFS = ("use_keyframe_insert_available", "use_auto_keyframe_insert_needed", "use_auto_keying_warning")
 
 
 def _file():
-    return os.path.join(bpy.utils.extension_path_user(__package__, path="", create=True), "cles_auto.json")
+    return os.path.join(rangement.dossier(), "cles_auto.json")
 
 
 def _mine():

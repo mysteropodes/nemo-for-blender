@@ -1,89 +1,14 @@
 """Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour. Et l'inverse : réunir plusieurs formes en une seule.
 Chaque morceau est un vrai calque, exactement à sa place, avec son point d'ancrage au milieu et les effets de l'original."""
-import json
 import bpy
 from bpy.props import BoolProperty, EnumProperty
 from mathutils import Matrix, Vector
-from . import anchor, bench, exprs, folders, follow, fx, multiparent, pen, pivot, precomp, presets, trace, units
-from .layers import color_source, sync_stack
-from .units import T
+from . import anchor, ancre, bench, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
+from .empile import sync_stack
+from .formes_coupe import _bare, cut
+from .reperes import T
 
 BY = [("LETTER", "Lettres", "Un calque par lettre"), ("WORD", "Mots", "Un calque par mot"), ("LINE", "Lignes", "Un calque par ligne")]
-
-
-# ---------------------------------------------------------------- lire un texte lettre par lettre
-def _glyphs(context, data):
-    """{rang de la lettre: [tracé Bézier, …]} : chaque lettre reçoit un numéro de matière, que ses contours gardent"""
-    d = data.copy()
-    x = bpy.data.objects.new("AK essai", d)
-    context.scene.collection.objects.link(x)
-    try:
-        for i, f in enumerate(d.body_format):
-            f.material_index = i
-        context.view_layer.update()
-        cu = x.to_curve(context.evaluated_depsgraph_get())
-        out = {}
-        for sp in cu.splines:
-            if sp.type == "BEZIER":
-                out.setdefault(sp.material_index, []).append({"closed": sp.use_cyclic_u, "pts": [[p.co.copy(), p.handle_left.copy(), p.handle_right.copy(), False] for p in sp.bezier_points]})
-        x.to_curve_clear()
-        return out
-    finally:
-        bpy.data.objects.remove(x)
-        bpy.data.curves.remove(d)
-
-
-def _bare(data, body, fmt=None):
-    """Le même texte, réduit à ces lettres, écrit à partir de zéro vers la droite"""
-    d = data.copy()
-    d.body = body
-    for i, f in enumerate(d.body_format):
-        for k in ("use_bold", "use_italic", "use_underline", "use_small_caps", "kerning"):
-            if fmt and i < len(fmt):
-                setattr(f, k, fmt[i][k])
-    d.align_x, d.align_y, d.offset_x, d.offset_y = "LEFT", "TOP_BASELINE", 0, 0
-    while len(d.text_boxes) > 1:
-        d.text_boxes.remove(d.text_boxes[-1])
-    b = d.text_boxes[0]
-    b.x = b.y = b.width = b.height = 0
-    return d
-
-
-def _low(G):
-    return min(p[0].x for q in G for p in q["pts"]), min(p[0].y for q in G for p in q["pts"])
-
-
-def cut(context, o, by):
-    """Les morceaux d'un texte : [(texte, mise en forme, décalage de sa ligne de base, contours)]"""
-    data, body = o.data, o.data.body
-    G = _glyphs(context, data)
-    fmt = [{k: getattr(f, k) for k in ("use_bold", "use_italic", "use_underline", "use_small_caps", "kerning")} for f in data.body_format]
-    seen, at = {}, {}
-    for i, S in G.items():                              # l'endroit d'où chaque lettre est écrite
-        key = body[i], tuple(fmt[i].values())
-        if key not in seen:
-            d = _bare(data, body[i], [fmt[i]])
-            seen[key] = _low(_glyphs(context, d)[0])
-            bpy.data.curves.remove(d)
-        a = _low(S)
-        at[i] = Vector((a[0] - seen[key][0], a[1] - seen[key][1], 0))
-    runs, run, tall = [], [], max(data.size * .1, 1e-4)
-    for i, ch in enumerate(body):
-        down = run and i in at and abs(at[i].y - next(at[k].y for k in run if k in at)) > tall
-        if by == "LETTER" or ch in "\n\r" or by == "WORD" and ch.isspace() or down:
-            if run:
-                runs.append(run)
-            run = []
-        if i in at or run and ch not in "\n\r" and by == "LINE":
-            run.append(i)
-    runs += [run] if run else []
-    out = []
-    for r in runs:
-        while r and r[-1] not in at:
-            r.pop()
-        if r:
-            out.append(("".join(body[i] for i in r), [fmt[i] for i in r], at[r[0]], [s for i in r for s in G.get(i, [])]))
-    return out
 
 
 # ---------------------------------------------------------------- lire une forme, contour par contour
@@ -116,15 +41,15 @@ def _strip(n):
     n.animation_data_clear()
     if n.data:
         n.data.animation_data_clear()
-    for k in (exprs.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
+    for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
         if k in n:
             del n[k]
-    fx.save(n, [q for q in fx.stack(n) if q[1] not in {"texte", "chemin", "follow"}])
+    fx.save(n, [q for q in fx_pile.stack(n) if q[1] not in {"texte", "chemin", "follow"}])
 
 
 def _moves(o):
     """Le calque bouge-t-il dans le temps ?"""
-    return anchor.on(o) or multiparent.on(o) or any(fc.data_path in {"location", "scale", units.ROT} for fc in T().curves_of(o)) or any(exprs.on(o, p) for p in ("location", "scale", units.ROT)) or fx and follow.spec(o) is not None
+    return ancre.on(o) or parents_lus.on(o) or any(fc.data_path in {"location", "scale", reperes.ROT} for fc in T().curves_of(o)) or any(expr_notes.on(o, p) for p in ("location", "scale", reperes.ROT)) or fx and follow.spec(o) is not None
 
 
 def place(context, src, n, d):
@@ -155,7 +80,7 @@ def _shape(context, src, paths, name):
     """Un calque de forme avec ces contours, la couleur et les effets de src"""
     cu = bpy.data.curves.new(name, "CURVE")
     cu.dimensions, cu.fill_mode, cu.resolution_u = "2D", src.data.fill_mode if src.type == "CURVE" else "BOTH", getattr(src.data, "resolution_u", 24)
-    pen.write(cu, paths)
+    pen_points.write(cu, paths)
     n = bpy.data.objects.new(name, cu)
     m = next((s.material for s in src.material_slots if s.material), None)
     if m:
@@ -167,7 +92,7 @@ def _shape(context, src, paths, name):
 
 def _dress(context, src, n):
     """Repose sur n les effets de src"""
-    E = [e for e in presets.read(src)["effets"] if e["sorte"] not in {"texte", "chemin", "follow"} and fx.fits(n, e["sorte"])]
+    E = [e for e in presets.read(src)["effets"] if e["sorte"] not in {"texte", "chemin", "follow"} and fx_pile.fits(n, e["sorte"])]
     if E:
         presets.apply(context, n, {"effets": E}, context.scene.frame_current)
     T().prepare_opacity(n)
@@ -185,8 +110,8 @@ def _moved(paths, d):
 def finish(context, src, made, folder, name):
     """Les morceaux se rangent à la place de src, qui s'éteint"""
     s, t = context.scene, T()
-    nodes = folders.tree(s)
-    home = folders.parents(nodes).get(src)
+    nodes = dossiers_lus.tree(s)
+    home = dossiers_lus.parents(nodes).get(src)
     folders.put(s, made, home, src)
     src.ak_visible = False
     context.view_layer.update()
@@ -223,7 +148,7 @@ def text(context, o, by, shapes, folder):
             context.view_layer.update()
             fx.rebuild(n)
             context.view_layer.update()
-            pivot.move(n, pivot.spot(n, "MC"))
+            anchor.move(n, pivot_place.spot(n, "MC"))
             for k in ("ak_ancre",):
                 n.pop(k, None)
         made.append(n)
@@ -232,7 +157,7 @@ def text(context, o, by, shapes, folder):
 
 
 def shape(context, o, folder):
-    P, made = pen.read(o.data), []
+    P, made = pen_points.read(o.data), []
     for k, R in enumerate(outlines(o)):
         S = [P[i] for i in R]
         d = _middle(S)
@@ -248,19 +173,19 @@ def shape(context, o, folder):
 def join(context, L):
     """Toutes les formes dans la première, à leur place"""
     a = L[0]
-    inv, P = a.matrix_world.inverted(), pen.read(a.data)
+    inv, P = a.matrix_world.inverted(), pen_points.read(a.data)
     for o in L[1:]:
         m = inv @ o.matrix_world
         flip = m.to_3x3().determinant() < 0
-        for q in pen.read(o.data):
+        for q in pen_points.read(o.data):
             Q = [[Vector((*(m @ v)[:2], 0)) for v in p[:3]] + [p[3]] for p in q["pts"]]
             P.append({"closed": q["closed"], "pts": [[p[0], p[2], p[1], p[3]] for p in Q[::-1]] if flip else Q})
-    pen.write(a.data, P)
+    pen_points.write(a.data, P)
     for o in L[1:]:
         for c in o.children:
-            if multiparent.adopt(c, a):
+            if parents_passages.adopt(c, a):
                 continue
-            m = anchor.mat(c)
+            m = ancre.mat(c)
             c.parent = a
             c.matrix_parent_inverse = a.matrix_world.inverted()
             c.matrix_world = m

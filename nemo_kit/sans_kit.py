@@ -7,7 +7,7 @@ import pathlib
 import re
 import bpy
 import numpy as np
-from . import blending, fusion, fusion_modes
+from . import blending, fusion_ecran, fusion_modes, fusion_ordre
 from .lecteur import FLAG, ROOT
 from .net import Net
 
@@ -102,11 +102,11 @@ def _piece(name, *keep, drop=()):
 
 
 def source():
-    """Le lecteur : les formules, le constructeur de nœuds, la vue de fusion.py, et ce qui remplace le kit"""
+    """Le lecteur : les formules, le constructeur de nœuds, la vue des modes de fusion, et ce qui remplace le kit"""
     if not _source:
         first, last = _piece("lecteur.py").split("# ---------------------------------------------------------------- mise en route")
-        _source.append("\n\n".join((HEAD, _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("folders.py", "tree"), _piece("comp.py", "get_background"), _piece("viewer.py", "frame"),
-                                    first, _piece("fusion.py", drop=("_loaded", "_saving", "_saved")).split("# ---------------------------------------------------------------- le rendu")[0], "# ------ mise en route" + last)))
+        _source.append("\n\n".join((HEAD, "from bpy_extras.view3d_utils import location_3d_to_region_2d", _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("dossiers_lus.py", "tree"), _piece("comp.py", "get_background", "frame"),
+                                    first, *(_piece(f"fusion_{k}.py") for k in ("ordre", "tranches", "ecran", "vue")), "# ------ mise en route" + last)))
     return _source[0]
 
 
@@ -131,19 +131,19 @@ def lay(scenes):
     """scenes : les compos que fusion.py vient de préparer pour le fichier"""
     for s in scenes:
         s[FLAG] = 1.0
-        objs = fusion.drawn(s, lambda o: True)
-        low = min(o.matrix_world.translation.z for o in objs)
-        boxes = {o: c.ak_mode for c in s.collection.children_recursive if fusion.KEY in c for o in c.all_objects}       # un dossier fondu : chacun de ses calques prend son mode
+        objs = fusion_ordre.drawn(s, lambda o: True)
+        low = min(fusion_ordre.world(o).translation.z for o in objs)
+        boxes = {o: c.ak_mode for c in s.collection.children_recursive if fusion_ordre.KEY in c for o in c.all_objects}       # un dossier fondu : chacun de ses calques prend son mode
         for o in objs:
-            for m in {q.material for q in o.material_slots if o.matrix_world.translation.z > low + 1e-4} - {None}:       # tout en bas, il n'y a rien à fondre
-                mode = m.ak_mode if fusion.KEY in m and m.ak_mode != "NORMAL" else boxes.get(o, "NORMAL")
+            for m in {q.material for q in o.material_slots if fusion_ordre.world(o).translation.z > low + 1e-4} - {None}:       # tout en bas, il n'y a rien à fondre
+                mode = m.ak_mode if fusion_ordre.KEY in m and m.ak_mode != "NORMAL" else boxes.get(o, "NORMAL")
                 if mode != "NORMAL" and m.node_tree and not m.library and not any(n.name.startswith(NODE) for n in m.node_tree.nodes):
                     approach(m, mode)
-    if scenes and fusion.LIVE and wished():
+    if scenes and fusion_ordre.LIVE and wished():
         for s in scenes:                                # ce qu'un calque d'effets change à la vue : sa petite scène à part part avec le projet
-            fx = fusion.cuts(s)
+            fx = fusion_ordre.cuts(s) + [k for k in fusion_ordre.blocks(s) if fusion_ordre.kinds(k)]
             if fx:
-                fusion._asides(s, (8, 8), fx)
+                fusion_ecran._asides(s, (8, 8), fx)
         _reader(scenes)
 
 

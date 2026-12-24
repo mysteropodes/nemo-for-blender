@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np
 from mathutils import Vector
-from bl_ext.user_default.nemo_kit import paint, pen, reshape, tools, anim2d
+from bl_ext.user_default.nemo_kit import paint, pen, reshape, lignes_prises, tools, anim2d
 P = os.environ.get("PART", "1"); B = {}
 WM = lambda: bpy.context.window_manager
 def outil(k):
@@ -26,7 +26,7 @@ def trace():
         pen.write(o.data, [{"closed": False, "pts": [c(-3, 1), c(-1, 1.6), c(1, 1), c(3, 1.6)]}, {"closed": False, "pts": [c(-3, -1, 0), c(3, -1, 0)]}])
         from bl_ext.user_default.nemo_kit import fx
         fx.add(bpy.context, o, "stroke"); fx.rebuild(o); bpy.ops.nemo_kit.tool(tool="POINTS")
-def L(): return [q["xy"].copy() for q in reshape.lines(O("Trois"), S().frame_current)]
+def L(): return [q["xy"].copy() for q in lignes_prises.lines(O("Trois"), S().frame_current)]
 def garde(): B["a"] = L()
 def diff(): return [float(np.abs(a - b).max()) if a.shape == b.shape else -1 for a, b in zip(B["a"], L())]
 def px(x, y):
@@ -36,7 +36,7 @@ def px(x, y):
 def un(x, y): a, b = px(0, 0), px(x, y); return b[0] - a[0], b[1] - a[1]
 g = lambda p, d, **m: geste(lambda: tire(*px(*(p() if callable(p) else p)), *un(*d), **m))
 cl = lambda p, **m: geste(lambda: (lambda q: [lambda: ev(q[0] - 5, q[1]), lambda: ev(*q, **m), lambda: ev(*q, "LEFTMOUSE", "PRESS", **m), lambda: ev(*q, "LEFTMOUSE", "RELEASE", **m), rien])(px(*(p() if callable(p) else p))))
-pt = lambda i: (lambda: (lambda q: tuple(q["xy"][reshape.points(O("Trois"), q)[i]]))(next(q for q in reshape.lines(O("Trois"), 0) if q["id"] == reshape.sel["id"])))
+pt = lambda i: (lambda: (lambda q: tuple(q["xy"][reshape.points(O("Trois"), q)[i]]))(next(q for q in lignes_prises.lines(O("Trois"), 0) if q["id"] == reshape.sel["id"])))
 milieu = lambda k, f=.5: (lambda: tuple(L()[k][int(len(L()[k]) * f)]))
 if P == "1":
     Q = [esc, dessin, rien, rien, rien, garde, g(milieu(1), (0, 60)), shot("tire"), lambda: ok("tirer la ligne du milieu : elle seule bouge", diff()[0] == 0 and diff()[2] == 0 and 55 < diff()[1] < 65, diff()),

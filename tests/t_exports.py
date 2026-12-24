@@ -5,7 +5,7 @@ _ok = ok
 def ok(n, c, i=""):                                     # 5.2 sans fenêtre : un seul son par lancement, Blender refuse les suivants (voir t_son_ecran)
     if bpy.app.version < (5, 3, 0) and any(k in n for k in ("son MP3", "son AAC", "la file suit")): print("SAUTE", n)
     else: _ok(n, c, i)
-from bl_ext.user_default.nemo_kit import export, exprs, fx, renders, sound
+from bl_ext.user_default.nemo_kit import export, exprs, expr_commandes, fx, renders, sound
 C, A = bpy.context, bpy.ops.nemo_kit; M = os.environ["S"] + "/snd/"; D = os.path.join(OUT, "exports"); shutil.rmtree(D, ignore_errors=True); os.makedirs(D)
 FF = shutil.which("ffprobe") or "/opt/homebrew/bin/ffprobe"; FM = FF.replace("ffprobe", "ffmpeg")
 def lire(p):
@@ -16,7 +16,8 @@ def alpha(p, x, y, w):
     return tuple(b[i:i + 4])
 def bruit(o):
     return o
-compo(320, 180); sc.render.fps = 25; sc.render.fps_base = 1.0; sc.frame_end = 14
+compo(320, 180); sc.render.fps = 25; sc.render.fps_base = 1.0; sc.frame_end = 14; PART = os.environ.get("PARTIE") or "films,reste"        # par morceaux : d'un bloc, une demi-heure sans carte graphique
+if os.environ.get("CI"): sc.eevee.taa_render_samples = 8
 A.add_layer(kind="RECT", color=(1, .5, 0)); o = C.object; o.scale = (.3, .3, 1)
 from bl_ext.user_default.nemo_kit.footage import add_sound
 add_sound(C, M + "bip.wav")
@@ -29,10 +30,11 @@ def film(nom, kind, fin, codec, profil, son, pix, fond, **k):
         ok(nom + (" : fond opaque" if fond else " : fond transparent"), (a0[3] == 255) == fond and a1[3] > 250 and a1[0] > 200, (a0, a1))
         return v, a, f
     except Exception: print("RESULTAT ECHEC", nom); traceback.print_exc(); return {}, {}, {}
-film("h264", "MP4", ".mp4", "h264", None, "aac", "yuv420p", True)
-v, _a, _f = film("h265", "H265", ".mp4", "hevc", None, "aac", "yuv420p", True); ok("h265 lisible par QuickTime", v.get("codec_tag_string") == "hvc1", v.get("codec_tag_string"))
-for p, n, pix in (("422_PROXY", "Proxy", "422"), ("422_LT", "LT", "422"), ("422_STD", "Standard", "422"), ("422_HQ", "HQ", "422"), ("4444", "4444", "yuva444")): film("prores_" + p, "PRORES", ".mov", "prores", n, "pcm_s16le", pix, p != "4444", profile=p)
-film("webm", "WEBM", ".webm", "vp9", None, "opus", "1", False)
+if "films" in PART:
+    film("h264", "MP4", ".mp4", "h264", None, "aac", "yuv420p", True)
+    v, _a, _f = film("h265", "H265", ".mp4", "hevc", None, "aac", "yuv420p", True); ok("h265 lisible par QuickTime", v.get("codec_tag_string") == "hvc1", v.get("codec_tag_string"))
+    for p, n, pix in (("422_PROXY", "Proxy", "422"), ("422_LT", "LT", "422"), ("422_STD", "Standard", "422"), ("422_HQ", "HQ", "422"), ("4444", "4444", "yuva444")): film("prores_" + p, "PRORES", ".mov", "prores", n, "pcm_s16le", pix, p != "4444", profile=p)
+    film("webm", "WEBM", ".webm", "vp9", None, "opus", "1", False)
 ok("les reglages de la compo reviennent", renders._keep(sc) == garde and not renders._now, [(a, b) for a, b in zip(renders._keep(sc)["ffmpeg"], garde["ffmpeg"]) if a != b])
 def sons():
     for c, e, n in (("WAV", ".wav", "pcm_s16le"), ("MP3", ".mp3", "mp3"), ("AAC", ".aac", "aac")):
@@ -45,7 +47,7 @@ def tailles():
         sortir("t" + k, "MP4", size=k, **({"width": w} if w else {})); v, _a, _f = lire(f"{D}/t{k}.mp4"); ok("taille " + k, (v["width"], v["height"]) == t, (v["width"], v["height"]))
     ok("la compo garde sa taille", (sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage) == (320, 180, 100) and "ak_taille" not in sc)
 def fidele():
-    exprs.put(o, "location", "[thisComp.width / 4, thisComp.height / 2]"); A.add_layer(kind="ADJUST"); q = C.object; fx.add(C, q, "blur"); i = fx.stack(q)[-1][0]; q[fx.prop(i, "rayon")] = 20.0; fx.rebuild(q); C.view_layer.update()
+    expr_commandes.put(o, "location", "[thisComp.width / 4, thisComp.height / 2]"); A.add_layer(kind="ADJUST"); q = C.object; fx.add(C, q, "blur"); i = fx.stack(q)[-1][0]; q[fx.prop(i, "rayon")] = 20.0; fx.rebuild(q); C.view_layer.update()
     n = sum(len(t.nodes) for t in export._trees(sc.compositing_node_group, set())); sortir("grand", "PNG", size="100"); sortir("petit", "PNG", size="50"); G = lambda p: (lambda i: (list(i.pixels), i.size[0]))(bpy.data.images.load(p, check_existing=False)); (a, w), (b, z) = G(D + "/grand_0005.png"), G(D + "/petit_0005.png")
     L = [abs(sum(a[((2 * y + d) * w + 2 * x + e) * 4 + 3] for d in (0, 1) for e in (0, 1)) / 4 - b[(y * z + x) * 4 + 3]) for x in range(2, 158, 3) for y in range(2, 88, 3)]; ok("a 50 % : meme image, flou et expression compris", max(L) < .06 and max(b[3::4]) > .3, (round(max(L), 3), round(max(b[3::4]), 2))); ok("les noeuds de la compo reviennent", sum(len(t.nodes) for t in export._trees(sc.compositing_node_group, set())) == n)
     exprs.remove(o, "location"); bpy.data.objects.remove(q)
@@ -63,6 +65,6 @@ def file():
 def vide():
     for s in list(sc.sequence_editor.strips): sc.sequence_editor.strips.remove(s)
     ok("sans son : dit, rien d'ecrit", sortir("rien", "SOUND") == {"CANCELLED"} and not os.path.exists(D + "/rien.wav"))
-for f in (sons, png, tailles, fidele, zone, file, debit, vide):
+for f in (sons, png, tailles, fidele, zone, file, debit, vide) if "reste" in PART else ():
     try: f()
     except Exception: print("RESULTAT ECHEC", f.__name__); traceback.print_exc()

@@ -1,8 +1,8 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells, comp_ui, feedback, graph, kbar, keybar, snap, tc, units, updates, viewer
+from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer
+from .reperes import in_comp
 from .skin import timecode
-from .units import in_comp
 
 _old, _tools = {}, None
 
@@ -20,23 +20,8 @@ def _tc_get(s):
     return timecode(s)
 
 
-def read_time(s, v, now, length=False):
-    """Un temps tapé, en images depuis le début de la compo, comme dans After : 0:00:02:10, 2:10 ou 210 = 2 s 10 images ; +15 et -15 avancent et reculent. length : une durée, sans le timecode de départ"""
-    v, first = v.strip(), 0 if length else s.ak_tc_start
-    try:
-        if s.ak_frames and v.isdigit():
-            f = int(v) - first
-        elif v[:1] in "+-" and v[1:].isdigit():
-            f = now + int(v)
-        else:
-            f = tc.parse(s, v) - first
-    except ValueError:
-        return None
-    return f
-
-
 def _tc_set(s, v):
-    f = read_time(s, v, s.frame_current - s.frame_start)
+    f = tc.read_time(s, v, s.frame_current - s.frame_start)
     if f is not None:
         s.frame_set(s.frame_start + max(0, f))
 
@@ -50,7 +35,7 @@ def head_timeline(self, context):
         return _old["DOPESHEET_HT_header"](self, context)
     s, l = context.scene, self.layout
     if s.ak_2d:
-        return cells.head(self, context)
+        return cells_ui.head(self, context)
     tabs = [c for c in bpy.data.scenes if c.get("ak_compo")]
     r = keybar.left(l, context, 11.2, 1.5 + sum(1.2 + .42 * len(c.name) for c in tabs) + (6 if s.ak_dans else 0) + 1.2)
     r.alignment = "LEFT"
@@ -61,7 +46,7 @@ def head_timeline(self, context):
         if c.get("ak_compo"):
             r.operator("nemo_kit.open_comp", text=c.name, depress=c == s and not s.ak_dans).name = c.name
             if c == s and s.ak_dans:                    # le chemin jusqu'au dossier ouvert seul
-                from .precomp import inside
+                from .dossier import inside
                 d = inside(s)
                 for k in [x for x in s.collection.children_recursive if d and (x == d or d in x.children_recursive)]:
                     b = r.operator("nemo_kit.folder", text=k.name, icon="RIGHTARROW", depress=k == d, translate=False)
@@ -88,23 +73,27 @@ def head_timeline(self, context):
 
 def head_comp(self, context):
     s, l = context.scene, self.layout
-    from . import docking, toolbar
-    l.label(text=f"Composition : {s.name}")
+    from . import docking, pastilles, toolbar
     top = docking.on_top()
-    if top:                                             # la barre d'outils rangée en haut
+    if not top:
+        l.label(text=f"Composition : {s.name}")
+    else:                                               # la barre d'outils rangée en haut
+        pastilles.head(l, context)
         toolbar.bar(l.row(align=True), context)
+        pastilles.strip(l, context)
     l.separator_spacer()
-    kbar.strip(l, max(4, int((context.region.width / context.preferences.system.ui_scale - (760 if top else 420)) / 30)))
+    kbar.strip(l, max(4, int((context.region.width / context.preferences.system.ui_scale - (900 if top else 420)) / 30)))
     l.separator_spacer()
     l.label(text=f"{s.render.resolution_x}×{s.render.resolution_y}")
     snap.button(l)
 
 
 def tools(self, context):
-    from .toolbar import bar
+    from . import pastilles, toolbar
     c = self.layout.column(align=True)
     c.scale_y = c.scale_x = 1.55
-    bar(c, context)
+    toolbar.bar(c, context)
+    pastilles.block(self.layout.column(align=True), context)
 
 
 def topbar(self, context):
@@ -113,6 +102,7 @@ def topbar(self, context):
     l = self.layout
     if context.region.alignment == "RIGHT":
         l.operator_context = "INVOKE_DEFAULT"
+        dock_menus.barre(l, context)
         l.operator("nemo_kit.find", text="Rechercher une commande", icon="VIEWZOOM")
         return
     r = l.row(align=True)
@@ -120,9 +110,9 @@ def topbar(self, context):
         r.menu(m)
     l.separator(type="LINE")
     r = l.row(align=True)
-    home, here, flat = units.space(), context.workspace, context.scene.ak_2d
+    home, here, flat = reperes.space(), context.workspace, context.scene.ak_2d
     if home:
-        r.operator("nemo_kit.open_space", text=units.SPACE, translate=False, depress=here == home and not flat).name = home.name
+        r.operator("nemo_kit.open_space", text=reperes.SPACE, translate=False, depress=here == home and not flat).name = home.name
         r.operator("nemo_kit.mode2d", text="Animation 2D", translate=False, depress=here == home and flat).on = True
     else:
         r.operator("nemo_kit.start", text="Créer l'espace Motion", icon="WORKSPACE")

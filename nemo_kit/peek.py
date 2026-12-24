@@ -63,13 +63,18 @@ def ready():
     global _map
     if _map is None:
         try:
-            _map = _dna({"ARegion", "Panel"})
-            for s, F in (("ARegion", ("winx", "winy", "panels")), ("Panel", ("next", "type", "panelname", "ofsx", "ofsy", "sizex", "sizey", "flag", "runtime_flag", "sortorder"))):
+            _map = _dna({"ARegion", "Panel", "bScreen"})
+            for s, F in (("ARegion", ("winx", "winy", "sizex", "panels")), ("bScreen", ("active_region",)), ("Panel", ("next", "type", "panelname", "ofsx", "ofsy", "sizex", "sizey", "flag", "runtime_flag", "sortorder"))):
                 if not set(F) <= set(_map[s]):
                     raise ValueError(s)
         except (OSError, ValueError, KeyError, IndexError, struct.error, RuntimeError):
             _map = False
     return bool(_map)
+
+
+def fields(struct_):
+    """{champ : place} d'une structure ; seulement après ready()"""
+    return _map[struct_]
 
 
 def _read(kind, at):

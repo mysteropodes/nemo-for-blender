@@ -1,6 +1,7 @@
 """Remappage temporel comme on le fait à la main : Cmd+Alt+T sur un dossier et sur une suite d'images, la ligne dans la timeline, la valeur tirée à la souris, le graphe, le menu."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 import numpy as np
 from bl_ext.user_default.nemo_kit import folder_time as ft, folders, footage, precomp, remap
 C = bpy.context
@@ -25,11 +26,11 @@ fc = lambda o: next(iter(T.curves_for(o, remap.PATH)), None)
 def v_t(): f = fc(R["k"]); ok("Cmd+Alt+T sur un dossier : deux clés aux bords", f and [q.co.x for q in f.keyframe_points] == [0, 100], f and [q.co.x for q in f.keyframe_points]); ok("la ligne s'ouvre", remap.PATH in T.shown(R["k"]))
 def tire_valeur():
     def g():
-        x0, y = ligne(R["k"].name, remap.PATH); R["avant"] = R["k"]["ak_remap"]; return tire(x0 + T.px(skin.VALUE + 12), y, -60)
+        x0, y = ligne(R["k"].name, remap.PATH); R["avant"] = R["k"]["ak_remap"]; return tire(x0 + T.px(tl_places.VALUE + 12), y, -60)
     return geste(g)
 def v_tire(): f = fc(R["k"]); ok("valeur tirée à la souris : une clé de plus", len(f.keyframe_points) == 3 and abs(R["k"]["ak_remap"] - R["avant"]) > .05, ([(q.co.x, round(q.co.y, 2)) for q in f.keyframe_points], R["avant"]))
 def droit(n):
-    def f(): x0, y = ligne(n, T.ROW_FOLDER); clic(x0 + T.px(skin.NAME + 60), y, "RIGHTMOUSE")
+    def f(): x0, y = ligne(n, T.ROW_FOLDER); clic(x0 + T.px(tl_places.NAME + 60), y, "RIGHTMOUSE")
     return f
 def choisir(o):
     def f(): T.pick(C, [R[o]]); C.view_layer.objects.active = R[o]

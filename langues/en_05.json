@@ -28,6 +28,7 @@
 "200 % : deux fois plus long, donc deux fois plus lent": "200 %: twice as long, so half the speed",
 " (ancien)": " (old)",
 "police {0}": "font {0}",
+"addComp : il manque la taille, la durée ou la cadence": "addComp: size, duration or frame rate missing",
 "demande inconnue : ": "unknown request: ",
 "// fichier absent : ": "// missing file: ",
 "  ·  absent ici": "  ·  missing here",

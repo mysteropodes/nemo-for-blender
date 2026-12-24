@@ -3,58 +3,43 @@ import math
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import fx, shape_look
+from . import coins, fx, fx_bend, fx_ops, fx_pile
 from .comp import PX, size_units
+from .fx_cadre import frame
 from .gfx import Pen
+from .reperes import T, in_comp
 from .style import rgb
-from .units import T, in_comp
 
 CORNERS = (("hgx", "hgy", 0, 1), ("hdx", "hdy", 1, 1), ("bdx", "bdy", 1, 0), ("bgx", "bgy", 0, 0))
-CENTER = {"twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
-PAIRS = {"transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
-_handle, _box, _grab = None, {}, [None]
-
-
-def frame(o):
-    """Cadre du calque avant ses effets, dans son repère : gauche, bas, droite, haut"""
-    if "ak_ctl" in o:
-        w, h = size_units(bpy.context.scene)
-        return -w / 2, -h / 2, w / 2, h / 2
-    d = o.data
-    key = (o.name, d.name, getattr(d, "body", ""), tuple(getattr(d, k, 0) for k in ("size", "space_character", "space_line", "extrude")), len(getattr(d, "vertices", ())),
-           tuple(round(v, 4) for s in getattr(d, "splines", ()) for p in (s.bezier_points or s.points) for v in p.co) if o.type == "CURVE" else 0)
-    if key not in _box:
-        if len(_box) > 60:
-            _box.clear()
-        m = d if o.type == "MESH" else o.to_mesh()
-        P = [v.co for v in m.vertices] if m else []
-        _box[key] = (min(p.x for p in P), min(p.y for p in P), max(p.x for p in P), max(p.y for p in P)) if P else (-.5, -.5, .5, .5)
-        if o.type != "MESH":
-            o.to_mesh_clear()
-    return _box[key]
+CENTER = {"shatter", "twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
+PAIRS = {**{k: (("ax", "ay"), ("bx", "by")) for k in ("spectrum", "scope")}, "transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
+_handle, _grab = None, [None]
 
 
 def points(o):
     """[(numéro d'effet, réglage X, réglage Y, place dans le calque, départ, dans la compo ?)]"""
     out = []
-    for i, k, on in fx.stack(o):
+    for i, k, on in fx_pile.stack(o):
         if not on:
             continue
-        g = lambda n: o.get(fx.prop(i, n), 0.0)
+        g = lambda n: o.get(fx_pile.prop(i, n), 0.0)
         if k == "pin":
             x0, y0, x1, y1 = frame(o)
             out += [(i, a, b, Vector((x1 if u else x0, y1 if v else y0, 0)) + Vector((g(a) / PX, -g(b) / PX, 0)), "pin") for a, b, u, v in CORNERS]
+        elif k == "bezier":
+            x0, y0, x1, y1 = frame(o)
+            out += [(i, a + "x", a + "y", Vector((x0 + (x1 - x0) * u + g(a + "x") / PX, y0 + (y1 - y0) * v - g(a + "y") / PX, 0)), "bezier") for a, _n, u, v in fx_bend.EDGES]
         elif k in CENTER:
             out.append((i, "x", "y", Vector((g("x") / PX, -g("y") / PX, 0)), "centre"))
-        elif k in PAIRS:
+        elif k in PAIRS and not (k in {"spectrum", "scope"} and g("ligne") > .5 and o.type in {"CURVE", "FONT"}):
             out += [(i, a, b, Vector((g(a) / PX, -g(b) / PX, 0)), "centre") for a, b in PAIRS[k]]
         elif k == "point":
             w, h = size_units(bpy.context.scene)
             out.append((i, "px", "py", Vector((g("px") / PX - w / 2, h / 2 - g("py") / PX, 0)), "compo"))
-    s = shape_look.corner(o) if o.type in {"CURVE", "FONT"} else None
-    if s and s[2] or not s and o.type == "CURVE" and shape_look.angular(o):      # arrondi : la poignée glisse vers le centre
+    s = coins.corner(o) if o.type in {"CURVE", "FONT"} else None
+    if s and s[2] or not s and o.type == "CURVE" and coins.angular(o):      # arrondi : la poignée glisse vers le centre
         x0, y0, x1, y1 = frame(o)
-        r = min(shape_look.round_get(o) / PX, min(x1 - x0, y1 - y0) / 2)
+        r = min(coins.round_get(o) / PX, min(x1 - x0, y1 - y0) / 2)
         out.append((s[0] if s else 0, "rayon", "rayon", Vector((x0 + r, y1 - r, 0)), "coin"))
     return out
 
@@ -64,7 +49,7 @@ def shown(context):
         o = context.object
         if context.mode != "OBJECT" or o is None or not o.select_get() or not in_comp(context.scene) or context.scene.ak_2d or not T() or not context.space_data.overlay.show_overlays or context.screen.is_animation_playing:
             return None, []
-        from .tools import current
+        from .outil_actif import current
         return (o, points(o)) if ("ak_fx" in o or o.type == "CURVE" and o.get("ak_calque")) and current(context) == "SELECT" else (None, [])
     except (AttributeError, ReferenceError):
         return None, []
@@ -78,10 +63,10 @@ def zones(context):
     for x in context.scene.objects if o.type == "EMPTY" else (o,):
         if '"effector"' not in x.get("ak_fx", ""):
             continue
-        for i, k, on in fx.stack(x):
-            z = x.get(fx.prop(i, "zone")) if k == "effector" and on else None
+        for i, k, on in fx_pile.stack(x):
+            z = x.get(fx_pile.prop(i, "zone")) if k == "effector" and on else None
             if isinstance(z, bpy.types.Object) and (z == o or x == o):
-                q = z.matrix_world, x.get(fx.prop(i, "rayon"), 250) / PX, min(1, x.get(fx.prop(i, "bord"), 100) / 100), x.get(fx.prop(i, "genre"), 0) > .5
+                q = z.matrix_world, x.get(fx_pile.prop(i, "rayon"), 250) / PX, min(1, x.get(fx_pile.prop(i, "bord"), 100) / 100), x.get(fx_pile.prop(i, "genre"), 0) > .5
                 if q not in out:
                     out.append(q)
     return out
@@ -142,7 +127,7 @@ class AK_OT_fx_point(bpy.types.Operator):
             return {"PASS_THROUGH"}
         o, q = h
         self.o, self.i, self.names, self.compo, self.coin = o.name, q[0], q[1:3], q[4] == "compo", q[4] == "coin"
-        self.was = [shape_look.round_get(o)] * 2 if self.coin else [o.get(fx.prop(self.i, n), 0.0) for n in self.names]
+        self.was = [coins.round_get(o)] * 2 if self.coin else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
         self.z = place(o, q)
         self.at = self.local(context, event, o)
         _grab[0] = self.i, q[1]
@@ -161,12 +146,12 @@ class AK_OT_fx_point(bpy.types.Operator):
     def put(self, o, v):
         if self.coin:
             x0, y0, x1, y1 = frame(o)
-            shape_look.round_set(o, max(0, min((v[0] + v[1]) / 2, min(x1 - x0, y1 - y0) / 2 * PX)))
+            coins.round_set(o, max(0, min((v[0] + v[1]) / 2, min(x1 - x0, y1 - y0) / 2 * PX)))
             return
         for n, x in zip(self.names, v):
-            q = next(q for k, kind, _on in fx.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
+            q = next(q for k, kind, _on in fx_pile.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
             fx.set_param(o, self.i, q, x)
-            fx._key(o, fx.path(self.i, n))
+            fx_ops._key(o, fx_pile.path(self.i, n))
 
     def modal(self, context, event):
         o = bpy.data.objects.get(self.o)
@@ -221,7 +206,9 @@ class AK_GGT_fx_point(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_fx_point").target_set_operator("nemo_kit.fx_point")
+        g = self.gizmos.new("AK_GT_fx_point")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.fx_point")
 
 
 def _draw():
@@ -240,6 +227,16 @@ def _draw():
             if len(L) == 4:
                 p.line(L + L[:1], dark[:3] + (.4,), u(2.4))
                 p.line(L + L[:1], blue[:3] + (1,), u(1))
+        for i in {q[0] for q in P if q[4] == "bezier"}:
+            L = [s for q, s in S if q[0] == i and s]
+            if len(L) == 12:
+                for k in range(0, 12, 3):               # chaque bord, et ses deux poignées
+                    a, b, d, e = L[k], L[k + 1], L[k + 2], L[(k + 3) % 12]
+                    B = [a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + d * 3 * t * t * (1 - t) + e * t ** 3 for t in (n / 24 for n in range(25))]
+                    p.line(B, dark[:3] + (.4,), u(2.4))
+                    p.line(B, blue[:3] + (1,), u(1))
+                    for m in ((a, b), (e, d)):
+                        p.line(m, white[:3] + (.6,), u(1))
         for q, s in S:
             if s is None:
                 continue

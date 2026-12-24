@@ -1,7 +1,7 @@
 """« Texte source » d'After : le texte change dans le temps, par clés (toujours maintenues) ou par une expression."""
 import json
 import bpy
-from .units import T, gesture
+from .reperes import T, gesture
 
 KEY, PATH = "ak_textes", '["ak_texte"]'                 # les textes, et le numéro animé de celui qui s'affiche
 _seen = {}                                              # les clés de chaque calque, telles qu'on les a vues la dernière fois
@@ -42,7 +42,7 @@ def key(o, f, body=None):
 
 
 def clear(o):
-    from .mouse import _drop
+    from .courbes import _drop
     if o.animation_data and o.animation_data.action:
         _drop(o, PATH)
     for k in (KEY, "ak_texte"):
@@ -52,8 +52,8 @@ def clear(o):
 
 def body(o, f):
     """Le texte à montrer à l'image f, ou None s'il est fixe"""
-    from . import exprs
-    r = exprs.rec(o, exprs.TEXT)
+    from . import expr_notes
+    r = expr_notes.rec(o, expr_notes.TEXT)
     if r and r["on"] and not r.get("err") and r.get("vals"):
         return next((v for g, v in reversed(r["vals"]) if g <= f), r["vals"][0][1])
     v = at(o, f)
@@ -62,7 +62,7 @@ def body(o, f):
 
 def here(o):
     """L'image courante, ou celle que son dossier remappé montre"""
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     s = bpy.context.scene
     return case(clock(s, s.frame_current)(o))
 
@@ -77,7 +77,7 @@ def apply(o, f=None):
 
 def edited(o):
     """Après une retouche du texte à la main : nouvelle clé si le texte est animé"""
-    from . import exprs
+    from . import expr_notes
     f = here(o)
     K = keys(o)
     if K:
@@ -90,10 +90,10 @@ def edited(o):
             key(o, f)
             K = keys(o)
         _seen[o.name] = K
-    elif exprs.rec(o, exprs.TEXT) and body(o, f) != o.data.body:
-        R = exprs.recs(o)
-        R[exprs.TEXT]["base"] = o.data.body
-        exprs._save(o, R)
+    elif expr_notes.rec(o, expr_notes.TEXT) and body(o, f) != o.data.body:
+        R = expr_notes.recs(o)
+        R[expr_notes.TEXT]["base"] = o.data.body
+        expr_notes._save(o, R)
 
 
 @bpy.app.handlers.persistent
@@ -106,7 +106,7 @@ def _watch(scene, *_a):
 
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
-    from .folder_time import case, clock
+    from .temps_lecture import case, clock
     from .blur import whole
     at_ = clock(scene, whole(scene))
     for o in scene.objects:

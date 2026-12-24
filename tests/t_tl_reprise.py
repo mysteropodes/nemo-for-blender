@@ -2,7 +2,7 @@
 import json, os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 QUOI = os.environ.get("PARTIE", "fait"); OUT = os.environ["S"] + "/out/reprise"; os.makedirs(OUT, exist_ok=True); os.environ["AK_OUT"] = OUT
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, folders, fx, layers, mattes, precomp, tl_data, tl_reprise, tl_vue, units
+from bl_ext.user_default.nemo_kit import exprs, expr_commandes, folders, fx, layers, mattes, precomp, tl_data, tl_reprise, tl_vue, units
 class _O:                                               # relu à chaque fois : la liste d'un projet fermé fait planter Blender
     def __getattr__(self, n): return getattr(bpy.data.objects, n)
     def __getitem__(self, n): return bpy.data.objects[n]
@@ -48,7 +48,7 @@ if QUOI == "fait":
     h = lay("RECT", "Dedans", (1, 1, 1), x=-1.6, y=-.4, s=.15); c1 = folders.new(C, [h], "Petit"); k1 = precomp.ctl(c1); T.ensure_opacity(k1); k1["ak_opacite"] = 50.0; c2 = folders.new(C, [c1], "Grand"); k2 = precomp.ctl(c2); T.ensure_opacity(k2); k2["ak_opacite"] = 50.0; c2.ak_ouvert = False; T.give_span(k2, sc); T.set_span(k2, 1, 40)
     m = lay("ELLIPSE", "Cache", x=-.6, y=-.4, s=.12); r = lay("RECT", "Decoupe", (1, 1, 1), x=-.6, y=-.4, s=.18); T.prepare_opacity(m); m["ak_opacite"] = 60.0; mattes.give(C, r, m); T.give_span(m, sc); T.set_span(m, 1, 20)
     x = lay("RECT", "Effets", (1, .3, .3), x=.5, y=-.4, s=.15); T.prepare_opacity(x); x["ak_opacite"] = 50.0; fx.add(C, x, "shadow"); fx.add(C, x, "stroke")
-    z = lay("RECT", "Exprime", (1, 1, 1), x=1.4, y=-.4, s=.15); T.prepare_opacity(z); exprs.put(z, units.OPA, "time * 50 + 10")
+    z = lay("RECT", "Exprime", (1, 1, 1), x=1.4, y=-.4, s=.15); T.prepare_opacity(z); expr_commandes.put(z, units.OPA, "time * 50 + 10")
     w = lay("RECT", "Masque", (1, 1, 1), x=2, y=.8, s=.12); w.hide_render = w.hide_viewport = True
     n = lay("ADJUST", "Reglage"); fx.add(C, n, "invert"); T.give_span(n, sc); T.set_span(n, 40, 50)
     folders.settle(sc); layers.sync_stack(sc); T.refresh_visibility(sc); T.pick(C, []); sc.frame_set(12)

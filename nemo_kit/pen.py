@@ -5,36 +5,17 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
+from . import fx, fx_pile
 from .gfx import Pen
-from .layers import add_layer, flat_material
+from .outil_actif import focus
+from .pen_points import insert, new_layer, read, segments, write
+from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
-from .units import T, in_comp
 
 cur = {"o": "", "s": -1}                                # tracé en cours : le prochain clic y ajoute un point
 sel = {"o": "", "s": -1, "i": -1}                       # point choisi, dont les poignées se voient
 mouse = None                                            # (x, y, geste possible)
 _handle = None
-
-
-# ---------------------------------------------------------------- lire et écrire un tracé
-def read(cu):
-    """[{"closed", "pts": [[point, poignée gauche, poignée droite, lisse], …]}, …]"""
-    return [{"closed": sp.use_cyclic_u, "pts": [[p.co.copy(), p.handle_left.copy(), p.handle_right.copy(), p.handle_left_type == "ALIGNED"] for p in sp.bezier_points]}
-            for sp in cu.splines if sp.type == "BEZIER"]
-
-
-def write(cu, paths):
-    same = [len(sp.bezier_points) for sp in cu.splines] == [len(q["pts"]) for q in paths]
-    if not same:
-        cu.splines.clear()
-        for q in paths:
-            cu.splines.new("BEZIER").bezier_points.add(len(q["pts"]) - 1)
-    for sp, q in zip(cu.splines, paths):
-        sp.use_cyclic_u = q["closed"]
-        for p, (co, hl, hr, smooth) in zip(sp.bezier_points, q["pts"]):
-            p.handle_left_type = p.handle_right_type = "ALIGNED" if smooth else "FREE"
-            p.co, p.handle_left, p.handle_right, p.radius = co, hl, hr, 0
-    cu.update_tag()
 
 
 def shape(context):
@@ -54,12 +35,6 @@ def local(context, o, x, y):
 
 def screen(region, r3, o, co):
     return location_3d_to_region_2d(region, r3, o.matrix_world @ co) or Vector((-9999, -9999))
-
-
-def segments(q):
-    P = q["pts"]
-    n = len(P)
-    return [(i, (i + 1) % n) for i in range(n if q["closed"] and n > 1 else n - 1)]
 
 
 # ---------------------------------------------------------------- ce qu'il y a sous la souris
@@ -99,22 +74,6 @@ def hit(context, mx, my):
     return "NEW", -1, -1, None
 
 
-def insert(q, a, t):
-    """Ajoute un point sur le tracé sans changer sa forme"""
-    b = (a + 1) % len(q["pts"])
-    A, B = q["pts"][a], q["pts"][b]
-    p0, p1, p2, p3 = A[0], A[2], B[1], B[0]
-    if (p1 - p0).length < 1e-6 and (p2 - p3).length < 1e-6:                # segment droit : point d'angle
-        c = p0.lerp(p3, t)
-        q["pts"].insert(a + 1, [c, c.copy(), c.copy(), False])
-        return a + 1
-    m, n, o = p0.lerp(p1, t), p1.lerp(p2, t), p2.lerp(p3, t)
-    d, e = m.lerp(n, t), n.lerp(o, t)
-    A[2], B[1] = m, o
-    q["pts"].insert(a + 1, [d.lerp(e, t), d, e, True])
-    return a + 1
-
-
 def smooth(q, i):
     """Poignées calculées d'après les voisins"""
     P, n = q["pts"], len(q["pts"])
@@ -125,16 +84,6 @@ def smooth(q, i):
     if d.length > 1e-6:
         d.normalize()
         p[1], p[2], p[3] = p[0] - d * ((p[0] - a[0]).length / 3), p[0] + d * ((b[0] - p[0]).length / 3), True
-
-
-def new_layer(context, src=None):
-    cu = bpy.data.curves.new("Forme", "CURVE")
-    cu.dimensions, cu.fill_mode, cu.resolution_u = "2D", "NONE" if src else "BOTH", 24
-    o = add_layer(context, bpy.data.objects.new("Forme", cu), flat_material("Forme", (.8, .8, .8)))
-    o["ak_trace"] = 0.0
-    if src:
-        o["ak_roto"] = src.name
-    return o
 
 
 def finish(op, context, o=None):
@@ -152,7 +101,7 @@ def finish(op, context, o=None):
             sel.update(o="", s=-1, i=-1)
             op.report({"INFO"}, "Il faut au moins trois points pour un masque")
             if src:
-                from .tools import focus
+                from .outil_actif import focus
                 focus(context, src)
             return
         for q in big:
@@ -169,15 +118,14 @@ def finish(op, context, o=None):
         write(o.data, paths)
     if o.get("ak_neuve"):
         del o["ak_neuve"]
-        from . import fx
-        if not any(q["closed"] for q in paths) and not fx.stack(o):       # un tracé ouvert n'a pas de surface : on lui donne un contour
+        from . import fx, fx_pile
+        if not any(q["closed"] for q in paths) and not fx_pile.stack(o):       # un tracé ouvert n'a pas de surface : on lui donne un contour
             fx.add(context, o, "stroke")
             fx.rebuild(o)
             op.report({"INFO"}, "Tracé ouvert : un Contour le rend visible, à régler dans Options d'effet")
 
 
 def mask(op, context, o, src):
-    from .tools import cut
     del o["ak_roto"]
     if "ak_neuve" in o:
         del o["ak_neuve"]
@@ -193,7 +141,7 @@ class AK_OT_pen(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     def invoke(self, context, event):
-        from .mouse import comp_view
+        from .reperes import comp_view
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         mx, my = event.mouse_region_x, event.mouse_region_y
@@ -250,14 +198,14 @@ class AK_OT_pen(bpy.types.Operator):
 
     def start(self, context):
         """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur l'image choisie, ou sur un nouveau calque"""
-        from .blending import image_node
+        from .fx_noeuds import image_node
         if self.o is None:
             a = context.object
             src = a if a and a.select_get() and len(context.selected_objects) == 1 and image_node(a) and not a.hide_select else None
             self.o, self.fresh = new_layer(context, src), True
             self.o["ak_neuve"] = True
             if src is None:
-                from .shape_look import dress
+                from .fond_contour import dress
                 dress(self.o)
             self.o.location.z = 0
             cur.update(o="", s=-1)
@@ -480,6 +428,23 @@ def _tool(k, label, tip):
 
 
 TOOLS = [_tool("pen", "Plume", "Dessiner une forme point par point"), _tool("roto", "Roto à la main", "Détourer une image à la plume")]
+
+
+def cut(op, context, src, shape):
+    """La forme devient le masque de l'image"""
+    context.view_layer.update()
+    focus(context, src)
+    shape.select_set(True)
+    context.view_layer.objects.active = shape
+    if bpy.ops.nemo_kit.matte() == {"FINISHED"}:
+        name = src.name
+        shape.name = f"{name} – masque"
+        if not any(q[1] == "mask" for q in fx_pile.stack(shape)):
+            fx.add(context, shape, "mask")              # Contour progressif, Extension, Opacité, Inverser
+        focus(context, shape)
+        op.report({"INFO"}, f"Masque posé sur {name}. Pour une forme libre, désélectionner l'image d'abord")
+
+
 classes = (AK_OT_pen, AK_OT_pen_hover, AK_OT_pen_key)
 
 
@@ -488,8 +453,6 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     if not bpy.app.background:
-        for t in TOOLS:
-            bpy.utils.register_tool(t)
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
 
 
@@ -498,7 +461,5 @@ def unregister():
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None
-        for t in reversed(TOOLS):
-            bpy.utils.unregister_tool(t)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

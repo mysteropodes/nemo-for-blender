@@ -7,283 +7,14 @@ import json
 import math
 import bpy
 import numpy as np
-from bpy.props import BoolProperty, EnumProperty, FloatProperty
 from mathutils import Vector
-from . import exprs, keylabels
-from .units import T, gesture, in_comp
+from . import courbes, expr_notes
+from .reperes import T, gesture
+from .traj_cles import KEY, curves, flat, key_at, on, pack, put, read, set_tangents, tangent, unpack
+from .traj_modele import _S, Model, reader, solve, split
 
-KEY, BASE, N = "ak_traj", 1024.0, 64
 OFF = "delta_location"
-_S = np.linspace(0, 1, N + 1)
-_B = np.stack([(1 - _S) ** 3, 3 * _S * (1 - _S) ** 2, 3 * _S ** 2 * (1 - _S), _S ** 3], 1)
 _cache, _busy, _held = {}, [False], {}
-
-
-# ---------------------------------------------------------------- les clés
-def curves(o):
-    return {fc.array_index: fc for fc in T().curves_of(o) if fc.data_path == "location" and len(fc.keyframe_points)} if T() else {}
-
-
-def on(o):
-    return o is not None and KEY in o
-
-
-def flat(k):
-    return k.amplitude < 512
-
-
-def tangent(k):
-    """(entrante, sortante) d'une composante"""
-    return (0.0, 0.0) if flat(k) else (k.period - BASE, k.amplitude - BASE)
-
-
-def put(k, a, b):
-    k.period, k.amplitude = BASE + a, BASE + b
-
-
-def key_at(fc, f):
-    return next((k for k in fc.keyframe_points if abs(k.co.x - f) < .02), None) if fc else None
-
-
-def tangents(o, f, C=None):
-    """Les deux tangentes d'une clé, en décalages [entrante, sortante]"""
-    C = C or curves(o)
-    out = [Vector((0, 0, 0)), Vector((0, 0, 0))]
-    for i in (0, 1):
-        k = key_at(C.get(i), f)
-        if k:
-            out[0][i], out[1][i] = tangent(k)
-    return out
-
-
-def set_tangents(o, f, a=None, b=None, C=None):
-    C = C or curves(o)
-    for i in (0, 1):
-        k = key_at(C.get(i), f)
-        if k:
-            x, y = tangent(k)
-            put(k, x if a is None else a[i], y if b is None else b[i])
-
-
-ATTR = (("co", 2), ("handle_left", 2), ("handle_right", 2), ("amplitude", 1), ("period", 1), ("interpolation", 1), ("easing", 1), ("back", 1))
-
-
-def read(o):
-    """Photographie des courbes de position : {composante: tableau (clé, 11 valeurs)}"""
-    out = {}
-    for i, fc in curves(o).items():
-        n, cols = len(fc.keyframe_points), []
-        for a, w in ATTR:
-            q = np.zeros(n * w, np.int32 if a in ("interpolation", "easing") else np.float32)
-            fc.keyframe_points.foreach_get(a, q)
-            cols.append(q.reshape(n, w).astype(np.float64))
-        out[i] = np.concatenate(cols, 1)
-    return out
-
-
-def pack(o, R):
-    end = bpy.context.scene.frame_end if any(m.type == "CYCLES" for fc in curves(o).values() for m in fc.modifiers) else 0
-    mods = sum(hash((m.type, m.mute, getattr(m, "mode_after", ""), getattr(m, "mode_before", ""))) % 9973 for fc in curves(o).values() for m in fc.modifiers if not m.name.startswith("AK net"))
-    return np.concatenate([[end, mods]] + [np.concatenate([[i, len(a)], a.ravel()]) for i, a in sorted(R.items())])
-
-
-def unpack(v):
-    v, out, p = np.asarray(v, np.float64), {}, 2
-    while p < len(v):
-        i, n = int(v[p]), int(v[p + 1])
-        out[i] = v[p + 2:p + 2 + n * 11].reshape(n, 11)
-        p += 2 + n * 11
-    return out
-
-
-# ---------------------------------------------------------------- le modèle
-def solve(a, b, u, v):
-    """Courbe de temps cubique 0, u, v, 1 → le paramètre où elle vaut t = a / b"""
-    t, lo, hi = max(0.0, min(1.0, a / b)), 0.0, 1.0
-    for _n in range(40):
-        q = (lo + hi) / 2
-        if 3 * q * (1 - q) ** 2 * u + 3 * q * q * (1 - q) * v + q ** 3 < t:
-            lo = q
-        else:
-            hi = q
-    return (lo + hi) / 2
-
-
-def split(P, q):
-    """De Casteljau : la même courbe en deux morceaux"""
-    a, b, c = (P[i] + (P[i + 1] - P[i]) * q for i in range(3))
-    d, e = a + (b - a) * q, b + (c - b) * q
-    m = d + (e - d) * q
-    return [P[0], a, d, m], [m, e, c, P[3]]
-
-
-def elastic(t, n, easing):
-    """Courbe élastique de Blender avec ses réglages d'origine : les nôtres sont pris par les tangentes"""
-    def out(t):
-        return 1.0 if t >= 1 else 0.0 if t <= 0 else 2 ** (-10 * t) * math.sin((t * n - 4.1 / 4) * 2 * math.pi / 4.1) + 1
-    return 1 - out(1 - t) if easing == 1 else (out(2 * t - 1) + 1) / 2 if easing == 3 and t > .5 else (1 - out(1 - 2 * t)) / 2 if easing == 3 else out(t)
-
-
-class Seg:
-    """Entre deux clés : une courbe de Bézier dans l'espace, parcourue selon p, la part de longueur déjà faite"""
-
-    def __init__(self, f0, f1, A, B, a, b, rows, z=(0.0, 0.0)):
-        self.f0, self.f1, self.P = f0, f1, np.array([A, A + a, B + b, B])
-        self.rows = rows                                # {composante: (clé de départ, clé d'arrivée)}
-        d = B - A
-        self.chord = np.array([d[0], d[1], z[1] - z[0]])
-        self.bent = bool(np.abs(a).max() + np.abs(b).max() > 1e-6)
-        self.pts = _B @ self.P
-        w = np.hypot(*np.diff(self.pts, axis=0).T)
-        self.arc = np.concatenate([[0], np.cumsum(w)])
-        flat_len = float(np.linalg.norm(self.chord))
-        self.L = float(self.arc[-1]) if self.bent else flat_len
-        self.loop = flat_len < .01 or flat_len < self.L * .002        # le chemin revient à son départ : pas de ligne droite à suivre
-        self.vec = np.array([self.L, 0, 0]) if self.loop else self.chord          # ce que parcourent les courbes X, Y, Z pour p de 0 à 1
-
-    def kind(self):
-        i = next(iter(self.rows))
-        return int(self.rows[i][0][8])
-
-    def grip(self, side):
-        """Poignée de temps d'une clé : (part de la durée, part de la longueur), comptées depuis cette clé"""
-        n, den = 0.0, float(self.vec @ self.vec)
-        reach, w = 0.0, 0.0
-        for i, (r0, r1) in self.rows.items():
-            r, h = (r0, 4) if side > 0 else (r1, 2)
-            n += (r[h + 1] - r[1]) * self.vec[i]
-            k = abs(self.vec[i]) + 1e-9
-            reach, w = reach + k * abs(r[h] - r[0]), w + k
-        return reach / w / (self.f1 - self.f0), abs(n / den) * (1 if n * side >= 0 else -1) if den > 1e-12 else 0.0
-
-    def p(self, f, value):
-        """value(i, f) lit la courbe i, sans ses modificateurs"""
-        k = self.kind()
-        if k == 0:
-            return 1.0 if f >= self.f1 - 1e-6 else 0.0
-        t = (f - self.f0) / (self.f1 - self.f0)
-        i = next(iter(self.rows))
-        if k not in (0, 1, 2) and int(self.rows[i][0][8]) == ELASTIC():
-            return elastic(t, self.f1 - self.f0, int(self.rows[i][0][9]))
-        if not self.loop:
-            v = [(value(i, f) - r0[1]) * self.vec[i] for i, (r0, _r) in self.rows.items()]
-            return float(sum(v) / (self.vec @ self.vec))
-        if k != 2:
-            return t
-        return float(self.timing()(t))
-
-    def timing(self):
-        (u, a), (v, b) = self.grip(1), self.grip(-1)
-        if u + v > 1:
-            u, v = u / (u + v), v / (u + v)
-        a, b = max(-.5, min(1.5, a)), max(-.5, min(1.5, b))
-
-        def run(t):
-            q = solve(t, 1, u, 1 - v)
-            return 3 * q * (1 - q) ** 2 * a + 3 * q * q * (1 - q) * (1 - b) + q ** 3
-        return run
-
-    def s(self, p):
-        return float(np.interp(p * self.L, self.arc, _S)) if self.bent else p
-
-    def pos(self, p):
-        """Point du chemin ; au-delà des bouts, tout droit dans l'élan"""
-        A, B = self.P[0], self.P[3]
-        if not self.bent:
-            return A + (B - A) * p
-        if 0 <= p <= 1:
-            s = self.s(p)
-            b = np.array([(1 - s) ** 3, 3 * s * (1 - s) ** 2, 3 * s * s * (1 - s), s ** 3])
-            return b @ self.P
-        a, b = (self.pts[0], self.pts[1]) if p < 0 else (self.pts[-2], self.pts[-1])
-        w = (b - a) / max(float(np.hypot(*(b - a))), 1e-9)
-        return A + w * p * self.L if p < 0 else B + w * (p - 1) * self.L
-
-    def line(self, f, value, p):
-        """Où en sont les courbes X et Y"""
-        return np.array([value(i, f) if i in self.rows else self.P[0][i] for i in (0, 1)])
-
-    def rate(self, side):
-        """Vitesse à la clé, en unités par image ; None quand elle ne se lit pas dans les poignées"""
-        k = self.kind()
-        if k == 0:
-            return 0.0
-        if k == 1:
-            return self.L / (self.f1 - self.f0)
-        if k == 2:
-            u, a = self.grip(side)
-            return a * self.L / max(u * (self.f1 - self.f0), 1e-6) if u > 1e-5 else None
-
-
-_elastic = [None]
-
-
-def ELASTIC():
-    if _elastic[0] is None:
-        _elastic[0] = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items["ELASTIC"].value
-    return _elastic[0]
-
-
-class Model:
-    def __init__(self, R, still):
-        """R : photographie des courbes ; still : position des composantes sans clé"""
-        self.R = R
-        self.F = sorted({round(float(x), 3) for i in (0, 1) if i in R for x in R[i][:, 0]})
-        self.at = {i: {round(float(r[0]), 3): r for r in a} for i, a in R.items()}
-        self.still, self.segs = still, []
-        for f0, f1 in zip(self.F, self.F[1:]):
-            A, B, a, b, rows = np.zeros(2), np.zeros(2), np.zeros(2), np.zeros(2), {}
-            for i in (0, 1, 2):
-                r0, r1 = (self.at.get(i, {}).get(f) for f in (f0, f1))
-                if i < 2:
-                    A[i], B[i] = (r[1] if r is not None else self.guess(i, f) for r, f in ((r0, f0), (r1, f1)))
-                    a[i] = r0[6] - BASE if r0 is not None and r0[6] > 512 else 0
-                    b[i] = r1[7] - BASE if r1 is not None and r1[7] > 512 else 0
-                if r0 is not None and r1 is not None:
-                    rows[i] = r0, r1
-            if rows:
-                z = tuple(rows[2][n][1] for n in (0, 1)) if 2 in rows else (0, 0)
-                self.segs.append(Seg(f0, f1, A, B, a, b, rows, z))
-
-    def guess(self, i, f):
-        a = self.R.get(i)
-        return float(np.interp(f, a[:, 0], a[:, 1])) if a is not None else self.still[i]
-
-    def seg(self, f, side=1):
-        """Tronçon qui contient f ; sur une clé, celui d'après (1) ou d'avant (-1)"""
-        for s in self.segs:
-            if (s.f0 - .005 <= f < s.f1 - .005) if side > 0 else (s.f0 + .005 < f <= s.f1 + .005):
-                return s
-        return None
-
-    def length(self):
-        return sum(s.L for s in self.segs)
-
-
-def bezier(a, b):
-    """Valeur entre deux clés de Bézier photographiées, avec la même correction que Blender"""
-    x0, y0, x3, y3 = a[0], a[1], b[0], b[1]
-    n, h, g = x3 - x0, a[4] - x0, x3 - b[2]
-    k = n / (h + g) if h + g > n else 1.0
-    h, g, dy, ey = h * k, g * k, (a[5] - y0) * k, (b[3] - y3) * k
-
-    def at(f):
-        q = solve(f - x0, n, h / n, 1 - g / n)
-        return (1 - q) ** 3 * y0 + 3 * q * (1 - q) ** 2 * (y0 + dy) + 3 * q * q * (1 - q) * (y3 + ey) + q ** 3 * y3
-    return at
-
-
-def reader(M):
-    """Lit les courbes d'une photographie qui n'existe plus dans Blender (Bézier, droite, maintien)"""
-    def value(i, f):
-        a = M.R[i]
-        n = int(np.clip(np.searchsorted(a[:, 0], f, "right") - 1, 0, len(a) - 1))
-        if n == len(a) - 1 or a[n][8] == 0:
-            return float(a[n][1])
-        if a[n][8] == 2:
-            return float(bezier(a[n], a[n + 1])(f))
-        return float(a[n][1] + (a[n + 1][1] - a[n][1]) * (f - a[n][0]) / (a[n + 1][0] - a[n][0]))
-    return value
 
 
 def model(o):
@@ -302,10 +33,10 @@ def model(o):
 def offset(o, f):
     """Écart entre la ligne droite et le chemin, lu dans les pilotes"""
     out = Vector((0, 0, 0))
-    if on(o) and exprs.on(o, "location"):               # les pilotes portent l'expression : la courbure est gardée à part
-        if o.name not in exprs._off:
-            exprs._off[o.name] = rows(o, curves(o))
-        X, Y = exprs._off[o.name]
+    if on(o) and expr_notes.on(o, "location"):               # les pilotes portent l'expression : la courbure est gardée à part
+        if o.name not in expr_notes._off:
+            expr_notes._off[o.name] = rows(o, curves(o))
+        X, Y = expr_notes._off[o.name]
         return Vector((*(float(np.interp(f, X, [y[i] for y in Y])) for i in (0, 1)), 0)) if X else out
     if on(o) and o.animation_data:
         for d in o.animation_data.drivers:
@@ -439,14 +170,14 @@ def guard(objs):
 
 def forget(o):
     """Le calque n'a plus de position animée"""
-    held = exprs.on(o, "location")
+    held = expr_notes.on(o, "location")
     d = offset(o, bpy.context.scene.frame_current) if held else o.delta_location.copy()
     for i in (0, 1):
         o.location[i] += d[i]
         if not held:
             o.driver_remove(OFF, i)
             o.delta_location[i] = 0
-    exprs._off.pop(o.name, None)
+    expr_notes._off.pop(o.name, None)
     del o[KEY]
 
 
@@ -514,12 +245,12 @@ def insert(o, old, C):
 
 
 def roving(k):
-    return round((k.back - keylabels.REST) / keylabels.STEP) & 16 > 0
+    return round((k.back - courbes.REST) / courbes.STEP) & 16 > 0
 
 
 def set_roving(k, yes):
-    n = max(0, round((k.back - keylabels.REST) / keylabels.STEP))
-    k.back = keylabels.REST + ((n & ~16) | (16 if yes else 0)) * keylabels.STEP
+    n = max(0, round((k.back - courbes.REST) / courbes.STEP))
+    k.back = courbes.REST + ((n & ~16) | (16 if yes else 0)) * courbes.STEP
 
 
 def rove(o, C):
@@ -639,11 +370,11 @@ def rows(o, C):
 def bake(o, C):
     """Écrit l'écart image par image dans les deux pilotes"""
     X, Y = rows(o, C)
-    if exprs.on(o, "location"):
-        exprs._off[o.name] = X, Y
-        exprs._deps.pop((o.name, "location"), None)
+    if expr_notes.on(o, "location"):
+        expr_notes._off[o.name] = X, Y
+        expr_notes._deps.pop((o.name, "location"), None)
         return
-    exprs._off.pop(o.name, None)
+    expr_notes._off.pop(o.name, None)
     drv = {d.array_index: d for d in o.animation_data.drivers if d.data_path == OFF}
     for i in (0, 1):
         d = drv.get(i)
@@ -767,189 +498,7 @@ def smooth(o, frames=None, C=None):
             set_tangents(o, f, -v, v, C)
 
 
-def chosen(o, C):
-    return [k.co.x for k in (C.get(0) or C.get(1)).keyframe_points if any((q := key_at(fc, k.co.x)) and q.select_control_point for fc in C.values())]
-
-
-def outline(c):
-    """Premier tracé d'une forme : ([(point, entrante, sortante)], fermé), dans la compo"""
-    m = c.matrix_world
-    for s in c.data.splines:
-        if s.type == "BEZIER" and len(s.bezier_points) > 1:
-            return [tuple(m @ v for v in (b.co, b.handle_left, b.handle_right)) for b in s.bezier_points], s.use_cyclic_u
-        if s.type == "POLY" and len(s.points) > 1:
-            return [(m @ b.co.xyz,) * 3 for b in s.points], s.use_cyclic_u
-    return None
-
-
-def follow(o, path, f0, f1, constant=True):
-    """Le calque suit un tracé : une clé par point, celles du milieu flottantes. Le tracé reste libre ensuite"""
-    pts, closed = path
-    if closed:
-        pts = pts + [pts[0]]
-    base = o.parent.matrix_world @ o.matrix_parent_inverse if o.parent else None
-    back = (lambda v: base.inverted_safe() @ v) if base else (lambda v: v)
-    if on(o):
-        forget(o)
-    if curves(o):
-        from .mouse import _drop
-        _drop(o, "location")
-    z = o.location.z
-    n = len(pts) - 1
-    for i, (p, _a, _b) in enumerate(pts):
-        q = back(p)
-        o.location = q.x, q.y, z
-        o.keyframe_insert("location", frame=f0 + (f1 - f0) * i / n)
-    C = curves(o)
-    for i, (p, a, b) in enumerate(pts):
-        q, a, b = back(p), back(a), back(b)
-        for c in (0, 1):
-            k = C[c].keyframe_points[i]
-            put(k, 0 if i == 0 else a[c] - q[c], 0 if i == n else b[c] - q[c])
-        for fc in C.values():
-            k = fc.keyframe_points[i]
-            k.interpolation = "LINEAR"
-            set_roving(k, constant and 0 < i < n)
-    o[KEY] = [0.0]
-    settle(o, True)
-
-
-class AK_OT_traj(bpy.types.Operator):
-    "Trajectoire de la position"
-    bl_idname = "nemo_kit.trajectory"
-    bl_label = "Trajectoire"
-    bl_options = {"REGISTER", "UNDO"}
-    do: EnumProperty(items=[
-        ("ROVE", "Clés flottantes dans le temps", "Les clés choisies glissent dans le temps pour que la vitesse reste fluide entre leurs voisines fixes. Sans clé choisie : toutes celles du milieu"),
-        ("FIX", "Refixer les clés flottantes", "Les clés gardent l'instant où elles se trouvent"),
-        ("SMOOTH", "Trajectoire courbe automatique", "Arrondit le chemin aux clés choisies, sinon à toutes, sans toucher à la vitesse"),
-        ("STRAIGHT", "Trajectoire en ligne droite", "Remet un angle aux clés choisies, sinon à toutes"),
-        ("REVERSE", "Parcourir à l'envers", "Le calque part de la fin du chemin")], options={"HIDDEN"})
-
-    @classmethod
-    def description(cls, context, p):
-        return p.bl_rna.properties["do"].enum_items[p.do].description
-
-    @classmethod
-    def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT"
-
-    def execute(self, context):
-        n = 0
-        for o in [o for o in T().picked_layers(context) if not o.hide_select]:
-            C = curves(o)
-            if max((len(fc.keyframe_points) for fc in C.values()), default=0) < 2:
-                continue
-            adopt(o)
-            C, n = curves(o), n + 1
-            S = chosen(o, C)
-            for fc in C.values() if self.do in ("ROVE", "FIX") else ():
-                for k in fc.keyframe_points:
-                    if not S or any(abs(k.co.x - f) < .02 for f in S):
-                        set_roving(k, self.do == "ROVE")
-                        if self.do == "FIX":
-                            x = round(k.co.x) - k.co.x
-                            k.handle_left.x, k.handle_right.x, k.co.x = k.handle_left.x + x, k.handle_right.x + x, k.co.x + x
-            if self.do == "SMOOTH":
-                smooth(o, S or None, C)
-            elif self.do == "STRAIGHT":
-                for f in S or model(o).F:
-                    set_tangents(o, f, (0, 0), (0, 0), C)
-            elif self.do == "REVERSE":
-                turn(o, C)
-            settle(o, True)
-        if not n:
-            self.report({"INFO"}, "Il faut un calque dont la position a au moins deux clés")
-            return {"CANCELLED"}
-        context.scene.frame_set(context.scene.frame_current)
-        T().redraw()
-        return {"FINISHED"}
-
-
-def turn(o, C):
-    """Mêmes instants, même allure, chemin inverse : valeurs et tangentes s'échangent d'un bout à l'autre"""
-    grips = [(s.kind(), s.grip(1), s.grip(-1)) for s in Model(read(o), tuple(o.location)).segs]
-    for fc in C.values():
-        K = fc.keyframe_points
-        for k, (y, a, b) in zip(K, [(k.co.y, *tangent(k)) for k in reversed(K)]):
-            k.co.y = y
-            if fc.array_index < 2:
-                put(k, b, a)
-    for s, (kind, a, b) in zip(Model(read(o), tuple(o.location)).segs, grips):
-        for i in s.rows if kind == 2 else ():
-            for f, h, (u, p), side in ((s.f0, "handle_right", a, 1), (s.f1, "handle_left", b, -1)):
-                k = key_at(C[i], f)
-                k.handle_left_type = k.handle_right_type = "FREE"
-                setattr(k, h, (f + side * u * (s.f1 - s.f0), k.co.y + side * p * s.vec[i]))
-    for fc in C.values():
-        fc.update()
-
-
-class AK_OT_follow(bpy.types.Operator):
-    """Fait parcourir un tracé aux calques sélectionnés : choisir la forme (dessinée à la plume) et les calques à déplacer. Des clés se posent sur la Position, à vitesse constante, et se retouchent ensuite comme les autres"""
-    bl_idname = "nemo_kit.follow_path"
-    bl_label = "Suivre un tracé"
-    bl_options = {"REGISTER", "UNDO"}
-    seconds: FloatProperty(name="Durée (s)", default=2, min=.05, soft_max=30)
-    constant: BoolProperty(name="Vitesse constante", default=True, description="Les clés du milieu flottent dans le temps")
-    ease: BoolProperty(name="Départ et arrivée adoucis", default=False)
-    orient: BoolProperty(name="Orienter le long du tracé", default=False)
-
-    @classmethod
-    def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT"
-
-    def execute(self, context):
-        L = [o for o in T().picked_layers(context) if not o.hide_select]
-        shapes = [o for o in L if o.type == "CURVE" and outline(o)]
-        act = context.object if context.object in shapes else shapes[0] if shapes else None
-        movers = [o for o in L if o is not act and o.type != "CAMERA"]
-        if not act or not movers:
-            self.report({"INFO"}, "Sélectionner une forme dessinée à la plume et le calque qui doit la suivre")
-            return {"CANCELLED"}
-        path, f0 = outline(act), context.scene.frame_current
-        fps = context.scene.render.fps / context.scene.render.fps_base
-        for o in movers:
-            follow(o, path, f0, f0 + max(1, round(self.seconds * fps)), self.constant)
-            if self.ease:
-                C = curves(o)
-                for fc in C.values():
-                    K = fc.keyframe_points
-                    a, b, c, d = K[0], K[1], K[-2], K[-1]
-                    a.interpolation = c.interpolation = "BEZIER"
-                    for k in K:
-                        k.handle_left_type = k.handle_right_type = "FREE"
-                    a.handle_right, d.handle_left = (a.co.x + (b.co.x - a.co.x) * .3333, a.co.y), (d.co.x - (d.co.x - c.co.x) * .3333, d.co.y)
-                    fc.update()
-                settle(o, True)
-            o.ak_orient = self.orient
-        T().pick(context, movers)
-        context.scene.frame_set(f0)
-        T().redraw()
-        return {"FINISHED"}
-
-
-class AK_MT_traj(bpy.types.Menu):
-    bl_label = "Trajectoire"
-
-    def draw(self, context):
-        l = self.layout
-        l.operator_context = "INVOKE_DEFAULT"
-        l.operator("nemo_kit.follow_path", text="Suivre un tracé")
-        l.separator()
-        for do in ("ROVE", "FIX"):
-            l.operator("nemo_kit.trajectory", text=bpy.ops.nemo_kit.trajectory.get_rna_type().properties["do"].enum_items[do].name).do = do
-        l.separator()
-        for do in ("SMOOTH", "STRAIGHT", "REVERSE"):
-            l.operator("nemo_kit.trajectory", text=bpy.ops.nemo_kit.trajectory.get_rna_type().properties["do"].enum_items[do].name).do = do
-
-
-classes = (AK_OT_traj, AK_OT_follow, AK_MT_traj)
-
-
 def register():
-    for c in classes:
-        bpy.utils.register_class(c)
     bpy.app.handlers.depsgraph_update_post.append(_watch)
     bpy.app.handlers.save_pre.append(_saving)
 
@@ -960,5 +509,3 @@ def unregister():
     for h, f in ((bpy.app.handlers.depsgraph_update_post, _watch), (bpy.app.handlers.save_pre, _saving)):
         if f in h:
             h.remove(f)
-    for c in reversed(classes):
-        bpy.utils.unregister_class(c)

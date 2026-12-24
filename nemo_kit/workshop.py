@@ -1,13 +1,12 @@
 """L'onglet « Outils » de la colonne de droite : les modules qui le composent, leurs commandes dans la recherche, leurs lignes dans le menu Fenêtre."""
 import bpy
 from bpy.props import BoolProperty, StringProperty
-from . import bench, comps, connect, copies, docking, explode, floating, names, palette, panes, physics, poses, spring, units, web
+from . import bench, comps, connect, copies, docking, explode, floating, names, palette, physics, poses, spring, units, web
 from .units import in_comp
 
 MODULES = (bench, palette, explode, copies, connect, poses, spring, names, comps, physics, web)
 FIND = [q for m in MODULES for q in getattr(m, "FIND", ())]             # (nom, autres mots, opérateur, réglages, à lancer dans la timeline)
 TOOLS = {m.__name__.rpartition(".")[2]: m.Pane for m in MODULES[1:]}
-TABS = (("Texte", "Animation de texte"), ("Shapper", "Shapper"), ("Suivi", "Suivi"), ("Rendu", "File de rendu"), ("Boutons", "Mes boutons"), ("Scripts", "Scripts"))
 
 
 class AK_PT_tools(bpy.types.Panel):
@@ -34,7 +33,7 @@ class AK_OT_tool_show(bpy.types.Operator):
     bl_idname = "nemo_kit.tool_show"
     bl_label = "Ouvrir un volet"
     bl_options = {"INTERNAL"}
-    name: StringProperty()                              # un outil (TOOLS) ou un onglet (TABS)
+    name: StringProperty()                              # un outil (TOOLS) ou un onglet
 
     def execute(self, context):
         if not in_comp(context.scene) or not units.at_space(floating.main().workspace):
@@ -43,21 +42,12 @@ class AK_OT_tool_show(bpy.types.Operator):
         if self.name in TOOLS:                          # le choisi déplié, les autres repliés : il est tout de suite sous les yeux
             for k in TOOLS:
                 setattr(context.window_manager, "ak_open_" + k, k == self.name)
-        tab = "Outils" if self.name in TOOLS else self.name
-        side = docking.home(tab)[1] or "R"              # la colonne, ou la fenêtre, où l'utilisateur a rangé cet onglet
-        if side.startswith("F:") or floating.state(side):
-            panes.show(context, tab, "R")
-        else:                                           # colonne fermée : on la remet, puis on choisit l'onglet
-            floating.attach(side)
-            bpy.app.timers.register(lambda: panes.show(bpy.context, tab, "R"), first_interval=.8)
+        docking.demande("Outils" if self.name in TOOLS else self.name)
         return {"FINISHED"}
 
 
 def menu(l):
-    """Lignes du menu Fenêtre"""
-    for k, n in TABS:
-        l.operator("nemo_kit.tool_show", text=n, icon="BLANK1").name = k
-    l.separator()
+    """Lignes du menu Fenêtre : les outils rangés dans le volet Outils"""
     for k, p in TOOLS.items():
         l.operator("nemo_kit.tool_show", text=p.bl_label, icon="BLANK1").name = k
 

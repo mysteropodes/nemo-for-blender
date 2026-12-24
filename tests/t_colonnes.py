@@ -1,7 +1,8 @@
 """Colonnes de la timeline : menu, F4, places, et Entrée, Sortie, Durée, Étirement qu'on tire ou qu'on tape. Vraie fenêtre."""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import columns, folders, scripts
+from bl_ext.user_default.nemo_kit import tl_places
+from bl_ext.user_default.nemo_kit import columns, folders, dossiers_lus, scripts
 C = bpy.context; N = bpy.ops.nemo_kit; X = {}
 def chan(): return G("DOPESHEET_EDITOR", "CHANNELS")
 def cc(): return skin.cols(chan())
@@ -29,7 +30,7 @@ def ancien(w):
     out.update(modew=u(58 if tight else 76), name=left - u(62), fx=left - u(51), blur=left - u(32), cube=left - u(13))
     return out
 def places():
-    def pareil(w): c, a = skin.cols(Faux(w)), ancien(w); a["name"] -= T.px(columns.SHY) if "shy" in c else 0; return all(c.get(k) == v for k, v in a.items()) and not set(c) - set(a) - {"end", "cache", "shy"}        # le fantôme ne prend de place qu'au nom
+    def pareil(w): c, a = skin.cols(Faux(w)), ancien(w); a["name"] -= T.px(columns.SHY) if "shy" in c else 0; return all(c.get(k) == v for k, v in a.items()) and not set(c) - set(a) - {"end", "cache", "shy", "slots", "pw", "tw", "whip", "cross"}        # le fantôme ne prend de place qu'au nom
     bad = [w for w in range(60, 1400, 7) if not pareil(w)]
     ok("colonnes d'origine : mêmes places qu'avant, à toutes les largeurs", not bad, bad[:5])
     import itertools
@@ -39,13 +40,13 @@ def places():
             columns.hidden.clear(); columns.hidden.update(m); columns.place()
             for w in (260, 380, 450, 542, 640, 800, 1100):
                 c, u = skin.cols(Faux(w)), T.px
-                L = [("name", c["name"])] + ([("shy", c["shy"] - u(9))] if "shy" in c else []) + ([("fx", c["fx"] - u(11))] if "fx" in c else []) + [(k, c[k]) for k in ("mode", "matte") if k in c] + ([("parent", c["parent"])] if c["parent"] < c["end"] else []) + [(k, c[k]) for k in columns.TIMES if k in c] + [("bord", w)]
-                if [q[1] for q in L] != sorted(q[1] for q in L) or c["name"] < u(skin.NAME) and w > 300 or any(k in c for k in m if k in columns.TIMES): faux.append((m, w, L))
+                L = [("name", c["name"])] + ([("shy", c["shy"] - u(9))] if "shy" in c else []) + ([("fx", c["fx"] - u(11))] if "fx" in c else []) + [(k, c[k]) for k in ("mode", "matte") if k in c] + ([("parent", c["parent"])] if c["pw"] else []) + [(k, c[k]) for k in columns.TIMES if k in c] + [("bord", w)]
+                if [q[1] for q in L] != sorted(q[1] for q in L) or c["name"] < u(tl_places.NAME) and w > 300 or any(k in c for k in m if k in columns.TIMES): faux.append((m, w, L))
     ok(f"{2 ** len(columns.COLS)} choix de colonnes × 7 largeurs : jamais de colonnes qui se croisent", not faux, faux[:2])
     columns.show(columns.TIMES)
 def titre(x): r = chan(); m0, m1 = T.marker_band(r); return r.x + x, r.y + (m0 + m1) / 2 + 3
 def droit(k):
-    def f(): c = cc(); X["m"] = titre({"MODE": c["mode"] + 8, "NUM": T.px(skin.NUM + 3), "PARENT": c["parent"] + 10}[k] if k != "IN" else c["IN"] + 8); clic(*X["m"], "RIGHTMOUSE")
+    def f(): c = cc(); X["m"] = titre({"MODE": c["mode"] + 8, "NUM": T.px(tl_places.NUM + 3), "PARENT": c["parent"] + 10}[k] if k != "IN" else c["IN"] + 8); clic(*X["m"], "RIGHTMOUSE")
     return f
 def vise(k): return lambda: ok(f"clic droit sur le titre : la colonne visée est {k}", columns.under == k, columns.under)
 def masque_mode(): N.columns(do="TOGGLE", col="MODE")
@@ -60,7 +61,7 @@ def cube(): x, y = ligne("Rectangle"); clic(chan().x + cc()["cube"], y)
 def cube_vu(): ok("le cube suit sa nouvelle place", bool(O("Rectangle").get("ak_3d")) != bool(X["o"]), O("Rectangle").get("ak_3d")); touche("Z", oskey=True)
 def f4(): touche("F4", "DOPESHEET_EDITOR")
 def f4_vu(want): return lambda: ok(f"F4 : {want}", {k for k in ("OPTIONS", "MODE", "MATTE") if k not in columns.hidden} == want, columns.hidden)
-def num0(): x, y = ligne("Rectangle"); X["tw"] = T.is_unfolded(O("Rectangle")), bool(T.shown(O("Rectangle"))); clic(chan().x + T.px(skin.TWIRL), y)
+def num0(): x, y = ligne("Rectangle"); X["tw"] = T.is_unfolded(O("Rectangle")), bool(T.shown(O("Rectangle"))); clic(chan().x + T.px(tl_places.TWIRL), y)
 def num1(): ok("numéro et étiquette masqués : la flèche se déplie à sa nouvelle place", bool(T.shown(O("Rectangle"))) != X["tw"][1] or T.is_unfolded(O("Rectangle")) != X["tw"][0]); T.show(O("Rectangle"), {"location"})
 def chrono0(): col("Rectangle", skin.K_NEXT, "location"); X["f"] = S().frame_current
 def val0(): return tire(chan().x + T.value_boxes(O("Rectangle"), "location")[0][2] + 4, ligne("Rectangle", "location")[1], T.px(30))
@@ -78,9 +79,9 @@ def tape(k, v, nom="Rectangle", dossier=False):
 def clique(k): return lambda: clic(*cellule("Rectangle", k))
 def boite(): shot("saisie")(); esc()
 def lot():
-    c = next(q for q in bpy.data.collections if q.name.startswith("Lot")); r = folders.span(c, S()); tape("IN", "10" if S().ak_frames else "0:00:00:10", c.name, True)()
-    z = folders.span(c, S()); ok("Entrée d'un dossier tapée : son contenu suit", z[0] == S().frame_start + 10 and z[1] - z[0] == r[1] - r[0] and T.span_of(O("Ellipse"), S())[0] == S().frame_start + 10, (r, z))
-    tape("DUR", "20", c.name, True)(); z = folders.span(c, S()); ok("Durée d'un dossier tapée", z[1] - z[0] + 1 == 20, z)
+    c = next(q for q in bpy.data.collections if q.name.startswith("Lot")); r = dossiers_lus.span(c, S()); tape("IN", "10" if S().ak_frames else "0:00:00:10", c.name, True)()
+    z = dossiers_lus.span(c, S()); ok("Entrée d'un dossier tapée : son contenu suit", z[0] == S().frame_start + 10 and z[1] - z[0] == r[1] - r[0] and T.span_of(O("Ellipse"), S())[0] == S().frame_start + 10, (r, z))
+    tape("DUR", "20", c.name, True)(); z = dossiers_lus.span(c, S()); ok("Durée d'un dossier tapée", z[1] - z[0] + 1 == 20, z)
 def verrou(): O("Rectangle").hide_select = True; X["b"] = bornes(); clic(*cellule("Rectangle", "IN"))
 def verrou2(): ok("un calque verrouillé ne se tire pas", bornes() == X["b"]); O("Rectangle").hide_select = False
 def fini(): columns.show(columns.TIMES)

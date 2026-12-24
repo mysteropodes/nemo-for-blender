@@ -6,9 +6,9 @@ import math
 from bisect import bisect_left
 import numpy as np
 import bpy
-from bpy.props import EnumProperty
-from . import folders, precomp
-from .units import T, in_comp
+from . import dossier, dossiers_lus, dossiers_lus as folders
+from .reperes import T
+from .film_marques import FILM, SHEET, shots
 
 KEY, PATH = "ak_index", '["ak_index"]'
 FLAG = "ak_index_noms"                                  # sur la compo : la propriété sert ici ; retient aussi les noms des calques, du haut en bas
@@ -35,17 +35,17 @@ def changes(scene):
 
 def arranged(scene):
     """L'arbre des calques, dans l'ordre de l'image courante"""
-    return Plan(scene).arranged(scene.frame_current) if used(scene) else folders.tree(scene)
+    return Plan(scene).arranged(scene.frame_current) if used(scene) else dossiers_lus.tree(scene)
 
 
 def listed(o):
     """A-t-il un numéro dans la liste ?"""
-    return not (o.get("ak_camera") and o.data.type == "ORTHO" or precomp.inner(o) or "ak_os" in o and o.parent and not o.parent.ak_rig.listed)
+    return not (o.get("ak_camera") and o.data.type == "ORTHO" or dossier.inner(o) or "ak_os" in o and o.parent and not o.parent.ak_rig.listed)
 
 
 def owner(n):
     """L'objet qui porte la propriété : le calque, ou le contrôle du dossier"""
-    return n[1] if n[0] == "OBJ" else precomp.ctl(n[1])
+    return n[1] if n[0] == "OBJ" else dossier.ctl(n[1])
 
 
 def curve(o):
@@ -76,7 +76,7 @@ def steps(fc):
 
 def able(o):
     """Peut-on animer son ordre ? Sinon, pourquoi"""
-    if precomp.is_ctl(o):
+    if dossier.is_ctl(o):
         return ""
     if o.get("ak_3d") or o.get("ak_volume"):
         return "Un calque 3D passe devant ou derrière selon sa profondeur Z : c'est elle qu'il faut animer"
@@ -88,7 +88,7 @@ def able(o):
 # ---------------------------------------------------------------- le rang de chacun
 class Plan:                                             # l'arbre des calques, et l'ordre de la pile à n'importe quelle image
     def __init__(self, scene, moves=True):
-        self.nodes, self.size, self.first, self.moves, self.shape = folders.tree(scene), {}, {}, {}, []
+        self.nodes, self.size, self.first, self.moves, self.shape = dossiers_lus.tree(scene), {}, {}, {}, []
         self._count(self.nodes, 1, moves)
 
     def _count(self, ns, at, moves):
@@ -258,7 +258,7 @@ def steady(old, new):
 
 def follow(scene, P):
     """Un calque ajouté, retiré ou déplacé change les numéros de la liste : ceux des clés suivent, pour que chacun garde ses voisins"""
-    now = [o for o in folders.flat(P.nodes) if listed(o)]
+    now = [o for o in dossiers_lus.flat(P.nodes) if listed(o)]
     names = [o.name for o in now]
     try:
         old = json.loads(scene.get(FLAG) or "[]")
@@ -301,7 +301,6 @@ def follow(scene, P):
 
 def sync(scene):
     """Pose la pile dans le temps. Remplace layers.sync_stack dès qu'un calque de la compo a un Index"""
-    from .layers import STEP
     if _busy[0] or scene.library or not T():
         return
     _busy[0] = True
@@ -314,23 +313,33 @@ def sync(scene):
                     k.interpolation = "CONSTANT"        # entre deux numéros, il n'y a rien
                 fc.update()
         P = Plan(scene)
-        flat = folders.flat(P.nodes)
+        flat = dossiers_lus.flat(P.nodes)
         if any(b.ak_ordre < a.ak_ordre for a, b in zip(flat, flat[1:])):
-            folders.commit(scene, P.nodes)              # un calque s'est glissé au milieu d'un dossier
+            dossiers_lus.commit(scene, P.nodes)              # un calque s'est glissé au milieu d'un dossier
         if own and follow(scene, P):
             P = Plan(scene)
         for o in own:                                   # sans clé, l'Index n'est que le numéro du calque dans la liste
-            x = precomp.folder(o, scene) if precomp.is_ctl(o) else o
+            x = dossier.folder(o, scene) if dossier.is_ctl(o) else o
             if x in P.first and x not in P.moves and o[KEY] != P.first[x] and not keyed(o):
                 o[KEY] = P.first[x]
         pile = {o for o in flat if o.get("ak_calque") and not o.get("ak_3d")}
         f = scene.frame_current
         n, S = len(pile), {o: [] for o in pile}
-        backs = [(k[precomp.BACK], pile.intersection(c.all_objects)) for c in scene.collection.children_recursive for k in [precomp.ctl(c)] if k and k.get(precomp.BACK)]
-        under, kids = {b: [] for b, _q in backs}, {o for o in pile if o.parent is not None}
+        backs = [(k[dossier.BACK], pile.intersection(c.all_objects)) for c in scene.collection.children_recursive for k in [dossier.ctl(c)] if k and k.get(dossier.BACK)]
+        films = [(k[SHEET], pile.intersection(c.all_objects), set(folders.flat(folders.branch(P.nodes, c) or ()))) for c in scene.collection.children_recursive for k in [dossier.ctl(c)] if k and FILM in k and k.get(SHEET)]
+        away = shots(scene)
+        under, kids = {b: [] for b, *_q in (*backs, *films)}, {o for o in pile if o.parent is not None}
         for g, line in P.orders(scene, flat):
             W = {o: (n - i) * STEP for i, o in enumerate(o for o in line if o in pile)}
             g -= .5                                     # une demi-image avant : le flou de mouvement ne mêle pas les deux ordres
+            for p, q, every in films:                   # la feuille d'une compo filmée tient le rang de ce qu'elle contient
+                i = next((sum(x in pile for x in line[:n_]) for n_, x in enumerate(line) if x in every), n)
+                under[p].append((g, min((W[o] for o in q), default=(n - i + .5) * STEP)))
+            low = {}
+            for o in pile:                              # chez elle, sa pile part d'en bas
+                if o in away:
+                    low[away[o]] = min(low.get(away[o], 1e9), W[o])
+            W = {o: z - low[away[o]] + STEP if o in away else z for o, z in W.items()}
             for o in pile:
                 S[o].append((g, lift(o, W.get) if o in kids else W[o]))
             for b, q in backs:                          # l'ombre et les copies d'un dossier : juste derrière son calque le plus bas
@@ -372,8 +381,8 @@ def _before(*_a):
 def shift(o):
     """Un dossier ouvert seul recommence sa liste à 1 : l'Index y suit les numéros qu'on voit"""
     s = bpy.context.scene
-    dans = precomp.inside(s)
-    if dans is None or precomp.ctl(dans) == o or o.name not in dans.all_objects:
+    dans = dossier.inside(s)
+    if dans is None or dossier.ctl(dans) == o or o.name not in dans.all_objects:
         return 0
     return Plan(s, False).first.get(dans, 1) - 1
 
@@ -387,7 +396,7 @@ def put(o, v):
     s = bpy.context.scene
     P = Plan(s, False)
     v = max(1, min(P.total(), round(v) + shift(o)))
-    x = precomp.folder(o, s) if precomp.is_ctl(o) else o
+    x = dossier.folder(o, s) if dossier.is_ctl(o) else o
     if keyed(o) or P.line(x) is None:
         o[KEY] = v
         o.update_tag()
@@ -396,14 +405,14 @@ def put(o, v):
     new = P.place(ns, at, {x: v})
     if [n[1] for n in new] != [n[1] for n in ns]:
         ns[:] = new
-        folders.commit(s, P.nodes)
+        dossiers_lus.commit(s, P.nodes)
         sync(s)
 
 
 def key(o, f, v=None):
     """Pose une clé d'Index à l'image f ; v None : sa place dans la liste"""
     s = bpy.context.scene
-    x = precomp.folder(o, s) if precomp.is_ctl(o) else o
+    x = dossier.folder(o, s) if dossier.is_ctl(o) else o
     if v is None:
         v = Plan(s, False).first.get(x, 1)
     o[KEY] = int(v)
@@ -414,7 +423,7 @@ def key(o, f, v=None):
 
 def watch(o, f):
     """Le chronomètre : une première clé, ou plus aucune (le calque retrouve sa place dans la liste)"""
-    from .mouse import _drop
+    from .courbes import _drop
     if T().curves_for(o, PATH):
         _drop(o, PATH)
         o.update_tag()
@@ -423,98 +432,13 @@ def watch(o, f):
         key(o, f)
 
 
-def off(o):
-    from . import exprs, links
-    if exprs.rec(o, PATH):
-        links.remove(o, PATH, keep=False)
-    if o.animation_data and T().curves_for(o, PATH):
-        from .mouse import _drop
-        _drop(o, PATH)
-    if KEY in o:
-        del o[KEY]
-    T().show(o, [p for p in T().shown(o) if p != PATH])
+STEP = 0.01     # écart de profondeur entre deux calques
 
 
-DO = (("ANIM", "Animer l'ordre", "Ajoute la propriété Index, avec une première clé : le calque peut passer devant ou derrière les autres en cours de route"),
-      ("FRONT", "Passer devant à partir d'ici", "Pose une clé d'Index : le calque passe devant tous les autres. Dans un dossier, devant ceux du dossier"),
-      ("BACK", "Passer derrière à partir d'ici", "Pose une clé d'Index : le calque passe derrière tous les autres. Dans un dossier, derrière ceux du dossier"),
-      ("HOME", "Reprendre sa place à partir d'ici", "Pose une clé d'Index : le calque revient à son numéro dans la liste"),
-      ("OFF", "Ne plus animer l'ordre", "Retire la propriété Index et ses clés : seule la liste décide"))
-
-
-class AK_OT_index(bpy.types.Operator):
-    "Faire passer un calque devant ou derrière les autres en cours de route"
-    bl_idname = "nemo_kit.index"
-    bl_label = "Animer l'ordre"
-    bl_options = {"REGISTER", "UNDO"}
-    do: EnumProperty(name="Action", items=DO)
-
-    @classmethod
-    def description(cls, _context, p):
-        return p.bl_rna.properties["do"].enum_items[p.do].description
-
-    @classmethod
-    def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT" and bool(context.selected_objects)
-
-    def execute(self, context):
-        t, s, f = T(), context.scene, context.scene.frame_current
-        L, no = [o for o in t.picked_layers(context) if precomp.LOW not in o], ""
-        good = [o for o in L if not able(o)]
-        if self.do == "OFF":
-            for o in L:
-                off(o)
-            sync(s)
-        elif not good:
-            self.report({"WARNING"}, able(L[0]) if L else "Choisir d'abord un calque")
-            return {"CANCELLED"}
-        else:
-            P = Plan(s, False)
-            for o in good:
-                x = precomp.folder(o, s) if precomp.is_ctl(o) else o
-                if P.line(x) is None:
-                    continue
-                ns, at = P.line(x)
-                v = {"FRONT": at, "BACK": at + sum(P.size[n[1]] for n in ns) - P.size[x]}.get(self.do, P.first[x])
-                if self.do in {"FRONT", "BACK"} and not keyed(o) and f > s.frame_start:
-                    key(o, s.frame_start)               # avant cette image, sa place habituelle
-                if self.do != "ANIM" or not keyed(o):
-                    key(o, f, v)
-                t.show(o, {*t.shown(o), PATH})
-            if len(good) < len(L):
-                no = next(able(o) for o in L if able(o))
-                self.report({"INFO"}, no)
-        t.redraw()
-        return {"FINISHED"}
-
-
-class AK_MT_index(bpy.types.Menu):
-    bl_label = "Ordre dans le temps"
-
-    def draw(self, context):
-        l, o = self.layout, context.object
-        has = o is not None and KEY in o
-        why = able(o) if o is not None else "Choisir d'abord un calque"
-        if why and not has:
-            l.label(text=why, icon="INFO")
-            return
-        for k, name, _d in DO:
-            if k == "ANIM" and has or k == "OFF" and not has:
-                continue
-            if k == "OFF":
-                l.separator()
-            l.operator("nemo_kit.index", text=name).do = k
-
-
-FIND = [("Animer l'ordre d'un calque", "Index, layer order, z-order, stacking, passer devant, passer derrière, ordre des calques", "nemo_kit.index", {"do": "ANIM"}, 0),
-        ("Passer devant à partir d'ici", "Bring to front, ordre, index", "nemo_kit.index", {"do": "FRONT"}, 0), ("Passer derrière à partir d'ici", "Send to back, ordre, index", "nemo_kit.index", {"do": "BACK"}, 0)]
-classes = (AK_OT_index, AK_MT_index)
 HOOKS = (("depsgraph_update_post", _watch), ("render_init", _before), ("save_pre", _before))
 
 
 def register():
-    for c in classes:
-        bpy.utils.register_class(c)
     for h, f in HOOKS:
         getattr(bpy.app.handlers, h).append(f)
 
@@ -524,5 +448,3 @@ def unregister():
         q = getattr(bpy.app.handlers, h)
         if f in q:
             q.remove(f)
-    for c in reversed(classes):
-        bpy.utils.unregister_class(c)

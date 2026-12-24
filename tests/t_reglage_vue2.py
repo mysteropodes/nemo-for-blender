@@ -1,6 +1,8 @@
 # Calques d'effets : annuler, enregistrer, rouvrir, remonter tout en haut ; vitesse contre le chemin d'avant
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
+from bl_ext.user_default.nemo_kit import fusion_tranches
+from bl_ext.user_default.nemo_kit import fusion_ordre
 from bl_ext.user_default.nemo_kit import fx, fx_comp
 import time
 def effet(kind):
@@ -11,7 +13,7 @@ def pose(): C["r"] = effet("invert"); t = ajoute("RECT", color=(.2, .8, .4)); t.
 def annule_():
     with vue(): bpy.ops.ed.undo_push(message="x"); O("Haut").location.x += .5; bpy.ops.ed.undo_push(message="y"); bpy.ops.ed.undo()
 def enleve(): bpy.data.objects.remove(O("Haut")); W().view_layer.update()
-def haut(): lisse(); ok("remonté : chemin d'avant, plus de scène à part", not fusion.cuts(S()) and fx_comp.ours(S()) and not [s for s in bpy.data.scenes if "ak_effets" in s] and "prog" not in fusion._view, ([s.name for s in bpy.data.scenes], list(fusion._view)))
+def haut(): lisse(); ok("remonté : chemin d'avant, plus de scène à part", not fusion_ordre.cuts(S()) and fx_comp.ours(S()) and not [s for s in bpy.data.scenes if "ak_effets" in s] and "prog" not in fusion_tranches._view, ([s.name for s in bpy.data.scenes], list(fusion_tranches._view)))
 def enregistre(): bpy.ops.wm.save_as_mainfile(filepath=D + "r.blend")
 def rouvre(): bpy.ops.wm.open_mainfile(filepath=D + "r.blend")
 def reprend(): C["B"] = O("Fondu"); C["r"] = O(C["nr"]); cadre()

@@ -1,5 +1,4 @@
 """La barre d'outils d'After : chaque outil agit à la souris dans la compo, avec les mêmes touches."""
-import json
 import math
 import os
 import bmesh
@@ -8,24 +7,30 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import canvas, fx, paint, pen, puppet
-from .blending import image_node
+from . import fond_contour, paint, pen, reperes
+from .aplats import flat_material
+from .cadres import box
 from .comp import comp_camera, place_camera
-from .layers import add_layer, flat_material
-from .units import T, box
+from .empile import add_layer
+from .fx_noeuds import image_node
+from .outil_actif import DRAW, current, focus
+from .outils_familles import CAMERA, DRAWN, PAINT, SHAPES, SOLIDS, VIEWS
+from .pen import cut
+from .reperes import T
+from .outils_clic import twice
 
 # clé : (nom, aide, curseur) ; ceux sans curseur s'appuient sur un outil de Blender
 TOOLS = {
-    "SELECT": ("Sélection (V)", "Déplacer et redimensionner par le cadre", None), "HAND": ("Main (H)", "Glisser pour déplacer la vue", "HAND"),
+    "SELECT": ("Sélection (V)", "Déplacer et redimensionner par le cadre", None), "HAND": ("Main (H)", "Glisser pour déplacer la vue. Double-clic sur l'outil : tout voir", "HAND"),
     "TURN": ("Tourner la vue (H)", "Glisser autour du centre pour tourner la compo sans toucher au rendu. Maj : par pas de 15°. Double-clic : remettre droit. Depuis les autres outils : Alt+glisser", "SCROLL_XY"),
-    "ZOOM": ("Zoom (Z)", "Clic : zoom avant. Alt+clic : zoom arrière. Glisser : zoom continu", "ZOOM_IN"),
+    "ZOOM": ("Zoom (Z)", "Clic : zoom avant. Alt+clic : zoom arrière. Glisser : encadrer la zone à agrandir. Alt+glisser : zoom continu. Double-clic sur l'outil : 100 %", "ZOOM_IN"),
     "ORBIT": ("Orbite de la caméra (C)", "Tourner la caméra autour du calque choisi, ou du centre", "SCROLL_XY"), "PAN": ("Panoramique de la caméra (C)", "Déplacer la caméra de côté", "SCROLL_XY"),
     "DOLLY": ("Avancer la caméra (C)", "Glisser vers le haut pour avancer", "SCROLL_Y"), "ROTATE": ("Rotation (W)", "", None),
     "ANCHOR": ("Point d'ancrage (Y)", "Glisser déplace le point d'ancrage sans bouger le calque", "CROSSHAIR"),
     "RECT": ("Rectangle (Q)", "", "CROSSHAIR"), "ROUND": ("Rectangle arrondi (Q)", "", "CROSSHAIR"), "ELLIPSE": ("Ellipse (Q)", "", "CROSSHAIR"),
     "POLYGON": ("Polygone (Q)", "", "CROSSHAIR"), "STAR": ("Étoile (Q)", "", "CROSSHAIR"),
     "CUBE": ("Cube 3D", "", "CROSSHAIR"), "SPHERE": ("Sphère 3D", "", "CROSSHAIR"), "CYLINDER": ("Cylindre 3D", "", "CROSSHAIR"), "CONE": ("Cône 3D", "", "CROSSHAIR"),
-    "PEN": ("Plume (G)", "Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Sur une image choisie : masque", None), "TEXT": ("Texte (Cmd+T)", "Cliquer dans la compo, puis taper. Échap pour finir", "TEXT"),
+    "PEN": ("Plume (G)", "Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Sur une image choisie : masque", None), "TEXT": ("Texte (Cmd+T)", "Cliquer dans la compo, puis taper. Glisser : dessiner le cadre du texte. Échap pour finir", "TEXT"),
     "BRUSH": ("Pinceau (Cmd+B)", "Peindre à main levée sur un calque Peinture. V pour finir", None),
     "STAMP": ("Tampon de duplication (Cmd+B)", "Sur une image : Alt+clic pour choisir la source, puis peindre. Le fichier d'origine n'est pas touché", None),
     "ERASER": ("Gomme (Cmd+B)", "Efface les traits du pinceau, ou les pixels d'une image choisie", None),
@@ -36,15 +41,12 @@ TOOLS = {
     "PUPPET": ("Coin de marionnette (Cmd+P)", "Cliquer sur un calque pour poser un coin, puis tirer un coin pour déformer", "CROSS"),
     "POINTS": ("Modifier les lignes (Maj+G)", "Tirer une ligne : elle plie en douceur. Tirer un de ses points : lui et son voisinage. Mode Aimant : un cercle qui pousse. Pour les dessins comme pour les tracés à la plume", None),
     "SHAPPER": ("Shapper (Cmd+P)", "Poser des pins en chaîne sur un calque, puis les tirer : il se plie comme un bras. Réglages, ressort et vent dans le volet Shapper", None)}
-SHAPES, SOLIDS, CAMERA, PAINT = ("RECT", "ROUND", "ELLIPSE", "POLYGON", "STAR"), ("CUBE", "SPHERE", "CYLINDER", "CONE"), ("ORBIT", "PAN", "DOLLY"), ("BRUSH", "STAMP", "ERASER")
-VIEWS = ("HAND", "TURN") if "view_camera_roll" in bpy.types.RegionView3D.bl_rna.properties else ("HAND",)
 CYCLES = {"H": VIEWS, "Q": SHAPES, "C": CAMERA, "G": ("PEN", "POINTS"), "B": (*PAINT, "ROTO"), "P": ("PUPPET", "SHAPPER")}
-DRAW = {"BRUSH": "builtin.brush", "BUCKET": "builtin_brush.Fill", "ERASER": "builtin_brush.Erase", "G_LINE": "builtin.line", "G_BOX": "builtin.box", "G_CIRCLE": "builtin.circle"}
-DRAWN = ("G_LINE", "G_BOX", "G_CIRCLE")
 CYCLES_2D = {"H": VIEWS, "G": ("PEN", "POINTS"), "Q": DRAWN, "C": ("SELECT",), "B": ("BRUSH", "BUCKET", "ERASER"), "P": ("PUPPET", "SHAPPER")}
 PICTURE = {"G_LINE": "g_line", "G_BOX": "rect", "G_CIRCLE": "ellipse"}
-HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre. Image choisie : pose un masque"),
+HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Image choisie : pose un masque"),
         **dict.fromkeys(SOLIDS, "Glisser pour dessiner l'objet à sa taille, clic pour la taille par défaut")}
+OWN = {"ANCHOR": "nemo_kit.anchor_drag", "TEXT": "nemo_kit.text_draw"}      # leur geste a son opérateur
 _icons = None
 
 
@@ -58,33 +60,7 @@ def load(name):
         _icons[name].icon_size[:]
 
 
-def current(context):
-    """L'outil en cours, d'après l'état réel de Blender"""
-    cur = context.workspace.tools.from_space_view3d_mode(context.mode)
-    cur, m, o = cur.idname if cur else "", context.mode, context.object
-    if m == "PAINT_GREASE_PENCIL":
-        return next((k for k, v in DRAW.items() if v == cur), "ERASER" if "rase" in cur else "BRUSH")
-    if m == "EDIT_GREASE_PENCIL":
-        return "STROKES"
-    if m == "PAINT_TEXTURE":
-        return "STAMP" if "clone" in cur else "ERASER"
-    if m == "EDIT_CURVE":
-        return "PEN"
-    if m == "EDIT_TEXT":
-        return "TEXT"
-    if cur.startswith("ak."):
-        return cur[3:].upper()
-    return "ROTATE" if cur == "builtin.rotate" else "SELECT"
-
-
 # ---------------------------------------------------------------- géométrie
-def on_plane(context, x, y, z=0.0):
-    """Point de la compo sous la souris"""
-    r, r3 = context.region, context.region_data
-    a, d = region_2d_to_origin_3d(r, r3, (x, y)), region_2d_to_vector_3d(r, r3, (x, y))
-    return a + d * ((z - a.z) / d.z) if abs(d.z) > 1e-6 else a
-
-
 def outline(kind, w, h):
     """[(point, poignée gauche, poignée droite)] d'une forme centrée"""
     x, y = w / 2, h / 2
@@ -126,8 +102,7 @@ def new_shape(context, kind):
     write_shape(cu, kind, .01, .01)
     o = add_layer(context, bpy.data.objects.new(name, cu), flat_material(name, (.8, .8, .8)))
     o["ak_trace"] = 0.0
-    from .shape_look import dress
-    dress(o)
+    fond_contour.dress(o)
     return o
 
 
@@ -187,217 +162,7 @@ def under(context, p, only=None):
     return None
 
 
-def focus(context, o):
-    for x in context.selected_objects:
-        x.select_set(False)
-    if o:
-        o.select_set(True)
-        context.view_layer.objects.active = o
-
-
-def zoom_at(context, x, y, z):
-    """Change le zoom en gardant le même point sous la souris"""
-    r, r3 = context.region, context.region_data
-    r3.update()
-    p = on_plane(context, x, y)
-    r3.view_camera_zoom = max(-30, min(600, z))
-    for _ in range(2):
-        r3.update()
-        a = location_3d_to_region_2d(r, r3, p)
-        ox, oy = r3.view_camera_offset
-        D = []
-        for d in ((.01, 0), (0, .01)):                  # vue tournée : chaque décalage bouge en x et en y
-            r3.view_camera_offset = (ox + d[0], oy + d[1])
-            r3.update()
-            b = location_3d_to_region_2d(r, r3, p)
-            D.append((b - a) / .01 if a is not None and b is not None else Vector((0, 0)))
-        (e, g), (h, i) = D
-        det = e * i - g * h
-        if a is None or abs(det) < 1e-6:
-            r3.view_camera_offset = (ox, oy)
-            return
-        r3.view_camera_offset = (ox + ((x - a.x) * i - (y - a.y) * h) / det, oy + ((y - a.y) * e - (x - a.x) * g) / det)
-
-
 # ---------------------------------------------------------------- à la souris
-class AK_OT_canvas(bpy.types.Operator):
-    "Agir dans la compo avec l'outil choisi"
-    bl_idname = "nemo_kit.canvas"
-    bl_label = "Outil dans la compo"
-    bl_options = {"REGISTER", "UNDO"}
-    tool: EnumProperty(items=[(k, v[0], "") for k, v in TOOLS.items()], options={"HIDDEN"})
-
-    def invoke(self, context, event):
-        from .mouse import comp_view
-        if not comp_view(context):
-            return {"PASS_THROUGH"}
-        self.x, self.y, self.moved, self.o = event.mouse_region_x, event.mouse_region_y, False, None
-        k, r3 = self.tool, context.region_data
-        if k == "TURN" or k == "HAND" and event.alt:
-            return bpy.ops.nemo_kit.canvas_turn("INVOKE_DEFAULT") and {"FINISHED"}
-        if k == "HAND":
-            bpy.ops.view3d.move("INVOKE_DEFAULT")
-            return {"FINISHED"}
-        if k == "TEXT":
-            return self.text(context)
-        self.p = on_plane(context, self.x, self.y)
-        if k == "ZOOM":
-            self.z, self.off = r3.view_camera_zoom, tuple(r3.view_camera_offset)
-        elif k in CAMERA:
-            cam = comp_camera(context.scene)
-            if cam is None or context.scene.camera != cam:
-                return {"CANCELLED"}
-            self.cam, self.m = cam, cam.matrix_world.copy()
-            a = context.object
-            self.target = a.matrix_world.translation.copy() if a and a.select_get() and a != cam else Vector()
-        elif k == "PUPPET":
-            return self.pin(context)
-        else:
-            img = context.object
-            self.src = img if k in SHAPES and img and img.select_get() and len(context.selected_objects) == 1 and image_node(img) else None
-            self.o = new_shape(context, k) if k in SHAPES else new_solid(context, k)
-            self.o.location.xy = self.p.xy
-        context.window_manager.modal_handler_add(self)
-        return {"RUNNING_MODAL"}
-
-    def text(self, context):
-        p = on_plane(context, self.x, self.y)
-        o = under(context, p, {"FONT"})
-        if o is None:
-            cu = bpy.data.curves.new("Texte", "FONT")
-            cu.body, cu.size, cu.align_x, cu.align_y = "Texte", 1.0, "LEFT", "TOP_BASELINE"
-            o = add_layer(context, bpy.data.objects.new("Texte", cu), flat_material("Texte", (.9, .9, .9)))
-            o.location.xy = p.xy
-        focus(context, o)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.font.select_all()
-        return {"FINISHED"}
-
-    def pin(self, context):
-        near = None
-        for o in context.scene.objects:
-            if o.get("ak_pin") and o.visible_get():
-                q = location_3d_to_region_2d(context.region, context.region_data, o.matrix_world.translation)
-                d = (q - Vector((self.x, self.y))).length if q else 99
-                if d < 14 and (near is None or d < near[0]):
-                    near = d, o
-        if near:
-            self.o = near[1]
-        else:
-            lay = under(context, self.p)
-            if lay is None or lay.type not in {"MESH", "CURVE", "FONT"} or lay.get("ak_volume"):
-                self.report({"INFO"}, "Cliquer sur une image, une forme ou un texte")
-                return {"CANCELLED"}
-            q = lay.matrix_world.inverted() @ self.p
-            self.o = puppet.add_pin(context, lay, q.x, q.y)
-        focus(context, self.o)
-        self.start = self.o.location.copy()
-        context.window_manager.modal_handler_add(self)
-        return {"RUNNING_MODAL"}
-
-    def modal(self, context, event):
-        k = self.tool
-        if event.type == "MOUSEMOVE":
-            dx, dy = event.mouse_region_x - self.x, event.mouse_region_y - self.y
-            if not self.moved and max(abs(dx), abs(dy)) < 4:
-                return {"RUNNING_MODAL"}
-            self.moved = True
-            self.drag(context, event, dx, dy)
-            context.area.tag_redraw()
-            return {"RUNNING_MODAL"}
-        if event.type in {"ESC", "RIGHTMOUSE"}:
-            return self.cancel_all(context)
-        if event.type != "LEFTMOUSE" or event.value != "RELEASE":
-            return {"RUNNING_MODAL"}
-        if k == "ZOOM" and not self.moved:
-            zoom_at(context, self.x, self.y, self.z + (-12 if event.alt else 12))
-        elif k in CAMERA and self.moved and T():
-            for p in ("location", "rotation_euler"):
-                T().key_if_animated(context, self.cam, p, None)
-        elif k == "PUPPET" and self.moved and T():
-            T().key_if_animated(context, self.o, "location", None)
-        elif self.o and k != "PUPPET":
-            if not self.moved:
-                self.size(4.0, 4.0)
-            if getattr(self, "src", None):
-                self.mask(context)
-        return {"FINISHED"}
-
-    def size(self, w, h):
-        write_shape(self.o.data, self.tool, w, h) if self.tool in SHAPES else write_solid(self.o.data, self.tool, w, h)
-
-    def drag(self, context, event, dx, dy):
-        k = self.tool
-        if k == "ZOOM":
-            context.region_data.view_camera_offset = self.off
-            zoom_at(context, self.x, self.y, self.z + (dx + dy) * .25)
-        elif k in CAMERA:
-            if self.cam.data.type == "ORTHO":           # le cadre reste exactement le même au moment du passage
-                place_camera(context.scene, "3D")
-                context.view_layer.update()
-                self.m = self.cam.matrix_world.copy()
-                self.report({"INFO"}, "La compo passe en 3D pour que la caméra puisse bouger")
-            t = canvas.of(context)                      # vue tournée : la caméra suit la main, pas l'axe de la compo
-            (ax, ay), (bx, by) = t.flat(0, 0), t.flat(dx, dy)
-            dx, dy = bx - ax, by - ay
-            axes = self.m.to_3x3()
-            dist = max(1.0, (self.m.translation - self.target).length)
-            if k == "ORBIT":
-                r = Matrix.Rotation(math.radians(-dx * .3), 4, "Y") @ Matrix.Rotation(math.radians(dy * .3), 4, axes.col[0])
-                m = Matrix.Translation(self.target) @ r @ Matrix.Translation(-self.target) @ self.m
-            else:
-                per = dist * self.cam.data.sensor_width / self.cam.data.lens / max(200, context.region.width)
-                v = axes.col[0] * -dx * per + axes.col[1] * -dy * per if k == "PAN" else -axes.col[2] * dy * dist * .004
-                m = Matrix.Translation(v) @ self.m
-            self.cam.matrix_world = m
-        elif k == "PUPPET":
-            p = on_plane(context, event.mouse_region_x, event.mouse_region_y)
-            par = self.o.parent.matrix_world.inverted()
-            d = par @ p - par @ self.p
-            self.o.location = (self.start.x + d.x, self.start.y + d.y, self.start.z)
-        else:
-            p = on_plane(context, event.mouse_region_x, event.mouse_region_y)
-            w, h = p.x - self.p.x, p.y - self.p.y
-            if event.shift:
-                n = max(abs(w), abs(h))
-                w, h = math.copysign(n, w), math.copysign(n, h)
-            if event.alt or event.oskey:
-                self.o.location.xy = self.p.xy
-                w, h = w * 2, h * 2
-            else:
-                self.o.location.xy = (self.p.x + w / 2, self.p.y + h / 2)
-            self.size(abs(w), abs(h))
-
-    def mask(self, context):
-        cut(self, context, self.src, self.o)
-
-    def cancel_all(self, context):
-        if self.tool == "ZOOM":
-            context.region_data.view_camera_zoom, context.region_data.view_camera_offset = self.z, self.off
-        elif self.tool in CAMERA:
-            self.cam.matrix_world = self.m
-        elif self.tool == "PUPPET":
-            self.o.location = self.start
-        elif self.o:
-            bpy.data.objects.remove(self.o)
-        return {"CANCELLED"}
-
-
-def cut(op, context, src, shape):
-    """La forme devient le masque de l'image"""
-    context.view_layer.update()
-    focus(context, src)
-    shape.select_set(True)
-    context.view_layer.objects.active = shape
-    if bpy.ops.nemo_kit.matte() == {"FINISHED"}:
-        name = src.name
-        shape.name = f"{name} – masque"
-        if not any(q[1] == "mask" for q in fx.stack(shape)):
-            fx.add(context, shape, "mask")              # Contour progressif, Extension, Opacité, Inverser
-        focus(context, shape)
-        op.report({"INFO"}, f"Masque posé sur {name}. Pour une forme libre, désélectionner l'image d'abord")
-
-
 # ---------------------------------------------------------------- choisir un outil
 def set_brush(kind, name):
     try:
@@ -436,7 +201,7 @@ def leave(op, context):
         n = image_node(o)
         if n and n.image.is_dirty:
             n.image.pack()
-        for a in context.screen.areas:
+        for a in reperes.partout(context):
             if a.type == "VIEW_3D":
                 a.spaces.active.overlay.show_cursor = False
     if o.type == "CURVE":
@@ -457,15 +222,20 @@ class AK_OT_tool(bpy.types.Operator):
         d = d or HELP.get(p.tool, "")
         return f"{n}. {d}" if d else n
 
+    def invoke(self, context, event):
+        if twice(self.tool, event):                     # double-clic sur le bouton
+            return bpy.ops.nemo_kit.tool_twice(tool=self.tool)
+        return self.execute(context)
+
     def execute(self, context):
-        from . import toolbar
+        from . import outils_familles
         done = self.take(context)
         if done == {"FINISHED"}:
-            toolbar.took(self.now)
+            outils_familles.took(self.now)
         return done
 
     def take(self, context):
-        from . import toolbar
+        from . import outils_familles
         k, wm, o = self.tool, context.window_manager, context.object
         n = image_node(o) if o and o.select_get() else None
         still = bool(n and n.image and n.image.source not in {"MOVIE", "SEQUENCE"})
@@ -474,7 +244,7 @@ class AK_OT_tool(bpy.types.Operator):
             g, now = (CYCLES_2D if flat else CYCLES)[k], current(context)
             if k == "B" and not flat and not still:     # sans image, ni tampon ni détourage ; une vidéo se détoure, mais ne se retouche pas
                 g = ("BRUSH", "ROTO") if n else ("BRUSH", "ERASER")
-            k = g[(g.index(now) + 1) % len(g)] if now in g else (wm.ak_shape if k == "Q" and not flat else toolbar.last("VIEW") if k == "H" else g[0])
+            k = g[(g.index(now) + 1) % len(g)] if now in g else (wm.ak_shape if k == "Q" and not flat else outils_familles.last("VIEW") if k == "H" else g[0])
         if k == "ROTO" and not n:
             self.report({"WARNING"}, "Choisir d'abord l'image ou la vidéo à détourer")
             return {"CANCELLED"}
@@ -566,12 +336,12 @@ def _tool(k):
     return type("AK_T_" + k.lower(), (bpy.types.WorkSpaceTool,), {
         "bl_space_type": "VIEW_3D", "bl_context_mode": "OBJECT", "bl_idname": "ak." + k.lower(), "bl_label": TOOLS[k][0], "bl_description": TOOLS[k][1] or HELP.get(k, ""),
         "bl_icon": "ops.generic.select", "bl_cursor": TOOLS[k][2], "bl_widget": None,
-        "bl_keymap": (*((("nemo_kit.canvas_turn", {"type": "LEFTMOUSE", "value": "PRESS", "alt": True, "shift": -1}, None),) if k in ALT_FREE and len(VIEWS) > 1 else ()), ("nemo_kit.anchor_drag", {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, None) if k == "ANCHOR" else ("nemo_kit.canvas", {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, {"properties": [("tool", k)]}),)})
+        "bl_keymap": (*((("nemo_kit.canvas_turn", {"type": "LEFTMOUSE", "value": "PRESS", "alt": True, "shift": -1}, None),) if k in ALT_FREE and len(VIEWS) > 1 else ()), (OWN[k], {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, None) if k in OWN else ("nemo_kit.canvas", {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, {"properties": [("tool", k)]}),)})
 
 
 ALT_FREE = ("ANCHOR", "TEXT", "PUPPET", *CAMERA)          # outils sans rôle pour Alt : Alt+glisser y tourne la vue
-_tools = [_tool(k) for k, v in TOOLS.items() if v[2] and (k != "TURN" or len(VIEWS) > 1)]
-classes = (AK_OT_canvas, AK_OT_tool)
+OUTILS = [_tool(k) for k, v in TOOLS.items() if v[2] and (k != "TURN" or len(VIEWS) > 1)]
+classes = (AK_OT_tool,)
 
 
 def register():
@@ -586,16 +356,10 @@ def register():
     W.ak_solid = EnumProperty(items=[(k, TOOLS[k][0], "") for k in SOLIDS])
     for c in classes:
         bpy.utils.register_class(c)
-    if not bpy.app.background:
-        for t in _tools:
-            bpy.utils.register_tool(t)
 
 
 def unregister():
     global _icons
-    if not bpy.app.background:
-        for t in reversed(_tools):
-            bpy.utils.unregister_tool(t)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     del bpy.types.WindowManager.ak_shape, bpy.types.WindowManager.ak_solid

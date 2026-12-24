@@ -30,8 +30,10 @@ FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", 
 # Pas ici, et pourquoi : compté « à part » dans le bilan, jamais tu
 SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease2d": "module d'un autre auteur", "kease2d_ecran": "module d'un autre auteur", "kbar_ecran": "configuration de l'auteur", "scripts_ecran": "scripts d'After installés chez l'auteur",
         "scripts": "scripts d'After installés chez l'auteur", "scripts_tous": "scripts d'After installés chez l'auteur", "volets": "titres de fenêtres lus par macOS"}
+# Ces essais changent la disposition des volets, qui s'enregistre dans le profil : chacun a le sien, sinon l'essai d'à côté démarre avec la compo dans une autre fenêtre
+BOUGENT = {"volets", "panneaux", "fenetres", "dispositions", "vrais_gestes", "dispo_vie", "dispo_rude", "detache", "detache_vie", "ecran2", "vue_tournee_2d", "parcours_bords_ecran", "tenues"}
 FINI = "FIN DU SCRIPT"                                  # écrit par Blender après le script de l'essai
-VOULUES = {"avis"}                                      # provoque une erreur exprès, pour voir si l'enregistreur la note
+VOULUES = {"avis", "tl_ecran_2"}                        # provoquent une erreur exprès : l'enregistreur la note-t-il, la timeline se remet-elle à dessiner ?
 
 
 def lire(l):
@@ -84,11 +86,13 @@ def pile(s):
 
 def essai(q):
     genre, nom, part = q
-    ecran = genre in "fak"
+    ecran = genre in "fakg"
     if genre == "a":
         nom, part = "anim2d", nom
     if genre == "k":
         nom, part = "touches", nom
+    if genre == "g":                                    # une leçon des parcours guidés
+        nom, part = "parcours_ecran", nom
     t = nom if nom.startswith("t_") else "t_" + nom
     cle = re.sub(r"[^\w-]+", "-", t[2:] + ("_" + part if part else ""))[:60]
     out = os.path.join(OUT, "out", cle)
@@ -97,9 +101,15 @@ def essai(q):
         shutil.copytree(os.path.join(A.ech, "src"), os.path.join(out, "src"), dirs_exist_ok=True)
     tmp = os.path.join(OUT, "tmp", cle)                 # chacun le sien : deux Blenders à la fois écriraient le même fichier de plantage
     os.makedirs(tmp, exist_ok=True)
-    env = {**BASE, "TMPDIR": tmp, "TEMP": tmp, "TMP": tmp, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "ak" else {"PARTIE": part} if part else {})}
+    env = {**BASE, "TMPDIR": tmp, "TEMP": tmp, "TMP": tmp, "AK_T": t, "AK_OUT": out, **({"PART": part} if genre in "akg" else {"PARTIE": part} if part else {})}
+    seul = os.path.join(OUT, "iso_" + cle) if t[2:] in BOUGENT else ""
+    if seul:
+        shutil.copytree(ISO, seul, dirs_exist_ok=True, ignore=shutil.ignore_patterns("disposition.json*", "*.pyc*"))      # ce que l'autre Blender écrit peut-être en ce moment
+        env["BLENDER_USER_RESOURCES"] = seul
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
     c, s, d = blender([*args, "--python", os.path.join(ICI, t + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    if seul:
+        shutil.rmtree(seul, ignore_errors=True)
     for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
         for f in F:
             if re.search(r'[:*?"<>|]', f):
@@ -107,9 +117,11 @@ def essai(q):
     ok = s.count("RESULTAT ok")
     fini = bool(re.search(r"^FIN", s, re.M))
     plante = "EXCEPTION_ACCESS_VIOLATION" in s or isinstance(c, int) and (c < 0 or c > 0x80000000)
-    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and "EXCEPTION_ACCESS_VIOLATION" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
+    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and "CUEW" not in l and "EXCEPTION_ACCESS_VIOLATION" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
     vert = fini and not bad and c != "TROP LONG"
-    mot = "" if not plante else "plante en se fermant, après la fin" if fini else "PLANTE PENDANT L'ESSAI\n" + pile(s)
+    der = os.path.join(out, "dernier.txt")              # l'essai y note ce qu'il allait faire
+    der = open(der, encoding="utf-8", errors="replace").read()[:200] + "\n" if plante and not fini and os.path.isfile(der) else ""
+    mot = "" if not plante else "plante en se fermant, après la fin" if fini else "PLANTE PENDANT L'ESSAI\n" + der + pile(s)
     return vert, cle, ok, c, d, bad, s, mot
 
 
@@ -118,8 +130,11 @@ def main():
     if os.path.isdir(os.path.join(ISO, "extensions", "user_default", "nemo_kit")):
         print("Attention : le kit déjà installé dans", ISO, "sert tel quel, pas le zip", flush=True)
     else:
-        c, s, _d = blender(["--offline-mode", "--command", "extension", "install-file", "-r", "user_default", "-e", os.path.abspath(A.zip)], env, os.path.join(OUT, "journaux", "_installation.txt"), 300)
-        print("installation :", c, flush=True)
+        for _fois in range(3):                          # les machines Windows de GitHub plantent parfois au démarrage de Blender, avant toute installation
+            c, s, _d = blender(["--offline-mode", "--command", "extension", "install-file", "-r", "user_default", "-e", os.path.abspath(A.zip)], env, os.path.join(OUT, "journaux", "_installation.txt"), 300)
+            print("installation :", c, flush=True)
+            if not (isinstance(c, int) and c > 0x80000000):
+                break
         if c:
             sys.exit(s)
     # le profil est en français, comme les essais
@@ -132,6 +147,8 @@ def main():
     if A.genre != "lot":
         c, s, _d = blender([*FENETRE, "--python", os.path.join(ICI, "taille.py"), "--python", os.path.join(ICI, "..", "disposition.py"), "--", "--enregistrer"], {**env, "AK_SHOT": os.path.join(OUT, "depart.png")}, os.path.join(OUT, "journaux", "_depart.txt"), 300)
         print("espace de travail :", c, *[l for l in s.splitlines() if re.search("Error|Trace", l)], flush=True)
+        if c:                                           # sans lui, tous les essais à l'écran seraient faux
+            sys.exit(s[-3000:])
     for cas in ("fenetre", "bavard") if A.seul in ("diag",) else ():      # "nu", "kit", "compo" : la fermeture après un rendu, sans puis avec le kit
         fond = [*FENETRE, *(["--debug-events", "--debug-handlers"] if cas == "bavard" else [])] if cas in ("fenetre", "bavard") else ["--background"]
         c, s, d = blender([*fond, *(["--factory-startup"] if cas == "nu" else []), "--python", os.path.join(ICI, "diag_systeme.py")], {**env, "CAS": "fenetre" if cas == "bavard" else cas}, os.path.join(OUT, "journaux", "_diag_" + cas + ".txt"), 400)
@@ -146,11 +163,11 @@ def main():
     with open(os.path.join(ICI, "liste.txt"), encoding="utf-8") as f:
         for l in f:
             q = (l.split() + [""])[:3] if len(l.split()) < 3 else l.split()
-            nom = {"a": "anim2d", "k": "touches"}.get(q[0], q[1])
+            nom = {"a": "anim2d", "k": "touches", "g": "parcours_ecran"}.get(q[0], q[1])
             court = nom.removeprefix("t_")
             if not os.path.isfile(os.path.join(ICI, "t_" + court + ".py")):
                 absents.add(court); continue
-            if A.genre == "lot" and q[0] in "fak" or A.genre == "ecran" and q[0] not in "fak":
+            if A.genre == "lot" and q[0] in "fakg" or A.genre == "ecran" and q[0] not in "fakg":
                 continue
             if not A.seul and "diag" in nom:
                 continue

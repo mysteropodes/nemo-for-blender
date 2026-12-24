@@ -1,7 +1,7 @@
 """Les dessins d'un calque 2D, en propriété à clés dans Motion. AK_IMAGES=1 : captures."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import anim2d, columns, drawings, fx, gestures, keylabels, paint, remap, skin, tween
+from bl_ext.user_default.nemo_kit import anim2d, columns, drawings, fx, gestures, gestes_zones, keylabels, paint, remap, skin, tl_places, tween
 IMG = os.environ.get("AK_IMAGES")
 P = drawings.PATH
 K = lambda n="Dessin": anim2d.keys(O(n))
@@ -90,7 +90,7 @@ Q += [mel, rien, ("G", cadre0), dit("le cadre prend dessins et clés de position
       glisse(9, 11), dit("un seul geste déplace les deux", lambda: (L() == [1, 7, 11, 13] and FX() == [7, 11, 20], (L(), FX())))]
 def boite(k):
     def calc():
-        with tl(): b = gestures.key_box(g(), T.rows(bpy.context, g())[1])
+        with tl(): b = gestes_zones.key_box(g(), T.rows(bpy.context, g())[1])
         r = g(); x = r.x + (b[2] if k == "R" else b[0]); y = r.y + (b[1] + b[3]) / 2; ppf = 1 / T.frames_per_pixel(r); return tire(x, y, 4 * ppf, 0)
     return ("G", calc)
 Q += [lambda: anim2d.remap(O("Dessin"), {13: 30}), rien, rien, boite("R"), dit("tirer le bord de la boîte étire les deux sortes", lambda: (L() == [1, 7, 15, 30] and FX() == [7, 15, 20] and h(15) == 2, (L(), FX()))),
@@ -108,8 +108,8 @@ Q += [mel, rien, ("G", cadre0), lambda: keylabels.put(next(k for k in C().keyfra
 # navigateur
 Q += [lambda: poser([1, 5, 9, 13]), lambda: S().frame_set(6), case(skin.K_NEXT), dit("flèche ▸", lambda: (S().frame_current == 9, S().frame_current)), case(skin.K_PREV), dit("flèche ◂", lambda: (S().frame_current == 5, S().frame_current)),
       case(skin.K_KEY), dit("losange sur un dessin : le retire", lambda: (L() == [1, 9, 13], L())), lambda: S().frame_set(11), case(skin.K_KEY), dit("losange ailleurs : le dessin affiché y devient une clé", lambda: (L() == [1, 9, 11, 13] and h(11) == h(9), L())),
-      case(skin.PROP + 10), dit("clic sur le nom : tous les dessins", lambda: (CH() == [1, 9, 11, 13], CH())), case(skin.WATCH), dit("clic sur le crayon : n'efface rien", lambda: (L() == [1, 9, 11, 13], L())),
-      case(skin.VALUE + 6), dit("clic sur le compte : sans effet sur les dessins", lambda: (L() == [1, 9, 11, 13], L())),
+      case(tl_places.PROP + 10), dit("clic sur le nom : tous les dessins", lambda: (CH() == [1, 9, 11, 13], CH())), case(tl_places.WATCH), dit("clic sur le crayon : n'efface rien", lambda: (L() == [1, 9, 11, 13], L())),
+      case(tl_places.VALUE + 6), dit("clic sur le compte : sans effet sur les dessins", lambda: (L() == [1, 9, 11, 13], L())),
       op(lambda: bpy.ops.nemo_kit.drawings("EXEC_DEFAULT", True, do="BLANK", name="Dessin")), dit("dessin vide ici", lambda: (K()[11] == "EMPTY", K())),
       lambda: S().frame_set(1), *t_("K"), dit("K va au dessin suivant quand la ligne est ouverte", lambda: (S().frame_current == 9, S().frame_current)),
       lambda: (T.show(O("Dessin"), ["location"]), S().frame_set(1)), *t_("K"), dit("… pas quand elle est fermée", lambda: (S().frame_current != 9, S().frame_current))]

@@ -10,8 +10,8 @@ A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
 def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
 def logiciel():
-    """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement"""
-    import gpu; return any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
+    """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement. AK_LOGICIEL=1 : faire comme si, pour rejouer ici ce qui échoue là-bas"""
+    import gpu; return bool(os.environ.get("AK_LOGICIEL")) or any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
 def vite(n, c, i=""):
     """Une mesure de temps : sans carte graphique, un dépassement ne dit rien du kit. Il se compte à part, il ne disparaît pas"""
     if not c and logiciel(): print("A PART", n, "| trop lent ici, sans carte graphique :", i, flush=True)
@@ -49,6 +49,16 @@ def quand(cond, n=1, max=400):
     def f(): k[0] += 1; k[1] = k[1] + 1 if cond() else 0; return None if k[1] >= n or k[0] >= max else ATTENDS
     return f
 def esc(): touche("ESC")
+def devant():
+    """Windows : la pipette lit la fenêtre qui est sous la souris. Le terminal qui lance l'essai ne doit pas couvrir Blender"""
+    if sys.platform != "win32": return
+    import ctypes
+    u = ctypes.windll.user32; V = ctypes.c_void_p; P = ctypes.WINFUNCTYPE(ctypes.c_bool, V, V); n = [0]
+    def une(h, _):                                      # les siennes seulement : deux essais tournent à la fois, monter la fenêtre de l'autre couvrirait celle-ci
+        d = ctypes.c_ulong(); u.GetWindowThreadProcessId(V(h), ctypes.byref(d)); c = ctypes.create_unicode_buffer(64); u.GetClassNameW(V(h), c, 64)
+        if d.value == os.getpid() and c.value == "GHOST_WindowClass": n[0] += bool(u.SetWindowPos(V(h), V(-1), 0, 0, 0, 0, 0x13))      # au premier plan, sans bouger ni prendre le clavier
+        return True
+    u.EnumWindows(P(une), None); print("DEVANT", n[0], flush=True)
 def lance(L, pas=.35):
     pas *= LENT
     def run():
@@ -63,8 +73,14 @@ def lance(L, pas=.35):
 
 # ---------------------------------------------------------------- vrais glissés, étalés sur plusieurs pas
 rien = lambda: None
-def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
+def vue():
+    """Un contexte dans la compo, même détachée dans sa fenêtre"""
+    w, a = next((w, a) for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D")
+    return bpy.context.temp_override(window=w, area=a, region=next(r for r in a.regions if r.type == "WINDOW"))
 def geste(calc): return ("G", calc)
+def presse(x, y):
+    """Un vrai clic sur un bouton : la souris arrive, s'arrête, appuie, relâche. Un bouton tout juste dessiné ne prend pas un clic du même instant"""
+    return [lambda: ev(x + 2, y), lambda: ev(x, y), lambda: ev(x, y, "LEFTMOUSE", "PRESS"), lambda: ev(x, y, "LEFTMOUSE", "RELEASE")]
 def tire(x0, y0, dx, dy=0, fin=True, **m):
     P = [lambda: (ev(x0 - 40, y0), ev(x0 - 3, y0), ev(x0, y0, **m)), lambda: ev(x0, y0, "LEFTMOUSE", "PRESS", **m), *[(lambda q=q: ev(x0 + dx * q / 4, y0 + dy * q / 4, **m)) for q in range(1, 5)]]
     return P + ([lambda: ev(x0 + dx, y0 + dy, "LEFTMOUSE", "RELEASE", **m), rien] if fin else [rien])

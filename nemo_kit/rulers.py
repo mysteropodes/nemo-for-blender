@@ -3,10 +3,11 @@ import json
 import math
 import bpy
 from . import canvas
+from .comp import frame
 from .gfx import Pen, text
+from .reperes import T, in_comp
 from .style import rgb as _rgb
-from .units import T, in_comp
-from .viewer import frame, window
+from .viewer import window
 
 W = 16                                                  # largeur des règles
 rgb = lambda h: tuple(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in _rgb(h)[:3]) + (1,)      # la vue réencode les couleurs
@@ -202,7 +203,9 @@ class AK_GGT_guide(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_guide").target_set_operator("nemo_kit.guide")
+        g = self.gizmos.new("AK_GT_guide")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.guide")
 
 
 def step(scale):

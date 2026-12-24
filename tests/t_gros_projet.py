@@ -3,7 +3,7 @@ import sys, os, time, math, subprocess, traceback; sys.path.insert(0, os.environ
 from commun import *
 import numpy as np
 from mathutils import Vector
-from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, units, source_text, index, rig, pen, multiparent as mp, folder_time, paint, tween, remap, press
+from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, expr_commandes, units, source_text, index, rig, pen, multiparent as mp, folder_time, paint, tween, remap, press
 C, A, T = bpy.context, bpy.ops.nemo_kit, units.T(); D = OUT + "/gros"; os.makedirs(D, exist_ok=True); SRC = OUT + "/src/"; F = (0, 7, 13, 25, 38, 50, 61, 74)
 def tri(): folders.settle(sc); layers.sync_stack(sc); T.refresh_visibility(sc); C.view_layer.update()
 def lay(k, name, color=(1, 1, 1), x=0, y=0, s=1):
@@ -40,9 +40,9 @@ def matte():
 def textes():
     t = lay("TEXT", "Titre", (1, .95, .85), y=.5, s=.5); source_text.key(t, 0, "UN"); source_text.key(t, 25, "DEUX"); source_text.key(t, 50, "TROIS"); i = effet(t, "texte"); q = fx.prop(i, "t_debut")
     for f, v in ((0, 0.0), (30, 100.0)): t[q] = v; t.keyframe_insert(f'["{q}"]', frame=f)
-    c = lay("TEXT", "Compteur", (.6, .9, 1), x=2.6, y=-.6, s=.3); exprs.put(c, exprs.TEXT, 'Math.round(time * 60) + " %"')
+    c = lay("TEXT", "Compteur", (.6, .9, 1), x=2.6, y=-.6, s=.3); expr_commandes.put(c, exprs.TEXT, 'Math.round(time * 60) + " %"')
 def expressions():
-    a = lay("RECT", "Tremble", (1, 0, .4), x=-1, y=-.4, s=.06); exprs.put(a, "location", "wiggle(3, 60)"); b = lay("ELLIPSE", "Suit", (1, 1, 0), s=.05); exprs.put(b, "location", 'thisComp.layer("Tremble").transform.position.valueAtTime(time - .2)'); exprs.put(b, units.OPA, "50 + 50 * Math.sin(time * 4)")
+    a = lay("RECT", "Tremble", (1, 0, .4), x=-1, y=-.4, s=.06); expr_commandes.put(a, "location", "wiggle(3, 60)"); b = lay("ELLIPSE", "Suit", (1, 1, 0), s=.05); expr_commandes.put(b, "location", 'thisComp.layer("Tremble").transform.position.valueAtTime(time - .2)'); expr_commandes.put(b, units.OPA, "50 + 50 * Math.sin(time * 4)")
 def parents():
     p, q = lay("NULL", "Nul A", x=-1), lay("NULL", "Nul B", x=1); cles(p, "rotation_euler", (0, (0, 0, 0)), (74, (0, 0, 3))); cles(q, "location", (0, (1, 0, 0)), (74, (2, 1, 0))); o = lay("RECT", "Deux parents", (.4, 1, 1), x=.4, y=-1, s=.08); tri(); mp.add(o, p); mp.add(o, q); mp.now(sc)
 def membre():

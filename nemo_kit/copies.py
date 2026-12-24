@@ -4,9 +4,9 @@ import math
 import random
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty
-from . import anchor, bench, exprs, follow
+from . import ancre, bench, cadres, expr_notes, follow
 from .comp import PX
-from .units import OPA, ROT, T
+from .reperes import OPA, ROT, T
 
 MAX = 400
 MODES = [("GRID", "Grille", "Colonnes et rangées, centrées sur le calque"), ("LINE", "Ligne", "Chaque copie décalée de la précédente, à partir du calque"), ("RING", "Cercle", "Réparties sur un cercle centré sur le calque"), ("PATH", "Tracé", "Réparties le long d'une forme")]
@@ -87,7 +87,7 @@ def ranks(q, n):
 
 def nudge(o, path, i, f):
     """Applique f à la valeur et à toutes ses clés"""
-    if exprs.on(o, path):
+    if expr_notes.on(o, path):
         return
     if path == OPA:
         T().prepare_opacity(o)
@@ -109,7 +109,7 @@ def dress(q, L, S, spin=True):
     R = ranks(q, len(L))
     top = max(R) or 1
     for o, (x, y, a), r in zip(L, S, R):
-        c = anchor.world(o)
+        c = ancre.world(o)
         bench.shift(o, (x - c.x, y - c.y))
         a += q.rot * r if spin else 0
         if a and (spin or q.turn):
@@ -147,7 +147,7 @@ class AK_OT_copies(bench.Op, bpy.types.Operator):
         made = []
         for o in L:
             w = bench.size(o)
-            home = anchor.world(o)
+            home = ancre.world(o)
             G = [o]
             while len(G) < n:                           # double le nombre à chaque tour : 100 copies en 7 fois
                 t.pick(context, G[:n - len(G)])
@@ -174,13 +174,13 @@ class AK_OT_lay_out(bench.Op, bpy.types.Operator):
         L = [o for o in L if not (q.mode == "PATH" and o == q.path)]
         if len(L) < 2:
             return self.no("Sélectionner au moins deux calques")
-        C = [bench.center(o) for o in L]
+        C = [cadres.center(o) for o in L]
         W = [bench.size(o) for o in L]
         home = C[0] if q.mode == "LINE" else sum(C[1:], C[0].copy()) / len(C)
         S = spots(q, len(L), home, (max(w for w, _h in W), max(h for _w, h in W)))
         if not S:
             return self.no("Choisir la forme à suivre dans « Tracé »")
-        S = [(x + anchor.world(o).x - c.x, y + anchor.world(o).y - c.y, a) for (x, y, a), o, c in zip(S, L, C)]      # c'est le milieu qui va à la place
+        S = [(x + ancre.world(o).x - c.x, y + ancre.world(o).y - c.y, a) for (x, y, a), o, c in zip(S, L, C)]      # c'est le milieu qui va à la place
         dress(q, L, S, spin=False)
         bench.redraw()
         return {"FINISHED"}

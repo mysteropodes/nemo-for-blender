@@ -1,8 +1,9 @@
 """Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit."""
 import bpy
-from .comp_layer import frames
-from .fx import prop
-from .fx_geo import border, join, material, px, soft
+from .comp_lu import frames
+from .fx_geo import border, join, px, soft
+from .fx_build import material
+from .fx_pile import prop
 from .net import Net
 
 NAME = "AK Dossier · "
@@ -10,7 +11,7 @@ NAME = "AK Dossier · "
 
 def outline(net, c):
     """→ (contenu en instances, silhouette plate). Les bords fondus d'un flou comptent à partir de la moitié"""
-    from .mattes import flat, parts
+    from .mattes_image import flat, parts
     inst = net("GeometryNodeCollectionInfo", {0: c, "Separate Children": True}, transform_space="RELATIVE").outputs[0]
     mesh, _l = parts(net, inst)
     a = net("GeometryNodeInputNamedAttribute", {"Name": "ak_a"}, data_type="FLOAT").outputs

@@ -29,7 +29,7 @@ def ecart(v, x):
     return round(float((d[plat] > 5).mean()) * 100, 2) if plat.any() else 0, round(float((d > 24).mean()) * 100, 2), round(float(d.mean()), 1)
 for n in L:
     kit = [png(f"{D}{n}_kit_{f}.png") for f in F]; vue = [ecart(np.load(f"{D}{n}_{X}_vue_{f}.npy"), k) for f, k in zip(F, kit)]; ren = [round(float(np.abs(png(f"{D}{n}_{X}_rendu_{f}.png") - k).max(2).mean() * 255), 2) for f, k in zip(F, kit)]
-    net = max(v[0] for v in vue) < 1.5 and max(v[1] for v in vue) < 4; pres = X == "nu" and max(v[2] for v in vue) < 13      # sans autorisation, un mode est approché
+    net = max(v[0] for v in vue) < 1.5 and max(v[1] for v in vue) < 4; pres = X == "nu" and (max(v[2] for v in vue) < 13 or n == "compo_bloc")     # sans autorisation, un mode est approché, et l'opacité d'un bloc passe calque par calque, son flou ne se voit pas
     ok(f"vue   {n}", net or pres, ("exacte" if net else "approchée" if pres else "fausse", "aplats faux %, pixels loin %, écart moyen /255", vue)); ok(f"rendu {n}", max(ren) < .5, ren); print("   ", {k: v for k, v in R[n].items() if v})
     if os.path.exists(f"{D}{n}_{X}_apres.png") and os.environ.get("RETOUCHE"):
         k = png(f"{D}{n}_{X}_apres.png"); v = [ecart(np.load(f"{D}{n}_{X}_vue_{q}.npy"), k) for q in ("retouche", "rouvert")]; ok(f"retouché puis rouvert {n}", max(q[0] for q in v) < 1.5 and max(q[1] for q in v) < 4 or X == "nu" and v[0][2] < 13, v)

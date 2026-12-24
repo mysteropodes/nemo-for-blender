@@ -1,8 +1,8 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
 from . import tl_data
+from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
-from .units import T, gesture
 
 BY_FRAME = .5                                           # deux clés à moins d'une demi-image sont à la même image
 
@@ -323,7 +323,7 @@ def _curve(block, path, index, frame):
 def paste(context):
     """Colle à la tête de lecture ; rend le nombre de clés posées. Les clés d'un seul calque vont sur les calques choisis"""
     t, sc = T(), context.scene
-    clip, picked, now, done = t.key_clipboard, t.picked_layers(context), sc.frame_current, {}
+    clip, picked, done = t.key_clipboard, t.picked_layers(context), {}
     alone = len({c["obj"] for c in clip}) == 1 and picked
     n = 0
     t.drop_keys(context)
@@ -338,6 +338,7 @@ def paste(context):
             B = blocks(o)
             if c["home"] >= len(B):
                 continue
+            now = t.here(context, o, c["path"])          # au temps du calque
             key = o.name, c["home"], c["path"], c["index"]
             if key not in done:
                 done[key] = _curve(B[c["home"]], c["path"], c["index"], now)
@@ -359,3 +360,25 @@ def paste(context):
                 pick_key(k)
         fc.update()
     return n
+
+
+def copy_keys(self, context):
+    n = copy(context)
+    if not n:
+        self.report({"WARNING"}, "Aucune clé choisie")
+        return {"CANCELLED"}
+    self.report({"INFO"}, f"{n} clé{'s' * (n > 1)} copiée{'s' * (n > 1)}")
+    return {"FINISHED"}
+
+
+def paste_keys(self, context):
+    if not T().key_clipboard:
+        self.report({"WARNING"}, "Aucune clé copiée")
+        return {"CANCELLED"}
+    n = paste(context)
+    T().redraw()
+    if not n:
+        self.report({"WARNING"}, "Aucun calque ne peut recevoir ces clés")
+        return {"CANCELLED"}
+    self.report({"INFO"}, f"{n} clé{'s' * (n > 1)} collée{'s' * (n > 1)}")
+    return {"FINISHED"}

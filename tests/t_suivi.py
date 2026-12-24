@@ -3,7 +3,7 @@ GARDE = "Point"
 import sys, os, traceback, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import track, track_math as tm, remap, exprs, fx, units
+from bl_ext.user_default.nemo_kit import track, track_poses, track_math as tm, remap, exprs, fx, units
 C = bpy.context; W, H = 480, 270; part = os.environ.get("PARTIE", ""); T = units.T
 def essai(nom):
     def d(f):
@@ -93,7 +93,7 @@ def _():
         p = tm.go(np.linalg.inv(B[f]), np.stack((xx.ravel() + .5, yy.ravel() + .5), 1)).reshape(H, W, 2) + 150; a = lire(big, p[..., 0] / 1200, p[..., 1] / 1200)
         x = 60 + 7 * f; a[90:150, max(0, x):x + 50] = .9 * (((xx[90:150, max(0, x):x + 50] - x) // 10) % 2); return a      # quelque chose traverse l'image
     o = video(film("auto", n, peint)); f0 = o.ak_entree; sc.frame_set(f0); choisir(o); s = sc.ak_suivi; s.result, s.soft, s.crop = "STILL", 50, False; t0 = time.time(); bpy.ops.nemo_kit.track_do(do="AUTO"); print("temps", round(time.time() - t0, 2), len(track.points(track.video(o))), len(o.ak_clip.tracking.tracks))
-    hh, good = track.journey(o, sc); print("DBG accord", good, len(hh))
+    hh, good = track_poses.journey(o, sc); print("DBG accord", good, len(hh))
     for k in (2, 3, 10, 24, 25, 26, 45):
         M = [{q: track.local(o, m.co) for q, m in track.marks(t).items()} for t in o.ak_clip.tracking.tracks]; print("DBG", k, sum(k in m and k - 1 in m for m in M), np.round(tm.split(hh[k], (0, 0)), 3), np.round(tm.split(tm.join((*(J[k - 1] + pan[k - 1])[:2] / 100, J[k - 1][2], 0), (0, 0)), (0, 0)), 3))
     V = __import__("mathutils").Vector; ref = np.array([(100, 80), (380, 200), (240, 60)]); w = lambda: np.array([[np.array((exprs.matrix(o, f0 + f) @ V((*((tm.go(B[f], [p])[0] - bc) / 100), 0)))[:2]) * 100 for p in ref] for f in range(n)])

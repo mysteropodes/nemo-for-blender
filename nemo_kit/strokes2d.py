@@ -3,12 +3,9 @@ Quand un guide doit tenir la main (perspective, règle courbe) ou que le trait n
 Pinceau d'ombre : des traits de couleur qui séparent les zones pour le pot, visibles à l'écran seulement."""
 import bpy
 import numpy as np
-from bpy.props import StringProperty
-from mathutils import Vector
-from . import anim2d, bucket, canvas, cells, guides2d, paint
-from .comp import PX
-from .units import T, in_comp
-from .viewer import frame
+from . import anim2d, bucket, canvas, cases, guides2d, paint
+from .comp import PX, frame
+from .reperes import T, in_comp
 
 SHADE = "ombre_couleur"                                 # sur un trait d'ombre : le numéro de sa couleur, à partir de 1
 TINTS = ("FF3355", "FF8800", "FFDD00", "22CC55", "2288FF", "AA55FF")
@@ -17,7 +14,7 @@ live = {"o": "", "n": 0, "on": False, "key": False}     # le trait en cours : so
 
 def tool(context):
     """L'outil de dessin, sauf ceux de Blender que le kit ne connaît pas (ils se diraient pinceau)"""
-    from .tools import DRAW, current
+    from .outil_actif import DRAW, current
     q = context.workspace.tools.from_space_view3d_mode(context.mode)
     k = current(context)
     return k if context.mode == "PAINT_GREASE_PENCIL" and q and (q.idname in DRAW.values() or "Fill" in q.idname or "rase" in q.idname) else ""
@@ -114,7 +111,7 @@ def others(context, o, lay, f, scope):
     if scope == "ALL":
         L = list(ks)
     else:
-        a, b = cells.range_of(context)
+        a, b = cases.range_of(context)
         L = {anim2d.holder(ks, q) for q in range(a, b + 1)}
     return [ks[k].drawing for k in sorted(k for k in L if k is not None and k != here)]
 

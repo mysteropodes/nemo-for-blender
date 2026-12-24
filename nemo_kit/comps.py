@@ -2,10 +2,11 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import bench, comp, comp_layer, exprs, folder_time, fx, mattes, multiparent, names, remap, tc, traj, units
+from . import bench, caches, cadres, comp, comp_lu, folder_time, fx, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche
 from mathutils import Matrix
+from .cadence import set_fps
 from .comp import PX
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 SIZES = [("1920x1080", "16:9 – 1920×1080", ""), ("1080x1920", "9:16 – 1080×1920", "Reels, TikTok, Shorts, stories"), ("1080x1080", "1:1 – 1080×1080", ""), ("1080x1350", "4:5 – 1080×1350", "Fil Instagram et LinkedIn"), ("3840x2160", "4K – 3840×2160", ""), ("CUSTOM", "Personnalisé", "")]
 
@@ -25,77 +26,21 @@ class AK_CompSet(bpy.types.PropertyGroup):
     margin: IntProperty(name="Marge", description="Espace gardé autour du contenu, en pixels", default=0, min=0, max=2000)
 
 
-def curves(s):
-    """Toutes les courbes qui servent à cette compo : calques, tracés, matières, réglages de la scène"""
-    seen, out = set(), []
-    for o in s.objects:
-        if o and "ak_cp_de" in o:                       # le contenu d'une compo posée a ses clés dans la sienne
-            continue
-        for x in (o, o.data, *[m.material for m in o.material_slots], *[m.material.node_tree for m in o.material_slots if m.material]) if o else ():
-            if x and x not in seen and x.animation_data and x.animation_data.action:
-                seen.add(x)
-                out += list(T().curves_of(x))
-    return out + (list(T().curves_of(s)) if s.animation_data and s.animation_data.action else [])
-
-
-def set_fps(s, fps):
-    """Change la cadence sans changer la vitesse : clés, barres, marqueurs et zone de travail gardent leur place en secondes"""
-    old, fps = bench.fps(s), tc.exact(fps)
-    k, a = fps / old, s.frame_start
-    if abs(k - 1) < 1e-6:
-        return
-    if tc.rate(old)[0] == tc.rate(fps)[0]:              # 24 et 23,976 : mêmes images, lues à peine plus lentement
-        k = 1.0
-    remap.scale(curves(s), a, k)
-    at = lambda f: round(a + (f - a) * k)
-    for o in s.objects:
-        if "ak_cp_de" in o:
-            continue
-        if o.ak_duree:
-            T().set_span(o, at(o.ak_entree), max(at(o.ak_entree), at(o.ak_sortie + 1) - 1))
-        if "ak_start" in o:
-            o["ak_start"] = a + (o["ak_start"] - a) * k
-    for g in {o.data for o in s.objects if o.type == "GREASEPENCIL" and "ak_cp_de" not in o}:       # les dessins 2D changent d'image
-        for lay in g.layers:
-            F, seen = sorted((f.frame_number for f in lay.frames), reverse=k > 1), set()
-            for f in F:
-                n = at(f)
-                if n in seen:
-                    lay.frames.remove(f)                # deux dessins sur la même image : le premier traité reste
-                elif n != f:
-                    lay.frames.move(f, n)
-                seen.add(n)
-    for m in s.timeline_markers:
-        m.frame = at(m.frame)
-    if s.use_preview_range:
-        s.frame_preview_start, s.frame_preview_end = at(s.frame_preview_start), at(s.frame_preview_end + 1) - 1
-    now = at(s.frame_current)
-    s.frame_end = max(a, at(s.frame_end + 1) - 1)
-    tc.apply(s, fps)
-    s.ak_tc_start = round(s.ak_tc_start * k)
-    s.frame_set(now)
-    for o in s.objects:                                 # les expressions sont écrites image par image
-        if exprs.KEY in o:
-            for p, r in exprs.recs(o).items():
-                if r.get("on"):
-                    exprs.put(o, p, r["t"])
-
-
 def grow(s, k):
     """Agrandit tout le contenu autour du centre de la compo"""
     from .copies import nudge
     for o in s.objects:
-        multiparent.world(o, Matrix.Diagonal((k, k, 1, 1)))
+        parents_passages.world(o, Matrix.Diagonal((k, k, 1, 1)))
         if o.parent or o.type in {"CAMERA", "LIGHT"} or "ak_dessous" in o:
             continue
         for i in (0, 1):
             nudge(o, "location", i, lambda v: v * k)
             nudge(o, "scale", i, lambda v: v * k)
-        if traj.on(o):                                  # le chemin courbe grandit avec
-            for fc in traj.curves(o).values():
+        if traj_cles.on(o):                                  # le chemin courbe grandit avec
+            for fc in traj_cles.curves(o).values():
                 for q in fc.keyframe_points:
-                    if not traj.flat(q):
-                        traj.put(q, *(v * k for v in traj.tangent(q)))
+                    if not traj_cles.flat(q):
+                        traj_cles.put(q, *(v * k for v in traj_cles.tangent(q)))
             traj.settle(o, True)
 
 
@@ -117,8 +62,8 @@ def chosen(context):
 
 
 def drawn(o):
-    from . import precomp
-    return o.type in {"CURVE", "FONT", "MESH", "GREASEPENCIL"} and o.get("ak_calque") and o.ak_visible and not precomp.inner(o)
+    from . import dossier
+    return o.type in {"CURVE", "FONT", "MESH", "GREASEPENCIL"} and o.get("ak_calque") and o.ak_visible and not dossier.inner(o)
 
 
 def extent(context, s, steps=24):
@@ -132,7 +77,7 @@ def extent(context, s, steps=24):
         for o in s.objects:
             a, b = T().span_of(o, s) if drawn(o) else (1, 0)
             if a <= f <= b:
-                for c in units.box(o):
+                for c in cadres.box(o):
                     p = o.matrix_world @ c
                     R = [min(R[0], p.x), min(R[1], p.y), max(R[2], p.x), max(R[3], p.y)]
     s.frame_set(now)
@@ -158,9 +103,9 @@ def twin(context, s):
         same = [c for c in fresh if c.type == o.type and c not in copies.values() and (c.name.rsplit(".", 1)[0] == stem) and getattr(c, "ak_ordre", 0) == getattr(o, "ak_ordre", 0)]
         if same:
             copies[o] = same[0]
-    multiparent.moved_in(copies)
+    parents_passages.moved_in(copies)
     for c in fresh:                                     # les compos posées dans la copie montrent toujours la leur
-        comp_layer.fresh(c)
+        comp_lu.fresh(c)
     own = {}
     for c in fresh:                                     # chaque compo a ses propres couleurs
         for m in c.material_slots:
@@ -168,13 +113,13 @@ def twin(context, s):
                 if m.material in mats and m.material not in own:
                     own[m.material] = m.material.copy()
                 m.material = own.get(m.material, m.material)
-        if "ak_start" in c and remap.source(c) == c:
-            remap.bind(c, n)
-        if folder_time.on_(c):
+        if "ak_start" in c and temps_video.source(c) == c:
+            video_branche.bind(c, n)
+        if temps_lecture.on_(c):
             folder_time.wire(c, n)
-        if c.get("ak_fx") or c.get("ak_fxs") or mattes.live(c):
+        if c.get("ak_fx") or c.get("ak_fxs") or caches.live(c):
             fx.rebuild(c)
-    names.follow({o.name: c.name for o, c in copies.items()}, fresh)
+    renommer.follow({o.name: c.name for o, c in copies.items()}, fresh)
     return n
 
 
@@ -226,7 +171,7 @@ class AK_OT_comps(bench.Op, bpy.types.Operator):
             for o in home.objects:
                 if not o.parent and o.type not in {"CAMERA", "LIGHT"} and "ak_dessous" not in o:
                     bench.shift(o, (-c[0], -c[1]))
-                multiparent.world(o, Matrix.Translation((-c[0], -c[1], 0)))
+                parents_passages.world(o, Matrix.Translation((-c[0], -c[1], 0)))
             resize(home, w + w % 2, h + h % 2)          # nombres pairs : la vidéo H.264 l'exige
             self.report({"INFO"}, f"{w + w % 2} × {h + h % 2} px")
         else:
@@ -237,7 +182,7 @@ class AK_OT_comps(bench.Op, bpy.types.Operator):
             a, b = min(x for x, _y in L), max(y for _x, y in L)
             d = home.frame_start - a
             if d:
-                fixe = folder_time.sealed(home)         # le contenu d'un dossier remappé reste à son heure
+                fixe = temps_lecture.sealed(home)         # le contenu d'un dossier remappé reste à son heure
                 K = [o for o in home.objects if o.type not in {"LIGHT"} and "ak_dessous" not in o and o not in fixe]
                 T().move_keys(K, d)                    # emmène aussi vidéos, sons et dessins
                 for o in K:

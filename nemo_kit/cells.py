@@ -2,23 +2,14 @@
 Carré plein : un dessin. Carré vide : image clé vide. Bande teintée : dessin tenu. Petit trait en fin de bande : à glisser pour tenir plus ou moins longtemps."""
 import bpy
 from bpy.props import BoolProperty
-from . import anim2d, keybar, tl_appui, tween
-from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL2, PANEL3, TEXT, rgb
-from .units import T
+from . import anim2d, cases, reperes, tl_appui, tween_lu
+from .reperes import T
+from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL2, TEXT, rgb
 
 RED, BLUE = "FF4D4D", "4D8CFF"
-span = None                                            # cases choisies : (noms des calques, première image, dernière image)
 ghost = None                                           # pendant un glissé : {nom: {ancienne clé: nouvelle}}
 ends = {}                                              # fin provisoire du dernier dessin d'un calque
 hot = None                                             # fin de tenue sous la souris : (nom, image clé)
-
-
-def range_of(context):
-    """Les images visées par une commande : les cases choisies, sinon l'image courante"""
-    f = context.scene.frame_current
-    if span and span[1] <= f <= span[2] and any(o.name in span[0] for o in anim2d.targets(context)):
-        return span[1], span[2]
-    return f, f
 
 
 def holds(o, sc, ks=None):
@@ -91,8 +82,8 @@ def draw(ctx, p, X, rows, y_top, words):
             for f in range(max(f0, sc.frame_start), min(f1, sc.frame_end + 1) + 1):
                 x = round(X(f))
                 p.rect(x, y0 + 1, x + 1, y1 - 1, rgb(BG, .95 if (f - sc.frame_start) % 5 == 0 else .5))
-        for k, e, _mid in tween.spans(o)[0]:            # intervalle direct : un trait relie ses deux dessins
-            if _mid and e is not None and k <= f1 and e >= f0 and tween.read(o, k)["live"]:
+        for k, e, _mid in tween_lu.spans(o)[0]:            # intervalle direct : un trait relie ses deux dessins
+            if _mid and e is not None and k <= f1 and e >= f0 and tween_lu.read(o, k)["live"]:
                 p.rect(max(0, X(k) + ppf / 2), cy - u(.75), min(w, X(e) + ppf / 2), cy + u(.75), c + (.8 * k_on,))
         r = min(u(4.5), ppf * .38)
         for k, e, kind in holds(o, sc, ks):
@@ -111,8 +102,8 @@ def draw(ctx, p, X, rows, y_top, words):
                 p.rect(x - u(1.5), cy - u(9), x + u(1.5), cy + u(9), rgb("FFFFFF", 1) if lit else c + (.75 * k_on,), u(1))
         for x0, x1 in ((0, X(a)), (X(z + 1), w)):       # hors du calque
             p.rect(max(0, x0), y0 + 1, min(w, x1), y1 - 1, rgb(BG, .7))
-        if span and o.name in span[0]:
-            x0, x1 = max(-9, X(span[1])), min(w + 9, X(span[2] + 1))
+        if cases.span and o.name in cases.span[0]:
+            x0, x1 = max(-9, X(cases.span[1])), min(w + 9, X(cases.span[2] + 1))
             p.rect(x0, y0 + 1, x1, y1 - 1, rgb(ACCENT, .3), 0, rgb(ACCENT_HI, .95), u(1.2))
         p.rect(max(0, X(cf)), y0 + 1, min(w, X(cf + 1)), y1 - 1, rgb(TEXT, .1))
     for x0, x1 in ((0, X(wa)), (X(wb + 1), w)):
@@ -172,7 +163,6 @@ class AK_OT_cells(bpy.types.Operator):
 
     @tl_appui.follows
     def invoke(self, context, event):
-        global span
         h = hit(context, event.mouse_region_x, event.mouse_region_y)
         if h is None:
             return {"PASS_THROUGH"}
@@ -185,20 +175,20 @@ class AK_OT_cells(bpy.types.Operator):
             return {"FINISHED"}
         else:
             self.o = h[1]
-            inside = span and self.o.name in span[0] and span[1] <= h[2] <= span[2]
+            inside = cases.span and self.o.name in cases.span[0] and cases.span[1] <= h[2] <= cases.span[2]
             if self.kind == "HOLD":
                 anim2d.pick(context, self.o)
                 self.k, self.e = h[2], h[3]
                 ks = anim2d.keys(self.o)
                 self.next = anim2d.after(ks, self.k)
                 self.ks = list(ks)
-                span = None
+                cases.span = None
             elif inside and not self.shift and not self.cmd:
                 self.kind = "MOVE"
-                self.objs = [o for o in anim2d.drawings(context) if o.name in span[0] and not o.hide_select]
-                self.mine = {o.name: [k for k in anim2d.keys(o) if span[1] <= k <= span[2]] for o in self.objs}
+                self.objs = [o for o in anim2d.drawings(context) if o.name in cases.span[0] and not o.hide_select]
+                self.mine = {o.name: [k for k in anim2d.keys(o) if cases.span[1] <= k <= cases.span[2]] for o in self.objs}
             else:
-                old = span
+                old = cases.span
                 anim2d.pick(context, self.o, self.shift or self.cmd)
                 if self.shift and old:                # jusqu'ici, depuis la première case choisie
                     self.f0, self.first = old[1] if h[2] >= old[1] else old[2], old[0]
@@ -221,7 +211,6 @@ class AK_OT_cells(bpy.types.Operator):
 
     def choose(self, context, event):
         """Rectangle de cases, sur une ou plusieurs lignes"""
-        global span
         t = T()
         rows = [r for r in t.rows(context, context.region)[0] if anim2d.drawn(r[1])]
         names = [r[1].name for r in rows]
@@ -230,10 +219,10 @@ class AK_OT_cells(bpy.types.Operator):
         q = [names.index(n) for n in (*self.first, here) if n in names]
         f = self.at(context, event)
         lo = context.scene.frame_start
-        span = tuple(names[min(q):max(q) + 1]), max(lo, min(self.f0, f)), max(lo, self.f0, f)
+        cases.span = tuple(names[min(q):max(q) + 1]), max(lo, min(self.f0, f)), max(lo, self.f0, f)
 
     def modal(self, context, event):
-        global span, ghost
+        global ghost
         sc, t = context.scene, T()
         if event.type == "MOUSEMOVE":
             f = self.at(context, event)
@@ -248,11 +237,11 @@ class AK_OT_cells(bpy.types.Operator):
                     ends[self.o.name] = self.e + self.d
                 context.area.header_text_set(f"Dessin tenu {self.e + self.d - self.k + 1} images")
             elif self.kind == "MOVE":
-                self.d = max(d, sc.frame_start - span[1]) if not self.moved else max(d, sc.frame_start - self.span0[1])
+                self.d = max(d, sc.frame_start - cases.span[1]) if not self.moved else max(d, sc.frame_start - self.span0[1])
                 if self.d and not self.moved:
-                    self.moved, self.span0 = True, span
+                    self.moved, self.span0 = True, cases.span
                 if self.moved:
-                    span = self.span0[0], self.span0[1] + self.d, self.span0[2] + self.d
+                    cases.span = self.span0[0], self.span0[1] + self.d, self.span0[2] + self.d
                     ghost = None if self.alt else {n: {k: k + self.d for k in ks} for n, ks in self.mine.items()}
                     context.area.header_text_set(f"{'Copier' if self.alt else 'Déplacer'} de {self.d:+d} image{'s' * (abs(self.d) > 1)}")
             else:
@@ -266,7 +255,7 @@ class AK_OT_cells(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def end(self, context, event, keep):
-        global span, ghost
+        global ghost
         ghost = None
         ends.clear()
         context.area.header_text_set(None)
@@ -274,7 +263,7 @@ class AK_OT_cells(bpy.types.Operator):
         sc, t = context.scene, T()
         if not keep:
             if self.kind == "MOVE" and self.moved:
-                span = self.span0
+                cases.span = self.span0
             return {"CANCELLED"}
         if self.kind == "HOLD" and self.d:
             if self.next is not None:
@@ -295,17 +284,17 @@ class AK_OT_cells(bpy.types.Operator):
                 self.show(context, sc.frame_current + self.d if self.span0[1] <= sc.frame_current <= self.span0[2] else sc.frame_current)
             elif not self.moved:                       # simple clic dans la sélection : on repart de cette case
                 f = self.at(context, event)
-                span = (self.o.name,), f, f
+                cases.span = (self.o.name,), f, f
                 anim2d.pick(context, self.o)
                 self.show(context, f)
         elif self.kind == "CELL" and self.moved:
             for o in anim2d.drawings(context):          # les lignes traversées sont choisies aussi
-                if o.name in span[0] and context.mode == "OBJECT" and not o.hide_select:
+                if o.name in cases.span[0] and context.mode == "OBJECT" and not o.hide_select:
                     o.select_set(True)
-            if not span[1] <= sc.frame_current <= span[2]:
-                self.show(context, span[1])
+            if not cases.span[1] <= sc.frame_current <= cases.span[2]:
+                self.show(context, cases.span[1])
         sc.frame_set(sc.frame_current)
-        for a in context.screen.areas:
+        for a in reperes.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 
@@ -322,120 +311,7 @@ def hover(context, event):
     return h is not None
 
 
-# ---------------------------------------------------------------- menus et barre
-def _f(l, text, do, n=0, icon="NONE"):
-    o = l.operator("nemo_kit.frames", text=text, icon=icon)
-    o.do, o.n = do, n
-
-
-class AK_MT_step(bpy.types.Menu):
-    bl_label = "Tenir chaque dessin"
-
-    def draw(self, context):
-        for n, s in ((1, "1 image"), (2, "2 images"), (3, "3 images"), (4, "4 images"), (6, "6 images")):
-            _f(self.layout, s, "STEP", n)
-
-
-class AK_MT_repeat(bpy.types.Menu):
-    bl_label = "Répéter la sélection"
-
-    def draw(self, context):
-        for n in (1, 2, 3, 5, 10):
-            _f(self.layout, f"{n} fois", "REPEAT", n)
-
-
-class AK_MT_tween(bpy.types.Menu):
-    bl_label = "Intervalles"
-
-    def draw(self, context):
-        for n, s in ((1, "Un dessin par image (T)"), (2, "Un dessin toutes les 2 images"), (3, "Un dessin toutes les 3 images")):
-            _f(self.layout, s, "TWEEN", n)
-        self.layout.separator()
-        self.layout.operator("nemo_kit.pairs")
-        self.layout.operator("nemo_kit.ease_do", text="Courbes des intervalles    Maj+F3", icon="CHECKMARK" if context.scene.ak_courbes2d else "BLANK1").do = "SHOW"
-        _f(self.layout, "Effacer les intervalles", "UNTWEEN")
-
-
-class AK_MT_cells(bpy.types.Menu):
-    bl_label = "Images"
-
-    def draw(self, context):
-        l = self.layout
-        for t, d in (("Insérer une image    F5", "INSERT"), ("Insérer une image clé    F6", "KEY"), ("Insérer une image clé vide    F7", "BLANK"), ("Dupliquer le dessin    D", "DUP")):
-            _f(l, t, d)
-        l.separator()
-        for t, d in (("Supprimer les images    Maj+F5", "REMOVE"), ("Effacer l'image clé    Maj+F6", "CLEAR")):
-            _f(l, t, d)
-        l.separator()
-        for t, d in (("Couper", "CUT"), ("Copier", "COPY"), ("Coller", "PASTE")):
-            _f(l, t, d)
-        l.separator()
-        l.menu("AK_MT_step")
-        l.menu("AK_MT_repeat")
-        l.menu("AK_MT_tween")
-        _f(l, "Convertir en images clés", "CONVERT")
-        _f(l, "Inverser l'ordre des dessins", "REVERSE")
-        l.separator()
-        _f(l, "Nouveau calque de dessin", "LAYER")
-        l.menu("AK_MT_layer", text="Calque")
-
-
-class AK_PT_onion(bpy.types.Panel):
-    bl_label = "Pelure d'oignon"
-    bl_space_type = "DOPESHEET_EDITOR"
-    bl_region_type = "HEADER"
-    bl_options = {"INSTANCED"}
-    bl_ui_units_x = 11
-
-    def draw(self, context):
-        s, l = context.scene, self.layout
-        l.active = s.ak_onion
-        l.row().prop(s, "ak_onion_by", expand=True)
-        r = l.row(align=True)
-        r.prop(s, "ak_onion_in")
-        r.prop(s, "ak_onion_out")
-        l.prop(s, "ak_onion_opacity", slider=True)
-        for a in context.screen.areas:
-            if a.type == "VIEW_3D":
-                l.prop(a.spaces.active.overlay, "use_gpencil_onion_skin_active_object", text="Seulement le calque choisi")
-                break
-
-
-def head(self, context):
-    """La barre au-dessus des cases"""
-    from . import ease_strip
-    s, l, ts = context.scene, self.layout, context.scene.tool_settings
-    r = l.row(align=True)
-    q = r.row()
-    q.ui_units_x = 3
-    q.prop(s, "ak_timecode", text="")
-    r.label(text=f"/ {s.frame_end - s.frame_start}")
-    keybar.play(l, context)
-    l.separator(factor=.5)
-    _f(l, "Nouveau dessin", "LAYER", icon="ADD")
-    r = l.row(align=True)
-    for t, d in (("Image", "INSERT"), ("Clé", "KEY"), ("Clé vide", "BLANK")):
-        _f(r, t, d)
-    r = l.row(align=True)
-    _f(r, "", "REMOVE", icon="REMOVE")
-    _f(r, "", "DUP", icon="DUPLICATE")
-    r = l.row(align=True)
-    r.menu("AK_MT_step", text="Tenir")
-    r.popover("AK_PT_tween_pop", text="Intervalles")
-    ease_strip.button(r, context)
-    l.separator_spacer()
-    r = l.row(align=True)
-    r.prop(s, "ak_onion", text="Pelure d'oignon", icon="ONIONSKIN_ON" if s.ak_onion else "ONIONSKIN_OFF", toggle=True)
-    r.popover("AK_PT_onion", text="")
-    l.prop(ts, "use_keyframe_insert_auto", text="", icon="RECORD_ON" if ts.use_keyframe_insert_auto else "RECORD_OFF")
-    r = l.row()
-    r.ui_units_x = 4
-    r.prop(s.render, "fps", text="i/s")
-    r = l.row(align=True)
-    r.operator("nemo_kit.find", text="", icon="VIEWZOOM")
-
-
-classes = (AK_OT_cells, AK_MT_step, AK_MT_repeat, AK_MT_tween, AK_MT_cells, AK_PT_onion)
+classes = (AK_OT_cells,)
 
 
 def register():

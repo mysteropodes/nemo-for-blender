@@ -1,5 +1,7 @@
 """Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même.
 Chacune rend des tracés (un tracé ouvert le reste) ; le remplissage vient après."""
+import math
+from .comp import PX
 from .fx_geo import join, position, px, refill, split
 
 EPS = 1e-5
@@ -228,6 +230,54 @@ def offset(net, geo, I, letters=False):
     return remake(net, geo, I, letters, lambda curves, solid: push(net, curves, solid, px(net, I["Quantité"])))
 
 
+def choke(net, geo, I, letters=False):
+    """Rétrécir ou élargir : chaque point avance de tant, puis ceux qui se retrouvent trop près du contour de départ s'en vont.
+    Une branche trop fine disparaît, deux lettres qui se touchent se soudent ; un angle qui s'ouvre s'arrondit, comme sur une image"""
+    from .fx_geo import letter
+    from .fx_pieces import arrange
+    from .fx_plus import N
+    main, solid, curves, halos = split(net, geo, I["Matière"])
+    d = N(net, px(net, I["Rétrécissement"])) * -1
+    step = (abs(d) * .25).least(.002).most(.01)         # finesse des nouveaux angles : un pixel, moins pour un petit réglage
+    # deux bords posés sur la même ligne se confondraient : chaque point bouge d'un cinquantième de pixel
+    jolt = net("FunctionNodeRandomValue", {0: (-2e-4, -2e-4, 0.0), 1: (2e-4, 2e-4, 0.0), "Seed": 5}, data_type="FLOAT_VECTOR").outputs["Value"]
+    line = net("GeometryNodeSetPosition", {0: flatten(net, exact(net, curves)), "Offset": jolt}).outputs[0]
+    # la matière à gauche de chaque tracé, trous compris
+    own = net("GeometryNodeCurveOfPoint").outputs[0]
+    probe = net.vec("ADD", position(net), net.vec("MULTIPLY", right(net), (.004, .004, 0.0)))
+    out = N(net, net("GeometryNodeProximity", {0: flatten(net, solid), "Sample Position": probe}, target_element="FACES").outputs["Distance"]).over(.0008) - .5
+    vote = net("GeometryNodeAccumulateField", {0: out.v, "Group ID": own}, data_type="FLOAT", domain="POINT").outputs["Total"]
+    line = net("GeometryNodeReverseCurve", {0: line, 1: greater(net, 0.0, vote)}).outputs[0]
+    way = lambda k: net.vec("NORMALIZE", net.vec("SUBTRACT", net("GeometryNodeFieldAtIndex", {"Value": position(net), "Index": net("GeometryNodeOffsetPointInCurve", {0: net("GeometryNodeInputIndex").outputs[0], 1: k}).outputs[1]}, data_type="FLOAT_VECTOR", domain="POINT").outputs[0], position(net)))
+    sharp = greater(net, net.vec("DOT_PRODUCT", way(-1), way(1)), -.96)
+    line = store(net, line, "ak_vif", net("GeometryNodeSwitch", {0: sharp, 1: 0.0, 2: 1.0}, input_type="FLOAT").outputs[0])      # plus de 16 degrés : un vrai angle, à arrondir ; moins, c'est une courbe
+    wire = net("GeometryNodeCurveToMesh", {0: line}).outputs[0]
+
+    def fine(c):                                        # assez de points pour couper au bon endroit
+        after = net("GeometryNodeOffsetPointInCurve", {0: net("GeometryNodeInputIndex").outputs[0], 1: 1}).outputs[1]
+        after = net("GeometryNodeFieldAtIndex", {"Value": position(net), "Index": after}, data_type="FLOAT_VECTOR", domain="POINT").outputs[0]
+        cuts = (N(net, net.vec("LENGTH", net.vec("SUBTRACT", after, position(net)))) / step).floor().most(2000)
+        return net("GeometryNodeSubdivideCurve", {0: c, 1: cuts.v}).outputs[0]
+    new = fine(push(net, fine(line), flatten(net, solid), d.v))      # deux fois : avancer écarte les points autour d'un angle
+    turn = net("GeometryNodeMeshCircle", {"Vertices": (abs(d) * 2 * math.pi / step).least(24).most(600).v, "Radius": abs(d).v}).outputs[0]
+    turn = net("GeometryNodeRealizeInstances", {0: net("GeometryNodeInstanceOnPoints", {"Points": line, "Selection": greater(net, load(net, "ak_vif"), .5), "Instance": turn}).outputs[0]}).outputs[0]
+    far = net("GeometryNodeProximity", {0: wire}, target_element="EDGES").outputs["Distance"]
+    gap = N(net, far) - abs(d)
+    away = N(net, net("GeometryNodeProximity", {0: flatten(net, solid)}, target_element="FACES").outputs["Distance"]).over(1e-3)
+    bad = (gap.under(-2e-5) + gap.over(2e-5 + abs(d) * .012 * N(net, load(net, "ak_vif")).under(.5)) + abs(away - d.over(0))).over(.5)
+    new = net("GeometryNodeDeleteGeometry", {0: join(net, net("GeometryNodeCurveToMesh", {0: new}).outputs[0], turn), 1: bad.v}, domain="POINT").outputs[0]
+    new = net("GeometryNodeMergeByDistance", {0: new, 1: N(net, net("GeometryNodeInputMeshVertexNeighbors").outputs["Vertex Count"]).under(1.5).v, "Distance": (step * 2.5).v}).outputs[0]
+    # la surface se découpe le long des points restants ; chaque facette reste ou part selon sa distance au contour. Rien à recoudre : un raccord manqué ne coûte qu'une facette
+    f = arrange(net, join(net, flatten(net, solid), new), net("GeometryNodeMeshToCurve", {0: new}).outputs[0])
+    dist = lambda g, kind: N(net, net("GeometryNodeProximity", {0: g}, target_element=kind).outputs["Distance"])
+    own = dist(flatten(net, solid), "FACES")
+    keep = d.over(0) * own.under(d) + d.under(0) * own.under(1e-4) * dist(wire, "EDGES").over(abs(d))
+    f = net("GeometryNodeSeparateGeometry", {0: f, 1: keep.over(.5).v}, domain="FACE").outputs[0]
+    f = net("GeometryNodeSetMaterial", {"Geometry": f, "Material": I["Matière"]}).outputs[0]
+    f = letter(net, f, net("GeometryNodeCurveToMesh", {0: curves}).outputs[0]) if letters else f
+    return join(net, either(net, abs(d).over(EPS).v, main, f), halos)
+
+
 # ---------------------------------------------------------------- réduire les tracés
 def reduced(net, curves, a, b, turn, serial):
     """Garde de a à b (0 à 1), décalé de turn tours. serial : les tracés comptent bout à bout, au lieu de se réduire tous ensemble"""
@@ -441,7 +491,6 @@ def stroke(net, geo, I, rough=False):
     one, good = union(net, tied, line, half, both(waved, shaky))
     line = either(net, along, one, tied)
     if rough:
-        from .fx_rough import line as deep
         line = deep(net, line, exact(net, centre), half, net("FunctionNodeBooleanMath", {0: good, 1: along}, operation="NIMPLY").outputs[0],
                     solid, net("FunctionNodeBooleanMath", {0: greater(net, I["Placement"], 1.5), 1: greater(net, I["Garder le fond"], 50.0 - EPS)}, operation="AND").outputs[0])
     line = net("GeometryNodeSetPosition", {0: line, "Offset": (0, 0, .003)}).outputs[0]
@@ -454,4 +503,33 @@ def stroke(net, geo, I, rough=False):
     return join(net, either(net, bg, None, main), line, halos)
 
 
-BODY = {"corner": corner, "pucker": pucker, "zigzag": zigzag, "offset": offset, "trim": trim}
+BODY = {"corner": corner, "pucker": pucker, "zigzag": zigzag, "offset": offset, "choke": choke, "trim": trim}
+
+
+DEEP, ZERO = "ak_prof", 1000.0          # la profondeur est rangée décalée : 0 veut dire « ce calque n'en a pas », il reste entier
+
+
+# ---------------------------------------------------------------- la géométrie
+def keep_depth(net, geo, units):
+    from .fx_path import store
+    return store(net, geo, DEEP, net.math("ADD", net.math("MULTIPLY", units, PX), ZERO))
+
+
+def deep(net, geo, centre, half, soldered, solid, hug):
+    """Le ruban d'un contour, coupé fin, avec la distance à son bord. soldered : d'un seul tenant, son bord se lit tel quel ; sinon, d'après sa ligne du milieu.
+    hug : posé à l'extérieur du fond, le bord qui le touche n'en est pas un ; rongé, il laisserait un jour entre les deux"""
+    from .fx_geo import border
+    from .fx_path import flatten, load
+    faces = net("GeometryNodeAttributeDomainSize", {0: geo}, component="MESH").outputs["Face Count"]
+    under = lambda n: net("FunctionNodeCompare", {0: faces, 1: n}, data_type="INT", operation="LESS_THAN").outputs[0]
+    pick = lambda n, a, b: net("GeometryNodeSwitch", {0: under(n), 1: b, 2: a}, input_type="INT").outputs[0]
+    fine = net("GeometryNodeSubdivideMesh", {0: geo, 1: pick(300, 4, pick(1500, 3, pick(8000, 2, 1)))}).outputs[0]
+    touch = net("FunctionNodeCompare", {0: net("GeometryNodeProximity", {0: solid}, target_element="FACES").outputs["Distance"], 1: .005}, data_type="FLOAT", operation="LESS_THAN").outputs[0]
+    both = lambda op, x, y: net("FunctionNodeBooleanMath", {0: x, 1: y}, operation=op).outputs[0]
+    edges = net("GeometryNodeSeparateGeometry", {0: geo, 1: both("NIMPLY", border(net), both("AND", hug, touch))}, domain="EDGE").outputs[0]
+    a = net("GeometryNodeProximity", {0: edges}, target_element="EDGES").outputs["Distance"]
+    wire = net("GeometryNodeCurveToMesh", {0: flatten(net, centre)}).outputs[0]
+    at = net("GeometryNodeSampleNearest", {0: wire}, domain="POINT").outputs[0]
+    wide = net("GeometryNodeSampleIndex", {0: wire, 1: load(net, "ak_ef"), 2: at}, data_type="FLOAT", domain="POINT").outputs[0]
+    b = net.math("SUBTRACT", net.math("MULTIPLY", half, wide), net("GeometryNodeProximity", {0: wire}, target_element="EDGES").outputs["Distance"])
+    return keep_depth(net, fine, net("GeometryNodeSwitch", {0: soldered, 1: b, 2: a}, input_type="FLOAT").outputs[0])

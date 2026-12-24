@@ -1,6 +1,7 @@
 # Modes de fusion : fenêtres ouvertes et fermées, espaces de travail, zones, annulations et fichier rouvert, sans jamais tomber
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
+from bl_ext.user_default.nemo_kit import fusion_ecran
 def debout(): C["B"].active_material.ak_mode = "OVERLAY"; W().view_layer.update()
 def ouvre():
     with vue(): bpy.ops.wm.window_new()
@@ -14,7 +15,7 @@ def retour(): W().workspace = C["espace"]
 def note(): C["espace"] = W().workspace
 def annule_():
     with vue(): bpy.ops.ed.undo_push(message="x"); O("Fondu").location.x += .1; bpy.ops.ed.undo_push(message="y"); bpy.ops.ed.undo(); bpy.ops.ed.redo(); bpy.ops.ed.undo()
-def enregistre(): bpy.ops.wm.save_as_mainfile(filepath=D + "f.blend"); ok("l'écran est caché dans le fichier, pas dans la vue", (fusion._find(S()) is not None) == fusion.LIVE)
+def enregistre(): bpy.ops.wm.save_as_mainfile(filepath=D + "f.blend"); ok("l'écran est caché dans le fichier, pas dans la vue", (fusion_ecran._find(S()) is not None) == fusion.LIVE)
 def rouvre(): bpy.ops.wm.open_mainfile(filepath=D + "f.blend")
 def fin(): C["B"] = O("Fondu"); cadre(); compare("rouvert"); ok("debout après tout ça", True)
 tour = [ouvre, bouge1, rien, ferme, bouge1]

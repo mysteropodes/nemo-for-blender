@@ -2,7 +2,8 @@
 En bas ne reste que la réglette de zoom, tenue par ses deux ronds."""
 import sys
 import bpy
-from .units import T, in_comp
+from .reperes import T, in_comp
+from . import apercu_lecture
 
 TOOLS = (("ALIGN_LEFT", "k_left", "Aligner les clés choisies sur la première"), ("ALIGN_CENTER", "k_center", "Aligner les clés choisies au milieu"),
          ("ALIGN_RIGHT", "k_right", "Aligner les clés choisies sur la dernière"), None,
@@ -66,7 +67,7 @@ def play(l, context):
     """Image d'avant, lecture, image d'après, et un menu pour le reste"""
     r = l.row(align=True)
     r.operator("screen.frame_offset", text="", icon="FRAME_PREV", emboss=False).delta = -1
-    r.operator("screen.animation_play", text="", icon="PAUSE" if context.screen.is_animation_playing else "PLAY", emboss=False)
+    apercu_lecture.bouton(r, context)
     r.operator("screen.frame_offset", text="", icon="FRAME_NEXT", emboss=False).delta = 1
     r.menu("AK_MT_preview", text="", icon="DOWNARROW_HLT")
 

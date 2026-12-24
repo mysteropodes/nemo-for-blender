@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as l2d
-from bl_ext.user_default.nemo_kit import tools, puppet, footage
+from bl_ext.user_default.nemo_kit import comp, footage, puppet, tools
 PART, Q, COUR = int(os.environ.get("PART", 0)), [], [0]
 def pas(*F):
     if not PART or COUR[0] in (0, PART): Q.extend(F)
@@ -57,7 +57,7 @@ cam = lambda: next(o for o in S().objects if o.get("ak_camera"))
 pas(outil("CUBE"), rien, trace(760, 340, 1160, 740), lambda: R.update(c=cadre(act())), outil("ORBIT"), rien, trace(300, 900, 304, 900), rien, trace(300, 900, 700, 800), lambda: ok("orbite : la camera tourne autour du calque", cam().data.type == "PERSP" and abs(math.degrees(cam().rotation_euler.y)) > 10, (cam().data.type, [round(math.degrees(a)) for a in cam().rotation_euler])),
     shot("o_orbite"), outil("DOLLY"), rien, lambda: R.update(d=cam().location.length), trace(960, 600, 960, 400), lambda: ok("avancer la camera", cam().location.length < R["d"] - .5, (R["d"], cam().location.length)),
     outil("PAN"), lambda: R.update(l=cam().matrix_world.translation.copy()), trace(960, 600, 1160, 600), lambda: ok("panoramique", (cam().matrix_world.translation - R["l"]).length > .5), lambda: ok("C passe a l'orbite", True), lambda: touche("C"), rien, lambda: ok("C : outil camera suivant", cur() == "DOLLY", cur()),
-    vide, lambda: (tools.place_camera(S(), "2D"), vue().__enter__(), bpy.ops.view3d.view_center_camera()), rien, image, rien,
+    vide, lambda: (comp.place_camera(S(), "2D"), vue().__enter__(), bpy.ops.view3d.view_center_camera()), rien, image, rien,
     outil("PUPPET"), rien, geste(lambda: [lambda: ev(*ecr(700, 400)), lambda: clic(*ecr(700, 400)), rien, rien]), geste(lambda: [lambda: ev(*ecr(1200, 400)), lambda: clic(*ecr(1200, 400)), rien, rien]), geste(lambda: [lambda: ev(*ecr(960, 760)), lambda: clic(*ecr(960, 760)), rien, rien]),
     lambda: ok("trois coins poses", len(puppet.pins(R["img"])) == 3, [c.name for c in puppet.pins(R["img"])]), lambda: S().frame_set(20), rien, trace(1200, 400, 1400, 200), lambda: ok("tirer un coin le deplace et pose une cle", near([puppet.pins(R["img"])[1].location.x * 100, puppet.pins(R["img"])[1].location.y * 100], (440, 340), 8) and len(T.curves_for(puppet.pins(R["img"])[1], "location")[0].keyframe_points) == 2, tuple(puppet.pins(R["img"])[1].location)),
     lambda: (lambda c: ok("l'image se deforme", c[2] > 1420 and c[1] < 150, c))((lambda e: [round(v) for v in (min(p.co.x for p in e.vertices) * 100 + 960, 540 - max(p.co.y for p in e.vertices) * 100, max(p.co.x for p in e.vertices) * 100 + 960)])(R["img"].evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh())), shot("o_marionnette"),

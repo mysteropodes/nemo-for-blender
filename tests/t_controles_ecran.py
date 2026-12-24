@@ -2,6 +2,8 @@
 GARDE = "Réglages|Zoé|Vert"
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
+from bl_ext.user_default.nemo_kit import tl_valeurs
 from bl_ext.user_default.nemo_kit import fx, panes
 o = lambda: O("Réglages"); Q = []; pas = lambda *F: Q.extend(F); trois = (rien,) * 5
 i_ = lambda k: next(i for i, s, _on in fx.stack(o()) if s == k)
@@ -22,10 +24,10 @@ def elements():
     with vue(): bpy.ops.nemo_kit.fx_items(do="OPEN", i=i_("menu"))
 pas(elements, *trois, shot("c_elements"))
 pas(lambda: ok("les réglages sont dans la timeline", {fx.path(i_("menu"), "choix"), fx.path(i_("integer"), "entier"), fx.path(i_("point3"), "pz")} <= set(T.shown(o())), T.shown(o())))
-pas(ligne_("menu", "choix", skin.WATCH), *trois, ligne_("check", "case", skin.WATCH), *trois, lambda: S().frame_set(30), lambda: met("menu", 3), lambda: skin.key_if_animated(bpy.context, o(), fx.path(i_("menu"), "choix"), None), rien,
+pas(ligne_("menu", "choix", tl_places.WATCH), *trois, ligne_("check", "case", tl_places.WATCH), *trois, lambda: S().frame_set(30), lambda: met("menu", 3), lambda: tl_valeurs.key_if_animated(bpy.context, o(), fx.path(i_("menu"), "choix"), None), rien,
     lambda: ok("chronomètre : clés tenues", [(k.co.x, k.co.y, k.interpolation) for fc in T.curves_for(o(), fx.path(i_("menu"), "choix")) for k in fc.keyframe_points] == [(10, 2, "CONSTANT"), (30, 3, "CONSTANT")] and T.curves_for(o(), fx.path(i_("check"), "case"))[0].keyframe_points[0].interpolation == "CONSTANT"))
 def tire():
-    x0, y = ligne("Réglages", fx.path(i_("integer"), "entier")); x = x0 + T.px(skin.VALUE + 4); ev(x, y); ev(x, y, "LEFTMOUSE", "PRESS"); [ev(x + k * 5, y) for k in range(1, 5)]; ev(x + 20, y, "LEFTMOUSE", "RELEASE")
+    x0, y = ligne("Réglages", fx.path(i_("integer"), "entier")); x = x0 + T.px(tl_places.VALUE + 4); ev(x, y); ev(x, y, "LEFTMOUSE", "PRESS"); [ev(x + k * 5, y) for k in range(1, 5)]; ev(x + 20, y, "LEFTMOUSE", "RELEASE")
 pas(tire, *trois, lambda: ok("tirer la valeur : un entier plus grand", type(o()[fx.prop(i_("integer"), "entier")]) is int and o()[fx.prop(i_("integer"), "entier")] > 7, o()[fx.prop(i_("integer"), "entier")]), shot("c_timeline"))
 pas(cree("string", "array", "object", "matrix"), lambda: met("string", "Un texte libre, assez long pour voir"), lambda: met("object", "{nom: 'Zoé', taille: 12}"), *trois, shot("c_donnees"))
 pas(lambda: setattr(o(), f"ak_t{i_('object')}", "{nom: Zoé}"), lambda: setattr(o(), f"ak_t{i_('array')}", "[1, 2"), *trois, shot("c_erreurs"), lambda: ok("saisie fausse : l'ancienne valeur reste", o()[fx.prop(i_("object"), "objet")] == "{nom: 'Zoé', taille: 12}"))

@@ -4,97 +4,20 @@ La lecture reste donc fluide, le rendu juste, et le fichier marche même sur un 
 On recalcule seulement quand ce que l'expression a lu change : clés, valeurs, autres calques, réglages d'effet, marqueurs."""
 import json
 import math
-import re
 import random
+import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import anchor, js, multiparent, units
+from . import ancre, expr_notes, js, parents_lus, parents_matrices, valeurs
 from .comp import PX, pixels
+from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
+from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
 from .langue import other
-from .units import OPA, ROT, T, in_comp
+from .reperes import OPA, ROT, T, in_comp
 
-KEY, TEXT = "ak_exprs", '["ak_texte"]'
-KEYS = {"TEXT": (TEXT, None), "ROT": (ROT, 2), "ROTX": (ROT, 0), "ROTY": (ROT, 1), "OPA": (OPA, None), "POSX": ("location", 0), "POSY": ("location", 1), "POSZ": ("location", 2), "ANCHOR": (anchor.PATH, None)}
+KEYS = {"TEXT": (TEXT, None), "ROT": (ROT, 2), "ROTX": (ROT, 0), "ROTY": (ROT, 1), "OPA": (OPA, None), "POSX": ("location", 0), "POSY": ("location", 1), "POSZ": ("location", 2), "ANCHOR": (ancre.PATH, None)}
 _engine = None
-_deps, _sig, _res, _off = {}, {}, {}, {}                # (calque, propriété) → ce qu'elle lit, son empreinte, son résultat ; courbure des trajectoires
 _now, _open, _memo, _busy = [], [], {}, [False]
-_held = set()                                           # (calque, propriété) qu'on est en train d'écrire : une faute de frappe garde le dernier résultat bon à l'écran
-
-
-# ---------------------------------------------------------------- rangement
-def recs(o):
-    try:
-        return json.loads(o.get(KEY, "{}"))
-    except (TypeError, ValueError):
-        return {}
-
-
-def _save(o, R):
-    if R:
-        o[KEY] = json.dumps(R)
-    elif KEY in o:
-        del o[KEY]
-
-
-def rec(o, p):
-    return recs(o).get(p) if KEY in o else None
-
-
-def on(o, p):
-    """Cette propriété est-elle commandée par une expression qui marche ?"""
-    r = rec(o, p)
-    return bool(r and r["on"] and (not r.get("err") or (o.name, p) in _held and (o.name, p) in _res))
-
-
-def flat(v):
-    return list(v) if hasattr(v, "__len__") and not isinstance(v, str) else v
-
-
-# ---------------------------------------------------------------- lire les valeurs, en unités Blender
-def base(o, p):
-    """Valeur sans clé ni expression"""
-    if p == TEXT:
-        r = rec(o, p)
-        return r["base"] if r and r.get("base") is not None else o.data.body
-    if p != "location":
-        r = rec(o, p)
-        if r and r.get("base") is not None:
-            return r["base"]
-    if p == OPA:
-        return o.get("ak_opacite", 100.0)
-    try:
-        return flat(o.path_resolve(p))
-    except ValueError:
-        return 0.0
-
-
-def raw(o, p, f):
-    """Valeur donnée par les clés, avant l'expression"""
-    v = base(o, p)
-    if p == TEXT:
-        from . import source_text
-        k = source_text.at(o, f)
-        return v if k is None else k
-    for fc in T().curves_for(o, p):
-        if isinstance(v, list):
-            v[fc.array_index] = fc.evaluate(f)
-        else:
-            v = fc.evaluate(f)
-    if p == "location":
-        w = curved(o, f)
-        v = [a + b for a, b in zip(v, w)]
-    return v
-
-
-def curved(o, f):
-    from . import traj
-    return traj.offset(o, f) if traj.on(o) else (0.0, 0.0, 0.0)
-
-
-def _own(path):
-    """« ["ak_anc"][1] » → la propriété, puis « 1] »"""
-    a, b, n = path.partition('"][')
-    return (a + '"]', n) if b else (path, "")
 
 
 def _safe(o, p, i, d, f, depth):
@@ -150,29 +73,6 @@ def post(o, p, f, depth=0):
     return v
 
 
-def shape(o, p):
-    """Composantes vues par l'expression : liste d'indices, ou None pour un nombre"""
-    if p == ROT:
-        return None
-    if p in {"location", "scale", anchor.PATH}:
-        return units.comps(o, p)
-    if p in {OPA, TEXT}:
-        return None
-    v = o.path_resolve(p)
-    return list(range(len(v))) if hasattr(v, "__len__") else None
-
-
-def out(o, p, v):
-    """Unités Blender → ce que lit l'expression (pixels, %, degrés)"""
-    if p == ROT:
-        return units.to_ae(o, p, 2, v[2])
-    if p in {"location", "scale"}:
-        return [units.to_ae(o, p, i, v[i]) for i in units.comps(o, p)]
-    if p == anchor.PATH:
-        return [v[i] - anchor.zero(o)[i] for i in units.comps(o, p)]
-    return list(v) if isinstance(v, (list, tuple)) else v
-
-
 # ---------------------------------------------------------------- empreinte de ce qui a été lu
 def _curves_sig(o, p):
     import numpy as np
@@ -200,8 +100,8 @@ def _prop_sig(o, p, own=False, depth=0):
     elif isinstance(b, list):
         s += [v for i, v in enumerate(b) if i not in have]
     if p == "location":
-        from . import traj
-        s.append(bytes(memoryview(o[traj.KEY])) if traj.on(o) and hasattr(o[traj.KEY], "typecode") else 0)
+        from . import traj_cles
+        s.append(bytes(memoryview(o[traj_cles.KEY])) if traj_cles.on(o) and hasattr(o[traj_cles.KEY], "typecode") else 0)
     if o.animation_data and not rec(o, p) and depth < 8:
         for d in o.animation_data.drivers:
             if d.data_path == p and d.driver.expression != "frame":
@@ -261,17 +161,8 @@ def attr(o, n):
         a, b, c, d = rect(o)
         return round(c if n == "width" else d, 3)
     seen = not (o.hide_viewport if o.ak_guide else o.hide_render)
-    return {"name": o.name, "hasParent": o.parent is not None, "parent": repr([p.name for p in multiparent.ups(o)]) if multiparent.on(o) else o.parent.name if o.parent else None, "active": seen, "enabled": seen,
+    return {"name": o.name, "hasParent": o.parent is not None, "parent": repr([p.name for p in parents_lus.ups(o)]) if parents_lus.on(o) else o.parent.name if o.parent else None, "active": seen, "enabled": seen,
             "hasVideo": o.type != "SPEAKER", "hasAudio": o.type == "SPEAKER", "sampleImageOk": False}.get(n)
-
-
-def rect(o):
-    """Cadre du calque autour de son point d'ancrage : gauche, haut, largeur, hauteur, en pixels"""
-    if o.type in {"EMPTY", "CAMERA", "LIGHT"} and "ak_ctl" not in o:
-        return 0.0, 0.0, 100.0, 100.0
-    B = units.box(o)
-    x, y = [b.x for b in B], [b.y for b in B]
-    return min(x) * PX, -max(y) * PX, (max(x) - min(x)) * PX, (max(y) - min(y)) * PX
 
 
 def _scene(name):
@@ -290,21 +181,15 @@ def _comp(name, n):
             "numLayers": len(_order()), "pixelAspect": 1, "displayStartTime": s.ak_tc_start / fps, "camera": s.camera.name if s.camera else None}.get(n)
 
 
-def marks(_o):
-    s = bpy.context.scene
-    fps = s.render.fps / s.render.fps_base
-    return [((m.frame - s.frame_start) / fps, m.name, 0) for m in sorted(s.timeline_markers, key=lambda m: m.frame)]
-
-
 def matrix(o, f, depth=0):
     """Matrice du calque dans la compo à l'image f, expressions et parents compris"""
-    if multiparent.MARK in o:                           # le support d'un calque à plusieurs parents
-        return multiparent.at(o, f, depth)
+    if parents_lus.MARK in o:                           # le support d'un calque à plusieurs parents
+        return parents_matrices.at(o, f, depth)
     lo, ro, sc = (post(o, p, f) for p in ("location", ROT, "scale"))
     m = Matrix.LocRotScale(Vector(lo), Euler(ro, o.rotation_mode if len(o.rotation_mode) == 3 else "XYZ"), Vector(sc))
     if o.parent and depth < 30:
         m = matrix(o.parent, f, depth + 1) @ o.matrix_parent_inverse @ m
-        m = multiparent.turn(o, m, f, depth)
+        m = parents_matrices.turn(o, m, f, depth)
     if "AK Suivre" in o.constraints and depth < 30:     # calque attaché à un tracé
         from . import follow
         k = follow.at(o, f)
@@ -316,7 +201,7 @@ def matrix(o, f, depth=0):
                 w = m.col[c].xyz
                 m.col[c].xyz = w * (abs(v) / max(w.length, 1e-9))
             m.translation.z = z
-    return m @ anchor.offset(o, post(o, anchor.PATH, f)) if anchor.on(o) else m
+    return m @ ancre.offset(o, post(o, ancre.PATH, f)) if ancre.on(o) else m
 
 
 # ---------------------------------------------------------------- réponses au moteur
@@ -332,11 +217,11 @@ def _spot(key):
 
 def _read(o, key, f, own):
     p, i = _spot(key)
-    if p == anchor.PATH and not anchor.on(o):           # sans chronomètre, l'ancrage est l'origine des autres mesures (toComp, sourceRectAtTime)
+    if p == ancre.PATH and not ancre.on(o):           # sans chronomètre, l'ancrage est l'origine des autres mesures (toComp, sourceRectAtTime)
         return [0.0, 0.0]
     v = (raw if own else post)(o, p, f)
     if i is not None and p in {"location", ROT}:
-        return units.to_ae(o, p, i, v[i])
+        return valeurs.to_ae(o, p, i, v[i])
     return out(o, p, v)
 
 
@@ -380,27 +265,27 @@ def _host(op, *a):
         return [_read(o, key, f0 + i, own) for i in range(n)]
     if op == "attr":
         _note("A", o.name, a[1])
-        if a[1] in {"parent", "hasParent"} and multiparent.on(o):      # plusieurs parents : celui qui compte le plus à cette image
-            for p in multiparent.paths(o):
+        if a[1] in {"parent", "hasParent"} and parents_lus.on(o):      # plusieurs parents : celui qui compte le plus à cette image
+            for p in parents_lus.paths(o):
                 _note("P", o.name, p, False)
-            q = multiparent.main(o, frame(a[2]))
+            q = parents_lus.main(o, frame(a[2]))
             return q is not None if a[1] == "hasParent" else q and q.name
         return attr(o, a[1])
     if op == "rect":
         _note("R", o.name)
         x, y, w, h = rect(o)
-        if anchor.on(o):
-            _note("P", o.name, anchor.PATH, False)
-            x, y = (v + a - b for v, a, b in zip((x, y), o[anchor.HOME], anchor.zero(o)))
+        if ancre.on(o):
+            _note("P", o.name, ancre.PATH, False)
+            x, y = (v + a - b for v, a, b in zip((x, y), o[ancre.HOME], ancre.zero(o)))
         return {"left": x, "top": y, "width": w, "height": h}
     if op == "mat":
-        for q in multiparent.line(o):
-            for p in ("location", ROT, "scale", anchor.PATH, *multiparent.paths(q)):
+        for q in parents_lus.line(o):
+            for p in ("location", ROT, "scale", ancre.PATH, *parents_lus.paths(q)):
                 _note("P", q.name, p, False)
         x, y = (v / 2 for v in pixels(s))
         k = Matrix(((PX, 0, 0, x), (0, -PX, 0, y), (0, 0, -PX, 0), (0, 0, 0, 1))) @ matrix(o, frame(a[1])) @ Matrix.Diagonal((1 / PX, -1 / PX, -1 / PX, 1))
-        if anchor.on(o):
-            k = k @ Matrix.Translation([a - b for a, b in zip(anchor.zero(o), o[anchor.HOME])])
+        if ancre.on(o):
+            k = k @ Matrix.Translation([a - b for a, b in zip(ancre.zero(o), o[ancre.HOME])])
         if a[2]:
             k = k.inverted_safe()
         return [list(r) for r in k[:3]]
@@ -418,10 +303,10 @@ def _host(op, *a):
 
 
 def _effect(o, n):
-    from . import fx
-    st = [q for q in fx.stack(o) if q[1] in fx.FX]
+    from . import fx_pile, fx_table
+    st = [q for q in fx_pile.stack(o) if q[1] in fx_table.FX]
     for k, (i, kind, active) in enumerate(st, 1):
-        names = fx.names(o, i, kind)
+        names = fx_pile.names(o, i, kind)
         if k == n or isinstance(n, str) and n.lower() in {x.lower() for x in names}:
             return {"name": names[0], "on": active, "params": settings(o, i, kind)}
     return None
@@ -429,11 +314,11 @@ def _effect(o, n):
 
 def settings(o, i, kind):
     """[[propriété, ses noms, 0 : valeur, 1 : calque, 2 : texte, 3 : donnée, 4 : plusieurs réglages en un tableau]] : ce qu'une expression voit d'un effet"""
-    from . import fx
-    out = [[fx.path(i, q[0]), [q[1], other(q[1]), q[0], *fx.WORDS.get((kind, q[0]), ())], {fx.L: 1, fx.S: 2, fx.J: 3}.get(q[2], 0)] for q in fx.FX[kind][3] if q[0] != "elements"]
-    if kind in fx.GROUP:
-        name, keys, *more = fx.GROUP[kind]
-        out.insert(0 if fx.prop(i, "groupe") in o else len(out), [[fx.path(i, k) for k in keys], [name, other(name), *more], 4])
+    from . import fx_pile, fx_table
+    out = [[fx_pile.path(i, q[0]), [q[1], other(q[1]), q[0], *fx_table.WORDS.get((kind, q[0]), ())], {fx_table.L: 1, fx_table.S: 2, fx_table.J: 3}.get(q[2], 0)] for q in fx_table.FX[kind][3] if q[0] != "elements"]
+    if kind in fx_table.GROUP:
+        name, keys, *more = fx_table.GROUP[kind]
+        out.insert(0 if fx_pile.prop(i, "groupe") in o else len(out), [[fx_pile.path(i, k) for k in keys], [name, other(name), *more], 4])
     return out
 
 
@@ -480,12 +365,6 @@ def engine():
     return _engine
 
 
-# ---------------------------------------------------------------- calcul
-def span(s=None):
-    s = s or bpy.context.scene
-    return s.frame_start, s.frame_end - s.frame_start + 2
-
-
 def ensure(o, p):
     """Calcule l'expression si ce n'est pas fait, ou si ce qu'elle lit a changé"""
     k = (o.name, p)
@@ -507,6 +386,7 @@ def bake(o, p):
     _open.append((*k, f0, n))
     S = shape(o, p)
     try:
+        engine().limit(min(6, 1.5 + n * .002))          # une longue compo sur un ordinateur lent : il lui faut plus de temps, ce n'est pas une boucle sans fin
         q = json.loads(engine().call("__bake", r["t"], o.name, "ROT" if p == ROT else "OPA" if p == OPA else "TEXT" if p == TEXT else p, "text" if p == TEXT else len(S) if S else 0, 0, 1 / fps, n, seed, 1 / fps))
     except js.Error as e:
         q = {"err": str(e), "line": e.line}
@@ -532,16 +412,16 @@ def bake(o, p):
             for a, v in zip(full, rows):
                 b = list(a)
                 for j, i in enumerate(C):
-                    b[i] = units.from_ae(o, p, i, v[j] if S else v)
+                    b[i] = valeurs.from_ae(o, p, i, v[j] if S else v)
                 done.append(b)
             _res[k] = f0, done
-        elif p == anchor.PATH:
-            z, full = anchor.zero(o), [raw(o, p, f0 + i) for i in range(n)]
+        elif p == ancre.PATH:
+            z, full = ancre.zero(o), [raw(o, p, f0 + i) for i in range(n)]
             _res[k] = f0, [[v[S.index(i)] + z[i] if i in S else a[i] for i in range(3)] for a, v in zip(full, rows)]
         else:
-            from . import fx
-            q = fx.spec(o, p)
-            _res[k] = f0, [fx.cast(q[2], v, o, q[0]) for v in rows] if q and q[2][2] == fx.I else rows
+            from . import fx_pile, fx_table
+            q = fx_pile.spec(o, p)
+            _res[k] = f0, [fx_pile.cast(q[2], v, o, q[0]) for v in rows] if q and q[2][2] == fx_table.I else rows
     if p == TEXT or old != (r.get("err"), r.get("line")):
         R = recs(o)
         R[p] = r
@@ -552,166 +432,15 @@ def bake(o, p):
     _sig[k] = [_dep_sig(d) for d in _deps[k]]
 
 
-def french(e):
-    """Messages du moteur, dits simplement"""
-    m = re.search(r"Can't find variable: (\S+)", e)
-    if m:
-        return f"« {m[1]} » n'existe pas"
-    if "is not a function" in e:
-        return f"ce n'est pas une fonction : {e.split(' is not a function')[0].split('. (')[0].split(' ')[-1]}"
-    if "is not an object" in e:
-        return "ce calque ou cette propriété n'a pas ça : " + (re.search(r"evaluating '([^']*)'", e) or ["", e])[1]
-    for a, b in (("Unexpected token", "écriture inattendue ici"), ("Unterminated string constant", "guillemet jamais refermé"), ("Error: ", "")):
-        if e.startswith(a):
-            return b + e[len(a):] if not b or "Error" in a else b
-    return e
-
-
-def write(o, p, r):
-    """Pose le résultat dans les pilotes"""
-    k = (o.name, p)
-    good = r["on"] and not r.get("err") and k in _res
-    if p == TEXT:
-        from . import source_text
-        source_text.apply(o)
-        return
-    if not good:
-        undrive(o, p)
-        return
-    f0, rows = _res[k]
-    S = shape(o, p)
-    if p == "location":
-        fcs = {c.array_index: c for c in T().curves_for(o, p)}
-        for i in (0, 1, 2):
-            if i not in S:
-                continue
-            still = o.location[i]
-            _curve(o, "delta_location", i, f0, [v[i] - (fcs[i].evaluate(f0 + n) if i in fcs else still) for n, v in enumerate(rows)])
-        return
-    for i in ([2] if p == ROT else S or [None]):
-        _curve(o, p, i, f0, [v if i is None else v[i] for v in rows])
-
-
-def _curve(o, p, i, f0, Y):
-    """Pilote natif « frame » qui porte une valeur par image"""
-    import numpy as np
-    ad = o.animation_data
-    d = next((d for d in ad.drivers if d.data_path == p and (i is None or d.array_index == i)), None) if ad else None
-    if d is not None and (d.driver.expression != "frame" or any(v.name != "frame" for v in d.driver.variables)):
-        o.driver_remove(p) if i is None else o.driver_remove(p, i)
-        d = None
-    Y = np.asarray(Y, np.float32)
-    X = np.arange(f0, f0 + len(Y), dtype=np.float32)
-    if not len(Y) or np.ptp(Y) < 1e-7:
-        X, Y = X[:1], Y[:1]
-    co = np.stack((X, Y), 1).ravel()
-    if d is None:
-        d = o.driver_add(p) if i is None else o.driver_add(p, i)
-        d.driver.type, d.driver.expression, d.extrapolation = "SCRIPTED", "frame", "CONSTANT"
-        for m in list(d.modifiers):
-            d.modifiers.remove(m)
-    P = d.keyframe_points
-    if len(P) == len(X):
-        was = np.empty(len(co), np.float32)
-        P.foreach_get("co", was)
-        if np.array_equal(was, co):
-            return
-    else:
-        P.clear()
-        P.add(len(X))
-    P.foreach_set("co", co)
-    P.foreach_set("interpolation", [1] * len(X))
-    d.update()
-    o.update_tag()
-
-
-def undrive(o, p):
-    q = "delta_location" if p == "location" else p
-    ad = o.animation_data
-    if ad and any(d.data_path == q and d.driver.expression == "frame" for d in ad.drivers):
-        if p != "location":
-            o.driver_remove(q)
-        else:
-            from . import traj
-            for i in [d.array_index for d in ad.drivers if d.data_path == q and d.driver.expression == "frame"]:      # le rang du calque a son propre pilote (index.py)
-                o.driver_remove(q, i)
-            o.delta_location[0] = o.delta_location[1] = 0
-            if units.is_3d(o):
-                o.delta_location[2] = 0
-            if traj.on(o):
-                traj.settle(o, True)
-        if p != "location":
-            _put(o, p, base(o, p))
-        o.update_tag()
-
-
-def _put(o, p, v):
-    if p == OPA:
-        o["ak_opacite"] = float(v)
-    elif p.startswith('["'):
-        o[p[2:-2]] = math.floor(v + .5) if type(o.get(p[2:-2])) is int else v
-    else:
-        setattr(o, p, v)
-
-
 def ref(o, p, i=None):
     """La même propriété, écrite comme dans After"""
-    from . import fx
-    s = fx.spec(o, p)
+    from . import fx_pile
+    s = fx_pile.spec(o, p)
     if s:
-        t = f'effect("{fx.title(o, s[0], s[1])}")("{s[2][1]}")'
+        t = f'effect("{fx_pile.title(o, s[0], s[1])}")("{s[2][1]}")'
     else:
-        t = {"location": "transform.position", "scale": "transform.scale", ROT: "transform.rotation", OPA: "transform.opacity", TEXT: "text.sourceText", anchor.PATH: "transform.anchorPoint"}.get(p)
-    return t and f'thisComp.layer("{o.name}").{t}' + (f"[{i}]" if i is not None and p in {"location", "scale", anchor.PATH} else "")
-
-
-# ---------------------------------------------------------------- commandes
-def put(o, p, text, hold=False):
-    """Écrit l'expression. Rend le message d'erreur, ou rien. hold : on est en train de taper, une faute ne fait pas sauter l'image"""
-    from . import links
-    if not js.available():
-        return "Le moteur JavaScript manque à cette installation : seules les expressions simples marchent"
-    text = re.sub(r"\bvaleur\b", "value", text)
-    R = recs(o)
-    if p not in R:
-        links.remove(o, p)
-        if p == OPA:
-            T().prepare_opacity(o)
-        if p == TEXT:
-            o["ak_texte"] = o.get("ak_texte", 0.0)
-        if p == anchor.PATH:
-            anchor.ensure(o)
-        R[p] = {"seed": random.randrange(9973), "base": None if p == "location" else base(o, p)}
-    R[p] |= {"t": text, "on": True}
-    R[p].pop("err", None)
-    _save(o, R)
-    _memo.clear()
-    if hold:
-        _held.add((o.name, p))
-    else:
-        _held.discard((o.name, p))
-        _res.pop((o.name, p), None)
-    _sig.pop((o.name, p), None)
-    bake(o, p)
-    o.update_tag()
-    r = rec(o, p)
-    return (f"Ligne {r['line']} : " if r.get("line") else "") + r["err"] if r.get("err") else None
-
-
-def restore(o, p, r):
-    """Rend l'expression telle qu'elle était, ou l'enlève (r vide)"""
-    _held.discard((o.name, p))
-    if not r:
-        remove(o, p)
-        return
-    R = recs(o)
-    R[p] = r
-    _save(o, R)
-    _memo.clear()
-    for D in (_res, _sig):
-        D.pop((o.name, p), None)
-    bake(o, p) if r["on"] else write(o, p, r)
-    o.update_tag()
+        t = {"location": "transform.position", "scale": "transform.scale", ROT: "transform.rotation", OPA: "transform.opacity", TEXT: "text.sourceText", ancre.PATH: "transform.anchorPoint"}.get(p)
+    return t and f'thisComp.layer("{o.name}").{t}' + (f"[{i}]" if i is not None and p in {"location", "scale", ancre.PATH} else "")
 
 
 def remove(o, p):
@@ -732,61 +461,6 @@ def remove(o, p):
         from . import source_text
         source_text.apply(o)
     o.update_tag()
-
-
-def switch(o, p, yes=None):
-    """L'interrupteur « = » : éteinte, l'expression reste écrite mais ne commande plus"""
-    R = recs(o)
-    R[p]["on"] = not R[p]["on"] if yes is None else yes
-    R[p].pop("err", None)
-    _save(o, R)
-    _memo.clear()
-    if R[p]["on"]:
-        _res.pop((o.name, p), None)
-        bake(o, p)
-    else:
-        write(o, p, R[p])
-    o.update_tag()
-
-
-def freeze(o, p):
-    """Convertir l'expression en images clés : une clé par image, là où la valeur change"""
-    ensure(o, p)
-    k = (o.name, p)
-    if k not in _res or p == TEXT:
-        return 0
-    f0, rows = _res[k]
-    s = bpy.context.scene
-    rows = [list(v) if isinstance(v, list) else v for v in rows[:s.frame_end - s.frame_start + 1]]
-    for fc in list(T().curves_for(o, p)):
-        T().drop_curve(o, fc) if hasattr(T(), "drop_curve") else _drop(o, fc)
-    remove(o, p)
-    if p == "location":
-        from . import traj
-        traj.forget(o)
-    S = [2] if p == ROT else [0, 1, 2] if p in {"location", "scale"} else S_all(o, p)
-    for i in S:
-        Y = [v if i is None else v[i] for v in rows]
-        o.keyframe_insert(p, index=-1 if i is None else i, frame=f0)
-        fc = next(c for c in T().curves_for(o, p) if i is None or c.array_index == i)
-        P = fc.keyframe_points
-        P.clear()
-        P.add(len(Y))
-        P.foreach_set("co", [w for n, y in enumerate(Y) for w in (f0 + n, y)])
-        P.foreach_set("interpolation", [1] * len(Y))
-        fc.update()
-    o.update_tag()
-    return len(rows)
-
-
-def S_all(o, p):
-    v = o.path_resolve(p)
-    return list(range(len(v))) if hasattr(v, "__len__") else [None]
-
-
-def _drop(o, fc):
-    from .mouse import _drop as drop
-    drop(o, fc.data_path)
 
 
 def nudge(o, p, i, new):
@@ -836,8 +510,8 @@ def _watch(scene, *_a):
 
 @bpy.app.handlers.persistent
 def _loaded(*_a):
-    from . import fx
-    fx.bad.clear()
+    from . import fx_table
+    fx_table.bad.clear()
     for D in (_deps, _sig, _res, _off, _memo, _held):
         D.clear()
 
@@ -859,3 +533,6 @@ def unregister():
     if _engine:
         _engine.close()
         _engine = None
+
+
+expr_notes._E[:] = [sys.modules[__name__]]

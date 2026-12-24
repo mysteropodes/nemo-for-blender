@@ -2,109 +2,11 @@
 quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from .blending import image_node
-from . import folder_time, precomp, sound
-from .units import T
-
-PATH = '["ak_remap"]'
-ZERO = 10000                                            # Blender borne le compteur d'images : on part de loin, tout se règle ensuite par le décalage
-
-
-def source(o):
-    """Le calque qui porte la vidéo : lui-même, ou l'image cachée derrière son masque"""
-    if not o or not hasattr(o, "material_slots"):
-        return None
-    for s in o.material_slots:
-        nt = s.material and s.material.node_tree
-        n = nt.nodes.get("AK_cache_coord") if nt else None
-        if n:
-            return n.object if n.object and n.object != o else None
-    n = image_node(o)
-    return o if n and n.image and n.image.source in {"MOVIE", "SEQUENCE"} else None
-
-
-def _clip_fps(img):
-    try:
-        c = bpy.data.movieclips.load(bpy.path.abspath(img.filepath))
-        v = c.fps
-        bpy.data.movieclips.remove(c)
-        return v
-    except (RuntimeError, AttributeError):
-        return 0
-
-
-def adopt(o, scene):
-    """Note d'où part la vidéo, sa cadence et sa longueur"""
-    if "ak_start" in o:
-        return
-    u, img = image_node(o).image_user, image_node(o).image
-    own = scene.render.fps / scene.render.fps_base
-    o["ak_start"], o["ak_first"] = float(u.frame_start), int(u.frame_offset) + 1
-    o["ak_n"] = max(1, img.frame_duration if img.source == "MOVIE" else u.frame_duration)
-    o["ak_fps"] = float((_clip_fps(img) if img.source == "MOVIE" else 0) or own)
-    o["ak_stretch"] = 100.0
-
-
-def wire(scene, src, node):
-    """Le numéro de l'image lue dépend du temps, du départ du calque et des réglages"""
-    u = node.image_user
-    u.driver_remove("frame_offset")
-    u.frame_start, u.frame_duration, u.use_cyclic, u.use_auto_refresh = -ZERO, 10 ** 6, False, True
-    d = u.driver_add("frame_offset").driver
-    d.type = "SCRIPTED"
-
-    def var(name, ident, path, kind="OBJECT"):
-        v = d.variables.new()
-        v.name, v.targets[0].id_type = name, kind
-        v.targets[0].id, v.targets[0].data_path = ident, path
-    var("n", src, '["ak_n"]')
-    var("a", src, '["ak_first"]')
-    var("s", src, '["ak_fps"]')
-    if "ak_remap" in src:
-        var("r", src, PATH)
-        at = "r*s"
-    else:
-        var("z", src, '["ak_start"]')
-        var("e", src, '["ak_stretch"]')
-        var("f", scene, "render.fps", "SCENE")
-        var("b", scene, "render.fps_base", "SCENE")
-        at = "(frame-z)*s*b/f*100/max(e,1)"
-        k = folder_time.sources(scene).get(src) if folder_time.used(scene) else None
-        if k is not None:                               # vidéo d'un dossier remappé : elle suit le temps du dossier
-            var("i", k, f'["{folder_time.NOW}"]')
-            at = at.replace("frame", "i")
-    if "ak_pas" in src:                                 # postérisation temporelle : le temps avance par paliers
-        var("q", src, '["ak_pas"]')
-        now_ = "i" if "(i-z)" in at else "frame"
-        at = at.replace(f"({now_}-z)", f"(floor(({now_}-{scene.frame_start})/max(q,1)+.001)*max(q,1)+{scene.frame_start}-z)")
-    d.expression = f"a+min(max(floor({at}+.001),0),n-1)-frame-{ZERO + 1}"
-
-
-def own(o):
-    """Un calque dupliqué ou scindé partage la vidéo de l'autre ; pour lire un autre moment, il lui faut la sienne"""
-    for s in o.material_slots:
-        if s.material and s.material.node_tree and any(n.type == "TEX_IMAGE" and n.image and not n.name.startswith("AK_cache") for n in s.material.node_tree.nodes):
-            if s.material.users > 1:
-                s.material = s.material.copy()
-            n = next(n for n in s.material.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and not n.name.startswith("AK_cache"))
-            if any(m != s.material and m.node_tree and any(x.type == "TEX_IMAGE" and x.image == n.image and not x.name.startswith("AK_cache") for x in m.node_tree.nodes) for m in bpy.data.materials if m.users):
-                n.image = n.image.copy()
-            return
-
-
-def bind(o, scene=None):
-    """Branche la vidéo du calque, et ses copies dans les masques"""
-    scene = scene or bpy.context.scene
-    adopt(o, scene)
-    o.update_tag()                                      # un calque caché derrière son masque ne serait pas relu
-    own(o)
-    wire(scene, o, image_node(o))
-    for m in bpy.data.materials:
-        nt = m.node_tree
-        c, t = (nt.nodes.get("AK_cache_coord"), nt.nodes.get("AK_cache_image")) if nt else (None, None)
-        if c and t and c.object == o:
-            t.image = image_node(o).image
-            wire(scene, o, t)
+from . import dossier, folder_time, sound, temps_lecture
+from .fx_noeuds import image_node
+from .reperes import T
+from .temps_video import PATH, adopt, now, source
+from .video_branche import bind
 
 
 def length(o, scene):
@@ -143,16 +45,6 @@ def fit(o, scene):
         t.set_span(o, a, a + length(o, scene) - 1)
 
 
-def now(o, scene, f=None):
-    """Temps lu dans la vidéo à l'image f, en secondes"""
-    f = folder_time.clock(scene, scene.frame_current)(o) if f is None else f
-    if "ak_remap" in o:
-        fc = next(iter(T().curves_for(o, PATH)), None) if T() else None
-        return fc.evaluate(f) if fc else o["ak_remap"]
-    v = (f - o["ak_start"]) * scene.render.fps_base / scene.render.fps * 100 / max(1, o.get("ak_stretch", 100))
-    return max(0.0, min(v, o["ak_n"] / o["ak_fps"]))
-
-
 def on(o, scene, keys=None):
     """Allume le remappage. Sans clés données : une au début, une à la fin, comme After"""
     if keys is None:
@@ -171,7 +63,7 @@ def on(o, scene, keys=None):
 
 
 def off(o, scene):
-    from .mouse import _drop
+    from .courbes import _drop
     if T().curves_for(o, PATH):
         _drop(o, PATH)
     if "ak_remap" in o:
@@ -209,7 +101,7 @@ def scale(fcs, a, k):
 
 def quiet(op, scene, objs):
     """Prévient quand un son se tait : Blender ne sait pas le ralentir ni le retourner ici"""
-    inn = {x for o in objs for c in [precomp.folder(o, scene)] if c for x in c.all_objects}
+    inn = {x for o in objs for c in [dossier.folder(o, scene)] if c for x in c.all_objects}
     if sound.hushed(scene, {*objs, *inn}):
         op.report({"INFO"}, "Le son est coupé là où la vitesse n'est plus normale")
 
@@ -223,7 +115,7 @@ def stretch(context, objs, k):
     """Étire les calques, leurs clés et leur vidéo ; k = 2 : deux fois plus long → ce qui a été étiré"""
     t, sc = T(), context.scene
     for o in objs:
-        if precomp.folder(o, sc) and "ak_remap" not in o:
+        if dossier.folder(o, sc) and "ak_remap" not in o:
             folder_time.on(o, sc)
     todo = spans(objs, sc)
     old = {o: t.span_of(o, sc) for o in todo}
@@ -237,7 +129,7 @@ def stretch(context, objs, k):
             o["ak_start"] = z + (o["ak_start"] - z) * k
         else:
             o["ak_etire"] = float(o.get("ak_etire", 100)) * k      # total affiché dans la colonne Étirement
-        whole = precomp.is_ctl(o)
+        whole = dossier.is_ctl(o)
         scale([c for c in t.curves_for(o) if not (whole and c.data_path == PATH)], z, k)
         if whole:
             folder_time.stretch(o, z, k)
@@ -274,7 +166,7 @@ class AK_OT_time(bpy.types.Operator):
     def execute(self, context):
         t, sc = T(), context.scene
         L = [o for o in context.selected_objects if not o.hide_select]
-        homes = [k for k in L if precomp.folder(k, sc)]   # un dossier se remappe en entier, sans toucher à ce qu'il contient
+        homes = [k for k in L if dossier.folder(k, sc)]   # un dossier se remappe en entier, sans toucher à ce qu'il contient
         films = list(dict.fromkeys(s for s in map(source, L) if s))
         for o in films:
             adopt(o, sc)
@@ -295,7 +187,7 @@ class AK_OT_time(bpy.types.Operator):
                     off(o, sc)
                 on(o, sc, [(sc.frame_current, v)])
             for k in homes:
-                f = folder_time.clock(sc, sc.frame_current)(k)
+                f = temps_lecture.clock(sc, sc.frame_current)(k)
                 folder_time.freeze(k, sc, f)
         else:
             for o in dict.fromkeys(L + films):

@@ -5,11 +5,11 @@ import numpy as np
 from bpy.props import IntProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_location_3d
 from mathutils import Matrix, Vector
-from . import anchor, cage, canvas, multiparent, pivot, precomp, rulers, units
+from . import anchor, anchor_vue, ancre, cadres, cage, canvas, parents_lus, pivot_place, reperes, rulers
+from .comp import frame
 from .gfx import Pen
+from .reperes import T
 from .rulers import rgb
-from .units import T, in_comp
-from .viewer import frame
 
 NEAR = 8                                                # portée, en pixels d'écran
 live = []                                               # traits à montrer : (x0, y0, x1, y1)
@@ -47,13 +47,13 @@ def corners(o):
     """Les quatre coins du calque avant ses effets"""
     if o.type in {"EMPTY", "LIGHT", "SPEAKER", "CAMERA"} and "ak_ctl" not in o:
         return [Vector()]
-    x, y = pivot._bare(o)
+    x, y = pivot_place._bare(o)
     return [Vector((a, b, 0)) for a in (min(x), max(x)) for b in (min(y), max(y))]
 
 
 def _family(o, L):
     """Lui-même, ou un parent qui l'emmène"""
-    return any(q in L for q in multiparent.line(o, True))
+    return any(q in L for q in parents_lus.line(o, True))
 
 
 def targets(context, movers, own=False):
@@ -65,7 +65,7 @@ def targets(context, movers, own=False):
     for o in listed:
         if "ak_adjust" in o or o in held or not own and _family(o, movers) or own and o not in movers and _family(o, movers) and any("ak_ctl" in m for m in movers):
             continue
-        x, y = _screen(context, o.matrix_world, [*corners(o), *([] if own and o in movers else [anchor.point(o)])])
+        x, y = _screen(context, o.matrix_world, [*corners(o), *([] if own and o in movers else [ancre.point(o)])])
         b, c = (x[:-1], y[:-1]) if len(x) > 4 else (x, y)
         x0, x1, y0, y1 = b.min(), b.max(), c.min(), c.max()
         X += [(v, y0, y1) for v in (x0, (x0 + x1) / 2, x1)]
@@ -95,7 +95,7 @@ def targets(context, movers, own=False):
 
 
 def _up(o):
-    yield from multiparent.line(o)[1:]
+    yield from parents_lus.line(o)[1:]
 
 
 def find(V, t, gain=1.0):
@@ -126,7 +126,7 @@ def lines(VX, VY, t, box):
 # ---------------------------------------------------------------- gestes
 def tops(L):
     """Un enfant dont le parent bouge déjà le suit"""
-    return [o for o in L if not any(q in L for q in multiparent.line(o, True)[1:])]
+    return [o for o in L if not any(q in L for q in parents_lus.line(o, True)[1:])]
 
 
 def _lin(o):
@@ -220,10 +220,10 @@ class AK_OT_move(_Drag, bpy.types.Operator):
         x, y = (np.concatenate([p[i] for p in P]) for i in (0, 1))
         self.X, self.Y = (np.array([v.min(), (v.min() + v.max()) / 2, v.max()]) for v in (x, y))
         act = context.object if context.object in L else L[0]
-        a = _screen(context, act.matrix_world, [anchor.point(act)])
+        a = _screen(context, act.matrix_world, [ancre.point(act)])
         if len(L) == 1:
             self.X, self.Y = np.append(self.X, a[0]), np.append(self.Y, a[1])
-        return self.begin(context, event, anchor.world(act))
+        return self.begin(context, event, ancre.world(act))
 
     def aims(self, context):
         return targets(context, [bpy.data.objects[n] for n, *_q in self.L])
@@ -254,14 +254,14 @@ class AK_OT_grow(_Drag, bpy.types.Operator):
         L = mine or cage.others(context)
         if not L:
             return {"CANCELLED"}
-        at, (u, v) = cage.rect(L, units.box if mine else cage.plain), cage.PARTS[self.part]
+        at, (u, v) = cage.rect(L, cadres.box if mine else cage.plain), cage.PARTS[self.part]
         self.u, self.v, h, c = u, v, at(u, v), at(-u, -v)
         self.one = len(L) == 1
         self.inv = L[0].matrix_world.inverted_safe() if self.one else Matrix.Identity(4)
         self.h, self.c = self.inv @ h, self.inv @ c     # dans le repère du cadre
         self.L = []
         for o in L if self.one else tops(S):
-            self.L.append((o.name, o.location.copy(), o.scale.copy(), o.matrix_basis.to_3x3(), o.matrix_world.copy(), _lin(o).inverted_safe(), anchor.point(o)))
+            self.L.append((o.name, o.location.copy(), o.scale.copy(), o.matrix_basis.to_3x3(), o.matrix_world.copy(), _lin(o).inverted_safe(), ancre.point(o)))
         r = self.begin(context, event, h)
         q = _flat(context, location_3d_to_region_2d(context.region, context.region_data, c))
         self.way = (self.p0 - q).normalized() if q and (self.p0 - q).length > 1e-3 else Vector((1, 0))
@@ -332,24 +332,26 @@ class AK_OT_anchor_drag(_Drag, bpy.types.Operator):
     grip = False
 
     def invoke(self, context, event):
-        from .mouse import comp_view
-        from .tools import focus, on_plane, under
+        from .reperes import comp_view
+        from .tools import under
+        from .vue_prise import on_plane
+        from .outil_actif import focus
         if not comp_view(context):
             return {"PASS_THROUGH"}
-        L, m = anchor.marks(context), Vector((event.mouse_region_x, event.mouse_region_y))
-        far = lambda o: (q - m).length if (q := location_3d_to_region_2d(context.region, context.region_data, anchor.world(o))) else 1e9
+        L, m = anchor_vue.marks(context), Vector((event.mouse_region_x, event.mouse_region_y))
+        far = lambda o: (q - m).length if (q := location_3d_to_region_2d(context.region, context.region_data, ancre.world(o))) else 1e9
         if not L or min(map(far, L)) > ui(14):          # clic à côté de la cible : sur un autre calque, il devient le calque choisi
             o = under(context, on_plane(context, m.x, m.y))
             if o and o not in L:
                 focus(context, o)
-                L = anchor.marks(context)
+                L = anchor_vue.marks(context)
         if not L:
             return {"CANCELLED"}
-        self.L = [(o.name, o.matrix_world.inverted_safe(), anchor.world(o)) for o in L]
+        self.L = [(o.name, o.matrix_world.inverted_safe(), ancre.world(o)) for o in L]
         a = min(L, key=far)
-        self.X, self.Y = _screen(context, a.matrix_world, [anchor.point(a)])
-        mark[:] = [anchor.world(o) for o in L]
-        return self.begin(context, event, anchor.world(a))
+        self.X, self.Y = _screen(context, a.matrix_world, [ancre.point(a)])
+        mark[:] = [ancre.world(o) for o in L]
+        return self.begin(context, event, ancre.world(a))
 
     def aims(self, context):
         return targets(context, [bpy.data.objects[n] for n, *_q in self.L], True)
@@ -378,7 +380,7 @@ class AK_OT_snap(bpy.types.Operator):
     def execute(self, context):
         p = prefs()
         p.snapping = not p.snapping
-        for a in context.screen.areas if context.screen else ():
+        for a in reperes.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 

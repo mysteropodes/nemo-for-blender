@@ -3,7 +3,7 @@ import os
 import shutil
 import bpy
 from bpy.app.handlers import persistent
-from . import units
+from . import rangement, reperes
 
 OLD, NEW = "After Kit", "Nemo Kit"
 
@@ -20,16 +20,16 @@ def projects(*_a):
 def spaces(*_a):
     """L'espace « After » du kit s'appelle « Motion » depuis la 0.6 : celui d'un ancien projet, ou du fichier de démarrage, prend ce nom"""
     L = bpy.data.workspaces
-    w = L.get(units.OLD_SPACE)
-    if w and units.SPACE not in L and units.ours(w):
-        w.name = units.SPACE
-    w = L.get(units.SPACE)
-    if w and not w.get("ak_espace") and units.ours(w):
+    w = L.get(reperes.OLD_SPACE)
+    if w and reperes.SPACE not in L and reperes.ours(w):
+        w.name = reperes.SPACE
+    w = L.get(reperes.SPACE)
+    if w and not w.get("ak_espace") and reperes.ours(w):
         w["ak_espace"] = True
 
 
 def _files():
-    new = bpy.utils.extension_path_user(__package__, create=True)
+    new = rangement.dossier()
     old = os.path.join(os.path.dirname(new), "after_kit")
     if os.path.isdir(old) and not os.listdir(new):
         shutil.copytree(old, new, dirs_exist_ok=True)
@@ -45,7 +45,7 @@ def _files():
 
 def _font():
     """La police de l'interface était dans le dossier de l'ancienne extension"""
-    from .theme import FONT
+    from .style import FONT
     v = bpy.context.preferences.view
     if v.font_path_ui != FONT and v.font_path_ui.endswith(os.path.join("fonts", "Manrope-Regular.ttf")):
         v.font_path_ui = FONT

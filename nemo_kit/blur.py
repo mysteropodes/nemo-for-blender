@@ -4,8 +4,8 @@ il ne bouge plus pendant l'ouverture de l'obturateur. Ils restent éteints penda
 import math
 import bpy
 from bpy.props import BoolProperty, FloatProperty
-from . import multiparent
-from .units import T, in_comp
+from . import parents_lus
+from .reperes import T, in_comp
 
 NET, STEPS = "AK net", 16
 GP = "Dessin entier"                                    # sans « AK » : fx_geo refait tous ceux qui commencent ainsi
@@ -28,7 +28,7 @@ def frozen(s):
     for o in s.objects:
         if o.ak_flou:
             cams = True
-            free.update(q.name for q in multiparent.line(o))
+            free.update(q.name for q in parents_lus.line(o))
     return [o for o in s.objects if o.name not in free and not (cams and o.type == "CAMERA")]
 
 
@@ -47,12 +47,12 @@ def _pair(c, on):
 
 
 def settle(s):
-    from . import fx_time
+    from . import courbes
     r = s.render
     if not r.use_motion_blur:
         if s.get("ak_net"):
             for o in s.objects:
-                for c in fx_time.lanes(o):
+                for c in courbes.lanes(o):
                     _pair(c, False)
             del s["ak_net"]
         return
@@ -62,15 +62,15 @@ def settle(s):
     s["ak_net"] = 1
     hold = {o.name for o in frozen(s)}
     for o in s.objects:
-        for c in fx_time.lanes(o):
+        for c in courbes.lanes(o):
             _pair(c, o.name in hold or c.data_path == '["ak_texte_n"]')          # le numéro d'un texte ne vaut rien entre deux images, même flou
 
 
 def _drawing(o, on):
     """Un dessin ne change qu'à l'image entière : sans quoi l'image de la clé montre l'ancien et le nouveau à moitié"""
-    from . import folder_time, fx_turn
+    from . import fx_turn, temps_lecture
     m = o.modifiers.get(GP)
-    on = on and folder_time.GP not in o.modifiers and fx_turn.NAME not in o.modifiers and not o.library and any(len(l.frames) > 1 for l in o.data.layers)
+    on = on and temps_lecture.GP not in o.modifiers and fx_turn.NAME not in o.modifiers and not o.library and any(len(l.frames) > 1 for l in o.data.layers)
     if on and m is None:
         m = o.modifiers.new(GP, "GREASE_PENCIL_TIME")
         m.mode, m.show_expanded = "FIX", False
@@ -84,13 +84,13 @@ def _drawing(o, on):
 
 def arm(s, on):
     """Juste avant et juste après le rendu ou l'enregistrement"""
-    from . import fx_time
+    from . import courbes
     for o in s.objects:
         if o.type == "GREASEPENCIL":
             _drawing(o, on and s.render.use_motion_blur)
     if s.get("ak_net"):
         for o in s.objects:
-            for c in fx_time.lanes(o):
+            for c in courbes.lanes(o):
                 for m in c.modifiers:
                     if m.name.startswith(NET) and m.mute == on:
                         m.mute = not on

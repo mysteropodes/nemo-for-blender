@@ -2,9 +2,10 @@
 Sans cette conversion, Blender dessine les traits par-dessus tout le reste, sans tenir compte de l'ordre des calques."""
 import bpy
 from . import fx_geo
-from .layers import add_layer, flat_material
+from .aplats import flat_material
+from .empile import add_layer
 from .net import Net
-from .units import T
+from .reperes import T
 
 MOD, GROUP = "Encre", "Encre étagée"                    # le modificateur, et son groupe : le renommer refait l'affichage des vieux dessins
 LINE, FILL = 0, 1                                       # matières : trait, aplat
@@ -146,6 +147,18 @@ def fresh(o):
             if it.in_out == "INPUT" and it.name == "Matière":
                 getattr(md.properties.inputs, it.identifier).value = m
     gradient(m)
+
+
+def own(o):
+    """L'encre d'un dessin posé dans une autre compo se sert de la matière de cette copie : c'est elle qui est rognée au cadre"""
+    md = o.modifiers.get(MOD) if o.type == "GREASEPENCIL" else None
+    if md is None or md.node_group is None or len(o.material_slots) <= LINE or o.material_slots[LINE].link != "OBJECT":
+        return
+    for it in md.node_group.interface.items_tree:
+        if it.in_out == "INPUT" and it.name == "Matière":
+            s = getattr(md.properties.inputs, it.identifier)
+            if s.value != o.material_slots[LINE].material:
+                s.value = o.material_slots[LINE].material
 
 
 def new_layer(context, name="Peinture"):

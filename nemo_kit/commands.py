@@ -1,19 +1,15 @@
 """Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume."""
 import json
 import bpy
-from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
-from . import anchor, curves, fx, multiparent, remap
+from bpy.props import BoolProperty, FloatProperty, StringProperty
+from . import curves, fx_pile, parents_passages, temps_video, video_branche
 from .fx import rebuild
-from .layers import add_layer, flat_material
-from .mouse import comp_view, in_timeline
-from .units import T, in_comp
+from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
 
 def timeline_area(context):
-    for a in context.window.screen.areas:
-        if a.type == "DOPESHEET_EDITOR" and a.spaces.active.mode != "TIMELINE":
-            return a
-    return None
+    """De quoi agir dans la timeline, même détachée, ou None"""
+    return voisine(context, "DOPESHEET_EDITOR", lambda a: a.spaces.active.mode != "TIMELINE")
 
 
 DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
@@ -27,10 +23,11 @@ class AK_OT_key(bpy.types.Operator):
     op: StringProperty()
     args: StringProperty(default="{}")
     tl: BoolProperty(description="À exécuter dans la timeline")
-    menu: BoolProperty(default=False, options={"SKIP_SAVE"})
 
     def invoke(self, context, event):
-        if not (self.menu and in_comp(context.scene)) and not comp_view(context):
+        # venue d'un menu, la commande vaut partout ; venue d'une touche, dans la compo seulement. Pas de réglage pour les distinguer : Blender n'écrirait plus la touche dans le menu
+        menu = event.type == "LEFTMOUSE" or context.area is None or context.area.type not in {"VIEW_3D", "IMAGE_EDITOR"}
+        if not (menu and in_comp(context.scene)) and not comp_view(context):
             return {"PASS_THROUGH"}
         if self.op not in DIALOGS:
             return self.execute(context)
@@ -52,10 +49,12 @@ class AK_OT_key(bpy.types.Operator):
                 if a is None:
                     self.report({"INFO"}, "Ouvrir d'abord la timeline")
                     return {"CANCELLED"}
-                with context.temp_override(area=a, region=next(r for r in a.regions if r.type == "WINDOW")):
-                    fn("INVOKE_DEFAULT", **json.loads(self.args))
+                with context.temp_override(**a):
+                    r = fn("INVOKE_DEFAULT", **json.loads(self.args))
             else:
-                fn("INVOKE_DEFAULT", **json.loads(self.args))
+                r = fn("INVOKE_DEFAULT", **json.loads(self.args))
+            if r == {"CANCELLED"}:                      # rien n'a changé : pas d'étape d'annulation vide
+                return r
         except RuntimeError as e:
             self.report({"INFO"}, str(e).strip().splitlines()[-1])
             return {"CANCELLED"}
@@ -69,7 +68,7 @@ class AK_OT_reveal_fx(bpy.types.Operator):
 
     def execute(self, context):
         t = T()
-        want = {o: fx.paths(o) for o in t.picked_layers(context) or t.layers(context) if fx.stack(o)}
+        want = {o: fx_pile.paths(o) for o in t.picked_layers(context) or t.layers(context) if fx_pile.stack(o)}
         if not want:
             return {"PASS_THROUGH"}
         if all(set(t.shown(o)) == set(P) for o, P in want.items()):      # la même touche referme
@@ -91,7 +90,9 @@ class AK_OT_goto(bpy.types.Operator):
         return context.object is not None and bool(T())
 
     def execute(self, context):
-        context.scene.frame_set(T().span_of(context.object, context.scene)[int(self.out)])
+        o = context.object
+        T().here(context, o)
+        context.scene.frame_set(T().span_of(o, context.scene)[int(self.out)] + T().late(o, T().BAR))
         return {"FINISHED"}
 
 
@@ -125,8 +126,8 @@ class AK_OT_duplicate(bpy.types.Operator):
         return bool(T()) and context.mode == "OBJECT" and bool(context.selected_objects)
 
     def execute(self, context):
-        from . import folders, mattes, precomp
-        if folders.picked(context):                     # un dossier se copie avec tout ce qu'il contient
+        from . import caches, dossiers_lus, precomp
+        if dossiers_lus.picked(context):                     # un dossier se copie avec tout ce qu'il contient
             copy_whole(context)
             return {"FINISHED"}
         from . import rig
@@ -143,38 +144,38 @@ class AK_OT_duplicate(bpy.types.Operator):
             src = bpy.data.objects.get(src or "")
             if src and src != o:
                 rig.twin(src, o, context)
-                multiparent.twin({src: o})
+                parents_passages.twin({src: o})
             curves.own(o)
             for s in o.material_slots:
                 if s.material and not s.material.get("ak_interne"):
                     s.material = s.material.copy()
-            if "ak_start" in o and remap.source(o) == o:
-                remap.bind(o, context.scene)
-            if o.get("ak_fx") or o.get("ak_fxs") or mattes.live(o):
+            if "ak_start" in o and temps_video.source(o) == o:
+                video_branche.bind(o, context.scene)
+            if o.get("ak_fx") or o.get("ak_fxs") or caches.live(o):
                 rebuild(o)
         T().redraw()
         return {"FINISHED"}
 
 
 def copy_whole(context):
-    from . import folders, precomp
+    from . import dossier, dossiers_lus, folders, folders_ops, precomp
     scene = context.scene
-    nodes, items = folders.tree(scene), precomp.items(T().picked_layers(context), scene)
-    up = folders.parents(nodes)
-    items = [x for x in items if not any(a in items for a in folders._ups(x, up))]
+    nodes, items = dossiers_lus.tree(scene), dossier.items(T().picked_layers(context), scene)
+    up = dossiers_lus.parents(nodes)
+    items = [x for x in items if not any(a in items for a in folders_ops._ups(x, up))]
     made, twins = [], {}
     for x in items:
-        n = ["COLL", x, folders.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x]
+        n = ["COLL", x, dossiers_lus.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x]
         home = up.get(x)
         tops, tw = precomp.clone([n], home or scene.collection)
         twins.update(tw)
         folders.put(scene, tops, home, x)
         made += tops
     precomp.redo(scene, twins)
-    from .layers import sync_stack
+    from .empile import sync_stack
     sync_stack(scene)
     T().refresh_visibility(scene)
-    T().pick(context, [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made])
+    T().pick(context, [dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made])
     T().redraw()
     return made
 
@@ -205,7 +206,7 @@ class AK_OT_open_comp(bpy.types.Operator):
         if not s:
             return {"CANCELLED"}
         if s.ak_dans:
-            from .precomp import enter
+            from .dossier_ouvert import enter
             enter(context, None)
         from .comp_layer import settle
         settle(context.scene)                           # ce qu'on vient de changer se voit déjà dans celle qu'on ouvre

@@ -2,9 +2,9 @@
 Alt montre trois points sur chaque barre ; on tire un point jusqu'au calque à suivre. L'écart du moment est gardé."""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import folders, tl_appui
+from . import dossiers_lus, tl_appui
+from .reperes import T, gesture
 from .style import ACCENT, ACCENT_HI, rgb
-from .units import T, gesture
 
 DOTS = ("in", "whole", "out")
 SAY = {"in": "le début", "out": "la fin", "whole": "tout le calque"}
@@ -38,7 +38,7 @@ def dot(side, l):
 
 
 def edge_at(l, side, scene):
-    r = T().span_of(l.obj, scene) if l.obj else folders.span(l.coll, scene)
+    r = T().span_of(l.obj, scene) if l.obj else dossiers_lus.span(l.coll, scene)
     return None if r is None else r[(l.edge or side) == "out"]
 
 
@@ -171,9 +171,9 @@ def bars(context, rows, subs):
     """[(calque ou dossier, y0, y1, {point: x})]"""
     t, out = T(), []
     for o, y0, y1 in [(r[1], r[2], r[3]) for r in rows] + [(s[0], s[2], s[3]) for s in subs if s[1] == t.ROW_FOLDER]:
-        r = folders.span(o, context.scene) if isinstance(o, bpy.types.Collection) else t.span_of(o, context.scene)
+        r = dossiers_lus.span(o, context.scene) if isinstance(o, bpy.types.Collection) else t.span_of(o, context.scene)
         if r:
-            out.append((o, y0, y1, places(context.region, *r)))
+            out.append((o, y0, y1, places(context.region, *(f + t.late(o) for f in r))))
     return out
 
 
@@ -315,7 +315,7 @@ class AK_OT_time_link(bpy.types.Operator):
 def _list(mode, label):
     def draw(self, context):
         o = context.object
-        for n in _names(context, folders.tree(context.scene)):
+        for n in _names(context, dossiers_lus.tree(context.scene)):
             if n[1] != o:
                 q = self.layout.operator("nemo_kit.time_link", text="    " * n[2] + n[1].name, icon="FILE_FOLDER" if n[0] == "COLL" else "NONE", translate=False)
                 q.mode, q.src, q.folder = mode, n[1].name, n[0] == "COLL"

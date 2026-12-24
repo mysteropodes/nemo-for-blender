@@ -1,12 +1,9 @@
 """Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After."""
 import os
 import bpy
+from .formats import LAYERED, OLD
 from .shapes2d import tidy
 
-VECTOR = (".ai", ".ait", ".pdf", ".svg")
-LAYERED = (".psd", ".psb")
-OLD = (".eps",)
-DOCS = VECTOR + LAYERED + OLD
 SHARP = 2.0                                             # une image de vecteurs est dessinée deux fois plus grande que sa taille
 
 
@@ -112,7 +109,7 @@ def rescale(o, k):
     if abs(k - 1) < 1e-6:
         return
     o.scale = [v * k for v in o.scale[:2]] + [o.scale[2]]
-    from .units import T
+    from .reperes import T
     t = T()
     for fc in t.curves_for(o, "scale") if t else ():
         if fc.array_index < 2:

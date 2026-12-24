@@ -2,7 +2,7 @@
 import os, sys, subprocess, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, units, source_text, index, rig, press, traj
+from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, expr_commandes, units, source_text, index, rig, press, traj
 C, A = bpy.context, bpy.ops.nemo_kit; F = (0, 12, 30); D = OUT + "/sans_kit"; os.makedirs(D, exist_ok=True); T = units.T(); cas = {}
 def tri(): folders.settle(sc); layers.sync_stack(sc); T.refresh_visibility(sc); C.view_layer.update()
 def lay(k, name, color=(1, 1, 1), x=0, y=0, s=1):
@@ -35,15 +35,29 @@ def effets_08():      # un rang de formes et une image, un ou deux effets de la 
 def reglage_08():
     lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); I = [fx.add(C, q, k) for k in ("mirror", "cartoon", "rays", "transfo", "bolt")]; cles_id(q, fx.prop(I[0], "angle"), (0, 0.0), (30, 90.0)); cles_id(q, fx.prop(I[3], "rot"), (0, 0.0), (30, 40.0))
 @essai
+def effets_09():      # la 0.9 : tout est calculé à partir de l'heure, donc sans l'extension aussi
+    import wave
+    def P(o, i, **v): [fx.set_param(o, i, q, v[q[0]]) for k in [next(k for n, k, _a in fx.stack(o) if n == i)] for q in fx.FX[k][3] if q[0] in v]
+    a = lay("RECT", "a", (1, .4, 0), x=-2.4, s=.25); P(a, fx.add(C, a, "shatter"), depart=0, taille=120); b = lay("ELLIPSE", "b", (0, .5, 1), y=-.5, s=.1); cles(b, "location", (0, (-1, -.8, 0)), (30, (1, -.8, 0))); P(b, fx.add(C, b, "particles"), debit=40, turb=40, taille=40)
+    c = lay("TEXT", "c", (1, 1, 1), x=1.6, y=-.8, s=.4); P(c, fx.add(C, c, "choke"), quantite=-8); d = lay("RECT", "d", (.3, 1, .3), x=2.4, y=.6, s=.15); P(d, fx.add(C, d, "bezier"), hgy=-80, bgy=80)
+    t = np.arange(88200) / 44100; w = wave.open(D + "/s.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes((np.sin(t * 2 * np.pi * (200 + 900 * t)) * 26000).astype("<i2").tobytes()); w.close()
+    from bl_ext.user_default.nemo_kit import footage, sound
+    x = footage.add_sound(C, D + "/s.wav"); sound.settle(sc); e = lay("RECT", "e", s=.2, y=.8); P(e, fx.add(C, e, "spectrum"), ax=-600, bx=0); g = lay("RECT", "g", s=.2, y=.8); P(g, fx.add(C, g, "scope"), ax=100, bx=700); print("SON", e.get("fx1_carte"), g.get("fx1_carte"))
+@essai
+def decalage_09():      # une vidéo lue à plusieurs moments
+    import subprocess
+    from bl_ext.user_default.nemo_kit import footage
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=480x270:r=25:d=2", "-pix_fmt", "yuv420p", D + "/v.mp4"], check=True); footage.add_image(C, D + "/v.mp4"); fx.add(C, C.object, "shift")
+@essai
 def calque_effets(): lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); fx.add(C, q, "blur"); fx.add(C, q, "vignette"); q.ak_entree, q.ak_sortie, q.ak_duree = 10, 20, True
 @essai
-def expression(): o = lay("RECT", "a", (1, 0, 0), s=.3); print("EXPR", exprs.put(o, "location", "[thisComp.width/2 + time*100, thisComp.height/2]"), exprs.put(o, units.ROT, "wiggle(3, 40)"))
+def expression(): o = lay("RECT", "a", (1, 0, 0), s=.3); print("EXPR", expr_commandes.put(o, "location", "[thisComp.width/2 + time*100, thisComp.height/2]"), expr_commandes.put(o, units.ROT, "wiggle(3, 40)"))
 @essai
 def texte(): lay("TEXT", "t", s=.8)
 @essai
 def texte_source(): o = lay("TEXT", "t", s=.8); source_text.key(o, 0, "UN"); source_text.key(o, 12, "DEUX"); source_text.key(o, 30, "TROIS")
 @essai
-def texte_compteur(): o = lay("TEXT", "t", s=.8); print("EXPR", exprs.put(o, exprs.TEXT, 'Math.round(time * 60) + " €"'))
+def texte_compteur(): o = lay("TEXT", "t", s=.8); print("EXPR", expr_commandes.put(o, exprs.TEXT, 'Math.round(time * 60) + " €"'))
 @essai
 def texte_volume(): o = lay("TEXT", "t", (1, .4, 0), s=.6); o.data.shear = .4; o.data.extrude = .1; fx.add(C, o, "shadow"); source_text.key(o, 0, "UN"); source_text.key(o, 12, "Deux\nlignes"); source_text.key(o, 30, "TROIS")
 @essai

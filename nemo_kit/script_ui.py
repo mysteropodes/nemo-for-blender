@@ -5,7 +5,7 @@ import textwrap
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import panes, scripts
+from . import fichiers, panes, scripts
 
 _nodes = {}                                            # « script_élément » → ce que le script affiche
 _items = {}                                            # Blender ne garde pas les textes des menus : c'est à nous de le faire
@@ -340,8 +340,8 @@ class AK_OT_script_run(bpy.types.Operator):
         except (OSError, ValueError) as e:
             self.report({"ERROR"}, str(e))
             return {"CANCELLED"}
-        p, d = scripts.store("scripts_recents.json", [])
-        scripts.keep("scripts_recents.json", ([self.path] + [q for q in d if q != self.path])[:10])
+        p, d = fichiers.store("scripts_recents.json", [])
+        fichiers.keep("scripts_recents.json", ([self.path] + [q for q in d if q != self.path])[:10])
         return {"FINISHED"}
 
 
@@ -371,10 +371,10 @@ class AK_OT_script_folder(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def execute(self, _c):
-        _p, d = scripts.store("scripts_dossiers.json", [])
+        _p, d = fichiers.store("scripts_dossiers.json", [])
         q = os.path.normpath(self.directory)
         if q not in d:
-            scripts.keep("scripts_dossiers.json", d + [q])
+            fichiers.keep("scripts_dossiers.json", d + [q])
         scripts.library(True)
         redraw()
         return {"FINISHED"}
@@ -507,7 +507,7 @@ class AK_MT_scripts(bpy.types.Menu):
         l = self.layout
         l.operator("nemo_kit.script_open", text="Exécuter un fichier de script…", icon="FILE_SCRIPT")
         l.operator("nemo_kit.script_panel", text="Volet Scripts", icon="WINDOW")
-        L = [p for p in scripts.store("scripts_recents.json", [])[1] if os.path.exists(p)]
+        L = [p for p in fichiers.store("scripts_recents.json", [])[1] if os.path.exists(p)]
         if L:
             l.separator()
         for p in L:

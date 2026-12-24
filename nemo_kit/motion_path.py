@@ -5,10 +5,10 @@ import math
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import graph_edit, traj
+from . import graph_edit, traj, traj_cles
 from .gfx import Pen
+from .reperes import T, in_comp
 from .style import rgb
-from .units import T, in_comp
 
 sel = {"o": "", "f": 0}                                 # clé choisie, dont les poignées se voient
 _handle = None
@@ -35,8 +35,8 @@ def at(o, C, f):
 def arms(o, C, f):
     """Les deux poignées d'une clé, en positions"""
     base = at(o, C, f)
-    if traj.on(o):
-        return [base + v for v in traj.tangents(o, f, C)]
+    if traj_cles.on(o):
+        return [base + v for v in traj_cles.tangents(o, f, C)]
     out = []
     for side in ("handle_left", "handle_right"):
         v = base.copy()
@@ -61,7 +61,7 @@ def shown(context):
     """Les calques dont on voit la trajectoire"""
     if context.mode != "OBJECT" or not in_comp(context.scene) or context.scene.ak_2d or not T() or not context.space_data.overlay.show_overlays or not context.scene.ak_paths:
         return []
-    from .tools import current
+    from .outil_actif import current
     if current(context) not in ("SELECT", "ROTATE", "ANCHOR") or context.screen.is_animation_playing:
         return []
     return [(o, C) for o in context.selected_objects[:8] if o.type != "CAMERA" for C in (curves(o),) if C]
@@ -109,7 +109,7 @@ class AK_OT_path(bpy.types.Operator):
         o, C, self.f, self.kind = h
         self.o, self.x, self.y, self.moved, self.alt = o.name, event.mouse_region_x, event.mouse_region_y, False, event.alt
         sel.update(o=o.name, f=self.f)
-        self.rows, self.old = {i: graph_edit.read(fc) for i, fc in C.items()}, list(o[traj.KEY]) if traj.on(o) else None
+        self.rows, self.old = {i: graph_edit.read(fc) for i, fc in C.items()}, list(o[traj_cles.KEY]) if traj_cles.on(o) else None
         if self.alt or self.kind != "KEY":              # la forme va changer, pas la vitesse
             traj.adopt(o)
             C = curves(o)
@@ -149,7 +149,7 @@ class AK_OT_path(bpy.types.Operator):
             self.apply(o, C, d, event.alt)
         elif event.type == "LEFTMOUSE" and event.value == "RELEASE":
             if not self.moved and self.alt and self.kind == "KEY":
-                traj.set_tangents(o, self.f, (0, 0), (0, 0), C)
+                traj_cles.set_tangents(o, self.f, (0, 0), (0, 0), C)
             self.done(context, C)
             return {"FINISHED"}
         elif event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS":
@@ -158,11 +158,11 @@ class AK_OT_path(bpy.types.Operator):
                 for k, r in zip(C[i].keyframe_points, R):
                     for a in ("amplitude", "period", "back"):
                         setattr(k, a, r[6][a])
-            if self.old is None and traj.on(o):
+            if self.old is None and traj_cles.on(o):
                 for i in (0, 1):
                     o.driver_remove(traj.OFF, i)
                     o.delta_location[i] = 0
-                del o[traj.KEY]
+                del o[traj_cles.KEY]
             self.done(context, C)
             return {"CANCELLED"}
         else:
@@ -177,20 +177,20 @@ class AK_OT_path(bpy.types.Operator):
                 k.co.y, k.handle_left.y, k.handle_right.y = q[0] + d[i], q[1] + d[i], q[2] + d[i]
             return
         if self.kind == "KEY":                          # Alt : deux poignées symétriques sortent de la clé
-            return traj.set_tangents(o, self.f, -d, d, C)
+            return traj_cles.set_tangents(o, self.f, -d, d, C)
         n = 0 if self.kind == "HL" else 1
         T2 = [a - self.base for a in self.arms]
         T2[n] = T2[n] + d
         other = T2[1 - n].length
         if not alt and other > 1e-5 and T2[n].length > 1e-5:                # l'autre poignée reste dans l'alignement
             T2[1 - n] = -T2[n].normalized() * other
-        traj.set_tangents(o, self.f, *T2, C)
+        traj_cles.set_tangents(o, self.f, *T2, C)
 
     def done(self, context, C):
         for fc in C.values():
             fc.update()
         o = bpy.data.objects.get(self.o)
-        if traj.on(o):
+        if traj_cles.on(o):
             traj.settle(o)
         context.scene.frame_set(context.scene.frame_current)
         T().redraw()
@@ -229,7 +229,9 @@ class AK_GGT_path(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_path").target_set_operator("nemo_kit.path")
+        g = self.gizmos.new("AK_GT_path")
+        g.use_tooltip = False
+        g.target_set_operator("nemo_kit.path")
 
 
 def _draw():
@@ -253,7 +255,7 @@ def _draw():
             if any(q is None for q in P):
                 continue
             way = P
-            if traj.on(o):                              # le chemin lui-même, lisse même quand le calque va vite
+            if traj_cles.on(o):                              # le chemin lui-même, lisse même quand le calque va vite
                 z = at(o, C, a).z
                 way = [q for s in traj.model(o).segs for q in ([scr(Vector((*v, z))) for v in s.pts] if s.bent else [scr(at(o, C, f)) for f in (s.f0, s.f1)])]
                 way = way if all(q is not None for q in way) else P

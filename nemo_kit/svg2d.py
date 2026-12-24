@@ -5,7 +5,7 @@ import math
 import os
 import bpy
 import numpy as np
-from . import build2d
+from . import build2d, traces2d
 from .comp import PX
 from .shapes2d import Grad, Group, Picture, Shape, Words, at, det, even, flatten, mul, ramp, shapes_of, shoelace, to_linear, winding
 
@@ -83,7 +83,7 @@ def common(polys, rule, cut):
     mid = [tuple(np.mean([V[i] for i in f], 0)) for f in F]
     w = winding(polys, mid)
     keep = (w != 0 if rule == "nonzero" else w % 2 != 0) & inside(cut, mid)
-    return [[tuple(p[:2]) for p in P] for _z, P in build2d.weld(V, [f for f, k in zip(F, keep) if k])]
+    return [[tuple(p[:2]) for p in P] for _z, P in traces2d.weld(V, [f for f, k in zip(F, keep) if k])]
 
 
 def within(q, closed, cut):
@@ -149,8 +149,8 @@ class Sheet:
         if s.fill is not None:
             full, cross, _area = even(s.subs, s.rule)
             if full and cross:
-                cut = build2d.triangles(full, s.rule)
-                full = build2d.weld(*cut) if cut else full
+                cut = traces2d.triangles(full, s.rule)
+                full = traces2d.weld(*cut) if cut else full
             polys = [flatten((True, P), FINE) for _z, P in full]
             polys = [q for q in polys if len(q) > 2 and abs(shoelace(q)) > 1e-3]
             for cut in self.cuts:
@@ -208,8 +208,8 @@ class Sheet:
         out = []
         for s in S:
             full, cross, _a = even(s.subs, s.rule)
-            cut = build2d.triangles(full, s.rule) if len(S) > 1 or cross or len(full) > 1 else None
-            subs = build2d.weld(*cut) if cut else full
+            cut = traces2d.triangles(full, s.rule) if len(S) > 1 or cross or len(full) > 1 else None
+            subs = traces2d.weld(*cut) if cut else full
             out += [flatten((True, P), FINE) for _z, P in subs]
         return [q for q in out if len(q) > 2]
 

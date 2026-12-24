@@ -1,6 +1,8 @@
 # Calques d'effets sous d'autres calques : la vue montre ce que le rendu donnera
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
+from bl_ext.user_default.nemo_kit import fusion_tranches
+from bl_ext.user_default.nemo_kit import fusion_ordre
 from bl_ext.user_default.nemo_kit import fx, fx_comp
 def effet(kind, **r):
     a = ajoute("ADJUST"); sel(a)
@@ -10,7 +12,7 @@ def effet(kind, **r):
     a.update_tag(); W().view_layer.update(); return a
 def dessous():
     C["r"] = effet("invert"); t = ajoute("RECT", color=(.2, .8, .4)); t.name = "Haut"; t.scale = (.3, .3, 1); t.location = (2.5, 1.5, 0)
-def coupe(n=1): ok(f"{n} calque(s) d'effets coupent la pile", len(fusion.cuts(S())) == n, [o.name for o in fusion.cuts(S())])
+def coupe(n=1): ok(f"{n} calque(s) d'effets coupent la pile", len(fusion_ordre.cuts(S())) == n, [o.name for o in fusion_ordre.cuts(S())])
 def reg(k, v): return lambda: (C["r"].__setitem__(k, v), C["r"].update_tag())
 def total(v): return lambda: reg(fx.prop(fx.stack(C["r"])[-1][0], "total"), v)()
 def change(kind, **r):
@@ -28,7 +30,7 @@ def dossier():
     with vue(): bpy.ops.nemo_kit.folder(do="NEW")
     C["ctl"] = next(precomp.ctl(k) for k in S().collection.children_recursive if precomp.ctl(k))
 def remonte(): bpy.data.objects.remove(O("Haut"))
-def haut(): ok("remonté : plus aucune scène à part", not fusion.cuts(S()) and fx_comp.ours(S()) and not [s for s in bpy.data.scenes if "ak_effets" in s] and "prog" not in fusion._view, [s.name for s in bpy.data.scenes])
+def haut(): ok("remonté : plus aucune scène à part", not fusion_ordre.cuts(S()) and fx_comp.ours(S()) and not [s for s in bpy.data.scenes if "ak_effets" in s] and "prog" not in fusion_tranches._view, [s.name for s in bpy.data.scenes])
 def anime():
     a = C["r"]; a["ak_opacite"] = 0.0; a.keyframe_insert('["ak_opacite"]', frame=0); a["ak_opacite"] = 100.0; a.keyframe_insert('["ak_opacite"]', frame=60); S().frame_end = 60; S().frame_set(20)
 def va(n): return lambda: S().frame_set(n)

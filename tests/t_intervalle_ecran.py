@@ -1,9 +1,7 @@
 """Les intervalles automatiques à l'écran : touche T, recalcul tout seul après une retouche, volet, paires de traits."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from mathutils import Vector
-from bpy_extras.view3d_utils import location_3d_to_region_2d
-from bl_ext.user_default.nemo_kit import anim2d, cells, tween, viewer
+from bl_ext.user_default.nemo_kit import anim2d, cells, pairs_tool, tween, viewer
 D = lambda: O("Dessin")
 K = lambda: anim2d.keys(D())
 TW = lambda: [k for k, v in K().items() if v == "TWEEN"]
@@ -28,9 +26,13 @@ def monte():
     for p in fr(k).strokes[0].points: p.position = (p.position[0], p.position[1] + 1, 0)
     fr(k).tag_positions_changed(); D().data.update_tag()
 att = [rien] * 6
-def ecr(k, i):
-    a, r = A("VIEW_3D"), G("VIEW_3D", "WINDOW"); q = fr(k).strokes[i].points[7].position; v = location_3d_to_region_2d(r, a.spaces.active.region_3d, D().matrix_world @ Vector(q)); return r.x + v.x, r.y + v.y
-def cl(k, i): return lambda: clic(*ecr(k, i))
+def cl(cote, i):
+    """Clic sur un trait dans le tableau des paires : 0 le départ, 1 l'arrivée"""
+    def f(): b, r = OP[0].board, G("VIEW_3D", "WINDOW"); b.layout(); q = b.place(cote, b.L[cote][0, i]); clic(r.x + q[len(q) // 2][0], r.y + q[len(q) // 2][1])
+    return f
+OP = []; _montre = pairs_tool.AK_OT_pairs.show
+def montre(self, *a): OP[:] = [self]; return _montre(self, *a)
+pairs_tool.AK_OT_pairs.show = montre
 def paires():
     a, r = A("VIEW_3D"), G("VIEW_3D", "WINDOW")
     with bpy.context.temp_override(window=W(), area=a, region=r): bpy.ops.nemo_kit.pairs("INVOKE_DEFAULT")
@@ -44,7 +46,7 @@ LL = [esc, init, rien, rien, calque, rien, rien, poser, rien, lambda: touche("T"
  regle("ak_iv_out", 90.0), *att, lambda: ok("lent au depart", abs(Q()["curve"][0] - .9) < .01 and y(2) < 1.05, (Q(), y(2))),
  lambda: anim2d.remap(D(), {10: 14}), lambda: D().data.update_tag(), *att, lambda: ok("cle deplacee : suit", TW() == [2, 4, 6, 8, 10, 12], TW()),
  regle("ak_iv_live", False), *att, monte, *att, lambda: ok("direct eteint : ne bouge pas", TW() == [2, 4, 6, 8, 10, 12] and not Q()["live"], (TW(), Q())), regle("ak_iv_live", True), *att,
- lambda: setattr(S(), "frame_current", 5), lambda: bpy.ops.ed.undo_push(message="avant"), paires, rien, rien, shot("paires"), cl(0, 0), rien, shot("paire1"), cl(14, 1), rien, rien, shot("paire2"), lambda: touche("RET", "VIEW_3D"), *att,
+ lambda: setattr(S(), "frame_current", 5), lambda: bpy.ops.ed.undo_push(message="avant"), paires, rien, rien, shot("paires"), cl(0, 0), rien, shot("paire1"), cl(1, 1), rien, rien, shot("paire2"), lambda: touche("RET", "VIEW_3D"), *att,
  lambda: ok("paires croisees a la main", y(12, 0) < 0 < y(12, 1), (y(12, 0), y(12, 1))),
  lambda: touche("Z", oskey=True), *att, lambda: ok("Cmd+Z : comme avant", y(12, 0) > 1, y(12, 0)), shot("fin")]
 deroule(LL, .1)

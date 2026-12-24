@@ -83,7 +83,7 @@ def americain(t):
 
 def noms(py):
     """{anglais: français} des réglages d'effets : leur nom français est aussi celui des nœuds"""
-    with open(os.path.join(SRC, "fx.py"), encoding="utf-8") as f:
+    with open(os.path.join(SRC, "fx_table.py"), encoding="utf-8") as f:
         t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "FX")
     out = {}
     lost = {q.value for k, v in zip(t.value.keys, t.value.values) for q in (k, *(x.elts[0] for x in v.elts[3].elts)) if q.value in py} - NEVER

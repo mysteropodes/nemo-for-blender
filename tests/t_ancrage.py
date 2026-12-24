@@ -3,7 +3,7 @@ import sys, os, math, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__
 from commun import *
 import numpy as np
 from mathutils import Matrix, Vector, Euler
-from bl_ext.user_default.nemo_kit import anchor, dims, exprs, graph, links, mouse, pivot, precomp, press, skin, trace, units, folders
+from bl_ext.user_default.nemo_kit import anchor, ancre, dims, exprs, expr_commandes, graph, links, mouse, courbes, pivot, precomp, press, skin, tl_valeurs, trace, units, cadres, folders
 ops, T = bpy.ops.nemo_kit, units.T()
 P = anchor.PATH
 def seul(*L):
@@ -13,14 +13,14 @@ def faire(k, n=None):
     ops.add_layer("EXEC_DEFAULT", kind=k); o = bpy.context.object; o.name = n or k; return o
 def maj(): bpy.context.view_layer.update()
 def ecran(o):
-    maj(); m = o.matrix_world.copy(); return np.array([list(m @ v)[:3] for v in units.box(o)]) * 100
+    maj(); m = o.matrix_world.copy(); return np.array([list(m @ v)[:3] for v in cadres.box(o)]) * 100
 def ecart(a, b): return float(np.abs(np.array(a) - np.array(b)).max())
 def cle(o, f, v): S.frame_set(f); [setattr(o, n, x) for n, x in zip(("ak_ax", "ak_ay"), v)]
 compo(1920, 1080); S = bpy.context.scene; S.tool_settings.use_keyframe_insert_auto = False
 # sans chronomètre, rien de plus sur le calque
 o = faire("RECT"); o.ak_ax += 20; ops.anchor("EXEC_DEFAULT", spot="TL")
 ok("sans chronometre : ni contrainte, ni propriete", not len(o.constraints) and anchor.KEY not in o and not (o.animation_data and len(o.animation_data.drivers)))
-ok("la ligne existe quand meme, en premier", skin.base_props(o)[0] == P and [round(v) for _i, v in [(i, anchor.now(o)[i]) for i in (0, 1)]] == [0, 0], skin.value_cells(o, P))
+ok("la ligne existe quand meme, en premier", tl_valeurs.base_props(o)[0] == P and [round(v) for _i, v in [(i, anchor.now(o)[i]) for i in (0, 1)]] == [0, 0], tl_valeurs.value_cells(o, P))
 o.ak_montre = "\n".join(["location", P, "scale"]); ok("rangee avant Position", T.shown(o)[0] == P, T.shown(o))
 # passer à l'ancrage animable ne bouge rien, et le retirer non plus
 for k in ("RECT", "TEXT", "SOLID", "ELLIPSE"):
@@ -31,7 +31,7 @@ for k in ("RECT", "TEXT", "SOLID", "ELLIPSE"):
     for f in (1, 7, 20, 30):
         S.frame_set(f); maj(); p = Vector(((T.curves_for(o, P)[0].evaluate(f) - o[anchor.HOME][0]) / 100, -(T.curves_for(o, P)[1].evaluate(f) - o[anchor.HOME][1]) / 100, 0))
         w = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale); w.translation.z += o.delta_location.z; w = w @ Matrix.Translation(-p)
-        if ecart(w, o.matrix_world) > 2e-4 or ecart(exprs.matrix(o, f).col[3][:2], o.matrix_world.col[3][:2]) > 2e-4 or (anchor.world(o) - o.matrix_basis.translation).length > 2e-4: ok(f"{k} image {f} : tourne et grandit autour de l'ancrage", False, (ecart(w, o.matrix_world), exprs.matrix(o, f), o.matrix_world))
+        if ecart(w, o.matrix_world) > 2e-4 or ecart(exprs.matrix(o, f).col[3][:2], o.matrix_world.col[3][:2]) > 2e-4 or (ancre.world(o) - o.matrix_basis.translation).length > 2e-4: ok(f"{k} image {f} : tourne et grandit autour de l'ancrage", False, (ecart(w, o.matrix_world), exprs.matrix(o, f), o.matrix_world))
     ok(f"{k} : autour de l'ancrage, a toutes les images", True)
     S.frame_set(20); a, b = ecran(o), ecran(e); mouse.stopwatch(bpy.context, o, P); ok(f"{k} : retirer les cles garde l'image et rend le calque simple", ecart(a, ecran(o)) < .02 and ecart(b, ecran(e)) < .02 and not anchor.on(o) and not len(o.constraints), (ecart(a, ecran(o)), ecart(b, ecran(e))))
 # outil Y et grille : le calque ne bouge pas
@@ -45,13 +45,13 @@ dims.reset(o, P); ok("reinitialiser cette propriete", pivot.nearest(o) == "MC", 
 CALQUE = "Solide"
 r = faire("SOLID", "Solide"); w0, h0 = exprs.rect(r)[2:]
 for t, x, y in (("[0, 0]", 0, 0), ("value + [100, -20]", w0 / 2 + 100, h0 / 2 - 20), ("s = sourceRectAtTime(); [s.left + s.width, s.top + s.height]", w0, h0), ("thisComp.layer('" + CALQUE + "').position", 960, 540)):
-    e = exprs.put(r, P, t); S.frame_set(5); S.frame_set(6); ok("expression " + t, not e and abs(r.ak_ax - x) < .1 and abs(r.ak_ay - y) < .1, (e, r.ak_ax, r.ak_ay))
-exprs.put(r, P, "[time*100, 0]"); q = faire("RECT", "Lecteur"); e = exprs.put(q, "location", "L = thisComp.layer('" + CALQUE + "'); L.toComp(L.transform.anchorPoint)"); S.frame_set(26)
+    e = expr_commandes.put(r, P, t); S.frame_set(5); S.frame_set(6); ok("expression " + t, not e and abs(r.ak_ax - x) < .1 and abs(r.ak_ay - y) < .1, (e, r.ak_ax, r.ak_ay))
+expr_commandes.put(r, P, "[time*100, 0]"); q = faire("RECT", "Lecteur"); e = expr_commandes.put(q, "location", "L = thisComp.layer('" + CALQUE + "'); L.toComp(L.transform.anchorPoint)"); S.frame_set(26)
 ok("lire anchorPoint dans une expression : toComp(anchorPoint) = la position", not e and abs(q.ak_x - r.ak_x) < .1 and abs(q.ak_y - r.ak_y) < .1, (e, q.ak_x, r.ak_x))
-e = exprs.put(q, "location", "thisComp.layer('" + CALQUE + "').transform.anchorPoint"); S.frame_set(26); ok("sa valeur est celle du panneau", not e and abs(q.ak_x - r.ak_ax) < .1 and abs(r.ak_ax - 104) < .1, (e, q.ak_x, r.ak_ax))
+e = expr_commandes.put(q, "location", "thisComp.layer('" + CALQUE + "').transform.anchorPoint"); S.frame_set(26); ok("sa valeur est celle du panneau", not e and abs(q.ak_x - r.ak_ax) < .1 and abs(r.ak_ax - 104) < .1, (e, q.ak_x, r.ak_ax))
 b = ecran(r); links.remove(r, P); ok("retirer l'expression rend un calque simple", not anchor.on(r) and not len(r.constraints), ecart(b, ecran(r)))
-exprs.remove(q, "location"); e = exprs.put(q, "location", "a = thisLayer.anchorPoint; [a[0] + 5, a[1]]"); S.frame_set(27); ok("sans chronometre, anchorPoint vaut 0, 0 comme avant", not e and abs(q.ak_x - 5) < .1, (e, q.ak_x)); exprs.remove(q, "location")
-f_ = faire("RECT", "Gele"); exprs.put(f_, P, "[time*50, time*20]"); n = exprs.freeze(f_, P); S.frame_set(26); ok("convertir en images cles", n > 20 and len(T.curves_for(f_, P)) == 3 and abs(f_.ak_ax - f_[anchor.HOME][0] - 52) < .1, (n, f_.ak_ax))
+exprs.remove(q, "location"); e = expr_commandes.put(q, "location", "a = thisLayer.anchorPoint; [a[0] + 5, a[1]]"); S.frame_set(27); ok("sans chronometre, anchorPoint vaut 0, 0 comme avant", not e and abs(q.ak_x - 5) < .1, (e, q.ak_x)); exprs.remove(q, "location")
+f_ = faire("RECT", "Gele"); expr_commandes.put(f_, P, "[time*50, time*20]"); n = expr_commandes.freeze(f_, P); S.frame_set(26); ok("convertir en images cles", n > 20 and len(T.curves_for(f_, P)) == 3 and abs(f_.ak_ax - f_[anchor.HOME][0] - 52) < .1, (n, f_.ak_ax))
 q2 = faire("RECT", "Fouet"); err = links.put(q2, P, None, "valeur", f_, P); S.frame_set(25); S.frame_set(26); ok("pickwhip d'ancrage a ancrage", not err and abs(q2.ak_ax - f_.ak_ax) < .1 and abs(q2.ak_ay - f_.ak_ay) < .1, (err, q2.ak_ax, f_.ak_ax)); links.remove(q2, P)
 # clés : copier, coller, dupliquer, reparenter
 a = faire("RECT", "Source"); seul(a); S.frame_set(1); mouse.stopwatch(bpy.context, a, P); cle(a, 11, (0, 0)); T.key_if_animated(bpy.context, a, P, None)
@@ -68,7 +68,7 @@ p = faire("ELLIPSE", "Parent"); p.ak_r, p.ak_x = 25, 400; maj(); w = ecran(a); T
 c1, c2 = faire("RECT", "D1"), faire("ELLIPSE", "D2"); c2.ak_x = 1300; seul(c1, c2); ops.folder("EXEC_DEFAULT", do="NEW"); k = next(x for x in S.objects if "ak_ctl" in x); seul(k); S.frame_set(1); w = ecran(c2); mouse.stopwatch(bpy.context, k, P); ok("dossier : rien ne bouge", ecart(w, ecran(c2)) < .02)
 cle(k, 20, (k.ak_ax + 100, k.ak_ay)); T.key_if_animated(bpy.context, k, P, None); ok("dossier : son contenu suit l'ancrage", abs((ecran(c2) - w)[0][0] + 100) < .05, (ecran(c2) - w)[0]); w = ecran(c2); precomp.attach(c2, None); ok("sortir du dossier sans bouger", ecart(w, ecran(c2)) < .03, ecart(w, ecran(c2)))
 # 3D
-z = faire("RECT", "Z"); z["ak_3d"] = True; z.rotation_euler = (.3, .5, .1); maj(); w = ecran(z); z.ak_az = 200; ok("Z : le calque recule le long de son axe", abs(np.linalg.norm((ecran(z) - w)[0]) - 200) < .05 and abs((anchor.world(z) - z.matrix_basis.translation).length) < 1e-3, z.ak_az)
+z = faire("RECT", "Z"); z["ak_3d"] = True; z.rotation_euler = (.3, .5, .1); maj(); w = ecran(z); z.ak_az = 200; ok("Z : le calque recule le long de son axe", abs(np.linalg.norm((ecran(z) - w)[0]) - 200) < .05 and abs((ancre.world(z) - z.matrix_basis.translation).length) < 1e-3, z.ak_az)
 seul(z); w = ecran(z); ops.anchor("EXEC_DEFAULT", spot="TL"); ok("grille en 3D : ne bouge pas", ecart(w, ecran(z)) < .05, ecart(w, ecran(z)))
 # éditeur de graphes
 seul(a); L = [l.name for l in graph.lines(bpy.context)]; ok("graphe : X et Y de l'ancrage", len([n for n in L if "ancrage" in n.lower() or "anchor" in n.lower()]) == 2, L)
@@ -84,7 +84,7 @@ lot = lambda n: [image(f"{n}{f}{b}", f) for b in (0, 1) if setattr(S.render, "us
 V = lot("a")
 M = {}
 for f in range(-1, 24): S.frame_set(f); M[f] = o.matrix_world.translation.copy()
-anchor.forget(o); mouse._drop(o, P)
+anchor.forget(o); courbes._drop(o, P)
 for f, m in M.items():
     for i in range(2): o.location[i] = m[i]
     o.keyframe_insert("location", frame=f)

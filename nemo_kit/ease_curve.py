@@ -1,6 +1,7 @@
 """Les points d'une courbe de rythme : ajouter, déplacer, retirer, adoucir. Rien de Blender ici : ease_strip.py la montre et lui passe les gestes.
 Un point = [x, y, poignée gauche x, y, poignée droite x, y, sorte du segment qui suit], de 0 à 1 dans l'intervalle : la forme que tween.py garde et que Kease connaît."""
 import math
+import numpy as np
 
 LOW, HIGH, GAP = -1.0, 2.0, .002                       # jusqu'où un point peut dépasser ; écart minimal entre deux points, en part de l'intervalle
 
@@ -221,3 +222,34 @@ def thin(L, tol):
             keep.add(at)
             todo += [(a, at), (at, b)]
     return [L[i] for i in sorted(keep)]
+
+
+def bezier_ease(c):
+    """Courbe de vitesse à quatre nombres (x1, y1, x2, y2), comme en CSS ou dans Kease"""
+    x1, y1, x2, y2 = c
+    s = np.linspace(0, 1, 400)
+    x, y = (3 * (1 - s) ** 2 * s * p + 3 * (1 - s) * s * s * q + s ** 3 for p, q in ((x1, x2), (y1, y2)))
+    return lambda t: float(np.interp(t, x, y))
+
+
+def points_ease(P):
+    """Courbe à plusieurs points, comme Kease sait les faire : (x, y, poignée gauche, poignée droite, interpolation), de 0 à 1.
+    Elle peut dépasser l'arrivée, rebondir ou tenir"""
+    X, Y = [], []
+    s = np.linspace(0, 1, 120)
+    for a, b in zip(P, P[1:]):
+        if a[6] == "CONSTANT":
+            X += [a[0], b[0] - 1e-6]
+            Y += [a[1], a[1]]
+        elif a[6] == "LINEAR":
+            X += [a[0], b[0]]
+            Y += [a[1], b[1]]
+        else:
+            d, (hx, hy), (gx, gy) = b[0] - a[0], (a[4] - a[0], a[5] - a[1]), (b[2] - b[0], b[3] - b[1])
+            u, v = (min(1.0, d / max(abs(h), 1e-9)) for h in (hx, gx))      # comme Blender : une poignée ne dépasse pas l'autre clé
+            c = np.array([a[:2], (a[0] + hx * u, a[1] + hy * u), (b[0] + gx * v, b[1] + gy * v), b[:2]], float)
+            q = ((1 - s) ** 3)[:, None] * c[0] + (3 * (1 - s) ** 2 * s)[:, None] * c[1] + (3 * (1 - s) * s * s)[:, None] * c[2] + (s ** 3)[:, None] * c[3]
+            X += list(np.maximum.accumulate(q[:, 0]))
+            Y += list(q[:, 1])
+    X, Y = np.array(X), np.array(Y)
+    return lambda t: float(np.interp(t, X, Y))

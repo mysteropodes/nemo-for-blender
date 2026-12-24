@@ -2,7 +2,8 @@
 DIT = {"profondeur Z": "Z depth"}
 import sys, os, time, subprocess; sys.path.insert(0, os.environ["AK_TESTS"])
 exec(open(os.environ["AK_TESTS"] + "/t_precomp_lot.py").read().split("def place()")[0])
-from bl_ext.user_default.nemo_kit import index, paint, mattes, units, exprs, press, traj
+from bl_ext.user_default.nemo_kit import dossiers_lus
+from bl_ext.user_default.nemo_kit import index, index_ui, paint, mattes, units, exprs, expr_commandes, press, traj
 from bl_ext.user_default.nemo_kit.mouse import stopwatch
 C = bpy.context
 COUL = {"R": (1, 0, 0), "V": (0, 1, 0), "B": (0, 0, 1), "J": (1, 1, 0), "M": (1, 0, 1), "C": (0, 1, 1)}
@@ -35,7 +36,7 @@ def cent():
     sc.frame_set(20); bpy.ops.nemo_kit.index(do="BACK"); sc.frame_set(30); bpy.ops.nemo_kit.index(do="FRONT"); sc.frame_set(35); bpy.ops.nemo_kit.index(do="HOME"); ok("devant, derriere, sa place", film((5, 12, 20, 30, 35)) == "RBRBR", film((5, 12, 20, 30, 35)))
     sc.frame_set(40); T.write_value(b, index.PATH, None, 1.2); T.key_if_animated(C, b, index.PATH, None); C.view_layer.update(); ok("tirer la valeur pose une cle", film((39, 40)) == "RB" and len(index.curve(b).keyframe_points) == 6, film((39, 40)))
     stopwatch(C, b, index.PATH); C.view_layer.update(); ok("chronometre coupe : la liste decide", film((1, 12, 40)) == "RRR" and not index.mine(b) and index.get(b) == 3, (index.get(b), len(index.mine(b))))
-    T.write_value(b, index.PATH, None, 1); ok("sans cle, l'Index range la liste", folders.ordered(sc)[0] == b and vu(1) == "B", [o.name for o in folders.ordered(sc)])
+    T.write_value(b, index.PATH, None, 1); ok("sans cle, l'Index range la liste", dossiers_lus.ordered(sc)[0] == b and vu(1) == "B", [o.name for o in dossiers_lus.ordered(sc)])
     bpy.ops.nemo_kit.index(do="OFF"); ok("retire : plus aucune trace", index.KEY not in b and index.FLAG not in sc and not any(index.mine(o) for o in sc.objects) and index.PATH not in T.shown(b))
     n = lay("NULL", "N"); T.pick(C, [n])
     try: r = bpy.ops.nemo_kit.index(do="ANIM")
@@ -48,7 +49,7 @@ def sortes():
     bpy.ops.nemo_kit.import_footage(filepath=OUT + "/im.png"); m = C.object; m.name = "M"; m.scale = (4, 4, 1)
     p = paint.new_layer(C, "C"); d = p.data.layers[0].frames[0].drawing; d.add_strokes([2]); s = d.strokes[0]
     for a, x in zip(s.points, (-2, 2)): a.position, a.radius, a.opacity, a.vertex_color = (x, 0, 0), .8, 1, (0, 1, 1, 1)
-    d.tag_positions_changed(); p.data.update_tag(); tri(); L = [p, m, e, so, t, r]; ok("trait 2D, image, ellipse, solide, texte, rectangle", [o.name for o in folders.ordered(sc) if o.type != "CAMERA"] == [o.name for o in L], [o.name for o in folders.ordered(sc)])
+    d.tag_positions_changed(); p.data.update_tag(); tri(); L = [p, m, e, so, t, r]; ok("trait 2D, image, ellipse, solide, texte, rectangle", [o.name for o in dossiers_lus.ordered(sc) if o.type != "CAMERA"] == [o.name for o in L], [o.name for o in dossiers_lus.ordered(sc)])
     for i, o in enumerate(L): cle(o, (1, i + 1), (5 + 5 * i, 1), (10 + 5 * i, i + 1))
     got = film([5 + 5 * i for i in range(6)]); ok("chaque sorte de calque passe devant a son tour", got == "CMJB" + got[4] + "R", got); ok("le texte aussi", ordre(L, 25)[0] == "V", ordre(L, 25))
 
@@ -88,7 +89,7 @@ def liste():
     m = carre("M"); C.view_layer.update(); ok("un calque ajoute dessus decale les numeros", K(b) == [4, 2, 3], K(b)); q = [ordre([*L, m], f) for f in (1, 10, 20)]; ok("chacun garde ses voisins", q == ["MRVB", "MBRV", "MRBV"], q)
     m.name = "Mauve"; C.view_layer.update(); ok("renommer ne change rien", K(b) == [4, 2, 3], K(b)); folders.put(sc, [m], None, None); tri(); q = [ordre([*L, m], f) for f in (1, 10, 20)]; ok("descendre un calque : les autres gardent leurs voisins", q == ["RVBM", "BRVM", "RBVM"] and K(b) == [3, 1, 2], (q, K(b)))
     folders.put(sc, [m], None, r); bpy.data.objects.remove(m); C.view_layer.update(); ok("supprime : les numeros reviennent", K(b) == [3, 1, 2], K(b)); T.pick(C, [b]); bpy.ops.nemo_kit.duplicate(); d = C.object; C.view_layer.update(); L4 = [r, v, b, d]
-    sc.frame_set(10); ok("dupliquer : la copie a ses cles, sans doublon de profondeur", d != b and index.keyed(d) and len({z(o) for o in L4}) == 4 and index.curve(d) != index.curve(b), [(o.name, z(o)) for o in L4]); K0 = K(b); index.off(d); index.sync(sc); ok("copie sans Index : l'original garde le sien", K(b) == K0 and index.keyed(b))
+    sc.frame_set(10); ok("dupliquer : la copie a ses cles, sans doublon de profondeur", d != b and index.keyed(d) and len({z(o) for o in L4}) == 4 and index.curve(d) != index.curve(b), [(o.name, z(o)) for o in L4]); K0 = K(b); index_ui.off(d); index.sync(sc); ok("copie sans Index : l'original garde le sien", K(b) == K0 and index.keyed(b))
     for o in (b,): bpy.data.objects.remove(o)
     index.sync(sc); layers.sync_stack(sc); ok("le dernier calque anime supprime : tout est rendu", index.FLAG not in sc and not any(index.mine(o) for o in sc.objects), [o.name for o in sc.objects if index.mine(o)])
 
@@ -99,7 +100,7 @@ def annule():
 def expression():
     r, v, b = pile(); index.key(b, 1, 3)
     if not exprs.js.available(): return
-    e = exprs.put(b, index.PATH, "time < 0.4 ? 3 : 1"); C.view_layer.update(); index.sync(sc); ok("une expression commande l'Index", not e and film((3, 30)) == "RB", (e, film((3, 30)))); from bl_ext.user_default.nemo_kit import links
+    e = expr_commandes.put(b, index.PATH, "time < 0.4 ? 3 : 1"); C.view_layer.update(); index.sync(sc); ok("une expression commande l'Index", not e and film((3, 30)) == "RB", (e, film((3, 30)))); from bl_ext.user_default.nemo_kit import links
     ok("le pickwhip est refuse, avec la raison", "Index" in (links.put(b, index.PATH, None, "valeur", r, units.OPA) or ""))
 
 def fichier():
@@ -123,7 +124,7 @@ def temps():
             best.append((time.perf_counter() - t0) * 10)
         t0 = time.perf_counter(); [layers.sync_stack(sc) for _ in range(10)]; return min(best), (time.perf_counter() - t0) * 100
     a, b = mesure(False), mesure(True); ok("60 calques, temps par image sans puis avec Index (ms)", b[0] < a[0] + 3, [round(q, 2) for q in (a[0], b[0])]); ok("mise a jour de la pile sans puis avec (ms)", b[1] < 30, [round(q, 2) for q in (a[1], b[1])])
-    n = 20000; t0 = time.perf_counter(); index.off  # sans Index : la veille ne lit qu'une propriété de la compo
+    n = 20000; t0 = time.perf_counter(); index_ui.off  # sans Index : la veille ne lit qu'une propriété de la compo
     compo(); t0 = time.perf_counter(); [index._watch(sc) for _ in range(n)]; ok("personne ne s'en sert : cout de la veille (microsecondes)", (time.perf_counter() - t0) / n * 1e6 < 5, round((time.perf_counter() - t0) / n * 1e6, 2))
 
 def suivi():
@@ -135,7 +136,7 @@ def suivi():
     cle(f, (1, 1), (10, 7)); q = []
     for g in (1, 10): sc.frame_set(g); m = f.evaluated_get(C.evaluated_depsgraph_get()); q.append(round(m.matrix_world.translation.z - m.delta_location.z, 5)); q.append(sum(z(o) > z(f) for o in (r, v, b, a, e, v2)))
     ok("un calque qui suit un trace change de rang aussi", q[0] == q[2] == 0 and q[1] == 0 and q[3] > 2, q)
-    index.off(f); index.sync(sc); index.off(e); index.off(b); index.off(n) if index.KEY in n else None; index.sync(sc); ok("contraintes rendues a la pile fixe", not any(index.mine(o) for o in sc.objects), [o.name for o in sc.objects if index.mine(o)]); tri(); ok("rang fixe retrouve", abs(z(f) - f.delta_location.z) < 1e-5, (z(f), f.delta_location.z))
+    index_ui.off(f); index.sync(sc); index_ui.off(e); index_ui.off(b); index_ui.off(n) if index.KEY in n else None; index.sync(sc); ok("contraintes rendues a la pile fixe", not any(index.mine(o) for o in sc.objects), [o.name for o in sc.objects if index.mine(o)]); tri(); ok("rang fixe retrouve", abs(z(f) - f.delta_location.z) < 1e-5, (z(f), f.delta_location.z))
 seul = os.environ.get("PARTIE")
 for f in (base, cent, sortes, dossiers, caches, trois_d, parents, liste, annule, expression, suivi, fichier, temps):
     if seul in (None, "", f.__name__): essai(f)

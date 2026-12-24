@@ -2,7 +2,8 @@
 import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
-from . import reshape, rig, rig_math as rm, rig_shape, rig_zone as rz
+from . import rig, rig_math as rm, rig_shape, rig_zone as rz, traits_points
+from .rig_choix import nearest, pick, picked, verts
 
 RAMP = np.array([(.10, .16, .62), (.05, .62, .85), (.16, .80, .33), (.98, .84, .14), (.93, .20, .12)])      # 0 % … 100 %
 
@@ -36,7 +37,7 @@ class Brush:
         self.V, self.F = q["V"], q["F"]
         self.W = self.old = rig_shape.read(self.x, self.V, len(self.L))
         self.M, self.at = np.zeros(len(self.V)), p
-        self.spare = rm.weights(self.V, rig.rest(self.L), rig.chains(self.L), 1.0)
+        self.spare = rm.weights(self.V, rig_shape.rest(self.L), rig_shape.chains(self.L), 1.0)
         self.spare[:, self.k] = 0
         self.spare /= np.maximum(self.spare.sum(1, keepdims=True), 1e-12)
 
@@ -44,7 +45,7 @@ class Brush:
         """Un passage de la dernière place du pinceau à celle-ci"""
         P, d = rig.bent(self.o, self.V)[0], p - self.at
         t = np.clip((P - self.at) @ d / max(d @ d, 1e-9), 0, 1)
-        f = reshape.bell(np.linalg.norm(P - self.at - t[:, None] * d, axis=1) / max(self.r, 1e-6))
+        f = traits_points.bell(np.linalg.norm(P - self.at - t[:, None] * d, axis=1) / max(self.r, 1e-6))
         self.at, self.M = p, np.maximum(self.M, f)
         if self.how == "SMOOTH":
             self.W = rz.soften(self.W, self.F, 4, f * self.force)
@@ -63,7 +64,6 @@ class Brush:
         rig_shape.retouch(self.o, self.L, self.x, self.W)
         H = rig.hand(self.o)                            # les points réglés un par un que le pinceau a touchés suivent la peinture
         if H:
-            from .rig_tool import verts
             I, S = rig_shape.spot(self.x, verts(self.o)[0])
             on = (self.M[I] * S).sum(1) > .1
             rig.keep_hand(self.o, {i: q for i, q in H.items() if not on[i]})
@@ -72,15 +72,15 @@ class Brush:
 
 def begin(op, context, event):
     """Le clic : sur un pin il le choisit, ailleurs il peint"""
-    from . import rig_tool as rt
+    from . import rig_choix
     o, L = op.o, rig.pins(op.o)
     if not L:
         op.report({"INFO"}, "Poser d'abord des pins")
         return {"CANCELLED"}
-    k = rt.nearest(context, o, rig.now(o, L)[0], op.x, op.y)
-    c = next(iter(rt.picked(o)[-1:]), None)
+    k = rig_choix.nearest(context, o, rig.now(o, L)[0], op.x, op.y)
+    c = next(iter(rig_choix.picked(o)[-1:]), None)
     if k is not None and L[k] != c:
-        rt.pick(context, [L[k]])
+        rig_choix.pick(context, [L[k]])
         context.area.tag_redraw()
         return {"FINISHED"}
     if c is None:
@@ -118,7 +118,7 @@ def draw(context, o, c):
         if not len(V):
             return None
         w = W[:, L.index(c)]
-    S = reshape.project(context, o, rig.bent(o, V)[0])
+    S = traits_points.project(context, o, rig.bent(o, V)[0])
     sh = gpu.shader.from_builtin("SMOOTH_COLOR")
     gpu.state.blend_set("ALPHA")
     batch_for_shader(sh, "TRIS", {"pos": S.astype(np.float32), "color": np.concatenate([heat(w), np.full((len(w), 1), .82)], 1).astype(np.float32)}, indices=F.astype(np.int32)).draw(sh)

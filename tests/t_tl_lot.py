@@ -3,7 +3,7 @@ import os, sys, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 import bl_ext.user_default.nemo_kit as kit
 from commun import *
 from mathutils import Matrix, Vector
-from bl_ext.user_default.nemo_kit import folders, layers, mattes, precomp, tl_data, tl_keys, tl_vue, units
+from bl_ext.user_default.nemo_kit import folders, layers, mattes, precomp, dossier_ouvert, tl_data, tl_keys, tl_vue, units
 T = units.T(); O = lambda n: bpy.data.objects[n]; C = bpy.context; NK = bpy.ops.nemo_kit
 def lay(k, name, a=None, b=None, color=(1, 1, 1), x=0, y=0, s=.2):
     NK.add_layer(kind=k, color=color); o = C.object; o.name = name; o.ak_scale_free = True; o.scale = (s, s, 1); o.location.x, o.location.y = x, y
@@ -37,7 +37,7 @@ def e12():
     d = folders.new(C, [a, b], "D"); k = precomp.ctl(d); cam = sc.camera; b.ak_solo = True; T.refresh_visibility(sc); ok("12 solo", vu(b) and not vu(a) and not vu(c) and not cam.hide_render)
     b.ak_solo = False; d.ak_solo = True; T.refresh_visibility(sc); ok("12 solo de dossier", vu(a) and vu(b) and not vu(c)); d.ak_solo = False
     T.give_span(k, sc); T.set_span(k, 5, 10); sc.frame_set(4); x = vu(a); sc.frame_set(5); ok("12 durée du dossier", not x and vu(a)); d.ak_hide = True; T.refresh_visibility(sc); ok("12 œil du dossier", not vu(a) and vu(c)); d.ak_hide = False
-    precomp.enter(C, d); T.refresh_visibility(sc); ok("12 dossier ouvert seul", vu(a) and not vu(c)); precomp.enter(C, None); T.refresh_visibility(sc)
+    dossier_ouvert.enter(C, d); T.refresh_visibility(sc); ok("12 dossier ouvert seul", vu(a) and not vu(c)); dossier_ouvert.enter(C, None); T.refresh_visibility(sc)
 def e14():
     a, = neuf("A", a=10, b=20); sc.frame_set(15); a.hide_viewport = a.hide_render = True; sc.frame_set(1); sc.frame_set(15); ok("14 masqué à la main : jamais remontré", not vu(a))
 def e16():
@@ -116,7 +116,7 @@ def e40():
 def e43():
     a, = neuf("A", a=10, b=20); kit.unregister(); x = hasattr(bpy.types.Object, "ak_entree"); y = vu(a); kit.register(); ok("43 éteint puis rallumé : les données reviennent", not x and y and T.span_of(a, sc) == (10, 20), (x, y, T.span_of(a, sc))); sc.frame_set(5); T.pick(C, []); T.refresh_visibility(sc); ok("43 et la visibilité aussi", not vu(a)); n = [h.__module__ for h in bpy.app.handlers.frame_change_pre].count(tl_vue.__name__); ok("43 un seul gestionnaire", n == 1, n)
 def e44():
-    r = os.path.dirname(kit.__file__); L = [(os.path.relpath(os.path.join(d, f), r), i + 1) for d, _s, fs in os.walk(r) for f in fs if f.endswith((".py", ".json", ".toml", ".md")) and f != "tl_reprise.py" for i, l in enumerate(open(os.path.join(d, f), encoding="utf-8")) if "ae_timeline" in l.lower() or "ae timeline" in l.lower()]; ok("44 plus aucune mention", not L, L)
+    r = os.path.dirname(kit.__file__); L = [(os.path.relpath(os.path.join(d, f), r), i + 1) for d, _s, fs in os.walk(r) for f in fs if f.endswith((".py", ".json", ".toml", ".md")) and f not in {"tl_reprise.py", "anciens_mots.py"} for i, l in enumerate(open(os.path.join(d, f), encoding="utf-8")) if "ae_timeline" in l.lower() or "ae timeline" in l.lower()]; ok("44 plus aucune mention", not L, L)
 for f in [v for k, v in sorted(globals().items()) if k[0] == "e" and k[1:].isdigit()]:
     try: f()
     except Exception: ok(f.__name__ + " va au bout", False, traceback.format_exc()[-700:])

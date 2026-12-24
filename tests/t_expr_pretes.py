@@ -1,7 +1,7 @@
 """Le menu des expressions : chaque ligne marche telle quelle, et chacune est expliquée"""
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, expr_words as W, units, fx, js
+from bl_ext.user_default.nemo_kit import exprs, expr_commandes, expr_words as W, units, fx, js
 T = units.T(); compo(1920, 1080); ops = bpy.ops.nemo_kit; sc.render.fps = 25; sc.frame_start, sc.frame_end = 1, 100
 def neuf(kind, nom): ops.add_layer(kind=kind); o = bpy.context.object; o.name = nom; bpy.context.view_layer.update(); return o
 def cles(o, p, *K):
@@ -25,7 +25,7 @@ for fam, L_ in W.MODELS.items():
     for i, (nom, dit, code) in enumerate(L_):
         p = cur[fam]; o = t if p == X else below; code = W.commented(code)
         if "parent" in code: o.parent = next(q for q in (a, g) if q != o)
-        e = exprs.put(o, p, code); V = [lire(o, p, f) for f in range(1, 101, 3)]; exprs.remove(o, p); o.parent = None; bouge = len({str(v) for v in V}) > 1
+        e = expr_commandes.put(o, p, code); V = [lire(o, p, f) for f in range(1, 101, 3)]; exprs.remove(o, p); o.parent = None; bouge = len({str(v) for v in V}) > 1
         print("VU", fam, nom, V[0], V[8], V[12], V[20], V[-1]); ok(f"prête : {fam}, {nom}", e is None and len(nom) < 25 and len(dit) < 50 and (bouge or "size" in nom or fam in ("Échelle", "Scale")), (e, dit))
 ok("les réglages sont expliqués", all("//" in W.commented(c) for L_ in W.MODELS.values() for _n, _t, c in L_ if c.split(" = ")[0] in W.SAYS and c.split(" = ")[1][0] in "-.0123456789"))
 for k, L_ in W.WORDS.items():
@@ -39,6 +39,6 @@ for k, L_ in W.WORDS.items():
         if "text." in q: o, p = t, X
         if q == "parent": below.parent = a if below != a else g; q = "parent.name"
         # une ligne seule ne donne pas toujours une position : on demande seulement qu'elle se calcule
-        r = exprs.put(o, p, f"__q = (function () {{ return 1 }})();\n{q.rstrip(';')};\nvalue"); exprs.remove(o, p); below.parent = None
+        r = expr_commandes.put(o, p, f"__q = (function () {{ return 1 }})();\n{q.rstrip(';')};\nvalue"); exprs.remove(o, p); below.parent = None
         ok(f"{k} : {code}", r is None and bool(dit) and len(dit) < 36, r)
 print("FIN")

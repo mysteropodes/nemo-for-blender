@@ -1,0 +1,20 @@
+{
+ "La colonne prend la largeur de son plus long contenu": "The column takes the width of its longest content",
+ "Ajuster la largeur au contenu": "Fit Width to Content",
+ "Tirer un bord change la largeur de la colonne, le double-clic l'ajuste à son contenu ; tirer le titre déplace la colonne": "Drag an edge to change the column width, double-click it to fit the content; drag the title to move the column",
+ "Titres des colonnes": "Column Titles",
+ "Reprendre les colonnes, les largeurs et l'ordre d'origine": "Restore the original columns, widths and order",
+ "Ajuster cette colonne": "Fit This Column",
+ "Ajuster toutes les largeurs": "Fit All Widths",
+ "Colonnes : ajuster les largeurs": "Columns: Fit Widths",
+ "Columns, largeur, width, colonnes de la timeline, ajuster au contenu": "Columns, width, resize, timeline columns, fit to content",
+ "Allume la ligne et l'icône sous la souris": "Highlights the row and icon under the mouse",
+ "Survol de la liste": "List Hover",
+ "Éteint la ligne quand la souris quitte la liste": "Clears the highlight when the mouse leaves the list",
+ "Sortie de la liste": "List Leave",
+ "Window": "Window",
+ "échelle": "scale",
+ "Sert de cache à": "Matte For",
+ "Caches": "Mattes",
+ "inversé": "inverted"
+}

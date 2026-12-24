@@ -2,7 +2,6 @@
 Chaque coin est un nul attaché au calque, avec ses propres clés ; la déformation est rigide au plus près (moindres carrés mobiles)."""
 import bpy
 from . import fx_geo
-from .units import T
 
 MOD = "Marionnette"
 

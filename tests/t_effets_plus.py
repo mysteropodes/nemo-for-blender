@@ -2,7 +2,7 @@
 import sys, os, traceback; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import fx, fx_plus, fx_points
+from bl_ext.user_default.nemo_kit import fx, fx_bend, fx_plus, fx_points
 C, A = bpy.context, bpy.ops.nemo_kit
 W_, H_ = 480, 270
 def png(nom, a):
@@ -65,11 +65,11 @@ def _():
 def _():
     compo(W_, H_); o = image("photo2"); C.view_layer.update(); ref = tout("w0"); i = pose(o, "warp"); q = {s[0]: s for s in fx.FX["warp"][3]}; vus = {}
     for axe in (0, 1):
-        for n, (nom, _f) in enumerate(fx_plus.STYLES):
+        for n, (nom, _f) in enumerate(fx_bend.STYLES):
             fx.set_param(o, i, q["axe"], axe); fx.set_param(o, i, q["style"], n); p = tout(f"warp_{axe}_{n:02d}"); d = ecart(p, ref); proches = [k for k, v in vus.items() if ecart(v, p) < 1.0]; vus[nom, axe] = p
             permis = {(nom, 0)} if nom in ("Torsion",) else {("Gonflé", 0), ("Pressé", 0), (nom, 0)} if nom in ("Œil de poisson", "Gonflé", "Pressé") else set()
             ok(f"Déformer : {nom}, axe {axe}, a son propre dessin", d > 1 and not set(proches) - permis, (round(d, 1), proches))
-    ok("les noms de la liste suivent les formules", tuple(s[0] for s in fx_plus.STYLES) == fx.CHOICE["warp", "style"])
+    ok("les noms de la liste suivent les formules", tuple(s[0] for s in fx_bend.STYLES) == fx.CHOICE["warp", "style"])
     from bl_ext.user_default.nemo_kit import precomp
     compo(W_, H_); x = image("petit"); A.add_layer(kind="TEXT", color=(1, 1, 1)); y = C.object; x.select_set(True); A.folder(do="NEW"); k = precomp.ctl(C.scene.collection.children[0]); C.view_layer.update(); r0 = tout("dossier0"); pose(k, "warp", force=80); p = tout("dossier"); ok("Déformer un dossier entier", ecart(p, r0) > 3, ecart(p, r0))
 @essai("transitions")
@@ -94,8 +94,8 @@ def _():
 @essai("cles")
 def _():      # clés, expression, centre posé au milieu, points à tirer, réglage relu d'une 0.7 anglaise
     compo(W_, H_); o = image("quatre"); i = pose(o, "iris"); o[fx.prop(i, "rayon")] = 0.0; o.keyframe_insert(fx.path(i, "rayon"), frame=1); o[fx.prop(i, "rayon")] = 200.0; o.keyframe_insert(fx.path(i, "rayon"), frame=21); n = [(tout("cles", f)[..., :3].max(-1) < 128).mean() for f in (1, 11, 21)]; ok("une clé anime l'effet", n[0] < .01 < n[1] < n[2], n)
-    from bl_ext.user_default.nemo_kit import exprs
-    A.add_layer(kind="RECT", color=(1, 1, 1)); r = C.object; i = pose(r, "mirror"); nom = lambda k: fx.FX[k][0]; exprs.put(r, fx.path(i, "angle"), f'thisComp.layer("{o.name}").effect("Iris Wipe")("Outer Radius") / 10'); sc.frame_set(21); C.view_layer.update(); v = r.evaluated_get(C.evaluated_depsgraph_get())[fx.prop(i, "angle")]; ok("une expression lit et pilote un nouvel effet, avec les noms anglais d'After", abs(v - 20) < .1, v)
+    from bl_ext.user_default.nemo_kit import exprs, expr_commandes
+    A.add_layer(kind="RECT", color=(1, 1, 1)); r = C.object; i = pose(r, "mirror"); nom = lambda k: fx.FX[k][0]; expr_commandes.put(r, fx.path(i, "angle"), f'thisComp.layer("{o.name}").effect("Iris Wipe")("Outer Radius") / 10'); sc.frame_set(21); C.view_layer.update(); v = r.evaluated_get(C.evaluated_depsgraph_get())[fx.prop(i, "angle")]; ok("une expression lit et pilote un nouvel effet, avec les noms anglais d'After", abs(v - 20) < .1, v)
     compo(W_, H_); A.add_layer(kind="TEXT", color=(1, 1, 1)); t = C.object; t.data.body = "Nemo"; t.data.align_x = "LEFT"; C.view_layer.update(); x0, y0, x1, y1 = fx_points.frame(t); i = pose(t, "rramp"); ok("le centre se pose au milieu du texte", abs(t[fx.prop(i, "x")] - (x0 + x1) * 50) < 1 and abs(t[fx.prop(i, "y")] + (y0 + y1) * 50) < 1, (t[fx.prop(i, "x")], (x0 + x1) * 50))
     i = pose(t, "bend"); ok("Courber et Éclair : deux points à tirer dans la vue", [q[1:3] for q in fx_points.points(t) if q[0] == i] == [("dx", "dy"), ("fx", "fy")], fx_points.points(t))
     compo(W_, H_); o = image("quatre"); i = pose(o, "glow"); o["fx%d_strength" % i] = 80.0; del o[fx.prop(i, "force")]; fx.rebuild(o); ok("Lueur posée dans une 0.7 en anglais : son intensité est retrouvée", abs(o.get(fx.prop(i, "force"), 0) - 80) < .01 and "fx%d_strength" % i not in o, dict(o.items()).keys())

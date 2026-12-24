@@ -1,28 +1,13 @@
 """La barre d'outils rangée par familles, comme dans After : un bouton par famille, qui garde le dernier outil pris. Clic : cet outil. Clic long ou clic droit : toute la famille.
 Le raccourci d'une famille passe d'un outil au suivant."""
 import bpy
-from . import tools
-from .tools import CAMERA, DRAWN, PAINT, SHAPES, SOLIDS, TOOLS, VIEWS
+from . import outil_actif, tools
+from .outils_familles import FAMILY, last
+from .tools import TOOLS
 
-#          titre, outils, touche
-FAMILY = {"VIEW": ("Vue", VIEWS, "H"), "CAMERA": ("Caméra", CAMERA, "C"), "SHAPE": ("Formes", SHAPES, "Q"), "SOLID": ("Objets 3D", SOLIDS, ""), "PEN": ("Plume", ("PEN", "POINTS"), "G"),
-          "PAINT": ("Peinture", (*PAINT, "ROTO"), "B"), "PUPPET": ("Marionnette", ("PUPPET", "SHAPPER"), "P"),
-          "LINES": ("Traits dessinés", ("STROKES", "POINTS"), ""), "DRAWN": ("Formes dessinées", DRAWN, "Q")}
 BAR = (("SELECT", "VIEW", "ZOOM"), ("CAMERA", "ROTATE", "ANCHOR"), ("SHAPE", "SOLID", "PEN", "TEXT"), ("PAINT", "PUPPET"))
 # image par image, on passe sans cesse du pinceau au pot et à la gomme : ils gardent chacun leur bouton
 BAR_2D = (("SELECT", "LINES", "VIEW", "ZOOM"), ("BRUSH", "BUCKET", "ERASER"), ("DRAWN", "PUPPET"), ("ROTATE", "ANCHOR"))
-_last = {}                                              # famille : le dernier outil pris
-
-
-def last(k):
-    return _last.get(k, FAMILY[k][1][0])
-
-
-def took(tool):
-    """L'outil pris devient celui de ses familles"""
-    for k, (_t, L, _c) in FAMILY.items():
-        if tool in L:
-            _last[k] = tool
 
 
 def image(k):
@@ -30,7 +15,7 @@ def image(k):
 
 
 def rows(l, context, key):
-    now = tools.current(context)
+    now = outil_actif.current(context)
     for k in FAMILY[key][1]:
         l.operator("nemo_kit.tool", text=TOOLS[k][0], icon_value=image(k), depress=k == now).tool = k
 
@@ -41,7 +26,7 @@ def _menu(key):
 
 def bar(lay, context):
     """La barre, dessinée dans la colonne de gauche de la compo, ou dans son en-tête"""
-    now = tools.current(context)
+    now = outil_actif.current(context)
     for n, part in enumerate(BAR_2D if context.scene.ak_2d else BAR):
         if n:
             lay.separator(factor=.35)

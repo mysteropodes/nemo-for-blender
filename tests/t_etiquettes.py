@@ -1,6 +1,7 @@
 """Couleurs des images clés et volet Texte, dans la vraie interface."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import fx, keylabels as K, text_range as tr
 Q = []; pas = lambda *F: Q.extend(F)
 X = lambda f: G("DOPESHEET_EDITOR", "WINDOW").x + T.x_of(G("DOPESHEET_EDITOR", "WINDOW"), f)
@@ -41,7 +42,7 @@ def tape(): O("Titre").data.body = "Tout suit"
 def sortie():
     with vue(): S().frame_set(50); bpy.ops.nemo_kit.animate_text("EXEC_DEFAULT", True, style="TURN", by="1", out="OUT")
 pas(sans, rien, monte, rien, rien, rien, rien, lambda: ok("volet Texte ouvert", tab() == ["Texte"], tab()), lambda: ok("lignes de l'animateur", P("t_decalage") in lignes() and any(p.startswith(skin.FX_ROW) for p in lignes()), lignes()), lambda: S().frame_set(9), rien, rien, rien, shot("texte"),
-    lambda: S().frame_set(12), lambda: col("Titre", skin.WATCH, P("t_decalage")), rien, rien, rien, lambda: ok("chronometre : enleve les cles", not T.curves_for(O("Titre"), P("t_decalage"))), lambda: touche("Z", oskey=True), rien, rien, rien, lambda: ok("Cmd+Z les remet", len(T.curves_for(O("Titre"), P("t_decalage"))) == 1),
+    lambda: S().frame_set(12), lambda: col("Titre", tl_places.WATCH, P("t_decalage")), rien, rien, rien, lambda: ok("chronometre : enleve les cles", not T.curves_for(O("Titre"), P("t_decalage"))), lambda: touche("Z", oskey=True), rien, rien, rien, lambda: ok("Cmd+Z les remet", len(T.curves_for(O("Titre"), P("t_decalage"))) == 1),
     ajoute, rien, rien, lambda: ok("propriete ajoutee en ligne", P("t_rot") in lignes(), lignes()), tape, rien, rien, rien, lambda: ok("texte retape suivi", tr.inputs(O("Titre").modifiers[tr.FIRST])["Texte"].value == "Tout suit"), shot("texte2"),
     sortie, rien, rien, rien, lambda: S().frame_set(58), rien, rien, rien, shot("texte3"), lambda: ok("deux animateurs", len(tr.animators(O("Titre"))) == 2))
 def double():

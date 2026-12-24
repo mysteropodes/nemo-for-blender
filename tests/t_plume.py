@@ -1,7 +1,7 @@
 """La plume et l'animation du tracé, à la souris."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import pen, trace, tools, fx, footage
+from bl_ext.user_default.nemo_kit import pen, tl_places, trace, tools, fx, footage
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 R = {}
 act = lambda: bpy.context.view_layer.objects.active
@@ -36,7 +36,7 @@ Q = [esc, rien, vide, lambda: touche("G"), rien, rien, lambda: ok("G prend la pl
   vide, outil("PEN"), rien, pt(300, 850), pt(600, 950), pt(900, 850), lambda: touche("V"), rien, rien, lambda: ok("tracé ouvert : un contour le rend visible", [s[1] for s in fx.stack(act())] == ["stroke"] and not P()["closed"], fx.stack(act())), shot("ouvert"),
   outil("PEN"), rien, pt(900, 850), pt(1200, 950), lambda: ok("un tracé ouvert se reprend par son bout", n() == [4], n()), lambda: touche("RET"), rien, lambda: ok("Entrée : fini, rien de choisi", not pen.cur["o"] and not bpy.context.selected_objects), pt(1500, 900), pt(1600, 900), pt(1600, 1000), pt(1500, 900), lambda: ok("puis un nouveau calque", n() == [3] and len([o for o in S().objects if o.type == "CURVE" and "ak_trace" in o]) >= 3, n()),
   # le tracé s'anime
-  lambda: R.update(o=act()), a(0), lambda: touche("M"), rien, lambda: ok("M : ligne Tracé dans la timeline", trace.PATH in T.shown(act()), T.shown(act())), geste(lambda: [lambda: col(act().name, 47 if False else __import__("bl_ext.user_default.nemo_kit.skin", fromlist=["x"]).WATCH, trace.PATH), rien]), lambda: ok("chronomètre : première clé", trace.animated(act()) and len(trace.curve(act()).keyframe_points) == 1),
+  lambda: R.update(o=act()), a(0), lambda: touche("M"), rien, lambda: ok("M : ligne Tracé dans la timeline", trace.PATH in T.shown(act()), T.shown(act())), geste(lambda: [lambda: col(act().name, 47 if False else tl_places.WATCH, trace.PATH), rien]), lambda: ok("chronomètre : première clé", trace.animated(act()) and len(trace.curve(act()).keyframe_points) == 1),
   a(20), rien, gl(1600, 1000, 1700, 1040), rien, lambda: ok("bouger un point pose une clé", len(trace.curve(act()).keyframe_points) == 2, len(trace.curve(act()).keyframe_points)), shot("trace"),
   a(10), rien, lambda: ok("à mi-chemin, la forme est entre les deux", 1605 < px(P()["pts"][2][0])[0] < 1695, px(P()["pts"][2][0])), a(0), rien, lambda: ok("au début, la première forme", proche(px(P()["pts"][2][0]), (1600, 1000)), px(P()["pts"][2][0])),
   a(20), rien, pt(1650, 900 + 0) if False else rien, a(30), rien, gl(1500, 900, 1450, 800), a(25), rien, lambda: ok("trois poses", len(trace.poses(act())) == 3 and 1452 < px(P()["pts"][0][0])[0] < 1498, px(P()["pts"][0][0])),

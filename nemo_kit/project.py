@@ -1,7 +1,6 @@
 """Panneau Projet : compositions, images, vidéos et sons du fichier. Affiché dans un éditeur NLA dont on ne garde que le volet."""
-import os
 import bpy
-from . import comp_ui, floating, panes, tc, units
+from . import comp_ui, floating, reperes, tc
 
 
 def items():
@@ -37,7 +36,7 @@ class AK_PT_project(bpy.types.Panel):
         ims, sounds = items()
         c = l.column(align=True)
         for sc in bpy.data.scenes:
-            if q in sc.name.lower() and not units.backstage(sc):
+            if q in sc.name.lower() and not reperes.backstage(sc):
                 comp_ui.row(c, wm, sc, s)
         for x, ic in [(i, "FILE_MOVIE" if i.source == "MOVIE" else "FILE_IMAGE") for i in ims] + [(i, "FILE_SOUND") for i in sounds]:
             if q in x.name.lower():

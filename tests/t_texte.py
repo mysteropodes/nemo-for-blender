@@ -1,6 +1,6 @@
 import sys, os, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import fx, text_range as tr
+from bl_ext.user_default.nemo_kit import fx, text_range as tr, text_prets
 compo()
 def ink(f, x0=0, x1=480, k=0): return sum(v for v in (f(x, y)[k] for x in range(x0, x1, 2) for y in range(20, 250, 2)) if v > 8) / 255
 g = lambda f: (round(ink(f, 0, 240)), round(ink(f, 240, 480)))
@@ -28,7 +28,7 @@ def poids(style, by, body="MMM MMM", **kw):
     o = neuf(body, .8); bpy.ops.nemo_kit.animate_text(style=style, by=by, out=kw.get("out", "IN")); i = tr.animators(o)[-1][0]; k = t.curves_for(o, fx.path(i, "t_decalage")) or t.curves_for(o, fx.path(i, "t_debut")); return o, i, (int(k[0].keyframe_points[1].co.x) if k else 30)
 o, i, e = poids("FADE", "1"); f = rendu("mot", 1 + round((e - 1) * .3)); h = rendu("mot_fin", e); ok("par mot : le premier avant le second", g(f)[0] > 1.5 * g(f)[1] and g(h)[1] > 10, (g(f), g(h)))
 o, i, e = poids("FADE", "1", out="OUT"); f, h = rendu("sortie0", 1), rendu("sortie1", e); ok("disparition", sum(g(f)) > 20 > 2 > sum(g(h)), (g(f), g(h)))
-for st in tr.PRESETS:
+for st in text_prets.PRESETS:
     o, i, e = poids(st, "0", "MOTION"); q = max(2, 1 + round((e - 1) * .4)); a, b = rendu("st_" + st, q), rendu("st_%s_fin" % st, e if st != "SHAKE" else 17)
     n = sum(abs(a(x, y)[0] - b(x, y)[0]) + abs(a(x, y)[2] - b(x, y)[2]) for x in range(0, 480, 4) for y in range(0, 270, 4)); ok("style " + st, n > 1500 and sum(g(b)) > 20, (round(n), g(a), g(b)))
 # couleur, approche

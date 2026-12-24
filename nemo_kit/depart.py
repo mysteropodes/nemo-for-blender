@@ -1,15 +1,14 @@
 """Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule."""
 import os
 import bpy
-from . import panes, shortcuts, theme
-from . import units
-from .units import in_comp
+from . import panes, reperes, shortcuts, theme
+from .reperes import in_comp
 
 BLEND = os.path.join(os.path.dirname(__file__), "after.blend")
 
 
 def ready():
-    return units.space() is not None
+    return reperes.space() is not None
 
 
 class AK_OT_start(bpy.types.Operator):
@@ -46,19 +45,19 @@ class AK_OT_start(bpy.types.Operator):
         if not ready():
             home = context.scene
             with bpy.data.libraries.load(BLEND) as (_there, here):      # workspace.append_activate remettrait les colonnes à leur taille d'usine
-                here.workspaces = [units.SPACE]
+                here.workspaces = [reperes.SPACE]
             new = here.workspaces[0]                                    # « Motion.001 » si l'utilisateur a déjà un espace de ce nom
             new["ak_espace"] = True
             bpy.app.timers.register(lambda: _finish(win, home, self_keep), first_interval=.1)
             self_keep = self.keep and not context.blend_data.filepath
         else:
-            win.workspace = units.space()
+            win.workspace = reperes.space()
         return {"FINISHED"}
 
 
 def _finish(win, home, keep):
     """La fenêtre a changé d'espace : la composition peut s'ouvrir dedans"""
-    ws = units.space()
+    ws = reperes.space()
     if ws is None:
         return None
     if win.workspace != ws:

@@ -3,16 +3,10 @@ Chaque clé retient le numéro d'une pose ; entre deux clés, la forme passe d'u
 import json
 import bpy
 from . import autokey
-from .units import T
+from .pen_points import poses
+from .reperes import T
 
 PATH = '["ak_trace"]'
-
-
-def poses(o):
-    try:
-        return json.loads(o.get("ak_poses", "{}"))
-    except (TypeError, ValueError):
-        return {}
 
 
 def flat(o):
@@ -31,13 +25,13 @@ def animated(o):
 
 def split(sp, n):
     """Ajoute des points sur le plus long segment jusqu'à en avoir n, sans changer la forme"""
-    from . import pen
+    from . import pen_points
     from mathutils import Vector
     v = lambda x, y: Vector((x, y, 0))
     q = {"closed": sp[0], "pts": [[v(*p[1:3]), v(*p[3:5]), v(*p[5:7]), bool(p[0])] for p in sp[1:]]}
     while 1 < len(q["pts"]) < n:
-        a = max(pen.segments(q), key=lambda s: (q["pts"][s[0]][0] - q["pts"][s[1]][0]).length)[0]
-        pen.insert(q, a, .5)
+        a = max(pen_points.segments(q), key=lambda s: (q["pts"][s[0]][0] - q["pts"][s[1]][0]).length)[0]
+        pen_points.insert(q, a, .5)
     return [q["closed"], *([int(p[3]), *(c for h in p[:3] for c in h[:2])] for p in q["pts"])]
 
 
@@ -112,7 +106,7 @@ def edited(context, o):
 
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
-    from .folder_time import clock
+    from .temps_lecture import clock
     from .blur import hour
     for o in scene.objects:
         if o.type == "CURVE" and "ak_trace" in o:

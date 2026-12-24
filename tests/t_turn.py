@@ -1,7 +1,7 @@
 """Dessin au curseur : les dessins défilent avec un réglage, animable, qui tient ou recommence, et se tait pendant qu'on dessine"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
-from bl_ext.user_default.nemo_kit import paint, fx, tween as W
+from bl_ext.user_default.nemo_kit import paint, fx, fx_pile, tween as W
 C = bpy.context
 compo(480, 270); sc.frame_end = 60
 o = paint.new_layer(C, "D"); lay = o.data.layers[0]
@@ -32,4 +32,4 @@ sc.render.film_transparent = False; o.location.x = 0; A_, B_ = large(0), large(2
 bpy.ops.object.mode_set(mode="PAINT_GREASE_PENCIL"); C.view_layer.update(); from bl_ext.user_default.nemo_kit import fx_turn; fx_turn._watch(sc); m = o.modifiers["Dessin au curseur"]; ok("en dessinant, on voit sa case", not m.show_viewport and m.show_render)
 bpy.ops.object.mode_set(mode="OBJECT"); fx_turn._watch(sc); ok("puis le réglage reprend", m.show_viewport)
 bpy.ops.nemo_kit.fx_edit(do="REMOVE", i=i); ok("effet retiré, rien ne reste", "Dessin au curseur" not in o.modifiers and not [d for d in (o.animation_data.drivers if o.animation_data else ()) if "Dessin au curseur" in d.data_path])
-ok("réservé aux calques dessinés", fx.fits(o, "turn") and not any(fx.fits(q, "turn") for q in sc.objects if q.type != "GREASEPENCIL"))
+ok("réservé aux calques dessinés", fx_pile.fits(o, "turn") and not any(fx_pile.fits(q, "turn") for q in sc.objects if q.type != "GREASEPENCIL"))

@@ -5,11 +5,11 @@ import traceback
 import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
-from bpy_extras.view3d_utils import location_3d_to_region_2d
 from gpu_extras.batch import batch_for_shader
-from . import blur, canvas, sound, units
-from .comp import PX, comp_camera
+from . import blur, canvas, reperes, sound, units
+from .comp import PX, comp_camera, frame
 from .units import T, in_comp
+from .vue_prise import scaled
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
 RES = (("AUTO", "Automatique"), ("1", "Pleine"), ("2", "Demi"), ("4", "Quart"), ("8", "Un huitième"))
@@ -56,19 +56,6 @@ def _get():
     return _shader
 
 
-def frame(context, region=None, r3=None):
-    """Cadre de la compo dans la vue, en pixels : x0, y0, x1, y1. Vue tournée : le cadre tel qu'il serait droit, autour du même centre (voir canvas.py)"""
-    region, r3, s = region or context.region, r3 or context.space_data.region_3d, context.scene
-    cam = s.camera
-    if not cam or not r3 or r3.view_perspective != "CAMERA":
-        return None
-    seen = r3.view_matrix.inverted()                    # la caméra telle que la vue l'a dessinée : pendant la lecture, l'objet a déjà une image d'avance
-    p = [location_3d_to_region_2d(region, r3, seen @ v) for v in cam.data.view_frame(scene=s)]
-    if any(q is None for q in p):
-        return None
-    return min(q.x for q in p), min(q.y for q in p), max(q.x for q in p), max(q.y for q in p)
-
-
 def percent(context, region=None, r3=None):
     f = frame(context, region, r3)
     return (f[2] - f[0]) / context.scene.render.resolution_x * 100 if f else 0.0
@@ -76,10 +63,8 @@ def percent(context, region=None, r3=None):
 
 def window(context):
     """(aire, région, région 3D) de la vue de la compo"""
-    for a in context.screen.areas:
-        if a.type == "VIEW_3D":
-            return a, next(r for r in a.regions if r.type == "WINDOW"), a.spaces.active.region_3d
-    return None, None, None
+    q = reperes.voisine(context, "VIEW_3D")
+    return (q["area"], q["region"], q["area"].spaces.active.region_3d) if q else (None, None, None)
 
 
 def _picture(c, keep=False):
@@ -91,8 +76,8 @@ def _picture(c, keep=False):
         if not keep:
             _off.update(size=size, off=off)
     off = off if keep else _off["off"]
-    from . import fusion
-    with fusion.offscreen(c.scene, c.view_layer, reg, v):
+    from . import fusion_vue
+    with fusion_vue.offscreen(c.scene, c.view_layer, reg, v):
         off.draw_view3d(c.scene, c.view_layer, v, reg, r3.view_matrix, r3.window_matrix, do_color_management=True, draw_background=False)
     if gpu.state.active_framebuffer_get() != back:      # le premier calcul fait perdre la vue en cours, grille et barre avec : on la redessine aussitôt
         bpy.app.timers.register(lambda a=c.area: _bar(a, "WINDOW"), first_interval=0)
@@ -184,8 +169,7 @@ def set_percent(context, pct):
     r3.update()
     now = percent(context, reg, r3)
     if now:
-        fac = (r3.view_camera_zoom / 50 + math.sqrt(2)) ** 2 / 4 * pct / now
-        r3.view_camera_zoom = max(-30, min(600, (math.sqrt(4 * fac) - math.sqrt(2)) * 50))
+        r3.view_camera_zoom = scaled(r3.view_camera_zoom, pct / now)
         r3.view_camera_offset = (0, 0)
         a.tag_redraw()
 
@@ -260,7 +244,7 @@ class AK_OT_viewer(bpy.types.Operator):
             a, reg, r3 = window(context)
             if canvas.straight(context, r3):            # Blender lit ce cadre dans la vue droite
                 self.report({"INFO"}, "La vue est remise droite pour tracer la zone")
-            with context.temp_override(area=a, region=reg):
+            with context.temp_override(**reperes.voisine(context, "VIEW_3D")):
                 return bpy.ops.view3d.render_border("INVOKE_DEFAULT") and {"FINISHED"}
         return self.execute(context)
 
@@ -270,7 +254,7 @@ class AK_OT_viewer(bpy.types.Operator):
         sp, cam = a.spaces.active, comp_camera(s)
         if self.do == "zoom":
             if v == "FIT":
-                with context.temp_override(area=a, region=_reg):
+                with context.temp_override(**reperes.voisine(context, "VIEW_3D")):
                     canvas.fit(context)
             else:
                 set_percent(context, float(v))

@@ -2,45 +2,11 @@
 import re
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import bench, exprs, folders, palette, precomp
-from .blending import image_node
-from .layers import color_source, flat_color
-from .units import T, in_comp
-
-
-def cite(text, names, call="layer"):
-    """Change les noms cités par layer("…") ou comp("…") dans une expression"""
-    return re.sub(r"(\b" + call + r"\s*\(\s*)([\"'])((?:\\.|(?!\2).)*)\2", lambda m: m[1] + m[2] + names.get(m[3].replace("\\" + m[2], m[2]), m[3]).replace(m[2], "\\" + m[2]) + m[2], text)
-
-
-def follow(names, objs, call="layer"):
-    """Les expressions de ces calques citent les nouveaux noms"""
-    n = 0
-    for o in objs:
-        for p, r in exprs.recs(o).items():
-            t = cite(r["t"], names, call)
-            if t != r["t"]:
-                on = r.get("on", True)
-                exprs.put(o, p, t)
-                if not on:
-                    exprs.switch(o, p, False)
-                n += 1
-    return n
-
-
-def rename(pairs):
-    """[(calque, dossier ou compo, nouveau nom)] ; deux passes, pour que deux noms puissent s'échanger"""
-    old = {x: x.name for x, _n in pairs}
-    for k, (x, _n) in enumerate(pairs):
-        x.name = f"~{k}~"
-    for x, n in pairs:
-        x.name = n
-    L = {old[x]: x.name for x in old if isinstance(x, bpy.types.Object)}
-    C = {old[x]: x.name for x in old if isinstance(x, bpy.types.Scene)}
-    for q in (L, C):
-        if q:
-            follow(q, [o for o in bpy.data.objects if exprs.KEY in o], "layer" if q is L else "comp")
-    return sum(old[x] != x.name for x in old)
+from . import bench, dossier, dossiers_lus, folders, palette
+from .aplats import color_source, flat_color
+from .fx_noeuds import image_node
+from .renommer import rename
+from .reperes import T, in_comp
 
 
 class AK_Names(bpy.types.PropertyGroup):
@@ -59,7 +25,7 @@ def things(context, q):
     if q.where == "COMPS":
         return [c for c in sorted(bpy.data.scenes, key=lambda c: c.name) if in_comp(c)]
     if q.where == "SEL":
-        return precomp.items(bench.picked(context, True), s)
+        return dossier.items(bench.picked(context, True), s)
     out = []
 
     def walk(N):
@@ -68,7 +34,7 @@ def things(context, q):
                 out.append(n[1])
             if n[0] == "COLL":
                 walk(n[2])
-    walk(folders.tree(s))
+    walk(dossiers_lus.tree(s))
     return out
 
 
@@ -103,7 +69,7 @@ class AK_OT_names(bench.Op, bpy.types.Operator):
 
 
 def sort_of(o):
-    if precomp.is_ctl(o):
+    if dossier.is_ctl(o):
         return "FOLDER"
     if o.type == "MESH":
         return "IMAGE" if image_node(o) else "SOLID"
@@ -126,15 +92,15 @@ class AK_OT_pick(bench.Op, bpy.types.Operator):
 
     def execute(self, context):
         a, q = context.view_layer.objects.active, context.scene.ak_names
-        L = [o for o in folders.ordered_layers(context) if not o.hide_select and o.type not in {"CAMERA", "LIGHT"}]
-        L += [k for c in context.scene.collection.children_recursive if (k := precomp.ctl(c)) and not k.hide_select and k not in L]
+        L = [o for o in dossiers_lus.ordered_layers(context) if not o.hide_select and o.type not in {"CAMERA", "LIGHT"}]
+        L += [k for c in context.scene.collection.children_recursive if (k := dossier.ctl(c)) and not k.hide_select and k not in L]
         if self.by == "NAME":
             if not q.find:
                 return self.no("Écrire d'abord le texte dans « Chercher »")
-            name = lambda o: (precomp.folder(o, context.scene) or o).name
+            name = lambda o: (dossier.folder(o, context.scene) or o).name
             G = [o for o in L if (q.find in name(o) if q.case else q.find.lower() in name(o).lower())]
         elif self.by == "INVERT":
-            G = [o for o in L if not o.select_get() and not precomp.is_ctl(o)]
+            G = [o for o in L if not o.select_get() and not dossier.is_ctl(o)]
         elif a is None or not a.select_get():
             return self.no("Sélectionner d'abord un calque modèle")
         elif self.by == "SORT":

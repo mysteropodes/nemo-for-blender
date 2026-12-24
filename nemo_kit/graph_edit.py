@@ -1,9 +1,9 @@
 """Gestes dans l'éditeur de graphes : clés, poignées, courbes, boîte de transformation, sélection, déplacement de la vue."""
 import math
 import bpy
-from bpy.props import BoolProperty, EnumProperty
+from bpy.props import BoolProperty
 from . import cage, graph, traj
-from .units import T, fr
+from .reperes import T, fr
 
 ATTR = ("co", "handle_left", "handle_right")
 REST = ("handle_left_type", "handle_right_type", "interpolation", "easing", "back", "amplitude", "period", "select_control_point", "select_left_handle", "select_right_handle", "type")
@@ -595,7 +595,7 @@ class AK_OT_graph_fit(bpy.types.Operator):
         graph.span[sc.name] = lo, hi
         region = next(r for r in a.regions if r.type == "WINDOW")
         with context.temp_override(region=region):
-            X = lambda f: T().x_of(region, f)
+            X = lambda f, d=graph.late(context): T().x_of(region, f, d)
             m = T().px(40)
             for _n in range(2):                         # deux passes : le zoom de Blender arrondit
                 k = (X(f1) - X(f0)) / max(region.width - 2 * m, 1)
@@ -620,7 +620,7 @@ class AK_OT_graph_native(bpy.types.Operator):
 
 def toggle(self, context):
     """Maj+F3 et bouton de la timeline : nos courbes dans une compo, l'éditeur de Blender ailleurs"""
-    from .units import in_comp
+    from .reperes import in_comp
     sc, a = context.scene, context.area
     if a is None or a.type == "GRAPH_EDITOR" or not in_comp(sc) or not T().is_open(context):
         return T().native_graph(self, context)

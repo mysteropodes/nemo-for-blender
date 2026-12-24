@@ -1,10 +1,10 @@
 """Effets de temps : écho et postérisation temporelle.
 L'écho lit la trace du calque : un maillage caché, un point par image, qui porte la place du calque à cette image. Tout est natif, donc
 le rendu marche sans Nemo Kit. La postérisation pose un palier sur toutes les courbes du calque."""
-import math
 import bpy
-from . import anchor, exprs, follow, fx, multiparent
-from .units import OPA, ROT, T, in_comp
+from . import ancre, exprs, follow, fx_pile, parents_lus, parents_passages
+from .courbes import lanes
+from .reperes import ROT, T, in_comp
 
 TRACE, STEP = "AK Trace · ", "ak_pas"
 _sig, _busy = {}, [False]
@@ -31,16 +31,16 @@ def holder(o, key="ak_passe", tag=TRACE):
 
 def sign(o, s):
     out = [s.frame_start, s.frame_end, s.render.fps, s.render.fps_base]
-    for q in multiparent.line(o)[:12]:
+    for q in parents_lus.line(o)[:12]:
         out.append(repr([exprs._prop_sig(q, p) for p in ("location", ROT, "scale")]))
-        if anchor.on(q):
-            out.append(repr(exprs._prop_sig(q, anchor.PATH)))
+        if ancre.on(q):
+            out.append(repr(exprs._prop_sig(q, ancre.PATH)))
         out.append(tuple(round(v, 5) for r in q.matrix_parent_inverse for v in r) if q.parent else 0)
         k = follow.spec(q)
         if k:
             out.append(repr([follow.at(q, f)[:] for f in range(s.frame_start, s.frame_end + 1, 3) if follow.at(q, f)]))
-        if multiparent.on(q):
-            out.append(multiparent.sign(q))
+        if parents_lus.on(q):
+            out.append(parents_passages.sign(q))
     return out
 
 
@@ -65,23 +65,14 @@ def trace(o, s):
 # ---------------------------------------------------------------- les paliers
 def rate(o, above):
     """Cadence demandée par le calque, ou par un calque d'effets posé au-dessus"""
-    r = [o.get(fx.prop(i, "ips"), 12) for i, k, on in fx.stack(o) if k == "poster" and on]
+    r = [o.get(fx_pile.prop(i, "ips"), 12) for i, k, on in fx_pile.stack(o) if k == "poster" and on]
     rank = getattr(o, "ak_ordre", 0)
     r += [v for n, v in above if n < rank]
     return min(r) if r else 0
 
 
-def lanes(o):
-    """Toutes les courbes du calque : clés, et résultats d'expressions"""
-    for x in (o, o.data, getattr(o.data, "shape_keys", None)):
-        ad = getattr(x, "animation_data", None)
-        if ad:
-            yield from T().curves_of(x)
-            yield from (d for d in ad.drivers if d.driver.expression == "frame" and all(v.name == "frame" for v in d.driver.variables))
-
-
 def stepped(o, step, start):
-    from . import remap
+    from . import temps_video, video_branche
     for c in lanes(o):
         m = next((m for m in c.modifiers if m.type == "STEPPED" and not m.name.startswith("AK net")), None)
         if step > 1.001:
@@ -97,8 +88,8 @@ def stepped(o, step, start):
             o.update_tag()
     if abs(o.get(STEP, 1.0) - step) > 1e-4:
         o[STEP] = float(step)
-        if remap.source(o) == o:
-            remap.bind(o)
+        if temps_video.source(o) == o:
+            video_branche.bind(o)
 
 
 def settle(s=None):
@@ -109,10 +100,10 @@ def settle(s=None):
     try:
         fps, stacks = s.render.fps / s.render.fps_base, [(o, o.get("ak_fx", "")) for o in s.objects]
         for o, st in stacks:
-            if '"echo"' in st and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
+            if ('"echo"' in st or '"particles"' in st) and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
                 trace(o, s)
         poster = any('"poster"' in st for _o, st in stacks)
-        above = [(getattr(o, "ak_ordre", 0), o.get(fx.prop(i, "ips"), 12)) for o, st in stacks if poster and o.get("ak_adjust") and o.ak_visible for i, k, on in fx.stack(o) if k == "poster" and on]
+        above = [(getattr(o, "ak_ordre", 0), o.get(fx_pile.prop(i, "ips"), 12)) for o, st in stacks if poster and o.get("ak_adjust") and o.ak_visible for i, k, on in fx_pile.stack(o) if k == "poster" and on]
         for o, _st in stacks:
             if poster or STEP in o:
                 r = rate(o, above) if poster and o.type != "CAMERA" and not o.get("ak_adjust") else 0

@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as P2
-from bl_ext.user_default.nemo_kit import canvas, fx_comp, rulers, snap, tools, viewer
+from bl_ext.user_default.nemo_kit import canvas, comp, fx_comp, rulers, snap, viewer, vue_prise
 def r3(): return A("VIEW_3D").spaces.active.region_3d
 def deg(): return round(math.degrees(canvas.angle(r3())), 2)
 def monde(x, y): s = S().render; return Vector(((x - s.resolution_x / 2) / 100, (s.resolution_y / 2 - y) / 100, 0))
@@ -63,7 +63,7 @@ def plat():
     ok(f"cadre à sa place ({deg():g}°{' miroir' if r3().use_view_flip_x else ''})", e < 1.2, round(e, 2))
 def zoom():
     with vue():
-        x, y = pt(1200, 300); g = bpy.context.region; z = r3().view_camera_zoom, tuple(r3().view_camera_offset); tools.zoom_at(bpy.context, x - g.x, y - g.y, z[0] + 20); r3().update(); q = pt(1200, 300)
+        x, y = pt(1200, 300); g = bpy.context.region; z = r3().view_camera_zoom, tuple(r3().view_camera_offset); vue_prise.zoom_at(bpy.context, x - g.x, y - g.y, z[0] + 20); r3().update(); q = pt(1200, 300)
         ok("zoom : le point sous la souris reste sous la souris", pres((x, y), q, 1.5), ((x, y), q)); r3().view_camera_zoom, r3().view_camera_offset = z; r3().update()
 def seul(n):
     def f():
@@ -111,7 +111,7 @@ def scene(a, f=False):
             outil("SELECT"), rien, outil("TEXT"), rien, texte, rien, v_texte, seltext, shot("texte" + n), outil("SELECT")]
 # ---- caméra 3D animée
 def cam3d():
-    c = S().camera; tools.place_camera(S(), "3D"); c.keyframe_insert("location", frame=1); c.keyframe_insert("rotation_euler", frame=1); c.location.x += 4; c.rotation_euler.y += .25; c.keyframe_insert("location", frame=40); c.keyframe_insert("rotation_euler", frame=40); S().frame_set(30); bpy.context.view_layer.update(); r3().update()
+    c = S().camera; comp.place_camera(S(), "3D"); c.keyframe_insert("location", frame=1); c.keyframe_insert("rotation_euler", frame=1); c.location.x += 4; c.rotation_euler.y += .25; c.keyframe_insert("location", frame=40); c.keyframe_insert("rotation_euler", frame=40); S().frame_set(30); bpy.context.view_layer.update(); r3().update()
 def v_cam():
     with vue(): f = viewer.frame(bpy.context); t = canvas.of(bpy.context, f=f); g = bpy.context.region
     c = S().camera; m = [c.matrix_world @ v for v in c.data.view_frame(scene=S())]; e = 0

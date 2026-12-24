@@ -1,6 +1,7 @@
 """Éditeur de graphes dans la timeline : affichage, clés, poignées, boîte, vitesse, liste de gauche."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import graph as g, graph_edit as ge
 Q = []; pas = lambda *F: Q.extend(F)
 D = "DOPESHEET_EDITOR"
@@ -77,9 +78,9 @@ def bord(c):
     return {"R": (r.x + b[2], r.y + (b[1] + b[3]) / 2 + 9), "T": (r.x + (b[0] + b[2]) / 2 + 11, r.y + b[3])}[c]
 pas(geste(lambda: tire(*bord("R"), 20 * ppf(), 0)), *trois, lambda: ok("boite : etirer le temps", im() == [10, 40, 100], im()), lambda: op("graph_fit", every=True), rien, rien, vue_ok("tout voir", 10, 100), shot("boite"),
     # une seule propriété, depuis la liste
-    lambda: col("Boite", skin.PROP + 6, "rotation_euler"), *trois, lambda: ok("liste : une propriete", [l.name for l in L()] == ["Rotation"], [l.name for l in L()]), shot("rotation"),
-    lambda: col("Boite", skin.PROP + 6, "location", shift=True), *trois, lambda: ok("Maj : deux proprietes", len(L()) == 3, [l.name for l in L()]),
-    lambda: col("Boite", skin.PROP + 6, "location"), *trois, lambda: ok("position seule", len(L()) == 2, [l.name for l in L()]), nues,
+    lambda: col("Boite", tl_places.PROP + 6, "rotation_euler"), *trois, lambda: ok("liste : une propriete", [l.name for l in L()] == ["Rotation"], [l.name for l in L()]), shot("rotation"),
+    lambda: col("Boite", tl_places.PROP + 6, "location", shift=True), *trois, lambda: ok("Maj : deux proprietes", len(L()) == 3, [l.name for l in L()]),
+    lambda: col("Boite", tl_places.PROP + 6, "location"), *trois, lambda: ok("position seule", len(L()) == 2, [l.name for l in L()]), nues,
     # vitesse
     lambda: setattr(S(), "ak_graph_kind", "SPEED"), *trois, lambda: ok("vitesse : une courbe pour la position", [l.name for l in L()] == ["Position"], [l.name for l in L()]), geste(lambda: [lambda: clic(*P("Position", 40))]), *trois, shot("vitesse"))
 def allure(f, c):

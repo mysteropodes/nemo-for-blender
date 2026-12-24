@@ -1,0 +1,16 @@
+{
+"Lire la compo, ou arrêter la lecture": "Play the comp, or stop playback",
+"Lire l'aperçu": "Play preview",
+"Lecture de l'aperçu en mémoire": "RAM preview playback",
+"Lecture de l'aperçu": "Preview playback",
+"La mémoire de l'aperçu ne tient pas toute la zone : lecture des images %d à %d": "The preview memory cannot hold the whole work area: playing frames %d to %d",
+"La souris a bougé": "The mouse moved",
+"Guet de l'aperçu": "Preview watch",
+"Oublier les images gardées et libérer leur mémoire": "Forget the kept frames and free their memory",
+"Vider l'aperçu": "Purge Preview",
+"Aperçu vidé : %d images": "Preview purged: %d frames",
+"Aperçu en mémoire": "Preview in Memory",
+"Garder les images de la compo sur la carte graphique : la lecture va à la vraie vitesse, avec le son, et la barre verte montre ce qui est prêt": "Keep the comp's frames on the graphics card: playback runs in real time, with sound, and the green bar shows what is ready",
+"Mémoire de l'aperçu (Mo)": "Preview memory (MB)",
+"Au-delà, les images les plus loin de la tête de lecture partent d'abord": "Beyond this, the frames farthest from the playhead go first"
+}

@@ -3,9 +3,10 @@ que toute machine sait lire, scripts interdits compris. Ils ne vivent que dans l
 ni les solos, ni la lecture."""
 import bpy
 from bpy.app.handlers import persistent
-from . import precomp, tl_data, tl_vue
-from .folder_time import CASE, sources
-from .units import T, backstage
+from . import dossier, tl_durees, tl_vue
+from .reperes import T, backstage
+from .temps_lecture import CASE, sources
+from .film_marques import SHEET
 
 MARK = "ak_natif"                                       # ce qui a été posé sur ce calque
 FLAGS, ACTS = ("hide_render", "hide_viewport"), '["ak_vis"]'      # ce qui cache un calque ; ce qui éteint un calque d'effets
@@ -16,9 +17,9 @@ def _bounds(scene, src):
     """{calque: {horloge: (première, dernière image)}} que lui imposent les dossiers qui le contiennent. Horloge : un contrôle remappé, ou None pour la compo"""
     out = {}
     for c in scene.collection.children_recursive:
-        k = precomp.ctl(c)
+        k = dossier.ctl(c)
         if k and k.ak_duree:
-            for o in {*c.all_objects, k.get(precomp.BACK)} - {None}:
+            for o in {*c.all_objects, k.get(dossier.BACK), k.get(SHEET)} - {None}:
                 _narrow(out.setdefault(o, {}), src.get(k), k.ak_entree, k.ak_sortie)
     return out
 
@@ -50,7 +51,7 @@ def _drive(o, path, own, held):
             when[clock] = read(f"t{len(when)}", clock, CASE)
         return when[clock]
     if own:
-        tl_data.ensure_span(o)
+        tl_durees.ensure_span(o)
         say.append(f"{read('a', o, 'ak_entree')}-.5<={hour(own[0])}<={read('b', o, 'ak_sortie')}+.5")
     say += [f"{a - .5}<={hour(k)}<={b + .5}" for k, (a, b) in held.items()]
     on = " and ".join(say)
@@ -64,13 +65,13 @@ def lay():
         say, src = tl_vue.judge(scene), sources(scene)
         B = _bounds(scene, src)
         for o in scene.objects:
-            if o is None or o in done or o.library or o.override_library or precomp.is_ctl(o) and precomp.LOW not in o:
+            if o is None or o in done or o.library or o.override_library or dossier.is_ctl(o) and dossier.LOW not in o:
                 continue
             done.add(o)
             on, span = say(o)
             hour, held = src.get(o), B.get(o, {})
-            own = (hour,) if o.ak_duree and precomp.LOW not in o else None
-            if precomp.LOW in o:                        # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
+            own = (hour,) if o.ak_duree and dossier.LOW not in o else None
+            if dossier.LOW in o:                        # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
                 _narrow(held, None, *span)
             elif (hour or "ak_cp_bornes" in o) and not own:                      # l'heure du dossier peut sortir de la compo
                 _narrow(held, hour, *span)

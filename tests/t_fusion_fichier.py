@@ -2,7 +2,7 @@
 import sys, os, subprocess, time; sys.path.insert(0, os.environ["AK_TESTS"])
 import numpy as np
 from commun import *
-from bl_ext.user_default.nemo_kit import comp, fusion, fx, fx_comp, index, layers, precomp
+from bl_ext.user_default.nemo_kit import comp, fusion, fusion_ordre, fx, fx_comp, index, layers, precomp
 A = bpy.ops.nemo_kit.add_layer; D = OUT + "/fusion_f"; os.makedirs(D + "/vide", exist_ok=True)
 def calque(q, k, x=0, y=0): A(kind="SOLID", color=q); o = bpy.context.object; o.scale = (k, k, 1); o.location.x, o.location.y = x, y; return o
 def seul(*L):
@@ -15,7 +15,7 @@ def monte(q):
     sc = bpy.context.scene; sc.eevee.taa_render_samples = 8; comp.set_background(sc, (.1, .1, .2)); a = calque((.2, .5, .8), 1); b = calque((.6, .3, .1), .5, -1); b.active_material.ak_mode = q
     b.keyframe_insert("location", frame=1); b.location.x = 1.5; b.keyframe_insert("location", frame=20); c = calque((.9, .8, .1), .25, .5, .6); A(kind="ADJUST"); e = bpy.context.object; bpy.ops.nemo_kit.fx_add(kind="invert"); d = calque((.3, .9, .4), .2, -.8, -.6)
     d.active_material.ak_mode = "SCREEN"; layers.sync_stack(sc); bpy.context.view_layer.update(); return sc.name
-def etat(): return sorted(s.name for s in bpy.data.scenes), sorted(g.name for g in bpy.data.node_groups if g.name.startswith("Nemo Kit – tr")), [(s.name, s.compositing_node_group.name if s.compositing_node_group else None, s.render.use_compositing, fusion.PACKED in s) for s in bpy.data.scenes], len(bpy.data.cameras), len(bpy.data.objects)
+def etat(): return sorted(s.name for s in bpy.data.scenes), sorted(g.name for g in bpy.data.node_groups if g.name.startswith("Nemo Kit – tr")), [(s.name, s.compositing_node_group.name if s.compositing_node_group else None, s.render.use_compositing, fusion_ordre.PACKED in s) for s in bpy.data.scenes], len(bpy.data.cameras), len(bpy.data.objects)
 def lit(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; w, h = i.size; q = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(q); bpy.data.images.remove(i); return q.reshape(h, w, 4)[..., :3] * 255
 def image(n, f, p): s = bpy.data.scenes[n]; s.frame_set(f); s.render.filepath = p; bpy.ops.render.render(write_still=True, scene=n)
 F = (1, 12, 20); noms = [monte("DIFFERENCE"), monte("OVERLAY")]
@@ -49,5 +49,5 @@ for o in sc.objects:
     if "ak_adjust" in o: o["ak_vis"] = o.get("ak_vis", 1)
 try: bpy.ops.wm.save_as_mainfile(filepath=D + "/interdit/f.blend")
 except RuntimeError as e: print("échec attendu", str(e)[:80])
-ok("enregistrement raté : rien ne reste", not [q for q in bpy.data.scenes if fusion.PACKED in q or q.name.startswith(fusion.TEMP)])
+ok("enregistrement raté : rien ne reste", not [q for q in bpy.data.scenes if fusion_ordre.PACKED in q or q.name.startswith(fusion.TEMP)])
 print("TEMPS enregistrer", round(t1, 3)); print("FIN")

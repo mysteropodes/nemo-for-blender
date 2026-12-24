@@ -4,8 +4,8 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty, FloatProperty, IntProperty, PointerProperty
-from . import bench, drawings, exprs, trace, traj
-from .units import OPA, ROT, T
+from . import bench, drawings, expr_notes, trace, traj_cles
+from .reperes import ROT, T
 
 
 class AK_Spring(bpy.types.PropertyGroup):
@@ -22,7 +22,7 @@ class AK_Spring(bpy.types.PropertyGroup):
 
 # ---------------------------------------------------------------- quelles clés
 def able(o, p):
-    return p != trace.PATH and not (p == "location" and traj.KEY in o) and not exprs.on(o, p)
+    return p != trace.PATH and not (p == "location" and traj_cles.KEY in o) and not expr_notes.on(o, p)
 
 
 def groups(context):

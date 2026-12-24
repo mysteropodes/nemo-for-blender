@@ -1,6 +1,7 @@
 # Modes de fusion : vitesse de la lecture à 1920 × 1080, avec 0, 1, 3 et 8 calques fondus qui bougent
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
+from bl_ext.user_default.nemo_kit import fusion_vue
 L = []
 def grand():
     with vue(): bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=1920, height=1080, fps=60, seconds=4, color=(.05, .06, .08), mode="2D")
@@ -11,10 +12,10 @@ def grand():
 def met(n):
     for i, o in enumerate(L): o.active_material.ak_mode = ("MULTIPLY", "OVERLAY", "HUE")[i % 3] if i < n else "NORMAL"
     S().frame_set(1); W().view_layer.update(); lisse(); C["t"], C["n"] = [], n; joue()
-def mesure(*a, vieux=fusion._compose):
+def mesure(*a, vieux=fusion_vue._compose):
     """Temps d'une image fondue, carte graphique comprise"""
     t = time.perf_counter(); yield from vieux(*a); carte_finie(); C["t"].append(time.perf_counter() - t)
-fusion._compose = mesure; C["t"] = []
+fusion_vue._compose = mesure; C["t"] = []
 def fin():
     d = time.time() - nb[1]; print("INFO", C["n"], "calques fondus :", round(nb[0] / d, 1), "images par seconde ; image fondue", round(sorted(C["t"])[len(C["t"]) // 2] * 1000 if C["t"] else 0, 1), "ms"); C[C["n"]] = nb[0] / d
     with vue(): bpy.ops.screen.animation_cancel(restore_frame=False)

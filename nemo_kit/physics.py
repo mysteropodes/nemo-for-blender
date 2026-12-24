@@ -8,9 +8,9 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, PointerProperty
 from mathutils import Vector
 from mathutils.geometry import convex_hull_2d
-from . import bench, exprs, follow, traj, units
+from . import bench, cadres, expr_notes, exprs, follow, traj_cles
 from .comp import size_units
-from .units import ROT, T
+from .reperes import ROT, T
 
 ROLE, KEEP = "ak_physique", "ak_physique_avant"
 STEP, PASS = 10, 12                                     # pas de calcul par image, passes de résolution par pas
@@ -203,7 +203,7 @@ def _round(P):
 def body(o, M, still):
     """Le corps d'un calque, tel qu'il est avec la matrice M"""
     P = [p for n in range(len(o.data.splines)) for L in follow.pieces(o, n) for p in L] if o.type == "CURVE" else []
-    P = P or [Vector((x, y, 0)) for x, y in {(round(c.x, 6), round(c.y, 6)) for c in units.box(o)}]
+    P = P or [Vector((x, y, 0)) for x, y in {(round(c.x, 6), round(c.y, 6)) for c in cadres.box(o)}]
     P = [M @ Vector((p.x, p.y, 0)) for p in P]
     P = list({(round(p.x, 5), round(p.y, 5)) for p in P})
     ox, oy, a = M.translation.x, M.translation.y, math.atan2(M[1][0], M[0][0])
@@ -311,7 +311,7 @@ def write(s, o, V, a, tol):
 
 def clear(o, a, b):
     """Enlève les clés de position et de rotation de la partie simulée"""
-    from .poses import T_remove
+    from .poses_faites import T_remove
     for p, I in (("location", (0, 1)), (ROT, (2,))):
         for fc in list(T().curves_for(o, p)):
             if fc.array_index in I:
@@ -329,7 +329,7 @@ class AK_OT_physics(bench.Op, bpy.types.Operator):
         ok = lambda o: o.type in {"CURVE", "FONT", "MESH", "GREASEPENCIL"}
         still = [o for o in s.objects if o.get(ROLE) == "STILL" and ok(o) and o.ak_visible]
         P = [o for o in bench.picked(context) if ok(o) and o not in still]
-        L = [o for o in P if not (exprs.on(o, "location") or exprs.on(o, ROT) or traj.on(o) or follow.spec(o))]
+        L = [o for o in P if not (expr_notes.on(o, "location") or expr_notes.on(o, ROT) or traj_cles.on(o) or follow.spec(o))]
         if not P:
             return self.no("Sélectionner les calques qui doivent tomber")
         if not L:

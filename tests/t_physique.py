@@ -1,7 +1,7 @@
 """Physique 2D : chute exacte, empilement stable, rebond, pente, obstacle animé, clés allégées"""
 import sys, os, bpy, math, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import units, physics as Y, exprs
+from bl_ext.user_default.nemo_kit import units, cadres, physics as Y, exprs
 S = bpy.context.scene; O = bpy.ops.nemo_kit; T = units.T()
 def neuf(k="RECT", x=0, y=0, e=.2, c=(1, 1, 1)):
     O.add_layer("EXEC_DEFAULT", kind=k, color=c); o = bpy.context.object; o.scale = (e, e, 1); o.location = (x, y, 0); bpy.context.view_layer.update(); return o
@@ -25,7 +25,7 @@ q = monde(120); q.gravity, q.bounce, q.friction, q.sides = 100, 25, 40, True; im
 L = [neuf(("RECT", "ELLIPSE")[i % 2], x=-3 + 1.1 * (i % 6), y=-1 + .95 * (i // 6), e=.12 + .08 * random.random(), c=(1, i / 24, 0)) for i in range(24)]
 for o in L[::3]: o.rotation_euler.z = random.random()
 choisir(*L); t = time.time(); O.physics(); t = time.time() - t
-def cadre(o, f): M = exprs.matrix(o, f); return [M @ c for c in units.box(o)] if o.name.startswith("Rect") else [M.translation + units.Vector((x, y, 0)) * o.scale.x * 2 for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+def cadre(o, f): M = exprs.matrix(o, f); return [M @ c for c in cadres.box(o)] if o.name.startswith("Rect") else [M.translation + units.Vector((x, y, 0)) * o.scale.x * 2 for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 e = max(max(abs(p.x) - 4, -3 - p.y) for o in L for f in range(0, 121, 5) for p in cadre(o, f)); ok("24 calques : personne ne sort du cadre", e < .06, round(e, 3)); ok("24 calques : temps et nombre de clés", t < 30 and sum(map(nbc, L)) < 24 * 60, (round(t, 1), sum(map(nbc, L))))
 rendu("tas", 120); rendu("tas0", 0); a = [tuple(ou(o, 120)) for o in L]; S.frame_set(0); O.physics(); ok("relancée : même départ, même arrivée", max(math.dist(u, ou(o, 120)) for u, o in zip(a, L)) < .02)
 O.physics_role(do="CLEAR"); ok("enlever : tout revient en place, sans clé", abs(L[0].location.x + 3) < 1e-4 and nbc(L[0]) == 0)

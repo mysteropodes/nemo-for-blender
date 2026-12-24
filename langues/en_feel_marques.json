@@ -1,0 +1,9 @@
+{
+"Marqueur numéroté : Maj + un chiffre le pose à la tête de lecture, le chiffre seul y retourne": "Numbered marker: Shift + a digit sets it at the playhead, the digit alone goes back to it",
+"Marqueur numéroté": "Numbered marker",
+"Y aller": "Go to it",
+"Pas de marqueur {0} : Maj + {1} le pose": "No marker {0}: Shift + {1} sets it",
+"0 à 9": "0 to 9",
+"Aller au marqueur de ce numéro, Maj : le poser ici": "Go to the marker with this number, Shift: set it here",
+"Clic : zoom avant. Alt+clic : zoom arrière. Glisser : encadrer la zone à agrandir. Alt+glisser : zoom continu. Double-clic sur l'outil : 100 %": "Click: zoom in. Alt+click: zoom out. Drag: frame the area to enlarge. Alt+drag: continuous zoom. Double-click the tool: 100%"
+}

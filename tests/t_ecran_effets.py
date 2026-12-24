@@ -3,7 +3,8 @@ DIT = {"AK Ombre": "AK Shadow", "Effet : Flou": "Effect: Blur", "Effet : Vignett
 import os, sys, json
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import fx, panes, finder, langue
+from bl_ext.user_default.nemo_kit import tl_places
+from bl_ext.user_default.nemo_kit import fx, fx_pile, panes, finder, langue
 o = lambda: O("Rectangle")
 FX = skin.FX_ROW
 def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
@@ -12,17 +13,17 @@ def cree():
         for k in ("GRADIENT", "NULL", "TEXT", "RECT"): bpy.ops.nemo_kit.add_layer(kind=k)
         bpy.ops.nemo_kit.fx_add(kind="shadow"); bpy.ops.nemo_kit.fx_add(kind="tint")
     S().frame_set(10); touche("E")
-def v_e(): ok("E montre les effets", sorted(T.shown(o())) == sorted(fx.paths(o())), T.shown(o())); col("Rectangle", skin.EYE, FX + "1")
+def v_e(): ok("E montre les effets", sorted(T.shown(o())) == sorted(fx_pile.paths(o())), T.shown(o())); col("Rectangle", skin.EYE, FX + "1")
 def v_fx(): ok("fx sur la ligne eteint l'effet", fx.stack(o())[0][2] is False, fx.stack(o())); col("Rectangle", skin.EYE, FX + "1")
-def v_fx2(): ok("et le rallume", fx.stack(o())[0][2] is True); ok("la ligne ne masque pas le calque", not o().hide_viewport); col("Rectangle", skin.WATCH, '["fx1_distance"]')
+def v_fx2(): ok("et le rallume", fx.stack(o())[0][2] is True); ok("la ligne ne masque pas le calque", not o().hide_viewport); col("Rectangle", tl_places.WATCH, '["fx1_distance"]')
 def v_cle(): n = [k.co[0] for f in T.curves_for(o(), '["fx1_distance"]') for k in f.keyframe_points]; ok("chronometre : une cle sur l'effet", n == [10], n); S().frame_set(30)
 def tire():
-    x0, y = ligne("Rectangle", '["fx1_distance"]'); x = x0 + T.px(skin.VALUE + 8); ev(x, y); ev(x, y, "LEFTMOUSE", "PRESS"); [ev(x + k * 20, y) for k in range(1, 5)]; ev(x + 80, y, "LEFTMOUSE", "RELEASE")
+    x0, y = ligne("Rectangle", '["fx1_distance"]'); x = x0 + T.px(tl_places.VALUE + 8); ev(x, y); ev(x, y, "LEFTMOUSE", "PRESS"); [ev(x + k * 20, y) for k in range(1, 5)]; ev(x + 80, y, "LEFTMOUSE", "RELEASE")
 def v_tire(): n = [round(k.co[0]) for f in T.curves_for(o(), '["fx1_distance"]') for k in f.keyframe_points]; ok("tirer la valeur pose une cle", n == [10, 30] and o()["fx1_distance"] > 16, (n, o()["fx1_distance"])); S().frame_set(20)
-def v_milieu(): ok("la valeur est animee entre les deux", 15 < o()["fx1_distance"] < T.curves_for(o(), '["fx1_distance"]')[0].evaluate(30), o()["fx1_distance"]); col("Rectangle", skin.VALUE + 12, '["fx1_couleur"]')
+def v_milieu(): ok("la valeur est animee entre les deux", 15 < o()["fx1_distance"] < T.curves_for(o(), '["fx1_distance"]')[0].evaluate(30), o()["fx1_distance"]); col("Rectangle", tl_places.VALUE + 12, '["fx1_couleur"]')
 def v_coul(): shot("ex_couleur")(); esc()
 def champ(): o().ak_f1_1 = 80; ok("champ du panneau : opacite", o()["fx1_opacite"] == 80, o()["fx1_opacite"]); o().ak_f1_1 = 300; ok("borne a 100", o()["fx1_opacite"] == 100)
-def nom(): panes.show(bpy.context, "Projet"); x0, y = ligne("Rectangle", FX + "2"); clic(x0 + T.px(skin.WATCH + 10), y)
+def nom(): panes.show(bpy.context, "Projet"); x0, y = ligne("Rectangle", FX + "2"); clic(x0 + T.px(tl_places.WATCH + 10), y)
 def v_nom(): r = next(r for a in W().screen.areas if panes.side_of(a) == "L" for r in a.regions if r.type == "UI"); ok("cliquer le nom ouvre Options d'effet", r.active_panel_category == "Effets", r.active_panel_category); touche("SPACE", ctrl=True)
 def v_cherche(): shot("ex_recherche")(); esc()
 def mene():
@@ -42,7 +43,7 @@ def boucle():
     for f, r in ((0, 0), (10, 90)): o().rotation_euler.z = math.radians(r); o().keyframe_insert("rotation_euler", frame=f)
     with vue(): bpy.ops.nemo_kit.expression("EXEC_DEFAULT", kind="CYCLE", path="rotation_euler")
     S().frame_set(5); a = o().rotation_euler.z; S().frame_set(25); ok("loopOut repete", abs(o().rotation_euler.z - a) < .01, (a, o().rotation_euler.z))
-    x0, y = ligne("Rectangle", '["fx1_distance"]'); clic(x0 + T.px(skin.WATCH), y, alt=True)
+    x0, y = ligne("Rectangle", '["fx1_distance"]'); clic(x0 + T.px(tl_places.WATCH), y, alt=True)
 def v_alt(): shot("ex_expression")(); esc()
 def cherche(debut):
     def f():

@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
 import bpy
-from . import align, bucket, dims, exprs, floating, fusion, multiparent, panes, pivot, reshape, shape_look, sound, source_text, units
+from . import align, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, multiparent, panes, pivot, pivot_place, precomp, reshape, shape_look, sound, source_text, tous_ensemble, units
 from .fx_ui import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -38,12 +38,13 @@ class AK_PT_selected(_P):
             c = lay.column()
             c.enabled = False
             c.label(text="Aucun calque sélectionné")
-            from .tools import SHAPES, current
+            from .outil_actif import current
+            from .outils_familles import SHAPES
             if context.mode == "OBJECT" and in_comp(context.scene) and current(context) in {*SHAPES, "PEN"}:
                 shape_look.draw_new(lay, context)
             return
-        r = lay.row(align=True)
-        r.prop(o, "name", text="")
+        r, many = lay.row(align=True), tous_ensemble.several(context) and in_comp(context.scene)
+        tous_ensemble.head(r, context) if many else r.prop(o, "name", text="")
         if in_comp(context.scene) and not sound.pure(o):   # réinitialise tout, tout en haut, sans prendre de ligne
             r.separator(factor=.4)
             r.operator("nemo_kit.reset_transform", text="", icon="LOOP_BACK", emboss=False)
@@ -69,7 +70,7 @@ class AK_PT_selected(_P):
                     def watch(r, i=i, on=on):
                         q = r.operator("nemo_kit.prop", text="", icon="PREVIEW_RANGE", emboss=on, depress=on)
                         q.do, q.name, q.path, q.ci = "WATCH", o.name, path, i
-                    panes.line(c, f"{label} {'XYZ'[i]}", watch).prop(o, f, text="")
+                    panes.line(c, f"{label} {'XYZ'[i]}", watch).prop(o, tous_ensemble.twin(o, f), text="")
                 return
             on = bool(t and t.curves_for(o, path))
 
@@ -80,11 +81,11 @@ class AK_PT_selected(_P):
             tall = path == "location" and len(fields) == 3      # à trois côte à côte, un nombre de trois chiffres perd le dernier
             v = v.column(align=True) if tall else v
             for f in fields:
-                v.prop(o, f, text=f[-1].upper() if tall else "")
+                v.prop(o, tous_ensemble.twin(o, f), text=f[-1].upper() if tall else "")
         if o.get("ak_son"):
             line("Niveau (dB)", sound.PATH, ("ak_niveau",))
         if in_comp(context.scene) and not sound.pure(o):
-            if o.mode == "OBJECT" and pivot.able(o):
+            if o.mode == "OBJECT" and pivot_place.able(o):
                 pivot.draw(c, context, o)
                 c.separator()
             d3 = units.is_3d(o)
@@ -96,7 +97,9 @@ class AK_PT_selected(_P):
             multiparent.draw(c, context, o)
         c = lay.column(align=True)
         n = color_source(o)
-        if shape_look.able(o) and in_comp(context.scene):
+        if many:
+            tous_ensemble.draw_paint(c, context)
+        elif fond_contour.able(o) and in_comp(context.scene):
             shape_look.draw(c, o)
             if n and n.type == "VALTORGB":
                 c.template_color_ramp(n, "color_ramp")
@@ -105,8 +108,15 @@ class AK_PT_selected(_P):
         elif n and n.type == "VALTORGB":
             c.template_color_ramp(n, "color_ramp")
         for x in blended(context, [o]):
-            panes.line(c, "Mode").prop(x, "ak_mode", text="")
-            if not fusion.LIVE and fusion.KEY in x and x.ak_mode != "NORMAL":
+            v = panes.line(c, "Mode")
+            v.menu("AK_MT_mode", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name) if many else v.prop(x, "ak_mode", text="")
+            if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
+                k = precomp.ctl(x)
+                if comp_lu.comp_of(k):
+                    panes.line(c, "").prop(k, "ak_par_camera")
+                if film_marques.FILM not in k:               # une compo filmée est déjà une image entière
+                    panes.line(c, "").prop(k, "ak_entier")
+            if not fusion_ordre.LIVE and fusion_ordre.KEY in x and x.ak_mode != "NORMAL":
                 c.label(text="Fondu au rendu ; dans la vue, à partir de Blender 5.3", icon="INFO")
 
 
@@ -128,7 +138,9 @@ class AK_PT_text(_P):
 
     def draw(self, context):
         o, l = context.object, self.layout
-        if o.type == "FONT":
+        if o.type == "FONT" and len(tous_ensemble.texts(context)) > 1 and tous_ensemble.several(context):
+            tous_ensemble.draw_text(l, context)
+        elif o.type == "FONT":
             d = o.data
             r = l.row(align=True)
             keyed = bool(T() and T().curves_for(o, source_text.PATH))
@@ -139,6 +151,8 @@ class AK_PT_text(_P):
             c = l.column(align=True)
             for q, n in (("size", "Taille"), ("space_line", "Interligne"), ("space_character", "Approche")):
                 panes.line(c, n).prop(d, q, text="")
+            if in_comp(context.scene) and o.select_get():
+                shape_look.draw_text(c, context)
             l.row(align=True).prop(d, "align_x", expand=True, icon_only=True)
             l.operator("nemo_kit.show_text", text="Animer ce texte", icon="FONT_DATA")
         m = modifier_of(o)

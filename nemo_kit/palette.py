@@ -7,10 +7,12 @@ import re
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import bench, fx, precomp, shape_look
-from .blending import image_node
-from .layers import color_source
-from .units import T, in_comp
+from . import bench, fond_contour, fx, fx_pile
+from .aplats import color_source
+from .couleurs import from_hex, hexa, linear, srgb
+from .fx_noeuds import image_node
+from .reperes import T
+from .teintes import close, get, put, slots
 
 STORE, KEY = ".AK Palettes", "ak_teintes"
 _busy = [False]
@@ -18,86 +20,7 @@ _pics = None
 
 
 # ---------------------------------------------------------------- couleurs
-def linear(c):
-    return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
-
-
-def srgb(c):
-    c = min(1.0, max(0.0, c))
-    return c * 12.92 if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
-
-
-def hexa(c):
-    return "".join(f"{round(srgb(v) * 255):02X}" for v in c[:3])
-
-
-def from_hex(h):
-    h = h.lstrip("#")
-    h = "".join(x * 2 for x in h) if len(h) == 3 else h
-    return tuple(linear(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4))
-
-
-def close(a, b, e=.006):
-    """Même couleur à l'écran, à un pas de 8 bits près"""
-    return all(abs(srgb(x) - srgb(y)) < e for x, y in zip(a[:3], b[:3]))
-
-
 # ---------------------------------------------------------------- les endroits d'un calque qui portent une couleur
-def slots(o):
-    """{endroit: nom affiché} : fond, bouts d'un dégradé, puis chaque couleur des effets"""
-    out, n = {}, color_source(o) if o.get("ak_calque") else None
-    if n and n.type == "RGB":
-        out["fond"] = "Fond"
-    elif n and n.type == "VALTORGB":
-        out |= {f"d{i}": f"Dégradé {i + 1}" for i in range(len(n.color_ramp.elements))}
-    for i, k, _on in fx.stack(o):
-        for q in fx.params(k, o, i):
-            if q[2] == fx.C:
-                out[fx.prop(i, q[0])] = f"{fx.title(o, i, k)} · {q[1]}"
-    return out
-
-
-def get(o, s):
-    if s.startswith("fx"):
-        return tuple(o[s]) if s in o else None
-    n = color_source(o)
-    if s == "fond":
-        return tuple(n.outputs[0].default_value) if n and n.type == "RGB" else None
-    E = n.color_ramp.elements if n and n.type == "VALTORGB" else []
-    return tuple(E[int(s[1:])].color) if s[1:].isdigit() and int(s[1:]) < len(E) else None
-
-
-def put(o, s, c):
-    """Change la couleur à cet endroit, sans toucher à la transparence"""
-    old = get(o, s)
-    if old is None:
-        return False
-    if close(old, c, 1e-5):
-        return True
-    c = (*c[:3], old[3] if len(old) > 3 else 1)
-    if s.startswith("fx"):
-        i, _, key = s[2:].partition("_")
-        kind = next((k for n, k, _on in fx.stack(o) if str(n) == i), None)
-        q = next((q for q in fx.FX[kind][3] if q[0] == key), None) if kind else None
-        if q is None:
-            return False
-        fx.set_param(o, int(i), q, c)
-        T().key_if_animated(bpy.context, o, fx.path(int(i), key), None)
-        return True
-    m = next((m for m in o.material_slots if m.material and m.material.node_tree == color_source(o).id_data), None)
-    if m and m.material.users - m.material.use_fake_user > 1 and any(q is not o and m.material in [x.material for x in q.material_slots] for q in bpy.data.objects):
-        m.material = m.material.copy()                  # sinon un autre calque changerait avec lui
-    n = color_source(o)
-    if s == "fond":
-        n.outputs[0].default_value = c
-        if m:
-            m.material.diffuse_color = c
-    else:
-        n.color_ramp.elements[int(s[1:])].color = c
-    o.update_tag()
-    return True
-
-
 def links(o):
     try:
         return json.loads(o.get(KEY, "{}"))
@@ -204,20 +127,20 @@ def aim(context, o, where):
     """L'endroit du calque visé, créé s'il manque : un contour, ou « Remplir » sur une image"""
     S = slots(o)
     if where == "LINE":
-        if not shape_look.able(o):
+        if not fond_contour.able(o):
             return None
-        shape_look.lay(o, True)
-        return fx.prop(shape_look.stroke(o)[0], "couleur")
+        fond_contour.lay(o, True)
+        return fx_pile.prop(fond_contour.stroke(o)[0], "couleur")
     if where == "FX":
-        return next((s for s in S if s.startswith("fx") and not (shape_look.stroke(o) and s == fx.prop(shape_look.stroke(o)[0], "couleur"))), None)
-    fill = next((fx.prop(i, "couleur") for i, k, on in fx.stack(o) if k == "fill" and on), None)
+        return next((s for s in S if s.startswith("fx") and not (fond_contour.stroke(o) and s == fx_pile.prop(fond_contour.stroke(o)[0], "couleur"))), None)
+    fill = next((fx_pile.prop(i, "couleur") for i, k, on in fx_pile.stack(o) if k == "fill" and on), None)
     if fill or "fond" in S:
         return fill or "fond"
     if "d0" in S:
         return "d0"
-    if fx.fits(o, "fill"):
+    if fx_pile.fits(o, "fill"):
         i = fx.add(context, o, "fill")
-        return fx.prop(i, "couleur") if i else None
+        return fx_pile.prop(i, "couleur") if i else None
     return next(iter(S), None)
 
 

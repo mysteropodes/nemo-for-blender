@@ -3,16 +3,10 @@ Kease demande normalement cette liste à l'éditeur de Blender, qui la rend vide
 import sys
 import bpy
 from . import traj
-from .units import T, in_comp
+from .kease_appel import TREE, _quiet, there
+from .reperes import T, in_comp
 
-TREE = "KeaseNodeTree"
 _original = _end = None
-_quiet = [False]
-
-
-def there():
-    """Kease est installé et activé"""
-    return any(k == "kease" or k.endswith(".kease") for k in bpy.context.preferences.addons.keys())
 
 
 def drawing(c):
@@ -27,23 +21,6 @@ def _finished(channels, message):
         tween.take(bpy.context)
     if not _quiet[0]:
         _end(channels, message)
-
-
-def press():
-    """Applique la courbe affichée dans Kease, comme son bouton. Rend ce qui l'empêche, ou rien"""
-    M = {n.rsplit(".kease.", 1)[-1]: m for n, m in sys.modules.items() if ".kease." in n and m}
-    try:
-        p, run = M["ui.panel"].get(), M["backend"].run
-        curve, prefs = p.curve, p.prefs
-    except (KeyError, AttributeError):
-        return "Ouvrir d'abord le volet Kease"
-    _quiet[0] = True
-    try:
-        run("apply_curve", prefs, curve=curve, section=None)
-    except Exception as e:                              # il explique lui-même son refus
-        return str(e)
-    finally:
-        _quiet[0] = False
 
 
 def _fcurves():

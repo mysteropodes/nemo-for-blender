@@ -1,10 +1,8 @@
 """Habillage de Blender aux couleurs de Nemo, avec sa police. Les réglages d'avant sont gardés pour pouvoir revenir."""
 import json
-import os
 import bpy
-from .style import ACCENT, ACCENT_HI, BG, DIM, FAINT, GUTTER, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET
+from .style import ACCENT, ACCENT_HI, BG, DIM, FONT, GUTTER, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET
 
-FONT = os.path.join(os.path.dirname(__file__), "fonts", "Manrope-Regular.ttf")
 SPACES = ("view_3d", "graph_editor", "file_browser", "nla_editor", "dopesheet_editor", "image_editor", "sequence_editor",
           "properties", "text_editor", "node_editor", "outliner", "info", "preferences", "console", "clip_editor",
           "topbar", "statusbar", "spreadsheet")
@@ -122,39 +120,7 @@ class AK_OT_theme(bpy.types.Operator):
         return {"FINISHED"}
 
 
-def keys():
-    from . import keymap
-    keymap.refresh()
-
-
-class AK_Preferences(bpy.types.AddonPreferences):
-    bl_idname = __package__
-    theme_backup: bpy.props.StringProperty(options={"HIDDEN"})
-    after_keys: bpy.props.BoolProperty(name="Raccourcis After Effects", default=True, update=lambda self, context: keys(),
-                                       description="V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… comme dans After, dans la compo et la timeline seulement. Sans l'option, le clavier reste celui de Blender")
-    snapping: bpy.props.BoolProperty(name="Aligner pendant les gestes", description="Accroche les calques qu'on déplace aux autres calques, à la compo et aux repères. Cmd tenu pendant le geste inverse ce réglage")
-    tl_follow: bpy.props.BoolProperty(name="Les clés suivent le calque", default=True, description="Quand son entrée ou sa sortie est amenée à la tête de lecture")
-    tl_influence: bpy.props.FloatProperty(name="Influence des lissages (%)", default=33.33, min=.1, max=100)
-    reader: bpy.props.BoolProperty(name="Modes de fusion exacts sans Nemo Kit", default=True,
-                                   description="Un projet qui a des modes de fusion emporte un petit lecteur : sur un Blender sans Nemo Kit, un avertissement propose de l'autoriser, et la vue montre alors les modes exacts. Sans l'option, pas d'avertissement et des modes approchés dans la vue. Le rendu est juste dans les deux cas")
-
-    def draw(self, context):
-        from . import depart, updates
-        if not depart.ready():
-            depart.draw(self.layout)
-        self.layout.prop(self, "after_keys")
-        self.layout.prop(self, "tl_follow")
-        self.layout.prop(self, "tl_influence")
-        self.layout.prop(self, "reader")
-        r = self.layout.row()
-        r.operator("nemo_kit.theme", text="Habillage Nemo Kit")
-        s = r.row()
-        s.enabled = bool(self.theme_backup)
-        s.operator("nemo_kit.theme", text="Apparence d'avant").restore = True
-        updates.draw(self.layout)
-
-
-classes = (AK_OT_theme, AK_Preferences)
+classes = (AK_OT_theme,)
 
 
 def register():

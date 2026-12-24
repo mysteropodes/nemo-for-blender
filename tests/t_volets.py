@@ -44,7 +44,7 @@ def outil(): O("Rectangle").select_set(True); p = pn(); R["k"] = p.request("tool
 pas(outil, rien, lambda: ok("Overshoot pose ses pilotes", O("Rectangle").animation_data.drivers and all("kease" in d.driver.expression.lower() for d in O("Rectangle").animation_data.drivers), R["m"]), lambda: touche("Z", "DOPESHEET_EDITOR", oskey=True), rien, rien, rien)
 for k, n in (("KEASE", "kease"), ("L", "projet"), ("R", "proprietes")):
     pas(op(k, "FLOAT"), *att, lambda k=k, n=n: ok(f"{n} : detache, plus dans la fenetre principale", etat()[k] == "FLOAT" and F.docked(k) is None, (etat(), types())), photo("f_" + n, k),
-        lambda k=k, n=n: ok(f"{n} : titre et accroche a la fenetre", any(F._title(w) == F.PANES[k][1] and F._send(w, "parentWindow") for w in F._cocoa_windows()), [F._title(w) for w in F._cocoa_windows()]))
+        lambda k=k, n=n: ok(f"{n} : titre et accroche a la fenetre", any(F._title(w) == F.titre(F.floating(k)) and F._send(w, "parentWindow") for w in F._cocoa_windows()), [F._title(w) for w in F._cocoa_windows()]))
 pas(shot("tous_detaches"), lambda: ok("il ne reste que la compo et la timeline", types() == ["DOPESHEET", "VIEW_3D"], types()))
 pas(courbe, rien, lambda: ok("Kease detache agit toujours", cles() != R["c"], R["m"]))
 def scene(): W().scene = bpy.data.scenes.new("Autre")
@@ -55,13 +55,13 @@ def onglet(n):
     return f
 pas(onglet("Layout"), rien, rien, lambda: R.update(l3=WS()[0].scene.name, l=[(w.workspace.name, types(w)) for w in WS()]), onglet("Motion"), *att, lambda: ok("chaque onglet retrouve sa scene, volets detaches", R["l3"] == "Scene" and {w.scene.name for w in WS()} == {"Compo 1"}, (R["l3"], [w.scene.name for w in WS()])), lambda: ok("aller-retour vers Scene 3D : les volets sont toujours la", etat()["L"] == etat()["R"] == etat()["KEASE"] == "FLOAT", (R["l"], etat(), [types(w) for w in WS()])))
 def garde(): p = OUT + "/volets.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p, load_ui=True)
-pas(garde, *att, *att, lambda: ok("enregistre, rouvert : encore detaches et accroches", [etat()[k] for k in ("L", "R", "KEASE")] == ["FLOAT"] * 3 and sum(bool(F._send(w, "parentWindow")) for w in F._cocoa_windows()) == 3 and {F.PANES[k][1] for k in ("L", "R", "KEASE")} <= {F._title(w) for w in F._cocoa_windows()}, (etat(), [(F._title(w), bool(F._send(w, "parentWindow"))) for w in F._cocoa_windows()])))
+pas(garde, *att, *att, lambda: ok("enregistre, rouvert : encore detaches et accroches", [etat()[k] for k in ("L", "R", "KEASE")] == ["FLOAT"] * 3 and sum(bool(F._send(w, "parentWindow")) for w in F._cocoa_windows()) == 3 and {F.titre(F.floating(k)) for k in ("L", "R", "KEASE")} <= {F._title(w) for w in F._cocoa_windows()}, (etat(), [(F._title(w), bool(F._send(w, "parentWindow"))) for w in F._cocoa_windows()])))
 for k, n in (("L", "projet"), ("R", "proprietes"), ("KEASE", "kease")):
     pas(op(k, "DOCK"), *att, lambda k=k, n=n: ok(f"{n} : rattache", etat()[k] == "DOCK", (etat(), types())))
 pas(*att, lambda: ok("rattaches a leur place, sans bande vide", len(WS()) == 1 and trou() < 60 and larges() and panes.side_of(F.docked("L")) == "L" and F.docked("L").x < F.docked("R").x and F.docked("KEASE").x > A("DOPESHEET_EDITOR").x, (trou(), types(), [(a.type, a.width) for a in WS()[0].screen.areas])), shot("rattaches"))
 pas(op("KEASE"), *att, lambda: ok("menu : ferme Kease", etat()["KEASE"] == "" and "KeaseNodeTree" not in types(), types()), op("KEASE"), *att, lambda: ok("menu : le rouvre", etat()["KEASE"] == "DOCK"))
 pas(op("KEASE"), *att, op("KEASE", "FLOAT"), *att, *att, lambda: ok("detacher un volet ferme", etat()["KEASE"] == "FLOAT" and F.docked("KEASE") is None, etat()), op("KEASE"), *att, lambda: ok("menu : ferme la fenetre", etat()["KEASE"] == "" and len(WS()) == 1), op("KEASE"), *att)
-pas(op("VIEW", "FLOAT"), *att, lambda: ok("deuxieme visionneuse", etat()["VIEW"] == "FLOAT" and A("VIEW_3D")), photo("f_compo", "VIEW"), op("TIME", "FLOAT"), *att, lambda: ok("timeline en fenetre", etat()["TIME"] == "FLOAT"), photo("f_timeline", "TIME"), op("VIEW", "DOCK"), *att, op("TIME", "DOCK"), *att, lambda: ok("puis fermees", len(WS()) == 1, etat()))
+pas(op("VIEW", "FLOAT"), *att, lambda: ok("compo en fenetre", etat()["VIEW"] == "FLOAT" and "VIEW_3D" not in types()), photo("f_compo", "VIEW"), op("TIME", "FLOAT"), *att, lambda: ok("timeline en fenetre", etat()["TIME"] == "FLOAT"), photo("f_timeline", "TIME"), op("VIEW", "DOCK"), *att, op("TIME", "DOCK"), *att, lambda: ok("puis rattachees", len(WS()) == 1 and {"VIEW_3D", "DOPESHEET"} <= set(types()), (etat(), types())))
 def taille(l):
     def f():
         import taille as t; t.L[0] = l

@@ -6,7 +6,7 @@ import sys
 import time
 import traceback
 import bpy
-from . import units
+from . import reperes
 
 LAST, MOST = 20, 200                                                # sans enregistrement : les 20 dernières commandes de Blender
 S = {"on": False, "steps": [], "t0": 0.0, "seen": set(), "was": None, "hook": None}
@@ -73,7 +73,7 @@ def lines():
 
 
 def _space(w):
-    if not units.at_space(w.workspace):
+    if not reperes.at_space(w.workspace):
         return "other"
     return "2D Animation" if getattr(w.scene, "ak_2d", False) else "Motion"
 

@@ -10,11 +10,11 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import bench, comp, connect, explode, export, exprs, folders, fusion, fx, index, machine, mattes, multiparent, palette, precomp, renders, source_text, trace
-from .blending import image_node
+from . import bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, index, machine, palette, parents_lus, pen_points, renders, source_text, trace
+from .aplats import color_source
 from .comp import PX
-from .layers import color_source
-from .units import OPA, T
+from .fx_noeuds import image_node
+from .reperes import OPA, T
 from .tl_vue import guides
 from .viewer import before_render
 
@@ -197,7 +197,7 @@ class Lottie:
         """Rangs des clés : la vitesse peut y changer d'un coup"""
         X = set()
         for o in O:
-            for q in multiparent.line(o):
+            for q in parents_lus.line(o):
                 X |= {round(k.co.x) - self.a for fc in T().curves_of(q) for k in fc.keyframe_points if abs(k.co.x - round(k.co.x)) < .01}
         return {x for x in X if 0 < x < len(self.F) - 1}
 
@@ -208,14 +208,14 @@ class Lottie:
         return V if len(V) > 1 else V * len(self.F)
 
     def live(self, o, p):
-        return exprs.on(o, p) or bool(T().curves_for(o, p)) or bool(o.animation_data and any(d.data_path == p for d in o.animation_data.drivers))
+        return expr_notes.on(o, p) or bool(T().curves_for(o, p)) or bool(o.animation_data and any(d.data_path == p for d in o.animation_data.drivers))
 
     def prop(self, o, i, k, tol=.3, f=lambda v: v):
         """Un réglage d'effet, animé ou non"""
-        d = next(q[3] for q in fx.FX[dict((n, s) for n, s, _on in fx.stack(o))[i]][3] if q[0] == k)
-        if fx.prop(i, k) not in o:
+        d = next(q[3] for q in fx.FX[dict((n, s) for n, s, _on in fx_pile.stack(o))[i]][3] if q[0] == k)
+        if fx_pile.prop(i, k) not in o:
             return {"a": 0, "k": f(d)}
-        return track(self.F, [f(v) for v in self.sample(o, fx.path(i, k))], tol, self.hard(o))
+        return track(self.F, [f(v) for v in self.sample(o, fx_pile.path(i, k))], tol, self.hard(o))
 
     def color(self, o, i, k):
         return self.prop(o, i, k, .004, lambda c: [*(palette.srgb(v) for v in list(c)[:3]), 1.0])
@@ -231,7 +231,7 @@ class Lottie:
             self.miss(o, "inclinaison due à un parent étiré")
         P = np.array(self.sample(o, OPA) if OPA[2:-2] in o else [100.0] * len(self.F), float)
         for c in up:                                    # l'opacité des dossiers s'ajoute à la sienne
-            k = precomp.ctl(c)
+            k = dossier.ctl(c)
             if k and OPA[2:-2] in k:
                 P = P * np.array(self.sample(k, OPA), float) / 100
         h = self.hard(o)
@@ -245,15 +245,15 @@ class Lottie:
             X = self.F
             S = [trace.at(o, f) for f in X]
             P = [shape(_loose(x)) for x in S]
-        elif connect.hooked(o) or o.data.animation_data and o.data.animation_data.drivers:
+        elif pen_points.hooked(o) or o.data.animation_data and o.data.animation_data.drivers:
             now, P = self.s.frame_current, []
             for f in self.F:
                 self.s.frame_set(f)
                 self.c.view_layer.update()
-                P.append(shape(connect.shown(o)))
+                P.append(shape(pen_points.shown(o)))
             self.s.frame_set(now)
         else:
-            return [{"ty": "sh", "ks": {"a": 0, "k": straight(q)}} for q in shape(connect.shown(o))]
+            return [{"ty": "sh", "ks": {"a": 0, "k": straight(q)}} for q in shape(pen_points.shown(o))]
         flat = lambda L: [c for q in L for k in "vio" for p in q[k] for c in p]
         if len({len(flat(p)) for p in P}) > 1:
             self.miss(o, "tracé animé dont le nombre de points change (figé à la première image)")
@@ -277,26 +277,26 @@ class Lottie:
     def paint(self, o, paths):
         """Contours puis fond, chacun dans son groupe"""
         G, n = [], color_source(o)
-        E = {k: i for i, k, on in reversed(fx.stack(o)) if on}
+        E = {k: i for i, k, on in reversed(fx_pile.stack(o)) if on}
         cut = None
         if "trim" in E:
             i = E["trim"]
-            cut = {"ty": "tm", "s": self.prop(o, i, "debut"), "e": self.prop(o, i, "fin"), "o": self.prop(o, i, "decal"), "m": 2 if o.get(fx.prop(i, "suite"), 0) > .5 else 1}
+            cut = {"ty": "tm", "s": self.prop(o, i, "debut"), "e": self.prop(o, i, "fin"), "o": self.prop(o, i, "decal"), "m": 2 if o.get(fx_pile.prop(i, "suite"), 0) > .5 else 1}
         rd = [{"ty": "rd", "r": self.prop(o, E["corner"], fx.FX["corner"][3][0][0])}] if "corner" in E else []
         end = {"ty": "tr", "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}, "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100}}
         keep = True
-        for i, k, on in fx.stack(o):
+        for i, k, on in fx_pile.stack(o):
             if k != "stroke" or not on:
                 continue
-            keep = keep and o.get(fx.prop(i, "fond"), 100) > 0
-            round_ = o.get(fx.prop(i, "bout"), 0) < .5
+            keep = keep and o.get(fx_pile.prop(i, "fond"), 100) > 0
+            round_ = o.get(fx_pile.prop(i, "bout"), 0) < .5
             st = {"ty": "st", "c": self.color(o, i, "couleur"), "w": self.prop(o, i, "largeur", .05), "o": {"a": 0, "k": 100}, "lc": 2 if round_ else 1, "lj": 2, "ml": 4}
-            if o.get(fx.prop(i, "tiret"), 0) > .01:
-                st["d"] = [{"n": "d", "v": self.prop(o, i, "tiret")}, {"n": "g", "v": self.prop(o, i, "vide" if o.get(fx.prop(i, "vide"), 0) > .01 else "tiret")}, {"n": "o", "v": self.prop(o, i, "tdecal")}]
-            if any(o.get(fx.prop(i, e), 0) > .01 for e in ("effd", "efff")):
+            if o.get(fx_pile.prop(i, "tiret"), 0) > .01:
+                st["d"] = [{"n": "d", "v": self.prop(o, i, "tiret")}, {"n": "g", "v": self.prop(o, i, "vide" if o.get(fx_pile.prop(i, "vide"), 0) > .01 else "tiret")}, {"n": "o", "v": self.prop(o, i, "tdecal")}]
+            if any(o.get(fx_pile.prop(i, e), 0) > .01 for e in ("effd", "efff")):
                 self.miss(o, "contour effilé (épaisseur constante à la place)")
-            part = [{"ty": "tm", "s": self.prop(o, i, "debut"), "e": self.prop(o, i, "fin"), "o": {"a": 0, "k": 0}, "m": 1}] if self.live(o, fx.path(i, "debut")) or self.live(o, fx.path(i, "fin")) or o.get(fx.prop(i, "debut"), 0) > 0 or o.get(fx.prop(i, "fin"), 100) < 100 else []
-            G.append({"ty": "gr", "nm": fx.title(o, i, k), "it": [*paths, *rd, *([cut] if cut else []), *part, st, end]})
+            part = [{"ty": "tm", "s": self.prop(o, i, "debut"), "e": self.prop(o, i, "fin"), "o": {"a": 0, "k": 0}, "m": 1}] if self.live(o, fx_pile.path(i, "debut")) or self.live(o, fx_pile.path(i, "fin")) or o.get(fx_pile.prop(i, "debut"), 0) > 0 or o.get(fx_pile.prop(i, "fin"), 100) < 100 else []
+            G.append({"ty": "gr", "nm": fx_pile.title(o, i, k), "it": [*paths, *rd, *([cut] if cut else []), *part, st, end]})
         full = any(p["ks"]["k"]["c"] if not p["ks"]["a"] else p["ks"]["k"][0]["s"][0]["c"] for p in paths) if paths and paths[0]["ty"] == "sh" else True
         if keep and full:
             if "fill" in E:
@@ -337,20 +337,20 @@ class Lottie:
     def layer(self, o, up):
         a, b = T().span_of(o, self.s)
         for c in up:
-            k = precomp.ctl(c)
+            k = dossier.ctl(c)
             if k and k.ak_duree:
                 a, b = max(a, k.ak_entree), min(b, k.ak_sortie)
-            if k and any(on for _i, _k, on in fx.stack(k)):
+            if k and any(on for _i, _k, on in fx_pile.stack(k)):
                 self.miss(k, "effets d'un dossier")
         a, b = max(a, self.a), min(b, self.b)
         if a > b:
             return None
         L = {"nm": o.name, "ip": R3(a - self.a), "op": R3(b - self.a + 1), "st": 0, "sr": 1, "ddd": 0, "ao": 0}
         can = {"stroke", "trim", "corner", "fill", "follow", "texte"}
-        for i, k, on in fx.stack(o):
+        for i, k, on in fx_pile.stack(o):
             if on and k not in can or on and k == "texte":
                 self.miss(o, f"effet {fx.FX[k][0]}")
-        if mattes.live(o):
+        if caches.live(o):
             self.miss(o, "cache ou masque")
         m = next((s.material for s in o.material_slots if s.material), None)
         mode = getattr(m, "ak_mode", "NORMAL")
@@ -382,14 +382,14 @@ class Lottie:
         elif o.type == "FONT":
             if source_text.KEY in o:
                 self.miss(o, "texte source animé (figé)")
-            P = [{"ty": "sh", "ks": {"a": 0, "k": straight(outline(q, True))}} for _t, _f, _at, S in explode.cut(self.c, o, "LINE") for q in S]
+            P = [{"ty": "sh", "ks": {"a": 0, "k": straight(outline(q, True))}} for _t, _f, _at, S in formes_coupe.cut(self.c, o, "LINE") for q in S]
         else:
             P = self.paths(o)
         G = self.paint(o, P)
         return {**L, "ty": 4, "shapes": G} if G else None
 
     def build(self):
-        s, up, out = self.s, folders.parents(folders.tree(self.s)), []
+        s, up, out = self.s, dossiers_lus.parents(dossiers_lus.tree(self.s)), []
         cam = s.camera
         if cam and (cam.data.type == "PERSP" or cam.animation_data and cam.animation_data.action):
             self.miss(cam, "caméra 3D ou animée (vue de face à la place)")
@@ -397,8 +397,8 @@ class Lottie:
             if o and index.KEY in o and index.keyed(o):
                 self.miss(o, "ordre animé (celui de la liste à la place)")
         G = guides(s)
-        for o in folders.ordered(s):
-            if o.type in {"CAMERA", "LIGHT", "EMPTY"} or not o.ak_visible or precomp.inner(o) or not o.get("ak_calque") or o in G:
+        for o in dossiers_lus.ordered(s):
+            if o.type in {"CAMERA", "LIGHT", "EMPTY"} or not o.ak_visible or dossier.inner(o) or not o.get("ak_calque") or o in G:
                 continue
             if o.type == "GREASEPENCIL" or o.get("ak_adjust"):
                 self.miss(o, "dessin image par image" if o.type == "GREASEPENCIL" else "calque d'effets")
@@ -407,7 +407,7 @@ class Lottie:
             while c is not None:
                 chain.append(c)
                 c = up.get(c)
-            if any(precomp.ctl(c) and not precomp.ctl(c).ak_visible for c in chain):
+            if any(dossier.ctl(c) and not dossier.ctl(c).ak_visible for c in chain):
                 continue
             L = self.layer(o, chain)
             if L:
