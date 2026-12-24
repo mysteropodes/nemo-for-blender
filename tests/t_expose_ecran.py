@@ -3,6 +3,9 @@ import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, expose as ex, expose_habit as eh, expose_ui as eu, footage, layers, panes, precomp
 D = bpy.data; X = bpy.ops.nemo_kit; Q = []; pas = lambda *F: Q.extend(F); H = lambda: D.scenes["Film"]; B = lambda: D.scenes["Etiquette"]; U = lambda: cl.uses(H()); att = [rien] * 6
+def etape(nom):
+    """Un geste pose son étape d'annulation ; un script doit le faire lui-même, sinon Annuler ne trouve que des accords et remonte jusqu'au début"""
+    with vue(): bpy.ops.ed.undo_push(message=nom)
 def lay(k, n, color, x, y, s):
     with vue(): X.add_layer(kind=k, color=color)
     o = bpy.context.view_layer.objects.active; o.name = n; o.ak_scale_free = True; o.scale = (*s, 1); o.location.x, o.location.y = x, y; return o
@@ -12,12 +15,13 @@ def cree():
     lay("RECT", "Carton", (.03, .05, .16), 0, 0, (1.55, .55)); lay("RECT", "Barre", (1, .2, .05), -2.95, 0, (.06, .55)); t = lay("TEXT", "Titre", (1, 1, 1), .2, .55, (.9, .9)); t.data.body = "Nom du produit"
     u = lay("TEXT", "Prix", (1, .2, .05), .2, -.65, (1.1, 1.1)); u.data.body = "19 €"; layers.sync_stack(b)
     with vue(): bpy.ops.object.select_all(action="DESELECT")
+    etape("Le décor")
 def propose():
-    with vue(): [X.expose(many=d) for _k, _n, d in list(eu.proposed(B()))]
+    with vue(): [X.expose("EXEC_DEFAULT", True, many=d) for _k, _n, d in list(eu.proposed(B()))]
 def pose():
     W().scene = H()
     with vue(): K = [cl.place(bpy.context, B(), at=(0, y)) for y in (3, 0, -3)]
-    T.redraw(); choisit(1)
+    T.redraw(); choisit(1); etape("Trois exemplaires")
 def choisit(i):
     with vue(): T.pick(bpy.context, [U()[i]])
 def regle(i, **V):
@@ -25,23 +29,24 @@ def regle(i, **V):
         k = U()[i]
         for e in B().ak_expose:
             if e.nom in V: eh.give(k, e, V[e.nom])
-        choisit(i)
+        choisit(i); etape("Régler")
     return f
 def garde(n):
     def f():
-        with vue(): X.variante("EXEC_DEFAULT", do="KEEP", name=n)
+        with vue(): X.variante("EXEC_DEFAULT", True, do="KEEP", name=n)
     return f
 def fait(do, i):
     def f():
-        with vue(): X.variante(do=do, i=i)
+        with vue(): X.variante("EXEC_DEFAULT", True, do=do, i=i)
     return f
 def range_():
     E = {e.nom: e for e in B().ak_expose}; E["Titre"].groupe = E["Prix"].groupe = "Textes"
-    with vue(): X.expose(layer=corps(1)["Carton"].name, path=ex.OPA)
+    with vue(): X.expose("EXEC_DEFAULT", True, layer=corps(1)["Carton"].name, path=ex.OPA)
 def corps(i): return {comp_lien.title(o): o for o in cl.every(cl.scan(H(), U()[i]))}
 def anime():
     k = U()[1]; e = next(e for e in B().ak_expose if e.genre == "COL"); p = ex.path(e); H().frame_set(1); k.keyframe_insert(p, frame=1); k[ex.key(e)][0], k[ex.key(e)][2] = .1, 1; k.keyframe_insert(p, frame=60); H().frame_set(30)
     with vue(): T.show(k, set(T.shown(k)) | set(ex.paths(k)))
+    etape("Une couleur animée")
 def droite(): panes.show(bpy.context, "Propriétés", "R")
 def ouvre():
     W().scene = B()
