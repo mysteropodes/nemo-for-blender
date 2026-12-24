@@ -5,6 +5,7 @@ import re
 import bpy
 from bpy.props import BoolProperty, FloatVectorProperty, IntProperty, StringProperty
 from mathutils import Matrix
+from . import fx_grains_table
 from .reperes import OPA, OPACITY_NODE, ROT, T
 from .tl_durees import READ, _hold, ensure_span, give_span, move_span, quiet, set_span, set_work, span_of, work_span
 
@@ -227,6 +228,9 @@ def show(o, paths, keep=False):
     paths = sorted(paths) if isinstance(paths, (set, frozenset)) else list(paths or ())
     s = "".join(p + "\n" for p in dict.fromkeys(paths))
     if o.ak_montre != s:
+        shut, wide = fx_grains_table.opens(set(paths) - set(_lines(o.ak_montre))) if '"grains"' in o.get("ak_fx", "") and not keep else ((), ())
+        plie(o, shut, False)
+        plie(o, wide, True)
         if o.ak_plis and paths and not keep:
             was = set(_lines(o.ak_montre))
             plie(o, set().union(*(groups(p) for p in (paths if was - set(paths) else set(paths) - was))), False)

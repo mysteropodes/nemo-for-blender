@@ -4,6 +4,7 @@ import bpy
 from . import parcours_lieux as at, viewer
 from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choose, every, fewer, folder, head, is_picked, key, keys, more, number, off, pick, picked, playing, pose, show, shows, spans, take,
                               yes, zoom)
+from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lieux import obj, shape, words
 from .reperes import T
@@ -321,7 +322,7 @@ THEMES = [("Premiers pas", [tour]),
           ("Composition", [seeing, display]),
           ("Outils", [choosing, drawing, pen, typing]),
           ("Effets et propriétés", [effect, effect_keys]),
-          ("Animation 2D", [frames2d, between])]
+          ("Animation 2D", [frames2d, between, cycle, color])]
 COURSES = {}
 
 

@@ -1,0 +1,51 @@
+"""Dessiner dans l'espace, à la souris : créer le calque, dessiner de face, tourner la vue, changer de plan, pousser la flèche, dessiner sur un volume, annuler"""
+import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+from ecran import *
+from flottante import vr, zone, survole, bouton, sur, geste, outil, note, dit, M, PAUSE
+import math, numpy as np
+from mathutils import Vector
+from bpy_extras.view3d_utils import location_3d_to_region_2d
+from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_ui as eu, flybar as fb
+E = lambda: S().ak_espace
+o = lambda: W().view_layer.objects.active
+r3 = lambda: A("VIEW_3D").spaces.active.region_3d
+dr = lambda: bucket.shown(o().data.layers.active, S().frame_current)
+n = lambda: len(dr().strokes) if dr() else 0
+def P(i=-1): d = dr(); return np.array([tuple(p.position) for p in d.strokes[len(d.strokes) + i if i < 0 else i].points])
+def ici(v): q = location_3d_to_region_2d(vr(), r3(), Vector(v)); return vr().x + q.x, vr().y + q.y
+def coin(): return next(p for p in eu.SPOTS if all(eu.EDGE < v < m - eu.EDGE for v, m in zip(location_3d_to_region_2d(vr(), r3(), Vector((*p, 0))), (vr().width, vr().height))))
+def mil(dx=0, dy=0): return vr().x + vr().width / 2 + dx, vr().y + vr().height / 2 + dy
+def trait(calc, **m):
+    def f():
+        L = calc()
+        return [lambda: (ev(L[0][0] - 9, L[0][1]), ev(*L[0], **m)), lambda: ev(*L[0], "LEFTMOUSE", "PRESS", **m), *[(lambda q=q: ev(*q, **m)) for q in L[1:]], lambda: ev(*L[-1], "LEFTMOUSE", "RELEASE", **m), rien]
+    return geste(f)
+cercle = lambda R=90, x=0, y=0: [mil(x + R * math.cos(t), y + R * math.sin(t)) for t in np.linspace(0, 6.1, 22)]
+def neuf():
+    with vue(): bpy.ops.nemo_kit.espace(do="NEW")
+def fais(**k):
+    def f():
+        with vue(): bpy.ops.nemo_kit.espace(**k)
+    return f
+def tourne(a, b):
+    def f():
+        from mathutils import Euler
+        r3().view_rotation = Euler((math.radians(a), math.radians(b), 0), "XYZ").to_quaternion(); A("VIEW_3D").tag_redraw()
+    return f
+def plan(k): return lambda: setattr(E(), "kind", k)
+def annule(): x, y = mil(0, -200); clic(x, y, "Z", oskey=True)
+Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à dessiner", lambda: es.active(bpy.context) or o().get("ak_espace") and o().mode == "PAINT_GREASE_PENCIL"), dit("la barre propose le plan et les volumes", lambda: all(any(z[4] == ("tile", k) for z in fb._zones[vr().as_pointer()]) for k in eu.NAMES)), shot("0_neuf"),
+     trait(cercle), *PAUSE, dit("de face : un trait, à plat", lambda: n() == 1 and np.abs(P()[:, 2]).max() < 1e-3, lambda: (n(),)), shot("1_face"),
+     bouton("orbit"), *PAUSE, dit("la vue quitte la caméra", lambda: r3().view_perspective == "PERSP"), shot("1b_tour"), note("rot", lambda: r3().view_rotation.copy()),
+     trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130)], alt=True), *PAUSE, dit("Alt + glisser tourne autour, sans dessiner", lambda: r3().view_rotation.rotation_difference(M["rot"]).angle > .05 and n() == 1, lambda: (r3().view_rotation.rotation_difference(M["rot"]).angle, n())),
+     tourne(-20, 55), plan("SIDE"), *PAUSE, shot("2_cote"), trait(cercle), *PAUSE, dit("de côté : debout, de profil", lambda: n() == 2 and np.ptp(P()[:, 0]) < .02 and np.ptp(P()[:, 2]) > .5, lambda: (n(), np.ptp(P(), 0))), shot("3_cote"),
+     annule, *PAUSE, dit("annuler retire ce trait seulement", lambda: n() == 1, n),
+     plan("FACE"), note("loc", lambda: Vector(E().loc)), *PAUSE,
+     geste(lambda: (lambda a, b: tire(*a, b[0] - a[0], b[1] - a[1]))(*(lambda k: (lambda c: (ici((*c, k * 1.2)), ici((*c, k * 2.6))))(coin()))(es.size_at(type("C", (), {"region": vr(), "region_data": r3()}), Vector()) * 75 * T.ui_scale()))), *PAUSE,
+     dit("la flèche pousse le plan", lambda: E().loc[2] > .2 and abs(E().loc[0]) < 1e-3, lambda: tuple(E().loc)), shot("4_pousse"),
+     lambda: bpy.ops.ed.undo_push(message="essai"), fais(do="E_HOME"), dit("le plan revient au centre", lambda: tuple(E().loc) == (0, 0, 0)), fais(do="E_BALL"), plan("SHAPES"), lambda: bpy.ops.ed.undo_push(message="essai"), *PAUSE,
+     trait(lambda: [mil(x, 15 * math.sin(x / 20)) for x in range(-36, 37, 6)]), *PAUSE, dit("sur la sphère : le trait l'épouse", lambda: n() == 2 and np.abs(np.linalg.norm(P(), axis=1) - 1.8).max() < .06, lambda: (n(), np.linalg.norm(P(), axis=1).round(2)[:3])), shot("5_sphere"),
+     lambda: br.pick("Pinceau sec"), trait(lambda: [mil(x, 20) for x in range(-30, 31, 6)]), *PAUSE, dit("avec une brosse", lambda: n() > 6, n), annule, *PAUSE, dit("un seul pas pour l'annuler", lambda: n() == 2, n), lambda: br.pick(br.PLAIN),
+     survole("plan"), *PAUSE, dit("le choix du plan s'ouvre", lambda: fb.over["open"] == "plan"), shot("6_barre"), sur("pick", "e.kind", "FLOOR"), *PAUSE, dit("un clic choisit le sol", lambda: E().kind == "FLOOR", lambda: E().kind), lambda: ev(*mil(0, -250)), *PAUSE, shot("7_sol"),
+     bouton("orbit"), *PAUSE, dit("retour à la caméra", lambda: r3().view_perspective == "CAMERA"), shot("8_camera")]
+deroule(Q)

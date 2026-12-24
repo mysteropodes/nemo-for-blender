@@ -99,6 +99,20 @@ def image(net, node, i, home, owner):
     return eaten(net, i, net.math("MULTIPLY", x, edge), home, sort_of(owner, i), attr)
 
 
+def sheet(net, solid):
+    """→ (grille qui couvre la surface, taille d'une case) : assez fine pour que son bord se lise au pixel"""
+    box = net("GeometryNodeBoundBox", {0: solid}).outputs
+    size = net("ShaderNodeSeparateXYZ", {0: net.vec("SUBTRACT", box["Max"], box["Min"])}).outputs
+    cell = net.math("MAXIMUM", net.math("SQRT", net.math("DIVIDE", net.math("MULTIPLY", size[0], size[1]), 90000.0)), .01)
+    cell = net.math("MAXIMUM", cell, net.math("DIVIDE", net.math("MAXIMUM", size[0], size[1]), 1200.0))
+    lo, hi = net.vec("SUBTRACT", box["Min"], net.xyz(cell, cell)), net.vec("ADD", box["Max"], net.xyz(cell, cell))
+    size = net("ShaderNodeSeparateXYZ", {0: net.vec("SUBTRACT", hi, lo)}).outputs
+    count = lambda s: net.math("ADD", net.math("CEIL", net.math("DIVIDE", s, cell)), 1.0)
+    grid = net("GeometryNodeMeshGrid", {0: size[0], 1: size[1], 2: count(size[0]), 3: count(size[1])}).outputs[0]
+    grid = net("GeometryNodeSetPosition", {0: grid, "Offset": net.vec("MULTIPLY", net.vec("ADD", lo, hi), (.5, .5, .5))}).outputs[0]
+    return grid, cell
+
+
 def fond(reach=0.0, blurred=False):
     """Le fond passe sur une grille qui connaît la distance au bord. reach : le contour déborde d'autant de demi-largeurs, le bord du calque est alors plus loin.
     blurred : le fond est déjà flou, sa transparence donne la profondeur"""
@@ -111,15 +125,7 @@ def fond(reach=0.0, blurred=False):
         main = net("GeometryNodeRealizeInstances", {0: main}).outputs[0]
         mine = net("GeometryNodeMaterialSelection", {0: I["Matière"]}).outputs[0]
         solid, rest = net("GeometryNodeSeparateGeometry", {0: main, 1: mine}, domain="FACE").outputs
-        box = net("GeometryNodeBoundBox", {0: solid}).outputs
-        size = net("ShaderNodeSeparateXYZ", {0: net.vec("SUBTRACT", box["Max"], box["Min"])}).outputs
-        cell = net.math("MAXIMUM", net.math("SQRT", net.math("DIVIDE", net.math("MULTIPLY", size[0], size[1]), 90000.0)), .01)
-        cell = net.math("MAXIMUM", cell, net.math("DIVIDE", net.math("MAXIMUM", size[0], size[1]), 1200.0))
-        lo, hi = net.vec("SUBTRACT", box["Min"], net.xyz(cell, cell)), net.vec("ADD", box["Max"], net.xyz(cell, cell))
-        size = net("ShaderNodeSeparateXYZ", {0: net.vec("SUBTRACT", hi, lo)}).outputs
-        count = lambda s: net.math("ADD", net.math("CEIL", net.math("DIVIDE", s, cell)), 1.0)
-        grid = net("GeometryNodeMeshGrid", {0: size[0], 1: size[1], 2: count(size[0]), 3: count(size[1])}).outputs[0]
-        grid = net("GeometryNodeSetPosition", {0: grid, "Offset": net.vec("MULTIPLY", net.vec("ADD", lo, hi), (.5, .5, .5))}).outputs[0]
+        grid, cell = sheet(net, solid)
         away = net("GeometryNodeProximity", {0: solid}, target_element="FACES").outputs["Distance"]
         edges = net("GeometryNodeSeparateGeometry", {0: solid, 1: border(net)}, domain="EDGE").outputs[0]
         near = net("GeometryNodeProximity", {0: edges}, target_element="EDGES").outputs["Distance"]

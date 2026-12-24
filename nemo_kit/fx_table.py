@@ -1,5 +1,6 @@
 """La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent."""
-
+from . import fx_grains_table
+from . import fx_table_plus
 
 C, F, L = "couleur", "nombre", "calque"
 I, S, J = "int", "txt", "js"                            # nombre entier ; texte ; tableau, objet ou matrice écrits en JavaScript
@@ -123,7 +124,8 @@ FX = {
     "shatter": ("Briser en morceaux", "Simulation", "FI", [("motif", "Forme des morceaux", F, 0, 0, 3), ("taille", "Taille des morceaux", F, 60, 2, None), ("irreg", "Irrégularité", F, 70, 0, 100), ("depart", "Départ (secondes)", F, 0, None, None), ("vitesse", "Vitesse", F, 100, 0, None),
                                                   ("x", "Impact X", F, 0, None, None), ("y", "Impact Y", F, 0, None, None), ("force", "Force", F, 300, None, None), ("chance", "Désordre", F, 50, 0, 100), ("gravite", "Gravité", F, 400, None, None), ("rot", "Rotation", F, 180, None, None),
                                                   ("front", "Vitesse de l'onde", F, 0, 0, None), ("fondu", "Disparition", F, 0, 0, None), ("graine", "Hasard des formes", F, 1, 0, None)]),
-    "particles": ("Particules", "Simulation", "FI", [("source", "Partent de", F, 0, 0, 2), ("dessin", "Dessin", F, 0, 0, 4), ("carte", "Calque à semer", L, None), ("depart", "Départ (secondes)", F, 0, None, None), ("duree", "Durée d'émission", F, 0, 0, None),
+    "grains": ("Particules", "Simulation", "FI", fx_grains_table.PARAMS),
+    "particles": ("Particules simples", "Simulation", "FI", [("source", "Partent de", F, 0, 0, 2), ("dessin", "Dessin", F, 0, 0, 4), ("carte", "Calque à semer", L, None), ("depart", "Départ (secondes)", F, 0, None, None), ("duree", "Durée d'émission", F, 0, 0, None),
                                                      ("debit", "Naissances par seconde", F, 60, 0, 5000), ("vie", "Durée de vie", F, 2, .05, 60), ("angle", "Direction", F, 0, None, None), ("cone", "Ouverture", F, 60, 0, 360), ("elan", "Vitesse de départ", F, 200, None, None),
                                                      ("chance", "Désordre", F, 50, 0, 100), ("gravite", "Gravité", F, 0, None, None), ("frein", "Frein", F, 0, 0, 100), ("turb", "Turbulence", F, 0, 0, None), ("taille", "Taille à la naissance", F, 16, 0, None), ("taille2", "Taille à la fin", F, 4, 0, None),
                                                      ("rot", "Rotation", F, 90, None, None), ("couleur", "Couleur à la naissance", C, W), ("couleur2", "Couleur en fin de vie", C, (1, .3, .05, 1)), ("fondu", "Fondu de fin", F, 40, 0, 100), ("fond", "Garder le calque", F, 100, 0, 100), ("suit", "Suivre le calque", F, 0, 0, 100), ("graine", "Hasard des grains", F, 1, 0, None)]),
@@ -159,8 +161,10 @@ TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Con
           "swap": ("Change to Color", "Change Color", "ADBE Change To Color", "ADBE Change Color"), "luma": ("Extract", "Extraction", "ADBE Extract"), "sweep": ("Light Sweep", "CC Light Sweep"), "flare": ("Lens Flare", "Halo lumineux", "ADBE Lens Flare"), "bolt": ("Lightning", "Advanced Lightning", "ADBE Lightning", "ADBE Lightning 2"),
           "hatch": ("Scribble", "Gribouillage", "ADBE Scribble Fill"), "edges": ("Find Edges", "Détection des contours", "ADBE Find Edges"), "cartoon": ("Cartoon", "Dessin animé", "ADBE Cartoonify"), "rays": ("Light Rays", "CC Light Burst 2.5", "CC Light Rays"),
           "spectrum": ("Audio Spectrum", "Spectre audio", "ADBE AudSpect"), "scope": ("Audio Waveform", "Forme d'onde audio", "ADBE AudWave"), "shift": ("Time Displacement", "ADBE Time Displacement"),
-          "shatter": ("Shatter", "Fragmenter", "Card Dance", "Pixel Polly", "ADBE Shatter"), "particles": ("Particle Playground", "CC Particle World", "CC Particle Systems II", "Particle Systems II", "ADBE Playgnd"),
+          "shatter": ("Shatter", "Fragmenter", "Card Dance", "Pixel Polly", "ADBE Shatter"), "grains": ("Particle Playground", "CC Particle World", "CC Particle Systems II", "Particle Systems II", "ADBE Playgnd"), "particles": ("Simple Particles",),
           "lut": ("Apply Color LUT", "Appliquer la LUT de couleur", "ADBE Apply Color LUT2"), "choke": ("Simple Choker", "Matte Choker", "Refine Soft Matte", "Réduire le cache", "ADBE Simple Choker", "ADBE Matte Choker"), "bezier": ("Bezier Warp", "Bezier Mesh", "Déformation de Bézier", "ADBE BEZMESH")}
+FX.update(fx_table_plus.FX)
+TITLES.update(fx_table_plus.TITLES)
 # nos noms d'avant la 0.7.0 : les expressions, les scripts et la recherche les comprennent toujours
 OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre portée", "trim": "Réduire les tracés", "boole": "Fusionner les tracés", "corner": "Arrondir les angles", "offset": "Décaler les tracés", "pucker": "Contraction et dilatation", "zigzag": "Zigzag",
        "fill": "Remplir", "ramp": "Dégradé de couleurs", "hue": "Teinte/Saturation", "bright": "Luminosité et contraste", "tint": "Teinte", "tri": "Trois tons", "invert": "Inverser", "turb": "Déplacement turbulent", "wave": "Onde",
@@ -189,16 +193,19 @@ CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "join
 CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum", "scope")}, **{(k, "ligne"): ("Entre deux points", "Le tracé du calque") for k in ("spectrum", "scope")}, ("spectrum", "cote"): ("Des deux côtés", "Au-dessus", "En dessous"),
            ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
+CHOICE |= fx_table_plus.CHOICE
+WORDS |= fx_table_plus.WORDS
+CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()}
 GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")
 STEP = {("menu", "choix"), ("check", "case")}           # leurs clés ne glissent pas de l'une à l'autre
 ITEMS = 24                                              # éléments d'une liste, au plus
 bad = {}                                                # (calque, numéro d'effet) → (texte refusé, pourquoi) : la valeur d'avant reste
 PATHS = {"trim", "boole", "corner", "offset", "pucker", "zigzag"}      # opérations sur les tracés d'une forme ou d'un texte
-STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart")}                              # réglages sans clé : ils changent le montage des courbes, pas une image
-GEO = ("rope", "tile", "boole", "corner", "pucker", "zigzag", "offset", "choke", "mask", "twirl", "bulge", "turb", "wave", "disp", "warp", "bezier", "bend", "polar", "pin", "transfo", "trim", "tube", "stroke", "extrude", "shatter", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
+STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart"), *(("grains", k) for k in fx_grains_table.FIXED)}                              # réglages sans clé : ils changent le montage des courbes, pas une image
+GEO = ("rope", "tile", "boole", "corner", "pucker", "zigzag", "offset", "choke", "mask", "twirl", "bulge", "turb", "wave", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "pin", "transfo", "trim", "tube", "stroke", "extrude", "shatter", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
 GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration"}                    # effets qui passent sur l'image entière d'un bloc
-TINT = {"fill", "hue", "bright", "tint", "invert", "levels", "curves", "expo", "seuil", "postcol", "tri", "bw", "vib", "swap"}      # sur une compo filmée (filmed.py) : couleurs, que le compositeur refait au rendu
+TINT = {"fill", "hue", "bright", "tint", "invert", "levels", "curves", "expo", "seuil", "postcol", "tri", "bw", "vib", "swap", "photo", "balance"}      # sur une compo filmée (filmed.py) : couleurs, que le compositeur refait au rendu
 HOLES = {"wipe", "radial", "gwipe", "iris", "blocks"}   # et découpes, que porte la feuille elle-même
-SLOTS, FIELDS = 12, 24                                  # effets par calque, réglages par effet
+SLOTS, FIELDS = 12, len(fx_grains_table.PARAMS)                                  # effets par calque, réglages par effet
 GRID = 5                                                # une matrice plus grande se lit en texte seulement
 editing = [None, 0]                                     # (calque, numéro) de la liste dont le volet montre les éléments

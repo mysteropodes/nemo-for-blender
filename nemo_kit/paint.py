@@ -161,11 +161,12 @@ def own(o):
                 s.value = o.material_slots[LINE].material
 
 
-def new_layer(context, name="Peinture"):
+def sheet(name, start):
+    """Un objet de dessin prêt à peindre, avec ses matières et une première image vide, pas encore dans la compo"""
     d = bpy.data.grease_pencils.new(name)
     lay = d.layers.new(name)
     lay.use_lights = False
-    lay.frames.new(context.scene.frame_start)
+    lay.frames.new(start)
     m = material(name)
     m.grease_pencil.color = (.9, .9, .9, 1)
     f = bpy.data.materials.new(name + " – aplat")
@@ -174,7 +175,7 @@ def new_layer(context, name="Peinture"):
     f.grease_pencil.fill_color = (.9, .9, .9, 1)
     d.materials.append(m)
     d.materials.append(f)
-    o = add_layer(context, bpy.data.objects.new(name, d))
+    o = bpy.data.objects.new(name, d)
     T().ensure_opacity(o)
     o["ak_paint"] = True
     md = o.modifiers.new(MOD, "NODES")
@@ -183,6 +184,10 @@ def new_layer(context, name="Peinture"):
         if it.in_out == "INPUT" and it.name == "Matière":
             getattr(md.properties.inputs, it.identifier).value = m
     return o
+
+
+def new_layer(context, name="Peinture"):
+    return add_layer(context, sheet(name, context.scene.frame_start))
 
 
 def get_layer(context):

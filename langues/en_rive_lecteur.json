@@ -1,0 +1,16 @@
+{
+"Seul un calque Rive se remplace par un .riv": "Only a Rive layer can be replaced by a .riv",
+"Rien à jouer dans {0}": "Nothing to play in {0}",
+"Le lecteur Rive n'existe pas encore pour cette machine": "There is no Rive player for this machine yet",
+"Moitié": "Half",
+"Quadruple": "4×",
+"Rien": "Nothing",
+"Ce que le fichier joue de lui-même": "What the file plays by itself",
+"Animation, {0} s": "Animation, {0} s",
+"Choisir ce que joue ce calque Rive. Il garde sa place, ses clés et ses effets": "Choose what this Rive layer plays. It keeps its position, keys and effects",
+"Calque Rive": "Rive layer",
+"{0} réglages du fichier n'ont pas de contrôle : un calque en porte 12 au plus": "{0} settings of the file have no control: a layer holds 12 at most",
+"Fichier introuvable : les images restent, sans changer": "File not found: the pictures stay as they are",
+"Joue": "Plays",
+"Définition": "Resolution"
+}

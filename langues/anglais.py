@@ -81,16 +81,28 @@ def americain(t):
     return re.sub(r"\b([Cc])entre\b", r"\1enter", t)
 
 
+def reglages(v):
+    """Les réglages d'un effet : écrits dans la table, ou, pour Particules, rangés par groupes dans la sienne"""
+    if isinstance(v.elts[3], ast.List):
+        return v.elts[3].elts
+    with open(os.path.join(SRC, "fx_grains_table.py"), encoding="utf-8") as f:
+        t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "GROUPS")
+    return [q for g in t.value.elts for q in g.elts[3].elts]
+
+
 def noms(py):
     """{anglais: français} des réglages d'effets : leur nom français est aussi celui des nœuds"""
-    with open(os.path.join(SRC, "fx_table.py"), encoding="utf-8") as f:
-        t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "FX")
+    K, V = [], []
+    for name in ("fx_table.py", "fx_table_plus.py"):
+        with open(os.path.join(SRC, name), encoding="utf-8") as f:
+            t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "FX")
+        K, V = K + t.value.keys, V + t.value.values
     out = {}
-    lost = {q.value for k, v in zip(t.value.keys, t.value.values) for q in (k, *(x.elts[0] for x in v.elts[3].elts)) if q.value in py} - NEVER
+    lost = {q.value for k, v in zip(K, V) for q in (k, *(x.elts[0] for x in reglages(v))) if q.value in py} - NEVER
     if lost:                                            # « force » devenait « strength » : la matière ne trouvait plus le réglage
         raise SystemExit(f"Clés de réglages d'effets traduites par erreur : {', '.join(sorted(lost))}. Changer le texte affiché du même nom")
-    for v in t.value.values:
-        for q in (v, *(v.elts[3].elts if isinstance(v.elts[3], ast.List) else ())):
+    for v in V:
+        for q in (v, *reglages(v)):
             x = q.elts[0 if q is v else 1]
             if isinstance(x, ast.Constant):
                 en = py.get(x.value, x.value)

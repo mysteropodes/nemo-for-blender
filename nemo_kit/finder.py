@@ -1,7 +1,7 @@
 """Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
 import json
 import bpy
-from . import agrandit, canvas, columns, dock_menus, ease_strip, flybar, index_ui, multiparent, reperes, snap, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, index_ui, multiparent, reperes, rythme, snap, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -27,10 +27,13 @@ EN = {"chemin": "Path Options, texte sur un tracé, text on path, courbe", "text
       "sweep": "CC Light Sweep, brillance, logo, shine, éclat", "flare": "Lens Flare, halo lumineux, optical flares, soleil", "bolt": "Lightning, Advanced Lightning, foudre, électricité, orage", "hatch": "Scribble, gribouillage, hachurer, crayon, trait à la main", "edges": "Find Edges, détection des contours, croquis",
       "cartoon": "Cartoon, dessin animé, cel shading, toon, BD", "rays": "CC Light Rays, CC Light Burst, god rays, rayons, soleil, volumétrique",
       "spectrum": "Audio Spectrum, spectre audio, égaliseur, barres, musique, fréquences, visualiseur", "scope": "Audio Waveform, forme d'onde audio, onde sonore, oscilloscope, voix, podcast, visualiseur", "shift": "Time Displacement, slit scan, balayage du temps, étirement, vague",
-      "shatter": "Shatter, fragmenter, exploser, briser, casser, verre, éclats, morceaux, Pixel Polly, explosion", "particles": "Particle Playground, CC Particle World, Particular, neige, pluie, confettis, étincelles, poussière, feu, traînée, émetteur",
+      "shatter": "Shatter, fragmenter, exploser, briser, casser, verre, éclats, morceaux, Pixel Polly, explosion", "grains": "Particle Playground, CC Particle World, neige, pluie, confettis, étincelles, poussière, feu, fumée, feu d'artifice, bulles, traînée, émetteur, rebond, turbulence, simulation", "particles": "particules de la 0.8",
       "lut": "Apply Color LUT, cube, Lumetri, étalonnage, look, 3D LUT, ambiance, film, log", "choke": "Simple Choker, Matte Choker, cache, éroder, dilater, grossir le contour, metaball, gooey, liquide, fondre les formes", "bezier": "Bezier Warp, mesh, coins, drapeau, courber les bords, déformation de Bézier"}
 # (nom After, autres mots, opérateur, réglages, à lancer dans la timeline)
 CMDS[:] = [
+    ("Tempo de la musique…", "tempo, BPM, beat, grille, rythme, mesure", "nemo_kit.tempo_show", {}, 0), ("Trouver le tempo d'après le son", "detect tempo, BPM, beat detection", "nemo_kit.tempo", {"do": "FIND"}, 0),
+    ("Taper au rythme", "tap tempo, BPM", "nemo_kit.tempo_tap", {}, 1), ("Poser un marqueur à chaque mesure", "beat markers, BPM, tempo, marqueurs", "nemo_kit.tempo_marks", {}, 0),
+    ("Copier les marqueurs", "copy markers", "nemo_kit.marker_copy", {}, 0), ("Coller les marqueurs", "paste markers", "nemo_kit.marker_paste", {}, 0), ("Couleur du marqueur", "marker label, marker color, étiquette", "nemo_kit.marker_color", {}, 0),
     ("Nouvelle composition…", "New Composition, Cmd+N", "nemo_kit.comp_new", {}, 0), ("Réglages de composition…", "Composition Settings, Cmd+K, durée, cadence, taille", "nemo_kit.comp_settings", {}, 0),
     ("Importer (SVG, AI, PSD, image, vidéo, son)…", "Import, Cmd+I, importer un fichier, vecteur, image, vidéo, son, métrage, Illustrator, Photoshop, ai, psd, svg, pdf", "nemo_kit.import_footage", {}, 0),
     *[(n, e, "nemo_kit.add_layer", {"kind": k}, 0) for k, n, e in (("TEXT", "Nouveau texte", "New Text, typo"), ("SOLID", "Nouveau solide", "New Solid, aplat, fond"), ("NULL", "Nouvel objet nul", "New Null Object, contrôleur"),
@@ -97,8 +100,10 @@ CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0)
     ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
 CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]
 CMDS += [("Paires de traits", "Corriger les intermédiaires, réapparier, lier deux traits, match strokes, inbetween, tween", "nemo_kit.pairs", {}, 0)]
-CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + flybar.FIND
+CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + flybar.FIND + vecto_ops.FIND + autre_projet_ops.FIND + tremble_ui.FIND + cells_ui.FIND + rythme.FIND + bouches_ui.FIND + brosses_ui.FIND + espace_ui.FIND
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
+EN |= fx_table_plus.FIND
+CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]
 CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 
 

@@ -6,14 +6,20 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, PointerProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import accord, anim2d, fill2d, inbetween, paint, pairing, tint, traits_compares
+from . import accord, anim2d, fill2d, inbetween, liens, paint, pairing, tint, traits_compares
 from .comp import PX
 from .reperes import T, in_comp
 
-SEED, COL2, D0, D1, SHUT = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture"
-KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT"}
+SEED, COL2, D0, D1, SHUT, ZONE = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture", "pot_zone"
+KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT"}
 TYPES = ("FLAT", "LINEAR", "RADIAL")
 drag = {"o": "", "line": None, "path": [], "links": [], "miss": None}      # ce que la vue montre pendant et après le geste
+apart = []                                              # le calque de couleur s'annonce ici : (est-ce pour lui ?, son clic, ses commandes) — voir couleur.py
+
+
+def _whole(self, _context):
+    if self.apart:
+        self.frames = "ALL"
 
 
 class Pot(bpy.types.PropertyGroup):
@@ -24,6 +30,7 @@ class Pot(bpy.types.PropertyGroup):
     place: EnumProperty(name="Ordre", items=[("BACK", "Derrière les traits", "L'aplat passe sous le dessin"), ("FRONT", "Devant tout", "L'aplat passe par-dessus")])
     lines: EnumProperty(name="Limites", items=[("LAYER", "Ce calque", "Seuls les traits de ce calque arrêtent la peinture"), ("ALL", "Tous les dessins", "Les traits de tous les calques de dessin visibles arrêtent la peinture : pratique pour colorier sur un calque séparé")])
     frames: EnumProperty(name="Dessins", items=[("ONE", "Ce dessin", "Remplir seulement le dessin affiché"), ("ALL", "Tous les dessins", "Remplir la même zone sur tous les dessins clés du calque")])
+    apart: BoolProperty(name="Sur un calque de couleur", description="La couleur va sur son propre calque, sous le trait, et se pose sur toute la suite de dessins, intermédiaires compris", default=False, update=_whole)
     follow: BoolProperty(name="Suivre le trait", description="Recalculer les aplats quand un trait est déplacé ou modifié", default=True)
 
 
@@ -100,10 +107,13 @@ def walls(context, o, f, scope):
 
 
 # ---------------------------------------------------------------- remplir
-def find(L, at, gap, grow):
-    """(contours, segments de fermeture) ; contours vide si la zone est ouverte. D'abord sans rien fermer, puis en fermant les trous"""
+def find(L, at, gap, grow, sheets=None):
+    """(contours, segments de fermeture) ; contours vide si la zone est ouverte. D'abord sans rien fermer, puis en fermant les trous. sheets : les feuilles déjà quadrillées de ce dessin"""
+    sheets = {} if sheets is None else sheets
     for g in dict.fromkeys((0.0, gap / 4, gap / 2, gap)):
-        s = fill2d.Sheet(L, g)
+        if g not in sheets:
+            sheets[g] = fill2d.Sheet(L, g)
+        s = sheets[g]
         z = s.zone(at)
         if z is not None:
             return s.shape(z, grow), s.links
@@ -166,12 +176,16 @@ def moved(look, old, new):
     return out
 
 
-def follow(A, B, at):
-    """Où va un point du dessin A sur le dessin B, d'après les traits qui se correspondent autour de lui"""
+def paired(A, B):
     try:
-        P = pairing.pairs(A, B)[0]
+        return pairing.pairs(A, B)[0]
     except (ValueError, IndexError):
-        return at
+        return {}
+
+
+def follow(A, B, at, P=None):
+    """Où va un point du dessin A sur le dessin B, d'après les traits qui se correspondent autour de lui"""
+    P = paired(A, B) if P is None else P
     far, go = [], []
     for i, (j, st, back) in P.items():
         a, b = accord.ready(A[i], B[j])
@@ -186,32 +200,41 @@ def follow(A, B, at):
     return float(m[0]), float(m[1])
 
 
+def size(L):
+    return sum(abs(fill2d.area(l)) * (1 if n == 0 else -1) for n, l in enumerate(L))
+
+
+def refit(W, look, old, tries, grow, held=False, sheets=None):
+    """Retrouve parmi les traits W la zone d'un aplat, en partant de ces points → (contours, apparence) ou rien"""
+    gap = abs(look[SEED][2]) - 1e-4
+    for at in tries:
+        L, _k = find(W, at, gap, grow, sheets)
+        if held and L and (len(L) != len(old) or tint.common(L, old) < .97):
+            continue
+        if L and .25 < size(L) / max(size(old), 1e-9) < 4:      # une zone sans rapport de taille n'est pas la même
+            return L, {**moved(look, old, L), SEED: (*fill2d.heart(L), look[SEED][2])}
+    return None
+
+
 def redo(context, o, dr, f, scope, grow, rows, src=None, held=False):
     """Refait un aplat sur les traits de l'image f. src : (dessin, traits) d'où vient son apparence, s'il est repris d'un autre dessin
     held : le contour suit déjà les traits, la zone ne le remplace que si c'est bien la même"""
     from_, those = src or (dr, rows)
     look, old = look_of(from_, those[0]), outline(from_, those)
     W = walls(context, o, f, scope)
-    gap = abs(look[SEED][2]) - 1e-4
     c = fill2d.heart(old)
     tries = (look[SEED][:2], c)
     if src and scope == "LAYER":
         A, B = ([q for q in inbetween.strokes(d) if "material_index" not in q["at"] or int(q["at"]["material_index"][2][0][0]) != paint.FILL] for d in (from_, dr))
         tries = (follow(A, B, c), follow(A, B, look[SEED][:2]), c)
-    size = lambda q: sum(abs(fill2d.area(l)) * (1 if n == 0 else -1) for n, l in enumerate(q))
-    for at in tries:
-        L, _k = find(W, at, gap, grow)
-        if held and L and (len(L) != len(old) or tint.common(L, old) < .97):
-            continue
-        if L and .25 < size(L) / max(size(old), 1e-9) < 4:      # une zone sans rapport de taille n'est pas la même
-            look = moved(look, old, L)
-            look[SEED] = (*fill2d.heart(L), look[SEED][2])
-            where = rows[0] if rows else None
-            if rows:
-                dr.remove_strokes(indices=rows)
-            lay_down(dr, L, look, at=where)
-            return True
-    return False
+    got = refit(W, look, old, tries, grow, held)
+    if got is None:
+        return False
+    where = rows[0] if rows else None
+    if rows:
+        dr.remove_strokes(indices=rows)
+    lay_down(dr, *got, at=where)
+    return True
 
 
 def drawings_at(o, f):
@@ -239,10 +262,15 @@ def spread(context, o, lay, f, gid):
     """Reporte un aplat sur les autres dessins clés, de proche en proche → nombre de dessins remplis"""
     s, ks = context.scene.ak_pot, sorted(q.frame_number for q in lay.frames)
     here, n = max(k for k in ks if k <= f), 0
+    W, seen = liens.who(o), set()
+    seen.add(W[here])
     for way in ([k for k in ks if k > here], [k for k in reversed(ks) if k < here]):
         src, g = shown(lay, here), gid
         for k in way:
             dr = shown(lay, k)
+            if W[k] in seen:                            # dessin lié, déjà rempli
+                continue
+            seen.add(W[k])
             if not lines(dr) and s.lines == "LAYER":
                 continue
             was = set(groups(dr))
@@ -256,8 +284,35 @@ def spread(context, o, lay, f, gid):
     return n
 
 
+def opened(W, at):
+    """La zone est ouverte : ce qu'il faut dire, et la croix à montrer"""
+    need = needed(W, at, bpy.context.scene.ak_pot.gap / PX)
+    drag["miss"] = tuple(at)
+    return f"Cette zone est ouverte : elle se ferme avec « Fermer les trous » à {need} px" if need else "Cette zone est ouverte sur l'extérieur"
+
+
+def style(context, at, shape, line=None):
+    """L'apparence d'un aplat posé maintenant sur ces contours, d'après le pinceau et les réglages du pot"""
+    s = context.scene.ak_pot
+    b = context.scene.tool_settings.gpencil_paint.brush if context.scene.tool_settings.gpencil_paint else None
+    P = np.concatenate(shape)
+    lo, hi = P.min(0), P.max(0)
+    if line is None:                                    # sans geste : de haut en bas, ou du milieu vers le bord
+        line = ((lo[0] + hi[0]) / 2, hi[1]), ((lo[0] + hi[0]) / 2, lo[1])
+        if s.kind == "RADIAL":
+            mid = (lo + hi) / 2
+            line = mid, (mid[0] + float(np.linalg.norm(hi - lo)) / 2, mid[1])
+    t = float(TYPES.index(s.kind))
+    return {"color": (*(b.color if b else (1, 1, 1)), 1), "alpha": b.strength if b and b.strength > 0 else 1.0, SEED: (float(at[0]), float(at[1]), s.gap / PX + 1e-4),
+            COL2: tuple(s.color2), D0: (float(line[0][0]), float(line[0][1]), t), D1: (float(line[1][0]), float(line[1][1]), 0.0)}
+
+
 def pour(context, o, at, line=None):
     """Un clic (at), avec la direction du dégradé (line : deux points) → (réussi, message)"""
+    for mine, go, _do in apart:
+        if mine(o):
+            drag["links"], drag["miss"] = [], None
+            return go(context, o, at, line)
     s, f, lay = context.scene.ak_pot, context.scene.frame_current, o.data.layers.active or o.data.layers[0]
     drag["links"], drag["miss"] = [], None
     paint.fresh(o)
@@ -271,21 +326,9 @@ def pour(context, o, at, line=None):
         return False, "Aucun trait à remplir sur cette image"
     L, links = find(W, at, s.gap / PX, s.grow / PX) if W else ([], [])
     if not L and under is None:
-        need = needed(W, at, s.gap / PX)
-        drag["miss"] = tuple(at)
-        return False, f"Cette zone est ouverte : elle se ferme avec « Fermer les trous » à {need} px" if need else "Cette zone est ouverte sur l'extérieur"
-    b = context.scene.tool_settings.gpencil_paint.brush if context.scene.tool_settings.gpencil_paint else None
+        return False, opened(W, at)
     shape = L or outline(dr, G[under])
-    P = np.concatenate(shape)
-    lo, hi = P.min(0), P.max(0)
-    if line is None:                                    # sans geste : de haut en bas, ou du milieu vers le bord
-        line = ((lo[0] + hi[0]) / 2, hi[1]), ((lo[0] + hi[0]) / 2, lo[1])
-        if s.kind == "RADIAL":
-            mid = (lo + hi) / 2
-            line = mid, (mid[0] + float(np.linalg.norm(hi - lo)) / 2, mid[1])
-    t = float(TYPES.index(s.kind))
-    look = {"color": (*(b.color if b else (1, 1, 1)), 1), "alpha": b.strength if b and b.strength > 0 else 1.0, SEED: (float(at[0]), float(at[1]), s.gap / PX + 1e-4),
-            COL2: tuple(s.color2), D0: (float(line[0][0]), float(line[0][1]), t), D1: (float(line[1][0]), float(line[1][1]), 0.0)}
+    look = style(context, at, shape, line)
     where = None
     if under is not None:
         where = G[under][0]
@@ -294,11 +337,12 @@ def pour(context, o, at, line=None):
     drag["o"], drag["links"] = o.name, [(tuple(a), tuple(c)) for a, c in links]
     n = spread(context, o, lay, f, gid) if s.frames == "ALL" else 0
     anim2d.touch(o)
-    return True, f"Zone remplie sur {n + 1} dessins" if s.frames == "ALL" else ""
+    return True, f"Zone remplie sur {n + 1} dessin{'s' * (n > 0)}" if s.frames == "ALL" else ""
 
 
 def shut(context, o, P):
-    """Un trait invisible qui ferme une zone"""
+    """Un trait invisible qui ferme une zone ; il va avec les traits, pas sur leur calque de couleur"""
+    o = o.parent if "ak_couleur" in o and anim2d.drawn(o.parent) else o
     lay = o.data.layers.active or o.data.layers[0]
     dr = shown(lay, context.scene.frame_current)
     if dr is None or len(P) < 2:
@@ -419,9 +463,13 @@ class AK_OT_bucket_do(bpy.types.Operator):
                 rows = [i for r in groups(dr).values() for i in r] if dr else []
                 if rows:
                     dr.remove_strokes(indices=rows)
+            for _mine, _go, do in apart:
+                do(context, o, self.do, f)
             anim2d.touch(o)
             return {"FINISHED"}
         done = kept = 0
+        for _mine, _go, do in apart:
+            done += do(context, o, self.do, f)
         for k in [f] if self.do == "REFRESH" else sorted({q.frame_number for lay in o.data.layers for q in lay.frames}):
             a, b = refresh(context, o, k)
             done, kept = done + a, kept + b
@@ -447,7 +495,8 @@ def options(lay, context):
     c.prop(s, "gap", text="Fermer les trous (px)")
     c.prop(s, "grow", text="Débord (px)")
     c = lay.column(align=True)
-    for name in ("place", "lines", "frames"):
+    c.prop(s, "apart")
+    for name in ("lines", "frames") if s.apart else ("place", "lines", "frames"):
         c.prop(s, name, text="")
     c = lay.column(align=True)
     c.prop(s, "follow")

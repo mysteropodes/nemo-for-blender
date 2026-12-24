@@ -5,7 +5,7 @@ from commun import *
 from bl_ext.user_default.nemo_kit import gfx, langue, parcours as P, parcours_etat as etat, parcours_lecons as L, parcours_lieux as at, reperes, units
 T = units.T()
 C = list(L.COURSES.values())
-ok("dix-sept leçons, six thèmes", len(C) == 17 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
+ok("dix-neuf leçons, six thèmes", len(C) == 19 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
 bad = [(c.name, len(c.steps)) for c in C if not 4 <= len(c.steps) <= 8]; ok("de quatre à huit étapes", not bad, bad)
 bad = [(c.name, i + 1) for c in C for i, s in enumerate(c.steps) if not (s.title and s.text and callable(s.where) and callable(s.measure))]; ok("chaque étape a son texte, son lieu, sa mesure", not bad, bad)
 bad = [(c.name, i + 1, len(s.text)) for c in C for i, s in enumerate(c.steps) if len(s.text) > 130 or len(s.title) > 34]; ok("textes courts", not bad, bad)

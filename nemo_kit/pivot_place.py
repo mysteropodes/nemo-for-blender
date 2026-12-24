@@ -1,7 +1,7 @@
 """Déplacer le pivot d'un calque sans que son dessin bouge"""
 import json
 from mathutils import Matrix, Vector
-from . import cadres, dossier, expr_notes, parents_passages, pen_points, reperes, rig
+from . import cadres, dossier, expr_notes, liens, parents_passages, pen_points, reperes, rig
 from .comp import PX
 from .reperes import T
 
@@ -39,7 +39,7 @@ def _bare(o):
 def _drawing(o, p):
     import numpy as np
     for lay in o.data.layers:
-        for f in lay.frames:
+        for f in liens.once(lay.frames):
             for n in ("position", "handle_left", "handle_right"):
                 a = f.drawing.attributes.get(n)
                 if a is not None and len(a.data):

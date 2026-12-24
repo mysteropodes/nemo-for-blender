@@ -375,7 +375,7 @@ between = Course("intervalles", "Les intervalles", two_drawings, [
          lambda: at.ruler(6), lambda: S().frame_current, lambda was, now: now != was and 0 < now < 12, lambda: every(two(), head(0))),
     Step("Calcule les intervalles", "Appuie sur ‹T› : les dessins du milieu se font tout seuls.",
          lambda: at.body(), made_between, bigger, lambda: every(two(), not 0 < S().frame_current < 12 and head(6))),
-    Step("Passe-les en revue", "‹K› va au dessin suivant, ‹J› au précédent.",
+    Step("Passe-les en revue", "‹K› va à la pose suivante, ‹J› à la précédente. Ils sautent les intervalles.",
          lambda: at.framed(), lambda: S().frame_current, None, tweened),
     Step("Regarde", "‹Entrée› lance la lecture.",
          lambda: at.framed(), playing, yes, tweened),

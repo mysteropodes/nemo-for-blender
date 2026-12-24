@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, drawings, folders, fx, index, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, autokey, drawings, folders, fx, fx_table_plus, index, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -122,7 +122,7 @@ def value_cells(o, p):
             v, L = o.path_resolve(p), fx.items(o, s[0]) if s[1] == "menu" else ()
             t = L[v - 1] if 0 < v <= len(L) else str(v)
             return [(None, t if len(t) < 13 else t[:12] + "…")]
-        return [] if s[2][2] == fx.C else [(None, units.fr(o.path_resolve(p)))]     # une couleur se dessine en pastille
+        return [] if s[2][2] in {fx.C, fx_table_plus.G} else [(None, units.fr(o.path_resolve(p)))]     # une couleur se dessine en pastille, un maillage dans la vue
     return [(i, units.show(p, read_value(o, p, i))) for i in units.comps(o, p)] if units.ae(o, p) else tl_data.value_cells(o, p)
 
 

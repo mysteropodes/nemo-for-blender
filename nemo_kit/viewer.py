@@ -6,7 +6,7 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import blur, canvas, reperes, sound, units
+from . import blur, canvas, fx_echelle, reperes, sound, units
 from .comp import PX, comp_camera, frame
 from .units import T, in_comp
 from .vue_prise import scaled
@@ -139,6 +139,7 @@ def _draw():
         if z != _last:                                  # le pourcentage de la barre suit la vue
             _last = z
             bpy.app.timers.register(lambda a=c.area: _bar(a), first_interval=0)
+        fx_echelle.seen(s, z[0] / 100, f[0] < -1 or f[1] < -1 or f[2] > reg.width + 1 or f[3] > reg.height + 1)
         box = f if turn.on else (max(0, int(f[0])), max(0, int(f[1])), min(reg.width, math.ceil(f[2])), min(reg.height, math.ceil(f[3])))
         size = reg.width, reg.height
         if box[2] <= box[0] or box[3] <= box[1]:
@@ -353,7 +354,7 @@ def bar(self, context):
     a, reg, r3 = window(context)
     r = l.row()
     r.ui_units_x = 4
-    r.menu("AK_MT_v_zoom", text=f"{percent(context, reg, r3):.0f} %")
+    r.menu("AK_MT_v_zoom", text=f"{percent(context, reg, r3):.0f} %" if r3.view_perspective == "CAMERA" else "3D")
     r = l.row()
     r.ui_units_x = 6
     r.menu("AK_MT_v_res", text=dict(RES)[s.render.preview_pixel_size])

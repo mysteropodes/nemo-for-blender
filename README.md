@@ -2,9 +2,9 @@
 
 **English** · [Français](README.fr.md)
 
-[![Nemo Kit in two minutes](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
+[![Nemo Kit, the trailer](docs/media/teaser.webp)](https://mysteropodes.github.io/nemo-for-blender/film.html)
 
-**[▶ Watch the film, with sound (2 min)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Help](https://mysteropodes.github.io/nemo-for-blender/)**
+**[▶ Watch the trailer, with sound (47 s)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Help](https://mysteropodes.github.io/nemo-for-blender/)**
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 

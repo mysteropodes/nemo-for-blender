@@ -1,5 +1,5 @@
 """Changer la cadence d'une compo sans changer sa vitesse"""
-from . import bench, expr_commandes, expr_notes, remap, tc
+from . import bench, expr_commandes, expr_notes, liens, remap, tc
 from .reperes import T
 
 
@@ -34,15 +34,18 @@ def set_fps(s, fps):
         if "ak_start" in o:
             o["ak_start"] = a + (o["ak_start"] - a) * k
     for g in {o.data for o in s.objects if o.type == "GREASEPENCIL" and "ak_cp_de" not in o}:       # les dessins 2D changent d'image
+        gone = set()
         for lay in g.layers:
             F, seen = sorted((f.frame_number for f in lay.frames), reverse=k > 1), set()
             for f in F:
                 n = at(f)
                 if n in seen:
                     lay.frames.remove(f)                # deux dessins sur la même image : le premier traité reste
+                    gone.add(f)
                 elif n != f:
                     lay.frames.move(f, n)
                 seen.add(n)
+        liens.follow(g, {f: at(f) for f in liens.notes(g)}, gone)
     for m in s.timeline_markers:
         m.frame = at(m.frame)
     if s.use_preview_range:

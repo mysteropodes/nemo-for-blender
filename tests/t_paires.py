@@ -68,4 +68,11 @@ s.act(lambda: s.sheets[0].join([1], [2])); ok("choisi à la main : plus signalé
 # intervalle enchaîné
 o = trois(); W.apply([(o, 1, 9), (o, 9, 17)], {"curve": W.FLOW}); s = P.Span(o, 1, 9); s.act(lambda: s.sheets[0].join([0], [1])); R = s.at(5)[0]; P.apply([s])
 ok("enchaîné : même aperçu, même résultat", all(np.allclose(a[2][:, :2], b, atol=1e-3) for a, b in zip(R, lit(o, 5))) and W.check(o) == 0, [abs(a[2][:, :2] - b).max() for a, b in zip(R, lit(o, 5))])
+# l'aperçu va et vient
+from bl_ext.user_default.nemo_kit import pairs_tool as PT
+h, L = (0.0, 1, PT.WAIT), []
+for _ in range(400): h = PT.swing(*h, .02, 25, 8); L.append(h[0])
+ok("l'aperçu ne saute jamais d'un bout à l'autre", max(abs(a - b) for a, b in zip(L, L[1:])) < 1 and min(L) == 0 and max(L) == 8, max(abs(a - b) for a, b in zip(L, L[1:])))
+bouts = [sum(1 for _ in g) for v, g in __import__("itertools").groupby(L) if v in (0, 8)]; ok("il s'arrête aux deux bouts", all(19 <= n <= 22 for n in bouts[1:-1]) and len(bouts) >= 8, bouts)
+h = PT.swing(3.0, 1, 0, 9, 25, 8); ok("après une longue attente, il repart du bout", h == (8.0, -1, PT.WAIT), h)
 print("FIN")

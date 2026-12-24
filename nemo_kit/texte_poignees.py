@@ -3,6 +3,7 @@ Hors de l'écriture, les poignées du calque l'agrandissent, comme pour les autr
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
+from bpy.app.handlers import persistent
 from .cage import PARTS
 from .gfx import Pen
 from .style import rgb
@@ -11,6 +12,8 @@ from .units import T, comp_view
 from .vue_prise import on_plane
 
 _handle = None
+_us = object()
+TOP = "ak_haut"                                         # sur le texte : la hauteur du haut de son cadre
 
 
 # ---------------------------------------------------------------- mesures, dans le repère du calque
@@ -44,10 +47,28 @@ def pulled(E, part, p, least, center=False, keep=False):
     return x0, y0, x1, y1
 
 
+def sized():
+    """La taille des lettres vient de changer : le haut de chaque cadre reprend sa place. Une taille animée garde le cadre de Blender, qui suit les lettres"""
+    for d in bpy.data.curves:
+        if TOP not in d or d.library or not len(d.text_boxes) or d.animation_data and d.animation_data.action:
+            continue
+        q, y = d.text_boxes[0], d[TOP] - d.size
+        if abs(q.y - y) > 1e-6:
+            q.y = y
+
+
+@persistent
+def _listen(*_a):
+    bpy.msgbus.clear_by_owner(_us)
+    bpy.msgbus.subscribe_rna(key=(bpy.types.TextCurve, "size"), owner=_us, args=(), notify=sized)
+
+
 def write(o, E):
     d, q = o.data, framed(o)
     q.width, q.height = E[2] - E[0], E[3] - E[1]
-    q.x, q.y = E[0] - d.offset_x, E[3] - d.offset_y - d.size
+    top = E[3] - d.offset_y
+    q.x, q.y = E[0] - d.offset_x, top - d.size
+    d[TOP] = float(top)
     d.update_tag()
 
 
@@ -177,10 +198,15 @@ def register():
         bpy.utils.register_class(c)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
+    bpy.app.handlers.load_post.append(_listen)
+    _listen()
 
 
 def unregister():
     global _handle
+    bpy.msgbus.clear_by_owner(_us)
+    if _listen in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(_listen)
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None

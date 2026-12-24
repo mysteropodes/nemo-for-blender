@@ -2,7 +2,7 @@
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
 import bpy
-from . import curves, fx_pile
+from . import curves, fx_grains_trace, fx_grains_vie, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing
 from .reperes import T, scenes
@@ -46,6 +46,9 @@ def set_param(o, i, q, v):
         return
     v = cast(q, v, o, i)
     p = path(i, q[0])
+    if q[0] in {"colonnes", "rangees"}:
+        from .fx_maille import resize
+        resize(o, i, q[0], int(v))
     if expr_notes.on(o, p):
         v = [exprs.nudge(o, p, k, w) for k, w in enumerate(v)] if q[2] == C else cast(q, exprs.nudge(o, p, None, v), o, i)
     if q[0] == "genre" and (3 in (v, o.get(prop(i, q[0])))) and any(n == i and k == "tube" for n, k, _on in stack(o)):      # un ressort est plus serré qu'une corde : sa longueur de tour suit, si elle n'a pas été touchée
@@ -119,6 +122,8 @@ def add(context, o, kind):
         o[prop(i, "groupe")] = 1
     if kind == "curves":
         curves.tree(o, i)
+    if kind == "grains":
+        fx_grains_vie.tree(o, i)
     if kind == "texte":
         from .text_range import start
         start(o, i)
@@ -181,6 +186,8 @@ def drop(o, i):
             _drop(o, f'["{k}"]')
         del o[k]
     curves.drop(o, i)
+    fx_grains_vie.drop(o, i)
+    fx_grains_trace.forget(o, i)
 
 
 def adjust_layer(context):

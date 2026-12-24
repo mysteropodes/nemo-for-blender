@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, canvas, dock_menus, floating, folders_ops, keylabels, langue, switches, units, workshop
+from . import actions, autre_projet_ops, canvas, dock_menus, floating, folders_ops, keylabels, langue, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -31,6 +31,7 @@ class AK_MT_new(_M, bpy.types.Menu):
             l.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
         for k, t, i in (("JOY", "Manette", "EMPTY_ARROWS"), ("SLIDER", "Curseur", "DRIVER_DISTANCE")):
             l.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
+        l.operator("nemo_kit.espace", text="Dessin dans l'espace", icon="GREASEPENCIL").do = "NEW"
         l.operator("nemo_kit.camera", text="Caméra", icon="CAMERA_DATA")
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
         l.menu("AK_MT_comps", icon="SEQUENCE")
@@ -133,6 +134,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.solid", text="Réglages de solide…")
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.reload")
+        vecto_ops.in_menu(l, "NONE")
         l.menu("AK_MT_mode")
         l.menu("AK_MT_label")
         l.menu("AK_MT_transform")
@@ -174,6 +176,7 @@ class AK_MT_comp(_M, bpy.types.Menu):
         cmd(l, "nemo_kit.work_area", "Fin de la zone de travail", tl=True, side="END")
         l.operator("nemo_kit.work", text="Raccourcir la composition à la zone de travail").do = "TRIM"
         l.prop(r, "use_motion_blur", text="Flou de mouvement")
+        l.operator("nemo_kit.tempo_show", text="Tempo de la musique…")
         l.separator()
         l.menu("AK_MT_export")
         l.operator("nemo_kit.queue", text="Ajouter à la file de rendu").do = "ADD"
@@ -287,6 +290,8 @@ class AK_MT_file(bpy.types.Menu):
             l.operator("wm.save_mainfile", text="Incrémenter et enregistrer").incremental = True
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        vecto_ops.in_menu(l)
+        autre_projet_ops.in_menu(l)
         l.menu("AK_MT_export", icon="EXPORT")
         l.separator()
         l.menu("AK_MT_scripts", text="Scripts", icon="FILE_SCRIPT")

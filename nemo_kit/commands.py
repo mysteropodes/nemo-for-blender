@@ -12,7 +12,7 @@ def timeline_area(context):
     return voisine(context, "DOPESHEET_EDITOR", lambda a: a.spaces.active.mode != "TIMELINE")
 
 
-DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
+DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.vectorize", "nemo_kit.other_project", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
 
 
 class AK_OT_key(bpy.types.Operator):
@@ -130,7 +130,7 @@ class AK_OT_duplicate(bpy.types.Operator):
         if dossiers_lus.picked(context):                     # un dossier se copie avec tout ce qu'il contient
             copy_whole(context)
             return {"FINISHED"}
-        from . import rig
+        from . import maille_calque, rig
         for o in T().picked_layers(context):
             o["ak_modele"] = o.name                     # la copie saura de qui elle vient
         was = T().picked_layers(context)
@@ -144,6 +144,7 @@ class AK_OT_duplicate(bpy.types.Operator):
             src = bpy.data.objects.get(src or "")
             if src and src != o:
                 rig.twin(src, o, context)
+                maille_calque.twin(src, o)
                 parents_passages.twin({src: o})
             curves.own(o)
             for s in o.material_slots:
@@ -180,14 +181,28 @@ def copy_whole(context):
     return made
 
 
+def _thick(d):
+    """La forme a une épaisseur, posée ou animée : Blender la multiplie par le rayon des points"""
+    a = d.animation_data
+    if d.extrude or d.bevel_depth:
+        return True
+    return bool(a and (T().curves_for(d, "extrude") or any(v.data_path == "extrude" for v in a.drivers)))
+
+
 def tight(objs):
-    """Points de rayon nul : sinon Blender agrandit le cadre des formes de 100 px, et fausse l'alignement."""
+    """Points de rayon nul : sinon Blender agrandit le cadre des formes de 100 px, et fausse l'alignement. Une forme épaisse garde les siens, et les retrouve si une version d'avant les a mis à zéro."""
     for o in objs:
-        if o.type == "CURVE" and o.get("ak_calque") and not o.data.bevel_depth:
-            for sp in o.data.splines:
-                for p in sp.bezier_points:
-                    if p.radius:
-                        p.radius = 0
+        if o.type != "CURVE" or not o.get("ak_calque"):
+            continue
+        P = [p for sp in o.data.splines for p in sp.bezier_points]
+        if _thick(o.data):
+            if P and not any(p.radius for p in P):
+                for p in P:
+                    p.radius = 1
+            continue
+        for p in P:
+            if p.radius:
+                p.radius = 0
 
 
 @bpy.app.handlers.persistent

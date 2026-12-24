@@ -28,6 +28,8 @@ JEU = {
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
     "intervalles": [cl(), t("T"), t("K"), t("RET")],
+    "couleur": [cl(), cl(fx=.065, fy=.583), ou(300, 500), t("RET")],
+    "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
 }
 
 

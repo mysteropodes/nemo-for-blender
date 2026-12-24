@@ -3,7 +3,7 @@ import math
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import coins, fx, fx_bend, fx_ops, fx_pile
+from . import coins, fx, fx_bend, fx_maille, fx_maille_ui, fx_ops, fx_pile
 from .comp import PX, size_units
 from .fx_cadre import frame
 from .gfx import Pen
@@ -11,7 +11,7 @@ from .reperes import T, in_comp
 from .style import rgb
 
 CORNERS = (("hgx", "hgy", 0, 1), ("hdx", "hdy", 1, 1), ("bdx", "bdy", 1, 0), ("bgx", "bgy", 0, 0))
-CENTER = {"shatter", "twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
+CENTER = {"shatter", "twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays", "lens", "ondes"}
 PAIRS = {**{k: (("ax", "ay"), ("bx", "by")) for k in ("spectrum", "scope")}, "transfo": (("ax", "ay"),), "bend": (("dx", "dy"), ("fx", "fy")), "bolt": (("dx", "dy"), ("fx", "fy"))}      # effets à un ou deux points nommés autrement
 _handle, _grab = None, [None]
 
@@ -29,6 +29,8 @@ def points(o):
         elif k == "bezier":
             x0, y0, x1, y1 = frame(o)
             out += [(i, a + "x", a + "y", Vector((x0 + (x1 - x0) * u + g(a + "x") / PX, y0 + (y1 - y0) * v - g(a + "y") / PX, 0)), "bezier") for a, _n, u, v in fx_bend.EDGES]
+        elif k == "maille":
+            out += fx_maille_ui.points(o, i)
         elif k in CENTER:
             out.append((i, "x", "y", Vector((g("x") / PX, -g("y") / PX, 0)), "centre"))
         elif k in PAIRS and not (k in {"spectrum", "scope"} and g("ligne") > .5 and o.type in {"CURVE", "FONT"}):
@@ -127,10 +129,17 @@ class AK_OT_fx_point(bpy.types.Operator):
             return {"PASS_THROUGH"}
         o, q = h
         self.o, self.i, self.names, self.compo, self.coin = o.name, q[0], q[1:3], q[4] == "compo", q[4] == "coin"
-        self.was = [coins.round_get(o)] * 2 if self.coin else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
+        self.mesh = q[4] == "maille"
+        if self.mesh:
+            fx_maille_ui.pick(o, q[0], q[2], event.shift)
+            T().redraw()
+            if event.shift:
+                return {"FINISHED"}
+            self.start, self.soft = fx_maille.pose(o, q[0]), False
+        self.was = [0.0, 0.0] if self.mesh else [coins.round_get(o)] * 2 if self.coin else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
         self.z = place(o, q)
         self.at = self.local(context, event, o)
-        _grab[0] = self.i, q[1]
+        _grab[0] = q[:3]
         context.window_manager.modal_handler_add(self)
         return {"RUNNING_MODAL"}
 
@@ -148,6 +157,9 @@ class AK_OT_fx_point(bpy.types.Operator):
             x0, y0, x1, y1 = frame(o)
             coins.round_set(o, max(0, min((v[0] + v[1]) / 2, min(x1 - x0, y1 - y0) / 2 * PX)))
             return
+        if self.mesh:
+            fx_maille_ui.move(o, self.i, self.start, *v, self.soft)
+            return
         for n, x in zip(self.names, v):
             q = next(q for k, kind, _on in fx_pile.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
             fx.set_param(o, self.i, q, x)
@@ -161,6 +173,7 @@ class AK_OT_fx_point(bpy.types.Operator):
             d = (self.local(context, event, o) - self.at) * PX
             if event.shift:
                 d = Vector((d.x, 0, 0)) if abs(d.x) > abs(d.y) else Vector((0, d.y, 0))
+            self.soft = event.alt
             self.put(o, (self.was[0] + d.x, self.was[1] - d.y))
             context.area.tag_redraw()
         elif event.type == "LEFTMOUSE" and event.value == "RELEASE":
@@ -237,10 +250,15 @@ def _draw():
                     p.line(B, blue[:3] + (1,), u(1))
                     for m in ((a, b), (e, d)):
                         p.line(m, white[:3] + (.6,), u(1))
+        for i in {q[0] for q in P if q[4] == "maille"}:
+            fx_maille_ui.draw(c, p, o, i, u, dark, blue)
         for q, s in S:
             if s is None:
                 continue
-            on = _grab[0] == (q[0], q[1])
+            if q[4] == "maille":
+                fx_maille_ui.dot(p, s, u, q[2] in fx_maille_ui.chosen(o, q[0]), dark)
+                continue
+            on = _grab[0] == q[:3]
             p.dot(s.x, s.y, u(5.5), dark[:3] + (.55,), white, u(1.4))
             p.dot(s.x, s.y, u(2), blue if on else white)
         p.flush()

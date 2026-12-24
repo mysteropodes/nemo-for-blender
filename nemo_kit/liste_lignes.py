@@ -1,11 +1,11 @@
 """La liste de la timeline : les lignes sous un calque (effet, groupe, cache, parents, os, propriété) selon ce qu'elle porte.
 « L » est la liste en cours de dessin, comme dans liste_calque.py"""
-from . import drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, fx, fx_clip, graph, links, mattes_image, multiparent, tl_data, tl_places, units
+from . import drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, fx, fx_clip, fx_grains_table, graph, links, mattes_image, multiparent, tl_data, tl_places, units
 from .gfx import fit, icon
 from .liste_calque import folder, glow, toggles
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL2, TEXT, rgb
 from .tl_places import EYE, K_KEY, K_NEXT, K_PREV
-from .tl_rows import FX_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW
+from .tl_rows import FX_ROW, GP_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW
 
 
 def bone_triangle_x(L, path, depth):
@@ -26,6 +26,10 @@ def line(L, o, path, y0, y1, ci):
     over = glow(L, o, y0, y1, path, ci)
     if path.startswith(FX_ROW):
         return effect(L, o, path, y0, y1, cy, ty)
+    if path.startswith(GP_ROW):
+        i, g = path[len(GP_ROW):].split(":")
+        icon(L.p, "SHUT" if fx_grains_table.folded(tl_data.plis(o), i, g) else "OPEN", u(tl_places.WATCH), cy, u(5), L.dim, u(1.2))
+        return L.say(u(tl_places.PROP), ty, fx_grains_table.NAMES[g], L.s, rgb(TEXT, .75))
     if path.startswith(GR_ROW):
         k = path[len(GR_ROW):]
         icon(L.p, "SHUT" if k in tl_data.plis(o) else "OPEN", u(tl_places.WATCH - 24), cy, u(5), L.dim, u(1.2))

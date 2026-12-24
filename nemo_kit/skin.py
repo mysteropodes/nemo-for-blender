@@ -4,13 +4,13 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, mattes_image, precomp, sound, tc, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, mattes_image, precomp, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
 from .style import ACCENT, ACCENT_HI, BAR, BARS, BG, DIM, FAINT, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET, rgb
 from .tl_places import EYE, K_KEY, K_NEXT, K_PREV, LOCK, SOLO       # noqa : d'autres fichiers les lisent ici
-from .tl_rows import FX_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW        # noqa
+from .tl_rows import FX_ROW, GP_ROW, GR_ROW, MP_ROW, MT_ROW, TR_ROW        # noqa
 from .units import T
 
 _error = tl_dessin.error                               # la dernière erreur de dessin ; vide quand tout va bien
@@ -71,10 +71,27 @@ def draw_bands(ctx, p, w, X, px, xs, xe, flat):
     if flat:
         cells.draw_onion(ctx, p, X)
     for mk in sc.timeline_markers:
-        x, c = X(mk.frame), rgb(ACCENT_HI if mk.select else KEY)
-        p.rect(round(x), 0, round(x) + 1, m0, c[:3] + (.25,))
+        x, own = X(mk.frame), marques.tint(sc, mk)
+        c = (*own, 1) if own else rgb(ACCENT_HI if mk.select else KEY)
+        p.rect(round(x), 0, round(x) + 1, m0, c[:3] + (.45 if own else .25,))
+        if own and mk.select:                           # choisi : un liseré blanc autour de sa couleur
+            p.rect(x - u(5.5), m0 + u(5.5), x + u(5.5), m1 - u(1.5), rgb("FFFFFF"), u(2.5))
         p.rect(x - u(4), m0 + u(7), x + u(4), m1 - u(3), c, u(1.5))
         p.tri((x - u(4), m0 + u(8)), (x + u(4), m0 + u(8)), (x, m0 + u(3)), c)
+
+
+def draw_time(p, sc, region, X, y_top, u):
+    """Les traits du temps : les secondes, ou les temps et les mesures quand le tempo est montré"""
+    if sc.ak_tempo_on:
+        return tempo_ui.draw(p, sc, region, y_top, u)
+    fps = max(1, round(sc.render.fps / (sc.render.fps_base or 1)))
+    ppf = 1 / max(T().frames_per_pixel(region), 1e-6)
+    step = next((s for s in (1, 5, fps, 2 * fps, 5 * fps, 10 * fps, 30 * fps, 60 * fps, 300 * fps) if s * ppf >= u(48)), 1200 * fps)
+    f = sc.frame_start + (int(region.view2d.region_to_view(0, 0)[0]) - sc.frame_start) // step * step
+    while X(f) <= region.width:
+        x = round(X(f))
+        p.rect(x, 0, x + 1, y_top, rgb(TEXT, .045))
+        f += step
 
 
 def draw_bars():
@@ -99,14 +116,7 @@ def draw_bars():
     p.rect(max(0, xs), 0, min(w, xe), y_top, rgb(ACCENT, .055))          # zone de travail teintée, le reste assombri
     p.rect(0, 0, max(0, min(w, xs)), y_top, rgb(BG, .5))
     p.rect(max(0, min(w, xe)), 0, w, y_top, rgb(BG, .5))
-    fps = max(1, round(sc.render.fps / (sc.render.fps_base or 1)))
-    ppf = 1 / max(t.frames_per_pixel(region), 1e-6)
-    step = next((s for s in (1, 5, fps, 2 * fps, 5 * fps, 10 * fps, 30 * fps, 60 * fps, 300 * fps) if s * ppf >= u(48)), 1200 * fps)
-    f = sc.frame_start + (int(region.view2d.region_to_view(0, 0)[0]) - sc.frame_start) // step * step
-    while X(f) <= w:
-        x = round(X(f))
-        p.rect(x, 0, x + 1, y_top, rgb(TEXT, .045))
-        f += step
+    draw_time(p, sc, region, X, y_top, u)
     flat, hid, dirs = sc.ak_2d, folders.marked(sc, "ak_hide"), folders.picked(ctx)
     for i, o, y0, y1 in () if curves else rows:
         if not seen(y0, y1) or flat and o.type == "GREASEPENCIL":

@@ -1,16 +1,17 @@
 """La tête de lecture qu'on tire : c'est le geste de Blender (son, images par seconde), et avec Maj elle saute de clé en bord de calque, en marqueur et en bout de zone de travail"""
 import bpy
+from . import tempo
 from .tl_ops_cles import stops
 from .units import T, in_timeline
 
 REACH = 12                                              # l'aimant attrape à cette distance
 
 
-def nearest(context, x):
-    """L'image à prendre pour ce point de la règle, aimant compris"""
-    t, region = T(), context.region
+def nearest(context, x, full=True):
+    """L'image à prendre pour ce point de la règle, aimant compris. Sans « full », seul le tempo attire"""
+    t, region, s = T(), context.region, context.scene
     f = region.view2d.region_to_view(x, 0)[0]
-    best = min(stops(context, t.layers(context)) | set(t.work_span(context.scene)), key=lambda g: abs(g - f), default=f)
+    best = min((stops(context, t.layers(context)) | set(t.work_span(s)) if full else set()) | ({tempo.near(s, f)} if tempo.holds(s) else set()), key=lambda g: abs(g - f), default=f)
     return round(best if abs(best - f) <= t.px(REACH) * t.frames_per_pixel(region) else f)
 
 
@@ -27,15 +28,15 @@ class AK_OT_head(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def snap(self, context, event):
-        if event.shift:
-            f = nearest(context, event.mouse_region_x)
+        if event.shift or tempo.holds(context.scene):
+            f = nearest(context, event.mouse_region_x, event.shift)
             if f != context.scene.frame_current:
                 context.scene.frame_set(f)
 
     def modal(self, context, event):
         if event.type in {"LEFTMOUSE", "ESC", "RIGHTMOUSE"}:
             return {"FINISHED", "PASS_THROUGH"}         # le geste de Blender se termine sur le même événement
-        if event.shift and event.type in {"MOUSEMOVE", "LEFT_SHIFT", "RIGHT_SHIFT"}:
+        if (event.shift or tempo.holds(context.scene)) and event.type in {"MOUSEMOVE", "LEFT_SHIFT", "RIGHT_SHIFT"}:
             self.snap(context, event)
             return {"RUNNING_MODAL"}
         return {"PASS_THROUGH"}

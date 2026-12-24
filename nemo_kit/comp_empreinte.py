@@ -153,7 +153,7 @@ def sign(o, here=False, bones=False):
     m = (_base(o).inverted_safe() if here else Matrix()) @ o.matrix_parent_inverse if o.parent else Matrix()
     out.append([round(v, 4) + 0.0 for r in m for v in r])
     out += [_plain(getattr(o, p)) for p in PROPS if p not in live]
-    out.append(sorted((k, 0 if k in light else _tree(o[k]) if k.startswith("ak_crb") else _plain(o[k])) for k in o.keys() if k not in OWN and k not in PROPS and k != "ak_opacity" and f'["{k}"]' not in live and not _received(k)))
+    out.append(sorted((k, 0 if k in light else _tree(o[k]) if k.startswith(("ak_crb", "ak_vie")) else _plain(o[k])) for k in o.keys() if k not in OWN and k not in PROPS and k != "ak_opacity" and f'["{k}"]' not in live and not _received(k)))
     out.append([(_plain(q.obj), _plain(q.coll), q.mode, q.invert, q.op) for q in o.ak_mattes])
     out.append([(_plain(q.obj), _plain(q.coll), q.edge, q.whole, q.off) for q in (o.ak_tl_in, o.ak_tl_out)])
     out.append([(m.name, m.type, _rna(m, live, f'modifiers["{m.name}"].')) for m in o.modifiers if not m.name.startswith("AK ") and m.name != temps_lecture.GP])
@@ -179,5 +179,6 @@ def _write(x, n):
 
 
 def _tree(nt):
-    """Les courbes de couleur d'un effet"""
-    return [[_plain(p.location) for p in c.points] for n in getattr(nt, "nodes", ()) if hasattr(n, "mapping") and hasattr(n.mapping, "curves") for c in n.mapping.curves]
+    """Les courbes et les dégradés d'un effet"""
+    ramps = [[(round(e.position, 5), _plain(e.color)) for e in n.color_ramp.elements] for n in getattr(nt, "nodes", ()) if hasattr(n, "color_ramp")]
+    return ramps + [[_plain(p.location) for p in c.points] for n in getattr(nt, "nodes", ()) if hasattr(n, "mapping") and hasattr(n.mapping, "curves") for c in n.mapping.curves]

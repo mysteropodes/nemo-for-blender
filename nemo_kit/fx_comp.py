@@ -2,12 +2,12 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import fx_plus, tl_durees
+from . import fx_dedans, fx_echelle, fx_lentille, fx_papier, fx_plus, fx_tons, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
 from .fx_calques import CUT, NAME, adjusts, ours
 from .fx_pile import prop, stack
 from .net import Net
 
-SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rays", "choke"}       # ils mélangent des pixels voisins, transparence comprise
+SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rays", "choke", "minmax", "aqua"}       # ils mélangent des pixels voisins, transparence comprise
 turn = 0                                                # change à chaque construction : les scènes d'effets de fusion.py savent qu'elles sont périmées
 
 
@@ -58,7 +58,7 @@ def halo(net, o, i, kind, img, v, size):
 
 
 def step(net, o, i, kind, img, scene, px=None):
-    """px : pixels de l'image par pixel de la compo, quand elle n'est pas à sa taille"""
+    """px : pixels de l'image par pixel de la compo"""
     v = lambda k, *a: value(net, o, prop(i, k), *a)
     size = lambda x: x if px is None else net.math("MULTIPLY", x, px)
     big = max(scene.render.resolution_x, scene.render.resolution_y)
@@ -102,7 +102,7 @@ def step(net, o, i, kind, img, scene, px=None):
         return net("CompositorNodeAlphaOver", {"Background": img, "Foreground": net.mix(.5, *half)}).outputs[0]
     if kind == "mosaic":
         n = net("CompositorNodePixelate", {0: img})
-        net.put(n.inputs[1], net.math("MAXIMUM", size(net.math("DIVIDE", float(scene.render.resolution_x) * scene.render.resolution_percentage / 100, net.math("MAXIMUM", v("h"), 1.0))), 1.0))
+        net.put(n.inputs[1], net.math("MAXIMUM", net.math("ADD", size(net.math("DIVIDE", float(scene.render.resolution_x), net.math("MAXIMUM", v("h"), 1.0))), .01), 1.0))      # 15,9999 tomberait à 15
         return n.outputs[0]
     if kind == "dblur":
         n = net("CompositorNodeDBlur", {"Image": img, "Samples": 32, "Scale": 1.0, "Rotation": 0.0, "Amount": v("rayon", 1 / scene.render.resolution_x), "Direction": net.math("RADIANS", v("angle", -1.0, 90.0))})
@@ -136,6 +136,8 @@ def step(net, o, i, kind, img, scene, px=None):
 def layer(net, o, fx, img, scene, apart=False, px=None):
     """L'image, passée par les effets d'un calque : son opacité, son œil, son entrée et sa sortie. apart : l'image a des trous, un effet de couleur ne doit pas les remplir"""
     before, net.apart = img, apart
+    if px is None and any(k in SPREAD for _i, k, _on in fx):
+        px = fx_echelle.pixels(net, img, scene)
     for i, kind, _on in fx:
         if apart and kind not in SPREAD:
             a = net("CompositorNodeSeparateColor", {0: img}).outputs["Alpha"]
@@ -193,7 +195,7 @@ def build(scene, apart=None):
         if not fx:
             continue
         img = layer(net, o, fx, img, scene)
-    keep = any(k in {"blur", "glow", "aberration", "rblur", "rays", "choke", *fx_plus.MOVED} for _o, f in layers for _i, k, _n in f)
+    keep = any(k in {"blur", "glow", "aberration", "rblur", "rays", "choke", "minmax", *fx_plus.MOVED} for _o, f in layers for _i, k, _n in f)
     if not keep:                                        # couleur seule : la transparence d'origine reste intacte
         img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha}).outputs[0]
     net("NodeGroupOutput", {0: img})

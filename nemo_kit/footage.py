@@ -11,7 +11,7 @@ from .layers import plane_mesh
 IMG = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".exr", ".webp", ".tga", ".bmp", ".hdr", ".dpx", ".cin", ".jp2", ".j2c") + convert.STILL
 MOV = (".mov", ".mp4", ".m4v", ".webm", ".mkv", ".avi", ".gif", ".mxf", ".mpg", ".mpeg", ".m2v", ".ts", ".mts", ".m2ts", ".wmv", ".flv", ".ogv", ".dv", ".vob") + convert.FILM
 SND = (".wav", ".mp3", ".aif", ".aiff", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma", ".ac3", ".caf", ".mp2", ".oga")
-ALL = IMG + MOV + SND + formats.DOCS
+ALL = IMG + MOV + SND + formats.DOCS + formats.PLAYED
 
 
 def image_material(name, img):

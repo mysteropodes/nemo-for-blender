@@ -16,9 +16,9 @@ SAUF = {
                "ak_montre", "ak_plis", "ak_separe", "ak_os_ouvert", "ak_os_liste", "ak_teinte", "ak_teinte_choisie", "ak_courbe_h", "ak_clip", "ak_tl_in", "ak_tl_out", "ak_duree", "ak_entree", "ak_sortie", "ak_visible", "ak_solo"},
     "Scene": {"name", "frame_current", "frame_current_final", "frame_subframe", "frame_float", "frame_preview_start", "frame_preview_end", "use_preview_range", "frame_start", "frame_end", "frame_step", "tool_settings", "cursor", "sequence_editor", "objects", "sync_mode", "keying_sets", "keying_sets_all",
               "timeline_markers", "unit_settings", "sequencer_colorspace_settings", "safe_areas", "transform_orientation_slots", "show_keys_from_selected_only", "lock_frame_selection_to_range", "collection", "annotation_data", "grease_pencil", "active_clip", "audio_volume", "use_audio", "use_audio_scrub",
-              "ak_timeline", "ak_defile", "ak_graph", "ak_graph_kind", "ak_graph_auto", "ak_graph_box", "ak_graph_norm", "ak_frames", "ak_timecode", "ak_tc_start", "ak_tc_drop", "ak_paths", "ak_flot", "ak_names", "ak_rendus", "ak_copies",
+              "ak_timeline", "ak_defile", "ak_graph", "ak_graph_kind", "ak_graph_auto", "ak_graph_box", "ak_graph_norm", "ak_frames", "ak_timecode", "ak_tc_start", "ak_tc_drop", "ak_paths", "ak_flot", "ak_names", "ak_tempo", "ak_tempo_on", "ak_tempo_snap", "ak_tempo_bar", "ak_tempo_shift", "ak_rendus", "ak_copies",
               "ak_pot", "ak_suivi", "ak_shy_on", "ak_key_all", "ak_courbes2d", "ak_pris", "ak_grid",
-              "ak_2d", "ak_onion", "ak_onion_in", "ak_onion_out", "ak_onion_opacity", "ak_onion_by"},      # l'aperçu prend les dessins comme à la lecture, sans pelures
+              "ak_2d", "ak_onion", "ak_onion_in", "ak_onion_out", "ak_onion_opacity", "ak_onion_by", "ak_onion_keys", "ak_onion_loop", "ak_onion_line", "ak_lies"},      # l'aperçu prend les dessins comme à la lecture, sans pelures
     "GreasePencil": {"onion_mode", "onion_factor", "onion_keyframe_type", "ghost_before_range", "ghost_after_range", "use_ghost_custom_colors", "use_ghosts_always", "use_onion_fade", "use_onion_loop", "before_color", "after_color", "use_autolock_layers"},
     "GreasePencilTreeNode": {"select", "next_node", "prev_node", "channel_color", "use_onion_skinning", "lock", "show_expanded"},
     "GreasePencilLayer": {"select", "next_node", "prev_node", "channel_color", "use_onion_skinning", "lock", "lock_frame"},
@@ -38,7 +38,7 @@ SAUF = {
     "TextCurve": {"edit_format"},
     "ID": {"name"},
 }
-SOUS = {"ak_courbes", tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
+SOUS = {"ak_courbes", "ak_marques", "ak_tempo_poses", tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
 LOURDS = {"Mesh": {"vertices", "edges", "loops", "polygons", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "attributes", "color_attributes", "uv_layers", "vertex_colors", "uv_layer_clone", "uv_layer_stencil", "vertex_layers_float"},
           "GreasePencilLayer": {"frames"}, "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
 TEMPS = {"SIMULATION_INPUT", "SCENE_TIME", "INPUT_SCENE_TIME", "TIME", "MOVIECLIP"}       # nœuds qui lisent l'heure

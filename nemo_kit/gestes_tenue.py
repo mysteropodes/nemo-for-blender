@@ -1,6 +1,6 @@
 """Ce qu'un geste tient pendant qu'on tire : calques, clés, points d'entrée et de sortie"""
 import bpy
-from . import gestes_dessin, precomp, remap, tc, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
+from . import gestes_dessin, precomp, remap, tc, tempo, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
 from .gestes_cles import put, store
 from .gestes_glisse import Glisse
 from .units import T
@@ -21,8 +21,13 @@ class Tenue(Glisse):
 
     def snap(self, context, points, d):
         """Aimante l'écart sur la tête de lecture, les marqueurs, les clés et les bords des autres calques"""
-        d, gestes_dessin.guide = tl_gestes.magnet(context, points, d, {*self.layers, *self.edges})
+        d, gestes_dessin.guide = tl_gestes.magnet(context, points, d, {*self.layers, *self.edges}, self.full)
         return d
+
+    def pulls(self, context, event):
+        """Maj aimante à tout ; sans elle, seul le tempo montré accroche"""
+        self.full = event.shift
+        return event.shift or tempo.holds(context.scene)
 
     def carry(self, context, d):
         """Les points d'entrée et de sortie choisis suivent, chacun arrêté par l'autre bout de son calque ; puis les calques liés dans le temps"""
@@ -63,7 +68,7 @@ class Tenue(Glisse):
 
     def place(self, context, event, raw, d):
         t, sc, k, n = T(), context.scene, self.kind, max(1, len(self.layers) - 1)
-        if event.shift and k.startswith("B_"):
+        if k.startswith("B_") and self.pulls(context, event):
             a, b = (x + t.late(self.obj, t.BAR) for x in self.span[self.layers.index(self.obj)])
             d = self.snap(context, [a, b + 1], d)
         for i, o in enumerate(self.layers):

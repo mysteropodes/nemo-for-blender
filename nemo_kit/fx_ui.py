@@ -2,8 +2,9 @@
 import textwrap
 import bpy
 from . import curves, expr_notes, fx_pile, panes, text_prets, text_range_ui
-from . import fx, fx_clip, fx_lut, fx_ops, presets
+from . import fx, fx_clip, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops, presets
 from .fx import C, CATS, CHOICE, FX, I, J, L, S, STILL
+from .fx_table_plus import G
 from .fx_pile import carte, fits, params, path, stack, where
 from .reperes import T, in_comp
 
@@ -77,7 +78,7 @@ def items_ui(c, o, i):
 
 
 HINT = {"effector": "Choisir un nul : il porte la zone", "spectrum": "Choisir un calque de son de la compo", "scope": "Choisir un calque de son de la compo",
-        "particles": "Choisir le calque à semer", "disp": "Choisir une image ou une vidéo de la compo"}
+        "particles": "Choisir le calque à semer", "grains": {"carte": "Choisir le calque à semer"}, "disp": "Choisir une image ou une vidéo de la compo"}
 
 
 def layer_ui(c, o, i, kind, q):
@@ -86,10 +87,10 @@ def layer_ui(c, o, i, kind, q):
     r.label(text=q[1], translate=False)
     b = r.operator("nemo_kit.fx_layer", text=x.name if x else "Aucun", icon="LAYER_ACTIVE")
     b.i, b.key = i, q[0]
-    if kind in HINT and (carte(o, i) is None if kind == "disp" else not x):
+    if kind in HINT and (kind != "grains" or q[0] in HINT[kind]) and (carte(o, i) is None if kind == "disp" else not x):
         h = c.row()
         h.active = False
-        h.label(text=HINT[kind], icon="INFO")
+        h.label(text=HINT[kind] if kind != "grains" else HINT[kind][q[0]], icon="INFO")
 
 
 def closed(o, i, kind, key, t):
@@ -112,6 +113,9 @@ def param_ui(c, o, i, kind, q, n, t):
     if q[2] == L:
         if not idle(kind, q[0], o, i, t):
             layer_ui(c, o, i, kind, q)
+        return
+    if q[2] == G:
+        fx_maille_ui.ui(c, o, i, q, t)
         return
     r = c.row(align=True)
     if (kind, q[0]) in CHOICE:
@@ -186,8 +190,12 @@ class AK_PT_controls(bpy.types.Panel):
             if kind == "curves":
                 curves.ui(c, o, i)
             keys = [q[0] for q in FX[kind][3]]
-            for q in params(kind, o, i):
-                param_ui(c, o, i, kind, q, keys.index(q[0]), t)
+            line = lambda q: param_ui(c, o, i, kind, q, keys.index(q[0]), t)
+            if kind == "grains":
+                fx_grains_ui.draw(c, o, i, params(kind, o, i), line)
+            else:
+                for q in params(kind, o, i):
+                    line(q)
             if fx_pile.aimed(o, i, kind):
                 s = c.split(factor=.5, align=True)
                 s.label(text="Agit sur")

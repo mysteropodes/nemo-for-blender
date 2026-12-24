@@ -1,10 +1,11 @@
 """Mode dessin : passer d'un mode à l'autre, et ce que font les touches F5, F6, F7…"""
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
-from . import paint, reperes
+from . import jumeaux, liens, paint, pelure, repetes, reperes
 from .anim2d import after, blank, copy_key, drawn, drop, holder, keys, pack, remap, shift, sync, targets, touch, unpack, view, zoom_cells
 from .reperes import T, in_comp
-from .tween import cut_in
+from .tween import cut_in, soon
+from .tween_coupe import held, turned, whole
 
 clip = []                                              # copie : [(décalage, [dessin de chaque sous-calque])]
 clip_len = 0
@@ -58,7 +59,8 @@ class AK_OT_frames(bpy.types.Operator):
     TIPS = {"INSERT": "Insérer une image : le dessin est tenu plus longtemps, la suite recule (F5)", "KEY": "Image clé : reprend le dessin affiché pour le modifier (F6)",
             "BLANK": "Image clé vide : un nouveau dessin (F7)", "REMOVE": "Supprimer l'image : la suite avance (Maj+F5)", "CLEAR": "Effacer l'image clé : le dessin d'avant est tenu (Maj+F6)",
             "DUP": "Dupliquer le dessin à la suite (D)", "TWEEN": "Calculer les dessins intermédiaires jusqu'à l'image clé suivante ; ils se refont tout seuls quand on retouche un dessin (T)", "LAYER": "Nouveau calque de dessin",
-            "ONION": "Pelure d'oignon : voir les dessins d'avant et d'après (O)", "PREV": "Dessin précédent (J)", "NEXT": "Dessin suivant (K)", "PLAY": "Lire ou arrêter (Entrée)"}
+            "ONION": "Pelure d'oignon : voir les dessins d'avant et d'après (O)", "PREV": "Pose clé précédente, sans s'arrêter sur les intermédiaires calculés (J)", "NEXT": "Pose clé suivante, sans s'arrêter sur les intermédiaires calculés (K)", "PLAY": "Lire ou arrêter (Entrée)",
+            "PINGPONG": "Aller-retour : les dessins choisis reviennent à l'envers, 1-2-3 devient 1-2-3-2-1", "FREE": "Rendre indépendant : le dessin ne change plus avec ceux auxquels il est lié"}
 
     @classmethod
     def description(cls, context, p):
@@ -117,6 +119,9 @@ class AK_OT_frames(bpy.types.Operator):
         a, b = cases.range_of(context)
         done = getattr(self, do.lower())(context, os, a, b)
         s.frame_set(s.frame_current)
+        if do not in ("COPY", "PREV", "NEXT", "TWEEN", "UNTWEEN"):
+            for o in os:                                # frame_set vient d'avaler l'annonce du changement : les intervalles directs ne l'entendraient pas
+                soon(o)
         for q in reperes.partout(context):
             q.tag_redraw()
         return done or {"FINISHED"}
@@ -199,11 +204,12 @@ class AK_OT_frames(bpy.types.Operator):
             if not mine:
                 continue
             move = {k: mine[0] + i * self.n for i, k in enumerate(mine)}
-            nxt = after(ks, mine[-1])
+            nxt, L = after(ks, mine[-1]), whole(o, mine)
             if nxt is not None:
                 d = mine[0] + len(mine) * self.n - nxt
                 move.update({k: k + d for k in ks if k >= nxt})
             remap(o, move)
+            held(o, L, move, self.n)
 
     def reverse(self, context, os, a, b):
         for o in os:
@@ -220,24 +226,24 @@ class AK_OT_frames(bpy.types.Operator):
             for k in reversed(mine):
                 move[k] = pos
                 pos += hold[k]
+            L, real = whole(o, mine), [k for k, v in keys(o).items() if v == "FULL" and k in move]
             remap(o, move)
+            turned(o, L, move, real)
 
     def repeat(self, context, os, a, b):
-        """Répète les images choisies à la suite, en poussant le reste"""
         if a == b:
             self.report({"INFO"}, "Choisir d'abord les images à répéter en glissant sur les cases")
             return
-        n = b - a + 1
         for o in os:
-            cut_in(o, a)
-            if after(keys(o), b) is not None:
-                cut_in(o, b + 1)
-            ks = keys(o)
-            shift(o, b + 1, n * self.n)
-            for i in range(1, self.n + 1):
-                for k in ks:
-                    if a <= k <= b:
-                        copy_key(o, k, k + n * i)
+            repetes.repeat(o, a, b, self.n, context.scene.ak_lies)
+
+    def pingpong(self, context, os, a, b):
+        if a == b or not sum([repetes.back(o, a, b, context.scene.ak_lies, max(self.n, 1)) for o in os]):
+            self.report({"INFO"}, "Choisir d'abord les dessins de l'aller, au moins deux, en glissant sur les cases")
+
+    def free(self, context, os, a, b):
+        n = sum(repetes.free(o, a, b) for o in os)
+        self.report({"INFO"}, f"{n} dessin{'s' * (n > 1)} rendu{'s' * (n > 1)} indépendant{'s' * (n > 1)}" if n else "Pas de dessin lié ici")
 
     def copy(self, context, os, a, b):
         global clip_len
@@ -248,7 +254,7 @@ class AK_OT_frames(bpy.types.Operator):
         o = context.object if context.object in os else os[0]
         ks = keys(o)
         for k in ([holder(ks, a)] if holder(ks, a) not in (None, a) else []) + [k for k in ks if a <= k <= b]:
-            clip.append((max(0, k - a), [pack(next((f.drawing for f in lay.frames if f.frame_number == k), None)) for lay in o.data.layers]))
+            clip.append((max(0, k - a), [pack(next((f.drawing for f in lay.frames if f.frame_number == k), None)) for lay in o.data.layers], liens.notes(o.data).get(k, {}).get("q")))
         self.report({"INFO"}, f"{len(clip)} dessin{'s' * (len(clip) > 1)} copié{'s' * (len(clip) > 1)}")
 
     def cut(self, context, os, a, b):
@@ -261,10 +267,11 @@ class AK_OT_frames(bpy.types.Operator):
             return {"PASS_THROUGH"}
         o = context.object if context.object in os else os[0]
         drop(o, [k for k in keys(o) if a <= k < a + clip_len])
-        for d, parts in clip:
+        for d, parts, q in clip:
             for lay, src in zip(o.data.layers, parts):
                 if src is not None:
                     unpack(lay.frames.new(a + d).drawing, src)
+            liens.note(o.data, {a + d: q and {"q": {**q, "sig": 0}}})
         touch(o)
 
     def prev(self, context, os, a, b):
@@ -275,7 +282,7 @@ class AK_OT_frames(bpy.types.Operator):
 
     def hop(self, context, os, way):
         s = context.scene
-        ks = {k for o in os for k in keys(o)}
+        ks = {k for o in os for k in pelure.real(keys(o))}
         f = after(ks, s.frame_current) if way > 0 else max((k for k in ks if k < s.frame_current), default=None)
         if f is not None:
             s.frame_set(f)
@@ -294,6 +301,7 @@ class AK_OT_frames(bpy.types.Operator):
                 near += 1
                 continue
             some = [(k, e)] if b <= a else [(x, y) for x, y in zip(real, real[1:]) if x <= b and y > a and y - x > 1 and "EMPTY" not in (ks[x], ks[y])]
+            some = list(dict.fromkeys(jumeaux.lead(o, x, y)[:2] for x, y in some))      # un jumeau se calcule chez celui qu'il suit
             for x, y in some:                           # plusieurs d'un coup : ils s'enchaînent, sauf ceux déjà réglés
                 q = tween_lu.read(o, x)
                 if not q["step"] and len(some) > 1:
@@ -314,9 +322,11 @@ class AK_OT_frames(bpy.types.Operator):
             ks = keys(o)
             real = [k for k, v in ks.items() if v != "TWEEN"]
             k, e = holder(real, a), after(real, a)
+            k, e = jumeaux.lead(o, k, e)[:2] if k is not None else (k, e)
             if k is not None:
                 tween_lu.write(o, k, {**tween_lu.read(o, k), "step": 0, "sig": 0})
             drop(o, [q for q, v in ks.items() if v == "TWEEN" and (k is None or q > k) and (e is None or q < e)])
+            jumeaux.align(o)
 
 
 def cells_reset():
@@ -325,7 +335,7 @@ def cells_reset():
 
 
 class AK_OT_flip(bpy.types.Operator):
-    "Garder F enfoncé pour revoir le dessin précédent, relâcher pour revenir : la feuille qu'on soulève"
+    "Garder F enfoncé pour revoir la pose clé précédente, relâcher pour revenir : la feuille qu'on soulève"
     bl_idname = "nemo_kit.flip"
     bl_label = "Comparer au dessin précédent"
     poll = AK_OT_frames.poll
@@ -334,10 +344,8 @@ class AK_OT_flip(bpy.types.Operator):
         o, s = context.object, context.scene
         if not drawn(o):
             return {"PASS_THROUGH"}
-        ks = keys(o)
         self.at, self.key = s.frame_current, event.type
-        k = holder(ks, self.at)
-        p = max((q for q in ks if k is not None and q < k), default=None)
+        p = max(pelure.before(keys(o), self.at), default=None)
         if p is None:
             return {"CANCELLED"}
         self.onion, s.ak_onion = s.ak_onion, False

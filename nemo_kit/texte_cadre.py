@@ -1,6 +1,6 @@
 """L'outil Texte à la souris, comme dans After : cliquer écrit à partir de ce point, tirer dessine un cadre où le texte passe à la ligne"""
 import bpy
-from . import canvas, nouveau_calque
+from . import canvas, nouveau_calque, texte_poignees
 from .gfx import Pen
 from .outil_actif import focus
 from .rulers import rgb
@@ -28,6 +28,7 @@ def new(context, a, b=None):
         cu.align_y, cu.overflow = "TOP", "TRUNCATE"     # ce qui dépasse du cadre ne se voit pas
         q = cu.text_boxes[0]
         q.width, q.height, q.y = abs(b.x - a.x), abs(b.y - a.y), -cu.size      # Blender commence un cadre une ligne au-dessus de son point
+        cu[texte_poignees.TOP] = 0.0
     o.location.xy = (min(a.x, b.x), max(a.y, b.y)) if b else a.xy
     return o
 

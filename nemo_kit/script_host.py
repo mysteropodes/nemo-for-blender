@@ -2,7 +2,7 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, mattes, parents_passages, reperes, source_text, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, marques, mattes, parents_passages, reperes, source_text, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
 from .langue import other
@@ -104,6 +104,7 @@ def _compo(op, *a):
         return [[f2t(s0, m.frame), m.name] for m in sorted(s0.timeline_markers, key=lambda m: m.frame)]
     if op == "mark":
         f = round(t2f(s0, a[0]))
+        marques.sweep(s0)
         m = next((m for m in s0.timeline_markers if m.frame == f), None) or s0.timeline_markers.new(a[1], frame=f)
         m.name = a[1]
         return None

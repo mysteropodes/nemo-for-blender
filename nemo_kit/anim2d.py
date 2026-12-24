@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import paint, reperes
+from . import liens, paint, pelure, reperes
 from .reperes import T, in_comp
 
 FAR = 1_000_000                                        # rangement provisoire pendant un déplacement
@@ -56,6 +56,7 @@ def remap(o, move):
         for a, b in mine.items():
             lay.frames.move(a + FAR, b)
     encres.follow(o, move)
+    liens.follow(o.data, move)
     touch(o)
 
 
@@ -71,6 +72,7 @@ def drop(o, frames):
             if f in have:
                 lay.frames.remove(f)
     encres.follow(o, {}, frames)
+    liens.follow(o.data, {}, frames)
     touch(o)
 
 
@@ -87,6 +89,7 @@ def copy_key(o, a, b):
             if b in have:
                 lay.frames.remove(b)
             lay.frames.copy(a, b)
+    liens.copied(o.data, a, b)
     touch(o)
 
 
@@ -95,6 +98,7 @@ def blank(o, f):
         if f in {q.frame_number for q in lay.frames}:
             lay.frames.remove(f)
         lay.frames.new(f)
+    liens.note(o.data, {f: None})
     touch(o)
 
 
@@ -162,6 +166,37 @@ def view(context):
     return None, None
 
 
+def ghosts(s, o, count=True):
+    """Donne à Blender les fantômes à montrer sur ce calque. count : comptés pour l'image affichée"""
+    n = s.ak_onion_in, s.ak_onion_out, s.ak_onion_opacity
+    kinds = {f.keyframe_type for lay in o.data.layers for f in lay.frames}
+    if count and s.ak_2d and s.ak_onion and s.ak_onion_by == "DRAWING" and (s.ak_onion_loop or s.ak_onion_keys and ("BREAKDOWN" in kinds or "EMPTY" in keys(o).values())):
+        want = pelure.ghosts(keys(o), s.frame_current, *n, s.ak_onion_keys, s.ak_onion_loop, bool(kinds - {"KEYFRAME", "BREAKDOWN"}))
+    else:                                               # sans intermédiaires, Blender compte juste tout seul
+        want = pelure.plain(s.ak_onion_by, *n)
+    for k, v in {**want, "use_ghost_custom_colors": True}.items():
+        if getattr(o.data, k) != v and not (isinstance(v, float) and abs(getattr(o.data, k) - v) < 1e-5):
+            setattr(o.data, k, v)
+
+
+def reading():
+    """L'aperçu prend des images : rien ne doit se dessiner par-dessus"""
+    return bool(_lu[0])
+
+
+def lined(s):
+    """La pelure est en contour seul : le kit la dessine, Blender ne montre pas la sienne"""
+    return getattr(s, "ak_onion_line", False) and not _bare_now[0]
+
+
+def skins(s, o):
+    """Quels calques montrent la pelure de Blender : les traits, pas les aplats du calque de couleur"""
+    on = s.ak_onion and "ak_couleur" not in o and not lined(s)
+    for lay in o.data.layers:
+        if lay.use_onion_skinning != on:
+            lay.use_onion_skinning = on
+
+
 def sync():
     """Pelure d'oignon et affichage : seul le calque qu'on dessine est montré en traits bruts, les autres comme au rendu"""
     c = bpy.context
@@ -171,25 +206,23 @@ def sync():
         return
     act, play = w.view_layer.objects.active, w.screen.is_animation_playing or _lu[0]
     from .outil_actif import current
+    pen = act if act is not None and act.mode != "OBJECT" and not play else None
+    bare = lambda o: o == act and not (o.mode != "OBJECT" and current(c) == "BUCKET") and (s.ak_2d and not play and (s.ak_onion and not lined(s) or o.mode != "OBJECT"))
     for o in s.objects:
         if not drawn(o) or not o.modifiers.get(paint.MOD):
             continue
-        raw = o == act and not (o.mode != "OBJECT" and current(c) == "BUCKET") and (s.ak_2d and not play and (s.ak_onion or o.mode != "OBJECT"))
+        raw = bare(o)
+        for f in VIEWS:                                 # un calque de couleur suit son trait
+            f(o, pen is None or pen not in (o, o.parent if "ak_couleur" in o else None))
         if s.ak_2d or o.mode == "OBJECT":
             paint.bake_view(o, not raw)
         if not (o.modifiers[paint.MOD].node_group or o).name.startswith(paint.fx_geo.NAME.format(paint.GROUP)):
             paint.fresh(o)
         d = o.data
-        want = {"onion_mode": "RELATIVE" if s.ak_onion_by == "DRAWING" else "ABSOLUTE", "ghost_before_range": s.ak_onion_in, "ghost_after_range": s.ak_onion_out,
-                "onion_factor": s.ak_onion_opacity, "use_ghost_custom_colors": True, "use_onion_fade": True}
-        for k, v in want.items():
-            if getattr(d, k) != v and not (isinstance(v, float) and abs(getattr(d, k) - v) < 1e-5):
-                setattr(d, k, v)
+        ghosts(s, o)
         if d.before_color[1] > .1 or d.after_color[0] > .1:
             d.before_color, d.after_color = (1, .07, .07), (.07, .27, 1)
-        for lay in d.layers:
-            if lay.use_onion_skinning != s.ak_onion:
-                lay.use_onion_skinning = s.ak_onion
+        skins(s, o)
     for a in reperes.partout(c):
         if a.type == "VIEW_3D":
             v = a.spaces.active.overlay
@@ -197,7 +230,8 @@ def sync():
                 v.use_gpencil_onion_skin = s.ak_2d and s.ak_onion
 
 
-_seen, _lu = None, [0]                                  # _lu : l'aperçu prend des images
+VIEWS = []                                              # ce qui se tait aussi pendant qu'on dessine : f(calque, montrer)
+_seen, _lu, _bare_now = None, [0], [False]              # _lu : l'aperçu prend des images ; _bare_now : le projet s'enregistre
 
 
 def _watch(*_a):
@@ -219,6 +253,40 @@ def _watch(*_a):
 @bpy.app.handlers.persistent
 def _hook(*a):
     _watch()
+
+
+def _recount(count=True):
+    """L'image ou les dessins ont changé : les fantômes à montrer aussi"""
+    try:
+        w = bpy.context.window or bpy.context.window_manager.windows[0]
+        s = w.scene
+        if not (s.ak_2d and s.ak_onion) or w.screen.is_animation_playing or _lu[0] or count and _bare_now[0]:
+            return
+    except (AttributeError, IndexError):
+        return
+    for o in s.objects:
+        if drawn(o) and o.modifiers.get(paint.MOD):
+            ghosts(s, o, count)
+            if getattr(s, "ak_onion_line", False):      # le projet enregistré garde la pelure de Blender : elle se voit aussi sans le kit
+                skins(s, o)
+
+
+@bpy.app.handlers.persistent
+def _counted(*a):
+    _recount()
+
+
+@bpy.app.handlers.persistent
+def _bare(*a):
+    """Le fichier garde des réglages simples, justes dans un Blender sans le kit"""
+    _bare_now[0] = True
+    _recount(False)
+
+
+@bpy.app.handlers.persistent
+def _saved(*a):
+    _bare_now[0] = False
+    _recount()
 
 
 @contextlib.contextmanager
@@ -270,7 +338,8 @@ def _play(*a):
 
 PLAY = ("animation_playback_pre", "animation_playback_post")
 HOOKS = ("depsgraph_update_post", "undo_post", "redo_post", "load_post")
-PROPS = ("ak_2d", "ak_onion", "ak_onion_in", "ak_onion_out", "ak_onion_opacity", "ak_onion_by")
+COUNT = {"frame_change_post": _counted, "depsgraph_update_post": _counted, "undo_post": _counted, "redo_post": _counted, "save_pre": _bare, "save_post": _saved, "save_post_fail": _saved}
+PROPS = ("ak_2d", "ak_onion", "ak_onion_in", "ak_onion_out", "ak_onion_opacity", "ak_onion_by", "ak_onion_keys", "ak_onion_loop", "ak_lies")
 
 
 def register():
@@ -281,11 +350,16 @@ def register():
     Sc.ak_onion_out = IntProperty(name="Après", description="Combien d'images voir après, en bleu", min=0, max=120, default=2, update=_changed)
     Sc.ak_onion_opacity = FloatProperty(name="Opacité", min=0, max=1, default=.5, subtype="FACTOR", update=_changed)
     Sc.ak_onion_by = EnumProperty(name="Compter en", items=[("FRAME", "Images", "Les dessins à moins de n images"), ("DRAWING", "Dessins", "Les n dessins d'avant et d'après, quelle que soit leur durée")], default="DRAWING", update=_changed)
+    Sc.ak_onion_keys = BoolProperty(name="Poses clés seulement", description="Ne pas compter ni montrer les intermédiaires calculés", default=True, update=_changed)
+    Sc.ak_onion_loop = BoolProperty(name="Boucler", description="Pour un cycle : sur les dernières poses, montrer aussi les premières en bleu", default=False, update=_changed)
+    Sc.ak_lies = BoolProperty(name="Dessins liés", description="Répéter pose le même dessin à chaque tour : corriger l'un corrige tous les autres. Décoché : des copies, chacune à part", default=True)
     if not bpy.app.background:
         for h in HOOKS:
             getattr(bpy.app.handlers, h).append(_hook)
         for h in PLAY:
             getattr(bpy.app.handlers, h).append(_play)
+        for h, fn in COUNT.items():
+            getattr(bpy.app.handlers, h).append(fn)
 
 
 def unregister():
@@ -297,5 +371,9 @@ def unregister():
         q = getattr(bpy.app.handlers, h)
         if _play in q:
             q.remove(_play)
+    for h, fn in COUNT.items():
+        q = getattr(bpy.app.handlers, h)
+        if fn in q:
+            q.remove(fn)
     for n in PROPS:
         delattr(bpy.types.Scene, n)

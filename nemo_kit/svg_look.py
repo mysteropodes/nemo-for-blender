@@ -20,8 +20,12 @@ class Look:
             self.cache[k] = self._plan(o)
         return self.cache[k]
 
+    def effects(self, o):
+        """Les effets à dire : (numéro, sorte, dossier d'où il vient)"""
+        return [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL]
+
     def _plan(self, o):
-        E = [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL]
+        E = self.effects(o)
         K = {k for _i, k, _h in E}
         P = {"E": E, "K": K, "halo": [(i, k) for i, k, _h in E if k in ("shadow", "glow")], "alpha": 1.0, "line": [], "tint": [(i, k, h) for i, k, h in E if k in FLAT]}
         image = lambda why: {**P, "how": "IMAGE", "why": why}

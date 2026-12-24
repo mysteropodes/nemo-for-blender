@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import convert, documents, formats
+from . import convert, documents, formats, rive_calque, rive_volet
 from .footage import ALL, IMG, MOV, SND, add_image, add_sound, swap
 from .reperes import in_comp
 
@@ -30,7 +30,11 @@ class AK_OT_replace(bpy.types.Operator):
     def execute(self, context):
         o, said = context.object, {}
         try:
-            if self.filepath.lower().endswith(formats.DOCS):
+            if self.filepath.lower().endswith(formats.PLAYED):
+                bad = "" if rive_calque.CLE in o else "Seul un calque Rive se remplace par un .riv"
+                if not bad:
+                    rive_volet.dit(self, rive_calque.change(context, o, src=self.filepath))
+            elif self.filepath.lower().endswith(formats.DOCS):
                 bad, said = documents.swap(context, o, self.filepath, self.page)
             else:
                 bad = swap(o, self.filepath, context.scene)
@@ -138,6 +142,8 @@ class AK_OT_import_footage(bpy.types.Operator):
             try:
                 if ext in formats.DOCS:
                     self.document(context, p)
+                elif ext in formats.PLAYED:
+                    rive_volet.dit(self, rive_calque.ajoute(context, p)[1])
                 elif ext in SND:
                     add_sound(context, p)
                 elif ext in IMG + MOV:

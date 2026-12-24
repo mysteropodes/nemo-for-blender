@@ -8,6 +8,7 @@ from .reperes import ROT, T, in_comp
 
 TRACE, STEP = "AK Trace · ", "ak_pas"
 _sig, _busy = {}, [False]
+TRACES = {}                                             # sorte d'effet → (mettre ses traces à jour, tout oublier), donné par l'effet lui-même
 
 
 # ---------------------------------------------------------------- la trace
@@ -100,6 +101,9 @@ def settle(s=None):
     try:
         fps, stacks = s.render.fps / s.render.fps_base, [(o, o.get("ak_fx", "")) for o in s.objects]
         for o, st in stacks:
+            for k, (more, _clear) in TRACES.items():
+                if f'"{k}"' in st:
+                    more(o, s)
             if ('"echo"' in st or '"particles"' in st) and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
                 trace(o, s)
         poster = any('"poster"' in st for _o, st in stacks)
@@ -129,6 +133,8 @@ def _watch(scene, *_a):
 @bpy.app.handlers.persistent
 def _loaded(*_a):
     _sig.clear()
+    for _f, clear in TRACES.values():
+        clear()
 
 
 HOOKS = (("depsgraph_update_post", _watch), ("load_post", _loaded), ("undo_post", _loaded), ("redo_post", _loaded))

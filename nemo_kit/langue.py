@@ -18,9 +18,9 @@ except ImportError:                                     # lu par langues/anglais
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = "1"
-ASIS = {"langue", "machine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_pieces", "fx_audio", "fx_shift", "fx_noeuds", "fx_calques", "fx_reste", "fx_rope_suivi", "fx_alpha", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur"}      # que des noms de nœuds
+ASIS = {"langue", "machine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_tons", "fx_lentille", "fx_dedans", "fx_papier", "fx_reseau", "fx_maille", "fx_pieces", "fx_audio", "fx_shift", "fx_noeuds", "fx_calques", "fx_grains", "fx_grains_choc", "fx_grains_dessin", "fx_grains_vol", "fx_reste", "fx_rope_suivi", "fx_alpha", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur"}      # que des noms de nœuds
 TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "ANIM", "FIRST", "LAST", "_source", "_finish", "_animator", "_tree", "inputs", "facts", "follow", "build"}, "text_path": {"ROAD", "NAME", "source", "road", "naked", "pose", "tick", "bare", "feed", "first"}}
-KEEP = {"ui": {"Matériau"}, "paint": {"Matière", "Encre", "Couleur"}, "liste_calque": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Matière"}, "mattes_image": {"Géométrie"}, "fx_lut": {"Image"}}
+KEEP = {"ui": {"Matériau"}, "paint": {"Matière", "Encre", "Couleur"}, "espace": {"Matière", "Encre en volume", "Volume guide"}, "liste_calque": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Matière"}, "mattes_image": {"Géométrie"}, "fx_lut": {"Image"}, "export_rive_formes": {"Image"}, "export_rive_scene": {"Image"}}
 NEVER = {"calque", "ou", "avec", "en"}                  # clés de réglages, pas des mots affichés
 EN, _dico, _back = False, None, None
 
