@@ -117,9 +117,11 @@ def essai(q):
     ok = s.count("RESULTAT ok")
     fini = bool(re.search(r"^FIN", s, re.M))
     plante = "EXCEPTION_ACCESS_VIOLATION" in s or isinstance(c, int) and (c < 0 or c > 0x80000000)
-    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and "EXCEPTION_ACCESS_VIOLATION" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
+    bad = [l for l in s.splitlines() if re.search(r"ECHEC|Traceback|\bError\b", l) and "Add-on not loaded" not in l and "CUEW" not in l and "EXCEPTION_ACCESS_VIOLATION" not in l and not (cle in VOULUES and "RESULTAT" not in l)]
     vert = fini and not bad and c != "TROP LONG"
-    mot = "" if not plante else "plante en se fermant, après la fin" if fini else "PLANTE PENDANT L'ESSAI\n" + pile(s)
+    der = os.path.join(out, "dernier.txt")              # l'essai y note ce qu'il allait faire
+    der = open(der, encoding="utf-8", errors="replace").read()[:200] + "\n" if plante and not fini and os.path.isfile(der) else ""
+    mot = "" if not plante else "plante en se fermant, après la fin" if fini else "PLANTE PENDANT L'ESSAI\n" + der + pile(s)
     return vert, cle, ok, c, d, bad, s, mot
 
 

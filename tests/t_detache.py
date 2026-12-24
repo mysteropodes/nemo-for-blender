@@ -46,6 +46,7 @@ def cherche(): w, a, r = region("TIME"); i = next(i for i, c in enumerate(finder
 def veille(f=lambda d: [(q["id"], AR.feuilles(q["a"])) for q in d["fen"]]):
     """Ce que voit la surveillance des fenêtres, pour comprendre un échec sur une machine lointaine"""
     d = D._releve(); return {"fenêtres": [(w.width, w.height, F.titre(w), F.pane(w)) for w in bpy.context.window_manager.windows], "nos": list(F.nos()), "occupé": etapes.occupe(), "chez nous": D._chez_nous(), "même écran": D._vu["ecran"] == D._cle(F.main()), "taille": (D._vu["taille"], D._vu["neuve"], D._taille(F.main())), "noté": f(D._now), "relevé": d and f(d), "dit": list(panes._dits)}
+def memes(a, b): return a.keys() == b.keys() and all(abs(x - y) < 4 for k in a for x, y in zip(a[k], b[k]))      # Blender arrondit les bords à un ou deux points près
 def croix(k):
     def f():
         with bpy.context.temp_override(window=F1(k)): bpy.ops.wm.window_close()
@@ -67,7 +68,7 @@ Q = [calme(), esc, lambda: [D.supprime(n) for n in list(D._saved)], *fin, debut,
      # la reprendre
      tirer("TIME", lambda: dans("R", .5, .1), photo="z_time_echap", ech=True), *fin, v("Échap : elle reste dans sa fenêtre", lambda: (F1("TIME") is not None, (R["texte"], R["ou"]))),
      tirer("TIME", lambda: dans("VIEW", .5, .93), photo="z_time_retour"), *fin, *att, v("reprise et posée au-dessus de la compo : la fenêtre se ferme", lambda: (not F.nos() and Zo("TIME").y > Zo("VIEW").y and Zo("TIME").x == Zo("VIEW").x and tout(), (R["texte"], forme()))), v("sa vue n'a toujours pas bougé", lambda: (vues()["TIME"][:2] == R["v"]["TIME"][:2] and vues()["VIEW"] == R["v"]["VIEW"], vues())), shot("timeline_reposee"),
-     fais("layout", do="RESET"), *fin, *att, v("revenir : tout pareil", lambda: (boites() == R["b"] and vues() == R["v"], (boites(), R["b"], vues()))),
+     fais("layout", do="RESET"), *fin, *att, v("revenir : tout pareil", lambda: (memes(boites(), R["b"]) and vues() == R["v"], (boites(), R["b"], vues()))),
      # la compo
      tirer("VIEW", lambda: dans("TIME"), dehors=True, photo="z_compo_dehors"), *fin, *att, v("compo tirée avec Cmd : dans sa fenêtre", lambda: (F1("VIEW") and Zo("VIEW") is None and tout(), (forme(), D._now["fen"]))), v("elle garde ses réglages", lambda: (vues()["VIEW"] == R["v"]["VIEW"], vues()["VIEW"])), shot("sans_compo"), photo("compo_seule", "VIEW"),
      tape("VIEW", "G"), *att, tape("VIEW", "V"), *att, tape("VIEW", "SPACE"), *att, v("Espace dans la compo détachée : lecture", joue), tape("VIEW", "SPACE"), *att,

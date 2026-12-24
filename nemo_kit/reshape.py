@@ -362,7 +362,6 @@ def register():
     W.ak_line_radius = FloatProperty(name="Rayon", description="Touches [ et ]", default=80, min=4, max=2000, soft_max=400, subtype="PIXEL", precision=0)
     W.ak_line_smooth = BoolProperty(name="Courbes lissées", description="Recalcule les poignées des points poussés pour garder une ligne souple", default=False)
     if not bpy.app.background:
-        bpy.utils.register_tool(AK_T_points)
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
 
 
@@ -371,7 +370,6 @@ def unregister():
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None
-        bpy.utils.unregister_tool(AK_T_points)
     W = bpy.types.WindowManager
     del W.ak_line_mode, W.ak_line_reach, W.ak_line_radius, W.ak_line_smooth
     for c in reversed(classes):

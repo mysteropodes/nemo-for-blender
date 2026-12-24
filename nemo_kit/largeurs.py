@@ -6,6 +6,7 @@ from . import peek
 
 VOLETS = {"NLA_EDITOR": "UI"}                           # éditeur : la région qui doit remplir toute la zone
 BORD = 1                                                # ce qui reste à la région principale : Blender en veut au moins un point
+_essais = {}                                            # volets cachés qu'on a déjà fait replacer à cette taille : une fois suffit, sinon l'écran clignoterait
 
 
 def _large(r):
@@ -29,10 +30,16 @@ def largeur(r):
     return q.value if q else 0
 
 
-def regle(a, r, points):
-    """Donne sa largeur à une région, puis fait replacer la zone. Vrai si elle a changé"""
+def cache(a):
+    """Blender a caché le volet, faute de place à un moment donné : la région principale, vide, prend toute la zone"""
+    p = next((r.width for r in a.regions if r.type == "WINDOW"), 0)
+    return p > max(4, a.width - 4)
+
+
+def regle(a, r, points, force=False):
+    """Donne sa largeur à une région, puis fait replacer la zone. Vrai si elle a changé. force : replacer même si la largeur retenue est déjà la bonne"""
     q, n, ici = _large(r), int(max(1, min(20000, points))), chez(a)
-    if q is None or q.value == n or ici is None:
+    if q is None or ici is None or q.value == n and not force:
         return False
     q.value = n
     sp = a.spaces.active                                # la bascule de l'en-tête est le seul réglage qui fait replacer toute la zone
@@ -45,14 +52,22 @@ def regle(a, r, points):
 
 def suit():
     """Chaque volet remplit sa zone, quelle que soit sa taille. Vrai si l'un d'eux a changé.
-    Une largeur retenue plus grande que la zone : Blender cache le volet, et continue de donner la largeur qu'il avait"""
+    Une largeur retenue plus grande que la zone : Blender cache le volet, et continue de donner la largeur qu'il avait. Il ne le remontre qu'en replaçant la zone"""
     k, out = bpy.context.preferences.system.ui_scale, False
     for w in bpy.context.window_manager.windows:
         for a in w.screen.areas:
             r = next((r for r in a.regions if r.type == VOLETS.get(a.type)), None)
             sp = a.spaces.active
-            if r and sp.show_region_ui and not sp.show_region_header and a.width > 40 and (abs(a.width - BORD - r.width) > 1 or largeur(r) * k > a.width):
-                out |= regle(a, r, (a.width - BORD) / k)
+            if not r or not sp.show_region_ui or sp.show_region_header or a.width <= 40:
+                continue
+            ici, vide = a.as_pointer(), cache(a)
+            force = vide and _essais.get(ici) != (a.width, k)
+            if vide:
+                _essais[ici] = (a.width, k)
+            else:
+                _essais.pop(ici, None)
+            if force or abs(a.width - BORD - r.width) > 1 or largeur(r) * k > a.width:
+                out |= regle(a, r, (a.width - BORD) / k, force)
     return out
 
 

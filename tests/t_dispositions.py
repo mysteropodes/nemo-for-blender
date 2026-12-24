@@ -7,7 +7,7 @@ def debut():
 def sel(): return {o.name for o in W().view_layer.objects if o.select_get()}
 def tout(): return sorted(k for _g, t in DI.tabs(D._now) for k in t[1]) + sorted(D._now["hidden"]) == sorted(D._class) or sorted([k for _g, t in DI.tabs(D._now) for k in t[1]] + D._now["hidden"]) == sorted(D._class)
 def va(n): return [fais("layout", do="LOAD", name=n), calme(), *att, calme()]
-def suit(n, t): return [*va(n), v(f"disposition {t}", lambda: (pareil() and tout() and larges() and D._nom[0] == n and not D.changee(n), (forme(), {k: (q[2] - q[0], q[3] - q[1]) for k, q in boites().items()}, larges(), D.changee(n), [(k, a_, b_) for a, b in [(D._now, DF.garde(D._saved, n))] for k in a for a_, b_ in [(a[k], b.get(k))] if a_ != b_ and k in ("bar", "hidden", "plies", "boite", "arbre", "fen", "colonnes")]))), shot("d_" + n[1:])]
+def suit(n, t): return [*va(n), v(f"disposition {t}", lambda: (pareil() and tout() and larges() and D._nom[0] == n and not D.changee(n), (forme(), {k: (q[2] - q[0], q[3] - q[1]) for k, q in boites().items()}, larges(), D.changee(n), [(k, a_, b_) for a, b in [(D._now, DF.garde(D._saved, n))] for k in a for a_, b_ in [(a[k], b.get(k))] if a_ != b_ and k in ("bar", "hidden", "plies", "boite", "arbre", "fen", "colonnes", "G")]))), shot("d_" + n[1:])]
 def tient(): R["x"] = Zo("L").width
 def coins(): return {k: q for k, q in boites().items()}
 def proche(a, b, t=3): return set(a) == set(b) and all(abs(x - y) <= t for k in a for x, y in zip(a[k], b[k]))

@@ -453,8 +453,6 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     if not bpy.app.background:
-        for t in TOOLS:
-            bpy.utils.register_tool(t)
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
 
 
@@ -463,7 +461,5 @@ def unregister():
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None
-        for t in reversed(TOOLS):
-            bpy.utils.unregister_tool(t)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

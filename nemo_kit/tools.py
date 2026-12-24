@@ -340,7 +340,7 @@ def _tool(k):
 
 
 ALT_FREE = ("ANCHOR", "TEXT", "PUPPET", *CAMERA)          # outils sans rôle pour Alt : Alt+glisser y tourne la vue
-_tools = [_tool(k) for k, v in TOOLS.items() if v[2] and (k != "TURN" or len(VIEWS) > 1)]
+OUTILS = [_tool(k) for k, v in TOOLS.items() if v[2] and (k != "TURN" or len(VIEWS) > 1)]
 classes = (AK_OT_tool,)
 
 
@@ -356,16 +356,10 @@ def register():
     W.ak_solid = EnumProperty(items=[(k, TOOLS[k][0], "") for k in SOLIDS])
     for c in classes:
         bpy.utils.register_class(c)
-    if not bpy.app.background:
-        for t in _tools:
-            bpy.utils.register_tool(t)
 
 
 def unregister():
     global _icons
-    if not bpy.app.background:
-        for t in reversed(_tools):
-            bpy.utils.unregister_tool(t)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     del bpy.types.WindowManager.ak_shape, bpy.types.WindowManager.ak_solid

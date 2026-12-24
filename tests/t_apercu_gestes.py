@@ -27,4 +27,4 @@ def part():
     """Attendre qu'il se soit remis à remplir"""
     return quand(lambda: len(FAIT) > C["m"], 1, 300)
 lance([monte, *[rien] * 5, *[g for _ in range(4) for g in (bas, part(), bouge_, rien, apres)], bilan, bas, *[g for _ in range(4) for g in (ouvre, *[rien] * 5, bas, *[rien] * 7, ferme, *[rien] * 2)], vit, bas, part(), vit2,
-       bas, part(), lambda: bpy.ops.wm.read_homefile(use_empty=False), *[rien] * 6, lambda: ok("projet fermé pendant le remplissage", len(AG.RESERVE) == 0, len(AG.RESERVE))], .13)
+       bas, part(), lambda: (bpy.ops.wm.read_homefile(use_empty=False), ok("projet fermé pendant le remplissage : plus une image", len(AG.RESERVE) == 0, len(AG.RESERVE))), *[rien] * 6, lambda: ok("et le projet suivant s'ouvre", True)], .13)

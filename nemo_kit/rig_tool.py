@@ -350,7 +350,6 @@ def register():
     W.ak_rig_mode = EnumProperty(name="Geste", items=MODES, update=_fresh)
     W.ak_rig_force = FloatProperty(name="Force", description="Ce qu'un passage du pinceau ajoute ou retire", default=.5, min=.02, max=1, subtype="FACTOR")
     if not bpy.app.background:
-        bpy.utils.register_tool(AK_T_shapper)
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
 
 
@@ -359,7 +358,6 @@ def unregister():
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None
-        bpy.utils.unregister_tool(AK_T_shapper)
     W = bpy.types.WindowManager
     del W.ak_rig_mode, W.ak_rig_force
     for c in reversed(classes):

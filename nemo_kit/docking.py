@@ -239,7 +239,10 @@ def supprime(nom):
 def changee(nom):
     """A-t-on bougé quelque chose depuis l'enregistrement ?"""
     d, g = dispo_colonnes.note(_now) if nom == _nom[0] else _saved.get(nom, {}).get("la"), fournies.garde(_saved, nom)
-    return bool(d) and (dispo_colonnes.changees(d, g) or not fournies.pareilles(d, g))
+    if not d:
+        return False
+    vus = [{**q, "arbre": _visible(q)} for q in (d, g)]  # sans Kease, sa place ne se voit pas : elle ne compte pas
+    return dispo_colonnes.changees(d, g) or not fournies.pareilles(*vus)
 
 
 # ---------------------------------------------------------------- suivre
@@ -247,9 +250,10 @@ def _devant():
     return {g: r.active_panel_category for g, r in _regions() if any(t[0] == r.active_panel_category for t in _now["G"].get(g, ()))}
 
 
-def _visible():
-    """L'arbre de la principale, sans Kease s'il n'est pas installé"""
-    return _now["arbre"] if kease.there() or _now["arbre"] is None else arbre.ote(_now["arbre"], "KEASE")
+def _visible(d=None):
+    """L'arbre de la principale, sans Kease s'il n'est pas installé. d : une autre disposition que celle en cours"""
+    n = (d or _now)["arbre"]
+    return n if kease.there() or n is None else arbre.ote(n, "KEASE")
 
 
 def _chez_nous():
@@ -396,8 +400,8 @@ def _capte():
     d = _releve()
     if d is None or d == _now:
         return False
-    if d["G"] != _now["G"] or arbre.forme(d["arbre"]) != arbre.forme(zones.lit(floating.main().screen, d["arbre"])) and kease.there():
-        commit(d)                                       # un groupe a disparu, ou la compo a été fermée : l'écran suit
+    if d["G"] != _now["G"] or arbre.forme(_visible(d)) != arbre.forme(zones.lit(floating.main().screen, _visible(d))):
+        commit(d)                                       # un groupe a disparu, une fenêtre détachée ou la compo a été fermée : l'écran suit
     else:
         _now.clear()
         _now.update(d)

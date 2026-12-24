@@ -346,6 +346,7 @@ f valeurs_choisies
 f temps_after
 f touches_muettes
 f outils_after
+f outils_inscrits
 f menus_touches
 f touches_volets
 f touches_after

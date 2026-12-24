@@ -66,10 +66,14 @@ def outil():
         return bpy.context.workspace.tools.from_space_view3d_mode("OBJECT").idname
 
 
-def forme():
-    """Le bouton Main de la barre rangée en haut : le deuxième après le nom de la compo"""
+def forme(x):
+    """Un point de la barre rangée en haut. Le bouton Main est le deuxième après le nom de la compo, vers 173 ; quelques points de plus selon la machine"""
     r = G("VIEW_3D", "HEADER")
-    return r.x + 173 * U(), r.y + r.height / 2
+    return r.x + x * U(), r.y + r.height / 2
+
+
+def essaie(x):
+    return [geste(lambda: presse(*forme(x)) if outil() == R["o"] else [rien]), rien, rien]
 
 
 deroule([esc, monde, rien, rien, rien, shot("tete"),
@@ -82,4 +86,4 @@ deroule([esc, monde, rien, rien, rien, shot("tete"),
          *appuie(droite, 63), change("flou de mouvement", "flou", lambda: S().render.use_motion_blur),
          *deux(gauche, 473), lambda: ok("double-clic sur un bouton : rien ne s'agrandit", not W().screen.show_fullscreen and S().frame_current > 10, (W().screen.show_fullscreen, S().frame_current)),
          *tire_tete(droite, 83), lambda: ok("un bouton ne se tire pas", not R["tenu"], R["tenu"]),
-         en_haut, rien, rien, rien, rien, rien, shot("haut"), lambda: R.update(o=outil()), geste(lambda: presse(*forme())), rien, rien, lambda: ok("barre d'outils en haut : le bouton Main", outil() != R["o"], (outil(), R["o"], U(), G("VIEW_3D", "HEADER").width))])
+         en_haut, rien, rien, rien, rien, rien, shot("haut"), lambda: R.update(o=outil()), *essaie(173), *essaie(189), *essaie(205), lambda: ok("barre d'outils en haut : le bouton Main", outil() != R["o"], (outil(), R["o"], U(), G("VIEW_3D", "HEADER").width))])

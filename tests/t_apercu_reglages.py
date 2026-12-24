@@ -39,31 +39,34 @@ def choix():
         for y, p, chemin in marche(x, x.id_type + " " + x.name):
             if re.fullmatch(r"ak_[a-z]+\d+(_\d+)?", p.identifier) and not y.is_property_set(p.identifier): continue
             k = x.id_type + (y.bl_idname if isinstance(y, bpy.types.Node) else "") + re.sub(r"\[\d+\]", "", chemin.replace(x.name, "")); n[k] = n.get(k, 0) + 1
-            if n[k] <= 2: L.append((x.name, y, p, chemin))
+            if n[k] <= 2: L.append((x, p, chemin))
     return L
+def chose(x, chemin):
+    """Ce que désigne ce chemin, relu à chaque fois : un bout de maillage gardé d'une image à l'autre est jeté par Blender, et le relire le fait tomber"""
+    return eval("x" + chemin[len(x.id_type + " " + x.name):].rpartition(".")[0], {"x": x})
 def monte2(): AG.reglages().apercu_memoire = 256; S().frame_set(FI); C["liste"] = choix()[PART - 1::SUR]; C["n"] = [0, 0, 0, 0]; C["base"] = prises([FI], 1)[FI]; print("INFO réglages", len(C["liste"]), flush=True); C["fin"] = time.perf_counter() + float(os.environ.get("DUREE", 150 if logiciel() else 70))
 def ecarte(a, b): return a.shape != b.shape or (np.abs(a - b).max(2) > 12).sum() > 6
 def un():
     """Une poignée de réglages à chaque pas"""
     t = time.perf_counter(); s = S(); vl = W().view_layer; n = C["n"]
     while C["liste"] and time.perf_counter() - t < .5:
-        _n, x, p, chemin = C["liste"].pop(0)
-        try: v = getattr(x, p.identifier); v = v[:] if getattr(p, "is_array", False) else v; w = autre(p, v); av = AG.plan(s)
+        el, p, chemin = C["liste"].pop(0)
+        try: x = chose(el, chemin); v = getattr(x, p.identifier); v = v[:] if getattr(p, "is_array", False) else v; w = autre(p, v); av = AG.plan(s)
         except Exception: continue
         if w is None or not av: n[3] += 1; continue
-        with open(os.path.join(ecran.OUT, "dernier.txt"), "w") as h: h.write(f"{chemin} : {str(v)[:60]} -> {str(w)[:60]}")        # si Blender tombe, voilà le coupable
-        try: setattr(x, p.identifier, w)
+        with open(os.path.join(ecran.OUT, "dernier.txt"), "w", encoding="utf-8") as h: h.write(f"{chemin} : {str(v)[:60]} -> {str(w)[:60]}")        # si Blender tombe, voilà le coupable
+        try: setattr(chose(el, chemin), p.identifier, w)
         except Exception: n[3] += 1; continue
         try:
             vl.update(); ap = AG.plan(s); n[0] += 1
             if ap and ap[1].get(FI) == av[1].get(FI):
                 n[1] += 1; r = prises([FI], 1)
                 if r and ecarte(r[FI], C["base"]):
-                    setattr(x, p.identifier, v); vl.update(); AG.plan(s); b = prises([FI], 1)[FI]       # la référence elle-même a pu glisser
+                    setattr(chose(el, chemin), p.identifier, v); vl.update(); AG.plan(s); b = prises([FI], 1)[FI]       # la référence elle-même a pu glisser
                     if not ecarte(r[FI], b): C["base"] = b; continue
                     C["base"] = b; n[2] += 1; ok("l'aperçu le voit : " + chemin, False, (v if not hasattr(v, "__len__") else str(v[:4]), str(w)[:40], int((np.abs(r[FI] - C["base"]).max(2) > 12).sum()) if r[FI].shape == C["base"].shape else "taille"))
         finally:
-            try: setattr(x, p.identifier, v); vl.update()
+            try: setattr(chose(el, chemin), p.identifier, v); vl.update()
             except Exception: pass
         if n[0] % 40 == 0:
             b = prises([FI], 1)
