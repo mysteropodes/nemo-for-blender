@@ -1,5 +1,5 @@
 """Barre flottante : traits en miroir, mandala, ligne en perspective, règle courbe, prédictif, plusieurs images, ombre et pot, grille, filtre, feuilleter"""
-import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from flottante import *
 W_, H_ = 1920, 1080
 def mets(**k): return lambda: [setattr(F(), a, v) for a, v in k.items()]
@@ -18,6 +18,9 @@ def cases(a, b):
         from bl_ext.user_default.nemo_kit import cells, cases
         cases.span = [{bpy.context.object.name}, a, b]; S().frame_set(a)
     return f
+T0 = time.monotonic(); depuis = lambda: round(time.monotonic() - T0, 3)
+def tourne(s, _d=None): M["feuilles"].append((depuis(), s.frame_current))
+def guette(): M.update(feuilles=[], lus=[]); bpy.app.handlers.frame_change_post.append(tourne); print("DIAG appui", depuis(), "modaux", [o.bl_idname for o in W().modal_operators], "vitesse", fb.bar["speed"], fb.bar["reach"], flush=True)
 def compte(k): return len(bucket.shown(lay(), k).strokes)
 Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, loin, rien, lambda: fb.put(bpy.context, "size", 14), lambda: setattr(fb.brush(bpy.context), "color", (1, .45, .1)),
      bouton("sym"), *PAUSE, loin, rien, trace(onde), *PAUSE,
@@ -38,8 +41,8 @@ Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, loin, rien, lambda: 
      dit("trait d'ombre posé", lambda: st.shades(dr()) == [(1, 4)], lambda: (n(), st.shades(dr()))), shot("ombre"), outil("BUCKET"), *PAUSE, lambda: setattr(fb.brush(bpy.context), "color", (.1, .3, .9)), lambda: clic(*ecr(1100, 500)), *PAUSE, *PAUSE,
      dit("le pot s'arrête au trait d'ombre", lambda: len(bucket.groups(dr())) == 1 and px(next(iter(bucket.groups(dr()).values()))[0])[:, 0].min() > 860, lambda: (len(bucket.groups(dr())), n())), shot("ombre_pot"),
      survole("grid"), *PAUSE, bouton("grid"), *PAUSE, lambda: clic(*reglage("add", "f.step", -1)), *PAUSE, dit("grille et son pas", lambda: S().ak_grid and F().step == 90, lambda: F().step), bouton("look"), quand(lambda: F().look != "NONE", 3, 20), rien, rien, rien, shot("dessin_perdu"), *[rien] * 6, shot("grille_valeurs"), dit("filtre : l'aplat bleu passe en gris, la barre reste", lambda: gris(pixel("grille_valeurs", *ecr(1100, 515))) and pixel("grille_valeurs", *(v - 10 for v in zone("tile", "grid")))[2] > .7, lambda: (pixel("grille_valeurs", *ecr(1100, 515)), pixel("grille_valeurs", *(v - 10 for v in zone("tile", "grid"))))), bouton("look"), bouton("grid"), *PAUSE,
-     cle(4), *PAUSE, image(0), outil("BRUSH"), *PAUSE, eteint, lambda: ev(*zone("tile", "flip")), lambda: ev(*zone("tile", "flip"), "LEFTMOUSE", "PRESS"), note("vu", lambda: {S().frame_current}), *[lambda: M["vu"].add(S().frame_current)] * 6,
-     lambda: ev(*zone("tile", "flip"), "LEFTMOUSE", "RELEASE"), rien, dit("feuilleter montre les voisins puis revient", lambda: len(M["vu"]) > 1 and S().frame_current == 0, lambda: M["vu"]),
+     cle(4), *PAUSE, image(0), outil("BRUSH"), *PAUSE, eteint, lambda: ev(*zone("tile", "flip")), lambda: (guette(), ev(*zone("tile", "flip"), "LEFTMOUSE", "PRESS")), note("vu", lambda: {S().frame_current}), *[lambda: (M["vu"].add(S().frame_current), M["lus"].append((depuis(), S().frame_current)))] * 6,
+     lambda: ev(*zone("tile", "flip"), "LEFTMOUSE", "RELEASE"), rien, lambda: print("DIAG feuilles posées", M["feuilles"], "\nDIAG lues par l'essai", M["lus"], "\nDIAG modaux", [o.bl_idname for o in W().modal_operators], flush=True), dit("feuilleter montre les voisins puis revient", lambda: len(M["vu"]) > 1 and S().frame_current == 0, lambda: M["vu"]),
      *([bouton("mirror"), *PAUSE, dit("vue en miroir", lambda: A("VIEW_3D").spaces.active.region_3d.use_view_flip_x)] if bpy.app.version >= (5, 3) else [dit("pas de bouton miroir avant 5.3", lambda: all(z[4][:2] != ("tile", "mirror") for z in fb._zones[vr().as_pointer()]))]), mets(done=True, sym=True, smode="H"), loin, rien, trace(onde), *PAUSE, shot("vue_miroir"),
      lambda: bpy.context.window_manager.print_undo_steps() if hasattr(bpy.context.window_manager, "print_undo_steps") else None]
 if __name__ == "__main__": deroule(Q)

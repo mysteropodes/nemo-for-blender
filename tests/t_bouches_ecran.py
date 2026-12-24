@@ -37,9 +37,19 @@ range_ = lambda k, f: [lambda: S().frame_set(f), rien, geste(lambda: [lambda: ev
 SIX = ("CLOSED", "TEETH", "SMALL", "WIDE", "ROUND", "OO"); etat = {}
 def pose(): p, etat["place"] = etat.get("place"), place("OO"); return p == etat["place"]      # le volet a fini de grandir
 def note(k): return lambda: etat.update({k: dict(K())})
+import time
+from bl_ext.user_default.nemo_kit import bouches_ui, apercu_lecture, apercu_garde
+T0 = time.monotonic(); depuis = lambda: round(time.monotonic() - T0, 2); vieux = bouches_ui.AK_OT_bouche.execute
+def espion(self, context): f = context.scene.frame_current; r = vieux(self, context); print("DIAG bouche", depuis(), self.do, self.role, "image", f, r, flush=True); return r
+bouches_ui.AK_OT_bouche.execute = espion
+def lieu(q=""):
+    def f(): r, p = volet(); print("DIAG lieu", q, depuis(), "image", S().frame_current, "fenêtre", W().width, W().height, "région", r.x, r.y, r.width, r.height, "volet", p, "OO", place("OO"), "volets", [x[:5] for x in peek.panels(r)], flush=True)
+    return f
+def lit(q=""): return lambda: print("DIAG lecture", q, depuis(), bpy.context.screen.is_animation_playing, W().screen.is_animation_playing, S().frame_current, (S().frame_start, S().frame_end, S().use_preview_range), S().sync_mode, "aperçu", bool(apercu_lecture._lit), apercu_garde.actif(), "modaux", [o.bl_idname for o in W().modal_operators], flush=True)
+for h in ("animation_playback_pre", "animation_playback_post"): getattr(bpy.app.handlers, h).append(lambda *a, h=h: print("DIAG", h, depuis(), flush=True))
 LL = [esc, op("mode2d", on=True), rien, rien, dessine, rien, op("tool", tool="SELECT"), rien, lambda: panes.show(bpy.context, "Planche", "R"), *[rien] * 5, lambda: planche_vue.AK_PT_planche, geste(lambda: [ouvre]) , *[rien] * 8, shot("vide"), *[rien] * 4, shot("vide"),
  *[q for i, k in enumerate(SIX) for q in range_(k, i)], lambda: ok("un clic range chaque bouche dans sa case", {k: c.frames for k, c in B.table(D()).items()} == {k: [i] for i, k in enumerate(SIX)}, {k: c.frames for k, c in B.table(D()).items()}), *[rien] * 6, shot("cases"), *[rien] * 4, shot("cases"),
  note("avant"), geste(lambda: [lambda: ev(*place())]), rien, geste(lambda: presse(*place())), *[rien] * 10, lambda: ok("un clic propose une suite", len(K()) >= 5 and K() != etat["avant"], K()), note("suite"), *[rien] * 5, lambda: S().frame_set(12), *[rien] * 4, shot("suite"), *[rien] * 4, shot("suite"),
- quand(pose, 5, 60), geste(lambda: [lambda: ev(*place("OO"))]), rien, geste(lambda: presse(*place("OO"))), *[rien] * 6, quand(lambda: 12 in B.table(D())["OO"].frames, 1, 60), lambda: ok("une bouche corrigée d'un clic", 12 in B.table(D())["OO"].frames, B.table(D())["OO"].frames), lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z rend la proposition", K() == etat["suite"], K()),
- lambda: S().frame_set(0), rien, lambda: touche("SPACE"), *[rien] * 12, lambda: ok("la lecture tourne", bpy.context.screen.is_animation_playing and S().frame_current > 0), lambda: touche("SPACE"), *[rien] * 4, shot("fin")]
+ lieu("proposé"), quand(pose, 5, 60), lieu("posé"), geste(lambda: [lambda: ev(*place("OO"))]), lieu("survol"), geste(lambda: presse(*place("OO"))), lieu("cliqué"), *[rien] * 6, lieu("après"), quand(lambda: 12 in B.table(D())["OO"].frames, 1, 60), lambda: ok("une bouche corrigée d'un clic", 12 in B.table(D())["OO"].frames, B.table(D())["OO"].frames), lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z rend la proposition", K() == etat["suite"], K()),
+ lambda: S().frame_set(0), rien, lit("avant"), lambda: touche("SPACE"), *[lit()] * 12, lambda: ok("la lecture tourne", bpy.context.screen.is_animation_playing and S().frame_current > 0), lambda: touche("SPACE"), *[rien] * 4, shot("fin")]
 deroule(LL, .1)

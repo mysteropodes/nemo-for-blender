@@ -1,5 +1,5 @@
 """Lance les essais du kit sur n'importe quel système, sans zsh :
-  python tests/partout.py --blender <programme> --zip <nemo_kit.zip> --out <dossier> [--ech <échantillons>] [--genre lot|ecran|tout] [--seul nom,nom] [--jobs 2] [--durs 1] [--langue en]
+  python tests/partout.py --blender <programme> --zip <nemo_kit.zip> --out <dossier> [--ech <échantillons>] [--genre lot|ecran|tout] [--seul nom,nom] [--jobs 2] [--fois 8] [--langue en]
 Un profil neuf est fait dans <out>/iso, le kit y est installé depuis son .zip comme chez quelqu'un. --ech : dossier contenant ech, snd, vid et src.
 Trois comptes : réussi, raté, à part (ce que cette machine ne peut pas dire : raison écrite). Un plantage après la fin de l'essai est réussi, avec la mention ; pendant l'essai, il rate et sa pile est écrite.
 Sort avec 1 si un essai rate."""
@@ -16,7 +16,7 @@ import time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 P = argparse.ArgumentParser()
-for a, d in (("blender", None), ("zip", None), ("out", None), ("ech", ""), ("genre", "tout"), ("seul", ""), ("jobs", "2"), ("lent", "1"), ("temps", "240"), ("tranche", "1/1"), ("langue", "fr"), ("carte", "" if sys.platform == "darwin" else "opengl")):
+for a, d in (("blender", None), ("zip", None), ("out", None), ("ech", ""), ("genre", "tout"), ("seul", ""), ("jobs", "2"), ("lent", "1"), ("temps", "240"), ("tranche", "1/1"), ("fois", "1"), ("langue", "fr"), ("carte", "" if sys.platform == "darwin" else "opengl")):
     P.add_argument("--" + a, default=d, required=d is None)
 A = P.parse_args()
 OUT, BL = os.path.abspath(A.out), A.blender
@@ -109,7 +109,7 @@ def pile(s):
 
 
 def essai(q):
-    genre, nom, part = q
+    genre, nom, part, fois = q
     ecran = genre in "fakg"
     if genre == "a":
         nom, part = "anim2d", nom
@@ -118,7 +118,7 @@ def essai(q):
     if genre == "g":                                    # une leçon des parcours guidés
         nom, part = "parcours_ecran", nom
     t = nom if nom.startswith("t_") else "t_" + nom
-    cle = re.sub(r"[^\w-]+", "-", t[2:] + ("_" + part if part else ""))[:60]
+    cle = re.sub(r"[^\w-]+", "-", t[2:] + ("_" + part if part else ""))[:60] + (f"-{fois + 1}" if fois else "")
     out = os.path.join(OUT, "out", cle)
     os.makedirs(out, exist_ok=True)
     if A.ech:
@@ -202,7 +202,7 @@ def main():
                 part.append((court, SANS[court])); continue
             L.append(q)
     i, n = map(int, A.tranche.split("/"))
-    L, R = L[i - 1::n], []
+    L, R = [(*q, k) for k in range(int(A.fois)) for q in L][i - 1::n], []      # --fois 8 : le même essai huit fois, pour un échec qui va et vient
     with cf.ThreadPoolExecutor(int(A.jobs)) as ex:
         for r in ex.map(essai, L):
             vert, cle, ok, c, d, bad, s, mot = r
