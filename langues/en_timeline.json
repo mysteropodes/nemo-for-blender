@@ -1,6 +1,8 @@
 {
 "Choisir ce que le rectangle touche   (Maj : ajouter)": "Select what the rectangle touches   (Shift: add)",
 "Zone de travail : {0} à {1}   (Maj : aimanter)": "Work area: {0} to {1}   (Shift: snap)",
+"{0} image{1}   Entrée {2}{3}   (Maj : aimanter)": "{0} frame{1}   In {2}{3}   (Shift: snap)",
+"{0} image{1}   Sortie {2}{3}   (Maj : aimanter)": "{0} frame{1}   Out {2}{3}   (Shift: snap)",
 "Marqueur : {0}   ({1})": "Marker: {0}   ({1})",
 "Étirer les clés : {0} %": "Stretch keyframes: {0}%",
 "Entrée {0}": "In {0}",

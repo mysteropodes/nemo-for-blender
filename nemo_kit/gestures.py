@@ -252,8 +252,8 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             if k == "EDGE":
                 f = t.span_of(self.obj, sc)[self.side == "out"] + t.late(self.obj, t.BAR)
                 n = sum(map(len, self.edges.values()))
-                at = f"Entrée {skin.timecode(sc, f)}" if self.side == "in" else f"Sortie {skin.timecode(sc, f)}"
-                return "   ".join([f"{d:+d} image{'s' * (abs(d) > 1)}", at, *([f"{n} points"] if n > 1 else []), "(Maj : aimanter)"])
+                q, at = f"   {n} points" if n > 1 else "", skin.timecode(sc, f)       # une phrase entière : c'est elle que la version anglaise reconnaît
+                return f"{d:+d} image{'s' * (abs(d) > 1)}   Entrée {at}{q}   (Maj : aimanter)" if self.side == "in" else f"{d:+d} image{'s' * (abs(d) > 1)}   Sortie {at}{q}   (Maj : aimanter)"
             return f"{d:+d} image{'s' * (abs(d) > 1)}   (Maj : aimanter)"
         if k == "K_FILL":                              # Cmd : les clés proches de la souris suivent plus que les autres
             f0 = context.region.view2d.region_to_view(self.x, 0)[0]

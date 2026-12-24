@@ -12,11 +12,11 @@ def dessine(n):
 def photo(n):
     with bpy.context.temp_override(window=W()): bpy.ops.screen.screenshot(filepath=OUT + "/" + n + ".png")
 def peinte(n, max_=25):
-    """Une photo de la vue une fois qu'elle ne change plus : sans carte graphique, les calques d'un projet neuf mettent plusieurs secondes à se peindre"""
+    """Une photo de la vue une fois ses calques peints : sans carte graphique, ceux d'un projet neuf mettent plusieurs secondes à venir. Les bords, eux, frémissent toujours un peu d'un dessin à l'autre"""
     photo(n); a = lu(n)
     for i in range(max_):
-        dessine(10); photo(n); b = lu(n)
-        if a.shape == b.shape and (np.abs(a - b).max(2) * 255 > 2).mean() < 1e-4: break
+        dessine(30); photo(n); b = lu(n)                # relire une photo relance le lissage de la vue : 16 dessins au moins
+        if a.shape == b.shape and (np.abs(a - b).max(2) * 255 > 40).mean() < 1e-3: break
         a = b
     print("INFO vue peinte", n, "au bout de", i + 1, "photos", flush=True)
 def _force():
@@ -29,10 +29,14 @@ def carte(): p = AG.plan(S()); return p and p[1]
 def zone(img):
     """Le cadre de la compo dans une capture, sans son bord d'un pixel"""
     r = G("VIEW_3D", "WINDOW"); k = img.shape[1] / W().width; x, y, w, h = AI.cadre(S(), AI.place(S())); return img[int((r.y + y + 2) * k):int((r.y + y + h - 2) * k), int((r.x + x + 2) * k):int((r.x + x + w - 2) * k)]
+def flou(m, k=5):
+    """Moyenne par carrés de k points : le frémissement d'un bord s'y annule ; une image fausse, ou décalée d'un seul point, y ressort"""
+    c = np.cumsum(np.cumsum(np.pad(m.astype(np.float64), ((1, 0), (1, 0), (0, 0))), 0), 1); return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / k / k
 def ecart(a, b, q, max_=.15, bords=False):
     """Part des points qui diffèrent de plus de 16 niveaux sur 255, en %. bords : une page de texte frémit partout à ses bords d'un lissage à l'autre ; une image fausse, elle, s'écarte franchement quelque part (deux dessins de la même vue diffèrent déjà de .7 en moyenne, et de .3 à .9 % des points)"""
     x, y = zone(lu(a)), zone(lu(b)); print("INFO COULEUR", q, *[(z.mean((0, 1)) * 255).round(1).tolist() for z in (x, y)], x.shape, flush=True)
-    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); print("INFO ÉCART", q, "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "%", flush=True); ok("gardée = vue, " + q, (part <= max_ or part < .5 and d.max() < 40 and d.mean() < 1.6 or bords and d.max() < 48 and d.mean() < 1.6), (part, "moyen", round(float(d.mean()), 2), "max", round(float(d.max())), *[(z.mean((0, 1)) * 255).round().tolist() for z in (x, y)])); return part
+    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); net = float(np.abs(flou(x - y)).max() * 255)       # mesuré le 24/12 : 8 à 12 pour deux lissages de la même vue, 47 décalée d'un point, 217 pour une autre image
+    print("INFO ÉCART", q, "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "% lissé", round(net, 1), flush=True); ok("gardée = vue, " + q, (part <= max_ or part < .5 and d.max() < 40 and d.mean() < 1.6 or bords and d.max() < 48 and d.mean() < 1.6 or net < 16), (part, "moyen", round(float(d.mean()), 2), "max", round(float(d.max())), *[(z.mean((0, 1)) * 255).round().tolist() for z in (x, y)])); return part
 def comparaison(f, q="", max_=.15):
     """Les étapes : la vue vivante à l'image f, bien lissée, puis l'image gardée pour elle"""
     n = f"{q or 'image'}_{f}".replace(" ", "_"); v = {}

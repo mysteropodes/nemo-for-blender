@@ -16,9 +16,9 @@ def eff(o, k, **q):
     for a, v in q.items(): fx.set_param(o, i, next(p for p in fx.FX[k][3] if p[0] in (a, langue.dico()['py'].get(a) if langue.EN else a)), v)
     C.view_layer.update(); return i
 def chrome(svg, png, w, h):
-    """→ ce que Chrome dit s'il n'a pas dessiné. Sous Linux, sans son bac à sable : les machines d'essai le lui refusent, et la page est la nôtre"""
+    """→ ce que Chrome dit s'il n'a pas dessiné. Sous Linux, sans son bac à sable : les machines d'essai le lui refusent, et la page est la nôtre. Jamais de petite fenêtre : à 240 points de large, Chrome n'y montre plus toute la page sous Linux. L'image se lit dans son coin en haut à gauche"""
     P = tempfile.mkdtemp(prefix="svgx_"); dit = "trop long"
-    a = [CHROME, "--headless=new", "--user-data-dir=" + P, "--no-first-run", "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1", "--force-color-profile=srgb", *(["--no-sandbox", "--disable-dev-shm-usage"] if sys.platform == "linux" else []), f"--window-size={w},{h}", "--screenshot=" + png, "file://" + svg]
+    a = [CHROME, "--headless=new", "--user-data-dir=" + P, "--no-first-run", "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1", "--force-color-profile=srgb", *(["--no-sandbox", "--disable-dev-shm-usage"] if sys.platform == "linux" else []), f"--window-size={max(w, 800)},{max(h, 600)}", "--screenshot=" + png, "file://" + svg]
     try: r = subprocess.run(a, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=40); dit = f"code {r.returncode} " + r.stderr.decode("utf-8", "replace")[-300:].replace("\n", " / ")
     except subprocess.TimeoutExpired: pass
     shutil.rmtree(P, ignore_errors=True); return "" if os.path.exists(png) else dit
@@ -37,7 +37,7 @@ def compare(nom, moyen=.6, gros=.0005, **q):
     if CHROME:
         rate = chrome(os.path.join(D, nom + ".svg"), os.path.join(D, nom + "_chrome.png"), w, h)
         if rate: print("A PART", nom, "| Chrome n'a pas dessiné, rien à comparer :", rate, flush=True); return t, e
-        a, b = (pixels.read_png(os.path.join(D, nom + x + ".png"))[..., :3] * 255 for x in ("", "_chrome"))
+        a, b = (pixels.read_png(os.path.join(D, nom + x + ".png"))[..., :3] * 255 for x in ("", "_chrome")); b = b[:h, :w]
         if a.shape != b.shape: ok(nom + " : superposé", False, (a.shape, b.shape)); return t, e
         brut = float(np.abs(a - b).mean()); d = np.maximum(loin(a, b), loin(b, a)); m, g = float(d.mean()), float((d > 24).mean())
         pixels.png(os.path.join(D, nom + "_ecart.png"), np.dstack([np.clip(d * 4, 0, 255)] * 3).astype(np.uint8))

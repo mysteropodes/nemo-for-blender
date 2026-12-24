@@ -4,7 +4,7 @@ import ecran; vrai_lance, ecran.lance = ecran.lance, lambda *a, **k: None
 exec(open(os.path.join(os.path.dirname(__file__), "t_apercu_faux.py")).read()); lance = vrai_lance
 PART, SUR = map(int, (os.environ.get("PART") or os.environ.get("PARTIE") or "1/1").rstrip("f").split("/")); FI = 26
 PASSE = {"depsgraph", "rna_type", "name", "original", "library", "override_library", "asset_data", "preview", "animation_data", "users", "session_uid", "tag", "bl_rna", "frame_current", "frame_subframe", "frame_float", "frame_current_final", "tool_settings", "window_managers", "mode", "camera", "engine", "use_nodes", "is_evaluated", "sequence_editor",
-         "enabled", "hide_value",      # la prise d'un nœud : le kit n'y touche pas, et Blender tourne en rond ou tombe
+         "enabled", "hide_value",      # la prise d'un nœud : le kit n'y touche pas. Un Blender 5.3.1 neuf, sans le kit, se fige aussi sur l'entrée d'un arbre de géométrie (vérifié le 24/12)
          "ak_2d", "ak_channel", "ak_exposure", "ak_alpha", "ak_see_shot", "ak_compo", "ak_timeline"}
 def sujets():
     s = S(); q = AI.permis(s); AG.plan(s); L, vus, todo = [], set(), [s, *s.objects]

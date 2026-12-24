@@ -57,6 +57,8 @@ def _compo(op, *a):
     if op == "newcomp":
         from . import comp
         n, w, h, dur, f = a
+        if None in (w, h, dur, f):                          # dit avant de créer la scène : elle resterait, vide
+            raise ValueError("addComp : il manque la taille, la durée ou la cadence")
         s = bpy.data.scenes.new(n)
         comp.setup(s, int(w), int(h), max(1, round(f)), dur, (0, 0, 0), "2D")
         if hasattr(s, "ak_timeline"):
