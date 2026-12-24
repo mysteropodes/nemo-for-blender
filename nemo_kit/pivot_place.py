@@ -1,13 +1,13 @@
 """Déplacer le pivot d'un calque sans que son dessin bouge"""
 import json
 from mathutils import Matrix, Vector
-from . import anchor, exprs, multiparent, precomp, rig, trace, units
+from . import cadres, dossier, expr_notes, parents_passages, pen_points, reperes, rig
 from .comp import PX
-from .units import T
+from .reperes import T
 
 
 def able(o):
-    return o is not None and (o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} or precomp.is_ctl(o))
+    return o is not None and (o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} or dossier.is_ctl(o))
 
 
 def spot(o, k):
@@ -32,7 +32,7 @@ def _bare(o):
             o.to_mesh_clear()
         if n:
             return x, y
-    B = units.box(o)
+    B = cadres.box(o)
     return [b.x for b in B], [b.y for b in B]
 
 
@@ -53,7 +53,7 @@ def _drawing(o, p):
 def shift(o, p):
     """Met l'ancrage au point p du calque : le dessin recule d'autant, ce qui est attaché ne bouge pas"""
     d = Matrix.Translation((-p.x, -p.y, 0))
-    if not precomp.is_ctl(o):
+    if not dossier.is_ctl(o):
         note = "ak_ancre" in o or o.type != "MESH"
         if o.data.users > 1:
             o.data = o.data.copy()
@@ -67,7 +67,7 @@ def shift(o, p):
         if note:
             a = o.get("ak_ancre", (0, 0, 0))
             o["ak_ancre"] = [a[0] + p.x * PX, a[1] - p.y * PX, 0.0]
-        ps = trace.poses(o)
+        ps = pen_points.poses(o)
         if ps:                                          # les clés de tracé gardent chaque forme en nombres
             for sh in ps.values():
                 for _c, *P in sh:
@@ -77,7 +77,7 @@ def shift(o, p):
         o.data.update_tag()
     L = rig.pins(o)
     for c in o.children:
-        if not multiparent.push(c, d):
+        if not parents_passages.push(c, d):
             c.matrix_parent_inverse = d @ c.matrix_parent_inverse
     if L:                                               # Shapper : la pose de départ des pins se compte depuis l'ancrage
         for c in L:
@@ -93,28 +93,19 @@ def shift(o, p):
 def _offset(o, d):
     """Décale la position et toutes ses clés"""
     for fc in T().curves_for(o, "location", None):
-        if fc.array_index < 2 + units.is_3d(o):
+        if fc.array_index < 2 + reperes.is_3d(o):
             for q in fc.keyframe_points:
                 for h in ("co", "handle_left", "handle_right"):
                     getattr(q, h).y += d[fc.array_index]
             fc.update()
-    if exprs.on(o, "location"):                         # l'expression écrit la position : l'écart va à côté
+    if expr_notes.on(o, "location"):                         # l'expression écrit la position : l'écart va à côté
         o.delta_location.x += d[0]
         o.delta_location.y += d[1]
     else:
         o.location.x += d[0]
         o.location.y += d[1]
-        if units.is_3d(o):
+        if reperes.is_3d(o):
             o.location.z += d[2]
-
-
-def move(o, p):
-    """Même chose, sans que le calque bouge à l'image : la position absorbe l'écart"""
-    if anchor.on(o):
-        return anchor.place(o, p)
-    d = o.matrix_basis.to_3x3() @ Vector((p.x, p.y, 0))
-    shift(o, p)
-    _offset(o, d)
 
 
 def _home(o):

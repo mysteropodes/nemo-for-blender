@@ -4,7 +4,7 @@ from mathutils import Vector
 from . import outils_familles, parcours_lieux as at
 from .parcours_gestes import Course, LOC, ROT, S, SCA, Step, bigger, every, head, hold, is_picked, keys, more, off, pick, playing, pose, show, shows, take, yes
 from .parcours_lieux import obj, shape, words
-from .units import T
+from .reperes import T
 
 
 # ================================================================ Outils
@@ -59,8 +59,8 @@ def a_shape():
 
 
 def outlined():
-    from . import fx
-    return any(k == "stroke" and on for o in S().objects for _i, k, on in fx.stack(o))
+    from . import fx_pile
+    return any(k == "stroke" and on for o in S().objects for _i, k, on in fx_pile.stack(o))
 
 
 drawing = Course("formes", "Dessiner des formes", nothing, [
@@ -142,16 +142,16 @@ typing = Course("texte", "Écrire un texte", nothing, [
 
 # ================================================================ Effets et propriétés
 def effects(name="Soleil"):
-    from . import fx
+    from . import fx_pile
     o = obj(name)
-    return tuple(map(tuple, fx.stack(o))) if o else ()
+    return tuple(map(tuple, fx_pile.stack(o))) if o else ()
 
 
 def setting(name="Soleil"):
     """Les réglages du premier effet, à la tête de lecture"""
-    from . import fx
+    from . import fx_pile
     o = obj(name)
-    return tuple(pose_of(o, p) for p in fx.paths(o)) if o else ()
+    return tuple(pose_of(o, p) for p in fx_pile.paths(o)) if o else ()
 
 
 def pose_of(o, p):
@@ -162,23 +162,23 @@ def pose_of(o, p):
 
 def blurred(name="Soleil", rows=None):
     """Le calque choisi, avec un flou, ses réglages montrés ou non"""
-    from . import fx, panes
+    from . import fx, fx_pile, panes
     o, done = obj(name), pick(name)
     if not o:
         return done
-    if not fx.stack(o):
+    if not fx_pile.stack(o):
         fx.add(bpy.context, o, "blur")
         done = True
     panes.show(bpy.context, "Effets")
-    if rows is not None and bool(set(T().shown(o)) & set(fx.paths(o))) != rows:
-        T().show(o, fx.paths(o) if rows else ())
+    if rows is not None and bool(set(T().shown(o)) & set(fx_pile.paths(o))) != rows:
+        T().show(o, fx_pile.paths(o) if rows else ())
         done = True
     return done
 
 
 def radius():
-    from . import fx
-    return fx.paths(obj("Soleil"))[0] if effects() else '["fx1_rayon"]'
+    from . import fx_pile
+    return fx_pile.paths(obj("Soleil"))[0] if effects() else '["fx1_rayon"]'
 
 
 def closed_fx():
@@ -301,12 +301,12 @@ def scribble(o, f, pts):
     lay = o.data.layers[0]
     fr = next((q for q in lay.frames if q.frame_number == f), None) or lay.frames.new(f)
     fr.drawing.add_strokes([len(pts)])
-    from . import units
+    from . import valeurs
     back = o.matrix_world.inverted_safe()
     s = fr.drawing.strokes[-1]
     s.cyclic = False
     for q, (x, y) in zip(s.points, pts):
-        v = Vector((units.from_ae(o, LOC, 0, x), units.from_ae(o, LOC, 1, y), 0))
+        v = Vector((valeurs.from_ae(o, LOC, 0, x), valeurs.from_ae(o, LOC, 1, y), 0))
         q.position, q.radius, q.opacity = back @ v, .05, 1
     o.update_tag()
 

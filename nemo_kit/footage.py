@@ -1,14 +1,17 @@
 """Importer images, vidéos, séquences et sons comme des calques (fichier ou glisser-déposer)."""
 import os
 import bpy
-from . import convert, documents, sound
+from . import convert, formats, sound
+from .aplats import flat_material
 from .comp import PX
-from .layers import add_layer, flat_material, plane_mesh
+from .empile import add_layer
+from .fx_audio import KINDS
+from .layers import plane_mesh
 
 IMG = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".exr", ".webp", ".tga", ".bmp", ".hdr", ".dpx", ".cin", ".jp2", ".j2c") + convert.STILL
 MOV = (".mov", ".mp4", ".m4v", ".webm", ".mkv", ".avi", ".gif", ".mxf", ".mpg", ".mpeg", ".m2v", ".ts", ".mts", ".m2ts", ".wmv", ".flv", ".ogv", ".dv", ".vob") + convert.FILM
 SND = (".wav", ".mp3", ".aif", ".aiff", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma", ".ac3", ".caf", ".mp2", ".oga")
-ALL = IMG + MOV + SND + documents.DOCS
+ALL = IMG + MOV + SND + formats.DOCS
 
 
 def image_material(name, img):
@@ -75,8 +78,8 @@ def add_image(context, path, sequence=False):
         t.image_user.use_auto_refresh = True
     o = add_layer(context, bpy.data.objects.new(name, plane_mesh(name, w / PX, h / PX)), m)
     if img.source in {"MOVIE", "SEQUENCE"}:
-        from . import remap
-        remap.bind(o, context.scene)
+        from . import remap, video_branche
+        video_branche.bind(o, context.scene)
         remap.fit(o, context.scene)
         if img.source == "MOVIE" and context.scene.get("ak_compo") and sound.readable(bpy.path.abspath(path)):       # une vidéo vient avec son son
             sound.give(o, path, context.scene.frame_current)
@@ -87,17 +90,17 @@ def add_image(context, path, sequence=False):
 
 def swap(o, path, scene):
     """Change le média d'un calque : il garde sa place, ses clés, ses effets et ses caches"""
-    from . import fx, fx_audio, remap
-    from .blending import image_node
+    from . import fx, temps_video, video_branche
+    from .fx_noeuds import image_node
     ext, stem = os.path.splitext(path)[1].lower(), os.path.splitext(os.path.basename(path))[0]
     old = o.get("ak_son") or ""
     if sound.pure(o):
         if ext not in SND + MOV or not sound.readable(path):
             return "Ce fichier ne contient pas de son"
         o["ak_son"] = path
-        fx_audio.refresh(o)
+        refresh(o)
     else:
-        src = remap.source(o) or o
+        src = temps_video.source(o) or o
         n = image_node(src)
         if n is None or n.image is None:
             return "Ce calque n'a pas de média à remplacer"
@@ -127,7 +130,7 @@ def swap(o, path, scene):
         if img.source == "MOVIE":
             u = n.image_user
             u.frame_start, u.frame_duration, u.frame_offset, u.use_auto_refresh = round(start), max(1, img.frame_duration), 0, True
-            remap.bind(src, scene)
+            video_branche.bind(src, scene)
             if sound.readable(path):
                 sound.give(src, path, start)
         for x in {src, o}:
@@ -149,3 +152,11 @@ def add_sound(context, path):
     used = {x.channel for x in se.strips}
     se.strips.new_sound(os.path.basename(path), path, next(c for c in range(1, 129) if c not in used), s.frame_current)
     s.sync_mode = "FRAME_DROP"          # la lecture suit le son
+
+
+def refresh(x):
+    """Le son de ce calque a changé de fichier, ou de temps"""
+    from . import fx, fx_pile
+    for o in bpy.data.objects:
+        if any(k in KINDS and o.get(fx_pile.prop(i, "carte")) == x for i, k, _on in fx_pile.stack(o)):
+            fx.rebuild(o)

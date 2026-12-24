@@ -1,26 +1,18 @@
 """Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe. Clic droit sur une propriété, dans la timeline ou dans Propriétés"""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import anchor, exprs, traj, units
-from .units import OPA, ROT, T, in_comp
+from . import anchor, ancre, expr_notes, reperes, traj, traj_cles, units, valeurs
+from .dims_lues import PARTS, can, divided, stopwatch
+from .reperes import OPA, T, in_comp
 
-PARTS = ("location", "scale", ROT)
 _at = ["", "", -1]                                      # calque, propriété et axe du dernier clic droit
-
-
-def can(o, p):
-    return bool(o and T() and p in PARTS and units.ae(o, p) and len(units.comps(o, p)) > 1)
-
-
-def divided(o, p):
-    return can(o, p) and p in T().split_of(o)
 
 
 def divide(o, p, on):
     """Sépare ou réunit ; réunir rend à chaque axe les clés des autres, le mouvement ne change pas"""
     if not can(o, p) or divided(o, p) == on:
         return False
-    if on and p == "location" and traj.on(o):           # comme dans After, les poignées de trajectoire disparaissent
+    if on and p == "location" and traj_cles.on(o):           # comme dans After, les poignées de trajectoire disparaissent
         _straight(o)
     T().flip_split(o, p)
     if on:
@@ -30,7 +22,7 @@ def divide(o, p, on):
     C = {fc.array_index: fc for fc in T().curves_for(o, p)}
     if C:
         now, F = bpy.context.scene.frame_current, sorted({round(k.co.x, 3) for fc in C.values() for k in fc.keyframe_points})
-        for i in units.comps(o, p):
+        for i in reperes.comps(o, p):
             if i not in C:
                 o.keyframe_insert(p, index=i, frame=now)
                 C[i] = next(fc for fc in T().curves_for(o, p) if fc.array_index == i)
@@ -47,7 +39,7 @@ def divide(o, p, on):
 def _straight(o):
     """Le chemin courbe devient une clé par image sur X et sur Y : la forme du mouvement est gardée"""
     s = bpy.context.scene
-    C, now = traj.curves(o), s.frame_current
+    C, now = traj_cles.curves(o), s.frame_current
     if not C:
         return traj.forget(o)
     K = sorted({round(k.co.x) for fc in C.values() for k in fc.keyframe_points})
@@ -66,37 +58,24 @@ def _straight(o):
     s.frame_set(now)
 
 
-def stopwatch(o, p, i):
-    """Le chronomètre d'un seul axe"""
-    from .courbes import _drop
-    t = T()
-    if t.curves_for(o, p, i):
-        v = getattr(o, p)[i]
-        _drop(o, p, i)
-        getattr(o, p)[i] = v
-        o.update_tag()
-    else:
-        o.keyframe_insert(p, index=i, frame=bpy.context.scene.frame_current)
-
-
 def reset(o, p, i=None):
     """Une propriété, ou un de ses axes, revient à sa valeur de départ"""
     if p == OPA:
         o.ak_opacity = 100
         return
-    if p == anchor.PATH:
+    if p == ancre.PATH:
         anchor.reset(o)
         return
     free, o.ak_scale_free = o.ak_scale_free, True
     for n, (path, k, _l) in units.FIELDS.items():
-        if path == p and k in units.comps(o, p) and i in (None, k):
-            setattr(o, n, units.to_ae(o, p, k, 1.0 if p == "scale" else 0.0))
+        if path == p and k in reperes.comps(o, p) and i in (None, k):
+            setattr(o, n, valeurs.to_ae(o, p, k, 1.0 if p == "scale" else 0.0))
     o.ak_scale_free = free
 
 
 def objs(context, o, p):
     """Le calque cliqué, et les autres calques choisis si lui aussi l'est"""
-    return [x for x in context.selected_objects if units.ae(x, p) or p == OPA or p == anchor.PATH and anchor.able(x)] if o.select_get() else [o]
+    return [x for x in context.selected_objects if reperes.ae(x, p) or p == OPA or p == ancre.PATH and anchor.able(x)] if o.select_get() else [o]
 
 
 class AK_OT_prop(bpy.types.Operator):
@@ -141,7 +120,7 @@ class AK_OT_prop(bpy.types.Operator):
                     t.show(x, set(t.shown(x)) | {p})
         elif self.do == "RESET":
             for x in L:
-                if not exprs.on(x, p):
+                if not expr_notes.on(x, p):
                     reset(x, p, i)
         elif self.do == "KEYS":
             t.drop_keys(context)
@@ -156,7 +135,7 @@ class AK_OT_prop(bpy.types.Operator):
                 if bool(t.curves_for(x, p, i)) == off:
                     stopwatch(x, p, i) if i is not None and divided(x, p) else whole(context, x, p)
         t.redraw()
-        for a in units.partout(context):
+        for a in reperes.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 
@@ -170,7 +149,7 @@ def items(l, o, p, ci=None):
         on = divided(o, p)
         b("JOIN" if on else "SPLIT", "Séparer les dimensions", "CHECKBOX_HLT" if on else "CHECKBOX_DEHLT")
         l.separator()
-    if p in PARTS or p in (OPA, anchor.PATH):
+    if p in PARTS or p in (OPA, ancre.PATH):
         b("RESET", "Réinitialiser cette propriété", "LOOP_BACK")
     from . import fx_clip
     if fx_clip.able(o, p):
@@ -212,7 +191,7 @@ def _button(self, context):
         return
     n = q.identifier.removeprefix("ak_ens_")            # le double qui règle tous les calques choisis
     f = units.FIELDS.get(n)
-    p = f[0] if f else {"ak_opacity": OPA, "ak_ax": anchor.PATH, "ak_ay": anchor.PATH, "ak_az": anchor.PATH}.get(n)
+    p = f[0] if f else {"ak_opacity": OPA, "ak_ax": ancre.PATH, "ak_ay": ancre.PATH, "ak_az": ancre.PATH}.get(n)
     if p:
         self.layout.separator()
         self.layout.operator_context = "INVOKE_DEFAULT"

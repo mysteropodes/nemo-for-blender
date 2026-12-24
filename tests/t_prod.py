@@ -2,7 +2,7 @@
 import sys, os, traceback, wave, json, shutil; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import presets, sound_keys, renders, fx, exprs, units, sound, scripts
+from bl_ext.user_default.nemo_kit import presets, sound_keys, renders, fx, fx_pile, exprs, expr_commandes, units, sound, scripts
 C = bpy.context; T = units.T; OPA, ROT = units.OPA, units.ROT; ops = bpy.ops.nemo_kit; part = os.environ.get("PARTIE", "")
 def essai(nom):
     def d(f):
@@ -22,7 +22,7 @@ def _():
     fc = T().curves_for(o, "location")[0]
     for k in fc.keyframe_points: k.interpolation = "BEZIER"; k.handle_left_type = k.handle_right_type = "FREE"
     fc.keyframe_points[0].handle_right = (9, -1); fc.keyframe_points[1].handle_left = (7, 1); fc.update()
-    exprs.put(o, ROT, "time*90"); j = fx.add(C, o, "slider"); fx.rename(o, j, "Force"); exprs.put(o, "scale", 'effect("Force")("Curseur") > -1 ? value : value*2')
+    expr_commandes.put(o, ROT, "time*90"); j = fx.add(C, o, "slider"); fx.rename(o, j, "Force"); expr_commandes.put(o, "scale", 'effect("Force")("Curseur") > -1 ? value : value*2')
     ops.preset_save(name="Mon/essai", rest="LAST"); ok("enregistré, nom nettoyé", presets.mine() == ["Mon-essai"], presets.mine()); ops.preset_save(name="Mon/essai"); ok("jamais d'écrasement", presets.mine() == ["Mon-essai", "Mon-essai 2"], presets.mine())
     b = calque("RECT", "B"); fx.add(C, b, "blur"); b.location = (-1, -.5, 0); b.scale = (.3, .3, 1); sc.frame_set(20); T().pick(C, [b]); ops.preset_apply(name="Mon-essai")
     ok("effets posés à la suite", [k for _n, k, _o in fx.stack(b)] == ["blur", "stroke", "slider"], fx.stack(b)); ok("réglage gardé", b[fx.prop(2, ks[1])] == o[fx.prop(1, ks[1])] or abs(b[fx.prop(2, "ep")] - 7) < 1e-4 if "ep" in ks else b[fx.prop(2, ks[1])] == o[fx.prop(1, ks[1])])
@@ -44,7 +44,7 @@ def _():
 def _():
     compo(480, 270); p = os.path.join(OUT, "beat.wav"); R = 44100; t = np.arange(2 * R) / R; g = sum(np.where((t >= k) & (t < k + .12), np.sin(2 * np.pi * 60 * t) * np.exp(-(t - k) * 20), 0) for k in (0, .5, 1, 1.5)) * .9; d = np.where((t > .75) & (t < .85), np.sin(2 * np.pi * 6000 * t) * .5, 0)
     with wave.open(p, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.stack((g, d), 1) * 32000).astype("<i2").tobytes())
-    sc.frame_set(0); o = sound.new(C, p); r = ops.sound_keys(fall=0, stretch=False); n = C.object; ok("un nul et six curseurs", n.name == "Amplitude audio" and [fx.title(n, i, k) for i, k, _ in fx.stack(n)] == list(sound_keys.SLIDERS), fx.stack(n)); v = lambda name, f: a(n, fx.path(sound_keys.SLIDERS.index(name) + 1, "curseur"), f)
+    sc.frame_set(0); o = sound.new(C, p); r = ops.sound_keys(fall=0, stretch=False); n = C.object; ok("un nul et six curseurs", n.name == "Amplitude audio" and [fx_pile.title(n, i, k) for i, k, _ in fx.stack(n)] == list(sound_keys.SLIDERS), fx.stack(n)); v = lambda name, f: a(n, fx.path(sound_keys.SLIDERS.index(name) + 1, "curseur"), f)
     ok("grosse caisse : graves sur les temps", min(v("Graves", f) for f in (0, 13, 25, 38)) > 8 * max(v("Graves", f) for f in (8, 20, 33, 46)), [round(v("Graves", f), 1) for f in (0, 13, 25, 38, 8, 20)]); ok("cymbale : aigus seulement", v("Aigus", 20) > 10 and v("Graves", 20) < 1 and v("Aigus", 26) < 1, (v("Aigus", 20), v("Graves", 20), v("Aigus", 26))); ok("canaux séparés", v("Canal gauche", 1) > 5 and v("Canal droit", 1) < .5 and v("Canal droit", 20) > 5)
     c = calque("RECT", "C"); c.scale = (.5, .5, 1); T().pick(C, [c]); ops.sound_react(band="Graves", amount=100); m = [exprs.matrix(c, f).to_scale().x for f in (0, 8)]; ok("une forme réagit aux graves", m[0] > m[1] * 1.05, m)
     o.select_set(True); T().pick(C, [o]); o["ak_start"] = 10.0; ops.sound_keys(); n = C.object; f5 = a(n, fx.path(4, "curseur"), 5); ok("son décalé, montée jusqu'à 100", f5 == 0 and max(a(n, fx.path(4, "curseur"), f) for f in range(50)) > 99.9, f5)

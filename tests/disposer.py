@@ -26,7 +26,7 @@ def fais(op, **k):
     return f
 def montre(t): return lambda: panes.show(bpy.context, t)
 def forme(): return AR.forme(Z.lit(W().screen))
-def pareil(): return AR.forme(D._now["arbre"]) == forme()
+def pareil(): return AR.forme(D._visible()) == forme()      # sans Kease là où il n'est pas installé
 def larges(): return all(abs(a.width - r.width) < 5 for a in W().screen.areas if panes.side_of(a) for r in a.regions if r.type == "UI")
 def boites(): return Z.boites(W().screen)
 def fichier(): import json; return json.load(open(os.path.join(bpy.utils.extension_path_user("bl_ext.user_default.nemo_kit"), D.FILE)))

@@ -1,7 +1,7 @@
 """La liste de la timeline : les titres des colonnes, leurs bords, et le titre qu'on déplace. « L » est la liste en cours de dessin"""
 from . import col_places, columns, tl_places, tl_survol
 from .gfx import Pen, fit, icon, text, width
-from .style import ACCENT, ACCENT_HI, BG, FAINT, PANEL3, TEXT, rgb
+from .style import ACCENT, ACCENT_HI, FAINT, PANEL3, TEXT, rgb
 from .tl_places import EYE, LOCK, SOLO
 
 NAMES = {"MODE": "Mode", "MATTE": "Cache", "PARENT": "Parent", "OPTIONS": "fx", **columns.TITLE}

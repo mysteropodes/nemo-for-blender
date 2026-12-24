@@ -1,12 +1,12 @@
 """Petites pièces de l'export SVG : listes d'effets, nombres, couleurs, cadres."""
 import re
 import numpy as np
-from . import fx, svg_trace as tr
+from . import fx_table, svg_trace as tr
 from .shapes2d import to_linear
 
 FLAT = {"fill", "invert", "tint", "hue", "bright", "levels", "curves", "expo", "postcol", "seuil", "tri", "bw", "vib", "swap"}      # changent une couleur unie en une autre
 SHAPE = {"boole", "corner", "offset", "pucker", "zigzag", "turb", "wave", "twirl", "bulge", "pin", "rope", "repeat", "effector", "echo", "texte", "chemin", "mask", "warp", "bezier", "bend", "polar", "choke"}
-STILL = fx.CONTROL | {"follow", "poster", "turn"}       # déjà comptés dans la place du calque, ou dans l'image courante
+STILL = fx_table.CONTROL | {"follow", "poster", "turn"}       # déjà comptés dans la place du calque, ou dans l'image courante
 BLEND = {k: k.lower().replace("_", "-") for k in "MULTIPLY SCREEN OVERLAY DARKEN LIGHTEN COLOR_DODGE COLOR_BURN HARD_LIGHT SOFT_LIGHT DIFFERENCE EXCLUSION HUE SATURATION COLOR LUMINOSITY".split()}
 HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n'
 num, S255 = tr.num, lambda c: "#" + "".join(f"{round(min(max(v, 0), 1) * 255):02x}" for v in c[:3])

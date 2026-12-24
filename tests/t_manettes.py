@@ -1,7 +1,7 @@
 """Manette et curseur créés vides, puis associés aux clés choisies : instants, propriétés, plusieurs calques, plusieurs manettes, retour aux clés, relecture"""
 import sys, os, bpy, traceback; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import units, poses as Q, fx, exprs, layers, menus
+from bl_ext.user_default.nemo_kit import units, poses as Q, poses_faites, fx, exprs, expr_commandes, layers, menus
 S = bpy.context.scene; O = bpy.ops.nemo_kit; T = units.T(); C = bpy.context
 def neuf(k="RECT", nom="A", x=0): O.add_layer("EXEC_DEFAULT", kind=k, color=(1, 1, 1)); o = C.object; o.name = nom; o.scale = (.1, .1, 1); o.location.x = x; C.view_layer.update(); return o
 def choisir(*L):
@@ -53,9 +53,9 @@ def curseur():
 def tout():
     """Sans clé choisie : comme avant"""
     compo(800, 600); a = neuf(); pose(a, "location", *[(f, (f, 0, 0)) for f in range(5)]); prend(); choisir(a); r = O.poses(kind="JOY"); h = C.object; va(h, -1); ok("aucune clé choisie : toutes celles du calque, comme avant", r == {"FINISHED"} and xy(a)[0] == 2 and h.parent.name == "Manette 1", xy(a)); choisir(h); O.poses_free(do="KEYS"); ok("celle-là s'enlève avec les poses, comme avant", not [o for o in S.objects if Q.KIND in o])
-    prend((a, "location", (3,))); choisir(a); r = O.poses(kind="SLIDER"); ok("une seule clé choisie (celle qu'on vient de poser) : toutes comptent", r == {"FINISHED"} and len(__import__("json").loads(a[Q.KEY])["k"][0]["k"]) == 5); h = C.object; choisir(h); O.poses_free(do="KEYS")
+    prend((a, "location", (3,))); choisir(a); r = O.poses(kind="SLIDER"); ok("une seule clé choisie (celle qu'on vient de poser) : toutes comptent", r == {"FINISHED"} and len(__import__("json").loads(a[poses_faites.KEY])["k"][0]["k"]) == 5); h = C.object; choisir(h); O.poses_free(do="KEYS")
     O.add_layer(kind="JOY"); h = C.object; prend((a, "location", range(5))); choisir(h); r = O.poses(kind="LINK"); ok("seule la manette est choisie : les clés choisies disent le calque", r == {"FINISHED"} and Q.followers(C, h) == [a])
-    b = neuf(nom="Texte lu", k="TEXT"); e = exprs.put(b, exprs.TEXT, 'Math.round(thisComp.layer("A").transform.xPosition) || Math.round(thisComp.layer("A").transform.position[0])'); va(h, 1); exprs.settle(); t1 = b.data.body; va(h, -1); exprs.settle(); ok("une expression lit ce que mène la manette", t1 != b.data.body, (e, t1, b.data.body))
+    b = neuf(nom="Texte lu", k="TEXT"); e = expr_commandes.put(b, exprs.TEXT, 'Math.round(thisComp.layer("A").transform.xPosition) || Math.round(thisComp.layer("A").transform.position[0])'); va(h, 1); exprs.settle(); t1 = b.data.body; va(h, -1); exprs.settle(); ok("une expression lit ce que mène la manette", t1 != b.data.body, (e, t1, b.data.body))
     ed = bpy.ops.ed; ed.undo_push(message="a"); choisir(h); O.poses_free(do="KEYS"); ed.undo_push(message="b"); ed.undo(); refait(); a = bpy.data.objects["A"]; ok("annuler : la manette tient de nouveau", len(Q.ties(a)) == 1 and not cles(a, "location"))
 def copie():
     """Dupliquer la manette, puis le calque mené"""

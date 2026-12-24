@@ -3,9 +3,9 @@ import json
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anchor, apercu_lecture, fx, panes, pivot_place, trace
+from . import ancre, apercu_lecture, fx_pile, panes, pivot_place, trace
 from .machine import CMD, MAC
-from .units import T, comp_view, in_comp, in_timeline, voisine
+from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
 ALL = (CMD, "alt", "shift")
 CAM = [("nemo_kit.tool", k, (), {"tool": t}) for k, t in (("ONE", "ORBIT"), ("TWO", "PAN"), ("THREE", "DOLLY"))]
@@ -53,15 +53,15 @@ def start(o, p):
     """Valeur de départ d'une propriété, None si elle n'en a pas"""
     if p == "scale":
         return (1.0, 1.0, 1.0)
-    if p == anchor.PATH:
-        return tuple(o[anchor.HOME]) if anchor.on(o) else None
+    if p == ancre.PATH:
+        return tuple(o[ancre.HOME]) if ancre.on(o) else None
     if p in ("location", T().rotation_of(o)):
         return (1.0, 0.0, 0.0, 0.0) if "quaternion" in p else (0.0, 0.0, 0.0)
     if p == T().OPACITY:
         return 100.0
-    for i, kind, _on in fx.stack(o):
-        for q in fx.params(kind, o, i):
-            if fx.path(i, q[0]) == p:
+    for i, kind, _on in fx_pile.stack(o):
+        for q in fx_pile.params(kind, o, i):
+            if fx_pile.path(i, q[0]) == p:
                 return tuple(q[3]) if hasattr(q[3], "__len__") and not isinstance(q[3], str) else q[3]
     return None
 
@@ -76,9 +76,9 @@ def same(a, b):
 
 def changed(o):
     """Ce qui a des clés, une expression, ou une valeur modifiée"""
-    from . import exprs
-    P = set(T().animated(o)) | set(exprs.recs(o))
-    for p in T().base_props(o) + fx.paths(o):
+    from . import expr_notes
+    P = set(T().animated(o)) | set(expr_notes.recs(o))
+    for p in T().base_props(o) + fx_pile.paths(o):
         v = value(o, p)
         if p == "location" and v:
             v = (*v[:2], 0.0 if not o.get("ak_3d") else v[2])       # la profondeur des calques 2D n'est que leur ordre
@@ -88,7 +88,7 @@ def changed(o):
 
 
 def masks(o, names):
-    return [fx.path(i, q[0]) for i, kind, _on in fx.stack(o) if kind == "mask" for q in fx.params(kind, o, i) if q[0] in names]
+    return [fx_pile.path(i, q[0]) for i, kind, _on in fx_pile.stack(o) if kind == "mask" for q in fx_pile.params(kind, o, i) if q[0] in names]
 
 
 class AK_OT_reveal_more(bpy.types.Operator):
@@ -113,7 +113,7 @@ class AK_OT_reveal_more(bpy.types.Operator):
             return bpy.ops.nemo_kit.reveal_fx() if self.k == "E" else bpy.ops.nemo_kit.trace()
         if self.k == "E":
             return bpy.ops.nemo_kit.expr(do="REVEAL")
-        find = {"U": changed, "A": lambda o: [anchor.PATH] if pivot_place.able(o) else [], "F": lambda o: masks(o, ("doux",)), "M": lambda o: masks(o, ("doux", "ext", "opacite", "inverse")) + ([trace.PATH] if "ak_trace" in o else [])}[self.k]
+        find = {"U": changed, "A": lambda o: [ancre.PATH] if pivot_place.able(o) else [], "F": lambda o: masks(o, ("doux",)), "M": lambda o: masks(o, ("doux", "ext", "opacite", "inverse")) + ([trace.PATH] if "ak_trace" in o else [])}[self.k]
         L = [(o, set(find(o))) for o in t.picked_layers(context) or t.layers(context)]
         if not any(P for _o, P in L):
             self.report({"INFO"}, "Rien de modifié" if self.k == "U" else "Pas de point d'ancrage sur ce calque" if self.k == "A" else "Pas de masque sur ce calque")

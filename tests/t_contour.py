@@ -1,12 +1,12 @@
 """Fond et contour en direct"""
 import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import fx, tools, units
+from bl_ext.user_default.nemo_kit import fx, tools, units, cadres
 W = bpy.context.window_manager; compo(400, 400); S = bpy.context.scene
 bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind="RECT"); o = bpy.context.object
 ok("au depart : fond, pas de contour", o.ak_fill_on and not o.ak_line_on)
 o.ak_line_on = True; o.ak_line_color = (1, 0, 0, 1); o.ak_line_width = 20
-p = rendu("c1"); B = [v * 100 for v in (units.box(o)[0].x, units.box(o)[-1].x)]; x0 = round(200 + min(c.x for c in units.box(o)) * 100)
+p = rendu("c1"); B = [v * 100 for v in (cadres.box(o)[0].x, cadres.box(o)[-1].x)]; x0 = round(200 + min(c.x for c in cadres.box(o)) * 100)
 ok("contour rouge autour, fond au milieu", p(200, 200)[0] > .5 and p(200, 200)[2] > .5 and any(p(x, 200)[0] > .7 and p(x, 200)[1] < .2 for x in range(1, 200)), (p(200, 200), x0))
 o.ak_fill_on = False; p = rendu("c2"); ok("sans fond : le milieu est vide, le contour reste", max(p(200, 200)[:3]) < .1 and any(p(x, 200)[0] > .7 for x in range(1, 200)), p(200, 200))
 o.ak_fill_on = True; o.ak_line_on = False; ok("contour eteint, reglages gardes", o.ak_fill_on and not o.ak_line_on and round(o.ak_line_width) == 20 and len(fx.stack(o)) == 1)
@@ -25,7 +25,7 @@ compo(800, 800)
 import numpy as np
 def epais(p, x0, y0, dx, dy, n=120): return sum(p(int(x0 + dx * i), int(y0 + dy * i))[0] > .5 and p(int(x0 + dx * i), int(y0 + dy * i))[1] < .3 for i in range(n))
 bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind="RECT"); o = bpy.context.object; o.ak_line_on = True; o.ak_fill_on = False; o.ak_line_color = (1, 0, 0, 1); o.ak_line_width = 40; bpy.context.view_layer.update()
-b = [o.matrix_world @ c for c in units.box(o)]; from bl_ext.user_default.nemo_kit import comp
+b = [o.matrix_world @ c for c in cadres.box(o)]; from bl_ext.user_default.nemo_kit import comp
 xs = sorted({round(c.x * 100) for c in b}); p = rendu("c3"); L = [x for x in range(800) if p(x, 400)[0] > .5 and p(x, 400)[1] < .3]; H = [y for y in range(800) if p(400, y)[0] > .5 and p(400, y)[1] < .3]
 print("INFO", xs, len(L), len(H)); ok("rectangle : 40 px demandés, 40 px dessinés", abs(len(L) - 80) < 5 and abs(len(H) - 80) < 5, (len(L), len(H)))
 print("FIN")

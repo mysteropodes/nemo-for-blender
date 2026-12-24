@@ -3,18 +3,14 @@ Sans chronomètre rien ne change : l'ancrage reste l'origine de l'objet et pivot
 Avec, la valeur vit dans une propriété du calque et trois contraintes natives reculent le calque d'autant, dans son propre repère, après échelle et rotation.
 Ce qui est attaché au calque suit donc tout seul, et le rendu marche sans Nemo Kit."""
 import bpy
-from mathutils import Matrix, Vector
-from . import tl_data, units
+from mathutils import Vector
+from . import ancre, reperes, tl_data, units
+from .ancre import HOME, KEY, NAME, PATH, SIDE, on, point
 from .comp import PX
-from .units import T
+from .pivot_place import _offset, shift
+from .reperes import T
 
-KEY, HOME, PATH, NAME = "ak_anc", "ak_anc0", '["ak_anc"]', "AK Ancrage "      # valeur affichée et place de l'origine, en pixels depuis le coin haut gauche du calque
 SPAN = 327.68                                           # course des contraintes, en unités Blender : 32 768 pixels de chaque côté
-SIDE = (-1, 1, 1)                                       # sens du recul : After compte Y vers le bas et Z vers le fond
-
-
-def on(o):
-    return KEY in o
 
 
 def _action():
@@ -68,8 +64,8 @@ def forget(o):
 
 def rest(o):
     """Plus ni clé ni expression : l'ancrage redevient l'origine de l'objet. Un ancrage en profondeur garde son mécanisme"""
-    from . import exprs, pivot_place
-    if not on(o) or T().curves_for(o, PATH) or exprs.rec(o, PATH) or o.animation_data and any(d.data_path == PATH for d in o.animation_data.drivers):
+    from . import expr_notes, pivot_place
+    if not on(o) or T().curves_for(o, PATH) or expr_notes.rec(o, PATH) or o.animation_data and any(d.data_path == PATH for d in o.animation_data.drivers):
         return
     p = point(o)
     if abs(p.z) > 1e-5:
@@ -87,29 +83,6 @@ def now(o):
     from . import pivot_place
     s = pivot_place.spot(o, "TL") if pivot_place.able(o) else Vector()
     return [-s.x * PX, s.y * PX, 0.0]
-
-
-def point(o, v=None):
-    """L'ancrage dans le repère du dessin"""
-    if not on(o):
-        return Vector()
-    v, h = v or o[KEY], o[HOME]
-    return Vector([(a - b) / PX * -s for a, b, s in zip(v, h, SIDE)])
-
-
-def offset(o, v=None):
-    return Matrix.Translation(-point(o, v))
-
-
-def mat(o):
-    """Matrice du calque sans son ancrage : sa place est celle du point d'ancrage. C'est elle qu'on range et qu'on réécrit"""
-    return o.matrix_world @ Matrix.Translation(point(o)) if on(o) else o.matrix_world.copy()
-
-
-def last(o):
-    """L'ancrage se retire en dernier, une fois le calque posé sur le tracé qu'il suit"""
-    for n in [c.name for c in o.constraints if c.name.startswith(NAME)]:
-        o.constraints.move(o.constraints.find(n), len(o.constraints) - 1)
 
 
 def receive(context):
@@ -138,14 +111,9 @@ def link(o, f):
         bpy.context.view_layer.update()
 
 
-def zero(o):
-    """Ce que les expressions comptent comme zéro : le coin haut gauche pour une image, un solide ou un dossier, l'origine du dessin pour un texte ou une forme, comme dans After"""
-    return [0.0, 0.0, 0.0] if o.type == "MESH" else list(o[HOME])
-
-
 def put(o, i, v):
     """Change X, Y ou Z : comme dans After, c'est le calque qui se déplace"""
-    from . import autokey, exprs, pivot_place
+    from . import autokey, expr_notes, exprs, pivot_place
     if not on(o) and i < 2 and not autokey.every(bpy.context.scene):
         p = Vector()
         p[i] = (v - now(o)[i]) / PX * -SIDE[i]
@@ -153,14 +121,14 @@ def put(o, i, v):
         return
     ensure(o)
     a = list(o[KEY])
-    a[i] = exprs.nudge(o, PATH, i, v) if exprs.on(o, PATH) else v
+    a[i] = exprs.nudge(o, PATH, i, v) if expr_notes.on(o, PATH) else v
     o[KEY] = a
     o.update_tag()
 
 
 def place(o, p, still=True):
     """Met l'ancrage au point p du dessin. still : la position compense, le calque ne bouge pas à l'image"""
-    from . import exprs, pivot_place
+    from . import expr_notes, pivot_place
     d = o.matrix_basis.to_3x3() @ (p - point(o))
     if not on(o):
         pivot_place.shift(o, p)
@@ -172,8 +140,8 @@ def place(o, p, still=True):
             put(o, i, w[i])
     if not still:
         return
-    if on(o) and T().curves_for(o, PATH) and not exprs.on(o, "location"):      # ancrage animé : seule l'image affichée est compensée
-        for i in range(2 + units.is_3d(o)):
+    if on(o) and T().curves_for(o, PATH) and not expr_notes.on(o, "location"):      # ancrage animé : seule l'image affichée est compensée
+        for i in range(2 + reperes.is_3d(o)):
             o.location[i] += d[i]
     else:
         pivot_place._offset(o, d)
@@ -201,23 +169,23 @@ def reset(o):
 
 def watch(context, o):
     """Chronomètre"""
-    from . import exprs
+    from . import expr_notes, expr_valeurs
     from .courbes import _drop
     f = context.scene.frame_current
     if T().curves_for(o, PATH):
-        v = exprs.raw(o, PATH, f)
+        v = expr_valeurs.raw(o, PATH, f)
         _drop(o, PATH)
-        if exprs.rec(o, PATH):                          # la valeur d'avant l'expression reste
-            R = exprs.recs(o)
+        if expr_notes.rec(o, PATH):                          # la valeur d'avant l'expression reste
+            R = expr_notes.recs(o)
             R[PATH]["base"] = v
-            exprs._save(o, R)
+            expr_notes._save(o, R)
         else:
             o[KEY] = v
             rest(o)
         o.update_tag()
         return
     ensure(o)
-    v = exprs.raw(o, PATH, f)
+    v = expr_valeurs.raw(o, PATH, f)
     o.keyframe_insert(PATH, frame=f)
     for fc in T().curves_for(o, PATH):
         for k in fc.keyframe_points:
@@ -239,15 +207,18 @@ def field(i):
     return get, write
 
 
-# ---------------------------------------------------------------- dans la vue
-def world(o):
-    """Place du point d'ancrage dans la compo"""
-    return o.matrix_world @ point(o)
-
-
 def able(o):
     from . import pivot_place
     return pivot_place.able(o) and not o.hide_select
+
+
+def move(o, p):
+    """Même chose, sans que le calque bouge à l'image : la position absorbe l'écart"""
+    if ancre.on(o):
+        return place(o, p)
+    d = o.matrix_basis.to_3x3() @ Vector((p.x, p.y, 0))
+    shift(o, p)
+    _offset(o, d)
 
 
 def register():

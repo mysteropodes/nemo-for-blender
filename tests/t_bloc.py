@@ -1,6 +1,7 @@
 """Sans fenêtre : « D'un bloc ». L'opacité, le flou et les modes d'une compo posée passent sur son image entière, comme une précomposition d'After."""
 import os, sys; os.environ["AK_Q"] = "rien"
 src = open(os.path.join(os.environ["AK_TESTS"], "t_comps.py")).read().rsplit("for f in (", 1)[0]; exec(compile(src, "t", "exec"), globals())
+from bl_ext.user_default.nemo_kit import fx_pile
 from bl_ext.user_default.nemo_kit import fusion, fusion_ordre
 lin_ = lambda a: np.where(a / 255 <= .04045, a / 255 / 12.92, ((a / 255 + .055) / 1.055) ** 2.4)
 def voit(im, q): im = im.reshape(270, 480, -1); return [round(float(v), 3) for v in lin_(im[270 - 1 - q[1], q[0], :3].astype(float))]
@@ -28,7 +29,7 @@ def ombre():
     A = vide(); B = duo(); va(A); lay("SOLID", "Fond", (1, 1, 1), s=1); k = cl.place(C, B); T.ensure_opacity(k); i = fx.add(C, k, "shadow"); k.update_tag(); tri(); p0 = px("om0", 10); k["ak_opacite"] = 50.0; k.update_tag(); p1 = px("om1", 10); w = lin_(p0.reshape(270, 480, -1)[..., :3].astype(float)) * .5 + .5; E = np.abs(lin_(p1.reshape(270, 480, -1)[..., :3].astype(float)) - w).max(2)[2:-2, 2:-2]; e = E.max(); print("INFO ombre", np.argwhere(E > .02)[:6].tolist(), int((E > .02).sum()), int((p0.reshape(270, 480, -1)[..., :3].min(2) < 250).sum())); ok("ombre comprise dans l'opacité", e < .03, round(float(e), 4))
 def flou():
     A = vide(); B = duo(); va(A); lay("SOLID", "Fond", (0, 0, 1), s=1); k = cl.place(C, B); T.ensure_opacity(k); tri(); p0 = px("fl0", 10); i = fx.add(C, k, "blur"); k.update_tag(); tri(); p = px("fl1", 10); ok("flou sur l'image entière", ecart(p, p0)[1] > 300 and pres(voit(p, M), (1, 0, 0)) and all(('"blur"' in o.get("ak_fxs", "")) == (not fusion.LIVE) for o in membres(k).values()), voit(p, M))
-    ok("mosaïque proposée à un bloc, à partir de Blender 5.3", fx.fits(k, "mosaic") == fusion.LIVE); k.ak_entier = False; tri(); ok("et pas à un dossier ordinaire", not fx.fits(k, "mosaic")); p2 = px("fl2", 10); ok("décoché : chaque calque flouté", ecart(p2, p0)[1] > 300); k.ak_entier = True; tri(); ok("recoché : pareil", ecart(px("fl3", 10), p)[1] == 0)
+    ok("mosaïque proposée à un bloc, à partir de Blender 5.3", fx_pile.fits(k, "mosaic") == fusion.LIVE); k.ak_entier = False; tri(); ok("et pas à un dossier ordinaire", not fx_pile.fits(k, "mosaic")); p2 = px("fl2", 10); ok("décoché : chaque calque flouté", ecart(p2, p0)[1] > 300); k.ak_entier = True; tri(); ok("recoché : pareil", ecart(px("fl3", 10), p)[1] == 0)
 def dossier():
     A = vide(); lay("SOLID", "Fond", (0, 0, 1), s=1); a, b = lay("RECT", "v", (0, 1, 0), s=.5), lay("RECT", "r", (1, 0, 0), s=.3); c = folders.new(C, [a, b], "Boite"); tri(); k = precomp.ctl(c); T.ensure_opacity(k); ok("un dossier ne change pas d'office", not k.ak_entier); k["ak_opacite"] = 50.0; k.update_tag(); x = voit(px("do1", 10), M); k.ak_entier = True; tri(); y = voit(px("do2", 10), M); ok("dossier d'un bloc, si on le coche", pres(x, (.5, .25, .25)) and pres(y, (.5, 0, .5)), (x, y))
 def tardif():

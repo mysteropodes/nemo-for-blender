@@ -3,7 +3,7 @@ On compare la vue, au pixel près, à celle d'un calque qu'on vient de choisir �
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import cage, exprs, multiparent as mp
+from bl_ext.user_default.nemo_kit import cage, exprs, expr_commandes, multiparent as mp
 C, D, Q = bpy.context, {}, []; pas = lambda *F: Q.extend(F); att = (rien,) * 3
 def lay(k, n, x, y):
     with vue(): bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind=k)
@@ -16,7 +16,7 @@ def cree():
     a, m = lay("NULL", "Mère", -4, -2), lay("RECT", "Multiple", -4, -2); C.view_layer.update()
     mp.add(m, p); mp.add(m, a)
     cles(a); D["multi"] = mp.on(m)
-    print("EXPR", exprs.put(lay("RECT", "Expression", 0, 2.6), "location", "[200 + time * 300, 90]")); d = lay("ELLIPSE", "Dessous", 0, -3); d.parent = O("Fils")
+    print("EXPR", expr_commandes.put(lay("RECT", "Expression", 0, 2.6), "location", "[200 + time * 300, 90]")); d = lay("ELLIPSE", "Dessous", 0, -3); d.parent = O("Fils")
 def pixels(n):
     shot(n)(); i = bpy.data.images.load(OUT + "/" + n + ".png", check_existing=False); w, h = i.size; a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); bpy.data.images.remove(i)
     g = G("VIEW_3D", "WINDOW"); return a.reshape(h, w, 4)[g.y + 40:g.y + g.height - 60, g.x + 60:g.x + g.width - 60, :3]

@@ -2,9 +2,13 @@
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from . import nommer, tl_appui, tl_defile
+from .dossiers_lus import branch, chosen, inner, parents, picked, tree
+from .folders import focus, locks, new, put, settle
+from .reperes import T, in_comp
 from .comp_lien import title
-from .folders import branch, chosen, focus, inner, new, parents, picked, put, settle, tree, ungroup
-from .units import T, in_comp
+
+drop = None                                            # pendant un glissé : (y du trait, retrait, bande du dossier visé ou None)
+
 
 def geometry(scene, c):
     """Montre ou cache la position, l'échelle, la rotation et l'opacité du dossier ; on l'ouvre pour les voir"""
@@ -12,9 +16,6 @@ def geometry(scene, c):
     k = make(scene, c)
     T().unfold(k)
     c.ak_ouvert = c.ak_ouvert or T().is_unfolded(k)
-
-
-drop = None                                            # pendant un glissé : (y du trait, retrait, bande du dossier visé ou None)
 
 
 def live_keys(context):
@@ -56,7 +57,7 @@ def delete(self, context):
 def split(self, context):
     """Cmd+Maj+D : un dossier se coupe en deux dossiers"""
     from .commands import copy_whole
-    from .precomp import ctl
+    from .dossier import ctl
     t, scene, f = T(), context.scene, context.scene.frame_current
     dirs = picked(context)
     if not dirs:
@@ -108,9 +109,9 @@ class AK_OT_folder(bpy.types.Operator):
 
     def execute(self, context):
         t, scene = T(), context.scene
-        from . import precomp
+        from . import dossier, dossier_ouvert, precomp
         c = bpy.data.collections.get(self.name) or chosen(context)
-        objs = precomp.items([o for o in t.layers(context) if o.select_get()], scene)
+        objs = dossier.items([o for o in t.layers(context) if o.select_get()], scene)
         dirs = [x for x in objs if isinstance(x, bpy.types.Collection)]
         objs = [o for o in objs if not any(o != d and (o in set(d.all_objects) or o in d.children_recursive) for d in dirs)]      # un dossier emporte déjà son contenu
         if self.do == "NEW":
@@ -123,7 +124,7 @@ class AK_OT_folder(bpy.types.Operator):
             for c in {up[o] for o in objs} - {None}:    # chacun ressort juste sous son dossier
                 put(scene, [o for o in objs if up[o] == c], up[c], c, True)
         elif self.do == "LEAVE":
-            precomp.enter(context, None)
+            dossier_ouvert.enter(context, None)
         elif c is None:
             self.report({"INFO"}, "Choisir d'abord un dossier")
             return {"CANCELLED"}
@@ -131,7 +132,7 @@ class AK_OT_folder(bpy.types.Operator):
             put(scene, [o for o in objs if o != c and not (isinstance(o, bpy.types.Collection) and c in o.children_recursive)], c)
             c.ak_ouvert = True
         elif self.do == "ENTER":
-            precomp.enter(context, c)
+            dossier_ouvert.enter(context, c)
         elif self.do == "OPEN":
             c.ak_ouvert = not c.ak_ouvert
         elif self.do == "GEO":
@@ -218,7 +219,7 @@ def target(context, my, items):
     y1, y0, o = hit
     if any(is_dir(i) and (o == i or i in _ups(o, up)) for i in items):       # un dossier ne se range pas dans lui-même
         return None
-    from .comp_lien import refused
+    from .comp_lu import refused
     if refused(context.scene, items, o if is_dir(o) else up[o]):
         return None
     depth = len(_ups(o, up))
@@ -259,7 +260,8 @@ class AK_OT_row_drag(bpy.types.Operator):
             return {"CANCELLED"}
         self.y, self.moved, self.obj = my, False, None
         if isinstance(hit, bpy.types.Collection):
-            from .precomp import ctl, make
+            from .precomp import make
+            from .dossier import ctl
             k = make(context.scene, hit)
             if self.cmd and k.select_get():
                 k.select_set(False)
@@ -320,7 +322,7 @@ class AK_OT_row_drag(bpy.types.Operator):
             if q:
                 put(context.scene, self.items, *q[:3])
                 t.refresh_visibility(context.scene)
-                from .layers import sync_stack
+                from .empile import sync_stack
                 sync_stack(context.scene)
         elif done and self.obj:
             t.pick(context, [self.obj])
@@ -338,7 +340,7 @@ class AK_MT_folder(bpy.types.Menu):
         if c is None:
             l.label(text="Aucun dossier choisi")
             return
-        from .comp_lien import shown
+        from .comp_lu import shown
         from .comp_ui import in_menu as as_comp
         if not shown(c):
             l.operator("nemo_kit.folder", text="Ouvrir seul").do = "ENTER"
@@ -386,6 +388,22 @@ def in_menu(l, context):
     up = parents(tree(context.scene))
     if any(up.get(o) for o in context.selected_objects):
         l.operator("nemo_kit.folder", text="Sortir du dossier").do = "OUT"
+
+
+def ungroup(scene, c):
+    from .precomp import drop_ctl
+    from .dossier import ctl
+    if "ak_cp" in (ctl(c) or ()):                       # une compo posée devient d'abord un dossier ordinaire
+        from .comp_layer import free
+        free(scene, ctl(c))
+    drop_ctl(scene, c)
+    nodes = tree(scene)
+    up = parents(nodes).get(c)
+    put(scene, [n[1] for n in branch(nodes, c)], up, c)
+    bpy.data.collections.remove(c)
+    locks(scene)
+    settle(scene)
+    T().refresh_visibility(scene)
 
 
 classes = (AK_OT_folder, AK_OT_folder_rename, AK_OT_folder_key, AK_OT_row_drag, AK_MT_folder, AK_MT_into)

@@ -7,9 +7,13 @@
 Les réglages d'un intervalle et son recalcul automatique sont dans tween.py."""
 import numpy as np
 from .anim2d import FIELD, pack, unpack
-from . import tint
+from . import bow, tint
+from .accord import Match, warp
+from .ease_curve import bezier_ease, points_ease
 from .flow import Flow, Memory
-from .pairing import LINK, MANY, SOFT, along, carry, opened, pairs, reverse, pick, similar, split, spots
+from .pairing import MANY, pairs, reverse, split
+from .traits_compares import SOFT, along, pick, spots
+
 
 def strokes(dr):
     """[{"xy": points, "loop": fermé, "at": {attribut: (type, domaine, valeurs du trait)}}, …]"""
@@ -34,11 +38,6 @@ def strokes(dr):
     return out
 
 
-def ready(a, b):
-    """Deux boucles se comparent en tournant autour, sinon bout à bout"""
-    return (a, b) if a["loop"] and b["loop"] else (opened(a), opened(b))
-
-
 def bezier(q, k=8):
     """Un tracé à poignées devient une suite de points"""
     p, a, b = q["xy"], q["at"]["handle_left"][2].astype(float), q["at"]["handle_right"][2].astype(float)
@@ -53,132 +52,6 @@ def bezier(q, k=8):
     for name, (kind, domain, v) in list(q["at"].items()):
         if domain == "POINT":
             q["at"][name] = kind, domain, q["xy"].astype(np.float32) if name == "position" else pick(np.concatenate([v, v[:1]]), where, kind)
-
-
-# ---------------------------------------------------------------- d'un point à l'autre
-def bends(P, loop=False):
-    a = np.arctan2(*np.diff(P, axis=0).T[::-1])
-    d = (np.diff(a) + np.pi) % (2 * np.pi) - np.pi
-    return np.concatenate([[0], d, [0]])
-
-
-def warp(PA, PB):
-    """Le chemin qui fait correspondre deux traits rééchantillonnés, pliure sur pliure (DTW), pour beaucoup de paires à la fois
-    (N, n, 2) → [(positions, parts de longueur de a, de b)]"""
-    N, n = PA.shape[:2]
-    out = []
-    A = np.stack([carry(similar(p, q), p) for p, q in zip(PA, PB)])
-    long = lambda P: np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1)
-    away = np.sqrt(((A[:, :, None] - PB[:, None]) ** 2).sum(3)) / np.maximum(.125 * (long(PB) + long(A)), 1e-9)[:, None, None]
-    ang = lambda P: np.arctan2(*np.moveaxis(np.gradient(P, axis=1), 2, 0)[::-1])
-    turned = lambda a: abs((a + np.pi) % (2 * np.pi) - np.pi)
-    lean = turned(ang(PA)[:, :, None] - ang(PB)[:, None]) / np.pi
-
-    def two(P):                                         # virage mesuré sur deux pas
-        a = np.arctan2(*np.moveaxis(np.diff(P, axis=1), 2, 0)[::-1])
-        d = np.pad((np.diff(a, axis=1) + np.pi) % (2 * np.pi) - np.pi, ((0, 0), (2, 2)))
-        return d[:, 1:-1] + .5 * (d[:, :-2] + d[:, 2:])
-    ta, tb = two(PA)[:, :, None], two(PB)[:, None]
-    sa, sb = (abs(ta) > .6) & (abs(ta) < 2.6), (abs(tb) > .6) & (abs(tb) < 2.6)
-    clash = sa & sb & (ta * tb < 0)                     # une bosse ne va pas sur un creux
-    lost = (sa & (abs(tb) < .3)) | (sb & (abs(ta) < .3))                            # ni une pointe sur un plat
-    C = away + .35 * lean + .6 * clash + .3 * lost
-    D, back = np.full((N, n + 1, n + 1), 1e9), np.zeros((N, n, n), np.int8)
-    D[:, 0, 0] = 0
-    for k in range(2 * n - 1):                          # une diagonale après l'autre
-        i = np.arange(max(0, k - n + 1), min(n, k + 1))
-        j = k - i
-        near = np.stack([D[:, i, j], D[:, i, j + 1], D[:, i + 1, j]])
-        w = near.argmin(0)
-        back[:, i, j] = w
-        D[:, i + 1, j + 1] = near.min(0) + C[:, i, j]
-    s = np.linspace(0, 1, n)
-    for q in range(N):
-        i = j = n - 1
-        path, way = [(i, j)], back[q].tolist()
-        while i or j:
-            k = way[i][j] if i and j else 1 if i else 2
-            i, j = i - (k != 2), j - (k != 1)
-            path.append((i, j))
-        z = np.array(path[::-1]) / (n - 1)
-        prog = z.mean(1) + np.arange(len(path)) * 1e-9
-        out.append((s, calm(np.interp(s, prog, z[:, 0])), calm(np.interp(s, prog, z[:, 1]))))
-    return out
-
-
-def calm(f):
-    """Le chemin n'a pas le droit de s'arrêter : sinon plusieurs points se tassent au même endroit et le trait ondule"""
-    d = np.maximum(np.diff(f), .4 / (len(f) - 1))
-    for _k in range(4):
-        d = np.convolve(np.pad(d, 1, "edge"), (.25, .5, .25), "valid")
-    return np.concatenate([[0], np.cumsum(d) / d.sum()])
-
-
-GRID = np.linspace(0, 1, 64)
-
-
-def ring(q):
-    return np.concatenate([q["xy"], q["xy"][:1]]) if q["loop"] else q["xy"]
-
-
-class Match:
-    """Deux traits à faire correspondre point par point. Un premier temps mesure, warp() travaille pour tous, un second finit"""
-
-    def __init__(self, a, b, st, back):
-        self.a, self.b = a, b = ready(a, b)
-        self.loop, self.back, self.pre = a["loop"], back, None
-        if self.loop:                                   # une boucle s'ouvre à son point de départ commun
-            ref, near = along(a, spots(a, 96))[:, :2], (np.arange(-4, 5) / 96 + st) % 1
-            err = [((ref - ref.mean(0) - (q - q.mean(0))) ** 2).sum() for q in (along(b, spots(b, 96, s, back))[:, :2] for s in near)]
-            st = float(near[int(np.argmin(err))])
-        self.st = st
-        run = lambda q: np.concatenate([[0], np.cumsum(np.maximum(np.linalg.norm(np.diff(ring(q), axis=0), axis=1), 1e-9))])
-        self.da, self.db = run(a), run(b)
-        self.flat = len(self.da) < 2 or len(self.db) < 2
-        if self.flat:
-            return
-        self.la, self.lb = self.da / self.da[-1], self.db / self.db[-1]
-        at = lambda q, l, g: np.column_stack([np.interp(g, l, ring(q)[:, k]) for k in (0, 1)])
-        pa, pb = at(a, self.la, GRID), at(b, self.lb, self.to_b(GRID))
-        if self.loop:
-            pb[-1] = pb[0]
-        if min(np.ptp(pa, axis=0).max(), np.ptp(pb, axis=0).max()) > 1e-6 and max(abs(bends(pa)).max(), abs(bends(pb)).max()) > .25:
-            self.pre = pa, pb
-
-    def to_b(self, s):
-        """Part le long de b, dans le sens de a"""
-        return ((1 - s if self.back else s) + self.st) % 1 if self.loop else 1 - s if self.back else s
-
-    def finish(self, way=None):
-        """→ indices (à virgule) qui se correspondent, dans a et dans b"""
-        a, b, loop, st, back = self.a, self.b, self.loop, self.st, self.back
-        if self.flat:
-            n = max(len(self.da), len(self.db))
-            return np.linspace(0, len(self.da) - 1, n), np.linspace(0, len(self.db) - 1, n)
-        s, fa, fb = way or (np.linspace(0, 1, 2),) * 3
-        # où passer : régulièrement, plus les vrais angles de chaque dessin, pour qu'aucun coin ne soit rogné
-        n = max(len(a["xy"]), len(b["xy"]), 2)
-
-        def corners(q, l, own):
-            P = ring(q)[:, :2]
-            k = np.flatnonzero(abs(bends(P)) > .35) if len(P) > 12 else np.arange(len(P))
-            g = l[k]
-            if q is b:
-                g = (g - st) % 1 if loop else g
-                g = 1 - g if back else g
-            return np.interp(g, own, s)
-        want = np.concatenate([np.linspace(0, 1, n) if n > 12 else [0, 1], corners(a, self.la, fa), corners(b, self.lb, fb)])
-        want = np.sort(want % (1 + 1e-9))
-        want = want[np.concatenate([[True], np.diff(want) > 1e-4])]
-        if want[-1] < 1:
-            want = np.append(want, 1.0) if 1 - want[-1] > 1e-4 else np.append(want[:-1], 1.0)
-        ia = np.interp(np.interp(want, s, fa), self.la, np.arange(len(self.la)))
-        ib = np.interp(self.to_b(np.interp(want, s, fb)), self.lb, np.arange(len(self.lb)))
-        if loop:                                        # le dernier point est le premier
-            ia[-1], ib[-1] = ia[0], ib[0]
-            if a["cyc"]:
-                ia, ib = ia[:-1], ib[:-1]
-        return ia, ib
 
 
 # ---------------------------------------------------------------- le mouvement
@@ -256,6 +129,7 @@ class Part:
         self.rank, self.cp, self.cq = rank, self.P.mean(0), self.Q.mean(0)
         self.ang, self.k = turn(self.P - self.cp, self.Q - self.cq)
         self.joints, self.bend = [], Bend(self.P, self.Q, self.a["loop"])
+        self.bow = bow.of(self.a, self.cq - self.cp, np.linalg.norm(np.ptp(self.P, axis=0)))
 
     def join(self, G):
         """Accorde la rotation du trait à celle de l'ensemble"""
@@ -273,9 +147,12 @@ class Part:
     def centre(self, t, arc):
         a, b, th, k = self.G
         way = lambda t: a + (b - a) * t + spin((self.cp - a)[None], th * t, k ** t)[0]
-        c = way(t) + (self.cq - way(1.0)) * t
+        return way(t) + (self.cq - way(1.0)) * t + self.push(t, arc)
+
+    def push(self, t, arc):
+        """Ce que la trajectoire ajoute à la ligne droite"""
         d = self.cq - self.cp
-        return c + np.array([-d[1], d[0], 0]) * arc * 4 * t * (1 - t)
+        return np.array([-d[1], d[0], 0]) * arc * 4 * t * (1 - t) if self.bow is None else bow.push(self.bow, t)
 
     def at(self, t, arc):
         p, q = self.P - self.cp, self.Q - self.cq
@@ -315,14 +192,24 @@ def joints(L):
                     break
 
 
+def swerve(L, t, arc):
+    """De combien chacun quitte la ligne droite, dès qu'une trajectoire est réglée à la main : un trait réglé s'écarte de celui qui le menait, les autres suivent"""
+    out = {}
+    for q in L if any(q.bow is not None for q in L) else ():
+        lead = [out[id(r)] for _e, r, _u, _v in q.joints] if q.bow is None else ()
+        out[id(q)] = sum(lead) / len(lead) if lead else q.push(t, arc)
+    return out
+
+
 def frame(L, t, arc, flow=None):
     """Les traits à l'instant t, encore accrochés les uns aux autres"""
     X = {id(q): q.at(flow.pace(t), arc) + flow.shift(q, t) if flow else q.at(t, arc) for q in L}
+    away = swerve(L, flow.pace(t) if flow else t, arc)
     for q in L:
         x, pull = X[id(q)], {}
         for end, r, u, v in q.joints:
             y = X[id(r)]
-            gap = (q.P[end] - r.P[u]) * (1 - t) + (q.Q[end] - r.Q[v]) * t
+            gap = (q.P[end] - r.P[u]) * (1 - t) + (q.Q[end] - r.Q[v]) * t + (away[id(q)] - away[id(r)] if q.bow is not None else 0)
             w = min(max(u * (1 - t) + v * t, 0), len(y) - 1)                                # une courbe qui dépasse ne sort pas du trait
             i = int(w)
             pull[end] = y[i] + (y[min(i + 1, len(y) - 1)] - y[i]) * (w - i) + gap - x[end]
@@ -453,37 +340,6 @@ def write(dr, L):
         v = np.concatenate(cols)
         attrs.append((name, kind, domain, (np.ones_like(v) if name == "curve_type" else v).astype(typ).ravel()))
     unpack(dr, {"sizes": [len(q["xy"]) for q in L], "attrs": attrs})
-
-
-def bezier_ease(c):
-    """Courbe de vitesse à quatre nombres (x1, y1, x2, y2), comme en CSS ou dans Kease"""
-    x1, y1, x2, y2 = c
-    s = np.linspace(0, 1, 400)
-    x, y = (3 * (1 - s) ** 2 * s * p + 3 * (1 - s) * s * s * q + s ** 3 for p, q in ((x1, x2), (y1, y2)))
-    return lambda t: float(np.interp(t, x, y))
-
-
-def points_ease(P):
-    """Courbe à plusieurs points, comme Kease sait les faire : (x, y, poignée gauche, poignée droite, interpolation), de 0 à 1.
-    Elle peut dépasser l'arrivée, rebondir ou tenir"""
-    X, Y = [], []
-    s = np.linspace(0, 1, 120)
-    for a, b in zip(P, P[1:]):
-        if a[6] == "CONSTANT":
-            X += [a[0], b[0] - 1e-6]
-            Y += [a[1], a[1]]
-        elif a[6] == "LINEAR":
-            X += [a[0], b[0]]
-            Y += [a[1], b[1]]
-        else:
-            d, (hx, hy), (gx, gy) = b[0] - a[0], (a[4] - a[0], a[5] - a[1]), (b[2] - b[0], b[3] - b[1])
-            u, v = (min(1.0, d / max(abs(h), 1e-9)) for h in (hx, gx))      # comme Blender : une poignée ne dépasse pas l'autre clé
-            c = np.array([a[:2], (a[0] + hx * u, a[1] + hy * u), (b[0] + gx * v, b[1] + gy * v), b[:2]], float)
-            q = ((1 - s) ** 3)[:, None] * c[0] + (3 * (1 - s) ** 2 * s)[:, None] * c[1] + (3 * (1 - s) * s * s)[:, None] * c[2] + (s ** 3)[:, None] * c[3]
-            X += list(np.maximum.accumulate(q[:, 0]))
-            Y += list(q[:, 1])
-    X, Y = np.array(X), np.array(Y)
-    return lambda t: float(np.interp(t, X, Y))
 
 
 def plan(A, B):

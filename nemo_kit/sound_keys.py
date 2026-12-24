@@ -3,8 +3,8 @@ En plus des canaux d'After : graves, médiums et aigus séparés, pour qu'une fo
 import os
 import bpy
 from bpy.props import BoolProperty, FloatProperty
-from . import fx, sound
-from .units import T, in_comp
+from . import fx, fx_pile, sound
+from .reperes import T, in_comp
 
 NAME, SLIDERS = "Amplitude audio", ("Canal gauche", "Canal droit", "Deux canaux", "Graves", "Médiums", "Aigus")
 BANDS = ((20, 160), (160, 2500), (2500, 16000))
@@ -67,8 +67,8 @@ def convert(context, L, fall, stretch):
     n.name = NAME
     for k, name in enumerate(SLIDERS):
         i = fx.add(context, n, "slider")
-        fx.rename(n, i, name)
-        dense(n, fx.path(i, "curseur"), None, F, total[:, k])
+        fx_pile.rename(n, i, name)
+        dense(n, fx_pile.path(i, "curseur"), None, F, total[:, k])
     n.update_tag()
     return n, keep
 
@@ -109,7 +109,7 @@ class AK_OT_sound_react(bpy.types.Operator):
         return bool(T()) and in_comp(context.scene)
 
     def execute(self, context):
-        from . import exprs
+        from . import expr_commandes
         s = context.scene
         L = [o for o in T().picked_layers(context) if not o.get("ak_son") and not o.name.startswith(NAME)]
         if not L:
@@ -123,7 +123,7 @@ class AK_OT_sound_react(bpy.types.Operator):
                 self.report({"INFO"}, "Importer d'abord un son dans la compo")
                 return {"CANCELLED"}
         for o in L:
-            exprs.put(o, "scale", f's = 1 + thisComp.layer("{n.name}").effect("{self.band}")("Curseur")/100*{self.amount / 100:g};\nvalue.length > 2 ? [value[0]*s, value[1]*s, value[2]] : [value[0]*s, value[1]*s]')
+            expr_commandes.put(o, "scale", f's = 1 + thisComp.layer("{n.name}").effect("{self.band}")("Curseur")/100*{self.amount / 100:g};\nvalue.length > 2 ? [value[0]*s, value[1]*s, value[2]] : [value[0]*s, value[1]*s]')
         T().pick(context, L)
         return {"FINISHED"}
 

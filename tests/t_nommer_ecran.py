@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from types import SimpleNamespace as NS
-from bl_ext.user_default.nemo_kit import exprs, expr_saisie, folders, langue, mouse, nom_saisie as X, precomp, tl_places
+from bl_ext.user_default.nemo_kit import expr_commandes, expr_saisie, exprs, folders, langue, mouse, nom_saisie as X, precomp, tl_places
 Q = []; pas = lambda *F: Q.extend(F); D = "DOPESHEET_EDITOR"; deux = (rien,) * 2; trois = (rien,) * 4
 PRESSE = [""]; expr_saisie.clip_get = lambda: PRESSE[0]; expr_saisie.clip_set = lambda s: PRESSE.__setitem__(0, s)      # le presse-papiers du Mac n'est jamais touché
 def B(ou=D): r = G(ou, "WINDOW"); return r.x + r.width // 2, r.y + r.height // 2
@@ -38,7 +38,7 @@ def cree():
         for k, n in (("RECT", "Carré"), ("ELLIPSE", "Rond"), ("TEXT", "")):
             bpy.ops.nemo_kit.add_layer(kind=k); o = bpy.context.object; o.scale = (.3, .3, 1)
             if n: o.name = n
-        exprs.put(O("Rond"), "location", f'thisComp.layer("{O("Carré").name}").position'); T.pick(bpy.context, [O("Carré")]); bpy.ops.ed.undo_push(message="pose")
+        expr_commandes.put(O("Rond"), "location", f'thisComp.layer("{O("Carré").name}").position'); T.pick(bpy.context, [O("Carré")]); bpy.ops.ed.undo_push(message="pose")
     R["n"] = len(S().objects); R["f"] = S().frame_current; R["t"] = langue.EN and "Text" or "Texte"
 E_ = lambda: exprs.rec(O("Rond"), "location")["t"]
 pas(esc, esc, cree, *trois)

@@ -1,30 +1,11 @@
 """Créer et ranger des calques. L'ordre de la timeline AE pilote l'empilement à l'image."""
 import bpy
-from bpy.props import EnumProperty
+from bpy.props import EnumProperty, FloatVectorProperty
 from mathutils import Vector
-from . import anchor, multiparent, units
+from . import ancre, cadres, parents_commandes, parents_lus, reperes
+from .aplats import color_source, flat_material
 from .comp import size_units
-
-STEP = 0.01     # écart de profondeur entre deux calques
-
-
-def flat_material(name, color=(1, 1, 1)):
-    """Couleur plate, insensible à la lumière. Principled pour que l'opacité (T) s'y branche."""
-    m = bpy.data.materials.new(name)
-    nt = m.node_tree
-    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = (0, 0, 0, 1)
-    b.inputs["Roughness"].default_value = 1.0
-    b.inputs["Specular IOR Level"].default_value = 0.0
-    c = nt.nodes.new("ShaderNodeRGB")
-    c.name = c.label = "Couleur"
-    c.location = (b.location.x - 300, b.location.y + 200)
-    c.outputs[0].default_value = (*color, 1)
-    nt.links.new(c.outputs[0], b.inputs["Emission Color"])
-    b.inputs["Emission Strength"].default_value = 1.0
-    m.surface_render_method = "BLENDED"
-    m.diffuse_color = (*color, 1)
-    return m
+from .empile import add_layer, sync_stack
 
 
 def make_gradient(m, a, b):
@@ -41,86 +22,13 @@ def make_gradient(m, a, b):
     nt.links.new(ramp.outputs[0], p.inputs["Emission Color"])
 
 
-def color_source(o):
-    """Le nœud qui donne sa couleur au calque : couleur unie, dégradé, image… ou None"""
-    for s in o.material_slots:
-        if s.material and s.material.node_tree:
-            b = next((n for n in s.material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-            if b and b.inputs["Emission Color"].is_linked:
-                from .fx_color import base
-                s = base(b.inputs["Emission Color"].links[0].from_socket)
-                return s.node if s else None
-    return None
-
-
-def flat_color(o, default=(0.8, 0.8, 0.8)):
-    n = color_source(o)
-    return tuple(n.outputs[0].default_value)[:3] if n and n.type == "RGB" else default
-
-
-def stacked(scene):
-    from .folders import ordered
-    return [o for o in ordered(scene) if o.get("ak_calque") and not o.get("ak_3d")]
-
-
-def add_layer(context, o, material=None):
-    """Ajoute l'objet au-dessus de la pile, sélectionné, au centre de la compo (ou au curseur dans une scène 3D)."""
-    context.collection.objects.link(o)
-    if material:
-        o.data.materials.append(material)
-    if o.type != "EMPTY":
-        o["ak_calque"] = True
-    if not context.scene.get("ak_compo"):       # dans une scène 3D : au curseur, face à la caméra
-        o["ak_3d"] = True
-        o.location = context.scene.cursor.location
-        if context.scene.camera:
-            o.rotation_euler = context.scene.camera.matrix_world.to_euler()
-    if hasattr(o, "ak_ordre"):
-        others = [x.ak_ordre for x in context.scene.objects if x != o]
-        o.ak_ordre = min(others, default=1) - 1
-    tl = units.T()
-    if tl and material:
-        tl.prepare_opacity(o)
-    for x in context.selected_objects:
-        x.select_set(False)
-    o.select_set(True)
-    context.view_layer.objects.active = o
-    sync_stack(context.scene)
-    return o
-
-
-def sync_stack(scene):
-    """Le calque 1 devant. Passe par delta_location : la position animable reste intacte."""
-    from . import index
-    if index.used(scene):                               # un calque change de rang en cours de route
-        index.sync(scene)
-        return
-    objs = stacked(scene)
-    if not objs or not hasattr(objs[0], "ak_ordre"):
-        return
-    n = len(objs)
-    rank = {o: (n - i) * STEP for i, o in enumerate(objs)}
-    for o in objs:
-        z = index.lift(o, rank.get)
-        if abs(o.delta_location.z - z) > STEP * 0.1:
-            o.delta_location.z = z
-    # l'ombre et les copies d'un dossier : juste derrière son calque le plus bas
-    for c in scene.collection.children_recursive:
-        k = c.get("ak_ctl")
-        b = k.get("ak_fond") if k else None
-        if b:
-            z = min((rank[o] for o in c.all_objects if o in rank), default=STEP) - STEP / 2
-            if abs(b.delta_location.z - z) > STEP * .1:
-                b.delta_location.z = z
-
-
 def _tick():
     try:
         if not bpy.app.is_job_running("RENDER"):
-            from . import mattes, precomp, sound
+            from . import dossier_ouvert, mattes, precomp, sound
             for w in bpy.context.window_manager.windows:
-                if w.scene.get("ak_compo") and not units.gesture() and bpy.context.mode == "OBJECT" and precomp.adopt(w.scene) | precomp.settle(w.scene) | mattes.settle(w.scene):
-                    units.T().refresh_visibility(w.scene)
+                if w.scene.get("ak_compo") and not reperes.gesture() and bpy.context.mode == "OBJECT" and dossier_ouvert.adopt(w.scene) | precomp.settle(w.scene) | mattes.settle(w.scene):
+                    reperes.T().refresh_visibility(w.scene)
                 sync_stack(w.scene)
                 if w.scene.get("ak_compo"):
                     sound.settle(w.scene)
@@ -179,7 +87,7 @@ class AK_OT_group(bpy.types.Operator):
         null = bpy.data.objects.new(coll.name + " – contrôle", None)
         null.empty_display_type, null.empty_display_size = "CUBE", 0.5
         coll.objects.link(null)
-        c = sum((anchor.world(o) for o in objs), Vector()) / len(objs)
+        c = sum((ancre.world(o) for o in objs), Vector()) / len(objs)
         null.location = (c.x, c.y, 0)
         if hasattr(null, "ak_ordre"):
             null.ak_ordre = min(o.ak_ordre for o in objs) - 1
@@ -188,11 +96,11 @@ class AK_OT_group(bpy.types.Operator):
             for old in list(o.users_collection):
                 old.objects.unlink(o)
             coll.objects.link(o)
-            if multiparent.on(o):           # il garde ses parents
-                multiparent.add(o, null) if not any(p in objs for p in multiparent.ups(o)) else None
+            if parents_lus.on(o):           # il garde ses parents
+                parents_commandes.add(o, null) if not any(p in objs for p in parents_lus.ups(o)) else None
             elif o.parent not in objs:      # une hiérarchie interne reste telle quelle
                 if o.parent:
-                    m = anchor.mat(o)
+                    m = ancre.mat(o)
                     o.parent = null
                     o.matrix_parent_inverse = null.matrix_world.inverted()
                     context.view_layer.update()
@@ -221,22 +129,22 @@ class AK_OT_arrange(bpy.types.Operator):
 
     def execute(self, context):
         if self.action == "ANCHOR":
-            from . import precomp
-            dirs = [o for o in context.selected_objects if precomp.is_ctl(o)]
+            from . import dossier, precomp
+            dirs = [o for o in context.selected_objects if dossier.is_ctl(o)]
             for k in dirs:
                 precomp.center(k)
             rest = [o for o in context.selected_objects if o not in dirs]
-            from . import pivot_place
+            from . import anchor, pivot_place
             for o in rest:
                 if pivot_place.able(o):
-                    pivot_place.move(o, pivot_place.spot(o, "MC"))
+                    anchor.move(o, pivot_place.spot(o, "MC"))
             return {"FINISHED"}
         w, h = size_units(context.scene)
         for o in context.selected_objects:
             if o.type == "CAMERA":
                 continue
             if self.action in {"FIT", "FITW", "FITH"} and (o.type != "EMPTY" or "ak_ctl" in o):
-                xs, ys = zip(*((c[0], c[1]) for c in units.box(o)))
+                xs, ys = zip(*((c[0], c[1]) for c in cadres.box(o)))
                 bw, bh = max(xs) - min(xs), max(ys) - min(ys)
                 if bw > 1e-6 and bh > 1e-6:
                     k = {"FIT": max(w / bw, h / bh), "FITW": w / bw, "FITH": h / bh}[self.action]

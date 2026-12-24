@@ -3,7 +3,7 @@ import math
 import bpy
 from bpy.props import BoolProperty
 from . import cage, graph, traj
-from .units import T, fr
+from .reperes import T, fr
 
 ATTR = ("co", "handle_left", "handle_right")
 REST = ("handle_left_type", "handle_right_type", "interpolation", "easing", "back", "amplitude", "period", "select_control_point", "select_left_handle", "select_right_handle", "type")
@@ -620,7 +620,7 @@ class AK_OT_graph_native(bpy.types.Operator):
 
 def toggle(self, context):
     """Maj+F3 et bouton de la timeline : nos courbes dans une compo, l'éditeur de Blender ailleurs"""
-    from .units import in_comp
+    from .reperes import in_comp
     sc, a = context.scene, context.area
     if a is None or a.type == "GRAPH_EDITOR" or not in_comp(sc) or not T().is_open(context):
         return T().native_graph(self, context)

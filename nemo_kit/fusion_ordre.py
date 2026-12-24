@@ -1,7 +1,9 @@
 """Les modes de fusion d'After : qui est fondu, et dans quel ordre. La vue et le rendu lisent la même pile ; le principe est dit dans fusion.py"""
 import bpy
-from . import folders, index
-from .fx import stack as effects
+from . import dossiers_lus as folders, index
+from .fx_pile import stack as effects
+from .film_marques import FILM, SHEET, shots
+from .reperes import SHOT
 
 KEY, SCREEN, NAME, TEMP, VIEW, ASIDE, TURN, PACKED = "ak_fusion", "ak_ecran", "Nemo Kit – fusion", "Nemo Kit – tranche ", "ak_vue", "ak_effets", "ak_tour", "ak_montage"
 E, UNDER, FAR = .0045, .0065, 1e4                       # demi-épaisseur d'un calque dans la pile (pas de .01) ; l'ombre d'un dossier est à .005 sous lui
@@ -31,6 +33,8 @@ def fades(k):
 
 def kinds(o):
     """Les effets à passer sur l'image : tous ceux d'un calque d'effets, ceux d'un bloc qui mélangent les pixels voisins"""
+    if FILM in o:
+        return [s for s in effects(o) if s[2] and s[1] in GROUPED | {"shadow", "glow"}]
     return [s for s in effects(o) if s[2] and ("ak_adjust" in o or LIVE and (s[1] in GROUPED or not s[1]))]
 
 
@@ -44,7 +48,8 @@ def blocks(scene):
             L = [x, *up] if x else up
             if k and (kinds(k) or any(map(fades, L))):
                 out.append(k)
-            walk(q, [] if k else L)
+            if x is None or FILM not in x:              # une compo filmée se compose chez elle
+                walk(q, [] if k else L)
     walk(scene.collection, [])
     return out
 
@@ -58,14 +63,16 @@ def cuts(scene):
     def walk(nodes, inside):
         nonlocal above
         for n in nodes:
-            if n[0] == "COLL":
+            if n[0] == "COLL" and FILM in (n[1].get("ak_ctl") or ()):
+                above = True
+            elif n[0] == "COLL":
                 walk(n[2], True)
             elif "ak_adjust" in n[1]:
                 if (inside or above) and any(s[2] for s in effects(n[1])):
                     out.append(n[1])
             elif n[1].type not in MUTE and (n[1].type != "EMPTY" or n[1].instance_type == "COLLECTION"):
                 above = True
-    walk(folders.tree(scene), False)
+    walk(folders.tree(scene), SHOT in scene)            # une compo filmée n'a plus son compositeur : tous passent par ici
     return out
 
 
@@ -77,21 +84,36 @@ def special(x):
     return None
 
 
+_eye = [None]                                           # pendant le montage d'une compo filmée : ses positions, que Blender ne recopie pas dans le projet
+
+
 def world(o):
     """Où est le calque. Masqué, Blender ne recalcule pas sa matrice : un calque qui commence plus tard garderait la hauteur qu'il avait en se masquant"""
     if not o.hide_viewport or o.constraints or o.parent_type != "OBJECT":
-        return o.matrix_world
+        return o.evaluated_get(_eye[0]).matrix_world if _eye[0] else o.matrix_world
     return world(o.parent) @ o.matrix_parent_inverse @ o.matrix_basis if o.parent else o.matrix_basis
+
+
+def level(o):
+    """Sa hauteur dans la pile. Un bloc penché reste une seule image : ses calques gardent leur rang au-dessus de lui, au lieu de passer derrière ceux d'à côté"""
+    m, k, q = world(o), None, o.parent
+    while q is not None:
+        k, q = q if q.get(BLOC) else k, q.parent
+    b = world(k) if k is not None else m
+    if k is None or abs(b[2][0]) + abs(b[2][1]) < 1e-5:
+        return m.translation.z
+    return b.translation.z + (b.inverted_safe() @ m).translation.z
 
 
 def drawn(scene, on):
     """Objets qui se dessinent"""
-    return [o for o in scene.objects if o is not None and o.type not in MUTE and SCREEN not in o and "ak_adjust" not in o and on(o)]
+    away = shots(scene)                                 # le contenu d'une compo filmée : c'est sa feuille qui se dessine
+    return [o for o in scene.objects if o is not None and o not in away and o.type not in MUTE and SCREEN not in o and "ak_adjust" not in o and on(o)]
 
 
 def program(scene, objs, way=1, open_top=False):
     """La pile, du bas vers le haut ; open_top : une dernière tranche, même vide, pour un calque ajouté plus tard au-dessus de tout : (bas, haut, mode ou None). "(" ouvre un dossier composé d'un bloc, (")", mode) le referme, après ("dim", contrôles) s'il a une opacité à lui. ("fx", calque, sur le fond aussi) : ses effets, sur ce qui est dessous"""
-    z = {o: world(o).translation.z * way for o in objs}
+    z = {o: level(o) * way for o in objs}
     every, fx = sorted(z.values()), cuts(scene)
 
     def walk(nodes, up=()):                             # up : les dossiers ordinaires autour, dont le prochain bloc prend l'opacité
@@ -106,7 +128,8 @@ def program(scene, objs, way=1, open_top=False):
             elif n[0] == "COLL":
                 m, k, x = special(n[1]), solid(n[1]), n[1].get("ak_ctl")
                 L = (x, *up) if x else up
-                kids, own = walk(n[2], () if k else L)
+                p = x.get(SHEET) if x and FILM in x else None
+                kids, own = ([], []) if x and FILM in x and p not in z else ([(z[p] - E, z[p] + E, ("film", x), None, None)], [z[p]]) if p in z else walk(n[2], () if k else L)
                 k = (k, tuple(filter(fades, L))) if k and (kinds(k) or any(map(fades, L))) else None
                 box = m or k or any(q[2] in fx for q in kids if not q[3]) or solid(n[1]) and kids         # un calque d'effets n'agit que dans son dossier ; les modes d'un bloc restent chez lui
                 out += [(min(own) - UNDER, max(own) + E, m, kids, k)] if box and own else [] if box else kids

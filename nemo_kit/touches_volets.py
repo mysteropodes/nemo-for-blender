@@ -3,7 +3,7 @@ After suit le dernier volet cliqué, Blender celui que la souris survole : sans 
 import json
 import bpy
 from bpy.props import BoolProperty, StringProperty
-from . import touches_after, touches_base, units
+from . import reperes, touches_after, touches_base, units
 from .machine import CMD
 from .units import in_comp
 
@@ -26,7 +26,7 @@ class AK_OT_from_pane(bpy.types.Operator):
     tl: BoolProperty()
 
     def invoke(self, context, event):
-        vue = units.voisine(context, "VIEW_3D")         # la compo est peut-être dans une autre fenêtre
+        vue = reperes.voisine(context, "VIEW_3D")         # la compo est peut-être dans une autre fenêtre
         if vue is None or not here(context):
             return {"PASS_THROUGH"}
         if not self.op:                                 # touche de Blender sans objet ici

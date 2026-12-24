@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 src = open(os.environ["AK_TESTS"] + "/t_precomp_lot.py").read().split("def place()")[0]
 exec(src)
-from bl_ext.user_default.nemo_kit import sound, press, curves, footage, remap, fx, layers, mattes, folders, precomp
+from bl_ext.user_default.nemo_kit import sound, press, curves, footage, remap, fx, layers, aplats, mattes, folders, precomp
 M = os.environ["S"] + "/snd/"
 C = bpy.context
 def bande(o): return sc.sequence_editor.strips_all.get(o["ak_sid"])
@@ -25,7 +25,7 @@ def niveau():
 def video():
     compo(); sc.frame_set(3); o = footage.add_image(C, M + "clip.mp4"); tri(); x = bande(o); ok("une video vient avec son son", x and round(x.content_start) == 3, x and x.content_start)
     T.move_span(o, 4, True); sound.settle(sc); ok("son et video ensemble", o["ak_start"] == 7 and round(x.content_start) == 7, (o["ak_start"], x.content_start)); w = o.dimensions.x; o.scale = (2, 2, 2); fx.add(C, o, "invert")
-    r = footage.swap(o, M + "rouge.png", sc); tri(); n = layers.color_source(o) if False else None; from bl_ext.user_default.nemo_kit.blending import image_node
+    r = footage.swap(o, M + "rouge.png", sc); tri(); n = aplats.color_source(o) if False else None; from bl_ext.user_default.nemo_kit.blending import image_node
     ok("video remplacee par une image", not r and image_node(o).image.name.startswith("rouge") and tuple(round(v, 2) for v in o.scale) == (2, 2, 2) and "ak_son" not in o and [s[1] for s in fx.stack(o)] == ["invert"], (r, image_node(o).image.name, tuple(o.scale))); b = [max(v.co[i] for v in o.data.vertices) * 2 * 100 for i in (0, 1)]; ok("aux dimensions du nouveau media", abs(b[0] - 200) < 1 and abs(b[1] - 400) < 1, b)
     r = footage.swap(o, M + "clip.mp4", sc); tri(); ok("puis par une video", not r and "ak_son" in o and image_node(o).image.source == "MOVIE" and len(sc.sequence_editor.strips_all) == 1, r); a = lay("RECT", "A"); ok("refus poli", bool(footage.swap(a, M + "rouge.png", sc)))
 def presse():

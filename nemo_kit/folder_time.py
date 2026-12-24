@@ -4,10 +4,11 @@ un pilote passe toujours avant les clés, donc le rendu est juste partout. Coupe
 Quand le dossier est ouvert seul, il montre son propre temps, sans pilotes : on y travaille comme d'habitude."""
 import time
 import bpy
-from . import precomp_opacite
+from . import dossier, temps_lecture
+from .comp_lu import IPS, comp_of
+from .reperes import T, gesture, in_comp
 from .temps_contenu import _apart, _drawing, _film, _frame, _mats, _moves, _nodes, _shade, _trees
 from .temps_lecture import CASE, FLAG, KEY, NOW, PATH, WAS, ZERO, _driver, _var, image, on_, rate, sources
-from .units import T, gesture, in_comp
 
 _busy, _cost = [False], [0.0]
 
@@ -107,7 +108,6 @@ def off(k, scene):
     """Coupe le remappage : le contenu n'a jamais changé, la durée du dossier redevient celle d'avant"""
     from .courbes import _drop
     if "ak_cp" in k:                                    # une compo posée reprend sa vitesse normale, depuis sa première clé
-        from .comp_cadre import start
         fc = T().curves_for(k, PATH)
         start(scene, k, round(fc[0].keyframe_points[0].co.x) if fc and len(fc[0].keyframe_points) else k.ak_entree)
         T().show(k, set(T().shown(k)) - {PATH})
@@ -182,7 +182,7 @@ held = [False]                                          # des compos posées s'a
 
 def flag(scene):
     """La compo a-t-elle un dossier à son propre temps ? Il a pu être collé depuis une autre"""
-    if FLAG not in scene and any(KEY in o and precomp_opacite.KEY in o for o in scene.objects):
+    if FLAG not in scene and any(KEY in o and dossier.KEY in o for o in scene.objects):
         scene[FLAG] = 1
     return FLAG in scene
 
@@ -228,6 +228,15 @@ def _before(*_a):
 @bpy.app.handlers.persistent
 def _loaded(*_a):
     _late.clear()
+
+
+def start(scene, k, f):
+    """Le temps ordinaire d'une compo posée à l'image f : sa première image, puis à vitesse normale"""
+    s = comp_of(k)
+    ips = s.render.fps / s.render.fps_base
+    n = max(1, round((s.frame_end + 1 - s.frame_start) / ips * temps_lecture.rate(scene)))
+    k[IPS] = ips
+    natural(k, scene, s.frame_start, f, f + n - 1)
 
 
 HOOKS = (("depsgraph_update_post", _watch), ("render_init", _before), ("save_pre", _before), ("load_post", _loaded))

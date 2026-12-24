@@ -16,7 +16,7 @@ MOST, RATE, WIDE = 6_000_000, 24000, 2048               # échantillons gardés,
 
 def given(o, i):
     """Le calque de son choisi"""
-    from .fx import prop
+    from .fx_pile import prop
     x = o.get(prop(i, "carte"))
     return x if isinstance(x, bpy.types.Object) and x.get("ak_son") and os.path.exists(bpy.path.abspath(x["ak_son"])) else None
 
@@ -133,7 +133,7 @@ def drawing(kind, src, road, look, side):
 
 
 def recipe(o, i, kind, name, _letters):
-    from .fx import prop
+    from .fx_pile import prop
     pick = lambda k: int(o.get(prop(i, k), 0))
     x, src = given(o, i), None
     if x is not None:
@@ -180,20 +180,3 @@ def clock(o, m, sid, name, i, scene):
     else:
         var("z", x, '["ak_start"]')
         d.expression = "(frame-z)*b/f"
-
-
-def pick(o, i):
-    """À la pose : le seul son de la compo est pris tout de suite"""
-    from .fx import prop
-    s = next(iter(o.users_scene), None)
-    L = [x for x in s.objects if x.get("ak_son") and x != o] if s else []
-    if len(L) == 1:
-        o[prop(i, "carte")] = L[0]
-
-
-def refresh(x):
-    """Le son de ce calque a changé de fichier, ou de temps"""
-    from . import fx
-    for o in bpy.data.objects:
-        if any(k in KINDS and o.get(fx.prop(i, "carte")) == x for i, k, _on in fx.stack(o)):
-            fx.rebuild(o)

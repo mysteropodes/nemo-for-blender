@@ -6,9 +6,9 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, PointerProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import anim2d, fill2d, inbetween, pairing, paint, tint
+from . import accord, anim2d, fill2d, inbetween, paint, pairing, tint, traits_compares
 from .comp import PX
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 SEED, COL2, D0, D1, SHUT = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture"
 KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT"}
@@ -174,8 +174,8 @@ def follow(A, B, at):
         return at
     far, go = [], []
     for i, (j, st, back) in P.items():
-        a, b = inbetween.ready(A[i], B[j])
-        p, q = (pairing.along(z, pairing.spots(z, 32, *k))[:, :2] for z, k in ((a, ()), (b, (st, back))))
+        a, b = accord.ready(A[i], B[j])
+        p, q = (traits_compares.along(z, traits_compares.spots(z, 32, *k))[:, :2] for z, k in ((a, ()), (b, (st, back))))
         far.append(np.linalg.norm(p - at, axis=1))
         go.append(q - p)
     if not far:

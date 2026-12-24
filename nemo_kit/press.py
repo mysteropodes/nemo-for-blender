@@ -1,9 +1,9 @@
 """Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre. Avec des images clés choisies, ce sont elles qu'on copie ; avec un effet ou une propriété, voir fx_clip.py."""
 import bpy
 from bpy.props import EnumProperty
-from . import anchor, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp, precomp_opacite
+from . import anchor, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp
 from .comp_copie import loose
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 NAME = "AK_presse"
 _held = {"what": "", "names": [], "scene": "", "of": {}, "lost": []}
@@ -12,13 +12,13 @@ _held = {"what": "", "names": [], "scene": "", "of": {}, "lost": []}
 def nodes_of(tops):
     """L'arbre de calques qui ne sont dans aucune compo"""
     def order(x):
-        L = [x] if isinstance(x, bpy.types.Object) else [o for o in x.all_objects if not precomp.inner(o)]
+        L = [x] if isinstance(x, bpy.types.Object) else [o for o in x.all_objects if not dossier.inner(o)]
         return min((o.ak_ordre for o in L), default=0)
 
     def one(x):
         if isinstance(x, bpy.types.Object):
             return ["OBJ", x]
-        return ["COLL", x, [one(y) for y in sorted([*x.children, *(o for o in x.objects if not precomp.inner(o))], key=order)]]
+        return ["COLL", x, [one(y) for y in sorted([*x.children, *(o for o in x.objects if not dossier.inner(o))], key=order)]]
     return [one(x) for x in tops]
 
 
@@ -35,10 +35,10 @@ def empty():
 def picked(context):
     """Calques et dossiers choisis, chacun avec son contenu"""
     scene = context.scene
-    nodes = folders.tree(scene)
-    L, up = precomp.items([o for o in T().picked_layers(context) if precomp_opacite.LOW not in o], scene), folders.parents(nodes)
+    nodes = dossiers_lus.tree(scene)
+    L, up = dossier.items([o for o in T().picked_layers(context) if dossier.LOW not in o], scene), dossiers_lus.parents(nodes)
     L = [x for x in L if not any(a in L for a in folders_ops._ups(x, up))]
-    return [["COLL", x, folders.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x] for x in L]
+    return [["COLL", x, dossiers_lus.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x] for x in L]
 
 
 def copy(context, link=False):
@@ -54,25 +54,25 @@ def copy(context, link=False):
 
 
 def paste(context, at_head=False):
-    from .layers import sync_stack
+    from .empile import sync_stack
     scene, t = context.scene, T()
     tops = [x for n, coll in _held["names"] for x in [(bpy.data.collections if coll else bpy.data.objects).get(n)] if x]
     if not tops:
         return 0
     anchor = next((n[1] for n in picked(context)), None)
-    home = folders.parents(folders.tree(scene)).get(anchor) if anchor else precomp.inside(scene)
+    home = dossiers_lus.parents(dossiers_lus.tree(scene)).get(anchor) if anchor else dossier.inside(scene)
     made, twin = precomp.clone(nodes_of(tops), home or scene.collection)
     context.view_layer.update()
     loose(scene, twin)
     if _held["of"]:                                     # « Copier avec les liens de propriété »
         fx_clip.held.update(scene=_held["scene"], link=True)
         _held["lost"] = fx_clip.follow_layers(context, [(b, _held["of"][a.name]) for a, b in twin.items() if isinstance(b, bpy.types.Object) and a.name in _held["of"]])
-    line = folders.branch(folders.tree(scene), home)
+    line = dossiers_lus.branch(dossiers_lus.tree(scene), home)
     first = anchor or next((n[1] for n in line if n[1] not in made), None)
     folders.put(scene, made, home, first)
     precomp.redo(scene, twin)
     sync_stack(scene)
-    objs = [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made]
+    objs = [dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made]
     if at_head and t:
         d = scene.frame_current - min(t.span_of(o, scene)[0] for o in objs)
         if d:
@@ -118,7 +118,7 @@ class AK_OT_press(bpy.types.Operator):
             graph_edit.widen(context)
             if keys and self.do != "LINK":
                 r = bpy.ops.nemo_kit.keys_copy()
-                keylabels.copied(context)
+                drawings.copied(context)
                 _held.update(what="KEYS")
                 if self.do == "CUT" and "FINISHED" in r:
                     bpy.ops.nemo_kit.erase()

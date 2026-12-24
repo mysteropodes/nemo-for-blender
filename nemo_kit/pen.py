@@ -5,10 +5,12 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
+from . import fx, fx_pile
 from .gfx import Pen
+from .outil_actif import focus
 from .pen_points import insert, new_layer, read, segments, write
+from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
-from .units import T, in_comp
 
 cur = {"o": "", "s": -1}                                # tracé en cours : le prochain clic y ajoute un point
 sel = {"o": "", "s": -1, "i": -1}                       # point choisi, dont les poignées se voient
@@ -116,15 +118,14 @@ def finish(op, context, o=None):
         write(o.data, paths)
     if o.get("ak_neuve"):
         del o["ak_neuve"]
-        from . import fx
-        if not any(q["closed"] for q in paths) and not fx.stack(o):       # un tracé ouvert n'a pas de surface : on lui donne un contour
+        from . import fx, fx_pile
+        if not any(q["closed"] for q in paths) and not fx_pile.stack(o):       # un tracé ouvert n'a pas de surface : on lui donne un contour
             fx.add(context, o, "stroke")
             fx.rebuild(o)
             op.report({"INFO"}, "Tracé ouvert : un Contour le rend visible, à régler dans Options d'effet")
 
 
 def mask(op, context, o, src):
-    from .tools import cut
     del o["ak_roto"]
     if "ak_neuve" in o:
         del o["ak_neuve"]
@@ -140,7 +141,7 @@ class AK_OT_pen(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     def invoke(self, context, event):
-        from .units import comp_view
+        from .reperes import comp_view
         if not comp_view(context) or context.mode != "OBJECT":
             return {"PASS_THROUGH"}
         mx, my = event.mouse_region_x, event.mouse_region_y
@@ -197,7 +198,7 @@ class AK_OT_pen(bpy.types.Operator):
 
     def start(self, context):
         """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur l'image choisie, ou sur un nouveau calque"""
-        from .blending import image_node
+        from .fx_noeuds import image_node
         if self.o is None:
             a = context.object
             src = a if a and a.select_get() and len(context.selected_objects) == 1 and image_node(a) and not a.hide_select else None
@@ -427,6 +428,23 @@ def _tool(k, label, tip):
 
 
 TOOLS = [_tool("pen", "Plume", "Dessiner une forme point par point"), _tool("roto", "Roto à la main", "Détourer une image à la plume")]
+
+
+def cut(op, context, src, shape):
+    """La forme devient le masque de l'image"""
+    context.view_layer.update()
+    focus(context, src)
+    shape.select_set(True)
+    context.view_layer.objects.active = shape
+    if bpy.ops.nemo_kit.matte() == {"FINISHED"}:
+        name = src.name
+        shape.name = f"{name} – masque"
+        if not any(q[1] == "mask" for q in fx_pile.stack(shape)):
+            fx.add(context, shape, "mask")              # Contour progressif, Extension, Opacité, Inverser
+        focus(context, shape)
+        op.report({"INFO"}, f"Masque posé sur {name}. Pour une forme libre, désélectionner l'image d'abord")
+
+
 classes = (AK_OT_pen, AK_OT_pen_hover, AK_OT_pen_key)
 
 

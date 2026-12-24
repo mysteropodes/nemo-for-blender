@@ -1,13 +1,13 @@
 """Quand les modes de fusion agissent : la vue suit le projet, l'enregistrement emporte le montage de chaque compo, le rendu se prépare puis se range"""
 import traceback
 import bpy
-from . import fx_comp
+from . import fx_calques, fx_comp
 from .fusion import _armed, arm, clean, disarm
 from .fusion_ecran import _drop
 from .fusion_ordre import ASIDE, LIVE, PACKED, SCREEN, TEMP, TURN
 from .fusion_tranches import _pool, _shaders, _view
 from .fusion_vue import _frame, _later, _prepare, _seen, _undone, _watch
-from .units import in_comp
+from .reperes import in_comp
 
 
 @bpy.app.handlers.persistent
@@ -70,7 +70,7 @@ def _unpack():
         for l in s.view_layers:
             l.use = l.use or l.name in q.get("vues", "").split("\n")
         del s[PACKED]
-        if not LIVE and s.get(fx_comp.CUT):
+        if not LIVE and s.get(fx_calques.CUT):
             fx_comp.build(s)
     if packed:
         clean()

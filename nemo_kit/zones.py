@@ -27,7 +27,8 @@ def zones(screen):
     """{nom: zone}. La plus grande vue est la compo ; une deuxième zone du même genre porte un numéro"""
     out = {}
     for a in sorted(screen.areas, key=lambda a: -a.width * a.height):
-        k = panes.side_of(a) or (GENRES.get(a.type) or _graphe(screen, a) or ("KEASE" if a.ui_type == kease.TREE else a.ui_type))
+        # "" : un projet fait avec Kease, ouvert là où il n'est pas ; sous ce nom, la disposition refermera sa zone
+        k = panes.side_of(a) or (GENRES.get(a.type) or _graphe(screen, a) or ("KEASE" if a.ui_type in {kease.TREE, ""} else a.ui_type))
         n = 2
         while k in out:
             k, n = f"{k.partition('#')[0]}#{n}", n + 1

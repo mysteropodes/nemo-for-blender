@@ -1,7 +1,7 @@
 """Zone de travail : raccourcir la compo, prélever, extraire. Clés, barres, vidéo, son, marqueurs, dossiers, dessins 2D ; image comparée au pixel"""
 import os, sys, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, folders, precomp, remap, sound, units, workarea
+from bl_ext.user_default.nemo_kit import exprs, expr_commandes, folders, precomp, remap, sound, units, workarea
 C, A, T = bpy.context, bpy.ops.nemo_kit, units.T(); M = os.environ["S"] + "/snd/"; O = lambda n: bpy.data.objects[n]
 def tri(): C.view_layer.update(); sc.frame_set(sc.frame_current)
 def lay(kind, nom, a=None, b=None, x=0, s=.3):
@@ -18,7 +18,7 @@ def essai(f):
 def pts(p): return [p(x, y) for x in range(8, 320, 16) for y in range(8, 180, 16)]
 def raccourcir():
     from bl_ext.user_default.nemo_kit.footage import add_image, add_sound
-    sc.frame_end = 49; add_image(C, M + "clip.mp4"); v = C.object; v.name = "Clip"; v.scale = (.4, .4, 1); v.location.x = -1; add_sound(C, M + "bip.wav"); so = C.object; so.name = "Son"; a = lay("RECT", "A", 5, 40, s=.2); bouge(a, (0, -1.2), (45, 1.2)); b = lay("ELLIPSE", "B", x=1, s=.15); exprs.put(b, "location", "value + [0, time*40]"); sc.timeline_markers.new("m", frame=20); b.ak_visible = False
+    sc.frame_end = 49; add_image(C, M + "clip.mp4"); v = C.object; v.name = "Clip"; v.scale = (.4, .4, 1); v.location.x = -1; add_sound(C, M + "bip.wav"); so = C.object; so.name = "Son"; a = lay("RECT", "A", 5, 40, s=.2); bouge(a, (0, -1.2), (45, 1.2)); b = lay("ELLIPSE", "B", x=1, s=.15); expr_commandes.put(b, "location", "value + [0, time*40]"); sc.timeline_markers.new("m", frame=20); b.ak_visible = False
     tri(); avant = [pts(rendu(f"a{f}", f)) for f in (12, 20, 30)]; z = v["ak_start"], so["ak_start"]; zone(12, 30); n = A.work(do="TRIM"); ok("duree : la zone de travail", (sc.frame_start, sc.frame_end, sc.use_preview_range) == (0, 18, False), (sc.frame_start, sc.frame_end)); ok("cles, barre, marqueur, video, son decales", X(a) == [-12, 33] and E(a) == (-7, 28) and sc.timeline_markers[0].frame == 8 and (v["ak_start"], so["ak_start"]) == (z[0] - 12, z[1] - 12), (X(a), E(a), v["ak_start"], so["ak_start"]))
     apres = [pts(rendu(f"b{f}", f)) for f in (0, 8, 18)]; e = [max(abs(p - q) for x, y in zip(u, w) for p, q in zip(x, y)) for u, w in zip(avant, apres)]; ok("video et cles : memes images", max(e) <= 1 and len({str(q) for q in avant}) == 3, e); ok("l'expression repart du nouveau zero, comme After", abs(exprs.post(b, "location", 10)[1] - exprs.post(b, "location", 0)[1] + .16) < 1e-3, (exprs.post(b, "location", 0), exprs.post(b, "location", 10)))
     st = next(q for q in sc.sequence_editor.strips_all if q.name == so["ak_sid"]); ok("la bande du son suit", round(st.content_start) == z[1] - 12, st.content_start)

@@ -2,7 +2,7 @@
 import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anchor, exprs, folders, fx, mattes, mouse, courbes, paint, scripts, trace, units
+from bl_ext.user_default.nemo_kit import anchor, ancre, exprs, folders, fx, fx_pile, mattes, mouse, courbes, paint, scripts, trace, units
 ops, T, P = bpy.ops.nemo_kit, units.T(), anchor.PATH
 def vide():
     global S
@@ -40,14 +40,14 @@ vide(); o = faire("TEXT", 240, 135, .5); fx.add(bpy.context, o, "texte"); compar
 vide(); compare("image", [video_ou_image()])
 vide(); d = faire("SOLID", 240, 135, .2); m = faire("ELLIPSE", 240, 135, .2); e = mattes.give(bpy.context, d, m); compare("cache et calque cache", [d, m])
 vide(); a, b = faire("RECT", 240, 135, .3), faire("ELLIPSE", 300, 135, .1); T.attach(b, a); compare("parent et enfant", [a, b])
-vide(); a, b = faire("RECT", 180, 135, .2), faire("ELLIPSE", 300, 135, .2); c = folders.new(bpy.context, [a, b]); from bl_ext.user_default.nemo_kit import precomp; k = precomp.ctl(c); fx.add(bpy.context, k, "shadow") if fx.fits(k, "shadow") else None; compare("dossier", [k])
+vide(); a, b = faire("RECT", 180, 135, .2), faire("ELLIPSE", 300, 135, .2); c = folders.new(bpy.context, [a, b]); from bl_ext.user_default.nemo_kit import precomp; k = precomp.ctl(c); fx.add(bpy.context, k, "shadow") if fx_pile.fits(k, "shadow") else None; compare("dossier", [k])
 vide(); a = paint.new_layer(bpy.context); q = a.data.layers[0].frames[0].drawing; q.add_strokes([4])
 for p_, v in zip(q.strokes[0].points, ((-1, -.5), (1, -.5), (1, .5), (-1, .5))): p_.position, p_.radius = (*v, 0), .05
 q.strokes[0].cyclic = True; compare("dessin", [a])
 # tracé suivi : c'est l'ancrage qui suit
-vide(); r = faire("ELLIPSE", 240, 135, .8); f_ = faire("RECT", 100, 100, .1); from bl_ext.user_default.nemo_kit import follow
-follow.attach(bpy.context, f_, r); S.frame_set(5); bpy.context.view_layer.update(); w = anchor.world(f_); anime(f_, 10, 5); follow.build(f_)
-for f in (5, 14): S.frame_set(f); v = anchor.world(f_); m = exprs.matrix(f_, f); ok(f"trace suivi, image {f} : l'ancrage reste sur le trace", f_.constraints.get("AK Suivre") and (v.xy - w.xy).length * 100 < .5, ((v.xy - w.xy).length * 100, m, f_.matrix_world))
+vide(); r = faire("ELLIPSE", 240, 135, .8); f_ = faire("RECT", 100, 100, .1); from bl_ext.user_default.nemo_kit import follow, follow_ops
+follow_ops.attach(bpy.context, f_, r); S.frame_set(5); bpy.context.view_layer.update(); w = ancre.world(f_); anime(f_, 10, 5); follow.build(f_)
+for f in (5, 14): S.frame_set(f); v = ancre.world(f_); m = exprs.matrix(f_, f); ok(f"trace suivi, image {f} : l'ancrage reste sur le trace", f_.constraints.get("AK Suivre") and (v.xy - w.xy).length * 100 < .5, ((v.xy - w.xy).length * 100, m, f_.matrix_world))
 # scripts d'After : clés et expression sur Anchor Point
 vide(); o = faire("RECT", 200, 100); o.name = "Script"; x0 = o.matrix_world.copy()
 r = scripts.launch(OUT + "/a.jsx", code="""var c=app.project.activeItem, l=c.layer(1), p=l.property("ADBE Transform Group").property("ADBE Anchor Point"); var v=p.value; p.setValueAtTime(0,v); p.setValueAtTime(1,[v[0]+50,v[1]+20]); if(p.numKeys!=2) throw new Error("cles "+p.numKeys); var w=p.valueAtTime(1,false); if(Math.abs(w[0]-v[0]-50)>.1) throw new Error("valeur "+w); p.setTemporalEaseAtKey(1,[new KeyframeEase(0,70)],[new KeyframeEase(0,70)]);""")

@@ -1,101 +1,24 @@
 """Intervalles automatiques, comme dans Nemo : entre deux dessins clés, les intermédiaires se calculent, et se refont tout seuls
 dès qu'on retouche, déplace ou remplace un des deux. Dessiner sur un intermédiaire en fait un dessin clé.
 Les réglages sont rangés dans les traits du dessin de départ : ils suivent donc la case qu'on déplace, copie ou annule."""
-import json
 import time
 import zlib
-from functools import lru_cache
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
-from . import anim2d, bucket, inbetween, kease
+from . import anim2d, bow, bucket, inbetween, kease_appel, ties
+from .anim2d import blank, copy_key, holder, keys
 from .flow import FLOW, is_flow
 from .gfx import Pen, text, width
-from .inbetween import LINK
+from .reperes import T, gesture, in_comp
 from .style import rgb
-from .units import T, gesture, dans_la_compo, in_comp
+from .tween_coupe import ease_of, promote, share
+from .tween_lu import OWN, SOFT, at, get, put, read, spans, write
 
-AUTO, CURVE, ARC, SIG, OWN, PTS = "ak_auto", "ak_curve", "ak_arc", "ak_sig", "ak_own", "ak_points"
-BOOK = "ak_courbes"                                    # courbes à plusieurs points, rangées dans le dessin ; le trait n'en porte que le numéro
-KIND = {PTS: "INT", AUTO: "INT", CURVE: "FLOAT_COLOR", ARC: "FLOAT", SIG: "INT", OWN: "INT", LINK: "INT"}
-SOFT = (.65, 0.0, .35, 1.0)
 EASES = (("FLOW", "Enchaîné", FLOW), ("SOFT", "Doux", SOFT), ("LINEAR", "Régulier", (0, 0, 1, 1)), ("OUT", "Part doucement", (.7, 0, .84, 1)), ("IN", "Arrive doucement", (.16, 0, .3, 1)), ("HARD", "Très marqué", (.87, 0, .13, 1)), ("OVER", "Dépasse puis revient", (.34, 0, .5, 1.45)))
 SEEN = {"position", "radius", "opacity", "fill_opacity", "vertex_color", "fill_color", "material_index", "cyclic", "handle_left", "handle_right", "curve_type", "pot_couleur2", "pot_debut", "pot_fin"}
-
-
-# ---------------------------------------------------------------- réglages d'un intervalle
-def at(o, k):
-    """Les dessins du calque à l'image clé k, un par sous-calque"""
-    return [f.drawing for lay in o.data.layers for f in lay.frames if f.frame_number == k and f.drawing]
-
-
-def get(dr, name):
-    a = dr.attributes.get(name)
-    if a is None or not len(a.data) or a.domain != "CURVE":
-        return None
-    f, w, typ = anim2d.FIELD[a.data_type]
-    v = np.empty(len(a.data) * w, typ)
-    a.data.foreach_get(f, v)
-    return v.reshape(-1, w)
-
-
-def put(dr, name, v):
-    n = len(dr.strokes)
-    if not n:
-        return
-    a = dr.attributes.get(name) or dr.attributes.new(name, KIND[name], "CURVE")
-    f, w, typ = anim2d.FIELD[KIND[name]]
-    a.data.foreach_set(f, np.tile(np.asarray(v, typ).reshape(1, w), (n, 1)).ravel())
-
-
-def read(o, k):
-    """{pas (0 : pas d'intervalle), direct, courbe, arc, empreinte}"""
-    out = {"step": 0, "live": False, "curve": SOFT, "arc": 0.0, "sig": 0, "pts": None}
-    for dr in at(o, k):
-        v = get(dr, AUTO)
-        if v is None or not v.any():
-            continue
-        i = int(np.flatnonzero(v[:, 0])[0])             # un trait ajouté depuis n'a pas encore les réglages
-        n = int(v[i, 0])
-        c, a, s = get(dr, CURVE), get(dr, ARC), get(dr, SIG)
-        out.update(step=abs(n), live=n > 0, curve=tuple(round(float(x), 4) for x in c[i]) if c is not None and c[i].any() else SOFT, arc=float(a[i, 0]) if a is not None else 0.0, sig=int(s[i, 0]) if s is not None else 0)
-        n = get(dr, PTS)
-        out["pts"] = book(o, int(n[i, 0])) if n is not None and n[i, 0] else None
-        break
-    return out
-
-
-_shelf = lru_cache(16)(json.loads)                      # relu à chaque dessin de la timeline
-
-
-def book(o, n):
-    """La courbe numéro n ; un dessin collé d'un autre calque amène la sienne"""
-    for d in [o.data, *bpy.data.grease_pencils]:
-        P = _shelf(d.get(BOOK, "{}")).get(str(n))
-        if P:
-            return tuple(tuple(p) for p in P)
-    return None
-
-
-def shelve(o, P):
-    if not P:
-        return 0
-    n = zlib.crc32(repr(P).encode()) & 0x7FFFFFFF or 1
-    B = json.loads(o.data.get(BOOK, "{}"))
-    if str(n) not in B:
-        o.data[BOOK] = json.dumps({**B, str(n): P})
-    return n
-
-
-def write(o, k, q):
-    n = shelve(o, q.get("pts"))
-    for dr in at(o, k):
-        if n or get(dr, PTS) is not None:
-            put(dr, PTS, n)
-        for name, v in ((AUTO, q["step"] if q["live"] else -q["step"]), (CURVE, q["curve"]), (ARC, q["arc"]), (SIG, q["sig"])):
-            put(dr, name, v)
 
 
 def crc(dr, seed=0):
@@ -107,7 +30,7 @@ def crc(dr, seed=0):
     for name, _k, _d, v in sorted(src["attrs"], key=lambda q: q[0]):
         if name in SEEN and (name == "position" or v.any()) and not ("opacity" in name and (v == 1).all()):
             seed = zlib.crc32(np.ascontiguousarray(v).tobytes(), zlib.crc32(name.encode(), seed))
-        elif name == LINK and v.any():
+        elif name in (*ties.MARKS, *bow.NAMES) and v.any():
             seed = zlib.crc32(np.ascontiguousarray(v).tobytes(), seed)
     return seed
 
@@ -141,18 +64,6 @@ def touched(dr):
     return v is not None and v.any() and int(v.max()) != (crc(dr) & 0x7FFFFFFF or 1)
 
 
-def spans(o):
-    """[(clé, clé suivante ou rien, [intermédiaires])]"""
-    ks = anim2d.keys(o)
-    real = [k for k, v in ks.items() if v != "TWEEN"]
-    return [(k, e, [f for f, v in ks.items() if v == "TWEEN" and k < f and (e is None or f < e)]) for k, e in zip(real, real[1:] + [None])], ks
-
-
-def ease_of(q):
-    """La courbe de l'intervalle, telle que le calcul s'en sert : part du temps → part du chemin"""
-    return inbetween.points_ease(q["pts"]) if q.get("pts") else inbetween.bezier_ease(q["curve"])
-
-
 def compute(o, k, e, q, mid=None, ready=None):
     anim2d.drop(o, mid if mid is not None else next((m for a, _b, m in spans(o)[0] if a == k), []))
     held = {}
@@ -177,23 +88,6 @@ def apply(L, new, ready=None):
         check(o)
 
 
-def promote(o, f, k=None):
-    """Un intermédiaire devient un dessin clé ; il hérite des réglages de l'intervalle, coupé en deux"""
-    if k is None:
-        k = max((a for a, _e, mid in spans(o)[0] if f in mid), default=None)
-    for lay in o.data.layers:
-        for q in lay.frames:
-            if q.frame_number == f:
-                q.keyframe_type = "KEYFRAME"
-                put(q.drawing, OWN, 0)
-    if k is not None:
-        q = read(o, k)
-        q["sig"] = 0
-        if q["step"]:
-            write(o, f, q)
-    anim2d.touch(o)
-
-
 def check(o):
     """Refait les intervalles directs qui ne correspondent plus à leurs deux dessins → combien"""
     n = 0
@@ -201,6 +95,10 @@ def check(o):
     if not any(v == "TWEEN" for v in ks.values()) and not any(read(o, k)["live"] for k, _e, _m in L):
         return 0
     hand = [(f, k) for k, _e, mid in L if mid and read(o, k)["live"] for f in mid if any(touched(dr) for dr in at(o, f))]
+    for k, e, mid in L if hand else ():
+        F = [f for f, a in hand if a == k]
+        if F:
+            share(o, k, e, F)
     for f, k in hand:
         promote(o, f, k)
     if hand:
@@ -332,7 +230,7 @@ class AK_OT_ease2d(bpy.types.Operator):
 
     def execute(self, context):
         if self.kind == "KEASE":
-            err = kease.press()
+            err = kease_appel.press()
             if err:
                 self.report({"INFO"}, err)
             return {"CANCELLED" if err else "FINISHED"}
@@ -347,10 +245,10 @@ _lent = []                                              # [(calque, dessin de d�
 
 def chosen(context):
     """Les intervalles choisis dans la timeline, sinon celui où l'on est"""
-    from . import cells
+    from . import cases
     out = []
-    if cells.span is not None:
-        a, b = cells.range_of(context)
+    if cases.span is not None:
+        a, b = cases.range_of(context)
         for o in anim2d.targets(context):
             L, ks = spans(o)
             out += [(o, k, e) for k, e, _m in L if e is not None and k <= b and e > a and "EMPTY" not in (ks[k], ks[e])]
@@ -409,165 +307,6 @@ def take(context):
 
 
 # ---------------------------------------------------------------- choisir les paires à la main
-HUES = ("FF6B8B", "4EA9FF", "59D38A", "E8B64C", "B98CFF", "4FD6D6", "FF9A5C", "C6E05A", "F58BD8", "8FB4FF")
-
-
-class AK_OT_pairs(bpy.types.Operator):
-    "Voir quel trait devient lequel, et corriger : cliquer un trait du départ, puis celui qu'il doit devenir"
-    bl_idname = "nemo_kit.pairs"
-    bl_label = "Paires de traits…"
-    bl_options = {"REGISTER", "UNDO"}
-
-    @classmethod
-    def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and here(context) is not None
-
-    def lines(self):
-        """[(côté, trait dans son dessin, sous-calque, points à l'écran)]"""
-        out = []
-        for side, f in enumerate((self.k, self.e)):
-            for n, lay in enumerate(self.o.data.layers):
-                m = self.o.matrix_world @ lay.matrix_local
-                for fr in lay.frames:
-                    if fr.frame_number == f and fr.drawing:
-                        for i, q in enumerate(inbetween.strokes(fr.drawing)):
-                            P = inbetween.along(q, inbetween.spots(q, 32))
-                            if q["loop"]:
-                                P = np.concatenate([P, P[:1]])
-                            S = [location_3d_to_region_2d(self.region, self.region.data, m @ Vector(p)) for p in P]
-                            if all(S):
-                                out.append((side, i, n, S))
-        return out
-
-    def read_pairs(self):
-        self.pairs = {}
-        for n, lay in enumerate(self.o.data.layers):
-            fr = {f.frame_number: f.drawing for f in lay.frames}
-            if fr.get(self.k) and fr.get(self.e):
-                A, B = inbetween.strokes(fr[self.k]), inbetween.strokes(fr[self.e])
-                for i, (j, *_r) in inbetween.pairs(A, B)[0].items():
-                    self.pairs[n, i] = j
-
-    def near(self, side, x, y):
-        best = None
-        for s, i, n, P in self.L:
-            if s == side:
-                d = min((seg(x, y, a, b) for a, b in zip(P, P[1:])), default=1e9)
-                if best is None or d < best[0]:
-                    best = d, (n, i)
-        return best[1] if best and best[0] < T().px(16) else None
-
-    def invoke(self, context, event):
-        a, r = anim2d.view(context)
-        if a is None:
-            return dans_la_compo(context, "pairs")
-        self.area, self.region = a, r
-        self.o, self.k, self.e = here(context)
-        self.first, self.hot, self.at = None, None, context.scene.frame_current
-        self.read_pairs()
-        with context.temp_override(area=a, region=r):
-            self.L = self.lines()
-        self.h = bpy.types.SpaceView3D.draw_handler_add(self.draw_all, (), "WINDOW", "POST_PIXEL")
-        context.window_manager.modal_handler_add(self)
-        context.window.cursor_modal_set("CROSSHAIR")
-        a.tag_redraw()
-        return {"RUNNING_MODAL"}
-
-    def color(self, side, key):
-        n, i = key
-        if side == 1:
-            i = next((a for (m, a), b in self.pairs.items() if m == n and b == i), None)
-        return None if i is None or (n, i) not in self.pairs else HUES[(i + n * 3) % len(HUES)]
-
-    def draw_all(self):
-        if bpy.context.region != self.region:
-            return
-        p, u = Pen(), T().px
-        p.rect(0, 0, self.region.width, self.region.height, rgb("131215", .55))
-        mids = {(s, n, i): P[len(P) // 2] for s, i, n, P in self.L}
-        for side in (0, 1):
-            for s, i, n, P in self.L:
-                if s != side:
-                    continue
-                c = self.color(s, (n, i))
-                lit = (s, (n, i)) == self.hot or s == 0 and (n, i) == self.first
-                p.line([tuple(q) for q in P], rgb(c or "8F8E90", (1 if lit else .95 if s == 0 else .55)), u(5 if lit else 3 if s == 0 else 2))
-        for (n, i), j in self.pairs.items():
-            a, b = mids.get((0, n, i)), mids.get((1, n, j))
-            if a and b:
-                c = HUES[(i + n * 3) % len(HUES)]
-                p.line([tuple(a), tuple(b)], rgb(c, .5), u(1.2))
-                p.dot(*a, u(3.5), rgb(c))
-                p.dot(*b, u(3.5), rgb("131215"), rgb(c), u(1.5))
-        if self.first:
-            a = mids.get((0, *self.first))
-            if a:
-                p.line([tuple(a), self.mouse], rgb("FFFFFF", .9), u(1.5))
-        p.flush()
-        say = "Cliquer le trait d'arrivée, ou à côté pour le laisser seul" if self.first else "Trait plein : départ. Trait fin : arrivée. Cliquer un trait de départ pour changer sa paire. Entrée pour finir"
-        mx, my = self.region.width / 2, self.region.height - u(26)
-        w = width(say, u(12)) / 2 + u(12)
-        p.rect(mx - w, my - u(12), mx + w, my + u(12), rgb("17161A", .95), u(6))
-        p.flush()
-        text(mx, my - u(4), say, u(12), rgb("ECEAE7"), center=True)
-
-    def modal(self, context, event):
-        x, y = event.mouse_x - self.region.x, event.mouse_y - self.region.y
-        self.mouse = x, y
-        inside = 0 <= x < self.region.width and 0 <= y < self.region.height
-        if event.type in {"MIDDLEMOUSE", "WHEELUPMOUSE", "WHEELDOWNMOUSE", "TRACKPADPAN", "TRACKPADZOOM"}:
-            return {"RUNNING_MODAL"}
-        if event.type == "MOUSEMOVE":
-            side = 1 if self.first else 0
-            k = self.near(side, x, y) if inside else None
-            self.hot = (side, k) if k else None
-            self.area.tag_redraw()
-        elif event.type == "LEFTMOUSE" and event.value == "PRESS" and inside:
-            if self.first is None:
-                self.first = self.near(0, x, y)
-            else:
-                self.link(self.first, self.near(1, x, y))
-                self.first = self.hot = None
-            self.area.tag_redraw()
-        elif event.type in {"RET", "NUMPAD_ENTER", "SPACE", "ESC", "RIGHTMOUSE"} and event.value == "PRESS":
-            if self.first:
-                self.first = None
-                self.area.tag_redraw()
-                return {"RUNNING_MODAL"}
-            bpy.types.SpaceView3D.draw_handler_remove(self.h, "WINDOW")
-            context.window.cursor_modal_restore()
-            self.area.tag_redraw()
-            q = read(self.o, self.k)
-            q.update(step=max(1, q["step"]), live=q["live"] or not q["step"])
-            compute(self.o, self.k, self.e, q)
-            context.scene.frame_set(self.at)
-            return {"FINISHED"}
-        return {"RUNNING_MODAL"}
-
-    def link(self, a, b):
-        tie(self.o, self.k, self.e, a, b if b and b[0] == a[0] else None)
-        self.read_pairs()
-
-
-def tie(o, k, e, a, b):
-    """Impose que le trait a = (sous-calque, rang) du départ devienne le trait b de l'arrivée, ou reste seul"""
-    lay = o.data.layers[a[0]]
-    fr = {f.frame_number: f.drawing for f in lay.frames}
-    A, B = fr[k], fr[e]
-    va, vb = (get(d, LINK) if get(d, LINK) is not None else np.zeros((len(d.strokes), 1), np.int32) for d in (A, B))
-    old = va[a[1], 0]
-    if old > 0:
-        vb[vb == old] = 0
-    if b is None:
-        va[a[1]] = -1
-    else:
-        if vb[b[1], 0] > 0:
-            va[va == vb[b[1], 0]] = 0
-        n = int(max(va.max(), vb.max(), 0)) + 1
-        va[a[1]] = vb[b[1]] = n
-    for d, v in ((A, va), (B, vb)):
-        q = d.attributes.get(LINK) or d.attributes.new(LINK, "INT", "CURVE")
-        q.data.foreach_set("value", v.ravel().astype(np.int32))
 
 
 def seg(x, y, a, b):
@@ -576,7 +315,24 @@ def seg(x, y, a, b):
     return ((x - a[0] - dx * t) ** 2 + (y - a[1] - dy * t) ** 2) ** .5
 
 
-classes = (AK_OT_ease2d, AK_OT_pairs)
+def cut_in(o, f):
+    """Coupe l'image tenue en f : le dessin y devient une image clé. Vrai si c'était à faire"""
+    ks = keys(o)
+    if ks.get(f) == "TWEEN":                            # un intermédiaire devient un dessin clé
+        promote(o, f)
+        return True
+    if f in ks:
+        return False
+    k = holder(ks, f)
+    blank(o, f) if k is None else copy_key(o, k, f)
+    for lay in o.data.layers:
+        for q in lay.frames:
+            if q.frame_number == f:
+                q.keyframe_type = "KEYFRAME"
+    return True
+
+
+classes = (AK_OT_ease2d,)
 HOOKS = ("depsgraph_update_post", "undo_post", "redo_post")
 PROPS = ("ak_iv_live", "ak_iv_step", "ak_iv_out", "ak_iv_in", "ak_iv_arc")
 

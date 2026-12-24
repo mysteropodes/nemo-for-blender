@@ -10,17 +10,17 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from mathutils import Matrix
-from . import bench, comp, comp_lien, folders, fx, index, machine, mattes_image, pen_points, precomp, precomp_opacite, svg2d, svg_trace as tr, tl_vue
+from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, index, machine, mattes_image, pen_points, precomp, svg2d, svg_trace as tr, tl_vue
 from .couleurs import hexa, srgb
 from .comp import PX
 from .fusion_modes import NAMES
 from .fusion_ordre import special
+from .reperes import T
 from .svg_bits import BLEND, HEAD, disp, group, lin, num, span
 from .svg_look import Look
 from .svg_read import pieces
 from .svg_shape import Shape
 from .svg_shot import Shot
-from .units import T
 
 
 # ---------------------------------------------------------------- le document
@@ -103,15 +103,15 @@ class Svg(Look, Shape, Shot):
     def ready(self):
         s = self.s
         self.nodes = index.arranged(s)
-        self.up = folders.parents(folders.tree(s))
+        self.up = dossiers_lus.parents(dossiers_lus.tree(s))
         say, f, out, seen = tl_vue.judge(s), s.frame_current, precomp.outside(s, s.frame_current), []
         from .temps_lecture import case, clock
         at = clock(s, f)
-        self.show = {o for o in folders.flat(self.nodes) if self._shown(o, say, out, case(at(o)))}
+        self.show = {o for o in dossiers_lus.flat(self.nodes) if self._shown(o, say, out, case(at(o)))}
         L = [o for o in self.show if self.only is None or o in self.only]
         todo, src = list(L), set()
         while todo:                                     # ceux qui servent de cache se lisent même l'œil fermé
-            for q in mattes_image.live(todo.pop()):
+            for q in caches.live(todo.pop()):
                 for x in mattes_image.sources(q):
                     if x not in src:
                         src.add(x)
@@ -155,7 +155,7 @@ class Svg(Look, Shape, Shot):
         return o.get(k, d)
 
     def fxv(self, o, i, kind, k):
-        return self.val(o, fx.prop(i, k), next(q[3] for q in fx.FX[kind][3] if q[0] == k))
+        return self.val(o, fx_pile.prop(i, k), next(q[3] for q in fx_table.FX[kind][3] if q[0] == k))
 
     def grid(self, o):
         """3 × 3 : pixels du calque → document. Le reste de la division dit s'il y a une perspective"""
@@ -212,10 +212,10 @@ class Svg(Look, Shape, Shot):
 
     # ------------------------------------------------------------ la pile
     def leaves(self, nodes):
-        return [o for o in folders.flat(nodes) if self.wanted(o)]
+        return [o for o in dossiers_lus.flat(nodes) if self.wanted(o)]
 
     def wanted(self, o):
-        return o in self.show and (self.only is None or o in self.only) and (bool(o.get("ak_calque")) or o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}) and not precomp.inner(o) and o.type not in {"CAMERA", "LIGHT", "EMPTY", "ARMATURE", "LATTICE"}
+        return o in self.show and (self.only is None or o in self.only) and (bool(o.get("ak_calque")) or o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}) and not dossier.inner(o) and o.type not in {"CAMERA", "LIGHT", "EMPTY", "ARMATURE", "LATTICE"}
 
     def apart(self, L):
         """Ces calques se touchent-ils ? L'opacité d'un dossier s'applique calque par calque : sur le groupe entier, l'image ne serait la même que s'ils ne se recouvrent pas"""
@@ -238,7 +238,7 @@ class Svg(Look, Shape, Shot):
         return None
 
     def far(self, n):
-        o = n[1] if n[0] == "OBJ" else precomp.ctl(n[1])
+        o = n[1] if n[0] == "OBJ" else dossier.ctl(n[1])
         return (self.eye @ o.evaluated_get(self.dg).matrix_world).translation.z if o else 0.0
 
     def line(self, o):
@@ -267,7 +267,7 @@ class Svg(Look, Shape, Shot):
 
     def layer(self, o, veil):
         P = self.plan(o)
-        a, style, masked = self.own(o) * veil * P["alpha"], self.blend(o), any(mattes_image.target(q) for q in o.ak_mattes)
+        a, style, masked = self.own(o) * veil * P["alpha"], self.blend(o), any(caches.target(q) for q in o.ak_mattes)
         if a < .0005:
             return ""
         shut = a < .9995 or bool(style) or masked
@@ -287,26 +287,34 @@ class Svg(Look, Shape, Shot):
         return group(t, **self.label(comp_lien.title(o)), **look) + "\n"
 
     def folder(self, c, nodes, veil):
-        L = self.leaves(nodes)
+        k, a = precomp.ctl(c), 1.0
+        sheet = k.get(film_marques.SHEET) if k and film_marques.FILM in k else None
+        L = [sheet] * (not sheet.hide_render) if sheet else self.leaves(nodes)
         if not L:
             return ""
-        k, a = precomp.ctl(c), 1.0
         mode = self.blend(c)
         if k:
             a = max(0.0, min(1.0, self.val(k, "ak_opacite", 100.0) / 100))
-        own, masked = veil * a < .9995 and bool(mode or self.apart(L)), bool(k) and any(mattes_image.target(q) for q in k.ak_mattes)
+        own, masked = veil * a < .9995 and bool(mode or sheet or self.apart(L)), bool(k) and any(caches.target(q) for q in k.ak_mattes)
         shut = own or masked or bool(mode)
         self.iso += shut
-        t = self.walk(nodes, 1.0 if own else veil * a)
+        if sheet:                                       # une compo montrée par sa caméra : son image
+            from . import film_rendu
+            film_rendu.develop(k, self.s)
+            t = self.shoot(sheet)
+            self.pic(k, "compo montrée par sa caméra")
+            self.boxes.append(self.box(sheet))
+        else:
+            t = self.walk(nodes, 1.0 if own else veil * a)
         self.iso -= shut
-        low = k.get(precomp_opacite.BACK) if k else None
-        if low is not None and self.only is None and any(on for _i, _k, on in fx.stack(k)):
+        low = k.get(dossier.BACK) if k else None
+        if low is not None and self.only is None and any(on for _i, _k, on in fx_pile.stack(k)):
             t = self.shoot(low) + t
             self.pic(k, "effets d'un dossier")
             self.boxes.append(self.box(low))
         if not t:
             return ""
-        size, f = (list(k.get(comp_lien.CROP, ())), k.get(comp_lien.FRAME)) if k else ((), None)
+        size, f = (list(k.get(comp_lu.CROP, ())), k.get(comp_lu.FRAME)) if k else ((), None)
         if size and f:                                  # une compo posée, plus petite que l'image : rognée à son cadre, comme au rendu
             x, y = size[0] / 2, size[1] / 2
             P = self.see(f, [(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)])
@@ -322,8 +330,8 @@ class Svg(Look, Shape, Shot):
         s = self.s
         L = self.leaves(self.nodes)
         self.total = len(L)
-        for o in folders.flat(self.nodes):
-            if o.get("ak_adjust") and o in self.show and self.only is None and any(on for _i, _k, on in fx.stack(o)):
+        for o in dossiers_lus.flat(self.nodes):
+            if o.get("ak_adjust") and o in self.show and self.only is None and any(on for _i, _k, on in fx_pile.stack(o)):
                 self.miss(o, "calque d'effets")
         if s.render.use_motion_blur and L:
             self.lost.setdefault("flou de mouvement", [])
@@ -353,7 +361,7 @@ def chosen(context):
     """Les calques choisis ; un dossier choisi compte pour tout ce qu'il contient"""
     out = set()
     for o in bench.picked(context, True):
-        c = precomp.folder(o) if precomp.is_ctl(o) else None
+        c = dossier.folder(o) if dossier.is_ctl(o) else None
         out |= set(c.all_objects) if c else {o}
     return out
 

@@ -206,8 +206,8 @@ def kaleido(i):
 
 def left(net, sort):
     """Ce que la matière garde d'un reflet ou d'un kaléidoscope posé sur une forme"""
-    from .fx import prop
-    from .fx_color import attr
+    from .fx_pile import prop
+    from .fx_noeuds import attr
     read = lambda n: net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=n).outputs
     if sort.startswith("mirror"):
         return N(net, read("ak_cote" + sort[6:])["Fac"]).over(-1e-4).v

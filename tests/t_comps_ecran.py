@@ -1,6 +1,7 @@
 """Avec fenêtre : tirer une compo du panneau Projet dans la timeline et dans la vue, la déplier, régler dedans, l'ouvrir d'un double-clic, revenir, annuler."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
+from bl_ext.user_default.nemo_kit import reperes
 from bl_ext.user_default.nemo_kit import tl_places
 from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, comp_ui, folders, folders_ops, layers, precomp
 Q = []; pas = lambda *F: Q.extend(F); D = bpy.data; NM = tl_places.NAME + 25
@@ -16,7 +17,7 @@ def cree():
     T.give_span(b, B); T.set_span(b, 15, 80); layers.sync_stack(B); W().scene = H; H.frame_set(30); T.redraw()
 def bouton(nom):
     """Milieu de la ligne d'une compo dans le panneau Projet"""
-    r, u = G("NLA_EDITOR", "UI"), 20 * bpy.context.preferences.system.ui_scale; L = [s for s in D.scenes if not units.backstage(s)]
+    r, u = G("NLA_EDITOR", "UI"), 20 * bpy.context.preferences.system.ui_scale; L = [s for s in D.scenes if not reperes.backstage(s)]
     return r.x + 70, r.y + r.height - HAUT[0] - u * .97 * L.index(D.scenes[nom])
 HAUT = [135]
 def ligne_(nom, k=0):

@@ -4,7 +4,7 @@ import sys
 import bpy
 sys.path.insert(0, os.environ["R"] + "/tests")
 from commun import compo, ok
-from bl_ext.user_default.nemo_kit import exprs, geste_champ, tous_ensemble as E, units
+from bl_ext.user_default.nemo_kit import expr_commandes, exprs, geste_champ, tous_ensemble as E, units
 
 C, NK, T = bpy.context, bpy.ops.nemo_kit, units.T()
 SOURIS, CLAVIER = (lambda: True), (lambda: False)
@@ -82,7 +82,7 @@ cles = [sorted({round(k.co.x) for fc in T.curves_for(o, "location") for k in fc.
 ok("chacun reçoit sa clé", all(20 in q and len(q) == 2 for q in cles), cles)
 NK.stopwatch(path="location")
 ok("et le chronomètre les retire aux trois", not any(T.curves_for(o, "location") for o in (a, b, c)))
-exprs.put(b, "location", "value")
+expr_commandes.put(b, "location", "value")
 avant = b.ak_x
 champ(a, "ak_x", 700)
 ok("un calque tenu par une expression reste à elle", round(b.ak_x) == round(avant), (avant, b.ak_x))

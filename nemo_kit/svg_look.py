@@ -1,11 +1,11 @@
 """Ce que l'export SVG sait dire d'un calque : par quel chemin il passe, son fond, son dégradé, ses contours."""
 import math
 import numpy as np
-from . import fx, mattes_image, precomp_opacite, svg_trace as tr
+from . import dossier, fx_pile, fx_table, mattes_image, shapes2d, svg_trace as tr
+from .aplats import color_source
 from .couleurs import srgb
-from .blending import image_node
 from .comp import PX
-from .layers import color_source
+from .fx_noeuds import image_node
 from .shapes2d import bounds
 from .svg_bits import FLAT, S255, SHAPE, STILL, nth, num
 from .svg_read import plane, read_ramp
@@ -21,13 +21,13 @@ class Look:
         return self.cache[k]
 
     def _plan(self, o):
-        E = [(i, k, h) for i, k, on, h in fx.full(o) if on and k not in STILL]
+        E = [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL]
         K = {k for _i, k, _h in E}
         P = {"E": E, "K": K, "halo": [(i, k) for i, k, _h in E if k in ("shadow", "glow")], "alpha": 1.0, "line": [], "tint": [(i, k, h) for i, k, h in E if k in FLAT]}
         image = lambda why: {**P, "how": "IMAGE", "why": why}
-        said = lambda L: image(" et ".join(sorted({fx.FX[k][0] for k in L})))
+        said = lambda L: image(" et ".join(sorted({fx_table.FX[k][0] for k in L})))
         rest = K - {"shadow", "glow"}
-        if precomp_opacite.LOW in o:
+        if dossier.LOW in o:
             return image("effets d'un dossier")
         if o.type == "GREASEPENCIL":
             return said(rest) if rest else {**P, "how": "DRAW"}
@@ -71,7 +71,7 @@ class Look:
         hard = SHAPE & K or "warp" in P or o.type == "MESH" and self._square(o) is None
         for i, k, _h in E:
             if k == "stroke":
-                v = {q[0]: self.val(o, fx.prop(i, q[0]), q[3]) for q in fx.FX["stroke"][3]}
+                v = {q[0]: self.val(o, fx_pile.prop(i, q[0]), q[3]) for q in fx_table.FX["stroke"][3]}
                 if v["grad"] > 1.5:
                     return image("dégradé le long du contour")
                 hard = hard or v["place"] > .5 or max(v["effd"], v["efff"], v["onde"], v["trem"]) > .01
@@ -146,7 +146,7 @@ class Look:
             x.to_curve_clear()
         for S in out.values():
             for z, P in S:                              # un segment droit n'a pas besoin de poignées
-                for a, b in tr.segments((z, P)):
+                for a, b in shapes2d.segments((z, P)):
                     dx, dy = b[0] - a[0], b[1] - a[1]
                     ln = math.hypot(dx, dy)
                     if ln > 0 and all(abs((h[0] - q[0]) * dy - (h[1] - q[1]) * dx) / ln < .004 for h, q in ((a[4:], a), (b[2:4], b))):

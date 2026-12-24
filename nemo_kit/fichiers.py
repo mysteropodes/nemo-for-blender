@@ -1,14 +1,15 @@
 """Les petits fichiers de réglages du kit : lire, et garder"""
 import json
 import os
-from . import rangement, tl_reprise
+import bpy
+from . import anciens_mots, rangement
 
 
 def store(name, default):
     p = os.path.join(rangement.dossier(), name)
     try:
         with open(p, encoding="utf-8") as f:
-            return p, json.loads(tl_reprise.words(f.read()))      # un bouton d'avant la 0.7 cite d'anciennes commandes
+            return p, json.loads(anciens_mots.words(f.read()))      # un bouton d'avant la 0.7 cite d'anciennes commandes
     except (OSError, ValueError):
         return p, default
 

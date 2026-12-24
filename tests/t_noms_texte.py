@@ -2,7 +2,7 @@
 import bpy, os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 import commun
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, noms_texte as N, nommer, renommer, source_text, precomp, folders, units, comp_lien, comp
+from bl_ext.user_default.nemo_kit import comp, comp_lien, dossier, expr_commandes, exprs, folders, nommer, noms_texte as N, precomp, renommer, source_text, units
 C = bpy.context; NK = bpy.ops.nemo_kit; T = units.T(); up = lambda: C.view_layer.update()
 def texte(s=None):
     NK.add_layer(kind="TEXT"); o = C.object
@@ -30,19 +30,19 @@ choisir(b); NK.duplicate() if hasattr(NK, "duplicate") and "NEMO_KIT_OT_duplicat
 # anciens projets, imports
 cu = bpy.data.curves.new("x", "FONT"); cu.body = "Vieux"; v = bpy.data.objects.new("Nom d'avant", cu); sc.collection.objects.link(v); up(); v.data.body = "Changé"; up(); ok("ancien projet : garde son nom", v.name == "Nom d'avant", v.name)
 # expressions
-e = texte("Cible"); f = texte("Suiveur"); exprs.put(f, "location", 'thisComp.layer("Cible").position'); e.data.body = 'Dit "oui"'; up(); ok("l'expression cite le nouveau nom", dit(f, "location") == 'thisComp.layer("Dit \\"oui\\"").position', dit(f, "location")); ok("… et marche", not exprs.rec(f, "location").get("err"), exprs.rec(f, "location"))
+e = texte("Cible"); f = texte("Suiveur"); expr_commandes.put(f, "location", 'thisComp.layer("Cible").position'); e.data.body = 'Dit "oui"'; up(); ok("l'expression cite le nouveau nom", dit(f, "location") == 'thisComp.layer("Dit \\"oui\\"").position', dit(f, "location")); ok("… et marche", not exprs.rec(f, "location").get("err"), exprs.rec(f, "location"))
 choisir(e); NK.layer_rename(new_name="Cible 2"); ok("renommé à la main : l'expression suit", dit(f, "location") == 'thisComp.layer("Cible 2").position', dit(f, "location"))
 # texte animé
 g = texte("Un"); sc.frame_set(1); source_text.key(g, 1); sc.frame_set(20); g.data.body = "Deux"; up(); source_text.edited(g); up(); K = source_text.keys(g); L = []
 for i in (1, 10, 20, 30, 5): sc.frame_set(i); up(); L.append((g.data.body, g.name))
 ok("animé par clés : le nom ne bouge pas à la lecture", len(K) == 2 and {n for _b, n in L} == {"Un"} and {b_ for b_, _n in L} == {"Un", "Deux"}, L)
 sc.frame_set(1); g.data.body = "Premier"; up(); source_text.edited(g); up(); up(); ok("la première clé change : le nom aussi", g.name == "Premier", (g.name, source_text.keys(g)))
-h = texte("Compteur"); exprs.put(h, exprs.TEXT, "Math.round(time * 10)"); L = set()
+h = texte("Compteur"); expr_commandes.put(h, exprs.TEXT, "Math.round(time * 10)"); L = set()
 for i in (1, 10, 30): sc.frame_set(i); up(); L.add((h.data.body, h.name))
 ok("par une expression : le nom reste", {n for _b, n in L} == {"Compteur"} and len(L) == 3, L)
 # dossier
-choisir(b, d); NK.folder(do="NEW") if False else NK.folder("EXEC_DEFAULT"); c = precomp.folder_any(C.object) if precomp.is_ctl(C.object) else next(iter(sc.collection.children)); k = precomp.ctl(c); print("DOSSIER", c.name, k and k.name)
-exprs.put(f, "location", f'thisComp.layer("{(k or c).name}").position'); NK.folder_rename("EXEC_DEFAULT", old=c.name, name="Titres"); ok("dossier renommé, l'expression suit", c.name == "Titres" and (not k or dit(f, "location") == 'thisComp.layer("Titres").position'), (c.name, dit(f, "location")))
+choisir(b, d); NK.folder(do="NEW") if False else NK.folder("EXEC_DEFAULT"); c = dossier.folder_any(C.object) if precomp.is_ctl(C.object) else next(iter(sc.collection.children)); k = precomp.ctl(c); print("DOSSIER", c.name, k and k.name)
+expr_commandes.put(f, "location", f'thisComp.layer("{(k or c).name}").position'); NK.folder_rename("EXEC_DEFAULT", old=c.name, name="Titres"); ok("dossier renommé, l'expression suit", c.name == "Titres" and (not k or dit(f, "location") == 'thisComp.layer("Titres").position'), (c.name, dit(f, "location")))
 ok("dossier : nom vide refusé", NK.folder_rename("EXEC_DEFAULT", old="Titres", name="  ") == {"CANCELLED"} and c.name == "Titres")
 # compo posée : l'origine suit son contenu, ses reflets portent le même nom
 from bl_ext.user_default.nemo_kit import comp_layer as cl, layers
@@ -54,5 +54,5 @@ def veille():
         cl.settle(C.scene); cl.log(); up()
 B = bpy.data.scenes.new("Logo"); comp.setup(B, 480, 270, 25, 2, (0, 0, 0), "2D", 1); va(B); m = texte("Marque"); tri(); va(sc); k = cl.place(C, B); tri(); M = lambda: [comp_lien.title(x) for x in cl.every(cl.scan(C.scene, k))]
 ok("compo posée : même nom dedans", M() == ["Marque"], M()); r = cl.every(cl.scan(sc, k))[0]; r.data.body = "Slogan"; r.update_tag(); up(); veille(); ok("retouché dedans : l'origine et le reflet suivent", m.data.body == "Slogan" and m.name == "Slogan" and M() == ["Slogan"], (m.data.body, m.name, M()))
-c = precomp.folder(k, sc); exprs.put(f, "location", f'thisComp.layer("{k.name}").position'); nommer.name(c, "Logo final"); veille(); ok("compo posée renommée, l'expression suit", comp_lien.title(c) == "Logo final" and exprs.rec(f, "location")["t"] == f'thisComp.layer("{k.name}").position' and not exprs.rec(f, "location").get("err"), (c.name, k.name, exprs.rec(f, "location")["t"], [s.name for s in bpy.data.scenes]))
+c = precomp.folder(k, sc); expr_commandes.put(f, "location", f'thisComp.layer("{k.name}").position'); nommer.name(c, "Logo final"); veille(); ok("compo posée renommée, l'expression suit", comp_lien.title(c) == "Logo final" and exprs.rec(f, "location")["t"] == f'thisComp.layer("{k.name}").position' and not exprs.rec(f, "location").get("err"), (c.name, k.name, exprs.rec(f, "location")["t"], [s.name for s in bpy.data.scenes]))
 ok("la compo du projet garde le sien", "Logo" in bpy.data.scenes)

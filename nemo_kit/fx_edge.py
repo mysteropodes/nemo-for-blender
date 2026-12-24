@@ -1,8 +1,9 @@
 """Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit.
 Une image lit sa transparence tout autour de chaque point ; un calque d'effets mesure la distance au bord ; un tracé se décale (fx_path.py)."""
 import math
-from .fx import prop
+from .fx_pile import prop
 from .fx_plus import N
+from .reperes import scenes
 
 TAPS = 16                                               # points lus sur le cercle, puis la moitié à mi-rayon : un trait fin n'y échappe pas
 KEYED = {"key", "luma"}                                 # effets qui creusent l'image avant celui-ci
@@ -14,18 +15,19 @@ def tap(net, o, node, at):
     n.name = "AK_fx_cache_soi"
     if node.image and node.image.source in {"MOVIE", "SEQUENCE"}:
         import bpy
-        from . import remap
-        s = bpy.context.scene if o.name in bpy.context.scene.objects else o.users_scene[0]
+        from . import temps_video
+        s = bpy.context.scene if o.name in bpy.context.scene.objects else next(iter(scenes(o)), bpy.context.scene)
         for k in ("frame_duration", "frame_start", "frame_offset", "use_auto_refresh", "use_cyclic"):
             setattr(n.image_user, k, getattr(node.image_user, k))
-        remap.adopt(o, s)
-        remap.wire(s, o, n)
+        temps_video.adopt(o, s)
+        temps_video.wire(s, o, n)
     return n
 
 
 def image(net, node, i, o, before):
     """→ ce qui reste visible. before : [(numéro, sorte, dossier)], ce qui a déjà creusé l'image"""
-    from .fx_color import alpha_step, attr, chained, lookup
+    from .fx_alpha import alpha_step
+    from .fx_noeuds import attr, chained, lookup
     if node.image is None:
         return None
     old = lookup(net, node)

@@ -2,9 +2,9 @@
 import math
 import threading
 import bpy
-from . import folders, precomp, precomp_opacite, tl_data
+from . import dossier, dossiers_lus, precomp, tl_data
 from .fx_comp import visibility
-from .units import backstage
+from .reperes import backstage
 
 HID, LOOK = "ak_eclipse", "ak_aspect"                   # caché par la timeline ; affichage d'avant le fil de fer
 RENDER, VIEW, MARK = 1, 2, 4                            # ce qu'elle a caché elle-même. Un ancien projet n'a que la marque 1 : elle vaut pour les deux
@@ -83,7 +83,7 @@ def guides(scene):
     out, every = {}, scene.collection.children_recursive
     if not any(o and o.ak_guide for o in scene.objects) and not any(c.ak_guide for c in every):
         return out
-    inn = precomp.inside(scene)
+    inn = dossier.inside(scene)
     home = inn or scene.collection
 
     def walk(c, up):
@@ -101,17 +101,17 @@ def guides(scene):
 
 def judge(scene):
     """f(calque) → (montré si l'on ne compte que l'œil, les solos, les guides et les dossiers masqués ; ses première et dernière images). f.guides : ceux qui ne se rendent pas"""
-    inn, hid = precomp.inside(scene), folders.marked(scene, "ak_hide")
+    inn, hid = dossier.inside(scene), dossiers_lus.marked(scene, "ak_hide")
     within = set(inn.all_objects) if inn else None
-    alone = {o for o in scene.objects if o and getattr(o, "ak_solo", False)} | folders.marked(scene, "ak_solo")
+    alone = {o for o in scene.objects if o and getattr(o, "ak_solo", False)} | dossiers_lus.marked(scene, "ak_solo")
     first, last, homes, G = scene.frame_start, scene.frame_end, [], guides(scene)
 
     def look(o):
-        if precomp_opacite.LOW in o:                            # l'ombre d'un dossier suit le dossier
+        if dossier.LOW in o:                            # l'ombre d'un dossier suit le dossier
             if not homes:
-                homes.append({precomp.ctl(c): c for c in scene.collection.children_recursive if precomp.ctl(c)})
+                homes.append({dossier.ctl(c): c for c in scene.collection.children_recursive if dossier.ctl(c)})
             c = homes[0].get(o.parent)
-            r = folders.span(c, scene) if c else None
+            r = dossiers_lus.span(c, scene) if c else None
             return r is not None and not c.ak_hide and o not in hid and (not alone or c.ak_solo or o in alone or any(x in alone for x in c.all_objects)) \
                 and (within is None or o in within), r or (1, 0)
         on = o.ak_visible and o not in hid
@@ -134,10 +134,10 @@ def refresh_visibility(scene, only=None):
     aside = threading.current_thread() is not threading.main_thread()
     vl = None if aside else bpy.context.view_layer if scene == bpy.context.scene else scene.view_layers[0]
     for o in objs if only is None else [o for o in only if o is not None and scene.objects.get(o.name) == o]:
-        if o is None or precomp.is_ctl(o) or o.library:
+        if o is None or dossier.is_ctl(o) or o.library:
             continue
         on, (a, b) = say(o)
-        on = on and a <= (f if precomp_opacite.LOW in o else case(at(o))) <= b and o not in out
+        on = on and a <= (f if dossier.LOW in o else case(at(o))) <= b and o not in out
         if o.get("ak_adjust"):
             visibility(o, on and not (_render[0] and o in say.guides))
         elif aside:

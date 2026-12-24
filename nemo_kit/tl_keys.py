@@ -1,8 +1,8 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
 from . import tl_data
+from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
-from .units import T, gesture
 
 BY_FRAME = .5                                           # deux clés à moins d'une demi-image sont à la même image
 

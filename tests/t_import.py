@@ -2,7 +2,7 @@
 DIT = {"logo - éléments": "logo - assets", "compatible PDF": "PDF Compatible", "abîmé": "damaged", "vide": "empty"}
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 import shutil, time, tempfile
-from bl_ext.user_default.nemo_kit import convert, documents, footage, pixels, precomp
+from bl_ext.user_default.nemo_kit import convert, documents, formats, footage, pixels, precomp
 D = tempfile.mkdtemp(dir=OUT); C = bpy.context; J = lambda n: os.path.join(D, n)
 def svg(nom, w, h, corps): open(J(nom), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{corps}</svg>'); return J(nom)
 def vide(w=480, h=270):
@@ -35,7 +35,7 @@ def dit(f, d=None):
     """Le message que l'opérateur affiche"""
     if d is not None: open(J(f), "wb").write(d)
     assert imp(f) == {"CANCELLED"}
-    try: documents.read(J(f), documents.store(J(f))) if f.endswith(documents.DOCS) else footage.add_image(C, J(f)); return ""
+    try: documents.read(J(f), documents.store(J(f))) if f.endswith(formats.DOCS) else footage.add_image(C, J(f)); return ""
     except (ValueError, RuntimeError) as e: return str(e)
 m = dit("vieux.eps", b"%!PS-Adobe"); ok(".eps : dit quoi faire", ".svg" in m, m); m = dit("vieux.ai", b"%!PS-Adobe-3.0 "); ok(".ai sans PDF : dit quoi faire", "compatible PDF" in m, m); m = dit("casse.psd", b"8BPS\0\1" + b"\0" * 9); ok(".psd abîmé", "abîmé" in m, m); m = dit("casse.mp4", b"rien du tout"); ok("vidéo abîmée", "casse.mp4" in m, m); m = dit("casse.svg", b"<svg"); ok(".svg abîmé", "svg" in m.lower() or "XML" in m, m)
 svg("rien.svg", 100, 100, "<g/>"); m = dit("rien.svg"); ok("document vide", "vide" in m, m)

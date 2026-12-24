@@ -1,8 +1,8 @@
 """Points d'entrée et de sortie des calques : on les choisit un par un ou à plusieurs, et on les tire ensemble.
 La sélection ne vit que dans la session ; elle retient l'identifiant du calque, qui tient aux renommages et aux annulations."""
-from . import folders, precomp
+from . import dossier, dossiers_lus
+from .reperes import T
 from .style import BG, rgb
-from .units import T
 
 SIDES = ("in", "out")
 REACH = 8                                               # largeur, dans la barre, où la souris prend un point
@@ -83,10 +83,10 @@ def bars(context, rows, subs):
     flat = scene.ak_2d
     out = [(o, *(f + t.late(o) for f in t.span_of(o, scene)), y0 + u(3), y1 - u(3)) for _i, o, y0, y1 in rows if not o.hide_select and not (flat and o.type == "GREASEPENCIL")]
     for c, p, y0, y1, _d in subs:
-        if p == t.ROW_FOLDER and not c.ak_lock and precomp.ctl(c):
-            r = folders.span(c, scene)
+        if p == t.ROW_FOLDER and not c.ak_lock and dossier.ctl(c):
+            r = dossiers_lus.span(c, scene)
             if r:
-                out.append((precomp.ctl(c), *(f + t.late(c) for f in r), y0 + u(5), y1 - u(5)))
+                out.append((dossier.ctl(c), *(f + t.late(c) for f in r), y0 + u(5), y1 - u(5)))
     return out
 
 

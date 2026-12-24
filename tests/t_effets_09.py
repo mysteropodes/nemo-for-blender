@@ -3,7 +3,7 @@ import sys, os, traceback; sys.path.insert(0, os.path.dirname(__file__))
 import commun
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import fx, fx_plus, fx_points
+from bl_ext.user_default.nemo_kit import fx, fx_pile, fx_plus, fx_points
 C, A = bpy.context, bpy.ops.nemo_kit
 W_, H_ = 480, 270
 def png(nom, a):
@@ -180,8 +180,8 @@ def _():
     from bl_ext.user_default.nemo_kit import footage, remap
     import subprocess; v = f"{OUT}/v.mp4"
     if not os.path.exists(v): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "25", "-i", f"{OUT}/suite/i_%03d.png", "-vf", "scale=480:270:flags=neighbor,format=yuv420p", "-crf", "6", "-g", "1", v], check=True)
-    compo(W_, H_); o = image("quatre"); ok("une image fixe : l'effet n'est pas proposé", not fx.fits(o, "shift"))
-    compo(W_, H_); footage.add_image(C, v); o = C.object; ok("une vidéo : il l'est", fx.fits(o, "shift")); C.view_layer.update(); ref = tout("t0", 26)[..., 0]; pente = float((tout("t1", 36)[..., 0] - ref).mean() / 10); ok("la vidéo témoin avance", 3 < pente < 5, pente)
+    compo(W_, H_); o = image("quatre"); ok("une image fixe : l'effet n'est pas proposé", not fx_pile.fits(o, "shift"))
+    compo(W_, H_); footage.add_image(C, v); o = C.object; ok("une vidéo : il l'est", fx_pile.fits(o, "shift")); C.view_layer.update(); ref = tout("t0", 26)[..., 0]; pente = float((tout("t1", 36)[..., 0] - ref).mean() / 10); ok("la vidéo témoin avance", 3 < pente < 5, pente)
     i = pose(o, "shift", maxi=.4); q = {s[0]: s for s in fx.FX["shift"][3]}; p = tout("sans_carte", 26)[..., 0]; d = (p - ref).mean(1) / pente; ok("sans carte, du haut (10 images plus tôt) au bas (10 plus tard) : le temps glisse", abs(d[8] - 9.4) < 1.6 and abs(d[-8] + 9.4) < 1.6 and abs(d[135]) < 1.2, (d[8], d[135], d[-8]))
     fx.set_param(o, i, q["inverse"], 1); p2 = tout("inverse", 26)[..., 0]; ok("Sens inverse", abs((p2 - ref).mean(1)[8] / pente + 9.4) < 1.6, (p2 - ref).mean(1)[8] / pente); fx.set_param(o, i, q["inverse"], 0)
     fx.set_param(o, i, q["maxi"], 0); ok("à zéro, rien ne change", ecart(tout("zero", 26)[..., :1], ref[..., None]) < .6); fx.set_param(o, i, q["maxi"], .4)

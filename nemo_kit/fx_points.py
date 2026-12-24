@@ -3,12 +3,12 @@ import math
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import coins, fx, fx_bend, fx_ops
+from . import coins, fx, fx_bend, fx_ops, fx_pile
 from .comp import PX, size_units
 from .fx_cadre import frame
 from .gfx import Pen
+from .reperes import T, in_comp
 from .style import rgb
-from .units import T, in_comp
 
 CORNERS = (("hgx", "hgy", 0, 1), ("hdx", "hdy", 1, 1), ("bdx", "bdy", 1, 0), ("bgx", "bgy", 0, 0))
 CENTER = {"shatter", "twirl", "bulge", "rblur", "mirror", "kaleido", "iris", "rramp", "sweep", "flare", "rays"}
@@ -19,10 +19,10 @@ _handle, _grab = None, [None]
 def points(o):
     """[(numéro d'effet, réglage X, réglage Y, place dans le calque, départ, dans la compo ?)]"""
     out = []
-    for i, k, on in fx.stack(o):
+    for i, k, on in fx_pile.stack(o):
         if not on:
             continue
-        g = lambda n: o.get(fx.prop(i, n), 0.0)
+        g = lambda n: o.get(fx_pile.prop(i, n), 0.0)
         if k == "pin":
             x0, y0, x1, y1 = frame(o)
             out += [(i, a, b, Vector((x1 if u else x0, y1 if v else y0, 0)) + Vector((g(a) / PX, -g(b) / PX, 0)), "pin") for a, b, u, v in CORNERS]
@@ -63,10 +63,10 @@ def zones(context):
     for x in context.scene.objects if o.type == "EMPTY" else (o,):
         if '"effector"' not in x.get("ak_fx", ""):
             continue
-        for i, k, on in fx.stack(x):
-            z = x.get(fx.prop(i, "zone")) if k == "effector" and on else None
+        for i, k, on in fx_pile.stack(x):
+            z = x.get(fx_pile.prop(i, "zone")) if k == "effector" and on else None
             if isinstance(z, bpy.types.Object) and (z == o or x == o):
-                q = z.matrix_world, x.get(fx.prop(i, "rayon"), 250) / PX, min(1, x.get(fx.prop(i, "bord"), 100) / 100), x.get(fx.prop(i, "genre"), 0) > .5
+                q = z.matrix_world, x.get(fx_pile.prop(i, "rayon"), 250) / PX, min(1, x.get(fx_pile.prop(i, "bord"), 100) / 100), x.get(fx_pile.prop(i, "genre"), 0) > .5
                 if q not in out:
                     out.append(q)
     return out
@@ -127,7 +127,7 @@ class AK_OT_fx_point(bpy.types.Operator):
             return {"PASS_THROUGH"}
         o, q = h
         self.o, self.i, self.names, self.compo, self.coin = o.name, q[0], q[1:3], q[4] == "compo", q[4] == "coin"
-        self.was = [coins.round_get(o)] * 2 if self.coin else [o.get(fx.prop(self.i, n), 0.0) for n in self.names]
+        self.was = [coins.round_get(o)] * 2 if self.coin else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
         self.z = place(o, q)
         self.at = self.local(context, event, o)
         _grab[0] = self.i, q[1]
@@ -149,9 +149,9 @@ class AK_OT_fx_point(bpy.types.Operator):
             coins.round_set(o, max(0, min((v[0] + v[1]) / 2, min(x1 - x0, y1 - y0) / 2 * PX)))
             return
         for n, x in zip(self.names, v):
-            q = next(q for k, kind, _on in fx.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
+            q = next(q for k, kind, _on in fx_pile.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
             fx.set_param(o, self.i, q, x)
-            fx_ops._key(o, fx.path(self.i, n))
+            fx_ops._key(o, fx_pile.path(self.i, n))
 
     def modal(self, context, event):
         o = bpy.data.objects.get(self.o)

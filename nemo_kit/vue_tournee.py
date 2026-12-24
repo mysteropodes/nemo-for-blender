@@ -17,8 +17,8 @@ def settle(a, scene=None):
     """Masque les calques d'effets d'une vue tournée quand l'un d'eux a une direction ou un centre. Le rendu ne change pas"""
     if not READY or a is None or a.type != "VIEW_3D":
         return
-    from .fx import stack
-    from .fx_comp import adjusts, ours
+    from .fx_pile import stack
+    from .fx_calques import adjusts, ours
     scene, sh, scr = scene or bpy.context.scene, a.spaces.active.shading, a.id_data
     hide = turned(a.spaces.active.region_3d) and ours(scene) and any(q[2] and q[1] in FLAT_FX for o in adjusts(scene) for q in stack(o))
     if hide and HIDDEN not in scr:

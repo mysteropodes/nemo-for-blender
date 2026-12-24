@@ -1,44 +1,17 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-import json
-import bpy
-from bpy.props import EnumProperty
-from . import fx
+from . import fx_pile, fx_table
 from .langue import fr
-from .net import Net
-from .units import T
+from .reperes import T
+from .text_lu import KIND, PROPS, RANGE, SPEC, WIG, get, used
+from .text_noeuds import A, COL, PIV, _cut, _named, _source, _store, _tree, inputs
 
-KIND = "texte"
-V = "2"
-A, COL, PIV = "ak_lettre", "ak_lcoul", "ak_piv"          # sur chaque lettre : opacité, couleur (déjà multipliée par sa part), pivot
-BY = ("Lettres", "Mots", "Lignes")
 SHAPES = ("Carré", "Rampe montante", "Rampe descendante", "Triangle", "Rond", "Lisse")
-RANGE = ("t_debut", "t_fin", "t_decalage", "t_quantite", "t_haut", "t_bas")
-WIG = ("t_vitesse", "t_correl")
-PROPS = ("t_x", "t_y", "t_ech", "t_rot", "t_opacite", "t_approche", "t_couleur")
-SPEC = {q[0]: q for q in fx.FX[KIND][3]}
-
-
-# ---------------------------------------------------------------- réglages d'un animateur
-def get(o, i, name, default=0):
-    return o.get(f"fx{i}_{name}", default)
-
-
-def used(o, i):
-    try:
-        return [p for p in PROPS if p in json.loads(get(o, i, "use", "[]"))]
-    except (TypeError, ValueError):
-        return []
-
-
-def shown(o, i):
-    """Réglages à montrer : le sélecteur, puis les propriétés qu'on a ajoutées"""
-    return [SPEC[k] for k in RANGE + (WIG if get(o, i, "sel") else ()) + tuple(used(o, i))]
 
 
 def animators(o):
-    return [s for s in fx.stack(o) if s[1] == KIND]
+    return [s for s in fx_pile.stack(o) if s[1] == KIND]
 
 
 def active(o):
@@ -52,55 +25,8 @@ def start(o, i):
         o[f"fx{i}_{k}"] = v
 
 
-# ---------------------------------------------------------------- nœuds
-def _tree(name, sockets, body):
-    full = f"Nemo Kit – {name} t{V}"
-    g = bpy.data.node_groups.get(full)
-    if g:
-        return g
-    g = bpy.data.node_groups.new(full, "GeometryNodeTree")
-    g.is_modifier = True
-    g.interface.new_socket("Géométrie", in_out="INPUT", socket_type="NodeSocketGeometry")
-    for n, t in sockets:
-        g.interface.new_socket(n, in_out="INPUT", socket_type="NodeSocket" + t)
-    g.interface.new_socket("Géométrie", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    net = Net(g)
-    gi = net("NodeGroupInput")
-    net("NodeGroupOutput", {0: body(net, gi.outputs[0], {s.name: s for s in gi.outputs if s.name and s.name != "Géométrie"})})
-    return g
-
-
-def _store(net, geo, name, v, kind):
-    return net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": name, "Value": v}, data_type=kind, domain="INSTANCE").outputs[0]
-
-
-def _named(net, name, kind):
-    return net("GeometryNodeInputNamedAttribute", {"Name": name}, data_type=kind).outputs["Attribute"]
-
-
 TEXT = [("Texte", "String"), ("Police", "Font"), ("Taille", "Float"), ("Aligner X", "Menu"), ("Aligner Y", "Menu"), ("Approche", "Float"), ("Mots", "Float"), ("Interligne", "Float"),
         ("Cadre L", "Float"), ("Cadre H", "Float"), ("Décalage X", "Float"), ("Décalage Y", "Float")]
-
-
-def _cut(net, geo, I):
-    """Un texte dans un cadre : ce qui en dépasse ne se voit pas"""
-    return _source(net, geo, I, True)
-
-
-def _source(net, _geo, I, cut=False):
-    s = net("GeometryNodeStringToCurves", {a: I[b] for a, b in (("String", "Texte"), ("Font", "Police"), ("Size", "Taille"), ("Align X", "Aligner X"), ("Align Y", "Aligner Y"), ("Character Spacing", "Approche"),
-                                                                ("Word Spacing", "Mots"), ("Line Spacing", "Interligne"), ("Text Box Width", "Cadre L"), ("Text Box Height", "Cadre H"))})
-    s.inputs["Pivot Point"].default_value = "Midpoint"
-    if cut and "Overflow" in s.inputs:                  # un menu ou un réglage du nœud, selon la version de Blender
-        s.inputs["Overflow"].default_value = "Truncate"
-    elif cut:
-        s.overflow = "TRUNCATE"
-    g, o = s.outputs[0], s.outputs
-    move = net.xyz(I["Décalage X"], I["Décalage Y"])
-    for name, v, kind in (("ak_l0", net("GeometryNodeInputIndex").outputs[0], "INT"), ("ak_l1", o["Word"], "INT"), ("ak_l2", o["Line"], "INT"), (PIV, net.vec("ADD", net.vec("ADD", o["Pivot Point"], net("GeometryNodeInputPosition").outputs[0]), move), "FLOAT_VECTOR"),
-                          (A, 1.0, "FLOAT"), (COL, (0, 0, 0, 0), "FLOAT_COLOR")):
-        g = _store(net, g, name, v, kind)
-    return net("GeometryNodeTranslateInstances", {0: g, "Translation": move, "Local Space": False}).outputs[0]
 
 
 def _finish(net, geo, I):
@@ -110,7 +36,7 @@ def _finish(net, geo, I):
     return net("GeometryNodeRealizeInstances", {0: f}).outputs[0]
 
 
-ANIM = [(fr(SPEC[k][1]), "Color" if SPEC[k][2] == fx.C else "Float") for k in RANGE + WIG + PROPS] + [("Selon", "Int"), ("Forme", "Int"), ("Trembler", "Bool"), ("Mélanger", "Bool"), ("Graine", "Int"), ("Colorer", "Bool"), ("Ancrage", "Float")]
+ANIM = [(fr(SPEC[k][1]), "Color" if SPEC[k][2] == fx_table.C else "Float") for k in RANGE + WIG + PROPS] + [("Selon", "Int"), ("Forme", "Int"), ("Trembler", "Bool"), ("Mélanger", "Bool"), ("Graine", "Int"), ("Colorer", "Bool"), ("Ancrage", "Float")]
 
 
 def _along(net, geo, I):
@@ -197,10 +123,6 @@ ALIGN = {"LEFT": "Left", "CENTER": "Center", "RIGHT": "Right", "JUSTIFY": "Justi
 ALIGN_Y = {"TOP_BASELINE": "Top Baseline", "TOP": "Top", "CENTER": "Middle", "BOTTOM_BASELINE": "Bottom Baseline", "BOTTOM": "Bottom"}
 
 
-def inputs(m):
-    return {it.name: getattr(m.properties.inputs, it.identifier) for it in m.node_group.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT" and it.name != "Géométrie"}
-
-
 def facts(o):
     """Ce que le calque texte dit de lui-même, et que ses lettres reprennent"""
     d = o.data
@@ -239,7 +161,7 @@ def build(o, mat):
     if not active(o):
         return False
     from . import text_path
-    from .fx_build import drive
+    from .fx_noeuds import drive
     road = text_path.spec(o)
 
     def add(name, g):
@@ -255,13 +177,13 @@ def build(o, mat):
         for k in RANGE + WIG + PROPS:
             q = SPEC[k]
             if k in PROPS and k not in use:             # propriété absente : sa valeur neutre
-                if q[2] != fx.C:
+                if q[2] != fx_table.C:
                     I[fr(q[1])].value = float(q[3])
-            elif q[2] == fx.C:
+            elif q[2] == fx_table.C:
                 for c in range(4):
-                    drive(o, m, ids[fr(q[1])], fx.prop(i, k), c)
+                    drive(o, m, ids[fr(q[1])], fx_pile.prop(i, k), c)
             else:
-                drive(o, m, ids[fr(q[1])], fx.prop(i, k))
+                drive(o, m, ids[fr(q[1])], fx_pile.prop(i, k))
         for n, v in (("Selon", int(get(o, i, "by"))), ("Forme", int(get(o, i, "shape"))), ("Trembler", bool(get(o, i, "sel"))), ("Mélanger", bool(get(o, i, "rand"))), ("Graine", int(get(o, i, "seed", 1))), ("Colorer", "t_couleur" in use)):
             I[n].value = v
     if road:
@@ -270,105 +192,3 @@ def build(o, mat):
     inputs(m)["Matière"].value = mat
     follow(o)
     return True
-
-
-@bpy.app.handlers.persistent
-def _tick(scene, *_a):
-    from . import text_path
-    for o in scene.objects:
-        if o.type == "FONT" and (FIRST in o.modifiers or text_path.mine(o)):
-            text_path.tick(o)
-            follow(o)
-
-
-# ---------------------------------------------------------------- animations prêtes à l'emploi
-# nom, forme, propriétés, part du texte en mouvement (%), mélangé, [apparition seulement ?]
-SOFT = 1
-PRESETS = {
-    "UP": ("Monte", SOFT, {"t_y": 90, "t_opacite": 0}, 45, 0), "FADE": ("Fondu", SOFT, {"t_opacite": 0}, 60, 0), "POP": ("Grossit", SOFT, {"t_ech": 0}, 40, 0),
-    "TURN": ("Pivote", SOFT, {"t_y": 60, "t_rot": 35, "t_opacite": 0}, 45, 0), "SLIDE": ("Glisse", SOFT, {"t_x": -140, "t_opacite": 0}, 50, 0), "DROP": ("Tombe", SOFT, {"t_y": -160, "t_opacite": 0}, 40, 0),
-    "TRACK": ("Se resserre", SOFT, {"t_approche": 60, "t_opacite": 0}, 100, 0), "TYPE": ("Machine à écrire", 0, {"t_opacite": 0}, 0, 0), "MIX": ("En désordre", SOFT, {"t_opacite": 0, "t_y": 40}, 35, 1),
-    "WAVE": ("Vague", 3, {"t_y": -50}, 45, 0), "LIGHT": ("Couleur qui passe", 3, {"t_couleur": (1, .35, .05, 1)}, 45, 0), "SHAKE": ("Tremble", 0, {"t_x": 8, "t_y": 14, "t_rot": 6}, 0, 0)}
-
-
-def set_use(o, i, keys):
-    o[f"fx{i}_use"] = json.dumps([k for k in PROPS if k in keys])
-
-
-def _keys(o, i, key, pts, soft):
-    p = fx.path(i, key)
-    for f, v in pts:
-        o[fx.prop(i, key)] = float(v)
-        o.keyframe_insert(p, frame=f)
-    for fc in T().curves_for(o, p):
-        ks = fc.keyframe_points
-        for k in ks:
-            k.interpolation = "BEZIER" if soft else "LINEAR"
-        if soft and len(ks) == 2:                       # part franchement, se pose longuement
-            (x0, y0), (x1, y1) = ks[0].co, ks[1].co
-            for k in ks:
-                k.handle_left_type = k.handle_right_type = "FREE"
-            ks[0].handle_right, ks[0].handle_left = (x0 + (x1 - x0) * .25, y0 + (y1 - y0) * .3), (x0 - 1, y0)
-            ks[1].handle_left, ks[1].handle_right = (x1 - (x1 - x0) * .55, y1), (x1 + 1, y1)
-        fc.update()
-
-
-def units_of(o, by):
-    s = o.data.body
-    return max(1, len(s) if by == 0 else len(s.split()) if by == 1 else len(s.splitlines()))
-
-
-def animate(context, o, style, by=0, out=False):
-    """Pose un animateur avec ses clés de Décalage (ou de Début), à partir de la tête de lecture"""
-    scene, t = context.scene, T()
-    name, shape, props, part, rand = PRESETS[style]
-    i = fx.add(context, o, KIND)
-    if i is None:
-        return None
-    o[f"fx{i}_by"], o[f"fx{i}_rand"] = by, rand
-    set_use(o, i, props)
-    for k, v in props.items():
-        fx.set_param(o, i, SPEC[k], v)
-    n, fps = units_of(o, by), scene.render.fps / (scene.render.fps_base or 1)
-    f = scene.frame_current
-    if style == "SHAKE":
-        o[f"fx{i}_sel"], o[f"fx{i}_shape"], keyed = 1, 0, []
-    elif style == "TYPE":
-        d = max(2, round(n * fps / 14))                 # quatorze lettres par seconde
-        o[f"fx{i}_shape"], keyed = 0, ["t_fin" if out else "t_debut"]
-        _keys(o, i, keyed[0], [(f, 0), (f + d, 100)], False)
-    else:
-        o[f"fx{i}_shape"], keyed = 2 if out and shape == SOFT else shape, ["t_decalage"]
-        fx.set_param(o, i, SPEC["t_fin"], part)
-        if shape == SOFT:
-            fx.set_param(o, i, SPEC["t_bas"], 100)
-            fx.set_param(o, i, SPEC["t_haut"], 20)
-        else:
-            fx.set_param(o, i, SPEC["t_haut"], 60)
-            fx.set_param(o, i, SPEC["t_bas"], 60)
-        d = round((min(1.8, .7 + .035 * n) if n > 1 else .6) * fps)
-        _keys(o, i, "t_decalage", [(f, -part), (f + d, 100)], shape == SOFT and not out)
-    fx.save(o, fx.stack(o))
-    if t:
-        t.show(o, {fx.path(i, k) for k in keyed or ["t_quantite"]} | set(t.shown(o)))
-        t.redraw()
-    scene.frame_set(f)
-    return i
-
-
-HOOKS = ("depsgraph_update_post", "frame_change_post")
-
-
-def register():
-    W = bpy.types.WindowManager
-    W.ak_txt_by = EnumProperty(name="Selon", items=[(str(n), v, "") for n, v in enumerate(BY)])
-    W.ak_txt_out = EnumProperty(name="Sens", items=[("IN", "Apparition", "Le texte arrive à partir de la tête de lecture"), ("OUT", "Disparition", "Le texte s'en va à partir de la tête de lecture")])
-    for h in HOOKS:
-        getattr(bpy.app.handlers, h).append(_tick)
-
-
-def unregister():
-    for h in HOOKS:
-        if _tick in getattr(bpy.app.handlers, h):
-            getattr(bpy.app.handlers, h).remove(_tick)
-    del bpy.types.WindowManager.ak_txt_by, bpy.types.WindowManager.ak_txt_out

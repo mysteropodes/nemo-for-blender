@@ -3,7 +3,7 @@ Une étape : titre, texte, where (ce qu'on encadre), measure (ce qu'on mesure), 
 import bpy
 from . import apercu_lecture, outil_actif, viewer
 from .parcours_lieux import obj
-from .units import T
+from .reperes import T
 
 LOC, SCA, OPA = "location", "scale", '["ak_opacite"]'
 
@@ -77,13 +77,13 @@ def show(name, *props):
 
 def key(name, prop, f, v=None):
     """Une clé à cette image, si elle manque. v : la valeur, en unités d'After"""
-    from . import units
+    from . import valeurs
     o = obj(name)
     if not o or f in keys(name, prop):
         return False
     if v is not None:
         for i, q in enumerate(v):
-            getattr(o, prop)[i] = units.from_ae(o, prop, i, q)
+            getattr(o, prop)[i] = valeurs.from_ae(o, prop, i, q)
     o.keyframe_insert(prop, frame=f)
     return True
 

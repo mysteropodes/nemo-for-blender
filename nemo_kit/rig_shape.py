@@ -74,7 +74,7 @@ def mesh_of(o):
 
 def picture(o, lo, hi):
     """Cases où l'image se voit, ou None si elle est pleine"""
-    from .blending import image_node
+    from .fx_noeuds import image_node
     n = image_node(o)
     im = n.image if n else None
     if im is None or im.channels != 4 or im.source in {"MOVIE", "SEQUENCE"} or im.depth in {8, 24, 48, 96}:
@@ -113,7 +113,7 @@ def outline(o):
         return 0, lambda R: None
     n = crc(P, E)
     if o.type == "MESH":
-        from .blending import image_node
+        from .fx_noeuds import image_node
         q = image_node(o)
         n = zlib.crc32(repr((n, q.image.name, q.image.filepath, tuple(q.image.size)) if q else n).encode())
 
@@ -203,7 +203,6 @@ def centre(x, P):
 
 def ensure(o, L, force=False):
     """L'objet de travail à jour, ou None quand la distance droite suffit, ou que la forme ne se découpe pas"""
-    from . import rig
     x = cage(o)
     if x and x.get("ak_pour") != o.name:                # calque copié ou renommé
         y = bpy.data.objects.get(x.get("ak_pour", ""))
@@ -215,7 +214,7 @@ def ensure(o, L, force=False):
         drop(o)
         return None
     try:
-        R = rig.rest(L)
+        R = rest(L)
         n, make = outline(o)
         sig = f"{n} {zlib.crc32(R.tobytes())}"
         if x is None or x.get("ak_sig") != sig:
@@ -238,8 +237,7 @@ def ensure(o, L, force=False):
 
 def glimpse(o, L):
     """Découpe et influences d'un calque réglé sur « Distance », pour les montrer sans rien ranger dans le projet"""
-    from . import rig
-    R, ch = rig.rest(L), rig.chains(L)
+    R, ch = rest(L), chains(L)
     q, sig = _known.get(o.name + "\n"), (R.tobytes(), ch, o.ak_rig.stiff)
     if q is None or q["sig"] != sig:
         got = outline(o)[1](R) or (np.zeros((0, 2)), np.zeros((0, 3), int))
@@ -249,7 +247,6 @@ def glimpse(o, L):
 
 def renew(o, x, V, F, L, sig):
     """Nouvelle découpe. Les retouches au pinceau passent de l'ancienne à la nouvelle"""
-    from .rig import AT
     me = bpy.data.meshes.new(f"Forme – {o.name}")
     me.from_pydata([(*v, 0) for v in (V / PX).tolist()], [], F.tolist())
     now = {str(c[AT]): list(c["ak_rest"][:2]) for c in L}
@@ -274,8 +271,7 @@ def renew(o, x, V, F, L, sig):
 
 def auto(o, L, x):
     """Influences automatiques en chaque point de la découpe"""
-    from . import rig
-    q, R, ch = known(x), rig.rest(L), rig.chains(L)
+    q, R, ch = known(x), rest(L), chains(L)
     if o.ak_rig.zone == "LINE":
         return rm.weights(q["V"], R, ch, o.ak_rig.stiff)
     if q.get("ch") != ch:
@@ -291,21 +287,20 @@ def whole(W):
 
 def weigh(o, L, x=None, W=None):
     """Range les influences, retouches comprises. W : celles que le pinceau vient de poser"""
-    from . import rig
     x = x or cage(o)
     if x is None:
         return
-    me, q, ids = x.data, known(x), [c[rig.AT] for c in L]
+    me, q, ids = x.data, known(x), [c[AT] for c in L]
     if W is None:
         W = auto(o, L, x)
         D = np.stack([fetch(me, f"ak_d{i}") for i in ids], 1)
         if D.any():
             W = whole(W + D)
-    G, ch = rz.slopes(q["V"], q["F"], W), rig.chains(L)
+    G, ch = rz.slopes(q["V"], q["F"], W), chains(L)
     for k in range(len(L)):
         store(me, f"ak_w{k}", np.concatenate([W[:, k:k + 1], G[:, k]], 1))
     share = np.stack([W[:, [k for k, c in enumerate(ch) if c == n]].sum(1) for n in sorted(set(ch))], 1)
-    C, T = rz.axis(q["V"], rig.rest(L), ch, share)
+    C, T = rz.axis(q["V"], rest(L), ch, share)
     store(me, "ak_c", C)
     store(me, "ak_t", T)
     for n in [a.name for a in me.attributes if a.name[:4] == "ak_w" and int(a.name[4:]) >= len(L) or a.name[:4] == "ak_d" and int(a.name[4:]) not in ids]:
@@ -317,7 +312,6 @@ def weigh(o, L, x=None, W=None):
 
 def retouch(o, L, x, W):
     """Garde ce que le pinceau a changé, en écart à l'influence automatique"""
-    from .rig import AT
     D = W - auto(o, L, x)
     for k, c in enumerate(L):
         store(x.data, f"ak_d{c[AT]}", D[:, k])
@@ -345,9 +339,20 @@ def seen(deps):
 
 def stale(o):
     """La forme au repos a-t-elle changé ? Jamais pendant un geste ni la lecture"""
-    from .units import gesture
+    from .reperes import gesture
     if o.name not in _touched or gesture() or any(w.screen.is_animation_playing for w in bpy.context.window_manager.windows):
         return False
     _touched.discard(o.name)
     x = cage(o)
     return x is not None and str(outline(o)[0]) != x.get("ak_sig", "").split(" ")[0]
+
+
+MOD, AT, WHO = "Shapper", "ak_os", "ak_rig_de"
+
+
+def chains(L):
+    return [int(c.get("ak_chaine", 1)) for c in L]
+
+
+def rest(L):
+    return np.array([[c["ak_rest"][0], c["ak_rest"][1]] for c in L], float).reshape(-1, 2) * PX

@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import folders, folders_ops, machine, nommer, precomp, tl_data, tl_keys, traj
+from . import dossier, folders, folders_ops, machine, nommer, precomp, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -214,7 +214,7 @@ def _label(context, name, c):
     if o is None:
         return {"CANCELLED"}
     x = precomp.folder(o, context.scene) or o           # le contrôle d'un dossier : c'est le dossier qui prend la couleur
-    L = precomp.items(T().picked_layers(context), context.scene)
+    L = dossier.items(T().picked_layers(context), context.scene)
     for q in L if x in L else [x]:
         q.ak_teinte, q.ak_teinte_choisie = c, True
     T().redraw()

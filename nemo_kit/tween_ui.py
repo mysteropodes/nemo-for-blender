@@ -1,8 +1,9 @@
 """Les intervalles : leurs réglages dans un volet"""
 import bpy
-from . import anim2d, kease, units
-from .tween import EASES, cut_curve, here, read
-from .units import in_comp
+from . import anim2d, kease_appel, reperes
+from .reperes import in_comp
+from .tween import EASES, cut_curve, here
+from .tween_lu import read
 
 
 def card(l, context):
@@ -28,7 +29,7 @@ def card(l, context):
     g = c.grid_flow(columns=2, even_columns=True, align=True)
     for key, name, _c in EASES:
         g.operator("nemo_kit.ease2d", text=name, depress=key == now).kind = key
-    if kease.there():
+    if kease_appel.there():
         c.operator("nemo_kit.ease2d", text="Appliquer la courbe de Kease", icon="CHECKMARK" if now == "PTS" else "NONE").kind = "KEASE"
     if now == "PTS":
         c.label(text="Courbe à plusieurs points")
@@ -65,7 +66,7 @@ class _Tween:
 
 
 AK_PT_tween = type("AK_PT_tween", (_Tween, bpy.types.Panel), {"bl_label": "Intervalles", "bl_idname": "AK_PT_tween"})
-AK_PT_tween_3d = type("AK_PT_tween_3d", (_Tween, bpy.types.Panel), {"bl_label": "Intervalles", "bl_idname": "AK_PT_tween_3d", "bl_space_type": "VIEW_3D", "bl_category": units.SPACE})
+AK_PT_tween_3d = type("AK_PT_tween_3d", (_Tween, bpy.types.Panel), {"bl_label": "Intervalles", "bl_idname": "AK_PT_tween_3d", "bl_space_type": "VIEW_3D", "bl_category": reperes.SPACE})
 
 
 classes = (AK_PT_tween_pop, AK_PT_tween, AK_PT_tween_3d)

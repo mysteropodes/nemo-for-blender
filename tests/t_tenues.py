@@ -2,7 +2,7 @@
 CAS=1 à 5 : un seul cas. AK_SANS=1 : sans la garde du kit, pour vérifier que le test voit bien le défaut."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import autokey, floating, gestures, gestes_zones, source_text, tlinks, traj, units as U
+from bl_ext.user_default.nemo_kit import autokey, floating, gestures, gestes_zones, source_text, tlinks, traj, units as U, reperes
 CAS, TL = os.environ.get("CAS", ""), "DOPESHEET_EDITOR"
 if "AK_SANS" in os.environ:
     for m in (autokey, tlinks, traj, source_text): m.gesture = lambda *_a: False
@@ -109,7 +109,7 @@ cas(4, quatre, *trois, lambda: ok("texte de départ", O("K0").data.body == "deux
     lambda: setattr(O("K0").data, "body", "retouche"), *trois, lambda: ok("retoucher le texte pose toujours une clé", source_text.at(O("K0"), 33) == "retouche" and nb(cles(R["L"])) == nb(R["n"]) + 1, source_text.keys(O("K0"))))
 
 # 5. au repos, la garde ne retient rien : volets flottants, lecture, animation 2D ; et la clé manquante finit par venir
-def repos(n): return lambda: ok("rien ne retient la garde : " + n, not U.gesture(), [m.bl_idname for w in bpy.context.window_manager.windows for m in w.modal_operators])
+def repos(n): return lambda: ok("rien ne retient la garde : " + n, not reperes.gesture(), [m.bl_idname for w in bpy.context.window_manager.windows for m in w.modal_operators])
 def volet(k, d):
     def f():
         with vue(): bpy.ops.nemo_kit.pane(pane=k, do=d)

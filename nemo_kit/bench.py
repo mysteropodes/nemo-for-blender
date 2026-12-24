@@ -1,9 +1,9 @@
 """Ce que partagent les outils de l'onglet « Outils » : le volet, les calques choisis, des courbes de Bézier simples tirées de valeurs image par image."""
 import numpy as np
 from mathutils import Vector
-from . import exprs, pivot_place, precomp, units
+from . import cadres, dossier, expr_notes, pivot_place
 from .comp import PX
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 
 class Pane:
@@ -31,23 +31,15 @@ def fps(s):
 
 def picked(context, folders=False):
     """Les calques choisis, du haut vers le bas de la timeline, sans la caméra ni ceux qui sont verrouillés"""
-    from .folders import ordered
-    return [o for o in ordered(context.scene) if o.select_get() and not o.hide_select and o.type not in {"CAMERA", "LIGHT"} and "ak_dessous" not in o and (folders or not precomp.is_ctl(o))]
-
-
-def center(o):
-    """Le milieu du calque dans la compo, en unités"""
-    if o.type == "EMPTY" and not precomp.is_ctl(o):
-        return o.matrix_world.translation.copy()
-    B = [o.matrix_world @ c for c in units.box(o)]
-    return Vector((min(p.x for p in B) + max(p.x for p in B), min(p.y for p in B) + max(p.y for p in B), 0)) / 2
+    from .dossiers_lus import ordered
+    return [o for o in ordered(context.scene) if o.select_get() and not o.hide_select and o.type not in {"CAMERA", "LIGHT"} and "ak_dessous" not in o and (folders or not dossier.is_ctl(o))]
 
 
 def size(o):
     """Largeur et hauteur du calque dans la compo, en unités"""
-    if o.type == "EMPTY" and not precomp.is_ctl(o):
+    if o.type == "EMPTY" and not dossier.is_ctl(o):
         return 0.0, 0.0
-    B = [o.matrix_world @ c for c in units.box(o)]
+    B = [o.matrix_world @ c for c in cadres.box(o)]
     return max(p.x for p in B) - min(p.x for p in B), max(p.y for p in B) - min(p.y for p in B)
 
 
@@ -60,7 +52,7 @@ def shift(o, d):
 
 def field(o, path):
     """Une propriété qu'on peut lire et changer image par image, sans expression par-dessus"""
-    return not exprs.on(o, path)
+    return not expr_notes.on(o, path)
 
 
 # ---------------------------------------------------------------- des valeurs aux clés

@@ -5,14 +5,19 @@ import bmesh
 import bpy
 import bpy.utils.previews
 from bpy.props import EnumProperty
+from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import fond_contour, fx, paint, pen, units
-from .blending import image_node
-from .layers import add_layer, flat_material
+from . import fond_contour, paint, pen, reperes
+from .aplats import flat_material
+from .cadres import box
+from .comp import comp_camera, place_camera
+from .empile import add_layer
+from .fx_noeuds import image_node
 from .outil_actif import DRAW, current, focus
-from .outils_clic import twice
 from .outils_familles import CAMERA, DRAWN, PAINT, SHAPES, SOLIDS, VIEWS
-from .units import box
+from .pen import cut
+from .reperes import T
+from .outils_clic import twice
 
 # clé : (nom, aide, curseur) ; ceux sans curseur s'appuient sur un outil de Blender
 TOOLS = {
@@ -41,6 +46,7 @@ CYCLES_2D = {"H": VIEWS, "G": ("PEN", "POINTS"), "Q": DRAWN, "C": ("SELECT",), "
 PICTURE = {"G_LINE": "g_line", "G_BOX": "rect", "G_CIRCLE": "ellipse"}
 HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Image choisie : pose un masque"),
         **dict.fromkeys(SOLIDS, "Glisser pour dessiner l'objet à sa taille, clic pour la taille par défaut")}
+OWN = {"ANCHOR": "nemo_kit.anchor_drag", "TEXT": "nemo_kit.text_draw"}      # leur geste a son opérateur
 _icons = None
 
 
@@ -156,21 +162,7 @@ def under(context, p, only=None):
     return None
 
 
-def cut(op, context, src, shape):
-    """La forme devient le masque de l'image"""
-    context.view_layer.update()
-    focus(context, src)
-    shape.select_set(True)
-    context.view_layer.objects.active = shape
-    if bpy.ops.nemo_kit.matte() == {"FINISHED"}:
-        name = src.name
-        shape.name = f"{name} – masque"
-        if not any(q[1] == "mask" for q in fx.stack(shape)):
-            fx.add(context, shape, "mask")              # Contour progressif, Extension, Opacité, Inverser
-        focus(context, shape)
-        op.report({"INFO"}, f"Masque posé sur {name}. Pour une forme libre, désélectionner l'image d'abord")
-
-
+# ---------------------------------------------------------------- à la souris
 # ---------------------------------------------------------------- choisir un outil
 def set_brush(kind, name):
     try:
@@ -209,7 +201,7 @@ def leave(op, context):
         n = image_node(o)
         if n and n.image.is_dirty:
             n.image.pack()
-        for a in units.partout(context):
+        for a in reperes.partout(context):
             if a.type == "VIEW_3D":
                 a.spaces.active.overlay.show_cursor = False
     if o.type == "CURVE":
@@ -347,7 +339,6 @@ def _tool(k):
         "bl_keymap": (*((("nemo_kit.canvas_turn", {"type": "LEFTMOUSE", "value": "PRESS", "alt": True, "shift": -1}, None),) if k in ALT_FREE and len(VIEWS) > 1 else ()), (OWN[k], {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, None) if k in OWN else ("nemo_kit.canvas", {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, {"properties": [("tool", k)]}),)})
 
 
-OWN = {"ANCHOR": "nemo_kit.anchor_drag", "TEXT": "nemo_kit.text_draw"}      # leur geste a son opérateur
 ALT_FREE = ("ANCHOR", "TEXT", "PUPPET", *CAMERA)          # outils sans rôle pour Alt : Alt+glisser y tourne la vue
 _tools = [_tool(k) for k, v in TOOLS.items() if v[2] and (k != "TURN" or len(VIEWS) > 1)]
 classes = (AK_OT_tool,)

@@ -1,10 +1,10 @@
 """Le dessin du champ d'expression dans la timeline, de ses propositions, de la ligne « Expression : … » et du graphe du résultat"""
-from . import expr, expr_saisie, exprs, fx, links
+from . import expr_notes, expr_saisie, expr_valeurs, exprs, fx_pile, liens_lus
 from .expr_saisie import EX, Zone, editing, fault, folds, has, is_open, mono
 from .gfx import Pen, clip, fit, icon, text as say_ui, width
+from .reperes import T
 from .style import ACCENT, ACCENT_HI, BG, DIM, FAINT, GUTTER, PANEL3, TEXT, rgb
 from .text_field import cells, match, painted
-from .units import T
 
 SHOWN = 8                                               # propositions montrées
 RED, WARN = "F08A80", "F2C14E"
@@ -38,7 +38,7 @@ def paint(z, low, high):
     if z.on and expr_saisie.live.chase:
         z.chase()
         expr_saisie.live.chase = False
-    r = exprs.rec(z.o, z.p)
+    r = expr_notes.rec(z.o, z.p)
     off = bool(r and not r["on"]) and not z.on
     p.rect(0, z.bottom + 1, z.x1 + u(5), z.y1 + u(2), rgb("1A191D"))
     p.rect(z.x0, z.y0, z.x1, z.y1, rgb(GUTTER), u(3), rgb(RED if z.err else ACCENT_HI if z.on else PANEL3, .9 if z.on or z.err else 1), 1)
@@ -169,10 +169,10 @@ def draw_row(p, say, o, row, y0, y1, w):
     """À gauche : « Expression : Opacité » et ses icônes"""
     from . import tl_places
     u, path = T().px, row[len(EX):]
-    r, d = exprs.rec(o, path), folds(o).get(path, [0, 0])
+    r, d = expr_notes.rec(o, path), folds(o).get(path, [0, 0])
     p.rect(u(3), y0 + 1, w + u(9), y1 - 1, rgb("17161A"), u(5))
     cy = y1 - u(17)
-    name = f"Expression : {fx.label(o, path)}"
+    name = f"Expression : {fx_pile.label(o, path)}"
     room = u(tl_places.VALUE - tl_places.PROP + 5)
     s = next((q for q in (11, 10, 9) if fit(name, u(q), room) == name), 9)
     say(u(tl_places.PROP), cy - u(4), fit(name, u(s), room), u(s), rgb(TEXT, .85))
@@ -205,13 +205,13 @@ def draw_row(p, say, o, row, y0, y1, w):
 
 # ---------------------------------------------------------------- allumer, couper, montrer le graphe du résultat
 def active(o, p):
-    r = exprs.rec(o, p)
+    r = expr_notes.rec(o, p)
     if r:
         return r["on"]
-    D = links.drivers(o, p)
+    D = liens_lus.drivers(o, p)
     if D:
         return not all(d.mute for d in D)
-    return any(not m.mute for fc in T().curves_for(o, p) for m in fc.modifiers if m.type in expr.MINE)
+    return any(not m.mute for fc in T().curves_for(o, p) for m in fc.modifiers if m.type in expr_notes.MINE)
 
 
 def results(context, f0, f1):
@@ -223,9 +223,9 @@ def results(context, f0, f1):
     a, b = max(sc.frame_start, int(f0)), min(sc.frame_end, int(f1) + 1)
     for o in T().picked_layers(context):
         for p, q in folds(o).items():
-            if not q[1] or p == exprs.TEXT or not has(o, p) or not active(o, p) or b <= a:
+            if not q[1] or p == expr_notes.TEXT or not has(o, p) or not active(o, p) or b <= a:
                 continue
-            V = [exprs.out(o, p, exprs.post(o, p, f)) for f in range(a, b + 1)]
+            V = [expr_valeurs.out(o, p, exprs.post(o, p, f)) for f in range(a, b + 1)]
             many = isinstance(V[0], list)
             C = list(zip(*V)) if many else [V]
             if sc.ak_graph_kind == "SPEED":

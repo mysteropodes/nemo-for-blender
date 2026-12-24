@@ -2,11 +2,11 @@
 Et les gestes repris de Nemo : boîte de clés, boîte de calques, influence, TimeOffset."""
 import math
 import bpy
-from . import cage, expr_field, folders, gestes_dessin, precomp, skin, tl_appui, tl_bords, tl_data, tl_defile, tl_gestes, tl_keys, tlinks
+from . import cage, expr_field, folders, gestes_dessin, precomp, skin, tl_appui, tl_bords, tl_defile, tl_durees, tl_gestes, tl_keys, tlinks
 from .gestes_cles import chosen, finish, put, set_influence, store, time_offset
 from .gestes_tenue import Tenue
 from .gestes_zones import hit, on_label
-from .units import T, in_timeline
+from .reperes import T, in_timeline
 
 CARRY = {"KEY", "SPAN", "K_FILL", "EDGE"}              # ces gestes emportent ensemble les clés et les points choisis
 
@@ -226,7 +226,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             if event.shift:
                 d = self.snap(context, {"IN": [a], "OUT": [b + 1]}.get(self.obj, [a, b + 1]), d)
             a, b = tl_gestes.work_at(self.obj, a, b, d)
-            tl_data.set_work(sc, a, b)
+            tl_durees.set_work(sc, a, b)
             return f"Zone de travail : {skin.timecode(sc, a)} à {skin.timecode(sc, b)}   (Maj : aimanter)"
         if k == "MARK":
             if event.shift:

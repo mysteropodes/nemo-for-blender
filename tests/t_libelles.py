@@ -2,9 +2,9 @@
 GARDE = "Motion|After"
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import units, langue, viewer, graph, finder, skin
+from bl_ext.user_default.nemo_kit import units, reperes, langue, viewer, graph, finder, skin
 P = "." if langue.EN else ","
-ok("nombre de la timeline", units.fr(950) == "950" + P + "0", units.fr(950)); ok("zéro sans signe", units.fr(-.01) == "0" + P + "0", units.fr(-.01)); ok("graphe", graph.number(12.34) == "12" + P + "3", graph.number(12.34)); ok("échelle, rotation", P in units.show("scale", 33.3) and P in units.show(units.ROT, 400.5), (units.show("scale", 33.3), units.show(units.ROT, 400.5)))
+ok("nombre de la timeline", reperes.fr(950) == "950" + P + "0", reperes.fr(950)); ok("zéro sans signe", reperes.fr(-.01) == "0" + P + "0", reperes.fr(-.01)); ok("graphe", graph.number(12.34) == "12" + P + "3", graph.number(12.34)); ok("échelle, rotation", P in reperes.show("scale", 33.3) and P in reperes.show(units.ROT, 400.5), (reperes.show("scale", 33.3), reperes.show(units.ROT, 400.5)))
 n = lambda o: o.get_rna_type().name
 new, s = n(bpy.ops.nemo_kit.comp_new), n(bpy.ops.nemo_kit.comp_settings); names = [c[0] for c in finder.CMDS]
 ok("nouvelle composition : même nom partout", new + "…" in names, new); ok("réglages : même nom partout", s + "…" in names, s)

@@ -6,7 +6,7 @@ import re
 import tempfile
 import bpy
 import numpy as np
-from . import comp, folders, mattes_image, pixels, svg_trace as tr
+from . import caches, comp, dossiers_lus, mattes_image, pixels, svg_trace as tr
 from .net import Net
 from .svg_bits import FLAT, disp, group, lin, luma, nth, num
 
@@ -174,7 +174,7 @@ class Shot:
     def veil(self, k, deep=0):
         """Les caches d'un calque ou d'un dossier → l'attribut à poser sur son groupe"""
         run = None
-        L = [q for q in k.ak_mattes if mattes_image.target(q)]
+        L = [q for q in k.ak_mattes if caches.target(q)]
         if not L or deep > 4:
             return {}
         for n, q in enumerate(L):
@@ -199,7 +199,7 @@ class Shot:
         return {"mask": run}
 
     def stack(self, L):
-        rank = {o: n for n, o in enumerate(folders.flat(self.nodes))}
+        rank = {o: n for n, o in enumerate(dossiers_lus.flat(self.nodes))}
         return sorted(L, key=lambda o: rank.get(o, 1e9))
 
     def blade(self, q):
@@ -210,7 +210,7 @@ class Shot:
         out = []
         for x in X:
             P, A = self.plan(x), self.grid(x)
-            if A is None or P["how"] not in ("SOURCE", "SHAPE") or self.own(x) * P["alpha"] < .9995 or mattes_image.live(x) or "grad" in P and min(P["grad"]["f"](t / 8)[3] for t in range(9)) < .999 or x.ak_duree and not x.ak_entree <= self.s.frame_current <= x.ak_sortie:
+            if A is None or P["how"] not in ("SOURCE", "SHAPE") or self.own(x) * P["alpha"] < .9995 or caches.live(x) or "grad" in P and min(P["grad"]["f"](t / 8)[3] for t in range(9)) < .999 or x.ak_duree and not x.ak_entree <= self.s.frame_current <= x.ak_sortie:
                 return None
             if P["how"] == "SOURCE" and not P["K"] - FLAT - {"shadow", "glow", "ramp"}:
                 S = [s for _m, q_ in self.source(x) for s in q_]

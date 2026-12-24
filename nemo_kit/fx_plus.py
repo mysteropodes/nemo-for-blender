@@ -1,7 +1,10 @@
 """Effets arrivés avec la 0.8. Les formules s'écrivent une fois : elles servent à la matière d'un calque, à sa géométrie et au composite d'un calque d'effets.
 Partout ici, une place se compte en pixels depuis le centre du calque, y vers le bas, comme dans After."""
 import math
+from . import reperes
 from .comp import PX
+from .fx_noeuds import visible
+from .reperes import scenes
 
 TAU = 2 * math.pi
 TONE = {"bw", "vib", "swap"}                            # une couleur en devient une autre
@@ -89,7 +92,7 @@ def times(net, c, k):
 
 
 def seen(net, c, back=False):
-    from .fx_color import visible
+    from .fx_noeuds import visible
     return visible(net, c, back)
 
 
@@ -207,9 +210,9 @@ def cut(net, kind, i, src, home, owner, a, size=(1, 1)):
         return (k + inv * (1 - k * 2)).v
     if kind == "gwipe":
         from types import SimpleNamespace
-        from .blending import image_node
+        from .fx_noeuds import image_node
         from .mattes_image import gradient, grey as flat, read_image
-        from .fx import prop
+        from .fx_pile import prop
         x = owner.get(prop(i, "carte")) if owner else None
         if x is None or x == owner:
             y = lum(net, src)
@@ -246,7 +249,7 @@ def cut(net, kind, i, src, home, owner, a, size=(1, 1)):
         d = abs(Y - k * gap - (N(net, q) - .5) * 2 * v("tremble"))
         on = 1 - d.span(wide * .5 - .5, wide * .5 + .5)
         out = on if out is None else out.least(on)
-    from .fx_color import place
+    from .fx_noeuds import place
     g = net("ShaderNodeSeparateXYZ", {0: place(net, home, size)}).outputs
     t = v("angle").rad()
     c, s = t.cos(), t.sin()
@@ -304,14 +307,15 @@ EDGE = {"polar": "EXTEND", "mirror": "CLIP", "kaleido": "MIRROR", "cards": "EXTE
 
 def choices(o, i, kind):
     """Les réglages à liste, lus maintenant : ils changent les nœuds"""
-    from .fx import CHOICE, FX, prop
+    from .fx_table import CHOICE, FX
+    from .fx_pile import prop
     return {q[0]: int(min(max(o.get(prop(i, q[0]), q[3]), 0), len(CHOICE[kind, q[0]]) - 1)) for q in FX[kind][3] if (kind, q[0]) in CHOICE}
 
 
 def unfold(net, node, i, kind, o):
     """Une image : son nœud lit ailleurs → ce qui reste visible, ou rien"""
-    from .fx import prop
-    from .fx_color import attr, chained, lookup
+    from .fx_pile import prop
+    from .fx_noeuds import attr, chained, lookup
     old = lookup(net, node)
     w, h = node.image.size if node.image else (0, 0)
     w, h = float(w or 1920), float(h or 1080)
@@ -374,7 +378,6 @@ def step(net, o, i, kind, img, scene, v, col, size):
         both = net.vec("MINIMUM", times(net, both, n("force") * .02), (1, 1, 1))
         out = both if choices(o, i, kind)["fond"] else net.vec("SUBTRACT", (1, 1, 1), both)
         return net.mix((n("melange") * .01).v, seen(net, out, True), img)
-    from .fx_color import simple
     r, g, b = rgb(net, both)
     line = r.least(g).least(b).span(n("seuil") * .01, n("seuil") * .01 + .12, True) * n("trait") * .01
     return net.mix(line.v, simple(net, "postcol", base, v, col), col("couleur"))
@@ -383,7 +386,7 @@ def step(net, o, i, kind, img, scene, v, col, size):
 # ---------------------------------------------------------------- à la pose
 def start(o, i, kind):
     """Le centre ou les deux points de l'effet se placent d'après le calque : un texte n'a pas son origine au milieu"""
-    from .fx import prop
+    from .fx_pile import prop
     from .fx_cadre import frame
     if o.type not in {"MESH", "CURVE", "FONT"} and "ak_ctl" not in o:
         return
@@ -391,7 +394,7 @@ def start(o, i, kind):
     put = lambda k, v: o.__setitem__(prop(i, k), round(float(v), 1))
     cx, cy = (x0 + x1) / 2, -(y0 + y1) / 2
     if kind in {"shatter", "particles"}:                # l'effet part de l'image où on le pose
-        s = next(iter(o.users_scene), None)
+        s = next(iter(reperes.scenes(o)), None)
         if s:
             put("depart", max(0.0, (s.frame_current - s.frame_start) * s.render.fps_base / s.render.fps) if kind == "shatter" else 0.0)
     if kind in MIDDLE or kind == "transfo" or kind == "shatter":
@@ -399,7 +402,6 @@ def start(o, i, kind):
         put(a + "x", cx)
         put(a + "y", cy)
     if kind in {"spectrum", "scope"}:                   # d'un bord à l'autre, avec le son de la compo s'il n'y en a qu'un
-        from .fx_audio import pick
         put("ax", x0), put("bx", x1), put("ay", cy), put("by", cy)
         pick(o, i)
     if kind == "rramp":
@@ -411,3 +413,34 @@ def start(o, i, kind):
         put("dx", cx if tall else x0), put("fx", cx if tall else x1), put("dy", -y0 if tall else cy), put("fy", -y1 if tall else cy)
     if kind == "flare":
         put("x", cx + (x0 - x1) * .22), put("y", cy + (y0 - y1) * .2)
+
+
+def simple(net, kind, src, val, col):
+    """Effets de couleur communs aux calques et au composite de la compo. val(réglage) → nombre, col(réglage) → couleur"""
+    if kind in TONE:
+        return tone(net, kind, src, val, col)
+    grey = lambda x: net.xyz(x, x, x)
+    if kind == "expo":
+        c = net.vec("MULTIPLY", src, grey(net.math("POWER", 2.0, val("expo"))))
+        c = net.vec("MAXIMUM", net.vec("ADD", c, grey(val("decal"))), (0, 0, 0))
+        return net("ShaderNodeGamma", {0: c, 1: net.math("DIVIDE", 1.0, net.math("MAXIMUM", val("gamma"), .05))}).outputs[0]
+    if kind == "postcol":
+        n = net.math("SUBTRACT", net.math("MAXIMUM", net.math("ROUND", val("niveaux")), 2.0), 1.0)
+        c = net.vec("MINIMUM", visible(net, src), (.9999, .9999, .9999))
+        return visible(net, net.vec("DIVIDE", net.vec("FLOOR", net.vec("MULTIPLY", c, grey(net.math("ADD", n, 1.0)))), grey(n)), True)
+    y = net.vec("DOT_PRODUCT", src, (.2126, .7152, .0722))
+    y = net.math("POWER", net.math("MAXIMUM", y, 0.0), 1 / 2.2)
+    if kind == "seuil":
+        return grey(net.math("GREATER_THAN", y, net.math("DIVIDE", net.math("SUBTRACT", val("niveau"), .5), 255.0)))
+    low, high = net("ShaderNodeMapRange", {0: y, 1: 0.0, 2: .5}).outputs[0], net("ShaderNodeMapRange", {0: y, 1: .5, 2: 1.0}).outputs[0]
+    c = net.mix(high, net.mix(low, visible(net, col("fonce")), visible(net, col("moyen"))), visible(net, col("clair")))      # tri
+    return net.mix(net.math("MULTIPLY", val("melange"), .01), visible(net, c, True), src)
+
+
+def pick(o, i):
+    """À la pose : le seul son de la compo est pris tout de suite"""
+    from .fx_pile import prop
+    s = next(iter(scenes(o)), None)
+    L = [x for x in s.objects if x.get("ak_son") and x != o] if s else []
+    if len(L) == 1:
+        o[prop(i, "carte")] = L[0]

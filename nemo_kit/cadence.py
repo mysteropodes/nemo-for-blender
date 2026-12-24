@@ -1,6 +1,6 @@
 """Changer la cadence d'une compo sans changer sa vitesse"""
-from . import bench, exprs, remap, tc
-from .units import T
+from . import bench, expr_commandes, expr_notes, remap, tc
+from .reperes import T
 
 
 def curves(s):
@@ -53,7 +53,7 @@ def set_fps(s, fps):
     s.ak_tc_start = round(s.ak_tc_start * k)
     s.frame_set(now)
     for o in s.objects:                                 # les expressions sont écrites image par image
-        if exprs.KEY in o:
-            for p, r in exprs.recs(o).items():
+        if expr_notes.KEY in o:
+            for p, r in expr_notes.recs(o).items():
                 if r.get("on"):
-                    exprs.put(o, p, r["t"])
+                    expr_commandes.put(o, p, r["t"])

@@ -147,7 +147,7 @@ def _tour():
         if depuis > .1 and apercu_cles.derniere(s) is None:        # la barre dit vite ce qui reste bon
             plan(s, .01)
             T().redraw()
-        return .1 if apercu_cles.derniere(s) is None else max(.05, REPOS - depuis)
+        return .1 if apercu_cles.derniere(s) is None else min(.3, max(.05, REPOS - depuis))
     try:
         limite()
         p = plan(s, .02)
@@ -199,6 +199,8 @@ def couverture():
     if q is None or _vie["lit"] or q[2] != c.region.as_pointer() or time.perf_counter() - q[4] > 1 or not libre():
         return None
     s = c.scene
+    if s.ak_2d and (s.ak_onion or c.mode != "OBJECT"):       # sous l'image, il y a les pelures et les traits bruts : on dessine dessus
+        return None
     d = apercu_cles.derniere(s)
     if d is None or d.get(s.frame_current) != q[3] or apercu_image.cadre(s, (c.window, c.area, c.region, c.space_data)) != q[1]:
         return None

@@ -3,58 +3,17 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import anchor, curves, folders, fx, multiparent, tl_data, traj
-from .precomp_opacite import BACK, BLOC, KEY, LOW, SPREAD, UNDER, inherit, under
-from .units import T, in_comp
+from . import ancre, curves, fx, fx_pile, parents_lus, parents_passages, tl_data
+from .attache import attach
+from .cadres import tour as box
+from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
+from .dossier_effets import BLOC, SPREAD, UNDER
+from .parents_lus import up
+from .precomp_opacite import inherit, under
+from .reperes import T, backstage, in_comp, scenes
+from .film_marques import FILM, SHEET, studio
 
-EDGE = "ak_cadre"                                       # le repère d'une compo posée (comp_layer.py)
-fx.FOLDER = SPREAD + UNDER
-
-
-# ---------------------------------------------------------------- lecture
-def is_ctl(o):
-    return o is not None and KEY in o and not isinstance(o, bpy.types.Collection)
-
-
-def inner(o):
-    """Objet de travail d'un dossier : jamais montré dans la liste des calques"""
-    return KEY in o or LOW in o or EDGE in o
-
-
-def ctl(c):
-    o = c.get(KEY) if c else None
-    return o if isinstance(o, bpy.types.Object) else None
-
-
-def folder(o, scene=None):
-    """Le dossier que ce contrôle commande"""
-    return next((c for c in (scene or bpy.context.scene).collection.children_recursive if c.get(KEY) == o), None) if is_ctl(o) else None
-
-
-def folder_any(o):
-    """Le même, dans n'importe quelle compo"""
-    return next((c for c in bpy.data.collections if c.get(KEY) == o), None)
-
-
-def up(o):
-    """Le parent tel qu'After le montrerait : appartenir à un dossier n'est pas un lien de parenté"""
-    if multiparent.on(o):
-        return multiparent.main(o)
-    return None if is_ctl(o.parent) and "ak_lien" not in o else o.parent
-
-
-def homes(scene):
-    """{calque, contrôle ou dossier: [dossiers qui le contiennent, du plus proche au plus lointain]}"""
-    out = {}
-
-    def walk(c, chain):
-        for o in c.objects:
-            out[o] = chain
-        for k in c.children:
-            out[k] = chain
-            walk(k, [k] + chain)
-    walk(scene.collection, [])
-    return out
+fx_pile.FOLDER = SPREAD + UNDER
 
 
 def spread(objs, scene=None):
@@ -75,11 +34,6 @@ def spread(objs, scene=None):
     return list(out)
 
 
-def items(objs, scene=None):
-    """Calques et contrôles choisis → calques et dossiers"""
-    return [folder(o, scene) or o for o in objs]
-
-
 def outside(scene, f):
     """Calques d'un dossier avant son entrée ou après sa sortie"""
     from .temps_lecture import case, clock
@@ -89,29 +43,8 @@ def outside(scene, f):
         if k and k.ak_duree and not k.ak_entree <= case(at(k)) <= k.ak_sortie:
             out.update(c.all_objects)
             out.add(k)
-            if k.get(BACK):
-                out.add(k[BACK])
+            out.update(k[x] for x in (BACK, SHEET) if k.get(x))
     return out
-
-
-def box(o):
-    """Cadre d'un dossier, dans son propre repère : celui de ce qu'on y voit"""
-    from . import units
-    c = folder(o)
-    if "ak_cp" in o:                                    # une compo posée : son cadre, comme dans After
-        from .comp_cadre import box as frame
-        P = frame(o)
-        if P:
-            return P
-    inv, P = o.matrix_world.inverted_safe(), []
-    for x in (c.all_objects if c else ()):
-        if not inner(x) and x.type not in {"EMPTY", "CAMERA", "LIGHT"} and not x.hide_viewport:
-            m = inv @ x.matrix_world
-            P += [m @ v for v in units.box(x)]
-    if not P:
-        P = [Vector((-.5, -.5, 0)), Vector((.5, .5, 0))]
-    a, b = (Vector([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
-    return [Vector((x, y, z)) for x in (a.x, b.x) for y in (a.y, b.y) for z in (a.z, b.z)]
 
 
 # ---------------------------------------------------------------- le contrôle
@@ -131,65 +64,12 @@ def make(scene, c, now=True):
     return o
 
 
-def _identity(m):
-    return all(abs(m[i][j] - (i == j)) < 1e-6 for i in range(4) for j in range(4))
-
-
-def shift_keys(o, base):
-    """Les clés de place, d'échelle et de rotation prennent à leur compte un décalage du repère"""
-    for fc in T().curves_of(o):
-        i, k = fc.array_index, None
-        if fc.data_path == "location" and abs(base[0][1]) + abs(base[1][0]) < 1e-5:
-            k = base[i][i], base[i][3]
-        elif fc.data_path == "scale":
-            k = base.to_scale()[i], 0
-        elif fc.data_path == "rotation_euler" and i == 2:
-            k = 1, base.to_euler().z
-        if k:
-            for q in fc.keyframe_points:
-                q.handle_left.y, q.handle_right.y, q.co.y = q.handle_left.y * k[0] + k[1], q.handle_right.y * k[0] + k[1], q.co.y * k[0] + k[1]
-                if fc.data_path == "location" and q.amplitude > 512:
-                    traj.put(q, *(v * k[0] for v in traj.tangent(q)))
-            fc.update()
-
-
-def attach(o, p):
-    """Change le parent sans rien changer à l'image ni aux clés"""
-    base = o.parent.matrix_world @ o.matrix_parent_inverse if o.parent else Matrix()
-    if p:
-        o.parent, o.parent_type = p, "OBJECT"
-        o.matrix_parent_inverse = p.matrix_world.inverted_safe() @ base
-        return
-    w = anchor.mat(o)
-    o.parent = None
-    if _identity(base):
-        return
-    shift_keys(o, base)
-    z = o.delta_location.z
-    o.delta_location.z = 0
-    o.matrix_world = w
-    o.location.z -= z
-    o.delta_location.z = z
-
-
-_names, _known = {}, {}
-
-
-def adopt(scene):
-    """Un dossier ouvert seul reçoit les calques créés pendant ce temps, quel que soit l'outil"""
-    now, was, dans = {o.name for o in scene.objects if o}, _known.get(scene.name), inside(scene)
-    _known[scene.name] = now
-    if dans is None or was is None:
-        return False
-    fresh = [o for o in scene.collection.objects if o.name not in was and not inner(o) and o.type not in {"CAMERA", "LIGHT"}]
-    if fresh:
-        folders.put(scene, fresh, dans, next((n[1] for n in folders.branch(folders.tree(scene), dans) or []), None))
-    return bool(fresh)
+_names = {}
 
 
 def settle(scene):
     """Tient les liens à jour : chaque calque suit le dossier où il est rangé, et en reçoit opacité et effets"""
-    if scene.library or not T():
+    if scene.library or not T() or backstage(scene):
         return False
     where, moved = homes(scene), False
     here = {c: ctl(c) for c in scene.collection.children_recursive}
@@ -200,7 +80,7 @@ def settle(scene):
         if k is None:
             continue
         home = where[c][0] if where[c] else root
-        for x in (k, k.get(BACK)):
+        for x in (k, k.get(BACK), k.get(SHEET)):
             if x and x.name not in home.objects:        # le contrôle suit son dossier quand on le range ailleurs
                 for old in list(x.users_collection):
                     old.objects.unlink(x)
@@ -217,6 +97,8 @@ def settle(scene):
             continue
         chain = where.get(o, [])
         want = here.get(chain[0]) if chain else None
+        if want is not None and FILM in want and EDGE not in o:
+            want = None                                 # filmé par sa caméra, le contenu garde son propre repère
         if "ak_lien" in o:
             if o.parent is None:
                 del o["ak_lien"]
@@ -230,23 +112,38 @@ def settle(scene):
         for o, p in turn:
             attach(o, p)
         bpy.context.view_layer.update()
+    def above(x):
+        """Les dossiers dont il reçoit opacité et effets : jusqu'à la prochaine compo filmée, dont l'image les reçoit à sa place"""
+        out = []
+        for q in where.get(x, []):
+            k = here.get(q)
+            if k is not None and FILM in k:
+                break
+            if k:
+                out.append(k)
+        return out
+    hold = studio().hold
     for o in scene.objects:
         if o is not None and not inner(o):
-            moved |= inherit(o, [here[c] for c in where.get(o, []) if here.get(c)], (scene.render.resolution_x, scene.render.resolution_y))
+            moved |= inherit(o, above(o), (scene.render.resolution_x, scene.render.resolution_y))
     for c, k in here.items():
         if k:
-            moved |= under(c, k, [here[q] for q in where[c] if here.get(q)])
+            moved |= under(c, k, above(c))
+            moved |= hold(scene, c, k, above(c))
     return moved or bool(turn)
 
 
 def rebuild(k):
     """La pile d'effets du dossier a changé"""
-    s = next((s for s in k.users_scene), None)
+    s = next(iter(scenes(k)), None)
     if s:
         k.update_tag()
         settle(s)
-        from .layers import sync_stack
+        from .empile import sync_stack
         sync_stack(s)
+
+
+fx_pile.REFAIRE[:] = [rebuild]
 
 
 # ---------------------------------------------------------------- effacer, copier
@@ -255,7 +152,7 @@ def wipe(scene, c):
     k = ctl(c)
     for x in list(c.children):
         wipe(scene, x)
-    for o in [*c.objects, *(x for x in (k and k.get(BACK), k) if x)]:
+    for o in [*c.objects, *(x for x in (k and k.get(BACK), k and k.get(SHEET), k) if x)]:
         bpy.data.objects.remove(o, do_unlink=True)
     bpy.data.collections.remove(c)
 
@@ -266,10 +163,10 @@ def drop_ctl(scene, c):
     if k is None:
         return
     bpy.context.view_layer.update()
-    multiparent.leave(scene, k)
+    parents_passages.leave(scene, k)
     for o in [o for o in scene.objects if o and o.parent == k and LOW not in o]:
         attach(o, k.parent if is_ctl(k.parent) else None)
-    for x in (k.get(BACK), k):
+    for x in (k.get(BACK), k.get(SHEET), k):
         if x:
             bpy.data.objects.remove(x, do_unlink=True)
 
@@ -309,8 +206,9 @@ def clone(nodes, home):
             if k:
                 new[KEY] = t = one(k, c)
                 t.name = new.name
-                if BACK in t:
-                    del t[BACK]
+                for x in (BACK, SHEET):
+                    if x in t:
+                        del t[x]
             walk(n[2], new, [])
             out.append(new)
     walk(nodes, home, tops)
@@ -328,47 +226,22 @@ def clone(nodes, home):
             l.obj, l.coll = twin.get(l.obj, l.obj), twin.get(l.coll, l.coll)
         if "ak_fxs" in n:
             n["ak_fxs"] = "?"                           # à refaire : ses dossiers ont changé
-    multiparent.twin(twin)
+    parents_passages.twin(twin)
     return tops, twin
 
 
 def redo(scene, twin):
     """Après une copie : chaque copie rebranche ses vidéos, ses effets et ses caches"""
-    from . import mattes, mattes_image, remap, rig
+    from . import caches, mattes, rig, temps_video, video_branche
     rig.moved_in(list(twin.items()))
     settle(scene)
     for n in twin.values():
         if isinstance(n, bpy.types.Object) and not inner(n):
-            if "ak_start" in n and remap.source(n) == n:
-                remap.bind(n, scene)
-            if n.get("ak_fx") or mattes_image.live(n):
+            if "ak_start" in n and temps_video.source(n) == n:
+                video_branche.bind(n, scene)
+            if n.get("ak_fx") or caches.live(n):
                 fx.rebuild(n)
     mattes.settle(scene)
-
-
-# ---------------------------------------------------------------- ouvrir un dossier seul
-def inside(scene):
-    """Le dossier ouvert seul, comme une précomp qu'on double-clique"""
-    return next((c for c in scene.collection.children_recursive if c.name == scene.ak_dans), None) if scene.ak_dans else None
-
-
-def enter(context, c):
-    scene = context.scene
-    if c and "ak_cp" in (ctl(c) or ()):                 # une compo posée s'ouvre dans son propre onglet
-        from .comp_layer import open_up
-        open_up(context, ctl(c))
-        return
-    if c:
-        make(scene, c)
-        c.ak_ouvert = True
-    from . import folder_time
-    adopt(scene)
-    scene.ak_dans = c.name if c else ""
-    folder_time.sync(scene)                             # un dossier remappé montre son propre temps quand on y entre
-    T().pick(context, [])
-    scene.ak_defile = 0
-    T().refresh_visibility(scene)
-    T().redraw()
 
 
 def catch(context):
@@ -379,6 +252,9 @@ def catch(context):
     where, dans, swap = homes(scene), inside(scene), {}
     for o in context.selected_objects:
         chain = [c for c in where.get(o, []) if ctl(c)] if not inner(o) else []
+        if SHEET in o and LOW in o:                     # l'image d'une compo filmée : c'est elle qu'on prend
+            chain = [c for c in where.get(o, []) if ctl(c)]
+            swap[o] = o.parent
         if dans in chain:
             chain = chain[:chain.index(dans)]
         shut = [c for c in chain if not c.ak_ouvert]
@@ -398,7 +274,7 @@ def catch(context):
 
 def center(k):
     """Ramène le point d'ancrage du dossier au milieu de ce qu'il contient, sans rien bouger à l'image"""
-    if anchor.on(k):
+    if ancre.on(k):
         return
     P, old = box(k), k.matrix_world.copy()
     mid = sum(P, Vector()) / len(P)
@@ -409,7 +285,7 @@ def center(k):
     k.location.x, k.location.y = k.location.x + d.x, k.location.y + d.y
     back = Matrix.Translation((-mid.x, -mid.y, 0))
     for o in k.children:
-        if not multiparent.push(o, back):
+        if not parents_passages.push(o, back):
             o.matrix_parent_inverse = back @ o.matrix_parent_inverse
     k.update_tag()
 
@@ -423,7 +299,7 @@ def _clicked(scene, *_a):
     c = bpy.context
     if _busy or not in_comp(c.scene) or getattr(c, "mode", "") != "OBJECT":
         return
-    if any(is_ctl(o.parent) and not inner(o) for o in getattr(c, "selected_objects", ()) or ()):
+    if any(is_ctl(o.parent) and (not inner(o) or SHEET in o) for o in getattr(c, "selected_objects", ()) or ()):
         _busy.append(1)
 
         def later():

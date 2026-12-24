@@ -2,7 +2,7 @@
 au lieu de passer tout droit d'un contour à l'autre."""
 import numpy as np
 from . import fill2d
-from .pairing import SOFT
+from .traits_compares import SOFT
 
 SEED, FILL = "pot_graine", 1                            # marque du pot, matière des aplats
 NEAR = .03                                              # un bord est tenu par un trait à moins de cette part du dessin

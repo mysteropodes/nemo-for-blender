@@ -6,7 +6,7 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import blur, canvas, sound, units
+from . import blur, canvas, reperes, sound, units
 from .comp import PX, comp_camera, frame
 from .units import T, in_comp
 from .vue_prise import scaled
@@ -63,7 +63,7 @@ def percent(context, region=None, r3=None):
 
 def window(context):
     """(aire, région, région 3D) de la vue de la compo"""
-    q = units.voisine(context, "VIEW_3D")
+    q = reperes.voisine(context, "VIEW_3D")
     return (q["area"], q["region"], q["area"].spaces.active.region_3d) if q else (None, None, None)
 
 
@@ -244,7 +244,7 @@ class AK_OT_viewer(bpy.types.Operator):
             a, reg, r3 = window(context)
             if canvas.straight(context, r3):            # Blender lit ce cadre dans la vue droite
                 self.report({"INFO"}, "La vue est remise droite pour tracer la zone")
-            with context.temp_override(**units.voisine(context, "VIEW_3D")):
+            with context.temp_override(**reperes.voisine(context, "VIEW_3D")):
                 return bpy.ops.view3d.render_border("INVOKE_DEFAULT") and {"FINISHED"}
         return self.execute(context)
 
@@ -254,7 +254,7 @@ class AK_OT_viewer(bpy.types.Operator):
         sp, cam = a.spaces.active, comp_camera(s)
         if self.do == "zoom":
             if v == "FIT":
-                with context.temp_override(**units.voisine(context, "VIEW_3D")):
+                with context.temp_override(**reperes.voisine(context, "VIEW_3D")):
                     canvas.fit(context)
             else:
                 set_percent(context, float(v))

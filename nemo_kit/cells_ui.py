@@ -1,6 +1,6 @@
 """La barre au-dessus des cases, et leurs menus"""
 import bpy
-from . import keybar, units
+from . import keybar, reperes
 
 
 # ---------------------------------------------------------------- menus et barre
@@ -76,7 +76,7 @@ class AK_PT_onion(bpy.types.Panel):
         r.prop(s, "ak_onion_in")
         r.prop(s, "ak_onion_out")
         l.prop(s, "ak_onion_opacity", slider=True)
-        for a in units.partout(context):
+        for a in reperes.partout(context):
             if a.type == "VIEW_3D":
                 l.prop(a.spaces.active.overlay, "use_gpencil_onion_skin_active_object", text="Seulement le calque choisi")
                 break

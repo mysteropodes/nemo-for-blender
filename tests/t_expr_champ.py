@@ -2,7 +2,7 @@
 GARDE = "Rond|Carré|Source|Suit|Fond bleu"
 import os, sys, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import expr_complete as C, expr_field as X, expr_dessin, expr_saisie, exprs, fx, js, links, text_field as F, units
+from bl_ext.user_default.nemo_kit import expr_complete as C, expr_field as X, expr_dessin, expr_saisie, exprs, expr_commandes, fx, js, links, text_field as F, units
 T = units.T(); compo(1920, 1080); ops = bpy.ops.nemo_kit
 sc.frame_start, sc.frame_end = 1, 50
 P, S_, R_, A_ = "location", "scale", units.ROT, units.OPA
@@ -57,7 +57,7 @@ ok("accepter", pris("wig") == ("wiggle()", 7) and pris('thisComp.layer("fon') ==
 
 # ---------------------------------------------------------------- JavaScript récent
 def lu(o, champ, f=1): sc.frame_set(f); return round(getattr(o, champ), 2)
-def E(o, p, t, **k): r = exprs.put(o, p, t, **k); bpy.context.view_layer.update(); return r
+def E(o, p, t, **k): r = expr_commandes.put(o, p, t, **k); bpy.context.view_layer.update(); return r
 N = {"flèches et const": ("const f = (x, k = 2) => x * k; f(21)", 42), "?. et ??": ("const o = null; o?.a?.b ?? 7", 7), "??=, ||= et &&=": ("let a = null; a ??= 4; a ||= 5; a &&= 6; a", 6), "déstructuration": ("const [x, ...r] = [1, 2, 3]; const {y = 4} = {}; Math.max(...r) + y", 7),
      "classes privées": ("class V { #k = 2; static z = 3; constructor(p) { this.p = p } get d() { return this.p * this.#k + V.z } } new V(10).d", 23), "bloc static": ("class A { static { this.x = 11 } } A.x", 11), "toSorted et at": ("[3, 1, 2].toSorted()[0] + [1, 2, 3].at(-1)", 4),
      "findLast, with, toReversed": ("[1, 2, 3].findLast(x => x < 3) + [1, 2].with(0, 9)[0] + [1, 2].toReversed()[0]", 13), "Object.groupBy": ('Object.groupBy([1, 2, 3, 4], x => x % 2 ? "i" : "p").p.length', 2), "Map.groupBy": ("Map.groupBy([1, 2, 3], x => x % 2).get(1).length", 2),

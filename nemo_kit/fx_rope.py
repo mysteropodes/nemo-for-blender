@@ -6,11 +6,10 @@ import json
 import math
 import re
 import time
-import bpy
 import numpy as np
 from mathutils.geometry import interpolate_bezier
-from . import exprs, fx, fx_time, trace
-from .units import T, in_comp
+from . import expr_notes, exprs, fx_pile, fx_table, fx_time, trace
+from .reperes import T
 
 KEY, TAG = "ak_ficelle", "AK Ficelle · "
 RATE = 150                                              # pas de calcul par seconde
@@ -22,7 +21,7 @@ _sig, _cost, _busy, _wait = {}, {}, [False], [False]
 
 def spec(o):
     """Numéro de l'effet qui compte : le premier allumé"""
-    return next((i for i, k, on in fx.stack(o) if k == "rope" and on), None) if o.type == "CURVE" else None
+    return next((i for i, k, on in fx_pile.stack(o) if k == "rope" and on), None) if o.type == "CURVE" else None
 
 
 # ---------------------------------------------------------------- le tracé de départ
@@ -232,7 +231,7 @@ def pins(how, C, ring, n, loose):
 
 def compute(o, s, i):
     """→ (positions [image, nœud, xyz] dans le repère du calque, contour de chaque nœud, fermé ?, angle vif ?, première image)"""
-    g = lambda k: o.get(fx.prop(i, k), next(q[3] for q in fx.FX["rope"][3] if q[0] == k))
+    g = lambda k: o.get(fx_pile.prop(i, k), next(q[3] for q in fx_table.FX["rope"][3] if q[0] == k))
     a = max(s.frame_start, o.ak_entree) if getattr(o, "ak_duree", False) else s.frame_start
     b = s.frame_end + 1
     if getattr(o, "ak_duree", False):
@@ -249,7 +248,7 @@ def compute(o, s, i):
     if any(abs(np.linalg.det(m[:3, :3])) < 1e-12 for m in mats):        # calque réduit à rien : il garde une épaisseur pour le calcul
         mats = [m + np.diag((1e-4, 1e-4, 1e-4, 0)) if abs(np.linalg.det(m[:3, :3])) < 1e-12 else m for m in mats]
     back = [np.linalg.inv(m) for m in mats]
-    V = {k: ([float(exprs.post(o, fx.path(i, k), f)) for f in F] if exprs.on(o, fx.path(i, k)) or T().curves_for(o, fx.path(i, k)) or o.animation_data and any(d.data_path == fx.path(i, k) for d in o.animation_data.drivers) else [float(g(k))] * len(F)) for k in SETS}
+    V = {k: ([float(exprs.post(o, fx_pile.path(i, k), f)) for f in F] if expr_notes.on(o, fx_pile.path(i, k)) or T().curves_for(o, fx_pile.path(i, k)) or o.animation_data and any(d.data_path == fx_pile.path(i, k) for d in o.animation_data.drivers) else [float(g(k))] * len(F)) for k in SETS}
     # à partir de quelle image plus rien ne change : une ficelle au repos n'a alors plus besoin de calcul
     same = lambda n: all(v[n] == v[-1] for v in V.values()) and np.abs(mats[n] - mats[-1]).max() < 1e-7 and (len(D) == 1 or D[n] == D[-1])
     calm = len(F) - 1
@@ -324,8 +323,8 @@ def compute(o, s, i):
 # ---------------------------------------------------------------- ranger, et recalculer quand il faut
 def sign(o, s, i):
     """Tout ce dont la chute dépend"""
-    P = [fx.path(i, k) for k in SETS]
-    out = [s.render.fps_base, o.ak_duree, o.ak_entree, o.ak_sortie, i, o.get(fx.prop(i, "fixe")), o.get(fx.prop(i, "depart")), *(repr(exprs._prop_sig(o, p)) for p in P), *fx_time.sign(o, s)]
+    P = [fx_pile.path(i, k) for k in SETS]
+    out = [s.render.fps_base, o.ak_duree, o.ak_entree, o.ak_sortie, i, o.get(fx_pile.prop(i, "fixe")), o.get(fx_pile.prop(i, "depart")), *(repr(exprs._prop_sig(o, p)) for p in P), *fx_time.sign(o, s)]
     if trace.animated(o):
         out += [o.get("ak_poses"), repr(exprs._prop_sig(o, trace.PATH))]
     elif not driven(o):
@@ -341,7 +340,7 @@ def sign(o, s, i):
 
 def lasting(o, k):
     """La même empreinte, valable d'une séance à l'autre : les expressions y sont en texte, pas en numéro de résultat"""
-    R = exprs.recs(o) if "('E'," in k else {}
+    R = expr_notes.recs(o) if "('E'," in k else {}
     return hashlib.md5((re.sub(r"\('E', \d+\)", "E", k) + (json.dumps(R, sort_keys=True, default=str) if R else "")).encode()).hexdigest()
 
 
@@ -368,95 +367,6 @@ def fill(o, s, i, k):
     h["ak_sig"] = lasting(o, k)
     h.update_tag()
     _sig[o.name], _cost[o.name] = k, time.perf_counter() - t
-
-
-def settle(s=None, now=False):
-    """Recalcule les ficelles dont un réglage, le tracé ou le mouvement a changé"""
-    s = s or bpy.context.scene
-    if _busy[0] or not T() or not in_comp(s):
-        return
-    _busy[0] = True
-    try:
-        for o in s.objects:
-            if '"rope"' not in o.get("ak_fx", ""):
-                continue
-            i = spec(o)
-            if i is None:
-                continue
-            old = o.get(KEY)
-            h = holder(o)
-            if h != old:                                # calque tout juste dupliqué : il lit encore la ficelle de l'autre
-                from . import fx_build
-                fx_build.build(o)
-            k = sign(o, s, i)
-            if _sig.get(o.name) == k and len(h.data.vertices):
-                continue
-            if o.name not in _sig and h.get("ak_sig") == lasting(o, k) and len(h.data.vertices):
-                _sig[o.name] = k                        # le fichier vient de s'ouvrir : sa ficelle est à jour
-                continue
-            if not now and not bpy.app.background and _cost.get(o.name, 0) > SLOW:
-                later()
-                continue
-            fill(o, s, i, k)
-    finally:
-        _busy[0] = False
-
-
-def _late():
-    _wait[0] = False
-    try:
-        if bpy.app.is_job_running("RENDER"):
-            return None
-        settle(now=True)
-    except (ReferenceError, AttributeError):
-        pass
-    return None
-
-
-def later():
-    """Pendant qu'un réglage glisse, un seul calcul, juste après"""
-    if not _wait[0]:
-        _wait[0] = True
-        bpy.app.timers.register(_late, first_interval=.12)
-
-
-@bpy.app.handlers.persistent
-def _watch(scene, *_a):
-    try:
-        if hasattr(scene, "objects") and scene == bpy.context.scene:
-            settle(scene)
-    except ReferenceError:
-        pass
-
-
-@bpy.app.handlers.persistent
-def _full(scene=None, *_a):
-    """Avant un rendu ou un enregistrement : rien en attente"""
-    try:
-        settle(scene if hasattr(scene, "objects") else None, True)
-    except (ReferenceError, AttributeError):
-        pass
-
-
-@bpy.app.handlers.persistent
-def _loaded(*_a):
-    _sig.clear()
-    _wait[0] = False
-
-
-HOOKS = (("depsgraph_update_post", _watch), ("render_init", _full), ("save_pre", _full), ("load_post", _loaded), ("undo_post", _loaded), ("redo_post", _loaded))
-
-
-def register():
-    for h, f in HOOKS:
-        getattr(bpy.app.handlers, h).append(f)
-
-
-def unregister():
-    for h, f in HOOKS:
-        q = getattr(bpy.app.handlers, h)
-        if f in q:
-            q.remove(f)
 
 
 # ---------------------------------------------------------------- relire la ficelle

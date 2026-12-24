@@ -36,7 +36,7 @@ class AK_OT_add_layer(bpy.types.Operator):
             adjust_layer(context)
             return {"FINISHED"}
         if self.kind in {"JOY", "SLIDER"}:
-            from .poses import make
+            from .poses_faites import make
             make(context, self.kind, True)
             return {"FINISHED"}
         name = {"SOLID": "Solide", "TEXT": "Texte", "RECT": "Rectangle", "ELLIPSE": "Ellipse", "NULL": "Nul", "GRADIENT": "Dégradé"}[self.kind]

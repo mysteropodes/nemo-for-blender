@@ -3,7 +3,7 @@ import time
 import sys, os, time, math; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anim2d, inbetween as I, tween as W, paint
+from bl_ext.user_default.nemo_kit import anim2d, inbetween as I, pair_span, tween as W, paint
 compo(480, 270); sc.ak_2d = True
 def neuf(n="D"):
     for q in [q for q in sc.objects if q.type == "GREASEPENCIL"]: bpy.data.objects.remove(q)
@@ -21,6 +21,8 @@ def lit(o, f): fr = next(q for q in o.data.layers[0].frames if q.frame_number ==
 def seg(a, b, n=20): t = np.linspace(0, 1, n)[:, None]; return np.array(a) * (1 - t) + np.array(b) * t
 def tour(P, deg, c=(0, 0), d=(0, 0)): r = math.radians(deg); M = np.array([[math.cos(r), math.sin(r)], [-math.sin(r), math.cos(r)]]); return [(np.asarray(p) - c) @ M + c + d for p in P]
 def T(o, k=1, e=9, **q): return W.compute(o, k, e, {"step": 1, "live": True, "curve": (0, 0, 1, 1), "arc": 0.0, "sig": 0, **q})
+def impose(o, k, e, i, j):
+    s = pair_span.Span(o, k, e); s.act(lambda: s.sheets[0].free(0, i, -1) if j is None else s.sheets[0].join([i], [j])); s.write()
 bout = lambda P, Q: min(np.linalg.norm(P[i] - Q[j]) for i in (0, -1) for j in (0, -1))
 # un bonhomme qui tourne d'un quart de tour, traits dans le désordre
 corps = [seg((0, 0), (0, 1.5)), seg((0, 1.5), (.8, 1)), seg((0, 1.5), (-.8, 1)), seg((0, 0), (.4, -1)), seg((0, 0), (-.4, -1))]; ordre = [3, 0, 4, 1, 2]
@@ -81,8 +83,8 @@ W.check(o); ks = anim2d.keys(o); ok("intermediaire retouche : devient une cle", 
 anim2d.remap(o, {6: 11}); W.check(o); ok("les deux moities se calculent", [k for k, v in anim2d.keys(o).items() if v == "TWEEN"] == [5, 7, 9], anim2d.keys(o))
 anim2d.drop(o, [11]); W.check(o); ok("derniere cle enlevee : ses intermediaires aussi", list(anim2d.keys(o)) == [1, 3], anim2d.keys(o))
 # paire imposée
-o = neuf(); H = [seg((-1, 1), (1, 1)), seg((-1, -1), (1, -1))]; pose(o, 1, H); pose(o, 9, H); T(o); a = lit(o, 5)[0][:, 1].mean(); W.tie(o, 1, 9, (0, 0), (0, 1)); W.check(o); b = [q[:, 1].mean() for q in lit(o, 5)]; ok("paire imposee", abs(a - 1) < .01 and max(map(abs, b)) < .05, (a, b))
-W.tie(o, 1, 9, (0, 0), None); W.check(o); ok("trait laisse seul", len(lit(o, 5)) == 3, len(lit(o, 5)))
+o = neuf(); H = [seg((-1, 1), (1, 1)), seg((-1, -1), (1, -1))]; pose(o, 1, H); pose(o, 9, H); T(o); a = lit(o, 5)[0][:, 1].mean(); impose(o, 1, 9, 0, 1); W.check(o); b = [q[:, 1].mean() for q in lit(o, 5)]; ok("paire imposee", abs(a - 1) < .01 and max(map(abs, b)) < .05, (a, b))
+impose(o, 1, 9, 0, None); W.check(o); ok("trait laisse seul", len(lit(o, 5)) == 3, len(lit(o, 5)))
 # un visage qui tourne et un bras qui se plie : chaque trait reste chez lui
 from bl_ext.user_default.nemo_kit import pairing as PA
 rd = lambda x, y, r, a0=0, a1=360: [(x + r * math.cos(math.radians(a)), y + r * .8 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 24)]
@@ -92,13 +94,13 @@ def tete(x, y, reg):                                    # yeux ronds, pupilles, 
             *[ligne((x + c * 1.7, y - .5 + k * .25), (x + c * 2.5, y - .6 + k * .35)) for c in (-1, 1) for k in range(3)]]
 o = neuf(); HA, HB = tete(-2, 1, .5), tete(3, .2, -.5); pose(o, 1, HA); pose(o, 9, HB); T(o); r_ = I.plan(*(I.strokes(fr(f)) for f in (1, 9)))[0]
 ok("visage : chaque trait retrouve le sien", len(r_) == 11 and max(np.linalg.norm(q.Q.mean(0)[:2] - np.array(HB[q.rank]).mean(0)) for q in r_) < .12, sorted((q.rank, round(float(np.linalg.norm(q.Q.mean(0)[:2] - np.array(HB[q.rank]).mean(0))), 2)) for q in r_))
-o = neuf(); pose(o, 1, [ligne((0, 0), (0, -2), (0, -4))]); pose(o, 9, [ligne((0, 0), (-2, 0), (0, -.35))]); T(o); W.tie(o, 1, 9, (0, 0), (0, 0)); W.check(o); L_ = [lit(o, f) for f in range(2, 9)]
+o = neuf(); pose(o, 1, [ligne((0, 0), (0, -2), (0, -4))]); pose(o, 9, [ligne((0, 0), (-2, 0), (0, -.35))]); T(o); impose(o, 1, 9, 0, 0); W.check(o); L_ = [lit(o, f) for f in range(2, 9)]
 long_ = lambda p: float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum()); m_ = [round(long_(q[0]), 2) for q in L_]; ok("bras qui se plie : il garde sa longueur", all(len(q) == 1 for q in L_) and min(m_) > 3.7 and max(m_) < 4.3, m_)
 o = neuf(); pose(o, 1, [ligne((0, 3), (0, -3)), ligne((0, 3), (3, 1))]); pose(o, 9, [ligne((.5, 3), (0, -3)), ligne((.42, 2), (4, 2))]); T(o, curve=(.3, -.8, .7, 1))
-for k_ in (0, 1): W.tie(o, 1, 9, (0, k_), (0, k_))
+for k_ in (0, 1): impose(o, 1, 9, k_, k_)
 W.check(o); m_ = [round(float(np.ptp(lit(o, f)[1][:, 1])), 2) for f in range(2, 9)]; ok("anticipation : l'accroche ne saute pas a l'autre bout", max(m_) < 3, m_)
 o = neuf(); pose(o, 1, [seg((0, 3), (0, -3), 80), seg((0, 3), (3, 1))]); pose(o, 9, [seg((0, 3), (0, -3), 80), seg((0, 2), (3.5, 2))]); T(o, curve=(.3, -.8, .7, 1))
-for k_ in (0, 1): W.tie(o, 1, 9, (0, k_), (0, k_))
+for k_ in (0, 1): impose(o, 1, 9, k_, k_)
 W.check(o); m_ = [round(float(lit(o, f)[1][0, 1]), 2) for f in range(2, 9)]; ok("anticipation : un bras qui glisse le long du corps ne part pas a son autre bout", min(m_) > 1.9 and max(m_) < 3.1, m_)
 # un visage trois fois plus petit et plus loin, traits dans le désordre ; et la même réponse dans l'autre sens
 def essaie(A, B, graine):

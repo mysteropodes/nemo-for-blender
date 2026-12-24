@@ -6,7 +6,7 @@ import os
 import bpy
 import numpy as np
 from mathutils import Matrix
-from . import fx, mattes_image, paint, pixels, svg_trace as tr, sysfonts
+from . import fx_table, mattes_image, paint, pixels, svg_trace as tr, sysfonts
 from .couleurs import srgb
 from .comp import PX
 from .shapes2d import bounds, to_linear, to_srgb
@@ -24,7 +24,7 @@ class Shape:
         out = ""
         if halo and P["how"] != "IMAGE":
             for i, k in sorted(P["halo"], key=lambda q: q[1] != "shadow"):
-                self.pic(o, fx.FX[k][0].lower())
+                self.pic(o, fx_table.FX[k][0].lower())
                 out += group(self.shoot(o, (i, k), tint), opacity=num(self.seen(fade), 3) if fade < .9995 else None)
         if fade < .9995:
             return out + group(self.body(o, tint, False), opacity=num(self.seen(fade, self.main(o)), 3))

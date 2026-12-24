@@ -2,7 +2,7 @@
 import os, sys, subprocess, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, units, source_text, index, rig, press, traj
+from bl_ext.user_default.nemo_kit import folders, precomp, fx, layers, exprs, expr_commandes, units, source_text, index, rig, press, traj
 C, A = bpy.context, bpy.ops.nemo_kit; F = (0, 12, 30); D = OUT + "/sans_kit"; os.makedirs(D, exist_ok=True); T = units.T(); cas = {}
 def tri(): folders.settle(sc); layers.sync_stack(sc); T.refresh_visibility(sc); C.view_layer.update()
 def lay(k, name, color=(1, 1, 1), x=0, y=0, s=1):
@@ -51,13 +51,13 @@ def decalage_09():      # une vidéo lue à plusieurs moments
 @essai
 def calque_effets(): lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); fx.add(C, q, "blur"); fx.add(C, q, "vignette"); q.ak_entree, q.ak_sortie, q.ak_duree = 10, 20, True
 @essai
-def expression(): o = lay("RECT", "a", (1, 0, 0), s=.3); print("EXPR", exprs.put(o, "location", "[thisComp.width/2 + time*100, thisComp.height/2]"), exprs.put(o, units.ROT, "wiggle(3, 40)"))
+def expression(): o = lay("RECT", "a", (1, 0, 0), s=.3); print("EXPR", expr_commandes.put(o, "location", "[thisComp.width/2 + time*100, thisComp.height/2]"), expr_commandes.put(o, units.ROT, "wiggle(3, 40)"))
 @essai
 def texte(): lay("TEXT", "t", s=.8)
 @essai
 def texte_source(): o = lay("TEXT", "t", s=.8); source_text.key(o, 0, "UN"); source_text.key(o, 12, "DEUX"); source_text.key(o, 30, "TROIS")
 @essai
-def texte_compteur(): o = lay("TEXT", "t", s=.8); print("EXPR", exprs.put(o, exprs.TEXT, 'Math.round(time * 60) + " €"'))
+def texte_compteur(): o = lay("TEXT", "t", s=.8); print("EXPR", expr_commandes.put(o, exprs.TEXT, 'Math.round(time * 60) + " €"'))
 @essai
 def texte_volume(): o = lay("TEXT", "t", (1, .4, 0), s=.6); o.data.shear = .4; o.data.extrude = .1; fx.add(C, o, "shadow"); source_text.key(o, 0, "UN"); source_text.key(o, 12, "Deux\nlignes"); source_text.key(o, 30, "TROIS")
 @essai

@@ -1,8 +1,8 @@
 """Le temps d'un dossier : lire quelle image de son contenu il montre. Ne change rien au projet ; le principe est dit dans folder_time.py"""
 import math
 import bpy
-from . import precomp
-from .units import T
+from . import dossier
+from .reperes import T
 
 KEY, PATH = "ak_remap", '["ak_remap"]'
 NOW, CASE, ZERO, WAS = "ak_image", "ak_case", "ak_zero", "ak_avant"        # sur le contrôle : image lue, case lue (entière), image du temps 0, durée d'avant
@@ -13,7 +13,7 @@ GP = "Temps du dossier"                                 # sans « AK » : fx_geo
 # ---------------------------------------------------------------- lecture
 def on_(k):
     """Ce contrôle de dossier est-il remappé ?"""
-    return k is not None and KEY in k and precomp.is_ctl(k)
+    return k is not None and KEY in k and dossier.is_ctl(k)
 
 
 def ghost(d):
@@ -52,7 +52,7 @@ def neutral(k, scene):
 
 def _open(scene):
     """Dossiers qui montrent leur temps propre : celui qu'on a ouvert seul, et ceux qui le contiennent"""
-    d = precomp.inside(scene)
+    d = dossier.inside(scene)
     return set() if d is None else {d, *(c for c in scene.collection.children_recursive if d in c.children_recursive)}
 
 
@@ -65,7 +65,7 @@ def sources(scene):
             for o in c.objects:
                 out[o] = k
         for q in c.children:
-            x = precomp.ctl(q)
+            x = dossier.ctl(q)
             walk(q, x if on_(x) and q not in free and not ("ak_cp" in x and neutral(x, scene)) else k)
     walk(scene.collection, None)
     return out
@@ -86,7 +86,7 @@ def clock(scene, f):
             for o in c.objects:
                 out[o] = t
         for q in c.children:
-            x = precomp.ctl(q)
+            x = dossier.ctl(q)
             walk(q, image(x, t, scene) if on_(x) and q not in free else t)
     walk(scene.collection, f)
     return lambda o: out.get(o, f)
@@ -99,7 +99,7 @@ def case(x):
 
 def sealed(scene):
     """Calques qui ne bougent pas quand leur dossier se déplace dans la timeline : le dossier remappé les lit où qu'il soit"""
-    return {o for c in scene.collection.children_recursive if on_(precomp.ctl(c)) for o in c.all_objects} if FLAG in scene else set()
+    return {o for c in scene.collection.children_recursive if on_(dossier.ctl(c)) for o in c.all_objects} if FLAG in scene else set()
 
 
 BAR = "\x00BAR"
@@ -121,7 +121,7 @@ def lags(scene):
         for o in c.objects:
             out[o.session_uid] = d or 0
         for q in c.children:
-            x, n = precomp.ctl(q), d
+            x, n = dossier.ctl(q), d
             out[q.session_uid] = d or 0
             if x:
                 out[x.session_uid,] = d or 0
@@ -143,7 +143,7 @@ def slide(o, scene, chain):
     """Décalage à retirer à un son pour l'entendre au bon moment : [(décalage, dossier)] du plus proche au plus loin. None si le temps est étiré, retourné ou figé"""
     out, free = [], _open(scene)
     for c in chain:
-        k, d = precomp.ctl(c), 0
+        k, d = dossier.ctl(c), 0
         if on_(k) and c not in free:
             a, b = T().span_of(k, scene)
             D = [image(k, f, scene) - f for f in {a, (a + b) // 2, b}]
@@ -161,7 +161,7 @@ def heads(context, p, X, rows, subs, seen, u, color):
         return
     f = s.frame_current
     at, where = clock(s, f), {}
-    for o, y0, y1 in [(o, y0, y1) for _i, o, y0, y1 in rows] + [(o, y0, y1) for o, q, y0, y1, _c in subs if isinstance(o, bpy.types.Object) and not (precomp.is_ctl(o) and q == PATH)]:
+    for o, y0, y1 in [(o, y0, y1) for _i, o, y0, y1 in rows] + [(o, y0, y1) for o, q, y0, y1, _c in subs if isinstance(o, bpy.types.Object) and not (dossier.is_ctl(o) and q == PATH)]:
         if seen(y0, y1):
             g = at(o)
             if g != f and not T().late(o):              # une compo simplement décalée s'écrit au temps de la timeline

@@ -4,7 +4,7 @@ import numpy as np
 OUT = os.environ["AK_OUT"]; os.makedirs(OUT + "/bruts", exist_ok=True)
 Q = os.environ.get("AK_Q", "types,cibles,reglages,autres,dessin,cout").split(",")
 def ok(n, c, d=""): print("RESULTAT", "ok   " if c else "ECHEC", n, d if not c else "")
-from bl_ext.user_default.nemo_kit import fx, folders, precomp, footage
+from bl_ext.user_default.nemo_kit import fx, fx_pile, folders, precomp, footage
 C = bpy.context
 def neuf(genre="ELLIPSE", couleur=(0, 0, 1), pct=50):
     bpy.ops.nemo_kit.comp_new(preset="16_9", fps=25, seconds=2, comp_name="E", color=(1, 1, 1)); sc = C.scene
@@ -44,7 +44,7 @@ def reglages():
     for k, v in (("evolution", 90), ("graine", 3), ("taille", 250), ("detail", 6), ("net", .1), ("bord", 60)):
         was = o[fx.prop(i, k)]; regle(o, i, "rough", **{k: v}); b = vue(sc, "r_" + k); ok(f"{k} change le bord", ecart(a, b) > .3, ecart(a, b)); regle(o, i, "rough", **{k: was})
     ok("retour aux réglages : même image", ecart(vue(sc), a) == 0)
-    p = fx.path(i, "evolution"); o.keyframe_insert(p, frame=1); regle(o, i, "rough", evolution=180); o.keyframe_insert(p, frame=20); sc.frame_set(1); x = vue(sc); sc.frame_set(20); ok("Évolution s'anime par des clés", ecart(x, vue(sc)) > .3); ok("tous ses réglages ont un chrono, sauf le type", len([q for q in fx.paths(o) if q.startswith(f'["fx{i}_')]) == 6, fx.paths(o))
+    p = fx.path(i, "evolution"); o.keyframe_insert(p, frame=1); regle(o, i, "rough", evolution=180); o.keyframe_insert(p, frame=20); sc.frame_set(1); x = vue(sc); sc.frame_set(20); ok("Évolution s'anime par des clés", ecart(x, vue(sc)) > .3); ok("tous ses réglages ont un chrono, sauf le type", len([q for q in fx_pile.paths(o) if q.startswith(f'["fx{i}_')]) == 6, fx_pile.paths(o))
 def autres():
     sc, o = neuf("TEXT", (0, 0, 0)); a = part(vue(sc), (0, 0, 0)); i = pose(o, "rough", bord=6, taille=60); b = part(vue(sc, "texte"), (0, 0, 0)); ok("texte", .3 * a < b < .97 * a, (a, b)); pose(o, "stroke", couleur=(1, 0, 0, 1), largeur=14); vise(o, i, 2); vue(sc, "texte_contour")
     sc, _o = neuf(None); o = footage.add_image(C, OUT + "/src/mire.png"); n = vue(sc, "image_net"); i = pose(o, "rough", bord=40); p = vue(sc, "image"); ok("image : son cadre est rongé", part(p, W) > part(n, W) + 200, (part(n, W), part(p, W)))

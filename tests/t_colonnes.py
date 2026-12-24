@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import columns, folders, scripts
+from bl_ext.user_default.nemo_kit import columns, folders, dossiers_lus, scripts
 C = bpy.context; N = bpy.ops.nemo_kit; X = {}
 def chan(): return G("DOPESHEET_EDITOR", "CHANNELS")
 def cc(): return skin.cols(chan())
@@ -79,9 +79,9 @@ def tape(k, v, nom="Rectangle", dossier=False):
 def clique(k): return lambda: clic(*cellule("Rectangle", k))
 def boite(): shot("saisie")(); esc()
 def lot():
-    c = next(q for q in bpy.data.collections if q.name.startswith("Lot")); r = folders.span(c, S()); tape("IN", "10" if S().ak_frames else "0:00:00:10", c.name, True)()
-    z = folders.span(c, S()); ok("Entrée d'un dossier tapée : son contenu suit", z[0] == S().frame_start + 10 and z[1] - z[0] == r[1] - r[0] and T.span_of(O("Ellipse"), S())[0] == S().frame_start + 10, (r, z))
-    tape("DUR", "20", c.name, True)(); z = folders.span(c, S()); ok("Durée d'un dossier tapée", z[1] - z[0] + 1 == 20, z)
+    c = next(q for q in bpy.data.collections if q.name.startswith("Lot")); r = dossiers_lus.span(c, S()); tape("IN", "10" if S().ak_frames else "0:00:00:10", c.name, True)()
+    z = dossiers_lus.span(c, S()); ok("Entrée d'un dossier tapée : son contenu suit", z[0] == S().frame_start + 10 and z[1] - z[0] == r[1] - r[0] and T.span_of(O("Ellipse"), S())[0] == S().frame_start + 10, (r, z))
+    tape("DUR", "20", c.name, True)(); z = dossiers_lus.span(c, S()); ok("Durée d'un dossier tapée", z[1] - z[0] + 1 == 20, z)
 def verrou(): O("Rectangle").hide_select = True; X["b"] = bornes(); clic(*cellule("Rectangle", "IN"))
 def verrou2(): ok("un calque verrouillé ne se tire pas", bornes() == X["b"]); O("Rectangle").hide_select = False
 def fini(): columns.show(columns.TIMES)

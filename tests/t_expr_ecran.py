@@ -2,7 +2,7 @@
 import os, sys, time; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import exprs, fx, expr_ui, links, source_text
+from bl_ext.user_default.nemo_kit import exprs, expr_commandes, fx, expr_ui, links, source_text
 Q = []; pas = lambda *F: Q.extend(F); D = "DOPESHEET_EDITOR"
 trois = (rien,) * 4
 def op(n, **k):
@@ -16,7 +16,7 @@ def cree():
         T.pick(bpy.context, [t]); T.show(o, {"location", units.ROT}); S().frame_set(30); bpy.ops.ed.undo_push(message="pose")
 def tape(s): w = W(); [simule(w, type="A", value="PRESS", x=900, y=500, unicode=c) or simule(w, type="A", value="RELEASE", x=900, y=500) for c in s]
 pas(esc, esc, cree, *trois, lambda: col("Carré", tl_places.WATCH, units.ROT, alt=True), *trois, shot("menu"), esc, *trois)
-def pose(): R["e"] = exprs.put(O("Carré"), units.ROT, "time * 90"), exprs.put(O("Carré"), "location", 'v = value;\nv + [0, Math.sin(time * 6) * 120]'), exprs.put(O("Titre"), exprs.TEXT, 'Math.round(effect("Curseur")("Curseur")) + " %"'), exprs.put(O("Titre"), units.OPA, 'efect(1)'); T.show(O("Titre"), {exprs.TEXT, units.OPA, '["fx1_curseur"]'}); bpy.ops.ed.undo_push(message="expr")
+def pose(): R["e"] = expr_commandes.put(O("Carré"), units.ROT, "time * 90"), expr_commandes.put(O("Carré"), "location", 'v = value;\nv + [0, Math.sin(time * 6) * 120]'), expr_commandes.put(O("Titre"), exprs.TEXT, 'Math.round(effect("Curseur")("Curseur")) + " %"'), expr_commandes.put(O("Titre"), units.OPA, 'efect(1)'); T.show(O("Titre"), {exprs.TEXT, units.OPA, '["fx1_curseur"]'}); bpy.ops.ed.undo_push(message="expr")
 pas(pose, *trois, lambda: S().frame_set(31), *trois, shot("timeline"), lambda: ok("texte compte", O("Titre").data.body == "51 %", O("Titre").data.body), lambda: ok("trois bonnes, une fausse", R["e"][:3] == (None,) * 3 and "efect" in (R["e"][3] or ""), R["e"]))
 pas(lambda: T.pick(bpy.context, [O("Carré")]), *trois, lambda: op("nemo_kit.expr_text", path=units.ROT), *trois, lambda: simule(W(), type="A", value="PRESS", x=900, y=500, oskey=True), rien, lambda: tape("value-time*45"), rien, shot("saisie"), lambda: simule(W(), type="RET", value="PRESS", x=900, y=500), rien, lambda: simule(W(), type="RET", value="PRESS", x=900, y=500), *trois,
     lambda: ok("saisie au clavier", (exprs.rec(O("Carré"), units.ROT) or {}).get("t") == "value-time*45" and abs(O("Carré").ak_r + 54 * 1.0) < 3, (exprs.rec(O("Carré"), units.ROT), O("Carré").ak_r)), shot("apres_saisie"),
@@ -42,7 +42,7 @@ pas(faux, *([rien] * 14), lambda: ok("erreur avec sa ligne", exprs.rec(O("Carré
 def glisse():
     from bpy_extras.view3d_utils import location_3d_to_region_2d
     r = G("VIEW_3D", "WINDOW"); q = location_3d_to_region_2d(r, A("VIEW_3D").spaces.active.region_3d, O("Carré").matrix_world.translation); return tire(r.x + q.x, r.y + q.y, 0, -50)
-pas(lambda: (exprs.put(O("Carré"), "location", "value + [0, 60]"), T.pick(bpy.context, [O("Carré")])), *trois, lambda: R.update(y=O("Carré").ak_y, n=len(T.curves_for(O("Carré"), "location")[0].keyframe_points)), geste(glisse), *trois, lambda: ok("tirer un calque a expression", O("Carré").ak_y - R["y"] > 30 and len(T.curves_for(O("Carré"), "location")[0].keyframe_points) == R["n"] + 1, (R["y"], O("Carré").ak_y)), shot("tire"))
+pas(lambda: (expr_commandes.put(O("Carré"), "location", "value + [0, 60]"), T.pick(bpy.context, [O("Carré")])), *trois, lambda: R.update(y=O("Carré").ak_y, n=len(T.curves_for(O("Carré"), "location")[0].keyframe_points)), geste(glisse), *trois, lambda: ok("tirer un calque a expression", O("Carré").ak_y - R["y"] > 30 and len(T.curves_for(O("Carré"), "location")[0].keyframe_points) == R["n"] + 1, (R["y"], O("Carré").ak_y)), shot("tire"))
 # lecture
 def joue(): R["t"], R["f"] = time.time(), S().frame_current; op("screen.animation_play")
 pas(joue, *([rien] * 20), lambda: R.update(d=(S().frame_current - R["f"]) / (time.time() - R["t"])), lambda: op("screen.animation_play"), lambda: vite("lecture fluide", R["d"] > S().render.fps * .8, round(R["d"], 1)), lambda: ok("dessin sans erreur", not skin._error, skin._error))

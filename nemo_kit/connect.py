@@ -3,10 +3,10 @@ Le trait est une forme comme une autre : contour, tirets, début et fin s'animen
 import bpy
 from bpy.props import EnumProperty
 from mathutils import Vector
-from . import bench, folders, pen_points, precomp, shape_look, trace
-from .layers import sync_stack
+from . import bench, dossier, dossiers_lus, folders, pen_points, shape_look, trace
+from .empile import sync_stack
 from .pen_points import hooked, shown
-from .units import T
+from .reperes import T
 
 HOW = [("CHAIN", "À la suite", "Du premier au dernier, dans l'ordre de la timeline"), ("LOOP", "En boucle", "Le dernier revient au premier"), ("STAR", "En étoile", "Du calque actif vers chacun des autres"), ("ALL", "Tous entre eux", "Un trait entre chaque paire de calques")]
 BEND = [("NONE", "Droit", "Traits droits"), ("X", "Courbe horizontale", "Part et arrive à l'horizontale, comme dans un organigramme couché"), ("Y", "Courbe verticale", "Part et arrive à la verticale, comme dans un organigramme"), ("ARC", "Arc", "Chaque trait se bombe d'un côté")]
@@ -88,9 +88,9 @@ def connect(context, L, how, bend, under=True):
     shape_look.lay(line, True)
     line.ak_fill_on = False
     if under:                                           # le trait passe derrière ce qu'il relie
-        up = folders.parents(folders.tree(context.scene))
+        up = dossiers_lus.parents(dossiers_lus.tree(context.scene))
         low = max(L, key=lambda o: o.ak_ordre)
-        x = precomp.items([low], context.scene)[0]
+        x = dossier.items([low], context.scene)[0]
         while up.get(x) is not None:
             x = up[x]
         folders.put(context.scene, [line], None, x, True)

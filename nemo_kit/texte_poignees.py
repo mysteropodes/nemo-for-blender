@@ -6,7 +6,8 @@ from bpy_extras.view3d_utils import location_3d_to_region_2d
 from .cage import PARTS
 from .gfx import Pen
 from .style import rgb
-from .units import PX, T, comp_view
+from .comp import PX
+from .units import T, comp_view
 from .vue_prise import on_plane
 
 _handle = None

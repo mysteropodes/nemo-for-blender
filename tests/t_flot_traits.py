@@ -15,8 +15,8 @@ def cle(k):
     return f
 def cases(a, b):
     def f():
-        from bl_ext.user_default.nemo_kit import cells
-        cells.span = [{bpy.context.object.name}, a, b]; S().frame_set(a)
+        from bl_ext.user_default.nemo_kit import cells, cases
+        cases.span = [{bpy.context.object.name}, a, b]; S().frame_set(a)
     return f
 def compte(k): return len(bucket.shown(lay(), k).strokes)
 Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, loin, rien, lambda: fb.put(bpy.context, "size", 14), lambda: setattr(fb.brush(bpy.context), "color", (1, .45, .1)),

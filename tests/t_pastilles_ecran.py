@@ -15,6 +15,11 @@ def fond(n="R"): return P.color(O(n), F)
 def trait(n="R"): return P.color(O(n), L)
 def dans(dx, dy): 
     r = G("VIEW_3D", "WINDOW"); return r.x + r.width / 2 + dx, r.y + r.height / 2 + dy
+def bleu():
+    """Le solide est-il dessiné là où la pipette va lire ? Une machine sans carte graphique met plusieurs secondes la première fois"""
+    q = OUT + "/px.png"; bpy.ops.screen.screenshot(filepath=q); im = bpy.data.images.load(q, check_existing=False); w, h = im.size
+    x, y = dans(300, 200); k = (int(y * h / W().height) * w + int(x * w / W().width)) * 4; c = im.pixels[k:k + 3]; bpy.data.images.remove(im)
+    return c[2] > .6 > c[0]
 def annule(): touche("Z", oskey=True)
 def loin(): clic(*dans(400, 200))                          # cliquer ailleurs referme le sélecteur, sans rien choisir d'autre
 def seul(*N):
@@ -34,7 +39,7 @@ Q = [devant, cree, *T2, sur(F), *T2, *T2, shot("1_choix"), garde("a", fond), gar
      sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, esc, *T2, lambda: ok("pipette : Échap ne change rien", pres(fond(), (.8, .1, .1)), fond()),
      sur(L), *T2, *T2, shot("4_contour"), loin, *T2, *T2, *T2, lambda: ok("cliquer le contour le met devant", C.window_manager.ak_pastille == L), sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), *T2, *T2, lambda: ok("la pipette va au contour, qui s'allume", pres(trait(), (.05, .3, .9)), trait()), shot("5_contour"),
      sur("NONE"), *T2, lambda: ok("aucune : le contour s'éteint", trait() is None and fond() is not None)]
-Q2 = [devant, cree, *T2, lambda: seul(), *T2, lambda: setattr(C.window_manager, "ak_pastille", F), rien, sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), quand(lambda: pres(C.window_manager.ak_new_color, (.05, .3, .9)), 1, 20), lambda: ok("rien de choisi : les prochains calques", pres(C.window_manager.ak_new_color, (.05, .3, .9)) and pres(fond(), (.8, .1, .1)), tuple(C.window_manager.ak_new_color)), shot("6_rien"),
+Q2 = [devant, cree, *T2, lambda: seul(), *T2, lambda: setattr(C.window_manager, "ak_pastille", F), rien, quand(bleu, 2, 40), sur("PIP"), *T2, lambda: ev(*dans(300, 200)), rien, lambda: clic(*dans(300, 200)), quand(lambda: pres(C.window_manager.ak_new_color, (.05, .3, .9)), 1, 20), lambda: ok("rien de choisi : les prochains calques", pres(C.window_manager.ak_new_color, (.05, .3, .9)) and pres(fond(), (.8, .1, .1)), tuple(C.window_manager.ak_new_color)), shot("6_rien"),
      lambda: docking._now.update(bar="RIGHT") or docking._bar(), *T2, *T2, lambda: seul("R"), *T2, *T2, sur("SWAP"), *T2, lambda: ok("à droite : la double flèche", fond() is None and trait() is not None, (fond(), trait())), shot("7_droite"),
      lambda: docking._now.update(bar="TOP") or docking._bar(), *T2, *T2, *T2, *T2, sur(L), *T2, *T2, shot("8_haut"), lambda: ok("en haut : clic sur le contour", C.window_manager.ak_pastille == L), loin, *T2, *T2, sur(F), *T2, *T2, lambda: ok("en haut : clic sur le fond", C.window_manager.ak_pastille == F), loin, *T2, *T2,
      lambda: docking._now.update(bar="LEFT") or docking._bar(), *T2, lambda: seul("R"), anime, *T2, *T2, lambda: R.__setitem__("n", pastilles._last[0][0].color), lambda: S().frame_set(20), *T2, *T2, lambda: ok("fond animé : le carré suit la tête de lecture", not pres(R["n"], pastilles._last[0][0].color), (R["n"], pastilles._last[0][0].color)), shot("9_anime")]

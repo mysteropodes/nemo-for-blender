@@ -1,7 +1,7 @@
 """La timeline à l'écran : clés, bandes du haut, liste, touches, double-clics, hauteurs de ligne, dessin de secours (partie 9 du cahier). PARTIE = 1, 2 ou 3"""
 import math, os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import folders, precomp, skin, tl_places, tl_bords, tl_dessin, tl_gestes, tl_rows, tl_vue
+from bl_ext.user_default.nemo_kit import folders, precomp, dossier_ouvert, skin, tl_places, tl_bords, tl_dessin, tl_gestes, tl_rows, tl_vue
 Q = []; pas = lambda *F: Q.extend(F); PART = os.environ.get("PARTIE", "1"); D = "DOPESHEET_EDITOR"; R = {}
 def X(f): r = G(D, "WINDOW"); return r.x + T.x_of(r, f)
 def L(n, p=None): return ligne(n, p)[1]
@@ -71,7 +71,7 @@ if PART == "2":
     dbl = lambda n, f=140: (lambda: deux(X(f), L(n)), rien, rien)
     pas(remet, rien, *dbl("Ellipse"), v("double-clic sur une forme : rien", lambda: bpy.context.mode == "OBJECT" and not S().ak_dans), *dbl("Texte"), v("double-clic sur un texte : il se modifie", lambda: O("Texte").mode == "EDIT", lambda: O("Texte").mode), shot("texte"), esc, rien, rien, lambda: O("Texte").mode == "EDIT" and bpy.ops.object.mode_set(mode="OBJECT"), rien, ouvre, rien, rien)
     def dossier(): c = next(c for c in bpy.data.collections if c.name.startswith("Boite")); return c
-    pas(lambda: deux(X(140), L(dossier().name, T.ROW_FOLDER)), rien, rien, v("double-clic sur la barre d'un dossier : il s'ouvre seul", lambda: S().ak_dans == dossier().name, lambda: S().ak_dans), shot("dossier_ouvert"), lambda: precomp.enter(bpy.context, None), rien)
+    pas(lambda: deux(X(140), L(dossier().name, T.ROW_FOLDER)), rien, rien, v("double-clic sur la barre d'un dossier : il s'ouvre seul", lambda: S().ak_dans == dossier().name, lambda: S().ak_dans), shot("dossier_ouvert"), lambda: dossier_ouvert.enter(bpy.context, None), rien)
     # hauteurs de ligne et couche du dessus
     def haut():
         remet(); tl_rows.below.append(lambda c, o, p: [("\x00EX:" + p, T.px(90))] if o.name == "Ellipse" and p == "location" else [("\x00EN:", T.px(40))] if o.name == "Texte" and p is None else []); tl_rows.over.append(lambda c, s: R.__setitem__("over", [q[1] for q in s if q[1].startswith("\x00EX:")])); T.redraw()

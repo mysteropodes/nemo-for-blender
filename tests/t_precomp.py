@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import folders, layers, mattes, precomp, fx
+from bl_ext.user_default.nemo_kit import folders, layers, mattes, precomp, fx, fx_pile
 from types import SimpleNamespace as NS
 def double(x, y):                                          # Blender ne simule pas les doubles clics : on change le second appui
     import bl_ext.user_default.nemo_kit.mouse as m
@@ -43,7 +43,7 @@ pas(lambda: touche("T", "DOPESHEET_EDITOR"), rien, rien, lambda: ok("T montre l'
 # effet par la recherche habituelle, dossier choisi
 def ajoute(k):
     with vue(): bpy.ops.nemo_kit.fx_add(kind=k)
-pas(lambda: ajoute("turb"), rien, rien, rien, lambda: ok("effet sur le dossier", [k for _i, k, _o in fx.stack(K())] == ["turb"] and any(k == "turb" and h for _i, k, _o, h in fx.full(O("Ellipse"))), fx.full(O("Ellipse"))), lambda: ajoute("shadow"), rien, rien, rien, lambda: ok("ombre sous le dossier", K().get("ak_fond") is not None), shot("effets"),
+pas(lambda: ajoute("turb"), rien, rien, rien, lambda: ok("effet sur le dossier", [k for _i, k, _o in fx.stack(K())] == ["turb"] and any(k == "turb" and h for _i, k, _o, h in fx_pile.full(O("Ellipse"))), fx_pile.full(O("Ellipse"))), lambda: ajoute("shadow"), rien, rien, rien, lambda: ok("ombre sous le dossier", K().get("ak_fond") is not None), shot("effets"),
     lambda: cd(c()["fx"]), rien, rien, rien, lambda: ok("fx du dossier : tout eteint", not any(on for *_q, on in fx.stack(K())), fx.stack(K())), lambda: cd(c()["fx"]), rien, rien, rien, lambda: ok("fx rallume", all(on for *_q, on in fx.stack(K()))))
 # colonne cache : fil du solide vers le texte
 def fil(de, a): return lambda: geste(lambda: (lambda x, y, y2: tire(x, y, 60, y2 - y))(ligne(de)[0] + c()["matte"] + T.px(8), ligne(de)[1], a()[1]))[1]()

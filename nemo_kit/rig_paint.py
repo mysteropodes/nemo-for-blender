@@ -37,7 +37,7 @@ class Brush:
         self.V, self.F = q["V"], q["F"]
         self.W = self.old = rig_shape.read(self.x, self.V, len(self.L))
         self.M, self.at = np.zeros(len(self.V)), p
-        self.spare = rm.weights(self.V, rig.rest(self.L), rig.chains(self.L), 1.0)
+        self.spare = rm.weights(self.V, rig_shape.rest(self.L), rig_shape.chains(self.L), 1.0)
         self.spare[:, self.k] = 0
         self.spare /= np.maximum(self.spare.sum(1, keepdims=True), 1e-12)
 

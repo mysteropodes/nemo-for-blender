@@ -5,12 +5,13 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from mathutils import Vector
-from . import anim2d, fx, tween
-from .keylabels import COLORS, REST, STEP, rank
+from . import anim2d, fx_pile, tween, tween_coupe, tween_lu
+from .courbes import REST, STEP
+from .encres import PATH, ink, inks
+from .keylabels import COLORS, get, rank
+from .reperes import T, gesture
 from .style import ACCENT, DIM, KEY, rgb
-from .units import T, gesture
 
-PATH, INK = "ak_dessins", "ak_couleurs"                # la propriété ; la couleur des clés, rangée avec les dessins
 _book, clip = {}, []                                   # courbes déjà lues ; copie : [(calque, décalage, dessins des sous-calques, intermédiaire, couleur)]
 _skip = [""]                                           # "ALL" : ne plus montrer les dessins aux autres commandes ; "HIDDEN" : seulement ceux dont la ligne est ouverte
 _kept = [0]
@@ -86,7 +87,7 @@ class Keys(list):
     def insert(self, f, _v=0.0, **_kw):
         """Le dessin tenu à l'image f y devient une clé"""
         f, fc = round(f), self.fc
-        anim2d.cut_in(fc.owner, f)
+        tween.cut_in(fc.owner, f)
         fc.read()
         return next(k for k in self if k.home == f)
 
@@ -164,8 +165,8 @@ class Curve:
     def flat(self, a=-anim2d.FAR, b=anim2d.FAR):
         """Fige les intermédiaires : un intervalle automatique ne sait pas se jouer à l'envers"""
         o = self.owner
-        for k, e, mid in tween.spans(o)[0]:
-            if k <= b and (e is None or e >= a) and tween.read(o, k)["step"]:
+        for k, e, mid in tween_lu.spans(o)[0]:
+            if k <= b and (e is None or e >= a) and tween_lu.read(o, k)["step"]:
                 loose(o, k, mid)
 
     def reverse(self, a, b):
@@ -213,34 +214,13 @@ def flag(d, want):
 
 def loose(o, k, frames):
     """L'intervalle qui part de k n'est plus automatique : ses intermédiaires deviennent des dessins comme les autres"""
-    for dr in tween.at(o, k):
-        tween.put(dr, tween.AUTO, 0)
+    for dr in tween_lu.at(o, k):
+        tween_lu.put(dr, tween_lu.AUTO, 0)
     for lay in o.data.layers:
         for q in lay.frames:
             if q.frame_number in frames:
                 q.keyframe_type = "KEYFRAME"
-                tween.put(q.drawing, tween.OWN, 0)
-
-
-def inks(d):
-    return {int(f): n for f, n in d[INK].items()} if INK in d else {}
-
-
-def ink(d, new):
-    """Range des couleurs {image: numéro} ; 0 l'enlève"""
-    C = {f: n for f, n in {**inks(d), **new}.items() if n}
-    if C:
-        d[INK] = {str(f): n for f, n in C.items()}
-    elif INK in d:
-        del d[INK]
-
-
-def follow(o, move, gone=()):
-    """La couleur suit le dessin, d'où que vienne le déplacement (appelé par anim2d)"""
-    C = inks(o.data)
-    if C:
-        there = set(move.values())
-        ink(o.data, {**{f: 0 for f in C if f in move or f in there or f in gone}, **{move[f]: n for f, n in C.items() if f in move and f not in gone}})
+                tween_lu.put(q.drawing, tween_lu.OWN, 0)
 
 
 def slider(o, move):
@@ -248,8 +228,8 @@ def slider(o, move):
     d = {b - a for a, b in move.items()}
     for q in bpy.data.objects:
         if q.data == o.data:
-            for i, kind, _on in fx.stack(q):
-                for n in (fx.prop(i, "a"), fx.prop(i, "b")) if kind == "turn" else ():
+            for i, kind, _on in fx_pile.stack(q):
+                for n in (fx_pile.prop(i, "a"), fx_pile.prop(i, "b")) if kind == "turn" else ():
                     if n in q:
                         q[n] = float(q[n] + min(d) if len(d) == 1 else move.get(round(q[n]), q[n]))
             q.update_tag()
@@ -323,8 +303,8 @@ def draw(p, o, X, y0, y1, w, end, u):
         if b > 0 and a < w and ks.get(k.home) != "EMPTY":
             p.rect(max(0, a), y0 + u(6), min(w, b - 1), y1 - u(6), col + (.12 if ks.get(k.home) == "TWEEN" else .24,), u(2))
     now = {k.home: k.co.x for k in L}
-    for k, e, mid in tween.spans(o)[0]:                 # intervalle automatique : un trait relie ses deux dessins
-        if mid and e is not None and k in now and e in now and tween.read(o, k)["live"]:
+    for k, e, mid in tween_lu.spans(o)[0]:                 # intervalle automatique : un trait relie ses deux dessins
+        if mid and e is not None and k in now and e in now and tween_lu.read(o, k)["live"]:
             p.rect(max(0, X(now[k])), cy - u(.75), min(w, X(now[e])), cy + u(.75), col + (.8,))
     big = [q for q, k in zip(x, L) if ks.get(k.home) != "TWEEN"]
     r = max(u(2.5), min([u(4.5), *((b - a) * .45 for a, b in zip(big, big[1:]))]))      # serrés : plus petits, jamais l'un sur l'autre
@@ -376,7 +356,7 @@ def run(self, context, o, do):
         self.report({"INFO"}, "C'est le seul dessin du calque : il reste")
         return False
     if do == "ADD":
-        if not anim2d.cut_in(o, f):
+        if not tween.cut_in(o, f):
             self.report({"INFO"}, "Il y a déjà un dessin ici")
             return False
     elif do == "BLANK":
@@ -388,12 +368,12 @@ def run(self, context, o, do):
         anim2d.drop(o, [k])
     elif do == "FIRM":
         L = {k.home for k in curve(o).keyframe_points if k.select_control_point and ks.get(k.home) == "TWEEN"} or {k for k in ks if ks[k] == "TWEEN"}
-        for k, _e, mid in tween.spans(o)[0]:
+        for k, _e, mid in tween_lu.spans(o)[0]:
             if mid and L.issuperset(mid):
                 loose(o, k, mid)
             else:
                 for m in L.intersection(mid):
-                    tween.promote(o, m)
+                    tween_coupe.promote(o, m)
         if not L:
             self.report({"INFO"}, "Pas d'intermédiaire automatique sur ce calque")
             return False
@@ -519,7 +499,7 @@ def copy(self, context):
     clip.clear()
     for o in dict.fromkeys(o for o, _k in B):
         ks, C, sel = anim2d.keys(o), inks(o.data), {k.home for q, k in B if q == o}
-        whole = {m for k, e, mid in tween.spans(o)[0] if k in sel and e in sel for m in mid}      # l'intervalle entier : il reste automatique
+        whole = {m for k, e, mid in tween_lu.spans(o)[0] if k in sel and e in sel for m in mid}      # l'intervalle entier : il reste automatique
         for f in sorted(sel):
             clip.append((o.name, f - base, [anim2d.pack(next((q.drawing for q in lay.frames if q.frame_number == f), None)) for lay in o.data.layers], f in whole, C.get(f, 0)))
     if B:
@@ -549,7 +529,7 @@ def paste(self, context):
                     if auto:
                         q.keyframe_type = "BREAKDOWN"
                     else:
-                        tween.put(q.drawing, tween.OWN, 0)
+                        tween_lu.put(q.drawing, tween_lu.OWN, 0)
             if tag:
                 ink(o.data, {f: tag})
             done.setdefault(o, []).append(f)
@@ -563,6 +543,14 @@ def paste(self, context):
         return {"FINISHED"}
     self.report({"INFO"}, "Sélectionner un calque de dessin pour y coller des dessins")
     return r
+
+
+def copied(context):
+    """Après une copie : la couleur part avec la clé dans le presse-papiers"""
+    from .drawings import mine
+    t = T()
+    for c, (_o, _fc, k) in zip(t.key_clipboard, [q for q in t.picked_keys_by_layer(context) if not mine(q[1])]):
+        c["ak_label"], c["ak_tan"] = get(k), None if k.amplitude < 512 else (k.amplitude, k.period)
 
 
 classes = (AK_OT_drawings, AK_MT_drawings)

@@ -7,18 +7,20 @@ import re
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import bench, fond_contour, fx
-from .blending import image_node
+from . import bench, fond_contour, fx, fx_pile
+from .aplats import color_source
 from .couleurs import from_hex, hexa, linear, srgb
+from .fx_noeuds import image_node
+from .reperes import T
 from .teintes import close, get, put, slots
-from .units import T
 
 STORE, KEY = ".AK Palettes", "ak_teintes"
 _busy = [False]
 _pics = None
 
 
-# ---------------------------------------------------------------- la teinte portée à chaque endroit
+# ---------------------------------------------------------------- couleurs
+# ---------------------------------------------------------------- les endroits d'un calque qui portent une couleur
 def links(o):
     try:
         return json.loads(o.get(KEY, "{}"))
@@ -128,17 +130,17 @@ def aim(context, o, where):
         if not fond_contour.able(o):
             return None
         fond_contour.lay(o, True)
-        return fx.prop(fond_contour.stroke(o)[0], "couleur")
+        return fx_pile.prop(fond_contour.stroke(o)[0], "couleur")
     if where == "FX":
-        return next((s for s in S if s.startswith("fx") and not (fond_contour.stroke(o) and s == fx.prop(fond_contour.stroke(o)[0], "couleur"))), None)
-    fill = next((fx.prop(i, "couleur") for i, k, on in fx.stack(o) if k == "fill" and on), None)
+        return next((s for s in S if s.startswith("fx") and not (fond_contour.stroke(o) and s == fx_pile.prop(fond_contour.stroke(o)[0], "couleur"))), None)
+    fill = next((fx_pile.prop(i, "couleur") for i, k, on in fx_pile.stack(o) if k == "fill" and on), None)
     if fill or "fond" in S:
         return fill or "fond"
     if "d0" in S:
         return "d0"
-    if fx.fits(o, "fill"):
+    if fx_pile.fits(o, "fill"):
         i = fx.add(context, o, "fill")
-        return fx.prop(i, "couleur") if i else None
+        return fx_pile.prop(i, "couleur") if i else None
     return next(iter(S), None)
 
 

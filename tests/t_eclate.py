@@ -2,7 +2,7 @@
 import sys, os, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import explode as X, fx, folders, precomp, pen, units
+from bl_ext.user_default.nemo_kit import explode as X, fx, folders, dossiers_lus, precomp, pen, units, cadres
 from mathutils import Vector
 S = bpy.context.scene; W_, H_ = 600, 300
 def image(n, f=1):
@@ -22,13 +22,13 @@ for by, n in (("LETTER", 14), ("WORD", 5), ("LINE", 2)):
         bpy.ops.nemo_kit.explode_text(by=by, shapes=f, folder=False); L = calques(); b = image(f"ap_{by}_{int(f)}"); e = ecart(a, b)
         n = {"LETTER": 16, "WORD": 5, "LINE": 2}[by]
         ok(f"{by} {'formes' if f else 'textes'} : même image, {n} calques", len(L) == n and e < .35 and all(q.type == ("CURVE" if f else "FONT") for q in L), (len(L), e, [q.name for q in L][:6]))
-ok("ordre de lecture dans la timeline", [q.name for q in folders.ordered(S) if q in L] == ["AVA To éclat", "de Rire"], [q.name for q in folders.ordered(S)])
+ok("ordre de lecture dans la timeline", [q.name for q in dossiers_lus.ordered(S) if q in L] == ["AVA To éclat", "de Rire"], [q.name for q in dossiers_lus.ordered(S)])
 def cerne(by, f): o = texte("Un deux", align_x="RIGHT"); o.ak_line_on = True; o.ak_line_color = (1, 0, 0, 1); o.ak_line_width = 6; bpy.ops.nemo_kit.explode_text(by=by, shapes=True, folder=f); return image("c" + by)
 a = cerne("LINE", False); b = cerne("LETTER", True); L = [q for q in S.objects if q.type == "CURVE"]
 ok("contour repris : lettre par lettre comme d'un bloc, dans un dossier", ecart(a, b) < .1 and any(precomp.is_ctl(q) for q in S.objects) and all(q.ak_line_on and q.ak_line_width == 6 for q in L), ecart(a, b))
 o = texte("Bouge ici"); o.keyframe_insert("location", frame=1); o.location.x += 1; o.keyframe_insert("location", frame=20); S.frame_set(20); a = image("av3", 20); S.frame_set(5)
 bpy.ops.nemo_kit.explode_text(by="WORD", shapes=False, folder=False); b = image("ap3", 20); ok("texte animé : les mots le suivent", ecart(a, b) < .35, ecart(a, b))
-L = calques(); c = L[0]; ok("ancrage au milieu du morceau", (units.box(c)[0] + units.box(c)[-1]).xy.length < .02, units.box(c)[0])
+L = calques(); c = L[0]; ok("ancrage au milieu du morceau", (cadres.box(c)[0] + cadres.box(c)[-1]).xy.length < .02, cadres.box(c)[0])
 bpy.ops.ed.undo_push() if 0 else None
 # une forme avec trou et deux ilots
 compo(W_, H_); bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind="RECT", color=(1, 1, 1)); o = bpy.context.object

@@ -5,8 +5,8 @@ import json
 import os
 import bpy
 from bpy.props import BoolProperty
+from .reperes import T, gesture, in_comp
 from . import rangement
-from .units import T, gesture, in_comp
 
 PREFS = ("use_keyframe_insert_available", "use_auto_keyframe_insert_needed", "use_auto_keying_warning")
 

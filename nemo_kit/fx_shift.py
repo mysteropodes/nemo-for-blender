@@ -2,17 +2,13 @@
 La matière lit la même vidéo à plusieurs instants et passe de l'un à l'autre ; tout est natif."""
 from types import SimpleNamespace
 import bpy
-from .fx import prop
+from .fx_noeuds import able
+from .fx_pile import prop
 from .fx_plus import N, xy
+from . import reperes
 
 KEY, NODE = "ak_decale", "AK_fx_cache_moment"
 COUNTS = (8, 16, 24)
-
-
-def able(o):
-    from .blending import image_node
-    n = image_node(o)
-    return bool(n and n.image and n.image.source in {"MOVIE", "SEQUENCE"})
 
 
 def twin(img, k):
@@ -29,14 +25,14 @@ def twin(img, k):
 
 def wire(o, scene, node=None):
     """Règle le moment lu par chacun ; à refaire quand le départ ou le temps de la vidéo change"""
-    from . import remap
+    from . import temps_video
     for s in o.material_slots:
         nt = s.material.node_tree if s.material else None
         for n in [n for n in nt.nodes if n.name.startswith(NODE)] if nt else ():
             i, j, k = n[KEY]
             if node is not None:
                 n.image = twin(node.image, j + 1)
-            remap.wire(scene, o, n)
+            temps_video.wire(scene, o, n)
             at = n.image_user.path_from_id("frame_offset")
             d = next(c for c in nt.animation_data.drivers if c.data_path == at).driver
             v = d.variables.new()
@@ -47,7 +43,7 @@ def wire(o, scene, node=None):
 
 def level(net, o, i):
     """De 0 à 1 : la lumière de la carte ; sans carte, du haut vers le bas du calque"""
-    from .blending import image_node
+    from .fx_noeuds import image_node
     from .mattes_image import gradient, read_image
     x = o.get(prop(i, "carte"))
     if isinstance(x, bpy.types.Object) and x != o and (image_node(x) or gradient(x)):
@@ -57,7 +53,7 @@ def level(net, o, i):
 
 def shader(net, node, i, o):
     """La couleur et la transparence du calque deviennent celles d'autres moments"""
-    from .fx_color import attr, chained, lookup
+    from .fx_noeuds import attr, chained, lookup
     if not able(o):
         return
     nt, count = net.tree, COUNTS[int(o.get(prop(i, "paliers"), 1))]
@@ -86,7 +82,7 @@ def shader(net, node, i, o):
         m["ak_rend"] = 1
         for q in to:
             nt.links.new(out, q)
-    s = bpy.context.scene if o.name in bpy.context.scene.objects else o.users_scene[0]
+    s = bpy.context.scene if o.name in bpy.context.scene.objects else next(iter(reperes.scenes(o)), bpy.context.scene)
     wire(o, s)
 
 

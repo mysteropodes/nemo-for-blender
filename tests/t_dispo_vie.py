@@ -1,6 +1,6 @@
 """La vie d'une disposition : le fichier de la 0.8.0 au lancement, un projet rouvert avec une fenêtre détachée, la fenêtre et l'interface qui changent de taille, l'éditeur d'expression qui reste ouvert, un volet repris d'une fenêtre détachée"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(__file__))
-from disposer import *; from bl_ext.user_default.nemo_kit import expr_ui, exprs
+from disposer import *; from bl_ext.user_default.nemo_kit import expr_commandes, expr_ui, exprs
 VIEUX = {"now": {"L": [["@AK_PT_project", ["AK_PT_project", "AK_PT_align"]]], "R": [["@AK_PT_selected", ["AK_PT_selected"]], ["@AK_PT_controls", ["AK_PT_controls"]]], "F": [["@AK_PT_rig", ["AK_PT_rig"], "R", 1]], "hidden": ["AK_PT_layers"], "bar": "LEFT", "kease": "L"},
          "saved": {"Vieux dessin": {"L": [["@AK_PT_controls", ["AK_PT_controls"]]], "R": [["@AK_PT_project", ["AK_PT_project"]]], "F": [], "hidden": [], "bar": "LEFT", "kease": "R"}}}
 fin = [calme(), *att, *att]
@@ -15,14 +15,14 @@ def coins(k): F_ = F.nos(); return OS_.lieu(F_[k], F.titre(F_[k])) if k in F_ el
 def cadre(l): return lambda: sys.modules["taille"].L.__setitem__(0, l)      # taille.py remet la fenêtre à cette largeur
 def echelle(v_): return lambda: setattr(bpy.context.preferences.view, "ui_scale", v_)
 def expr():
-    with vue(): bpy.ops.nemo_kit.add_layer(kind="RECT"); exprs.put(bpy.context.object, "location", "value"); bpy.ops.nemo_kit.expr_editor("EXEC_DEFAULT", path="location")
+    with vue(): bpy.ops.nemo_kit.add_layer(kind="RECT"); expr_commandes.put(bpy.context.object, "location", "value"); bpy.ops.nemo_kit.expr_editor("EXEC_DEFAULT", path="location")
 def reprend():
     """Le volet de W1 pris par ses points et déposé sous Propriétés, dans la principale : la souris reste suivie par la fenêtre d'où l'on part"""
     w = F.nos()["W1"]; k = P + "align"; x, y = points(k, w); a = Zo("R"); m = W(); X, Y = m.x + a.x + a.width / 2 - w.x, m.y + a.y + a.height * .12 - w.y
     e = lambda x, y, t="MOUSEMOVE", v_="NOTHING": simule(w, type=t, value=v_, x=int(x), y=int(y))
     return [lambda: (e(x - 30, y), e(x, y)), lambda: e(x, y, "LEFTMOUSE", "PRESS"), *[lambda q=q: e(x + (X - x) * q / 4, y + (Y - y) * q / 4) for q in range(1, 5)], rien, lambda: e(X, Y), rien, lambda: R.update(bleu=DG.vise.get("texte"), ou=DG.vise.get("ou")), shot("reprend"), lambda: e(X, Y, "LEFTMOUSE", "RELEASE"), rien]
 with_ = lambda k: DI.find(D._now, P + k)
-Q = [calme(), esc, lance08, *fin, v("0.8.0 : Kease à gauche de la timeline, comme avant", lambda: (Zo("KEASE").x < Zo("TIME").x and pareil(), forme())), v("0.8.0 : les volets où ils étaient, celui qui était détaché rentre à droite", lambda: (vus("L") == [P + "project", P + "align"] and vus("R")[0] == P + "selected" and with_("rig")[0] == "R" and P + "layers" in D._now["hidden"], (vus("L"), D._now["hidden"]))), shot("v08"),
+Q = [calme(), esc, lance08, *fin, v("0.8.0 : Kease à gauche de la timeline, comme avant", lambda: ((Zo("KEASE").x < Zo("TIME").x if kease.there() else Zo("KEASE") is None) and pareil(), forme())), v("0.8.0 : les volets où ils étaient, celui qui était détaché rentre à droite", lambda: (vus("L") == [P + "project", P + "align"] and vus("R")[0] == P + "selected" and with_("rig")[0] == "R" and P + "layers" in D._now["hidden"], (vus("L"), D._now["hidden"]))), shot("v08"),
      fais("layout", do="LOAD", name="Vieux dessin"), *fin, v("0.8.0 : la disposition enregistrée s'ouvre", lambda: (with_("project")[0] == "R" and with_("controls")[0] == "L" and pareil(), (D._nom[0], forme()))), shot("v08_dessin"),
      lambda: [D.supprime(n) for n in list(D._saved)], *fin, fais("layout", do="LOAD", name="@standard"), *fin,
      montre("Propriétés"), *att, fais("arrange_pane", pane=P + "align", do="FLOAT"), *fin, v("Aligner dans sa fenêtre", lambda: (list(F.nos()) == ["W1"], list(F.nos()))),

@@ -2,8 +2,8 @@
 En bas ne reste que la réglette de zoom, tenue par ses deux ronds."""
 import sys
 import bpy
+from .reperes import T, in_comp
 from . import apercu_lecture
-from .units import T, in_comp
 
 TOOLS = (("ALIGN_LEFT", "k_left", "Aligner les clés choisies sur la première"), ("ALIGN_CENTER", "k_center", "Aligner les clés choisies au milieu"),
          ("ALIGN_RIGHT", "k_right", "Aligner les clés choisies sur la dernière"), None,

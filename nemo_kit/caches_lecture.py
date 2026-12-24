@@ -1,5 +1,5 @@
 """Qui sert de cache à qui, prêt à montrer"""
-from . import comp_lien, mattes_image, precomp
+from . import comp_lien, dossier, mattes_image, precomp
 from .units import T
 
 MODES = {"ALPHA": "Alpha", "LUMA": "Luminance"}
@@ -17,7 +17,7 @@ def own(o):
 
 def title(o):
     """Le nom qu'on lit dans la liste : celui du dossier si o est son contrôle"""
-    return comp_lien.title(precomp.is_ctl(o) and precomp.folder_any(o) or o)
+    return comp_lien.title(precomp.is_ctl(o) and dossier.folder_any(o) or o)
 
 
 def words(q, joined=False):

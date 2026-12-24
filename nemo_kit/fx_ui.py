@@ -1,11 +1,11 @@
 """Panneaux « Options d'effet » (à gauche, F3) et « Effets et animations prédéfinies » (à droite)."""
 import textwrap
 import bpy
-from . import curves, panes, text_range_ui
-from . import exprs, fx, fx_clip, fx_lut, fx_ops, presets, text_range
-from .fx_build import carte
-from .fx import C, CATS, CHOICE, FX, I, J, L, S, STILL, params, path, stack, where, fits
-from .units import T, in_comp
+from . import curves, expr_notes, fx_pile, panes, text_prets, text_range_ui
+from . import fx, fx_clip, fx_lut, fx_ops, presets
+from .fx import C, CATS, CHOICE, FX, I, J, L, S, STILL
+from .fx_pile import carte, fits, params, path, stack, where
+from .reperes import T, in_comp
 
 SUB = {"vide": "tiret", "tdecal": "tiret", "couleur2": "grad", "gangle": "grad", "ondel": "onde", "ondep": "onde", "tremt": "trem", "treme": "trem"}      # réglage de contour → l'option qui le montre
 
@@ -14,7 +14,7 @@ def idle(kind, key, o, i, t):
     """Réglage sans effet pour l'instant : caché"""
     g = lambda k, d=0: o.get(f"fx{i}_{k}", d)
     if kind == "rope":
-        return key == "rafales" and not (g("vent") or t and t.curves_for(o, path(i, "vent")) or exprs.on(o, path(i, "vent"))) or key == "lache" and int(g("fixe", 2)) in (0, 4)
+        return key == "rafales" and not (g("vent") or t and t.curves_for(o, path(i, "vent")) or expr_notes.on(o, path(i, "vent"))) or key == "lache" and int(g("fixe", 2)) in (0, 4)
     if kind == "choke":                                 # un tracé se décale net ; souder les bords demande de voir plusieurs calques à la fois
         return key != "quantite" and (o.type in {"CURVE", "FONT"} or key == "fusion" and not o.get("ak_adjust"))
     if kind in {"spectrum", "scope"}:
@@ -60,7 +60,7 @@ def data_ui(c, o, i, kind, q):
 
 def items_ui(c, o, i):
     """Les éléments d'une liste, un par ligne"""
-    L = fx.items(o, i)
+    L = fx_pile.items(o, i)
     for j in range(len(L)):
         r = c.split(factor=.09, align=True)
         r.label(text=str(j + 1))
@@ -129,13 +129,13 @@ def param_ui(c, o, i, kind, q, n, t):
         return
     keyed = bool(t and t.curves_for(o, p))
     r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=keyed, depress=keyed).path = p
-    r.operator("nemo_kit.expr_open", text="", icon="DRIVER", emboss=False, depress=exprs.on(o, p)).path = p
+    r.operator("nemo_kit.expr_open", text="", icon="DRIVER", emboss=False, depress=expr_notes.on(o, p)).path = p
     s = r.split(factor=.55, align=True)
     s.label(text=q[1], translate=False)
     if kind == "check":
         s.prop(o, f"ak_b{i}", text="")
     elif kind == "menu":
-        N, v, s = fx.items(o, i), int(o.get(p[2:-2], 1)), s.row(align=True)
+        N, v, s = fx_pile.items(o, i), int(o.get(p[2:-2], 1)), s.row(align=True)
         b = s.operator("nemo_kit.fx_choice", text=N[v - 1] if 0 < v <= len(N) else str(v), icon="DOWNARROW_HLT", translate=False)
         b.i, b.key = i, q[0]
         b = s.operator("nemo_kit.fx_items", text="", icon="GREASEPENCIL", depress=fx.editing == [o.name, i])
@@ -173,7 +173,7 @@ class AK_PT_controls(bpy.types.Panel):
             b.do, b.i = "TOGGLE", i
             n = r.row(align=True)
             n.alignment = "LEFT"
-            n.operator("nemo_kit.fx_pick", text=fx.title(o, i, kind), emboss=fx_clip.lit(o, i), depress=fx_clip.lit(o, i), translate=False).i = i
+            n.operator("nemo_kit.fx_pick", text=fx_pile.title(o, i, kind), emboss=fx_clip.lit(o, i), depress=fx_clip.lit(o, i), translate=False).i = i
             r = r.row(align=True)
             r.alignment = "RIGHT"
             for do, icon in (("UP", "TRIA_UP"), ("DOWN", "TRIA_DOWN"), ("RESET", "LOOP_BACK"), ("REMOVE", "X")):
@@ -188,10 +188,10 @@ class AK_PT_controls(bpy.types.Panel):
             keys = [q[0] for q in FX[kind][3]]
             for q in params(kind, o, i):
                 param_ui(c, o, i, kind, q, keys.index(q[0]), t)
-            if fx.aimed(o, i, kind):
+            if fx_pile.aimed(o, i, kind):
                 s = c.split(factor=.5, align=True)
                 s.label(text="Agit sur")
-                s.operator("nemo_kit.fx_aim", text=fx.AIM[fx.aim(o, i, kind)], icon="DOWNARROW_HLT").i = i
+                s.operator("nemo_kit.fx_aim", text=fx_pile.AIM[fx_pile.aim(o, i, kind)], icon="DOWNARROW_HLT").i = i
             if kind in {"trim", "stroke"} and o.type == "CURVE":
                 r = box.row(align=True)
                 r.menu("AK_MT_attach", text="Attacher un calque au tracé", icon="LINKED")
@@ -251,7 +251,7 @@ def _menu(n, cat):
 
 _menus = [_menu(n, c) for n, c in enumerate(CATS)]
 MENUS = {c: f"AK_MT_fx{n}" for n, c in enumerate(CATS)}
-PRESETS = [(v[0], k) for k, v in text_range.PRESETS.items()]
+PRESETS = [(v[0], k) for k, v in text_prets.PRESETS.items()]
 
 
 def draw_browser(self, context):
@@ -260,7 +260,7 @@ def draw_browser(self, context):
     l.prop(wm, "ak_fx_search", text="", icon="VIEWZOOM", placeholder="Rechercher un effet")
     q = wm.ak_fx_search.strip().lower()
     for c in CATS:
-        found = [(v[0], k) for k, v in sorted(FX.items(), key=lambda x: x[1][0]) if v[1] == c and (q in v[0].lower() or q in c.lower() or q and any(q in w.lower() for w in fx.spoken(k)))]
+        found = [(v[0], k) for k, v in sorted(FX.items(), key=lambda x: x[1][0]) if v[1] == c and (q in v[0].lower() or q in c.lower() or q and any(q in w.lower() for w in fx_pile.spoken(k)))]
         if not found:
             continue
         key = f"ak_open_{CATS.index(c)}"

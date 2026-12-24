@@ -5,10 +5,10 @@ import time
 from functools import lru_cache
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
-from . import anim2d, cells, ease_curve as C, flow, inbetween, kease, tl_appui, tl_rows, tween
+from . import anim2d, cases, cells, ease_curve as C, flow, inbetween, kease_appel, tl_appui, tl_rows, tween, tween_lu
 from .gfx import fit, text, width
+from .reperes import T, in_comp
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL3, TEXT, rgb
-from .units import T, in_comp
 
 CV = "\x00CV"                                          # la ligne de la timeline
 BLUE, FLOOR = "4D8CFF", "19181C"
@@ -41,7 +41,7 @@ class Span:
 
     def __init__(self, o, k, e, mid, ks):
         self.o, self.k, self.e, self.mid, self.key = o, k, e, mid, (o.name, k)
-        self.q = q = tween.read(o, k)
+        self.q = q = tween_lu.read(o, k)
         self.kind = "EMPTY" if ks[e] == "EMPTY" else "SHORT" if e - k < 2 else "FLOW" if mid and flow.is_flow(q) else "OK" if mid and q["step"] else "WAIT" if mid or q["step"] else "HELD"
         self.open = self.kind in {"OK", "FLOW", "WAIT"}
         if self.key in now:
@@ -49,7 +49,7 @@ class Span:
         elif self.kind == "FLOW":
             self.P = C.from_pace(*pace_of(o, k, e, q))
         else:
-            self.P = C.points(tween.SOFT if flow.is_flow({**q, "step": 1}) else q["curve"], q["pts"])
+            self.P = C.points(tween_lu.SOFT if flow.is_flow({**q, "step": 1}) else q["curve"], q["pts"])
         self.shape = shape(*key_of(self.P)) if self.open else None
 
 
@@ -73,7 +73,7 @@ class Lane:
 
     def __init__(self, o, y0, y1):
         u = T().px
-        L, ks = tween.spans(o)
+        L, ks = tween_lu.spans(o)
         self.o, self.y0, self.y1 = o, y0, y1
         self.spans = [Span(o, k, e, mid, ks) for k, e, mid in L if e is not None and ks[k] != "EMPTY"]
         self.keys = [k for k, _e, _m in L if ks[k] != "EMPTY"]
@@ -110,7 +110,7 @@ def learn():
     for (name, k), e in list(_ask.items()):
         o = bpy.data.objects.get(name)
         if anim2d.drawn(o):
-            q = tween.read(o, k)
+            q = tween_lu.read(o, k)
             s = (0.0, 0.0)
             for lay in o.data.layers if flow.is_flow(q) else ():
                 fr = {f.frame_number: f for f in lay.frames}
@@ -323,7 +323,7 @@ def focus(context, s, f):
     """Règle cet intervalle seul : son calque devient actif et la tête de lecture y vient, donc le volet « Intervalles » et Kease le montrent"""
     global act
     anim2d.pick(context, s.o)
-    cells.span = None
+    cases.span = None
     if not s.k <= context.scene.frame_current < s.e:
         cells.AK_OT_cells.show(context, min(max(f, s.k), s.e - 1))
     if act != s.key:
@@ -337,7 +337,7 @@ def add(context, s):
     L = [*tween.chosen(context), (s.o, s.k, s.e)]
     anim2d.pick(context, s.o, True)
     a, b = min(q[1] for q in L), max(q[2] for q in L) - 1
-    cells.span = tuple(dict.fromkeys(q[0].name for q in L)), a, b
+    cases.span = tuple(dict.fromkeys(q[0].name for q in L)), a, b
     if not a <= context.scene.frame_current <= b:
         cells.AK_OT_cells.show(context, s.k)
     act = s.key
@@ -358,8 +358,8 @@ class Live:
 
     def __init__(self, L, f):
         self.ready, self.old, self.todo = {}, {}, []
-        self.all = sorted(((o, k, e, n) for o, k, e in L for a, _e, mid in tween.spans(o)[0] if a == k for n in mid), key=lambda q: (not q[1] <= f < q[2], abs(q[3] - f)))
-        self.arc = {(o.name, k): tween.read(o, k)["arc"] for o, k, _e in L}
+        self.all = sorted(((o, k, e, n) for o, k, e in L for a, _e, mid in tween_lu.spans(o)[0] if a == k for n in mid), key=lambda q: (not q[1] <= f < q[2], abs(q[3] - f)))
+        self.arc = {(o.name, k): tween_lu.read(o, k)["arc"] for o, k, _e in L}
 
     def set(self, new):
         self.ease, self.todo = tween.ease_of(new), list(self.all)
@@ -433,7 +433,7 @@ class AK_OT_ease_strip(bpy.types.Operator):
         if s is None:                                   # sous un dessin tenu jusqu'au bout, ou avant le premier
             forget()
             anim2d.pick(context, o)
-            cells.span = None
+            cases.span = None
             cells.AK_OT_cells.show(context, f)
             return {"CANCELLED"}
         if self.zone == "BOX" and more and not inside:
@@ -600,7 +600,7 @@ def current(context):
     o = bpy.data.objects.get(act[0]) if act else None
     if not anim2d.drawn(o) or o != context.view_layer.objects.active:
         return None
-    L, ks = tween.spans(o)
+    L, ks = tween_lu.spans(o)
     q = next((q for q in L if q[0] == act[1] and q[1] is not None and ks[q[0]] != "EMPTY"), None)
     return Span(o, *q, ks) if q else None
 
@@ -650,7 +650,7 @@ class AK_OT_ease_do(bpy.types.Operator):
             return {"CANCELLED"}
         if do == "COPY":
             h = tween.here(context) or L[0]
-            q = tween.read(*h[:2])
+            q = tween_lu.read(*h[:2])
             kept = {"curve": q["curve"], "pts": q["pts"]}
             self.report({"INFO"}, "Courbe de l'intervalle copiée")
             return {"CANCELLED"}
@@ -660,7 +660,7 @@ class AK_OT_ease_do(bpy.types.Operator):
                 return {"CANCELLED"}
             new = kept
         elif do == "RESET":
-            new = {"curve": tween.SOFT, "pts": None}
+            new = {"curve": tween_lu.SOFT, "pts": None}
         else:
             s = current(context)
             mine = {i for i in picks if s and 0 < i < len(s.P) - 1}
@@ -691,11 +691,11 @@ class AK_MT_ease_strip(bpy.types.Menu):
             l.separator()
         h = tween.here(context)
         if h:
-            q = tween.read(*h[:2])
+            q = tween_lu.read(*h[:2])
             is_ = tween.cut_curve(q) if q["step"] else ""
             for k, n, _c in tween.EASES:
                 l.operator("nemo_kit.ease2d", text=n, icon="CHECKMARK" if k == is_ else "BLANK1").kind = k
-            if kease.there():
+            if kease_appel.there():
                 l.operator("nemo_kit.ease2d", text="Appliquer la courbe de Kease", icon="BLANK1").kind = "KEASE"
             l.separator()
             do("Copier la courbe    Cmd+C", "COPY")

@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
 import bpy
-from . import align, bucket, dims, exprs, floating, fond_contour, fusion_ordre, multiparent, panes, pivot, pivot_place, precomp, reshape, shape_look, sound, source_text, tous_ensemble, units
+from . import align, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, multiparent, panes, pivot, pivot_place, precomp, reshape, shape_look, sound, source_text, tous_ensemble, units
 from .fx_ui import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -111,7 +111,11 @@ class AK_PT_selected(_P):
             v = panes.line(c, "Mode")
             v.menu("AK_MT_mode", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name) if many else v.prop(x, "ak_mode", text="")
             if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
-                panes.line(c, "").prop(precomp.ctl(x), "ak_entier")
+                k = precomp.ctl(x)
+                if comp_lu.comp_of(k):
+                    panes.line(c, "").prop(k, "ak_par_camera")
+                if film_marques.FILM not in k:               # une compo filmée est déjà une image entière
+                    panes.line(c, "").prop(k, "ak_entier")
             if not fusion_ordre.LIVE and fusion_ordre.KEY in x and x.ak_mode != "NORMAL":
                 c.label(text="Fondu au rendu ; dans la vue, à partir de Blender 5.3", icon="INFO")
 

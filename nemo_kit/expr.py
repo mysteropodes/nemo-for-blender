@@ -2,11 +2,11 @@
 import random
 import bpy
 from bpy.props import EnumProperty, FloatProperty, StringProperty
-from . import anchor
-from .units import OPA, ROT, T, is_3d
+from . import anchor, ancre
+from .expr_notes import MINE
+from .reperes import OPA, ROT, T, is_3d
 
 PROPS = [("location", "Position", ""), ("scale", "Échelle", ""), (ROT, "Rotation", ""), (OPA, "Opacité", "")]
-MINE = {"NOISE", "CYCLES"}
 
 
 def curves(o, p, make=False):
@@ -15,7 +15,7 @@ def curves(o, p, make=False):
     if not fcs and make:
         if p == OPA:
             t.prepare_opacity(o)
-        if p == anchor.PATH:
+        if p == ancre.PATH:
             anchor.ensure(o)
         o.keyframe_insert(p, frame=bpy.context.scene.frame_start)
         fcs = t.curves_for(o, p)
@@ -56,9 +56,9 @@ class AK_OT_expression(bpy.types.Operator):
 
     def execute(self, context):
         if self.kind == "NONE":
-            from . import links
+            from . import liens_lus
             for o in context.selected_objects:
-                links.remove(o, self.path)
+                liens_lus.remove(o, self.path)
             T().redraw()
             return {"FINISHED"}
         fps, done = context.scene.render.fps / context.scene.render.fps_base, 0
@@ -77,7 +77,7 @@ class AK_OT_expression(bpy.types.Operator):
                 if self.kind == "WIGGLE":
                     if self.path == "location" and fc.array_index == 2 and not is_3d(o):
                         continue
-                    if self.path == anchor.PATH and fc.array_index == 2 and not is_3d(o):
+                    if self.path == ancre.PATH and fc.array_index == 2 and not is_3d(o):
                         continue
                     if self.path == ROT and fc.array_index != 2 and not is_3d(o):
                         continue
@@ -109,8 +109,8 @@ def items(lay, p):
     for k, name, _d in KINDS:
         o = lay.operator("nemo_kit.expression", text=name)
         o.kind, o.path = k, p
-    from . import exprs
-    r = exprs.rec(bpy.context.object, p) if bpy.context.object else None
+    from . import expr_notes
+    r = expr_notes.rec(bpy.context.object, p) if bpy.context.object else None
     lay.separator()
     lay.operator("nemo_kit.expr_editor", icon="WORDWRAP_ON").path = p
     c = lay.column()

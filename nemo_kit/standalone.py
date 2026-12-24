@@ -1,7 +1,7 @@
 """Un fichier enregistré se lit aussi sans Nemo Kit. Blender ne sait pas animer un texte : juste avant l'enregistrement, chaque texte qui change
 reçoit une bascule native entre ses textes, retirée juste après. À l'écran, avec le kit, rien ne change et rien ne coûte."""
 import bpy
-from . import blur, exprs, source_text, text_range
+from . import blur, expr_notes, expr_valeurs, source_text, text_noeuds, text_range
 from .net import Net
 
 MOD, WHICH = "AK Sans kit", "ak_texte_n"
@@ -12,7 +12,7 @@ _undo = []
 def changes(o, s):
     """(textes différents, rang de chacun image par image), ou rien si le texte est fixe"""
     from .temps_lecture import case, clock
-    if o.type != "FONT" or o.library or o.mode != "OBJECT" or not (source_text.KEY in o or exprs.rec(o, exprs.TEXT)):
+    if o.type != "FONT" or o.library or o.mode != "OBJECT" or not (source_text.KEY in o or expr_notes.rec(o, expr_notes.TEXT)):
         return None
     L, N = {}, []
     for f in range(s.frame_start, s.frame_end + 1):
@@ -48,11 +48,11 @@ def _strings(o, L):
         w.inputs[i + 1].default_value = v
     for q in [q for n in ins for q in n.outputs["Texte"].links]:
         g.links.new(w.outputs[0], q.to_socket)
-    I = {k: v.value for k, v in text_range.inputs(m).items()}
+    I = {k: v.value for k, v in text_noeuds.inputs(m).items()}
 
     def fill(g):
         m.node_group = g
-        for k, v in text_range.inputs(m).items():
+        for k, v in text_noeuds.inputs(m).items():
             if k in I:
                 v.value = I[k]
     fill(g)
@@ -91,7 +91,7 @@ def _shapes(o, L):
 
 @bpy.app.handlers.persistent
 def _before(*_a):
-    from .fx_build import drive
+    from .fx_noeuds import drive
     _after()
     for s in bpy.data.scenes:
         for o in s.objects:
@@ -100,7 +100,7 @@ def _before(*_a):
                 continue
             path = f'["{WHICH}"]'
             o[WHICH] = 0.0
-            exprs._curve(o, path, None, s.frame_start, q[1])
+            expr_valeurs._curve(o, path, None, s.frame_start, q[1])
             m, sid = (_strings if text_range.FIRST in o.modifiers else _shapes)(o, q[0])
             line = f'modifiers["{m.name}"].properties.inputs.{sid}.value'
             drive(o, m, sid, WHICH)

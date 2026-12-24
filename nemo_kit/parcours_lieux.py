@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import comp, docking, floating, layers, panes, peek, skin, tl_places, tl_rows, toolbar, tools, units
+from . import aplats, cadres, comp, docking, empile, floating, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
 from .parcours_etat import by
-from .units import T
+from .reperes import T
 
 lesson = lambda: None                                   # la leçon en cours : donnée par parcours.py
 Place = namedtuple("Place", "window rect")
@@ -37,7 +37,7 @@ def shape(name, kind, size, at, color, ratio=1.0):
     cu = bpy.data.curves.new(name, "CURVE")
     cu.dimensions, cu.fill_mode, cu.resolution_u = "2D", "BOTH", 24
     tools.write_shape(cu, kind, size / comp.PX / 2, size * ratio / comp.PX / 2)
-    o = layers.add_layer(bpy.context, bpy.data.objects.new(name, cu), layers.flat_material(name, color))
+    o = empile.add_layer(bpy.context, bpy.data.objects.new(name, cu), aplats.flat_material(name, color))
     o["ak_trace"] = 0.0
     put(o, *at)
     return o
@@ -47,14 +47,14 @@ def words(text, size, at, color=(.9, .9, .9)):
     cu = bpy.data.curves.new(text, "FONT")
     cu.body, cu.align_x, cu.align_y = text, "CENTER", "CENTER"
     cu.size = size / comp.PX
-    o = layers.add_layer(bpy.context, bpy.data.objects.new(text, cu), layers.flat_material(text, color))
+    o = empile.add_layer(bpy.context, bpy.data.objects.new(text, cu), aplats.flat_material(text, color))
     put(o, *at)
     return o
 
 
 def put(o, x, y):
     for i, v in enumerate((x, y)):
-        o.location[i] = units.from_ae(o, "location", i, v)
+        o.location[i] = valeurs.from_ae(o, "location", i, v)
 
 
 def obj(name):
@@ -282,7 +282,7 @@ def layer(name, more=16):
     """Un calque dans la compo"""
     w, a, r = view()
     o, r3 = need(name), a.spaces.active.region_3d
-    P = [location_3d_to_region_2d(r, r3, o.matrix_world @ v) for v in units.box(o)]
+    P = [location_3d_to_region_2d(r, r3, o.matrix_world @ v) for v in cadres.box(o)]
     if any(p is None for p in P):
         raise Away("Ce calque est hors de la vue.", "Tout voir", fit)
     x0, x1, y0, y1 = min(p.x for p in P), max(p.x for p in P), min(p.y for p in P), max(p.y for p in P)
@@ -406,8 +406,8 @@ def both(*names):
 
 def effect(name):
     """Le titre du premier effet d'un calque, dans la timeline"""
-    from . import fx
-    st = fx.stack(need(name))
+    from . import fx_pile
+    st = fx_pile.stack(need(name))
     if not st:
         raise Away("L'effet a été supprimé.", "Recommencer la leçon", again)
     return line(name, f"{tl_rows.FX_ROW}{st[0][0]}", False)

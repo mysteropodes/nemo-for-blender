@@ -1,7 +1,8 @@
-"""Ce que les gestes de la timeline partagent : l'aimant, le rectangle de sélection, les deux bandes du haut, et Échap."""
+"""Ce que les gestes de la timeline partagent : l'aimant, le rectangle de sélection, les deux bandes du haut, et la valeur qu'on tire."""
 import bpy
-from . import cle_valeur, tl_bords, tl_data, tl_keys, traj
-from .units import T, voisine
+from bpy.props import IntProperty, StringProperty
+from . import cle_valeur, tl_bords, tl_data, tl_keys, traj, traj_cles
+from .reperes import T, voisine
 
 PULL = 8                                                # l'aimant attrape à cette distance
 
@@ -80,7 +81,7 @@ def work_at(kind, a, b, d):
 
 def double(context, event):
     """Double-clic dans la zone des barres. Rend vrai s'il a servi"""
-    from . import precomp
+    from . import dossier, dossier_ouvert
     t, sc, mx, my = T(), context.scene, event.mouse_region_x, event.mouse_region_y
     z = on_band(context, mx, my)
     if z:
@@ -98,9 +99,9 @@ def double(context, event):
         return True
     for o, a, b, low, high in tl_bords.bars(context, rows, subs):
         if low <= my <= high and t.x_of(context.region, a) <= mx <= t.x_of(context.region, b + 1):
-            c = precomp.folder(o, sc)
+            c = dossier.folder(o, sc)
             if c:                                       # comme After : une précomp s'ouvre
-                precomp.enter(context, c)
+                dossier_ouvert.enter(context, c)
                 return True
             if o.type == "FONT":
                 return edit(context, o)
@@ -147,11 +148,11 @@ def flip_key(context, o, p, ci=None):
         if p == tl_data.OPACITY:
             t.prepare_opacity(o)
         tl_data.add_key(o, p, ci, f)
-    if p == "location" and traj.on(o):
+    if p == "location" and traj_cles.on(o):
         traj.settle(o)
 
 
-# ---------------------------------------------------------------- tout lâcher
+# ---------------------------------------------------------------- tirer une valeur
 class AK_OT_tl_escape(bpy.types.Operator):
     "Échap dans la timeline : ne plus rien choisir, ni clé, ni point d'entrée ou de sortie, ni calque"
     bl_idname = "nemo_kit.tl_escape"

@@ -2,9 +2,9 @@
 La géométrie range sur chaque point sa profondeur, la distance au bord en pixels ; la matière la compare à un bruit et ne garde que ce qui dépasse.
 Tout se calcule donc au pixel, à n'importe quel zoom, et rien ne dépend de l'horloge : seule Évolution fait bouger le bord."""
 from .comp import PX
-from .fx import prop
+from .fx_path import DEEP, ZERO, keep_depth
+from .fx_pile import prop
 
-DEEP, ZERO = "ak_prof", 1000.0          # la profondeur est rangée décalée : 0 veut dire « ce calque n'en a pas », il reste entier
 TYPES = ("Rugueux", "Couper", "Pointes", "Rouille")
 GRAIN = 22.0                            # taille des creux, en pixels, à l'échelle 100
 TAPS = 24
@@ -71,14 +71,14 @@ def sort_of(owner, i):
 
 def shade(net, i, home, owner):
     """Forme, texte ou contour : la profondeur vient de la géométrie"""
-    from .fx_color import attr
+    from .fx_noeuds import attr
     raw = net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=DEEP).outputs["Fac"]
     return net.math("MAXIMUM", eaten(net, i, net.math("SUBTRACT", raw, ZERO), home, sort_of(owner, i), attr), net.math("LESS_THAN", raw, .5))
 
 
 def image(net, node, i, home, owner):
     """Image : la profondeur se lit dans sa transparence, à la ronde ; sans transparence (ou sur une vidéo), c'est la distance au cadre"""
-    from .fx_color import attr, lookup
+    from .fx_noeuds import attr, lookup
     pic, uv = node.image, lookup(net, node)
     w, h = (float(v or n) for v, n in zip(pic.size if pic else (0, 0), (1920, 1080)))
     edge = net.math("MAXIMUM", attr(net, prop(i, "bord")), .001)
@@ -97,12 +97,6 @@ def image(net, node, i, home, owner):
     x = net.math("SUBTRACT", net.math("MULTIPLY", total, 2.0 / TAPS), 1.0)      # -1 dehors, 0 au bord, 1 dedans
     x = net.math("MULTIPLY", x, net.math("ADD", .79, net.math("MULTIPLY", net.math("MULTIPLY", x, x), .21)))
     return eaten(net, i, net.math("MULTIPLY", x, edge), home, sort_of(owner, i), attr)
-
-
-# ---------------------------------------------------------------- la géométrie
-def keep_depth(net, geo, units):
-    from .fx_path import store
-    return store(net, geo, DEEP, net.math("ADD", net.math("MULTIPLY", units, PX), ZERO))
 
 
 def fond(reach=0.0, blurred=False):
@@ -150,26 +144,6 @@ def fond(reach=0.0, blurred=False):
     return body
 
 
-def line(net, geo, centre, half, soldered, solid, hug):
-    """Le ruban d'un contour, coupé fin, avec la distance à son bord. soldered : d'un seul tenant, son bord se lit tel quel ; sinon, d'après sa ligne du milieu.
-    hug : posé à l'extérieur du fond, le bord qui le touche n'en est pas un ; rongé, il laisserait un jour entre les deux"""
-    from .fx_geo import border
-    from .fx_path import flatten, load
-    faces = net("GeometryNodeAttributeDomainSize", {0: geo}, component="MESH").outputs["Face Count"]
-    under = lambda n: net("FunctionNodeCompare", {0: faces, 1: n}, data_type="INT", operation="LESS_THAN").outputs[0]
-    pick = lambda n, a, b: net("GeometryNodeSwitch", {0: under(n), 1: b, 2: a}, input_type="INT").outputs[0]
-    fine = net("GeometryNodeSubdivideMesh", {0: geo, 1: pick(300, 4, pick(1500, 3, pick(8000, 2, 1)))}).outputs[0]
-    touch = net("FunctionNodeCompare", {0: net("GeometryNodeProximity", {0: solid}, target_element="FACES").outputs["Distance"], 1: .005}, data_type="FLOAT", operation="LESS_THAN").outputs[0]
-    both = lambda op, x, y: net("FunctionNodeBooleanMath", {0: x, 1: y}, operation=op).outputs[0]
-    edges = net("GeometryNodeSeparateGeometry", {0: geo, 1: both("NIMPLY", border(net), both("AND", hug, touch))}, domain="EDGE").outputs[0]
-    a = net("GeometryNodeProximity", {0: edges}, target_element="EDGES").outputs["Distance"]
-    wire = net("GeometryNodeCurveToMesh", {0: flatten(net, centre)}).outputs[0]
-    at = net("GeometryNodeSampleNearest", {0: wire}, domain="POINT").outputs[0]
-    wide = net("GeometryNodeSampleIndex", {0: wire, 1: load(net, "ak_ef"), 2: at}, data_type="FLOAT", domain="POINT").outputs[0]
-    b = net.math("SUBTRACT", net.math("MULTIPLY", half, wide), net("GeometryNodeProximity", {0: wire}, target_element="EDGES").outputs["Distance"])
-    return keep_depth(net, fine, net("GeometryNodeSwitch", {0: soldered, 1: b, 2: a}, input_type="FLOAT").outputs[0])
-
-
 def pencil(net, geo, I):
     """Dessin à la main : pas de surface à ronger, donc le tracé se redécoupe fin et son épaisseur se creuse"""
     from .fx_geo import position, px
@@ -191,7 +165,7 @@ def pencil(net, geo, I):
 
 def start(o, i):
     """Sur un trait fin, une bordure à sa mesure : 8 px mangeraient presque tout"""
-    from .fx import stack
+    from .fx_pile import stack
     w = [o.get(prop(n, "largeur"), 8.0) for n, k, on in stack(o) if k == "stroke" and on]
     if w:
         o[prop(i, "bord")] = float(max(1.0, min(8.0, round(min(w) * .4, 1))))
@@ -200,8 +174,8 @@ def start(o, i):
 # ---------------------------------------------------------------- branchement
 def sort_out(o, order, homes):
     """→ (étapes, vrai si un contour doit connaître sa profondeur). Une seule grille suffit à tous les Contours bruts du calque, posée après le flou, avant les copies"""
-    from .blending import image_node
-    from .fx import aim
+    from .fx_noeuds import image_node
+    from .fx_pile import aim
     mine = [q for q in order if q[1] == "rough"]
     if not mine:
         return order, False
@@ -222,7 +196,7 @@ def recipe(o, order, i, way):
         return pencil, "Contours bruts (dessin)", {"Bordure": "bord", "Échelle": "taille", "Complexité": "detail", "Évolution": "evolution", "Graine": "graine"}, {}
     blur = next(((n, k) for n, k in order if k in {"blur", "mask"}), None)
     if blur:
-        from .fx import prop as p
+        from .fx_pile import prop as p
         return fond(0, True), "Contours bruts (flou)", {"Bordure": "bord", "Rayon": "rayon"}, {"Rayon": p(blur[0], "rayon" if blur[1] == "blur" else "doux")}
     s = next((n for n, k in order if k == "stroke"), None)
     reach = 0 if s is None or way == 1 else (1, 0, 2)[int(o.get(prop(s, "place"), 0))]

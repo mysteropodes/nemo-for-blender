@@ -2,7 +2,7 @@
 DIT = {"« wigle » n'existe pas": "“wigle” does not exist", "inattendue": "unexpected", "trop long": "too long"}
 import os, sys, time, math; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, units, fx, traj, links, source_text, js
+from bl_ext.user_default.nemo_kit import exprs, expr_commandes, units, fx, traj, links, source_text, js
 T = units.T(); compo(1920, 1080); ops = bpy.ops.nemo_kit
 sc.frame_start, sc.frame_end = 1, 50
 def neuf(kind="RECT", nom=None):
@@ -19,7 +19,7 @@ def cles(o, p, *K, interp="LINEAR"):
     for c in T.curves_for(o, p):
         for k in c.keyframe_points: k.interpolation = interp
 def lu(o, champ, f): sc.frame_set(f); return round(getattr(o, champ), 2)
-def E(o, p, t): e = exprs.put(o, p, t); bpy.context.view_layer.update(); return e
+def E(o, p, t): e = expr_commandes.put(o, p, t); bpy.context.view_layer.update(); return e
 P, S_, R_, A_ = "location", "scale", units.ROT, units.OPA
 ok("moteur", js.available())
 a = neuf(nom="A"); b = neuf("ELLIPSE", "B"); cles(a, P, (1, (100, 200)), (26, (600, 200)))
@@ -57,13 +57,13 @@ exprs.remove(d, P); ok("retirée : le chemin revient", max(abs(x[0] - lu(d, "ak_
 # chaîne, boucle, conversion
 E(b, R_, "time * 90"); E(d, R_, 'thisComp.layer("B").rotation * 2'); ok("chaîne", abs(lu(d, "ak_r", 26) - 180) < .1, lu(d, "ak_r", 26)); E(b, R_, "time * 45"); exprs.settle(); ok("chaîne recalculée", abs(lu(d, "ak_r", 26) - 90) < .1, lu(d, "ak_r", 26))
 e = E(b, R_, 'thisComp.layer("D").rotation'); ok("boucle sans plantage", True, (e, lu(b, "ak_r", 26))); E(b, R_, "time * 45"); exprs.settle()
-n = exprs.freeze(d, R_); ok("convertie en clés", n == 50 and not exprs.rec(d, R_) and abs(lu(d, "ak_r", 26) - 90) < .1 and len(T.curves_for(d, R_)[0].keyframe_points) == 50, (n, lu(d, "ak_r", 26)))
-exprs.switch(b, R_); ok("éteinte", lu(b, "ak_r", 26) == 0, lu(b, "ak_r", 26)); exprs.switch(b, R_); ok("rallumée", abs(lu(b, "ak_r", 26) - 45) < .1, lu(b, "ak_r", 26))
+n = expr_commandes.freeze(d, R_); ok("convertie en clés", n == 50 and not exprs.rec(d, R_) and abs(lu(d, "ak_r", 26) - 90) < .1 and len(T.curves_for(d, R_)[0].keyframe_points) == 50, (n, lu(d, "ak_r", 26)))
+expr_commandes.switch(b, R_); ok("éteinte", lu(b, "ak_r", 26) == 0, lu(b, "ak_r", 26)); expr_commandes.switch(b, R_); ok("rallumée", abs(lu(b, "ak_r", 26) - 45) < .1, lu(b, "ak_r", 26))
 b.ak_r = 10; bpy.context.view_layer.update(); E(b, R_, "value + time * 45"); sc.frame_set(1); b.ak_r = 30; bpy.context.view_layer.update(); exprs.settle(); ok("changer la valeur d'avant", abs(lu(b, "ak_r", 26) - 75) < .2, lu(b, "ak_r", 26))
 # enregistrer, relire, dupliquer
 p = OUT + "/expr.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p); sc = bpy.context.scene; b = bpy.data.objects["B"]; ok("relu", abs(lu(b, "ak_r", 26) - 75) < .2, lu(b, "ak_r", 26))
 T = units.T(); T.pick(bpy.context, [b]); ops.duplicate(); x = bpy.context.object; bpy.context.view_layer.update(); exprs.settle(); ok("dupliqué", x != b and exprs.on(x, R_) and abs(lu(x, "ak_r", 26) - 75) < .2, (x.name, lu(x, "ak_r", 26)))
-L_ = 4 if float(os.environ.get("LENT") or 1) > 1 else 1; t = time.time(); [exprs.settle() for _ in range(50)]; ok("coût sans changement", (time.time() - t) / 50 < .003 * L_, "%.2f ms" % ((time.time() - t) * 20)); t = time.time(); exprs.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
+L_ = 4 if float(os.environ.get("LENT") or 1) > 1 else 1; t = time.time(); [exprs.settle() for _ in range(50)]; ok("coût sans changement", (time.time() - t) / 50 < .003 * L_, "%.2f ms" % ((time.time() - t) * 20)); t = time.time(); expr_commandes.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
 E(x, P, "[time * 480, 540]"); 
 import commun; commun.sc = sc
 for o in list(sc.objects):

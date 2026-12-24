@@ -2,7 +2,7 @@
 le tout en clair dans le projet. Rien n'y est écrit deux fois. Ces quelques lignes tiennent lieu du reste du kit ; dans le kit, elles ne servent pas."""
 import bpy
 from .blending import ITEMS
-from .folders import tree
+from .dossiers_lus import tree
 from .fusion_ecran import _turn
 from .fusion_modes import glsl
 from .fusion_ordre import ASIDE, SCREEN, TURN, wanted, world
@@ -10,6 +10,7 @@ from .fusion_vue import _frame, _seen, _undone, _watch
 
 FLAG, ROOT, RUN = "ak_sans", "ak_lecteur", "nemo_kit_lecteur"      # sur la compo : la vue de Blender approche les modes ; ce qui demande l'autorisation ; déjà en route
 LOW, EDGE, INDEX = "ak_dessous", "ak_cadre", "ak_index_noms"
+FILM, SHEET, SHOT = "ak_filme", "ak_feuille", "ak_film_de"       # une compo montrée par sa caméra (filmed.py)
 
 
 # ---------------------------------------------------------------- à la place du kit
@@ -19,6 +20,11 @@ def in_comp(scene=None):
 
 def inner(o):
     return "ak_ctl" in o or LOW in o or EDGE in o
+
+
+def shots(scene):
+    """Ce que contiennent les compos filmées : seule leur feuille se dessine"""
+    return {o for c in scene.collection.children_recursive if c.get("ak_ctl") and FILM in c["ak_ctl"] for o in c.all_objects}
 
 
 def effects(o):

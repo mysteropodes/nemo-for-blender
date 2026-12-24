@@ -2,9 +2,9 @@
 import json
 import bpy
 from bpy.props import BoolProperty, FloatProperty, StringProperty
-from . import curves, fx, multiparent, remap
+from . import curves, fx_pile, parents_passages, temps_video, video_branche
 from .fx import rebuild
-from .units import T, comp_view, in_comp, in_timeline, voisine
+from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
 
 def timeline_area(context):
@@ -68,7 +68,7 @@ class AK_OT_reveal_fx(bpy.types.Operator):
 
     def execute(self, context):
         t = T()
-        want = {o: fx.paths(o) for o in t.picked_layers(context) or t.layers(context) if fx.stack(o)}
+        want = {o: fx_pile.paths(o) for o in t.picked_layers(context) or t.layers(context) if fx_pile.stack(o)}
         if not want:
             return {"PASS_THROUGH"}
         if all(set(t.shown(o)) == set(P) for o, P in want.items()):      # la même touche referme
@@ -126,8 +126,8 @@ class AK_OT_duplicate(bpy.types.Operator):
         return bool(T()) and context.mode == "OBJECT" and bool(context.selected_objects)
 
     def execute(self, context):
-        from . import folders, mattes_image, precomp
-        if folders.picked(context):                     # un dossier se copie avec tout ce qu'il contient
+        from . import caches, dossiers_lus, precomp
+        if dossiers_lus.picked(context):                     # un dossier se copie avec tout ce qu'il contient
             copy_whole(context)
             return {"FINISHED"}
         from . import rig
@@ -144,38 +144,38 @@ class AK_OT_duplicate(bpy.types.Operator):
             src = bpy.data.objects.get(src or "")
             if src and src != o:
                 rig.twin(src, o, context)
-                multiparent.twin({src: o})
+                parents_passages.twin({src: o})
             curves.own(o)
             for s in o.material_slots:
                 if s.material and not s.material.get("ak_interne"):
                     s.material = s.material.copy()
-            if "ak_start" in o and remap.source(o) == o:
-                remap.bind(o, context.scene)
-            if o.get("ak_fx") or o.get("ak_fxs") or mattes_image.live(o):
+            if "ak_start" in o and temps_video.source(o) == o:
+                video_branche.bind(o, context.scene)
+            if o.get("ak_fx") or o.get("ak_fxs") or caches.live(o):
                 rebuild(o)
         T().redraw()
         return {"FINISHED"}
 
 
 def copy_whole(context):
-    from . import folders, folders_ops, precomp
+    from . import dossier, dossiers_lus, folders, folders_ops, precomp
     scene = context.scene
-    nodes, items = folders.tree(scene), precomp.items(T().picked_layers(context), scene)
-    up = folders.parents(nodes)
+    nodes, items = dossiers_lus.tree(scene), dossier.items(T().picked_layers(context), scene)
+    up = dossiers_lus.parents(nodes)
     items = [x for x in items if not any(a in items for a in folders_ops._ups(x, up))]
     made, twins = [], {}
     for x in items:
-        n = ["COLL", x, folders.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x]
+        n = ["COLL", x, dossiers_lus.branch(nodes, x)] if isinstance(x, bpy.types.Collection) else ["OBJ", x]
         home = up.get(x)
         tops, tw = precomp.clone([n], home or scene.collection)
         twins.update(tw)
         folders.put(scene, tops, home, x)
         made += tops
     precomp.redo(scene, twins)
-    from .layers import sync_stack
+    from .empile import sync_stack
     sync_stack(scene)
     T().refresh_visibility(scene)
-    T().pick(context, [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made])
+    T().pick(context, [dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made])
     T().redraw()
     return made
 
@@ -206,7 +206,7 @@ class AK_OT_open_comp(bpy.types.Operator):
         if not s:
             return {"CANCELLED"}
         if s.ak_dans:
-            from .precomp import enter
+            from .dossier_ouvert import enter
             enter(context, None)
         from .comp_layer import settle
         settle(context.scene)                           # ce qu'on vient de changer se voit déjà dans celle qu'on ouvre

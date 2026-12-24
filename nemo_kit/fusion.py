@@ -6,10 +6,13 @@ Un calque d'effets coupe la pile de la même façon : ses effets passent sur ce 
 Sans calque fondu ni calque d'effets sous un autre, rien de tout cela n'existe : ni écran, ni calcul."""
 import threading
 import bpy
-from . import fusion_modes as modes, fx_comp, index
+from . import fusion_modes as modes, fx_calques, fx_comp, index
 from .comp import drop_scene, get_background
-from .fusion_ordre import EXACT, FAR, LIVE, MUTE, OPA, TEMP, drawn, flat, kinds, plain, program, straight, wanted, world
+from .fusion_ordre import EXACT, FAR, LIVE, MUTE, OPA, TEMP, _eye, drawn, flat, kinds, level, plain, program, straight, wanted, world
+from .film_marques import BARE, films
+from .fusion_menage import clean, empty
 from .net import Net
+from .reperes import SHOT
 
 
 # ---------------------------------------------------------------- le rendu
@@ -39,7 +42,7 @@ def group(mode):
 
 def _shape(prog, objs, way):
     """Qui se fond, et entre quelles tranches : tant que cela ne change pas, le même montage sert"""
-    z = {o: world(o).translation.z * way for o in objs}
+    z = {o: level(o) * way for o in objs}
     who = lambda a, b: min(objs, key=lambda o: abs(z[o] - (a + b) / 2)).name
     return [op if op == "(" else (op[0], getattr(op[1], "name", op[1])) if len(op) < 3 or op[0] == "fx" else (op[2], op[2] and who(*op[:2])) for op in prog]
 
@@ -64,30 +67,22 @@ def _variants(scene, objs, way, open_top=False):
         scene.frame_set(now[0], subframe=now[1])
 
 
-def _empty(s):
-    top = s.collection
-    for c in list(top.children):
-        top.children.unlink(c)
-    for o in list(top.objects):
-        top.objects.unlink(o)
-
-
 def _pass_scene(scene, n, lo, hi, objs, clear, kept=False):
     """La scène de passage d'une tranche. kept : pour le fichier ; elle montre la vraie compo en décor, donc aussi les calques qu'un Blender sans le kit y ajoutera"""
     s = scene.copy()
     s.name = f"{TEMP}{n}"
+    s[EXACT] = s[BARE] = 1.0
     if "ak_compo" in s:
-        s[EXACT] = 1.0
         del s["ak_compo"]                               # ce n'est pas une compo : les réglages image par image se font une fois, dans la vraie
     s.render.film_transparent, s.compositing_node_group = clear, None
-    if (kept or index.used(scene)) and straight(scene.camera.matrix_world) and flat(objs):       # l'ordre des calques change en route : la caméra coupe, à la hauteur du calque fondu
+    if (kept or index.used(scene)) and straight(world(scene.camera)) and flat(objs):       # l'ordre des calques change en route : la caméra coupe, à la hauteur du calque fondu
         if kept:
-            _empty(s)
+            empty(s)
             s.background_set = scene
         cam = scene.camera.copy()
         cam.data = cam.data.copy()
         s.collection.objects.link(cam)                  # sans cela, elle ne serait pas enregistrée avec le projet
-        s.camera, way, z = cam, straight(scene.camera.matrix_world), {o: world(o).translation.z for o in objs}
+        s.camera, way, z = cam, straight(world(scene.camera)), {o: world(o).translation.z for o in objs}
         for k, h in (("clip_start", hi), ("clip_end", lo)):
             who = min(objs, key=lambda o: abs(z[o] * way - h))
             d = cam.data.driver_add(k).driver
@@ -97,9 +92,9 @@ def _pass_scene(scene, n, lo, hi, objs, clear, kept=False):
                 v_.targets[0].id, v_.targets[0].transform_type, v_.targets[0].transform_space = o, "LOC_Z", "WORLD_SPACE"
             d.expression = f"max((e-b)*{way}-{h - z[who] * way:.6f},.01)" if abs(h) < FAR else ".5" if k == "clip_start" else "1000"
         return s
-    top, way = s.collection, straight(scene.camera.matrix_world) or 1
-    keep = [o for o in scene.objects if o is not None and (o.type in MUTE or o in objs and lo <= world(o).translation.z * way < hi)]
-    _empty(s)
+    top, way = s.collection, straight(world(scene.camera)) or 1
+    keep = [o for o in scene.objects if o is not None and (o.type in MUTE or o in objs and lo <= level(o) * way < hi)]
+    empty(s)
     for o in keep:
         top.objects.link(o)
     for l in s.view_layers:
@@ -107,39 +102,53 @@ def _pass_scene(scene, n, lo, hi, objs, clear, kept=False):
     return s
 
 
-def arm(scene, kept=False):
-    """Avant un rendu, ou pour le fichier enregistré (kept) : une scène par tranche, fondues par le compositeur. Jamais depuis le fil d'un rendu déjà lancé : c'est au lancement de l'appeler"""
-    if _armed and not bpy.app.is_job_running("RENDER") and _armed.get("scene") != scene.name:
-        disarm()                                        # un rendu qui n'est jamais parti
-    if _armed or not scene.camera or not wanted(scene) or threading.current_thread() is not threading.main_thread():
-        return
-    if scene != bpy.context.scene:                      # une compo pas encore montrée n'a pas de positions
-        for l in scene.view_layers:
-            l.update()
-    objs, way = drawn(scene, lambda o: True), straight(scene.camera.matrix_world) or 1
-    if not objs or not program(scene, objs, way):
-        return
-    if fx_comp.late(scene):
-        fx_comp.build(scene, True)
-    r, old = scene.render, scene.compositing_node_group if scene.render.use_compositing else None
-    see = r.film_transparent
-    tree = old.copy() if old else bpy.data.node_groups.new(TEMP, "CompositorNodeTree")
-    tree.name = TEMP
-    _armed.update(scene=scene.name, old=scene.compositing_node_group, use=r.use_compositing, tree=tree)
-    if not old:
-        tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    net, made, spot, count, clear = Net(tree, at=(0, -900)), {}, None, 0, plain(scene) or see
+class Montage:
+    """Les tranches d'une compo, posées l'une sur l'autre dans le compositeur"""
 
-    def put(mode, below, top):
+    def __init__(self, net, see, kept):
+        self.net, self.see, self.kept, self.made, self.spot, self.count = net, see, kept, {}, None, 0
+
+    def put(self, mode, below, top):
+        net, made = self.net, self.made
         g = made[mode] = made.get(mode) or group(mode)
         n = net("CompositorNodeGroup")
         n.node_tree = g
-        for i, v in enumerate((*(below or ((0, 0, 0, 1), 0.0)), *top, spot)):
+        for i, v in enumerate((*(below or ((0, 0, 0, 1), 0.0)), *top, self.spot)):
             net.put(n.inputs[i], v)
         return n.outputs[0], n.outputs[1]
 
-    def mount(prog):
-        nonlocal spot, count
+    def film(self, k, base, shape):
+        """Une compo filmée : son image à elle, mise à la place de sa feuille, dont shape est la découpe"""
+        from . import film_rendu
+        net = self.net
+        self.count += 1
+        n, was = self.count, _eye[0]
+        t, part = film_rendu.take(k, base, n)
+        if t.camera is None:
+            return None
+        _eye[0] = t.view_layers[0].depsgraph
+        try:
+            L = drawn(t, lambda o: True)
+            steps = program(t, L, straight(world(t.camera)) or 1) if L else None
+            if steps:
+                cur = self.mount(steps, t, L, t.render.film_transparent)
+                if cur is None:
+                    return None
+                img = net("CompositorNodeSetAlpha", {"Image": cur[0], "Alpha": cur[1], "Type": "Replace Alpha"}).outputs[0]
+            else:
+                rl = net("CompositorNodeRLayers")
+                rl.scene = t
+                img = rl.outputs["Image"]
+        finally:
+            _eye[0] = was
+        img = film_rendu.lay(net, img, film_rendu.grid(k, base, n), part)
+        for h, fx in film_rendu.tints(k):
+            img = fx_comp.layer(net, h, fx, img, base, True)
+        img = net.mix(shape, (0, 0, 0, 0), img)
+        return img, net("CompositorNodeSeparateColor", {0: img}).outputs["Alpha"]
+
+    def mount(self, prog, scene, objs, clear):
+        net = self.net
         stack, cur = [], None
         for i, op in enumerate(prog):
             if op == "(":
@@ -149,7 +158,7 @@ def arm(scene, kept=False):
             if op[0] == "fx":
                 if cur is None:
                     continue                            # rien dessous
-                img = put(None, ((*get_background(scene), 1.0), 1.0), cur) if op[2] and not see else cur
+                img = self.put(None, ((*get_background(scene), 1.0), 1.0), cur) if op[2] and not self.see and SHOT not in scene else cur
                 img = net("CompositorNodeSetAlpha", {"Image": img[0], "Alpha": img[1], "Type": "Replace Alpha"}).outputs[0]
                 img = fx_comp.layer(net, op[1], kinds(op[1]), img, scene, True)
                 cur = img, net("CompositorNodeSeparateColor", {0: img}).outputs["Alpha"]
@@ -167,13 +176,43 @@ def arm(scene, kept=False):
                     continue
             else:
                 rl = net("CompositorNodeRLayers")
-                rl.scene = _pass_scene(scene, count, op[0], op[1], objs, clear or i > 0, kept)
-                count += 1
+                rl.scene = _pass_scene(scene, self.count, op[0], op[1], objs, clear or i > 0, self.kept)
+                self.count += 1
                 top, mode = (rl.outputs["Image"], rl.outputs["Alpha"]), op[2]
-                spot = spot or net("CompositorNodeImageCoordinates", {0: rl.outputs["Image"]}).outputs["Pixel"]
-            cur = top if cur is None and mode is None else put(mode, cur, top)
+                self.spot = self.spot or net("CompositorNodeImageCoordinates", {0: rl.outputs["Image"]}).outputs["Pixel"]
+                if isinstance(mode, tuple):
+                    top, mode = self.film(mode[1], scene, top[1]), None
+                    if top is None:                     # une compo sans caméra ne montre rien
+                        continue
+            cur = top if cur is None and mode is None else self.put(mode, cur, top)
         return cur
-    every = [(when, mount(prog)) for when, prog in _variants(scene, objs, way, kept)]
+
+
+def arm(scene, kept=False):
+    """Avant un rendu, ou pour le fichier enregistré (kept) : une scène par tranche, fondues par le compositeur. Jamais depuis le fil d'un rendu déjà lancé : c'est au lancement de l'appeler"""
+    if _armed and not bpy.app.is_job_running("RENDER") and _armed.get("scene") != scene.name:
+        disarm()                                        # un rendu qui n'est jamais parti
+    if _armed or not scene.camera or not (wanted(scene) or films(scene)) or threading.current_thread() is not threading.main_thread():
+        return
+    if scene != bpy.context.scene:                      # une compo pas encore montrée n'a pas de positions
+        for l in scene.view_layers:
+            l.update()
+    objs, way = drawn(scene, lambda o: True), straight(scene.camera.matrix_world) or 1
+    if not objs or not program(scene, objs, way):
+        return
+    if fx_comp.late(scene):
+        fx_comp.build(scene, True)
+    r, old = scene.render, scene.compositing_node_group if scene.render.use_compositing else None
+    see = r.film_transparent
+    tree = old.copy() if old else bpy.data.node_groups.new(TEMP, "CompositorNodeTree")
+    tree.name = TEMP
+    _armed.update(scene=scene.name, old=scene.compositing_node_group, use=r.use_compositing, tree=tree)
+    if not old:
+        tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    net, clear = Net(tree, at=(0, -900)), plain(scene) or see
+    M = Montage(net, see, kept)
+
+    every = [(when, M.mount(prog, scene, objs, clear)) for when, prog in _variants(scene, objs, way, kept)]
     cur = every[0][1]
     for when, more in every[1:]:                        # l'ordre a changé : le montage qui convient à l'image
         on, spans = None, []
@@ -189,7 +228,7 @@ def arm(scene, kept=False):
         cur = net.mix(on, cur[0], more[0]), net.math("ADD", net.math("MULTIPLY", cur[1], net.math("SUBTRACT", 1.0, on)), net.math("MULTIPLY", more[1], on))
     img, alpha = cur
     if not see:                                         # la couleur de fond de la compo, dessous
-        img, alpha = put(None, ((*get_background(scene), 1.0), 1.0), cur)
+        img, alpha = M.put(None, ((*get_background(scene), 1.0), 1.0), cur)
     img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha}).outputs[0]
     if kept:                                            # la vue ne sait pas montrer d'autres scènes : elle montre la compo, dont le calque de vue ne se rend pas
         rl = net("CompositorNodeRLayers")
@@ -205,7 +244,7 @@ def arm(scene, kept=False):
     if not old:
         net("NodeGroupOutput", {0: img})
     scene.compositing_node_group, r.use_compositing = tree, True
-    if len(every) > 1 or {"fx", "dim"} & {op[0] for op in program(scene, objs, way)}:
+    if len(every) > 1 or films(scene) or {"fx", "dim"} & {op[0] for op in program(scene, objs, way)}:
         for l in scene.view_layers:                     # sinon les réglages, tout neufs dans cet arbre, se liraient à zéro
             l.update()
 
@@ -214,20 +253,7 @@ def disarm():
     s = bpy.data.scenes.get(_armed.get("scene", ""))
     if s is not None:
         s.compositing_node_group, s.render.use_compositing = _armed["old"], _armed["use"]
-        if not LIVE and s.get(fx_comp.CUT):
+        if not LIVE and s.get(fx_calques.CUT):
             fx_comp.build(s)
     _armed.clear()
     clean()
-
-
-def clean():
-    """Enlève tout ce qui n'a servi qu'à un rendu"""
-    for s in [s for s in bpy.data.scenes if s.name.startswith(TEMP)]:
-        cam = s.camera
-        drop_scene(s)
-        if cam and not cam.users_scene:
-            d = cam.data
-            bpy.data.objects.remove(cam)
-            bpy.data.cameras.remove(d)
-    for g in [g for g in bpy.data.node_groups if g.name.startswith(TEMP)]:
-        bpy.data.node_groups.remove(g)

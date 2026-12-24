@@ -1,10 +1,11 @@
 """Mode Animation 2D, comme dans Nemo : la même compo et les mêmes calques, mais une timeline de cases pour dessiner image par image.
 Ici : ce que font les touches F5, F6, F7… et le passage d'un mode à l'autre. La grille est dans cells.py."""
+import contextlib
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import paint, units
-from .units import T, in_comp
+from . import paint, reperes
+from .reperes import T, in_comp
 
 FAR = 1_000_000                                        # rangement provisoire pendant un déplacement
 FIELD = {"FLOAT": ("value", 1, np.float32), "INT": ("value", 1, np.int32), "INT8": ("value", 1, np.int32), "BOOLEAN": ("value", 1, bool), "FLOAT_VECTOR": ("vector", 3, np.float32),
@@ -43,7 +44,7 @@ def after(ks, f):
 
 def remap(o, move):
     """Déplace des images clés {ancienne: nouvelle}, toutes ensemble ; celles qui sont à l'arrivée sont remplacées"""
-    from . import drawings
+    from . import encres
     move = {a: b for a, b in move.items() if a != b}
     for lay in o.data.layers:
         have = {f.frame_number for f in lay.frames}
@@ -54,7 +55,7 @@ def remap(o, move):
             lay.frames.move(a, a + FAR)
         for a, b in mine.items():
             lay.frames.move(a + FAR, b)
-    drawings.follow(o, move)
+    encres.follow(o, move)
     touch(o)
 
 
@@ -63,13 +64,13 @@ def shift(o, start, d):
 
 
 def drop(o, frames):
-    from . import drawings
+    from . import encres
     for lay in o.data.layers:
         have = {f.frame_number for f in lay.frames}
         for f in frames:
             if f in have:
                 lay.frames.remove(f)
-    drawings.follow(o, {}, frames)
+    encres.follow(o, {}, frames)
     touch(o)
 
 
@@ -95,24 +96,6 @@ def blank(o, f):
             lay.frames.remove(f)
         lay.frames.new(f)
     touch(o)
-
-
-def cut_in(o, f):
-    """Coupe l'image tenue en f : le dessin y devient une image clé. Vrai si c'était à faire"""
-    ks = keys(o)
-    if ks.get(f) == "TWEEN":                            # un intermédiaire devient un dessin clé
-        from . import tween
-        tween.promote(o, f)
-        return True
-    if f in ks:
-        return False
-    k = holder(ks, f)
-    blank(o, f) if k is None else copy_key(o, k, f)
-    for lay in o.data.layers:
-        for q in lay.frames:
-            if q.frame_number == f:
-                q.keyframe_type = "KEYFRAME"
-    return True
 
 
 # ---------------------------------------------------------------- presse-papiers, d'un calque à l'autre
@@ -186,7 +169,7 @@ def sync():
     s = w.scene
     if not in_comp(s):
         return
-    act, play = w.view_layer.objects.active, w.screen.is_animation_playing
+    act, play = w.view_layer.objects.active, w.screen.is_animation_playing or _lu[0]
     from .outil_actif import current
     for o in s.objects:
         if not drawn(o) or not o.modifiers.get(paint.MOD):
@@ -207,14 +190,14 @@ def sync():
         for lay in d.layers:
             if lay.use_onion_skinning != s.ak_onion:
                 lay.use_onion_skinning = s.ak_onion
-    for a in units.partout(c):
+    for a in reperes.partout(c):
         if a.type == "VIEW_3D":
             v = a.spaces.active.overlay
             if v.use_gpencil_onion_skin != (s.ak_2d and s.ak_onion):
                 v.use_gpencil_onion_skin = s.ak_2d and s.ak_onion
 
 
-_seen = None
+_seen, _lu = None, [0]                                  # _lu : l'aperçu prend des images
 
 
 def _watch(*_a):
@@ -238,10 +221,26 @@ def _hook(*a):
     _watch()
 
 
+@contextlib.contextmanager
+def comme_lu(scene, vl):
+    """Le temps de prendre des images pour l'aperçu : tout calque se montre comme pendant la lecture, sans traits bruts"""
+    if not scene.ak_2d:
+        yield
+        return
+    _lu[0] += 1
+    sync()
+    try:
+        yield
+    finally:
+        _lu[0] -= 1
+        sync()
+        vl.update()
+
+
 def zoom_cells(context, px):
     """Règle le zoom de la timeline : px pixels d'interface par image, 0 pour voir toute la compo"""
     t, s = T(), context.scene
-    for ou in filter(None, [units.voisine(context, "DOPESHEET_EDITOR")]):
+    for ou in filter(None, [reperes.voisine(context, "DOPESHEET_EDITOR")]):
         a, r = ou["area"], ou["region"]
         with context.temp_override(**ou):
             span = lambda: (r.view2d.region_to_view(0, 0)[0], r.view2d.region_to_view(r.width, 0)[0])
@@ -260,7 +259,7 @@ def zoom_cells(context, px):
 
 def _changed(self, context):
     sync()
-    for a in units.partout(context):
+    for a in reperes.partout(context):
         a.tag_redraw()
 
 

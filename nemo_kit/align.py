@@ -2,9 +2,9 @@
 import bpy
 from bpy.props import EnumProperty
 from mathutils import Vector
-from . import precomp, units
+from . import cadres, dossier
 from .comp import size_units
-from .units import T
+from .reperes import T
 
 SIDES = (("L", "À gauche"), ("CX", "Au centre horizontal"), ("R", "À droite"), ("T", "En haut"), ("CY", "Au centre vertical"), ("B", "En bas"))
 SPREAD = (("T", "Distribuer les bords supérieurs"), ("CY", "Distribuer les centres verticaux"), ("B", "Distribuer les bords inférieurs"),
@@ -13,7 +13,7 @@ SPREAD = (("T", "Distribuer les bords supérieurs"), ("CY", "Distribuer les cent
 
 def bounds(o):
     """Cadre du calque dans la compo, rotation et échelle comprises : x mini, x maxi, y mini, y maxi"""
-    pts = [o.matrix_world @ c for c in units.box(o)] if o.type != "EMPTY" or precomp.is_ctl(o) else [o.matrix_world.translation]
+    pts = [o.matrix_world @ c for c in cadres.box(o)] if o.type != "EMPTY" or dossier.is_ctl(o) else [o.matrix_world.translation]
     return min(p.x for p in pts), max(p.x for p in pts), min(p.y for p in pts), max(p.y for p in pts)
 
 
@@ -23,11 +23,11 @@ def edge(side, b):
 
 def layers(context):
     """Calques à bouger, les parents d'abord. Ce qui est dans un dossier choisi suit son dossier"""
-    from .folders import flat, tree
-    S = [o for o in context.selected_objects if o.type != "CAMERA" and (precomp.is_ctl(o) or not precomp.inner(o))]
-    if any(precomp.is_ctl(o) for o in S):
-        home, dirs = precomp.homes(context.scene), {precomp.folder(o) for o in S if precomp.is_ctl(o)}
-        S = [o for o in S if not any(c in dirs and precomp.ctl(c) != o for c in home.get(o, ()))]
+    from .dossiers_lus import flat, tree
+    S = [o for o in context.selected_objects if o.type != "CAMERA" and (dossier.is_ctl(o) or not dossier.inner(o))]
+    if any(dossier.is_ctl(o) for o in S):
+        home, dirs = dossier.homes(context.scene), {dossier.folder(o) for o in S if dossier.is_ctl(o)}
+        S = [o for o in S if not any(c in dirs and dossier.ctl(c) != o for c in home.get(o, ()))]
 
     def depth(o):
         n = 0

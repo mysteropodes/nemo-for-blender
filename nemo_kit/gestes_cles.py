@@ -1,6 +1,6 @@
 """Déplacer des images clés sans les perdre : les poser, les trier à la fin du geste, régler leur influence, ajouter ou retirer du temps"""
-from . import drawings, folders, precomp, remap, temps_lecture, tlinks
-from .units import T
+from . import dossier, dossiers_lus, drawings, remap, temps_lecture, tlinks
+from .reperes import T
 
 
 # ---------------------------------------------------------------- lecture
@@ -83,7 +83,7 @@ def time_offset(context, c, n):
 
     def move(x):
         return (x + n if x >= c else x) if n > 0 else (x + n if x >= c else c + n if x > c + n else x)
-    hid = folders.marked(sc, "ak_hide")
+    hid = dossiers_lus.marked(sc, "ak_hide")
     layers = [o for o in t.layers(context) if not o.hide_select and o.ak_visible and o not in hid and "ak_cp_de" not in o]     # le contenu d'une compo posée a son propre temps : c'est elle qui se décale
     gone, whole = 0, set()
     for o in layers:                                    # à vitesse normale, elle y reste : son temps glisse avec son début, au lieu de s'étirer
@@ -109,7 +109,7 @@ def time_offset(context, c, n):
         fc.update()
     for o in layers:
         a, b = t.span_of(o, sc)
-        if o.ak_duree or a >= c and n > 0 and not precomp.is_ctl(o):
+        if o.ak_duree or a >= c and n > 0 and not dossier.is_ctl(o):
             i2, o2 = move(a), move(b)
             if n < 0 and b >= sc.frame_end:            # un calque qui va jusqu'au bout de la compo y reste
                 o2 = b

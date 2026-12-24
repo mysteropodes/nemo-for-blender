@@ -2,14 +2,13 @@
 Tout est rangé dans le projet. Les versions qui tiennent compte des dossiers et des effets du kit sont dans skin.py et folders.py."""
 import math
 import re
-from contextlib import contextmanager
 import bpy
 from bpy.props import BoolProperty, FloatVectorProperty, IntProperty, StringProperty
 from mathutils import Matrix
-from .units import OPA, ROT, T
+from .reperes import OPA, OPACITY_NODE, ROT, T
+from .tl_durees import READ, _hold, ensure_span, give_span, move_span, quiet, set_span, set_work, span_of, work_span
 
 OPACITY, KEY = OPA, OPA[2:-2]                           # le chemin, et le nom de la donnée
-OPACITY_NODE = "AK_Opacite"                             # nœuds : la lecture, puis « _pct » (de 0–100 à 0–1), puis « _mul »
 SOLID = {"MESH", "CURVE", "SURFACE", "FONT", "META"}    # ce qui porte une matière
 ROW_FOLDER, ROW_BONES, ROW_BONE = "\x00DOSSIER", "\x00OS", "\x00OS:"        # lignes sans propriété : le texte commence par un caractère nul
 PROP_NAMES = {"location": "Position", "scale": "Échelle", ROT: "Rotation", "rotation_quaternion": "Rotation", "rotation_axis_angle": "Rotation", OPACITY: "Opacité"}
@@ -17,7 +16,6 @@ TURNS = {"QUATERNION": "rotation_quaternion", "AXIS_ANGLE": "rotation_axis_angle
 AXES = "XYZW"
 # les seize étiquettes, dans l'ordre du menu
 TINTS = ("C8443F", "E2CF55", "7FD1C8", "E79CC0", "A9A3E0", "EDB38A", "9CC9A8", "5B7FE0", "5FAE55", "9363C4", "E08A3C", "8D6440", "D45BC0", "4FC4E0", "B9A98A", "3F7A4C")
-_hold = [False]                                         # vrai pendant qu'on pose deux bornes ensemble
 _icons = None
 
 
@@ -29,7 +27,7 @@ def twin(o, own_data=True):
     """Copie d'un calque, pas encore rangée dans une collection. Son animation est à elle ; sa forme aussi, ou partagée"""
     n = o.copy()
     if "ak_cp_de" in n or "ak_cp" in n:                 # un reflet, ou une compo posée
-        from .comp_layer import fresh
+        from .comp_lu import fresh
         fresh(n)
     if own_data and o.data is not None:
         n.data = o.data.copy()
@@ -98,73 +96,6 @@ def pick(context, objs, extend=False):
     if objs:
         vl.objects.active = objs[-1]
     T().refresh_visibility(context.scene)
-
-
-# ---------------------------------------------------------------- la durée
-def span_of(o, scene):
-    """Première et dernière image visibles"""
-    return (o.ak_entree, o.ak_sortie) if o.ak_duree else tuple(o.get("ak_cp_bornes") or (scene.frame_start, scene.frame_end))      # dans une compo posée : la durée de celle-ci
-
-
-def ensure_span(o):
-    """Les quatre valeurs que lit un pilote, écrites même à leur défaut : sans elles il serait en panne"""
-    for k, v in READ.items():
-        if k not in o:
-            o[k] = v
-
-
-def set_span(o, a, b):
-    """Les deux bornes ensemble : corrigées l'une après l'autre, elles raccourciraient un calque qu'on emmène loin"""
-    a, b = round(a), round(b)
-    with quiet():
-        if o.ak_entree != a:
-            o.ak_entree = a
-        if o.ak_sortie != b:
-            o.ak_sortie = b
-    if not _hold[0]:
-        T().refresh_visibility(bpy.context.scene, [o])
-
-
-@contextmanager
-def quiet():
-    """Pendant un geste sur beaucoup de calques : la visibilité se refait une seule fois, à la fin"""
-    was, _hold[0] = _hold[0], True
-    try:
-        yield
-    finally:
-        _hold[0] = was
-
-
-def give_span(o, scene):
-    """Première retouche : le calque reçoit une durée à lui, celle de la compo, et garde la couleur qu'il montrait"""
-    if o.ak_duree:
-        return
-    c = T().tint_of(o)
-    with quiet():
-        o.ak_teinte = c
-        set_span(o, scene.frame_start, scene.frame_end)
-        o.ak_duree = True
-
-
-def move_span(o, delta, with_keys):
-    if o.ak_duree:
-        set_span(o, o.ak_entree + delta, o.ak_sortie + delta)
-    if with_keys:
-        T().move_keys([o], delta)
-
-
-def work_span(scene):
-    """La zone de travail est la plage d'aperçu de Blender"""
-    return (scene.frame_preview_start, scene.frame_preview_end) if scene.use_preview_range else (scene.frame_start, scene.frame_end)
-
-
-def set_work(scene, a, b):
-    a, b = max(0, round(a)), max(0, round(b))
-    scene.use_preview_range = True
-    if b < scene.frame_preview_start:                   # Blender ne laisse jamais la fin passer avant le début
-        scene.frame_preview_start, scene.frame_preview_end = a, b
-    else:
-        scene.frame_preview_end, scene.frame_preview_start = b, a
 
 
 # ---------------------------------------------------------------- les couleurs
@@ -443,8 +374,8 @@ def add_key(o, p, i, frame):
     try:
         done = bool(o.keyframe_insert(p, index=-1 if i is None else i, frame=frame))
         if done and p.startswith('["fx'):
-            from . import fx
-            fx.hold(o, p, frame)
+            from . import fx_pile
+            fx_pile.hold(o, p, frame)
         return done
     except (TypeError, RuntimeError):
         return False
@@ -467,7 +398,7 @@ def _mount(m):
     """L'opacité du calque multiplie ce qui entrait dans l'alpha ; rend vrai si la matière la lit"""
     if m.library or m.node_tree is None:
         return _mounted(m)
-    from .tl_reprise import material
+    from .anciens_mots import material
     material(m)                                         # une matière d'avant, passée entre les mailles
     if _mounted(m):
         return True
@@ -505,7 +436,7 @@ def prepare_opacity(o):
     if o.type not in SOLID:
         return
     if not materials(o) and o.data.library is None:
-        from .layers import flat_material
+        from .aplats import flat_material
         m = flat_material(o.name)
         if o.material_slots:
             o.material_slots[0].material = m
@@ -549,7 +480,7 @@ def _base(o):
 
 def attach(child, parent, bone=""):
     """Change le parent sans rien changer à l'image, ni aux valeurs, ni aux clés. Faux si le lien ferait une boucle"""
-    from . import precomp
+    from . import attache
     if parent is not None and loops(child, parent):
         return False
     bpy.context.view_layer.update()
@@ -557,7 +488,7 @@ def attach(child, parent, bone=""):
         if child.parent is not None:
             if child.parent_type == "BONE":             # d'abord sur l'armature elle-même : le détachement ne connaît que les objets
                 attach(child, child.parent)
-            precomp.attach(child, None)
+            attache.attach(child, None)
         return True
     base = _base(child)
     child.parent = parent
@@ -590,9 +521,6 @@ def _seen(self, context):
 def _opened(self, context):
     self.ak_defile = 0
     T().redraw()
-
-
-READ = {"ak_duree": False, "ak_entree": 1, "ak_sortie": 250, "ak_visible": True}
 
 
 def _open(prop, key, **k):

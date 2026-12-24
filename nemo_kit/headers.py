@@ -1,8 +1,8 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, snap, tc, units, updates, viewer
+from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer
+from .reperes import in_comp
 from .skin import timecode
-from .units import in_comp
 
 _old, _tools = {}, None
 
@@ -46,7 +46,7 @@ def head_timeline(self, context):
         if c.get("ak_compo"):
             r.operator("nemo_kit.open_comp", text=c.name, depress=c == s and not s.ak_dans).name = c.name
             if c == s and s.ak_dans:                    # le chemin jusqu'au dossier ouvert seul
-                from .precomp import inside
+                from .dossier import inside
                 d = inside(s)
                 for k in [x for x in s.collection.children_recursive if d and (x == d or d in x.children_recursive)]:
                     b = r.operator("nemo_kit.folder", text=k.name, icon="RIGHTARROW", depress=k == d, translate=False)
@@ -110,9 +110,9 @@ def topbar(self, context):
         r.menu(m)
     l.separator(type="LINE")
     r = l.row(align=True)
-    home, here, flat = units.space(), context.workspace, context.scene.ak_2d
+    home, here, flat = reperes.space(), context.workspace, context.scene.ak_2d
     if home:
-        r.operator("nemo_kit.open_space", text=units.SPACE, translate=False, depress=here == home and not flat).name = home.name
+        r.operator("nemo_kit.open_space", text=reperes.SPACE, translate=False, depress=here == home and not flat).name = home.name
         r.operator("nemo_kit.mode2d", text="Animation 2D", translate=False, depress=here == home and flat).on = True
     else:
         r.operator("nemo_kit.start", text="Créer l'espace Motion", icon="WORKSPACE")

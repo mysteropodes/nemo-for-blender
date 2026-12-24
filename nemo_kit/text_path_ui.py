@@ -1,9 +1,10 @@
 """Texte sur un tracé : commandes et volet"""
 import bpy
 from bpy.props import EnumProperty
-from . import fx, text_range_ui
-from .text_path import KIND, SPEC, SWITCHES, _shapes, attach, mine
-from .units import T, in_comp
+from . import fx, fx_pile, text_range_ui
+from .reperes import T, in_comp
+from .text_path import KIND, SPEC, SWITCHES, _shapes, mine
+from .text_suivi import attach
 
 
 class AK_OT_text_path(bpy.types.Operator):
@@ -50,7 +51,7 @@ class AK_OT_text_path_set(bpy.types.Operator):
         q = mine(o) if o else None
         if not q:
             return {"CANCELLED"}
-        fx.set_param(o, q[0], SPEC[self.key], 0.0 if o.get(fx.prop(q[0], self.key), 0) > .5 else 1.0)
+        fx.set_param(o, q[0], SPEC[self.key], 0.0 if o.get(fx_pile.prop(q[0], self.key), 0) > .5 else 1.0)
         return {"FINISHED"}
 
 
@@ -62,7 +63,7 @@ def draw(self, context):
         c.label(text="Sélectionner un calque texte")
         return
     q = mine(o)
-    x = o.get(fx.prop(q[0], "c_trace")) if q else None
+    x = o.get(fx_pile.prop(q[0], "c_trace")) if q else None
     r = l.row(align=True)
     s = r.split(factor=.38, align=True)
     s.label(text="Tracé")
@@ -76,7 +77,7 @@ def draw(self, context):
     c = l.column(align=True)
     c.active = q[1] and x is not None
     for k in SWITCHES:
-        on = o.get(fx.prop(q[0], k), 0) > .5
+        on = o.get(fx_pile.prop(q[0], k), 0) > .5
         r = c.row(align=True)
         r.alignment = "LEFT"
         r.operator("nemo_kit.text_path_set", text=SPEC[k][1], icon="CHECKBOX_HLT" if on else "CHECKBOX_DEHLT", emboss=False).key = k

@@ -7,8 +7,8 @@ from bpy.props import EnumProperty
 from . import anim2d, bucket, canvas, fichiers, guides2d, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .gfx import Pen, text, width
+from .reperes import T, in_comp
 from .style import ACCENT, ACCENT_HI, DIM, FAINT, PANEL, PANEL2, PANEL3, TEXT, rgb as flat
-from .units import T, in_comp
 
 FILE = "barre_flottante.json"
 rgb = rulers.rgb                                        # pour les formes ; les mots et le curseur, eux, gardent la couleur telle quelle (flat)

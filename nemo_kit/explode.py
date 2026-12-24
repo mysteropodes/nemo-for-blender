@@ -3,10 +3,10 @@ Chaque morceau est un vrai calque, exactement à sa place, avec son point d'ancr
 import bpy
 from bpy.props import BoolProperty, EnumProperty
 from mathutils import Matrix, Vector
-from . import anchor, bench, exprs, folders, follow, fx, multiparent, pen_points, pivot_place, presets, trace, units
+from . import anchor, ancre, bench, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
+from .empile import sync_stack
 from .formes_coupe import _bare, cut
-from .layers import sync_stack
-from .units import T
+from .reperes import T
 
 BY = [("LETTER", "Lettres", "Un calque par lettre"), ("WORD", "Mots", "Un calque par mot"), ("LINE", "Lignes", "Un calque par ligne")]
 
@@ -41,15 +41,15 @@ def _strip(n):
     n.animation_data_clear()
     if n.data:
         n.data.animation_data_clear()
-    for k in (exprs.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
+    for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
         if k in n:
             del n[k]
-    fx.save(n, [q for q in fx.stack(n) if q[1] not in {"texte", "chemin", "follow"}])
+    fx.save(n, [q for q in fx_pile.stack(n) if q[1] not in {"texte", "chemin", "follow"}])
 
 
 def _moves(o):
     """Le calque bouge-t-il dans le temps ?"""
-    return anchor.on(o) or multiparent.on(o) or any(fc.data_path in {"location", "scale", units.ROT} for fc in T().curves_of(o)) or any(exprs.on(o, p) for p in ("location", "scale", units.ROT)) or fx and follow.spec(o) is not None
+    return ancre.on(o) or parents_lus.on(o) or any(fc.data_path in {"location", "scale", reperes.ROT} for fc in T().curves_of(o)) or any(expr_notes.on(o, p) for p in ("location", "scale", reperes.ROT)) or fx and follow.spec(o) is not None
 
 
 def place(context, src, n, d):
@@ -92,7 +92,7 @@ def _shape(context, src, paths, name):
 
 def _dress(context, src, n):
     """Repose sur n les effets de src"""
-    E = [e for e in presets.read(src)["effets"] if e["sorte"] not in {"texte", "chemin", "follow"} and fx.fits(n, e["sorte"])]
+    E = [e for e in presets.read(src)["effets"] if e["sorte"] not in {"texte", "chemin", "follow"} and fx_pile.fits(n, e["sorte"])]
     if E:
         presets.apply(context, n, {"effets": E}, context.scene.frame_current)
     T().prepare_opacity(n)
@@ -110,8 +110,8 @@ def _moved(paths, d):
 def finish(context, src, made, folder, name):
     """Les morceaux se rangent à la place de src, qui s'éteint"""
     s, t = context.scene, T()
-    nodes = folders.tree(s)
-    home = folders.parents(nodes).get(src)
+    nodes = dossiers_lus.tree(s)
+    home = dossiers_lus.parents(nodes).get(src)
     folders.put(s, made, home, src)
     src.ak_visible = False
     context.view_layer.update()
@@ -148,7 +148,7 @@ def text(context, o, by, shapes, folder):
             context.view_layer.update()
             fx.rebuild(n)
             context.view_layer.update()
-            pivot_place.move(n, pivot_place.spot(n, "MC"))
+            anchor.move(n, pivot_place.spot(n, "MC"))
             for k in ("ak_ancre",):
                 n.pop(k, None)
         made.append(n)
@@ -183,9 +183,9 @@ def join(context, L):
     pen_points.write(a.data, P)
     for o in L[1:]:
         for c in o.children:
-            if multiparent.adopt(c, a):
+            if parents_passages.adopt(c, a):
                 continue
-            m = anchor.mat(c)
+            m = ancre.mat(c)
             c.parent = a
             c.matrix_parent_inverse = a.matrix_world.inverted()
             c.matrix_world = m

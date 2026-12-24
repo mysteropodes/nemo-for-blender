@@ -2,11 +2,12 @@
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import units
-from .anchor import able, on, world
+from . import reperes
+from .anchor import able
+from .ancre import on, world
 from .gfx import Pen
+from .reperes import T, in_comp
 from .style import rgb
-from .units import T, in_comp
 
 
 def marks(context):
@@ -80,7 +81,7 @@ class AK_GGT_turn(bpy.types.GizmoGroup):
         m = L[0].matrix_world.to_quaternion().to_matrix().to_4x4()
         for g, a in zip(self.gizmos, (Matrix.Rotation(1.5708, 4, "Y"), Matrix.Rotation(-1.5708, 4, "X"), Matrix())):
             g.matrix_basis = Matrix.Translation(c) @ m @ a
-            g.hide = a != Matrix() and not any(units.is_3d(o) for o in L)
+            g.hide = a != Matrix() and not any(reperes.is_3d(o) for o in L)
 
 
 _handle = None

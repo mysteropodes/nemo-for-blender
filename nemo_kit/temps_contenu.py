@@ -1,7 +1,7 @@
 """Le temps d'un dossier : ce que son contenu en reçoit. La copie de chaque courbe lue au temps du dossier, et les nœuds qui lisent l'horloge"""
 import bpy
+from .reperes import T
 from .temps_lecture import CASE, GP, KEY, NOW, _driver, _var, ghost
-from .units import T
 
 
 # ---------------------------------------------------------------- les courbes du contenu
@@ -266,14 +266,14 @@ def _drawing(o, k):
 
 def _film(o, k, scene):
     """Une vidéo du dossier : son calcul repart du temps du dossier"""
-    from . import remap
-    if "ak_start" not in o or remap.source(o) != o:
+    from . import fx_noeuds, temps_video, video_branche
+    if "ak_start" not in o or temps_video.source(o) != o:
         return False
-    u = remap.image_node(o).image_user
+    u = fx_noeuds.image_node(o).image_user
     ad = u.id_data.animation_data
     d = next((d for d in ad.drivers if d.data_path.endswith("image_user.frame_offset")), None) if ad else None
     v = next((v for v in d.driver.variables if v.name == "i"), None) if d else None
     if (v.targets[0].id if v else None) == (k if KEY not in o else None):
         return False
-    remap.bind(o, scene)
+    video_branche.bind(o, scene)
     return True

@@ -2,9 +2,9 @@
 import os
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import convert, documents
+from . import convert, documents, formats
 from .footage import ALL, IMG, MOV, SND, add_image, add_sound, swap
-from .units import in_comp
+from .reperes import in_comp
 
 
 class AK_OT_replace(bpy.types.Operator):
@@ -18,10 +18,10 @@ class AK_OT_replace(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        from . import remap
-        from .blending import image_node
+        from . import temps_video
+        from .fx_noeuds import image_node
         o = context.object
-        return context.mode == "OBJECT" and bool(o and o.select_get()) and bool(o.get("ak_son") or remap.source(o) or image_node(o))
+        return context.mode == "OBJECT" and bool(o and o.select_get()) and bool(o.get("ak_son") or temps_video.source(o) or image_node(o))
 
     def invoke(self, context, event):
         context.window_manager.fileselect_add(self)
@@ -30,7 +30,7 @@ class AK_OT_replace(bpy.types.Operator):
     def execute(self, context):
         o, said = context.object, {}
         try:
-            if self.filepath.lower().endswith(documents.DOCS):
+            if self.filepath.lower().endswith(formats.DOCS):
                 bad, said = documents.swap(context, o, self.filepath, self.page)
             else:
                 bad = swap(o, self.filepath, context.scene)
@@ -77,7 +77,7 @@ class AK_OT_import_footage(bpy.types.Operator):
         elif self.how == "DRAWING":
             self.how = "COMP"
         if P:                                           # glisser-déposer
-            if any(p.lower().endswith(documents.VECTOR + documents.LAYERED) for p in P):
+            if any(p.lower().endswith(formats.VECTOR + formats.LAYERED) for p in P):
                 return context.window_manager.invoke_props_dialog(self, width=340, title="Importer le document", confirm_text="Importer")
             return self.execute(context)
         context.window_manager.fileselect_add(self)
@@ -88,7 +88,7 @@ class AK_OT_import_footage(bpy.types.Operator):
         l.use_property_split, l.use_property_decorate = True, False
         browse = context.space_data is not None and context.space_data.type == "FILE_BROWSER"
         has = lambda e: browse or any(p.lower().endswith(e) for p in P)
-        if has(documents.VECTOR + documents.LAYERED):
+        if has(formats.VECTOR + formats.LAYERED):
             c = l.column()
             if browse:
                 c.label(text="Documents SVG, AI, PSD, PDF")
@@ -103,7 +103,7 @@ class AK_OT_import_footage(bpy.types.Operator):
 
     def document(self, context, p):
         """Un document avec des calques"""
-        if self.how == "DRAWING" and p.lower().endswith(documents.VECTOR):
+        if self.how == "DRAWING" and p.lower().endswith(formats.VECTOR):
             from . import svg2d
             o, n, said = svg2d.draw(context, p, self.page)
             if not n:
@@ -136,7 +136,7 @@ class AK_OT_import_footage(bpy.types.Operator):
         for p in paths:
             ext = os.path.splitext(p)[1].lower()
             try:
-                if ext in documents.DOCS:
+                if ext in formats.DOCS:
                     self.document(context, p)
                 elif ext in SND:
                     add_sound(context, p)

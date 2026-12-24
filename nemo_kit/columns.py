@@ -3,7 +3,7 @@ Le choix vaut pour tous les projets. Ici aussi : Entrée, Sortie, Durée et Éti
 from types import SimpleNamespace
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import cage, col_places, folders, gestes_cles, precomp, precomp_opacite, remap, sound, tc, tl_appui, tl_survol, tlinks, units
+from . import cage, col_places, folders, gestes_cles, precomp, precomp_opacite, remap, reperes, sound, tc, tl_appui, tl_survol, tlinks, units
 from .gestes_tenue import Tenue
 from .gfx import fit, icon
 from .style import ACCENT_HI, DIM, FAINT, rgb
@@ -290,7 +290,7 @@ class AK_MT_columns(bpy.types.Menu):
 
     def draw(self, context):
         l, c = self.layout, None
-        for a in units.partout(context):
+        for a in reperes.partout(context):
             if a.type == "DOPESHEET_EDITOR":
                 c = c or next((cols(r) for r in a.regions if r.type == "CHANNELS" and r.width > 8), None)
         names = dict(COLS)

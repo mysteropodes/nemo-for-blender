@@ -5,7 +5,7 @@ from bpy.props import EnumProperty
 from . import gfx, peinture, toolbar
 from .couleurs import srgb
 from .peinture import FILL, LINE
-from .style import ACCENT_HI, DIM, FAINT, PANEL, TEXT, rgb
+from .style import DIM, FAINT, PANEL, TEXT, rgb
 from .units import in_comp
 
 SIDE, BIG = 38, 23                                      # le bloc et un carré, en points, dans la barre verticale

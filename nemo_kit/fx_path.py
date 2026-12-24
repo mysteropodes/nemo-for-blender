@@ -1,6 +1,7 @@
 """Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même.
 Chacune rend des tracés (un tracé ouvert le reste) ; le remplissage vient après."""
 import math
+from .comp import PX
 from .fx_geo import join, position, px, refill, split
 
 EPS = 1e-5
@@ -490,7 +491,6 @@ def stroke(net, geo, I, rough=False):
     one, good = union(net, tied, line, half, both(waved, shaky))
     line = either(net, along, one, tied)
     if rough:
-        from .fx_rough import line as deep
         line = deep(net, line, exact(net, centre), half, net("FunctionNodeBooleanMath", {0: good, 1: along}, operation="NIMPLY").outputs[0],
                     solid, net("FunctionNodeBooleanMath", {0: greater(net, I["Placement"], 1.5), 1: greater(net, I["Garder le fond"], 50.0 - EPS)}, operation="AND").outputs[0])
     line = net("GeometryNodeSetPosition", {0: line, "Offset": (0, 0, .003)}).outputs[0]
@@ -504,3 +504,32 @@ def stroke(net, geo, I, rough=False):
 
 
 BODY = {"corner": corner, "pucker": pucker, "zigzag": zigzag, "offset": offset, "choke": choke, "trim": trim}
+
+
+DEEP, ZERO = "ak_prof", 1000.0          # la profondeur est rangée décalée : 0 veut dire « ce calque n'en a pas », il reste entier
+
+
+# ---------------------------------------------------------------- la géométrie
+def keep_depth(net, geo, units):
+    from .fx_path import store
+    return store(net, geo, DEEP, net.math("ADD", net.math("MULTIPLY", units, PX), ZERO))
+
+
+def deep(net, geo, centre, half, soldered, solid, hug):
+    """Le ruban d'un contour, coupé fin, avec la distance à son bord. soldered : d'un seul tenant, son bord se lit tel quel ; sinon, d'après sa ligne du milieu.
+    hug : posé à l'extérieur du fond, le bord qui le touche n'en est pas un ; rongé, il laisserait un jour entre les deux"""
+    from .fx_geo import border
+    from .fx_path import flatten, load
+    faces = net("GeometryNodeAttributeDomainSize", {0: geo}, component="MESH").outputs["Face Count"]
+    under = lambda n: net("FunctionNodeCompare", {0: faces, 1: n}, data_type="INT", operation="LESS_THAN").outputs[0]
+    pick = lambda n, a, b: net("GeometryNodeSwitch", {0: under(n), 1: b, 2: a}, input_type="INT").outputs[0]
+    fine = net("GeometryNodeSubdivideMesh", {0: geo, 1: pick(300, 4, pick(1500, 3, pick(8000, 2, 1)))}).outputs[0]
+    touch = net("FunctionNodeCompare", {0: net("GeometryNodeProximity", {0: solid}, target_element="FACES").outputs["Distance"], 1: .005}, data_type="FLOAT", operation="LESS_THAN").outputs[0]
+    both = lambda op, x, y: net("FunctionNodeBooleanMath", {0: x, 1: y}, operation=op).outputs[0]
+    edges = net("GeometryNodeSeparateGeometry", {0: geo, 1: both("NIMPLY", border(net), both("AND", hug, touch))}, domain="EDGE").outputs[0]
+    a = net("GeometryNodeProximity", {0: edges}, target_element="EDGES").outputs["Distance"]
+    wire = net("GeometryNodeCurveToMesh", {0: flatten(net, centre)}).outputs[0]
+    at = net("GeometryNodeSampleNearest", {0: wire}, domain="POINT").outputs[0]
+    wide = net("GeometryNodeSampleIndex", {0: wire, 1: load(net, "ak_ef"), 2: at}, data_type="FLOAT", domain="POINT").outputs[0]
+    b = net.math("SUBTRACT", net.math("MULTIPLY", half, wide), net("GeometryNodeProximity", {0: wire}, target_element="EDGES").outputs["Distance"])
+    return keep_depth(net, fine, net("GeometryNodeSwitch", {0: soldered, 1: b, 2: a}, input_type="FLOAT").outputs[0])

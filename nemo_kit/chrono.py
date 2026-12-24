@@ -1,7 +1,7 @@
 """Le chronomètre d'une propriété : une première clé, ou plus aucune"""
-from . import anchor, exprs, fx, index, source_text, trace, traj, units
+from . import anchor, ancre, expr_notes, expr_valeurs, fx_pile, index, reperes, source_text, trace, traj, traj_cles
 from .courbes import _drop
-from .units import T
+from .reperes import T
 
 
 def stopwatch(context, o, p):
@@ -17,25 +17,25 @@ def stopwatch(context, o, p):
     if p == index.PATH:
         index.watch(o, now)
         return
-    if p == anchor.PATH:
+    if p == ancre.PATH:
         anchor.watch(context, o)
         return
     if t.curves_for(o, p):
-        if exprs.on(o, p) and p != "location":          # la valeur d'avant l'expression reste
-            v = exprs.raw(o, p, now)
+        if expr_notes.on(o, p) and p != "location":          # la valeur d'avant l'expression reste
+            v = expr_valeurs.raw(o, p, now)
             _drop(o, p)
             for i, w in enumerate(v if isinstance(v, list) else [v]):
-                R = exprs.recs(o)
+                R = expr_notes.recs(o)
                 if isinstance(v, list):
                     R[p]["base"][i] = w
                 else:
                     R[p]["base"] = w
-                exprs._save(o, R)
+                expr_notes._save(o, R)
             o.update_tag()
             return
         v = o.path_resolve(p)
         v = v.copy() if hasattr(v, "copy") else v
-        if traj.on(o) and p == "location":
+        if traj_cles.on(o) and p == "location":
             _drop(o, p)
             traj.forget(o)
             return
@@ -46,12 +46,12 @@ def stopwatch(context, o, p):
             o[p[2:-2]] = v
             o.update_tag()
         return
-    if p == units.OPA:
+    if p == reperes.OPA:
         t.prepare_opacity(o)
     f = now
-    v = exprs.raw(o, p, f) if exprs.on(o, p) and p != "location" else None
+    v = expr_valeurs.raw(o, p, f) if expr_notes.on(o, p) and p != "location" else None
     o.keyframe_insert(p, frame=f)
-    fx.hold(o, p, f)
+    fx_pile.hold(o, p, f)
     if v is not None:                                  # la clé porte la valeur d'avant l'expression, pas son résultat
         for fc in t.curves_for(o, p):
             for k in fc.keyframe_points:

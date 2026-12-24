@@ -3,7 +3,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
 from . import fusion_modes as modes
-from .fusion_ordre import EXACT
+from .fusion_ordre import EXACT, level
 
 
 # ---------------------------------------------------------------- la vue
@@ -82,7 +82,7 @@ def _slice(scene, at, lo, hi, samples, clear, off, cut):
         _view["turn"] = _view.get("turn", 0) % 99 + 1   # le fond change à chaque fois : à projection égale, Blender garderait l'image d'une autre tranche
         proj = _slab(proj, 0, -1000 - _view["turn"], -1)                # et l'écran, plus près que 1, reste dehors
         for o in _view["objs"]:
-            if not lo <= o.matrix_world.translation.z < hi:
+            if not lo <= level(o) < hi:
                 e = o.evaluated_get(dg)
                 away.append((e, e.matrix_world.copy()))
     try:

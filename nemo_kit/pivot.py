@@ -1,9 +1,10 @@
 """Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import anchor, exprs, precomp, tous_ensemble, units
-from .pivot_place import _home, able, move, shift, spot
-from .units import OPA, T
+from . import anchor, ancre, dossier, expr_notes, reperes, tous_ensemble, units, valeurs
+from .anchor import move
+from .pivot_place import _home, able, shift, spot
+from .reperes import OPA, T
 
 SPOTS = ("TL", "TC", "TR", "ML", "MC", "MR", "BL", "BC", "BR")
 NAMES = ("En haut à gauche", "En haut au centre", "En haut à droite", "Au milieu à gauche", "Au centre", "Au milieu à droite", "En bas à gauche", "En bas au centre", "En bas à droite")
@@ -11,7 +12,7 @@ NAMES = ("En haut à gauche", "En haut au centre", "En haut à droite", "Au mili
 
 def nearest(o):
     """Le point de la grille où se trouve l'ancrage, s'il y en a un"""
-    tl, br, a = spot(o, "TL"), spot(o, "BR"), anchor.point(o)
+    tl, br, a = spot(o, "TL"), spot(o, "BR"), ancre.point(o)
     e = max(.004, .004 * max(br.x - tl.x, tl.y - br.y))
     return next((k for k in SPOTS if (p := spot(o, k) - a) is not None and abs(p.x) < e and abs(p.y) < e), None) if br.x - tl.x > 1e-4 or tl.y - br.y > 1e-4 else None
 
@@ -54,22 +55,22 @@ class AK_OT_reset_transform(bpy.types.Operator):
             home = _home(o)
             if able(o) and context.mode == "OBJECT":
                 p = home if home is not None else spot(o, "MC")
-                if anchor.on(o):
+                if ancre.on(o):
                     anchor.reset(o)
-                elif precomp.is_ctl(o):
+                elif dossier.is_ctl(o):
                     move(o, p)
                 else:
                     shift(o, p)
             free, o.ak_scale_free = o.ak_scale_free, True
             for n, (path, i, _l) in units.FIELDS.items():
-                if i not in units.comps(o, path) or exprs.on(o, path) or path == "location" and precomp.is_ctl(o):
+                if i not in reperes.comps(o, path) or expr_notes.on(o, path) or path == "location" and dossier.is_ctl(o):
                     continue
                 v = 1.0 if path == "scale" else 0.0
                 if o.type == "CAMERA" and n == "ak_z":
                     continue
-                setattr(o, n, units.to_ae(o, path, i, v))
+                setattr(o, n, valeurs.to_ae(o, path, i, v))
             o.ak_scale_free = free
-            if not exprs.on(o, OPA) and "ak_opacite" in o.keys():
+            if not expr_notes.on(o, OPA) and "ak_opacite" in o.keys():
                 o.ak_opacity = 100
             if not any(T().curves_for(o, "location", None)):
                 o.delta_location.x = o.delta_location.y = 0
@@ -102,11 +103,11 @@ def draw(l, context, o):
     c.label(text="Point d'ancrage")
     c.prop(o, tous_ensemble.twin(o, "ak_ax"), text="X")
     c.prop(o, tous_ensemble.twin(o, "ak_ay"), text="Y")
-    if units.is_3d(o):
+    if reperes.is_3d(o):
         c.prop(o, tous_ensemble.twin(o, "ak_az"), text="Z")
     r.separator(factor=.4)
-    on = anchor.on(o) and bool(T().curves_for(o, anchor.PATH))
-    r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = anchor.PATH
+    on = ancre.on(o) and bool(T().curves_for(o, ancre.PATH))
+    r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = ancre.PATH
 
 
 _classes = (AK_OT_anchor, AK_OT_reset_transform)

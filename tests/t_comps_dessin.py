@@ -1,5 +1,6 @@
 """Un dessin au crayon qui dépasse du cadre d'une compo posée est coupé à ce cadre, sans toucher à l'original ; et le panneau Projet tient au-delà de 32 compos"""
 import os; os.environ["AK_Q"] = "vide"; exec(open(os.environ["AK_TESTS"] + "/t_comps.py").read())
+from bl_ext.user_default.nemo_kit import reperes
 from bl_ext.user_default.nemo_kit import comp_ui, paint
 def trait(o, f, pts, r=.12):
     L = o.data.layers[0]; fr = next((q for q in L.frames if q.frame_number == f), None) or L.frames.new(f); fr.drawing.add_strokes([len(pts)]); s = fr.drawing.strokes[-1]
@@ -13,7 +14,7 @@ def dessin():
     trait(m, 1, [(-4 + i * .5, -.5) for i in range(17)]); m.data.update_tag(); a = px("ch3", 5); b = a.copy(); b[69:201, 119:361] = 0; ok("un trait ajouté dedans se voit, coupé lui aussi", (a[..., 0] > 200).sum() > (p[..., 0] > 200).sum() * 1.5 and b[..., :3].max() <= 1, ((a[..., 0] > 200).sum(), (p[..., 0] > 200).sum()))
     k.rotation_euler.z = .4; k.update_tag(); a = px("ch4", 5); n = (a[..., 0] > 200).sum(); ok("le cadre tourne avec elle", 0 < n < 3 * (p[..., 0] > 200).sum()); c = precomp.make(A, cl.free(A, k) or precomp.folder(k, A)) if False else None
 def projet():
-    vide(); L = [neuve(f"C{i:02}", 100, 60, 5) for i in range(40)]; va(L[0]); w = C.window_manager; S_ = [s for s in D.scenes if not units.backstage(s)]; i = S_.index(L[38]); T_ = []; vrai = comp_ui.bpy.ops.nemo_kit
+    vide(); L = [neuve(f"C{i:02}", 100, 60, 5) for i in range(40)]; va(L[0]); w = C.window_manager; S_ = [s for s in D.scenes if not reperes.backstage(s)]; i = S_.index(L[38]); T_ = []; vrai = comp_ui.bpy.ops.nemo_kit
     ok("la compo ouverte est cochée, seule", [sum(getattr(w, f"ak_a_poser{n or ''}")) for n in range(comp_ui.SETS)] == [1] + [0] * (comp_ui.SETS - 1)); va(L[38]); ok("au-delà de 32 aussi", w.ak_a_poser1[i - 32] and not any(w.ak_a_poser), (i, list(w.ak_a_poser1)[:12]))
 def oublis():
     A = vide(); B = neuve("Avec"); lay("RECT", "R", s=.3); tri(); ok("compo simple : rien d'oublié", cl.left_out(B) == (False, False), cl.left_out(B)); L = D.objects.new("Lampe", D.lights.new("Lampe", "SUN")); B.collection.objects.link(L); ok("ses lumières", cl.left_out(B) == (False, True))

@@ -1,7 +1,7 @@
 """Calque guide : dans la vue, jamais au rendu ; dossiers, œil, solo, durée, caches, fusion, calque d'effets, copie, annulation, fichier ouvert sans le kit, scripts"""
 import sys, os, bpy, subprocess, json, traceback; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import units, folders, precomp, scripts, web, tl_vue, fx, mattes
+from bl_ext.user_default.nemo_kit import units, folders, precomp, dossier_ouvert, scripts, web, tl_vue, fx, mattes
 O = bpy.ops.nemo_kit; T = units.T(); C = bpy.context; S = C.scene; P = (400, 300); COIN = (60, 60)
 def scene():
     global S
@@ -29,8 +29,8 @@ s = bpy.context.scene; s.render.filepath = {OUT!r} + "/nu.png"; bpy.ops.render.r
     ok("Blender sans le kit : visible dans la vue, absent du rendu", r and r[0].startswith("NU False True") and vert(json.loads(r[0][r[0].index("["):])), r or x.stderr[-300:])
 def dossier():
     f, g = base(); b = neuf("ELLIPSE", "Dedans", (0, 0, 1), .8); seul(g, b); O.folder(do="NEW", name="Precomp"); c = folders.parents(folders.tree(S))[g]; seul(g); O.switch(do="GUIDE"); order = g.ak_guide
-    ok("guide dans un dossier : absent de la compo du dessus, vue et rendu", order and not vu(g) and vu(b) and bleu(px("d1")), px("d1")); precomp.enter(C, c); ok("dossier ouvert seul : dans la vue, pas au rendu", vu(g) and vu(b) and not rouge(px("d2")), px("d2")); precomp.enter(C, None); ok("refermé : absent de nouveau", not vu(g) and bleu(px("d3")))
-    g.ak_guide = False; c.ak_guide = True; ok("le dossier entier est un guide : dans la vue, rien au rendu", vu(g) and vu(b) and vert(px("d4")), px("d4")); precomp.enter(C, c); ok("ouvert, un dossier guide est une compo comme une autre", vu(b) and not vert(px("d5")), px("d5")); precomp.enter(C, None); c.ak_guide = False; ok("éteint : tout revient", vu(g) and not vert(px("d6")), px("d6"))
+    ok("guide dans un dossier : absent de la compo du dessus, vue et rendu", order and not vu(g) and vu(b) and bleu(px("d1")), px("d1")); dossier_ouvert.enter(C, c); ok("dossier ouvert seul : dans la vue, pas au rendu", vu(g) and vu(b) and not rouge(px("d2")), px("d2")); dossier_ouvert.enter(C, None); ok("refermé : absent de nouveau", not vu(g) and bleu(px("d3")))
+    g.ak_guide = False; c.ak_guide = True; ok("le dossier entier est un guide : dans la vue, rien au rendu", vu(g) and vu(b) and vert(px("d4")), px("d4")); dossier_ouvert.enter(C, c); ok("ouvert, un dossier guide est une compo comme une autre", vu(b) and not vert(px("d5")), px("d5")); dossier_ouvert.enter(C, None); c.ak_guide = False; ok("éteint : tout revient", vu(g) and not vert(px("d6")), px("d6"))
 def fusion_():
     f, g = base(); m = neuf("RECT", "Multiplie", (.2, .2, .2), .6); m.active_material.ak_mode = "MULTIPLY"; a = px("f1", at=P); g.ak_guide = True; b = px("f2"); g.ak_visible = False; r = px("f3"); ok("mode de fusion au-dessus d'un guide : le rendu est celui sans guide", b == r and a != b, (a, b, r)); g.ak_visible = True; m.ak_guide = True; g.ak_guide = False; ok("guide qui porte le mode : absent, celui d'en dessous intact", rouge(px("f4")) and vu(m), px("f4"))
     f, g = base(); k = neuf("ELLIPSE", "Cache", (1, 1, 1), .3); seul(g); r = O.track_matte(do="SET", layer=g.name, name=k.name); a, z = px("c1"), px("c1b", at=(400, 380)); k.ak_guide = True; b, y = px("c2"), px("c2b", at=(400, 380)); ok("un guide qui sert de cache découpe toujours", (a, z) == (b, y) and rouge(a) and vert(z), (r, a, z, b, y)); g.ak_guide = True; ok("un calque caché par un autre, guide : absent", vert(px("c3")) and vu(g))

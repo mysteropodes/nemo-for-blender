@@ -14,7 +14,7 @@ from urllib.parse import unquote
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import fichiers, fx, panes, rangement, scripts, tl_reprise
+from . import anciens_mots, fichiers, fx, panes, rangement, scripts
 from .cherche import CMDS
 
 KINDS = (("CMD", "Commande", "Une commande de la recherche (Ctrl+Espace)"), ("FX", "Effet", "Pose un effet sur les calques choisis"), ("EXPR", "Expression", "Écrit une expression sur les propriétés choisies"),
@@ -92,11 +92,11 @@ def read(path):
     """[(nom de la barre, boutons)] d'un toolbars.json ou d'un .kbar partagé"""
     if path.lower().endswith(".json"):
         with open(path, encoding="utf-8") as f:
-            d = json.loads(tl_reprise.words(f.read()))
+            d = json.loads(anciens_mots.words(f.read()))
         return [(t.get("name") or "Barre", [convert(b) for b in t["buttons"]]) for t in d.get("toolbars", [])]
     root = here("boutons_fichiers", os.path.splitext(os.path.basename(path))[0])
     with zipfile.ZipFile(path) as z:
-        man = json.loads(tl_reprise.words(z.read("manifest.json").decode("utf-8")))
+        man = json.loads(anciens_mots.words(z.read("manifest.json").decode("utf-8")))
         for n in z.namelist():                          # seulement les scripts, et jamais en dehors du dossier
             p = os.path.normpath(os.path.join(root, n))
             if p.startswith(root + os.sep) and n.lower().endswith((".jsx", ".jsxbin", ".jsxinc", ".js")):
@@ -347,7 +347,7 @@ class AK_OT_kbar_source(bpy.types.Operator):
         return context.object is not None
 
     def execute(self, context):
-        from .precomp import inner
+        from .dossier import inner
         o = context.object
         im = next((n.image for m in getattr(o.data, "materials", None) or [] if m and m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), None)
         name = im.name if im else inner(o).name if inner(o) else o.name

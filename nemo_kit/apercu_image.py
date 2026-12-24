@@ -4,8 +4,9 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import apercu_cles, fusion_tranches, fusion_vue
+from . import anim2d, apercu_cles, fusion_tranches, fusion_vue
 from .comp import frame
+from .filmed import films
 from .units import in_comp
 
 _gpu = {}                                               # nuanceurs et toiles de travail
@@ -56,7 +57,7 @@ def regard(scene, at):
     """Tout ce qui, dans la vue, change l'image : sa place, son zoom, ses réglages d'affichage. None : cette vue ne se garde pas"""
     w, a, r, sp = at
     r3, c = sp.region_3d, cadre(scene, at)
-    if c is None or scene.ak_channel != "RGB" or scene.ak_exposure or scene.ak_alpha or scene.ak_see_shot or scene.ak_2d or scene.render.use_border or bpy.context.window_manager.ak_native:
+    if c is None or scene.ak_channel != "RGB" or scene.ak_exposure or scene.ak_alpha or scene.ak_see_shot or scene.ak_2d and scene.ak_flot.look != "NONE" or scene.render.use_border or bpy.context.window_manager.ak_native:
         return None                                     # couches, exposition, damier, instantané : la barre du viewer les peint par-dessus l'image
     if tournee(r3):
         return None
@@ -254,7 +255,7 @@ def ailleurs(scene, at):
     """Le temps de prendre des images ailleurs : la compo revient ensuite où elle était, et la vue n'a rien vu passer"""
     ici, sous = scene.frame_current, scene.frame_subframe
     _chez_soi()
-    with apercu_cles.muet(), _a_part():
+    with apercu_cles.muet(), anim2d.comme_lu(scene, at[0].view_layer), _a_part():
         try:
             yield
         finally:
@@ -265,8 +266,8 @@ def ailleurs(scene, at):
 
 def permis(scene):
     """La compo peut-elle se garder telle qu'elle est affichée ? (lieu, regard), ou None"""
-    if bpy.app.background or not in_comp(scene) or bpy.context.mode != "OBJECT":
-        return None
+    if bpy.app.background or not in_comp(scene) or not (bpy.context.mode == "OBJECT" or scene.ak_2d and "GREASE_PENCIL" in bpy.context.mode) or films(scene):
+        return None                                     # une compo « par sa caméra » se dessine avec la vue (film_vue.py) : hors d'elle, son image serait celle d'avant
     at = place(scene)
     q = at and regard(scene, at)
     return (at, q) if q else None

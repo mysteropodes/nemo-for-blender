@@ -9,7 +9,7 @@ import tempfile
 import threading
 import traceback
 import bpy
-from . import js, machine, units
+from . import js, machine, reperes
 from .fichiers import keep, store
 
 WINDOWS = "$.os='Windows 10/64 10.0 (64-bit)';system.osName='Windows';system.osVersion='10.0';File.fs=Folder.fs='Windows';app.system='Windows'"
@@ -173,8 +173,8 @@ class Run:
     # --- côté Blender
     def send(self, code):
         """Donne du travail au script et sert ses demandes jusqu'à ce qu'il ait fini, ou qu'il attende un clic"""
-        from . import script_host
-        script_host._known.clear()                     # un « annuler » a pu tout recréer entre-temps
+        from . import script_host, script_reperes
+        script_reperes._known.clear()                     # un « annuler » a pu tout recréer entre-temps
         self.jobs.put(code)
         self.busy = True
         try:
@@ -376,7 +376,7 @@ def _later(run, i, ms, again):
         run.timers.pop(i, None) if not again else None
         if run.stop or run.dead:
             return None
-        if run.busy or run.wait or units.gesture():
+        if run.busy or run.wait or reperes.gesture():
             return .1
         run.send(f"__runTask({i})")
         after(run)
@@ -400,9 +400,9 @@ def special(run, op, a):
         run.pick = {"do": a[0], "title": a[1], "multi": a[2]}
         return None
     if op == "shot":
-        from . import script_host as h
-        s = h.scene(a[0])
-        s.frame_set(round(h.t2f(s, a[1])))
+        from . import script_reperes
+        s = script_reperes.scene(a[0])
+        s.frame_set(round(script_reperes.t2f(s, a[1])))
         old = s.render.filepath, s.render.image_settings.file_format
         s.render.filepath, s.render.image_settings.file_format = a[2], "PNG"
         try:
@@ -411,8 +411,8 @@ def special(run, op, a):
             s.render.filepath, s.render.image_settings.file_format = old
         return None
     if op == "render":
-        from . import renders, script_host as h
-        jobs = [(h.scene(c).name, f) for c, f in a[0]]
+        from . import renders, script_reperes
+        jobs = [(script_reperes.scene(c).name, f) for c, f in a[0]]
         if any(f for _c, f in jobs):
             allow(run, "write", "\n".join(f for _c, f in jobs if f))
         # après le script : le rendu occupe Blender un moment
@@ -472,7 +472,7 @@ LOCAL.update(pick=_pick, save=_save, shot=_shot)
 # ---------------------------------------------------------------- lancer, répondre
 def after(run, op=None):
     """Après chaque passage du script : redessiner, dire ce qui n'a pas marché"""
-    from . import script_host, script_ui
+    from . import script_host, script_reperes, script_ui
     if run.ui or run.wait:
         if run not in open_:
             open_.append(run)
@@ -485,13 +485,13 @@ def after(run, op=None):
             print(f"{run.name} : {run.err}")
         elif run.err:
             op.report({"WARNING"}, f"{run.name} : {run.err}")
-        elif script_host.notes:
-            op.report({"INFO"}, f"{run.name} : sans équivalent ici — " + ", ".join(script_host.notes[:4]))
+        elif script_reperes.notes:
+            op.report({"INFO"}, f"{run.name} : sans équivalent ici — " + ", ".join(script_reperes.notes[:4]))
 
 
 def launch(path, dock=None, code=None, op=None, pre=""):
-    from . import script_host
-    script_host.notes.clear()
+    from . import script_reperes
+    script_reperes.notes.clear()
     for r in [r for r in open_ if r.path == path]:     # relancé : l'ancienne fenêtre laisse la place
         r.close()
     r = Run(path, "ScriptUI Panels" in path if dock is None else dock, code)
@@ -502,8 +502,8 @@ def launch(path, dock=None, code=None, op=None, pre=""):
 
 
 def answer(run, i, what, v=None, keys=None, op=None):
-    from . import script_host
-    script_host.notes.clear()
+    from . import script_reperes
+    script_reperes.notes.clear()
     run.act(i, what, v, keys)
     after(run, op)
 

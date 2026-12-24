@@ -1,7 +1,7 @@
 """Bulle des parents : délai, contenu, place, clic, et tout ce qui la referme. Vraie fenêtre."""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import columns, folders, multiparent as mp, bulle as B, parents_lecture as PL, precomp, tl_colonnes as K, tl_places as P
+from bl_ext.user_default.nemo_kit import bulle as B, columns, folders, multiparent as mp, parents_commandes, parents_lecture as PL, precomp, tl_colonnes as K, tl_places as P
 D = "DOPESHEET_EDITOR"; X = {}; photo = shot
 UI = os.environ.get("AK_UI")                          # échelle de l'interface, 1 si rien n'est dit
 if UI: bpy.context.preferences.view.ui_scale = float(UI)
@@ -16,7 +16,7 @@ def scene():
     with vue():
         for n, k in (("Fond", "SOLID"), ("Table", "NULL"), ("Main gauche", "NULL"), ("Bras", "NULL"), ("Corps", "NULL"), ("Tasse", "RECT"), ("Rond", "ELLIPSE"), ("Seul", "RECT")): bpy.ops.nemo_kit.add_layer(kind=k); bpy.context.object.name = n
         T.attach(O("Main gauche"), O("Bras")); T.attach(O("Bras"), O("Corps")); T.attach(O("Rond"), O("Table"))
-        T.attach(O("Tasse"), O("Table")); mp.drop(bpy.context, O("Tasse"), O("Main gauche"), "", True, False)
+        T.attach(O("Tasse"), O("Table")); parents_commandes.drop(bpy.context, O("Tasse"), O("Main gauche"), "", True, False)
         o = O("Tasse"); o["ak_inf1"], o["ak_inf2"] = 30.0, 70.0
         for f, a, b in ((1, 100, 0), (20, 0, 100)):
             o["ak_inf1"], o["ak_inf2"] = float(a), float(b); o.keyframe_insert(mp.path(1), frame=f); o.keyframe_insert(mp.path(2), frame=f)

@@ -3,7 +3,7 @@ import bpy
 from bpy.props import EnumProperty
 from . import drawings, tlinks
 from .gestes_cles import chosen, finish, put
-from .units import T
+from .reperes import T
 
 LAYERS = [("LEFT", "Aligner les débuts", ""), ("CENTER", "Aligner les milieux", ""), ("RIGHT", "Aligner les fins", ""), ("SPREAD", "Distribuer", "Débuts à intervalles réguliers entre le premier et le dernier"),
           ("REVERSE", "Inverser l'ordre", ""), ("FULL", "Pleine durée", ""), ("HALF", "Sélectionner un sur deux", ""), ("INVERT", "Inverser la sélection", "")]

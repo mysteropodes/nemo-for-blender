@@ -1,5 +1,5 @@
 """De qui un calque dépend, prêt à montrer : ses parents, la part de chacun à l'image affichée, celui qui commande, et la chaîne au-dessus"""
-from . import comp_lien, multiparent, precomp
+from . import comp_lien, dossier, multiparent, precomp
 
 CHAIN = 3                                               # au-delà, la chaîne n'aide plus à lire
 PARTS = ((multiparent.POS, "position"), (multiparent.TURN, "rotation"), (multiparent.SIZE, "échelle"))
@@ -7,7 +7,7 @@ PARTS = ((multiparent.POS, "position"), (multiparent.TURN, "rotation"), (multipa
 
 def title(p, bone=""):
     """Le nom qu'on lit dans la liste : celui du dossier si p est son contrôle"""
-    c = precomp.folder_any(p) if precomp.is_ctl(p) else None
+    c = dossier.folder_any(p) if precomp.is_ctl(p) else None
     return comp_lien.title(c or p) + (f" : {bone}" if bone else "")
 
 

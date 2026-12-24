@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
 from bpy_extras.view3d_utils import location_3d_to_region_2d as P2
-from bl_ext.user_default.nemo_kit import multiparent as mp, panes, snap, finder, mouse
+from bl_ext.user_default.nemo_kit import multiparent as mp, parents_lus, panes, snap, finder, mouse
 def pt(v): r = G("VIEW_3D", "WINDOW"); q = P2(r, A("VIEW_3D").spaces.active.region_3d, v); return r.x + q.x, r.y + q.y
 def coins(n): W().view_layer.update(); o = O(n); return [o.matrix_world @ v for v in snap.corners(o)]
 def loin(a, b): return max((x - y).length for x, y in zip(a, b)) * 100
@@ -60,15 +60,15 @@ def presse(d):
     return f
 def graphe():
     with bpy.context.temp_override(window=W(), area=A("DOPESHEET_EDITOR"), region=G("DOPESHEET_EDITOR", "WINDOW")): bpy.ops.nemo_kit.graph_switch()
-def v_colle(): L = [cles(i) for i in (1, 2)]; ok("cles d'influence copiees puis collees a 70", (70, 0) in L[0] and (70, 100) in L[1] and mp.main(O("Tasse"), 72).name == "Table", L); ok("aucun saut a la cle collee", fixe(), loin(R["c"], coins("Tasse")))
+def v_colle(): L = [cles(i) for i in (1, 2)]; ok("cles d'influence copiees puis collees a 70", (70, 0) in L[0] and (70, 100) in L[1] and parents_lus.main(O("Tasse"), 72).name == "Table", L); ok("aucun saut a la cle collee", fixe(), loin(R["c"], coins("Tasse")))
 def v_seul(): a = O("Main").animation_data; ok("collees sur un calque sans parents : rien d'ajoute", not (a and a.action and any("ak_inf" in f.data_path for f in T.curves_of(O("Main")))) and not mp.on(O("Main")), [f.data_path for f in T.curves_of(O("Main"))])
 Q = [esc, debut, rien, rien, lambda: choisir("Tasse"), rien, note, fil("Tasse", "Main"), rien, rien, lambda: ok("fil simple : un parent ordinaire", O("Tasse").parent == O("Main") and not mp.on(O("Tasse")) and fixe(), noms()),
      lambda: bpy.ops.ed.undo_push(message="x"), rien, fil("Tasse", "Table", shift=True), rien, rien, lambda: ok("Maj+fil : un parent de plus, rien ne bouge", noms() == ["Main", "Table"] and fixe(), (noms(), loin(R["c"], coins("Tasse")))), lambda: ok("la colonne le dit", T.parent_name(O("Tasse")) == "2 parents"),
      lambda: ok("les lignes se montrent", lignes("Tasse")[-3:] == [skin.MP_ROW, mp.path(1), mp.path(2)], lignes("Tasse")), rien, shot("mp_lignes"),
      annule, rien, rien, rien, v_annule, fil("Tasse", "Table", shift=True), rien, rien,
      lambda: clic(ligne("Tasse", skin.MP_ROW)[0] + T.px(tl_places.WATCH + 10), ligne("Tasse", skin.MP_ROW)[1]), rien, lambda: ok("clic sur Parents : replie", mp.path(1) not in lignes("Tasse"), lignes("Tasse")),
-     lambda: T.show(O("Tasse"), set(mp.paths(O("Tasse")))), rien, valeur(2, -100), rien, rien, lambda: ok("tirer une influence", 0 <= mp.value(O("Tasse"), 2) < 90 and mp.value(O("Tasse"), 1) == 100, [mp.value(O("Tasse"), i) for i in (1, 2)]), annule, rien, rien, rien, lambda: ok("Cmd+Z rend l'influence", mp.value(O("Tasse"), 2) == 100, mp.value(O("Tasse"), 2)),
-     lambda: T.show(O("Tasse"), set(mp.paths(O("Tasse")))), rien, chrono, rien, rien, lambda: ok("chronometre : une cle", len(cles(1)) == 1, cles(1)), chrono, rien, rien, lambda: ok("chronometre coupe", not cles(1)),
+     lambda: T.show(O("Tasse"), set(parents_lus.paths(O("Tasse")))), rien, valeur(2, -100), rien, rien, lambda: ok("tirer une influence", 0 <= mp.value(O("Tasse"), 2) < 90 and mp.value(O("Tasse"), 1) == 100, [mp.value(O("Tasse"), i) for i in (1, 2)]), annule, rien, rien, rien, lambda: ok("Cmd+Z rend l'influence", mp.value(O("Tasse"), 2) == 100, mp.value(O("Tasse"), 2)),
+     lambda: T.show(O("Tasse"), set(parents_lus.paths(O("Tasse")))), rien, chrono, rien, rien, lambda: ok("chronometre : une cle", len(cles(1)) == 1, cles(1)), chrono, rien, rien, lambda: ok("chronometre coupe", not cles(1)),
      liste("Tasse"), rien, rien, rien, shot("mp_liste"), esc, rien, rien, menu_calque, rien, rien, shot("mp_menu"), esc, rien, rien,
      # Alt : passer à l'image affichée
      lambda: mp.free(O("Tasse")), lambda: T.attach(O("Tasse"), O("Main")), lambda: bpy.ops.ed.undo_push(message="y"), rien, image(20), rien, note, fil("Tasse", "Table", alt=True), rien, rien, pas_de_saut, lambda: ok("Alt+fil : passe a ce parent ici", noms() == ["Main", "Table"] and [q[1] for q in cles(1)] == [100, 0] and [q[1] for q in cles(2)] == [0, 100] and cles(2)[1][0] == 20, (cles(1), cles(2))), rien, shot("mp_passage"),

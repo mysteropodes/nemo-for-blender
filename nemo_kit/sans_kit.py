@@ -105,7 +105,7 @@ def source():
     """Le lecteur : les formules, le constructeur de nœuds, la vue des modes de fusion, et ce qui remplace le kit"""
     if not _source:
         first, last = _piece("lecteur.py").split("# ---------------------------------------------------------------- mise en route")
-        _source.append("\n\n".join((HEAD, "from bpy_extras.view3d_utils import location_3d_to_region_2d", _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("folders.py", "tree"), _piece("comp.py", "get_background", "frame"),
+        _source.append("\n\n".join((HEAD, "from bpy_extras.view3d_utils import location_3d_to_region_2d", _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("dossiers_lus.py", "tree"), _piece("comp.py", "get_background", "frame"),
                                     first, *(_piece(f"fusion_{k}.py") for k in ("ordre", "tranches", "ecran", "vue")), "# ------ mise en route" + last)))
     return _source[0]
 

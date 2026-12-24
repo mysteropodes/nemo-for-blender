@@ -6,10 +6,10 @@ import time
 import traceback
 import blf
 import bpy
-from . import comp_layer, expr, expr_complete, exprs, fx, js, links, units
+from . import comp_layer, expr, expr_commandes, expr_complete, expr_notes, expr_valeurs, exprs, fx, fx_pile, js, liens_lus, links, reperes
 from .machine import CMD
+from .reperes import T
 from .text_field import Field
-from .units import T
 
 EX = "\x00EX:"                                         # ligne de la timeline : EX + propriété
 VU = "ak_expr_vu"                                      # sur le calque : {propriété: [lignes montrées ou 0, graphe du résultat]} des expressions dépliées
@@ -28,7 +28,7 @@ def clip_set(s):
 
 # ---------------------------------------------------------------- ce qui est écrit, ce qui est déplié
 def has(o, p):
-    return bool(exprs.rec(o, p) or links.drivers(o, p) or expr.has(o, p))
+    return bool(expr_notes.rec(o, p) or liens_lus.drivers(o, p) or expr.has(o, p))
 
 
 def path_in(o, p):
@@ -39,15 +39,15 @@ def path_in(o, p):
 
 def source(o, p):
     """Le texte de l'expression, en JavaScript ; un lien du pickwhip ou un tremblement posé par un menu s'y écrit aussi"""
-    r = exprs.rec(o, p)
+    r = expr_notes.rec(o, p)
     if r:
         return r["t"]
-    n, src = links.notes(o).get(p), links.source(o, p)
-    if not n or not links.drivers(o, p):
+    n, src = liens_lus.notes(o).get(p), links.source(o, p)
+    if not n or not liens_lus.drivers(o, p):
         return links.shown(o, p)
     s = re.sub(r"\bvalue\b", "valeur", n["text"].strip().rstrip(";"))
     s = re.sub(r"(?<![\w.])(sin|cos|tan|abs|min|max|pow|sqrt|floor|ceil|round|exp|log|atan2)\(", r"Math.\1(", s)
-    S, D, ci, r = exprs.shape(src or o, n["src"] if src else p) or [], exprs.shape(o, p) or [], n.get("ci"), "value"
+    S, D, ci, r = expr_valeurs.shape(src or o, n["src"] if src else p) or [], expr_valeurs.shape(o, p) or [], n.get("ci"), "value"
     if src:
         r = path_in(src, n["src"])
         r = f"thisComp.layer({json.dumps(src.name, ensure_ascii=False)})." + r if r else "value"
@@ -101,7 +101,7 @@ def fault(o, p):
     """(ligne, message) de l'expression qui ne marche pas, ou None"""
     if editing(o, p):
         return live.err
-    r = exprs.rec(o, p)
+    r = expr_notes.rec(o, p)
     return (r.get("line", 0), r["err"]) if r and r.get("err") and r["on"] else None
 
 
@@ -219,7 +219,7 @@ class Edit:
     """Une expression en train d'être écrite"""
 
     def __init__(self, o, p, text=None):
-        self.name, self.path, self.was = o.name, p, exprs.rec(o, p)
+        self.name, self.path, self.was = o.name, p, expr_notes.rec(o, p)
         self.had = source(o, p) if has(o, p) else ""
         self.err = fault(o, p)
         self.f = Field(self.had or start_text(o, p), whole=True)
@@ -243,16 +243,16 @@ class Edit:
         if kind == "layer":
             return [x.name for x in T().layers(bpy.context)]
         if kind == "comp":
-            return [s.name for s in bpy.data.scenes if units.in_comp(s)]
-        st = [q for q in fx.stack(o) if q[1] in fx.FX] if o else []
+            return [s.name for s in bpy.data.scenes if reperes.in_comp(s)]
+        st = [q for q in fx_pile.stack(o) if q[1] in fx.FX] if o else []
         if kind == "effect":
-            return [fx.title(o, i, k) for i, k, _on in st]
+            return [fx_pile.title(o, i, k) for i, k, _on in st]
         n = int(effect) if effect.isdigit() else 0
-        i, k = next(((i, k) for c, (i, k, _on) in enumerate(st, 1) if c == n or effect.lower() in {x.lower() for x in fx.names(o, i, k)}), (0, None))
+        i, k = next(((i, k) for c, (i, k, _on) in enumerate(st, 1) if c == n or effect.lower() in {x.lower() for x in fx_pile.names(o, i, k)}), (0, None))
         if kind == "param":
             return [q[1][0] for q in exprs.settings(o, i, k)] if k else []
         if k == "object":                               # « shape » : la sorte de ce que rend l'effet, puis les noms rangés dedans
-            v = exprs.data(o.get(fx.prop(i, "objet"), ""))
+            v = exprs.data(o.get(fx_pile.prop(i, "objet"), ""))
             return ["object", *(v if isinstance(v, dict) else ())]
         return [{"string": "string", "array": "array", "matrix": "array", "layer": "layer", "menu": "prop", "integer": "prop"}.get(k, "prop array")] if k else []
 
@@ -342,7 +342,7 @@ class Edit:
         o, now = self.o, self.f.text
         if o is None:
             return False
-        r = exprs.rec(o, self.path)
+        r = expr_notes.rec(o, self.path)
         if now == self.tried and self.shown and r and r["t"] != self.synced:          # écrit entre-temps dans le grand éditeur
             self.f.set(r["t"])
             self.tried = self.synced = self.f.text
@@ -356,8 +356,8 @@ class Edit:
         if not self.free or not self.tried.strip():
             return False
         t, o = time.monotonic(), self.o
-        exprs.put(o, self.path, self.tried, hold=True)
-        r = exprs.rec(o, self.path)
+        expr_commandes.put(o, self.path, self.tried, hold=True)
+        r = expr_notes.rec(o, self.path)
         self.shown, self.synced, self.cost = True, r["t"], time.monotonic() - t
         self.err = (r.get("line", 0), r["err"]) if r.get("err") else None
         T().redraw()
@@ -373,16 +373,16 @@ class Edit:
             fold(o, p)
             return
         if t == self.had and self.was:
-            exprs.restore(o, p, self.was)
+            expr_commandes.restore(o, p, self.was)
             return
         if not t.strip():
-            links.remove(o, p)
+            liens_lus.remove(o, p)
             fold(o, p, False)
         elif js.available():
             if self.shown and t == self.tried and not self.err:
-                exprs._held.discard((o.name, p))        # déjà calculée
+                expr_notes._held.discard((o.name, p))        # déjà calculée
             else:
-                exprs.put(o, p, t)
+                expr_commandes.put(o, p, t)
             fold(o, p)
         else:
             links.put(o, p, None, t)
@@ -398,7 +398,7 @@ class Edit:
         if o is None:
             return
         if self.shown:
-            exprs.restore(o, self.path, self.was)
+            expr_commandes.restore(o, self.path, self.was)
         T().redraw()
 
 

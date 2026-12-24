@@ -3,7 +3,7 @@ Le calque est un nul invisible, ou la vidéo elle-même. Chacun a sa bande dans 
 import os
 import uuid
 import bpy
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 PATH, LOW, HIGH = '["ak_db"]', -96.0, 24.0
 RATE = 200                                              # crêtes par seconde
@@ -38,12 +38,12 @@ def give(o, path, start):
 
 
 def new(context, path):
-    from . import layers
+    from . import empile
     s = context.scene
     o = bpy.data.objects.new(os.path.splitext(os.path.basename(path))[0], None)
     o.empty_display_type, o.empty_display_size = "PLAIN_AXES", .0001
     give(o, path, s.frame_current)
-    layers.add_layer(context, o)
+    empile.add_layer(context, o)
     settle(s)
     if T() and s.sequence_editor:
         x = s.sequence_editor.strips_all.get(o["ak_sid"])
@@ -81,8 +81,8 @@ def _wire(scene, x, o):
 
 def _heard(scene):
     """Calques qu'on entend : œil, solo, dossier ouvert seul"""
-    from . import folders, precomp
-    hid, lone, dans = folders.marked(scene, "ak_hide"), folders.marked(scene, "ak_solo"), precomp.inside(scene)
+    from . import dossier, dossiers_lus
+    hid, lone, dans = dossiers_lus.marked(scene, "ak_hide"), dossiers_lus.marked(scene, "ak_solo"), dossier.inside(scene)
     lone |= {o for o in scene.objects if o and o.ak_solo}
     inn = set(dans.all_objects) if dans else None
     return lambda o: o.ak_visible and o not in hid and (not lone or o in lone) and (inn is None or o in inn)
@@ -94,7 +94,7 @@ def steady(o, scene, a, b):
         return None
     if "ak_remap" not in o:
         return round(o["ak_start"])
-    from .remap import now
+    from .temps_video import now
     fps = scene.render.fps / scene.render.fps_base
     D = [f - now(o, scene, f) * fps for f in {a, (a + b) // 2, b}]
     return round(D[0]) if max(D) - min(D) < .51 else None
@@ -102,20 +102,20 @@ def steady(o, scene, a, b):
 
 def hushed(scene, objs):
     """Un son de ces calques se tait-il à cause d'un temps modifié ?"""
-    from . import precomp, temps_lecture
-    where = precomp.homes(scene)
+    from . import dossier, temps_lecture
+    where = dossier.homes(scene)
     return any(o.get("ak_son") and (steady(o, scene, *T().span_of(o, scene)) is None or temps_lecture.slide(o, scene, where.get(o, [])) is None) for o in objs)
 
 
 def settle(scene):
     """Met chaque bande d'accord avec son calque"""
-    from . import precomp, temps_lecture
+    from . import dossier, temps_lecture
     L, se = [o for o in scene.objects if o and o.get("ak_son")], scene.sequence_editor
     old = {x.name: x for x in se.strips_all if x.name.startswith("ak_") and x.type == "SOUND"} if se else {}
     if not L and not old:
         return False
     t, se, done, heard = T(), se or scene.sequence_editor_create(), set(), _heard(scene)
-    where = precomp.homes(scene)
+    where = dossier.homes(scene)
     for o in L:
         if o.get("ak_sid") in done or not o.get("ak_sid"):                # un calque copié veut sa propre bande
             o["ak_sid"] = "ak_" + uuid.uuid4().hex[:12]

@@ -5,9 +5,10 @@ import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from . import anchor_vue, fx_cadre, fx_points, motion_path, rulers
+from .cadres import box
 from .gfx import Pen
+from .reperes import T, in_comp
 from .style import rgb
-from .units import T, box, in_comp
 
 PARTS = [(-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (1, 0), (0, 1), (-1, 0)]      # coins, puis milieux des côtés
 _handle = None

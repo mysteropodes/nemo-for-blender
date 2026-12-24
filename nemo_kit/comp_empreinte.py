@@ -3,15 +3,16 @@ import hashlib
 import re
 import bpy
 from mathutils import Matrix
-from . import precomp, precomp_opacite, temps_lecture
-from .comp_lien import COMP, CROP, FRAME, KNOWN, LINKS, OF, PLAN, TITLE
-from .units import T
+from . import dossier, dossier_effets, temps_lecture
+from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, OF, PLAN, TITLE
+from .reperes import T
+from .film_marques import SHEET
 
 
 # ---------------------------------------------------------------- l'empreinte d'un calque
 PROPS = ("ak_duree", "ak_entree", "ak_sortie", "ak_teinte", "ak_teinte_choisie", "ak_visible", "ak_scale_free", "ak_flou", "ak_shy", "ak_guide", "ak_orient", "ak_masse")
-OWN = {"ak_trans", precomp_opacite.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", precomp_opacite.BACK, precomp_opacite.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele",
-       PLAN, KNOWN, FRAME, CROP, TITLE, *LINKS}                       # ce qui appartient à chaque reflet, ou que le kit recalcule
+OWN = {"ak_trans", dossier_effets.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", dossier.BACK, dossier.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele",
+       PLAN, KNOWN, FRAME, CROP, TITLE, SHEET, *LINKS}                       # ce qui appartient à chaque reflet, ou que le kit recalcule
 _fields = {}
 
 
@@ -71,7 +72,7 @@ def _drivers(x):
     out = []
     for d in x.animation_data.drivers if getattr(x, "animation_data", None) else ():
         p = d.data_path
-        if temps_lecture.ghost(d) or p in ('["ak_trans"]', f'["{precomp_opacite.BACK_BLOC}"]', f'["{temps_lecture.NOW}"]', f'["{temps_lecture.CASE}"]') or p.startswith('["fx') and _received(p[2:-2]):
+        if temps_lecture.ghost(d) or p in ('["ak_trans"]', f'["{dossier_effets.BACK_BLOC}"]', f'["{temps_lecture.NOW}"]', f'["{temps_lecture.CASE}"]') or p.startswith('["fx') and _received(p[2:-2]):
             continue
         V = [(v.name, [(_plain(t.id), t.data_path) for t in v.targets]) for v in d.driver.variables if not (v.name == "frame" and v.targets[0].data_path.startswith('["ak_'))]
         out.append((p, d.array_index, d.driver.expression, V))
@@ -148,7 +149,7 @@ def sign(o, here=False, bones=False):
         else:                                           # une dimension sur deux peut avoir des clés
             on = {c.array_index for c in [*T().curves_of(o), *o.animation_data.drivers] if c.data_path == p}
             out.append([_plain(v) for i, v in enumerate(getattr(o, p)) if i not in on])
-    out += [o.rotation_mode, "" if bones else _plain(o.delta_location)[:2], "" if o.parent is None or precomp.is_ctl(o.parent) else (o.parent.name, o.parent_bone)]
+    out += [o.rotation_mode, "" if bones else _plain(o.delta_location)[:2], "" if o.parent is None or dossier.is_ctl(o.parent) else (o.parent.name, o.parent_bone)]
     m = (_base(o).inverted_safe() if here else Matrix()) @ o.matrix_parent_inverse if o.parent else Matrix()
     out.append([round(v, 4) + 0.0 for r in m for v in r])
     out += [_plain(getattr(o, p)) for p in PROPS if p not in live]

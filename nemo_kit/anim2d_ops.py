@@ -1,9 +1,10 @@
 """Mode dessin : passer d'un mode à l'autre, et ce que font les touches F5, F6, F7…"""
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
-from . import paint, units
-from .anim2d import after, blank, copy_key, cut_in, drawn, drop, holder, keys, pack, remap, shift, sync, targets, touch, unpack, zoom_cells
-from .units import T, in_comp
+from . import paint, reperes
+from .anim2d import after, blank, copy_key, drawn, drop, holder, keys, pack, remap, shift, sync, targets, touch, unpack, view, zoom_cells
+from .reperes import T, in_comp
+from .tween import cut_in
 
 clip = []                                              # copie : [(décalage, [dessin de chaque sous-calque])]
 clip_len = 0
@@ -18,7 +19,7 @@ class AK_OT_mode2d(bpy.types.Operator):
     def execute(self, context):
         s, ts = context.scene, context.scene.tool_settings
         if not in_comp(s):
-            w = units.space()
+            w = reperes.space()
             if w:
                 context.window.workspace = w
             c = next((q for q in bpy.data.scenes if in_comp(q)), None)
@@ -29,9 +30,9 @@ class AK_OT_mode2d(bpy.types.Operator):
         if s.ak_2d == self.on:
             return {"FINISHED"}
         from .tools import leave
-        from . import cells
+        from . import cases
         leave(self, context)
-        cells.span = None
+        cases.span = None
         if self.on:
             s["ak_avant_2d"] = [ts.use_keyframe_insert_auto, s.ak_frames]
             ts.use_keyframe_insert_auto = s.ak_frames = True
@@ -42,7 +43,7 @@ class AK_OT_mode2d(bpy.types.Operator):
         zoom_cells(context, 20 if self.on else 0)
         bpy.ops.nemo_kit.tool(tool="SELECT") if context.area and context.area.type == "VIEW_3D" else None
         sync()
-        for a in units.partout(context):
+        for a in reperes.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
 
@@ -83,7 +84,7 @@ class AK_OT_frames(bpy.types.Operator):
             s.ak_onion = not s.ak_onion
             return {"FINISHED"}
         if do == "PLAY":
-            return bpy.ops.screen.animation_play()
+            return bpy.ops.nemo_kit.apercu_joue()
         if do in ("BACK", "FORWARD"):
             s.frame_set(max(s.frame_start, s.frame_current + (1 if do == "FORWARD" else -1)))
             return {"FINISHED"}
@@ -108,20 +109,20 @@ class AK_OT_frames(bpy.types.Operator):
                 return {"PASS_THROUGH"}
             self.report({"INFO"}, "Choisir un calque de dessin, ou en créer un avec « Nouveau dessin »")
             return {"CANCELLED"}
-        from . import cells
+        from . import cases
         if do == "ERASE":                               # Suppr : les cases choisies ; sans elles, la touche garde son rôle
-            if cells.span is None:
+            if cases.span is None:
                 return {"PASS_THROUGH"}
             do = "CLEAR"
-        a, b = cells.range_of(context)
+        a, b = cases.range_of(context)
         done = getattr(self, do.lower())(context, os, a, b)
         s.frame_set(s.frame_current)
-        for q in units.partout(context):
+        for q in reperes.partout(context):
             q.tag_redraw()
         return done or {"FINISHED"}
 
     def brush(self, context):
-        vue = units.voisine(context, "VIEW_3D")
+        vue = reperes.voisine(context, "VIEW_3D")
         if vue is None:
             return {"CANCELLED"}
         with context.temp_override(**vue):
@@ -281,7 +282,7 @@ class AK_OT_frames(bpy.types.Operator):
             cells_reset()
 
     def tween(self, context, os, a, b):
-        from . import tween
+        from . import tween, tween_lu
         done, near = [], 0
         for o in os:
             ks = keys(o)
@@ -294,11 +295,11 @@ class AK_OT_frames(bpy.types.Operator):
                 continue
             some = [(k, e)] if b <= a else [(x, y) for x, y in zip(real, real[1:]) if x <= b and y > a and y - x > 1 and "EMPTY" not in (ks[x], ks[y])]
             for x, y in some:                           # plusieurs d'un coup : ils s'enchaînent, sauf ceux déjà réglés
-                q = tween.read(o, x)
+                q = tween_lu.read(o, x)
                 if not q["step"] and len(some) > 1:
                     q.update(curve=tween.FLOW, pts=None)
-                tween.write(o, x, {**q, "step": self.n or max(1, q["step"]), "live": True, "sig": 0})
-            done += [tween.compute(o, x, y, tween.read(o, x)) for x, y in some]
+                tween_lu.write(o, x, {**q, "step": self.n or max(1, q["step"]), "live": True, "sig": 0})
+            done += [tween.compute(o, x, y, tween_lu.read(o, x)) for x, y in some]
         if not done:
             self.report({"INFO"}, "Les deux dessins se suivent : insérer des images avec F5 d'abord" if near else "Se placer entre deux dessins pour calculer les intermédiaires")
             return {"CANCELLED"}
@@ -308,19 +309,19 @@ class AK_OT_frames(bpy.types.Operator):
             self.report({"INFO"}, f"{alone} trait{'s' * (alone > 1)} sans pendant : tracé{'s' * (alone > 1)} au fil du mouvement. Bouton Intervalles › Paires de traits pour choisir")
 
     def untween(self, context, os, a, b):
-        from . import tween
+        from . import tween_lu
         for o in os:
             ks = keys(o)
             real = [k for k, v in ks.items() if v != "TWEEN"]
             k, e = holder(real, a), after(real, a)
             if k is not None:
-                tween.write(o, k, {**tween.read(o, k), "step": 0, "sig": 0})
+                tween_lu.write(o, k, {**tween_lu.read(o, k), "step": 0, "sig": 0})
             drop(o, [q for q, v in ks.items() if v == "TWEEN" and (k is None or q > k) and (e is None or q < e)])
 
 
 def cells_reset():
-    from . import cells
-    cells.span = None
+    from . import cases
+    cases.span = None
 
 
 class AK_OT_flip(bpy.types.Operator):

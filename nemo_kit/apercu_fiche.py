@@ -5,6 +5,7 @@ import os
 import bpy
 import numpy as np
 from . import fusion_ordre, tl_vue
+from .paint import MOD as ENCRE
 from .units import T
 
 # ce que Blender ou le kit y écrit en passant, et qui ne dit rien de l'image : ce qui dépend de l'image affichée y rendrait l'empreinte changeante
@@ -16,7 +17,11 @@ SAUF = {
     "Scene": {"name", "frame_current", "frame_current_final", "frame_subframe", "frame_float", "frame_preview_start", "frame_preview_end", "use_preview_range", "frame_start", "frame_end", "frame_step", "tool_settings", "cursor", "sequence_editor", "objects", "sync_mode", "keying_sets", "keying_sets_all",
               "timeline_markers", "unit_settings", "sequencer_colorspace_settings", "safe_areas", "transform_orientation_slots", "show_keys_from_selected_only", "lock_frame_selection_to_range", "collection", "annotation_data", "grease_pencil", "active_clip", "audio_volume", "use_audio", "use_audio_scrub",
               "ak_timeline", "ak_defile", "ak_graph", "ak_graph_kind", "ak_graph_auto", "ak_graph_box", "ak_graph_norm", "ak_frames", "ak_timecode", "ak_tc_start", "ak_tc_drop", "ak_paths", "ak_flot", "ak_names", "ak_rendus", "ak_copies",
-              "ak_pot", "ak_suivi", "ak_shy_on", "ak_key_all", "ak_courbes2d", "ak_pris", "ak_grid"},
+              "ak_pot", "ak_suivi", "ak_shy_on", "ak_key_all", "ak_courbes2d", "ak_pris", "ak_grid",
+              "ak_2d", "ak_onion", "ak_onion_in", "ak_onion_out", "ak_onion_opacity", "ak_onion_by"},      # l'aperçu prend les dessins comme à la lecture, sans pelures
+    "GreasePencil": {"onion_mode", "onion_factor", "onion_keyframe_type", "ghost_before_range", "ghost_after_range", "use_ghost_custom_colors", "use_ghosts_always", "use_onion_fade", "use_onion_loop", "before_color", "after_color", "use_autolock_layers"},
+    "GreasePencilTreeNode": {"select", "next_node", "prev_node", "channel_color", "use_onion_skinning", "lock", "show_expanded"},
+    "GreasePencilLayer": {"select", "next_node", "prev_node", "channel_color", "use_onion_skinning", "lock", "lock_frame"},
     "RenderSettings": {"ffmpeg", "image_settings", "bake", "filepath", "stamp_note_text", "metadata_input", "threads", "use_file_extension", "use_overwrite", "use_placeholder"},
     "ViewLayer": {"objects", "depsgraph", "freestyle_settings"},
     "LayerCollection": {"collection"},
@@ -33,12 +38,12 @@ SAUF = {
     "TextCurve": {"edit_format"},
     "ID": {"name"},
 }
-SOUS = {tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
+SOUS = {"ak_courbes", tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
 LOURDS = {"Mesh": {"vertices", "edges", "loops", "polygons", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "attributes", "color_attributes", "uv_layers", "vertex_colors", "uv_layer_clone", "uv_layer_stencil", "vertex_layers_float"},
-          "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
+          "GreasePencilLayer": {"frames"}, "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
 TEMPS = {"SIMULATION_INPUT", "SCENE_TIME", "INPUT_SCENE_TIME", "TIME", "MOVIECLIP"}       # nœuds qui lisent l'heure
 HISTOIRE = {"CLOTH", "FLUID", "SOFT_BODY", "PARTICLE_SYSTEM", "DYNAMIC_PAINT", "COLLISION", "EXPLODE", "PARTICLE_INSTANCE"}      # leur image dépend des précédentes : on ne la calcule pas dans le désordre
-HEURE = {"OCEAN", "BUILD", "WAVE", "MESH_CACHE", "MESH_SEQUENCE_CACHE"}
+HEURE = {"OCEAN", "BUILD", "WAVE", "MESH_CACHE", "MESH_SEQUENCE_CACHE", "GREASE_PENCIL_TIME", "GREASE_PENCIL_BUILD", "GREASE_PENCIL_NOISE", "GREASE_PENCIL_DASH"}
 CHAMPS = {"FLOAT": ("value", 1, "f"), "INT": ("value", 1, "i"), "INT8": ("value", 1, "i"), "BOOLEAN": ("value", 1, "?"), "FLOAT_VECTOR": ("vector", 3, "f"), "FLOAT2": ("vector", 2, "f"), "INT16_2D": ("value", 2, "i"), "INT32_2D": ("value", 2, "i"),
           "INT32_3D": ("value", 3, "i"), "FLOAT_COLOR": ("color", 4, "f"), "BYTE_COLOR": ("color", 4, "f"), "QUATERNION": ("value", 4, "f"), "FLOAT4X4": ("value", 16, "f")}
 _props = {}                                             # sorte de chose → ses réglages à lire
@@ -99,6 +104,8 @@ def _masse(L, champ, n, sorte):
 def _attributs(L):
     out = []
     for a in L:
+        if a.name.startswith(".selection"):             # les traits choisis ne changent pas l'image
+            continue
         c = CHAMPS.get(a.data_type)
         out.append((a.name, a.domain, a.data_type, _masse(a.data, *c) if c and len(a.data) else len(a.data)))
     return out
@@ -109,7 +116,7 @@ class _Lecture:
 
     def __init__(self, x):
         self.x, self.mots, self.refs, self.vus, self.temps, self.histoire, self.greffes = x, [], set(), set(), False, False, set()
-        self.vifs, self.courbes = set(), []
+        self.vifs, self.courbes, self.cases = set(), [], []
 
     # ------------------------------------------------ ce qui bouge
     def anime(self, x):
@@ -293,12 +300,10 @@ class _Lecture:
         self.mots.append(out)
 
     def dessins(self, g):
+        """Une image ne montre qu'un dessin par sous-calque : en retoucher un ne refait que les siennes"""
         for c in g.layers:
             self.lit(c, 6)
-            F = list(c.frames)
-            self.temps |= len(F) > 1
-            self.mots.append([(f.frame_number, f.keyframe_type, _attributs(f.drawing.attributes) if f.drawing else 0) for f in F])
-        self.temps |= bool(len(g.layers))               # un dessin n'existe qu'à partir de sa première case
+            self.cases.append(sorted((f.frame_number, bref(_attributs(f.drawing.attributes)) if f.drawing else b"") for f in c.frames))
 
 
 def _simple(x):
@@ -381,10 +386,21 @@ def _contenu(x):
     return _relus["n"], bref(a.tobytes())
 
 
+def _montres(F, a, b):
+    """L'empreinte du dessin que ce sous-calque montre à chaque image, en deux nombres ; zéro : rien"""
+    v = np.zeros((b - a + 1, 2), np.uint32)
+    for n, (f, h) in enumerate(F):
+        if h:
+            v[max(0, f - a):max(0, (F[n + 1][0] if n + 1 < len(F) else b + 1) - a)] = np.frombuffer(h[:8], np.uint32)
+    return v
+
+
 def fiche(x, a, b, mots=False):
     """La fiche de x, ses courbes suivies de l'image a à l'image b. mots : garde aussi tout ce qui a été lu, pour les essais"""
     L = _Lecture(x)
     L.anime(x)
+    if getattr(x, "type", "") == "GREASEPENCIL" and x.modifiers.get(ENCRE):     # montré ou non pendant qu'on dessine ; à la lecture, toujours
+        L.vifs.add((x.modifiers[ENCRE].as_pointer(), "show_viewport"))
     if x.bl_rna.identifier == "Action":                 # lue par une bande de montage d'animation
         for fc in T().curves_of(x) if hasattr(x, "fcurves") else ():
             L.mots.append(entier(fc))
@@ -395,8 +411,9 @@ def fiche(x, a, b, mots=False):
         L.mots.append(_contenu(x))
     f = Fiche()
     C = [(fc.data_path, fc.array_index, *suit(fc, a, b)) for fc in L.courbes]
-    f.fixe, f.entier = bref(L.mots, [c[:2] for c in C]), bref([c[2] for c in C])
-    f.table = np.stack([c[3] for c in C], 1) if C else None
+    f.fixe, f.entier = bref(L.mots, [c[:2] for c in C]), bref([c[2] for c in C], L.cases)
+    T_ = [*(c[3].view(np.uint32)[:, None] for c in C), *(_montres(F, a, b) for F in L.cases)]
+    f.table = np.concatenate(T_, 1) if T_ else None
     f.refs = {r for r in L.refs if r is not None and r != x and not (r.name.startswith(fusion_ordre.NAME))}
     f.temps, f.histoire, f.greffes, f.mots = L.temps, L.histoire, L.greffes, L.mots if mots else None
     return f

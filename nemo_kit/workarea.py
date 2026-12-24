@@ -1,8 +1,8 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import exprs, folders, folders_ops, precomp, precomp_opacite, remap, sound
-from .units import T, in_comp
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, precomp, remap, sound
+from .reperes import T, in_comp
 
 
 def lanes(o):
@@ -21,10 +21,10 @@ def slide(fcs, d):
 def again(s):
     """Les expressions sont écrites image par image : on les refait"""
     for o in s.objects:
-        if exprs.KEY in o:
-            for p, r in exprs.recs(o).items():
+        if expr_notes.KEY in o:
+            for p, r in expr_notes.recs(o).items():
                 if r.get("on"):
-                    exprs.put(o, p, r["t"])
+                    expr_commandes.put(o, p, r["t"])
 
 
 def trim(context):
@@ -35,7 +35,7 @@ def trim(context):
     if (a, b) == (s.frame_start, s.frame_end):
         return False
     if d:
-        L = [o for o in s.objects if o and precomp_opacite.LOW not in o]
+        L = [o for o in s.objects if o and dossier.LOW not in o]
         seen, F = set(), []
         for fc in [fc for o in L for fc in lanes(o)] + list(t.curves_of(s)):
             if fc.as_pointer() not in seen:
@@ -60,7 +60,7 @@ def move(o, d):
     """Un calque ou un dossier avance avec tout ce qu'il porte"""
     s = bpy.context.scene
     T().move_span(o, d, True)
-    for x in precomp.spread([o], s) if precomp.is_ctl(o) else [o]:
+    for x in precomp.spread([o], s) if dossier.is_ctl(o) else [o]:
         for fc in T().curves_of(getattr(x.data, "shape_keys", None)):
             slide([fc], d)
 
@@ -69,16 +69,16 @@ def twin(context, o):
     from .commands import copy_whole
     T().pick(context, [o])
     x = copy_whole(context)[0]
-    return precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x
+    return dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x
 
 
 def targets(context):
     """Les calques choisis ; sans choix, tous. Un dossier se traite d'un bloc"""
     t, s = T(), context.scene
-    nodes = folders.tree(s)
-    up = folders.parents(nodes)
-    L = precomp.items([o for o in t.picked_layers(context) if precomp_opacite.LOW not in o], s) or [n[1] for n in nodes]
-    L = [precomp.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in L if not any(a in L for a in folders_ops._ups(x, up))]
+    nodes = dossiers_lus.tree(s)
+    up = dossiers_lus.parents(nodes)
+    L = dossier.items([o for o in t.picked_layers(context) if dossier.LOW not in o], s) or [n[1] for n in nodes]
+    L = [dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in L if not any(a in L for a in folders_ops._ups(x, up))]
     here = set(t.layers(context))
     return [o for o in L if o and not o.hide_select and o in here]
 
@@ -125,7 +125,7 @@ def cut(context, close):
             if close:
                 move(o, -n)
     for o in gone:
-        c = precomp.folder(o, s)
+        c = dossier.folder(o, s)
         precomp.wipe(s, c) if c else bpy.data.objects.remove(o, do_unlink=True)
     folders.settle(s)
     precomp.settle(s)

@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import fx, tl_data
+from bl_ext.user_default.nemo_kit import fx, fx_pile, tl_data
 o = lambda: O("Rectangle"); FX, GR = skin.FX_ROW, skin.GR_ROW
 def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
 def lignes(nom="Rectangle"):
@@ -13,7 +13,7 @@ def cree():
     with vue():
         bpy.ops.nemo_kit.add_layer(kind="TEXT"); bpy.ops.nemo_kit.add_layer(kind="RECT")
         for k in ("shadow", "tint", "blur"): bpy.ops.nemo_kit.fx_add(kind=k)
-    T.show(o(), ()); C["p"] = [p for p in fx.paths(o())]
+    T.show(o(), ()); C["p"] = [p for p in fx_pile.paths(o())]
 C = {}
 def tout(): x0, y = ligne("Rectangle"); clic(x0 + T.px(tl_places.TWIRL), y)
 de = lambda i: [p for p in C["p"] if p.startswith(f'["fx{i}_')]

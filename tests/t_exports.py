@@ -5,7 +5,7 @@ _ok = ok
 def ok(n, c, i=""):                                     # 5.2 sans fenêtre : un seul son par lancement, Blender refuse les suivants (voir t_son_ecran)
     if bpy.app.version < (5, 3, 0) and any(k in n for k in ("son MP3", "son AAC", "la file suit")): print("SAUTE", n)
     else: _ok(n, c, i)
-from bl_ext.user_default.nemo_kit import export, exprs, fx, renders, sound
+from bl_ext.user_default.nemo_kit import export, exprs, expr_commandes, fx, renders, sound
 C, A = bpy.context, bpy.ops.nemo_kit; M = os.environ["S"] + "/snd/"; D = os.path.join(OUT, "exports"); shutil.rmtree(D, ignore_errors=True); os.makedirs(D)
 FF = shutil.which("ffprobe") or "/opt/homebrew/bin/ffprobe"; FM = FF.replace("ffprobe", "ffmpeg")
 def lire(p):
@@ -45,7 +45,7 @@ def tailles():
         sortir("t" + k, "MP4", size=k, **({"width": w} if w else {})); v, _a, _f = lire(f"{D}/t{k}.mp4"); ok("taille " + k, (v["width"], v["height"]) == t, (v["width"], v["height"]))
     ok("la compo garde sa taille", (sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage) == (320, 180, 100) and "ak_taille" not in sc)
 def fidele():
-    exprs.put(o, "location", "[thisComp.width / 4, thisComp.height / 2]"); A.add_layer(kind="ADJUST"); q = C.object; fx.add(C, q, "blur"); i = fx.stack(q)[-1][0]; q[fx.prop(i, "rayon")] = 20.0; fx.rebuild(q); C.view_layer.update()
+    expr_commandes.put(o, "location", "[thisComp.width / 4, thisComp.height / 2]"); A.add_layer(kind="ADJUST"); q = C.object; fx.add(C, q, "blur"); i = fx.stack(q)[-1][0]; q[fx.prop(i, "rayon")] = 20.0; fx.rebuild(q); C.view_layer.update()
     n = sum(len(t.nodes) for t in export._trees(sc.compositing_node_group, set())); sortir("grand", "PNG", size="100"); sortir("petit", "PNG", size="50"); G = lambda p: (lambda i: (list(i.pixels), i.size[0]))(bpy.data.images.load(p, check_existing=False)); (a, w), (b, z) = G(D + "/grand_0005.png"), G(D + "/petit_0005.png")
     L = [abs(sum(a[((2 * y + d) * w + 2 * x + e) * 4 + 3] for d in (0, 1) for e in (0, 1)) / 4 - b[(y * z + x) * 4 + 3]) for x in range(2, 158, 3) for y in range(2, 88, 3)]; ok("a 50 % : meme image, flou et expression compris", max(L) < .06 and max(b[3::4]) > .3, (round(max(L), 3), round(max(b[3::4]), 2))); ok("les noeuds de la compo reviennent", sum(len(t.nodes) for t in export._trees(sc.compositing_node_group, set())) == n)
     exprs.remove(o, "location"); bpy.data.objects.remove(q)

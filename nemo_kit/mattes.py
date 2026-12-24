@@ -4,10 +4,12 @@ vraiment la surface du calque, le long de leur contour : le bord reste net à to
 import json
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import precomp, precomp_opacite
-from .blending import image_node
-from .mattes_image import MODE, OP, can, gradient, groups, is_soft, live, loops, sources, target, users
-from .units import T
+from . import dossier
+from .caches import groups, live, target
+from .fx_noeuds import image_node
+from .mattes_image import MODE, OP, can, gradient, is_soft, loops, sources, users
+from .reperes import T, scenes
+from .film_marques import FILM
 
 
 # ---------------------------------------------------------------- tenir à jour
@@ -27,14 +29,14 @@ def settle(scene):
     from .fx import rebuild
     done = False
     for o in scene.objects:
-        if o is None or precomp_opacite.LOW in o or not (len(o.ak_mattes) or "ak_mats" in o or o.get("ak_fxs")):
+        if o is None or dossier.LOW in o or not (len(o.ak_mattes) or "ak_mats" in o or o.get("ak_fxs")):
             continue
         for i in reversed(range(len(o.ak_mattes))):
             q = o.ak_mattes[i]
             x = target(q)
             if x is None or isinstance(x, bpy.types.Object) and not x.users_scene:
                 o.ak_mattes.remove(i)
-        if precomp.is_ctl(o):                           # c'est chacun de ses calques qui est découpé
+        if dossier.is_ctl(o):                           # c'est chacun de ses calques qui est découpé
             continue
         s = sign(o) if live(o) else ""
         if o.get("ak_mats", "") != s:
@@ -57,8 +59,10 @@ def hide(x, on=True):
 
 def give(context, o, x, mode="ALPHA", invert=False, op="INTER"):
     """Ajoute x aux caches de o → un message si ce n'est pas possible"""
-    if isinstance(x, bpy.types.Object) and precomp.is_ctl(x):
-        x = precomp.folder(x)
+    if isinstance(x, bpy.types.Object) and dossier.is_ctl(x):
+        x = dossier.folder(x)
+    if isinstance(x, bpy.types.Collection) and any(FILM in k for k in (dossier.ctl(c) for c in (x, *x.children_recursive)) if k):
+        return "Une compo montrée par sa caméra ne peut pas servir de cache"
     if not can(o):
         return "Ce type de calque ne peut pas recevoir de cache"
     if x == o or isinstance(x, bpy.types.Collection) and o in set(x.all_objects):
@@ -128,8 +132,8 @@ class AK_OT_track_matte(bpy.types.Operator):
         if self.do in ("SET", "SWAP", "ADD", "ABOVE"):
             x = (bpy.data.collections if self.folder else bpy.data.objects).get(self.name)
             if self.do == "ABOVE":
-                from . import folders                   # le voisin du dessus, au même niveau : calque ou dossier
-                Q = [precomp.folder(o, scene) or o for o in L]
+                from . import dossiers_lus                   # le voisin du dessus, au même niveau : calque ou dossier
+                Q = [dossier.folder(o, scene) or o for o in L]
 
                 def above(ns):
                     seq = [n[1] for n in ns if n[0] == "COLL" or can(n[1])]
@@ -137,7 +141,7 @@ class AK_OT_track_matte(bpy.types.Operator):
                     if hit:
                         return seq[min(hit) - 1] if min(hit) else None
                     return next((y for n in ns if n[0] == "COLL" for y in [above(n[2])] if y), None)
-                x = above(folders.tree(scene))
+                x = above(dossiers_lus.tree(scene))
             if x is None:
                 self.report({"WARNING"}, "Pas de calque au-dessus" if self.do == "ABOVE" else "Calque introuvable")
                 return {"CANCELLED"}
@@ -192,7 +196,7 @@ def free(o, i=None):
         o.ak_mattes.clear()
     else:
         o.ak_mattes.remove(i)
-    for s in o.users_scene:
+    for s in scenes(o):
         for x in gone:
             if x and not users(s, x):
                 hide(x, False)
@@ -201,7 +205,7 @@ def free(o, i=None):
 # ---------------------------------------------------------------- menus
 def choices(scene, o):
     """Calques et dossiers qui peuvent servir de cache à o, dans l'ordre de la liste : [(retrait, calque ou dossier)]"""
-    from . import folders
+    from . import dossiers_lus
     out = []
 
     def walk(ns, d):
@@ -213,7 +217,7 @@ def choices(scene, o):
                 walk(n[2], d + 1)
             elif can(x) and x != o and not loops(o, x):
                 out.append((d, x))
-    walk(folders.tree(scene), 0)
+    walk(dossiers_lus.tree(scene), 0)
     return out[:80]
 
 

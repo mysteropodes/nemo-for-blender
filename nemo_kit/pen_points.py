@@ -1,7 +1,9 @@
 """Lire et écrire les points d'un tracé, en ajouter un"""
+import json
 import bpy
 from mathutils import Vector
-from .layers import add_layer, flat_material
+from .aplats import flat_material
+from .empile import add_layer
 
 
 # ---------------------------------------------------------------- lire et écrire un tracé
@@ -73,3 +75,10 @@ def shown(o):
                 M = o.matrix_world.inverted() @ m.object.matrix_world @ m.matrix_inverse
                 p[:3] = [Vector((*(M @ v)[:2], 0)) for v in p[:3]]
     return P
+
+
+def poses(o):
+    try:
+        return json.loads(o.get("ak_poses", "{}"))
+    except (TypeError, ValueError):
+        return {}

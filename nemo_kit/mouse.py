@@ -1,10 +1,11 @@
-"""Clics et clic droit dans la timeline, avec les gestes d'After."""
+"""Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
-from bpy.props import EnumProperty, StringProperty
-from . import (clic_dossier, dims, drawings, ease_strip, expr_field, expr_saisie, folders, fx, fx_clip, graph, graph_edit, links, mattes_image, multiparent, panes, precomp, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes,
-               tl_colonnes, tl_keys, tl_places, tl_survol, tlinks, trace, units, valeurs_choisies)
+from bpy.props import EnumProperty, IntProperty, StringProperty
+from . import (canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx, fx_clip, fx_pile, graph, graph_edit, links, mattes_image, panes, parents_commandes, parents_lus,
+               precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
-from .units import T, in_comp, in_timeline
+from .reperes import T, comp_view, in_comp, in_timeline
+from . import clic_dossier, tl_colonnes, tl_survol, valeurs_choisies
 
 
 class AK_OT_tl_click(bpy.types.Operator):
@@ -33,8 +34,8 @@ class AK_OT_tl_click(bpy.types.Operator):
             return {"FINISHED"} if o is not None and o.hide_select else {"PASS_THROUGH"}
         if region.type != "CHANNELS":
             return {"PASS_THROUGH"}
-        from . import cells
-        cells.span = None
+        from . import cases
+        cases.span = None
         if row or sub and sub[1] == t.ROW_FOLDER:         # cliquer un calque ou un dossier oublie l'effet choisi
             fx_clip.clear()
         if row:
@@ -48,12 +49,12 @@ class AK_OT_tl_click(bpy.types.Operator):
         elif sub and sub[1] == skin.TR_ROW:
             t.unfold(sub[0])
         elif sub and sub[1] == skin.MP_ROW:             # plie ou déplie les influences
-            P, was = set(multiparent.paths(sub[0])), set(t.shown(sub[0]))
+            P, was = set(parents_lus.paths(sub[0])), set(t.shown(sub[0]))
             t.show(sub[0], was - P if was & P else was | P, keep=True)
         elif sub and sub[1].startswith(skin.GR_ROW):    # plie ou déplie un groupe, et avec Cmd (Ctrl) tout ce qu'il contient
             o, k = sub[0], sub[1][len(skin.GR_ROW):]
             on = k not in tl_data.plis(o)
-            tl_data.plie(o, [k] + ([f"FX{q[0]}" for q in fx.stack(o)] if k == "FX" and (event.oskey or event.ctrl) else []), on)
+            tl_data.plie(o, [k] + ([f"FX{q[0]}" for q in fx_pile.stack(o)] if k == "FX" and (event.oskey or event.ctrl) else []), on)
         elif sub and sub[1].startswith(skin.MT_ROW):
             self.matte(context, sub[0], int(sub[1][len(skin.MT_ROW):]), mx, skin.cols(region), (sub[2] + sub[3]) / 2, u)
         elif sub and sub[1].startswith(skin.FX_ROW):
@@ -129,7 +130,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         mx, my, region = event.mouse_region_x, event.mouse_region_y, context.region
         if abs(mx - x0[0]) < t.px(5) and abs(my - x0[1]) < t.px(9):          # simple clic sur la spirale : la liste
             if what == "PARENT":
-                if multiparent.on(o):
+                if parents_lus.on(o):
                     self.pick(context, o, t)
                     bpy.ops.wm.call_menu(name="AK_MT_parents")
                 else:
@@ -148,9 +149,9 @@ class AK_OT_tl_click(bpy.types.Operator):
             return {"CANCELLED"}
         if what == "PARENT":
             bone = sub[1][len(t.ROW_BONE):] if sub and sub[1].startswith(t.ROW_BONE) else (tl_data.bone_of(sub[1]) or ("",))[0] if sub else ""
-            multiparent.drop(context, o, x, bone, event.shift, event.alt)
+            parents_commandes.drop(context, o, x, bone, event.shift, event.alt)
             return {"FINISHED"}
-        c = precomp.folder(x, context.scene)
+        c = dossier.folder(x, context.scene)
         bpy.ops.nemo_kit.track_matte(do="ADD" if i < 0 and len(o.ak_mattes) > 1 else "SWAP" if len(o.ak_mattes) else "SET", layer=o.name, name=(c or x).name, folder=bool(c), i=max(i, 0))
         return {"FINISHED"}
 
@@ -225,7 +226,7 @@ class AK_OT_tl_click(bpy.types.Operator):
             for q in (T().picked_layers(context) if o.select_get() else [o]):
                 q.ak_flou = on
         elif "fx" in c and abs(mx - c["fx"]) <= u(10):
-            if fx.stack(o):
+            if fx_pile.stack(o):
                 bpy.ops.nemo_kit.fx_edit(do="ALL")
                 return True
             on = any(m.show_viewport for m in o.modifiers)
@@ -241,7 +242,7 @@ class AK_OT_tl_click(bpy.types.Operator):
     def dossier(self, context, event, sub, mx, u, t):
         from . import columns
         c, w = sub[0], skin.cols(context.region)
-        y, k, q = (sub[2] + sub[3]) / 2, precomp.ctl(c), tl_colonnes.slot(w, mx)
+        y, k, q = (sub[2] + sub[3]) / 2, dossier.ctl(c), tl_colonnes.slot(w, mx)
         done = clic_dossier.left(context, event, c, mx, u)
         if done is not None:
             self.menu = done or self.menu
@@ -260,11 +261,11 @@ class AK_OT_tl_click(bpy.types.Operator):
         elif k and q == "MODE":
             folders.focus(context, c)
             self.menu = "AK_MT_mode"
-        elif k and "fx" in w and abs(mx - w["fx"]) <= u(10) and fx.stack(k):
+        elif k and "fx" in w and abs(mx - w["fx"]) <= u(10) and fx_pile.stack(k):
             folders.focus(context, c)
             bpy.ops.nemo_kit.fx_edit(do="ALL")
         elif event.value == "DOUBLE_CLICK":
-            precomp.enter(context, c)
+            dossier_ouvert.enter(context, c)
         else:
             bpy.ops.nemo_kit.row_drag("INVOKE_DEFAULT", shift=event.shift, cmd=event.ctrl or event.oskey)
         return True
@@ -272,7 +273,7 @@ class AK_OT_tl_click(bpy.types.Operator):
     def hush(self, context, x, event):
         """Le fantôme d'une ligne : ce calque ou ce dossier, et ceux qui sont choisis avec lui"""
         sc, on = context.scene, not x.ak_shy
-        L = precomp.items(T().picked_layers(context), sc)
+        L = dossier.items(T().picked_layers(context), sc)
         for q in L if x in L else [x]:
             q.ak_shy = on
         if not sc.ak_shy_on:                            # sinon les lignes s'en vont sous la souris
@@ -286,7 +287,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         self.obj, at = o.name, (c["parent"] + u(8), y)
         if mx < c["parent"] + u(17):
             self.whip, self.to = (o, "", None, at), ("PARENT", o, -1, at)
-        elif multiparent.on(o) or event.shift:
+        elif parents_lus.on(o) or event.shift:
             folders.focus(context, home) if home else self.pick(context, o, T())
             self.menu = "AK_MT_parents"
         else:
@@ -312,7 +313,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         if mx < u(tl_places.EYE + 10):
             bpy.ops.nemo_kit.fx_edit(do="TOGGLE", i=i)
         elif abs(mx - u(tl_places.WATCH - 12)) <= u(8):      # triangle : ses réglages ; avec Cmd (Ctrl), ceux de tous les effets du calque
-            tl_data.plie(o, [f"FX{q[0]}" for q in fx.stack(o)] if event.oskey or event.ctrl else [f"FX{i}"], f"FX{i}" not in tl_data.plis(o))
+            tl_data.plie(o, [f"FX{q[0]}" for q in fx_pile.stack(o)] if event.oskey or event.ctrl else [f"FX{i}"], f"FX{i}" not in tl_data.plis(o))
         else:
             fx_clip.pick_fx(o, i, event.shift or event.oskey or event.ctrl)
             panes.show_controls(context)
@@ -322,7 +323,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         near, sc = (lambda x, r=8: abs(mx - u(x)) <= u(r)), context.scene
         if o.hide_select:
             return True
-        if p == drawings.PATH:
+        if p == encres.PATH:
             return drawings.click(self, context, event, o, mx, u)
         frames, now = sorted(f for f, _s in t.key_marks(o, p, ci)), t.here(context, o, p)       # à l'heure du calque, dans une compo posée plus tard
         x = skin.cols(context.region)["whip"]
@@ -353,11 +354,11 @@ class AK_OT_tl_click(bpy.types.Operator):
         elif near(tl_places.WATCH - 13, 5) and expr_saisie.has(o, p):
             expr_field.twirl(o, p)
         elif near(tl_places.WATCH):
-            dims.stopwatch(o, p, ci) if ci is not None and dims.divided(o, p) else stopwatch(context, o, p)
-        elif p == "scale" and ci is None and near(tl_places.LINK) and units.ae(o, p):
+            dims_lues.stopwatch(o, p, ci) if ci is not None and dims_lues.divided(o, p) else stopwatch(context, o, p)
+        elif p == "scale" and ci is None and near(tl_places.LINK) and reperes.ae(o, p):
             o.ak_scale_free = not o.ak_scale_free
-        elif mx >= u(tl_places.VALUE - 4) and (fx.spec(o, p) or (0, 0, (0, 0, 0)))[2][2] == fx.C:
-            i, kind, q = fx.spec(o, p)
+        elif mx >= u(tl_places.VALUE - 4) and (fx_pile.spec(o, p) or (0, 0, (0, 0, 0)))[2][2] == fx.C:
+            i, kind, q = fx_pile.spec(o, p)
             self.pick(context, o, t)
             bpy.ops.nemo_kit.fx_color("INVOKE_DEFAULT", field=f"ak_c{i}_{[x[0] for x in fx.FX[kind][3]].index(q[0])}", label=q[1])
         elif u(tl_places.PROP - 2) <= mx < u(tl_places.LINK - 8):     # le nom de la propriété sélectionne toutes ses clés
@@ -460,13 +461,13 @@ class AK_OT_context_menu(bpy.types.Operator):
         rows, subs, _y, _h = t.rows(context, region)
         top = t.marker_band(region)[0]
         row, sub = t.row_at(rows, top, my), t.row_at(subs, top, my)
-        if sub and sub[1] == drawings.PATH and not sub[0].hide_select and my < top:
+        if sub and sub[1] == encres.PATH and not sub[0].hide_select and my < top:
             drawings.menu(context, event, sub)
             return {"FINISHED"}
         if region.type == "WINDOW" and t.key_at(context, event.mouse_region_x, my) is not None:
             return {"PASS_THROUGH"}
         if sub and sub[1] == t.ROW_FOLDER:
-            if not (precomp.ctl(sub[0]) and precomp.ctl(sub[0]).select_get()):
+            if not (dossier.ctl(sub[0]) and dossier.ctl(sub[0]).select_get()):
                 folders.focus(context, sub[0])
             context.window_manager.ak_matte_on = ""
             bpy.ops.wm.call_menu(name="AK_MT_folder")
@@ -488,11 +489,11 @@ class AK_OT_context_menu(bpy.types.Operator):
             bpy.ops.wm.call_menu(name="AK_MT_fx_row")
             return {"FINISHED"}
         if row and context.scene.ak_2d and region.type == "WINDOW" and row[1].type == "GREASEPENCIL" and not row[1].hide_select:
-            from . import anim2d, cells
+            from . import anim2d, cases, cells
             f = cells.AK_OT_cells.at(context, event)
-            if not (cells.span and row[1].name in cells.span[0] and cells.span[1] <= f <= cells.span[2]):
+            if not (cases.span and row[1].name in cases.span[0] and cases.span[1] <= f <= cases.span[2]):
                 anim2d.pick(context, row[1])
-                cells.span = (row[1].name,), f, f
+                cases.span = (row[1].name,), f, f
                 cells.AK_OT_cells.show(context, f)
             bpy.ops.wm.call_menu(name="AK_MT_cells")
             return {"FINISHED"}
@@ -518,8 +519,8 @@ class AK_OT_edit_text(bpy.types.Operator):
 
     def invoke(self, context, event):
         o = context.object
-        if in_comp(context.scene) and precomp.is_ctl(o) and o.select_get() and not self.leave:
-            precomp.enter(context, precomp.folder(o, context.scene))       # double-clic sur un dossier : l'ouvrir seul
+        if in_comp(context.scene) and dossier.is_ctl(o) and o.select_get() and not self.leave:
+            dossier_ouvert.enter(context, dossier.folder(o, context.scene))       # double-clic sur un dossier : l'ouvrir seul
             return {"FINISHED"}
         if in_comp(context.scene) and o and o.type == "CURVE" and o.get("ak_calque") and o.select_get() and not o.hide_select and not self.leave:
             return bpy.ops.nemo_kit.tool(tool="PEN")   # double-clic sur une forme : ses points

@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from types import SimpleNamespace as Sn
 from commun import *
-from bl_ext.user_default.nemo_kit import gfx, langue, parcours as P, parcours_etat as etat, parcours_lecons as L, parcours_lieux as at, units
+from bl_ext.user_default.nemo_kit import gfx, langue, parcours as P, parcours_etat as etat, parcours_lecons as L, parcours_lieux as at, reperes, units
 T = units.T()
 C = list(L.COURSES.values())
 ok("dix-sept leçons, six thèmes", len(C) == 17 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
@@ -50,9 +50,9 @@ at.home, at.timeline, at.need, at.strip = KEPT; s.ak_defile = 0
 import time, traceback
 B = bpy.data                                            # par attribut : l'essai en anglais traduit les chaînes
 data = lambda: {n: sorted(q.name for q in K) for n, K in enumerate((B.scenes, B.objects, B.curves, B.meshes, B.materials, B.actions, B.collections, B.worlds, B.cameras, B.grease_pencils, B.node_groups, B.images, B.workspaces))}
-from bl_ext.user_default.nemo_kit import anim2d, canvas, viewer
-etat.stretch = at.fit = anim2d.zoom_cells = canvas.fit = viewer.set_percent = lambda *_a, **_k: None         # jamais dessinées sans fenêtre, la timeline et la vue ne se déplacent pas : Blender y plante
-P.units = Sn(**{**vars(units), "gesture": lambda *_a: False})
+from bl_ext.user_default.nemo_kit import anim2d, anim2d_ops, canvas, viewer
+etat.stretch = at.fit = anim2d.zoom_cells = anim2d_ops.zoom_cells = canvas.fit = viewer.set_percent = lambda *_a, **_k: None         # jamais dessinées sans fenêtre, la timeline et la vue ne se déplacent pas : Blender y plante
+P.reperes = Sn(**{**vars(reperes), "gesture": lambda *_a: False})
 def leçon(c):
     r = P.Lesson(c, bpy.context.window_manager.windows[0]); P.now_on = r
     r.open(); r.make(); w = P.by(r.win); faults = []

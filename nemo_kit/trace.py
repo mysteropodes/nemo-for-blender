@@ -3,16 +3,10 @@ Chaque clé retient le numéro d'une pose ; entre deux clés, la forme passe d'u
 import json
 import bpy
 from . import autokey
-from .units import T
+from .pen_points import poses
+from .reperes import T
 
 PATH = '["ak_trace"]'
-
-
-def poses(o):
-    try:
-        return json.loads(o.get("ak_poses", "{}"))
-    except (TypeError, ValueError):
-        return {}
 
 
 def flat(o):

@@ -1,9 +1,9 @@
 """Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit."""
 import bpy
-from .comp_cadre import frames
-from .fx import prop
+from .comp_lu import frames
 from .fx_geo import border, join, px, soft
 from .fx_build import material
+from .fx_pile import prop
 from .net import Net
 
 NAME = "AK Dossier · "

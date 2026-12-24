@@ -5,9 +5,9 @@ import random
 import bpy
 from bpy.props import EnumProperty, IntProperty
 from . import fichiers
-from .units import T
+from .courbes import REST, STEP
+from .reperes import T
 
-REST, STEP = 1.70158, 1e-4
 COLORS = (("Ambre", "e8b64c"), ("Bleu", "4ea9ff"), ("Vert", "59d38a"), ("Rose", "ff6b8b"), ("Violet", "b98cff"), ("Blanc", "ffffff"))
 FILE, numbers = "cles.json", False                       # numéros affichés à la place des losanges, dans tous les projets
 _icons = None
@@ -39,16 +39,8 @@ def on_line(t, o, path, ci=None):
     return out
 
 
-def copied(context):
-    """Après une copie : la couleur part avec la clé dans le presse-papiers"""
-    from .drawings import mine
-    t = T()
-    for c, (_o, _fc, k) in zip(t.key_clipboard, [q for q in t.picked_keys_by_layer(context) if not mine(q[1])]):
-        c["ak_label"], c["ak_tan"] = get(k), None if k.amplitude < 512 else (k.amplitude, k.period)
-
-
 def pasted(context):
-    from . import traj
+    from . import traj_cles
     t, f0 = T(), context.scene.frame_current
     srcs, picked = {c["obj"] for c in t.key_clipboard}, t.picked_layers(context)
     for c in t.key_clipboard:
@@ -58,9 +50,9 @@ def pasted(context):
                 for k in fc.keyframe_points if fc.array_index == c["index"] else ():
                     if abs(k.co.x - f0 - c["dt"]) < 1e-3:
                         put(k, c.get("ak_label", 0))
-                        if c["path"] == "location" and (c.get("ak_tan") or traj.KEY in o):
-                            k.amplitude, k.period = c.get("ak_tan") or (traj.BASE, traj.BASE)
-                            o[traj.KEY] = o.get(traj.KEY) or [0.0]
+                        if c["path"] == "location" and (c.get("ak_tan") or traj_cles.KEY in o):
+                            k.amplitude, k.period = c.get("ak_tan") or (traj_cles.BASE, traj_cles.BASE)
+                            o[traj_cles.KEY] = o.get(traj_cles.KEY) or [0.0]
 
 
 class AK_OT_key_label(bpy.types.Operator):

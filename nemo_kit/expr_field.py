@@ -5,11 +5,11 @@ import time
 import traceback
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import comp_layer, expr, expr_saisie, exprs, fx, links, precomp, tl_appui, tl_defile, tl_rows, units
+from . import comp_layer, dossier, expr, expr_commandes, expr_notes, expr_saisie, expr_valeurs, fx_pile, liens_lus, reperes, tl_appui, tl_defile, tl_rows
 from .expr_dessin import ICONS, active
 from .expr_saisie import EX, Edit, Zone, _scroll, clip_set, close, fold, folds, has, height, is_open, line_h, path_in, source
 from .machine import CMD
-from .units import T
+from .reperes import T
 
 PASS = ("TIMER", "WHEEL", "TRACKPAD", "MOUSE", "NDOF", "WINDOW", "BUTTON", "PEN", "ERASER", "EVT", "ACTION", "INBETWEEN", "NONE", "MIDDLE")
 aim = ["", ""]                                         # calque et propriété visés par un menu
@@ -22,15 +22,15 @@ def below(_context, o, p):
 
 
 def switch(o, p):
-    if exprs.rec(o, p):
-        exprs.switch(o, p)
+    if expr_notes.rec(o, p):
+        expr_commandes.switch(o, p)
         return
     on = active(o, p)
-    for d in links.drivers(o, p):
+    for d in liens_lus.drivers(o, p):
         d.mute = on
     for fc in T().curves_for(o, p):
         for m in fc.modifiers:
-            if m.type in expr.MINE:
+            if m.type in expr_notes.MINE:
                 m.mute = on
         fc.update()
     o.update_tag()
@@ -57,7 +57,7 @@ def row_of(context, region, o, p):
 
 def can(o, p):
     from . import trace
-    return o is not None and p != trace.PATH and (p != exprs.TEXT or o.type == "FONT")
+    return o is not None and p != trace.PATH and (p != expr_notes.TEXT or o.type == "FONT")
 
 
 def edit(context, o, p, text=None):
@@ -67,9 +67,9 @@ def edit(context, o, p, text=None):
         return False
     close()
     t, fresh = T(), None
-    if p == units.OPA and "ak_opacite" not in o:
+    if p == reperes.OPA and "ak_opacite" not in o:
         t.prepare_opacity(o)
-    if p == exprs.TEXT and "ak_texte" not in o:
+    if p == expr_notes.TEXT and "ak_texte" not in o:
         o["ak_texte"] = 0.0
     if p not in t.shown(o):
         fresh = set(t.shown(o))
@@ -337,7 +337,7 @@ def reach(context, region, o, p, mx, my):
     if not t.foot(region)[1] < my < t.marker_band(region)[0]:
         return None
     row, sub = t.row_at(rows, y_top, my), t.row_at(subs, y_top, my)
-    q = row[1] if row else precomp.ctl(sub[0]) if sub and sub[1] == t.ROW_FOLDER else sub[0] if sub else None
+    q = row[1] if row else dossier.ctl(sub[0]) if sub and sub[1] == t.ROW_FOLDER else sub[0] if sub else None
     if q is None:
         return None
     lead = "" if q == o else f"thisComp.layer({json.dumps(q.name, ensure_ascii=False)})."
@@ -346,7 +346,7 @@ def reach(context, region, o, p, mx, my):
         return s, s
     path, ci = sub[1], sub[4]
     if path.startswith(skin.FX_ROW):
-        s = next((f"{lead}effect({json.dumps(fx.title(q, i, k), ensure_ascii=False)})" for i, k, _on in fx.stack(q) if skin.FX_ROW + str(i) == path), None)
+        s = next((f"{lead}effect({json.dumps(fx_pile.title(q, i, k), ensure_ascii=False)})" for i, k, _on in fx_pile.stack(q) if skin.FX_ROW + str(i) == path), None)
         return s and (s, s)
     path = path[len(EX):] if path.startswith(EX) else path
     if path.startswith("\x00") or (q, path) == (o, p):
@@ -354,7 +354,7 @@ def reach(context, region, o, p, mx, my):
     s = path_in(q, path)
     if not s:
         return None
-    S, D = exprs.shape(q, path) or [], exprs.shape(o, p) or []
+    S, D = expr_valeurs.shape(q, path) or [], expr_valeurs.shape(o, p) or []
     if len(S) > 1 and ci is None and not sub[1].startswith(EX):          # lâché sur le X d'une position : sa première valeur
         ci = next((i for i, _v, xa, xb in t.value_boxes(q, path, ci) if xa - t.px(3) <= mx <= xb + t.px(3)), None)
     s = lead + s
@@ -362,7 +362,7 @@ def reach(context, region, o, p, mx, my):
         s, S = f"{s}[{S.index(ci)}]", []
     if len(D) > 1 and not S:
         return s, f"temp = {s};\n[{', '.join(['temp'] * len(D))}]"
-    return s, s + "[0]" * (len(S) > 0 and not D and p != exprs.TEXT)
+    return s, s + "[0]" * (len(S) > 0 and not D and p != expr_notes.TEXT)
 
 
 class AK_OT_expr_whip(bpy.types.Operator):
@@ -455,7 +455,7 @@ def stopwatch(op, context, o, p):
     pick(context, o)
     context.window_manager.ak_expr_path = p
     if has(o, p):
-        links.remove(o, p)
+        liens_lus.remove(o, p)
         fold(o, p, False)
         op.report({"INFO"}, "Expression supprimée")
     elif not edit(context, o, p):
@@ -505,10 +505,10 @@ class AK_OT_expr_do(bpy.types.Operator):
             pick(context, o)
             if d == "BIG":
                 bpy.ops.nemo_kit.expr_editor("INVOKE_DEFAULT", path=p)
-            elif d == "FREEZE" and exprs.rec(o, p):
+            elif d == "FREEZE" and expr_notes.rec(o, p):
                 bpy.ops.nemo_kit.expr("EXEC_DEFAULT", do="FREEZE", path=p)
             elif d != "FREEZE":
-                switch(o, p) if d == "SWITCH" else links.remove(o, p)
+                switch(o, p) if d == "SWITCH" else liens_lus.remove(o, p)
                 comp_layer.fold()
                 bpy.ops.ed.undo_push(message="Expression")
         T().redraw()
@@ -522,7 +522,7 @@ class AK_MT_expr_field(bpy.types.Menu):
         l, o = self.layout, bpy.data.objects.get(aim[0])
         if o is None:
             return
-        r = exprs.rec(o, aim[1])
+        r = expr_notes.rec(o, aim[1])
         for d, name, i in (("CUT", "Couper", "NONE"), ("COPY", "Copier", "COPYDOWN"), ("PASTE", "Coller", "PASTEDOWN"), ("ALL", "Tout sélectionner", "NONE"), ("BIG", "Grand éditeur d'expression…", "WORDWRAP_ON"),
                            ("SWITCH", "Désactiver l'expression" if active(o, aim[1]) else "Activer l'expression", "NONE"), ("FREEZE", "Convertir l'expression en images clés", "NONE"), ("REMOVE", "Supprimer l'expression", "X")):
             c = l.column()

@@ -1,7 +1,7 @@
 """Renommer un calque, et le faire suivre dans les expressions qui le citent"""
 import re
 import bpy
-from . import exprs
+from . import expr_commandes, expr_notes
 
 
 def cite(text, names, call="layer"):
@@ -13,13 +13,13 @@ def follow(names, objs, call="layer"):
     """Les expressions de ces calques citent les nouveaux noms"""
     n = 0
     for o in objs:
-        for p, r in exprs.recs(o).items():
+        for p, r in expr_notes.recs(o).items():
             t = cite(r["t"], names, call)
             if t != r["t"]:
                 on = r.get("on", True)
-                exprs.put(o, p, t)
+                expr_commandes.put(o, p, t)
                 if not on:
-                    exprs.switch(o, p, False)
+                    expr_commandes.switch(o, p, False)
                 n += 1
     return n
 
@@ -35,5 +35,5 @@ def rename(pairs):
     C = {old[x]: x.name for x in old if isinstance(x, bpy.types.Scene)}
     for q in (L, C):
         if q:
-            follow(q, [o for o in bpy.data.objects if exprs.KEY in o], "layer" if q is L else "comp")
+            follow(q, [o for o in bpy.data.objects if expr_notes.KEY in o], "layer" if q is L else "comp")
     return sum(old[x] != x.name for x in old)

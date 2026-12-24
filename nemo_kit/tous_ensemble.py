@@ -68,6 +68,8 @@ def _write(o, name, v):
 
 def _put(name):
     def put(o, v):
+        if name in TEXTE and o.type != "FONT":          # un script peut écrire sur n'importe quel calque ; seul un texte a ce réglage
+            return
         now, L = getattr(_at(o, name), name), _mates(o, name)
         ids = (name, o.name, *(m.name for m in L))
         if _geste.get("ids") != ids or abs(_geste["last"] - now) > 1e-3 or time.monotonic() - _geste["t"] > 1:      # un nouveau réglage ; sinon le même continue, sans perdre les écarts en route

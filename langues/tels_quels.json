@@ -1,5 +1,6 @@
 [
 " !\"#$%&'()*+,-./0123456789:;<=>?@[\\]^_`{|}~’‘“”‚„–—•…†‡‰‹›⁄€™ﬁﬂƒ−ı¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷ÆæŒœØøßÐðÞþŁłˆ˜ˇ˘˚˙˛˝ ",
+" – image",
 "<image x=\"{0}\" y=\"{1}\" width=\"{2}\" height=\"{3}\" preserveAspectRatio=\"none\" xlink:href=\"data:image/png;base64,{4}\"/>",
 "<image x=\"{0}\" y=\"{1}\" width=\"{2}\" height=\"{3}\" preserveAspectRatio=\"none\" xlink:href=\"{4}\"/>",
 "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
@@ -298,6 +299,8 @@
 "Grease Pencil Draw Mode",
 "Grease Pencil Edit Mode",
 "GreasePencil",
+"GreasePencilLayer",
+"GreasePencilTreeNode",
 "Gribouillage",
 "Grid",
 "Grn ",
@@ -398,6 +401,7 @@
 "Lightning, Advanced Lightning, foudre, électricité, orage",
 "Line",
 "Line Spacing",
+"Linear Rec.709",
 "Linear Wipe",
 "Linear path",
 "Lmnc",
@@ -767,6 +771,7 @@
 "data:image/%s;base64,%s",
 "data:image/{0};base64,",
 "decode(octets) → [(code, texte, largeur, est-ce une espace ?)] ; draw(code, matrice) → tracés, 1 cadratin = 1",
+"développe",
 "idée",
 "image",
 "image.png",
@@ -780,6 +785,7 @@
 "sans-serif",
 "tout",
 "workspace, layout, espace de travail, ",
+"{0}repère {1}",
 "À mélanger à une commande qui range self.x, self.y et self.moved, et qui dit quoi faire : pull (la souris bouge), drop (lâchée), undo (Échap)",
 "Étiquette de couleur d'une collection → sa couleur dans le thème de Blender"
 ]

@@ -5,8 +5,8 @@ import bpy
 from . import canvas
 from .comp import frame
 from .gfx import Pen, text
+from .reperes import T, in_comp
 from .style import rgb as _rgb
-from .units import T, in_comp
 from .viewer import window
 
 W = 16                                                  # largeur des règles

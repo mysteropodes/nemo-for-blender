@@ -6,7 +6,7 @@ from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choos
                               yes, zoom)
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lieux import obj, shape, words
-from .units import T
+from .reperes import T
 
 
 # ================================================================ Timeline
@@ -190,7 +190,7 @@ def three(s):
 
 def group(opened=None, inside=False):
     """Un dossier avec deux calques, ouvert ou fermé"""
-    from . import folders, precomp
+    from . import dossier_ouvert, folders
     c, done = folder(), False
     if c is None:
         c, done = folders.new(bpy.context, [obj("Orange"), obj("Bleu")]), True
@@ -199,15 +199,15 @@ def group(opened=None, inside=False):
         T().refresh_visibility(S())
         T().redraw()
     if bool(S().ak_dans) != inside:
-        precomp.enter(bpy.context, c if inside else None)
+        dossier_ouvert.enter(bpy.context, c if inside else None)
         done = True
     return done
 
 
 def carried():
     """Où est le dossier : le nul qui le porte"""
-    from . import precomp
-    k = precomp.ctl(folder()) if folder() else None
+    from . import dossier
+    k = dossier.ctl(folder()) if folder() else None
     return tuple(round(v, 3) for v in k.location) if k else ()
 
 

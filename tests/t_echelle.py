@@ -29,4 +29,4 @@ def barre():
     from bl_ext.user_default.nemo_kit import viewer
     ok("le minuteur de la barre ne rend rien", all(viewer._bar(a) is None for a in W().screen.areas))
 attends = [rien] * 4
-lance([debut, *attends, etat("à 1"), ech(1.25), *attends, etat("à 1,25"), shot("e125"), ech(1.6), *attends, etat("à 1,6"), shot("e160"), ech(1), *attends, etat("revenu à 1"), shot("e100"), outils, rien, rien, ailleurs, barre], .6)
+lance([debut, *attends, etat("à 1"), ech(1.25), *attends, etat("à 1,25"), shot("e125"), ech(1.6), *attends, etat("à 1,6"), shot("e160"), ech(1), *attends, quand(lambda: not any(panes.hidden(a) for a in cols()), 2, 20), etat("revenu à 1"), shot("e100"), outils, rien, rien, ailleurs, barre], .6)

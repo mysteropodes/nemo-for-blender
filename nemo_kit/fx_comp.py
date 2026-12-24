@@ -2,19 +2,13 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import fx_plus, tl_data
-from .fx import prop, stack
+from . import fx_plus, tl_durees
+from .fx_calques import CUT, NAME, adjusts, ours
+from .fx_pile import prop, stack
 from .net import Net
 
-NAME, CUT = "Nemo Kit – compo", "ak_coupe"
-SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", *fx_plus.MOVED, "rays", "choke"}       # ils mélangent des pixels voisins, transparence comprise
+SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rays", "choke"}       # ils mélangent des pixels voisins, transparence comprise
 turn = 0                                                # change à chaque construction : les scènes d'effets de fusion.py savent qu'elles sont périmées
-
-
-def adjusts(scene):
-    """Du bas de la pile vers le haut"""
-    objs = [o for o in scene.objects if o.get("ak_adjust")]
-    return sorted(objs, key=lambda o: getattr(o, "ak_ordre", 0), reverse=True)
 
 
 def value(net, o, name, k=1.0, plus=0.0):
@@ -29,7 +23,7 @@ def value(net, o, name, k=1.0, plus=0.0):
 
 def present(net, o):
     """1 entre les points d'entrée et de sortie du calque, 0 ailleurs : suivi image par image, au rendu aussi"""
-    tl_data.ensure_span(o)
+    tl_durees.ensure_span(o)
     n = net("ShaderNodeValue")
     d = n.outputs[0].driver_add("default_value").driver
     d.type = "SCRIPTED"
@@ -51,6 +45,18 @@ def color(net, o, name):
     return n.outputs[0]
 
 
+def halo(net, o, i, kind, img, v, size):
+    """L'ombre ou la lueur d'une compo filmée, dessous, d'après sa silhouette"""
+    low, r = img, size(v("lissage" if kind == "shadow" else "rayon"))
+    if kind == "shadow":
+        t, d = net.math("RADIANS", v("direction")), size(v("distance"))
+        low = net("CompositorNodeTranslate", {"Image": img, "X": net.math("MULTIPLY", net.math("SINE", t), d), "Y": net.math("MULTIPLY", net.math("COSINE", t), d)}).outputs[0]
+    low = net("CompositorNodeBlur", {"Image": low, "Size": net.xyz(r, r)}).outputs[0]
+    a = net.math("MULTIPLY", net("CompositorNodeSeparateColor", {0: low}).outputs["Alpha"], v("opacite" if kind == "shadow" else "force", .01))
+    low = net("CompositorNodeSetAlpha", {"Image": color(net, o, prop(i, "couleur")), "Alpha": net.math("MINIMUM", a, 1.0), "Type": "Apply Mask"}).outputs[0]
+    return net("CompositorNodeAlphaOver", {"Background": low, "Foreground": img}).outputs[0]
+
+
 def step(net, o, i, kind, img, scene, px=None):
     """px : pixels de l'image par pixel de la compo, quand elle n'est pas à sa taille"""
     v = lambda k, *a: value(net, o, prop(i, k), *a)
@@ -59,6 +65,10 @@ def step(net, o, i, kind, img, scene, px=None):
     if kind == "blur":
         r = size(v("rayon"))
         return net("CompositorNodeBlur", {"Image": img, "Size": net.xyz(r, r)}).outputs[0]
+    if kind in {"shadow", "glow"} and "ak_ctl" in o:
+        return halo(net, o, i, kind, img, v, size)
+    if kind == "fill":
+        return net.mix(v("opacite", .01), img, color(net, o, prop(i, "couleur")))
     if kind == "glow":
         n = net("CompositorNodeGlare", {"Image": img, "Threshold": v("seuil", .01), "Strength": v("force", .01), "Size": net.math("MINIMUM", v("rayon", 4.0 / big), 1.0)})
         n.inputs["Type"].default_value = "Bloom"
@@ -70,7 +80,7 @@ def step(net, o, i, kind, img, scene, px=None):
         from .fx_color import levels
         return levels(net, img, v)[0].outputs[2]
     if kind in ("expo", "postcol", "seuil", "tri"):
-        from .fx_color import simple
+        from .fx_plus import simple
         return simple(net, kind, img, v, lambda k: color(net, o, prop(i, k)))
     if kind in fx_plus.TONE | fx_plus.LIGHT | fx_plus.MOVED | fx_plus.ONLY:
         return fx_plus.step(net, o, i, kind, img, scene, v, lambda k: color(net, o, prop(i, k)), size)
@@ -139,11 +149,6 @@ def layer(net, o, fx, img, scene, apart=False, px=None):
     if hasattr(o, "ak_duree"):
         shown = net.math("MULTIPLY", shown, present(net, o))
     return net.mix(net.math("MULTIPLY", shown, value(net, o, "ak_opacite", .01)), before, img)
-
-
-def ours(scene):
-    g = scene.compositing_node_group
-    return g is not None and g.name.startswith(NAME)
 
 
 def late(scene):

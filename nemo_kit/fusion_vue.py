@@ -10,7 +10,7 @@ from .comp import get_background
 from .fusion_ecran import _aside, _asides, _find, _follow, _picture, _ready, _screen, _set
 from .fusion_ordre import LIVE, NAME, OPA, VIEW, drawn, flat, plain, program, straight, wanted
 from .fusion_tranches import _pass, _pool, _slice, _take, _view
-from .units import in_comp
+from .reperes import in_comp
 
 _trash = []
 _busy = False
@@ -88,7 +88,7 @@ def _compose(scene, at, samples):
             if op[0] == ")":
                 top, cur, mode = cur, stack.pop(), op[1]
             else:
-                top, mode = take(), op[2]
+                top, mode = take(), None if isinstance(op[2], tuple) else op[2]
                 _slice(scene, at, op[0], op[1], samples, clear or i > 0, top, cut)
             if cur is None and mode is None:
                 cur = top

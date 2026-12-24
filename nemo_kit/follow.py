@@ -2,9 +2,10 @@
 Il lit les réglages de « Réduire les tracés » (ou du Contour) de cette forme : quand le trait pousse, la flèche reste au bout.
 Tout passe par deux contraintes natives, donc le rendu marche sans Nemo Kit."""
 import bpy
-from . import anchor, fx
+from . import ancre, fx_pile
 from .comp import PX
-from .units import T
+from .expr_notes import E
+from .reperes import T
 
 ON, FLAT, GAP, SEAM = "AK Suivre", "AK Suivre · rang", "AK Suivre · écart", "ak_couture"
 BACK = "ak_envers"
@@ -12,9 +13,9 @@ BACK = "ak_envers"
 
 def spec(o):
     """(numéro de l'effet, forme suivie) du premier effet actif, ou None"""
-    for i, k, on in fx.stack(o):
+    for i, k, on in fx_pile.stack(o):
         if k == "follow" and on:
-            x = o.get(fx.prop(i, "trace"))
+            x = o.get(fx_pile.prop(i, "trace"))
             if isinstance(x, bpy.types.Object) and x.type == "CURVE" and x.data.splines:
                 return i, x
     return None
@@ -22,12 +23,12 @@ def spec(o):
 
 def source(x):
     """Où la forme garde son début et sa fin : [(effet, réglage)] pour début, fin, décalage"""
-    st = [(i, k) for i, k, on in fx.stack(x) if on]
+    st = [(i, k) for i, k, on in fx_pile.stack(x) if on]
     i = next((i for i, k in st if k == "trim"), None)
     if i:
-        return [fx.prop(i, "debut"), fx.prop(i, "fin"), fx.prop(i, "decal")]
+        return [fx_pile.prop(i, "debut"), fx_pile.prop(i, "fin"), fx_pile.prop(i, "decal")]
     i = next((i for i, k in st if k == "stroke"), None)
-    return [fx.prop(i, "debut"), fx.prop(i, "fin"), None] if i else [None, None, None]
+    return [fx_pile.prop(i, "debut"), fx_pile.prop(i, "fin"), None] if i else [None, None, None]
 
 
 def spot(where, s, e, turn, pos):
@@ -71,7 +72,6 @@ def at(o, f):
     """Où la contrainte emmène le calque à l'image f : matrice à poser devant la sienne, ou None. Sert à la trace de l'écho et aux calculs de position"""
     from math import atan2, pi
     from mathutils import Matrix
-    from . import exprs
     q = spec(o)
     if q is None:
         return None
@@ -84,8 +84,8 @@ def at(o, f):
         for fc in T().curves_for(who, f'["{p}"]'):
             v = fc.evaluate(f)
         return v
-    (s, e, t), where = source(x), int(o.get(fx.prop(i, "ou"), 1))
-    k = spot(where, val(x, s, 0), val(x, e, 100), val(x, t, 0), val(o, fx.prop(i, "pos"), 50))
+    (s, e, t), where = source(x), int(o.get(fx_pile.prop(i, "ou"), 1))
+    k = spot(where, val(x, s, 0), val(x, e, 100), val(x, t, 0), val(o, fx_pile.prop(i, "pos"), 50))
     V = [v for n, L in enumerate(pieces(x)) for v in (L if n == 0 else L[1:])]
     if len(V) < 2:
         return None
@@ -98,10 +98,10 @@ def at(o, f):
     else:
         left = d
     p = a.lerp(b, left / max(d, 1e-9))
-    gap = val(o, fx.prop(i, "ecart"), 0) / PX
-    M = exprs.matrix(x, f)
+    gap = val(o, fx_pile.prop(i, "ecart"), 0) / PX
+    M = E().matrix(x, f)
     way = b - a
-    turn = atan2(way.y, way.x) + (pi if where == 0 else 0) if o.get(fx.prop(i, "orient"), 1) > .5 else 0.0
+    turn = atan2(way.y, way.x) + (pi if where == 0 else 0) if o.get(fx_pile.prop(i, "orient"), 1) > .5 else 0.0
     sc = M.to_scale()
     return M @ Matrix.Translation(p) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Translation((gap / max(abs(sc.x * sc.y) ** .5, .001), 0, 0))
 
@@ -154,7 +154,7 @@ def build(o):
     if q is None:
         return
     i, x = q
-    where, turned = int(o.get(fx.prop(i, "ou"), 1)), o.get(fx.prop(i, "orient"), 1) > .5
+    where, turned = int(o.get(fx_pile.prop(i, "ou"), 1)), o.get(fx_pile.prop(i, "orient"), 1) > .5
     x.data.use_path = True
     seam(x)
     g = o.constraints.new("TRANSFORM")                  # l'écart : une avance fixe, avant d'être porté par le tracé
@@ -173,7 +173,7 @@ def build(o):
     for name, p in (("s", s), ("e", e), ("t", turn)):
         if p:
             var(d, name, x, f'["{p}"]')
-    var(d, "p", o, fx.path(i, "pos"))
+    var(d, "p", o, fx_pile.path(i, "pos"))
     A, B = "s" if s else "0", "e" if e else "100"
     at = A if where == 0 else B if where == 1 else f"({A}+({B}-{A})*p/100)"
     var(d, "k", x, f'["{SEAM}"]')
@@ -183,7 +183,7 @@ def build(o):
     for k in ("to_min_x", "to_max_x"):
         d = o.constraints[GAP].driver_add(k).driver
         d.type = "SCRIPTED"
-        var(d, "g", o, fx.path(i, "ecart"))
+        var(d, "g", o, fx_pile.path(i, "ecart"))
         for n, c in (("x", "SCALE_X"), ("y", "SCALE_Y")):       # en pixels de la compo, même si la forme est agrandie
             v = d.variables.new()
             v.name, v.type = n, "TRANSFORMS"
@@ -191,7 +191,7 @@ def build(o):
         d.expression = f"g/{PX:g}/max(sqrt(abs(x*y)),.001)"
     c = o.constraints.new("LIMIT_LOCATION")             # la place dans la pile ne dépend pas de la forme suivie
     c.name, c.use_min_z, c.use_max_z = FLAT, True, True
-    anchor.last(o)
+    ancre.last(o)
     flat(o)
 
 
@@ -202,22 +202,8 @@ def flat(o):
         c.min_z = c.max_z = o.delta_location.z
 
 
-def attach(context, o, x, where=1):
-    """Pose « Suivre un tracé » sur o. Sa position repart de zéro : elle devient un écart par rapport au tracé"""
-    st = fx.stack(o)
-    i = next((i for i, k, _on in st if k == "follow"), None) or fx.add(context, o, "follow")
-    if i is None or not fx.able(o, "follow", x):
-        return False
-    o[fx.prop(i, "trace")], o[fx.prop(i, "ou")] = x, float(where)
-    if not T().curves_for(o, "location"):
-        o["ak_avant"] = list(o.location)
-        o.location = (0, 0, o.location.z)
-    fx.rebuild(o)
-    return True
-
-
 def _targets(self, context):
     global _kept
     x = context.object
-    _kept = [(o.name, o.name, "") for o in T().layers(context) if o != x and fx.fits(o, "follow") and fx.able(o, "follow", x)] or [("", "Aucun calque à attacher", "")]
+    _kept = [(o.name, o.name, "") for o in T().layers(context) if o != x and fx_pile.fits(o, "follow") and fx_pile.able(o, "follow", x)] or [("", "Aucun calque à attacher", "")]
     return _kept

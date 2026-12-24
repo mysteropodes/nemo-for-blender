@@ -1,9 +1,9 @@
 """Commandes de la timeline : les images clés. Lisser, changer de forme, copier, décaler, aligner, aller de l'une à l'autre"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import drawings, gestes_cles, tl_data, tl_keys, traj
+from . import drawings, gestes_cles, tl_data, tl_keys, traj, traj_cles
+from .reperes import T
 from .tl_ops_base import UNDO, _Keyed, free, influence, opaque
-from .units import T
 
 
 # ---------------------------------------------------------------- clés
@@ -199,7 +199,7 @@ class AK_OT_key_here(_Keyed, bpy.types.Operator):
             p = t.path_of(o, self.prop)
             done |= tl_data.add_key(o, p, None, t.here(context, o, p))
             t.show(o, t.shown(o) + [p])
-            if p == "location" and traj.on(o):
+            if p == "location" and traj_cles.on(o):
                 traj.settle(o)
         t.redraw()
         return {"FINISHED"} if done else {"CANCELLED"}
@@ -208,7 +208,7 @@ class AK_OT_key_here(_Keyed, bpy.types.Operator):
 # ---------------------------------------------------------------- outils de clés
 def divide(context):
     """Sépare les dimensions des propriétés affichées qui le peuvent, ou les réunit si toutes le sont déjà"""
-    from . import dims
+    from . import dims, dims_lues
     t = T()
     L = [(o, p) for o in t.picked_or_active(context) for p in t.shown(o) if t.splits(o, p)]
     if not L:                                           # rien d'affiché : montrer d'abord la position
@@ -218,7 +218,7 @@ def divide(context):
     on = not all(p in t.split_of(o) for o, p in L)
     for o, p in L:
         if (p in t.split_of(o)) != on:
-            dims.divide(o, p, on) if dims.can(o, p) else t.flip_split(o, p)
+            dims.divide(o, p, on) if dims_lues.can(o, p) else t.flip_split(o, p)
     return bool(L)
 
 

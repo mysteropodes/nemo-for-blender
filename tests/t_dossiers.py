@@ -2,12 +2,12 @@
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import folders, folders_ops, layers
+from bl_ext.user_default.nemo_kit import folders, dossiers_lus, folders_ops, layers
 Q = []; pas = lambda *F: Q.extend(F)
 C = lambda n="Dossier 1": bpy.data.collections.get(n)
 wm = lambda: bpy.context.window_manager
 def arbre(ns=None): return [n[1].name if n[0] == "OBJ" else (n[1].name, arbre(n[2])) for n in (folders.tree(S()) if ns is None else ns) if not (n[0] == "OBJ" and n[1].type == "CAMERA")]
-def pile(): layers.sync_stack(S()); return [o.name for o in sorted((o for o in S().objects if o.type != "CAMERA" and not folders.inner(o)), key=lambda o: -o.delta_location.z)]
+def pile(): layers.sync_stack(S()); return [o.name for o in sorted((o for o in S().objects if o.type != "CAMERA" and not dossiers_lus.inner(o)), key=lambda o: -o.delta_location.z)]
 def choisis(): return {o.name for o in S().objects if o.select_get()}
 def choisir(*n):                                       # comme l'interface : un calque hors de sa durée est caché, Blender refuse de le choisir tel quel
     with vue(): T.pick(bpy.context, [O(q) for q in reversed(n)])
@@ -28,8 +28,8 @@ def cree():
     S().frame_set(35); choisir("Rectangle", "Ellipse")
 pas(esc, esc, cree, rien, rien, lambda: ok("depart", arbre() == ["Solide", "Rectangle", "Ellipse", "Texte"], arbre()))
 pas(lambda: touche("G", oskey=True), rien, rien, lambda: ok("Cmd+G range la selection a sa place", arbre() == ["Solide", ("Dossier 1", ["Rectangle", "Ellipse"]), "Texte"], arbre()),
-    lambda: ok("le dossier est choisi", folders.chosen(bpy.context) == C() and choisis() == {"Dossier 1"}), lambda: ok("empilement = liste", pile() == ["Solide", "Rectangle", "Ellipse", "Texte"], pile()),
-    lambda: ok("barre du dossier = premier debut, derniere fin", folders.span(C(), S()) == (10, 90), folders.span(C(), S())), shot("dossier"))
+    lambda: ok("le dossier est choisi", dossiers_lus.chosen(bpy.context) == C() and choisis() == {"Dossier 1"}), lambda: ok("empilement = liste", pile() == ["Solide", "Rectangle", "Ellipse", "Texte"], pile()),
+    lambda: ok("barre du dossier = premier debut, derniere fin", dossiers_lus.span(C(), S()) == (10, 90), dossiers_lus.span(C(), S())), shot("dossier"))
 # ouvrir, masquer, isoler, verrouiller
 pas(lambda: clicd("Dossier 1", tl_places.TWIRL), rien, lambda: ok("triangle : ferme", not C().ak_ouvert), shot("dossier_ferme"), lambda: clicd("Dossier 1", tl_places.TWIRL), rien, lambda: ok("triangle : rouvre", C().ak_ouvert))
 pas(lambda: choisir("Texte"), lambda: clicd("Dossier 1", skin.EYE), rien, rien, lambda: ok("oeil du dossier : masque ses calques, pas leur reglage", O("Rectangle").hide_render and O("Ellipse").hide_render and not O("Texte").hide_render and O("Rectangle").ak_visible), shot("dossier_masque"),
@@ -80,7 +80,7 @@ pas(lambda: clicd("Dossier 1", tl_places.NAME + 20), rien, rien, lambda: clicd("
 pas(lambda: clicd("Dossier 1", tl_places.NAME + 20), rien, rien, lambda: touche("RET"), rien, rien, rien, shot("dossier_nom"), esc, rien, rien)
 def nom():
     with vue(): bpy.ops.nemo_kit.folder_rename("EXEC_DEFAULT", old="Dossier 1", name="Titres")
-pas(nom, lambda: ok("renomme, et reste choisi", C("Titres") and folders.chosen(bpy.context) == C("Titres")), cmd(do="UNGROUP"), lambda: ok("degrouper : les calques restent a leur place", C("Titres") is None and set(arbre()[2:5]) == {"Ellipse", "Rectangle", "Rectangle.001"} and len(arbre()) == 6, arbre()))
+pas(nom, lambda: ok("renomme, et reste choisi", C("Titres") and dossiers_lus.chosen(bpy.context) == C("Titres")), cmd(do="UNGROUP"), lambda: ok("degrouper : les calques restent a leur place", C("Titres") is None and set(arbre()[2:5]) == {"Ellipse", "Rectangle", "Rectangle.001"} and len(arbre()) == 6, arbre()))
 pas(lambda: choisir(), cmd(do="NEW"), rien, lambda: ok("dossier vide, garde et visible", vus()[0] == "Dossier 1", vus()), shot("dossier_vide"), geste(lambda: glisse("Texte", "Dossier 1")), rien, lambda: ok("on y glisse un calque", arbre()[0] == ("Dossier 1", ["Texte"]), arbre()),
     lambda: clicd("Dossier 1", tl_places.NAME + 20), rien, rien, lambda: touche("DEL"), rien, rien, lambda: ok("Suppr : le dossier et son calque", C() is None and "Texte" not in bpy.data.objects, arbre()), lambda: touche("Z", oskey=True), rien, rien, rien, lambda: ok("Cmd+Z les rend", arbre()[0] == ("Dossier 1", ["Texte"]), arbre()))
 # precomposer, enregistrer

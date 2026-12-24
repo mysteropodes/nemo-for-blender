@@ -1,6 +1,6 @@
 """Les courbes d'animation d'un objet, vues sans rien d'autre du kit"""
 import numpy as np
-from .units import T
+from .reperes import T
 
 
 def _drop(o, path, i=None):
@@ -41,3 +41,15 @@ def dense(o, path, i, X, Y, line=True):
 
 def fx_put(o, path, v):
     o[path[2:-2]] = v
+
+
+def lanes(o):
+    """Toutes les courbes du calque : clés, et résultats d'expressions"""
+    for x in (o, o.data, getattr(o.data, "shape_keys", None)):
+        ad = getattr(x, "animation_data", None)
+        if ad:
+            yield from T().curves_of(x)
+            yield from (d for d in ad.drivers if d.driver.expression == "frame" and all(v.name == "frame" for v in d.driver.variables))
+
+
+REST, STEP = 1.70158, 1e-4

@@ -1,8 +1,8 @@
 """Dessin au curseur : les dessins d'un calque (une rotation, une bouche, un clignement) défilent avec un réglage animable, plus avec la
 tête de lecture. Tout est natif, un décalage de temps piloté : le rendu marche sans Nemo Kit."""
 import bpy
-from . import fx
-from .units import T, in_comp
+from . import fx_pile
+from .reperes import T, in_comp
 
 NAME = "Dessin au curseur"                              # sans « AK » : fx_geo refait tous ceux qui commencent ainsi
 
@@ -18,7 +18,7 @@ def start(o, i):
     if o.mode != "OBJECT" and bpy.context.object == o:
         bpy.ops.object.mode_set(mode="OBJECT")
     a, b = ends(o)
-    o[fx.prop(i, "a")], o[fx.prop(i, "b")] = float(a), float(b)
+    o[fx_pile.prop(i, "a")], o[fx_pile.prop(i, "b")] = float(a), float(b)
 
 
 def build(o):
@@ -28,7 +28,7 @@ def build(o):
     if m:
         o.driver_remove(f'modifiers["{NAME}"].offset')
         o.modifiers.remove(m)
-    i = next((i for i, k, on in fx.stack(o) if k == "turn" and on), None)
+    i = next((i for i, k, on in fx_pile.stack(o) if k == "turn" and on), None)
     if i is None:
         return
     m = o.modifiers.new(NAME, "GREASE_PENCIL_TIME")
@@ -39,8 +39,8 @@ def build(o):
     for name, key in (("p", "pos"), ("a", "a"), ("b", "b")):
         v = d.variables.new()
         v.name = name
-        v.targets[0].id, v.targets[0].data_path = o, fx.path(i, key)
-    if o.get(fx.prop(i, "boucle"), 0) > .5:             # un tour entier = tous les dessins, puis on repart du premier
+        v.targets[0].id, v.targets[0].data_path = o, fx_pile.path(i, key)
+    if o.get(fx_pile.prop(i, "boucle"), 0) > .5:             # un tour entier = tous les dessins, puis on repart du premier
         d.expression = "a+floor((p/100-floor(p/100))*(b-a+1)+.0001)"
     else:
         d.expression = "floor(a+min(max(p/100,0),1)*(b-a)+.5)"

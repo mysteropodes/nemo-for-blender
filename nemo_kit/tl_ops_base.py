@@ -1,7 +1,7 @@
 """Ce que partagent les commandes de la timeline : les réglages, d'où vient l'appel, les calques qu'on a le droit de toucher"""
 import bpy
-from . import precomp, tl_data
-from .units import T
+from . import dossier, tl_data
+from .reperes import T
 
 UNDO = {"REGISTER", "UNDO"}
 
@@ -48,10 +48,10 @@ def free(context, objs):
 def tops(context, objs):
     """Sans les calques dont le dossier est choisi aussi : il les emporte déjà"""
     scene = context.scene
-    inside = {o for c in (precomp.folder(o, scene) for o in objs if precomp.is_ctl(o)) if c for o in c.all_objects}
+    inside = {o for c in (dossier.folder(o, scene) for o in objs if dossier.is_ctl(o)) if c for o in c.all_objects}
     return [o for o in objs if o not in inside]
 
 
 def opaque(o):
     """Ce calque a-t-il une opacité à montrer ?"""
-    return precomp.is_ctl(o) or o.type in tl_data.SOLID or tl_data.KEY in o
+    return dossier.is_ctl(o) or o.type in tl_data.SOLID or tl_data.KEY in o

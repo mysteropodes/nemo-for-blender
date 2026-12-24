@@ -1,14 +1,15 @@
 """Point d'entrée de la timeline : tout ce que le reste du kit lui demande passe par ici, sous un seul nom (units.T()).
 Une fonction qui existe à deux étages est prise à l'étage du dessus : skin et folders connaissent les dossiers et les effets, tl_data et tl_keys un calque tout nu."""
 import sys
-from . import tl_bords, tl_keys, units
-from .folders import ordered_layers
+from . import reperes, tl_bords, tl_keys
+from .dossiers_lus import ordered_layers
 from .folders_ops import delete as erase, split
+from .reperes import OPACITY_NODE
 from .skin import draw_bars, draw_list, foot, type_tint
 from .teinte_dossier import FOLDER_TINTS, folder_tag, folder_tint, same_tint        # noqa
-from .tl_data import (OPACITY, OPACITY_NODE, PROP_NAMES, ROW_BONE, ROW_BONES, ROW_FOLDER, bone_shown, bones, ensure_opacity, flip_split, folder_layers, in_degrees,
-                      is_unfolded, label_icon, path_of, pick_bone, picked_layers, picked_or_active, renumber, rotation_of, set_span, show, shown, split_of, tint_of, unfold,
-                      unfold_bone, value_boxes, work_span)
+from .tl_data import (OPACITY, PROP_NAMES, ROW_BONE, ROW_BONES, ROW_FOLDER, bone_shown, bones, ensure_opacity, flip_split, folder_layers, in_degrees, is_unfolded, label_icon, path_of, pick_bone, picked_layers,
+                      picked_or_active, renumber, rotation_of, show, shown, split_of, tint_of, unfold, unfold_bone, value_boxes)
+from .tl_durees import set_span, work_span
 from .tl_gestes import pick_in_box
 from .tl_keys import around, curves_of, drop_curve, is_key_picked, key_shapes, picked_keys, picked_keys_by_layer
 from .tl_ops import copy_layers, erase_layers, native_graph, split_layers
@@ -29,4 +30,4 @@ def drop_keys(context):
     tl_keys.drop_keys(context)
 
 
-units._T[:] = [sys.modules[__name__]]
+reperes._T[:] = [sys.modules[__name__]]

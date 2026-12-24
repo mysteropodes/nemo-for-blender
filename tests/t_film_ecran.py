@@ -1,0 +1,34 @@
+# Une compo posée « par sa caméra » : ce qu'on voit dans la vue est ce qu'on rend, à l'arrêt comme après un changement d'image
+import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+from fusion_vue import *
+from bl_ext.user_default.nemo_kit import apercu_image, comp, comp_layer as cl, filmed, folders, fx, precomp, units
+T = units.T(); K = {}; D = bpy.data
+def fond():
+    with vue(): bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=960, height=540, fps=25, seconds=2, color=(.05, .06, .08), mode="2D")
+    S().eevee.taa_render_samples = S().eevee.taa_samples = 16; ajoute("SOLID", color=(.1, .15, .3)); K["A"] = S()
+    s = D.scenes.new("Volume"); comp.setup(s, 960, 540, 25, 2, (0, 0, 0), "2D", 1); s.eevee.taa_render_samples = s.eevee.taa_samples = 16; import bmesh; b = bmesh.new(); bmesh.ops.create_cube(b, size=2); me = D.meshes.new("Cube"); b.to_mesh(me); b.free(); o = D.objects.new("Cube", me); s.collection.objects.link(o)
+    m = D.materials.new("Rouge"); next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.8, .1, .05, 1); me.materials.append(m); l = D.lights.new("Lampe", "SUN"); l.energy = 3; q = D.objects.new("Lampe", l); q.rotation_euler = (.6, .4, 0); s.collection.objects.link(q)
+    c = s.camera; c.data.type = "PERSP"; c.data.lens = 40; c.location = (0, -7, 3); c.rotation_euler = (1.17, 0, .3); c.location.x = -1.5; c.keyframe_insert("location", frame=1); c.location.x = 2.5; c.keyframe_insert("location", frame=50)
+def pose():
+    with vue(): K["k"] = cl.place(bpy.context, D.scenes["Volume"])
+    T.ensure_opacity(K["k"]); folders.settle(S()); layers.sync_stack(S()); cl.settle(S()); print("DIT filmée", filmed.on(K["k"]))
+def image(f): return lambda: S().frame_set(f)
+def opaque(v):
+    def f(): K["k"]["ak_opacite"] = float(v); K["k"].update_tag(); cl.settle(S())
+    return f
+def penche(): K["k"].rotation_euler.y = .7; K["k"].scale = (.7, .7, 1); K["k"].update_tag(); W().view_layer.update()
+def teinte():
+    with vue(): fx.add(bpy.context, K["k"], "invert")
+    K["k"].update_tag(); folders.settle(S())
+def garde(on): return lambda: ok("l'aperçu en mémoire " + ("reprend" if on else "laisse une compo filmée à la vue"), bool(apercu_image.permis(S())) == on)
+def eteint(): K["k"].ak_par_camera = False
+def allume(): K["k"].ak_par_camera = True
+def temps():
+    t = time.perf_counter(); n = 0
+    for f in range(1, 25):
+        S().frame_set(f); bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1); n += 1
+    print("DIT images par seconde, filmée", round(n / (time.perf_counter() - t), 1), flush=True)
+import time
+E = []
+for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu")]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
+lance([fond, rien, cadre, pose, rien, rien, *E, garde(False), eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps], .25)

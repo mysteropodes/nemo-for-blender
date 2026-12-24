@@ -2,7 +2,7 @@
 import sys, os, traceback; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anim2d, tween as W, paint, kease, cells
+from bl_ext.user_default.nemo_kit import anim2d, tween as W, paint, kease, cells, cases
 import importlib, addon_utils
 C = bpy.context
 compo(480, 270); sc.ak_2d = True; sc.frame_end = 60
@@ -35,7 +35,7 @@ def f():
     d = o.copy(); d.data = o.data.copy(); C.collection.objects.link(d); ok("calque dupliqué : la courbe suit", W.read(d, 0)["pts"] == W.read(o, 0)["pts"]); bpy.data.objects.remove(d)
     sc.ak_iv_out = 50; ok("reprendre les curseurs revient à une courbe simple", W.read(o, 0)["pts"] is None)
     backend.run("apply_curve", P, curve=[[(0., 100.)], [(100., 100.)], [(100., 0.)]], section=None) if False else None
-    cells.span = ({o.name}, 0, 39); backend.run("apply_curve", P, curve=B, section=None); ok("plusieurs intervalles choisis : chacun reçoit la courbe entière", all(W.read(o, k)["pts"] and len(W.read(o, k)["pts"]) == 4 for k in (0, 20)), [W.read(o, k)["pts"] for k in (0, 20)]); cells.span = None
+    cases.span = ({o.name}, 0, 39); backend.run("apply_curve", P, curve=B, section=None); ok("plusieurs intervalles choisis : chacun reçoit la courbe entière", all(W.read(o, k)["pts"] and len(W.read(o, k)["pts"]) == 4 for k in (0, 20)), [W.read(o, k)["pts"] for k in (0, 20)]); cases.span = None
     sc.ak_2d = False; o.location.x = 0; o.keyframe_insert("location", frame=0); o.location.x = 1; o.keyframe_insert("location", frame=10); C.view_layer.update()
     try: L = K._visible_fcurves(); ok("hors animation 2D, Kease retrouve les clés du calque", any(c.data_path == "location" for c in L), [c.data_path for c in L])
     except Exception as e: ok("hors 2D", False, e)

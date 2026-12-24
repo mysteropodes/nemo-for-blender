@@ -1,12 +1,12 @@
 """Donner un nom à un calque, un dossier ou une compo posée ; les expressions qui le citent suivent"""
 import bpy
-from . import folders, noms_texte, precomp, renommer
+from . import dossier, folders, noms_texte, precomp, renommer
 from .comp_lien import title
 
 
 def shown(o):
     """Ce que la ligne d'un calque représente : le dossier, pour le contrôle d'un dossier"""
-    return precomp.folder_any(o) or o if precomp.is_ctl(o) else o
+    return dossier.folder_any(o) or o if precomp.is_ctl(o) else o
 
 
 def name(x, s):

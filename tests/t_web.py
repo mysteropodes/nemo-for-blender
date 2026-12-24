@@ -2,7 +2,7 @@
 DIT = {"Non repris": "Not exported"}
 import sys, os, bpy, math, json, subprocess; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
-from bl_ext.user_default.nemo_kit import units, web, exprs, trace, fx
+from bl_ext.user_default.nemo_kit import units, web, exprs, expr_commandes, trace, fx
 S = bpy.context.scene; O = bpy.ops.nemo_kit; T = units.T()
 def neuf(k="RECT", x=0, y=0, e=.2, c=(1, 1, 1), n=None):
     O.add_layer("EXEC_DEFAULT", kind=k, color=c); o = bpy.context.object; o.scale = (e, e, 1); o.location = (x, y, 0); o.name = n or o.name; bpy.context.view_layer.update(); return o
@@ -22,7 +22,7 @@ l = neuf("ELLIPSE", x=2, y=.1, e=.3, n="Cerne"); l.ak_line_on = True; l.ak_line_
 m = neuf(x=-.4, y=1.7, e=.15, c=(.2, 1, .4), n="Morphe"); trace.key(m, 0); q = m.data.splines[0].bezier_points[1]
 for v in (q.co, q.handle_left, q.handle_right): v.x -= 2; v.y += 1.5
 trace.key(m, 40)
-x = neuf(x=0, y=-2, e=.08, c=(1, 0, 1), n="Suiveur"); exprs.put(x, "location", 'thisComp.layer("Carré").transform.position + [0, 100]')
+x = neuf(x=0, y=-2, e=.08, c=(1, 0, 1), n="Suiveur"); expr_commandes.put(x, "location", 'thisComp.layer("Carré").transform.position + [0, 100]')
 choisir(b, r); O.connect(how="CHAIN", bend="X"); z = bpy.context.object; z.ak_line_width = 3; z.ak_line_color = (1, 1, 1, 1)
 h = neuf(x=2.6, y=2, e=.1, n="Bref"); h.ak_duree = True; T.set_span(h, 20, 40)
 bpy.context.view_layer.update(); S.frame_set(0)

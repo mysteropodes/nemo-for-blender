@@ -2,10 +2,11 @@
 La liste garde sa largeur : ce qu'une colonne gagne, ses voisines le rendent, sans passer sous leur plus petite largeur. Aucune ne disparaît pendant qu'on tire"""
 import bpy
 from bpy.props import StringProperty
-from . import col_places, columns, comp_lien, liste_calque, mattes_image, precomp, sound, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
+from . import col_places, columns, comp_lien, liste_calque, mattes_image, precomp, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
 from .fusion_modes import NAMES as MODES
 from .gfx import width
-from .units import T, in_timeline, partout
+from .units import T, in_timeline
+from .reperes import partout
 
 GRAB = 4                                                # distance où un bord se laisse prendre
 

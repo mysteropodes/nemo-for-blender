@@ -1,11 +1,14 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
 from . import fx_bend, fx_plus
-from .blending import image_node
-from .fx import F, FX, GEO, aim, full, prop
-from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, leftover, mask, outline_bare, pin, repeat, tile, tile_image, turb, twirl, wave
+from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
+from .fx_noeuds import drive, image_node
+from .fx_pile import aim, carte, full, prop
+from .fx_reste import leftover, repeat
+from .fx_table import F, FX, GEO
 from .langue import fr
 from .net import Net
+from .reperes import scenes
 
 HOLES = ("wipe", "radial", "stores", "rough", *sorted(fx_plus.CUT))
 
@@ -33,8 +36,10 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         m = None
     if m and m.get("ak_bloc"):
         return m
-    from .precomp_opacite import held
-    from .fx_color import alpha_step, attr, color_step
+    from .dossier_effets import held
+    from .fx_color import color_step
+    from .fx_alpha import alpha_step
+    from .fx_noeuds import attr
     m = m or bpy.data.materials.new(name)               # celle d'un projet d'avant les blocs est refaite sur place
     m["ak_interne"] = m["ak_bloc"] = True
     m.surface_render_method = "BLENDED"
@@ -43,8 +48,9 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     nt.nodes.clear()
     net = Net(nt)
     al = net.math("MULTIPLY", net.math("MULTIPLY", attr(net, "ak_opacite"), .01), net.math("SUBTRACT", 1.0, held(net, attr(net, "ak_trans"))))
-    from .comp_cadre import holes
-    from .mattes_image import live, shade
+    from .comp_lu import holes
+    from .mattes_image import shade
+    from .caches import live
     if o and live(o):
         al = net.math("MULTIPLY", al, shade(net, o))
     for k in holes(net, o) if o else ():                # une compo posée est rognée à son cadre, contours et ombres compris
@@ -101,25 +107,9 @@ BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND)
 HALO = ["Rayon", "Direction", "Distance", "Sorte", "Large"]
 
 
-def drive(o, m, sid, name, part=None):
-    c = o.driver_add(f'modifiers["{m.name}"].properties.inputs.{sid}.value', *(() if part is None else (part,)))
-    for k in list(c.modifiers):
-        c.modifiers.remove(k)
-    d = c.driver
-    d.type = "SUM"
-    v = d.variables.new()
-    v.targets[0].id, v.targets[0].data_path = o, f'["{name}"]' + ("" if part is None else f"[{part}]")
-
-
 def fusible(o, i):
     """Une fusion a besoin d'un autre calque, ou d'au moins deux tracés dans celui-ci"""
     return isinstance(o.get(prop(i, "avec")), bpy.types.Object) or o.type == "FONT" or len(o.data.splines) > 1
-
-
-def carte(o, i):
-    """Le calque qui sert de carte de déplacement, s'il porte une image"""
-    x = o.get(prop(i, "carte"))
-    return x if isinstance(x, bpy.types.Object) and x != o and image_node(x) else None
 
 
 def clear(o):
@@ -169,7 +159,7 @@ class Pile:
         self.extra = {k if k not in {"effector", *fx_plus.FOLD} else f"{k}{i}" for i, k in order if k in {"echo", "effector", *fx_plus.FOLD} or k == "tile" and not img}
         self.has_stroke = any(k == "stroke" for _i, k in order)
         self.mat, self.strokes = o.active_material, {}
-        self.scene = next(iter(o.users_scene), bpy.context.scene)
+        self.scene = next(iter(scenes(o)), bpy.context.scene)
         self.order, self.rough = fx_rough.sort_out(o, order, homes)
 
     def recipe(self, i, kind, maker, name):
@@ -309,13 +299,13 @@ class Pile:
 
 
 def build(o):
-    from . import comp_cadre, fx_more, fx_path, fx_rope, fx_rough, mattes_image, text_range
+    from . import caches, comp_lu, fx_more, fx_path, fx_rope, fx_rough, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
-    own = o if mattes_image.live(o) or comp_cadre.frames(o) else None               # avec des caches, ses propres matières
+    own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières
     BODY.update(fx_path.BODY, **fx_bend.BODY, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))

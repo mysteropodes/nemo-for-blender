@@ -1,7 +1,7 @@
 """Les raccourcis d'After au clavier : outils, propriétés, calques, et l'option qui les coupe."""
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import tools, fx, shortcuts, trace
+from bl_ext.user_default.nemo_kit import tools, fx, fx_pile, shortcuts, trace
 B = lambda: bpy.context.view_layer.objects.active
 def cur():
     with vue(): return tools.current(bpy.context)
@@ -33,7 +33,7 @@ for n, ou, f in ((3, "compo", v), (4, "timeline", tl)):
     Q += [pause, lambda: T.show(O("A"), ()), f("F"), rien, rien, lambda ou=ou: ok(f"F ({ou}) : contour progressif", rev() == {'["fx1_doux"]'}, rev()),
           *deux("M", f), lambda ou=ou: ok(f"MM ({ou}) : tout le masque", {'["fx1_doux"]', '["fx1_ext"]'} <= rev(), rev()),
           lambda: (setattr(O("A"), "rotation_euler", (0, 0, 1)), setattr(O("A"), "scale", (1, 1, 1))), *deux("U", f), lambda ou=ou: ok(f"UU ({ou}) : modifiees", "rotation_euler" in rev() and "scale" not in rev(), rev()),
-          pause, lambda: T.show(O("A"), ()), f("E"), rien, rien, lambda ou=ou: ok(f"E ({ou}) : effets", rev() == set(fx.paths(O("A"))), rev()),
+          pause, lambda: T.show(O("A"), ()), f("E"), rien, rien, lambda ou=ou: ok(f"E ({ou}) : effets", rev() == set(fx_pile.paths(O("A"))), rev()),
           pause, f("A"), rien,
           f("L", oskey=True), rien, lambda ou=ou: ok(f"Cmd+L ({ou})", O("A").hide_select), f("L", oskey=True, shift=True), rien, lambda ou=ou: ok(f"Cmd+Maj+L ({ou})", not O("A").hide_select),
           f("NUMPAD_2"), rien, lambda ou=ou: ok(f"numero 2 ({ou})", [o.name for o in T.picked_layers(bpy.context)] == [T.layers(bpy.context)[1].name], [o.name for o in T.picked_layers(bpy.context)]),

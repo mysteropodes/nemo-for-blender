@@ -4,7 +4,7 @@ from collections import namedtuple
 from functools import partial
 from types import SimpleNamespace
 import bpy
-from . import folders, liste_survol, precomp, tl_colonnes, tl_survol, units
+from . import dossier, folders, liste_survol, precomp, tl_colonnes, tl_survol, units
 from .gfx import Pen, fit, text, width
 from .style import ACCENT, ACCENT_HI, DIM, FAINT, KEY, PANEL3, TEXT, rgb
 from .units import T
@@ -18,7 +18,7 @@ _wait = None                                            # (ligne, icône) où la
 
 def _folder(o):
     """Le dossier que montre une ligne de la bulle, ou None si c'est un calque"""
-    return o if isinstance(o, bpy.types.Collection) else precomp.folder_any(o) if precomp.is_ctl(o) else None
+    return o if isinstance(o, bpy.types.Collection) else dossier.folder_any(o) if precomp.is_ctl(o) else None
 
 
 def _find(context, region, uid):

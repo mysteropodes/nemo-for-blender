@@ -1,8 +1,9 @@
 """Briser en morceaux et Particules. Rien n'est simulé d'image en image : chaque morceau, chaque grain sait où il est à l'instant demandé.
 On peut donc sauter n'importe où dans la timeline, revenir en arrière et rendre sans rien précalculer."""
 import math
+from .comp import PX
 from .fx_geo import border, join, letter, position, split
-from .fx_plus import N, PX, dist, u, xy
+from .fx_plus import N, dist, u, xy
 
 SHARDS = ("Éclats", "Triangles", "Carreaux", "Briques")
 FROM = ("Toute la surface", "Le contour", "Le centre")
@@ -252,7 +253,7 @@ LOOKS = {"motif": ("Éclats", "Triangles", "Carreaux", "Briques"), "source": ("T
 
 def recipe(o, i, kind, name, letters):
     """→ (corps, nom du groupe)"""
-    from .fx import prop
+    from .fx_pile import prop
     pick = lambda k: LOOKS[k][int(o.get(prop(i, k), 0))]
     if kind == "shatter":
         uv = o.data.uv_layers.active.name if o.type == "MESH" and o.data.uv_layers.active else None
@@ -264,7 +265,7 @@ def recipe(o, i, kind, name, letters):
 
 def clock(o, m, sid, name, i, scene):
     """Le temps de l'effet : celui de la compo, moins son départ"""
-    from .fx import prop
+    from .fx_pile import prop
     c = o.driver_add(f'modifiers["{m.name}"].properties.inputs.{sid}.value')
     for k in list(c.modifiers):
         c.modifiers.remove(k)

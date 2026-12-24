@@ -1,7 +1,7 @@
 """Les petites commandes d'After qui n'ont qu'une touche : toutes les clés, clé d'ancrage, compos voisines, et les signes que Blender ne reconnaît pas sur un clavier français"""
 import json
 import bpy
-from . import anchor, comp_lien, comp_ui, tl_data, tl_keys
+from . import anchor, comp_lien, comp_lu, comp_ui, tl_data, tl_keys
 from .tl_ops_base import UNDO, _Keyed, free
 from .units import T, comp_view, in_comp, in_timeline
 
@@ -66,8 +66,8 @@ class AK_MT_flow(bpy.types.Menu):
 
     def draw(self, context):
         l, s = self.layout, context.scene
-        up = [q for q in comp_ui.comps() if q != s and comp_lien.HERE in q and any(comp_lien.comp_of(k) == s for k in comp_lien.uses(q))]
-        down = list(dict.fromkeys(comp_lien.comp_of(k) for k in comp_lien.uses(s))) if comp_lien.HERE in s else []
+        up = [q for q in comp_ui.comps() if q != s and comp_lien.HERE in q and any(comp_lu.comp_of(k) == s for k in comp_lu.uses(q))]
+        down = list(dict.fromkeys(comp_lu.comp_of(k) for k in comp_lu.uses(s))) if comp_lien.HERE in s else []
         seen = [q for q in down if q and q != s]
         for title, L, icon in (("Posée dans", up, "TRIA_UP"), ("Contient", seen, "TRIA_DOWN"), ("Autres compos", [q for q in comp_ui.comps() if q not in up + seen + [s]], "SEQUENCE")):
             if L:

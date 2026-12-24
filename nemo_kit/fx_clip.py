@@ -3,8 +3,8 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims, exprs, fx, links, presets
-from .units import OPA, ROT, T
+from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_pile, fx_table, liens_lus, links, presets
+from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
 held = {}
@@ -14,15 +14,15 @@ LEVEL = '["ak_db"]'
 
 # ---------------------------------------------------------------- ce qui est choisi
 def able(o, p):
-    q = fx.spec(o, p)
-    return q[2][2] not in fx.FREE if q else p in {"location", "scale", ROT, OPA} or p == LEVEL and "ak_db" in o
+    q = fx_pile.spec(o, p)
+    return q[2][2] not in fx_table.FREE if q else p in {"location", "scale", ROT, OPA} or p == LEVEL and "ak_db" in o
 
 
 def chosen(context):
     """Le choix, s'il tient encore : son calque est toujours sélectionné, son effet toujours là"""
     for q in list(picked):
         o = context.scene.objects.get(q[1])
-        if o is None or not o.select_get() or (not any(s[:2] == [q[2], q[3]] for s in fx.stack(o)) if q[0] == "FX" else not able(o, q[2])):
+        if o is None or not o.select_get() or (not any(s[:2] == [q[2], q[3]] for s in fx_pile.stack(o)) if q[0] == "FX" else not able(o, q[2])):
             picked.remove(q)
     return picked
 
@@ -40,7 +40,7 @@ def pick(q, add=False):
 
 
 def pick_fx(o, i, add=False):
-    kind = next((s[1] for s in fx.stack(o) if s[0] == i), None)
+    kind = next((s[1] for s in fx_pile.stack(o) if s[0] == i), None)
     if kind:
         T().drop_keys(bpy.context)
         pick(("FX", o.name, i, kind), add)
@@ -69,10 +69,10 @@ def _fps(s):
 
 def _drive(o, p):
     """L'expression, ou le lien fait au pickwhip"""
-    r, n = exprs.rec(o, p), links.notes(o).get(p)
+    r, n = expr_notes.rec(o, p), liens_lus.notes(o).get(p)
     if r:
         return {"js": r["t"], "on": r["on"]}
-    if n and links.drivers(o, p):
+    if n and liens_lus.drivers(o, p):
         x = links.source(o, p)
         return {"text": n["text"], "src": x.name if x else "", "sp": n.get("src"), "ci": n.get("ci"), "sci": n.get("sci")}
     return None
@@ -84,26 +84,26 @@ def _first(o, P):
 
 
 def _value(o, p):
-    v = exprs.base(o, p)
+    v = expr_valeurs.base(o, p)
     return [float(x) for x in v] if hasattr(v, "__len__") else float(v)
 
 
 def read_prop(o, p, ci, start, fps):
-    q = fx.spec(o, p)
-    return {"p": p, "ci": ci, "fx": (q[1], q[2][0]) if q else None, "v": exprs.flat(exprs.raw(o, p, bpy.context.scene.frame_current)), "of": o.name, "drive": _drive(o, p),
+    q = fx_pile.spec(o, p)
+    return {"p": p, "ci": ci, "fx": (q[1], q[2][0]) if q else None, "v": expr_valeurs.flat(expr_valeurs.raw(o, p, bpy.context.scene.frame_current)), "of": o.name, "drive": _drive(o, p),
             "keys": [{**c, "r": 0.0, "mode": "SET"} for c in presets._keys(o, p, start, fps) if ci in (None, c["i"])]}
 
 
 def read_fx(o, i, start, fps):
-    kind, on = next(s[1:] for s in fx.stack(o) if s[0] == i)
+    kind, on = next(s[1:] for s in fx_pile.stack(o) if s[0] == i)
     raw = {}
     for k in o.keys():
         if k.startswith(f"fx{i}_"):
             v = o[k]
-            raw[k[len(f"fx{i}_"):]] = ("O", v.name) if isinstance(v, bpy.types.Object) else ("V", exprs.flat(v))
-    P = [(fx.path(i, q[0]), q[0]) for q in fx.FX[kind][3] if q[2] not in fx.FREE]
+            raw[k[len(f"fx{i}_"):]] = ("O", v.name) if isinstance(v, bpy.types.Object) else ("V", expr_valeurs.flat(v))
+    P = [(fx_pile.path(i, q[0]), q[0]) for q in fx_table.FX[kind][3] if q[2] not in fx_table.FREE]
     for p, k in P:                                      # une expression a pu écrire dans la valeur : c'est celle d'avant qu'on garde
-        if k in raw and exprs.rec(o, p):
+        if k in raw and expr_notes.rec(o, p):
             raw[k] = ("V", _value(o, p))
     return {"kind": kind, "on": on, "nom": o.get("ak_fxn", {}).get(str(i), ""), "raw": raw, "of": o.name, "i": i, "shape": curves.points(o, i) if kind == "curves" else None,
             "keys": {k: [{**c, "r": 0.0, "mode": "SET"} for c in presets._keys(o, p, start, fps)] for p, k in P if T().curves_for(o, p)},
@@ -119,22 +119,22 @@ def copy(context, link=False):
     held.clear()
     held.update(scene=s.name, link=link)
     if L[0][0] == "FX":
-        start = min((x for q in L for o in [G[q[1]]] for P in [[(fx.path(q[2], z[0]), None) for z in fx.FX[q[3]][3] if z[2] != fx.L]] if any(T().curves_for(o, p) for p, _c in P) for x in [_first(o, P)]), default=0.0)
+        start = min((x for q in L for o in [G[q[1]]] for P in [[(fx_pile.path(q[2], z[0]), None) for z in fx_table.FX[q[3]][3] if z[2] != fx_table.L]] if any(T().curves_for(o, p) for p, _c in P) for x in [_first(o, P)]), default=0.0)
         held.update(what="FX", L=[read_fx(G[q[1]], q[2], start, fps) for q in L])
-        return fx.title(G[L[0][1]], L[0][2], L[0][3]) if len(L) == 1 else f"{len(L)} effets"
+        return fx_pile.title(G[L[0][1]], L[0][2], L[0][3]) if len(L) == 1 else f"{len(L)} effets"
     P = [(G[q[1]], q[2], q[3]) for q in L]
     start = min((_first(o, [(p, ci)]) for o, p, ci in P if T().curves_for(o, p, ci)), default=0.0)
     held.update(what="PROP", L=[read_prop(o, p, ci, start, fps) for o, p, ci in P])
-    return fx.label(P[0][0], P[0][1]) if len(P) == 1 else f"{len(P)} propriétés"
+    return fx_pile.label(P[0][0], P[0][1]) if len(P) == 1 else f"{len(P)} propriétés"
 
 
 # ---------------------------------------------------------------- poser
 def _redrive(o, p, d, of, move=None):
     """Repose l'expression ou le lien. move : le calque copié et le numéro de l'effet, avant et après"""
     if "js" in d:
-        e = exprs.put(o, p, d["js"])
+        e = expr_commandes.put(o, p, d["js"])
         if not d["on"]:
-            exprs.switch(o, p, False)
+            expr_commandes.switch(o, p, False)
         return e
     x, sp = bpy.data.objects.get(d["src"]), d["sp"]
     if move and d["src"] == of:                         # un lien d'un réglage à l'autre du même calque reste chez lui
@@ -153,22 +153,22 @@ def _follow(o, p, of, sp, ci=None):
         return "calque introuvable"
     if ci is not None and p in {"location", "scale"}:   # dimensions séparées : les autres gardent leur valeur
         t = "[" + ", ".join(f"{t}[{n}]" if n == ci else f"value[{n}]" for n in range(3)) + "].slice(0, value.length)"
-    return exprs.put(o, p, t)
+    return expr_commandes.put(o, p, t)
 
 
 def _set(context, o, p, v, ci):
-    q = fx.spec(o, p)
+    q = fx_pile.spec(o, p)
     if q:
         fx.set_param(o, q[0], q[2], v)
     elif isinstance(v, list):
         vec = getattr(o, p)
         for i, w in enumerate(v):
             if ci in (None, i) and i < len(vec):
-                vec[i] = exprs.nudge(o, p, i, w) if exprs.on(o, p) else w
+                vec[i] = exprs.nudge(o, p, i, w) if expr_notes.on(o, p) else w
     else:
         if p == OPA:
             T().prepare_opacity(o)
-        o[p[2:-2]] = float(exprs.nudge(o, p, None, v) if exprs.on(o, p) else v)
+        o[p[2:-2]] = float(exprs.nudge(o, p, None, v) if expr_notes.on(o, p) else v)
     o.update_tag()
     T().key_if_animated(context, o, p, ci)
 
@@ -191,42 +191,42 @@ def _light(o, p, c, frame, fps):
 def paste_fx(context, o, d, frame, fps):
     """Rend (numéro du nouvel effet, ce qui n'a pas pu se poser)"""
     kind = d["kind"]
-    if not fx.fits(o, kind):
-        return None, [f"{fx.FX[kind][0]} ne va pas sur {o.name}"]
+    if not fx_pile.fits(o, kind):
+        return None, [f"{fx_table.FX[kind][0]} ne va pas sur {o.name}"]
     i = fx.add(context, o, kind)
     if i is None:
-        return None, [f"{o.name} a déjà {fx.SLOTS} effets"]
-    lost, here = [], {q[0]: q for q in fx.FX[kind][3]}
+        return None, [f"{o.name} a déjà {fx_table.SLOTS} effets"]
+    lost, here = [], {q[0]: q for q in fx_table.FX[kind][3]}
     for k, (t, v) in d["raw"].items():
         if t == "O":
             x = context.scene.objects.get(v)
-            if x and fx.able(o, kind, x):
-                o[fx.prop(i, k)] = x
+            if x and fx_pile.able(o, kind, x):
+                o[fx_pile.prop(i, k)] = x
             else:
                 lost.append(f"{here[k][1] if k in here else k} : {v}")
         else:
-            o[fx.prop(i, k)] = fx.cast(here[k], v) if k in here else v
-    if kind in fx.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
-        del o[fx.prop(i, "groupe")]
+            o[fx_pile.prop(i, k)] = fx_pile.cast(here[k], v) if k in here else v
+    if kind in fx_table.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
+        del o[fx_pile.prop(i, "groupe")]
     if d["shape"]:
         curves.points(o, i, d["shape"])
-    if d["nom"] and d["nom"] not in {fx.title(o, n, x) for n, x, _on in fx.stack(o) if n != i}:
-        fx.rename(o, i, d["nom"])
-    fx.save(o, [[n, x, on if n != i else d["on"]] for n, x, on in fx.stack(o)])      # reconstruit l'effet avec ses vrais réglages
+    if d["nom"] and d["nom"] not in {fx_pile.title(o, n, x) for n, x, _on in fx_pile.stack(o) if n != i}:
+        fx_pile.rename(o, i, d["nom"])
+    fx.save(o, [[n, x, on if n != i else d["on"]] for n, x, on in fx_pile.stack(o)])      # reconstruit l'effet avec ses vrais réglages
     P = []
     for k, C in d["keys"].items():
-        P.append(fx.path(i, k))
+        P.append(fx_pile.path(i, k))
         for c in C:
             presets._write(o, c, P[-1], frame, fps)
     if held["link"]:
-        for q in fx.FX[kind][3]:
-            if q[2] not in fx.FREE and (kind, q[0]) not in fx.STILL and (kind, q[0]) not in fx.CHOICE:
-                e = _follow(o, fx.path(i, q[0]), d["of"], fx.path(d["i"], q[0]))
+        for q in fx_table.FX[kind][3]:
+            if q[2] not in fx_table.FREE and (kind, q[0]) not in fx_table.STILL and (kind, q[0]) not in fx_table.CHOICE:
+                e = _follow(o, fx_pile.path(i, q[0]), d["of"], fx_pile.path(d["i"], q[0]))
                 if e:
                     lost.append(f"{q[1]} : {e}")
     else:
         for k, r in d["drive"].items():
-            e = _redrive(o, fx.path(i, k), r, d["of"], (d["i"], i))
+            e = _redrive(o, fx_pile.path(i, k), r, d["of"], (d["i"], i))
             if e:
                 lost.append(f"{here[k][1]} : {e}")
     if P:
@@ -241,11 +241,11 @@ def _target(context, o, d):
             return None
         return d["p"]
     kind, key = d["fx"]
-    S = [i for i, k, _on in fx.stack(o) if k == kind]
-    i = next((q[2] for q in chosen(context) if q[0] == "FX" and q[1] == o.name and q[2] in S), None) or next((s[0] for q in chosen(context) if q[0] == "PROP" and q[1] == o.name for s in [fx.spec(o, q[2])] if s and s[0] in S), None)
+    S = [i for i, k, _on in fx_pile.stack(o) if k == kind]
+    i = next((q[2] for q in chosen(context) if q[0] == "FX" and q[1] == o.name and q[2] in S), None) or next((s[0] for q in chosen(context) if q[0] == "PROP" and q[1] == o.name for s in [fx_pile.spec(o, q[2])] if s and s[0] in S), None)
     if i is None:
-        i = S[0] if S else fx.add(context, o, kind) if fx.fits(o, kind) else None
-    return None if i is None else fx.path(i, key)
+        i = S[0] if S else fx.add(context, o, kind) if fx_pile.fits(o, kind) else None
+    return None if i is None else fx_pile.path(i, key)
 
 
 def paste_prop(context, o, d, frame, fps):
@@ -258,7 +258,7 @@ def paste_prop(context, o, d, frame, fps):
     else:
         if d["keys"]:
             have = {c["i"] for c in d["keys"]}
-            for n in range(len(d["v"])) if ci is None and isinstance(d["v"], list) and not fx.spec(o, p) else ():
+            for n in range(len(d["v"])) if ci is None and isinstance(d["v"], list) and not fx_pile.spec(o, p) else ():
                 if n not in have:                       # un seul axe animé : les autres viennent avec leur valeur
                     _set(context, o, p, d["v"], n)
             for c in d["keys"]:
@@ -274,9 +274,9 @@ def paste_prop(context, o, d, frame, fps):
 
 def paste(context):
     """Colle sur chaque calque sélectionné. Rend (nombre de calques servis, ce qui manque)"""
-    from . import precomp_opacite
+    from . import dossier
     t, s = T(), context.scene
-    L = [o for o in t.picked_layers(context) if not o.hide_select and precomp_opacite.LOW not in o]
+    L = [o for o in t.picked_layers(context) if not o.hide_select and dossier.LOW not in o]
     if not L:
         return 0, ["Sélectionner d'abord un calque"]
     fps, n, lost, new = _fps(s), 0, [], []
@@ -315,7 +315,7 @@ def follow_layers(context, made):
         x = bpy.data.objects.get(of)
         if x is None:
             continue
-        for p in ["location", "scale", ROT, OPA, *fx.paths(x)]:
+        for p in ["location", "scale", ROT, OPA, *fx_pile.paths(x)]:
             if p == OPA and "ak_opacite" not in x:
                 continue
             e = _follow(o, p, of, p)
@@ -329,7 +329,7 @@ def delete(context):
     L = [q for q in chosen(context) if q[0] == "FX"]
     for _w, n, i, _k in L:
         o = context.scene.objects[n]
-        fx.save(o, [s for s in fx.stack(o) if s[0] != i])
+        fx.save(o, [s for s in fx_pile.stack(o) if s[0] != i])
         fx.drop(o, i)
     clear()
     return bool(L)
@@ -344,7 +344,7 @@ def cut(context):
     for _w, n, p, ci in list(picked):
         o = context.scene.objects[n]
         if T().curves_for(o, p, ci):
-            dims.stopwatch(o, p, ci) if ci is not None and dims.divided(o, p) else stopwatch(context, o, p)
+            dims_lues.stopwatch(o, p, ci) if ci is not None and dims_lues.divided(o, p) else stopwatch(context, o, p)
 
 
 # ---------------------------------------------------------------- le nom d'un effet dans le volet Effets
@@ -434,7 +434,7 @@ class AK_OT_fx_rename(bpy.types.Operator):
 
     def invoke(self, context, event):
         o = context.object
-        self.name = next((fx.title(o, n, k) for n, k, _on in fx.stack(o) if n == self.i), "")
+        self.name = next((fx_pile.title(o, n, k) for n, k, _on in fx_pile.stack(o) if n == self.i), "")
         return context.window_manager.invoke_props_dialog(self, width=280)
 
     def draw(self, context):
@@ -442,7 +442,7 @@ class AK_OT_fx_rename(bpy.types.Operator):
         self.layout.prop(self, "name", text="")
 
     def execute(self, context):
-        fx.rename(context.object, self.i, self.name)
+        fx_pile.rename(context.object, self.i, self.name)
         return {"FINISHED"}
 
 

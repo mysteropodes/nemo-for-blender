@@ -16,7 +16,9 @@ f regles
 f plume
 f dossiers
 f comps_ecran
+f comp_retour
 f bloc_ecran
+f film_ecran
 f lignes_ecran
 f fenetre
 f liens
@@ -30,6 +32,8 @@ f precomp
 f manques
 f etiquettes
 f intervalle_ecran
+f paires_ecran
+f trajectoire_ecran
 f traj_ecran
 f auto
 f expr_ecran
@@ -70,9 +74,12 @@ l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
 l t_bloc
+l t_comps_film
 l t_vieux
 l t_texte
 l t_intervalle
+l t_paires
+l t_trajectoire
 l t_lueur
 l t_traj
 l t_expr
@@ -177,6 +184,7 @@ f vrais_gestes
 l dispo_arbre
 l dispo_donnees
 f dispo_vie
+f sans_kease
 f dispo_rude
 f detache
 f detache_vie
@@ -341,6 +349,8 @@ l t_apercu_memoire
 l t_apercu_son
 f apercu simple
 f apercu formes
+f apercu_2d 1/2
+f apercu_2d 2/2
 f apercu_lecture
 f apercu_gestes
 f apercu_medias

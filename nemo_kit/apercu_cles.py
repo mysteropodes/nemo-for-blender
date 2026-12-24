@@ -3,7 +3,7 @@ Dans le doute (Blender signale un changement que les fiches ne voient pas), la c
 import time
 import bpy
 import numpy as np
-from . import apercu_fiche, fusion_ordre, precomp, temps_lecture, tl_vue
+from . import apercu_fiche, dossier, fusion_ordre, precomp, temps_lecture, tl_vue
 from .apercu_fiche import bref
 from .units import T, backstage, gesture, in_comp
 
@@ -40,6 +40,7 @@ def _change(scene, dg=None):
     yeux, sur = [o.hide_viewport for o in scene.objects], False
     doute = yeux == _etat["yeux"]                       # montrer ou cacher un calque fait tout recalculer à Blender : une raison connue
     _etat["yeux"] = yeux
+    seule = len(dg.updates) == 1                        # une scène est signalée avec chacun de ses calques : le doute, s'il y en a un, porte sur eux
     for u in dg.updates:
         x = u.id.original
         if x.name.startswith(fusion_ordre.NAME):        # l'écran des modes de fusion : il montre l'image, il ne la change pas
@@ -53,7 +54,7 @@ def _change(scene, dg=None):
             _sales.add(x.session_uid)
             # une scène ou un calque sans rien de recalculé : une sélection, un œil, un réglage d'interface. Sa fiche se relit, et décidera seule
             if u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading and not isinstance(x, bpy.types.Object):
-                if doute:
+                if doute and (seule or not isinstance(x, bpy.types.Scene)) and not isinstance(x, bpy.types.GreasePencil) and getattr(x, "type", "") != "GREASEPENCIL":      # un dessin se lit en entier : rien n'y échappe
                     _leves.add(x.session_uid)
             elif isinstance(x, (bpy.types.Object, bpy.types.Scene)):
                 continue
@@ -163,7 +164,7 @@ def visibles(scene, a, b, vl):
             if not on:
                 out[o] = np.zeros(len(F), bool)
             elif remap:
-                ombre = tl_vue.precomp_opacite.LOW in o
+                ombre = dossier.LOW in o
                 out[o] = np.array([x <= (int(f) if ombre else temps_lecture.case(h(o))) <= y and o not in l for f, h, l in zip(F, horloges, loin)])
             else:
                 out[o] = (F >= x) & (F <= y) & ~dehors.get(o, False)

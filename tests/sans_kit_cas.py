@@ -1,6 +1,6 @@
 """Projets d'essai de t_sans_kit_vue : un cas par famille de calques. À exécuter avec le kit, vue 3D sous la main."""
 import bpy
-from bl_ext.user_default.nemo_kit import fusion_modes as blending, folders, precomp, fx, layers, exprs, units, source_text, index, text_range as tr, multiparent as mp, folder_time, links
+from bl_ext.user_default.nemo_kit import fusion_modes as blending, folders, precomp, fx, layers, exprs, expr_commandes, units, source_text, index, text_range as tr, text_prets, multiparent as mp, folder_time, links
 A, T, CAS = bpy.ops.nemo_kit, units.T(), {}
 W, H, F, FIN = 480, 270, (3, 24, 47), 74
 def S(): return bpy.context.scene
@@ -25,7 +25,7 @@ def modes():
     for i, m in enumerate(("MULTIPLY", "SCREEN", "ADD", "OVERLAY", "DIFFERENCE", "HUE")): mode(lay("ELLIPSE", "e" + m, (1, .5, .1), x=-2 + .8 * i, y=.3 * (-1) ** i, s=.18), m)
 @cas
 def modes_bougent():
-    lay("SOLID", "fond", (.2, .4, .8)); a = mode(lay("ELLIPSE", "a", (1, .5, .1), s=.4), "MULTIPLY"); bouge(a, -2, 2); b = mode(lay("RECT", "b", (.3, .9, .4), y=.4, s=.2), "OVERLAY"); print("EXPR", exprs.put(b, "location", "[thisComp.width/2 + Math.sin(time*3)*120, 90]")); lay("TEXT", "Dessus", s=.4)
+    lay("SOLID", "fond", (.2, .4, .8)); a = mode(lay("ELLIPSE", "a", (1, .5, .1), s=.4), "MULTIPLY"); bouge(a, -2, 2); b = mode(lay("RECT", "b", (.3, .9, .4), y=.4, s=.2), "OVERLAY"); print("EXPR", expr_commandes.put(b, "location", "[thisComp.width/2 + Math.sin(time*3)*120, 90]")); lay("TEXT", "Dessus", s=.4)
 @cas
 def dossier_mode():
     lay("SOLID", "fond", (.2, .4, .8)); a, b = lay("RECT", "a", (1, .5, .1), x=-.6, s=.25), lay("ELLIPSE", "b", (.1, .9, .3), x=.5, s=.3); c = folders.new(bpy.context, [a, b]); c.ak_mode = "DIFFERENCE"
@@ -52,20 +52,20 @@ def ordre_anime():
 @cas
 def expressions():
     a = lay("RECT", "a", (1, .4, 0), x=-1.4, s=.15); b = lay("RECT", "b", (.2, .8, .4), s=.15); c = lay("ELLIPSE", "c", (.3, .5, 1), x=1.4, s=.15); i = effet(c, "shadow")
-    print("EXPR", exprs.put(a, "location", "wiggle(2, 60)"), exprs.put(b, units.ROT, "time*120"), exprs.put(b, "scale", "[15 + 10*Math.sin(time*4), 15]"), exprs.put(c, units.OPA, "50 + 50*Math.cos(time*5)"))
-    q = next(q for q in fx.FX["shadow"][3] if q[2] == fx.F); print("EXPR effet", q[0], exprs.put(c, fx.path(i, q[0]), "value + time*20"))
+    print("EXPR", expr_commandes.put(a, "location", "wiggle(2, 60)"), expr_commandes.put(b, units.ROT, "time*120"), expr_commandes.put(b, "scale", "[15 + 10*Math.sin(time*4), 15]"), expr_commandes.put(c, units.OPA, "50 + 50*Math.cos(time*5)"))
+    q = next(q for q in fx.FX["shadow"][3] if q[2] == fx.F); print("EXPR effet", q[0], expr_commandes.put(c, fx.path(i, q[0]), "value + time*20"))
 @cas
 def liens(): a = lay("RECT", "a", (1, .4, 0), x=-1, s=.2); cles(a, "rotation_euler", (0, (0, 0, 0)), (60, (0, 0, 2))); b = lay("RECT", "b", (.2, .8, .4), x=1, s=.2); print("LIEN", links.put(b, units.ROT, 2, "valeur * -2 + sin(time) * 20", a, units.ROT, 2))
 @cas
 def texte_cles(): o = lay("TEXT", "t", s=.8); [source_text.key(o, f, v) for f, v in ((0, "UN"), (20, "DEUX"), (40, "TROIS"))]
 @cas
-def compteur(): print("EXPR", exprs.put(lay("TEXT", "t", s=.8), exprs.TEXT, 'Math.round(time * 60) + " €"'))
-def lettres(o): i = effet(o, "texte"); tr.set_use(o, i, ["t_y", "t_rot"]); o[fx.prop(i, "t_y")] = 60.0; o[fx.prop(i, "t_rot")] = 40.0; fx.rebuild(o); return i
+def compteur(): print("EXPR", expr_commandes.put(lay("TEXT", "t", s=.8), exprs.TEXT, 'Math.round(time * 60) + " €"'))
+def lettres(o): i = effet(o, "texte"); text_prets.set_use(o, i, ["t_y", "t_rot"]); o[fx.prop(i, "t_y")] = 60.0; o[fx.prop(i, "t_rot")] = 40.0; fx.rebuild(o); return i
 @cas
 def texte_lettres(): o = lay("TEXT", "t", s=.8); i = lettres(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (60, 100.0))
 @cas
 def lettres_expression():
-    o = lay("TEXT", "t", s=.8); i = lettres(o); print("EXPR", exprs.put(o, fx.path(i, "t_debut"), "time*40")); [source_text.key(o, f, v) for f, v in ((0, "UN"), (20, "DEUX"), (40, "TROIS"))]
+    o = lay("TEXT", "t", s=.8); i = lettres(o); print("EXPR", expr_commandes.put(o, fx.path(i, "t_debut"), "time*40")); [source_text.key(o, f, v) for f, v in ((0, "UN"), (20, "DEUX"), (40, "TROIS"))]
 @cas
 def parents():
     p, q = lay("NULL", "p", x=-1), lay("NULL", "q", x=1); cles(p, "rotation_euler", (0, (0, 0, 0)), (60, (0, 0, 3))); cles(q, "location", (0, (1, 0, 0)), (60, (2, 1, 0))); o = lay("RECT", "o", (.4, 1, 1), x=.4, y=-.5, s=.15); tri(); mp.add(o, p); mp.add(o, q); mp.now(S())

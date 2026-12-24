@@ -4,7 +4,7 @@ import os, sys, json
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import fx, panes, finder, langue
+from bl_ext.user_default.nemo_kit import fx, fx_pile, panes, finder, langue
 o = lambda: O("Rectangle")
 FX = skin.FX_ROW
 def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
@@ -13,7 +13,7 @@ def cree():
         for k in ("GRADIENT", "NULL", "TEXT", "RECT"): bpy.ops.nemo_kit.add_layer(kind=k)
         bpy.ops.nemo_kit.fx_add(kind="shadow"); bpy.ops.nemo_kit.fx_add(kind="tint")
     S().frame_set(10); touche("E")
-def v_e(): ok("E montre les effets", sorted(T.shown(o())) == sorted(fx.paths(o())), T.shown(o())); col("Rectangle", skin.EYE, FX + "1")
+def v_e(): ok("E montre les effets", sorted(T.shown(o())) == sorted(fx_pile.paths(o())), T.shown(o())); col("Rectangle", skin.EYE, FX + "1")
 def v_fx(): ok("fx sur la ligne eteint l'effet", fx.stack(o())[0][2] is False, fx.stack(o())); col("Rectangle", skin.EYE, FX + "1")
 def v_fx2(): ok("et le rallume", fx.stack(o())[0][2] is True); ok("la ligne ne masque pas le calque", not o().hide_viewport); col("Rectangle", tl_places.WATCH, '["fx1_distance"]')
 def v_cle(): n = [k.co[0] for f in T.curves_for(o(), '["fx1_distance"]') for k in f.keyframe_points]; ok("chronometre : une cle sur l'effet", n == [10], n); S().frame_set(30)

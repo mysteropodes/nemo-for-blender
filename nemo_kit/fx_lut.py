@@ -3,8 +3,7 @@ La table devient une petite image rangée dans le projet : le rendu la lit sans 
 import hashlib
 import os
 import bpy
-from bpy.props import IntProperty, StringProperty
-from . import fx
+from . import fx_pile
 from .fx_plus import N
 
 MOST = 129                                              # côté d'une table, au plus
@@ -64,21 +63,21 @@ def give(o, i, path):
     """Choisit la table de l'effet. Rend pourquoi elle ne va pas, ou rien : l'ancienne reste alors en place"""
     p = bpy.path.abspath(path.strip())
     if not path.strip():
-        o.pop(fx.prop(i, "table"), None)
-        o[fx.prop(i, "fichier")] = ""
+        o.pop(fx_pile.prop(i, "table"), None)
+        o[fx_pile.prop(i, "fichier")] = ""
         return None
     if not os.path.isfile(p):
         return "Ce fichier n'existe pas"
     try:
-        o[fx.prop(i, "table")] = picture(p)
+        o[fx_pile.prop(i, "table")] = picture(p)
     except (ValueError, IndexError, OSError):
         return "Ce fichier n'est pas une table .cube lisible"
-    o[fx.prop(i, "fichier")] = path.strip()
+    o[fx_pile.prop(i, "fichier")] = path.strip()
     return None
 
 
 def table(o, i):
-    t = o.get(fx.prop(i, "table"))
+    t = o.get(fx_pile.prop(i, "table"))
     return t if isinstance(t, bpy.types.Image) and "ak_lut" in t else None
 
 
@@ -141,39 +140,6 @@ def comp(net, img, src):
     return look(net, img, src, lambda c: net("CompositorNodeSeparateColor", {0: c}).outputs[:3], lambda c: net("CompositorNodeCombineColor", {**dict(enumerate(c)), 3: a}).outputs[0], read)
 
 
-class AK_OT_lut(bpy.types.Operator):
-    "Choisir une table de couleurs, un fichier .cube"
-    bl_idname = "nemo_kit.lut"
-    bl_label = "Choisir une table de couleurs"
-    bl_options = {"REGISTER", "UNDO"}
-    filepath: StringProperty(subtype="FILE_PATH", options={"SKIP_SAVE"})
-    filter_glob: StringProperty(default="*.cube", options={"HIDDEN"})
-    i: IntProperty(options={"HIDDEN"})
-    clear: bpy.props.BoolProperty(options={"HIDDEN", "SKIP_SAVE"})
-
-    @classmethod
-    def poll(cls, context):
-        return context.object is not None and context.mode == "OBJECT"
-
-    def invoke(self, context, event):
-        if self.clear:
-            return self.execute(context)
-        self.filepath = context.object.get(fx.prop(self.i, "fichier"), "")
-        context.window_manager.fileselect_add(self)
-        return {"RUNNING_MODAL"}
-
-    def execute(self, context):
-        o = context.object
-        q = next((q for n, k, _on in fx.stack(o) if n == self.i and k == "lut" for q in fx.FX[k][3] if q[0] == "fichier"), None)
-        if q is None:
-            return {"CANCELLED"}
-        why = fx.set_param(o, self.i, q, "" if self.clear else self.filepath)
-        if why:
-            self.report({"WARNING"}, why)
-            return {"CANCELLED"}
-        return {"FINISHED"}
-
-
 def ui(c, o, i):
     r = c.row(align=True)
     img = table(o, i)
@@ -181,11 +147,3 @@ def ui(c, o, i):
     if img:
         b = r.operator("nemo_kit.lut", text="", icon="X")
         b.i, b.clear = i, True
-
-
-def register():
-    bpy.utils.register_class(AK_OT_lut)
-
-
-def unregister():
-    bpy.utils.unregister_class(AK_OT_lut)

@@ -22,10 +22,11 @@ if len(E_) > 1:
           fais("layout", do="LOAD", name="@animation"), *fin, *att, v("une autre disposition : plus de fenêtre", lambda: (not F.nos(),)), fais("layout", do="LOAD", name="Deux écrans"), *fin, *att, *att, v("« Deux écrans » : elle y retourne", lambda: (F.floating("VIEW") is not None and proche(lieu("VIEW"), P2), (lieu("VIEW"), P2))),
           reprend("VIEW", lambda: dans("TIME", .5, .9)), *fin, *att, v("reprise de là-bas, posée au-dessus de la timeline", lambda: (Zo("VIEW") is not None and Zo("VIEW").y > Zo("TIME").y and not F.nos(), (R["t"], R["e"], forme()))), lambda: D.supprime("Deux écrans"), *fin]
 else: Q += [v("un seul écran ici : rien à essayer", lambda: (True, E_))]
-# deux fenêtres superposées
+# deux fenêtres superposées : Propriétés, et Kease ou, sans lui, la compo
+K2 = "KEASE" if kease.there() else "VIEW"
 def dessous(): r = lieu("R"); return [r[0] + 30, r[1] - 30, r[2], r[3]]
 if OS_.systeme() is None: Q += [v("Linux : le système ne dit pas laquelle est dessus", lambda: (OS_.dessus() == [],))]
-else: Q += [fais("layout", do="LOAD", name="@standard"), *fin, fais("layout", do="RESET"), *fin, fais("pane", pane="R", do="FLOAT"), *fin, fais("pane", pane="KEASE", do="FLOAT"), *fin, met("KEASE", dessous), *att, *att,
-      v("deux fenêtres l'une sur l'autre : la souris vise celle du dessus", lambda: (lambda T_, q: (q is not None and F.titre(q) == next(t for t in T_ if t in {F.titre(w) for w in F.nos().values()}), (T_, q and F.titre(q))))(OS_.dessus(), F.sous(F.floating("KEASE"), 300, 300)[0])),
+else: Q += [fais("layout", do="LOAD", name="@standard"), *fin, fais("layout", do="RESET"), *fin, fais("pane", pane="R", do="FLOAT"), *fin, fais("pane", pane=K2, do="FLOAT"), *fin, met(K2, dessous), *att, *att,
+      v("deux fenêtres l'une sur l'autre : la souris vise celle du dessus", lambda: (lambda T_, q: (q is not None and F.titre(q) == next(t for t in T_ if t in {F.titre(w) for w in F.nos().values()}), (T_, q and F.titre(q))))(OS_.dessus(), F.sous(F.floating(K2), 300, 300)[0])),
       fais("layout", do="RESET"), *fin, v("tout est rentré", lambda: (not F.nos() and pareil(), forme()))]
 deroule(Q, .08)

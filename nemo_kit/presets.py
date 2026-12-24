@@ -5,8 +5,8 @@ import os
 import re
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anchor, exprs, fx, rangement, tl_reprise
-from .units import OPA, ROT, T, in_comp
+from . import anchor, anciens_mots, ancre, expr_commandes, expr_notes, expr_valeurs, fx, fx_pile, fx_table, rangement
+from .reperes import OPA, ROT, T, in_comp
 
 ADD = {"location", ROT, "delta_location"}
 
@@ -28,7 +28,7 @@ def read(o, rest="LAST"):
     """Ce qui est animé ou posé sur le calque. rest : la clé qui correspond à la place normale du calque, FIRST, LAST, ou NONE pour des valeurs exactes"""
     s = bpy.context.scene
     fps = s.render.fps / s.render.fps_base
-    st = [q for q in fx.stack(o) if q[1] != "texte" or o.type == "FONT"]
+    st = [q for q in fx_pile.stack(o) if q[1] != "texte" or o.type == "FONT"]
     paths = list(dict.fromkeys(fc.data_path for fc in T().curves_of(o) if not fc.data_path.startswith("pose")))
     first = [min(k.co.x for k in fc.keyframe_points) for p in paths for fc in T().curves_for(o, p) if len(fc.keyframe_points)]
     start, cles = min(first) if first else s.frame_current, []
@@ -37,9 +37,9 @@ def read(o, rest="LAST"):
             v = c["k"][0 if rest == "FIRST" else -1][1]
             c["r"], c["mode"] = v, "SET" if rest == "NONE" else "ADD" if p in ADD else "MUL" if p == "scale" and abs(v) > 1e-6 else "SET"
             cles.append(c)
-    E = {p: r["t"] for p, r in exprs.recs(o).items() if r.get("on")}
+    E = {p: r["t"] for p, r in expr_notes.recs(o).items() if r.get("on")}
     F = [{"n": i, "sorte": k, "actif": on, "nom": o.get("ak_fxn", {}).get(str(i), ""),
-          "v": {q[0]: exprs.flat(o[fx.prop(i, q[0])]) for q in fx.FX[k][3] if q[2] != fx.L and fx.prop(i, q[0]) in o and fx.path(i, q[0]) not in E}} for i, k, on in st]
+          "v": {q[0]: expr_valeurs.flat(o[fx_pile.prop(i, q[0])]) for q in fx_table.FX[k][3] if q[2] != fx_table.L and fx_pile.prop(i, q[0]) in o and fx_pile.path(i, q[0]) not in E}} for i, k, on in st]
     return {"effets": F, "cles": cles, "expressions": E}
 
 
@@ -52,13 +52,13 @@ def _here(o, p, i):
 
 
 def _write(o, c, path, frame, fps):
-    from . import traj
+    from . import traj_cles
     cur, r = _here(o, path, c["i"]), c.get("r", 0.0)
     f = {"ADD": lambda v: v - r + cur, "MUL": lambda v: v / r * cur, "SET": lambda v: v}[c["mode"]]
     g = cur / r if c["mode"] == "MUL" else 1.0
     if path == OPA:
         T().prepare_opacity(o)
-    if path == anchor.PATH:
+    if path == ancre.PATH:
         anchor.ensure(o)
     v = o.path_resolve(path)
     i = c["i"] if hasattr(v, "__len__") else -1
@@ -73,7 +73,7 @@ def _write(o, c, path, frame, fps):
         q.interpolation, q.easing, q.type = k[2], k[3], k[13]
         q.back, q.amplitude, q.period = k[10], k[11], k[12]
         if k[11] >= 512 and path == "location":
-            o[traj.KEY] = o.get(traj.KEY) or [0.0]
+            o[traj_cles.KEY] = o.get(traj_cles.KEY) or [0.0]
     P.sort()
     for k, x in zip(c["k"], X):                         # les poignées après, une fois toutes les clés à leur place
         q = next(q for q in P if abs(q.co.x - x) < .01)
@@ -91,21 +91,21 @@ def apply(context, o, d, frame):
     fps = s.render.fps / s.render.fps_base
     for e in d.get("effets", []):
         k = e["sorte"]
-        if k not in fx.FX or not fx.fits(o, k) or (i := fx.add(context, o, k)) is None:
-            lost.append(fx.FX[k][0] if k in fx.FX else k)
+        if k not in fx_table.FX or not fx_pile.fits(o, k) or (i := fx.add(context, o, k)) is None:
+            lost.append(fx_table.FX[k][0] if k in fx_table.FX else k)
             continue
         new[e["n"]] = i
-        for q in fx.FX[k][3]:
+        for q in fx_table.FX[k][3]:
             if q[0] in e["v"]:
                 fx.set_param(o, i, q, e["v"][q[0]])
-        if e.get("nom") and e["nom"] not in {fx.title(o, n, x) for n, x, _on in fx.stack(o) if n != i}:
-            fx.rename(o, i, e["nom"])
+        if e.get("nom") and e["nom"] not in {fx_pile.title(o, n, x) for n, x, _on in fx_pile.stack(o) if n != i}:
+            fx_pile.rename(o, i, e["nom"])
         if not e.get("actif", True):
-            fx.save(o, [[n, x, on and n != i] for n, x, on in fx.stack(o)])
+            fx.save(o, [[n, x, on and n != i] for n, x, on in fx_pile.stack(o)])
 
     def to(p):
         m = re.match(r'\["fx(\d+)_(.+)"\]$', p)
-        return p if not m else fx.path(new[int(m[1])], m[2]) if int(m[1]) in new else None
+        return p if not m else fx_pile.path(new[int(m[1])], m[2]) if int(m[1]) in new else None
     for c in d.get("cles", []):
         p = to(c["p"])
         if p:
@@ -115,7 +115,7 @@ def apply(context, o, d, frame):
                 lost.append(T().name_of(p))
     for p, text in d.get("expressions", {}).items():
         p = to(p)
-        if p and exprs.put(o, p, text):
+        if p and expr_commandes.put(o, p, text):
             lost.append("expression : " + T().name_of(p))
     fx.rebuild(o)
     o.update_tag()
@@ -160,7 +160,7 @@ def get(name, group=""):
     if group:
         return _shelf()[group][name]
     with open(os.path.join(folder(), name + ".json"), encoding="utf-8") as f:
-        return json.loads(tl_reprise.words(f.read()))      # un préréglage d'avant la 0.7, ou reçu de quelqu'un
+        return json.loads(anciens_mots.words(f.read()))      # un préréglage d'avant la 0.7, ou reçu de quelqu'un
 
 
 # ---------------------------------------------------------------- commandes

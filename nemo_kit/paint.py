@@ -2,9 +2,10 @@
 Sans cette conversion, Blender dessine les traits par-dessus tout le reste, sans tenir compte de l'ordre des calques."""
 import bpy
 from . import fx_geo
-from .layers import add_layer, flat_material
+from .aplats import flat_material
+from .empile import add_layer
 from .net import Net
-from .units import T
+from .reperes import T
 
 MOD, GROUP = "Encre", "Encre étagée"                    # le modificateur, et son groupe : le renommer refait l'affichage des vieux dessins
 LINE, FILL = 0, 1                                       # matières : trait, aplat

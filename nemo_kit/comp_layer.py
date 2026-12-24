@@ -7,12 +7,15 @@ Ici : accorder, poser, détacher, annuler, veiller. À côté : comp_lien.py (qu
 import functools
 import bpy
 from mathutils import Matrix
-from . import folder_time, folders, precomp, precomp_opacite, temps_lecture
-from .comp_cadre import _clockwork, _spans, crop, ensure_frame, start
+from . import dossier, dossier_effets, dossiers_lus, film_marques, folder_time, folders, precomp, temps_lecture
+from .comp_cadre import _clockwork, _spans, crop, ensure_frame
 from .comp_copie import _deep, _transfer
 from .comp_empreinte import sign
-from .comp_lien import COMP, CROP, FRAME, HERE, IPS, KNOWN, LINKS, NAMED, OF, PLAN, SEEN, TITLE, _living, comp_of, every, host, links, loops, mine, plan, scan, shown, uses
-from .units import T, backstage, gesture, in_comp
+from .comp_lien import HERE, _living, every, links, mine, plan, scan
+from .comp_lu import COMP, CROP, FRAME, IPS, KNOWN, LINKS, NAMED, OF, PLAN, SEEN, TITLE, comp_of, host, loops, shown, uses
+from .folder_time import start
+from .reperes import T, backstage, gesture, in_comp
+from .film_marques import FILM, filmed_
 
 _busy = [False]
 _prints = {}                                            # empreintes déjà lues pendant cette mise d'accord
@@ -26,8 +29,8 @@ def _names(link):
     from . import renommer
     done = False
     for m, s in link.items():
-        a = precomp.folder_any(m) if precomp.is_ctl(m) else m
-        b = precomp.folder_any(s) if precomp.is_ctl(s) else s
+        a = dossier.folder_any(m) if dossier.is_ctl(m) else m
+        b = dossier.folder_any(s) if dossier.is_ctl(s) else s
         if a is None or b is None:
             continue
         mine, its = list(m.get(NAMED) or ("", ""))
@@ -57,7 +60,7 @@ def _pair(scene, k, up):
     """Accorde un calque-compo avec son origine : up, ce qu'on a changé ici remonte ; sinon, ce qui a changé là-bas descend"""
     s = comp_of(k)
     ensure_frame(scene, k)
-    A, B = scan(scene, k), scan(s)
+    A, B = scan(scene, k), scan(s, eyes=filmed_(k))
     link, first = links(s, A), PLAN not in k
     if up and first:
         return False
@@ -83,7 +86,7 @@ def _pair(scene, k, up):
         if moved:
             A = _living(A, s)
             known = set(link.values())
-            late = [n for n in B if (n[1] if n[0] == "OBJ" else precomp.ctl(n[1])) not in known and not _gone(k, n)]       # ajouté là-bas entre-temps
+            late = [n for n in B if (n[1] if n[0] == "OBJ" else dossier.ctl(n[1])) not in known and not _gone(k, n)]       # ajouté là-bas entre-temps
             _transfer(A + late, s, None, {**link, **{x: x for x in every(late)}}, diff, True, k)
         elif diff:
             forget(diff)
@@ -102,7 +105,7 @@ def _pair(scene, k, up):
                 k[PLAN] = mine(A)
             return False
         forget([m for m, x in link.items() if x in diff])
-        _transfer(B, scene, precomp.folder(k, scene), {x: m for m, x in link.items()}, diff, False, k, not same)
+        _transfer(B, scene, dossier.folder(k, scene), {x: m for m, x in link.items()}, diff, False, k, not same)
     A = scan(scene, k)
     link = links(s, A)
     whole = _names(link)
@@ -116,7 +119,7 @@ def _pair(scene, k, up):
 
 def _gone(k, n):
     """Ce calque de l'origine était-il déjà là la dernière fois ? S'il n'a plus de reflet, c'est qu'on l'a retiré ici"""
-    return (n[1] if n[0] == "OBJ" else precomp.ctl(n[1])).name in k.get(KNOWN, ())
+    return (n[1] if n[0] == "OBJ" else dossier.ctl(n[1])).name in k.get(KNOWN, ())
 
 
 def settle(scene):
@@ -164,7 +167,7 @@ def settle(scene):
         _out.clear()
         done |= _deep[0]
         if done:
-            from .layers import sync_stack
+            from .empile import sync_stack
             for c in raised:
                 if _deep[0]:                            # de simples valeurs ne changent ni l'ordre ni les durées
                     sync_stack(c)
@@ -189,7 +192,7 @@ def _tidy(scene):
             free(scene, k)
             done = True
         else:
-            inside.update(precomp.folder(k, scene).all_objects)
+            inside.update(dossier.folder(k, scene).all_objects)
     for o in [o for o in scene.objects if o is not None and OF in o and o not in inside]:
         if NAMED in o:
             _out.append((o, o[NAMED][1]))
@@ -216,11 +219,13 @@ def place(context, s, dest=None, anchor=None, after=False, frame=None, at=None):
     c["ak_dossier"], c.ak_ouvert = 1, False
     scene.collection.children.link(c)
     if anchor is None and dest is None:
-        dest = precomp.inside(scene)
-        anchor = next((n[1] for n in folders.branch(folders.tree(scene), dest) if n[1] != c), None)
+        dest = dossier.inside(scene)
+        anchor = next((n[1] for n in dossiers_lus.branch(dossiers_lus.tree(scene), dest) if n[1] != c), None)
     folders.put(scene, [c], dest, anchor, after)
     k = precomp.make(scene, c)
-    k[COMP], k[precomp_opacite.BLOC], scene[HERE] = s, 1, 1
+    k[COMP], k[dossier_effets.BLOC], scene[HERE] = s, 1, 1
+    if film_marques.studio().needs(s):
+        k[FILM] = k["ak_bloc_avant"] = 1
     if at is not None:
         k.location.x, k.location.y = at
         context.view_layer.update()
@@ -233,9 +238,9 @@ def place(context, s, dest=None, anchor=None, after=False, frame=None, at=None):
 def left_out(s):
     """Ce qu'une compo posée ne montre pas : sa caméra, si elle bouge ou regarde de biais, et ses lumières"""
     from . import fusion_ordre
-    cam = s.camera
+    cam, away = s.camera, film_marques.shots(s)              # les compos filmées qu'elle contient ont déjà leurs lumières à elles
     moves = cam is not None and (not fusion_ordre.straight(cam.matrix_world) or cam.matrix_world.translation.xy.length > 1e-3 or any(q is not None and q.animation_data and (q.animation_data.action or q.animation_data.drivers) for q in (cam, cam.data)) or cam.constraints)
-    return bool(moves), any(o.type == "LIGHT" and not o.hide_render for o in s.objects)
+    return bool(moves), any(o.type == "LIGHT" and not o.hide_render and o not in away for o in s.objects)
 
 
 def loose(o):
@@ -243,6 +248,8 @@ def loose(o):
     for k in LINKS:
         if k in o:
             del o[k]
+    if o.type == "CAMERA" and "ak_camera" in o:         # sortie d'une compo filmée, ce n'est pas la caméra de celle-ci
+        del o["ak_camera"]
     if COMP in o and PLAN in o:                         # une compo sortie d'une autre : son contenu se relit à sa propre origine
         del o[PLAN]
     if o.data is not None and o.data.users > 1:
@@ -256,18 +263,12 @@ def loose(o):
                 ad.action_slot = ad.action.slots.get(slot.identifier)
 
 
-def fresh(n):
-    """Une copie faite par une commande ordinaire : un calque de plus, ou une compo posée une fois de plus"""
-    for k in (*LINKS, PLAN, KNOWN):
-        if k in n:
-            del n[k]
-
-
 def free(scene, k):
     """La compo posée devient un dossier ordinaire ; la compo d'origine reste dans le projet"""
     from . import fx
-    c = precomp.folder(k, scene)
-    O = [o for o in c.all_objects if not precomp.inner(o) or precomp.is_ctl(o)]
+    film_marques.studio().turn(scene, k, False)
+    c = dossier.folder(k, scene)
+    O = [o for o in c.all_objects if not dossier.inner(o) or dossier.is_ctl(o)]
     deep = {o for q in c.children_recursive if shown(q) for o in q.all_objects}         # les compos posées dedans le restent
     even = temps_lecture.neutral(k, scene)
     for q in (COMP, PLAN, KNOWN, CROP, IPS, TITLE):
@@ -289,7 +290,7 @@ def free(scene, k):
         folder_time.wire(k, scene)
         folder_time.sync(scene)
     for o in O:
-        if not precomp.is_ctl(o):
+        if not dossier.is_ctl(o):
             fx.rebuild(o)
     if not uses(scene) and HERE in scene:
         del scene[HERE]
@@ -298,7 +299,7 @@ def free(scene, k):
 
 def convert(context, c, name=""):
     """Le dossier devient une compo à part, de même taille et de même durée, posée à sa place → (compo, nombre de liens coupés)"""
-    from . import comp, comp_copie, fusion_ordre, fx
+    from . import comp, comp_copie, fusion_ordre, fx_pile, fx_table
     scene, k = context.scene, precomp.make(context.scene, c)
     home, r = host(scene, c), scene.render
     was = context.window.scene
@@ -313,8 +314,8 @@ def convert(context, c, name=""):
         k[IPS] = temps_lecture.rate(s)
         folder_time.natural(k, scene, scene.frame_start, scene.frame_start, scene.frame_end, (a, b))
     k[COMP], k[IPS], scene[HERE] = s, temps_lecture.rate(s), 1
-    if not fusion_ordre.fades(k) and not any(q[1] in fx.GROUPED for q in fx.stack(k)):        # sinon, l'image changerait : à cocher soi-même
-        k[precomp_opacite.BLOC] = 1
+    if not fusion_ordre.fades(k) and not any(q[1] in fx_table.GROUPED for q in fx_pile.stack(k)):        # sinon, l'image changerait : à cocher soi-même
+        k[dossier_effets.BLOC] = 1
     ensure_frame(scene, k)
     base = Matrix()
     k[FRAME].matrix_parent_inverse = base
@@ -335,7 +336,7 @@ def convert(context, c, name=""):
     if context.window.scene != was:
         context.window.scene = was
     settle(scene)
-    from .layers import sync_stack
+    from .empile import sync_stack
     sync_stack(s)
     T().refresh_visibility(s)
     return s, out
@@ -345,10 +346,10 @@ def _strays(scene, c):
     """Combien de calques du dossier s'appuient sur un calque resté dehors"""
     inside, n = {*c.all_objects, *c.children_recursive}, 0
     for o in c.all_objects:
-        if precomp.inner(o) and not precomp.is_ctl(o):
+        if dossier.inner(o) and not dossier.is_ctl(o):
             continue
         p = o.parent
-        n += p is not None and p not in inside and not precomp.is_ctl(p) or any((q.obj or q.coll) and (q.obj or q.coll) not in inside for q in o.ak_mattes)
+        n += p is not None and p not in inside and not dossier.is_ctl(p) or any((q.obj or q.coll) and (q.obj or q.coll) not in inside for q in o.ak_mattes)
     return n
 
 
@@ -381,7 +382,7 @@ def owed(scene):
             L.append(s)
             A = scan(c, k)
             link = links(s, A)
-            if mine(A) != k[PLAN] or plan(A, link) != plan(scan(s)) or any(list(m.get(SEEN) or ("", "")) != [sign(x), sign(m, True)] for m, x in link.items()):
+            if mine(A) != k[PLAN] or plan(A, link) != plan(scan(s, eyes=filmed_(k))) or any(list(m.get(SEEN) or ("", "")) != [sign(x), sign(m, True)] for m, x in link.items()):
                 return True
     return False
 

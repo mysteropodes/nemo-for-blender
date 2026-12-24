@@ -1,7 +1,7 @@
 """Les deux moteurs JavaScript l'un contre l'autre : mêmes valeurs, et le temps de chacun. Sur Mac, NEMO_KIT_JS doit pointer sur la bibliothèque QuickJS"""
 import os, sys, time; import numpy as np; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import exprs, units, js
+from bl_ext.user_default.nemo_kit import exprs, expr_commandes, units, js
 T = units.T(); compo(1920, 1080); ops = bpy.ops.nemo_kit; sc.render.fps = 60; sc.frame_start, sc.frame_end = 1, 3600
 def neuf(nom): ops.add_layer(kind="RECT"); o = bpy.context.object; o.name = nom; bpy.context.view_layer.update(); return o
 a, b = neuf("A"), neuf("B")
@@ -15,7 +15,7 @@ def tout(sorte):
     elif LIB: os.environ["NEMO_KIT_JS"] = LIB
     js._lib = None; exprs._engine = None; R = {}
     for n, (p, t) in L.items():
-        exprs.random.seed(3); t0 = time.time(); e = exprs.put(b, p, t); d = time.time() - t0; R[n] = (e, exprs._res.get((b.name, p)), d); exprs.remove(b, p)
+        exprs.random.seed(3); t0 = time.time(); e = expr_commandes.put(b, p, t); d = time.time() - t0; R[n] = (e, exprs._res.get((b.name, p)), d); exprs.remove(b, p)
     return R
 LIB = os.environ.get("NEMO_KIT_JS"); Q = tout("quick"); M = tout("mac") if sys.platform == "darwin" else Q
 for n in L:

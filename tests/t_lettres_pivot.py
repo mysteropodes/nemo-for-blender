@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 import numpy as np
 from commun import *
 from mathutils import Vector
-from bl_ext.user_default.nemo_kit import fx, text_range as tr
+from bl_ext.user_default.nemo_kit import fx, text_range as tr, text_prets
 C, A = bpy.context, bpy.ops.nemo_kit
 compo(480, 270)
 def cadres(o):
@@ -18,7 +18,7 @@ mil = lambda L: [(a + b) / 2 for a, b in L]
 taille = lambda L: [b - a for a, b in L]
 for cote in ("LEFT", "CENTER", "RIGHT"):
     A.add_layer(kind="TEXT", color=(1, 1, 1)); o = C.object; o.data.body, o.data.size, o.data.align_x = "HNOH\nXI", .4, cote
-    i = fx.add(C, o, "texte"); tr.set_use(o, i, ["t_rot", "t_ech"])
+    i = fx.add(C, o, "texte"); text_prets.set_use(o, i, ["t_rot", "t_ech"])
     for k, v in (("t_debut", 0), ("t_fin", 100), ("t_forme", 0), ("t_rot", 0), ("t_ech", 100)):
         if k in tr.SPEC: fx.set_param(o, i, tr.SPEC[k], float(v))
     fx.rebuild(o); base = cadres(o)

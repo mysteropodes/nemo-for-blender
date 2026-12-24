@@ -23,7 +23,7 @@ def image():
 
 
 def joue(context=None, revient=False):
-    """Lance la lecture, ou l'arrête. L'aperçu lit la compo quand il le peut ; sinon (vue 3D libre, dessin 2D, couche seule, aperçu éteint) c'est la lecture de Blender.
+    """Lance la lecture, ou l'arrête. L'aperçu lit la compo quand il le peut ; sinon (vue 3D libre, couche seule, aperçu éteint) c'est la lecture de Blender.
     revient : à l'arrêt, la tête retourne d'où elle est partie au lieu de rester sur l'image montrée"""
     c = context or bpy.context
     if _lit:

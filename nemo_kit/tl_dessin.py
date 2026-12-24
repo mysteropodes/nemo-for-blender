@@ -3,8 +3,8 @@ import traceback
 import bpy
 import gpu
 from .gfx import Pen, fit, text
+from .reperes import T
 from .style import BG, DIM, PANEL, TEXT, rgb
-from .units import T
 
 error = []                                              # erreurs déjà dites : chacune ne sort qu'une fois dans la console
 

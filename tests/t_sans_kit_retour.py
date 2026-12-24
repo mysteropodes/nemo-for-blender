@@ -2,7 +2,7 @@
 import os, sys, subprocess, json, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import fusion, fusion_ordre, sans_kit, exprs, source_text, lecteur
+from bl_ext.user_default.nemo_kit import fusion, fusion_ordre, sans_kit, exprs, expr_commandes, source_text, lecteur
 import sans_kit_cas as K
 D = OUT + "/retour"; os.makedirs(D + "/vide", exist_ok=True)
 def image(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; v = np.empty(len(i.pixels), np.float32); i.pixels.foreach_get(v); bpy.data.images.remove(i); return v.reshape(-1, 4)[:, :3]
@@ -22,7 +22,7 @@ bpy.ops.wm.save_as_mainfile(filepath=f"{d}/{n}_nu.blend")
 """
 open(D + "/nu.py", "w").write(NU)
 env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = D + "/vide"
-K.CAS["melange"] = lambda: (K.CAS["modes"](), K.CAS["texte_cles"](), print("EXPR", exprs.put(K.lay("RECT", "x", s=.1), "location", "wiggle(2, 60)")))
+K.CAS["melange"] = lambda: (K.CAS["modes"](), K.CAS["texte_cles"](), print("EXPR", expr_commandes.put(K.lay("RECT", "x", s=.1), "location", "wiggle(2, 60)")))
 for n in ("melange", "modes_et_effets_haut", "effets_au_milieu", "ordre_anime"):
     bpy.ops.wm.read_homefile(); K.monte(n); bpy.context.scene.render.image_settings.media_type = "IMAGE"; vu = rend(f"{D}/{n}_kit.png"); avant = etat(); t = time.time(); bpy.ops.wm.save_as_mainfile(filepath=f"{D}/{n}.blend", copy=True); print(n, round(time.time() - t, 2), "s", os.path.getsize(f"{D}/{n}.blend") // 1024, "ko")
     ok(n + " : rien ne reste après l'enregistrement", not restes() and etat() == avant, restes() or [(k, v, etat()[k]) for k, v in avant.items() if etat()[k] != v]); ok(n + " : même rendu après", np.abs(rend(f"{D}/{n}_kit2.png") - vu).max() < .01)

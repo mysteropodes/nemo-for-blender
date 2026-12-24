@@ -3,7 +3,7 @@ import sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as P2
-from bl_ext.user_default.nemo_kit import anchor, snap, tools, viewer, rulers
+from bl_ext.user_default.nemo_kit import anchor, ancre, snap, tools, viewer, rulers
 def pt(v): r = G("VIEW_3D", "WINDOW"); q = P2(r, A("VIEW_3D").spaces.active.region_3d, v); return r.x + q.x, r.y + q.y
 def boite(n):
     W().view_layer.update(); o = O(n); C = [o.matrix_world @ v for v in snap.corners(o)]; s = S().render
@@ -36,7 +36,7 @@ def bords():                                                                    
     a, b = boite("Carre"), boite("Mur"); R["dx"] = b[0] - a[1] - 5 / ech(); return bouge("Carre", R["dx"], 0, False)()
 def v_bord(): a, b = boite("Carre"), boite("Mur"); ok("bord contre bord", abs(a[1] - b[0]) < .1, (a, b)); ok("un trait rose pendant l'accroche", any(x0 == x1 or abs(x0 - x1) < .01 for x0, _a, x1, _b in snap.live), snap.live)
 def fin(n="Carre"):
-    x, y = pt(anchor.world(O(n))); ev(x, y, "LEFTMOUSE", "RELEASE")
+    x, y = pt(ancre.world(O(n))); ev(x, y, "LEFTMOUSE", "RELEASE")
 def v_fin(): ok("traits partis apres le geste", not snap.live, snap.live)
 def libre(**m):
     def f(): a, b = boite("Carre"), boite("Mur"); R["x"] = O("Carre").ak_x; R["dx"] = b[0] - a[1] - 5 / ech(); return bouge("Carre", R["dx"], 0, **m)()
@@ -74,7 +74,7 @@ def deux(): R["d"] = O("Mur").ak_x - O("Carre").ak_x; R["x"] = O("Carre").ak_x; 
 def v_deux(): ok("deux calques ensemble", abs(O("Mur").ak_x - O("Carre").ak_x - R["d"]) < .02 and O("Carre").ak_x - R["x"] > 80, (O("Mur").ak_x - O("Carre").ak_x, R["d"]))
 def ancre():
     """Outil Y : l'ancrage du Carre vers son coin haut gauche"""
-    a = boite("Carre"); k = ech(); x, y = pt(anchor.world(O("Carre"))); return tire(x, y, (a[0] - (a[0] + a[1]) / 2) * k + 5, ((a[2] + a[3]) / 2 - a[2]) * k - 5)
+    a = boite("Carre"); k = ech(); x, y = pt(ancre.world(O("Carre"))); return tire(x, y, (a[0] - (a[0] + a[1]) / 2) * k + 5, ((a[2] + a[3]) / 2 - a[2]) * k - 5)
 def v_ancre(): from bl_ext.user_default.nemo_kit import pivot; ok("l'ancrage accroche au coin de son calque", pivot.nearest(O("Carre")) == "TL", (O("Carre").ak_ax, O("Carre").ak_ay))
 def echap(): R["x"] = O("Carre").ak_x; return bouge("Carre", 200, 0, False)()
 def v_echap(): ok("Echap rend la place de depart", abs(O("Carre").ak_x - R["x"]) < .01, (O("Carre").ak_x, R["x"]))
@@ -90,7 +90,7 @@ def cent():
         t2 = (time.perf_counter() - t) / 200; ok("200 calques : debut du geste < 60 ms, puis < 1 ms par mouvement", t1 < .06 and t2 < .001, (f"{t1 * 1000:.1f} ms", f"{t2 * 1000:.3f} ms", len(q[0])))
 Z = []
 def glisse():
-    a = pt(anchor.world(O("Carre"))); go = snap.AK_OT_move.go
+    a = pt(ancre.world(O("Carre"))); go = snap.AK_OT_move.go
     def f(self, *b): t = time.perf_counter(); go(self, *b); bpy.context.view_layer.update(); Z.append(time.perf_counter() - t)
     snap.AK_OT_move.go = f; return bouge("Carre", 200, -90, False)()
 def v_glisse(): ok("200 calques : un pas de glissement, scene comprise", Z and max(Z[1:] or Z) < .03, [f"{t * 1000:.1f} ms" for t in Z])

@@ -1,35 +1,16 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
-import json
 import bpy
-from . import precomp, tl_data
-from .blending import image_node
+from . import dossier, tl_durees
+from .caches import groups, live, target
 from .comp import PX
+from .fx_noeuds import image_node
 from .net import Net
-from .units import T
+from .reperes import T, scenes
 
 MOD, TREE = "AK Cache", "AK Cache · "
 MODE = [("ALPHA", "Alpha", "Le calque se voit là où le cache est opaque"), ("LUMA", "Luminance", "Le calque se voit là où le cache est clair")]
 OP = [("INTER", "Croisé", "Garder ce que les deux caches montrent"), ("ADD", "Ajouté", "Garder ce que l'un ou l'autre montre")]
 MOST = 24                                               # calques lus dans un dossier qui sert de cache
-
-
-# ---------------------------------------------------------------- lecture
-def target(q):
-    return q.coll or q.obj
-
-
-def groups(o):
-    """Ses caches, puis ceux de chaque dossier où il est rangé"""
-    out = [o]
-    try:
-        out += [bpy.data.objects.get(n) for n in json.loads(o.get("ak_fxs", "") or "[0, []]")[1]]
-    except (TypeError, ValueError, IndexError):
-        pass
-    return [g for g in ([q for q in x.ak_mattes if target(q)] for x in out if x) if g]
-
-
-def live(o):
-    return [q for g in groups(o) for q in g]
 
 
 def users(scene, x):
@@ -38,18 +19,18 @@ def users(scene, x):
 
 
 def can(o):
-    return precomp.is_ctl(o) or o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} and bool(o.get("ak_calque"))
+    return dossier.is_ctl(o) or o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} and bool(o.get("ak_calque"))
 
 
 def sources(q):
     """Les calques qui dessinent ce cache"""
     if q.obj:
         return [q.obj]
-    return [x for x in q.coll.all_objects if not precomp.inner(x) and x.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}][:MOST]
+    return [x for x in q.coll.all_objects if not dossier.inner(x) and x.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}][:MOST]
 
 
 def gradient(x):
-    from .layers import color_source
+    from .aplats import color_source
     n = color_source(x)
     return n if n and n.type == "VALTORGB" else None
 
@@ -61,15 +42,15 @@ def in_shader(q):
 
 
 def is_soft(x):
-    from .fx import full
+    from .fx_pile import full
     return any(on and k in ("blur", "mask") for _i, k, on, _h in full(x))
 
 
 def loops(o, x):
     """Se servir de x couperait-il en rond ? (x découpé, plus loin, par o)"""
     seen, todo, goal = set(), [x], {o}
-    if precomp.is_ctl(o):                               # un dossier découpé : tout ce qu'il contient l'est
-        c = precomp.folder(o)
+    if dossier.is_ctl(o):                               # un dossier découpé : tout ce qu'il contient l'est
+        c = dossier.folder(o)
         goal |= {c, *c.all_objects} if c else set()
     while todo:
         y = todo.pop()
@@ -91,7 +72,7 @@ def follow(socket, x, eye=False, home=None):
     d = socket.driver_add("default_value").driver
     d.type = "SCRIPTED"
     for q in (x, home) if home else (x,):
-        tl_data.ensure_span(q)
+        tl_durees.ensure_span(q)
     P = [("p", '["ak_opacite"]'), ("u", '["ak_duree"]'), ("a", '["ak_entree"]'), ("b", '["ak_sortie"]')]
     P += [("t", '["ak_trans"]')] if "ak_trans" in x else []
     P += [("r", '["ak_rendu"]')] if "ak_rendu" in x else []                    # l'opacité d'un bloc s'applique une fois, à son image entière
@@ -115,7 +96,7 @@ def value(net, x, eye=False, home=None):
 
 def grey(net, x):
     """Luminance d'un calque de couleur unie, telle qu'on la voit"""
-    from .layers import color_source
+    from .aplats import color_source
     n = color_source(x)
     if n is None or n.type != "RGB":
         return 1.0
@@ -155,10 +136,10 @@ def image_at(net, x):
     for k in ("frame_duration", "frame_start", "frame_offset", "use_auto_refresh", "use_cyclic"):
         setattr(t.image_user, k, getattr(t0.image_user, k))
     if t0.image.source in {"MOVIE", "SEQUENCE"}:
-        from . import remap
-        s = bpy.context.scene if x.name in bpy.context.scene.objects else x.users_scene[0]
-        remap.adopt(x, s)
-        remap.wire(s, x, t)
+        from . import temps_video
+        s = bpy.context.scene if x.name in bpy.context.scene.objects else next(iter(scenes(x)), bpy.context.scene)
+        temps_video.adopt(x, s)
+        temps_video.wire(s, x, t)
     return t
 
 
@@ -247,7 +228,7 @@ def build(o, strokes=()):
         for x in sources(q):
             if x not in src:
                 mesh, lines = parts(net, net("GeometryNodeObjectInfo", {0: x}, transform_space="RELATIVE").outputs["Geometry"])
-                v = value(net, x, q.obj is None, precomp.ctl(q.coll))
+                v = value(net, x, q.obj is None, dossier.ctl(q.coll))
                 src[x] = flat(net, mesh), lines, v, is_soft(x)
     any_soft = any(s[3] for s in src.values())
 

@@ -6,10 +6,10 @@ import time
 import traceback
 import bpy
 from bpy.props import StringProperty
-from . import parcours_lieux, pen, tools, units
+from . import parcours_lieux, pen, reperes, tools
 from .parcours_bulle import PAD, WIDTH, crossed, paint, pole, spot, wrap
 from .parcours_etat import MARK, by, finished, keep_look, lessons, over, purge, put_look, redraw, tick, windows
-from .units import T
+from .reperes import T
 
 MOVE, DONE = .32, .7                                    # durées : d'un élément à l'autre, et la coche avant l'étape suivante
 SPACES = (("SpaceView3D", ("WINDOW", "HEADER", "TOOL_HEADER", "TOOLS", "UI", "ASSET_SHELF", "ASSET_SHELF_HEADER")), ("SpaceNLA", ("WINDOW", "HEADER", "UI")), ("SpaceNodeEditor", ("WINDOW", "HEADER", "TOOLS", "UI")),
@@ -54,7 +54,7 @@ class Lesson:
         P.is_dirty = dirty
         with over(w):
             bpy.ops.ed.undo_push(message="Avant la leçon")
-        ws = units.space()
+        ws = reperes.space()
         if w.workspace != ws:
             w.workspace = ws
         self.phase, self.since = "MAKE", time.time()
@@ -153,7 +153,7 @@ class Lesson:
         self.listen()
         self.look_at(t)
         step = self.step
-        if step and (self.base is not None or not self.away) and not units.gesture() and t - self.since > .2:
+        if step and (self.base is not None or not self.away) and not reperes.gesture() and t - self.since > .2:
             with over(w):
                 v = step.measure()                      # même si l'élément vient de partir : c'est souvent le geste réussi qui l'enlève
             if self.base is None:
@@ -209,7 +209,7 @@ class Lesson:
     def close(self):
         """Revient à l'instant d'avant la leçon"""
         w, wm = by(self.win), bpy.context.window_manager
-        if units.gesture():                             # le geste en cours d'abord
+        if reperes.gesture():                             # le geste en cours d'abord
             return .1
         here = w.scene.name if self.stay and MARK not in w.scene else self.scene0
         try:
@@ -490,7 +490,7 @@ class AK_OT_parcours(bpy.types.Operator):
         return c.tip if c and c.tip else cls.__doc__
 
     def execute(self, context):
-        if units.space() is None:
+        if reperes.space() is None:
             self.report({"WARNING"}, "Créer d'abord l'espace Motion, dans les préférences de Nemo Kit")
             return {"CANCELLED"}
         start(self.name, context.window)

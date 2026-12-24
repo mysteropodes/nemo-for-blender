@@ -1,15 +1,15 @@
 """Animer l'ordre des calques : le menu et les commandes de la propriété « Index ». Le calcul du rang est dans index.py"""
 import bpy
 from bpy.props import EnumProperty
-from . import precomp, precomp_opacite
+from . import dossier
 from .index import KEY, PATH, Plan, able, key, keyed, sync
-from .units import T, in_comp
+from .reperes import T, in_comp
 
 
 def off(o):
-    from . import exprs, links
-    if exprs.rec(o, PATH):
-        links.remove(o, PATH, keep=False)
+    from . import expr_notes, liens_lus
+    if expr_notes.rec(o, PATH):
+        liens_lus.remove(o, PATH, keep=False)
     if o.animation_data and T().curves_for(o, PATH):
         from .courbes import _drop
         _drop(o, PATH)
@@ -42,7 +42,7 @@ class AK_OT_index(bpy.types.Operator):
 
     def execute(self, context):
         t, s, f = T(), context.scene, context.scene.frame_current
-        L, no = [o for o in t.picked_layers(context) if precomp_opacite.LOW not in o], ""
+        L, no = [o for o in t.picked_layers(context) if dossier.LOW not in o], ""
         good = [o for o in L if not able(o)]
         if self.do == "OFF":
             for o in L:
@@ -54,7 +54,7 @@ class AK_OT_index(bpy.types.Operator):
         else:
             P = Plan(s, False)
             for o in good:
-                x = precomp.folder(o, s) if precomp.is_ctl(o) else o
+                x = dossier.folder(o, s) if dossier.is_ctl(o) else o
                 if P.line(x) is None:
                     continue
                 ns, at = P.line(x)

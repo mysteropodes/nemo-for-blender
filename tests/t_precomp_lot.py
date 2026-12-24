@@ -1,7 +1,7 @@
 """Sans fenêtre : dossier-précomp (place, opacité, effets) et caches, vérifiés au pixel."""
 import os, sys, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import folders, precomp, mattes, fx, layers
+from bl_ext.user_default.nemo_kit import folders, folders_ops, precomp, mattes, fx, layers
 from bl_ext.user_default.nemo_kit import units
 T = units.T(); O = bpy.data.objects
 def tri(): folders.settle(sc); layers.sync_stack(sc); T.refresh_visibility(sc); bpy.context.view_layer.update()
@@ -20,7 +20,7 @@ def place():
     ok("dossier deplace et agrandi", p(40, 185)[:3] == W and p(440, 185)[:3] == W and max(p(240, 185)[0], p(155, 185)[0]) < 5, [p(x, 185) for x in (40, 155, 240, 440)])
     k["ak_opacite"] = 50.0; k.update_tag(); p = R_("dossier_opacite"); ok("opacite du dossier", 100 < p(40, 185)[0] < 200, p(40, 185))
     d = folders.new(bpy.context, [c], "Grand"); kd = precomp.ctl(d); tri(); ok("dossier dans un dossier", k.parent == kd and c.name in d.children, k.parent); kd["ak_opacite"] = 50.0; kd.update_tag(); q = R_("dossier_double"); ok("opacites multipliees", q(40, 185)[0] < p(40, 185)[0] - 20, q(40, 185))
-    folders.ungroup(sc, d); folders.ungroup(sc, c); tri(); ok("degrouper garde la place", a.parent is None and abs(a.matrix_world.translation.x + 2) < .02 and abs(a.scale.x - .5) < .01 and not [o for o in sc.objects if precomp.inner(o)], (a.matrix_world.translation, a.scale))
+    folders_ops.ungroup(sc, d); folders_ops.ungroup(sc, c); tri(); ok("degrouper garde la place", a.parent is None and abs(a.matrix_world.translation.x + 2) < .02 and abs(a.scale.x - .5) < .01 and not [o for o in sc.objects if precomp.inner(o)], (a.matrix_world.translation, a.scale))
 def effet(k, kind, **v):
     i = fx.add(bpy.context, k, kind)
     for n, x in v.items(): fx.set_param(k, i, next(q for q in fx.FX[kind][3] if q[0] == n), x)

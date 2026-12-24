@@ -3,7 +3,7 @@ import os
 import shutil
 import bpy
 from bpy.app.handlers import persistent
-from . import rangement, units
+from . import rangement, reperes
 
 OLD, NEW = "After Kit", "Nemo Kit"
 
@@ -20,11 +20,11 @@ def projects(*_a):
 def spaces(*_a):
     """L'espace « After » du kit s'appelle « Motion » depuis la 0.6 : celui d'un ancien projet, ou du fichier de démarrage, prend ce nom"""
     L = bpy.data.workspaces
-    w = L.get(units.OLD_SPACE)
-    if w and units.SPACE not in L and units.ours(w):
-        w.name = units.SPACE
-    w = L.get(units.SPACE)
-    if w and not w.get("ak_espace") and units.ours(w):
+    w = L.get(reperes.OLD_SPACE)
+    if w and reperes.SPACE not in L and reperes.ours(w):
+        w.name = reperes.SPACE
+    w = L.get(reperes.SPACE)
+    if w and not w.get("ak_espace") and reperes.ours(w):
         w["ak_espace"] = True
 
 

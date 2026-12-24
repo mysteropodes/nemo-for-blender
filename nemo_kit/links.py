@@ -3,43 +3,32 @@ import json
 import re
 import bpy
 from bpy.props import IntProperty, StringProperty
-from . import anchor, expr, exprs, fx, js, units
-from .units import OPA, ROT, T
+from . import anchor, ancre, expr_commandes, expr_notes, exprs, fx_pile, js, reperes, valeurs
+from .liens_lus import drivers, notes, remove
+from .reperes import OPA, ROT, T
 
 WORDS = {"valeur", "frame", "sin", "cos", "tan", "abs", "min", "max", "pow", "sqrt", "pi", "floor", "ceil", "round", "exp", "log", "atan2", "fmod",
          "lerp", "clamp", "smoothstep", "if", "else", "and", "or", "not"}
-
-
-def notes(o):
-    try:
-        return json.loads(o.get("ak_links", "{}"))
-    except ValueError:
-        return {}
 
 
 def parts(o, p, ci=None):
     """Composantes touchées ; None pour une propriété simple"""
     if ci is not None:
         return [ci]
-    if units.ae(o, p) or p == anchor.PATH:
-        return units.comps(o, p)
+    if reperes.ae(o, p) or p == ancre.PATH:
+        return reperes.comps(o, p)
     v = o.path_resolve(p)
     return list(range(len(v))) if hasattr(v, "__len__") and not isinstance(v, str) else [None]
 
 
 def scale(o, p, i):
     """(a, b) tels que valeur affichée = a × valeur Blender + b"""
-    if p == anchor.PATH:
-        return 1.0, -anchor.zero(o)[i]
-    if not units.ae(o, p):
+    if p == ancre.PATH:
+        return 1.0, -ancre.zero(o)[i]
+    if not reperes.ae(o, p):
         return 1.0, 0.0
-    b = units.to_ae(o, p, i, 0.0)
-    return units.to_ae(o, p, i, 1.0) - b, b
-
-
-def drivers(o, p):
-    ad = o.animation_data
-    return [d for d in ad.drivers if d.data_path == p and d.driver.expression != "frame"] if ad else []
+    b = valeurs.to_ae(o, p, i, 0.0)
+    return valeurs.to_ae(o, p, i, 1.0) - b, b
 
 
 def source(o, p):
@@ -51,7 +40,7 @@ def source(o, p):
 
 def shown(o, p):
     """Texte de l'expression, tel qu'il s'affiche dans la timeline"""
-    r = exprs.rec(o, p)
+    r = expr_notes.rec(o, p)
     if r:
         L = [q.strip() for q in r["t"].strip().splitlines() if q.strip()]
         s = (L[-1] if len(L) < 2 or len(L[0]) < 4 else L[0]) + ("  …" if len(L) > 1 else "") if L else ""
@@ -60,7 +49,7 @@ def shown(o, p):
     n = notes(o).get(p)
     if n and drivers(o, p):
         s, src = n["text"], source(o, p)
-        return f"{s}   ← {src.name} : {fx.label(src, n['src'])}" if src and n.get("src") else s
+        return f"{s}   ← {src.name} : {fx_pile.label(src, n['src'])}" if src and n.get("src") else s
     fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
     for fc in T().curves_for(o, p):
         for m in fc.modifiers:
@@ -188,31 +177,8 @@ def need(o, p):
     """Propriétés qui n'existent qu'une fois demandées"""
     if p == OPA:
         T().prepare_opacity(o)
-    elif p == anchor.PATH:
+    elif p == ancre.PATH:
         anchor.ensure(o)
-
-
-def remove(o, p, keep=True):
-    """Retire l'expression en gardant la valeur du moment"""
-    if drivers(o, p) and not exprs.rec(o, p):
-        v = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).path_resolve(p) if keep else None
-        v = v.copy() if hasattr(v, "copy") else v
-        o.driver_remove(p)
-        if keep:
-            try:
-                setattr(o, p, v)
-            except (AttributeError, TypeError):
-                o[p[2:-2]] = v
-    exprs.remove(o, p)
-    n = notes(o)
-    if n.pop(p, None):
-        o["ak_links"] = json.dumps(n)
-    for fc in T().curves_for(o, p):
-        for m in [m for m in fc.modifiers if m.type in expr.MINE]:
-            fc.modifiers.remove(m)
-    if p == anchor.PATH and keep:
-        anchor.rest(o)
-    o.update_tag()
 
 
 class AK_OT_expr_text(bpy.types.Operator):
@@ -231,11 +197,11 @@ class AK_OT_expr_text(bpy.types.Operator):
     def invoke(self, context, event):
         o = context.object
         self.path = self.path or context.window_manager.ak_expr_path or "location"
-        n, r = notes(o).get(self.path), exprs.rec(o, self.path)
+        n, r = notes(o).get(self.path), expr_notes.rec(o, self.path)
         if r and "\n" in r["t"].strip():
             return bpy.ops.nemo_kit.expr_editor("INVOKE_DEFAULT", path=self.path)
         self.text = r["t"].strip() if r else n["text"] if n else shown(o, self.path) or "value"
-        return context.window_manager.invoke_props_dialog(self, width=460, title=f"Expression : {fx.label(context.object, self.path)}", confirm_text="Appliquer")
+        return context.window_manager.invoke_props_dialog(self, width=460, title=f"Expression : {fx_pile.label(context.object, self.path)}", confirm_text="Appliquer")
 
     def draw(self, context):
         c = self.layout.column()
@@ -254,11 +220,11 @@ class AK_OT_expr_text(bpy.types.Operator):
             remove(o, self.path)
             err = None
         elif js.available() and not (src and re.search(r"\bvaleur\b", self.text)):
-            err = exprs.put(o, self.path, self.text)
+            err = expr_commandes.put(o, self.path, self.text)
         elif js.available() and src and put(o, self.path, None if self.ci < 0 else self.ci, self.text, src, n.get("src"), n.get("sci")):
             src_ref = exprs.ref(src, n.get("src"), n.get("sci"))        # trop riche pour un lien simple : la même chose, en After
             remove(o, self.path)
-            err = exprs.put(o, self.path, re.sub(r"\bvaleur\b", lambda _m: src_ref or "value", self.text))
+            err = expr_commandes.put(o, self.path, re.sub(r"\bvaleur\b", lambda _m: src_ref or "value", self.text))
         elif js.available() and src:
             err = None
         else:
@@ -276,7 +242,7 @@ def whip(op, context, o, p, ci, target):
     if (q, sp) == (o, p):
         return
     err = put(o, p, ci, "valeur", q, sp, sci)
-    op.report({"WARNING"} if err else {"INFO"}, err or f"{fx.label(o, p)} suit {q.name} : {fx.label(q, sp)}")
+    op.report({"WARNING"} if err else {"INFO"}, err or f"{fx_pile.label(o, p)} suit {q.name} : {fx_pile.label(q, sp)}")
 
 
 def register():

@@ -1,9 +1,12 @@
 """Les animateurs de texte : commandes, menus et volet"""
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import fx
-from .text_range import BY, KIND, PRESETS, PROPS, SHAPES, SPEC, animate, animators, get, set_use, shown, used
-from .units import T, in_comp
+from . import fx, fx_pile
+from .reperes import T, in_comp
+from .text_lu import KIND, PROPS, SPEC, get, shown, used
+from .text_prets import PRESETS, animate, set_use
+from .text_range import SHAPES, animators
+from .text_suivi import BY
 
 
 class AK_OT_animate_text(bpy.types.Operator):
@@ -72,17 +75,17 @@ class AK_OT_animator(bpy.types.Operator):
         elif self.do == "UNPROP":
             from .courbes import _drop
             if o.animation_data and o.animation_data.action:
-                _drop(o, fx.path(i, self.key))
+                _drop(o, fx_pile.path(i, self.key))
             set_use(o, i, [k for k in used(o, i) if k != self.key])
         elif self.do == "SEED":
             o[f"fx{i}_seed"] = int(get(o, i, "seed", 1)) + 1
         else:
             k = {"BY": "by", "SHAPE": "shape", "SEL": "sel", "RAND": "rand"}[self.do]
             o[f"fx{i}_{k}"] = self.n
-        fx.save(o, fx.stack(o))
+        fx.save(o, fx_pile.stack(o))
         if t:
             if self.do in ("NEW", "PROP") and self.key:
-                t.show(o, set(t.shown(o)) | {fx.path(i, self.key)})
+                t.show(o, set(t.shown(o)) | {fx_pile.path(i, self.key)})
             t.redraw()
         return {"FINISHED"}
 
@@ -111,7 +114,7 @@ def _menus():
 
 
 def slider(c, o, i, q, t, gone=False, kind=KIND):
-    p, j = fx.path(i, q[0]), [x[0] for x in fx.FX[kind][3]].index(q[0])
+    p, j = fx_pile.path(i, q[0]), [x[0] for x in fx.FX[kind][3]].index(q[0])
     r = c.row(align=True)
     on = bool(t and t.curves_for(o, p))
     r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = p

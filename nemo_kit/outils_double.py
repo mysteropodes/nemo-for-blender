@@ -4,7 +4,8 @@ from bpy.props import StringProperty
 from .blending import image_node
 from .outils_familles import SHAPES
 from .tools import cut, new_shape, write_shape
-from .units import T, box
+from .units import T
+from .cadres import box
 
 
 

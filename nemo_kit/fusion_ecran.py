@@ -2,9 +2,9 @@
 import bpy
 from . import fx_comp
 from .comp import drop_scene
+from .dossier import LOW
 from .fusion_ordre import ASIDE, EXACT, NAME, SCREEN, TURN, VIEW, kinds
 from .net import Net
-from .precomp_opacite import LOW
 
 
 def _find(scene):

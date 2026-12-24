@@ -1,6 +1,6 @@
 """Pendant qu'on tire un fil ou un calque, la liste défile d'elle-même quand la souris arrive en haut ou en bas, et à la molette."""
 import time
-from .units import T
+from .reperes import T
 
 EDGE = 26                                               # la bande sensible, en haut et en bas de la liste
 SLOW, GAIN, FAST = 130, 8, 1800                        # pixels par seconde : à l'entrée de la bande, par pixel en plus, au maximum
