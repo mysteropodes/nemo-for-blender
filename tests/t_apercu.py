@@ -23,7 +23,7 @@ def lance_lecture(): C["t"] = time.perf_counter(); AL.joue(bpy.context);
 def milieu(): C["f1"] = AL.image(), time.perf_counter()
 def fin(): C["f2"] = AL.image(), time.perf_counter(); AL.arrete()
 def bilan():
-    d = AL.dernier; dt = C["f2"][1] - C["f1"][1]; n = (C["f2"][0] - C["f1"][0]) % NB; print("INFO", P, "lecture", d, "images en", round(dt, 2), "s :", n, "attendu", round(dt * 25, 1) % NB)
+    d = AL.dernier; dt = C["f2"][1] - C["f1"][1]; n = (C["f2"][0] - C["f1"][0]) % NB; import gpu; print("DIAG", P, "carte", gpu.platform.renderer_get(), "| lecture", d, "images en", round(dt, 2), "s :", n, "attendu", round(dt * 25, 1) % NB)
     vite("à l'heure", abs((n - dt * 25 + NB / 2) % NB - NB / 2) < 3, (n, dt * 25)); vite("aucune image sautée", d["sautees"] <= 1); ok("la tête est restée sur l'image montrée", S().frame_current == d["f"] and not AL.en_lecture()); etat("fin")
 att = [rien] * 4
 fini = lambda: len(AG.pretes(S())) == NB and all(x[2] >= AG.pleine(S()) for x in AG.RESERVE.images.values())
