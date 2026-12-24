@@ -48,9 +48,16 @@ def lieu(q=""):
     return f
 def lit(q=""): return lambda: print("DIAG lecture", q, depuis(), bpy.context.screen.is_animation_playing, W().screen.is_animation_playing, S().frame_current, (S().frame_start, S().frame_end, S().use_preview_range), S().sync_mode, "aperçu", bool(apercu_lecture._lit), apercu_garde.actif(), "modaux", [o.bl_idname for o in W().modal_operators], flush=True)
 for h in ("animation_playback_pre", "animation_playback_post"): getattr(bpy.app.handlers, h).append(lambda *a, h=h: print("DIAG", h, depuis(), flush=True))
+jeu = []
+bpy.app.handlers.frame_change_post.append(lambda s, _d=None: jeu.append(s.frame_current))
+def etat_(q, i): return lambda: print("DIAG écoute", i, q, depuis(), "joue", bpy.context.screen.is_animation_playing, W().screen.is_animation_playing, "image", S().frame_current, "posées", len(jeu), jeu[:3], jeu[-3:], "aperçu", bool(apercu_lecture._lit), "modaux", [o.bl_idname for o in W().modal_operators], flush=True)
+def ecoute(i):
+    juste = lambda: bpy.context.screen.is_animation_playing and S().frame_current > 0
+    def dit(): ok("la lecture tourne", juste(), (i, jeu[-12:])) if i == 0 or not juste() else None
+    return [lambda: S().frame_set(0), rien, etat_("avant", i), jeu.clear, lambda: touche("SPACE"), rien, etat_("après", i), *[rien] * 10, etat_("contrôle", i), dit, etat_("ensuite", i), rien, etat_("puis", i), lambda: touche("SPACE"), *[rien] * 4]
 LL = [esc, op("mode2d", on=True), rien, rien, dessine, rien, op("tool", tool="SELECT"), rien, lambda: panes.show(bpy.context, "Planche", "R"), *[rien] * 5, lambda: planche_vue.AK_PT_planche, geste(lambda: [ouvre]) , *[rien] * 8, shot("vide"), *[rien] * 4, shot("vide"),
  *[q for i, k in enumerate(SIX) for q in range_(k, i)], lambda: ok("un clic range chaque bouche dans sa case", {k: c.frames for k, c in B.table(D()).items()} == {k: [i] for i, k in enumerate(SIX)}, {k: c.frames for k, c in B.table(D()).items()}), *[rien] * 6, shot("cases"), *[rien] * 4, shot("cases"),
  note("avant"), montre(), rien, geste(lambda: [lambda: ev(*place())]), rien, geste(lambda: presse(*place())), *[rien] * 10, lambda: ok("un clic propose une suite", len(K()) >= 5 and K() != etat["avant"], K()), note("suite"), *[rien] * 5, lambda: S().frame_set(12), *[rien] * 4, shot("suite"), *[rien] * 4, shot("suite"),
  lieu("proposé"), quand(pose, 5, 60), montre("OO"), rien, quand(pose, 3, 30), lieu("posé"), geste(lambda: [lambda: ev(*place("OO"))]), rien, lambda: print("DIAG sous la souris", dessous("NLA_EDITOR"), flush=True), lieu("survol"), geste(lambda: presse(*place("OO"))), lieu("cliqué"), *[rien] * 6, lieu("après"), quand(lambda: 12 in B.table(D())["OO"].frames, 1, 60), lambda: ok("une bouche corrigée d'un clic", 12 in B.table(D())["OO"].frames, B.table(D())["OO"].frames), lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z rend la proposition", K() == etat["suite"], K()),
- lambda: S().frame_set(0), rien, lit("avant"), lambda: touche("SPACE"), *[lit()] * 12, lambda: ok("la lecture tourne", bpy.context.screen.is_animation_playing and S().frame_current > 0), lambda: touche("SPACE"), *[rien] * 4, shot("fin")]
+ *[q for i in range(14) for q in ecoute(i)], shot("fin")]
 deroule(LL, .1)
