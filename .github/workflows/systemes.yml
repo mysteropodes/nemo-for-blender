@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: true
 env:
   BLENDER: "5.3.1"
+  RIVE: 3b0a06b6661af0a1d5cf729e194a1210f2d6cfb4        # le rive-runtime dont on tire le lecteur
 
 jobs:
   moteur:
@@ -42,16 +43,59 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: "roue-${{ matrix.nom }}", path: roues, if-no-files-found: error}
 
+  lecteur:                                            # le lecteur de .riv (moteur_rive/) ; une version déjà construite se reprend telle quelle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nom: linux-x64, os: ubuntu-latest, fichier: linux_x64.so, conteneur: "quay.io/pypa/manylinux_2_28_x86_64"}
+          - {nom: windows-x64, os: windows-latest, fichier: windows_x64.dll}
+          - {nom: macos-arm64, os: macos-latest, fichier: macos_arm64.dylib}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.conteneur }}
+    timeout-minutes: 120
+    defaults: {run: {shell: bash}}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - id: fait
+        uses: actions/cache/restore@v4
+        with: {path: "nemo_kit/moteurs/lecteur_rive_${{ matrix.fichier }}", key: "lecteur-${{ matrix.nom }}-${{ hashFiles('moteur_rive/*') }}-${{ env.RIVE }}"}
+      - id: rive
+        if: steps.fait.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with: {path: rive-runtime, key: "rive-${{ matrix.nom }}-${{ env.RIVE }}-1"}
+      - if: steps.fait.outputs.cache-hit != 'true' && runner.os == 'Linux'
+        run: dnf install -y -q clang lld ninja-build python3 python3-pip libuuid-devel || dnf install -y -q --enablerepo=powertools clang lld ninja-build python3 python3-pip libuuid-devel
+      - if: steps.fait.outputs.cache-hit != 'true' && runner.os != 'Linux'
+        run: command -v ninja || python3 -m pip install --break-system-packages ninja || python -m pip install ninja
+      - if: steps.fait.outputs.cache-hit != 'true' && steps.rive.outputs.cache-hit != 'true'
+        run: bash moteur_rive/moteur.sh
+      - if: steps.fait.outputs.cache-hit != 'true' && steps.rive.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: {path: rive-runtime, key: "rive-${{ matrix.nom }}-${{ env.RIVE }}-1"}
+      - if: steps.fait.outputs.cache-hit != 'true'
+        run: RIVE_RT="$PWD/rive-runtime" bash moteur_rive/construire.sh
+      - if: runner.os == 'macOS'                          # Linux et Windows : dans Blender, avec les autres essais
+        run: python3 tests/lecteur_seul.py
+      - if: steps.fait.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: {path: "nemo_kit/moteurs/lecteur_rive_${{ matrix.fichier }}", key: "lecteur-${{ matrix.nom }}-${{ hashFiles('moteur_rive/*') }}-${{ env.RIVE }}"}
+      - uses: actions/upload-artifact@v4
+        with: {name: "lecteur-${{ matrix.nom }}", path: "nemo_kit/moteurs/lecteur_rive_${{ matrix.fichier }}", if-no-files-found: error}
+
   zip:
-    needs: moteur
+    needs: [moteur, lecteur]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {pattern: roue-*, path: nemo_kit/wheels, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: lecteur-*, path: nemo_kit/moteurs, merge-multiple: true}
       - run: |
-          ls -l nemo_kit/wheels; python3 moteur/liste_roues.py; tail -8 nemo_kit/blender_manifest.toml
+          ls -l nemo_kit/wheels nemo_kit/moteurs; python3 moteur/liste_roues.py; tail -8 nemo_kit/blender_manifest.toml
           mkdir -p dist; cd nemo_kit; zip -qr ../dist/nemo_kit.zip . -x '*__pycache__*'
       - uses: actions/upload-artifact@v4
         with: {name: nemo_kit, path: dist, if-no-files-found: error}
