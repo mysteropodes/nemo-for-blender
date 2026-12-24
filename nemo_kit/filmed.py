@@ -132,9 +132,8 @@ def turn(scene, k, state):
     for o in c.all_objects:
         if not precomp.inner(o):
             o["ak_fxs"] = "?"                           # opacité et effets : à refaire, ils ne viennent plus des mêmes dossiers
-    k[comp_layer.CROP] = ""
     precomp.rebuild(k)
-    comp_layer.settle(scene)
+    comp_layer.settle(scene)                            # enlève aussi le rognage au cadre, d'après ce que le contrôle en note : ne pas l'effacer avant
     folders.settle(scene)
     return True
 

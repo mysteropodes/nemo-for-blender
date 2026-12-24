@@ -43,4 +43,17 @@ def releve(q):
 E = []
 E += [lambda: print("DIAG carte", gpu.platform.vendor_get(), "|", gpu.platform.renderer_get(), "|", gpu.platform.backend_type_get(), flush=True)]
 for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, quand(fine, 3, 240), etat, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu"), *([releve(n)] if n in {"film_demi", "film_penche"} else []), *([refait, rien, rien, quand(fine, 3, 240), rien, rien, releve(n + " refaite")] * 2 if n == "film_penche" else [])]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
-lance([fond, rien, cadre, pose, rien, rien, *E, garde(False), eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps], .25)
+def taille(k):
+    def f(): K["k"].rotation_euler.y = 0; K["k"].scale = (k, k, 1); K["k"].update_tag(); W().view_layer.update()
+    return f
+def petit(k):
+    """Réduite, une image se lit dans ses versions réduites : si le kit ne les refait pas, la compo filmée pâlit à 50 % et disparaît à 20 %"""
+    def f():
+        v, x = vu()[0], rendu("petit")[0]; J, I = np.nonzero(np.abs(x - x[3, 3]).max(2) > .1); m = (J.min() + J.max()) // 2, (I.min() + I.max()) // 2; ok(f"compo filmée à {round(k * 100)} % : la vue a la couleur du rendu", len(I) > 50 and float(np.abs(v[m] - x[m]).max()) < .07, ((v[m] * 255).round().tolist(), (x[m] * 255).round().tolist(), len(I)))
+    return f
+def entier():
+    """Éteinte puis rallumée en étant réduite, elle gardait le rognage à son cadre : le cube perdait ses faces avant et arrière, dans la vue et au rendu"""
+    x = rendu("entier")[0]; n = int((np.abs(x - x[3, 3]).max(2) > .1).sum()); R.setdefault("faces", []).append(n); len(R["faces"]) == 2 and ok("éteinte puis rallumée : l'image est la même", R["faces"][0] > 500 and abs(R["faces"][1] / R["faces"][0] - 1) < .02, R["faces"])
+def nette(): K["k"]["ak_opacite"] = 100.0; K["k"].update_tag(); cl.settle(S())
+P = [nette] + [g for k in (.5, .35, .2, .1) for g in (taille(k), rien, rien, quand(fine, 3, 240), rien, rien, petit(k))]
+lance([fond, rien, cadre, pose, rien, rien, *E, garde(False), taille(.35), rien, rien, entier, eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, rien, entier, shot("film_rallume_vu"), temps, *P], .25)

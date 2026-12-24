@@ -3,7 +3,7 @@ import math
 import traceback
 import bpy
 import gpu
-from . import comp_lu, dossier, filmed, fusion_ordre, fusion_tranches, fusion_vue, units
+from . import comp_lu, dossier, filmed, fusion_ordre, fusion_tranches, fusion_vue, mips, units
 from .filmed import films, made, picture, roll, throw
 from .film_marques import SHEET
 from .fusion_ordre import TEMP
@@ -105,9 +105,10 @@ def expose(t, img, sp, region, samples):
         for x, n, v in keep:
             if getattr(x, n) != v:
                 setattr(x, n, v)
-    fb = gpu.types.GPUFrameBuffer(color_slots=[gpu.texture.from_image(img)])
-    with fb.bind():
+    tex = gpu.texture.from_image(img)
+    with gpu.types.GPUFrameBuffer(color_slots=[tex]).bind():
         fusion_tranches._pass("SHOW", off.texture_color, off.texture_color, (0.0, 0.0, 1.0), (0, 0, 0, 0))
+    mips.fill(tex, off.texture_color, _look["tex"])
     return off
 
 
