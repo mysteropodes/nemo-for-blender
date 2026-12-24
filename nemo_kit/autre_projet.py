@@ -111,8 +111,8 @@ def nodes_of(loan, chosen):
     return walk(tree) if chosen else [n for n in tree if n[0] == "COLL" or n[1].type not in {"CAMERA", "LIGHT"}]
 
 
-def layers(context, path, name, chosen=()):
-    """Copie des calques et des dossiers d'une compo d'un autre projet dans la compo ouverte, dans un dossier à son nom s'il y en a plusieurs → leur nombre.
+def layers(context, path, name, chosen=(), title=""):
+    """Copie des calques et des dossiers d'une compo d'un autre projet dans la compo ouverte, dans un dossier à son nom, ou nommé title, s'il y en a plusieurs → leur nombre.
     chosen : [("OBJ" ou "COLL", nom)], vide pour tout prendre"""
     scene, t, keep = context.scene, T(), set()
     loan = Loan(path, name)
@@ -133,7 +133,7 @@ def layers(context, path, name, chosen=()):
         sync_stack(scene)
         objs = [dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in made]
         if len(made) > 1:
-            c = folders.new(context, made, name)
+            c = folders.new(context, made, title or name)
             objs = [dossier.ctl(c)]
         names = named(loan, twin)
         used_ = {comp_lu.comp_of(o) for o in fresh} - {None}
@@ -170,13 +170,13 @@ def restored(scene, names):
     renommer.rename(out)
 
 
-def whole(context, path, name):
-    """Ajoute au projet une compo entière d'un autre projet, avec celles qui y sont posées → la compo"""
+def whole(context, path, name, show=True):
+    """Ajoute au projet une compo entière d'un autre projet, avec celles qui y sont posées → la compo. show : l'ouvrir"""
     loan = Loan(path, name)
     s = loan.scene
     loan.rename([o for o in loan.new("objects")])
     loan.close({s, *comp_lu.parts(s), *(q for q in loan.new("scenes") if backstage(q))})
-    if context.window:
+    if context.window and show:
         context.window.scene = s
     T().refresh_visibility(s)
     T().redraw()

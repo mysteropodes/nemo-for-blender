@@ -1,4 +1,5 @@
 """Reprendre des calques d'un autre projet : la même image, les mêmes clés, les liens entre eux, et rien d'autre ne reste dans le projet"""
+GARDE = "Rond|Fond"
 import sys, os, json, traceback; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import commun

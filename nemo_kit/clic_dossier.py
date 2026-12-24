@@ -1,5 +1,5 @@
 """Cliquer à gauche du nom d'un dossier : œil, solo, cadenas, étiquette, triangle"""
-from . import folders, folders_ops, fx_grains_ui, fx_pile, precomp, skin, tl_data, tl_places
+from . import folders, folders_ops, fx_groupes_ui, fx_pile, precomp, skin, tl_data, tl_places
 
 
 def left(context, event, c, mx, u):
@@ -30,6 +30,6 @@ def titre(event, o, row):
     all_ = event.oskey or event.ctrl
     if row.startswith(skin.GP_ROW):
         i, g = row[len(skin.GP_ROW):].split(":")
-        return fx_grains_ui.fold(o, i, g, all_)
+        return fx_groupes_ui.fold(o, i, g, all_)
     k = row[len(skin.GR_ROW):]
     tl_data.plie(o, [k] + ([f"FX{q[0]}" for q in fx_pile.stack(o)] if k == "FX" and all_ else []), k not in tl_data.plis(o))

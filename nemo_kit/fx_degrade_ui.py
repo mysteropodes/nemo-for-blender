@@ -78,7 +78,7 @@ def strip(l, o, i):
         l.label(text="")
 
 
-def draw(l, o, i, line):
+def draw(l, o, i, lines):
     """Dans Options d'effet"""
     P = {q[0]: q for q in FX["degrade"][3]}
     strip(l, o, i)
@@ -89,11 +89,7 @@ def draw(l, o, i, line):
     b = r.operator("nemo_kit.degrade_edit", text="", icon="ARROW_LEFTRIGHT")
     b.do, b.i = "FLIP", i
     n = len(D.read(o, i))
-    for k in range(n):
-        line(P[D.COLORS[k]])
-        line(P[D.PLACES[k]])
-    for k in ("fondu", "opacite", "dx", "dy", "fx", "fy"):
-        line(P[k])
+    lines([P[k] for n in range(n) for k in (D.COLORS[n], D.PLACES[n])] + [P[k] for k in ("fondu", "opacite", "dx", "dy", "fx", "fy")])
 
 
 def of(o, part):

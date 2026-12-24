@@ -1,4 +1,5 @@
 """Le trait qui tremble, à la souris : un clic dans le volet, la pelure reste nette, le trait se tait pendant qu'on dessine, il vit pendant la lecture."""
+GARDE = "Trait qui tremble"                             # le nom du modificateur, le même dans les deux langues
 import os, sys, math; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import anim2d, bucket, couleur, panes, tremble as TR
@@ -24,7 +25,7 @@ def bouton(i):
     r = next(r for a in bpy.context.screen.areas if a.type == "NLA_EDITOR" for r in a.regions if r.type == "UI" and any(q[0].startswith("AK_PT_tremble") for q in peek.panels(r))); q = next(q for q in peek.panels(r) if q[0].startswith("AK_PT_tremble")); u = 20 * bpy.context.preferences.system.ui_scale
     return r.x + q[1] + (i + .5) / 3 * (q[3] - q[1]), r.y + (q[4] - 1.9 * u if not q[6] else q[4] - .6 * u)
 LL = [esc, op("mode2d", on=True), rien, rien, op("frames", do="LAYER"), rien, rien, poses, op("tool", tool="SELECT"), rien, lambda: panes.show(bpy.context, "Propriétés", "R"), rien, rien, rien,
- geste(lambda: [lambda: clic(*bouton(0))]), rien, rien, rien, shot("ouvert"), geste(lambda: [lambda: clic(*bouton(1))]), rien, rien, rien, quand(lambda: TR.on(D()) and m(D()) and m(couleur.mate(D())), 1, 60), lambda: ok("un clic sur « Vivant » : le trait et sa couleur", TR.on(D()) and m(D()) and m(couleur.mate(D())), [x.name for x in D().modifiers]),
+ geste(lambda: presse(*bouton(0))), rien, rien, rien, shot("ouvert"), geste(lambda: presse(*bouton(1))), rien, rien, rien, quand(lambda: TR.on(D()) and m(D()) and m(couleur.mate(D())), 1, 60), lambda: ok("un clic sur « Vivant » : le trait et sa couleur", TR.on(D()) and m(D()) and m(couleur.mate(D())), [x.name for x in D().modifiers]),
  lambda: ok("il se voit tout de suite", m(D()).show_viewport and m(couleur.mate(D())).show_viewport), *[rien] * 3, shot("vivant"), lambda: S().frame_set(3), *[rien] * 4, shot("vivant3"), *[rien] * 4, shot("vivant3"),
  op("tool", tool="BRUSH"), *[rien] * 5, lambda: ok("pinceau en main : le trait reste à sa place, la couleur aussi", D().mode != "OBJECT" and not m(D()).show_viewport and not m(couleur.mate(D())).show_viewport, D().mode), shot("dessine"),
  lambda: touche("SPACE"), *[rien] * 8, lambda: ok("pendant la lecture, il vit", bpy.context.screen.is_animation_playing and m(D()).show_viewport), lambda: touche("SPACE"), *[rien] * 5, lambda: ok("puis se tait", not m(D()).show_viewport),

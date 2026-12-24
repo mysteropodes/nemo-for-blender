@@ -9,6 +9,7 @@ from .reperes import T, gesture, in_comp
 from . import rangement
 
 PREFS = ("use_keyframe_insert_available", "use_auto_keyframe_insert_needed", "use_auto_keying_warning")
+_garde = {}                                             # les mêmes en mémoire : un second Blender ouvert partage le fichier, et l'efface en quittant sa compo
 
 
 def _file():
@@ -38,18 +39,21 @@ def sync(scene=None):
         want = {PREFS[0]: not scene.ak_key_all, PREFS[1]: True, PREFS[2]: False}
         if any(getattr(e, k) != v for k, v in want.items()):
             if _mine() is None:
+                _garde.update({k: getattr(e, k) for k in PREFS})
                 with open(_file(), "w", encoding="utf-8") as f:
-                    json.dump({k: getattr(e, k) for k in PREFS}, f)
+                    json.dump(_garde, f)
             for k, v in want.items():
                 setattr(e, k, v)
         if not ts.use_keyframe_insert_auto:
             ts.use_keyframe_insert_auto = True
     else:
-        q = _mine()
-        if q is not None:
+        q = _mine() or dict(_garde)
+        _garde.clear()
+        if q:
             for k in PREFS:
                 setattr(e, k, bool(q.get(k)))
-            os.remove(_file())
+            if os.path.exists(_file()):
+                os.remove(_file())
 
 
 @bpy.app.handlers.persistent

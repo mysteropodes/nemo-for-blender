@@ -1,5 +1,6 @@
 """Un .riv comme calque : import, artboard, animation, state machine, réglages avec clés, temps, transparence, enregistrement, projet relu.
 Le fichier d'essai (869 octets, fait pour cela) : artboard Barre 200 × 100, un carré rouge qui va de x=20 à x=180 en une seconde, un repère vert au milieu ; artboard Bleu, un carré bleu à moitié transparent"""
+GARDE = "Bonjour"
 import sys, os, base64, json, shutil
 sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *

@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_edge, fx_lut, fx_dedans, fx_plus, fx_shift, fx_tons, text_noeuds, text_range
+from . import curves, fx_edge, fx_lut, fx_dedans, fx_plus, fx_shift, fx_tons, plume_masque, text_noeuds, text_range
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
@@ -279,7 +279,8 @@ def build(o):
         out = touched(net, moved, out, True)
         nt.links.new(out, e)
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie
-            holes.append(net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"])
+            far = net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
+            holes.append(net("ShaderNodeClamp", {0: far}).outputs[0] if plume_masque.used(o) else far)
         holes += leftover(net, {s[1] for s in fx if s[1] == "echo" or s[1] == "tile" and not img} | moved)
         from .mattes_image import shade
         from .caches import live

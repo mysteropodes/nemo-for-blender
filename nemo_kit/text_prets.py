@@ -19,7 +19,7 @@ def set_use(o, i, keys):
     o[f"fx{i}_use"] = json.dumps([k for k in PROPS if k in keys])
 
 
-def _keys(o, i, key, pts, soft):
+def pose_keys(o, i, key, pts, soft):
     p = fx_pile.path(i, key)
     for f, v in pts:
         o[fx_pile.prop(i, key)] = float(v)
@@ -60,7 +60,7 @@ def animate(context, o, style, by=0, out=False):
     elif style == "TYPE":
         d = max(2, round(n * fps / 14))                 # quatorze lettres par seconde
         o[f"fx{i}_shape"], keyed = 0, ["t_fin" if out else "t_debut"]
-        _keys(o, i, keyed[0], [(f, 0), (f + d, 100)], False)
+        pose_keys(o, i, keyed[0], [(f, 0), (f + d, 100)], False)
     else:
         o[f"fx{i}_shape"], keyed = 2 if out and shape == SOFT else shape, ["t_decalage"]
         fx.set_param(o, i, SPEC["t_fin"], part)
@@ -71,7 +71,7 @@ def animate(context, o, style, by=0, out=False):
             fx.set_param(o, i, SPEC["t_haut"], 60)
             fx.set_param(o, i, SPEC["t_bas"], 60)
         d = round((min(1.8, .7 + .035 * n) if n > 1 else .6) * fps)
-        _keys(o, i, "t_decalage", [(f, -part), (f + d, 100)], shape == SOFT and not out)
+        pose_keys(o, i, "t_decalage", [(f, -part), (f + d, 100)], shape == SOFT and not out)
     fx.save(o, fx_pile.stack(o))
     if t:
         t.show(o, {fx_pile.path(i, k) for k in keyed or ["t_quantite"]} | set(t.shown(o)))

@@ -1,4 +1,5 @@
 """Le trait qui tremble, sans fenêtre : l'aplat bouge avec son trait, même sur un calque de couleur ; le rythme, la reprise, une force animée, l'enlever"""
+GARDE = "Encre|Trait qui tremble"                       # des noms de modificateurs, les mêmes dans les deux langues
 import sys, os; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np

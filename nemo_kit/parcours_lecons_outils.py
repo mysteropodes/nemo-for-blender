@@ -205,7 +205,7 @@ effect = Course("effet", "Ajouter et régler un effet", big_disc, [
          lambda: at.pane("Propriétés", "AK_PT_presets"), effects, more, lambda: find_effect("flou")),
     Step("Règle-le", "Le volet Effets montre ses réglages. Tire le rayon.",
          lambda: at.pane("Effets", "AK_PT_controls"), setting, None, blurred),
-    Step("Compare", "Le bouton à gauche de son nom éteint l'effet. Clique dessus.",
+    Step("Compare", "L'œil à gauche de son nom éteint l'effet. Clique dessus.",
          lambda: at.pane("Effets", "AK_PT_controls"), lambda: bool(effects()) and effects()[0][2], off, blurred),
     Step("Dans la timeline", "Avec la souris sur la timeline, ‹E› montre les effets du calque.",
          lambda: at.line("Soleil"), lambda: shows("Soleil", radius()), yes, lambda: blurred(rows=False)),

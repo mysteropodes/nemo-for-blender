@@ -101,7 +101,7 @@ def hit(context, x, y):
 
 
 class AK_OT_text_box(bpy.types.Operator):
-    "Retailler le cadre du texte : il repasse à la ligne, les lettres gardent leur taille. Maj : garder les proportions, Cmd (Ctrl) : autour du centre"
+    "Retailler le cadre du texte : il repasse à la ligne, les lettres gardent leur taille. Maj : garder les proportions, Cmd ou Ctrl : autour du centre"
     bl_idname, bl_label, bl_options = "nemo_kit.text_box", "Retailler le cadre du texte", {"REGISTER", "UNDO", "INTERNAL"}
     part: bpy.props.IntProperty(min=0, max=7)
 

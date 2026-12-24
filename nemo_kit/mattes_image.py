@@ -1,6 +1,6 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
 import bpy
-from . import dossier, tl_durees
+from . import dossier, plume_masque, tl_durees
 from .caches import groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
@@ -227,9 +227,13 @@ def build(o, strokes=()):
     for _n, q in Q:
         for x in sources(q):
             if x not in src:
-                mesh, lines = parts(net, net("GeometryNodeObjectInfo", {0: x}, transform_space="RELATIVE").outputs["Geometry"])
+                there = net("GeometryNodeObjectInfo", {0: x}, transform_space="RELATIVE").outputs["Geometry"]
+                mesh, lines = parts(net, there)
+                if plume_masque.used(x) and is_soft(x):
+                    lines = plume_masque.lines(net, there)
                 v = value(net, x, q.obj is None, dossier.ctl(q.coll))
                 src[x] = flat(net, mesh), lines, v, is_soft(x)
+    plumes = {x for x in src if src[x][3] and plume_masque.used(x)}
     any_soft = any(s[3] for s in src.values())
 
     def marks(target_geo, domain):
@@ -245,6 +249,8 @@ def build(o, strokes=()):
                     a = net("GeometryNodeInputNamedAttribute", {"Name": "ak_a"}, data_type="FLOAT").outputs
                     a = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: a["Attribute"]}, input_type="FLOAT").outputs[0]
                     hit = net.math("MULTIPLY", hit, net("GeometryNodeSampleNearestSurface", {"Mesh": mesh, "Value": a, "Sample Position": at}, data_type="FLOAT").outputs[0])
+                    if x in plumes:
+                        hit = net("ShaderNodeClamp", {0: hit}).outputs[0]
                 k = net.math("MULTIPLY", hit, v)
                 if q.mode == "LUMA":
                     k = net.math("MULTIPLY", k, grey(net, x))
@@ -257,7 +263,7 @@ def build(o, strokes=()):
         surf = flat(net, part)
         from .fx_geo import border
         edge = net("GeometryNodeMeshToCurve", {0: surf, 1: border(net)}).outputs[0]
-        lines = [edge] + [s[1] for s in src.values() if not s[3]]
+        lines = [edge] + [s[1] for x, s in src.items() if not s[3] or x in plumes]
         big = net("GeometryNodeCurvePrimitiveQuadrilateral", {"Width": 90.0, "Height": 90.0}).outputs[0]
         # le remplissage ne garde qu'une région sur deux : une deuxième passe avec un grand cadre donne les autres
         fill = join(net, net("GeometryNodeFillCurve", {0: join(net, *lines)}).outputs[0], net("GeometryNodeFillCurve", {0: join(net, *lines, big)}).outputs[0])
@@ -266,7 +272,7 @@ def build(o, strokes=()):
         if any_soft:                                    # un cache flou se lit à chaque point : il en faut assez
             f = net("GeometryNodeAttributeDomainSize", {0: new}, component="MESH").outputs["Face Count"]
             few = lambda n: net("FunctionNodeCompare", {0: f, 1: n}, data_type="INT", operation="LESS_THAN").outputs[0]
-            lv = net("GeometryNodeSwitch", {0: few(400), 1: 2, 2: net("GeometryNodeSwitch", {0: few(24), 1: 4, 2: 6}, input_type="INT").outputs[0]}, input_type="INT").outputs[0]
+            lv = net("GeometryNodeSwitch", {0: few(400), 1: 0 if plumes else 2, 2: net("GeometryNodeSwitch", {0: few(24), 1: 4, 2: 6}, input_type="INT").outputs[0]}, input_type="INT").outputs[0]
             new = net("GeometryNodeSubdivideMesh", {0: net("GeometryNodeTriangulate", {0: new}).outputs[0], 1: lv}).outputs[0]
         for name, kind, socket, dom in (("UVMap", "FLOAT_VECTOR", "FLOAT2", "CORNER"), ("ak_a", "FLOAT", "FLOAT", "POINT")):
             if name == "UVMap" and o.type != "MESH":

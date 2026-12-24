@@ -2,7 +2,7 @@
 import sys, os, time, traceback; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import curves, fx, fx_clip, fx_grains_table as table, fx_grains_trace as trace, fx_grains_ui as ui, fx_grains_vie as vie, fx_pile, tl_data
+from bl_ext.user_default.nemo_kit import curves, fx, fx_clip, fx_grains_table as table, fx_grains_trace as trace, fx_grains_ui as ui, fx_grains_vie as vie, fx_groupes, fx_groupes_ui, fx_pile, tl_data
 C, A = bpy.context, bpy.ops.nemo_kit
 part, PX = os.environ.get("PARTIE", ""), 100
 
@@ -185,11 +185,11 @@ def _():
     o, i = pose(emission=2)
     L = fx_pile.paths(o)
     ok("plis : ce qui ne sert pas se cache", fx.path(i, "rebond") not in L and fx.path(i, "gravite") in L)
-    fold = lambda g: table.folded(tl_data.plis(o), i, g)
+    fold = lambda g: fx_groupes.folded(tl_data.plis(o), i, g)
     ok("plis : au départ, Physique est fermé et Émetteur ouvert", fold("phys") and not fold("emet"))
-    ui.fold(o, i, "phys"); ui.fold(o, i, "emet")
+    fx_groupes_ui.fold(o, i, "phys"); fx_groupes_ui.fold(o, i, "emet")
     ok("plis : un clic change chacun", not fold("phys") and fold("emet"))
-    ui.fold(o, i, "phys")
+    fx_groupes_ui.fold(o, i, "phys")
     tl_data.show(o, [fx.path(i, "gravite")])
     ok("plis : un réglage demandé ouvre son groupe", not fold("phys"))
     o[fx.prop(i, "rebond")] = 50.0; o.keyframe_insert(fx.path(i, "rebond"), frame=1)

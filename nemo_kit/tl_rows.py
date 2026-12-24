@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import ancre, dossier, dossiers_lus, film_marques, fx_grains_table, fx_pile, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
+from . import ancre, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
 from .reperes import T
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 
@@ -149,8 +149,8 @@ def _props(o):
         L = sorted((p for p in mine if p.startswith(f'["fx{i}_') and fx_pile.spec(o, p)), key=lambda p: order.get(p, 999))
         if L or S and not fx_pile.params(kind, o, i):        # un effet sans réglage montre au moins son nom
             out.append((f"{FX_ROW}{i}", None))
-            if kind == fx_grains_table.KIND and f"FX{i}" not in shut:
-                out += grouped(i, [p for p in L if p in order], shut)
+            if kind in fx_groupes.GROUPS and f"FX{i}" not in shut:
+                out += grouped(i, kind, [p for p in L if p in order], shut)
                 continue
             out += [(p, None) for p in L] if f"FX{i}" not in shut else []
     if o.type == "ARMATURE" and o.ak_os_ouvert:
@@ -161,15 +161,15 @@ def _props(o):
     return out
 
 
-def grouped(i, L, shut):
+def grouped(i, kind, L, shut):
     """Les réglages d'un effet long, sous le titre de leur groupe"""
     out, here = [], None
     for p in L:
-        g = fx_grains_table.WHERE[p[4:-2].partition("_")[2]]
+        g = fx_groupes.WHERE[kind, p[4:-2].partition("_")[2]]
         if g != here:
             out.append((f"{GP_ROW}{i}:{g}", None))
             here = g
-        if not fx_grains_table.folded(shut, i, g):
+        if not fx_groupes.folded(shut, i, g):
             out.append((p, None))
     return out
 

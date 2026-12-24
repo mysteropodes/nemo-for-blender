@@ -74,7 +74,8 @@ if quoi == "dossiers":
         r("b%d" % i, x - 10, y + 10, c=(.8, .2, .1), e=.15); r(m.lower(), x + 10, y - 10, forme="ELLIPSE", c=(.2, .6, .9), e=.15).active_material.ak_mode = m
     compare("fusion"); o = r("add", 110, -60); o.active_material.ak_mode = "ADD"; t, e = svg("add"); ok("Addition : remplacée, et dite", len(e.lost) == 1 and "mix-blend-mode:screen" in t, e.lost)
 if quoi == "trois_d":
-    comp.setup(sc, 480, 270, 25, 4, W, "3D"); [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type != "CAMERA"]; a = r("p1", -120, 40, "stroke", largeur=40, couleur=NOIR); a.rotation_euler = (.3, .9, .1); b = r("p2", 0, 0, forme="ELLIPSE", c=(.9, .2, .1)); b.location.z = 2; b.rotation_euler.x = .8
+    # la caméra du kit, de face : dans un profil neuf, celle de la scène de Blender restait et regardait de biais, par derrière
+    [bpy.data.objects.remove(o) for o in list(sc.objects)]; comp.setup(sc, 480, 270, 25, 4, W, "3D"); [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type != "CAMERA"]; a = r("p1", -120, 40, "stroke", largeur=40, couleur=NOIR); a.rotation_euler = (.3, .9, .1); b = r("p2", 0, 0, forme="ELLIPSE", c=(.9, .2, .1)); b.location.z = 2; b.rotation_euler.x = .8
     t = r("p3", 80, -40, forme="TEXT", e=.4, c=(0, 0, 0)); t.rotation_euler = (-.5, -.7, .2); g = new("GRADIENT", "p4", -100, -80); g.scale = (.2, .2, 1); g.rotation_euler.y = .9
     for o in (a, b, t, g): o["ak_3d"] = True
     sc.camera.location.x += .3; C.view_layer.update(); t, e = compare("camera"); ok("perspective : du vecteur, rangé par distance", not e.drawn and "matrix" in t and [i for i in ids(t) if i in ("p2", "p3")] == ["p3", "p2"], e.drawn)

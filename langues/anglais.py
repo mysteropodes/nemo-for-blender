@@ -82,10 +82,10 @@ def americain(t):
 
 
 def reglages(v):
-    """Les réglages d'un effet : écrits dans la table, ou, pour Particules, rangés par groupes dans la sienne"""
+    """Les réglages d'un effet : écrits dans la table, ou, pour Particules et Boîte, rangés par groupes dans la leur"""
     if isinstance(v.elts[3], ast.List):
         return v.elts[3].elts
-    with open(os.path.join(SRC, "fx_grains_table.py"), encoding="utf-8") as f:
+    with open(os.path.join(SRC, v.elts[3].value.id + ".py"), encoding="utf-8") as f:
         t = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "GROUPS")
     return [q for g in t.value.elts for q in g.elts[3].elts]
 

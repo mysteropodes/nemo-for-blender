@@ -50,7 +50,7 @@ at.home, at.timeline, at.need, at.strip = KEPT; s.ak_defile = 0
 import time, traceback
 B = bpy.data                                            # par attribut : l'essai en anglais traduit les chaînes
 data = lambda: {n: sorted(q.name for q in K) for n, K in enumerate((B.scenes, B.objects, B.curves, B.meshes, B.materials, B.actions, B.collections, B.worlds, B.cameras, B.grease_pencils, B.node_groups, B.images, B.workspaces))}
-from bl_ext.user_default.nemo_kit import anim2d, anim2d_ops, canvas, viewer
+from bl_ext.user_default.nemo_kit import anim2d, anim2d_ops, canvas, depart, viewer
 etat.stretch = at.fit = anim2d.zoom_cells = anim2d_ops.zoom_cells = canvas.fit = viewer.set_percent = lambda *_a, **_k: None         # jamais dessinées sans fenêtre, la timeline et la vue ne se déplacent pas : Blender y plante
 P.reperes = Sn(**{**vars(reperes), "gesture": lambda *_a: False})
 def leçon(c):
@@ -72,6 +72,9 @@ def leçon(c):
         r.beat()
     return faults
 if bpy.context.window_manager.windows:
+    if not reperes.space():                             # un profil neuf : l'espace Motion vient du fichier du kit, comme au premier lancement (depart.py)
+        with bpy.data.libraries.load(depart.BLEND) as (_there, here): here.workspaces = [reperes.SPACE]
+        here.workspaces[0]["ak_espace"] = True
     was = data()
     for c in C:
         f = leçon(c); left = {k: sorted(set(v) ^ set(was[k])) for k, v in data().items() if v != was[k]}

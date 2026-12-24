@@ -25,6 +25,11 @@ def dossier(): a, b = lay("RECT", "a", (1, 0, 0), x=-1, s=.2), lay("ELLIPSE", "b
 @essai
 def effets(): o = lay("RECT", "a", (1, .4, 0), s=.3); [fx.add(C, o, k) for k in ("blur", "shadow", "wave", "rough", "hue")]
 @essai
+def boite():      # l'effet Boîte : par mot, découpe, tracé rond, ombre, et une arrivée
+    from bl_ext.user_default.nemo_kit import boite_ui, boite_anim, text_suivi
+    for n, (y, k, v) in enumerate(((1.5, "bulle", {}), (.4, "troue", {}), (-.7, "mots", {"cache": 3}), (-1.7, "surligneur", {"oopa": 60}))):
+        o = lay("TEXT", f"b{n}", (1, 1, 1), y=y, s=.6); o.data.body = "Un mot en boite"; i = fx.add(C, o, "boite"); boite_ui.model(o, i, k); [o.__setitem__(fx.prop(i, q), float(z)) for q, z in v.items()]; fx.rebuild(o); sc.frame_set(1); boite_anim.arrive(C, o, i, "0" if n else "REBOND")
+@essai
 def effets_08():      # un rang de formes et une image, un ou deux effets de la 0.8 chacun, dont un animé
     for n, K in enumerate((("warp", "bw"), ("mirror", "vib"), ("bend", "rramp"), ("polar",), ("kaleido",), ("iris", "sweep"), ("blocks", "flare"), ("hatch", "transfo"))):
         o = lay("RECT", f"f{n}", (1, .4, 0), x=-3 + n * .85, s=.12); I = [fx.add(C, o, k) for k in K]

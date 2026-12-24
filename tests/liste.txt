@@ -83,7 +83,8 @@ l t_precomp_lot
 l t_manques_lot
 l t_dossier_ops
 p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine
-p t_comps convertir,reglages,fichier,annule,nouveau08,bords,effets08
+p t_comps convertir,reglages,fichier,annule
+p t_comps nouveau08,bords,effets08
 l t_comps_annule
 l t_rendu_fil
 l t_diag_scenes
@@ -454,6 +455,13 @@ l t_brosses
 l t_dessin_espace
 f dessin_espace_ecran
 f brosses_ecran
+f brosses_atelier_ecran
+l t_plume_masque
+f plume_ecran
+f fx_vitrine_ecran
+f fx_cartes_ecran
+l t_prereglages
+f prereglages_ecran
 l t_maille_os
 f maille_os_ecran
 l t_flou_dossier
@@ -478,3 +486,10 @@ l t_lettres_ailleurs
 f lettres_ecran
 l t_anglais_nouveautes
 l t_premiere_fois
+p t_boite formes,choix,bouton
+p t_boite decoupage,cache,dehors
+p t_boite modeles
+p t_boite arrivees
+p t_boite reste
+f boite_ecran
+p t_sans_kit boite

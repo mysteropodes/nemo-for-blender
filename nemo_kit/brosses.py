@@ -5,11 +5,28 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, IntProperty, PointerProperty, StringProperty
 from . import brosse_trait as bt
-from . import bucket, fichiers, paint, traits_pose
+from . import bucket, fichiers, langue, paint, traits_pose
 
 FILE = "brosses.json"
 PLAIN = "Pinceau simple"                                # aucune brosse du kit : le trait de Blender tel quel
 KEYS = tuple(bt.REGLAGES)
+
+
+def _word(n):
+    """Le nom d'un modèle, écrit quand Blender était dans l'autre langue"""
+    return next((x for x in (n, langue.dico()["py"].get(n), langue.back().get(n)) if x in bt.MODELES or x == PLAIN), n)
+
+
+def _sane(d):
+    if d["aspect"] not in {"VIGN", "LISTE"}:
+        d["aspect"] = "LISTE"
+    d["jeux"] = [k for k in d["jeux"] if isinstance(k, str)]
+    for k in ("fav", "rec"):
+        d[k] = [_word(n) for n in d[k] if isinstance(n, str)]
+    d["mains"] = {_word(n): v for n, v in d["mains"].items()}
+
+
+choix = fichiers.Choix("brosses_choisies.json", {"fav": ["Encre", "Crayon", "Pinceau rond", "Aplat"], "rec": [], "vue": "ALL", "aspect": "LISTE", "plies": [], "jeux": [], "ou": {}, "mains": {}}, _sane)      # jeux : mes dossiers ; ou : le dossier de chaque brosse ; mains : la taille et l'opacité de chacune
 _etat = {"lu": False, "mes": {}, "quiet": False}
 
 
@@ -42,8 +59,23 @@ def changed(b=None):
     return b.nom != PLAIN and values(b) != every().get(b.nom)
 
 
+def hand(n, back=False):
+    """Chaque brosse garde sa taille et son opacité : les noter, ou les rendre. Une brosse jamais prise garde celles du moment"""
+    b, d = _brush(), choix.all()["mains"]
+    if b is None:
+        return
+    if not back:
+        choix.put("mains", {**d, n: [_wide(None), round(b.strength, 3)]})
+    elif isinstance(d.get(n), list) and len(d[n]) == 2:
+        _widen(None, max(1, min(5000, int(d[n][0]))))
+        b.strength = max(0.0, min(1.0, float(d[n][1])))
+
+
 def pick(n):
     b, v = held(), every().get(n)
+    if b.nom != n:
+        hand(b.nom)
+        hand(n if v else PLAIN, True)
     b.nom = n if v else PLAIN
     for k, x in (v or bt.DE_BASE).items():
         setattr(b, k, x)
@@ -64,7 +96,62 @@ def save(n):
 def drop(n):
     if _etat["mes"].pop(n, None) is not None and held().nom == n:
         pick(PLAIN)
+    renamed(n, None)
     keep()
+
+
+def free(n):
+    """Ce nom, ou le même avec un numéro s'il est pris"""
+    n = n.strip()[:60].lstrip("@/") or "Ma brosse"
+    k, i = n, 2
+    while k == PLAIN or k in every():
+        k, i = f"{n} {i}", i + 1
+    return k
+
+
+def renamed(n, to):
+    """Ses favoris, son dossier et sa taille suivent une brosse qui change de nom ; to None : elle n'existe plus"""
+    d = choix.all()
+    for k in ("fav", "rec"):
+        choix.put(k, [to if q == n else q for q in d[k] if q != n or to])
+    for k in ("ou", "mains"):
+        choix.put(k, {to if q == n else q: v for q, v in d[k].items() if q != n or to})
+
+
+def rename(n, to):
+    """Change le nom d'une de mes brosses, à sa place dans la liste → son nouveau nom"""
+    if not mine(n) or to.strip() == n:
+        return n
+    to = free(to)
+    _etat["mes"] = {to if k == n else k: v for k, v in _etat["mes"].items()}
+    renamed(n, to)
+    if held().nom == n:
+        held().nom = to
+    keep()
+    return to
+
+
+def add(n, v, home=""):
+    """Une brosse de plus parmi les miennes → son nom"""
+    n = free(n)
+    _etat["mes"][n] = clean(v)
+    if home:
+        choix.put("ou", {**choix.all()["ou"], n: home})
+    keep()
+    return n
+
+
+def store():
+    """Mes brosses : {nom: réglages}"""
+    return _etat["mes"]
+
+
+def write():
+    """Range les réglages du moment dans la brosse tenue, si elle est à moi"""
+    n = held().nom
+    if mine(n):
+        _etat["mes"][n] = values()
+        keep()
 
 
 def keep():
@@ -91,7 +178,8 @@ def load():
     if b is None or not isinstance(d, dict):
         return
     _etat["mes"] = {str(n): clean(v) for n, v in d.get("mes", {}).items()} if isinstance(d.get("mes"), dict) else {}
-    b.nom = d["nom"] if d.get("nom") in every() else PLAIN
+    n = _word(d.get("nom"))
+    b.nom = n if n in every() else PLAIN
     for k, x in clean(d.get("reglages") if b.nom != PLAIN else {}).items():
         setattr(b, k, x)
 
@@ -195,9 +283,21 @@ def _widen(self, v):
         b.size = v
 
 
+def _strong(_self):
+    b = _brush()
+    return 100 if b is None else round(100 * b.strength)
+
+
+def _strengthen(_self, v):
+    b = _brush()
+    if b:
+        b.strength = v / 100
+
+
 class AK_Brosse(bpy.types.PropertyGroup):
     nom: StringProperty(default=PLAIN)
     taille: IntProperty(name="Taille du pinceau", description="En pixels de la compo", subtype="PIXEL", min=1, max=5000, soft_max=300, get=_wide, set=_widen)
+    force: IntProperty(name="Opacité", description="L'opacité du trait", subtype="PERCENTAGE", min=0, max=100, get=_strong, set=_strengthen)
     sorte: EnumProperty(name="Trait", items=[("LINE", "Ligne", "Un trait plein"), ("HAIRS", "Poils", "Des poils côte à côte, comme un pinceau sec"), ("DOTS", "Points", "Des points posés le long du trait"),
                                              ("FILL", "Aplat", "Le contour dessiné se remplit au relâcher")])
     pression: number("Pression", "Ce que la pression du stylet enlève à l'épaisseur", "pression")

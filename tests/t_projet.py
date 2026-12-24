@@ -1,4 +1,6 @@
 """Le panneau Projet : dossiers, étiquettes, tri, recherche, à quoi sert chaque élément, rangement automatique, fichiers déplacés, projet rassemblé"""
+GARDE = "Images"                                        # des photos : « Images » en anglais aussi
+DIT = {"01 Compos": "01 Comps", "02 Précompos": "02 Precomps", "04 Inutilisés": "04 Unused", "04 Sons": "04 Sounds", "/don/essai (rassemblé)": "/don/essai (collected)", "/chez un ami/Médias/": "/chez un ami/Media/"}
 import os, sys, shutil; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, projet_lu as P, projet_range as R, projet_liens as L_, projet_ligne as V, tl_data
 C, A, N_ = bpy.context, bpy.ops.nemo_kit, os.path.normpath; D = os.path.join(OUT, "projet"); shutil.rmtree(D, ignore_errors=True); os.makedirs(D + "/a/photos"); os.makedirs(D + "/b")

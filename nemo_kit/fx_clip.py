@@ -456,6 +456,9 @@ class AK_MT_fx_row(bpy.types.Menu):
         q = next((q for q in picked if q[0] == "FX"), None)
         l.separator()
         if q:
+            for do, text, icon in (("UP", "Monter", "TRIA_UP"), ("DOWN", "Descendre", "TRIA_DOWN"), ("RESET", "Réinitialiser", "LOOP_BACK")):
+                b = l.operator("nemo_kit.fx_edit", text=text, icon=icon)
+                b.do, b.i = do, q[2]
             l.operator("nemo_kit.fx_rename", text="Renommer…").i = q[2]
         l.operator("nemo_kit.fx_drop", text="Supprimer")
 

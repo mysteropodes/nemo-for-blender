@@ -34,10 +34,7 @@ GROUPS = (
     ("rendu", "Rendu", False, [("fusion", "Mélange des grains", F, 0, 0, 2), ("ordre", "Ordre", F, 0, 0, 2)]),
 )
 PARAMS = [q for _k, _t, _o, L_ in GROUPS for q in L_]
-WHERE = {q[0]: g[0] for g in GROUPS for q in g[3]}      # réglage → son groupe
 FIRST = {g[3][0][0]: g[0] for g in GROUPS}              # premier réglage d'un groupe → ce groupe
-NAMES = {g[0]: g[1] for g in GROUPS}
-SHUT = {g[0] for g in GROUPS if not g[2]} | {"cours"}   # repliés tant qu'on ne les ouvre pas ; « cours » : les courbes de la vie
 
 LISTS = {"emission": ("En continu", "D'un coup", "Toujours là"),
          "source": ("Un point", "Une boîte", "Un disque", "Un anneau", "La surface du calque", "Le contour du calque"),
@@ -71,26 +68,6 @@ MODELS = {
     "Bulles": (dict(emission=2, debit=14, source=1, ey=560, large=1700, haut=20, dessin=7, taille=90, htaille=75, vie=6, hrot=0, elan=190, helan=45, cone=12, turb=50, turbt=300, opacite=90, couleur=(.75, .9, 1, 1), enfants=3, enb=7, evie=.35, etaille=16, eelan=140), {"taille": [(0, .3), (.2, 1), (1, 1)], "opacite": [(0, 0), (.1, 1), (1, 1)]}),
     "Magie": (dict(emission=0, debit=170, dessin=3, taille=46, htaille=75, vie=1.4, hvie=50, sens=1, elan=420, helan=70, gravite=90, frein=20, turb=60, turbt=200, scint=60, scintv=9, teinte=2, fusion=1), {"couleur": [(0, (1, 1, 1, 1)), (.35, (1, .8, .35, 1)), (1, (.75, .25, 1, 1))], "taille": [(0, .2), (.15, 1), (1, 0)], "opacite": [(0, 1), (.7, 1), (1, 0)]}),
 }
-
-
-def mark(i, g):
-    """Ce qu'on retient d'un groupe qui n'est pas comme au départ : « GP3:emet » replié, « GO3:phys » ouvert"""
-    return f"{'GO' if g in SHUT else 'GP'}{i}:{g}"
-
-
-def folded(kept, i, g):
-    return (mark(i, g) in kept) != (g in SHUT)
-
-
-def opens(paths):
-    """→ (à oublier, à retenir) pour que ces réglages se voient. Tout l'effet demandé d'un coup : ses groupes restent comme ils sont"""
-    mine = {}
-    for p in paths:
-        i, _, k = p[4:-2].partition("_") if p.startswith('["fx') else ("", "", "")
-        if k in WHERE:
-            mine.setdefault(i, []).append(WHERE[k])
-    L = {(i, g) for i, G in mine.items() if len(G) < 20 for g in G}
-    return {mark(i, g) for i, g in L if g not in SHUT}, {mark(i, g) for i, g in L if g in SHUT}
 
 
 def idle(key, g):

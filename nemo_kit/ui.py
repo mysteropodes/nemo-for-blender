@@ -1,7 +1,7 @@
-"""Panneaux de droite : Propriétés, Aligner, Texte, Animations prédéfinies, Nouveau calque (touche N)."""
+"""Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, brosses_ui, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
-from .fx_ui import draw_browser
+from . import align, boite_ui, brosses_ui, bucket, comp_lu, dims, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
+from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
 from .text_anim import inputs_of, modifier_of
@@ -160,6 +160,7 @@ class AK_PT_text(_P):
             if in_comp(context.scene) and o.select_get():
                 shape_look.draw_text(c, context)
             l.row(align=True).prop(d, "align_x", expand=True, icon_only=True)
+            boite_ui.button(l, context)
             l.operator("nemo_kit.show_text", text="Animer ce texte", icon="FONT_DATA")
         m = modifier_of(o)
         if m:
@@ -170,7 +171,7 @@ class AK_PT_text(_P):
 
 
 class AK_PT_presets(_P):
-    bl_label = "Effets et animations prédéfinies"
+    bl_label = "Liste d'effets"
     bl_order = 3
 
     @classmethod

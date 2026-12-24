@@ -6,12 +6,12 @@ import copy
 from . import dispo_arbre as arbre
 
 START = {"L": [["Projet", ["AK_PT_project"]], ["Effets", ["AK_PT_controls"]]],
-         "R": [["Outils", ["AK_PT_tools"]], ["Planche", ["AK_PT_planche", "AK_PT_bouches"]], ["Shapper", ["AK_PT_rig"]], ["Suivi", ["AK_PT_track"]], ["Rendu", ["AK_PT_queue"]], ["Boutons", ["AK_PT_kbar"]],
+         "R": [["Outils", ["AK_PT_tools"]], ["Brosses", ["AK_PT_brosses_volet"]], ["Planche", ["AK_PT_planche", "AK_PT_bouches"]], ["Shapper", ["AK_PT_rig"]], ["Suivi", ["AK_PT_track"]], ["Rendu", ["AK_PT_queue"]], ["Boutons", ["AK_PT_kbar"]],
                ["Propriétés", ["AK_PT_selected", "AK_PT_tween", "AK_PT_tremble", "AK_PT_align", "AK_PT_text", "AK_PT_presets", "AK_PT_layers", "AK_PT_comp"]],
-               ["Scripts", ["AK_PT_scripts_open", "AK_PT_scripts"]], ["Texte", ["AK_PT_text_presets", "AK_PT_animators"]]]}
+               ["Préréglages", ["AK_PT_prereglages"]], ["Scripts", ["AK_PT_scripts_open", "AK_PT_scripts"]], ["Texte", ["AK_PT_text_presets", "AK_PT_boite", "AK_PT_animators"]]]}
 HAUT, BAS = [300, 1160, 308], [1440, 345]
 ARBRE = {"d": "r", "n": [{"d": "c", "n": ["L", "VIEW", "R"], "t": HAUT}, {"d": "c", "n": ["TIME", "KEASE"], "t": BAS}], "t": [670, 374]}
-SHORT = {"AK_PT_presets": "Préréglages", "AK_PT_text": "Caractère", "AK_PT_comp": "Compo", "AK_PT_layers": "Calques", "AK_PT_tools": "Outils", "AK_PT_controls": "Effets", "AK_PT_kbar": "Boutons", "AK_PT_queue": "Rendu"}
+SHORT = {"AK_PT_presets": "Liste d'effets", "AK_PT_text": "Caractère", "AK_PT_comp": "Compo", "AK_PT_layers": "Calques", "AK_PT_tools": "Outils", "AK_PT_controls": "Effets", "AK_PT_kbar": "Boutons", "AK_PT_queue": "Rendu"}
 noms = {}                                               # volet : le titre qu'il affiche. Rempli par docking
 origine = {}                                            # volet : l'onglet que dit sa classe
 fermes = []                                             # volets que leur classe veut repliés au départ

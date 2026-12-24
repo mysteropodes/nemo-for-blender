@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import fx, fx_grains_table as table, fx_grains_ui as gui, panes, tl_data
+from bl_ext.user_default.nemo_kit import fx, fx_grains_table as table, fx_grains_ui as gui, fx_groupes, fx_groupes_ui, panes, tl_data
 o = lambda: O("Rectangle")
 i = lambda: next(n for n, k, _on in fx.stack(o()) if k == table.KIND)
 def vue(): return bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW"))
@@ -11,10 +11,10 @@ def cree():
     with vue(): bpy.ops.nemo_kit.add_layer(kind="RECT"); bpy.ops.nemo_kit.fx_add(kind=table.KIND); gui.model(o(), i(), "Magie", S())
     S().frame_set(30); panes.show(bpy.context, "Effets"); touche("E")
 def v_pose(): ok("l'effet est posé", len(fx.stack(o())) == 1, fx.stack(o())); R["n"] = montrees(); ok("la timeline montre ses lignes", R["n"] > 3, R["n"]); shot("g_ouvert")()
-def replie(): gui.fold(o(), i(), "emet", True); [a.tag_redraw() for a in W().screen.areas]
+def replie(): fx_groupes_ui.fold(o(), i(), "emet", True); [a.tag_redraw() for a in W().screen.areas]
 def v_replie(): ok("replier les groupes raccourcit la timeline", montrees() < R["n"], (montrees(), R["n"])); shot("g_replie")()
-def ouvre(): gui.fold(o(), i(), "grain", False); [a.tag_redraw() for a in W().screen.areas]
-def v_ouvre(): ok("un seul groupe ouvert", not table.folded(tl_data.plis(o()), i(), "grain") and table.folded(tl_data.plis(o()), i(), "emet")); shot("g_grain")()
+def ouvre(): fx_groupes_ui.fold(o(), i(), "grain", False); [a.tag_redraw() for a in W().screen.areas]
+def v_ouvre(): ok("un seul groupe ouvert", not fx_groupes.folded(tl_data.plis(o()), i(), "grain") and fx_groupes.folded(tl_data.plis(o()), i(), "emet")); shot("g_grain")()
 def change(nom):
     def f(): gui.model(o(), i(), nom, S()); S().frame_set(40)
     return f

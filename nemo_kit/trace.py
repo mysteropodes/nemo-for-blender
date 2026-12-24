@@ -10,8 +10,8 @@ PATH = '["ak_trace"]'
 
 
 def flat(o):
-    """La forme actuelle en nombres : [[fermé, [lisse, x, y, x, y, x, y], …], …]"""
-    return [[sp.use_cyclic_u, *([int(p.handle_left_type == "ALIGNED"), *(round(v, 5) for h in (p.co, p.handle_left, p.handle_right) for v in h[:2])] for p in sp.bezier_points)] for sp in o.data.splines]
+    """La forme actuelle en nombres : [[fermé, [lisse, x, y, x, y, x, y, largeur du contour progressif s'il y en a une], …], …]"""
+    return [[sp.use_cyclic_u, *([int(p.handle_left_type == "ALIGNED"), *(round(v, 5) for h in (p.co, p.handle_left, p.handle_right) for v in h[:2]), *([round(p.tilt, 6)] if p.tilt else [])] for p in sp.bezier_points)] for sp in o.data.splines]
 
 
 def curve(o):
@@ -23,16 +23,20 @@ def animated(o):
     return o.type == "CURVE" and "ak_trace" in o and curve(o) is not None
 
 
+def wide(p):
+    return p[7] if len(p) > 7 else 0.0
+
+
 def split(sp, n):
     """Ajoute des points sur le plus long segment jusqu'à en avoir n, sans changer la forme"""
     from . import pen_points
     from mathutils import Vector
     v = lambda x, y: Vector((x, y, 0))
-    q = {"closed": sp[0], "pts": [[v(*p[1:3]), v(*p[3:5]), v(*p[5:7]), bool(p[0])] for p in sp[1:]]}
+    q = {"closed": sp[0], "pts": [[v(*p[1:3]), v(*p[3:5]), v(*p[5:7]), bool(p[0])] for p in sp[1:]], "plume": [wide(p) for p in sp[1:]]}
     while 1 < len(q["pts"]) < n:
         a = max(pen_points.segments(q), key=lambda s: (q["pts"][s[0]][0] - q["pts"][s[1]][0]).length)[0]
         pen_points.insert(q, a, .5)
-    return [q["closed"], *([int(p[3]), *(c for h in p[:3] for c in h[:2])] for p in q["pts"])]
+    return [q["closed"], *([int(p[3]), *(c for h in p[:3] for c in h[:2]), *([w] if w else [])] for p, w in zip(q["pts"], q["plume"]))]
 
 
 def mix(a, b, f):
@@ -41,7 +45,7 @@ def mix(a, b, f):
     for x, y in zip(a, b):
         n = max(len(x), len(y)) - 1
         x, y = split(x, n) if len(x) - 1 < n else x, split(y, n) if len(y) - 1 < n else y
-        out.append([x[0], *([int(p[0] and q[0]), *(u + (w - u) * f for u, w in zip(p[1:], q[1:]))] for p, q in zip(x[1:], y[1:]))])
+        out.append([x[0], *([int(p[0] and q[0]), *(u + (w - u) * f for u, w in zip(p[1:7], q[1:7])), *([wide(p) + (wide(q) - wide(p)) * f] if wide(p) or wide(q) else [])] for p, q in zip(x[1:], y[1:]))])
     return out
 
 
@@ -59,6 +63,8 @@ def put(o, sh):
             if p.handle_left_type != k:
                 p.handle_left_type = p.handle_right_type = k
             p.co, p.handle_left, p.handle_right, p.radius = (q[1], q[2], 0), (q[3], q[4], 0), (q[5], q[6], 0), 0
+            if p.tilt != wide(q):
+                p.tilt = wide(q)
     cu.update_tag()
 
 

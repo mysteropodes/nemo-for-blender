@@ -16,7 +16,21 @@ MODELES = {  # nom : ce qui change par rapport à la base
     "Pinceau sec": {"sorte": "HAIRS", "poils": 12, "seche": 48, "opacite_var": 20, "taille_var": 35, "pression": 70, "debut": 4, "fin": 14, "grain": 55, "valeur": 12},
     "Pointillé": {"sorte": "DOTS", "espace": 190, "pression": 60},
     "Éclaboussures": {"sorte": "DOTS", "espace": 34, "disperse": 210, "taille_var": 92, "opacite_var": 15, "pression": 40},
-    "Aplat": {"sorte": "FILL", "pression": 0}}
+    "Aplat": {"sorte": "FILL", "pression": 0},
+    "Plume fine": {"debut": 30, "fin": 46, "vitesse": 55, "pression": 100, "reponse": -20},
+    "Encre tremblée": {"debut": 8, "fin": 16, "pression": 60, "taille_var": 30, "ecart": 12, "grain": 60},
+    "Marqueur usé": {"pression": 10, "taille_var": 22, "opacite_var": 38, "ecart": 4, "grain": 12},
+    "Mine grasse": {"sorte": "HAIRS", "poils": 16, "seche": 20, "opacite_var": 40, "taille_var": 45, "ecart": 7, "grain": 10, "pression": 80, "voile": 35, "debut": 6, "fin": 12},
+    "Fusain": {"sorte": "HAIRS", "poils": 22, "seche": 52, "opacite_var": 70, "taille_var": 80, "ecart": 18, "grain": 6, "pression": 45, "voile": 70, "debut": 3, "fin": 6},
+    "Craie": {"sorte": "DOTS", "espace": 20, "disperse": 85, "taille_var": 82, "opacite_var": 55, "pression": 50, "voile": 40},
+    "Pinceau rond": {"debut": 12, "fin": 26, "pression": 100, "reponse": 20, "taille_var": 10, "grain": 80},
+    "Pinceau plat": {"sorte": "HAIRS", "poils": 18, "seche": 14, "plat": 60, "angle": 20, "taille_var": 25, "pression": 30, "grain": 70, "valeur": 8},
+    "Gouache": {"sorte": "HAIRS", "poils": 24, "seche": 8, "taille_var": 30, "opacite_var": 10, "ecart": 5, "grain": 45, "pression": 50, "debut": 2, "fin": 5, "valeur": 14},
+    "Aérographe": {"sorte": "DOTS", "espace": 22, "disperse": 190, "taille_var": 90, "opacite_var": 45, "pression": 30, "voile": 60},
+    "Confettis": {"sorte": "DOTS", "espace": 110, "disperse": 180, "taille_var": 55, "teinte": 70, "valeur": 35, "pression": 20},
+    "Cheveux": {"sorte": "HAIRS", "poils": 8, "seche": 0, "ecart": 45, "grain": 95, "taille_var": 40, "debut": 6, "fin": 62, "pression": 60}}
+FAMILLES = {"Encres": ("Encre", "Plume fine", "Calligraphie", "Feutre biseauté", "Marqueur usé", "Encre tremblée"), "Crayons": ("Crayon", "Mine grasse", "Fusain", "Craie"),
+            "Peinture": ("Pinceau rond", "Pinceau plat", "Pinceau sec", "Gouache", "Aplat"), "Matières": ("Pointillé", "Éclaboussures", "Aérographe", "Confettis", "Cheveux")}
 MAXI, POINTS = 1400, 700                                # points d'un trait, taches d'un trait
 
 
@@ -165,19 +179,27 @@ def vitesses(P, T, r):
     return v
 
 
+def exemple(w, h, aplat=False):
+    """Le geste des aperçus dans un cadre de w par h : un S appuyé au milieu, ou une tache pour un aplat → (points, pression)"""
+    if aplat:
+        a = np.linspace(0, 2 * np.pi, 80)
+        d = 1 + .18 * np.sin(3 * a) + .1 * np.cos(2 * a)
+        return np.c_[w / 2 + min(w * .3, h * .5) * d * np.cos(a), h * (.5 + .33 * d * np.sin(a))], a * 0 + 1
+    t = np.linspace(0, 1, 90)
+    return np.c_[w * (.1 + .8 * t), h * (.5 - .26 * np.sin(t * 2 * np.pi))], .55 + .45 * np.sin(t * np.pi)
+
+
 def apercu(b, w=192, h=72, graine=5):
     """Un petit trait en S dans une image (h, w), 0 à 1"""
-    t = np.linspace(0, 1, 90)
-    r = h * .11 if b["sorte"] != "FILL" else 2
-    P = np.c_[w * (.1 + .8 * t), h * (.5 - .26 * np.sin(t * 2 * np.pi))]
-    f = .55 + .45 * np.sin(t * np.pi)
+    P, f = exemple(w, h)
+    r = h * .11
     im, (y, x) = np.zeros((h, w), np.float32), np.mgrid[0:h, 0:w]
     if b["sorte"] == "FILL":
         a = np.linspace(0, 2 * np.pi, 80)
         rr = 1 + .18 * np.sin(3 * a) + .1 * np.cos(2 * a)
         im[((x - w / 2) / (w * .3)) ** 2 + ((y - h / 2) / (h * .33)) ** 2 < np.interp(np.arctan2(y - h / 2, x - w / 2) % (2 * np.pi), a, rr) ** 2] = 1
         return im
-    for Q, R, A in habille(P, f, t * 0 + .3, r, 1, b, graine):
+    for Q, R, A in habille(P, f, f * 0 + .3, r, 1, b, graine):
         s = longueurs(Q)
         m = max(1, int(s[-1] / .8))
         for u in np.linspace(0, len(Q) - 1, m) if len(Q) > 1 else (0,):

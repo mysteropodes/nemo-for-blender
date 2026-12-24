@@ -3,13 +3,13 @@ import json
 import math
 import bpy
 from . import fx_table_plus, parents_lus
-from .fx_grains_table import KIND, PARAMS, idle
+from .fx_groupes import TABLES
 from .fx_noeuds import image_node
 from .fx_table import CHOICE, CONTROL, F, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
 from .langue import other
 from .reperes import T
 
-START = {q[0]: q[3] for q in PARAMS}
+START = {k: {q[0]: q[3] for q in t.PARAMS} for k, t in TABLES.items()}
 FOLDER = ()                                             # effets possibles sur un dossier entier, donnés par precomp.py
 REFAIRE = []                                            # refaire la pile d'un dossier entier, donné par precomp
 
@@ -37,10 +37,10 @@ def params(kind, o=None, i=0):
     if kind == "texte" and o is not None:
         from .text_lu import shown
         return shown(o, i)
-    if kind == KIND and o is not None:                  # un réglage sans effet se cache, sauf s'il a des clés
+    if kind in TABLES and o is not None:                # un réglage sans effet se cache, sauf s'il a des clés
         live = {c.data_path for c in T().curves_of(o)}
-        get = lambda k: o.get(prop(i, k), START[k]) or (1 if path(i, k) in live else 0)
-        return [q for q in FX[kind][3] if path(i, q[0]) in live or not idle(q[0], get)]
+        get = lambda k: o.get(prop(i, k), START[kind][k]) or (1 if path(i, k) in live else 0)
+        return [q for q in FX[kind][3] if path(i, q[0]) in live or not TABLES[kind].idle(q[0], get)]
     hide = {"seuil"} if o is None or not o.get("ak_adjust") else {"couleur"}
     if kind == "mosaic" and hide == {"couleur"}:        # sur toute la compo, les blocs restent carrés
         return FX[kind][3][:1]
@@ -141,7 +141,7 @@ def where(o):
 def fits(o, kind):
     """Cet effet va-t-il sur ce calque ou ce dossier ?"""
     w = where(o)
-    if kind in {"texte", "chemin"} and o.type != "FONT":
+    if kind in {"texte", "chemin", "boite"} and o.type != "FONT":
         return False
     if kind in {"rope", "forme"}:
         return o.type == "CURVE" and w == "F"

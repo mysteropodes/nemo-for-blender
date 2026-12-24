@@ -1,8 +1,9 @@
 """Le panneau de l'effet Particules : les modèles, les groupes repliables, les courbes de la vie d'un grain."""
 import bpy
 from bpy.props import IntProperty, StringProperty
-from . import fx, fx_grains_table as table, fx_grains_vie as vie, tl_data
+from . import fx, fx_grains_table as table, fx_grains_vie as vie, fx_groupes_ui
 from .comp import pixels
+from .fx_cartes import blank
 from .fx_pile import path, prop, stack
 from .reperes import T
 
@@ -65,56 +66,22 @@ class AK_OT_grains_model(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AK_OT_grains_fold(bpy.types.Operator):
-    "Ouvrir ou replier ce groupe. Avec Cmd (Ctrl) : tous les groupes"
-    bl_idname = "nemo_kit.grains_fold"
-    bl_label = "Ouvrir ou replier"
-    i: IntProperty()
-    group: StringProperty()
-
-    def invoke(self, context, event):
-        o = here(context, self.i)
-        if o:
-            fold(o, self.i, self.group, event.oskey or event.ctrl)
-        return {"FINISHED"}
-
-
-def fold(o, i, g, all_=False):
-    """Ouvre ou replie un groupe, dans le panneau comme dans la timeline"""
-    to = not table.folded(tl_data.plis(o), i, g)
-    for k in (*table.NAMES, LIFE) if all_ else (g,):
-        tl_data.plie(o, [table.mark(i, k)], to != (k in table.SHUT))
-
-
-def title(c, o, i, g, text):
-    shut = table.folded(tl_data.plis(o), i, g)
-    r = c.row(align=True)
-    r.alignment = "LEFT"
-    b = r.operator("nemo_kit.grains_fold", text=text, icon="RIGHTARROW" if shut else "DOWNARROW_HLT", emboss=False)
-    b.i, b.group = i, g
-    return not shut
-
-
-def draw(c, o, i, shown, line):
-    """shown : les réglages utiles en ce moment ; line(réglage) dessine une ligne"""
-    r = c.split(factor=.5, align=True)
-    r.label(text="Modèle")
-    b = r.operator("nemo_kit.grains_model", text="Choisir…", icon="PRESET")
+def draw(c, o, i, shown, lines):
+    """shown : les réglages utiles en ce moment ; lines([réglages]) dessine leurs lignes"""
+    b = blank(c, "Modèle").operator("nemo_kit.grains_model", text="Choisir…", icon="PRESET")
     b.i, b.name = i, ""
-    for g, text, _open, L in table.GROUPS:
+
+    def life(g):
+        if g != "grain":
+            return
         c.separator(factor=.4)
-        if title(c, o, i, g, text):
-            for q in L:
-                if q in shown:
-                    line(q)
-        if g == "grain":
-            c.separator(factor=.4)
-            if title(c, o, i, LIFE, "Au fil de la vie"):
-                for k in ("taille", "opacite") + (("couleur",) if int(o.get(prop(i, "teinte"), 0)) in (2, 3) else ()):
-                    vie.ui(c, o, i, k)
+        if fx_groupes_ui.title(c, o, i, LIFE, "Au fil de la vie"):
+            for k in ("taille", "opacite") + (("couleur",) if int(o.get(prop(i, "teinte"), 0)) in (2, 3) else ()):
+                vie.ui(c, o, i, k)
+    fx_groupes_ui.draw(c, o, i, table.KIND, shown, lines, after=life)
 
 
-classes = (AK_OT_grains_model, AK_OT_grains_fold)
+classes = (AK_OT_grains_model,)
 
 
 def register():

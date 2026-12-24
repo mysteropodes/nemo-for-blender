@@ -21,7 +21,7 @@ def invoque():
     with vue(): bpy.ops.nemo_kit.traj_hand("INVOKE_DEFAULT", True)
 pas(esc, esc, cree, *trois, lambda: invoque(), *trois, lambda: ok("en attente du geste", U.live["on"]), *trait(False)[:-8], shot("pendant"),
     lambda: ok("pendant : la compo joue, le calque suit la main", S().frame_current > 11 and abs(o_().location.x + 6) > 1 and not F(), (S().frame_current, tuple(o_().location))), *trait()[-9:], *trois,
-    lambda: ok("relâché : des clés depuis l'image 11, et peu", not U.live["on"] and len(F()) >= 2 and F()[0] == 11 and len(F()) < 14, F()), lambda: ok("départ sous le calque, arrivée au bout du geste", abs(pos(F()[0])[0] - 360) < 4 and abs(pos(F()[-1])[0] - 1560) < 12, (pos(F()[0]), pos(F()[-1]))),
+    lambda: ok("relâché : des clés depuis l'image 11, et peu", not U.live["on"] and len(F()) >= 2 and F()[0] == 11 and len(F()) < len(rond) - 5, F()), lambda: ok("départ sous le calque, arrivée au bout du geste", abs(pos(F()[0])[0] - 360) < 4 and abs(pos(F()[-1])[0] - 1560) < 12, (pos(F()[0]), pos(F()[-1]))),
     lambda: ok("retour à l'image de départ", S().frame_current == 11, S().frame_current), rien, shot("fini"), lambda: R.update(k=F()),
     lambda: touche("Z", oskey=True), *trois, lambda: ok("un seul retour en arrière", not F() and abs(o_().location.x + 6) < .01, F()),
     lambda: invoque(), *trois, *trait(False), esc, *trois, lambda: ok("Échap : rien n'a changé", not U.live["on"] and not F() and abs(o_().location.x + 6) < .01 and S().frame_current == 11, (F(), tuple(o_().location))))

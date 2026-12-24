@@ -4,6 +4,7 @@ import os
 import bpy
 from bpy.props import BoolProperty, FloatProperty
 from . import fx, fx_pile, sound
+from .langue import other
 from .reperes import T, in_comp
 
 NAME, SLIDERS = "Amplitude audio", ("Canal gauche", "Canal droit", "Deux canaux", "Graves", "Médiums", "Aigus")
@@ -110,20 +111,21 @@ class AK_OT_sound_react(bpy.types.Operator):
 
     def execute(self, context):
         from . import expr_commandes
-        s = context.scene
-        L = [o for o in T().picked_layers(context) if not o.get("ak_son") and not o.name.startswith(NAME)]
+        s, names = context.scene, (NAME, other(NAME))       # le nul d'un projet fait dans l'autre langue sert aussi
+        L = [o for o in T().picked_layers(context) if not o.get("ak_son") and not o.name.startswith(names)]
         if not L:
             self.report({"INFO"}, "Sélectionner les calques qui doivent réagir")
             return {"CANCELLED"}
-        n = next((o for o in s.objects if o.name.startswith(NAME)), None)
+        n = next((o for o in s.objects if o.name.startswith(names)), None)
         if n is None:
             bpy.ops.nemo_kit.sound_keys()
-            n = next((o for o in s.objects if o.name.startswith(NAME)), None)
+            n = next((o for o in s.objects if o.name.startswith(names)), None)
             if n is None:
                 self.report({"INFO"}, "Importer d'abord un son dans la compo")
                 return {"CANCELLED"}
+        band = self.band if self.band in {fx_pile.title(n, i, k) for i, k, _on in fx_pile.stack(n)} else other(self.band)
         for o in L:
-            expr_commandes.put(o, "scale", f's = 1 + thisComp.layer("{n.name}").effect("{self.band}")("Curseur")/100*{self.amount / 100:g};\nvalue.length > 2 ? [value[0]*s, value[1]*s, value[2]] : [value[0]*s, value[1]*s]')
+            expr_commandes.put(o, "scale", f's = 1 + thisComp.layer("{n.name}").effect("{band}")("Curseur")/100*{self.amount / 100:g};\nvalue.length > 2 ? [value[0]*s, value[1]*s, value[2]] : [value[0]*s, value[1]*s]')
         T().pick(context, L)
         return {"FINISHED"}
 

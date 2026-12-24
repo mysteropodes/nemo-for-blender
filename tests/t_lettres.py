@@ -1,4 +1,5 @@
 """Plusieurs styles dans un même texte, sans fenêtre."""
+GARDE = "Bonjour"
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from commun import *
 import numpy as np

@@ -3,7 +3,7 @@ Chaque morceau est un vrai calque, exactement à sa place, avec son point d'ancr
 import bpy
 from bpy.props import BoolProperty, EnumProperty
 from mathutils import Matrix, Vector
-from . import anchor, ancre, bench, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, lettres, lettres_pieces, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
+from . import anchor, ancre, bench, boite_pose, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, lettres, lettres_pieces, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
 from .empile import sync_stack
 from .formes_coupe import _bare, cut
 from .reperes import T
@@ -147,6 +147,7 @@ def text(context, o, by, shapes, folder):
                     s.material = s.material.copy()
             n.name = n.data.name = body[:24]
             _strip(n)
+            fx.save(n, boite_pose.kept(o, n, {"LINE": 1, "WORD": 2, "LETTER": 3}[by], fmt[0]["rang"]))
             if lettres.on(o):
                 lettres_pieces.give(o, n, [f["rang"] for f in fmt])
             place(context, o, n, at)

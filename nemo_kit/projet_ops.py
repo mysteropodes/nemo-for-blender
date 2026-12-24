@@ -243,7 +243,7 @@ class AK_OT_project_find(bpy.types.Operator):
 
     def execute(self, context):
         n, left, short = projet_liens.recover(self.directory)
-        say = f"{many(n, 'fichier retrouvé', 'fichiers retrouvés')}, {left} toujours introuvable{'s' * (left > 1)}" if left else many(n, "fichier retrouvé", "fichiers retrouvés")
+        say = f"{many(n, 'fichier retrouvé', 'fichiers retrouvés')}, {many(left, 'toujours introuvable', 'toujours introuvables')}" if left else many(n, "fichier retrouvé", "fichiers retrouvés")
         self.report({"WARNING" if left else "INFO"}, say + (". Recherche arrêtée, ce dossier est trop grand" if short else ""))
         V.redraw()
         return {"FINISHED"}
@@ -341,7 +341,7 @@ class AK_OT_project_collect(bpy.types.Operator):
         except OSError as e:
             self.report({"WARNING"}, f"Copie impossible : {e.strerror or e}")
             return {"CANCELLED"}
-        say = f"« {os.path.basename(to)} » : le projet et {many(n, 'fichier', 'fichiers')}"
+        say = f"« {os.path.basename(to)} » : le projet et {many(n, 'fichier copié', 'fichiers copiés')}"
         self.report({"WARNING" if missing else "INFO"}, say + (f". {many(missing, 'fichier introuvable', 'fichiers introuvables')}" if missing else ""))
         return {"FINISHED"}
 

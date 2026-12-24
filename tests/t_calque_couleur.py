@@ -1,4 +1,5 @@
 """Calque de couleur, sans fenêtre : un clic colorie toute la suite, la couleur suit le trait quand il bouge, se tient, se répète, se corrige ou disparaît."""
+DIT = {"image 6": "frame 6"}
 import sys, os, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np

@@ -1,4 +1,4 @@
-"""Le panneau des brosses : choisir un modèle d'après son dessin, le régler, le garder sous un nom, le donner à des traits déjà posés"""
+"""Le petit panneau des brosses, sous la main : les favorites et les dernières prises. Le volet complet est dans brosses_vitrine.py, l'atelier dans brosses_atelier.py"""
 import bpy
 import bpy.utils.previews
 import numpy as np
@@ -41,7 +41,7 @@ class AK_OT_brosse(bpy.types.Operator):
     @classmethod
     def description(cls, context, p):
         return {"PICK": "Dessiner avec cette brosse", "SAVE": "Garder ces réglages comme une nouvelle brosse", "DROP": "Supprimer cette brosse de la liste. Les traits déjà dessinés restent",
-                "BACK": "Retrouver les réglages d'origine de cette brosse", "GIVE": "Refaire les traits choisis avec cette brosse ; sans choix, tous ceux du dessin affiché"}[p.do]
+                "BACK": "Retrouver les réglages d'avant", "GIVE": "Refaire les traits choisis avec cette brosse ; sans choix, tous ceux du dessin affiché"}[p.do]
 
     def invoke(self, context, event):
         if self.do != "SAVE":
@@ -57,6 +57,7 @@ class AK_OT_brosse(bpy.types.Operator):
         b = brosses.held()
         if self.do == "PICK":
             brosses.pick(self.name)
+            brosses.choix.first("rec", self.name)
         elif self.do == "BACK":
             brosses.pick(b.nom)
         elif self.do == "DROP":
@@ -83,56 +84,32 @@ class AK_OT_brosse(bpy.types.Operator):
         return {"FINISHED"} if n else {"CANCELLED"}
 
 
-def grid(lay, context):
-    b, L = brosses.held(), brosses.every()
-    g = lay.grid_flow(row_major=True, columns=3, even_columns=True, even_rows=True, align=True)
-    for n in (brosses.PLAIN, *L):
-        c = g.box().column(align=True)
-        c.template_icon(icon(n, L.get(n, bt.DE_BASE)), scale=2.6)
-        q = c.operator("nemo_kit.brosse", text=n, depress=b.nom == n, translate=n in bt.MODELES or n == brosses.PLAIN)
-        q.do, q.name = "PICK", n
-
-
-def settings(lay, context):
-    b = brosses.held()
-
-    def col(*keys):
-        c = lay.column(align=True)
-        for k in keys:
-            c.prop(b, k, slider=k not in {"poils"})
-    lay.row(align=True).prop(b, "sorte", expand=True)
-    if b.sorte == "FILL":
-        lay.label(text="Dessiner le contour : il se remplit au relâcher")
-        col("teinte", "valeur")
-        return
-    if b.sorte == "HAIRS":
-        col("poils", "seche")
-    if b.sorte == "DOTS":
-        col("espace", "disperse")
-    col("debut", "fin")
-    col("plat", "angle") if b.plat else col("plat")
-    lay.label(text="Geste")
-    col("pression", "reponse", "voile", "vitesse")
-    lay.label(text="Irrégularités")
-    col("taille_var", "opacite_var", *(() if b.sorte == "DOTS" else ("ecart", "grain")))
-    col("teinte", "valeur")
+def quick():
+    """Celles qu'on a sous la main : les favorites, les dernières prises, puis les siennes"""
+    d = brosses.choix.all()
+    L = dict.fromkeys((brosses.PLAIN, *d["fav"], *d["rec"], brosses.held().nom, *brosses.store()))
+    return [n for n in L if n == brosses.PLAIN or n in brosses.every()][:12]
 
 
 def panel(lay, context):
-    b = brosses.held()
-    grid(lay, context)
-    if not brosses.on():
-        return
+    b, L, brush = brosses.held(), brosses.every(), brosses._brush()
+    if brush:
+        r = lay.row(align=True)
+        r.prop(b, "taille", text="Taille", slider=True)
+        r.prop(b, "force", slider=True)
+    g = lay.grid_flow(row_major=True, columns=3, even_columns=True, even_rows=True, align=True)
+    for n in quick():
+        c = g.box().column(align=True)
+        c.template_icon(icon(n, L.get(n, bt.DE_BASE)), scale=2.6)
+        q = c.operator("nemo_kit.brosse", text=n, depress=b.nom == n, translate=not brosses.mine(n))
+        q.do, q.name = "PICK", n
     r = lay.row(align=True)
-    r.label(text=b.nom, translate=b.nom in bt.MODELES)
-    if brosses.changed():
-        r.operator("nemo_kit.brosse", text="", icon="LOOP_BACK").do = "BACK"
-    r.operator("nemo_kit.brosse", text="Garder…").do = "SAVE"
-    if brosses.mine(b.nom):
-        r.operator("nemo_kit.brosse", text="", icon="TRASH").do = "DROP"
-    settings(lay, context)
-    if anim2d.drawn(context.object):
-        lay.operator("nemo_kit.brosse", text="Donner aux traits choisis").do = "GIVE"
+    q = r.operator("nemo_kit.brosse_range", text="Toutes les brosses", icon="LONGDISPLAY")
+    q.do = "ALL"
+    if brosses.on():
+        r.operator("nemo_kit.brosse_range", text="Modifier…", icon="OPTIONS").do = "EDIT"
+        if anim2d.drawn(context.object):
+            lay.operator("nemo_kit.brosse", text="Donner aux traits choisis").do = "GIVE"
 
 
 class AK_PT_brosses(bpy.types.Panel):
@@ -168,7 +145,9 @@ def options(lay, context):
     b = brosses.held()
     r = lay.row(align=True)
     r.label(text="Brosse")
-    r.operator("nemo_kit.brosses_open", text=b.nom, icon_value=icon(b.nom, brosses.values()), translate=b.nom in bt.MODELES or b.nom == brosses.PLAIN)
+    r.operator("nemo_kit.brosses_open", text=b.nom, icon_value=icon(b.nom, brosses.values()), translate=not brosses.mine(b.nom))
+    if brosses.on():
+        r.operator("nemo_kit.brosse_range", text="", icon="OPTIONS").do = "EDIT"
 
 
 FIND = [("Brosses du dessin", "Brush, pinceau, encre, plume, crayon, éclaboussures, taper, bristle", "nemo_kit.brosses_open", {}, 0),

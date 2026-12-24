@@ -1,0 +1,208 @@
+{
+ "ai_images": [
+  "dégradés radiaux à deux cercles, approchés",
+  "filets de dégradés et dégradés de forme libre, ramenés à une couleur moyenne",
+  "images illisibles, laissées de côté",
+  "photos JPEG en CMJN, couleurs approchées",
+  "transparences d'images illisibles"
+ ],
+ "brosse_trait": [
+  "Aplat",
+  "Aérographe",
+  "Calligraphie",
+  "Cheveux",
+  "Confettis",
+  "Craie",
+  "Crayon",
+  "Crayons",
+  "Encre",
+  "Encre tremblée",
+  "Encres",
+  "Feutre biseauté",
+  "Fusain",
+  "Marqueur usé",
+  "Matières",
+  "Mine grasse",
+  "Peinture",
+  "Pinceau plat",
+  "Pinceau rond",
+  "Pinceau sec",
+  "Plume fine",
+  "Pointillé",
+  "Éclaboussures"
+ ],
+ "brosses": [
+  "Pinceau simple"
+ ],
+ "build2d": [
+  "calques au-delà de la limite, laissés de côté",
+  "contours en dégradé, ramenés à une couleur unie",
+  "images introuvables ou illisibles",
+  "motifs de trop, laissés de côté",
+  "textes en dégradé, ramenés à une couleur unie",
+  "tirets à plusieurs longueurs, ramenés à la première",
+  "tracés trop complexes pour la plume, posés en surface",
+  "tracés trop complexes, mal remplis"
+ ],
+ "dispo_fournies": [
+  "Texte"
+ ],
+ "export_rive_scene": [
+  "Repère",
+  "flou de mouvement"
+ ],
+ "export_svg": [
+  "flou de mouvement"
+ ],
+ "expr_words": [
+  "Boucles",
+  "Calque",
+  "Clés et vitesse",
+  "Compo",
+  "Opacité",
+  "Rebondir",
+  "Répéter",
+  "Suivre et décaler",
+  "Texte",
+  "Transformer",
+  "Tremblement et hasard",
+  "Trembler",
+  "Vecteurs et angles",
+  "Échelle"
+ ],
+ "fx_grains_table": [
+  "Bulles",
+  "Confettis",
+  "Feu",
+  "Feu d'artifice",
+  "Fumée",
+  "Magie",
+  "Neige",
+  "Pluie",
+  "Poussière",
+  "Étincelles"
+ ],
+ "fx_grains_vie": [
+  ".Vie des grains"
+ ],
+ "fx_ui": [
+  "Bruit et grain",
+  "Canal",
+  "Contrôles",
+  "Correction colorimétrique",
+  "Déformation",
+  "Flou et netteté",
+  "Formes",
+  "Génération",
+  "Masquage par transparence",
+  "Temps",
+  "Texte"
+ ],
+ "import_ai": [
+  "contours en motif, ramenés à une couleur unie",
+  "couleurs illisibles, mises en gris",
+  "fin du dessin ignorée : il est trop long",
+  "masques de fusion inversés, à vérifier",
+  "textes en police dessinée (Type 3), laissés de côté",
+  "éléments illisibles, laissés de côté"
+ ],
+ "import_psd": [
+  "calques de réglage (niveaux, teinte, courbes…), à refaire avec les effets",
+  "calques illisibles, laissés de côté",
+  "calques vides, laissés de côté",
+  "couleurs multicouches, montrées en gris",
+  "dégradés en cône, en miroir ou en losange, ramenés à un dégradé droit",
+  "pixels en 16 bits, ramenés à 8 bits",
+  "pixels en 32 bits (HDR), ramenés à 8 bits",
+  "styles de calque (ombre, contour, lueur…), à refaire avec les effets",
+  "textes importés en image"
+ ],
+ "import_svg": [
+  "blocs HTML (foreignObject), laissés de côté",
+  "contours étirés dans un seul sens, ramenés à une épaisseur moyenne",
+  "dégradés radiaux à deux cercles, approchés",
+  "images introuvables, sur le web ou illisibles",
+  "pointes de flèche (marker), laissées de côté",
+  "textes de plusieurs styles sur une ligne, à recaler",
+  "textes espacés lettre par lettre, remis à l'espacement normal",
+  "textes le long d'un tracé, remis droits",
+  "éléments au-delà de la limite, laissés de côté"
+ ],
+ "parcours_lecons": [
+  "Propriétés"
+ ],
+ "parcours_lecons_2d": [
+  "Dessin",
+  "Propriétés"
+ ],
+ "parcours_lecons_outils": [
+  "Effets",
+  "Propriétés"
+ ],
+ "presets": [
+  "Clignoter",
+  "En continu",
+  "Entrées",
+  "Flotter",
+  "Fondu",
+  "Glisser depuis la droite",
+  "Glisser depuis la gauche",
+  "Glisser depuis le bas",
+  "Glisser depuis le haut",
+  "Grandir",
+  "Mise au point",
+  "Partir en bas",
+  "Partir en haut",
+  "Partir à droite",
+  "Partir à gauche",
+  "Perte de netteté",
+  "Rapetisser",
+  "Respirer",
+  "Se poser (de grand à normal)",
+  "Sorties",
+  "Tourner",
+  "Tourner et grandir",
+  "Trembler"
+ ],
+ "projet_dessin": [
+  "Fichier introuvable"
+ ],
+ "projet_range": [
+  "Inutilisés"
+ ],
+ "shapes2d": [
+  "formes voisines de même couleur, réunies dans un même calque",
+  "motifs trop fins, laissés de côté",
+  "petits groupes défaits (il y en avait trop pour Blender)",
+  "tracés sans fond ni contour, laissés de côté"
+ ],
+ "sound_keys": [
+  "Amplitude audio"
+ ],
+ "svg2d": [
+  "aplats transparents : ils laissent voir les calques du dessous, pas le dessin lui-même",
+  "contours en dégradé, ramenés à une couleur unie",
+  "dégradés à plusieurs couleurs, ramenés à la première et à la dernière",
+  "flous, laissés de côté",
+  "formes en trop pour un seul dessin, laissées de côté",
+  "formes trop détaillées pour être découpées, laissées entières",
+  "images, laissées de côté : un dessin n'en contient pas",
+  "masques nuancés, laissés de côté : le contenu entier est dessiné",
+  "modes de fusion, laissés de côté",
+  "ombres, laissées de côté",
+  "textes, devenus des tracés"
+ ],
+ "svg_habits": [
+  "découpes elles-mêmes découpées, simplifiées",
+  "découpes par du texte, laissées de côté",
+  "filtres (flou, ombre…) laissés de côté",
+  "ombres d'image, laissées de côté",
+  "ombres multiples : la première seulement"
+ ],
+ "vecto": [
+  "couleurs aux formes trop nombreuses, laissées en un seul calque"
+ ],
+ "web": [
+  "Fond"
+ ]
+}

@@ -1,4 +1,5 @@
 """Un calque de texte porte le nom de son contenu tant qu'on ne l'a pas renommé ; renommer un calque, un dossier ou une compo posée fait suivre les expressions"""
+GARDE = "Cible"
 import bpy, os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 import commun
 from commun import *

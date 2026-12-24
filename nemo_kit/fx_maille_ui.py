@@ -98,7 +98,7 @@ def ui(c, o, i, q, t):
     p, r = path(i, q[0]), c.row(align=True)
     keyed = bool(t and t.curves_for(o, p))
     r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=keyed, depress=keyed).path = p
-    s = r.split(factor=.55, align=True)
+    s = r.split(factor=.44, align=True)
     s.label(text=q[1], translate=False)
     s.operator("nemo_kit.mesh_flat").i = i
     h = c.column(align=True)

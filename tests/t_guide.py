@@ -25,7 +25,7 @@ def simple():
     NU = f"""import bpy
 s = bpy.context.scene; s.render.filepath = {OUT!r} + "/nu.png"; bpy.ops.render.render(write_still=True); g = bpy.data.objects["Repere"]; i = bpy.data.images.load({OUT!r} + "/nu.png"); p = list(i.pixels[(300 * 800 + 400) * 4:(300 * 800 + 400) * 4 + 3]); print("NU", hasattr(g, "ak_guide"), g.visible_get(), [round(v * 255) for v in p])"""
     open(OUT + "/nu.py", "w").write(NU); env = {k: q for k, q in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = OUT + "/vide"; os.makedirs(OUT + "/vide", exist_ok=True)
-    x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", p, "--python", OUT + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60); r = [l for l in x.stdout.splitlines() if l.startswith("NU")]
+    x = subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", p, "--python", OUT + "/nu.py"], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60 * float(os.environ.get("LENT", 1))); r = [l for l in x.stdout.splitlines() if l.startswith("NU")]
     ok("Blender sans le kit : visible dans la vue, absent du rendu", r and r[0].startswith("NU False True") and vert(json.loads(r[0][r[0].index("["):])), r or x.stderr[-300:])
 def dossier():
     f, g = base(); b = neuf("ELLIPSE", "Dedans", (0, 0, 1), .8); seul(g, b); O.folder(do="NEW", name="Precomp"); c = folders.parents(folders.tree(S))[g]; seul(g); O.switch(do="GUIDE"); order = g.ak_guide

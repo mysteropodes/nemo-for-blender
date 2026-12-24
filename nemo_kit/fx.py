@@ -133,6 +133,9 @@ def add(context, o, kind):
     if kind == "rough":
         from .fx_rough import start
         start(o, i)
+    if kind == "boite":
+        from .boite_pose import dress
+        dress(o, i, "simple")
     if kind in {"tube", "extrude"}:
         tones(o, i, kind)
     if kind == "forme":
@@ -182,11 +185,14 @@ def zone(context, L, i_of):
 def drop(o, i):
     from . import expr_notes, exprs
     from .courbes import _drop
+    from .tl_data import plie
     for p in [p for p in expr_notes.recs(o) if p.startswith(f'["fx{i}_')]:
         exprs.remove(o, p)
     if str(i) in o.get("ak_fxn", {}):
         rename(o, i, "") if any(n == i for n, _k, _on in stack(o)) else o["ak_fxn"].pop(str(i))
     bad.pop((o.name, i), None)
+    if o.ak_plis:                                       # le prochain effet qui prendra ce numéro s'ouvre
+        plie(o, [f"FX{i}", f"V{i}"], False)
     for k in [k for k in o.keys() if k.startswith(f"fx{i}_")]:
         if o.animation_data and o.animation_data.action:
             _drop(o, f'["{k}"]')
