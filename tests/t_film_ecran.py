@@ -33,6 +33,14 @@ def fine():
     """L'image filmée se fait vite, un échantillon et des ombres à peine posées, puis finement. La seconde vient d'un minuteur, qui attend que l'essai rende la main"""
     A("VIEW_3D").tag_redraw(); K["n"] = K.get("n", 0) + 1; return film_vue._look.get("fine") and not film_vue._look.get("stale")
 def etat(): print("DIAG image filmée fine :", bool(film_vue._look.get("fine")), "après", K.pop("n", 0), "pas", flush=True)
+def refait(): film_vue.refresh()
+def releve(q):
+    """La face du dessus du cube : dans la vue, au rendu, et dans l'image filmée elle-même, ses couleurs pleines les plus fréquentes"""
+    def f():
+        v, x = vu()[0], rendu("releve")[0]; t = gpu.texture.from_image(filmed.picture(K["k"][filmed.SHEET])); b = t.read(); b.dimensions = t.width * t.height * 4; p = np.array(b, dtype=np.float32).reshape(-1, 4); p = p[p[:, 3] > .99][:, :3]; c, n = np.unique((p * 100).round(), axis=0, return_counts=True)
+        print("DIAG", q, "vue", [(v[j, i] * 255).round().tolist() for i, j in ((540, 350), (560, 345))], "rendu", [(x[j, i] * 255).round().tolist() for i, j in ((540, 350), (560, 345))], "| image filmée", (t.width, t.height), [(c[i].tolist(), int(n[i])) for i in np.argsort(-n)[:4]], flush=True)
+    return f
 E = []
-for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, quand(fine, 3, 240), etat, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu")]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
+E += [lambda: print("DIAG carte", gpu.platform.vendor_get(), "|", gpu.platform.renderer_get(), "|", gpu.platform.backend_type_get(), flush=True)]
+for n, f in (("film_un", image(1)), ("film_trente", image(30)), ("film_demi", opaque(50)), ("film_penche", penche), ("film_inverse", teinte)): E += [f, rien, rien, rien, rien, quand(fine, 3, 240), etat, rien, rien, lambda n=n: compare(n, 45), shot(n + "_vu"), *([releve(n)] if n in {"film_demi", "film_penche"} else []), *([refait, rien, rien, quand(fine, 3, 240), rien, rien, releve(n + " refaite")] * 2 if n == "film_penche" else [])]      # les arêtes sont un peu plus douces : l’image filmée est posée, pas dessinée à la taille exacte de la vue
 lance([fond, rien, cadre, pose, rien, rien, *E, garde(False), eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps], .25)
