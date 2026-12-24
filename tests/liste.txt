@@ -60,8 +60,6 @@ a 2
 a 3
 f bas
 f suivi_ecran
-f pr_corrections
-f colonnes_ecran
 f kease2d_ecran
 f prod_ecran
 f rig_ecran
