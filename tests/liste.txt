@@ -253,7 +253,9 @@ p t_flou_net matte
 l t_dessin_remappe
 l t_fusion_fichier
 l t_reglage
-f fusion_ecran
+f fusion_ecran 1/3
+f fusion_ecran 2/3
+f fusion_ecran 3/3
 f fusion_capture
 f fusion_ecran2
 f fusion_ecran3

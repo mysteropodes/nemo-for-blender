@@ -33,7 +33,7 @@ SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease
 # Ces essais changent la disposition des volets, qui s'enregistre dans le profil : chacun a le sien, sinon l'essai d'à côté démarre avec la compo dans une autre fenêtre
 BOUGENT = {"volets", "panneaux", "fenetres", "dispositions", "vrais_gestes", "dispo_vie", "dispo_rude", "detache", "detache_vie", "ecran2", "vue_tournee_2d", "parcours_bords_ecran", "tenues"}
 FINI = "FIN DU SCRIPT"                                  # écrit par Blender après le script de l'essai
-VOULUES = {"avis"}                                      # provoque une erreur exprès, pour voir si l'enregistreur la note
+VOULUES = {"avis", "tl_ecran_2"}                        # provoquent une erreur exprès : l'enregistreur la note-t-il, la timeline se remet-elle à dessiner ?
 
 
 def lire(l):

@@ -5,6 +5,11 @@ sys.path.insert(0, os.environ["AK_TESTS"])
 from parcours_aide import *
 
 
+def ligne(d):
+    """Le milieu de la ligne à d points du haut de l'élément encadré"""
+    x0, _y0, x1, y1 = r().rects[0]; return (x0 + x1) / 2 + 20, y1 - d * bpy.context.preferences.system.ui_scale
+
+
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
@@ -18,7 +23,7 @@ JEU = {
     "selection": [cl(), coin(), cl(), gl(60, 60), gl(80)],
     "formes": [cl(), gl(200, -160, fx=.2, fy=.7), gl(200, -160, fx=.6, fy=.7, shift=True), [lambda: clic(1000, 600, "Q")], cl(fx=.05, fy=.186)],
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
-    "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), gl(40)],
+    "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(95), 40, 0))]],     # la Taille est à 95 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.8, fy=.38), cl(fx=.065, fy=.53), t("E"), cl(fx=.166)],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
