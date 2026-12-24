@@ -21,7 +21,7 @@
 <a class="lang" href="../interface.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html" aria-current="page">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html" aria-current="page">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Interface et timeline</h1>
 <p class="lead">Les zones de l'écran, la barre sous la compo, les colonnes de la timeline et comment ranger les volets.</p>
@@ -30,8 +30,8 @@
 <ul>
 <li><strong>Menus.</strong> <b class="ui">Fichier</b>, <b class="ui">Édition</b>, <b class="ui">Composition</b>, <b class="ui">Calque</b>, <b class="ui">Effet</b>, <b class="ui">Animation</b>, <b class="ui">Affichage</b>, <b class="ui">Fenêtre</b>, <b class="ui">Aide</b> : rangés comme dans After Effects.</li>
 <li><strong>Onglets.</strong> <b class="ui">Motion</b> pour travailler comme dans After Effects, <b class="ui">Animation 2D</b> pour dessiner image par image, <b class="ui">Scène 3D</b> pour retrouver Blender.</li>
-<li><strong>À gauche.</strong> <b class="ui">Projet</b> liste tes compos et importe des fichiers. <b class="ui">Effets</b> montre les réglages des effets du calque choisi (<kbd>F3</kbd>).</li>
-<li><strong>À droite.</strong> <b class="ui">Propriétés</b> suit le calque choisi : position, échelle, fond, contour, alignement, texte. Les autres onglets sont <b class="ui">Outils</b>, <b class="ui">Shapper</b>, <b class="ui">Suivi</b>, <b class="ui">Rendu</b>, <b class="ui">Boutons</b>, <b class="ui">Scripts</b> et <b class="ui">Texte</b>.</li>
+<li><strong>À gauche.</strong> <a href="#the-project-panel"><b class="ui">Projet</b></a> range tes compos et tes médias. <b class="ui">Effets</b> montre les réglages des effets du calque choisi (<kbd>F3</kbd>).</li>
+<li><strong>À droite.</strong> <b class="ui">Propriétés</b> suit le calque choisi : position, échelle, fond, contour, alignement, texte, et la <a href="effects.html#the-effect-list">liste d'effets</a>. Les autres onglets sont <a href="presets.html"><b class="ui">Préréglages</b></a>, <b class="ui">Outils</b>, <a href="brushes-space.html"><b class="ui">Brosses</b></a>, <b class="ui">Shapper</b>, <b class="ui">Suivi</b>, <b class="ui">Rendu</b>, <b class="ui">Boutons</b>, <b class="ui">Scripts</b> et <b class="ui">Texte</b>.</li>
 </ul>
 <p>Dans un champ, glisse pour changer la valeur ou clique pour la taper.</p>
 <h3 id="several-layers-at-once">Plusieurs calques à la fois <a class="anchor" href="#several-layers-at-once" aria-label="Lien vers cette section">#</a></h3>
@@ -42,6 +42,32 @@
 <li>Cela vaut aussi pour le fond, le contour et les coins, et pour la police, la taille et l'alignement des textes.</li>
 </ul>
 <p>Dans la timeline aussi, une valeur changée change tous les calques choisis.</p>
+<!-- the-project-panel-DEBUT -->
+<h2 id="the-project-panel">Le panneau Projet <a class="anchor" href="#the-project-panel" aria-label="Lien vers cette section">#</a></h2>
+<p>Le panneau <b class="ui">Projet</b>, à gauche, réunit les compos, les images, les vidéos et les sons du projet. Rien de ce que tu y fais ne bouge un fichier sur ton disque.</p>
+<ul>
+<li><b class="ui">Choisir</b> : un clic. <kbd>Maj</kbd> choisit jusqu'à une ligne, <kbd>Cmd</kbd> ajoute ou retire.</li>
+<li><b class="ui">Ouvrir</b> : double-clic. Une compo s'ouvre, un dossier se déplie, un média s'ajoute à la compo ouverte.</li>
+<li><b class="ui">Poser</b> : tire un élément dans la timeline ou dans la vue. Le <b class="ui">+</b> qui apparaît au bout de la ligne fait pareil.</li>
+<li><b class="ui">Ranger</b> : tire un élément sur un dossier. Le bouton du bas crée un dossier autour de ce qui est choisi.</li>
+<li><b class="ui">Voir</b> : en liste ou en grille, avec les boutons du bas. Le curseur règle la taille des vignettes. En grille, un dossier montre ce qu'il contient.</li>
+<li><b class="ui">Filtrer</b> : la rangée d'icônes montre seulement les compos, les images, les vidéos, les sons, ce qui sert dans la compo ouverte, ou ce qui ne sert pas. Pose la souris dessus pour lire son nom.</li>
+<li><b class="ui">Chercher</b> : tape un nom, ou <b class="ui">inutilisé</b>, <b class="ui">utilisé</b>, <b class="ui">introuvable</b>.</li>
+<li><b class="ui">Trier</b> : clique sur un titre de colonne.</li>
+</ul>
+<p>Le liseré de couleur à gauche est l'étiquette. Clique dessus pour la changer : les calques posés ensuite la prennent.</p>
+<p>Clic droit sur un élément : où il sert, choisir les calques qui s'en servent, remplacer ou recharger le fichier, le montrer sur le disque, le retirer. <kbd>Suppr</kbd> retire aussi ; un élément encore utilisé reste.</p>
+<!-- the-project-panel-FIN -->
+<!-- tidy-up-the-project-DEBUT -->
+<h3 id="tidy-up-the-project">Ranger tout le projet <a class="anchor" href="#tidy-up-the-project" aria-label="Lien vers cette section">#</a></h3>
+<p>La baguette, en bas à droite, range tout le projet dans des dossiers : par genre, comme sur ton disque, ou par couleur. Tu peux garder tes dossiers, mettre les inutilisés à part, numéroter, et ranger aussi les prochains imports. <kbd>Cmd</kbd>+<kbd>Z</kbd> annule.</p>
+<p>Clic droit dans le vide pour le reste :</p>
+<ul>
+<li><b class="ui">Retrouver les fichiers…</b> cherche les fichiers introuvables par leur nom, dans un dossier et ses sous-dossiers.</li>
+<li><b class="ui">Rassembler les fichiers…</b> copie le projet et ses fichiers dans un dossier, à donner ou à archiver.</li>
+<li><b class="ui">Retirer les médias inutilisés…</b> allège le projet.</li>
+</ul>
+<!-- tidy-up-the-project-FIN -->
 <h2 id="the-composition">La composition <a class="anchor" href="#the-composition" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Zoom : molette, deux doigts, ou <kbd>,</kbd> et <kbd>.</kbd>. <kbd>Maj</kbd>+<kbd>/</kbd> montre toute la compo, <kbd>/</kbd> revient à 100 %.</li>
@@ -90,6 +116,16 @@
 <li>Si la souris est sur la compo, <kbd>1</kbd>, <kbd>2</kbd> et <kbd>3</kbd> restent les outils de caméra.</li>
 </ul>
 <p>Le point d'interrogation de la timeline, ou <kbd>F1</kbd>, ouvre la liste des touches et des gestes.</p>
+<!-- layer-markers-DEBUT -->
+<h3 id="layer-markers">Marqueurs sur un calque <a class="anchor" href="#layer-markers" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis un calque et appuie sur <kbd>*</kbd> du pavé numérique : le marqueur se pose sur sa barre, à la tête de lecture. Sans calque choisi, il se pose sur la compo. Appuie encore au même endroit pour ouvrir sa fiche.</p>
+<ul>
+<li>La fiche contient un commentaire et une durée.</li>
+<li>Tire un marqueur pour le déplacer, sa fin pour l'allonger. <kbd>Maj</kbd> l'accroche aux clés et aux bords. <kbd>Cmd</kbd> et clic le supprime.</li>
+<li>Le clic droit donne sa couleur et le reste.</li>
+<li>Les marqueurs suivent leur calque quand tu le déplaces ou l'étires. Les expressions les lisent avec <code>thisLayer.marker</code>.</li>
+</ul>
+<!-- layer-markers-FIN -->
 <!-- APERCU-DEBUT -->
 <h2 id="preview-in-memory">Aperçu en mémoire <a class="anchor" href="#preview-in-memory" aria-label="Lien vers cette section">#</a></h2>
 <p class="note">À l'essai : cette option est éteinte au départ et peut encore changer.</p>
@@ -120,15 +156,15 @@
 <p>Une disposition retient la place des volets. Elle vaut pour tous tes projets.</p>
 <ul>
 <li>Leurs noms sont en haut à droite de la fenêtre : un clic en change. Elles sont aussi dans <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition</b>.</li>
-<li>Le kit en donne cinq : <b class="ui">Standard</b>, <b class="ui">Animation</b>, <b class="ui">Texte</b>, <b class="ui">Dessin 2D</b> et <b class="ui">Petit écran</b>.</li>
+<li>Le kit en donne cinq : <b class="ui">Standard</b>, <b class="ui">Animation</b>, <b class="ui">Texte</b>, <b class="ui">Dessin 2D</b> et <b class="ui">Petit écran</b>. <b class="ui">Dessin 2D</b> laisse les <a href="brushes-space.html">brosses</a> visibles sous les Propriétés.</li>
 <li>Pour garder la tienne : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition <span aria-hidden="true">›</span> Enregistrer sous…</b> Pour la mettre à jour : <b class="ui">Enregistrer les changements</b>.</li>
 <li>Pour annuler ce que tu as déplacé : <b class="ui">Revenir à la disposition enregistrée</b>. Pour retrouver une disposition du kit comme au premier jour : <b class="ui">Remettre celle d&#x27;origine</b>.</li>
 <li>Le même menu échange les deux colonnes et met la barre d'outils à gauche, en haut ou à droite.</li>
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="start.html"><small>Précédent</small>Démarrer</a><a rel="next" href="keyframes.html"><small>Suivant</small>Clés, easing et graphe</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-project-panel">Le panneau Projet</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

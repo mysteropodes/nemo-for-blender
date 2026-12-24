@@ -32,7 +32,7 @@ Il faut un Mac à puce Apple et **Blender 5.2 ou plus récent**, et rien d'autre
 ## Ce que tu y trouves
 
 - **Animation** : timeline de calques avec sa ligne d'expression, dossiers qui servent de précomps et dont le temps se remappe, plusieurs parents par calque, éditeur de graphes, trajectoires, dimensions séparées, `P` `S` `R` `T` `U` et la plupart des raccourcis que tu connais.
-- **Graphisme** : formes et plume, masques, caches par calque, une cinquantaine d'effets, animateurs de texte, calques 3D et caméra.
+- **Graphisme** : formes et plume, masques, caches par calque, une centaine d'effets, animateurs de texte, calques 3D et caméra.
 - **Dessin 2D** : image par image, pelure d'oignon, intervalles automatiques, pot de peinture, et un rig d'épingles nommé Shapper.
 - **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons. Suivi de mouvement. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu.
 - **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.

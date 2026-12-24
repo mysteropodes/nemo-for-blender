@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particules – Aide Nemo Kit</title>
+<meta name="description" content="Neige, étincelles, fumée, confettis : semer des grains depuis un calque, et les animer avec des clés.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../particles.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../particles.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html" aria-current="page">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Particules</h1>
+<p class="lead">Neige, étincelles, fumée, confettis : semer des grains depuis un calque, et les animer avec des clés.</p>
+<h2 id="add">Poser l'effet <a class="anchor" href="#add" aria-label="Lien vers cette section">#</a></h2>
+<p>Choisis un calque, puis clique sur <b class="ui">Particules</b> dans la <a href="effects.html#the-effect-list"><b class="ui">Liste d'effets</b></a>, famille <b class="ui">Simulation</b>. Dans l'onglet <b class="ui">Effets</b>, <b class="ui">Modèle</b> propose dix départs : Confettis, Neige, Pluie, Étincelles, Feu, Fumée, Feu d'artifice, Poussière, Bulles et Magie. Un modèle garde tes clés et les calques que tu as choisis.</p><p>Une salve, comme Confettis, part de l'image où se trouve la tête de lecture.</p><p class="note">Rien à calculer d'avance : on peut aller à n'importe quelle image, dans n'importe quel ordre.</p>
+<h2 id="emitter">D'où ils partent <a class="anchor" href="#emitter" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li><b class="ui">Émission</b> : en continu, d'un coup, ou toujours là, comme une neige déjà tombante à la première image.</li>
+<li><b class="ui">Forme</b>, dans le groupe <b class="ui">Émetteur</b> : un point, une boîte, un disque, un anneau, la surface du calque ou son contour. <b class="ui">Émettre depuis</b> prend la forme d'un autre calque.</li>
+<li><b class="ui">Sens des départs</b>, <b class="ui">Direction</b> et <b class="ui">Ouverture</b> règlent l'éventail.</li>
+<li><b class="ui">Élan de l'émetteur</b> : les grains gardent une part de la vitesse du calque qui les sème.</li>
+</ul>
+<h2 id="look">À quoi ils ressemblent <a class="anchor" href="#look" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li><b class="ui">Dessin du grain</b> : rond, boule lumineuse, nuage, étoile, carré, trait, bulle, ou un calque de ta composition, choisi dans <b class="ui">Calque à semer</b>.</li>
+<li><b class="ui">Couleurs</b> : une seule, au hasard entre deux, selon la vie, au hasard dans le dégradé, ou celles du calque.</li>
+<li><b class="ui">Étirement</b> allonge le grain dans le sens de son mouvement. <b class="ui">Scintillement</b> le fait clignoter.</li>
+<li>Le groupe <b class="ui">Au fil de la vie</b> contient deux courbes, taille et opacité, et un dégradé de couleur.</li>
+</ul>
+<h2 id="motion">Comment ils bougent <a class="anchor" href="#motion" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Groupe</th><th scope="col">Ce qu'il fait</th></tr></thead><tbody>
+<tr><td><b class="ui">Physique</b></td><td>Gravité, frein de l'air, vent. <b class="ui">Au contact</b> : rebondir, glisser, rester collé ou disparaître, sur le sol ou sur le calque choisi dans <b class="ui">Calque à toucher</b></td></tr>
+<tr><td><b class="ui">Turbulence</b></td><td>Des tourbillons, avec leur force, leur taille et leur évolution</td></tr>
+<tr><td><b class="ui">Orbite et sphère de force</b></td><td>Tourner autour de l'émetteur ; une sphère qui repousse ou attire</td></tr>
+<tr><td><b class="ui">Grains enfants</b></td><td>Des grains nés d'autres grains : en traînée, au contact ou à la fin de la vie</td></tr>
+<tr><td><b class="ui">Temps</b></td><td><b class="ui">Vitesse</b> : avec des clés, on ralentit, puis on fige l'explosion</td></tr>
+</tbody></table></div>
+<h2 id="timeline">Dans la timeline <a class="anchor" href="#timeline" aria-label="Lien vers cette section">#</a></h2>
+<p>Les réglages sont rangés par groupes, qui s'ouvrent et se replient comme dans le panneau. <b class="ui">Cmd</b> + clic (<b class="ui">Ctrl</b> sous Windows et Linux) les ouvre ou les replie tous.</p>
+<h2 id="limits">Ce qu'il faut savoir <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Les grains ne se cognent pas entre eux.</li>
+<li>Le calque touché est pris là où il se trouve à l'image affichée. S'il bouge, les rebonds passés se recalculent avec sa nouvelle place.</li>
+<li><b class="ui">Tourner</b>, dans <b class="ui">Orbite et sphère de force</b>, ne marche pas en même temps que les rebonds.</li>
+<li>Au plus 60 000 grains vivants en même temps.</li>
+</ul>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="presets.html"><small>Précédent</small>Préréglages</a><a rel="next" href="expressions-scripts.html"><small>Suivant</small>Expressions et scripts</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add">Poser l'effet</a></li><li><a href="#emitter">D'où ils partent</a></li><li><a href="#look">À quoi ils ressemblent</a></li><li><a href="#motion">Comment ils bougent</a></li><li><a href="#timeline">Dans la timeline</a></li><li><a href="#limits">Ce qu'il faut savoir</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

@@ -21,7 +21,7 @@
 <a class="lang" href="fr/import-export.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html" aria-current="page">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html" aria-current="page">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>Import and export</h1>
 <p class="lead">Import images, videos, sounds, SVG, AI and PSD; export a video, a GIF, a Lottie or an SVG.</p>
@@ -41,6 +41,27 @@
 <li>Images linked to an SVG must stay next to the file.</li>
 <li>To swap a file: <b class="ui">Layer <span aria-hidden="true">›</span> Replace footage…</b> If it changed on disk: <b class="ui">Layer <span aria-hidden="true">›</span> Reload Footage</b>.</li>
 </ul>
+<!-- play-a-riv-file-DEBUT -->
+<h2 id="play-a-riv-file">Play a .riv file <a class="anchor" href="#play-a-riv-file" aria-label="Link to this section">#</a></h2>
+<p>Import a <code>.riv</code> file like an image: it becomes a layer, played by Rive's own engine. For now, only on a Mac with Apple silicon.</p>
+<ul>
+<li>Pick the artboard and what it plays, an animation or a state machine, in the <b class="ui">Effects</b> panel.</li>
+<li>The file's inputs become layer properties you can keyframe. A layer holds 12 at most.</li>
+<li>Position, effects and blend modes work as on any other layer.</li>
+</ul>
+<!-- play-a-riv-file-FIN -->
+<!-- vectorize-an-image-DEBUT -->
+<h2 id="vectorize-an-image">Vectorize an image <a class="anchor" href="#vectorize-an-image" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">File <span aria-hidden="true">›</span> Vectorize an Image…</b> turns a picture into shape layers, one per color. It is made for a logo, a scanned drawing or a flat illustration, not for a photo.</p>
+<ul>
+<li><b class="ui">One layer per shape</b> separates each piece, to animate it on its own.</li>
+<li><b class="ui">Ignored specks</b> removes small specks.</li>
+</ul>
+<!-- vectorize-an-image-FIN -->
+<!-- from-another-project-DEBUT -->
+<h2 id="from-another-project">Bring in layers from another project <a class="anchor" href="#from-another-project" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">File <span aria-hidden="true">›</span> Bring In Layers from Another Project…</b>: pick the project, then check the layers or the comp to copy here. The other project is not changed.</p>
+<!-- from-another-project-FIN -->
 <h3 id="sound">Sound <a class="anchor" href="#sound" aria-label="Link to this section">#</a></h3>
 <p><kbd>L</kbd> shows the layer's audio level. <b class="ui">Animation <span aria-hidden="true">›</span> Convert audio to keyframes</b> makes keyframes from it.</p>
 <h2 id="export-a-video">Export a video <a class="anchor" href="#export-a-video" aria-label="Link to this section">#</a></h2>
@@ -74,10 +95,10 @@
 <li><strong>Lottie</strong> carries shapes, texts, keyframes, and expressions as keyframes.</li>
 </ul>
 <p>Lottie does not carry: videos, mattes and masks, blending modes, adjustment layers, most effects, frame-by-frame drawings and the camera. The kit tells you at the end what is missing.</p>
-<nav class="step" aria-label="Previous, Next"><a rel="prev" href="controls.html"><small>Previous</small>Controls and parenting</a><a rel="next" href="without-kit.html"><small>Next</small>Without the kit</a></nav>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="controls.html"><small>Previous</small>Controls and parenting</a><a rel="next" href="export-rive.html"><small>Next</small>Rive export</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#play-a-riv-file">Play a .riv file</a></li><li><a href="#vectorize-an-image">Vectorize an image</a></li><li><a href="#from-another-project">Bring in layers from another project</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

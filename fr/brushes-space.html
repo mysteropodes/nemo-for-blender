@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brosses et dessin dans l'espace – Aide Nemo Kit</title>
+<meta name="description" content="Choisir et régler une brosse, puis dessiner en profondeur avec un plan et des volumes pour se guider.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../brushes-space.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../brushes-space.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html" aria-current="page">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Brosses et dessin dans l'espace</h1>
+<p class="lead">Choisir et régler une brosse, puis dessiner en profondeur avec un plan et des volumes pour se guider.</p>
+<h2 id="brushes">Choisir une brosse <a class="anchor" href="#brushes" aria-label="Lien vers cette section">#</a></h2>
+<p>Ouvre l'onglet <b class="ui">Brosses</b>, à droite. Chaque brosse y est montrée par un vrai trait. Il y en a vingt, en quatre familles, en plus du <b class="ui">Pinceau simple</b> de Blender.</p>
+<figure><a class="shot" href="../img/brushes.png"><img src="../img/brushes.png" width="1800" height="1100" alt="L&#x27;onglet Brosses, avec un vrai trait de chaque brosse et ses familles" loading="lazy"></a><figcaption>Un vrai trait de chaque brosse, famille par famille.</figcaption></figure>
+<ul>
+<li>Un clic prend la brosse. Un second clic sur celle que tu tiens ouvre <a href="#settings">l'atelier</a>.</li>
+<li>Chaque brosse garde sa taille et son opacité. Avec un calque de dessin choisi, elles se règlent en haut de l'onglet.</li>
+<li>L'étoile d'une brosse la met dans les favoris.</li>
+<li>La barre montre les favoris (l'étoile), les récentes (l'horloge), <b class="ui">Toutes</b>, ou un seul des <b class="ui">Dossiers</b>.</li>
+<li>La recherche trouve le nom d'une brosse ou d'une famille. Le menu à côté change l'affichage : <b class="ui">Vignettes</b> ou <b class="ui">Liste</b>.</li>
+</ul>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Famille</th><th scope="col">Brosses</th></tr></thead><tbody>
+<tr><td><b class="ui">Encres</b></td><td><b class="ui">Encre</b>, <b class="ui">Plume fine</b>, <b class="ui">Calligraphie</b>, <b class="ui">Feutre biseauté</b>, <b class="ui">Marqueur usé</b>, <b class="ui">Encre tremblée</b></td></tr>
+<tr><td><b class="ui">Crayons</b></td><td><b class="ui">Crayon</b>, <b class="ui">Mine grasse</b>, <b class="ui">Fusain</b>, <b class="ui">Craie</b></td></tr>
+<tr><td><b class="ui">Peinture</b></td><td><b class="ui">Pinceau rond</b>, <b class="ui">Pinceau plat</b>, <b class="ui">Pinceau sec</b>, <b class="ui">Gouache</b>, <b class="ui">Aplat</b></td></tr>
+<tr><td><b class="ui">Matières</b></td><td><b class="ui">Pointillé</b>, <b class="ui">Éclaboussures</b>, <b class="ui">Aérographe</b>, <b class="ui">Confettis</b>, <b class="ui">Cheveux</b></td></tr>
+</tbody></table></div>
+<p>Pour dessiner, il faut <a href="2d-animation.html#draw">un dessin et le pinceau</a> (<kbd>Cmd</kbd>+<kbd>B</kbd>). Le trait se voit avec sa matière pendant que tu dessines. <kbd>Cmd</kbd>+<kbd>Z</kbd> retire tout le trait d'un coup, même s'il compte cinquante taches.</p>
+<h2 id="quick-panel">Le petit panneau <a class="anchor" href="#quick-panel" aria-label="Lien vers cette section">#</a></h2>
+<p>Il change de brosse sans quitter le dessin. Deux façons de l'ouvrir :</p>
+<ul>
+<li>Dans les Propriétés, ligne <b class="ui">Brosse</b> : clique sur le nom de la brosse.</li>
+<li>Avec le pinceau, survole le premier bouton de la barre flottante, puis clique sur le nom de la brosse.</li>
+</ul>
+<p>Il montre tes favorites et les dernières prises. <b class="ui">Toutes les brosses</b> ouvre l'onglet, <b class="ui">Modifier…</b> ouvre l'atelier.</p>
+<p>Pour garder l'onglet sous les yeux, prends la <a href="interface.html#layouts">disposition</a> <b class="ui">Dessin 2D</b> : les brosses y sont sous les Propriétés.</p>
+<h2 id="settings">Régler une brosse : l'atelier <a class="anchor" href="#settings" aria-label="Lien vers cette section">#</a></h2>
+<p>En haut, une feuille. Dessine dessus pour essayer : tes traits se refont à chaque réglage. La croix ou un clic droit les efface.</p>
+<figure><a class="shot" href="../img/brush-studio.png"><img src="../img/brush-studio.png" width="1800" height="1100" alt="L&#x27;atelier : la feuille d&#x27;essai en haut, les six pages, et la plume avec ses poignées" loading="lazy"></a><figcaption>La feuille d'essai en haut, les réglages dessous.</figcaption></figure>
+<p>Dessous, six pages :</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Page</th><th scope="col">Ce qu'elle règle</th></tr></thead><tbody>
+<tr><td><b class="ui">Type</b></td><td><b class="ui">Ligne</b>, <b class="ui">Poils</b>, <b class="ui">Points</b> ou <b class="ui">Aplat</b>. Puis le nombre de poils et leur sécheresse, ou l'espace entre les points et leur dispersion</td></tr>
+<tr><td><b class="ui">Bouts</b></td><td>Comment le trait s'affine, au début et à la fin</td></tr>
+<tr><td><b class="ui">Bec</b></td><td>Ronde ou plate, et son angle. Plate, elle est épaisse dans un sens et fine dans l'autre</td></tr>
+<tr><td><b class="ui">Pression</b></td><td>Ce que changent la pression du stylet et la vitesse de la main</td></tr>
+<tr><td><b class="ui">Texture</b></td><td>Une épaisseur et une opacité irrégulières, un trait qui tremble</td></tr>
+<tr><td><b class="ui">Couleur</b></td><td>La couleur, et ce qui varie d'un trait à l'autre : la teinte et la clarté</td></tr>
+</tbody></table></div>
+<p><b class="ui">Bouts</b>, <b class="ui">Bec</b> et <b class="ui">Pression</b> ont un dessin avec des poignées : tire-les, ou sers-toi des curseurs. Sur la plume, le grand bout la tourne, le petit l'aplatit.</p>
+<p>Pour garder tes réglages, regarde en bas. Les boutons viennent dès que tu changes quelque chose :</p>
+<ul>
+<li>Une brosse du kit ne se modifie pas : <b class="ui">Garder comme nouvelle brosse…</b> en fait une à toi.</li>
+<li>Une brosse à toi : <b class="ui">Enregistrer</b>.</li>
+<li>La flèche ronde, à côté, retrouve les réglages d'avant.</li>
+</ul>
+<p>La flèche en haut à gauche revient à la liste.</p>
+<h2 id="own-brushes">Ranger et partager tes brosses <a class="anchor" href="#own-brushes" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li><b class="ui">Nouvelle brosse</b>, en haut de l'onglet, part d'un trait simple. Clic droit sur une brosse, puis <b class="ui">Dupliquer</b>, part de celle-là.</li>
+<li>Le bouton <b class="ui">⋯</b> contient <b class="ui">Nouveau dossier…</b> Glisse ensuite tes brosses sur le dossier. Celles du kit restent dans leur famille.</li>
+<li>Clic droit sur une brosse à toi : renommer, ranger, exporter, supprimer. Une brosse supprimée ne va pas à la corbeille, mais les traits déjà dessinés restent.</li>
+<li>Supprimer un dossier ne supprime pas ses brosses.</li>
+</ul>
+<p>Pour partager, tout tient dans un seul fichier <code>.nemobrosses</code> :</p>
+<ul>
+<li>Une brosse, ou un de tes dossiers : clic droit, <b class="ui">Exporter…</b></li>
+<li>Toutes les tiennes : <b class="ui">⋯</b>, puis <b class="ui">Exporter mes brosses…</b></li>
+<li>Un fichier reçu : <b class="ui">⋯</b>, puis <b class="ui">Importer…</b> Rien de ce que tu as déjà n'est remplacé.</li>
+</ul>
+<p>Tes brosses te suivent d'un projet à l'autre.</p>
+<h2 id="give">La donner à des traits déjà posés <a class="anchor" href="#give" aria-label="Lien vers cette section">#</a></h2>
+<p>Choisis des traits, puis <b class="ui">Donner aux traits choisis</b>. Sans choix, tous ceux du dessin affiché changent. Chacun garde sa place et sa couleur.</p>
+<p>Le bouton est dans le petit panneau et en bas de l'atelier, quand un calque de dessin est choisi.</p>
+<h2 id="space">Dessiner dans l'espace <a class="anchor" href="#space" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Dans Nouveau, choisis <b class="ui">Dessin dans l'espace</b>. Une composition à plat passe en 3D sans que le cadre bouge.</li>
+<li>Dessine : le trait se pose sur la grille.</li>
+<li><b class="ui">Alt</b> + glisser tourne autour du dessin. Le bouton <b class="ui">Tourner autour</b> de la barre flottante revient à la caméra.</li>
+</ol><p>Le trait a une vraie épaisseur : il reste plein de tous les côtés et passe derrière ce qui est devant lui.</p>
+<h2 id="plane">Le plan de dessin <a class="anchor" href="#plane" aria-label="Lien vers cette section">#</a></h2>
+<p>Il dit à quelle profondeur va la main. Survole <b class="ui">Plan de dessin</b> dans la barre flottante :</p><div class="table"><table class="c2">
+<thead><tr><th scope="col">Plan</th><th scope="col">Où va le trait</th></tr></thead><tbody>
+<tr><td><b class="ui">Face</b></td><td>Face à la caméra</td></tr>
+<tr><td><b class="ui">Côté</b></td><td>Debout, vu de profil</td></tr>
+<tr><td><b class="ui">Sol</b></td><td>Couché</td></tr>
+<tr><td><b class="ui">Vue</b></td><td>Toujours face à toi, même quand tu tournes</td></tr>
+<tr><td><b class="ui">Sur les formes</b></td><td>Sur la surface des objets et des volumes guides</td></tr>
+</tbody></table></div><ul>
+<li>La flèche pousse le plan, les deux anneaux l'inclinent. Cliquer de nouveau sur Face, Côté ou Sol le redresse.</li>
+<li><b class="ui">Poser le plan</b>, puis un clic sur un objet ou un trait : le plan s'y pose.</li>
+<li><b class="ui">Partir d'un trait</b> : commencer près d'un trait reprend sa profondeur.</li>
+</ul>
+<h2 id="volumes">Les volumes guides <a class="anchor" href="#volumes" aria-label="Lien vers cette section">#</a></h2>
+<p>Boîte, cylindre, sphère ou mur : ils aident à placer les choses et n'apparaissent jamais au rendu. Ils se déplacent, tournent et changent de taille comme n'importe quel calque.</p>
+<h2 id="limits">Ce qu'il faut savoir <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li><b class="ui">Pinceau simple</b> est le trait de Blender tel quel : il n'a pas d'atelier.</li>
+<li><b class="ui">Aplat</b> n'a que deux pages utiles, <b class="ui">Type</b> et <b class="ui">Couleur</b>. Dans l'espace, il dessine une ligne : il ne remplit pas.</li>
+<li>La symétrie, la perspective et la règle courbe restent réservées au dessin à plat.</li>
+<li>Un plan vu par la tranche ne se dessine pas : tourne un peu la vue.</li>
+</ul>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="2d-animation.html"><small>Précédent</small>Animation 2D</a><a rel="next" href="image-bones.html"><small>Suivant</small>Des os dans une image</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#brushes">Choisir une brosse</a></li><li><a href="#quick-panel">Le petit panneau</a></li><li><a href="#settings">Régler une brosse : l'atelier</a></li><li><a href="#own-brushes">Ranger et partager tes brosses</a></li><li><a href="#give">La donner à des traits déjà posés</a></li><li><a href="#space">Dessiner dans l'espace</a></li><li><a href="#plane">Le plan de dessin</a></li><li><a href="#volumes">Les volumes guides</a></li><li><a href="#limits">Ce qu'il faut savoir</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

@@ -21,7 +21,7 @@
 <a class="lang" href="../shortcuts.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html" aria-current="page">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html" aria-current="page">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Raccourcis</h1>
 <p class="lead">Tous les raccourcis clavier de Nemo Kit, par sujet.</p>
@@ -38,7 +38,7 @@
 <tr><td><kbd>W</kbd></td><td>Rotation</td></tr>
 <tr><td><kbd>Y</kbd></td><td>Point d'ancrage</td></tr>
 <tr><td><kbd>Q</kbd></td><td>Formes</td></tr>
-<tr><td><kbd>G</kbd></td><td>Plume</td></tr>
+<tr><td><kbd>G</kbd></td><td>Plume, puis <b class="ui">Modifier les lignes</b>, puis <b class="ui">Plume de contour progressif</b></td></tr>
 <tr><td><kbd>Maj</kbd>+<kbd>G</kbd></td><td><b class="ui">Modifier les lignes</b></td></tr>
 <tr><td><kbd>C</kbd></td><td>Caméra</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>T</kbd></td><td>Texte</td></tr>
@@ -151,6 +151,18 @@
 <tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>H</kbd></td><td>Tracés et poignées</td></tr>
 <tr><td><kbd>Maj</kbd>+<kbd>F5</kbd>, puis <kbd>F5</kbd></td><td>Prend un instantané, puis le montre</td></tr>
 </tbody></table></div>
+<!-- mask-feather-DEBUT -->
+<h2 id="mask-feather">Plume de contour progressif <a class="anchor" href="#mask-feather" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td><kbd>Alt</kbd> en tirant</td><td>Tout le contour à la fois</td></tr>
+<tr><td><kbd>Maj</kbd> en tirant</td><td>Par pas de 10 pixels</td></tr>
+<tr><td><kbd>Cmd</kbd> et clic</td><td>Bord net à cet endroit</td></tr>
+<tr><td><kbd>Suppr</kbd></td><td>Bord net au point choisi</td></tr>
+<tr><td><kbd>Entrée</kbd> ou <kbd>Échap</kbd></td><td>Retour à la sélection</td></tr>
+</tbody></table></div>
+<p>Le reste est dans <a href="mattes-blending.html#mask-feather">Adoucir le bord par endroits</a>.</p>
+<!-- mask-feather-FIN -->
 <h2 id="copy">Copier <a class="anchor" href="#copy" aria-label="Lien vers cette section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
@@ -163,7 +175,7 @@
 <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
 <tr><td><kbd>Cmd</kbd>+<kbd>0</kbd></td><td><b class="ui">Projet</b></td></tr>
 <tr><td><kbd>F3</kbd></td><td><b class="ui">Effets</b></td></tr>
-<tr><td><kbd>Cmd</kbd>+<kbd>5</kbd></td><td>Effets et préréglages</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>5</kbd></td><td>L'onglet <b class="ui">Effets</b></td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>6</kbd></td><td><b class="ui">Texte</b></td></tr>
 <tr><td><kbd>F4</kbd></td><td>Interrupteurs ou modes</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>E</kbd></td><td>Dernier effet</td></tr>
@@ -178,8 +190,8 @@
 <p>Voir <a href="2d-animation.html#keys">les touches de l'animation 2D</a>.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="without-kit.html"><small>Précédent</small>Sans le kit</a><a rel="next" href="after-effects.html"><small>Suivant</small>D&#x27;After Effects à Nemo Kit</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#tools">Outils</a></li><li><a href="#show-properties">Afficher les propriétés</a></li><li><a href="#keyframes">Clés</a></li><li><a href="#time">Temps</a></li><li><a href="#layers">Calques</a></li><li><a href="#create">Créer</a></li><li><a href="#in-the-comp">Dans la compo</a></li><li><a href="#copy">Copier</a></li><li><a href="#panels-effects-and-rendering">Volets, effets et rendu</a></li><li><a href="#2d-animation">Animation 2D</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#tools">Outils</a></li><li><a href="#show-properties">Afficher les propriétés</a></li><li><a href="#keyframes">Clés</a></li><li><a href="#time">Temps</a></li><li><a href="#layers">Calques</a></li><li><a href="#create">Créer</a></li><li><a href="#in-the-comp">Dans la compo</a></li><li><a href="#mask-feather">Plume de contour progressif</a></li><li><a href="#copy">Copier</a></li><li><a href="#panels-effects-and-rendering">Volets, effets et rendu</a></li><li><a href="#2d-animation">Animation 2D</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

@@ -21,7 +21,7 @@
 <a class="lang" href="fr/shapes-text.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html" aria-current="page">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html" aria-current="page">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>Shapes, pen and text</h1>
 <p class="lead">Draw shapes, use the pen, set fill and stroke, animate text and bend a layer.</p>
@@ -36,6 +36,16 @@
 <p>The cube in the toolbar draws solids: <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b>, <b class="ui">3D cone</b>. They carry their own shading, with no light to set up.</p>
 <h3 id="fill-and-stroke">Fill and stroke <a class="anchor" href="#fill-and-stroke" aria-label="Link to this section">#</a></h3>
 <p>In <b class="ui">Properties</b>, tick <b class="ui">Fill</b> or <b class="ui">Stroke</b>, then set color and width. The rest of the stroke (dashes, taper, gradient, wobble) is in the <b class="ui">Effects</b> tab.</p>
+<!-- gradients-DEBUT -->
+<h3 id="gradients">Gradients <a class="anchor" href="#gradients" aria-label="Link to this section">#</a></h3>
+<p>The small arrow at the end of the <b class="ui">Fill</b> or <b class="ui">Stroke</b> line offers <b class="ui">Linear gradient</b> and <b class="ui">Round gradient</b>, with two to eight colors.</p>
+<ul>
+<li>In the strip, click a color to select it, drag it to move it, and use <b class="ui">+</b> and <b class="ui">−</b> to add or remove one.</li>
+<li>Each color and its location have their own stopwatch in <b class="ui">Effect controls</b>. <b class="ui">Start</b> and <b class="ui">End</b> place the gradient.</li>
+<li><b class="ui">Fade</b> at 0 gives hard bands. The double arrow reverses the gradient.</li>
+</ul>
+<p>This is the <b class="ui">Multi-Color Gradient</b> effect: it also goes on an image, a folder or an adjustment layer.</p>
+<!-- gradients-FIN -->
 <h3 id="the-two-color-squares">The two color squares <a class="anchor" href="#the-two-color-squares" aria-label="Link to this section">#</a></h3>
 <p>In the toolbar, one square shows the fill, the other the stroke.</p>
 <ul>
@@ -44,6 +54,11 @@
 <li>The eyedropper picks a color from the picture: click, or drag for the average of an area.</li>
 </ul>
 <p>The color goes to every selected layer, texts included. If nothing is selected, it is used for the next shapes and texts.</p>
+<!-- stars-and-polygons-DEBUT -->
+<h3 id="stars-and-polygons">Stars and polygons <a class="anchor" href="#stars-and-polygons" aria-label="Link to this section">#</a></h3>
+<p>Select a star or a polygon: <b class="ui">Properties</b> shows its settings. <b class="ui">Points</b> changes the number of tips or sides, <b class="ui">Inner radius</b> the depth of the notches, <b class="ui">Round tips</b> and <b class="ui">Round notches</b> the rounding.</p>
+<p>The stopwatch next to a setting animates it. It adds the <b class="ui">Adjustable Shape</b> effect, which holds the keyframes. That effect can also draw a rectangle or an ellipse, with width and height.</p>
+<!-- stars-and-polygons-FIN -->
 <h3 id="anchor-point">Anchor point <a class="anchor" href="#anchor-point" aria-label="Link to this section">#</a></h3>
 <p>The grid of nine dots places the <b class="ui">Anchor point</b>. The <kbd>Y</kbd> tool moves it by hand, without moving the layer.</p>
 <h2 id="pen">Pen <a class="anchor" href="#pen" aria-label="Link to this section">#</a></h2>
@@ -58,6 +73,7 @@
 <tr><td><kbd>Cmd</kbd> and click</td><td>Deletes the point</td></tr>
 </tbody></table></div>
 <p><kbd>Shift</kbd>+<kbd>G</kbd> opens <b class="ui">Edit lines</b>: pull a line and it bends softly, pull a point and its neighbors follow. <b class="ui">Magnet</b> mode pushes points with a circle.</p>
+<p>Press <kbd>G</kbd> again for <a href="mattes-blending.html#mask-feather"><b class="ui">Mask Feather</b></a>, which softens an edge in places.</p>
 <p><kbd>Alt</kbd>+<kbd>W</kbd> cuts out an image with the pen: go around it and close the path.</p>
 <h2 id="text">Text <a class="anchor" href="#text" aria-label="Link to this section">#</a></h2>
 <p>Press <kbd>Cmd</kbd>+<kbd>T</kbd>, click in the comp and type. <kbd>Esc</kbd> to finish. Double-click a text to edit it again.</p>
@@ -69,8 +85,21 @@
 <li>Once you leave the text, the handles scale the whole layer, letters included.</li>
 </ul>
 <h3 id="font-and-color">Font and color <a class="anchor" href="#font-and-color" aria-label="Link to this section">#</a></h3>
-<p>Font, <b class="ui">Size</b>, <b class="ui">Leading</b>, <b class="ui">Tracking</b> and alignment are in <b class="ui">Properties</b>. <b class="ui">Fill</b> and <b class="ui">Stroke</b> set the color there, like the <a href="#the-two-color-squares">two squares</a> in the toolbar. A layer has one font and one color.</p>
+<p>Font, <b class="ui">Size</b>, <b class="ui">Leading</b>, <b class="ui">Tracking</b> and alignment are in <b class="ui">Properties</b>. <b class="ui">Fill</b> and <b class="ui">Stroke</b> set the color there, like the <a href="#the-two-color-squares">two squares</a> in the toolbar. They apply to the whole layer; for a few letters, see <a href="#several-styles-in-one-text">several styles</a>.</p>
 <p>The stopwatch next to the text changes the words over time. Those keyframes always hold.</p>
+<!-- several-styles-in-one-text-DEBUT -->
+<h3 id="several-styles-in-one-text">Several styles in one text <a class="anchor" href="#several-styles-in-one-text" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Double-click the text, then select letters.</li>
+<li>In the <b class="ui">Text</b> tab, under <b class="ui">Selected letters</b>, change the color, size or font. The color squares in the toolbar work too.</li>
+<li>Press <kbd>Esc</kbd> when done. Size and font show at that point.</li>
+</ol>
+<ul>
+<li><b class="ui">Same as the Rest of the Text</b> gives the selected letters the layer's style back. <b class="ui">Single Style</b> does it for the whole text.</li>
+<li>Text animations and text on a path keep these styles.</li>
+<li>These styles can't be animated, and the Lottie export keeps one color only.</li>
+</ul>
+<!-- several-styles-in-one-text-FIN -->
 <h3 id="animate-text">Animate text <a class="anchor" href="#animate-text" aria-label="Link to this section">#</a></h3>
 <ol>
 <li>Select the text and place the playhead.</li>
@@ -79,6 +108,32 @@
 </ol>
 <figure><a class="shot" href="img/text.png"><img src="img/text.png" width="1490" height="700" alt="A title whose letters rise one by one, with the Text tab open on the right" loading="lazy"></a><figcaption>The <b class="ui">Rise</b> animation, caught midway.</figcaption></figure>
 <p>Below the animations, <b class="ui">Animators</b> sets the details: by letter, word or line, start, end, offset, range shape, and the properties to animate. <b class="ui">Add an animator</b> stacks another one.</p>
+<!-- a-box-behind-a-text-DEBUT -->
+<h3 id="a-box-behind-a-text">A box behind a text <a class="anchor" href="#a-box-behind-a-text" aria-label="Link to this section">#</a></h3>
+<p>A colored background, a highlight, a speech bubble or a ribbon behind a text. The box follows the text: change a word and it fits again.</p>
+<ol>
+<li>Select the text layer.</li>
+<li>In the <b class="ui">Text</b> tab, under <b class="ui">Box</b>, click <b class="ui">Add a box</b>.</li>
+<li>Click the picture of the preset to choose another one: there are 29.</li>
+</ol>
+<figure><a class="shot" href="img/text-box.png"><img src="img/text-box.png" width="1800" height="1100" alt="The grid of box presets, opened from the Text tab" loading="lazy"></a><figcaption>The presets: label, highlighter, speech bubble, subtitles…</figcaption></figure>
+
+<p>Everything else is in the <b class="ui">Effects</b> tab, on the <b class="ui">Box</b> card. Numbers and colors can be animated.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Group</th><th scope="col">What it sets</th></tr></thead><tbody>
+<tr><td><b class="ui">Split</b></td><td>One box for the whole text, per line, per word or per letter</td></tr>
+<tr><td><b class="ui">Size and position</b></td><td>Padding, offset, and what the box measures: capitals, the whole font or the actual letters</td></tr>
+<tr><td><b class="ui">Box shape</b></td><td>Thirteen shapes, roundness, slant, rotation, and a little randomness from box to box</td></tr>
+<tr><td><b class="ui">Fill</b>, <b class="ui">Stroke</b>, <b class="ui">Box shadow</b></td><td>Colors, opacity, gradient, underline, brackets, dashes</td></tr>
+<tr><td><b class="ui">Hand-made</b></td><td>A shaky line, redrawn several times per second</td></tr>
+<tr><td><b class="ui">Box animation</b></td><td>Opening, closing, and the delay from one box to the next</td></tr>
+<tr><td><b class="ui">Text and box</b></td><td>The text shows only inside the box, cuts through it, changes color inside, or is revealed as it passes</td></tr>
+</tbody></table></div>
+<p><b>Box a single word.</b> Double-click the text, select the word, then click <b class="ui">Box on the selected letters</b>. Or, in the effect, type numbers or words in <b class="ui">Which ones</b>: <code>2, 4-5</code>, <code>-1</code> for the last one, <code>hello</code>.</p>
+<p><b>Animate the box.</b> Place the playhead, then <b class="ui">Animate in…</b> or <b class="ui">Animate out…</b>: 17 ways in, 11 ways out. You can then adjust the keyframes in the timeline.</p>
+<p>A text can have several boxes. They follow it on a path too, and when its letters are animated.</p>
+<p class="note">Effects that bend or blur the layer act on the text, not on its box. The SVG export turns the box into a picture; the Lottie and Rive exports do not include it yet.</p>
+<!-- a-box-behind-a-text-FIN -->
 <h3 id="text-on-a-path">Text on a path <a class="anchor" href="#text-on-a-path" aria-label="Link to this section">#</a></h3>
 <p>Add the <b class="ui">Text on a Path</b> effect to the text, then choose the shape to follow. To move the text, move its path. Only the first path of the shape is used.</p>
 <h3 id="break-up-a-text-or-a-shape">Break up a text or a shape <a class="anchor" href="#break-up-a-text-or-a-shape" aria-label="Link to this section">#</a></h3>
@@ -93,6 +148,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

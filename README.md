@@ -32,7 +32,7 @@ You need a Mac with Apple silicon and **Blender 5.2 or later**, and nothing else
 ## What you get
 
 - **Animation**: layer timeline with its expression row, folders that act as precomps and can be time-remapped, several parents per layer, graph editor, motion paths, separate dimensions, `P` `S` `R` `T` `U` and most of the shortcuts you know.
-- **Design**: shapes and pen, masks, track mattes, about fifty effects, text animators, 3D layers and a camera.
+- **Design**: shapes and pen, masks, track mattes, about a hundred effects, text animators, 3D layers and a camera.
 - **2D drawing**: frame by frame, onion skin, automatic in-betweens, paint bucket, and a pins rig called Shapper.
 - **Files**: `.ai`, `.svg` and `.psd` with their layers, images, videos and sounds. Motion tracking. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.

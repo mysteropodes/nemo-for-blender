@@ -21,7 +21,7 @@
 <a class="lang" href="../2d-animation.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html" aria-current="page">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html" aria-current="page">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Animation 2D</h1>
 <p class="lead">Dessiner image par image, calculer les intervalles, peindre au pot et se servir des guides.</p>
@@ -85,6 +85,11 @@
 <li>Le remplissage est <b class="ui">Uni</b>, <b class="ui">Dégradé linéaire</b> ou <b class="ui">Dégradé radial</b>.</li>
 <li>Avec <b class="ui">Suivre le trait</b>, l'aplat se recalcule quand tu corriges le dessin.</li>
 </ul>
+<!-- color-layer-DEBUT -->
+<h2 id="color-layer">La couleur sur son calque <a class="anchor" href="#color-layer" aria-label="Lien vers cette section">#</a></h2>
+<p>Avec le pot, coche <b class="ui">Sur un calque de couleur</b>. La couleur va sous le trait, sur son propre calque. Un clic remplit la zone sur toute la suite de dessins, intervalles compris, et la couleur suit le trait quand tu le corriges.</p>
+<p>Regarde le résultat image par image : une zone qui s'ouvre ou qui passe derrière une autre peut demander un clic de plus.</p>
+<!-- color-layer-FIN -->
 <h2 id="floating-bar-and-guides">Barre flottante et guides <a class="anchor" href="#floating-bar-and-guides" aria-label="Lien vers cette section">#</a></h2>
 <p>La barre flottante du dessin réunit la taille et l'opacité du pinceau, le lissage du trait et les guides.</p>
 <ul>
@@ -94,12 +99,40 @@
 <li><b class="ui">Trait prédictif</b> remplace un trait hésitant par une forme nette.</li>
 </ul>
 <figure><a class="shot" href="../img/mandala.png"><img src="../img/mandala.png" width="1174" height="560" alt="Une rosace dessinée avec la symétrie Mandala et la barre flottante" loading="lazy"></a><figcaption>Trois traits, répétés douze fois autour du centre.</figcaption></figure>
+<!-- drawing-sheet-DEBUT -->
+<h2 id="drawing-sheet">La planche de dessins <a class="anchor" href="#drawing-sheet" aria-label="Lien vers cette section">#</a></h2>
+<p>Le volet <b class="ui">Planche</b> montre une vignette par dessin clé du calque choisi. Il marche aussi avec une compo posée : tu y choisis son image.</p>
+<ul>
+<li>Clic : le dessin se pose à l'image courante. <kbd>Alt</kbd> et clic : une copie, indépendante.</li>
+<li>Clic droit : <b class="ui">Aller à ce dessin</b>, <b class="ui">Nommer…</b>, ou l'enlever.</li>
+<li>L'épingle garde la planche sous les yeux quand tu choisis un autre calque.</li>
+</ul>
+<!-- drawing-sheet-FIN -->
+<!-- linked-drawings-DEBUT -->
+<h2 id="linked-drawings">Dessins liés <a class="anchor" href="#linked-drawings" aria-label="Lien vers cette section">#</a></h2>
+<p>Avec <b class="ui">Dessins liés</b> coché, répéter ou poser un dessin réutilise le même : corrige-le à un endroit, il est corrigé partout. Décoche pour faire des copies à part.</p>
+<p>Clic droit sur les cases : <b class="ui">Aller-retour : 1-2-3-2-1</b> fait une boucle, <b class="ui">Rendre indépendant</b> détache un dessin des autres.</p>
+<!-- linked-drawings-FIN -->
+<!-- shaky-line-DEBUT -->
+<h2 id="shaky-line">Trait qui tremble <a class="anchor" href="#shaky-line" aria-label="Lien vers cette section">#</a></h2>
+<p>Dans <b class="ui">Propriétés</b>, <b class="ui">Trait qui tremble</b> fait vivre un dessin tenu. Le trait et sa couleur bougent ensemble, et rien n'est redessiné. <b class="ui">Enlever</b> rend le trait d'origine.</p>
+<!-- shaky-line-FIN -->
+<!-- lip-sync-DEBUT -->
+<h2 id="lip-sync">Synchro labiale <a class="anchor" href="#lip-sync" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Dessine les bouches sur un calque, une par image clé.</li>
+<li>Choisis ce calque et ouvre <b class="ui">Synchro labiale</b>, sous la planche.</li>
+<li>Va sur chaque bouche et clique sur sa case : fermée, dents, ronde…</li>
+<li>Importe la voix, puis clique sur <b class="ui">Proposer d'après la voix</b>.</li>
+</ol>
+<p>C'est une proposition : écoute, puis corrige. Un clic sur une case pose cette bouche à l'image courante. <b class="ui">Tenir au moins</b> évite que ça clignote, <b class="ui">Avance sur le son</b> fait venir la bouche un peu avant.</p>
+<!-- lip-sync-FIN -->
 <h2 id="back-to-motion">Retour au motion <a class="anchor" href="#back-to-motion" aria-label="Lien vers cette section">#</a></h2>
 <p>Un dessin est un calque : dans l'onglet <b class="ui">Motion</b>, il a sa position, son échelle, ses parents et ses expressions. <b class="ui">Shapper</b> peut le plier : voir <a href="shapes-text.html#bend-a-layer">Plier un calque</a>.</p>
-<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="3d-camera.html"><small>Précédent</small>3D et caméra</a><a rel="next" href="controls.html"><small>Suivant</small>Contrôles et parents</a></nav>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="3d-camera.html"><small>Précédent</small>3D et caméra</a><a rel="next" href="brushes-space.html"><small>Suivant</small>Brosses et dessin dans l'espace</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

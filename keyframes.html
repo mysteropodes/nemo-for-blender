@@ -21,7 +21,7 @@
 <a class="lang" href="fr/keyframes.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html" aria-current="page">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html" aria-current="page">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>Keyframes, easing and graph</h1>
 <p class="lead">Set keyframes, ease a movement, shape its speed in the graph editor and fix a motion path.</p>
@@ -74,6 +74,15 @@
 <li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> hides or shows motion paths.</li>
 <li><b class="ui">Layer <span aria-hidden="true">›</span> Orient along path</b> turns the layer to face its movement.</li>
 </ul>
+<!-- draw-the-path-with-the-mouse-DEBUT -->
+<h3 id="draw-the-path-with-the-mouse">Draw the path with the mouse <a class="anchor" href="#draw-the-path-with-the-mouse" aria-label="Link to this section">#</a></h3>
+<p>Select a layer, then <b class="ui">Animation › Motion path › Draw with the Mouse…</b> Press in the comp, move, release: the layer follows your hand at the same pace, from the current frame.</p>
+<ul>
+<li><b class="ui">Simplify</b> sets how far the path may stray from your gesture. The larger it is, the fewer the keyframes.</li>
+<li><b class="ui">Smooth the Hand</b> removes the shaking.</li>
+<li><b class="ui">Gesture Speed</b> at 50%: the comp plays at half speed while you draw, and the result moves twice as fast.</li>
+</ul>
+<!-- draw-the-path-with-the-mouse-FIN -->
 <h2 id="keyframe-helpers">Keyframe helpers <a class="anchor" href="#keyframe-helpers" aria-label="Link to this section">#</a></h2>
 <p>In the <b class="ui">Tools</b> tab, <b class="ui">Keyframe Helpers</b> adds real keyframes you can edit:</p>
 <ul>
@@ -84,6 +93,16 @@
 <li><b class="ui">Reduce Keyframes</b>: as few keyframes as possible for the same movement.</li>
 </ul>
 <p>To make several layers start one after another: <b class="ui">Animation <span aria-hidden="true">›</span> Stagger the layers…</b></p>
+<!-- music-tempo-DEBUT -->
+<h2 id="music-tempo">Music tempo <a class="anchor" href="#music-tempo" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Music tempo…</b> draws the beats and bars in the timeline.</p>
+<ul>
+<li><b class="ui">Find from the sound</b> listens to the music. If the beat is not clear: <b class="ui">Tap along</b>, or type the number.</li>
+<li>If the tempo is counted twice too fast or too slow, use <b class="ui">÷2</b> and <b class="ui">×2</b>.</li>
+<li><b class="ui">Snap to the tempo</b> makes keyframes, layer edges and the playhead snap.</li>
+<li><b class="ui">Place markers</b> puts one on each bar or beat.</li>
+</ul>
+<!-- music-tempo-FIN -->
 <h2 id="video-and-time">Video and time <a class="anchor" href="#video-and-time" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">Layer <span aria-hidden="true">›</span> Time</b> sets how a video, an image sequence or a folder plays:</p>
 <ul>
@@ -93,8 +112,8 @@
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="interface.html"><small>Previous</small>Interface and timeline</a><a rel="next" href="shapes-text.html"><small>Next</small>Shapes, pen and text</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#video-and-time">Video and time</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#music-tempo">Music tempo</a></li><li><a href="#video-and-time">Video and time</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

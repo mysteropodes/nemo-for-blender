@@ -21,7 +21,7 @@
 <a class="lang" href="fr/2d-animation.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>2D animation</h1>
 <p class="lead">Draw frame by frame, compute in-betweens, fill with the paint bucket and use the guides.</p>
@@ -85,6 +85,11 @@
 <li>The fill is <b class="ui">Solid</b>, <b class="ui">Linear gradient</b> or <b class="ui">Radial gradient</b>.</li>
 <li>With <b class="ui">Follow the stroke</b>, the fill is recomputed when you fix the drawing.</li>
 </ul>
+<!-- color-layer-DEBUT -->
+<h2 id="color-layer">Color on its own layer <a class="anchor" href="#color-layer" aria-label="Link to this section">#</a></h2>
+<p>With the paint bucket, check <b class="ui">On a color layer</b>. The color goes under the line, on a layer of its own. One click fills the area on the whole run of drawings, in-betweens included, and the color follows when you fix the line.</p>
+<p>Step through the result: an area that opens up or goes behind another may need one more click.</p>
+<!-- color-layer-FIN -->
 <h2 id="floating-bar-and-guides">Floating bar and guides <a class="anchor" href="#floating-bar-and-guides" aria-label="Link to this section">#</a></h2>
 <p>The floating drawing bar holds the brush size and opacity, the line smoothing and the guides.</p>
 <ul>
@@ -94,12 +99,40 @@
 <li><b class="ui">Predictive stroke</b> replaces a shaky stroke with a clean shape.</li>
 </ul>
 <figure><a class="shot" href="img/mandala.png"><img src="img/mandala.png" width="1174" height="560" alt="A rosette drawn with Mandala symmetry and the floating bar" loading="lazy"></a><figcaption>Three strokes, repeated twelve times around the center.</figcaption></figure>
+<!-- drawing-sheet-DEBUT -->
+<h2 id="drawing-sheet">The drawings panel <a class="anchor" href="#drawing-sheet" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">Drawings</b> panel shows a thumbnail for each key drawing of the selected layer. It also works with a placed comp: you pick its frame there.</p>
+<ul>
+<li>Click: the drawing goes on the current frame. <kbd>Alt</kbd> and click: a separate copy.</li>
+<li>Right-click: go to that drawing, name it, or remove it.</li>
+<li>The pin keeps the panel in place when you select another layer.</li>
+</ul>
+<!-- drawing-sheet-FIN -->
+<!-- linked-drawings-DEBUT -->
+<h2 id="linked-drawings">Linked drawings <a class="anchor" href="#linked-drawings" aria-label="Link to this section">#</a></h2>
+<p>With <b class="ui">Linked drawings</b> checked, repeating or placing a drawing reuses the same one: fix it in one place and it is fixed everywhere. Uncheck it to make separate copies.</p>
+<p>Right-click the cells to make a back-and-forth loop, or to make one drawing independent from the others.</p>
+<!-- linked-drawings-FIN -->
+<!-- shaky-line-DEBUT -->
+<h2 id="shaky-line">Shaky line <a class="anchor" href="#shaky-line" aria-label="Link to this section">#</a></h2>
+<p>In <b class="ui">Properties</b>, <b class="ui">Shaky line</b> keeps a held drawing alive. The line and its color move together, and nothing is redrawn. <b class="ui">Remove</b> gives the original line back.</p>
+<!-- shaky-line-FIN -->
+<!-- lip-sync-DEBUT -->
+<h2 id="lip-sync">Lip sync <a class="anchor" href="#lip-sync" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Draw the mouths on a layer, one per key drawing.</li>
+<li>Select that layer and open <b class="ui">Lip sync</b>, below the drawings.</li>
+<li>Go to each mouth and click its slot: closed, teeth, round…</li>
+<li>Import the voice, then click <b class="ui">Suggest from the voice</b>.</li>
+</ol>
+<p>It is a suggestion: listen, then fix. Clicking a slot puts that mouth on the current frame. <b class="ui">Hold at least</b> prevents flicker, <b class="ui">Lead on the sound</b> brings the mouth in slightly early.</p>
+<!-- lip-sync-FIN -->
 <h2 id="back-to-motion">Back to motion <a class="anchor" href="#back-to-motion" aria-label="Link to this section">#</a></h2>
 <p>A drawing is a layer: in the <b class="ui">Motion</b> tab it has its position, scale, parents and expressions. <b class="ui">Shapper</b> can bend it: see <a href="shapes-text.html#bend-a-layer">Bend a layer</a>.</p>
-<nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="controls.html"><small>Next</small>Controls and parenting</a></nav>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="brushes-space.html"><small>Next</small>Brushes and drawing in space</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

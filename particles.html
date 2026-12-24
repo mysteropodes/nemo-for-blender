@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particles – Help Nemo Kit</title>
+<meta name="description" content="Snow, sparks, smoke, confetti: scatter grains from a layer and animate them with keyframes.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/particles.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/particles.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html" aria-current="page">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Particles</h1>
+<p class="lead">Snow, sparks, smoke, confetti: scatter grains from a layer and animate them with keyframes.</p>
+<h2 id="add">Add the effect <a class="anchor" href="#add" aria-label="Link to this section">#</a></h2>
+<p>Select a layer, then click <b class="ui">Particles</b> in the <a href="effects.html#the-effect-list"><b class="ui">Effect List</b></a>, category <b class="ui">Simulation</b>. In the <b class="ui">Effects</b> tab, <b class="ui">Preset</b> offers ten starting points: Confetti, Snow, Rain, Sparks, Fire, Smoke, Fireworks, Dust, Bubbles and Magic. A preset keeps your keyframes and the layers you picked.</p><p>A burst, like Confetti, starts at the playhead.</p><p class="note">Nothing to simulate first: jump to any frame, in any order.</p>
+<h2 id="emitter">Where they come from <a class="anchor" href="#emitter" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><b class="ui">Emission</b>: continuous, all at once, or always there, like snow already falling on the first frame.</li>
+<li><b class="ui">Shape</b>, in the <b class="ui">Emitter</b> group: a point, a box, a disc, a ring, the layer's surface or its outline. <b class="ui">Emit from layer</b> takes the shape of another layer.</li>
+<li><b class="ui">Launch direction</b>, <b class="ui">Direction</b> and <b class="ui">Spread angle</b> set the fan.</li>
+<li><b class="ui">Emitter momentum</b>: grains keep part of the speed of the layer that emits them.</li>
+</ul>
+<h2 id="look">What they look like <a class="anchor" href="#look" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><b class="ui">Grain look</b>: round, glowing ball, cloud, star, square, line, bubble, or a layer of your comp, picked in <b class="ui">Layer to scatter</b>.</li>
+<li><b class="ui">Colors</b>: one color, random between two, over lifetime, random from the gradient, or the layer's own.</li>
+<li><b class="ui">Stretch</b> lengthens the grain along its motion. <b class="ui">Twinkle</b> makes it flicker.</li>
+<li>The <b class="ui">Over lifetime</b> group holds two curves, size and opacity, and a color gradient.</li>
+</ul>
+<h2 id="motion">How they move <a class="anchor" href="#motion" aria-label="Link to this section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Group</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><b class="ui">Physics</b></td><td>Gravity, air drag, wind. <b class="ui">On contact</b>: bounce, slide, stick or vanish, on the floor or on the layer picked in <b class="ui">Layer to hit</b></td></tr>
+<tr><td><b class="ui">Turbulence</b></td><td>Swirls, with their strength, size and evolution</td></tr>
+<tr><td><b class="ui">Orbit and force sphere</b></td><td>Orbit around the emitter; a sphere that pushes or pulls</td></tr>
+<tr><td><b class="ui">Child grains</b></td><td>Grains born from other grains: as a trail, on contact or at end of life</td></tr>
+<tr><td><b class="ui">Time</b></td><td><b class="ui">Speed</b>: with keyframes, slow the explosion down, then freeze it</td></tr>
+</tbody></table></div>
+<h2 id="timeline">In the timeline <a class="anchor" href="#timeline" aria-label="Link to this section">#</a></h2>
+<p>Settings are sorted into groups that open and fold just like in the panel. <b class="ui">Cmd</b>-click (<b class="ui">Ctrl</b> on Windows and Linux) opens or folds them all.</p>
+<h2 id="limits">Good to know <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Grains don't collide with each other.</li>
+<li>The layer they hit is taken where it stands on the current frame. If it moves, past bounces are worked out again from its new place.</li>
+<li><b class="ui">Rotate</b>, in <b class="ui">Orbit and force sphere</b>, doesn't work together with bounces.</li>
+<li>At most 60,000 grains alive at once.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="presets.html"><small>Previous</small>Presets</a><a rel="next" href="expressions-scripts.html"><small>Next</small>Expressions and scripts</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add">Add the effect</a></li><li><a href="#emitter">Where they come from</a></li><li><a href="#look">What they look like</a></li><li><a href="#motion">How they move</a></li><li><a href="#timeline">In the timeline</a></li><li><a href="#limits">Good to know</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

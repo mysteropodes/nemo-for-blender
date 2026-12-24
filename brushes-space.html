@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brushes and drawing in space – Help Nemo Kit</title>
+<meta name="description" content="Pick and tune a brush, then draw in depth with a plane and volumes to guide you.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/brushes-space.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/brushes-space.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html" aria-current="page">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Brushes and drawing in space</h1>
+<p class="lead">Pick and tune a brush, then draw in depth with a plane and volumes to guide you.</p>
+<h2 id="brushes">Pick a brush <a class="anchor" href="#brushes" aria-label="Link to this section">#</a></h2>
+<p>Open the <b class="ui">Brushes</b> tab, on the right. Each brush is shown with a real stroke. There are twenty, in four families, plus Blender's own <b class="ui">Plain brush</b>.</p>
+<figure><a class="shot" href="img/brushes.png"><img src="img/brushes.png" width="1800" height="1100" alt="The Brushes tab, with a real stroke of each brush and its families" loading="lazy"></a><figcaption>A real stroke of each brush, family by family.</figcaption></figure>
+<ul>
+<li>One click takes the brush. A second click on the one you hold opens <a href="#settings">the brush studio</a>.</li>
+<li>Each brush keeps its size and opacity. With a drawing layer selected, you set them at the top of the tab.</li>
+<li>The star of a brush adds it to your favorites.</li>
+<li>The bar shows favorites (the star), recent ones (the clock), <b class="ui">All</b>, or just one of the <b class="ui">Folders</b>.</li>
+<li>Search finds the name of a brush or a family. The menu next to it changes the display: <b class="ui">Thumbnails</b> or <b class="ui">List</b>.</li>
+</ul>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Family</th><th scope="col">Brushes</th></tr></thead><tbody>
+<tr><td><b class="ui">Inks</b></td><td><b class="ui">Ink</b>, <b class="ui">Fine nib</b>, <b class="ui">Calligraphy</b>, <b class="ui">Chisel marker</b>, <b class="ui">Worn marker</b>, <b class="ui">Shaky ink</b></td></tr>
+<tr><td><b class="ui">Pencils</b></td><td><b class="ui">Pencil</b>, <b class="ui">Soft pencil</b>, <b class="ui">Charcoal</b>, <b class="ui">Chalk</b></td></tr>
+<tr><td><b class="ui">Paint</b></td><td><b class="ui">Round brush</b>, <b class="ui">Flat brush</b>, <b class="ui">Dry brush</b>, <b class="ui">Gouache</b>, <b class="ui">Flat fill</b></td></tr>
+<tr><td><b class="ui">Textures</b></td><td><b class="ui">Dotted</b>, <b class="ui">Splatter</b>, <b class="ui">Airbrush</b>, <b class="ui">Confetti</b>, <b class="ui">Hair</b></td></tr>
+</tbody></table></div>
+<p>To draw, you need <a href="2d-animation.html#draw">a drawing and the brush tool</a> (<kbd>Cmd</kbd>+<kbd>B</kbd>). The stroke shows its texture while you draw. <kbd>Cmd</kbd>+<kbd>Z</kbd> removes the whole stroke at once, even if it is made of fifty dots.</p>
+<h2 id="quick-panel">The quick panel <a class="anchor" href="#quick-panel" aria-label="Link to this section">#</a></h2>
+<p>It changes brushes without leaving the drawing. Two ways to open it:</p>
+<ul>
+<li>In Properties, on the <b class="ui">Brush</b> line: click the name of the brush.</li>
+<li>With the brush tool, hover the first button of the floating bar, then click the name of the brush.</li>
+</ul>
+<p>It shows your favorites and the last ones you took. <b class="ui">All Brushes</b> opens the tab, <b class="ui">Edit…</b> opens the studio.</p>
+<p>To keep the tab in view, take the <b class="ui">2D Drawing</b> <a href="interface.html#layouts">layout</a>: the brushes sit under Properties.</p>
+<h2 id="settings">Adjust a brush: the studio <a class="anchor" href="#settings" aria-label="Link to this section">#</a></h2>
+<p>At the top, a pad. Draw on it to try the brush: your strokes are redone with every setting. The cross or a right-click clears them.</p>
+<figure><a class="shot" href="img/brush-studio.png"><img src="img/brush-studio.png" width="1800" height="1100" alt="The brush studio: the test pad at the top, the six pages, and the nib with its handles" loading="lazy"></a><figcaption>The test pad at the top, the settings below.</figcaption></figure>
+<p>Below, six pages:</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Page</th><th scope="col">What it sets</th></tr></thead><tbody>
+<tr><td><b class="ui">Type</b></td><td><b class="ui">Line</b>, <b class="ui">Bristles</b>, <b class="ui">Points</b> or <b class="ui">Flat fill</b>. Then how many bristles and how dry, or the gap between dots and their scatter</td></tr>
+<tr><td><b class="ui">Tips</b></td><td>How the stroke thins out, at the start and at the end</td></tr>
+<tr><td><b class="ui">Nib</b></td><td>Round or flat, and its angle. Flat, it is thick one way and thin the other</td></tr>
+<tr><td><b class="ui">Pressure</b></td><td>What pen pressure and the speed of your hand change</td></tr>
+<tr><td><b class="ui">Texture</b></td><td>Uneven width and opacity, a shaky stroke</td></tr>
+<tr><td><b class="ui">Color</b></td><td>The color, and what varies from stroke to stroke: hue and lightness</td></tr>
+</tbody></table></div>
+<p><b class="ui">Tips</b>, <b class="ui">Nib</b> and <b class="ui">Pressure</b> have a drawing with handles: drag them, or use the sliders. On the nib, the long end turns it, the short one flattens it.</p>
+<p>To keep your settings, look at the bottom. The buttons show as soon as you change something:</p>
+<ul>
+<li>A kit brush can't be changed: <b class="ui">Keep as New Brush…</b> makes one of your own.</li>
+<li>A brush of your own: <b class="ui">Save</b>.</li>
+<li>The round arrow next to it brings back the previous settings.</li>
+</ul>
+<p>The arrow at the top left goes back to the list.</p>
+<h2 id="own-brushes">Sort and share your brushes <a class="anchor" href="#own-brushes" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><b class="ui">New Brush</b>, at the top of the tab, starts from a plain stroke. Right-click a brush, then <b class="ui">Duplicate</b>, to start from that one.</li>
+<li>The <b class="ui">⋯</b> button holds <b class="ui">New Folder…</b> Then drag your brushes onto the folder. The kit's own stay in their family.</li>
+<li>Right-click a brush of your own: rename, file, export, delete. A deleted brush does not go to the trash, but strokes already drawn stay.</li>
+<li>Deleting a folder does not delete its brushes.</li>
+</ul>
+<p>To share, everything fits in a single <code>.nemobrosses</code> file:</p>
+<ul>
+<li>One brush, or one of your folders: right-click, <b class="ui">Export…</b></li>
+<li>All of yours: <b class="ui">⋯</b>, then <b class="ui">Export My Brushes…</b></li>
+<li>A file you received: <b class="ui">⋯</b>, then <b class="ui">Import…</b> Nothing you already have is replaced.</li>
+</ul>
+<p>Your brushes follow you from one project to the next.</p>
+<h2 id="give">Apply it to existing strokes <a class="anchor" href="#give" aria-label="Link to this section">#</a></h2>
+<p>Select strokes, then <b class="ui">Apply to selected strokes</b>. With nothing selected, every stroke of the current drawing changes. Each one keeps its place and color.</p>
+<p>The button is in the quick panel and at the bottom of the studio, when a drawing layer is selected.</p>
+<h2 id="space">Draw in space <a class="anchor" href="#space" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>In New, choose <b class="ui">Drawing in space</b>. A flat comp turns 3D without the frame moving.</li>
+<li>Draw: the stroke lands on the grid.</li>
+<li><b class="ui">Alt</b> + drag orbits the drawing. The <b class="ui">Orbit</b> button of the floating bar returns to the camera.</li>
+</ol><p>Strokes have real thickness: they stay full from every side and pass behind whatever is in front.</p>
+<h2 id="plane">The drawing plane <a class="anchor" href="#plane" aria-label="Link to this section">#</a></h2>
+<p>It sets how deep your hand draws. Hover <b class="ui">Drawing plane</b> in the floating bar:</p><div class="table"><table class="c2">
+<thead><tr><th scope="col">Plane</th><th scope="col">Where the stroke goes</th></tr></thead><tbody>
+<tr><td><b class="ui">Front</b></td><td>Facing the camera</td></tr>
+<tr><td><b class="ui">Side</b></td><td>Upright, seen from the side</td></tr>
+<tr><td><b class="ui">Floor</b></td><td>Lying flat</td></tr>
+<tr><td><b class="ui">View</b></td><td>Always facing you, even as you orbit</td></tr>
+<tr><td><b class="ui">On shapes</b></td><td>On the surface of objects and guide volumes</td></tr>
+</tbody></table></div><ul>
+<li>The arrow pushes the plane, the two rings tilt it. Clicking Front, Side or Floor again straightens it.</li>
+<li><b class="ui">Place the plane</b>, then click an object or a stroke: the plane lands there.</li>
+<li><b class="ui">Start from a stroke</b>: starting near a stroke picks up its depth.</li>
+</ul>
+<h2 id="volumes">Guide volumes <a class="anchor" href="#volumes" aria-label="Link to this section">#</a></h2>
+<p>Box, cylinder, sphere or wall: they help you place things and never appear in the render. Move, rotate and scale them like any layer.</p>
+<h2 id="limits">Good to know <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><b class="ui">Plain brush</b> is Blender's stroke as it is: it has no studio.</li>
+<li><b class="ui">Flat fill</b> has only two useful pages, <b class="ui">Type</b> and <b class="ui">Color</b>. In space, it draws a line: it doesn't fill.</li>
+<li>Symmetry, perspective and the French curve only work on flat drawings.</li>
+<li>You can't draw on a plane seen edge-on: orbit the view a little.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="2d-animation.html"><small>Previous</small>2D animation</a><a rel="next" href="image-bones.html"><small>Next</small>Bones in an image</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#brushes">Pick a brush</a></li><li><a href="#quick-panel">The quick panel</a></li><li><a href="#settings">Adjust a brush: the studio</a></li><li><a href="#own-brushes">Sort and share your brushes</a></li><li><a href="#give">Apply it to existing strokes</a></li><li><a href="#space">Draw in space</a></li><li><a href="#plane">The drawing plane</a></li><li><a href="#volumes">Guide volumes</a></li><li><a href="#limits">Good to know</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

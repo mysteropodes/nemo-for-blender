@@ -21,7 +21,7 @@
 <a class="lang" href="fr/mattes-blending.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html" aria-current="page">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html" aria-current="page">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>Masks, mattes and blending modes</h1>
 <p class="lead">Mask an image with a shape, use a layer as a matte, choose a blending mode.</p>
@@ -32,6 +32,24 @@
 </ol>
 <p>The shape becomes a mask layer. Its <b class="ui">Feather Edges</b>, <b class="ui">Expansion</b>, <b class="ui">Mask opacity</b> and <b class="ui">Invert</b> settings are in the <b class="ui">Effects</b> tab. It animates like any layer.</p>
 <p><kbd>M</kbd> twice shows the masks in the timeline, <kbd>F</kbd> shows their feather.</p>
+<!-- mask-feather-DEBUT -->
+<h3 id="mask-feather">Soften the edge in places <a class="anchor" href="#mask-feather" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Feather Edges</b> softens the whole outline the same way. For an edge that is crisp here and very soft there, take <b class="ui">Mask Feather</b>: press <kbd>G</kbd> three times from the selection tool, after the pen and <b class="ui">Edit lines</b>. Select the mask, or the image it cuts.</p>
+<figure><a class="shot" href="img/mask-feather.png"><img src="img/mask-feather.png" width="1800" height="1100" alt="A mask with an edge that is crisp on one side and very soft on the other, with the dashed line of the tool" loading="lazy"></a><figcaption>Crisp on the left, very soft on the right.</figcaption></figure>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Press on the outline, then drag</td><td>Adds a point and softens the edge there, outward or inward</td></tr>
+<tr><td>Drag a point that is already there</td><td>Changes its width</td></tr>
+<tr><td>Drag with <kbd>Alt</kbd></td><td>The whole outline at once</td></tr>
+<tr><td>Drag with <kbd>Shift</kbd></td><td>In steps of 10 pixels</td></tr>
+<tr><td><kbd>Cmd</kbd>-click</td><td>Crisp edge at that spot</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Crisp edge at the selected point</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>During the gesture: cancels. Otherwise: back to the selection tool</td></tr>
+</tbody></table></div>
+<p>The dashed line shows where the fade ends, and a label gives its width in pixels.</p>
+<p>These widths belong to the path: they animate with it. If the path has keyframes, your gesture sets one at the playhead. <b class="ui">Feather Edges</b> adds to them, all around the outline.</p>
+<p>The tool also works on a closed shape, with no image underneath. It adds the <b class="ui">Mask</b> effect to it.</p>
+<!-- mask-feather-FIN -->
 <h2 id="track-mattes">Track mattes <a class="anchor" href="#track-mattes" aria-label="Link to this section">#</a></h2>
 <p>The <b class="ui">Matte</b> column of the timeline cuts a layer with another one, wherever it sits in the stack.</p>
 <figure><a class="shot" href="img/matte.png"><img src="img/matte.png" width="1800" height="900" alt="The word OCEAN filled with a four-color gradient by means of a matte" loading="lazy"></a><figcaption>“Colors” only shows inside the letters of “Word”.</figcaption></figure>
@@ -52,6 +70,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

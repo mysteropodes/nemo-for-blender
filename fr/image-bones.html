@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plier une image avec des os – Aide Nemo Kit</title>
+<meta name="description" content="Un PNG ou un calque PSD détouré se découpe tout seul, puis se plie avec des os.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../image-bones.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../image-bones.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html" aria-current="page">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Plier une image avec des os</h1>
+<p class="lead">Un PNG ou un calque PSD détouré se découpe tout seul, puis se plie avec des os.</p>
+<h2 id="start">Poser les os <a class="anchor" href="#start" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Choisis l'image. Elle doit avoir de la transparence autour du dessin.</li>
+<li>Prends l'outil Shapper, puis <b class="ui">Os</b> dans son volet.</li>
+<li>Clique sur l'image : elle se découpe toute seule. Chaque clic suivant ajoute un os au bout du précédent.</li>
+<li><b class="ui">Entrée</b> commence une autre chaîne, par exemple pour un deuxième bras.</li>
+</ol>
+<h2 id="bend">Animer <a class="anchor" href="#bend" aria-label="Lien vers cette section">#</a></h2>
+<p>Tire un os : l'image plie et une clé se pose à l'image courante. Avance dans le temps, tire de nouveau. Les os forment un calque à eux dans la timeline, avec leurs clés.</p><ul>
+<li><b class="ui">Pose de repos</b> remet l'image droite.</li>
+<li><b class="ui">Clé partout</b> pose une clé sur tous les os.</li>
+<li><b class="ui">Supprimer l'os</b> enlève l'os choisi. La suite de la chaîne reste.</li>
+<li>Dupliquer le calque copie aussi ses os : les deux images s'animent séparément.</li>
+</ul>
+<h2 id="mesh">Régler la découpe <a class="anchor" href="#mesh" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Réglage</th><th scope="col">Ce qu'il fait</th></tr></thead><tbody>
+<tr><td><b class="ui">Souplesse aux articulations</b></td><td>Un pli net, ou étalé autour de l'articulation</td></tr>
+<tr><td><b class="ui">Détail</b>, <b class="ui">Creux</b>, <b class="ui">Régularité</b></td><td>Le nombre de points du contour et la façon dont il suit la silhouette</td></tr>
+<tr><td><b class="ui">Seuil de transparence</b></td><td>À partir de quelle opacité l'image compte comme pleine</td></tr>
+<tr><td><b class="ui">Points à l'intérieur</b></td><td>Plus il y en a, plus l'image plie en douceur</td></tr>
+<tr><td><b class="ui">Marge</b>, <b class="ui">Élargir</b></td><td>Écartent la découpe du dessin, utile si un bord est rogné</td></tr>
+</tbody></table></div><p><b class="ui">Voir</b> montre les triangles. <b class="ui">Retoucher</b> permet de déplacer les points à la main, <b class="ui">Tab</b> pour revenir. <b class="ui">Enlever</b> rend l'image d'origine.</p>
+<h2 id="limits">Ce qu'il faut savoir <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Changer un réglage du contour refait la découpe : les retouches à la main sont perdues.</li>
+<li>Une image sans transparence ne se découpe pas.</li>
+<li>Les autres gestes de Shapper (Poser, Bouger, Bras) servent aux formes et aux dessins.</li>
+</ul>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="brushes-space.html"><small>Précédent</small>Brosses et dessin dans l'espace</a><a rel="next" href="controls.html"><small>Suivant</small>Contrôles et parents</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#start">Poser les os</a></li><li><a href="#bend">Animer</a></li><li><a href="#mesh">Régler la découpe</a></li><li><a href="#limits">Ce qu'il faut savoir</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

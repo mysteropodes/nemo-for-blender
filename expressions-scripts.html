@@ -21,7 +21,7 @@
 <a class="lang" href="fr/expressions-scripts.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html" aria-current="page">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html" aria-current="page">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>Expressions and scripts</h1>
 <p class="lead">Write a JavaScript expression, pick a ready-made one and run an After Effects script.</p>
@@ -40,6 +40,14 @@
 <li><b class="ui">Convert to keyframes</b> replaces the expression with keyframes.</li>
 </ul>
 <p>An error shows under the row, with its line number.</p>
+<!-- LISTE-DEBUT -->
+<h3 id="what-works">What works, what doesn't <a class="anchor" href="#what-works" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>These work: <code>wiggle</code>, <code>loopIn</code>, <code>loopOut</code>, <code>valueAtTime</code>, <code>linear</code>, <code>ease</code>, <code>random</code>, <code>sourceRectAtTime</code>, <code>toComp</code>, markers, links to other layers and their effects, and modern JavaScript.</li>
+<li>Not yet: <code>sampleImage</code>, path expressions (<code>createPath</code>), text styling (<code>setFontSize</code>…) and data files (<code>footage</code>).</li>
+<li><code>wiggle</code> and <code>random</code> may not give the same values as in After Effects.</li>
+</ul>
+<!-- LISTE-FIN -->
 <h2 id="ready-made-expressions">Ready-made expressions <a class="anchor" href="#ready-made-expressions" aria-label="Link to this section">#</a></h2>
 <p>They are in the expression row's menu. Each one starts with a few settings, explained.</p>
 <div class="table"><table class="c2">
@@ -67,10 +75,10 @@
 <li>A script cannot duplicate a composition.</li>
 <li>A script that needs something the kit lacks stops with a message.</li>
 </ul>
-<nav class="step" aria-label="Previous, Next"><a rel="prev" href="effects.html"><small>Previous</small>Effects</a><a rel="next" href="3d-camera.html"><small>Next</small>3D and camera</a></nav>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="particles.html"><small>Previous</small>Particles</a><a rel="next" href="3d-camera.html"><small>Next</small>3D and camera</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#write-an-expression">Write an expression</a></li><li><a href="#ready-made-expressions">Ready-made expressions</a></li><li><a href="#run-a-script">Run a script</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

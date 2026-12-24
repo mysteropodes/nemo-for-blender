@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bend an image with bones – Help Nemo Kit</title>
+<meta name="description" content="A cut-out PNG or PSD layer gets its mesh automatically, then bends with bones.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/image-bones.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/image-bones.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html" aria-current="page">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<main id="main">
+<h1>Bend an image with bones</h1>
+<p class="lead">A cut-out PNG or PSD layer gets its mesh automatically, then bends with bones.</p>
+<h2 id="start">Place the bones <a class="anchor" href="#start" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Select the image. It needs transparency around the drawing.</li>
+<li>Take the Shapper tool, then <b class="ui">Bones</b> in its panel.</li>
+<li>Click the image: it is cut out automatically. Each further click adds a bone at the end of the last one.</li>
+<li><b class="ui">Enter</b> starts another chain, for a second arm for example.</li>
+</ol>
+<h2 id="bend">Animate <a class="anchor" href="#bend" aria-label="Link to this section">#</a></h2>
+<p>Drag a bone: the image bends and a keyframe is set at the current time. Move in time, drag again. The bones are a layer of their own in the timeline, with their keyframes.</p><ul>
+<li><b class="ui">Rest pose</b> straightens the image.</li>
+<li><b class="ui">Key everywhere</b> keys every bone.</li>
+<li><b class="ui">Delete the bone</b> removes the selected bone. The rest of the chain stays.</li>
+<li>Duplicating the layer copies its bones too: both images animate separately.</li>
+</ul>
+<h2 id="mesh">Tune the cut-out <a class="anchor" href="#mesh" aria-label="Link to this section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><b class="ui">Joint softness</b></td><td>A sharp fold, or spread around the joint</td></tr>
+<tr><td><b class="ui">Detail</b>, <b class="ui">Hollows</b>, <b class="ui">Evenness</b></td><td>How many points the outline has and how closely it follows the silhouette</td></tr>
+<tr><td><b class="ui">Transparency threshold</b></td><td>From which opacity the image counts as solid</td></tr>
+<tr><td><b class="ui">Inner points</b></td><td>The more points, the smoother the bend</td></tr>
+<tr><td><b class="ui">Margin</b>, <b class="ui">Expand</b></td><td>Push the cut-out away from the drawing, useful when an edge is clipped</td></tr>
+</tbody></table></div><p><b class="ui">Show</b> shows the triangles. <b class="ui">Edit</b> lets you move points by hand, <b class="ui">Tab</b> to return. <b class="ui">Remove</b> restores the original image.</p>
+<h2 id="limits">Good to know <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Changing an outline setting rebuilds the cut-out: hand edits are lost.</li>
+<li>An image without transparency can't be cut out.</li>
+<li>The other Shapper gestures (place, move, arm) are for shapes and drawings.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="brushes-space.html"><small>Previous</small>Brushes and drawing in space</a><a rel="next" href="controls.html"><small>Next</small>Controls and parenting</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#start">Place the bones</a></li><li><a href="#bend">Animate</a></li><li><a href="#mesh">Tune the cut-out</a></li><li><a href="#limits">Good to know</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

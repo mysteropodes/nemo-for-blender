@@ -21,7 +21,7 @@
 <a class="lang" href="../keyframes.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html" aria-current="page">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html" aria-current="page">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Clés, easing et graphe</h1>
 <p class="lead">Poser des clés, adoucir un mouvement, régler sa vitesse dans l'éditeur de graphes et corriger une trajectoire.</p>
@@ -74,6 +74,15 @@
 <li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>H</kbd> cache ou montre les trajectoires.</li>
 <li><b class="ui">Calque <span aria-hidden="true">›</span> Orienter le long de la trajectoire</b> tourne le calque dans le sens du mouvement.</li>
 </ul>
+<!-- draw-the-path-with-the-mouse-DEBUT -->
+<h3 id="draw-the-path-with-the-mouse">Dessiner la trajectoire à la souris <a class="anchor" href="#draw-the-path-with-the-mouse" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis un calque, puis <b class="ui">Animation › Trajectoire › Dessiner à la souris…</b> Appuie dans la compo, bouge, relâche : le calque suit ta main, au même rythme, à partir de l'image affichée.</p>
+<ul>
+<li><b class="ui">Simplifier</b> règle l'écart permis avec ton geste. Plus il est grand, moins il y a de clés.</li>
+<li><b class="ui">Lisser la main</b> efface le tremblement.</li>
+<li><b class="ui">Vitesse du geste</b> à 50 % : la compo joue deux fois moins vite pendant que tu dessines, et le résultat va deux fois plus vite.</li>
+</ul>
+<!-- draw-the-path-with-the-mouse-FIN -->
 <h2 id="keyframe-helpers">Aides de clés <a class="anchor" href="#keyframe-helpers" aria-label="Lien vers cette section">#</a></h2>
 <p>Dans l'onglet <b class="ui">Outils</b>, <b class="ui">Aides de clés</b> ajoute de vraies clés que tu peux retoucher :</p>
 <ul>
@@ -84,6 +93,16 @@
 <li><b class="ui">Alléger les clés</b> : le moins de clés possible pour le même mouvement.</li>
 </ul>
 <p>Pour faire partir plusieurs calques l'un après l'autre : <b class="ui">Animation <span aria-hidden="true">›</span> Décaler les calques en cascade…</b></p>
+<!-- music-tempo-DEBUT -->
+<h2 id="music-tempo">Le tempo de la musique <a class="anchor" href="#music-tempo" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Tempo de la musique…</b> dessine les temps et les mesures dans la timeline.</p>
+<ul>
+<li><b class="ui">Trouver d'après le son</b> écoute la musique. Si le rythme n'est pas net : <b class="ui">Taper au rythme</b>, ou écris le nombre.</li>
+<li>Le tempo compté deux fois trop vite ou trop lentement se corrige avec <b class="ui">÷2</b> et <b class="ui">×2</b>.</li>
+<li><b class="ui">Accrocher au tempo</b> aimante les clés, les bords des calques et la tête de lecture.</li>
+<li><b class="ui">Poser des marqueurs</b> en met un par mesure ou par temps.</li>
+</ul>
+<!-- music-tempo-FIN -->
 <h2 id="video-and-time">Vidéo et temps <a class="anchor" href="#video-and-time" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Calque <span aria-hidden="true">›</span> Temps</b> règle la lecture d'une vidéo, d'une suite d'images ou d'un dossier :</p>
 <ul>
@@ -93,8 +112,8 @@
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="interface.html"><small>Précédent</small>Interface et timeline</a><a rel="next" href="shapes-text.html"><small>Suivant</small>Formes, plume et texte</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#set-keyframes">Poser des clés</a></li><li><a href="#easing">Adoucir</a></li><li><a href="#the-graph-editor">L'éditeur de graphes</a></li><li><a href="#the-motion-path-in-the-comp">La trajectoire dans la compo</a></li><li><a href="#keyframe-helpers">Aides de clés</a></li><li><a href="#video-and-time">Vidéo et temps</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#set-keyframes">Poser des clés</a></li><li><a href="#easing">Adoucir</a></li><li><a href="#the-graph-editor">L'éditeur de graphes</a></li><li><a href="#the-motion-path-in-the-comp">La trajectoire dans la compo</a></li><li><a href="#keyframe-helpers">Aides de clés</a></li><li><a href="#music-tempo">Le tempo de la musique</a></li><li><a href="#video-and-time">Vidéo et temps</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

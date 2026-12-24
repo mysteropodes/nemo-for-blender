@@ -21,7 +21,7 @@
 <a class="lang" href="fr/interface.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html" aria-current="page">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html" aria-current="page">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
 <main id="main">
 <h1>Interface and timeline</h1>
 <p class="lead">The areas of the screen, the bar under the comp, the timeline columns and how to arrange the panels.</p>
@@ -30,8 +30,8 @@
 <ul>
 <li><strong>Menus.</strong> <b class="ui">File</b>, <b class="ui">Edit</b>, <b class="ui">Composition</b>, <b class="ui">Layer</b>, <b class="ui">Effect</b>, <b class="ui">Animation</b>, <b class="ui">View</b>, <b class="ui">Window</b>, <b class="ui">Help</b>: laid out as in After Effects.</li>
 <li><strong>Tabs.</strong> <b class="ui">Motion</b> to work as in After Effects, <b class="ui">2D Animation</b> to draw frame by frame, <b class="ui">3D scene</b> to go back to Blender itself.</li>
-<li><strong>On the left.</strong> <b class="ui">Project</b> lists your comps and imports files. <b class="ui">Effects</b> shows the effect settings of the selected layer (<kbd>F3</kbd>).</li>
-<li><strong>On the right.</strong> <b class="ui">Properties</b> follows the selected layer: position, scale, fill, stroke, alignment, text. The other tabs are <b class="ui">Tools</b>, <b class="ui">Shapper</b>, <b class="ui">Tracking</b>, <b class="ui">Render</b>, <b class="ui">Buttons</b>, <b class="ui">Scripts</b> and <b class="ui">Text</b>.</li>
+<li><strong>On the left.</strong> <a href="#the-project-panel"><b class="ui">Project</b></a> holds your comps and media. <b class="ui">Effects</b> shows the effect settings of the selected layer (<kbd>F3</kbd>).</li>
+<li><strong>On the right.</strong> <b class="ui">Properties</b> follows the selected layer: position, scale, fill, stroke, alignment, text, and the <a href="effects.html#the-effect-list">effect list</a>. The other tabs are <a href="presets.html"><b class="ui">Presets</b></a>, <b class="ui">Tools</b>, <a href="brushes-space.html"><b class="ui">Brushes</b></a>, <b class="ui">Shapper</b>, <b class="ui">Tracking</b>, <b class="ui">Render</b>, <b class="ui">Buttons</b>, <b class="ui">Scripts</b> and <b class="ui">Text</b>.</li>
 </ul>
 <p>In a field, drag to change the value or click to type it.</p>
 <h3 id="several-layers-at-once">Several layers at once <a class="anchor" href="#several-layers-at-once" aria-label="Link to this section">#</a></h3>
@@ -42,6 +42,32 @@
 <li>This also works for fill, stroke and corners, and for the font, size and alignment of texts.</li>
 </ul>
 <p>In the timeline too, changing a value changes every selected layer.</p>
+<!-- the-project-panel-DEBUT -->
+<h2 id="the-project-panel">The Project panel <a class="anchor" href="#the-project-panel" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">Project</b> panel, on the left, holds the comps, images, videos and sounds of the project. Nothing you do there moves a file on your disk.</p>
+<ul>
+<li><b class="ui">Select</b>: one click. <kbd>Shift</kbd> selects up to a row, <kbd>Cmd</kbd> adds or removes.</li>
+<li><b class="ui">Open</b>: double-click. A comp opens, a folder unfolds, media is added to the open comp.</li>
+<li><b class="ui">Place</b>: drag an item to the timeline or the view. The <b class="ui">+</b> that shows at the end of the row does the same.</li>
+<li><b class="ui">File</b>: drag an item onto a folder. The button at the bottom makes a folder around the selection.</li>
+<li><b class="ui">View</b>: as a list or a grid, with the buttons at the bottom. The slider sets the size of the thumbnails. In the grid, a folder shows what it holds.</li>
+<li><b class="ui">Filter</b>: the row of icons shows only comps, images, videos, sounds, what the open comp uses, or what nothing uses. Hover an icon to read its name.</li>
+<li><b class="ui">Search</b>: type a name, or <b class="ui">unused</b>, <b class="ui">used</b>, <b class="ui">missing</b>.</li>
+<li><b class="ui">Sort</b>: click a column title.</li>
+</ul>
+<p>The colored edge on the left is the label. Click it to change it: layers placed afterwards take it.</p>
+<p>Right-click an item: where it is used, select the layers using it, replace or reload the file, show it on disk, remove it. <kbd>Delete</kbd> removes too; an item still in use stays.</p>
+<!-- the-project-panel-FIN -->
+<!-- tidy-up-the-project-DEBUT -->
+<h3 id="tidy-up-the-project">Tidy up the whole project <a class="anchor" href="#tidy-up-the-project" aria-label="Link to this section">#</a></h3>
+<p>The wand, at the bottom right, files the whole project into folders: by kind, as on your disk, or by color. You can keep your own folders, set unused media apart, number the folders, and file the next imports too. <kbd>Cmd</kbd>+<kbd>Z</kbd> undoes it.</p>
+<p>Right-click an empty spot for the rest:</p>
+<ul>
+<li><b class="ui">Find Missing Files…</b> looks for missing files by name, in a folder and its subfolders.</li>
+<li><b class="ui">Collect Files…</b> copies the project and its files into one folder, to hand over or archive.</li>
+<li><b class="ui">Remove Unused Media…</b> makes the project lighter.</li>
+</ul>
+<!-- tidy-up-the-project-FIN -->
 <h2 id="the-composition">The composition <a class="anchor" href="#the-composition" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Zoom: wheel, two fingers, or <kbd>,</kbd> and <kbd>.</kbd>. <kbd>Shift</kbd>+<kbd>/</kbd> shows the whole comp, <kbd>/</kbd> goes back to 100%.</li>
@@ -90,6 +116,16 @@
 <li>With the mouse over the comp, <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd> remain the camera tools.</li>
 </ul>
 <p>The question mark in the timeline, or <kbd>F1</kbd>, opens the list of keys and gestures.</p>
+<!-- layer-markers-DEBUT -->
+<h3 id="layer-markers">Markers on a layer <a class="anchor" href="#layer-markers" aria-label="Link to this section">#</a></h3>
+<p>Select a layer and press <kbd>*</kbd> on the numeric keypad: the marker lands on its bar, at the playhead. With no layer selected, it goes on the comp. Press again at the same spot to open it.</p>
+<ul>
+<li>A marker holds a comment and a duration.</li>
+<li>Drag a marker to move it, or its end to make it longer. <kbd>Shift</kbd> snaps it to keyframes and edges. <kbd>Cmd</kbd>-click deletes it.</li>
+<li>Right-click for its color and the rest.</li>
+<li>Markers follow their layer when you move or stretch it. Expressions read them with <code>thisLayer.marker</code>.</li>
+</ul>
+<!-- layer-markers-FIN -->
 <!-- APERCU-DEBUT -->
 <h2 id="preview-in-memory">Preview in memory <a class="anchor" href="#preview-in-memory" aria-label="Link to this section">#</a></h2>
 <p class="note">On trial: this option is off to begin with and may still change.</p>
@@ -120,15 +156,15 @@
 <p>A layout remembers where the panels are. It works for all your projects.</p>
 <ul>
 <li>Their names are at the top right of the window: click one to switch. They are also in <b class="ui">Window <span aria-hidden="true">›</span> Layout</b>.</li>
-<li>The kit comes with five: <b class="ui">Standard</b>, <b class="ui">Animation</b>, <b class="ui">Text</b>, <b class="ui">2D Drawing</b> and <b class="ui">Small Screen</b>.</li>
+<li>The kit comes with five: <b class="ui">Standard</b>, <b class="ui">Animation</b>, <b class="ui">Text</b>, <b class="ui">2D Drawing</b> and <b class="ui">Small Screen</b>. <b class="ui">2D Drawing</b> keeps the <a href="brushes-space.html">brushes</a> in view, under Properties.</li>
 <li>To keep your own: <b class="ui">Window <span aria-hidden="true">›</span> Layout <span aria-hidden="true">›</span> Save as…</b> To update it: <b class="ui">Save Changes</b>.</li>
 <li>To undo what you moved: <b class="ui">Reset to Saved Layout</b>. To get a kit layout back as it first was: <b class="ui">Restore the Original</b>.</li>
 <li>The same menu swaps the two columns and puts the toolbar on the left, at the top or on the right.</li>
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="start.html"><small>Previous</small>Getting started</a><a rel="next" href="keyframes.html"><small>Next</small>Keyframes, easing and graph</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-project-panel">The Project panel</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.1. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

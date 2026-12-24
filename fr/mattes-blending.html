@@ -21,7 +21,7 @@
 <a class="lang" href="../mattes-blending.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html" aria-current="page">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html" aria-current="page">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Masques, caches et modes de fusion</h1>
 <p class="lead">Masquer une image avec une forme, se servir d'un calque comme cache, choisir un mode de fusion.</p>
@@ -32,6 +32,24 @@
 </ol>
 <p>La forme devient un calque masque. Ses réglages <b class="ui">Contour progressif</b>, <b class="ui">Extension</b>, <b class="ui">Opacité du masque</b> et <b class="ui">Inverser</b> sont dans l'onglet <b class="ui">Effets</b>. Elle s'anime comme n'importe quel calque.</p>
 <p><kbd>M</kbd> deux fois montre les masques dans la timeline, <kbd>F</kbd> leur contour progressif.</p>
+<!-- mask-feather-DEBUT -->
+<h3 id="mask-feather">Adoucir le bord par endroits <a class="anchor" href="#mask-feather" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Contour progressif</b> adoucit tout le contour pareil. Pour un bord net ici et très doux là, prends la <b class="ui">Plume de contour progressif</b> : trois fois <kbd>G</kbd> depuis la sélection, après la plume et <b class="ui">Modifier les lignes</b>. Choisis le masque, ou l'image qu'il découpe.</p>
+<figure><a class="shot" href="../img/mask-feather.png"><img src="../img/mask-feather.png" width="1800" height="1100" alt="Un masque dont le bord est net d&#x27;un côté et très doux de l&#x27;autre, avec la ligne en pointillé de la plume" loading="lazy"></a><figcaption>Net à gauche, très doux à droite.</figcaption></figure>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Geste</th><th scope="col">Résultat</th></tr></thead><tbody>
+<tr><td>Appuyer sur le tracé, puis tirer</td><td>Ajoute un point et adoucit le bord à cet endroit, vers l'extérieur ou vers l'intérieur</td></tr>
+<tr><td>Tirer un point déjà posé</td><td>Change sa largeur</td></tr>
+<tr><td>Tirer avec <kbd>Alt</kbd></td><td>Tout le tour à la fois</td></tr>
+<tr><td>Tirer avec <kbd>Maj</kbd></td><td>Par pas de 10 pixels</td></tr>
+<tr><td><kbd>Cmd</kbd> et clic</td><td>Bord net à cet endroit</td></tr>
+<tr><td><kbd>Suppr</kbd></td><td>Bord net au point choisi</td></tr>
+<tr><td><kbd>Échap</kbd></td><td>Pendant le geste : annule. Sinon : retour à la sélection</td></tr>
+</tbody></table></div>
+<p>La ligne en pointillé montre où le fondu s'arrête, et une étiquette donne sa largeur en pixels.</p>
+<p>Ces largeurs font partie du tracé : elles s'animent avec lui. Si le tracé a des clés, ton geste en pose une à la tête de lecture. <b class="ui">Contour progressif</b> s'ajoute par-dessus, sur tout le contour.</p>
+<p>La plume marche aussi sur une forme fermée, sans image dessous. Elle lui ajoute l'effet <b class="ui">Masque</b>.</p>
+<!-- mask-feather-FIN -->
 <h2 id="track-mattes">Caches <a class="anchor" href="#track-mattes" aria-label="Lien vers cette section">#</a></h2>
 <p>La colonne <b class="ui">Cache</b> de la timeline découpe un calque avec un autre, où qu'il soit dans la pile.</p>
 <figure><a class="shot" href="../img/matte.png"><img src="../img/matte.png" width="1800" height="900" alt="Le mot OCEAN rempli d&#x27;un dégradé de quatre couleurs grâce à un cache" loading="lazy"></a><figcaption>« Colors » ne se voit que dans les lettres de « Word ».</figcaption></figure>
@@ -52,6 +70,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exporter en Rive – Aide Nemo Kit</title>
+<meta name="description" content="Transformer une composition en projet Rive modifiable : calques, tracés et clés.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../export-rive.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-fr.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Sommaire</button>
+<a class="brand" href="index.html"><img src="../img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Aide</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Chercher dans l'aide</label><input id="q" type="search" placeholder="Chercher dans l'aide" autocomplete="off" aria-controls="hits" data-none="Aucun résultat"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="../export-rive.html" hreflang="en" lang="en">English</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html" aria-current="page">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<main id="main">
+<h1>Exporter en Rive</h1>
+<p class="lead">Transformer une composition en projet Rive modifiable : calques, tracés et clés.</p>
+<h2 id="exporter">Exporter <a class="anchor" href="#exporter" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Fichier <span aria-hidden="true">›</span> Exporter <span aria-hidden="true">›</span> Rive, projet animé…</b> écrit un dossier avec <code>rive.yaml</code>, <code>scene.rml</code> et les images. Il s'ouvre avec Rive CLI. La composition devient un artboard, avec une timeline.</p>
+<ul>
+<li><b class="ui">Calques</b> : tous, ou seulement ceux que tu as choisis.</li>
+<li><b class="ui">Fond de la composition</b> : l'artboard prend la couleur du fond.</li>
+<li><b class="ui">En boucle</b> : la timeline recommence quand elle est finie.</li>
+<li><b class="ui">Garder les valeurs d&#39;opacité</b> : Blender et Rive ne mélangent pas les couleurs de la même façon. Par défaut, les opacités sont revues pour garder la même image sur le fond de la composition. Coche pour que 50 % reste 50 %.</li>
+<li><b class="ui">Faire aussi le fichier .riv</b> : voir plus bas.</li>
+</ul>
+<h2 id="riv">Le fichier .riv <a class="anchor" href="#riv" aria-label="Lien vers cette section">#</a></h2>
+<p>Si Rive CLI est installé et connecté (<code>rive login</code>), le kit fait aussi le fichier <code>.riv</code>, dans le dossier <code>build</code>. Sinon, il s'arrête au projet et le dit.</p>
+<p>Dans l'autre sens, le kit sait <a href="import-export.html#play-a-riv-file">lire un fichier .riv</a>.</p>
+<p class="note">Rive signe ce fichier en ligne. Chaque <code>.riv</code> compte comme une publication dans le quota du mois de ton compte Rive. Décoche la case pendant les essais.</p>
+<h2 id="ce-qui-part">Ce qui part <a class="anchor" href="#ce-qui-part" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Dans Nemo Kit</th><th scope="col">Dans Rive</th></tr></thead><tbody>
+<tr><td>Position, échelle, rotation, opacité, point d'ancrage</td><td>Des clés, avec leurs courbes</td></tr>
+<tr><td>Formes et tracés à la plume</td><td>Des tracés de Bézier. Un tracé animé garde ses clés si le nombre de points ne change pas</td></tr>
+<tr><td>Fond, contour, tirets, dégradés</td><td>La même chose</td></tr>
+<tr><td>Début et Fin d'un contour</td><td>Un Trim Path</td></tr>
+<tr><td>Texte</td><td>Des tracés : on ne peut plus le retaper</td></tr>
+<tr><td>Dossiers, parents, compos imbriquées</td><td>Des groupes</td></tr>
+<tr><td>Masques et caches</td><td>Une découpe, aux bords nets</td></tr>
+<tr><td>Dessins 2D</td><td>Une forme par dessin</td></tr>
+</tbody></table></div>
+<h2 id="image-par-image">Ce qui est relevé image par image <a class="anchor" href="#image-par-image" aria-label="Lien vers cette section">#</a></h2>
+<p>Rive n'a pas d'équivalent pour certains mouvements. Le kit les lit à chaque image, puis retire les clés inutiles :</p>
+<ul>
+<li>les expressions, les contraintes et les os ;</li>
+<li>les courbes Rebond, Élastique et Dépassement ;</li>
+<li>les calques 3D vus par une caméra, dessinés à plat ;</li>
+<li>les effets qui changent la forme, comme Vague.</li>
+</ul>
+<h2 id="laisse">Ce qui est laissé de côté <a class="anchor" href="#laisse" aria-label="Lien vers cette section">#</a></h2>
+<ul>
+<li>Le flou, l'ombre, la lueur et les autres effets d'image.</li>
+<li>Les calques d'effets et le flou de mouvement.</li>
+<li>Les lumières, les sons, les vidéos et les objets 3D.</li>
+</ul>
+<p>À la fin, le kit donne la liste de ce qui a été relevé, approché ou laissé de côté, avec le nom des calques.</p>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="import-export.html"><small>Précédent</small>Import et export</a><a rel="next" href="without-kit.html"><small>Suivant</small>Sans le kit</a></nav>
+</main>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#exporter">Exporter</a></li><li><a href="#riv">Le fichier .riv</a></li><li><a href="#ce-qui-part">Ce qui part</a></li><li><a href="#image-par-image">Ce qui est relevé image par image</a></li><li><a href="#laisse">Ce qui est laissé de côté</a></li></ul></nav>
+</div>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+</body>
+</html>

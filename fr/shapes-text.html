@@ -21,7 +21,7 @@
 <a class="lang" href="../shapes-text.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html" aria-current="page">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html" aria-current="page">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Formes, plume et texte</h1>
 <p class="lead">Dessiner des formes, tracer à la plume, régler fond et contour, animer un texte et plier un calque.</p>
@@ -36,6 +36,16 @@
 <p>Le cube de la barre d'outils dessine des volumes : <b class="ui">Cube 3D</b>, <b class="ui">Sphère 3D</b>, <b class="ui">Cylindre 3D</b>, <b class="ui">Cône 3D</b>. Ils portent leur propre ombrage, sans lumière à poser.</p>
 <h3 id="fill-and-stroke">Fond et contour <a class="anchor" href="#fill-and-stroke" aria-label="Lien vers cette section">#</a></h3>
 <p>Dans <b class="ui">Propriétés</b>, coche <b class="ui">Fond</b> ou <b class="ui">Contour</b>, puis règle la couleur et la largeur. Le reste du contour (tirets, effilé, dégradé, tremblé) est dans l'onglet <b class="ui">Effets</b>.</p>
+<!-- gradients-DEBUT -->
+<h3 id="gradients">Dégradés <a class="anchor" href="#gradients" aria-label="Lien vers cette section">#</a></h3>
+<p>La petite flèche au bout de la ligne <b class="ui">Fond</b> ou <b class="ui">Contour</b> propose <b class="ui">Dégradé droit</b> et <b class="ui">Dégradé rond</b>, de deux à huit couleurs.</p>
+<ul>
+<li>Dans la bande, clique sur une couleur pour la choisir, tire-la pour la déplacer, et sers-toi de <b class="ui">+</b> et <b class="ui">−</b> pour en ajouter ou en retirer.</li>
+<li>Chaque couleur et sa place ont leur chronomètre dans <b class="ui">Options d'effet</b>. <b class="ui">Début</b> et <b class="ui">Fin</b> placent le dégradé.</li>
+<li><b class="ui">Fondu</b> à 0 donne des bandes franches. La double flèche retourne le dégradé.</li>
+</ul>
+<p>C'est l'effet <b class="ui">Dégradé à étapes</b> : il se pose aussi sur une image, un dossier ou un calque d'effets.</p>
+<!-- gradients-FIN -->
 <h3 id="the-two-color-squares">Les deux carrés de couleur <a class="anchor" href="#the-two-color-squares" aria-label="Lien vers cette section">#</a></h3>
 <p>Dans la barre d'outils, un carré montre le fond, l'autre le contour.</p>
 <ul>
@@ -44,6 +54,11 @@
 <li>La pipette prend une couleur dans l'image : clique, ou glisse pour la moyenne d'une zone.</li>
 </ul>
 <p>La couleur va à tous les calques choisis, textes compris. Si rien n'est choisi, elle servira aux prochaines formes et aux prochains textes.</p>
+<!-- stars-and-polygons-DEBUT -->
+<h3 id="stars-and-polygons">Étoiles et polygones <a class="anchor" href="#stars-and-polygons" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis une étoile ou un polygone : <b class="ui">Propriétés</b> montre ses réglages. <b class="ui">Branches</b> change le nombre de pointes ou de côtés, <b class="ui">Rayon creux</b> la profondeur des creux, <b class="ui">Bouts ronds</b> et <b class="ui">Creux ronds</b> les arrondis.</p>
+<p>Le chronomètre à côté d'un réglage l'anime. Il ajoute l'effet <b class="ui">Forme réglable</b>, qui porte les clés. Cet effet sait aussi faire un rectangle ou une ellipse, avec largeur et hauteur.</p>
+<!-- stars-and-polygons-FIN -->
 <h3 id="anchor-point">Point d'ancrage <a class="anchor" href="#anchor-point" aria-label="Lien vers cette section">#</a></h3>
 <p>La grille de neuf points place le <b class="ui">Point d&#x27;ancrage</b>. L'outil <kbd>Y</kbd> le déplace à la main, sans bouger le calque.</p>
 <h2 id="pen">Plume <a class="anchor" href="#pen" aria-label="Lien vers cette section">#</a></h2>
@@ -58,6 +73,7 @@
 <tr><td><kbd>Cmd</kbd> et clic</td><td>Supprime le point</td></tr>
 </tbody></table></div>
 <p><kbd>Maj</kbd>+<kbd>G</kbd> ouvre <b class="ui">Modifier les lignes</b> : tire une ligne et elle plie en douceur, tire un point et son voisinage suit. Le mode <b class="ui">Aimant</b> pousse les points avec un cercle.</p>
+<p>Encore <kbd>G</kbd>, et c'est la <a href="mattes-blending.html#mask-feather"><b class="ui">Plume de contour progressif</b></a>, qui adoucit un bord par endroits.</p>
 <p><kbd>Alt</kbd>+<kbd>W</kbd> découpe une image à la plume : fais le tour, ferme le tracé.</p>
 <h2 id="text">Texte <a class="anchor" href="#text" aria-label="Lien vers cette section">#</a></h2>
 <p>Fais <kbd>Cmd</kbd>+<kbd>T</kbd>, clique dans la compo et tape. <kbd>Échap</kbd> pour finir. Double-clique sur un texte pour le reprendre.</p>
@@ -69,8 +85,21 @@
 <li>Une fois sorti du texte, les poignées agrandissent tout le calque, lettres comprises.</li>
 </ul>
 <h3 id="font-and-color">Police et couleur <a class="anchor" href="#font-and-color" aria-label="Lien vers cette section">#</a></h3>
-<p>Police, <b class="ui">Taille</b>, <b class="ui">Interligne</b>, <b class="ui">Approche</b> et alignement sont dans <b class="ui">Propriétés</b>. <b class="ui">Fond</b> et <b class="ui">Contour</b> y donnent la couleur, comme les <a href="#the-two-color-squares">deux carrés</a> de la barre d'outils. Un calque n'a qu'une police et qu'une couleur.</p>
+<p>Police, <b class="ui">Taille</b>, <b class="ui">Interligne</b>, <b class="ui">Approche</b> et alignement sont dans <b class="ui">Propriétés</b>. <b class="ui">Fond</b> et <b class="ui">Contour</b> y donnent la couleur, comme les <a href="#the-two-color-squares">deux carrés</a> de la barre d'outils. Elles valent pour tout le calque ; pour quelques lettres, voir <a href="#several-styles-in-one-text">plusieurs styles</a>.</p>
 <p>Le chronomètre à côté du texte change les mots dans le temps. Ces clés sont toujours maintenues.</p>
+<!-- several-styles-in-one-text-DEBUT -->
+<h3 id="several-styles-in-one-text">Plusieurs styles dans un texte <a class="anchor" href="#several-styles-in-one-text" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Double-clique sur le texte, puis sélectionne des lettres.</li>
+<li>Dans l'onglet <b class="ui">Texte</b>, sous <b class="ui">Lettres choisies</b>, change la couleur, la taille ou la police. Les carrés de couleur de la barre d'outils marchent aussi.</li>
+<li><kbd>Échap</kbd> pour finir. La taille et la police se voient à ce moment-là.</li>
+</ol>
+<ul>
+<li><b class="ui">Comme le reste du texte</b> rend aux lettres choisies le style du calque. <b class="ui">Un seul style</b> le fait pour tout le texte.</li>
+<li>Les animations de texte et le texte sur un tracé gardent ces styles.</li>
+<li>Ces styles ne s'animent pas, et l'export Lottie ne garde qu'une couleur.</li>
+</ul>
+<!-- several-styles-in-one-text-FIN -->
 <h3 id="animate-text">Animer un texte <a class="anchor" href="#animate-text" aria-label="Lien vers cette section">#</a></h3>
 <ol>
 <li>Choisis le texte et place la tête de lecture.</li>
@@ -79,6 +108,32 @@
 </ol>
 <figure><a class="shot" href="../img/text.png"><img src="../img/text.png" width="1490" height="700" alt="Un titre dont les lettres montent une à une, avec l&#x27;onglet Texte ouvert à droite" loading="lazy"></a><figcaption>L'animation <b class="ui">Monte</b>, prise en cours de route.</figcaption></figure>
 <p>Sous les animations, <b class="ui">Animateurs</b> règle le détail : par lettre, mot ou ligne, début, fin, décalage, forme de la plage, et les propriétés à animer. <b class="ui">Ajouter un animateur</b> en empile un autre.</p>
+<!-- a-box-behind-a-text-DEBUT -->
+<h3 id="a-box-behind-a-text">Une boîte derrière un texte <a class="anchor" href="#a-box-behind-a-text" aria-label="Lien vers cette section">#</a></h3>
+<p>Un fond coloré, un surlignage, une bulle ou un ruban derrière un texte. La boîte suit le texte : change un mot, elle se recale.</p>
+<ol>
+<li>Choisis le calque texte.</li>
+<li>Dans l'onglet <b class="ui">Texte</b>, sous <b class="ui">Boîte</b>, clique sur <b class="ui">Ajouter une boîte</b>.</li>
+<li>Clique sur l'image du modèle pour en choisir un autre : il y en a 29.</li>
+</ol>
+<figure><a class="shot" href="../img/text-box.png"><img src="../img/text-box.png" width="1800" height="1100" alt="La grille des modèles de boîte, ouverte depuis l&#x27;onglet Texte" loading="lazy"></a><figcaption>Les modèles : étiquette, surligneur, bulle, sous-titres…</figcaption></figure>
+
+<p>Tout le reste se règle dans l'onglet <b class="ui">Effets</b>, sur la carte <b class="ui">Boîte</b>. Les nombres et les couleurs s'animent.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Groupe</th><th scope="col">Ce qu'il règle</th></tr></thead><tbody>
+<tr><td><b class="ui">Découpage</b></td><td>Une boîte pour tout le texte, par ligne, par mot ou par lettre</td></tr>
+<tr><td><b class="ui">Taille et place</b></td><td>Les marges, le décalage, et ce que la boîte mesure : les capitales, toute la police ou les lettres réelles</td></tr>
+<tr><td><b class="ui">Forme de la boîte</b></td><td>Treize formes, l'arrondi, l'inclinaison, la rotation, un peu de hasard d'une boîte à l'autre</td></tr>
+<tr><td><b class="ui">Fond</b>, <b class="ui">Trait</b>, <b class="ui">Ombre de la boîte</b></td><td>Couleurs, opacité, dégradé, soulignement, crochets, tirets</td></tr>
+<tr><td><b class="ui">Fait main</b></td><td>Un trait qui tremble, redessiné plusieurs fois par seconde</td></tr>
+<tr><td><b class="ui">Animation de la boîte</b></td><td>L'ouverture, la fermeture, et le décalage d'une boîte à la suivante</td></tr>
+<tr><td><b class="ui">Texte et boîte</b></td><td>Le texte ne se voit que dans la boîte, la troue, change de couleur dedans ou se découvre à son passage</td></tr>
+</tbody></table></div>
+<p><b>Encadrer un seul mot.</b> Double-clique sur le texte, sélectionne le mot, puis clique sur <b class="ui">Boîte sur les lettres choisies</b>. Ou, dans l'effet, écris dans <b class="ui">Lesquels</b> des numéros ou des mots : <code>2, 4-5</code>, <code>-1</code> pour le dernier, <code>bonjour</code>.</p>
+<p><b>Animer la boîte.</b> Place la tête de lecture, puis <b class="ui">Faire arriver…</b> ou <b class="ui">Faire partir…</b> : 17 arrivées, 11 départs. Les clés se retouchent ensuite dans la timeline.</p>
+<p>Un texte peut porter plusieurs boîtes. Elles le suivent aussi sur un tracé, et quand ses lettres s'animent.</p>
+<p class="note">Les effets qui déforment ou floutent le calque agissent sur le texte, pas sur sa boîte. L'export SVG en fait une image ; les exports Lottie et Rive ne la reprennent pas encore.</p>
+<!-- a-box-behind-a-text-FIN -->
 <h3 id="text-on-a-path">Texte sur un tracé <a class="anchor" href="#text-on-a-path" aria-label="Lien vers cette section">#</a></h3>
 <p>Ajoute l'effet <b class="ui">Texte sur un tracé</b> au texte, puis choisis la forme à suivre. Pour déplacer le texte, déplace son tracé. Seul le premier tracé de la forme sert.</p>
 <h3 id="break-up-a-text-or-a-shape">Séparer un texte ou une forme <a class="anchor" href="#break-up-a-text-or-a-shape" aria-label="Lien vers cette section">#</a></h3>
@@ -93,6 +148,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.1. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>
