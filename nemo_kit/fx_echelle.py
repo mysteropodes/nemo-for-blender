@@ -27,7 +27,8 @@ def pixels(net, img, scene):
 def _final(scene):
     """(échelle, rognée) au rendu"""
     r = scene.render
-    return r.resolution_percentage / 100, float(r.use_border and r.use_crop_to_border)
+    full = scene["ak_taille"][0] if "ak_taille" in scene else r.resolution_x       # export à une autre taille : export.py a changé celle de la compo
+    return r.resolution_x / full * r.resolution_percentage / 100, float(r.use_border and r.use_crop_to_border)
 
 
 def _put(scene, zoom, part):

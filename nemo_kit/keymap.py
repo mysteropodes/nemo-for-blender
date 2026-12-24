@@ -93,6 +93,9 @@ def _timeline(kc, view, dope, chan, after):
                 _add(nla, *k)
         for k in ("DEL", "BACK_SPACE"):
             _add(nla, "nemo_kit.fx_drop", k)
+            _add(nla, "nemo_kit.project_delete", k)     # ajoutée après, donc lue avant : sur le panneau Projet ; ailleurs, elle passe son tour
+        for k in ("RET", "NUMPAD_ENTER"):
+            _add(nla, "nemo_kit.project_rename", k)
 
 
 def _outils(kc, view, dope, chan, after):

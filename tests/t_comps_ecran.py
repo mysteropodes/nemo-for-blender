@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import reperes
 from bl_ext.user_default.nemo_kit import tl_places
-from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, comp_ui, folders, folders_ops, layers, precomp
+from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, comp_ui, projet_zones, folders, folders_ops, layers, precomp
 Q = []; pas = lambda *F: Q.extend(F); D = bpy.data; NM = tl_places.NAME + 25
 def lay(k, n, color, x, y, s):
     with vue(): bpy.ops.nemo_kit.add_layer(kind=k, color=color)
@@ -17,9 +17,7 @@ def cree():
     T.give_span(b, B); T.set_span(b, 15, 80); layers.sync_stack(B); W().scene = H; H.frame_set(30); T.redraw()
 def bouton(nom):
     """Milieu de la ligne d'une compo dans le panneau Projet"""
-    r, u = G("NLA_EDITOR", "UI"), 20 * bpy.context.preferences.system.ui_scale; L = [s for s in D.scenes if not reperes.backstage(s)]
-    return r.x + 70, r.y + r.height - HAUT[0] - u * .97 * L.index(D.scenes[nom])
-HAUT = [135]
+    r = G("NLA_EDITOR", "UI"); q = projet_zones.box(r, "ROW", "C:" + nom); return r.x + q[0] + 110, r.y + (q[1] + q[3]) / 2
 def ligne_(nom, k=0):
     a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")
     with bpy.context.temp_override(window=W(), area=a, region=r): b = next(b for b in folders_ops.blocks(bpy.context) if comp_lien.title(b[2]) == nom or b[2].name == nom)
@@ -48,7 +46,10 @@ def drag_mot():
     k = U()[0]; m = corps(k)["Mot"]
     with vue(): T.pick(bpy.context, [m])
     m.location.y = -1.2; m.update_tag()
-P = [esc, esc, cree, rien, rien, rien]
+def projet():
+    from bl_ext.user_default.nemo_kit import panes
+    panes.show(bpy.context, "Projet", "L")
+P = [esc, esc, cree, rien, projet, rien, rien, rien]
 pas(*P, geste(dans), lambda: ok("tirée de Projet dans la timeline : posée, à l'image du curseur", len(U()) == 1 and abs(U()[0].ak_entree - 20) <= 1 and not folders_ops.drop, [(k.name, k.ak_entree, k.ak_sortie) for k in U()]), lambda: ok("au-dessus de Fond", [n[1].name for n in folders.tree(H())][:2] == ["Logo", "Fond"], [n[1].name for n in folders.tree(H())]), shot("posee"))
 pas(geste(dansvue), lambda: ok("tirée dans la vue : posée à cet endroit", len(U()) == 2 and any(k.location.x > 1 and k.location.y < -.5 for k in U()), [tuple(k.location) for k in U()]))
 pas(lambda: plie("Logo"), rien, rien, lambda: ok("dépliée comme un dossier", D.collections["Logo"].ak_ouvert), shot("depliee"))
@@ -61,7 +62,7 @@ def seule():
 N = []
 pas(lambda: N.append(len(U())), seule, rien, rien, rien, rien, rien, lambda: ok("ajoutée par le menu", len(U()) == N[0] + 1), lambda: touche("Z", oskey=True), rien, rien, rien, rien, lambda: ok("Cmd+Z retire la compo posée", len(U()) == N[0] and len(H().objects) > 3, (N, len(U()))), lambda: touche("Z", oskey=True, shift=True), rien, rien, rien, rien, lambda: ok("Cmd+Maj+Z la remet", len(U()) == N[0] + 1, len(U())), lambda: touche("Z", oskey=True), rien, rien, rien)
 def boucle(): W().scene = D.scenes["Logo"]
-pas(boucle, rien, rien, geste(lambda: porte("Film", *(lambda q: (q[0] + 200, q[1]))(ligne_("Mot"))) + [shot("boucle"), lache(ligne_("Mot")[0] + 200, ligne_("Mot")[1]), rien, rien]), lambda: print("TENUE", comp_ui._taken, flush=True), lambda: ok("boucle refusée à la souris", comp_ui._taken == [""] and not cl.uses(D.scenes["Logo"]) and W().scene.name == "Logo"))
-pas(geste(lambda: (lambda b: [lambda: ev(b[0] - 4, b[1]), lambda: ev(*b), lambda: ev(*b, "LEFTMOUSE", "PRESS"), rien, lambda: ev(*b, "LEFTMOUSE", "RELEASE"), rien, rien, rien])(bouton("Film"))), lambda: ok("simple clic dans Projet : l'ouvre", W().scene.name == "Film", W().scene.name), rien, shot("fin"))
+pas(boucle, rien, rien, geste(lambda: porte("Film", *(lambda q: (q[0] + 200, q[1]))(ligne_("Mot"))) + [shot("boucle"), lache(ligne_("Mot")[0] + 200, ligne_("Mot")[1]), rien, rien]), lambda: ok("boucle refusée à la souris", not cl.uses(D.scenes["Logo"]) and W().scene.name == "Logo"))
+pas(geste(lambda: (lambda b: [lambda: ev(b[0] - 4, b[1]), lambda: ev(*b), *[(lambda v=v: ev(*b, "LEFTMOUSE", v)) for v in ("PRESS", "RELEASE", "PRESS", "RELEASE")], rien, rien, rien])(bouton("Film"))), lambda: ok("double-clic dans Projet : l'ouvre", W().scene.name == "Film", W().scene.name), rien, shot("fin"))
 pas(lambda: N.__setitem__(0, len(U())), geste(dansvue), lambda: ok("après ce clic, on tire encore du premier coup", len(U()) == N[0] + 1, len(U())))
 deroule(Q)

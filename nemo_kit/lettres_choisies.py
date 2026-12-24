@@ -9,7 +9,7 @@ NAME = "Nemo Kit – lettre "                             # les matières montr�
 
 def editing(context):
     """Le texte en cours d'écriture, ou None"""
-    o = context.object
+    o = getattr(context, "object", None)                # une minuterie, juste après avoir détaché un volet : pas encore d'écran
     return o if o is not None and o.type == "FONT" and o.mode == "EDIT" and o.get("ak_calque") and in_comp(context.scene) else None
 
 

@@ -68,7 +68,7 @@ def essai(nom):
 
 
 SURFACES = {"I": lambda: image("vue"), "F": lambda: forme("ELLIPSE", (1, 1)), "T": lambda: forme("TEXT"), "A": lambda: (image("vue"), reglage())[1]}
-NEUTRE = {"inner": dict(opacite=0), "relief": dict(force=0), "photo": dict(densite=0), "balance": {}, "lens": dict(force=0), "haze": dict(quantite=0), "minmax": dict(rayon=0), "ondes": dict(opacite=0), "caustic": dict(force=0), "couche": dict(opacite=0),
+NEUTRE = {"degrade": dict(opacite=0), "inner": dict(opacite=0), "relief": dict(force=0), "photo": dict(densite=0), "balance": {}, "lens": dict(force=0), "haze": dict(quantite=0), "minmax": dict(rayon=0), "ondes": dict(opacite=0), "caustic": dict(force=0), "couche": dict(opacite=0),
           "reseau": dict(fond=100, taille=0, epais=0), "maille": {}, "aqua": dict(taille=0, bave=0, bord=0, nuage=0, grain=0, marge=0, papier=(1, 1, 1, 1))}
 MONTRE = {"maille": dict(points=(0, 0, 60, -60, -30, 0, 0, 40) * 4), "balance": dict(sr=60, cb=-60), "aqua": {}, "couche": dict(mode=8), "lens": dict(force=60), "haze": dict(quantite=20)}
 
@@ -79,7 +79,7 @@ def _():
     faux, muets, L = [], [], []
     for s, f in SURFACES.items():
         for k in P.FX:
-            if (s if s != "T" else "F") not in P.FX[k][2]: continue
+            if k == "forme" or (s if s != "T" else "F") not in P.FX[k][2]: continue      # « Forme réglable » remplace le dessin : pas de zéro
             compo(W_, H_, (.05, .06, .1)); o = f(); ref = tout("n0"); autre = image("raies"); autre.hide_render = True; C.view_layer.objects.active = o
             i = pose(o, k, **NEUTRE[k]); carte = {"carte": autre} if k == "couche" else {}
             regle(o, i, **carte); z = ecart(tout(f"n_{k}_{s}"), ref); d = {q[0]: q[3] for q in fx.FX[k][3] if q[3] is not None}; regle(o, i, **{**d, **MONTRE.get(k, {})}); m = ecart(tout(f"m_{k}_{s}"), ref)

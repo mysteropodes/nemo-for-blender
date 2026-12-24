@@ -18,6 +18,7 @@ AXES = "XYZW"
 # les seize étiquettes, dans l'ordre du menu
 TINTS = ("C8443F", "E2CF55", "7FD1C8", "E79CC0", "A9A3E0", "EDB38A", "9CC9A8", "5B7FE0", "5FAE55", "9363C4", "E08A3C", "8D6440", "D45BC0", "4FC4E0", "B9A98A", "3F7A4C")
 _icons = None
+LABELS = ("Rouge", "Jaune", "Aqua", "Rose", "Lavande", "Pêche", "Écume", "Bleu", "Vert", "Violet", "Orange", "Brun", "Fuchsia", "Cyan", "Grès", "Vert foncé")
 
 
 def tint(i):

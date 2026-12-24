@@ -18,6 +18,8 @@ f regles
 f plume
 f dossiers
 f comps_ecran
+f projet_ecran
+l t_projet
 f comp_retour
 f bloc_ecran
 f film_ecran 1

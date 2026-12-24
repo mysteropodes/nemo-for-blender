@@ -825,5 +825,12 @@
 "workspace, layout, espace de travail, ",
 "{0}repère {1}",
 "À mélanger à une commande qui range self.x, self.y et self.moved, et qui dit quoi faire : pull (la souris bouge), drop (lâchée), undo (Échap)",
-"Étiquette de couleur d'une collection → sa couleur dans le thème de Blender"
+"Étiquette de couleur d'une collection → sa couleur dans le thème de Blender",
+"void main(){ vec2 dx=dFdx(v_uv), dy=dFdy(v_uv); vec4 c=vec4(0.0); for(int a=0;a<4;a++) for(int b=0;b<4;b++){ vec4 t=texture(image, v_uv+dx*((float(a)+0.5)/4.0-0.5)+dy*((float(b)+0.5)/4.0-0.5)); c+=vec4(t.rgb*t.a,t.a); } c/=16.0; if(c.a>0.0) c.rgb/=c.a; vec2 q=abs(v_loc)-demi+rayon; float d=min(max(q.x,q.y),0.0)+length(max(q,vec2(0.0)))-rayon; fragColor=vec4(c.rgb,c.a*force*clamp(0.5-d,0.0,1.0)); }",
+"Projet.blend",
+"inutilisé",
+"inutilisés",
+"utilisé",
+"utilisés",
+"Une ligne du panneau Projet"
 ]

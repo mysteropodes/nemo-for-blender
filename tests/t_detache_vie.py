@@ -55,7 +55,7 @@ def pose(k, ou):
     def f():
         w, m = FW(k), W(); X_, Y_ = ou(); X_, Y_ = X_ + w.x - m.x, Y_ + w.y - m.y; x, y = 100, 900
         def pars():
-            with bpy.context.temp_override(window=m, area=Zo("L"), region=next(r for r in Zo("L").regions if r.type == "UI")): bpy.ops.nemo_kit.comp_drag("INVOKE_DEFAULT", name="Logo")
+            with bpy.context.temp_override(window=m, area=Zo("L"), region=next(r for r in Zo("L").regions if r.type == "UI")): bpy.ops.nemo_kit.project_row("INVOKE_DEFAULT", key="C:Logo")
         return [lambda: e(m, x, y), rien, pars, lambda: e(m, x + 60, y), lambda: e(m, X_, Y_), rien, lambda: e(m, X_ + 1, Y_), rien, lambda: e(m, X_, Y_, "LEFTMOUSE", "RELEASE"), rien]
     return geste(f)
 def haut(op, **k):

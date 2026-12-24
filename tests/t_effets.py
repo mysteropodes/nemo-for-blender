@@ -11,6 +11,7 @@ def vite(n, c, d=""):
 from bl_ext.user_default.nemo_kit import fx, blending
 import numpy as np
 bpy.ops.nemo_kit.comp_new(preset="16_9", fps=25, seconds=4, comp_name="E", color=(.03, .03, .08)); sc = bpy.context.scene
+sc.frame_set(1)                                         # à 0, « Briser en morceaux » n'a pas encore commencé
 r = sc.render; r.resolution_percentage = 25; sc.eevee.taa_render_samples = 4 if os.environ.get("CI") else 24
 img = bpy.data.images.new("damier", 960, 540); a = np.zeros((540, 960, 4), np.float32); a[..., 3] = 1
 yy, xx = np.mgrid[0:540, 0:960]; c = ((yy // 60 + xx // 60) % 2).astype(bool); a[c] = (1, .8, .2, 1); a[~c] = (.1, .3, .7, 1); img.pixels.foreach_set(a.ravel()); img.filepath_raw = OUT + "/damier.png"; img.file_format = "PNG"; img.save()
@@ -53,7 +54,7 @@ for k in [k for k in ("TEXT", "ELLIPSE", "IMG") if k in PART]:
                 if q[0] in v: fx.set_param(o, 1, q, v[q[0]])
                 if kind == "stroke" and q[0] == "fin" and k == "ELLIPSE": fx.set_param(o, 1, q, 70)
             bpy.context.view_layer.update(); p, t = rendu(f"{k}_{kind}"); noms.append(f"{k}_{kind}")
-            d = float(np.abs(p - ref).mean()); ok(f"{label} sur {k} : rien sans réglage", d < 5e-5, d) if kind in NEUTRES else ok(f"{label} sur {k} : un rond n'a rien à montrer", d < 1e-4, d) if k == "ELLIPSE" and kind in ("twirl", "corner", "mirror", "kaleido") else ok(f"{label} sur {k}", d > (.0001 if kind in ('shadow', 'rope') else .0005 if kind == 'grille' else .0008), round(d, 5)); vite(f"{label} sur {k} : rendu en moins de 12 s", t < 12, round(t, 1))
+            d = float(np.abs(p - ref).mean()); ok(f"{label} sur {k} : rien sans réglage", d < 5e-5, d) if kind in NEUTRES else ok(f"{label} sur {k} : un rond n'a rien à montrer", d < 1e-4, d) if k == "ELLIPSE" and kind in ("twirl", "corner", "mirror", "kaleido", "forme") else ok(f"{label} sur {k}", d > (.0001 if kind in ('shadow', 'rope') else .0005 if kind == 'grille' else .0008), round(d, 5)); vite(f"{label} sur {k} : rendu en moins de 12 s", t < 12, round(t, 1))
             i = fx.stack(o)[0][0]; bpy.ops.nemo_kit.fx_edit(do="REMOVE", i=i)
             if kind in ("shadow", "hue", "blur", "turb", "vignette"):
                 p, _ = rendu("retour"); ok(f"  {label} retire : image d'origine", float(np.abs(p - ref).max()) < .02 or float(np.abs(p - ref).mean()) < 1e-4, float(np.abs(p - ref).mean()))

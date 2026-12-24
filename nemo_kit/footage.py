@@ -58,6 +58,18 @@ def load(path, sequence=False):
     raise RuntimeError(f"Image illisible : {base}")
 
 
+def keep(path, sequence=False):
+    """Ouvre un média pour le projet seul, sans calque : il y reste même si rien ne s'en sert encore"""
+    if path.lower().endswith(SND):
+        x = bpy.data.sounds.load(path, check_existing=True)
+    else:
+        x, path = load(path, sequence)
+        if sequence:
+            x.source = "SEQUENCE"
+    x.use_fake_user = True
+    return x
+
+
 def add_image(context, path, sequence=False):
     name = os.path.splitext(os.path.basename(path))[0]
     img, path = load(path, sequence)

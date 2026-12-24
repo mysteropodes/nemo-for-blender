@@ -1,12 +1,10 @@
-"""Les gestes d'une compo posée dans une autre : la tirer du panneau Projet, l'ouvrir, revenir, la convertir en dossier et l'inverse. Le reste est dans comp_layer.py."""
+"""Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse. Le reste est dans comp_layer.py ; la tirer du panneau Projet, dans projet_ligne.py."""
 import bpy
-from bpy.props import BoolVectorProperty, EnumProperty, StringProperty
-from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lien, comp_lu, dossier, dossiers_lus, filmed, floating, folders, folders_ops, reperes
+from bpy.props import EnumProperty, StringProperty
+from . import comp_layer as cl, comp_lien, comp_lu, dossier, dossiers_lus, filmed, folders, reperes
 from .reperes import T, in_comp
 
 UNDO = {"REGISTER", "UNDO"}
-MANY, SETS = 32, 8                                      # cases à presser du panneau Projet : Blender en range 32 par réglage
 
 
 def comps():
@@ -73,7 +71,7 @@ class AK_OT_comp(bpy.types.Operator):
                 return {"CANCELLED"}
             k = cl.place(context, s)
             if k is None:
-                self.report({"WARNING"}, loop(s))
+                self.report({"WARNING"}, comp_lu.said_loop(s))
                 return {"CANCELLED"}
             say(self, k)
         elif self.do == "BACK":
@@ -112,10 +110,6 @@ class AK_OT_comp(bpy.types.Operator):
         return {"FINISHED"}
 
 
-def loop(s):
-    return f"« {s.name} » ne se pose pas ici : elle se retrouverait dans elle-même"
-
-
 def say(op, k):
     """Dit comment la compo se montre, quand ce n'est pas comme d'habitude"""
     if filmed.on(k):
@@ -127,140 +121,6 @@ def go(context, s):
     cl.settle(s)
     context.window.scene = s
     T().redraw()
-
-
-# ---------------------------------------------------------------- tirer une compo du panneau Projet
-_taken = [""]                                           # la compo que la souris tient
-
-
-def under(context, x, y):
-    """(fenêtre, zone, région, x, y dans la région) sous la souris, même dans une autre fenêtre que celle d'où l'on tire"""
-    w, x, y = floating.sous(context.window, x, y)
-    for a in w.screen.areas if w else ():
-        if a.x <= x < a.x + a.width and a.y <= y < a.y + a.height:
-            R = [r for r in a.regions if r.width > 1 and r.x <= x < r.x + r.width and r.y <= y < r.y + r.height]
-            r = next((r for r in R if r.type != "WINDOW"), R[0] if R else None)
-            return (w, a, r, x - r.x, y - r.y) if r else None
-    return None
-
-
-class AK_OT_comp_drag(bpy.types.Operator):
-    "Clic : ouvrir la compo. Glisser dans la timeline ou dans la vue : la poser comme un calque"
-    bl_idname = "nemo_kit.comp_drag"
-    bl_label = "Poser une compo"
-    bl_options = {"INTERNAL"}
-    name: StringProperty()
-
-    def invoke(self, context, event):
-        self.x, self.y, self.moved = event.mouse_x, event.mouse_y, False
-        _taken[0] = self.name
-        context.window_manager.modal_handler_add(self)
-        if context.area:
-            context.area.tag_redraw()
-        return {"RUNNING_MODAL"}
-
-    def aim(self, context, event):
-        """Où tomberait la compo → {réglages de comp_layer.place}, None si ce n'est pas un endroit pour elle"""
-        s, scene = bpy.data.scenes.get(self.name), context.scene
-        folders_ops.drop = None
-        if s is None or not s.get("ak_compo") or not in_comp(scene) or context.mode != "OBJECT":
-            return None
-        ici = under(context, event.mouse_x, event.mouse_y)
-        if ici is None:
-            return None
-        w, a, r, x, y = ici
-        if a.type == "DOPESHEET_EDITOR" and r.type in {"WINDOW", "CHANNELS"} and scene.ak_timeline and not scene.ak_2d:
-            with context.temp_override(window=w, screen=w.screen, area=a, region=r):
-                q = folders_ops.target(bpy.context, y, [])
-                if q is None and folders_ops.blocks(bpy.context):
-                    return None
-            f = round(r.view2d.region_to_view(x, 0)[0]) if r.type == "WINDOW" else None
-            if q is None:
-                return {} if not comp_lu.loops(scene, s) else None
-            if comp_lu.loops(comp_lu.host(scene, q[0]), s):
-                return None
-            folders_ops.drop = q[3:]
-            return {"dest": q[0], "anchor": q[1], "after": q[2], "frame": f}
-        if a.type == "VIEW_3D" and r.type == "WINDOW" and not comp_lu.loops(scene, s):
-            v = a.spaces.active.region_3d
-            p, d = region_2d_to_origin_3d(r, v, (x, y)), region_2d_to_vector_3d(r, v, (x, y))
-            if abs(d.z) < 1e-6:
-                return {}
-            h = p - d * (p.z / d.z)
-            near = abs(h.x) < .15 and abs(h.y) < .15    # tout près du centre : au centre
-            return {"at": (0, 0) if near else (h.x, h.y)}
-        return None
-
-    def modal(self, context, event):
-        if event.type in {"MOUSEMOVE", "INBETWEEN_MOUSEMOVE"}:
-            self.moved = self.moved or max(abs(event.mouse_x - self.x), abs(event.mouse_y - self.y)) > T().px(5)
-            if self.moved:
-                q, s = self.aim(context, event), bpy.data.scenes.get(self.name)
-                bad = s is not None and in_comp(context.scene) and comp_lu.loops(context.scene, s)
-                context.window.cursor_modal_set("CROSSHAIR" if q is not None else "STOP")
-                context.workspace.status_text_set(loop(s) if bad else f"Poser « {self.name} » : lâcher dans la timeline ou dans la vue")
-                T().redraw()
-            return {"RUNNING_MODAL"}
-        done = event.type == "LEFTMOUSE" and event.value == "RELEASE"
-        if not done and event.type not in {"RIGHTMOUSE", "ESC"}:
-            return {"RUNNING_MODAL"}
-        q = self.aim(context, event) if done and self.moved else None
-        folders_ops.drop, _taken[0] = None, ""
-        for a in reperes.partout(context):                # le panneau Projet aussi : sa ligne redevient une case
-            a.tag_redraw()
-        context.window.cursor_modal_restore()
-        context.workspace.status_text_set(None)
-        if done and not self.moved:
-            bpy.ops.nemo_kit.open_comp(name=self.name)
-        elif q is not None:
-            k = cl.place(context, bpy.data.scenes[self.name], **q)
-            T().refresh_visibility(context.scene)
-            cl.paid()
-            bpy.ops.ed.undo_push(message="Poser une compo")
-            say(self, k)
-        T().redraw()
-        return {"FINISHED"} if self.moved else {"FINISHED", "PASS_THROUGH"}     # un simple clic : le panneau attend aussi le relâchement
-
-    def cancel(self, context):
-        folders_ops.drop, _taken[0] = None, ""
-
-
-def _held(self, n=0):
-    now = bpy.context.scene
-    L = [s for s in bpy.data.scenes if not reperes.backstage(s)][n * MANY:(n + 1) * MANY]
-    return [i < len(L) and L[i] == now for i in range(MANY)]
-
-
-def _press(self, v, n=0):
-    """Une case s'enfonce dès l'appui, un bouton seulement au relâchement : c'est ce qui permet de tirer"""
-    L = [s for s in bpy.data.scenes if not reperes.backstage(s)][n * MANY:]
-    i = next((i for i, (a, b) in enumerate(zip(v, _held(self, n))) if a != b), None)
-    if i is not None and i < len(L):
-        bpy.ops.nemo_kit.comp_drag("INVOKE_DEFAULT", name=L[i].name)
-
-
-def _boxes(n):
-    return BoolVectorProperty(name="Compos", size=MANY, get=lambda s: _held(s, n), set=lambda s, v: _press(s, v, n), options={"SKIP_SAVE"},
-                              description="Clic : ouvrir la compo. Glisser dans la timeline ou dans la vue : la poser comme un calque")
-
-
-def row(l, wm, s, now):
-    """La ligne d'une compo dans le panneau Projet"""
-    L = [q for q in bpy.data.scenes if not reperes.backstage(q)]
-    i, r = L.index(s), l.row(align=True)
-    icon = "SEQUENCE" if s.get("ak_compo") else "VIEW3D"
-    r.alignment = "LEFT"
-    if s.name == _taken[0]:                             # lâchée ailleurs, une case resterait enfoncée et avalerait le clic suivant : plus de case, plus d'attente
-        r.label(text=s.name, icon=icon, translate=False)
-    elif i < MANY * SETS:
-        r.prop(wm, f"ak_a_poser{i // MANY or ''}", index=i % MANY, text=s.name, icon=icon, toggle=True, translate=False, emboss=s == now)
-    else:
-        r.operator("nemo_kit.open_comp", text=s.name, icon=icon, translate=False).name = s.name
-    if s.get("ak_compo") and s != now and now.get("ak_compo"):
-        q = r.row(align=True)
-        q.enabled = not comp_lu.loops(now, s)
-        b = q.operator("nemo_kit.comp", text="", icon="ADD", emboss=False)
-        b.do, b.name = "PLACE", s.name
 
 
 class AK_MT_comps(bpy.types.Menu):
@@ -286,18 +146,14 @@ def in_menu(l, context, c):
         l.operator("nemo_kit.comp", text="Convertir en compo").do = "MAKE"
 
 
-classes = (AK_OT_comp, AK_OT_comp_drag, AK_MT_comps)
+classes = (AK_OT_comp, AK_MT_comps)
 
 
 def register():
     for c in classes:
         bpy.utils.register_class(c)
-    for n in range(SETS):
-        setattr(bpy.types.WindowManager, f"ak_a_poser{n or ''}", _boxes(n))
 
 
 def unregister():
-    for n in range(SETS):
-        delattr(bpy.types.WindowManager, f"ak_a_poser{n or ''}")
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

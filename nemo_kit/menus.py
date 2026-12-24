@@ -6,6 +6,7 @@ from . import actions, autre_projet_ops, canvas, dock_menus, floating, folders_o
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
+from .tl_data import LABELS
 from .units import T, in_comp
 
 
@@ -95,9 +96,6 @@ class AK_OT_mode_step(bpy.types.Operator):
         if T():
             T().redraw()
         return {"FINISHED"}
-
-
-LABELS = ("Rouge", "Jaune", "Aqua", "Rose", "Lavande", "Pêche", "Écume", "Bleu", "Vert", "Violet", "Orange", "Brun", "Fuchsia", "Cyan", "Grès", "Vert foncé")
 
 
 class AK_MT_label(_M, bpy.types.Menu):

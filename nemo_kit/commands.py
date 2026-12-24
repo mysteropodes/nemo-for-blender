@@ -236,12 +236,13 @@ class AK_OT_place(bpy.types.Operator):
     bl_label = "Ajouter à la compo"
     bl_options = {"REGISTER", "UNDO"}
     path: StringProperty()
+    sequence: BoolProperty(options={"SKIP_SAVE"})
 
     def execute(self, context):
         from .footage import MOV, SND, add_image, add_sound
         p = bpy.path.abspath(self.path)
         try:
-            add_sound(context, p) if p.lower().endswith(SND) else add_image(context, p)
+            add_sound(context, p) if p.lower().endswith(SND) else add_image(context, p, self.sequence)
         except (RuntimeError, ValueError, OSError) as e:
             self.report({"WARNING"}, str(e))
             return {"CANCELLED"}
