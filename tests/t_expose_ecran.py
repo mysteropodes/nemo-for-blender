@@ -42,6 +42,7 @@ def fait(do, i):
 def range_():
     E = {e.nom: e for e in B().ak_expose}; E["Titre"].groupe = E["Prix"].groupe = "Textes"
     with vue(): X.expose("EXEC_DEFAULT", True, layer=corps(1)["Carton"].name, path=ex.OPA)
+def dit(i, nom): return U()[i].get(ex.key(next(e for e in B().ak_expose if e.nom == nom)))      # ce que l'exemplaire dit de ce réglage
 def corps(i): return {comp_lien.title(o): o for o in cl.every(cl.scan(H(), U()[i]))}
 def anime():
     k = U()[1]; e = next(e for e in B().ak_expose if e.genre == "COL"); p = ex.path(e); H().frame_set(1); k.keyframe_insert(p, frame=1); k[ex.key(e)][0], k[ex.key(e)][2] = .1, 1; k.keyframe_insert(p, frame=60); H().frame_set(30)
@@ -59,7 +60,7 @@ def menu(nom):
 pas(esc, esc, cree, droite, *att, lambda: ok("proposés : deux textes, une couleur partagée", [k for k, _n, _d in eu.proposed(B())] == ["TXT", "TXT", "COL"], [n for _k, n, _d in eu.proposed(B())]), shot("ex_1_proposes"), propose, *att, shot("ex_2_liste"))
 pas(pose, droite, *att, *att, lambda: ok("trois exemplaires, chacun ses réglages", len(U()) == 3 and all("ak_rg1" in k for k in U()), [list(k.keys())[-6:] for k in U()]), shot("ex_3_choisi"))
 pas(regle(0, Titre="Chaise longue", Prix="49 €"), *att, regle(2, Titre="Lampe", Prix="35 €"), *att, regle(1, Titre="Grande table", Orange=[.05, .75, .3, 1], Rouge=[.05, .75, .3, 1]), *att, lambda: ok("chacun son texte", [corps(i)["Titre"].data.body for i in range(3)] == ["Chaise longue", "Grande table", "Lampe"] and D.objects["Titre"].data.body == "Nom du produit", [corps(i)["Titre"].data.body for i in range(3)]), shot("ex_4_regles"))
-pas(garde("Printemps"), *att, lambda: choisit(2), rien, fait("WEAR", 0), *att, lambda: ok("variante posée sur un autre", corps(2)["Titre"].data.body == "Grande table", corps(2)["Titre"].data.body), shot("ex_5_variante"), lambda: touche("Z", oskey=True), *att, *att, lambda: ok("Cmd+Z : l'exemplaire et le calque reviennent ensemble", corps(2)["Titre"].data.body == "Lampe" and U()[2]["ak_rg1"] == "Lampe", (corps(2)["Titre"].data.body, U()[2].get("ak_rg1"))), lambda: touche("Z", oskey=True, shift=True), *att, *att, lambda: ok("Cmd+Maj+Z", corps(2)["Titre"].data.body == "Grande table" and U()[2]["ak_rg1"] == "Grande table", (corps(2)["Titre"].data.body, U()[2].get("ak_rg1"))), lambda: ok("rien en suspens", not cl.owed(H())))
+pas(garde("Printemps"), *att, lambda: choisit(2), rien, fait("WEAR", 0), *att, lambda: ok("variante posée sur un autre", corps(2)["Titre"].data.body == "Grande table", corps(2)["Titre"].data.body), shot("ex_5_variante"), lambda: touche("Z", oskey=True), *att, *att, lambda: ok("Cmd+Z : l'exemplaire et le calque reviennent ensemble", corps(2)["Titre"].data.body == "Lampe" and dit(2, "Titre") == "Lampe", (corps(2)["Titre"].data.body, dit(2, "Titre"))), lambda: touche("Z", oskey=True, shift=True), *att, *att, lambda: ok("Cmd+Maj+Z", corps(2)["Titre"].data.body == "Grande table" and dit(2, "Titre") == "Grande table", (corps(2)["Titre"].data.body, dit(2, "Titre"))), lambda: ok("rien en suspens", not cl.owed(H())))
 pas(lambda: choisit(1), range_, *att, *att, anime, *att, shot("ex_6_groupes_cles"), menu("AK_MT_variantes"), *att, shot("ex_7_menu"), esc, rien, ouvre, *att, *att, shot("ex_8_original"))
 def au_champ():
     """La valeur tapée dans un vrai champ : Blender l'écrit, et pose la clé si le réglage est animé"""
