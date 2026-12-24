@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import liens, paint, pelure, reperes
+from . import brosse_texture, liens, paint, pelure, reperes
 from .reperes import T, in_comp
 
 FAR = 1_000_000                                        # rangement provisoire pendant un déplacement
@@ -77,8 +77,11 @@ def drop(o, frames):
 
 
 def touch(o):
+    first = brosse_texture.accorde(o)
     o.data.update_tag()
     o.update_tag()
+    if first and not bpy.app.background:
+        sync()
 
 
 def copy_key(o, a, b):
@@ -207,7 +210,7 @@ def sync():
     act, play = w.view_layer.objects.active, w.screen.is_animation_playing or _lu[0]
     from .outil_actif import current
     pen = act if act is not None and act.mode != "OBJECT" and not play else None
-    bare = lambda o: o == act and not (o.mode != "OBJECT" and current(c) == "BUCKET") and (s.ak_2d and not play and (s.ak_onion and not lined(s) or o.mode != "OBJECT"))
+    bare = lambda o: o == act and not (o.mode != "OBJECT" and current(c) == "BUCKET") and (s.ak_2d and not play and (s.ak_onion and not lined(s) or o.mode != "OBJECT" and not brosse_texture.montre(o)))        # une texture ne se voit que sur le calque fini
     for o in s.objects:
         if not drawn(o) or not o.modifiers.get(paint.MOD):
             continue
@@ -216,7 +219,7 @@ def sync():
             f(o, pen is None or pen not in (o, o.parent if "ak_couleur" in o else None))
         if s.ak_2d or o.mode == "OBJECT":
             paint.bake_view(o, not raw)
-        if not (o.modifiers[paint.MOD].node_group or o).name.startswith(paint.fx_geo.NAME.format(paint.GROUP)):
+        if paint.vieux(o):
             paint.fresh(o)
         d = o.data
         ghosts(s, o)

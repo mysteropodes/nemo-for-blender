@@ -92,7 +92,12 @@ l t_rendu_fil
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
-l t_expose
+p t_expose base
+p t_expose place
+p t_expose anime
+p t_expose niveaux
+p t_expose divers
+p t_expose gestes
 l t_bloc
 p t_comps_film base_film,temps,monde,taille
 p t_comps_film pareil
@@ -257,6 +262,7 @@ p t_sans_kit cles_simples,expression,trainee,texte_compteur
 p t_sans_kit cache_oeil,texte,flou_mouvement,texte_volume
 p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit compo_exposee
+p t_sans_kit brosses_textures
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
 p t_sans_kit effets,rang,texte_source
 p t_sans_kit texte_styles
@@ -456,10 +462,12 @@ l t_autre_projet
 f entrees_ecran
 l t_grains
 l t_brosses
+l t_brosses_textures
 l t_dessin_espace
 f dessin_espace_ecran
 f brosses_ecran
 f brosses_atelier_ecran
+f brosses_textures_ecran
 l t_plume_masque
 f plume_ecran
 f fx_vitrine_ecran

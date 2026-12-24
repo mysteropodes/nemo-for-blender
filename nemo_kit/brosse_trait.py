@@ -6,7 +6,8 @@ SORTES = ("LINE", "HAIRS", "DOTS", "FILL")
 # réglage : (valeur, mini, maxi), tout en pour cent sauf l'angle et les nombres
 REGLAGES = {"sorte": "LINE", "pression": (100, 0, 100), "reponse": (0, -100, 100), "voile": (0, 0, 100), "vitesse": (0, 0, 100), "debut": (0, 0, 100), "fin": (0, 0, 100),
             "plat": (0, 0, 95), "angle": (40, -90, 90), "taille_var": (0, 0, 100), "opacite_var": (0, 0, 100), "ecart": (0, 0, 100), "grain": (40, 5, 100),
-            "poils": (9, 2, 24), "seche": (30, 0, 100), "espace": (60, 10, 400), "disperse": (0, 0, 400), "teinte": (0, 0, 100), "valeur": (0, 0, 100)}
+            "poils": (9, 2, 24), "seche": (30, 0, 100), "espace": (60, 10, 400), "disperse": (0, 0, 400), "teinte": (0, 0, 100), "valeur": (0, 0, 100),
+            "image": "", "image_long": (100, 20, 1000), "image_force": (100, 0, 100), "image_tourne": (0, 0, 100), "image_etire": (0, 0, 1), "image_inverse": (0, 0, 1), "image_couleur": (0, 0, 1)}      # image : une texture du kit, ou @ et le nom d'une image à soi (brosse_texture.py)
 DE_BASE = {k: v if isinstance(v, str) else v[0] for k, v in REGLAGES.items()}
 MODELES = {  # nom : ce qui change par rapport à la base
     "Encre": {"debut": 18, "fin": 34, "vitesse": 35, "pression": 90},
@@ -28,9 +29,16 @@ MODELES = {  # nom : ce qui change par rapport à la base
     "Gouache": {"sorte": "HAIRS", "poils": 24, "seche": 8, "taille_var": 30, "opacite_var": 10, "ecart": 5, "grain": 45, "pression": 50, "debut": 2, "fin": 5, "valeur": 14},
     "Aérographe": {"sorte": "DOTS", "espace": 22, "disperse": 190, "taille_var": 90, "opacite_var": 45, "pression": 30, "voile": 60},
     "Confettis": {"sorte": "DOTS", "espace": 110, "disperse": 180, "taille_var": 55, "teinte": 70, "valeur": 35, "pression": 20},
-    "Cheveux": {"sorte": "HAIRS", "poils": 8, "seche": 0, "ecart": 45, "grain": 95, "taille_var": 40, "debut": 6, "fin": 62, "pression": 60}}
-FAMILLES = {"Encres": ("Encre", "Plume fine", "Calligraphie", "Feutre biseauté", "Marqueur usé", "Encre tremblée"), "Crayons": ("Crayon", "Mine grasse", "Fusain", "Craie"),
-            "Peinture": ("Pinceau rond", "Pinceau plat", "Pinceau sec", "Gouache", "Aplat"), "Matières": ("Pointillé", "Éclaboussures", "Aérographe", "Confettis", "Cheveux")}
+    "Cheveux": {"sorte": "HAIRS", "poils": 8, "seche": 0, "ecart": 45, "grain": 95, "taille_var": 40, "debut": 6, "fin": 62, "pression": 60},
+    "Crayon sur papier": {"image": "papier", "pression": 60, "voile": 55, "debut": 5, "fin": 9, "taille_var": 12, "grain": 12},
+    "Craie grasse": {"image": "craie", "pression": 35, "taille_var": 14, "ecart": 3, "grain": 14},
+    "Brosse à soies": {"image": "soies", "image_long": 160, "pression": 45, "debut": 3, "fin": 10, "grain": 60, "taille_var": 10},
+    "Éponge": {"sorte": "DOTS", "image": "eponge", "image_tourne": 100, "espace": 45, "disperse": 30, "taille_var": 25, "opacite_var": 25, "pression": 30},
+    "Chevrons": {"image": "chevrons", "pression": 0}, "Perles": {"image": "perles", "pression": 0}, "Couture": {"image": "couture", "pression": 0}, "Chaîne": {"image": "chaine", "pression": 0},
+    "Corde": {"image": "corde", "pression": 0}, "Zigzag": {"image": "zigzag", "pression": 0}, "Vague": {"image": "vague", "pression": 0}, "Hachures": {"image": "hachures", "pression": 0}}
+FAMILLES = {"Encres": ("Encre", "Plume fine", "Calligraphie", "Feutre biseauté", "Marqueur usé", "Encre tremblée"), "Crayons": ("Crayon", "Mine grasse", "Fusain", "Craie", "Crayon sur papier", "Craie grasse"),
+            "Peinture": ("Pinceau rond", "Pinceau plat", "Pinceau sec", "Brosse à soies", "Éponge", "Gouache", "Aplat"), "Matières": ("Pointillé", "Éclaboussures", "Aérographe", "Confettis", "Cheveux"),
+            "Motifs": ("Chevrons", "Perles", "Couture", "Chaîne", "Corde", "Zigzag", "Vague", "Hachures")}
 MAXI, POINTS = 1400, 700                                # points d'un trait, taches d'un trait
 
 
@@ -189,8 +197,14 @@ def exemple(w, h, aplat=False):
     return np.c_[w * (.1 + .8 * t), h * (.5 - .26 * np.sin(t * 2 * np.pi))], .55 + .45 * np.sin(t * np.pi)
 
 
-def apercu(b, w=192, h=72, graine=5):
-    """Un petit trait en S dans une image (h, w), 0 à 1"""
+def _lue(E, u, v, force):
+    """Ce que laisse passer la texture à ces endroits"""
+    h, w = E.shape
+    return 1 - force + force * E[(np.clip(v, 0, .999) * h).astype(int), (u % 1 * w).astype(int) % w]
+
+
+def apercu(b, w=192, h=72, graine=5, image=None):
+    """Un petit trait en S dans une image (h, w), 0 à 1. image : (encre de la texture, ligne du bas d'abord ; force ; [(points, épaisseurs)] → où elle se pose ; hauteur sur largeur), ou rien"""
     P, f = exemple(w, h)
     r = h * .11
     im, (y, x) = np.zeros((h, w), np.float32), np.mgrid[0:h, 0:w]
@@ -199,14 +213,25 @@ def apercu(b, w=192, h=72, graine=5):
         rr = 1 + .18 * np.sin(3 * a) + .1 * np.cos(2 * a)
         im[((x - w / 2) / (w * .3)) ** 2 + ((y - h / 2) / (h * .33)) ** 2 < np.interp(np.arctan2(y - h / 2, x - w / 2) % (2 * np.pi), a, rr) ** 2] = 1
         return im
-    for Q, R, A in habille(P, f, f * 0 + .3, r, 1, b, graine):
-        s = longueurs(Q)
+    L = habille(P, f, f * 0 + .3, r, 1, b, graine)
+    ou = image[2]([q[:2] for q in L]) if image else ()
+    for n, (Q, R, A) in enumerate(L):
+        s, g = longueurs(Q), normales(Q)
         m = max(1, int(s[-1] / .8))
         for u in np.linspace(0, len(Q) - 1, m) if len(Q) > 1 else (0,):
             c0, c1 = np.interp(u, range(len(Q)), Q[:, 0]), np.interp(u, range(len(Q)), Q[:, 1])
             q, o = np.interp(u, range(len(R)), R), np.interp(u, range(len(A)), A)
             x0, x1, y0, y1 = int(max(0, c0 - q - 2)), int(min(w, c0 + q + 3)), int(max(0, c1 - q - 2)), int(min(h, c1 + q + 3))
             if x1 > x0 and y1 > y0 and q > .05:
-                e = np.clip(q + .5 - np.hypot(x[y0:y1, x0:x1] - c0, y[y0:y1, x0:x1] - c1), 0, 1) * o
+                dx, dy = x[y0:y1, x0:x1] - c0, y[y0:y1, x0:x1] - c1
+                e = np.clip(q + .5 - np.hypot(dx, dy), 0, 1) * o
+                if image:
+                    k = int(u)
+                    (pas_, depart, angle), part = ou[n]
+                    a = angle if len(Q) < 2 else np.arctan2(g[k, 0], g[k, 1])       # la direction du trait, y vers le haut
+                    l, v = dx * np.cos(a) - dy * np.sin(a), -dx * np.sin(a) - dy * np.cos(a)
+                    if len(Q) > 1:                      # chaque rond ne peint que sa tranche : sinon les creux de la texture se bouchent
+                        e = e * ((np.abs(l) <= 1) | (l < 0) * (u == 0) | (l > 0) * (u == len(Q) - 1))
+                    e = e * _lue(image[0], (np.interp(u, range(len(s)), s) + depart + l) / pas_ if len(Q) > 1 else depart + .5 + l / q / 2 * (part * image[3] if part else 1), .5 + v / q / 2 * (part or 1), image[1])
                 im[y0:y1, x0:x1] = np.maximum(im[y0:y1, x0:x1], e)
     return im

@@ -6,13 +6,13 @@ import time
 import bpy
 import numpy as np
 from bpy.props import StringProperty
-from . import anim2d, brosse_trait as bt, brosses, brosses_encre as encre, peek, vitrine
+from . import anim2d, brosse_trait as bt, brosses, brosses_encre as encre, brosses_images, peek, vitrine
 from .gfx import Pen, arc, clip, text
 from .project import room
 from .style import ACCENT, DIM, FAINT, PANEL3, TEXT, rgb
 
 PAGES = (("TRAIT", "Type", "Une ligne, des poils, des points ou un aplat", "GREASEPENCIL"), ("BOUTS", "Bouts", "Comment le trait commence et finit", "SHARPCURVE"), ("PLUME", "Bec", "Une plume ronde ou plate, et son angle", "CON_ROTLIKE"),
-         ("GESTE", "Pression", "Ce que font le stylet et la vitesse de la main", "STYLUS_PRESSURE"), ("MATIERE", "Texture", "Les irrégularités du trait", "RNDCURVE"), ("COULEUR", "Couleur", "La couleur, et ses variations d'un trait à l'autre", "COLOR"))
+         ("GESTE", "Pression", "Ce que font le stylet et la vitesse de la main", "STYLUS_PRESSURE"), ("MATIERE", "Texture", "Une image sur le trait, et ses irrégularités", "RNDCURVE"), ("COULEUR", "Couleur", "La couleur, et ses variations d'un trait à l'autre", "COLOR"))
 KEYS = {"BOUTS": ("debut", "fin"), "PLUME": ("plat", "angle"), "GESTE": ("pression", "reponse", "voile", "vitesse"), "MATIERE": ("taille_var", "opacite_var", "ecart", "grain"), "COULEUR": ("teinte", "valeur")}
 MORE = {"HAIRS": ("poils", "seche"), "DOTS": ("espace", "disperse")}
 PAD, GRAPH, LAST = 132, 96, 14                          # hauteur de la feuille et du dessin à poignées, en points ; essais gardés sur la feuille
@@ -78,6 +78,8 @@ class Atelier(vitrine.Vitrine):
         if page() == "COULEUR" and brush:
             c.prop(brush, "color", text="")
             c.separator()
+        if page() == "MATIERE":
+            brosses_images.reglages(c, b)
         for n in MORE.get(b.sorte, ()) if page() == "TRAIT" else KEYS.get(page(), ()):
             c.prop(b, n, slider=n != "poils")
 
@@ -126,9 +128,9 @@ class Atelier(vitrine.Vitrine):
             if not ici["traits"] and ici["cours"] is None:
                 encre.draw(encre.sample(v, x1 - x0, y1 - y0, r * u, color), x0, y0)
             for n, t in enumerate(ici["traits"]):
-                encre.draw(encre.batch(("T", id(t), tuple(v.values()), round(r, 2), u, color), lambda t=t: worked(t, v, r, u), color), x0, y1)
+                encre.draw(encre.batch(("T", id(t), tuple(v.values()), round(r, 2), u, color), lambda t=t: worked(t, v, r, u), color, v, t[3]), x0, y1)
             if ici["cours"]:
-                encre.draw(encre.batch(None, lambda: worked(ici["cours"], v, r, u), color), x0, y1)
+                encre.draw(encre.batch(None, lambda: worked(ici["cours"], v, r, u), color, v, ici["cours"][3]), x0, y1)
         dim = (*((0, 0, 0) if paper[0] > .5 else (1, 1, 1)), .45)
         if ici["traits"]:
             a, b = x1 - 12 * u, y1 - 12 * u

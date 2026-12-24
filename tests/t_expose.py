@@ -143,4 +143,4 @@ def gestes():
     fx.add(C, O["Titre"], "stroke") if False else None
     va(B); T.pick(C, [O["Fond"]]); i = fx.add(C, O["Fond"], "blur"); tri(); P = fx.paths(O["Fond"]); X.expose(layer="Fond", path=P[0]); e = B.ak_expose[-1]; va(A); tri(); n = ex.key(e); ok("réglage d'effet exposé", e.genre == "NUM" and n in k, (e.nom, e.genre, e.unite)); eh.give(k, e, 33.0); tri(); ok("un effet par exemplaire", num(membres(k)["Fond"], P[0]) != num(membres(q)["Fond"], P[0]) and num(O["Fond"], P[0]) == num(membres(q)["Fond"], P[0]), [num(z, P[0]) for z in (membres(k)["Fond"], membres(q)["Fond"], O["Fond"])]); ok("stable", not cl.settle(A) and not cl.owed(A))
 AK_Q = os.environ.get("AK_Q") or os.environ.get("PARTIE")
-for f in ([globals()[q] for q in AK_Q.split(",")] if AK_Q else (base, place, anime, niveaux, divers, gestes)): essai(f)
+for f in ([globals()[q] for q in AK_Q.split(",")] if AK_Q else (base, place, anime, niveaux, divers, gestes)): essai(f)      # une partie par Blender (liste.txt) : « divers » rouvre un fichier

@@ -302,3 +302,6 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `rive_vignettes.py` | The artboards of a `.riv` as thumbnails, on import and from the panel. |
 | `rive_calque.py`, `rive_volet.py` | The Rive layer and its panel: every input and ViewModel value is a control with keyframes, one line each, in groups. |
 | `rive_moteur.py`, `rive_atelier.py` | Calls the player library (`moteur_rive/`, C++, built by the `systemes.yml` workflow for Mac, Linux and Windows) and computes the images in the background. `tests/lecteur_seul.py` tries it without Blender. |
+| `brosse_motifs.py` | The kit's own brush textures, computed: papers, chalk, bristles, chevrons, rope, chain… |
+| `brosse_texture.py` | An image on the strokes of a drawing, repeated, stretched or stamped. The image is packed in the project and a second node group shows it; a drawing without texture keeps the display it had. |
+| `brosses_images.py` | The “Texture” page of the brush workshop. |

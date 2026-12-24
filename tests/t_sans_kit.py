@@ -132,6 +132,15 @@ def compo_exposee():      # réglages exposés : un texte, une couleur et une pl
     k = cl.place(C, B, frame=1); q = cl.place(C, B, frame=9); q.location.x = .6; cl.settle(A); q["ak_rg1"] = "Autre"; k["ak_rg4"] = 40.0
     for f, c, y in ((1, (1, 0, 0, 1), 20.0), (30, (0, .3, 1, 1), 120.0)): q["ak_rg2"] = c; q["ak_rg3"] = y; q.keyframe_insert('["ak_rg2"]', frame=f); q.keyframe_insert('["ak_rg3"]', frame=f)
     cl.settle(A); print("HABITS", [len(eh.worn(m)["e"]) for m in cl.every(cl.scan(A, q)) if eh.worn(m)])
+@essai
+def brosses_textures():   # une matière, un motif et des tampons : l'image est dans le projet, les nœuds sont ceux de Blender
+    import types, numpy as np
+    from bl_ext.user_default.nemo_kit import anim2d, bucket, paint, brosses as br, brosse_trait as bt, traits_pose as tp
+    o = paint.new_layer(C); C.view_layer.update(); go, home = tp.plane(o, sc); sc.frame_set(1); br.pick("Encre")
+    for i, k in enumerate(({"image": "craie"}, {"image": "chevrons"}, {"image": "eponge", "sorte": "DOTS", "image_tourne": 80})):
+        d = bucket.shown(o.data.layers[0], 1); g = types.SimpleNamespace(P=list(np.c_[np.linspace(30, 290, 60), 40 + 50 * i + 8 * np.sin(np.linspace(0, 6, 60))]), F=[1.0] * 60, H=list(np.arange(60) * .01), r=14 / tp.PX, wide=tp.PX, home=home, kind="BRUSH", closed=False)
+        t = br.start(types.SimpleNamespace(color=(1, .5, .1), strength=.9)); t.b = {**bt.DE_BASE, **k}; t.write(d, len(d.strokes), g, True)
+    anim2d.touch(o); br.pick(br.PLAIN); print("ENCRE", o.modifiers[paint.MOD].node_group.name)
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k
