@@ -65,9 +65,8 @@ b.ak_r = 10; bpy.context.view_layer.update(); E(b, R_, "value + time * 45"); sc.
 p = OUT + "/expr.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p); sc = bpy.context.scene; b = bpy.data.objects["B"]; ok("relu", abs(lu(b, "ak_r", 26) - 75) < .2, lu(b, "ak_r", 26))
 T = units.T(); T.pick(bpy.context, [b]); ops.duplicate(); x = bpy.context.object; bpy.context.view_layer.update(); exprs.settle(); ok("dupliqué", x != b and exprs.on(x, R_) and abs(lu(x, "ak_r", 26) - 75) < .2, (x.name, lu(x, "ak_r", 26)))
 L_ = 4 if float(os.environ.get("LENT") or 1) > 1 else 1; 
-def dix(): t, c = time.perf_counter(), time.thread_time(); [exprs.settle() for _ in range(10)]; return (time.perf_counter() - t) / 10, (time.thread_time() - c) / 10
-D_ = [dix() for _ in range(8)]; print("DIAG coût, huit fois dix passages, en ms : à la montre", [round(v * 1000, 1) for v, _c in D_], "| temps de calcul", [round(c * 1000, 1) for _v, c in D_], flush=True); D_ = [v for v, _c in D_]
-ok("coût sans changement", min(D_) < .003 * L_, "%.2f ms" % (min(D_) * 1000)); t = time.time(); expr_commandes.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
+t, c = time.perf_counter(), time.thread_time(); [exprs.settle() for _ in range(80)]; t, c = (time.perf_counter() - t) / 80, (time.thread_time() - c) / 80      # son temps de calcul : à la montre, un rendu voisin sur la même machine le triplait
+print("DIAG coût sans changement :", round(t * 1000, 1), "ms à la montre,", round(c * 1000, 1), "ms de calcul", flush=True); ok("coût sans changement", c < .003 * L_, "%.2f ms" % (c * 1000)); t = time.time(); expr_commandes.put(x, P, 'wiggle(2,30) + thisComp.layer("A").position'); ok("coût d'un calcul", time.time() - t < .08 * L_, "%.1f ms" % ((time.time() - t) * 1000))
 E(x, P, "[time * 480, 540]"); 
 import commun; commun.sc = sc
 for o in list(sc.objects):

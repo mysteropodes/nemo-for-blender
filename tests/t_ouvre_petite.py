@@ -8,7 +8,7 @@ if "--second" not in sys.argv:
         print("\n".join(l for l in (x.stdout + x.stderr).splitlines() if "DIAG" in l or "Error" in l or "Trace" in l), flush=True)
     def tout():
         base = os.environ["AK_OUT"] + "/chez"; shutil.copytree(os.environ["BLENDER_USER_RESOURCES"], base, ignore=shutil.ignore_patterns("disposition.json*", "*.pyc*")); lance_(-1, False, base)
-        for d in (0, .1, .2, .4, .7, 1, 1.5, 2, 3, 6):
+        for d in (0, .1, .2, .3, .4, .5, .6, .7, .85, 1, 1.25, 1.5, 2, 3, 6):
             c = os.environ["AK_OUT"] + "/essai"; shutil.rmtree(c, ignore_errors=True); shutil.copytree(base, c); lance_(d, True, c)
         shutil.rmtree(base, ignore_errors=True); shutil.rmtree(c, ignore_errors=True)
     deroule([esc, tout])
@@ -28,5 +28,5 @@ else:
         if not R["L"] or R["L"][-1][1:] != v: R["L"].append((round(t, 2), *v))
         if d >= 0 and t >= d and not R["fait"]: R["fait"] = True; agrandit()
         if t < max(d, 0) + 9: return .05
-        f = docking._path(); print("DIAG agrandie après", d, "s :", R["L"][-1][1:3], "| voulu", voulu(), "| fichier", os.path.isfile(f), "| suite", R["L"][:9], flush=True); os._exit(0)
+        f = docking._path(); docking.keep() if d < 0 else None; print("DIAG agrandie après", d, "s :", R["L"][-1][1:3], "| voulu", voulu(), "| fichier", os.path.isfile(f), "| suite", [(q[0], q[1], *q[2].values(), "voulu", q[3], q[4]) for q in R["L"]][:12], flush=True); os._exit(0)
     bpy.app.timers.register(pas, first_interval=0)
