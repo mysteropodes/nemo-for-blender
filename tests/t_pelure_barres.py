@@ -1,7 +1,7 @@
 """Les barres de la pelure : ce qu'elles règlent, sans écran. Le dégradé d'origine ne change pas tant qu'on n'y touche pas"""
 import os, sys, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
-from bl_ext.user_default.nemo_kit import anim2d, pelure, pelure_pleine as pleine, pelure_volet as volet
+from bl_ext.user_default.nemo_kit import anim2d, paint, pelure, pelure_pleine as pleine, pelure_volet as volet
 A, S = bpy.ops.nemo_kit, lambda: bpy.context.scene
 A8 = pelure.fade(.5)
 proche = lambda a, b: len(a) == len(b) and all(abs(x - y) < 1e-4 for x, y in zip(a, b))
@@ -45,8 +45,8 @@ def reglages():
 def dessins():
     compo()
     s = S()
-    A.mode2d(on=True)
-    o = next(o for o in s.objects if o.type == "GREASEPENCIL")
+    s.ak_2d = True
+    o = paint.new_layer(bpy.context, "Dessin")
     g, m = o.data.layers[0], o.data
     for f in [q.frame_number for q in g.frames]:
         g.frames.remove(f)
@@ -69,7 +69,7 @@ def dessins():
     with bpy.data.libraries.load(p) as (a, b):
         b.grease_pencils = [m.name]
     q = b.grease_pencils[0]
-    ok("le projet garde une pelure simple pour un Blender sans le kit", q.layers[0].use_onion_skinning and (q.ghost_before_range, q.ghost_after_range) == (s.ak_onion_in, s.ak_onion_out), (q.ghost_before_range, q.ghost_after_range))
+    ok("le projet garde une pelure simple pour un Blender sans le kit", (q.ghost_before_range, q.ghost_after_range) == (s.ak_onion_in, s.ak_onion_out), (q.ghost_before_range, q.ghost_after_range))
     ok("aucun dessin n'a été ajouté", n == [q.frame_number for q in g.frames] == [0, 6, 12], n)
 
 

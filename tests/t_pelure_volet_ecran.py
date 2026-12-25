@@ -51,10 +51,16 @@ def cible():
 def dessous_dessus():
     c, seul = pix("tire", PLACE[12], 1), pix("rien", PLACE[12], 1); ok("le dessin du moment n'est pas teinté", abs(c - seul).max() < .02, (c, seul))
     a, b = pix("tire", PLACE[0], 0), pix("tire", PLACE[0], 1); ok("deux traits qui se croisent ne foncent pas", abs(a - b).max() < .03, (a, b))
+def sauve():
+    """Un Blender sans le kit n'a qu'une opacité : il montre sa propre pelure, avec le même nombre de dessins"""
+    d = D().data; bpy.ops.wm.save_as_mainfile(filepath=OUT + "/barres.blend", copy=True)
+    with bpy.data.libraries.load(OUT + "/barres.blend") as (a, b): b.grease_pencils = [d.name]
+    q = b.grease_pencils[0]; v = q.layers[0].use_onion_skinning, q.ghost_before_range, q.ghost_after_range; bpy.data.grease_pencils.remove(q)
+    ok("le fichier garde une pelure pour un Blender sans le kit", v == (True, S().ak_onion_in, S().ak_onion_out), (v, S().ak_onion_in, S().ak_onion_out))
 LL = [esc, op("mode2d", on=True), rien, rien, op("frames", do="LAYER"), rien, rien, poser, rien, regle(ak_onion=False), *vu("rien"), regle(ak_onion=True), op("pelure_do", do="OPEN"), rien, rien, quand(lambda: any(volet.barres.zones.values()), 2, 60),
  shot("auto"), lambda: ok("au départ, le dégradé régulier", not S().ak_onion_hand and V("IN", 0) == .5 and V("IN", 1) == .25 and V("IN", 2) == 0),
  *tire(("IN1", .3), ("IN1", .9)), lambda: ok("tirer une barre règle ce dessin", S().ak_onion_hand and env(V("IN", 1), .9) and env(V("IN", 0), .5) and env(V("OUT", 0), .5), volet.bars(S(), "IN")),
- *tire(("OUT0", .5), ("OUT0", .15)), lambda: ok("et l'autre côté à part", env(V("OUT", 0), .15) and env(V("IN", 1), .9), volet.bars(S(), "OUT")), *vu("tire"), cible, dessous_dessus,
+ *tire(("OUT0", .5), ("OUT0", .15)), lambda: ok("et l'autre côté à part", env(V("OUT", 0), .15) and env(V("IN", 1), .9), volet.bars(S(), "OUT")), *vu("tire"), cible, dessous_dessus, sauve,
  lambda: bpy.ops.ed.undo(), rien, rien, lambda: ok("Cmd+Z rend la barre d'avant", env(V("OUT", 0), .5) and env(V("IN", 1), .9), (V("OUT", 0), V("IN", 1))),
  *tire(("OUT0", .8), ("OUT1", .6), ("OUT2", .4), ("OUT3", .2)), lambda: ok("passer sur les barres les règle à la suite", all(env(V("OUT", i), v) for i, v in enumerate((.8, .6, .4, .2))) and S().ak_onion_out == 4, volet.bars(S(), "OUT")),
  *tire(("IN0", .7), ("IN0", .4), alt=True), lambda: ok("Alt : les deux côtés pareils", env(V("IN", 0), .4) and env(V("OUT", 0), .4), (V("IN", 0), V("OUT", 0))),
