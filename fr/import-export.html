@@ -43,11 +43,21 @@
 </ul>
 <!-- play-a-riv-file-DEBUT -->
 <h2 id="play-a-riv-file">Lire un fichier .riv <a class="anchor" href="#play-a-riv-file" aria-label="Lien vers cette section">#</a></h2>
-<p>Importe un <code>.riv</code> comme une image : il devient un calque, joué par le moteur de Rive. Pour l'instant, seulement sur un Mac à puce Apple.</p>
+<p>Importe un <code>.riv</code> comme une image : il devient un calque, joué par le moteur de Rive, sur Mac, Windows et Linux. Ses options sont en haut du volet <b class="ui">Effets</b> :</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Ligne</th><th scope="col">Ce qu'elle choisit</th></tr></thead><tbody>
+<tr><td><b class="ui">Artboard</b></td><td>Celui que joue le calque. La petite image ouvre la grille du fichier</td></tr>
+<tr><td><b class="ui">Joue</b></td><td>Une animation, une state machine, ou ce que le fichier joue de lui-même</td></tr>
+<tr><td><b class="ui">Boucle</b></td><td>Une fois, en boucle, en aller-retour, ou comme le fichier</td></tr>
+<tr><td><b class="ui">Instance</b></td><td>Le jeu de valeurs du ViewModel, s'il y en a plusieurs</td></tr>
+<tr><td><b class="ui">Taille</b></td><td>Celle de l'artboard, ou celle de la compo. Dans ce cas, <b class="ui">Cadrage</b> et <b class="ui">Alignement</b> disent comment il s'y place</td></tr>
+<tr><td><b class="ui">Fond</b></td><td>Avec ou sans le fond de l'artboard</td></tr>
+<tr><td><b class="ui">Souris</b></td><td>Deux contrôles de plus, sa place et son clic, à animer avec des clés</td></tr>
+</tbody></table></div>
 <ul>
-<li>Choisis l'artboard et ce qu'il joue, animation ou state machine, dans le volet <b class="ui">Effets</b>.</li>
-<li>Les réglages du fichier deviennent des propriétés du calque, à animer avec des clés. Un calque en porte 12 au plus.</li>
+<li>Les réglages du fichier deviennent des propriétés du calque, avec des clés. Un calque en porte 12 au plus.</li>
 <li>Position, effets et modes de fusion marchent comme sur les autres calques.</li>
+<li>Le bouton de remplacement change le fichier et garde la place, les clés et les effets.</li>
 </ul>
 <!-- play-a-riv-file-FIN -->
 <!-- vectorize-an-image-DEBUT -->

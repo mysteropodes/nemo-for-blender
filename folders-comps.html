@@ -42,6 +42,11 @@
 <li>Click the colored dot to the left of its name to change its color, as for a layer.</li>
 <li>Unfolded, a folder shows its layers first. To see its position, scale and the rest: right-click, <b class="ui">Show Its Transform</b>, or <kbd>Cmd</kbd> and click the triangle.</li>
 </ul>
+<!-- a-folder-in-3d-DEBUT -->
+<h3 id="a-folder-in-3d">A folder in 3D <a class="anchor" href="#a-folder-in-3d" aria-label="Link to this section">#</a></h3>
+<p>Select layers, then <b class="ui">Layer <span aria-hidden="true">›</span> 3D Group</b>: they turn in X, Y and Z and move away as one block. For a folder you already have, click its cube in the timeline.</p>
+<p>A shape drawn with the pen while the folder is selected becomes its mask: it cuts everything inside.</p>
+<!-- a-folder-in-3d-FIN -->
 <h2 id="a-comp-inside-a-comp">A comp inside a comp <a class="anchor" href="#a-comp-inside-a-comp" aria-label="Link to this section">#</a></h2>
 <figure><a class="shot" href="img/comps.png"><img src="img/comps.png" width="1800" height="1020" alt="The Badge comp placed three times in Film; one is unfolded in the timeline" loading="lazy"></a><figcaption>“Badge” placed three times, at three moments. One of the three is unfolded.</figcaption></figure>
 <ol>
@@ -50,7 +55,7 @@
 <li>Unfold it with its triangle to adjust its layers in place, or double-click to open it.</li>
 <li>To go back: <b class="ui">Composition <span aria-hidden="true">›</span> Back to the parent comp</b>.</li>
 </ol>
-<p>A change made inside a placed comp changes the original, and so every copy. One <kbd>Cmd</kbd>+<kbd>Z</kbd> undoes it.</p>
+<p>A change made inside a placed comp changes the original, and so every copy, unless the setting is <a href="#exposed-settings">exposed</a>. One <kbd>Cmd</kbd>+<kbd>Z</kbd> undoes it.</p>
 <p>When unfolded, its bars and keyframes show at the moment you see them in your comp. If you changed its speed or remapped its time, they keep their own time: a second playhead, in orange, shows it.</p>
 <h3 id="as-one-image">As one image <a class="anchor" href="#as-one-image" aria-label="Link to this section">#</a></h3>
 <p>The <b class="ui">As One Image</b> box, in <b class="ui">Properties</b>, first puts all the content together, then applies opacity, blur and mode to the whole picture. At 50%, overlapping layers no longer show through each other.</p>
@@ -71,6 +76,34 @@
 <li><b class="ui">Layer <span aria-hidden="true">›</span> Pre-compose into a separate comp…</b> makes a real comp you can reuse.</li>
 <li><b class="ui">Convert to comp</b> and <b class="ui">Convert to folder</b> switch between the two.</li>
 </ul>
+<!-- exposed-settings-DEBUT -->
+<h2 id="exposed-settings">A setting of its own for each copy <a class="anchor" href="#exposed-settings" aria-label="Link to this section">#</a></h2>
+<p>A comp often works as a template: a title, a label, a product card. <b class="ui">Expose</b> a setting, and each placed copy gets its own. Everything else keeps following the original.</p>
+<ol>
+<li>Open the comp and right-click a setting: <b class="ui">Expose this setting</b>. Faster: in <b class="ui">Exposed settings</b>, click <kbd>+</kbd> next to a suggested one. The kit lists the texts, the shared colors and the images there.</li>
+<li>Go back to the comp where it is placed and select a copy. Its settings are in <b class="ui">Properties</b>. You can also type a text right in the view.</li>
+<li>The stopwatch on the line animates that copy only.</li>
+</ol>
+<ul>
+<li>The round arrow at the end of the line goes back to the original value.</li>
+<li><b class="ui">Send to the original</b> does the opposite: the value of this copy becomes the one of the template.</li>
+<li><b class="ui">Name, group, limits…</b> tidies the settings when there are many.</li>
+</ul>
+<!-- exposed-settings-FIN -->
+<!-- variants-DEBUT -->
+<h3 id="variants">Variants <a class="anchor" href="#variants" aria-label="Link to this section">#</a></h3>
+<p>A language, a color, a client: set up one copy, then <b class="ui">Keep as variant…</b>. Click its name to apply it to any other copy, and click again to remove it.</p>
+<p>A variant only keeps what it changes. “English” only touches the texts and “Blue” only the color, so you can use both.</p>
+<!-- variants-FIN -->
+<!-- exposed-limits-DEBUT -->
+<h3 id="exposed-limits">What can't be exposed <a class="anchor" href="#exposed-limits" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>A setting driven by an expression: expose what it reads instead.</li>
+<li>A position that follows a curved path.</li>
+<li>A path, a mask or a drawing.</li>
+<li>A video or an image sequence to swap.</li>
+</ul>
+<!-- exposed-limits-FIN -->
 <h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Without the <b class="ui">As One Image</b> box, opacity and effects apply layer by layer: overlapping layers show through each other.</li>
@@ -82,7 +115,7 @@
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="mattes-blending.html"><small>Previous</small>Masks, mattes, blending</a><a rel="next" href="effects.html"><small>Next</small>Effects</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-one">Which one?</a></li><li><a href="#folders">Folders</a></li><li><a href="#a-comp-inside-a-comp">A comp inside a comp</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-one">Which one?</a></li><li><a href="#folders">Folders</a></li><li><a href="#a-comp-inside-a-comp">A comp inside a comp</a></li><li><a href="#exposed-settings">A setting of its own for each copy</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
 <footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>

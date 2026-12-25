@@ -42,6 +42,11 @@
 <li>Clique sur la pastille de couleur à gauche de son nom pour changer sa couleur, comme pour un calque.</li>
 <li>Déplié, un dossier montre d'abord ses calques. Pour voir sa position, son échelle et le reste : clic droit, <b class="ui">Montrer sa géométrie</b>, ou <kbd>Cmd</kbd> et clic sur le triangle.</li>
 </ul>
+<!-- a-folder-in-3d-DEBUT -->
+<h3 id="a-folder-in-3d">Un dossier en 3D <a class="anchor" href="#a-folder-in-3d" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis des calques, puis <b class="ui">Calque <span aria-hidden="true">›</span> Groupe 3D</b> : ils tournent en X, Y et Z et s'éloignent d'un bloc. Pour un dossier qui existe déjà, clique sur son cube dans la timeline.</p>
+<p>Une forme dessinée à la plume quand le dossier est choisi devient son masque : elle coupe tout ce qu'il contient.</p>
+<!-- a-folder-in-3d-FIN -->
 <h2 id="a-comp-inside-a-comp">Une compo dans une autre <a class="anchor" href="#a-comp-inside-a-comp" aria-label="Lien vers cette section">#</a></h2>
 <figure><a class="shot" href="../img/comps.png"><img src="../img/comps.png" width="1800" height="1020" alt="La compo Badge posée trois fois dans Film ; l&#x27;une est dépliée dans la timeline" loading="lazy"></a><figcaption>« Badge » posée trois fois, à trois moments. Une des trois est dépliée.</figcaption></figure>
 <ol>
@@ -50,7 +55,7 @@
 <li>Déplie-la avec son triangle pour régler ses calques sur place, ou double-clique pour l'ouvrir.</li>
 <li>Pour revenir : <b class="ui">Composition <span aria-hidden="true">›</span> Revenir à la compo parente</b>.</li>
 </ol>
-<p>Un réglage fait dans une compo posée change l'originale, donc toutes ses copies. Un seul <kbd>Cmd</kbd>+<kbd>Z</kbd> l'annule.</p>
+<p>Un réglage fait dans une compo posée change l'originale, donc toutes ses copies, sauf s'il est <a href="#exposed-settings">exposé</a>. Un seul <kbd>Cmd</kbd>+<kbd>Z</kbd> l'annule.</p>
 <p>Dépliée, ses barres et ses clés s'affichent au moment où on les voit dans ta compo. Si tu as changé sa vitesse ou remappé son temps, elles gardent leur propre temps : une seconde tête de lecture, orange, le montre.</p>
 <h3 id="as-one-image">D'un bloc <a class="anchor" href="#as-one-image" aria-label="Lien vers cette section">#</a></h3>
 <p>La case <b class="ui">D&#x27;un bloc</b>, dans <b class="ui">Propriétés</b>, assemble d'abord tout le contenu, puis applique l'opacité, le flou et le mode à l'image entière. À 50 %, on ne voit plus les calques se chevaucher.</p>
@@ -71,6 +76,34 @@
 <li><b class="ui">Calque <span aria-hidden="true">›</span> Précomposer dans une compo à part…</b> en fait une vraie compo, réutilisable.</li>
 <li><b class="ui">Convertir en compo</b> et <b class="ui">Convertir en dossier</b> passent de l'un à l'autre.</li>
 </ul>
+<!-- exposed-settings-DEBUT -->
+<h2 id="exposed-settings">Un réglage propre à chaque copie <a class="anchor" href="#exposed-settings" aria-label="Lien vers cette section">#</a></h2>
+<p>Une compo sert souvent de modèle : un titre, une étiquette, une fiche. <b class="ui">Expose</b> un réglage, et chaque copie posée a le sien. Tout le reste continue de suivre l'original.</p>
+<ol>
+<li>Ouvre la compo, clic droit sur un réglage : <b class="ui">Exposer ce réglage</b>. Plus rapide : dans <b class="ui">Réglages exposés</b>, un clic sur <kbd>+</kbd> à côté d'un réglage proposé. Le kit y met les textes, les couleurs partagées et les images.</li>
+<li>Reviens dans la compo où elle est posée et choisis une copie. Ses réglages sont dans <b class="ui">Propriétés</b>. Un texte se tape aussi directement dans la vue.</li>
+<li>Le chronomètre de la ligne anime le réglage de cette copie seulement.</li>
+</ol>
+<ul>
+<li>La flèche ronde au bout de la ligne revient à la valeur de l'original.</li>
+<li><b class="ui">Envoyer vers l'original</b> fait l'inverse : la valeur de cette copie devient celle du modèle.</li>
+<li><b class="ui">Nom, groupe, limites…</b> range les réglages quand il y en a beaucoup.</li>
+</ul>
+<!-- exposed-settings-FIN -->
+<!-- variants-DEBUT -->
+<h3 id="variants">Les variantes <a class="anchor" href="#variants" aria-label="Lien vers cette section">#</a></h3>
+<p>Une langue, une couleur, un client : règle une copie, puis <b class="ui">Garder comme variante…</b>. Un clic sur son nom la remet sur n'importe quelle autre copie, un second clic la retire.</p>
+<p>Une variante ne retient que ce qu'elle change. « Anglais » ne touche que les textes et « Bleu » que la couleur : les deux s'ajoutent.</p>
+<!-- variants-FIN -->
+<!-- exposed-limits-DEBUT -->
+<h3 id="exposed-limits">Ce qui ne s'expose pas <a class="anchor" href="#exposed-limits" aria-label="Lien vers cette section">#</a></h3>
+<ul>
+<li>Un réglage commandé par une expression : expose plutôt ce qu'elle lit.</li>
+<li>Une position qui suit une trajectoire courbe.</li>
+<li>Un tracé, un masque ou un dessin.</li>
+<li>Une vidéo ou une suite d'images à remplacer.</li>
+</ul>
+<!-- exposed-limits-FIN -->
 <h2 id="limits">Limites <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Sans la case <b class="ui">D&#x27;un bloc</b>, l'opacité et les effets s'appliquent calque par calque : les calques qui se chevauchent se voient l'un sous l'autre.</li>
@@ -82,7 +115,7 @@
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="mattes-blending.html"><small>Précédent</small>Masques, caches, fusion</a><a rel="next" href="effects.html"><small>Suivant</small>Effets</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#which-one">Lequel choisir ?</a></li><li><a href="#folders">Dossiers</a></li><li><a href="#a-comp-inside-a-comp">Une compo dans une autre</a></li><li><a href="#limits">Limites</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#which-one">Lequel choisir ?</a></li><li><a href="#folders">Dossiers</a></li><li><a href="#a-comp-inside-a-comp">Une compo dans une autre</a></li><li><a href="#exposed-settings">Un réglage propre à chaque copie</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
 <footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>

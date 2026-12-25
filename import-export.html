@@ -43,11 +43,21 @@
 </ul>
 <!-- play-a-riv-file-DEBUT -->
 <h2 id="play-a-riv-file">Play a .riv file <a class="anchor" href="#play-a-riv-file" aria-label="Link to this section">#</a></h2>
-<p>Import a <code>.riv</code> file like an image: it becomes a layer, played by Rive's own engine. For now, only on a Mac with Apple silicon.</p>
+<p>Import a <code>.riv</code> file like an image: it becomes a layer, played by Rive's own engine, on Mac, Windows and Linux. Its options are at the top of the <b class="ui">Effects</b> panel:</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Line</th><th scope="col">What it chooses</th></tr></thead><tbody>
+<tr><td><b class="ui">Artboard</b></td><td>The one this layer plays. The small picture opens the grid of the file</td></tr>
+<tr><td><b class="ui">Plays</b></td><td>An animation, a state machine, or what the file plays by itself</td></tr>
+<tr><td><b class="ui">Loop</b></td><td>Once, in a loop, back and forth, or as in the file</td></tr>
+<tr><td><b class="ui">Instance</b></td><td>The set of ViewModel values, when there are several</td></tr>
+<tr><td><b class="ui">Size</b></td><td>The artboard's, or the comp's. In that case, <b class="ui">Framing</b> and <b class="ui">Alignment</b> say how it sits there</td></tr>
+<tr><td><b class="ui">Background</b></td><td>With or without the artboard background</td></tr>
+<tr><td><b class="ui">Mouse</b></td><td>Two more controls, its position and its click, to animate with keyframes</td></tr>
+</tbody></table></div>
 <ul>
-<li>Pick the artboard and what it plays, an animation or a state machine, in the <b class="ui">Effects</b> panel.</li>
 <li>The file's inputs become layer properties you can keyframe. A layer holds 12 at most.</li>
 <li>Position, effects and blend modes work as on any other layer.</li>
+<li>The replace button swaps the file and keeps the position, the keyframes and the effects.</li>
 </ul>
 <!-- play-a-riv-file-FIN -->
 <!-- vectorize-an-image-DEBUT -->
