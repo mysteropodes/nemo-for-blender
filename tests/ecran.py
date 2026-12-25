@@ -1,5 +1,5 @@
 """Outils communs aux tests avec fenêtre : clics et touches simulés, repérage des lignes de la timeline."""
-import bpy, os, sys, traceback, math
+import bpy, os, sys, time, traceback, math
 W = lambda: bpy.context.window_manager.windows[0]
 S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
