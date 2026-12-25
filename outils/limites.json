@@ -333,7 +333,9 @@
    "boite_pose",
    "boite_anim",
    "net_nid",
-   "groupes_3d"
+   "groupes_3d",
+   "precomp_attributs",
+   "precomp_choix"
   ],
   "interface": [
    "actions",

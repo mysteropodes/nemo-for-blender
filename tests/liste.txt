@@ -510,3 +510,10 @@ f boite_ecran
 p t_sans_kit boite
 f groupes_3d
 f volets_pleins
+p t_precomp_choix image,video,forme,texte,trois_d,produit
+p t_precomp_choix liens,durees,avant,gestes,refus,tenue
+p t_precomp_choix effets1
+p t_precomp_choix effets2
+p t_precomp_choix piles
+p t_sans_kit compo_attributs
+f precomp_choix_ecran

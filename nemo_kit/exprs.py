@@ -8,7 +8,7 @@ import random
 import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import ancre, expr_notes, js, parents_lus, parents_matrices, valeurs
+from . import ancre, comp_lu, expr_notes, js, parents_lus, parents_matrices, valeurs
 from .comp import PX, pixels
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
 from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
@@ -235,7 +235,7 @@ def _host(op, *a):
         L = _order()
         if isinstance(n, (int, float)):
             return L[int(n) - 1].name if 1 <= n <= len(L) else None
-        o = s.objects.get(str(n))
+        o = s.objects.get(str(n)) or comp_lu.within(s, name, str(n))
         return o.name if o else None
     if op == "comp":
         _note("C", *a)

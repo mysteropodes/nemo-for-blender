@@ -182,8 +182,8 @@ def bulge(net, geo, I, how=deform):
 def pin(net, geo, I, how=deform):
     """Quatre coins : la perspective vraie qui envoie le cadre du calque sur ses quatre coins déplacés"""
     if getattr(how, "frame", None):                     # sur un dossier, les coins sont ceux de la compo
-        w, h = how.frame
-        lo, hi = (-w / 2, -h / 2, 0.0), (w / 2, h / 2, 0.0)
+        w, h, x, y = how.frame
+        lo, hi = (x - w / 2, y - h / 2, 0.0), (x + w / 2, y + h / 2, 0.0)
     else:
         b = net("GeometryNodeBoundBox", {0: net("GeometryNodeRealizeInstances", {0: geo}).outputs[0]}).outputs
         lo, hi = b["Min"], b["Max"]

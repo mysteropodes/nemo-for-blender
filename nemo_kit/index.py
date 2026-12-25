@@ -9,6 +9,7 @@ import bpy
 from . import dossier, dossiers_lus, dossiers_lus as folders
 from .reperes import T
 from .film_marques import FILM, SHEET, shots
+from .fx_noeuds import BOX
 
 KEY, PATH = "ak_index", '["ak_index"]'
 FLAG = "ak_index_noms"                                  # sur la compo : la propriété sert ici ; retient aussi les noms des calques, du haut en bas
@@ -168,6 +169,12 @@ class Plan:                                             # l'arbre des calques, e
         return [(f, [flat[i] for i in q]) for f, q in old[1]]
 
 
+def low(k, z):
+    """La profondeur du calque le plus bas d'une compo faite d'un seul calque : en 3D, ce calque reste exactement dans le plan de la compo posée"""
+    c = dossier.folder_any(k)
+    return min((v for v in map(z, c.all_objects) if v is not None), default=0) if c else 0
+
+
 def lift(o, z):
     """La profondeur à donner au calque pour qu'il soit à z dans la compo : un parent qui change de rang n'emporte pas ses enfants. z(x) : celle d'un calque empilé, ou None"""
     p = o.parent
@@ -176,7 +183,7 @@ def lift(o, z):
     chain, s = [], 1.0
     while p is not None and z(p) is None:               # un nul entre les deux
         if p.get("ak_3d") or abs(p.location.z) > 1e-6 or p.parent_type != "OBJECT":
-            return z(o)
+            return z(o) - (low(p, z) if BOX in p and p.get("ak_3d") else 0)
         chain.append(p)
         p = p.parent
     if p is None:

@@ -133,6 +133,12 @@ def compo_exposee():      # réglages exposés : un texte, une couleur et une pl
     for f, c, y in ((1, (1, 0, 0, 1), 20.0), (30, (0, .3, 1, 1), 120.0)): q["ak_rg2"] = c; q["ak_rg3"] = y; q.keyframe_insert('["ak_rg2"]', frame=f); q.keyframe_insert('["ak_rg3"]', frame=f)
     cl.settle(A); print("HABITS", [len(eh.worn(m)["e"]) for m in cl.every(cl.scan(A, q)) if eh.worn(m)])
 @essai
+def compo_attributs():      # précomposer en laissant les attributs ici : effets, cache, clés, et une suite d'images ralentie
+    from bl_ext.user_default.nemo_kit import mattes
+    sc.frame_set(1); bpy.ops.nemo_kit.import_footage(directory=OUT + "/src/seq/", files=[{"name": "s_%04d.png" % i} for i in range(10, 20)], sequence=True); v = C.object; bpy.ops.nemo_kit.stretch(k=250); v.scale = (.5, .5, 1); v.location.x = -.8
+    o = lay("ELLIPSE", "a", (1, .4, 0), s=.3); cles(o, "location", (0, (-.5, 0, 0)), (30, (1, .3, 0))); [fx.add(C, o, k) for k in ("ramp", "turb", "hue")]; m = lay("RECT", "m", x=.3, s=.35); mattes.give(C, o, m)
+    for q, n in ((v, "Suite"), (o, "Rond")): T.pick(C, [q]); print("LAISSE", A.comp(do="NEW", name=n, attributes="LEAVE", fit=n == "Rond"), [s.name for s in bpy.data.scenes])
+@essai
 def media_repete():       # une suite d'images à une autre cadence, lue trois fois
     s0 = OUT + "/src/seq/"; sc.frame_set(1); bpy.ops.nemo_kit.import_footage(directory=s0, files=[{"name": "s_%04d.png" % i} for i in range(10, 20)], sequence=True)
     bpy.ops.nemo_kit.lecture_media(cadence=20.0, tours=3); print("LU", C.object.ak_sortie)

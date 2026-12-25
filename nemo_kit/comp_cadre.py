@@ -7,6 +7,7 @@ from .comp_empreinte import _alive
 from .comp_lien import EDGE, links, scan
 from .comp_lu import COMP, CROP, FRAME, IPS, SPAN, TITLE, comp_of
 from .folder_time import start
+from .fx_noeuds import BOX
 from .reperes import T
 from .film_marques import filmed_
 
@@ -45,6 +46,9 @@ def _clockwork(scene, k):
 
 
 # ---------------------------------------------------------------- le cadre
+WIDE = {"blur", "turb", "wave", "twirl", "bulge", "rough", "pin", "warp", "bend", "transfo", "bezier"}      # restés sur la compo d'un seul calque, ces effets la poussent plus loin que son cadre
+
+
 def ensure_frame(scene, k, c=None):
     """Un repère invisible, au centre du cadre de la compo posée : il suit son point d'ancrage et sert à rogner"""
     f, c = k.get(FRAME), c or dossier.folder(k, scene)
@@ -90,14 +94,14 @@ def crop(scene):
                 m, q = (q.matrix_parent_inverse @ q.matrix_basis if q.parent else q.matrix_basis) @ m, q.parent
         else:
             m = f.matrix_world if root is None else root.matrix_world.inverted_safe() @ f.matrix_world
-        need = not filmed_(k) and (alive or not _covers(m, size, size_units(comp_of(far) if far else scene)))
-        want = [round(size[0], 4), round(size[1], 4)] if need else []
+        need = not filmed_(k) and not (BOX in k and any(on and kind in WIDE for _i, kind, on in fx_pile.stack(k))) and (alive or not _covers(m, size, size_units(comp_of(far) if far else scene)))
+        want = [round(v + .002 * (BOX in k), 4) for v in size] if need else []         # un contenu juste à la taille du cadre ne perd pas son bord
         if [round(v, 4) for v in k.get(CROP, ())] != want or CROP not in k:
             was = list(k.get(CROP, ()))
             k[CROP] = want or ""
             if want or was:
                 done = True
-                for o in c.all_objects:
+                for o in list(c.all_objects):           # refaire un effet peut changer la liste en cours de route
                     paint.own(o)                        # un dessin posé par une version d'avant
                     if not dossier.inner(o) and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
                         fx.rebuild(o)

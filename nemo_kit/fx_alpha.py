@@ -1,7 +1,7 @@
 """Les effets qui ne changent que la transparence d'une matière"""
 from . import fx_plus
 from .comp import PX
-from .fx_noeuds import attr, place
+from .fx_noeuds import BOX, attr, place
 from .fx_pile import prop
 
 
@@ -29,7 +29,7 @@ def alpha_step(net, kind, i, src, flat, home=None, size=(1, 1), owner=None):
         return net("ShaderNodeMapRange", {0: u, 1: lo, 2: net.math("ADD", lo, f)}).outputs[0]
     if kind in ("wipe", "radial"):
         tc = net("ShaderNodeTexCoord", object=home).outputs          # une image est centrée sur son origine : l'angle y reste vrai même si elle est large
-        g = net("ShaderNodeSeparateXYZ", {0: tc["Object"] if kind == "radial" and (flat or home) else place(net, home, size)}).outputs
+        g = net("ShaderNodeSeparateXYZ", {0: tc["Object"] if kind == "radial" and (flat or home and not home.get(BOX)) else place(net, home, size)}).outputs
         t = net.math("RADIANS", a("angle"))
         if kind == "wipe":
             x, y = net.math("SINE", t), net.math("COSINE", t)

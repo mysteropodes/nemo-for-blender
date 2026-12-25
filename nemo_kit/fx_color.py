@@ -4,7 +4,7 @@ from . import curves, fx_edge, fx_lut, fx_dedans, fx_plus, fx_shift, fx_tons, pl
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
-from .fx_noeuds import TAG, attr, chained, clean, image_node, lookup, place, visible
+from .fx_noeuds import BOX, TAG, attr, chained, clean, image_node, lookup, place, visible
 from .fx_pile import aim, full, prop
 from .fx_plus import simple
 from .net import Net
@@ -72,7 +72,9 @@ def color_step(net, kind, i, src, home=None, size=(1, 1), owner=None):
     if kind == "levels":
         return chained(*levels(net, src, a)).outputs[2]
     if kind == "fractal":
-        t = net("ShaderNodeTexNoise", {"Vector": scaled(net, net("ShaderNodeTexCoord", object=home).outputs["Object"], net.math("DIVIDE", 100.0, net.math("MAXIMUM", a("taille"), 1.0))), "W": net.math("DIVIDE", a("evolution"), 360.0),
+        at = net("ShaderNodeTexCoord", object=home).outputs["Object"]
+        at = net.vec("MULTIPLY", at, (1, 1, 0)) if home and home.get(BOX) else at      # le rang du calque dans sa compo ne change pas les nuages
+        t = net("ShaderNodeTexNoise", {"Vector": scaled(net, at, net.math("DIVIDE", 100.0, net.math("MAXIMUM", a("taille"), 1.0))), "W": net.math("DIVIDE", a("evolution"), 360.0),
                                        "Scale": 1.0, "Detail": net.math("SUBTRACT", a("detail"), 1.0), "Roughness": .6}, noise_dimensions="4D")
         g = net.math("ADD", net.math("MULTIPLY", net.math("SUBTRACT", t.outputs[0], .5), net.math("MULTIPLY", p("con"), 2.2)), net.math("ADD", p("lum"), .5))
         g = net.math("POWER", net("ShaderNodeClamp", {0: g}).outputs[0], 2.2)
