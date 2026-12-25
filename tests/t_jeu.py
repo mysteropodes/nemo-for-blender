@@ -3,7 +3,7 @@ fichier dans un Blender nu, scripts interdits. PARTIE = un ou plusieurs cas, sé
 import sys, os, json, math, subprocess, time, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anim2d, comp, comp_layer, dossiers_lus, export_rive, export_svg, expose, expose_habit, folders, footage, fx, fx_pile, fx_turn, jeu, jeu_dessin as D, jeu_os as S, jeu_vignettes as VI, layers, maille_calque as mc, maille_outil as mo, paint, pixels, planche, planche_traits, planche_vue, precomp, rig, tl_vue, units
+from bl_ext.user_default.nemo_kit import anim2d, apercu_cles as AC, comp, comp_layer, dossiers_lus, export_rive, export_svg, expose, expose_habit, folders, footage, fx, fx_pile, fx_turn, jeu, jeu_dessin as D, jeu_os as S, jeu_vignettes as VI, layers, maille_calque as mc, maille_outil as mo, paint, pixels, planche, planche_traits, planche_vue, precomp, rig, tl_vue, units
 C, A, T, ICI = bpy.context, bpy.ops.nemo_kit, units.T(), os.path.dirname(os.path.abspath(__file__))
 DOS = OUT + "/jeu"; os.makedirs(DOS, exist_ok=True); cas, R = {}, {}
 TEINTES = {"rouge": (1, 0, 0), "vert": (0, 1, 0), "bleu": (0, 0, 1), "jaune": (1, 1, 0), "rose": (1, 0, 1)}
@@ -53,6 +53,8 @@ def dossier():
     for f, n in F.items(): sc.frame_set(f); V[f] = sorted(vus(L)); I[f] = teintes(image(f))
     ok("le bon dessin à chaque image, dans la vue", V == {f: sorted(ou[n]) for f, n in F.items()}, V); ok("et au rendu", I == {f: sorted({x[:4] if x.startswith("rose") else x for x in ou[n]}) for f, n in F.items()}, I)
     garde("dossier", k, (0, 5, 10, 15, 20), L, V); ok("après l'enregistrement, rien n'a bougé", not any("ak_natif" in x for x in sc.objects) and all(x[jeu.VIEW] == 0 for x in L))
+    T.pick(C, []); AC.oublie(); g = AC.carte(sc, C.view_layer, 0, 30, ("vue",)); ok("l'aperçu en mémoire garde une image par dessin", len(set(g.values())) == 5 and len({g[f] for f in range(5)}) == len({g[f] for f in range(5, 10)}) == 1, len(set(g.values())))
+    sc.frame_set(5); D.montre(C, k, 1); C.view_layer.update(); AC.oublie(); h = AC.carte(sc, C.view_layer, 0, 30, ("vue",)); ok("et ne refait que ce qui change", {f for f in g if g[f] != h[f]} == set(range(5, 10)) and h[7] == h[2], sorted(f for f in g if g[f] != h[f])); D.montre(C, k, 3); tri()
     # l'œil, la durée, le solo de l'utilisateur
     sc.frame_set(0); X = [o for o in L if o.name in ou[1]]; x = X[0]; x.ak_visible = False; tri(); a = vus(L); X[1].ak_visible = False; tri(); ok("œil fermé sur le dessin montré : il se cache, et rien ne prend sa place", a == [X[1].name] and vus(L) == [], (a, vus(L))); sc.frame_set(5); ok("les autres se montrent toujours", sorted(vus(L)) == sorted(ou[3]), vus(L)); x.ak_visible = X[1].ak_visible = True; tri()
     y = next(o for o in L if o.name == ou[3][0]); y.ak_entree, y.ak_sortie, y.ak_duree = 7, 40, True; tri(); sc.frame_set(5); a = vus(L); sc.frame_set(8); ok("hors de sa durée : rien ; dedans : lui", a == [] and vus(L) == [y.name], (a, vus(L))); y.ak_duree = False; tri()
@@ -142,7 +144,7 @@ def trente():
     c, k, L = cinq(); im = footage.add_image(C, ICI + "/maille/cactus.png"); im.scale = (.3, .3, 1); folders.put(sc, [im], c); D.faire(C, c); tri(); t = time.time(); W = VI.dessins(k, sc); t1 = time.time() - t; V = {n: S_ for n, S_ in W}
     ok("six vignettes, aucune vide", len(W) == 6 and all(V.values()), {n: [q[0] for q in S_] for n, S_ in W}); box = planche_traits.frame([planche_vue._bounds(S_) for S_ in V.values()]); g = (0, 0, 0, 1); t = time.time(); I = {n: VI.peint(S_, box, 128, g) for n, S_ in V.items()}; t2 = time.time() - t
     ok("chacune a ses couleurs", {n: teintes(I[n].reshape(-1, 4)[:, :3]) for n in V if n in TEINTES} == {n: [n] for n in V if n in TEINTES} and teintes(next(q for n, q in I.items() if n.startswith("Sous")).reshape(-1, 4)[:, :3]) == ["rose"], {n: teintes(q.reshape(-1, 4)[:, :3]) for n, q in I.items()}); ok("lues et peintes vite", t1 < .2 and t2 < .5, (round(t1, 3), round(t2, 3)))
-    I_ = {i.object.name.split(".")[0] for i in C.evaluated_depsgraph_get().object_instances if i.object.name in {q.name for q in (*L, im)}}; ok("un dessin caché n'est pas calculé", I_ == {"rose"}, I_)
+    T.pick(C, []); T.refresh_visibility(sc); C.view_layer.update(); I_ = {i.object.name.split(".")[0] for i in C.evaluated_depsgraph_get().object_instances if i.object.name in {q.name for q in (*L, im)}}; ok("un dessin caché n'est pas calculé", I_ == {"rose"}, I_)
     for i in range(40): folders.put(sc, [q := lay("RECT", "bleu", 0, 0, .1)], c); D_ = q
     tri(); t = time.time(); [jeu.settle(sc) for _i in range(20)]; a = (time.time() - t) / 20; t = time.time(); [tl_vue._numbers(sc) for _i in range(20)]; b = (time.time() - t) / 20; ok("quarante-six calques dans un jeu : la mise à jour reste légère", len(jeu.noms(k)) == 46 and a < .01 and b < .002, (round(a * 1000, 2), round(b * 1000, 2), "ms"))
     pixels.png(DOS + "/vignettes.png", (np.clip(np.hstack([I[n][::-1] for n in V]), 0, 1) * 255).astype(np.uint8))

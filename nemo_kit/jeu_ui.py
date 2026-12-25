@@ -9,15 +9,16 @@ from . import comp, docking, folders_ops, fx_cartes as cartes, fx_pile, jeu, jeu
 from .reperes import T, fr, in_comp
 
 SIZE, WIDE, RULE = planche_vue.SIZE, planche_vue.WIDE, 12        # RULE : au-delà, les parts de la réglette seraient trop fines pour porter leur numéro
+LOOK = bpy.types.GreasePencil, bpy.types.Curve, bpy.types.Mesh, bpy.types.Material, bpy.types.World, bpy.types.Image      # ce qui change l'aspect d'un dessin
 _pics = None
 _state = {"of": None, "keys": [], "todo": {}, "stale": True, "rows": [], "cost": 0.0}
 _choix = []                                             # Blender ne garde pas les textes d'une liste : on les tient pour lui
 
 
 def current(context):
-    """(ce qui commande le jeu, le rang du dessin choisi) ; None sans jeu"""
+    """Ce qui commande le jeu choisi, ou celui dont on a choisi un dessin ; None sans jeu"""
     o = context.object
-    return jeu.of(o, context.scene) if o is not None and o.select_get() and in_comp(context.scene) else (None, 0)
+    return jeu.of(o, context.scene)[0] if o is not None and o.select_get() and in_comp(context.scene) else None
 
 
 # ---------------------------------------------------------------- les vignettes
@@ -39,7 +40,7 @@ def _tick():
         return None
     if planche_vue.busy():
         return .4
-    t0, o = time.perf_counter(), current(bpy.context)[0]
+    t0, o = time.perf_counter(), current(bpy.context)
     if o is None:
         return None
     if _state["stale"] or _state["of"] != _what(bpy.context.scene, o):
@@ -66,7 +67,7 @@ def ask():
 
 @bpy.app.handlers.persistent
 def _changed(_scene, dg=None):
-    if not _state["stale"] and (dg is None or any(isinstance(u.id, (bpy.types.GreasePencil, bpy.types.Curve, bpy.types.Mesh, bpy.types.Material, bpy.types.World, bpy.types.Image)) for u in dg.updates)):
+    if not _state["stale"] and (dg is None or any(isinstance(u.id, LOOK) or u.is_updated_transform and jeu.VIEW in u.id for u in dg.updates)):
         _state["stale"] = True
         planche_vue.redraw()
 
@@ -79,15 +80,16 @@ class AK_PT_jeu(bpy.types.Panel):
 
     @classmethod
     def poll(cls, context):
-        return docking.here(cls, context) and current(context)[0] is not None
+        return docking.here(cls, context) and current(context) is not None
 
     def draw(self, context):
-        o, _rank = current(context)
+        o = current(context)
         if _state["of"] != _what(context.scene, o) or _state["stale"] or _state["todo"]:
             ask()
         names, now = jeu.noms(o), jeu.numero(o)
         self.pictures(context, names, now, _state["keys"] if _state["of"] == _what(context.scene, o) else [])
         l = self.layout
+        l.context_pointer_set("object", o)              # le chronomètre et les flèches règlent le jeu, même quand c'est un de ses dessins qui est choisi
         i, t = jeu.lu(o)["n"], T()
         r, p = l.row(align=True), [jeu.chemin(o)]
         on = cartes.watch(r, o, p, t)

@@ -109,9 +109,9 @@ def _couleur(x):
     return aplats.flat_color(x)
 
 
-def formes(x, f):
-    """Les formes d'un calque dans la compo, de dessous à dessus"""
-    M = np.array(x.matrix_world)
+def formes(x, f, B):
+    """Les formes d'un calque, de dessous à dessus, vues de B (la place du dossier) : déplacer tout le jeu ne change pas ses vignettes"""
+    M = B @ np.array(x.matrix_world)
     if x.type == "GREASEPENCIL":
         ks = [k for k, s in anim2d.keys(x).items() if s != "EMPTY"]
         if jeu.lu(x):
@@ -129,9 +129,10 @@ def dessins(o, scene):
     if o.type == "GREASEPENCIL":
         return [(n, c.shapes()) for n, c in zip(jeu.noms(o), jeu_dessin.cartes(o))]
     c = next((c for c, k in jeu.jeux(scene).items() if k == o), None)
-    out = []
+    out, M = [], o.matrix_world
+    B = np.array(M.inverted() if abs(M.determinant()) > 1e-9 else Matrix())
     for x, L in jeu.membres(dossiers_lus.tree(scene), c) if c else ():
-        S = [q for y in sorted((y for y in L if y.type in jeu.DRAWN and jeu.vu(y, o)), key=lambda y: (-y.ak_ordre, y.name)) for q in formes(y, scene.frame_current)]
+        S = [q for y in sorted((y for y in L if y.type in jeu.DRAWN and jeu.vu(y, o)), key=lambda y: (-y.ak_ordre, y.name)) for q in formes(y, scene.frame_current, B)]
         out.append((x.name, S))
     return out
 
