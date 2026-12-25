@@ -195,6 +195,8 @@ def _plan(scene, at):
 
 def _prepare():
     """Minuteur : crée l'écran, le met à la taille, ou le cache"""
+    if bpy.app.is_job_running("RENDER"):                # un rendu lit le projet dans un autre fil : l'écran posé à ce moment-là faisait tomber Blender
+        return .2
     scene = _scene()
     at, o = _redraw(scene), scene and _find(scene)
     plan = at and _plan(scene, at)
@@ -211,6 +213,8 @@ def _prepare():
 
 def _show():
     """Minuteur : l'image est faite, la vue doit la montrer"""
+    if bpy.app.is_job_running("RENDER"):
+        return .2
     o = _scene() and _find(_scene())
     if o is not None:
         o.update_tag()
