@@ -293,6 +293,7 @@ f fusion_rendu
 f fusion_nu nu
 f fusion_nu kit
 f fusion_ouvre
+f fusion_pendant
 f fusion_vitesse
 f reglage_vue
 f reglage_vue2
