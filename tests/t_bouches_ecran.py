@@ -33,13 +33,19 @@ def place(role=None):
     r, q = volet(); u = 20 * bpy.context.preferences.system.ui_scale; bas = r.y + q[2] + .5 * u
     if role is None: return r.x + (q[1] + q[3]) / 2, bas + .65 * u
     i = [k for k, _n, _s in B.ROLES].index(role); tall = (r.width / u - 2.2) / 4; y = bas + (1.3 + .25 + 2 + .25 + .5 + .5) * u + (0 if i > 3 else (tall + 1) * u); return r.x + q[1] + .5 * u + (i % 4 + .5) / 4 * (q[3] - q[1] - u), y
-range_ = lambda k, f: [lambda: S().frame_set(f), rien, geste(lambda: [lambda: ev(*place(k))]), rien, geste(lambda: presse(*place(k))), *[rien] * 5]
+montre = lambda role=None: amene(lambda: (volet()[0], *place(role)))      # la place est relue à chaque cran
+range_ = lambda k, f: [lambda: S().frame_set(f), rien, montre(k), rien, geste(lambda: [lambda: ev(*place(k))]), rien, geste(lambda: presse(*place(k))), *[rien] * 5]
 SIX = ("CLOSED", "TEETH", "SMALL", "WIDE", "ROUND", "OO"); etat = {}
 def pose(): p, etat["place"] = etat.get("place"), place("OO"); return p == etat["place"]      # le volet a fini de grandir
 def note(k): return lambda: etat.update({k: dict(K())})
+jeu = []
+bpy.app.handlers.frame_change_post.append(lambda s, _d=None: jeu.append(s.frame_current))
+def tourne():
+    """Elle joue, et les images posées avancent. La compo dure dix secondes et boucle : ne regarder que l'image du moment tombait parfois pile sur 0"""
+    L = [b - a for a, b in zip(jeu, jeu[1:])]; return bpy.context.screen.is_animation_playing and len(set(jeu)) >= 5 and sum(v > 0 for v in L) > .8 * len(L)
 LL = [esc, op("mode2d", on=True), rien, rien, dessine, rien, op("tool", tool="SELECT"), rien, lambda: panes.show(bpy.context, "Planche", "R"), *[rien] * 5, lambda: planche_vue.AK_PT_planche, geste(lambda: [ouvre]) , *[rien] * 8, shot("vide"), *[rien] * 4, shot("vide"),
  *[q for i, k in enumerate(SIX) for q in range_(k, i)], lambda: ok("un clic range chaque bouche dans sa case", {k: c.frames for k, c in B.table(D()).items()} == {k: [i] for i, k in enumerate(SIX)}, {k: c.frames for k, c in B.table(D()).items()}), *[rien] * 6, shot("cases"), *[rien] * 4, shot("cases"),
- note("avant"), geste(lambda: [lambda: ev(*place())]), rien, geste(lambda: presse(*place())), *[rien] * 10, lambda: ok("un clic propose une suite", len(K()) >= 5 and K() != etat["avant"], K()), note("suite"), *[rien] * 5, lambda: S().frame_set(12), *[rien] * 4, shot("suite"), *[rien] * 4, shot("suite"),
- quand(pose, 5, 60), geste(lambda: [lambda: ev(*place("OO"))]), rien, geste(lambda: presse(*place("OO"))), *[rien] * 6, quand(lambda: 12 in B.table(D())["OO"].frames, 1, 60), lambda: ok("une bouche corrigée d'un clic", 12 in B.table(D())["OO"].frames, B.table(D())["OO"].frames), lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z rend la proposition", K() == etat["suite"], K()),
- lambda: S().frame_set(0), rien, lambda: touche("SPACE"), *[rien] * 12, lambda: ok("la lecture tourne", bpy.context.screen.is_animation_playing and S().frame_current > 0), lambda: touche("SPACE"), *[rien] * 4, shot("fin")]
+ note("avant"), montre(), rien, geste(lambda: [lambda: ev(*place())]), rien, geste(lambda: presse(*place())), *[rien] * 10, lambda: ok("un clic propose une suite", len(K()) >= 5 and K() != etat["avant"], K()), note("suite"), *[rien] * 5, lambda: S().frame_set(12), *[rien] * 4, shot("suite"), *[rien] * 4, shot("suite"),
+ quand(pose, 5, 60), montre("OO"), rien, quand(pose, 3, 30), geste(lambda: [lambda: ev(*place("OO"))]), rien, geste(lambda: presse(*place("OO"))), *[rien] * 6, quand(lambda: 12 in B.table(D())["OO"].frames, 1, 60), lambda: ok("une bouche corrigée d'un clic", 12 in B.table(D())["OO"].frames, B.table(D())["OO"].frames), lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z rend la proposition", K() == etat["suite"], K()),
+ lambda: S().frame_set(0), rien, jeu.clear, lambda: touche("SPACE"), *[rien] * 12, lambda: ok("la lecture tourne", tourne(), jeu[-12:]), lambda: touche("SPACE"), *[rien] * 4, lambda: ok("Espace l'arrête", not bpy.context.screen.is_animation_playing), shot("fin")]
 deroule(LL, .1)
