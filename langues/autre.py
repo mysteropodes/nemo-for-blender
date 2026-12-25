@@ -13,6 +13,7 @@ import anglais as A
 
 TROU = re.compile(r"(?<!\{)\{\d+\}(?!\})")
 POUR = re.compile(r"%[sdgfr]|%\.\d+f")
+TOUCHE = re.compile(r"‹[^›]*›")                         # une touche du clavier, dessinée en capsule dans la visite guidée
 CODE = re.compile(r"\(function|\)\(|thisComp|=>")       # du JavaScript : seuls les mots entre guillemets se traduisent
 
 
@@ -57,6 +58,8 @@ def faute(k, en, v):
         return "il manque " + ", ".join(sorted(lost))
     if POUR.findall(v) != POUR.findall(k):
         return "les % ne sont plus les mêmes"
+    if sorted(TOUCHE.findall(v)) != sorted(TOUCHE.findall(en)):
+        return "les touches ‹…› ne sont plus les mêmes"
     if v.count("\n") != k.count("\n"):
         return "les retours à la ligne ne sont plus les mêmes"
     return "du code a changé, hors des guillemets" if CODE.search(k) and nu(v) != nu(k) else ""
@@ -100,7 +103,7 @@ def ecrit(l, py, js, dossier=A.SRC):
 def faux():
     """Chaque texte change, sans espace entre les mots chinois : « Flou » → « 译Blur »"""
     EN, JS = anglais()
-    dit = lambda v: ", ".join(re.sub(r"^((?:\{\d+\}|\W)*)(?=[^\W\d])", r"\1译", q) for q in v.split(", "))
+    dit = lambda v: ", ".join(re.sub(r"^((?:\{\d+\}|‹[^›]*›|\W)*)(?=[^\W\d])", r"\1译", q) for q in v.split(", "))
     return {k: v if CODE.search(k) else dit(v) for k, v in EN.items()}, dict(JS)
 
 
