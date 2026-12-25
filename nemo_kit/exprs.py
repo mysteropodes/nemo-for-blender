@@ -8,7 +8,7 @@ import random
 import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import ancre, expr_notes, js, parents_lus, parents_matrices, valeurs
+from . import ancre, expr_notes, expr_sur, js, parents_lus, parents_matrices, valeurs
 from .comp import PX, pixels
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
 from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
@@ -42,7 +42,7 @@ def _safe(o, p, i, d, f, depth):
     if d.driver.type == "SUM":                          # un curseur : ses crans sont les clés du pilote
         return d.evaluate(sum(names[v.name] for v in d.driver.variables))
     try:
-        return float(eval(d.driver.expression, names))  # texte écrit par links.py, qui n'y laisse que des nombres et ses fonctions
+        return float(expr_sur.valeur(d.driver.expression, names))  # filtré : Nemo n'y écrit que des nombres et ses fonctions, un fichier piégé ne passe pas
     except Exception:
         return None
 
