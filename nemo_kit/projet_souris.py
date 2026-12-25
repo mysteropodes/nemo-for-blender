@@ -88,7 +88,7 @@ def tool(k):
 
 
 DO = {"CHIP": show, "SORT": sort, "HOME": go, "UP": go, "MODE": mode, "LABEL": label, "TOOL": tool, "FOLD": lambda k: bpy.ops.nemo_kit.project_fold("INVOKE_DEFAULT", key=k),
-      "ADD": lambda k: bpy.ops.nemo_kit.project_add("INVOKE_DEFAULT", key=k), "FLOOR": lambda _k: V.chosen.clear(), "FIND": lambda _k: bpy.ops.nemo_kit.project_find("INVOKE_DEFAULT")}
+      "ADD": lambda k: bpy.ops.nemo_kit.project_add("INVOKE_DEFAULT", key=k), "FLOOR": lambda _k: V.chosen.clear(), "WATCH": lambda k: bpy.ops.nemo_kit.preview_media("INVOKE_DEFAULT", key=k), "FIND": lambda _k: bpy.ops.nemo_kit.project_find("INVOKE_DEFAULT")}
 
 
 class AK_OT_project_click(bpy.types.Operator):
@@ -121,7 +121,7 @@ class AK_OT_project_click(bpy.types.Operator):
 
     def right(self, kind, arg):
         """Clic droit : le menu de la ligne, ou celui du projet"""
-        if kind in {"ROW", "FOLD", "LABEL", "ADD"}:
+        if kind in {"ROW", "FOLD", "LABEL", "ADD", "WATCH"}:
             if arg not in V.chosen:
                 V.chosen[:] = [arg]
                 refresh()
