@@ -75,7 +75,7 @@ def _draw():
                 _shader.bind()
                 _shader.uniform_float("viewportSize", (r.width, r.height))
                 _shader.uniform_float("lineWidth", T().px(1.6))
-                _shader.uniform_float("color", (*cells.ghost(s, side), alpha))
+                _shader.uniform_float("color", (*cells.ink(s, side), alpha))
                 b.draw(_shader)
     gpu.state.blend_set("NONE")
 

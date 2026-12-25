@@ -21,14 +21,14 @@ def holds(o, sc, ks=None):
     return [(k, (n - 1) if n is not None else max(k, end), ks[k]) for k, n in zip(fr, fr[1:] + [None])]
 
 
-def ghost(s, side):
+def ink(s, side):
     """La couleur des fantômes de ce côté, dans la compo"""
     return tuple(s.ak_onion_color_in if side == "IN" else s.ak_onion_color_out)
 
 
 def tint(s, side):
     """La même en sourdine, pour l'interface : une barre ou un repère ne doit pas prendre l'œil à la place du dessin"""
-    h, t, v = colorsys.rgb_to_hsv(*ghost(s, side))
+    h, t, v = colorsys.rgb_to_hsv(*ink(s, side))
     return colorsys.hsv_to_rgb(h, t * .5, v * .72)
 
 

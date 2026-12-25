@@ -138,7 +138,7 @@ def _draw():
         for f, side, a in reversed(around(c.scene, o)):  # le plus proche par-dessus
             q = ready(o, f)
             if q:
-                one(q, view, view.view_matrix @ o.matrix_world, view.view_matrix @ Matrix.Translation(back) @ o.matrix_world, (r.width, r.height), (*(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in cells.ghost(c.scene, side)), a))
+                one(q, view, view.view_matrix @ o.matrix_world, view.view_matrix @ Matrix.Translation(back) @ o.matrix_world, (r.width, r.height), (*(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in cells.ink(c.scene, side)), a))
 
 
 def one(q, view, at, behind, size, color):
