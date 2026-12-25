@@ -47,6 +47,14 @@ Translations are in `langues/en_*.json`, and in `langues/js.json` for the JavaSc
 
 `python3 tests/noms.py` finds undefined names. It needs no Blender.
 
+Before a pull request, these need no Blender either:
+
+```sh
+python3 outils/limites.py             # the size and the level of each file: nothing may get worse
+python3 outils/mots_pieges.py         # names stored in files stay French in both languages
+python3 outils/modules.py             # rewrites docs/MODULES.md, one line per file
+```
+
 The others run inside Blender and print `RESULTAT ok` or `ECHEC`.
 
 ```sh

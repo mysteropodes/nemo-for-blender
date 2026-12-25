@@ -62,7 +62,7 @@ Dans une compo, ouvre le menu **Aide** :
 
 Du Python, sans paquet à installer. Le code et ses commentaires sont en **français** ; l'interface anglaise est tirée d'un dictionnaire.
 
-- [Architecture, une ligne par module](docs/ARCHITECTURE.md) (en anglais)
+- [Architecture : les principaux modules](docs/ARCHITECTURE.md) (en anglais), et [chaque fichier, une ligne chacun](docs/MODULES.md)
 - [Fabriquer, tester, contribuer](CONTRIBUTING.md) (en anglais)
 - [Journal des versions](CHANGELOG.md) (en anglais)
 

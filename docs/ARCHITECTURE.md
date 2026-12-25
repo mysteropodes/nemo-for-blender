@@ -1,6 +1,6 @@
 # Architecture
 
-One line per module. Each file in `nemo_kit/` starts with a longer explanation, in French.
+The main modules, one line each. [Every file](MODULES.md) has its own page, written from the code. Each file in `nemo_kit/` starts with a longer explanation, in French.
 
 ## The idea
 
@@ -307,3 +307,5 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `brosse_texture.py` | An image on the strokes of a drawing, repeated, stretched or stamped. The image is packed in the project and a second node group shows it; a drawing without texture keeps the display it had. |
 | `brosses_images.py` | The “Texture” page of the brush workshop. |
 | `lecture_media.py` | “Frame Rate and Loop”: the rate of a video or an image sequence, and how many times it plays in a row. The reading itself stays in `temps_video.py`. |
+| `groupes_3d.py` | 3D groups: a folder that turns and moves away as one block, and a mask drawn on a whole folder. |
+| `ips.py` | Real frame rate and dropped frames while the comp plays, in the corner of the view. |

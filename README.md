@@ -62,7 +62,7 @@ In a comp, open the **Help** menu:
 
 Python, with no package to install. The source code and its comments are in **French**; the English interface is generated from a dictionary.
 
-- [Architecture, one line per module](docs/ARCHITECTURE.md)
+- [Architecture: the main modules](docs/ARCHITECTURE.md), and [every file, one line each](docs/MODULES.md)
 - [Build, test and contribute](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 
