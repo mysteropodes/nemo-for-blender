@@ -118,6 +118,15 @@ def imbrique():
     B = jeu.noms(kb); ok("un jeu dans un jeu", W == {(nb, 1): [B[0]], (nb, 3): [B[2]], (nv, 1): ["rose"], (nv, 3): ["rose"]}, W); D.montre(C, kt, nb); cles(kb, (0, 1), (10, 2), (20, 3)); s = sc; img = {f: teintes(image(f)) for f in (0, 10, 20)}; ok("rendu", img == {0: [B[0]], 10: [B[1]], 20: [B[2]]}, img)
 
 @essai
+def copie():
+    """Un jeu dupliqué est un autre jeu, avec son numéro ; un dessin dupliqué, un dessin de plus"""
+    m = [lay("RECT", n, x) for n, x in (("rouge", -1), ("vert", -.5), ("bleu", 0))]; c = folders.new(C, m, "Main"); k, _d = D.faire(C, c); cles(k, (0, 1), (10, 3)); N = jeu.noms(k); sc.frame_set(0); T.pick(C, [k]); A.duplicate(); tri()
+    J = jeu.jeux(sc); q = next((x for x in J.values() if x != k), None); L2 = [x for f, x_ in J.items() if x_ == q for x in f.objects if x.type in jeu.DRAWN and x != q]; ok("le dossier dupliqué est un second jeu", len(J) == 2 and len(L2) == 3 and all(jeu.maitres(x) == {q} for x in L2) and all(jeu.maitres(x) == {k} for x in m), (len(J), [(x.name, [y.name for y in jeu.maitres(x)]) for x in (*m, *L2)]))
+    D.montre(C, q, 2); tri(); T.pick(C, []); C.view_layer.update(); ok("chacun son numéro", vus(m) == [N[0]] and len(vus(L2)) == 1 and vus(L2)[0].startswith(N[1]) and jeu.numero(k) == 1, (vus(m), vus(L2))); sc.frame_set(10); ok("et ses clés", vus(m) == [N[2]] and vus(L2)[0].startswith(N[2]), (vus(m), vus(L2)))
+    y = next(x for x in m if x.name == N[1]); T.pick(C, [y]); A.duplicate(); tri(); T.pick(C, []); C.view_layer.update(); ok("un dessin dupliqué : un de plus, les clés gardent les leurs", len(jeu.noms(k)) == 4 and vus(m) == [N[2]] and len(vus([x for x in sc.objects if jeu.VIEW in x and jeu.maitres(x) == {k}])) == 1, (jeu.noms(k), vus(m)))
+    o = dessin("main", {0: rond(-1, 0, .3), 4: rond(0, 0, .3)}); D.faire(C, o); D.montre(C, o, 1); T.pick(C, [o]); A.duplicate(); tri(); z = next(x for x in sc.objects if x.type == "GREASEPENCIL" and x != o); D.montre(C, z, 2); C.view_layer.update(); ok("un calque dessiné aussi", jeu.lu(z) and (jeu.numero(o), jeu.numero(z)) == (1, 2) and {d.driver.variables[0].targets[0].id for d in z.animation_data.drivers if "offset" in d.data_path} == {z}, (jeu.lu(z), [(d.data_path, d.driver.variables[0].targets[0].id.name) for d in z.animation_data.drivers]))
+
+@essai
 def posee():
     """Une compo qui contient un jeu, posée deux fois : son numéro exposé, réglé puis animé sur un exemplaire"""
     s0 = sc; B = bpy.data.scenes.new("Perso"); comp.setup(B, 320, 180, 25, 2, (0, 0, 0), "2D", 1); va(B); L = [lay("RECT", n, 0, 0, .3) for n in ("rouge", "vert", "bleu")]; c = folders.new(C, L, "Main"); k, dit = D.faire(C, c); tri(); N = jeu.noms(k)
