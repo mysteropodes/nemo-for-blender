@@ -17,7 +17,7 @@ def menu_vu():
 prise = lambda k: lambda: points(P + k)
 fin = [calme(), *att]
 Q = [calme(), esc, lambda: [D.supprime(n) for n in list(D._saved)], *fin, debut, *att, usine, montre("Propriétés"), *att,
-     v("lecture des volets : ceux de l'onglet, dans l'ordre", lambda: (vus("R")[:4] == [P + "selected", P + "masques", P + "align", P + "presets"], vus("R"))),
+     v("lecture des volets : ceux de l'onglet, dans l'ordre", lambda: (vus("R")[:3] == [P + "selected", P + "align", P + "presets"], vus("R"))),
      glisse(prise("align"), avant("R", P + "selected"), photo="trait"), *fin, v("Aligner passe au-dessus de Propriétés", lambda: (vus("R")[:2] == [P + "align", P + "selected"], vus("R"))),
      menu_vu, lambda: clic(*points(P + "align")), *att, v("clic sur les points : le menu du volet", lambda: (R["m"] > 0 and M_.menu_of[0] == P + "align", R["m"])), shot("menu"), esc, *att,
      montre("Projet"), *att, glisse(prise("align"), apres("L", P + "project"), photo="colonne"), *fin, v("Aligner passe sous Projet, colonne de gauche", lambda: (vus("L") == [P + "project", P + "align"] and P + "align" not in vus("R"), (vus("L"), vus("R")))), shot("gauche"), lambda: ok("déplacé un volet : Projet se dessine toujours", bool(PZ.box(reg("L"), "TOOL")), len(PZ._all.get(reg("L").as_pointer(), ()))),
@@ -25,7 +25,7 @@ Q = [calme(), esc, lambda: [D.supprime(n) for n in list(D._saved)], *fin, debut,
      glisse(prise("align"), lambda: (reg("L").x + reg("L").width - 8, reg("L").y + 200), photo="onglet"), *fin, v("déposé sur les onglets : son propre onglet", lambda: (onglets("L") == ["Projet", "Effets", "Aligner"] and vus("L") == [P + "align"], (onglets("L"), vus("L")))), shot("son_onglet"),
      glisse(prise("align"), lambda: dans("VIEW"), photo="detacher"), *fin, *att, v("déposé dans la compo : sa fenêtre, qui ne montre que lui", lambda: (vus("G1", F.nos()["W1"]) == [P + "align"], D._now["fen"])),
      fermer, *fin, *att, *att, *fin, v("fenêtre fermée : il revient à sa place", lambda: (not D._now["fen"] and onglets("L") == ["Projet", "Effets", "Aligner"], (D._now["fen"], onglets("L")))),
-     fais("layout", do="RESET"), *fin, montre("Propriétés"), *att, usine, v("revenir : l'ordre d'origine", lambda: (vus("R")[:4] == [P + "selected", P + "masques", P + "align", P + "presets"], vus("R"))),
+     fais("layout", do="RESET"), *fin, montre("Propriétés"), *att, usine, v("revenir : l'ordre d'origine", lambda: (vus("R")[:3] == [P + "selected", P + "align", P + "presets"], vus("R"))),
      fais("layout", do="SWAP"), *fin, v("colonnes échangées", lambda: (Zo("R").x < Zo("VIEW").x < Zo("L").x and larges(), forme())), shot("echange"), fais("layout", do="SWAP"), *fin, usine,
      vol("layers", "HIDE"), *fin, v("volet fermé", lambda: (P + "layers" not in vus("R") and D._now["hidden"] == [P + "layers"], vus("R"))), vol("layers", "SHOW"), *fin, v("volet rouvert", lambda: (not D._now["hidden"],)), usine,
      vol("rig", "HIDE"), *fin, montre("Shapper"), *fin, *att, v("Shapper fermé, puis demandé par une commande : il revient", lambda: (vus("R") == [P + "rig"], vus("R"))),
