@@ -31,7 +31,6 @@ f maquette
 f menus
 f temps
 f volets
-f ouvre_petite
 f ecran_effets
 f grains_ecran
 f defile
