@@ -1,6 +1,6 @@
 # Every file
 
-The 570 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 574 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -20,6 +20,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `bow.py` | La trajectoire d'un trait, courbée à la main par ses deux poignées comme dans Nemo : l'une au départ, l'autre à l'arrivée |
 | `brosse_motifs.py` | Les textures de brosse du kit, calculées ici : une image de la quantité d'encre, de 0 à 1, qui se répète sans couture |
 | `brosse_trait.py` | Ce qu'une brosse fait d'un trait : pointes, pression, vitesse, plume plate, irrégularités, poils, points |
+| `camera_math.py` | Les calculs du suivi de caméra 3D, sans Blender : trier ce qui bouge de ce qui est fixe, reconnaître un trépied, choisir deux images de départ, trouver le plan sous un clic |
 | `cff.py` | Lettres d'une police CFF (Type 2), incluses dans un PDF ou un .ai |
 | `cherche.py` | La liste des commandes que la recherche propose |
 | `col_places.py` | Colonnes de droite de la timeline : leur place, leur largeur, leur ordre |
@@ -391,6 +392,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `caches_bulle.py` | Les bulles des caches : sur le badge d'un calque qui sert de cache, ceux qui s'en servent ; sur l'icône Cache d'un calque qui en a plusieurs, ses caches |
 | `cadre_tourne.py` | Tourner un calque par les coins de son cadre : la souris juste à l'extérieur d'un coin, une flèche courbe s'affiche, et on tire |
 | `cage.py` | Cadre de sélection des calques de dessin |
+| `camera_monde.py` | Du suivi de caméra à la compo |
+| `camera_solve.py` | Le suivi de caméra 3D : semer des détails sur toute l'image, les suivre, écarter ce qui bouge, puis retrouver la caméra |
+| `camera_vue.py` | Le suivi de caméra 3D à l'écran : « Suivre la caméra » fait tout d'un clic, les points retrouvés s'affichent sur la vidéo, et un clic pose un texte, un solide, un objet nul ou le calque choisi dans le décor |
 | `canvas.py` | Tourner et retourner la vue de la compo, comme la rotation du canvas de Nemo : Alt+glisser, l'outil « Tourner la vue », ou l'angle affiché sous la compo |
 | `cells_ui.py` | La barre au-dessus des cases, et leurs menus |
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |

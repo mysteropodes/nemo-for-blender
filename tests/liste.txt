@@ -554,3 +554,5 @@ l t_pelure_barres
 f visionneuse
 f console
 l t_console_tri
+l t_camera
+f camera_vue

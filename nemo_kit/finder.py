@@ -2,7 +2,7 @@
 Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la liste de Blender."""
 import json
 import bpy
-from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, masques_ui, jeu_ui, multiparent, precomp_choix, pelure_volet, reperes, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, jeu_ui, masques_ui, multiparent, pelure_volet, precomp_choix, reperes, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -98,7 +98,7 @@ CMDS[:] = [
     ("Afficher les propriétés modifiées", "UU, Reveal Modified Properties", "nemo_kit.reveal_more", {"k": "U", "twice": True}, 1), ("Afficher le contour progressif", "F, Mask Feather", "nemo_kit.reveal_more", {"k": "F"}, 1),
     ("Aller au temps…", "Go to Time, Alt+Maj+J", "nemo_kit.go_time", {}, 0), ("Appliquer le dernier effet", "Apply last effect", "nemo_kit.fx_last", {}, 0), ("Verrouiller les calques", "Lock Layer, Cmd+L", "nemo_kit.layers_do", {"do": "LOCK"}, 0),
     ("Tout déverrouiller", "Unlock All Layers", "nemo_kit.layers_do", {"do": "UNLOCK"}, 0), ("Préférences", "Preferences, réglages", "screen.userpref_show", {}, 0)]
-CMDS += [("Volet Kease", "Afficher ou fermer Kease, courbes de vitesse, easing", "nemo_kit.pane", {"pane": "KEASE", "do": "SHOW"}, 0)]
+CMDS += [("Volet Kease", "Afficher ou fermer Kease, courbes de vitesse, easing", "nemo_kit.pane", {"pane": "KEASE", "do": "SHOW"}, 0)] + camera_vue.FIND
 CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0) for k, n, e in (("L", "Projet et effets", "fenêtre flottante, Project window"), ("R", "Propriétés", "fenêtre flottante, Properties window"),
     ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
 CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]

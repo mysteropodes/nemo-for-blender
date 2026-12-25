@@ -191,6 +191,10 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 |---|---|
 | `track.py` | Motion tracking and stabilisation. |
 | `track_math.py` | Tracking: the maths. |
+| `camera_vue.py` | 3D camera tracker on screen: one button, the points over the video, click to place a layer in the scene. |
+| `camera_solve.py` | Finds the shot, tracks its details, leaves out what moves on its own, and solves the camera. |
+| `camera_monde.py` | From the solve to the comp: a still camera, and a null that carries the scene. |
+| `camera_math.py` | The geometry behind it. No Blender in it. |
 | `export.py` | MP4, ProRes 4444 and PNG. |
 | `web.py` | GIF and Lottie. |
 | `renders.py` | The render queue. |
