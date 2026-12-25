@@ -8,6 +8,10 @@ on:
       systemes: {description: "machines", default: '["ubuntu-latest", "windows-latest"]'}
       lent: {description: "ralentit les gestes simulés", default: "4"}
       temps: {description: "secondes accordées à chaque série", default: "1800"}
+      fois: {description: "rejoue chaque essai autant de fois", default: "1"}
+      langue: {description: "fr ou en", default: "fr"}
+      tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
+      maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}
   push:
     branches: [main]
 permissions:
@@ -63,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(inputs.systemes || '["ubuntu-latest", "windows-latest"]') }}
-        tranche: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]   # rendu calculé par le processeur : à 3 tranches, la fin des listes ne passait jamais
+        tranche: ${{ fromJSON(inputs.tranches || '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]') }}   # rendu calculé par le processeur : à 3 tranches, la fin des listes ne passait jamais
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     steps:
@@ -95,6 +99,15 @@ jobs:
             7z x "$env:RUNNER_TEMP\m.7z" "-o$env:RUNNER_TEMP\mesa" -y | Out-Null; Copy-Item "$env:RUNNER_TEMP\mesa\x64\*.dll" "$env:RUNNER_TEMP\blender"
           }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress | Out-Null }
+      - if: runner.os == 'macOS'
+        run: |
+          sw_vers; sysctl hw.model hw.ncpu machdep.cpu.brand_string; system_profiler SPDisplaysDataType || true
+          if [ ! -d "$RUNNER_TEMP/blender/Blender.app" ]; then
+            curl -fsSL --retry 6 --retry-delay 25 --retry-all-errors -o "$RUNNER_TEMP/b.dmg" "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-macos-arm64.dmg"
+            mkdir -p "$RUNNER_TEMP/blender" "$RUNNER_TEMP/dmg"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$RUNNER_TEMP/b.dmg"
+            cp -R "$RUNNER_TEMP/dmg/Blender.app" "$RUNNER_TEMP/blender/"; hdiutil detach -quiet "$RUNNER_TEMP/dmg"
+          fi
+          command -v ffmpeg > /dev/null || brew install --quiet ffmpeg > /dev/null
       - if: steps.reserve.outputs.cache-hit != 'true'      # tout de suite : à la fin, un essai raté empêcherait de garder le téléchargement
         uses: actions/cache/save@v4
         continue-on-error: true
@@ -104,8 +117,17 @@ jobs:
         env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}
         run: |
           # écran Linux haut de 1100, comme la fenêtre : posée en bas d'un écran plus haut, elle sortait décalée de 100 points sur les captures
-          X=; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
-          eval $X python tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '4' }} --jobs 2 --temps ${{ inputs.temps || '1800' }}
+          X=; P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
+          [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
+          eval $X $P tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '4' }} --jobs 2 --temps ${{ inputs.temps || '1800' }} --fois ${{ inputs.fois || '1' }} --langue ${{ inputs.langue || 'fr' }}
+      - name: Mise à jour par-dessus la version publique
+        if: ${{ !cancelled() && inputs.maj == 'oui' && startsWith(matrix.tranche, '1/') }}
+        shell: bash
+        run: |
+          P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && E="$RUNNER_TEMP/blender/blender"
+          [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
+          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.1/nemo_kit-0.8.1.zip
+          $P tests/maj_dessus.py --blender "$E" --avant dist/avant.zip --apres dist/nemo_kit.zip --out "$RUNNER_TEMP/maj"
       - if: always()
         shell: bash
         id: n

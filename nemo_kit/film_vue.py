@@ -114,6 +114,8 @@ def expose(t, img, sp, region, samples):
 
 def _shown():
     """Minuteur : l'image est faite, la vue doit la montrer, et les modes de fusion la reprendre"""
+    if bpy.app.is_job_running("RENDER"):
+        return .2
     scene = bpy.context.scene
     _look["mine"] = True
     for k in films(scene):

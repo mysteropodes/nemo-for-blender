@@ -54,6 +54,7 @@ One file for the three systems. Needs Blender 5.2 or later, and nothing else.
 - Ready-made presets that play on opacity ended at 1% instead of 100%.
 - With Blender in English, rendering a comp filmed by a camera stopped with an error, and so did importing a page flattened to a picture.
 - With two Blender windows open, closing a comp in one could lose your own automatic keyframe settings in the other.
+- Blender could close by itself when a render started right after opening a project that uses blending modes.
 
 ## [0.8.1] - 2026-12-24, for Mac, Windows and Linux
 

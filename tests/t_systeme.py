@@ -1,4 +1,5 @@
 """Ce qui change hors du Mac. Se lance normalement, ou avec NEMO_KIT_MACHINE=win32 / linux pour faire croire au kit qu'il est ailleurs"""
+GARDE = "Cmd"                                           # en anglais, l'essai passe par la même traduction que le kit : hors du Mac, ce mot y devenait Ctrl et comptait les bons textes comme mauvais
 import os, sys, tempfile, collections; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 from bl_ext.user_default.nemo_kit import machine as M, js, scripts, keymap, shortcuts, sysfonts, langue

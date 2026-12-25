@@ -1,5 +1,5 @@
 """Outils communs aux tests avec fenêtre : clics et touches simulés, repérage des lignes de la timeline."""
-import bpy, os, sys, traceback, math
+import bpy, os, sys, time, traceback, math
 W = lambda: bpy.context.window_manager.windows[0]
 S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
@@ -12,9 +12,23 @@ def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
 def logiciel():
     """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement. AK_LOGICIEL=1 : faire comme si, pour rejouer ici ce qui échoue là-bas"""
     import gpu; return bool(os.environ.get("AK_LOGICIEL")) or any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
+def mac_loue():
+    """Un Mac virtuel (GitHub) : trois cœurs et une carte graphique partagés. L'image y est juste, la vitesse n'y dit rien : elle se mesure sur un vrai Mac"""
+    import subprocess; return sys.platform == "darwin" and subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True, text=True).stdout.startswith("VirtualMac")
+CALME = [None, 0]
+def prete():
+    """L'écran d'un Mac virtuel est plus petit que la fenêtre d'essai : elle s'ouvre à 1024 points et taille.py l'agrandit deux secondes après. L'essai attend qu'elle soit posée, puis part de la disposition d'origine"""
+    if CALME[0] is None: CALME[0] = mac_loue()
+    if not CALME[0]: return True
+    from bl_ext.user_default.nemo_kit import dispositions, docking, etapes
+    CALME[1] = CALME[1] + 1 if (W().width, W().height) == (1800, 1100) and not etapes.occupe() else 0
+    if CALME[1] < 10: return False
+    if CALME[0] == "posée": CALME[0] = False; return True
+    docking.commit(dispositions.usine(), save=False); CALME[:] = "posée", 0; return False
 def vite(n, c, i=""):
     """Une mesure de temps : sans carte graphique, un dépassement ne dit rien du kit. Il se compte à part, il ne disparaît pas"""
     if not c and logiciel(): print("A PART", n, "| trop lent ici, sans carte graphique :", i, flush=True)
+    elif not c and mac_loue(): print("A PART", n, "| trop lent sur ce Mac virtuel, à mesurer sur un vrai :", i, flush=True)
     else: ok(n, c, i)
 def simule(w, oskey=False, **m):
     """Une touche ou un geste. Les essais disent Cmd : ailleurs que sur Mac, c'est Ctrl"""
@@ -53,8 +67,11 @@ def shot(n):
 ATTENDS = "ATTENDS"                                       # une étape qui rend ce mot est rejouée au pas suivant
 def quand(cond, n=1, max=400):
     """Attendre que cond soit vraie n pas de suite, au lieu d'un nombre de pas deviné ; au bout de max pas, on passe : le contrôle suivant dira ce qui manque"""
-    k = [0, 0]
-    def f(): k[0] += 1; k[1] = k[1] + 1 if cond() else 0; return None if k[1] >= n or k[0] >= max else ATTENDS
+    k = [0, 0, 0]
+    def f():
+        k[0] += 1; k[1] = k[1] + 1 if cond() else 0; k[2] = k[2] or time.time()
+        if k[1] < n and k[0] >= max: print("DIAG attente abandonnée après", k[0], "pas et", round(time.time() - k[2]), "s", flush=True)
+        return None if k[1] >= n or k[0] >= max else ATTENDS
     return f
 def esc(): touche("ESC")
 def devant():
@@ -70,6 +87,7 @@ def devant():
 def lance(L, pas=.35):
     pas *= LENT
     def run():
+        if not prete(): return .15
         if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
         f = L.pop(0)
         try:
@@ -81,6 +99,24 @@ def lance(L, pas=.35):
 
 # ---------------------------------------------------------------- vrais glissés, étalés sur plusieurs pas
 rien = lambda: None
+def dessous(k, r="UI"):
+    """La commande du bouton qui est sous la souris, telle que Blender la donne ; vide s'il n'y en a pas"""
+    wm = bpy.context.window_manager; wm.clipboard = ""
+    for a in W().screen.areas:
+        for q in a.regions if a.type == k else ():
+            if q.type != r or wm.clipboard: continue
+            try:
+                with bpy.context.temp_override(window=W(), area=a, region=q): bpy.ops.ui.copy_python_command_button()
+            except RuntimeError: pass
+    return wm.clipboard
+def amene(ou, max=60):
+    """Le bouton est sous le bord de son volet (fenêtre basse) : la molette, comme à la main, jusqu'à ce qu'il se voie. ou() donne (région, x, y)"""
+    k = [0]
+    def f():
+        r, x, y = ou(); k[0] += 1
+        if r.y + 12 <= y <= r.y + r.height - 12 or k[0] > max: return None
+        c = r.x + r.width // 2, r.y + r.height // 2; ev(*c); ev(*c, "WHEELDOWNMOUSE" if y < r.y + 12 else "WHEELUPMOUSE", "PRESS"); return ATTENDS
+    return f
 def vue():
     """Un contexte dans la compo, même détachée dans sa fenêtre"""
     w, a = next((w, a) for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D")
@@ -97,6 +133,7 @@ def deroule(Q, pas=.1):
     pas *= LENT
     out = []
     def run():
+        if not prete(): return .15
         f = out.pop(0) if out else Q.pop(0) if Q else None
         if f is None: print("FIN"); sys.stdout.flush(); os._exit(0)
         try:
