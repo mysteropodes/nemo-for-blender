@@ -204,7 +204,9 @@ f expr_champ_ecran
 l t_fond
 l t_fusion
 l t_gravite
-l t_index
+p t_index base,cent,sortes,dossiers
+p t_index caches,trois_d,parents,liste
+p t_index annule,expression,suivi,fichier,temps
 f index_ecran
 l t_lettres_pivot
 f lignes
@@ -528,9 +530,18 @@ p t_masques script
 f masques_ecran
 p t_precomp_choix image,video,forme,texte,trois_d,produit
 p t_precomp_choix liens,durees,avant,gestes,refus,tenue
+p t_croisements jeu_masques,dessin_masque,volet_dossier
+p t_croisements precomp_masques
+p t_croisements precomp_jeu
+p t_croisements precomp_jeu_masques
 p t_precomp_choix effets1
 p t_precomp_choix effets2
-p t_precomp_choix piles
+p t_precomp_choix effets3
+p t_precomp_choix effets4
+p t_precomp_choix effets5
+p t_precomp_choix effets6
+p t_precomp_choix piles1
+p t_precomp_choix piles2
 p t_sans_kit compo_attributs
 f precomp_choix_ecran
 l t_texte_vertical

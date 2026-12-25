@@ -32,7 +32,8 @@ def place(i, bouton=False):
     for h, ids in reversed(V._state["rows"]):
         if ident in ids: return r.x + q[1] + .5 * u + (ids.index(ident) + .5) * (q[3] - q[1] - u) / len(ids), r.y + y + (.5 * u if bouton else u + (h - 1) * u / 2)
         y += h * u
-def pose(i, bouton=False, **k): return [geste(lambda: [lambda: clic(*place(i, bouton), **k)]), rien, *calme]
+def region(): return next(r for a in bpy.context.screen.areas if a.type == "NLA_EDITOR" for r in a.regions if r.type == "UI" and any(q[0].startswith("AK_PT_planche") for q in peek.panels(r)))
+def pose(i, bouton=False, **k): return [amene(lambda: (region(), *place(i, bouton))), rien, rien, geste(lambda: [lambda: clic(*place(i, bouton), **k)]), rien, *calme]
 couleurs = lambda: len({V.key(c) for c in V._state["cards"] if V.key(c) in V._pics})
 lus = []
 def compte():

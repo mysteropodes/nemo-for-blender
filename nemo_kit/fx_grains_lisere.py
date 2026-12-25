@@ -31,6 +31,8 @@ def settle(screen, off):
 def _watch(*_a):
     """bpy.context.window est vide hors d'un clic : on passe toutes les fenêtres"""
     for w in getattr(bpy.context.window_manager, "windows", ()):
+        if w.screen is None:                            # une fenêtre qui s'ouvre ou se ferme n'a pas encore, ou plus, d'écran
+            continue
         settle(w.screen, in_comp(w.scene) and any(sown(o) for o in w.view_layer.objects.selected))
 
 

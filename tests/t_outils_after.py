@@ -4,7 +4,7 @@ from types import SimpleNamespace as N
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as l2d
-from bl_ext.user_default.nemo_kit import canvas, footage, outils_clic, texte_cadre, viewer
+from bl_ext.user_default.nemo_kit import caches, canvas, footage, outils_clic, texte_cadre, viewer
 R, at = {}, [rien] * 2
 # L'heure des clics, tenue par l'essai : une machine sans carte graphique met une à deux secondes à jouer deux clics que la main ferait en un quart de seconde
 heure, DELAI = [100.0], bpy.context.preferences.inputs.mouse_double_click_time / 1000
@@ -61,7 +61,7 @@ Q = [esc, rien, rien, outil("TEXT"), rien, n0, va(400, 300), va(400, 300, "LEFTM
      # double-clic sur les boutons
      lambda: T.pick(bpy.context, []), n0, bouton("ELLIPSE", 1), rien, lambda: ok("un clic sur le bouton : rien n'est créé", len(S().objects) == R["n"]), lambda: outils_clic._click.__setitem__(0, ""), bouton("ELLIPSE"), *at, lambda: ok("deux clics : une ellipse aux mesures de la compo", len(S().objects) == R["n"] + 1 and near(cadre(act()), [0, 0, 1920, 1080]), cadre(act())), shot("ellipse"),
      n0, lambda: T.pick(bpy.context, []), bouton("RECT", 2, "Q"), rien, lambda: ok("la touche Q tapée deux fois ne crée rien", len(S().objects) == R["n"]),
-     image, rien, lambda: (setattr(R["img"], "ak_x", 700), setattr(R["img"], "ak_y", 400), T.pick(bpy.context, [R["img"]])), rien, bouton("RECT"), *at, lambda: ok("image choisie : le masque a les mesures de l'image", act() != R["img"] and near(cadre(act()), cadre(R["img"])), (act().name, cadre(act()), cadre(R["img"]))),
+     image, rien, lambda: (setattr(R["img"], "ak_x", 700), setattr(R["img"], "ak_y", 400), T.pick(bpy.context, [R["img"]])), rien, bouton("RECT"), *at, lambda: ok("image choisie : le masque a les mesures de l'image", act() == R["img"] and [near(cadre(q.obj), cadre(R["img"])) for _i, q in caches.drawn(R["img"])] == [True], (act().name, [cadre(q.obj) for _i, q in caches.drawn(R["img"])], cadre(R["img"]))),
      lambda: A("VIEW_3D").spaces.active.region_3d.__setattr__("view_camera_zoom", 40), rien, bouton("ZOOM"), *at, lambda: ok("Zoom deux fois : 100 %", (lambda: [vue().__enter__(), abs(viewer.percent(bpy.context) - 100) < 1][1])()), bouton("HAND"), *at, lambda: ok("Main deux fois : toute la compo se voit", (lambda a, b, r: a[0] >= r.x and b[0] <= r.x + r.width)(ecr(0, 1080), ecr(1920, 0), G("VIEW_3D", "WINDOW")))]
 # les vrais boutons, à la souris : la barre est là où la colonne de gauche s'arrête, sa place change avec la fenêtre
 def bouton_vrai(nom, bas, n=2, ecart=.7):

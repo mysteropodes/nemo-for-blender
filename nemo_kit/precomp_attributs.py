@@ -4,7 +4,7 @@ import json
 import re
 import bpy
 from mathutils import Matrix
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, fx, fx_pile, parents_lus, temps_lecture, tl_durees
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, fx, fx_pile, masques, parents_lus, temps_lecture, tl_durees
 from .dossier_effets import SPREAD
 from .fx_color import COLORS
 from .fx_table import CONTROL, FX, GEO, HOLES, L as LAYER
@@ -166,12 +166,7 @@ def dress(k, c, x, o, go, out):
     for a, b in ((x.ak_tl_in, k.ak_tl_in), (x.ak_tl_out, k.ak_tl_out)):
         for p in ("obj", "coll", "edge", "whole", "off", "last", "held"):
             setattr(b, p, getattr(a, p))
-    for q in x.ak_mattes:
-        n = k.ak_mattes.add()
-        n.obj, n.coll = q.obj, q.coll
-        for p in ("mode", "invert", "op"):
-            if getattr(n, p) != getattr(q, p):
-                setattr(n, p, getattr(q, p))
+    masques.cede(x, o, k)
     if x.ak_teinte_choisie:
         c.ak_teinte, c.ak_teinte_choisie = x.ak_teinte, True
     c.ak_hide, c.ak_guide, c.ak_shy, c.ak_solo, c.ak_lock = not x.ak_visible, x.ak_guide, x.ak_shy, x.ak_solo, x.hide_select

@@ -221,6 +221,22 @@ def flat(net, geo):
     return net("GeometryNodeSetPosition", {0: geo, "Position": net.vec("MULTIPLY", position(net), (1.0, 1.0, 0.0))}).outputs[0]
 
 
+INKS = {"ak_ink": "FLOAT_COLOR", "ak_ink2": "FLOAT_COLOR", "ak_ink_a": "FLOAT", "ak_uf": "FLOAT", "ak_deg": "FLOAT_VECTOR", "ak_uv": "FLOAT_VECTOR"}      # ce que la matière d'un dessin lit sur ses traits
+
+
+def inked(net, mat, was, new):
+    """Un dessin redécoupé a perdu ses couleurs, sans lesquelles sa matière est invisible. Chaque morceau reprend celles du trait qui passe devant, vu d'en haut, lues un peu en dedans de ses coins"""
+    from .fx_geo import position
+    read = {n.attribute_name for n in mat.node_tree.nodes if n.bl_idname == "ShaderNodeAttribute"} if mat and mat.node_tree else set()
+    on = lambda domain: net("GeometryNodeFieldOnDomain", {0: position(net)}, data_type="FLOAT_VECTOR", domain=domain).outputs[0]
+    at = net.vec("ADD", net.vec("ADD", net.vec("MULTIPLY", on("CORNER"), (.98,) * 3), net.vec("MULTIPLY", on("FACE"), (.02,) * 3)), (0.0, 0.0, 10.0))
+    for name in sorted(read & set(INKS)):
+        a = net("GeometryNodeInputNamedAttribute", {"Name": name}, data_type=INKS[name]).outputs["Attribute"]
+        hit = net("GeometryNodeRaycast", {"Target Geometry": was, "Attribute": a, "Source Position": at, "Ray Direction": (0.0, 0.0, -1.0), "Ray Length": 20.0}, data_type=INKS[name]).outputs["Attribute"]
+        new = net("GeometryNodeStoreNamedAttribute", {0: new, "Name": name, "Value": hit}, data_type=INKS[name], domain="CORNER").outputs[0]
+    return new
+
+
 def build(o, strokes=()):
     """Le découpage en nœuds de géométrie, un groupe par calque"""
     from .fx_geo import join, position, split
@@ -300,6 +316,8 @@ def build(o, strokes=()):
                 v = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: v}, input_type="FLOAT").outputs[0]
             v = net("GeometryNodeSampleNearestSurface", {"Mesh": surf, "Value": v, "Sample Position": position(net)}, data_type=kind).outputs[0]
             new = net("GeometryNodeStoreNamedAttribute", {0: new, "Name": name, "Value": v}, data_type=socket, domain=dom).outputs[0]
+        if o.type == "GREASEPENCIL":
+            new = inked(net, mat, part, new)
         new = marks(new, "POINT" if any_soft else "FACE", True)
         if len(Q) == len(live(o)) and not any_soft:     # rien ne sert de garder ce qu'aucun cache ne montre
             acc = total(net, o, lambda n, _q: net("GeometryNodeInputNamedAttribute", {"Name": f"ak_m{n}"}, data_type="FLOAT").outputs["Attribute"])

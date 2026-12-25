@@ -139,4 +139,4 @@ def suivi():
     index_ui.off(f); index.sync(sc); index_ui.off(e); index_ui.off(b); index_ui.off(n) if index.KEY in n else None; index.sync(sc); ok("contraintes rendues a la pile fixe", not any(index.mine(o) for o in sc.objects), [o.name for o in sc.objects if index.mine(o)]); tri(); ok("rang fixe retrouve", abs(z(f) - f.delta_location.z) < 1e-5, (z(f), f.delta_location.z))
 seul = os.environ.get("PARTIE")
 for f in (base, cent, sortes, dossiers, caches, trois_d, parents, liste, annule, expression, suivi, fichier, temps):
-    if seul in (None, "", f.__name__): essai(f)
+    if not seul or f.__name__ in seul.split(","): essai(f)

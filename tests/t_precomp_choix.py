@@ -200,9 +200,11 @@ def compare(Q):
         print("MESURE", n, B, flush=True)
     print("DIT tout dehors", dehors); print("DIT sans effet visible", muets); print("DIT petits écarts", bords); ok("effets : même image, dehors ou dedans", not faux, faux)
 def tous(): from bl_ext.user_default.nemo_kit.dossier_effets import SPREAD, UNDER; return sorted({*SPREAD, *UNDER})
-def effets1(): compare([(q,) for q in tous()[:24]])
-def effets2(): compare([(q,) for q in tous()[24:]])
-def piles(): compare([(q, w) for q in ("ramp", "quatre", "radial", "wipe", "pin", "bend", "bezier") for w in ("turb", "TURB")] + [("stroke", q) for q in ("ramp", "pin", "wipe")] + [("texte", q) for q in ("turb", "pin", "ramp")] + [("ramp", "stroke"), ("ramp", "shadow"), ("warp", "ramp"), ("pin", "bezier"), ("WARP",), ("blur", "ramp"), ("glow", "hue")])
+# coupé en parts : sans carte graphique, une machine Windows rend une douzaine d'effets en une demi-heure
+for k_ in range(6): globals()[f"effets{k_ + 1}"] = lambda k=k_: compare([(q,) for q in tous()[k::6]])
+PILES = ([(q, w) for q in ("ramp", "quatre", "radial", "wipe", "pin", "bend", "bezier") for w in ("turb", "TURB")] + [("stroke", q) for q in ("ramp", "pin", "wipe")] + [("texte", q) for q in ("turb", "pin", "ramp")] + [("ramp", "stroke"), ("ramp", "shadow"), ("warp", "ramp"), ("pin", "bezier"), ("WARP",), ("blur", "ramp"), ("glow", "hue")])
+def piles1(): compare(PILES[::2])
+def piles2(): compare(PILES[1::2])
 
 
 AK_Q = os.environ.get("AK_Q") or os.environ.get("PARTIE")
