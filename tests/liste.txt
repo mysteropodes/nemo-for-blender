@@ -110,6 +110,8 @@ l t_trajectoire
 l t_lueur
 l t_traj
 l t_expr
+l t_expr_bis suite
+l t_expr_bis boucle
 p t_effets2 rendus
 p t_effets2 echo
 p t_effets2 coins
