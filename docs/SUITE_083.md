@@ -8,6 +8,8 @@ Lire d'abord `docs/ARCHITECTURE.md`, `docs/MODULES.md` et la partie 0.8.3 de `CH
 - Passage lancé le 25/12 à 11 h 23 : https://github.com/mysteropodes/nemo-for-blender/actions/runs/51769984242 (Windows et Linux, tout). Lire les journaux avec `gh api`, corriger chaque échec à sa cause, rejouer seulement les essais touchés (`seul=`). Ne jamais effacer ni affaiblir un essai pour qu'il passe.
 - Ensuite un passage `langue=en` sur Ubuntu.
 - À regarder en premier : `pelure`, `pelure_barres`, `pelure_volet_ecran`, `contour_ecran`, `masques`, `masques_ecran`, `precomp_choix` (surtout `piles`), `precomp_choix_ecran`, `jeu`, `jeu_ecran`, `vue_plate`, `sans_kit`, `vieux`, `groupes_3d`, `export_svg`, `export_rive`, `flou_dossier`, `teinte_dossier`, `remap_dossier`, `effets_plus`, `effets_09`, `effets_nemo`, `dispo_donnees`, `dispo_vie`, `volets`.
+- `plume` et `outils` ont été adaptés aux masques (le calque reste choisi, le masque n'est plus un calque) sans avoir été rejoués : les lire en premier. Puis `boite`, `comps_film`, `fusion`, `flou_net`, `texte_trace`, `manques_lot`, `col_bords`, `caches_bulle`, `outils_groupes`, `outils_after`, `parents_bulle`.
+- Le libellé « Contour progressif » d'un masque est coupé dans Propriétés : lui donner la place ou un nom plus court.
 - Un essai court à écrire pour les croisements : un jeu de dessins qui porte plusieurs masques ; précomposer, dans les deux choix, un calque à plusieurs masques et un jeu de dessins.
 - Défauts connus : le volet dégradé (`gwipe`) posé sur un dossier fait planter `precomp_opacite.inherit` ; `fx_grains_lisere.py` ligne 16 lit `screen` quand il n'y en a pas.
 
