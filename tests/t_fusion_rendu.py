@@ -8,7 +8,18 @@ def pret():
     C["B"].active_material.ak_mode = "NORMAL"; C["sans"] = rendu("sans")[0]; C["B"].active_material.ak_mode = "DIFFERENCE"; ok("l'essai distingue les deux", np.abs(C["ref"] - C["sans"]).max() > .2)
 def seul():
     with vue(): bpy.ops.nemo_kit.render_now()
-def attend(): return bpy.app.is_job_running("RENDER")
+def libre():
+    """Provisoire : mémoire libre de la machine, promise libre, prise par Blender, en Mo"""
+    if sys.platform != "win32": return ""
+    import ctypes as c
+    class M(c.Structure): _fields_ = [("n", c.c_ulong), ("pc", c.c_ulong)] + [(k, c.c_ulonglong) for k in ("tp", "ap", "tf", "af", "tv", "av", "e")]
+    class P(c.Structure): _fields_ = [("n", c.c_ulong), ("f", c.c_ulong)] + [(k, c.c_size_t) for k in ("pw", "w", "a", "b", "e", "d", "pf", "ppf", "priv")]
+    m, q = M(), P(); m.n, q.n = c.sizeof(M), c.sizeof(P); c.windll.kernel32.GlobalMemoryStatusEx(c.byref(m)); c.windll.kernel32.GetCurrentProcess.restype = c.c_void_p; c.windll.psapi.GetProcessMemoryInfo(c.c_void_p(c.windll.kernel32.GetCurrentProcess()), c.byref(q), q.n); return [v >> 20 for v in (m.ap, m.af, q.priv)]
+VU = [time.time(), None]
+def attend():
+    j = bpy.app.is_job_running("RENDER"); v = (j, len(glob.glob(D + "anim_*.png")), len(glob.glob(D + "file*.png")))
+    if v != VU[1]: VU[1] = v; print("DIAG", round(time.time() - VU[0]), "s, en route, animation, file :", *v, libre(), flush=True)
+    return j
 def propre(n): ok("rien ne reste, " + n, not fusion._armed and not [q for q in bpy.data.scenes if q.name.startswith("Nemo Kit – ")] and not [g for g in bpy.data.node_groups if g.name.startswith("Nemo Kit – tranche")] and S().compositing_node_group == C["tree"], (fusion._armed, [q.name for q in bpy.data.scenes]))
 def seul2():
     ok("F12 : fini", not attend()); bpy.data.images["Render Result"].save_render(D + "f12.png", scene=S()); d = np.abs(lit(D + "f12.png") - C["ref"]).max() * 255; ok("F12 : l'image fondue", d <= 1.01, d); propre("F12")

@@ -67,8 +67,11 @@ def shot(n):
 ATTENDS = "ATTENDS"                                       # une étape qui rend ce mot est rejouée au pas suivant
 def quand(cond, n=1, max=400):
     """Attendre que cond soit vraie n pas de suite, au lieu d'un nombre de pas deviné ; au bout de max pas, on passe : le contrôle suivant dira ce qui manque"""
-    k = [0, 0]
-    def f(): k[0] += 1; k[1] = k[1] + 1 if cond() else 0; return None if k[1] >= n or k[0] >= max else ATTENDS
+    k = [0, 0, 0]
+    def f():
+        k[0] += 1; k[1] = k[1] + 1 if cond() else 0; k[2] = k[2] or time.time()
+        if k[1] < n and k[0] >= max: print("DIAG attente abandonnée après", k[0], "pas et", round(time.time() - k[2]), "s", flush=True)
+        return None if k[1] >= n or k[0] >= max else ATTENDS
     return f
 def esc(): touche("ESC")
 def devant():
