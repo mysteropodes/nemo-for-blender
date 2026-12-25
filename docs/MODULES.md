@@ -1,6 +1,6 @@
 # Every file
 
-The 564 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 565 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
