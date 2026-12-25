@@ -16,7 +16,7 @@ def animators(o):
 
 def active(o):
     from .text_path import spec
-    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "boite"} for s in fx_pile.stack(o)) or lettres.on(o) or spec(o) is not None)
+    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite"} for s in fx_pile.stack(o)) or lettres.on(o) or spec(o) is not None)
 
 
 def start(o, i):
@@ -152,7 +152,8 @@ def follow(o):
             q = inputs(m)["Ancrage"]
             if abs(q.value - side) > 1e-6:
                 q.value, moved = side, True
-    styled = lettres.follow(o, facts(o))
+    from . import text_vertical
+    styled, moved = lettres.follow(o, facts(o)), text_vertical.follow(o, facts(o)) or moved
     if boite_pose.follow(o) or moved or styled:
         o.update_tag()
     return styled is not None                           # faux : un style ou une police de plus, il faut d'autres nœuds
@@ -162,7 +163,7 @@ def build(o, mat):
     """Pose les modificateurs du texte ; appelé par fx_geo, avant les autres effets → vrai si le texte est animé"""
     if not active(o):
         return False
-    from . import text_path
+    from . import text_path, text_vertical
     from .fx_noeuds import drive
     road = text_path.spec(o)
 
@@ -172,6 +173,7 @@ def build(o, mat):
         return m, {it.name: it.identifier for it in g.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT"}
     add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
     lettres.build(o, add, text_path.source if road else None, TEXT)
+    text_vertical.pose(o, add)
     if boite_pose.boxes(o):
         boite_pose.landmarks(add)
     for i, _k, on in animators(o):

@@ -8,6 +8,7 @@
 - **Textured brushes**: five materials and eight patterns, or your own image, in the nib of a brush.
 - **Frame rate and loop** of a video or an image sequence, in one window.
 - **3D groups**: put layers in one group that turns in X, Y and Z and moves in depth as a whole. A folder gets the 3D cube too, and a mask drawn on it cuts all of it at once. *By salahhim.*
+- **Vertical text**: one click writes a text from top to bottom, one column per line. The spacing and the order of the columns are settings you can animate.
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
 
 **Fixed**

@@ -335,4 +335,4 @@ class Read(Svg):
         ad = o.animation_data
         if ad and any(d.data_path not in mine | {'["ak_trans"]'} for d in ad.drivers) or any(m.type not in {"NODES"} for m in o.modifiers) or o.type == "GREASEPENCIL" or "ak_textes" in o:
             return True
-        return any(k in ("effector", "echo", "rope", "boole", "bend", "chemin", "bezier", "warp") or h is not None or any(q[2] == L and o.get(f"fx{i}_{q[0]}") for q in FX[k][3]) for i, k, on, h in full(o) if on and k in FX)
+        return any(k in ("effector", "echo", "rope", "boole", "bend", "chemin", "vertical", "bezier", "warp") or h is not None or any(q[2] == L and o.get(f"fx{i}_{q[0]}") for q in FX[k][3]) for i, k, on, h in full(o) if on and k in FX)

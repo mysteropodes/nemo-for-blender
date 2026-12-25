@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, boite_ui, brosses_ui, bucket, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, tous_ensemble, units
+from . import align, boite_ui, brosses_ui, bucket, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -174,7 +174,9 @@ class AK_PT_text(_P):
                 panes.line(c, n).prop(d, q, text="")
             if in_comp(context.scene) and o.select_get():
                 shape_look.draw_text(c, context)
-            l.row(align=True).prop(d, "align_x", expand=True, icon_only=True)
+            r = l.row()
+            r.row(align=True).prop(d, "align_x", expand=True, icon_only=True)
+            text_vertical_ui.button(r, context)
             boite_ui.button(l, context)
             l.operator("nemo_kit.show_text", text="Animer ce texte", icon="FONT_DATA")
         m = modifier_of(o)

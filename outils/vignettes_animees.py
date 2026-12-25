@@ -7,7 +7,7 @@ SEUL = RIEN.split(",") if RIEN else []
 N = 12
 Z = lambda *k: {q: 0 for q in k}
 # effet → départ des réglages ; ils vont de là à leur valeur dans CAS, puis reviennent
-VA = {"boite": dict(ouvre=0), "blur": Z("rayon"), "dblur": Z("rayon"), "rblur": Z("zoom"), "sharp": Z("total"), "bright": Z("lum", "con"), "tint": Z("total"), "levels": dict(ib=0, iw=255), "curves": Z("total"), "expo": dict(expo=-1.3), "tri": dict(melange=100), "bw": dict(r=-60, j=-20),
+VA = {"boite": dict(ouvre=0), "vertical": dict(v_ecart=0, v_colonne=0), "blur": Z("rayon"), "dblur": Z("rayon"), "rblur": Z("zoom"), "sharp": Z("total"), "bright": Z("lum", "con"), "tint": Z("total"), "levels": dict(ib=0, iw=255), "curves": Z("total"), "expo": dict(expo=-1.3), "tri": dict(melange=100), "bw": dict(r=-60, j=-20),
       "vib": dict(vib=-100, sat=-40), "swap": Z("tol", "doux"), "lut": Z("total"), "photo": Z("densite"), "balance": dict(sb=-80, mr=50, mb=-50, cr=-60), "grain": Z("quantite"), "invert": Z("total"), "mask": Z("doux"), "luma": dict(noir=10), "choke": dict(quantite=20),
       "couche": Z("opacite"), "twirl": dict(angle=-190), "bulge": Z("hauteur"), "aberration": Z("quantite"), "pin": Z("hgx", "hgy", "bgx", "bgy", "hdx", "hdy", "bdx"), "disp": Z("x", "y"), "transfo": dict(sx=100, sy=100, rot=0, skew=0), "warp": dict(force=-60),
       "mirror": dict(y=-110), "bend": dict(force=-70), "polar": Z("part"), "lens": Z("force"), "bezier": Z("h1y", "h2y", "b1y", "b2y", "g1x", "d2x"), "trim": dict(debut=0, fin=2), "corner": Z("rayon"), "offset": dict(quantite=-16), "pucker": dict(quantite=-45),

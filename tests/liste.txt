@@ -510,3 +510,4 @@ f boite_ecran
 p t_sans_kit boite
 f groupes_3d
 f volets_pleins
+l t_texte_vertical

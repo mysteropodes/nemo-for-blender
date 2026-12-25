@@ -254,6 +254,7 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `index.py` | Animated layer order. |
 | `folder_time.py` | Time remapping of a folder. |
 | `text_path.py` | Text along a path. |
+| `text_vertical.py`, `text_vertical_ui.py` | Vertical text: one letter per step, one column per line. The letters are placed before the animators and the boxes. |
 | `fx_clip.py` | Copy an effect or a property. |
 | `fx_more.py` | Copies effector, tube and rope, extrusion. |
 | `fx_rope.py` | Gravity on a stroke. |

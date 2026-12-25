@@ -44,7 +44,7 @@ def _strip(n):
     for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
         if k in n:
             del n[k]
-    fx.save(n, [q for q in fx_pile.stack(n) if q[1] not in {"texte", "chemin", "follow"}])
+    fx.save(n, [q for q in fx_pile.stack(n) if q[1] not in {"texte", "chemin", "vertical", "follow"}])
 
 
 def _moves(o):
@@ -92,7 +92,7 @@ def _shape(context, src, paths, name):
 
 def _dress(context, src, n):
     """Repose sur n les effets de src"""
-    E = [e for e in presets.read(src)["effets"] if e["sorte"] not in {"texte", "chemin", "follow"} and fx_pile.fits(n, e["sorte"])]
+    E = [e for e in presets.read(src)["effets"] if e["sorte"] not in {"texte", "chemin", "vertical", "follow"} and fx_pile.fits(n, e["sorte"])]
     if E:
         presets.apply(context, n, {"effets": E}, context.scene.frame_current)
     T().prepare_opacity(n)

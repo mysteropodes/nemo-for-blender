@@ -155,7 +155,7 @@ def where(o):
 def fits(o, kind):
     """Cet effet va-t-il sur ce calque ou ce dossier ?"""
     w = where(o)
-    if kind in {"texte", "chemin", "boite"} and o.type != "FONT":
+    if kind in {"texte", "chemin", "vertical", "boite"} and o.type != "FONT":
         return False
     if kind in {"rope", "forme"}:
         return o.type == "CURVE" and w == "F"

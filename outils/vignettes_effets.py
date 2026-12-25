@@ -67,7 +67,7 @@ SQ, EL, TX, ST, IM = "RECT", "ELLIPSE", "TEXT", "star", "img"
 J4 = dict(a=(1, .2, .12, 1), b=(1, .7, .1, 1), c=(.1, .3, 1, 1), d=(.6, .1, .8, 1))
 # effet → (ce qu'on pose, réglages, fond)
 CAS = {
-    "boite": (TX, {}),
+    "boite": (TX, {}), "vertical": (TX, {}),
     "blur": (IM, dict(rayon=26)), "dblur": (IM, dict(rayon=110, angle=90)), "rblur": (IM, dict(zoom=45, x=130, y=20)), "sharp": (IM, dict(total=100)),
     "hue": (IM, dict(teinte=150)), "bright": (IM, dict(lum=25, con=70)), "tint": (IM, dict(noir=(.02, .03, .2, 1), blanc=(1, .75, .45, 1))), "levels": (IM, dict(ib=70, iw=190)), "curves": (IM, {}), "expo": (IM, dict(expo=1.3)),
     "tri": (IM, dict(clair=(1, .9, .6, 1), moyen=(.9, .15, .25, 1), fonce=(.03, .05, .25, 1))), "bw": (IM, {}), "vib": (IM, dict(vib=100, sat=40)), "swap": (IM, dict(c1=(1, .5, .3, 1), c2=(.1, .75, .7, 1), tol=45, doux=30)),
@@ -121,6 +121,7 @@ def cas(kind):
     if kind == "boole":
         o.location.x = -.8; b = pose(EL, JAUNE); taille(b, 270); b.location = (1.1, -.8, 0); V = dict(V, avec=b); bpy.ops.object.select_all(action="DESELECT"); seul(o)
     seul(o)
+    if kind == "vertical": o.data.body, o.data.size, o.data.align_x, o.scale = "NEMO\nKIT", 1.05, "CENTER", (1, 1, 1); o.location.x = .65
     if kind == "texte": S.frame_set(0); bpy.ops.nemo_kit.animate_text(style="WAVE", by="0", out="IN"); S.frame_set(9); return
     print("POSE", kind, bpy.ops.nemo_kit.fx_add(kind=kind)); x = C.object; i = regle(x, kind, V)
     if kind == "curves": curves.shape(x, i, [(0, 0), (.3, .12), (.65, .85), (1, 1)], 0)

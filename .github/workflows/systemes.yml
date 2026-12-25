@@ -12,6 +12,7 @@ on:
       langue: {description: "fr ou en", default: "fr"}
       tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
       maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}
+      lecteur_mac: {description: "oui : fabrique seulement le lecteur de .riv du Mac", default: "non"}
   push:
     branches: [main]
 permissions:
@@ -51,10 +52,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {nom: linux-x64, os: ubuntu-latest, fichier: linux_x64.so, conteneur: "quay.io/pypa/manylinux_2_28_x86_64"}
-          - {nom: windows-x64, os: windows-2022, fichier: windows_x64.dll}     # son Clang et sa bibliothèque C++ vont ensemble
-          - {nom: macos-arm64, os: macos-26, fichier: macos_arm64.dylib}        # macos-latest : aucune machine libre, deux fois de suite
+        # celui du Mac se fabrique sur un Mac (moteur_rive/construire.sh) et reste dans le dépôt : les machines macOS se font attendre
+        include: ${{ fromJSON(inputs.lecteur_mac == 'oui' && '[{"nom":"macos-arm64","os":"macos-26","fichier":"macos_arm64.dylib"}]' || '[{"nom":"linux-x64","os":"ubuntu-latest","fichier":"linux_x64.so","conteneur":"quay.io/pypa/manylinux_2_28_x86_64"},{"nom":"windows-x64","os":"windows-2022","fichier":"windows_x64.dll"}]') }}
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.conteneur }}
     timeout-minutes: 120

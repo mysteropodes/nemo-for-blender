@@ -12,7 +12,7 @@ PIXELS = set("""rayon largeur hauteur distance lissage x y dx dy fx fy px py pz 
 # les exceptions : (effet, réglage) → famille, ou "" pour un simple nombre
 OWN = {("ondes", "fin"): "x", ("trim", "decal"): "a", ("bend", "force"): "a", ("glow", "force"): "q", ("sweep", "force"): "q", ("flare", "force"): "q", ("bolt", "force"): "q", ("edges", "force"): "q", ("rays", "force"): "q",
        ("caustic", "force"): "q", ("relief", "force"): "q", ("bulge", "hauteur"): "d", ("rblur", "zoom"): "q", ("pucker", "quantite"): "d", ("vignette", "taille"): "q", ("tile", "l"): "q", ("tile", "h"): "q",
-       ("tile", "sl"): "q", ("tile", "sh"): "q", ("transfo", "sx"): "q", ("transfo", "sy"): "q", ("transfo", "skew"): "a", ("repeat", "ech"): "q", ("effector", "ech"): "q", ("kaleido", "ech"): "q", ("texte", "t_ech"): "q",
+       ("tile", "sl"): "q", ("tile", "sh"): "q", ("transfo", "sx"): "q", ("vertical", "v_ecart"): "q", ("vertical", "v_colonne"): "q", ("transfo", "sy"): "q", ("transfo", "skew"): "a", ("repeat", "ech"): "q", ("effector", "ech"): "q", ("kaleido", "ech"): "q", ("texte", "t_ech"): "q",
        ("iris", "dedans"): "q", ("fractal", "con"): "q", ("fractal", "taille"): "q", ("rough", "taille"): "q", ("aqua", "bord"): "q", ("aqua", "nuage"): "q", ("aqua", "grain"): "q", ("rope", "rafales"): "q", ("rope", "reaction"): "q",
        ("haze", "vitesse"): "q", ("ondes", "vitesse"): "q", ("reseau", "vitesse"): "q", ("caustic", "vitesse"): "q", ("grains", "herite"): "d", ("grains", "etire"): "q", ("grains", "tempo"): "q", ("grains", "etaille"): "q", ("grains", "eelan"): "q",
        ("spectrum", "ligne"): "", ("mosaic", "h"): "", ("mosaic", "v"): "", ("bright", "lum"): "", ("bright", "con"): "", **{("bw", k): "d" for k in "rjvcbm"},

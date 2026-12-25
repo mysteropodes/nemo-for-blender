@@ -1,6 +1,6 @@
 """Ce que l'effet Boîte demande au calque : quels nœuds poser, quelles lignes, quels mots ou quelles lettres encadrer"""
 import re
-from . import boite, boite_coupe, boite_table as t, text_path
+from . import boite, boite_coupe, boite_table as t, text_path, text_vertical
 from .aplats import flat_color
 from .boite_modeles import values
 from .comp import PX
@@ -126,7 +126,7 @@ def read(o, i):
     C = choices(o, i, t.KIND)
     get = lambda k: o.get(prop(i, k), t.START[k]) or (0 if k in t.LISTS else 1)
     C = {k: 0 if t.idle(k, get) else v for k, v in C.items()}
-    road = text_path.spec(o) is not None                # sur un tracé, une lettre n'est plus où elle était au repos : on la mesure en place
+    road = text_path.spec(o) is not None or text_vertical.on(o)      # sur un tracé ou en colonne, une lettre n'est plus où elle était au repos : on la mesure en place
     C["mesure"] = 2 if road and not C["mesure"] else C["mesure"]
     C["penche"] = int(C["par"] > 1 and (road or C["mesure"] == 2 and not C["reunir"]))     # un mot ou une lettre qui tourne emmène sa boîte
     return C
