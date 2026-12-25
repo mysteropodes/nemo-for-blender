@@ -291,8 +291,6 @@ f fusion_endurance
 f fusion_fenetres
 f fusion_rendu
 f fusion_pendant
-f fusion_temoin nu
-f fusion_temoin kit
 f fusion_vitesse
 f reglage_vue
 f reglage_vue2
