@@ -111,6 +111,8 @@ l t_lueur
 l t_traj
 l t_expr
 l t_expr_bis suite
+l t_pilote_nu nu
+l t_pilote_nu kit
 l t_expr_bis boucle
 p t_effets2 rendus
 p t_effets2 echo
