@@ -50,7 +50,26 @@
 </tbody></table></div>
 <p><b class="ui">Tenir</b> donne la même durée à chaque dessin : 2 pour animer sur deux images.</p>
 <h3 id="onion-skin">Pelure d'oignon <a class="anchor" href="#onion-skin" aria-label="Lien vers cette section">#</a></h3>
-<p>Les dessins d'avant sont en rouge, ceux d'après en bleu. Règle leur nombre et leur opacité dans le menu <b class="ui">Pelure d&#x27;oignon</b>. <b class="ui">Seulement le calque choisi</b> cache celle des autres calques.</p>
+<p>La pelure d'oignon montre les dessins voisins par transparence : ceux d'avant en rouge doux, ceux d'après en bleu doux. <kbd>O</kbd> l'allume et l'éteint.</p>
+<p>Le volet <b class="ui">Pelure d&#x27;oignon</b>, au-dessus de la planche, montre une barre par dessin voisin. Plus la barre est haute, plus ce dessin se voit. À gauche les dessins d'avant, à droite ceux d'après. Le menu <b class="ui">Pelure d&#x27;oignon</b> de la timeline y mène aussi : <b class="ui">Régler dessin par dessin…</b></p>
+<!-- capture à faire sur Mac : le volet Pelure d'oignon et ses barres, avec un dessin et ses fantômes dans la vue -->
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Geste</th><th scope="col">Résultat</th></tr></thead><tbody>
+<tr><td>Tirer une barre</td><td>Règle l'opacité de ce dessin</td></tr>
+<tr><td>Tirer en passant sur plusieurs barres</td><td>Les règle toutes d'un geste</td></tr>
+<tr><td>Tirer avec <kbd>Alt</kbd></td><td>Règle pareil le dessin d'en face : avant et après ensemble</td></tr>
+<tr><td>Tirer avec <kbd>Maj</kbd></td><td>Monte ou descend toutes les barres à la fois, en gardant leurs écarts</td></tr>
+<tr><td>Clic sur un numéro</td><td>Cache ce dessin, ou le remet comme il était</td></tr>
+<tr><td>Clic sur la barre du milieu</td><td>Éteint ou rallume toute la pelure</td></tr>
+<tr><td><kbd>Échap</kbd> pendant le geste</td><td>Annule</td></tr>
+</tbody></table></div>
+<ul>
+<li><b class="ui">Dégradé régulier</b> oublie tes réglages : les dessins s'effacent peu à peu en s'éloignant, avec une seule opacité pour tout.</li>
+<li>Les deux carrés de <b class="ui">Couleurs</b> changent la couleur des dessins d'avant et d'après.</li>
+<li><b class="ui">Dessins</b> compte en dessins : une barre, un dessin, quelle que soit sa durée. <b class="ui">Images</b> compte en images de la timeline.</li>
+<li><b class="ui">Contour seul</b> montre les voisins en lignes fines. <b class="ui">Poses clés seulement</b> saute les intervalles calculés. <b class="ui">Boucler : la première pose à la fin</b> aide à fermer un cycle.</li>
+<li><b class="ui">Seulement le calque choisi</b> cache la pelure des autres calques.</li>
+</ul>
 <h2 id="automatic-in-betweens">Intervalles automatiques <a class="anchor" href="#automatic-in-betweens" aria-label="Lien vers cette section">#</a></h2>
 <ol>
 <li>Fais deux dessins clés, avec des images entre les deux.</li>
@@ -108,6 +127,30 @@
 <li>L'épingle garde la planche sous les yeux quand tu choisis un autre calque.</li>
 </ul>
 <!-- drawing-sheet-FIN -->
+<!-- drawing-set-DEBUT -->
+<h2 id="drawing-set">Jeu de dessins <a class="anchor" href="#drawing-set" aria-label="Lien vers cette section">#</a></h2>
+<p>Une main en cinq dessins, une tête en trois vues : un jeu de dessins n'en montre qu'un à la fois, et tu choisis lequel.</p>
+<ol>
+<li>Mets les dessins dans un dossier : un calque par dessin, forme, image, texte ou sous-dossier. Un calque dessiné à la main marche aussi : chacun de ses dessins compte.</li>
+<li>Clic droit sur le dossier ou le calque : <b class="ui">Faire un jeu de dessins</b>.</li>
+<li>Dans <b class="ui">Propriétés</b>, le volet <b class="ui">Jeu de dessins</b> montre une vignette par dessin. Clique sur celle que tu veux voir.</li>
+</ol>
+<!-- capture à faire sur Mac : le volet Jeu de dessins avec les vignettes d'une main, et la compo à côté -->
+<ul>
+<li>Allume le chronomètre : chaque clic sur une vignette pose alors une clé. Le dessin change d'un coup, sans fondu.</li>
+<li><kbd>Alt</kbd> et clic sur une vignette choisit ce dessin, pour le corriger.</li>
+<li>Tu peux renommer, déplacer ou ajouter un dessin : les clés suivent.</li>
+<li><b class="ui">Défaire le jeu</b> remontre tous les dessins. Le numéro et ses clés s'en vont.</li>
+</ul>
+<h3 id="follow-a-bone">Suivre un os <a class="anchor" href="#follow-a-bone" aria-label="Lien vers cette section">#</a></h3>
+<p>Le jeu peut choisir le dessin tout seul, d'après un angle. Tourne le poignet, et la main change.</p>
+<ol>
+<li>Dans le volet <b class="ui">Jeu de dessins</b>, clique sur <b class="ui">Suivre un os…</b></li>
+<li>Choisis un os, deux pins de <b class="ui">Shapper</b>, ou un calque qui tourne.</li>
+<li><b class="ui">De</b> est l'angle où commence le premier dessin, <b class="ui">À</b> celui où finit le dernier. Les dessins se partagent l'espace entre les deux.</li>
+</ol>
+<p>Une réglette montre l'angle du moment et le dessin qu'il donne. La croix à côté du nom de l'os arrête le suivi : tes clés d'avant reviennent.</p>
+<!-- drawing-set-FIN -->
 <!-- linked-drawings-DEBUT -->
 <h2 id="linked-drawings">Dessins liés <a class="anchor" href="#linked-drawings" aria-label="Lien vers cette section">#</a></h2>
 <p>Avec <b class="ui">Dessins liés</b> coché, répéter ou poser un dessin réutilise le même : corrige-le à un endroit, il est corrigé partout. Décoche pour faire des copies à part.</p>
@@ -131,8 +174,8 @@
 <p>Un dessin est un calque : dans l'onglet <b class="ui">Motion</b>, il a sa position, son échelle, ses parents et ses expressions. <b class="ui">Shapper</b> peut le plier : voir <a href="shapes-text.html#bend-a-layer">Plier un calque</a>.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="3d-camera.html"><small>Précédent</small>3D et caméra</a><a rel="next" href="brushes-space.html"><small>Suivant</small>Brosses et dessin dans l'espace</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#drawing-set">Jeu de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.3. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

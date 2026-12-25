@@ -30,11 +30,33 @@
 <li>Select the image.</li>
 <li>Draw a shape over it (<kbd>Q</kbd>), or a path with the pen (<kbd>G</kbd>).</li>
 </ol>
-<p>The shape becomes a mask layer. Its <b class="ui">Feather Edges</b>, <b class="ui">Expansion</b>, <b class="ui">Mask opacity</b> and <b class="ui">Invert</b> settings are in the <b class="ui">Effects</b> tab. It animates like any layer.</p>
+<p>The closed path cuts the image right away. The image stays selected, and the mask belongs to it: it follows the image everywhere, and is copied and deleted with it. A video, a shape, a text, a drawing or a folder can be masked the same way.</p>
 <p><kbd>M</kbd> twice shows the masks in the timeline, <kbd>F</kbd> shows their feather.</p>
+<!-- several-masks-DEBUT -->
+<h2 id="several-masks">Several masks on one layer <a class="anchor" href="#several-masks" aria-label="Link to this section">#</a></h2>
+<p>A layer can carry as many masks as you like. Keep the pen and draw another path: that is one more mask. The list is in <b class="ui">Properties</b>, <b class="ui">Masks</b> panel, and in the timeline, under the layer.</p>
+<!-- capture à faire sur Mac : la même photo avec deux masques, interface en anglais -->
+<p>Each mask has a mode, which says how it combines with the ones above. They are computed from top to bottom: their order counts.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Mode</th><th scope="col">What you see</th></tr></thead><tbody>
+<tr><td><b class="ui">Add</b></td><td>What the masks above show, plus this one</td></tr>
+<tr><td><b class="ui">Subtract</b></td><td>What the ones above show, except here: to make a hole</td></tr>
+<tr><td><b class="ui">Intersection</b></td><td>Only where they overlap</td></tr>
+<tr><td><b class="ui">Difference</b></td><td>One or the other, but not where they overlap</td></tr>
+<tr><td><b class="ui">None</b></td><td>Nothing is cut. The path stays, for later</td></tr>
+</tbody></table></div>
+<ul>
+<li>The eye turns a mask off without removing it. The box next to the mode inverts it: it keeps what it was removing.</li>
+<li>The arrows of the list change the order. <b class="ui">+</b> starts a new path.</li>
+<li>Below the list, the selected mask has its settings: <b class="ui">Path</b>, <b class="ui">Soft edge</b>, <b class="ui">Opacity</b> and <b class="ui">Expansion</b>, which widens or tightens it. Each one has a stopwatch.</li>
+<li>To edit a path, click the name of the mask: the pen is ready. Double-click its name in the timeline to rename it.</li>
+<li>Right-click its line in the timeline to duplicate, move up, move down or delete it.</li>
+</ul>
+<p class="note">On a nested comp, a soft edge can reveal a layer underneath where two layers overlap. Then tick <b class="ui">Cut the comp as one image</b>, below the list.</p>
+<!-- several-masks-FIN -->
 <!-- mask-feather-DEBUT -->
 <h3 id="mask-feather">Soften the edge in places <a class="anchor" href="#mask-feather" aria-label="Link to this section">#</a></h3>
-<p><b class="ui">Feather Edges</b> softens the whole outline the same way. For an edge that is crisp here and very soft there, take <b class="ui">Mask Feather</b>: press <kbd>G</kbd> three times from the selection tool, after the pen and <b class="ui">Edit lines</b>. Select the mask, or the image it cuts.</p>
+<p>The <b class="ui">Soft edge</b> setting of a mask softens the whole outline the same way. For an edge that is crisp here and very soft there, take <b class="ui">Mask Feather</b>: press <kbd>G</kbd> three times from the selection tool, after the pen and <b class="ui">Edit lines</b>. Select the mask, or the image it cuts.</p>
 <figure><a class="shot" href="img/mask-feather.png"><img src="img/mask-feather.png" width="1800" height="1100" alt="A mask with an edge that is crisp on one side and very soft on the other, with the dashed line of the tool" loading="lazy"></a><figcaption>Crisp on the left, very soft on the right.</figcaption></figure>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
@@ -47,7 +69,7 @@
 <tr><td><kbd>Esc</kbd></td><td>During the gesture: cancels. Otherwise: back to the selection tool</td></tr>
 </tbody></table></div>
 <p>The dashed line shows where the fade ends, and a label gives its width in pixels.</p>
-<p>These widths belong to the path: they animate with it. If the path has keyframes, your gesture sets one at the playhead. <b class="ui">Feather Edges</b> adds to them, all around the outline.</p>
+<p>These widths belong to the path: they animate with it. If the path has keyframes, your gesture sets one at the playhead. <b class="ui">Soft edge</b> adds to them, all around the outline.</p>
 <p>The tool also works on a closed shape, with no image underneath. It adds the <b class="ui">Mask</b> effect to it.</p>
 <!-- mask-feather-FIN -->
 <h2 id="track-mattes">Track mattes <a class="anchor" href="#track-mattes" aria-label="Link to this section">#</a></h2>
@@ -68,8 +90,8 @@
 <p><b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Adjustment layer</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>): its effects act on everything below. Inside a folder, it only acts on that folder's content.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="shapes-text.html"><small>Previous</small>Shapes, pen and text</a><a rel="next" href="folders-comps.html"><small>Next</small>Folders and comps</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#several-masks">Several masks on one layer</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.3. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

@@ -50,7 +50,26 @@
 </tbody></table></div>
 <p><b class="ui">Hold</b> gives every drawing the same length: 2 to animate on twos.</p>
 <h3 id="onion-skin">Onion skin <a class="anchor" href="#onion-skin" aria-label="Link to this section">#</a></h3>
-<p>Earlier drawings are red, later ones blue. Set how many and how opaque in the <b class="ui">Onion skin</b> menu. <b class="ui">Only the selected layer</b> hides the other layers'.</p>
+<p>Onion skin shows the neighboring drawings through the current one: earlier ones in soft red, later ones in soft blue. <kbd>O</kbd> turns it on and off.</p>
+<p>The <b class="ui">Onion skin</b> panel, above the drawings, shows one bar per neighboring drawing. The taller the bar, the more visible the drawing. Earlier drawings are on the left, later ones on the right. The <b class="ui">Onion skin</b> menu of the timeline leads there too: <b class="ui">Set drawing by drawing…</b></p>
+<!-- capture à faire sur Mac : le volet Onion skin et ses barres, interface en anglais -->
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Drag a bar</td><td>Sets the opacity of that drawing</td></tr>
+<tr><td>Drag across several bars</td><td>Sets them all in one gesture</td></tr>
+<tr><td>Drag with <kbd>Alt</kbd></td><td>Sets the drawing on the other side the same way: before and after together</td></tr>
+<tr><td>Drag with <kbd>Shift</kbd></td><td>Raises or lowers every bar at once, keeping their proportions</td></tr>
+<tr><td>Click a number</td><td>Hides that drawing, or brings it back as it was</td></tr>
+<tr><td>Click the middle bar</td><td>Turns the whole onion skin off or on</td></tr>
+<tr><td><kbd>Esc</kbd> during the drag</td><td>Cancels</td></tr>
+</tbody></table></div>
+<ul>
+<li><b class="ui">Even falloff</b> forgets your settings: drawings fade with distance, with a single opacity for all.</li>
+<li>The two squares of <b class="ui">Colors</b> change the color of earlier and later drawings.</li>
+<li><b class="ui">Drawings</b> counts in drawings: one bar, one drawing, however long it lasts. <b class="ui">Frames</b> counts in timeline frames.</li>
+<li><b class="ui">Outline only</b> shows the neighbors as thin lines. <b class="ui">Key poses only</b> skips the computed in-betweens. <b class="ui">Loop: the first pose at the end</b> helps close a cycle.</li>
+<li><b class="ui">Only the selected layer</b> hides the onion skin of the other layers.</li>
+</ul>
 <h2 id="automatic-in-betweens">Automatic in-betweens <a class="anchor" href="#automatic-in-betweens" aria-label="Link to this section">#</a></h2>
 <ol>
 <li>Make two key drawings, with frames between them.</li>
@@ -108,6 +127,30 @@
 <li>The pin keeps the panel in place when you select another layer.</li>
 </ul>
 <!-- drawing-sheet-FIN -->
+<!-- drawing-set-DEBUT -->
+<h2 id="drawing-set">Drawing set <a class="anchor" href="#drawing-set" aria-label="Link to this section">#</a></h2>
+<p>A hand in five drawings, a head in three views: a drawing set shows only one at a time, and you pick which.</p>
+<ol>
+<li>Put the drawings in a folder: one layer per drawing, whether a shape, an image, a text or a subfolder. A hand-drawn layer works too: each of its drawings counts.</li>
+<li>Right-click the folder or the layer: <b class="ui">Make a Drawing Set</b>.</li>
+<li>In <b class="ui">Properties</b>, the <b class="ui">Drawing Set</b> panel shows one thumbnail per drawing. Click the one you want to see.</li>
+</ol>
+<!-- capture à faire sur Mac : le volet Drawing Set avec les vignettes d'une main, interface en anglais -->
+<ul>
+<li>Turn the stopwatch on: each click on a thumbnail then sets a keyframe. The drawing swaps at once, with no fade.</li>
+<li><kbd>Alt</kbd> and click on a thumbnail selects that drawing, so you can fix it.</li>
+<li>You can rename, move or add a drawing: the keyframes follow.</li>
+<li><b class="ui">Undo Set</b> shows all the drawings again. The number and its keyframes go away.</li>
+</ul>
+<h3 id="follow-a-bone">Follow a bone <a class="anchor" href="#follow-a-bone" aria-label="Link to this section">#</a></h3>
+<p>The set can pick the drawing by itself, from an angle. Turn the wrist, and the hand changes.</p>
+<ol>
+<li>In the <b class="ui">Drawing Set</b> panel, click <b class="ui">Follow a Bone…</b></li>
+<li>Pick a bone, two <b class="ui">Shapper</b> pins, or a layer that rotates.</li>
+<li><b class="ui">From</b> is the angle where the first drawing starts, <b class="ui">To</b> the one where the last drawing ends. The drawings share the space in between.</li>
+</ol>
+<p>A small ruler shows the current angle and the drawing it gives. The cross next to the bone's name stops following it: your earlier keyframes come back.</p>
+<!-- drawing-set-FIN -->
 <!-- linked-drawings-DEBUT -->
 <h2 id="linked-drawings">Linked drawings <a class="anchor" href="#linked-drawings" aria-label="Link to this section">#</a></h2>
 <p>With <b class="ui">Linked drawings</b> checked, repeating or placing a drawing reuses the same one: fix it in one place and it is fixed everywhere. Uncheck it to make separate copies.</p>
@@ -131,8 +174,8 @@
 <p>A drawing is a layer: in the <b class="ui">Motion</b> tab it has its position, scale, parents and expressions. <b class="ui">Shapper</b> can bend it: see <a href="shapes-text.html#bend-a-layer">Bend a layer</a>.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="brushes-space.html"><small>Next</small>Brushes and drawing in space</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#drawing-set">Drawing set</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.3. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

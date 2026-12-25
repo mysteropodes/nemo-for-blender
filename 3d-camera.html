@@ -28,11 +28,16 @@
 <h2 id="go-3d">Go 3D <a class="anchor" href="#go-3d" aria-label="Link to this section">#</a></h2>
 <ol>
 <li>Press <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or <b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Camera</b>. The comp switches to perspective. The 2D layers stay where they are.</li>
-<li>Click a layer's cube in the timeline, or <b class="ui">Layer <span aria-hidden="true">›</span> 3D layer</b>.</li>
+<li>Click a layer's cube in the timeline, or <b class="ui">Layer <span aria-hidden="true">›</span> 3D layer</b>. In a flat comp, that cube is enough: the comp switches to perspective at once, and nothing moves in the picture.</li>
 <li>With <kbd>P</kbd> and <kbd>R</kbd>, set its depth (Z) and its X and Y rotations.</li>
 </ol>
 <figure><a class="shot" href="img/threed.png"><img src="img/threed.png" width="1800" height="990" alt="A cube, a ball and a cone with volume, at three depths, seen at an angle by the camera" loading="lazy"></a><figcaption>Three solids at different depths. The camera is the last layer.</figcaption></figure>
 <p>The choice is also in <b class="ui">Composition <span aria-hidden="true">›</span> Composition Settings…</b>: <b class="ui">Camera</b> 2D or 3D.</p>
+<!-- back-to-2d-DEBUT -->
+<h3 id="back-to-2d">Go flat, then come back <a class="anchor" href="#back-to-2d" aria-label="Link to this section">#</a></h3>
+<p>In <b class="ui">Composition Settings…</b>, set <b class="ui">Camera</b> to <b class="ui">2D</b>: you see the comp flat. Nothing is lost. The camera keeps its keyframes, lens, angle and links, and the 3D layers keep their depth and rotations.</p>
+<p>Set it back to <b class="ui">3D</b>: everything returns exactly as it was, even if you saved and reopened the project in between.</p>
+<!-- back-to-2d-FIN -->
 <h2 id="move-the-camera">Move the camera <a class="anchor" href="#move-the-camera" aria-label="Link to this section">#</a></h2>
 <p>Press <kbd>C</kbd> to go from one tool to the next, then drag in the comp.</p>
 <div class="table"><table class="c2">
@@ -60,6 +65,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.2. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.3. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

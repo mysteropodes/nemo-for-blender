@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masques, caches et modes de fusion – Aide Nemo Kit</title>
-<meta name="description" content="Masquer une image avec une forme, se servir d&#x27;un calque comme cache, choisir un mode de fusion.">
+<meta name="description" content="Masquer un calque avec un ou plusieurs tracés, se servir d&#x27;un calque comme cache, choisir un mode de fusion.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="en" href="../mattes-blending.html">
@@ -24,17 +24,39 @@
 <nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html" aria-current="page">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li></ul></nav>
 <main id="main">
 <h1>Masques, caches et modes de fusion</h1>
-<p class="lead">Masquer une image avec une forme, se servir d'un calque comme cache, choisir un mode de fusion.</p>
+<p class="lead">Masquer un calque avec un ou plusieurs tracés, se servir d'un calque comme cache, choisir un mode de fusion.</p>
 <h2 id="mask-an-image">Masquer une image <a class="anchor" href="#mask-an-image" aria-label="Lien vers cette section">#</a></h2>
 <ol>
 <li>Choisis l'image.</li>
 <li>Dessine une forme par-dessus (<kbd>Q</kbd>), ou un tracé à la plume (<kbd>G</kbd>).</li>
 </ol>
-<p>La forme devient un calque masque. Ses réglages <b class="ui">Contour progressif</b>, <b class="ui">Extension</b>, <b class="ui">Opacité du masque</b> et <b class="ui">Inverser</b> sont dans l'onglet <b class="ui">Effets</b>. Elle s'anime comme n'importe quel calque.</p>
+<p>Le tracé fermé découpe l'image tout de suite. L'image reste choisie, et le masque lui appartient : il la suit partout, il est copié et supprimé avec elle. Une vidéo, une forme, un texte, un dessin ou un dossier se masquent de la même façon.</p>
 <p><kbd>M</kbd> deux fois montre les masques dans la timeline, <kbd>F</kbd> leur contour progressif.</p>
+<!-- several-masks-DEBUT -->
+<h2 id="several-masks">Plusieurs masques sur un calque <a class="anchor" href="#several-masks" aria-label="Lien vers cette section">#</a></h2>
+<p>Un calque peut porter autant de masques que tu veux. Garde la plume et dessine un autre tracé : c'est un masque de plus. La liste est dans <b class="ui">Propriétés</b>, volet <b class="ui">Masques</b>, et dans la timeline, sous le calque.</p>
+<!-- capture à faire sur Mac : une photo avec deux masques, la liste Masques dans Propriétés et ses lignes dans la timeline -->
+<p>Chaque masque a un mode, qui dit comment il se combine avec ceux du dessus. Ils se calculent de haut en bas : leur ordre compte.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Mode</th><th scope="col">Ce qui se voit</th></tr></thead><tbody>
+<tr><td><b class="ui">Ajouter</b></td><td>Ce que les masques du dessus montrent, plus celui-ci</td></tr>
+<tr><td><b class="ui">Soustraire</b></td><td>Ce que montrent ceux du dessus, sauf ici : pour faire un trou</td></tr>
+<tr><td><b class="ui">Intersection</b></td><td>Seulement l'endroit où ils se recouvrent</td></tr>
+<tr><td><b class="ui">Différence</b></td><td>L'un ou l'autre, mais pas l'endroit où ils se recouvrent</td></tr>
+<tr><td><b class="ui">Aucun</b></td><td>Rien n'est découpé. Le tracé reste, pour plus tard</td></tr>
+</tbody></table></div>
+<ul>
+<li>L'œil éteint un masque sans l'enlever. La case à côté du mode l'inverse : il garde ce qu'il enlevait.</li>
+<li>Les flèches de la liste changent l'ordre. <b class="ui">+</b> commence un nouveau tracé.</li>
+<li>Sous la liste, le masque choisi a ses réglages : <b class="ui">Tracé</b>, <b class="ui">Bord doux</b>, <b class="ui">Opacité</b> et <b class="ui">Extension</b>, qui l'élargit ou le resserre. Chacun a son chronomètre.</li>
+<li>Pour retoucher un tracé, clique sur le nom du masque : la plume est prête. Double-clique sur son nom dans la timeline pour le renommer.</li>
+<li>Clic droit sur sa ligne dans la timeline : dupliquer, monter, descendre ou supprimer.</li>
+</ul>
+<p class="note">Sur une compo posée, un bord doux peut laisser voir un calque de dessous là où deux calques se recouvrent. Coche alors <b class="ui">Découper la compo comme une image</b>, sous la liste.</p>
+<!-- several-masks-FIN -->
 <!-- mask-feather-DEBUT -->
 <h3 id="mask-feather">Adoucir le bord par endroits <a class="anchor" href="#mask-feather" aria-label="Lien vers cette section">#</a></h3>
-<p><b class="ui">Contour progressif</b> adoucit tout le contour pareil. Pour un bord net ici et très doux là, prends la <b class="ui">Plume de contour progressif</b> : trois fois <kbd>G</kbd> depuis la sélection, après la plume et <b class="ui">Modifier les lignes</b>. Choisis le masque, ou l'image qu'il découpe.</p>
+<p>Le réglage <b class="ui">Bord doux</b> d'un masque adoucit tout le contour pareil. Pour un bord net ici et très doux là, prends la <b class="ui">Plume de contour progressif</b> : trois fois <kbd>G</kbd> depuis la sélection, après la plume et <b class="ui">Modifier les lignes</b>. Choisis le masque, ou l'image qu'il découpe.</p>
 <figure><a class="shot" href="../img/mask-feather.png"><img src="../img/mask-feather.png" width="1800" height="1100" alt="Un masque dont le bord est net d&#x27;un côté et très doux de l&#x27;autre, avec la ligne en pointillé de la plume" loading="lazy"></a><figcaption>Net à gauche, très doux à droite.</figcaption></figure>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Geste</th><th scope="col">Résultat</th></tr></thead><tbody>
@@ -47,7 +69,7 @@
 <tr><td><kbd>Échap</kbd></td><td>Pendant le geste : annule. Sinon : retour à la sélection</td></tr>
 </tbody></table></div>
 <p>La ligne en pointillé montre où le fondu s'arrête, et une étiquette donne sa largeur en pixels.</p>
-<p>Ces largeurs font partie du tracé : elles s'animent avec lui. Si le tracé a des clés, ton geste en pose une à la tête de lecture. <b class="ui">Contour progressif</b> s'ajoute par-dessus, sur tout le contour.</p>
+<p>Ces largeurs font partie du tracé : elles s'animent avec lui. Si le tracé a des clés, ton geste en pose une à la tête de lecture. <b class="ui">Bord doux</b> s'ajoute par-dessus, sur tout le contour.</p>
 <p>La plume marche aussi sur une forme fermée, sans image dessous. Elle lui ajoute l'effet <b class="ui">Masque</b>.</p>
 <!-- mask-feather-FIN -->
 <h2 id="track-mattes">Caches <a class="anchor" href="#track-mattes" aria-label="Lien vers cette section">#</a></h2>
@@ -68,8 +90,8 @@
 <p><b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Calque d&#x27;effets</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) : ses effets touchent tout ce qui est dessous. Dans un dossier, il ne touche que le contenu de ce dossier.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="shapes-text.html"><small>Précédent</small>Formes, plume et texte</a><a rel="next" href="folders-comps.html"><small>Suivant</small>Dossiers et compos</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#several-masks">Plusieurs masques sur un calque</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.2. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.3. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>
