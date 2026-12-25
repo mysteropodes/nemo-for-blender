@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from . import anchor_vue, fx_cadre, fx_points, motion_path, rulers
-from .cadres import box
+from .cadres import box, placed
 from .gfx import Pen
 from .reperes import T, in_comp
 from .style import rgb
@@ -16,8 +16,8 @@ _last = []                          # les calques choisis et leur place, au dern
 
 
 def special(o):
-    """Blender mesure mal ce calque : dessin, dossier, texte posé sur un tracé ou à plusieurs styles"""
-    return o.type == "GREASEPENCIL" or "ak_ctl" in o or "AK Tracé" in o.modifiers or "AK Styles" in o.modifiers
+    """Blender mesure mal ce calque : dessin, dossier, texte posé sur un tracé, en colonnes ou à plusieurs styles"""
+    return o.type == "GREASEPENCIL" or "ak_ctl" in o or placed(o)
 
 
 def ours(context):

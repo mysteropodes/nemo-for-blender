@@ -51,9 +51,13 @@ def boite():
     ok("une boîte autour de tout", vues["texte"][2] == 1 and vues["texte"][1] > blanc[1] + 12 and vues["texte"][0] > blanc[0] + 12, (vues, blanc)); ok("une boîte par colonne", vues["ligne"][2] == 2 and vues["ligne"][1] > blanc[1] + 12, vues); ok("une boîte par lettre", vues["lettre"][2] == 2, vues)
 def trace():
     o = texte("HILE"); debout(o); a = lettres(o); A.add_layer(kind="ELLIPSE", color=(1, 0, 0)); x = C.object; text_suivi.attach(C, o, x); fx.rebuild(o); ok("sur un tracé, la colonne attend", tv.NAME not in o.modifiers and text_path.spec(o) is not None, [m.name for m in o.modifiers]); text_suivi.attach(C, o, None); fx.rebuild(o); ok("le tracé retiré, elle revient", R(lettres(o)) == R(a), R(lettres(o)))
+def cadre():
+    from bl_ext.user_default.nemo_kit import cadres, cage
+    o = texte("HIL\nEHI"); ok("à l'horizontale, le cadre de Blender", not cage.special(o)); debout(o); C.view_layer.update(); B = cadres.box(o); L = lettres(o); x, y = [q.x for q in B], [q.y for q in B]
+    ok("le cadre suit les colonnes", cage.special(o) and max(y) - min(y) > max(x) - min(x) > .4 and all(min(x) - .01 < q[0] < max(x) + .01 for q in L), (min(x), max(x), min(y), max(y), R(L)))
 def retour():
     o = texte("HILE"); n = len(o.modifiers); debout(o); T.pick(C, [o]); A.text_vertical(); ok("un second clic remet à l'horizontale", tv.mine(o) is None and tv.NAME not in o.modifiers and len(o.modifiers) == n, [m.name for m in o.modifiers])
     A.add_layer(kind="RECT", color=(1, 0, 0)); ok("pas sur une forme", not A.text_vertical.poll() and not fx_pile.fits(C.object, "vertical"))
 def relu():
     o = texte("HIL\nEHI", "CENTER"); debout(o); a, n = R(lettres(o)), o.name; p = os.path.join(OUT, "vertical.blend"); bpy.ops.wm.save_as_mainfile(filepath=p); bpy.ops.wm.open_mainfile(filepath=p); o = bpy.data.objects[n]; ok("projet relu : même place", R(lettres(o)) == a, R(lettres(o)))
-for f in (colonne, lignes, anime, boite, trace, retour, relu): essai(f)
+for f in (colonne, lignes, anime, boite, trace, cadre, retour, relu): essai(f)

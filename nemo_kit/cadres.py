@@ -5,12 +5,18 @@ from . import dossier
 from .comp_lu import box as frame
 from .dossier import folder, inner
 
+POSES = ("AK Tracé", "AK Styles", "AK Vertical")       # textes dont les nœuds placent les lettres : Blender garde le cadre du texte droit
+
+
+def placed(o):
+    return o.type == "FONT" and any(k in o.modifiers for k in POSES)
+
 
 def box(o):
     """Le cadre d'un calque. Pour un dossier : celui de son contenu. Pour un dessin : celui de l'image affichée, que Blender ne remet pas à jour une fois les traits convertis"""
     if "ak_ctl" in o:
         return tour(o)
-    if o.type == "FONT" and any(k in o.modifiers for k in ("AK Tracé", "AK Styles", "AK Vertical")):
+    if placed(o):
         from .text_cadre import frame
         return frame(o) or [Vector(c) for c in o.bound_box]
     if o.type != "GREASEPENCIL":
