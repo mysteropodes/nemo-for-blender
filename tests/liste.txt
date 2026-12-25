@@ -290,7 +290,8 @@ f fusion_enregistre
 f fusion_endurance
 f fusion_fenetres
 f fusion_rendu
-f fusion_memoire
+f fusion_nu nu
+f fusion_nu kit
 f fusion_vitesse
 f reglage_vue
 f reglage_vue2
