@@ -32,6 +32,7 @@ class Suivi(bpy.types.PropertyGroup):
     result: EnumProperty(name="Résultat", items=[("SMOOTH", "Mouvement fluide", "Garde le mouvement de caméra, sans les secousses"), ("STILL", "Aucun mouvement", "Fige le cadre, comme sur un trépied")])
     soft: FloatProperty(name="Fluidité", description="Plus la valeur est haute, plus le mouvement est lisse", default=50, min=1, max=300, soft_max=100, precision=0, step=100, subtype="PERCENTAGE")
     crop: BoolProperty(name="Agrandir pour cacher les bords", default=True)
+    voir_3d: BoolProperty(name="Voir les points 3D", description="Montre sur la vidéo les points du décor retrouvés par le suivi de caméra", default=True)
 
 
 class AK_OT_track(bpy.types.Operator):
@@ -426,12 +427,15 @@ class AK_PT_track(bpy.types.Panel):
     def draw(self, context):
         lay, s, o = self.layout, context.scene.ak_suivi, context.object
         src = video(o) if o and o.select_get() else None
+        from . import camera_vue
+        camera_vue.draw(lay, context)
         if src is None:
             c = lay.column()
             c.enabled = False
             c.label(text="Choisir un calque vidéo")
             return
         do = lambda l, k, t=None, i="NONE", **m: [setattr(q := l.operator("nemo_kit.track_do", text=t, icon=i), "do", k)] + [setattr(q, a, v) for a, v in m.items()]
+        lay.separator()
         c = lay.column(align=True)
         c.label(text="Stabilisation automatique")
         c.prop(s, "result", text="")
