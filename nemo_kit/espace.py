@@ -6,8 +6,8 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, PointerProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Euler, Matrix, Vector
-from . import bucket, fx_geo, paint
-from .comp import PX, place_camera
+from . import bucket, comp, fx_geo, paint
+from .comp import PX
 from .empile import add_layer
 from .reperes import T, in_comp
 
@@ -147,10 +147,8 @@ def new_layer(context, name="Dessin dans l'espace"):
 
 def deepen(context):
     """Une compo à plat reçoit une caméra en perspective, sans que le cadre bouge → vrai si elle vient de changer"""
-    c = context.scene.camera
-    if not in_comp(context.scene) or c is None or c.data.type != "ORTHO":
+    if not comp.deepen(context.scene):
         return False
-    place_camera(context.scene, "3D")
     context.view_layer.update()
     return True
 

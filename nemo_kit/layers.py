@@ -4,7 +4,7 @@ from bpy.props import EnumProperty, FloatVectorProperty
 from mathutils import Vector
 from . import ancre, cadres, parents_commandes, parents_lus, reperes
 from .aplats import color_source, flat_material
-from .comp import size_units
+from .comp import deepen, size_units
 from .empile import add_layer, sync_stack
 
 
@@ -159,6 +159,7 @@ def en_3d(o):
 
 
 def set_3d(scene, objs, on):
+    """→ vrai si la compo vient de passer en perspective : sans elle, un calque tourné serait seulement écrasé et sa profondeur ne se verrait pas"""
     for o in objs:
         if on:
             o["ak_3d"] = True
@@ -166,6 +167,7 @@ def set_3d(scene, objs, on):
         elif "ak_3d" in o:
             del o["ak_3d"]
     sync_stack(scene)
+    return on and deepen(scene)
 
 
 class AK_OT_layer_3d(bpy.types.Operator):
@@ -180,7 +182,8 @@ class AK_OT_layer_3d(bpy.types.Operator):
 
     def execute(self, context):
         objs = [o for o in context.selected_objects if en_3d(o)]
-        set_3d(context.scene, objs, not objs[0].get("ak_3d"))
+        if set_3d(context.scene, objs, not objs[0].get("ak_3d")):
+            self.report({"INFO"}, "La compo passe en 3D, avec une caméra")
         return {"FINISHED"}
 
 

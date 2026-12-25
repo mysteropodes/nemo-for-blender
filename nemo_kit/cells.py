@@ -20,6 +20,11 @@ def holds(o, sc, ks=None):
     return [(k, (n - 1) if n is not None else max(k, end), ks[k]) for k, n in zip(fr, fr[1:] + [None])]
 
 
+def tint(s, side):
+    """La couleur de la pelure de ce côté"""
+    return tuple(s.ak_onion_color_in if side == "IN" else s.ak_onion_color_out)
+
+
 def onion_ks(context):
     """Les dessins du calque choisi, que compte la pelure d'oignon"""
     o = context.view_layer.objects.active
@@ -123,10 +128,11 @@ def draw_onion(ctx, p, X):
     a, b = onion_ends(ctx)
     x, x1 = X(sc.frame_current), X(sc.frame_current + 1)
     y0, y1 = m0 + u(3), m1 - u(3)
-    p.rect(X(a), y0, x, y1, rgb(RED, .22), u(2))
-    p.rect(x1, y0, X(b + 1), y1, rgb(BLUE, .25), u(2))
-    p.rect(X(a) - u(2), y0, X(a) + u(2), y1, rgb(RED), u(1.5))
-    p.rect(X(b + 1) - u(2), y0, X(b + 1) + u(2), y1, rgb(BLUE), u(1.5))
+    red, blue = tint(sc, "IN"), tint(sc, "OUT")
+    p.rect(X(a), y0, x, y1, (*red, .22), u(2))
+    p.rect(x1, y0, X(b + 1), y1, (*blue, .25), u(2))
+    p.rect(X(a) - u(2), y0, X(a) + u(2), y1, (*red, 1), u(1.5))
+    p.rect(X(b + 1) - u(2), y0, X(b + 1) + u(2), y1, (*blue, 1), u(1.5))
 
 
 def hit(context, mx, my):

@@ -54,3 +54,37 @@ def plain(by, n_in, n_out, opacity):
     """Les mêmes réglages sans compte : pour un projet ouvert dans un Blender sans le kit, et pour compter en images"""
     return {"onion_mode": "RELATIVE" if by == "DRAWING" else "ABSOLUTE", "onion_keyframe_type": "ALL", "ghost_before_range": n_in, "ghost_after_range": n_out,
             "use_onion_loop": False, "use_onion_fade": True, "onion_factor": opacity}
+
+
+# ---------------------------------------------------------------- une barre par dessin voisin
+BARS = 8                                                # de chaque côté ; au-delà, c'est la dernière barre qui compte
+
+
+def fade(opacity):
+    """Le dégradé de Blender : le dessin le plus proche à cette opacité, le deuxième à la moitié, le troisième au tiers…"""
+    return [max(.1, opacity / (i + 1)) if opacity > 0 else 0.0 for i in range(BARS)]
+
+
+def weights(ks, f, n_in, n_out, old, new, by="DRAWING", only=True, loop=False):
+    """[(image clé, "IN" ou "OUT", opacité)] des fantômes, chacun à la hauteur de sa barre. En images, la barre compte la distance ; en dessins, le rang"""
+    out = []
+    for k, side, i in around(ks, f, n_in, n_out, by, only, loop):
+        i = abs(f - k) - 1 if by == "FRAME" else i
+        a = (old if side == "IN" else new)[max(0, min(i, BARS - 1))]
+        if a > 0:
+            out.append((k, side, a))
+    return out
+
+
+def raised(bars, n, i, v):
+    """Met la barre i à v → (les barres, combien de dessins montrer). Lever une barre plus loin que la dernière montre son dessin, sans allumer ceux d'entre les deux ;
+    les dernières, une fois éteintes, sortent du compte et retrouvent une hauteur ordinaire pour la prochaine fois"""
+    b, v = list(bars), min(1.0, max(0.0, v))
+    if v > 0:
+        for j in range(min(n, BARS), i):
+            b[j] = 0.0
+    b[i] = v
+    n = max(n, i + 1) if v > 0 else n
+    while n and b[min(n, BARS) - 1] <= 0:
+        n = min(n, BARS) - 1
+    return b[:n] + [q or r for q, r in zip(b[n:], fade(.5)[n:])], n

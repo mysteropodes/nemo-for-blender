@@ -49,6 +49,46 @@ def get_background(scene):
     return (0.0, 0.0, 0.0)
 
 
+KEPT = "ak_camera_3d"      # sur la compo repassée en 2D : sa caméra 3D, sortie de la scène avec ses clés, ses liens et ses réglages
+FRAMING = ("show_safe_areas", "show_safe_center", "show_composition_thirds", "show_composition_center", "show_passepartout", "passepartout_alpha")
+
+
+def _swap(scene, was, cam):
+    """cam prend la place de was dans la compo ; les repères du cadre la suivent"""
+    for c in list(was.users_collection) or [scene.collection]:
+        c.objects.link(cam)
+        if was.name in c.objects:
+            c.objects.unlink(was)
+    for n in FRAMING:
+        setattr(cam.data, n, getattr(was.data, n))
+    scene.camera = cam
+
+
+def _aside(scene, cam):
+    """La compo repasse en 2D : sa caméra 3D attend de côté, une caméra à plat la remplace"""
+    flat = bpy.data.objects.new(cam.name, cam.data.copy())
+    flat.data.animation_data_clear()
+    flat["ak_camera"] = True
+    _swap(scene, cam, flat)
+    scene[KEPT] = cam
+    return flat
+
+
+def _back(scene, flat):
+    """La caméra 3D revient comme on l'avait laissée. Une compo dupliquée entre-temps en reçoit une copie"""
+    cam = scene[KEPT]
+    if cam.users_scene or any(s != scene and s.get(KEPT) == cam for s in bpy.data.scenes):
+        cam = cam.copy()
+        cam.data = cam.data.copy()
+        for d in (cam, cam.data):
+            if d.animation_data and d.animation_data.action:
+                d.animation_data.action = d.animation_data.action.copy()
+    _swap(scene, flat, cam)
+    del scene[KEPT]
+    bpy.data.cameras.remove(flat.data)                  # l'objet part avec
+    return cam
+
+
 def place_camera(scene, mode):
     """2D = orthographique. 3D = perspective réglée pour que Z = 0 garde exactement le même cadre."""
     cam = comp_camera(scene)
@@ -56,6 +96,10 @@ def place_camera(scene, mode):
         cam = bpy.data.objects.new("Caméra compo", bpy.data.cameras.new("Caméra compo"))
         cam["ak_camera"] = True
         scene.collection.objects.link(cam)
+    elif mode == "2D" and cam.data.type == "PERSP":
+        cam = _aside(scene, cam)
+    elif mode == "3D" and cam.data.type == "ORTHO" and scene.get(KEPT):
+        cam = _back(scene, cam)
     big = max(size_units(scene))
     d = cam.data
     if scene.camera and mode == "3D" and d.type == "PERSP" and cam.users_scene:     # déjà en 3D : la caméra placée à la main reste où elle est, et celle qui filme aussi
@@ -73,6 +117,14 @@ def place_camera(scene, mode):
     scene.camera = cam
     cam.hide_select = mode != "3D"
     return cam
+
+
+def deepen(scene):
+    """Une compo à plat reçoit une caméra en perspective, sans que le cadre bouge → vrai si elle vient de changer"""
+    if not scene.get("ak_compo") or scene.camera is None or scene.camera.data.type != "ORTHO":
+        return False
+    place_camera(scene, "3D")
+    return True
 
 
 def unpack(scene):

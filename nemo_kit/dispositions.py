@@ -6,12 +6,13 @@ import copy
 from . import dispo_arbre as arbre
 
 START = {"L": [["Projet", ["AK_PT_project"]], ["Effets", ["AK_PT_controls"]]],
-         "R": [["Outils", ["AK_PT_tools"]], ["Brosses", ["AK_PT_brosses_volet"]], ["Planche", ["AK_PT_planche", "AK_PT_bouches"]], ["Shapper", ["AK_PT_rig"]], ["Suivi", ["AK_PT_track"]], ["Rendu", ["AK_PT_queue"]], ["Boutons", ["AK_PT_kbar"]],
+         "R": [["Outils", ["AK_PT_tools"]], ["Brosses", ["AK_PT_brosses_volet"]], ["Planche", ["AK_PT_pelure", "AK_PT_planche", "AK_PT_bouches"]], ["Shapper", ["AK_PT_rig"]], ["Suivi", ["AK_PT_track"]], ["Rendu", ["AK_PT_queue"]], ["Boutons", ["AK_PT_kbar"]],
                ["Propriétés", ["AK_PT_selected", "AK_PT_expose", "AK_PT_tween", "AK_PT_tremble", "AK_PT_align", "AK_PT_text", "AK_PT_presets", "AK_PT_layers", "AK_PT_comp"]],
                ["Préréglages", ["AK_PT_prereglages"]], ["Scripts", ["AK_PT_scripts_open", "AK_PT_scripts"]], ["Texte", ["AK_PT_text_presets", "AK_PT_boite", "AK_PT_animators"]]]}
 HAUT, BAS = [300, 1160, 308], [1440, 345]
 ARBRE = {"d": "r", "n": [{"d": "c", "n": ["L", "VIEW", "R"], "t": HAUT}, {"d": "c", "n": ["TIME", "KEASE"], "t": BAS}], "t": [670, 374]}
 SHORT = {"AK_PT_presets": "Liste d'effets", "AK_PT_text": "Caractère", "AK_PT_comp": "Compo", "AK_PT_layers": "Calques", "AK_PT_tools": "Outils", "AK_PT_controls": "Effets", "AK_PT_kbar": "Boutons", "AK_PT_queue": "Rendu"}
+SUITE = {"AK_PT_pelure"}                                # un volet arrivé devant celui qui donne son identifiant à l'onglet
 noms = {}                                               # volet : le titre qu'il affiche. Rempli par docking
 origine = {}                                            # volet : l'onglet que dit sa classe
 fermes = []                                             # volets que leur classe veut repliés au départ
@@ -31,14 +32,19 @@ def groupe(k):
 
 
 # ---------------------------------------------------------------- le fichier
+def tete(L):
+    """Le volet qui donne son identifiant à un onglet d'origine"""
+    return next(k for k in L if k not in SUITE)
+
+
 def own(k):
     return SHORT.get(k, label(k))
 
 
 def recode(d, write):
     """Dans le fichier, un onglet porte l'identifiant de son volet, pas son nom : la disposition survit à un changement de langue"""
-    N = {**{own(k): k for k in reversed(noms)}, **{n: L[0] for L_ in START.values() for n, L in L_}}
-    back = {**{"@" + k: own(k) for k in noms}, **{"@" + L[0]: n for L_ in START.values() for n, L in L_}}
+    N = {**{own(k): k for k in reversed(noms)}, **{n: tete(L) for L_ in START.values() for n, L in L_}}
+    back = {**{"@" + k: own(k) for k in noms}, **{"@" + tete(L): n for L_ in START.values() for n, L in L_}}
     f = (lambda n: "@" + N[n] if n in N else n) if write else (lambda n: back.get(n, n))
     d = copy.deepcopy(d)
     for L in d["G"].values():

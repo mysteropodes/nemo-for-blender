@@ -42,6 +42,7 @@ f etiquettes
 f intervalle_ecran
 f intervalle_suit
 f pelure
+f pelure_volet_ecran
 f dessins_lies_ecran
 f calque_couleur_ecran
 f planche_ecran
@@ -511,3 +512,5 @@ p t_sans_kit boite
 f groupes_3d
 f volets_pleins
 l t_texte_vertical
+l t_vue_plate
+l t_pelure_barres

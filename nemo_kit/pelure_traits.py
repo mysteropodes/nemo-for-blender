@@ -5,9 +5,8 @@ import gpu
 import numpy as np
 from bpy.props import BoolProperty
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, brosse_texture, cells, pelure, planche
+from . import anim2d, brosse_texture, cells, pelure, pelure_pleine, planche
 from .reperes import T, in_comp
-from .style import rgb
 
 _handle, _kept, _shader = None, {}, None               # _kept : {(dessins du calque, image clé): lignes prêtes à dessiner}
 
@@ -45,6 +44,14 @@ def shown(context):
     return [o for o in ([act] if v.use_gpencil_onion_skin_active_object else s.objects) if anim2d.drawn(o) and (s.ak_onion_line or brosse_texture.montre(o)) and "ak_couleur" not in o and o.visible_get()]
 
 
+def strengths(s, o):
+    """[(image clé, côté, opacité)] : la hauteur de chaque barre, ou le dégradé régulier. Un trait fin se voit moins qu'un dessin plein : son opacité est relevée"""
+    n = s.ak_onion_in, s.ak_onion_out
+    if s.ak_onion_hand:
+        return [(f, side, a ** .5) for f, side, a in pelure_pleine.around(s, o)]
+    return [(f, side, s.ak_onion_opacity ** .5 * (1 - .65 * rank / max(n[side == "OUT"], 1))) for f, side, rank in pelure.around(anim2d.keys(o), s.frame_current, *n, s.ak_onion_by, s.ak_onion_keys, s.ak_onion_loop)]
+
+
 def _draw():
     global _shader
     c = bpy.context
@@ -56,21 +63,19 @@ def _draw():
     if _shader is None:
         _shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
     s, r, view = c.scene, c.region, c.region_data
-    n = s.ak_onion_in, s.ak_onion_out
     gpu.state.blend_set("ALPHA")
     with gpu.matrix.push_pop_projection(), gpu.matrix.push_pop():
         gpu.matrix.load_projection_matrix(view.window_matrix)
         for o in L:
             gpu.matrix.load_matrix(view.view_matrix @ o.matrix_world)
-            G = pelure.around(anim2d.keys(o), s.frame_current, *n, s.ak_onion_by, s.ak_onion_keys, s.ak_onion_loop)
-            for f, side, rank in reversed(G):           # le plus proche par-dessus
+            for f, side, alpha in reversed(strengths(s, o)):      # le plus proche par-dessus
                 b = batch(o, f)
                 if b is None:
                     continue
                 _shader.bind()
                 _shader.uniform_float("viewportSize", (r.width, r.height))
                 _shader.uniform_float("lineWidth", T().px(1.6))
-                _shader.uniform_float("color", (*rgb(cells.RED if side == "IN" else cells.BLUE)[:3], s.ak_onion_opacity ** .5 * (1 - .65 * rank / max(n[side == "OUT"], 1))))
+                _shader.uniform_float("color", (*cells.tint(s, side), alpha))
                 b.draw(_shader)
     gpu.state.blend_set("NONE")
 

@@ -37,7 +37,7 @@ def export():
 def camera():
     reg(mode="3D"); c = comp.comp_camera(sc); z = c.location.z; c.location = (1, 2, 9); c.rotation_euler = (.2, .1, 0); c.data.lens = 35; reg(mode="3D", fps=30, color=(1, 0, 0)); ok("camera 3D deplacee : elle reste", tuple(round(v, 3) for v in c.location) == (1, 2, 9) and round(c.data.lens) == 35, tuple(c.location)); reg(mode="3D", width=640, height=360); ok("meme quand la taille change", tuple(round(v, 3) for v in c.location) == (1, 2, 9))
     d = bpy.data.objects.new("Autre", bpy.data.cameras.new("Autre")); sc.collection.objects.link(d); sc.camera = d; reg(mode="3D", fps=24); ok("une autre camera choisie reste choisie", sc.camera == d and tuple(round(v, 3) for v in c.location) == (1, 2, 9), sc.camera.name)
-    compo(320, 180); reg(mode="3D"); c = comp.comp_camera(sc); a = c.location.z; reg(mode="3D", width=640, height=360); ok("camera jamais touchee : elle recadre", abs(c.location.z - 2 * a) < 1e-4, (a, c.location.z)); reg(mode="2D"); ok("retour en 2D", c.data.type == "ORTHO" and sc.camera == c)
+    compo(320, 180); reg(mode="3D"); c = comp.comp_camera(sc); a = c.location.z; reg(mode="3D", width=640, height=360); ok("camera jamais touchee : elle recadre", abs(c.location.z - 2 * a) < 1e-4, (a, c.location.z)); reg(mode="2D"); c = comp.comp_camera(sc); ok("retour en 2D", c.data.type == "ORTHO" and sc.camera == c)
 def lot():
     w = C.window_manager.ak_comps; w.use_fps, w.fps = True, 29.97; [setattr(w, k, False) for k in ("use_size", "use_time", "use_color")]; reg(fps=25); A.comps(do="SET"); ok("panneau Compos : 29,97 aussi", (sc.render.fps, round(sc.render.fps_base, 4)) == (30, 1.001), (sc.render.fps, sc.render.fps_base))
 for f in (cadence, timecode, depart, cles, media, export, camera, lot): essai(f)

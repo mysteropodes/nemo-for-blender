@@ -1,6 +1,6 @@
 # Every file
 
-The 551 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 553 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -491,7 +491,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
 | `pastilles.py` | Les deux carrés de couleur de la barre d'outils, Fond et Contour, l'un sur l'autre comme dans After : clic pour choisir la couleur, double flèche pour les échanger, pastille barrée pour « aucune », et la pipette |
 | `peek.py` | Où sont les volets à l'écran : Blender ne le dit pas à Python |
+| `pelure_pleine.py` | La pelure réglée dessin par dessin : chaque dessin voisin en une couleur, à la hauteur de sa barre |
 | `pelure_traits.py` | La pelure en contour seul : les dessins voisins en lignes fines, sans épaisseur ni aplat, pour voir où passe le trait |
+| `pelure_volet.py` | Le volet « Pelure d'oignon » : une barre par dessin voisin, les précédents à gauche, les suivants à droite |
 | `pen.py` | La plume, comme dans After |
 | `pen_plume.py` | La plume de contour progressif : on tire le bord d'un masque ou d'une forme, à l'endroit voulu, pour y adoucir plus ou moins le fondu |
 | `petites_touches.py` | Les petites commandes d'After qui n'ont qu'une touche : toutes les clés, clé d'ancrage, compos voisines, et les signes que Blender ne reconnaît pas sur un clavier français |

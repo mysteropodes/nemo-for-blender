@@ -87,8 +87,11 @@ class AK_OT_comp_settings(_CompProps, bpy.types.Operator):
             from .cadence import set_fps
             set_fps(s, self.fps)
             start = s.frame_start
+        deep = self.mode == "2D" and s.camera and s.camera.data.type == "PERSP"
         setup(s, *self.size(), self.fps, self.seconds, self.color, self.mode, start)
         self.clock(s)
+        if deep:
+            self.report({"INFO"}, "Vue à plat. La caméra et les calques 3D gardent leurs réglages : ils reviennent avec Caméra 3D")
         return {"FINISHED"}
 
 

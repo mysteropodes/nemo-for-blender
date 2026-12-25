@@ -1,6 +1,6 @@
 """La barre au-dessus des cases, et leurs menus"""
 import bpy
-from . import keybar, reperes
+from . import keybar, pelure_volet
 
 
 # ---------------------------------------------------------------- menus et barre
@@ -86,20 +86,11 @@ class AK_PT_onion(bpy.types.Panel):
     def draw(self, context):
         s, l = context.scene, self.layout
         l.active = s.ak_onion
-        l.row().prop(s, "ak_onion_by", expand=True)
         r = l.row(align=True)
         r.prop(s, "ak_onion_in")
         r.prop(s, "ak_onion_out")
-        l.prop(s, "ak_onion_opacity", slider=True)
-        c = l.column(align=True)
-        c.active = s.ak_onion_by == "DRAWING"
-        c.prop(s, "ak_onion_keys")
-        c.prop(s, "ak_onion_loop", text="Boucler : la première pose à la fin")
-        l.prop(s, "ak_onion_line")
-        for a in reperes.partout(context):
-            if a.type == "VIEW_3D":
-                l.prop(a.spaces.active.overlay, "use_gpencil_onion_skin_active_object", text="Seulement le calque choisi")
-                break
+        l.operator("nemo_kit.pelure_do", text="Régler dessin par dessin…", icon="ALIGN_BOTTOM").do = "OPEN"
+        pelure_volet.settings(l, context)
 
 
 def head(self, context):

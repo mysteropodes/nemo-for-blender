@@ -187,10 +187,14 @@ def reading():
     return bool(_lu[0])
 
 
+def own_onion(s, o):
+    return getattr(s, "ak_onion_line", False) or getattr(s, "ak_onion_hand", False) or brosse_texture.montre(o)
+
+
 def lined(s, o):
-    """La pelure de ce calque est en contour seul : le kit la dessine, Blender ne montre pas la sienne. Toujours pour un calque à texture :
+    """La pelure de ce calque est en contour seul, ou réglée dessin par dessin : le kit la dessine, Blender ne montre pas la sienne. Toujours pour un calque à texture :
     Blender ne pose ses fantômes que sur les traits bruts, où la texture ne se voit pas"""
-    return (getattr(s, "ak_onion_line", False) or brosse_texture.montre(o)) and not _bare_now[0]
+    return own_onion(s, o) and not _bare_now[0]
 
 
 def skins(s, o):
@@ -224,8 +228,10 @@ def sync():
             paint.fresh(o)
         d = o.data
         ghosts(s, o)
-        if d.before_color[1] > .1 or d.after_color[0] > .1:
-            d.before_color, d.after_color = (1, .07, .07), (.07, .27, 1)
+        for n, k, usual in (("before_color", "ak_onion_color_in", (1, .07, .07)), ("after_color", "ak_onion_color_out", (.07, .27, 1))):
+            want = tuple(getattr(s, k)) if hasattr(s, k) and s.is_property_set(k) else usual
+            if any(abs(a - b) > .01 for a, b in zip(getattr(d, n), want)):
+                setattr(d, n, want)
         skins(s, o)
     for a in reperes.partout(c):
         if a.type == "VIEW_3D":
@@ -271,7 +277,7 @@ def _recount(count=True):
     for o in s.objects:
         if drawn(o) and o.modifiers.get(paint.MOD):
             ghosts(s, o, count)
-            if getattr(s, "ak_onion_line", False) or brosse_texture.montre(o):      # le projet enregistré garde la pelure de Blender : elle se voit aussi sans le kit
+            if own_onion(s, o):                         # le projet enregistré garde la pelure de Blender : elle se voit aussi sans le kit
                 skins(s, o)
 
 

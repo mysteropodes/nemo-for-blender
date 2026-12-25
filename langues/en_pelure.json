@@ -1,0 +1,17 @@
+{
+ "Régler dessin par dessin…": "Set drawing by drawing…",
+ "Régler l'opacité d'un dessin voisin. Alt : les deux côtés. Maj : toutes les barres": "Set the opacity of a neighbouring drawing. Alt: both sides. Shift: all the bars",
+ "Opacité de la pelure": "Onion skin opacity",
+ "Dégradé régulier": "Even falloff",
+ "Ouvre le volet : une barre d'opacité par dessin voisin": "Opens the panel: one opacity bar per neighbouring drawing",
+ "Les barres reprennent un dégradé, réglé par une seule opacité": "The bars go back to a falloff, set by a single opacity",
+ "Pelure d'oignon, dessin par dessin": "Onion skin, drawing by drawing",
+ "Onion skin, light table, table lumineuse, papier calque, opacité, barres, fantômes, ghost": "Onion skin, light table, tracing paper, opacity, bars, ghosts, pelure d'oignon",
+ "Dessin par dessin": "Drawing by drawing",
+ "Opacités d'avant": "Opacities before",
+ "Opacités d'après": "Opacities after",
+ "Couleur d'avant": "Colour before",
+ "Couleur d'après": "Colour after",
+ "La couleur des dessins précédents": "The colour of the previous drawings",
+ "La couleur des dessins suivants": "The colour of the next drawings"
+}

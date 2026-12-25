@@ -2,7 +2,6 @@
 import bpy
 from mathutils import Matrix
 from . import dossier, folders, mattes, precomp
-from .comp import place_camera
 from .layers import set_3d
 from .reperes import T, in_comp
 
@@ -48,7 +47,6 @@ class AK_OT_group_3d(bpy.types.Operator):
         context.view_layer.update()
         precomp.center(k)                               # il tourne autour de son milieu
         set_3d(s, [k], True)
-        place_camera(s, "3D")                           # sans perspective, une rotation en X ou en Y ne ferait qu'écraser
         T().refresh_visibility(s)
         folders.focus(context, c)
         T().redraw()

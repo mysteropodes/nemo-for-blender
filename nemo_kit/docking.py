@@ -6,7 +6,7 @@ import json
 import os
 import bpy
 from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, etapes, fenetres_os, floating, kease, largeurs, panes, peek, rangement, units, vue_tournee, zones
-from .dispositions import START, base, complete, ferme, fermes, fenetre, find, noms, origine, ou, ouvre, ramene, rend, tabs, tidy
+from .dispositions import START, base, complete, ferme, fermes, fenetre, find, noms, origine, ou, ouvre, ramene, rend, tabs, tete, tidy
 
 FILE = "disposition.json"
 _class = {}                                             # volet : sa classe
@@ -45,21 +45,21 @@ def _relit():
 
 def home(tab):
     """Où se trouve aujourd'hui un onglet que le code appelle par son nom d'origine : (nom, groupe)"""
-    k = next((L[0] for q in START.values() for n, L in q if n == tab and L[0] in _class), None)
+    k = next((tete(L) for q in START.values() for n, L in q if n == tab and tete(L) in _class), None)
     q = find(_now, k) if k and _now else None
     return (q[1][0], q[0]) if q else (tab, None)
 
 
 def reveal(tab):
     """Un volet caché qu'on demande revient à sa place"""
-    k = next((L[0] for q in START.values() for n, L in q if n == tab), None)
+    k = next((tete(L) for q in START.values() for n, L in q if n == tab), None)
     if k in _now.get("hidden", ()):
         montre(k)
 
 
 def demande(tab):
     """Ouvre un onglet que le code appelle par son nom d'origine"""
-    k = next((L[0] for q in START.values() for n, L in q if n == tab), None)
+    k = next((tete(L) for q in START.values() for n, L in q if n == tab), None)
     if k in _class:
         montre(k)
 
