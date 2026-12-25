@@ -15,6 +15,16 @@ def logiciel():
 def mac_loue():
     """Un Mac virtuel (GitHub) : trois cœurs et une carte graphique partagés. L'image y est juste, la vitesse n'y dit rien : elle se mesure sur un vrai Mac"""
     import subprocess; return sys.platform == "darwin" and subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True, text=True).stdout.startswith("VirtualMac")
+CALME = [None, 0]
+def prete():
+    """L'écran d'un Mac virtuel est plus petit que la fenêtre d'essai : elle s'ouvre à 1024 points et taille.py l'agrandit deux secondes après. L'essai attend qu'elle soit posée, puis part de la disposition d'origine"""
+    if CALME[0] is None: CALME[0] = mac_loue()
+    if not CALME[0]: return True
+    from bl_ext.user_default.nemo_kit import dispositions, docking, etapes
+    CALME[1] = CALME[1] + 1 if (W().width, W().height) == (1800, 1100) and not etapes.occupe() else 0
+    if CALME[1] < 10: return False
+    if CALME[0] == "posée": CALME[0] = False; return True
+    docking.commit(dispositions.usine(), save=False); CALME[:] = "posée", 0; return False
 def vite(n, c, i=""):
     """Une mesure de temps : sans carte graphique, un dépassement ne dit rien du kit. Il se compte à part, il ne disparaît pas"""
     if not c and logiciel(): print("A PART", n, "| trop lent ici, sans carte graphique :", i, flush=True)
@@ -74,6 +84,7 @@ def devant():
 def lance(L, pas=.35):
     pas *= LENT
     def run():
+        if not prete(): return .15
         if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
         f = L.pop(0)
         try:
@@ -119,6 +130,7 @@ def deroule(Q, pas=.1):
     pas *= LENT
     out = []
     def run():
+        if not prete(): return .15
         f = out.pop(0) if out else Q.pop(0) if Q else None
         if f is None: print("FIN"); sys.stdout.flush(); os._exit(0)
         try:
