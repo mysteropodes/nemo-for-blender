@@ -138,6 +138,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_label")
         l.menu("AK_MT_transform")
         l.operator("nemo_kit.layer_3d", text="Calque 3D")
+        l.operator("nemo_kit.group_3d")
         l.menu("AK_MT_index")
         l.menu("AK_MT_parents")
         l.menu("AK_MT_matte_layer")

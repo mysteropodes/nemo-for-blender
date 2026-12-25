@@ -241,7 +241,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         from . import columns
         c, w = sub[0], skin.cols(context.region)
         y, k, q = (sub[2] + sub[3]) / 2, dossier.ctl(c), tl_colonnes.slot(w, mx)
-        done = clic_dossier.left(context, event, c, mx, u)
+        done = clic_dossier.left(context, event, c, mx, u, w)
         if done is not None:
             self.menu = done or self.menu
         elif c.ak_lock and (q != "NAME" if k else q in columns.TIMES):

@@ -1,7 +1,7 @@
 """Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
 import json
 import bpy
-from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, index_ui, multiparent, reperes, rythme, snap, tremble_ui, vecto_ops, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, multiparent, reperes, rythme, snap, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -102,7 +102,7 @@ CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0)
     ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
 CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]
 CMDS += [("Paires de traits", "Corriger les intermédiaires, réapparier, lier deux traits, match strokes, inbetween, tween", "nemo_kit.pairs", {}, 0)]
-CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + flybar.FIND + vecto_ops.FIND + autre_projet_ops.FIND + tremble_ui.FIND + cells_ui.FIND + rythme.FIND + bouches_ui.FIND + brosses_ui.FIND + espace_ui.FIND
+CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + groupes_3d.FIND + flybar.FIND + vecto_ops.FIND + autre_projet_ops.FIND + tremble_ui.FIND + cells_ui.FIND + rythme.FIND + bouches_ui.FIND + brosses_ui.FIND + espace_ui.FIND
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
 EN |= fx_table_plus.FIND
 CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]

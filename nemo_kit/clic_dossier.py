@@ -1,8 +1,9 @@
-"""Cliquer à gauche du nom d'un dossier : œil, solo, cadenas, étiquette, triangle"""
+"""Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D"""
+import bpy
 from . import folders, folders_ops, fx_groupes_ui, fx_pile, precomp, skin, tl_data, tl_places
 
 
-def left(context, event, c, mx, u):
+def left(context, event, c, mx, u, w):
     """None : le clic est ailleurs. Sinon c'est fait, et le menu à ouvrir s'il y en a un"""
     near = lambda x: abs(mx - u(x)) <= u(8)
     if mx < u(tl_places.EYE + 8):
@@ -20,6 +21,9 @@ def left(context, event, c, mx, u):
             folders_ops.geometry(context.scene, c)
         else:
             c.ak_ouvert = not c.ak_ouvert
+    elif "fx" in w and abs(mx - w["cube"]) <= u(10) and precomp.ctl(c) and not c.ak_lock:
+        folders.focus(context, c)
+        bpy.ops.nemo_kit.layer_3d()
     else:
         return None
     return ""

@@ -153,6 +153,11 @@ class AK_OT_arrange(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def en_3d(o):
+    """Peut-il passer en 3D ? Un calque, un nul ou un dossier entier"""
+    return bool(o.get("ak_calque") or o.type == "EMPTY" or "ak_ctl" in o)
+
+
 def set_3d(scene, objs, on):
     for o in objs:
         if on:
@@ -171,10 +176,10 @@ class AK_OT_layer_3d(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return any(o.get("ak_calque") or o.type == "EMPTY" for o in context.selected_objects)
+        return any(en_3d(o) for o in context.selected_objects)
 
     def execute(self, context):
-        objs = [o for o in context.selected_objects if o.get("ak_calque") or o.type == "EMPTY"]
+        objs = [o for o in context.selected_objects if en_3d(o)]
         set_3d(context.scene, objs, not objs[0].get("ak_3d"))
         return {"FINISHED"}
 

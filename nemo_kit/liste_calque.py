@@ -163,5 +163,7 @@ def folder(L, o, y0, y1, depth):
     if precomp.ctl(o):
         tail(L, precomp.ctl(o), y0, y1, cy, ty)
         mode(L, o, y0, y1, cy, ty)
+        if "fx" in L.c:
+            icon(p, "CUBE", L.c["cube"], cy, u(6), L.white if units.is_3d(precomp.ctl(o)) else L.faint, u(1.1))
     columns.draw(L.c, say, L.sc, precomp.ctl(o), o, ty, u(10), o.ak_lock)
 

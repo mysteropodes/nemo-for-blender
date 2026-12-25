@@ -1,0 +1,9 @@
+{
+ "Dossier 3D": "3D Folder",
+ "Groupe 3D": "3D Group",
+ "Grouper en 3D": "Group in 3D",
+ "Masque posé sur {0}. Pour un contour progressif, lui ajouter l'effet Masque": "Mask applied to {0}. For a feathered edge, add the Mask effect to it",
+ "Réunit les calques choisis en un groupe 3D : il tourne en X, Y et Z et s'éloigne d'un bloc. Il reçoit aussi masques, effets, parents et opacité": "Put the selected layers in one 3D group: it turns in X, Y and Z and moves in depth as one block. It also takes masks, effects, parents and opacity",
+ "Groupe 3D, 3D group, Cavalry group, precomp 3D, rotation X, rotation Y, perspective, carte 3D": "3D Group, Cavalry group, 3D precomp, X rotation, Y rotation, perspective, 3D card",
+ "Choisir d'abord l'image, la vidéo ou le dossier à détourer": "First choose the image, video or folder to cut out"
+}

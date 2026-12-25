@@ -332,7 +332,8 @@
    "boite_coupe",
    "boite_pose",
    "boite_anim",
-   "net_nid"
+   "net_nid",
+   "groupes_3d"
   ],
   "interface": [
    "actions",
@@ -427,7 +428,8 @@
    "keybar",
    "keymap",
    "largeurs",
-   "lecture_media", "lettres_ui",
+   "lecture_media",
+   "lettres_ui",
    "lignes_prises",
    "liste_calque",
    "liste_lignes",
@@ -550,7 +552,8 @@
    "workshop",
    "zones",
    "fx_groupes_ui",
-   "boite_ui"
+   "boite_ui",
+   "ips"
   ]
  },
  "en_rond": 18,

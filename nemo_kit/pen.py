@@ -5,9 +5,9 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
-from . import fx, fx_pile
+from . import dossier, fx, fx_pile, groupes_3d
 from .gfx import Pen
-from .outil_actif import focus
+from .outil_actif import current, focus
 from .pen_points import insert, new_layer, read, segments, write
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
@@ -130,6 +130,9 @@ def mask(op, context, o, src):
     if "ak_neuve" in o:
         del o["ak_neuve"]
     o.data.fill_mode = "BOTH"
+    if dossier.is_ctl(src):
+        groupes_3d.decoupe(op, context, src, o)
+        return
     cut(op, context, src, o)
 
 
@@ -202,13 +205,16 @@ class AK_OT_pen(bpy.types.Operator):
         from .fx_noeuds import image_node
         if self.o is None:
             a = context.object
-            src = a if a and a.select_get() and len(context.selected_objects) == 1 and image_node(a) and not a.hide_select else None
+            groupe = dossier.is_ctl(a) and current(context) == "ROTO"      # la plume simple, elle, dessine toujours un calque neuf
+            src = a if a and a.select_get() and len(context.selected_objects) == 1 and (image_node(a) or groupe) and not a.hide_select else None
             self.o, self.fresh = new_layer(context, src), True
             self.o["ak_neuve"] = True
             if src is None:
                 from .fond_contour import dress
                 dress(self.o)
             self.o.location.z = 0
+            if src and groupe:
+                groupes_3d.attache(self.o, src)
             cur.update(o="", s=-1)
 
     def delete(self, context, paths):

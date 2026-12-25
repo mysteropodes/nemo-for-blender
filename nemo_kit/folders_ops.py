@@ -4,7 +4,7 @@ from bpy.props import BoolProperty, EnumProperty, StringProperty
 from . import marques_calque, nommer, tl_appui, tl_defile
 from .dossiers_lus import branch, chosen, inner, parents, picked, tree
 from .folders import focus, locks, new, put, settle
-from .reperes import T, in_comp
+from .reperes import T, in_comp, is_3d
 from .comp_lien import title
 
 drop = None                                            # pendant un glissé : (y du trait, retrait, bande du dossier visé ou None)
@@ -358,6 +358,7 @@ class AK_MT_folder(bpy.types.Menu):
         options(l, context)
         l.separator()
         l.menu("AK_MT_effects")
+        l.operator("nemo_kit.layer_3d", text="Dossier 3D", icon="CHECKMARK" if is_3d(context.object) else "NONE")
         l.menu("AK_MT_matte_layer")
         l.menu("AK_MT_transform")
         l.menu("AK_MT_remap")
