@@ -1,6 +1,6 @@
 # Every file
 
-The 568 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 570 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -23,6 +23,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `cff.py` | Lettres d'une police CFF (Type 2), incluses dans un PDF ou un .ai |
 | `cherche.py` | La liste des commandes que la recherche propose |
 | `col_places.py` | Colonnes de droite de la timeline : leur place, leur largeur, leur ordre |
+| `console_tri.py` | Le tri de la console, sans Blender : quelles commandes répondent à ce qu'on tape, et dans quel ordre |
 | `couleurs.py` | D'une couleur de l'écran à une couleur de calcul, et retour ; et son écriture en six chiffres |
 | `dispo_arbre.py` | La fenêtre découpée en zones, sous forme d'arbre : des colonnes de rangées de colonnes… Que du calcul : lire un arbre dans des rectangles, y poser ou en ôter une zone, retrouver les rectangles |
 | `dispo_fournies.py` | Les dispositions fournies, et ce qu'on retient de chacune : celle qui est enregistrée, et les changements faits depuis |
@@ -402,6 +403,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `comp_ui.py` | Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse |
 | `comps.py` | Régler plusieurs compos à la fois (taille, cadence, durée, fond), en faire une copie vraiment indépendante, la recadrer sur son contenu |
 | `connect.py` | Relier des calques par un trait qui les suit, et attacher les points d'une forme à des nuls |
+| `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `depart.py` | Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule |
 | `dispo_colonnes.py` | Les colonnes de la timeline font partie d'une disposition : elle les note en se gardant, et les remet quand on y revient |
@@ -426,7 +428,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `extras.py` | Petites commandes d'After : calque voisin, réglages de solide, caméra, image arrêtée |
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
-| `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
+| `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace ou Maj+Espace, comme FX Console) |
 | `floating.py` | Les fenêtres détachées et ce qu'elles montrent |
 | `flybar.py` | La barre flottante du dessin, comme dans Nemo : posée sur la compo, elle change avec l'outil |
 | `folders_ops.py` | Les dossiers de la timeline : commandes, menus, et le glisser des lignes |

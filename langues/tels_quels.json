@@ -848,5 +848,9 @@
 "À mélanger à une commande qui range self.x, self.y et self.moved, et qui dit quoi faire : pull (la souris bouge), drop (lâchée), undo (Échap)",
 "Étiquette de couleur d'une collection → sa couleur dans le thème de Blender",
 "Ce qu'on dit à l'utilisateur quand une image ne se lit pas ou qu'un calcul n'aboutit pas",
-"Les images d'une vidéo, d'une suite ou d'une image fixe, une par une, réduites. Ouvert à part : la compo ne voit rien bouger"
+"Les images d'une vidéo, d'une suite ou d'une image fixe, une par une, réduites. Ouvert à part : la compo ne voit rien bouger",
+"TOUT",
+"NOUVEAU",
+"CALQUE",
+"calque "
 ]

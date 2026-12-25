@@ -43,6 +43,8 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `rulers.py` | Rulers and guides. |
 | `cage.py` | Selection box of drawing layers. |
 | `finder.py` | Command search by After Effects name, in French or English. |
+| `console.py` | What the command search opens over a comp: effects, layers, presets, tools and commands, typed and run from one box. |
+| `console_tri.py` | Which commands answer what is typed, and in which order. No Blender in it. |
 | `commands.py` | Small commands: tools, go to in point, nudge, duplicate, align. |
 | `extras.py` | More small commands: next layer, solid settings, camera, save frame. |
 | `comps.py` | Several comps at once: size, frame rate, length, copy, crop. |

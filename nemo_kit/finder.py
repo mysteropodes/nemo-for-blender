@@ -1,4 +1,5 @@
-"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
+"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace ou Maj+Espace, comme FX Console).
+Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la liste de Blender."""
 import json
 import bpy
 from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, masques_ui, jeu_ui, multiparent, precomp_choix, pelure_volet, reperes, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
@@ -123,7 +124,7 @@ _ENUM = _entries()
 
 
 class AK_OT_find(bpy.types.Operator):
-    "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace)"
+    "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace ou Maj+Espace)"
     bl_idname = "nemo_kit.find"
     bl_label = "Rechercher une commande"
     bl_property = "what"
@@ -131,6 +132,9 @@ class AK_OT_find(bpy.types.Operator):
     what: bpy.props.EnumProperty(items=_ENUM)
 
     def invoke(self, context, event):
+        if bpy.ops.nemo_kit.console.poll():             # une compo est à l'écran
+            bpy.ops.nemo_kit.console("INVOKE_DEFAULT")
+            return {"FINISHED"}
         if event.type == "SPACE" and not self.direct:                    # ouverte pendant l'appui, la liste se refermerait au relâchement
             where = {"window": context.window, "area": context.area, "region": context.region}
             x, y = event.mouse_x, event.mouse_y

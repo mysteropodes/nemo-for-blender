@@ -552,3 +552,5 @@ l t_texte_vertical
 l t_vue_plate
 l t_pelure_barres
 f visionneuse
+f console
+l t_console_tri
