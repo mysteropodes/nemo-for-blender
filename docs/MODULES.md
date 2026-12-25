@@ -1,6 +1,6 @@
 # Every file
 
-The 565 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 568 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -142,6 +142,7 @@ The comp, its layers, the effects, the render.
 | `drawings.py` | « Dessins » : dans l'onglet Motion, les dessins d'un calque 2D sont une propriété à clés, une clé par dessin |
 | `empile.py` | Poser un calque dans la compo, et tenir la profondeur de tous dans l'ordre de la timeline |
 | `encres.py` | La couleur des dessins d'un calque, rangée avec eux |
+| `entree_sortie.py` | Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py) |
 | `espace.py` | Dessiner dans l'espace : un calque de dessin dont les traits ont leur vraie place en 3D, un plan qui dit où va la main, et des volumes pour se guider |
 | `export_rive.py` | Export Rive : la compo devient un projet Rive CLI (rive.yaml, scene.rml et ses images), un artboard et une timeline dont les clés restent des clés |
 | `export_rive_formes.py` | Ce que dessine un calque, en éléments Rive : tracés fixes ou animés, fond, contours, dégradés, images |
@@ -159,6 +160,7 @@ The comp, its layers, the effects, the render.
 | `expr_valeurs.py` | Les valeurs que lisent et écrivent les expressions : clés, unités, courbes calculées |
 | `exprs.py` | Expressions d'After, en JavaScript, sur n'importe quelle propriété |
 | `fichiers.py` | Les petits fichiers de réglages du kit : lire, et garder |
+| `film.py` | Lire les images d'une vidéo une par une, sans toucher à la compo |
 | `film_marques.py` | Les marques d'une compo posée « par sa caméra » (filmed.py), et ce qu'elles disent à ceux qui parcourent les calques |
 | `film_rendu.py` | Le rendu d'une compo montrée par sa caméra (filmed.py) : le compositeur calcule la scène qui la filme, puis pose son image à la place de la feuille |
 | `film_vue.py` | La vue d'une compo montrée par sa caméra (filmed.py) : la carte graphique dessine la scène qui la filme dans l'image de sa feuille, vite pendant un geste, finement au repos |
@@ -584,6 +586,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `valeurs_choisies.py` | Une valeur changée sur un calque choisi change sur tous les calques choisis : tirée, chacun garde son écart ; tapée, tous prennent la même |
 | `vecto_ops.py` | « Vectoriser une image » : l'image du calque choisi, ou un fichier, devient des calques de forme à retoucher à la plume |
 | `viewer.py` | La barre sous la compo, comme dans le viewer d'After : zoom, résolution, transparence, zone cible, repères, couches, exposition, instantané |
+| `visionneuse.py` | La visionneuse : regarder un média du panneau Projet avant de le poser, et choisir son point d'entrée et son point de sortie (entree_sortie.py), comme la visionneuse source de DaVinci Resolve |
 | `vitrine.py` | Une vitrine : un volet qui montre des images, en vignettes ou en liste, avec leur nom, une étoile et des titres |
 | `vitrine_images.py` | Les images des vitrines : pour les effets une planche d'images fixes, et pour chaque effet ou préréglage une petite planche de douze images qui bougent |
 | `vue_main.py` | Espace, comme dans After : tenue, la main apparaît et tirer déplace la vue ou la timeline ; relâchée sans avoir tiré, elle lance ou arrête la lecture |
