@@ -50,6 +50,7 @@ def base():
     ok("l'exemplaire réglé", (m["Titre"].data.body, rgb(m["Fond"]), rgb(m["Point"]), num(m["Fond"], ex.OPA)) == ("Hello", (0, .5, 1), (0, .5, 1), 40), (m["Titre"].data.body, rgb(m["Fond"]), rgb(m["Point"]), num(m["Fond"], ex.OPA)))
     ok("l'autre et l'original n'ont pas bougé", all((z["Titre"].data.body, rgb(z["Fond"]), num(z["Fond"], ex.OPA)) == ("Bonjour", (1, 0, 0), 100) for z in (n, {t: O[t] for t in ("Titre", "Fond")})), [z["Titre"].data.body for z in (n, O)])
     ok("marqués « modifié »", all(eh.changed(k, e) for e in B.ak_expose) and not any(eh.changed(q, e) for e in B.ak_expose)); ok("stable", not cl.settle(A) and not cl.owed(A))
+    q["ak_rg2"], q["ak_rg3"] = (1, 0, 0, 1), 60; tri(); n = membres(q); ok("des entiers écrits par un script restent des réglages", rgb(n["Fond"]) == (1, 0, 0) and num(n["Fond"], ex.OPA) == 60 and isinstance(q["ak_rg3"], float) and not cl.settle(A), (rgb(n["Fond"]), num(n["Fond"], ex.OPA), q["ak_rg3"])); eh.reset(q, eo); tri(); m, n = membres(k), membres(q)
     va(B); f = px("orig2", 10); ok("l'image de l'original est la même", ecart(f, ref)[1] == 0); O["Titre"].data.body = "Hello"; sv = [rgb(O["Fond"]), 100.0]
     for t in ("Fond", "Point"): ex.put(O[t], ex.COL, "", [0, .5, 1, 1])
     O["Fond"]["ak_opacite"] = 40.0; veut = px("voulu", 10)

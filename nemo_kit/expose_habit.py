@@ -67,7 +67,18 @@ def _ui(e, s, v):
     return d
 
 
+def _decimal(k, e):
+    """Un script écrit volontiers 40 ou (1, 0, 0, 1) : Blender en ferait un réglage entier, qui n'accepte plus ses limites"""
+    x = k[key(e)]
+    if e.genre in ("NUM", "VEC", "COL"):
+        if isinstance(x, int):
+            k[key(e)] = float(x)
+        elif getattr(x, "typecode", "") == "i":
+            k[key(e)] = [float(q) for q in x]
+
+
 def _dress_field(k, e, s, v):
+    _decimal(k, e)
     ui = k.id_properties_ui(key(e))
     was, d = ui.as_dict(), _ui(e, s, v)
     if any(not same(was.get(n), x) if n != "items" else [q[4] for q in was.get(n) or ()] != [q[4] for q in x] for n, x in d.items()):
@@ -123,7 +134,7 @@ def _tune(k, s, dry=False):
 def give(k, e, v):
     """Écrit la valeur d'un exemplaire, en gardant son genre"""
     n = key(e)
-    if isinstance(v, list) and n in k:
+    if isinstance(v, (list, tuple)) and n in k:
         for i, x in enumerate(v):
             k[n][i] = x
     else:
