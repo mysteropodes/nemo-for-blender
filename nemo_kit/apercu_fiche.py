@@ -4,7 +4,7 @@ import hashlib
 import os
 import bpy
 import numpy as np
-from . import fusion_ordre, tl_vue
+from . import fusion_ordre, jeu, tl_vue
 from .paint import MOD as ENCRE
 from .units import T
 
@@ -38,7 +38,8 @@ SAUF = {
     "TextCurve": {"edit_format"},
     "ID": {"name"},
 }
-SOUS = {"ak_courbes", "ak_marques", "ak_marques_calque", "ak_tempo_poses", tl_vue.HID, tl_vue.LOOK, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
+JEU = jeu.VIEW, jeu.PRINT                               # ce que la timeline dit aux dessins d'un jeu : la durée et l'œil comptent déjà par ailleurs
+SOUS = {"ak_courbes", "ak_marques", "ak_marques_calque", "ak_tempo_poses", tl_vue.HID, tl_vue.LOOK, *JEU, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
 LOURDS = {"Mesh": {"vertices", "edges", "loops", "polygons", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "attributes", "color_attributes", "uv_layers", "vertex_colors", "uv_layer_clone", "uv_layer_stencil", "vertex_layers_float"},
           "GreasePencilLayer": {"frames"}, "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
 TEMPS = {"SIMULATION_INPUT", "SCENE_TIME", "INPUT_SCENE_TIME", "TIME", "MOVIECLIP"}       # nœuds qui lisent l'heure
@@ -148,7 +149,7 @@ class _Lecture:
                 if t.id:
                     self.refs.add(t.id)
                     self.temps |= isinstance(t.id, bpy.types.Scene) and "frame" in t.data_path
-                    if any(f'["{n}"]' in t.data_path for n in SOUS - {"ak_vis"}):       # lue par un pilote, elle compte
+                    if any(f'["{n}"]' in t.data_path for n in SOUS - {"ak_vis", *JEU}):       # lue par un pilote, elle compte
                         mots.append(repr(t.id.get(coupe(t.data_path)[1][2:-2])))
                 self.temps |= v.type == "CONTEXT_PROP"
         mots += [entier(d), [(m.type, repr(_simple(m))) for m in d.modifiers]]
@@ -314,7 +315,7 @@ def cache(o):
     """Caché par quelqu'un d'autre que la timeline ?"""
     n = o.get(tl_vue.HID)
     if n is None:
-        return o.hide_viewport
+        return o.hide_viewport and jeu.VIEW not in o    # un dessin d'un jeu : ses pilotes comptent déjà, et disent lequel se montre à chaque image
     return bool(isinstance(n, int) and n & tl_vue.MARK and not n & tl_vue.VIEW and o.hide_viewport)
 
 

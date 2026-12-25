@@ -110,7 +110,7 @@ class Barres(vitrine.Vitrine):
         for name, x0, x1 in self.columns(F):
             a, b, mid = x0 + 1.5 * u, x1 - 1.5 * u, (x0 + x1) / 2
             if name == "NOW":                           # le dessin du moment : un clic éteint ou rallume toute la pelure
-                p.rect(a, F[1], b, F[3], rgb(TEXT, .9 if on else .25), 3 * u)
+                p.rect(a, F[1], b, F[3], rgb(TEXT, .55 if on else .2), 3 * u)
                 Z.append((x0, F[1] - FOOT * u, x1, F[3], "NOW", ""))
                 continue
             side, i = split(name)
@@ -263,8 +263,11 @@ def settings(l, context):
     else:
         r.prop(s, "ak_onion_opacity", slider=True)
     r = l.row(align=True)
-    r.prop(s, "ak_onion_color_in", text="")
-    r.prop(s, "ak_onion_color_out", text="")
+    r.label(text="Couleurs")
+    q = r.row(align=True)
+    q.ui_units_x = 3
+    q.prop(s, "ak_onion_color_in", text="")
+    q.prop(s, "ak_onion_color_out", text="")
     l.row().prop(s, "ak_onion_by", expand=True)
     c = l.column(align=True)
     c.prop(s, "ak_onion_line")

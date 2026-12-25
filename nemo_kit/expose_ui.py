@@ -49,13 +49,13 @@ def _line(c, k, s, e, st, t):
     p, mod = expose.path(e), habit.changed(k, e, st)
 
     def lead(r):
-        if e.genre in expose.FLAT:
+        if expose.flat(e):
             r.label(text="", icon=ICONS[e.genre])
         else:
             fx_cartes.watch(r, k, [p], t)
     v = panes.line(c, e.nom, lead, lambda r: _menu(r, e))
     _value(v, k, s, e)
-    if e.genre not in expose.FLAT:
+    if not expose.flat(e):
         fx_cartes.tail(v, k, [p], habit.keyed(k, e), t)
     b = v.row(align=True)
     b.enabled = mod

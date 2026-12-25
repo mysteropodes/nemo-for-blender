@@ -334,7 +334,11 @@
    "vecto",
    "video_branche",
    "vue_prise",
-   "vue_tournee"
+   "vue_tournee",
+   "jeu",
+   "jeu_dessin",
+   "jeu_os",
+   "jeu_vignettes"
   ],
   "interface": [
    "actions",
@@ -557,7 +561,8 @@
    "web",
    "workarea",
    "workshop",
-   "zones"
+   "zones",
+   "jeu_ui"
   ]
  },
  "en_rond": 18,

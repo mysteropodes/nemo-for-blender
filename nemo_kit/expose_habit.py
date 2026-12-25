@@ -9,7 +9,7 @@ from .comp_empreinte import _moving, _rna, sign
 from .comp_lien import links, scan
 from .comp_lu import HABIT, SEEN, comp_of
 from .courbes import _drop
-from .expose import FLAT, IMG, TXT, key, listed, live, path, put, raw, same
+from .expose import IMG, TXT, key, listed, live, path, put, raw, same
 from .reperes import T
 from .temps_contenu import _copy, _pack
 
@@ -32,7 +32,7 @@ def state(k):
 
 
 def keyed(k, e):
-    return e.genre not in FLAT and bool(expose.tracks(k, path(e)))
+    return not expose.flat(e) and bool(expose.tracks(k, path(e)))
 
 
 def held(k, e):

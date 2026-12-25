@@ -334,6 +334,9 @@ class AK_OT_row_drag(bpy.types.Operator):
 
 
 # ---------------------------------------------------------------- menus
+EN_PLUS = []                                            # f(l, context) : ce que d'autres ajoutent au menu d'un dossier (jeu_ui.py)
+
+
 class AK_MT_folder(bpy.types.Menu):
     bl_idname = "AK_MT_folder"
     bl_label = "Dossier"
@@ -349,6 +352,8 @@ class AK_MT_folder(bpy.types.Menu):
         if not shown(c):
             l.operator("nemo_kit.folder", text="Ouvrir seul").do = "ENTER"
         as_comp(l, context, c)
+        for f in EN_PLUS:
+            f(l, context)
         l.separator()
         l.operator("nemo_kit.folder_rename", text="Renommer…")
         l.operator("nemo_kit.folder", text="Replier" if c.ak_ouvert else "Déplier").do = "OPEN"

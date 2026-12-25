@@ -1,6 +1,6 @@
 # Every file
 
-The 553 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 558 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -228,6 +228,10 @@ The comp, its layers, the effects, the render.
 | `import_svg.py` | Lire un SVG : groupes, tracés, formes, transformations, feuilles de style, dégradés, découpes, symboles, textes et images |
 | `inbetween.py` | Dessins intermédiaires : le moteur de Nemo, adapté à Blender |
 | `index.py` | Animer l'ordre des calques : la propriété « Index » fait passer un calque ou un dossier devant ou derrière les autres, avec des clés toujours maintenues |
+| `jeu.py` | Jeu de dessins : un dossier, ou un calque dessiné, dont une seule image se montre à la fois |
+| `jeu_dessin.py` | Jeu de dessins, ce qui touche au dessin : en faire un, le défaire, choisir son image ; et le calque dessiné, dont les dessins clés deviennent ceux du jeu |
+| `jeu_os.py` | Jeu de dessins, le numéro qui suit un os : la main se ferme quand le poignet tourne, la tête passe du profil à la face |
+| `jeu_vignettes.py` | Jeu de dessins : les formes de chaque dessin, pour sa vignette |
 | `js.py` | Moteur JavaScript, pour les expressions et les scripts d'After |
 | `jumeaux.py` | Intervalles jumeaux : entre deux dessins liés à deux autres, les intermédiaires sont les mêmes |
 | `kease.py` | Pont avec Kease (add-on de Davide Boscolo, installé à part) : dans une compo, il travaille sur les clés choisies dans la timeline |
@@ -445,6 +449,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `headers.py` | En-têtes et barre d'outils d'After dans une compo |
 | `index_ui.py` | Animer l'ordre des calques : le menu et les commandes de la propriété « Index » |
 | `ips.py` | Les images par seconde pendant la lecture, en haut à gauche de la compo, comme dans Resolve : un point vert tant que la lecture tient la cadence, rouge dès qu'elle en perd |
+| `jeu_ui.py` | Le volet « Jeu de dessins » : une vignette par dessin, le numéro et ses clés, l'os à suivre et la réglette des angles |
 | `kbar.py` | La barre de boutons : ses outils à portée de clic, comme KBar dans After |
 | `keybar.py` | Ce qui était en bas de la timeline : la lecture passe à côté du temps, les outils de clés n'apparaissent que si des clés sont choisies |
 | `keymap.py` | Raccourcis d'After |

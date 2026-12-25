@@ -2,7 +2,7 @@
 import math
 import threading
 import bpy
-from . import dossier, dossiers_lus, precomp, tl_data
+from . import dossier, dossiers_lus, jeu, precomp, tl_data
 from .fx_comp import visibility
 from .reperes import backstage
 
@@ -30,9 +30,18 @@ def _solid(o):
 
 def show_again(o):
     """Rend au calque l'affichage que la timeline lui avait pris ; un calque masqué par quelqu'un d'autre reste masqué"""
+    if jeu.VIEW in o:
+        jeu.montre(o)
     if HID in o:
         _undo(o)
     _solid(o)
+
+
+def _wire(o):
+    if LOOK not in o:
+        o[LOOK] = o.display_type
+    if o.display_type != "WIRE":
+        o.display_type = "WIRE"
 
 
 def _guide(o):
@@ -57,13 +66,21 @@ def _hide(o, picked):
     if not n & MARK or n & VIEW:
         if o.hide_viewport == picked:
             o.hide_viewport = not picked
-    if picked:
-        if LOOK not in o:
-            o[LOOK] = o.display_type
-        if o.display_type != "WIRE":
-            o.display_type = "WIRE"
-    else:
-        _solid(o)
+    _wire(o) if picked else _solid(o)
+
+
+def _drawing(o, on, guide, aside, vl):
+    """Un calque d'un jeu de dessins : ses pilotes le cachent, la timeline leur dit seulement ce qu'elle en veut"""
+    jeu.dit(o, on, guide, not aside and o.select_get(view_layer=vl), aside)
+    if not aside:
+        if HID in o:
+            del o[HID]
+        _fil(o)
+
+
+def _fil(o):
+    """Choisi, un dessin qui n'est pas celui du moment reste dans la vue, en fil de fer"""
+    _wire(o) if jeu.tenu(o) else _solid(o)
 
 
 def _printed(o, on):
@@ -138,7 +155,9 @@ def refresh_visibility(scene, only=None):
             continue
         on, (a, b) = say(o)
         on = on and a <= (f if dossier.LOW in o else case(at(o))) <= b and o not in out
-        if o.get("ak_adjust"):
+        if jeu.VIEW in o:
+            _drawing(o, on, o in say.guides and (_render[0] or not o.get("ak_adjust")), aside, vl)
+        elif o.get("ak_adjust"):
             visibility(o, on and not (_render[0] and o in say.guides))
         elif aside:
             _printed(o, on and o not in say.guides)
@@ -154,8 +173,9 @@ def refresh_visibility(scene, only=None):
 def show_all():
     """Kit éteint : tout ce que la timeline cachait revient"""
     for o in bpy.data.objects:
-        if o.library is None and (HID in o or LOOK in o):
+        if o.library is None and (HID in o or LOOK in o or jeu.VIEW in o):
             show_again(o)
+            jeu.libre(o)
 
 
 _render = [False]                                       # un calque d'effets n'a qu'un interrupteur : guide, il s'éteint le temps du rendu
@@ -186,6 +206,15 @@ def _frame(scene, *_a):
 
 
 @bpy.app.handlers.persistent
+def _numbers(scene, *_a):
+    """Le numéro d'un jeu n'est connu qu'une fois l'image calculée"""
+    if threading.current_thread() is threading.main_thread() and scene == bpy.context.scene and bpy.context.view_layer:
+        for o in bpy.context.view_layer.objects.selected:
+            if o is not None and jeu.VIEW in o and o.library is None:
+                _fil(o)
+
+
+@bpy.app.handlers.persistent
 def _opened(*_a):
     for s in bpy.data.scenes:
         if not backstage(s):
@@ -203,13 +232,16 @@ HOOKS = (("render_init", _before), ("render_complete", _after), ("render_cancel"
 def register():
     bpy.app.handlers.frame_change_pre.insert(0, _frame)     # avant switches, qui regarde ce qui est visible
     bpy.app.handlers.load_post.append(_opened)
+    bpy.app.handlers.frame_change_post.append(_numbers)
+    bpy.app.handlers.depsgraph_update_post.append(_numbers)
     for k, f in HOOKS:
         getattr(bpy.app.handlers, k).insert(0, f)
     bpy.app.timers.register(_late, first_interval=.1)       # pendant l'activation, Blender interdit de toucher aux données
 
 
 def unregister():
-    for L, f in ((bpy.app.handlers.frame_change_pre, _frame), (bpy.app.handlers.load_post, _opened), *((getattr(bpy.app.handlers, k), f) for k, f in HOOKS)):
+    for L, f in ((bpy.app.handlers.frame_change_pre, _frame), (bpy.app.handlers.load_post, _opened), (bpy.app.handlers.frame_change_post, _numbers), (bpy.app.handlers.depsgraph_update_post, _numbers),
+                 *((getattr(bpy.app.handlers, k), f) for k, f in HOOKS)):
         if f in L:
             L.remove(f)
     if bpy.app.timers.is_registered(_late):

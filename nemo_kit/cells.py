@@ -1,5 +1,6 @@
 """La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo.
 Carré plein : un dessin. Carré vide : image clé vide. Carré cerclé : dessin lié. Bande teintée : dessin tenu. Petit trait en fin de bande : à glisser pour tenir plus ou moins longtemps."""
+import colorsys
 import bpy
 from bpy.props import BoolProperty
 from . import anim2d, cases, liens, pelure, reperes, tl_appui, tween_lu
@@ -20,9 +21,15 @@ def holds(o, sc, ks=None):
     return [(k, (n - 1) if n is not None else max(k, end), ks[k]) for k, n in zip(fr, fr[1:] + [None])]
 
 
-def tint(s, side):
-    """La couleur de la pelure de ce côté"""
+def ghost(s, side):
+    """La couleur des fantômes de ce côté, dans la compo"""
     return tuple(s.ak_onion_color_in if side == "IN" else s.ak_onion_color_out)
+
+
+def tint(s, side):
+    """La même en sourdine, pour l'interface : une barre ou un repère ne doit pas prendre l'œil à la place du dessin"""
+    h, t, v = colorsys.rgb_to_hsv(*ghost(s, side))
+    return colorsys.hsv_to_rgb(h, t * .5, v * .72)
 
 
 def onion_ks(context):

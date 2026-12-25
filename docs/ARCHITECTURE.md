@@ -306,6 +306,10 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `brosse_motifs.py` | The kit's own brush textures, computed: papers, chalk, bristles, chevrons, rope, chain… |
 | `brosse_texture.py` | An image on the strokes of a drawing, repeated, stretched or stamped. The image is packed in the project and a second node group shows it; a drawing without texture keeps the display it had. |
 | `brosses_images.py` | The “Texture” page of the brush workshop. |
+| `jeu.py` | Drawing set: a folder of which one layer shows at a time, picked by an integer (the value of a “Menu” control, so keys, expressions and exposed settings already know it). Two simple native drivers per layer, on `hide_viewport` and `hide_render`, read that number; the timeline no longer writes these two itself for such a layer, it tells the driver what it wants (`ak_jeu_vue`, `ak_jeu_rendu`). |
+| `jeu_dessin.py` | The same for a drawn layer: a driver sends the native Time Offset modifier to the frame of the wanted drawing. Also makes, undoes and changes a set. |
+| `jeu_os.py` | The number follows a bone, two Shapper pins or the rotation of a layer: one driver reads the angle, another splits the range into equal parts. No margin against flicker at a boundary: a driver has no memory (see the header). |
+| `jeu_vignettes.py`, `jeu_ui.py` | The thumbnails, painted at rest during idle time, and the “Drawing Set” panel. |
 | `lecture_media.py` | “Frame Rate and Loop”: the rate of a video or an image sequence, and how many times it plays in a row. The reading itself stays in `temps_video.py`. |
 | `groupes_3d.py` | 3D groups: a folder that turns and moves away as one block, and a mask drawn on a whole folder. |
 | `ips.py` | Real frame rate and dropped frames while the comp plays, in the corner of the view. |
