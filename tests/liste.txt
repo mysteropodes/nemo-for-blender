@@ -109,6 +109,7 @@ l t_paires
 l t_trajectoire
 l t_lueur
 l t_traj
+l t_charge
 l t_expr
 p t_effets2 rendus
 p t_effets2 echo
