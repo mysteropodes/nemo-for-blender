@@ -28,6 +28,8 @@ def longue():
 def attend(n=6, k=[0]):
     mort = glob.glob(os.path.join(os.environ.get("TEMP", "/tmp"), "*.crash.txt")); j = len(glob.glob(D + "long_*.png"))
     if j // 5 != V["n"]: V["n"] = j // 5; print("DIAG", QUI, j, "images", flush=True)
+    if mort:
+        time.sleep(5); q = open(mort[0], encoding="utf-8", errors="replace").read(); [print("DIAG   ", z[:110]) for z in q[max(q.find("Stack trace"), 0):].splitlines()[:9]]
     if mort: print("DIAG", QUI, "TOMBÉ après", j, "images longues,", len(glob.glob(D + "anim_*.png")), "courtes", flush=True); ok("jusqu'au bout, " + QUI, False, j); time.sleep(10); print("FIN", flush=True); os._exit(0)
     k[0] = k[0] + 1 if not pris() else 0
     if k[0] < n: return ATTENDS

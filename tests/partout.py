@@ -35,6 +35,7 @@ SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease
 # Ces essais changent la disposition des volets, qui s'enregistre dans le profil : chacun a le sien, sinon l'essai d'à côté démarre avec la compo dans une autre fenêtre
 BOUGENT = {"volets", "panneaux", "fenetres", "dispositions", "vrais_gestes", "dispo_vie", "dispo_rude", "detache", "detache_vie", "ecran2", "vue_tournee_2d", "parcours_bords_ecran", "tenues", "auto"}
 FINI = "FIN DU SCRIPT"                                  # écrit par Blender après le script de l'essai
+SEULS = {"fusion_rendu"}                                 # rendent longtemps par la carte graphique : à deux sur un Windows qui n'en a pas de vraie, Blender y tombe une fois sur deux, sans le kit aussi ; seul, jamais en 640 images
 VOULUES = {"avis", "tl_ecran_2"}                        # provoquent une erreur exprès : l'enregistreur la note-t-il, la timeline se remet-elle à dessiner ?
 
 
@@ -204,7 +205,7 @@ def main():
     i, n = map(int, A.tranche.split("/"))
     L, R = [(*q, k) for k in range(int(A.fois)) for q in L][i - 1::n], []      # --fois 8 : le même essai huit fois, pour un échec qui va et vient
     with cf.ThreadPoolExecutor(int(A.jobs)) as ex:
-        for r in ex.map(essai, L):
+        for r in itertools.chain(ex.map(essai, [q for q in L if q[1].removeprefix("t_") not in SEULS]), map(essai, [q for q in L if q[1].removeprefix("t_") in SEULS])):
             vert, cle, ok, c, d, bad, s, mot = r
             part += [(cle, l[7:].strip()) for l in s.splitlines() if l.startswith("A PART")]
             R.append(r)
