@@ -79,7 +79,9 @@ def inherit(o, chain, size):
             and not (k == "blur" and o.type == "GREASEPENCIL")]
     kinds = [h.get(fx_pile.prop(i % 100, "genre"), 0) for i, k, _on, name in want if k == "rough" for h in chain if h.name == name]      # le type de bord change la matière
     solid = [h.name for h in chain if h.get(BLOC)]
-    sig = json.dumps([want, [h.name for h in chain], size if want else 0] + [kinds] * bool(kinds) + [{"bloc": solid}] * bool(solid)) if chain else ""
+    read = [(i, bpy.data.objects[name].get(fx_pile.prop(i % 100, q[0]))) for i, k, _on, name in want for q in fx_table.FX[k][3] if q[2] == fx_table.L]
+    links = [[i, x.name] for i, x in read if isinstance(x, bpy.types.Object)]
+    sig = json.dumps([want, [h.name for h in chain], size if want else 0] + [kinds] * bool(kinds) + [{"bloc": solid}] * bool(solid) + [{"calques": links}] * bool(links)) if chain else ""
     if o.get("ak_fxs", "") == sig:
         return False
     mine = lambda n: n in ("ak_trans", BACK_BLOC) or n.startswith("fx") and n[2:].partition("_")[0].isdigit() and 100 <= int(n[2:].partition("_")[0]) < 1000
@@ -94,6 +96,8 @@ def inherit(o, chain, size):
         veil(o, chain)
         for i, k, _on, name in want:
             for q in fx_table.FX[k][3]:
+                if q[2] == fx_table.L:                  # un calque choisi se lit sur le dossier (fx_plus.cut) ; la signature dit quand il change
+                    continue
                 p = fx_pile.prop(i, q[0])
                 o[p] = float(q[3]) if q[2] == fx_table.F else tuple(float(v) for v in q[3])
                 if q[2] == fx_table.C:

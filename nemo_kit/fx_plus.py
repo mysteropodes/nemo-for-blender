@@ -218,7 +218,7 @@ def cut(net, kind, i, src, home, owner, a, size=(1, 1)):
         from .fx_noeuds import image_node
         from .mattes_image import gradient, grey as flat, read_image
         from .fx_pile import prop
-        x = owner.get(prop(i, "carte")) if owner else None
+        x = owner.get(prop(rank(owner, i, "fin"), "carte")) if owner else None
         if x is None or x == owner:
             y = lum(net, src)
         elif image_node(x) or gradient(x):

@@ -112,12 +112,31 @@ def drop(o, i):
         bpy.data.objects.remove(x, do_unlink=True)
 
 
+def _dit(q):
+    """Les réglages d'un cache, à écrire tels quels sur un autre : rien ne se recalcule entre deux"""
+    return {"mode": [m[0] for m in MODE].index(q.mode), "op": OPS[q.op], "invert": q.invert, "vu": q.vu, "dessin": q.dessin, "nom": q.nom}
+
+
+def cede(x, o, k):
+    """Les caches de o passent à k, qui a pris sa place dans l'image : ses masques dessinés changent de calque sans bouger. x : la copie de o"""
+    for q in x.ak_mattes:
+        n = k.ak_mattes.add()
+        for p, v in _dit(q).items():
+            n[p] = v
+        n.obj, n.coll = q.obj, q.coll
+    for f in forms(x):
+        at = f.matrix_parent_inverse.copy()
+        f.parent, f.matrix_parent_inverse = k, at
+        shelve(k, f)
+    k.ak_masque_choisi, o.ak_masque_choisi = x.ak_masque_choisi, None
+
+
 def copy(o, i):
     """Un double du masque, juste après lui, et choisi"""
     q, nom = o.ak_mattes[i], free_name(o)
-    x, had = tl_data.twin(q.obj), {"mode": [m[0] for m in MODE].index(q.mode), "op": OPS[q.op], "invert": q.invert, "vu": q.vu, "dessin": True, "nom": nom}
+    x, had = tl_data.twin(q.obj), _dit(q)
     n = o.ak_mattes.add()
-    for k, v in had.items():
+    for k, v in {**had, "nom": nom}.items():
         n[k] = v
     n.obj = x
     named(o, n)

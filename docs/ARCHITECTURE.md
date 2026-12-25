@@ -295,7 +295,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `sans_kit.py` | Blending modes in the view of a Blender without Nemo Kit, written into the project when you save. |
 | `lecteur.py` | The small reader that `sans_kit.py` leaves in the project. |
 
-## Added after 0.8.2
+## Added in 0.8.3
 
 | Module | Role |
 |---|---|
@@ -321,3 +321,6 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `lecture_media.py` | “Frame Rate and Loop”: the rate of a video or an image sequence, and how many times it plays in a row. The reading itself stays in `temps_video.py`. |
 | `groupes_3d.py` | 3D groups: a folder that turns and moves away as one block, and a mask drawn on a whole folder. |
 | `ips.py` | Real frame rate and dropped frames while the comp plays, in the corner of the view. |
+| `expr_sur.py` | The guard for driver expressions read back from a file: only numbers, known names, plain maths and the kit's own functions are computed. Everything else is refused. |
+| `pelure_volet.py` | The “Onion skin” panel: one opacity bar per neighbouring drawing. The maths are in `pelure.py`. |
+| `pelure_pleine.py` | Draws the onion skin ghosts, each at the height of its bar, behind the current drawing. |

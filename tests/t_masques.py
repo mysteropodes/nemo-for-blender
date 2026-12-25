@@ -68,6 +68,7 @@ def essai(sorte, fait, doux, modes=("ADD", "SUB", "INTER", "DIFF", "NONE")):
     for k in modes:
         L[1][1].op = k; juge(f"{sorte}_{mot}_{k}", base, MIX[k](A, B), bords, tol)
     if len(modes) < 5: return o, a, b, base
+    bords = bords + [np.minimum(220 - np.abs(X), 120 - np.abs(Y))]      # hors des masques, c'est le bord du calque (440 × 240) qu'on voit, où un pixel est à cheval
     L[1][1].op, L[1][1].invert = "ADD", True; juge(f"{sorte}_{mot}_ADD_inverse", base, MIX["ADD"](A, 1 - B), bords, tol)
     L[1][1].op = "INTER"; juge(f"{sorte}_{mot}_INTER_inverse", base, A * (1 - B), bords, tol); L[1][1].invert = False
     regle(b, op=40); L[1][1].op = "SUB"; juge(f"{sorte}_{mot}_SUB_a_40", base, A * (1 - .4 * B), bords, tol)

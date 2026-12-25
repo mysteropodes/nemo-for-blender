@@ -6,7 +6,7 @@
 - **Exposed settings**: choose the few settings of a comp that matter, and change them on each copy of that comp in the timeline. Keep sets of values as variants.
 - **Rive layers have options**: artboard, state machine, inputs and values, and they now play on Mac, Windows and Linux.
 - **Textured brushes**: five materials and eight patterns, or your own image, in the nib of a brush.
-- **Pre-compose, your way**: leave the attributes here (position, opacity, effects, mattes, parent, speed) and get a comp the size of the layer with only its content, or move everything into the comp as before. Fit the duration to the selected layers, open the new comp right away.
+- **Pre-compose, your way**: leave the attributes here (position, opacity, effects, masks, mattes, parent, speed) and get a comp the size of the layer with only its content, or move everything into the comp as before. Fit the duration to the selected layers, open the new comp right away.
 - **Frame rate and loop** of a video or an image sequence, in one window.
 - **Several masks on one layer**: draw as many as you like with the pen, and give each one a mode (Add, Subtract, Intersect, Difference, None), a name, an eye, Invert, feather, opacity and expansion. The list is in Properties and in the timeline, and its order counts.
 - **3D groups**: put layers in one group that turns in X, Y and Z and moves in depth as a whole. A folder gets the 3D cube too, and a mask drawn on it cuts all of it at once. *By salahhim.*
@@ -21,7 +21,12 @@
 - Tracking no longer stops after one frame once Esc has been pressed. *Reported and first fixed by salahhim.*
 - The side columns of the Motion layout no longer open an empty strip next to their panel. *By salahhim.*
 - The Tracking panel no longer writes in the project while it draws. *By salahhim.*
+- A drawn layer cut by a matte or a mask no longer disappears.
+- The gradient wipe effect works on a folder.
 - Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
+
+**Known limits**
+- A drawing with many strokes is slow to show and render once a mask or a matte cuts it: every stroke is cut again on each frame.
 
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 

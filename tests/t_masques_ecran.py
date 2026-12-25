@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np, tempfile
-from bl_ext.user_default.nemo_kit import caches, masques, masques_ui, outil_actif, peek, pen, tl_places, trace
+from bl_ext.user_default.nemo_kit import caches, masques, masques_ui, outil_actif, panes, peek, pen, tl_places, trace
 from bl_ext.user_default.nemo_kit.columns import cols
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 Z, D = {}, "DOPESHEET_EDITOR"
@@ -51,7 +51,7 @@ def compo_posee():
         x = pen_points.new_layer(C, k); groupes_3d.attache(x, k); m = k.matrix_world.inverted(); pen_points.write(x.data, [{"closed": True, "pts": [[m @ Vector((*p, 0))] * 3 + [False] for p in ((-3, -1), (3, -1), (3, 1), (-3, 1))]}])
         groupes_3d.decoupe(type("R", (), {"report": lambda *a: None})(), C, k, x); x[fx_pile.prop(masques.effect(x), "doux")] = 60.0; x.update_tag(); mattes.settle(A_); T.pick(C, [k])
     Z["k"] = k.name
-Q = [esc, cree, *[rien] * 8,
+Q = [esc, cree, *[rien] * 8, lambda: panes.show(bpy.context, "Propriétés", "R"), *[rien] * 8,      # un essai voisin a pu laisser un autre onglet devant
   pt(480, 260), pt(1140, 260), pt(1140, 780), pt(480, 780), pt(480, 260), *[rien] * 5,
   lambda: ok("premier tracé fermé : un masque, le calque reste choisi et visible", len(M()) == 1 and act() == im() and im().ak_visible and M()[0].op == "ADD", ([q.nom for q in M()], act().name)), vu("un_masque", [True, True, False, False]),
   pt(800, 180), pt(1440, 180), pt(1440, 560), pt(800, 560), pt(800, 180), *[rien] * 5,

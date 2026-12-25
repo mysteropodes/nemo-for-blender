@@ -24,8 +24,8 @@ def dessine():
         o = paint.new_layer(c, "Bouches"); [o.data.layers[0].frames.remove(q) for q in [q.frame_number for q in o.data.layers[0].frames]]
         for i, (rx, ry) in enumerate(((.7, .03), (.8, .16), (.6, .3), (.75, .7), (.4, .45), (.24, .24))): trait_(o, i, rond(0, -.9, rx, ry))
         anim2d.touch(o); sound.new(c, VOIX)["ak_start"] = 0.0; c.view_layer.objects.active = o; [q.select_set(q == o) for q in S().objects]; S().frame_set(0); S().ak_onion = False; anim2d.sync(); bpy.ops.ed.undo_push(message="pret")
-def ouvre():
-    r, q = volet(); u = 20 * bpy.context.preferences.system.ui_scale; clic(r.x + q[1] + 3 * u, r.y + q[4] - .6 * u)
+def tete(): r, q = volet(); u = 20 * bpy.context.preferences.system.ui_scale; return r, r.x + q[1] + 3 * u, r.y + q[4] - .6 * u
+def ouvre(): clic(*tete()[1:])
 def volet():
     r = next(r for a in bpy.context.screen.areas if a.type == "NLA_EDITOR" for r in a.regions if r.type == "UI" and any(q[0].startswith("AK_PT_bouches") for q in peek.panels(r))); return r, next(q for q in peek.panels(r) if q[0].startswith("AK_PT_bouches"))
 def place(role=None):
@@ -43,7 +43,7 @@ bpy.app.handlers.frame_change_post.append(lambda s, _d=None: jeu.append(s.frame_
 def tourne():
     """Elle joue, et les images posées avancent. La compo dure dix secondes et boucle : ne regarder que l'image du moment tombait parfois pile sur 0"""
     L = [b - a for a, b in zip(jeu, jeu[1:])]; return bpy.context.screen.is_animation_playing and len(set(jeu)) >= 5 and sum(v > 0 for v in L) > .8 * len(L)
-LL = [esc, op("mode2d", on=True), rien, rien, dessine, rien, op("tool", tool="SELECT"), rien, lambda: panes.show(bpy.context, "Planche", "R"), *[rien] * 5, lambda: planche_vue.AK_PT_planche, geste(lambda: [ouvre]) , *[rien] * 8, shot("vide"), *[rien] * 4, shot("vide"),
+LL = [esc, op("mode2d", on=True), rien, rien, dessine, rien, op("tool", tool="SELECT"), rien, lambda: panes.show(bpy.context, "Planche", "R"), *[rien] * 5, lambda: planche_vue.AK_PT_planche, amene(tete), rien, rien, geste(lambda: [ouvre]) , *[rien] * 8, shot("vide"), *[rien] * 4, shot("vide"),
  *[q for i, k in enumerate(SIX) for q in range_(k, i)], lambda: ok("un clic range chaque bouche dans sa case", {k: c.frames for k, c in B.table(D()).items()} == {k: [i] for i, k in enumerate(SIX)}, {k: c.frames for k, c in B.table(D()).items()}), *[rien] * 6, shot("cases"), *[rien] * 4, shot("cases"),
  note("avant"), montre(), rien, geste(lambda: [lambda: ev(*place())]), rien, geste(lambda: presse(*place())), *[rien] * 10, lambda: ok("un clic propose une suite", len(K()) >= 5 and K() != etat["avant"], K()), note("suite"), *[rien] * 5, lambda: S().frame_set(12), *[rien] * 4, shot("suite"), *[rien] * 4, shot("suite"),
  quand(pose, 5, 60), montre("OO"), rien, quand(pose, 3, 30), geste(lambda: [lambda: ev(*place("OO"))]), rien, geste(lambda: presse(*place("OO"))), *[rien] * 6, quand(lambda: 12 in B.table(D())["OO"].frames, 1, 60), lambda: ok("une bouche corrigée d'un clic", 12 in B.table(D())["OO"].frames, B.table(D())["OO"].frames), lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z rend la proposition", K() == etat["suite"], K()),

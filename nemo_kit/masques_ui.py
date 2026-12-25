@@ -10,7 +10,7 @@ from .reperes import T, comp_view, in_comp
 from .style import ACCENT, ACCENT_HI, BG, TEXT, rgb
 
 MODES = {q[0]: q[1] for q in OP}
-NOMS = {"trace": "Tracé", "doux": "Contour progressif", "opacite": "Opacité", "ext": "Extension"}
+NOMS = {"trace": "Tracé", "doux": "Bord doux", "opacite": "Opacité", "ext": "Extension"}
 PLUMES = {"PEN", "ROTO", "FEATHER"}                     # les outils qui travaillent sur le masque choisi
 _handle = None
 
