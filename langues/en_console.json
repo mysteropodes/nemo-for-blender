@@ -1,0 +1,13 @@
+{
+ "Tout": "All",
+ "Commandes": "Commands",
+ "Ce que montre la console : le texte, la liste, la ligne choisie": "What the console shows: the text, the list, the chosen row",
+ "Console": "Console",
+ "Choisir d'abord un calque : l'effet se pose dessus": "Select a layer first: the effect goes on it",
+ "Effet, calque, commande…": "Effect, layer, command…",
+ "sur ": "on ",
+ "Rien à ce nom": "No match",
+ "Entrée : lancer   ·   Maj+Entrée : enchaîner   ·   Tab : catégorie": "Enter: run   ·   Shift+Enter: run and stay open   ·   Tab: category",
+ "Taper quelques lettres pour ajouter un effet, un calque, un préréglage, ou lancer une commande": "Type a few letters to add an effect, a layer or a preset, or to run a command",
+ "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace ou Maj+Espace)": "Type the name of a command or of an After Effects effect, in English or French (Ctrl+Space or Shift+Space)"
+}

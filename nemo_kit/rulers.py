@@ -10,7 +10,7 @@ from .style import rgb as _rgb
 from .viewer import window
 
 W = 16                                                  # largeur des règles
-rgb = lambda h: tuple(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in _rgb(h)[:3]) + (1,)      # la vue réencode les couleurs
+rgb = lambda h, a=1: tuple(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in _rgb(h)[:3]) + (a,)      # la vue réencode les couleurs
 drag = None                                             # (axe, valeur) du repère qu'on tient
 _handle = None
 
