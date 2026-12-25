@@ -1,6 +1,6 @@
 # Every file
 
-The 563 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 564 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -32,6 +32,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `export_rive_cles.py` | Les clés de l'export Rive, sans rien de Blender : une courbe de Blender devient des clés de Rive, un réglage relevé image par image aussi, avec le moins de clés possible |
 | `export_rive_rml.py` | L'écriture d'un projet Rive CLI (fichier .rml), sans rien de Blender : éléments, repères, clés, tracés, peintures |
 | `expr_complete.py` | Ce qu'on propose pendant qu'on écrit une expression : le langage d'After, le JavaScript, les calques, les effets et leurs réglages |
+| `expr_sur.py` | Garde-fou des expressions calculées en Python : un pilote natif garde son expression dans le fichier .blend, et Nemo la relit pour donner la valeur à une autre image que celle affichée |
 | `expr_words.py` | Le menu des expressions : ce qu'on écrit le plus souvent, et ce que ça fait, en peu de mots |
 | `fichier_rendu.py` | Lire un gros fichier sans le charger en entier, et le rendre aussitôt lu |
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
