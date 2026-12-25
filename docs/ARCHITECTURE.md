@@ -8,7 +8,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 - What you animate is native: curves, nodes, constraints, drivers. A saved file plays and renders without Nemo Kit.
 - The **timeline** is drawn over Blender's Dope Sheet. The rest of the kit talks to it through one module, `timeline.py` (`units.T()`).
 - Settings of an effect are properties of the object, named `fx<number>_<setting>`. Nodes read them.
-- Names stored in files stay French in both languages, so that a project opens everywhere.
+- Names stored in files stay French in every language, so that a project opens everywhere.
 
 ## Start here
 
@@ -17,7 +17,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `__init__.py` | Loads the modules in order. The order matters: later ones get the clicks and keys first. |
 | `comp.py` | The comp: a scene seen from above, 100 px = 1 unit, X/Y as in After Effects. |
 | `units.py` | Values shown as in After Effects: pixels from the top left corner, %, turns and degrees. Gives access to the timeline (`T()`). |
-| `langue.py` | French or English interface. Replaces the texts when the modules load, from `en.json`. |
+| `langue.py` | French, English or Chinese interface. Replaces the texts when the modules load, from `en.json` or `zh.json`. A text missing in Chinese shows in English. |
 | `net.py` | A small node builder used by all the effects. |
 | `gfx.py` | Smooth 2D drawing (rounded rectangles, lines, triangles) in one call to the graphics card. |
 | `style.py` | The interface colours. |
@@ -78,6 +78,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `workarea.py` | Work area: trim, lift, extract. |
 | `expr_field.py` | The expression row and its code. |
 | `text_field.py` | A code field, without Blender. |
+| `lignes_texte.py` | Breaks a text into lines, Chinese included. |
 | `expr_complete.py` | What is offered while typing an expression. |
 | `mouse.py` | Clicks, scrolling and right-click in the timeline and the comp. |
 | `gestures.py` | Key box, layer box, influence, staggering. |
@@ -246,7 +247,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `nemo_kit/after.blend` | The **Motion** workspace, added by `depart.py` |
 | `disposition.py` | Builds the workspace from scratch and can save it as the startup file |
 | `icones.py` | Draws the icons |
-| `langues/` | English dictionary, and `anglais.py`, which writes `nemo_kit/en.json` |
+| `langues/` | English dictionary, and `anglais.py`, which writes `nemo_kit/en.json`. `autre.py` checks and writes any other language |
 | `tests/` | See [CONTRIBUTING.md](../CONTRIBUTING.md) |
 
 ## Added in 0.7

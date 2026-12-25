@@ -6,6 +6,7 @@ import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
 from . import gfx
+from .lignes_texte import morceaux
 from .parcours_etat import MARK
 from .style import ACCENT, ACCENT_HI, DIM, FAINT, PANEL, PANEL3, TEXT, rgb
 
@@ -74,7 +75,7 @@ def wrap(text, size, width):
         if lines[-1]:
             lines.append([])
             x = 0
-        for glued in re.findall(r"(?:‹[^›]*›|[^\s‹])+", para):
+        for glued, gap in morceaux(para):
             bits = [(b.strip("‹›"), b[0] == "‹") for b in re.findall(r"‹[^›]*›|[^‹]+", glued)]
             wide = [gfx.width(b, size * (.92 if key else 1)) + (size * .8 if key else 0) for b, key in bits]
             if lines[-1] and x + sum(wide) > width:
@@ -83,7 +84,7 @@ def wrap(text, size, width):
             for (b, key), n in zip(bits, wide):
                 lines[-1].append((b, key, x, n))
                 x += n
-            x += space
+            x += space * gap
     return lines
 
 

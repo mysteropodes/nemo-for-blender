@@ -1,9 +1,10 @@
-"""Mots du code que l'anglais remplacerait alors qu'ils ne s'affichent pas : clé d'un dictionnaire, nom d'une prise, d'un modificateur, collection de Blender, valeur comparée.
+"""Mots du code qu'une autre langue remplacerait alors qu'ils ne s'affichent pas : clé d'un dictionnaire, nom d'une prise, d'un modificateur, collection de Blender, valeur comparée.
 python3 outils/mots_pieges.py   à lancer après chaque texte ajouté ; les cas relus et sans danger sont dans outils/mots_relus.json (option --relus pour l'écrire)"""
 import ast, glob, json, os, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); KIT = os.path.join(ICI, "..", "nemo_kit"); RELUS = os.path.join(ICI, "mots_relus.json")
 lire = lambda p: open(p, encoding="utf-8").read()
 mots = json.loads(lire(os.path.join(KIT, "en.json")))["py"]
+mots |= {t: mots.get(t, t) for t in json.loads(lire(os.path.join(ICI, "..", "langues", "memes.json")))}      # « Position », « Index » : pareils en anglais, mais pas en chinois
 L = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(lire(os.path.join(KIT, "langue.py"))).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("ASIS", "KEEP", "NEVER", "TOP")}
 
 
@@ -57,6 +58,8 @@ def places(arbre, laisse, rangs):
         elif isinstance(n, ast.Compare):
             for q in (n.left, *n.comparators):
                 yield from q.elts if isinstance(q, (ast.Tuple, ast.Set, ast.List)) else (q,)
+        elif isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "new" and getattr(n.func.value, "attr", "") == "keymaps":
+            yield from (k.value for k in n.keywords if k.arg == "name" and not str(getattr(k.value, "value", "")).startswith("Nemo Kit"))      # un jeu de raccourcis de Blender
         elif isinstance(n, ast.Call) and n.args:
             f = n.func
             yield from (n.args[i] for i in rangs(f) if i < len(n.args))
@@ -83,7 +86,7 @@ for m, arbre in ARBRES.items():
     if m not in L["ASIS"]:
         laisse = L["TOP"].get(m, set()); C = constantes(arbre, laisse)
         garde = L["NEVER"] | L["KEEP"].get(m, set())
-        P = {n.value: n.lineno for n in (C.get(getattr(q, "id", ""), q) for q in places(arbre, laisse, appels(arbre, m))) if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value not in garde and mots.get(n.value, n.value) != n.value}
+        P = {n.value: n.lineno for n in (C.get(getattr(q, "id", ""), q) for q in places(arbre, laisse, appels(arbre, m))) if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value not in garde and n.value in mots}
         if P:
             vus[m] = P
 if "--relus" in sys.argv:

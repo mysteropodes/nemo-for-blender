@@ -1,10 +1,12 @@
 """Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
 import json
+import re
 import bpy
-from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, masques_ui, jeu_ui, multiparent, precomp_choix, pelure_volet, reperes, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, langue, masques_ui, jeu_ui, multiparent, precomp_choix, pelure_volet, reperes, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
+from .lignes_texte import serre
 from .presets import _shelf
 from .text_prets import PRESETS
 
@@ -110,11 +112,12 @@ CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, ""
 
 
 def _entries():
-    """Chaque commande sous son nom, puis sous ses autres noms : « Drop Shadow → Effet : Ombre portée »"""
+    """Chaque commande sous son nom, puis sous ses autres noms : « Drop Shadow → Effet : Ombre portée ». En chinois, les noms anglais marchent aussi"""
     names = [(str(n), c[0], "") for n, c in enumerate(CMDS)]
     for n, c in enumerate(CMDS):
-        for k, w in enumerate(w.strip() for w in c[1].split(",")):
-            if len(w) > 2 and "+" not in w and w.lower() not in c[0].lower():
+        W = [w.strip() for t in (c[1], langue.anglais(c[0]), langue.anglais(c[1])) for w in re.split("[,，、]", t)]
+        for k, w in enumerate(dict.fromkeys(W)):
+            if (len(w) > 2 or serre(w)) and "+" not in w and w.lower() not in c[0].lower():
                 names.append((f"{n}_{k}", f"{w[0].upper()}{w[1:]}  →  {c[0]}", ""))
     return names
 

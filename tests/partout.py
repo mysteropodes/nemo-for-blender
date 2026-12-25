@@ -1,10 +1,11 @@
 """Lance les essais du kit sur n'importe quel système, sans zsh :
-  python tests/partout.py --blender <programme> --zip <nemo_kit.zip> --out <dossier> [--ech <échantillons>] [--genre lot|ecran|tout] [--seul nom,nom] [--jobs 2] [--fois 8] [--langue en]
+  python tests/partout.py --blender <programme> --zip <nemo_kit.zip> --out <dossier> [--ech <échantillons>] [--genre lot|ecran|tout] [--seul nom,nom] [--jobs 2] [--fois 8] [--langue en|zh]
 Un profil neuf est fait dans <out>/iso, le kit y est installé depuis son .zip comme chez quelqu'un. --ech : dossier contenant ech, snd, vid et src.
 Trois comptes : réussi, raté, à part (ce que cette machine ne peut pas dire : raison écrite). Un plantage après la fin de l'essai est réussi, avec la mention ; pendant l'essai, il rate et sa pile est écrite.
 Sort avec 1 si un essai rate."""
 import argparse
 import concurrent.futures as cf
+import glob
 import os
 import re
 import shutil
@@ -131,7 +132,7 @@ def essai(q):
         shutil.copytree(ISO, seul, dirs_exist_ok=True, ignore=shutil.ignore_patterns("disposition.json*", "*.pyc*"))      # ce que l'autre Blender écrit peut-être en ce moment
         env["BLENDER_USER_RESOURCES"] = seul
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
-    c, s, d = blender([*args, "--python", os.path.join(ICI, ("en" if A.langue == "en" and not ecran else t) + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    c, s, d = blender([*args, "--python", os.path.join(ICI, ("en" if A.langue != "fr" and not ecran else t) + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
     if seul:
         shutil.rmtree(seul, ignore_errors=True)
     for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
@@ -162,10 +163,14 @@ def main():
                 break
         if c:
             sys.exit(s)
-    # le profil est en français, comme les essais ; --langue en : les essais sans fenêtre passent par la même traduction que le kit (en.py)
+    # le profil est en français, comme les essais ; --langue en ou zh : les essais sans fenêtre passent par la même traduction que le kit (en.py)
+    # tant que le kit n'a pas de zh.json, un faux où chaque texte change : il montre les mots que le code aurait dû garder
+    livre = glob.glob(os.path.join(ISO, "extensions", "user_default", "nemo_kit"))
+    if A.langue == "zh" and livre and not os.path.exists(os.path.join(livre[0], "zh.json")):
+        print("faux dictionnaire :", subprocess.run([sys.executable, os.path.join(ICI, "..", "langues", "autre.py"), "zh", "faux", livre[0]], capture_output=True, text=True).stdout, flush=True)
     fr = os.path.join(OUT, "francais.py")
     with open(fr, "w", encoding="utf-8") as f:
-        f.write("import bpy\nv = bpy.context.preferences.view\nv.language = '" + ("en_US" if A.langue == "en" else "fr_FR") + "'\nv.show_splash = False\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
+        f.write("import bpy\nv = bpy.context.preferences.view\nv.language = '" + {"en": "en_US", "zh": "zh_HANS"}.get(A.langue, "fr_FR") + "'\nv.show_splash = False\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
                 "from bl_ext.user_default.nemo_kit import js, machine\nprint('SYSTEME', machine.KIND, '| moteur', js.lib() and js.lib()[1].__name__)\n")
     c, s, _d = blender(["--background", "--python", fr], env, os.path.join(OUT, "journaux", "_langue.txt"), 300)
     print(*[l for l in s.splitlines() if re.search("SYSTEME|Error|Trace", l)], flush=True)

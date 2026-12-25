@@ -2,10 +2,10 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, marques, marques_calque, mattes, parents_passages, reperes, source_text, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, source_text, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
-from .langue import other
+from .langue import ailleurs
 from .reperes import T
 from .script_calques import add, only, parent, put, read
 from .script_cles import auto, curves, ease, frames, interp, key_of, pts, set_ease, set_interp, value, write
@@ -15,7 +15,7 @@ from .script_reperes import _known, f2t, fps, home, layer, note, order, paint, s
 
 # ---------------------------------------------------------------- effets
 def effects(o):
-    return [[i, k, bool(on), fx_pile.title(o, i, k), fx_table.TITLES.get(k, (fx_table.FX[k][0],))[-1], [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ()), other(q[1])], q[2]] for q in fx_pile.params(k, o, i) if q[2] not in {fx_table.S, fx_table.J}]] for i, k, on in fx_pile.stack(o) if k in fx_table.FX]
+    return [[i, k, bool(on), fx_pile.title(o, i, k), fx_table.TITLES.get(k, (fx_table.FX[k][0],))[-1], [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ()), *ailleurs(q[1])], q[2]] for q in fx_pile.params(k, o, i) if q[2] not in {fx_table.S, fx_table.J}]] for i, k, on in fx_pile.stack(o) if k in fx_table.FX]
 
 
 def find_fx(name):
@@ -401,7 +401,7 @@ IDS = {16: ("ed.undo", {}, 0), 18: ("nemo_kit.press", {"do": "CUT"}, 0), 19: ("n
 def menu(name):
     n = name.lower().replace("...", "").replace("…", "").strip()
     for i, (a, b, *_r) in enumerate(CMDS):
-        if n == a.lower().rstrip("… ") or n in [x.strip().lower() for x in b.split(",")]:
+        if n in {x.lower().rstrip("… ") for x in (a, langue.anglais(a)) if x} | {x.strip().lower() for t in (b, langue.anglais(b)) for x in t.split(",")}:
             return 900000 + i
     return {"copy": 19, "paste": 20, "cut": 18, "select all": 23, "deselect all": 2004, "duplicate": 2080, "undo": 16}.get(n, 0)
 

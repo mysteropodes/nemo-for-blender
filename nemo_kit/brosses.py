@@ -13,8 +13,8 @@ KEYS = tuple(bt.REGLAGES)
 
 
 def _word(n):
-    """Le nom d'un modèle, écrit quand Blender était dans l'autre langue"""
-    return next((x for x in (n, langue.dico()["py"].get(n), langue.back().get(n)) if x in bt.MODELES or x == PLAIN), n)
+    """Le nom d'un modèle, écrit quand Blender était dans une autre langue"""
+    return next((x for x in (n, *langue.ailleurs(n)) if x in bt.MODELES or x == PLAIN), n)
 
 
 def _sane(d):

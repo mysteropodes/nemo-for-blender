@@ -1,8 +1,8 @@
-"""Lance un test ($AK_T) dans un Blender anglais : ses textes passent par la même traduction que l'extension"""
+"""Lance un test ($AK_T) dans un Blender anglais ou chinois : ses textes passent par la même traduction que l'extension"""
 import ast, builtins, importlib.abc, importlib.util, os, sys
 D = os.environ["R"] + "/tests/"
 from bl_ext.user_default.nemo_kit import langue
-assert langue.EN, "Blender n'est pas en anglais"
+assert langue.EN, "Blender est en français"
 words, plain = langue.dico()["py"], builtins.exec
 import re
 words = {**words, "Refuser": "Deny", "Autoriser cette fois": "Allow this time", "Toujours pour ce script": "Always for this script"}

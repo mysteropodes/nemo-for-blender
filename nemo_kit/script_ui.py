@@ -1,11 +1,11 @@
 """Les fenêtres des scripts d'After, dessinées dans l'onglet « Scripts » de la colonne de droite, et la liste des scripts."""
 import json
 import os
-import textwrap
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 from . import fichiers, panes, scripts
+from .lignes_texte import lignes
 
 _nodes = {}                                            # « script_élément » → ce que le script affiche
 _items = {}                                            # Blender ne garde pas les textes des menus : c'est à nous de le faire
@@ -200,7 +200,7 @@ def _draw(lay, run, n, wide):
         c = lay.column(align=True)
         c.scale_y = .8 if len(n["s"]) > wide else 1
         for part in n["s"].replace("\r", "\n").split("\n"):
-            for s in textwrap.wrap(part, max(10, wide)) or [""]:
+            for s in lignes(part, max(10, wide)) or [""]:
                 c.label(text=s, translate=False)
     elif t in {"button", "iconbutton", "custombutton"}:
         _act(lay, run, n, text=n["s"], icon_value=icon, depress=t == "iconbutton" and n.get("v") is True)
@@ -213,7 +213,7 @@ def _draw(lay, run, n, wide):
             c = lay.box().column(align=True)
             c.scale_y = .8
             for part in str(n["s"]).replace("\r", "\n").split("\n")[:30]:
-                for s in textwrap.wrap(part, max(10, wide - 4)) or [""]:
+                for s in lignes(part, max(10, wide - 4)) or [""]:
                     c.label(text=s, translate=False)
         else:
             lay.prop(field, "s", text="")
@@ -448,7 +448,7 @@ class AK_PT_scripts_open(_P, bpy.types.Panel):
                 q = b.column(align=True)
                 q.alert = True
                 q.scale_y = .8
-                for k, s in enumerate(textwrap.wrap(r.err, wide - 6)):
+                for k, s in enumerate(lignes(r.err, wide - 6)):
                     q.label(text=s, icon="ERROR" if not k else "BLANK1", translate=False)
             wins = r.ui
             for n in reversed(wins):                   # la dernière boîte ouverte d'abord ; les autres attendent qu'on y réponde

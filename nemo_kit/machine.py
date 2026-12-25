@@ -25,8 +25,8 @@ def words(t):
     if MAC or "Cmd" not in t:
         return t
     t = re.sub(r"\bCtrl ?\+ ?Cmd\b", "Ctrl", t)
-    t = re.sub(r"\b(?:Cmd,? (?:ou|or) Ctrl|Ctrl,? (?:ou|or) Cmd)\b", "Ctrl", t)
-    return re.sub(r"\bCmd\b", "Ctrl", t)
+    t = re.sub(r"\b(?:Cmd,? (?:ou|or) Ctrl|Ctrl,? (?:ou|or) Cmd)\b|Cmd ?或 ?Ctrl|Ctrl ?或 ?Cmd", "Ctrl", t)
+    return re.sub(r"(?<![A-Za-z])Cmd(?![A-Za-z])", "Ctrl", t)      # en chinois, le mot touche ses voisins
 
 
 # ---------------------------------------------------------------- chemins

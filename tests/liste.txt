@@ -179,6 +179,7 @@ l t_jeu
 f jeu_ecran
 l t_etage
 l t_libelles
+l t_langues
 f aimant_ecran
 l t_ancrage
 f ancrage_ecran

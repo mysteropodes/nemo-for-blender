@@ -1,6 +1,7 @@
-"""Interface en français ou en anglais, selon la langue de Blender. Le code est écrit en français ; en anglais, les textes sont remplacés au chargement
-des modules, d'après en.json. Les noms rangés dans les fichiers (nœuds, matières, réglages) restent les mêmes dans les deux langues."""
+"""Interface en français, en anglais ou en chinois, selon la langue de Blender. Le code est écrit en français ; ailleurs, les textes sont remplacés au
+chargement des modules, d'après en.json ou zh.json. Les noms rangés dans les fichiers (nœuds, matières, réglages) restent les mêmes dans toutes les langues."""
 import ast
+import functools
 import hashlib
 import importlib.abc
 import importlib.machinery
@@ -20,31 +21,46 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = "1"
 ASIS = {"langue", "machine", "pelure_pleine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_tons", "fx_lentille", "fx_dedans", "fx_papier", "fx_reseau", "fx_maille", "fx_pieces", "fx_audio", "fx_shift", "fx_noeuds", "fx_calques", "fx_grains", "fx_grains_choc", "fx_grains_dessin", "fx_grains_vol", "fx_reste", "fx_rope_suivi", "fx_alpha", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur", "lettres", "lettres_noeuds", "lettres_pieces", "boite", "boite_forme", "boite_coupe", "boite_pose", "net_nid", "brosse_texture", "text_vertical"}      # que des noms de nœuds
 TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "ANIM", "FIRST", "LAST", "_source", "_finish", "_animator", "_tree", "inputs", "facts", "follow", "build"}, "text_path": {"ROAD", "NAME", "source", "road", "naked", "pose", "tick", "bare", "feed", "first"}, "fx_forme": {"draw"}, "puppet": {"MOD"}, "tremble": {"NAME", "GROUP"}, "fx_turn": {"NAME"}, "fx_grains_vie": {"NAMES"}, "ancien_nom": {"MODIFS"}, "text_anim": {"GROUP"}}
-KEEP = {"ui": {"Matériau"}, "brosses_images": {"Image"}, "paint": {"Matière", "Encre", "Couleur"}, "espace": {"Matière", "Encre en volume", "Volume guide"}, "liste_calque": {"Encre"}, "puppet": {"Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Matière"}, "mattes_image": {"Géométrie"}, "fx_lut": {"Image"}, "export_rive_formes": {"Image"}, "export_rive_scene": {"Image"}, "export_rive_rml": {"Image"}, "film_rendu": {"Image"}, "plume_masque": {"Matière", "Matière 2", "Contour progressif", "Rayon"}, "traces2d": {"Remplissage", "Nemo Kit · remplissage"},
-        "import_svg": {"Image"}, "ai_images": {"Image"}, "build2d": {"Image"}, "project": {"Images"}, "projet_filtres": {"Images"}, "projet_range": {"Images"}}      # ici, une photo ou un dessin : « Image » en anglais aussi, pas « Frame »
-NEVER = {"calque", "ou", "avec", "en", "dans", "images"}                  # clés de réglages, pas des mots affichés
-EN, _dico, _back = False, None, None
+# Gardés tels quels dans ces modules : le nom d'un nœud ou d'une matière rangé dans le projet ; un mot de Blender ou d'un format de fichier, pareil en français et en anglais mais pas en
+# chinois (« Position », « Index ») ; « Image » quand c'est une photo ou un dessin, pas une image du temps (« Frame »)
+KEEP = {"ui": {"Matériau"}, "brosses_images": {"Image"}, "paint": {"Couleur", "Encre", "Matière"}, "espace": {"Encre en volume", "Matière", "Radius", "Resolution", "Subdivisions", "Volume guide"},
+        "liste_calque": {"Encre"}, "puppet": {"Angle", "Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Index", "Matière", "Position", "Rotation"}, "mattes_image": {"Distance", "Géométrie", "Position"},
+        "fx_lut": {"Image"}, "export_rive_formes": {"Image", "Rectangle", "Solo"}, "export_rive_scene": {"Image", "Rectangle", "Solo"}, "export_rive_rml": {"Ellipse", "Image", "Rectangle", "Solo"},
+        "film_rendu": {"Image"}, "plume_masque": {"Contour progressif", "Matière", "Matière 2", "Rayon"}, "traces2d": {"Nemo Kit · remplissage", "Remplissage"}, "import_svg": {"Image"},
+        "ai_images": {"Exclusion", "Image", "Saturation"}, "build2d": {"Image"}, "project": {"Images"}, "projet_filtres": {"Images"}, "projet_range": {"Images"},
+        "apercu_fiche": {"Action", "Simulation"}, "export_rive_masques": {"Rectangle"}, "import_psd": {"Type"}, "pdf": {"Index", "Type"}, "keymap": {"Animation"}, "touches_after": {"Animation"},
+        "touches_muettes": {"Animation"}, "tremble": {"Index"}, "scripts": {"Scripts"}, "track_points": {"Perspective"}}
+NEVER = {"calque", "ou", "avec", "en", "dans", "images", "Window"}        # clés de réglages, jeu de raccourcis de Blender : pas des mots affichés
+LANGUES = {"fr": ("fr_FR", "Français"), "en": ("en_US", "English"), "zh": ("zh_HANS", "简体中文")}      # la langue de Blender, son nom dans le menu
+LANGUE, EN = "fr", False                                # EN : tout ce qui n'est pas le français (nombres à point, aide en anglais)
+_dicos, _back, _affiches = {}, {}, {}
 
 
-def dico():
-    """{"py": textes du code, "js": bouts de texte des scripts}"""
-    global _dico
-    if _dico is None:
+def _path(l):
+    return os.path.join(HERE, l + ".json")
+
+
+def dico(l=None):
+    """{"py": textes du code, "js": bouts de texte des scripts, "noms": nom affiché d'un réglage → nom français}. Ce qui n'est pas encore traduit ailleurs reste en anglais"""
+    l = l or (LANGUE if EN else "en")
+    if l not in _dicos:
         try:
-            with open(os.path.join(HERE, "en.json"), encoding="utf-8") as f:
-                _dico = json.load(f)
+            with open(_path(l), encoding="utf-8") as f:
+                d = json.load(f)
         except (OSError, ValueError):
-            _dico = {"py": {}, "js": {}}
-    return _dico
+            d = {}
+        _dicos[l] = {k: {**(dico("en")[k] if l != "en" and d else {}), **d.get(k, {})} for k in ("py", "js", "noms")}
+    return _dicos[l]
 
 
-def back():
-    global _back
-    if _back is None:
-        _back = dict(dico().get("noms", {}))
-        for k, v in dico()["py"].items():
-            _back.setdefault(v, k)
-    return _back
+def back(l=None):
+    """Du texte affiché au texte français"""
+    l = l or (LANGUE if EN else "en")
+    if l not in _back:
+        _back[l] = dict(dico(l)["noms"])
+        for k, v in dico(l)["py"].items():
+            _back[l].setdefault(v, k)
+    return _back[l]
 
 
 def fr(t):
@@ -52,9 +68,32 @@ def fr(t):
     return back().get(t, t) if EN else t
 
 
-def other(t):
-    """Le même nom dans l'autre langue : une expression écrite en français marche dans un Blender anglais, et l'inverse"""
-    return back().get(t, t) if EN else dico()["py"].get(t, t)
+@functools.cache
+def _autres():
+    """Les langues dont le dictionnaire est livré"""
+    return [l for l in LANGUES if l != "fr" and os.path.isfile(_path(l))]
+
+
+def affiche(f, l):
+    """Ce texte français, dit dans la langue l"""
+    if l not in _affiches:
+        _affiches[l] = {**{k: n for n, k in dico(l)["noms"].items()}, **dico(l)["py"]}
+    return _affiches[l].get(f, f)
+
+
+@functools.lru_cache(4096)                              # demandé pour chaque réglage d'effet, à chaque expression
+def ailleurs(t):
+    """Les noms de la même chose dans les autres langues : une expression écrite dans un Blender anglais marche dans un Blender français ou chinois, et l'inverse"""
+    L = _autres()
+    f = fr(t)
+    if f == t and t not in dico("en")["py"]:            # pas un mot de cette langue : un projet venu d'une autre
+        f = next((back(l)[t] for l in L if t in back(l)), t)
+    return tuple(n for n in dict.fromkeys((f, *(affiche(f, l) for l in L))) if n != t)
+
+
+def anglais(t):
+    """Le même texte en anglais, quand l'interface n'est ni en français ni en anglais : beaucoup connaissent After par ses noms anglais"""
+    return "" if LANGUE in {"fr", "en"} else affiche(back().get(t, t), "en")
 
 
 def js(t):
@@ -130,8 +169,8 @@ class _Loader(importlib.machinery.SourceFileLoader):
         """Comme Python, garde le résultat à côté du fichier : traduire une fois suffit"""
         path = self.get_filename(fullname)
         src, name = self.get_data(path), fullname.rpartition(".")[2]
-        key = hashlib.sha256(b"".join((f"{V} {EN} {machine.MAC}".encode(), importlib.util.MAGIC_NUMBER, _stamp(), path.encode(), src))).digest()
-        kept = os.path.join(HERE, "__pycache__", name + (".en" if EN else ".fr") + ("" if machine.MAC else ".ctrl") + ".bin")
+        key = hashlib.sha256(b"".join((f"{V} {LANGUE} {machine.MAC}".encode(), importlib.util.MAGIC_NUMBER, _stamp(), path.encode(), src))).digest()
+        kept = os.path.join(HERE, "__pycache__", name + "." + LANGUE + ("" if machine.MAC else ".ctrl") + ".bin")
         try:
             with open(kept, "rb") as f:
                 if f.read(32) == key:
@@ -156,8 +195,11 @@ _mark = None
 def _stamp():
     global _mark
     if _mark is None:
-        with open(os.path.join(HERE, "en.json"), "rb") as f, open(os.path.join(HERE, "langue.py"), "rb") as g:
-            _mark = hashlib.sha256(f.read() + g.read()).digest()
+        h = hashlib.sha256()
+        for p in (*map(_path, _autres()), os.path.join(HERE, "langue.py")):
+            with open(p, "rb") as f:
+                h.update(f.read())
+        _mark = h.digest()
     return _mark
 
 
@@ -171,19 +213,27 @@ class _Finder(importlib.abc.MetaPathFinder):
 
 
 def wanted():
-    """Anglais dès que Blender n'est pas en français"""
+    """La langue du kit d'après celle de Blender : l'anglais quand il n'a pas la sienne"""
     import bpy
-    return not (bpy.app.translations.locale or "en").startswith("fr")
+    l = bpy.app.translations.locale or "en"
+    return "fr" if l.startswith("fr") else "zh" if l in {"zh_HANS", "zh_CN"} and "zh" in _autres() else "en"
+
+
+def offertes():
+    """[(langue de Blender, son nom)] : celles que le menu propose"""
+    return [LANGUES[l] for l in ("fr", *_autres())]
 
 
 def stale():
     """La langue de Blender a changé depuis le démarrage"""
-    return wanted() != EN
+    return wanted() != LANGUE
 
 
 def install():
-    global EN
-    EN = wanted() and bool(dico()["py"])
+    global LANGUE, EN
+    l = wanted()
+    LANGUE = "fr" if l == "fr" else next((x for x in (l, "en") if dico(x)["py"]), "fr")
+    EN = LANGUE != "fr"
     sys.meta_path[:] = [f for f in sys.meta_path if not (type(f).__name__ == "_Finder" and type(f).__module__ == __name__)]
     if EN or not machine.MAC:                           # hors du Mac, même en français : les textes disent Ctrl au lieu de Cmd
         sys.meta_path.insert(0, _Finder())

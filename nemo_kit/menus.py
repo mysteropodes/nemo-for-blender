@@ -268,7 +268,7 @@ class AK_MT_langue(bpy.types.Menu):
 
     def draw(self, context):
         l, now = self.layout, context.preferences.view.language
-        for k, t in (("fr_FR", "Français"), ("en_US", "English")):
+        for k, t in langue.offertes():
             l.operator("nemo_kit.langue", text=t, translate=False, icon="CHECKMARK" if (now if now != "DEFAULT" else bpy.app.translations.locale) == k else "BLANK1").to = k
         if langue.stale():
             l.separator()

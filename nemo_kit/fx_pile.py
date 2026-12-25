@@ -6,7 +6,7 @@ from . import fx_table_plus, parents_lus
 from .fx_groupes import TABLES
 from .fx_noeuds import image_node
 from .fx_table import C, CHOICE, CONTROL, F, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
-from .langue import other
+from .langue import ailleurs
 from .reperes import T
 
 START = {k: {q[0]: q[3] for q in t.PARAMS} for k, t in TABLES.items()}
@@ -68,9 +68,9 @@ def title(o, i, kind):
 
 
 def spoken(kind):
-    """Les autres noms d'un effet : l'autre langue, son ancien nom, ceux des scripts d'After"""
+    """Les autres noms d'un effet : les autres langues, son ancien nom, ceux des scripts d'After"""
     w = OLD.get(kind)
-    return [other(FX[kind][0]), *((w, other(w)) if w else ()), *TITLES.get(kind, ())]
+    return [*ailleurs(FX[kind][0]), *((w, *ailleurs(w)) if w else ()), *TITLES.get(kind, ())]
 
 
 def names(o, i, kind):
