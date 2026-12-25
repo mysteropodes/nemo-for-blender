@@ -57,6 +57,17 @@ def _():
     for t in track.points(src): t.select = t.name != n.name
     choisir(o); bpy.ops.nemo_kit.track("EXEC_DEFAULT"); ok("un point posé à une autre image attend son tour", sorted(track.marks(n)) == here_, (here_, sorted(track.marks(n))))
     sc.frame_set(f0 + 9); choisir(o); [setattr(t, "select", t.name == n.name) for t in track.points(src)]; bpy.ops.nemo_kit.track("EXEC_DEFAULT"); ok("analysé depuis son image, il va jusqu'au bout", len(track.marks(n)) == 15, sorted(track.marks(n))[:3]); track.drop(src, [n.name])
+    # après une touche Échap, Blender n'avance que d'une image par appel : le suivi va quand même au bout, et refait un ancien suivi sans s'y arrêter
+    from contextlib import contextmanager; from bl_ext.user_default.nemo_kit import track_points; vrai, tours = track_points.moment, []
+    @contextmanager
+    def une(c, clip, f):
+        for t in clip.tracking.tracks: t.frames_limit = 1
+        tours.append(f)
+        with vrai(c, clip, f): yield
+    track_points.moment = une; t1 = next(t for t in track.points(src) if t.name == "Point 1"); [setattr(t, "select", t.name == t1.name) for t in track.points(src)]; clip = o.ak_clip
+    for k in (5, 6, 7): t1.markers.find_frame(k).co[0] += .2
+    for m in [m.frame for m in t1.markers if m.frame > 12]: t1.markers.delete_frame(m)
+    track_points.run(C, clip, 1, 40); M = track.marks(t1); e = max(np.hypot(m.co[0] * W - X(k - 1), m.co[1] * H - Y(k - 1)) for k, m in M.items()); ok("image par image, il va jusqu'au bout", len(M) == 24 and len(tours) == 23, (len(M), tours)); ok("et l'ancien suivi est refait, pas gardé", e < .15, round(e, 3)); track_points.moment = vrai
     sc.frame_set(f0 + 12); choisir(o); n = track.drop(src, ["Point 1"]); ok("point supprimé", not track.points(src))
     src, L = suivre(o, [(X(12) / W, Y(12) / H)]); bpy.ops.nemo_kit.track("EXEC_DEFAULT", back=True) if sc.frame_set(f0 + 12) is None else 0; print("DBG", sorted(track.marks(L[0]))); ok("dans les deux sens depuis le milieu", len(track.marks(L[0])) == 24, len(track.marks(L[0])))
 @essai("deux")

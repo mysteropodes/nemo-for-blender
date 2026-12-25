@@ -448,7 +448,7 @@ class AK_PT_track(bpy.types.Panel):
         c.prop(s, "kind", text="")
         c.prop(s, "adapt")
         P = points(src)
-        f = here(src, context.scene)
+        f = here(src, context.scene) if P else 0        # sans point, la vidéo n'a peut-être pas encore son temps, et un dessin ne peut pas le noter
         for t in P:
             r = c.row(align=True)
             q = r.operator("nemo_kit.track_do", text=f"{t.name}   {len(marks(t))} im." + ("" if f in marks(t) else "  ·  absent ici"), depress=t.select)
