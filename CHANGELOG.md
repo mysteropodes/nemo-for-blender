@@ -21,6 +21,7 @@
 - Tracking no longer stops after one frame once Esc has been pressed. *Reported and first fixed by salahhim.*
 - The side columns of the Motion layout no longer open an empty strip next to their panel. *By salahhim.*
 - The Tracking panel no longer writes in the project while it draws. *By salahhim.*
+- Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
 
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 
