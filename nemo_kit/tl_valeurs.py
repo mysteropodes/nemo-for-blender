@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, drawings, folders, fx, fx_table_plus, index, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, autokey, drawings, expose, folders, fx, fx_table_plus, index, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -49,6 +49,8 @@ def attach(child, parent, bone=""):
 
 # ---------------------------------------------------------------- valeurs
 def read_value(o, p, i):
+    if p.startswith(expose.HEAD):
+        return expose.number(o, p, i)
     if p in (trace.PATH, source_text.PATH, drawings.PATH):
         return 0.0
     if p == remap.PATH:
@@ -68,6 +70,9 @@ def read_value(o, p, i):
 
 
 def write_value(o, p, i, v):
+    if p.startswith(expose.HEAD):
+        expose.set_number(o, p, i, v)
+        return
     if p in (trace.PATH, source_text.PATH, drawings.PATH):
         return
     if p == remap.PATH:
@@ -99,6 +104,8 @@ def value_text(p, v):
 
 
 def value_cells(o, p):
+    if p.startswith(expose.HEAD):
+        return expose.words(o, p)
     if p == trace.PATH:
         return []
     if p == drawings.PATH:
@@ -147,7 +154,7 @@ def animated(o):
 
 
 def base_props(o):
-    return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot_place.able(o) else []) + tl_data.base_props(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + fx.paths(o)
+    return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot_place.able(o) else []) + tl_data.base_props(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + expose.paths(o) + fx.paths(o)
 
 
 def name_of(p, ci=None):
@@ -184,7 +191,7 @@ def drag_step(p):
 
 
 def splits(o, p):
-    return p not in (trace.PATH, remap.PATH, sound.PATH, source_text.PATH, index.PATH, anchor.PATH, drawings.PATH) and not p.startswith(('["fx', multiparent.HEAD)) and not (units.ae(o, p) and len(units.comps(o, p)) < 2) and tl_data.splits(o, p)
+    return p not in (trace.PATH, remap.PATH, sound.PATH, source_text.PATH, index.PATH, anchor.PATH, drawings.PATH) and not p.startswith(('["fx', multiparent.HEAD, expose.HEAD)) and not (units.ae(o, p) and len(units.comps(o, p)) < 2) and tl_data.splits(o, p)
 
 
 def key_if_animated(context, o, p, i):

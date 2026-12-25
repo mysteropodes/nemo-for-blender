@@ -5,13 +5,13 @@ from bpy.props import EnumProperty, FloatProperty
 from . import dossier, folder_time, marques_calque, sound, temps_lecture
 from .fx_noeuds import image_node
 from .reperes import T
-from .temps_video import PATH, adopt, now, source
+from .temps_video import PATH, adopt, now, source, whole
 from .video_branche import bind
 
 
 def length(o, scene):
     """Durée de la vidéo, en images de la compo"""
-    return max(1, round(o["ak_n"] / o["ak_fps"] * scene.render.fps / scene.render.fps_base * o.get("ak_stretch", 100) / 100))
+    return max(1, round(whole(o) * scene.render.fps / scene.render.fps_base * o.get("ak_stretch", 100) / 100))
 
 
 def film(o):
@@ -51,9 +51,9 @@ def on(o, scene, keys=None):
     """Allume le remappage. Sans clés données : une au début, une à la fin, comme After"""
     if keys is None:
         a = round(o["ak_start"])
-        keys = [(a, now(o, scene, a)), (a + length(o, scene), o["ak_n"] / o["ak_fps"])]
+        keys = [(a, now(o, scene, a)), (a + length(o, scene), whole(o))]
     o["ak_remap"] = 0.0
-    o.id_properties_ui("ak_remap").update(min=0.0, soft_max=o["ak_n"] / o["ak_fps"], description="Temps lu dans la vidéo, en secondes")
+    o.id_properties_ui("ak_remap").update(min=0.0, soft_max=whole(o), description="Temps lu dans la vidéo, en secondes")
     for f, v in keys:
         o["ak_remap"] = float(v)
         o.keyframe_insert(PATH, frame=f)

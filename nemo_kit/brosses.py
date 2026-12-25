@@ -3,9 +3,9 @@ La brosse suit la personne et non le projet : elle vit dans la fenêtre et se re
 import random
 import bpy
 import numpy as np
-from bpy.props import EnumProperty, IntProperty, PointerProperty, StringProperty
+from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
 from . import brosse_trait as bt
-from . import bucket, fichiers, langue, paint, traits_pose
+from . import brosse_texture, bucket, fichiers, langue, paint, traits_pose
 
 FILE = "brosses.json"
 PLAIN = "Pinceau simple"                                # aucune brosse du kit : le trait de Blender tel quel
@@ -167,7 +167,7 @@ def clean(v):
     for k, d in bt.REGLAGES.items():
         x = v.get(k) if isinstance(v, dict) else None
         if isinstance(d, str):
-            out[k] = x if x in bt.SORTES else d
+            out[k] = (x if x in bt.SORTES else d) if k == "sorte" else x[:60] if isinstance(x, str) else d
         else:
             out[k] = max(d[1], min(d[2], int(x))) if isinstance(x, (int, float)) else d[0]
     return out
@@ -209,6 +209,7 @@ class Trait:
             bucket.lay_down(dr, [g.home(L[0][0])], plain(self.color, self.alpha), place="FRONT")
         else:
             traits_pose.write(dr, n, L, g.home, [self.color] * len(L), paint.LINE)
+            brosse_texture.pose(dr, n, [(q / g.wide, w) for q, w, _a in L], self.b, self.seed, g.wide)
         return P, 2 * g.r * g.wide, closed or self.b["sorte"] == "FILL"
 
 
@@ -248,6 +249,7 @@ def dress(dr, rows, go, home, scale):
         else:
             L = [(q, w / scale, o) for q, w, o in bt.habille(P, F, np.zeros(len(P)) + .3, r, a, b, seed)]
             traits_pose.write(dr, k, L, home, [c] * len(L), paint.LINE)
+            brosse_texture.pose(dr, k, [(q / scale, w) for q, w, _o in L], b, seed, scale)
         new[i] = range(k, len(dr.strokes))
         done += 1
     for i in range(n):
@@ -316,6 +318,13 @@ class AK_Brosse(bpy.types.PropertyGroup):
     seche: number("Pinceau sec", "Les poils se vident par endroits, surtout à la fin", "seche")
     espace: number("Espacement", "Distance entre deux points, par rapport à leur taille", "espace")
     disperse: number("Dispersion", "Les points s'éloignent du trait", "disperse")
+    image: StringProperty(name="Image", description="Une texture sur le trait : ses creux laissent voir à travers")
+    image_long: number("Longueur du motif", "Plus long, il se répète moins souvent le long du trait", "image_long")
+    image_force: number("Force", "0 : la texture ne se voit pas", "image_force")
+    image_tourne: number("Tourner au hasard", "0 : chaque tampon suit le trait. Plus haut, il tourne autour", "image_tourne")
+    image_etire: BoolProperty(name="Étirée sur tout le trait", description="L'image va d'un bout à l'autre du trait, sans se répéter")
+    image_inverse: BoolProperty(name="Inverser", description="L'encre va dans les creux de l'image")
+    image_couleur: BoolProperty(name="Garder ses couleurs", description="L'image garde ses couleurs au lieu de prendre celle du pinceau")
     teinte: number("Teinte", "Chaque trait change un peu de teinte", "teinte")
     valeur: number("Clarté", "Chaque trait est un peu plus clair ou plus foncé", "valeur")
 

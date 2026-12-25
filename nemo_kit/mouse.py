@@ -1,7 +1,7 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, mattes_image, panes, parents_commandes, parents_lus,
+from . import (canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, mattes_image, panes, parents_commandes, parents_lus,
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
@@ -355,10 +355,9 @@ class AK_OT_tl_click(bpy.types.Operator):
             dims_lues.stopwatch(o, p, ci) if ci is not None and dims_lues.divided(o, p) else stopwatch(context, o, p)
         elif p == "scale" and ci is None and near(tl_places.LINK) and reperes.ae(o, p):
             o.ak_scale_free = not o.ak_scale_free
-        elif mx >= u(tl_places.VALUE - 4) and (fx_pile.spec(o, p) or (0, 0, (0, 0, 0)))[2][2] == fx.C:
-            i, kind, q = fx_pile.spec(o, p)
+        elif mx >= u(tl_places.VALUE - 4) and fx_pile.swatch(o, p):
             self.pick(context, o, t)
-            bpy.ops.nemo_kit.fx_color("INVOKE_DEFAULT", field=f"ak_c{i}_{[x[0] for x in fx.FX[kind][3]].index(q[0])}", label=q[1])
+            bpy.ops.nemo_kit.fx_color("INVOKE_DEFAULT", field=fx_pile.swatch(o, p), label=fx_pile.label(o, p))
         elif u(tl_places.PROP - 2) <= mx < u(tl_places.LINK - 8):     # le nom de la propriété sélectionne toutes ses clés
             if not event.shift:
                 t.drop_keys(context)
@@ -414,7 +413,8 @@ class AK_OT_fx_color(bpy.types.Operator):
 
     def draw(self, context):
         self.layout.label(text=self.label)
-        self.layout.template_color_picker(context.object, self.field, value_slider=True)
+        if self.field[0] != "[":                        # la roue ne sait lire qu'un vrai champ
+            self.layout.template_color_picker(context.object, self.field, value_slider=True)
         self.layout.prop(context.object, self.field, text="")
 
     def execute(self, context):

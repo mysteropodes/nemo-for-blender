@@ -112,8 +112,7 @@ def prop(L, o, path, y0, y1, ci, cy, ty, over):
     say(u(tl_places.PROP), ty, fit(label, L.s, u(tl_places.VALUE - tl_places.PROP - 6)), L.s, L.white if frames else rgb(TEXT, .75))
     if path == "scale" and ci is None and units.ae(o, path) and not o.ak_scale_free:
         icon(p, "LINK", u(tl_places.LINK), cy, u(6), L.dim, u(1.1))
-    q = fx.spec(o, path)
-    if q and q[2][2] == fx.C:
+    if fx.swatch(o, path):
         col = tuple(o.path_resolve(path))
         p.rect(u(tl_places.VALUE), cy - u(6), u(tl_places.VALUE + 30), cy + u(6), tuple(max(0, v) ** (1 / 2.2) for v in col[:3]) + (1,), u(3), rgb(DIM, .6), 1)
     for _i, val, xa, xb in t.value_boxes(o, path, ci):

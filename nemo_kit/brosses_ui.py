@@ -3,7 +3,7 @@ import bpy
 import bpy.utils.previews
 import numpy as np
 from bpy.props import EnumProperty, StringProperty
-from . import anim2d, brosse_trait as bt, brosses, bucket
+from . import anim2d, brosse_texture, brosse_trait as bt, brosses, bucket
 from .reperes import T, in_comp
 from .traits_pose import plane
 
@@ -16,7 +16,7 @@ def icon(n, v):
     k = tuple(v.values())
     if n not in _pics or _seen.get(n) != k:
         p = _pics[n] if n in _pics else _pics.new(n)
-        im = bt.apercu(v, W, H)[::-1]
+        im = bt.apercu(v, W, H, image=brosse_texture.apercu(v))[::-1]
         px = np.empty((H, W, 4), np.float32)
         px[..., :3], px[..., 3] = .92 * im[..., None], im      # couleur déjà multipliée par la transparence, comme Blender l'attend
         p.image_size = (W, H)

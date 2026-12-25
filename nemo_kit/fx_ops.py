@@ -6,7 +6,7 @@ from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProp
 from . import curves, fx_choisis
 from .fx import add, adjust_layer, drop, put_text, rebuild, save, set_param, zone
 from .fx_pile import AIM, able, fits, items, label, path, prop, rename, stack, title, where
-from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, bad, editing
+from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, WIDE, bad, editing
 from .fx_unites import FAMILIES, RANKS
 from .panes import show_controls
 from .reperes import T
@@ -375,6 +375,18 @@ class AK_OT_fx_matrix(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def _wide():
+    """Les champs des contrôles au-delà du douzième (calques Rive) : un nombre, un point, une couleur, une case, un texte, un nom"""
+    for i in range(SLOTS + 1, WIDE + 1):
+        yield f"ak_b{i}", BoolProperty(name="Case", **_check(i))
+        yield f"ak_t{i}", StringProperty(name="Valeur", **_text(i))
+        yield f"ak_n{i}", StringProperty(name="Nom de l'effet", **_name(i))
+        yield f"ak_f{i}_0", FloatProperty(name="Réglage", precision=1, step=100, **_field(i, 0, False))
+        yield f"ak_c{i}_0", FloatVectorProperty(name="Couleur", subtype="COLOR", size=4, min=0, max=1, **_field(i, 0, True))
+        for j in (0, 1):
+            yield f"ak_x{i}_{j}", FloatProperty(name="Réglage", subtype="PIXEL", precision=1, step=100, **_field(i, j, False))
+
+
 classes = (AK_OT_fx_add, AK_OT_fx_aim, AK_OT_fx_edit, AK_OT_fx_layer, AK_OT_fx_choice, AK_OT_fx_items, AK_OT_fx_matrix)
 
 
@@ -393,11 +405,15 @@ def register():
         for f, (unit, ends) in FAMILIES.items():        # les mêmes réglages, écrits avec leur unité
             for j in RANKS[f]:
                 setattr(bpy.types.Object, f"ak_{f}{i}_{j}", FloatProperty(name="Réglage", subtype=unit, precision=1, step=100, **({"soft_min": ends[0], "soft_max": ends[1]} if ends else {}), **_field(i, j, False, math.radians if f == "a" else None)))
+    for name, p in _wide():
+        setattr(bpy.types.Object, name, p)
     for j in range(ITEMS):
         setattr(bpy.types.Object, f"ak_e{j}", StringProperty(name="Élément", **_item(j)))
 
 
 def unregister():
+    for name, _p in _wide():
+        delattr(bpy.types.Object, name)
     for j in range(ITEMS):
         delattr(bpy.types.Object, f"ak_e{j}")
     for i in range(1, SLOTS + 1):

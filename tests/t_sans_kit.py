@@ -124,6 +124,27 @@ def compo_posee(): lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); k = cl.
 def compo_reglee(): lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); k = cl.place(C, B, frame=1); T.ensure_opacity(k); k["ak_opacite"] = 50.0; k.update_tag(); C.scene.frame_set(1); T.pick(C, [k]); A_ = bpy.ops.nemo_kit.time(do="REVERSE"); cl.settle(A)
 @essai
 def compo_niveaux(): A, B, cl = _deux(); from bl_ext.user_default.nemo_kit import comp; M = bpy.data.scenes.new("Milieu"); comp.setup(M, 300, 170, 25, 2, (0, 0, 0), "2D", 1); C.window.scene = M; cl.place(C, B, frame=4); C.window.scene = A; k = cl.place(C, M, frame=3); k.scale = (.8, .8, 1); cl.settle(A)
+@essai
+def compo_exposee():      # réglages exposés : un texte, une couleur et une place animés sur l'exemplaire, plus tard que l'original
+    from bl_ext.user_default.nemo_kit import expose as ex, expose_habit as eh
+    lay("SOLID", "f", (.1, .15, .3)); A, B, cl = _deux(); C.window.scene = B; t = lay("TEXT", "titre", (1, 1, 0), s=.5); r = next(o for o in B.objects if o.type in {"MESH", "CURVE"} and ex.raw(o, ex.COL)); C.window.scene = A; T.prepare_opacity(r)
+    for o, p, i in ((t, ex.TXT, None), (r, ex.COL, None), (t, "location", 1), (r, ex.OPA, None)): print("EXPOSE", ex.add(B, [(o, p, i)])[1])
+    k = cl.place(C, B, frame=1); q = cl.place(C, B, frame=9); q.location.x = .6; cl.settle(A); q["ak_rg1"] = "Autre"; k["ak_rg4"] = 40.0
+    for f, c, y in ((1, (1, 0, 0, 1), 20.0), (30, (0, .3, 1, 1), 120.0)): q["ak_rg2"] = c; q["ak_rg3"] = y; q.keyframe_insert('["ak_rg2"]', frame=f); q.keyframe_insert('["ak_rg3"]', frame=f)
+    cl.settle(A); print("HABITS", [len(eh.worn(m)["e"]) for m in cl.every(cl.scan(A, q)) if eh.worn(m)])
+@essai
+def media_repete():       # une suite d'images à une autre cadence, lue trois fois
+    s0 = OUT + "/src/seq/"; sc.frame_set(1); bpy.ops.nemo_kit.import_footage(directory=s0, files=[{"name": "s_%04d.png" % i} for i in range(10, 20)], sequence=True)
+    bpy.ops.nemo_kit.lecture_media(cadence=20.0, tours=3); print("LU", C.object.ak_sortie)
+@essai
+def brosses_textures():   # une matière, un motif et des tampons : l'image est dans le projet, les nœuds sont ceux de Blender
+    import types, numpy as np
+    from bl_ext.user_default.nemo_kit import anim2d, bucket, paint, brosses as br, brosse_trait as bt, traits_pose as tp
+    o = paint.new_layer(C); C.view_layer.update(); go, home = tp.plane(o, sc); sc.frame_set(1); br.pick("Encre")
+    for i, k in enumerate(({"image": "craie"}, {"image": "chevrons"}, {"image": "eponge", "sorte": "DOTS", "image_tourne": 80})):
+        d = bucket.shown(o.data.layers[0], 1); g = types.SimpleNamespace(P=list(np.c_[np.linspace(30, 290, 60), 40 + 50 * i + 8 * np.sin(np.linspace(0, 6, 60))]), F=[1.0] * 60, H=list(np.arange(60) * .01), r=14 / tp.PX, wide=tp.PX, home=home, kind="BRUSH", closed=False)
+        t = br.start(types.SimpleNamespace(color=(1, .5, .1), strength=.9)); t.b = {**bt.DE_BASE, **k}; t.write(d, len(d.strokes), g, True)
+    anim2d.touch(o); br.pick(br.PLAIN); print("ENCRE", o.modifiers[paint.MOD].node_group.name)
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k

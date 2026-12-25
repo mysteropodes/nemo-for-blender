@@ -5,6 +5,12 @@ from .fx_noeuds import image_node
 from .reperes import T
 
 PATH = '["ak_remap"]'
+TOURS, DU_FICHIER = "ak_tours", "ak_fps0"              # combien de fois le média se lit de suite ; sa propre cadence, quand on l'a changée (lecture_media.py)
+
+
+def whole(o):
+    """Durée de tout ce qui se lit, en secondes"""
+    return o["ak_n"] * o.get(TOURS, 1) / o["ak_fps"]
 
 
 def now(o, scene, f=None):
@@ -14,7 +20,7 @@ def now(o, scene, f=None):
         fc = next(iter(T().curves_for(o, PATH)), None) if T() else None
         return fc.evaluate(f) if fc else o["ak_remap"]
     v = (f - o["ak_start"]) * scene.render.fps_base / scene.render.fps * 100 / max(1, o.get("ak_stretch", 100))
-    return max(0.0, min(v, o["ak_n"] / o["ak_fps"]))
+    return max(0.0, min(v, whole(o)))
 
 
 ZERO = 10000                                            # Blender borne le compteur d'images : on part de loin, tout se règle ensuite par le décalage
@@ -87,4 +93,8 @@ def wire(scene, src, node):
         var("q", src, '["ak_pas"]')
         now_ = "i" if "(i-z)" in at else "frame"
         at = at.replace(f"({now_}-z)", f"(floor(({now_}-{scene.frame_start})/max(q,1)+.001)*max(q,1)+{scene.frame_start}-z)")
-    d.expression = f"a+min(max(floor({at}+.001),0),n-1)-frame-{ZERO + 1}"
+    last, read = "n-1", "min(max(floor({}+.001),0),{})"
+    if src.get(TOURS, 1) > 1:                           # fmod, et pas % : le reste se calcule aussi là où les scripts sont refusés
+        var("t", src, f'["{TOURS}"]')
+        last, read = "n*t-1", f"fmod({read},n)"
+    d.expression = f"a+{read.format(at, last)}-frame-{ZERO + 1}"

@@ -5,7 +5,7 @@ import gpu
 import numpy as np
 from bpy.props import BoolProperty
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, cells, pelure, planche
+from . import anim2d, brosse_texture, cells, pelure, planche
 from .reperes import T, in_comp
 from .style import rgb
 
@@ -39,10 +39,10 @@ def batch(o, f):
 def shown(context):
     """Les calques dont on voit la pelure"""
     s, v = context.scene, context.space_data.overlay
-    if not (in_comp(s) and s.ak_2d and s.ak_onion and s.ak_onion_line and v.show_overlays) or context.screen.is_animation_playing or anim2d.reading():
+    if not (in_comp(s) and s.ak_2d and s.ak_onion and v.show_overlays) or context.screen.is_animation_playing or anim2d.reading():
         return []
     act = context.view_layer.objects.active
-    return [o for o in ([act] if v.use_gpencil_onion_skin_active_object else s.objects) if anim2d.drawn(o) and "ak_couleur" not in o and o.visible_get()]
+    return [o for o in ([act] if v.use_gpencil_onion_skin_active_object else s.objects) if anim2d.drawn(o) and (s.ak_onion_line or brosse_texture.montre(o)) and "ak_couleur" not in o and o.visible_get()]
 
 
 def _draw():
@@ -91,7 +91,7 @@ GONE = ("undo_post", "redo_post", "load_post")
 
 def register():
     global _handle
-    bpy.types.Scene.ak_onion_line = BoolProperty(name="Contour seul", description="Montrer les dessins voisins en lignes fines, sans leur épaisseur ni leur couleur", default=False, update=anim2d._changed)
+    bpy.types.Scene.ak_onion_line = BoolProperty(name="Contour seul", description="Montrer les dessins voisins en lignes fines, sans leur épaisseur ni leur couleur. Un calque à texture les montre toujours ainsi", default=False, update=anim2d._changed)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
         bpy.app.handlers.depsgraph_update_post.append(_moved)

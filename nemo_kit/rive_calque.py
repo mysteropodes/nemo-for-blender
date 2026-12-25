@@ -8,17 +8,18 @@ import shutil
 import time
 import uuid
 import bpy
-from . import footage, fx, fx_pile, rangement, remap, rive_atelier, rive_moteur
+from . import footage, fx, fx_pile, rangement, remap, rive_atelier, rive_moteur, rive_options
 from .comp import PX
 from .couleurs import linear, srgb
 from .fx_noeuds import image_node
+from .fx_table import WIDE
 from .reperes import T, in_comp, scenes
+from .rive_options import CLE
 from .video_branche import bind
 
-CLE = "ak_riv"                                          # la fiche du calque : fichier, artboard, ce qu'il joue, et quel contrôle porte quel réglage
 SUIVI, MAX, GARDE = "empreintes.json", 10000, 30        # ce que montre chaque image du dossier ; images par calque ; jours où l'atelier garde un calque
-GENRES = {"number": ("slider", "curseur"), "boolean": ("check", "case"), "trigger": ("check", "case"), "color": ("color", "teinte_c"), "enum": ("menu", "choix"), "string": ("string", "chaine")}
-_suivi, _vues, _pris = {}, {}, [False]                  # {numéro: [empreinte de chaque image du dossier]} ; {numéro: empreintes demandées} ; nos propres écritures
+GENRES = {"number": ("slider", "curseur"), "boolean": ("check", "case"), "trigger": ("check", "case"), "color": ("color", "teinte_c"), "enum": ("menu", "choix"), "string": ("string", "chaine"), "point": ("point", "px"), "px": ("point", "px"), "py": ("point", "py")}
+_suivi, _vues, _pris, _lus = {}, {}, [False], {}        # {numéro: [empreinte de chaque image du dossier]} ; {numéro: empreintes demandées} ; nos propres écritures ; {numéro: marque du .riv vu la dernière fois}
 
 
 # ---------------------------------------------------------------- la fiche
@@ -37,10 +38,13 @@ def calques():
     return [o for o in bpy.data.objects if CLE in o and o.type == "MESH" and scenes(o)]
 
 
-def reglages(planche, sorte, n):
-    """[(où, nom, genre, valeur de départ, éléments)] de ce que joue le calque : les entrées de la state machine, puis le ViewModel"""
+def reglages(d, planche):
+    """[(où, nom, genre, valeur de départ, éléments)] de ce que joue le calque : les entrées de la state machine, le ViewModel, et la souris si on l'a demandée"""
+    sorte, n = d["sorte"], d["n"]
+    vm = rive_moteur.valeurs(d["src"], d["board"], d["inst"]) if d.get("inst", -1) >= 0 else {}
     m = next((x for i, x in enumerate(planche["machines"]) if (i == n if sorte == 2 else sorte == 0 and x["name"] == planche["default"])), None)
-    return [(0, q["path"], q["type"], q["value"], []) for q in (m["inputs"] if m else ())] + [(1, q["path"], q["type"], q["value"], q.get("items", [])) for q in planche["values"]]
+    return [(0, q["path"], q["type"], q["value"], []) for q in (m["inputs"] if m else ())] + [(1, q["path"], q["type"], vm.get(q["path"], q["value"]), q.get("items", [])) for q in planche["values"]] \
+        + ([(ou, nom, genre, [x / 2 for x in d["taille"]] if genre == "point" else 0, []) for ou, nom, genre in rive_options.SOURIS] if d.get("souris") else [])
 
 
 def controle(o, i, genre, v, elements):
@@ -50,6 +54,8 @@ def controle(o, i, genre, v, elements):
     if genre == "color":
         c = int(v)
         o[p] = (*(linear((c >> k & 255) / 255) for k in (16, 8, 0)), (c >> 24 & 255) / 255)
+    elif genre == "point":
+        o[p], o[fx_pile.prop(i, "py")] = map(float, v)
     elif genre == "enum":
         o[fx_pile.prop(i, "elements")] = "\n".join(elements)
         o[p] = int(v) + 1
@@ -57,10 +63,21 @@ def controle(o, i, genre, v, elements):
         o[p] = str(v) if genre == "string" else float(v)
 
 
+def intact(o, i, genre, depart):
+    """Ce contrôle est-il encore comme le fichier l'a donné ?"""
+    p = fx_pile.path(i, GENRES[genre][1])
+    if p[2:-2] not in o or T().curves_for(o, p) or o.animation_data and any(c.data_path == p for c in o.animation_data.drivers):
+        return False
+    v = o[p[2:-2]]
+    if genre == "point":
+        return [round(v, 3), round(o[fx_pile.prop(i, "py")], 3)] == [round(x, 3) for x in depart]
+    return valeur(genre, list(v) if genre == "color" else [v]) == (str(depart) if genre == "string" else round(depart, 5) if genre == "number" else int(depart))
+
+
 def accorde(context, o, d):
-    """Les contrôles du calque suivent ce que joue le fichier. Ceux qui existent encore gardent leur valeur, leurs clés et leur nom → combien n'ont pas trouvé de place"""
-    B = rive_moteur.contenu(d["src"])
-    veut = reglages(B[d["board"]], d["sorte"], d["n"])
+    """Les contrôles du calque suivent ce que joue le fichier. Ceux qui existent encore gardent leur valeur, leurs clés et leur nom ; ceux qu'on n'a pas touchés suivent le fichier → combien n'ont pas trouvé de place"""
+    veut = reglages(d, rive_moteur.contenu(d["src"])[d["board"]])
+    vierges = {i for i, _ou, _nom, genre, v in d["regles"] if any(n == i for n, _k, _on in fx_pile.stack(o)) and intact(o, i, genre, v)}
     a = {(ou, nom, genre): i for i, ou, nom, genre, _v in d["regles"] if any(n == i for n, _k, _on in fx_pile.stack(o))}
     for k, i in a.items():
         if k not in {q[:3] for q in veut}:
@@ -70,11 +87,13 @@ def accorde(context, o, d):
     for ou, nom, genre, v, elements in veut:
         i = a.get((ou, nom, genre))
         if i is None:
-            i = fx.add(context, o, GENRES[genre][0])
+            i = fx.add(context, o, GENRES[genre][0], WIDE)
             if i is None:
                 reste += 1
                 continue
             fx_pile.rename(o, i, nom)
+            controle(o, i, genre, v, elements)
+        elif i in vierges:
             controle(o, i, genre, v, elements)
         d["regles"].append([i, ou, nom, genre, v])
     o.update_tag()
@@ -98,15 +117,17 @@ def valeur(genre, L):
         return round(min(1, max(0, L[3])) * 255) << 24 | r << 16 | g << 8 | b
     if genre == "string":
         return str(L[0])
-    return round(float(L[0]), 5) if genre == "number" else int(L[0] >= .5) if genre in {"boolean", "trigger"} else max(0, round(L[0]) - 1)
+    return round(float(L[0]), 5) if genre in {"number", "px", "py"} else int(L[0] >= .5) if genre in {"boolean", "trigger"} else max(0, round(L[0]) - 1)
 
 
 def colonne(o, i, genre, depart, frames):
     """Un réglage à chacune de ces images de la compo. Une expression n'est pas encore suivie : le réglage garde sa valeur de départ"""
     p = fx_pile.path(i, GENRES[genre][1])
+    if genre == "point":
+        return list(zip(colonne(o, i, "px", depart[0], frames), colonne(o, i, "py", depart[1], frames)))
     v = o.get(p[2:-2])
     if v is None or o.animation_data and any(c.data_path == p for c in o.animation_data.drivers):
-        return [depart if genre in {"number", "string"} else int(depart)] * len(frames)
+        return [depart if genre in {"number", "string", "px", "py"} else int(depart)] * len(frames)
     L = list(v) if genre == "color" else [v]
     C = {} if genre == "string" else {c.array_index: c for c in T().curves_for(o, p)}
     if not C:
@@ -121,10 +142,10 @@ def partie(o, d, scene, n):
     R = d["regles"]
     table = list(zip(*(colonne(o, i, genre, v, frames) for i, _ou, _nom, genre, v in R))) if R else [()] * n
     t = [max(1, round(x * d["def"])) for x in d["taille"]]
-    depart = [(ou, nom, genre, v if genre in {"number", "string"} else int(v)) for _i, ou, nom, genre, v in R]
-    joue = (d["board"], d["sorte"], d["n"])
-    base = repr((rive_moteur.marque(d["src"]), joue, t, round(ips, 4), depart))
-    return rive_moteur.Partie(d["id"], d["src"], joue, t, ips, depart, table, base, dossier(d["id"]))
+    depart = [(ou, nom, genre, None if genre == "point" else v if genre in {"number", "string"} else int(v)) for _i, ou, nom, genre, v in R]
+    joue, facon = (d["board"], d["sorte"], d["n"]), rive_options.facon(d, rive_moteur.contenu(d["src"])[d["board"]])
+    base = repr((rive_moteur.marque(d["src"]), joue, t, round(ips, 4), depart)) + ("" if facon == (None, -1, -1) else repr(facon))
+    return rive_moteur.Partie(d["id"], d["src"], joue, t, ips, depart, table, base, dossier(d["id"]), facon)
 
 
 # ---------------------------------------------------------------- les images
@@ -285,14 +306,10 @@ def ajoute(context, path):
     if not B:
         raise RuntimeError(f"Rien à jouer dans {os.path.basename(path)}")
     b = next((i for i, x in enumerate(B) if x["machines"] or x["animations"] or x["default"]), 0)
-    d = {"id": uuid.uuid4().hex[:10], "src": path, "board": b, "sorte": 0, "n": 0, "taille": [B[b]["w"], B[b]["h"]], "def": 1.0, "regles": []}
+    d = {"id": uuid.uuid4().hex[:10], "src": path, "board": b, "sorte": 0, "n": 0, "taille": [B[b]["w"], B[b]["h"]], "def": 1.0, "regles": [], "lie": 1}
     rep = dossier(d["id"])
     q = rive_moteur.Partie(d["id"], path, (b, 0, 0), [max(1, round(x)) for x in d["taille"]], 1, [], [()], "", rep)
-    f = rive_moteur.Fichier(path)
-    try:
-        q.passe(f, [0], lambda i: None)
-    finally:
-        f.ferme()
+    rive_moteur.a_part(rive_moteur._lit, path, lambda f: q.passe(f, [0], lambda i: None))
     n = max(1, scene.frame_end + 1 - scene.frame_current)
     for i in range(1, n):
         double(q.fichier(0), q.fichier(i))
@@ -306,20 +323,25 @@ def ajoute(context, path):
 
 
 def change(context, o, **neuf):
-    """Autre fichier (src), autre artboard (board), autre chose à jouer (sorte, n), autre définition (def). Le calque garde sa place, ses clés et ses effets → réglages sans contrôle"""
-    d = {**fiche(o), **neuf}
+    """Autre fichier (src), autre artboard (board), autre chose à jouer (sorte, n), autre définition (def), autre façon de jouer (rive_options). Le calque garde sa place, ses clés et ses effets → réglages sans contrôle"""
+    d = {k: v for k, v in {**fiche(o), **neuf}.items() if v is not None}
+    if "src" in neuf or "board" in neuf:                # une instance appartient à son artboard
+        d.pop("inst", None)
+    if neuf.keys() & {"src", "board", "sorte", "n", "inst"}:
+        d["lie"] = 1
     B = rive_moteur.contenu(d["src"])
     d["board"] = min(d["board"], len(B) - 1)
     b = B[d["board"]]
     if d["sorte"] and d["n"] >= len(b["animations" if d["sorte"] == 1 else "machines"]):
         d["sorte"] = d["n"] = 0
-    if d["taille"] != [b["w"], b["h"]]:
-        d["taille"] = [b["w"], b["h"]]
+    w, h = d.get("boite") or (b["w"], b["h"])
+    if d["taille"] != [w, h]:
+        d["taille"] = [w, h]
         if o.data.users > 1:
             o.data = o.data.copy()
         X, Y = (max(abs(v.co[k]) for v in o.data.vertices) or 1 for k in (0, 1))
         for v in o.data.vertices:
-            v.co.x, v.co.y = v.co.x / X * b["w"] / PX / 2, v.co.y / Y * b["h"] / PX / 2
+            v.co.x, v.co.y = v.co.x / X * w / PX / 2, v.co.y / Y * h / PX / 2
         o.data.update()
     reste = accorde(context, o, d)
     note(o, d)
@@ -328,6 +350,39 @@ def change(context, o, **neuf):
 
 
 # ---------------------------------------------------------------- suivre
+def guette(context):
+    """Les .riv réexportés pendant qu'on travaille : leurs calques suivent tout de suite, contrôles compris → les calques refaits"""
+    out = []
+    for o in calques():
+        d = fiche(o)
+        m = rive_moteur.marque(d["src"]) if d else ""
+        if not m or _lus.get(d["id"]) == m:
+            continue
+        try:
+            veut = reglages(d, rive_moteur.contenu(d["src"])[d["board"]])
+        except (RuntimeError, OSError, IndexError):     # encore en train de s'écrire, ou l'artboard n'y est plus : au prochain passage
+            continue
+        if d["id"] in _lus or {q[:3] for q in veut} != {tuple(q[1:4]) for q in d["regles"]}:
+            change(context, o)
+            out.append(o)
+        _lus[d["id"]] = m
+    return out
+
+
+def _guette():
+    if rive_moteur.lib() is None:
+        return None
+    if not _pris[0] and not bpy.app.is_job_running("RENDER"):
+        _pris[0] = True
+        try:
+            guette(bpy.context)
+        except ReferenceError:
+            pass
+        finally:
+            _pris[0] = False
+    return 2.0
+
+
 @bpy.app.handlers.persistent
 def _watch(scene, *_a):
     if _pris[0] or not hasattr(scene, "objects") or not in_comp(scene) or bpy.app.is_job_running("RENDER"):
@@ -374,6 +429,7 @@ def _range(path="", *_a):
 def _ouvert(*_a):
     _suivi.clear()
     _vues.clear()
+    _lus.clear()
     garde, vieux = {(fiche(o) or {}).get("id") for o in bpy.data.objects if CLE in o}, time.time() - GARDE * 86400
     rep = dossier("")
     for nom in os.listdir(rep):                         # les images d'un projet enregistré sont à côté de lui : celles d'ici peuvent partir
@@ -388,12 +444,14 @@ HOOKS = (("depsgraph_update_post", _watch), ("undo_post", _watch), ("redo_post",
 def register():
     for h, f in HOOKS:
         getattr(bpy.app.handlers, h).append(f)
+    bpy.app.timers.register(_guette, first_interval=2, persistent=True)
 
 
 def unregister():
     for h, f in HOOKS:
         if f in getattr(bpy.app.handlers, h):
             getattr(bpy.app.handlers, h).remove(f)
-    if bpy.app.timers.is_registered(_releve):
-        bpy.app.timers.unregister(_releve)
+    for f in (_releve, _guette):
+        if bpy.app.timers.is_registered(f):
+            bpy.app.timers.unregister(f)
     rive_atelier.ferme()

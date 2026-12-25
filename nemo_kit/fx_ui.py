@@ -179,7 +179,8 @@ class AK_PT_controls(bpy.types.Panel):
             c.label(text="pour voir ses effets.")
             return
         menu = "AK_MT_effects" if where(o) else MENUS["Contrôles"] if fits(o, "slider") else ""
-        st = [q for q in stack(o) if q[1] not in {"texte", "chemin"}]        # ces deux-là ont leur propre volet, « Texte »
+        dits = {i for f in cartes.ailleurs for i in f(o)}
+        st = [q for q in stack(o) if q[1] not in {"texte", "chemin"} and q[0] not in dits]        # ces deux-là ont leur propre volet, « Texte »
         cartes.head(l, o, st, menu)
         for i, kind, on in st:
             c = cartes.card(l, o, i, kind, on, t)

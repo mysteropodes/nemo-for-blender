@@ -80,7 +80,7 @@
 "La durée est trop courte pour tous les dessins": "The duration is too short for all the drawings",
 "Timing chart, charte d'intervalles, espacement, inbetween, cases vides, assistant d'intervalles": "Timing chart, spacing, inbetween, empty cells, breakdown, in-betweening assistant",
 "Contour seul": "Outline only",
-"Montrer les dessins voisins en lignes fines, sans leur épaisseur ni leur couleur": "Show the neighboring drawings as thin lines, without their thickness or color",
+"Montrer les dessins voisins en lignes fines, sans leur épaisseur ni leur couleur. Un calque à texture les montre toujours ainsi": "Show the neighboring drawings as thin lines, without their thickness or color. A layer with textured strokes always shows them this way",
 "Fermée": "Closed",
 "Dents": "Teeth",
 "Entrouverte": "Half open",

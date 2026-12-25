@@ -6,18 +6,19 @@ import json
 import os
 import platform
 import sys
+import threading
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-_lib, _infos, _marques = [None, False], {}, {}
+NOMS = {("darwin", "arm64"): "macos_arm64.dylib", ("linux", "x86_64"): "linux_x64.so", ("win32", "AMD64"): "windows_x64.dll"}
+_lib, _infos, _marques, _valeurs = [None, False], {}, {}, {}
 
 
 def lib():
     """La bibliothèque, ou None si elle n'existe pas pour cette machine"""
     if not _lib[1]:
         _lib[1] = True
-        nom = "lecteur_rive_macos_arm64.dylib" if sys.platform == "darwin" and platform.machine() == "arm64" else ""
-        p = os.environ.get("NEMO_RIVE") or os.path.join(ICI, "moteurs", nom)
-        if nom and os.path.isfile(p):
+        p = os.environ.get("NEMO_RIVE") or os.path.join(ICI, "moteurs", "lecteur_rive_" + NOMS.get((sys.platform, platform.machine()), ""))
+        if os.path.isfile(p):
             try:
                 _lib[0] = _declare(C.CDLL(p))
             except OSError as e:
@@ -31,7 +32,36 @@ def _declare(d):
                            ("advance", C.c_int, C.c_void_p, C.c_double), ("draw", C.c_int, C.c_void_p, C.c_int, C.c_int, C.c_char_p, C.c_void_p)):
         f = getattr(d, "rvn_" + n)
         f.restype, f.argtypes = rend, args
+    if d.rvn_version() > 1:
+        for n, rend, *args in (("frame", C.c_int, C.c_void_p, C.c_double, C.c_double, C.c_int, C.c_double, C.c_double, C.c_double, C.c_int), ("play", C.c_int, C.c_void_p, *[C.c_int] * 5),
+                               ("values", C.c_char_p, C.c_void_p), ("pointer", C.c_int, C.c_void_p, C.c_int, C.c_double, C.c_double)):
+            f = getattr(d, "rvn_" + n)
+            f.restype, f.argtypes = rend, args
     return d
+
+
+def complet():
+    """Ce lecteur sait-il aussi cadrer, mettre en boucle, choisir une instance et suivre la souris ?"""
+    return lib() is not None and lib().rvn_version() > 1
+
+
+def a_part(f, *args):
+    """f dans un fil à elle : hors du Mac, la carte graphique du lecteur ne doit pas prendre la place de celle de Blender sur son propre fil"""
+    if sys.platform == "darwin":
+        return f(*args)
+    out = []
+
+    def g():
+        try:
+            out.append((f(*args), None))
+        except Exception as e:                          # elle repart de l'autre côté
+            out.append((None, e))
+    t = threading.Thread(target=g)
+    t.start()
+    t.join()
+    if out[0][1]:
+        raise out[0][1]
+    return out[0][0]
 
 
 class Fichier:                                          # un .riv ouvert, à n'utiliser que depuis un seul fil
@@ -54,9 +84,20 @@ class Fichier:                                          # un .riv ouvert, à n'u
     def contenu(self):
         return json.loads(self.d.rvn_describe(self.h).decode("utf-8", "replace"))
 
-    def joue(self, board, sorte, n):
-        """sorte : 0 = ce que le fichier joue de lui-même, 1 = l'animation n, 2 = la state machine n"""
-        self.sur(self.d.rvn_begin(self.h, board, sorte, n))
+    def joue(self, board, sorte, n, cadre=None, instance=-1, boucle=-1):
+        """sorte : 0 = ce que le fichier joue de lui-même, 1 = l'animation n, 2 = la state machine n. cadre : (largeur, hauteur, façon, x, y, zoom, sans fond) ou None ; -1 : comme le fichier"""
+        if not complet():
+            self.sur(self.d.rvn_begin(self.h, board, sorte, n))
+            return
+        self.sur(self.d.rvn_frame(self.h, *(cadre or (0, 0, 1, 0, 0, 1, 0))))
+        self.sur(self.d.rvn_play(self.h, board, sorte, n, instance, boucle))
+
+    def valeurs(self):
+        return json.loads(self.d.rvn_values(self.h).decode("utf-8", "replace"))
+
+    def souris(self, quoi, x, y):
+        """quoi : 0 = elle bouge, 1 = le bouton s'enfonce, 2 = il se relève, 3 = elle sort ; en pixels du calque"""
+        self.sur(self.d.rvn_pointer(self.h, quoi, x, y))
 
     def regle(self, ou, nom, genre, v):
         """ou : 0 = entrée de la state machine, 1 = ViewModel"""
@@ -94,12 +135,27 @@ def contenu(path):
     if not m:
         raise RuntimeError(f"Fichier introuvable : {os.path.basename(path)}")
     if _infos.get(path, (None,))[0] != m:
-        f = Fichier(path)
-        try:
-            _infos[path] = m, f.contenu()
-        finally:
-            f.ferme()
+        _infos[path] = m, a_part(_lit, path, Fichier.contenu)
     return _infos[path][1]
+
+
+def valeurs(path, board, instance):
+    """{chemin: valeur} : d'où partent les réglages du ViewModel avec cette instance"""
+    k = marque(path), board, instance
+    if k not in _valeurs:
+        def f(x):
+            x.joue(board, 0, 0, None, instance)
+            return {q["path"]: q["value"] for q in x.valeurs()}
+        _valeurs[k] = a_part(_lit, path, f)
+    return _valeurs[k]
+
+
+def _lit(path, quoi):
+    f = Fichier(path)
+    try:
+        return quoi(f)
+    finally:
+        f.ferme()
 
 
 # ---------------------------------------------------------------- une suite d'images à calculer
@@ -112,10 +168,11 @@ def empreintes(base, table):
     return out
 
 
-# de quoi calculer les images d'un calque, à part de Blender. regles : [(où, nom, genre, valeur de départ dans le fichier)] ; table : à chaque image, les valeurs dans le même ordre
+# de quoi calculer les images d'un calque, à part de Blender. regles : [(où, nom, genre, valeur de départ dans le fichier)] ; table : à chaque image, les valeurs dans le même ordre ; facon : (cadre, instance, boucle)
 class Partie:
 
-    def __init__(self, cle, path, joue, taille, ips, regles, table, base, dossier):
+    def __init__(self, cle, path, joue, taille, ips, regles, table, base, dossier, facon=(None, -1, -1)):
+        self.facon = facon
         self.cle, self.path, self.joue, self.taille, self.ips, self.regles, self.table, self.dossier = cle, path, joue, taille, ips, regles, table, dossier
         self.marques = empreintes(base, table)
         self.stop = False
@@ -128,8 +185,8 @@ class Partie:
         reste = set(voulues)
         if not reste:
             return True
-        f.joue(*self.joue)
-        avant, dernier = [d for *_r, d in self.regles], max(reste)
+        f.joue(*self.joue, *self.facon)
+        avant, dernier, souris = [d for *_r, d in self.regles], max(reste), (0, 0)
         for i in range(dernier + 1):
             if self.stop or arret():
                 return False
@@ -138,7 +195,10 @@ class Partie:
             for n, (ou, nom, genre, _d) in enumerate(self.regles):
                 v = self.table[i][n]
                 if v != avant[n]:
-                    if genre != "trigger" or v and not avant[n]:
+                    if ou == 2:                         # la souris : sa place d'abord, puis son bouton
+                        souris = v if genre == "point" else souris
+                        f.souris(0 if genre == "point" else 1 if v else 2, *souris)
+                    elif genre != "trigger" or v and not avant[n]:
                         f.regle(ou, nom, genre, v)
                     avant[n] = v
             if i in reste:

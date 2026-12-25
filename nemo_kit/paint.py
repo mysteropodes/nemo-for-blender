@@ -9,10 +9,11 @@ from .reperes import T
 
 MOD, GROUP = "Encre", "Encre étagée"                    # le modificateur, et son groupe : le renommer refait l'affichage des vieux dessins
 LINE, FILL = 0, 1                                       # matières : trait, aplat
+ENCRE = "ak_encre"                                      # sur le calque : le nom de son groupe quand ce n'est pas celui de tous (brosse_texture.py)
 
 
-def body(net, geo, I):
-    """Traits → rubans et disques à plat, aplats → surfaces. Le trait dessiné en dernier passe devant."""
+def body(net, geo, I, more=None):
+    """Traits → rubans et disques à plat, aplats → surfaces. Le trait dessiné en dernier passe devant. more : d'autres façons de montrer un trait, (net, traits) → (ceux qui restent, [formes])"""
     A = lambda n, t: net("GeometryNodeInputNamedAttribute", {"Name": n}, data_type=t).outputs
     near = lambda a, b, op="EQUAL": net("FunctionNodeCompare", {0: a, 1: b}, data_type="FLOAT", operation=op).outputs[0]
     keep = lambda g, name, v, t, d: net("GeometryNodeStoreNamedAttribute", {"Geometry": g, "Name": name, "Value": v}, data_type=t, domain=d).outputs[0]
@@ -65,6 +66,7 @@ def body(net, geo, I):
     hide = net("FunctionNodeBooleanMath", {0: near(mat, float(LINE), "NOT_EQUAL"), 1: A("hide_stroke", "BOOLEAN")["Attribute"]}, operation="OR").outputs[0]
     lines = part(cur, net("FunctionNodeBooleanMath", {0: hide}, operation="NOT").outputs[0])
     lines = keep(keep(lines, "ak_ink", A("vertex_color", "FLOAT_COLOR")["Attribute"], "FLOAT_COLOR", "POINT"), "ak_ink_a", A("opacity", "FLOAT")["Attribute"], "FLOAT", "POINT")
+    lines, extra = more(net, lines) if more else (lines, ())
     flat = net("GeometryNodeSetCurveNormal", {0: lines})
     flat.inputs["Mode"].default_value = "Z Up"
     rad = A("radius", "FLOAT")["Attribute"]
@@ -73,12 +75,26 @@ def body(net, geo, I):
     disc = net("GeometryNodeMeshCircle", {0: 20, 1: 1.0}, fill_type="NGON").outputs[0]
     dots = net("GeometryNodeInstanceOnPoints", {0: lines, 2: disc, "Scale": rad}).outputs[0]
     dots = net("GeometryNodeRealizeInstances", {0: dots}).outputs[0]
-    every = fx_geo.join(net, fills, lift(fx_geo.join(net, band, dots)))
+    every = fx_geo.join(net, fills, lift(fx_geo.join(net, band, dots, *extra)))
     # de face, l'écart de profondeur ne suffit pas toujours : les faces se dessinent aussi dans l'ordre des traits
     every = net("GeometryNodeSortElements", {"Geometry": every, "Sort Weight": net("ShaderNodeSeparateXYZ", {0: fx_geo.position(net)}).outputs[2]}, domain="FACE").outputs[0]
     out = net("GeometryNodeSetMaterial", {"Geometry": every, "Material": I["Matière"]}).outputs[0]
     # les traits bruts restent, invisibles : c'est sur eux que Blender mesure le cadre du calque
     return fx_geo.join(net, out, keep(keep(geo, "opacity", 0.0, "FLOAT", "POINT"), "fill_opacity", 0.0, "FLOAT", "CURVE"))
+
+
+CORPS = {GROUP: body}
+
+
+def groupe(o):
+    """Le groupe de nœuds qui montre l'encre de ce calque"""
+    n = o.get(ENCRE, GROUP)
+    return n if n in CORPS else GROUP
+
+
+def vieux(o):
+    """L'affichage de ce calque vient-il d'une autre version ?"""
+    return not (o.modifiers[MOD].node_group or o).name.startswith(fx_geo.NAME.format(groupe(o)))
 
 
 def material(name):
@@ -140,7 +156,7 @@ def fresh(o):
     m = o.data.materials[LINE] if o.data.materials else None
     if md is None or m is None or not m.node_tree:
         return
-    g = fx_geo.group(GROUP, [], body)
+    g = fx_geo.group(groupe(o), [], CORPS[groupe(o)])
     if md.node_group != g:
         md.node_group = g
         for it in g.interface.items_tree:

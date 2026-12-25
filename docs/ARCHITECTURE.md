@@ -287,3 +287,22 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `tint.py` | Colour follows the line: between two drawings, a fill stays attached to the strokes around it. |
 | `sans_kit.py` | Blending modes in the view of a Blender without Nemo Kit, written into the project when you save. |
 | `lecteur.py` | The small reader that `sans_kit.py` leaves in the project. |
+
+## Added after 0.8.2
+
+| Module | Role |
+|---|---|
+| `expose.py` | Exposed settings of a comp: what each placed instance can set for itself. The list, the values and their units. Design: `REGLAGES_EXPOSES.md` (in French). |
+| `expose_habit.py` | An instance wears its settings: written into its reflections, taken off before a layer goes back up to the original, put on again afterwards. |
+| `expose_propose.py` | What the kit suggests exposing: texts, colours shared by several layers, still images. |
+| `expose_variantes.py` | Named variants: a language, a colour, a client. |
+| `expose_ops.py` | The commands and the right-click entry. |
+| `expose_ui.py` | The “Exposed settings” panel. |
+| `rive_options.py` | How a Rive layer plays: size, fit and alignment, background, loop, ViewModel instance, mouse. What is not set means “as in the file”, and an older layer keeps its images. |
+| `rive_vignettes.py` | The artboards of a `.riv` as thumbnails, on import and from the panel. |
+| `rive_calque.py`, `rive_volet.py` | The Rive layer and its panel: every input and ViewModel value is a control with keyframes, one line each, in groups. |
+| `rive_moteur.py`, `rive_atelier.py` | Calls the player library (`moteur_rive/`, C++, built by the `systemes.yml` workflow for Mac, Linux and Windows) and computes the images in the background. `tests/lecteur_seul.py` tries it without Blender. |
+| `brosse_motifs.py` | The kit's own brush textures, computed: papers, chalk, bristles, chevrons, rope, chain… |
+| `brosse_texture.py` | An image on the strokes of a drawing, repeated, stretched or stamped. The image is packed in the project and a second node group shows it; a drawing without texture keeps the display it had. |
+| `brosses_images.py` | The “Texture” page of the brush workshop. |
+| `lecture_media.py` | “Frame Rate and Loop”: the rate of a video or an image sequence, and how many times it plays in a row. The reading itself stays in `temps_video.py`. |

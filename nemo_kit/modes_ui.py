@@ -59,6 +59,8 @@ class AK_OT_matte(bpy.types.Operator):
         tc.object = src                     # l'image garde sa place, son échelle et ses clés
         mp = node("ShaderNodeMapping", "cadre", -1100)
         w, h = t0.image.size
+        if not w or not h:                      # une suite d'images pas encore lue ne connaît pas sa taille : le calque, si
+            w, h = (PX * (max(v.co[i] for v in src.data.vertices) - min(v.co[i] for v in src.data.vertices)) for i in (0, 1))
         mp.inputs["Scale"].default_value = (PX / w, PX / h, 1)
         mp.inputs["Location"].default_value = (0.5, 0.5, 0)
         t = node("ShaderNodeTexImage", "image", -900)

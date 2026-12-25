@@ -1,6 +1,7 @@
 """Une valeur changée sur un calque choisi change sur tous les calques choisis : tirée, chacun garde son écart ; tapée, tous prennent la même"""
-from . import anchor, drawings, exprs, fx, index, multiparent, remap, source_text, tl_data, trace
+from . import anchor, drawings, exprs, fx, fx_pile, index, multiparent, remap, source_text, tl_data, trace
 from .chrono import stopwatch
+from .comp_lu import comp_of
 from .units import T
 
 OWN = {drawings.PATH, index.PATH, remap.PATH, source_text.PATH, trace.PATH}      # propres à un calque : rien à partager
@@ -26,6 +27,8 @@ def mates(context, o, p):
         return []
     q = fx.spec(o, p)
     kind = q and (q[1], q[2][0])
+    if p.startswith(fx_pile.EXPO):                      # deux exemplaires de la même compo ; ailleurs, le même numéro dit autre chose
+        L = [m for m in L if comp_of(m) == comp_of(o)]
     return [m for m in L if m != o and not m.hide_select and _has(m, p, kind) and not exprs.on(m, p)]
 
 

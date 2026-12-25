@@ -140,6 +140,9 @@ class AK_OT_prop(bpy.types.Operator):
         return {"FINISHED"}
 
 
+plus = []                                               # d'autres modules y ajoutent leurs lignes : f(layout, calque, propriété, axe)
+
+
 def items(l, o, p, ci=None):
     """Les lignes du menu d'une propriété"""
     def b(do, text, icon="NONE"):
@@ -165,6 +168,8 @@ def items(l, o, p, ci=None):
     q.path = p
     if ci is not None:
         q.ci = ci
+    for f in plus:
+        f(l, o, p, ci)
 
 
 class AK_MT_prop(bpy.types.Menu):

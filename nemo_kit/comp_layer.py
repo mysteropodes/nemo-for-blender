@@ -7,7 +7,7 @@ Ici : accorder, poser, détacher, annuler, veiller. À côté : comp_lien.py (qu
 import functools
 import bpy
 from mathutils import Matrix
-from . import dossier, dossier_effets, dossiers_lus, film_marques, folder_time, folders, precomp, temps_lecture
+from . import dossier, dossier_effets, dossiers_lus, expose_habit, film_marques, folder_time, folders, precomp, temps_lecture
 from .comp_cadre import _clockwork, _spans, crop, ensure_frame
 from .comp_copie import _deep, _transfer
 from .comp_empreinte import sign
@@ -70,17 +70,21 @@ def _pair(scene, k, up):
     def prints(o):
         q = o.session_uid, o in link
         if q not in _prints:
-            _prints[q] = sign(o, q[1])
+            _prints[q] = expose_habit.seen(o, q[1])
         return _prints[q]
+
     def forget(L):
         """Seuls ces calques et leurs pendants ont changé : l'empreinte des autres tient toujours"""
         for q in (q for m in L for q in (m, link.get(m)) if q is not None):
             _prints.pop((q.session_uid, True), None)
             _prints.pop((q.session_uid, False), None)
     if up:
+        own = expose_habit.before(k, link, every(A))    # ses réglages exposés restent ici
         moved = mine(A) != k[PLAN]
         done = _names(link)
         if done:
+            expose_habit.bare(link)
+        if done or own:
             _prints.clear()
         diff = {m for m in link if SEEN in m and m[SEEN][1] != prints(m)}
         if moved:
@@ -94,7 +98,7 @@ def _pair(scene, k, up):
         else:
             if done:
                 k[PLAN] = mine(A)
-            return done
+            return done or own
         if moved:
             _prints.clear()
     else:
@@ -104,12 +108,14 @@ def _pair(scene, k, up):
             if _names(link):
                 k[PLAN] = mine(A)
             return False
+        expose_habit.bare(link, {m for m, x in link.items() if x in diff})
         forget([m for m, x in link.items() if x in diff])
         _transfer(B, scene, dossier.folder(k, scene), {x: m for m, x in link.items()}, diff, False, k, not same)
     A = scan(scene, k)
     link = links(s, A)
     whole = _names(link)
     if whole:
+        expose_habit.bare(link)
         _prints.clear()
     k[PLAN] = mine(A)
     k[KNOWN] = [x.name for x in link.values()]
@@ -155,7 +161,11 @@ def settle(scene):
                 sink(comp_of(k))
                 _deep[0] |= _clockwork(c, k)
                 done |= _pair(c, k, False)
-                _deep[0] |= _spans(c, k)
+                worn = expose_habit.dress(c, k)
+                if worn:
+                    done = True
+                    _prints.clear()
+                _deep[0] |= _spans(c, k) or worn > 1
             if _deep[0] and folder_time.flag(c):
                 folder_time.sync(c)
             if uses(c):
@@ -243,8 +253,8 @@ def left_out(s):
     return bool(moves), any(o.type == "LIGHT" and not o.hide_render and o not in away for o in s.objects)
 
 
-def loose(o):
-    """Un reflet redevient un calque ordinaire : ses clés et son dessin sont à lui"""
+def loose(o, bake=True):
+    """Un reflet redevient un calque ordinaire : ses clés et son dessin sont à lui. bake : les clés de son exemplaire aussi"""
     for k in LINKS:
         if k in o:
             del o[k]
@@ -261,6 +271,7 @@ def loose(o):
             ad.action = ad.action.copy()
             if slot is not None:
                 ad.action_slot = ad.action.slots.get(slot.identifier)
+    expose_habit.loosen(o, bake)
 
 
 def free(scene, k):
@@ -277,9 +288,10 @@ def free(scene, k):
     f = k.get(FRAME)
     for o in O:
         if o not in deep:
-            loose(o)
+            loose(o, even)
             if f is not None and o.parent == k:
                 o.matrix_parent_inverse = o.matrix_parent_inverse.copy()
+    expose_habit.leave(k, even)
     if FRAME in k:
         del k[FRAME]
     if f is not None:
@@ -382,7 +394,7 @@ def owed(scene):
             L.append(s)
             A = scan(c, k)
             link = links(s, A)
-            if mine(A) != k[PLAN] or plan(A, link) != plan(scan(s, eyes=filmed_(k))) or any(list(m.get(SEEN) or ("", "")) != [sign(x), sign(m, True)] for m, x in link.items()):
+            if mine(A) != k[PLAN] or plan(A, link) != plan(scan(s, eyes=filmed_(k))) or any(list(m.get(SEEN) or ("", "")) != [sign(x), expose_habit.seen(m, True)] for m, x in link.items()) or expose_habit.due(s, k, link):
                 return True
     return False
 

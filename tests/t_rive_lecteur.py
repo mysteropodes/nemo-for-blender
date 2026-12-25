@@ -129,7 +129,8 @@ def volet(o):
             return f
 
     class Soi: quoi, layout = "JOUE", Faux()
-    ok("la liste de ce qui se joue", [q[0] for q in V._choix(Soi, bpy.context)] == ["0:0", "2:0", "2:1", "1:0", "1:1", "1:2", "1:3"], [q[1] for q in V._choix(Soi, bpy.context)])
+    L = V._choix(Soi, bpy.context)
+    ok("la liste de ce qui se joue", [q[0] for q in L] == ["0:0", "2:0", "2:1", "1:0", "1:1", "1:2", "1:3"], [q[1] for q in L])
     r = bpy.ops.nemo_kit.rive_joue(quoi="JOUE", choix="2:1")
     V._tete(Soi, bpy.context)
     ok("choisie au menu, écrite dans le panneau", r == {"FINISHED"} and R.fiche(o)["n"] == 1 and "essai.riv" in ecrits and "Vide" in ecrits, ecrits)

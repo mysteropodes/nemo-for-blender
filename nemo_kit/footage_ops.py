@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import convert, documents, formats, rive_calque, rive_volet
+from . import convert, documents, formats, rive_calque, rive_vignettes, rive_volet
 from .footage import ALL, IMG, MOV, SND, add_image, add_sound, keep, swap
 from .reperes import in_comp
 
@@ -149,7 +149,9 @@ class AK_OT_import_footage(bpy.types.Operator):
                 if ext in formats.DOCS:
                     self.document(context, p)
                 elif ext in formats.PLAYED:
-                    rive_volet.dit(self, rive_calque.ajoute(context, p)[1])
+                    o, reste = rive_calque.ajoute(context, p)
+                    rive_volet.dit(self, reste)
+                    rive_vignettes.propose(context, o)
                 elif self.alone and ext in SND + IMG + MOV:
                     keep(p, self.sequence and ext in IMG)
                 elif ext in SND:

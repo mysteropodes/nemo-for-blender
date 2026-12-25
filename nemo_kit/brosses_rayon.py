@@ -1,7 +1,8 @@
 """Le rangement des brosses : les familles du kit, mes dossiers, les favoris, la recherche, et les fichiers à donner. Les réglages sont dans brosses.py"""
+import base64
 import json
+from . import brosse_texture, brosses
 from . import brosse_trait as bt
-from . import brosses
 from .brosses import PLAIN, choix
 
 HERE, PACK = "@", ".nemobrosses"                        # « @Encres » : une famille du kit
@@ -71,8 +72,9 @@ def drop_dir(d):
 def pack(path, names):
     """Écrit ces brosses dans un fichier → combien"""
     L = [{"nom": n, "dossier": home(n), "reglages": brosses.every()[n]} for n in names if n in brosses.every()]
+    I = {n: base64.b64encode(d).decode() for n in {q["reglages"]["image"] for q in L} if n[:1] == brosse_texture.MIENNE for d in [brosse_texture.donne(n)] if d}
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"nemo_kit": "brosses", "brosses": L}, f, ensure_ascii=False, indent=1)
+        json.dump({"nemo_kit": "brosses", "brosses": L, **({"images": I} if I else {})}, f, ensure_ascii=False, indent=1)
     return len(L)
 
 
@@ -82,7 +84,7 @@ def unpack(path):
         d = json.load(f)
     if not isinstance(d, dict) or not isinstance(d.get("brosses"), list):
         raise ValueError(path)
-    out = []
+    out, I, eu = [], d["images"] if isinstance(d.get("images"), dict) else {}, {}
     for q in d["brosses"][:500]:
         if not isinstance(q, dict) or not isinstance(q.get("nom"), str):
             continue
@@ -90,5 +92,14 @@ def unpack(path):
         to = to.replace("/", "-")[:60] if to[:1] != HERE else ""
         if to and to not in dirs():
             to = new_dir(to)
-        out.append(brosses.add(q["nom"], q.get("reglages"), to))
+        v = brosses.clean(q.get("reglages"))
+        n = v["image"]
+        if n[:1] == brosse_texture.MIENNE and isinstance(I.get(n), str):
+            if n not in eu:
+                try:
+                    eu[n] = brosse_texture.recoit(n, base64.b64decode(I[n]))
+                except (ValueError, OSError, RuntimeError):     # une image abîmée : la brosse arrive sans elle
+                    eu[n] = ""
+            v["image"] = eu[n]
+        out.append(brosses.add(q["nom"], v, to))
     return out

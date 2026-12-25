@@ -40,7 +40,7 @@ def table(src, scene):
     if "ak_start" not in src:
         temps_video.adopt(src, scene)
     fps, n = src["ak_fps"], int(src["ak_n"])
-    return {f: int(min(max(np.floor(temps_video.now(src, scene, f) * fps + 1e-3), 0), n - 1)) + 1 for f in range(max(a, scene.frame_start), min(b, scene.frame_end) + 1)}
+    return {f: int(min(max(np.floor(temps_video.now(src, scene, f) * fps + 1e-3), 0), n * src.get(temps_video.TOURS, 1) - 1)) % n + 1 for f in range(max(a, scene.frame_start), min(b, scene.frame_end) + 1)}
 
 
 def here(src, scene):
