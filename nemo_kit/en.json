@@ -3555,7 +3555,7 @@
 "Montrer le fichier": "Show the file",
 "Montrer le tempo": "Show the tempo",
 "Montrer les courbes à la place des barres (Maj+F3)": "Show the curves instead of the bars (Shift+F3)",
-"Montrer les dessins voisins en lignes fines, sans leur épaisseur ni leur couleur": "Show the neighboring drawings as thin lines, without their thickness or color",
+"Montrer les dessins voisins en lignes fines, sans leur épaisseur ni leur couleur. Un calque à texture les montre toujours ainsi": "Show the neighboring drawings as thin lines, without their thickness or color. A layer with textured strokes always shows them this way",
 "Montrer les noms": "Show names",
 "Montrer les pins sous leur calque": "Show the pins under their layer",
 "Montrer les propriétés qui ont une expression": "Show the properties that have an expression",

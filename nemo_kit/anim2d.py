@@ -187,14 +187,15 @@ def reading():
     return bool(_lu[0])
 
 
-def lined(s):
-    """La pelure est en contour seul : le kit la dessine, Blender ne montre pas la sienne"""
-    return getattr(s, "ak_onion_line", False) and not _bare_now[0]
+def lined(s, o):
+    """La pelure de ce calque est en contour seul : le kit la dessine, Blender ne montre pas la sienne. Toujours pour un calque à texture :
+    Blender ne pose ses fantômes que sur les traits bruts, où la texture ne se voit pas"""
+    return (getattr(s, "ak_onion_line", False) or brosse_texture.montre(o)) and not _bare_now[0]
 
 
 def skins(s, o):
     """Quels calques montrent la pelure de Blender : les traits, pas les aplats du calque de couleur"""
-    on = s.ak_onion and "ak_couleur" not in o and not lined(s)
+    on = s.ak_onion and "ak_couleur" not in o and not lined(s, o)
     for lay in o.data.layers:
         if lay.use_onion_skinning != on:
             lay.use_onion_skinning = on
@@ -210,7 +211,7 @@ def sync():
     act, play = w.view_layer.objects.active, w.screen.is_animation_playing or _lu[0]
     from .outil_actif import current
     pen = act if act is not None and act.mode != "OBJECT" and not play else None
-    bare = lambda o: o == act and not (o.mode != "OBJECT" and current(c) == "BUCKET") and (s.ak_2d and not play and (s.ak_onion and not lined(s) or o.mode != "OBJECT" and not brosse_texture.montre(o)))        # une texture ne se voit que sur le calque fini
+    bare = lambda o: o == act and not (o.mode != "OBJECT" and current(c) == "BUCKET") and (s.ak_2d and not play and (s.ak_onion and not lined(s, o) or o.mode != "OBJECT" and not brosse_texture.montre(o)))        # une texture ne se voit que sur le calque fini
     for o in s.objects:
         if not drawn(o) or not o.modifiers.get(paint.MOD):
             continue
@@ -270,7 +271,7 @@ def _recount(count=True):
     for o in s.objects:
         if drawn(o) and o.modifiers.get(paint.MOD):
             ghosts(s, o, count)
-            if getattr(s, "ak_onion_line", False):      # le projet enregistré garde la pelure de Blender : elle se voit aussi sans le kit
+            if getattr(s, "ak_onion_line", False) or brosse_texture.montre(o):      # le projet enregistré garde la pelure de Blender : elle se voit aussi sans le kit
                 skins(s, o)
 
 
