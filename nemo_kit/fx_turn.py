@@ -5,6 +5,7 @@ from . import fx_pile
 from .reperes import T, in_comp
 
 NAME = "Dessin au curseur"                              # sans « AK » : fx_geo refait tous ceux qui commencent ainsi
+AUTRES = []                                             # f(calque) → vrai s'il s'en occupe : un jeu de dessins se sert du même modificateur (jeu_dessin.py)
 
 
 def ends(o):
@@ -22,7 +23,7 @@ def start(o, i):
 
 
 def build(o):
-    if o.type != "GREASEPENCIL":
+    if o.type != "GREASEPENCIL" or any([f(o) for f in AUTRES]):
         return
     m = o.modifiers.get(NAME)
     if m:

@@ -333,7 +333,11 @@
    "boite_pose",
    "boite_anim",
    "net_nid",
-   "groupes_3d"
+   "groupes_3d",
+   "jeu",
+   "jeu_dessin",
+   "jeu_os",
+   "jeu_vignettes"
   ],
   "interface": [
    "actions",
@@ -553,6 +557,7 @@
    "zones",
    "fx_groupes_ui",
    "boite_ui",
+   "jeu_ui",
    "ips"
   ]
  },

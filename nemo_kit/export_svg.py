@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from mathutils import Matrix
-from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, index, machine, mattes_image, pen_points, precomp, svg2d, svg_trace as tr, tl_vue
+from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, index, jeu, machine, mattes_image, pen_points, precomp, svg2d, svg_trace as tr, tl_vue
 from .couleurs import hexa, srgb
 from .comp import PX
 from .fusion_modes import NAMES
@@ -135,7 +135,7 @@ class Svg(Look, Shape, Shot):
 
     def _shown(self, o, say, out, f):
         on, (a, b) = say(o)
-        return on and a <= f <= b and o not in out
+        return on and a <= f <= b and o not in out and jeu.vu(o)
 
     def __exit__(self, *_e):
         for x, k, v in reversed(self.undo):

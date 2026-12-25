@@ -3,7 +3,7 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import ancre, curves, fx, fx_pile, maille_calque, parents_lus, parents_passages, tl_data
+from . import ancre, curves, fx, fx_pile, jeu, maille_calque, parents_lus, parents_passages, tl_data
 from .attache import attach
 from .cadres import tour as box
 from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
@@ -71,10 +71,11 @@ def settle(scene):
     """Tient les liens à jour : chaque calque suit le dossier où il est rangé, et en reçoit opacité et effets"""
     if scene.library or not T() or backstage(scene):
         return False
-    where, moved = homes(scene), False
+    where, sets = homes(scene), jeu.settle(scene)
+    moved = sets
     here = {c: ctl(c) for c in scene.collection.children_recursive}
     if not any(here.values()) and not any("ak_fxs" in o or is_ctl(o.parent) for o in scene.objects):
-        return False
+        return sets
     root = scene.collection
     for c, k in here.items():
         if k is None:

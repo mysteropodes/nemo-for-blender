@@ -8,6 +8,7 @@
 - **Textured brushes**: five materials and eight patterns, or your own image, in the nib of a brush.
 - **Frame rate and loop** of a video or an image sequence, in one window.
 - **3D groups**: put layers in one group that turns in X, Y and Z and moves in depth as a whole. A folder gets the 3D cube too, and a mask drawn on it cuts all of it at once. *By salahhim.*
+- **Drawing sets**: a hand in five drawings, a head in three views. Turn a folder or a drawn layer into a set, click a thumbnail to swap the drawing with one keyframe, or let it follow the angle of a bone.
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
 
 **Fixed**

@@ -3,7 +3,7 @@ que toute machine sait lire, scripts interdits compris. Ils ne vivent que dans l
 ni les solos, ni la lecture."""
 import bpy
 from bpy.app.handlers import persistent
-from . import dossier, tl_durees, tl_vue
+from . import dossier, jeu, tl_durees, tl_vue
 from .reperes import T, backstage
 from .temps_lecture import CASE, sources
 from .film_marques import SHEET
@@ -79,16 +79,20 @@ def lay():
             on = on and not (acts and only)
             if not acts:
                 tl_vue.show_again(o)
-            P = [p for p in ((ACTS,) if acts else FLAGS) if not _busy(o, p) and (acts or not getattr(o, p))]
+            if jeu.VIEW in o:                           # un dessin d'un jeu a déjà ses pilotes : on leur dit ce que veut la timeline
+                P, acts = [f'["{k}"]' for k in (jeu.VIEW, jeu.PRINT)], False
+                jeu.libre(o)
+            else:
+                P = [p for p in ((ACTS,) if acts else FLAGS) if not _busy(o, p) and (acts or not getattr(o, p))]
             for p in P:
-                if only and p == "hide_render":
-                    o.hide_render = True
+                if only and p in ("hide_render", f'["{jeu.PRINT}"]'):
+                    jeu.regle(o, p, True)
                 elif on and (own or held):
                     _drive(o, p, own, held)
                 elif acts:
                     o["ak_vis"] = float(on)
                 elif not on:
-                    setattr(o, p, True)
+                    jeu.regle(o, p, True)
             if P and (acts or only or not on or own or held):
                 o[MARK] = " ".join(P)
 
@@ -100,8 +104,8 @@ def lift():
             continue
         for p in o[MARK].split():
             o.driver_remove(p)
-            if p in FLAGS:
-                setattr(o, p, False)
+            if p != ACTS:
+                jeu.regle(o, p, False)
         del o[MARK]
         ad = o.animation_data
         if ad and not ad.action and not ad.drivers and not ad.nla_tracks:

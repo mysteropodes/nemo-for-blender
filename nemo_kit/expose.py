@@ -4,7 +4,7 @@ Ce qu'en fait chaque exemplaire est dans expose_habit.py."""
 import math
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
-from . import aplats, expr_notes, fx_noeuds, fx_pile, fx_table, fx_unites, liens_lus, parents_lus, rive_options, source_text, temps_lecture, traj_cles
+from . import aplats, expr_notes, fx_noeuds, fx_pile, fx_table, fx_unites, jeu, liens_lus, parents_lus, rive_options, source_text, temps_lecture, traj_cles
 from .comp import PX
 from .comp_lien import source
 from .comp_lu import comp_of
@@ -223,10 +223,15 @@ def named(k, p):
     return e.nom if e else ""
 
 
+def flat(e):
+    """Un réglage sans clés sur l'exemplaire. Le numéro d'un jeu de dessins vient d'un menu, mais c'est un vrai nombre : il en prend"""
+    return e.genre in FLAT and not (e.genre == "MENU" and any(c.calque is not None and jeu.lu(c.calque) and jeu.chemin(c.calque) == c.chemin for c in e.cibles))
+
+
 def paths(k):
     """Les réglages d'un exemplaire qui ont leur ligne dans la timeline"""
     s = comp_of(k)
-    return [path(e) for e in listed(s) if e.genre not in FLAT and key(e) in k] if s and len(s.ak_expose) else []
+    return [path(e) for e in listed(s) if not flat(e) and key(e) in k] if s and len(s.ak_expose) else []
 
 
 def words(k, p):
@@ -237,6 +242,8 @@ def words(k, p):
     v, u = k[key(e)], {"p": " %", "a": "°"}.get(e.unite, "")
     if e.genre == "CASE":
         return [(None, "Oui" if v else "Non")]
+    if e.genre == "MENU":
+        return [(None, dict(choices(comp_of(k), e)).get(v, str(v)))]
     f = (lambda x: fr(math.degrees(x)) + u) if e.unite == "a" else (lambda x: fr(x) + u)
     return [(i, f(x)) for i, x in enumerate(v)] if e.genre == "VEC" else [(None, f(v))]
 
@@ -250,6 +257,9 @@ def number(k, p, i):
 
 def set_number(k, p, i, v):
     e = of(k, p)
+    if e is not None and e.genre == "MENU" and not flat(e):
+        k[key(e)] = max(1, min(len(choices(comp_of(k), e)), round(v)))
+        k.update_tag()
     if e is None or e.genre not in ("NUM", "VEC"):
         return
     v = max(e.bas, min(e.haut, v)) if e.borne else v

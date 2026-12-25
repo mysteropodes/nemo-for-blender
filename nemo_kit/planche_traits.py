@@ -47,9 +47,9 @@ def along(P, R, closed, n):
 
 
 def picture(shapes, box, size, ground=(0, 0, 0, 0)):
-    """Image carrée, ligne du bas d'abord. shapes : ("FILL", contours, couleur) ou ("LINE", points, rayons, fermé ?, couleur), dans l'ordre où elles se couvrent ; box : (gauche, bas, côté)"""
+    """Image carrée, ligne du bas d'abord. ground : une couleur, ou une image déjà peinte. shapes : ("FILL", contours, couleur) ou ("LINE", points, rayons, fermé ?, couleur), dans l'ordre où elles se couvrent ; box : (gauche, bas, côté)"""
     n, k = size * FINE, size * FINE / box[2]
-    out = np.tile(np.asarray(ground, np.float32), (size, size, 1))
+    out = np.array(ground, np.float32) if np.ndim(ground) == 3 else np.tile(np.asarray(ground, np.float32), (size, size, 1))
     put = lambda P: (np.asarray(P, float)[:, :2] - box[:2]) * k
     for s in shapes:
         m = inside([put(q) for q in s[1]], n) if s[0] == "FILL" else along(put(s[1]), np.asarray(s[2]) * k, s[3], n)

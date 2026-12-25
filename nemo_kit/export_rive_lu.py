@@ -3,7 +3,7 @@ La compo est lue deux fois. Au premier passage, chaque calque est regardé à la
 import math
 import numpy as np
 from mathutils import Matrix
-from . import ancre, caches, comp, dossier, dossiers_lus, export_rive_cles as cles, expr_notes, mattes_image, parents_lus, precomp, tl_vue
+from . import ancre, caches, comp, dossier, dossiers_lus, export_rive_cles as cles, expr_notes, jeu, mattes_image, parents_lus, precomp, tl_vue
 from .comp import PX
 from .export_svg import Svg
 from .reperes import OPA, ROT, T, is_3d
@@ -83,11 +83,16 @@ class Read(Svg):
                     if x not in self.src:
                         self.src[x] = o
                         todo.append(x)
+        sets = [o for o in {*L, *self.src} if jeu.VIEW in o]
         for f in self.F:
             out, at = precomp.outside(s, f), clock(s, f)
             for o in {*L, *self.src}:
                 a, b = self.say(o)[1]
                 self.span.setdefault(o, []).append(a <= case(at(o)) <= b and o not in out)
+            if sets:                                    # un dessin d'un jeu : son numéro se lit à l'image même, qu'il vienne de clés ou d'un os
+                self.go(f)
+                for o in sets:
+                    self.span[o][-1] = self.span[o][-1] and jeu.vu(o)
         for o in {*L, *self.src}:
             for m in o.modifiers:
                 if m.name == mattes_image.MOD:
