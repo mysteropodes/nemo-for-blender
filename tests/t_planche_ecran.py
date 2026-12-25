@@ -1,4 +1,5 @@
 """La planche, à la souris : les vignettes du calque, un clic qui pose, Alt pour une copie, Cmd+Z, la planche gardée pour servir un autre calque, le clic droit, un dessin corrigé."""
+DIT = {"/Dessin": "/Drawing"}      # ce que l'essai anglais cherche à la place (en.py)
 import os, sys, math; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import anim2d, bucket, comp_layer, couleur, liens, temps_lecture, panes, peek, planche, planche_vue as V, tween

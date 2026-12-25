@@ -131,7 +131,7 @@ def essai(q):
         shutil.copytree(ISO, seul, dirs_exist_ok=True, ignore=shutil.ignore_patterns("disposition.json*", "*.pyc*"))      # ce que l'autre Blender écrit peut-être en ce moment
         env["BLENDER_USER_RESOURCES"] = seul
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
-    c, s, d = blender([*args, "--python", os.path.join(ICI, ("en" if A.langue == "en" and not ecran else t) + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    c, s, d = blender([*args, "--python", os.path.join(ICI, ("en" if A.langue == "en" else t) + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
     if seul:
         shutil.rmtree(seul, ignore_errors=True)
     for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
@@ -162,7 +162,7 @@ def main():
                 break
         if c:
             sys.exit(s)
-    # le profil est en français, comme les essais ; --langue en : les essais sans fenêtre passent par la même traduction que le kit (en.py)
+    # le profil est en français, comme les essais ; --langue en : ils passent par la même traduction que le kit (en.py)
     fr = os.path.join(OUT, "francais.py")
     with open(fr, "w", encoding="utf-8") as f:
         f.write("import bpy\nv = bpy.context.preferences.view\nv.language = '" + ("en_US" if A.langue == "en" else "fr_FR") + "'\nv.show_splash = False\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
