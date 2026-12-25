@@ -4,7 +4,7 @@ import sys, os, shutil
 sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 import riv_neuf
-from bl_ext.user_default.nemo_kit import expose, fx_cartes, fx_pile, rive_atelier as A, rive_calque as R, rive_moteur as M, rive_options as P, rive_vignettes as V, rive_volet as U
+from bl_ext.user_default.nemo_kit import langue, expose, fx_cartes, fx_pile, rive_atelier as A, rive_calque as R, rive_moteur as M, rive_options as P, rive_vignettes as V, rive_volet as U
 ICI = os.path.join(OUT, "rive_options")
 ROUGE, VERT, BLEU, JAUNE, GRIS, NOIR = (255, 0, 0, 255), (0, 255, 0, 255), (0, 0, 255, 255), (255, 255, 0, 255), (64, 64, 64, 255), (0, 0, 0, 255)
 C, X = bpy.context, bpy.ops.nemo_kit
@@ -57,7 +57,7 @@ def essais():
     U.lignes(f, o, d, R.T())
     ok("rangés par groupes", [t for t in f.ecrits if t in ("State machine", "Bloc")] == ["State machine", "Bloc"] and "taille" in f.ecrits, f.ecrits[:12])
     ok("en lignes, pas en cartes", {q[0] for q in d["regles"]} == U.controles(o))
-    ok("ne s'expose pas, et dit pourquoi", "dupliquer" in expose.why_not(o, f'["{regle(o, "n01")}"]'), expose.why_not(o, f'["{regle(o, "n01")}"]'))
+    ok("ne s'expose pas, et dit pourquoi", ("duplicate" if langue.EN else "dupliquer") in expose.why_not(o, f'["{regle(o, "n01")}"]'), expose.why_not(o, f'["{regle(o, "n01")}"]'))
     cadre(o); instance(o); boucle(o); souris(o); reexporte(o, p); vignettes(o)
 
 
