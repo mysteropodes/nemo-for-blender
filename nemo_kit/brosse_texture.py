@@ -10,7 +10,7 @@ import numpy as np
 from . import brosse_motifs as motifs, fx_geo, paint, rangement
 from .net import Net
 
-NUM, POSE, SORTE = "pot_tex", "pot_tex_pose", "pot_tex_sorte"      # sur le trait : numéro de la texture (0 : aucune) ; (pas, départ, angle), en unités du dessin ; (force, part de l'image montrée, 0 : entière et bouts francs, hauteur sur largeur)
+NUM, POSE, SORTE = "pot_tex", "pot_tex_pose", "pot_tex_sorte"      # sur le trait : numéro de la texture (0 : aucune) ; (pas, départ, angle), en unités du dessin ; (force, 2 / la hauteur de l'image en unités du dessin, 0 : elle tient entière dans le trait et ses bouts sont francs, hauteur sur largeur)
 GROUP, CLE, IMG, STAGE = "Encre et textures", "ak_tex", "Texture · ", "AK Texture "
 MIENNE, COTE, GRAIN = "@", 1024, 64                     # devant le nom d'une image à soi ; son plus grand côté ; hauteur d'une matière, en pixels de la compo
 _lues = {}
@@ -176,12 +176,12 @@ def _pose_ligne(P, R, b, h, g, haut):
 
 def poses(L, b, h, seed, unite=1.0):
     """Où l'image se pose sur chacun de ces traits → [((pas, départ, angle), part)]. L : [(points, épaisseurs)], y vers le bas ; h : hauteur de l'image sur sa largeur ; unite : pixels de la compo par unité de L.
-    part : ce que l'épaisseur du trait montre de l'image, 0 si elle y tient entière. Le grain d'un papier ne change pas avec la taille du pinceau : un trait fin en montre une bande"""
+    part : 2 / la hauteur de l'image, 0 si elle tient entière dans le trait. Le grain d'un papier ne change ni avec la taille du pinceau, ni là où le trait s'affine : un trait fin en montre une bande"""
     g, out = np.random.default_rng(seed + 90), []
     for i, (P, R) in enumerate(L):
         gros = 2 * float(np.max(R))
         haut = gros if droits(b) else max(gros, GRAIN * b["image_long"] / 100 / unite)
-        part = 0.0 if droits(b) else 1.0 if b["image_etire"] else max(gros / haut, .002)
+        part = 0.0 if droits(b) else max(2 / max(gros if b["image_etire"] else haut, 1e-9), .002)
         if len(P) > 1:
             out.append(((*_pose_ligne(np.asarray(P, float), np.asarray(R, float), b, h, g, haut), 0.0), part))
         else:                                           # un tampon suit le trait, plus ou moins
@@ -231,10 +231,11 @@ def _textures(net, lines):
 
     def dressed(g, u, v):
         c = xyz(A(SORTE, "FLOAT_VECTOR"))
-        part = net.math("ADD", c[1], net.math("LESS_THAN", c[1], .001))
+        part = net.math("ADD", net.math("MULTIPLY", c[1], A("ak_r", "FLOAT")), net.math("LESS_THAN", c[1], .001))
         g = keep(g, "ak_uv", net.xyz(u, net.math("MULTIPLY_ADD", net.math("MULTIPLY", v, part), .496, .5), num()), "FLOAT_VECTOR")
         return keep(g, "ak_uf", xyz(A(SORTE, "FLOAT_VECTOR"))[0])
     tex, plain = cut(lines, near(num(), 0.0, "NOT_EQUAL"))
+    tex = keep(tex, "ak_r", rad())                          # « radius » se perd en devenant une surface
     stamps, paths = cut(tex, near(net("GeometryNodeSplineLength").outputs["Point Count"], 1.0))
     # le ruban : la longueur parcourue, en pas de l'image
     p = xyz(A(POSE, "FLOAT_VECTOR"))
@@ -248,7 +249,7 @@ def _textures(net, lines):
     # un demi-disque à chaque bout, tourné vers dehors, qui prolonge l'image
     first = net("GeometryNodeCurveEndpointSelection", {0: 1, 1: 0}).outputs[0]
     side = net("GeometryNodeSwitch", {0: first, 1: 1.0, 2: -1.0}, input_type="FLOAT").outputs[0]
-    ends = keep(keep(paths, "ak_s", side), "ak_r", rad())       # « radius » se perd en devenant une surface
+    ends = keep(paths, "ak_s", side)
     half = net("GeometryNodeCurveArc", {"Resolution": 14, "Radius": 1.0, "Start Angle": -math.pi / 2, "Sweep Angle": math.pi, "Connect Center": True}).outputs[0]
     half = net("GeometryNodeFillCurve", {0: half}).outputs[0]
     half = keep(half, "ak_p", fx_geo.position(net), "FLOAT_VECTOR")
@@ -273,7 +274,7 @@ def _textures(net, lines):
         g = net("GeometryNodeRealizeInstances", {0: g}).outputs[0]
         x = xyz(A("ak_p", "FLOAT_VECTOR"))
         c = xyz(A(SORTE, "FLOAT_VECTOR"))
-        k = net.math("MULTIPLY", net.math("MULTIPLY", c[2], c[1]), .5) if ronde else .5
+        k = net.math("MULTIPLY", net.math("MULTIPLY", c[2], net.math("MULTIPLY", c[1], A("ak_r", "FLOAT"))), .5) if ronde else .5
         out.append(dressed(g, net.math("ADD", net.math("MULTIPLY_ADD", x[0], k, .5), xyz(A(POSE, "FLOAT_VECTOR"))[1]), x[1]))
     return plain, out
 

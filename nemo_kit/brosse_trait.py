@@ -232,6 +232,7 @@ def apercu(b, w=192, h=72, graine=5, image=None):
                     l, v = dx * np.cos(a) - dy * np.sin(a), -dx * np.sin(a) - dy * np.cos(a)
                     if len(Q) > 1:                      # chaque rond ne peint que sa tranche : sinon les creux de la texture se bouchent
                         e = e * ((np.abs(l) <= 1) | (l < 0) * (u == 0) | (l > 0) * (u == len(Q) - 1))
-                    e = e * _lue(image[0], (np.interp(u, range(len(s)), s) + depart + l) / pas_ if len(Q) > 1 else depart + .5 + l / q / 2 * (part * image[3] if part else 1), .5 + v / q / 2 * (part or 1), image[1])
+                    w_ = (part or 1 / q) / 2
+                    e = e * _lue(image[0], (np.interp(u, range(len(s)), s) + depart + l) / pas_ if len(Q) > 1 else depart + .5 + l * w_ * (image[3] if part else 1), .5 + v * w_, image[1])
                 im[y0:y1, x0:x1] = np.maximum(im[y0:y1, x0:x1], e)
     return im

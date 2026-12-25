@@ -102,11 +102,11 @@ def _toile(L, v, h, seed):
             else:
                 t = np.linspace(0, 2 * np.pi, 20, endpoint=False)
                 k = np.r_[[(0, 0)], np.c_[np.cos(t), np.sin(t)]]
-                d, T, o = k * r, np.c_[k[:, 0] * h * part / 2 + .5 + depart, k[:, 1] * part / 2 + .5], np.full(21, A[0])
+                d, T, o = k * r, np.c_[k[:, 0] * h * part * r / 2 + .5 + depart, k[:, 1] * part * r / 2 + .5], np.full(21, A[0])
             i = np.arange(1, len(d) - (len(d) == 4))
             out.append((Q[0] + np.c_[d[:, 0] * c - d[:, 1] * s, d[:, 0] * s + d[:, 1] * c], T, o, np.c_[i * 0, i, i % (len(d) - 1) + 1]))
             continue
-        w, N, s, n = part or 1, bt.normales(Q), (bt.longueurs(Q) + depart) / pas, len(Q)
+        w, N, s, n = part * R if part else R * 0 + 1, bt.normales(Q), (bt.longueurs(Q) + depart) / pas, len(Q)
         P, T = np.stack([Q - N * R[:, None], Q + N * R[:, None]], 1).reshape(-1, 2), np.stack([np.c_[s, s * 0 + .5 - w / 2], np.c_[s, s * 0 + .5 + w / 2]], 1).reshape(-1, 2)
         k = (np.arange(n - 1)[:, None] * 2 + np.arange(2)[None]).ravel()
         out.append((P, T, np.repeat(A, 2), np.c_[k, k + 1, k + 2]))
@@ -114,7 +114,7 @@ def _toile(L, v, h, seed):
             t, n_ = np.linspace(-np.pi / 2, np.pi / 2, 12), N[e]
             k = np.r_[[(0, 0)], np.c_[np.cos(t) * bout, np.sin(t)]] * R[e]
             i = np.arange(1, 12)
-            out.append((Q[e] + k[:, :1] * (n_[1], -n_[0]) + k[:, 1:] * n_, np.c_[s[e] + k[:, 0] / pas, k[:, 1] / max(R[e], 1e-6) * w / 2 + .5], np.full(13, A[e]), np.c_[i * 0, i, i + 1]))
+            out.append((Q[e] + k[:, :1] * (n_[1], -n_[0]) + k[:, 1:] * n_, np.c_[s[e] + k[:, 0] / pas, k[:, 1] * part / 2 + .5], np.full(13, A[e]), np.c_[i * 0, i, i + 1]))
     m = np.cumsum([0] + [len(q[0]) for q in out])
     return (*(np.concatenate([q[j] for q in out]) for j in range(3)), np.concatenate([q[3] + k for q, k in zip(out, m)])) if out else None
 

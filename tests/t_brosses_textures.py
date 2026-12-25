@@ -54,6 +54,13 @@ o = neuf(); br.pick("Encre")
 for y, k in ((40, {"image_long": 300}), (80, {"image_etire": 1}), (120, {"image_force": 0}), (160, {"image_inverse": 1}), (200, {})): geste(o, LIGNE(y), image="perles", **k)
 P = [q[0] * tp.PX * abs(o.matrix_world.to_2x2().determinant()) ** .5 for q in lire(o, tx.POSE)]; ok("longueur du motif, et étirée d'un bout à l'autre", 60 < P[0] < 80 and abs(P[1] - 400) < .5 and P[4] < 28, P)
 px = rendu("bt_reglages"); ok("force à 0 : trait plein", encre(bande(px, 120, 60, 420)) == 1); a, b = encre(bande(px, 160)), encre(bande(px, 200)); ok("inversée", abs(a + b - 1) < .16 and .1 < a < .5 < b, (a, b))
+# ---- un trait qui s'affine découpe la matière sans la pincer
+def tenue(**k):
+    o = neuf(); geste(o, LIGNE(60), r=40, debut=40, fin=40, **k); G = o.evaluated_get(C.evaluated_depsgraph_get()).evaluated_geometry(); me = G.mesh; R, V, N = (np.array([getattr(q, w) if w == "value" else tuple(q.vector) for q in me.attributes[m].data]) for m, w in (("ak_r", "value"), ("ak_uv", "vector"), ("ak_v", "value")))
+    i = (np.abs(N) > .9) & (R > R.max() * .05); q = np.abs(V[i, 1] - .5) / R[i]; return R[i].max() / R[i].min(), q.max() / q.min()
+a, b = tenue(image="soies"), tenue(image="chaine"); ok("la matière garde sa taille où le trait s'affine, le motif suit son épaisseur", a[0] > 3 and a[1] < 1.01 and abs(b[1] / b[0] - 1) < .01, (a, b))
+from bl_ext.user_default.nemo_kit import brosses_encre as en
+for n in ("soies", "chaine"): v = {**bt.DE_BASE, "image": n}; X = en._toile([(LIGNE(60), np.linspace(2, 20, 120), np.ones(120)), (LIGNE(90)[:1], np.array([9.0]), np.ones(1))], v, .25, 5); ok(f"la feuille d'essai pose {n}", all(np.isfinite(q).all() for q in X[:3]) and X[3].max() < len(X[0]) == len(X[1]) == len(X[2]), [q.shape for q in X])
 # ---- points
 o = neuf(); z = geste(o, LIGNE(60), sorte="DOTS", image="chevrons", espace=130); u = geste(o, np.c_[np.full(60, 240.0), np.linspace(100, 250, 60)], sorte="DOTS", image="chevrons", espace=130); w = geste(o, LIGNE(60, 40, 200), sorte="DOTS", image="craie", image_tourne=100, espace=130)
 P = lire(o, tx.POSE); ok("un tampon par point, tourné dans le sens du trait", len(z) > 10 and all(abs(P[i][2]) < .01 for i in z) and all(abs(abs(P[i][2]) - np.pi / 2) < .01 for i in u), (P[z[0]], P[u[0]])); ok("tourné au hasard", np.std([P[i][2] for i in w]) > .6, np.std([P[i][2] for i in w]))
