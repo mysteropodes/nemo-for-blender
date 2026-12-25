@@ -27,5 +27,8 @@ B = s; F = bpy.data.scenes.new("Film"); comp.setup(F, 480, 270, fps, 2, (0, 0, 0
 sound.give(o, S + "son.wav", 1); sound.settle(s); ok("à sa vitesse, on l'entend", not sound.hushed(s, [o])); A.lecture_media(cadence=fps / 2, tours=1); ok("à une autre, le son se tait", sound.hushed(s, [o])); A.lecture_media(cadence=fps, tours=1); ok("et il revient", not sound.hushed(s, [o]))
 A.lecture_media(cadence=fps / 2, tours=4); footage.swap(o, S + "film.mp4", s); ok("média remplacé : sa propre cadence", "ak_tours" not in o and abs(o["ak_fps"] - 25) < .01 and "fmod" not in dans(o).expression, (o["ak_fps"], dans(o).expression))
 s.frame_set(1); T.set_span(o, 1, 250); A.lecture_media(cadence=50, tours=2); ok("une vidéo aussi", T.span_of(o, s) == (1, round(50 * fps / 50 * 2)), T.span_of(o, s)); bpy.data.objects.remove(o)
+# vidéo montrée dans une forme : le média est caché, la forme se règle à sa place
+o = suite(); A.add_layer(kind="ELLIPSE", color=(1, 0, 0)); e = C.object; o.select_set(True); r = A.matte(); T.give_span(e, s); T.set_span(e, 1, 10); [x.select_set(x == e) for x in C.view_layer.objects]; C.view_layer.objects.active = e
+A.lecture_media(cadence=fps / 2, tours=1); v = lu(1, 3, 20); ok("dans une forme : sa barre et son image suivent", tv.source(e) == o and T.span_of(e, s) == (1, 20) and v == [1, 2, 10], (r, T.span_of(e, s), v)); bpy.data.objects.remove(o)
 A.add_layer(kind="ELLIPSE", color=(1, 0, 0)); ok("rien à régler sur une forme", not A.lecture_media.poll())
 print("FIN")

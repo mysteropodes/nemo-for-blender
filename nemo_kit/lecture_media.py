@@ -15,8 +15,8 @@ def film(o):
     return x if x and RIVE not in x else None
 
 
-def rythme(o, scene, cadence, tours):
-    """Change la cadence du média et le nombre de lectures ; la barre suit quand elle allait jusqu'au bout"""
+def rythme(o, scene, cadence, tours, shown=()):
+    """Change la cadence du média et le nombre de lectures ; la barre suit quand elle allait jusqu'au bout. shown : les formes dont ce média est le contenu"""
     adopt(o, scene)
     was, (a, b) = round(o["ak_start"]) + length(o, scene) - 1, T().span_of(o, scene)
     if DU_FICHIER not in o:
@@ -24,9 +24,11 @@ def rythme(o, scene, cadence, tours):
     o["ak_fps"], o[TOURS] = tc.exact(cadence), int(tours)
     end = round(o["ak_start"]) + length(o, scene) - 1
     bind(o, scene)
-    if b >= was or b > end:
-        T().give_span(o, scene)
-        T().set_span(o, a, max(a, end))
+    ends = [(o, a)] if b >= was or b > end else []
+    ends += [(x, T().span_of(x, scene)[0]) for x in shown if x != o and x.ak_duree and T().span_of(x, scene)[1] == was]
+    for x, a in ends:
+        T().give_span(x, scene)
+        T().set_span(x, a, max(a, end))
 
 
 class AK_OT_lecture_media(bpy.types.Operator):
@@ -70,7 +72,7 @@ class AK_OT_lecture_media(bpy.types.Operator):
         for o in todo:
             adopt(o, sc)
             if abs(o["ak_fps"] - self.cadence) > .002 or int(o.get(TOURS, 1)) != self.tours:
-                rythme(o, sc, self.cadence, self.tours)
+                rythme(o, sc, self.cadence, self.tours, [x for x in context.selected_objects if film(x) == o])
         sound.settle(sc)
         if sound.hushed(sc, todo):
             self.report({"INFO"}, "Le son est coupé là où la vitesse n'est plus normale")
