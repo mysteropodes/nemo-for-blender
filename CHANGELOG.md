@@ -8,12 +8,16 @@
 - **Textured brushes**: five materials and eight patterns, or your own image, in the nib of a brush.
 - **Pre-compose, your way**: leave the attributes here (position, opacity, effects, mattes, parent, speed) and get a comp the size of the layer with only its content, or move everything into the comp as before. Fit the duration to the selected layers, open the new comp right away.
 - **Frame rate and loop** of a video or an image sequence, in one window.
+- **Several masks on one layer**: draw as many as you like with the pen, and give each one a mode (Add, Subtract, Intersect, Difference, None), a name, an eye, Invert, feather, opacity and expansion. The list is in Properties and in the timeline, and its order counts.
 - **3D groups**: put layers in one group that turns in X, Y and Z and moves in depth as a whole. A folder gets the 3D cube too, and a mask drawn on it cuts all of it at once. *By salahhim.*
 - **Vertical text**: one click writes a text from top to bottom, one column per line. The spacing and the order of the columns are settings you can animate.
 - **Drawing sets**: a hand in five drawings, a head in three views. Turn a folder or a drawn layer into a set, click a thumbnail to swap the drawing with one keyframe, or let it follow the angle of a bone.
+- **Onion skin, one bar per drawing**: a small opacity bar for each drawing before and after. Drag a bar, sweep across several, click a number to hide that drawing. Alt sets both sides, Shift sets them all.
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
 
 **Fixed**
+- Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.
+- Turning on the 3D cube of a layer gives the comp its perspective at once. In a flat comp it used to squash the layer.
 - Tracking no longer stops after one frame once Esc has been pressed. *Reported and first fixed by salahhim.*
 - The side columns of the Motion layout no longer open an empty strip next to their panel. *By salahhim.*
 - The Tracking panel no longer writes in the project while it draws. *By salahhim.*

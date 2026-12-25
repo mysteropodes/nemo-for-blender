@@ -1,7 +1,7 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, mattes_image, panes, parents_commandes, parents_lus,
+from . import (caches, canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
@@ -54,7 +54,8 @@ class AK_OT_tl_click(bpy.types.Operator):
         elif sub and sub[1].startswith((skin.GR_ROW, skin.GP_ROW)):    # plie ou déplie un groupe, et avec Cmd (Ctrl) tout ce qu'il contient
             clic_dossier.titre(event, sub[0], sub[1])
         elif sub and sub[1].startswith(skin.MT_ROW):
-            self.matte(context, sub[0], int(sub[1][len(skin.MT_ROW):]), mx, skin.cols(region), (sub[2] + sub[3]) / 2, u)
+            i, c = int(sub[1][len(skin.MT_ROW):]), skin.cols(region)
+            masques_ui.click(self, context, event, sub[0], i, mx, c, u) or self.matte(context, sub[0], i, mx, c, (sub[2] + sub[3]) / 2, u)
         elif sub and sub[1].startswith(skin.FX_ROW):
             self.effect(context, event, sub[0], int(sub[1][len(skin.FX_ROW):]), mx, u, t)
         elif sub and sub[1] != t.ROW_FOLDER and not sub[1].startswith("\x00"):
@@ -149,19 +150,19 @@ class AK_OT_tl_click(bpy.types.Operator):
             bone = sub[1][len(t.ROW_BONE):] if sub and sub[1].startswith(t.ROW_BONE) else (tl_data.bone_of(sub[1]) or ("",))[0] if sub else ""
             parents_commandes.drop(context, o, x, bone, event.shift, event.alt)
             return {"FINISHED"}
-        c = dossier.folder(x, context.scene)
-        bpy.ops.nemo_kit.track_matte(do="ADD" if i < 0 and len(o.ak_mattes) > 1 else "SWAP" if len(o.ak_mattes) else "SET", layer=o.name, name=(c or x).name, folder=bool(c), i=max(i, 0))
+        c, P = dossier.folder(x, context.scene), caches.plain(o)
+        bpy.ops.nemo_kit.track_matte(do="ADD" if i < 0 and len(P) > 1 else "SWAP" if P else "SET", layer=o.name, name=(c or x).name, folder=bool(c), i=i if i >= 0 or not P else P[0][0])
         return {"FINISHED"}
 
     def matte(self, context, o, i, mx, c, y, u):
         """Colonne Cache : spirale à tirer, liste, alpha ou luminance, inversé. i = -1 : la ligne du calque"""
-        x, n, wm = mx - c["cache"], len(o.ak_mattes), context.window_manager
+        x, P, wm = mx - c["cache"], caches.plain(o), context.window_manager
         wide = c.get("mw", u(200))
         if o.hide_select or not mattes_image.can(o):
             return True
         if x < 0:
             return True
-        one = i if i >= 0 else 0 if n == 1 else None
+        one = i if i >= 0 else P[0][0] if len(P) == 1 else None
         wm.ak_matte_on, wm.ak_matte_i = o.name, i
         if i >= 0 and "matte" in c and abs(mx - c["cross"]) <= u(8):
             bpy.ops.nemo_kit.track_matte(do="REMOVE", layer=o.name, i=i)
@@ -301,9 +302,9 @@ class AK_OT_tl_click(bpy.types.Operator):
 
     @staticmethod
     def pick(context, o, t):
-        if not o.select_get():
+        if not masques.aim(o).select_get():
             t.pick(context, [o])
-        context.view_layer.objects.active = o
+        context.view_layer.objects.active = caches.owner(o)
 
     def effect(self, context, event, o, i, mx, u, t):
         """Titre d'un effet : « fx » l'éteint ou l'allume, le nom le choisit et le montre dans Options d'effet."""
@@ -477,6 +478,8 @@ class AK_OT_context_menu(bpy.types.Operator):
         if sub and isinstance(sub[0], bpy.types.Object) and not sub[0].hide_select and not str(sub[1]).startswith("\x00") and hasattr(sub[0], "ak_scale_free"):
             AK_OT_tl_click.pick(context, sub[0], t)
             dims.menu(sub[0], sub[1], sub[4])
+            return {"FINISHED"}
+        if sub and str(sub[1]).startswith(skin.MT_ROW) and masques_ui.menu(context, sub[0], int(sub[1][len(skin.MT_ROW):])):
             return {"FINISHED"}
         if sub and str(sub[1]).startswith(skin.FX_ROW) and not sub[0].hide_select and region.type == "CHANNELS":
             i = int(sub[1][len(skin.FX_ROW):])

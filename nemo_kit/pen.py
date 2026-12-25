@@ -5,9 +5,10 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
-from . import dossier, fx, fx_pile, groupes_3d
+from . import groupes_3d, masques, mattes
+from .caches import DRAWN, owner
 from .gfx import Pen
-from .outil_actif import current, focus
+from .outil_actif import current
 from .pen_points import insert, new_layer, read, segments, write
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
@@ -19,14 +20,20 @@ _handle = None
 
 
 def shape(context):
-    """La forme sur laquelle la plume travaille : celle qui est choisie"""
+    """La forme sur laquelle la plume travaille : celle qui est choisie, ou le masque choisi sur ce calque"""
     o = context.object
-    return o if o and o.type == "CURVE" and o.get("ak_calque") and o.select_get() and not o.hide_select and context.mode == "OBJECT" else None
+    if o is None or not o.select_get() or o.hide_select or context.mode != "OBJECT":
+        return None
+    form, roto = o.type == "CURVE" and o.get("ak_calque"), current(context) == "ROTO"
+    if form and (not roto or "ak_roto" in o or DRAWN in o):
+        return o
+    q = masques.chosen(o)[1]
+    return q.obj if q else o if form and masques.framed(o) else None
 
 
 def local(context, o, x, y):
     """Le point sous la souris, dans le repère du calque (même tourné en 3D)"""
-    r, r3, m = context.region, context.region_data, o.matrix_world.inverted()
+    r, r3, m = context.region, context.region_data, masques.where(o).inverted()
     a = m @ region_2d_to_origin_3d(r, r3, (x, y))
     d = m.to_3x3() @ region_2d_to_vector_3d(r, r3, (x, y))
     p = a + d * (-a.z / d.z) if abs(d.z) > 1e-7 else a
@@ -34,7 +41,7 @@ def local(context, o, x, y):
 
 
 def screen(region, r3, o, co):
-    return location_3d_to_region_2d(region, r3, o.matrix_world @ co) or Vector((-9999, -9999))
+    return location_3d_to_region_2d(region, r3, masques.where(o) @ co) or Vector((-9999, -9999))
 
 
 # ---------------------------------------------------------------- ce qu'il y a sous la souris
@@ -87,7 +94,7 @@ def smooth(q, i):
 
 
 def finish(op, context, o=None):
-    """Range la forme quand on quitte la plume : masque posé, tracé ouvert rendu visible, essai vide enlevé"""
+    """Range la forme quand on quitte la plume : masque posé, tracé ouvert rendu visible, essai vide enlevé → le calque où un masque vient d'être posé"""
     o = o or context.object
     cur.update(o="", s=-1)
     if o is None or o.type != "CURVE" or not o.get("ak_calque"):
@@ -107,8 +114,8 @@ def finish(op, context, o=None):
         for q in big:
             q["closed"] = True
         write(o.data, big)
-        mask(op, context, o, src)
-        return
+        cut(op, context, src, o)
+        return src
     if not paths:
         if o.get("ak_neuve") or not o.data.splines:
             bpy.data.objects.remove(o)
@@ -125,15 +132,20 @@ def finish(op, context, o=None):
             op.report({"INFO"}, "Tracé ouvert : un Contour le rend visible, à régler dans Options d'effet")
 
 
-def mask(op, context, o, src):
-    del o["ak_roto"]
-    if "ak_neuve" in o:
-        del o["ak_neuve"]
-    o.data.fill_mode = "BOTH"
-    if dossier.is_ctl(src):
-        groupes_3d.decoupe(op, context, src, o)
-        return
-    cut(op, context, src, o)
+def cut(op, context, src, forme):
+    """La forme devient un masque du calque src"""
+    if not groupes_3d.decoupe(op, context, src, forme):
+        for k in ("ak_roto", "ak_neuve"):               # refusé : elle reste un calque comme un autre
+            if k in forme:
+                del forme[k]
+
+
+def discard(context, o):
+    """Plus un seul point : la forme s'en va, et son masque avec elle"""
+    masked = DRAWN in o
+    bpy.data.objects.remove(o)
+    if masked:
+        mattes.settle(context.scene)
 
 
 # ---------------------------------------------------------------- à la souris
@@ -152,6 +164,8 @@ class AK_OT_pen(bpy.types.Operator):
         self.kind, self.s, self.i, more = hit(context, mx, my)
         self.o = shape(context)
         cmd = event.oskey or event.ctrl
+        if self.kind == "NEW" and self.o is not None and DRAWN in self.o and cur["o"] != self.o.name:
+            self.o = None                               # ailleurs que sur le masque choisi : un masque de plus
         if self.kind == "NEW":
             self.start(context)
         paths = read(self.o.data)
@@ -201,19 +215,19 @@ class AK_OT_pen(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def start(self, context):
-        """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur l'image choisie, ou sur un nouveau calque"""
+        """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur le calque choisi, ou sur un nouveau calque"""
         from .fx_noeuds import image_node
         if self.o is None:
-            a = context.object
-            groupe = dossier.is_ctl(a) and current(context) == "ROTO"      # la plume simple, elle, dessine toujours un calque neuf
-            src = a if a and a.select_get() and len(context.selected_objects) == 1 and (image_node(a) or groupe) and not a.hide_select else None
+            a = owner(context.object)
+            want = masques.able(a) and (current(context) == "ROTO" or image_node(a) is not None or masques.chosen(a)[1] is not None)       # sans masque choisi, la plume simple dessine un calque neuf, sauf sur une image
+            src = a if want and context.object.select_get() and len(context.selected_objects) == 1 and not a.hide_select else None
             self.o, self.fresh = new_layer(context, src), True
             self.o["ak_neuve"] = True
             if src is None:
                 from .fond_contour import dress
                 dress(self.o)
             self.o.location.z = 0
-            if src and groupe:
+            if src:
                 groupes_3d.attache(self.o, src)
             cur.update(o="", s=-1)
 
@@ -221,7 +235,7 @@ class AK_OT_pen(bpy.types.Operator):
         remove_point(paths, self.s, self.i)
         sel.update(o="", s=-1, i=-1)
         if not paths:
-            bpy.data.objects.remove(self.o)
+            discard(context, self.o)
         else:
             write(self.o.data, paths)
             keyed(context, self.o)
@@ -246,7 +260,8 @@ class AK_OT_pen(bpy.types.Operator):
             if self.kind == "CLOSE" and "ak_roto" in self.o:
                 src = context.scene.objects.get(self.o["ak_roto"])
                 if src and len(read(self.o.data)[self.s]["pts"]) > 2:
-                    mask(self, context, self.o, src)
+                    cut(self, context, src, self.o)
+                    sel["o"] = self.o.name
             elif self.kind == "CLOSE" and "ak_neuve" in self.o:
                 del self.o["ak_neuve"]
             keyed(context, self.o)
@@ -357,15 +372,15 @@ class AK_OT_pen_key(bpy.types.Operator):
                 keyed(context, o)
                 sel.update(i=max(0, i - 1)) if not gone else sel.update(o="", s=-1, i=-1)
             else:
-                bpy.data.objects.remove(o)
+                discard(context, o)
                 sel.update(o="", s=-1, i=-1)
             if gone:
                 cur.update(o="", s=-1)
         elif cur["o"]:                                  # Entrée ou Échap : tracé fini, le clic suivant commence un autre calque
-            finish(self, context, bpy.data.objects.get(cur["o"]))
+            on = finish(self, context, bpy.data.objects.get(cur["o"]))
             sel.update(o="", s=-1, i=-1)
-            for x in context.selected_objects:
-                x.select_set(False)
+            for x in context.selected_objects:          # un masque posé, son calque reste choisi : le clic suivant en commence un autre
+                x.select_set(x == on)
         else:
             return bpy.ops.nemo_kit.tool(tool="SELECT")
         context.area.tag_redraw()
@@ -436,22 +451,7 @@ def _tool(k, label, tip):
                       *((("nemo_kit.pen_key", ev(t), {"properties": [("do", d)]})) for t, d in (("BACK_SPACE", "DEL"), ("DEL", "DEL"), ("RET", "END"), ("ESC", "END"))))})
 
 
-TOOLS = [_tool("pen", "Plume", "Dessiner une forme point par point"), _tool("roto", "Roto à la main", "Détourer une image à la plume")]
-
-
-def cut(op, context, src, shape):
-    """La forme devient le masque de l'image"""
-    context.view_layer.update()
-    focus(context, src)
-    shape.select_set(True)
-    context.view_layer.objects.active = shape
-    if bpy.ops.nemo_kit.matte() == {"FINISHED"}:
-        name = src.name
-        shape.name = f"{name} – masque"
-        if not any(q[1] == "mask" for q in fx_pile.stack(shape)):
-            fx.add(context, shape, "mask")              # Contour progressif, Extension, Opacité, Inverser
-        focus(context, shape)
-        op.report({"INFO"}, f"Masque posé sur {name}. Pour une forme libre, désélectionner l'image d'abord")
+TOOLS = [_tool("pen", "Plume", "Dessiner une forme point par point"), _tool("roto", "Roto à la main", "Dessiner un masque sur le calque choisi")]
 
 
 classes = (AK_OT_pen, AK_OT_pen_hover, AK_OT_pen_key)

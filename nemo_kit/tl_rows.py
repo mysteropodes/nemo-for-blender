@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import ancre, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
+from . import ancre, caches, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, masques, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
 from .reperes import T
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 
@@ -49,7 +49,7 @@ def x_of(region, frame, late=0):
 
 def late(o, p=None):
     """Images à ajouter au temps du calque pour l'écrire dans la timeline : 0, sauf dans une compo posée plus tôt ou plus tard. p : sa barre (BAR) ou une de ses propriétés"""
-    u = o.session_uid
+    u = caches.owner(o).session_uid                     # un masque est au temps de son calque
     return late_.get((u,), late_.get(u, 0)) if p in (BAR, temps_video.PATH) else late_.get(u, 0)
 
 
@@ -180,9 +180,19 @@ def known(o):
 
 
 def _mattes(o):
-    """À partir de deux caches, chacun a sa ligne ; un seul tient sur celle du calque"""
-    n = len(o.ak_mattes)
-    return [(f"{MT_ROW}{i}", None) for i in range(n)] if n > 1 else []
+    """À partir de deux caches, chacun a sa ligne ; un seul tient sur celle du calque. Puis ses masques, chacun avec ceux de ses réglages qu'on a ouverts"""
+    if not len(o.ak_mattes):
+        return []
+    P, D = caches.plain(o), caches.drawn(o)
+    out = [(f"{MT_ROW}{i}", None) for i, _q in P] if len(P) > 1 else []
+    if len(D) > 1:
+        out.append((GR_ROW + "MK", None))
+        if "MK" in tl_data.plis(o):
+            return out
+    for i, q in D:
+        S = T().shown(q.obj)
+        out += [(f"{MT_ROW}{i}", None)] + [(p, None, q.obj) for p in masques.lines(q.obj) if p in S]
+    return out
 
 
 def rows(context, region):
@@ -207,10 +217,10 @@ def rows(context, region):
 
     def under(o, L):
         more_under(o, None)
-        for i, (p, more) in enumerate(L):
-            add(o, p, more)
+        for i, (p, more, *other) in enumerate(L):       # other : la forme d'un masque, quand la ligne règle celle-ci
+            add(*(other or [o]), p, more)
             if i + 1 == len(L) or L[i + 1][0] != p:     # après la dernière dimension d'une propriété séparée
-                more_under(o, p)
+                more_under(*(other or [o]), p)
     for kind, x, d, seen in tree_rows(context):
         if kind == "COLL":
             if not seen:

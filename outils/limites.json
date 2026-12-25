@@ -340,7 +340,9 @@
    "jeu_os",
    "jeu_vignettes",
    "precomp_attributs",
-   "precomp_choix"
+   "precomp_choix",
+   "export_rive_masques",
+   "masques"
   ],
   "interface": [
    "actions",
@@ -564,7 +566,8 @@
    "workarea",
    "workshop",
    "zones",
-   "jeu_ui"
+   "jeu_ui",
+   "masques_ui"
   ]
  },
  "en_rond": 18,

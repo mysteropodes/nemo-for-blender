@@ -1,7 +1,7 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
 import bpy
 from . import dossier, plume_masque, tl_durees
-from .caches import groups, live, target
+from .caches import DRAWN, every, groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
 from .net import Net
@@ -9,7 +9,11 @@ from .reperes import T, scenes
 
 MOD, TREE = "AK Cache", "AK Cache · "
 MODE = [("ALPHA", "Alpha", "Le calque se voit là où le cache est opaque"), ("LUMA", "Luminance", "Le calque se voit là où le cache est clair")]
-OP = [("INTER", "Croisé", "Garder ce que les deux caches montrent"), ("ADD", "Ajouté", "Garder ce que l'un ou l'autre montre")]
+# les deux premiers numéros sont ceux des projets d'avant : l'ordre affiché, lui, est celui de la liste
+OP = [("ADD", "Ajouter", "Montrer aussi ce que celui-ci montre", "NONE", 1), ("SUB", "Soustraire", "Enlever ce que celui-ci montre", "NONE", 2),
+      ("INTER", "Intersection", "Garder ce que les deux montrent", "NONE", 0), ("DIFF", "Différence", "Garder ce que l'un montre et pas l'autre", "NONE", 3),
+      ("NONE", "Aucun", "Garder le tracé sans rien découper", "NONE", 4)]
+OPS = {k: n for k, _nom, _mot, _icone, n in OP}
 MOST = 24                                               # calques lus dans un dossier qui sert de cache
 
 
@@ -43,6 +47,8 @@ def in_shader(q):
 
 def is_soft(x):
     from .fx_pile import full
+    if DRAWN in x:                                      # un masque dessiné sans contour progressif garde un bord net
+        return plume_masque.used(x) or any(on and k == "blur" for _i, k, on, _h in full(x))
     return any(on and k in ("blur", "mask") for _i, k, on, _h in full(x))
 
 
@@ -62,7 +68,7 @@ def loops(o, x):
         if isinstance(y, bpy.types.Collection):
             todo += list(y.all_objects)
         else:
-            todo += [target(q) for q in live(y)]
+            todo += [target(q) for q in every(y)]
     return False
 
 
@@ -120,9 +126,19 @@ def luma(net, c):
 
 
 def mix(net, acc, m, q, first):
+    """Ce que valent les caches jusqu'ici, avec celui-ci en plus. Le premier part d'un calque entier : seul Soustraire y enlève quelque chose"""
     if q.invert:
         m = net.math("SUBTRACT", 1.0, m)
-    return m if first else net.math("MAXIMUM" if q.op == "ADD" else "MULTIPLY", acc, m)
+    if q.op == "SUB":
+        m = net.math("SUBTRACT", 1.0, m)
+        return m if first else net.math("MULTIPLY", acc, m)
+    if first:
+        return m
+    if q.op == "DIFF":                                  # a + b - 2ab
+        return net.math("SUBTRACT", net.math("ADD", acc, m), net.math("MULTIPLY", net.math("MULTIPLY", acc, m), 2.0))
+    if q.op == "ADD" and q.dessin:                      # a + b - ab : deux masques à moitié transparents se renforcent
+        return net.math("SUBTRACT", net.math("ADD", acc, m), net.math("MULTIPLY", acc, m))
+    return net.math("MAXIMUM" if q.op == "ADD" else "MULTIPLY", acc, m)
 
 
 def image_at(net, x):
@@ -235,11 +251,12 @@ def build(o, strokes=()):
                 src[x] = flat(net, mesh), lines, v, is_soft(x)
     plumes = {x for x in src if src[x][3] and plume_masque.used(x)}
     any_soft = any(s[3] for s in src.values())
+    masked = any(q.dessin for _n, q in Q)               # un projet d'avant, sans masque dessiné, garde sa découpe telle quelle
 
-    def marks(target_geo, domain):
-        """Range sur chaque facette (ou chaque point) ce que vaut chaque cache à cet endroit"""
+    def marks(target_geo, usual, trimmed=False):
+        """Range sur chaque facette (ou chaque point) ce que vaut chaque cache à cet endroit. trimmed : la surface vient d'être coupée le long des caches"""
         for n, q in Q:
-            left = 1.0
+            left, domain = 1.0, "FACE" if trimmed and masked and not any(src[x][3] for x in sources(q)) else usual      # lu à ses points, un bord net baverait sur la facette d'à côté
             for x in sources(q):
                 mesh, _l, v, soft = src[x]
                 at = position(net) if domain == "POINT" else net("GeometryNodeFieldOnDomain", {0: position(net)}, data_type="FLOAT_VECTOR", domain="FACE").outputs[0]
@@ -283,7 +300,7 @@ def build(o, strokes=()):
                 v = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: v}, input_type="FLOAT").outputs[0]
             v = net("GeometryNodeSampleNearestSurface", {"Mesh": surf, "Value": v, "Sample Position": position(net)}, data_type=kind).outputs[0]
             new = net("GeometryNodeStoreNamedAttribute", {0: new, "Name": name, "Value": v}, data_type=socket, domain=dom).outputs[0]
-        new = marks(new, "POINT" if any_soft else "FACE")
+        new = marks(new, "POINT" if any_soft else "FACE", True)
         if len(Q) == len(live(o)) and not any_soft:     # rien ne sert de garder ce qu'aucun cache ne montre
             acc = total(net, o, lambda n, _q: net("GeometryNodeInputNamedAttribute", {"Name": f"ak_m{n}"}, data_type="FLOAT").outputs["Attribute"])
             new = net("GeometryNodeSeparateGeometry", {0: new, 1: net.math("GREATER_THAN", acc, 0.0)}, domain="FACE").outputs[0]

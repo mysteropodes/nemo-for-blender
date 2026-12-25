@@ -5,11 +5,11 @@ import json
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
 from . import dossier
-from .caches import groups, live, target
+from .caches import DRAWN, groups, live, plain, target
 from .fx_noeuds import image_node
-from .mattes_image import MODE, OP, can, gradient, is_soft, loops, sources, users
+from .mattes_image import MODE, OP, OPS, can, gradient, is_soft, loops, sources, users
 from .reperes import T, scenes
-from .film_marques import FILM
+from .film_marques import FILM, SHEET
 
 
 # ---------------------------------------------------------------- tenir à jour
@@ -21,15 +21,18 @@ def sign(o):
         ramp = [[round(e.position, 4), *(round(c, 4) for c in e.color)] for e in gradient(q.obj).color_ramp.elements] if q.obj and q.mode == "LUMA" and gradient(q.obj) else 0
         img = image_node(q.obj) if q.obj else None
         out.append([q.mode, q.invert, q.op, [[x.name, is_soft(x), "bloc" if "ak_rendu" in x else "ak_trans" in x] for x in S], ramp, [img.image.name, *img.image.size] if img and img.image else 0])
+        if q.dessin:
+            out[-1].append("masque")
     return json.dumps(out)
 
 
 def settle(scene):
-    """Refait la découpe des calques dont un cache a changé de nature, et oublie les caches supprimés"""
+    """Refait la découpe des calques dont un cache a changé de nature, et oublie les caches supprimés. L'image d'une compo filmée compte comme un calque"""
     from .fx import rebuild
-    done = False
-    for o in scene.objects:
-        if o is None or dossier.LOW in o or not (len(o.ak_mattes) or "ak_mats" in o or o.get("ak_fxs")):
+    from .masques import sync
+    done = sync(scene)
+    for o in list(scene.objects):
+        if o is None or dossier.LOW in o and SHEET not in o or not (len(o.ak_mattes) or "ak_mats" in o or o.get("ak_fxs")):
             continue
         for i in reversed(range(len(o.ak_mattes))):
             q = o.ak_mattes[i]
@@ -57,8 +60,8 @@ def hide(x, on=True):
         x.ak_visible = not on
 
 
-def give(context, o, x, mode="ALPHA", invert=False, op="INTER"):
-    """Ajoute x aux caches de o → un message si ce n'est pas possible"""
+def give(context, o, x, mode="ALPHA", invert=False, op="INTER", dessin=False):
+    """Ajoute x aux caches de o → un message si ce n'est pas possible. dessin : x est une forme tracée pour ce calque, elle devient un de ses masques"""
     if isinstance(x, bpy.types.Object) and dossier.is_ctl(x):
         x = dossier.folder(x)
     if isinstance(x, bpy.types.Collection) and any(FILM in k for k in (dossier.ctl(c) for c in (x, *x.children_recursive)) if k):
@@ -76,9 +79,12 @@ def give(context, o, x, mode="ALPHA", invert=False, op="INTER"):
         q.coll, q.obj = x, None
     else:
         q.obj, q.coll = x, None
-    q["mode"], q["op"] = [m[0] for m in MODE].index(mode), [m[0] for m in OP].index(op)
-    q["invert"] = invert
+    q["mode"], q["op"] = [m[0] for m in MODE].index(mode), OPS[op]
+    q["invert"], q["dessin"] = invert, dessin
     hide(x)
+    if dessin:
+        from .masques import adopt
+        adopt(o, q)
     settle(context.scene)
     T().refresh_visibility(context.scene)
     return ""
@@ -90,12 +96,21 @@ def _changed(self, context):
         T().redraw()
 
 
+def _named(self, context):
+    from .masques import named
+    named(self.id_data, self)
+    T().redraw()
+
+
 class AK_Matte(bpy.types.PropertyGroup):
     obj: PointerProperty(type=bpy.types.Object)
     coll: PointerProperty(type=bpy.types.Collection)
     mode: EnumProperty(name="Type", items=MODE, update=_changed)
     invert: BoolProperty(name="Inverser le cache", update=_changed)
-    op: EnumProperty(name="Avec les précédents", items=OP, update=_changed)
+    op: EnumProperty(name="Mode", description="Comment ce masque se combine avec ceux du dessus", items=OP, default="INTER", update=_changed)
+    dessin: BoolProperty()                              # une forme tracée sur ce calque, rangée dans ses masques
+    nom: StringProperty(name="Nom du masque", update=_named)
+    vu: BoolProperty(name="Montrer ce masque", description="Éteint, le masque garde son tracé et ne découpe plus rien", default=True, update=_changed)
 
 
 class AK_OT_track_matte(bpy.types.Operator):
@@ -104,11 +119,12 @@ class AK_OT_track_matte(bpy.types.Operator):
     bl_label = "Cache"
     bl_options = {"REGISTER", "UNDO"}
     do: EnumProperty(items=[("SET", "Choisir ce cache", ""), ("SWAP", "Remplacer ce cache", ""), ("ADD", "Ajouter ce cache", ""), ("REMOVE", "Retirer ce cache", ""), ("CLEAR", "Pas de cache", ""), ("MODE", "Alpha ou luminance", ""), ("INVERT", "Inverser le cache", ""),
-                            ("OP", "Croisé ou ajouté", ""), ("ABOVE", "Le calque du dessus sert de cache", "")])
+                            ("OP", "Comment il se combine avec le précédent", ""), ("ABOVE", "Le calque du dessus sert de cache", "")])
     layer: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
     name: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
     folder: BoolProperty(options={"HIDDEN", "SKIP_SAVE"})
     i: IntProperty(options={"HIDDEN", "SKIP_SAVE"})
+    op: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
 
     @classmethod
     def description(cls, context, p):
@@ -148,10 +164,11 @@ class AK_OT_track_matte(bpy.types.Operator):
             for o in L:
                 if o == x:
                     continue
-                old = [(target(q), q.mode, q.invert, q.op) for q in o.ak_mattes]
+                rows = [n for n, _q in plain(o)]        # ses masques dessinés ne bougent pas
+                old = [(target(q), q.mode, q.invert, q.op) for _n, q in plain(o)]
                 bad = ""
-                if self.do == "SWAP" and self.i < len(old):
-                    new = [((x,) + q[1:]) if n == self.i else q for n, q in enumerate(old)]
+                if self.do == "SWAP" and self.i in rows:
+                    new = [((x,) + q[1:]) if n == self.i else q for n, q in zip(rows, old)]
                     free(o)
                     for q in new:
                         bad = give(context, o, *q) or bad
@@ -173,16 +190,18 @@ class AK_OT_track_matte(bpy.types.Operator):
                     return {"CANCELLED"}
         else:
             lead = bpy.data.objects.get(self.layer) or L[0]
-            ref = lead.ak_mattes[self.i] if self.i < len(lead.ak_mattes) else None
-            flip = ref and {"MODE": ("mode", "ALPHA" if ref.mode == "LUMA" else "LUMA"), "INVERT": ("invert", not ref.invert), "OP": ("op", "INTER" if ref.op == "ADD" else "ADD")}.get(self.do)
+            rank = next((k for k, (n, _q) in enumerate(plain(lead)) if n == self.i), -1)
+            ref = plain(lead)[rank][1] if rank >= 0 else None
+            flip = ref and {"MODE": ("mode", "ALPHA" if ref.mode == "LUMA" else "LUMA"), "INVERT": ("invert", not ref.invert), "OP": ("op", self.op or ("INTER" if ref.op == "ADD" else "ADD"))}.get(self.do)
             for o in L:
                 if self.do == "CLEAR":
                     free(o)
-                elif self.i < len(o.ak_mattes):
+                elif 0 <= rank < len(plain(o)):
+                    n, q = plain(o)[rank]
                     if self.do == "REMOVE":
-                        free(o, self.i)
+                        free(o, n)
                     elif flip:
-                        setattr(o.ak_mattes[self.i], *flip)
+                        setattr(q, *flip)
             settle(scene)
         T().refresh_visibility(scene)
         T().redraw()
@@ -190,12 +209,11 @@ class AK_OT_track_matte(bpy.types.Operator):
 
 
 def free(o, i=None):
-    """Retire un cache (ou tous) ; son œil se rallume s'il ne sert plus à personne"""
-    gone = [target(q) for n, q in enumerate(o.ak_mattes) if i in (None, n)]
-    if i is None:
-        o.ak_mattes.clear()
-    else:
-        o.ak_mattes.remove(i)
+    """Retire un cache (ou tous) ; son œil se rallume s'il ne sert plus à personne. Les masques dessinés restent"""
+    out = [(n, target(q)) for n, q in plain(o) if i in (None, n)]
+    gone = [x for _n, x in out]
+    for n, _x in reversed(out):
+        o.ak_mattes.remove(n)
     for s in scenes(o):
         for x in gone:
             if x and not users(s, x):
@@ -215,7 +233,7 @@ def choices(scene, o):
                 if any(can(y) for y in x.all_objects) and not loops(o, x):
                     out.append((d, x))
                 walk(n[2], d + 1)
-            elif can(x) and x != o and not loops(o, x):
+            elif can(x) and x != o and DRAWN not in x and not loops(o, x):
                 out.append((d, x))
     walk(dossiers_lus.tree(scene), 0)
     return out[:80]
@@ -236,24 +254,25 @@ def pull(l, context, o, i):
     if o is None or not can(o):
         l.label(text="Pas de cache possible sur ce calque")
         return
-    n = len(o.ak_mattes)
+    Q = dict(plain(o))
+    n, first = len(Q), min(Q, default=0)
 
-    def act(text, do, icon="BLANK1", k=0):
+    def act(text, do, icon="BLANK1", k=0, op=""):
         b = l.operator("nemo_kit.track_matte", text=text, icon=icon)
-        b.do, b.layer, b.i = do, o.name, k
+        b.do, b.layer, b.i, b.op = do, o.name, k, op
     if i < 0 or n < 2:
         act("Pas de cache", "CLEAR", "BLANK1" if n else "CHECKMARK")
     if i >= 0 and n > 1:
         act("Retirer ce cache", "REMOVE", "X", i)
-    k = max(i, 0)
+    k = i if i in Q else first
     if n < 2 or i >= 0:
         l.separator()
-        listing(l, context, o, "SWAP" if n else "SET", k, target(o.ak_mattes[k]) if k < n else None)
+        listing(l, context, o, "SWAP" if n else "SET", k, target(Q[k]) if n else None)
     if n:
         l.separator()
         l.menu("AK_MT_matte_add", icon="ADD")
-    if k < n and (n < 2 or i >= 0):
-        q = o.ak_mattes[k]
+    if n and (n < 2 or i >= 0):
+        q = Q[k]
         l.separator()
         for text, m in (("Cache alpha", "ALPHA"), ("Cache de luminance", "LUMA")):
             b = l.column()
@@ -261,8 +280,10 @@ def pull(l, context, o, i):
             b = b.operator("nemo_kit.track_matte", text=text, icon="CHECKMARK" if q.mode == m else "BLANK1")
             b.do, b.layer, b.i = "MODE", o.name, k
         act("Inverser le cache", "INVERT", "CHECKMARK" if q.invert else "BLANK1", k)
-        if k:
-            act("Ajouter au précédent, au lieu de croiser", "OP", "CHECKMARK" if q.op == "ADD" else "BLANK1", k)
+        if k != first:
+            l.separator()
+            for text, op in (("Croiser avec le précédent", "INTER"), ("Ajouter au précédent", "ADD"), ("Soustraire du précédent", "SUB"), ("Différence avec le précédent", "DIFF")):
+                act(text, "OP", "CHECKMARK" if q.op == op else "BLANK1", k, op)
 
 
 class AK_MT_matte(bpy.types.Menu):

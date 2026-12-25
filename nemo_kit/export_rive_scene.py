@@ -1,10 +1,10 @@
 """Le montage d'une compo en un artboard Rive : la hiérarchie des calques et de leurs parents, les opacités, les découpes, l'ordre d'affichage."""
 from bisect import bisect_left
 import numpy as np
-from . import caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, export_rive_cles as cles, film_marques, fx_pile, mattes_image, precomp
+from . import comp, comp_lien, comp_lu, dossier, dossiers_lus, export_rive_cles as cles, film_marques, fx_pile, precomp
 from .couleurs import srgb
 from .dossier_effets import BLOC
-from .export_rive_formes import Forms
+from .export_rive_masques import Masks
 from .export_rive_rml import Doc, E, tidy
 from .fusion_modes import NAMES
 from .fusion_ordre import special
@@ -40,7 +40,7 @@ def highest(d):
     return q
 
 
-class Scene(Forms):
+class Scene(Masks):
     def build(self, name, loop=True, step=lambda _k: None):
         """→ le texte du fichier .rml. Les images à écrire à côté sont dans self.images"""
         self.wanted_order()
@@ -106,7 +106,7 @@ class Scene(Forms):
 
     # ------------------------------------------------------------ la hiérarchie
     def compose(self):
-        self.root, self.inner, self.cuts, self.crops, self.draws, self.kids = E("Artboard"), {}, {}, {}, {}, {}
+        self.root, self.inner, self.cuts, self.crops, self.draws, self.kids, self.sheets = E("Artboard"), {}, {}, {}, {}, {}, {}
         self.home, self.off = self.root, (self.W / 2, self.H / 2)
         cam = self.camera()
         if cam:
@@ -135,7 +135,7 @@ class Scene(Forms):
         if o not in self.inner:
             deep = self.deep(o)
             up = o.parent if o.parent is not None and not deep else None
-            into = self.node(up) if up is not None else self.root if deep else self.home
+            into = self.sheets.get(o) or (self.node(up) if up is not None else self.root if deep else self.home)
             self.inner[o] = self.chain(into, self.place(o, up, self.off), comp_lien.title(o))
         return self.inner[o]
 
@@ -191,55 +191,10 @@ class Scene(Forms):
             out.append(E("ClippingShape", "Cadre de la compo", sourceId=self.crops[f]))
         for k in self.line(o):
             k = dossier.ctl(k) if k is not o else o
-            Q = [q for q in k.ak_mattes if caches.target(q) and mattes_image.sources(q)] if k else []
-            if len(Q) > 1 and any(q.op == "ADD" for q in Q[1:]):
-                self.miss(k, "caches ajoutés l'un à l'autre")
-                continue
-            for q in Q:
-                c, X = self.cut(k, q)
-                out += c
-                if not q.invert and c:
-                    more += X[:1] if len(X) == 1 else []
+            c, X = self.clips_of(k)
+            out += c
+            more += X
         return out, more
-
-    def cut(self, o, q):
-        X = [x for x in mattes_image.sources(q) if not q.coll or x.ak_visible]
-        if not X:
-            return [], X
-        many, key = len(X) > 1, (q.coll if q.coll else X[0], q.invert)
-        if many and q.invert:
-            self.miss(o, "cache inversé fait de plusieurs calques")
-            return [], X
-        if key not in self.cuts:
-            S = []
-            for x in X:
-                if not self.made:
-                    self.go(self.seen_at(x)[0])
-                shape = self.silhouette(x, q.invert)
-                self.node(x).kids += shape
-                S += shape
-            top = dossier.ctl(q.coll) if many else None
-            if many and top is not None and all(self.under(x, top) for x in X):
-                self.cuts[key] = self.node(top), "nonZero"
-            else:
-                if many:
-                    self.miss(o, "cache fait de plusieurs calques (un seul gardé)")
-                self.cuts[key] = S[0] if S else None, "evenOdd" if q.invert else self.rule(X[0]) if self.plan(X[0])["how"] == "SOURCE" else "nonZero"
-        src, rule = self.cuts[key]
-        if src is None:
-            return [], X
-        for x in X:
-            P = self.plan(x)
-            if q.mode == "LUMA" or self.own(x) * P["alpha"] < .9995 or self.moves(x, '["ak_opacite"]') or P["how"] == "PICTURE":
-                self.close(o, "cache transparent, en image ou en luminance (découpe nette)")
-            if P["line"]:
-                self.close(o, "contour d'un cache (la découpe suit le tracé)")
-        return [E("ClippingShape", "Cache", sourceId=src, fillRule=rule)], X
-
-    def under(self, x, top):
-        while x is not None and x is not top:
-            x = x.parent
-        return x is top
 
     # ------------------------------------------------------------ l'ordre d'affichage
     def sort(self, e):

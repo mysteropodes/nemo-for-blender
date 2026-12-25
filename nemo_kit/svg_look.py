@@ -1,7 +1,7 @@
 """Ce que l'export SVG sait dire d'un calque : par quel chemin il passe, son fond, son dégradé, ses contours."""
 import math
 import numpy as np
-from . import dossier, fx_degrade, fx_pile, fx_table, lettres, mattes_image, shapes2d, svg_trace as tr
+from . import caches, dossier, fx_degrade, fx_pile, fx_table, lettres, mattes_image, plume_masque, shapes2d, svg_trace as tr
 from .aplats import color_source
 from .couleurs import srgb
 from .comp import PX
@@ -22,7 +22,7 @@ class Look:
 
     def effects(self, o):
         """Les effets à dire : (numéro, sorte, dossier d'où il vient)"""
-        return [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL]
+        return [(i, k, h) for i, k, on, h in fx_pile.full(o) if on and k not in STILL and not (k == "mask" and plume_masque.idle(o, i))]
 
     def _plan(self, o):
         E = self.effects(o)
@@ -47,7 +47,7 @@ class Look:
         bad = rest - FLAT - SHAPE - {"stroke", "trim", "ramp", "degrade"}
         for i, k, _h in E:
             if k == "mask":
-                if self.fxv(o, i, k, "doux") > .01:
+                if self.fxv(o, i, k, "doux") > .01 or caches.DRAWN in o and plume_masque.wide(o):
                     bad |= {k}
                 P["alpha"] *= self.fxv(o, i, k, "opacite") / 100
         if "mask" in K and P["halo"]:
@@ -171,14 +171,14 @@ class Look:
         if isinstance(what, dict):
             return f'{n}="{self.gradient(what, tint)}"'
         c, a = tint(*what) if tint else what
-        a = float(self.seen(a, self.under if tint else c)) if a < .9995 else 1.0
+        a = float(self.cast(a, c[0]) if tint else self.seen(a, c)) if a < .9995 else 1.0
         return f'{n}="{S255(c)}"' + (f' {n}-opacity="{num(a, 3)}"' if a < .9995 else "")
 
     def gradient(self, g, tint):
         def f(t):                                       # avec l'opacité telle qu'elle s'écrit : c'est elle qui doit tomber juste entre deux repères
             c, a = tuple(g["f"](t)[:3]), g["f"](t)[3]
             q, k = tint(c, a) if tint else (c, a)
-            return (*q, float(self.seen(k, self.under if tint else c)) if k < .9995 else 1.0)
+            return (*q, float(self.cast(k, q[0]) if tint else self.seen(k, c)) if k < .9995 else 1.0)
         S = tr.stops(f, g["knots"]) if not g.get("hard") else [(min(max(k, 0), 1), f(k)) for k in sorted(g["knots"]) if k > -.001]
         r = g["inner"]
         body = "".join(f'<stop offset="{num(r + t * (1 - r), 4)}" stop-color="{S255(c)}"' + (f' stop-opacity="{num(c[3], 3)}"' if c[3] < .9995 else "") + "/>" for t, c in S)

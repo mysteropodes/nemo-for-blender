@@ -3,7 +3,7 @@ import json
 import math
 import bpy
 from mathutils import Matrix, Vector
-from . import fx, fx_pile, fx_table, mattes
+from . import caches, fx, fx_pile, fx_table, masques, mattes
 from .comp import PX
 from .reperes import T
 from .script_calques import read
@@ -149,24 +149,30 @@ def draw_content(o, C):
     o.update_tag()
 
 
-def mask(o, v):
-    """Un masque dessiné par un script : une forme posée en cache, comme avec la plume"""
+MASKS = {"NONE": "NONE", "SUBTRACT": "SUB", "INTERSECT": "INTER", "DARKEN": "INTER", "DIFFERENCE": "DIFF"}      # les autres s'ajoutent
+
+
+def mask(o, v, mode="ADD", invert=False):
+    """Un masque dessiné par un script : un de ceux du calque, comme avec la plume"""
     from .pen_points import new_layer, write as put_paths
-    if o.type != "MESH":
-        raise ValueError("Un masque se pose sur une image, une vidéo ou un solide")
+    if not masques.able(o):
+        raise ValueError("Un masque se pose sur une image, une vidéo, une forme, un texte ou un solide")
     a = space(o)
     x = new_layer(bpy.context, o)
-    x.data.fill_mode = "BOTH"
     P = []
     n = len(v["vertices"])
     for c, l, h in zip(v["vertices"], v.get("inTangents") or [[0, 0]] * n, v.get("outTangents") or [[0, 0]] * n):
         P.append([Vector(((c[0] + d[0] - a[0]) / PX, -(c[1] + d[1] - a[1]) / PX, 0)) for d in ((0, 0), l, h)] + [False])
     put_paths(x.data, [{"closed": True, "pts": P}])
     x.matrix_world = o.matrix_world
-    del x["ak_roto"]
-    err = mattes.give(bpy.context, o, x, "ALPHA", False)
+    err = mattes.give(bpy.context, o, x, "ALPHA", bool(invert), MASKS.get(mode, "ADD"), True)
     if err:
+        bpy.data.objects.remove(x)
         raise ValueError(err)
-    x.name = f"{o.name} – masque"
-    fx.add(bpy.context, x, "mask")
     return x.session_uid
+
+
+def mask_mode(x, mode, invert):
+    """Le mode d'un masque déjà posé"""
+    q = next(q for _i, q in caches.drawn(caches.owner(x)) if q.obj == x)
+    q.op, q.invert = MASKS.get(mode, "ADD"), bool(invert)

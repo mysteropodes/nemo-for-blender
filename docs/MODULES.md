@@ -1,6 +1,6 @@
 # Every file
 
-The 560 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 563 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -145,6 +145,7 @@ The comp, its layers, the effects, the render.
 | `export_rive.py` | Export Rive : la compo devient un projet Rive CLI (rive.yaml, scene.rml et ses images), un artboard et une timeline dont les clés restent des clés |
 | `export_rive_formes.py` | Ce que dessine un calque, en éléments Rive : tracés fixes ou animés, fond, contours, dégradés, images |
 | `export_rive_lu.py` | Ce que l'export Rive relève dans une compo : les clés d'une propriété telles quelles quand elles suffisent, sinon sa valeur image par image ; la place des calques ; quand on les voit |
+| `export_rive_masques.py` | Les caches et les masques d'un calque dans Rive, qui ne sait que découper : garder ce qui est dans un tracé, ou ce qui est en dehors |
 | `export_rive_scene.py` | Le montage d'une compo en un artboard Rive : la hiérarchie des calques et de leurs parents, les opacités, les découpes, l'ordre d'affichage |
 | `export_svg.py` | Export SVG : l'image courante en dessin vectoriel, pour Illustrator, Figma ou une page web |
 | `expose.py` | Réglages exposés : ce qu'une compo laisse régler de l'extérieur, exemplaire par exemplaire (docs/REGLAGES_EXPOSES.md) |
@@ -249,6 +250,7 @@ The comp, its layers, the effects, the render.
 | `maille_calque.py` | Rive Mesh pour Blender : un calque image posé sur un maillage léger qui suit son contour, plié par de vrais os Blender |
 | `marques.py` | Couleur et nom des marqueurs |
 | `marques_calque.py` | Marqueurs posés sur un calque, comme dans After : une image, un commentaire, une durée, une couleur |
+| `masques.py` | Les masques dessinés d'un calque |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
@@ -469,6 +471,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `marques_calque_ui.py` | Les marqueurs d'un calque à la souris et au clavier : poser, tirer, allonger, nommer, colorer, supprimer |
 | `marqueurs.py` | Marqueurs de la timeline : les colorer, les copier, les supprimer, et le clic droit sur les deux bandes du haut |
 | `marqueurs_numeros.py` | Marqueurs numérotés, comme dans After : Maj + un chiffre en pose un à la tête de lecture, le chiffre seul y retourne |
+| `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
 | `modes_ui.py` | Choisir un mode de fusion, poser un cache |
 | `motion_path.py` | La trajectoire de la Position sur la compo, comme dans After : un point par image, un carré par clé, à attraper à la souris |

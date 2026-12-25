@@ -7,7 +7,7 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import dossier, fond_contour, paint, pen, reperes
+from . import fond_contour, masques, paint, pen, reperes
 from .aplats import flat_material
 from .cadres import box
 from .comp import comp_camera, place_camera
@@ -34,7 +34,7 @@ TOOLS = {
     "BRUSH": ("Pinceau (Cmd+B)", "Peindre à main levée sur un calque Peinture. V pour finir", None),
     "STAMP": ("Tampon de duplication (Cmd+B)", "Sur une image : Alt+clic pour choisir la source, puis peindre. Le fichier d'origine n'est pas touché", None),
     "ERASER": ("Gomme (Cmd+B)", "Efface les traits du pinceau, ou les pixels d'une image choisie", None),
-    "ROTO": ("Roto à la main (Alt+W)", "Détourer l'image choisie à la plume : fermer le tracé pour découper", None),
+    "ROTO": ("Roto à la main (Alt+W)", "Dessiner un masque sur le calque choisi : fermer le tracé pour découper, en commencer un autre pour un masque de plus", None),
     "STROKES": ("Choisir des traits (A)", "Cliquer sur un trait du dessin pour le choisir et le déplacer. Maj pour en ajouter, Suppr pour l'effacer", None),
     "BUCKET": ("Pot de peinture (Cmd+B)", "Cliquer dans une zone pour la remplir, glisser pour diriger le dégradé, Alt+glisser pour fermer un trou d'un trait invisible. Réglages dans Propriétés", None), "G_LINE": ("Ligne (Q)", "Glisser pour tracer, clic du milieu ou Entrée pour valider", None),
     "G_BOX": ("Rectangle dessiné (Q)", "Glisser pour tracer, Entrée pour valider", None), "G_CIRCLE": ("Ellipse dessinée (Q)", "Glisser pour tracer, Entrée pour valider", None),
@@ -246,8 +246,8 @@ class AK_OT_tool(bpy.types.Operator):
             if k == "B" and not flat and not still:     # sans image, ni tampon ni détourage ; une vidéo se détoure, mais ne se retouche pas
                 g = ("BRUSH", "ROTO") if n else ("BRUSH", "ERASER")
             k = g[(g.index(now) + 1) % len(g)] if now in g else (wm.ak_shape if k == "Q" and not flat else outils_familles.last("VIEW") if k == "H" else g[0])
-        if k == "ROTO" and not n and not (dossier.is_ctl(o) and o.select_get()):
-            self.report({"WARNING"}, "Choisir d'abord l'image, la vidéo ou le dossier à détourer")
+        if k == "ROTO" and not (o and o.select_get() and masques.able(o)):
+            self.report({"WARNING"}, "Choisir d'abord le calque ou le dossier à découper")
             return {"CANCELLED"}
         if k == "STAMP" and not still:
             self.report({"WARNING"}, "Choisir d'abord une image fixe : une vidéo ne se retouche pas image par image dans Blender" if n else "Choisir d'abord une image fixe")

@@ -7,6 +7,7 @@ import gpu
 from bpy.props import BoolProperty, EnumProperty
 from gpu_extras.batch import batch_for_shader
 from . import ancre, encres, fx_pile, index, keylabels, reperes, sound, source_text, temps_video, trace, traj, traj_cles, valeurs
+from .caches import family, owner
 from .gfx import clip, width
 from .reperes import T
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL2, PANEL3, TEXT, rgb
@@ -90,7 +91,7 @@ def shown(context, o):
     mine = [(p, ci) for n, p, ci in picks if n == o.name and p in moving]
     if mine:
         return mine
-    if any(context.scene.objects.get(n) and context.scene.objects[n].select_get() for n, _p, _c in picks):
+    if any(context.scene.objects.get(n) and owner(context.scene.objects[n]).select_get() for n, _p, _c in picks):
         return []
     opened = [p for p in t.shown(o) if p in moving]
     return [(p, None) for p in opened or moving]
@@ -98,7 +99,7 @@ def shown(context, o):
 
 def lines(context):
     t, sc, out, n = T(), context.scene, [], 0
-    objs = [o for o in t.picked_layers(context) if not o.hide_select]
+    objs = [o for o in family(t.picked_layers(context)) if not o.hide_select]
     speed = sc.ak_graph_kind == "SPEED"
     for o in objs:
         for p, ci in shown(context, o):
@@ -248,7 +249,7 @@ def samples(l, sc, f0, f1, step):
 def late(context):
     """Les courbes d'une compo posée plus tard s'écrivent au temps de la timeline. Des calques décalés différemment restent au leur"""
     t = T()
-    D = {t.late(o, p) for o in t.picked_layers(context) if not o.hide_select for p, _ci in shown(context, o)}
+    D = {t.late(o, p) for o in family(t.picked_layers(context)) if not o.hide_select for p, _ci in shown(context, o)}
     return D.pop() if len(D) == 1 else 0
 
 

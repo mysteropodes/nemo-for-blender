@@ -154,7 +154,7 @@ def sign(o, here=False, bones=False):
     out.append([round(v, 4) + 0.0 for r in m for v in r])
     out += [_plain(getattr(o, p)) for p in PROPS if p not in live]
     out.append(sorted((k, 0 if k in light else _tree(o[k]) if k.startswith(("ak_crb", "ak_vie")) else _plain(o[k])) for k in o.keys() if k not in OWN and k not in PROPS and k != "ak_opacity" and f'["{k}"]' not in live and not _received(k)))
-    out.append([(_plain(q.obj), _plain(q.coll), q.mode, q.invert, q.op) for q in o.ak_mattes])
+    out.append([(_plain(q.obj), _plain(q.coll), q.mode, q.invert, q.op, *((q.nom, q.vu) if q.dessin else ())) for q in o.ak_mattes])
     out.append([(_plain(q.obj), _plain(q.coll), q.edge, q.whole, q.off) for q in (o.ak_tl_in, o.ak_tl_out)])
     out.append([(m.name, m.type, _rna(m, live, f'modifiers["{m.name}"].')) for m in o.modifiers if not m.name.startswith("AK ") and m.name != temps_lecture.GP])
     out.append([(c.name, c.type, _rna(c, live, f'constraints["{c.name}"].')) for c in o.constraints])

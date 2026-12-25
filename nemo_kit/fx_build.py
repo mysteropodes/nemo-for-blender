@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, boite_pose, fx_bend, fx_dedans, fx_lentille, fx_plus, plume_masque      # noqa: F401 : fx_lentille range ses calculs dans fx_bend et fx_plus
+from . import boite, boite_pose, caches, fx_bend, fx_dedans, fx_lentille, fx_plus, plume_masque      # noqa: F401 : fx_lentille range ses calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop
@@ -132,7 +132,8 @@ def ordered(o, on, homes, letters, img):
     order = [(i, k) for g in GEO for i, k in on if k == g and not (k == "disp" and (img or carte(o, i) is None)) and not (k == "tile" and not img) and not (k in fx_plus.UV and img) and not (k == "boole" and not fusible(o, i)) and not (k == "choke" and o.type not in {"CURVE", "FONT"})]
     if not img:
         blur = [(i, k) for i, k in on if k == "blur"]
-        order += (blur or [(i, k) for i, k in on if k == "mask"])[:1]                               # en dernier : l'ombre et la lueur partent de la forme nette
+        sharp = caches.DRAWN in o and not plume_masque.used(o)                                      # un masque dessiné sans contour progressif : son bord reste celui du tracé
+        order += (blur or [(i, k) for i, k in on if k == "mask" and not sharp])[:1]                 # en dernier : l'ombre et la lueur partent de la forme nette
     order += [(i, k) for i, k in on if k in fx_dedans.BODY and not img]
     order += [(i, k) for i, k in on if k == "tile" and not img] + [(i, k) for i, k in on if k in fx_plus.FOLD and not img] + [(i, k) for i, k in on if k in PARTED] + [(i, k) for i, k in on if k == "repeat"] + [(i, k) for i, k in on if k == "effector"] + [(i, k) for i, k in on if k == "echo"]
     if any(k == "tube" for _i, k in order):             # le tube remplace le trait
@@ -245,7 +246,7 @@ class Pile:
             sort = fx_more.SORTS[int(o.get(prop(i, "genre"), 1))]
             body, name = fx_more.tube(sort), f"{name} ({sort})"
         elif kind == "mask" and plume_masque.used(o):
-            body, name = plume_masque.carry, name + " (plume)"
+            body, name = (plume_masque.follow, name + " (bord doux)") if caches.DRAWN in o else (plume_masque.carry, name + " (plume)")
         elif (kind in fx_path.BODY or kind in {"mask", *fx_dedans.BODY}) and letters:
             body, name = (lambda net, geo, I, f=body: f(net, geo, I, True)), name + " (lettres)"
         return body, name, far
@@ -337,7 +338,7 @@ class Pile:
 
 
 def build(o):
-    from . import caches, comp_lu, fx_more, fx_path, fx_rope, fx_rough, mattes_image, text_range
+    from . import comp_lu, fx_more, fx_path, fx_rope, fx_rough, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
@@ -352,5 +353,7 @@ def build(o):
         want = "NONE" if p.order and not letters or "Remplissage" in o.modifiers else "BOTH"
         if o.data.fill_mode != want:
             o.data.fill_mode = want
+    if caches.DRAWN in o:
+        o["ak_bord"] = int(plume_masque.used(o))
     if own:
         mattes_image.build(o, [bpy.data.materials.get(n) for n in p.strokes.values()])

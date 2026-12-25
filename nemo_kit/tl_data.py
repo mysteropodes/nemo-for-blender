@@ -6,7 +6,7 @@ import re
 import bpy
 from bpy.props import BoolProperty, FloatVectorProperty, IntProperty, StringProperty
 from mathutils import Matrix
-from . import fx_groupes
+from . import caches, fx_groupes
 from .reperes import OPA, OPACITY_NODE, ROT, T
 from .tl_durees import READ, _hold, ensure_span, give_span, move_span, quiet, set_span, set_work, span_of, work_span
 
@@ -236,6 +236,8 @@ def show(o, paths, keep=False):
         if o.ak_plis and paths and not keep:
             was = set(_lines(o.ak_montre))
             plie(o, set().union(*(groups(p) for p in (paths if was - set(paths) else set(paths) - was))), False)
+        if caches.DRAWN in o and paths and not keep:
+            plie(caches.owner(o), ["MK"], False)        # la liste des masques de son calque
         o.ak_montre = s
 
 

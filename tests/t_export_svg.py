@@ -62,6 +62,15 @@ if quoi == "caches":
     avant = [(o.name, o.hide_viewport, o.hide_render, o.hide_get(), [(q.name, q.show_viewport, q.show_render) for q in o.modifiers]) for o in sc.objects]; nb = [len(getattr(bpy.data, k)) for k in "scenes objects meshes images cameras node_groups materials".split()]; t, e = compare("caches"); propre("caches", t)
     ok("découpe quand c'est net, masque sinon", t.count("<clipPath") == 3 and t.count("<mask") == 6, (t.count("<clipPath"), t.count("<mask"))); ok("rien n'a bougé dans la compo", avant == [(o.name, o.hide_viewport, o.hide_render, o.hide_get(), [(q.name, q.show_viewport, q.show_render) for q in o.modifiers]) for o in sc.objects])
     svg("caches"); n2 = [len(getattr(bpy.data, k)) for k in ("scenes", "objects", "meshes", "cameras", "node_groups", "materials")]; svg("caches"); ok("rien ne reste derrière", n2 == [len(getattr(bpy.data, k)) for k in ("scenes", "objects", "meshes", "cameras", "node_groups", "materials")] and len(bpy.data.scenes) == nb[0], n2)
+if quoi == "masques":                                     # deux masques dessinés sur chaque calque, dans les cinq modes
+    def deux(px, py, op, doux=0, premier="ADD", inv=False, op1=100, op2=100, f=None):
+        f = f or r(f"{op}_{px}", px, py, c=(.1, .5, .9)); a, b = r("a", px - 12, py + 8, e=.12), r("b", px + 14, py - 6, forme="ELLIPSE", e=.15)
+        mattes.give(C, f, a, "ALPHA", False, premier, True); mattes.give(C, f, b, "ALPHA", inv, op, True)
+        for x, z in ((a, op1), (b, op2)): x["ak_opacite"] = float(z); x[fx.prop(next(i for i, k, _o in fx.stack(x) if k == "mask"), "doux")] = float(doux)
+        mattes.settle(sc); return f
+    compo(480, 270, W); [deux(px, 75, op) for px, op in zip((-190, -95, 0, 95, 190), ("ADD", "SUB", "INTER", "DIFF", "NONE"))]; deux(-190, -60, "INTER", premier="SUB"); deux(-95, -60, "ADD", inv=True); deux(0, -60, "ADD", op1=50, op2=40); f = deux(95, -60, "SUB"); mattes.give(C, f, r("rogne", 95, -40, e=.15))
+    k, c = dossier("groupe", r("g1", 180, -60, c=(1, 0, 0)), r("g2", 200, -80, c=(0, .6, 0))); deux(190, -60, "DIFF", f=k); C.view_layer.update(); t, e = compare("masques"); propre("masques", t); ok("masques nets : rien en image, rien de perdu", not e.drawn and not e.lost, (e.drawn, e.lost))
+    compo(480, 270, W); [deux(px, 50, op, 60) for px, op in zip((-190, -95, 0, 95, 190), ("ADD", "SUB", "INTER", "DIFF", "NONE"))]; C.view_layer.update(); compare("masques_doux", moyen=1.2, gros=.002)
 if quoi == "dossiers":
     im = np.zeros((60, 80, 4), np.uint8); im[..., 3] = 255; im[:, :, 0] = np.linspace(0, 255, 80)[None]; im[:, :, 1] = np.linspace(0, 255, 60)[:, None]; im[20:30, 20:60] = (255, 255, 255, 0); pixels.png(D + "/mire.png", im)
     compo(480, 270, W); footage.add_image(C, D + "/mire.png"); o = C.object; o.name = "mire"; o.location = (-1.6, .7, 0); o.rotation_euler.z = .2; k, c = dossier("demi", r("d1", -20, 80, c=(1, 0, 0)), r("d2", 90, 80, c=(0, 0, 1))); k["ak_opacite"] = 50.0

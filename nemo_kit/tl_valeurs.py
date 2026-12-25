@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, drawings, expose, folders, fx, fx_table_plus, index, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, autokey, caches, drawings, expose, folders, fx, fx_table_plus, index, masques, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -11,7 +11,7 @@ LABELS.update(SHORT)
 
 def layers(context):
     """La caméra d'une compo 2D n'est qu'un cadrage : After ne la montrerait pas."""
-    out = [o for o in tl_data.layers(context) if not (o.get("ak_camera") and o.data.type == "ORTHO" or precomp.inner(o) or "ak_os" in o and o.parent and not o.parent.ak_rig.listed)]
+    out = [o for o in tl_data.layers(context) if not (caches.DRAWN in o or o.get("ak_camera") and o.data.type == "ORTHO" or precomp.inner(o) or "ak_os" in o and o.parent and not o.parent.ak_rig.listed)]
     return out + [o for o in scene_layers(context) if precomp.is_ctl(o)]       # les dossiers, eux aussi, ont des clés et une durée
 
 
@@ -272,4 +272,4 @@ def move_keys(objs, delta):
 
 
 def pick(context, objs, extend=False):
-    return tl_data.pick(context, [o for o in objs if not o.hide_select], extend)
+    return tl_data.pick(context, list(dict.fromkeys(masques.aim(o) for o in objs if not o.hide_select)), extend)       # un masque se choisit avec son calque

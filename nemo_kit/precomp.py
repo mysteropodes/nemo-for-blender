@@ -3,7 +3,7 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import ancre, curves, fx, fx_pile, jeu, maille_calque, parents_lus, parents_passages, tl_data
+from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, parents_lus, parents_passages, tl_data
 from .attache import attach
 from .cadres import tour as box
 from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
@@ -126,7 +126,7 @@ def settle(scene):
     hold = studio().hold
     for o in scene.objects:
         if o is not None and not inner(o):
-            moved |= inherit(o, above(o), (scene.render.resolution_x, scene.render.resolution_y))
+            moved |= inherit(o, [] if caches.DRAWN in o else above(o), (scene.render.resolution_x, scene.render.resolution_y))
     for c, k in here.items():
         if k:
             moved |= under(c, k, above(c))
@@ -214,6 +214,10 @@ def clone(nodes, home):
             out.append(new)
     walk(nodes, home, tops)
     for o, n in [(o, n) for o, n in twin.items() if isinstance(o, bpy.types.Object)]:
+        for x in caches.forms(o):                       # un masque part avec son calque
+            if x not in twin and n.users_collection:
+                one(x, n.users_collection[0])
+    for o, n in [(o, n) for o, n in twin.items() if isinstance(o, bpy.types.Object)]:
         if o.parent in twin:
             inv = o.matrix_parent_inverse.copy()
             n.parent = twin[o.parent]
@@ -226,6 +230,7 @@ def clone(nodes, home):
                         t.id = twin[t.id]
         for l in (n.ak_tl_in, n.ak_tl_out, *n.ak_mattes):
             l.obj, l.coll = twin.get(l.obj, l.obj), twin.get(l.coll, l.coll)
+        n.ak_masque_choisi = twin.get(o.ak_masque_choisi)
         if "ak_fxs" in n:
             n["ak_fxs"] = "?"                           # à refaire : ses dossiers ont changé
     parents_passages.twin(twin)
@@ -234,7 +239,7 @@ def clone(nodes, home):
 
 def redo(scene, twin):
     """Après une copie : chaque copie rebranche ses vidéos, ses effets et ses caches"""
-    from . import caches, mattes, rig, temps_video, video_branche
+    from . import mattes, rig, temps_video, video_branche
     rig.moved_in(list(twin.items()))
     settle(scene)
     for n in twin.values():

@@ -105,7 +105,7 @@ class Shot:
         if tint:
             lum = (lin(c) @ np.array([.2126, .7152, .0722])) ** (1 / 2.2)
             k, by = tint((1.0, 1.0, 1.0), 1.0)[0], tint((0.0, 0.0, 0.0), 1.0)[1] < .5      # by : ce cache lit la clarté
-            a = np.dstack((np.full(a.shape[:2] + (3,), k[0]), self.seen(a[..., 3] * (lum if by else 1), self.under)))
+            a = np.dstack((np.full(a.shape[:2] + (3,), k[0]), self.cast(a[..., 3] * (lum if by else 1), k[0])))
         a[a[..., 3] < .002] = 0
         rows, cols = np.flatnonzero(a[..., 3].any(1)), np.flatnonzero(a[..., 3].any(0))
         if not len(rows):
@@ -172,40 +172,68 @@ class Shot:
         return max(0.0, min(1.0, self.val(o, "ak_opacite", 100.0) / 100))
 
     def veil(self, k, deep=0):
-        """Les caches d'un calque ou d'un dossier → l'attribut à poser sur son groupe"""
-        run = None
-        L = [q for q in k.ak_mattes if caches.target(q)]
-        if not L or deep > 4:
-            return {}
-        for n, q in enumerate(L):
-            if len(L) == 1:
-                c = self.blade(q)
-                if c is not None:
-                    return {"clip_path": self.define("clipPath", c)}
-            ink = (0.0,) * 3 if q.invert else (1.0,) * 3
-            tint = lambda c, a, ink=ink, lum=q.mode == "LUMA": (ink, a * (luma(c) if lum else 1.0))
-            t = ""
-            for x in reversed(self.stack(mattes_image.sources(q))):
-                a = self.own(x) * self.plan(x)["alpha"] * (1 - self.val(x, "ak_trans", 0.0) if q.coll else 1)
-                on = (not q.coll or x.ak_visible) and (not x.ak_duree or x.ak_entree <= self.s.frame_current <= x.ak_sortie)
-                if on and a > .0005:
-                    t += group(self.body(x, tint, False), **self.veil(x, deep + 1), opacity=num(self.seen(a, self.under), 3) if a < .9995 else None)
-            full = f'<rect x="{-self.W}" y="{-self.H}" width="{3 * self.W}" height="{3 * self.H}" fill="#fff"/>'
-            t = full + t if q.invert else t
-            area = dict(maskUnits="userSpaceOnUse", x=-self.W, y=-self.H, width=3 * self.W, height=3 * self.H)
-            if run:
-                t = group(full, mask=run) + t if q.op == "ADD" and not q.invert else group(t, mask=run) if q.op != "ADD" else group(full, mask=run) + group(full, mask=self.define("mask", t, **area))
+        """Les masques, puis les caches d'un calque ou d'un dossier → les attributs à poser sur son groupe"""
+        out = {}
+        for L in (caches.drawn(k), caches.plain(k)):
+            Q = [q for _i, q in L if caches.on(q)]
+            if not Q or deep > 4:
+                continue
+            new = self.sheet(Q, deep)
+            if set(new) & set(out):                     # deux découpes, ou deux masques : la seconde passe dans la première
+                new = {"mask": self.define("mask", group(group(self.full(), **new), **out), **self.area())}
+                out = {}
+            out |= new
+        return out
+
+    def area(self):
+        return dict(maskUnits="userSpaceOnUse", x=-self.W, y=-self.H, width=3 * self.W, height=3 * self.H)
+
+    def full(self, ink="#fff"):
+        return f'<rect x="{-self.W}" y="{-self.H}" width="{3 * self.W}" height="{3 * self.H}" fill="{ink}"/>'
+
+    def sheet(self, Q, deep):
+        """Ces caches, l'un après l'autre, en un seul attribut"""
+        run, full, area = None, self.full(), self.area()
+        if len(Q) == 1:
+            c = self.blade(Q[0])
+            if c is not None:
+                return {"clip_path": self.define("clipPath", c)}
+        for q in Q:
+            away = q.invert != (q.op == "SUB")
+            t = self.painted(q, away, deep)
+            if run and q.op == "ADD":
+                t = group(full, mask=run) + (t if not away else group(full, mask=self.define("mask", t, **area)))
+            elif run and q.op == "DIFF":                # l'un sans l'autre, puis l'autre sans l'un
+                rest = self.define("mask", full + group(self.full("#000"), mask=run), **area)
+                t = group(self.painted(q, not away, deep), mask=run) + group(t, mask=rest)
+            elif run:
+                t = group(t, mask=run)
             run = self.define("mask", t, **area)
         return {"mask": run}
+
+    def painted(self, q, away, deep):
+        """Un cache peint en blanc, là où il montre ; away : en noir sur du blanc, là où il cache"""
+        ink, t = (0.0,) * 3 if away else (1.0,) * 3, ""
+        tint = lambda c, a: (ink, a * (luma(c) if q.mode == "LUMA" else 1.0))
+        for x in reversed(self.stack(mattes_image.sources(q))):
+            a = self.own(x) * self.plan(x)["alpha"] * (1 - self.val(x, "ak_trans", 0.0) if q.coll else 1)
+            on = (not q.coll or x.ak_visible) and (not x.ak_duree or x.ak_entree <= self.s.frame_current <= x.ak_sortie)
+            if on and a > .0005:
+                t += group(self.body(x, tint, False), **self.veil(x, deep + 1), opacity=num(self.cast(a, ink[0]), 3) if a < .9995 else None)
+        return self.full() + t if away else t
 
     def stack(self, L):
         rank = {o: n for n, o in enumerate(dossiers_lus.flat(self.nodes))}
         return sorted(L, key=lambda o: rank.get(o, 1e9))
 
+    def cast(self, a, ink):
+        """L'opacité à écrire pour un cache. Peint en noir (ink = 0), c'est ce qu'il laisse voir qui doit donner la même image"""
+        return self.seen(a, self.under) if ink > .5 else 1 - self.seen(1 - np.asarray(a, float), self.under)
+
     def blade(self, q):
         """Un cache net et plein se dit par une découpe, plus simple qu'un masque. None s'il en faut un"""
         X = [x for x in mattes_image.sources(q) if not q.coll or x.ak_visible]
-        if q.invert or q.mode != "ALPHA":
+        if q.invert or q.op == "SUB" or q.mode != "ALPHA":
             return None
         out = []
         for x in X:

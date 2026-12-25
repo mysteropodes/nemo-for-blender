@@ -3,7 +3,7 @@ import json
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import ancre, apercu_lecture, fx_pile, panes, pivot_place, trace
+from . import ancre, apercu_lecture, caches, fx_pile, masques, panes, pivot_place, trace
 from .machine import CMD, MAC
 from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
@@ -88,6 +88,8 @@ def changed(o):
 
 
 def masks(o, names):
+    if caches.DRAWN in o:
+        return [p for k, p in masques.paths(o) if k in names]
     return [fx_pile.path(i, q[0]) for i, kind, _on in fx_pile.stack(o) if kind == "mask" for q in fx_pile.params(kind, o, i) if q[0] in names]
 
 
@@ -114,7 +116,7 @@ class AK_OT_reveal_more(bpy.types.Operator):
         if self.k == "E":
             return bpy.ops.nemo_kit.expr(do="REVEAL")
         find = {"U": changed, "A": lambda o: [ancre.PATH] if pivot_place.able(o) else [], "F": lambda o: masks(o, ("doux",)), "M": lambda o: masks(o, ("doux", "ext", "opacite", "inverse")) + ([trace.PATH] if "ak_trace" in o else [])}[self.k]
-        L = [(o, set(find(o))) for o in t.picked_layers(context) or t.layers(context)]
+        L = [(o, set(find(o)) & set(masques.lines(o)) if caches.DRAWN in o else set(find(o))) for o in caches.family(t.picked_layers(context) or t.layers(context))]
         if not any(P for _o, P in L):
             self.report({"INFO"}, "Rien de modifié" if self.k == "U" else "Pas de point d'ancrage sur ce calque" if self.k == "A" else "Pas de masque sur ce calque")
             return {"CANCELLED"}

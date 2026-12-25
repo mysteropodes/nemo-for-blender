@@ -1,11 +1,12 @@
 """La plume et l'animation du tracé, à la souris."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import pen, tl_places, trace, tools, fx, footage
+from bl_ext.user_default.nemo_kit import masques, pen, tl_places, trace, tools, fx, footage
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 R = {}
 act = lambda: bpy.context.view_layer.objects.active
-P = lambda s=0: pen.read(act().data)[s]
+forme = lambda: (masques.chosen(act())[1] or type("q", (), {"obj": act()})).obj      # le masque choisi d'une image, sinon le calque lui-même
+P = lambda s=0: pen.read(forme().data)[s]
 def ecr(x, y):
     g = G("VIEW_3D", "WINDOW"); q = location_3d_to_region_2d(g, A("VIEW_3D").spaces.active.region_3d, ((x - 960) / 100, (540 - y) / 100, 0)); return g.x + q.x, g.y + q.y
 def pt(x, y, **m): return geste(lambda: [lambda: ev(*ecr(x, y), **m), rien, lambda: clic(*ecr(x, y), **m), rien])
@@ -41,7 +42,7 @@ Q = [esc, rien, vide, lambda: touche("G"), rien, rien, lambda: ok("G prend la pl
   a(10), rien, lambda: ok("à mi-chemin, la forme est entre les deux", 1605 < px(P()["pts"][2][0])[0] < 1695, px(P()["pts"][2][0])), a(0), rien, lambda: ok("au début, la première forme", proche(px(P()["pts"][2][0]), (1600, 1000)), px(P()["pts"][2][0])),
   a(20), rien, pt(1650, 900 + 0) if False else rien, a(30), rien, gl(1500, 900, 1450, 800), a(25), rien, lambda: ok("trois poses", len(trace.poses(act())) == 3 and 1452 < px(P()["pts"][0][0])[0] < 1498, px(P()["pts"][0][0])),
   # masque sur une image
-  outil("SELECT"), vide, lambda: R.update(img=image()), rien, lambda: touche("G"), rien, pt(700, 350), pt(1200, 400), pt(1000, 800), shot("masque_en_cours"), pt(700, 350), rien, lambda: ok("plume sur une image : masque à la fermeture", act().name.endswith("masque") and not R["img"].ak_visible, act().name), shot("masque"),
+  outil("SELECT"), vide, lambda: R.update(img=image()), rien, lambda: touche("G"), rien, pt(700, 350), pt(1200, 400), pt(1000, 800), shot("masque_en_cours"), pt(700, 350), rien, lambda: ok("plume sur une image : masque à la fermeture, l'image reste choisie", act() == R["img"] and R["img"].ak_visible and masques.chosen(act())[1] is not None and forme().name.endswith("Masque 1"), (act().name, forme().name)), shot("masque"),
   gl(1200, 400, 1400, 300), lambda: ok("le masque se retouche aussitôt", proche(px(P()["pts"][1][0]), (1400, 300)), px(P()["pts"][1][0])), shot("masque2"),
   outil("SELECT"), vide, lambda: R.update(k=len(S().objects)), outil("PEN"), rien, pt(500, 500), lambda: touche("V"), rien, rien, lambda: ok("un seul point : rien n'est laissé", len(S().objects) == R["k"], (len(S().objects), R["k"]))]
 def image():

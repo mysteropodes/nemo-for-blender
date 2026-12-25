@@ -266,6 +266,7 @@ p t_sans_kit cles_simples,expression,trainee,texte_compteur
 p t_sans_kit cache_oeil,texte,flou_mouvement,texte_volume
 p t_sans_kit compo_posee,compo_reglee,compo_niveaux
 p t_sans_kit compo_exposee
+p t_sans_kit masques_dessines
 p t_sans_kit brosses_textures
 p t_sans_kit media_repete
 p t_sans_kit dossier,fusion,texte_lettres,texte_cles_lettres
@@ -330,6 +331,7 @@ p t_export_svg traits
 p t_export_svg couleurs
 p t_export_svg degrades
 p t_export_svg caches
+p t_export_svg masques
 p t_export_svg dossiers
 p t_export_svg trois_d
 p t_export_svg dessin
@@ -345,6 +347,7 @@ p t_export_rive couleurs
 p t_export_rive traces
 p t_export_rive dessin
 p t_export_rive caches
+p t_export_rive masques
 p t_export_rive trois_d
 p t_export_rive importe
 p t_export_rive compos
@@ -513,6 +516,15 @@ f boite_ecran
 p t_sans_kit boite
 f groupes_3d
 f volets_pleins
+p t_masques image
+p t_masques forme
+p t_masques video
+p t_masques texte
+p t_masques dossier
+p t_masques posee
+p t_masques vie
+p t_masques script
+f masques_ecran
 p t_precomp_choix image,video,forme,texte,trois_d,produit
 p t_precomp_choix liens,durees,avant,gestes,refus,tenue
 p t_precomp_choix effets1

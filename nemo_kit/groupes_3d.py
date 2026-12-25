@@ -1,13 +1,13 @@
 """Les groupes 3D : un dossier qui tourne et s'éloigne d'un bloc, avec tout ce qu'il contient, et qu'un masque découpe d'un bloc"""
 import bpy
 from mathutils import Matrix
-from . import dossier, folders, mattes, precomp
+from . import dossier, folders, masques, mattes, precomp
 from .layers import set_3d
 from .reperes import T, in_comp
 
 
 def attache(o, k):
-    """Le masque se dessine dans le plan du groupe k, et suivra tous ses mouvements"""
+    """Le masque se dessine dans le plan du calque ou du groupe k, et suivra tous ses mouvements"""
     o.parent, o.matrix_parent_inverse = k, Matrix()
     o.location = 0, 0, 0
     o["ak_lien"] = 1
@@ -15,15 +15,14 @@ def attache(o, k):
 
 
 def decoupe(op, context, k, forme):
-    """La forme devient le masque du groupe entier. Sans l'effet Masque : son contour progressif se lit point par point, un bord net se découpe exactement"""
-    c = dossier.folder(k)
-    forme.name = f"{c.name} – masque"
-    pb = mattes.give(context, k, forme)
+    """La forme devient un masque de ce calque, ou du groupe entier. Le calque reste choisi, et le masque avec lui : on le retouche aussitôt"""
+    pb = mattes.give(context, k, forme, op="ADD", dessin=True)
     if pb:
         op.report({"WARNING"}, pb)
-        return
-    T().pick(context, [forme])
-    op.report({"INFO"}, f"Masque posé sur {c.name}. Pour un contour progressif, lui ajouter l'effet Masque")
+        return False
+    T().pick(context, [k])
+    op.report({"INFO"}, f"Masque posé sur {masques.title(k)}. Mode, contour progressif et opacité dans Propriétés, liste Masques")
+    return True
 
 
 class AK_OT_group_3d(bpy.types.Operator):

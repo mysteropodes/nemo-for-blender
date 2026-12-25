@@ -2,7 +2,7 @@
 La liste garde sa largeur : ce qu'une colonne gagne, ses voisines le rendent, sans passer sous leur plus petite largeur. Aucune ne disparaît pendant qu'on tire"""
 import bpy
 from bpy.props import StringProperty
-from . import col_places, columns, comp_lien, liste_calque, mattes_image, precomp, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
+from . import caches, col_places, columns, comp_lien, liste_calque, mattes_image, precomp, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
 from .fusion_modes import NAMES as MODES
 from .gfx import width
 from .units import T, in_timeline
@@ -36,8 +36,8 @@ def words(k, o, c, sc):
     if k == "PARENT" and o:
         return (T().parent_name(o) if precomp.up(o) else "Aucun"), 34
     if k == "MATTE" and o and (precomp.is_ctl(o) or mattes_image.can(o)):
-        n = len(o.ak_mattes)
-        z = mattes_image.target(o.ak_mattes[0]) if n else None
+        P = caches.plain(o)
+        n, z = len(P), mattes_image.target(P[0][1]) if P else None
         return ("Pas de cache" if not n else z.name if n == 1 and z else f"{n} caches"), 68 if n == 1 else 36
     if k == "MODE":
         m = c if c else o.active_material if o.get("ak_calque") else None
@@ -55,7 +55,7 @@ def want(context, region, k):
         out = [u(tl_places.NAME + 40)]
         for o, c, d in lines(context, region):
             x, n = c or o, tl_places.NAME + liste_calque.INDENT * min(d, 6)
-            marks = 14 * ((o in {mattes_image.target(q) for z in T().layers(context) for q in z.ak_mattes}) + bool(x.ak_guide) + bool(x.ak_shy and "SHY" in columns.hidden))
+            marks = 14 * ((o in {mattes_image.target(q) for z in T().layers(context) for _i, q in caches.plain(z)}) + bool(x.ak_guide) + bool(x.ak_shy and "SHY" in columns.hidden))
             out.append(u(n + marks + (34 if c else 8)) + width(comp_lien.title(x), u(12 if c else 11)))
         return round(max(out))
     title = {"MODE": "Mode", "MATTE": "Cache", "PARENT": "Parent", **columns.TITLE}[k]
