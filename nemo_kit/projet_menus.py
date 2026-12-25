@@ -47,6 +47,8 @@ def actions(l, L):
     kinds = {x.kind for x in L}
     if kinds & {"COMP", *P.MEDIA}:
         l.operator("nemo_kit.project_add", icon="ADD").key = ""
+    if len(L) == 1 and P.montrable(L[0]):
+        l.operator("nemo_kit.preview_media", icon="PLAY").key = L[0].key
     if kinds & {"FOLDER", "COMP", "SCENE"}:
         l.operator("nemo_kit.project_rename", text="Renommer…")
     l.menu("AK_MT_project_label")

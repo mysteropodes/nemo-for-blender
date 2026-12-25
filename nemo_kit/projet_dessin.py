@@ -153,6 +153,12 @@ def card(g, x, y1):
     x0 = g.x0
     m = y0 + 4 * u + (88 * u - w) * 9 / 32                 # volet étroit : plus petite, au milieu de la hauteur
     picture(p, x, x0, m, x0 + w, m + w * 9 / 16, 5 * u, False, u)
+    if P.montrable(x):                                  # cliquer sa vignette l'ouvre dans la visionneuse
+        g.zone(x0, m, x0 + w, m + w * 9 / 16, "WATCH", x.key)
+        if Z.hot(g.r, "WATCH", x.key):
+            cx, cy = x0 + w / 2, m + w * 9 / 32
+            p.dot(cx, cy, 11 * u, (0, 0, 0, .6))
+            p.tri((cx - 3.5 * u, cy - 5 * u), (cx - 3.5 * u, cy + 5 * u), (cx + 5.5 * u, cy), rgb(WHITE))
     a, room = x0 + w + 11 * u, g.x1 - x0 - w - 13 * u
     words.append((a, y1 - 16 * u, ellipsis(x.name, 12.5 * u, room), 12.5 * u, rgb(TEXT)))
     for i, t in enumerate(about(x)):

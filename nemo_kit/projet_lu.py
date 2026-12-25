@@ -100,6 +100,11 @@ def folder_items():
     return out
 
 
+def montrable(x):
+    """La visionneuse sait-elle le montrer ?"""
+    return x.kind in {"IMAGE", "MOVIE", "SEQUENCE"} and x.key not in known()[1]
+
+
 def everything():
     """Tous les éléments. Celui dont le dossier a disparu revient à la racine"""
     F = folder_items()

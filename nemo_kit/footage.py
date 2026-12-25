@@ -70,6 +70,14 @@ def keep(path, sequence=False):
     return x
 
 
+def numbers(path):
+    """Les numéros des images de cette suite, dans l'ordre"""
+    base, ext = os.path.splitext(os.path.basename(path))
+    base, ext = base.rstrip("0123456789"), ext.lower()
+    return sorted(int(f[len(base):-len(ext)]) for f in os.listdir(os.path.dirname(path))
+                  if f.startswith(base) and f.lower().endswith(ext) and f[len(base):-len(ext)].isdigit())
+
+
 def add_image(context, path, sequence=False):
     name = os.path.splitext(os.path.basename(path))[0]
     img, path = load(path, sequence)
@@ -77,10 +85,7 @@ def add_image(context, path, sequence=False):
     m, t = image_material(name, img)
     if sequence:
         img.source = "SEQUENCE"
-        base = name.rstrip("0123456789")
-        ext = os.path.splitext(path)[1].lower()
-        nums = sorted(int(f[len(base):-len(ext)]) for f in os.listdir(os.path.dirname(path))
-                      if f.startswith(base) and f.lower().endswith(ext) and f[len(base):-len(ext)].isdigit())
+        nums = numbers(path)
         t.image_user.frame_duration = nums[-1] - nums[0] + 1
         t.image_user.frame_offset = nums[0] - 1
     elif img.source == "MOVIE":
