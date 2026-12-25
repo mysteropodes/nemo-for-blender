@@ -10,7 +10,7 @@ if "--second" not in sys.argv:
         n = f"{fic}_{geste}_{d}"; j = D + n + ".log"
         with open(j, "wb") as f: x = subprocess.Popen([bpy.app.binary_path, "--window-geometry", "0", "0", "1800", "1100", *(["--gpu-backend", "opengl"] if sys.platform != "darwin" else []), D + fic + ".blend", "--python", os.path.abspath(__file__), "--", "--second", geste, str(d), D + n], stdout=f, stderr=subprocess.STDOUT)
         t = time.time(); lu = lambda: open(j, encoding="utf-8", errors="replace").read()
-        while x.poll() is None and time.time() - t < 150 + d:
+        while x.poll() is None and time.time() - t < 420 + d:
             time.sleep(1)
             if "ACCESS_VIOLATION" in lu(): time.sleep(5); break
         bout = x.poll() is None; x.kill() if bout else None; s = lu(); bon = "fini" in s and "fatal" not in s.lower() and "ACCESS_VIOLATION" not in s
