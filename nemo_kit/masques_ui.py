@@ -2,7 +2,7 @@
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from mathutils.geometry import interpolate_bezier
-from . import caches, fx_unites, masques, mattes, panes, pen, pen_points, tl_data, tl_places, trace
+from . import caches, comp_lu, fx_unites, masques, mattes, panes, pen, pen_points, plume_masque, tl_data, tl_places, trace
 from .gfx import Pen, fit, icon
 from .mattes_image import OP
 from .outil_actif import current
@@ -183,6 +183,8 @@ def draw(lay, context):
             _button(k, o, do, icone, now)
     if q:
         settings(lay.column(align=True), q.obj)
+    if comp_lu.comp_of(o) and any(plume_masque.used(m.obj) for _i, m in D):      # ses calques se découpent un par un : là où deux se recouvrent, un bord doux montre celui de dessous
+        lay.prop(o, "ak_par_camera", text="Découper la compo comme une image")
 
 
 def settings(c, x):

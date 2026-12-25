@@ -39,6 +39,18 @@ def case(i, k):
     c = cols(G(D, "CHANNELS")); x0, y = ligne(Z["im"], MT(i)); x = next(x for q, x, _w in masques_ui.hover(c, T.px) if q == k); return x0 + x, y
 def tape(k): return lambda: ev(*Z["at"], k, "PRESS") or ev(*Z["at"], k, "RELEASE")
 def ici(f): return geste(lambda: (Z.__setitem__("at", f()), presse(*Z["at"]))[1])
+def compo_posee():
+    """Une compo de deux formes qui se recouvrent, posée ici, avec un masque au bord doux"""
+    from mathutils import Vector
+    from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, folders, fx_pile, groupes_3d, layers, mattes, pen_points
+    C = bpy.context; A_, B = C.scene, bpy.data.scenes.new("Deux formes"); im().ak_visible = False
+    with vue():
+        comp.setup(B, 1600, 900, 25, 10, (0, 0, 0), "2D", 1); C.window.scene = B
+        for dx, c in ((-2, (.2, .4, .9)), (2, (.9, .7, .1))): bpy.ops.nemo_kit.add_layer(kind="RECT", color=c); C.object.location.x = dx
+        folders.settle(B); layers.sync_stack(B); C.window.scene = A_; k = cl.place(C, B); folders.settle(A_); layers.sync_stack(A_); cl.settle(A_); C.view_layer.update()
+        x = pen_points.new_layer(C, k); groupes_3d.attache(x, k); m = k.matrix_world.inverted(); pen_points.write(x.data, [{"closed": True, "pts": [[m @ Vector((*p, 0))] * 3 + [False] for p in ((-3, -1), (3, -1), (3, 1), (-3, 1))]}])
+        groupes_3d.decoupe(type("R", (), {"report": lambda *a: None})(), C, k, x); x[fx_pile.prop(masques.effect(x), "doux")] = 60.0; x.update_tag(); mattes.settle(A_); T.pick(C, [k])
+    Z["k"] = k.name
 Q = [esc, cree, *[rien] * 8,
   pt(480, 260), pt(1140, 260), pt(1140, 780), pt(480, 780), pt(480, 260), *[rien] * 5,
   lambda: ok("premier tracé fermé : un masque, le calque reste choisi et visible", len(M()) == 1 and act() == im() and im().ak_visible and M()[0].op == "ADD", ([q.nom for q in M()], act().name)), vu("un_masque", [True, True, False, False]),
@@ -58,5 +70,6 @@ Q = [esc, cree, *[rien] * 8,
   lambda: touche("Z", oskey=True), *[rien] * 5, lambda: ok("Cmd+Z le remet", not any(abs(p[0].x * 100 + 960 - 560) < 5 for p in pen.read(M()[0].obj.data)[0]["pts"])),
   geste(lambda: (lambda x, y: presse(x + T.px(tl_places.WATCH), y))(*ligne(M()[0].obj.name, trace.PATH))), *[rien] * 4, lambda: ok("le chronomètre du tracé pose une clé sur le masque", trace.animated(M()[0].obj)), shot("cle"),
   ici(lambda: case(1, "CROSS")), *[rien] * 5, lambda: ok("la croix enlève le masque et sa forme", len(M()) == 1 and M()[0].nom == "Masque 1", [q.nom for q in M()]), vu("retire", [True, True, False, False]),
+  compo_posee, *[rien] * 8, shot("compo_posee"), lambda: setattr(O(Z["k"]), "ak_par_camera", True), *[rien] * 12, shot("compo_en_image"), lambda: ok("compo posée : un masque, découpée comme une image", len(caches.drawn(O(Z["k"]))) == 1 and O(Z["k"]).ak_par_camera),
   lambda: ok("rien de cassé", not skin._error, skin._error)]
 deroule(Q, .1)

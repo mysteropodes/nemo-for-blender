@@ -9,7 +9,7 @@ from .caches import DRAWN, groups, live, plain, target
 from .fx_noeuds import image_node
 from .mattes_image import MODE, OP, OPS, can, gradient, is_soft, loops, sources, users
 from .reperes import T, scenes
-from .film_marques import FILM
+from .film_marques import FILM, SHEET
 
 
 # ---------------------------------------------------------------- tenir à jour
@@ -27,12 +27,12 @@ def sign(o):
 
 
 def settle(scene):
-    """Refait la découpe des calques dont un cache a changé de nature, et oublie les caches supprimés"""
+    """Refait la découpe des calques dont un cache a changé de nature, et oublie les caches supprimés. L'image d'une compo filmée compte comme un calque"""
     from .fx import rebuild
     from .masques import sync
     done = sync(scene)
     for o in list(scene.objects):
-        if o is None or dossier.LOW in o or not (len(o.ak_mattes) or "ak_mats" in o or o.get("ak_fxs")):
+        if o is None or dossier.LOW in o and SHEET not in o or not (len(o.ak_mattes) or "ak_mats" in o or o.get("ak_fxs")):
             continue
         for i in reversed(range(len(o.ak_mattes))):
             q = o.ak_mattes[i]
