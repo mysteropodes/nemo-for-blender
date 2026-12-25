@@ -1,6 +1,6 @@
 # Every file
 
-The 574 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 577 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -62,6 +62,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `rig_zone.py` | Influences qui suivent la forme : la distance entre un point et un pin se mesure dans la matière, sans traverser le vide |
 | `rive_atelier.py` | L'atelier des calques Rive : un seul fil, à part, joue les .riv et écrit leurs images pendant qu'on travaille |
 | `rive_moteur.py` | Le moteur officiel de Rive, appelé depuis Python : ouvrir un .riv, savoir ce qu'il contient, le faire avancer, en tirer des images |
+| `roto_sam2.py` | Détoure un sujet avec SAM 2, lancé par le Python que l'utilisateur a choisi dans les préférences : Blender et le kit ne contiennent ni PyTorch, ni le modèle |
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
 | `svg_lu.py` | Les mots d'un SVG : nombres, longueurs, matrices, couleurs, tracés, feuille de style |
@@ -539,6 +540,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `rig_volet.py` | Shapper : le volet et ses boutons |
 | `rive_vignettes.py` | Les artboards d'un .riv en images : à l'import d'un fichier qui en a plusieurs, et d'un clic dans le volet |
 | `rive_volet.py` | Le volet d'un calque Rive, en tête d'« Options d'effet » : ce qu'il joue et comment, puis ses contrôles, une ligne chacun, rangés par groupes comme dans le fichier |
+| `roto_auto.py` | Le détourage d'un clic, comme le Roto Brush d'After : cliquer un sujet, il est suivi sur toute la vidéo et le fond s'en va |
+| `roto_moteur.py` | Le détourage automatique : écrire les images de la vidéo, les confier à un modèle local dans un autre programme, et garder le même sujet d'une image à l'autre |
 | `rulers.py` | Règles et repères de la compo (Cmd+R) : tirer un repère depuis une règle, le glisser, le rapporter sur la règle pour l'enlever |
 | `rythme.py` | Poser des cases vides selon un rythme, avant de dessiner : tant de dessins entre deux poses, serrés ou écartés comme on le veut |
 | `script_ui.py` | Les fenêtres des scripts d'After, dessinées dans l'onglet « Scripts » de la colonne de droite, et la liste des scripts |

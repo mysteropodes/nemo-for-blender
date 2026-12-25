@@ -143,6 +143,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_parents")
         l.operator("nemo_kit.masque", text="Dessiner un masque").do = "NEW"
         l.menu("AK_MT_matte_layer")
+        l.operator("nemo_kit.roto_auto")
         b = l.operator("nemo_kit.folder", text="Précomposer")
         b.do, b.name = "NEW", "Précomp"
         l.operator("nemo_kit.comp", text="Précomposer dans une compo à part…").do = "NEW"
