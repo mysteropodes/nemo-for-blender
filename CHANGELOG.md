@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.3] - in progress
+
+**New**
+- **Exposed settings**: choose the few settings of a comp that matter, and change them on each copy of that comp in the timeline. Keep sets of values as variants.
+- **Rive layers have options**: artboard, state machine, inputs and values, and they now play on Mac, Windows and Linux.
+- **Textured brushes**: five materials and eight patterns, or your own image, in the nib of a brush.
+- **Frame rate and loop** of a video or an image sequence, in one window.
+- **3D groups**: put layers in one group that turns in X, Y and Z and moves in depth as a whole. A folder gets the 3D cube too, and a mask drawn on it cuts all of it at once. *By salahhim.*
+- **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
+
+**Fixed**
+- Tracking no longer stops after one frame once Esc has been pressed. *Reported and first fixed by salahhim.*
+- The side columns of the Motion layout no longer open an empty strip next to their panel. *By salahhim.*
+- The Tracking panel no longer writes in the project while it draws. *By salahhim.*
+
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 
 One file for the three systems. Needs Blender 5.2 or later, and nothing else.
