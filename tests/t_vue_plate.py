@@ -91,9 +91,9 @@ def copie():
     film()
     mode("2D")
     s = S()
-    n = s.copy()
-    n.name = "Copie"
-    C.window.scene = n
+    A.comps(do="COPY")
+    n = S()
+    ok("une vraie copie", n != s and n.camera != s.camera, (n.name, s.name))
     mode("3D")
     C.window.scene = s
     mode("3D")

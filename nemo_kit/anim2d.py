@@ -317,6 +317,8 @@ def comme_lu(scene, vl):
 
 def zoom_cells(context, px):
     """Règle le zoom de la timeline : px pixels d'interface par image, 0 pour voir toute la compo"""
+    if bpy.app.background:                              # sans fenêtre, Blender tombe en cadrant une timeline
+        return
     t, s = T(), context.scene
     for ou in filter(None, [reperes.voisine(context, "DOPESHEET_EDITOR")]):
         a, r = ou["area"], ou["region"]

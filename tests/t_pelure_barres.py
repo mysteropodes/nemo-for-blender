@@ -17,7 +17,7 @@ def calcul():
     L = pelure.weights({f: "FULL" for f in range(20)}, 12, 11, 0, [.9] * 7 + [.3], A8)
     ok("au-delà de huit, la dernière barre compte", len(L) == 11 and [q[2] for q in L][-4:] == [.3] * 4, L)
     L = pelure.weights(KS, 13, 8, 8, [i / 10 for i in range(1, 9)], A8, "FRAME")
-    ok("en images, la barre compte la distance", (12, "IN", .1) in L and (6, "IN", .7) in L, L)
+    ok("en images, la barre compte la distance", L == [(6, "IN", .7), (18, "OUT", A8[4])], L)
     ok("lever une barre plus loin n'allume pas ceux d'entre les deux", pelure.raised(A8, 2, 4, .8) == ([.5, .25, 0, 0, .8, .1, .1, .1], 5), pelure.raised(A8, 2, 4, .8))
     ok("éteindre la dernière raccourcit", pelure.raised(A8, 3, 2, 0)[1] == 2 and pelure.raised([.5, 0, .2] + A8[3:], 3, 2, 0)[1] == 1)
     ok("éteindre une barre du milieu garde les suivantes", pelure.raised(A8, 3, 1, 0) == ([.5, 0, A8[2], *A8[3:]], 3))
