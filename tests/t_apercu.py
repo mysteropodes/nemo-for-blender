@@ -24,7 +24,7 @@ def milieu(): C["f1"] = AL.image(), time.perf_counter()
 def fin(): C["f2"] = AL.image(), time.perf_counter(); AL.arrete()
 def bilan():
     d = AL.dernier; dt = C["f2"][1] - C["f1"][1]; n = (C["f2"][0] - C["f1"][0]) % NB; import gpu; print("DIAG", P, "carte", gpu.platform.renderer_get(), "| lecture", d, "images en", round(dt, 2), "s :", n, "attendu", round(dt * 25, 1) % NB)
-    vite("à l'heure", abs((n - dt * 25 + NB / 2) % NB - NB / 2) < 3, (n, dt * 25)); vite("aucune image sautée", d["sautees"] <= 1); ok("la tête est restée sur l'image montrée", S().frame_current == d["f"] and not AL.en_lecture()); etat("fin")
+    vite("à l'heure", abs((n - dt * 25 + NB / 2) % NB - NB / 2) < 3, (n, dt * 25)); vite("aucune image sautée", d["sautees"] <= 1, d); ok("la tête est restée sur l'image montrée", S().frame_current == d["f"] and not AL.en_lecture()); etat("fin")
 att = [rien] * 4
 fini = lambda: len(AG.pretes(S())) == NB and all(x[2] >= AG.pleine(S()) for x in AG.RESERVE.images.values())
 lance([monte, *att, *att, *att, quand(LISSE, 3, 20), neuve, rien, rien, rien, recadre, rien, rien, quand(LISSE, 2, 20), rien, fraiche, note, quand(lambda: len(AG.pretes(S())) > 8, 1, 60 if not LOG else 400), shot("remplit"), quand(lambda: len(AG.pretes(S())) == NB, 1, 150 if not LOG else 500), lambda: etat(f"rempli en {time.perf_counter() - C['t0']:.1f} s"), chronos, quand(fini, 1, 200 if not LOG else 500), plein, shot("plein"),

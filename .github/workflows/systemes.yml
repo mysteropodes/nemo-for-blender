@@ -101,7 +101,7 @@ jobs:
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress | Out-Null }
       - if: runner.os == 'macOS'
         run: |
-          sw_vers; system_profiler SPDisplaysDataType || true
+          sw_vers; sysctl hw.model hw.ncpu machdep.cpu.brand_string; system_profiler SPDisplaysDataType || true
           if [ ! -d "$RUNNER_TEMP/blender/Blender.app" ]; then
             curl -fsSL --retry 6 --retry-delay 25 --retry-all-errors -o "$RUNNER_TEMP/b.dmg" "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-macos-arm64.dmg"
             mkdir -p "$RUNNER_TEMP/blender" "$RUNNER_TEMP/dmg"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$RUNNER_TEMP/b.dmg"

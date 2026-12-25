@@ -12,9 +12,13 @@ def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
 def logiciel():
     """Pas de carte graphique : le processeur dessine à sa place, dix à cent fois plus lentement. AK_LOGICIEL=1 : faire comme si, pour rejouer ici ce qui échoue là-bas"""
     import gpu; return bool(os.environ.get("AK_LOGICIEL")) or any(m in gpu.platform.renderer_get().lower() for m in ("llvmpipe", "softpipe", "lavapipe", "swiftshader", "basic render"))
+def mac_loue():
+    """Un Mac virtuel (GitHub) : trois cœurs et une carte graphique partagés. L'image y est juste, la vitesse n'y dit rien : elle se mesure sur un vrai Mac"""
+    import subprocess; return sys.platform == "darwin" and subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True, text=True).stdout.startswith("VirtualMac")
 def vite(n, c, i=""):
     """Une mesure de temps : sans carte graphique, un dépassement ne dit rien du kit. Il se compte à part, il ne disparaît pas"""
     if not c and logiciel(): print("A PART", n, "| trop lent ici, sans carte graphique :", i, flush=True)
+    elif not c and mac_loue(): print("A PART", n, "| trop lent sur ce Mac virtuel, à mesurer sur un vrai :", i, flush=True)
     else: ok(n, c, i)
 def simule(w, oskey=False, **m):
     """Une touche ou un geste. Les essais disent Cmd : ailleurs que sur Mac, c'est Ctrl"""
