@@ -181,6 +181,11 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 |---|---|
 | `track.py` | Motion tracking and stabilisation. |
 | `track_math.py` | Tracking: the maths. |
+| `roto_auto.py` | Cut Out Subject: click a subject, its masks become the matte of the video. |
+| `roto_moteur.py` | Sends the frames to a local model in another program and keeps the same subject from frame to frame. |
+| `roto_vision.js` | Run by `osascript`: the subject model that comes with macOS. |
+| `roto_sam2.py` | Run by the Python that the user chose: SAM 2. Never imported by Blender. |
+| `film.py` | Reads the frames of a video one by one, without touching the comp. Needs a window. |
 | `export.py` | MP4, ProRes 4444 and PNG. |
 | `web.py` | GIF and Lottie. |
 | `renders.py` | The render queue. |
