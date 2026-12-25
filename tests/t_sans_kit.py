@@ -21,6 +21,11 @@ def cache_oeil(): lay("RECT", "a", (1, 0, 0), s=.3); o = lay("RECT", "b", (0, 1,
 @essai
 def cache_matte(): b = lay("SOLID", "b", (0, 1, 0)); a = lay("ELLIPSE", "a", s=.4); cles(a, "location", (0, (-1, 0, 0)), (30, (1, 0, 0))); a.ak_entree, a.ak_sortie, a.ak_duree = 5, 40, True; tri(); T.pick(C, [b]); print("MATTE", A.track_matte(do="ABOVE"))
 @essai
+def masques_dessines():   # des masques animés, sur une forme et sur un dossier entier
+    from bl_ext.user_default.nemo_kit import fx_pile, masques, mattes, tl_data
+    o = lay("RECT", "o", (1, .8, 0), x=-.7, s=.35); a, b = lay("RECT", "m1", x=-.9, s=.25), lay("ELLIPSE", "m2", x=-.4, s=.25); mattes.give(C, o, a, op="ADD", dessin=True); mattes.give(C, o, b, op="DIFF", dessin=True); p = fx_pile.prop(masques.effect(b), "doux"); cles_id(b, p, (0, 0.0), (30, 60.0)); tl_data.ensure_opacity(a); cles_id(a, "ak_opacite", (0, 100.0), (30, 30.0)); cles(o, "location", (0, (-.7, 0, 0)), (30, (-.4, .2, 0)))
+    c = folders.new(C, [lay("RECT", "x", (0, .6, 1), x=.8, s=.15), lay("ELLIPSE", "y", (0, 1, .4), x=1.1, s=.2)]); k = precomp.ctl(c); m = lay("ELLIPSE", "m3", x=.9, s=.15); mattes.give(C, k, m, op="SUB", dessin=True); mattes.settle(sc)
+@essai
 def dossier(): a, b = lay("RECT", "a", (1, 0, 0), x=-1, s=.2), lay("ELLIPSE", "b", (0, 0, 1), x=1, s=.2); c = folders.new(C, [a, b]); k = precomp.ctl(c); T.ensure_opacity(k); k["ak_opacite"] = 40.0; cles(k, "rotation_euler", (0, (0, 0, 0)), (30, (0, 0, 1))); fx.add(C, k, "shadow")
 @essai
 def effets(): o = lay("RECT", "a", (1, .4, 0), s=.3); [fx.add(C, o, k) for k in ("blur", "shadow", "wave", "rough", "hue")]

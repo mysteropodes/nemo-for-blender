@@ -267,7 +267,7 @@ class Svg(Look, Shape, Shot):
 
     def layer(self, o, veil):
         P = self.plan(o)
-        a, style, masked = self.own(o) * veil * P["alpha"], self.blend(o), any(caches.target(q) for q in o.ak_mattes)
+        a, style, masked = self.own(o) * veil * P["alpha"], self.blend(o), any(caches.on(q) for q in o.ak_mattes)
         if a < .0005:
             return ""
         shut = a < .9995 or bool(style) or masked
@@ -295,7 +295,7 @@ class Svg(Look, Shape, Shot):
         mode = self.blend(c)
         if k:
             a = max(0.0, min(1.0, self.val(k, "ak_opacite", 100.0) / 100))
-        own, masked = veil * a < .9995 and bool(mode or sheet or self.apart(L)), bool(k) and any(caches.target(q) for q in k.ak_mattes)
+        own, masked = veil * a < .9995 and bool(mode or sheet or self.apart(L)), bool(k) and any(caches.on(q) for q in k.ak_mattes)
         shut = own or masked or bool(mode)
         self.iso += shut
         if sheet:                                       # une compo montrée par sa caméra : son image

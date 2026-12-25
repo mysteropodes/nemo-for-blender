@@ -1,18 +1,19 @@
 """Qui sert de cache à qui, prêt à montrer"""
-from . import comp_lien, dossier, mattes_image, precomp
+from . import caches, comp_lien, dossier, mattes_image, precomp
 from .units import T
 
 MODES = {"ALPHA": "Alpha", "LUMA": "Luminance"}
+JOINED = {"ADD": "ajouté", "SUB": "soustrait", "DIFF": "différence", "NONE": "aucun"}      # sinon, croisé avec celui du dessus
 
 
 def users(context, x):
     """[(calque, le cache qu'il prend)] de ceux qui se servent de x, calque ou dossier, dans l'ordre de la liste"""
-    return [(o, q) for o in T().layers(context) for q in o.ak_mattes if mattes_image.target(q) == x]
+    return [(o, q) for o in T().layers(context) for _i, q in caches.plain(o) if mattes_image.target(q) == x]
 
 
 def own(o):
     """[(calque ou dossier, réglage)] de ses caches"""
-    return [(mattes_image.target(q), q) for q in o.ak_mattes if mattes_image.target(q)]
+    return [(mattes_image.target(q), q) for _i, q in caches.plain(o) if mattes_image.target(q)]
 
 
 def title(o):
@@ -21,5 +22,5 @@ def title(o):
 
 
 def words(q, joined=False):
-    """(alpha ou luminance, le reste). joined : ce cache s'ajoute à celui du dessus, ou le croise"""
-    return MODES.get(q.mode, ""), " · ".join((["inversé"] if q.invert else []) + (["ajouté" if q.op == "ADD" else "croisé"] if joined else []))
+    """(alpha ou luminance, le reste). joined : dire comment ce cache se combine avec celui du dessus"""
+    return MODES.get(q.mode, ""), " · ".join((["inversé"] if q.invert else []) + ([JOINED.get(q.op, "croisé")] if joined else []))

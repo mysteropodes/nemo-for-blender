@@ -1,6 +1,7 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
 from . import tl_data
+from .caches import face, family, forms, owner
 from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
 
@@ -37,7 +38,7 @@ def blocks(o):
 def all_curves(objs):
     """Une courbe partagée par deux calques ne sort qu'une fois"""
     seen, out = set(), []
-    for o in objs:
+    for o in family(objs):                              # les clés de ses masques bougent avec lui
         for b in blocks(o):
             if getattr(b, "animation_data", None) is None or b.as_pointer() in seen:
                 continue
@@ -131,7 +132,7 @@ def is_key_picked(o, f, p=None, ci=None):
 def picked_keys_by_layer(context):
     """[(calque, courbe, clé)], toujours dans le même ordre : la copie, les étiquettes et les tangentes se répondent par leur place"""
     seen, out = set(), []
-    for o in T().layers(context):
+    for o in (x for o in T().layers(context) for x in (*forms(o), o)):      # la clé d'un masque est à lui, pas à son calque
         for fc in T().all_curves([o]):
             if fc.as_pointer() not in seen:
                 seen.add(fc.as_pointer())
@@ -330,7 +331,8 @@ def paste(context):
     fresh = []
     for c in clip:
         q = sc.objects.get(c["obj"])
-        for o in picked if alone else [q] if q else []:
+        L = picked if alone else [q] if q else []
+        for o in L if q is None or q == owner(q) else [face(o) for o in L if face(o)]:         # les clés d'un masque vont sur le masque choisi
             if c["path"] == OPACITY and OPACITY[2:-2] not in o:
                 if o.type not in tl_data.SOLID and "ak_ctl" not in o:
                     continue

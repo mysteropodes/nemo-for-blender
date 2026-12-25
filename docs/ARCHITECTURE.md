@@ -101,6 +101,11 @@ One line per module. Each file in `nemo_kit/` starts with a longer explanation, 
 | `folders.py` | Layer folders: a Blender collection. |
 | `precomp.py` | The folder as a precomp: transform, duration, effects. |
 | `mattes.py` | Track mattes, from layers or folders. |
+| `mattes_image.py` | What a matte is worth at each point, and how several combine: Add, Subtract, Intersect, Difference, None. |
+| `caches.py` | Reads the matte list of a layer. Drawn masks and mattes from other layers share it, as two groups multiplied together. |
+| `masques.py` | Masks drawn on a layer. Each one is a matte whose shape belongs to that layer: hidden, parented to it, copied and deleted with it. |
+| `masques_ui.py` | Masks: the list in Properties, their rows in the timeline, the outlines in the view. |
+| `export_rive_masques.py` | Masks and mattes as Rive clipping shapes, and what Rive cannot say. |
 | `blending.py` | The layer's material, its mode menu, and the three modes of older projects. |
 | `blur.py` | Per-layer motion blur. |
 | `switches.py` | Shy and auto-orient. |

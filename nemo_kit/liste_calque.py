@@ -1,6 +1,6 @@
 """La liste de la timeline : la ligne d'un calque et celle d'un dossier, avec leurs colonnes de droite.
 « L » est la liste en cours de dessin (skin.draw_list) : sa zone, ses colonnes, son crayon, ses mots et ses couleurs"""
-from . import columns, comp_lien, fx, index, mattes_image, multiparent, precomp, sound, tl_places, tl_rows, tl_survol, units
+from . import caches, columns, comp_lien, fx, index, mattes_image, multiparent, precomp, sound, tl_places, tl_rows, tl_survol, units
 from .fusion_modes import NAMES as MODES
 from .gfx import fit, icon, width
 from .style import ACCENT, ACCENT_HI, BG, DIM, KEY, PANEL, PANEL3, TEXT, rgb
@@ -58,8 +58,8 @@ def matte(L, o, y0, y1, cy, ty):
     c, u, p = L.c, L.u, L.p
     if "matte" not in c or not (precomp.is_ctl(o) or mattes_image.can(o)):
         return
-    x, n = c["matte"], len(o.ak_mattes)
-    q = o.ak_mattes[0] if n else None
+    x, P = c["matte"], caches.plain(o) if len(o.ak_mattes) else []
+    n, q = len(P), P[0][1] if P else None
     icon(p, "WHIP", x + u(8), cy, u(6), L.white if n else L.dim, u(1.1))
     p.rect(x + u(18), y0 + u(4), x + c["mw"] - u(38 if n == 1 else 6), y1 - u(4), rgb(BG, .55), u(4))
     z = mattes_image.target(q) if q else None

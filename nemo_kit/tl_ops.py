@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import dossier, folders, folders_ops, machine, marques, nommer, precomp, tl_data, tl_keys, traj
+from . import caches, dossier, folders, folders_ops, machine, marques, nommer, precomp, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -266,9 +266,9 @@ class AK_OT_reveal(_Keyed, bpy.types.Operator):
         if not L:
             return {"CANCELLED"}
         if k == "U":
-            want = {o: t.animated(o) for o in L}
+            want = {o: t.animated(o) for o in caches.family(L)}
             if all(set(t.shown(o)) == set(P) for o, P in want.items()):
-                want = dict.fromkeys(L, ())
+                want = dict.fromkeys(want, ())
             for o, P in want.items():
                 t.show(o, P)
                 o.ak_os_ouvert = any(tl_data.bone_of(p) for p in P)

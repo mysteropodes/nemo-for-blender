@@ -9,7 +9,7 @@ from .langue import other
 from .reperes import T
 from .script_calques import add, only, parent, put, read
 from .script_cles import auto, curves, ease, frames, interp, key_of, pts, set_ease, set_interp, value, write
-from .script_formes import content, draw_content, mask, pose
+from .script_formes import content, draw_content, mask, mask_mode, pose
 from .script_reperes import _known, f2t, fps, home, layer, note, order, paint, scene, space, spot, t2f
 
 
@@ -186,7 +186,9 @@ def _calque(o, op, *a):
     if op == "setcontent":
         return draw_content(o, a[1])
     if op == "mask":
-        return mask(o, a[1])
+        return mask(o, *a[1:])
+    if op == "maskset":
+        return mask_mode(o, *a[1:])
     return props(o, op, *a[1:])
 
 

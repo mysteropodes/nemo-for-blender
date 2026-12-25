@@ -1,6 +1,6 @@
 """La liste de la timeline : les lignes sous un calque (effet, groupe, cache, parents, os, propriété) selon ce qu'elle porte.
 « L » est la liste en cours de dessin, comme dans liste_calque.py"""
-from . import drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, fx, fx_clip, fx_groupes, graph, links, mattes_image, multiparent, tl_data, tl_places, units
+from . import caches, caches_lecture, drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, fx, fx_clip, fx_groupes, graph, links, masques_ui, mattes_image, multiparent, tl_data, tl_places, units
 from .gfx import fit, icon
 from .liste_calque import folder, glow, toggles
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL2, TEXT, rgb
@@ -33,7 +33,7 @@ def line(L, o, path, y0, y1, ci):
     if path.startswith(GR_ROW):
         k = path[len(GR_ROW):]
         icon(L.p, "SHUT" if k in tl_data.plis(o) else "OPEN", u(tl_places.WATCH - 24), cy, u(5), L.dim, u(1.2))
-        return L.say(u(tl_places.WATCH - 14), ty, "Transformation" if k == "TR" else "Effets", L.s, L.white)
+        return L.say(u(tl_places.WATCH - 14), ty, {"TR": "Transformation", "MK": "Masques"}.get(k, "Effets"), L.s, L.white)
     if path == TR_ROW:
         icon(L.p, "OPEN" if t.shown(o) else "SHUT", u(tl_places.WATCH - 12), cy, u(5), L.dim, u(1.2))
         return L.say(u(tl_places.WATCH), ty, "Géométrie", L.s, rgb(TEXT, .75))
@@ -73,17 +73,20 @@ def parents(L, o, cy, ty):
     L.say(u(tl_places.VALUE), ty, fit(q.name if q else "Aucun", L.s, L.c["name"] - u(tl_places.VALUE + 6)), L.s, L.dim)
 
 
-def matte(L, o, n, y0, y1, cy, ty):
-    """Un des caches d'un calque qui en a plusieurs"""
+def matte(L, o, i, y0, y1, cy, ty):
+    """Un des caches d'un calque qui en a plusieurs, ou un de ses masques"""
     p, u, c = L.p, L.u, L.c
-    if n >= len(o.ak_mattes):
+    if i >= len(o.ak_mattes):
         return
-    q = o.ak_mattes[n]
+    q = o.ak_mattes[i]
+    if q.dessin:
+        return masques_ui.row(L, o, i, y0, y1, cy, ty)
+    n = [k for k, _q in caches.plain(o)].index(i)
     z = mattes_image.target(q)
     icon(p, "MASK", u(tl_places.WATCH), cy, u(5), L.dim, u(1.1))
     L.say(u(tl_places.PROP), ty, f"Cache {n + 1}", L.s, rgb(TEXT, .75))
     if n:                                               # comment il se combine avec ceux du dessus
-        L.say(u(tl_places.PROP + 58), ty, "ajouté" if q.op == "ADD" else "croisé", L.s, rgb(ACCENT_HI))
+        L.say(u(tl_places.PROP + 58), ty, caches_lecture.JOINED.get(q.op, "croisé"), L.s, rgb(ACCENT_HI))
     x = c["cache"]
     icon(p, "WHIP", x + u(8), cy, u(6), L.white, u(1.1))
     wide = c.get("mw", u(104)) - u(38 if "mw" in c else 6)

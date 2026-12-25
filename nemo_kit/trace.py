@@ -3,6 +3,7 @@ Chaque clé retient le numéro d'une pose ; entre deux clés, la forme passe d'u
 import json
 import bpy
 from . import autokey
+from .caches import family
 from .pen_points import poses
 from .reperes import T
 
@@ -122,14 +123,14 @@ def _frame(scene, *_a):
 
 
 class AK_OT_trace(bpy.types.Operator):
-    "Afficher le tracé du calque dans la timeline, pour animer sa forme (M)"
+    "Afficher dans la timeline le tracé du calque et ceux de ses masques, pour les animer (M)"
     bl_idname = "nemo_kit.trace"
     bl_label = "Tracé"
     bl_options = {"REGISTER", "UNDO"}
 
     def execute(self, context):
         t = T()
-        L = [o for o in (t.picked_layers(context) or t.layers(context)) if o.type == "CURVE" and o.get("ak_calque")] if t else []
+        L = [o for o in family(t.picked_layers(context) or t.layers(context)) if o.type == "CURVE" and o.get("ak_calque")] if t else []
         if not L:
             return {"PASS_THROUGH"}
         on = all(PATH in t.shown(o) for o in L)

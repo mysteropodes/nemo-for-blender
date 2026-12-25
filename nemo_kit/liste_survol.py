@@ -1,6 +1,6 @@
 """Survol de la liste de la timeline : la ligne et l'icône sous la souris s'éclairent, le curseur dit ce qui se tire. Rien ne se dessine tant que la souris reste sur la même case"""
 import bpy
-from . import caches_lecture, col_bords, columns, drawings, ease_strip, expr_saisie, precomp, skin, source_text, tl_colonnes, tl_places, tl_survol, units
+from . import caches, caches_lecture, col_bords, columns, drawings, ease_strip, expr_saisie, masques_ui, precomp, skin, source_text, tl_colonnes, tl_places, tl_survol, units
 from .units import T, in_timeline
 
 rests = []                                              # f(contexte, calque ou dossier survolé, ou None), une fois la case allumée
@@ -24,7 +24,7 @@ def _right(c, u, mx, o):
     if k == "PARENT":
         return ("PARENT", c["parent"], c["parent"] + u(17)) if mx < c["parent"] + u(17) else ("PARENTS", c["parent"] + u(18), c["parent"] + c["pw"] - u(4))
     if k == "MATTE":
-        x, w, one = c["matte"], c["mw"], len(o.ak_mattes) == 1
+        x, w, one = c["matte"], c["mw"], len(caches.plain(o)) == 1
         return _box(mx, [("MATTE", x + u(8), u(8))] + ([("MODE", x + w - u(28), u(8)), ("INVERT", x + w - u(12), u(8))] if one else [])) or ("MATTES", x + u(18), x + w - u(38 if one else 6))
     if k == "MODE":
         return "BLEND", c["mode"], c["mode"] + c["modew"]
@@ -91,6 +91,9 @@ def under(context, region, mx, my):
     if p.startswith("\x00") and not p.startswith(skin.MT_ROW):
         return (o, p, ci), _box(mx, [("TWIRL", skin.bone_triangle_x(p, ci), u(8))]) if p == t.ROW_BONES or p.startswith(t.ROW_BONE) else None
     if p.startswith(skin.MT_ROW):
+        i = int(p[len(skin.MT_ROW):])
+        if i < len(o.ak_mattes) and o.ak_mattes[i].dessin:
+            return (o, p, ci), _box(mx, masques_ui.hover(c, u))
         return (o, p, ci), _box(mx, [("WHIP", c["cache"] + u(8), u(8)), ("CROSS", c.get("matte") and c["cross"], u(8))])
     return (o, p, ci), None if o.hide_select else _prop(c, u, mx, o, p, ci)
 

@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as l2d
-from bl_ext.user_default.nemo_kit import comp, footage, puppet, tools
+from bl_ext.user_default.nemo_kit import comp, footage, masques, puppet, tools
 PART, Q, COUR = int(os.environ.get("PART", 0)), [], [0]
 def pas(*F):
     if not PART or COUR[0] in (0, PART): Q.extend(F)
@@ -76,7 +76,7 @@ pas(outil("BRUSH"), rien, pinceau, trace(400, 300, 1400, 600), trace(400, 600, 1
     lambda: R.update(a=somme(tools.image_node(R["img"]).image)), trace(700, 500, 1200, 500), rien, lambda: ok("les pixels deviennent transparents", somme(tools.image_node(R["img"]).image)[..., 3].min() < .2, float(somme(tools.image_node(R["img"]).image)[..., 3].min())), shot("o_gomme_image"),
     outil("STAMP"), rien, lambda: ok("tampon pret", cur() == "STAMP", (cur(), R["r"])), geste(lambda: [lambda: ev(*ecr(800, 700)), lambda: clic(*ecr(800, 700), alt=True), rien]), lambda: R.update(a=somme(tools.image_node(R["img"]).image)), trace(1050, 350, 1200, 350), rien,
     lambda: ok("tampon : des pixels changent", (abs(somme(tools.image_node(R["img"]).image) - R["a"]).max(-1) > .05).sum() > 200, int((abs(somme(tools.image_node(R["img"]).image) - R["a"]).max(-1) > .05).sum())), shot("o_tampon"), lambda: touche("V"), rien, rien,
-    vide, image, rien, outil("ELLIPSE"), rien, trace(700, 350, 1200, 750), rien, lambda: ok("forme sur une image : masque", act().name.endswith("masque") and not R["img"].ak_visible, act().name), shot("o_masque"),
+    vide, image, rien, outil("ELLIPSE"), rien, trace(700, 350, 1200, 750), rien, lambda: ok("forme sur une image : masque, l'image reste choisie", act() == R["img"] and R["img"].ak_visible and masques.chosen(act())[1] is not None, act().name), shot("o_masque"),
     vide, image, rien, outil("ROTO"), rien, *[geste(lambda x=x, y=y: [lambda: ev(*ecr(x, y)), lambda: clic(*ecr(x, y)), rien]) for x, y in ((700, 350), (1200, 400), (1000, 800))], lambda: touche("V"), rien, rien,
-    lambda: ok("roto : trois points a la plume, V decoupe", act() and act().name.endswith("masque"), act() and act().name), shot("o_roto"))
+    lambda: ok("roto : trois points a la plume, V decoupe", act() == R["img"] and masques.chosen(act())[1] is not None, act() and act().name), shot("o_roto"))
 deroule(Q)

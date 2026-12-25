@@ -53,6 +53,8 @@ def _point(o, n, to):
     for q in (n.ak_tl_in, n.ak_tl_out, *n.ak_mattes):
         c = q.coll
         q.obj, q.coll = to.get(q.obj, q.obj), to.get(c, c)
+    if n.ak_masque_choisi in to:
+        n.ak_masque_choisi = to[n.ak_masque_choisi]
     for m in (*n.modifiers, *n.constraints):
         for p in m.bl_rna.properties:
             if p.type == "POINTER" and not p.is_readonly:

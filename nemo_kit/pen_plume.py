@@ -4,7 +4,7 @@ import math
 import bpy
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
-from . import fx, fx_pile, pen
+from . import fx, fx_pile, masques, pen
 from .caches import live, target
 from .comp import PX
 from .gfx import Pen, text, width
@@ -22,6 +22,9 @@ _handle = None
 def shape(context):
     """La forme dont on règle le bord : celle qui est choisie, ou le masque de l'image choisie"""
     o = pen.shape(context)
+    if o is not None:
+        q = masques.chosen(o)[1]                        # une forme qui a des masques : le masque choisi d'abord
+        o = q.obj if q else o
     if o is None and context.mode == "OBJECT" and context.object and context.object.select_get():
         o = next((x for x in (target(q) for q in live(context.object)) if isinstance(x, bpy.types.Object) and x.type == "CURVE" and not x.hide_select), None)
     return o if o and any(sp.type == "BEZIER" and sp.use_cyclic_u for sp in o.data.splines) else None

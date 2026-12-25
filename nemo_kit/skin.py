@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import caches, columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -200,7 +200,7 @@ def draw_list():
     p.flush()
     masks = {}                                          # calque ou dossier → un calque s'en sert de cache
     for o in t.layers(ctx):
-        for q in o.ak_mattes:
+        for _i, q in caches.plain(o):
             masks[mattes_image.target(q)] = o
     L = SimpleNamespace(ctx=ctx, t=t, sc=sc, u=u, w=w, p=p, c=cols(region), say=lambda *a, **k: words.append((a, k)), s=u(11), white=rgb(TEXT), dim=rgb(DIM), faint=rgb(FAINT),
                         act=act, clock=temps_lecture.clock(sc, sc.frame_current), hid=folders.marked(sc, "ak_hide"), dirs=folders.picked(ctx), masks=masks,

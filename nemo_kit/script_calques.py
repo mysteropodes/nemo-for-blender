@@ -28,7 +28,7 @@ def read(o, n):
         x = folder(o, s) if is_ctl(o) else o.active_material
         return x.ak_mode.replace("SILHOUETTE_ALPHA", "SILHOUETE_ALPHA") if x else "NORMAL"      # une faute de frappe d'After, que les scripts gardent
     if n == "matte":
-        m = next((q for q in getattr(o, "ak_mattes", ()) if q.obj), None)
+        m = next((q for q in getattr(o, "ak_mattes", ()) if q.obj and not q.dessin), None)
         return [m.obj.session_uid, m.mode, bool(m.invert)] if m else None
     if n == "zoom":
         return round(o.data.lens / o.data.sensor_width * s.render.resolution_x, 3)

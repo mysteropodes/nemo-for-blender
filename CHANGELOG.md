@@ -7,6 +7,7 @@
 - **Rive layers have options**: artboard, state machine, inputs and values, and they now play on Mac, Windows and Linux.
 - **Textured brushes**: five materials and eight patterns, or your own image, in the nib of a brush.
 - **Frame rate and loop** of a video or an image sequence, in one window.
+- **Several masks on one layer**: draw as many as you like with the pen, and give each one a mode (Add, Subtract, Intersect, Difference, None), a name, an eye, Invert, feather, opacity and expansion. The list is in Properties and in the timeline, and its order counts.
 - **3D groups**: put layers in one group that turns in X, Y and Z and moves in depth as a whole. A folder gets the 3D cube too, and a mask drawn on it cuts all of it at once. *By salahhim.*
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
 

@@ -297,6 +297,15 @@ def echo(net, geo, I):
 def mask(net, geo, I, letters=False):
     """Extension : le contour avance ou recule le long de sa normale. Inverser : un grand cadre autour, dont la forme devient le trou."""
     _main, _solid, curves, halos = split(net, geo, I["Matière"])
+    shape = grown(net, curves, I)
+    flip = net("FunctionNodeCompare", {0: I["Inverser"], 1: 50.0}, data_type="FLOAT", operation="GREATER_EQUAL").outputs[0]
+    big = net("GeometryNodeCurvePrimitiveQuadrilateral", {"Width": 60.0, "Height": 60.0}).outputs[0]
+    shape = net("GeometryNodeSwitch", {0: flip, 1: shape, 2: join(net, shape, big)}, input_type="GEOMETRY").outputs[0]
+    return join(net, refill(net, shape, I["Matière"], letters), halos)
+
+
+def grown(net, curves, I):
+    """Ces tracés, avancés ou reculés du réglage Extension"""
     res = net("GeometryNodeResampleCurve", {0: curves})
     res.inputs["Mode"].default_value = "Length"
     res.inputs["Length"].default_value = .03
@@ -307,11 +316,7 @@ def mask(net, geo, I, letters=False):
     d = net.math("MULTIPLY", px(net, I["Extension"]), net.math("SIGN", area))
     moved = net("GeometryNodeSetPosition", {0: res.outputs[0], "Offset": net.xyz(net.math("MULTIPLY", t[1], d), net.math("MULTIPLY", t[0], net.math("MULTIPLY", d, -1.0)))}).outputs[0]
     some = net("FunctionNodeCompare", {0: net.math("ABSOLUTE", I["Extension"]), 1: .01}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
-    shape = net("GeometryNodeSwitch", {0: some, 1: curves, 2: moved}, input_type="GEOMETRY").outputs[0]
-    flip = net("FunctionNodeCompare", {0: I["Inverser"], 1: 50.0}, data_type="FLOAT", operation="GREATER_EQUAL").outputs[0]
-    big = net("GeometryNodeCurvePrimitiveQuadrilateral", {"Width": 60.0, "Height": 60.0}).outputs[0]
-    shape = net("GeometryNodeSwitch", {0: flip, 1: shape, 2: join(net, shape, big)}, input_type="GEOMETRY").outputs[0]
-    return join(net, refill(net, shape, I["Matière"], letters), halos)
+    return net("GeometryNodeSwitch", {0: some, 1: curves, 2: moved}, input_type="GEOMETRY").outputs[0]
 
 
 def soft(net, solid, blur, mode, letters=False):
