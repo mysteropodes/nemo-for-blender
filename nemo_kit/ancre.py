@@ -35,6 +35,8 @@ def last(o):
 
 def zero(o):
     """Ce que les expressions comptent comme zéro : le coin haut gauche pour une image, un solide ou un dossier, l'origine du dessin pour un texte ou une forme, comme dans After"""
+    if "ak_anc_zero" in o:                              # la compo posée a pris la place d'un texte ou d'une forme : ses expressions comptent comme avant
+        return list(o["ak_anc_zero"])
     return [0.0, 0.0, 0.0] if o.type == "MESH" else list(o[HOME])
 
 

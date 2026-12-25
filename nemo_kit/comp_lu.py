@@ -36,6 +36,14 @@ def uses(scene):
     return out
 
 
+def within(scene, name, title):
+    """comp("…").layer("…") lu depuis la compo où elle est posée : le calque qui le montre ici. Pour les compos faites d'un seul calque (precomp_choix.py)"""
+    for k in uses(scene):
+        if comp_of(k).name == name and k.get("ak_cp_boite"):
+            return next((x for x in dossier.folder_any(k).all_objects if x.get(OF) and x[OF].name == title), None)
+    return None
+
+
 def parts(scene):
     """Compos utilisées par celle-ci, à tous les étages"""
     out, todo = [], [scene]

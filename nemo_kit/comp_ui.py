@@ -1,7 +1,7 @@
 """Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse. Le reste est dans comp_layer.py ; la tirer du panneau Projet, dans projet_ligne.py."""
 import bpy
-from bpy.props import EnumProperty, StringProperty
-from . import comp_layer as cl, comp_lien, comp_lu, dossier, dossiers_lus, filmed, folders, reperes
+from bpy.props import BoolProperty, EnumProperty, StringProperty
+from . import comp_layer as cl, comp_lien, comp_lu, dossier, dossiers_lus, filmed, folders, precomp_choix, reperes
 from .reperes import T, in_comp
 
 UNDO = {"REGISTER", "UNDO"}
@@ -39,6 +39,10 @@ class AK_OT_comp(bpy.types.Operator):
         ("MAKE", "Convertir en compo", "Le dossier devient une compo à part, qui peut resservir ailleurs"),
         ("PLAIN", "Convertir en dossier", "Ce calque devient un dossier ordinaire, sans lien. La compo d'origine reste dans le projet")])
     name: StringProperty(name="Nom", options={"SKIP_SAVE"})
+    attributes: EnumProperty(name="Attributs", items=precomp_choix.CHOICES, options={"SKIP_SAVE"})
+    fit: BoolProperty(name="Régler la durée sur celle des calques choisis", description="La compo commence au premier calque et dure ce qu'ils durent. L'image ne change pas", options={"SKIP_SAVE"})
+    enter: BoolProperty(name="Ouvrir la nouvelle compo", description="Dans son onglet, tout de suite", options={"SKIP_SAVE"})
+    bad: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
 
     @classmethod
     def description(cls, context, p):
@@ -54,13 +58,13 @@ class AK_OT_comp(bpy.types.Operator):
             while f"Compo {n}" in bpy.data.scenes:
                 n += 1
             self.name = f"Compo {n}"
-            return context.window_manager.invoke_props_dialog(self, width=280, title="Précomposer")
+            self.bad = precomp_choix.why(dossier.items([o for o in T().layers(context) if o.select_get()], context.scene))
+            return context.window_manager.invoke_props_dialog(self, width=360, title="Précomposer")
         return self.execute(context)
 
     def draw(self, context):
         if self.do == "NEW":
-            self.layout.activate_init = True
-            self.layout.prop(self, "name", text="Nom")
+            precomp_choix.draw(self, self.layout)
 
     def execute(self, context):
         t, scene, k = T(), context.scene, use(context)
@@ -87,15 +91,18 @@ class AK_OT_comp(bpy.types.Operator):
                 if not L:
                     self.report({"INFO"}, "Choisir d'abord des calques")
                     return {"CANCELLED"}
-                c = folders.new(context, L, self.name)
+                c = precomp_choix.run(self, context, L)
+                if c is None:
+                    return {"CANCELLED"}
             elif c is None or k is not None:
                 self.report({"INFO"}, "Choisir d'abord un dossier")
                 return {"CANCELLED"}
-            s, out = cl.convert(context, c, self.name)
+            else:
+                precomp_choix.convert(self, context, c)
             c.ak_ouvert = False
             folders.focus(context, c)
-            if out:
-                self.report({"WARNING"}, f"« {s.name} » créée. Liens coupés, car ils menaient à des calques restés dehors : {out}")
+            if self.enter:
+                cl.open_up(context, dossier.ctl(c))
         elif k is None:
             self.report({"INFO"}, "Choisir d'abord une compo posée")
             return {"CANCELLED"}

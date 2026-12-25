@@ -11,6 +11,7 @@ def image_node(o):
 
 
 TAG = "AK_fx"
+BOX = "ak_cp_boite"                                     # sur le contrôle d'une compo faite d'un seul calque : centre et taille de son dessin, avec puis sans ses effets (precomp_choix.py)
 
 
 def attr(net, name, color=False):
@@ -52,9 +53,12 @@ def chained(node, i):
 
 
 def place(net, home, size, flat=False):
-    """Où l'on est dans le calque, de -0,5 à 0,5 ; sur un dossier : dans toute la compo"""
+    """Où l'on est dans le calque, de -0,5 à 0,5 ; sur un dossier : dans toute la compo ; sur une compo faite d'un seul calque : dans le dessin de ce calque"""
     if home is None:
         return net.vec("SUBTRACT", net("ShaderNodeTexCoord").outputs["Generated"], (.5, .5, 0))
+    if home.get(BOX):
+        x, y, w, h = home[BOX][:4]
+        return net.vec("DIVIDE", net.vec("SUBTRACT", net("ShaderNodeTexCoord", object=home).outputs["Object"], (x, y, 0)), (w, h, 1.0))
     return net.vec("DIVIDE", net("ShaderNodeTexCoord", object=home).outputs["Object"], (*size, 1.0))
 
 

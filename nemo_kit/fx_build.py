@@ -2,7 +2,7 @@
 import bpy
 from . import boite, boite_pose, fx_bend, fx_dedans, fx_lentille, fx_plus, plume_masque      # noqa: F401 : fx_lentille range ses calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
-from .fx_noeuds import drive, image_node
+from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop
 from .fx_reste import leftover, repeat
 from .fx_table import F, FX, GEO
@@ -216,12 +216,12 @@ class Pile:
         if kind in BEND and o.type not in {"MESH", "GREASEPENCIL"}:
             how, name = (by_letter, name + " (lettres)") if letters else (outline_bare, name + " (contour)")
         if kind in BEND and h:
-            size = size_units(self.scene)
+            x, y, *size = h[BOX][4:] if h.get(BOX) else (0, 0, *size_units(self.scene))
 
             def inside(net, geo, I, f=body, w=from_home(how)):
-                w.home, w.frame = I["Dossier"], size
+                w.home, w.frame = I["Dossier"], (*size, x, y)
                 return f(net, geo, I, w)
-            body, name = inside, name + " (dossier)" + (" {:g}×{:g}".format(*size) if kind == "pin" else "")
+            body, name = inside, name + " (dossier)" + (" {:g}×{:g}".format(*size) if kind == "pin" or h.get(BOX) else "") + (" {:g} {:g}".format(x, y) if h.get(BOX) else "")
         elif how is not deform:
             body = lambda net, geo, I, f=body, w=how: f(net, geo, I, w)
         elif kind == "boole":

@@ -12,8 +12,8 @@ def deform(*a):
 def box(net, geo, how):
     """→ centre x, centre y, demi-largeur, demi-hauteur de ce qui se déforme"""
     if getattr(how, "frame", None):
-        w, h = how.frame
-        return (N(net, 0.0), N(net, 0.0), N(net, w / 2), N(net, h / 2))
+        w, h, x, y = how.frame
+        return (N(net, x), N(net, y), N(net, w / 2), N(net, h / 2))
     b = net("GeometryNodeBoundBox", {0: net("GeometryNodeRealizeInstances", {0: geo}).outputs[0]}).outputs
     (x0, y0), (x1, y1) = xy(net, b["Min"]), xy(net, b["Max"])
     return (x0 + x1) * .5, (y0 + y1) * .5, ((x1 - x0) * .5).least(1e-4), ((y1 - y0) * .5).least(1e-4)

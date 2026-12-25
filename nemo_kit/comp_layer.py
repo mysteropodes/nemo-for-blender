@@ -309,8 +309,8 @@ def free(scene, k):
     return c
 
 
-def convert(context, c, name=""):
-    """Le dossier devient une compo à part, de même taille et de même durée, posée à sa place → (compo, nombre de liens coupés)"""
+def convert(context, c, name="", prepare=None):
+    """Le dossier devient une compo à part, de même taille et de même durée, posée à sa place → (compo, nombre de liens coupés). prepare(compo, contrôle) la règle autrement : voir precomp_choix.py"""
     from . import comp, comp_copie, fusion_ordre, fx_pile, fx_table
     scene, k = context.scene, precomp.make(context.scene, c)
     home, r = host(scene, c), scene.render
@@ -318,6 +318,7 @@ def convert(context, c, name=""):
     s = bpy.data.scenes.new(name or c.name)
     s.view_settings.view_transform = home.view_settings.view_transform
     comp.like(s, home)
+    base = prepare and prepare(s, k) or Matrix()
     out = _strays(scene, c)
     if temps_lecture.KEY not in k:
         T().give_span(k, scene) if not k.ak_duree else None
@@ -329,7 +330,6 @@ def convert(context, c, name=""):
     if not fusion_ordre.fades(k) and not any(q[1] in fx_table.GROUPED for q in fx_pile.stack(k)):        # sinon, l'image changerait : à cocher soi-même
         k[dossier_effets.BLOC] = 1
     ensure_frame(scene, k)
-    base = Matrix()
     k[FRAME].matrix_parent_inverse = base
     _busy[0] = True
     try:

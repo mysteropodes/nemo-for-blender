@@ -1,6 +1,6 @@
 # Every file
 
-The 558 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 560 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -277,6 +277,8 @@ The comp, its layers, the effects, the render.
 | `poses.py` | Contrôleur de poses : des clés deviennent des positions d'une manette (centre, droite, gauche, haut, bas) ou d'un curseur (autant de poses qu'on veut) |
 | `poses_faites.py` | Des clés aux positions d'une manette : la fabriquer, la brancher, la défaire |
 | `precomp.py` | Le dossier est une précomp : il a sa position, son échelle, sa rotation, son opacité, sa durée et ses effets |
+| `precomp_attributs.py` | Précomposer en laissant les attributs dehors : tout ce qui est réglé ou animé sur un calque passe sur le contrôle de la compo posée à sa place |
+| `precomp_choix.py` | Précomposer : ce qu'on emporte et ce qu'on laisse |
 | `precomp_opacite.py` | Le dossier est une précomp : l'opacité et les effets que son contenu en reçoit, et l'ombre posée dessous |
 | `presets.py` | Préréglages d'animation : les effets, les clés et les expressions d'un calque, gardés dans un fichier et reposés sur un autre |
 | `presets_film.py` | La vignette animée d'un préréglage : douze petites images rendues d'une compo, réunies dans une planche de quatre sur trois |

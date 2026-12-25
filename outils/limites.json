@@ -338,7 +338,9 @@
    "jeu",
    "jeu_dessin",
    "jeu_os",
-   "jeu_vignettes"
+   "jeu_vignettes",
+   "precomp_attributs",
+   "precomp_choix"
   ],
   "interface": [
    "actions",
