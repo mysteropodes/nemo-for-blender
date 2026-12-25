@@ -494,3 +494,5 @@ p t_boite arrivees
 p t_boite reste
 f boite_ecran
 p t_sans_kit boite
+f console
+l t_console_tri
