@@ -56,6 +56,10 @@ One file for the three systems. Needs Blender 5.2 or later, and nothing else.
 - With two Blender windows open, closing a comp in one could lose your own automatic keyframe settings in the other.
 - Blender could close by itself when a render started right after opening a project that uses blending modes.
 
+**Known limits**
+- `.riv` layers: some colors come out slightly different from the file, and a simple animation played on its own ignores the settings of its ViewModel. Both will be fixed in the next version.
+- Blender itself sometimes keeps the value of the previous frame when you edit an expression and then change frame, mostly on Windows. Moving to another frame puts it right. It happens in Blender without Nemo Kit too.
+
 ## [0.8.1] - 2026-12-24, for Mac, Windows and Linux
 
 One file for the three systems. Needs Blender 5.2 or later, and nothing else.
