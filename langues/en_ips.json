@@ -1,0 +1,5 @@
+{
+"Cadence mesurée sur la dernière seconde, et images sautées depuis le début de la lecture": "Frame rate measured over the last second, and frames dropped since playback started",
+"Images par seconde pendant la lecture": "Frame Rate During Playback",
+"En haut à gauche de la compo : la cadence réelle, en vert si elle tient, en rouge sinon": "At the top left of the comp: the real frame rate, green when it holds, red when it does not"
+}
