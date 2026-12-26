@@ -12,9 +12,23 @@ def region_volets(context):
     return r if context.area and r and r.type == "UI" and panes.side_of(context.area) else None
 
 
-def visibles(g, context):
-    """Les onglets que Blender montre dans ce groupe : ceux dont un volet au moins s'affiche en ce moment"""
-    out = []
+def montres(r):
+    """Les onglets que Blender montre dans cette région, dans son ordre à lui, ou [] s'il ne le dit pas. Il ne les donne que dans son refus d'un nom inconnu"""
+    try:
+        r.active_panel_category = "§"
+    except TypeError as e:
+        return str(e).partition(" not found in ('")[2].rpartition("')")[0].split("', '")
+    except AttributeError:
+        pass                                            # région pas encore dessinée
+    return []
+
+
+def visibles(g, r, context):
+    """Les onglets de ce groupe qu'on voit, de haut en bas. Sans réponse de Blender : ceux dont un volet au moins s'affiche en ce moment"""
+    noms, out = {t[0] for t in docking._now["G"].get(g, ())}, []
+    L = [n for n in montres(r) if n in noms]
+    if L:
+        return L
     for t in docking._now["G"].get(g, ()):
         for k in t[1]:
             c = docking._class.get(k)
@@ -29,7 +43,7 @@ def visibles(g, context):
 
 def onglets(g, r, context):
     """[(nom, y bas, y haut)] des onglets, du haut vers le bas, en pixels de la région"""
-    L, u = visibles(g, context), context.preferences.system.ui_scale
+    L, u = visibles(g, r, context), context.preferences.system.ui_scale
     if len(L) < 2:                                      # un seul onglet : Blender ne le dessine pas
         return []
     blf.size(0, context.preferences.ui_styles[0].widget.points * u)

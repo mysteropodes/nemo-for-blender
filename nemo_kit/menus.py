@@ -377,6 +377,10 @@ class AK_OT_open_space(bpy.types.Operator):
         if units.at_space(w) and context.scene.ak_2d:
             bpy.ops.nemo_kit.mode2d(on=False)
         floating.keep_scene()
+        if w == context.workspace and not units.at_space(w) and units.in_comp(context.scene):      # déjà là, mais devant une compo : on revient à la scène 3D
+            s = next((s for s in bpy.data.scenes if not units.in_comp(s) and not units.backstage(s)), None)
+            if s:
+                context.window.scene = s
         context.window.workspace = w
         return {"FINISHED"}
 

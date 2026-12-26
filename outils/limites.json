@@ -382,6 +382,7 @@
    "copies",
    "depart",
    "dispo_colonnes",
+   "dock_bord",
    "dock_dessin",
    "dock_geste",
    "dock_menus",

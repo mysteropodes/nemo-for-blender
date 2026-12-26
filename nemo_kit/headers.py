@@ -103,6 +103,8 @@ def topbar(self, context):
     if context.region.alignment == "RIGHT":
         l.operator_context = "INVOKE_DEFAULT"
         dock_menus.barre(l, context)
+        if not reperes.at_space(context.workspace):     # une compo ouverte dans un espace de Blender : sa liste des scènes reste là, pour en revenir
+            l.template_ID(context.window, "scene", new="scene.new")
         l.operator("nemo_kit.find", text="Rechercher une commande", icon="VIEWZOOM")
         return
     r = l.row(align=True)

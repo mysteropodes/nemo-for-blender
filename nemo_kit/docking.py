@@ -149,8 +149,8 @@ def apply():
         for i, k in enumerate(order):
             c, q = _class[k], find(_now, k)
             opt = set(_born[k].get("bl_options") or ()) - {"DEFAULT_CLOSED"}
-            if q and (len(q[1][1]) > 1 or len(_now["G"][q[0]]) == 1):
-                opt.discard("HIDE_HEADER")              # plusieurs volets dans l'onglet, ou un seul onglet, que Blender ne montre alors pas : il faut un titre pour les prendre
+            if q and (len(q[1][1]) > 1 or len(_now["G"][q[0]]) == 1 or q[1] != _now["G"][q[0]][0]):
+                opt.discard("HIDE_HEADER")              # plusieurs volets dans l'onglet, ou un seul onglet, que Blender ne montre alors pas : il faut un titre pour les prendre. Et Blender met les volets sans titre avant tous les autres : ailleurs qu'en tête, l'onglet remonterait
             c.bl_idname, c.bl_category, c.bl_order, c.bl_options = f"{k}_{mark}", q[1][0] if q else _born[k]["bl_category"], i, opt | ({"DEFAULT_CLOSED"} if k in shut else set())
     for k in order:
         bpy.utils.register_class(_class[k])
@@ -532,6 +532,10 @@ def _start():
 
 def register():
     _collect()
+    for c in _class.values():                           # Blender montre les onglets dans l'ordre où les volets sont inscrits : celui de la disposition, pas celui des fichiers du kit
+        bpy.utils.unregister_class(c)
+    for c in _class.values():
+        bpy.utils.register_class(c)
     _now.clear()
     _now.update(tidy({}))
     _where.clear()

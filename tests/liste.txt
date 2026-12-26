@@ -47,6 +47,9 @@ f dessins_lies_ecran
 f calque_couleur_ecran
 f planche_ecran
 f tremble_ecran
+f onglets_ecran
+f bords_ecran
+f scene_compo_ecran
 f rythme_ecran
 f contour_ecran
 f bouches_ecran
