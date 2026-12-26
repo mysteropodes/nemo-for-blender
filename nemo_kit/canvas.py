@@ -11,7 +11,7 @@ from bpy.props import EnumProperty, FloatProperty
 from mathutils import Matrix
 from . import units
 from .units import T, in_comp
-from .vue_prise import cadre
+from .vue_prise import cadre, libre
 from .vue_tournee import HIDDEN, READY, settle, turned
 
 STEP = math.radians(15)
@@ -231,15 +231,16 @@ class AK_OT_canvas_turn(bpy.types.Operator):
         return {"CANCELLED"} if stop else {"FINISHED"}
 
 
-def _note(g, t):
+def _note(a, t):
     from .gfx import Pen, text, width
     from .rulers import rgb
     u, p = T().px if T() else (lambda v: v), Pen()
     w = width(t, u(11)) + u(16)
-    x = (g.width - w) / 2
-    p.rect(x, u(10), x + w, u(30), rgb("26262C"), u(5))
+    x0, y, x1, _y1 = libre(a)
+    x = (x0 + x1 - w) / 2
+    p.rect(x, y + u(10), x + w, y + u(30), rgb("26262C"), u(5))
     p.flush()
-    text(x + u(8), u(16), t, u(11), rgb("D8D8DC"))
+    text(x + u(8), y + u(16), t, u(11), rgb("D8D8DC"))
 
 
 def _draw():
@@ -248,7 +249,7 @@ def _draw():
     if c.region_data is None or not in_comp(c.scene):
         return
     if HIDDEN in c.screen and turned(c.region_data):
-        _note(c.region, "Vue tournée : calques d'effets masqués. Le rendu ne change pas")
+        _note(c.area, "Vue tournée : calques d'effets masqués. Le rendu ne change pas")
     if not _hold:
         return
     from .gfx import Pen, text, width

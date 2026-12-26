@@ -9,6 +9,7 @@ from mathutils import Euler, Matrix, Vector
 from . import espace
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
+from .vue_prise import libre
 
 NAMES = {"plan": "Plan de dessin", "pose": "Poser le plan", "forms": "Volumes guides", "orbit": "Tourner autour"}
 _all = ("plan", "pose", "forms", "orbit")
@@ -173,9 +174,11 @@ class AK_GGT_plan(bpy.types.GizmoGroup):
 
     def corner(self, context, m):
         """Où poser les poignées : un coin de la grille qui se voit, pour laisser la main libre au milieu. Le même tant qu'il reste dans la vue"""
+        x0, y0, x1, y1 = libre(context.area)
+
         def seen(p):
             q = location_3d_to_region_2d(context.region, context.region_data, m @ Vector((*p, 0)))
-            return q and EDGE < q.x < context.region.width - EDGE and EDGE < q.y < context.region.height - EDGE
+            return q and x0 + EDGE < q.x < x1 - EDGE and y0 + EDGE < q.y < y1 - EDGE
         if not any(g.is_modal for g in self.gizmos) and not seen(self.at):
             self.at = next((p for p in SPOTS if seen(p)), self.at)
         return m @ Vector((*self.at, 0))

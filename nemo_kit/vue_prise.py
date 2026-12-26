@@ -47,20 +47,20 @@ def stick(r, r3, p, x, y):
 def libre(a):
     """Ce qu'on voit vraiment de la vue, en pixels de sa région : (x0, y0, x1, y1). Avec le chevauchement des volets (Préférences › Système), qui est allumé d'origine, les barres passent par-dessus l'image"""
     r = next(r for r in a.regions if r.type == "WINDOW")
-    x0, y0, x1, y1 = r.x, r.y, r.x + r.width, r.y + r.height
+    x0, y0, x1, y1 = 0, 0, r.width, r.height
     for q in a.regions:
-        if q.type not in {"HEADER", "TOOL_HEADER", "TOOLS", "UI"} or q.width < 2 or q.height < 2:
+        if q.type == "WINDOW" or q.width <= 1 or q.height <= 1:
             continue
-        k = q.alignment
-        if k == "TOP":
-            y1 = min(y1, q.y)
-        elif k == "BOTTOM":
-            y0 = max(y0, q.y + q.height)
-        elif k == "LEFT":
-            x0 = max(x0, q.x + q.width)
-        elif k == "RIGHT":
-            x1 = min(x1, q.x)
-    return (x0 - r.x, y0 - r.y, x1 - r.x, y1 - r.y) if x1 - x0 > 40 and y1 - y0 > 40 else (0, 0, r.width, r.height)
+        x, y, k = q.x - r.x, q.y - r.y, q.alignment
+        if k == "LEFT" and q.height > 60 and x < r.width / 2:
+            x0 = max(x0, x + q.width)
+        elif k == "RIGHT" and x > r.width / 2:
+            x1 = min(x1, x)
+        elif k == "TOP" and y > r.height / 2:
+            y1 = min(y1, y)
+        elif k == "BOTTOM" and y < r.height / 2:
+            y0 = max(y0, y + q.height)
+    return (x0, y0, x1, y1) if x1 - x0 > 40 and y1 - y0 > 40 else (0, 0, r.width, r.height)
 
 
 def milieu(a, r, r3):

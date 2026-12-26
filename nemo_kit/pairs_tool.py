@@ -46,7 +46,7 @@ class AK_OT_pairs(bpy.types.Operator):
         if (k, e) not in self.all:
             self.report({"INFO"}, "Il faut au moins une image entre les deux dessins")
             return {"CANCELLED"}
-        self.board, self.bow = Board(self.region, T().px, np.array(self.o.matrix_world)), Bow(self)
+        self.board, self.bow = Board(self.area, self.region, T().px, np.array(self.o.matrix_world)), Bow(self)
         self.mouse, self.down, self.spots, self.note = (0, 0), None, {}, ""
         self.play, self.head, self.way, self.rest, self.clock, self.asked = True, 0.0, 1, WAIT, time.perf_counter(), False
         self.show(k, e)
@@ -353,11 +353,11 @@ class AK_OT_pairs(bpy.types.Operator):
 
     def hint(self, u):
         """Ce qu'il faut faire maintenant, et l'état des paires"""
-        S, w, h = self.span.sheets, self.region.width, self.region.height
+        S, (x0, _y0, x1, h) = self.span.sheets, self.board.bords
         n = sum(len([i for i in s.pairs if i in s.shown[0]]) for s in S.values())
         d, a = len(self.doubts), len(self.single)
         state = f"Paires : {n}   À vérifier : {d}   Sans pendant : {a}"
-        text(w - u(14), h - u(28), state, u(11.5), rgb(ACCENT_HI), right=True)
+        text(x1 - u(14), h - u(28), state, u(11.5), rgb(ACCENT_HI), right=True)
         if self.note:
             say = self.note
         elif any(self.sel):
@@ -365,9 +365,9 @@ class AK_OT_pairs(bpy.types.Operator):
         else:
             say = "Tirer d'un trait du départ à celui qu'il doit devenir. Encadrer pour en prendre plusieurs"
         size = u(12.5)
-        while width(say, size) > w - width(state, u(11.5)) - u(50) and size > u(8):
+        while width(say, size) > x1 - x0 - width(state, u(11.5)) - u(50) and size > u(8):
             size -= 1
-        text(u(14), h - u(28), say, size, rgb(TEXT))
+        text(x0 + u(14), h - u(28), say, size, rgb(TEXT))
 
 
 def register():

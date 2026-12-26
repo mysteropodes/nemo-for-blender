@@ -7,7 +7,9 @@ from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choos
 from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lieux import obj, shape, words
+from .comp import frame
 from .reperes import T
+from .vue_prise import libre
 
 
 # ================================================================ Timeline
@@ -269,9 +271,16 @@ def look_at_all():
     return False
 
 
+def off_center():
+    """À combien de points le milieu de la compo est du milieu de ce qu'on voit"""
+    a, r, r3 = viewer.window(bpy.context)
+    f, (x0, y0, x1, y1) = frame(bpy.context, r, r3), libre(a)
+    return max(abs(f[0] + f[2] - x0 - x1), abs(f[1] + f[3] - y0 - y1)) / 2 if f else 1e6
+
+
 def away_from_center():
     a, _r, r3 = viewer.window(bpy.context)
-    if max(map(abs, r3.view_camera_offset)) < .02 and zoom() < 150:
+    if off_center() < 6 and zoom() < 150:
         r3.view_camera_offset = .12, -.08
         viewer.set_percent(bpy.context, 170)
         r3.view_camera_offset = .12, -.08
@@ -288,7 +297,7 @@ seeing = Course("vue", "Zoomer et cadrer", sun_and_word, [
     Step("Recule", "La touche ‹,› dézoome.", lambda: at.canvas(), zoom, fewer),
     Step("Prends la main", "Appuie sur ‹H›, puis tire la vue.", lambda: at.canvas(), shift, None, look_at_all),
     Step("Au chiffre près", "Le pourcentage est ici. Ouvre le menu et choisis 50 %.", lambda: at.footer("zoom"), zoom, lambda was, now: now != was and abs(now - 50) < 1),
-    Step("Tout voir", "Le même menu a Adapter à la fenêtre.", lambda: at.footer("zoom"), lambda: (zoom(), shift()), lambda was, now: now != was and max(map(abs, now[1])) < .01, away_from_center),
+    Step("Tout voir", "Le même menu a Adapter à la fenêtre.", lambda: at.footer("zoom"), lambda: (zoom(), shift()), lambda was, now: now != was and off_center() < 6, away_from_center),
 ], end="La vue change, jamais le rendu.", tip="Zoom, main et cadrage")
 
 

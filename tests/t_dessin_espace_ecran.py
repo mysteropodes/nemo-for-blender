@@ -5,7 +5,7 @@ from flottante import vr, zone, survole, bouton, sur, geste, outil, note, dit, M
 import math, numpy as np
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_ui as eu, flybar as fb
+from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_ui as eu, flybar as fb, vue_prise
 E = lambda: S().ak_espace
 o = lambda: W().view_layer.objects.active
 r3 = lambda: A("VIEW_3D").spaces.active.region_3d
@@ -13,8 +13,13 @@ dr = lambda: bucket.shown(o().data.layers.active, S().frame_current)
 n = lambda: len(dr().strokes) if dr() else 0
 def P(i=-1): d = dr(); return np.array([tuple(p.position) for p in d.strokes[len(d.strokes) + i if i < 0 else i].points])
 def ici(v): q = location_3d_to_region_2d(vr(), r3(), Vector(v)); return vr().x + q.x, vr().y + q.y
-def coin(): return next(p for p in eu.SPOTS if all(eu.EDGE < v < m - eu.EDGE for v, m in zip(location_3d_to_region_2d(vr(), r3(), Vector((*p, 0))), (vr().width, vr().height))))
-def mil(dx=0, dy=0): return vr().x + vr().width / 2 + dx, vr().y + vr().height / 2 + dy
+vrai_coin = eu.AK_GGT_plan.corner
+def note_coin(self, c, m): q = vrai_coin(self, c, m); R["coin"] = self.at; return q
+eu.AK_GGT_plan.corner = note_coin
+def coin():
+    """Là où sont les poignées : un coin de la grille, que rien ne couvre"""
+    x0, y0, x1, y1 = vue_prise.libre(A("VIEW_3D")); q = location_3d_to_region_2d(vr(), r3(), Vector((*R["coin"], 0))); ok("aucune barre ne couvre les poignées du plan", x0 + 40 < q.x < x1 - 40 and y0 + 40 < q.y < y1 - 40, (tuple(q), (x0, y0, x1, y1))); return R["coin"]
+def mil(dx=0, dy=0): r3().update(); x, y = ici((0, 0, 0)); return x + dx, y + dy
 def trait(calc, **m):
     def f():
         L = calc()
