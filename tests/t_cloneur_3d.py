@@ -42,6 +42,9 @@ regle(o, i, dispo=0, n=2, x=2000, pas_z=1500, ech=150, brume=100); im = rendu("c
 n0 = len([m for m in table.MODELS if table.MODELS[m].get("espace")]); bpy.data.objects.remove(o); compo(640, 360, (.012, .02, .09))
 for n in [m for m in table.MODELS if table.MODELS[m].get("espace")]:
     o = carre(); O.fx_add(kind="cloneur"); i = fx.stack(o)[0][0]; O.cloneur_model("EXEC_DEFAULT", i=i, name=n); Q = P(o); ok(f"modèle {n} : calque en 3D, compo en perspective", bool(o.get("ak_3d")) and sc.camera.data.type == "PERSP" and len(Q) >= 24, len(Q)); bpy.data.objects.remove(o)
+from bl_ext.user_default.nemo_kit.footage import add_image
+o = add_image(C, os.path.join(OUT, "c3_brume.png")) or C.object; o = C.object; choisir(o); O.fx_add(kind="cloneur"); i = fx.stack(o)[0][0]; O.cloneur_model("EXEC_DEFAULT", i=i, name="Globe"); ok("sur une photo, un modèle garde ses couleurs", o[fx.prop(i, "teinte")] == 0 and len(P(o)) == 260); bpy.data.objects.remove(o)
+O.add_layer("EXEC_DEFAULT", kind="TEXT"); o = C.object; choisir(o); O.fx_add(kind="cloneur"); i = fx.stack(o)[0][0]; O.cloneur_model("EXEC_DEFAULT", i=i, name="Globe"); ok("sur un texte aussi", len(P(o)) == 260 and o[fx.prop(i, "teinte")] == 1); bpy.data.objects.remove(o)
 o = carre(); O.fx_add(kind="cloneur"); i = fx.stack(o)[0][0]; O.cloneur_model("EXEC_DEFAULT", i=i, name="Globe"); rendu("c3_12", 12); blend = os.path.join(OUT, "cloneur3.blend"); bpy.ops.wm.save_as_mainfile(filepath=blend, copy=True)
 subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", blend, "--python", os.path.join(os.environ["AK_TESTS"], "t_cloneur_3d.py"), "--", "--rejoue"], capture_output=True, timeout=160 * float(os.environ.get("LENT", 1)), stdin=subprocess.DEVNULL)
 def pix(n): return np.array(bpy.data.images.load(os.path.join(OUT, n + ".png"), check_existing=False).pixels[:])

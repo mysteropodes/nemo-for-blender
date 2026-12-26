@@ -2,6 +2,7 @@
 from . import cloneur_table as table
 from .comp import PX, pixels
 from .fx_cadre import frame
+from .fx_noeuds import image_node
 from .fx_pile import path, prop
 from .reperes import T, scenes
 
@@ -31,12 +32,14 @@ def model(o, i, name, s):
     """Pose un modèle : ce qu'il ne dit pas revient au départ. Les réglages qui ont des clés et les calques choisis restent"""
     P = table.MODELS[name]
     w, h, k = size(o)
-    to = pixels(s)[1] / 1080
+    to, photo = pixels(s)[1] / 1080, image_node(o) is not None
     keyed = {c.data_path for c in T().curves_of(o)}
     for q in table.PARAMS:
         if q[0] in table.LAYERS or path(i, q[0]) in keyed:
             continue
         v = P.get(q[0], q[3])
+        if q[0] == "teinte" and photo:                  # une photo garde ses couleurs : une teinte la couvrirait en entier
+            v = 0
         if q[0] == "ech":                               # un modèle dit la taille voulue à l'écran, quel que soit le dessin
             v = P["taille"] * to * 100 / (max(w, h) * k)
         elif q[0] in SPREAD:

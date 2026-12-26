@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.5] - in progress
+
+**New**
+- **Animated duplicator**, an effect for shapes, text, images and drawn layers: copies in a line, a grid, circles, a spiral, a sunflower, along a path or inside a shape. Two keyframes bring them in one after the other, a wave moves them with no keyframe at all, up to four drawings can alternate, and the copies can repeat the motion of the layer with a delay. Presets set everything in one click. The Repeater stays as it was.
+
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
 **New**
