@@ -404,6 +404,7 @@ g intervalles
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
+f langues_ecran
 l t_parcours
 l t_col_places
 l t_dispo_colonnes

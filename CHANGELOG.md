@@ -14,7 +14,7 @@
 - **Drawing sets**: a hand in five drawings, a head in three views. Turn a folder or a drawn layer into a set, click a thumbnail to swap the drawing with one keyframe, or let it follow the angle of a bone.
 - **Onion skin, one bar per drawing**: a small opacity bar for each drawing before and after. Drag a bar, sweep across several, click a number to hide that drawing. Alt sets both sides, Shift sets them all.
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
-- **Simplified Chinese interface**, for Blender in Simplified Chinese: panels, menus, guided tours, effects and messages. Effects, commands and expressions are still found by their English and French names. *Translated by gasdyueer.*
+- **Simplified Chinese interface**, for Blender in Simplified Chinese: panels, menus, guided tours, effects and messages. Effects and commands are still found by their English names too. *Translated by gasdyueer.*
 
 **Fixed**
 - Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.
