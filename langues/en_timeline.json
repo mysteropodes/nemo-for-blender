@@ -186,5 +186,8 @@
 "Le retirer": "Remove it",
 "Touches et gestes de la timeline": "Timeline Keys and Gestures",
 "Afficher les numéros des clés": "Show keyframe numbers",
-"Montre le numéro de chaque image clé à la place de son losange : celui de key(n) dans une expression. Vaut pour tous les projets": "Show each keyframe's number instead of its diamond: the one key(n) uses in an expression. Applies to every project"
+"Montre le numéro de chaque image clé à la place de son losange : celui de key(n) dans une expression. Vaut pour tous les projets": "Show each keyframe's number instead of its diamond: the one key(n) uses in an expression. Applies to every project",
+"Passer de la timeline de Nemo Kit à la Dope Sheet de Blender, dans cette zone seulement. Le projet s'en souvient": "Switch between the Nemo Kit timeline and Blender's Dope Sheet, in this area only. The project remembers it",
+"Dope Sheet de Blender, ici": "Blender's Dope Sheet Here",
+"Timeline de Nemo Kit": "Nemo Kit Timeline"
 }

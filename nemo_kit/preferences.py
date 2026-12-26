@@ -20,6 +20,9 @@ class AK_Preferences(bpy.types.AddonPreferences):
     reader: bpy.props.BoolProperty(name="Modes de fusion exacts sans Nemo Kit", default=True,
                                    description="Un projet qui a des modes de fusion emporte un petit lecteur : sur un Blender sans Nemo Kit, un avertissement propose de l'autoriser, et la vue montre alors les modes exacts. Sans l'option, pas d'avertissement et des modes approchés dans la vue. Le rendu est juste dans les deux cas")
 
+    roto_python: bpy.props.StringProperty(name="Python de SAM 2", subtype="FILE_PATH", description="Facultatif. Le programme python où SAM 2 et PyTorch sont installés : « Détourer le sujet » s'en sert alors à la place du modèle de macOS")
+    roto_modele: bpy.props.StringProperty(name="Modèle SAM 2 (.pt)", subtype="FILE_PATH", description="Le fichier de modèle, sous son nom d'origine : sam2.1_hiera_small.pt par exemple")
+
     def draw(self, context):
         from . import depart, updates
         if not depart.ready():
@@ -28,6 +31,9 @@ class AK_Preferences(bpy.types.AddonPreferences):
         self.layout.prop(self, "tl_follow")
         self.layout.prop(self, "tl_influence")
         self.layout.prop(self, "reader")
+        c = self.layout.column(align=True)
+        c.prop(self, "roto_python")
+        c.prop(self, "roto_modele")
         r = self.layout.row()
         r.operator("nemo_kit.theme", text="Habillage Nemo Kit")
         s = r.row()

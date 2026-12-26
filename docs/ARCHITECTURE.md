@@ -36,10 +36,15 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `floating.py` | Panels that can be docked, floating or closed. |
 | `ui.py` | Right-hand panels: Properties, Align, Text, New layer, Composition. |
 | `project.py` | Project panel: comps, images, videos and sounds of the file. |
+| `visionneuse.py` | Source viewer over the comp: play a media, set its in and out, place it. |
+| `entree_sortie.py` | The in and out points of a video or an image sequence, and the layer cut to them. |
+| `film.py` | Reads the frames of a video one by one, without touching the comp. Needs a window. |
 | `viewer.py` | The bar under the comp: zoom, resolution, transparency, region of interest, channels, exposure, snapshot. |
 | `rulers.py` | Rulers and guides. |
 | `cage.py` | Selection box of drawing layers. |
 | `finder.py` | Command search by After Effects name, in French or English. |
+| `console.py` | What the command search opens over a comp: effects, layers, presets, tools and commands, typed and run from one box. |
+| `console_tri.py` | Which commands answer what is typed, and in which order. No Blender in it. |
 | `commands.py` | Small commands: tools, go to in point, nudge, duplicate, align. |
 | `extras.py` | More small commands: next layer, solid settings, camera, save frame. |
 | `comps.py` | Several comps at once: size, frame rate, length, copy, crop. |
@@ -187,6 +192,14 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 |---|---|
 | `track.py` | Motion tracking and stabilisation. |
 | `track_math.py` | Tracking: the maths. |
+| `camera_vue.py` | 3D camera tracker on screen: one button, the points over the video, click to place a layer in the scene. |
+| `camera_solve.py` | Finds the shot, tracks its details, leaves out what moves on its own, and solves the camera. |
+| `camera_monde.py` | From the solve to the comp: a still camera, and a null that carries the scene. |
+| `camera_math.py` | The geometry behind it. No Blender in it. |
+| `roto_auto.py` | Cut Out Subject: click a subject, its masks become the matte of the video. |
+| `roto_moteur.py` | Sends the frames to a local model in another program and keeps the same subject from frame to frame. |
+| `roto_vision.js` | Run by `osascript`: the subject model that comes with macOS. |
+| `roto_sam2.py` | Run by the Python that the user chose: SAM 2. Never imported by Blender. |
 | `export.py` | MP4, ProRes 4444 and PNG. |
 | `web.py` | GIF and Lottie. |
 | `renders.py` | The render queue. |

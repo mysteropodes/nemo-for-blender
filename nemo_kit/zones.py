@@ -3,7 +3,7 @@ Et les passages d'un arbre de zones à un autre (dispo_arbre), en laissant en pl
 import math
 
 import bpy
-from . import dispo_arbre as arbre, kease, largeurs, panes
+from . import dispo_arbre as arbre, kease, largeurs, panes, reperes
 
 GENRES = {"VIEW_3D": "VIEW", "DOPESHEET_EDITOR": "TIME"}
 POIDS = {"VIEW": 1000, "TIME": 60, "KEASE": 9}          # ce qu'on tient à ne pas refermer : la vue, puis la timeline (défilement, zoom)
@@ -26,7 +26,7 @@ def _graphe(screen, a):
 def zones(screen):
     """{nom: zone}. La plus grande vue est la compo ; une deuxième zone du même genre porte un numéro"""
     out = {}
-    for a in sorted(screen.areas, key=lambda a: -a.width * a.height):
+    for a in sorted(screen.areas, key=lambda a: (reperes.a_blender(a.spaces.active), -a.width * a.height)):      # la Dope Sheet gardée pour Blender n'est jamais la timeline
         # "" : un projet fait avec Kease, ouvert là où il n'est pas ; sous ce nom, la disposition refermera sa zone
         k = panes.side_of(a) or (GENRES.get(a.type) or _graphe(screen, a) or ("KEASE" if a.ui_type in {kease.TREE, ""} else a.ui_type))
         n = 2

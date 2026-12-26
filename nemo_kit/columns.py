@@ -292,7 +292,7 @@ class AK_MT_columns(bpy.types.Menu):
     def draw(self, context):
         l, c = self.layout, None
         for a in reperes.partout(context):
-            if a.type == "DOPESHEET_EDITOR":
+            if a.type == "DOPESHEET_EDITOR" and not reperes.a_blender(a.spaces.active):
                 c = c or next((cols(r) for r in a.regions if r.type == "CHANNELS" and r.width > 8), None)
         names = dict(COLS)
         if under:

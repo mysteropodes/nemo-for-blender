@@ -239,10 +239,14 @@ class AK_OT_place(bpy.types.Operator):
     sequence: BoolProperty(options={"SKIP_SAVE"})
 
     def execute(self, context):
+        from . import entree_sortie
         from .footage import MOV, SND, add_image, add_sound
         p = bpy.path.abspath(self.path)
         try:
-            add_sound(context, p) if p.lower().endswith(SND) else add_image(context, p, self.sequence)
+            o = add_sound(context, p) if p.lower().endswith(SND) else add_image(context, p, self.sequence)
+            B = entree_sortie.bornes(p)
+            if B and "ak_fps" in o:                     # une entrée et une sortie choisies dans la visionneuse
+                entree_sortie.coupe(context, o, B)
         except (RuntimeError, ValueError, OSError) as e:
             self.report({"WARNING"}, str(e))
             return {"CANCELLED"}

@@ -6,7 +6,7 @@ from . import caches, col_places, columns, comp_lien, liste_calque, mattes_image
 from .fusion_modes import NAMES as MODES
 from .gfx import width
 from .units import T, in_timeline
-from .reperes import partout
+from .reperes import a_blender, partout
 
 GRAB = 4                                                # distance où un bord se laisse prendre
 
@@ -87,7 +87,7 @@ class AK_OT_col_fit(bpy.types.Operator):
     col: StringProperty(options={"SKIP_SAVE", "HIDDEN"})
 
     def execute(self, context):
-        a = next((a for a in [context.area, *partout(context)] if a and a.type == "DOPESHEET_EDITOR" and a.spaces.active.mode != "TIMELINE"), None)
+        a = next((a for a in [context.area, *partout(context)] if a and a.type == "DOPESHEET_EDITOR" and a.spaces.active.mode != "TIMELINE" and not a_blender(a.spaces.active)), None)
         r = a and next((r for r in a.regions if r.type == "CHANNELS" and r.width > 8), None)
         if not r:
             return {"CANCELLED"}

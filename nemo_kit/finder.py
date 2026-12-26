@@ -1,8 +1,9 @@
-"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console)."""
+"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console).
+Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la liste de Blender."""
 import json
 import re
 import bpy
-from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, langue, masques_ui, jeu_ui, multiparent, precomp_choix, pelure_volet, reperes, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, jeu_ui, langue, masques_ui, multiparent, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -99,7 +100,7 @@ CMDS[:] = [
     ("Afficher les propriétés modifiées", "UU, Reveal Modified Properties", "nemo_kit.reveal_more", {"k": "U", "twice": True}, 1), ("Afficher le contour progressif", "F, Mask Feather", "nemo_kit.reveal_more", {"k": "F"}, 1),
     ("Aller au temps…", "Go to Time, Alt+Maj+J", "nemo_kit.go_time", {}, 0), ("Appliquer le dernier effet", "Apply last effect", "nemo_kit.fx_last", {}, 0), ("Verrouiller les calques", "Lock Layer, Cmd+L", "nemo_kit.layers_do", {"do": "LOCK"}, 0),
     ("Tout déverrouiller", "Unlock All Layers", "nemo_kit.layers_do", {"do": "UNLOCK"}, 0), ("Préférences", "Preferences, réglages", "screen.userpref_show", {}, 0)]
-CMDS += [("Volet Kease", "Afficher ou fermer Kease, courbes de vitesse, easing", "nemo_kit.pane", {"pane": "KEASE", "do": "SHOW"}, 0)]
+CMDS += [("Volet Kease", "Afficher ou fermer Kease, courbes de vitesse, easing", "nemo_kit.pane", {"pane": "KEASE", "do": "SHOW"}, 0)] + camera_vue.FIND + roto_auto.FIND
 CMDS += [(f"Détacher : {n}", e, "nemo_kit.pane", {"pane": k, "do": "FLOAT"}, 0) for k, n, e in (("L", "Projet et effets", "fenêtre flottante, Project window"), ("R", "Propriétés", "fenêtre flottante, Properties window"),
     ("KEASE", "Kease", "fenêtre flottante, Kease window"), ("VIEW", "Composition", "deuxième visionneuse, New Viewer"), ("TIME", "Timeline", "fenêtre flottante, Timeline window"))]
 CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension", "nemo_kit.script_open", {}, 0), ("Volet Scripts", "Scripts, ScriptUI Panels, extensions After", "nemo_kit.script_panel", {}, 0)]
@@ -111,12 +112,17 @@ CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .
 CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "), langue.anglais(v[0]), *langue.anglais(EN[k]).split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 
 
+def autres(c):
+    """Les autres noms d'une commande. En chinois, ses noms anglais en font partie"""
+    W = [w.strip() for t in (c[1], langue.anglais(c[0]), langue.anglais(c[1])) for w in re.split("[,，、]", t)]
+    return list(dict.fromkeys(w for w in W if w))
+
+
 def _entries():
-    """Chaque commande sous son nom, puis sous ses autres noms : « Drop Shadow → Effet : Ombre portée ». En chinois, les noms anglais marchent aussi"""
+    """Chaque commande sous son nom, puis sous ses autres noms : « Drop Shadow → Effet : Ombre portée »"""
     names = [(str(n), c[0], "") for n, c in enumerate(CMDS)]
     for n, c in enumerate(CMDS):
-        W = [w.strip() for t in (c[1], langue.anglais(c[0]), langue.anglais(c[1])) for w in re.split("[,，、]", t)]
-        for k, w in enumerate(dict.fromkeys(W)):
+        for k, w in enumerate(autres(c)):
             if (len(w) > 2 or serre(w)) and "+" not in w and w.lower() not in c[0].lower():
                 names.append((f"{n}_{k}", f"{w[0].upper()}{w[1:]}  →  {c[0]}", ""))
     return names
@@ -134,6 +140,9 @@ class AK_OT_find(bpy.types.Operator):
     what: bpy.props.EnumProperty(items=_ENUM)
 
     def invoke(self, context, event):
+        if bpy.ops.nemo_kit.console.poll():             # une compo est à l'écran
+            bpy.ops.nemo_kit.console("INVOKE_DEFAULT")
+            return {"FINISHED"}
         if event.type == "SPACE" and not self.direct:                    # ouverte pendant l'appui, la liste se refermerait au relâchement
             where = {"window": context.window, "area": context.area, "region": context.region}
             x, y = event.mouse_x, event.mouse_y

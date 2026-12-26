@@ -14,7 +14,12 @@
 - **Drawing sets**: a hand in five drawings, a head in three views. Turn a folder or a drawn layer into a set, click a thumbnail to swap the drawing with one keyframe, or let it follow the angle of a bone.
 - **Onion skin, one bar per drawing**: a small opacity bar for each drawing before and after. Drag a bar, sweep across several, click a number to hide that drawing. Alt sets both sides, Shift sets them all.
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
-- **Simplified Chinese interface**, for Blender in Simplified Chinese: panels, menus, guided tours, effects and messages. Effects and commands are still found by their English names too. *Translated by gasdyueer.*
+- **Source viewer**: click the large thumbnail of a media in the Project panel to play it, set its in and out points with `I` and `O`, and place only that part. Videos, image sequences and pictures. *By salahhim.*
+- **One command search**: `Ctrl+Space` over a comp finds effects, layers, presets, tools and commands in one box, by their French or English name, their initials or a few letters. What you use most comes first, and each command shows its shortcut. *By salahhim.*
+- **3D camera tracker**, in the Tracking panel: one button finds the camera of the shot under the playhead. Then click in the picture to place a text, a solid, a null or your own layer in the scene, lying on the surface or facing the camera. *By salahhim.*
+- **Cut Out Subject**, in the Layer menu: click a person or an object, and the background goes away over the whole video. The result is an ordinary matte. On a Mac with macOS 14 or later, nothing to install and nothing sent anywhere. On Windows and Linux, it needs SAM 2, which you install yourself and point to in the preferences. *By salahhim.*
+- **Keep Blender's Dope Sheet next to the timeline**: a button in the header switches one area between the two, and the project remembers it. The Nemo Kit timeline also shows in any workspace: open a comp from the scene list, and set an area to Dope Sheet.
+- **Simplified Chinese interface**, for Blender in Simplified Chinese: panels, menus, guided tours, effects and messages. Effects and commands are still found by their English names too, or by their pinyin initials in the command search. *Translated by gasdyueer.*
 
 **Fixed**
 - Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.
@@ -27,7 +32,7 @@
 - English interface: the text alignment and Rive placement menus no longer show “Gauche” and “Droite”.
 - Tabs of the side columns: they now show in the order of your layout, a click opens the tab you point at, and any tab can go to the top. *Reported by rofoto.*
 - Dragging the edge of a side column now resizes it on both sides of the line, instead of grabbing the tab next to it or doing nothing. *Reported by slrgt.*
-- Opening a comp from the scene list outside the Motion workspace no longer hides that list, and **3D Scene** brings the 3D scene back. *Reported by slrgt.*
+- Opening a comp from the scene list outside the Motion workspace no longer hides that list, and **3D scene** brings the 3D scene back. *Reported by slrgt.*
 - The Nemo Kit look only touches the theme colors, the font and the border width. It no longer changes the region overlap, the splash screen or the translation settings of Blender.
 - Your previous appearance comes back by itself when you disable or uninstall Nemo Kit. What you changed yourself since then stays.
 - The **Create the Motion workspace** window says exactly what changes in Blender, and how to go back.
@@ -37,6 +42,7 @@
 
 **Known limits**
 - A drawing with many strokes is slow to show and render once a mask or a matte cuts it: every stroke is cut again on each frame.
+- **Cut Out Subject** with SAM 2 has been tested with a stand-in, never with the real model. If you try it, tell us how it goes.
 
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 

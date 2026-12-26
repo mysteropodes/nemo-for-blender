@@ -2,7 +2,7 @@
 En bas ne reste que la réglette de zoom, tenue par ses deux ronds."""
 import sys
 import bpy
-from .reperes import T, in_comp
+from .reperes import T, a_blender, in_comp
 from . import apercu_lecture
 
 TOOLS = (("ALIGN_LEFT", "k_left", "Aligner les clés choisies sur la première"), ("ALIGN_CENTER", "k_center", "Aligner les clés choisies au milieu"),
@@ -98,8 +98,9 @@ def footer(show=False):
     if show and quitting():
         return
     for w in bpy.context.window_manager.windows:
-        want = show or not in_comp(w.scene) or bpy.context.window_manager.ak_native
+        tous = show or not in_comp(w.scene) or bpy.context.window_manager.ak_native
         for a in w.screen.areas:
+            want = tous or a_blender(a.spaces.active)
             for k in ("show_region_footer", "show_region_hud") if a.type == "DOPESHEET_EDITOR" else ():
                 if getattr(a.spaces.active, k, want) != want:
                     with bpy.context.temp_override(window=w, area=a):      # sans fenêtre, Blender plante en animant le volet

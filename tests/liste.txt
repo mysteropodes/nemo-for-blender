@@ -51,6 +51,7 @@ f onglets_ecran
 f bords_ecran
 f scene_compo_ecran
 f depart_ecran
+f dopesheet_ecran
 f rythme_ecran
 f contour_ecran
 f bouches_ecran
@@ -553,3 +554,9 @@ f precomp_choix_ecran
 l t_texte_vertical
 l t_vue_plate
 l t_pelure_barres
+f visionneuse
+f console
+l t_console_tri
+l t_camera
+f camera_vue
+f roto_auto

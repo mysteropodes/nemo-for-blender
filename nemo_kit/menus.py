@@ -143,6 +143,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_parents")
         l.operator("nemo_kit.masque", text="Dessiner un masque").do = "NEW"
         l.menu("AK_MT_matte_layer")
+        l.operator("nemo_kit.roto_auto")
         b = l.operator("nemo_kit.folder", text="Précomposer")
         b.do, b.name = "NEW", "Précomp"
         l.operator("nemo_kit.comp", text="Précomposer dans une compo à part…").do = "NEW"
@@ -211,6 +212,7 @@ class AK_MT_anim(_M, bpy.types.Menu):
         cmd(l, "nemo_kit.sound_keys", "Convertir l'audio en images clés")
         l.operator_menu_enum("nemo_kit.sound_react", "band", text="Réagir au son")
         l.operator("nemo_kit.show_track", text="Suivi du mouvement")
+        l.operator("nemo_kit.track_camera")
         l.operator("nemo_kit.rig_do", text="Shapper").do = "OPEN"
         cmd(l, "nemo_kit.track_do", "Stabilisation automatique", do="AUTO")
         l.menu("AK_MT_traj")

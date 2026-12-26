@@ -123,11 +123,19 @@ def partout(context):
     return [a for q in sorted(L, key=lambda q: q != w) for a in q.screen.areas]
 
 
+LAISSEE = "show_driver_fallback_as_error"               # un réglage de Blender qui ne sert qu'à l'éditeur de pilotes : allumé sur une Dope Sheet, il dit qu'elle reste à Blender. Il s'enregistre avec le projet, zone par zone
+
+
+def a_blender(sp):
+    """L'utilisateur garde-t-il ici la Dope Sheet de Blender, même dans une compo ?"""
+    return sp is not None and sp.type == "DOPESHEET_EDITOR" and getattr(sp.dopesheet, LAISSEE, False)
+
+
 def voisine(context, genre, bon=None):
     """La compo (« VIEW_3D ») ou la timeline (« DOPESHEET_EDITOR »), dans cette fenêtre ou dans une autre : de quoi y agir par temp_override, ou None"""
     w, L = context.window, list(context.window_manager.windows)
     for q in sorted(L, key=lambda q: q != w):
-        a = next((a for a in q.screen.areas if a.type == genre and (bon is None or bon(a))), None)
+        a = next((a for a in q.screen.areas if a.type == genre and not a_blender(a.spaces.active) and (bon is None or bon(a))), None)
         if a and (q == w or q.workspace == (w or L[0]).workspace):
             return {"window": q, "screen": q.screen, "area": a, "region": next(r for r in a.regions if r.type == "WINDOW")}
     return None

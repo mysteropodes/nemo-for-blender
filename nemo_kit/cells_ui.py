@@ -125,6 +125,7 @@ def head(self, context):
     r.prop(s.render, "fps", text="i/s")
     r = l.row(align=True)
     r.operator("nemo_kit.find", text="", icon="VIEWZOOM")
+    r.operator("nemo_kit.dopesheet", text="", icon="ACTION")
 
 
 classes = (AK_MT_step, AK_MT_repeat, AK_MT_pingpong, AK_MT_tween, AK_MT_cells, AK_PT_onion)

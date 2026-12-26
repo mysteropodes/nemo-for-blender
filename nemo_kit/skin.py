@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import caches, columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import caches, columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -260,7 +260,7 @@ def native_rows(show=False):
     for w in bpy.context.window_manager.windows:
         for a in w.screen.areas:
             if a.type == "DOPESHEET_EDITOR" and a.ui_type == "DOPESHEET":
-                ds, on = a.spaces.active.dopesheet, show or not w.scene.ak_timeline
+                ds, on = a.spaces.active.dopesheet, show or not w.scene.ak_timeline or reperes.a_blender(a.spaces.active)
                 if ds.show_summary != on or ds.show_only_errors == on:
                     ds.show_summary, ds.show_only_errors = on, not on
 
