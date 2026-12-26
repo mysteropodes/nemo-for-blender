@@ -3,7 +3,7 @@ import bpy
 from .gfx import Pen
 from .style import ACCENT, ACCENT_HI, rgb
 from .units import T
-from .vue_prise import on_plane, scaled, stick
+from .vue_prise import libre, on_plane, scaled, stick
 
 LEAST = 6                                               # pixels : en dessous, un glissé raté n'est pas une zone
 _zone = {}                                              # la zone en cours : {"region": son adresse, "box": (x0, y0, x1, y1)}
@@ -30,13 +30,14 @@ def grow(size, box):
 def go(context, box):
     """La vue se remplit de la zone. Rend faux si elle est trop petite"""
     r, r3 = context.region, context.region_data
-    k = grow((r.width, r.height), box)
+    x0, y0, x1, y1 = libre(context.area)
+    k = grow((x1 - x0, y1 - y0), box)
     if k is None:
         return False
     r3.update()
     p = on_plane(context, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
     r3.view_camera_zoom = scaled(r3.view_camera_zoom, k)
-    stick(r, r3, p, r.width / 2, r.height / 2)
+    stick(r, r3, p, (x0 + x1) / 2, (y0 + y1) / 2)
     return True
 
 

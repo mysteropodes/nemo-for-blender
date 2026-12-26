@@ -7,6 +7,7 @@ from . import gfx
 from .couleurs import from_hex
 from .gfx import Pen, text, width
 from .style import ACCENT, ACCENT_HI, BG, DIM, FAINT, PANEL2, PANEL3, TEXT, rgb
+from .vue_prise import libre
 
 HUES = ("FF6B8B", "4EA9FF", "59D38A", "E8B64C", "B98CFF", "4FD6D6", "FF9A5C", "C6E05A", "F58BD8", "8FB4FF")
 ALONE, DOUBT = "F2F0EC", "FFC24B"
@@ -59,8 +60,8 @@ def even(P, loop):
 class Board:
     """Trois cadres. Un trait se nomme (sous-calque, rang) ; side : 0 départ, 1 arrivée"""
 
-    def __init__(self, region, units, world):
-        self.region, self.u = region, units
+    def __init__(self, area, region, units, world):
+        self.area, self.region, self.u = area, region, units
         self.M = np.array(region.data.perspective_matrix) @ world
         self.zoom, self.pan, self.size = 1.0, np.zeros(2), None
 
@@ -82,14 +83,16 @@ class Board:
 
     def layout(self):
         """Les trois cadres : côte à côte, ou le résultat dessous si la vue est étroite"""
-        u, w, h = self.u, self.region.width, self.region.height
-        lo, hi, g = u(46), h - u(44), u(8)
+        u, (x0, y0, x1, y1) = self.u, libre(self.area)
+        w, lo, hi, g = x1 - x0, y0 + u(46), y1 - u(44), u(8)
+        self.bords = x0, y0, x1, y1
         if w > 1.45 * (hi - lo):
             c = (w - 4 * g) / 3
             self.R = [(g + k * (c + g), lo, g + k * (c + g) + c, hi) for k in range(3)]
         else:
             c, m = (w - 3 * g) / 2, lo + (hi - lo) * .45
             self.R = [(g, m + g / 2, g + c, hi), (2 * g + c, m + g / 2, 2 * g + 2 * c, hi), (g, lo, w - g, m - g / 2)]
+        self.R = [(x0 + a, b, x0 + c, d) for a, b, c, d in self.R]
         fit = lambda k: min((self.R[k][2] - self.R[k][0]) / self.wide[k][0], (self.R[k][3] - self.R[k][1] - u(40)) / self.wide[k][1]) * .86
         s = min(fit(0), fit(1))
         self.k = [s, s, min(s, fit(2))]
@@ -190,26 +193,26 @@ class Board:
 
     def buttons(self, L):
         """La barre du bas. L : [(nom, texte, touche, allumé, principal)], None pour pousser la suite à droite → {nom: cadre}"""
-        u, out, size = self.u, {}, self.u(11.5)
+        u, out, size, (x0, y0, x1, _y1) = self.u, {}, self.u(11.5), self.bords
         wide = lambda b: width(b[1], size) + (width(b[2], size) + u(8) if b[2] else 0) + u(20)
         cut = L.index(None)
-        tight = sum(wide(b) + u(6) for b in L if b) + u(16) > self.region.width
+        tight = sum(wide(b) + u(6) for b in L if b) + u(16) > x1 - x0
         L = [b and (b[0], b[1], "" if tight else b[2], *b[3:]) for b in L]
-        x, p, words = u(8), Pen(), []
+        x, p, words = x0 + u(8), Pen(), []
         for k, b in enumerate(L):
             if b is None:
-                x = max(x, self.region.width - u(2) - sum(wide(q) + u(6) for q in L[cut + 1:]))
+                x = max(x, x1 - u(2) - sum(wide(q) + u(6) for q in L[cut + 1:]))
                 continue
             name, say, key, on, main = b
             w = wide(b)
-            p.rect(x, u(10), x + w, u(36), ink(ACCENT if main else PANEL3, 1 if on else .3, BG), u(5))
+            p.rect(x, y0 + u(10), x + w, y0 + u(36), ink(ACCENT if main else PANEL3, 1 if on else .3, BG), u(5))
             words.append((x + u(10), say, rgb(TEXT if on else FAINT)))
             if key:
                 words.append((x + u(18) + width(say, size), key, rgb(TEXT if main else DIM, 1 if on else .5)))
             if on:
-                out[name] = x, u(10), x + w, u(36)
+                out[name] = x, y0 + u(10), x + w, y0 + u(36)
             x += w + u(6)
         p.flush()
         for x, s, c in words:
-            text(x, u(19), s, size, c)
+            text(x, y0 + u(19), s, size, c)
         return out

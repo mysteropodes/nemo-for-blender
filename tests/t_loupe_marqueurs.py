@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import loupe_zone as L
-from bl_ext.user_default.nemo_kit.vue_prise import on_plane
+from bl_ext.user_default.nemo_kit.vue_prise import libre, on_plane
 
 R = {}
 C = bpy.context
@@ -45,11 +45,12 @@ def encadre(dx, dy, w, h, fin="LEFTMOUSE", **m):
 
 def cadree():
     x, y = centre()
-    r, p = G("VIEW_3D", "WINDOW"), point(x, y)
+    r, (x0, y0, x1, y1) = G("VIEW_3D", "WINDOW"), libre(A("VIEW_3D"))
+    p, large, haut = point(r.x + (x0 + x1) / 2, r.y + (y0 + y1) / 2), x1 - x0, y1 - y0      # ce que les barres ne couvrent pas
     k = R["large"] / (point(x + 100, y)[0] - point(x, y)[0])
     ok("la zone est montrée pendant le geste", "box" in R["vue"] and not L._zone, R["vue"])
     ok("le milieu de la zone vient au milieu de la vue", max(abs(a - b) for a, b in zip(p, R["milieu"])) < .05, (p, R["milieu"]))
-    ok("la vue s'en remplit", abs(k / min(r.width / 200, r.height / 100) - 1) < .03, (k, r.width / 200, r.height / 100))
+    ok("la vue s'en remplit", abs(k / min(large / 200, haut / 100) - 1) < .03, (k, large / 200, haut / 100))
 
 
 def pareille():

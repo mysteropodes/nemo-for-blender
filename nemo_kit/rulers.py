@@ -8,6 +8,7 @@ from .gfx import Pen, text
 from .reperes import T, in_comp
 from .style import rgb as _rgb
 from .viewer import window
+from .vue_prise import libre
 
 W = 16                                                  # largeur des règles
 rgb = lambda h, a=1: tuple(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in _rgb(h)[:3]) + (a,)      # la vue réencode les couleurs
@@ -29,21 +30,7 @@ def save(s, L):
 
 def inner(context):
     """La partie de la vue que les barres d'outils ne couvrent pas"""
-    g, r = context.region, context.region
-    x0, y0, x1, y1 = 0, 0, g.width, g.height
-    for q in context.area.regions:
-        if q == r or q.width <= 1 or q.height <= 1 or q.type == "WINDOW":
-            continue
-        a, b = q.x - g.x, q.y - g.y
-        if q.alignment == "LEFT" and q.height > 60 and a < g.width / 2:
-            x0 = max(x0, a + q.width)
-        elif q.alignment == "RIGHT" and a > g.width / 2:
-            x1 = min(x1, a)
-        elif q.alignment == "TOP" and b > g.height / 2:
-            y1 = min(y1, b)
-        elif q.alignment == "BOTTOM" and b < g.height / 2:
-            y0 = max(y0, b + q.height)
-    return x0, y0, x1, y1
+    return libre(context.area)
 
 
 def field(context, f, t):
