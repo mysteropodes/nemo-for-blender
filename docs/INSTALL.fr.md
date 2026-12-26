@@ -60,7 +60,7 @@ Les premiers essais appelaient cet onglet « After ». Un projet fait avec l'un 
 
 ## 5. Choisir la langue
 
-L'interface suit la langue de Blender : en français si Blender est en français, en anglais sinon. Si tu as choisi ta langue à l'étape 1, il n'y a rien à faire.
+L'interface suit la langue de Blender : en français si Blender est en français, en chinois simplifié s'il est en chinois simplifié, en anglais sinon. Si tu as choisi ta langue à l'étape 1, il n'y a rien à faire.
 
 Pour changer plus tard : **Affichage › Langue** (**View › Language** en anglais), puis **ferme et rouvre Blender**.
 

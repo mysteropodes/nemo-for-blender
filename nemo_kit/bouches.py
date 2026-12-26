@@ -5,7 +5,7 @@ from . import anim2d, jumeaux, liens, planche, repetes, tween, tween_lu, voix
 from .tl_durees import span_of
 
 ROLES = (("CLOSED", "Fermée", "m, b, p"), ("TEETH", "Dents", "i, s, ch"), ("SMALL", "Entrouverte", "é, t, k"), ("WIDE", "Grande ouverte", "a, an"),
-         ("ROUND", "Ronde", "o, on"), ("OO", "Avancée", "ou, u"), ("BITE", "Lèvre mordue", "f, v"), ("TONGUE", "Langue", "l"))      # les deux dernières se posent à la main
+         ("ROUND", "Ronde", "o, on"), ("OO", "Avancée", "ou, u"), ("BITE", "Lèvre mordue", "f, v"), ("TONGUE", "Langue levée", "l"))      # les deux dernières se posent à la main
 NEAR = {"TEETH": ("SMALL", "WIDE", "CLOSED"), "SMALL": ("TEETH", "WIDE", "ROUND"), "WIDE": ("SMALL", "ROUND", "TEETH"), "ROUND": ("OO", "WIDE", "SMALL"), "OO": ("ROUND", "SMALL", "CLOSED"), "CLOSED": ("TEETH", "OO")}
 KEY = "ak_bouches"                                      # sur le calque : {son: numéro du nom du dessin}
 _heard = {}                                             # la dernière voix écoutée

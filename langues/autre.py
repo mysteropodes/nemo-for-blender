@@ -3,6 +3,7 @@ Le dictionnaire est dans langues/zh.json, rangé comme nemo_kit/en.json ({"py": 
 python3 langues/autre.py zh                  : contrôle, puis écrit nemo_kit/zh.json. N'écrit rien s'il reste une erreur
 python3 langues/autre.py zh manque [fichier] : ce qui reste à traduire, texte français: texte anglais. Remplacer l'anglais, puis enregistrer sous langues/zh_….json
 python3 langues/autre.py zh faux [dossier]   : un faux dictionnaire où chaque texte change, pour essayer le kit avant d'avoir le vrai"""
+import ast
 import glob
 import json
 import os
@@ -14,6 +15,7 @@ import anglais as A
 TROU = re.compile(r"(?<!\{)\{\d+\}(?!\})")
 POUR = re.compile(r"%[sdgfr]|%\.\d+f")
 TOUCHE = re.compile(r"‹[^›]*›")                         # une touche du clavier, dessinée en capsule dans la visite guidée
+SANS_S = {"zh"}                                          # langues dont le pluriel ne change pas les mots
 CODE = re.compile(r"\(function|\)\(|thisComp|=>")       # du JavaScript : seuls les mots entre guillemets se traduisent
 
 
@@ -47,13 +49,40 @@ def nu(t):
     return re.sub(r"\"[^\"]*\"|'[^']*'", "''", t)
 
 
-def faute(k, en, v):
-    """Pourquoi cette traduction casserait le kit, ou rien"""
+def marque(e):
+    """« 's' * (n > 1) » ou « 's' if n > 1 else '' » : la marque du pluriel, un trou qui ne vaut que pour le français et l'anglais"""
+    q = (e.left,) if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Mult) else (e.body, e.orelse) if isinstance(e, ast.IfExp) else ()
+    return bool(q) and all(isinstance(c, ast.Constant) and isinstance(c.value, str) and (not c.value or c.value.isalpha() and len(c.value) < 4) for c in q)
+
+
+def pluriels():
+    """{texte à trous: ses trous qui n'ajoutent qu'un « s »}"""
+    out = {}
+    for p in glob.glob(os.path.join(A.SRC, "*.py")):
+        with open(p, encoding="utf-8") as f:
+            T = ast.parse(f.read())
+        for n in ast.walk(T):
+            if isinstance(n, ast.JoinedStr):
+                k, holes = A.pattern(n)
+                holes = [h.value for h in holes]
+            elif isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "format":
+                k, holes = next((c.value for c in ast.walk(n.func.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)), ""), n.args
+            else:
+                continue
+            s = {"{%d}" % i for i, h in enumerate(holes) if marque(h)}
+            out[k] = out[k] & s if k in out else s
+    return {k: s for k, s in out.items() if s}
+
+
+def faute(k, en, v, s=frozenset(), sans_s=False):
+    """Pourquoi cette traduction casserait le kit, ou rien. s : les trous du pluriel de ce texte"""
     if not isinstance(v, str) or not v.strip() and k.strip():
         return "vide"
     if set(TROU.findall(v)) - set(TROU.findall(k)):
         return "un trou {n} de trop"
-    lost = set(TROU.findall(k)) & set(TROU.findall(en)) - set(TROU.findall(v))
+    if sans_s and s & set(TROU.findall(v)):
+        return "enlever " + ", ".join(sorted(s & set(TROU.findall(v)))) + ", qui ajoute le « s » du pluriel"
+    lost = set(TROU.findall(k)) & set(TROU.findall(en)) - set(TROU.findall(v)) - s
     if lost:
         return "il manque " + ", ".join(sorted(lost))
     if POUR.findall(v) != POUR.findall(k):
@@ -73,10 +102,10 @@ def faute_js(k, v):
     return ""
 
 
-def controle(py, js):
+def controle(py, js, l="zh"):
     """[erreurs], [remarques]"""
-    EN, JS = anglais()
-    bad = [f"{f} : {k!r} → {py[k]!r}" for k in py if k in EN for f in [faute(k, EN[k], py[k])] if f]
+    (EN, JS), S = anglais(), pluriels()
+    bad = [f"{f} : {k!r} → {py[k]!r}" for k in py if k in EN for f in [faute(k, EN[k], py[k], S.get(k, frozenset()), l in SANS_S)] if f]
     bad += [f"{f} (js) : {k!r} → {js[k]!r}" for k in js if k in JS for f in [faute_js(k, js[k])] if f]
     try:
         A.noms({**EN, **{k: v for k, v in py.items() if k in EN and isinstance(v, str)}})
@@ -102,7 +131,8 @@ def ecrit(l, py, js, dossier=A.SRC):
 
 def faux():
     """Chaque texte change, sans espace entre les mots chinois : « Flou » → « 译Blur »"""
-    EN, JS = anglais()
+    (EN, JS), S = anglais(), pluriels()
+    EN = {k: "".join(p for p in re.split(r"(\{\d+\})", v) if p not in S.get(k, ())) for k, v in EN.items()}
     dit = lambda v: ", ".join(re.sub(r"^((?:\{\d+\}|‹[^›]*›|\W)*)(?=[^\W\d])", r"\1译", q) for q in v.split(", "))
     return {k: v if CODE.search(k) else dit(v) for k, v in EN.items()}, dict(JS)
 
@@ -117,7 +147,7 @@ def main(l, quoi="", ou=""):
             with open(ou, "w", encoding="utf-8") as f:
                 f.write(L + "\n")
         return print(len(manque(py, js)), "textes") if ou else print(L)
-    bad, notes = controle(py, js)
+    bad, notes = controle(py, js, l)
     print(*bad, *notes, sep="\n")
     if bad or not py:
         sys.exit(f"{len(bad)} erreurs : rien n'est écrit" if bad else f"Aucun fichier langues/{l}.json ni langues/{l}_*.json")

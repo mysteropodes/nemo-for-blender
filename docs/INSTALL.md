@@ -60,7 +60,7 @@ Early trials called this tab “After”. A project made with one of them is ren
 
 ## 5. Choose your language
 
-The interface follows Blender's language: French if Blender is in French, English otherwise. If you chose your language in step 1, there is nothing to do.
+The interface follows Blender's language: French if Blender is in French, Simplified Chinese if it is in Simplified Chinese, English otherwise. If you chose your language in step 1, there is nothing to do.
 
 To change it later: **View › Language**, then **close and reopen Blender**.
 
