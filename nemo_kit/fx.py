@@ -136,6 +136,9 @@ def add(context, o, kind, most=SLOTS):
     if kind == "boite":
         from .boite_pose import dress
         dress(o, i, "simple")
+    if kind == "cloneur":
+        from . import cloneur_pose
+        cloneur_pose.start(o, i)
     if kind in {"tube", "extrude"}:
         tones(o, i, kind)
     if kind == "forme":

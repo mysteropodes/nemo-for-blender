@@ -104,7 +104,7 @@ def settle(s=None):
             for k, (more, _clear) in TRACES.items():
                 if f'"{k}"' in st:
                     more(o, s)
-            if ('"echo"' in st or '"particles"' in st) and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
+            if ('"echo"' in st or '"cloneur"' in st or '"particles"' in st) and o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
                 trace(o, s)
         poster = any('"poster"' in st for _o, st in stacks)
         above = [(getattr(o, "ak_ordre", 0), o.get(fx_pile.prop(i, "ips"), 12)) for o, st in stacks if poster and o.get("ak_adjust") and o.ak_visible for i, k, on in fx_pile.stack(o) if k == "poster" and on]

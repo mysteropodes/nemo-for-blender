@@ -14,6 +14,11 @@ from .reperes import scenes
 def touched(net, sorts, color, chain=False):
     """La couleur que donnent les effecteurs, là où ils touchent les copies"""
     from .fx_more import zoned
+    from .fx_cloneur import TONE, shade
+    for i in sorted(int(s[7:]) for s in sorts if s.startswith("cloneur")):
+        hue = net("ShaderNodeMix", {0: shade(net, TONE), 6: attr(net, prop(i, "couleur"), True), 7: attr(net, prop(i, "couleur2"), True)}, data_type="RGBA").outputs[2]
+        n = net("ShaderNodeMix", {0: net.math("MULTIPLY", pct(net, prop(i, "dose")), net.math("GREATER_THAN", attr(net, prop(i, "teinte")), .5)), 6: color, 7: hue}, data_type="RGBA")
+        color = (chained(n, 6) if chain else n).outputs[2]
     for i in sorted(int(s[8:]) for s in sorts if s.startswith("effector")):
         k = net.math("MULTIPLY", zoned(net, i), pct(net, prop(i, "dose")))
         n = net("ShaderNodeMix", {0: k, 6: color, 7: attr(net, prop(i, "couleur"), True)}, data_type="RGBA")
@@ -277,7 +282,7 @@ def build(o):
                 pushed(net, img, i, carte(o, i))
             if kind == "blur" and img and img.id_data == nt:
                 jitter(net, img, i)
-        moved = {f"effector{s[0]}" for s in fx if s[1] == "effector"} | {f"{s[1]}{s[0]}" for s in fx if s[1] in fx_plus.FOLD and not img}
+        moved = {f"{s[1]}{s[0]}" for s in fx if s[1] in ("effector", "cloneur")} | {f"{s[1]}{s[0]}" for s in fx if s[1] in fx_plus.FOLD and not img}
         out = touched(net, moved, out, True)
         nt.links.new(out, e)
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie

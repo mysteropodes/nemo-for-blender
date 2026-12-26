@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 583 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -23,6 +23,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `camera_math.py` | Les calculs du suivi de caméra 3D, sans Blender : trier ce qui bouge de ce qui est fixe, reconnaître un trépied, choisir deux images de départ, trouver le plan sous un clic |
 | `cff.py` | Lettres d'une police CFF (Type 2), incluses dans un PDF ou un .ai |
 | `cherche.py` | La liste des commandes que la recherche propose |
+| `cloneur_table.py` | L'effet Duplicateur animé : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `col_places.py` | Colonnes de droite de la timeline : leur place, leur largeur, leur ordre |
 | `console_tri.py` | Le tri de la console, sans Blender : quelles commandes répondent à ce qu'on tape, et dans quel ordre |
 | `couleurs.py` | D'une couleur de l'écran à une couleur de calcul, et retour ; et son écriture en six chiffres |
@@ -123,6 +124,7 @@ The comp, its layers, the effects, the render.
 | `cases.py` | Les cases choisies dans la grille des dessins, et les images qu'elles visent |
 | `cells.py` | La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo |
 | `chrono.py` | Le chronomètre d'une propriété : une première clé, ou plus aucune |
+| `cloneur_pose.py` | Pose les réglages du Duplicateur animé sur un calque, à la mesure de son dessin : des copies qui ne se couvrent pas dès le premier clic |
 | `coins.py` | Les coins arrondis d'une forme |
 | `comp.py` | La compo : vue de dessus, 100 px = 1 unité, X/Y comme dans After (Y vers le haut) |
 | `comp_cadre.py` | Compo posée dans une autre : son cadre, qui la coupe à la taille de sa compo d'origine, ses durées et sa cadence |
@@ -191,6 +193,7 @@ The comp, its layers, the effects, the render.
 | `fx_calques.py` | Les calques d'effets d'une compo : lesquels, et le composite est-il le nôtre |
 | `fx_choisis.py` | Ce que la liste d'effets retient d'une fois sur l'autre : les favoris, les derniers posés, et la façon de la montrer |
 | `fx_clip.py` | Copier un effet ou une propriété, comme dans After : on clique son nom (timeline ou volet Effets), Cmd+C, puis Cmd+V sur d'autres calques |
+| `fx_cloneur.py` | Duplicateur animé : les copies d'un calque, rangées, variées et mises en mouvement sans clé sur chacune |
 | `fx_color.py` | Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière |
 | `fx_comp.py` | Calques d'effets : leurs effets passent sur ce qui est dessous |
 | `fx_dedans.py` | Ce qui se lit près du bord d'un calque, vers l'intérieur : ombre intérieure et bords en relief |
@@ -402,6 +405,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |
+| `cloneur_ui.py` | Le panneau du Duplicateur animé : les modèles, les groupes repliables, et ce qu'il attend tant qu'il n'a pas de tracé |
 | `col_bords.py` | Titres des colonnes de la timeline, à la souris, comme dans After : tirer un bord change la largeur, le double-clic l'ajuste au plus long contenu, tirer un titre déplace la colonne |
 | `columns.py` | Les colonnes de la timeline, comme dans After : clic droit sur leurs titres pour les afficher ou les masquer, F4 pour alterner Options et Modes |
 | `commands.py` | Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume |

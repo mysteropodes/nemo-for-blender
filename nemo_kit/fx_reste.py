@@ -13,6 +13,9 @@ def leftover(net, sorts):
     if "echo" in sorts:
         out.append(net.math("SUBTRACT", 1.0, net("ShaderNodeAttribute", attribute_type="INSTANCER", attribute_name="ak_echo").outputs["Fac"]))
     out += [fx_bend.left(net, s) for s in sorted(sorts) if s.startswith(fx_plus.FOLD)]
+    for i in sorted(int(s[7:]) for s in sorts if s.startswith("cloneur")):
+        from .fx_cloneur import SEEN, shade
+        out.append(shade(net, SEEN))
     for i in sorted(int(s[8:]) for s in sorts if s.startswith("effector")):
         from .fx_noeuds import attr
         from .fx_more import zoned

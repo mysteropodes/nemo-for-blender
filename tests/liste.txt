@@ -34,6 +34,7 @@ f menus
 f temps
 f volets
 f ecran_effets
+f cloneur_ecran
 f grains_ecran
 f defile
 f precomp
@@ -198,6 +199,7 @@ l t_contours_bruts
 l t_copie_effet
 f dessins_cles
 l t_distribue
+l t_cloneur
 l t_effecteur
 p t_effets TEXT
 p t_effets ELLIPSE
