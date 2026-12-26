@@ -21,4 +21,5 @@ def veille():
 def bilan():
     bpy.app.handlers.depsgraph_update_post.remove(note); L = glob.glob(D + "pendant_*.png"); ok("le rendu lancé aussitôt va au bout", V["parti"] and len(L) == 3, (V, L)); ok("l'écran n'est pas touché pendant le rendu", V["n"] > 3 and not V["montre"] and not V["touche"], V)
 def apres(): ok("il est posé juste après", not ecran().hide_viewport, V)
-lance([debut, cadre, rien, pret, *[quand(lambda: ecran() is not None and not ecran().hide_viewport, 2, 60)], la, rendu_, quand(lambda: not pris(), 3), bilan, quand(lambda: not ecran().hide_viewport, 1, 40), apres], .4)
+sans = lambda: ok("avant Blender 5.3, la vue ne fond pas : aucun écran n'y est posé", ecran() is None)
+lance([debut, cadre, rien, pret, *[quand(lambda: ecran() is not None and not ecran().hide_viewport, 2, 60)], la, rendu_, quand(lambda: not pris(), 3), bilan, quand(lambda: not ecran().hide_viewport, 1, 40), apres], .4) if fusion.LIVE else lance([debut, cadre, rien, pret, *[rien] * 6, sans], .4)

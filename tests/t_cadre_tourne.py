@@ -3,7 +3,7 @@ import math, os, sys; sys.path.insert(0, os.path.dirname(__file__)); import nump
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from bl_ext.user_default.nemo_kit import ancre, anchor, cadre_tourne as CT, snap
+from bl_ext.user_default.nemo_kit import ancre, anchor, cadre_tourne as CT, canvas, snap
 M, at = {}, [rien] * 3
 def vers(p): g = G("VIEW_3D", "WINDOW"); q = location_3d_to_region_2d(g, A("VIEW_3D").spaces.active.region_3d, p); return Vector((g.x + q.x, g.y + q.y))
 def coins():
@@ -56,8 +56,8 @@ Q = [esc, debut, *at, zones, pose(), *at, tourne(30), *at, va("30 degrés vers l
      # deux calques, chacun autour du sien
      pose(), lambda: (O("B").__setattr__("ak_r", 0), T.pick(bpy.context, [O("A"), O("B")])), *at, tourne(30, autour=lambda: sum(coins(), Vector((0, 0))) / 4), *at, va("deux calques : le premier", -30), lambda: ok("deux calques : le second, chacun à sa place", abs(O("B").ak_r + 30) < 1.2 and abs(O("B").ak_x - 1500) < .1, (O("B").ak_r, O("B").ak_x)), shot("deux"), lambda: ok("deux calques tournés : le cadre reste droit", S().transform_orientation_slots[0].type == "GLOBAL", S().transform_orientation_slots[0].type),
      geste(lambda: tire(*coins()[2], 50, 50)), *at, lambda: ok("et son coin redimensionne les deux", O("A").scale.x > .52 and O("B").scale.x > .42, (O("A").scale.x, O("B").scale.x)), shot("deux_grandis"), lambda: setattr(O("B"), "scale", (.4, .4, 1)),
-     # vue tournée
-     pose(), *at, lambda: ok("un seul calque : le cadre tourne avec lui", S().transform_orientation_slots[0].type == "LOCAL", S().transform_orientation_slots[0].type), lambda: vue_tourne(20), *at, *at, tourne(30), *at, va("vue tournée", -30), shot("vue_tournee"), lambda: vue_tourne(0), *at,
+     # vue tournée : à partir de Blender 5.3
+     pose(), *at, lambda: ok("un seul calque : le cadre tourne avec lui", S().transform_orientation_slots[0].type == "LOCAL", S().transform_orientation_slots[0].type), *([lambda: vue_tourne(20), *at, *at, tourne(30), *at, va("vue tournée", -30), shot("vue_tournee"), lambda: vue_tourne(0), *at] if canvas.READY else []),
      # la souris posée sur le calque : aucune bulle d'aide ne vient couvrir l'image
      pose(), *at, *repos(lambda: sum(coins(), Vector((0, 0))) / 4 + Vector((T.px(60), T.px(40))), "calque"), *repos(lambda: coins()[2] + Vector((T.px(14), T.px(14))), "coin")]
 def lue(n):

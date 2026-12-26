@@ -28,6 +28,8 @@ Z = P.fit(S, "NAME", 100, L); ok("nom plus court que sa colonne : elle garde ce 
 O = P.sort(["PARENT", "bidon", "MODE", "PARENT"]); ok("ordre lu : l'inconnu s'en va, ce qui manque revient", sorted(O) == sorted(P.ORDER) and O.index("PARENT") < O.index("MODE"), O)
 m = {k: (a + b) / 2 for k, a, b in S}; O, _x = P.moved(list(P.ORDER), S, "PARENT", m["MODE"] - 5); ok("lâcher Parent avant Mode", O.index("PARENT") + 1 == O.index("MODE"), O)
 O, x = P.moved(list(P.ORDER), S, "MODE", m["MODE"] + 3); ok("lâcher un titre sur place ne change rien", O == list(P.ORDER) and x is None)
+L = {w: P.slots(w, U(1), set(P.TIMES), {}, P.ORDER, 129, 129) for w in (200, 260, 300)}; ok("liste neuve de 200 points : le nom garde toute la place", [q[0] for q in L[200]] == ["NAME"], L[200])
+ok("… et Parent ne vient que s'il laisse le nom se lire", [q[0] for q in L[260]] == ["NAME"] and [q[0] for q in L[300]] == ["NAME", "PARENT"] and L[300][0][2] >= 129 + 60, L)
 # le fichier de réglage : ceux d'avant, ceux d'après, et les abîmés
 def ecrit(d): p = fichiers.store(K.FILE, None)[0]; open(p, "w").write(d if isinstance(d, str) else json.dumps(d)); K.load(); return K.lire()
 usine = {"masquees": sorted(P.TIMES), "largeurs": {}, "ordre": list(P.ORDER)}

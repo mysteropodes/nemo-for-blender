@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as P2
-from bl_ext.user_default.nemo_kit import canvas, comp, fx_comp, rulers, snap, viewer, vue_prise
+from bl_ext.user_default.nemo_kit import canvas, comp, fx_comp, outils_familles, rulers, snap, viewer, vue_prise
 def r3(): return A("VIEW_3D").spaces.active.region_3d
 def deg(): return round(math.degrees(canvas.angle(r3())), 2)
 def monde(x, y): s = S().render; return Vector(((x - s.resolution_x / 2) / 100, (s.resolution_y / 2 - y) / 100, 0))
@@ -137,5 +137,5 @@ Q = [esc, debut, rien, *(RENDU if canvas.READY else []), geste(alt(170, 0)), rie
 if canvas.READY:
     Q += scene(-30) + scene(40, True) + [tourne(-30), damier, rien, rien, shot("damier"), damier, cam3d, rien, rien, v_cam, shot("cam3d"), tourne(-90), outil("ORBIT"), rien, geste(orbite), rien, v_orbite, outil("SELECT"), rouvre, *[rien] * 10, lambda: v_droit("un projet rouvert est droit")()]
 else:
-    Q = [esc, debut, rien, lambda: ok("Blender sans rotation de vue : rien ne se montre", not canvas.FIND and tools.VIEWS == ("HAND",)), shot("ancien")]
+    Q = [esc, debut, rien, lambda: ok("Blender sans rotation de vue : rien ne se montre", not canvas.FIND and outils_familles.VIEWS == ("HAND",)), shot("ancien")]
 deroule(Q)

@@ -1,7 +1,7 @@
 """Colonnes de la timeline : menu, F4, places, et Entrée, Sortie, Durée, Étirement qu'on tire ou qu'on tape. Vraie fenêtre."""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import tl_places
+from bl_ext.user_default.nemo_kit import col_places, tl_places
 from bl_ext.user_default.nemo_kit import columns, folders, dossiers_lus, scripts
 C = bpy.context; N = bpy.ops.nemo_kit; X = {}
 def chan(): return G("DOPESHEET_EDITOR", "CHANNELS")
@@ -21,8 +21,9 @@ def scene():
 class Faux:
     def __init__(s, w): s.width = w; s.height = 300
 def ancien(w):
-    """Les places d'avant ce menu, recopiées pour comparer"""
+    """Les places d'avant ce menu, recopiées pour comparer. Une seule a changé depuis, en 0.8.4 : trop étroite pour le nom et Parent, la liste ne garde que le nom ; Parent le couvrait"""
     u = T.px; tight = u(510) <= w < u(640); parent = w - u(84 if tight else 104)
+    if w - u(104) < u(tl_places.NAME + 60): return {"name": w, "parent": col_places.GONE, "pw": 0}
     if w < u(400): return {"name": parent, "parent": parent}
     out, left = {"parent": parent}, parent
     if w >= u(510): out["mw"] = u(110 if tight else 132); left = out["matte"] = left - out["mw"]
@@ -41,7 +42,7 @@ def places():
             for w in (260, 380, 450, 542, 640, 800, 1100):
                 c, u = skin.cols(Faux(w)), T.px
                 L = [("name", c["name"])] + ([("shy", c["shy"] - u(9))] if "shy" in c else []) + ([("fx", c["fx"] - u(11))] if "fx" in c else []) + [(k, c[k]) for k in ("mode", "matte") if k in c] + ([("parent", c["parent"])] if c["pw"] else []) + [(k, c[k]) for k in columns.TIMES if k in c] + [("bord", w)]
-                if [q[1] for q in L] != sorted(q[1] for q in L) or c["name"] < u(tl_places.NAME) and w > 300 or any(k in c for k in m if k in columns.TIMES): faux.append((m, w, L))
+                if [q[1] for q in L] != sorted(q[1] for q in L) or c["name"] < u(tl_places.NAME) or any(k in c for k in m if k in columns.TIMES): faux.append((m, w, L))
     ok(f"{2 ** len(columns.COLS)} choix de colonnes × 7 largeurs : jamais de colonnes qui se croisent", not faux, faux[:2])
     columns.show(columns.TIMES)
 def titre(x): r = chan(); m0, m1 = T.marker_band(r); return r.x + x, r.y + (m0 + m1) / 2 + 3

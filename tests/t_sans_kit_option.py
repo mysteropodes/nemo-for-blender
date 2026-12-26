@@ -44,7 +44,8 @@ try:
             d = float(np.abs(image(f"{D}/{n}_nu.png") - vu).max(1).mean() * 255); ok(f"{n} : rendu juste sans le kit", d < .5, round(d, 3)); ok(f"{n} : les modes sont approchés dans la vue", r["False"]["approche"] and r["False"]["matieres"] > 0, r["False"]["matieres"])
         if R[True] and R[False]:
             a, b = R[True], R[False]
-            ok(cas + " cochée : le lecteur part avec le projet, et Blender demande avant de le lancer", a["False"]["avertit"] and not a["True"]["avertit"] and len(a["False"]["textes"]) == 1 and len(a["False"]["scripts"]) >= 1, a["False"])
+            if fusion.LIVE: ok(cas + " cochée : le lecteur part avec le projet, et Blender demande avant de le lancer", a["False"]["avertit"] and not a["True"]["avertit"] and len(a["False"]["textes"]) == 1 and len(a["False"]["scripts"]) >= 1, a["False"])
+            else: ok(cas + " cochée, avant Blender 5.3 : la vue ne sait pas fondre, le lecteur ne part pas", not any(a[k][q] for k in a for q in ("avertit", "textes", "scripts")), a["False"])
             ok(cas + " décochée : ni script, ni texte, ni avertissement", not any(b[k][q] for k in b for q in ("avertit", "textes", "scripts")), b["False"])
             t = [os.path.getsize(f"{D}/{cas}_{q}.blend") // 1024 for q in ("oui", "non")]; ok(cas + " : le fichier est plus léger sans le lecteur", t[1] <= t[0], t)
     # un fichier fait avec la case, rouvert dans le kit puis enregistré sans

@@ -76,7 +76,7 @@ for k, n in (("HAND", "main"), ("ZOOM", "zoom"), ("ROTATE", "rotation"), ("ANCHO
     if k in ("PEN", "BRUSH", "RECT"): Q += tape(n)
     if k == "PEN": Q += [geste(plume), prend("SELECT"), rien, prend("PEN"), rien]
 Q += [prend("SELECT"), rien]
-for a, f, n in ((30, False, "vue à 30°"), (-75, True, "vue à -75° en miroir"), (180, False, "vue à 180°")): Q += [tourne(a, f), rien, *tire_main(n)]
+for a, f, n in ((30, False, "vue à 30°"), (-75, True, "vue à -75° en miroir"), (180, False, "vue à 180°")) if canvas.READY else (): Q += [tourne(a, f), rien, *tire_main(n)]
 def tenue_image(): x, y = pt(960, 540); M["p"] = x, y; ev(x, y); ev(x, y, "SPACE", "PRESS")
 Q += [op(lambda: canvas.straight(bpy.context)), rien, *pan_joue(), geste(echap), geste(milieu), op(lambda: setattr(r3(), "view_camera_offset", (0, 0))),
       tenue_image, rien, lambda: ev(*M["p"], "LEFTMOUSE", "PRESS"), lambda: ev(M["p"][0] - 200, M["p"][1] - 80), rien, shot("main"), lambda: ev(*M["p"], "LEFTMOUSE", "RELEASE"), lambda: ev(*M["p"], "SPACE", "RELEASE"), rien, op(lambda: setattr(r3(), "view_camera_offset", (0, 0))),

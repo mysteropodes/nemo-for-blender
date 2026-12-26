@@ -44,6 +44,7 @@
 - The **Create the Motion workspace** window says exactly what changes in Blender, and how to go back.
 - Fitting the comp to the view leaves nothing hidden under the toolbar or the bar at the bottom.
 - On Blender 5.2, changing the layout or moving a panel no longer stops halfway with an error.
+- With the OpenGL graphics backend, rendering a comp that uses blend modes could close Blender. The 3D views now wait until that render is finished.
 
 **Known limits**
 - A drawing with many strokes is slow to show and render once a mask or a matte cuts it: every stroke is cut again on each frame.
