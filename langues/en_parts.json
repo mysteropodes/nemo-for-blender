@@ -1,0 +1,14 @@
+{
+"Camembert": "Pie",
+"Part du tour": "Share of the circle",
+"Trou": "Hole",
+"Parts": "Slices",
+"Écart entre les parts": "Gap between slices",
+"Coins un par un": "Corners one by one",
+"Coins du haut": "Top corners",
+"Coins du bas": "Bottom corners",
+"Un rayon par angle, ou le même pour tous": "One radius per corner, or the same for all",
+"Régler chaque coin": "Set each corner",
+"Pie chart, donut, anneau, jauge, part, arc, cercle ouvert, progress ring, radial": "Pie chart, donut, ring, gauge, slice, arc, open circle, progress ring, radial",
+"Corner radius, rayon par coin, onglet, bulle, coins indépendants": "Corner radius, radius per corner, tab, bubble, independent corners"
+}

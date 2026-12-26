@@ -1,7 +1,7 @@
 """Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte. La liste des effets à poser est dans fx_vitrine.py."""
 import bpy
 from . import boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui
-from . import fx, fx_cartes as cartes, fx_degrade_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops
+from . import cloneur_ui, fx, fx_cartes as cartes, fx_degrade_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops
 from .fx import CATS, CHOICE, FX, J, L, S
 from .fx_table_plus import G
 from .fx_unites import name
@@ -145,6 +145,8 @@ def body(c, o, i, kind, t):
     rows = lambda qs: lines(c, o, i, kind, qs, t)
     if kind == "grains":
         fx_grains_ui.draw(c, o, i, params(kind, o, i), rows)
+    elif kind == "cloneur":
+        cloneur_ui.draw(c, o, i, params(kind, o, i), rows)
     elif kind == "boite":
         boite_ui.draw(c, o, i, params(kind, o, i), rows)
     elif kind == "degrade":

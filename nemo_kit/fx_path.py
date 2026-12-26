@@ -159,7 +159,11 @@ def even(net, curves):
 
 
 def corner(net, geo, I, letters=False):
-    """Arrondir les angles : seulement les vrais angles, pas les points déjà lisses"""
+    return corner_by(net, geo, I, letters, lambda _curves: px(net, I["Rayon"], 0.0))
+
+
+def corner_by(net, geo, I, letters, radius):
+    """Arrondir les angles : seulement les vrais angles, pas les points déjà lisses. radius(tracés) → le rayon, qui peut changer d'un angle à l'autre"""
     def change(curves, _solid):
         h, p = net("GeometryNodeInputCurveHandlePositions").outputs, position(net)
         flow = net.vec("DOT_PRODUCT", net.vec("NORMALIZE", net.vec("SUBTRACT", p, h[0])), net.vec("NORMALIZE", net.vec("SUBTRACT", h[1], p)))
@@ -169,7 +173,7 @@ def corner(net, geo, I, letters=False):
             near.append(net.vec("DISTANCE", p, net("GeometryNodeFieldAtIndex", {"Value": p, "Index": n}, data_type="FLOAT_VECTOR", domain="POINT").outputs[0]))
         slope = net.math("SQRT", net.math("DIVIDE", net.math("ADD", 1.0001, flow), net.math("SUBTRACT", 1.0001, flow)))
         most = net.math("MULTIPLY", net.math("MULTIPLY", net.math("MINIMUM", *near), .499), slope)
-        r = net.math("MULTIPLY", net.math("MINIMUM", px(net, I["Rayon"], 0.0), most), net.math("LESS_THAN", flow, .99))
+        r = net.math("MULTIPLY", net.math("MINIMUM", radius(curves), most), net.math("LESS_THAN", flow, .99))
         return net("GeometryNodeFilletCurve", {0: even(net, curves), "Radius": r, "Limit Radius": True}).outputs[0]
     return remake(net, geo, I, letters, change)
 

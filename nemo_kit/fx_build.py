@@ -109,8 +109,10 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
 
 BODY = {"pin": pin, "tile": tile, "disp": None, "echo": echo, "boole": None, "mask": mask, "repeat": repeat, "turb": turb, "wave": wave, "twirl": twirl, "bulge": bulge}
 PARTED = {"particles", "grains", "spectrum", "scope", "reseau"}             # dessinent autre chose que le calque, de leurs deux couleurs
-BARE = {"forme", "rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
+BARE = {"forme", "camembert", "angles", "rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
 BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND)
+COPIES = ("repeat", "cloneur")
+MARKED = {"effector", "cloneur", *fx_plus.FOLD}                    # laissent une marque sur chaque copie : la matière doit savoir de quel effet
 HALO = ["Rayon", "Direction", "Distance", "Sorte", "Large"]
 
 
@@ -135,7 +137,7 @@ def ordered(o, on, homes, letters, img):
         sharp = caches.DRAWN in o and not plume_masque.used(o)                                      # un masque dessiné sans contour progressif : son bord reste celui du tracé
         order += (blur or [(i, k) for i, k in on if k == "mask" and not sharp])[:1]                 # en dernier : l'ombre et la lueur partent de la forme nette
     order += [(i, k) for i, k in on if k in fx_dedans.BODY and not img]
-    order += [(i, k) for i, k in on if k == "tile" and not img] + [(i, k) for i, k in on if k in fx_plus.FOLD and not img] + [(i, k) for i, k in on if k in PARTED] + [(i, k) for i, k in on if k == "repeat"] + [(i, k) for i, k in on if k == "effector"] + [(i, k) for i, k in on if k == "echo"]
+    order += [(i, k) for i, k in on if k == "tile" and not img] + [(i, k) for i, k in on if k in fx_plus.FOLD and not img] + [(i, k) for i, k in on if k in PARTED] + [(i, k) for i, k in on if k in COPIES] + [(i, k) for i, k in on if k == "effector"] + [(i, k) for i, k in on if k == "echo"]
     if any(k == "tube" for _i, k in order):             # le tube remplace le trait
         order = [q for q in order if q[1] != "stroke"]
     if o.type != "CURVE":
@@ -146,7 +148,7 @@ def ordered(o, on, homes, letters, img):
     if o.type in {"CURVE", "FONT"} and not letters:     # les tracés arrivent nus : les remplir avant de les copier, ou à la fin
         todo, order, bare = order, [], True
         for q in todo:
-            if bare and q[1] in {"repeat", "effector", "echo"}:
+            if bare and q[1] in {*COPIES, "effector", "echo"}:
                 order.append((0, "fond"))
             bare = q[1] in BARE
             order.append(q)
@@ -168,7 +170,7 @@ class Pile:
     def __init__(self, o, homes, letters, own, img, order, aims):
         from . import fx_rough
         self.o, self.homes, self.letters, self.own, self.img, self.aims = o, homes, letters, own, img, aims
-        self.extra = {k if k not in {"effector", *fx_plus.FOLD} else f"{k}{i}" for i, k in order if k in {"echo", "effector", *fx_plus.FOLD} or k == "tile" and not img}
+        self.extra = {k if k not in MARKED else f"{k}{i}" for i, k in order if k in {"echo", *MARKED} or k == "tile" and not img}
         self.has_stroke = any(k == "stroke" for _i, k in order)
         self.mat, self.strokes = o.active_material, {}
         self.scene = next(iter(scenes(o)), bpy.context.scene)
@@ -211,7 +213,9 @@ class Pile:
 
     def fitted(self, i, kind, body, name, far):
         """Le même effet, selon ce qu'est le calque (lettres, tracés, dossier) et ce que disent ses listes"""
-        from . import fx_forme, fx_more, fx_path, fx_rope
+        from . import fx_forme, fx_more, fx_parts, fx_path, fx_rope
+        from . import fx_cloneur
+        from .fx_time import holder
         from .comp import size_units
         o, letters, order, how, h = self.o, self.letters, self.order, deform, self.homes.get(i)
         if kind in BEND and o.type not in {"MESH", "GREASEPENCIL"}:
@@ -237,17 +241,20 @@ class Pile:
         elif kind == "effector":
             far, band, out = o.get(prop(i, "zone")), o.get(prop(i, "genre"), 0) > .5, o.get(prop(i, "agit"), 0) > .5
             far = far if isinstance(far, bpy.types.Object) else None
-            whole = next(q for q in order if q[1] in {"repeat", "effector"})[0] == i
+            whole = next(q for q in order if q[1] in {*COPIES, "effector"})[0] == i
             body, name = fx_more.effector(i, whole, band, out), f"{name} {i}" + " (seul)" * whole + " (bande)" * band + " (dehors)" * out
         elif kind == "repeat" and any(k == "effector" for _n, k in order):
-            last = [n for n, k in order if k == "repeat"][-1] == i
+            last = [n for n, k in order if k in COPIES][-1] == i
             body, name = (lambda net, geo, I: repeat(net, geo, I, True)) if last else body, name + " (en pièces)" * last
+        elif kind == "cloneur":
+            body, name = fx_cloneur.recipe(o, i, name)
+            far = holder(o)
         elif kind == "tube":
             sort = fx_more.SORTS[int(o.get(prop(i, "genre"), 1))]
             body, name = fx_more.tube(sort), f"{name} ({sort})"
         elif kind == "mask" and plume_masque.used(o):
             body, name = (plume_masque.follow, name + " (bord doux)") if caches.DRAWN in o else (plume_masque.carry, name + " (plume)")
-        elif (kind in fx_path.BODY or kind in {"mask", *fx_dedans.BODY}) and letters:
+        elif (kind in fx_path.BODY or kind in fx_parts.BODY or kind in {"mask", *fx_dedans.BODY}) and letters:
             body, name = (lambda net, geo, I, f=body: f(net, geo, I, True)), name + " (lettres)"
         return body, name, far
 
@@ -270,6 +277,9 @@ class Pile:
             from .fx_grains_trace import source, value
             on = lambda k: x if isinstance(x := value(o, i, k), bpy.types.Object) and x != o else None
             out.update({"Calque": on("carte"), "Mur": on("mur"), "Émetteur": source(o, i)})
+        if kind == "cloneur":
+            from . import fx_cloneur
+            out.update({s: fx_cloneur.given(o, i, k) for k, s in fx_cloneur.SOCKETS.items()})
         if kind in {"stroke", "tube", "extrude"}:
             self.strokes[i] = out["Matière 2"].name
             if kind == "extrude":                       # le biseau se dessine après la forme, les flancs avant : il lui faut sa matière
@@ -283,12 +293,12 @@ class Pile:
         return {f"d{int(value(self.o, i, 'dessin'))}", f"m{int(value(self.o, i, 'fusion'))}"} if kind == "grains" else set()
 
     def made(self, m, i, kind, maker):
-        from . import fx_grains
+        from . import fx_cloneur, fx_grains
         """Un effet qui a son propre groupe → ({entrée : réglage}, {entrée : valeur})"""
         o, h, qs = self.o, self.homes.get(i), FX[kind][3] if kind in FX else []
         body, name, far, other, more = self.recipe(i, kind, maker, fr(FX[kind][0]) if kind in FX else "Fond" if kind == "fond" else "Fond à part")
         qs = qs if other is None else other
-        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()), body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else boite_pose.SOCKETS.get(kind, kind == "particles"))
+        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()), body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else boite_pose.SOCKETS.get(kind, kind == "particles"))
         link = {fr(q[1]): prop(i, q[0]) for q in qs if q[2] == F} | more
         if kind == "rough" and o.type == "GREASEPENCIL" and "Encre" in o.modifiers:      # sur les traits, avant qu'ils deviennent des surfaces
             o.modifiers.move(len(o.modifiers) - 1, o.modifiers.find("Encre"))
@@ -338,14 +348,14 @@ class Pile:
 
 
 def build(o):
-    from . import comp_lu, fx_more, fx_path, fx_rope, fx_rough, mattes_image, text_range
+    from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
     own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières
-    BODY.update(fx_path.BODY, **fx_bend.BODY, **fx_dedans.BODY, forme=None, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
+    BODY.update(fx_path.BODY, **fx_parts.BODY, **fx_bend.BODY, **fx_dedans.BODY, forme=None, cloneur=None, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))
     p.build()

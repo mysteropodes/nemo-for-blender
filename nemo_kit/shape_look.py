@@ -1,7 +1,7 @@
 """Fond et Contour des formes et des textes, en direct dans le panneau Propriétés. Le contour est l'effet « Contour » : ses autres réglages (tirets, effilé, début, fin) sont dans Options d'effet."""
 import bpy
 from bpy.props import BoolProperty, FloatProperty, FloatVectorProperty
-from . import fx, fx_degrade_ui, panes, peinture
+from . import coins_angles, fx, fx_degrade_ui, panes, peinture
 from .coins import angular, corner, round_get, round_set
 from .fond_contour import fill_get, fill_set, lay, put, stroke, value
 from .layers import color_source
@@ -35,6 +35,8 @@ def draw(l, o):
     fx_degrade_ui.button(v, o, 2)
     if of_line(o):
         fx_degrade_ui.row(c, o, 2)
+    if coins_angles.draw(c, o):
+        return
     if corner(o) or angular(o) or o.type == "FONT":
         s = corner(o)
 
@@ -42,7 +44,7 @@ def draw(l, o):
             p = fx.path(s[0], "rayon")
             on = bool(T() and T().curves_for(o, p))
             r.operator("nemo_kit.stopwatch", text="", icon="PREVIEW_RANGE", emboss=on, depress=on).path = p
-        panes.line(c, "Coins", watch if s else None).prop(o, "ak_round", text="")
+        panes.line(c, "Coins", watch if s else None, coins_angles.button if o.type == "CURVE" else None).prop(o, "ak_round", text="")
 
 
 def draw_text(l, context):

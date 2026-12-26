@@ -1,6 +1,6 @@
 # Every file
 
-The 580 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 612 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -18,11 +18,14 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `boite_modeles.py` | Les modèles de l'effet Boîte |
 | `boite_table.py` | L'effet Boîte : une boîte derrière un texte, ses lignes, ses mots ou ses lettres |
 | `bow.py` | La trajectoire d'un trait, courbée à la main par ses deux poignées comme dans Nemo : l'une au départ, l'autre à l'arrivée |
+| `brosse_mines.py` | Les mines de crayon et les encres qui accrochent, calculées ici : une image longue de la quantité d'encre, de 0 à 1, qui va d'un bord à l'autre du trait et se répète sans couture |
 | `brosse_motifs.py` | Les textures de brosse du kit, calculées ici : une image de la quantité d'encre, de 0 à 1, qui se répète sans couture |
 | `brosse_trait.py` | Ce qu'une brosse fait d'un trait : pointes, pression, vitesse, plume plate, irrégularités, poils, points |
+| `brosses_animation.py` | Les brosses de l'animation dessinée : les crayons du rough et du clean, les plumes et les feutres de l'encrage |
 | `camera_math.py` | Les calculs du suivi de caméra 3D, sans Blender : trier ce qui bouge de ce qui est fixe, reconnaître un trépied, choisir deux images de départ, trouver le plan sous un clic |
 | `cff.py` | Lettres d'une police CFF (Type 2), incluses dans un PDF ou un .ai |
 | `cherche.py` | La liste des commandes que la recherche propose |
+| `cloneur_table.py` | L'effet Duplicateur animé : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `col_places.py` | Colonnes de droite de la timeline : leur place, leur largeur, leur ordre |
 | `console_tri.py` | Le tri de la console, sans Blender : quelles commandes répondent à ce qu'on tape, et dans quel ordre |
 | `couleurs.py` | D'une couleur de l'écran à une couleur de calcul, et retour ; et son écriture en six chiffres |
@@ -48,6 +51,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
 | `liens.py` | Dessins liés : un seul dessin, posé sur plusieurs images |
 | `lignes_texte.py` | Couper un texte en lignes |
+| `liste_collee.py` | Une liste collée depuis un tableur, un mail ou un fichier : ses lignes, ses colonnes, et ce que veut dire chaque case |
 | `machine.py` | Ce qui change d'un système à l'autre : touche Cmd ou Ctrl, dossiers, corbeille, ouverture d'un fichier, ffmpeg |
 | `maille.py` | Maillage léger d'une image : des sommets, un bord, des triangles |
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
@@ -124,11 +128,14 @@ The comp, its layers, the effects, the render.
 | `cases.py` | Les cases choisies dans la grille des dessins, et les images qu'elles visent |
 | `cells.py` | La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo |
 | `chrono.py` | Le chronomètre d'une propriété : une première clé, ou plus aucune |
+| `cloneur_espace.py` | Duplicateur animé en 3D : la profondeur de chaque copie, la sphère, l'hélice, un tracé ou un volume suivis pour de bon, l'ensemble qui tourne |
+| `cloneur_pose.py` | Pose les réglages du Duplicateur animé sur un calque, à la mesure de son dessin : des copies qui ne se couvrent pas dès le premier clic |
 | `coins.py` | Les coins arrondis d'une forme |
 | `comp.py` | La compo : vue de dessus, 100 px = 1 unité, X/Y comme dans After (Y vers le haut) |
 | `comp_cadre.py` | Compo posée dans une autre : son cadre, qui la coupe à la taille de sa compo d'origine, ses durées et sa cadence |
 | `comp_copie.py` | Compo posée dans une autre : copier ses calques vers l'origine, ou de l'origine vers le reflet |
 | `comp_empreinte.py` | Compo posée dans une autre : l'empreinte d'un calque, qui dit s'il a changé d'un côté ou de l'autre |
+| `comp_joue.py` | Comment une compo posée se lit : une fois, en boucle, en aller-retour, à l'envers ou sur une seule image, à sa vitesse, d'une image à une autre |
 | `comp_layer.py` | Une compo posée dans une autre, comme un calque |
 | `comp_lien.py` | Compo posée dans une autre : ses marques, et ce qu'elles disent |
 | `comp_lu.py` | Quelle compo montre un dossier, et lesquelles s'emboîtent |
@@ -156,6 +163,8 @@ The comp, its layers, the effects, the render.
 | `export_rive_scene.py` | Le montage d'une compo en un artboard Rive : la hiérarchie des calques et de leurs parents, les opacités, les découpes, l'ordre d'affichage |
 | `export_svg.py` | Export SVG : l'image courante en dessin vectoriel, pour Illustrator, Figma ou une page web |
 | `expose.py` | Réglages exposés : ce qu'une compo laisse régler de l'extérieur, exemplaire par exemplaire (docs/REGLAGES_EXPOSES.md) |
+| `expose_calque.py` | Ce qu'un calque peut laisser régler : son texte, sa police, ses couleurs, son image, sa place, et les réglages de ses effets |
+| `expose_copies.py` | Les copies d'une compo, vues comme les lignes d'un tableau : une colonne par réglage exposé |
 | `expose_habit.py` | Un exemplaire porte ses réglages exposés (expose.py) : ses valeurs vont dans les reflets de ses calques, et ne remontent jamais à l'original |
 | `expose_propose.py` | Ce que le kit propose d'exposer tout seul : les textes, les couleurs que plusieurs calques partagent, les images fixes |
 | `expose_variantes.py` | Les variantes d'une compo : des séries de réglages qui portent un nom (une langue, une couleur, un client), rangées dans l'original et posées d'un clic sur n'importe quel exemplaire |
@@ -187,11 +196,14 @@ The comp, its layers, the effects, the render.
 | `fx_alpha.py` | Les effets qui ne changent que la transparence d'une matière |
 | `fx_audio.py` | Spectre du son et Onde du son : un calque de son, dessiné entre deux points ou le long d'un tracé |
 | `fx_bend.py` | Déformer, courber, plier : la géométrie des effets arrivés avec la 0.8 |
+| `fx_brule.py` | Papier brûlé, arrivé avec la 0.8.5 : le calque noircit, rougeoie puis disparaît, tache par tache |
 | `fx_build.py` | Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec |
 | `fx_cadre.py` | Le cadre d'un calque avant ses effets |
 | `fx_calques.py` | Les calques d'effets d'une compo : lesquels, et le composite est-il le nôtre |
+| `fx_cassette.py` | Cassette vidéo, arrivée avec la 0.8.5 : tout ce qui est dessous passe par un vieux magnétoscope |
 | `fx_choisis.py` | Ce que la liste d'effets retient d'une fois sur l'autre : les favoris, les derniers posés, et la façon de la montrer |
 | `fx_clip.py` | Copier un effet ou une propriété, comme dans After : on clique son nom (timeline ou volet Effets), Cmd+C, puis Cmd+V sur d'autres calques |
+| `fx_cloneur.py` | Duplicateur animé : les copies d'un calque, rangées, variées et mises en mouvement sans clé sur chacune |
 | `fx_color.py` | Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière |
 | `fx_comp.py` | Calques d'effets : leurs effets passent sur ce qui est dessous |
 | `fx_dedans.py` | Ce qui se lit près du bord d'un calque, vers l'intérieur : ombre intérieure et bords en relief |
@@ -210,12 +222,16 @@ The comp, its layers, the effects, the render.
 | `fx_lut.py` | Table de couleurs (.cube) : l'étalonnage d'un film, posé sur un calque ou sur toute la compo |
 | `fx_maille.py` | Maillage souple : une grille de points posée sur le calque |
 | `fx_more.py` | Effecteur de copies, tube et corde, extrusion : trois outils de Blender habillés en effets d'After, en nœuds de géométrie |
+| `fx_motifs.py` | Images faites de rien, arrivées avec la 0.8.5 : cellules, lignes de vitesse, champ d'étoiles |
 | `fx_noeuds.py` | Les nœuds d'une matière que tous les effets partagent : lire un réglage, retrouver l'image et la couleur d'origine, défaire |
+| `fx_palette.py` | Couleurs arrivées avec la 0.8.5 : mélangeur de couches, couleurs en cycle, dégradé fluide |
 | `fx_papier.py` | Aquarelle : tout ce qui est dessous devient un lavis sur du papier |
+| `fx_parts.py` | Deux formes à régler : « Camembert » (part, anneau, jauge, morceaux) prend la place du dessin, à sa taille ; « Coins un par un » arrondit chaque angle à son rayon |
 | `fx_path.py` | Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même |
 | `fx_pieces.py` | Briser en morceaux et Particules |
 | `fx_pile.py` | La pile d'effets d'un calque : lire ses effets, leurs réglages, et ce qui leur va |
 | `fx_plus.py` | Effets arrivés avec la 0.8 |
+| `fx_remue.py` | Mouvements arrivés avec la 0.8.5 : bandes brouillées, ronds dans l'eau, dessin qui tremble, pixels étirés, verre cannelé, couleurs décalées |
 | `fx_reseau.py` | Réseau de points : des points qui flottent dans la forme, reliés dès qu'ils sont assez près |
 | `fx_reste.py` | Ce que la géométrie laisse à la matière : les morceaux d'une copie qui ne doivent pas se voir |
 | `fx_rope.py` | Gravité sur un trait : la forme devient une ficelle qui tombe, pend et se balance |
@@ -223,9 +239,11 @@ The comp, its layers, the effects, the render.
 | `fx_rough.py` | Contours bruts : ronge les bords du calque, comme une encre sèche, un papier déchiré ou de la rouille |
 | `fx_shift.py` | Décalage temporel : chaque endroit d'une vidéo montre un autre moment, selon la lumière d'une carte |
 | `fx_table.py` | La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent |
+| `fx_table_085.py` | La table des effets arrivés avec la 0.8.5, à la suite de fx_table_plus.py : mêmes colonnes |
 | `fx_table_plus.py` | La table des effets arrivés avec la 0.8.2, à la suite de fx_table.py : mêmes colonnes |
 | `fx_time.py` | Effets de temps : écho et postérisation temporelle |
 | `fx_tons.py` | Couleurs et lumières arrivées avec la 0.8.2 : verre coloré, équilibre des couleurs, ondes en anneaux, reflets d'eau, mélange avec un autre calque |
+| `fx_trames.py` | Trames arrivées avec la 0.8.5 : points d'imprimerie, pixels tramés, image en caractères, écran cathodique |
 | `fx_turn.py` | Dessin au curseur : les dessins d'un calque (une rotation, une bouche, un clignement) défilent avec un réglage animable, plus avec la tête de lecture |
 | `fx_under.py` | Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit |
 | `fx_unites.py` | L'unité de chaque réglage d'effet et son nom dans le volet : des %, des °, des px, et un curseur quand la valeur va d'un bout à l'autre |
@@ -262,12 +280,15 @@ The comp, its layers, the effects, the render.
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
+| `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
 | `multiparent.py` | Multi Parent : un calque suit plusieurs parents, chacun avec une influence de 0 à 100 % qui s'anime, et passe de l'un à l'autre sans sauter |
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |
 | `net_nid.py` | Des groupes de nœuds dans un groupe |
 | `nommer.py` | Donner un nom à un calque, un dossier ou une compo posée ; les expressions qui le citent suivent |
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |
+| `nul_suit.py` | Où est le point d'un tracé qu'un nul suit, à une image donnée : pour les expressions et les calculs de position |
+| `nuls_points.py` | Des nuls sur les points d'un tracé, tous ou ceux qu'on a choisis : ils les tirent, ou ils les suivent |
 | `outil_actif.py` | L'outil en cours dans la vue, et le calque sur lequel il travaille |
 | `paint.py` | Calque de peinture : des traits de Grease Pencil, convertis à la volée en vraie matière de calque |
 | `pair_span.py` | Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne |
@@ -403,13 +424,16 @@ Timeline, panels, menus, gestures, shortcuts.
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |
+| `cloneur_ui.py` | Le panneau du Duplicateur animé : les modèles, les groupes repliables, et ce qu'il attend tant qu'il n'a pas de tracé |
+| `coins_angles.py` | Dans les Propriétés, un rayon par angle : l'effet « Coins un par un » (fx_parts.py), qui prend la suite de l'arrondi unique, et l'inverse |
 | `col_bords.py` | Titres des colonnes de la timeline, à la souris, comme dans After : tirer un bord change la largeur, le double-clic l'ajuste au plus long contenu, tirer un titre déplace la colonne |
 | `columns.py` | Les colonnes de la timeline, comme dans After : clic droit sur leurs titres pour les afficher ou les masquer, F4 pour alterner Options et Modes |
 | `commands.py` | Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume |
+| `comp_joue_ui.py` | La lecture d'une compo posée, dans les Propriétés : chaque réglage agit tout de suite |
 | `comp_ops.py` | Compo : la créer, la régler |
 | `comp_ui.py` | Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse |
 | `comps.py` | Régler plusieurs compos à la fois (taille, cadence, durée, fond), en faire une copie vraiment indépendante, la recadrer sur son contenu |
-| `connect.py` | Relier des calques par un trait qui les suit, et attacher les points d'une forme à des nuls |
+| `connect.py` | Relier des calques par un trait qui les suit, et détacher une forme de ce qui tire ses points |
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `depart.py` | Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule |
@@ -426,7 +450,10 @@ Timeline, panels, menus, gestures, shortcuts.
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |
+| `expose_choisir.py` | Choisir dans l'image ce qu'une compo laisse régler : on survole, le calque s'entoure ; on clique, ses réglages se cochent |
 | `expose_ops.py` | Les commandes des réglages exposés : exposer, ranger, revenir à l'original, lui envoyer une valeur, remplacer une image, garder et poser une variante |
+| `expose_police.py` | La police d'un exemplaire, prise dans un fichier |
+| `expose_tableau.py` | Le tableau des copies : une ligne par copie de la compo, une colonne par réglage exposé, et tout se règle sur place |
 | `expose_ui.py` | Le volet « Réglages exposés » |
 | `expr_dessin.py` | Le dessin du champ d'expression dans la timeline, de ses propositions, de la ligne « Expression : … » et du graphe du résultat |
 | `expr_field.py` | Le champ d'expression d'After, dans la timeline : la ligne « Expression : Opacité » sous la propriété, et son code en face, dans la zone des barres |
@@ -486,6 +513,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `marqueurs_numeros.py` | Marqueurs numérotés, comme dans After : Maj + un chiffre en pose un à la tête de lecture, le chiffre seul y retourne |
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
+| `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
 | `modes_ui.py` | Choisir un mode de fusion, poser un cache |
 | `motion_path.py` | La trajectoire de la Position sur la compo, comme dans After : un point par image, un carré par clé, à attraper à la souris |
 | `mouse.py` | Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After |
@@ -493,6 +521,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `naviguer.py` | Molette, deux doigts et touches de zoom : dans la timeline et dans la compo, avec les gestes d'After |
 | `nom_saisie.py` | Renommer sur place, dans la liste de la timeline : le champ prend la place du nom du calque, du dossier ou de la compo posée |
 | `nouveau_calque.py` | La commande Nouveau calque : solide, texte, forme, nul, dégradé, calque d'effets, manette |
+| `nuls_points_ui.py` | Clic droit sur un point d'un tracé : des nuls sur ce point, sur les points choisis ou sur tout le tracé, et un nul qui voyage le long du tracé |
 | `outils_clic.py` | Reconnaître le double-clic sur un bouton d'outil : Blender n'envoie à un bouton que des clics simples |
 | `outils_compo.py` | Les outils qui agissent à la souris dans la compo : tracer une forme ou un objet, poser un texte ou un coin, zoomer, bouger la caméra |
 | `outils_double.py` | Double-clic sur un bouton d'outil, comme dans After : une forme aux mesures de la compo ou de l'image choisie, la vue ajustée, ou à 100 % |
@@ -514,12 +543,14 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
 | `pastilles.py` | Les deux carrés de couleur de la barre d'outils, Fond et Contour, l'un sur l'autre comme dans After : clic pour choisir la couleur, double flèche pour les échanger, pastille barrée pour « aucune », et la pipette |
 | `peek.py` | Où sont les volets à l'écran : Blender ne le dit pas à Python |
+| `pelure_calage.py` | Caler la pelure : déplacer ou tourner les dessins voisins, à l'écran seulement, pour les poser sous celui qu'on fait |
 | `pelure_pleine.py` | La pelure réglée dessin par dessin : chaque dessin voisin en une couleur, à la hauteur de sa barre |
 | `pelure_traits.py` | La pelure en contour seul : les dessins voisins en lignes fines, sans épaisseur ni aplat, pour voir où passe le trait |
 | `pelure_volet.py` | Le volet « Pelure d'oignon » : une barre par dessin voisin, les précédents à gauche, les suivants à droite |
 | `pen.py` | La plume, comme dans After |
 | `pen_plume.py` | La plume de contour progressif : on tire le bord d'un masque ou d'une forme, à l'endroit voulu, pour y adoucir plus ou moins le fondu |
 | `petites_touches.py` | Les petites commandes d'After qui n'ont qu'une touche : toutes les clés, clé d'ancrage, compos voisines, et les signes que Blender ne reconnaît pas sur un clavier français |
+| `pinceau_fond.py` | Pinceau de remplissage : peindre large SOUS le trait, sans l'abîmer |
 | `pivot.py` | Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After |
 | `planche_vue.py` | Le volet « Planche » : une vignette par dessin clé du calque choisi, ou de la compo posée |
 | `preferences.py` | Les préférences de l'extension : raccourcis, alignement, influence des lissages, lecteur des modes de fusion, habillage |
@@ -588,6 +619,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `track.py` | Suivi du mouvement et stabilisation, comme le panneau Suivi d'After |
 | `track_points.py` | Suivi du mouvement : la vidéo, son temps, les points suivis, le calcul |
 | `track_poses.py` | Suivi du mouvement : ce qu'on en fait, attacher, épingler, stabiliser |
+| `traits_calque.py` | Envoyer des traits sur un autre calque de dessin, ou sur un nouveau, sans qu'ils bougent à l'écran : trait d'un côté, couleur de l'autre, un bras à part… Le calque qui reçoit garde ses dessins : s'il tenait une image plus ancienne, elle est recopiée ici d'abord, et rien ne change avant |
 | `traj_main_ui.py` | Dessiner la trajectoire à la souris : on lance, on appuie dans la compo et on bouge |
 | `traj_outils.py` | Trajectoire : lisser, tourner, suivre un tracé |
 | `tremble_ui.py` | Le volet « Trait qui tremble » d'un calque de dessin : le poser, le régler, l'enlever |

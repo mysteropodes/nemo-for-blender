@@ -1,6 +1,6 @@
 """La barre au-dessus des cases, et leurs menus"""
 import bpy
-from . import keybar, pelure_volet
+from . import keybar, pelure_calage, pelure_volet
 
 
 # ---------------------------------------------------------------- menus et barre
@@ -91,6 +91,7 @@ class AK_PT_onion(bpy.types.Panel):
         r.prop(s, "ak_onion_out")
         l.operator("nemo_kit.pelure_do", text="Régler dessin par dessin…", icon="ALIGN_BOTTOM").do = "OPEN"
         pelure_volet.settings(l, context)
+        pelure_calage.settings(l, context.scene)
 
 
 def head(self, context):

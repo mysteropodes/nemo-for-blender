@@ -161,6 +161,8 @@ class AK_MT_layer(_M, bpy.types.Menu):
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do
         l.operator("nemo_kit.svg", text="Copier en SVG").to = "CLIP"
+        if context.object and context.object.type == "GREASEPENCIL":
+            l.menu("AK_MT_traits_calque")
         l.operator("nemo_kit.duplicate", text="Dupliquer")
         cmd(l, "nemo_kit.layer_split", "Scinder le calque", tl=True)
         cmd(l, "nemo_kit.erase", "Supprimer", tl=True)
