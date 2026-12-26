@@ -88,9 +88,11 @@ L'étape 4 n'est pas à refaire, sauf si les notes de version le disent. Si tu u
 
 **Tu veux juste les menus de Blender un moment ?** Dans une compo : **Affichage › Commandes Blender d'origine**.
 
+**Tu veux juste retrouver tes couleurs ?** **Édition › Préférences… › Add-ons**, déplie **Nemo Kit**, et clique **Apparence d'avant**. Éteindre Nemo Kit le fait aussi.
+
 Pour tout retirer, suis cet ordre :
 
-1. **Édition › Préférences… › Add-ons**, déplie **Nemo Kit**, et clique **Apparence d'avant**. Fais-le **avant** de retirer l'extension : tes anciennes couleurs sont gardées dedans.
+1. Ouvre Blender, puis **Édition › Préférences…**. Désinstalle depuis Blender, pas en supprimant le dossier : c'est comme ça que les couleurs, la police et les bordures que tu avais reviennent toutes seules. Ce que tu as changé toi-même depuis reste comme tu l'as mis.
 2. À gauche, clique **Obtenir des extensions**. Sous **Installées**, clique la petite flèche **⌄** à côté de **Nemo Kit**, puis **Désinstaller**. Fais pareil pour Kease si tu n'en veux plus.
 3. Quitte Blender.
 4. Seulement si tu avais coché **Démarrer toujours ainsi** : dans le dossier indiqué à l'étape 4, remets ta copie de `startup.blend`. Si tu n'en avais pas, supprime `startup.blend` : Blender retrouve son écran de départ.

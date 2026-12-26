@@ -14,5 +14,6 @@ def register():
 
 
 def unregister():
+    theme.adieu()                                       # tant que les préférences du kit se lisent encore
     for m in reversed(MODULES):
         m.unregister()

@@ -118,10 +118,11 @@ def s4():
 
 
 def s5():
+    from bl_ext.user_default.nemo_kit.vue_prise import cadre
     for a in W().screen.areas:
         if a.type == "VIEW_3D":
             with ctx(a):
-                bpy.ops.view3d.view_center_camera()
+                cadre(bpy.context)
         elif a.type == "NLA_EDITOR":                    # il reste 2 px d'éditeur : la tête de lecture n'a pas à y passer
             with ctx(a):
                 bpy.ops.view2d.pan(deltax=1000000)
@@ -173,10 +174,11 @@ def p3():
 
 
 def p4():
+    from bl_ext.user_default.nemo_kit.vue_prise import cadre
     a = next(a for a in W().screen.areas if a.type == "VIEW_3D")
     with ctx(a):
         bpy.ops.nemo_kit.tool(tool="SELECT")
-        bpy.ops.view3d.view_center_camera()
+        cadre(bpy.context)
     a.spaces.active.region_3d.view_camera_zoom -= 1.5
 
 

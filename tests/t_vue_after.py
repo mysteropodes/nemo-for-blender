@@ -34,12 +34,25 @@ def v_roue(n, k): return lambda: (lambda q: ok(n, abs(pct() / M["z"] / k - 1) < 
 def v_pct(n, v): return lambda: ok(n, abs(pct() - v) < .6, round(pct(), 1))
 def tourne(): canvas.set_angle(r3(), math.radians(35)); canvas.show(A("VIEW_3D"))
 Q = [esc, rien, op(debut), rien, roue("WHEELUPMOUSE", 2), *at, v_roue("molette : zoom avant, le point sous la souris ne bouge pas", 1.44), roue("WHEELDOWNMOUSE", 2), *at, v_roue("molette : zoom arrière, pareil", 1 / 1.44), roue("WHEELUPMOUSE", 1, alt=True), *at, v_roue("Alt+molette : zoom, et pas une autre image", 1.2), lambda: ok("Alt+molette : la tête de lecture n'a pas bougé", S().frame_current == 1 or S().frame_current == S().frame_start, S().frame_current),
-     op(tourne), rien, roue("WHEELUPMOUSE", 2), *at, v_roue("molette, vue tournée", 1.44), op(lambda: canvas.straight(bpy.context)), op(lambda: bpy.ops.nemo_kit.viewer(do="zoom", value="40")), rien]
+     *([op(tourne), rien, roue("WHEELUPMOUSE", 2), *at, v_roue("molette, vue tournée", 1.44)] if canvas.READY else [lambda: print("A PART vue tournée | ce Blender ne sait pas tourner la vue d'une caméra", flush=True)]), op(lambda: canvas.straight(bpy.context)), op(lambda: bpy.ops.nemo_kit.viewer(do="zoom", value="40")), rien]
 for n, k, v in ((". : cran suivant", "PERIOD", 50), (". : 100 %", "PERIOD", 100), (", : cran d'avant", "COMMA", 50), (", : 33 %", "COMMA", 33.3), ("/ : 100 %", "SLASH", 100)): Q += [K(k), *at, v_pct(n, v)]
-def adapte(n): return lambda: ok(n, 20 < pct() < 100 and not canvas.turned(r3()) and max(map(abs, r3().view_camera_offset)) < .001, round(pct(), 1))
+def visible():
+    """Ce qu'aucune barre ne couvre dans la vue : (x0, y0, x1, y1)"""
+    a = A("VIEW_3D"); r = G("VIEW_3D", "WINDOW"); q = {k: next(((g.x, g.y, g.x + g.width, g.y + g.height) for g in a.regions if g.type in ("HEADER", "TOOL_HEADER", "TOOLS", "UI") and g.alignment == k and min(g.width, g.height) > 1), None) for k in ("LEFT", "RIGHT", "BOTTOM")}
+    haut = min([g.y for g in a.regions if g.type in ("HEADER", "TOOL_HEADER") and g.alignment == "TOP" and g.height > 1] + [r.y + r.height])
+    return max(r.x, q["LEFT"][2] if q["LEFT"] else 0), max(r.y, q["BOTTOM"][3] if q["BOTTOM"] else 0), min(r.x + r.width, q["RIGHT"][0] if q["RIGHT"] else 1e5), haut
+def adapte(n):
+    """Toute la compo se voit, au milieu, aussi grande que la place le permet"""
+    def f():
+        s = S().render; (x0, y1), (x1, y0), V = pt(0, 0), pt(s.resolution_x, s.resolution_y), visible()
+        dedans = x0 >= V[0] - 1 and y0 >= V[1] - 1 and x1 <= V[2] + 1 and y1 <= V[3] + 1; milieu = max(abs(x0 + x1 - V[0] - V[2]), abs(y0 + y1 - V[1] - V[3])) < 4; plein = max((x1 - x0) / (V[2] - V[0]), (y1 - y0) / (V[3] - V[1])) > .9
+        ok(n, dedans and milieu and plein and 20 < pct() < 100 and not canvas.turned(r3()), (dedans, milieu, plein, round(pct(), 1), [round(v) for v in (x0, y0, x1, y1)], V))
+    return f
+def recouvre(on): return lambda: setattr(bpy.context.preferences.system, "use_region_overlap", on)
 def aide(): return [w for w in W().modal_operators if "help" in w.bl_idname.lower()]
 Q += [K("SLASH", shift=True), *at, adapte("Maj+/ adapte la vue, sans ouvrir l'aide"), lambda: M.update(fit=pct()), K("SLASH"), *at, K("SLASH", "DOPESHEET_EDITOR", shift=True), *at, adapte("Maj+/ souris sur la timeline : pareil"), shot("maj_slash"), K("SLASH", "DOPESHEET_EDITOR"), *at, v_pct("/ souris sur la timeline : 100 %", 100),
       K("SLASH", alt=True), *at, lambda: ok("Alt+/ : adapter, sans dépasser 100 %", abs(pct() - min(100, M["fit"])) < .6, (pct(), M["fit"])), lambda: ok("jamais la vue locale de Blender", A("VIEW_3D").spaces.active.local_view is None)]
+for on in (False, True): Q += [recouvre(on), *at, K("SLASH"), *at, K("SLASH", shift=True), *at, adapte(f"adapter, les volets {'par-dessus' if on else 'à côté de'} l'image"), shot(f"adapte_{on}")]
 # ---- clavier français : « : » et « / » sur une touche inconnue de Blender, « . » avec Maj+;, « ' » sur la touche 4
 Q += [signe(":"), *at, v_pct("AZERTY, la touche : / : 100 %", 100), signe("/"), *at, adapte("AZERTY, Maj et cette touche : adapter"), signe("."), *at, lambda: ok("AZERTY, Maj+; : zoom avant", pct() > M["fit"] + 1, pct()), signe("/", "DOPESHEET_EDITOR"), *at, adapte("AZERTY, souris sur la timeline"),
       lambda: M.update(g=viewer.guide(S(), "safe")), signe("'", k="FOUR"), *at, lambda: ok("AZERTY, ' : zones de sécurité", viewer.guide(S(), "safe") != M["g"]), signe("'", k="FOUR"), *at,

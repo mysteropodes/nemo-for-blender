@@ -1,5 +1,7 @@
-"""Habillage de Blender aux couleurs de Nemo, avec sa police. Les réglages d'avant sont gardés pour pouvoir revenir."""
+"""Habillage de Blender aux couleurs de Nemo, avec sa police : les couleurs du thème, la police et la largeur des bordures, rien d'autre. Les valeurs d'avant sont gardées pour pouvoir revenir.
+Elles reviennent aussi quand on désactive ou désinstalle le kit. Blender prévient de la même façon quand il se ferme ou met le kit à jour : seule la suite les distingue, voir adieu()."""
 import json
+import os
 import bpy
 from .style import ACCENT, ACCENT_HI, BG, DIM, FONT, GUTTER, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET
 
@@ -44,9 +46,8 @@ VALUES.update({
     "common.anim.channels": PANEL2 + "FF", "common.anim.channels_sub": PANEL2 + "FF", "common.anim.channel": PANEL + "FF", "common.anim.channel_selected": "3F6BF544",
     "regions.scrubbing.back": PANEL2 + "FF", "regions.scrubbing.text": DIM, "regions.channels.back": BG, "regions.channels.text": TEXT, "regions.channels.text_selected": "FFFFFF",
     "regions.sidebars.back": PANEL2 + "FF", "regions.sidebars.tab_back": PANEL2 + "FF"})
-PREFS = {"view.font_path_ui": FONT, "view.border_width": 4, "system.use_region_overlap": False,
-         "view.use_translate_interface": True, "view.use_translate_tooltips": True, "view.use_translate_reports": True,
-         "view.show_splash": False}
+PREFS = {"view.font_path_ui": FONT, "view.border_width": 4}
+AVANT = {"system.use_region_overlap": False, "view.use_translate_interface": True, "view.use_translate_tooltips": True, "view.use_translate_reports": True, "view.show_splash": False}      # réglés par l'habillage jusqu'à la 0.8.2 : on ne sait plus que les remettre
 
 
 def _resolve(root, path):
@@ -95,18 +96,53 @@ def apply():
     return len(before)
 
 
+def _du_kit(path, ici):
+    """Cette valeur est-elle encore celle de l'habillage ? Sinon, l'utilisateur l'a changée depuis"""
+    if path == "@view.font_path_ui":                    # le fichier part avec le kit : son dossier a pu changer de nom, pas le sien
+        return os.path.basename(ici) == os.path.basename(FONT)
+    new = {**PREFS, **AVANT}.get(path[1:]) if path[0] == "@" else VALUES.get(path)
+    if new is None:
+        return False
+    new = _value(ici, new)
+    if isinstance(ici, (bool, int, float)):
+        return abs(ici - new) < 1e-3
+    return len(ici) == len(new) and all(abs(a - b) < 3e-3 for a, b in zip(ici, new))      # Blender arrondit une couleur à un 255e
+
+
+def remet(sauvegarde, tout=True):
+    """Remet les valeurs d'avant. tout=False : seulement celles que l'utilisateur n'a pas changées depuis"""
+    data, n = json.loads(sauvegarde), 0
+    theme, pref = _roots()
+    for path, v in data.items():
+        o, k = _resolve(pref if path[0] == "@" else theme, path.lstrip("@"))
+        if o is not None and (tout or _du_kit(path, getattr(o, k))):
+            setattr(o, k, _value(getattr(o, k), v) if isinstance(v, list) else v)
+            n += 1
+    return n
+
+
 def restore():
     p = prefs()
     if not p or not p.theme_backup:
         return 0
-    data = json.loads(p.theme_backup)
-    theme, pref = _roots()
-    for path, v in data.items():
-        o, k = _resolve(pref if path[0] == "@" else theme, path.lstrip("@"))
-        if o is not None:
-            setattr(o, k, _value(getattr(o, k), v) if isinstance(v, list) else v)
+    n = remet(p.theme_backup)
     p.theme_backup = ""
-    return len(data)
+    return n
+
+
+def adieu():
+    """Le kit s'arrête. Un instant plus tard, s'il n'est plus dans les préférences, c'est qu'on l'a désactivé ou désinstallé : l'apparence d'avant revient.
+    Une mise à jour ou un rechargement l'y laisse, et Blender qui se ferme n'attend pas cet instant : l'habillage reste"""
+    p, nom = prefs(), __package__
+    sauvegarde = p.theme_backup if p else ""
+    if not sauvegarde:
+        return
+
+    def ensuite():
+        c = bpy.context.preferences
+        if nom not in c.addons and remet(sauvegarde, False):
+            c.is_dirty = True
+    bpy.app.timers.register(ensuite, first_interval=.1, persistent=True)
 
 
 class AK_OT_theme(bpy.types.Operator):

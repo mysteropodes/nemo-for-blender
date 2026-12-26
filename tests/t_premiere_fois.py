@@ -22,4 +22,6 @@ s, c, o = neuf(); c.color_tag = "COLOR_01"; regle(); ok("un dossier coloré à l
 s, c, o = neuf(); c.name = "Décor"; regle(); ok("un dossier nommé reste", c.name in s.collection.children and o.name in c.objects)
 s, c, o = neuf(); s["ak_compo"] = True; regle(); ok("une compo déjà faite ne change pas", c.name in s.collection.children)
 s, c, o = neuf(); t = bpy.data.scenes.new("Autre"); t.collection.children.link(c); regle(); ok("partagé avec une autre scène : il reste", c.name in s.collection.children)
+tr = bpy.app.translations; mots = [tr.pgettext(q) for q in ("Preferences", "Add-ons", "System")]; dits = ("Pour revenir : Préférences › Add-ons › Nemo Kit › Apparence d'avant.", "Autoriser d'abord l'accès en ligne : Préférences › Système")
+ok("le chemin des réglages porte les mots que Blender affiche", mots[0] in dits[0] and mots[1] in dits[0] and mots[0] in dits[1] and mots[2] in dits[1], (tr.locale, mots, dits))
 print("FIN")

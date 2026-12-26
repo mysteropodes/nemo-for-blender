@@ -28,6 +28,11 @@
 - Tabs of the side columns: they now show in the order of your layout, a click opens the tab you point at, and any tab can go to the top. *Reported by rofoto.*
 - Dragging the edge of a side column now resizes it on both sides of the line, instead of grabbing the tab next to it or doing nothing. *Reported by slrgt.*
 - Opening a comp from the scene list outside the Motion workspace no longer hides that list, and **3D Scene** brings the 3D scene back. *Reported by slrgt.*
+- The Nemo Kit look only touches the theme colors, the font and the border width. It no longer changes the region overlap, the splash screen or the translation settings of Blender.
+- Your previous appearance comes back by itself when you disable or uninstall Nemo Kit. What you changed yourself since then stays.
+- The **Create the Motion workspace** window says exactly what changes in Blender, and how to go back.
+- Fitting the comp to the view leaves nothing hidden under the toolbar or the bar at the bottom.
+- On Blender 5.2, changing the layout or moving a panel no longer stops halfway with an error.
 - Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
 
 **Known limits**

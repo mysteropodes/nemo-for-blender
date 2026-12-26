@@ -11,6 +11,7 @@ from bpy.props import EnumProperty, FloatProperty
 from mathutils import Matrix
 from . import units
 from .units import T, in_comp
+from .vue_prise import cadre
 from .vue_tournee import HIDDEN, READY, settle, turned
 
 STEP = math.radians(15)
@@ -113,7 +114,7 @@ def straight(context, r3=None):
 def fit(context):
     """Réinitialiser la vue : droite, et adaptée à la fenêtre"""
     straight(context, context.region_data)
-    bpy.ops.view3d.view_center_camera()
+    cadre(context)
 
 
 def show(a):

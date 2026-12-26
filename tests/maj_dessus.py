@@ -27,6 +27,7 @@ for k in ("TEXT", "RECT", "ELLIPSE"): bpy.ops.nemo_kit.add_layer(kind=k)
 o = C.object; o.keyframe_insert("location", frame=0); o.location.x = 3; o.keyframe_insert("location", frame=20)
 C.scene["noms"] = sorted(q.name for q in C.scene.objects)
 C.preferences.addons["bl_ext.user_default.nemo_kit"].preferences.apercu_memoire = 777
+T = lambda: [round(v, 3) for v in C.preferences.themes[0].view_3d.object_active]; C.scene["theme"] = T(); bpy.ops.nemo_kit.theme(); ok("habillage posé", T() != list(C.scene["theme"]))
 bpy.ops.wm.save_userpref(); bpy.ops.wm.save_as_mainfile(filepath=F); ok("projet enregistré", os.path.isfile(F)); print("FIN")
 '''
 APRES = TETE + '''print("VERSION", V); ok("nouvelle version allumée", allume)
@@ -36,6 +37,8 @@ Z = set(open(os.environ["O"] + "/liste.txt", encoding="utf-8").read().split("\\n
 ok("aucun fichier de l'ancienne version ne reste", not restes, restes[:8])
 bpy.ops.wm.open_mainfile(filepath=F); s = bpy.context.scene
 ok("projet rouvert, mêmes calques", sorted(q.name for q in s.objects) == list(s["noms"]), sorted(q.name for q in s.objects))
+T = lambda: [round(v, 3) for v in C.preferences.themes[0].view_3d.object_active]; avant = [round(v, 3) for v in s["theme"]]
+ok("l'habillage a passé la mise à jour", T() != avant, T()); bpy.ops.nemo_kit.theme(restore=True); ok("l'apparence gardée par l'ancienne version revient", T() == avant, (T(), avant))
 n = len(s.objects); bpy.ops.nemo_kit.add_layer(kind="RECT"); ok("un calque de plus", len(s.objects) == n + 1)
 from bl_ext.user_default.nemo_kit import boite, js, vitrine      # des modules que l'ancienne n'avait pas, et le moteur
 ok("moteur des expressions", js.lib()); print("FIN")

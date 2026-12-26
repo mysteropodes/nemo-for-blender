@@ -10,6 +10,7 @@ on:
       temps: {description: "secondes accordées à chaque série", default: "1800"}
       fois: {description: "rejoue chaque essai autant de fois", default: "1"}
       langue: {description: "fr, en ou zh", default: "fr"}
+      blender: {description: "version de Blender", default: "5.3.1"}
       tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
       maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}
       lecteur_mac: {description: "oui : fabrique seulement le lecteur de .riv du Mac", default: "non"}
@@ -21,7 +22,7 @@ concurrency:
   group: ${{ github.event_name == 'push' && github.ref || github.run_id }}
   cancel-in-progress: true
 env:
-  BLENDER: "5.3.1"
+  BLENDER: ${{ inputs.blender || '5.3.1' }}
   RIVE: 3b0a06b6661af0a1d5cf729e194a1210f2d6cfb4        # le rive-runtime dont on tire le lecteur
 
 jobs:
@@ -163,13 +164,21 @@ jobs:
           X=; P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
           [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
           eval $X $P tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '4' }} --jobs 2 --temps ${{ inputs.temps || '1800' }} --fois ${{ inputs.fois || '1' }} --langue ${{ inputs.langue || 'fr' }}
+      - name: L'habillage revient-il comme il était
+        if: ${{ !cancelled() && startsWith(matrix.tranche, '1/') }}
+        shell: bash
+        env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}
+        run: |
+          X=; P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
+          [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
+          eval $X $P tests/habillage.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/habillage"'
       - name: Mise à jour par-dessus la version publique
         if: ${{ !cancelled() && inputs.maj == 'oui' && startsWith(matrix.tranche, '1/') }}
         shell: bash
         run: |
           P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && E="$RUNNER_TEMP/blender/blender"
           [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
-          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.1/nemo_kit-0.8.1.zip
+          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.2/nemo_kit-0.8.2.zip
           $P tests/maj_dessus.py --blender "$E" --avant dist/avant.zip --apres dist/nemo_kit.zip --out "$RUNNER_TEMP/maj"
       - if: always()
         shell: bash

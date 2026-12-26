@@ -50,6 +50,7 @@ f tremble_ecran
 f onglets_ecran
 f bords_ecran
 f scene_compo_ecran
+f depart_ecran
 f rythme_ecran
 f contour_ecran
 f bouches_ecran

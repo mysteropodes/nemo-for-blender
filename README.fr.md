@@ -42,6 +42,22 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce App
 
 **Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
 
+## Ce que Nemo Kit change dans Blender
+
+**Quand tu l'installes** : rien dans tes réglages. Il ajoute ses menus, ses volets et ses raccourcis. Les raccourcis sont rangés à part des tiens et partent avec l'extension. Ils agissent dans une compo et dans la timeline, sauf `Cmd/Ctrl + Alt + Maj + S`, qui enregistre une nouvelle version de n'importe quel projet.
+
+**Quand tu cliques *Créer l'espace Motion***, une fenêtre dit ce qui va changer, et tu peux décocher chaque partie :
+
+- **Habillage Nemo Kit** : les couleurs du thème, la police de l'interface et la largeur des bordures, dans tout Blender. Rien d'autre.
+- **Raccourcis After Effects** : dans la compo et la timeline.
+- **Démarrer toujours ainsi**, décoché au départ : remplace ton fichier de démarrage de Blender.
+
+**Pendant qu'une compo est ouverte** : trois préférences de clés automatiques changent, pour que seules les propriétés animées reçoivent une clé. Les tiennes reviennent quand tu quittes la compo.
+
+**Pour revenir** : désactive ou désinstalle Nemo Kit, et l'apparence que tu avais revient. Une couleur que tu as changée toi-même entre-temps reste comme tu l'as mise. Pour garder Nemo Kit sans son habillage, clique **Apparence d'avant** dans ses préférences. [Le détail](docs/INSTALL.fr.md#désinstaller-et-retrouver-le-blender-davant).
+
+**Comment il est fait** : Nemo Kit est développé avec un assistant IA, Claude. Le code est ouvert, et chaque version est essayée sur Windows et Linux avant de sortir.
+
 ## Donner ton avis
 
 ![Le panneau d'avis, ici en anglais](docs/media/feedback.png)

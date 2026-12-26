@@ -42,6 +42,22 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
 
+## What Nemo Kit changes in Blender
+
+**When you install it**: nothing in your settings. It adds its menus, its panels and its shortcuts. The shortcuts are kept apart from yours and go away with the extension. They act in a comp and in the timeline, except `Cmd/Ctrl + Alt + Shift + S`, which saves a new version of any project.
+
+**When you click *Create the Motion workspace***, a window says what will change, and you can untick each part:
+
+- **Nemo Kit look**: the theme colors, the interface font and the width of the borders, in all of Blender. Nothing else.
+- **After Effects shortcuts**: in the comp and the timeline.
+- **Always start this way**, off by default: replaces your Blender startup file.
+
+**While a comp is open**: three auto-keying preferences change, so that only animated properties get a keyframe. Yours come back when you leave the comp.
+
+**To go back**: disable or uninstall Nemo Kit, and the look you had returns. A color you changed yourself in the meantime stays as you set it. To keep Nemo Kit without its look, click **Previous appearance** in its preferences. [The details](docs/INSTALL.md#uninstall-and-get-the-old-blender-back).
+
+**How it is made**: Nemo Kit is developed with an AI assistant, Claude. The code is open, and each version is tested on Windows and Linux before it comes out.
+
 ## Feedback
 
 ![The feedback panel](docs/media/feedback.png)

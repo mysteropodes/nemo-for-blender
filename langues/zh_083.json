@@ -324,7 +324,6 @@
 "Transition": "过渡",
 "Intersection": "交集",
 "Triangle": "三角形",
-"Vertical": "垂直",
 "Double": "2×",
 "Place": "位置",
 "Rotation X": "旋转 X",
@@ -341,5 +340,12 @@
 "Tirer un bord": "拖动边缘",
 "Élargir ou réduire une zone": "放大或缩小区域",
 "Gauche": "左",
-"Droite": "右"
+"Droite": "右",
+"Ajouter l'espace de travail « Motion » à ce projet. La fenêtre suivante dit ce qui change dans Blender, et comment revenir": "为此项目添加“Motion”工作区。下一个窗口会说明 Blender 中有哪些更改，以及如何恢复",
+"Change les couleurs, la police et les bordures de tout Blender, pas seulement de Motion.": "更改整个 Blender 的颜色、字体和边框，而不仅仅是 Motion。",
+"Dans la compo et la timeline. Tes propres raccourcis restent comme ils sont.": "用于合成和时间轴。你自己的快捷键保持不变。",
+"Enregistre ce projet vide à la place de ton fichier de démarrage de Blender": "用此空白项目替换你的 Blender 启动文件",
+"L'apparence d'avant revient aussi si tu désactives ou désinstalles Nemo Kit.": "禁用或卸载 Nemo Kit 时，也会恢复之前的外观。",
+"Pour revenir : Préférences › Add-ons › Nemo Kit › Apparence d'avant.": "如需恢复：首选项 › 插件 › Nemo Kit › 上一种外观。",
+"Remplace ton fichier de démarrage de Blender. Si tu en as fait un, copie-le avant.": "将替换你的 Blender 启动文件。如果你自己做过启动文件，请先备份。"
 }

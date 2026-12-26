@@ -57,7 +57,7 @@ def essais():
     U.lignes(f, o, d, R.T())
     ok("rangés par groupes", [t for t in f.ecrits if t in ("State machine", "Bloc")] == ["State machine", "Bloc"] and "taille" in f.ecrits, f.ecrits[:12])
     ok("en lignes, pas en cartes", {q[0] for q in d["regles"]} == U.controles(o))
-    ok("ne s'expose pas, et dit pourquoi", ("duplicate" if langue.EN else "dupliquer") in expose.why_not(o, f'["{regle(o, "n01")}"]'), expose.why_not(o, f'["{regle(o, "n01")}"]'))
+    ok("ne s'expose pas, et dit pourquoi", expose.why_not(o, f'["{regle(o, "n01")}"]') == "Un calque Rive calcule ses images une fois pour tous les exemplaires : dupliquer plutôt la compo", expose.why_not(o, f'["{regle(o, "n01")}"]'))
     cadre(o); instance(o); boucle(o); souris(o); reexporte(o, p); vignettes(o)
 
 

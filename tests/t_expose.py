@@ -96,12 +96,12 @@ def niveaux():
     A = vide(); C_ = carte(); expo(C_, (O["Titre"], ex.TXT, None)), expo(C_, (O["Fond"], ex.COL, None)); B = neuve("Milieu"); k2, k3 = cl.place(C, C_), cl.place(C, C_); tri(); met(k3, C_.ak_expose[0], "Trois")
     va(A); k, q = cl.place(C, B), cl.place(C, B); tri()
     def T_(z, s=None): return [x.data.body for x in cl.every(cl.scan(s or A, z)) if x.type == "FONT"]
-    ok("les réglages du milieu arrivent en haut", sorted(T_(k)) == ["Bonjour", "Trois"], T_(k)); kk = [x for x in cl.every(cl.scan(A, k)) if cl.comp_of(x) and comp_lien.source(x) == k2][0]
+    ok("les réglages du milieu arrivent en haut", sorted(T_(k)) == sorted(["Bonjour", "Trois"]), T_(k)); kk = [x for x in cl.every(cl.scan(A, k)) if cl.comp_of(x) and comp_lien.source(x) == k2][0]
     ok("le réglage se voit sur l'exemplaire du milieu, vu d'en haut", kk.get("ak_rg1") == "Bonjour", list(kk.keys())); kk["ak_rg1"] = "Deux"; kk.update_tag(); C.view_layer.update(); tri(); k2, k3 = cl.uses(B)
     ok("changé d'en haut : le milieu change, donc partout", k2["ak_rg1"] == "Deux" and sorted(T_(k)) == sorted(T_(q)) == ["Deux", "Trois"] and O["Titre"].data.body == "Bonjour", (k2["ak_rg1"], T_(k), T_(q), O["Titre"].data.body)); ok("stable", not cl.settle(A) and not cl.owed(A))
     tg = ex.handed(k2, '["ak_rg1"]'); e, why = ex.add(B, tg, "Titre de gauche"); tri(); ok("exposé à son tour", e and why == "" and k["ak_rg1"] == "Deux", (why, k.get("ak_rg1"), len(tg)))
-    met(k, B.ak_expose[0], "En haut"); ok("réglé tout en haut : ni le milieu ni l'autre", sorted(T_(k)) == ["En haut", "Trois"] and sorted(T_(q)) == ["Deux", "Trois"] and k2["ak_rg1"] == "Deux", (T_(k), T_(q), k2["ak_rg1"])); ok("stable aussi", not cl.settle(A) and not cl.owed(A))
-    va(B); met(k2, C_.ak_expose[0], "Autre"); va(A); tri(); ok("le milieu change : le réglé reste, l'autre suit", sorted(T_(k)) == ["En haut", "Trois"] and sorted(T_(q)) == ["Autre", "Trois"], (T_(k), T_(q)))
+    met(k, B.ak_expose[0], "En haut"); ok("réglé tout en haut : ni le milieu ni l'autre", sorted(T_(k)) == sorted(["En haut", "Trois"]) and sorted(T_(q)) == ["Deux", "Trois"] and k2["ak_rg1"] == "Deux", (T_(k), T_(q), k2["ak_rg1"])); ok("stable aussi", not cl.settle(A) and not cl.owed(A))
+    va(B); met(k2, C_.ak_expose[0], "Autre"); va(A); tri(); ok("le milieu change : le réglé reste, l'autre suit", sorted(T_(k)) == sorted(["En haut", "Trois"]) and sorted(T_(q)) == sorted(["Autre", "Trois"]), (T_(k), T_(q)))
     k2 = next(x for x in cl.uses(B) if x["ak_rg1"] == "Autre"); lin(k2, '["ak_rg2"]', (1, [1.0, 0, 0, 1]), (41, [0, 0, 1.0, 1])); va(B); tri(); va(A); tri(); A.frame_set(21); C.view_layer.update(); f = [ex.raw(x, ex.COL) for x in cl.every(cl.scan(A, k)) if comp_lien.title(x) == "Fond"]; ok("clés du milieu, lues en haut", any(all(abs(a - b) < .01 for a, b in zip(v, (.5, 0, .5))) for v in f), f)
 def divers():
     """Image à remplacer, menus, refus, limites, copie d'une compo, enregistrer et rouvrir"""
