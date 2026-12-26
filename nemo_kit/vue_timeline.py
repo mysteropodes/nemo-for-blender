@@ -5,6 +5,7 @@ import bpy
 from . import zones
 
 PART = .3                                               # la part de la vue que prend la timeline, en bas
+ECART = 24                                              # l'écart entre deux zones voisines : 7 points sur un écran Retina, plus si l'interface est agrandie
 
 
 def dessous(w, a):
@@ -12,7 +13,7 @@ def dessous(w, a):
     if w is None or a is None:
         return None
     for q in w.screen.areas:
-        if q.type == "DOPESHEET_EDITOR" and abs(q.x - a.x) <= 4 and abs(q.width - a.width) <= 4 and abs(q.y + q.height - a.y) <= 6:
+        if q.type == "DOPESHEET_EDITOR" and abs(q.x - a.x) <= 8 and abs(q.width - a.width) <= 8 and 0 <= a.y - (q.y + q.height) <= ECART:
             return q
     return None
 
