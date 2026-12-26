@@ -49,7 +49,7 @@ W = parcours_bulle.wrap(s, 13, 160); ok("une espace entre deux mots", all(b[2] >
 import autre
 py, js = autre.faux(); mal = lambda **d: autre.controle({**py, **d.get("py", {})}, {**js, **d.get("js", {})})[0]; k = next(k for k in py if "{0}" in k and "{1}" in k); j = next(k for k in js if '"' in k)
 ok("un dictionnaire entier passe", not mal(), mal()[:3]); ok("chaque texte change", sum(a == b for a, b in py.items()) < 80); ok("trou oublié", len(mal(py={k: "复制"})) == 1); ok("touche oubliée", len(mal(py={next(k for k in py if "‹" in k): "复制"})) == 1); ok("trou de trop", len(mal(py={"Opacité": "不透明度 {4}"})) == 1)
-s = "{0} élément{1} copié{2}"; ok("le « s » du pluriel français ne suit pas en chinois", autre.pluriels()[s] == {"{1}", "{2}"} and not mal(py={s: "已复制 {0} 项"}) and "pluriel" in str(mal(py={s: "已复制 {0} 项{1}"})), (autre.pluriels().get(s), mal(py={s: "已复制 {0} 项"})))
+s = "{0} élément{1} " + "copié{2}"; ok("le « s » du pluriel français ne suit pas en chinois", autre.pluriels()[s] == {"{1}", "{2}"} and not mal(py={s: "已复制 {0} 项"}) and "pluriel" in str(mal(py={s: "已复制 {0} 项{1}"})), (autre.pluriels().get(s), mal(py={s: "已复制 {0} 项"})))
 ok("la bouche du « l » n'est pas une langue parlée", autre.anglais()[0][next(langue.fr(n) for k, n, _s in bouches.ROLES if k == "TONGUE")] == "Tongue up")
 ok("deux effets du même nom", "Lueur" in str(mal(py={"Lueur": py["Flou"]})), mal(py={"Lueur": py["Flou"]})); ok("guillemets d'un script", len(mal(js={j: "复制"})) == 1); ok("ce qui manque est listé", len(autre.manque({}, {})) == len(py) + len(js))
 print("FIN")
