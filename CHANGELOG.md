@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.3] - 2026-12-26, for Mac, Windows and Linux
+
+A security fix only, on top of 0.8.2. Needs Blender 5.2 or later, and nothing else.
+
+**Fixed**
+- Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused. A project received from someone else can no longer run code through an expression.
+
+**Known limits**
+- The same as 0.8.2. The fixes announced for `.riv` layers come with 0.8.4.
+
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 
 One file for the three systems. Needs Blender 5.2 or later, and nothing else.

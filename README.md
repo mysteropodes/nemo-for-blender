@@ -8,7 +8,7 @@
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.2).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.3).
 
 > **Version 0.8.2 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
