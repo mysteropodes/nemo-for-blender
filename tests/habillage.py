@@ -50,7 +50,7 @@ def f():
     ok("l'habillage change le thème, la police et les bordures", len(q) > 100 and "@view.font_path_ui" in q, len(q)); ok("et aucun autre réglage", not [k for k in q if k[0] == "@" and k not in ("@view.font_path_ui", "@view.border_width")], [k for k in q if k[0] == "@"]); fin()
 plus_tard(f)
 '''
-# un profil laissé par la 0.8.2 : son habillage réglait aussi le chevauchement des volets, l'écran d'accueil et la traduction
+# un profil laissé par la 0.8.2 ou la 0.8.3 : son habillage réglait aussi le chevauchement des volets, l'écran d'accueil et la traduction
 VIEUX = '''
 def f():
     from bl_ext.user_default.nemo_kit import theme

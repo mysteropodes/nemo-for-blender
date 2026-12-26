@@ -1,4 +1,4 @@
-"""Les nouveautés de la 0.8.3 entre elles : un jeu de dessins qui porte plusieurs masques ; précomposer, dans les deux choix, un calque à plusieurs masques puis un jeu de dessins ;
+"""Les nouveautés de la 0.8.4 entre elles : un jeu de dessins qui porte plusieurs masques ; précomposer, dans les deux choix, un calque à plusieurs masques puis un jeu de dessins ;
 un effet de dossier qui lit un autre calque. PARTIE = un ou plusieurs cas, séparés par des virgules"""
 import os, sys, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 import commun

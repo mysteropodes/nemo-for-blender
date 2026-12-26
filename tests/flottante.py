@@ -23,7 +23,7 @@ def reglage(sorte, cle, signe=None):
 def survole(k): return lambda: (ev(*[v - 3 for v in zone("tile", k)]), ev(*zone("tile", k)))
 def bouton(k): return lambda: clic(*zone("tile", k))
 def sur(*act): return lambda: clic(*zone(*act))
-def loin(): x, y = ecr(960, 1000); ev(x, y); ev(x + 4, y)
+def loin(): x, y = ecr(960, 760); ev(x, y); ev(x + 4, y)          # dans la vue : plus bas, l'étagère des brosses passe par-dessus
 def lay(): return bpy.context.object.data.layers.active
 def dr(): return bucket.shown(lay(), S().frame_current)
 def px(i, d=None): d = d or dr(); return st.plane(bpy.context.object, S())[0](st.flat(d, i))

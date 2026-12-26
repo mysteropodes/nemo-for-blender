@@ -1,6 +1,6 @@
 """Comment un calque Rive se joue : sa taille, le cadrage de l'artboard dedans, son fond, la boucle d'une animation, l'instance du ViewModel, la souris.
 Tout est rangé dans la fiche du calque (rive_calque) ; ce qui n'y est pas vaut « comme le fichier », et un calque d'avant ne se recalcule pas.
-« lie » : une animation jouée seule suit aussi les réglages du ViewModel. Un calque de la 0.8.2 ou d'avant ne l'a pas, et garde son image."""
+« lie » : une animation jouée seule suit aussi les réglages du ViewModel. Un calque de la 0.8.3 ou d'avant ne l'a pas, et garde son image."""
 
 CLE = "ak_riv"                                          # la fiche du calque : fichier, artboard, ce qu'il joue, et quel contrôle porte quel réglage
 CADRES = ((1, "Contenir", "Tout l'artboard, sans le déformer"), (2, "Couvrir", "Tout le calque est rempli, les bords de l'artboard peuvent dépasser"), (0, "Étirer", "L'artboard prend la forme du calque"),
