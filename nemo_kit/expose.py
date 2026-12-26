@@ -11,8 +11,9 @@ from .comp_lu import comp_of
 from .reperes import OPA, ROT, T, comps, fr, scenes
 
 HEAD = fx_pile.EXPO                                     # sur un exemplaire : ses valeurs, « ak_rg1 », « ak_rg2 »…
-COL, TXT, IMG = "COL", "TXT", "IMG"                    # la couleur, le texte et l'image d'un calque : pas de chemin fixe, on les retrouve à chaque fois
-FLAT = {"TXT", "IMG", "MENU"}                          # ce qui n'a pas de clés
+COL, TXT, IMG, POL = "COL", "TXT", "IMG", "POL"        # la couleur, le texte, l'image et la police d'un calque : pas de chemin fixe, on les retrouve à chaque fois
+NUS = (TXT, IMG, POL)                                   # ni courbe ni pilote : une valeur, et c'est tout
+FLAT = {"TXT", "IMG", "POL", "MENU"}                          # ce qui n'a pas de clés
 
 
 class AK_ExposeCible(bpy.types.PropertyGroup):
@@ -24,7 +25,7 @@ class AK_ExposeCible(bpy.types.PropertyGroup):
 class AK_Expose(bpy.types.PropertyGroup):
     num: IntProperty()
     nom: StringProperty(name="Nom", description="Le nom montré sur chaque exemplaire")
-    genre: StringProperty()                             # NUM, VEC, COL, TXT, IMG, CASE ou MENU
+    genre: StringProperty()                             # NUM, VEC, COL, TXT, IMG, POL, CASE ou MENU
     groupe: StringProperty(name="Groupe", description="Les réglages d'un même groupe se rangent ensemble. Vide : hors groupe")
     unite: StringProperty()                             # x pixels, p pourcentage, a angle
     borne: BoolProperty(name="Limites", description="Empêche de dépasser ces deux valeurs")
@@ -51,6 +52,8 @@ def raw(o, p, axes=""):
     """La valeur telle que Blender la tient, None si elle n'existe pas (plus)"""
     if p == TXT:
         return o.data.body if o.type == "FONT" else None
+    if p == POL:
+        return o.data.font if o.type == "FONT" else None
     if p == IMG:
         n = fx_noeuds.image_node(o)
         return n.image if n else None
@@ -85,6 +88,10 @@ def put(o, p, axes, v):
     if p == TXT:
         o.data.body = v
         return True
+    if p == POL:
+        o.data.font = v
+        o.update_tag()
+        return True
     if p == OPA:
         T().prepare_opacity(o)
     q = block(o, p)
@@ -105,13 +112,13 @@ def put(o, p, axes, v):
 
 def tracks(o, p):
     """Les courbes de clés de cette propriété"""
-    q = block(o, p) if p not in (TXT, IMG) else None
+    q = block(o, p) if p not in NUS else None
     return [c for c in T().curves_of(q[0]) if c.data_path == q[1] and len(c.keyframe_points)] if q else []
 
 
 def pilots(o, p):
     """Ses pilotes, sauf ceux qui ne font que lire ses clés à l'heure d'un dossier"""
-    q = block(o, p) if p not in (TXT, IMG) else None
+    q = block(o, p) if p not in NUS else None
     ad = q[0].animation_data if q else None
     return [d for d in ad.drivers if d.data_path == q[1] and not temps_lecture.ghost(d)] if ad else []
 
@@ -124,7 +131,7 @@ def moving(o, p):
 def still(o, p, axes=""):
     """Une valeur de l'original qui ne dépend pas de l'image où l'on est : celle de sa première clé. None si un autre exemplaire la commande"""
     v = raw(o, p, axes)
-    if p in (TXT, IMG) or v is None:
+    if p in NUS or v is None:
         return v
     if pilots(o, p):
         return None
@@ -289,7 +296,7 @@ def find(s, o, p, axes=None):
 # ---------------------------------------------------------------- exposer
 def shape(o, p, ci=None):
     """(genre, unité, axes, limites) d'une propriété, ou None"""
-    if p in (COL, TXT, IMG):
+    if p == COL or p in NUS:
         return p, "", "", None
     if p == OPA:
         return "NUM", "p", "", (0, 100)
@@ -319,7 +326,7 @@ def why_not(o, p):
         return "Un calque Rive calcule ses images une fois pour tous les exemplaires : dupliquer plutôt la compo"
     if s and (s[2][2] in fx_table.FREE or (s[1], s[2][0]) in fx_table.STILL):
         return "Ce réglage reconstruit l'effet : il reste le même sur tous les exemplaires"
-    if p == TXT and expr_notes.rec(o, expr_notes.TEXT) or p not in (COL, TXT, IMG) and (expr_notes.on(o, p) or liens_lus.drivers(o, p)):
+    if p == TXT and expr_notes.rec(o, expr_notes.TEXT) or p != COL and p not in NUS and (expr_notes.on(o, p) or liens_lus.drivers(o, p)):
         return "Une expression commande ce réglage : exposer plutôt ce qu'elle lit"
     if p == "location" and traj_cles.on(o):
         return "Cette position suit une trajectoire courbe : le chemin et la valeur se contrediraient"
@@ -332,7 +339,7 @@ def why_not(o, p):
 def default_name(o, p, ci=None):
     from .comp_lien import title
     n = title(o)
-    return n if p in (TXT, IMG) else f"{n} : {'Couleur' if p == COL else fx_pile.label(o, p, ci)}"
+    return n if p in (TXT, IMG) else f"{n} : {'Police' if p == POL else 'Couleur' if p == COL else fx_pile.label(o, p, ci)}"
 
 
 def add(s, targets, name=""):

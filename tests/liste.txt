@@ -20,6 +20,7 @@ f plume
 f dossiers
 f comps_ecran
 f expose_ecran
+f modeles_ecran
 f projet_ecran
 l t_projet
 f comp_retour
@@ -105,6 +106,10 @@ p t_expose anime
 p t_expose niveaux
 p t_expose divers
 p t_expose gestes
+p t_modeles police
+p t_modeles propose,texte
+p t_modeles lot
+p t_modeles etagere
 l t_bloc
 p t_comps_film base_film,temps,monde,taille
 p t_comps_film pareil

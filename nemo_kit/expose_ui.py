@@ -2,12 +2,12 @@
 import json
 import time
 import bpy
-from . import expose, expose_habit as habit, expose_propose, expose_variantes as variantes, fx_cartes, panes
+from . import expose, expose_choisir as choisir, expose_habit as habit, expose_propose, expose_tableau as tableau, expose_variantes as variantes, fx_cartes, panes
 from .comp_lu import comp_of
+from .expose_choisir import GENRES as ICONS
 from .expose_ops import home, picked
 from .reperes import T, in_comp
 
-ICONS = {"TXT": "FONT_DATA", "COL": "COLOR", "IMG": "IMAGE_DATA", "NUM": "DRIVER_DISTANCE", "VEC": "DRIVER_DISTANCE", "MENU": "DOWNARROW_HLT", "CASE": "CHECKBOX_HLT"}
 _seen = {}                                              # les propositions, relues une fois par seconde au plus : un volet se redessine sans arrêt
 
 
@@ -25,7 +25,7 @@ def shown(context):
     s = context.scene
     if not in_comp(s) or not T():
         return False
-    return bool(picked(context)) or not context.selected_objects and bool(len(s.ak_expose) or proposed(s))
+    return bool(picked(context)) or choisir.on() or not context.selected_objects and bool(len(s.ak_expose) or proposed(s))
 
 
 # ---------------------------------------------------------------- un exemplaire
@@ -43,6 +43,8 @@ def _value(v, k, s, e):
     v.prop(k, p, text="")
     if e.genre == "IMG":
         v.operator("nemo_kit.expose_image", text="", icon="FILE_FOLDER").num = e.num
+    elif e.genre == "POL":
+        v.operator("nemo_kit.expose_police", text="", icon="FILE_FOLDER").num = e.num
 
 
 def _line(c, k, s, e, st, t):
@@ -81,10 +83,13 @@ def _variants(l, k, s):
 
 
 def head(l, context):
-    """À droite du titre : ce que le kit propose, et le menu des variantes"""
-    K = picked(context)
+    """À droite du titre : choisir dans l'image, le tableau des copies, ce que le kit propose et le menu des variantes"""
+    K, r = picked(context), l.row(align=True)
+    r.operator("nemo_kit.expose_choisir", text="", icon="RESTRICT_SELECT_OFF", depress=choisir.on())
+    if tableau.poll(context):
+        r.operator("nemo_kit.expose_tableau", text="", icon="SPREADSHEET")
     if K:
-        s, r = comp_of(K[0]), l.row(align=True)
+        s = comp_of(K[0])
         if len(s.ak_variantes):
             r.menu("AK_MT_variantes", text="", icon="PRESET")
         if expose.listed(s):
@@ -119,7 +124,8 @@ def draw(l, context):
         return _list(l, s, G)
     k = K[0]
     if not G:
-        _hint(l, "Rien d'exposé dans cette compo.\nClic droit sur un réglage › Exposer ce réglage.")
+        l.operator("nemo_kit.expose_choisir", icon="RESTRICT_SELECT_OFF", depress=choisir.on())
+        _hint(l, "Rien d'exposé dans cette compo.\nCliquer un calque dans l'image, ou clic droit\nsur un réglage › Exposer ce réglage.")
         _offers(l, s)
         return None
     st = habit.state(k)
@@ -137,6 +143,7 @@ def draw(l, context):
 # ---------------------------------------------------------------- la compo ouverte
 def _list(l, s, G):
     """Ce que cette compo expose, à nommer et à ranger"""
+    l.operator("nemo_kit.expose_choisir", icon="RESTRICT_SELECT_OFF", depress=choisir.on())
     for name, L in G:
         c = l.column(align=True)
         if name:

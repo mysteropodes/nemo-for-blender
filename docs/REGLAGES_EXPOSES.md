@@ -13,12 +13,16 @@ Une seule règle à retenir : *ce qui est exposé se règle exemplaire par exemp
 | Je veux | Je fais |
 |---|---|
 | Exposer un réglage | Clic droit dessus, dans Propriétés, dans Effets ou dans la timeline › **Exposer ce réglage** |
+| Choisir à la souris | Volet **Réglages exposés** › **Choisir dans l'image** : on survole, on clique un calque, on coche. Échap pour finir |
 | Aller plus vite | Volet **Réglages exposés** › **Proposés** : un clic sur `+` |
 | Régler un exemplaire | Le choisir : ses réglages sont dans Propriétés. Ou taper directement dans le texte, dans la vue |
 | L'animer | Le chronomètre de la ligne. Les clés sont sur l'exemplaire, à l'heure de la compo qui le contient |
 | Revenir à l'original | La flèche ronde, au bout de la ligne modifiée |
 | Changer l'original d'après l'exemplaire | Clic droit ou menu de la ligne › **Envoyer vers l'original** |
 | Garder une série de valeurs | **Garder comme variante…**, puis un clic sur son nom, sur n'importe quel exemplaire |
+| Voir toutes les copies | Volet **Réglages exposés** › le bouton du tableau : une ligne par copie, une colonne par réglage |
+| En poser vingt d'un coup | Copier une liste dans un tableur, puis **Coller une liste…** dans le tableau. Ou **Ouvrir un tableau…** pour un fichier CSV |
+| Réutiliser une compo ailleurs | Onglet **Modèles** › **Garder…**. Dans un autre projet, un clic sur sa vignette la pose |
 | Ranger | Volet **Réglages exposés**, l'original ouvert : nom, groupe, ordre, limites |
 
 Les propositions se montrent aussi depuis la compo qui contient l'exemplaire : pas besoin d'ouvrir l'original pour exposer un texte.
@@ -29,6 +33,9 @@ Les propositions se montrent aussi depuis la compo qui contient l'exemplaire : p
 - **Le nom** : celui du calque, de l'effet ou de la couleur. On le change à tout moment.
 - **L'unité** : pixels, pourcentages, degrés, comme partout dans le kit. Les limites et les menus d'un effet suivent.
 - **Pas touché = suit l'original.** Un exemplaire ne retient que ce qu'on a changé sur lui. Si l'original change ensuite, le reste suit.
+- **La police d'un texte** s'expose à part de ses mots : un exemplaire peut garder les mots et changer la police.
+- **Une liste collée** : si sa première ligne porte le nom des réglages, chaque colonne va dans le bon ; sinon, dans l'ordre. Les copies déjà posées se remplissent d'abord, celles qui manquent s'ajoutent.
+- **Un modèle posé deux fois** dans le même projet ne s'y range qu'une fois : les deux copies partagent l'original.
 - **Une image remplacée** rentre dans la place de l'ancienne, sans se déformer.
 - **Les compos emboîtées** : le réglage d'un exemplaire peut être exposé à son tour, et ainsi de suite.
 - **Une variante ne retient que ce qu'elle change.** « Anglais » ne touche que les textes, « Bleu » que la couleur : les deux se cumulent.
@@ -56,5 +63,9 @@ After demande d'ouvrir un panneau à part, d'y glisser chaque propriété, et de
 | `expose_habit.py` | Un exemplaire porte ses réglages : poser, retirer, reconnaître ce qu'on a changé sur place |
 | `expose_variantes.py` | Les variantes |
 | `expose_ops.py`, `expose_ui.py` | Les commandes, le clic droit, les cartes |
+| `expose_police.py` | Choisir la police d'un exemplaire |
+| `expose_calque.py`, `expose_choisir.py` | Ce qu'un calque peut exposer, et le choix dans l'image |
+| `liste_collee.py`, `expose_copies.py`, `expose_tableau.py` | La liste collée, les copies d'une compo, leur tableau |
+| `modeles.py`, `modeles_ui.py` | L'étagère des modèles : un fichier par compo gardée, dans le dossier du kit |
 
 La liste est rangée dans la compo d'origine. Les valeurs sont des propriétés ordinaires du contrôle de l'exemplaire (`ak_rg1`, `ak_rg2`…). Une valeur fixe est écrite telle quelle dans le reflet du calque ; une valeur animée y arrive par un pilote natif. Avant qu'un calque remonte à l'original, son reflet retire ses réglages : ils ne remontent jamais.

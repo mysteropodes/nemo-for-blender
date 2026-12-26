@@ -7,7 +7,7 @@ from .comp_layer import settle
 from .comp_lu import comp_of
 from .comp_ui import use
 from .dossier import is_ctl
-from .expose import HEAD, IMG, OPA, TXT
+from .expose import HEAD, IMG, NUS, OPA, POL, TXT
 from .reperes import T, in_comp, scenes
 
 UNDO = {"REGISTER", "UNDO"}
@@ -41,18 +41,18 @@ def targets(context, o, p, ci=None):
     s, L = next(iter(scenes(o)), None), [o]
     if s == context.scene:                              # plusieurs calques choisis, de même valeur : un seul réglage pour tous
         v = expose.raw(o, p)
-        mates = valeurs_choisies.mates(context, o, p) if p not in (expose.COL, TXT, IMG) else [m for m in context.selected_objects if m != o and o.select_get() and p == expose.COL and expose.raw(m, p) is not None]
+        mates = valeurs_choisies.mates(context, o, p) if p != expose.COL and p not in NUS else [m for m in context.selected_objects if m != o and o.select_get() and p in (expose.COL, POL) and expose.raw(m, p) is not None]
         L += [m for m in mates if not expose.why_not(m, p) and expose.same(expose.raw(m, p), v)]
     return s, [(q, p, ci) for q in L], ""
 
 
 def fields(o, ident, data):
-    """Le réglage derrière un champ des Propriétés qui n'est pas dans la timeline : le texte, la couleur du fond, celle du contour, l'image"""
+    """Le réglage derrière un champ des Propriétés qui n'est pas dans la timeline : le texte, sa police, la couleur du fond, celle du contour, l'image"""
     from . import fx_noeuds, fx_pile, peinture
     from .aplats import color_source
     from .fond_contour import stroke
-    if isinstance(data, bpy.types.TextCurve) and data == o.data and ident == "body":
-        return TXT
+    if isinstance(data, bpy.types.TextCurve) and data == o.data and ident in ("body", "font"):
+        return TXT if ident == "body" else POL
     n = color_source(o)
     if ident == "default_value" and n and n.type == "RGB" and data == n.outputs[0]:
         return expose.COL
@@ -280,7 +280,7 @@ def add(l, o, p, ci, text="Exposer ce réglage"):
 
 def items(l, o, p, ci=None):
     """À la suite du menu d'une propriété (dims.py)"""
-    if not in_comp(bpy.context.scene) or p in (TXT, IMG) and o.type not in {"FONT", "MESH"}:
+    if not in_comp(bpy.context.scene) or p in NUS and o.type not in {"FONT", "MESH"}:
         return
     e = expose.of(o, p)
     if e:
@@ -322,7 +322,7 @@ class AK_OT_expose_drop(bpy.types.Operator):
 
 
 def _right(self, context):
-    """Clic droit sur le texte, la couleur ou l'image, dans Propriétés"""
+    """Clic droit sur le texte, sa police, la couleur ou l'image, dans Propriétés"""
     o, q, x = context.object, getattr(context, "button_prop", None), getattr(context, "button_pointer", None)
     p = fields(o, q.identifier, x) if o is not None and q is not None and x is not None and in_comp(context.scene) else None
     if p:
