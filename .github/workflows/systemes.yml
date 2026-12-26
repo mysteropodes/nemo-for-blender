@@ -173,7 +173,7 @@ jobs:
           $P tests/maj_dessus.py --blender "$E" --avant dist/avant.zip --apres dist/nemo_kit.zip --out "$RUNNER_TEMP/maj"
       - if: always()
         shell: bash
-        run: P=python; [ "$RUNNER_OS" = Windows ] || P=python3; $P -m venv "$RUNNER_TEMP/vp" && P=$(ls "$RUNNER_TEMP"/vp/*/python "$RUNNER_TEMP"/vp/*/python.exe 2>/dev/null | head -1) && "$P" -m pip install -q pillow && "$P" tests/_photos.py "$RUNNER_TEMP/essais"
+        run: P=python; [ "$RUNNER_OS" = Windows ] || P=python3; $P -m venv "$RUNNER_TEMP/vp" && P=$(ls "$RUNNER_TEMP"/vp/*/python "$RUNNER_TEMP"/vp/*/python.exe 2>/dev/null | head -1 || true) && "$P" -m pip install -q pillow && "$P" tests/_photos.py "$RUNNER_TEMP/essais"
       - if: always()
         shell: bash
         id: n
