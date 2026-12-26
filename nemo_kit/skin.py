@@ -94,6 +94,18 @@ def draw_time(p, sc, region, X, y_top, u):
         f += step
 
 
+def vide(ctx, rows, subs):
+    """Le mot au milieu d'une timeline sans aucune ligne. Une compo posée ou un dossier replié n'ont pas de ligne de calque, mais la leur suffit"""
+    if rows or subs:
+        return ""
+    if T().layers(ctx):
+        if ctx.space_data.dopesheet.filter_text.strip():
+            return "Aucun calque de ce nom"
+        if ctx.scene.ak_shy_on:
+            return "Les calques timides sont masqués"
+    return "Compo vide : menu Calque › Nouveau, ou glisser un fichier ici"
+
+
 def draw_bars():
     ctx, t = bpy.context, T()
     if not t.is_open(ctx):
@@ -182,8 +194,8 @@ def draw_bars():
             text(X(mk.frame) + u(8), m0 + u(5), mk.name, u(10), rgb(ACCENT_HI if mk.select else TEXT, .9))
     for f in tl_rows.over:
         f(ctx, subs)
-    if not rows:
-        t_ = "Aucun calque de ce nom" if ctx.space_data.dopesheet.filter_text.strip() and t.layers(ctx) else "Compo vide : menu Calque › Nouveau, ou glisser un fichier ici"        # au milieu, et jamais sous la tête de lecture posée au début
+    t_ = vide(ctx, rows, subs)
+    if t_:                                              # au milieu, et jamais sous la tête de lecture posée au début
         tw = width(t_, u(12))
         text(max(u(16), (w - tw) / 2, min(X(sc.frame_start) + u(16), w - tw - u(8))), y_top - u(60), t_, u(12), rgb(DIM))
 
