@@ -3,7 +3,7 @@ Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la li
 import json
 import re
 import bpy
-from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, jeu_ui, langue, masques_ui, multiparent, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_085, fx_table_plus, groupes_3d, index_ui, jeu_ui, langue, masques_ui, multiparent, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -107,7 +107,7 @@ CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension"
 CMDS += [("Paires de traits", "Corriger les intermédiaires, réapparier, lier deux traits, match strokes, inbetween, tween", "nemo_kit.pairs", {}, 0)]
 CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + groupes_3d.FIND + text_vertical_ui.FIND + flybar.FIND + vecto_ops.FIND + autre_projet_ops.FIND + tremble_ui.FIND + cells_ui.FIND + pelure_volet.FIND + masques_ui.FIND + precomp_choix.FIND + jeu_ui.FIND + rythme.FIND + bouches_ui.FIND + brosses_ui.FIND + espace_ui.FIND
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
-EN |= fx_table_plus.FIND
+EN |= fx_table_plus.FIND | fx_table_085.FIND
 CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]
 CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "), langue.anglais(v[0]), *langue.anglais(EN[k]).split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 

@@ -62,6 +62,20 @@ def effets_nemo():      # la 0.8.2 : formes, texte, et un effet animé par son r
 def reglage_nemo():
     lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); I = [fx.add(C, q, k) for k in ("photo", "balance", "lens", "haze", "minmax", "ondes", "caustic", "aqua")]; cles_id(q, fx.prop(I[2], "force"), (0, -60.0), (30, 60.0))
 @essai
+def effets_085():      # la 0.8.5 : formes, texte et image, une clé sur un réglage
+    from bl_ext.user_default.nemo_kit import footage
+    def P(o, k, **v): i = fx.add(C, o, k); [fx.set_param(o, i, q, v[q[0]]) for q in fx.FX[k][3] if q[0] in v]; return i
+    for n, k in enumerate(("mixer", "palette", "trame", "tramage", "ascii", "crt", "glitch", "ripple", "boil", "cells", "speed", "stars", "fluide", "brule")): P(lay("ELLIPSE" if n % 2 else "RECT", f"n{n}", (1, .4, 0), x=-2.7 + n % 7 * .9, y=1 - n // 7 * .8, s=.14), k, **({"fin": 45} if k == "brule" else {}))
+    t = lay("TEXT", "t", (1, 1, 1), y=-.9, x=-1.4, s=.5); i = P(t, "boil"); P(t, "fluide"); cles_id(t, fx.prop(i, "quantite"), (0, 0.0), (30, 12.0))
+    y, x = np.mgrid[0:90, 0:160]; m = bpy.data.images.new("m", 160, 90); m.pixels.foreach_set(np.dstack([x / 160, y / 90, (x // 20 % 2) * 1., x * 0 + 1.]).astype(np.float32).ravel()); m.filepath_raw = D + "/m.png"; m.file_format = "PNG"; m.save()
+    for n, K in enumerate((("rvb", "cannele"), ("etire", "glitch"), ("ascii",))): footage.add_image(C, D + "/m.png"); o = C.object; o.location = (.4 + n * 1.0, -.95, o.location.z); o.scale = (.5, .5, 1); [P(o, k, **({"longueur": 40} if k == "etire" else {})) for k in K]
+@essai
+def reglage_085():
+    lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); I = [fx.add(C, q, k) for k in ("etire", "ripple", "boil", "cannele", "glitch", "rvb", "tramage", "mixer", "vhs", "crt")]; cles_id(q, fx.prop(I[0], "longueur"), (0, 0.0), (30, 60.0))
+@essai
+def reglage_085b():
+    lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); [fx.add(C, q, k) for k in ("palette", "stars", "speed", "trame")]; q = lay("ADJUST", "g"); i = fx.add(C, q, "ascii"); cles_id(q, fx.prop(i, "taille"), (0, 16.0), (30, 40.0))
+@essai
 def decalage_09():      # une vidéo lue à plusieurs moments
     import subprocess
     from bl_ext.user_default.nemo_kit import footage

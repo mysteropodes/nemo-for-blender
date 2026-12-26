@@ -13,6 +13,17 @@ Nemo Kit is under GPL-3.0-or-later. It includes, or works with, the following.
 
 The icons are drawn by `icones.py`, in this repository.
 
+## Ideas studied for the effects of 0.8.5
+
+The node setups of these effects were written for Nemo Kit. No code from the projects below is included; they showed what each look needs.
+
+| Project | What it helped with | Licence |
+|---|---|---|
+| **Nemo**, the app this extension comes from, <https://github.com/mysteropodes/nemo> | Channel Blender, Color Cycle, Print Dots, Old TV Screen, Cells, Water Rings, Flying Stars, Split Colors, Action Lines, Boiling Line | GPL-3.0 |
+| **GL Transitions**, <https://github.com/gl-transitions/gl-transitions> | Burning Paper, Video Tape, Picture in Characters, Stretched Pixels, Action Lines | MIT |
+| **Paper Shaders**, <https://github.com/paper-design/shaders> | Ribbed Glass, Liquid Gradient, Dithered Pixels | Apache-2.0 |
+| **PixiJS Filters**, <https://github.com/pixijs/filters> | Broken Signal, Old TV Screen, Split Colors, Water Rings | MIT |
+
 ## Installed separately, not included
 
 | What | Needed? | Author | Licence |

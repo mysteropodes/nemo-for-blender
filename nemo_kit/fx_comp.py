@@ -2,12 +2,12 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import fx_dedans, fx_echelle, fx_lentille, fx_papier, fx_plus, fx_tons, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
+from . import fx_brule, fx_cassette, fx_dedans, fx_echelle, fx_lentille, fx_motifs, fx_palette, fx_papier, fx_plus, fx_remue, fx_tons, fx_trames, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
 from .fx_calques import CUT, NAME, adjusts, ours
 from .fx_pile import prop, stack
 from .net import Net
 
-SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rays", "choke", "minmax", "aqua"}       # ils mélangent des pixels voisins, transparence comprise
+SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rvb", "vhs", "rays", "choke", "minmax", "aqua"}       # ils mélangent des pixels voisins, transparence comprise
 turn = 0                                                # change à chaque construction : les scènes d'effets de fusion.py savent qu'elles sont périmées
 
 
@@ -195,7 +195,7 @@ def build(scene, apart=None):
         if not fx:
             continue
         img = layer(net, o, fx, img, scene)
-    keep = any(k in {"blur", "glow", "aberration", "rblur", "rays", "choke", "minmax", *fx_plus.MOVED} for _o, f in layers for _i, k, _n in f)
+    keep = any(k in {"blur", "glow", "aberration", "rblur", "rays", "choke", "minmax", "rvb", "vhs", *fx_plus.MOVED} for _o, f in layers for _i, k, _n in f)
     if not keep:                                        # couleur seule : la transparence d'origine reste intacte
         img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha}).outputs[0]
     net("NodeGroupOutput", {0: img})

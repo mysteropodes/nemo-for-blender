@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 586 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -186,9 +186,11 @@ The comp, its layers, the effects, the render.
 | `fx_alpha.py` | Les effets qui ne changent que la transparence d'une matière |
 | `fx_audio.py` | Spectre du son et Onde du son : un calque de son, dessiné entre deux points ou le long d'un tracé |
 | `fx_bend.py` | Déformer, courber, plier : la géométrie des effets arrivés avec la 0.8 |
+| `fx_brule.py` | Papier brûlé, arrivé avec la 0.8.5 : le calque noircit, rougeoie puis disparaît, tache par tache |
 | `fx_build.py` | Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec |
 | `fx_cadre.py` | Le cadre d'un calque avant ses effets |
 | `fx_calques.py` | Les calques d'effets d'une compo : lesquels, et le composite est-il le nôtre |
+| `fx_cassette.py` | Cassette vidéo, arrivée avec la 0.8.5 : tout ce qui est dessous passe par un vieux magnétoscope |
 | `fx_choisis.py` | Ce que la liste d'effets retient d'une fois sur l'autre : les favoris, les derniers posés, et la façon de la montrer |
 | `fx_clip.py` | Copier un effet ou une propriété, comme dans After : on clique son nom (timeline ou volet Effets), Cmd+C, puis Cmd+V sur d'autres calques |
 | `fx_color.py` | Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière |
@@ -209,12 +211,15 @@ The comp, its layers, the effects, the render.
 | `fx_lut.py` | Table de couleurs (.cube) : l'étalonnage d'un film, posé sur un calque ou sur toute la compo |
 | `fx_maille.py` | Maillage souple : une grille de points posée sur le calque |
 | `fx_more.py` | Effecteur de copies, tube et corde, extrusion : trois outils de Blender habillés en effets d'After, en nœuds de géométrie |
+| `fx_motifs.py` | Images faites de rien, arrivées avec la 0.8.5 : cellules, lignes de vitesse, champ d'étoiles |
 | `fx_noeuds.py` | Les nœuds d'une matière que tous les effets partagent : lire un réglage, retrouver l'image et la couleur d'origine, défaire |
+| `fx_palette.py` | Couleurs arrivées avec la 0.8.5 : mélangeur de couches, couleurs en cycle, dégradé fluide |
 | `fx_papier.py` | Aquarelle : tout ce qui est dessous devient un lavis sur du papier |
 | `fx_path.py` | Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même |
 | `fx_pieces.py` | Briser en morceaux et Particules |
 | `fx_pile.py` | La pile d'effets d'un calque : lire ses effets, leurs réglages, et ce qui leur va |
 | `fx_plus.py` | Effets arrivés avec la 0.8 |
+| `fx_remue.py` | Mouvements arrivés avec la 0.8.5 : bandes brouillées, ronds dans l'eau, dessin qui tremble, pixels étirés, verre cannelé, couleurs décalées |
 | `fx_reseau.py` | Réseau de points : des points qui flottent dans la forme, reliés dès qu'ils sont assez près |
 | `fx_reste.py` | Ce que la géométrie laisse à la matière : les morceaux d'une copie qui ne doivent pas se voir |
 | `fx_rope.py` | Gravité sur un trait : la forme devient une ficelle qui tombe, pend et se balance |
@@ -222,9 +227,11 @@ The comp, its layers, the effects, the render.
 | `fx_rough.py` | Contours bruts : ronge les bords du calque, comme une encre sèche, un papier déchiré ou de la rouille |
 | `fx_shift.py` | Décalage temporel : chaque endroit d'une vidéo montre un autre moment, selon la lumière d'une carte |
 | `fx_table.py` | La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent |
+| `fx_table_085.py` | La table des effets arrivés avec la 0.8.5, à la suite de fx_table_plus.py : mêmes colonnes |
 | `fx_table_plus.py` | La table des effets arrivés avec la 0.8.2, à la suite de fx_table.py : mêmes colonnes |
 | `fx_time.py` | Effets de temps : écho et postérisation temporelle |
 | `fx_tons.py` | Couleurs et lumières arrivées avec la 0.8.2 : verre coloré, équilibre des couleurs, ondes en anneaux, reflets d'eau, mélange avec un autre calque |
+| `fx_trames.py` | Trames arrivées avec la 0.8.5 : points d'imprimerie, pixels tramés, image en caractères, écran cathodique |
 | `fx_turn.py` | Dessin au curseur : les dessins d'un calque (une rotation, une bouche, un clignement) défilent avec un réglage animable, plus avec la tête de lecture |
 | `fx_under.py` | Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit |
 | `fx_unites.py` | L'unité de chaque réglage d'effet et son nom dans le volet : des %, des °, des px, et un curseur quand la valeur va d'un bout à l'autre |
