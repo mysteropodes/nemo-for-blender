@@ -1,4 +1,4 @@
-"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace ou Maj+Espace, comme FX Console).
+"""Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console).
 Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la liste de Blender."""
 import json
 import bpy
@@ -124,7 +124,7 @@ _ENUM = _entries()
 
 
 class AK_OT_find(bpy.types.Operator):
-    "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace ou Maj+Espace)"
+    "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace)"
     bl_idname = "nemo_kit.find"
     bl_label = "Rechercher une commande"
     bl_property = "what"

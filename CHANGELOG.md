@@ -15,6 +15,7 @@
 - **Onion skin, one bar per drawing**: a small opacity bar for each drawing before and after. Drag a bar, sweep across several, click a number to hide that drawing. Alt sets both sides, Shift sets them all.
 - **Frame rate during playback**, at the top left of the comp: green when it holds, red with the number of dropped frames when it does not. *By salahhim.*
 - **Source viewer**: click the large thumbnail of a media in the Project panel to play it, set its in and out points with `I` and `O`, and place only that part. Videos, image sequences and pictures. *By salahhim.*
+- **One command search**: `Ctrl+Space` over a comp finds effects, layers, presets, tools and commands in one box, by their French or English name, their initials or a few letters. What you use most comes first, and each command shows its shortcut. *By salahhim.*
 
 **Fixed**
 - Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.

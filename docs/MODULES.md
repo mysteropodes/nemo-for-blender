@@ -428,7 +428,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `extras.py` | Petites commandes d'After : calque voisin, réglages de solide, caméra, image arrêtée |
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
-| `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace ou Maj+Espace, comme FX Console) |
+| `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
 | `floating.py` | Les fenêtres détachées et ce qu'elles montrent |
 | `flybar.py` | La barre flottante du dessin, comme dans Nemo : posée sur la compo, elle change avec l'outil |
 | `folders_ops.py` | Les dossiers de la timeline : commandes, menus, et le glisser des lignes |
