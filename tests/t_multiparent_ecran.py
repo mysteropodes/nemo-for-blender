@@ -39,7 +39,7 @@ def cles(i): return [(round(k.co.x), round(k.co.y)) for fc in T.curves_for(O("Ta
 def tire_vue(): x, y = pt(O("Tasse").matrix_world.translation); R["p"] = O("Tasse").matrix_world.translation.copy(); return tire(x + 6, y + 6, 80, 40)
 def v_vue(): d = (O("Tasse").matrix_world.translation - R["p"]); a, b = pt(R["p"]), pt(O("Tasse").matrix_world.translation); ok("glisser dans la vue : le calque suit la souris", abs(b[0] - a[0] - 80) < 4 and abs(b[1] - a[1] - 40) < 4, (b[0] - a[0], b[1] - a[1]))
 def menu_calque(): x, y = ligne("Tasse"); clic(x + T.px(tl_places.NAME + 20), y, "RIGHTMOUSE")
-def cherche(): ok("recherche de commandes", sum("multi parent" in (q[0] + q[1]).lower() for q in finder.CMDS) >= 5)
+def cherche(): ok("recherche de commandes", sum("multi parent" in " ".join((q[0], *finder.autres(q))).lower() for q in finder.CMDS) >= 5)
 def fondu(): W(); bpy.context.window_manager.ak_mp_fade = 8
 def cliquer_vers(n):
     def f():

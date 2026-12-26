@@ -116,6 +116,11 @@ def written():
     return tuple(sorted(o.data.body for o in S().objects if o.type == "FONT"))
 
 
+def a_word(t):
+    """Trois lettres, ou deux caractères chinois : un mot de deux caractères est déjà un mot"""
+    return sum(2 if c > "\u2e7f" else 1 for c in t) > 2
+
+
 def a_text():
     if any(written()):
         L = [o for o in S().objects if o.type == "FONT"]
@@ -132,7 +137,7 @@ typing = Course("texte", "Écrire un texte", nothing, [
     Step("Prends l'outil Texte", "Clique ici, ou fais ‹Cmd+T›.",
          lambda: at.tool("TEXT"), hold, lambda was, now: now == "TEXT" != was, lambda: take("SELECT")),
     Step("Écris un mot", "Clique dans la compo, puis tape au clavier.",
-         lambda: at.framed(), written, lambda was, now: now != was and any(len(q) > 2 for q in now), lambda: take("TEXT")),
+         lambda: at.framed(), written, lambda was, now: now != was and any(map(a_word, now)), lambda: take("TEXT")),
     Step("Termine", "Clique sur l'outil Sélection.",
          lambda: at.tool("SELECT"), lambda: (bpy.context.mode, hold()), lambda was, now: now == ("OBJECT", "SELECT") != was, lambda: False),
     Step("Règle le texte", "Police, taille, espacement : tout est dans Propriétés. Change la taille.",
