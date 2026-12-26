@@ -48,6 +48,27 @@
  "brosses": [
   "Pinceau simple"
  ],
+ "brosses_animation": [
+  "Crayon couché",
+  "Crayon d'animation",
+  "Crayon de clean",
+  "Crayon de construction",
+  "Crayon de couleur",
+  "Crayon de rough",
+  "Crayon gras",
+  "Crayons d'animation",
+  "Encrage",
+  "Esquisse à plusieurs traits",
+  "Feutre fin",
+  "Fusain en bâton",
+  "Mine 4H",
+  "Mine 6B",
+  "Pinceau-feutre",
+  "Plume G",
+  "Plume ronde",
+  "Plume sur papier à grain",
+  "Porte-mine"
+ ],
  "build2d": [
   "calques au-delà de la limite, laissés de côté",
   "contours en dégradé, ramenés à une couleur unie",

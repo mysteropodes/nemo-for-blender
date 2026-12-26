@@ -18,6 +18,9 @@
 - **Table of copies**: every copy of a comp in one table, one row per copy, one column per exposed setting. Paste a list from a spreadsheet, or open a CSV file, and the copies are filled and placed.
 - **My templates**: keep a comp with its exposed settings and place it in any other project with one click, from the Templates tab.
 - **Exposed font**: a copy can have its own font, apart from its words.
+- **17 brushes for drawn animation**, in two new families. *Animation pencils*: animation, rough, clean-up, construction, multi-line sketch, mechanical, 6B, 4H, side of the lead, colored, wax crayon and charcoal stick. *Inking*: G-pen, round nib, nib on rough paper, brush pen and fineliner. The paper shows through, the edges are grainy, and pressing harder darkens the line.
+- **Eight pencil and ink textures** for your own brushes, on the Texture page of the brush studio.
+- Pencil strokes darken where they cross, instead of cutting a white gap in the stroke below.
 
 **Changed**
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
@@ -28,6 +31,7 @@
 **Known limits**
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
+- On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 

@@ -162,12 +162,12 @@ def media_repete():       # une suite d'images à une autre cadence, lue trois f
     s0 = OUT + "/src/seq/"; sc.frame_set(1); bpy.ops.nemo_kit.import_footage(directory=s0, files=[{"name": "s_%04d.png" % i} for i in range(10, 20)], sequence=True)
     bpy.ops.nemo_kit.lecture_media(cadence=20.0, tours=3); print("LU", C.object.ak_sortie)
 @essai
-def brosses_textures():   # une matière, un motif et des tampons : l'image est dans le projet, les nœuds sont ceux de Blender
+def brosses_textures():   # une matière, un motif, des tampons et une mine de crayon : l'image est dans le projet, les nœuds sont ceux de Blender
     import types, numpy as np
     from bl_ext.user_default.nemo_kit import anim2d, bucket, paint, brosses as br, brosse_trait as bt, traits_pose as tp
     o = paint.new_layer(C); C.view_layer.update(); go, home = tp.plane(o, sc); sc.frame_set(1); br.pick("Encre")
-    for i, k in enumerate(({"image": "craie"}, {"image": "chevrons"}, {"image": "eponge", "sorte": "DOTS", "image_tourne": 80})):
-        d = bucket.shown(o.data.layers[0], 1); g = types.SimpleNamespace(P=list(np.c_[np.linspace(30, 290, 60), 40 + 50 * i + 8 * np.sin(np.linspace(0, 6, 60))]), F=[1.0] * 60, H=list(np.arange(60) * .01), r=14 / tp.PX, wide=tp.PX, home=home, kind="BRUSH", closed=False)
+    for i, k in enumerate(({"image": "craie"}, {"image": "chevrons"}, {"image": "eponge", "sorte": "DOTS", "image_tourne": 80}, {"image": "mine_tendre"})):
+        d = bucket.shown(o.data.layers[0], 1); g = types.SimpleNamespace(P=list(np.c_[np.linspace(30, 290, 60), 26 + 42 * i + 8 * np.sin(np.linspace(0, 6, 60))]), F=[1.0] * 60, H=list(np.arange(60) * .01), r=14 / tp.PX, wide=tp.PX, home=home, kind="BRUSH", closed=False)
         t = br.start(types.SimpleNamespace(color=(1, .5, .1), strength=.9)); t.b = {**bt.DE_BASE, **k}; t.write(d, len(d.strokes), g, True)
     anim2d.touch(o); br.pick(br.PLAIN); print("ENCRE", o.modifiers[paint.MOD].node_group.name)
 def LET(o):
