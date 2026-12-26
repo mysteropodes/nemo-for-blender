@@ -24,6 +24,8 @@ class Film:
     def lit(self, n):
         """L'image n (la première est 1) → hauteur × largeur × 4, de bas en haut"""
         if not self.fixe:
+            if bpy.app.version < (5, 3):
+                self.x.gl_free()                        # sinon Blender 5.2 garde l'image déjà lue et ne va pas chercher la suivante
             self.x.gl_load(frame=n + (self.premier - 1 if self.x.source == "SEQUENCE" else 0))
         if len(self.x.pixels) != len(self.A):
             raise Echec(f"Image {n} illisible")

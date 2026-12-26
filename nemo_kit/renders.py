@@ -2,6 +2,7 @@
 import os
 import time
 import bpy
+import gpu
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
 from . import export, fusion, machine
 from .export import KINDS, SPANS, configure
@@ -106,6 +107,18 @@ def begin():
     _start(s, w, q, out)
 
 
+def launch(s, **how):
+    """Le rendu, dans son fil, fondu ici plutôt que là-bas. Fondu, il passe par plusieurs scènes, et sous OpenGL une vue qui se redessine pendant ce temps lui prend la carte graphique : Blender se ferme (BadAccess). Le verrou de Blender arrête les vues ; il se lit au départ, le réglage revient aussitôt"""
+    fusion.arm(s)
+    r = s.render
+    old = r.use_lock_interface
+    r.use_lock_interface = old or bool(fusion._armed) and gpu.platform.backend_type_get() == "OPENGL"
+    try:
+        bpy.ops.render.render("INVOKE_DEFAULT", **how)
+    finally:
+        r.use_lock_interface = old
+
+
 def _start(s, w, q, out):
     try:
         if q.kind == "SOUND":
@@ -118,9 +131,8 @@ def _start(s, w, q, out):
             bpy.ops.render.render(animation=True, scene=s.name)
             done("DONE")
         else:
-            fusion.arm(s)                               # ici plutôt que dans le fil du rendu
             with bpy.context.temp_override(window=w):
-                bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name)
+                launch(s, animation=True, scene=s.name)
     except RuntimeError as e:
         print("Nemo Kit, rendu :", e)
         done("FAIL")
@@ -329,8 +341,7 @@ class AK_OT_render(bpy.types.Operator):
         return in_comp(context.scene) and not bpy.app.is_job_running("RENDER")
 
     def execute(self, context):
-        fusion.arm(context.scene)
-        bpy.ops.render.render("INVOKE_DEFAULT", animation=self.animation, use_viewport=not self.animation)
+        launch(context.scene, animation=self.animation, use_viewport=not self.animation)
         return {"FINISHED"}
 
 
