@@ -83,6 +83,15 @@
 <li>Rest the mouse on the icon of a layer used as a matte: a bubble says for which layers.</li>
 <li>As in After Effects: <b class="ui">Layer <span aria-hidden="true">›</span> Matte <span aria-hidden="true">›</span> Use the layer above</b>.</li>
 </ul>
+<h2 id="cut-out-a-subject">Cut out a subject <a class="anchor" href="#cut-out-a-subject" aria-label="Link to this section">#</a></h2>
+<p>Select a video or a picture, then <b class="ui">Layer <span aria-hidden="true">›</span> Cut Out Subject (Roto)</b>. Click a person or an object: the background goes away over the whole video. <kbd>Shift</kbd>+click joins several subjects, then <kbd>Enter</kbd>. <kbd>Esc</kbd> stops.</p>
+<p>The result is an ordinary matte, on a hidden layer: you can soften it, invert it or remove it like the others. The masks are saved in a folder next to the project. Keep it with the project.</p>
+<ul>
+<li><strong>On a Mac</strong>, with macOS 14 or later: nothing to install, nothing sent anywhere.</li>
+<li><strong>On Windows and Linux</strong>, it needs SAM 2, a free model you install yourself, with PyTorch. Then give its Python and its model file in the Nemo Kit preferences. Without them, a message says so.</li>
+<li>The SAM 2 part has only been tested with a stand-in, never with the real model.</li>
+</ul>
+<!-- capture à faire sur Mac : un sujet détouré, avant et après -->
 <h2 id="blending-modes">Blending modes <a class="anchor" href="#blending-modes" aria-label="Link to this section">#</a></h2>
 <p>Choose the mode in the <b class="ui">Mode</b> column, in <b class="ui">Properties</b>, or with <b class="ui">Layer <span aria-hidden="true">›</span> Blending mode</b>. <kbd>Shift</kbd>+<kbd>=</kbd> and <kbd>Shift</kbd>+<kbd>-</kbd> go to the next and previous mode. A folder can have a mode too: see <a href="folders-comps.html#as-one-image">As one image</a>.</p>
 <p class="note">The view shows blending modes from Blender 5.3. In Blender 5.2 they only show in the render.</p>
@@ -90,7 +99,7 @@
 <p><b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Adjustment layer</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>): its effects act on everything below. Inside a folder, it only acts on that folder's content.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="shapes-text.html"><small>Previous</small>Shapes, pen and text</a><a rel="next" href="folders-comps.html"><small>Next</small>Folders and comps</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#several-masks">Several masks on one layer</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#several-masks">Several masks on one layer</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#cut-out-a-subject">Cut out a subject</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
 </div>
 <footer><p>Help for Nemo Kit 0.8.3. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>

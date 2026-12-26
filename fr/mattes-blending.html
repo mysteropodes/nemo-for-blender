@@ -83,6 +83,15 @@
 <li>Arrête la souris sur l'icône d'un calque qui sert de cache : une bulle dit à quels calques.</li>
 <li>Comme dans After Effects : <b class="ui">Calque <span aria-hidden="true">›</span> Cache <span aria-hidden="true">›</span> Utiliser le calque du dessus</b>.</li>
 </ul>
+<h2 id="cut-out-a-subject">Détourer un sujet <a class="anchor" href="#cut-out-a-subject" aria-label="Lien vers cette section">#</a></h2>
+<p>Choisis une vidéo ou une image, puis <b class="ui">Calque <span aria-hidden="true">›</span> Détourer le sujet</b>. Clique sur une personne ou un objet : le fond s'en va sur toute la vidéo. <kbd>Maj</kbd>+clic réunit plusieurs sujets, puis <kbd>Entrée</kbd>. <kbd>Échap</kbd> arrête.</p>
+<p>Le résultat est un cache ordinaire, sur un calque caché : tu peux l'adoucir, l'inverser ou le retirer comme les autres. Les masques sont enregistrés dans un dossier à côté du projet. Garde-le avec le projet.</p>
+<ul>
+<li><strong>Sur Mac</strong>, avec macOS 14 ou plus récent : rien à installer, rien n'est envoyé.</li>
+<li><strong>Sur Windows et Linux</strong>, il faut SAM 2, un modèle gratuit que tu installes toi-même, avec PyTorch. Donne ensuite son Python et son fichier de modèle dans les préférences de Nemo Kit. Sans eux, un message te le dit.</li>
+<li>La partie SAM 2 n'a été essayée qu'avec une doublure, jamais avec le vrai modèle.</li>
+</ul>
+<!-- capture à faire sur Mac : un sujet détouré, avant et après -->
 <h2 id="blending-modes">Modes de fusion <a class="anchor" href="#blending-modes" aria-label="Lien vers cette section">#</a></h2>
 <p>Choisis le mode dans la colonne <b class="ui">Mode</b>, dans <b class="ui">Propriétés</b>, ou avec <b class="ui">Calque <span aria-hidden="true">›</span> Mode de fusion</b>. <kbd>Maj</kbd>+<kbd>=</kbd> et <kbd>Maj</kbd>+<kbd>-</kbd> passent au suivant et au précédent. Un dossier peut avoir son mode : voir <a href="folders-comps.html#as-one-image">D'un bloc</a>.</p>
 <p class="note">La vue montre les modes de fusion à partir de Blender 5.3. Dans Blender 5.2, ils se voient au rendu seulement.</p>
@@ -90,7 +99,7 @@
 <p><b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Calque d&#x27;effets</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) : ses effets touchent tout ce qui est dessous. Dans un dossier, il ne touche que le contenu de ce dossier.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="shapes-text.html"><small>Précédent</small>Formes, plume et texte</a><a rel="next" href="folders-comps.html"><small>Suivant</small>Dossiers et compos</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#several-masks">Plusieurs masques sur un calque</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#several-masks">Plusieurs masques sur un calque</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#cut-out-a-subject">Détourer un sujet</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
 </div>
 <footer><p>Aide pour Nemo Kit 0.8.3. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
