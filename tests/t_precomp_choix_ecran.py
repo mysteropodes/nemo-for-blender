@@ -26,7 +26,7 @@ RANG = {"nom": 147, "ici": 111, "dedans": 92, "duree": 55, "ouvrir": 30, "ici, g
 def valide():
     with vue(): touche("RET")
 def faite():
-    s = bpy.data.scenes.get("Compo 2") or next((x for x in bpy.data.scenes if x != S()), None); R["s"] = s; k = next(iter(cl.uses(bpy.data.scenes[0])), None); R["k"] = k
+    s = bpy.data.scenes.get("Compo 2") or next((x for x in bpy.data.scenes if x != S()), None); R["s"] = s; k = next(iter(cl.uses(S())), None); R["k"] = k
     ok("la compo est faite, ses attributs sont restés ici", s is not None and k is not None and len(T.curves_for(k, "location")) == 3 and [q[1] for q in fx_pile.stack(k)] == ["hue"], (s, k, k and [(c.data_path, c.array_index) for c in T.curves_of(k)], k and fx_pile.stack(k)))
     ok("elle s'est réglée sur la durée du calque", s is not None and (s.frame_start, s.frame_end) == (10, 60), s and (s.frame_start, s.frame_end))
 deroule([deb, rien, rien, choisir("Carte"), rien, ouvre, rien, rien, rien, rien, shot("fenetre"), lambda: ok("la fenêtre s'ouvre sur « Déplacer », les deux cases vides", V.get("att") == "MOVE" and not V.get("fit") and not V.get("enter") and not V.get("bad"), V),

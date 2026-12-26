@@ -43,7 +43,8 @@ class Tr(langue.Translate):
 def code(src, path):
     return compile(Tr("tests", words).visit(ast.parse(src)), path, "exec")
 def exec_(src, g=None, l=None):
-    f = sys._getframe(1); g = f.f_globals if g is None else g
+    f = sys._getframe(1)
+    if g is None: g, l = f.f_globals, f.f_locals if l is None else l      # comme le vrai exec : Blender y lit ses variables locales
     return plain(code(src, "<string>") if isinstance(src, str) else src, g, *([l] if l is not None else []))
 class Load(importlib.abc.Loader):
     def __init__(self, p): self.p = p

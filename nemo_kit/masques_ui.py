@@ -140,8 +140,9 @@ class AK_MT_masque(bpy.types.Menu):
 
 # ---------------------------------------------------------------- dans les Propriétés
 def shown(context):
+    """Seulement quand le calque a un masque : un volet vide pousserait la liste d'effets et la taille du texte sous le bord d'une petite fenêtre. Le premier se dessine depuis la barre d'outils ou le menu Calque"""
     o = context.object
-    return bool(T()) and o is not None and o.select_get() and in_comp(context.scene) and masques.able(caches.owner(o)) and not o.get("ak_adjust")
+    return bool(T()) and o is not None and o.select_get() and in_comp(context.scene) and bool(caches.drawn(caches.owner(o)))
 
 
 def _button(l, o, do, icone, i=-1, **more):
@@ -153,9 +154,6 @@ def _button(l, o, do, icone, i=-1, **more):
 def draw(lay, context):
     o = caches.owner(context.object)
     D, (now, q) = caches.drawn(o), masques.chosen(o)
-    if not D:
-        _button(lay, o, "NEW", "GREASEPENCIL", text="Dessiner un masque")
-        return
     r = lay.row()
     c, side = r.column(align=True), r.column(align=True)
     for n, (i, m) in enumerate(D):

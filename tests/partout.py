@@ -132,7 +132,7 @@ def essai(q):
         shutil.copytree(ISO, seul, dirs_exist_ok=True, ignore=shutil.ignore_patterns("disposition.json*", "*.pyc*"))      # ce que l'autre Blender écrit peut-être en ce moment
         env["BLENDER_USER_RESOURCES"] = seul
     args = [*FENETRE, "--python", os.path.join(ICI, "taille.py")] if ecran else ["--background"]
-    c, s, d = blender([*args, "--python", os.path.join(ICI, ("en" if A.langue != "fr" and not ecran else t) + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
+    c, s, d = blender([*args, "--python", os.path.join(ICI, ("en" if A.langue != "fr" else t) + ".py"), *([] if ecran else ["--python-expr", f"print('\\n{FINI}', flush=True)"])], env, os.path.join(OUT, "journaux", cle + ".txt"), float(A.temps))
     if seul:
         shutil.rmtree(seul, ignore_errors=True)
     for r_, _d, F in os.walk(out):                      # noms permis sur Mac, refusés par Windows et par l'envoi des captures
@@ -163,7 +163,7 @@ def main():
                 break
         if c:
             sys.exit(s)
-    # le profil est en français, comme les essais ; --langue en ou zh : les essais sans fenêtre passent par la même traduction que le kit (en.py)
+    # le profil est en français, comme les essais ; --langue en ou zh : ils passent par la même traduction que le kit (en.py)
     # tant que le kit n'a pas de zh.json, un faux où chaque texte change : il montre les mots que le code aurait dû garder
     livre = glob.glob(os.path.join(ISO, "extensions", "user_default", "nemo_kit"))
     if A.langue == "zh" and livre and not os.path.exists(os.path.join(livre[0], "zh.json")):

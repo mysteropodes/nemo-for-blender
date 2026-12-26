@@ -1,4 +1,5 @@
 """Le volet des brosses et son atelier, à la souris : prendre, étoile, copier, essayer sur la feuille, tirer les poignées, enregistrer, ranger dans un dossier"""
+DIT = {"crai": "chal", "@Encres": "@Inks"}      # ce que l'essai anglais cherche à la place (en.py)
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from flottante import *

@@ -2,6 +2,7 @@
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, comp_lien, expose as ex, expose_habit as eh, expose_ui as eu, footage, layers, panes, precomp
+GARDE = "Titre|Prix"                                    # les noms des calques servent aussi d'arguments à regle()
 D = bpy.data; X = bpy.ops.nemo_kit; Q = []; pas = lambda *F: Q.extend(F); H = lambda: D.scenes["Film"]; B = lambda: D.scenes["Etiquette"]; U = lambda: cl.uses(H()); att = [rien] * 6
 def etape(nom):
     """Un geste pose son étape d'annulation ; un script doit le faire lui-même, sinon Annuler ne trouve que des accords et remonte jusqu'au début"""
