@@ -5,6 +5,7 @@ from .fx_pile import stack as effects
 from .film_marques import FILM, SHEET, shots
 from .reperes import SHOT
 
+PLAN = "ak_ecran_plan"                                  # sur la matière de l'écran : elle lit l'image sur lui, et non dans la fenêtre
 KEY, SCREEN, NAME, TEMP, VIEW, ASIDE, TURN, PACKED = "ak_fusion", "ak_ecran", "Nemo Kit – fusion", "Nemo Kit – tranche ", "ak_vue", "ak_effets", "ak_tour", "ak_montage"
 E, UNDER, FAR = .0045, .0065, 1e4                       # demi-épaisseur d'un calque dans la pile (pas de .01) ; l'ombre d'un dossier est à .005 sous lui
 BLOC, EXACT, OPA = "ak_bloc", "ak_exact", "ak_opacite"  # sur le contrôle d'un dossier ou d'une compo posée : composé d'un bloc ; sur la compo : 1 pendant qu'une tranche se dessine

@@ -1,7 +1,7 @@
 """Ce que les essais de l'aperçu ont en commun : comparer l'image gardée à la vue, au pixel"""
 from ecran import *
 import numpy as np, gpu, time
-from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_son as SON, canvas, fusion_vue
+from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_peint as AP, apercu_son as SON, canvas, fusion_vue
 C = {}
 def recadre():
     with vue(): canvas.fit(bpy.context)
@@ -24,7 +24,7 @@ def peinte(n, max_=25):
     print("INFO vue peinte", n, "au bout de", i + 1, "photos ; entre deux photos, lissé", [round(q, 1) for q in C.get("bruit", [])], flush=True)
 def _force():
     k = C.get("montre")
-    if k and bpy.context.region == G("VIEW_3D", "WINDOW"): AI.montre(*k)
+    if k and bpy.context.region == G("VIEW_3D", "WINDOW"): AP.montre(k[0], S(), AP.ici(bpy.context))      # le chemin de la lecture, pas un raccourci
 bpy.types.SpaceView3D.draw_handler_add(_force, (), "WINDOW", "POST_PIXEL")
 def pause(): C["repos"] = C.get("repos", AG.REPOS); AG.REPOS = 1e9; AG._vie["couvre"] = None
 def reprend(): AG.REPOS = C.pop("repos", .6); C["montre"] = None
@@ -90,6 +90,10 @@ def bonnes(p): return sum(k in AG.RESERVE or k in C.get("dites", ()) for k in p[
 def calme():
     """Laisse finir ce que Blender et le kit ont à faire"""
     S().view_layers[0].update(); dessine(1)
+def reduite(a, w=160, h=90):
+    """Moyenne par grandes cases : deux images de la même compo prises à deux zooms y sont pareilles, une image fausse n'y est pas"""
+    y, x = (np.linspace(0, a.shape[i], q + 1).astype(int) for i, q in ((0, h), (1, w))); c = np.pad(np.cumsum(np.cumsum(a.astype(np.int64), 0), 1), ((1, 0), (1, 0), (0, 0)))
+    s = c[y[1:]][:, x[1:]] - c[y[:-1]][:, x[1:]] - c[y[1:]][:, x[:-1]] + c[y[:-1]][:, x[:-1]]; return s / (np.diff(y)[:, None, None] * np.diff(x)[None, :, None])
 def garde_image(n, a):
     i = bpy.data.images.new("essai", a.shape[1], a.shape[0]); i.pixels.foreach_set(np.dstack([a / 255, np.ones(a.shape[:2])]).astype(np.float32).ravel()); i.filepath_raw, i.file_format = OUT + "/" + n.replace(" ", "_").replace("'", "") + ".png", "PNG"; i.save(); bpy.data.images.remove(i)
 def verdict(q, F, n=16):
@@ -98,6 +102,6 @@ def verdict(q, F, n=16):
     if not p: ok("pas d'aperçu, " + q, True, p); return None
     K = [f for f in F if p[1].get(f) in AG.RESERVE]; vrai = prises(K, ech(n)) if K else {}; faux = []
     for f in vrai:
-        g = pixels(AG.RESERVE.prend(p[1][f])); d = abs(g - vrai[f]).max(2) if g.shape == vrai[f].shape else np.full((1, 1), 255)
+        g = pixels(AG.RESERVE.prend(p[1][f])); d = abs(g - vrai[f]).max(2) if g.shape == vrai[f].shape else abs(reduite(g) - reduite(vrai[f])).max(2)      # gardée à un autre zoom
         if (d > 24).sum() > 12: faux.append((f, int((d > 24).sum()), int(d.max()))); garde_image(f"{q}_{f}_neuve", vrai[f]); garde_image(f"{q}_{f}_gardee", g)
     bon = bonnes(p); ok("jamais fausse, " + q, not faux, f"gardées {bon}/{len(p[1])} {faux}"); return bon

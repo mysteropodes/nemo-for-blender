@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 581 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -93,10 +93,11 @@ The comp, its layers, the effects, the render.
 | `anciens_mots.py` | Les noms d'avant la 0.7, dans un texte |
 | `ancre.py` | Point d'ancrage : le lire, sans rien changer au calque |
 | `anim2d.py` | Mode Animation 2D, comme dans Nemo : la même compo et les mêmes calques, mais une timeline de cases pour dessiner image par image |
+| `apercu_cadre.py` | L'aperçu en mémoire : la compo prise en entier, quels que soient le zoom, la place et l'angle de la vue |
 | `apercu_cles.py` | L'aperçu en mémoire : la clé de chaque image |
 | `apercu_fiche.py` | L'aperçu en mémoire : la fiche d'un élément du projet (calque, matière, arbre de nœuds, compo) |
 | `apercu_garde.py` | L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit |
-| `apercu_image.py` | L'aperçu en mémoire : prendre l'image de la vue à une image donnée, la garder sur la carte graphique, la remontrer |
+| `apercu_image.py` | L'aperçu en mémoire : prendre la compo à une image donnée, la garder sur la carte graphique, la remontrer |
 | `apercu_son.py` | L'aperçu en mémoire : le son de la zone lue, monté d'après les bandes de la compo et leurs niveaux, puis rejoué en boucle |
 | `aplats.py` | La matière unie d'un calque : la faire, lire sa couleur |
 | `attache.py` | Changer le parent d'un calque sans rien changer à l'image ni aux clés |
@@ -380,6 +381,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `anim2d_ops.py` | Mode dessin : passer d'un mode à l'autre, et ce que font les touches F5, F6, F7… |
 | `apercu_barre.py` | L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, la tête de lecture qui avance, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage |
 | `apercu_lecture.py` | L'aperçu en mémoire : lire la compo |
+| `apercu_peint.py` | L'aperçu en mémoire : remontrer dans la vue une image gardée de la compo, où que la vue soit : agrandie, tirée, tournée, en miroir, une couche seule, exposée ou sur le damier |
 | `arrange.py` | Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo |
 | `autre_projet_ops.py` | « Reprendre des calques d'un autre projet » : choisir le fichier, puis la compo et les calques |
 | `boite_ui.py` | L'effet Boîte : le bouton du volet Texte, la grille des modèles en images, les arrivées et les départs, et ses groupes de réglages |

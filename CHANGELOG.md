@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.5] - in progress
+
+**Changed**
+- **The playback preview keeps its frames when you move the view.** Zoom, pan, rotate or mirror the view, show one channel or change the exposure: the green bar stays, and playback goes on while you do it. Before, any of these started it again from zero or stopped it.
+- The playback preview follows *Resolution*: at half resolution, four times more frames fit in the same memory. Zoom in, and its frames play at once, then get sharper when you rest.
+- Kept frames play back more smoothly on comps with effects: the view no longer computes the effects underneath.
+
+**Fixed**
+- With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
+
+**Known limits**
+- The playback preview keeps frames no larger than the comp itself. It still steps aside for a snapshot, a region of interest, and a comp placed through its own camera.
+
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
 **New**

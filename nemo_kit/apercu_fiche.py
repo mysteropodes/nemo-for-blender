@@ -22,7 +22,7 @@ SAUF = {
     "GreasePencil": {"onion_mode", "onion_factor", "onion_keyframe_type", "ghost_before_range", "ghost_after_range", "use_ghost_custom_colors", "use_ghosts_always", "use_onion_fade", "use_onion_loop", "before_color", "after_color", "use_autolock_layers"},
     "GreasePencilTreeNode": {"select", "next_node", "prev_node", "channel_color", "use_onion_skinning", "lock", "show_expanded"},
     "GreasePencilLayer": {"select", "next_node", "prev_node", "channel_color", "use_onion_skinning", "lock", "lock_frame"},
-    "RenderSettings": {"ffmpeg", "image_settings", "bake", "filepath", "stamp_note_text", "metadata_input", "threads", "use_file_extension", "use_overwrite", "use_placeholder"},
+    "RenderSettings": {"preview_pixel_size", "ffmpeg", "image_settings", "bake", "filepath", "stamp_note_text", "metadata_input", "threads", "use_file_extension", "use_overwrite", "use_placeholder"},
     "ViewLayer": {"objects", "depsgraph", "freestyle_settings"},
     "LayerCollection": {"collection"},
     "Collection": {"name", "objects", "all_objects", "collection_children", "collection_objects", "children_recursive", "exporters", "active_exporter_index", "color_tag", "ak_teinte", "ak_teinte_choisie", "ak_ouvert"},

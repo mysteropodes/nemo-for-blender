@@ -44,7 +44,7 @@ def lisse():
 def vu():
     """La vue telle qu'elle est dessinée, en valeurs d'écran, ramenée aux pixels de la compo"""
     a, r = A("VIEW_3D"), G("VIEW_3D", "WINDOW"); sp = a.spaces.active; r3 = sp.region_3d; off = gpu.types.GPUOffScreen(r.width, r.height, format="RGBA16F"); ov = sp.overlay.show_overlays; sp.overlay.show_overlays = False
-    with fusion_vue.offscreen(S(), W().view_layer, r, sp): off.draw_view3d(S(), W().view_layer, sp, r, r3.view_matrix, r3.window_matrix, do_color_management=False, draw_background=False)
+    off.draw_view3d(S(), W().view_layer, sp, r, r3.view_matrix, r3.window_matrix, do_color_management=False, draw_background=False)
     sp.overlay.show_overlays = ov
     b = off.texture_color.read(); b.dimensions = r.width * r.height * 4; p = np.array(b, dtype=np.float32).reshape(r.height, r.width, 4)
     c = type("C", (), {"region": r, "space_data": sp, "scene": S()}); f = viewer.frame(c, r, r3); w, h = S().render.resolution_x, S().render.resolution_y

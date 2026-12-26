@@ -37,8 +37,8 @@ def version():
 def _change(scene, dg=None):
     if _etat["muet"] or dg is None or not _fiches or not in_comp(scene) or backstage(scene):
         return
-    yeux, sur = [o.hide_viewport for o in scene.objects], False
-    doute = yeux == _etat["yeux"]                       # montrer ou cacher un calque fait tout recalculer à Blender : une raison connue
+    yeux, sur = [scene.render.preview_pixel_size, scene.ak_channel, scene.ak_exposure, scene.ak_see_shot, scene.ak_flot.look, *(o.hide_viewport for o in scene.objects)], False
+    doute = yeux == _etat["yeux"]                       # montrer ou cacher un calque, régler la barre sous la compo, fait tout recalculer à Blender : une raison connue
     _etat["yeux"] = yeux
     seule = len(dg.updates) == 1                        # une scène est signalée avec chacun de ses calques : le doute, s'il y en a un, porte sur eux
     for u in dg.updates:
