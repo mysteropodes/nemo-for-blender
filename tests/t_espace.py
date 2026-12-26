@@ -51,7 +51,7 @@ def sien2():
 def sien3(): ok("l'onglet mène à celui du kit", W().workspace.name == "After" and reperes.at_space(W().workspace), W().workspace.name)
 def noms_volets():
     P = {getattr(c, "bl_category", "") for c in bpy.types.Panel.__subclasses__() if c.__module__.startswith("bl_ext.user_default.nemo_kit") and getattr(c, "bl_space_type", "") == "VIEW_3D"}; ok("volet N des scènes 3D : Motion", "Motion" in P and "After" not in P, P)
-    ok("texte du bouton de création", bpy.ops.nemo_kit.start.get_rna_type().name == ("Create the Motion workspace" if langue.EN else "Créer l'espace " + "Motion"), bpy.ops.nemo_kit.start.get_rna_type().name)
+    ok("texte du bouton de création", bpy.ops.nemo_kit.start.get_rna_type().name == langue.affiche("Créer l'espace " + "Motion", langue.LANGUE), bpy.ops.nemo_kit.start.get_rna_type().name)
 at = [rien] * 4
 lance([debut, *at, ancien2, *at, ouvre("ancien"), *at, rouvert("Motion"), *at, compo, shot("ancien"), ouvre("ancien_layout"), *at, rouvert("Layout"), *at, compo, noms_volets,
        ferme, *at, ferme2, *at, ferme3, *at, ferme4, *at, lambda: setattr(W(), "workspace", reperes.space3d()), *at, copie("After"), *at, onglet("Motion"), *at, a_lui, *at, ouvre("deux"), *at, deux, onglet("After"), *at, seul2, *at, ouvre("seul"), *at, seul3, shot("seul"), lambda: setattr(W(), "workspace", reperes.space3d()), *at, cree2, *at, *at, *at, cree3, shot("cree"),
