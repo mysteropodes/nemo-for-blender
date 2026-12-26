@@ -87,7 +87,7 @@ class Travail:
     def lance(self, args):
         self.arrete()
         with open(os.path.join(self.d, "journal.txt"), "ab") as j:
-            self.p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=j, stderr=j, cwd=self.d)
+            self.p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=j, stderr=j, cwd=self.d, **machine.HUSH)
 
     def vision(self, K):
         self.lance(["/usr/bin/osascript", "-l", "JavaScript", os.path.join(ICI, "roto_vision.js"), self.images, self.masques, ",".join(f"{k:05d}" for k in K)])
