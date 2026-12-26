@@ -30,6 +30,17 @@ def space():
     return next((w for w in named if ours(w)), None) or next((w for w in L if w.get("ak_espace")), None)
 
 
+def usine(mot, sorte):
+    """Les noms possibles d'un bloc de la scène de départ : en chinois, Blender traduit « Layout » et « Collection » eux-mêmes"""
+    tr = bpy.app.translations
+    return mot, tr.pgettext(mot, sorte), tr.pgettext(mot)
+
+
+def space3d():
+    """L'espace « Layout » de Blender, celui de la 3D, ou None"""
+    return next(filter(None, map(bpy.data.workspaces.get, usine("Layout", "WorkSpace"))), None)
+
+
 def at_space(ws):
     return ws is not None and ws == space()
 

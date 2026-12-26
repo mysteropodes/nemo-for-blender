@@ -63,7 +63,7 @@ def _finish(win, home, keep):
     if win.workspace != ws:
         win.workspace = ws
         return .1
-    old = bpy.data.workspaces.get("Layout")
+    old = reperes.space3d()
     if not any(k.endswith(".kease") for k in bpy.context.preferences.addons.keys()):
         for a in [a for a in win.screen.areas if a.type == "NODE_EDITOR"]:
             with bpy.context.temp_override(window=win, area=a):

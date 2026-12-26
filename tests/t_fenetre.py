@@ -30,7 +30,7 @@ def a5():
 def a6():
     e, so = bpy.data.objects["Ellipse"], bpy.data.objects["Solide"]; ok("glisser l'ordre change la pile tout seul", e.delta_location.z < so.delta_location.z, (X["z"], e.delta_location.z, so.delta_location.z))
     e.ak_ordre, so.ak_ordre = so.ak_ordre, e.ak_ordre; S().frame_set(18)
-def a7(): bpy.ops.screen.screenshot(filepath=OUT + "/fenetre.png"); W().workspace = bpy.data.workspaces["Layout"]
+def a7(): bpy.ops.screen.screenshot(filepath=OUT + "/fenetre.png"); W().workspace = __import__("bl_ext.user_default.nemo_kit.reperes", fromlist=["x"]).space3d()
 def a8(): ok("onglet Layout = scene 3D", not S().get("ak_compo") and "Cube" in noms(), (S().name, noms())); bpy.ops.screen.screenshot(filepath=OUT + "/layout.png"); W().workspace = bpy.data.workspaces["Motion"]
 def a9(): ok("retour Motion = compo", S().get("ak_compo") and "Ellipse" in noms(), S().name)
 X, STEPS = {}, [debut, debut, debut, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]

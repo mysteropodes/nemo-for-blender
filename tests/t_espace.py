@@ -23,7 +23,7 @@ def copie(nom):
 def debut():
     w = W().workspace; ok("démarrage d'avant : l'onglet est Motion", w.name == "Motion" and reperes.at_space(w) and w.get("ak_espace") and "After" not in L(), noms()); ok("une compo, trois volets", bool(S().get("ak_compo")) and volets() == TOUS(), volets())
     bpy.ops.mesh.primitive_plane_add(); O("Plane" if "Plane" in bpy.data.objects else bpy.context.object.name).name = "Mien"
-    vieux(w); garde("ancien"); W().workspace = L()["Layout"]
+    vieux(w); garde("ancien"); W().workspace = reperes.space3d()
 def ancien2(): garde("ancien_layout"); W().workspace = reperes.space()
 def rouvert(actif):
     def f():
@@ -54,5 +54,5 @@ def noms_volets():
     ok("texte du bouton de création", bpy.ops.nemo_kit.start.get_rna_type().name == ("Create the Motion workspace" if langue.EN else "Créer l'espace " + "Motion"), bpy.ops.nemo_kit.start.get_rna_type().name)
 at = [rien] * 4
 lance([debut, *at, ancien2, *at, ouvre("ancien"), *at, rouvert("Motion"), *at, compo, shot("ancien"), ouvre("ancien_layout"), *at, rouvert("Layout"), *at, compo, noms_volets,
-       ferme, *at, ferme2, *at, ferme3, *at, ferme4, *at, onglet("Layout"), *at, copie("After"), *at, onglet("Motion"), *at, a_lui, *at, ouvre("deux"), *at, deux, onglet("After"), *at, seul2, *at, ouvre("seul"), *at, seul3, shot("seul"), onglet("Layout"), *at, cree2, *at, *at, *at, cree3, shot("cree"),
-       lambda: setattr(L()["After"], "name", "Autre"), sien, *at, onglet("Layout"), *at, copie("Motion"), *at, sien2, *at, sien3], .25)
+       ferme, *at, ferme2, *at, ferme3, *at, ferme4, *at, lambda: setattr(W(), "workspace", reperes.space3d()), *at, copie("After"), *at, onglet("Motion"), *at, a_lui, *at, ouvre("deux"), *at, deux, onglet("After"), *at, seul2, *at, ouvre("seul"), *at, seul3, shot("seul"), lambda: setattr(W(), "workspace", reperes.space3d()), *at, cree2, *at, *at, *at, cree3, shot("cree"),
+       lambda: setattr(L()["After"], "name", "Autre"), sien, *at, lambda: setattr(W(), "workspace", reperes.space3d()), *at, copie("Motion"), *at, sien2, *at, sien3], .25)
