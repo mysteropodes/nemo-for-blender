@@ -65,7 +65,7 @@ class AK_PT_brosse_images(bpy.types.Panel):
         from .brosses_ui import icon
         l, b = self.layout, brosses.held()
         l.operator("nemo_kit.brosse_image", text="Aucune", depress=not b.image).name = ""
-        for t, L in (("Matières", motifs.MATIERES), ("Motifs", motifs.MOTIFS), ("Mes images", [tx.MIENNE + n for n in tx.miennes()])):
+        for t, L in (("Crayons et encres", motifs.MINES), ("Matières", motifs.MATIERES), ("Motifs", motifs.MOTIFS), ("Mes images", [tx.MIENNE + n for n in tx.miennes()])):
             if not L:
                 continue
             l.label(text=t)

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.5] - in progress
+
+**New**
+- **17 brushes for drawn animation**, in two new families. *Animation pencils*: animation, rough, clean-up, construction, multi-line sketch, mechanical, 6B, 4H, side of the lead, colored, wax crayon and charcoal stick. *Inking*: G-pen, round nib, nib on rough paper, brush pen and fineliner. The paper shows through, the edges are grainy, and pressing harder darkens the line.
+- **Eight pencil and ink textures** for your own brushes, on the Texture page of the brush studio.
+- Pencil strokes darken where they cross, instead of cutting a white gap in the stroke below.
+
+**Known limits**
+- On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
+
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
 **New**

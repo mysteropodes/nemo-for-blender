@@ -7,11 +7,12 @@ import tempfile
 import zlib
 import bpy
 import numpy as np
-from . import brosse_motifs as motifs, fx_geo, paint, rangement
+from . import brosse_mines as mines, brosse_motifs as motifs, fx_geo, paint, rangement
 from .net import Net
 
 NUM, POSE, SORTE = "pot_tex", "pot_tex_pose", "pot_tex_sorte"      # sur le trait : numéro de la texture (0 : aucune) ; (pas, départ, angle), en unités du dessin ; (force, 2 / la hauteur de l'image en unités du dessin, 0 : elle tient entière dans le trait et ses bouts sont francs, hauteur sur largeur)
 GROUP, CLE, IMG, STAGE = "Encre et textures", "ak_tex", "Texture · ", "AK Texture "
+CROISE, MINE = "Encre et mines", "ak_tex_mine"            # l'affichage d'un calque qui porte une mine : ses traits se voient l'un à travers l'autre ; sur l'image : c'est une mine
 MIENNE, COTE, GRAIN = "@", 1024, 64                     # devant le nom d'une image à soi ; son plus grand côté ; hauteur d'une matière, en pixels de la compo
 _lues = {}
 
@@ -143,6 +144,8 @@ def dans_projet(b):
     if im is None:
         im = _image(IMG + motifs.titre(b["image"]).lstrip(MIENNE), a)
         im[CLE], im["ak_tex_c"] = k, int(coloree(b))
+        if b["image"] in motifs.MINES:
+            im[MINE] = 1
         im.pack()
     return im, k, a.shape[0] / a.shape[1]
 
@@ -160,7 +163,7 @@ def porte(b):
 
 def droits(b):
     """Le motif va jusqu'au bout du trait, sans arrondi : un dessin répété ne se coupe pas"""
-    return b["image"] in motifs.MOTIFS or coloree(b)
+    return b["image"] in motifs.MOTIFS or mines.grenue(b) or coloree(b)
 
 
 def _pose_ligne(P, R, b, h, g, haut):
@@ -169,6 +172,10 @@ def _pose_ligne(P, R, b, h, g, haut):
     tout = max(L + sum(bouts), 1e-6)
     if b["image_etire"]:
         return tout, bouts[0]
+    if mines.grenue(b):
+        haut = 2 ** (round(2 * math.log2(max(haut, 1e-6))) / 2)      # par paliers : le grain ne glisse pas pendant que la main appuie
+        pas = max(haut / h * b["image_long"] / 100, 1e-6)
+        return pas, g.random() * pas                    # le grain ne recommence pas au même endroit à chaque trait
     if droits(b):
         return tout / max(1, round(tout / max(haut / h * b["image_long"] / 100, 1e-6))), 0.0      # un dessin répété tient un nombre entier de fois
     return max(haut / h, 1e-6), bouts[0] + g.random() * haut / h      # une matière ne recommence pas au même endroit à chaque trait
@@ -219,8 +226,13 @@ def body(net, geo, I):
     return paint.body(net, geo, I, _textures)
 
 
-def _textures(net, lines):
-    """→ (les traits sans texture, [les rubans, les bouts et les tampons texturés]). Chaque point y sait sa place dans l'image"""
+def body_mines(net, geo, I):
+    return paint.body(net, geo, I, lambda n, lines: _textures(n, lines, True))
+
+
+def _textures(net, lines, croise=False):
+    """→ (les traits sans texture, [les rubans, les bouts et les tampons texturés]). Chaque point y sait sa place dans l'image
+    croise : les traits se voient l'un à travers l'autre ; un trait simple à demi transparent passe alors en ruban, sans ses ronds qui s'additionneraient"""
     A = lambda n, t: net("GeometryNodeInputNamedAttribute", {"Name": n}, data_type=t).outputs["Attribute"]
     xyz = lambda v: net("ShaderNodeSeparateXYZ", {0: v}).outputs
     near = lambda a, b, op="EQUAL": net("FunctionNodeCompare", {0: a, 1: b}, data_type="FLOAT", operation=op).outputs[0]
@@ -234,7 +246,10 @@ def _textures(net, lines):
         part = net.math("ADD", net.math("MULTIPLY", c[1], A("ak_r", "FLOAT")), net.math("LESS_THAN", c[1], .001))
         g = keep(g, "ak_uv", net.xyz(u, net.math("MULTIPLY_ADD", net.math("MULTIPLY", v, part), .496, .5), num()), "FLOAT_VECTOR")
         return keep(g, "ak_uf", xyz(A(SORTE, "FLOAT_VECTOR"))[0])
-    tex, plain = cut(lines, near(num(), 0.0, "NOT_EQUAL"))
+    sel = near(num(), 0.0, "NOT_EQUAL")
+    if croise:
+        sel = net("FunctionNodeBooleanMath", {0: sel, 1: near(A("ak_ink_a", "FLOAT"), .995, "LESS_THAN")}, operation="OR").outputs[0]
+    tex, plain = cut(lines, sel)
     tex = keep(tex, "ak_r", rad())                          # « radius » se perd en devenant une surface
     stamps, paths = cut(tex, near(net("GeometryNodeSplineLength").outputs["Point Count"], 1.0))
     # le ruban : la longueur parcourue, en pas de l'image
@@ -256,7 +271,10 @@ def _textures(net, lines):
     way = net.vec("SCALE", net("GeometryNodeInputTangent").outputs[0])
     net.put(way.node.inputs["Scale"], A("ak_s", "FLOAT"))
     turn = net("FunctionNodeAlignRotationToVector", {"Vector": way}, axis="X", pivot_axis="Z").outputs[0]
-    pick = both(net("GeometryNodeCurveEndpointSelection", {0: 1, 1: 1}).outputs[0], near(xyz(A(SORTE, "FLOAT_VECTOR"))[1], .001, "GREATER_THAN"))
+    ronds = near(xyz(A(SORTE, "FLOAT_VECTOR"))[1], .001, "GREATER_THAN")
+    if croise:
+        ronds = net("FunctionNodeBooleanMath", {0: ronds, 1: near(num(), 0.0)}, operation="OR").outputs[0]
+    pick = both(net("GeometryNodeCurveEndpointSelection", {0: 1, 1: 1}).outputs[0], ronds)
     caps = net("GeometryNodeInstanceOnPoints", {0: ends, 1: pick, 2: half, "Rotation": turn, "Scale": rad()}).outputs[0]
     caps = net("GeometryNodeRealizeInstances", {0: caps}).outputs[0]
     q, s = xyz(A("ak_p", "FLOAT_VECTOR")), A("ak_s", "FLOAT")
@@ -300,7 +318,7 @@ def etage(m, im):
 
 def montre(o):
     """Ce calque sait-il montrer des textures ?"""
-    return o.get(paint.ENCRE) == GROUP
+    return o.get(paint.ENCRE) in {GROUP, CROISE}
 
 
 def accorde(o):
@@ -315,11 +333,15 @@ def accorde(o):
     for k in L & set(images):
         for m in M:
             etage(m, images[k])
-    if montre(o):
+    grenu = any(images[k].get(MINE) for k in L & set(images))
+    if grenu:
+        for m in M:
+            m.use_transparency_overlap = True           # le papier d'un trait de crayon laisse voir celui d'en dessous
+    if montre(o) and not (grenu and o[paint.ENCRE] == GROUP):
         return False
-    o[paint.ENCRE] = GROUP
+    o[paint.ENCRE] = CROISE if grenu else GROUP
     paint.fresh(o)
     return True
 
 
-paint.CORPS[GROUP] = body
+paint.CORPS[GROUP], paint.CORPS[CROISE] = body, body_mines

@@ -1,6 +1,7 @@
 """Ce qu'une brosse fait d'un trait : pointes, pression, vitesse, plume plate, irrégularités, poils, points. Des nombres seulement, rien de Blender.
 Tout se compte par rapport à l'épaisseur du trait : la même brosse se ressemble en petit et en gros. Le tirage est fixé au début du trait, il ne tremble donc pas pendant qu'on dessine."""
 import numpy as np
+from . import brosse_mines as mines, brosses_animation as animation
 
 SORTES = ("LINE", "HAIRS", "DOTS", "FILL")
 # réglage : (valeur, mini, maxi), tout en pour cent sauf l'angle et les nombres
@@ -35,8 +36,8 @@ MODELES = {  # nom : ce qui change par rapport à la base
     "Brosse à soies": {"image": "soies", "image_long": 160, "pression": 45, "debut": 3, "fin": 10, "grain": 60, "taille_var": 10},
     "Éponge": {"sorte": "DOTS", "image": "eponge", "image_tourne": 100, "espace": 45, "disperse": 30, "taille_var": 25, "opacite_var": 25, "pression": 30},
     "Chevrons": {"image": "chevrons", "pression": 0}, "Perles": {"image": "perles", "pression": 0}, "Couture": {"image": "couture", "pression": 0}, "Chaîne": {"image": "chaine", "pression": 0},
-    "Corde": {"image": "corde", "pression": 0}, "Zigzag": {"image": "zigzag", "pression": 0}, "Vague": {"image": "vague", "pression": 0}, "Hachures": {"image": "hachures", "pression": 0}}
-FAMILLES = {"Encres": ("Encre", "Plume fine", "Calligraphie", "Feutre biseauté", "Marqueur usé", "Encre tremblée"), "Crayons": ("Crayon", "Mine grasse", "Fusain", "Craie", "Crayon sur papier", "Craie grasse"),
+    "Corde": {"image": "corde", "pression": 0}, "Zigzag": {"image": "zigzag", "pression": 0}, "Vague": {"image": "vague", "pression": 0}, "Hachures": {"image": "hachures", "pression": 0}, **animation.MODELES}
+FAMILLES = {"Encres": ("Encre", "Plume fine", "Calligraphie", "Feutre biseauté", "Marqueur usé", "Encre tremblée"), "Crayons": ("Crayon", "Mine grasse", "Fusain", "Craie", "Crayon sur papier", "Craie grasse"), **animation.FAMILLES,
             "Peinture": ("Pinceau rond", "Pinceau plat", "Pinceau sec", "Brosse à soies", "Éponge", "Gouache", "Aplat"), "Matières": ("Pointillé", "Éclaboussures", "Aérographe", "Confettis", "Cheveux"),
             "Motifs": ("Chevrons", "Perles", "Couture", "Chaîne", "Corde", "Zigzag", "Vague", "Hachures")}
 MAXI, POINTS = 1400, 700                                # points d'un trait, taches d'un trait
@@ -136,7 +137,8 @@ def habille(P, F, V, r, a, b, graine):
         Q = Q + normales(Q) * (bruit(d, graine + 1, pas) * r * b["ecart"] / 100 * 1.5)[:, None]
     R = R * (1 + b["taille_var"] / 100 * .75 * bruit(d, graine + 2, pas))
     A = A * (1 - b["opacite_var"] / 100 * (.5 + .5 * bruit(d, graine + 3, pas * .7)))
-    return [(Q, np.maximum(R, r * .02), np.clip(A, 0, 1))]
+    R, A = np.maximum(R, r * .02), np.clip(A, 0, 1)
+    return mines.reprises(Q, R, A, r) if mines.grenue(b) else [(Q, R, A)]
 
 
 def poils(Q, d, R, A, r, b, graine, pas):

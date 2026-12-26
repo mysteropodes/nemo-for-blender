@@ -1,22 +1,9 @@
 """Les textures de brosse du kit, calculées ici : une image de la quantité d'encre, de 0 à 1, qui se répète sans couture. Des nombres seulement, rien de Blender.
 Une matière casse l'encre d'un trait (papier, craie) ; un motif est un dessin répété le long du trait (chevrons, perles, corde), qui va d'un bord à l'autre."""
 import numpy as np
+from .brosse_mines import MINES, bruit as _bruit, grille as _grille
 
 COTE = 256
-
-
-def _grille(w, h):
-    """u et v au centre des pixels, de 0 à 1 ; v vers le haut"""
-    return np.meshgrid((np.arange(w) + .5) / w, 1 - (np.arange(h) + .5) / h)
-
-
-def _bruit(w, h, fu, fv, graine, pente=0):
-    """Un hasard lissé qui se répète : fu et fv, combien de grains en travers de l'image ; pente : 0 des grains de même taille, 1 des grains de toutes les tailles → 0 à 1, bien réparti"""
-    g = np.fft.fft2(np.random.default_rng(graine).normal(size=(h, w)))
-    x, y = np.fft.fftfreq(w, 1 / w) / fu, np.fft.fftfreq(h, 1 / h)[:, None] / fv
-    d = np.sqrt(x * x + y * y)
-    a = np.fft.ifft2(g * (np.exp(-d * d) if not pente else 1 / np.maximum(d, 1) ** (1 + pente) * (d > 0))).real
-    return np.argsort(np.argsort(a.ravel())).reshape(h, w) / (w * h)
 
 
 def _bord(d, w):
@@ -108,9 +95,13 @@ MOTIFS = {"chevrons": ("Chevrons", _chevrons), "perles": ("Perles", _perles), "c
 _faits = {}
 
 
+def _fiche(nom):
+    return MATIERES.get(nom) or MOTIFS.get(nom) or MINES.get(nom)
+
+
 def encre(nom):
     """La quantité d'encre (hauteur, largeur), ligne du haut d'abord. None : ce nom n'est pas au kit"""
-    q = MATIERES.get(nom) or MOTIFS.get(nom)
+    q = _fiche(nom)
     if q and nom not in _faits:
         _faits[nom] = q[1]().astype(np.float32)
     return _faits.get(nom)
@@ -118,4 +109,4 @@ def encre(nom):
 
 def titre(nom):
     """Le nom affiché"""
-    return (MATIERES.get(nom) or MOTIFS.get(nom) or (nom,))[0]
+    return (_fiche(nom) or (nom,))[0]

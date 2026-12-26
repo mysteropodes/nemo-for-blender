@@ -483,6 +483,7 @@ f entrees_ecran
 l t_grains
 l t_brosses
 l t_brosses_textures
+l t_brosses_animation
 l t_dessin_espace
 f dessin_espace_ecran
 f brosses_ecran

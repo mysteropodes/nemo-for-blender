@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 581 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -18,8 +18,10 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `boite_modeles.py` | Les modèles de l'effet Boîte |
 | `boite_table.py` | L'effet Boîte : une boîte derrière un texte, ses lignes, ses mots ou ses lettres |
 | `bow.py` | La trajectoire d'un trait, courbée à la main par ses deux poignées comme dans Nemo : l'une au départ, l'autre à l'arrivée |
+| `brosse_mines.py` | Les mines de crayon et les encres qui accrochent, calculées ici : une image longue de la quantité d'encre, de 0 à 1, qui va d'un bord à l'autre du trait et se répète sans couture |
 | `brosse_motifs.py` | Les textures de brosse du kit, calculées ici : une image de la quantité d'encre, de 0 à 1, qui se répète sans couture |
 | `brosse_trait.py` | Ce qu'une brosse fait d'un trait : pointes, pression, vitesse, plume plate, irrégularités, poils, points |
+| `brosses_animation.py` | Les brosses de l'animation dessinée : les crayons du rough et du clean, les plumes et les feutres de l'encrage |
 | `camera_math.py` | Les calculs du suivi de caméra 3D, sans Blender : trier ce qui bouge de ce qui est fixe, reconnaître un trépied, choisir deux images de départ, trouver le plan sous un clic |
 | `cff.py` | Lettres d'une police CFF (Type 2), incluses dans un PDF ou un .ai |
 | `cherche.py` | La liste des commandes que la recherche propose |

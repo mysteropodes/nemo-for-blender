@@ -13,6 +13,16 @@ Nemo Kit is under GPL-3.0-or-later. It includes, or works with, the following.
 
 The icons are drawn by `icones.py`, in this repository.
 
+## Ideas studied for the animation brushes of 0.8.5
+
+The brushes (`nemo_kit/brosses_animation.py`) and their textures (`nemo_kit/brosse_mines.py`) were written for Nemo Kit. No file, image or code from the projects below is included; they showed which brushes animators reach for and how each one answers to the pen.
+
+| Project | What it helped with | Licence |
+|---|---|---|
+| **Aotz**, a brush pack for OpenToonz by Anderson Prado, <https://github.com/andeon/aotz> | rough, B, 6B and F pencils, G-pen, round nib, rough pen | CC0 |
+| **MyPaint brushes**, sets by Marcelo Cerviño, Ramón Miranda, David Revoy and Brien Dieterle, <https://github.com/mypaint/mypaint-brushes> | 2B, 4H and 8B pencils, charcoal | CC0 |
+| **p5.brush** by Alejandro Campos Uribe, <https://github.com/acamposuribe/p5.brush> | the range from 2H to 2B, colored pencil, wax crayon, charcoal | MIT |
+
 ## Installed separately, not included
 
 | What | Needed? | Author | Licence |
