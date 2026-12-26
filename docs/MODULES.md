@@ -1,6 +1,6 @@
 # Every file
 
-The 590 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 591 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -124,6 +124,7 @@ The comp, its layers, the effects, the render.
 | `cases.py` | Les cases choisies dans la grille des dessins, et les images qu'elles visent |
 | `cells.py` | La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo |
 | `chrono.py` | Le chronomètre d'une propriété : une première clé, ou plus aucune |
+| `cloneur_espace.py` | Duplicateur animé en 3D : la profondeur de chaque copie, la sphère, l'hélice, un tracé ou un volume suivis pour de bon, l'ensemble qui tourne |
 | `cloneur_pose.py` | Pose les réglages du Duplicateur animé sur un calque, à la mesure de son dessin : des copies qui ne se couvrent pas dès le premier clic |
 | `coins.py` | Les coins arrondis d'une forme |
 | `comp.py` | La compo : vue de dessus, 100 px = 1 unité, X/Y comme dans After (Y vers le haut) |

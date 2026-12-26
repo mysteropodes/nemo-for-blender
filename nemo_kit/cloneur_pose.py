@@ -5,7 +5,7 @@ from .fx_cadre import frame
 from .fx_pile import path, prop
 from .reperes import T, scenes
 
-SPREAD = {"x", "y", "pas_y", "rayon", "pas_r", "hpos", "vx", "vy", "wy", "wlong"}      # des pixels de la compo
+SPREAD = {"pas_z", "haut3", "hz", "vz", "wz", "x", "y", "pas_y", "rayon", "pas_r", "hpos", "vx", "vy", "wy", "wlong"}      # des pixels de la compo
 AIR = 1.25                                              # l'écart de départ, en largeurs de dessin
 
 
@@ -22,7 +22,7 @@ def start(o, i):
     s = next(iter(scenes(o)), None)
     W, H = pixels(s) if s else (1920, 1080)
     ech = min(1.0, W * .8 / (6 * AIR * w * k), H * .8 / (4 * AIR * h * k))
-    P = {"ech": ech * 100, "x": w * ech * AIR, "pas_y": h * ech * AIR, "rayon": H * .3 / k, "pas_r": max(w, h) * ech * AIR, "wlong": W * .35 / k}
+    P = {"ech": ech * 100, "x": w * ech * AIR, "pas_y": h * ech * AIR, "rayon": H * .3 / k, "pas_r": max(w, h) * ech * AIR, "wlong": W * .35 / k, "pas_z": w * ech * AIR, "haut3": H * .7 / k}
     for key, v in P.items():
         o[prop(i, key)] = float(round(v))
 

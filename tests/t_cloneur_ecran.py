@@ -20,4 +20,5 @@ def modele(nom):
 def replie(): fx_groupes_ui.fold(o(), i(), "cldispo"); fx_groupes_ui.fold(o(), i(), "clprog"); [a.tag_redraw() for a in W().screen.areas]
 def v_replie(): ok("un groupe replié raccourcit la timeline", montrees() != R["n"], (montrees(), R["n"])); shot("cl_groupes")()
 rien = lambda: None
-lance([esc, esc, cree, rien, rien, rien, v_pose, rien, modele("Grille qui éclot"), rien, rien, rien, shot("cl_modele"), rien, replie, rien, rien, v_replie])
+lance([esc, esc, cree, rien, rien, rien, v_pose, rien, modele("Grille qui éclot"), rien, rien, rien, shot("cl_modele"), rien, replie, rien, rien, v_replie,
+       modele("Globe"), rien, rien, rien, rien, lambda: ok("un modèle en 3D ouvre la profondeur", o().get("ak_3d") and "gx" in {q[0] for q in fx.params(table.KIND, o(), i())}), shot("cl_globe")])
