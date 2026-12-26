@@ -5,7 +5,7 @@ S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
 sys.path.append(os.path.dirname(__file__))
 import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); from ecran import simule
-from bl_ext.user_default.nemo_kit import skin, tl_places, units
+from bl_ext.user_default.nemo_kit import langue, skin, tl_places, units
 T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
@@ -40,7 +40,8 @@ def choisit(): x = W(); ev(R["x"], R["y"]); touche_ici("RET")
 def premier():
     q = ligne("Rectangle", "location"); x, y = q[0] + T.px(tl_places.PROP + 14), q[1]
     ev(x + 30, y - 4); ev(x + 34, y - 6)
-def valide(): simule(W(), type="S", value="PRESS"); simule(W(), type="S", value="RELEASE")
+LETTRE = "RET" if langue.LANGUE == "zh" else "S"        # la lettre soulignée du menu ; en chinois il n'y en a pas, on valide la ligne sous la souris
+def valide(): simule(W(), type=LETTRE, value="PRESS"); simule(W(), type=LETTRE, value="RELEASE")
 def v_lignes(): ok("deux lignes, X et Y", lignes("location") == [0, 1], lignes("location")); shot("dims_lignes")()
 def x_off():
     a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")

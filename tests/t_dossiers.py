@@ -74,7 +74,7 @@ def cherche(t):
 def vus():
     a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")
     with bpy.context.temp_override(window=W(), area=a, region=r): return [b[2].name for b in folders_ops.blocks(bpy.context)]
-pas(cherche("ellipse"), rien, lambda: ok("la recherche garde le dossier du calque trouve", vus() == ["Dossier 1", "Ellipse"], vus()), cherche("text"), rien, lambda: ok("et cache les autres dossiers", vus() == ["Texte"], vus()), cherche(""))
+pas(cherche("Ellipse".lower()), rien, lambda: ok("la recherche garde le dossier du calque trouve", vus() == ["Dossier 1", "Ellipse"], vus()), cherche("Texte".lower()), rien, lambda: ok("et cache les autres dossiers", vus() == ["Texte"], vus()), cherche(""))
 # renommer, clic droit, supprimer
 pas(lambda: clicd("Dossier 1", tl_places.NAME + 20), rien, rien, lambda: clicd("Dossier 1", tl_places.NAME + 20, "RIGHTMOUSE"), rien, rien, shot("dossier_menu"), esc, rien, lambda: clicd("Ellipse", tl_places.NAME + 20, "RIGHTMOUSE"), rien, rien, shot("calque_menu"), esc, rien)
 pas(lambda: clicd("Dossier 1", tl_places.NAME + 20), rien, rien, lambda: touche("RET"), rien, rien, rien, shot("dossier_nom"), esc, rien, rien)
