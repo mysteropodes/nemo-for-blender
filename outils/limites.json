@@ -67,7 +67,8 @@
    "voix",
    "boite_table",
    "fx_groupes",
-   "boite_modeles"
+   "boite_modeles",
+   "lignes_texte"
   ],
   "calques": [
    "ai_images",

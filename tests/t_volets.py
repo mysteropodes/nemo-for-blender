@@ -2,7 +2,7 @@
 GARDE = "Compo 1"
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
-from bl_ext.user_default.nemo_kit import floating as F, panes, kease as K
+from bl_ext.user_default.nemo_kit import floating as F, panes, reperes, kease as K
 Q = []; pas = lambda *f: Q.extend(f); att = (rien,) * 8
 LA = K.there()                                          # sans Kease (module d'un autre auteur), tout le reste se vérifie quand même
 V = ("L", "R", "KEASE") if LA else ("L", "R")
@@ -58,7 +58,7 @@ def onglet(n):
     def f():
         with vue(): bpy.ops.nemo_kit.open_space(name=n)
     return f
-pas(onglet("Layout"), rien, rien, lambda: R.update(l3=WS()[0].scene.name, l=[(w.workspace.name, types(w)) for w in WS()]), onglet("Motion"), *att, lambda: ok("chaque onglet retrouve sa scene, volets detaches", R["l3"] == "Scene" and {w.scene.name for w in WS()} == {"Compo 1"}, (R["l3"], [w.scene.name for w in WS()])), lambda: ok("aller-retour vers Scene 3D : les volets sont toujours la", all(etat()[k] == "FLOAT" for k in V), (R["l"], etat(), [types(w) for w in WS()])))
+pas(onglet(reperes.space3d().name), rien, rien, lambda: R.update(l3=WS()[0].scene.name, l=[(w.workspace.name, types(w)) for w in WS()]), onglet("Motion"), *att, lambda: ok("chaque onglet retrouve sa scene, volets detaches", R["l3"] in reperes.usine("Scene", "Scene") and {w.scene.name for w in WS()} == {"Compo 1"}, (R["l3"], [w.scene.name for w in WS()])), lambda: ok("aller-retour vers Scene 3D : les volets sont toujours la", all(etat()[k] == "FLOAT" for k in V), (R["l"], etat(), [types(w) for w in WS()])))
 def garde(): p = OUT + "/volets.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p, load_ui=True)
 pas(garde, *att, *att, lambda: ok("enregistre, rouvert : encore detaches et accroches", [etat()[k] for k in V] == ["FLOAT"] * len(V) and sum(bool(F._send(w, "parentWindow")) for w in F._cocoa_windows()) == len(V) and {F.titre(F.floating(k)) for k in V} <= {F._title(w) for w in F._cocoa_windows()}, (etat(), [(F._title(w), bool(F._send(w, "parentWindow"))) for w in F._cocoa_windows()])))
 for k, n in (("L", "projet"), ("R", "proprietes"), ("KEASE", "kease"))[:len(V)]:

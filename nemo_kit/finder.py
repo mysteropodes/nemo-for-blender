@@ -1,11 +1,13 @@
 """Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console).
 Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la liste de Blender."""
 import json
+import re
 import bpy
-from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, jeu_ui, masques_ui, multiparent, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
+from . import agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, columns, dock_menus, ease_strip, espace_ui, flybar, fx_table_plus, groupes_3d, index_ui, jeu_ui, langue, masques_ui, multiparent, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
+from .lignes_texte import serre
 from .presets import _shelf
 from .text_prets import PRESETS
 
@@ -107,15 +109,21 @@ CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FI
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
 EN |= fx_table_plus.FIND
 CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]
-CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
+CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "), langue.anglais(v[0]), *langue.anglais(EN[k]).split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
+
+
+def autres(c):
+    """Les autres noms d'une commande. En chinois, ses noms anglais en font partie"""
+    W = [w.strip() for t in (c[1], langue.anglais(c[0]), langue.anglais(c[1])) for w in re.split("[,，、]", t)]
+    return list(dict.fromkeys(w for w in W if w))
 
 
 def _entries():
     """Chaque commande sous son nom, puis sous ses autres noms : « Drop Shadow → Effet : Ombre portée »"""
     names = [(str(n), c[0], "") for n, c in enumerate(CMDS)]
     for n, c in enumerate(CMDS):
-        for k, w in enumerate(w.strip() for w in c[1].split(",")):
-            if len(w) > 2 and "+" not in w and w.lower() not in c[0].lower():
+        for k, w in enumerate(autres(c)):
+            if (len(w) > 2 or serre(w)) and "+" not in w and w.lower() not in c[0].lower():
                 names.append((f"{n}_{k}", f"{w[0].upper()}{w[1:]}  →  {c[0]}", ""))
     return names
 

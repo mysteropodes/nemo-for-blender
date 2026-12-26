@@ -1,5 +1,5 @@
 """Le panneau Préréglages : garder un calque, le reposer d'un clic, ranger en glissant dans un dossier, plier, l'étoile, les trois affichages, les menus"""
-DIT = {"gliss": "slide"}      # ce que l'essai anglais cherche à la place (en.py)
+DIT = {"gliss": ("slide", "滑")}      # ce que l'essai anglais cherche à la place (en.py)
 import os, sys, tempfile; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *; import bpy
 from bl_ext.user_default.nemo_kit import panes, peek, presets, presets_rayon as R, presets_vitrine as V, reperes, vitrine, vitrine_images as I

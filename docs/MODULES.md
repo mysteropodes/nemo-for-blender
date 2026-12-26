@@ -1,6 +1,6 @@
 # Every file
 
-The 577 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 578 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -47,6 +47,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
 | `liens.py` | Dessins liés : un seul dessin, posé sur plusieurs images |
+| `lignes_texte.py` | Couper un texte en lignes |
 | `machine.py` | Ce qui change d'un système à l'autre : touche Cmd ou Ctrl, dossiers, corbeille, ouverture d'un fichier, ffmpeg |
 | `maille.py` | Maillage léger d'une image : des sommets, un bord, des triangles |
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
@@ -244,7 +245,7 @@ The comp, its layers, the effects, the render.
 | `kease.py` | Pont avec Kease (add-on de Davide Boscolo, installé à part) : dans une compo, il travaille sur les clés choisies dans la timeline |
 | `kease_appel.py` | Demander à Kease d'appliquer sa courbe |
 | `keylabels.py` | Étiquettes de couleur sur les images clés, comme dans Nemo |
-| `langue.py` | Interface en français ou en anglais, selon la langue de Blender |
+| `langue.py` | Interface en français, en anglais ou en chinois, selon la langue de Blender |
 | `layers.py` | Créer et ranger des calques |
 | `lecteur.py` | La partie « Blender sans Nemo Kit » de la vue : sans_kit.py la met bout à bout avec les formules de fusion_modes.py et la vue de fusion.py, et range le tout en clair dans le projet |
 | `lettres.py` | Plusieurs styles dans un même texte : la couleur, la taille et la police de quelques lettres |

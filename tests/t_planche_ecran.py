@@ -1,5 +1,4 @@
 """La planche, à la souris : les vignettes du calque, un clic qui pose, Alt pour une copie, Cmd+Z, la planche gardée pour servir un autre calque, le clic droit, un dessin corrigé."""
-DIT = {"/Dessin": "/Drawing"}      # ce que l'essai anglais cherche à la place (en.py)
 import os, sys, math; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import anim2d, bucket, comp_layer, couleur, liens, temps_lecture, panes, peek, planche, planche_vue as V, tween
@@ -55,7 +54,7 @@ LL = [esc, op("mode2d", on=True), rien, rien, op("frames", do="LAYER"), rien, ri
  lambda: bpy.ops.nemo_kit.planche(do="NAME", id=V._state["cards"][1].id, name="O"), rien, *calme, lambda: ok("nommé", fr()[1] == ([6, 30], "O"), fr()),
  geste(lambda: [lambda: clic(*place(1), t="RIGHTMOUSE")]), rien, rien, rien, shot("menu"), esc, rien,
  lambda: bpy.ops.nemo_kit.planche(do="PIN"), rien, op("frames", do="LAYER"), rien, rien, lambda: setattr(bpy.context.object, "name", "Autre"), poses("Autre", [(0, 3)]), choisis("Autre"), rien, *calme,
- lambda: ok("la planche gardée montre encore l'autre calque", V._state["of"].endswith("/Dessin") and bpy.context.object == D("Autre"), V._state["of"]), *va(6), *pose(1), lambda: ok("poser sur un autre calque : une copie, avec son nom", fr("Autre") == [([0], ""), ([6], "O")] and fr()[1][0] == [6, 30], (fr("Autre"), fr())), shot("autre"),
+ lambda: ok("la planche gardée montre encore l'autre calque", V._state["of"].endswith("/" + "Dessin") and bpy.context.object == D("Autre"), V._state["of"]), *va(6), *pose(1), lambda: ok("poser sur un autre calque : une copie, avec son nom", fr("Autre") == [([0], ""), ([6], "O")] and fr()[1][0] == [6, 30], (fr("Autre"), fr())), shot("autre"),
  lambda: bpy.ops.nemo_kit.planche(do="PIN"), rien, *calme, lambda: ok("rendue : elle suit le calque choisi", V._state["of"].endswith("/Autre") and len(V._state["cards"]) == 2, V._state["of"]),
  choisis("Dessin"), rien, *va(0), *calme, lambda: globals().update(vu=[c.look for c in V._state["cards"]]), lambda: (setattr(bucket.shown(D().data.layers[0], 0).strokes[3].points[5], "position", (0, -1.4, 0)), anim2d.touch(D())), rien, *calme,
  lambda: ok("un dessin corrigé : sa vignette se refait, elle seule", sum(a != b for a, b in zip(vu, [c.look for c in V._state["cards"]])) == 1 and couleurs() == len(V._state["cards"]), len(vu)), shot("corrige"), *[rien] * 4, shot("corrige"),

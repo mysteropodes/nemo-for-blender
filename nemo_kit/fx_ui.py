@@ -1,11 +1,11 @@
 """Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte. La liste des effets à poser est dans fx_vitrine.py."""
-import textwrap
 import bpy
 from . import boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui
 from . import fx, fx_cartes as cartes, fx_degrade_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops
 from .fx import CATS, CHOICE, FX, J, L, S
 from .fx_table_plus import G
 from .fx_unites import name
+from .lignes_texte import lignes
 from .fx_pile import carte, fits, params, path, stack, where
 from .reperes import T, in_comp
 
@@ -42,7 +42,7 @@ def data_ui(c, o, i, kind, q):
     if (o.name, i) in fx.bad:                           # le message entier, sur autant de lignes qu'il en faut
         w = c.column(align=True)
         w.alert = True
-        for n, t in enumerate(textwrap.wrap(fx.bad[o.name, i][1], max(18, int(bpy.context.region.width / bpy.context.preferences.system.ui_scale / 7.5)))):
+        for n, t in enumerate(lignes(fx.bad[o.name, i][1], max(18, int(bpy.context.region.width / bpy.context.preferences.system.ui_scale / 7.5)))):
             w.label(text=t, icon="ERROR" if not n else "BLANK1", translate=False)
     M = fx_ops.grid(o, i) if kind == "matrix" else None
     if M:

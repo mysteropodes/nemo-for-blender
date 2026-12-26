@@ -1,5 +1,5 @@
 """Le volet des brosses et son atelier, à la souris : prendre, étoile, copier, essayer sur la feuille, tirer les poignées, enregistrer, ranger dans un dossier"""
-DIT = {"crai": "chal", "@Encres": "@Inks"}      # ce que l'essai anglais cherche à la place (en.py)
+DIT = {"crai": ("chal", "画棒"), "@Encres": ("@Inks", "@墨水")}      # ce que l'essai anglais cherche à la place (en.py)
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from flottante import *
@@ -44,5 +44,5 @@ deroule([debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, neuf, volet, *[r
     fait(do="WRITE"), lambda: ok("enregistrer garde les réglages", br.every()["Calligraphie 2"]["sorte"] == "HAIRS" and not br.changed()), page("MATIERE"), *PAUSE, shot("matiere"), page("COULEUR"), *PAUSE, shot("couleur"), *clic1("CLEAR", "", at.atelier), lambda: ok("la croix efface la feuille", not at.ici["traits"]),
     fait(do="CLOSE"), lambda: R.new_dir("Bande dessinée"), *PAUSE, *PAUSE, *vers("Calligraphie 2", "Bande dessinée"), lambda: ok("glisser la range dans un dossier", R.home("Calligraphie 2") == "Bande dessinée", br.choix.all()["ou"]), shot("range"),
     va("TILE", "Encre"), rien, rien, va("STAR", "Encre"), rien, rien, b("PRESS"), rien, b("RELEASE"), rien, lambda: ok("l'étoile l'enlève des favorites", "Encre" not in br.choix.all()["fav"], br.choix.all()["fav"]), *clic1("TILE", "Calligraphie 2", None, "RIGHTMOUSE"), shot("menu"), esc, *PAUSE,
-    met("ak_brosse_aspect", "VIGN"), *PAUSE, shot("vignettes"), met("ak_brosse_aspect", "LISTE"), met("ak_brosse_mot", "crai"), *PAUSE, lambda: ok("chercher", [z[5] for z in zones() if z[4] == "TILE"] == ["Craie", "Craie grasse"], zones()), met("ak_brosse_mot", ""),
+    met("ak_brosse_aspect", "VIGN"), *PAUSE, shot("vignettes"), met("ak_brosse_aspect", "LISTE"), met("ak_brosse_mot", "crai"), *PAUSE, lambda: ok("chercher", [z[5] for z in zones() if z[4] == "TILE"] == [n for n in ("Craie", "Craie grasse") if "crai" in n.lower()], zones()), met("ak_brosse_mot", ""),
     lambda: (lambda c: (c.__enter__(), bpy.ops.nemo_kit.brosses_open("INVOKE_DEFAULT"), c.__exit__(None, None, None)))(vue()) and None, *PAUSE, *PAUSE, shot("rapide"), esc, *PAUSE, lambda: br.pick(br.PLAIN)])

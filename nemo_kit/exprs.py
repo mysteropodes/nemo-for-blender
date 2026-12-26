@@ -12,7 +12,7 @@ from . import ancre, comp_lu, expr_notes, expr_sur, js, parents_lus, parents_mat
 from .comp import PX, pixels
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
 from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
-from .langue import other
+from .langue import ailleurs
 from .reperes import OPA, ROT, T, in_comp
 
 KEYS = {"TEXT": (TEXT, None), "ROT": (ROT, 2), "ROTX": (ROT, 0), "ROTY": (ROT, 1), "OPA": (OPA, None), "POSX": ("location", 0), "POSY": ("location", 1), "POSZ": ("location", 2), "ANCHOR": (ancre.PATH, None)}
@@ -315,10 +315,10 @@ def _effect(o, n):
 def settings(o, i, kind):
     """[[propriété, ses noms, 0 : valeur, 1 : calque, 2 : texte, 3 : donnée, 4 : plusieurs réglages en un tableau]] : ce qu'une expression voit d'un effet"""
     from . import fx_pile, fx_table
-    out = [[fx_pile.path(i, q[0]), [q[1], other(q[1]), q[0], *fx_table.WORDS.get((kind, q[0]), ())], {fx_table.L: 1, fx_table.S: 2, fx_table.J: 3}.get(q[2], 0)] for q in fx_table.FX[kind][3] if q[0] != "elements"]
+    out = [[fx_pile.path(i, q[0]), [q[1], *ailleurs(q[1]), q[0], *fx_table.WORDS.get((kind, q[0]), ())], {fx_table.L: 1, fx_table.S: 2, fx_table.J: 3}.get(q[2], 0)] for q in fx_table.FX[kind][3] if q[0] != "elements"]
     if kind in fx_table.GROUP:
         name, keys, *more = fx_table.GROUP[kind]
-        out.insert(0 if fx_pile.prop(i, "groupe") in o else len(out), [[fx_pile.path(i, k) for k in keys], [name, other(name), *more], 4])
+        out.insert(0 if fx_pile.prop(i, "groupe") in o else len(out), [[fx_pile.path(i, k) for k in keys], [name, *ailleurs(name), *more], 4])
     return out
 
 

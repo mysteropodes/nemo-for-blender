@@ -2,7 +2,7 @@
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import tc
+from . import reperes, tc
 
 PX = 100.0                 # pixels par unité Blender
 ORTHO_Z = 50.0
@@ -131,7 +131,7 @@ def unpack(scene):
     """La scène de départ de Blender range tout dans un dossier « Collection » que personne n'a créé : un calque d'effets n'y toucherait ni le fond ni ce qui est dehors. Ses objets passent à la racine"""
     L = list(scene.collection.children)
     c = L[0] if len(L) == 1 else None
-    if c is None or c.name != "Collection" or c.library or c.override_library or c.children or c.keys() or c.hide_viewport or c.hide_render or c.color_tag != "NONE":
+    if c is None or c.name not in reperes.usine("Collection", "Collection") or c.library or c.override_library or c.children or c.keys() or c.hide_viewport or c.hide_render or c.color_tag != "NONE":
         return
     if sum(c.name in s.collection.children for s in bpy.data.scenes) > 1 or any(o.instance_collection == c for o in bpy.data.objects):
         return

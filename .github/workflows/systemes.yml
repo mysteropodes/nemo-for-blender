@@ -9,7 +9,7 @@ on:
       lent: {description: "ralentit les gestes simulés", default: "4"}
       temps: {description: "secondes accordées à chaque série", default: "1800"}
       fois: {description: "rejoue chaque essai autant de fois", default: "1"}
-      langue: {description: "fr ou en", default: "fr"}
+      langue: {description: "fr, en ou zh", default: "fr"}
       blender: {description: "version de Blender", default: "5.3.1"}
       tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
       maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}

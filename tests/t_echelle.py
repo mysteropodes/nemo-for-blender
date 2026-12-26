@@ -3,7 +3,7 @@ GARDE = "Compo 1"
 import os, sys; sys.path.append(os.path.dirname(__file__))
 import taille
 from ecran import *
-from bl_ext.user_default.nemo_kit import panes
+from bl_ext.user_default.nemo_kit import panes, reperes
 taille.L[0] = 2000
 P = bpy.context.preferences
 cols = lambda: sorted((a for a in W().screen.areas if a.type == "NLA_EDITOR"), key=lambda a: a.x)
@@ -41,7 +41,7 @@ def liste():
 def outils():
     a = liste(); ok("dans une compo, les outils du kit sont là", sum(i.startswith("ak.") for i in a) > 15, len(a))
     with bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW")): r = bpy.ops.nemo_kit.tool(tool="RECT"); n = bpy.context.workspace.tools.from_space_view3d_mode("OBJECT").idname; bpy.ops.nemo_kit.tool(tool="SELECT")
-    ok("un outil du kit se prend toujours", n == "ak.rect", n); W().workspace = bpy.data.workspaces["Layout"]
+    ok("un outil du kit se prend toujours", n == "ak.rect", n); W().workspace = reperes.space3d()
 def ailleurs():
     b = liste(); ok("en scène 3D, la barre d'origine", not S().get("ak_compo") and not any(i.startswith("ak.") for i in b) and "builtin.select_box" in b and "builtin.move" in b, (S().name, [i for i in b if i.startswith("ak.")]))
 def barre():

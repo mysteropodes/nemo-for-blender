@@ -71,7 +71,7 @@ cle(k, 20, (k.ak_ax + 100, k.ak_ay)); T.key_if_animated(bpy.context, k, P, None)
 z = faire("RECT", "Z"); z["ak_3d"] = True; z.rotation_euler = (.3, .5, .1); maj(); w = ecran(z); z.ak_az = 200; ok("Z : le calque recule le long de son axe", abs(np.linalg.norm((ecran(z) - w)[0]) - 200) < .05 and abs((ancre.world(z) - z.matrix_basis.translation).length) < 1e-3, z.ak_az)
 seul(z); w = ecran(z); ops.anchor("EXEC_DEFAULT", spot="TL"); ok("grille en 3D : ne bouge pas", ecart(w, ecran(z)) < .05, ecart(w, ecran(z)))
 # éditeur de graphes
-seul(a); L = [l.name for l in graph.lines(bpy.context)]; ok("graphe : X et Y de l'ancrage", len([n for n in L if "ancrage" in n.lower() or "anchor" in n.lower()]) == 2, L)
+seul(a); L = [l.name for l in graph.lines(bpy.context)]; ok("graphe : X et Y de l'ancrage", len([n for n in L if "ancrage" in n.lower() or "anchor" in n.lower() or "锚点" in n]) == 2, L)
 # rendu : la même image qu'un calque dont on a calculé la position à la main
 for x in [x for x in bpy.data.objects if x.type != 'CAMERA']: bpy.data.objects.remove(x)
 S.render.resolution_x, S.render.resolution_y = 480, 270

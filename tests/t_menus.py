@@ -5,7 +5,7 @@ S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
 sys.path.append(os.path.dirname(__file__))
 import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); from ecran import simule
-from bl_ext.user_default.nemo_kit import columns, skin, tl_places, units; columns.hidden.clear(); columns.hidden.update(columns.TIMES); columns.place()
+from bl_ext.user_default.nemo_kit import columns, reperes, skin, tl_places, units; columns.hidden.clear(); columns.hidden.update(columns.TIMES); columns.place()
 T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
@@ -63,7 +63,7 @@ def aligne():
     esc(); o = O("Rectangle"); [x.select_set(x == o) for x in S().objects]; bpy.context.view_layer.objects.active = o
     with bpy.context.temp_override(window=W(), area=A("VIEW_3D"), region=G("VIEW_3D", "WINDOW")): bpy.ops.nemo_kit.align(side="L"); bpy.ops.nemo_kit.align(side="T")
 def v_aligne(): o = O("Rectangle"); ok("aligner en haut a gauche", abs(o.ak_x - 200) < 1 and abs(o.ak_y - 200) < 1, (o.ak_x, o.ak_y, tuple(o.dimensions)))
-def trois(): W().workspace = bpy.data.workspaces["Layout"]
+def trois(): W().workspace = reperes.space3d()
 def v_trois(): ok("Layout garde la scene 3D", not S().get("ak_compo"), S().name); shot("menus_3d")(); o = bpy.context.view_layer.objects.active; R["m"] = bpy.context.mode; touche("G")
 def v_g3d(): ok("3D : G ne lance pas la plume", bpy.context.mode == "OBJECT", bpy.context.mode); esc()
 def sans():

@@ -5,7 +5,7 @@ S = lambda: W().scene
 OUT = os.environ["AK_OUT"]; R = {}
 sys.path.append(os.path.dirname(__file__))
 import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); from ecran import simule
-from bl_ext.user_default.nemo_kit import skin, tl_places, units
+from bl_ext.user_default.nemo_kit import langue, skin, tl_places, units
 T = units.T()
 A = lambda k: next(a for a in W().screen.areas if a.type == k)
 G = lambda k, r: next(x for x in A(k).regions if x.type == r)
@@ -40,7 +40,8 @@ def choisit(): x = W(); ev(R["x"], R["y"]); touche_ici("RET")
 def premier():
     q = ligne("Rectangle", "location"); x, y = q[0] + T.px(tl_places.PROP + 14), q[1]
     ev(x + 30, y - 4); ev(x + 34, y - 6)
-def valide(): simule(W(), type="S", value="PRESS"); simule(W(), type="S", value="RELEASE")
+LETTRE = "ONE" if langue.LANGUE == "zh" else "S"        # la lettre soulignée du menu ; en chinois il n'y en a pas, mais 1 choisit la première ligne, où que le menu s'ouvre
+def valide(): simule(W(), type=LETTRE, value="PRESS"); simule(W(), type=LETTRE, value="RELEASE")
 def v_lignes(): ok("deux lignes, X et Y", lignes("location") == [0, 1], lignes("location")); shot("dims_lignes")()
 def x_off():
     a, r = A("DOPESHEET_EDITOR"), G("DOPESHEET_EDITOR", "CHANNELS")
@@ -64,11 +65,11 @@ def v_coin(): o = O("Rectangle"); ok("la poignée arrondit", o.ak_round > 40 and
 def z(): touche("Z", oskey=True)
 def v_z(): ok("Cmd+Z", O("Rectangle").ak_round < 1, O("Rectangle").ak_round); O("Rectangle").ak_round = 30; ok("champ Coins arrondis", abs(O("Rectangle").ak_round - 30) < .01)
 def tout(): o = O("Rectangle"); o.ak_line_on = True; o.ak_line_width = 24; i = next(n for n, k, _x in __import__("json").loads(o["ak_fx"]) if k == "stroke"); o[f"fx{i}_grad"] = 1.0; o[f"fx{i}_onde"] = 40.0; bpy.ops.nemo_kit.fx_add("EXEC_DEFAULT", kind="wave")
-L = [esc, esc, cree, ouvre, droit("location"), shot("dims_menu"), premier, valide, v_lignes, x_off, v_off, champ, shot("dims_fin"), seul, tire, lache, v_coin, z, lambda: None, v_z, tout, lambda: None, shot("contour_ui")]
+L = [esc, esc, cree, ouvre, droit("location"), shot("dims_menu"), premier, valide, lambda: None, v_lignes, x_off, v_off, champ, shot("dims_fin"), seul, tire, lache, v_coin, z, lambda: None, v_z, tout, lambda: None, shot("contour_ui")]
 def run():
     if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
     f = L.pop(0)
     try: f()
     except Exception: print("ECHEC", getattr(f, "__name__", f)); traceback.print_exc()
-    return .35
+    return .35 * max(1, float(os.environ.get("LENT", 1)) / 3)
 bpy.app.timers.register(run, first_interval=2.2, persistent=True)

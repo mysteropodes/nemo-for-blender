@@ -30,17 +30,17 @@ def entrees(scene):
     """[(clé, nom, genre, autres noms, commande ou nom de calque)]"""
     out, vus = [], set()
     for c in CMDS:
-        nom, autres, op, args, _tl = c
+        nom, _autres, op, args, _tl = c
         k = cle(op, args)
         if k in vus:
             continue
         vus.add(k)
         if op == "nemo_kit.fx_add" and args.get("kind") in finder.FX:
             nom = finder.FX[args["kind"]][0]
-        out.append((k, nom, PAR_OP.get(op, "CMD"), autres, c))
+        out.append((k, nom, PAR_OP.get(op, "CMD"), finder.autres(c), c))
     t = T()
     for o in t.layers(bpy.context) if t else ():
-        out.append(("calque " + o.name, o.name, "CALQUE", "", o.name))
+        out.append(("calque " + o.name, o.name, "CALQUE", [], o.name))
     return out
 
 
@@ -75,7 +75,7 @@ class Etat:
         d = fichiers.store(FICHIER, {})[1]
         self.usages = {k: n for k, n in d.get("usages", {}).items() if isinstance(n, (int, float))} if isinstance(d, dict) else {}
         self.L, self.touches = entrees(scene), raccourcis()
-        self.N = [(e[0], console_tri.nu(e[1]), [console_tri.nu(w.strip()) for w in e[3].split(",") if w.strip()], AVANCE.get(e[2], 0)) for e in self.L]
+        self.N = [(e[0], console_tri.nu(e[1]), [console_tri.nu(w) for w in (*e[3], *map(console_tri.initiales, (e[1], *e[3]))) if w], AVANCE.get(e[2], 0)) for e in self.L]
         self.tape, self.genre, self.k, self.haut, self.dit = "", 0, 0, 0, ""
         self.cherche()
 

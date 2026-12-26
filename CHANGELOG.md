@@ -19,6 +19,7 @@
 - **3D camera tracker**, in the Tracking panel: one button finds the camera of the shot under the playhead. Then click in the picture to place a text, a solid, a null or your own layer in the scene, lying on the surface or facing the camera. *By salahhim.*
 - **Cut Out Subject**, in the Layer menu: click a person or an object, and the background goes away over the whole video. The result is an ordinary matte. On a Mac with macOS 14 or later, nothing to install and nothing sent anywhere. On Windows and Linux, it needs SAM 2, which you install yourself and point to in the preferences. *By salahhim.*
 - **Keep Blender's Dope Sheet next to the timeline**: a button in the header switches one area between the two, and the project remembers it. The Nemo Kit timeline also shows in any workspace: open a comp from the scene list, and set an area to Dope Sheet.
+- **Simplified Chinese interface**, for Blender in Simplified Chinese: panels, menus, guided tours, effects and messages. Effects and commands are still found by their English names too, or by their pinyin initials in the command search. *Translated by gasdyueer.*
 
 **Fixed**
 - Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.
@@ -28,6 +29,7 @@
 - The Tracking panel no longer writes in the project while it draws. *By salahhim.*
 - A drawn layer cut by a matte or a mask no longer disappears.
 - The gradient wipe effect works on a folder.
+- English interface: the text alignment and Rive placement menus no longer show “Gauche” and “Droite”.
 - Tabs of the side columns: they now show in the order of your layout, a click opens the tab you point at, and any tab can go to the top. *Reported by rofoto.*
 - Dragging the edge of a side column now resizes it on both sides of the line, instead of grabbing the tab next to it or doing nothing. *Reported by slrgt.*
 - Opening a comp from the scene list outside the Motion workspace no longer hides that list, and **3D scene** brings the 3D scene back. *Reported by slrgt.*

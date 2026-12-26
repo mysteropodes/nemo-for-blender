@@ -14,6 +14,7 @@ from . import bench, caches, comp, dossier, dossiers_lus, export, expr_notes, ex
 from .aplats import color_source
 from .comp import PX
 from .fx_noeuds import image_node
+from .lignes_texte import lignes
 from .reperes import OPA, T
 from .tl_vue import guides
 from .viewer import before_render
@@ -472,7 +473,6 @@ class Pane(bench.Pane):
     bl_label = "Export web"
 
     def draw(self, context):
-        import textwrap
         l, s = self.layout, context.scene
         q = s.ak_web
         c = bench.split(l)
@@ -493,7 +493,7 @@ class Pane(bench.Pane):
         if s.get("ak_web_dit"):
             c = l.column(align=True)
             c.scale_y = .8
-            for t in textwrap.wrap(s["ak_web_dit"], max(20, int(context.region.width / context.preferences.system.ui_scale / 7)))[:8]:
+            for t in lignes(s["ak_web_dit"], max(20, int(context.region.width / context.preferences.system.ui_scale / 7)))[:8]:
                 c.label(text=t, translate=False)
 
 

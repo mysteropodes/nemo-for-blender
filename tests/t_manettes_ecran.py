@@ -23,7 +23,7 @@ def boite():
     """Du vide sous les lignes jusqu'à la première ligne de clés, de l'image 15 à l'image 70"""
     r = G("DOPESHEET_EDITOR", "WINDOW"); a, b = ligne("Oeil", "location")[1], ligne("Bouche", "location")[1]; X = [r.x + T.x_of(r, f) for f in (15, 70)]; lo, hi = min(a, b) - T.px(26), max(a, b) + T.px(6)
     D["av"] = S().ak_defile, round(lo - r.y), round(hi - r.y); return tire(X[1], lo, X[0] - X[1], hi - lo)
-pas(geste(boite), *att, lambda: ok("rectangle : cinq instants choisis sur deux calques", ({round(k.co.x) for _f, k in T.picked_keys(bpy.context)}, sorted(o.name for o in T.picked_layers(bpy.context))) == ({20, 30, 40, 50, 60}, ["Bouche", "Oeil"]), ({round(k.co.x) for _f, k in T.picked_keys(bpy.context)}, [o.name for o in T.picked_layers(bpy.context)], (D["av"], S().ak_defile), [round(ligne(n, "location")[1]) for n in ("Oeil", "Bouche")], [(q.y, q.height) for q in (G("DOPESHEET_EDITOR", "WINDOW"),)])), shot("m_cles"))
+pas(geste(boite), *att, lambda: ok("rectangle : cinq instants choisis sur deux calques", ({round(k.co.x) for _f, k in T.picked_keys(bpy.context)}, sorted(o.name for o in T.picked_layers(bpy.context))) == ({20, 30, 40, 50, 60}, sorted(["Bouche", "Oeil"])), ({round(k.co.x) for _f, k in T.picked_keys(bpy.context)}, [o.name for o in T.picked_layers(bpy.context)], (D["av"], S().ak_defile), [round(ligne(n, "location")[1]) for n in ("Oeil", "Bouche")], [(q.y, q.height) for q in (G("DOPESHEET_EDITOR", "WINDOW"),)])), shot("m_cles"))
 def bouton():
     """Le bouton « Manette 1 » du volet"""
     with vue(): bpy.ops.nemo_kit.poses("INVOKE_DEFAULT", kind="LINK", hand=D["m"])

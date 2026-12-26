@@ -43,6 +43,18 @@ python3 langues/anglais.py            # writes nemo_kit/en.json
 
 Translations are in `langues/en_*.json`, and in `langues/js.json` for the JavaScript files.
 
+## Another language
+
+Simplified Chinese (`zh`) is translated by gasdyueer. The dictionary is `langues/zh.json`, laid out like `nemo_kit/en.json` with `py` and `js` (`noms` is made for you). Later additions go in `langues/zh_*.json`, as plain `"French": "Chinese"` pairs.
+
+```sh
+python3 langues/autre.py zh manque todo.json   # what is left to translate, as "French": "English"
+python3 langues/autre.py zh                    # checks the dictionary, then writes nemo_kit/zh.json
+python3 outils/mots_pieges.py                  # words the code needs as they are
+```
+
+The check refuses a placeholder such as `{0}` that was lost or added, changed quotes in a script, and two different effects or effect settings with the same name. In Chinese it also refuses a placeholder that only adds the French plural “s”: `{0} calque{1}` becomes `{0} 个图层`. A text that is not translated yet shows in English, so a dictionary does not have to be complete.
+
 ## Tests
 
 `python3 tests/noms.py` finds undefined names. It needs no Blender.
@@ -51,7 +63,7 @@ Before a pull request, these need no Blender either:
 
 ```sh
 python3 outils/limites.py             # the size and the level of each file: nothing may get worse
-python3 outils/mots_pieges.py         # names stored in files stay French in both languages
+python3 outils/mots_pieges.py         # names stored in files stay French in every language
 python3 outils/modules.py             # rewrites docs/MODULES.md, one line per file
 ```
 

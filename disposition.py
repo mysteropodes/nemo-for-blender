@@ -159,12 +159,14 @@ GESTE = glisse("DOPESHEET_EDITOR", "CHANNELS", 1, lambda a: 540) + glisse("NLA_E
 
 def p1():                                       # chaque onglet retrouve sa scène : Motion = compo, Layout = 3D
     bpy.data.workspaces["Motion"].use_pin_scene = True
-    W().workspace = bpy.data.workspaces["Layout"]
+    from bl_ext.user_default.nemo_kit import reperes
+    X["vue3d"] = reperes.space3d().name           # « Layout », ou son nom dans la langue de Blender
+    W().workspace = bpy.data.workspaces[X["vue3d"]]
 
 
 def p2():
     W().scene = bpy.data.scenes[X["scene3d"]]
-    bpy.data.workspaces["Layout"].use_pin_scene = True
+    bpy.data.workspaces[X["vue3d"]].use_pin_scene = True
 
 
 def p3():

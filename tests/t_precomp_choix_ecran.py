@@ -15,7 +15,7 @@ def deb():
         o = O("Carte"); o.keyframe_insert("location", frame=1); o.location.x += 2; o.keyframe_insert("location", frame=40); bpy.context.view_layer.objects.active = o; fx.add(bpy.context, o, "hue"); T.give_span(o, S()); T.set_span(o, 10, 60)
 def choisir(*N): return lambda: T.pick(bpy.context, [O(n) for n in N])
 def ouvre():
-    V.clear(); r = G("VIEW_3D", "WINDOW"); V["souris"] = r.x + r.width // 2, r.y + r.height // 2; ev(*V["souris"])
+    R["la"] = set(bpy.data.scenes); V.clear(); r = G("VIEW_3D", "WINDOW"); V["souris"] = r.x + r.width // 2, r.y + r.height // 2; ev(*V["souris"])
     with vue(): bpy.ops.nemo_kit.comp("INVOKE_DEFAULT", do="NEW")
 def dans(n):
     """Un vrai clic sur une ligne de la fenêtre : Blender l'ouvre avec le bouton OK sous la souris, les lignes se comptent de là vers le haut"""
@@ -26,7 +26,7 @@ RANG = {"nom": 147, "ici": 111, "dedans": 92, "duree": 55, "ouvrir": 30, "ici, g
 def valide():
     with vue(): touche("RET")
 def faite():
-    s = bpy.data.scenes.get("Compo 2") or next((x for x in bpy.data.scenes if x != S()), None); R["s"] = s; k = next(iter(cl.uses(S())), None); R["k"] = k
+    s = next((x for x in bpy.data.scenes if x not in R["la"]), None); R["s"] = s; k = next(iter(cl.uses(S())), None); R["k"] = k
     ok("la compo est faite, ses attributs sont restés ici", s is not None and k is not None and len(T.curves_for(k, "location")) == 3 and [q[1] for q in fx_pile.stack(k)] == ["hue"], (s, k, k and [(c.data_path, c.array_index) for c in T.curves_of(k)], k and fx_pile.stack(k)))
     ok("elle s'est réglée sur la durée du calque", s is not None and (s.frame_start, s.frame_end) == (10, 60), s and (s.frame_start, s.frame_end))
 deroule([deb, rien, rien, choisir("Carte"), rien, ouvre, rien, rien, rien, rien, shot("fenetre"), lambda: ok("la fenêtre s'ouvre sur « Déplacer », les deux cases vides", V.get("att") == "MOVE" and not V.get("fit") and not V.get("enter") and not V.get("bad"), V),

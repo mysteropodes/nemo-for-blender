@@ -1,4 +1,5 @@
 """Les touches de Blender qui n'ont pas de sens dans une compo ne font plus rien : on les frappe toutes, et rien ne change. Hors d'une compo, elles marchent"""
+GARDE = "Animation"                                    # ici, le nom d'une table de touches de Blender
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import touches_muettes as M, viewer

@@ -45,5 +45,7 @@
 "Suivi moyen : vérifier que les calques posés ne glissent pas": "Fair track: check that placed layers do not slide",
 "Caméra retrouvée, images {0} à {1}.": "Camera found, frames {0} to {1}.",
 "Une partie du plan seulement.": "Only part of the shot.",
-"Caméra sur pied : pas de profondeur.": "Tripod shot: no depth."
+"Caméra sur pied : pas de profondeur.": "Tripod shot: no depth.",
+"3D Camera Tracker, Track Camera, matchmove, suivi 3D": "3D Camera Tracker, Track Camera, matchmove, 3D tracking",
+"suivi 3D, attacher": "3D tracking, attach"
 }

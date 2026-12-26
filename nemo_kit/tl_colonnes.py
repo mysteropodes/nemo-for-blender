@@ -5,7 +5,7 @@ from .col_places import GONE, ORDER, TIMES
 from .units import T
 
 FILE = "colonnes.json"
-IN, OUT = ("In", "Out") if langue.EN else ("Entrée", "Sortie")      # ailleurs, « Entrée » est la touche et « Sortie » celle du rendu
+IN, OUT = {"fr": ("Entrée", "Sortie"), "zh": ("入点", "出点")}.get(langue.LANGUE, ("In", "Out"))      # ailleurs, « Entrée » est la touche et « Sortie » celle du rendu
 COLS = [("NUM", "Numéro"), ("LABEL", "Étiquette"), ("SHY", "Timide"), ("OPTIONS", "Options fx, flou, 3D"), ("MODE", "Mode"), ("MATTE", "Cache"), ("PARENT", "Parent et lien"),
         ("IN", IN), ("OUT", OUT), ("DUR", "Durée"), ("STRETCH", "Étirement")]
 SHY = col_places.FIXED["SHY"]                           # largeur de la colonne du fantôme

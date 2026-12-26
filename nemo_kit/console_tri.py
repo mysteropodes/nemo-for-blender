@@ -1,10 +1,30 @@
 """Le tri de la console, sans Blender : quelles commandes répondent à ce qu'on tape, et dans quel ordre."""
+import bisect
+import functools
 import unicodedata
 
 
 def nu(t):
     """Sans accents ni majuscules"""
     return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if not unicodedata.combining(c)).replace("œ", "oe").replace("’", "'")
+
+
+RANGS = [c.encode("gb2312") for c in "啊芭擦搭蛾发噶哈击喀垃妈拿哦啪期然撒塌挖昔压匝"]      # dans le jeu GB 2312, les caractères courants se suivent par ordre de pinyin : le premier de chaque lettre
+LETTRES = "abcdefghjklmnopqrstwxyz"
+A_PART = dict(zip("重调弹渲骼漩阈浏镂", "cttxgxyll"))       # deux prononciations, ou hors des caractères courants
+
+
+@functools.lru_cache(None)                              # la console les demande toutes à chaque ouverture
+def initiales(t):
+    """« 高斯模糊 » → « gsmh ». La console lit le clavier lettre par lettre, sans la saisie chinoise : ces initiales, ou le nom anglais, y mènent. Vide sans caractère chinois"""
+    out, vu = "", False
+    for c in t.lower():
+        g = c.encode("gb2312", "ignore")
+        if c in A_PART or RANGS[0] <= g < b"\xd7\xfa":
+            out, vu = out + (A_PART.get(c) or LETTRES[bisect.bisect(RANGS, g) - 1]), True
+        elif c.isascii() and c.isalnum():
+            out += c
+    return out if vu else ""
 
 
 def _mots(t):

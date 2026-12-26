@@ -1,5 +1,5 @@
 """Mises à jour : quelle version proposer, et ce que Nemo Kit refuse d'installer"""
-DIT = {"annoncé": "announced", "gros": "large"}
+DIT = {"annoncé": ("announced", "公布"), "gros": ("large", "过大")}
 import sys, os, json, hashlib, pathlib, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 from bl_ext.user_default.nemo_kit import updates as U

@@ -194,7 +194,8 @@ def natural(t):
 
 SORTS = {"NAME": lambda x: (natural(x.name),), "KIND": lambda x: (KINDS.index(x.kind), natural(x.name)), "LABEL": lambda x: (x.label, natural(x.name)),
          "USE": lambda x: (-len({s for s, _o in known()[0].get(x.key, ())}), natural(x.name))}
-WORDS = {"idle": {"inutilisé", "inutilisés", "unused"}, "lost": {"introuvable", "introuvables", "missing"}, "used": {"utilisé", "utilisés", "used"}}
+WORDS = {"idle": {"inutilisé", "inutilisés", "unused", "Inutilisés".casefold()}, "lost": {"introuvable", "introuvables", "missing", "Introuvables".casefold()},
+         "used": {"utilisé", "utilisés", "used", "Utilisé".casefold()}}     # en français, en anglais, et dans la langue de Blender
 SHOWN = {"ALL": None, "COMP": {"COMP", "SCENE"}, "IMAGE": {"IMAGE", "SEQUENCE"}, "MOVIE": {"MOVIE", "SEQUENCE"}, "SOUND": {"SOUND"}}
 
 

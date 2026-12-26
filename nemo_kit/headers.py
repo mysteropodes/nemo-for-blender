@@ -121,8 +121,9 @@ def topbar(self, context):
         r.operator("nemo_kit.mode2d", text="Animation 2D", translate=False, depress=here == home and flat).on = True
     else:
         r.operator("nemo_kit.start", text="Créer l'espace Motion", icon="WORKSPACE")
-    if "Layout" in bpy.data.workspaces:
-        r.operator("nemo_kit.open_space", text="Scène 3D", depress=here.name == "Layout").name = "Layout"
+    vue3d = reperes.space3d()
+    if vue3d:
+        r.operator("nemo_kit.open_space", text="Scène 3D", depress=here == vue3d).name = vue3d.name
     updates.button(l)
     feedback.button(l)
 

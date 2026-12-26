@@ -12,7 +12,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ICI, "..", "nemo_kit")
 sys.path.insert(0, SRC)
-from langue import ASIS, NEVER, pattern
+from langue import ASIS, NEVER, entree, pattern
 sys.path.pop(0)
 FR = re.compile(r"[éèêàâùûôîïçœÉÈÊÀ«»’…]|\b(le|la|les|des|du|un|une|et|ou|de|sur|dans|pour|avec|sans|calques?|images?|clés?|pas|au|aux|ce|cette|est|par|en|son|ses|tout|tous|toute|nouveau|nouvelle|aucun|aucune)\b|\b[ld]'", re.I)
 DICO = {}
@@ -65,7 +65,8 @@ def textes():
             v = Lit()
             v.visit(ast.parse(f.read()))
         for t, l in v.vus:
-            out.setdefault(t, []).append(f"{os.path.basename(p)[:-3]}:{l}")
+            m = os.path.basename(p)[:-3]
+            out.setdefault(entree(m, t), []).append(f"{m}:{l}")
     return out
 
 
@@ -98,7 +99,7 @@ def lus(q):
 
 
 def noms(py):
-    """{anglais: français} des réglages d'effets : leur nom français est aussi celui des nœuds"""
+    """{nom traduit: français} des réglages d'effets : leur nom français est aussi celui des nœuds"""
     K, V = [], []
     for name in ("fx_table.py", "fx_table_plus.py"):
         with open(os.path.join(SRC, name), encoding="utf-8") as f:
@@ -111,10 +112,13 @@ def noms(py):
     lost = {t for k, v in zip(K, V) for t in (k.value, *(c for q in reglages(v) for c, _n in lus(q))) if t in py} - NEVER
     if lost:                                            # « force » devenait « strength » : la matière ne trouvait plus le réglage
         raise SystemExit(f"Clés de réglages d'effets traduites par erreur : {', '.join(sorted(lost))}. Changer le texte affiché du même nom")
+    double = {}
     for v in V:
         for t in (v.elts[0].value, *(n for q in reglages(v) for _c, n in lus(q))):
             if out.setdefault(anglais(t), t) != t:
-                raise SystemExit(f"Deux réglages d'effets ont le même nom anglais : {anglais(t)} = {t}, {out[anglais(t)]}")
+                double.setdefault(anglais(t), {out[anglais(t)]}).add(t)
+    if double:
+        raise SystemExit("Réglages ou effets différents qui portent le même nom :\n" + "\n".join(f"  {n} = {', '.join(sorted(L))}" for n, L in double.items()))
     return out
 
 

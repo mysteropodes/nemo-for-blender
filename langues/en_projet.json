@@ -124,5 +124,10 @@
 "Poser dans la compo": "Place in Comp",
 "{0} fichier{1} introuvable{1}": "{0} missing file{1}",
 "Retrouver": "Find",
-"Introuvables": "Missing"
+"Introuvables": "Missing",
+"Utilisé": "Used",
+"Image (photo)": "Image",
+"Images (photo)": "Images",
+"Gauche": "Left",
+"Droite": "Right"
 }

@@ -5,7 +5,7 @@ from bl_ext.user_default.nemo_kit import commands, largeurs, reperes, tl_rows, z
 att = [rien] * 6; Q = []; pas = lambda *F: Q.extend(F); D = lambda: sorted((a for a in W().screen.areas if a.type == "DOPESHEET_EDITOR"), key=lambda a: a.x)
 def espace(n):
     def f():
-        with vue(): bpy.ops.nemo_kit.open_space(name=n)
+        with vue(): bpy.ops.nemo_kit.open_space(name=reperes.space3d().name if n == "Layout" else n)      # un Blender chinois traduit ce nom
     return f
 def decor():
     with vue(): bpy.ops.nemo_kit.add_layer(kind="RECT")
@@ -29,7 +29,7 @@ KIT, BL = (True, False, True), (False, True, False)
 def choisies(): return [k.select_control_point for fc in T.curves_for(O("Rectangle"), "location") for k in fc.keyframe_points]
 def touche_la(i, k): a = D()[i]; r = next(r for r in a.regions if r.type == "WINDOW"); clic(r.x + r.width // 2, r.y + r.height // 3, k)
 def garde(): p = OUT + "/deux.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False); bpy.ops.wm.open_mainfile(filepath=p, load_ui=True)
-pas(esc, esc, decor, rien, espace("Layout"), *att, deux, *att, haute, *att, *att, lambda: ok("hors de l'espace Motion, la timeline du kit s'affiche dans une Dope Sheet", W().workspace.name == "Layout" and etat() == [KIT, KIT], (W().workspace.name, etat())),
+pas(esc, esc, decor, rien, espace("Layout"), *att, deux, *att, haute, *att, *att, lambda: ok("hors de l'espace Motion, la timeline du kit s'affiche dans une Dope Sheet", W().workspace == reperes.space3d() and etat() == [KIT, KIT], (W().workspace.name, etat())),
     bascule(1), *att, lambda: ok("une zone passe à la Dope Sheet de Blender, l'autre garde la timeline", etat() == [KIT, BL], etat()), shot("deux"), lambda: ok("les commandes du kit visent la sienne", commands.timeline_area(bpy.context)["area"] == D()[0] and zones.zones(W().screen)["TIME"] == D()[0]))
 def tout(v): [setattr(k, "select_control_point", v) for fc in T.curves_for(O("Rectangle"), "location") for k in fc.keyframe_points]
 pas(lambda: tout(False), lambda: touche_la(1, "A"), *att, lambda: ok("là, les touches sont celles de Blender : A choisit toutes les clés", all(choisies()), choisies()),

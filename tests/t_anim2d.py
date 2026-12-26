@@ -115,7 +115,7 @@ else:
             g = G("VIEW_3D", "WINDOW"); return tire(g.x + g.width / 2 - 130, g.y + g.height / 2 + dy, dx, 40)
         return geste(calc)
     B = {}
-    XB = (491, 567) if langue.EN else (552, 630)          # boutons Motion et Animation 2D de la barre du haut
+    XB = (386, 456) if langue.LANGUE == "zh" else (491, 567) if langue.EN else (552, 630)          # boutons Motion et Animation 2D de la barre du haut
     def outil(k): return lambda: vt(k)
     def vt(k):
         with vue(): bpy.ops.nemo_kit.tool(tool=k)

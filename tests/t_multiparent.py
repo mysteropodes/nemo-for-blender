@@ -1,5 +1,5 @@
 """Plusieurs parents par calque : valeurs calculées à la main, passages sans saut, copies, dossiers, enregistrement, rendu"""
-DIT = {"Arm : Bras": "Arm: Arm"}
+DIT = {"Arm : Bras": ("Arm: Arm", "Arm：臂")}
 import sys, os, time, math, subprocess; sys.path.insert(0, os.environ["AK_TESTS"])
 exec(open(os.environ["AK_TESTS"] + "/t_precomp_lot.py").read().split("def place()")[0])
 from mathutils import Matrix, Vector

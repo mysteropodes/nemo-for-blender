@@ -61,8 +61,8 @@ for n_, t_ in (("faux", '{"genre": "RIEN", "repos": "x"}'), ("liste", "[1, 2]"),
 R.stale(); T().pick(C, [C.scene.objects[0]]); m = R.meta("faux"); ok("un fichier faux ou coupé n'arrête pas le volet", m["genre"] == "ANIM" and m["repos"] == 0 and R.meta("liste") == {} and R.meta("coupé") == {}, (m, R.meta("liste")))
 def pose(n_):
     try: return ops.preset_apply(name=n_)
-    except RuntimeError as e_: return "illisible" in str(e_) or "unreadable" in str(e_)
-print("PREVU “liste” unreadable\nPREVU “coupé” unreadable"); ok("ni la pose", pose("liste") is True and pose("coupé") is True)
+    except RuntimeError as e_: return f"Préréglage « {n_} » illisible" in str(e_)
+[print("PREVU", f"Préréglage « {n_} » illisible") for n_ in ("liste", "coupé")]; ok("ni la pose", pose("liste") is True and pose("coupé") is True)
 from bl_ext.user_default.nemo_kit import presets_vitrine as PV, vitrine_images as I
 open(presets.path("faux", ".webp"), "wb").write(b"RIFF rien"); w_ = presets.path("faux", ".webp"); I._todo[:] = [w_]; I.still["at"] = I.still["at"] or {"x": 0}; I._load(); I._todo.clear(); I.moving(w_); ok("une image illisible n'est pas redemandée sans fin", w_ in I._tex and not I._todo, (I._todo, list(I._tex)))
 PV.shelf.image("faux", False); os.utime(w_, (1, 1)); PV.shelf.image("faux", False); ok("refaite, elle se relit", w_ in I._todo, (I._todo, PV._dates)); I._todo.clear(); I._tex.clear()

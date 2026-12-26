@@ -13,7 +13,7 @@ def choisir(*L):
 compo(800, 600); q = S.ak_copies; o = neuf(); o.keyframe_insert("location", frame=5); o.location.y += 1; o.keyframe_insert("location", frame=15); S.frame_set(5)
 q.mode, q.cols, q.rows, q.dx, q.dy, q.time = "GRID", 3, 2, 20, 10, 4; O.copies(); L = sorted(bpy.context.selected_objects, key=lambda o: (len(o.name), o.name)); T = units.T()
 f0 = [[k.co.x for k in T.curves_for(x, "location")[0].keyframe_points] for x in L]
-ok("grille : 6 calques indépendants, noms en suite", len(L) == 6 and len({x.data for x in L}) == 6 and [x.name for x in L] == ["Rectangle"] + [f"Rectangle {i}" for i in range(2, 7)], [x.name for x in L])
+ok("grille : 6 calques indépendants, noms en suite", len(L) == 6 and len({x.data for x in L}) == 6 and [x.name for x in L] == ["Rectangle"] + [f"{'Rectangle'} {i}" for i in range(2, 7)], [x.name for x in L])
 ok("grille : clés décalées de 4 images", f0 == [[5 + 4 * i, 15 + 4 * i] for i in range(6)], f0)
 S.frame_set(100); P = pos(L); ok("grille : pas = 40 + 20 et 40 + 10 px, centrée sur le calque", P == [(-.6, 1.25), (0, 1.25), (.6, 1.25), (-.6, .75), (0, .75), (.6, .75)], P)
 compo(800, 600); q = S.ak_copies; o = neuf(e=.1); q.mode, q.n, q.radius, q.turn, q.time, q.scale, q.opacity = "RING", 4, 200, True, 0, 50, 20; O.copies(); L = sorted(bpy.context.selected_objects, key=lambda o: o.name)

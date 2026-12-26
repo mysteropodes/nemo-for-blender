@@ -185,6 +185,7 @@ l t_jeu
 f jeu_ecran
 l t_etage
 l t_libelles
+l t_langues
 f aimant_ecran
 l t_ancrage
 f ancrage_ecran
@@ -408,6 +409,7 @@ g intervalles
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
+f langues_ecran
 l t_parcours
 l t_col_places
 l t_dispo_colonnes

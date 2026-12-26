@@ -1,5 +1,5 @@
 """Pot de peinture d'Animation 2D : zones, trous, dégradés, ordre, calques, report sur les autres dessins"""
-DIT = {"ouverte": "open", " à ": " at "}
+DIT = {"ouverte": ("open", "闭合"), " à ": (" at ", "设为 ")}
 import sys, os, traceback, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
