@@ -4,6 +4,13 @@
 
 **New**
 - **Animated duplicator**, an effect for shapes, text, images and drawn layers: copies in a line, a grid, circles, a spiral, a sunflower, along a path or inside a shape. Two keyframes bring them in one after the other, a wave moves them with no keyframe at all, up to four drawings can alternate, and the copies can repeat the motion of the layer with a delay. Presets set everything in one click. The Repeater stays as it was.
+- **The duplicator in 3D**: a sphere, a helix, a grid with depth, a tunnel, a 3D path or the surface of a 3D object. Copies turn in X, Y and Z, can always face the camera and fade with distance, and the whole set can spin with no keyframe.
+- **Playback of a placed comp**: once, loop, back and forth, reverse or a single frame, with its speed, its first and last frames and an offset. In Properties. A comp that loops, runs backwards or changes speed plays without its sound.
+- **Pie**, an effect for shapes: gauges, rings and slices that open, spread apart and get rounded corners.
+- **One radius per corner**: the button next to Corners, in Properties, gives four radii you can animate.
+- **Fill Brush**: a wide brush that paints under the line and keeps its own size and color.
+- **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
+- **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
