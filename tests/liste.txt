@@ -286,6 +286,8 @@ p t_sans_kit texte_styles
 p t_sans_kit effets_08,reglage_08
 p t_sans_kit effets_09,decalage_09
 p t_sans_kit effets_nemo,reglage_nemo
+p t_sans_kit effets_085
+p t_sans_kit reglage_085,reglage_085b
 p t_sans_kit cycle_10
 p t_sans_kit tremble_11
 p t_sans_kit bouches_12
@@ -392,6 +394,23 @@ p t_effets_nemo reseau
 p t_effets_nemo couche
 p t_effets_nemo aquarelle
 p t_effets_nemo fichier
+p t_effets_085 neutres_I0
+p t_effets_085 neutres_I1
+p t_effets_085 neutres_F0
+p t_effets_085 neutres_F1
+p t_effets_085 neutres_T0
+p t_effets_085 neutres_T1
+p t_effets_085 neutres_A0
+p t_effets_085 neutres_A1
+p t_effets_085 couleurs
+p t_effets_085 trames
+p t_effets_085 glyphes
+p t_effets_085 bouge
+p t_effets_085 vit0
+p t_effets_085 vit1
+p t_effets_085 motifs
+p t_effets_085 trous
+p t_effets_085 fichier
 g tour
 g cles
 g touches

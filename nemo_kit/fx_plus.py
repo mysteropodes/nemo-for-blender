@@ -7,16 +7,16 @@ from .fx_noeuds import visible
 from .reperes import scenes
 
 TAU = 2 * math.pi
-TONE = {"bw", "vib", "swap", "photo", "balance"}                            # une couleur en devient une autre
-LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic"}             # une couleur qui dépend de la place
-CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo"}      # ce qu'on ne voit plus
-BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo")             # la forme bouge
+TONE = {"bw", "vib", "swap", "photo", "balance", "mixer", "palette"}                            # une couleur en devient une autre
+LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic", "trame", "tramage", "ascii", "crt", "cannele", "cells", "speed", "stars", "fluide", "brule"}             # une couleur qui dépend de la place
+CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo", "brule"}      # ce qu'on ne voit plus
+BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", "glitch", "ripple", "boil")             # la forme bouge
 FOLD = ("mirror", "kaleido")                            # sur une forme : des copies dont chacune ne montre qu'un morceau
-UV = {"polar", "mirror", "kaleido", "cards", "lens", "haze"}            # sur une image : chaque pixel va lire ailleurs
-MOVED = {"transfo", "mirror", "kaleido", "polar", "lens", "haze"}       # sur un calque d'effets : déplacent l'image, transparence comprise
-ONLY = {"edges", "cartoon", "rays", "minmax", "aqua"}                     # calque d'effets seulement
-MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes"}      # leur centre se pose au milieu du calque
-TONES, LIGHTS, SOURCES, WHOLE = {}, {}, {}, {}           # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier) : sorte → fonction
+UV = {"polar", "mirror", "kaleido", "cards", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele", "tramage", "ascii"}            # sur une image : chaque pixel va lire ailleurs
+MOVED = {"transfo", "mirror", "kaleido", "polar", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele"}       # sur un calque d'effets : déplacent l'image, transparence comprise
+ONLY = {"edges", "cartoon", "rays", "minmax", "aqua", "rvb", "vhs"}                     # calque d'effets seulement
+MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes", "ripple", "etire", "speed", "stars", "fluide"}      # leur centre se pose au milieu du calque
+TONES, LIGHTS, CUTS, SOURCES, WHOLE = {}, {}, {}, {}, {}           # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier, fx_trames…) : sorte → fonction
 
 
 class N:
@@ -148,7 +148,7 @@ def tone(net, kind, src, val, col):
 def light(net, kind, src, val, col, x, y, opt=None):
     v = lambda k: N(net, val(k))
     if kind in LIGHTS:
-        return LIGHTS[kind](net, src, v, col, x, y, bool(opt and opt.get("forme")))
+        return LIGHTS[kind](net, src, v, col, x, y, opt or {})
     plus = lambda c, k: net.vec("ADD", src, times(net, c, k))
     if kind == "bolt":
         return bolt(net, src, v, col, x, y)
@@ -229,6 +229,8 @@ def cut(net, kind, i, src, home, owner, a, size=(1, 1)):
         y = y.most(1)
         return gone(y + v("inverse") * (1 - y * 2), soft())
     x, y = here(net, home)
+    if kind in CUTS:
+        return CUTS[kind](net, v, x, y).v
     if kind == "blocks":
         q = net.xyz((x / v("largeur").least(1)).floor().v, (y / v("hauteur").least(1)).floor().v, 4.2)
         return gone(N(net, net("ShaderNodeTexWhiteNoise", {"Vector": q}, noise_dimensions="3D").outputs["Value"]), soft())
@@ -309,7 +311,7 @@ def source(net, kind, v, x, y, w, h, opt):
     return x - lx + X, y - ly + Y, ok
 
 
-EDGE = {"polar": "EXTEND", "mirror": "CLIP", "kaleido": "MIRROR", "cards": "EXTEND", "lens": "CLIP", "haze": "EXTEND"}
+EDGE = {"polar": "EXTEND", "mirror": "CLIP", "kaleido": "MIRROR", "cards": "EXTEND", "lens": "CLIP", "haze": "EXTEND", "glitch": "CLIP", "ripple": "EXTEND", "boil": "CLIP", "etire": "CLIP", "cannele": "EXTEND", "tramage": "EXTEND", "ascii": "EXTEND"}
 
 
 def choices(o, i, kind):
@@ -365,8 +367,6 @@ def step(net, o, i, kind, img, scene, v, col, size):
     w, h = float(scene.render.resolution_x), float(scene.render.resolution_y)
     g = net("ShaderNodeSeparateXYZ", {0: net("CompositorNodeImageCoordinates", {0: img}).outputs["Normalized"]}).outputs
     x, y = (N(net, g[0]) - .5) * w, (.5 - N(net, g[1])) * h
-    if kind in LIGHT:
-        return light(net, kind, img, v, col, x, y, choices(o, i, kind))
     n = lambda k: N(net, v(k))
 
     def read(X, Y, im=img, edge="Clip"):
@@ -374,11 +374,16 @@ def step(net, o, i, kind, img, scene, v, col, size):
         for k in ("Extension X", "Extension Y"):
             q.inputs[k].default_value = edge
         return q.outputs[0]
+    if kind in LIGHT:
+        if kind in UV:                                  # d'abord lire ailleurs, puis éclairer
+            img = read(*source(net, kind, n, x, y, w, h, choices(o, i, kind))[:2], edge="Extend")
+        out = light(net, kind, img, v, col, x, y, choices(o, i, kind))
+        return net("CompositorNodeSetAlpha", {"Image": out, "Alpha": net("CompositorNodeSeparateColor", {0: img}).outputs["Alpha"], "Type": "Replace Alpha"}).outputs[0] if kind in MOVED else out
     if kind in MOVED:
         X, Y, _ok = source(net, kind, n, x, y, w, h, choices(o, i, kind))
         if kind == "kaleido":                           # au-delà du cadre, l'image se replie
             X, Y = (X + w * .5).op("PINGPONG", w) - w * .5, (Y + h * .5).op("PINGPONG", h) - h * .5
-        out = read(X, Y, edge="Clip" if kind in {"transfo", "mirror", "lens"} else "Extend")
+        out = read(X, Y, edge="Clip" if kind in {"transfo", "mirror", "lens", "glitch", "etire", "boil"} else "Extend")
         return net.mix((n("opacite") * .01).v, img, out) if kind == "transfo" else out
     if kind in WHOLE:
         return WHOLE[kind](net, img, n, col, x, y, w, h, read, size, choices(o, i, kind))
@@ -434,6 +439,10 @@ def start(o, i, kind):
         n = 220 if o.type == "FONT" else 110
         gap = math.sqrt(max(1.0, (x1 - x0) * (y1 - y0)) * (.3 if o.type == "FONT" else 1) / n)
         put("n", n), put("lien", gap * 1.65), put("taille", min(7, gap * .3)), put("epais", max(.3, min(1.6, gap * .05))), put("agit", min(30, gap * .45))
+    if kind == "speed":
+        put("dedans", max(20, min(x1 - x0, y1 - y0) * .4))
+    if kind in {"fluide", "ripple"}:
+        put("taille" if kind == "fluide" else "portee", max(60, math.hypot(x1 - x0, y1 - y0) * (.4 if kind == "fluide" else .6)))
     if kind == "rramp":
         put("rayon", max(10, max(x1 - x0, y1 - y0) / 2))
     if kind == "bolt":

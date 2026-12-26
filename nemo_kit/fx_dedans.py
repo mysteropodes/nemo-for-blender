@@ -6,7 +6,7 @@ from .comp import PX
 from .fx_pile import prop
 from .fx_plus import N, u
 
-KINDS, IMAGE = ("inner", "relief"), {"inner", "relief", "minmax"}
+KINDS, IMAGE = ("inner", "relief"), {"inner", "relief", "minmax", "rvb"}
 TONE, TAPS = "ak_jour", 12                              # clair ou sombre, de 0 à 1, sur le voile d'un relief ; points lus autour de chaque pixel d'une image
 LEVEL = {"inner": .0011, "relief": .0016}               # au-dessus du fond, sous le contour
 
@@ -152,8 +152,8 @@ def image(net, node, kind, i, owner, o, src):
     if node.image is None:
         return src
     v = lambda k: N(net, attr(net, prop(i, k)))
-    if kind == "minmax":
-        return spread(net, node, i, owner, o, src, v)
+    if kind in SPREADS:
+        return SPREADS[kind](net, node, i, owner, o, src, v)
     t = v("direction").rad()
     sx, sy = t.sin(), t.cos()
     if kind == "inner":
@@ -198,6 +198,9 @@ def spread(net, node, i, owner, o, src, v):
     for s, q in ((0, (1 - v("melange") * .01).v), (6, src), (7, best)):
         net.put(n.inputs[s], q)
     return n.outputs[2]
+
+
+SPREADS = {"minmax": spread}                            # une image lue plusieurs fois : sorte → fonction
 
 
 # ---------------------------------------------------------------- calque d'effets

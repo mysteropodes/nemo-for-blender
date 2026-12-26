@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_edge, fx_lut, fx_dedans, fx_plus, fx_shift, fx_tons, plume_masque, text_noeuds, text_range
+from . import curves, fx_brule, fx_dedans, fx_edge, fx_lut, fx_motifs, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct

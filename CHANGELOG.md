@@ -4,12 +4,24 @@
 
 **New**
 - **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
+- **18 effects**, each with its animated thumbnail:
+  - Color: *Channel Blender* (each channel mixed from all three) and *Color Cycle* (five colors that follow the light of the picture and turn).
+  - Print and screens: *Print Dots* (one ink, image colors, or four inks), *Dithered Pixels*, *Picture in Characters*, *Old TV Screen* and *Video Tape*.
+  - Movement: *Broken Signal*, *Split Colors*, *Water Rings*, *Boiling Line* (a drawing redrawn a few times per second), *Stretched Pixels* and *Ribbed Glass*.
+  - Pictures from nothing: *Cells*, *Action Lines*, *Flying Stars* and *Liquid Gradient*.
+  - Transition: *Burning Paper*.
+
+  The ones that move do so on their own, with a speed you can set to zero, and an evolution you can animate. *Several come from the Nemo app.*
 
 **Changed**
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
 
 **Fixed**
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
+
+**Known limits**
+- *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
+- *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 

@@ -1,0 +1,22 @@
+{
+"Couleur 1": "颜色 1", "Couleur 3": "颜色 3", "Couleur 4": "颜色 4", "Couleur 5": "颜色 5",
+"Mélangeur de couches": "通道混合",
+"Rouge : part du rouge": "红：取自红", "Rouge : part du vert": "红：取自绿", "Rouge : part du bleu": "红：取自蓝",
+"Vert : part du rouge": "绿：取自红", "Vert : part du vert": "绿：取自绿", "Vert : part du bleu": "绿：取自蓝",
+"Bleu : part du rouge": "蓝：取自红", "Bleu : part du vert": "蓝：取自绿", "Bleu : part du bleu": "蓝：取自蓝",
+"Couleurs en cycle": "循环配色", "Répétitions": "重复次数", "Décalage du cycle": "循环偏移", "Fondu entre les couleurs": "颜色过渡",
+"Trame d'impression": "印刷网点", "Forme des points": "网点形状", "Couleur de l'encre": "油墨颜色",
+"Pixels tramés": "抖动像素", "Taille des pixels": "像素大小",
+"Image en caractères": "字符画", "Caractères": "字符", "Hauteur des caractères": "字符高度", "Où sont les pleins": "密集字符位置",
+"Écran cathodique": "老式显像管", "Force des lignes": "扫描线强度", "Points de couleur": "彩色荧光点", "Bande qui défile": "滚动亮带",
+"Cassette vidéo": "录像带", "Bavure des couleurs": "颜色溢出", "Lignes qui ondulent": "行抖动", "Bandes de neige": "雪花带", "Bas de l'image arraché": "底部撕裂", "Couleurs passées": "褪色",
+"Image brouillée": "信号故障", "Hauteur des bandes": "条带高度", "Bandes touchées": "受影响的条带", "Changements par seconde": "每秒变化次数", "Hasard des bandes": "条带随机种子",
+"Couleurs décalées": "颜色分离", "Ronds dans l'eau": "水面涟漪", "Dessin qui tremble": "手绘抖动", "Hasard du trait": "线条随机种子", "Pixels étirés": "像素拉伸",
+"Verre cannelé": "长虹玻璃", "Largeur des cannelures": "棱条宽度", "Ombre et reflet": "阴影与反光",
+"Cellules": "细胞图案", "Couleur des cellules": "细胞颜色", "Couleur des bords": "边缘颜色", "Épaisseur des bords": "边缘粗细",
+"Lignes de vitesse": "速度线", "Nombre de lignes": "线条数量",
+"Champ d'étoiles": "飞越星空", "Écart des étoiles": "星星间距", "Taille des étoiles": "星星大小",
+"Dégradé fluide": "流体渐变", "Remous": "漩涡",
+"Papier brûlé": "纸张燃烧", "Taille des taches": "斑块大小", "Largeur de la brûlure": "燃烧宽度", "Couleur du feu": "火焰颜色", "Intensité du feu": "火焰强度", "Couleur du charbon": "焦炭颜色",
+"Une encre sur du papier": "单色油墨", "Couleurs de l'image": "图像颜色", "Quatre encres (CMJN)": "四色油墨 (CMYK)", "Signes": "符号", "Chiffres": "数字", "Dans le clair": "亮部", "Dans le sombre": "暗部", "Plaques": "块面", "Bords seuls": "仅边缘"
+}

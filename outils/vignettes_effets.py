@@ -87,6 +87,10 @@ CAS = {
     "tile": (IM, dict(l=34, h=34, sl=100, sh=100)), "kaleido": (IM, dict(branches=8, x=100)), "hatch": (ST, dict(ecart=26, largeur=12)), "edges": (IM, dict(force=180, epais=3)), "cartoon": (IM, dict(niveaux=5, epais=4, seuil=8)), "inner": (SQ, dict(opacite=95, distance=34, lissage=46)),
     "relief": (TX, dict(epais=14, force=130)), "minmax": (IM, dict(rayon=26)), "aqua": (IM, {}), "echo": (EL, dict(n=6, delai=3, decl=72)), "poster": (EL, dict(ips=6)), "turn": (SQ, {}), "shift": (IM, dict(maxi=2)), "texte": (TX, dict(t_fin=60, t_haut=100, t_bas=100, t_y=-150, t_rot=30)), "chemin": (TX, {}),
     "wipe": (IM, dict(fin=48, angle=115, doux=14)), "radial": (IM, dict(fin=38)), "stores": (IM, dict(fin=50, largeur=90, angle=25)), "gwipe": (IM, dict(fin=52, doux=14)), "iris": (IM, dict(rayon=300, x=110, sens=1)), "blocks": (IM, dict(fin=50, largeur=60, hauteur=60)), "cards": (IM, dict(fin=45, cols=8, rangs=4))}
+CAS |= {                                                # arrivés avec la 0.8.5
+    "mixer": (IM, dict(rr=0, rb=100, bb=0, br=100)), "palette": (IM, {}), "trame": (IM, dict(encres=2, taille=11)), "tramage": (IM, dict(taille=7)), "ascii": (IM, dict(taille=26)), "crt": (IM, dict(ligne=9, force=75)), "vhs": (IM, dict(bave=30, ondule=6, bandes=90, bas=90)),
+    "glitch": (IM, dict(quantite=110)), "rvb": (IM, dict(quantite=24)), "ripple": (IM, dict(x=110, y=10, hauteur=24, ecart=90)), "boil": (ST, dict(quantite=14, taille=50)), "etire": (IM, dict(x=60, longueur=260)), "cannele": (IM, dict(largeur=48, force=110)),
+    "cells": (IM, dict(look=1, taille=80, bord=6)), "speed": (IM, dict(dedans=190, couleur=(1, 1, 1, 1))), "stars": (IM, dict(ecart=80, taille=11, force=260)), "fluide": (IM, dict(taille=420)), "brule": (IM, dict(fin=42, taille=230), NUIT)}
 
 
 def seul(o): o.select_set(True); C.view_layer.objects.active = o

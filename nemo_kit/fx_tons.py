@@ -49,10 +49,10 @@ def balance(net, src, v, col):
     return seen(net, kept(net, out, c, v("garde") * .01), True)
 
 
-def ondes(net, src, v, col, x, y, polygon):
+def ondes(net, src, v, col, x, y, opt):
     X, Y = x - v("x"), y - v("y")
     d = dist(X, Y)
-    if polygon:                                         # distance à un polygone : ses côtés avancent à la même vitesse
+    if opt.get("forme"):                                         # distance à un polygone : ses côtés avancent à la même vitesse
         X, Y = turned(X, Y, -v("rot").rad())
         half = math.pi / v("cotes").round().least(3)
         f = (X.op("ARCTAN2", -Y) + half) % (half * 2) - half
