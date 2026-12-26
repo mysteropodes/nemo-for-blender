@@ -9,7 +9,7 @@ from gpu_extras.batch import batch_for_shader
 from . import blur, canvas, fx_echelle, reperes, sound, units
 from .comp import PX, comp_camera, frame
 from .units import T, in_comp
-from .vue_prise import scaled
+from .vue_prise import milieu, scaled
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
 RES = (("AUTO", "Automatique"), ("1", "Pleine"), ("2", "Demi"), ("4", "Quart"), ("8", "Un huitième"))
@@ -171,7 +171,7 @@ def set_percent(context, pct):
     now = percent(context, reg, r3)
     if now:
         r3.view_camera_zoom = scaled(r3.view_camera_zoom, pct / now)
-        r3.view_camera_offset = (0, 0)
+        milieu(a, reg, r3)
         a.tag_redraw()
 
 

@@ -88,9 +88,11 @@ Step 4 does not need to be done again, unless the release notes say so. If you u
 
 **Only want Blender's own menus back for a moment?** In a comp: **View › Original Blender commands**.
 
+**Only want your own colors back?** **Edit › Preferences… › Add-ons**, unfold **Nemo Kit**, and click **Previous appearance**. Turning Nemo Kit off does it too.
+
 To remove everything, follow this order:
 
-1. **Edit › Preferences… › Add-ons**, unfold **Nemo Kit**, and click **Previous appearance**. Do it **before** removing the extension: your old colours are kept inside it.
+1. Open Blender, then **Edit › Preferences…**. Uninstall from inside Blender, not by deleting the folder: that is how the colors, font and borders you had come back by themselves. What you changed yourself since then stays as it is.
 2. On the left, click **Get Extensions**. Under **Installed**, click the small arrow **⌄** next to **Nemo Kit**, then **Uninstall**. Do the same for Kease if you no longer want it.
 3. Quit Blender.
 4. Only if you ticked **Always start this way**: in the folder shown in step 4, put your copy of `startup.blend` back. If you had none, delete `startup.blend`: Blender returns to its own startup screen.

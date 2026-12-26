@@ -1,7 +1,7 @@
 """Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule."""
 import os
 import bpy
-from . import panes, reperes, shortcuts, theme
+from . import panes, reperes, shortcuts, theme, vue_prise
 from .reperes import in_comp
 
 BLEND = os.path.join(os.path.dirname(__file__), "after.blend")
@@ -12,9 +12,9 @@ def ready():
 
 
 class AK_OT_start(bpy.types.Operator):
-    "Poser l'espace de travail « Motion » et l'habillage sombre. Le reste de Blender ne change pas, et l'apparence d'avant se remet d'un clic"
+    "Ajouter l'espace de travail « Motion » à ce projet. La fenêtre suivante dit ce qui change dans Blender, et comment revenir"
     bl_idname, bl_label = "nemo_kit.start", "Créer l'espace Motion"
-    keep: bpy.props.BoolProperty(name="Démarrer toujours ainsi", description="Enregistre ce projet vide comme fichier de démarrage de Blender", default=False)
+    keep: bpy.props.BoolProperty(name="Démarrer toujours ainsi", description="Enregistre ce projet vide à la place de ton fichier de démarrage de Blender", default=False)
     look: bpy.props.BoolProperty(name="Habillage Nemo Kit", default=True)
     keys: bpy.props.BoolProperty(name="Raccourcis After Effects", description="Les touches d'After dans la compo et la timeline. Se change ensuite dans les préférences du kit", default=True)
 
@@ -23,15 +23,22 @@ class AK_OT_start(bpy.types.Operator):
         return not bpy.app.background and os.path.isfile(BLEND)
 
     def invoke(self, context, event):
-        return context.window_manager.invoke_props_dialog(self, width=420, confirm_text="Créer")
+        return context.window_manager.invoke_props_dialog(self, width=510, confirm_text="Créer")
 
     def draw(self, context):
-        c = self.layout.column()
-        c.prop(self, "look")
-        c.prop(self, "keys")
-        r = c.row()
+        def dit(*L):
+            q = self.layout.column(align=True)
+            q.scale_y, q.active = .8, False
+            for t in L:
+                q.label(text=t, icon="BLANK1")
+        self.layout.prop(self, "look")
+        dit("Change les couleurs, la police et les bordures de tout Blender, pas seulement de Motion.", "Pour revenir : Préférences › Add-ons › Nemo Kit › Apparence d'avant.", "L'apparence d'avant revient aussi si tu désactives ou désinstalles Nemo Kit.")
+        self.layout.prop(self, "keys")
+        dit("Dans la compo et la timeline. Tes propres raccourcis restent comme ils sont.")
+        r = self.layout.row()
         r.enabled = not context.blend_data.filepath
         r.prop(self, "keep")
+        dit("Remplace ton fichier de démarrage de Blender. Si tu en as fait un, copie-le avant.")
 
     def execute(self, context):
         if self.look:
@@ -95,7 +102,7 @@ def _view(win, keep):
     if a:
         a.spaces.active.region_3d.view_perspective = "CAMERA"
         with bpy.context.temp_override(window=win, area=a, region=next(r for r in a.regions if r.type == "WINDOW")):
-            bpy.ops.view3d.view_center_camera()
+            vue_prise.cadre(bpy.context)
     if keep:
         with bpy.context.temp_override(window=win):
             bpy.ops.wm.save_homefile()

@@ -547,7 +547,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `text_vertical_ui.py` | Texte vertical : la commande, et son bouton dans le volet Texte |
 | `texte_cadre.py` | L'outil Texte à la souris, comme dans After : cliquer écrit à partir de ce point, tirer dessine un cadre où le texte passe à la ligne |
 | `texte_poignees.py` | Retailler le cadre d'un texte pendant qu'on l'écrit, comme dans After : le texte repasse à la ligne, les lettres gardent leur taille |
-| `theme.py` | Habillage de Blender aux couleurs de Nemo, avec sa police |
+| `theme.py` | Habillage de Blender aux couleurs de Nemo, avec sa police : les couleurs du thème, la police et la largeur des bordures, rien d'autre |
 | `timeline.py` | Point d'entrée de la timeline : tout ce que le reste du kit lui demande passe par ici, sous un seul nom (units.T()) |
 | `tl_bords.py` | Points d'entrée et de sortie des calques : on les choisit un par un ou à plusieurs, et on les tire ensemble |
 | `tl_colonnes.py` | Les colonnes de la timeline telles que l'utilisateur les a réglées : masquées, élargies, déplacées |
