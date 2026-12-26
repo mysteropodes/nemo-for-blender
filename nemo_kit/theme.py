@@ -47,7 +47,7 @@ VALUES.update({
     "regions.scrubbing.back": PANEL2 + "FF", "regions.scrubbing.text": DIM, "regions.channels.back": BG, "regions.channels.text": TEXT, "regions.channels.text_selected": "FFFFFF",
     "regions.sidebars.back": PANEL2 + "FF", "regions.sidebars.tab_back": PANEL2 + "FF"})
 PREFS = {"view.font_path_ui": FONT, "view.border_width": 4}
-AVANT = {"system.use_region_overlap": False, "view.use_translate_interface": True, "view.use_translate_tooltips": True, "view.use_translate_reports": True, "view.show_splash": False}      # réglés par l'habillage jusqu'à la 0.8.2 : on ne sait plus que les remettre
+AVANT = {"system.use_region_overlap": False, "view.use_translate_interface": True, "view.use_translate_tooltips": True, "view.use_translate_reports": True, "view.show_splash": False}      # réglés par l'habillage jusqu'à la 0.8.3 : on ne sait plus que les remettre
 
 
 def _resolve(root, path):

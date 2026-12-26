@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.3] - in progress
+## [0.8.4] - in progress
 
 **New**
 - **Exposed settings**: choose the few settings of a comp that matter, and change them on each copy of that comp in the timeline. Keep sets of values as variants.
@@ -36,11 +36,15 @@
 - The **Create the Motion workspace** window says exactly what changes in Blender, and how to go back.
 - Fitting the comp to the view leaves nothing hidden under the toolbar or the bar at the bottom.
 - On Blender 5.2, changing the layout or moving a panel no longer stops halfway with an error.
-- Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
 
 **Known limits**
 - A drawing with many strokes is slow to show and render once a mask or a matte cuts it: every stroke is cut again on each frame.
 - **Cut Out Subject** with SAM 2 has been tested with a stand-in, never with the real model. If you try it, tell us how it goes.
+
+## [0.8.3] - in progress
+
+**Fixed**
+- Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
 
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 
