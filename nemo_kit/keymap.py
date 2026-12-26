@@ -235,7 +235,7 @@ def register():
         return
     view = kc.keymaps.new(name="Object Mode", space_type="EMPTY")
     dope, chan = kc.keymaps.new(name="Dopesheet", space_type="DOPESHEET_EDITOR"), kc.keymaps.new(name="Animation Channels", space_type="EMPTY")
-    after = shortcuts.wanted()                          # l'option « Raccourcis After Effects »
+    after = shortcuts.wanted()                          # l'option « Raccourcis motion design »
     for f in (_muettes, _timeline, _outils, _vue, _souris, _relais, _dossiers_et_cases, _gestes):      # l'ordre compte : Blender donne la priorité au dernier inscrit
         f(kc, view, dope, chan, after)
 

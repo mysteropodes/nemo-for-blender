@@ -335,6 +335,7 @@ l t_guide
 f controles_ecran
 f manettes_ecran
 f timide_ecran
+f vide_ecran
 f export_svg_ecran
 p t_export_svg formes
 p t_export_svg traits

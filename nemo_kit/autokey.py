@@ -101,7 +101,7 @@ HOOKS = ("depsgraph_update_post", "load_post", "undo_post", "redo_post")
 
 
 def register():
-    bpy.types.Scene.ak_key_all = BoolProperty(name="Tout animer", description="Pose une clé sur toute propriété touchée, même sans chronomètre. Éteint, seules les propriétés déjà animées reçoivent une clé, comme dans After", update=lambda s, c: sync(c.scene))
+    bpy.types.Scene.ak_key_all = BoolProperty(name="Tout animer", description="Pose une clé sur toute propriété touchée, même sans chronomètre. Éteint, seules les propriétés déjà animées reçoivent une clé", update=lambda s, c: sync(c.scene))
     if not bpy.app.background:
         for h in HOOKS:
             getattr(bpy.app.handlers, h).append(_watch)

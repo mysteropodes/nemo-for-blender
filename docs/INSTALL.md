@@ -41,7 +41,7 @@ You do this once.
 1. Open Blender, then **Edit › Preferences… › Add-ons**.
 2. Search for **Nemo Kit** and click the small arrow to unfold it.
 3. Click **Create the Motion workspace**.
-4. In the small window, keep **Nemo Kit look** ticked. Keep **After Effects shortcuts** ticked to find your keys where you left them. Unticked, Blender's own keys stay in the comp; `P` `S` `R` `T` `U` still work in the timeline. Tick **Always start this way** if you want Blender to open on Motion every time.
+4. In the small window, keep **Nemo Kit look** ticked. Keep **Motion design shortcuts** ticked to find your keys where you left them. Unticked, Blender's own keys stay in the comp; `P` `S` `R` `T` `U` still work in the timeline. Tick **Always start this way** if you want Blender to open on Motion every time.
 5. Click **Create**, and close the Preferences.
 
 ![The button in the Preferences](media/install-03-create.png)

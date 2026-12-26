@@ -1,6 +1,6 @@
 {
 "[\"Non\", false], [\"Oui\", true]": "[\"No\", false], [\"Yes\", true]",
-"Les préréglages .ffx d'After ne se lisent pas dans Blender": "After .ffx presets cannot be read in Blender",
+"Les préréglages .ffx ne se lisent pas dans Blender": ".ffx presets cannot be read in Blender",
 "calculateTransformFromPoints n'existe pas ici": "calculateTransformFromPoints does not exist here",
 "Pas de lumière dans une composition 2D": "No light in a 2D composition",
 "Dupliquer une composition n'est pas possible depuis un script": "A script cannot duplicate a composition",

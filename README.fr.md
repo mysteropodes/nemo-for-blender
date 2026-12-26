@@ -51,7 +51,7 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce App
 **Quand tu cliques *Créer l'espace Motion***, une fenêtre dit ce qui va changer, et tu peux décocher chaque partie :
 
 - **Habillage Nemo Kit** : les couleurs du thème, la police de l'interface et la largeur des bordures, dans tout Blender. Rien d'autre.
-- **Raccourcis After Effects** : dans la compo et la timeline.
+- **Raccourcis motion design** : dans la compo et la timeline.
 - **Démarrer toujours ainsi**, décoché au départ : remplace ton fichier de démarrage de Blender.
 
 **Pendant qu'une compo est ouverte** : trois préférences de clés automatiques changent, pour que seules les propriétés animées reçoivent une clé. Les tiennes reviennent quand tu quittes la compo.

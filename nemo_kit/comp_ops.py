@@ -96,7 +96,7 @@ class AK_OT_comp_settings(_CompProps, bpy.types.Operator):
 
 
 class AK_OT_comp_new(_CompProps, bpy.types.Operator):
-    "Nouvelle compo : une scène Blender réglée comme une composition After"
+    "Nouvelle compo : une scène Blender réglée pour le motion design"
     bl_idname = "nemo_kit.comp_new"
     bl_label = "Nouvelle composition"
     bl_options = {"REGISTER", "UNDO"}

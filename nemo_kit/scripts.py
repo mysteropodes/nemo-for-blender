@@ -52,7 +52,7 @@ def source(path, seen=()):
 
 def check(t):
     if BIN in t:
-        raise ValueError("Ce script est compilé (jsxbin) : son auteur l'a verrouillé, seul After sait le lire")
+        raise ValueError("Ce script est compilé (jsxbin) : son auteur l'a verrouillé, seul son logiciel d'origine sait le lire")
 
 
 def bare(t):

@@ -41,7 +41,7 @@ Cette étape se fait une seule fois.
 1. Ouvre Blender, puis **Édition › Préférences… › Add-ons**.
 2. Cherche **Nemo Kit** et clique la petite flèche pour le déplier.
 3. Clique **Créer l'espace Motion** (**Create the Motion workspace** en anglais).
-4. Dans la petite fenêtre, laisse **Habillage Nemo Kit** coché. Laisse **Raccourcis After Effects** coché pour retrouver tes touches. Décoché, les touches de Blender restent dans la compo ; `P` `S` `R` `T` `U` marchent quand même dans la timeline. Coche **Démarrer toujours ainsi** si tu veux que Blender s'ouvre chaque fois sur Motion.
+4. Dans la petite fenêtre, laisse **Habillage Nemo Kit** coché. Laisse **Raccourcis motion design** coché pour retrouver tes touches. Décoché, les touches de Blender restent dans la compo ; `P` `S` `R` `T` `U` marchent quand même dans la timeline. Coche **Démarrer toujours ainsi** si tu veux que Blender s'ouvre chaque fois sur Motion.
 5. Clique **Créer**, et ferme les Préférences.
 
 ![Le bouton dans les Préférences](media/install-03-create.png)

@@ -17,7 +17,7 @@ class Bytes:
 
     def raw(self, n):
         if n < 0 or self.at + n > self.end:
-            raise ValueError("Fichier Photoshop tronqué ou abîmé")
+            raise ValueError("Fichier .psd tronqué ou abîmé")
         self.at += n
         return self.d[self.at - n:self.at]
 
@@ -28,7 +28,7 @@ class Bytes:
     def part(self, n):
         """Lecteur sur les n octets suivants, qui sont sautés ici"""
         if n < 0 or self.at + n > self.end:
-            raise ValueError("Fichier Photoshop tronqué ou abîmé")
+            raise ValueError("Fichier .psd tronqué ou abîmé")
         self.at += n
         return Bytes(self.d, self.at - n, self.at)
 
@@ -105,7 +105,7 @@ def plane(b, how, w, h, depth, big, counts=None):
                 a = np.cumsum(a, 1, dtype=np.uint8).reshape(h, 4, w).transpose(0, 2, 1)
                 return np.frombuffer(np.ascontiguousarray(a).tobytes(), ">f4").reshape(h, w).astype(np.float32)
     else:
-        raise ValueError("Compression inconnue dans ce fichier Photoshop")
+        raise ValueError("Compression inconnue dans ce fichier .psd")
     if depth == 16:
         return np.frombuffer(a.tobytes(), ">u2").reshape(h, w).astype(np.uint16)
     if depth == 32:

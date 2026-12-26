@@ -18,7 +18,7 @@ from . import anciens_mots, fichiers, fx, panes, rangement, scripts
 from .cherche import CMDS
 
 KINDS = (("CMD", "Commande", "Une commande de la recherche (Ctrl+Espace)"), ("FX", "Effet", "Pose un effet sur les calques choisis"), ("EXPR", "Expression", "Écrit une expression sur les propriétés choisies"),
-         ("JS", "Code", "Un bout de script d'After"), ("FILE", "Fichier de script", "Un script .jsx sur le disque"))
+         ("JS", "Code", "Un bout de script .jsx"), ("FILE", "Fichier de script", "Un script .jsx sur le disque"))
 MODS = {"ctrl": "Cmd", "alt": "Alt", "shift": "Maj", "altshift": "Alt+Maj", "ctrlalt": "Cmd+Alt", "ctrlshift": "Cmd+Maj", "ctrlaltshift": "Cmd+Alt+Maj"}
 MENUS = {2279: ("nemo_kit.add_layer", {"kind": "ADJUST"}), 2538: ("nemo_kit.markers_clear", {}), 2517: ("nemo_kit.kbar_source", {}), 2156: ("nemo_kit.arrange", {"action": "FIT"}), 2732: ("nemo_kit.arrange", {"action": "FITW"}), 2733: ("nemo_kit.arrange", {"action": "FITH"}),
          "fit to comp width": ("nemo_kit.arrange", {"action": "FITW"}), "fit to comp height": ("nemo_kit.arrange", {"action": "FITH"}), "fit to comp": ("nemo_kit.arrange", {"action": "FIT"}), "delete all markers": ("nemo_kit.markers_clear", {}),
@@ -78,9 +78,9 @@ def convert(b, root=""):
     elif k == 5:
         q |= {"k": "MENU", "v": str(b.get("menuCommand") or "")}
     elif k == 4:
-        q |= {"k": "NO", "v": path(b.get("presetPath")), "why": "Préréglage d'After (.ffx) : son format est fermé"}
+        q |= {"k": "NO", "v": path(b.get("presetPath")), "why": "Préréglage .ffx : son format est fermé"}
     else:
-        q |= {"k": "NO", "v": b.get("extensionId") or "", "why": "Ouvre un panneau d'After"}
+        q |= {"k": "NO", "v": b.get("extensionId") or "", "why": "Ouvre un panneau d'un autre logiciel"}
     q["i"] = {"t": {0: "txt", 1: "fa", 2: "img"}.get(ic.get("type"), "txt"), "v": ic.get("path") or "", "c": ic.get("color") or ""}
     m = {k: convert(v, root) for k, v in (b.get("modifiers") or {}).items() if v}
     if m:
@@ -213,7 +213,7 @@ def why_not(q):
     if q["k"] == "MENU" and not menu(q["v"]):
         return "Cette commande de menu n'a pas d'équivalent ici"
     if q["k"] == "JS" and scripts.BIN in q["v"]:
-        return "Code verrouillé par son auteur (jsxbin) : seul After sait le lire"
+        return "Code verrouillé par son auteur (jsxbin) : seul son logiciel d'origine sait le lire"
     if q["k"] == "FILE":
         p = q["v"]
         if p not in _locked:
@@ -225,7 +225,7 @@ def why_not(q):
         if _locked[p] is None:
             return "Fichier introuvable : " + os.path.basename(p)
         if _locked[p]:
-            return "Script verrouillé par son auteur (jsxbin) : seul After sait le lire"
+            return "Script verrouillé par son auteur (jsxbin) : seul son logiciel d'origine sait le lire"
     return ""
 
 
@@ -358,7 +358,7 @@ class AK_OT_kbar_source(bpy.types.Operator):
 
 # ---------------------------------------------------------------- régler les barres
 class AK_OT_kbar_import(bpy.types.Operator):
-    "Reprendre les barres de KBar : celles d'After sur cet ordinateur, ou un fichier .kbar partagé"
+    "Reprendre les barres de KBar : celles déjà sur cet ordinateur, ou un fichier .kbar partagé"
     bl_idname = "nemo_kit.kbar_import"
     bl_label = "Reprendre ces barres"
     filepath: StringProperty(subtype="FILE_PATH")

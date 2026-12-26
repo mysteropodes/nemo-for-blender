@@ -10,8 +10,8 @@ def keys():
 class AK_Preferences(bpy.types.AddonPreferences):
     bl_idname = __package__
     theme_backup: bpy.props.StringProperty(options={"HIDDEN"})
-    after_keys: bpy.props.BoolProperty(name="Raccourcis After Effects", default=True, update=lambda self, context: keys(),
-                                       description="V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… comme dans After, dans la compo et la timeline seulement. Sans l'option, le clavier reste celui de Blender")
+    after_keys: bpy.props.BoolProperty(name="Raccourcis motion design", default=True, update=lambda self, context: keys(),
+                                       description="V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… : les touches habituelles du motion design, dans la compo et la timeline seulement. Sans l'option, le clavier reste celui de Blender")
     snapping: bpy.props.BoolProperty(name="Aligner pendant les gestes", description="Accroche les calques qu'on déplace aux autres calques, à la compo et aux repères. Cmd tenu pendant le geste inverse ce réglage")
     tl_follow: bpy.props.BoolProperty(name="Les clés suivent le calque", default=True, description="Quand son entrée ou sa sortie est amenée à la tête de lecture")
     tl_influence: bpy.props.FloatProperty(name="Influence des lissages (%)", default=33.33, min=.1, max=100)

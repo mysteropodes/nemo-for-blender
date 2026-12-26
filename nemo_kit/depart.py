@@ -16,7 +16,7 @@ class AK_OT_start(bpy.types.Operator):
     bl_idname, bl_label = "nemo_kit.start", "Créer l'espace Motion"
     keep: bpy.props.BoolProperty(name="Démarrer toujours ainsi", description="Enregistre ce projet vide à la place de ton fichier de démarrage de Blender", default=False)
     look: bpy.props.BoolProperty(name="Habillage Nemo Kit", default=True)
-    keys: bpy.props.BoolProperty(name="Raccourcis After Effects", description="Les touches d'After dans la compo et la timeline. Se change ensuite dans les préférences du kit", default=True)
+    keys: bpy.props.BoolProperty(name="Raccourcis motion design", description="Les touches habituelles du motion design, dans la compo et la timeline. Se change ensuite dans les préférences du kit", default=True)
 
     @classmethod
     def poll(cls, context):

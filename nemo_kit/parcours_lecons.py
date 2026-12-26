@@ -69,7 +69,7 @@ def sun_and_word(s):
 
 
 tour = Course("tour", "Le tour de l'écran", sun_and_word, [
-    Step("Les calques", "Ils sont dans la timeline, comme dans After. Clique sur Soleil.",
+    Step("Les calques", "Ils sont dans la timeline. Clique sur Soleil.",
          lambda: at.label("Soleil"), is_picked("Soleil"), yes, lambda: pick()),
     Step("Ses réglages", "Le volet Propriétés montre le calque choisi. Tire un des nombres de l'échelle.",
          lambda: at.pane("Propriétés", "AK_PT_selected"), lambda: (pose("Soleil", SCA), pose("Soleil"), pose("Soleil", ROT)), None, lambda: pick("Soleil")),
@@ -125,7 +125,7 @@ letters = Course("touches", "Une lettre, une propriété", moving_disc, [
     Step("Opacité", "Appuie sur ‹T› pour l'opacité.", lambda: at.line("Soleil"), rows_of("Soleil"), only(OPA), lambda: pick("Soleil")),
     Step("Tout ce qui bouge", "Appuie sur ‹U› : seules les propriétés qui ont des clés se montrent.", lambda: at.line("Soleil"), rows_of("Soleil"), only(LOC, SCA), folded),
     Step("Referme", "La même touche referme tout. Appuie encore sur ‹U›.", lambda: at.line("Soleil"), rows_of("Soleil"), lambda was, now: was and not now, lambda: show("Soleil", LOC, SCA)),
-], end="‹P› ‹S› ‹R› ‹T› ‹U› : les mêmes lettres que dans After.", tip="P, S, R, T et U")
+], end="‹P› ‹S› ‹R› ‹T› ‹U› : une lettre par propriété.", tip="P, S, R, T et U")
 
 
 def two_discs(s):
