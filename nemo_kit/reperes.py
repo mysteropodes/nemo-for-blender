@@ -30,10 +30,13 @@ def space():
     return next((w for w in named if ours(w)), None) or next((w for w in L if w.get("ak_espace")), None)
 
 
+CHINOIS = {"Layout": "布局", "Collection": "集合"}      # un projet né dans un Blender chinois garde ces noms, ouvert dans une autre langue
+
+
 def usine(mot, sorte):
     """Les noms possibles d'un bloc de la scène de départ : en chinois, Blender traduit « Layout » et « Collection » eux-mêmes"""
     tr = bpy.app.translations
-    return mot, tr.pgettext(mot, sorte), tr.pgettext(mot)
+    return mot, tr.pgettext(mot, sorte), tr.pgettext(mot), CHINOIS[mot]
 
 
 def space3d():

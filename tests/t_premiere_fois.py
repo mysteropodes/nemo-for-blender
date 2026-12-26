@@ -10,6 +10,8 @@ def neuf(nom="Collection"):
 def regle(): A.comp_settings(preset="CUSTOM", width=480, height=270, fps=25, seconds=2, color=(.5, .5, .5), mode="2D")
 s, c, o = neuf(); regle(); ok("le dossier de départ est rangé, le cube reste", not s.collection.children and o.name in s.collection.objects and "Collection" not in bpy.data.collections, [q.name for q in s.collection.children_recursive])
 ok("l'espace 3D de Blender est reconnu, dans sa langue", reperes.space3d() is not None, [w.name for w in bpy.data.workspaces]); print("NOMS", bpy.app.translations.locale, reperes.usine("Layout", "WorkSpace"), reperes.usine("Collection", "Collection"), flush=True)
+w = reperes.space3d(); n = w.name; w.name = "布" + "局"; ok("un projet né dans un Blender chinois : son espace 3D est reconnu", reperes.space3d() == w, w.name); w.name = n
+ok("ces noms chinois sont ceux de Blender", bpy.app.translations.locale != "zh_HANS" or all(z in reperes.usine(m, t)[1:3] for (m, z), t in zip(reperes.CHINOIS.items(), ("WorkSpace", "Collection"))), [reperes.usine(m, "") for m in reperes.CHINOIS])
 ok("les nouveaux calques vont à la racine", C.collection == s.collection, C.collection.name)
 ok("la tête de lecture part de 0", s.frame_start == 0 and s.frame_current == 0, s.frame_current)
 A.add_layer(kind="ADJUST"); A.fx_add(kind="degrade"); C.view_layer.update(); p = rendu("fond"); ok("un calque d'effets touche le fond", not proche(p(20, 135), p(460, 135), 40), (p(20, 135), p(460, 135)))
