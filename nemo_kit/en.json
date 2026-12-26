@@ -1907,7 +1907,7 @@
 "Copier les marqueurs": "Copy markers",
 "Copier les marqueurs choisis, avec leur couleur": "Copy the selected markers, with their color",
 "Copier, couper ou coller des calques": "Copy, cut or paste layers",
-"Copies de": "Copies of",
+"Copies de « {0} »": "Copies of “{0}”",
 "Copies et rangement": "Copies and Layout",
 "Copy, Cmd+C, calques, clés": "Copy, Cmd+C, layers, keys",
 "Coquille en bas": "Lower shell",

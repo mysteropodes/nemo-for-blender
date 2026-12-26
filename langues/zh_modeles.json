@@ -23,7 +23,7 @@
 "Pour en poser d'autres : ouvrir la compo qui doit les recevoir.": "要放置更多副本：请打开要接收它们的合成。",
 "Toutes les copies de cette compo dans un tableau : une ligne par copie, une colonne par réglage exposé": "此合成的所有副本以表格显示：每个副本一行，每个公开的设置一列",
 "Tableau des copies": "副本表格",
-"Copies de": "副本：",
+"Copies de « {0} »": "“{0}”的副本",
 "Une ligne du tableau": "表格中的一行",
 "Ligne du tableau": "表格行",
 "Choisir cette copie": "选择此副本",
