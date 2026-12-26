@@ -18,7 +18,7 @@ by = lambda n: next(x for x in P.everything() if x.name == n); noms = lambda **k
 ok("tout y est, une ligne par fichier", sorted(noms()) == sorted(["Film", "Logo", "plan 2.png", "plan 10.png", "voix.wav", "jamais.png"]), noms())
 ok("plan 2 avant plan 10", noms().index("plan 2.png") < noms().index("plan 10.png"), noms()); ok("importé sans calque", not any(o.name.startswith("jamais") for o in H.objects))
 u, lost = frais(); ok("à quoi ça sert : l'image, le son, la compo", [u.get(by(n).key) for n in ("plan 2.png", "voix.wav")] == [[("Film", o2.name)], [("Film", "voix")]] and u[by("Logo").key][0][0] == "Film" and not u[by("jamais.png").key] and not lost, (u, lost))
-ok("chercher « inutilisé »", noms(text="inutilisé") == ["jamais.png"], noms(text="inutilisé")); ok("chercher « used »", "jamais.png" not in noms(text="used") and len(noms(text="used")) == 4, noms(text="used"))
+ok("chercher « inutilisé »", noms(text="inutilisé") == ["jamais.png"], noms(text="inutilisé")); ok("chercher dans la langue de Blender", noms(text="Inutilisés".casefold()) == ["jamais.png"] and noms(text="Utilisé".casefold()) == noms(text="used"), noms(text="Inutilisés".casefold())); ok("chercher « used »", "jamais.png" not in noms(text="used") and len(noms(text="used")) == 4, noms(text="used"))
 ok("montrer les sons", noms(show="SOUND") == ["voix.wav"]); ok("trier par genre", noms(sort="KIND")[:2] == ["Film", "Logo"], noms(sort="KIND"))
 # dossiers
 V.chosen[:] = [by("plan 2.png").key, by("voix.wav").key]; A.project(do="FOLDER"); f = by("Dossier"); ok("nouveau dossier : les choisis dedans", {x.name for x in P.content(f.key[2:])} == {"plan 2.png", "voix.wav"} and V.chosen == [f.key])

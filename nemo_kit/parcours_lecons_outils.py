@@ -202,7 +202,7 @@ def find_effect(word):
 
 effect = Course("effet", "Ajouter et régler un effet", big_disc, [
     Step("Ajoute un flou", "Dans la liste des effets, clique sur Flou. Tu peux aussi le chercher par son nom.",
-         lambda: at.pane("Propriétés", "AK_PT_presets"), effects, more, lambda: find_effect("flou")),
+         lambda: at.pane("Propriétés", "AK_PT_presets"), effects, more, lambda: find_effect("Flou")),
     Step("Règle-le", "Le volet Effets montre ses réglages. Tire le rayon.",
          lambda: at.pane("Effets", "AK_PT_controls"), setting, None, blurred),
     Step("Compare", "L'œil à gauche de son nom éteint l'effet. Clique dessus.",

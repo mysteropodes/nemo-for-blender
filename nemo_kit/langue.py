@@ -25,9 +25,9 @@ TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "AN
 # chinois (« Position », « Index ») ; « Image » quand c'est une photo ou un dessin, pas une image du temps (« Frame »)
 KEEP = {"ui": {"Matériau"}, "brosses_images": {"Image"}, "paint": {"Couleur", "Encre", "Matière"}, "espace": {"Encre en volume", "Matière", "Radius", "Resolution", "Subdivisions", "Volume guide"},
         "liste_calque": {"Encre"}, "puppet": {"Angle", "Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Index", "Matière", "Position", "Rotation"}, "mattes_image": {"Distance", "Géométrie", "Position"},
-        "fx_lut": {"Image"}, "export_rive_formes": {"Image", "Rectangle", "Solo"}, "export_rive_scene": {"Image", "Rectangle", "Solo"}, "export_rive_rml": {"Ellipse", "Image", "Rectangle", "Solo"},
+        "fx_lut": {"Image", "Interpolation"}, "fx_table": {"Interpolation"}, "export_rive_formes": {"Image", "Rectangle", "Solo"}, "export_rive_scene": {"Image", "Rectangle", "Solo"}, "export_rive_rml": {"Double", "Ellipse", "Image", "Rectangle", "Solo"},
         "film_rendu": {"Image"}, "plume_masque": {"Contour progressif", "Matière", "Matière 2", "Rayon"}, "traces2d": {"Nemo Kit · remplissage", "Remplissage"}, "import_svg": {"Image"},
-        "ai_images": {"Exclusion", "Image", "Saturation"}, "build2d": {"Image"}, "project": {"Images"}, "projet_filtres": {"Images"}, "projet_range": {"Images"},
+        "ai_images": {"Exclusion", "Image", "Normal", "Saturation"}, "import_ai": {"Normal"}, "comp": {"Standard"}, "fusion_ecran": {"Standard"}, "parcours_lieux": {"Place"}, "build2d": {"Image"}, "project": {"Images"}, "projet_filtres": {"Images"}, "projet_range": {"Images"},
         "apercu_fiche": {"Action", "Simulation"}, "export_rive_masques": {"Rectangle"}, "import_psd": {"Type"}, "pdf": {"Index", "Type"}, "keymap": {"Animation"}, "touches_after": {"Animation"},
         "touches_muettes": {"Animation"}, "tremble": {"Index"}, "scripts": {"Scripts"}, "track_points": {"Perspective"}}
 NEVER = {"calque", "ou", "avec", "en", "dans", "images", "Window"}        # clés de réglages, jeu de raccourcis de Blender : pas des mots affichés

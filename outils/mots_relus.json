@@ -73,6 +73,8 @@
   "Calque",
   "Clés et vitesse",
   "Compo",
+  "Global",
+  "Interpolation",
   "Opacité",
   "Position",
   "Rebondir",
@@ -115,7 +117,8 @@
   "Simulation",
   "Style",
   "Temps",
-  "Texte"
+  "Texte",
+  "Transition"
  ],
  "import_ai": [
   "contours en motif, ramenés à une couleur unie",
