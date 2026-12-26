@@ -1,5 +1,5 @@
 """Import .ai et .pdf : un petit PDF fabriqué ici, avec calques, découpes, dégradés, transparences, images et lettres"""
-DIT = {"compatible PDF": "PDF Compatible"}
+DIT = {"compatible PDF": ("PDF Compatible", "PDF 兼容")}
 GARDE = "Fond"
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 import zlib

@@ -15,6 +15,8 @@ import subprocess
 import sys
 import time
 
+for f in (sys.stdout, sys.stderr):
+    f.reconfigure(encoding="utf-8", errors="replace")      # Windows, sortie redirigée : un seul mot chinois arrêtait toute la série
 ICI = os.path.dirname(os.path.abspath(__file__))
 P = argparse.ArgumentParser()
 for a, d in (("blender", None), ("zip", None), ("out", None), ("ech", ""), ("genre", "tout"), ("seul", ""), ("jobs", "2"), ("lent", "1"), ("temps", "240"), ("tranche", "1/1"), ("fois", "1"), ("langue", "fr"), ("carte", "" if sys.platform == "darwin" else "opengl")):

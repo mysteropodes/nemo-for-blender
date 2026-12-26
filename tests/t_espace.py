@@ -27,7 +27,7 @@ def debut():
 def ancien2(): garde("ancien_layout"); W().workspace = reperes.space()
 def rouvert(actif):
     def f():
-        ok(f"ancien projet ({actif}) : Motion, sans doublon", [n for n in noms() if n[:5] in ("After", "Motio")] == ["Motion"], noms()); ok(f"ancien projet ({actif}) : onglet actif gardé", W().workspace.name == actif, W().workspace.name)
+        ok(f"ancien projet ({actif}) : Motion, sans doublon", [n for n in noms() if n[:5] in ("After", "Motio")] == ["Motion"], noms()); ok(f"ancien projet ({actif}) : onglet actif gardé", W().workspace.name in reperes.usine(actif, "WorkSpace"), W().workspace.name)
         ok(f"ancien projet ({actif}) : calque gardé", "Mien" in bpy.data.objects)
         if actif != "Motion": bpy.ops.nemo_kit.open_space(name="After")                     # un bouton d'avant
     return f

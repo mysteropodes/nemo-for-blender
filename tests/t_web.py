@@ -1,5 +1,5 @@
 """GIF par ffmpeg ; Lottie, dont les images de comparaison servent à la vérification dans lottie-web"""
-DIT = {"Non repris": "Not exported"}
+DIT = {"Non repris": ("Not exported", "未导出")}
 import sys, os, bpy, math, json, subprocess; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 from bl_ext.user_default.nemo_kit import units, web, exprs, expr_commandes, trace, fx

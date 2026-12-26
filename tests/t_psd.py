@@ -1,6 +1,6 @@
 """Import .psd et .psb : de petits documents fabriqués ici, toutes compressions et profondeurs"""
 GARDE = "Fond|Forme|Dossier|Copie|Produit|Base|Niveaux|Dedans"
-DIT = {"réglage": "adjustment", "(masque)": "(mask)", "Groupe masqué (masque)": "Groupe masqué (mask)"}
+DIT = {"réglage": ("adjustment", "调整"), "(masque)": ("(mask)", "（蒙版）"), "Groupe masqué (masque)": ("Groupe masqué (mask)", "Groupe masqué （蒙版）")}
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 import struct, zlib, random, time
 import numpy as np

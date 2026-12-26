@@ -8,12 +8,12 @@ import re
 words = {**words, "Refuser": "Deny", "Autoriser cette fois": "Allow this time", "Toujours pour ce script": "Always for this script"}
 if "AK_MOTS" in os.environ:                             # certains tests ont leurs propres mots : ne traduire que ceux-là
     words = {k: v for k, v in words.items() if k in os.environ["AK_MOTS"].split("|")}
-# un test peut déclarer GARDE = "a|b" (ses propres noms, à laisser en français) et DIT = {"bout de message": "bout anglais"}
+# un test peut déclarer GARDE = "a|b" (ses propres noms, à laisser en français) et DIT = {"bout de message": ("bout anglais", "bout chinois")}
 garde = set()
 for n in ast.parse(open(D + os.environ["AK_T"] + ".py").read()).body:
     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("GARDE", "DIT"):
         v = ast.literal_eval(n.value)
-        if isinstance(v, dict): words = {**words, **v}
+        if isinstance(v, dict): words = {**words, **{k: w if isinstance(w, str) else w[langue.LANGUE == "zh"] for k, w in v.items()}}
         elif isinstance(v, str): garde = set(v.split("|")); words = {k: w for k, w in words.items() if k not in garde}
 def trous(k):
     """Un texte à trous en motif ; le même trou une deuxième fois doit porter le même nombre"""

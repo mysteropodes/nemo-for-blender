@@ -1,5 +1,5 @@
 """Importer comme dans After : Métrage ou Composition, plusieurs fichiers, remplacer, recharger, projet enregistré, conversions et refus"""
-DIT = {"logo - éléments": "logo - assets", "compatible PDF": "PDF Compatible", "abîmé": "damaged", "vide": "empty"}
+DIT = {"logo - éléments": ("logo - assets", "logo-素材"), "compatible PDF": ("PDF Compatible", "PDF 兼容"), "abîmé": ("damaged", "损坏"), "vide": ("empty", "为空")}
 import os, sys; sys.path.insert(0, os.environ["AK_TESTS"]); from commun import *
 import shutil, time, tempfile
 from bl_ext.user_default.nemo_kit import convert, documents, formats, footage, pixels, precomp

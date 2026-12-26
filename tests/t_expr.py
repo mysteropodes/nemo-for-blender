@@ -1,5 +1,5 @@
 """Expressions d'After : calcul, dépendances, erreurs, conversion en clés, rendu."""
-DIT = {"« wigle » n'existe pas": "“wigle” does not exist", "inattendue": "unexpected", "trop long": "too long", "calque introuvable : Zz": "layer not found: Zz", "effet introuvable": "effect not found"}
+DIT = {"« wigle » n'existe pas": ("“wigle” does not exist", "“wigle”不存在"), "inattendue": ("unexpected", "意外"), "trop long": ("too long", "过长"), "calque introuvable : Zz": ("layer not found: Zz", "找不到图层：Zz"), "effet introuvable": ("effect not found", "找不到效果")}
 GARDE = "Force"
 import os, sys, time, math; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *

@@ -1,5 +1,5 @@
 """Animer l'ordre des calques : la propriété Index, lue dans des images rendues"""
-DIT = {"profondeur Z": "Z depth"}
+DIT = {"profondeur Z": ("Z depth", "Z 轴深度")}
 import sys, os, time, subprocess; sys.path.insert(0, os.environ["AK_TESTS"])
 exec(open(os.environ["AK_TESTS"] + "/t_precomp_lot.py").read().split("def place()")[0])
 from bl_ext.user_default.nemo_kit import dossiers_lus

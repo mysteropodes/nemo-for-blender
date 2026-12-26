@@ -182,7 +182,7 @@ def _():
 
 @essai("reste")
 def _():
-    o = texte("Lettres"); sc.frame_set(1); text_prets.animate(C, o, "DROP"); i = boite(o, mesure=2, par=3, mx=2, my=2); y = compte_places(o, i); sc.frame_set(6); C.view_layer.update(); z = compte_places(o, i); ok("la boite suit sa lettre", len(z) >= 2 and len({q[1] for q in z}) >= 2, z)
+    o = texte("Let" + "tres"); sc.frame_set(1); text_prets.animate(C, o, "DROP"); i = boite(o, mesure=2, par=3, mx=2, my=2); y = compte_places(o, i); sc.frame_set(6); C.view_layer.update(); z = compte_places(o, i); ok("la boite suit sa lettre", len(z) >= 2 and len({q[1] for q in z}) >= 2, z)
     o = texte("Lettres"); text_prets.animate(C, o, "POP"); i = boite(o, mesure=1); sc.frame_set(6); C.view_layer.update(); w = jaune(image(6)).any(0).sum(); v = jaune(image(50)).any(0).sum(); ok("les lettres visibles : la boite grandit avec elles", 20 < w < v - 20, (int(w), int(v)))
     o = texte("Styles"); lettres.dress(o, (0, 1), color=(1, .1, .1), size=160); boite(o, par=3); ok("styles : une boite par lettre", compte(o, 1) == 6 and not avertis(o), (compte(o, 1), avertis(o)))
     o = texte("Un T\nTu U", .5, "LEFT"); i = boite(o, par=1, mx=6, my=0); a = image(); L = [np.flatnonzero(r)[0] for r in jaune(a) if r.any()]; ok("deux lignes : le meme bord gauche", max(L) - min(L) <= 1, (min(L), max(L)))

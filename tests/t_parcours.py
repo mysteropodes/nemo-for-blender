@@ -41,8 +41,8 @@ for n, i in (("en bas", 29), ("au milieu", 15), ("en haut", 0)) if main else ():
 
 # les deux boutons d'Animation 2D : bords du bouton relevés sur les captures, en points. Le cadre contient le bouton sans atteindre le deuxième voisin
 at.strip = lambda a, n, k, r, x0=0, x1=None: (x0, x1)
-for k, fr, en in (("new", (194, 309), (194, 291)), ("onion", (-283, -144), (-256, -144))):
-    want, got = en if langue.EN else fr, at.cell_bar(k)
+for k, fr, en, zh in (("new", (194, 309), (194, 291), (195, 271)), ("onion", (-283, -144), (-256, -144), (-236, -149))):
+    want, got = {"fr": fr, "en": en, "zh": zh}[langue.LANGUE], at.cell_bar(k)
     ok(f"cadre « {k} » à la largeur du texte", got[0] <= want[0] + 4 and got[1] >= want[1] - 4 and got[1] - got[0] < want[1] - want[0] + 24, (got, want))
 at.home, at.timeline, at.need, at.strip = KEPT; s.ak_defile = 0
 
