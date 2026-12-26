@@ -1,5 +1,5 @@
 """Effets, expressions et recherche, à la souris et au clavier dans une vraie fenêtre. AK_OUT = dossier des captures."""
-DIT = {"AK Ombre": "AK Shadow", "Effet : Flou": "Effect: Blur", "Effet : Vignettage": "Effect: Vignette"}
+DIT = {"AK Ombre": "AK Shadow"}
 import os, sys, json
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
@@ -65,4 +65,4 @@ def sauve(): R["f"] = OUT + "/essai.blend"; bpy.ops.wm.save_as_mainfile(filepath
 def v_sauve(): ok("enregistrer, rouvrir : les effets restent", len(fx.stack(o())) == 3 and S().compositing_node_group is not None and any(m.name.startswith("AK ") for m in o().modifiers)); shot("ex_final")()
 rien = lambda: None
 lance([esc, esc, cree, rien, v_e, rien, v_fx, rien, v_fx2, rien, v_cle, rien, tire, rien, v_tire, rien, v_milieu, rien, v_coul, rien, champ, nom, rien, v_nom, rien, rien, v_cherche, rien, mene, rien, v_menu, rien, wig, v_wig, boucle, rien, v_alt, rien,
-       cherche("Nouvel objet nul"), rien, v_nul, cherche("Effet : Flou"), rien, v_flou, cherche("Effet : Vignettage"), rien, rien, v_vign, rien, rien, rien, v_vis, rien, rien, v_vis2, rien, v_dup, rien, sauve, rien, rien, v_sauve])
+       cherche("Nouvel objet nul"), rien, v_nul, cherche(f"Effet : {fx.FX['blur'][0]}"), rien, v_flou, cherche(f"Effet : {fx.FX['vignette'][0]}"), rien, rien, v_vign, rien, rien, rien, v_vis, rien, rien, v_vis2, rien, v_dup, rien, sauve, rien, rien, v_sauve])
