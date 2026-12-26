@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 580 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -72,6 +72,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `tempo_calcul.py` | Le tempo : où tombent les temps et les mesures, le tempo que l'on tape, et celui d'une musique |
 | `text_anim.py` | Ancien animateur de texte (jusqu'à la 0.4) : ce qu'il faut pour montrer les réglages des projets qui l'utilisent |
 | `text_field.py` | Un champ de code : texte, curseur, sélection, annulation, parenthèses fermées toutes seules, couleurs |
+| `text_recettes.py` | Les animations de texte composées : rebonds, grandes arrivées, passages et mouvements sans fin |
 | `ties.py` | Les paires de traits choisies à la main : ce qui est écrit sur les traits, et ce que le calcul en fait |
 | `tint.py` | La couleur suit le trait : entre deux dessins, le bord d'un aplat du pot de peinture reste accroché aux traits qui l'entourent, au lieu de passer tout droit d'un contour à l'autre |
 | `tirer.py` | Tirer à la souris dans une vue : le même déroulé pour les outils qui bougent des poignées (os, points d'un tracé) |

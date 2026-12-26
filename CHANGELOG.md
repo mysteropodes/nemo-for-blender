@@ -2,6 +2,9 @@
 
 ## [0.8.5] - in progress
 
+**New**
+- **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
+
 **Changed**
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
 

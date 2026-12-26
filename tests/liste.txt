@@ -112,6 +112,7 @@ p t_comps_film penchee,dedans,niveaux3,bascule
 p t_comps_film gestes3,ordre,fichier3,moteurs,feuille_svg
 l t_vieux
 l t_texte
+l t_texte_recettes
 l t_intervalle
 l t_dessins_lies
 l t_calque_couleur
