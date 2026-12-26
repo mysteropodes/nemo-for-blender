@@ -23,7 +23,7 @@
 "Pour en poser d'autres : ouvrir la compo qui doit les recevoir.": "To place more: open the comp that should receive them.",
 "Toutes les copies de cette compo dans un tableau : une ligne par copie, une colonne par réglage exposé": "All the copies of this comp in a table: one row per copy, one column per exposed setting",
 "Tableau des copies": "Table of copies",
-"Copies de": "Copies of",
+"Copies de « {0} »": "Copies of “{0}”",
 "Une ligne du tableau": "One row of the table",
 "Ligne du tableau": "Table row",
 "Choisir cette copie": "Select this copy",

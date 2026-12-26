@@ -2049,7 +2049,7 @@
 "Copier les marqueurs choisis, avec leur couleur": "复制选定的标记及其颜色",
 "Copier, couper ou coller des calques": "复制、剪切或粘贴图层",
 "Copies": "副本",
-"Copies de": "副本：",
+"Copies de « {0} »": "“{0}”的副本",
 "Copies en 3D": "3D 副本",
 "Copies et rangement": "副本与布局",
 "Copy, Cmd+C, calques, clés": "复制，Cmd+C，图层，关键帧",

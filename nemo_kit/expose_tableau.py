@@ -121,7 +121,7 @@ class AK_OT_expose_tableau(bpy.types.Operator):
         s = home(context)
         _vu.update(comp=s.name, page=0)
         n = sum(2 if e.genre == "VEC" else 1 for e in copies.colonnes(s))
-        return context.window_manager.invoke_props_dialog(self, width=max(520, min(1100, 210 + 150 * n)), title=f"{bpy.app.translations.pgettext_iface('Copies de')} « {s.name} »", confirm_text="Fermer")
+        return context.window_manager.invoke_props_dialog(self, width=max(520, min(1100, 210 + 150 * n)), title=bpy.app.translations.pgettext_iface("Copies de « {0} »").format(s.name), confirm_text="Fermer")
 
     def draw(self, context):
         dessine(self.layout, context)
