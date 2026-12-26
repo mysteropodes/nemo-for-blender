@@ -404,6 +404,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `depart.py` | Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule |
 | `dispo_colonnes.py` | Les colonnes de la timeline font partie d'une disposition : elle les note en se gardant, et les remet quand on y revient |
+| `dock_bord.py` | Tirer le bord entre deux zones de l'espace Motion |
 | `dock_dessin.py` | Ce qu'on voit pendant qu'on déplace un volet : la moitié ou le groupe visé en bleu translucide, le trait d'insertion, et une étiquette qui dit ce qui va se passer |
 | `dock_geste.py` | Réarranger les fenêtres à la souris |
 | `dock_menus.py` | Ranger les volets par les menus : le menu Fenêtre, les dispositions, tout ce qu'on peut faire d'un volet, et leurs lignes dans la recherche |

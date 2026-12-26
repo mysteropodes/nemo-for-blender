@@ -35,5 +35,7 @@
 "Rattacher : {0}": "Dock: {0}",
 "Enregistrer les changements de la disposition": "Save Changes to this Layout",
 "Disposition : {0}": "Layout: {0}",
-"Enregistrer la disposition sous…": "Save Layout As…"
+"Enregistrer la disposition sous…": "Save Layout As…",
+ "Tirer un bord": "Drag an edge",
+ "Élargir ou réduire une zone": "Make an area larger or smaller"
 }

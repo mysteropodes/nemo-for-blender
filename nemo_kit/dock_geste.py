@@ -1,7 +1,7 @@
 """Réarranger les fenêtres à la souris. On prend un volet par les points de son titre, un onglet, tout un groupe par le bas de sa bande d'onglets, la compo, la timeline ou Kease par le vide de leur en-tête ;
 ce qui va se passer se voit en bleu avant de lâcher (dock_dessin). Échap annule."""
 import bpy
-from . import dispo_gestes, dock_dessin, dock_menus, dock_onglets, docking, etapes, fenetres_os, floating, panes, peek, zones
+from . import dispo_gestes, dock_bord, dock_dessin, dock_menus, dock_onglets, docking, etapes, fenetres_os, floating, panes, peek, zones
 from .dispositions import base, find, groupe, label
 
 BORD = 14                                               # au bord de la fenêtre, en points d'interface
@@ -97,9 +97,13 @@ class AK_OT_pane_grip(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(docking._now) and context.area is not None and docking._chez_nous() and (dock_onglets.region_volets(context) is not None or dock_onglets.tete(context) is not None)
+        return bool(docking._now) and docking._chez_nous() and (context.area is None or dock_onglets.region_volets(context) is not None or dock_onglets.tete(context) is not None)
 
     def invoke(self, context, event):
+        if not self.vide and dock_onglets.tete(context) is None and dock_bord.tire(context, event):      # le bord d'une colonne passe avant l'onglet d'à côté ; un en-tête garde les points par où on le prend
+            return {"FINISHED"}
+        if context.area is None:
+            return {"PASS_THROUGH"}
         z = dock_onglets.prise(context, event.mouse_region_x, self.vide)
         self.quoi = ("zone", z) if z else dock_onglets.quoi(context, event.mouse_region_x, event.mouse_region_y)
         if self.quoi is None or etapes.occupe():
