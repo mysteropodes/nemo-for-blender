@@ -13,7 +13,9 @@ def compo():
     W().scene = bpy.data.scenes[R["c"]]
 def appuie():
     a = V(); R["v"] = (a.x, a.width, a.height, len(W().screen.areas)) if "v" not in R else R["v"]
+    R.setdefault("t", petites())
     with bpy.context.temp_override(window=W(), area=a, region=next(r for r in a.regions if r.type == "WINDOW")): bpy.ops.nemo_kit.vue_timeline()
+def petites(): return sum(a.ui_type == "TIMELINE" for a in W().screen.areas)        # la petite timeline de Blender, en bas de « Layout »
 def dessous(): return vue_timeline.dessous(W(), V())
 def ouverte(a):
     with bpy.context.temp_override(window=W(), area=a, region=next(r for r in a.regions if r.type == "WINDOW")): return tl_rows.is_open(bpy.context)
@@ -25,6 +27,7 @@ def ouverte_ok():
 def fermee_ok():
     x, w, h, n = R["v"]; a = V()
     ok("le clic suivant la referme", dessous() is None and len(W().screen.areas) == n, len(W().screen.areas))
+    ok("la petite timeline de Blender reste là", petites() == R["t"], (petites(), R["t"]))
     ok("la vue 3D retrouve sa place", a.x == x and a.width == w and abs(a.height - h) <= 4, (a.x, a.width, a.height, h))
 pas(esc, esc, decor, rien, espace, *att, compo, *att, appuie, *att, *att, ouverte_ok, shot("ouverte"),
     appuie, *att, *att, fermee_ok, shot("fermee"),
