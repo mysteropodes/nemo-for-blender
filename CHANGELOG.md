@@ -39,10 +39,10 @@
 - The **Create the Motion workspace** window says exactly what changes in Blender, and how to go back.
 - Fitting the comp to the view leaves nothing hidden under the toolbar or the bar at the bottom.
 - On Blender 5.2, changing the layout or moving a panel no longer stops halfway with an error.
-- With the OpenGL graphics backend, rendering a comp that uses blend modes could close Blender. The 3D views now wait until that render is finished.
 
 **Known limits**
 - A drawing with many strokes is slow to show and render once a mask or a matte cuts it: every stroke is cut again on each frame.
+- With the OpenGL graphics backend, Blender can close by itself while it renders an animation or the render queue in a comp that uses blend modes. The cause is in Blender, and 0.8.2 does it too. We have never seen it with Metal on a Mac, and Vulkan, the usual setting on Windows and Linux (*Preferences › System*), has not been tested for it. Save your project before a long render.
 - **Cut Out Subject** with SAM 2 has been tested with a stand-in, never with the real model. If you try it, tell us how it goes.
 
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux

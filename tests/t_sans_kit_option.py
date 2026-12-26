@@ -47,7 +47,7 @@ try:
             if fusion.LIVE: ok(cas + " cochée : le lecteur part avec le projet, et Blender demande avant de le lancer", a["False"]["avertit"] and not a["True"]["avertit"] and len(a["False"]["textes"]) == 1 and len(a["False"]["scripts"]) >= 1, a["False"])
             else: ok(cas + " cochée, avant Blender 5.3 : la vue ne sait pas fondre, le lecteur ne part pas", not any(a[k][q] for k in a for q in ("avertit", "textes", "scripts")), a["False"])
             ok(cas + " décochée : ni script, ni texte, ni avertissement", not any(b[k][q] for k in b for q in ("avertit", "textes", "scripts")), b["False"])
-            t = [os.path.getsize(f"{D}/{cas}_{q}.blend") // 1024 for q in ("oui", "non")]; ok(cas + " : le fichier est plus léger sans le lecteur", t[1] <= t[0], t)
+            t = [os.path.getsize(f"{D}/{cas}_{q}.blend") // 1024 for q in ("oui", "non")]; ok(cas + " : le fichier est plus léger sans le lecteur", t[1] <= t[0], t) if fusion.LIVE else ok(cas + ", avant Blender 5.3 : pas de lecteur, donc le même poids", abs(t[1] - t[0]) <= 2, t)
     # un fichier fait avec la case, rouvert dans le kit puis enregistré sans
     bpy.ops.wm.open_mainfile(filepath=f"{D}/modes_oui.blend"); P = bpy.context.preferences.addons["bl_ext.user_default.nemo_kit"].preferences; P.reader = False; bpy.ops.wm.save_as_mainfile(filepath=f"{D}/repris.blend"); r = nu("repris")
     ok("décochée après coup : l'enregistrement suivant n'a plus de lecteur", r and not r["False"]["avertit"] and not r["False"]["textes"] and not r["False"]["scripts"], r and r["False"])

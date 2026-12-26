@@ -20,7 +20,6 @@ def anim2():
 def file():
     C["png"] = D + "file.png"; [os.remove(f) for f in glob.glob(D + "file*")]; renders.add(S(), C["png"], kind=next(k[0] for k in renders.KINDS if "PNG" in k[0]))
     with vue(): bpy.ops.nemo_kit.queue(do="RUN")
-    ok("file de rendu : le verrou de l'interface ne reste pas dans le projet", attend() and not S().render.use_lock_interface)
 def file2():
     L = sorted(glob.glob(D + "file*") + glob.glob(D + "file*/*.png")); L = [f for f in L if f.endswith(".png")]; ok("file de rendu : des images", len(L) >= 5, L[:3]); d = min(np.abs(lit(f) - C["ref"]).max() for f in L) * 255 if L else 255; ok("file de rendu : l'image fondue", d <= 1.01, d); propre("file")
 def ferme():
