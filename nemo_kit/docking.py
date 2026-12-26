@@ -532,10 +532,6 @@ def _start():
 
 def register():
     _collect()
-    for c in _class.values():                           # Blender montre les onglets dans l'ordre où les volets sont inscrits : celui de la disposition, pas celui des fichiers du kit
-        bpy.utils.unregister_class(c)
-    for c in _class.values():
-        bpy.utils.register_class(c)
     _now.clear()
     _now.update(tidy({}))
     _where.clear()
@@ -547,8 +543,24 @@ def register():
     panes.elargit.append(_elargit)
     floating.boutons.append(button)
     floating.titres.insert(0, nomme)
-    if not bpy.app.background:
+    if bpy.app.background:
+        _range()
+    else:                                               # après un dessin : « Recharger les scripts » laisse à l'écran des boutons d'opérateurs déjà effacés, et désinscrire un volet les relit (Blender se fermait)
+        etapes.fais(_puis_range)
         _start()
+
+
+def _puis_range():
+    yield                                               # le temps d'un dessin
+    _range()
+
+
+def _range():
+    """Blender montre les onglets dans l'ordre où les volets sont inscrits : celui de la disposition, pas celui des fichiers du kit"""
+    for c in _class.values():
+        bpy.utils.unregister_class(c)
+    for c in _class.values():
+        bpy.utils.register_class(c)
 
 
 def unregister():
