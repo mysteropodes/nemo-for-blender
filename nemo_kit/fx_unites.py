@@ -14,6 +14,7 @@ OWN = {("ondes", "fin"): "x", ("trim", "decal"): "a", ("bend", "force"): "a", ("
        ("caustic", "force"): "q", ("relief", "force"): "q", ("bulge", "hauteur"): "d", ("rblur", "zoom"): "q", ("pucker", "quantite"): "d", ("vignette", "taille"): "q", ("tile", "l"): "q", ("tile", "h"): "q",
        ("tile", "sl"): "q", ("tile", "sh"): "q", ("transfo", "sx"): "q", ("vertical", "v_ecart"): "q", ("vertical", "v_colonne"): "q", ("transfo", "sy"): "q", ("transfo", "skew"): "a", ("repeat", "ech"): "q", ("effector", "ech"): "q", ("kaleido", "ech"): "q", ("texte", "t_ech"): "q",
        **{("cloneur", k): f for f, L in (("x", "pas_r hpos vx vy wy wlong"), ("a", "arc prot hrot vrot wrot"), ("q", "ech pech vech")) for k in L.split()},
+       ("camembert", "depart"): "a", ("camembert", "ecart"): "a", ("camembert", "rond"): "x", **{("angles", k): "x" for k in ("hg", "hd", "bd", "bg")},
        ("iris", "dedans"): "q", ("fractal", "con"): "q", ("fractal", "taille"): "q", ("rough", "taille"): "q", ("aqua", "bord"): "q", ("aqua", "nuage"): "q", ("aqua", "grain"): "q", ("rope", "rafales"): "q", ("rope", "reaction"): "q",
        ("haze", "vitesse"): "q", ("ondes", "vitesse"): "q", ("reseau", "vitesse"): "q", ("caustic", "vitesse"): "q", ("grains", "herite"): "d", ("grains", "etire"): "q", ("grains", "tempo"): "q", ("grains", "etaille"): "q", ("grains", "eelan"): "q",
        ("spectrum", "ligne"): "", ("mosaic", "h"): "", ("mosaic", "v"): "", ("bright", "lum"): "", ("bright", "con"): "", **{("bw", k): "d" for k in "rjvcbm"},

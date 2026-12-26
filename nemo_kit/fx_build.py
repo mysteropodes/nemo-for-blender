@@ -109,7 +109,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
 
 BODY = {"pin": pin, "tile": tile, "disp": None, "echo": echo, "boole": None, "mask": mask, "repeat": repeat, "turb": turb, "wave": wave, "twirl": twirl, "bulge": bulge}
 PARTED = {"particles", "grains", "spectrum", "scope", "reseau"}             # dessinent autre chose que le calque, de leurs deux couleurs
-BARE = {"forme", "rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
+BARE = {"forme", "camembert", "angles", "rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
 BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND)
 COPIES = ("repeat", "cloneur")
 MARKED = {"effector", "cloneur", *fx_plus.FOLD}                    # laissent une marque sur chaque copie : la matière doit savoir de quel effet
@@ -213,7 +213,7 @@ class Pile:
 
     def fitted(self, i, kind, body, name, far):
         """Le même effet, selon ce qu'est le calque (lettres, tracés, dossier) et ce que disent ses listes"""
-        from . import fx_forme, fx_more, fx_path, fx_rope
+        from . import fx_forme, fx_more, fx_parts, fx_path, fx_rope
         from . import fx_cloneur
         from .fx_time import holder
         from .comp import size_units
@@ -254,7 +254,7 @@ class Pile:
             body, name = fx_more.tube(sort), f"{name} ({sort})"
         elif kind == "mask" and plume_masque.used(o):
             body, name = (plume_masque.follow, name + " (bord doux)") if caches.DRAWN in o else (plume_masque.carry, name + " (plume)")
-        elif (kind in fx_path.BODY or kind in {"mask", *fx_dedans.BODY}) and letters:
+        elif (kind in fx_path.BODY or kind in fx_parts.BODY or kind in {"mask", *fx_dedans.BODY}) and letters:
             body, name = (lambda net, geo, I, f=body: f(net, geo, I, True)), name + " (lettres)"
         return body, name, far
 
@@ -348,14 +348,14 @@ class Pile:
 
 
 def build(o):
-    from . import comp_lu, fx_more, fx_path, fx_rope, fx_rough, mattes_image, text_range
+    from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
     own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières
-    BODY.update(fx_path.BODY, **fx_bend.BODY, **fx_dedans.BODY, forme=None, cloneur=None, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
+    BODY.update(fx_path.BODY, **fx_parts.BODY, **fx_bend.BODY, **fx_dedans.BODY, forme=None, cloneur=None, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))
     p.build()

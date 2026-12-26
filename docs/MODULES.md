@@ -1,6 +1,6 @@
 # Every file
 
-The 583 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 587 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -130,6 +130,7 @@ The comp, its layers, the effects, the render.
 | `comp_cadre.py` | Compo posée dans une autre : son cadre, qui la coupe à la taille de sa compo d'origine, ses durées et sa cadence |
 | `comp_copie.py` | Compo posée dans une autre : copier ses calques vers l'origine, ou de l'origine vers le reflet |
 | `comp_empreinte.py` | Compo posée dans une autre : l'empreinte d'un calque, qui dit s'il a changé d'un côté ou de l'autre |
+| `comp_joue.py` | Comment une compo posée se lit : une fois, en boucle, en aller-retour, à l'envers ou sur une seule image, à sa vitesse, d'une image à une autre |
 | `comp_layer.py` | Une compo posée dans une autre, comme un calque |
 | `comp_lien.py` | Compo posée dans une autre : ses marques, et ce qu'elles disent |
 | `comp_lu.py` | Quelle compo montre un dossier, et lesquelles s'emboîtent |
@@ -214,6 +215,7 @@ The comp, its layers, the effects, the render.
 | `fx_more.py` | Effecteur de copies, tube et corde, extrusion : trois outils de Blender habillés en effets d'After, en nœuds de géométrie |
 | `fx_noeuds.py` | Les nœuds d'une matière que tous les effets partagent : lire un réglage, retrouver l'image et la couleur d'origine, défaire |
 | `fx_papier.py` | Aquarelle : tout ce qui est dessous devient un lavis sur du papier |
+| `fx_parts.py` | Deux formes à régler : « Camembert » (part, anneau, jauge, morceaux) prend la place du dessin, à sa taille ; « Coins un par un » arrondit chaque angle à son rayon |
 | `fx_path.py` | Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même |
 | `fx_pieces.py` | Briser en morceaux et Particules |
 | `fx_pile.py` | La pile d'effets d'un calque : lire ses effets, leurs réglages, et ce qui leur va |
@@ -406,9 +408,11 @@ Timeline, panels, menus, gestures, shortcuts.
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |
 | `cloneur_ui.py` | Le panneau du Duplicateur animé : les modèles, les groupes repliables, et ce qu'il attend tant qu'il n'a pas de tracé |
+| `coins_angles.py` | Dans les Propriétés, un rayon par angle : l'effet « Coins un par un » (fx_parts.py), qui prend la suite de l'arrondi unique, et l'inverse |
 | `col_bords.py` | Titres des colonnes de la timeline, à la souris, comme dans After : tirer un bord change la largeur, le double-clic l'ajuste au plus long contenu, tirer un titre déplace la colonne |
 | `columns.py` | Les colonnes de la timeline, comme dans After : clic droit sur leurs titres pour les afficher ou les masquer, F4 pour alterner Options et Modes |
 | `commands.py` | Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume |
+| `comp_joue_ui.py` | La lecture d'une compo posée, dans les Propriétés : chaque réglage agit tout de suite |
 | `comp_ops.py` | Compo : la créer, la régler |
 | `comp_ui.py` | Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse |
 | `comps.py` | Régler plusieurs compos à la fois (taille, cadence, durée, fond), en faire une copie vraiment indépendante, la recadrer sur son contenu |

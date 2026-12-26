@@ -507,6 +507,7 @@ f flou_vue
 f props_3d_ecran
 l t_flou_zone
 l t_forme
+l t_parts
 f forme_ecran
 l t_degrade
 f degrade_ecran

@@ -48,7 +48,7 @@ def params(kind, o=None, i=0):
 
 
 AIM = ("Fond et contour", "Fond seul", "Contour seul")
-AIMED = PATHS - {"boole", "forme"} | {"lut", "turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough",
+AIMED = PATHS - {"boole", "forme", "camembert"} | {"lut", "turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough",
                              "warp", "bezier", "bend", "polar", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt"} | fx_table_plus.AIMED
 
 
@@ -157,7 +157,7 @@ def fits(o, kind):
     w = where(o)
     if kind in {"texte", "chemin", "vertical", "boite"} and o.type != "FONT":
         return False
-    if kind in {"rope", "forme"}:
+    if kind in {"rope", "forme", "camembert"}:
         return o.type == "CURVE" and w == "F"
     if kind in PATHS | {"tube", "extrude"} and o.type not in {"CURVE", "FONT"}:
         return False
