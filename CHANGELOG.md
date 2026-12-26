@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.5] - unreleased
+
+**New**
+- **Choose in the image**: hover over a layer, click it, tick what each copy of the comp can change. A number marks the layers that already have some.
+- **Table of copies**: every copy of a comp in one table, one row per copy, one column per exposed setting. Paste a list from a spreadsheet, or open a CSV file, and the copies are filled and placed.
+- **My templates**: keep a comp with its exposed settings and place it in any other project with one click, from the Templates tab.
+- **Exposed font**: a copy can have its own font, apart from its words.
+
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
 **New**

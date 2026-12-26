@@ -11,6 +11,7 @@ class AK_VarianteValeur(bpy.types.PropertyGroup):
     num: IntProperty()
     valeur: StringProperty()                            # un nombre, une couleur, un texte
     image: PointerProperty(type=bpy.types.Image)
+    police: PointerProperty(type=bpy.types.VectorFont)
 
 
 class AK_Variante(bpy.types.PropertyGroup):
@@ -23,7 +24,7 @@ def values(s, v):
     E, out = {e.num: e for e in expose.listed(s)}, {}
     for q in v.valeurs:
         e = E.get(q.num)
-        x = q.image if e and e.genre == "IMG" else json.loads(q.valeur or "null")
+        x = q.image if e and e.genre == "IMG" else q.police if e and e.genre == "POL" else json.loads(q.valeur or "null")
         if e and x is not None:
             out[e] = x
     return out
@@ -51,6 +52,8 @@ def _fill(v, k, E):
         q.num = e.num
         if e.genre == "IMG":
             q.image = x
+        elif e.genre == "POL":
+            q.police = x
         else:
             q.valeur = json.dumps(habit.plain(x), ensure_ascii=False)
 

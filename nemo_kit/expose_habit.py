@@ -9,7 +9,7 @@ from .comp_empreinte import _moving, _rna, sign
 from .comp_lien import links, scan
 from .comp_lu import HABIT, SEEN, comp_of
 from .courbes import _drop
-from .expose import IMG, TXT, key, listed, live, path, put, raw, same
+from .expose import IMG, NUS, POL, TXT, key, listed, live, path, put, raw, same
 from .reperes import T
 from .temps_contenu import _copy, _pack
 
@@ -62,6 +62,8 @@ def _ui(e, s, v):
         d |= {"items": [(str(i), t, "", 0, i) for i, t in expose.choices(s, e)], "default": v}
     elif e.genre == "IMG":
         d["id_type"] = "IMAGE"
+    elif e.genre == "POL":
+        d["id_type"] = "FONT"
     elif e.genre in ("CASE", "TXT"):
         d["default"] = v
     return d
@@ -203,16 +205,22 @@ def worn(m):
 APART = {"name", "body", "active_textbox", "texspace_location", "texspace_size", "use_fake_user", "use_extra_user", "tag"}      # les mots, et ce que Blender recalcule d'après eux
 
 
-def _style(d):
-    """L'allure d'un texte, sans ses mots"""
+def _own_text(L):
+    """Ce que ce reflet a de son texte à lui : ses mots, sa police, ou les deux. Une phrase vide : rien, il partage celui de l'original"""
+    return "".join(p for p in (TXT, POL) if any(q[1] == p for q in L))
+
+
+def _style(d, own=TXT):
+    """L'allure d'un texte, sans ce que le reflet a en propre"""
     boxes = [(b.x, b.y, b.width, b.height) for b in d.text_boxes]
     marks = [(f.material_index, f.kerning, f.use_bold, f.use_italic, f.use_underline, f.use_small_caps) for f in d.body_format]
-    return repr((_rna(d, APART), boxes, [m.name if m else "" for m in d.materials], marks if any(q[0] or q[1] or any(q[2:]) for q in marks) else 0))
+    return repr((_rna(d, APART | ({"font"} if POL in own else set())), *(() if TXT in own else (d.body,)), boxes, [m.name if m else "" for m in d.materials], marks if any(q[0] or q[1] or any(q[2:]) for q in marks) else 0))
 
 
 def _mark(m, h):
     """L'empreinte d'un reflet habillé. Son texte est à lui seul : il compte aussi"""
-    return sign(m, True) + (repr((m.data.body, _style(m.data))) if any(q[1] == TXT for q in h["e"]) else "")
+    own = _own_text(h["e"])
+    return sign(m, True) + (repr((m.data.body, _style(m.data, own), *((plain(m.data.font),) if POL in own else ()))) if own else "")
 
 
 def seen(o, here):
@@ -221,10 +229,12 @@ def seen(o, here):
     return o[SEEN][1] if h and SEEN in o and _mark(o, h) == h["s"] else sign(o, here)
 
 
-def _restyle(a, b):
-    """Donne au texte b l'allure du texte a"""
+def _restyle(a, b, own=TXT):
+    """Donne au texte b l'allure du texte a, sauf ce que celui-ci a en propre"""
+    if TXT not in own and a.body != b.body:
+        b.body = a.body
     for p in a.bl_rna.properties:
-        if not p.is_readonly and not p.is_runtime and p.identifier not in APART and p.type in {"BOOLEAN", "INT", "FLOAT", "STRING", "ENUM", "POINTER"}:
+        if not p.is_readonly and not p.is_runtime and p.identifier not in APART and not (POL in own and p.identifier == "font") and p.type in {"BOOLEAN", "INT", "FLOAT", "STRING", "ENUM", "POINTER"}:
             v = getattr(a, p.identifier)
             if not same(getattr(b, p.identifier), v):
                 setattr(b, p.identifier, v)
@@ -311,7 +321,7 @@ def _undrive(m, x, p, axes, to):
 def _wear(m, x, k, s, L):
     """Met ses réglages à un reflet nu → faut-il refaire l'heure et les durées ?"""
     deep, E = False, {e.num: e for e in s.ak_expose}
-    if any(q[1] == TXT for q in L) and m.data == x.data:
+    if _own_text(L) and m.data == x.data:
         m.data, deep = x.data.copy(), True
     for num, p, axes, v, way, _o in L:
         e = E[num]
@@ -327,7 +337,7 @@ def _wear(m, x, k, s, L):
         else:
             if p == TXT and source_text.KEY in m:
                 del m[source_text.KEY]
-            put(m, p, axes, v)
+            put(m, p, axes, held(k, e) if p == POL else v)
     if any(q[1] == TXT and q[4] == FOLLOW for q in L):
         source_text.apply(m)                            # un texte à clés, à son heure
     return deep
@@ -343,6 +353,10 @@ def _strip(m, x, h, to, now=False):
             deep |= _share(m, x)
             if m.data != x.data:
                 m.data.body = x.data.body if now or was is None else was
+        elif p == POL:
+            deep |= _share(m, x)
+            if m.data != x.data:
+                m.data.font = x.data.font if now else bpy.data.fonts.get(was or "") or x.data.font
         elif p == IMG:
             n, img = fx_noeuds.image_node(m), bpy.data.images.get(was or "") if not now else None
             img = img or fx_noeuds.image_node(x).image
@@ -373,12 +387,12 @@ def _wants(s, k, link, mods):
             was = None if moves else plain(raw(x, p, axes))
             if not mods.get(e.num):
                 q = [was, FOLLOW]
-            elif p not in (TXT, IMG) and (moves or keyed(k, e)):
+            elif p not in NUS and (moves or keyed(k, e)):
                 n = len(raw(x, p, axes)) if isinstance(raw(x, p, axes), list) else 1
                 q = [[list(expose.coef(x, p, int(axes[j]) if axes else j, e.unite)) for j in range(n)], DRIVEN]
             else:
                 v = held(k, e)
-                q = [plain(v) if p == IMG else plain(expose.from_view(e, x, p, axes, v)), FIXED] if v is not None else [was, FOLLOW]
+                q = [plain(v) if p in (IMG, POL) else plain(expose.from_view(e, x, p, axes, v)), FIXED] if v is not None else [was, FOLLOW]
                 if p == IMG and e.remplir:
                     q[0] = [q[0], 1]
             out.setdefault(m, []).append([e.num, p, axes, *q, was])
@@ -405,10 +419,11 @@ def before(k, link, nodes=()):
             if p == IMG and now.source not in {"FILE", "GENERATED"}:
                 continue
             if not same(plain(now), v[0] if p == IMG and isinstance(v, list) else v):
-                give(k, e, now if p in (TXT, IMG) else expose.to_view(e, x, p, axes, now))
+                give(k, e, now if p in NUS else expose.to_view(e, x, p, axes, now))
                 done = True
-        if any(q[1] == TXT for q in h["e"]) and m.data != x.data and not _moving(x.data) and _style(m.data) != json.loads(h["t"]):
-            _restyle(m.data, x.data)                    # le style, lui, est commun
+        own = _own_text(h["e"])
+        if own and m.data != x.data and not _moving(x.data) and _style(m.data, own) != json.loads(h["t"]):
+            _restyle(m.data, x.data, own)                   # le style, lui, est commun
             done = True
         _strip(m, x, h, to)
         if SEEN in m and sign(m, True) != m[SEEN][1]:   # autre chose a changé aussi, et va remonter : que l'original ne perde pas ce qu'il vient de recevoir
@@ -435,7 +450,8 @@ def dress(scene, k):
     to, W = {x: m for m, x in link.items()}, _wants(s, k, link, mods)
     for m, x in link.items():
         h, L = worn(m), W.get(m, [])
-        t = json.dumps(_style(x.data)) if any(q[1] == TXT for q in L) else ""
+        own = _own_text(L)
+        t = json.dumps(_style(x.data, own)) if own else ""
         if (h["e"], h["t"]) == (L, t) if h else not L:
             continue
         if h:
@@ -459,7 +475,7 @@ def due(s, k, link):
     W = _wants(s, k, link, mods)
     for m, x in link.items():
         h, L = worn(m), W.get(m, [])
-        if bool(h) != bool(L) or h and (h["e"] != L or _mark(m, h) != h["s"] or any(q[1] == TXT for q in L) and h["t"] != json.dumps(_style(x.data))):
+        if bool(h) != bool(L) or h and (h["e"] != L or _mark(m, h) != h["s"] or _own_text(L) and h["t"] != json.dumps(_style(x.data, _own_text(L)))):
             return True
     return False
 

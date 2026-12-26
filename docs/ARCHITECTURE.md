@@ -319,6 +319,10 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `expose_variantes.py` | Named variants: a language, a colour, a client. |
 | `expose_ops.py` | The commands and the right-click entry. |
 | `expose_ui.py` | The “Exposed settings” panel. |
+| `expose_police.py` | The font of a text, chosen for one instance. |
+| `expose_calque.py`, `expose_choisir.py` | What a layer can expose, and choosing it by clicking in the image. |
+| `liste_collee.py`, `expose_copies.py`, `expose_tableau.py` | A pasted list, the copies of a comp, and their table. |
+| `modeles.py`, `modeles_ui.py` | “My templates”: comps kept outside the project, placed in any other one. |
 | `precomp_choix.py` | “Pre-compose into a separate comp”: the window and its choices, the size and the time of the new comp. `convert` in `comp_layer.py` still does the conversion. |
 | `precomp_attributs.py` | “Leave attributes here”: moves everything set or animated on a layer to the control of the nested comp, and points children, mattes, links and expressions at it. The key `ak_cp_boite` on that control holds the frame of the drawing, read by the effects that stay outside. |
 | `vue_timeline.py` | The Nemo Kit timeline under a 3D view: a button in the view header opens it at the bottom of that view, the next click closes it and gives the room back. |

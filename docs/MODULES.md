@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 587 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -48,6 +48,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
 | `liens.py` | Dessins liés : un seul dessin, posé sur plusieurs images |
 | `lignes_texte.py` | Couper un texte en lignes |
+| `liste_collee.py` | Une liste collée depuis un tableur, un mail ou un fichier : ses lignes, ses colonnes, et ce que veut dire chaque case |
 | `machine.py` | Ce qui change d'un système à l'autre : touche Cmd ou Ctrl, dossiers, corbeille, ouverture d'un fichier, ffmpeg |
 | `maille.py` | Maillage léger d'une image : des sommets, un bord, des triangles |
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
@@ -155,6 +156,8 @@ The comp, its layers, the effects, the render.
 | `export_rive_scene.py` | Le montage d'une compo en un artboard Rive : la hiérarchie des calques et de leurs parents, les opacités, les découpes, l'ordre d'affichage |
 | `export_svg.py` | Export SVG : l'image courante en dessin vectoriel, pour Illustrator, Figma ou une page web |
 | `expose.py` | Réglages exposés : ce qu'une compo laisse régler de l'extérieur, exemplaire par exemplaire (docs/REGLAGES_EXPOSES.md) |
+| `expose_calque.py` | Ce qu'un calque peut laisser régler : son texte, sa police, ses couleurs, son image, sa place, et les réglages de ses effets |
+| `expose_copies.py` | Les copies d'une compo, vues comme les lignes d'un tableau : une colonne par réglage exposé |
 | `expose_habit.py` | Un exemplaire porte ses réglages exposés (expose.py) : ses valeurs vont dans les reflets de ses calques, et ne remontent jamais à l'original |
 | `expose_propose.py` | Ce que le kit propose d'exposer tout seul : les textes, les couleurs que plusieurs calques partagent, les images fixes |
 | `expose_variantes.py` | Les variantes d'une compo : des séries de réglages qui portent un nom (une langue, une couleur, un client), rangées dans l'original et posées d'un clic sur n'importe quel exemplaire |
@@ -261,6 +264,7 @@ The comp, its layers, the effects, the render.
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
+| `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
 | `multiparent.py` | Multi Parent : un calque suit plusieurs parents, chacun avec une influence de 0 à 100 % qui s'anime, et passe de l'un à l'autre sans sauter |
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |
@@ -425,7 +429,10 @@ Timeline, panels, menus, gestures, shortcuts.
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |
+| `expose_choisir.py` | Choisir dans l'image ce qu'une compo laisse régler : on survole, le calque s'entoure ; on clique, ses réglages se cochent |
 | `expose_ops.py` | Les commandes des réglages exposés : exposer, ranger, revenir à l'original, lui envoyer une valeur, remplacer une image, garder et poser une variante |
+| `expose_police.py` | La police d'un exemplaire, prise dans un fichier |
+| `expose_tableau.py` | Le tableau des copies : une ligne par copie de la compo, une colonne par réglage exposé, et tout se règle sur place |
 | `expose_ui.py` | Le volet « Réglages exposés » |
 | `expr_dessin.py` | Le dessin du champ d'expression dans la timeline, de ses propositions, de la ligne « Expression : … » et du graphe du résultat |
 | `expr_field.py` | Le champ d'expression d'After, dans la timeline : la ligne « Expression : Opacité » sous la propriété, et son code en face, dans la zone des barres |
@@ -485,6 +492,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `marqueurs_numeros.py` | Marqueurs numérotés, comme dans After : Maj + un chiffre en pose un à la tête de lecture, le chiffre seul y retourne |
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
+| `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
 | `modes_ui.py` | Choisir un mode de fusion, poser un cache |
 | `motion_path.py` | La trajectoire de la Position sur la compo, comme dans After : un point par image, un carré par clé, à attraper à la souris |
 | `mouse.py` | Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After |

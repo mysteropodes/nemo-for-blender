@@ -212,6 +212,28 @@ def later():
         bpy.app.timers.register(_tick, first_interval=.4)
 
 
+def pris(s, sp, region, wide=WIDE, off=None):
+    """Dessine une compo telle que sa caméra la voit, à l'image où elle est → l'image, sur la carte graphique ; None sans caméra"""
+    cam = comp_camera(s)
+    if cam is None:
+        return None
+    r, vl, show = s.render, s.view_layers[0], sp.overlay.show_overlays
+    w, h = r.resolution_x * r.pixel_aspect_x, r.resolution_y * r.pixel_aspect_y
+    z = wide / max(w, h)
+    size = max(8, round(w * z)), max(8, round(h * z))
+    dg = vl.depsgraph
+    cam = cam.evaluated_get(dg)
+    view, proj = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
+    if off is None or (off.width, off.height) != size:
+        off = gpu.types.GPUOffScreen(*size, format="RGBA8")
+    try:
+        sp.overlay.show_overlays = False
+        off.draw_view3d(s, vl, sp, region, view, proj, do_color_management=True, draw_background=False)
+    finally:
+        sp.overlay.show_overlays = show
+    return off
+
+
 def _take():
     """À la fin d'un dessin de la vue : la vignette de la compo préparée"""
     key, sp = _comp["ready"], bpy.context.space_data
@@ -219,25 +241,11 @@ def _take():
         return
     _comp["ready"] = ""
     s = bpy.data.scenes.get(key[2:])
-    cam = comp_camera(s) if s else None
-    if cam is None:
+    off = pris(s, sp, bpy.context.region, off=_comp["off"].get(key)) if s else None
+    if off is None:
         return
-    r, vl, show = s.render, s.view_layers[0], sp.overlay.show_overlays
-    w, h = r.resolution_x * r.pixel_aspect_x, r.resolution_y * r.pixel_aspect_y
-    z = WIDE / max(w, h)
-    size = max(8, round(w * z)), max(8, round(h * z))
-    dg = vl.depsgraph
-    cam = cam.evaluated_get(dg)
-    view, proj = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
-    off = _comp["off"].get(key)
-    if off is None or (off.width, off.height) != size:
-        off = _comp["off"][key] = gpu.types.GPUOffScreen(*size, format="RGBA8")
-    try:
-        sp.overlay.show_overlays = False
-        off.draw_view3d(s, vl, sp, bpy.context.region, view, proj, do_color_management=True, draw_background=False)
-    finally:
-        sp.overlay.show_overlays = show
-    keep(key, (off.texture_color, *size))
+    _comp["off"][key] = off
+    keep(key, (off.texture_color, off.width, off.height))
     _comp["stale"].discard(key)
     bpy.app.timers.register(_told, first_interval=.01)
 
