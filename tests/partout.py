@@ -220,6 +220,8 @@ def main():
                 print("         " + l[:300], flush=True)
             for l in [l for l in bad if "Traceback" not in l][:12]:
                 print("        ", l[:300], flush=True)
+            if not vert and re.search(r"has no attribute 'ak_|nemo_kit\.\w+\" error, could not be found", s):      # le kit n'est pas chargé : le début du journal dit pourquoi
+                print("         le kit manque, début du journal :", *[l[:200] for l in s.splitlines() if l.strip()][:25], sep="\n         : ", flush=True)
             for b in [] if vert else erreurs(s)[:10]:
                 print("         | " + b.replace("\n", "\n         | "), flush=True)
             if not vert and not bad:

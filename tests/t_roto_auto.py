@@ -11,9 +11,9 @@ centre = lambda i: (200 + 20 * i, 140)                  # plus bas que le milieu
 
 
 def doublure():
-    """Le Python livré avec Blender, et un faux modèle"""
+    """Le Python livré avec Blender, et un faux modèle. Sous Windows, son dossier contient aussi python3….dll : seul le .exe se lance"""
     import glob, json, shutil
-    L = [q for m in ("bin/python3*", "bin/python.exe", "python.exe") for q in sorted(glob.glob(os.path.join(sys.prefix, *m.split("/")))) if os.path.isfile(q) and "config" not in q] or [shutil.which("python3")]
+    L = [q for m in (("bin/python.exe", "python.exe") if os.name == "nt" else ("bin/python3*",)) for q in sorted(glob.glob(os.path.join(sys.prefix, *m.split("/")))) if os.path.isfile(q) and "config" not in q] or [shutil.which("python3")]
     m = os.path.join(os.environ["AK_OUT"], "sam2.1_hiera_tiny.pt"); open(m, "w").close()
     os.environ["PYTHONPATH"] = os.path.join(os.environ["R"], "tests", "faux_sam2"); os.environ["FAUX_SAM2"] = json.dumps({"w": 640, "h": 360, "r": 80, "centres": [(centre(i)[0], 360 - centre(i)[1]) for i in range(1, N + 1)]})
     print("A PART le vrai modèle SAM 2 | absent ici : une doublure tient sa place", flush=True); return L[0], m
@@ -77,6 +77,19 @@ def vise(v):
 
 
 vraie, R["modal"] = r.pose, []
+vrai_pas = r.AK_OT_roto_auto.pas
+
+
+def pas(self, context, event):
+    """Ce que l'outil aurait dit à l'utilisateur, pour que l'échec s'explique"""
+    try:
+        return vrai_pas(self, context, event)
+    except Exception as e:
+        R["dit"] = repr(e)
+        raise
+
+
+r.AK_OT_roto_auto.pas = pas
 
 
 def pose(*a):
@@ -90,7 +103,7 @@ dossiers = lambda: [d for d in os.listdir(r.rangement.dossier("detourages")) if 
 
 def fini():
     o = R["o"]
-    ok("le masque est le cache de la vidéo", len(o.ak_mattes) == 1 and o.ak_mattes[0].obj.parent == o)
+    ok("le masque est le cache de la vidéo", len(o.ak_mattes) == 1 and o.ak_mattes[0].obj.parent == o, (R.get("dit"), roto_moteur.choisi()))
     x = o.ak_mattes[0].obj
     p = os.path.dirname(bpy.path.abspath(r.image_node(x).image.filepath))
     ok("un masque par image", len(os.listdir(p)) == N, os.listdir(p))
