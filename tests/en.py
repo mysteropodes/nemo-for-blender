@@ -21,7 +21,7 @@ def trous(k):
     return re.compile("".join(trou(q) if re.fullmatch(r"\{\d\}", q) else re.escape(q) for q in re.split(r"(\{\d\})", k)))
 PAT = [(trous(k), re.sub(r"\{(\d)\}", r"\\g<h\1>", v)) for k, v in words.items() if re.search(r"\{\d\}", k) and 3 < len(k) < 40]
 class Tr(langue.Translate):
-    def visit_Assign(self, n): return n if getattr(n.targets[0], "id", "") in ("GARDE", "DIT") else self.generic_visit(n)
+    def visit_Assign(self, n): return n if getattr(n.targets[0], "id", "") in ("GARDE", "DIT") or getattr(n.targets[0], "attr", "") == "view_transform" else self.generic_visit(n)      # « Standard » : ici, un réglage de Blender
     def visit_Subscript(self, n):                        # les entrées de nœuds gardent leur nom français dans les fichiers
         if isinstance(n.value, ast.Call) and getattr(n.value.func, "attr", "") == "inputs" or getattr(n.value, "id", "") == "I":
             n.value = self.visit(n.value); return n

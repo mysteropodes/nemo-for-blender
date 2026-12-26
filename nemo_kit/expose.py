@@ -332,7 +332,7 @@ def why_not(o, p):
 def default_name(o, p, ci=None):
     from .comp_lien import title
     n = title(o)
-    return n if p in (TXT, IMG) else f"{n} : " + ("Couleur" if p == COL else fx_pile.label(o, p, ci))
+    return n if p in (TXT, IMG) else f"{n} : {'Couleur' if p == COL else fx_pile.label(o, p, ci)}"
 
 
 def add(s, targets, name=""):

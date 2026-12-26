@@ -20,7 +20,7 @@ def essai(nom):
     return d
 
 
-def texte(body="Bonjour", taille=.7, align="CENTER", color=(1, 1, 1)):
+def texte(body="Bon" + "jour", taille=.7, align="CENTER", color=(1, 1, 1)):
     compo(W, H, (0, 0, 0)); sc.frame_end = 60; sc.eevee.taa_render_samples = 4; sc.frame_set(1)
     A.add_layer(kind="TEXT", color=color); o = C.object
     o.data.body, o.data.size, o.data.align_x, o.data.align_y = body, taille, align, "CENTER"

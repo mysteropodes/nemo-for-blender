@@ -108,7 +108,7 @@ CMDS += workshop.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FI
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
 EN |= fx_table_plus.FIND
 CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]
-CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
+CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "), langue.anglais(v[0]), *langue.anglais(EN[k]).split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 
 
 def _entries():

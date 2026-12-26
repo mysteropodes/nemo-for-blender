@@ -33,7 +33,7 @@ def film(nom, kind, fin, codec, profil, son, pix, fond, **k):
 if "films" in PART:
     film("h264", "MP4", ".mp4", "h264", None, "aac", "yuv420p", True)
     v, _a, _f = film("h265", "H265", ".mp4", "hevc", None, "aac", "yuv420p", True); ok("h265 lisible par QuickTime", v.get("codec_tag_string") == "hvc1", v.get("codec_tag_string"))
-    for p, n, pix in (("422_PROXY", "Proxy", "422"), ("422_LT", "LT", "422"), ("422_STD", "Standard", "422"), ("422_HQ", "HQ", "422"), ("4444", "4444", "yuva444")): film("prores_" + p, "PRORES", ".mov", "prores", n, "pcm_s16le", pix, p != "4444", profile=p)
+    for p, n, pix in (("422_PROXY", "Proxy", "422"), ("422_LT", "LT", "422"), ("422_STD", "Stan" + "dard", "422"), ("422_HQ", "HQ", "422"), ("4444", "4444", "yuva444")): film("prores_" + p, "PRORES", ".mov", "prores", n, "pcm_s16le", pix, p != "4444", profile=p)
     film("webm", "WEBM", ".webm", "vp9", None, "opus", "1", False)
 ok("les reglages de la compo reviennent", renders._keep(sc) == garde and not renders._now, [(a, b) for a, b in zip(renders._keep(sc)["ffmpeg"], garde["ffmpeg"]) if a != b])
 def sons():

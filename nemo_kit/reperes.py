@@ -36,7 +36,7 @@ CHINOIS = {"Layout": "布局", "Collection": "集合"}      # un projet né dans
 def usine(mot, sorte):
     """Les noms possibles d'un bloc de la scène de départ : en chinois, Blender traduit « Layout » et « Collection » eux-mêmes"""
     tr = bpy.app.translations
-    return mot, tr.pgettext(mot, sorte), tr.pgettext(mot), CHINOIS[mot]
+    return mot, tr.pgettext(mot, sorte), tr.pgettext(mot), CHINOIS.get(mot, mot)
 
 
 def space3d():

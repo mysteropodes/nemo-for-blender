@@ -58,7 +58,7 @@ def v_vis2(): ok("et le rallume", O(R["a"])["ak_vis"] == 1); [x.select_set(x == 
 def v_dup():
     d = bpy.context.object; ok("Cmd+D garde les effets", d != o() and len(fx.stack(d)) == 3 and d["fx1_opacite"] == 100, d.name)
     d["fx1_opacite"] = 10.0; ok("la copie est independante", o()["fx1_opacite"] == 100)
-    m = next(m for m in d.modifiers if m.name.startswith("AK " + langue.fr(fx.FX["shadow"][0]))); ok("les reglages de la copie la pilotent", any(v.targets[0].id == d for c in d.animation_data.drivers for v in c.driver.variables))
+    m = next(m for m in d.modifiers if m.name.startswith("AK " + fx.FX["shadow"][0])); ok("les reglages de la copie la pilotent", any(v.targets[0].id == d for c in d.animation_data.drivers for v in c.driver.variables))
     touche("BACK_SPACE")
 def sauve(): R["f"] = OUT + "/essai.blend"; bpy.ops.wm.save_as_mainfile(filepath=R["f"], copy=True); bpy.ops.wm.open_mainfile(filepath=R["f"], load_ui=True)
 def v_sauve(): ok("enregistrer, rouvrir : les effets restent", len(fx.stack(o())) == 3 and S().compositing_node_group is not None and any(m.name.startswith("AK ") for m in o().modifiers)); shot("ex_final")()

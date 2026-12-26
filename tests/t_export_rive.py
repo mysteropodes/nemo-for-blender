@@ -77,7 +77,7 @@ if quoi == "dessin":
             for i, p in enumerate(s.points):
                 u = i / (m - 1); p.position = (-1.6 + 3.2 * u, .5 + .4 * math.sin(u * 9 + n), 0) if j == 0 else (n * .8 - .8 + math.cos(u * 6.28) * .4, -.7 + math.sin(u * 6.28) * .3, 0); p.radius = .02 + .08 * math.sin(u * 3.14) if j == 0 else .04; p.opacity = 1; p.vertex_color = (.9, .2, .1, 1) if j else (.05, .1, .3, 1)
             s.cyclic = j == 1
-    C.view_layer.update(); t, e = compare("dessin", [0, 8, 16, 30], gros=.004); ok("trois dessins : trois états", len(re.findall(r'name="(?:État|State) \d', t)) == 3)
+    C.view_layer.update(); t, e = compare("dessin", [0, 8, 16, 30], gros=.004); ok("trois dessins : trois états", len(re.findall(r'name="(?:État|State|状态) \d', t)) == 3)
 if quoi == "caches":
     im = np.zeros((60, 80, 4), np.uint8); im[..., 3] = 255; im[:, :, 0] = np.linspace(0, 255, 80)[None]; im[:, :, 1] = np.linspace(0, 255, 60)[:, None]; pixels.png(DR + "/mire.png", im)
     compo(480, 270, W); footage.add_image(C, DR + "/mire.png"); o = C.object; o.name = "Mire"; o.location = (-1.7, .7, 0); cle(o, "rotation_euler", (0, 0.0), (30, .6), i=2)

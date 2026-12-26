@@ -59,7 +59,7 @@ try:
     g = np.random.default_rng(3).random((900, 1400, 4), np.float32); g[..., 3] = 1; i = bpy.data.images.new("bruit", 1400, 900); i.pixels.foreach_set(g.ravel()); t = time.time(); vecto.document(i, "bruit"); t = time.time() - t; ok("une image difficile ne bloque pas", t < 40, round(t, 1))
     i = bpy.data.images.new("rien", 64, 64, alpha=True); i.pixels.foreach_set(np.zeros(64 * 64 * 4, np.float32))
     try: vecto.document(i, "rien"); ok("image vide : dite", False)
-    except ValueError as x: ok("image vide : dite", "transparente" in str(x) or "transparent" in str(x), str(x))
+    except ValueError as x: ok("image vide : dite", str(x) == "Cette image est entièrement transparente", str(x))
     bpy.ops.object.select_all(action="DESELECT"); C.view_layer.objects.active = None; ok("sans image : dit quoi choisir", A.vectorize("EXEC_DEFAULT", True) == {"CANCELLED"})
 except Exception:
     traceback.print_exc(); ok("ESSAI", False)
