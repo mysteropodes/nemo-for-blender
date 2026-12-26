@@ -25,6 +25,10 @@ How Nemo Kit uses them:
 
 Versions before 0.7.0 relied on **AE Timeline**, by HYP6 ([official page](https://hyp6.booth.pm/items/9436130)). Since 0.7.0 Nemo Kit draws its own timeline and no longer uses it. `nemo_kit/tl_reprise.py` only carries over the projects made with it.
 
+## Ideas, no code taken
+
+The composed text animations (`nemo_kit/text_recettes.py`) are written from scratch for the letter animators of Nemo Kit. Before choosing them, we looked at the movements that free projects offer: **Moving Letters** by Tobias Ahlin (MIT), **Magic UI** (MIT), **Remotion Templates** by reactvideoeditor (MIT) and **Easy Text Effects for Unity** by Qiaozhi Lei (MIT). None of their code or files is included.
+
 ## Provided by the system
 
 - **Blender**, by the Blender Foundation and its contributors, GPL-3.0-or-later. <https://www.blender.org/>. Motion tracking uses its libmv library.

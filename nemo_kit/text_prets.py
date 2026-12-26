@@ -1,6 +1,6 @@
 """Les animations de texte prêtes à l'emploi"""
 import json
-from . import fx, fx_pile
+from . import fx, fx_pile, text_recettes
 from .reperes import T
 from .text_lu import KIND, PROPS, SPEC
 
@@ -13,6 +13,9 @@ PRESETS = {
     "TURN": ("Pivote", SOFT, {"t_y": 60, "t_rot": 35, "t_opacite": 0}, 45, 0), "SLIDE": ("Glisse", SOFT, {"t_x": -140, "t_opacite": 0}, 50, 0), "DROP": ("Tombe", SOFT, {"t_y": -160, "t_opacite": 0}, 40, 0),
     "TRACK": ("Se resserre", SOFT, {"t_approche": 60, "t_opacite": 0}, 100, 0), "TYPE": ("Machine à écrire", 0, {"t_opacite": 0}, 0, 0), "MIX": ("En désordre", SOFT, {"t_opacite": 0, "t_y": 40}, 35, 1),
     "WAVE": ("Vague", 3, {"t_y": -50}, 45, 0), "LIGHT": ("Couleur qui passe", 3, {"t_couleur": (1, .35, .05, 1)}, 45, 0), "SHAKE": ("Tremble", 0, {"t_x": 8, "t_y": 14, "t_rot": 6}, 0, 0)}
+RECIPES = text_recettes.RECIPES
+GROUPS = [("Classiques", list(PRESETS)), *[(g, [k for k, r in RECIPES.items() if r[1] == g]) for g in text_recettes.GROUPS]]
+PRESETS |= {k: r[:1] for k, r in RECIPES.items()}
 
 
 def set_use(o, i, keys):
@@ -42,8 +45,49 @@ def units_of(o, by):
     return max(1, len(s) if by == 0 else len(s.split()) if by == 1 else len(s.splitlines()))
 
 
+def natural(o, by):
+    """Le temps, en secondes, qu'il faut à une animation pour parcourir ce texte"""
+    n = units_of(o, by)
+    return min(1.8, .7 + .035 * n) if n > 1 else .6
+
+
+def compose(context, o, style, by, out):
+    """Pose une recette : tous ses animateurs, ou aucun s'il ne reste pas assez de places"""
+    scene, t = context.scene, T()
+    L, f = text_recettes.tracks(style, out), scene.frame_current
+    if len(fx_pile.stack(o)) + len(L) > fx.SLOTS:
+        return None
+    d, first, shown = text_recettes.seconds(style, natural(o, by)) * scene.render.fps / (scene.render.fps_base or 1), None, set()
+    for p in L:
+        i = fx.add(context, o, p.get("effect", KIND))
+        first = first or i
+        if "effect" not in p:
+            for k, v in (("by", by), ("rand", p.get("rand", 0)), ("shape", p["shape"]), ("sel", p.get("sel", 0)), ("seed", p.get("seed", 1))):
+                o[f"fx{i}_{k}"] = v
+            set_use(o, i, p["props"])
+            fixed = {"t_debut": p.get("start", 0), "t_fin": p.get("end", 100), "t_haut": p["smooth"][0], "t_bas": p["smooth"][1], "t_vitesse": p.get("speed", 2), "t_correl": p.get("link", 50)}
+            for k, v in {**fixed, **p["props"]}.items():
+                fx.set_param(o, i, SPEC[k], v)
+        for k, pts in p["keys"].items():
+            pose_keys(o, i, k, [(f + round(u * d), v) for u, v in pts], p.get("soft") and not out)
+            for fc in t.curves_for(o, fx_pile.path(i, k)):
+                if p.get("step"):
+                    for q in fc.keyframe_points:
+                        q.interpolation = "CONSTANT"
+                if p.get("loop"):
+                    fc.modifiers.new("CYCLES")
+        shown |= {fx_pile.path(i, k) for k in p["keys"] or ["t_quantite"]}
+    fx.save(o, fx_pile.stack(o))
+    t.show(o, shown | set(t.shown(o)))
+    t.redraw()
+    scene.frame_set(f)
+    return first
+
+
 def animate(context, o, style, by=0, out=False):
     """Pose un animateur avec ses clés de Décalage (ou de Début), à partir de la tête de lecture"""
+    if style in RECIPES:
+        return compose(context, o, style, by, out)
     scene, t = context.scene, T()
     name, shape, props, part, rand = PRESETS[style]
     i = fx.add(context, o, KIND)
@@ -70,7 +114,7 @@ def animate(context, o, style, by=0, out=False):
         else:
             fx.set_param(o, i, SPEC["t_haut"], 60)
             fx.set_param(o, i, SPEC["t_bas"], 60)
-        d = round((min(1.8, .7 + .035 * n) if n > 1 else .6) * fps)
+        d = round(natural(o, by) * fps)
         pose_keys(o, i, "t_decalage", [(f, -part), (f + d, 100)], shape == SOFT and not out)
     fx.save(o, fx_pile.stack(o))
     if t:

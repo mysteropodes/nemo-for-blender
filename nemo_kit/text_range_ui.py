@@ -4,7 +4,7 @@ from bpy.props import EnumProperty, IntProperty
 from . import fx, fx_pile
 from .reperes import T, in_comp
 from .text_lu import KIND, PROPS, SPEC, get, shown, used
-from .text_prets import PRESETS, animate, set_use
+from .text_prets import GROUPS, PRESETS, animate, set_use
 from .text_range import SHAPES, animators
 from .text_suivi import BY
 
@@ -34,7 +34,7 @@ class AK_OT_animate_text(bpy.types.Operator):
         by, out = int(wm.ak_txt_by if self.by == "AUTO" else self.by), (wm.ak_txt_out if self.out == "AUTO" else self.out) == "OUT"
         for o in objs:
             if animate(context, o, self.style, by, out) is None:
-                self.report({"WARNING"}, f"{o.name} a déjà {fx.SLOTS} effets")
+                self.report({"WARNING"}, f"{o.name} : plus assez de place pour cette animation, un calque a {fx.SLOTS} effets au plus")
         show(context)
         return {"FINISHED"}
 
@@ -155,9 +155,10 @@ class AK_PT_text_presets(_Text):
         l, wm = self.layout, context.window_manager
         l.row(align=True).prop(wm, "ak_txt_out", expand=True)
         l.row(align=True).prop(wm, "ak_txt_by", expand=True)
+        l.prop(wm, "ak_txt_rayon", text="")
         g = l.grid_flow(columns=2, even_columns=True, align=True)
-        for k, v in PRESETS.items():
-            g.operator("nemo_kit.animate_text", text=v[0]).style = k
+        for k in GROUPS[int(wm.ak_txt_rayon)][1]:
+            g.operator("nemo_kit.animate_text", text=PRESETS[k][0]).style = k
 
 
 class AK_PT_animators(_Text):
@@ -215,10 +216,12 @@ classes = (AK_OT_animate_text, AK_OT_animator, *_menus(), *_both(AK_PT_text_pres
 
 
 def register():
+    bpy.types.WindowManager.ak_txt_rayon = EnumProperty(name="Famille", description="Les animations à montrer", items=[(str(n), v, "") for n, (v, _keys) in enumerate(GROUPS)])
     for c in classes:
         bpy.utils.register_class(c)
 
 
 def unregister():
+    del bpy.types.WindowManager.ak_txt_rayon
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
