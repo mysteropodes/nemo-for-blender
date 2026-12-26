@@ -15,13 +15,13 @@ GONE = 10 ** 6                                          # place d'une colonne qu
 
 def shown(w, u, hidden, at, name):
     """(colonnes que la liste a la place de montrer, plus serré ?). at : place de base du nom ; name : sa place, plus à gauche si le numéro ou l'étiquette sont masqués.
-    Liste étroite : les caches partent d'abord, puis les modes et les options, puis le parent, puis les temps"""
+    Liste étroite : les caches partent d'abord, puis les modes et les options, puis le parent, puis les temps. Le nom reste toujours : une timeline toute neuve n'a que 200 points"""
     on = lambda k: k not in hidden
     times, least = [k for k in TIMES if on(k)], u(name + NAME)
     while times and w - u(WIDE["IN"]) * len(times) < least:
         times.pop()
     end = w - u(WIDE["IN"]) * len(times)
-    parent = on("PARENT") and (not times or end - u(WIDE["PARENT"]) >= least)
+    parent = on("PARENT") and end - u(WIDE["PARENT"]) >= least
     room = lambda matte, mode, par: end - u((matte if on("MATTE") else 0) + (mode if on("MODE") else 0) + (FIXED["OPTIONS"] if on("OPTIONS") else 0) + (par if parent else 0) - name + at)
     matte = on("MATTE") and room(TIGHT["MATTE"], TIGHT["MODE"], TIGHT["PARENT"]) >= u(at + NAME + 1)
     tight = matte and room(WIDE["MATTE"], WIDE["MODE"], WIDE["PARENT"]) < u(at + NAME + 71)

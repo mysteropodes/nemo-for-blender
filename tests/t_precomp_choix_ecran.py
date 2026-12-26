@@ -23,6 +23,7 @@ def dans(n):
         x, y = V["souris"]; print("DIT fenêtre", V, flush=True); return presse(x - T.px(100), y + T.px(RANG[n]))
     return geste(f)
 RANG = {"nom": 147, "ici": 111, "dedans": 92, "duree": 55, "ouvrir": 30, "ici, grisé": 136}
+if bpy.app.version < (5, 3): RANG = {n: RANG["ici" if n == "ici, grisé" else n] - 156 for n in RANG}      # Blender 5.2 ouvre la même fenêtre avec le nom sous la souris, pas le bouton OK : elle s'allonge vers le bas
 def valide():
     with vue(): touche("RET")
 def faite():
