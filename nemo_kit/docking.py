@@ -313,7 +313,7 @@ def _vues(F):
 def redessine():
     """Tout, y compris la barre du haut, où se lit le nom de la disposition"""
     for w in bpy.context.window_manager.windows:
-        for a in (*w.screen.areas, *w.global_areas):
+        for a in (*w.screen.areas, *getattr(w, "global_areas", ())):      # Blender 5.2 ne les donne pas
             a.tag_redraw()
 
 

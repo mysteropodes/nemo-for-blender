@@ -30,6 +30,7 @@
 - Your previous appearance comes back by itself when you disable or uninstall Nemo Kit. What you changed yourself since then stays.
 - The **Create the Motion workspace** window says exactly what changes in Blender, and how to go back.
 - Fitting the comp to the view leaves nothing hidden under the toolbar or the bar at the bottom.
+- On Blender 5.2, changing the layout or moving a panel no longer stops halfway with an error.
 - Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
 
 **Known limits**

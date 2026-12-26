@@ -81,6 +81,8 @@ def _sourde(screen):
         return None
     q = ctypes.c_size_t.from_address(screen.as_pointer() + peek.fields("bScreen")["active_region"])
     known = {r.as_pointer() for a in screen.areas for r in a.regions}
+    if not hasattr(bpy.types.Window, "global_areas") and "global_areas" not in bpy.types.Window.bl_rna.properties:
+        return q                                        # Blender 5.2 ne dit pas quelles régions a la barre du haut : la place du champ, elle, est sûre
     for w in bpy.context.window_manager.windows:
         if w.screen == screen:
             known |= {r.as_pointer() for a in w.global_areas for r in a.regions}

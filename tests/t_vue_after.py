@@ -34,7 +34,7 @@ def v_roue(n, k): return lambda: (lambda q: ok(n, abs(pct() / M["z"] / k - 1) < 
 def v_pct(n, v): return lambda: ok(n, abs(pct() - v) < .6, round(pct(), 1))
 def tourne(): canvas.set_angle(r3(), math.radians(35)); canvas.show(A("VIEW_3D"))
 Q = [esc, rien, op(debut), rien, roue("WHEELUPMOUSE", 2), *at, v_roue("molette : zoom avant, le point sous la souris ne bouge pas", 1.44), roue("WHEELDOWNMOUSE", 2), *at, v_roue("molette : zoom arrière, pareil", 1 / 1.44), roue("WHEELUPMOUSE", 1, alt=True), *at, v_roue("Alt+molette : zoom, et pas une autre image", 1.2), lambda: ok("Alt+molette : la tête de lecture n'a pas bougé", S().frame_current == 1 or S().frame_current == S().frame_start, S().frame_current),
-     op(tourne), rien, roue("WHEELUPMOUSE", 2), *at, v_roue("molette, vue tournée", 1.44), op(lambda: canvas.straight(bpy.context)), op(lambda: bpy.ops.nemo_kit.viewer(do="zoom", value="40")), rien]
+     *([op(tourne), rien, roue("WHEELUPMOUSE", 2), *at, v_roue("molette, vue tournée", 1.44)] if canvas.READY else [lambda: print("A PART vue tournée | ce Blender ne sait pas tourner la vue d'une caméra", flush=True)]), op(lambda: canvas.straight(bpy.context)), op(lambda: bpy.ops.nemo_kit.viewer(do="zoom", value="40")), rien]
 for n, k, v in ((". : cran suivant", "PERIOD", 50), (". : 100 %", "PERIOD", 100), (", : cran d'avant", "COMMA", 50), (", : 33 %", "COMMA", 33.3), ("/ : 100 %", "SLASH", 100)): Q += [K(k), *at, v_pct(n, v)]
 def visible():
     """Ce qu'aucune barre ne couvre dans la vue : (x0, y0, x1, y1)"""
