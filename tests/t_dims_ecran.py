@@ -40,7 +40,7 @@ def choisit(): x = W(); ev(R["x"], R["y"]); touche_ici("RET")
 def premier():
     q = ligne("Rectangle", "location"); x, y = q[0] + T.px(tl_places.PROP + 14), q[1]
     ev(x + 30, y - 4); ev(x + 34, y - 6)
-LETTRE = "RET" if langue.LANGUE == "zh" else "S"        # la lettre soulignée du menu ; en chinois il n'y en a pas, on valide la ligne sous la souris
+LETTRE = "ONE" if langue.LANGUE == "zh" else "S"        # la lettre soulignée du menu ; en chinois il n'y en a pas, mais 1 choisit la première ligne, où que le menu s'ouvre
 def valide(): simule(W(), type=LETTRE, value="PRESS"); simule(W(), type=LETTRE, value="RELEASE")
 def v_lignes(): ok("deux lignes, X et Y", lignes("location") == [0, 1], lignes("location")); shot("dims_lignes")()
 def x_off():
@@ -71,5 +71,5 @@ def run():
     f = L.pop(0)
     try: f()
     except Exception: print("ECHEC", getattr(f, "__name__", f)); traceback.print_exc()
-    return .35
+    return .35 * max(1, float(os.environ.get("LENT", 1)) / 3)
 bpy.app.timers.register(run, first_interval=2.2, persistent=True)
