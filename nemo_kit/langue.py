@@ -24,7 +24,7 @@ TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "AN
 # Gardés tels quels dans ces modules : le nom d'un nœud ou d'une matière rangé dans le projet ; un mot de Blender ou d'un format de fichier, pareil en français et en anglais mais pas en
 # chinois (« Position », « Index »)
 KEEP = {"ui": {"Matériau"}, "paint": {"Couleur", "Encre", "Matière"}, "espace": {"Encre en volume", "Matière", "Radius", "Resolution", "Subdivisions", "Volume guide"},
-        "liste_calque": {"Encre"}, "puppet": {"Angle", "Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Index", "Matière", "Position", "Rotation"}, "mattes_image": {"Distance", "Géométrie", "Position"},
+        "liste_calque": {"Encre"}, "puppet": {"Angle", "Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Droite", "Gauche", "Index", "Matière", "Position", "Rotation"}, "mattes_image": {"Distance", "Géométrie", "Position"},
         "fx_lut": {"Image", "Interpolation"}, "fx_table": {"Interpolation"}, "export_rive_formes": {"Image", "Rectangle", "Solo"}, "export_rive_scene": {"Image", "Rectangle", "Solo"}, "export_rive_rml": {"Double", "Ellipse", "Image", "Rectangle", "Solo"},
         "film_rendu": {"Image"}, "plume_masque": {"Contour progressif", "Matière", "Matière 2", "Rayon"}, "traces2d": {"Nemo Kit · remplissage", "Remplissage"},
         "ai_images": {"Exclusion", "Image", "Normal", "Saturation"}, "import_ai": {"Normal"}, "comp": {"Standard"}, "fusion_ecran": {"Standard"}, "parcours_lieux": {"Place"},

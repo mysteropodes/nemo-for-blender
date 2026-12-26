@@ -24,6 +24,7 @@
 - The Tracking panel no longer writes in the project while it draws. *By salahhim.*
 - A drawn layer cut by a matte or a mask no longer disappears.
 - The gradient wipe effect works on a folder.
+- English interface: the text alignment and Rive placement menus no longer show “Gauche” and “Droite”.
 - Tabs of the side columns: they now show in the order of your layout, a click opens the tab you point at, and any tab can go to the top. *Reported by rofoto.*
 - Dragging the edge of a side column now resizes it on both sides of the line, instead of grabbing the tab next to it or doing nothing. *Reported by slrgt.*
 - Opening a comp from the scene list outside the Motion workspace no longer hides that list, and **3D Scene** brings the 3D scene back. *Reported by slrgt.*
