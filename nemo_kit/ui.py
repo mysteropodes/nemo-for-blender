@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
+from . import align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -61,6 +61,7 @@ class AK_PT_selected(_P):
                 c.prop(b, "color", text="")
                 if in_comp(context.scene):
                     brosses_ui.options(lay, context)
+                    pinceau_fond.button(lay, context)
         t = T()
         c = lay.column(align=True)
 

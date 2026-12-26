@@ -7,7 +7,7 @@ import numpy as np
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
-from . import anim2d, brosse_texture, cells, pelure, planche, viewer
+from . import anim2d, brosse_texture, cells, pelure, pelure_calage, planche, viewer
 from .index import STEP
 from .reperes import in_comp
 
@@ -138,7 +138,8 @@ def _draw():
         for f, side, a in reversed(around(c.scene, o)):  # le plus proche par-dessus
             q = ready(o, f)
             if q:
-                one(q, view, view.view_matrix @ o.matrix_world, view.view_matrix @ Matrix.Translation(back) @ o.matrix_world, (r.width, r.height), (*(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in cells.ink(c.scene, side)), a))
+                at = pelure_calage.matrix(c.scene, o, side)
+                one(q, view, view.view_matrix @ at, view.view_matrix @ Matrix.Translation(back) @ at, (r.width, r.height), (*(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in cells.ink(c.scene, side)), a))
 
 
 def one(q, view, at, behind, size, color):

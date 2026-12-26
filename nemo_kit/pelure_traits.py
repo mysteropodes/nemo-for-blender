@@ -5,7 +5,7 @@ import gpu
 import numpy as np
 from bpy.props import BoolProperty
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, brosse_texture, cells, pelure, pelure_pleine, planche
+from . import anim2d, brosse_texture, cells, pelure, pelure_calage, pelure_pleine, planche
 from .reperes import T, in_comp
 
 _handle, _kept, _shader = None, {}, None               # _kept : {(dessins du calque, image clé): lignes prêtes à dessiner}
@@ -67,11 +67,11 @@ def _draw():
     with gpu.matrix.push_pop_projection(), gpu.matrix.push_pop():
         gpu.matrix.load_projection_matrix(view.window_matrix)
         for o in L:
-            gpu.matrix.load_matrix(view.view_matrix @ o.matrix_world)
             for f, side, alpha in reversed(strengths(s, o)):      # le plus proche par-dessus
                 b = batch(o, f)
                 if b is None:
                     continue
+                gpu.matrix.load_matrix(view.view_matrix @ pelure_calage.matrix(s, o, side))
                 _shader.bind()
                 _shader.uniform_float("viewportSize", (r.width, r.height))
                 _shader.uniform_float("lineWidth", T().px(1.6))
