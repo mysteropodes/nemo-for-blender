@@ -31,7 +31,9 @@ def on(context):
 
 
 def head_timeline(self, context):
-    if getattr(context.space_data, "mode", "") == "TIMELINE":
+    if getattr(context.space_data, "mode", "") == "TIMELINE" or reperes.a_blender(context.space_data):
+        if getattr(context.space_data, "mode", "") != "TIMELINE":      # en premier : dans une zone étroite, la fin de l'en-tête ne se voit pas
+            self.layout.operator("nemo_kit.dopesheet", text="Timeline de Nemo Kit", icon="LOOP_BACK")
         return _old["DOPESHEET_HT_header"](self, context)
     s, l = context.scene, self.layout
     if s.ak_2d:
@@ -69,6 +71,7 @@ def head_timeline(self, context):
     r = l.row(align=True)
     r.operator("nemo_kit.find", text="", icon="VIEWZOOM")
     r.operator("nemo_kit.help_keys", text="", icon="QUESTION")
+    r.operator("nemo_kit.dopesheet", text="", icon="ACTION")
 
 
 def head_comp(self, context):

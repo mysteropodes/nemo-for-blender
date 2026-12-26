@@ -7,7 +7,7 @@ import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
 from . import anim2d, cases, cells, ease_curve as C, flow, inbetween, kease_appel, tl_appui, tl_rows, tween, tween_lu
 from .gfx import fit, text, width
-from .reperes import T, in_comp
+from .reperes import T, a_blender, in_comp
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL, PANEL3, TEXT, rgb
 
 CV = "\x00CV"                                          # la ligne de la timeline
@@ -748,7 +748,7 @@ def _shown(self, context):
     forget()
     for w in context.window_manager.windows if t else ():
         for a in w.screen.areas:
-            if a.type == "DOPESHEET_EDITOR":
+            if a.type == "DOPESHEET_EDITOR" and not a_blender(a.spaces.active):
                 r = next(r for r in a.regions if r.type == "WINDOW")
                 with context.temp_override(window=w, area=a, region=r):
                     rows, subs, _y, rh = t.rows(bpy.context, r)

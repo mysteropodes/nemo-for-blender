@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import caches, dossier, folders, folders_ops, machine, marques, nommer, precomp, tl_data, tl_keys, traj
+from . import caches, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -452,6 +452,24 @@ def native_graph(self, context):
     return {"FINISHED"}
 
 
+class AK_OT_dopesheet(bpy.types.Operator):
+    "Passer de la timeline de Nemo Kit à la Dope Sheet de Blender, dans cette zone seulement. Le projet s'en souvient"
+    bl_idname, bl_label = "nemo_kit.dopesheet", "Dope Sheet de Blender, ici"
+
+    @classmethod
+    def poll(cls, context):
+        return context.space_data is not None and context.space_data.type == "DOPESHEET_EDITOR"
+
+    def execute(self, context):
+        from . import keybar, skin
+        d = context.space_data.dopesheet
+        setattr(d, reperes.LAISSEE, not getattr(d, reperes.LAISSEE))
+        skin.native_rows()
+        keybar.footer()
+        context.area.tag_redraw()
+        return {"FINISHED"}
+
+
 class AK_OT_graph_switch(_Keyed, bpy.types.Operator):
     "Passer des barres aux courbes, et revenir"
     bl_idname, bl_label = "nemo_kit.graph_switch", "Éditeur de graphes"
@@ -501,7 +519,7 @@ class AK_OT_help_keys(_Keyed, bpy.types.Operator):
 
 classes = (AK_OT_erase, AK_OT_layer_split, AK_OT_ease, AK_OT_keys_speed, AK_OT_keys_kind, AK_MT_keys_kind, AK_OT_keys_menu, AK_OT_keys_copy, AK_OT_keys_paste, AK_OT_keys_nudge, AK_OT_keys_align,
            AK_OT_keys_jump, AK_OT_tl_go, AK_OT_key_here, AK_OT_layer_edge, AK_OT_layer_order, AK_OT_cascade, AK_OT_layer_rename, AK_OT_layers_all, AK_OT_layer_label, AK_OT_label_color, AK_OT_reveal,
-           AK_OT_parent_list, AK_OT_parent_set, AK_OT_marker, AK_OT_marker_name, AK_OT_work_area, AK_OT_work_fit, AK_OT_graph_switch, AK_OT_divide, AK_OT_help_keys)
+           AK_OT_parent_list, AK_OT_parent_set, AK_OT_marker, AK_OT_marker_name, AK_OT_work_area, AK_OT_work_fit, AK_OT_dopesheet, AK_OT_graph_switch, AK_OT_divide, AK_OT_help_keys)
 
 
 def register():

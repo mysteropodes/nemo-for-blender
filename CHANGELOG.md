@@ -18,6 +18,7 @@
 - **One command search**: `Ctrl+Space` over a comp finds effects, layers, presets, tools and commands in one box, by their French or English name, their initials or a few letters. What you use most comes first, and each command shows its shortcut. *By salahhim.*
 - **3D camera tracker**, in the Tracking panel: one button finds the camera of the shot under the playhead. Then click in the picture to place a text, a solid, a null or your own layer in the scene, lying on the surface or facing the camera. *By salahhim.*
 - **Cut Out Subject**, in the Layer menu: click a person or an object, and the background goes away over the whole video. The result is an ordinary matte. On a Mac with macOS 14 or later, nothing to install and nothing sent anywhere. On Windows and Linux, it needs SAM 2, which you install yourself and point to in the preferences. *By salahhim.*
+- **Keep Blender's Dope Sheet next to the timeline**: a button in the header switches one area between the two, and the project remembers it. The Nemo Kit timeline also shows in any workspace: open a comp from the scene list, and set an area to Dope Sheet.
 
 **Fixed**
 - Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.

@@ -32,7 +32,7 @@ def px(n):
 
 def is_open(context):
     s, scene = getattr(context, "space_data", None), getattr(context, "scene", None)
-    return s is not None and scene is not None and s.type == "DOPESHEET_EDITOR" and s.mode != "TIMELINE" and scene.ak_timeline
+    return s is not None and scene is not None and s.type == "DOPESHEET_EDITOR" and s.mode != "TIMELINE" and scene.ak_timeline and not reperes.a_blender(s)
 
 
 def redraw():

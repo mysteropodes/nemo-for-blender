@@ -4,7 +4,7 @@ import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
 from . import comp_layer as cl, comp_lu, filmed, floating, folders, folders_ops, peek, projet_lu as P, projet_range, projet_zones as Z, reperes
-from .reperes import T, in_comp
+from .reperes import T, a_blender, in_comp
 from .shortcuts import prefs
 
 chosen = []                                             # clés choisies ; la dernière est celle que montre le haut du panneau
@@ -79,7 +79,7 @@ def aim(context, event, s):
         return None
     w, a, r, x, y = ici
     loops = lambda host: s is not None and comp_lu.loops(host, s)
-    if a.type == "DOPESHEET_EDITOR" and r.type in {"WINDOW", "CHANNELS"} and scene.ak_timeline and not scene.ak_2d:
+    if a.type == "DOPESHEET_EDITOR" and r.type in {"WINDOW", "CHANNELS"} and scene.ak_timeline and not scene.ak_2d and not a_blender(a.spaces.active):
         with context.temp_override(window=w, screen=w.screen, area=a, region=r):
             q = folders_ops.target(bpy.context, y, [])
             if q is None and folders_ops.blocks(bpy.context):
