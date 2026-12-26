@@ -16,9 +16,9 @@ DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.com
 
 
 class AK_OT_key(bpy.types.Operator):
-    "Commande After"
+    "Commande du kit"
     bl_idname = "nemo_kit.key"
-    bl_label = "Commande After"
+    bl_label = "Commande du kit"
     bl_options = {"UNDO"}                               # sinon Cmd+Z ignorerait ce qui part de la compo
     op: StringProperty()
     args: StringProperty(default="{}")

@@ -326,7 +326,7 @@ def _set_whole(k, on):
 
 def register():
     bpy.types.Object.ak_entier = bpy.props.BoolProperty(name="D'un bloc", get=lambda o: bool(o.get(BLOC)), set=_set_whole,
-                                                        description="Compose d'abord tout le contenu, puis applique l'opacité, le flou et le mode à l'image entière, comme une précomposition d'After. Sinon, chaque calque les reçoit à part")
+                                                        description="Compose d'abord tout le contenu, puis applique l'opacité, le flou et le mode à l'image entière. Sinon, chaque calque les reçoit à part")
     bpy.types.Scene.ak_dans = StringProperty(name="Dossier ouvert seul")
     if not bpy.app.background:
         bpy.app.handlers.depsgraph_update_post.append(_clicked)

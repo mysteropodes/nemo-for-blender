@@ -132,7 +132,7 @@ _ENUM = _entries()
 
 
 class AK_OT_find(bpy.types.Operator):
-    "Taper le nom d'une commande ou d'un effet d'After, en français ou en anglais (Ctrl+Espace)"
+    "Taper le nom d'une commande ou d'un effet, en français ou en anglais (Ctrl+Espace)"
     bl_idname = "nemo_kit.find"
     bl_label = "Rechercher une commande"
     bl_property = "what"

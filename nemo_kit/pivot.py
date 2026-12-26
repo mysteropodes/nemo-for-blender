@@ -118,7 +118,7 @@ def register():
         bpy.utils.register_class(c)
     for n, i in (("ak_ax", 0), ("ak_ay", 1), ("ak_az", 2)):
         g, s = anchor.field(i)
-        setattr(bpy.types.Object, n, FloatProperty(name="Ancrage " + "XYZ"[i], description="Compté depuis le coin haut gauche du calque, en pixels. Comme dans After, le changer ici déplace le calque ; la grille, elle, le laisse en place", get=g, set=s, precision=1, step=100, options={"SKIP_SAVE"}))
+        setattr(bpy.types.Object, n, FloatProperty(name="Ancrage " + "XYZ"[i], description="Compté depuis le coin haut gauche du calque, en pixels. Le changer ici déplace le calque ; la grille, elle, le laisse en place", get=g, set=s, precision=1, step=100, options={"SKIP_SAVE"}))
 
 
 def unregister():

@@ -51,7 +51,7 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 **When you click *Create the Motion workspace***, a window says what will change, and you can untick each part:
 
 - **Nemo Kit look**: the theme colors, the interface font and the width of the borders, in all of Blender. Nothing else.
-- **After Effects shortcuts**: in the comp and the timeline.
+- **Motion design shortcuts**: in the comp and the timeline.
 - **Always start this way**, off by default: replaces your Blender startup file.
 
 **While a comp is open**: three auto-keying preferences change, so that only animated properties get a keyframe. Yours come back when you leave the comp.

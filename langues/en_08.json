@@ -34,7 +34,7 @@
 "Afficher un volet": "Show a panel",
 "Depuis la timeline : agir dans la compo": "From the timeline: act in the comp",
 "Agir dans la compo": "Act in the comp",
-"Raccourcis After Effects": "After Effects shortcuts",
-"V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… comme dans After, dans la compo et la timeline seulement. Sans l'option, le clavier reste celui de Blender": "V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… as in After, in the comp and the timeline only. Without this option, the keyboard stays Blender's",
-"Les touches d'After dans la compo et la timeline. Se change ensuite dans les préférences du kit": "After's keys in the comp and the timeline. Can be changed later in the kit's preferences"
+"Raccourcis motion design": "Motion design shortcuts",
+"V, G, Q, C, P, S, R, T, U, J, K, Cmd+D… : les touches habituelles du motion design, dans la compo et la timeline seulement. Sans l'option, le clavier reste celui de Blender": "V, G, Q, C, P, S, R, T, U, J, K, Cmd+D…: the usual motion design keys, in the comp and the timeline only. Without this option, the keyboard stays Blender's",
+"Les touches habituelles du motion design, dans la compo et la timeline. Se change ensuite dans les préférences du kit": "The usual motion design keys, in the comp and the timeline. Can be changed later in the kit's preferences"
 }

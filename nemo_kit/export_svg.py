@@ -392,7 +392,7 @@ class AK_OT_svg(bench.Op, bpy.types.Operator):
     back: BoolProperty(name="Fond de la composition", description="Un rectangle de la couleur du fond, derrière tout")
     text: BoolProperty(name="Texte modifiable", description="Garde les textes simples en vrai texte. La police doit être installée là où l'on ouvre le fichier ; sinon, laisser les textes en tracés")
     link: BoolProperty(name="Lier les images", description="Le fichier renvoie aux images du disque au lieu de les contenir")
-    exact: BoolProperty(name="Garder les valeurs d'opacité", description="Blender mélange de la lumière, Illustrator et Figma des couleurs d'écran : par défaut, les opacités sont revues pour que l'image reste la même. Ici, 50 % reste 50 %, et les transparences paraissent plus appuyées")
+    exact: BoolProperty(name="Garder les valeurs d'opacité", description="Blender mélange de la lumière, les logiciels de dessin des couleurs d'écran : par défaut, les opacités sont revues pour que l'image reste la même. Ici, 50 % reste 50 %, et les transparences paraissent plus appuyées")
     fine: BoolProperty(name="Images deux fois plus fines", description="Pour les ombres, les flous et tout ce qui passe en image")
     suite: BoolProperty(name="Suite d'images", description="Un fichier par image de la zone de travail")
     filepath: StringProperty(subtype="FILE_PATH")
@@ -401,7 +401,7 @@ class AK_OT_svg(bench.Op, bpy.types.Operator):
 
     @classmethod
     def description(cls, _c, p):
-        return "Copier les calques choisis en SVG, à coller dans Illustrator ou dans Figma" if p.to == "CLIP" else cls.__doc__
+        return "Copier les calques choisis en SVG, à coller dans un logiciel de dessin comme Figma ou Inkscape" if p.to == "CLIP" else cls.__doc__
 
     def invoke(self, context, _event):
         if self.to == "CLIP":

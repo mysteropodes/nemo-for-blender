@@ -16,7 +16,7 @@ RELAY = "https://nemo-feedback.mysteropodes-auth.workers.dev/issue"  # le relais
 LABEL = {"BUG": "bug", "IDEA": "idée", "OTHER": "avis"}
 LONG = 6000                                                         # au-delà, certains navigateurs coupent l'adresse
 KINDS = [("BUG", "Un problème", "Quelque chose ne marche pas ou s'affiche mal"),
-         ("IDEA", "Une idée", "Une chose que fait After Effects, ou qui te manque"),
+         ("IDEA", "Une idée", "Une chose que fait un autre logiciel, ou qui te manque"),
          ("OTHER", "Un avis", "Ce qui te plaît, ce qui te gêne, une question")]
 VIA = [("SEND", "Envoyer d'ici", "Le message part directement, sans compte GitHub"),
        ("WEB", "Ouvrir sur GitHub", "La fiche s'ouvre dans le navigateur, déjà remplie : tu peux y ajouter des images. Il faut un compte GitHub")]

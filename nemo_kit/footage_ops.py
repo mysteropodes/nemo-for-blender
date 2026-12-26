@@ -51,7 +51,7 @@ class AK_OT_replace(bpy.types.Operator):
 
 
 class AK_OT_import_footage(bpy.types.Operator):
-    "Importer des images, vidéos, sons, ou des documents Illustrator, Photoshop et SVG avec leurs calques. Glisser un fichier depuis son dossier marche aussi"
+    "Importer des images, vidéos, sons, ou des documents .ai, .psd et SVG avec leurs calques. Glisser un fichier depuis son dossier marche aussi"
     bl_idname = "nemo_kit.import_footage"
     bl_label = "Importer"
     bl_options = {"REGISTER", "UNDO"}
@@ -60,9 +60,9 @@ class AK_OT_import_footage(bpy.types.Operator):
     files: CollectionProperty(type=bpy.types.OperatorFileListElement, options={"SKIP_SAVE"})
     filter_glob: StringProperty(default=";".join("*" + e for e in ALL), options={"HIDDEN"})
     sequence: BoolProperty(name="Séquence d'images", description="Lire les fichiers numérotés à la suite", default=False)
-    how: EnumProperty(name="Importer sous", description="Pour les documents Illustrator, Photoshop, PDF et SVG", default="COMP", items=[
+    how: EnumProperty(name="Importer sous", description="Pour les documents .ai, .psd, PDF et SVG", default="COMP", items=[
         ("COMP", "Composition", "Tous les calques du document, à leur place, avec leurs noms et leurs groupes"), ("FOOTAGE", "Métrage", "Le document entier dans un seul calque"),
-        ("DRAWING", "Dessin 2D", "SVG, Illustrator et PDF : des traits et des aplats à retoucher au pinceau, dans le dessin affiché du calque de dessin choisi, sinon dans un nouveau")])
+        ("DRAWING", "Dessin 2D", "SVG, .ai et PDF : des traits et des aplats à retoucher au pinceau, dans le dessin affiché du calque de dessin choisi, sinon dans un nouveau")])
     where: EnumProperty(name="Placer dans", description="Où vont les calques du document", default="OPEN", items=[
         ("OPEN", "Compo ouverte", "Un dossier au nom du fichier, dans la compo ouverte"), ("NEW", "Nouvelle compo", "Une nouvelle compo, à la taille du document")])
     page: IntProperty(name="Plan de travail", description="Pour un .ai ou un .pdf : numéro du plan de travail ou de la page. 0 prend le premier qui n'est pas vide", default=0, min=0, max=1000, options={"SKIP_SAVE"})

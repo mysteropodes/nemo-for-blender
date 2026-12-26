@@ -248,7 +248,7 @@
 "Enlever cette teinte": "Remove this swatch",
 "Sélectionner les calques qui portent cette teinte": "Select the layers that use this swatch",
 "Aucun calque de cette compo ne porte cette teinte": "No layer in this comp uses this swatch",
-"Lire une palette Adobe (.ase) ou un fichier de codes couleur (.txt, .css, .json, .hex)": "Read an Adobe palette (.ase) or a file of color codes (.txt, .css, .json, .hex)",
+"Lire une palette .ase ou un fichier de codes couleur (.txt, .css, .json, .hex)": "Read an .ase palette or a file of color codes (.txt, .css, .json, .hex)",
 "Ouvrir une palette": "Open a Palette",
 "Palette illisible : {0}": "Unreadable palette: {0}",
 "Aucune couleur dans ce fichier": "No color in this file",

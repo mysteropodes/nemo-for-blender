@@ -25,7 +25,7 @@ def store(path):
 def read(path, st, page=0):
     e = ext(path)
     if e in OLD:
-        raise ValueError("Les fichiers .eps ne se lisent pas ici : l'ouvrir dans Illustrator et l'enregistrer en .ai ou en .svg")
+        raise ValueError("Les fichiers .eps ne se lisent pas ici : l'ouvrir dans son logiciel de dessin et l'enregistrer en .ai ou en .svg")
     if e == ".svg":
         from . import import_svg
         d = import_svg.read(path, st)

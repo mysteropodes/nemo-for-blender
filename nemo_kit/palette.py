@@ -377,7 +377,7 @@ class AK_OT_swatch_edit(bpy.types.Operator):
 
 
 class AK_OT_palette_open(bpy.types.Operator):
-    "Lire une palette Adobe (.ase) ou un fichier de codes couleur (.txt, .css, .json, .hex)"
+    "Lire une palette .ase ou un fichier de codes couleur (.txt, .css, .json, .hex)"
     bl_idname = "nemo_kit.palette_open"
     bl_label = "Ouvrir une palette"
     bl_options = {"REGISTER", "UNDO"}

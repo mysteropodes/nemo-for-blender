@@ -14,7 +14,7 @@ from .pdf import END, Lexer, Op, Pdf, PdfError, Ref, Stream
 from .shapes2d import IDENT, Doc, Group, Path, Shape, Words, at, det, inverse, is_rect, mul, repeat, shapes_of
 
 MAX, STEPS, DEEP = 700 << 20, 6_000_000, 14
-OLD = "Ce fichier Illustrator n'a pas de contenu lisible hors d'Illustrator. L'ouvrir dans Illustrator, puis « Enregistrer sous » avec l'option « Créer un fichier compatible PDF »"
+OLD = "Ce fichier .ai n'a pas de contenu lisible hors de son logiciel d'origine. L'ouvrir dans ce logiciel, puis « Enregistrer sous » avec l'option « Créer un fichier compatible PDF »"
 
 
 def text(b):

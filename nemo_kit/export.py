@@ -7,7 +7,7 @@ from . import fx_echelle, machine
 
 # Le numéro de chaque format est écrit dans les projets : ne jamais le changer
 KINDS = [("MP4", "MP4 H.264", "Avec le fond de la compo", 0), ("H265", "MP4 H.265", "Avec le fond de la compo ; deux fois plus léger que le H.264, moins lu partout", 4),
-         ("PRORES", "ProRes", "Pour After, Premiere ou Resolve ; fond transparent en 4444", 1), ("WEBM", "WebM VP9 + alpha", "Pour le web, avec transparence", 3),
+         ("PRORES", "ProRes", "Pour le montage et le compositing ; fond transparent en 4444", 1), ("WEBM", "WebM VP9 + alpha", "Pour le web, avec transparence", 3),
          ("PNG", "PNG + alpha", "Une image par fichier, fond transparent", 2), ("SOUND", "Son seul", "WAV, MP3 ou AAC", 5)]
 ENDS = {"MP4": ".mp4", "H265": ".mp4", "PRORES": ".mov", "WEBM": ".webm", "PNG": ""}
 SOUNDS = {"WAV": (".wav", "WAV", "PCM"), "MP3": (".mp3", "MP3", "MP3"), "AAC": (".aac", "AAC", "AAC")}

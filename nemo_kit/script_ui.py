@@ -324,7 +324,7 @@ class AK_OT_script_close(bpy.types.Operator):
 
 
 class AK_OT_script_run(bpy.types.Operator):
-    "Lancer ce script d'After"
+    "Lancer ce script"
     bl_idname = "nemo_kit.script_run"
     bl_label = "Lancer un script"
     bl_options = {"UNDO", "INTERNAL"}
@@ -346,7 +346,7 @@ class AK_OT_script_run(bpy.types.Operator):
 
 
 class AK_OT_script_open(bpy.types.Operator):
-    "Choisir un script d'After sur le disque et le lancer"
+    "Choisir un script .jsx sur le disque et le lancer"
     bl_idname = "nemo_kit.script_open"
     bl_label = "Exécuter ce script"
     filepath: StringProperty(subtype="FILE_PATH")
@@ -381,7 +381,7 @@ class AK_OT_script_folder(bpy.types.Operator):
 
 
 class AK_OT_script_panel(bpy.types.Operator):
-    "Montrer les scripts d'After dans la colonne de droite"
+    "Montrer les scripts .jsx dans la colonne de droite"
     bl_idname = "nemo_kit.script_panel"
     bl_label = "Volet Scripts"
 
@@ -466,7 +466,7 @@ class AK_PT_scripts_open(_P, bpy.types.Panel):
 
 
 class AK_PT_scripts(_P, bpy.types.Panel):
-    bl_label = "Scripts d'After"
+    bl_label = "Scripts .jsx"
     bl_order = 1
 
     def draw(self, context):
@@ -476,7 +476,7 @@ class AK_PT_scripts(_P, bpy.types.Panel):
         r.operator("nemo_kit.script_folder", text="", icon="NEWFOLDER")
         L = scripts._lib.get("list")
         if L is None:
-            lay.operator("nemo_kit.script_panel", text="Lister mes scripts After", icon="FILE_REFRESH")
+            lay.operator("nemo_kit.script_panel", text="Lister mes scripts .jsx", icon="FILE_REFRESH")
             return
         r = lay.row(align=True)
         r.prop(wm, "ak_script_find", text="", icon="VIEWZOOM", placeholder="Rechercher un script")

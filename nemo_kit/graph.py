@@ -458,7 +458,7 @@ def head(l, s):
 def register():
     S = bpy.types.Scene
     S.ak_graph = BoolProperty(name="Éditeur de graphes", description="Montrer les courbes à la place des barres (Maj+F3)", update=toggled)
-    S.ak_graph_kind = EnumProperty(name="Graphe", items=[("VALUE", "Valeur", "Graphe de valeur : la courbe donne la valeur de la propriété"), ("SPEED", "Vitesse", "Graphe de vitesse : la courbe donne la vitesse, comme dans After")], update=refit)
+    S.ak_graph_kind = EnumProperty(name="Graphe", items=[("VALUE", "Valeur", "Graphe de valeur : la courbe donne la valeur de la propriété"), ("SPEED", "Vitesse", "Graphe de vitesse : la courbe donne la vitesse")], update=refit)
     S.ak_graph_auto = BoolProperty(name="Zoom automatique", description="La hauteur s'ajuste toute seule aux courbes affichées", default=True, update=redraw)
     S.ak_graph_box = BoolProperty(name="Boîte de transformation", description="Encadrer les clés choisies, pour les étirer ensemble dans le temps ou en valeur", default=True, update=redraw)
     S.ak_graph_norm = BoolProperty(name="Même hauteur pour toutes", description="Chaque courbe occupe toute la hauteur : pratique pour comparer une opacité et une position", update=refit)

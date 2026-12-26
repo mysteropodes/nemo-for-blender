@@ -21,18 +21,18 @@ class Reader:
     def __init__(self, d, notes, store):
         b = Bytes(d)
         if d[:4] != b"8BPS":
-            raise ValueError("Ce fichier n'est pas un document Photoshop")
+            raise ValueError("Ce fichier n'est pas un document .psd")
         b.raw(4)
         v = b.get("H")
         if v not in (1, 2):
-            raise ValueError("Version de fichier Photoshop inconnue")
+            raise ValueError("Version de fichier .psd inconnue")
         self.big, self.notes, self.store = v == 2, notes, store
         b.raw(6)
         self.n, self.h, self.w, self.depth, self.mode = b.get("HIIHH")
         if self.mode not in CHANNELS and self.mode != 7 or self.depth not in (1, 8, 16, 32):
-            raise ValueError("Mode de couleur Photoshop non géré")
+            raise ValueError("Mode de couleur .psd non géré")
         if not 0 < self.w <= 300000 or not 0 < self.h <= 300000 or not 0 < self.n <= 56:
-            raise ValueError("Dimensions illisibles dans ce fichier Photoshop")
+            raise ValueError("Dimensions illisibles dans ce fichier .psd")
         q = b.part(b.get("I"))
         self.table = np.frombuffer(q.raw(768), np.uint8).reshape(3, 256).T if self.mode == 2 and q.left() >= 768 else None
         self.profile = self.resources(b.part(b.get("I")))
@@ -87,7 +87,7 @@ class Reader:
         n = b.get("h")
         self.first_alpha, n = n < 0, abs(n)
         if n > LAYERS:
-            raise ValueError("Ce fichier Photoshop a trop de calques")
+            raise ValueError("Ce fichier .psd a trop de calques")
         L = []
         for _ in range(n):
             y, l = Layer(), None
@@ -95,10 +95,10 @@ class Reader:
             y.box = (l[1], l[0], l[3], l[2])            # gauche, haut, droite, bas
             ch = b.get("H")
             if ch > 100:
-                raise ValueError("Fichier Photoshop abîmé")
+                raise ValueError("Fichier .psd abîmé")
             y.chan = [[b.get("h"), b.get("Q" if self.big else "I"), None] for _ in range(ch)]
             if bytes(b.raw(4)) not in (b"8BIM", b"8B64"):
-                raise ValueError("Fichier Photoshop abîmé")
+                raise ValueError("Fichier .psd abîmé")
             y.key = bytes(b.raw(4)).decode("latin-1")
             o, c, f, _z = b.raw(4)
             y.opacity, y.clip, y.hidden = o, bool(c), bool(f & 2)
@@ -374,7 +374,7 @@ class Reader:
         """L'image aplatie que Photoshop garde à la fin du fichier → (chemin, taille)"""
         b, n = self.b, self.n
         if b.left() < 3:
-            raise ValueError("Ce fichier Photoshop ne contient pas d'image aplatie")
+            raise ValueError("Ce fichier .psd ne contient pas d'image aplatie")
         if self.w * self.h > AREA:
             raise ValueError("Cette image est trop grande")
         how = b.get("H")
@@ -401,7 +401,7 @@ def _reader(d, store):
     try:
         return Reader(d, Counter(), store)
     except (struct.error, IndexError, TypeError, OverflowError):
-        raise ValueError("Fichier Photoshop tronqué ou abîmé") from None
+        raise ValueError("Fichier .psd tronqué ou abîmé") from None
 
 
 def _tree(r, name):

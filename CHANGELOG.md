@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.5] - in progress
+
+**Changed**
+- Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
+
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
 **New**

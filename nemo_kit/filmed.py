@@ -217,7 +217,7 @@ def _set(o, state):
 
 
 def register():
-    bpy.types.Object.ak_par_camera = bpy.props.BoolProperty(name="Par sa caméra", get=_get, set=_set, description="Montre la compo comme sa propre caméra la filme, avec ses lumières et son décor : une image, comme une précomposition d'After. Sinon, ses calques se mêlent à ceux d'ici, sous la caméra d'ici")
+    bpy.types.Object.ak_par_camera = bpy.props.BoolProperty(name="Par sa caméra", get=_get, set=_set, description="Montre la compo comme sa propre caméra la filme, avec ses lumières et son décor : une seule image. Sinon, ses calques se mêlent à ceux d'ici, sous la caméra d'ici")
 
 
 def unregister():
