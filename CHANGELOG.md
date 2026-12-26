@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.4] - in progress
+## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
 **New**
 - **Exposed settings**: choose the few settings of a comp that matter, and change them on each copy of that comp in the timeline. Keep sets of values as variants.
