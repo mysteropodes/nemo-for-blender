@@ -1,7 +1,7 @@
 """Importer un SVG comme on le fait à la main : Cmd+I et le dépôt, dans l'onglet Motion puis dans Animation 2D pinceau en main ; les libellés ; le dépôt dans la timeline et le panneau Projet."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from ecran import *
 from bl_ext.user_default.nemo_kit import comp, footage, paint, svg2d
-C = bpy.context; F = OUT + "/dessin.svg"
+C = bpy.context; F = OUT + "/dessin.svg"; GARDE = "Mur"      # un nom écrit dans le SVG
 open(F, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect id="Ciel" width="1280" height="720" fill="#bfe3ff"/><g id="Maison"><rect id="Mur" x="400" y="300" width="400" height="300" fill="#e0a040"/><path id="Toit" d="M360 300L600 120L840 300z" fill="#b03020" stroke="#401010" stroke-width="10" stroke-linejoin="round"/><circle cx="600" cy="230" r="30" fill="white" stroke="#401010" stroke-width="6"/></g><text id="Titre" x="60" y="100" font-family="Arial" font-size="60" fill="#103060">Bonjour</text></svg>')
 comp.setup(S(), 1280, 720, 25, 4, (1, 1, 1), "2D")
 nav = lambda: next((w for w in C.window_manager.windows if any(a.type == "FILE_BROWSER" for a in w.screen.areas)), None)

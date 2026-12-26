@@ -2,6 +2,7 @@
 import os, sys, shutil; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import export_svg, finder
+GARDE = "Rond|Fond"                                     # les noms des calques se relisent dans le SVG
 D = os.environ["S"] + "/out/exp_svg"; shutil.rmtree(D, ignore_errors=True); os.makedirs(D); VU = []
 def pose():
     v = bpy.context.preferences.view; v.filebrowser_display_type = "SCREEN"; export_svg.put = lambda c, t: VU.append(t)
