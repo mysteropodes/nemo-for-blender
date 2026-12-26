@@ -201,6 +201,11 @@ def matrix(o, f, depth=0):
                 w = m.col[c].xyz
                 m.col[c].xyz = w * (abs(v) / max(w.length, 1e-9))
             m.translation.z = z
+    elif "AK Point" in o.constraints and depth < 30:    # nul qui suit un point d'un tracé
+        from . import nul_suit
+        k = nul_suit.at(o, f)
+        if k:
+            m.translation += k if o.get("ak_3d") else Vector((k.x, k.y, 0))
     return m @ ancre.offset(o, post(o, ancre.PATH, f)) if ancre.on(o) else m
 
 

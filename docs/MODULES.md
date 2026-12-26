@@ -1,6 +1,6 @@
 # Every file
 
-The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 582 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -267,6 +267,8 @@ The comp, its layers, the effects, the render.
 | `net_nid.py` | Des groupes de nœuds dans un groupe |
 | `nommer.py` | Donner un nom à un calque, un dossier ou une compo posée ; les expressions qui le citent suivent |
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |
+| `nul_suit.py` | Où est le point d'un tracé qu'un nul suit, à une image donnée : pour les expressions et les calculs de position |
+| `nuls_points.py` | Des nuls sur les points d'un tracé, tous ou ceux qu'on a choisis : ils les tirent, ou ils les suivent |
 | `outil_actif.py` | L'outil en cours dans la vue, et le calque sur lequel il travaille |
 | `paint.py` | Calque de peinture : des traits de Grease Pencil, convertis à la volée en vraie matière de calque |
 | `pair_span.py` | Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne |
@@ -408,7 +410,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `comp_ops.py` | Compo : la créer, la régler |
 | `comp_ui.py` | Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse |
 | `comps.py` | Régler plusieurs compos à la fois (taille, cadence, durée, fond), en faire une copie vraiment indépendante, la recadrer sur son contenu |
-| `connect.py` | Relier des calques par un trait qui les suit, et attacher les points d'une forme à des nuls |
+| `connect.py` | Relier des calques par un trait qui les suit, et détacher une forme de ce qui tire ses points |
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `depart.py` | Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule |
@@ -492,6 +494,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `naviguer.py` | Molette, deux doigts et touches de zoom : dans la timeline et dans la compo, avec les gestes d'After |
 | `nom_saisie.py` | Renommer sur place, dans la liste de la timeline : le champ prend la place du nom du calque, du dossier ou de la compo posée |
 | `nouveau_calque.py` | La commande Nouveau calque : solide, texte, forme, nul, dégradé, calque d'effets, manette |
+| `nuls_points_ui.py` | Clic droit sur un point d'un tracé : des nuls sur ce point, sur les points choisis ou sur tout le tracé, et un nul qui voyage le long du tracé |
 | `outils_clic.py` | Reconnaître le double-clic sur un bouton d'outil : Blender n'envoie à un bouton que des clics simples |
 | `outils_compo.py` | Les outils qui agissent à la souris dans la compo : tracer une forme ou un objet, poser un texte ou un coin, zoomer, bouger la caméra |
 | `outils_double.py` | Double-clic sur un bouton d'outil, comme dans After : une forme aux mesures de la compo ou de l'image choisie, la vue ajustée, ou à 100 % |

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.5] - in progress
+
+**New**
+- **Nulls on path points**: right-click a point of a path in the comp and add a null on it, on the points you selected, or on the whole path. The nulls control the points, or follow them. They also follow animated paths and shapes bent by Shapper.
+- **A null along a path**: one command puts a null on the path, and its position from start to end, offset and orientation are in Effect controls, ready to animate.
+
 ## [0.8.4] - in progress
 
 **New**

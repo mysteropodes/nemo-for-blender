@@ -136,7 +136,8 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `rig.py` | Shapper: chains of pins that bend a layer. |
 | `rig_math.py` | Shapper: the maths. Weights, two-bone arms, springs, wind. |
 | `rig_tool.py` | Shapper: the mouse tool and the panel. |
-| `connect.py` | Lines that follow layers, and path points attached to null objects. |
+| `connect.py` | Lines that follow layers. |
+| `nuls_points.py` | Nulls on the points of a path: they pull them, or follow them. `nuls_points_ui.py` is the right-click menu in the comp. |
 
 ## Effects and text
 

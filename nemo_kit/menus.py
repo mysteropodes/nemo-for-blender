@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, dock_menus, floating, folders_ops, jeu_ui, keylabels, langue, switches, units, vecto_ops, workshop
+from . import actions, autre_projet_ops, canvas, dock_menus, floating, folders_ops, jeu_ui, keylabels, langue, nuls_points_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -134,6 +134,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
         l.operator("nemo_kit.reload")
         vecto_ops.in_menu(l, "NONE")
+        nuls_points_ui.in_menu(l, context)
         l.menu("AK_MT_mode")
         l.menu("AK_MT_label")
         l.menu("AK_MT_transform")
