@@ -13,7 +13,7 @@ if langue.EN:
     A = set("éèêàùçîôœÉÈÀ")
     bad = [t for c in C for t in [c.title, c.theme, c.end, c.tip, *[q for s in c.steps for q in (s.title, s.text)]] if A & set(t)]; ok("rien en français", not bad, bad)
 from bl_ext.user_default.nemo_kit.parcours_lecons_outils import a_word
-ok("écrire un mot : trois lettres, ou deux caractères chinois", [a_word(t) for t in ("Oui", "ab", "", "你好", "你")] == [True, False, False, True, False])
+ok("écrire un mot : trois lettres, ou deux caractères chinois", [a_word(t) for t in ("abc", "ab", "", "你好", "你")] == [True, False, False, True, False])
 seen, c = [], C[0]
 while c: seen.append(c.name); c = L.COURSES.get(c.next)
 ok("« Leçon suivante » les enchaîne toutes", seen == [c.name for c in C], seen)

@@ -1,5 +1,6 @@
 """Le tri de la console, sans Blender : quelles commandes répondent à ce qu'on tape, et dans quel ordre."""
 import bisect
+import functools
 import unicodedata
 
 
@@ -13,6 +14,7 @@ LETTRES = "abcdefghjklmnopqrstwxyz"
 A_PART = dict(zip("重调弹渲骼漩阈浏镂", "cttxgxyll"))       # deux prononciations, ou hors des caractères courants
 
 
+@functools.lru_cache(None)                              # la console les demande toutes à chaque ouverture
 def initiales(t):
     """« 高斯模糊 » → « gsmh ». La console lit le clavier lettre par lettre, sans la saisie chinoise : ces initiales, ou le nom anglais, y mènent. Vide sans caractère chinois"""
     out, vu = "", False

@@ -65,7 +65,7 @@ def v_coin(): o = O("Rectangle"); ok("la poignée arrondit", o.ak_round > 40 and
 def z(): touche("Z", oskey=True)
 def v_z(): ok("Cmd+Z", O("Rectangle").ak_round < 1, O("Rectangle").ak_round); O("Rectangle").ak_round = 30; ok("champ Coins arrondis", abs(O("Rectangle").ak_round - 30) < .01)
 def tout(): o = O("Rectangle"); o.ak_line_on = True; o.ak_line_width = 24; i = next(n for n, k, _x in __import__("json").loads(o["ak_fx"]) if k == "stroke"); o[f"fx{i}_grad"] = 1.0; o[f"fx{i}_onde"] = 40.0; bpy.ops.nemo_kit.fx_add("EXEC_DEFAULT", kind="wave")
-L = [esc, esc, cree, ouvre, droit("location"), shot("dims_menu"), premier, valide, v_lignes, x_off, v_off, champ, shot("dims_fin"), seul, tire, lache, v_coin, z, lambda: None, v_z, tout, lambda: None, shot("contour_ui")]
+L = [esc, esc, cree, ouvre, droit("location"), shot("dims_menu"), premier, valide, lambda: None, v_lignes, x_off, v_off, champ, shot("dims_fin"), seul, tire, lache, v_coin, z, lambda: None, v_z, tout, lambda: None, shot("contour_ui")]
 def run():
     if not L: print("FIN"); sys.stdout.flush(); os._exit(0)
     f = L.pop(0)

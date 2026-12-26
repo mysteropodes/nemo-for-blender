@@ -75,7 +75,7 @@ class Etat:
         d = fichiers.store(FICHIER, {})[1]
         self.usages = {k: n for k, n in d.get("usages", {}).items() if isinstance(n, (int, float))} if isinstance(d, dict) else {}
         self.L, self.touches = entrees(scene), raccourcis()
-        self.N = [(e[0], console_tri.nu(e[1]), [console_tri.nu(w) for w in (*e[3], console_tri.initiales(e[1])) if w], AVANCE.get(e[2], 0)) for e in self.L]
+        self.N = [(e[0], console_tri.nu(e[1]), [console_tri.nu(w) for w in (*e[3], *map(console_tri.initiales, (e[1], *e[3]))) if w], AVANCE.get(e[2], 0)) for e in self.L]
         self.tape, self.genre, self.k, self.haut, self.dit = "", 0, 0, 0, ""
         self.cherche()
 

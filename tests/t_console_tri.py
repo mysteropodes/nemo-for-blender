@@ -8,7 +8,7 @@ haut = lambda q, u={}: [L[i][0] for i in ct.tri(q, L, u)]
 ok("début de mot", haut("flou")[:2] == ["Flou gaussien", "Flou directionnel"], haut("flou")); ok("nom anglais", haut("drop")[0] == "Ombre portée"); ok("sans accent", haut("deplacement")[0] == "Déplacement turbulent")
 ok("initiales", haut("gb")[0] == "Flou gaussien", haut("gb")); ok("deux mots, dans le désordre", haut("blur dir") == ["Flou directionnel"], haut("blur dir")); ok("lettres sautées", "Flou gaussien" in haut("gssn"), haut("gssn")); ok("rien", haut("zzzz") == [])
 ok("ce qui sert remonte", haut("flou", {"Flou directionnel": 9})[0] == "Flou directionnel"); ok("rien tapé : les habitudes", haut("", {"Ombre portée": 3}) == ["Ombre portée"])
-ok("initiales des noms chinois", [ct.initiales(t) for t in ("高斯模糊", "重做", "2D 动画", "渲染", "调整图层", "Gaussian Blur", "Échelle", "")] == ["gsmh", "cz", "2ddh", "xr", "tztc", "", "", ""], [ct.initiales(t) for t in ("高斯模糊", "重做", "2D 动画", "渲染", "调整图层", "Gaussian Blur", "Échelle", "")])
+ok("initiales des noms chinois", [ct.initiales(t) for t in ("高斯模糊", "重做", "2D 动画", "渲染", "调整图层", "Gaussian Blur", "Zoé", "")] == ["gsmh", "cz", "2ddh", "xr", "tztc", "", "", ""], [ct.initiales(t) for t in ("高斯模糊", "重做", "2D 动画", "渲染", "调整图层", "Gaussian Blur", "Zoé", "")])
 from bl_ext.user_default.nemo_kit import langue
 e = console.Etat(bpy.context.scene); premier = lambda q: (setattr(e, "tape", q), e.cherche(), e.L[e.R[0]][0] if e.R else "")[2]; flou = console.cle("nemo_kit.fx_add", {"kind": "blur"})
 ok("dans chaque langue, le nom anglais mène à l'effet", all(premier(q) == flou for q in ("gaussian blur", "gaussian")), (premier("gaussian blur"), premier("gaussian")))
