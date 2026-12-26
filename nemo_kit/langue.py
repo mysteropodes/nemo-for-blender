@@ -22,14 +22,15 @@ V = "1"
 ASIS = {"langue", "machine", "pelure_pleine", "net", "gfx", "fx_geo", "fx_build", "fx_bend", "fx_path", "fx_comp", "fx_color", "fx_under", "fx_rope", "fx_more", "fx_rough", "fx_plus", "fx_edge", "fx_tons", "fx_lentille", "fx_dedans", "fx_papier", "fx_reseau", "fx_maille", "fx_pieces", "fx_audio", "fx_shift", "fx_noeuds", "fx_calques", "fx_grains", "fx_grains_choc", "fx_grains_dessin", "fx_grains_vol", "fx_reste", "fx_rope_suivi", "fx_alpha", "standalone", "fusion", "fusion_ordre", "fusion_tranches", "fusion_ecran", "fusion_vue", "fusion_suivi", "sans_kit", "lecteur", "lettres", "lettres_noeuds", "lettres_pieces", "boite", "boite_forme", "boite_coupe", "boite_pose", "net_nid", "brosse_texture", "text_vertical"}      # que des noms de nœuds
 TOP = {"text_noeuds": {"_source", "_tree", "inputs"}, "text_range": {"TEXT", "ANIM", "FIRST", "LAST", "_source", "_finish", "_animator", "_tree", "inputs", "facts", "follow", "build"}, "text_path": {"ROAD", "NAME", "source", "road", "naked", "pose", "tick", "bare", "feed", "first"}, "fx_forme": {"draw"}, "puppet": {"MOD"}, "tremble": {"NAME", "GROUP"}, "fx_turn": {"NAME"}, "fx_grains_vie": {"NAMES"}, "ancien_nom": {"MODIFS"}, "text_anim": {"GROUP"}}
 # Gardés tels quels dans ces modules : le nom d'un nœud ou d'une matière rangé dans le projet ; un mot de Blender ou d'un format de fichier, pareil en français et en anglais mais pas en
-# chinois (« Position », « Index ») ; « Image » quand c'est une photo ou un dessin, pas une image du temps (« Frame »)
-KEEP = {"ui": {"Matériau"}, "brosses_images": {"Image"}, "paint": {"Couleur", "Encre", "Matière"}, "espace": {"Encre en volume", "Matière", "Radius", "Resolution", "Subdivisions", "Volume guide"},
+# chinois (« Position », « Index »)
+KEEP = {"ui": {"Matériau"}, "paint": {"Couleur", "Encre", "Matière"}, "espace": {"Encre en volume", "Matière", "Radius", "Resolution", "Subdivisions", "Volume guide"},
         "liste_calque": {"Encre"}, "puppet": {"Angle", "Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Index", "Matière", "Position", "Rotation"}, "mattes_image": {"Distance", "Géométrie", "Position"},
         "fx_lut": {"Image", "Interpolation"}, "fx_table": {"Interpolation"}, "export_rive_formes": {"Image", "Rectangle", "Solo"}, "export_rive_scene": {"Image", "Rectangle", "Solo"}, "export_rive_rml": {"Double", "Ellipse", "Image", "Rectangle", "Solo"},
-        "film_rendu": {"Image"}, "plume_masque": {"Contour progressif", "Matière", "Matière 2", "Rayon"}, "traces2d": {"Nemo Kit · remplissage", "Remplissage"}, "import_svg": {"Image"},
-        "ai_images": {"Exclusion", "Image", "Normal", "Saturation"}, "import_ai": {"Normal"}, "comp": {"Standard"}, "fusion_ecran": {"Standard"}, "parcours_lieux": {"Place"}, "build2d": {"Image"}, "project": {"Images"}, "projet_filtres": {"Images"}, "projet_range": {"Images"},
+        "film_rendu": {"Image"}, "plume_masque": {"Contour progressif", "Matière", "Matière 2", "Rayon"}, "traces2d": {"Nemo Kit · remplissage", "Remplissage"},
+        "ai_images": {"Exclusion", "Image", "Normal", "Saturation"}, "import_ai": {"Normal"}, "comp": {"Standard"}, "fusion_ecran": {"Standard"}, "parcours_lieux": {"Place"},
         "apercu_fiche": {"Action", "Simulation"}, "export_rive_masques": {"Rectangle"}, "import_psd": {"Type"}, "pdf": {"Index", "Type"}, "keymap": {"Animation"}, "touches_after": {"Animation"},
         "touches_muettes": {"Animation"}, "tremble": {"Index"}, "scripts": {"Scripts"}, "track_points": {"Perspective"}}
+PHOTO = {"brosses_images", "build2d", "import_svg", "project", "projet_filtres", "projet_range"}      # ici, « Image » est une photo ou un dessin, pas une image du temps : « Image (photo) » dans les dictionnaires
 NEVER = {"calque", "ou", "avec", "en", "dans", "images", "Window"}        # clés de réglages, jeu de raccourcis de Blender : pas des mots affichés
 LANGUES = {"fr": ("fr_FR", "Français"), "en": ("en_US", "English"), "zh": ("zh_HANS", "简体中文")}      # la langue de Blender, son nom dans le menu
 LANGUE, EN = "fr", False                                # EN : tout ce qui n'est pas le français (nombres à point, aide en anglais)
@@ -115,6 +116,11 @@ def pattern(n):
     return "".join(out), holes
 
 
+def entree(module, t):
+    """Sous quel nom ce texte de ce module est rangé dans les dictionnaires"""
+    return t + " (photo)" if t in {"Image", "Images"} and module in PHOTO else t
+
+
 class Translate(ast.NodeTransformer):
     def __init__(self, name, words):
         self.d, self.name = words, name
@@ -159,7 +165,7 @@ class Translate(ast.NodeTransformer):
 
     def visit_Constant(self, n):
         if isinstance(n.value, str):
-            t = machine.words(n.value if n.value in self.keep else self.d.get(n.value) or n.value)
+            t = machine.words(n.value if n.value in self.keep else self.d.get(entree(self.name, n.value)) or n.value)
             return n if t == n.value else ast.copy_location(ast.Constant(t), n)
         return n
 

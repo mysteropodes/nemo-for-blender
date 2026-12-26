@@ -12,7 +12,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ICI, "..", "nemo_kit")
 sys.path.insert(0, SRC)
-from langue import ASIS, NEVER, pattern
+from langue import ASIS, NEVER, entree, pattern
 sys.path.pop(0)
 FR = re.compile(r"[éèêàâùûôîïçœÉÈÊÀ«»’…]|\b(le|la|les|des|du|un|une|et|ou|de|sur|dans|pour|avec|sans|calques?|images?|clés?|pas|au|aux|ce|cette|est|par|en|son|ses|tout|tous|toute|nouveau|nouvelle|aucun|aucune)\b|\b[ld]'", re.I)
 DICO = {}
@@ -65,7 +65,8 @@ def textes():
             v = Lit()
             v.visit(ast.parse(f.read()))
         for t, l in v.vus:
-            out.setdefault(t, []).append(f"{os.path.basename(p)[:-3]}:{l}")
+            m = os.path.basename(p)[:-3]
+            out.setdefault(entree(m, t), []).append(f"{m}:{l}")
     return out
 
 

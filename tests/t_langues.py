@@ -52,4 +52,6 @@ ok("un dictionnaire entier passe", not mal(), mal()[:3]); ok("chaque texte chang
 s = "{0} élément{1} " + "copié{2}"; ok("le « s » du pluriel français ne suit pas en chinois", autre.pluriels()[s] == {"{1}", "{2}"} and not mal(py={s: "已复制 {0} 项"}) and "pluriel" in str(mal(py={s: "已复制 {0} 项{1}"})), (autre.pluriels().get(s), mal(py={s: "已复制 {0} 项"})))
 ok("la bouche du « l » n'est pas une langue parlée", autre.anglais()[0][next(langue.fr(n) for k, n, _s in bouches.ROLES if k == "TONGUE")] == "Tongue up")
 ok("deux effets du même nom", "Lueur" in str(mal(py={"Lueur": py["Flou"]})), mal(py={"Lueur": py["Flou"]})); ok("guillemets d'un script", len(mal(js={j: "复制"})) == 1); ok("ce qui manque est listé", len(autre.manque({}, {})) == len(py) + len(js))
+from bl_ext.user_default.nemo_kit import projet_filtres
+ok("« Images » : des photos dans le projet, pas des images du temps", projet_filtres.NAMES["IMAGE"] == (langue.dico()["py"]["Images " + "(photo)"] if langue.EN else "Im" + "ages") != langue.dico()["py"]["Im" + "ages"], projet_filtres.NAMES["IMAGE"])
 print("FIN")

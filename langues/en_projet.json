@@ -125,5 +125,7 @@
 "{0} fichier{1} introuvable{1}": "{0} missing file{1}",
 "Retrouver": "Find",
 "Introuvables": "Missing",
-"Utilisé": "Used"
+"Utilisé": "Used",
+"Image (photo)": "Image",
+"Images (photo)": "Images"
 }
