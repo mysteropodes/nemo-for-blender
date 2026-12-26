@@ -58,6 +58,17 @@
   "tracés trop complexes pour la plume, posés en surface",
   "tracés trop complexes, mal remplis"
  ],
+ "cloneur_table": [
+  "Cercles qui respirent",
+  "Champ qui ondule",
+  "Galaxie",
+  "Grille qui éclot",
+  "Horloge",
+  "Nid d'abeilles",
+  "Pluie de copies",
+  "Tournesol",
+  "Éclatement"
+ ],
  "dispo_fournies": [
   "Texte"
  ],

@@ -34,7 +34,8 @@ SHORT = {("tint", "noir"): "Noirs", ("tint", "blanc"): "Blancs", ("tint", "total
          **{("boite", k): "Couleur" for k in ("couleur", "tcouleur", "ocouleur")}, **{("boite", k): "Opacité" for k in ("opacite", "topa", "oopa")}, ("boite", "couleur2"): "Couleur 2", ("boite", "couvre"): "Couvre",
          ("boite", "egal"): "Même largeur", ("boite", "reunir"): "Voisins réunis", ("boite", "pointe"): "Pointe", ("boite", "cote"): "Côté", ("boite", "place"): "Place", ("boite", "hrot"): "Angle, hasard", ("boite", "hpos"): "Place, hasard", ("boite", "gangle"): "Angle",
          ("boite", "trait"): "Épaisseur", ("boite", "tlong"): "Longueur", ("boite", "tecart"): "Écart", ("boite", "tdeb"): "Début", ("boite", "tfin"): "Fin", ("boite", "tdecal"): "Décalage", ("boite", "ox"): "Décalage X",
-         ("boite", "oy"): "Décalage Y", ("boite", "oflou"): "Flou", ("boite", "main"): "À la main", ("boite", "trembt"): "Taille", ("boite", "trembi"): "Par seconde", ("boite", "lcouleur"): "Couleur dedans"}
+         ("boite", "oy"): "Décalage Y", ("boite", "oflou"): "Flou", ("boite", "main"): "À la main", ("boite", "trembt"): "Taille", ("boite", "trembi"): "Par seconde", ("boite", "lcouleur"): "Couleur dedans",
+         **{("cloneur", k): v for k, v in dict(dispo="Forme", trace="Calque", pas_y="Écart Y", decale="Quinconce", pas_r="Écart", tourne="Rotation", glisse="Avancer", oriente="Orienter", centre="Placement", prot="Rotation", pech="Échelle", popa="Opacité", teinte="Couleurs", couleur="Départ", couleur2="Arrivée", dose="Quantité", hpos="Place", hrot="Rotation", hech="Échelle", hopa="Opacité", vech="Échelle", vrot="Rotation", vx="Position X", vy="Position Y", vopa="Opacité", vcentre="Du centre", ordre="Ordre", wy="Hauteur", wech="Échelle", wrot="Rotation", wlong="Longueur", wvit="Par seconde", wsens="Sens", suite="Les copies", retard="Retard (images)", carte2="Dessin 2", carte3="Dessin 3", carte4="Dessin 4").items()}}
 
 
 def family(kind, q):
