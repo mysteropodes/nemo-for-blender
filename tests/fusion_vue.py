@@ -107,7 +107,7 @@ def modes(L):
     for k in L:
         C["B"].active_material.ak_mode = k; W().view_layer.update()
         if k != "DISSOLVE": compare(k)
-    print("INFO pire", sorted(C["pire"])[-3:])
+    print("INFO pire", sorted(C.get("pire", []))[-3:])   # vide avant Blender 5.3 : la vue ne fond pas, rien à comparer
 def zoom():
     C["B"].active_material.ak_mode = "OVERLAY"
     with vue(): viewer.set_percent(bpy.context, 60)
