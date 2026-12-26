@@ -3,6 +3,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from flottante import *
 def ecart():
     P = px(-1 % n()); v = np.array(F().v1); a = P[0]; d = (v - a) / np.linalg.norm(v - a); return abs(float((P[-1] - a) @ (-d[1], d[0])))
+def roule(v):
+    """Tourne la vue. Blender ne le sait qu'à partir de la 5.3 : avant, la suite se vérifie dans une vue droite"""
+    r3 = A("VIEW_3D").spaces.active.region_3d
+    if hasattr(r3, "view_camera_roll"): r3.view_camera_roll = v
+    elif v: print("A PART vue tournée | Blender 5.2 ne tourne pas la vue", flush=True)
 Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, loin, *PAUSE,
      dit("la barre est là, avec les boutons du pinceau", lambda: [z[4][1] for z in fb._zones[vr().as_pointer()] if z[4][0] == "tile"] == [*fb.SETS["BRUSH"], *fb.ALWAYS]), shot("barre"),
      survole("brush"), *PAUSE, shot("pinceau"), note("t", lambda: fb.get(bpy.context, "size")), lambda: clic(*reglage("add", "size", 1)), *PAUSE,
@@ -24,8 +29,8 @@ Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, loin, *PAUSE,
      lambda: bpy.ops.nemo_kit.flybar_do(do="PLACE"), *PAUSE, outil("BUCKET"), *PAUSE, survole("pot"), *PAUSE, dit("autre outil, autres boutons", lambda: zone("tile", "pot") and reglage("add", "pot.gap", 1)), shot("pot"),
      outil("ERASER"), *PAUSE, bouton("trim"), *PAUSE, dit("couper aux croisements : l'outil de Blender, et la barre reste celle de la gomme", lambda: fb.native(bpy.context) == "builtin.trim" and zone("tile", "trim")), bouton("trim"), *PAUSE, dit("retour à la gomme", lambda: tools.current(bpy.context) == "ERASER"),
      outil("STROKES"), *PAUSE, bouton("lasso"), *PAUSE, dit("lasso", lambda: fb.native(bpy.context) == "builtin.select_lasso"), bouton("lasso"), *PAUSE, dit("lasso rendu", lambda: fb.native(bpy.context) == "builtin.select", lambda: fb.native(bpy.context)),
-     outil("BRUSH"), *PAUSE, lambda: setattr(A("VIEW_3D").spaces.active.region_3d, "view_camera_roll", math.radians(30)), lambda: (setattr(F(), "persp", True), setattr(F(), "force", 100), setattr(F(), "lock", False)), loin, *PAUSE, g((500, 300), (760, 420)), *PAUSE,
-     dit("vue tournée : droit sur la fuite", lambda: ecart() < .5, lambda: (n(), ecart())), survole("persp"), *PAUSE, shot("vue_tournee"), lambda: setattr(A("VIEW_3D").spaces.active.region_3d, "view_camera_roll", 0),
+     outil("BRUSH"), *PAUSE, lambda: roule(math.radians(30)), lambda: (setattr(F(), "persp", True), setattr(F(), "force", 100), setattr(F(), "lock", False)), loin, *PAUSE, g((500, 300), (760, 420)), *PAUSE,
+     dit("vue tournée : droit sur la fuite", lambda: ecart() < .5, lambda: (n(), ecart())), survole("persp"), *PAUSE, shot("vue_tournee"), lambda: roule(0),
      lambda: bpy.ops.screen.animation_play(), *PAUSE, *PAUSE, dit("pendant la lecture : rien", lambda: not fb._zones), lambda: bpy.ops.screen.animation_play(), *PAUSE, *PAUSE, dit("elle revient", lambda: fb._zones),
      outil("SELECT"), *PAUSE, loin, *PAUSE, shot("selection"), dit("à cet endroit, la barre visible", lambda: max(abs(a - b) for a, b in zip(pixel("selection", *ecr(960, 25)), pixel("selection", *ecr(960, 900)))) > .012, lambda: (pixel("selection", *ecr(960, 25)), pixel("selection", *ecr(960, 900)), ecr(960, 25), ecr(960, 900), (vr().x, vr().y, vr().width, vr().height), bool(fb._zones), fb.visible(bpy.context))), lambda: bpy.ops.nemo_kit.flybar_do(do="SHOW"), *PAUSE, dit("masquée : plus rien", lambda: not fb._zones and not fb.visible(bpy.context)), note("ou", lambda: ecr(960, 25)), rien, shot("masquee"), rien, shot("masquee"), dit("masquée : le fond de la compo à sa place", lambda: max(abs(a - b) for a, b in zip(pixel("masquee", *M["ou"]), pixel("masquee", *ecr(960, 900)))) < .012, lambda: (pixel("masquee", *M["ou"]), pixel("masquee", *ecr(960, 900)), M["ou"], ecr(960, 25), ecr(960, 900), (vr().x, vr().y, vr().width, vr().height), (W().width, W().height))), lambda: bpy.ops.nemo_kit.flybar_do(do="SHOW")]
 if __name__ == "__main__": deroule(Q)

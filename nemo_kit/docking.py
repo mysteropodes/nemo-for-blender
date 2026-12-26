@@ -356,10 +356,10 @@ def _bar():
             sp, moved = a.spaces.active, w.screen.get("ak_barre", "LEFT")
             if want == moved and (want != "RIGHT" or r.alignment == want) and (want == "LEFT" or sp.show_region_toolbar == (want != "TOP")):
                 continue
-            with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=r):
-                if want != "TOP" and r.alignment != want:
+            if want != "TOP" and r.alignment != want:
+                with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=r):
                     bpy.ops.screen.region_flip()
-                sp.show_region_toolbar = want != "TOP"
+            sp.show_region_toolbar = want != "TOP"      # hors du bloc : avec la région prise dedans, Blender 5.3 sur Mac garde parfois l'ancien réglage
             w.screen["ak_barre"] = want
 
 
