@@ -12,6 +12,7 @@ from .gfx import Pen, fit, text
 from .reperes import T, in_comp, voisine
 from .rulers import rgb
 from .style import ACCENT, DIM, FAINT, TEXT, rgb as encre
+from .vue_prise import libre
 
 COTE = 1100                                             # plus grand côté affiché : une vidéo 4K défile sans attendre
 _v = np.arange(256) / 255
@@ -110,13 +111,14 @@ class AK_OT_preview_media(bpy.types.Operator):
             self.montre()
             return {"RUNNING_MODAL"}
         r = self.vue["region"]
-        x, y = event.mouse_x - r.x, event.mouse_y - r.y
+        x0, y0, x1, y1 = libre(self.vue["area"])
+        x, y, taille = event.mouse_x - r.x - x0, event.mouse_y - r.y - y0, (x1 - x0, y1 - y0)
         if t == "MOUSEMOVE":
             if self.tire:
                 self.glisse(x)
             return {"RUNNING_MODAL"}
         if t == "LEFTMOUSE":
-            return self.clic(context, x, y, r) if appui else self.lache()
+            return self.clic(context, x, y, taille) if appui else self.lache()
         if not appui:
             return {"RUNNING_MODAL"}
         pas = round(e["fps"]) if event.shift else 1
@@ -153,9 +155,9 @@ class AK_OT_preview_media(bpy.types.Operator):
         if e["a"] > e["b"]:
             e["b" if q == "a" else "a"] = e["n"] if q == "a" else 1
 
-    def clic(self, context, x, y, r):
+    def clic(self, context, x, y, taille):
         e, px = _etat, T().px
-        if not (0 <= x < r.width and 0 <= y < r.height):      # à côté de la visionneuse : on la quitte
+        if not (0 <= x < taille[0] and 0 <= y < taille[1]):      # à côté de la visionneuse : on la quitte
             return {"FINISHED"}
         P, B = e["poser"], e["barre"]
         if P and P[0] <= x <= P[2] and P[1] <= y <= P[3]:
@@ -206,15 +208,14 @@ class AK_OT_preview_media(bpy.types.Operator):
 
 
 # ---------------------------------------------------------------- à l'écran
-def _dessine(r):
+def _dessine(L, H0):
+    """Dans ce qu'on voit de la vue : L de large, H0 de haut, à partir du coin en bas à gauche"""
     e, px, p = _etat, T().px, Pen()
     film, bas = e["n"] > 1, px(74 if e["n"] > 1 else 48)
-    p.rect(0, 0, r.width, r.height, rgb("0B0B0D"))
-    p.flush()
-    (w, h), (W, H) = e["taille"], (r.width - px(32), r.height - bas - px(24))
+    (w, h), (W, H) = e["taille"], (L - px(32), H0 - bas - px(24))
     k = min(W / w, H / h)
     w, h = w * k, h * k
-    x, y = (r.width - w) / 2, bas + (r.height - bas - h) / 2
+    x, y = (L - w) / 2, bas + (H0 - bas - h) / 2
     if e["tex"] and k > 0:
         s = gpu.shader.from_builtin("IMAGE")
         b = batch_for_shader(s, "TRI_FAN", {"pos": ((x, y), (x + w, y), (x + w, y + h), (x, y + h)), "texCoord": ((0, 0), (1, 0), (1, 1), (0, 1))})
@@ -224,7 +225,7 @@ def _dessine(r):
         b.draw(s)
         gpu.state.blend_set("ALPHA")
     p = Pen()
-    g, d, yb = px(20), r.width - px(20), px(52)
+    g, d, yb = px(20), L - px(20), px(52)
     lp = px(124)
     e["poser"] = (d - lp, px(8), d, px(34))
     p.rect(*e["poser"], rgb(ACCENT), px(6))
@@ -249,7 +250,7 @@ def _dessine(r):
         text(g, px(7), fit("I  O : entrée, sortie   ·   J K L, Espace : lire   ·   Alt+X : tout reprendre   ·   Échap : fermer", px(10), libre - g), px(10), encre(FAINT))
     else:
         text(g, px(16), "Échap : fermer", px(10), encre(FAINT))
-    text(g, r.height - px(18), fit(e["nom"], px(11), r.width - g * 2), px(11), encre(DIM))
+    text(g, H0 - px(18), fit(e["nom"], px(11), L - g * 2), px(11), encre(DIM))
 
 
 def _draw():
@@ -257,7 +258,12 @@ def _draw():
     if not _etat or r.as_pointer() != _etat["region"]:
         return
     try:
-        _dessine(r)
+        p, (x0, y0, x1, y1) = Pen(), libre(bpy.context.area)
+        p.rect(0, 0, r.width, r.height, rgb("0B0B0D"))
+        p.flush()
+        with gpu.matrix.push_pop():                     # les barres de la vue passent par-dessus l'image : tout se pose à côté d'elles
+            gpu.matrix.translate((x0, y0))
+            _dessine(x1 - x0, y1 - y0)
     except Exception:                                   # une erreur de dessin se dit une fois, et ne casse pas la vue
         t = traceback.format_exc()
         if t not in _dit:

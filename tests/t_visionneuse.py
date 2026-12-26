@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import entree_sortie, film, footage, panes, projet_ligne, projet_lu as P, projet_zones as Z, visionneuse as v
+from bl_ext.user_default.nemo_kit import entree_sortie, film, footage, panes, projet_ligne, projet_lu as P, projet_zones as Z, visionneuse as v, vue_prise
 
 D = os.path.join(os.environ["AK_OUT"], "suite")
 
@@ -78,6 +78,16 @@ def reprend():
     ok("la visionneuse retrouve les points", (v._etat["a"], v._etat["b"]) == (6, 15))
 
 
+def souris():
+    """La barre et le bouton se voient tout entiers, et se cliquent là où on les voit"""
+    a, e = A("VIEW_3D"), v._etat
+    r, (x0, y0, x1, y1) = G("VIEW_3D", "WINDOW"), vue_prise.libre(a)
+    g, d, y = e["barre"]
+    ok("aucune barre de la vue ne couvre les commandes", 0 <= g < d <= x1 - x0 and 0 < e["poser"][1] < e["poser"][3] < y < y1 - y0 and not any(q.type in {"HEADER", "TOOL_HEADER", "TOOLS"} and q.width > 1 and q.x < r.x + x0 + d and q.x + q.width > r.x + x0 + g and q.y < r.y + y0 + y and q.y + q.height > r.y + y0 for q in a.regions), (e["barre"], e["poser"], (x0, y0, x1, y1)))
+    X, Y = r.x + x0 + (g + d) / 2, r.y + y0 + y
+    return [lambda: ev(X, Y), lambda: ev(X, Y, "LEFTMOUSE", "PRESS"), lambda: ev(X, Y, "LEFTMOUSE", "RELEASE"), rien, lambda: ok("un clic au milieu de la barre va au milieu du film", abs(v._etat["k"] - 15.5) <= 1, v._etat["k"])]
+
+
 def oublie():
     ok("Alt+X reprend tout, Échap garde ce choix", not v._etat and entree_sortie.bornes(R["p"]) is None)
 
@@ -123,5 +133,5 @@ def clic_carte():
 
 rouvre = lambda: bpy.ops.nemo_kit.preview_media("INVOKE_DEFAULT", key=cle()) and None
 ENTREE, SORTIE = [*["RIGHT_ARROW"] * 5, "I"], [*["RIGHT_ARROW"] * 9, "O"]
-deroule([esc, rien, suite, rien, rien, ouvre, rien, lit, *touches(*ENTREE, *SORTIE), marques, shot("visionneuse"), *touches("RET"), rien, rien, pose, rouvre, rien, reprend, lambda: touche("X", alt=True), rien, *touches("ESC"), rien, oublie,
+deroule([esc, rien, suite, rien, rien, ouvre, rien, lit, *touches(*ENTREE, *SORTIE), marques, shot("visionneuse"), *touches("RET"), rien, rien, pose, rouvre, rien, rien, geste(souris), reprend, lambda: touche("X", alt=True), rien, *touches("ESC"), rien, oublie,
          suite_seule, rien, *touches(*ENTREE), suite_lue, *touches(*SORTIE, "RET"), rien, rien, suite_posee, carte, *[rien] * 4, geste(clic_carte), *touches("ESC"), rien])
