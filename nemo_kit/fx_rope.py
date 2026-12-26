@@ -8,7 +8,7 @@ import re
 import time
 import numpy as np
 from mathutils.geometry import interpolate_bezier
-from . import expr_notes, exprs, fx_pile, fx_table, fx_time, trace
+from . import expr_notes, expr_sur, exprs, fx_pile, fx_table, fx_time, trace
 from .reperes import T
 
 KEY, TAG = "ak_ficelle", "AK Ficelle · "
@@ -55,7 +55,12 @@ def drawn(o, f):
             else:
                 s, n, at = int(part[0][8:-1]), int(part[1][14:-1]), {"co": 1, "handle_left": 3, "handle_right": 5}.get(part[2])
                 if at and s < len(sh) and n < len(sh[s]) - 1:
-                    sh[s][n + 1][at + d.array_index] = float(eval(d.driver.expression, V))      # écrit par connect.py : quatre opérations
+                    try:
+                        v = float(expr_sur.valeur(d.driver.expression, V))      # écrit par connect.py : quatre opérations ; filtré, un fichier piégé ne passe pas
+                    except Exception:
+                        v = None
+                    if v is not None:
+                        sh[s][n + 1][at + d.array_index] = v
     H, k = {m.name: m for m in o.modifiers if m.type == "HOOK" and m.object}, 0
     if H:
         back = exprs.matrix(o, f).inverted_safe()

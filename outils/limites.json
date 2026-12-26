@@ -18,6 +18,7 @@
    "export_rive_cles",
    "export_rive_rml",
    "expr_complete",
+   "expr_sur",
    "expr_words",
    "fichier_rendu",
    "fill2d",
