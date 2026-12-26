@@ -308,16 +308,11 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `sans_kit.py` | Blending modes in the view of a Blender without Nemo Kit, written into the project when you save. |
 | `lecteur.py` | The small reader that `sans_kit.py` leaves in the project. |
 
-## Added in 0.8.3
-
-| Module | Role |
-|---|---|
-| `expr_sur.py` | The guard for driver expressions read back from a file: only numbers, known names, plain maths and the kit's own functions are computed. Everything else is refused. |
-
 ## Added in 0.8.4
 
 | Module | Role |
 |---|---|
+| `expr_sur.py` | The guard for driver expressions read back from a file: only numbers, known names, plain maths and the kit's own functions are computed. Everything else is refused, and a power, factorial, `comb` or `perm` too large for a decimal number stops at once with an error. |
 | `expose.py` | Exposed settings of a comp: what each placed instance can set for itself. The list, the values and their units. Design: `REGLAGES_EXPOSES.md` (in French). |
 | `expose_habit.py` | An instance wears its settings: written into its reflections, taken off before a layer goes back up to the original, put on again afterwards. |
 | `expose_propose.py` | What the kit suggests exposing: texts, colours shared by several layers, still images. |

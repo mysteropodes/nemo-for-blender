@@ -1,5 +1,5 @@
 """Le garde-fou des expressions calculées en Python : ce que Nemo écrit passe, un texte piégé est refusé avant tout calcul."""
-import sys, os, math; sys.path.insert(0, os.environ["AK_TESTS"])
+import sys, os, math, time; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 from bl_ext.user_default.nemo_kit import expr_sur
 
@@ -58,6 +58,30 @@ refuse("f'{frame}'", "un texte formaté")
 vaut("max(v0, v1)", 100.0)
 refuse("max.__call__(v0)", "appel via un attribut")
 refuse("open('x')", "appel d'une fonction non fournie")
+
+# ---- un calcul permis mais démesuré s'arrête aussitôt sur une erreur, au lieu de figer Blender
+def trop_grand(expr):
+    t = time.perf_counter()
+    try:
+        expr_sur.valeur(expr, dict(NOMS))
+        ok("trop grand : " + expr, False, "a été calculée")
+    except OverflowError:
+        ok("trop grand : " + expr, time.perf_counter() - t < 0.5, round(time.perf_counter() - t, 3))
+    except Exception as e:
+        ok("trop grand : " + expr, False, "mauvaise erreur : " + repr(e))
+
+
+trop_grand("9**9**9")
+trop_grand("pow(9, pow(9, 9))")
+trop_grand("floor(9.0)**floor(9.0)**floor(9.0)")       # floor rend un nombre entier
+trop_grand("round(v0)**round(v0)**round(v0)")
+trop_grand("factorial(10**6)")
+trop_grand("comb(10**7, 5*10**6)")
+trop_grand("perm(10**7, 10**6)")
+trop_grand("perm(10**6)")
+vaut("2**10 + pow(2, 3) + pow(3, 4, 5)", 1033.0)         # les puissances ordinaires gardent leur valeur
+vaut("(-2)**3 + v0**0.5 + 2**-1", 2.5)
+vaut("factorial(5) + comb(5, 2) + perm(5, 2) + perm(4)", 174.0)
 
 # ---- une expression mal écrite lève une erreur de syntaxe, pas un refus
 try:

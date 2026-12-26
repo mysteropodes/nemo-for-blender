@@ -22,6 +22,7 @@
 - **Simplified Chinese interface**, for Blender in Simplified Chinese: panels, menus, guided tours, effects and messages. Effects and commands are still found by their English names too, or by their pinyin initials in the command search. *Translated by gasdyueer.*
 
 **Fixed**
+- **Security**: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused, so a project received from someone else can no longer run code on your computer. A calculation too large to finish, such as `9**9**9`, stops at once instead of freezing Blender.
 - Switching a comp to the flat view and back to 3D now brings the camera back exactly as it was: keyframes, lens, angle and links.
 - Turning on the 3D cube of a layer gives the comp its perspective at once. In a flat comp it used to squash the layer.
 - Tracking no longer stops after one frame once Esc has been pressed. *Reported and first fixed by salahhim.*
@@ -42,11 +43,6 @@
 **Known limits**
 - A drawing with many strokes is slow to show and render once a mask or a matte cuts it: every stroke is cut again on each frame.
 - **Cut Out Subject** with SAM 2 has been tested with a stand-in, never with the real model. If you try it, tell us how it goes.
-
-## [0.8.3] - in progress
-
-**Fixed**
-- Security: an expression read from a project file is now checked before Nemo Kit computes it. Anything other than plain maths is refused.
 
 ## [0.8.2] - 2026-12-25, for Mac, Windows and Linux
 
