@@ -1,6 +1,6 @@
 # Every file
 
-The 578 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 579 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -600,6 +600,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `vitrine.py` | Une vitrine : un volet qui montre des images, en vignettes ou en liste, avec leur nom, une étoile et des titres |
 | `vitrine_images.py` | Les images des vitrines : pour les effets une planche d'images fixes, et pour chaque effet ou préréglage une petite planche de douze images qui bougent |
 | `vue_main.py` | Espace, comme dans After : tenue, la main apparaît et tirer déplace la vue ou la timeline ; relâchée sans avoir tiré, elle lance ou arrête la lecture |
+| `vue_timeline.py` | La timeline du kit sous une vue 3D : un bouton de l'en-tête de la vue l'ouvre en bas de cette vue, le clic suivant la referme |
 | `web.py` | Export pour le web : GIF animé (avec ffmpeg, s'il est sur l'ordinateur) et Lottie (formes, textes, aplats et images, en vectoriel) |
 | `workarea.py` | La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme) |
 | `workshop.py` | L'onglet « Outils » de la colonne de droite : les modules qui le composent, leurs commandes dans la recherche, leurs lignes dans le menu Fenêtre |

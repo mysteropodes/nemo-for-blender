@@ -52,6 +52,7 @@ f bords_ecran
 f scene_compo_ecran
 f depart_ecran
 f dopesheet_ecran
+f vue_timeline_ecran
 f rythme_ecran
 f contour_ecran
 f bouches_ecran
