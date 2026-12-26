@@ -1,9 +1,9 @@
-"""Relier des calques par un trait qui les suit, et attacher les points d'une forme à des nuls.
+"""Relier des calques par un trait qui les suit, et détacher une forme de ce qui tire ses points.
 Le trait est une forme comme une autre : contour, tirets, début et fin s'animent dans Options d'effet."""
 import bpy
 from bpy.props import EnumProperty
 from mathutils import Vector
-from . import bench, dossier, dossiers_lus, folders, pen_points, shape_look, trace
+from . import bench, dossier, dossiers_lus, folders, nuls_points, pen_points, shape_look
 from .empile import sync_stack
 from .pen_points import hooked, shown
 from .reperes import T
@@ -99,32 +99,6 @@ def connect(context, L, how, bend, under=True):
     return line
 
 
-def point_nulls(context, o):
-    """Un nul par point de la forme ; la forme les suit"""
-    made, k = [], 0
-    s = context.scene
-    where = o.users_collection[0]
-    for n, sp in enumerate(o.data.splines):
-        for j, p in enumerate(sp.bezier_points):
-            e = bpy.data.objects.new(f"{o.name} · point {k + 1}", None)
-            e.empty_display_type, e.empty_display_size = "PLAIN_AXES", .25
-            where.objects.link(e)
-            e.location = (o.matrix_world @ p.co)[:2] + (0,)
-            e.ak_ordre = o.ak_ordre - 1
-            made.append((e, k))
-            k += 1
-    context.view_layer.update()
-    for e, i in made:
-        m = o.modifiers.new(f"Point {i + 1}", "HOOK")
-        m.object = e
-        m.vertex_indices_set([i * 3, i * 3 + 1, i * 3 + 2])
-        m.matrix_inverse = e.matrix_world.inverted() @ o.matrix_world
-        m.show_expanded = False
-        o.modifiers.move(len(o.modifiers) - 1, i)       # avant les effets, qui partent du tracé déjà bougé
-    sync_stack(s)
-    return [e for e, _i in made]
-
-
 class AK_OT_connect(bench.Op, bpy.types.Operator):
     "Un trait relie les points d'ancrage des calques sélectionnés, et les suit"
     bl_idname = "nemo_kit.connect"
@@ -185,18 +159,15 @@ class AK_OT_point_nulls(bench.Op, bpy.types.Operator):
     bl_label = "Nuls sur les points"
 
     def execute(self, context):
-        L = [o for o in bench.picked(context) if o.type == "CURVE"]
-        if not L:
+        o = next((o for o in bench.picked(context) if o.type == "CURVE"), None)
+        if o is None:
             return self.no("Sélectionner d'abord une forme")
-        o = L[0]
-        if KEY in o or any(m.type == "HOOK" for m in o.modifiers):
-            return self.no("Les points de cette forme suivent déjà des calques")
-        if trace.animated(o):
-            return self.no("Cette forme a un tracé animé : enlever ses clés de Tracé d'abord")
-        n = sum(len(s.bezier_points) for s in o.data.splines)
-        if n > 60:
-            return self.no(f"{n} points : 60 au plus")
-        T().pick(context, point_nulls(context, o))
+        busy = nuls_points.held(o)
+        pts = [k for k in range(len(nuls_points.spots(o))) if k not in busy]
+        no = nuls_points.why_not(o, "DRIVE", pts)
+        if no:
+            return self.no(no)
+        T().pick(context, nuls_points.drive(context, o, pts))
         bench.redraw()
         return {"FINISHED"}
 

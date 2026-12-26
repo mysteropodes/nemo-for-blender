@@ -1,5 +1,6 @@
 """Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit"""
 import bpy
+from . import nuls_points_ui
 from .outil_actif import current
 from .tools import under
 from .units import T, comp_view
@@ -27,7 +28,7 @@ class AK_OT_view_box(bpy.types.Operator):
 
 
 class AK_OT_view_menu(bpy.types.Operator):
-    "Clic droit dans la compo : le menu du calque sous la souris, ou Nouveau dans le vide"
+    "Clic droit dans la compo : le menu du point ou du calque sous la souris, ou Nouveau dans le vide"
     bl_idname = "nemo_kit.view_menu"
     bl_label = "Menu de la compo"
 
@@ -36,6 +37,9 @@ class AK_OT_view_menu(bpy.types.Operator):
         return bool(T()) and comp_view(context) and context.mode == "OBJECT"
 
     def invoke(self, context, event):
+        if nuls_points_ui.take(context, event.mouse_region_x, event.mouse_region_y):
+            bpy.ops.wm.call_menu(name="AK_MT_nuls_point")
+            return {"FINISHED"}
         was, at = context.selected_objects, (event.mouse_region_x, event.mouse_region_y)
         active = context.view_layer.objects.active
         bpy.ops.view3d.select("EXEC_DEFAULT", location=at, deselect_all=True)

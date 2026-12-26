@@ -12,6 +12,8 @@
   - Transition: *Burning Paper*.
 
   The ones that move do so on their own, with a speed you can set to zero, and an evolution you can animate. *Several come from the Nemo app.*
+- **Nulls on path points**: right-click a point of a path in the comp and add a null on it, on the points you selected, or on the whole path. The nulls control the points, or follow them. They also follow animated paths and shapes bent by Shapper.
+- **A null along a path**: one command puts a null on the path, and its position from start to end, offset and orientation are in Effect controls, ready to animate.
 
 **Changed**
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.

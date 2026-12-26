@@ -169,6 +169,8 @@ l t_maj
 l t_palette
 l t_eclate
 l t_copies
+l t_nuls_points
+f nuls_ecran
 l t_poses
 l t_noms
 l t_physique
