@@ -5,6 +5,10 @@
 **New**
 - **Drive Nemo Kit from a terminal, or with an AI**: a [guide](docs/PILOTER.md) and a small tool, `outils/nemo.py`, to read a project, run a script and render without opening a window, or to let an AI work in your open Blender through an MCP server made for Blender.
 - **Shape or Mask, with the Pen and the shape tools**: with a layer selected, two buttons at the top of the comp say what you draw, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the tools do what they did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path. Double-clicking a shape tool puts a mask at the size of the layer.
+- **Undo Pre-compose**: right-click a comp placed in another one, and its layers come back into the open comp, in the same place, at the same time and with the same picture. Also in the search, and with Cmd+Shift+G. The original comp stays in the project.
+  - If the nested comp moves, turns in 3D or has a parent, a null takes over and the layers follow it.
+  - If it has effects, an opacity, a matte, a blend mode or another speed, its layers stay in a folder that keeps them, and the kit says why. Ungroup that folder to take them out without it.
+  - Layers are no longer cut by the frame of the nested comp.
 
 **Changed**
 - **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.

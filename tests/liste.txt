@@ -103,6 +103,8 @@ p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine
 p t_comps convertir,reglages,fichier,annule
 p t_comps nouveau08,bords,effets08
 l t_comps_annule
+p t_unprecomp simple,decalee,coupee,fixe,cadre,animee
+p t_unprecomp garde,niveaux,dossiers,plusieurs,masques,annule,fichier
 l t_rendu_fil
 l t_diag_scenes
 l t_comps_etape
