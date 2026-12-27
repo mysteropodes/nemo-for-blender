@@ -6217,6 +6217,7 @@
 "Une poignée, ou l'intérieur : zone sensible, sans dessin": "手柄或内部：活动区域，不绘制任何内容",
 "Une propriété, deux clés, un lissage : c'est la base de tout.": "一个属性，两个关键帧，一次缓动：这是一切的基础。",
 "Une rangée sur deux est décalée d'un demi-pas": "每隔一行偏移半个步长",
+"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "3D 场景跟随自己的摄像机：不能设置父级",
 "Une seule couleur": "单一颜色",
 "Une seule image": "单帧",
 "Une sortie : le calque part de sa place": "出场：图层离开其位置",

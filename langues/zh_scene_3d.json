@@ -23,5 +23,6 @@
 "Montrer la scène 3D dans la compo": "在合成中显示 3D 场景",
 "Une compo ne montre qu'une scène 3D : la première est posée": "一个合成只能显示一个 3D 场景：已放置第一个",
 "La scène 3D ne se copie pas et ne se range pas ailleurs : régler son début et sa fin, la masquer ou la remplacer": "3D 场景不能复制，也不能移入文件夹或其他合成：可以设置其起点和终点、隐藏或替换它",
-"Remplacer la scène 3D": "替换 3D 场景"
+"Remplacer la scène 3D": "替换 3D 场景",
+"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "3D 场景跟随自己的摄像机：不能设置父级"
 }

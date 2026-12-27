@@ -6164,6 +6164,7 @@
 "Une poignée, ou l'intérieur : zone sensible, sans dessin": "A handle, or the inside: active area, nothing drawn",
 "Une propriété, deux clés, un lissage : c'est la base de tout.": "One property, two keyframes, an ease: that is the base of everything.",
 "Une rangée sur deux est décalée d'un demi-pas": "Every other row is offset by half a step",
+"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "A 3D scene follows its own camera: it takes no parent",
 "Une seule couleur": "One single color",
 "Une seule image": "Single frame",
 "Une sortie : le calque part de sa place": "An exit: the layer leaves its place",

@@ -94,13 +94,18 @@ def _lampe(d):
     return [d.type, out, lumiere.noeuds(d.node_tree) if d.use_nodes else ""]
 
 
+def _parfois(k):
+    """Ce calque a-t-il un début, une fin, ou l'œil éteint ? Son ciel ne couvre alors pas toute la compo"""
+    return bool(getattr(k, "ak_duree", False) or k.hide_render)
+
+
 def signe(c, k, s):
     """L'état de la scène, vu de la compo : tant qu'il ne change pas, il n'y a rien à accorder"""
     objets, lampes = montres(s)
     cam = s.camera
     d = cam and cam.data
     f = d and d.dof
-    q = [k.name, k.instance_collection.name if k.instance_collection else "", [o.name for o in objets], [(o.name, bool(o.animation_data), _lampe(o.data)) for o in lampes], lumiere.empreinte(s.world), comp.size_units(c), c.camera.name if c.camera else "",
+    q = [k.name, k.instance_collection.name if k.instance_collection else "", [o.name for o in objets], [(o.name, bool(o.animation_data), _lampe(o.data)) for o in lampes], lumiere.empreinte(s.world, _parfois(k)), [_parfois(k), *(comp.get_background(c) if _parfois(k) else ())], comp.size_units(c), c.camera.name if c.camera else "",
          cam and (cam.name, d.name, d.type, d.sensor_fit, round(d.sensor_width, 4), round(d.sensor_height, 4), f.use_dof, f.focus_object.name if f.focus_object else "", f.aperture_blades, round(f.aperture_rotation, 4), round(f.aperture_ratio, 4)), _etat(s)]
     return json.dumps(q, default=str)
 
@@ -166,7 +171,7 @@ def accorder(c, k=None):
     for o in lampes:
         q.objects.link(lumiere.copie(o, e, V))
     w = c.world
-    c.world = lumiere.ciel(s.world, s.camera)
+    c.world = lumiere.ciel(s.world, s.camera, *((k, comp.get_background(c)) if _parfois(k) else ()))
     lumiere.jeter_ciel(w)
     _mettre(c, _etat(s))
     k[SIGNE] = signe(c, k, s)

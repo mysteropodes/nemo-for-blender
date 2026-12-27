@@ -1,7 +1,7 @@
 """Ce que partagent les outils de l'onglet « Outils » : le volet, les calques choisis, des courbes de Bézier simples tirées de valeurs image par image."""
 import numpy as np
 from mathutils import Vector
-from . import cadres, dossier, expr_notes, pivot_place
+from . import cadres, decor_marques, dossier, expr_notes, pivot_place
 from .comp import PX
 from .reperes import T, in_comp
 
@@ -32,7 +32,7 @@ def fps(s):
 def picked(context, folders=False):
     """Les calques choisis, du haut vers le bas de la timeline, sans la caméra ni ceux qui sont verrouillés"""
     from .dossiers_lus import ordered
-    return [o for o in ordered(context.scene) if o.select_get() and not o.hide_select and o.type not in {"CAMERA", "LIGHT"} and "ak_dessous" not in o and (folders or not dossier.is_ctl(o))]
+    return [o for o in ordered(context.scene) if o.select_get() and not o.hide_select and not decor_marques.est(o) and o.type not in {"CAMERA", "LIGHT"} and "ak_dessous" not in o and (folders or not dossier.is_ctl(o))]
 
 
 def size(o):

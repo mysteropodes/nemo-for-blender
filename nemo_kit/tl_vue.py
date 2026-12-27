@@ -2,7 +2,7 @@
 import math
 import threading
 import bpy
-from . import dossier, dossiers_lus, jeu, precomp, tl_data
+from . import decor_marques, dossier, dossiers_lus, jeu, precomp, tl_data
 from .fx_comp import visibility
 from .reperes import backstage
 
@@ -56,6 +56,7 @@ def _guide(o):
 
 def _hide(o, picked):
     """Hors de l'image. Choisi, il reste en fil de fer dans la vue, pour qu'on puisse encore le retoucher"""
+    picked = picked and not decor_marques.est(o)        # une scène 3D n'a pas de fil de fer : elle s'éteint tout à fait
     if HID not in o:
         o[HID] = MARK | (0 if o.hide_render else RENDER) | (0 if o.hide_viewport else VIEW)
     elif o[HID] & MARK and not o[HID] & VIEW and not o.hide_viewport:       # c'était un calque guide, encore dans la vue

@@ -23,3 +23,9 @@ def sans(op, L):
     if op is not None and len(out) < len(L):
         op.report({"INFO"}, "La scène 3D ne se copie pas et ne se range pas ailleurs : régler son début et sa fin, la masquer ou la remplacer")
     return out
+
+
+def lache(op, context):
+    """Ne plus choisir la scène 3D, avant une commande qui copierait ou effacerait ce qui est choisi"""
+    for o in set(context.selected_objects) - set(sans(op, context.selected_objects)):
+        o.select_set(False)

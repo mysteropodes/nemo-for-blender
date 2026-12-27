@@ -60,13 +60,21 @@ def tourne_t_il(monde):
     return monde is not None and monde.node_tree is not None and bool(_directions(monde.node_tree))
 
 
-def ciel(monde, cam):
-    """Le ciel à donner à la compo : l'original, ou une copie qui tourne avec la caméra de la scène, puisque c'est la scène qui bouge devant celle de la compo"""
-    if not tourne_t_il(monde):
+def ciel(monde, cam, k=None, fond=(0, 0, 0)):
+    """Le ciel à donner à la compo : l'original, ou une copie qui tourne avec la caméra de la scène, puisque c'est la scène qui bouge devant celle de la compo.
+    k : le calque de la scène, quand il ne se voit pas tout le temps ; la compo montre alors son propre fond, de la couleur donnée"""
+    if not tourne_t_il(monde) and k is None:
         return monde
-    w = monde.copy()
-    w.name, w[DE] = monde.name, monde
+    if monde is None:
+        w = bpy.data.worlds.new("Fond compo")
+        next(n for n in w.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (0, 0, 0, 1)
+        w[DE] = 1
+    else:
+        w = monde.copy()
+        w.name, w[DE] = monde.name, monde
     nt = w.node_tree
+    if k is not None:
+        _alterne(nt, k, fond)
     L = _directions(nt)
     for q in L:
         r = nt.nodes.new("ShaderNodeVectorRotate")
@@ -86,6 +94,19 @@ def ciel(monde, cam):
     return w
 
 
+def _alterne(nt, k, fond):
+    """Le ciel de la scène quand son calque se voit, le fond de la compo sinon"""
+    fin = nt.get_output_node("ALL") or nt.nodes.new("ShaderNodeOutputWorld")
+    m, b = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeBackground")
+    m.location, b.location = (fin.location.x, fin.location.y + 200), (fin.location.x - 200, fin.location.y + 300)
+    b.inputs[0].default_value = (*fond, 1)
+    if fin.inputs[0].is_linked:
+        nt.links.new(fin.inputs[0].links[0].from_socket, m.inputs[1])
+    nt.links.new(b.outputs[0], m.inputs[2])
+    nt.links.new(m.outputs[0], fin.inputs[0])
+    pilote(m.inputs[0], "default_value", -1, "h", {"h": ("OBJECT", k, "hide_render")})
+
+
 def jeter_ciel(w):
     if w is not None and DE in w and not w.users:
         bpy.data.worlds.remove(w)
@@ -96,8 +117,8 @@ def noeuds(nt):
     return repr([(n.type, getattr(getattr(n, "image", None), "name", ""), [getattr(q, "default_value", 0) if q.type in {"VALUE", "INT", "BOOLEAN"} else tuple(q.default_value) for q in n.inputs if q.type in {"VALUE", "INT", "BOOLEAN", "RGBA", "VECTOR"}]) for n in nt.nodes]) if nt else ""
 
 
-def empreinte(monde):
+def empreinte(monde, copie=False):
     """De quoi voir qu'un ciel copié n'est plus à jour"""
-    if not tourne_t_il(monde):
+    if monde is None or not copie and not tourne_t_il(monde):
         return monde.name if monde else ""
     return monde.name + noeuds(monde.node_tree)
