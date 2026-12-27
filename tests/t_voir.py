@@ -38,6 +38,7 @@ def suivi():
     o = S().objects["Carré"]; ok("les poignées du calque retouché suivent", abs(o.matrix_world.to_scale().x - .9) < 1e-4, tuple(o.matrix_world.to_scale()))
     d = abs(image() - D["f"]).max(2) if image().shape == D["f"].shape else None; ok("ce qu'on change dans l'une se voit dans l'autre", d is not None and 1 < (d > 40).mean() * 100 < 60, d is not None and round(float((d > 40).mean() * 100), 1)); photo("retouche"); D["calme"] = VV._vie["compte"]
 def repos(): ok("au repos, plus rien ne se calcule", VV._vie["compte"] == D["calme"], VV._vie["compte"] - D["calme"])
+def calme_(): D["calme"] = VV._vie["compte"]
 def reserve():
     s = S(); s.use_preview_range, s.frame_preview_start, s.frame_preview_end = True, 0, 3; calme(); remplis(4); D["pretes"] = len(AG.pretes(s)); voir.etat["V1"].vieux = True
 def gardees(): n = len(AG.pretes(S())); ok("un viewer qui se met à jour ne jette pas l'aperçu gardé", n == D["pretes"] == 4, (n, D["pretes"]))
@@ -84,6 +85,6 @@ if os.environ.get("DIAGV"):
 r3 = [rien] * 3; r8 = [rien] * 8
 L = [monte, *r8, film, *r8, ref, ouvre, *r3, att(), range_, logo, *r3, att(), reste, retouche, *r3, att(), suivi]
 if P in ("simple", "fusion"): L += [*r8, repos, reserve, *r3, att(), gardees, avance, *r3, att(), suit, joue, *r8, lit, arrete, rien, reprend_, *r3, att(), ouvre_lui, *r3, compare]
-if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
+if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), calme_, *r8, repos, trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
 if P == "projet": L += [libre, *r8, deux, *r3, att("V2"), detache, *r8, att("V2"), dehors, rentre, *r8, annule, *r8, apres, garde, *r8, *r8, att("V2"), relu, ferme, *r8, fini]
 lance(L)

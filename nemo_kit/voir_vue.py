@@ -43,7 +43,7 @@ def _un(k, r, ici):
         return False
     apercu_image.reveille(lieu)
     v.vieux = False                                     # avant : ce qui change pendant qu'on dessine redemandera une image
-    tex = voir_image.prend(s, lieu, f, su[2], n)
+    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None])
     if tex is None:
         v.vieux = True
         return True

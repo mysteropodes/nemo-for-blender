@@ -101,21 +101,25 @@ def _fond(s, at, taille, n):
         pass
 
 
-def _remet(vl):
+def _remet(vl, compos):
     """Rend sa place à chaque calque de la compo ouverte. Blender l'écrit d'après la dernière compo calculée ; or une compo qui se sert
-    d'un calque sans le montrer elle-même l'y pose de travers, et les poignées du calque resteraient en arrière"""
+    d'un calque sans le montrer elle-même l'y pose de travers, et les poignées du calque resteraient en arrière.
+    La compo ouverte passe donc en dernier ; les autres d'abord, sinon Blender les recalculerait plus tard et y verrait un changement"""
     dg = vl.depsgraph
     L = [o for o in vl.objects if o.matrix_world != o.evaluated_get(dg).matrix_world]
     for o in L:
-        o.update_tag()
+        o.update_tag(refresh={"OBJECT"})
     if L:
+        for s in compos:
+            s.view_layers[0].update()
         vl.update()
 
 
-def prend(s, lieu, f, taille, n):
-    """L'image de la compo s à son image f, en n échantillons, à cette taille. None : pas possible maintenant"""
+def prend(s, lieu, f, taille, n, autres=()):
+    """L'image de la compo s à son image f, en n échantillons, à cette taille ; autres : les compos des autres viewers. None : pas possible maintenant"""
     if not apercu_image.possible() or s.camera is None:
         return None
+    ici = lieu[0].scene
     lieu[0].view_layer.update()                         # d'abord la compo ouverte : _remet compare avec ce qu'elle vient de calculer
     vl = s.view_layers[0]
     at = types.SimpleNamespace(view_layer=vl), *lieu[1:]
@@ -133,5 +137,5 @@ def prend(s, lieu, f, taille, n):
             toile = apercu_image._dessine(s, at, n, taille, cam.matrix_world.normalized().inverted(), proj, apercu_cadre.seul(s, at))
             tex = apercu_image._texture(taille)
             apercu_image._copie(toile.texture_color, (0, 0), taille, tex)
-    _remet(lieu[0].view_layer)
+        _remet(lieu[0].view_layer, {s, *autres} - {ici})                 # ici, tant que personne n'écoute : l'aperçu gardé en mémoire n'est pas à refaire
     return tex
