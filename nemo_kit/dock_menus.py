@@ -1,7 +1,7 @@
 """Ranger les volets par les menus : le menu Fenêtre, les dispositions, tout ce qu'on peut faire d'un volet, et leurs lignes dans la recherche."""
 import bpy
 from bpy.props import EnumProperty, StringProperty
-from . import dispo_arbre as arbre, dispo_fournies as fournies, dispo_gestes, docking, floating, kease, units
+from . import dispo_arbre as arbre, dispo_fournies as fournies, dispo_gestes, docking, floating, kease, units, voir
 from .dispositions import cache, find, groupe, label, ou, ouvre, put, rend, tabs
 
 _now, _saved = docking._now, docking._saved
@@ -287,11 +287,16 @@ def barre(l, context):
 
 
 # ---------------------------------------------------------------- le menu Fenêtre
+def viewers():
+    """Les viewers en plus, où qu'ils soient ouverts"""
+    return [k for n in (_now["arbre"], *(f["a"] for f in _now["fen"])) if n is not None for k in arbre.feuilles(n) if voir.est(k)]
+
+
 class AK_MT_detach(bpy.types.Menu):
     bl_label = "Détacher dans une fenêtre"
 
     def draw(self, context):
-        for k in (*ZONES, *(g for g, L in _now["G"].items() if L)):
+        for k in (*ZONES, *viewers(), *(g for g, L in _now["G"].items() if L)):
             if k != "KEASE" or kease.there():
                 on = bool(any(k in arbre.feuilles(f["a"]) for f in _now["fen"]))
                 n = docking.nomme(k)
@@ -303,6 +308,11 @@ def menu(l):
     """Lignes du menu Fenêtre : la disposition, puis tous les volets. Coché : ouvert ; un clic le met devant, un deuxième le ferme"""
     l.menu("AK_MT_layout")
     l.menu("AK_MT_detach")
+    l.separator()
+    l.operator("nemo_kit.voir", text="Nouveau viewer", icon="BLANK1").do = "NEW"
+    for k in viewers():
+        o = l.operator("nemo_kit.pane", text=docking.nomme(k), icon="CHECKMARK", translate=False)
+        o.pane, o.do = k, "SHOW"
     l.separator()
     if kease.there():
         o = l.operator("nemo_kit.pane", text="Kease", icon="CHECKMARK" if ou(_now, "KEASE") is not None else "BLANK1")

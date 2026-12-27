@@ -1,0 +1,17 @@
+{
+"Nouveau viewer": "New Viewer",
+"Viewer {0}": "Viewer {0}",
+"Ouvrir une compo": "Open a comp",
+"Aucune compo": "No comp",
+"Compo de ce viewer": "Comp in this viewer",
+"Suivre la compo ouverte": "Follow the open comp",
+"Zoom du viewer": "Viewer zoom",
+"Ouvrir un viewer de plus, verrouillé sur la compo ouverte : il la montre encore quand on en ouvre une autre": "Open one more viewer, locked to the open comp: it keeps showing it when you open another one",
+"Cadenas fermé : ce viewer reste sur sa compo. Cadenas ouvert : il suit la compo ouverte": "Locked: this viewer stays on its comp. Unlocked: it follows the open comp",
+"Ouvrir cette compo pour y travailler. Un double-clic dans l'image fait la même chose": "Open this comp to work in it. Double-clicking the picture does the same",
+"Fermer ce viewer": "Close this viewer",
+"Viewers en plus": "Extra viewers",
+"Déjà {0} viewers ouverts : en fermer un d'abord": "{0} viewers are already open: close one first",
+"Dans un viewer : tirer pour déplacer l'image, molette ou deux doigts pour zoomer, double-clic pour ouvrir la compo": "In a viewer: drag to move the picture, wheel or two fingers to zoom, double-click to open the comp",
+"Naviguer dans un viewer": "Navigate in a viewer"
+}

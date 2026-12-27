@@ -1,0 +1,137 @@
+"""Les viewers en plus : l'image d'une compo qui n'est pas celle qu'on a ouverte, effets et modes de fusion compris. Blender ne montre qu'une scène par fenêtre ;
+la compo se dessine donc à part, avec les réglages de la vue de la compo ouverte, puis son image se pose dans le viewer (voir_vue.py)."""
+import contextlib
+import types
+import bpy
+from . import anim2d, apercu_cadre, apercu_cles, apercu_image, comp_lu, fusion_ordre, fusion_vue, temps_lecture
+
+
+# ---------------------------------------------------------------- où et quand
+def hote():
+    """(fenêtre, aire, région, vue) : la plus grande vue 3D. C'est elle qui prête ses réglages au dessin"""
+    best = None
+    for w in bpy.context.window_manager.windows:
+        for a in w.screen.areas:
+            r = next((r for r in a.regions if r.type == "WINDOW"), None) if a.type == "VIEW_3D" else None
+            if r and r.width > 8 and r.height > 8 and (best is None or r.width * r.height > best[2].width * best[2].height):
+                best = w, a, r, a.spaces.active
+    return best
+
+
+def _descend(haut, f, bas):
+    """L'image de la compo « bas » quand celle où elle est posée est à l'image f ; None si elle n'y est pas, ou sans temps à elle"""
+    pile, vues = [(haut, f)], {haut}
+    while pile:
+        c, t = pile.pop(0)
+        for k in comp_lu.uses(c):
+            s = comp_lu.comp_of(k)
+            if s is None or s in vues or not temps_lecture.on_(k):
+                continue
+            g = temps_lecture.case(temps_lecture.image(k, temps_lecture.clock(c, t)(k), c))
+            if s == bas:
+                return g
+            vues.add(s)
+            pile.append((s, g))
+    return None
+
+
+def _remonte(haut, bas, but):
+    """L'image de « haut » où « bas » est à l'image but : de proche en proche depuis celle où l'on est. None si elle ne passe jamais"""
+    f, vues = haut.frame_current, set()
+    for _ in range(12):
+        if f in vues:
+            break
+        vues.add(f)
+        g = _descend(haut, f, bas)
+        if g is None:
+            return None
+        if g == but:
+            return f if haut.frame_start <= f <= haut.frame_end else None
+        f = max(haut.frame_start, min(haut.frame_end, f + but - g))
+    return None
+
+
+def image_de(s, ouverte):
+    """L'image que montre la compo s : elle suit la tête de lecture de la compo ouverte si l'une est posée dans l'autre ; sinon, elle reste à la sienne"""
+    if s == ouverte:
+        return s.frame_current
+    f = None
+    if s in comp_lu.parts(ouverte):
+        f = _descend(ouverte, ouverte.frame_current, s)
+    elif ouverte in comp_lu.parts(s):
+        f = _remonte(s, ouverte, ouverte.frame_current)
+    return s.frame_current if f is None else max(s.frame_start, min(s.frame_end, f))
+
+
+def liees(a, b):
+    """Changer l'une peut-il changer l'image de l'autre ?"""
+    return a == b or b in comp_lu.parts(a) or a in comp_lu.parts(b)
+
+
+# ---------------------------------------------------------------- dessiner
+@contextlib.contextmanager
+def _reglee(sp):
+    """La vue qui prête ses réglages est peut-être en fil de fer : le viewer, lui, montre toujours la compo finie"""
+    sh, avant = sp.shading, sp.shading.type
+    try:
+        if avant not in {"MATERIAL", "RENDERED"}:
+            sh.type = "MATERIAL"
+        yield
+    finally:
+        if sh.type != avant:
+            sh.type = avant
+
+
+def _fond(s, at, taille, n):
+    """L'image des modes de fusion et des calques d'effets, posée sur l'écran de cette compo-là"""
+    vl, o = at[0].view_layer, fusion_vue._find(s)
+    plan = fusion_vue._plan(s, at) if fusion_ordre.wanted(s) and not s.camera.data.dof.use_dof else None
+    if not plan:
+        if o is not None and not o.hide_viewport:
+            o.hide_viewport = True
+            vl.update()
+        return
+    o = fusion_vue._screen(s, taille)
+    if plan["fx"]:
+        fusion_vue._asides(s, taille, plan["fx"])
+        fusion_vue._follow(s)
+    vl.update()
+    fusion_vue._view.update(plan, img=fusion_vue._picture(o), stale=False, fine=True, job=None, go=False)
+    for _q in fusion_vue._compose(s, at, n):
+        pass
+
+
+def _remet(vl):
+    """Rend sa place à chaque calque de la compo ouverte. Blender l'écrit d'après la dernière compo calculée ; or une compo qui se sert
+    d'un calque sans le montrer elle-même l'y pose de travers, et les poignées du calque resteraient en arrière"""
+    dg = vl.depsgraph
+    L = [o for o in vl.objects if o.matrix_world != o.evaluated_get(dg).matrix_world]
+    for o in L:
+        o.update_tag()
+    if L:
+        vl.update()
+
+
+def prend(s, lieu, f, taille, n):
+    """L'image de la compo s à son image f, en n échantillons, à cette taille. None : pas possible maintenant"""
+    if not apercu_image.possible() or s.camera is None:
+        return None
+    lieu[0].view_layer.update()                         # d'abord la compo ouverte : _remet compare avec ce qu'elle vient de calculer
+    vl = s.view_layers[0]
+    at = types.SimpleNamespace(view_layer=vl), *lieu[1:]
+    apercu_image._chez_soi()
+    with apercu_cles.muet(), anim2d.comme_lu(s, vl), apercu_image._a_part(), _reglee(at[3]):
+        fusion_vue._view.clear()
+        with bpy.context.temp_override(scene=s, view_layer=vl):
+            if s.frame_current != f:
+                s.frame_current = f
+            vl.update()
+            _fond(s, at, taille, n)
+            dg, r = vl.depsgraph, s.render
+            cam = s.camera.evaluated_get(dg)
+            proj = cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
+            toile = apercu_image._dessine(s, at, n, taille, cam.matrix_world.normalized().inverted(), proj, apercu_cadre.seul(s, at))
+            tex = apercu_image._texture(taille)
+            apercu_image._copie(toile.texture_color, (0, 0), taille, tex)
+    _remet(lieu[0].view_layer)
+    return tex

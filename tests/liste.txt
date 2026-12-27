@@ -487,6 +487,10 @@ f apercu_gestes
 f apercu_zoom simple
 f apercu_zoom reglages
 f apercu_zoom lourd
+f voir simple
+f voir fusion
+f voir deux
+f voir projet
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8

@@ -1,6 +1,6 @@
 # Every file
 
-The 615 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 618 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -387,6 +387,8 @@ The comp, its layers, the effects, the render.
 | `valeurs.py` | Valeurs affichées comme dans After : position en pixels depuis le coin haut gauche, échelle en %, rotation en degrés |
 | `vecto.py` | D'une image à des tracés : quelques couleurs, des zones nettes, puis le contour de chacune, suivi par l'outil de Blender (Grease Pencil) |
 | `video_branche.py` | Brancher la vidéo d'un calque et ses copies sur le temps |
+| `voir.py` | Les viewers en plus : ce que chacun montre |
+| `voir_image.py` | Les viewers en plus : l'image d'une compo qui n'est pas celle qu'on a ouverte, effets et modes de fusion compris |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
 
@@ -635,6 +637,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `visionneuse.py` | La visionneuse : regarder un média du panneau Projet avant de le poser, et choisir son point d'entrée et son point de sortie (entree_sortie.py), comme la visionneuse source de DaVinci Resolve |
 | `vitrine.py` | Une vitrine : un volet qui montre des images, en vignettes ou en liste, avec leur nom, une étoile et des titres |
 | `vitrine_images.py` | Les images des vitrines : pour les effets une planche d'images fixes, et pour chaque effet ou préréglage une petite planche de douze images qui bougent |
+| `voir_vue.py` | Les viewers en plus, à l'écran : leur image, la barre du haut avec le cadenas, la souris, et le minuteur qui les tient à jour pendant qu'on travaille dans une autre compo |
 | `vue_main.py` | Espace, comme dans After : tenue, la main apparaît et tirer déplace la vue ou la timeline ; relâchée sans avoir tiré, elle lance ou arrête la lecture |
 | `vue_timeline.py` | La timeline du kit sous une vue 3D : un bouton de l'en-tête de la vue l'ouvre en bas de cette vue, le clic suivant la referme |
 | `web.py` | Export pour le web : GIF animé (avec ffmpeg, s'il est sur l'ordinateur) et Lottie (formes, textes, aplats et images, en vectoriel) |
