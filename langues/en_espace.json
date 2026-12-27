@@ -27,7 +27,6 @@
 "Dessiner dans l'espace. Alt : tourner autour": "Draw in space. Alt: orbit",
 "Trait dans l'espace": "Stroke in space",
 "Commencer sur un objet ou un volume guide": "Start on an object or a guide volume",
-"Ce plan se voit par la tranche : tourner la vue ou changer de plan": "This plane is seen edge-on: orbit the view or pick another plane",
 "Cliquer sur un objet, un volume guide ou un trait : le plan de dessin s'y pose et prend son inclinaison": "Click an object, a guide volume or a stroke: the drawing plane lands there and takes its tilt",
 "Poser le plan": "Place the plane",
 "Cliquer sur un objet, un volume guide ou un trait    Échap : annuler": "Click an object, a guide volume or a stroke    Esc: cancel",
@@ -43,7 +42,6 @@
 "Pose un volume pour se guider. Il n'apparaît jamais au rendu": "Adds a volume to guide you. It never appears in the render",
 "La compo passe en 3D. Alt + glisser tourne autour du dessin": "The comp is now 3D. Alt + drag orbits the drawing",
 "Alt + glisser tourne autour du dessin": "Alt + drag orbits the drawing",
-"Une flèche pousse le plan, deux anneaux l'inclinent": "An arrow pushes the plane, two rings tilt it",
 "3D drawing, dessiner en 3D, Grease Pencil 3D, Quill, volume": "3D drawing, draw in 3D, Grease Pencil 3D, Quill, volume",
 "Volume guide : {0}": "Guide volume: {0}",
 "3D guide, repère, perspective, primitive": "3D guide, reference, perspective, primitive",
@@ -52,7 +50,10 @@
 "Bouger le plan de dessin": "Move the drawing plane",
 "Glisser : le plan de dessin suit. Maj : de 15 en 15 degrés": "Drag: the drawing plane follows. Shift: 15-degree steps",
 "Glisser : le plan suit    Maj : pas de 15°    Échap : annuler": "Drag: the plane follows    Shift: 15° steps    Esc: cancel",
-"Basculer": "Tip",
-"Pivoter": "Pivot",
-"Pousser": "Push"
+"Pousser": "Push",
+"Incliner": "Tilt",
+"Ce plan se voyait par la tranche : la vue se tourne vers lui": "This plane was seen edge-on: the view turns toward it",
+"Tourner la vue vers le plan": "Turn the view toward the plane",
+"Amène la vue en douceur vers cette orientation": "Eases the view to this orientation",
+"Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer": "The plane is held like a sheet: pull an edge to tilt it, the corner arrow to move it forward or back"
 }

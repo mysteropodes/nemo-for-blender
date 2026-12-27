@@ -52,7 +52,9 @@
 - Tracking the camera of a video keeps the size of the comp. When the video was smaller than the comp and scaled up to fill it, the comp took the size of the video file and the picture looked too large.
 - The export report for Rive and SVG writes large sizes in MB, such as `1.1 MB`, no longer `1.12e+03 KB`.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
-- Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels. From the camera view, `Alt`-drag now orbits the drawing instead of turning the sheet.
+- Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
+- Drawing in space: the plane is held like a sheet. Pull one of its four edges to tilt it, the corner arrow to push it. When the plane you pick is seen edge-on, the view turns toward it, so a stroke is never refused. The cursor lies flat on the plane, and `Alt` + drag orbits from the camera view too.
+- Floating bar: its menu stays open while the mouse heads to it, even across the next button.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
