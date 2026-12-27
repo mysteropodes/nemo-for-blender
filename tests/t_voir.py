@@ -247,5 +247,17 @@ if P == "geste": L = [monte, *r8, film, *r8, ouvre, *r3, att(), dans_logo, *r3, 
 if P == "expr": L = [monte, *r8, film, *r8, ouvre, *r3, att(), logo, *r3, suiveur, *r8, att(), lambda: juste("posé"), *deplace(1), *deplace(2), *deplace(3), ouvre_film, *r8, film_juste, rouvre, *r8, *r8, film_relu]
 if P == "place": L = [monte, *r8, film, *r8] + [q for n in (1, 2, 3, 4) for q in (nouveau, *r8, att(f"V{n}"), places(n))] + [garde_zoom, *r8, *r8, att(), zoom_relu]
 if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), calme_, *r8, repos, trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
+# ---------- le bouton de la barre : détacher, rattacher
+def fenetre(k): return next((w for w in bpy.context.window_manager.windows if k in zones.zones(w.screen)), None)
+def presse(k):
+    """Clique le bouton, juste à gauche de la croix, dans la fenêtre où est ce viewer"""
+    from ecran import simule
+    w = fenetre(k); r = next(q for q in zones.zones(w.screen)[k].regions if q.type == "HEADER"); x, y = int(r.x + r.width - 2.4 * r.height), r.y + r.height // 2
+    simule(w, type="MOUSEMOVE", value="NOTHING", x=x, y=y); simule(w, type="LEFTMOUSE", value="PRESS", x=x, y=y); simule(w, type="LEFTMOUSE", value="RELEASE", x=x, y=y)
+def parti(): ok("le bouton détache le viewer dans sa fenêtre", floating.state("V1") == "FLOAT" and fenetre("V1") != W(), floating.state("V1")); ok("il montre toujours sa compo", voir.compo("V1") == S() and voir.etat["V1"].tex is not None)
+def revenu(): ok("le même bouton le rattache", floating.state("V1") == "DOCK" and len(bpy.context.window_manager.windows) == 1, (floating.state("V1"), len(bpy.context.window_manager.windows))); ok("avec son image", voir.etat["V1"].tex is not None); photo("revenu")
+def photo_f():
+    with bpy.context.temp_override(window=fenetre("V1")): bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=3); bpy.ops.screen.screenshot(filepath=OUT + "/dehors.png")
+if P == "bouton": L = [monte, *r8, film, *r8, ouvre, *r8, att(), lambda: photo("dedans"), lambda: presse("V1"), *r8, *r8, att(), parti, photo_f, lambda: presse("V1"), *r8, *r8, att(), revenu]
 if P == "projet": L += [libre, *r8, deux, *r3, att("V2"), detache, *r8, att("V2"), dehors, rentre, *r8, annule, *r8, apres, garde, *r8, *r8, att("V2"), relu, ferme, *r8, fini]
 lance(L)

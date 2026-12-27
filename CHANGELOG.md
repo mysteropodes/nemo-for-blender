@@ -9,6 +9,7 @@
 - **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
   Known limit: while you drag over the kept frames, a viewer that shows another comp, or this one in a 3D view or with its transparency, catches up when you let go.
 - The time shown above the timeline and under the comp now runs while the preview plays.
+- **An extra viewer goes in its own window in one click**: the *Detach* button at the top right of the viewer. *Attach back*, in the same place, returns it to the main window. In a narrow viewer, only the icon shows.
 
 **Fixed**
 - Without a window, the first `.jsx` script no longer stops with an error.
