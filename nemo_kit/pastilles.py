@@ -19,6 +19,9 @@ def shown(context):
 
 
 def _button(l, do):
+    if do in peinture.PROP and couleurs_dessin.ici(bpy.context):      # le sélecteur de Blender se ferme dès que la souris s'en va : le nôtre attend un clic, et ce clic mangerait le premier trait
+        l.prop(bpy.context.window_manager, peinture.PROP[do], text="")
+        return
     l.operator("nemo_kit.color", text="", emboss=False).do = do
 
 

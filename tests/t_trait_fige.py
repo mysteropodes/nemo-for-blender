@@ -4,6 +4,7 @@ from commun import *
 import types, numpy as np
 from bl_ext.user_default.nemo_kit import anim2d, bucket, brosse_texture as tx, brosse_trait as bt, brosses as br, paint, strokes2d, traits_pose as tp
 from bl_ext.user_default.nemo_kit.comp import PX
+br.choix.name, br.choix.now, br.FILE = "essai_brosses.json", None, "essai_mes_brosses.json"      # un essai lancé à côté lit les vraies : il ne doit pas prendre notre brosse
 R, N = 7, 900; u = np.linspace(0, 1, N); rng = np.random.default_rng(2)
 P = np.c_[60 + 2600 * u, 400 + 150 * np.sin(u * 40) + 60 * np.sin(u * 97)] + rng.normal(0, .8, (N, 2)); F = .35 + .6 * np.sin(u * 23) ** 2; T = np.cumsum(.004 + .02 * np.sin(u * 31) ** 2)
 

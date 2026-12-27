@@ -87,6 +87,7 @@ def write(context, what, c):
 def following(context, what, c):
     if couleurs_dessin.ici(context):
         couleurs_dessin.write(context, what, c)
+        context.window_manager.ak_pastille = what       # le carré touché passe devant : la pipette lui parlera
         return
     w = context.window_manager
     on, k = KEYS[what]
