@@ -44,6 +44,9 @@ ses.dit = ""; ben({"c": "a" * 12, "arbre": []}); ok("un rangement pour une compo
 # deux sosies ne partagent pas leur dessin
 ok("chaque dessin a son numéro", len({o(u).data[E.PART_BLOC] for u in (a, b, d)}) == 3); n = os.path.join(OUT, "sosie.blend"); q = o(a); garde = q.data; q.data = garde.copy(); q.data[E.PART_BLOC] = "f" * 12; b_ = C.emballe([q], n, 2 ** 29); vieux = q.data; q.data = garde; bpy.data.batch_remove([vieux])
 ben({"noms": {a: "Sosie"}, "v": {a: v(a)}}, b_); ok("arrivé avec le même dessin que son voisin, il garde le sien", o(a).data not in (o(b).data, o(d).data) and o(a).data[E.PART_BLOC] == "f" * 12)
+# la version de Ben, à côté de la mienne : leurs dessins portent déjà deux numéros quand elles repartent
+numeros = []; vrai = C.emballe; C.emballe = lambda *k: (numeros.append([z.get(E.PART_BLOC) for z in bpy.data.curves]), vrai(*k))[1]; w = v(a); o(a).data.extrude = .1; o(a).data.update_tag(); o(a).name = "Moi"; bpy.context.view_layer.update(); tourne(1.4); o(a).data.extrude = 0; q = vrai([o(a)], n, 2 ** 29); numeros.clear()
+ben({"noms": {a: "Lui"}, "v": {a: w - 1}}, q); C.emballe = vrai; ok("deux dessins, deux numéros, dès le premier envoi", any("version de Ben" in z.name for z in bpy.context.scene.objects) and numeros and all(len(set(L)) == len(L) for L in numeros), numeros)
 # effacé ici pendant que Ben le changeait
 col = C.emballe([o(d)], n, 2 ** 29); w = v(d); bpy.data.objects.remove(o(d)); tourne(); partis.clear(); ben({"noms": {d: "Gardé"}, "v": {d: w}}, col); ok("il reste, et Ben l'a aussi", o(d) is not None and any(d in m["noms"] and "arbre" in m for m in dits()), dits())
 # le bilan

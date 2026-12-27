@@ -245,6 +245,7 @@ class Session:
         """tous : ce message part vers tout le monde ; ses fichiers sont alors annoncés une fois pour toutes"""
         if not blocs:
             return b""
+        E.numerote_blocs(self.etat.blocs)               # un dessin copié depuis la dernière recherche porte encore le numéro de l'autre
         L, chemins = self.medias.liste(self.annonces)
         if L:
             m["medias"] = L
