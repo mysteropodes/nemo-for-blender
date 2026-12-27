@@ -6,7 +6,7 @@ import bpy
 import blf
 import gpu
 from bpy.props import EnumProperty, StringProperty
-from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, exprs, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
+from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, exprs, floating, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
 from .dispositions import ferme, ou
 from .fusion_ordre import NAME
 from .reperes import gesture
@@ -197,6 +197,14 @@ def _op(l, do, k, **q):
     return o
 
 
+def detache(l, context, k):
+    """Mettre ce viewer dans sa propre fenêtre, ou l'en faire revenir. Le mot s'écrit quand la barre a la place"""
+    dehors = floating.floating(k) is not None
+    large = context.area.width > 520 * context.preferences.system.ui_scale
+    o = l.operator("nemo_kit.pane", text=("Rattacher" if dehors else "Détacher") if large else "", icon="FULLSCREEN_EXIT" if dehors else "WINDOW")
+    o.pane, o.do = k, "DOCK" if dehors else "FLOAT"
+
+
 def tete(self, context):
     """La barre du haut : le cadenas et la compo"""
     k, l = voir.nom_de(context.area), self.layout
@@ -209,6 +217,7 @@ def tete(self, context):
     r = l.row(align=True)
     if s is not None and s != voir.ouverte():
         _op(r, "OPEN", k, text="", icon="GREASEPENCIL")
+    detache(r, context, k)
     _op(r, "CLOSE", k, text="", icon="X")
 
 
