@@ -29,7 +29,7 @@ def desserre(b, chemin, gros):
     except zlib.error as e:
         raise partage_sur.Refuse("fichier abîmé") from e
     if z.unconsumed_tail or not z.eof:
-        raise partage_sur.Refuse("fichier trop gros")
+        raise partage_sur.TropGros("fichier trop gros")
     with open(chemin, "wb") as f:
         f.write(partage_sur.octets(q))
 
@@ -59,14 +59,25 @@ class Arrivage:
         self.eus = {k: set(getattr(bpy.data, k)) for k in partage_sur.SORTES if hasattr(bpy.data, k)}
         self.libs = set(bpy.data.libraries)
         self.ici, self.sc = locaux(), compos()          # avant l'arrivée : ce que le colis apporte porte les mêmes numéros
-        with bpy.data.libraries.load(chemin) as (la, ici):
-            if scenes:
-                ici.scenes = list(la.scenes)
-            else:
-                ici.objects = list(la.objects)
-        L = self.neufs()
-        medias.pose(L)
-        self.refuses = partage_sur.nettoie(L, medias)
+        try:
+            with partage_sur.muet(), bpy.data.libraries.load(chemin) as (la, ici):
+                if scenes:
+                    ici.scenes = list(la.scenes)
+                else:
+                    ici.objects = list(la.objects)
+            L = self.neufs()
+            medias.pose(L)
+            self.refuses = partage_sur.nettoie(L, medias)
+        except Exception as e:                          # à moitié nettoyé, rien n'en reste
+            self.jette()
+            raise partage_sur.Refuse("colis refusé") from e
+
+    def jette(self):
+        for s in self.neufs("scenes"):
+            drop_scene(s)
+        bpy.data.batch_remove([x for x in self.neufs() if not isinstance(x, (bpy.types.Key, bpy.types.Scene))])
+        for q in [q for q in bpy.data.libraries if q not in self.libs]:
+            bpy.data.libraries.remove(q)
 
     def neufs(self, sorte=None):
         return [x for k in ([sorte] if sorte else self.eus) for x in getattr(bpy.data, k) if x not in self.eus[k]]

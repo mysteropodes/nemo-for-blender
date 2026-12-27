@@ -324,7 +324,7 @@ class Fil:
                 except (OSError, ValueError):
                     self._quitte(q, "coupe")
             if not q.ferme and q.s.fileno() >= 0:
-                self.sel.modify(q.s, selectors.EVENT_READ | (selectors.EVENT_WRITE if len(q.sort) or q.vite or q.lourd else 0), q)
+                self.sel.modify(q.s, selectors.EVENT_READ | (selectors.EVENT_WRITE if len(q.sort) or q.vite or q.lourd and not (isinstance(q.lourd[0][1], Attente) and not q.lourd[0][1].pret) else 0), q)
 
     def _lit(self, q):
         if q.ferme:

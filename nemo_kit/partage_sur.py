@@ -5,6 +5,7 @@ import json
 import os
 import re
 import struct
+import traceback
 import unicodedata
 import bpy
 from . import expr_sur, footage
@@ -14,12 +15,16 @@ SORTES = ("objects", "scenes", "collections", "meshes", "curves", "grease_pencil
           "movieclips", "masks", "textures", "brushes", "palettes", "particles", "volumes", "cache_files", "metaballs", "hair_curves", "pointclouds", "linestyles", "annotations", "lightprobes", "paint_curves", "workspaces", "screens")
 FICHIERS = (b"IM\0\0", b"SO\0\0", b"MC\0\0", b"VF\0\0", b"CF\0\0", b"VO\0\0")        # les blocs qui citent un fichier
 RESEAU = re.compile(rb"\\[\\/]|/\\")                 # le début d'un chemin vers une autre machine
-POLICES = (".ttf", ".otf", ".ttc", ".otc", ".pfb")
+POLICES = (".ttf", ".otf", ".ttc", ".otc", ".pfb", ".woff", ".woff2")
 MEDIAS = frozenset(footage.IMG + footage.MOV + footage.SND + POLICES)
 MATHS = set(dir(__import__("math"))) | {"min", "max", "pow", "round", "abs", "int", "float", "bool", "frame", "lerp", "clamp", "smoothstep", "True", "False", "noise"}
 
 
 class Refuse(ValueError):
+    pass
+
+
+class TropGros(Refuse):
     pass
 
 
@@ -141,7 +146,7 @@ def _rive(x, medias):
     try:
         d = json.loads(x[CLE])
         juste = isinstance(d["src"], str) and re.fullmatch(r"[0-9a-f]{10}", d["id"])
-    except (TypeError, ValueError, KeyError):
+    except (TypeError, ValueError, KeyError, RecursionError):
         juste = False
     if not juste:
         del x[CLE]
@@ -152,21 +157,29 @@ def _rive(x, medias):
 def _polices(L, medias):
     """Une police reçue ne se lit que dans le dossier du partage, ou là d'où elle va venir ; sinon celle de Blender prend sa place"""
     for x in [x for x in L if isinstance(x, bpy.types.VectorFont) and not x.packed_file and x.filepath not in {"", "<builtin>"}]:
-        if os.path.splitext(x.filepath)[1].lower() not in POLICES or not medias.permis(x.filepath) and not medias._ici(x.filepath):
+        if os.path.splitext(x.filepath)[1].lower() not in POLICES or not medias.permis(x.filepath) and not medias.attendue(x.filepath):
             x.user_remap(bpy.data.fonts.load("<builtin>", check_existing=True))
             L.remove(x)
             bpy.data.fonts.remove(x)
 
 
 @contextlib.contextmanager
-def muet():
-    """Pendant l'ouverture d'un projet reçu, personne n'est prévenu. Rend de quoi prévenir, après, ceux qui attendaient cette ouverture"""
+def muet(ouvre=False):
+    """Pendant qu'on lit un fichier reçu, personne n'est prévenu. ouvre : c'est un projet entier, celui d'ici se ferme. Rend de quoi prévenir, après, ceux qui attendaient cette ouverture"""
     H = bpy.app.handlers
     tenus = {k: [f for f in v if hasattr(f, "_bpy_persistent")] for k in dir(H) if isinstance(v := getattr(H, k), list)}
 
+    def appelle(k, chemin):
+        for f in tenus[k]:
+            try:
+                f(chemin) if getattr(getattr(f, "__code__", None), "co_argcount", 2) == 1 else f(chemin, None)       # comme le fait Blender
+            except Exception:                           # celui d'un autre greffon, peut-être : les suivants doivent passer
+                traceback.print_exc()
+
     def reprend(chemin):
-        for f in tenus["load_post"]:
-            f(chemin) if f.__code__.co_argcount == 1 else f(chemin, None)       # comme le fait Blender
+        appelle("load_post", chemin)
+    if ouvre:
+        appelle("load_pre", bpy.data.filepath)
     for k in tenus:
         getattr(H, k).clear()
     try:

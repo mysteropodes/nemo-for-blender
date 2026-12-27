@@ -1,4 +1,8 @@
 {
+"Fichiers qui ne viendront pas : {0}": "不会传来的文件：{0}",
+"le projet reçu n'a pas pu être vérifié": "收到的项目无法通过检查",
+"nombre refusé": "数字被拒绝",
+"colis refusé": "数据包被拒绝",
 "Ce code est incomplet ou mal copié": "此代码不完整或复制有误",
 "fichier abîmé": "文件已损坏",
 "{0} (version de {1})": "{0}（{1} 的版本）",

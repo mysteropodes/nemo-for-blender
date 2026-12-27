@@ -188,6 +188,10 @@ def reste(chemin):
     try:
         with open(chemin, encoding="utf-8") as f:
             q = json.load(f)
+        with socket.socket() as s:
+            s.settimeout(.5)
+            if s.connect_ex(("127.0.0.1", int(q.get("dedans", q["port"])))) == 0:
+                return                                  # un autre Blender s'en sert encore
         if ferme(q):
             note(chemin, None)
     except (OSError, ValueError, KeyError, TypeError):

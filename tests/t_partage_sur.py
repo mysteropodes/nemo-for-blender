@@ -1,7 +1,7 @@
 """Travailler à plusieurs, sécurité : fichiers piégés, chemins qui sortent du dossier, mauvais code, messages abîmés. Rien de ce qui arrive ne doit lancer du code ni toucher au disque ailleurs"""
 import functools, sys, os, time, zlib, socket, struct, json; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
-from bl_ext.user_default.nemo_kit import partage_code as K, partage_colis as C, partage_empreinte as E, partage_fil as F, partage_medias as M, partage_messages as P, partage_session as PS, partage_sur as S, rive_calque
+from bl_ext.user_default.nemo_kit import expr_sur, partage_code as K, partage_colis as C, partage_empreinte as E, partage_fil as F, partage_medias as M, partage_messages as P, partage_session as PS, partage_sur as S, rive_calque
 def refuse(f, *a):
     try: f(*a)
     except S.Refuse: return True
@@ -40,6 +40,10 @@ except ValueError: r = True
 ok("ni celle d'un projet ouvert à la main", r)
 ok("le colis ne laisse pas de lien vers son fichier", not bpy.data.libraries, list(bpy.data.libraries))
 bpy.context.view_layer.update(); s.frame_set(5); ok("le piège n'a pas servi", not os.path.exists(TEMOIN))
+# un nettoyage qui échoue à mi-chemin ne laisse rien
+long = "+".join(["1"] * 2400); ok("une formule sans fin est refusée, sans erreur", expr_sur._prep(long) is False or isinstance(expr_sur._prep(long), tuple))
+av = {k: len(getattr(bpy.data, k)) for k in S.SORTES if hasattr(bpy.data, k)}; vrai, S._coeur = S._coeur, lambda x, m: 1 / 0; r = refuse(C.pose, s, COL, med, {"a" * 12: "Rectangle"}); S._coeur = vrai
+ok("un colis à moitié nettoyé est jeté en entier", r is True and av == {k: len(getattr(bpy.data, k)) for k in av}, r)
 # une compo entière, avec son chemin de rendu
 s.render.filepath = "/etc/ecrase"; bpy.data.libraries.write(COL, {s}, path_remap="NONE"); a = C.Arrivage(COL, med, True); L = a.neufs("scenes")
 ok("le dossier de rendu d'un autre n'est pas gardé", L and all(not x.render.filepath.startswith("/etc") for x in L), [x.render.filepath for x in L]); a.ferme()
@@ -52,10 +56,9 @@ with bpy.data.libraries.load(lib, link=True) as (la, ici): ici.objects = la.obje
 s.collection.objects.link(ici.objects[0]); COL = os.path.join(base, "y.blend"); bpy.ops.wm.save_as_mainfile(filepath=COL, copy=True, compress=False); ok("un fichier qui en lit d'autres", refuse(S.octets, bytearray(open(COL, "rb").read())) is True); bpy.data.libraries.remove(bpy.data.libraries[0])
 # une police d'ailleurs
 for d, _s, L in os.walk(bpy.utils.system_resource("DATAFILES")):
-    P1 = next((os.path.join(d, x) for x in L if x.lower().endswith((".ttf", ".otf"))), None)
+    P1 = next((os.path.join(d, x) for x in L if x.lower().endswith(S.POLICES)), None)
     if P1: break
-else: P1 = None
-if P1:
+if ok("une police pour l'essai", P1) or P1:
     fo = bpy.data.fonts.load(P1); L = [fo]; S.nettoie(L, med); ok("une police hors du partage est remplacée, et ne sera pas offerte aux autres", not L and not any(P1 == p for p in med.liste()[1]), [x.filepath for x in bpy.data.fonts])
 # ce que chacun a le droit de dire
 TOUS = {"salut", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis"}
@@ -111,6 +114,7 @@ dehors("nombre sans fin", ({"t": "ici", "c": c, "f": float("inf"), "s": []}, Non
 vrai, F._paquet = F._paquet, lambda m, n=0: F.TETE.pack(77, n, len(json.dumps(m))) + json.dumps(m).encode()
 dehors("moitié de caractère", ({"t": "ici", "c": "\ud800", "f": 1, "s": []}, None)); F._paquet = vrai
 dehors("média sans nom", ({"t": "media"}, None))
+dehors("noms qui n'en sont pas", ({"t": "lot", "c": c, "noms": 5}, b"")); dehors("fond infini", ({"t": "lot", "c": c, "reg": {"fond": [float("nan")]}}, b""))
 ok("le projet n'a pas bougé", avant == {u: E.calque(o) for u, o in E.suivis(s).items()} and not os.path.exists(TEMOIN))
 f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
 tombes = 0

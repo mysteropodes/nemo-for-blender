@@ -8,6 +8,7 @@ import shutil
 import bpy
 from . import partage_sur, projet_lu as P, sound
 from .projet_liens import elsewhere as en_voyage, sequence
+from .partage_fil import FICHIER
 from .pixels import relit
 
 DOSSIER = "Médias"
@@ -18,7 +19,8 @@ IMAGES = 20000                                          # fichiers au plus pour 
 class Medias:
     def __init__(self, base):
         self.base, self.dossier = base, os.path.join(base, DOSSIER)
-        self.fichiers, self.fiches, self.ids = {}, {}, {}        # {numéro: {nom: chemin}}, {numéro: ce qu'on en dit}, {(chemin, taille, date): numéro}
+        self.fichiers, self.fiches, self.ids, self.lointains = {}, {}, {}, set()        # {numéro: {nom: chemin}}, {numéro: ce qu'on en dit}, {(chemin, taille, date): numéro}, polices citées par un autre, là où elles sont chez lui
+        self.trop = []                                  # ceux qui ne viendront pas : introuvables chez l'autre, ou trop gros
         os.makedirs(self.dossier, exist_ok=True)
 
     # ------------------------------------------------------------ ce qu'on a
@@ -26,8 +28,8 @@ class Medias:
         m = VOYAGE.search(chemin)
         if m and os.path.normpath(chemin).startswith(os.path.normpath(self.dossier) + os.sep):
             return m[1]
-        st = os.stat(chemin)
-        k = chemin, st.st_size, st.st_mtime_ns
+        st = os.stat(chemin) if os.path.isfile(chemin) else None        # un fichier introuvable voyage sous son numéro lui aussi : il retrouvera son chemin au retour
+        k = (chemin, st.st_size, st.st_mtime_ns) if st else (chemin, 0, 0)
         if k not in self.ids:
             self.ids[k] = hashlib.sha256(repr((os.path.basename(chemin), k[1:], self.base)).encode()).hexdigest()[:16]
         return self.ids[k]
@@ -35,10 +37,9 @@ class Medias:
     def liste(self, connus=()):
         """Les médias du projet ouvert → (fiches à annoncer, {chemin: chemin de voyage}). connus : numéros déjà annoncés, qu'on ne redit pas"""
         out, chemins = [], {}
-        L = [(x.path, x.kind) for x in P.media()] + [(P.full(f.filepath, f.library), "POLICE") for f in bpy.data.fonts if f.filepath.lower().endswith(partage_sur.POLICES) and not f.packed_file]
+        ranges = {P.full(i.filepath, i.library) for i in bpy.data.images if i.packed_file}       # déjà dans le projet
+        L = [(x.path, x.kind) for x in P.media() if x.path not in ranges] + [(P.full(f.filepath, f.library), "POLICE") for f in bpy.data.fonts if f.filepath.lower().endswith(partage_sur.POLICES) and not f.packed_file and f.filepath not in self.lointains]
         for p, sorte in L:
-            if not os.path.isfile(p):
-                continue
             try:
                 partage_sur.nom_sur(os.path.basename(p))
             except partage_sur.Refuse:
@@ -48,15 +49,20 @@ class Medias:
             if i not in self.fiches:
                 F = sequence(p)[:IMAGES] if sorte == "SEQUENCE" else [p]
                 self.fichiers[i] = {partage_sur.nom_sur(os.path.basename(f)): f for f in F or [p]}
-                self.fiches[i] = {"id": i, "noms": list(self.fichiers[i]), "poids": sum(map(os.path.getsize, self.fichiers[i].values()))}
+                self.fiches[i] = {"id": i, "noms": list(self.fichiers[i]), "poids": sum(os.path.getsize(f) for f in self.fichiers[i].values() if os.path.isfile(f)), "sans": [n for n, f in self.fichiers[i].items() if not self._part(f)]}
             if i not in connus:
                 out.append(self.fiches[i])
         return out, chemins
 
+    @staticmethod
+    def _part(p):
+        """Ce fichier peut-il partir ? Il est là, et pas trop gros pour la liaison"""
+        return os.path.isfile(p) and os.path.getsize(p) <= FICHIER
+
     def ouvre(self, i, nom):
         """Les octets d'un fichier annoncé, lus au fur et à mesure de l'envoi. None s'il n'est pas (encore) ici"""
         p = self.fichiers.get(i, {}).get(nom)
-        if p is None or not os.path.isfile(p):
+        if p is None or not self._part(p):
             return None
         with open(p, "rb") as f:
             return mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) if os.path.getsize(p) else b""
@@ -73,7 +79,9 @@ class Medias:
                 continue
             self.fiches[i] = {"id": i, "noms": noms, "poids": int(q["poids"])}
             self.fichiers[i] = {n: os.path.join(self.dossier, i, n) for n in noms}
-            out += [(i, n) for n in noms if not os.path.isfile(self.fichiers[i][n])]
+            sans = set(map(str, q.get("sans", ())))
+            self.trop += [n for n in noms if n in sans]
+            out += [(i, n) for n in noms if n not in sans and not os.path.isfile(self.fichiers[i][n])]
         return out
 
     def garde(self, i, nom, b):
@@ -114,10 +122,18 @@ class Medias:
                     if self._ici(q.get("ak_de")):
                         q["ak_de"] = self._ici(q["ak_de"])
 
+    def attendue(self, chemin):
+        """Le chemin d'une police ne peut pas être réécrit : elle arrive avec celui de l'autre machine. Est-ce une de celles qu'il a annoncées ?"""
+        nom = re.split(r"[/\\]", chemin)[-1]
+        if any(nom in F for F in self.fichiers.values()):
+            self.lointains.add(chemin)
+            return True
+        return False
+
     def polices(self):
         """Blender ne laisse pas changer le fichier d'une police : celle qui manque ici est remplacée par la même, lue dans le dossier du partage"""
         for x in list(bpy.data.fonts):
-            if x.packed_file or not x.filepath or x.filepath == "<builtin>" or os.path.isfile(P.full(x.filepath, x.library)):
+            if x.packed_file or not x.filepath or x.filepath == "<builtin>" or x.filepath not in self.lointains and os.path.isfile(P.full(x.filepath, x.library)):
                 continue
             nom = re.split(r"[/\\\\]", x.filepath)[-1]
             p = next((F[nom] for F in self.fichiers.values() if nom in F and os.path.isfile(F[nom])), None)

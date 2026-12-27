@@ -1,4 +1,8 @@
 {
+"Fichiers qui ne viendront pas : {0}": "Files that will not come: {0}",
+"le projet reçu n'a pas pu être vérifié": "the received project could not be checked",
+"nombre refusé": "number refused",
+"colis refusé": "package refused",
 "Ce code est incomplet ou mal copié": "This code is incomplete or badly copied",
 "fichier abîmé": "damaged file",
 "{0} (version de {1})": "{0} ({1}'s version)",

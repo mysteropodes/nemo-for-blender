@@ -19,6 +19,19 @@ IMAGE = 1048574
 NUMERO = re.compile(r"[0-9a-f]{12}")
 
 
+def _sain(m):
+    """Un nombre infini, ou qui n'en est pas un, ne serait jamais égal à lui-même : il repartirait sans fin"""
+    pile = [m]
+    while pile:
+        v = pile.pop()
+        if isinstance(v, dict):
+            pile += v.values()
+        elif isinstance(v, list):
+            pile += v
+        elif isinstance(v, float) and not abs(v) < 1e30 or isinstance(v, int) and abs(v) > 2 ** 62:
+            raise ValueError("nombre refusé")
+
+
 def recoit(s, n, m, b, droit):
     """Un message vient d'arriver par la liaison n. droit : prouvé par la clé de la liaison, jamais par ce que dit le message"""
     t = m.get("t")
@@ -26,11 +39,14 @@ def recoit(s, n, m, b, droit):
         raise ValueError("ce code ne permet que de commenter" if s.hote and droit == "commenter" else "message inconnu")
     if s.hote and n not in s.gens and t != "salut":
         raise ValueError("pas encore présenté")
-    if t in {"lot", "neuve", "sans", "ok", "bienvenue"}:
+    _sain(m)
+    if t in {"lot", "neuve", "sans", "ok", "bienvenue", "rem"}:
         if t == "bienvenue" and s.etat is not None:
             raise ValueError("déjà arrivé")
         if t != "bienvenue" and not NUMERO.fullmatch(m["c"]):
             raise ValueError("numéro refusé")
+        if t in {"lot", "neuve", "sans"}:
+            m = propre(m)                               # tout de suite : la file ne garde que des messages bien formés
         s.attente.append((n, m, b, droit))                     # touche au projet : quand personne ne tient rien
         if len(s.attente) > 5000:
             raise ValueError("trop de retard")
@@ -83,30 +99,39 @@ def _bienvenue(s, _n, m, b):
     """Ouvre le projet reçu : vérifié avant, nettoyé juste après, sans jamais lancer ses scripts"""
     nom = re.sub(r'[\x00-\x1f<>:"/\\|?*%]', "_", str(m["nom"]))[:80].removesuffix(".blend").strip(". ") or "Projet"
     p = os.path.join(s.dossier, nom + ".blend")
-    colis.desserre(b, p, COMPO)
+    q = os.path.join(s.dossier, "arrivee.blend")
+    colis.desserre(b, q, COMPO)
     s.moi = int(m["toi"])
     garde = os.path.join(s.dossier, "Avant de rejoindre.blend") if bpy.data.is_dirty and not bpy.app.background else ""
 
     def ouvre():
         if garde:                                       # il a encore travaillé chez lui pendant que le projet arrivait
             bpy.ops.wm.save_as_mainfile(filepath=garde, copy=True)
-        with partage_sur.muet() as reprend:             # rien du kit ne lit ce projet avant qu'il soit nettoyé
-            bpy.ops.wm.open_mainfile(filepath=p, load_ui=False, use_scripts=False)
-            L = partage_sur.tout()
-            s.medias.pose(L)
-            s.refuses = partage_sur.nettoie(L, s.medias)
-            bpy.ops.wm.save_mainfile(check_existing=False)       # sur le disque aussi, il n'y a plus que le projet nettoyé
+        s.manque += s.medias.annonce(m["medias"])       # avant : une police attendue se reconnaît à ce qu'il a annoncé
+        with partage_sur.muet(True) as reprend:         # rien du kit ne lit ce projet avant qu'il soit nettoyé
+            try:
+                bpy.ops.wm.open_mainfile(filepath=q, load_ui=False, use_scripts=False)
+                L = partage_sur.tout()
+                s.medias.pose(L)
+                s.refuses = partage_sur.nettoie(L, s.medias)
+                s.medias.polices()
+                bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False)       # sur le disque aussi, il n'y a que le projet nettoyé
+            except Exception as e:                      # à moitié nettoyé, il ne reste pas ouvert
+                bpy.ops.wm.read_homefile(use_empty=True)
+                raise partage_sur.Refuse("le projet reçu n'a pas pu être vérifié") from e
+            finally:
+                os.remove(q)
         reprend(p)
         s.etat = partage_etat.Etat(s.moi, s.medias)
         s.etat.note()
         s.etat.reprend(m["v"])
-        q = next((q for q in bpy.data.scenes if in_comp(q) and not backstage(q)), None)
+        c = next((c for c in bpy.data.scenes if in_comp(c) and not backstage(c)), None)
         for w in bpy.context.window_manager.windows:
-            if q is not None and (backstage(w.scene) or not in_comp(w.scene)):
-                w.scene = q
+            if c is not None and (backstage(w.scene) or not in_comp(w.scene)):
+                w.scene = c
     s.fait(ouvre)
     s.annonces |= {q["id"] for q in m["medias"]}
-    demande(s, m["medias"])
+    _suivant(s)
     s.dit = "Votre projet d'avant est gardé dans le dossier du partage" if garde else ""
     T().refresh_visibility(bpy.context.scene)
     T().redraw()
@@ -145,10 +170,13 @@ def projet(s, n, m, b, droit):
                 if u in c.fiches:
                     c.fiches[u].version = int(v)
             return None
-        m = propre(m)
+        if m["t"] == "rem":
+            return _rem(s, n, m)
         if m.get("medias"):
             demande(s, m["medias"])
         chemin = s.deballe(b) if b else None
+    except (OSError, partage_sur.TropGros) as e:        # disque plein, ou un envoi démesuré : personne n'est renvoyé pour ça
+        return s.finit(f"Projet refusé : {e}") if m["t"] == "bienvenue" else s.panne(e)
     except Exception as e:
         if m["t"] == "bienvenue":
             s.finit(f"Projet refusé : {e}")
@@ -161,10 +189,10 @@ def projet(s, n, m, b, droit):
         s.refuse(n, e)
     except Exception as e:                              # la faute est peut-être d'ici : personne n'est renvoyé, on repart de l'état de l'hôte
         s.panne(e)
-        if s.hote:
-            _redis(s, n, m, None)
-        else:
-            _demande_tout(s, m["c"])
+        try:
+            _redis(s, n, m, None) if s.hote else _demande_tout(s, m["c"])
+        except Exception as e:                          # elle non plus ne va pas : la prochaine modification réessaiera
+            s.panne(e)
     return None
 
 
@@ -265,9 +293,10 @@ def demande(s, L):
 def _suivant(s):
     """Un fichier à la fois : les calques et les souris passent entre deux"""
     if s.cours is None and s.manque:
-        s.cours = s.manque.pop(0)
+        s.cours, s.demande_a = s.manque.pop(0), set()
         for n in s.fil.tous():
             if not s.hote or n in s.gens and s.gens[n]["role"] == "modifier":
+                s.demande_a.add(n)
                 s.fil.envoie(n, {"t": "media", "id": s.cours[0], "nom": s.cours[1]})
 
 
@@ -280,35 +309,58 @@ def _media(s, n, m, _b):
     if b is not None:
         s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom}, b)
     elif s.hote and nom in s.medias.fichiers.get(i, {}):
-        s.demandes.append((n, m))                       # l'hôte l'attend lui-même d'un autre
+        if s.cours == (i, nom) or (i, nom) in s.manque:
+            s.demandes.append((n, m))                   # l'hôte l'attend lui-même d'un autre
+        else:
+            s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom})
+    else:
+        s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom})       # sans fichier : je ne l'ai pas
 
 
-def _fichier(s, _n, m, b):
-    if s.cours != (m["id"], m["nom"]):
-        return                                          # pas demandé
-    s.cours = None
-    if s.medias.garde(m["id"], m["nom"], b):
-        s.fait(s.medias.arrive, m["id"])
+def parti(s, n):
+    """Quelqu'un à qui on demandait un fichier n'est plus là, ou ne l'a pas"""
+    s.demande_a.discard(n)
+    if s.cours is not None and not s.demande_a:
+        s.medias.trop.append(s.cours[1])
+        s.cours = None
+        _servis(s)
+        _suivant(s)
+
+
+def _servis(s):
     attendus, s.demandes = s.demandes, []
     for k, q in attendus:
         _media(s, k, q, None)
+
+
+def _fichier(s, n, m, b):
+    if s.cours != (m["id"], m["nom"]):
+        return None                                     # pas demandé
+    if b is None:
+        return parti(s, n)
+    s.cours = None
+    if s.medias.garde(m["id"], m["nom"], b):
+        s.fait(s.medias.arrive, m["id"])
+    _servis(s)
     _suivant(s)
+    return None
 
 
 # ---------------------------------------------------------------- commentaires, souris, gestes en cours
-def _rem(s, n, m, _b):
+def _rem(s, n, m):
     q = colis.compos().get(m["c"])
-    if q is None:
+    if q is None or not isinstance(m["L"], list):
         return
     L = [r for r in map(remarques.propre, m["L"][:2000]) if r]
     if s.hote and s.gens[n]["role"] != "modifier":
         ici = {r["id"]: r for r in remarques_compo.de(q)}
-        recus, L = L, [r for x in L if (r := remarques.admet(ici.get(x["id"]), x, s.siennes.setdefault(n, {}), s.gens[n]["nom"])) is not None]
+        plein = len(ici) > 4000                         # il en reste pour les autres
+        recus, L = L, [r for x in L if not (plein and x["id"] not in ici) and (r := remarques.admet(ici.get(x["id"]), x, s.siennes.setdefault(n, {}), s.gens[n]["nom"])) is not None]
         if [r["id"] for r in recus] != [r["id"] for r in L]:
             s.dit = f"{s.gens[n]['nom']} : un commentaire a été refusé"
     remarques_compo.ecrit(q, remarques.reunis(remarques_compo.de(q), L), False)
     if s.hote:
-        s.vite({"t": "rem", "c": m["c"], "L": L}, sauf=n)
+        s.envoie({"t": "rem", "c": m["c"], "L": L}, sauf=n)
 
 
 def _ici(s, n, m, _b):
@@ -368,4 +420,4 @@ def _vif(s, n, m, _b):
         s.vite({"t": "vif", "c": m["c"], "val": V}, ("vif", n), n)
 
 
-SUITE = {"salut": _salut, "non": _non, "gens": _gens, "media": _media, "fichier": _fichier, "rem": _rem, "ici": _ici, "vif": _vif, "redis": _redis}
+SUITE = {"salut": _salut, "non": _non, "gens": _gens, "media": _media, "fichier": _fichier, "ici": _ici, "vif": _vif, "redis": _redis}

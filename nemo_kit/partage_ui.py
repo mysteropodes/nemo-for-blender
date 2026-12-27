@@ -148,6 +148,8 @@ class AK_PT_partage(bpy.types.Panel):
         n = len(s.manque) + (s.cours is not None)
         if n:
             l.label(text=f"{n} fichier{'s' * (n > 1)} à recevoir", icon="SORTTIME")
+        if s.medias.trop:
+            l.label(text=f"Fichiers qui ne viendront pas : {len(s.medias.trop)}", icon="ERROR")
         l.operator("nemo_kit.partage", text="Arrêter le partage" if s.hote else "Quitter le partage", icon="X").do = "ARRETE"
 
     @staticmethod
@@ -171,7 +173,7 @@ def _redessine():
     s = PS.ouverte()
     if s is not None and s.moi in s.gens:
         remarques_ui.MOI["teinte"] = s.gens[s.moi]["teinte"]
-    remarques_ui.MOI["commente"] = s.nom if s is not None and s.role == "commenter" else ""
+    remarques_ui.MOI["commente"] = s.gens.get(s.moi, {}).get("nom", s.nom) if s is not None and s.role == "commenter" else ""
     if bpy.context.window_manager.windows:
         for a in partout(bpy.context):
             if a.type in {"NLA_EDITOR", "VIEW_3D"}:

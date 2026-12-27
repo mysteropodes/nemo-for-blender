@@ -26,7 +26,7 @@ class Session:
         self.dossier = os.path.join(rangement.dossier("partages"), time.strftime("%Y-%m-%d-") + uuid.uuid4().hex[:6])
         self.medias, self.fil, self.porte = Medias(self.dossier), partage_fil.Fil(), None
         self.gens = {0: {"nom": self.nom, "teinte": partage_messages.TEINTES[0], "role": "modifier"}} if hote else {}
-        self.etat, self.dit, self.attente, self.gardes, self.manque, self.demandes = None, "", [], {}, [], []
+        self.etat, self.dit, self.attente, self.gardes, self.manque, self.demandes, self.demande_a = None, "", [], {}, [], [], set()
         self.saluent, self.siennes, self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = set(), {}, {}, {}, None, set(), {}, None
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
 
@@ -53,13 +53,12 @@ class Session:
         q = None
         partage_box.reste(garde)                        # un passage qu'un arrêt brutal aurait laissé ouvert
         while not self.fil.fini:
-            q = partage_box.ouvre(port)
-            if self.fil.fini:
-                if q:
-                    partage_box.ferme(q)
-                return
-            partage_box.note(garde, q)
-            self.box = q or False
+            n = partage_box.ouvre(port)
+            q = n or q                                  # un renouvellement raté ne fait pas oublier le passage d'avant
+            if n:
+                partage_box.note(garde, q)
+            if not self.fil.fini:
+                self.box = q or False
             for _ in range(12000):
                 if self.fil.fini:
                     break
@@ -78,7 +77,10 @@ class Session:
             self.porte.join(3)
         for n in os.listdir(self.dossier) if os.path.isdir(self.dossier) else ():
             if n.endswith(".colis") or n in {"recu.blend", "envoi.blend"}:
-                os.remove(os.path.join(self.dossier, n))
+                try:
+                    os.remove(os.path.join(self.dossier, n))
+                except OSError:                         # encore tenu : il partira avec le dossier
+                    pass
         if _session[0] is self:
             _session[0] = None
             _eteint()
@@ -170,13 +172,17 @@ class Session:
         elif quoi == "sort":
             if not self.hote:
                 self.finit("Le partage est fini. Le projet reste ouvert chez vous." if self.etat else dernier[0] or "La liaison a été coupée.")
-            elif n in self.gens:
+            else:
+                partage_messages.parti(self, n)
+            if self.hote and n in self.gens:
                 self.dit = f"{self.gens.pop(n)['nom']} est parti"
                 self.ici.pop(n, None)
                 partage_messages.dit_gens(self)
         elif quoi == "message":
             try:
                 partage_messages.recoit(self, n, q[2], q[3], q[4])
+            except (OSError, RuntimeError, ReferenceError) as e:       # la faute est d'ici : disque plein, bloc effacé
+                self.panne(e)
             except Exception as e:                      # un message mal formé ne casse pas Blender, et ne coûte rien aux autres
                 self.refuse(n, e)
         redessine()
@@ -282,7 +288,7 @@ HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post
 def _remarques(s, L):
     q = _session[0]
     if q is not None and q.etat is not None and E.PART in s:
-        q.vite({"t": "rem", "c": s[E.PART], "L": L})
+        q.envoie({"t": "rem", "c": s[E.PART], "L": L})
 
 
 def _allume():

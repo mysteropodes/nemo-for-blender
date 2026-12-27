@@ -17,7 +17,7 @@ def prefs():
 
 def nom():
     p = prefs()
-    return (p.partage_nom.strip() if p else "") or "Moi"
+    return MOI.get("commente") or (p.partage_nom.strip() if p else "") or "Moi"
 
 
 def quand(date):
