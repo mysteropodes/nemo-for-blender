@@ -147,7 +147,7 @@ def traits(o):
         return []
     if genre == "psstroke":
         L = [[(_num(p, "x"), _num(p, "y"), _num(p, "pressure", 1.0)) for p in o.get("strokePoints") or () if isinstance(p, dict)]]
-        pivot = o.get("strokeOffset")
+        pivot, w, h = None, 0.0, 0.0                    # la taille écrite s'arrête avant la fin du geste : les points disent la vraie
     elif genre == "path":
         L, pivot = _chemin(o.get("path")), o.get("pathOffset")
     elif genre in {"line", "arrow"}:
@@ -167,17 +167,19 @@ def traits(o):
     if not P:
         return []
     x0, x1, y0, y1 = min(p[0] for p in P), max(p[0] for p in P), min(p[1] for p in P), max(p[1] for p in P)
-    o = {"left": x0, "top": y0, **o}                    # un objet écrit à la main n'a parfois que ses points
-    va = _place(o, w or x1 - x0, h or y1 - y0, (_num(pivot, "x"), _num(pivot, "y")) if isinstance(pivot, dict) else ((x0 + x1) / 2, (y0 + y1) / 2))
-    gros, c = max(.5, _num(o, "strokeWidth", 1)) / W, couleur(o.get("stroke") or o.get("fill"))
+    e = _num(o, "strokeWidth", 1)
+    o = {"left": x0 - e / 2, "top": y0 - e / 2, **o}    # un objet écrit à la main n'a parfois que ses points
+    va = _place(o, (w or x1 - x0) + e, (h or y1 - y0) + e, (_num(pivot, "x"), _num(pivot, "y")) if isinstance(pivot, dict) else ((x0 + x1) / 2, (y0 + y1) / 2))
+    gros, c = max(.5, e) / W, couleur(o.get("stroke") or o.get("fill"))
     return [{"teinte": c, "epais": gros * sum(p[2] for p in l) / len(l), "points": [v for p in l for x, y in (va(*p[:2]),) for v in (x / W, y / H)]} for l in L if len(l) > 1]
 
 
 def _place(o, w, h, pivot):
-    """Du repère de l'objet à celui de la toile : agrandi, tourné autour de son coin, posé"""
+    """Du repère de l'objet à celui de la toile : agrandi, tourné autour de son point d'attache, posé. Sa boîte compte l'épaisseur du trait, moitié de chaque côté"""
     a, kx, ky = math.radians(_num(o, "angle")), _num(o, "scaleX", 1) or 1, _num(o, "scaleY", 1) or 1
     ca, sa, g, t = math.cos(a), math.sin(a), _num(o, "left"), _num(o, "top")
-    cx, cy = g + w / 2 * kx * ca - h / 2 * ky * sa, t + w / 2 * kx * sa + h / 2 * ky * ca
+    dx, dy = ({"center": 0.0, "right": -.5, "bottom": -.5}.get(o.get(q), .5) * v for q, v in (("originX", w * kx), ("originY", h * ky)))
+    cx, cy = g + dx * ca - dy * sa, t + dx * sa + dy * ca
 
     def va(x, y):
         x, y = (x - pivot[0]) * kx, (y - pivot[1]) * ky
