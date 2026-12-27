@@ -104,6 +104,7 @@ p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine
 p t_comps convertir,reglages,fichier,annule
 p t_comps nouveau08,bords,effets08
 l t_comps_annule
+l t_comps_parents
 p t_unprecomp simple,decalee,coupee,fixe,cadre,animee
 p t_unprecomp garde,niveaux,dossiers,plusieurs,masques,annule,fichier
 l t_rendu_fil
@@ -561,6 +562,7 @@ f plume_ecran
 f figma_ecran
 f fx_vitrine_ecran
 f fx_cartes_ecran
+f fx_tire_ecran
 l t_prereglages
 f prereglages_ecran
 l t_maille_os

@@ -53,9 +53,9 @@ ROT, OPA = "rotation_euler", '["ak_opacite"]'
 
 def gesture(*but):
     """Un geste est-il en cours ? Il tient des clés par la main : en ajouter, en retirer ou en trier une les déplace toutes en mémoire, et Blender plante.
-    Le filtre de Kease écoute le clavier tant que sa liste est ouverte : ce n'est pas un geste, ni l'oreille d'une leçon, ni le choix des réglages à exposer. but : débuts de noms à ignorer aussi"""
+    Le filtre de Kease écoute le clavier tant que sa liste est ouverte : ce n'est pas un geste, ni l'oreille d'une leçon, ni le choix des réglages à exposer, ni le titre d'effet sous la souris. but : débuts de noms à ignorer aussi"""
     wm = bpy.context.window_manager
-    return wm is not None and any(not m.bl_idname.startswith(("KEASE_OT_group_filter", "AK_OT_fx_pick", "NEMO_KIT_OT_fx_pick", "NEMO_KIT_OT_parcours_ear", "NEMO_KIT_OT_expose_choisir", *but)) for w in wm.windows for m in w.modal_operators)
+    return wm is not None and any(not m.bl_idname.startswith(("KEASE_OT_group_filter", "AK_OT_fx_pick", "NEMO_KIT_OT_fx_pick", "AK_OT_fx_tire", "NEMO_KIT_OT_fx_tire", "NEMO_KIT_OT_parcours_ear", "NEMO_KIT_OT_expose_choisir", *but)) for w in wm.windows for m in w.modal_operators)
 
 
 def backstage(scene):
