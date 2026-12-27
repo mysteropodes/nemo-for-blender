@@ -28,7 +28,7 @@
 <h2 id="go-3d">Go 3D <a class="anchor" href="#go-3d" aria-label="Link to this section">#</a></h2>
 <ol>
 <li>Press <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or <b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Camera</b>. The comp switches to perspective. The 2D layers stay where they are.</li>
-<li>Click a layer's cube in the timeline, or <b class="ui">Layer <span aria-hidden="true">›</span> 3D layer</b>. In a flat comp, that cube is enough: the comp switches to perspective at once, and nothing moves in the picture.</li>
+<li>Click a layer's cube in the timeline, or <b class="ui">Layer <span aria-hidden="true">›</span> 3D layer</b>. In a flat comp, that cube is enough: the comp switches to perspective at once, and nothing moves in the picture. At the same depth, the timeline order decides which layer is in front.</li>
 <li>With <kbd>P</kbd> and <kbd>R</kbd>, set its depth (Z) and its X and Y rotations.</li>
 </ol>
 <figure><a class="shot" href="img/threed.png"><img src="img/threed.png" width="1800" height="990" alt="A cube, a ball and a cone with volume, at three depths, seen at an angle by the camera" loading="lazy"></a><figcaption>Three solids at different depths. The camera is the last layer.</figcaption></figure>
@@ -62,6 +62,20 @@
 <li>A 3D camera you placed yourself is never changed: a message asks you to remove it, or to track the video in another comp.</li>
 </ul>
 <!-- capture à faire sur Mac : un plan suivi, ses points 3D et un texte couché sur le sol -->
+<h2 id="scene-in-comp">Your 3D scene in the comp <a class="anchor" href="#scene-in-comp" aria-label="Link to this section">#</a></h2>
+<p>A 3D scene shows inside the comp, through its own camera, with its lights and its sky. Its objects hide the layers placed behind them: a text goes behind a character with no matte.</p>
+<ol>
+<li>Give the 3D scene a camera, the usual Blender way.</li>
+<li>In the comp, click <b class="ui">+</b> next to the scene in the <b class="ui">Project</b> panel. From the 3D view, click <b class="ui">View in Motion</b>.</li>
+<li>Add your layers. They stand just behind the subject. <b class="ui">Layer Depth</b>, in <b class="ui">Properties</b>, moves them behind or in front of things.</li>
+</ol>
+<ul>
+<li>In the timeline, drag the start and the end of its bar, click its eye, or right-click it and choose <b class="ui">Replace 3D Scene</b>. Outside its bar, the comp shows its own background.</li>
+<li>Nothing is copied: change the 3D scene, the comp follows. <b class="ui">Open 3D Scene</b> takes you there.</li>
+<li>When the 3D scene uses the AgX colors of Blender, the layers change color too: white turns gray. In the <b class="ui">3D Scene</b> panel, <b class="ui">Colors</b>, <b class="ui">From the Comp</b> keeps the layer colors. The 3D picture then no longer quite matches its Blender render.</li>
+<li>The scene and the comp share the same frame number.</li>
+<li>When the 3D camera has depth of field, blending modes show in the render, not in the viewer.</li>
+</ul>
 <h2 id="solids">Solids <a class="anchor" href="#solids" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>The cube in the toolbar draws <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b> and <b class="ui">3D cone</b>.</li>
@@ -72,13 +86,13 @@
 <h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>One camera per comp.</li>
-<li>A Blender 3D scene cannot be placed as a layer in a comp.</li>
+<li>One 3D scene per comp. It cannot be copied, split or put in a folder.</li>
 <li>A 3D comp placed inside another shows as a flat picture, <a href="folders-comps.html#through-its-camera">through its camera</a>.</li>
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions-scripts.html"><small>Previous</small>Expressions and scripts</a><a rel="next" href="2d-animation.html"><small>Next</small>2D animation</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#scene-in-comp">Your 3D scene in the comp</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

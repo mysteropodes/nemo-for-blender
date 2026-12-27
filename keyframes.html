@@ -111,10 +111,21 @@
 <li><b class="ui">Freeze frame</b>: keeps the current frame for the whole duration.</li>
 <li><b class="ui">Layer <span aria-hidden="true">›</span> Frame Rate and Loop…</b>: the real frame rate of a video or an image sequence, and how many times it plays in a row. Drawings made at 12 frames per second play at 12, whatever the comp.</li>
 </ul>
+<h2 id="smooth-slow-motion">Slow a video down without stutter <a class="anchor" href="#smooth-slow-motion" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Time <span aria-hidden="true">›</span> Smooth Slow Motion…</b> slows a video down, sound included. A slowed video repeats its frames and stutters. Here, the missing ones are created between the real ones.</p>
+<ul>
+<li><b class="ui">Speed</b>: at 50%, the video lasts twice as long. If the layer has time remapping, its keyframes decide. When you change them, run the command again.</li>
+<li><b class="ui">Frames</b>: <b class="ui">Created</b> draws each missing frame by following the movement. <b class="ui">Blended</b> dissolves between the two real ones, which is faster. <b class="ui">From the video</b> repeats the real frames and puts the original video back.</li>
+<li><b class="ui">Sound</b>: <b class="ui">Keeps its pitch</b> leaves voices natural, <b class="ui">Gets deeper</b> slows the sound down like a tape, <b class="ui">Silent</b> mutes it as long as the speed is not normal.</li>
+</ul>
+<p>The frames are written to a folder next to the project, named after the video. Keep that folder with your project: rendering reads it, even without Nemo Kit. <b class="ui">Collect Files…</b> takes it along too.</p>
+<p>A very fast gesture that is already blurred can leave a slight trace. A cut-out or a 2D track stays tied to the original video: slow down first.</p>
+<h3 id="unused-slow-motions">Free the space of old slow motions <a class="anchor" href="#unused-slow-motions" aria-label="Link to this section">#</a></h3>
+<p>Each new setting writes a new folder, and the old one stays on the disk. In the Project panel menu, <b class="ui">Delete Unused Slow Motions…</b> shows the ones this project no longer reads, with their size. Tick the ones to erase. First check that a copy of the project or another project does not use them: undo does not bring these frames back.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="interface.html"><small>Previous</small>Interface and timeline</a><a rel="next" href="shapes-text.html"><small>Next</small>Shapes, pen and text</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#music-tempo">Music tempo</a></li><li><a href="#video-and-time">Video and time</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#music-tempo">Music tempo</a></li><li><a href="#video-and-time">Video and time</a></li><li><a href="#smooth-slow-motion">Slow a video down without stutter</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

@@ -71,6 +71,16 @@
 <li>Elle s'allume seule si la caméra de la compo bouge ou regarde de biais, si la compo a des lumières, ou des objets en volume. Un message te le dit.</li>
 <li>Éteinte, les calques de la compo se mêlent à ceux d'ici, sous la caméra d'ici.</li>
 </ul>
+<h3 id="playback">La lecture d'une compo posée <a class="anchor" href="#playback" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis la compo posée, puis <b class="ui">Lecture</b> dans <b class="ui">Propriétés</b> : <b class="ui">Une fois</b>, <b class="ui">En boucle</b>, <b class="ui">Aller-retour</b>, <b class="ui">À l&#x27;envers</b> ou <b class="ui">Une seule image</b>.</p>
+<ul>
+<li><b class="ui">Vitesse</b> : 200 % va deux fois plus vite.</li>
+<li><b class="ui">De, à</b> ne joue qu'un morceau de la compo.</li>
+<li><b class="ui">Décalage</b> prend la boucle en route : deux copies de la même compo ne bougent plus ensemble.</li>
+<li><b class="ui">Une seule image</b> s'anime : utile pour une bouche ou une pose.</li>
+<li>En boucle, à l'envers ou à une autre vitesse, la compo n'a plus de son.</li>
+<li>Si tu changes ensuite la durée de la compo d'origine, choisis à nouveau la lecture.</li>
+</ul>
 <h3 id="precompose">Précomposer <a class="anchor" href="#precompose" aria-label="Lien vers cette section">#</a></h3>
 <ul>
 <li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd> met les calques dans un dossier.</li>
@@ -106,6 +116,24 @@
 <li><b class="ui">Nom, groupe, limites…</b> range les réglages quand il y en a beaucoup.</li>
 </ul>
 <!-- exposed-settings-FIN -->
+<!-- choose-in-the-image-DEBUT -->
+<h3 id="choose-in-the-image">Choisir dans l'image <a class="anchor" href="#choose-in-the-image" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans <b class="ui">Réglages exposés</b>, <b class="ui">Choisir dans l'image</b> : survole la vue, clique un calque et coche ce que chaque copie pourra changer. Texte, police, couleur, position, réglage d'effet… <kbd>Échap</kbd> pour finir.</p>
+<figure><a class="shot" href="../img/choose-in-the-image.png"><img src="../img/choose-in-the-image.png" width="1800" height="1100" alt="La vue d'une compo : un titre entouré, et la liste de ses réglages à cocher" loading="lazy"></a><figcaption>Un clic sur le titre : on coche ce que chaque copie pourra changer.</figcaption></figure>
+<p>Un chiffre marque les calques qui ont déjà des réglages exposés.</p>
+<!-- choose-in-the-image-FIN -->
+<!-- table-of-copies-DEBUT -->
+<h3 id="table-of-copies">Le tableau des copies <a class="anchor" href="#table-of-copies" aria-label="Lien vers cette section">#</a></h3>
+<p>Le bouton en forme de tableau, en haut de <b class="ui">Réglages exposés</b>, montre toutes les copies : une ligne par copie, une colonne par réglage. Une case pâle suit l'original. La changer ne règle que cette copie.</p>
+<figure><a class="shot" href="../img/table-of-copies.png"><img src="../img/table-of-copies.png" width="1800" height="1100" alt="Le tableau des copies d'une étiquette : cinq lignes, avec le titre, le prix, la police et la couleur de chacune" loading="lazy"></a><figcaption>Cinq copies remplies d'un coup avec une liste collée.</figcaption></figure>
+<p>Pour remplir beaucoup de copies d'un coup :</p>
+<ol>
+<li>Dans ton tableur, copie les lignes. Mets le nom des réglages en première ligne : chaque colonne ira au bon endroit. Sans ces noms, les colonnes se suivent dans l'ordre des réglages.</li>
+<li>Dans le tableau des copies, clique <b class="ui">Coller une liste…</b> Un fichier CSV s'ouvre avec <b class="ui">Ouvrir un tableau…</b></li>
+<li>Choisis comment <b class="ui">Placer les copies</b> : l'une après l'autre, rangées dans l'image ou au même endroit. Puis <b class="ui">Poser les copies</b>.</li>
+</ol>
+<p>Les copies déjà posées se remplissent d'abord et ne bougent pas. Celles qui manquent s'ajoutent.</p>
+<!-- table-of-copies-FIN -->
 <!-- variants-DEBUT -->
 <h3 id="variants">Les variantes <a class="anchor" href="#variants" aria-label="Lien vers cette section">#</a></h3>
 <p>Une langue, une couleur, un client : règle une copie, puis <b class="ui">Garder comme variante…</b> Un clic sur son nom la remet sur n'importe quelle autre copie, un second clic la retire.</p>
@@ -120,6 +148,21 @@
 <li>Une vidéo ou une suite d'images à remplacer.</li>
 </ul>
 <!-- exposed-limits-FIN -->
+<!-- my-templates-DEBUT -->
+<h2 id="my-templates">Mes modèles <a class="anchor" href="#my-templates" aria-label="Lien vers cette section">#</a></h2>
+<p>Une compo gardée dans <b class="ui">Mes modèles</b> se repose dans tous tes projets, avec ses réglages exposés.</p>
+<ol>
+<li>Ouvre la compo, ou choisis une de ses copies.</li>
+<li>Dans l'onglet <b class="ui">Modèles</b>, clique <b class="ui">Garder « … »</b> et donne-lui un nom.</li>
+<li>Dans un autre projet, ouvre la compo qui doit le recevoir et clique sa vignette : une copie se pose à la tête de lecture.</li>
+</ol>
+<figure><a class="shot" href="../img/my-templates.png"><img src="../img/my-templates.png" width="1800" height="1100" alt="L'onglet Modèles, avec deux modèles gardés et leurs vignettes" loading="lazy"></a><figcaption>Un clic sur une vignette pose le modèle dans la compo ouverte.</figcaption></figure>
+<ul>
+<li>La vignette montre l'image à la tête de lecture, ou le milieu de la compo si tu es au début.</li>
+<li>Les trois points renomment le modèle, l'enlèvent ou montrent son dossier. Les projets qui s'en servent gardent leur compo.</li>
+<li>Les images et les polices restent là où elles sont sur le disque : ne les déplace pas.</li>
+</ul>
+<!-- my-templates-FIN -->
 <h2 id="limits">Limites <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Sans la case <b class="ui">D&#x27;un bloc</b>, l'opacité et les effets s'appliquent calque par calque : les calques qui se chevauchent se voient l'un sous l'autre.</li>
@@ -131,8 +174,8 @@
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="mattes-blending.html"><small>Précédent</small>Masques, caches, fusion</a><a rel="next" href="effects.html"><small>Suivant</small>Effets</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#which-one">Lequel choisir ?</a></li><li><a href="#folders">Dossiers</a></li><li><a href="#a-comp-inside-a-comp">Une compo dans une autre</a></li><li><a href="#exposed-settings">Un réglage propre à chaque copie</a></li><li><a href="#limits">Limites</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#which-one">Lequel choisir ?</a></li><li><a href="#folders">Dossiers</a></li><li><a href="#a-comp-inside-a-comp">Une compo dans une autre</a></li><li><a href="#exposed-settings">Un réglage propre à chaque copie</a></li><li><a href="#my-templates">Mes modèles</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.4. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

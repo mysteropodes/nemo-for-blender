@@ -26,11 +26,14 @@
 <h1>Brushes and drawing in space</h1>
 <p class="lead">Pick and tune a brush, then draw in depth with a plane and volumes to guide you.</p>
 <h2 id="brushes">Pick a brush <a class="anchor" href="#brushes" aria-label="Link to this section">#</a></h2>
-<p>Open the <b class="ui">Brushes</b> tab, on the right. Each brush is shown with a real stroke. There are twenty, in four families, plus Blender's own <b class="ui">Plain brush</b>.</p>
+<p>Open the <b class="ui">Brushes</b> tab, on the right. Each brush is shown with a real stroke. There are thirty-seven, in six families, plus Blender's own <b class="ui">Plain brush</b>.</p>
 <figure><a class="shot" href="img/brushes.png"><img src="img/brushes.png" width="1800" height="1100" alt="The Brushes tab, with a real stroke of each brush and its families" loading="lazy"></a><figcaption>A real stroke of each brush, family by family.</figcaption></figure>
 <ul>
 <li>One click takes the brush. A second click on the one you hold opens <a href="#settings">the brush studio</a>.</li>
 <li>Each brush keeps its size and opacity. With a drawing layer selected, you set them at the top of the tab.</li>
+<li><b class="ui">Fill</b> and <b class="ui">Stroke</b>, the two squares of the toolbar, hold the colors of the drawing. Stroke is the color of the brush; fill, the color of the paint bucket and of the <b class="ui">Flat fill</b> brush. The double arrow swaps them.</li>
+<li><b>Stroke and fill in one gesture</b>: pick a <b class="ui">Fill</b> color, and the shape is filled while you draw it, under the stroke of your brush. The small crossed-out square turns off the fill or the stroke. The fill starts off.</li>
+<li>With <b class="ui">Select strokes</b>, a filled stroke is picked and moved together with its fill.</li>
 <li>The star of a brush adds it to your favorites.</li>
 <li>The bar shows favorites (the star), recent ones (the clock), <b class="ui">All</b>, or just one of the <b class="ui">Folders</b>.</li>
 <li>Search finds the name of a brush or a family. The menu next to it changes the display: <b class="ui">Thumbnails</b> or <b class="ui">List</b>.</li>
@@ -41,7 +44,10 @@
 <tr><td><b class="ui">Pencils</b></td><td><b class="ui">Pencil</b>, <b class="ui">Soft pencil</b>, <b class="ui">Charcoal</b>, <b class="ui">Chalk</b></td></tr>
 <tr><td><b class="ui">Paint</b></td><td><b class="ui">Round brush</b>, <b class="ui">Flat brush</b>, <b class="ui">Dry brush</b>, <b class="ui">Gouache</b>, <b class="ui">Flat fill</b></td></tr>
 <tr><td><b class="ui">Textures</b></td><td><b class="ui">Dotted</b>, <b class="ui">Splatter</b>, <b class="ui">Airbrush</b>, <b class="ui">Confetti</b>, <b class="ui">Hair</b></td></tr>
+<tr><td><b class="ui">Animation pencils</b></td><td><b class="ui">Animation pencil</b>, <b class="ui">Rough pencil</b>, <b class="ui">Clean-up pencil</b>, <b class="ui">Construction pencil</b>, <b class="ui">Multi-line sketch</b>, <b class="ui">Mechanical pencil</b>, <b class="ui">6B pencil</b>, <b class="ui">4H pencil</b>, <b class="ui">Side of the lead</b>, <b class="ui">Colored pencil</b>, <b class="ui">Wax crayon</b>, <b class="ui">Charcoal stick</b></td></tr>
+<tr><td><b class="ui">Inking</b></td><td><b class="ui">G-pen</b>, <b class="ui">Round nib</b>, <b class="ui">Nib on rough paper</b>, <b class="ui">Brush pen</b>, <b class="ui">Fineliner</b></td></tr>
 </tbody></table></div>
+<p>With the animation pencils, the grain comes from the lead: press lightly for a pale stroke, press hard for a dark one. Two strokes that cross get darker, as on paper.</p>
 <p>To draw, you need <a href="2d-animation.html#draw">a drawing and the brush tool</a> (<kbd>Cmd</kbd>+<kbd>B</kbd>). The stroke shows its texture while you draw. <kbd>Cmd</kbd>+<kbd>Z</kbd> removes the whole stroke at once, even if it is made of fifty dots.</p>
 <h2 id="quick-panel">The quick panel <a class="anchor" href="#quick-panel" aria-label="Link to this section">#</a></h2>
 <p>It changes brushes without leaving the drawing. Two ways to open it:</p>
@@ -74,7 +80,7 @@
 <p>The arrow at the top left goes back to the list.</p>
 <!-- textures-DEBUT -->
 <h2 id="textures">An image on the stroke <a class="anchor" href="#textures" aria-label="Link to this section">#</a></h2>
-<p>In the studio, on the <b class="ui">Texture</b> page, click <b class="ui">Image</b>. The kit comes with five materials (paper, canvas, bristles…) and eight patterns (chevrons, stitches, rope…). <b class="ui">Add an image…</b> takes your own: its dark parts carry the ink.</p>
+<p>In the studio, on the <b class="ui">Texture</b> page, click <b class="ui">Image</b>. The kit comes with five materials (paper, canvas, bristles…), eight pencil and ink grains (lead, wax, dry ink…) and eight patterns (chevrons, stitches, rope…). <b class="ui">Add an image…</b> takes your own: its dark parts carry the ink.</p>
 <figure><a class="shot" href="img/brush-texture.png"><img src="img/brush-texture.png" width="1800" height="1100" alt="Four strokes, each with a different image; on the right, the Texture page of the studio" loading="lazy"></a><figcaption>Chalk, bristles, rope and chevrons.</figcaption></figure>
 <ul>
 <li>On a line, the image repeats along the stroke. <b class="ui">Stretch over the whole stroke</b> lays it once, from end to end.</li>
@@ -115,7 +121,7 @@
 <tr><td><b class="ui">View</b></td><td>Always facing you, even as you orbit</td></tr>
 <tr><td><b class="ui">On shapes</b></td><td>On the surface of objects and guide volumes</td></tr>
 </tbody></table></div><ul>
-<li>The arrow pushes the plane, the two rings tilt it. Clicking Front, Side or Floor again straightens it.</li>
+<li>Pull one of the four edges to tilt the plane, the corner arrow to push it. It follows your hand live; Shift steps by 15 degrees, Esc cancels. Clicking Front, Side or Floor again straightens it.</li>
 <li><b class="ui">Place the plane</b>, then click an object or a stroke: the plane lands there.</li>
 <li><b class="ui">Start from a stroke</b>: starting near a stroke picks up its depth.</li>
 </ul>
@@ -126,12 +132,12 @@
 <li><b class="ui">Plain brush</b> is Blender's stroke as it is: it has no studio.</li>
 <li><b class="ui">Flat fill</b> has only two useful pages, <b class="ui">Type</b> and <b class="ui">Color</b>. In space, it draws a line: it doesn't fill.</li>
 <li>Symmetry, perspective and the French curve only work on flat drawings.</li>
-<li>You can't draw on a plane seen edge-on: orbit the view a little.</li>
+<li>A plane seen edge-on can't be drawn on: the view turns toward it by itself, then draw.</li>
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="2d-animation.html"><small>Previous</small>2D animation</a><a rel="next" href="image-bones.html"><small>Next</small>Bones in an image</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#brushes">Pick a brush</a></li><li><a href="#quick-panel">The quick panel</a></li><li><a href="#settings">Adjust a brush: the studio</a></li><li><a href="#textures">An image on the stroke</a></li><li><a href="#own-brushes">Sort and share your brushes</a></li><li><a href="#give">Apply it to existing strokes</a></li><li><a href="#space">Draw in space</a></li><li><a href="#plane">The drawing plane</a></li><li><a href="#volumes">Guide volumes</a></li><li><a href="#limits">Good to know</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

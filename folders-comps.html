@@ -71,6 +71,16 @@
 <li>It turns on by itself if the comp's camera moves or looks at an angle, or if the comp has lights or 3D objects. A message tells you.</li>
 <li>When off, the comp's layers mix with the ones here, under the camera here.</li>
 </ul>
+<h3 id="playback">How a placed comp plays <a class="anchor" href="#playback" aria-label="Link to this section">#</a></h3>
+<p>Select the placed comp, then set <b class="ui">Playback</b> in <b class="ui">Properties</b>: <b class="ui">Once</b>, <b class="ui">Loop</b>, <b class="ui">Back and forth</b>, <b class="ui">Reverse</b> or <b class="ui">Single frame</b>.</p>
+<ul>
+<li><b class="ui">Speed</b>: 200% goes twice as fast.</li>
+<li><b class="ui">From, to</b> plays only a part of the comp.</li>
+<li><b class="ui">Offset</b> joins the loop further on: two copies of the same comp no longer move together.</li>
+<li><b class="ui">Single frame</b> can be animated: handy for a mouth or a pose.</li>
+<li>When it loops, runs backwards or changes speed, the comp has no sound.</li>
+<li>If you change the length of the original comp afterwards, choose the playback again.</li>
+</ul>
 <h3 id="precompose">Precompose <a class="anchor" href="#precompose" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> puts the layers in a folder.</li>
@@ -106,6 +116,24 @@
 <li><b class="ui">Name, group, limits…</b> tidies the settings when there are many.</li>
 </ul>
 <!-- exposed-settings-FIN -->
+<!-- choose-in-the-image-DEBUT -->
+<h3 id="choose-in-the-image">Choose in the image <a class="anchor" href="#choose-in-the-image" aria-label="Link to this section">#</a></h3>
+<p>In <b class="ui">Exposed settings</b>, <b class="ui">Choose in the image</b>: hover over the view, click a layer and tick what each copy can change. Text, font, color, position, an effect setting… <kbd>Esc</kbd> to finish.</p>
+<figure><a class="shot" href="img/choose-in-the-image.png"><img src="img/choose-in-the-image.png" width="1800" height="1100" alt="The view of a comp: an outlined title, and the list of its settings to tick" loading="lazy"></a><figcaption>One click on the title: tick what each copy can change.</figcaption></figure>
+<p>A number marks the layers that already have exposed settings.</p>
+<!-- choose-in-the-image-FIN -->
+<!-- table-of-copies-DEBUT -->
+<h3 id="table-of-copies">The table of copies <a class="anchor" href="#table-of-copies" aria-label="Link to this section">#</a></h3>
+<p>The table button at the top of <b class="ui">Exposed settings</b> shows every copy: one row per copy, one column per setting. A pale cell follows the original. Changing it only sets that copy.</p>
+<figure><a class="shot" href="img/table-of-copies.png"><img src="img/table-of-copies.png" width="1800" height="1100" alt="The table of copies of a label: five rows, each with its title, price, font and color" loading="lazy"></a><figcaption>Five copies filled at once with a pasted list.</figcaption></figure>
+<p>To fill many copies at once:</p>
+<ol>
+<li>In your spreadsheet, copy the rows. Put the names of the settings in the first row, and each column goes to the right place. Without these names, the columns follow the order of the settings.</li>
+<li>In the table of copies, click <b class="ui">Paste a list…</b> A CSV file opens with <b class="ui">Open a spreadsheet…</b></li>
+<li>Choose how to <b class="ui">Arrange the copies</b>: one after the other, tiled in the image or in the same place. Then <b class="ui">Place the copies</b>.</li>
+</ol>
+<p>The copies already placed are filled first and do not move. The missing ones are added.</p>
+<!-- table-of-copies-FIN -->
 <!-- variants-DEBUT -->
 <h3 id="variants">Variants <a class="anchor" href="#variants" aria-label="Link to this section">#</a></h3>
 <p>A language, a color, a client: set up one copy, then <b class="ui">Keep as variant…</b> Click its name to apply it to any other copy, and click again to remove it.</p>
@@ -120,6 +148,21 @@
 <li>A video or an image sequence to swap.</li>
 </ul>
 <!-- exposed-limits-FIN -->
+<!-- my-templates-DEBUT -->
+<h2 id="my-templates">My templates <a class="anchor" href="#my-templates" aria-label="Link to this section">#</a></h2>
+<p>A comp kept in <b class="ui">My templates</b> can be placed in all your projects, with its exposed settings.</p>
+<ol>
+<li>Open the comp, or select one of its copies.</li>
+<li>In the <b class="ui">Templates</b> tab, click <b class="ui">Keep “…”</b> and give it a name.</li>
+<li>In another project, open the comp that should receive it and click its thumbnail: a copy is placed at the playhead.</li>
+</ol>
+<figure><a class="shot" href="img/my-templates.png"><img src="img/my-templates.png" width="1800" height="1100" alt="The Templates tab, with two kept templates and their thumbnails" loading="lazy"></a><figcaption>One click on a thumbnail places the template in the open comp.</figcaption></figure>
+<ul>
+<li>The thumbnail shows the picture at the playhead, or the middle of the comp if you are at the start.</li>
+<li>The three dots rename the template, remove it or show its folder. Projects using it keep their comp.</li>
+<li>Images and fonts stay where they are on disk: do not move them.</li>
+</ul>
+<!-- my-templates-FIN -->
 <h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Without the <b class="ui">As One Image</b> box, opacity and effects apply layer by layer: overlapping layers show through each other.</li>
@@ -131,8 +174,8 @@
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="mattes-blending.html"><small>Previous</small>Masks, mattes, blending</a><a rel="next" href="effects.html"><small>Next</small>Effects</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-one">Which one?</a></li><li><a href="#folders">Folders</a></li><li><a href="#a-comp-inside-a-comp">A comp inside a comp</a></li><li><a href="#exposed-settings">A setting of its own for each copy</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-one">Which one?</a></li><li><a href="#folders">Folders</a></li><li><a href="#a-comp-inside-a-comp">A comp inside a comp</a></li><li><a href="#exposed-settings">A setting of its own for each copy</a></li><li><a href="#my-templates">My templates</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

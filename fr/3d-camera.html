@@ -28,7 +28,7 @@
 <h2 id="go-3d">Passer en 3D <a class="anchor" href="#go-3d" aria-label="Lien vers cette section">#</a></h2>
 <ol>
 <li>Fais <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd>, ou <b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Caméra</b>. La compo passe en perspective. Les calques 2D ne bougent pas.</li>
-<li>Clique sur le cube d'un calque dans la timeline, ou <b class="ui">Calque <span aria-hidden="true">›</span> Calque 3D</b>. Dans une compo à plat, ce cube suffit : la compo passe aussitôt en perspective, sans que rien ne bouge à l'image.</li>
+<li>Clique sur le cube d'un calque dans la timeline, ou <b class="ui">Calque <span aria-hidden="true">›</span> Calque 3D</b>. Dans une compo à plat, ce cube suffit : la compo passe aussitôt en perspective, sans que rien ne bouge à l'image. À la même profondeur, l'ordre de la timeline décide quel calque est devant.</li>
 <li>Avec <kbd>P</kbd> et <kbd>R</kbd>, règle sa profondeur (Z) et ses rotations X et Y.</li>
 </ol>
 <figure><a class="shot" href="../img/threed.png"><img src="../img/threed.png" width="1800" height="990" alt="Un cube, une boule et un cône en volume, à trois profondeurs, vus de biais par la caméra" loading="lazy"></a><figcaption>Trois volumes à des profondeurs différentes. La caméra est le dernier calque.</figcaption></figure>
@@ -62,6 +62,20 @@
 <li>Une caméra 3D que tu as placée toi-même n'est jamais modifiée : un message te demande de la supprimer, ou de suivre la vidéo dans une autre compo.</li>
 </ul>
 <!-- capture à faire sur Mac : un plan suivi, ses points 3D et un texte couché sur le sol -->
+<h2 id="scene-in-comp">Votre scène 3D dans la compo <a class="anchor" href="#scene-in-comp" aria-label="Lien vers cette section">#</a></h2>
+<p>Une scène 3D se montre dans la compo, par sa propre caméra, avec ses lumières et son ciel. Ses objets cachent les calques placés derrière eux : un texte passe derrière un personnage, sans cache.</p>
+<ol>
+<li>Donner une caméra à la scène 3D, comme d'habitude dans Blender.</li>
+<li>Dans la compo, cliquer sur <b class="ui">+</b> à côté de la scène, dans le panneau <b class="ui">Projet</b>. Depuis la vue 3D, cliquer sur <b class="ui">Voir dans Motion</b>.</li>
+<li>Ajouter des calques. Ils se tiennent juste derrière le sujet. <b class="ui">Profondeur des calques</b>, dans <b class="ui">Propriétés</b>, les fait passer derrière ou devant les objets.</li>
+</ol>
+<ul>
+<li>Dans la timeline, tirer le début et la fin de sa barre, cliquer sur son œil, ou faire un clic droit puis <b class="ui">Remplacer la scène 3D</b>. Hors de sa barre, la compo montre son propre fond.</li>
+<li>Rien n'est copié : la scène 3D change, la compo suit. <b class="ui">Ouvrir la scène 3D</b> y mène.</li>
+<li>Quand la scène 3D utilise les couleurs AgX de Blender, les calques changent aussi de couleur : un blanc devient gris. Dans le panneau <b class="ui">Scène 3D</b>, <b class="ui">Couleurs</b>, <b class="ui">De la compo</b> garde celles des calques. L'image 3D n'a alors plus tout à fait les couleurs de son rendu dans Blender.</li>
+<li>La scène et la compo sont toujours à la même image.</li>
+<li>Quand la caméra 3D a un flou de profondeur, les modes de fusion se voient au rendu, pas dans la vue.</li>
+</ul>
 <h2 id="solids">Volumes <a class="anchor" href="#solids" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Le cube de la barre d'outils dessine <b class="ui">Cube 3D</b>, <b class="ui">Sphère 3D</b>, <b class="ui">Cylindre 3D</b> et <b class="ui">Cône 3D</b>.</li>
@@ -72,13 +86,13 @@
 <h2 id="limits">Limites <a class="anchor" href="#limits" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Une seule caméra par compo.</li>
-<li>Une scène 3D de Blender ne se pose pas comme un calque dans une compo.</li>
+<li>Une seule scène 3D par compo. Elle ne se copie pas, ne se coupe pas en deux et ne se range pas dans un dossier.</li>
 <li>Une compo 3D posée dans une autre se montre à plat, <a href="folders-comps.html#through-its-camera">par sa caméra</a>.</li>
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="expressions-scripts.html"><small>Précédent</small>Expressions et scripts</a><a rel="next" href="2d-animation.html"><small>Suivant</small>Animation 2D</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#scene-in-comp">Votre scène 3D dans la compo</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.4. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

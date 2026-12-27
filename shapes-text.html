@@ -59,6 +59,8 @@
 <p>Select a star or a polygon: <b class="ui">Properties</b> shows its settings. <b class="ui">Points</b> changes the number of tips or sides, <b class="ui">Inner radius</b> the depth of the notches, <b class="ui">Round tips</b> and <b class="ui">Round notches</b> the rounding.</p>
 <p>The stopwatch next to a setting animates it. It adds the <b class="ui">Adjustable Shape</b> effect, which holds the keyframes. That effect can also draw a rectangle or an ellipse, with width and height.</p>
 <!-- stars-and-polygons-FIN -->
+<h3 id="corners">One radius per corner <a class="anchor" href="#corners" aria-label="Link to this section">#</a></h3>
+<p>The button at the end of the <b class="ui">Corners</b> line, in <b class="ui">Properties</b>, gives each corner its own radius. All four can be animated. Click again to go back to a single radius.</p>
 <h3 id="anchor-point">Anchor point <a class="anchor" href="#anchor-point" aria-label="Link to this section">#</a></h3>
 <p>The grid of nine dots places the <b class="ui">Anchor point</b>. The <kbd>Y</kbd> tool moves it by hand, without moving the layer.</p>
 <h2 id="pen">Pen <a class="anchor" href="#pen" aria-label="Link to this section">#</a></h2>
@@ -75,6 +77,15 @@
 <p><kbd>Shift</kbd>+<kbd>G</kbd> opens <b class="ui">Edit lines</b>: pull a line and it bends softly, pull a point and its neighbors follow. <b class="ui">Magnet</b> mode pushes points with a circle.</p>
 <p>Press <kbd>G</kbd> again for <a href="mattes-blending.html#mask-feather"><b class="ui">Mask Feather</b></a>, which softens an edge in places.</p>
 <p><kbd>Alt</kbd>+<kbd>W</kbd> cuts out an image with the pen: go around it and close the path.</p>
+<h3 id="nulls-on-points">Nulls on a path <a class="anchor" href="#nulls-on-points" aria-label="Link to this section">#</a></h3>
+<p>With the <b class="ui">Pen</b> or <b class="ui">Edit lines</b>, right-click a point: the menu puts nulls on that point, on the selected points, or on the whole path.</p>
+<ul>
+<li><b class="ui">A Null Controls Each Point</b>: moving, animating or parenting the null moves the point.</li>
+<li><b class="ui">A Null Follows Each Point</b>: the null stays on the point when the path moves. Attach another layer to it.</li>
+<li><b class="ui">A Null Follows Each Point, with Rotation</b>: for a shape bent by Shapper.</li>
+<li><b class="ui">A Null Along the Path</b> travels on the line. Its position from 0 to 100, offset and orientation are in <b class="ui">Effect controls</b>.</li>
+</ul>
+<p>Adding or removing a point afterwards shifts the nulls already placed: finish the path first. Masks and hand-drawn strokes are not covered.</p>
 <h2 id="text">Text <a class="anchor" href="#text" aria-label="Link to this section">#</a></h2>
 <p>Press <kbd>Cmd</kbd>+<kbd>T</kbd>, click in the comp and type. <kbd>Esc</kbd> to finish. Double-click a text to edit it again.</p>
 <h3 id="text-in-a-box">Text in a box <a class="anchor" href="#text-in-a-box" aria-label="Link to this section">#</a></h3>
@@ -104,9 +115,18 @@
 <ol>
 <li>Select the text and place the playhead.</li>
 <li>In <b class="ui">Properties</b>, click <b class="ui">Animate this text</b>. The <b class="ui">Text</b> tab opens.</li>
-<li>Choose <b class="ui">Appear</b> or <b class="ui">Disappear</b>, then an animation: <b class="ui">Rise</b>, <b class="ui">Fade</b>, <b class="ui">Scale up</b>, <b class="ui">Typewriter</b>…</li>
+<li>Choose <b class="ui">Appear</b> or <b class="ui">Disappear</b>, then a group in the menu, then an animation: <b class="ui">Rise</b>, <b class="ui">Fade</b>, <b class="ui">Scale up</b>, <b class="ui">Typewriter</b>…</li>
 </ol>
 <figure><a class="shot" href="img/text.png"><img src="img/text.png" width="1490" height="700" alt="A title whose letters rise one by one, with the Text tab open on the right" loading="lazy"></a><figcaption>The <b class="ui">Rise</b> animation, caught midway.</figcaption></figure>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Group</th><th scope="col">What it holds</th></tr></thead><tbody>
+<tr><td><b class="ui">Classics</b></td><td><b class="ui">Rise</b>, <b class="ui">Fade</b>, <b class="ui">Typewriter</b>, <b class="ui">Wave</b>…</td></tr>
+<tr><td><b class="ui">Big entrances</b></td><td><b class="ui">Zoom from close</b>, <b class="ui">Whirl in</b>, <b class="ui">Roll in</b>, <b class="ui">Gather</b>, <b class="ui">Unfold</b>, <b class="ui">Center to edges</b>, <b class="ui">Edges to center</b>, <b class="ui">Out of blur</b>, <b class="ui">Movie title</b></td></tr>
+<tr><td><b class="ui">Bounces</b></td><td><b class="ui">Bounce</b>, <b class="ui">Spring</b>, <b class="ui">Elastic</b>, <b class="ui">Swing</b>, <b class="ui">Stamp</b></td></tr>
+<tr><td><b class="ui">Passing through</b></td><td><b class="ui">Passing pulse</b>, <b class="ui">Pirouette</b>, <b class="ui">Karaoke</b>, <b class="ui">Neon switching on</b>, <b class="ui">Glitch</b></td></tr>
+<tr><td><b class="ui">Forever</b></td><td><b class="ui">Endless wave</b>, <b class="ui">Float</b></td></tr>
+</tbody></table></div>
+<p><b class="ui">Disappear</b> plays the entrances and the bounces backwards. Passing and endless movements leave the text in place, so this choice changes nothing for them. One animation can add several animators: to slow it down, stretch all its keyframes together.</p>
 <p>Below the animations, <b class="ui">Animators</b> sets the details: by letter, word or line, start, end, offset, range shape, and the properties to animate. <b class="ui">Add an animator</b> stacks another one.</p>
 <!-- a-box-behind-a-text-DEBUT -->
 <h3 id="a-box-behind-a-text">A box behind a text <a class="anchor" href="#a-box-behind-a-text" aria-label="Link to this section">#</a></h3>
@@ -158,6 +178,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

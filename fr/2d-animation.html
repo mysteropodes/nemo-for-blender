@@ -70,6 +70,8 @@
 <li><b class="ui">Contour seul</b> montre les voisins en lignes fines. <b class="ui">Poses clés seulement</b> saute les intervalles calculés. <b class="ui">Boucler : la première pose à la fin</b> aide à fermer un cycle.</li>
 <li><b class="ui">Seulement le calque choisi</b> cache la pelure des autres calques.</li>
 </ul>
+<h3 id="shift-the-onion-skin">Superposer les dessins voisins <a class="anchor" href="#shift-the-onion-skin" aria-label="Lien vers cette section">#</a></h3>
+<p>Quand un personnage avance, ses dessins sont loin l'un de l'autre. Dans le menu <b class="ui">Pelure d&#x27;oignon</b> de la timeline, <b class="ui">Caler dans la vue</b> les rapproche : bouge la souris pour les déplacer, avec <kbd>Maj</kbd> pour les tourner. Un clic garde, <kbd>Échap</kbd> annule. Seul l'affichage change, jamais les dessins.</p>
 <h2 id="automatic-in-betweens">Intervalles automatiques <a class="anchor" href="#automatic-in-betweens" aria-label="Lien vers cette section">#</a></h2>
 <ol>
 <li>Fais deux dessins clés, avec des images entre les deux.</li>
@@ -105,6 +107,10 @@
 <li>Avec <b class="ui">Suivre le trait</b>, l'aplat se recalcule quand tu corriges le dessin.</li>
 </ul>
 <!-- color-layer-DEBUT -->
+<h2 id="fill-brush">Pinceau de remplissage <a class="anchor" href="#fill-brush" aria-label="Lien vers cette section">#</a></h2>
+<p>Le bouton sous <b class="ui">Brosse</b>, dans <b class="ui">Propriétés</b>, passe à un pinceau large qui peint sous le trait. Il garde sa propre taille et sa propre couleur. Un nouveau clic revient au trait.</p>
+<h2 id="strokes-to-another-layer">Envoyer des traits sur un autre calque <a class="anchor" href="#strokes-to-another-layer" aria-label="Lien vers cette section">#</a></h2>
+<p>Dans le menu du calque, <b class="ui">Envoyer sur un autre calque</b> déplace les traits choisis, ou tout le dessin si rien n'est choisi. Rien ne bouge à l'écran. Dans la fenêtre des réglages, en bas de la vue, choisis tous les traits ou tous les aplats, un seul dessin ou tous, déplacer ou copier.</p>
 <h2 id="color-layer">La couleur sur son calque <a class="anchor" href="#color-layer" aria-label="Lien vers cette section">#</a></h2>
 <p>Avec le pot, coche <b class="ui">Sur un calque de couleur</b>. La couleur va sous le trait, sur son propre calque. Un clic remplit la zone sur toute la suite de dessins, intervalles compris, et la couleur suit le trait quand tu le corriges.</p>
 <p>Regarde le résultat image par image : une zone qui s'ouvre ou qui passe derrière une autre peut demander un clic de plus.</p>
@@ -174,8 +180,8 @@
 <p>Un dessin est un calque : dans l'onglet <b class="ui">Motion</b>, il a sa position, son échelle, ses parents et ses expressions. <b class="ui">Shapper</b> peut le plier : voir <a href="shapes-text.html#bend-a-layer">Plier un calque</a>.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="3d-camera.html"><small>Précédent</small>3D et caméra</a><a rel="next" href="brushes-space.html"><small>Suivant</small>Brosses et dessin dans l'espace</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#drawing-set">Jeu de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#fill-brush">Pinceau de remplissage</a></li><li><a href="#strokes-to-another-layer">Envoyer des traits sur un autre calque</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#drawing-set">Jeu de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.4. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

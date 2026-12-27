@@ -59,6 +59,8 @@
 <p>Choisis une étoile ou un polygone : <b class="ui">Propriétés</b> montre ses réglages. <b class="ui">Branches</b> change le nombre de pointes ou de côtés, <b class="ui">Rayon creux</b> la profondeur des creux, <b class="ui">Bouts ronds</b> et <b class="ui">Creux ronds</b> les arrondis.</p>
 <p>Le chronomètre à côté d'un réglage l'anime. Il ajoute l'effet <b class="ui">Forme réglable</b>, qui porte les clés. Cet effet sait aussi faire un rectangle ou une ellipse, avec largeur et hauteur.</p>
 <!-- stars-and-polygons-FIN -->
+<h3 id="corners">Un rayon par coin <a class="anchor" href="#corners" aria-label="Lien vers cette section">#</a></h3>
+<p>Le bouton au bout de la ligne <b class="ui">Coins</b>, dans <b class="ui">Propriétés</b>, donne un rayon à chaque coin. Les quatre s'animent. Un nouveau clic revient à un seul rayon.</p>
 <h3 id="anchor-point">Point d'ancrage <a class="anchor" href="#anchor-point" aria-label="Lien vers cette section">#</a></h3>
 <p>La grille de neuf points place le <b class="ui">Point d&#x27;ancrage</b>. L'outil <kbd>Y</kbd> le déplace à la main, sans bouger le calque.</p>
 <h2 id="pen">Plume <a class="anchor" href="#pen" aria-label="Lien vers cette section">#</a></h2>
@@ -75,6 +77,15 @@
 <p><kbd>Maj</kbd>+<kbd>G</kbd> ouvre <b class="ui">Modifier les lignes</b> : tire une ligne et elle plie en douceur, tire un point et son voisinage suit. Le mode <b class="ui">Aimant</b> pousse les points avec un cercle.</p>
 <p>Encore <kbd>G</kbd>, et c'est la <a href="mattes-blending.html#mask-feather"><b class="ui">Plume de contour progressif</b></a>, qui adoucit un bord par endroits.</p>
 <p><kbd>Alt</kbd>+<kbd>W</kbd> découpe une image à la plume : fais le tour, ferme le tracé.</p>
+<h3 id="nulls-on-points">Des nuls sur un tracé <a class="anchor" href="#nulls-on-points" aria-label="Lien vers cette section">#</a></h3>
+<p>Avec la <b class="ui">Plume</b> ou <b class="ui">Modifier les lignes</b>, clic droit sur un point : le menu pose des nuls sur ce point, sur les points choisis, ou sur tout le tracé.</p>
+<ul>
+<li><b class="ui">Un nul contrôle chaque point</b> : bouger, animer ou parenter le nul bouge le point.</li>
+<li><b class="ui">Un nul suit chaque point</b> : le nul reste sur le point quand le tracé bouge. Attache-lui un autre calque.</li>
+<li><b class="ui">Un nul suit chaque point, rotation comprise</b> : pour une forme pliée par Shapper.</li>
+<li><b class="ui">Un nul le long du tracé</b> voyage sur la ligne. Sa position de 0 à 100, son écart et son orientation sont dans <b class="ui">Options d'effet</b>.</li>
+</ul>
+<p>Ajouter ou enlever un point après coup décale les nuls déjà posés : finis d'abord le tracé. Les masques et les dessins à la main ne sont pas concernés.</p>
 <h2 id="text">Texte <a class="anchor" href="#text" aria-label="Lien vers cette section">#</a></h2>
 <p>Fais <kbd>Cmd</kbd>+<kbd>T</kbd>, clique dans la compo et tape. <kbd>Échap</kbd> pour finir. Double-clique sur un texte pour le reprendre.</p>
 <h3 id="text-in-a-box">Un texte dans un cadre <a class="anchor" href="#text-in-a-box" aria-label="Lien vers cette section">#</a></h3>
@@ -104,9 +115,18 @@
 <ol>
 <li>Choisis le texte et place la tête de lecture.</li>
 <li>Dans <b class="ui">Propriétés</b>, clique sur <b class="ui">Animer ce texte</b>. L'onglet <b class="ui">Texte</b> s'ouvre.</li>
-<li>Choisis <b class="ui">Apparition</b> ou <b class="ui">Disparition</b>, puis une animation : <b class="ui">Monte</b>, <b class="ui">Fondu</b>, <b class="ui">Grossit</b>, <b class="ui">Machine à écrire</b>…</li>
+<li>Choisis <b class="ui">Apparition</b> ou <b class="ui">Disparition</b>, puis une famille dans le menu, puis une animation : <b class="ui">Monte</b>, <b class="ui">Fondu</b>, <b class="ui">Grossit</b>, <b class="ui">Machine à écrire</b>…</li>
 </ol>
 <figure><a class="shot" href="../img/text.png"><img src="../img/text.png" width="1490" height="700" alt="Un titre dont les lettres montent une à une, avec l&#x27;onglet Texte ouvert à droite" loading="lazy"></a><figcaption>L'animation <b class="ui">Monte</b>, prise en cours de route.</figcaption></figure>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Famille</th><th scope="col">Ce qu'elle contient</th></tr></thead><tbody>
+<tr><td><b class="ui">Classiques</b></td><td><b class="ui">Monte</b>, <b class="ui">Fondu</b>, <b class="ui">Machine à écrire</b>, <b class="ui">Vague</b>…</td></tr>
+<tr><td><b class="ui">Grandes arrivées</b></td><td><b class="ui">Arrive de près</b>, <b class="ui">Tournoie</b>, <b class="ui">Roule</b>, <b class="ui">Se rassemble</b>, <b class="ui">Se déplie</b>, <b class="ui">Du centre aux bords</b>, <b class="ui">Des bords au centre</b>, <b class="ui">Sort du flou</b>, <b class="ui">Titre de film</b></td></tr>
+<tr><td><b class="ui">Rebonds</b></td><td><b class="ui">Rebondit</b>, <b class="ui">Ressort</b>, <b class="ui">Élastique</b>, <b class="ui">Se balance</b>, <b class="ui">Coup de tampon</b></td></tr>
+<tr><td><b class="ui">Passages</b></td><td><b class="ui">Grossit au passage</b>, <b class="ui">Pirouette</b>, <b class="ui">Karaoké</b>, <b class="ui">Néon qui s'allume</b>, <b class="ui">Parasites</b></td></tr>
+<tr><td><b class="ui">Sans fin</b></td><td><b class="ui">Vague sans fin</b>, <b class="ui">Flotte</b></td></tr>
+</tbody></table></div>
+<p><b class="ui">Disparition</b> joue les arrivées et les rebonds à l'envers. Les passages et les mouvements sans fin laissent le texte en place : ce choix n'y change rien. Une animation peut poser plusieurs animateurs : pour la ralentir, étire toutes ses clés ensemble.</p>
 <p>Sous les animations, <b class="ui">Animateurs</b> règle le détail : par lettre, mot ou ligne, début, fin, décalage, forme de la plage, et les propriétés à animer. <b class="ui">Ajouter un animateur</b> en empile un autre.</p>
 <!-- a-box-behind-a-text-DEBUT -->
 <h3 id="a-box-behind-a-text">Une boîte derrière un texte <a class="anchor" href="#a-box-behind-a-text" aria-label="Lien vers cette section">#</a></h3>
@@ -158,6 +178,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.4. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

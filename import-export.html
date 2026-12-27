@@ -41,6 +41,36 @@
 <li>Images linked to an SVG must stay next to the file.</li>
 <li>To swap a file: <b class="ui">Layer <span aria-hidden="true">›</span> Replace footage…</b> If it changed on disk: <b class="ui">Layer <span aria-hidden="true">›</span> Reload Footage</b>.</li>
 </ul>
+<!-- import-from-figma-DEBUT -->
+<h2 id="import-from-figma">Import from Figma <a class="anchor" href="#import-from-figma" aria-label="Link to this section">#</a></h2>
+<p>Paste the link of a Figma frame: its shapes, texts, images, masks and shadows arrive as layers, ready to animate.</p>
+<ol>
+<li>In Figma, right-click the frame and copy the link to the selection.</li>
+<li>In Nemo Kit, press <kbd>Cmd</kbd>+<kbd>V</kbd> in the comp, or use <b class="ui">File <span aria-hidden="true">›</span> Import from Figma (Link)…</b></li>
+<li><b class="ui">Place In</b>: a <b class="ui">New Comp</b> at the size of the frame, or a folder in the <b class="ui">Open Comp</b>.</li>
+</ol>
+<ul>
+<li>With the link of a whole file, <b class="ui">Choose Frames</b> shows the list: each frame you tick becomes a comp, 60 at a time at most.</li>
+<li><kbd>Esc</kbd> stops the import, <kbd>Cmd</kbd>+<kbd>Z</kbd> removes what came in.</li>
+<li>Blender needs Internet access: <b class="ui">Preferences <span aria-hidden="true">›</span> System <span aria-hidden="true">›</span> Allow Online Access</b>.</li>
+<li>The path of a <code>figma.json</code> you already downloaded works too instead of the link, with no key and no Internet. Its images must be next to it, or in an <code>images</code> or <code>assets</code> folder.</li>
+</ul>
+<h3 id="figma-access-key">The access key <a class="anchor" href="#figma-access-key" aria-label="Link to this section">#</a></h3>
+<p>The first time, the kit asks for a Figma access key. In Figma, open the settings, Security tab, and create a personal access token that can read file content (<code>file_content:read</code>). Paste it in the kit's window.</p>
+<ul>
+<li>The key stays on your computer, never in a project. Give it to no one: it opens your Figma files.</li>
+<li>To change or remove it, look for <b class="ui">Figma Access Key…</b> in the command search.</li>
+<li>Figma counts requests. A view-only account gets very few a month; the kit tells you when to try again.</li>
+</ul>
+<h3 id="figma-differences">What differs from Figma <a class="anchor" href="#figma-differences" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Fonts must be installed on your computer. The kit names the missing ones.</li>
+<li>Several shadows on one layer become a single one.</li>
+<li>Inner shadows, background blurs, image adjustments, textures and tables are left out. The kit says so at the end.</li>
+<li>The opacity of a transparent layer is worked out again to keep the same look: its number is not Figma's. A large transparent color over a bright background can shift a little in hue.</li>
+<li><code>.fig</code> files, FigJam and Figma Slides cannot be imported.</li>
+</ul>
+<!-- import-from-figma-FIN -->
 <!-- play-a-riv-file-DEBUT -->
 <h2 id="play-a-riv-file">Play a .riv file <a class="anchor" href="#play-a-riv-file" aria-label="Link to this section">#</a></h2>
 <p>Import a <code>.riv</code> file like an image: it becomes a layer, played by Rive's own engine, on Mac, Windows and Linux. Its options are at the top of the <b class="ui">Effects</b> panel:</p>
@@ -105,10 +135,37 @@
 <li><strong>Lottie</strong> carries shapes, texts, keyframes, and expressions as keyframes.</li>
 </ul>
 <p>Lottie does not carry: videos, mattes and masks, blending modes, adjustment layers, most effects, frame-by-frame drawings and the camera. The kit tells you at the end what is missing.</p>
+<!-- kitsu-DEBUT -->
+<h2 id="kitsu">Kitsu, production tracking <a class="anchor" href="#kitsu" aria-label="Link to this section">#</a></h2>
+<p>If your studio tracks its shots in Kitsu, you can open them as comps, send your versions and read the feedback without leaving Blender.</p>
+<p><strong>The link is off at first.</strong> Until you turn it on, Nemo Kit talks to no Kitsu server. To turn it on, type “Kitsu” in the command search, or check <b class="ui">Kitsu, production tracking</b> in <b class="ui">Preferences <span aria-hidden="true">›</span> Add-ons <span aria-hidden="true">›</span> Nemo Kit</b>. Blender's online access must be allowed: <b class="ui">Preferences <span aria-hidden="true">›</span> System</b>.</p>
+<h3 id="kitsu-log-in">Log in <a class="anchor" href="#kitsu-log-in" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Type the address of Kitsu in your studio, as in the browser, then click <b class="ui">Log in</b>.</li>
+<li>Your browser opens your server's page: say yes, then come back to Blender. Nemo Kit does not see your password.</li>
+</ol>
+<p>A server that is too old asks for an email and a password in Blender. They are not kept.</p>
+<h3 id="kitsu-shots">Open a shot, send a version <a class="anchor" href="#kitsu-shots" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><b class="ui">Open a shot…</b> searches your tasks and creates a comp with the size, frame rate and duration of the shot. Uncheck <b class="ui">Only my tasks</b> to see everyone's.</li>
+<li><b class="ui">Link this comp to a shot…</b> is for a comp you already have. Its settings do not change; the panel says what differs from the shot.</li>
+<li><b class="ui">Send a version…</b> renders the whole comp as an MP4, then sends it with the status and the note you choose. If sending fails, the comment is removed from Kitsu.</li>
+</ul>
+<h3 id="kitsu-feedback">Read the feedback <a class="anchor" href="#kitsu-feedback" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Read feedback</b> puts the comments, checklists and drawings made in Kitsu on their frame, with the other <a href="interface.html#comments">comments</a>. Click again to read them again: what was removed in Kitsu disappears here. To reply or check an item, use Kitsu: the globe in the panel opens the page of the task.</p>
+<h3 id="kitsu-what-is-sent">What is sent, what stays <a class="anchor" href="#kitsu-what-is-sent" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>To your server: your login, and for each version the rendered video, its status and your note. The Blender project, your files and the comments written in Nemo Kit are not sent there.</li>
+<li>The login is forgotten when you close Blender. The server's address stays in Blender's preferences.</li>
+<li>In the project: the name of the shot and the numbers that link it to Kitsu, the text of the feedback and the names of its authors. Never your account, your login or the server's address.</li>
+<li>If the address starts with <code>http://</code>, the kit warns you: someone on the same network could read what goes through.</li>
+</ul>
+<p>The link only knows shots, not assets yet.</p>
+<!-- kitsu-FIN -->
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="controls.html"><small>Previous</small>Controls and parenting</a><a rel="next" href="export-rive.html"><small>Next</small>Rive export</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#play-a-riv-file">Play a .riv file</a></li><li><a href="#vectorize-an-image">Vectorize an image</a></li><li><a href="#from-another-project">Bring in layers from another project</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#import-from-figma">Import from Figma</a></li><li><a href="#play-a-riv-file">Play a .riv file</a></li><li><a href="#vectorize-an-image">Vectorize an image</a></li><li><a href="#from-another-project">Bring in layers from another project</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li><li><a href="#kitsu">Kitsu</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

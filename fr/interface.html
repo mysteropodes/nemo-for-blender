@@ -93,6 +93,17 @@
 <h3 id="playback-frame-rate">La cadence pendant la lecture <a class="anchor" href="#playback-frame-rate" aria-label="Lien vers cette section">#</a></h3>
 <p>Pendant la lecture, le coin en haut à gauche de la compo montre les images par seconde. Vert : la lecture tient la cadence. Rouge : elle en perd, et le nombre d'images sautées s'affiche. Ça se coupe dans les préférences du kit.</p>
 <!-- playback-frame-rate-FIN -->
+<h2 id="several-viewers">Plusieurs viewers <a class="anchor" href="#several-viewers" aria-label="Lien vers cette section">#</a></h2>
+<p>Un viewer de plus montre une autre compo, ou la même vue d'ailleurs, à côté de la compo ouverte.</p>
+<ul>
+<li>Le bouton en haut à droite de la compo ouvre un viewer. Il peut y en avoir six. Ils se rangent, se détachent et se ferment comme les volets, et s'enregistrent avec le projet.</li>
+<li><strong>Cadenas fermé</strong> : le viewer reste sur sa compo pendant que tu travailles dans une autre. Ce que tu changes d'un côté se voit de l'autre. <strong>Cadenas ouvert</strong> : il suit la compo ouverte.</li>
+<li>Double-clique dans un viewer pour ouvrir sa compo. Les calques ne se déplacent que dans la compo ouverte.</li>
+<li>La barre du bas règle ce viewer seulement : zoom, résolution, vue 3D, transparence, repères, couches, exposition. Rien ne change dans la compo ni au rendu.</li>
+<li>Pendant la lecture, seule la compo ouverte joue. Les autres viewers se mettent à jour à l'arrêt.</li>
+</ul>
+<h3 id="3d-views">Vues 3D <a class="anchor" href="#3d-views" aria-label="Lien vers cette section">#</a></h3>
+<p>Le menu <b class="ui">Caméra active</b>, sous la compo et sous chaque viewer, montre la scène d'ailleurs : face, gauche, dessus, dos, droite, dessous et trois vues libres. Alt+glisser tourne autour de la compo. Chaque calque montre son contour, et des lignes bleues montrent ce que voit la caméra. Dans ces vues, les modes de fusion et les calques d'effets ne se voient pas ; reviens à <b class="ui">Caméra active</b> pour l'image finale.</p>
 <h2 id="the-timeline">La timeline <a class="anchor" href="#the-timeline" aria-label="Lien vers cette section">#</a></h2>
 <figure><a class="shot" href="../img/timeline.png"><img src="../img/timeline.png" width="1800" height="260" alt="Les colonnes de la timeline, avec les lignes Position ouvertes sous deux calques" loading="lazy"></a><figcaption>À gauche les colonnes, à droite les barres et les clés.</figcaption></figure>
 <ul>
@@ -157,9 +168,28 @@
 <li><b class="ui">Mémoire de l&#x27;aperçu (Mo)</b> fixe la place à prendre. Si la zone de travail n'y tient pas, seule une partie est gardée.</li>
 <li><b class="ui">Vider l&#x27;aperçu</b> rend cette place.</li>
 <li>Il marche aussi en animation 2D. Change une clé : seules les images concernées se recalculent.</li>
-<li>Il se met de côté quand la vue est tournée, avec l'exposition, le damier ou une seule couche, et pour une compo posée <b class="ui">Par sa caméra</b>.</li>
+<li>Zoome, déplace, tourne ou retourne la vue : les images prêtes le restent, même pendant la lecture. Une seule couche et l'exposition ne les effacent pas non plus.</li>
+<li>Après un zoom avant, elles se relisent tout de suite, puis se refont plus nettes au repos, sans dépasser la taille de la compo.</li>
+<li>Il suit la <b class="ui">Résolution</b> de la vue : à la moitié, quatre fois plus d'images tiennent dans la même mémoire.</li>
+<li>Il se met de côté avec un instantané, une zone cible, et pour une compo posée <b class="ui">Par sa caméra</b>.</li>
 </ul>
 <!-- APERCU-FIN -->
+<!-- comments-DEBUT -->
+<h2 id="comments">Commentaires <a class="anchor" href="#comments" aria-label="Lien vers cette section">#</a></h2>
+<p>Pour laisser une remarque sur une image précise, comme on annote une vidéo. Ouvre <b class="ui">Commentaires</b> dans le menu <b class="ui">Fenêtre</b> : le volet est caché tant que tu ne le demandes pas.</p>
+<ol>
+<li>Va sur l'image, puis clique <b class="ui">Commenter cette image</b>.</li>
+<li>Clique dans la vue pour poser une pastille, ou dessine par-dessus. La couleur et l'épaisseur du trait sont sous le bouton.</li>
+<li><kbd>Entrée</kbd> ouvre la case du texte. <kbd>Retour arrière</kbd> enlève le dernier trait, <kbd>Échap</kbd> laisse tomber.</li>
+</ol>
+<figure><a class="shot" href="../img/comments.png"><img src="../img/comments.png" width="1800" height="1100" alt="Une courbe rouge dessinée sur la vue, avec sa pastille numérotée, et la liste des commentaires à droite" loading="lazy"></a><figcaption>Une note dessinée sur l'image 24, sa pastille et son point dans la timeline.</figcaption></figure>
+<ul>
+<li>Chaque commentaire a un point dans la timeline : un clic va à son image. Les deux flèches du volet passent de l'un à l'autre.</li>
+<li>Coche ce qui est fait. <b class="ui">Répondre</b>, le crayon et la corbeille sont sous le commentaire ouvert.</li>
+<li>L'œil cache les pastilles et les notes. Elles ne sont jamais dans le rendu.</li>
+<li>Les commentaires sont enregistrés dans le projet : la personne qui ouvre le fichier avec Nemo Kit les voit.</li>
+</ul>
+<!-- comments-FIN -->
 <h2 id="arrange-the-panels">Ranger les volets <a class="anchor" href="#arrange-the-panels" aria-label="Lien vers cette section">#</a></h2>
 <h3 id="move-a-panel">Déplacer un volet <a class="anchor" href="#move-a-panel" aria-label="Lien vers cette section">#</a></h3>
 <ul>
@@ -183,15 +213,15 @@
 <p>L'installer ne change aucun de tes réglages. La fenêtre qui s'ouvre quand tu cliques <b class="ui">Créer l'espace Motion</b> dit ce qui va changer, et tu peux décocher chaque partie.</p>
 <ul>
 <li><strong>Habillage Nemo Kit.</strong> Les couleurs du thème, la police et la largeur des bordures, dans tout Blender.</li>
-<li><strong>Raccourcis After Effects.</strong> Dans la compo et la timeline. Tes propres raccourcis restent comme ils sont.</li>
+<li><strong>Raccourcis motion design.</strong> Dans la compo et la timeline. Tes propres raccourcis restent comme ils sont.</li>
 <li><strong>Démarrer toujours ainsi.</strong> Décoché au départ. Il remplace ton fichier de démarrage de Blender : si tu en as fait un, copie-le avant.</li>
 <li><strong>Dans une compo.</strong> Trois préférences de clés automatiques changent, pour que seules les propriétés animées reçoivent une clé. Les tiennes reviennent quand tu quittes la compo.</li>
 </ul>
 <p>Pour retrouver ton apparence et garder Nemo Kit : <b class="ui">Édition <span aria-hidden="true">›</span> Préférences <span aria-hidden="true">›</span> Add-ons <span aria-hidden="true">›</span> Nemo Kit <span aria-hidden="true">›</span> Apparence d'avant</b>. Elle revient aussi toute seule si tu désactives ou désinstalles Nemo Kit depuis Blender. Ce que tu as changé toi-même depuis reste comme tu l'as mis.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="start.html"><small>Précédent</small>Démarrer</a><a rel="next" href="keyframes.html"><small>Suivant</small>Clés, easing et graphe</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-project-panel">Le panneau Projet</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li><li><a href="#what-changes-in-blender">Ce que Nemo Kit change dans Blender</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-project-panel">Le panneau Projet</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#several-viewers">Plusieurs viewers</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#comments">Commentaires</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li><li><a href="#what-changes-in-blender">Ce que Nemo Kit change dans Blender</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.4. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

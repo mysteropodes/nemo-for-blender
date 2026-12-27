@@ -93,6 +93,17 @@
 <h3 id="playback-frame-rate">Frame rate during playback <a class="anchor" href="#playback-frame-rate" aria-label="Link to this section">#</a></h3>
 <p>While the comp plays, its top left corner shows the frames per second. Green: playback keeps up. Red: it does not, and the number of dropped frames appears. You can turn this off in the kit's preferences.</p>
 <!-- playback-frame-rate-FIN -->
+<h2 id="several-viewers">Several viewers <a class="anchor" href="#several-viewers" aria-label="Link to this section">#</a></h2>
+<p>An extra viewer shows another comp, or the same one from elsewhere, next to the open comp.</p>
+<ul>
+<li>The button at the top right of the comp opens a viewer. There can be six. They move, detach and close like the panels, and are saved with the project.</li>
+<li><strong>Padlock closed</strong>: the viewer stays on its comp while you work in another one. What you change on one side shows on the other. <strong>Padlock open</strong>: it follows the open comp.</li>
+<li>Double-click in a viewer to open its comp. Layers only move in the open comp.</li>
+<li>The bar at the bottom sets this viewer only: zoom, resolution, 3D view, transparency, guides, channels, exposure. Nothing changes in the comp or in the render.</li>
+<li>During playback, only the open comp plays. The other viewers catch up when it stops.</li>
+</ul>
+<h3 id="3d-views">3D views <a class="anchor" href="#3d-views" aria-label="Link to this section">#</a></h3>
+<p>The <b class="ui">Active Camera</b> menu, under the comp and under each viewer, shows the scene from elsewhere: front, left, top, back, right, bottom and three custom views. Alt+drag turns around the comp. Every layer shows its outline, and blue lines show what the camera sees. Blend modes and adjustment layers do not show in these views; go back to <b class="ui">Active Camera</b> for the final picture.</p>
 <h2 id="the-timeline">The timeline <a class="anchor" href="#the-timeline" aria-label="Link to this section">#</a></h2>
 <figure><a class="shot" href="img/timeline.png"><img src="img/timeline.png" width="1800" height="260" alt="The timeline columns, with the Position rows open under two layers" loading="lazy"></a><figcaption>Columns on the left, bars and keyframes on the right.</figcaption></figure>
 <ul>
@@ -157,9 +168,28 @@
 <li><b class="ui">Preview memory (MB)</b> sets how much room to take. If the work area does not fit, only part of it is kept.</li>
 <li><b class="ui">Purge Preview</b> frees it.</li>
 <li>It also works in 2D animation. Change a key: only the frames it touches are computed again.</li>
-<li>It steps aside when the view is rotated, with exposure, the checkerboard or a single channel, and for a placed comp shown <b class="ui">Through Its Camera</b>.</li>
+<li>Zoom, pan, rotate or mirror the view: the frames that are ready stay ready, even during playback. A single channel or the exposure do not erase them either.</li>
+<li>After zooming in, they play at once, then get sharper when you rest, up to the size of the comp.</li>
+<li>It follows the <b class="ui">Resolution</b> of the view: at half, four times more frames fit in the same memory.</li>
+<li>It steps aside with a snapshot, a region of interest, and for a placed comp shown <b class="ui">Through Its Camera</b>.</li>
 </ul>
 <!-- APERCU-FIN -->
+<!-- comments-DEBUT -->
+<h2 id="comments">Comments <a class="anchor" href="#comments" aria-label="Link to this section">#</a></h2>
+<p>Leave a note on one precise frame, the way you annotate a video. Open <b class="ui">Comments</b> from the <b class="ui">Window</b> menu: the panel stays hidden until you ask for it.</p>
+<ol>
+<li>Go to the frame, then click <b class="ui">Comment on this frame</b>.</li>
+<li>Click in the view to drop a pin, or draw on top. The color and width of the stroke are under the button.</li>
+<li><kbd>Enter</kbd> opens the text box. <kbd>Backspace</kbd> removes the last stroke, <kbd>Esc</kbd> cancels.</li>
+</ol>
+<figure><a class="shot" href="img/comments.png"><img src="img/comments.png" width="1800" height="1100" alt="A red curve drawn on the view, with its numbered pin, and the list of comments on the right" loading="lazy"></a><figcaption>A note drawn on frame 24, its pin and its dot in the timeline.</figcaption></figure>
+<ul>
+<li>Each comment has a dot in the timeline: click it to go to its frame. The two arrows of the panel step from one to the next.</li>
+<li>Tick what is done. <b class="ui">Reply</b>, the pencil and the trash are under the open comment.</li>
+<li>The eye hides the pins and the notes. They are never in the render.</li>
+<li>Comments are saved in the project: anyone who opens the file with Nemo Kit sees them.</li>
+</ul>
+<!-- comments-FIN -->
 <h2 id="arrange-the-panels">Arrange the panels <a class="anchor" href="#arrange-the-panels" aria-label="Link to this section">#</a></h2>
 <h3 id="move-a-panel">Move a panel <a class="anchor" href="#move-a-panel" aria-label="Link to this section">#</a></h3>
 <ul>
@@ -183,15 +213,15 @@
 <p>Installing it changes none of your settings. The window that opens when you click <b class="ui">Create the Motion workspace</b> says what will change, and you can untick each part.</p>
 <ul>
 <li><strong>Nemo Kit look.</strong> The theme colors, the font and the width of the borders, in all of Blender.</li>
-<li><strong>After Effects shortcuts.</strong> In the comp and the timeline. Your own shortcuts stay as they are.</li>
+<li><strong>Motion design shortcuts.</strong> In the comp and the timeline. Your own shortcuts stay as they are.</li>
 <li><strong>Always start this way.</strong> Off by default. It replaces your Blender startup file: if you made one, copy it first.</li>
 <li><strong>In a comp.</strong> Three auto-keying preferences change, so that only animated properties get a keyframe. Yours come back when you leave the comp.</li>
 </ul>
 <p>To get your look back and keep Nemo Kit: <b class="ui">Edit <span aria-hidden="true">›</span> Preferences <span aria-hidden="true">›</span> Add-ons <span aria-hidden="true">›</span> Nemo Kit <span aria-hidden="true">›</span> Previous appearance</b>. It also comes back by itself if you disable or uninstall Nemo Kit from Blender. What you changed yourself since then stays as it is.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="start.html"><small>Previous</small>Getting started</a><a rel="next" href="keyframes.html"><small>Next</small>Keyframes, easing and graph</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-project-panel">The Project panel</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li><li><a href="#what-changes-in-blender">What Nemo Kit changes in Blender</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-project-panel">The Project panel</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#several-viewers">Several viewers</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#comments">Comments</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li><li><a href="#what-changes-in-blender">What Nemo Kit changes in Blender</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.4. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>
