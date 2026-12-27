@@ -1,5 +1,6 @@
 """Travailler à plusieurs : ce que se disent les machines, et ce qu'on fait de chaque message. L'hôte vérifie, range et redit aux autres ; un invité n'écoute que l'hôte.
 Celui qui n'a que le code pour commenter ne peut rien changer d'autre : l'hôte regarde son rôle à chaque message."""
+import json
 import os
 import re
 import time
@@ -16,6 +17,7 @@ RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "
 RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le rôle est le sien : il écoute l'hôte dans les deux cas
 LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
 IMAGE = 1048574
+AVIS, AVIS_TOUS = (200, 2 ** 23), (2000, 2 ** 26)       # commentaires en attente, en nombre et en octets : ceux d'une personne qui ne fait que commenter, et de toutes ensemble
 NUMERO = re.compile(r"[0-9a-f]{12}")
 
 
@@ -47,13 +49,29 @@ def recoit(s, n, m, b, droit):
             raise ValueError("numéro refusé")
         if t in {"lot", "neuve", "sans"}:
             m = propre(m)                               # tout de suite : la file ne garde que des messages bien formés
-        s.attente.append((n, m, b, droit))                     # touche au projet : quand personne ne tient rien
-        if len(s.attente) > 5000:
+        elif t == "rem":
+            m = _avis(s, n, m, droit)
+        if len(s.attente) >= 5000 and sum(q[0] == n for q in s.attente) >= 5000:       # celui qui dépasse, pas celui qui parle après lui
             raise ValueError("trop de retard")
+        s.attente.append((n, m, b, droit))              # touche au projet : quand personne ne tient rien
         return
     f = SUITE.get(t)
     if f is not None:
         f(s, n, m, b, droit) if t == "salut" else f(s, n, m, b)
+
+
+def _avis(s, n, m, droit):
+    """Des commentaires, dans leur forme et avec le nom de qui parle : il sera peut-être parti quand on les rangera. Leur place en attente est comptée"""
+    if not isinstance(m["L"], list):
+        raise ValueError("commentaires illisibles")
+    L = [r for r in map(remarques.propre, m["L"][:2000]) if r]
+    m = {"t": "rem", "c": m["c"], "L": L, "nom": s.gens[n]["nom"] if s.hote else "", "poids": len(json.dumps(L))}
+    if s.hote and droit != "modifier":
+        tous = [(k, q["poids"]) for k, q, _b, d in s.attente if q["t"] == "rem" and d != "modifier"]
+        for P, (nombre, place) in (([p for k, p in tous if k == n], AVIS), ([p for _k, p in tous], AVIS_TOUS)):
+            if len(P) >= nombre or sum(P) + m["poids"] > place:
+                raise ValueError("trop de commentaires d'un coup")
+    return m
 
 
 # ---------------------------------------------------------------- arriver
@@ -93,6 +111,7 @@ def _accueil(s, n, m, droit):
     s.dit = f"{s.gens[n]['nom']} est arrivé"
     s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, partage_fil.Attente(serre))
     dit_gens(s)
+    _suivant(s)                                         # il a peut-être un fichier que personne n'avait plus
 
 
 def _bienvenue(s, _n, m, b):
@@ -157,7 +176,7 @@ def _gens(s, _n, m, _b):
 # ---------------------------------------------------------------- le projet
 def projet(s, n, m, b, droit):
     """Un message qui touche au projet, quand le moment est bon"""
-    if s.hote and n not in s.gens and m["t"] != "accueil" and droit != "modifier":
+    if s.hote and n not in s.gens and m["t"] not in {"accueil", "rem"} and droit != "modifier":
         return None
     try:
         if m["t"] == "accueil":
@@ -165,18 +184,23 @@ def projet(s, n, m, b, droit):
         if m["t"] == "bienvenue":
             return _bienvenue(s, n, m, b)
         if m["t"] == "ok":
+            if m.get("plein"):
+                s.dit = "Votre dernier changement n'est pas arrivé chez l'autre : disque plein, ou fichier trop gros"
             c = s.etat.compos.get(m["c"])
             for u, v in m["v"].items() if c else ():
                 if u in c.fiches:
                     c.fiches[u].version = int(v)
             return None
         if m["t"] == "rem":
-            return _rem(s, n, m)
+            return _rem(s, n, m, droit)
         if m.get("medias"):
             demande(s, m["medias"])
         chemin = s.deballe(b) if b else None
     except (OSError, partage_sur.TropGros) as e:        # disque plein, ou un envoi démesuré : personne n'est renvoyé pour ça
-        return s.finit(f"Projet refusé : {e}") if m["t"] == "bienvenue" else s.panne(e)
+        if m["t"] == "bienvenue":
+            return s.finit(f"Projet refusé : {e}")
+        s.panne(e)
+        return s.envoie({"t": "ok", "c": m["c"], "v": {}, "plein": True}, a=n) if s.hote else _demande_tout(s, m["c"])
     except Exception as e:
         if m["t"] == "bienvenue":
             s.finit(f"Projet refusé : {e}")
@@ -293,11 +317,13 @@ def demande(s, L):
 def _suivant(s):
     """Un fichier à la fois : les calques et les souris passent entre deux"""
     if s.cours is None and s.manque:
-        s.cours, s.demande_a = s.manque.pop(0), set()
-        for n in s.fil.tous():
-            if not s.hote or n in s.gens and s.gens[n]["role"] == "modifier":
-                s.demande_a.add(n)
-                s.fil.envoie(n, {"t": "media", "id": s.cours[0], "nom": s.cours[1]})
+        qui = {n for n in s.fil.tous() if not s.hote or n in s.gens and s.gens[n]["role"] == "modifier"}
+        if not qui:                                     # personne à qui le demander : le prochain qui arrive, peut-être
+            return _servis(s)
+        s.cours, s.demande_a = s.manque.pop(0), qui
+        for n in qui:
+            s.fil.envoie(n, {"t": "media", "id": s.cours[0], "nom": s.cours[1]})
+    return None
 
 
 def _media(s, n, m, _b):
@@ -309,7 +335,7 @@ def _media(s, n, m, _b):
     if b is not None:
         s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom}, b)
     elif s.hote and nom in s.medias.fichiers.get(i, {}):
-        if s.cours == (i, nom) or (i, nom) in s.manque:
+        if s.cours is not None and (s.cours == (i, nom) or (i, nom) in s.manque):
             s.demandes.append((n, m))                   # l'hôte l'attend lui-même d'un autre
         else:
             s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom})
@@ -347,17 +373,16 @@ def _fichier(s, n, m, b):
 
 
 # ---------------------------------------------------------------- commentaires, souris, gestes en cours
-def _rem(s, n, m):
-    q = colis.compos().get(m["c"])
-    if q is None or not isinstance(m["L"], list):
+def _rem(s, n, m, droit):
+    q, L = colis.compos().get(m["c"]), m["L"]
+    if q is None:
         return
-    L = [r for r in map(remarques.propre, m["L"][:2000]) if r]
-    if s.hote and s.gens[n]["role"] != "modifier":
+    if s.hote and droit != "modifier":
         ici = {r["id"]: r for r in remarques_compo.de(q)}
         plein = len(ici) > 4000                         # il en reste pour les autres
-        recus, L = L, [r for x in L if not (plein and x["id"] not in ici) and (r := remarques.admet(ici.get(x["id"]), x, s.siennes.setdefault(n, {}), s.gens[n]["nom"])) is not None]
+        recus, L = L, [r for x in L if not (plein and x["id"] not in ici) and (r := remarques.admet(ici.get(x["id"]), x, s.siennes.setdefault(n, {}), m["nom"])) is not None]
         if [r["id"] for r in recus] != [r["id"] for r in L]:
-            s.dit = f"{s.gens[n]['nom']} : un commentaire a été refusé"
+            s.dit = f"{m['nom']} : un commentaire a été refusé"
     remarques_compo.ecrit(q, remarques.reunis(remarques_compo.de(q), L), False)
     if s.hote:
         s.envoie({"t": "rem", "c": m["c"], "L": L}, sauf=n)

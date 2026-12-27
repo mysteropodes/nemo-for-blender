@@ -10,7 +10,7 @@ from .comp_cadre import ensure_frame
 from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
 from .empile import sync_stack
 from .film_marques import SHEET
-from .reperes import T, backstage, in_comp
+from .reperes import T, backstage
 from .rive_options import CLE
 
 
@@ -34,12 +34,15 @@ def desserre(b, chemin, gros):
         f.write(partage_sur.octets(q))
 
 
-def emballe(blocs, chemin):
-    """blocs : calques, ou une compo entière"""
+def emballe(blocs, chemin, gros):
+    """blocs : calques, ou une compo entière. gros : octets au plus"""
     bpy.data.libraries.write(chemin, set(blocs), path_remap="NONE", fake_user=False, compress=False)
-    b = serre(chemin)
-    os.remove(chemin)
-    return b
+    try:
+        if os.path.getsize(chemin) > gros:
+            raise partage_sur.TropGros("calques trop gros")
+        return serre(chemin)
+    finally:
+        os.remove(chemin)
 
 
 # ---------------------------------------------------------------- les pendants d'ici
@@ -50,6 +53,11 @@ def locaux():
 
 def compos():
     return {s[E.PART]: s for s in bpy.data.scenes if E.PART in s and not backstage(s)}
+
+
+def _chemin(x):
+    """Deux fichiers du même nom, dans deux dossiers, ne sont pas le même"""
+    return os.path.normpath(bpy.path.abspath(x.filepath)) if getattr(x, "filepath", "") and not getattr(x, "packed_file", None) else ""
 
 
 class Arrivage:
@@ -125,7 +133,7 @@ class Arrivage:
                 L = noms.get(E.nom(x))
                 if L:
                     h = E.lu(x)
-                    q = next((y for y in L if y.bl_rna == x.bl_rna and E.lu(y) == h), None)
+                    q = next((y for y in L if y.bl_rna == x.bl_rna and E.lu(y) == h and _chemin(y) == _chemin(x)), None)
                     if q is not None:
                         x.user_remap(q)
 
@@ -368,8 +376,8 @@ def _scene_3d(s, a):
     d, k = s.get(decor_marques.MARQUE), decor_marques.du(s)
     if not isinstance(d, bpy.types.Scene) or k is None:
         return []
-    q = next((q for q in a.eus["scenes"] if E.nom(q) == E.nom(d) and not in_comp(q) and not backstage(q)), None)
-    if q is None:
+    q = next((q for q in a.eus["scenes"] if E.PART_3D in d and q.get(E.PART_3D) == d[E.PART_3D]), None)
+    if q is None or decor.refus(q) is not None:
         return [d]
     s[decor_marques.MARQUE] = q
     k.pop(decor.SIGNE, None)                            # à accorder de nouveau, avec les objets d'ici

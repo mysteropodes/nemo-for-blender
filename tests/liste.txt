@@ -622,5 +622,6 @@ l t_remarques
 l t_partage
 l t_partage_droits
 l t_partage_decor
+l t_partage_solide
 l t_partage_sur
 f remarques_ecran

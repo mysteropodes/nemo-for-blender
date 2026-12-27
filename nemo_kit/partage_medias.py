@@ -31,7 +31,7 @@ class Medias:
         st = os.stat(chemin) if os.path.isfile(chemin) else None        # un fichier introuvable voyage sous son numéro lui aussi : il retrouvera son chemin au retour
         k = (chemin, st.st_size, st.st_mtime_ns) if st else (chemin, 0, 0)
         if k not in self.ids:
-            self.ids[k] = hashlib.sha256(repr((os.path.basename(chemin), k[1:], self.base)).encode()).hexdigest()[:16]
+            self.ids[k] = hashlib.sha256(repr((os.path.basename(chemin), k[1:] if st else chemin, self.base)).encode()).hexdigest()[:16]
         return self.ids[k]
 
     def liste(self, connus=()):
@@ -47,7 +47,7 @@ class Medias:
             i = self.numero(p)
             chemins[p] = f"//{DOSSIER}/{i}/{partage_sur.nom_sur(os.path.basename(p))}"
             if i not in self.fiches:
-                F = sequence(p)[:IMAGES] if sorte == "SEQUENCE" else [p]
+                F = sequence(p)[:IMAGES] if sorte == "SEQUENCE" and os.path.isdir(os.path.dirname(p)) else [p]       # un disque débranché
                 self.fichiers[i] = {partage_sur.nom_sur(os.path.basename(f)): f for f in F or [p]}
                 self.fiches[i] = {"id": i, "noms": list(self.fichiers[i]), "poids": sum(os.path.getsize(f) for f in self.fichiers[i].values() if os.path.isfile(f)), "sans": [n for n, f in self.fichiers[i].items() if not self._part(f)]}
             if i not in connus:

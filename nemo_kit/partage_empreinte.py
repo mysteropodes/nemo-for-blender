@@ -2,12 +2,15 @@
 comp_empreinte.py dit si un calque a changé en se fiant au nom de son dessin, partagé par ses reflets ; ici le dessin, les clés et les matières se lisent en entier."""
 import hashlib
 import re
+import uuid
 import bpy
 import numpy as np
 from . import comp, comp_empreinte, decor_marques, dossier
 from .comp_lien import OF
+from .reperes import backstage, in_comp
 
 PART = "ak_part"                                        # numéro d'un calque, d'un dossier ou d'une compo, le même sur toutes les machines
+PART_3D = "ak_part_3d"                               # numéro d'une scène 3D
 FIN = re.compile(r"\.\d{3,}$")
 SAUTE = {"rna_type", "name", "name_full", "users", "tag", "use_fake_user", "is_updated", "is_updated_data", "session_uid", "select", "is_selected", "active", "preview", "asset_data", "original", "library", "library_weak_reference",
          "is_evaluated", "is_library_indirect", "is_missing", "is_runtime_data", "is_editable", "id_type", "hide", "show_expanded", "select_left_handle", "select_right_handle", "select_control_point", "location_absolute", "width_hidden", "dimensions",
@@ -129,6 +132,15 @@ def lu(x):
 def reflet(o):
     """Ce calque montre celui d'une autre compo : il se refait tout seul, on n'envoie que l'original"""
     return OF in o
+
+
+def numerote_3d():
+    """Une scène 3D porte aussi un numéro, à part : elle ne se suit pas, mais une compo qui arrive retrouve la sienne. Une copie en reçoit un neuf"""
+    vus = set()
+    for s in sorted((s for s in bpy.data.scenes if not in_comp(s) and not backstage(s) and s.library is None), key=lambda s: s.session_uid):
+        if s.get(PART_3D) in vus or PART_3D not in s:
+            s[PART_3D] = uuid.uuid4().hex[:12]
+        vus.add(s[PART_3D])
 
 
 def interne(o):

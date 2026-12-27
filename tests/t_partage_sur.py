@@ -25,7 +25,7 @@ for i in (im, im2): m.node_tree.nodes.new("ShaderNodeTexImage").image = i
 o[rive_calque.CLE] = json.dumps({"id": "../../../ailleurs", "src": "/etc/passwd"})
 n = m.node_tree.nodes.new("ShaderNodeScript"); n.mode = "INTERNAL"; n.script = t
 s.render.filepath = "/etc/ecrase"
-b = C.emballe([o], COL); med = M.Medias(base); C.desserre(b, COL, G)
+b = C.emballe([o], COL, G); med = M.Medias(base); C.desserre(b, COL, G)
 ok("le chemin vers une autre machine est désarmé avant l'ouverture", b"\\\\serveur" not in open(COL, "rb").read())
 o.driver_remove("location"); bpy.data.objects.remove(o); bpy.data.texts.remove(t); bpy.data.materials.remove(m); bpy.data.images.remove(im); bpy.data.images.remove(im2)
 RC = rive_calque.CLE; C.pose(s, COL, med, {"a" * 12: "Rectangle"}); q = s.objects["Rectangle"]; ex = [x.driver.expression for x in q.animation_data.drivers]

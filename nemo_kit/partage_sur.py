@@ -167,7 +167,7 @@ def _polices(L, medias):
 def muet(ouvre=False):
     """Pendant qu'on lit un fichier reçu, personne n'est prévenu. ouvre : c'est un projet entier, celui d'ici se ferme. Rend de quoi prévenir, après, ceux qui attendaient cette ouverture"""
     H = bpy.app.handlers
-    tenus = {k: [f for f in v if hasattr(f, "_bpy_persistent")] for k in dir(H) if isinstance(v := getattr(H, k), list)}
+    tenus = {k: [f for f in v if not ouvre or hasattr(f, "_bpy_persistent")] for k in dir(H) if isinstance(v := getattr(H, k), list)}
 
     def appelle(k, chemin):
         for f in tenus[k]:

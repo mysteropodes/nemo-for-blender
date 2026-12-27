@@ -6,7 +6,7 @@ import time
 import uuid
 import bpy
 from bpy.app.handlers import persistent
-from . import partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, rangement, remarques_compo
+from . import partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, partage_sur, rangement, remarques_compo
 from .partage_medias import Medias, en_voyage
 from .reperes import gesture
 
@@ -134,8 +134,19 @@ class Session:
         """Envoie ce qui a changé ici"""
         if self.etat is None or self.role != "modifier":
             return
-        for m, blocs in self.fait(self.etat.cherche):
-            self.envoie(m, self.emballe(m, blocs))
+        L = self.fait(self.etat.cherche)
+        while L:
+            m, blocs = L[0]
+            try:
+                b = self.emballe(m, blocs)
+            except partage_sur.TropGros:                # les autres gardent leur version : le dire, ne pas réessayer sans fin
+                self.dit = f"Trop gros pour être partagé : {', '.join(m['noms'].values())[:80]}"
+            except Exception:                           # rien n'est parti : tout est à redire au prochain passage
+                self.etat.repare([q for q, _b in L])
+                raise
+            else:
+                self.envoie(m, b)
+            L.pop(0)
 
     def emballe(self, m, blocs):
         if not blocs:
@@ -144,8 +155,12 @@ class Session:
         if L:
             m["medias"] = L
             self.annonces |= {q["id"] for q in L}
-        with en_voyage(chemins):
-            return colis.emballe(blocs, os.path.join(self.dossier, "envoi.blend"))
+        try:
+            with en_voyage(chemins):
+                return colis.emballe(blocs, os.path.join(self.dossier, "envoi.blend"), partage_messages.LOT)
+        except Exception:                               # rien ne part : ces fichiers restent à annoncer
+            self.annonces -= {q["id"] for q in L}
+            raise
 
     # ------------------------------------------------------------ parler aux autres
     def envoie(self, m, b=b"", sauf=None, a=None):

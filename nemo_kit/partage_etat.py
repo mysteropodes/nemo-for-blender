@@ -53,6 +53,7 @@ class Etat:
             if x.get(E.PART) != u:
                 x[E.PART] = u
             self.numeros[moi], vus[u] = u, moi
+        E.numerote_3d()
 
     def renumerote(self, objs):
         """Ces calques viennent d'arriver avec leur numéro"""
@@ -124,6 +125,23 @@ class Etat:
             out.append(({"t": "sans", "c": u}, ()))
         out.sort(key=lambda m: ("neuve", "lot", "sans").index(m[0]["t"]))
         return out
+
+    def repare(self, L):
+        """Ces messages ne sont pas partis : ce qu'ils disaient est encore à dire"""
+        self.tout_sale = True
+        for m in L:
+            c = self.compos.get(m["c"])
+            if m["t"] == "neuve":
+                self.compos.pop(m["c"], None)
+            elif m["t"] == "sans":
+                self.compos[m["c"]] = Compo(self.moi)
+            elif c is not None:
+                c.arbre, c.reglages = [], {}
+                for u, v in m.get("rv", {}).items():
+                    c.fiches[u] = Fiche(("", ""), v, self.moi)
+                for u in m.get("v", ()):
+                    if u in c.fiches:
+                        c.fiches[u].socle = c.fiches[u].tout = ""
 
     def _neuve(self, s):
         c = self.compos[s[E.PART]] = Compo(self.moi)
