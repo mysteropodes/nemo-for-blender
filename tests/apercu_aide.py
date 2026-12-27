@@ -91,9 +91,12 @@ def calme():
     """Laisse finir ce que Blender et le kit ont à faire"""
     S().view_layers[0].update(); dessine(1)
 def reduite(a, w=160, h=90):
-    """Moyenne par grandes cases : deux images de la même compo prises à deux zooms y sont pareilles, une image fausse n'y est pas"""
-    y, x = (np.linspace(0, a.shape[i], q + 1).astype(int) for i, q in ((0, h), (1, w))); c = np.pad(np.cumsum(np.cumsum(a.astype(np.int64), 0), 1), ((1, 0), (1, 0), (0, 0)))
-    s = c[y[1:]][:, x[1:]] - c[y[:-1]][:, x[1:]] - c[y[1:]][:, x[:-1]] + c[y[:-1]][:, x[:-1]]; return s / (np.diff(y)[:, None, None] * np.diff(x)[None, :, None])
+    """Moyenne par grandes cases, au point près et à la fraction de point : deux images de la même compo prises à deux zooms y sont pareilles, une image fausse n'y est pas"""
+    a = a.astype(np.float64)
+    for n in (h, w):
+        c = np.concatenate([np.zeros((1, *a.shape[1:])), np.cumsum(a, 0)]); e = np.linspace(0, len(a), n + 1); i = np.minimum(e.astype(int), len(a) - 1); t = (e - i)[:, None, None]
+        q = c[i] * (1 - t) + c[i + 1] * t; a = ((q[1:] - q[:-1]) * n / len(a)).transpose(1, 0, 2)
+    return a
 def garde_image(n, a):
     i = bpy.data.images.new("essai", a.shape[1], a.shape[0]); i.pixels.foreach_set(np.dstack([a / 255, np.ones(a.shape[:2])]).astype(np.float32).ravel()); i.filepath_raw, i.file_format = OUT + "/" + n.replace(" ", "_").replace("'", "") + ".png", "PNG"; i.save(); bpy.data.images.remove(i)
 def verdict(q, F, n=16):
@@ -103,5 +106,6 @@ def verdict(q, F, n=16):
     K = [f for f in F if p[1].get(f) in AG.RESERVE]; vrai = prises(K, ech(n)) if K else {}; faux = []
     for f in vrai:
         g = pixels(AG.RESERVE.prend(p[1][f])); d = abs(g - vrai[f]).max(2) if g.shape == vrai[f].shape else abs(reduite(g) - reduite(vrai[f])).max(2)      # gardée à un autre zoom
-        if (d > 24).sum() > 12: faux.append((f, int((d > 24).sum()), int(d.max()))); garde_image(f"{q}_{f}_neuve", vrai[f]); garde_image(f"{q}_{f}_gardee", g)
+        m = max(24, 255 * 160 / min(g.shape[1], vrai[f].shape[1])) if logiciel() and g.shape != vrai[f].shape else 24      # à un échantillon, un bord tombe sur un point entier : à deux zooms, il peut s'écarter d'un point dans sa case
+        if (d > m).sum() > 12: faux.append((f, int((d > m).sum()), int(d.max()))); garde_image(f"{q}_{f}_neuve", vrai[f]); garde_image(f"{q}_{f}_gardee", g)
     bon = bonnes(p); ok("jamais fausse, " + q, not faux, f"gardées {bon}/{len(p[1])} {faux}"); return bon

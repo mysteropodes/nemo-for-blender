@@ -53,6 +53,7 @@ def sur_damier():
     """La compo sans son fond, montrée sur le damier : la lecture doit y retrouver les carreaux et les calques"""
     S().objects["Fond"].hide_viewport = True; damier()
 def garde_damier(): calme(); remplis(4)
+def fond(): S().objects["Fond"].hide_viewport = False
 def joue(): AL.joue(bpy.context)
 def lit(): C["f"] = C.get("f", set()) | {AL.image()}
 def zoome_en_lisant(): R3().view_camera_zoom += 4; R3().view_camera_offset = (.05 * (len(C["f"]) % 3), 0); lit()
@@ -70,7 +71,7 @@ D = [monte, *[rien] * 6, nue, *[rien] * 4, plein, note, poids, bord]
 VUE = [*cas("sans bouger", lambda: None), *cas("vue réduite", zoom_(-14)), *cas("vue agrandie", zoom_(12)), *cas("au-delà de la compo", zoom_(55)), *cas("vue tirée", tire),
      zoom_(12), rien, affine, mieux, droite, rien,
      *(cas("vue tournée", tourne(.5), tol=2) + cas("vue en miroir", tourne(-.3, True), tol=2) if canvas.READY else [])]
-BARRE = [*cas("couche rouge", lambda: setattr(S(), "ak_channel", "R"), tol=1), *cas("exposition", lambda: setattr(S(), "ak_exposure", 1), tol=1), *cas("damier", damier, False), sur_damier, rien, rien, garde_damier, *cas("sur le damier", lambda: None),
+BARRE = [*cas("couche rouge", lambda: setattr(S(), "ak_channel", "R"), tol=1), *cas("exposition", lambda: setattr(S(), "ak_exposure", 1), tol=1), *cas("damier", damier, False), sur_damier, rien, rien, garde_damier, *cas("sur le damier", lambda: None), fond, rien,
      lambda: setattr(S().render, "preview_pixel_size", "2"), rien, rien, demie, petite, *cas("demi-résolution", lambda: setattr(S().render, "preview_pixel_size", "2"), tol=3),
      lambda: C.update(comp=vue_comp()), joue, *[lit] * 4, dessous, *[zoome_en_lisant] * 5, *[tourne_en_lisant] * 4, shot("en_lisant"), lisait, AL.arrete, rien, rien, rendu, droite]
 lance(D + (VUE if P != "reglages" else BARRE), .15)

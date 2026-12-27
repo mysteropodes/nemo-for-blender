@@ -239,12 +239,11 @@ def _va(scene, at, f, n):
 def _dessine(scene, at, n, taille, vue, proj, ou):
     """La vue dessinée à part, en n échantillons, sans ses tracés. Rend la toile : elle resservira"""
     w, _a, r, sp = at
-    toiles = _gpu.setdefault("toile", {})
-    if taille not in toiles:
-        if len(toiles) > 1:
-            toiles.clear()
-        toiles[taille] = gpu.types.GPUOffScreen(*taille, format="RGBA8")
-    toile, e = toiles[taille], scene.evaluated_get(w.view_layer.depsgraph)
+    toile, e = _gpu.get("toile"), scene.evaluated_get(w.view_layer.depsgraph)
+    if toile is None or (toile.width, toile.height) != taille:
+        toile = None
+        _gpu.pop("toile", None)
+        toile = _gpu["toile"] = gpu.types.GPUOffScreen(*taille, format="RGBA8")      # une seule à la fois : Blender garde pour chacune de quoi dessiner toute une vue
     avant = e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size
     try:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = n, False, "1"        # la toile a déjà la taille voulue
