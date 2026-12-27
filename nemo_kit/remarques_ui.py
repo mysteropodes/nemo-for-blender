@@ -40,6 +40,12 @@ def va(context, r):
     rc.redessine()
 
 
+def _garde(s, r):
+    """Range un commentaire, et en fait une étape de l'historique : Annuler s'arrête là, sans défaire le dernier geste fait sur un calque. Le commentaire, lui, reste (remarques_compo.py)"""
+    rc.pose(s, r)
+    bpy.ops.ed.undo_push(message="Commentaire")
+
+
 class AK_OT_remarque(bpy.types.Operator):
     """Commenter l'image affichée : un clic pose la remarque à cet endroit, un trait dessine par-dessus. Entrée pour écrire, Échap pour laisser"""
     bl_idname = "nemo_kit.remarque"
@@ -161,12 +167,12 @@ class AK_OT_remarque_ecrit(bpy.types.Operator):
                 _efface_essai()
                 return {"CANCELLED"}
             q = remarques.neuf(t, s.frame_current, nom(), "equipe", MOI["teinte"], E["place"], E["traits"])
-            rc.pose(s, q)
+            _garde(s, q)
             vue.choisi[0] = q["id"]
             context.window_manager.ak_remarques_vues = True
             _efface_essai()
         elif r is not None and t:
-            rc.pose(s, remarques.repond(r, nom(), t) if self.do == "REPOND" else remarques.change(r, texte=t))
+            _garde(s, remarques.repond(r, nom(), t) if self.do == "REPOND" else remarques.change(r, texte=t))
         return {"FINISHED"}
 
 
@@ -175,12 +181,17 @@ class AK_OT_remarque_fait(bpy.types.Operator):
     bl_idname = "nemo_kit.remarque_fait"
     bl_label = "Commentaire"
     but: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
-    do: EnumProperty(items=[("FAIT", "Fait", "Cocher ce commentaire, ou le rouvrir"), ("VA", "Aller à l'image", "Aller à l'image de ce commentaire et montrer sa note"), ("EFFACE", "Effacer", "Effacer ce commentaire"),
+    do: EnumProperty(items=[("FAIT", "Fait", "Cocher ce commentaire, ou le rouvrir"), ("VA", "Aller à l'image", "Aller à l'image de ce commentaire et montrer sa note"), ("EFFACE", "Effacer", "Effacer ce commentaire pour de bon"),
                             ("AVANT", "Précédent", "Aller au commentaire précédent"), ("APRES", "Suivant", "Aller au commentaire suivant")], options={"HIDDEN", "SKIP_SAVE"})
 
     @classmethod
     def description(cls, _context, p):
-        return {"FAIT": "Cocher ce commentaire, ou le rouvrir", "VA": "Aller à l'image de ce commentaire et montrer sa note", "EFFACE": "Effacer ce commentaire", "AVANT": "Aller au commentaire précédent", "APRES": "Aller au commentaire suivant"}[p.do]
+        return {"FAIT": "Cocher ce commentaire, ou le rouvrir", "VA": "Aller à l'image de ce commentaire et montrer sa note", "EFFACE": "Effacer ce commentaire pour de bon", "AVANT": "Aller au commentaire précédent", "APRES": "Aller au commentaire suivant"}[p.do]
+
+    def invoke(self, context, event):
+        if self.do != "EFFACE":
+            return self.execute(context)
+        return context.window_manager.invoke_confirm(self, event, title="Effacer ce commentaire ?", message="C'est définitif : Édition › Annuler ne le rendra pas.", confirm_text="Effacer", icon="WARNING")
 
     def execute(self, context):
         s = context.scene
@@ -197,7 +208,7 @@ class AK_OT_remarque_fait(bpy.types.Operator):
         if self.do == "VA":
             va(context, r)
         else:
-            rc.pose(s, remarques.change(r, fait=not r["fait"]) if self.do == "FAIT" else remarques.change(r, efface=True, texte="", traits=[]))
+            _garde(s, remarques.change(r, fait=not r["fait"]) if self.do == "FAIT" else remarques.change(r, efface=True, texte="", traits=[]))
         return {"FINISHED"}
 
 

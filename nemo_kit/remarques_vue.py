@@ -51,8 +51,8 @@ def numeros(s):
 
 
 def ici(s):
-    """Ceux qui se montrent sur l'image affichée"""
-    return [(n, r) for n, r in numeros(s) if r["id"] == choisi[0] or not r["fait"] and r["image"] in (None, s.frame_current)]
+    """Ceux qui se montrent sur l'image affichée. Coché, un commentaire ne se montre plus qu'à son image, quand on l'a choisi"""
+    return [(n, r) for n, r in numeros(s) if r["image"] == s.frame_current and r["id"] == choisi[0] or not r["fait"] and r["image"] in (None, s.frame_current)]
 
 
 def trace(p, c, traits, px):
