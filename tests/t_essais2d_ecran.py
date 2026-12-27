@@ -3,7 +3,7 @@ import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import anim2d, bucket, comp_layer, comp_joue, paint, panes, pelure_calage, pinceau_fond, tools, traits_pose as tp
+from bl_ext.user_default.nemo_kit import anim2d, brosses, bucket, comp_layer, comp_joue, paint, panes, pelure_calage, pinceau_fond, tools, traits_pose as tp
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
 D = lambda: O("Marche")
@@ -30,6 +30,7 @@ def poser():
     anim2d.touch(o); S().ak_onion, S().ak_onion_in, S().ak_onion_out, S().ak_onion_opacity = True, 1, 1, .8; S().frame_set(5)
 def outil():
     with vue(): bpy.ops.nemo_kit.tool(tool="BRUSH")
+    brosses.pick(brosses.PLAIN)                             # sans pointe : l'épaisseur se lit au premier point
 def fond():
     with vue(): bpy.ops.nemo_kit.pinceau_fond()
     bpy.context.window_manager.ak_brosse.taille = 95; pinceau_fond.paints(bpy.context).color = (1, .45, .12); S().ak_onion = False

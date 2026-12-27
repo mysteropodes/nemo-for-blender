@@ -40,7 +40,8 @@ MODELES = {  # nom : ce qui change par rapport à la base
 FAMILLES = {"Encres": ("Encre", "Plume fine", "Calligraphie", "Feutre biseauté", "Marqueur usé", "Encre tremblée"), "Crayons": ("Crayon", "Mine grasse", "Fusain", "Craie", "Crayon sur papier", "Craie grasse"), **animation.FAMILLES,
             "Peinture": ("Pinceau rond", "Pinceau plat", "Pinceau sec", "Brosse à soies", "Éponge", "Gouache", "Aplat"), "Matières": ("Pointillé", "Éclaboussures", "Aérographe", "Confettis", "Cheveux"),
             "Motifs": ("Chevrons", "Perles", "Couture", "Chaîne", "Corde", "Zigzag", "Vague", "Hachures")}
-MAXI, POINTS = 1400, 700                                # points d'un trait, taches d'un trait
+MAXI, POINTS = 1400, 700                                # points d'un trait avant que le pas double, taches d'un trait
+POINTE = 22                                             # une pointe à 100 % mesure tant de rayons du pinceau
 
 
 def modele(nom):
@@ -68,10 +69,13 @@ def chemin(P, pas):
     if keep.sum() < 2:
         return P[:1], np.zeros(1), np.zeros(1)
     k = np.flatnonzero(keep)
-    n = int(min(MAXI, max(2, np.ceil(s[-1] / max(pas, 1e-6)) + 1)))
-    # le pas reste le même d'un mouvement de souris à l'autre ; seul le dernier point suit la main
-    d = np.minimum(np.arange(n) * (s[-1] / (n - 1) if n == MAXI else pas), s[-1])
-    d[-1] = s[-1]
+    # les points déjà posés ne bougent plus : le pas double après MAXI points, et encore ; seul le dernier point suit la main
+    pas, d, a = max(pas, 1e-6), [], 0.0
+    while a < s[-1]:
+        n = min(MAXI, int(np.ceil((s[-1] - a) / pas - 1e-9)))
+        d.append(a + np.arange(n) * pas)
+        a, pas = a + n * pas, pas * 2
+    d = np.r_[np.concatenate(d), s[-1]]
     return np.stack([np.interp(d, s[k], P[k, c]) for c in range(P.shape[1])], 1), np.interp(d, s[k], k.astype(float)), d
 
 
@@ -82,14 +86,28 @@ def doux(v, n=2):
     return v
 
 
-def pointes(d, debut, fin):
-    """L'épaisseur le long du trait : fine aux deux bouts, sur cette part de sa longueur"""
+def pointes(d, debut, fin, rayon):
+    """L'épaisseur le long du trait, fine aux deux bouts. Une pointe se mesure en rayons du pinceau et non en part du trait : ce que la main a quitté ne change plus.
+    Celle de la fin suit la main, et se raccourcit sur un trait court pour lui laisser son poids"""
     L = max(d[-1], 1e-9)
-    a, b = L * debut / 100, L * fin / 100
-    if a + b > L:
-        a, b = a * L / (a + b), b * L / (a + b)
+    a, b = (max(rayon, 1e-9) * POINTE * v / 100 for v in (debut, fin))
+    b = min(b, L / 2)
     f = lambda x: np.sin(np.clip(x, 0, 1) * np.pi / 2)
     return np.maximum((f(d / a) if a > 0 else 1.0) * (f((L - d) / b) if b > 0 else 1.0), .09 if a > 0 or b > 0 else 1.0)
+
+
+def grosseur(b, r):
+    """La plus grande épaisseur que ce pinceau peut donner à un trait, connue avant la fin du geste"""
+    v = b["taille_var"] / 100
+    return 2 * r * (1.25 / b["poils"] * (1 + .8 * v) if b["sorte"] == "HAIRS" else 1 + .75 * v)
+
+
+def calme(P):
+    """La main tremble un peu : chaque point se cale sur ses voisins. Les trois derniers seulement attendent la suite"""
+    P = np.array(P, float)
+    for _ in range(3 if len(P) > 2 else 0):
+        P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+    return P
 
 
 def reponse(p, k):
@@ -124,9 +142,9 @@ def habille(P, F, V, r, a, b, graine):
     fin = b["taille_var"] or b["ecart"] or b["sorte"] == "HAIRS"
     Q, i, d = chemin(P, max(1.0, r * (.3 if fin else .45)))
     k = np.arange(len(P))
-    f, v = np.interp(i, k, doux(F)), np.interp(i, k, doux(V, 6))
+    f, v = np.interp(i, k, doux(F)), np.interp(i, k, V)
     fr = reponse(f, b["reponse"])
-    R = r * (1 - b["pression"] / 100 * (1 - fr)) * (1 - .8 * b["vitesse"] / 100 * v) * pointes(d, b["debut"], b["fin"]) * plume(Q, b["plat"], b["angle"])
+    R = r * (1 - b["pression"] / 100 * (1 - fr)) * (1 - .8 * b["vitesse"] / 100 * v) * pointes(d, b["debut"], b["fin"], r) * plume(Q, b["plat"], b["angle"])
     A = a * (1 - b["voile"] / 100 * (1 - fr))
     pas = max(1.0, r * (.4 + b["grain"] / 100 * 6))
     if b["sorte"] == "DOTS":
@@ -144,7 +162,7 @@ def habille(P, F, V, r, a, b, graine):
 def poils(Q, d, R, A, r, b, graine, pas):
     """Un pinceau sec : des poils côte à côte, qui se vident par endroits et de plus en plus vers la fin"""
     n, g, N = int(b["poils"]), np.random.default_rng(graine), normales(Q)
-    out, bout = [], (d / max(d[-1], 1e-9)) ** 2
+    out, bout = [], np.clip(d / (40 * r), 0, 1) ** 2
     for j in range(n):
         x = (2 * (j + .5) / n - 1) * .92 + g.uniform(-1, 1) / n * .7
         w = 1.25 / n * (1 + b["taille_var"] / 100 * g.uniform(-.6, .8))
@@ -180,13 +198,13 @@ def nuance(rgb, b, graine):
 
 
 def vitesses(P, T, r):
-    """La vitesse de la main entre 0 et 1, d'après l'heure de chaque point"""
+    """La vitesse de la main entre 0 et 1, d'après l'heure de chaque point. Elle ne regarde qu'en arrière : la suite du geste ne change pas ce qui est tracé"""
     if len(P) < 3:
         return np.zeros(len(P))
-    v = np.linalg.norm(np.gradient(np.asarray(P, float), axis=0), axis=1) / np.maximum(np.gradient(np.asarray(T, float)), 1e-3)
-    v = doux(np.clip(v / 2600, 0, 1), 8)
-    v[0] = v[1]
-    return v
+    v = np.linalg.norm(np.diff(np.asarray(P, float), axis=0), axis=1) / np.maximum(np.diff(np.asarray(T, float)), 1e-3)
+    v = np.clip(v / 2600, 0, 1)
+    k = np.hanning(18)[1:-1]
+    return np.convolve(np.r_[np.full(len(k), v[0]), v], k / k.sum())[len(k) - 1:len(k) + len(v)]
 
 
 def exemple(w, h, aplat=False):

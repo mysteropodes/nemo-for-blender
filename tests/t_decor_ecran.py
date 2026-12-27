@@ -54,6 +54,20 @@ def enregistre():
 def revenu():
     ok("cet accord a son étape", not decor_veille._dette[0])
     with vue(): bpy.ops.ed.undo(); bpy.ops.ed.undo(); bpy.ops.ed.redo(); bpy.ops.ed.redo()
+def dans(x, y):
+    from bpy_extras.view3d_utils import location_3d_to_region_2d as ou
+    r = G("VIEW_3D", "WINDOW"); q = ou(r, A("VIEW_3D").spaces.active.region_3d, Vector((x, y, 0))); return r.x + q.x, r.y + q.y
+K = lambda: decor_marques.du(S())
+def attrape():
+    V["m"] = [tuple(q) for q in K().matrix_world]; [x.select_set(False) for x in S().objects]; return tire(*dans(0, 1), 90, 40)
+def tenue():
+    ok("cliquée dans la vue : elle se choisit", K().select_get() and bpy.context.view_layer.objects.active == K()); ok("tirée : elle ne bouge pas, sa place vient de sa caméra", all(abs(a - b) < 1e-4 for p, q in zip(V["m"], K().matrix_world) for a, b in zip(p, q)))
+def bout():
+    r = G("DOPESHEET_EDITOR", "WINDOW"); V["fin"] = T.span_of(K(), S())[1]; return tire(r.x + T.x_of(r, V["fin"] + 1) - 3, ligne(K().name)[1], -200)
+def raccourcie(): ok("le bout de sa barre se tire", K().ak_duree and T.span_of(K(), S())[1] < V["fin"] - 5 and T.span_of(K(), S())[0] == S().frame_start, (T.span_of(K(), S()), V["fin"]))
+def oeil(): col(K().name, skin.EYE)
+def eteinte(): ok("son œil l'éteint", not K().visible_get())
+def rallumee(): ok("et la rallume", K().visible_get())
 def ouvre():
     ok("Annuler et Rétablir passent dessus sans casse", "Vite" in decor_marques.du(S()).instance_collection.objects); V["nom"] = S().name
     with vue(): N.decor(do="OPEN")
@@ -62,7 +76,7 @@ def ouverte():
     with bpy.context.temp_override(window=W()): N.open_space(name="Motion")
 def revient(): W().scene = D.scenes[V["nom"]]
 def efface():
-    k = decor_marques.du(S()); k.hide_select = False; [x.select_set(x == k) for x in S().objects]; bpy.context.view_layer.objects.active = k
+    k = decor_marques.du(S()); [x.select_set(x == k) for x in S().objects]; bpy.context.view_layer.objects.active = k
     with vue(): bpy.ops.object.delete()
     pas("efface")
 def rendu():
@@ -70,4 +84,4 @@ def rendu():
     with vue(): bpy.ops.ed.undo(); bpy.ops.ed.undo()
 def tout(): ok("deux Annuler : la scène est revenue", decor_marques.du(S()) is not None)
 a = [rien] * 5
-deroule([esc, monte, rien, ajoute, *a, calque, *a, *a, voit, fondu, *a, *a, *a, voit_fondu, neuf, *a, recule, *a, avance, *a, enregistre, *a, revenu, *a, ouvre, *a, ouverte, *a, revient, *a, efface, *a, rendu, *a, tout])
+deroule([esc, monte, rien, ajoute, *a, calque, *a, *a, voit, fondu, *a, *a, *a, voit_fondu, neuf, *a, recule, *a, avance, *a, enregistre, *a, revenu, *a, geste(attrape), *a, tenue, shot("choisie"), geste(bout), *a, raccourcie, oeil, *a, eteinte, oeil, *a, rallumee, ouvre, *a, ouverte, *a, revient, *a, efface, *a, rendu, *a, tout])

@@ -38,6 +38,8 @@ class Flot(bpy.types.PropertyGroup):
     multi: BoolProperty(name="Plusieurs images")
     scope: EnumProperty(name="Images", items=[("CELLS", "Cases choisies", ""), ("ALL", "Tout le calque", "")])
     shadow: BoolProperty(name="Pinceau d'ombre")
+    rempli: BoolProperty(name="Remplir en dessinant", description="Le geste se remplit de la couleur de Fond, sous son contour", update=lambda f, _c: None if f.rempli or f.contour else setattr(f, "contour", True))
+    contour: BoolProperty(name="Dessiner le contour", description="Éteint, seule la forme remplie est posée", default=True, update=lambda f, _c: None if f.rempli or f.contour else setattr(f, "rempli", True))
     tint: IntProperty(default=0, min=0, max=5)
     marks: BoolProperty(name="Montrer", default=True)
     step: IntProperty(name="Pas", default=100, min=4, max=500)

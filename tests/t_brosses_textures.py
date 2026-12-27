@@ -42,7 +42,8 @@ L = {}
 for i, n in enumerate(("chevrons", "perles", "craie", "hachures")): L[n] = geste(o, LIGNE(80 + 40 * i), image=n)
 k = lire(o, tx.NUM); I = [i for i in bpy.data.images if tx.CLE in i]
 ok("un numéro par texture, rangé avec le trait", k[0] == 0 and len(set(k)) == 5 and sorted(i[tx.CLE] for i in I) == sorted(k[1:]), k); ok("les images sont dans le projet", all(i.packed_file for i in I), len(I))
-pas = lire(o, tx.POSE)[L["chevrons"][0]][0] * tp.PX * abs(o.matrix_world.to_2x2().determinant()) ** .5; ok("un motif tient un nombre entier de fois", abs(400 / pas - round(400 / pas)) < .02 and 20 < pas < 28, pas)
+pas = lire(o, tx.POSE)[L["chevrons"][0]][0] * tp.PX * abs(o.matrix_world.to_2x2().determinant()) ** .5; ok("un motif garde son pas, quelle que soit la longueur du trait", abs(pas - 24) < .02, pas)
+rond = np.linspace(0, 2 * np.pi, 200); rond = np.c_[np.cos(rond), np.sin(rond)] * 70; q = tx.poses([(rond, np.full(200, 12.0))], bt.modele("Chevrons"), 1.0, 3)[0][0][0]; ok("sur un tracé fermé, il tient un nombre entier de fois", abs(440 / q - round(440 / q)) < .05 and 20 < q < 28, q)
 m = o.data.materials[0].node_tree; ok("la matière lit chacune, une seule fois", len([n for n in m.nodes if n.name.startswith(tx.STAGE)]) == 4, [n.name for n in m.nodes if n.name.startswith(tx.STAGE)]); anim2d.touch(o); ok("et n'en rajoute pas", len([n for n in m.nodes if n.name.startswith(tx.STAGE)]) == 4)
 px = rendu("bt_traits"); B = {n: bande(px, 80 + 40 * i) for i, n in enumerate(L)}
 ok("le trait simple reste plein", encre(bande(px, 40, 160, 300)) == 1, encre(bande(px, 40, 160, 300))); ok("les creux laissent voir le fond", all(.12 < encre(B[n]) < .9 for n in B), {n: round(float(encre(B[n])), 2) for n in B})

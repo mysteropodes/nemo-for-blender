@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, brosses, bucket, canvas, espace, espace_ui, fichiers, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
+from . import anim2d, brosses, bucket, canvas, espace, espace_ui, espace_vue, fichiers, flybar_bulle, flybar_vise, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .flybar_icones import glyph
 from .gfx import Pen, text, width
@@ -25,7 +25,7 @@ NATIVE = {"trim": "builtin.trim", "box": "builtin.select_box", "lasso": "builtin
 SAY = {"predict": "Une ligne, une ellipse ou un rectangle tracés à la main deviennent nets", "mirror": "Retourne la vue pour contrôler le dessin", "trim": "Entourer un bout de trait : il s'arrête aux croisements",
        "box": "Glisser un rectangle sur les traits", "lasso": "Entourer les traits"}
 bar = {"x": .5, "y": 0.0, "show": True, "fold": False, "speed": 6, "reach": 2}     # retenu d'un projet à l'autre
-over = {"open": "", "pin": "", "hot": None, "drag": None}
+over = {"open": "", "pin": "", "hot": None, "drag": None, "tip": None}
 _zones, _handle, _cursor = {}, None, None
 
 
@@ -104,6 +104,8 @@ def put(context, k, v):
     else:
         a, n = k.split(".")
         setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace}[a], n, v)
+        if k == "e.kind":
+            espace_vue.show(context)                    # un plan qui se verrait par la tranche : la vue se tourne vers lui
 
 
 def picks(k):
@@ -207,11 +209,16 @@ def widget(context, p, words, Z, item, x, y, h, u):
     return x + W
 
 
-def draw_bar(context, u):
-    p, words, Z = Pen(), [], []
+def champ(context, u):
+    """Où la barre peut aller : (x0, y0, x1, y1). En haut, la place de son infobulle"""
     x0, y0, x1, y1 = rulers.inner(context)
     m = u(6) + (u(rulers.W) if context.scene.ak_rulers else 0)
-    x0, y0, x1, y1 = x0 + m, y0 + u(6), x1 - u(6), y1 - m
+    return x0 + m, y0 + u(6), x1 - u(6), y1 - m - u(flybar_bulle.HAUT + flybar_bulle.JEU)
+
+
+def draw_bar(context, u):
+    p, words, Z = Pen(), [], []
+    x0, y0, x1, y1 = champ(context, u)
     L = () if bar["fold"] else tiles(context)
     n, h, c = len(L), u(32), u(28)
     W = u(16) + (n * c + u(9) + len(ALWAYS) * c if L else 0) + u(18) + u(4)
@@ -242,7 +249,7 @@ def draw_bar(context, u):
     act = ("fold",)
     glyph(p, "open" if bar["fold"] else "fold", x + u(9), Y + h / 2, u(16) / 24, rgb(TEXT if over["hot"] == act else DIM))
     Z.append((x, Y, x + u(18), Y + h, act))
-    k = over["open"] or over["pin"]
+    k, top = over["open"] or over["pin"], Y + h
     if k in (*L, *ALWAYS) and L:
         R = rows(context, k)
         rh, gap, pad = u(20), u(8), u(8)
@@ -251,6 +258,7 @@ def draw_bar(context, u):
         H = max(1, len(R)) * (rh + u(5)) + u(7)
         low = Y - H - u(3) >= y0 - u(4)
         a, b = max(x0, min(X, x1 - w)), Y - H - u(3) if low else Y + h + u(3)
+        flybar_vise.seen["menu"], top = (a, b, a + w, b + H), max(top, b + H)
         p.rect(a, b, a + w, b + H, rgb(PANEL2)[:3] + (.97,), u(7), line, 1)
         Z.insert(0, (a, min(b, Y), a + w, max(b + H, Y + h), ("none",)))
         words.append((a + pad, b + H - u(6) - rh / 2 - u(3.5), NAMES[k], ACCENT_HI))
@@ -258,6 +266,8 @@ def draw_bar(context, u):
             x, y = a + pad + title, b + H - u(6) - rh - i * (rh + u(5))
             for item in r:
                 x = widget(context, p, words, Z, item, x, y, rh, u) + gap
+    z = next((q for q in Z if q[4] == over["hot"]), None)
+    over["tip"] = flybar_bulle.dessine(p, words, over["hot"], bar["fold"], (z[0] + z[2]) / 2, top, (x0, y0, x1, y1), u) if z and not over["drag"] else None
     p.flush()
     for q in words:
         text(q[0], q[1], q[2], u(10), flat(q[3]), center=len(q) > 4)
@@ -389,7 +399,8 @@ class AK_GT_flybar(bpy.types.Gizmo):
     def test_select(self, context, location):
         h = hit(context, *location)
         arm(context.scene.ak_flot.persp and visible(context))
-        k = h[1] if h and h[0] == "tile" else over["open"] if h and h[0] not in {"handle", "grip", "fold"} else ""
+        aim = flybar_vise.toward(*location) and over["open"]
+        k = aim or h[1] if h and h[0] == "tile" else over["open"] if h and h[0] not in {"handle", "grip", "fold"} else ""
         if h != over["hot"] or k != over["open"]:
             over.update(hot=h, open=k)
             context.region.tag_redraw()
@@ -414,7 +425,9 @@ class AK_GGT_flybar(bpy.types.GizmoGroup):
         return km
 
     def setup(self, context):
-        self.gizmos.new("AK_GT_flybar").target_set_operator("nemo_kit.flybar")
+        g = self.gizmos.new("AK_GT_flybar")
+        g.target_set_operator("nemo_kit.flybar")
+        g.use_tooltip = False                           # la nôtre s'ouvre au-dessus de la barre (flybar_bulle.py)
 
 
 def toggle(context, k):
@@ -587,11 +600,10 @@ class AK_OT_flybar(bpy.types.Operator):
             u = lambda v: v * T().ui_scale()
             z = next((q for q in _zones.get(context.region.as_pointer(), ()) if q[4] == ("none",) and abs(q[3] - q[1] - u(32)) < 2), None)
             if z:
-                x0, y0, x1, y1 = rulers.inner(context)
-                m = u(6) + (u(rulers.W) if context.scene.ak_rulers else 0)
-                free = x1 - u(6) - x0 - m - (z[2] - z[0]), y1 - m - y0 - u(6) - (z[3] - z[1])
-                bar["x"] = max(0, min(1, (x - self.off[0] - x0 - m) / max(1, free[0])))
-                bar["y"] = max(0, min(1, (y1 - m - (y - self.off[1])) / max(1, free[1])))
+                x0, y0, x1, y1 = champ(context, u)
+                free = x1 - x0 - (z[2] - z[0]), y1 - y0 - (z[3] - z[1])
+                bar["x"] = max(0, min(1, (x - self.off[0] - x0) / max(1, free[0])))
+                bar["y"] = max(0, min(1, (y1 - (y - self.off[1])) / max(1, free[1])))
         context.area.tag_redraw()
 
 
@@ -654,6 +666,7 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     bpy.types.AK_MT_v_guides.append(menu)
+    espace_vue.bars.append(hit)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
 
@@ -661,6 +674,7 @@ def register():
 def unregister():
     global _handle
     arm(False)
+    espace_vue.bars.clear()
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None

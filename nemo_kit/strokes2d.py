@@ -4,10 +4,10 @@ Pinceau d'ombre : des traits de couleur qui séparent les zones pour le pot, vis
 import time
 import bpy
 import numpy as np
-from . import anim2d, brosses, bucket, canvas, cases, guides2d, liens, paint
+from . import anim2d, brosse_trait, brosses, bucket, canvas, cases, couleurs_dessin, guides2d, liens, paint, trait_rempli
 from .comp import PX, frame
 from .reperes import T, in_comp
-from .traits_pose import add, flat, plane, rewrite, take
+from .traits_pose import add, flat, mene, plane, rewrite, take
 
 SHADE = "ombre_couleur"                                 # sur un trait d'ombre : le numéro de sa couleur, à partir de 1
 TINTS = ("FF3355", "FF8800", "FFDD00", "22CC55", "2288FF", "AA55FF")
@@ -30,8 +30,8 @@ def drawing(context):
 def held(f, k):
     """Le trait doit-il être écrit par le geste d'ici ?"""
     if k == "BRUSH":
-        return f.persp or f.curve or f.shadow or brosses.on()
-    return k in {"G_LINE", "G_BOX", "G_CIRCLE"} and (f.sym or f.multi or k == "G_LINE" and f.persp or brosses.on())
+        return f.persp or f.curve or f.shadow or f.rempli or brosses.on()
+    return k in {"G_LINE", "G_BOX", "G_CIRCLE"} and (k != "G_LINE" and f.rempli or f.sym or f.multi or k == "G_LINE" and f.persp or brosses.on())
 
 
 # ---------------------------------------------------------------- après le trait
@@ -77,7 +77,9 @@ def finish(context, o, n, straight=False):
             Q = P.copy()
             Q[:, :2] = home(xy @ m.T + t)
             src["attrs"]["position"] = ("FLOAT_VECTOR", "POINT", Q)
-            new += add(dr, src)
+            copy = add(dr, src)
+            trait_rempli.neufs(dr, copy)
+            new += copy
         if back:                                        # derrière le dessin : les copies aussi
             dr.reorder_strokes(new_indices=[*new, *range(new[0])])
             rows = list(range(k + len(new)))
@@ -89,9 +91,12 @@ def finish(context, o, n, straight=False):
         for d in others(context, o, lay, s.frame_current, f.scope):
             m = len(d.strokes)
             new = add(d, src)
+            trait_rempli.neufs(d, new)
+            trait_rempli.recale(d)
             if back and m:
                 d.reorder_strokes(new_indices=[*new, *range(m)])
             done += 1
+    trait_rempli.recale(dr)
     dr.tag_positions_changed()
     anim2d.touch(o)
     return done
@@ -162,6 +167,20 @@ def open_frame(o, lay, s, n):
 
 class Geste:
     """Ce que font tous les gestes d'ici : suivre la main, écrire le trait au fur et à mesure, annuler, finir. La boîte de Blender est dans les classes qui en héritent"""
+    fond, seul = None, False                            # le rang du remplissage sous ce trait, s'il en a un ; seul : pas de contour
+
+    def debut(self):
+        """Le rang de ce que le geste a posé en premier"""
+        return self.n if self.fond is None else self.fond
+
+    def remplit(self, context, dr):
+        """La forme se remplit sous le contour, si le carré Fond est allumé"""
+        f = context.scene.ak_flot
+        if not f.rempli or self.shade or self.kind == "G_LINE" or self.look and self.look.b["sorte"] == "FILL":
+            return
+        self.seul, self.fond = not f.contour, trait_rempli.ouvre(dr, couleurs_dessin.read(context, "FILL"), self.brush.strength)
+        self.n = self.fond + 1
+
     def at(self, context, x, y):
         """La souris en pixels de la compo"""
         g = frame(context)
@@ -241,26 +260,39 @@ class Geste:
             self.F, self.H = list(np.interp(u, v, self.F)), list(np.interp(u, v, self.H))
             self.P, self.closed = list(P), g[1]
 
+    def calm(self, context):
+        """Le geste sans son tremblement. Pendant le trait comme au relâcher : lâcher la souris ne le redessine pas"""
+        libre = self.kind == "BRUSH" and not self.rule and context.scene.ak_flot.force < 100
+        return brosse_trait.calme(self.P) if libre and not self.fini else np.array(self.P, float)
+
     def write(self, context, last=False):
         o = context.object
         dr = bucket.shown(o.data.layers.active, self.fr)
-        if self.look:
-            live["path"] = self.look.write(dr, self.n, self, last)
+        if self.seul:
+            P = self.calm(context)
+            trait_rempli.met(dr, self.fond, self.home(P))
+            live["path"] = P, 2, True
             anim2d.touch(o)
             context.area.tag_redraw()
             return
-        st = dr.strokes[self.n]
-        d = len(self.P) - len(st.points)
-        st.add_points(d) if d > 0 else st.remove_points(-d) if d < 0 else None
+        if self.look:
+            brut, self.P = self.P, self.calm(context)
+            live["path"] = self.look.write(dr, self.n, self, last)
+            if self.fond is not None:
+                trait_rempli.sous(dr, self.fond, self.home(self.P))
+            self.P = brut
+            anim2d.touch(o)
+            context.area.tag_redraw()
+            return
         if self.shade:
             from .rulers import rgb
             col = rgb(TINTS[context.scene.ak_flot.tint])
         else:
             col = (*self.brush.color, 1)
-        st = dr.strokes[self.n]
-        for p, q, r, a in zip(st.points, self.home(np.array(self.P)), self.R, self.A):
-            p.position, p.radius, p.opacity, p.vertex_color = (*q, 0), r, a, col
-        st.cyclic = self.kind in {"G_BOX", "G_CIRCLE"}
+        mene(dr, self.n, self.home(self.calm(context)), radius=self.R, opacity=self.A, vertex_color=col)
+        dr.strokes[self.n].cyclic = self.kind in {"G_BOX", "G_CIRCLE"}
+        if self.fond is not None:
+            trait_rempli.sous(dr, self.fond, None)
         dr.tag_positions_changed()
         anim2d.touch(o)
         context.area.tag_redraw()
@@ -277,22 +309,21 @@ class Geste:
             if self.new is not None:
                 lay.frames.remove(self.new)
             else:
-                (lambda d: d.remove_strokes(indices=list(range(self.n, len(d.strokes)))))(bucket.shown(lay, self.fr))
+                (lambda d: d.remove_strokes(indices=list(range(self.debut(), len(d.strokes)))))(bucket.shown(lay, self.fr))
             anim2d.touch(o)
             context.area.tag_redraw()
             return {"CANCELLED"}
         if event.type != "LEFTMOUSE" or event.value != "RELEASE":
             return {"RUNNING_MODAL"}
         live.update(on=False, path=None)
-        if self.kind == "BRUSH" and not self.rule and len(self.P) > 8 and context.scene.ak_flot.force < 100:
-            P = np.array(self.P)
-            for _ in range(3):
-                P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
-            self.P = list(P)
         if self.look and context.scene.ak_flot.predict and self.kind == "BRUSH":
+            self.P = list(self.calm(context))
             self.neat()
+            self.fini = True
         self.write(context, True)
-        dr, n = bucket.shown(lay, self.fr), self.n
+        dr, n = bucket.shown(lay, self.fr), self.debut()
+        if self.fond is not None and not self.seul:
+            trait_rempli.lie(dr, self.fond)
         if self.shade:
             shade(dr, n, context.scene.ak_flot.tint)
         if context.scene.tool_settings.use_gpencil_draw_onback and n:
@@ -305,7 +336,7 @@ class Geste:
         """Le premier point"""
         self.P, self.R, self.A, self.a, self.raw, self.pull = [p], [self.push(event)], [self.alpha(event)], p, p, np.array((event.mouse_region_x, event.mouse_region_y), float)
         self.F, self.H, self.t0 = [event.pressure], [0.0], time.perf_counter()
-        self.rule, self.rank, self.axes, live["path"] = None, 0, [], None
+        self.rule, self.rank, self.axes, self.fini, live["path"] = None, 0, [], False, None
 
     def finish(self, context, o, n):
         tell(self, context, finish(context, o, n, straight=True))
@@ -351,7 +382,8 @@ class AK_OT_stroke(Geste, bpy.types.Operator):
         live.update(o=o.name, n=n, on=True)
         dr = bucket.shown(lay, self.fr)
         self.n = len(dr.strokes)
-        if self.look:
+        self.remplit(context, dr)
+        if self.look or self.seul:
             self.write(context)
             context.window_manager.modal_handler_add(self)
             return {"RUNNING_MODAL"}

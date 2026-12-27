@@ -43,10 +43,14 @@
 - **Pie**, an effect for shapes: gauges, rings and slices that open, spread apart and get rounded corners.
 - **One radius per corner**: the button next to Corners, in Properties, gives four radii you can animate.
 - **Fill Brush**: a wide brush that paints under the line and keeps its own size and color.
+- **Fill and stroke colors in 2D Animation**: the two squares of the toolbar are there too. Stroke is the color of the brush, fill the color of the paint bucket and of the *Flat fill* brush. The double arrow swaps them.
+- **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
 
 **Changed**
+- A brush stroke no longer changes while you draw it, or when you let go: tapers, texture and smoothing used to be worked out again over the whole stroke. A taper now follows the size of the brush, not the length of the stroke. Drawings you already made stay as they are.
+- The tooltips of the floating bar open above it, and each button now says what it does. They used to cover the settings that open below.
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
 - **The playback preview keeps its frames when you move the view.** Zoom, pan, rotate or mirror the view, show one channel or change the exposure: the green bar stays, and playback goes on while you do it. Before, any of these started it again from zero or stopped it.
 - The playback preview follows *Resolution*: at half resolution, four times more frames fit in the same memory. Zoom in, and its frames play at once, then get sharper when you rest.
@@ -58,11 +62,15 @@
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
+- A project keeps the size, opacity and color of its drawing brushes. After a restart of Blender they were back to a small pale green brush.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
 - A Rive layer no longer turns pink for a moment after you change one of its controls. The same happened to an image sequence when you reloaded or relinked it.
 - Tracking the camera of a video keeps the size of the comp. When the video was smaller than the comp and scaled up to fill it, the comp took the size of the video file and the picture looked too large.
 - The export report for Rive and SVG writes large sizes in MB, such as `1.1 MB`, no longer `1.12e+03 KB`.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
+- Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
+- Drawing in space: the plane is held like a sheet. Pull one of its four edges to tilt it, the corner arrow to push it. When the plane you pick is seen edge-on, the view turns toward it, so a stroke is never refused. The cursor lies flat on the plane, and `Alt` + drag orbits from the camera view too.
+- Floating bar: its menu stays open while the mouse heads to it, even across the next button.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**

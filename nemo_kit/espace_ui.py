@@ -5,9 +5,9 @@ import gpu
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from gpu_extras.batch import batch_for_shader
-from mathutils import Euler, Matrix, Vector
-from . import espace
-from .reperes import T, in_comp
+from mathutils import Matrix, Vector
+from . import espace, espace_plan
+from .reperes import T, gesture, in_comp
 from .style import ACCENT_HI, rgb
 from .vue_prise import libre
 
@@ -16,8 +16,8 @@ _all = ("plan", "pose", "forms", "orbit")
 SETS = {"BRUSH": ("brush", *_all), "G_LINE": ("brush", *_all), "G_BOX": ("brush", *_all), "G_CIRCLE": ("brush", *_all), "ERASER": ("brush", "orbit")}
 ADD = {"E_" + k: k for k, _n in espace.FORMS}
 SIZE = 5                                                # demi-largeur de la grille, en centaines de pixels
-SPOTS = [(x * SIZE * k, y * SIZE * k) for k in (1, .7, .45) for x, y in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
-EDGE = 80                                               # place gardée autour des poignées, en pixels d'écran
+FARS = tuple(SIZE * k for k in (1, .85, .7, .55, .4, .25))      # où mettre les bords à tirer : le plus loin qui se voie en entier
+EDGE = 36                                               # place gardée autour des poignées, en pixels d'écran
 _handle = None
 
 
@@ -92,6 +92,16 @@ def shown(context):
         return False
 
 
+def border():
+    """Le cadre du plan : ses quatre côtés, à la distance des poignées, et celui qu'on tire en blanc"""
+    k, now = espace_plan.spot["far"], espace_plan.held()
+    P, C = [], []
+    for side, a, b in (("L", (-k, -k), (-k, k)), ("R", (k, -k), (k, k)), ("B", (-k, -k), (k, -k)), ("T", (-k, k), (k, k))):
+        P += [(*a, 0), (*b, 0)]
+        C += [(1, 1, 1, 1) if side == now else (*rgb(ACCENT_HI)[:3], .95)] * 2
+    return P, C
+
+
 def lines():
     """La grille à plat → (points, couleurs) : un trait par centaine de pixels, les deux axes plus francs, tout s'efface vers le bord"""
     P, C = [], []
@@ -121,13 +131,16 @@ def _draw():
     with gpu.matrix.push_pop():
         gpu.matrix.multiply_matrix(espace.plane(c))
         batch_for_shader(sh, "LINES", {"pos": P, "color": C}).draw(sh)
+        P, C = border()
+        sh.uniform_float("lineWidth", 2.2 * T().ui_scale())
+        batch_for_shader(sh, "LINES", {"pos": P, "color": C}).draw(sh)
     gpu.state.depth_test_set("NONE")
     gpu.state.blend_set("NONE")
 
 
 # ---------------------------------------------------------------- ses poignées
 class AK_GGT_plan(bpy.types.GizmoGroup):
-    """Une flèche pousse le plan, deux anneaux l'inclinent"""
+    """Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer"""
     bl_idname = "AK_GGT_plan"
     bl_label = "Plan de dessin"
     bl_space_type = "VIEW_3D"
@@ -139,58 +152,43 @@ class AK_GGT_plan(bpy.types.GizmoGroup):
         return shown(context)
 
     def setup(self, context):
-        self.turned, self.at = [0.0, 0.0], SPOTS[0]
-        a = self.gizmos.new("GIZMO_GT_arrow_3d")
-        a.target_set_handler("offset", get=self.depth, set=self.push)
-        a.scale_basis = .8
-        self.look(a, "2890FF")
-        for i, h in enumerate(("FF3352", "8BDC00")):
-            g = self.gizmos.new("GIZMO_GT_dial_3d")
-            g.target_set_handler("offset", get=lambda i=i: self.turned[i], set=lambda v, i=i: self.tilt(i, v))
-            g.draw_options, g.scale_basis = {"CLIP"}, .55
-            self.look(g, h)
+        self.far = SIZE
+        for part in ("Z", *espace_plan.SIDES):
+            g = self.gizmos.new("GIZMO_GT_arrow_3d" if part == "Z" else "GIZMO_GT_dial_3d")
+            g.target_set_operator("nemo_kit.plan_tire").part = part
+            g.scale_basis = .8 if part == "Z" else .1
+            if part != "Z":
+                g.draw_options = {"FILL", "FILL_SELECT"}
+                g.select_bias = 6
+            g.color, g.alpha, g.color_highlight, g.alpha_highlight = rgb(ACCENT_HI)[:3], 1, (1, 1, 1), 1
+            g.line_width = 3
+            g.use_draw_modal = True
 
-    @staticmethod
-    def look(g, h):
-        g.color, g.alpha, g.color_highlight, g.alpha_highlight, g.line_width = rgb(h)[:3], .9, (1, 1, 1), 1, 3
-        g.use_draw_modal = True
-
-    @staticmethod
-    def depth():
-        m = espace.plane(bpy.context)
-        return m.translation @ m.col[2].xyz
-
-    @staticmethod
-    def push(v):
-        c = bpy.context
-        m = espace.plane(c)
-        n = m.col[2].xyz
-        c.scene.ak_espace.loc = m.translation + n * (v - m.translation @ n)
-
-    def tilt(self, i, v):
-        e = bpy.context.scene.ak_espace
-        e.rot = (Euler(e.rot).to_matrix() @ Matrix.Rotation(v - self.turned[i], 3, "XY"[i])).to_euler()
-        self.turned[i] = v
-
-    def corner(self, context, m):
-        """Où poser les poignées : un coin de la grille qui se voit, pour laisser la main libre au milieu. Le même tant qu'il reste dans la vue"""
+    def distance(self, context, m):
+        """À quelle distance du centre poser les poignées pour qu'aucune barre ne les couvre. La même tant qu'elles se voient, et pendant tout un geste ; la vue qui se tourne seule, elle, les range en route"""
         x0, y0, x1, y1 = libre(context.area)
 
-        def seen(p):
-            q = location_3d_to_region_2d(context.region, context.region_data, m @ Vector((*p, 0)))
-            return q and x0 + EDGE < q.x < x1 - EDGE and y0 + EDGE < q.y < y1 - EDGE
-        if not any(g.is_modal for g in self.gizmos) and not seen(self.at):
-            self.at = next((p for p in SPOTS if seen(p)), self.at)
-        return m @ Vector((*self.at, 0))
+        def seen(k):
+            for x, y in (*espace_plan.SIDES.values(), (-1, 1)):
+                q = location_3d_to_region_2d(context.region, context.region_data, m @ Vector((x * k, y * k, 0)))
+                if not q or not (x0 + EDGE < q.x < x1 - EDGE and y0 + EDGE < q.y < y1 - EDGE):
+                    return False
+            return True
+        if not gesture("NEMO_KIT_OT_vue_glisse"):
+            far = next((k for k in FARS if seen(k)), FARS[-1])
+            if far != self.far:
+                self.far = far
+                context.region.tag_redraw()             # le cadre était déjà dessiné, à l'ancienne taille
+        return self.far
 
     def draw_prepare(self, context):
-        m = espace.plane(context)
-        n = m.col[2].xyz
-        flat = m.to_3x3().to_4x4()
-        k = self.corner(context, m)
-        self.gizmos[0].matrix_basis = Matrix.Translation(k - n * (m.translation @ n)) @ flat
-        for g, a in zip(self.gizmos[1:], (Matrix.Rotation(math.pi / 2, 4, "Y"), Matrix.Rotation(-math.pi / 2, 4, "X"))):
-            g.matrix_basis = Matrix.Translation(k) @ flat @ a
+        m, turn = espace.plane(context), context.region_data.view_rotation.to_matrix().to_4x4()
+        k = self.distance(context, m)
+        top = m @ Vector((-k, k, 0))
+        espace_plan.spot.update(at=tuple(top), far=k)
+        self.gizmos[0].matrix_basis = Matrix.Translation(top) @ m.to_3x3().to_4x4()
+        for g, (x, y) in zip(self.gizmos[1:], espace_plan.SIDES.values()):
+            g.matrix_basis = Matrix.Translation(m @ Vector((x * k, y * k, 0))) @ turn
 
 
 FIND = [("Nouveau dessin dans l'espace", "3D drawing, dessiner en 3D, Grease Pencil 3D, Quill, volume", "nemo_kit.espace", {"do": "NEW"}, 0),

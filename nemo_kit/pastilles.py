@@ -2,7 +2,7 @@
 Blender ne sait pas superposer deux boutons : la mise en page pose des boutons sans habit, et les carrés se dessinent par-dessus, à la même place."""
 import bpy
 from bpy.props import EnumProperty
-from . import gfx, peinture, toolbar
+from . import couleurs_dessin, gfx, peinture, toolbar
 from .couleurs import srgb
 from .peinture import FILL, LINE
 from .style import DIM, FAINT, PANEL, TEXT, rgb
@@ -15,7 +15,7 @@ WATCHED = ("depsgraph_update_post", "frame_change_post", "undo_post", "redo_post
 
 
 def shown(context):
-    return in_comp(context.scene) and not context.scene.ak_2d and not context.window_manager.ak_native
+    return in_comp(context.scene) and (not context.scene.ak_2d or couleurs_dessin.ici(context)) and not context.window_manager.ak_native
 
 
 def _button(l, do):
@@ -131,9 +131,9 @@ def _side():
     r = c.region
     if not shown(c) or r.width < 20:
         return
-    u, w = c.preferences.system.ui_scale, _unit(c)
+    u, w, bar = c.preferences.system.ui_scale, _unit(c), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
     rule = int(int(6 * u * .35) * SCALE)                # les arrondis de Blender, un par un : sinon l'écart grandit avec la taille de l'interface
-    y = int(8 * u) + sum(map(len, toolbar.BAR)) * int(w * SCALE) + (len(toolbar.BAR) - 1) * rule + int(5 * u)
+    y = int(8 * u) + sum(map(len, bar)) * int(w * SCALE) + (len(bar) - 1) * rule + int(5 * u)
     x, k = int((r.width - SIDE * w / 20) / 2), w / 20
     y = round(r.view2d.view_to_region(0, 0, clip=False)[1]) - y
     _pair(x, y, BIG * k, ((SIDE - BIG) * k,) * 2, k, c)
@@ -147,8 +147,8 @@ def _top():
     r = c.region
     if not shown(c) or not on_top():
         return
-    u, w = c.preferences.system.ui_scale, _unit(c)
-    x = (8 + 8) * u + (_wide(c, f"Composition : {c.scene.name}") + sum(map(len, toolbar.BAR)) + .35 * .4 * (len(toolbar.BAR) - 1)) * w
+    u, w, bar = c.preferences.system.ui_scale, _unit(c), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
+    x = (8 + 8) * u + (_wide(c, f"Composition : {c.scene.name}") + sum(map(len, bar)) + .35 * .4 * (len(bar) - 1)) * w
     _pair(r.view2d.view_to_region(x, 0, clip=False)[0] + 3 * u, r.height / 2 + 9.5 * u, 13 * u, (9 * u, 6 * u), u, c)
 
 
@@ -177,7 +177,7 @@ def choose(l, context, what):
     r = l.row(align=True)
     r.prop(d, k + "_hexa", text="")
     r.operator("nemo_kit.pipette", text="", icon="EYEDROPPER")
-    if what == LINE:
+    if what == LINE and not couleurs_dessin.ici(context):
         l.prop(d, "ak_peint_largeur", text="Épaisseur")
 
 
@@ -231,6 +231,9 @@ class AK_OT_color(bpy.types.Operator):
             return self.execute(context)
         context.window_manager.ak_pastille = self.do
         redraw()
+        if couleurs_dessin.ici(context):
+            bpy.ops.nemo_kit.color_choix("INVOKE_DEFAULT", what=self.do)
+            return {"CANCELLED"}
         bpy.ops.wm.call_panel("INVOKE_DEFAULT", name="AK_PT_color", keep_open=True)
         return {"CANCELLED"}                            # choisir laisse ses propres étapes d'annulation
 
