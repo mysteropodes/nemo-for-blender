@@ -30,7 +30,7 @@ def logo():
     s = neuve("Logo"); a = lay("RECT", "Carré", (1, 0, 0), -1, 0, .15); lin(a, "location", (1, -1.5), (50, 1.5), i=0); b = lay("ELLIPSE", "Rond", (0, .5, 1), 1, .6, .15); t = lay("TEXT", "Mot", (1, 1, 0), 0, -.4, .2); lin(t, "rotation_euler", (1, 0), (50, 1), i=2); T.give_span(b, s); T.set_span(b, 10, 30); tri(); return s
 def scene(frame=None):
     A = vide(); B = logo(); va(A); lay("SOLID", "Fond", (.1, .1, .3), s=1); k = cl.place(C, B, frame=frame); lay("RECT", "Dessus", (0, 1, 0), .4, 0, .06); tri(); return A, B, k
-noms = lambda s, c=None: [n[1].name.split(".")[0] for n in dossiers_lus.branch(dossiers_lus.tree(s), c) if n[1].name != "Comp Camera"]
+noms = lambda s, c=None: [n[1].name.split(".")[0] for n in dossiers_lus.branch(dossiers_lus.tree(s), c) if n[1].type != "CAMERA"]
 def defait(nom, A, k, frames=(1, 9, 12, 40), seuil=0, geste=op.unprecompose):
     ref = {f: px(f) for f in frames}; vus = int(max(r[..., :3].max() for r in ref.values())); T.pick(C, [k]); r = geste(); tri(); d = {f: ecart(px(f), ref[f]) for f in frames}
     ok(nom + " : même image", r == {"FINISHED"} and vus > 100 and all(v[1] <= seuil for v in d.values()), d); return cl.uses(A), [c.name for c in A.collection.children_recursive]
