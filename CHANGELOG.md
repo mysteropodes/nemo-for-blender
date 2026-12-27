@@ -9,6 +9,7 @@
   - If the nested comp moves, turns in 3D or has a parent, a null takes over and the layers follow it.
   - If it has effects, an opacity, a matte, a blend mode or another speed, its layers stay in a folder that keeps them, and the kit says why. Ungroup that folder to take them out without it.
   - Layers are no longer cut by the frame of the nested comp.
+- **Reorder effects by dragging**: in the effects panel, take an effect by its title and drop it above or below the others. A blue line shows where it goes, the panel scrolls at its edges, Esc cancels. With several effects selected (Shift+click), they move together. *Move Up* and *Move Down* are still in the menu of each effect.
 
 **Changed**
 - **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.

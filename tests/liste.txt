@@ -560,6 +560,7 @@ f plume_ecran
 f figma_ecran
 f fx_vitrine_ecran
 f fx_cartes_ecran
+f fx_tire_ecran
 l t_prereglages
 f prereglages_ecran
 l t_maille_os

@@ -355,7 +355,7 @@ def cut(context):
 
 # ---------------------------------------------------------------- le nom d'un effet dans le volet Effets
 class AK_OT_fx_pick(bpy.types.Operator):
-    """Choisir cet effet : Cmd+C le copie, Suppr l'enlève. Maj : en choisir plusieurs. Double-clic : renommer"""
+    """Choisir cet effet : Cmd+C le copie, Suppr l'enlève. Glisser : le ranger au-dessus ou au-dessous des autres. Maj : en choisir plusieurs. Double-clic : renommer"""
     bl_idname = "nemo_kit.fx_pick"
     bl_label = "Choisir l'effet"
     i: IntProperty(options={"HIDDEN"})
