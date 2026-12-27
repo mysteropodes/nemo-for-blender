@@ -4,7 +4,7 @@ import re
 from collections import namedtuple
 import bpy
 from bpy.props import BoolProperty, FloatProperty, FloatVectorProperty, StringProperty
-from . import bench, fond_contour, lettres_choisies, teintes
+from . import bench, couleurs_dessin, fond_contour, lettres_choisies, teintes
 from .couleurs import from_hex, hexa
 
 FILL, LINE = "FILL", "LINE"
@@ -46,6 +46,8 @@ def read(context, what):
     if o and (c := lettres_choisies.reading(o)[0]):     # on écrit : la couleur de la lettre sous le curseur
         return State(tuple(c), False, 1)
     if not picked(context):
+        if couleurs_dessin.ici(context):
+            return State(couleurs_dessin.read(context, what) if couleurs_dessin.allume(context, what) else None, False, 0)
         w = context.window_manager
         on, c = KEYS[what]
         return State(tuple(getattr(w, c)) if getattr(w, on) else None, False, 0)
@@ -83,6 +85,10 @@ def write(context, what, c):
 
 
 def following(context, what, c):
+    if couleurs_dessin.ici(context):
+        couleurs_dessin.write(context, what, c)
+        context.window_manager.ak_pastille = what       # le carré touché passe devant : la pipette lui parlera
+        return
     w = context.window_manager
     on, k = KEYS[what]
     setattr(w, on, c is not None)
@@ -94,6 +100,9 @@ def following(context, what, c):
 
 def swap(context):
     """Le fond prend la couleur du contour, et l'inverse. Sans l'un, l'autre devient « aucune »"""
+    if couleurs_dessin.ici(context):
+        couleurs_dessin.swap(context)
+        return 0
     L = [o for o in picked(context) if takes(o, FILL) and takes(o, LINE)]
     for o in L:
         f, l = color(o, FILL), color(o, LINE)
@@ -125,6 +134,8 @@ def widen(context, v):
 
 def seen(context, what):
     """La couleur montrée dans le sélecteur ; « aucune » : la dernière choisie, pour repartir d'elle"""
+    if couleurs_dessin.ici(context) and not picked(context):
+        return couleurs_dessin.read(context, what)
     return read(context, what).color or tuple(getattr(context.window_manager, KEYS[what][1]))
 
 

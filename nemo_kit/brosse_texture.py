@@ -167,7 +167,7 @@ def droits(b):
 
 
 def _pose_ligne(P, R, b, h, g, haut):
-    """(pas, départ) d'une image le long de ce trait. haut : la hauteur de l'image"""
+    """(pas, départ) d'une image le long de ce trait. haut : la hauteur de l'image. Rien n'y dépend de la longueur du trait, sauf une image étirée : le motif déjà tracé glisserait"""
     L, bouts = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()), (0.0, 0.0) if droits(b) else (float(R[0]), float(R[-1]))
     tout = max(L + sum(bouts), 1e-6)
     if b["image_etire"]:
@@ -177,18 +177,19 @@ def _pose_ligne(P, R, b, h, g, haut):
         pas = max(haut / h * b["image_long"] / 100, 1e-6)
         return pas, g.random() * pas                    # le grain ne recommence pas au même endroit à chaque trait
     if droits(b):
-        return tout / max(1, round(tout / max(haut / h * b["image_long"] / 100, 1e-6))), 0.0      # un dessin répété tient un nombre entier de fois
+        pas = max(haut / h * b["image_long"] / 100, 1e-6)
+        return tout / max(1, round(tout / pas)) if np.allclose(P[0], P[-1]) else pas, 0.0      # sur un tracé fermé, un motif tient un nombre entier de fois
     return max(haut / h, 1e-6), bouts[0] + g.random() * haut / h      # une matière ne recommence pas au même endroit à chaque trait
 
 
-def poses(L, b, h, seed, unite=1.0):
-    """Où l'image se pose sur chacun de ces traits → [((pas, départ, angle), part)]. L : [(points, épaisseurs)], y vers le bas ; h : hauteur de l'image sur sa largeur ; unite : pixels de la compo par unité de L.
+def poses(L, b, h, seed, unite=1.0, gros=None):
+    """Où l'image se pose sur chacun de ces traits → [((pas, départ, angle), part)]. L : [(points, épaisseurs)], y vers le bas ; h : hauteur de l'image sur sa largeur ; unite : pixels de la compo par unité de L ; gros : l'épaisseur du pinceau, sans elle celle du trait.
     part : 2 / la hauteur de l'image, 0 si elle tient entière dans le trait. Le grain d'un papier ne change ni avec la taille du pinceau, ni là où le trait s'affine : un trait fin en montre une bande"""
     g, out = np.random.default_rng(seed + 90), []
     for i, (P, R) in enumerate(L):
-        gros = 2 * float(np.max(R))
-        haut = gros if droits(b) else max(gros, GRAIN * b["image_long"] / 100 / unite)
-        part = 0.0 if droits(b) else max(2 / max(gros if b["image_etire"] else haut, 1e-9), .002)
+        epais = gros if gros and len(P) > 1 else 2 * float(np.max(R))
+        haut = epais if droits(b) else max(epais, GRAIN * b["image_long"] / 100 / unite)
+        part = 0.0 if droits(b) else max(2 / max(epais if b["image_etire"] else haut, 1e-9), .002)
         if len(P) > 1:
             out.append(((*_pose_ligne(np.asarray(P, float), np.asarray(R, float), b, h, g, haut), 0.0), part))
         else:                                           # un tampon suit le trait, plus ou moins
@@ -197,14 +198,14 @@ def poses(L, b, h, seed, unite=1.0):
     return out
 
 
-def pose(dr, n, L, b, seed, unite):
+def pose(dr, n, L, b, seed, unite, gros=None):
     """Donne aux traits qui commencent au rang n la texture de la brosse. L : [(points, épaisseurs)] de chacun, à l'échelle du dessin, y vers le bas ; unite : pixels de la compo par unité du dessin"""
     t = dans_projet(b) if L else None
     if t is None:
         return
     _im, k, h = t
     A = [(dr.attributes.get(m) or dr.attributes.new(m, genre, "CURVE")).data for m, genre in ((NUM, "INT"), (POSE, "FLOAT_VECTOR"), (SORTE, "FLOAT_VECTOR"))]
-    for i, (q, part) in enumerate(poses(L, b, h, seed, unite)):
+    for i, (q, part) in enumerate(poses(L, b, h, seed, unite, gros)):
         A[0][n + i].value, A[1][n + i].vector, A[2][n + i].vector = k, q, (b["image_force"] / 100, part, h)
 
 

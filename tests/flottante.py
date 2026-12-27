@@ -45,7 +45,7 @@ def outil(k):
     def f():
         with vue(): bpy.ops.nemo_kit.tool(tool=k)
     return f
-def annule(): x, y = ecr(960, 1000); clic(x, y, "Z", oskey=True)
+def annule(): x, y = ecr(960, 1000); commande(x, y, "Z")
 def pixel(nom, x, y):
     """Couleur d'une capture à un point de la fenêtre"""
     i = bpy.data.images.load(OUT + "/" + nom + ".png", check_existing=False); w, h = i.size; k = w / W().width
