@@ -889,5 +889,12 @@
 "Image Generic",
 "Image Editor Tool: Sample",
 "second viewer, deuxième vue, plusieurs viewers, cadenas, verrouiller, new viewer, lock",
-"Vue 3D, 3D view, custom view, active camera, front, left, top, back, right, bottom, "
+"Vue 3D, 3D view, custom view, active camera, front, left, top, back, right, bottom, ",
+"Ce qui se passe entre deux images : on le cherche une fois, puis on en tire autant d'instants qu'on veut",
+"La suite en cours. Blender lit les vraies images une à une ; celles d'entre deux se calculent à côté, sur plusieurs cœurs",
+"Compression",
+"Raw",
+"AUCUNE",
+"son",
+"Nemo Kit, son ralenti :"
 ]
