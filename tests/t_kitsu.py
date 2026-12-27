@@ -206,6 +206,19 @@ def dans_blender():
     ok("une déconnexion non plus", not ks.ouvert() and len(remarques.visibles(rc.de(s))) == 6)
     ks.par_mot(MAIL, MOT, "")
     tour()
+    C2, V = D["tasks/t10/comments"][0], D["tasks/t10/previews"][0]
+    mots, dessins = C2["text"], V["annotations"]
+    C2["text"], V["annotations"], V["updated_at"] = "v1 00:00:00:20 (21) \n\nTrop vite", [], "2026-01-02T14:00:00"
+    chez_l_autre = rc.de(s)
+    ks.retours(s)
+    tour()
+    ici = {r["id"] for r in remarques.visibles(rc.de(s))}
+    ok("une remarque et un dessin retirés dans Kitsu disparaissent ici", ici == {"c1/0", "c2/0", "c2/case0", "c2/case1"}, ici)
+    ok("et chez l'autre, qui avait gardé les anciens", {r["id"] for r in remarques.visibles(remarques.reunis(chez_l_autre, rc.de(s)))} == ici)
+    C2["text"], V["annotations"], V["updated_at"] = mots, dessins, "2026-01-02T15:00:00"
+    ks.retours(s)
+    tour()
+    ok("un dessin refait au même endroit revient, ici et chez l'autre", all("v1/20" in {r["id"] for r in remarques.visibles(L)} for L in (rc.de(s), remarques.reunis(rc.de(s), chez_l_autre))))
     kp.delie(s)
     ok("délier", kp.lien(s) is None)
     ks.S["serveur"].cle = "périmée"
