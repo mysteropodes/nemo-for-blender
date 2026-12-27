@@ -1,0 +1,31 @@
+"""Les marques d'une scène 3D posée dans une compo (decor.py), et ce qu'elles disent à ceux qui parcourent les calques."""
+import bpy
+
+MARQUE = "ak_decor"                                     # sur la compo : la scène 3D qu'elle montre ; sur son calque : 1
+MONDE = "ak_decor_monde"                                # sur la compo : le fond qu'elle avait avant
+PROF = "ak_profondeur"                                  # sur le calque : à quelle distance de la caméra de la scène se tient le plan de la compo
+FOND = -5e3                                             # rang du calque dans la pile : sous tous les autres. Ce qui passe devant se lit dans la profondeur
+
+
+def est(o):
+    """Ce calque est-il une scène 3D ?"""
+    return o is not None and o.type == "EMPTY" and MARQUE in o
+
+
+def du(scene):
+    """Le calque de la scène 3D posée dans cette compo, ou None"""
+    return next((o for o in scene.objects if est(o)), None) if MARQUE in scene else None
+
+
+def sans(op, L):
+    """Ces calques, sans la scène 3D : elle suit la caméra de sa compo, elle ne se copie pas et ne se range pas ailleurs"""
+    out = [o for o in L if not (isinstance(o, bpy.types.Object) and est(o))]
+    if op is not None and len(out) < len(L):
+        op.report({"INFO"}, "La scène 3D ne se copie pas et ne se range pas ailleurs : régler son début et sa fin, la masquer ou la remplacer")
+    return out
+
+
+def lache(op, context):
+    """Ne plus choisir la scène 3D, avant une commande qui copierait ou effacerait ce qui est choisi"""
+    for o in set(context.selected_objects) - set(sans(op, context.selected_objects)):
+        o.select_set(False)

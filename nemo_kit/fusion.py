@@ -6,9 +6,9 @@ Un calque d'effets coupe la pile de la même façon : ses effets passent sur ce 
 Sans calque fondu ni calque d'effets sous un autre, rien de tout cela n'existe : ni écran, ni calcul."""
 import threading
 import bpy
-from . import fusion_modes as modes, fx_calques, fx_comp, index
+from . import decor_marques as decor, fusion_modes as modes, fx_calques, fx_comp, index
 from .comp import drop_scene, get_background
-from .fusion_ordre import EXACT, FAR, LIVE, MUTE, OPA, TEMP, _eye, drawn, flat, kinds, level, plain, program, straight, wanted, world
+from .fusion_ordre import EXACT, FAR, LIVE, MUTE, OPA, TEMP, _eye, drawn, flat, kinds, level, plain, program, straight, tranchable, wanted, world
 from .film_marques import BARE, films
 from .fusion_menage import clean, empty
 from .net import Net
@@ -67,7 +67,7 @@ def _variants(scene, objs, way, open_top=False):
         scene.frame_set(now[0], subframe=now[1])
 
 
-def _pass_scene(scene, n, lo, hi, objs, clear, kept=False):
+def _pass_scene(scene, n, lo, hi, objs, clear, kept=False, coupe=None):
     """La scène de passage d'une tranche. kept : pour le fichier ; elle montre la vraie compo en décor, donc aussi les calques qu'un Blender sans le kit y ajoutera"""
     s = scene.copy()
     s.name = f"{TEMP}{n}"
@@ -75,22 +75,27 @@ def _pass_scene(scene, n, lo, hi, objs, clear, kept=False):
     if "ak_compo" in s:
         del s["ak_compo"]                               # ce n'est pas une compo : les réglages image par image se font une fois, dans la vraie
     s.render.film_transparent, s.compositing_node_group = clear, None
-    if (kept or index.used(scene)) and straight(world(scene.camera)) and flat(objs):       # l'ordre des calques change en route : la caméra coupe, à la hauteur du calque fondu
+    if (kept or coupe or index.used(scene)) and any(not decor.est(o) for o in objs) and straight(world(scene.camera)) and (flat(objs) if coupe is None else coupe):       # l'ordre des calques change en route, ou une scène 3D passe entre eux : la caméra coupe, à la hauteur du calque fondu
         if kept:
             empty(s)
             s.background_set = scene
         cam = scene.camera.copy()
         cam.data = cam.data.copy()
         s.collection.objects.link(cam)                  # sans cela, elle ne serait pas enregistrée avec le projet
-        s.camera, way, z = cam, straight(world(scene.camera)), {o: world(o).translation.z for o in objs}
+        s.camera, way, z = cam, straight(world(scene.camera)), {o: world(o).translation.z for o in objs if not decor.est(o)}
         for k, h in (("clip_start", hi), ("clip_end", lo)):
-            who = min(objs, key=lambda o: abs(z[o] * way - h))
+            if coupe and abs(h) >= FAR:
+                continue                                # une scène 3D : la caméra garde ses propres bornes
+            who = min(z, key=lambda o: abs(z[o] * way - h))
+            cam.data.driver_remove(k)
             d = cam.data.driver_add(k).driver
             for v, o in (("e", scene.camera), ("b", who)):
                 v_ = d.variables.new()
                 v_.name, v_.type = v, "TRANSFORMS"
                 v_.targets[0].id, v_.targets[0].transform_type, v_.targets[0].transform_space = o, "LOC_Z", "WORLD_SPACE"
             d.expression = f"max((e-b)*{way}-{h - z[who] * way:.6f},.01)" if abs(h) < FAR else ".5" if k == "clip_start" else "1000"
+        for l in s.view_layers if coupe else ():
+            l.update()                                  # comme plus bas : le rendu lirait la liste d'avant
         return s
     top, way = s.collection, straight(world(scene.camera)) or 1
     keep = [o for o in scene.objects if o is not None and (o.type in MUTE or o in objs and lo <= level(o) * way < hi)]
@@ -149,7 +154,7 @@ class Montage:
 
     def mount(self, prog, scene, objs, clear):
         net = self.net
-        stack, cur = [], None
+        stack, cur, coupe = [], None, tranchable(prog, objs, straight(world(scene.camera)) or 1) if decor.du(scene) else None
         for i, op in enumerate(prog):
             if op == "(":
                 stack.append(cur)
@@ -176,7 +181,7 @@ class Montage:
                     continue
             else:
                 rl = net("CompositorNodeRLayers")
-                rl.scene = _pass_scene(scene, self.count, op[0], op[1], objs, clear or i > 0, self.kept)
+                rl.scene = _pass_scene(scene, self.count, op[0], op[1], objs, clear or i > 0, self.kept, coupe)
                 self.count += 1
                 top, mode = (rl.outputs["Image"], rl.outputs["Alpha"]), op[2]
                 self.spot = self.spot or net("CompositorNodeImageCoordinates", {0: rl.outputs["Image"]}).outputs["Pixel"]

@@ -3,7 +3,7 @@ import time
 import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lu, filmed, floating, folders, folders_ops, peek, projet_lu as P, projet_range, projet_zones as Z, reperes
+from . import comp_layer as cl, comp_lu, decor, filmed, floating, folders, folders_ops, peek, projet_lu as P, projet_range, projet_zones as Z, reperes
 from .reperes import T, a_blender, in_comp
 from .shortcuts import prefs
 
@@ -107,6 +107,8 @@ def lay(context, x, dest=None, anchor=None, after=False, frame=None, at=None):
     scene = context.scene
     if x.kind == "COMP":
         return cl.place(context, x.ids[0], dest, anchor, after, frame, at)
+    if x.kind == "SCENE":                               # une scène 3D remplit la compo, vue par sa caméra : l'endroit où on la lâche ne compte pas
+        return None if decor.refus(x.ids[0]) else decor.poser(scene, x.ids[0])
     now = scene.frame_current
     if frame is not None and frame != now:
         scene.frame_set(frame)                          # une vidéo, un son commencent où est la tête de lecture
@@ -130,15 +132,19 @@ def lay(context, x, dest=None, anchor=None, after=False, frame=None, at=None):
 
 def lay_all(op, context, L, **q):
     """Pose plusieurs éléments, le premier au-dessus"""
-    done = []
-    for x in reversed(L):
+    done, scenes = [], [x for x in L if x.kind == "SCENE"]
+    for x in reversed([x for x in L if x not in scenes[1:]]):       # une compo ne montre qu'une scène 3D
         o = lay(context, x, **q)
         if o is None:
+            if x.kind == "SCENE":
+                op.report({"WARNING"}, decor.refus(x.ids[0]))
             continue
         projet_range.tint_layer(x, o)
         done.append(o)
         if x.kind == "COMP" and filmed.on(o):           # dit comment la compo se montre, quand ce n'est pas comme d'habitude
             op.report({"INFO"}, f"« {comp_lu.comp_of(o).name} » se montre par sa caméra, avec ses lumières")
+    if scenes[1:]:
+        op.report({"WARNING"}, "Une compo ne montre qu'une scène 3D : la première est posée")
     if done:
         T().pick(context, done)
         T().refresh_visibility(context.scene)
@@ -205,7 +211,7 @@ class AK_OT_project_row(bpy.types.Operator):
         L = self.held()
         home = aimed(context, event.mouse_x, event.mouse_y, P.everything())
         _hold["over"] = home[0] if home else None
-        put = [x for x in L if x.kind not in {"FOLDER", "SCENE"}]
+        put = [x for x in L if x.kind != "FOLDER"]
         s = next((x.ids[0] for x in put if x.kind == "COMP"), None)
         q = aim(context, event, s) if home is None and put else None
         if home is None and s is not None and in_comp(context.scene) and comp_lu.loops(context.scene, s):

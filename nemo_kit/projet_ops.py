@@ -113,7 +113,7 @@ class AK_OT_project_add(bpy.types.Operator):
 
     def execute(self, context):
         x = P.find(self.key)
-        L = [x] if x else V.picked({"COMP", *P.MEDIA})
+        L = [x] if x else V.picked({"COMP", "SCENE", *P.MEDIA})
         s = next((q.ids[0] for q in L if q.kind == "COMP" and comp_lu.loops(context.scene, q.ids[0])), None)
         if s is not None:
             self.report({"WARNING"}, comp_lu.said_loop(s))

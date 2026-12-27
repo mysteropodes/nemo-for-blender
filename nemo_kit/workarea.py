@@ -1,7 +1,7 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, precomp, remap, sound
+from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, precomp, remap, sound
 from .reperes import T, in_comp
 
 
@@ -80,7 +80,7 @@ def targets(context):
     L = dossier.items([o for o in t.picked_layers(context) if dossier.LOW not in o], s) or [n[1] for n in nodes]
     L = [dossier.ctl(x) if isinstance(x, bpy.types.Collection) else x for x in L if not any(a in L for a in folders_ops._ups(x, up))]
     here = set(t.layers(context))
-    return [o for o in L if o and not o.hide_select and o in here]
+    return [o for o in L if o and not o.hide_select and o in here and not decor_marques.est(o)]
 
 
 def cut(context, close):

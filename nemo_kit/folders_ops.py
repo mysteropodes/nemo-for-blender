@@ -1,7 +1,7 @@
 """Les dossiers de la timeline : commandes, menus, et le glisser des lignes"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import marques_calque, nommer, tl_appui, tl_defile
+from . import decor_marques, marques_calque, nommer, tl_appui, tl_defile
 from .dossiers_lus import branch, chosen, inner, parents, picked, tree
 from .folders import focus, locks, new, put, settle
 from .reperes import T, in_comp, is_3d
@@ -115,7 +115,7 @@ class AK_OT_folder(bpy.types.Operator):
         t, scene = T(), context.scene
         from . import dossier, dossier_ouvert, precomp
         c = bpy.data.collections.get(self.name) or chosen(context)
-        objs = dossier.items([o for o in t.layers(context) if o.select_get()], scene)
+        objs = dossier.items(decor_marques.sans(self, [o for o in t.layers(context) if o.select_get()]), scene)
         dirs = [x for x in objs if isinstance(x, bpy.types.Collection)]
         objs = [o for o in objs if not any(o != d and (o in set(d.all_objects) or o in d.children_recursive) for d in dirs)]      # un dossier emporte déjà son contenu
         if self.do == "NEW":

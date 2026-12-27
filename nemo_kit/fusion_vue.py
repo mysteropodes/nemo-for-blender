@@ -7,7 +7,7 @@ from mathutils import Matrix
 from . import fx_comp
 from .comp import get_background
 from .fusion_ecran import _aside, _asides, _find, _follow, _picture, _ready, _screen, _set
-from .fusion_ordre import LIVE, NAME, OPA, drawn, flat, plain, program, straight, wanted
+from .fusion_ordre import LIVE, NAME, OPA, drawn, plain, program, straight, tranchable, wanted
 from .fusion_tranches import _pass, _pool, _slice, _take, _view
 from .reperes import in_comp
 
@@ -172,7 +172,7 @@ def _plan(scene, at):
     objs = drawn(scene, lambda o: o.visible_get(view_layer=at[0].view_layer) and o.display_type not in {"WIRE", "BOUNDS"})
     way = straight(eye)
     prog = program(scene, objs, way or 1)
-    cut = way if flat(objs) else 0
+    cut = way if tranchable(prog or (), objs, way or 1) else 0
     return prog and dict(prog=prog, objs=objs, cut=cut, eye=eye, proj=cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y), fx=[op[1] for op in prog if op[0] == "fx"], where=None if cut else _where([scene.camera, *objs]))
 
 
