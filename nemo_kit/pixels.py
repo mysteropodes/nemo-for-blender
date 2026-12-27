@@ -12,6 +12,11 @@ def safe(name, default="image"):
     return s if s and s.upper() not in {"CON", "PRN", "AUX", "NUL"} else default
 
 
+def poids(n):
+    """Un poids de fichier qui se lit : 84.2 Ko, 1.1 Mo. n : en octets"""
+    return f"{n / 1e6:.1f} Mo" if n >= 999500 else f"{n / 1000:.3g} Ko"
+
+
 def relit(img):
     """Relire l'image sur le disque. Blender oublie alors où en est une suite d'images et cherche « 0000.png », en rose, jusqu'au changement d'image : la signaler comme changée la recale"""
     img.reload()

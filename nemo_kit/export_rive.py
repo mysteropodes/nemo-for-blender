@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import bench, export_svg, machine
+from . import bench, export_svg, machine, pixels
 from .export_rive_scene import Scene
 
 MARK, WAIT = "<!-- Nemo Kit -->", 90
@@ -131,7 +131,7 @@ class AK_OT_rive(bench.Op, bpy.types.Operator):
         if not e.count:
             return self.no("Rien à exporter : aucun calque visible")
         riv, why = compile_(folder, os.path.basename(folder)) if self.riv else (None, "")
-        head = f"{os.path.basename(folder)} · {e.count} calques, {e.keys} clés, {size / 1000:.3g} Ko" + (" · fichier .riv dans « build »" if riv else "")
+        head = f"{os.path.basename(folder)} · {e.count} calques, {e.keys} clés, {pixels.poids(size)}" + (" · fichier .riv dans « build »" if riv else "")
         s["ak_web_dit"] = ". ".join(q for q in (head, why, told(e)) if q)
         self.report({"WARNING"} if e.lost or why else {"INFO"}, s["ak_web_dit"])
         bench.redraw()

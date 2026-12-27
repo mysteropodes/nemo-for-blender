@@ -57,3 +57,8 @@ cam = comp.comp_camera(sc); cam.location, cam.rotation_euler, cam.data.lens = (1
 ok("caméra placée à la main : gardée telle quelle", r == {"CANCELLED"} and etat() == avant and o.ak_cam_monde is None, (r, etat()))
 bpy.data.objects.remove(cam); r = suivre(); ok("caméra supprimée : le suivi repart", r == {"FINISHED"} and o.ak_cam_monde is not None, r)
 r = suivre(); ok("refaire un suivi reste possible : la caméra est encore la nôtre", r == {"FINISHED"}, r)
+# une petite vidéo agrandie pour remplir une grande compo : ni la compo, ni son cadre ne changent
+def cadre(o): C.view_layer.update(); P = [vu(sc, sc.camera, o.matrix_world @ v.co) for v in o.data.vertices]; return min(q.x for q in P), max(q.x for q in P), min(q.y for q in P), max(q.y for q in P)
+compo(1920, 1080); sc.frame_end = sc.frame_start + N - 1; sc.frame_set(sc.frame_start); o = footage.add_image(C, p, True); o.scale = (3, 3, 1); avant = cadre(o); sc.frame_set(sc.frame_start + N // 2); r = suivre(); apres = cadre(o)
+ok("vidéo agrandie : la compo garde sa taille", r == {"FINISHED"} and (sc.render.resolution_x, sc.render.resolution_y) == (1920, 1080), (r, sc.render.resolution_x, sc.render.resolution_y))
+ok("vidéo agrandie : même cadrage après le suivi", max(abs(a - b) for a, b in zip(avant, apres)) < 2e-3 and tuple(o.scale) == (3, 3, 1), (avant, apres))
