@@ -79,7 +79,8 @@
    "boite_modeles",
    "lignes_texte",
    "liste_collee",
-   "son_vitesse"
+   "son_vitesse",
+   "vues3d"
   ],
   "calques": [
    "ai_images",
@@ -380,6 +381,8 @@
    "valeurs",
    "vecto",
    "video_branche",
+   "voir",
+   "voir_image",
    "vue_prise",
    "vue_tournee",
    "jeu",
@@ -646,8 +649,12 @@
    "viewer",
    "vitrine",
    "vitrine_images",
+   "voir_barre",
+   "voir_vue",
    "vue_main",
    "vue_timeline",
+   "vues3d_calques",
+   "vues3d_ui",
    "web",
    "workarea",
    "workshop",

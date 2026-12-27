@@ -1,10 +1,10 @@
 """Les fenêtres détachées et ce qu'elles montrent. Chacune porte sur son écran le nom que lui donne la disposition (« W1 »…) ; ce qu'il y a dedans se lit comme dans la principale (zones.py)."""
 import bpy
-from . import etapes, fenetres_os, kease, panes, units, zones
+from . import etapes, fenetres_os, kease, panes, units, voir, zones
 from .dispositions import dans_ecran
 from .fenetres_os import _cocoa_windows, _send, _title  # noqa : les essais s'en servent
 
-PANES = {"L": "Projet et effets", "R": "Propriétés", "KEASE": "Kease", "VIEW": "Composition", "TIME": "Timeline"}
+PANES = {"L": "Projet et effets", "R": "Propriétés", "KEASE": "Kease", "VIEW": "Composition", "TIME": "Timeline", **{f"V{i}": f"Viewer {i + 1}" for i in range(1, voir.MAX + 1)}}
 boutons = []                                            # dessinent un autre bouton que « détacher » dans certains volets ; docking s'inscrit ici
 titres = [lambda k: PANES.get(k, k)]                    # le nom d'une zone ; docking y met le sien, il connaît les onglets
 _todo, _do = etapes._todo, etapes.fais

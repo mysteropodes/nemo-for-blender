@@ -338,7 +338,7 @@ def _tool(k):
     return type("AK_T_" + k.lower(), (bpy.types.WorkSpaceTool,), {
         "bl_space_type": "VIEW_3D", "bl_context_mode": "OBJECT", "bl_idname": "ak." + k.lower(), "bl_label": TOOLS[k][0], "bl_description": TOOLS[k][1] or HELP.get(k, ""),
         "bl_icon": "ops.generic.select", "bl_cursor": TOOLS[k][2], "bl_widget": None,
-        "bl_keymap": (*((("nemo_kit.canvas_turn", {"type": "LEFTMOUSE", "value": "PRESS", "alt": True, "shift": -1}, None),) if k in ALT_FREE and len(VIEWS) > 1 else ()), (OWN[k], {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, None) if k in OWN else ("nemo_kit.canvas", {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, {"properties": [("tool", k)]}),)})
+        "bl_keymap": (*((("nemo_kit.canvas_turn", {"type": "LEFTMOUSE", "value": "PRESS", "alt": True, "shift": -1}, None),) if k in ALT_FREE and len(VIEWS) > 1 else ()), ("nemo_kit.vue3d_tour", {"type": "LEFTMOUSE", "value": "PRESS", "alt": True}, None), (OWN[k], {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, None) if k in OWN else ("nemo_kit.canvas", {"type": "LEFTMOUSE", "value": "PRESS", "any": True}, {"properties": [("tool", k)]}),)})
 
 
 ALT_FREE = ("ANCHOR", "TEXT", "PUPPET", *CAMERA)          # outils sans rôle pour Alt : Alt+glisser y tourne la vue

@@ -236,8 +236,8 @@ def _va(scene, at, f, n):
     return _fond(scene, at, n)
 
 
-def _dessine(scene, at, n, taille, vue, proj, ou):
-    """La vue dessinée à part, en n échantillons, sans ses tracés. Rend la toile : elle resservira"""
+def _dessine(scene, at, n, taille, vue, proj, ou, vide=False):
+    """La vue dessinée à part, en n échantillons, sans ses tracés. vide : le fond reste transparent. Rend la toile : elle resservira"""
     w, _a, r, sp = at
     toile, e = _gpu.get("toile"), scene.evaluated_get(w.view_layer.depsgraph)
     if toile is None or (toile.width, toile.height) != taille:
@@ -248,7 +248,7 @@ def _dessine(scene, at, n, taille, vue, proj, ou):
     try:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = n, False, "1"        # la toile a déjà la taille voulue
         with ou:
-            toile.draw_view3d(scene, w.view_layer, sp, r, vue, proj, do_color_management=True, draw_background=not _vide(scene))
+            toile.draw_view3d(scene, w.view_layer, sp, r, vue, proj, do_color_management=True, draw_background=not (vide or _vide(scene)))
     finally:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = avant
     return toile
