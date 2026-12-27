@@ -7,6 +7,7 @@ from .net import Net
 VERSION = "16"
 NAME = "Nemo Kit – {} v" + VERSION
 MOD = "AK "
+UNDER = .0002          # moins que l'écart entre deux échos (.0004) : un écho ne passe pas devant le calque
 
 
 def group(name, floats, body, home=False, other=False):
@@ -342,8 +343,9 @@ def soft(net, solid, blur, mode, letters=False):
     return letter(net, grid, solid, 16) if letters else grid
 
 
-def halo(net, geo, I, letters=False):
-    """Ombre, lueur ou flou. « Sorte » : 0 = derrière le calque, 1 = remplace le calque."""
+def halo(net, geo, I, letters=False, under=False):
+    """Ombre, lueur ou flou. « Sorte » : 0 = derrière le calque, 1 = remplace le calque.
+    under : le flou passe un rien sous le contour. À la même profondeur, Blender dessinait l'un ou l'autre en dernier, au hasard."""
     main, solid, _c, halos = split(net, geo, I["Matière"])
     alone = net("FunctionNodeCompare", {0: I["Sorte"], 1: .5}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
     # le flou remplace le remplissage ; un contour garde sa couleur et reste net par-dessus
@@ -356,7 +358,7 @@ def halo(net, geo, I, letters=False):
     shape = net("GeometryNodeSwitch", {0: is_soft, 1: plain, 2: soft(net, solid, net.math("MAXIMUM", blur, .005), I["Large"], letters)}, input_type="GEOMETRY").outputs[0]
     t = net.math("RADIANS", I["Direction"])
     d = px(net, I["Distance"])
-    off = net.xyz(net.math("MULTIPLY", net.math("SINE", t), d), net.math("MULTIPLY", net.math("COSINE", t), d), net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003))
+    off = net.xyz(net.math("MULTIPLY", net.math("SINE", t), d), net.math("MULTIPLY", net.math("COSINE", t), d), net.math("SUBTRACT", net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003), UNDER) if under else net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003))
     shape = net("GeometryNodeSetMaterial", {"Geometry": shape, "Material": I["Matière 2"]}).outputs[0]
     # en instance : le cadre du calque ne compte pas l'ombre, et Blender la trie derrière lui
     shape = net("GeometryNodeTranslateInstances", {0: net("GeometryNodeGeometryToInstance", {0: shape}).outputs[0], "Translation": off, "Local Space": False}).outputs[0]
