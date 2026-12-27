@@ -44,6 +44,8 @@
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
 - A Rive layer no longer turns pink for a moment after you change one of its controls. The same happened to an image sequence when you reloaded or relinked it.
+- Tracking the camera of a video keeps the size of the comp. When the video was smaller than the comp and scaled up to fill it, the comp took the size of the video file and the picture looked too large.
+- The export report for Rive and SVG writes large sizes in MB, such as `1.1 MB`, no longer `1.12e+03 KB`.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 

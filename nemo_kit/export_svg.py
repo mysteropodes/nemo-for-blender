@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from mathutils import Matrix
-from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, index, jeu, machine, mattes_image, pen_points, precomp, svg2d, svg_trace as tr, tl_vue
+from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, index, jeu, machine, mattes_image, pen_points, pixels, precomp, svg2d, svg_trace as tr, tl_vue
 from .couleurs import hexa, srgb
 from .comp import PX
 from .fusion_modes import NAMES
@@ -455,7 +455,7 @@ class AK_OT_svg(bench.Op, bpy.types.Operator):
         if clip:
             head = f"{e.count} calque{'s' * (e.count > 1)} copié{'s' * (e.count > 1)} en SVG"
         else:
-            head = (f"{n} fichiers SVG" if many else os.path.basename(path) + ".svg") + f" · {size / 1000:.3g} Ko"
+            head = (f"{n} fichiers SVG" if many else os.path.basename(path) + ".svg") + f" · {pixels.poids(size)}"
         more = told(drawn, lost)
         s["ak_web_dit"] = head + (". " + more if more else "")
         self.report({"WARNING"} if lost else {"INFO"}, s["ak_web_dit"])

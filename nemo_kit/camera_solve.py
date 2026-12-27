@@ -1,6 +1,7 @@
 """Le suivi de caméra 3D : semer des détails sur toute l'image, les suivre, écarter ce qui bouge, puis retrouver la caméra. Le calcul est celui de Blender (libmv) ; ici, tout ce qu'un opérateur ferait à la main autour.
 Le film de ce suivi est à part (« ak_clip3d ») : les points posés pour le suivi 2D et la stabilisation n'y sont pas mêlés."""
 import os
+from contextlib import contextmanager
 import bpy
 import numpy as np
 from . import camera_math as cm
@@ -122,6 +123,20 @@ def _pistes(clip):
     return [{f: (m.co[0] * w, m.co[1] * h) for f, m in marks(t).items()} for t in clip.tracking.tracks]
 
 
+@contextmanager
+def _compo_gardee(scene):
+    """Le calcul de Blender donne à la compo la taille de la vidéo, et règle sa caméra au passage : une vidéo agrandie débordait alors du cadre"""
+    d = scene.camera.data if scene.camera and scene.camera.type == "CAMERA" else None
+    garde = [(x, n, getattr(x, n)) for x, L in ((scene.render, ("resolution_x", "resolution_y", "pixel_aspect_x", "pixel_aspect_y")),
+                                                (d, ("sensor_fit", "sensor_width", "sensor_height", "lens", "shift_x", "shift_y"))) if x for n in L]
+    try:
+        yield
+    finally:
+        for x, n, v in garde:
+            if getattr(x, n) != v:
+                setattr(x, n, v)
+
+
 def _resout(context, clip, K, focale, paire=None, trepied=False):
     """Une tentative. Rend (note, erreur, part d'images retrouvées), la note la plus basse gagne ; None si le calcul échoue"""
     s, cam, ob = clip.tracking.settings, clip.tracking.camera, clip.tracking.objects[0]
@@ -134,7 +149,7 @@ def _resout(context, clip, K, focale, paire=None, trepied=False):
     s.refine_intrinsics_principal_point = s.refine_intrinsics_radial_distortion = s.refine_intrinsics_tangential_distortion = False
     if paire:
         ob.keyframe_a, ob.keyframe_b = paire
-    with desk(context, clip, K[0]):
+    with _compo_gardee(context.scene), desk(context, clip, K[0]):
         try:
             bpy.ops.clip.solve_camera("EXEC_DEFAULT")
         except RuntimeError:

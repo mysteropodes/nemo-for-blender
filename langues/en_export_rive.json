@@ -16,7 +16,7 @@
 "Ce dossier contient déjà autre chose : choisir un autre nom": "This folder already holds something else: choose another name",
 "Impossible d'écrire le projet : {0}": "The project could not be written: {0}",
 "Rien à exporter : aucun calque visible": "Nothing to export: no visible layer",
-"{0} · {1} calques, {2} clés, {3} Ko": "{0} · {1} layers, {2} keys, {3} KB",
+"{0} · {1} calques, {2} clés, {3}": "{0} · {1} layers, {2} keys, {3}",
 " · fichier .riv dans « build »": " · .riv file in “build”",
 "Rive, projet animé…": "Rive, animated project…",
 "expressions, liens et courbes spéciales": "expressions, links and special curves",
