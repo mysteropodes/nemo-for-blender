@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import caches, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
+from . import caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -44,7 +44,7 @@ def _copies(context, objs, own_data):
 def copy_layers(self, context):
     """Copies des calques choisis, avec leur forme et leur animation à elles ; ce sont elles qui restent choisies. Les rend"""
     t = T()
-    pairs = _copies(context, [o for o in free(context, t.picked_layers(context)) if not precomp.inner(o)], True)
+    pairs = _copies(context, [o for o in decor_marques.sans(self, free(context, t.picked_layers(context))) if not precomp.inner(o)], True)
     t.pick(context, [n for _o, n in pairs])
     return [n for _o, n in pairs]
 
@@ -53,7 +53,7 @@ def split_layers(self, context):
     """Coupe à la tête de lecture : l'original finit à l'image d'avant, la copie prend la suite"""
     t, scene = T(), context.scene
     cut = []
-    for o in free(context, t.picked_or_active(context)):
+    for o in decor_marques.sans(self, free(context, t.picked_or_active(context))):
         a, b = t.span_of(o, scene)
         g = t.here(context, o)                          # la coupe, au temps du calque
         if not precomp.inner(o) and a < g <= b:

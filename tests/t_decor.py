@@ -86,6 +86,17 @@ def soin():
         dit = []
         def report(self, g, t): self.dit.append(t)
     L = [x for x in projet_lu.comps() if x.kind == "SCENE"]; r = projet_ligne.lay_all(Dit(), C, L); ok("deux scènes à la fois : une seule posée, et dit", len(L) > 1 and len(r) == 1 and sum(decor_marques.est(o) for o in c.objects) == 1 and Dit.dit, (len(L), len(r), Dit.dit))
+def calque():
+    """Un calque comme un autre dans la timeline : début, fin, œil, remplacement ; mais un seul par compo"""
+    from bl_ext.user_default.nemo_kit.reperes import T
+    s = scene3d(); c = compo3d(s); k = decor.poser(c, s); vert = lambda a: a[:, :, 1].mean() > 200 and a[:, :, 0].mean() < 60; N.add_layer(kind="SOLID", color=(0, 1, 0)); o = C.object
+    b = D.scenes.new("Bleue"); boite(b, "Mur", (0, 3, 0), (20, .1, 20), (0, 0, 1)); lampe(b, "LB", "SUN", (0, 0, 5), 3); q = O.new("OB", D.cameras.new("OB")); q.location = (0, -5, 0); q.rotation_euler = (1.5708, 0, 0); b.collection.objects.link(q); b.camera = q; r = b.render; r.resolution_x, r.resolution_y, r.resolution_percentage = 240, 136, 100; b.eevee.taa_render_samples = 8; b.view_settings.view_transform = "Standard"
+    def seul(): [x.select_set(x == k) for x in c.objects]; C.view_layer.objects.active = k
+    T().pick(C, [k]); ok("se choisit dans la timeline", k.select_get() and not o.select_get()); T().give_span(k, c); T().set_span(k, 10, 30); L = [vert(px(c, f"dduree{f}", f)) for f in (5, 20, 35)]; ok("début et fin : absente avant et après, devant entre les deux", L == [True, False, True], L)
+    c.frame_set(20); seul(); [f() for f in (N.duplicate, N.layer_split, lambda: N.folder(do="NEW"), lambda: N.comp(do="NEW", name="Dedans"), lambda: N.press(do="COPY"), lambda: N.press(do="PASTE"))]; seul(); C.window.scene = c
+    ok("ni copiée, ni rangée ailleurs", [x for x in O if decor_marques.est(x)] == [k] and k.name in c.collection.objects, [(x.name, [z.name for z in x.users_scene]) for x in O if decor_marques.est(x)]); o.parent = k; k.name = "Plateau"
+    N.decor(do="PLACE", scene="Bleue"); ok("remplacée : même calque, même durée, mêmes suiveurs", decor_marques.du(c) == k and (k.ak_entree, k.ak_sortie) == (10, 30) and o.parent == k and k.name == "Bleue" and sorted(x.name for x in k.instance_collection.objects if decor_lumiere.DE not in x) == ["Mur"]); o.hide_render = True; r, d = px(b, "dbleue"), px(c, "dbleuec"); ok("et la bonne image", ecart(r, d)[1] <= 12, ecart(r, d))
+    ok("aucune lumière de l'ancienne ne reste", len([x for x in O if decor_lumiere.DE in x]) == 1); decor.poser(c, s); k.name = "Mon décor"; decor.poser(c, b); ok("un nom choisi reste", k.name == "Mon décor"); decor.enlever(c, k); ok("retirée : la compo retrouve sa caméra", c.camera is not None and c.camera.data.type == "ORTHO" and decor_marques.MARQUE not in c)
 def boites():
     s = scene3d(); c = compo3d(s); decor.poser(c, s); N.add_layer(kind="SOLID", color=(0, 1, 0)); o = C.object; [x.select_set(x == o) for x in c.objects]; N.set_mode(mode="MULTIPLY"); a = px(c, "dseule"); g = D.scenes.new("Mère"); comp.setup(g, 240, 136, 25, 2, (0, 0, 0), "2D"); C.window.scene = g
     from bl_ext.user_default.nemo_kit import comp_layer; k = comp_layer.place(C, c); b = px(g, "dmere"); ok("compo posée dans une autre : le poteau cache encore le calque fondu", ecart(a, b)[1] <= 250, ecart(a, b))
@@ -95,5 +106,5 @@ def fichier():
     subprocess.run([bpy.app.binary_path, "--factory-startup", *(["--gpu-backend", "opengl"] if sys.platform.startswith("linux") else []), "-b", p, "--python-expr", f"import bpy; s = bpy.data.scenes['Compo']; bpy.context.window.scene = s; s.frame_set(33); s.render.filepath = {q!r}; assert 'nemo' not in ' '.join(bpy.context.preferences.addons.keys()); bpy.ops.render.render(write_still=True, scene='Compo')"], capture_output=True, timeout=400)
     i = D.images.load(q); i.colorspace_settings.name = "Non-Color"; b = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(b); b = b.reshape(i.size[1], i.size[0], 4)[..., :3] * 255; ok("sans l'extension : même image", ecart(a, b)[1] <= 4, ecart(a, b))
 seul = os.environ.get("PARTIE", "")
-for f in (image, objectifs, ciel, calques, suit, retour, gestes, soin, boites, fichier):
+for f in (image, objectifs, ciel, calques, suit, retour, gestes, soin, calque, boites, fichier):
     if not seul or f.__name__ in seul.split(","): f()

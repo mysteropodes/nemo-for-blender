@@ -606,5 +606,5 @@ f roto_auto
 p t_decor image,ciel,calques
 p t_decor objectifs,suit
 p t_decor retour,gestes,soin
-p t_decor boites,fichier
+p t_decor calque,boites,fichier
 f decor_ecran

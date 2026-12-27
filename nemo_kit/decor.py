@@ -184,22 +184,45 @@ def profondeur(c, s):
 
 
 def poser(c, s):
-    """Montre la scène 3D s dans la compo c → son calque"""
+    """Montre la scène 3D s dans la compo c → son calque. Si elle en montre déjà une, s prend sa place, avec sa durée dans la timeline et les calques qui la suivent"""
+    k = du(c)
+    if k is not None:
+        return _remplace(c, k, s)
     if MARQUE in c:
-        enlever(c, du(c))
+        enlever(c)
     if c.camera is None:
         comp.place_camera(c, "2D")
     c[MONDE], c[AVANT] = c.world, json.dumps(_etat(c))
     _vue(c)
     k = bpy.data.objects.new(s.name, None)
-    k.instance_type, k.empty_display_size, k.hide_select = "COLLECTION", .01, True
+    k.instance_type, k.empty_display_size = "COLLECTION", .01
     c.collection.objects.link(k)
     ordre = [getattr(o, "ak_ordre", 0) for o in c.objects if o != k]
     if hasattr(k, "ak_ordre"):
         k.ak_ordre = max(ordre, default=0) + 1          # tout en bas de la liste
     k[MARQUE], c[MARQUE] = 1, s
+    k.lock_location = k.lock_rotation = k.lock_scale = (True,) * 3
+    k.lock_rotation_w = True                            # sa place vient de la caméra de la scène
+    _au_sujet(c, k, s)
+    accorder(c, k)
+    return k
+
+
+def _au_sujet(c, k, s):
     k[PROF] = profondeur(c, s)
     k.id_properties_ui(PROF).update(min=.001, soft_min=.1, soft_max=max(20.0, k[PROF] * 4), step=1, precision=2, description="Distance entre la caméra de la scène et les calques : plus grande, davantage d'objets passent devant eux")
+
+
+def _remplace(c, k, s):
+    was = c[MARQUE]
+    if was == s:
+        return k
+    if isinstance(was, bpy.types.Scene) and k.name.split(".")[0] == was.name.split(".")[0]:
+        k.name = s.name                                 # un calque renommé à la main garde son nom
+    if k.instance_collection is not None and _seul(k):
+        k.instance_collection.name = "Scène 3D · " + s.name
+    c[MARQUE] = s
+    _au_sujet(c, k, s)
     accorder(c, k)
     return k
 

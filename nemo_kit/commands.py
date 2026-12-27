@@ -159,9 +159,9 @@ class AK_OT_duplicate(bpy.types.Operator):
 
 
 def copy_whole(context):
-    from . import dossier, dossiers_lus, folders, folders_ops, precomp
+    from . import decor_marques, dossier, dossiers_lus, folders, folders_ops, precomp
     scene = context.scene
-    nodes, items = dossiers_lus.tree(scene), dossier.items(T().picked_layers(context), scene)
+    nodes, items = dossiers_lus.tree(scene), dossier.items(decor_marques.sans(None, T().picked_layers(context)), scene)
     up = dossiers_lus.parents(nodes)
     items = [x for x in items if not any(a in items for a in folders_ops._ups(x, up))]
     made, twins = [], {}

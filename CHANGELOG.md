@@ -4,6 +4,7 @@
 
 **New**
 - **Your 3D scene inside the comp**: click + next to a 3D scene in the Project panel, or *View in Motion* in the 3D view. The scene shows in the Motion viewer through its own camera, with its lights, sky, depth of field and colors, and the picture is the one the scene renders on its own. Its objects hide the layers placed behind them: text goes behind a character with no matte. One number, *Layer Depth*, moves the layers in front of or behind things; *Just Behind the Subject* finds it for you.
+- In the timeline it is a layer: drag its start and its end, hide it, or right-click it to replace it with another 3D scene. The new one keeps the bar and the layers attached to it.
 - Nothing is copied: edit the 3D scene, add an object or a light, and the comp follows. A layer whose parent is the 3D scene stays in the set when the camera moves.
 - Blending modes and adjustment layers work with it, in the view and in the render.
 

@@ -104,7 +104,7 @@ class AK_MT_decor(bpy.types.Menu):
     def draw(self, context):
         l, L = self.layout, decor.scenes()
         for s in L:
-            b = l.operator("nemo_kit.decor", text=s.name, icon="SCENE_DATA", translate=False)
+            b = l.operator("nemo_kit.decor", text=s.name, icon="CHECKMARK" if s == context.scene.get(MARQUE) else "SCENE_DATA", translate=False)
             b.do, b.scene = "PLACE", s.name
         if not L:
             l.label(text="Aucune scène 3D dans ce projet")
@@ -129,6 +129,8 @@ class AK_PT_decor(_P):
         k, s = decor_marques.du(c), c.get(MARQUE)
         if k is None:
             return
+        if isinstance(s, bpy.types.Scene):
+            l.menu("AK_MT_decor", text=s.name, translate=False, icon="FILE_REFRESH")
         l.prop(k, f'["{PROF}"]', text="Profondeur des calques")
         l.operator("nemo_kit.decor", text="Juste derrière le sujet", icon="USER").do = "DEPTH"
         q = l.row(align=True)
