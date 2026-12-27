@@ -14,11 +14,17 @@ _lit = {}                                               # la lecture en cours ; 
 
 def en_lecture():
     """Une lecture par l'aperçu est-elle en cours ?"""
-    return bool(_lit)
+    return bool(_lit) and not _lit.get("tire")
+
+
+def tete(scene):
+    """Où montrer la tête de lecture : l'image que l'aperçu montre, sinon celle de la compo"""
+    f = _lit.get("f")
+    return scene.frame_current if f is None or _lit["scene"] != scene.session_uid else f
 
 
 def image():
-    """L'image que la lecture montre, ou None"""
+    """L'image que l'aperçu montre, qu'il lise ou qu'on tire la tête de lecture, ou None"""
     return _lit.get("f")
 
 
@@ -207,7 +213,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
 
 def bouton(l, context):
     """Le bouton de lecture de la timeline"""
-    l.operator("nemo_kit.apercu_joue", text="", icon="PAUSE" if _lit or context.screen.is_animation_playing else "PLAY", emboss=False)
+    l.operator("nemo_kit.apercu_joue", text="", icon="PAUSE" if en_lecture() or context.screen.is_animation_playing else "PLAY", emboss=False)
 
 
 dernier = {}                                            # le bilan de la dernière lecture : images montrées, sautées, calculées

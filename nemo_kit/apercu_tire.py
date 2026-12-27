@@ -1,0 +1,110 @@
+"""L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
+import bpy
+from . import apercu_cadre, apercu_garde, apercu_lecture
+from .tempo import holds
+from .tl_tete import nearest
+from .units import T, in_comp, in_timeline
+
+FIN = {"RELEASE": {"LEFTMOUSE", "MIDDLEMOUSE"}, "PRESS": {"ESC", "RIGHTMOUSE", "RET"}}       # lâcher garde l'image choisie, Échap et le clic droit rendent celle d'avant
+BUDGET = .02                                            # secondes pour savoir ce qui est gardé : au-delà, la main n'attend pas
+
+
+def possible(context):
+    """Les images gardées peuvent-elles servir pour ce geste ? Sinon c'est celui de Blender : son écouté en tirant, aimant de Blender, pelure à voir, rien de gardé"""
+    s = context.scene
+    if apercu_lecture._lit or not in_comp(s) or not apercu_garde.actif() or any(w.screen.is_animation_playing for w in context.window_manager.windows):
+        return False
+    if s.use_audio_scrub or s.tool_settings.use_snap_playhead or s.show_subframe or s.ak_2d and (s.ak_onion or context.mode != "OBJECT"):
+        return False
+    return bool(apercu_garde.pretes(s) and apercu_garde.plan(s, BUDGET))
+
+
+class AK_OT_head_apercu(bpy.types.Operator):
+    "Tirer la tête de lecture. Maj : elle s'accroche aux clés, aux bords des calques, aux marqueurs et à la zone de travail"
+    bl_idname, bl_label = "nemo_kit.head_apercu", "Tête de lecture"
+    bl_options = {"INTERNAL", "BLOCKING", "GRAB_CURSOR_X"}
+
+    @classmethod
+    def poll(cls, context):
+        return in_timeline(context) and context.region.type == "WINDOW"
+
+    def invoke(self, context, event):
+        if not possible(context):
+            return {"CANCELLED"}
+        s = context.scene
+        self.depart = self.f = s.frame_current
+        apercu_lecture._lit.update(scene=s.session_uid, tire=True, tex=None, f=None, region=0)
+        context.window_manager.modal_handler_add(self)
+        self.va(context, self.vise(context, event))
+        return {"RUNNING_MODAL"}
+
+    def vise(self, context, event):
+        """L'image sous la souris, avec les mêmes aimants que d'habitude"""
+        s = context.scene
+        if not s.ak_2d and (event.shift or holds(s)):
+            f = nearest(context, event.mouse_region_x, event.shift)
+        else:
+            f = round(context.region.view2d.region_to_view(event.mouse_region_x, 0)[0])
+        return f if context.preferences.edit.use_negative_frames else max(0, f)
+
+    def va(self, context, f):
+        """Montre l'image f : gardée, elle s'affiche aussitôt ; sinon la compo y va"""
+        s, L, self.f = context.scene, apercu_lecture._lit, f
+        p = apercu_garde.plan(s, BUDGET)
+        k = p and p[1].get(f)
+        if k in apercu_garde.RESERVE:
+            apercu_garde._vie["lit"] = True
+            apercu_cadre.DESSOUS.coupe(p[0][3])
+            L.update(f=f, tex=apercu_garde.RESERVE.prend(k), region=p[0][2].as_pointer())
+        else:
+            self.rend()
+            if s.frame_current != f:
+                s.frame_set(f)
+        T().redraw()
+
+    def rend(self):
+        """La vue redevient celle de Blender"""
+        apercu_lecture._lit.update(f=None, tex=None, region=0)
+        apercu_cadre.DESSOUS.rend()
+        apercu_garde._vie["lit"] = False
+
+    def modal(self, context, event):
+        L = apercu_lecture._lit
+        if L.get("scene") != context.scene.session_uid or not L.get("tire"):       # un autre projet, une autre compo : il n'y a plus rien à rejoindre
+            self.cancel(context)
+            return {"CANCELLED"}
+        try:
+            if event.type in FIN.get(event.value, ()):
+                return self.finit(context, event.value == "RELEASE")
+            if event.type in {"MOUSEMOVE", "LEFT_SHIFT", "RIGHT_SHIFT"}:
+                f = self.vise(context, event)
+                if f != self.f:
+                    self.va(context, f)
+        except Exception:
+            self.cancel(context)
+            raise
+        return {"RUNNING_MODAL"}
+
+    def finit(self, context, ici):
+        s = context.scene
+        if ici:
+            bpy.ops.anim.change_frame("EXEC_DEFAULT", True, frame=self.f)      # par Blender : un seul Annuler pour le geste
+        elif s.frame_current != self.depart:
+            s.frame_set(self.depart)
+        self.cancel(context)
+        return {"FINISHED" if ici else "CANCELLED"}
+
+    def cancel(self, context):
+        if apercu_lecture._lit.get("tire"):
+            self.rend()
+            apercu_lecture._lit.clear()
+        apercu_garde.geste()
+        T().redraw()
+
+
+def register():
+    bpy.utils.register_class(AK_OT_head_apercu)
+
+
+def unregister():
+    bpy.utils.unregister_class(AK_OT_head_apercu)

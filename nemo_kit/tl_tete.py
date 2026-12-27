@@ -20,7 +20,11 @@ class AK_OT_head(bpy.types.Operator):
     bl_idname, bl_label = "nemo_kit.head", "Tête de lecture"
 
     def invoke(self, context, event):
-        if not in_timeline(context) or context.scene.ak_2d or context.region.type != "WINDOW":
+        if not in_timeline(context) or context.region.type != "WINDOW":
+            return {"PASS_THROUGH"}
+        if "RUNNING_MODAL" in bpy.ops.nemo_kit.head_apercu("INVOKE_DEFAULT"):       # l'aperçu a des images gardées : il les montre
+            return {"FINISHED"}
+        if context.scene.ak_2d:
             return {"PASS_THROUGH"}
         bpy.ops.anim.change_frame("INVOKE_DEFAULT")
         context.window_manager.modal_handler_add(self)      # inscrit après le geste de Blender : lit chaque événement avant lui
