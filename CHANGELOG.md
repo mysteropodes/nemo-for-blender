@@ -1,18 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.5] - in progress
 
 **New**
 - **Import from Figma, by link**: copy the link of a frame in Figma, paste it in the comp (or File › *Import from Figma*), and its shapes, texts, images, masks, shadows and folders arrive as layers you can animate. A link to a whole file lists its frames: tick the ones you want, each becomes a comp. Transparent colors look as they do in Figma. The first time, Nemo Kit asks for a Figma access key: it stays on your computer, never in a project. A `figma.json` you already downloaded works too, with no key and no Internet.
   Several shadows on one layer become one. Left out, and said so: inner shadows, background blur, image adjustments, tables and connectors.
-
-**Fixed**
-- A masked layer with a drop shadow could be drawn behind its own shadow.
-- Thin slivers of a shape under a mask could be missing in the render.
-
-## [0.8.5] - in progress
-
-**New**
 - **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
 - **18 effects**, each with its animated thumbnail:
   - Color: *Channel Blender* (each channel mixed from all three) and *Color Cycle* (five colors that follow the light of the picture and turn).
@@ -51,6 +43,8 @@
 - Kept frames play back more smoothly on comps with effects: the view no longer computes the effects underneath.
 
 **Fixed**
+- A masked layer with a drop shadow could be drawn behind its own shadow.
+- Thin slivers of a shape under a mask could be missing in the render.
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
 - The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
