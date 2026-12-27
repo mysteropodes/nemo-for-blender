@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+**New**
+- **Undo Pre-compose**: right-click a comp placed in another one, and its layers come back into the open comp, in the same place, at the same time and with the same picture. Also in the search, and with Cmd+Shift+G. The original comp stays in the project.
+  - If the nested comp moves, turns in 3D or has a parent, a null takes over and the layers follow it.
+  - If it has effects, an opacity, a matte, a blend mode or another speed, its layers stay in a folder that keeps them, and the kit says why. Ungroup that folder to take them out without it.
+  - Layers are no longer cut by the frame of the nested comp.
+
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 
 **New**

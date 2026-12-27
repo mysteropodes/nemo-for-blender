@@ -327,6 +327,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `modeles.py`, `modeles_ui.py` | “My templates”: comps kept outside the project, placed in any other one. |
 | `precomp_choix.py` | “Pre-compose into a separate comp”: the window and its choices, the size and the time of the new comp. `convert` in `comp_layer.py` still does the conversion. |
 | `precomp_attributs.py` | “Leave attributes here”: moves everything set or animated on a layer to the control of the nested comp, and points children, mattes, links and expressions at it. The key `ak_cp_boite` on that control holds the frame of the drawing, read by the effects that stay outside. |
+| `unprecomp.py`, `unprecomp_ui.py` | “Undo Pre-compose”: the layers of a nested comp come back into the comp that holds it. A fixed place and a time offset are written into the layers, a movement goes to a null, and what separate layers cannot carry (`holds`) keeps an ordinary folder around them. |
 | `vue_timeline.py` | The Nemo Kit timeline under a 3D view: a button in the view header opens it at the bottom of that view, the next click closes it and gives the room back. |
 | `rive_options.py` | How a Rive layer plays: size, fit and alignment, background, loop, ViewModel instance, mouse. What is not set means “as in the file”, and an older layer keeps its images. |
 | `rive_vignettes.py` | The artboards of a `.riv` as thumbnails, on import and from the panel. |

@@ -1,6 +1,6 @@
 # Every file
 
-The 661 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 663 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -409,6 +409,7 @@ The comp, its layers, the effects, the render.
 | `tween_coupe.py` | Couper un intervalle : un intermédiaire devient un dessin clé, et chaque moitié garde ses réglages et son bout de trajectoire |
 | `tween_lu.py` | Les intervalles d'un dessin : ce qui en est rangé sur le calque, et comment le relire |
 | `units.py` | Valeurs affichées comme dans After : position en pixels depuis le coin haut gauche, échelle en %, rotation en tours + degrés |
+| `unprecomp.py` | Défaire la précomposition : les calques d'une compo posée reviennent dans la compo qui la contient, à sa place dans la pile et au même moment |
 | `valeurs.py` | Valeurs affichées comme dans After : position en pixels depuis le coin haut gauche, échelle en %, rotation en degrés |
 | `vecto.py` | D'une image à des tracés : quelques couleurs, des zones nettes, puis le contour de chacune, suivi par l'outil de Blender (Grease Pencil) |
 | `video_branche.py` | Brancher la vidéo d'un calque et ses copies sur le temps |
@@ -670,6 +671,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `tremble_ui.py` | Le volet « Trait qui tremble » d'un calque de dessin : le poser, le régler, l'enlever |
 | `tween_ui.py` | Les intervalles : leurs réglages dans un volet |
 | `ui.py` | Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N) |
+| `unprecomp_ui.py` | La commande « Défaire la précomposition » ; ce qu'elle fait est dans unprecomp.py |
 | `updates.py` | Mises à jour : une fois par jour, demande au dépôt s'il existe une version plus récente, et l'installe d'un clic, ou toute seule si on l'a choisi |
 | `valeurs_choisies.py` | Une valeur changée sur un calque choisi change sur tous les calques choisis : tirée, chacun garde son écart ; tapée, tous prennent la même |
 | `vecto_ops.py` | « Vectoriser une image » : l'image du calque choisi, ou un fichier, devient des calques de forme à retoucher à la plume |

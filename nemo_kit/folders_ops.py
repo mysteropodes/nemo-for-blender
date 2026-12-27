@@ -142,7 +142,12 @@ class AK_OT_folder(bpy.types.Operator):
         elif self.do == "GEO":
             geometry(scene, c)
         elif self.do == "UNGROUP":
-            ungroup(scene, c)
+            from . import comp_lu, unprecomp
+            if comp_lu.shown(c):                        # une compo posée se défait sans changer l'image
+                if not unprecomp.run(context, [dossier.ctl(c)], self.report):
+                    return {"CANCELLED"}
+            else:
+                ungroup(scene, c)
         else:
             for c in picked(context) or [c]:
                 precomp.wipe(scene, c)
