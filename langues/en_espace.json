@@ -48,5 +48,11 @@
 "Volume guide : {0}": "Guide volume: {0}",
 "3D guide, repère, perspective, primitive": "3D guide, reference, perspective, primitive",
 "Ce que font tous les gestes d'ici : suivre la main, écrire le trait au fur et à mesure, annuler, finir. La boîte de Blender est dans les classes qui en héritent": "What every gesture here does: follow the hand, write the stroke as it goes, cancel, finish",
-"Tourner autour du dessin, l'horizon toujours droit": "Orbit the drawing, horizon always level"
+"Tourner autour du dessin, l'horizon toujours droit": "Orbit the drawing, horizon always level",
+"Bouger le plan de dessin": "Move the drawing plane",
+"Glisser : le plan de dessin suit. Maj : de 15 en 15 degrés": "Drag: the drawing plane follows. Shift: 15-degree steps",
+"Glisser : le plan suit    Maj : pas de 15°    Échap : annuler": "Drag: the plane follows    Shift: 15° steps    Esc: cancel",
+"Basculer": "Tip",
+"Pivoter": "Pivot",
+"Pousser": "Push"
 }
