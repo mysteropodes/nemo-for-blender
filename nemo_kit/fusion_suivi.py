@@ -12,7 +12,7 @@ from .reperes import in_comp
 
 @bpy.app.handlers.persistent
 def _loaded(*_a):
-    _unpack()
+    unpack()
     clean()                                             # projet enregistré pendant un rendu
     for s in bpy.data.scenes:
         if ASIDE in s:
@@ -37,7 +37,7 @@ def _saving(*_a):
 
 @bpy.app.handlers.persistent
 def _saved(*_a):
-    _unpack()
+    unpack()
     if _view:
         _view["stale"] = True
         _later(_prepare)
@@ -59,8 +59,8 @@ def _pack():
     sans_kit.lay(done)
 
 
-def _unpack():
-    """Remet les compos comme avant l'enregistrement"""
+def unpack():
+    """Remet les compos comme avant l'enregistrement : après lui, à l'ouverture, et quand une compo est reprise d'un autre projet"""
     from . import sans_kit
     sans_kit.lift()
     packed = [s for s in bpy.data.scenes if PACKED in s]
@@ -69,6 +69,8 @@ def _unpack():
         s.compositing_node_group, s.render.use_compositing = q.get("arbre"), bool(q["actif"])
         for l in s.view_layers:
             l.use = l.use or l.name in q.get("vues", "").split("\n")
+        if not any(l.use for l in s.view_layers):       # reprise puis enregistrée avec une version qui ne la remettait pas : elle ne rendait plus rien
+            s.view_layers[0].use = True
         del s[PACKED]
         if not LIVE and s.get(fx_calques.CUT):
             fx_comp.build(s)

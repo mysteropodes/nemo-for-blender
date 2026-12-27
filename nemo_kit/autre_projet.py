@@ -6,6 +6,7 @@ from .comp import drop_scene
 from .comp_cadre import ensure_frame
 from .comp_copie import loose
 from .empile import sync_stack
+from .fusion_suivi import unpack
 from .reperes import T, backstage, in_comp
 
 KINDS = ("objects", "collections", "meshes", "curves", "grease_pencils", "armatures", "cameras", "lights", "speakers", "lattices", "materials", "worlds", "node_groups",
@@ -148,6 +149,7 @@ def layers(context, path, name, chosen=(), title=""):
             comp_layer.settle(scene)
     finally:
         loan.close(keep)
+        unpack()
     restored(scene, names)
     sound.settle(scene)
     t.refresh_visibility(scene)
@@ -177,6 +179,7 @@ def whole(context, path, name, show=True):
     s = loan.scene
     loan.rename([o for o in loan.new("objects")])
     loan.close({s, *comp_lu.parts(s), *(q for q in loan.new("scenes") if backstage(q))})
+    unpack()
     if context.window and show:
         context.window.scene = s
     T().refresh_visibility(s)

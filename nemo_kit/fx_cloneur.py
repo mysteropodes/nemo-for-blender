@@ -11,7 +11,7 @@ from .fx_plus import TAU, N, dist, u, xy
 TONE, SEEN = "ak_cl_ton", "ak_cl_vue"                   # couleur et opacité de chaque copie, lues par la matière
 SOCKETS = {k: f"Dessin {n}" for n, k in enumerate(LAYERS[1:], 2)} | {LAYERS[0]: "Tracé"}
 GOLD = math.pi * (3 - math.sqrt(5))
-SHELF = .0045                                           # profondeur que prennent toutes les copies ensemble : moins que le demi-écart entre deux calques, sinon elles passent devant celui du dessus
+SHELF = .004                                            # profondeur que prennent toutes les copies ensemble : moins que la demi-tranche d'un calque (fusion_ordre.E), sinon elles passent devant celui du dessus
 
 
 def pct(net, I, name):
