@@ -7,7 +7,8 @@
   Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it. Only give an invitation *to edit* to someone you trust. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel. It has been tried on one computer and on test machines, not yet between two homes over the Internet.
 
 **Changed**
-- **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
+- **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
+  Known limit: while you drag over the kept frames, a viewer that shows another comp, or this one in a 3D view or with its transparency, catches up when you let go.
 - The time shown above the timeline and under the comp now runs while the preview plays.
 
 **Security**

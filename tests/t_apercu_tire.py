@@ -30,7 +30,21 @@ def son(q): return lambda: setattr(S(), "use_audio_scrub", q)
 def blender(): ok("avec le son en tirant, c'est le geste de Blender", not AL._lit and S().frame_current == 12, (dict(AL._lit), S().frame_current))
 def vide_(): bpy.ops.nemo_kit.apercu_vide(); zero()
 def sans(): ok("rien de gardé : le geste de Blender", not AL._lit and S().frame_current == 15, (dict(AL._lit), S().frame_current))
+# ---------- un viewer en plus sur la même compo
+from bl_ext.user_default.nemo_kit import voir, voir_barre as VB, voir_vue as VV
+def ouvre(): bpy.ops.nemo_kit.voir("INVOKE_DEFAULT", do="NEW")
+def pret(): return voir.etat and all(v.tex is not None and v.fin and not v.vieux for v in voir.etat.values()) and voir.etat["V1"].fait[1] == S().frame_current
+def carre():
+    """Où est le carré orange dans le viewer, en part de sa largeur"""
+    r = next(r for k, _w, _a, r in voir.zones() if k == "V1"); photo("viewer"); a = lu("viewer"); k = a.shape[1] / W().width; z = a[int(r.y * k):int((r.y + r.height) * k), int(r.x * k):int((r.x + r.width) * k)]
+    m = (z[..., 0] > .8) & (z[..., 2] < .5) & (z[..., 1] > .4) & (z[..., 1] < .75); return round(float(np.nonzero(m)[1].mean() / z.shape[1]), 3) if m.sum() > 20 else None
+def note_(q): return lambda: (dessine(2), C.__setitem__(q, carre()))
+def suit(): v = voir.etat["V1"]; ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"]))
+def damier(q): return lambda: setattr(voir.etat["V1"], "damier", q)
+def sien(): ok("avec sa transparence, il garde son image", VB.gardee(voir.etat["V1"], S()) is None)
+def rattrape(): ok("relâchée, il finit à la même place", None not in (C["v30"], C["fin"]) and abs(C["fin"] - C["v30"]) < .01 and voir.etat["V1"].fait[1] == 30, (C["v30"], C["fin"], voir.etat["V1"].fait[1]))
+V_ = [lambda: S().frame_set(5), rien, ouvre, *[rien] * 5, quand(pret, 1, 200), remplis, rien, note_("v5"), lambda: C.__setitem__("n", VV._vie["compte"]), va(6), prend(6), rien, va(30), rien, rien, note_("v30"), suit, damier(True), sien, damier(False), lache(30), rien, rien, quand(pret, 1, 200), note_("fin"), rattrape]
 lance([monte, *[rien] * 5, remplis, rien, rien, zero, va(5), prend(5), rien, montre(5), va(12), rien, montre(12), va(30), rien, montre(30), heure, pas_lecture, fige("tiree"), lache(30), rien, rien, rien, fini(30, "lâchée, la compo est à l'image choisie"), fige("vraie"), pareil,
        annule, rien, rien, fini(0, "un seul Annuler pour le geste"), remplis, rien, zero, va(8), prend(8), rien, va(25), rien, montre(25), echap(25), rien, rien, fini(0, "Échap rend l'image d'avant"), lache(25), rien,
        trou, va(18), prend(18), rien, montre(18), va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, " après un trou"), echap(22), rien, rien, fini(0, "Échap après un calcul rend aussi l'image d'avant"), lache(22), rien, vitesse,
-       son(True), va(12), prend(12), rien, blender, lache(12), rien, rien, fini(12, "relâchée"), son(False), vide_, va(15), prend(15), rien, sans, lache(15), rien, rien, fini(15, "relâchée, sans aperçu")], .1)
+       son(True), va(12), prend(12), rien, blender, lache(12), rien, rien, fini(12, "relâchée"), son(False), vide_, va(15), prend(15), rien, sans, lache(15), rien, rien, fini(15, "relâchée, sans aperçu"), *V_], .1)
