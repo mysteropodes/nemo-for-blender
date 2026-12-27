@@ -11,6 +11,9 @@ o = lambda: W().view_layer.objects.active
 r3 = lambda: A("VIEW_3D").spaces.active.region_3d
 dr = lambda: bucket.shown(o().data.layers.active, S().frame_current)
 n = lambda: len(dr().strokes) if dr() else 0
+def survole_puis(a):
+    """La main arrive sur une poignée et s'y arrête : Blender l'allume avant qu'on appuie. Sur une machine lente, un appui du même instant tombe à côté et dessine"""
+    return [lambda: ev(a[0] - 3, a[1]), lambda: ev(*a), rien, rien, lambda: ev(a[0] + 1, a[1]), rien]
 def P(i=-1): d = dr(); return np.array([tuple(p.position) for p in d.strokes[len(d.strokes) + i if i < 0 else i].points])
 def ici(v): q = location_3d_to_region_2d(vr(), r3(), Vector(v)); return vr().x + q.x, vr().y + q.y
 vrai_dessin = eu._draw; SUIT = []
@@ -65,7 +68,7 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      tourne(-20, 55), plan("SIDE"), *PAUSE, shot("2_cote"), trait(cercle), *PAUSE, dit("de côté : debout, de profil", lambda: n() == 2 and np.ptp(P()[:, 0]) < .02 and np.ptp(P()[:, 2]) > .5, lambda: (n(), np.ptp(P(), 0))), shot("3_cote"),
      annule, *PAUSE, dit("annuler retire ce trait seulement", lambda: n() == 1, n),
      plan("FACE"), note("loc", lambda: Vector(E().loc)), *PAUSE,
-     geste(lambda: (lambda a, b: tire(*a, b[0] - a[0], b[1] - a[1]))(*(lambda k: (lambda c: (ici((*c, k * 1.2)), ici((*c, k * 2.6))))(coin()))(es.size_at(type("C", (), {"region": vr(), "region_data": r3()}), Vector()) * 75 * T.ui_scale()))), *PAUSE,
+     geste(lambda: (lambda a, b: survole_puis(a) + tire(*a, b[0] - a[0], b[1] - a[1])[1:])(*(lambda k: (lambda c: (ici((*c, k * 1.2)), ici((*c, k * 2.6))))(coin()))(es.size_at(type("C", (), {"region": vr(), "region_data": r3()}), Vector()) * 75 * T.ui_scale()))), *PAUSE,
      dit("la flèche pousse le plan", lambda: E().loc[2] > .2 and abs(E().loc[0]) < 1e-3, lambda: tuple(E().loc)), shot("4_pousse"),
      lambda: bpy.ops.ed.undo_push(message="essai"), fais(do="E_HOME"), dit("le plan revient au centre", lambda: tuple(E().loc) == (0, 0, 0)), fais(do="E_BALL"), plan("SHAPES"), lambda: bpy.ops.ed.undo_push(message="essai"), *PAUSE,
      trait(lambda: [mil(x, 15 * math.sin(x / 20)) for x in range(-36, 37, 6)]), *PAUSE, dit("sur la sphère : le trait l'épouse", lambda: n() == 2 and np.abs(np.linalg.norm(P(), axis=1) - 1.8).max() < .06, lambda: (n(), np.linalg.norm(P(), axis=1).round(2)[:3])), shot("5_sphere"),
