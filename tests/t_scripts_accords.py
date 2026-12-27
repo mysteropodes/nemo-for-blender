@@ -1,7 +1,8 @@
 """Les scripts : la question posée avant d'écrire, de lancer ou d'enregistrer ; refuser, une fois, toujours ; un rendu vers un fichier"""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
-from bl_ext.user_default.nemo_kit import scripts, renders
+from bl_ext.user_default.nemo_kit import scripts, renders, script_accord, script_ui, rangement, panes
+script_accord.DELAY = 0                                # ici les réponses viennent du programme, pas d'une main
 compo(320, 180); D = os.environ["AK_OUT"] + "/accords"; os.makedirs(D, exist_ok=True)
 F = lambda n: f"{D}/{n}".replace("\\", "/")
 for n in os.listdir(D): os.remove(F(n))
@@ -41,3 +42,35 @@ ok("un rendu vers un fichier se demande", r.wait and not fait and "r.mov" in tex
 ok("accordé, le rendu part", [f for _s, f in fait] == [F("r.mov")] and r.log[-1:] == ["fini"], (fait, r.err, r.log))
 r = scripts.launch("Menu", code="app.executeCommand(app.findMenuCommandId('Select All'));$.writeln('tout');app.executeCommand(app.findMenuCommandId('H.264'));$.writeln('fini')")
 ok("une commande de menu ordinaire passe, un export se demande", r.wait and len(boutons(r)) == 3, (r.err, r.log)); clic(r, 0); ok("refusé, l'export ne part pas", r.log[-1:] == ["tout"] and r.err, (r.err, r.log))
+P = "function w(p){var f=new File(p);f.open('w');f.write('x');f.close()};"
+def fait_dire(code, nom="B"): return scripts.launch(nom, code=code)
+r = fait_dire(P + f"w('{F('u1.txt')}');w('{F('u2.txt')}');$.writeln('fini')"); clic(r, 1)
+ok("« cette fois » ne vaut que pour ce fichier", r.wait and os.path.exists(F("u1.txt")) and not os.path.exists(F("u2.txt")) and "u2.txt" in textes(r)[-1], textes(r)); clic(r, 1); ok("puis l'autre", os.path.exists(F("u2.txt")) and not r.wait)
+r = fait_dire("system.callSystem('echo un');system.callSystem('echo un');$.writeln('fini')"); clic(r, 1); ok("une commande se demande à chaque fois", bool(r.wait), r.log); clic(r, 1); ok("deux accords, deux commandes", r.log[-1:] == ["fini"])
+r = fait_dire("var n=0;for(var i=0;i<50;i++)try{system.callSystem('x'+i)}catch(e){n++};$.writeln(n)"); n = 0
+while r.wait and n < 20: clic(r, 0); n += 1
+ok("refusé trois fois, il ne redemande plus", n == 3 and r.log[-1:] == ["50"], (n, r.log))
+open(F("src.txt"), "w").write("s"); r = fait_dire(f"new File('{F('src.txt')}').copy('{F('cible.txt')}')"); ok("copier montre d'où et vers où", "src.txt" in textes(r)[-1] and "cible.txt" in textes(r)[-1], textes(r)); clic(r, 1); ok("et copie", os.path.exists(F("cible.txt")))
+r = fait_dire(f"new File('{F('src.txt')}').rename('../ailleurs.txt')"); ok("renommer aussi", textes(r)[-1].endswith("/ailleurs.txt") and "/../" not in textes(r)[-1], textes(r)); r.close()
+K = rangement.dossier().replace("\\", "/"); L = [K + "/essai.txt", bpy.utils.user_resource("SCRIPTS").replace("\\", "/") + "/startup/essai.py", os.path.dirname(scripts.__file__).replace("\\", "/") + "/essai.py"]
+for q in L:
+    r = fait_dire(P + f"w('{q}')"); ok("les dossiers de Blender et du kit restent fermés aux scripts", not r.wait and "réservé" in r.err and not os.path.exists(q), (q, r.err)); r.close()
+r = fait_dire(f"new File('{F('src.txt')}').copy('{K}/essai.txt')"); ok("par une copie non plus", not r.wait and not os.path.exists(K + "/essai.txt"), r.err); r.close()
+l, m = F("lu.jsx"), F("lit.jsx"); open(l, "w").write("var q=1;"); open(m, "w").write(f"$.evalFile('{l}');" + ECRIT % F("m.txt")); r = scripts.launch(m); clic(r, 2); r = scripts.launch(m); a = bool(r.wait); open(l, "w").write("var q=2;"); r = scripts.launch(m)
+ok("un fichier qu'il lance compte dans ce qui est retenu", not a and bool(r.wait), (a, r.err)); r.close()
+from bl_ext.user_default.nemo_kit.cherche import CMDS
+for k in ("still", "svg", "rive", "docs", "reload"):
+    i = next(i for i, c in enumerate(CMDS) if c[2] == "nemo_kit." + k); r = fait_dire(f"app.executeCommand({900000 + i})"); ok("une commande qui sort de la compo se demande : " + k, bool(r.wait), r.err); r.close()
+fait.clear(); r = fait_dire("app.project.renderQueue.items.add(app.project.activeItem);app.project.renderQueue.render()"); ok("un rendu sans fichier choisi se demande aussi", r.wait and not fait, r.err); r.close()
+r = fait_dire("system.callSystem('echo a\\u202eb\\u200bc\\u0007')"); ok("les signes qui ne se voient pas sont écrits en clair", all(x in textes(r)[-1] for x in ("\\u202e", "\\u200b", "\\u0007")), ascii(textes(r))); r.close()
+r = fait_dire("try{__host(JSON.stringify(['add',app.project.activeItem.id,'MEDIA',{path:'http://127.0.0.1:9/s.wav'}]))}catch(e){$.writeln(''+e)}"); ok("un média est un fichier du disque", "introuvable" in "".join(r.log), (r.log, r.err)); r.close()
+r = fait_dire("try{__host(JSON.stringify(['idle']))}catch(e){};$.writeln('fini')"); ok("une demande inconnue n'arrête pas Blender", r.log[-1:] == ["fini"] and not r.busy, (r.log, r.err)); r.close()
+script_accord.DELAY = 60; r = lance("tot.txt"); clic(r, 1); ok("un clic parti avant la question ne la valide pas", r.wait and not os.path.exists(F("tot.txt"))); script_accord.DELAY = 0; clic(r, 1); ok("le suivant, si", os.path.exists(F("tot.txt")))
+if os.name != "nt":
+    os.symlink(F("vrai.txt"), F("lien.txt")); r = fait_dire(P + f"w('{F('lien.txt')}')"); ok("un raccourci montre le vrai fichier", textes(r)[-1].endswith("/vrai.txt"), textes(r)); r.close()
+la, montre, T0 = script_ui._la, panes.show, []; script_ui._la, panes.show = lambda: False, lambda *a: T0.append(a[1]); old = bpy.app.timers.register; F0 = []
+bpy.app.timers.register = lambda f, **k: F0.append(f)
+r = lance("hors.txt"); suit = next((f for f in F0 if f.__name__ == "suit"), None)
+ok("hors de l'onglet Motion, le script le dit et attend", r.wait and not T0 and {f.__name__ for f in F0} == {"dit", "suit"} and suit() == .3, F0)
+script_ui._la = lambda: True; ok("revenu dans l'onglet, le volet passe devant", suit() is None and T0 == ["Scripts"], T0); clic(r, 1); ok("et la réponse compte", os.path.exists(F("hors.txt")))
+script_ui._la, panes.show, bpy.app.timers.register = la, montre, old; scripts.keep("scripts_accords.json", {})

@@ -1,3 +1,10 @@
 {
- "Ce fichier existait déjà : enregistré sous « {0}{1} »": "该文件已存在：已另存为“{0}{1}”"
+ "Ce fichier existait déjà : enregistré sous « {0}{1} »": "该文件已存在：已另存为“{0}{1}”",
+ "un film à côté du projet, au nom de la compo": "合成同名影片，位于项目旁边",
+ "mettre un fichier à la corbeille": "将文件移到回收站",
+ "lire un fichier sur un autre ordinateur": "读取另一台计算机上的文件",
+ "lancer une commande du menu": "运行菜单命令",
+ "ce dossier est réservé à Blender et à Nemo Kit : un script n'y écrit pas": "此文件夹保留给 Blender 和 Nemo Kit：脚本不能在其中写入",
+ "« {0} » attend une réponse": "“{0}”正在等待回答",
+ "Ouvrir l'onglet Motion : le volet Scripts s'y met devant": "请打开 Motion 选项卡：脚本面板会显示在最前"
 }

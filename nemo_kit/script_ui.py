@@ -4,7 +4,7 @@ import os
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import fichiers, panes, scripts
+from . import fichiers, panes, reperes, scripts
 from .lignes_texte import lignes
 
 _nodes = {}                                            # « script_élément » → ce que le script affiche
@@ -87,6 +87,35 @@ class AK_JsField(bpy.types.PropertyGroup):
     e: EnumProperty(items=_enum, get=_get_e, set=_set_e, description="Menu du script")
 
 
+def _la():
+    """L'onglet Motion est-il sous les yeux ? Lui seul a le volet des scripts"""
+    return bpy.app.background or any(reperes.at_space(w.workspace) for w in bpy.context.window_manager.windows)
+
+
+def _montre(i):
+    """Met le volet Scripts devant. Hors de l'onglet Motion, le dit : sinon le script attendrait une réponse sans que rien ne se voie"""
+    if _la():
+        panes.show(bpy.context, "Scripts", "R")
+        return
+    n = find(i).name
+
+    def dit():
+        w = bpy.context.window or bpy.context.window_manager.windows[0]
+        with bpy.context.temp_override(window=w):
+            bpy.context.window_manager.popup_menu(lambda m, _c: (m.layout.label(text=f"« {n} » attend une réponse", translate=False), m.layout.label(text="Ouvrir l'onglet Motion : le volet Scripts s'y met devant")), title="Script", icon="INFO")
+
+    def suit():
+        if find(i) is None:
+            return None
+        if not _la():
+            return .3
+        panes.show(bpy.context, "Scripts", "R")
+        redraw()
+        return None
+    bpy.app.timers.register(dit, first_interval=.05)
+    bpy.app.timers.register(suit, first_interval=.3)
+
+
 def refresh(run):
     """Range l'écran du script pour le dessin ; ouvre l'onglet, ou le sélecteur de fichiers s'il le demande"""
     wm = bpy.context.window_manager
@@ -109,7 +138,7 @@ def refresh(run):
         wm.ak_js.add().name = k
     if run in scripts.open_ and not run.seen:
         run.seen = True
-        panes.show(bpy.context, "Scripts", "R")
+        _montre(run.id)
     if run.pick and not bpy.app.background:
         i = run.id
 

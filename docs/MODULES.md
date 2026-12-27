@@ -1,6 +1,6 @@
 # Every file
 
-The 664 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 665 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -358,6 +358,7 @@ The comp, its layers, the effects, the render.
 | `script_accord.py` | L'accord demandé avant qu'un script n'écrive un fichier, ne lance une commande ou n'enregistre : la question est posée, dessinée et reçue par le kit |
 | `script_calques.py` | Les calques, tels qu'un script d'After les lit, les règle et les crée |
 | `script_cles.py` | Les valeurs, les clés et les vitesses, telles qu'un script d'After les lit et les écrit |
+| `script_fichiers.py` | Les fichiers qu'un script d'After lit, écrit, copie, déplace ou jette |
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
