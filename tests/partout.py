@@ -22,6 +22,7 @@ P = argparse.ArgumentParser()
 for a, d in (("blender", None), ("zip", None), ("out", None), ("ech", ""), ("genre", "tout"), ("seul", ""), ("jobs", "2"), ("lent", "1"), ("temps", "240"), ("tranche", "1/1"), ("fois", "1"), ("langue", "fr"), ("carte", "" if sys.platform == "darwin" else "opengl")):
     P.add_argument("--" + a, default=d, required=d is None)
 A = P.parse_args()
+SEUL = {n.strip().removeprefix("t_") for n in A.seul.split(",") if n.strip()}
 OUT, BL = os.path.abspath(A.out), A.blender
 ISO, KEASE = os.path.join(OUT, "iso"), os.path.join(OUT, "kease")
 for d in (ISO, KEASE, os.path.join(OUT, "journaux"), os.path.join(OUT, "out")):
@@ -194,7 +195,7 @@ def main():
             print(len(t), *t[:110], sep="\n   ", flush=True)
         if pile(s):
             print("   " + pile(s).replace("\n", "\n   "), flush=True)
-    L, absents, part = [], set(), []
+    L, absents, part, vus = [], set(), [], set()
     with open(os.path.join(ICI, "liste.txt"), encoding="utf-8") as f:
         for l in f:
             q = (l.split() + [""])[:3] if len(l.split()) < 3 else l.split()
@@ -202,11 +203,12 @@ def main():
             court = nom.removeprefix("t_")
             if not os.path.isfile(os.path.join(ICI, "t_" + court + ".py")):
                 absents.add(court); continue
+            vus.add(court)
             if A.genre == "lot" and q[0] in "fakg" or A.genre == "ecran" and q[0] not in "fakg":
                 continue
             if not A.seul and "diag" in nom:
                 continue
-            if A.seul and court not in A.seul.split(","):
+            if A.seul and court not in SEUL:
                 continue
             if court in SANS:
                 part.append((court, SANS[court])); continue
@@ -238,8 +240,8 @@ def main():
         print(f"à part : {n}, {q}")
     if absents:
         print("dans la liste mais pas dans ce dossier : " + ", ".join(sorted(absents)))
-    perdus = sorted(set(A.seul.split(",")) & {re.sub("^t_", "", n) for n in absents}) if A.seul else []
-    if perdus:                                          # demandé et absent : un lot vide ne doit jamais sortir en vert
+    perdus = sorted(SEUL - vus - {"diag"})
+    if perdus:                                          # demandé et absent, ou mal écrit : un lot vide ne doit jamais sortir en vert
         print("RATE  demandés mais introuvables : " + ", ".join(perdus))
     sys.exit(bool(rate or perdus))
 
