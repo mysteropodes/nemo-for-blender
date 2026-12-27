@@ -42,6 +42,7 @@
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
+- A project keeps the size, opacity and color of its drawing brushes. After a restart of Blender they were back to a small pale green brush.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
 - A Rive layer no longer turns pink for a moment after you change one of its controls. The same happened to an image sequence when you reloaded or relinked it.
 - Tracking the camera of a video keeps the size of the comp. When the video was smaller than the comp and scaled up to fill it, the comp took the size of the video file and the picture looked too large.

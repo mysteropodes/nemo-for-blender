@@ -7,7 +7,7 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import fond_contour, masques, paint, pen, reperes
+from . import fond_contour, masques, paint, pen, pinceau_garde, reperes
 from .aplats import flat_material
 from .cadres import box
 from .comp import comp_camera, place_camera
@@ -170,6 +170,7 @@ def set_brush(kind, name):
         bpy.ops.brush.asset_activate(asset_library_type="ESSENTIALS", relative_asset_identifier=f"brushes/essentials_brushes-{kind}.blend/Brush/{name}")
     except RuntimeError:
         pass
+    pinceau_garde.rend()
 
 
 def own_image(o):

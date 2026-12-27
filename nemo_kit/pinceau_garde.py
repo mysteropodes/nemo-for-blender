@@ -1,0 +1,61 @@
+"""Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin.
+Un pinceau vient de la bibliothèque de Blender, pas du projet : au démarrage suivant, il en ressort avec ses réglages d'usine. On les note donc sur la compo à l'enregistrement, et on les rend à l'ouverture."""
+import bpy
+
+KEEP = "ak_pinceaux"                                    # sur la compo : {pinceau : [taille à l'écran, taille dans la compo, force, rouge, vert, bleu]}
+_attente = {}                                           # ceux du projet ouvert qui n'ont pas encore repris leurs réglages
+
+
+def liens():
+    """Les pinceaux de dessin venus d'une bibliothèque. Un pinceau rangé dans le projet s'enregistre avec lui"""
+    return [b for b in bpy.data.brushes if b.library and b.use_paint_grease_pencil]
+
+
+def rend(*_):
+    """Rend leurs réglages aux pinceaux arrivés depuis l'ouverture du projet : Blender ne les sort de sa bibliothèque qu'au moment de s'en servir"""
+    for b in liens() if _attente else ():
+        k = _attente.pop(b.name, None)
+        if k:
+            size, wide, force, *color = k
+            b.size, b.unprojected_size, b.strength, b.color = round(size), wide, force, color
+
+
+@bpy.app.handlers.persistent
+def _watch(*_):
+    rend()
+
+
+@bpy.app.handlers.persistent
+def _saving(*_):
+    rend()
+    L, s = liens(), bpy.context.scene
+    if L:
+        k = {b.name: [float(v) for v in (b.size, b.unprojected_size, b.strength, *b.color[:3])] for b in L}
+        s[KEEP] = {**_attente, **k}                     # un pinceau dont on ne s'est pas servi cette fois garde ce qu'il avait
+
+
+@bpy.app.handlers.persistent
+def _loaded(*_):
+    s = bpy.context.scene
+    _attente.clear()
+    if s and KEEP in s:
+        _attente.update({n: list(v) for n, v in s[KEEP].to_dict().items()})
+    rend()
+    if _attente and not bpy.app.background:
+        bpy.app.timers.register(rend, first_interval=.1)
+
+
+HOOKS = (("save_pre", _saving), ("load_post", _loaded), ("depsgraph_update_post", _watch))
+
+
+def register():
+    for h, f in HOOKS:
+        getattr(bpy.app.handlers, h).append(f)
+
+
+def unregister():
+    if bpy.app.timers.is_registered(rend):
+        bpy.app.timers.unregister(rend)
+    for h, f in HOOKS:
+        if f in getattr(bpy.app.handlers, h):
+            getattr(bpy.app.handlers, h).remove(f)
