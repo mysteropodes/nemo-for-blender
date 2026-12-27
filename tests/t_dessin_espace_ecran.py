@@ -56,12 +56,20 @@ def tourne(a, b):
         r3().view_rotation = Euler((math.radians(a), math.radians(b), 0), "XYZ").to_quaternion(); A("VIEW_3D").tag_redraw()
     return f
 def vers(cle, choix, pas, part=1):
-    """Du bouton du plan à un réglage de son menu, en ligne droite, en pas petits pas"""
+    """Du bouton du plan à un réglage de son menu, en ligne droite, en pas petits pas. La main a sa propre cadence, 25 fois par seconde :
+    au rythme des essais ralentis, elle s'arrêterait assez longtemps sur chaque bouton pour l'ouvrir"""
+    H = {}
+    def bouge():
+        k = H["k"] / pas
+        if k > part: M["menu"] = fb.over["open"], fb.over["hot"]; H["fin"] = True; return None
+        (ax, ay), (bx, by) = H["ab"]; ev(ax + (bx - ax) * k, ay + (by - ay) * k); H["k"] += 1; return .04
     def f():
-        a = zone("tile", "plan"); b = zone("pick", cle, choix) if choix else next((vr().x + (z[0] + z[2]) / 2, vr().y + (z[1] + z[3]) / 2) for z in fb._zones[vr().as_pointer()] if cle in z[4])
-        return [z for i in range(pas + 1) if i / pas <= part for z in ((lambda k=i / pas: ev(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)), rien)]
-    return geste(f)
-def tient(nom): return dit(nom, lambda: fb.over["open"] == "plan" and fb.over["hot"] == ("pick", "e.kind", "FLOOR"), lambda: (fb.over["open"], fb.over["hot"]))
+        if not H:
+            b = zone("pick", cle, choix) if choix else next((vr().x + (z[0] + z[2]) / 2, vr().y + (z[1] + z[3]) / 2) for z in fb._zones[vr().as_pointer()] if cle in z[4])
+            H.update(k=0, ab=(zone("tile", "plan"), b)); bpy.app.timers.register(bouge, first_interval=.04)
+        return None if H.get("fin") else ATTENDS
+    return f
+def tient(nom): return dit(nom, lambda: M["menu"] == ("plan", ("pick", "e.kind", "FLOOR")), lambda: M["menu"])
 def loin_barre(): ev(*mil(0, -250)); ev(*mil(4, -250))
 def plan(k): return lambda: setattr(E(), "kind", k)
 def annule(): x, y = mil(0, -200); commande(x, y, "Z")
@@ -90,8 +98,8 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      vers("e.kind", "FLOOR", 8), *PAUSE, tient("en biais vers le menu, le bouton voisin ne le remplace pas"),
      loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 45), *PAUSE, tient("lentement aussi, quelques pixels à la fois"),
      dit("quitter le bouton d'un pixel, à la même hauteur, garde le menu", lambda: fv.inside((565, 593), (500, 300, 900, 560), 566, 593) and not fv.inside((565, 593), (500, 300, 900, 560), 590, 593) and not fv.inside((565, 593), (500, 300, 900, 560), 566, 596)),
-     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 160, .4), dit("pixel par pixel, comme une vraie souris", lambda: fb.over["open"] == "plan", lambda: (fb.over["open"], fb.over["hot"])),
-     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("E_HOME", None, 45), *PAUSE, dit("jusqu'au dernier bouton du menu, en longeant toute la barre", lambda: fb.over["open"] == "plan" and fb.over["hot"][1] == "E_HOME", lambda: (fb.over["open"], fb.over["hot"])),
+     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 160, .4), dit("pixel par pixel, comme une vraie souris", lambda: M["menu"][0] == "plan", lambda: M["menu"]),
+     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("E_HOME", None, 45), *PAUSE, dit("jusqu'au dernier bouton du menu, en longeant toute la barre", lambda: M["menu"][0] == "plan" and M["menu"][1][1] == "E_HOME", lambda: M["menu"]),
      loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 45, .35), quand(lambda: fb.over["open"] != "plan", 3), dit("arrêtée en route sur un autre bouton, la souris ouvre le sien", lambda: fb.over["hot"][0] == "tile" and fb.over["open"] == fb.over["hot"][1] != "plan", lambda: (fb.over["open"], fb.over["hot"])),
      survole("plan"), *PAUSE,
      survole(fb.ALWAYS[0]), *PAUSE, dit("s'arrêter sur un autre bouton ouvre le sien", lambda: fb.over["open"] == fb.ALWAYS[0], lambda: fb.over["open"]), survole("plan"), *PAUSE,

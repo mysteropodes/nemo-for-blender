@@ -82,13 +82,14 @@ def label(k):
 
 
 def tool(k):
+    """Le True demande à Blender l'étape d'annulation : une commande lancée par une autre n'en a pas sans cela"""
     A = bpy.ops.nemo_kit
     {"IMPORT": lambda: A.import_footage("INVOKE_DEFAULT", alone=True), "COMP": lambda: A.comp_new("INVOKE_DEFAULT"),
-     "FOLDER": lambda: A.project("INVOKE_DEFAULT", do="FOLDER"), "TIDY": lambda: A.project_tidy("INVOKE_DEFAULT")}[k]()
+     "FOLDER": lambda: A.project("INVOKE_DEFAULT", True, do="FOLDER"), "TIDY": lambda: A.project_tidy("INVOKE_DEFAULT", True)}[k]()
 
 
 DO = {"CHIP": show, "SORT": sort, "HOME": go, "UP": go, "MODE": mode, "LABEL": label, "TOOL": tool, "FOLD": lambda k: bpy.ops.nemo_kit.project_fold("INVOKE_DEFAULT", key=k),
-      "ADD": lambda k: bpy.ops.nemo_kit.project_add("INVOKE_DEFAULT", key=k), "FLOOR": lambda _k: V.chosen.clear(), "WATCH": lambda k: bpy.ops.nemo_kit.preview_media("INVOKE_DEFAULT", key=k), "FIND": lambda _k: bpy.ops.nemo_kit.project_find("INVOKE_DEFAULT")}
+      "ADD": lambda k: bpy.ops.nemo_kit.project_add("INVOKE_DEFAULT", True, key=k), "FLOOR": lambda _k: V.chosen.clear(), "WATCH": lambda k: bpy.ops.nemo_kit.preview_media("INVOKE_DEFAULT", key=k), "FIND": lambda _k: bpy.ops.nemo_kit.project_find("INVOKE_DEFAULT")}
 
 
 class AK_OT_project_click(bpy.types.Operator):

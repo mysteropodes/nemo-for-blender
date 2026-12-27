@@ -65,7 +65,7 @@ planche = n("FRAME", "Planche", 900, 900, 480, 270, ax=-900, ay=-900, *( n("GROU
             n("RECTANGLE", "Caché", 0, 0, 5, 5, fills=[uni(1, 1, 1)], visible=False), n("RECTANGLE", "Bouton", 0, 180, 60, 60, fills=[uni(1, 1, 1, k=.5)]), n("TABLE", "Vide", 0, 0, 5, 5)), fills=[uni(0, 0, 0)], clipsContent=True)
 compo(); d, st = lu(planche, {"abc": os.path.join(tmp, "abc.png")})
 documents.place(bpy.context, d, st); O = {o.name: o for o in bpy.data.objects}
-ok("remarque pour ce qui n'existe pas ici", sum(d.notes.values()) == 1, dict(d.notes))
+ok("remarque pour ce qui n'existe pas ici", list({k: n for k, n in d.notes.items() if not k.startswith("police absente")}.values()) == [1] and any("d'un autre genre" in k for k in d.notes), dict(d.notes))
 t = next(o for o in O.values() if o.type == "FONT")
 ok("texte : casse, alignement, deux couleurs", t.data.body == "DEUX MOTS" and t.data.align_x == "CENTER" and len(t.data.materials) == 2 and {c.material_index for c in t.data.body_format[5:9]} == {1} and t.data.body_format[0].material_index == 0, [c.material_index for c in t.data.body_format])
 ok("calque caché", not O["Caché"].ak_visible and O["Bouton"].ak_visible)
