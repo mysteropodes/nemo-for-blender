@@ -1,6 +1,6 @@
 """L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
 import bpy
-from . import apercu_cadre, apercu_garde, apercu_lecture
+from . import apercu_cadre, apercu_garde, apercu_lecture, voir
 from .tempo import holds
 from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
@@ -17,6 +17,14 @@ def possible(context):
     if s.use_audio_scrub or s.tool_settings.use_snap_playhead or s.show_subframe or s.ak_2d and (s.ak_onion or context.mode != "OBJECT"):
         return False
     return bool(apercu_garde.pretes(s) and apercu_garde.plan(s, BUDGET))
+
+
+def redessine(s):
+    """La timeline, la vue, et les viewers en plus qui montrent cette compo : ils peignent la même image gardée"""
+    T().redraw()
+    for k, _w, a, _r in voir.zones():
+        if voir.compo(k) == s:
+            a.tag_redraw()
 
 
 class AK_OT_head_apercu(bpy.types.Operator):
@@ -60,7 +68,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
             self.rend()
             if s.frame_current != f:
                 s.frame_set(f)
-        T().redraw()
+        redessine(s)
 
     def rend(self):
         """La vue redevient celle de Blender"""
@@ -99,7 +107,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
             self.rend()
             apercu_lecture._lit.clear()
         apercu_garde.geste()
-        T().redraw()
+        redessine(context.scene)
 
 
 def register():
