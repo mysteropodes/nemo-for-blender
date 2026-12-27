@@ -65,5 +65,5 @@ compo(mode="3D"); A(kind="SOLID", color=(1, 0, 0)); s = bpy.context.object; bpy.
 cube.select_set(False); s.select_set(True); bpy.context.view_layer.objects.active = s
 f = rendu("3d_a"); s.location.z = 3; f2 = rendu("3d_b"); ok("devant puis derriere", True, (f(240, 135), f2(240, 135)))
 s.location.z = -2; bpy.ops.nemo_kit.layer_3d(); f = rendu("3d_c"); s.location.z = 2; f2 = rendu("3d_d")
-ok("3D : cube devant, puis calque devant", not proche(f(240, 135), (255, 0, 0, 255), 20) and proche(f2(240, 135), (255, 0, 0, 255)) and s.delta_location.z == 0, (f(240, 135), f2(240, 135)))
+ok("3D : cube devant, puis calque devant", not proche(f(240, 135), (255, 0, 0, 255), 20) and proche(f2(240, 135), (255, 0, 0, 255)) and abs(s.delta_location.z - .01) < 1e-6, (f(240, 135), f2(240, 135), s.delta_location.z))      # il garde son rang : un centième, le seul de la pile
 sc["ak_compo"] = False; sc.cursor.location = (1, 2, 3); A(kind="TEXT"); t = bpy.context.object; ok("scene 3D : au curseur", tuple(t.location) == (1, 2, 3) and t.get("ak_3d"))
