@@ -28,6 +28,7 @@
    "expr_words",
    "fichier_rendu",
    "fill2d",
+   "image_entre",
    "flow",
    "flybar_icones",
    "flybar_vise",
@@ -74,7 +75,8 @@
    "fx_groupes",
    "boite_modeles",
    "lignes_texte",
-   "liste_collee"
+   "liste_collee",
+   "son_vitesse"
   ],
   "calques": [
    "ai_images",
@@ -302,6 +304,7 @@
    "projet_range",
    "projet_vignettes",
    "puppet",
+   "ralenti",
    "rangement",
    "remap",
    "renommer",
@@ -318,6 +321,7 @@
    "script_formes",
    "script_host",
    "script_reperes",
+   "son_ralenti",
    "sound",
    "sound_keys",
    "source_text",
@@ -604,6 +608,7 @@
    "camera_monde",
    "camera_solve",
    "camera_vue",
+   "ralenti_ui",
    "roto_auto",
    "roto_moteur",
    "track",
