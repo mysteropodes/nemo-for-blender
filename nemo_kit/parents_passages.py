@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 from . import reperes
 from .parents_lus import ALL, BASES, EPS, EVER, FLAG, INF, KEY, MARK, WORLD, _shares, apart, flags, home, hook, moving, nums, on, owner, path, value
 from .parents_matrices import _at, _frame, _load, _place, _rest, _store, _supports, _turns
-from .parents_pose import _busy, _empty, _last, _make, _put, _write, free, purge, sweep, wire
+from .parents_pose import _busy, _empty, _last, _make, _put, _world, _write, free, purge, sweep, wire
 from .reperes import T
 
 
@@ -245,8 +245,9 @@ def _follow(a, b):
                 _copy(fc, T().curves_for(b, path(i))[0], _pack(fc))
 
 
-def twin(pairs, every=False):
-    """Après une copie {original: copie} : chaque copie a son propre support. Un parent copié avec son enfant devient celui de la copie"""
+def twin(pairs, every=False, known=None):
+    """Après une copie {original: copie} : chaque copie a son propre support. Un parent copié avec son enfant devient celui de la copie. known : les pendants déjà là avant cette copie"""
+    known = known or pairs
     for a, b in list(pairs.items()):
         if not isinstance(b, bpy.types.Object) or KEY not in b or not isinstance(a, bpy.types.Object):
             continue
@@ -261,7 +262,7 @@ def twin(pairs, every=False):
                     continue
                 q = H[k].copy()
                 if q.parent is not None:
-                    q.parent = pairs.get(H[k].parent, H[k].parent)
+                    q.parent = known.get(H[k].parent, H[k].parent)
                 q.matrix_parent_inverse = H[k].matrix_parent_inverse
                 n[k] = q
             elif k != "sig":
@@ -270,6 +271,23 @@ def twin(pairs, every=False):
         b.parent, b.matrix_parent_inverse = n, inv
         if nums(b):
             wire(b)
+
+
+def nest(scene, copies, k, base, up):
+    """Calques copiés entre une compo posée et son origine. Leur place « sans parent » appartient à la compo : là où elle est posée, elle suit son contrôle k ; dans l'origine, elle ne suit rien. base : le cadre de la compo posée"""
+    for o in copies:
+        if not isinstance(o, bpy.types.Object) or not on(o):
+            continue
+        H = o[KEY]
+        for b in [H[n] for n, _bit in BASES if H.get(n) is not None]:
+            if up and b.parent == k:
+                b.parent, d = _world(H), base.inverted_safe()
+            elif not up and WORLD in b.parent and home(o) == k:
+                b.parent, d = k, base
+            else:
+                continue
+            _store(b, [(f, d @ m) for f, m in _load(b)])
+        _write(o, _clock(o, scene))
 
 
 def push(k, d):
@@ -318,9 +336,9 @@ def _who(k):
     return None
 
 
-def _clock(o):
+def _clock(o, scene=None):
     from .temps_lecture import FLAG as TIMED, sources
-    s = bpy.context.scene
+    s = scene or bpy.context.scene
     return sources(s).get(o) if TIMED in s else None
 
 
