@@ -11,6 +11,7 @@
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
+- A Rive layer no longer turns pink for a moment after you change one of its controls. The same happened to an image sequence when you reloaded or relinked it.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux

@@ -4,6 +4,7 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from . import comp_lu, peek, projet_liens, projet_ligne as V, projet_lu as P, projet_range as R, projet_vignettes as pics, reperes
 from .comp import drop_scene
+from .pixels import relit
 from .reperes import T
 
 UNDO = {"REGISTER", "UNDO"}
@@ -62,7 +63,7 @@ class AK_OT_project(bpy.types.Operator):
             for x in L:
                 for i in x.ids:
                     if isinstance(i, bpy.types.Image):
-                        i.reload()
+                        relit(i)
         elif self.do == "REVEAL":
             x = next((x for x in L if os.path.exists(x.path)), None)
             if x is None:
