@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "nemo_kit"
-version = "0.8.4"
+version = "0.8.5"
 name = "Nemo Kit"
 tagline = "Motion design in Blender: layers, effects, text and 2D drawing"
 maintainer = "mysteropodes"
