@@ -5,7 +5,7 @@ from flottante import vr, zone, survole, bouton, sur, geste, outil, note, dit, M
 import math, numpy as np
 from mathutils import Euler, Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_cadre as ec, espace_plan as ep, espace_ui as eu, espace_vue as vues, flybar as fb, vue_prise
+from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_cadre as ec, espace_plan as ep, espace_ui as eu, espace_vue as vues, flybar as fb, flybar_vise as fv, vue_prise
 E = lambda: S().ak_espace
 o = lambda: W().view_layer.objects.active
 r3 = lambda: A("VIEW_3D").spaces.active.region_3d
@@ -89,6 +89,8 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      survole("plan"), *PAUSE, dit("le choix du plan s'ouvre", lambda: fb.over["open"] == "plan"), shot("6_barre"),
      vers("e.kind", "FLOOR", 8), *PAUSE, tient("en biais vers le menu, le bouton voisin ne le remplace pas"),
      loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 45), *PAUSE, tient("lentement aussi, quelques pixels à la fois"),
+     dit("quitter le bouton d'un pixel, à la même hauteur, garde le menu", lambda: fv.inside((565, 593), (500, 300, 900, 560), 566, 593) and not fv.inside((565, 593), (500, 300, 900, 560), 590, 593) and not fv.inside((565, 593), (500, 300, 900, 560), 566, 596)),
+     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 160, .4), dit("pixel par pixel, comme une vraie souris", lambda: fb.over["open"] == "plan", lambda: (fb.over["open"], fb.over["hot"])),
      loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("E_HOME", None, 45), *PAUSE, dit("jusqu'au dernier bouton du menu, en longeant toute la barre", lambda: fb.over["open"] == "plan" and fb.over["hot"][1] == "E_HOME", lambda: (fb.over["open"], fb.over["hot"])),
      loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 45, .35), quand(lambda: fb.over["open"] != "plan", 3), dit("arrêtée en route sur un autre bouton, la souris ouvre le sien", lambda: fb.over["hot"][0] == "tile" and fb.over["open"] == fb.over["hot"][1] != "plan", lambda: (fb.over["open"], fb.over["hot"])),
      survole("plan"), *PAUSE,
