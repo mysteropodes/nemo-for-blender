@@ -3,6 +3,7 @@ Le calque est un nul invisible, ou la vidéo elle-même. Chacun a sa bande dans 
 import os
 import uuid
 import bpy
+from . import son_ralenti
 from .reperes import T, in_comp
 
 PATH, LOW, HIGH = '["ak_db"]', -96.0, 24.0
@@ -104,7 +105,7 @@ def hushed(scene, objs):
     """Un son de ces calques se tait-il à cause d'un temps modifié ?"""
     from . import dossier, temps_lecture
     where = dossier.homes(scene)
-    return any(o.get("ak_son") and (steady(o, scene, *T().span_of(o, scene)) is None or temps_lecture.slide(o, scene, where.get(o, [])) is None) for o in objs)
+    return any(o.get("ak_son") and (not son_ralenti.suit(o) and steady(o, scene, *T().span_of(o, scene)) is None or temps_lecture.slide(o, scene, where.get(o, [])) is None) for o in objs)
 
 
 def settle(scene):
@@ -123,10 +124,17 @@ def settle(scene):
         done.add(sid)
         level(o)
         x = old.get(sid)
-        if x is not None and x.get("ak_de") != o["ak_son"]:               # média remplacé
-            _forget(scene, se, x)
+        a, b = (o.ak_entree, o.ak_sortie) if o.ak_duree else (scene.frame_start, scene.frame_end)
+        z = steady(o, scene, a, b)
+        refait = z is None and son_ralenti.suit(o)                        # sa vitesse change et on veut l'entendre quand même : un son refait pour elle
+        if x is not None and (x.get("ak_de") != o["ak_son"] or not refait and son_ralenti.SIGNE in x):       # média remplacé, ou vitesse redevenue normale
+            forget(scene, se, x)
             x = None
-        if x is None:
+        if refait:
+            x, z = son_ralenti.bande(scene, se, x, sid, o, a, b, forget), a
+            if x is None:
+                continue
+        elif x is None:
             if not os.path.exists(path):
                 continue
             used = {q.channel for q in se.strips_all}
@@ -136,8 +144,7 @@ def settle(scene):
                 continue
             x.name, x["ak_de"] = sid, o["ak_son"]
         _wire(scene, x, o)
-        a, b = (o.ak_entree, o.ak_sortie) if o.ak_duree else (scene.frame_start, scene.frame_end)
-        z, n = steady(o, scene, a, b), max(1, round(x.content_duration))
+        n = max(1, round(x.content_duration))
         steps = temps_lecture.slide(o, scene, where.get(o, []))
         for d, k in steps or () if z is not None else ():                        # la durée de ses dossiers le coupe aussi ; un dossier remappé qui garde sa vitesse le décale
             a, b, z = a - d, b - d, z - d
@@ -154,11 +161,11 @@ def settle(scene):
                 x.left_handle, x.right_handle = a, b
     for sid, x in old.items():
         if sid not in done:
-            _forget(scene, se, x)
+            forget(scene, se, x)
     return False
 
 
-def _forget(scene, se, x):
+def forget(scene, se, x):
     scene.driver_remove(f'sequence_editor.strips_all["{x.name}"].volume')
     se.strips.remove(x)
 
@@ -208,8 +215,17 @@ def draw(p, o, scene, X, x0, x1, b0, b1, width, color, step):
     cy, h, x = (b0 + b1) / 2, (b1 - b0) / 2 - 1, max(x0 + step * 3, 0)
     k, z = sec / max(ppf, 1e-6) * rate, X(o["ak_start"])
     end = min(x1 - step * 3, width)
+    if son_ralenti.suit(o):                             # la forme d'onde s'étire avec le temps du calque
+        a = round((x - X(0)) / ppf) - 1
+        lu = son_ralenti.instants(o, scene, a, a + int((end - x) / ppf) + 3) if end > x else [0, 0]
+
+        def ici(x):
+            q = max(0.0, min((x - X(0)) / ppf - a, len(lu) - 1.001))
+            return (lu[int(q)] + (lu[int(q) + 1] - lu[int(q)]) * (q % 1)) * rate
+    else:
+        ici = lambda x: (x - z) * k
     while x < end:
-        i, j = int((x - z) * k), int((x + step - z) * k)
+        i, j = sorted((int(ici(x)), int(ici(x + step))))
         if 0 <= i < len(d):
             v = max(.04, min(1.0, float(d[i:max(j, i + 1)].max()))) * h
             p.rect(x, cy - v, x + step * .62, cy + v, color)

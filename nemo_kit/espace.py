@@ -154,7 +154,7 @@ def deepen(context):
 
 
 # ---------------------------------------------------------------- la vue
-def walk(context, free):
+def walk(context, free, aside=True):
     """Quitte le cadre de la caméra pour tourner autour du dessin, ou y revient"""
     r3, c = context.region_data, context.scene.camera
     if r3 is None or not free:
@@ -170,8 +170,8 @@ def walk(context, free):
         r3.view_location, r3.view_distance = at, away
         r3.update()
         r3.view_distance = away * near / size_at(context, at)      # le dessin garde sa taille à l'écran
-        # un léger pas de côté : on voit tout de suite qu'il y a une profondeur
-        r3.view_rotation = Euler((math.radians(-14), math.radians(24), 0)).to_quaternion() @ q
+        # un léger pas de côté : on voit tout de suite qu'il y a une profondeur. Pas quand la main tourne déjà la vue
+        r3.view_rotation = Euler((math.radians(-14), math.radians(24), 0)).to_quaternion() @ q if aside else q
 
 
 # ---------------------------------------------------------------- les volumes guides

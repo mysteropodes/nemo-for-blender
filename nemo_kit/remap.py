@@ -252,6 +252,7 @@ def menu(self, context):
     for k, n, _d in DO:
         l.operator("nemo_kit.time", text="Couper le remappage temporel" if k == "REMAP" and o and "ak_remap" in o else n).do = k
     l.operator("nemo_kit.stretch", text="Étirement temporel…")
+    l.operator("nemo_kit.ralenti", text="Ralenti fluide…")
 
 
 classes = (AK_OT_time, AK_OT_stretch, AK_MT_remap)

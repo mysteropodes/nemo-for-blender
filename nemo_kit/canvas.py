@@ -191,6 +191,8 @@ class AK_OT_canvas_turn(bpy.types.Operator):
             set_angle(r3, angle(r3) + math.radians((event.mouse_x - event.mouse_prev_x) / 5))
             show(context.area)
             return {"FINISHED"}
+        if context.mode == "PAINT_GREASE_PENCIL" and "ak_espace" in context.object:
+            return {"PASS_THROUGH"}                     # un dessin dans l'espace : Alt+glisser tourne autour, dès la vue de la caméra
         if event.value == "DOUBLE_CLICK" or time.time() - _click[0] < .35:
             _click[0] = 0
             straight(context, r3)

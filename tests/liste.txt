@@ -612,3 +612,4 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+f ralenti
