@@ -5,10 +5,9 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
-from . import groupes_3d, masques, mattes
-from .caches import DRAWN, owner
+from . import groupes_3d, masques, mattes, pen_choix
+from .caches import DRAWN
 from .gfx import Pen
-from .outil_actif import current
 from .pen_points import insert, new_layer, read, segments, write
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
@@ -24,7 +23,7 @@ def shape(context):
     o = context.object
     if o is None or not o.select_get() or o.hide_select or context.mode != "OBJECT":
         return None
-    form, roto = o.type == "CURVE" and o.get("ak_calque"), current(context) == "ROTO"
+    form, roto = o.type == "CURVE" and o.get("ak_calque"), pen_choix.fait(context) == pen_choix.MASQUE
     if form and (not roto or "ak_roto" in o or DRAWN in o):
         return o
     q = masques.chosen(o)[1]
@@ -216,16 +215,14 @@ class AK_OT_pen(bpy.types.Operator):
 
     def start(self, context):
         """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur le calque choisi, ou sur un nouveau calque"""
-        from .fx_noeuds import image_node
         if self.o is None:
-            a = owner(context.object)
-            want = masques.able(a) and (current(context) == "ROTO" or image_node(a) is not None or masques.chosen(a)[1] is not None)       # sans masque choisi, la plume simple dessine un calque neuf, sauf sur une image
-            src = a if want and context.object.select_get() and len(context.selected_objects) == 1 and not a.hide_select else None
+            src = pen_choix.cible(context) if pen_choix.fait(context) == pen_choix.MASQUE else None
             self.o, self.fresh = new_layer(context, src), True
             self.o["ak_neuve"] = True
             if src is None:
                 from .fond_contour import dress
                 dress(self.o)
+                pen_choix.neuve()
             self.o.location.z = 0
             if src:
                 groupes_3d.attache(self.o, src)

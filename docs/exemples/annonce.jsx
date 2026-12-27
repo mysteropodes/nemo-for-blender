@@ -1,0 +1,16 @@
+app.beginUndoGroup("Annonce");
+var c = app.project.items.addComp("Annonce", 1920, 1080, 1, 3, 25);
+c.openInViewer();
+var f = c.layers.addSolid([0.1, 0.3, 1], "Carte", 600, 300, 1);
+var p = f.property("ADBE Transform Group").property("ADBE Position");
+p.setValueAtTime(0, [400, 540]); p.setValueAtTime(1, [1500, 540]);
+var e = new KeyframeEase(0, 75); p.setTemporalEaseAtKey(1, [e], [e]); p.setTemporalEaseAtKey(2, [e], [e]);
+var b = f.property("ADBE Effect Parade").addProperty("ADBE Gaussian Blur 2");
+$.writeln("effet: " + (b ? b.name + " " + b.property(1).name : null));
+if (b) b.property(1).setValue(12);
+var t = c.layers.addText("Bonjour"); t.name = "Titre";
+var d = t.property("Source Text").value; d.fontSize = 160; d.fillColor = [1, 1, 1]; t.property("Source Text").setValue(d);
+t.property("Position").setValue([960, 300]);
+t.property("Rotation").expression = "wiggle(2, 10)";
+$.writeln("couches: " + c.numLayers + " pos " + p.valueAtTime(0.5, false));
+app.endUndoGroup();

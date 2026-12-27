@@ -1,12 +1,28 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.6] - not released yet, for Mac, Windows and Linux
 
 **New**
+- **Drive Nemo Kit from a terminal, or with an AI**: a [guide](docs/PILOTER.md) and a small tool, `outils/nemo.py`, to read a project, run a script and render without opening a window, or to let an AI work in your open Blender through an MCP server made for Blender.
+- **Shape or Mask with the Pen**: with a layer selected, two buttons at the top of the comp say what the Pen draws, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the Pen does what it did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path.
 - **Undo Pre-compose**: right-click a comp placed in another one, and its layers come back into the open comp, in the same place, at the same time and with the same picture. Also in the search, and with Cmd+Shift+G. The original comp stays in the project.
   - If the nested comp moves, turns in 3D or has a parent, a null takes over and the layers follow it.
   - If it has effects, an opacity, a matte, a blend mode or another speed, its layers stay in a folder that keeps them, and the kit says why. Ungroup that folder to take them out without it.
   - Layers are no longer cut by the frame of the nested comp.
+
+**Changed**
+- **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
+  Known limit: while you drag over the kept frames, a viewer that shows another comp, or this one in a 3D view or with its transparency, catches up when you let go.
+- The time shown above the timeline and under the comp now runs while the preview plays.
+- **An extra viewer goes in its own window in one click**: the *Detach* button at the top right of the viewer. *Attach back*, in the same place, returns it to the main window. In a narrow viewer, only the icon shows.
+
+**Fixed**
+- Without a window, the first `.jsx` script no longer stops with an error.
+
+**Security**
+- Before a script writes a file, runs a command, opens an application or saves the project, the permission question is now asked by Nemo Kit itself. All earlier versions are concerned.
+- A script that renders to a file, or that starts an export from a menu command, now asks too.
+- Permissions given with *Always for this script* start from zero: Nemo Kit asks you once more for each script. If the script changes, it asks again.
 
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 

@@ -260,6 +260,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `tests/partout.py` | Runs the tests on any system |
 | `nemo_kit/after.blend` | The **Motion** workspace, added by `depart.py` |
 | `disposition.py` | Builds the workspace from scratch and can save it as the startup file |
+| `outils/nemo.py` | Nemo Kit from a terminal: state of a project, catalogue, `.jsx` scripts, renders. See [PILOTER.md](PILOTER.md) |
 | `icones.py` | Draws the icons |
 | `langues/` | English dictionary, and `anglais.py`, which writes `nemo_kit/en.json`. `autre.py` checks and writes any other language |
 | `tests/` | See [CONTRIBUTING.md](../CONTRIBUTING.md) |

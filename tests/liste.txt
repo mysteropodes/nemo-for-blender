@@ -13,11 +13,13 @@ l t_noms_texte
 l t_rive_lecteur
 l t_rive_options
 l t_relit
+l t_script_premier
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
 f regles
 f plume
+f plume_choix
 f dossiers
 f comps_ecran
 f expose_ecran
@@ -489,6 +491,7 @@ f apercu_2d 1/2
 f apercu_2d 2/2
 f apercu_lecture
 f apercu_gestes
+f apercu_tire
 f apercu_zoom simple
 f apercu_zoom reglages
 f apercu_zoom lourd
@@ -496,6 +499,7 @@ f voir simple
 f voir fusion
 f voir deux
 f voir projet
+f voir bouton
 f voir vues
 f voir barre
 f voir scene

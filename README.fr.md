@@ -10,9 +10,9 @@
 
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
-Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.5).
+Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.6).
 
-> **La version 0.8.5 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
+> **La version 0.8.6 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
 
 ## Pour qui
 
@@ -81,6 +81,7 @@ Dans une compo, ouvre le menu **Aide** :
 Du Python, sans paquet à installer. Le code et ses commentaires sont en **français** ; l'interface anglaise est tirée d'un dictionnaire.
 
 - [Architecture : les principaux modules](docs/ARCHITECTURE.md) (en anglais), et [chaque fichier, une ligne chacun](docs/MODULES.md)
+- [Piloter Nemo Kit depuis un terminal ou avec une IA (MCP)](docs/PILOTER.fr.md)
 - [Fabriquer, tester, contribuer](CONTRIBUTING.md) (en anglais)
 - [Journal des versions](CHANGELOG.md) (en anglais)
 

@@ -10,9 +10,9 @@
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.5).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.6).
 
-> **Version 0.8.5 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
+> **Version 0.8.6 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -81,6 +81,7 @@ In a comp, open the **Help** menu:
 Python, with no package to install. The source code and its comments are in **French**; the English and Simplified Chinese interfaces are generated from dictionaries.
 
 - [Architecture: the main modules](docs/ARCHITECTURE.md), and [every file, one line each](docs/MODULES.md)
+- [Drive Nemo Kit from a terminal or with an AI (MCP)](docs/PILOTER.md)
 - [Build, test and contribute](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 

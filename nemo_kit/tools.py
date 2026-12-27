@@ -30,7 +30,7 @@ TOOLS = {
     "RECT": ("Rectangle (Q)", "", "CROSSHAIR"), "ROUND": ("Rectangle arrondi (Q)", "", "CROSSHAIR"), "ELLIPSE": ("Ellipse (Q)", "", "CROSSHAIR"),
     "POLYGON": ("Polygone (Q)", "", "CROSSHAIR"), "STAR": ("Étoile (Q)", "", "CROSSHAIR"),
     "CUBE": ("Cube 3D", "", "CROSSHAIR"), "SPHERE": ("Sphère 3D", "", "CROSSHAIR"), "CYLINDER": ("Cylindre 3D", "", "CROSSHAIR"), "CONE": ("Cône 3D", "", "CROSSHAIR"),
-    "PEN": ("Plume (G)", "Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Sur une image choisie : masque", None), "TEXT": ("Texte (Cmd+T)", "Cliquer dans la compo, puis taper. Glisser : dessiner le cadre du texte. Échap pour finir", "TEXT"),
+    "PEN": ("Plume (G)", "Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Avec un calque choisi : forme ou masque, au choix en haut de la compo", None), "TEXT": ("Texte (Cmd+T)", "Cliquer dans la compo, puis taper. Glisser : dessiner le cadre du texte. Échap pour finir", "TEXT"),
     "BRUSH": ("Pinceau (Cmd+B)", "Peindre à main levée sur un calque Peinture. V pour finir", None),
     "STAMP": ("Tampon de duplication (Cmd+B)", "Sur une image : Alt+clic pour choisir la source, puis peindre. Le fichier d'origine n'est pas touché", None),
     "ERASER": ("Gomme (Cmd+B)", "Efface les traits du pinceau, ou les pixels d'une image choisie", None),

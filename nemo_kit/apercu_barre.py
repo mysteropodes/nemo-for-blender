@@ -2,12 +2,13 @@
 import traceback
 import bpy
 from bpy.props import BoolProperty, IntProperty
-from . import apercu_cles, apercu_garde, apercu_lecture, apercu_peint, preferences
+from . import apercu_cles, apercu_garde, apercu_lecture, apercu_peint, preferences, tc
 from .apercu_memoire import suites
-from .gfx import Pen
+from .gfx import Pen, text, width
 from .units import T, in_comp
 
 VERT, TETE = (.24, .80, .38), (.24, .80, .38, 1.0)
+NOIR = 0, 0, 0, 1
 _poignees, _dit = [], set()
 
 
@@ -48,7 +49,14 @@ def _regle():
     if f is not None:
         x = round(t.x_of(r, f))
         p.rect(x, 0, x + max(1, t.px(1)), r.height, TETE)
-        p.tri((x - t.px(5), r.height), (x + t.px(6), r.height), (x + .5, r.height - t.px(8)), TETE)
+        if apercu_lecture.en_lecture():
+            p.tri((x - t.px(5), r.height), (x + t.px(6), r.height), (x + .5, r.height - t.px(8)), TETE)
+        else:                                           # on la tire : son temps la suit, dans une case comme celle de Blender
+            q = tc.show(c.scene, f)
+            m = width(q, t.px(10)) / 2 + t.px(5)
+            p.rect(x - m, r.height - t.px(20), x + m, r.height - t.px(3), TETE, t.px(4))
+            p.flush()
+            text(x, r.height - t.px(15), q, t.px(10), NOIR, center=True)
     p.flush()
 
 

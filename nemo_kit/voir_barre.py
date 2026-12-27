@@ -1,7 +1,7 @@
 """La barre du bas des viewers en plus, comme sous la compo : zoom, résolution, transparence, repères, couches, exposition, vue 3D. Chaque viewer a ses réglages à lui : rien ne change dans la compo ni dans les rendus."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty, StringProperty
-from . import apercu_image, apercu_peint, comp, gfx, tc, viewer, voir, vues3d, vues3d_calques
+from . import apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_peint, comp, gfx, tc, viewer, voir, vues3d, vues3d_calques
 
 SURES = .05, .1                                         # les zones de sécurité : action, titre
 CLAIR, BLEU = (1, 1, 1, .45), (.4, .6, 1, .5)
@@ -23,16 +23,25 @@ def _place(v, cadre, r):
     return x - bx * k, y - by * k, x + (r.width - bx) * k, y + (r.height - by) * k
 
 
+def gardee(v, s):
+    """L'image de l'aperçu en mémoire, quand la tête de lecture est ailleurs que ce viewer : on la tire, ou il n'a pas encore rattrapé. Rien à calculer. None : la sienne"""
+    f = apercu_lecture.tete(s)
+    if v.fait[1] == f or v.vue != "CAMERA" or v.vide() or s != voir.ouverte():
+        return None
+    k = (apercu_cles.derniere(s) or {}).get(f)
+    return apercu_garde.RESERVE.prend(k) if k in apercu_garde.RESERVE else None
+
+
 def peint(v, s, r):
     """L'image du viewer, avec sa couche, son exposition et son damier, puis ses repères"""
-    cadre = voir.cadre(v, s, r)
+    cadre, tex = voir.cadre(v, s, r), gardee(v, s) or v.tex
     b, ch = _place(v, cadre, r), [q[0] for q in viewer.CHANNELS].index(v.couche)
     if ch or v.expo or v.damier:
-        viewer._paint(v.tex, [(p, p) for p in ((0, 0), (1, 0), (1, 1), (0, 1))], b, [ch, 2 ** v.expo, float(v.damier), 0])
-    elif (v.tex.width, v.tex.height) == (b[2] - b[0], b[3] - b[1]):
-        apercu_image.montre(v.tex, (b[0], b[1], v.tex.width, v.tex.height))
+        viewer._paint(tex, [(p, p) for p in ((0, 0), (1, 0), (1, 1), (0, 1))], b, [ch, 2 ** v.expo, float(v.damier), 0])
+    elif (tex.width, tex.height) == (b[2] - b[0], b[3] - b[1]):
+        apercu_image.montre(tex, (b[0], b[1], tex.width, tex.height))
     else:
-        apercu_peint._etire(v.tex, b)
+        apercu_peint._etire(tex, b)
     p = gfx.Pen()
     if v.vue == "CAMERA":
         _reperes(p, v, s, cadre)
@@ -112,7 +121,8 @@ def barre(self, context):
     if place < 9:                                       # tout petit : le temps ne tiendrait pas entier
         return
     l.separator_spacer()
-    l.label(text=tc.show(s, v.fait[1] if v.fait and v.fait[0] == s.session_uid else s.frame_current), translate=False)
+    vu = v.fait and v.fait[0] == s.session_uid
+    l.label(text=tc.show(s, v.fait[1] if vu and not gardee(v, s) else apercu_lecture.tete(s)), translate=False)
 
 
 def _reglages(l, context, k, v, icon):
