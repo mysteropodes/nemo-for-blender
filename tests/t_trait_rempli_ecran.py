@@ -10,6 +10,10 @@ pastilles._pair = note_; appuie = lambda k: geste(lambda: presse(*B0[k])); vu = 
 rond = lambda x, y, r=120, fin=6.1: [(x + r * math.cos(t), y + r * math.sin(t)) for t in np.linspace(0, fin, 26)]
 sorte = lambda: [s.material_index for s in dr().strokes] if dr() else []
 def teinte(nom, x, y, c, tol=.12): p = pixel(nom, *ecr(x, y)); M["px"] = p; return max(abs(a - b) for a, b in zip(p, c)) < tol
+def dans(k, **m):
+    """Une touche, la souris dans la vue : l'outil change comme à la main, avec son étape d'annulation"""
+    def f(): x, y = ecr(960, 1000); clic(x, y, k, **m); ev(x, y, "OSKEY", "RELEASE")
+    return f
 def bulle():
     t, k = fb.over["tip"], fb.over["open"]; Z = fb._zones[vr().as_pointer()]; haut = max(z[3] for z in Z); return bool(t and k and t[1] >= haut and t[3] <= vr().height)
 Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, lambda: br.pick("Encre"), lambda: setattr(br.held(), "taille", 16), lambda: (pe.write(C, F_, (.9, .35, .05)), pe.write(C, L_, (.03, .03, .1)), pe.write(C, F_, None), pastilles.redraw()), *PAUSE,
@@ -22,7 +26,10 @@ Q = [debut, *PAUSE, calque, *PAUSE, outil("BRUSH"), *PAUSE, lambda: br.pick("Enc
      shot("tout"), dit("au rendu de la vue, le fond a sa couleur", lambda: teinte("tout", 800, 400, pixel("tout", *ecr(1150, 400)), .05) and max(M["px"]) - min(M["px"]) > .2, lambda: M.get("px")),
      dit("et le trait passe devant", lambda: teinte("tout", 920, 400, (0, 0, .1), .35), lambda: M.get("px")),
      outil("STROKES"), *PAUSE, note("avant", lambda: [tr.points(dr(), i).mean(0) for i in range(1, len(sorte()))]), g((680, 400), (700, 460)), *PAUSE, *PAUSE, note("pas", lambda: [tr.points(dr(), i + 1).mean(0) - p for i, p in enumerate(M["avant"])]), loin, *PAUSE, shot("deplace"),
-     dit("déplacer le contour emmène son remplissage, et rien d'autre", lambda: len(M["pas"]) == len(sorte()) - 1 and min(np.abs(M["pas"][0]).max(), np.abs(M["pas"][1]).max()) > .05 and np.allclose(M["pas"][0], M["pas"][1], atol=1e-3) and np.allclose(M["pas"][2:], 0, atol=1e-4), lambda: M["pas"][:4]), annule, *PAUSE, outil("BRUSH"), *PAUSE,
+     dit("déplacer le contour emmène son remplissage, et rien d'autre", lambda: len(M["pas"]) == len(sorte()) - 1 and min(np.abs(M["pas"][0]).max(), np.abs(M["pas"][1]).max()) > .05 and np.allclose(M["pas"][0], M["pas"][1], atol=1e-3) and np.allclose(M["pas"][2:], 0, atol=1e-4), lambda: M["pas"][:4]),
+     note("n", lambda: len(sorte())), dans("DEL"), *PAUSE, dit("Suppr efface le contour et son remplissage, sans menu", lambda: len(sorte()) == M["n"] - 2, lambda: (M["n"], len(sorte()))), annule, *PAUSE, dit("Cmd+Z les remet", lambda: len(sorte()) == M["n"], lambda: (M["n"], len(sorte()))),
+     dans("B", oskey=True), *PAUSE, trace(rond(1500, 740, 60)), *PAUSE, note("n2", lambda: len(sorte())), annule, *PAUSE, dit("après un déplacement, Cmd+Z retire la forme et garde le pinceau", lambda: M["n2"] == M["n"] + 2 and len(sorte()) == M["n"] and tools.current(C) == "BRUSH", lambda: (M["n"], M["n2"], len(sorte()), tools.current(C), C.mode)),
+     trace(rond(1500, 740, 60)), *PAUSE, dit("et la suivante se dessine, remplie", lambda: len(sorte()) == M["n"] + 2, lambda: (M["n"], len(sorte()))), annule, *PAUSE,
      appuie("NONE"), *PAUSE, dit("la pastille barrée éteint le carré de devant", lambda: vu(F_) is None or vu(L_) is None, lambda: (vu(F_), vu(L_))), lambda: (pe.write(C, F_, (.9, .35, .05)), pe.write(C, L_, (.03, .03, .1))), *PAUSE,
      appuie(F_), *PAUSE, shot("choix"), lambda: ev(*ecr(960, 760), "ESC", "PRESS"), lambda: ev(*ecr(960, 760), "ESC", "RELEASE"), *PAUSE,
      survole("brush"), *PAUSE, *PAUSE, shot("bulle"), dit("l'infobulle est au-dessus de la barre et des réglages ouverts", bulle, lambda: (fb.over["tip"], fb.over["open"])), survole("persp"), *PAUSE, dit("une autre pour chaque bouton", bulle, lambda: fb.over["tip"]),
