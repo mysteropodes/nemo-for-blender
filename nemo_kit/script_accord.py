@@ -88,7 +88,8 @@ def beside(p):
 
 def homes():
     """Les réglages du kit, ceux de Blender et les extensions. Se lit dans le fil de Blender"""
-    L = [rangement.dossier(), os.path.dirname(os.path.abspath(__file__)), *(bpy.utils.user_resource(k) for k in ("CONFIG", "SCRIPTS", "EXTENSIONS")), *bpy.utils.script_paths()]
+    L = [rangement.dossier(), os.path.dirname(os.path.abspath(__file__)), *(bpy.utils.user_resource(k) for k in ("CONFIG", "SCRIPTS", "EXTENSIONS")), *bpy.utils.script_paths(),
+         bpy.utils.resource_path("LOCAL"), os.path.dirname(bpy.app.binary_path), *(r.directory for r in bpy.context.preferences.extensions.repos)]
     return {real(p).rstrip("/").casefold() for p in L if p}
 
 
@@ -100,13 +101,23 @@ def closed(run, *paths):
             raise ValueError("ce dossier est réservé à Blender et à Nemo Kit : un script n'y écrit pas")
 
 
+def server(path, p):
+    """Windows : l'autre ordinateur que ce chemin ferait lire, si ce n'est pas celui du script lui-même. Le lire lui donne le nom de session"""
+    q = p.replace("\\", "/")
+    if not machine.WIN or not q.startswith("//"):
+        return ""
+    host = q[2:].split("/")[0].lower()
+    return "" if path.replace("\\", "/").lower().startswith("//" + host + "/") else host
+
+
 def far(run, p):
-    """Windows : lire « //serveur/… » donne le nom de session à ce serveur"""
-    q = str(p).replace("\\", "/")
-    if machine.WIN and q.startswith("//"):
-        host = q[2:].split("/")[0].lower()
-        if not run.path.replace("\\", "/").lower().startswith("//" + host + "/"):
-            allow(run, "network", "//" + host)
+    if not isinstance(p, str):
+        raise ValueError("un chemin est un texte")
+    if machine.WIN and re.match(r"//([?.]/|[^/]+/[a-z]\$)", p.replace("\\", "/"), re.I):      # une autre écriture du disque de cet ordinateur
+        raise ValueError("écrire ce chemin comme d'habitude, avec la lettre du disque")
+    host = server(run.path, p)
+    if host:
+        allow(run, "network", "//" + host)
     return p
 
 

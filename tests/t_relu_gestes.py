@@ -95,13 +95,27 @@ for nom, pose in (("une boucle", boucle), ("un rebond", rebond)):
     o, av, ap, c0 = lache(pose); ok(f"avant la chute, {nom} se voit comme avant", max(abs(u - v) for u, v in zip(av, ap)) < 3e-3, (av, ap)); fin = next(c for c in T.curves_for(o, "location") if c.array_index == 0)
     ok("après sa dernière image, il ne bouge plus", abs(fin.evaluate(80) - fin.evaluate(50)) < 1e-6 and fin.extrapolation == "CONSTANT"); A.physics_role(do="CLEAR"); fin = next(c for c in T.curves_for(o, "location") if c.array_index == 0)
     ok("tout revient, modificateurs compris", cles(o, "location", 0) == c0 and len(fin.modifiers) == (nom == "une boucle"), cles(o, "location", 0))
-o = lache(rebond)[0]; m = next(PN.notes(o)); pivot_place._offset(o, Vector((.5, 0, 0))); k = next(PN.notes(o)); ok("changer l'ancrage décale aussi les clés notées", abs(k["p"][0] - m["p"][0] - .5) < 1e-6 and all(abs(u[1] - v[1] - .5) < 1e-6 for p, q in zip(k["k"], m["k"]) if p["i"] == 0 and p["p"] == "location" for u, v in zip(p["k"], q["k"])))
+o = lache(rebond)[0]; m = next(PN.notes(o)); from bl_ext.user_default.nemo_kit import anchor; a_l_image(1); o.rotation_euler.z = m["r"]; C.view_layer.update(); anchor.move(o, Vector((.5 / o.scale.x, 0, 0))); k = next(PN.notes(o)); ok("changer l'ancrage décale aussi les clés notées", abs(k["p"][0] - m["p"][0] - .5) < 1e-6 and all(abs(u[1] - v[1] - .5) < 1e-6 for p, q in zip(k["k"], m["k"]) if p["i"] == 0 and p["p"] == "location" for u, v in zip(p["k"], q["k"])))
 T.move_keys([o], 5); k = next(PN.notes(o)); ok("déplacer le calque dans le temps aussi", (k["a"], [v[0] for v in k["k"][0]["k"]]) == (15, [6, 25]), k); cadence.set_fps(sc, (sc.render.fps / sc.render.fps_base) * 2); k = next(PN.notes(o)); ok("et changer la cadence", [v[0] for v in k["k"][0]["k"]] == [sc.frame_start + (v - sc.frame_start) * 2 for v in (6, 25)], k)
+
+o = lache(rebond)[0]; m = next(PN.notes(o)); T.pick(C, [o]); from bl_ext.user_default.nemo_kit import anchor, remap
+o.rotation_euler.z = math.pi / 2; C.view_layer.update(); coin = lambda: o.matrix_world @ Vector((o.data.vertices[0].co.x, o.data.vertices[0].co.y, 0)); a_l_image(1); compte = Vector((.4, .2, 0)); anchor.move(o, compte); k = next(PN.notes(o)); d_ = [k["p"][i] - m["p"][i] for i in (0, 1)]
+ok("l'ancrage changé sur un calque que la chute a tourné : la note le compte à son angle à elle", all(abs(u - v * w) < 1e-4 for u, v, w in zip(d_, compte, o.scale)), (d_, list(o.scale)))
+m = next(PN.notes(o)); z = T.span_of(o, sc)[0]; remap.stretch(C, [o], 2.0); k = next(PN.notes(o)); ok("étirer le calque étire les clés notées", [v[0] for v in k["k"][0]["k"]] == [round(z + (v[0] - z) * 2) for v in m["k"][0]["k"]], (k, z))
+def droit_(o):
+    for f, v in ((4, -1), (7, 0)): o.location.x = v; o.keyframe_insert("location", index=0, frame=f)
+    c_ = next(c for c in T.curves_for(o, "location") if c.array_index == 0); c_.extrapolation = "LINEAR"
+o, av, ap, _c = lache(droit_); ok("un calque qui arrive tout droit avant sa première clé aussi", max(abs(u - v) for u, v in zip(av, ap)) < 3e-3 and av[0] < av[1], (av, ap))
+
+def apres_(o):
+    for f, v in ((14, -1), (20, 0)): o.location.x = v; o.keyframe_insert("location", index=0, frame=f)
+    c_ = next(c for c in T.curves_for(o, "location") if c.array_index == 0); c_.extrapolation = "LINEAR"
+o, av, ap, _c = lache(apres_); ok("même si sa première clé vient après la chute", max(abs(u - v) for u, v in zip(av, ap)) < 3e-3 and av[0] < av[1], (av, ap))
 
 # ---- 11. des liens qui se suivent en rond
 compo(); a, b = calque("RECT", "A"), calque("RECT", "B")
 for o_, u, v in ((a, 1, 10), (b, 5, 20)): o_.ak_duree, o_.ak_entree, o_.ak_sortie = True, u, v
-seul(a); A.folder(do="NEW"); c = next(q for q in sc.collection.children_recursive if a in list(q.all_objects)); seul(b); A.time_link(mode="whole", src=c.name, folder=True); l = a.ak_tl_in; l.obj, l.edge, l.off = b, "out", 3; r = [tlinks.sync(sc) for _ in range(5)]; e = tuple(T.span_of(a, sc)), tuple(T.span_of(b, sc)); [tlinks.sync(sc) for _ in range(5)]
+seul(a); A.folder(do="NEW"); c = next(q for q in sc.collection.children_recursive if a in list(q.all_objects)); seul(b); A.time_link(mode="whole", src=c.name, folder=True); l = a.ak_tl_in; l.obj, l.edge, l.off, l.whole = b, "out", 3, True; r = [tlinks.sync(sc) for _ in range(5)]; e = tuple(T.span_of(a, sc)), tuple(T.span_of(b, sc)); [tlinks.sync(sc) for _ in range(5)]
 ok("deux calques qui se suivent l'un l'autre ne s'en vont pas", e == (tuple(T.span_of(a, sc)), tuple(T.span_of(b, sc))) and e[0][0] < 60, (e, T.span_of(a, sc)))
 
 # ---- 12. expressions : les outils du langage réécrits

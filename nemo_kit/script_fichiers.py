@@ -3,8 +3,9 @@ import json
 import os
 import re
 import shutil
+import stat
 from . import js, machine
-from .script_accord import allow, beside, closed, far, real
+from .script_accord import allow, beside, closed, far, real, server
 
 BIN = "@JSXBIN@"
 
@@ -34,7 +35,7 @@ def source(path, seen=()):
     def inc(m):
         q = m.group(1).strip().strip("\"'<>;")
         q = os.path.join(os.path.dirname(path), os.path.expanduser(q))
-        if q in seen or not os.path.isfile(q):
+        if q in seen or server(path, q) or not os.path.isfile(q):
             return "// fichier absent : " + os.path.basename(q)
         return source(q, (*seen, path))
     t = re.sub(r"^[ \t]*(?://[ \t]*@|#)include[ \t]+(.+)$", inc, t, flags=re.M)
@@ -80,6 +81,13 @@ def repair(s):
 
 
 # ---------------------------------------------------------------- demandes du script
+def regular(p):
+    """Un vrai fichier : lire un port ou un tuyau attendrait sans fin"""
+    if not stat.S_ISREG(os.stat(p).st_mode):
+        raise ValueError("ce n'est pas un fichier : " + os.path.basename(p))
+    return p
+
+
 def _stat(r, p):
     far(r, p)
     try:
@@ -90,7 +98,7 @@ def _stat(r, p):
 
 
 def _read(r, p, enc):
-    with open(far(r, p), "rb") as f:
+    with open(regular(far(r, p)), "rb") as f:
         t = decode(f.read(64_000_000), enc or "")
     if p.lower().endswith((".jsx", ".jsxinc", ".js")):     # lu pour être lancé : « toujours » dépend aussi de lui
         r.text += t
@@ -99,7 +107,7 @@ def _read(r, p, enc):
 
 def _source(r, p):
     """Un autre script, lancé par celui-ci : « toujours » dépend aussi de lui"""
-    t = source(far(r, p))
+    t = source(regular(far(r, p)))
     r.text += t
     return t
 
@@ -108,6 +116,8 @@ def place(r, p):
     """Le vrai chemin où ce script peut écrire, une fois accordé"""
     p = real(far(r, p))
     closed(r, p)
+    if os.path.exists(p) and not os.path.isdir(p):
+        regular(p)
     allow(r, "write", p)
     return p
 
@@ -132,6 +142,8 @@ def sur(fn):
 
 def _delete(r, p):
     p = beside(far(r, p))
+    if not os.path.lexists(p):
+        return False
     closed(r, p)
     allow(r, "delete", p)
     return machine.trash(p)
@@ -139,7 +151,8 @@ def _delete(r, p):
 
 def _copy(r, a, b):
     a, b = (real(far(r, p)) for p in (a, b))
-    b = b + "/" + os.path.basename(a) if os.path.isdir(b) else b
+    regular(a)
+    b = real(b + "/" + os.path.basename(a)) if os.path.isdir(b) else b
     closed(r, b)
     allow(r, "write", f"{a} → {b}")
     shutil.copy2(a, b)

@@ -94,15 +94,23 @@ def cut(o, a, first):
             while fc.modifiers:
                 fc.modifiers.remove(fc.modifiers[0])
             _written(fc, V)
-        if fc.mute or not len(P) or P[0].co.x >= a - .01:
+        if fc.mute or not len(P) or P[0].co.x >= a - .01 and fc.extrapolation != "LINEAR":
             T_remove(o, fc)
             continue
         while fc.modifiers:
             fc.modifiers.remove(fc.modifiers[0])
+        here = fc.evaluate(a)
+        if fc.extrapolation == "LINEAR":                # il arrivait et repartait tout droit : ces deux bouts deviennent des clés
+            for k in (P[0], P[-1]):
+                k.handle_left_type = k.handle_right_type = "FREE"
+            v = fc.evaluate(first)
+            if P[-1].co.x < a - .01:
+                P[-1].interpolation = "LINEAR"
+            if P[0].co.x > first:
+                P.insert(first, v).interpolation = "LINEAR"
         fc.extrapolation = "CONSTANT"                   # la chute finie, il ne repart pas tout droit
         _eased(fc, a)
-        v = fc.evaluate(a)
-        q = next((k for k in P if abs(k.co.x - a) < .01), None) or P.insert(a, v)
+        q = next((k for k in P if abs(k.co.x - a) < .01), None) or P.insert(a, here)
         q.handle_left_type = q.handle_right_type = "FREE"
         left[fc.data_path, fc.array_index] = list(q.handle_left)
         for n in reversed(range(len(P))):

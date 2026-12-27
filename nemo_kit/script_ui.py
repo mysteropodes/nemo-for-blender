@@ -4,7 +4,7 @@ import os
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import fichiers, panes, reperes, scripts
+from . import fichiers, panes, reperes, script_accord, scripts
 from .lignes_texte import lignes
 
 _nodes = {}                                            # « script_élément » → ce que le script affiche
@@ -136,8 +136,8 @@ def refresh(run):
     have = {q.name for q in wm.ak_js}
     for k in want - have:
         wm.ak_js.add().name = k
-    if run in scripts.open_ and not run.seen:
-        run.seen = True
+    if run in scripts.open_ and (not run.seen or run.asked is not None and run.asked is not run.told):
+        run.seen, run.told = True, run.asked
         _montre(run.id)
     if run.pick and not bpy.app.background:
         i = run.id
@@ -154,7 +154,7 @@ def refresh(run):
 def pic(path):
     """Numéro d'icône d'une image du script"""
     global _pics
-    if not path or not os.path.isfile(path):
+    if not path or script_accord.server("", path) or not os.path.isfile(path):
         return 0
     if _pics is None:
         _pics = bpy.utils.previews.new()

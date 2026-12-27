@@ -1,7 +1,7 @@
 """Déplacer le pivot d'un calque sans que son dessin bouge"""
 import json
 from mathutils import Matrix, Vector
-from . import cadres, dossier, expr_notes, liens, parents_passages, pen_points, physique_notes, reperes, rig
+from . import cadres, dossier, expr_notes, liens, parents_passages, pen_points, reperes, rig
 from .comp import PX
 from .reperes import T
 
@@ -92,7 +92,6 @@ def shift(o, p):
 
 def _offset(o, d):
     """Décale la position et toutes ses clés"""
-    physique_notes.revise(o, by=d)
     for fc in T().curves_for(o, "location", None):
         if fc.array_index < 2 + reperes.is_3d(o):
             for q in fc.keyframe_points:

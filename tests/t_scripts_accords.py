@@ -74,3 +74,15 @@ r = lance("hors.txt"); suit = next((f for f in F0 if f.__name__ == "suit"), None
 ok("hors de l'onglet Motion, le script le dit et attend", r.wait and not T0 and {f.__name__ for f in F0} == {"dit", "suit"} and suit() == .3, F0)
 script_ui._la = lambda: True; ok("revenu dans l'onglet, le volet passe devant", suit() is None and T0 == ["Scripts"], T0); clic(r, 1); ok("et la réponse compte", os.path.exists(F("hors.txt")))
 script_ui._la, panes.show, bpy.app.timers.register = la, montre, old; scripts.keep("scripts_accords.json", {})
+if os.name != "nt":
+    os.mkfifo(F("tuyau")); r = fait_dire(f"var f=new File('{F('tuyau')}');f.open('r');"); ok("seul un vrai fichier se lit", "pas un fichier" in r.err, r.err); r.close(); r = fait_dire(P + f"w('{F('tuyau')}')"); ok("ou s'écrit", not r.wait and "pas un fichier" in r.err, r.err); r.close()
+r = fait_dire("__host(JSON.stringify(['fread',1,'']))"); ok("un chemin est un texte", "texte" in r.err, r.err); r.close()
+r = fait_dire(f"$.writeln(new File('{F('nulle_part.txt')}').remove())"); ok("jeter ce qui n'existe pas ne demande rien", not r.wait and r.log[-1:] == ["false"], (r.err, r.log))
+for q in (bpy.utils.resource_path("LOCAL"), os.path.dirname(bpy.app.binary_path)):
+    r = fait_dire(P + f"w('{q}/essai_kit.txt')".replace("\\", "/")); ok("le dossier du programme est fermé aussi", not r.wait and "réservé" in r.err, (q, r.err)); r.close()
+r = fait_dire(P + f"var n=0;app.scheduleTask('n++',50,true);w('{F('tache.txt')}')"); ok("une question d'un script sans fenêtre", bool(r.wait)); clic(r, 1)
+t0 = list(r.timers.values()); ok("accordée, ses tâches continuent et le volet se vide", len(t0) == 1 and not r.stop and r not in scripts.open_ and t0[0]() is not None, (len(t0), r.stop, r.err)); r.close()
+import time as _t; from bl_ext.user_default.nemo_kit import js
+r = fait_dire("app.scheduleTask('throw Error(\"" + js.LATE + "\")',50,true)"); t0 = list(r.timers.values()); a = t0[0]() if t0 else 0; ok("une tâche sans fin n'est pas relancée", t0 and a is None and not r.timers, (a, r.err)); r.close()
+r = fait_dire("var w=new Window('palette','P');w.add('button',undefined,'Va').onClick=function(){" + ECRIT % F("deux.txt") + "};w.show()"); T1 = []; montre = script_ui._montre; script_ui._montre = T1.append; clic(r, 0)
+ok("chaque question se montre, même si le volet l'a déjà été", r.asked is not None and len(T1) == 1, T1); script_ui._montre = montre; clic(r, 0); r.close(); scripts.keep("scripts_accords.json", {})

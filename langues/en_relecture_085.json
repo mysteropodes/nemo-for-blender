@@ -6,5 +6,9 @@
  "lancer une commande du menu": "run a menu command",
  "ce dossier est réservé à Blender et à Nemo Kit : un script n'y écrit pas": "this folder is reserved for Blender and Nemo Kit: a script does not write there",
  "« {0} » attend une réponse": "“{0}” is waiting for an answer",
- "Ouvrir l'onglet Motion : le volet Scripts s'y met devant": "Open the Motion tab: the Scripts panel comes to the front there"
+ "Ouvrir l'onglet Motion : le volet Scripts s'y met devant": "Open the Motion tab: the Scripts panel comes to the front there",
+ "un chemin est un texte": "a path is a text",
+ "écrire ce chemin comme d'habitude, avec la lettre du disque": "write this path the usual way, with the drive letter",
+ "ce n'est pas un fichier : ": "this is not a file: ",
+ "image illisible": "unreadable image"
 }

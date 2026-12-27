@@ -35,6 +35,7 @@ class Run:
         self.ui, self.err, self.log, self.busy, self.dead, self.wait = [], "", [], False, False, None
         self.ok, self.no, self.asked, self.stop, self.timers = set(), set(), None, False, {}      # accords donnés, refusés ; boutons de la question qui attend
         self.text, self.since, self.homes = "", 0, script_accord.homes()
+        self.inside, self.shown, self.told = 0, False, None      # dans une commande ou un fichier ; a eu sa propre fenêtre ; question déjà signalée
         self.done = self.button = False                # une étape d'annulation refermée : le travail est fait ; lancé par un bouton
         self.thread = threading.Thread(target=self._loop, name="nemo-kit-script", daemon=True)
         self.thread.start()
@@ -54,8 +55,12 @@ class Run:
         self.js.close()
         self.asks.put(("idle", None))
 
-    def _serve(self, alive):
-        while alive():
+    def _serve(self, alive, ready=False):
+        """Sert les clics tant que ça vit. Le script n'a la main que quand Blender l'attend : on regarde s'il vit encore avant de rendre la main"""
+        on = alive()
+        if on and ready:
+            self.asks.put(("idle", None))
+        while on:
             job = self.jobs.get()
             if job is None:
                 self.stop = True
@@ -68,7 +73,8 @@ class Run:
             except Exception as e:
                 self.err = str(e)
             self._snap()
-            if alive():
+            on = alive()
+            if on:
                 self.asks.put(("idle", None))
 
     def _snap(self):
@@ -83,7 +89,11 @@ class Run:
         if self.stop:
             raise Closed("arrêté")
         if op in LOCAL:
-            return LOCAL[op](self, *a)
+            self.inside += 1
+            try:
+                return LOCAL[op](self, *a)
+            finally:
+                self.inside -= 1
         if op == "modal":
             return self._modal(a[0])
         return self.post(op, *a)
@@ -101,8 +111,7 @@ class Run:
         """Une boîte de dialogue : le script attend ici, et ses boutons continuent de marcher"""
         old, self.wait = self.wait, i
         self._snap()
-        self.asks.put(("idle", None))
-        self._serve(lambda: not self.stop and self.js.run(f"__isOpen({i})") == "true")
+        self._serve(lambda: not self.stop and self.js.run(f"__isOpen({i})") == "true", True)
         self.wait = old
         if self.stop:
             raise Closed("arrêté")
@@ -112,6 +121,8 @@ class Run:
     def send(self, code):
         """Donne du travail au script et sert ses demandes jusqu'à ce qu'il ait fini, ou qu'il attende un clic"""
         from . import script_host, script_reperes
+        if self.stop:
+            return
         script_reperes._known.clear()                     # un « annuler » a pu tout recréer entre-temps
         self.jobs.put(code)
         self.busy = True
@@ -122,7 +133,11 @@ class Run:
                 except queue.Empty:
                     if not self.thread.is_alive():
                         break
-                    continue
+                    if self.inside:
+                        continue
+                    self.err = js.LATE                  # le moteur lui-même ne rend plus la main : Blender n'attend pas
+                    self.close()
+                    break
                 if len(q) < 3:                         # le script a fini ou attend. Ses propres demandes ont toutes une réponse à recevoir
                     break
                 op, a, box = q
@@ -201,6 +216,8 @@ def _blob(_r, s):
     """Une image écrite dans le texte du script"""
     import hashlib
     b = s.encode("latin-1", "replace")
+    if not b.startswith((b"\x89PNG\r\n", b"\xff\xd8\xff", b"GIF8")) or len(b) > 20_000_000:
+        raise ValueError("image illisible")
     p = os.path.join(tempfile.gettempdir(), "ak_script_" + hashlib.md5(b).hexdigest()[:12] + ".png")
     if not os.path.exists(p):
         with open(p, "wb") as f:
@@ -257,12 +274,16 @@ LOCAL = {**OPS, "path": _path, "home": lambda _r, p: machine.short(p), "system":
 # ---------------------------------------------------------------- ce qui demande une fenêtre de Blender
 def _later(run, i, ms, again):
     def tick():
+        nonlocal again
         run.timers.pop(i, None) if not again else None
         if run.stop or run.dead:
             return None
         if run.busy or run.wait or reperes.gesture():
             return .1
         run.send(f"__runTask({i})")
+        if js.LATE in run.err:                         # il recommencerait aussitôt
+            run.timers.clear()
+            again = False
         after(run)
         return max(.03, ms / 1000) if again else None
     run.timers[i] = tick
@@ -288,7 +309,7 @@ def special(run, op, a):
         s = script_reperes.scene(a[0])
         s.frame_set(round(script_reperes.t2f(s, a[1])))
         old = s.render.filepath, s.render.image_settings.file_format
-        s.render.filepath, s.render.image_settings.file_format = a[2], "PNG"
+        s.render.filepath, s.render.image_settings.file_format = a[2].replace("{", "{{").replace("}", "}}"), "PNG"
         try:
             bpy.ops.render.render(write_still=True, scene=s.name)
         finally:
@@ -335,7 +356,7 @@ def _save(run):
 
 
 def _shot(run, i, t, p):
-    p = place(run, p)
+    p = place(run, p if p.lower().endswith(".png") else p + ".png")
     run.post("shot", i, t, p)
 
 
@@ -367,10 +388,13 @@ def after(run, op=None):
     """Après chaque passage du script : redessiner, dire ce qui n'a pas marché"""
     from . import script_host, script_reperes, script_ui
     if run.ui or run.wait:
+        run.shown = run.shown or run.asked is None
         if run not in open_:
             open_.append(run)
-    elif run in open_ or not run.timers:
+    elif run.shown or not run.timers:
         run.close()
+    elif run in open_:                                 # la question est passée, ses tâches continuent
+        open_.remove(run)
     script_host.tidy()
     script_ui.refresh(run)
     if op:
