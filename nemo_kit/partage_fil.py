@@ -18,8 +18,9 @@ TETE = struct.Struct("!BII")                            # sorte (M message, D mo
 MESSAGE, MORCEAU, FICHIER = 8 * 2 ** 20, 2 ** 17, 2 ** 30              # tailles les plus grandes acceptées
 PETIT, COURT, PLEIN, RETARD, LENT = 2 ** 19, 2 ** 14, 2 ** 28, 5000, 2 ** 31            # un message de qui n'a pas à envoyer de fichier ; un de ceux qui sont toujours courts ; octets reçus et pas encore lus, avant de faire patienter ; messages, puis octets, qu'un muet laisse s'entasser
 MOITIE = re.compile(rb"(?<!\\)(?:\\\\)*\\u[dD][89a-fA-F]")   # une moitié de caractère : aucun texte n'en contient, et elle ne se réécrit pas
-ATTENTE, SILENCE, BAT = 8.0, 45.0, 10.0                 # secondes : pour se saluer, avant de croire l'autre parti, entre deux signes de vie
+ATTENTE, PRESSE, SILENCE, BAT = 8.0, 1.5, 45.0, 10.0    # secondes : pour se saluer, quand d'autres attendent leur tour, avant de croire l'autre parti, entre deux signes de vie
 COURTS, OBJETS = {"salut", "ici", "media", "redis", "vie"}, 20       # OBJETS : un texte JSON, une fois lu, pèse vingt fois plus en mémoire
+BLOQUE = 120.0                                          # secondes sans pouvoir rien lui envoyer : il ne lit plus
 INVITES, GARDEES, FILE, PAREILS = 24, 8, 5000, 4        # GARDEES : places que ceux qui ne font que commenter ne prennent pas ; FILE : messages d'une même personne qui attendent d'être lus, avant de la faire patienter ; PAREILS : visiteurs d'une même adresse en train de se présenter
 
 
@@ -69,11 +70,13 @@ class Attente:
 class Lien:
     """Une liaison ouverte avec une autre machine"""
 
-    def __init__(self, n, s, role):
+    def __init__(self, n, s, role, ou=""):
+        self.ou, self.marque = ou, s.get_channel_binding("tls-unique") or b""        # marque : ne se connaît qu'aux deux bouts de cette liaison
         self.n, self.s, self.role, self.fichier = n, s, role, 0            # fichier : taille des fichiers qu'on accepte de lui
         self.vite, self.lourd = collections.OrderedDict(), collections.deque()       # les petits messages passent devant
         self.sort, self.entre, self.fichiers, self.nombre, self.poids = memoryview(b""), bytearray(), {}, 0, 0      # nombre, poids : ses messages qui attendent d'être lus
         self.vu, self.dit, self.ferme, self.suivant, self.rang = time.monotonic(), 0.0, False, 1, 0
+        self.laisse = False                             # l'hôte l'a laissé entrer. Avant, il ne peut que se présenter
 
     def depose(self, m, fichier=None, cle=None):
         """cle : un message plus récent de la même clé remplace celui qui n'est pas encore parti (la souris, une valeur qu'on tire)"""
@@ -85,6 +88,10 @@ class Lien:
         else:
             self.lourd.append([m, fichier, 0, self.suivant])
             self.suivant += 1
+
+    def entasse(self):
+        """Octets en mémoire qui attendent de partir vers lui : (ses messages, à lui seul ; les colis, les mêmes pour tous). Le projet du début n'en est pas : il peut être long à recevoir"""
+        return sum(map(len, self.vite.values())), sum(len(f) for m, f, _i, _n in self.lourd if isinstance(f, bytes) and m.get("t") != "bienvenue")
 
     def prochain(self):
         """Ce qui part maintenant, ou None ; une fonction, quand il faut d'abord lire le disque : elle s'appelle sans tenir le verrou"""
@@ -130,7 +137,7 @@ class Fil:
         self.reveil, r = socket.socketpair()
         r.setblocking(False)
         self.sel.register(r, selectors.EVENT_READ, "reveil")
-        self.fil, self.poids, self.visites, self.cles, self.derniers = None, 0, collections.Counter(), None, {}
+        self.fil, self.poids, self.saluent, self.cles, self.derniers = None, 0, [], None, {}
 
     # ------------------------------------------------------------ appelé par Blender
     def ecoute(self, cles, port=0):
@@ -162,10 +169,38 @@ class Fil:
         with self.verrou:
             q = self.liens.get(n)
             if q is not None and not q.ferme:
-                q.depose(m, fichier, cle)
-                if len(q.lourd) + len(q.vite) > RETARD or isinstance(fichier, bytes) and sum(len(x[1]) for x in q.lourd if isinstance(x[1], bytes)) > LENT:
+                (a, b), peu = q.entasse(), q.role == "commenter" and self.cles          # peu : on ne lui fait pas confiance, et ils peuvent être seize
+                if len(q.lourd) + len(q.vite) > RETARD or a > (PLEIN // 16 if peu else PLEIN) or b > (PLEIN if peu else LENT):
                     q.ferme = True                      # il ne lit plus rien
+                q.depose(m, fichier, cle)               # après le compte : un seul gros colis ne fait sortir personne
         self._sonne()
+
+    def laisse(self, n):
+        """L'hôte l'accepte : il peut parler"""
+        with self.verrou:
+            if n in self.liens:
+                self.liens[n].laisse = True
+
+    def _dehors(self, ou):
+        """Combien, venus de là, ont l'invitation mais ne sont pas encore entrés"""
+        with self.verrou:
+            return sum(q.ou == ou and not q.laisse for q in self.liens.values())
+
+    def marque(self, n):
+        with self.verrou:
+            m = self.liens[n].marque if n in self.liens else b""
+        if len(m) < 12:                                 # sans elle, le numéro ne prouverait rien
+            raise ValueError("pas encore présenté")
+        return m
+
+    def adresse(self, n):
+        with self.verrou:
+            return self.liens[n].ou if n in self.liens else ""
+
+    def projets(self):
+        """Combien de personnes sont en train de recevoir le projet : chacune en garde une copie en mémoire"""
+        with self.verrou:
+            return sum(any(q[0].get("t") == "bienvenue" for q in list(x.lourd)[:3]) for x in self.liens.values())
 
     def admet(self, n, taille):
         """Les fichiers qu'on accepte de lui, jusqu'à cette taille. Personne n'en envoie avant d'être présenté"""
@@ -174,9 +209,10 @@ class Fil:
                 self.liens[n].fichier = min(taille, FICHIER)
 
     def retard(self, n):
-        """Fichiers qui attendent de partir vers lui"""
+        """Fichiers et gros messages qui attendent de partir vers lui"""
         with self.verrou:
-            return len(self.liens[n].lourd) if n in self.liens else 0
+            q = self.liens.get(n)
+            return len(q.lourd) + sum(len(b) > PETIT for b in q.vite.values()) if q else 0
 
     def tous(self, role=None):
         with self.verrou:
@@ -260,7 +296,7 @@ class Fil:
             return self._range()
         self._tourne()
 
-    def _entre(self, s, role, cle=None):
+    def _entre(self, s, role, cle=None, ou=""):
         """cle : celle qu'il a prouvée. L'invitation a pu changer pendant qu'il se présentait"""
         try:
             s.setblocking(False)
@@ -273,7 +309,7 @@ class Fil:
                 s.close()
                 return False
             self.compte += 1
-            q = self.liens[self.compte] = Lien(self.compte, s, role)
+            q = self.liens[self.compte] = Lien(self.compte, s, role, ou)
         self.sel.register(s, selectors.EVENT_READ, q)
         self.recus.append(("entre", q.n, role))
         return True
@@ -285,25 +321,40 @@ class Fil:
         except OSError:
             return
         a = (":".join(a[0].split(":")[:4]) if a[0].count(":") > 3 else a[0],)       # en IPv6, une même maison a des milliards d'adresses
-        if len(self.liens) >= INVITES or self.attendus >= INVITES * 2 or self.visites[a[0]] >= PAREILS:
+        if len(self.liens) >= INVITES or not self._place(a[0]):
             s.close()
             return
-        self.visites[a[0]] += 1
-        self.attendus += 1
+        q = {"ou": a[0], "vu": time.monotonic(), "s": s}
+        self.saluent.append(q)
 
         def salue():
             vu, avec = [], self.cles
             try:
                 s.settimeout(ATTENTE)
-                t = contexte(avec, True, vu).wrap_socket(s, server_side=True)
-                self.salues.append((a[0], t, vu[-1], avec[vu[-1]]))
+                t = q["s"] = contexte(avec, True, vu).wrap_socket(s, server_side=True, do_handshake_on_connect=False)
+                t.do_handshake()
+                self.salues.append((q, t, vu[-1], avec[vu[-1]]))
             except (OSError, ValueError, IndexError):   # mauvais secret, ou pas un Nemo Kit
-                s.close()
-                self.salues.append((a[0], None, None, None))
+                q["s"].close()
+                self.salues.append((q, None, None, None))
             self._sonne()
         threading.Thread(target=salue, daemon=True).start()
 
-    attendus = 0
+    def _place(self, ou):
+        """Y a-t-il de la place pour saluer quelqu'un de plus, venu de là ? Sinon le plus ancien cède la sienne, s'il a eu le temps de parler : des visiteurs muets ne tiennent pas la porte fermée"""
+        siens = [q for q in self.saluent if q["ou"] == ou]
+        L = siens if len(siens) >= PAREILS else self.saluent if len(self.saluent) >= INVITES * 2 else None
+        if L is None:
+            return True
+        if time.monotonic() - L[0]["vu"] < PRESSE:
+            return False
+        q = L[0]
+        self.saluent.remove(q)
+        try:
+            q["s"].shutdown(socket.SHUT_RDWR)           # il est attendu ailleurs, qui le fermera
+        except (OSError, ValueError):
+            pass
+        return True
 
     def _tourne(self):
         self.salues = collections.deque()
@@ -319,14 +370,15 @@ class Fil:
                         self._lit(k.data)
                 while self.salues:
                     q = self.salues.popleft()
-                    self.attendus -= 1
-                    self.visites[q[0]] -= 1
+                    attendu = q[0] in self.saluent
+                    if attendu:
+                        self.saluent.remove(q[0])
                     if q[1] is None:
                         continue
-                    if len(self.liens) >= INVITES or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES:      # plus de place
+                    if not attendu or len(self.liens) >= INVITES or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES or self._dehors(q[0]["ou"]) >= PAREILS:      # plus de place
                         q[1].close()
                         continue
-                    self._entre(q[1], q[2], q[3])
+                    self._entre(q[1], q[2], q[3], q[0]["ou"])
                 self._veille()
         finally:
             self._range()
@@ -358,6 +410,7 @@ class Fil:
                     q.sort, q.dit = memoryview(b), time.monotonic()
                 try:
                     q.sort = q.sort[q.s.send(q.sort):]
+                    q.dit = time.monotonic()
                 except (ssl.SSLWantReadError, ssl.SSLWantWriteError):
                     break
                 except (OSError, ValueError):
@@ -398,6 +451,8 @@ class Fil:
                 raise ValueError("message refusé")
             if len(q.entre) < TETE.size + t:
                 return
+            if self.cles and not q.laisse and (sorte == 68 or t > 1024):
+                raise ValueError("pas encore entré")
             b = bytes(memoryview(q.entre)[TETE.size:TETE.size + t])
             del q.entre[:TETE.size + t]
             if sorte == 68:
@@ -415,7 +470,7 @@ class Fil:
             if m.pop("rate", None):                     # l'autre n'a pas pu lire son fichier jusqu'au bout
                 f = n = None
             t = m.get("t")
-            if t.__class__ is str and t in COURTS and len(b) > COURT:
+            if self.cles and not q.laisse and t not in ("salut", "cle", "vie") or t.__class__ is str and t in COURTS and len(b) > COURT:
                 raise ValueError("message refusé")
             if t != "vie":
                 self._range_message(q, m, f if f is not None else b"" if n else None, len(b) * OBJETS + len(f or b""))
@@ -446,6 +501,8 @@ class Fil:
                 self._quitte(q, "renvoye")
             elif t - q.vu > SILENCE:
                 self._quitte(q, "silence")
+            elif len(q.sort) and t - q.dit > BLOQUE:
+                self._quitte(q, "silence")
             elif t - q.dit > BAT and not len(q.sort):
                 with self.verrou:
                     q.depose({"t": "vie"}, cle="vie")
@@ -455,6 +512,8 @@ class Fil:
             if self.liens.pop(q.n, None) is None:
                 return
             q.ferme = True
+            if self.cles and sum(r[5] for r in self.recus if r[0] == "message" and r[4] == q.role and r[1] not in self.liens) > (PLEIN if q.fichier else PLEIN // 16):
+                self._oublie_messages(q.n)              # revenir sans cesse ne contourne pas sa part
         try:
             self.sel.unregister(q.s)
         except (KeyError, ValueError):
@@ -462,6 +521,13 @@ class Fil:
         q.s.close()
         _oublie()
         self.recus.append(("sort", q.n, raison))
+
+    def _oublie_messages(self, n):
+        garde = [r for r in self.recus if r[0] != "message" or r[1] != n]
+        self.poids -= sum(r[5] for r in self.recus if r[0] == "message" and r[1] == n)
+        self.derniers = {k: r for k, r in self.derniers.items() if r[1] != n}
+        self.recus.clear()
+        self.recus.extend(garde)
 
     def _range(self):
         for q in list(self.liens.values()):

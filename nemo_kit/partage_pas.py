@@ -79,7 +79,7 @@ def finit(s):
         if not bpy.ops.ed.undo.poll() or "FINISHED" not in bpy.ops.ed.undo():
             s.dus = 0
     n = 0
-    while _avant_partage(s) and n < 64 and bpy.ops.ed.redo.poll() and "FINISHED" in bpy.ops.ed.redo():
+    while _avant_partage(s) and n < 256 and bpy.ops.ed.redo.poll() and "FINISHED" in bpy.ops.ed.redo():
         n += 1
         s.dit = "Rien de plus à annuler depuis le début du partage"
     s.dus = 0

@@ -1,6 +1,7 @@
 """Travailler à plusieurs : images, dessins, une panne réparée, et un invité qui ne peut que commenter. Deux Blender"""
 import contextlib, io, sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from a_deux import *
+import porte
 from bl_ext.user_default.nemo_kit import footage, remarques as R, remarques_compo as RC
 texte = lambda: next(o for o in bpy.context.scene.objects if o.type == "FONT")              # il porte le nom de ce qu'il dit
 if HOTE:

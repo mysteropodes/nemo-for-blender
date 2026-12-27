@@ -1,6 +1,7 @@
 """Travailler à plusieurs avec une scène 3D posée dans une compo : elle arrive avec le projet, une compo neuve la retrouve, et les calques autour se partagent. Deux Blender"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from a_deux import *
+import porte
 from bl_ext.user_default.nemo_kit import comp, decor, decor_marques as DM
 def pilotes(c):
     k = DM.du(c); return sum(len(x.animation_data.drivers) for x in (k, c.camera, c.camera.data, c.world, c.world.node_tree, *k.instance_collection.objects) if x is not None and x.animation_data)

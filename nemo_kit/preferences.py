@@ -7,6 +7,9 @@ def keys():
     keymap.refresh()
 
 
+LIGNES = []                                             # des réglages ajoutés par d'autres fichiers du kit : f(layout)
+
+
 class AK_Preferences(bpy.types.AddonPreferences):
     bl_idname = __package__
     theme_backup: bpy.props.StringProperty(options={"HIDDEN"})
@@ -39,6 +42,8 @@ class AK_Preferences(bpy.types.AddonPreferences):
         c.prop(self, "roto_python")
         c.prop(self, "roto_modele")
         self.layout.prop(self, "kitsu")
+        for f in LIGNES:
+            f(self.layout)
         r = self.layout.row()
         r.operator("nemo_kit.theme", text="Habillage Nemo Kit")
         s = r.row()

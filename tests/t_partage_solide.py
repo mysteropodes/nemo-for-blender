@@ -1,6 +1,7 @@
 """Travailler à plusieurs : un fichier absent, un départ au mauvais moment, un envoi trop gros ou une avalanche de commentaires ne bloquent personne et ne perdent rien"""
 import contextlib, io, json, sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
+import porte
 from bl_ext.user_default.nemo_kit import partage_avis as PA, partage_colis as C, partage_empreinte as E, partage_messages as P, partage_session as PS, partage_sur as S, remarques as R, remarques_compo as RC
 def casse(*_a): raise OSError("disque plein")
 def journal(): return contextlib.redirect_stderr(io.StringIO())       # l'erreur est voulue : on la lit au lieu de la laisser dans le journal

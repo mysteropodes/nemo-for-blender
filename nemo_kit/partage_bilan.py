@@ -56,7 +56,7 @@ def compare(s, m):
     if trop:
         s.etat.tout_sale = True
     if L:
-        s.envoie({"t": "redis", "c": m["c"], "U": L[:5000]})
+        s.envoie({"t": "redis", "c": m["c"], **({"U": L} if len(L) <= 1000 else {})})        # beaucoup : toute la compo, une demande reste courte
     elif not trop:
         if colis.feuille(k) != m["arbre"]:
             s.fait(colis.pose, k, None, s.medias, {}, m["arbre"])

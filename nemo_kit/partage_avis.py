@@ -6,7 +6,7 @@ from . import partage_colis as colis, partage_fil, remarques, remarques_compo
 
 AVIS, AVIS_TOUS = 2 ** 23, 2 ** 26                      # octets de commentaires en attente : d'une personne qui ne fait que commenter, et de toutes ensemble
 ECRITS, PAQUET = 4 * 2 ** 20, 4 * 2 ** 20               # octets : tout ce qu'ajoutent pendant un partage ceux qui ne font que commenter ; des commentaires, dans un seul message
-DEBIT, REPOS = 2 * 2 ** 20, 10                          # octets de commentaires par seconde vers une même personne ; un rangement d'une seconde laisse ensuite dix secondes à Blender
+DEBIT, REPOS, COUT = 2 * 2 ** 20, 10, .5                          # octets de commentaires par seconde vers une même personne ; un rangement d'une seconde laisse ensuite dix secondes à Blender
 
 
 def recu(s, n, m, droit):
@@ -17,6 +17,10 @@ def recu(s, n, m, droit):
     if not s.hote or droit == "modifier":
         return {"t": "rem", "c": m["c"], "L": L, "nom": s.gens[n]["nom"] if s.hote else "", "tel": [] if s.hote else [str(i) for i in m.get("tel", ())[:2000]]}
     if L and m["c"] in s.etat.compos:                   # une compo inventée ne prend pas la place d'une vraie
+        if s.couts.get(n, 0) > COUT:                    # réunir sans fin ses petits messages ferait attendre les autres
+            refus(s, n, m["c"])
+            return None
+        t = time.monotonic()
         k = n, m["c"]
         q = s.avis.get(k) or {"nom": s.gens[n]["nom"], "L": {}, "poids": 0}
         s.avis[k] = q
@@ -24,6 +28,7 @@ def recu(s, n, m, droit):
             refus(s, n, m["c"])
         if not q["L"]:
             del s.avis[k]
+        s.couts[n] = s.couts.get(n, 0) + time.monotonic() - t
     return None
 
 
@@ -54,6 +59,7 @@ def tour(s):
         q = s.avis.pop(k)
         range_(s, n, {"c": c, "nom": q["nom"], "L": [x[0] for x in q["L"].values()], "fois": {i: x[2] for i, x in q["L"].items()}}, "commenter")
         s.servis[n] = time.monotonic()
+        s.couts.pop(n, None)
         s.avis_apres = time.monotonic() + max(.2, (time.monotonic() - t) * REPOS)
     for n, D in list(s.a_dire.items()):
         if n not in s.gens:

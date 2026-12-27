@@ -6,11 +6,10 @@ import time
 import uuid
 import bpy
 from bpy.app.handlers import persistent
-from . import partage_avis, partage_bilan, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, partage_pas, partage_sur, rangement, remarques_compo
+from . import partage_avis, partage_bilan, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_messages, partage_pas, partage_sur, rangement, remarques_compo
 from .partage_medias import Medias, en_voyage
 from .reperes import gesture
 
-JETON = uuid.uuid4().hex                                # le même pour tous mes partages, tant que Blender est ouvert : revenu après une coupure, je retrouve mes commentaires
 PAS, CALCUL, VIF, PATIENCE, PRESENTE = .05, .35, .08, 60.0, 15.0        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées, avant de renoncer quand plus rien ne part, pour se présenter
 MODES = {"OBJECT", "PAINT_GREASE_PENCIL"}
 _session, VOIR = [None], []                             # VOIR : appelés quand l'écran est à redessiner
@@ -37,6 +36,7 @@ class Session:
         self.a_noter, self.defait, self.dus, self.borne = False, False, 0, 0         # voir partage_pas.py
         self.a_redire, self.redit_apres, self.echec, self.rates = {}, 0.0, None, 0
         self.avis, self.avis_apres, self.a_dire, self.dits, self.servis, self.jetons, self.rendus, self.vifs, self.sortis = {}, 0.0, {}, {}, {}, {}, set(), set(), set()            # commentaires : ceux qui attendent d'être rangés, ceux qu'il reste à dire à chacun
+        self.frappent, self.attendent, self.connus, self.couts, self.invitation, self.tirage, self.numero = {}, {}, {}, {}, b"", b"", ""       # voir partage_entree.py ; secondes passées à lire les commentaires de chacun
         self.arrivees, self.arrivee_apres, self.prepare, self.frappes = [], 0.0, None, {}       # ceux qui arrivent ; {liaison: depuis quand elle est là sans s'être présentée}
 
     # ------------------------------------------------------------ ouvrir, rejoindre, finir
@@ -59,15 +59,27 @@ class Session:
         """Fait sortir quelqu'un. Son invitation ne marche plus : les suivants en reçoivent une neuve, ceux qui sont là restent"""
         r = self.gens.get(n, {}).get("role")
         if r in partage_code.ROLES:
-            self.secrets[r] = partage_code.secret()
-            self.fil.change_cles({k: partage_code.cle(s, k) for k, s in self.secrets.items()})
-            self._codes(self.adresses)
+            qui = self.jetons.get(n)
+            self.connus.pop(qui, None)                  # il ne revient plus sans frapper
+            self.renouvelle(r)
+            for k in [k for k, j in self.jetons.items() if j == qui and k != n]:
+                self.chasse(k)
+        self.chasse(n)
+
+    def chasse(self, n):
+        """Une liaison sort, et rien de ce qu'elle avait encore à dire ne compte"""
         for k in [k for k in self.avis if k[0] == n]:
             del self.avis[k]
         self.attente = [q for q in self.attente if q[0] != n]
         self.sortis.add(n)
         self.fil.renvoie(n)
-        for k in self.fil.tous(r) if r else ():         # d'autres liaisons du même code, pas encore présentées
+
+    def renouvelle(self, r):
+        """L'invitation d'un rôle ne marche plus, une autre la remplace"""
+        self.secrets[r] = partage_code.secret()
+        self.fil.change_cles({k: partage_code.cle(s, k) for k, s in self.secrets.items()})
+        self._codes(self.adresses)
+        for k in self.fil.tous(r):                      # d'autres liaisons du même code, pas encore entrées
             if k not in self.gens:
                 self.fil.renvoie(k)
 
@@ -76,23 +88,26 @@ class Session:
         garde = os.path.join(os.path.dirname(self.dossier), "box.json")
         q = None
         partage_box.reste(garde)                        # un passage qu'un arrêt brutal aurait laissé ouvert
-        while not self.fil.fini:
-            n = partage_box.ouvre(port)
-            q = n or q                                  # un renouvellement raté ne fait pas oublier le passage d'avant
-            if n:
-                partage_box.note(garde, q)
-            if not self.fil.fini:
-                self.box = q or False
-            for _ in range(12000):
-                if self.fil.fini:
-                    break
-                time.sleep(.2)
-        if q and partage_box.ferme(q):
-            partage_box.note(garde, None)
+        try:
+            while not self.fil.fini:
+                n = partage_box.ouvre(port)
+                q = n or q                              # un renouvellement raté ne fait pas oublier le passage d'avant
+                if n:
+                    partage_box.note(garde, q)
+                if not self.fil.fini:
+                    self.box = q or False
+                for _ in range(12000):
+                    if self.fil.fini:
+                        break
+                    time.sleep(.2)
+        finally:                                        # quoi qu'il arrive, ce qui a été ouvert se referme
+            if q and partage_box.ferme(q):
+                partage_box.note(garde, None)
 
     def rejoint(self, code):
         self.role, s, L = partage_code.lit(code)
         self.dit = "Liaison…"
+        self.invitation = s
         self.fil.rejoint(self.role, partage_code.cle(s, self.role), L)
 
     def finit(self, dit=""):
@@ -127,6 +142,7 @@ class Session:
         else:
             if not plein:
                 self._muets()
+                partage_entree.veille(self)
         if self.hote and self.box is not None and not isinstance(self.box, str):
             self._box_dite()
         if self.etat is None and not self.attente and not self.arrivees:
@@ -281,9 +297,9 @@ class Session:
     def _evenement(self, q):
         quoi, n = q[0], q[1]
         if quoi == "entre" and not self.hote:
-            self.dit = "Réception du projet…"
+            self.dit = "Liaison…"
             self.fil.admet(n, partage_fil.FICHIER)
-            self.fil.envoie(n, {"t": "salut", "nom": self.nom, "blender": list(bpy.app.version[:2]), "protocole": partage_messages.PROTOCOLE, "jeton": JETON})
+            self.fil.envoie(n, {"t": "salut", "nom": self.nom, "blender": list(bpy.app.version[:2]), "protocole": partage_messages.PROTOCOLE, **partage_entree.presente(self, n)})
         elif quoi == "entre":
             self.frappes[n] = time.monotonic()
         elif quoi == "rate":
@@ -292,6 +308,7 @@ class Session:
             self.frappes.pop(n, None)
             self.saluent.discard(n)
             self.arrivees = [q for q in self.arrivees if q[0] != n]
+            partage_entree.sorti(self, n)
             if not self.hote:
                 self.finit("Le partage est fini. Le projet reste ouvert chez vous." if self.etat else dernier[0] or "La liaison a été coupée.")
             else:

@@ -1,6 +1,7 @@
 """Comme dans After, toucher une propriété déjà animée pose une clé, au clavier, à la souris ou dans un champ ; les autres restent sans clé.
 Blender sait le faire (clés automatiques limitées aux propriétés animées) mais par un réglage commun à toutes les scènes :
 on ne l'allume que dans les compos, et on remet le sien ailleurs."""
+import contextlib
 import json
 import os
 import bpy
@@ -119,5 +120,6 @@ def unregister():
     if q is not None:
         for k in PREFS:
             setattr(bpy.context.preferences.edit, k, bool(q.get(k)))
-        os.remove(_file())
+        with contextlib.suppress(OSError):              # un autre Blender, qui se ferme en même temps, l'enlève aussi
+            os.remove(_file())
     del bpy.types.Scene.ak_key_all

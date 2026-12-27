@@ -1,6 +1,7 @@
 """Travailler à plusieurs, sécurité : fichiers piégés, chemins qui sortent du dossier, mauvais code, messages abîmés. Rien de ce qui arrive ne doit lancer du code ni toucher au disque ailleurs"""
 import collections, functools, sys, os, time, zlib, socket, struct, json; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
+import porte
 from bl_ext.user_default.nemo_kit import expr_sur, partage_code as K, partage_colis as C, partage_empreinte as E, partage_fil as F, partage_medias as M, partage_messages as P, partage_session as PS, partage_sur as S, rive_calque
 def refuse(f, *a):
     try: f(*a)
@@ -33,6 +34,15 @@ ok("un pilote qui cache du code est remplacé par zéro, un simple calcul reste"
 ok("aucun texte ne se lance à l'ouverture", not any(x.use_module for x in bpy.data.texts), [x.name for x in bpy.data.texts])
 ok("aucun nœud de script", not any(z.script or z.filepath for m in bpy.data.materials if m.node_tree for z in m.node_tree.nodes if z.bl_idname == "ShaderNodeScript"))
 ch = [i.filepath for i in bpy.data.images if i.filepath]; ok("aucune image ne lit hors du dossier du partage", all(med.permis(c) for c in ch), ch)
+# deux caméras pareilles, celle de chacun : elles ne se confondent pas en arrivant l'une après l'autre
+from bl_ext.user_default.nemo_kit import partage_empreinte as E2
+K_ = [bpy.data.objects.new(f"Vue {i}", bpy.data.cameras.new("Vue")) for i in (1, 2)]
+for i, z in enumerate(K_): s.collection.objects.link(z); z[E2.PART] = str(i) * 12
+E2.numerote_blocs({}); P_ = [os.path.join(OUT, f"vue{i}.blend") for i in (1, 2)]
+for z, p in zip(K_, P_): C.desserre(C.emballe([z], p, G), p, G)
+for z in K_: d = z.data; bpy.data.objects.remove(z); bpy.data.cameras.remove(d)
+for i, p in enumerate(P_): C.pose(s, p, med, {str(i) * 12: f"Vue {i + 1}"})
+ok("deux caméras pareilles restent deux", s.objects["Vue 1"].data != s.objects["Vue 2"].data); [bpy.data.objects.remove(s.objects[f"Vue {i}"]) for i in (1, 2)]
 ok("la matière est bien venue, avec ses trois pièges", [z.bl_idname for m in q.data.materials for z in m.node_tree.nodes if z.bl_idname in {"ShaderNodeScript", "ShaderNodeTexImage"}].__len__() == 3)
 ok("la fiche d'un calque Rive ne nomme pas un autre dossier", RC not in q, q.get(RC))
 try: rive_calque.dossier("../../ailleurs"); r = False
@@ -60,9 +70,14 @@ for d, _s, L in os.walk(bpy.utils.system_resource("DATAFILES")):
     if P1: break
 if ok("une police pour l'essai", P1) or P1:
     fo = bpy.data.fonts.load(P1); L = [fo]; S.nettoie(L, med); ok("une police hors du partage est remplacée, et ne sera pas offerte aux autres", not L and not any(P1 == p for p in med.liste()[1]), [x.filepath for x in bpy.data.fonts])
+# des chemins rangés là où personne ne regarde
+bpy.ops.rigidbody.world_add(); rb = s.rigidbody_world.point_cache; rb.use_external = True; rb.filepath = "\\\\serveur\\partage\\x"; g = bpy.data.node_groups.new("Lit", "GeometryNodeTree"); lu, mot = g.nodes.new("GeometryNodeImportOBJ"), g.nodes.new("FunctionNodeInputString"); mot.string = "\\\\serveur\\partage\\x.obj"; g.links.new(lu.inputs[0], mot.outputs[0]); avant = lu.inputs[0].is_linked, rb.filepath
+S.nettoie([s, g], med); ok("une simulation ne garde pas un dossier d'ailleurs", "serveur" in avant[1] and "serveur" not in rb.filepath, rb.filepath); ok("un nœud qui lit un fichier ne reçoit pas son chemin par un fil", avant[0] and not lu.inputs[0].is_linked)
+oublis = [f"{k}.{p.identifier}" for k in S.SORTES for t in [bpy.data.bl_rna.properties[k].fixed_type] for p in t.properties if p.type == "POINTER" and p.fixed_type.identifier in ("PointCache", "RigidBodyWorld", "LibraryWeakReference", "SequenceEditor") and p.fixed_type.identifier not in S._menent()]; ok("Blender dit lui-même où sont les chemins", not oublis and len(S._menent()) > 100, oublis)
+bpy.data.node_groups.remove(g); bpy.ops.rigidbody.world_remove()
 # ce que chacun a le droit de dire
-TOUS = {"salut", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis", "bilan"}
-ok("l'hôte n'écoute pas ce que seul un hôte dit", not {"bienvenue", "non", "gens", "ok"} & (P.RECUS[True, "modifier"] | P.RECUS[True, "commenter"])); ok("celui qui commente ne touche pas au projet", P.RECUS[True, "commenter"] == {"salut", "media", "rem", "ici", "redis"})
+TOUS = {"salut", "porte", "cle", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis", "bilan"}
+ok("l'hôte n'écoute pas ce que seul un hôte dit", not {"bienvenue", "porte", "non", "gens", "ok"} & (P.RECUS[True, "modifier"] | P.RECUS[True, "commenter"])); ok("celui qui commente ne touche pas au projet", P.RECUS[True, "commenter"] == {"salut", "cle", "media", "rem", "ici", "redis"})
 ok("chaque message est prévu", set().union(*P.RECUS.values()) == TOUS)
 # commentaires : on ne touche qu'aux siens
 from bl_ext.user_default.nemo_kit import remarques as R
@@ -84,6 +99,7 @@ for i in range(300): r = R.admet(r, {**r, "reponses": [*r["reponses"], {"id": st
 ok("il reste de la place pour les réponses des autres", len(r["reponses"]) == R.REPONSES - R.RESTE, len(r["reponses"])); ok("ne rien changer ne redit rien", R.admet(r, r, si, "Eve", compo="B") is r)
 # noms de fichiers
 for nom, veut in (("../../x.png", "x.png"), ("C:\\Windows\\x.png", "x.png"), ("a/../b.mp4", "b.mp4"), ("CON.png", "_CON.png"), ("x.png:y.png", "x.png_y.png")): ok("nom rangé : " + repr(nom), S.nom_sur(nom) == veut, S.nom_sur(nom))
+ok("un nom qui se lit à l'envers est redressé", S.nom_sur("a\u202egnp.png") == "a_gnp.png")
 for nom in ("x.py", "x.blend", "..", ".bashrc", "x.png.exe", ""): ok("sorte refusée : " + repr(nom), refuse(S.nom_sur, nom) is True)
 ok("numéro de média qui remonte", refuse(med.annonce, [{"id": "../../../../ab", "noms": ["x.png"], "poids": 1}]) is True)
 ok("un fichier jamais annoncé ne part pas", med.ouvre("0" * 16, "passwd") is None and med.ouvre("../..", "x.png") is None)
@@ -107,7 +123,7 @@ def commente():
 commente()
 def dehors(nom, *M_, salue=True):
     f, q = invite("modifier", K.cle(fort, "modifier"))
-    if salue: f.envoie(1, {"t": "salut", "nom": "Eve", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
+    if salue: [f.envoie(1, m) for m in porte.salut("Eve")]; attend(lambda: len(ses.gens) == 2)
     for m, b in M_: f.envoie(1, m, b)
     q = []; ok(nom, attend(lambda: q.extend(e[0] for e in f.ramasse()) or "sort" in q) and PS.ouverte() is ses, q); f.arrete(); attend(lambda: len(ses.gens) == 1)
 c = s[E.PART]; avant = {u: E.calque(o) for u, o in E.suivis(s).items()}
@@ -128,16 +144,16 @@ dehors("moitié de caractère", ({"t": "ici", "c": "\ud800", "f": 1, "s": []}, N
 dehors("média sans nom", ({"t": "media"}, None))
 dehors("noms qui n'en sont pas", ({"t": "lot", "c": c, "noms": 5}, b"")); dehors("fond infini", ({"t": "lot", "c": c, "reg": {"fond": [float("nan")]}}, b""))
 ok("le projet n'a pas bougé", avant == {u: E.calque(o) for u, o in E.suivis(s).items()} and not os.path.exists(TEMOIN))
-f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
+f1, _q = invite("commenter", K.cle(sec, "commenter")); [f1.envoie(1, m) for m in porte.salut("Zoé")]; attend(lambda: len(ses.gens) == 2)
 # un fichier réécrit pendant qu'il part
 GROS = os.path.join(base, "film.mov"); open(GROS, "wb").write(b"a" * 40 * 2 ** 20); vu = M.Lecture(GROS); ok("un fichier se lit par morceaux", vu[0:5] == b"aaaaa" and len(vu[len(vu) - 3:len(vu) + 9]) == 3)
-n = max(ses.fil.tous()); ses.fil.envoie(n, {"t": "fichier", "id": "1", "nom": "film.mov"}, vu); attend(lambda: False, .1); open(GROS, "wb").write(b"b" * 99); ses.fil.envoie(n, {"t": "fichier", "id": "2", "nom": "petit.png"}, b"fin")
+n = max(ses.fil.tous()); f1._plein = lambda _q: True; ses.fil.envoie(n, {"t": "fichier", "id": "1", "nom": "film.mov"}, vu); attend(lambda: ses.fil.liens[n].lourd[0][2] > 0); open(GROS, "wb").write(b"b" * 99); del f1._plein; ses.fil.envoie(n, {"t": "fichier", "id": "2", "nom": "petit.png"}, b"fin")
 q = []; attend(lambda: q.extend(e for e in f1.ramasse() if e[0] != "message" or e[2]["t"] == "fichier") or len(q) == 2, 20); ok("réécrit pendant l'envoi : l'autre sait qu'il ne l'a pas, la suite arrive", [(e[2]["id"], e[3]) for e in q if e[0] == "message"] == [("1", None), ("2", b"fin")], [(e[0], len(e[3] or b"")) for e in q])
 class Lent(M.Lecture):
     def __getitem__(self, k): time.sleep(1); return super().__getitem__(k)
 ses.fil.envoie(n, {"t": "fichier", "id": "3", "nom": "x"}, Lent(GROS)); time.sleep(.3); t = time.time(); ses.fil.tous(); ses.fil.ramasse(); ok("un disque lent ne fige pas Blender", time.time() - t < .3, time.time() - t); attend(lambda: False, 1.5)
 # une avalanche de petits messages pendant que Blender est occupé
-f2, _q = invite("modifier", K.cle(fort, "modifier")); f2.envoie(1, {"t": "salut", "nom": "Ben", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 3); a, b = sorted(n for n in ses.gens if n)
+f2, _q = invite("modifier", K.cle(fort, "modifier")); [f2.envoie(1, m) for m in porte.salut("Ben")]; attend(lambda: len(ses.gens) == 3); a, b = sorted(n for n in ses.gens if n)
 for i in range(4000): f1.envoie(1, {"t": "ici", "c": c, "f": i, "s": []})
 time.sleep(1); f2.envoie(1, {"t": "ici", "c": c, "f": 7, "s": []}); time.sleep(.5); ok("quatre mille souris n'en font qu'une", len(ses.fil.recus) <= 2, len(ses.fil.recus)); attend(lambda: ses.ici.get(b, {}).get("f") == 7 and ses.ici.get(a, {}).get("f") == 3999); ok("la dernière compte, et l'autre est entendu", (ses.ici[a]["f"], ses.ici[b]["f"]) == (3999, 7), ses.ici)
 vrai, F.FILE = F.FILE, 50
@@ -146,8 +162,23 @@ time.sleep(1); f2.envoie(1, {"t": "redis", "c": c}); time.sleep(.5); k = collect
 f2.envoie(1, {"t": "ici", "c": c, "f": 1, "s": [[]] * 9000}); attend(lambda: b not in ses.gens); ok("une souris démesurée est refusée", set(ses.gens) == {0, a}, ses.gens); f2.arrete()
 f3, _q = invite("commenter", K.cle(sec, "commenter")); attend(lambda: len(ses.fil.tous()) == 2); ses.renvoie(a); attend(lambda: a not in ses.gens); ok("ses autres liaisons sont coupées aussi", attend(lambda: not ses.fil.tous()), ses.fil.tous()); f3.arrete()
 f, q = invite("commenter", K.cle(sec, "commenter")); ok("sorti, son code ne marche plus", q and q[0][0] == "rate", q); f.arrete(); f1.arrete(); sec = K.lit(ses.codes["commenter"])[1]
-f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2); ok("le nouveau code marche", len(ses.gens) == 2, ses.gens)
-L = [invite("commenter", K.cle(sec, "commenter"))[0] for _ in range(F.INVITES - F.GARDEES + 3)]; attend(lambda: False, .5); n = len(ses.fil.tous("commenter")); f, q = invite("modifier", K.cle(fort, "modifier")); ok("ceux qui commentent ne prennent pas toutes les places", n == F.INVITES - F.GARDEES and q and q[0][0] == "entre", (n, q)); [x.arrete() for x in (*L, f)]; attend(lambda: len(ses.fil.tous()) == 1)
+f1, _q = invite("commenter", K.cle(sec, "commenter")); [f1.envoie(1, m) for m in porte.salut("Zoé")]; attend(lambda: len(ses.gens) == 2); ok("le nouveau code marche", len(ses.gens) == 2, ses.gens)
+# quelqu'un qui donne signe de vie mais ne lit plus rien : ce qu'on lui envoie s'entasse chez l'hôte
+MO = b"0" * 2 ** 20
+def muet(role, cle, m, f, fois):
+    """Combien d'octets l'attendent au plus, et s'il est encore là à la fin"""
+    x, _q = invite(role, cle); attend(lambda: len(ses.fil.tous()) == 2); n = max(ses.fil.tous()); x._plein = lambda _q: True; attend(lambda: False, .3); lien = ses.fil.liens[n]; haut = 0
+    for i in range(fois):
+        ses.fil.envoie(n, m, f); haut = max(haut, sum(lien.entasse()))
+    attend(lambda: n not in ses.fil.tous(), 2); la = n in ses.fil.tous(); x.arrete(); attend(lambda: len(ses.fil.tous()) == 1); return haut / 2 ** 20, la
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "lot"}, MO, 400); ok("un muet qui commente ne garde pas plus de 256 Mo chez l'hôte", 200 < h < 260 and not la, (h, la))
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "rem", "x": "0" * 2 ** 22}, None, 80); ok("en messages, seize fois moins", 8 < h < 21 and not la, (h, la))
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "bienvenue"}, MO, 400); ok("un gros projet au début ne fait sortir personne", h < 1 and la, (h, la))
+h, la = muet("modifier", K.cle(fort, "modifier"), {"t": "lot"}, MO, 400); ok("celui qui modifie a plus de place", h > 380 and la, (h, la))
+n0 = len(ses.fil.tous("commenter")); L = [invite("commenter", K.cle(sec, "commenter"))[0] for _ in range(F.PAREILS + 3)]; attend(lambda: False, .5); n = len(ses.fil.tous("commenter")) - n0; ok("d'une même adresse, peu de liaisons sans être entré", n == F.PAREILS, n); [x.arrete() for x in L]; attend(lambda: len(ses.fil.tous()) == 1)
+muets = [socket.create_connection(("127.0.0.1", port)) for _ in range(F.PAREILS)]; attend(lambda: False, F.PRESSE + .3); f, q = invite("commenter", K.cle(sec, "commenter")); ok("des visiteurs muets ne ferment la porte à personne", attend(lambda: len(ses.fil.tous()) == 2), q); f.arrete(); [x.close() for x in muets]; attend(lambda: len(ses.fil.tous()) == 1 and not ses.fil.saluent); ok("et ne laissent rien derrière eux", not ses.fil.saluent)
+vrai, F.Fil._dehors = F.Fil._dehors, lambda _s, _ou: 0         # comme s'ils venaient chacun de chez eux
+L = [invite("commenter", K.cle(sec, "commenter"))[0] for _ in range(F.INVITES - F.GARDEES + 3)]; attend(lambda: False, .5); n = len(ses.fil.tous("commenter")); f, q = invite("modifier", K.cle(fort, "modifier")); ok("ceux qui commentent ne prennent pas toutes les places", n == F.INVITES - F.GARDEES and q and q[0][0] == "entre", (n, q)); [x.arrete() for x in (*L, f)]; attend(lambda: len(ses.fil.tous()) == 1); F.Fil._dehors = vrai
 tombes = 0
 for i in range(15):                                     # l'erreur d'une liaison coupée net restait dans OpenSSL, et la suivante la prenait pour elle
     f, q = invite("modifier", K.cle(fort, "modifier")); f.admet(1, 0); attend(lambda: False, .05); q += f.ramasse(); tombes += any(e[0] == "sort" for e in q); n = max(ses.fil.tous(), default=1)

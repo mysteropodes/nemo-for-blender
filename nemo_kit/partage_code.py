@@ -27,6 +27,21 @@ def cle(s, role):
     return hmac.new(s, b"nemo-kit partage " + role.encode(), hashlib.sha256).digest()
 
 
+def gage(a):
+    """S'engager sur un tirage sans le montrer"""
+    return hashlib.sha256(b"nemo-kit gage " + a).hexdigest()
+
+
+def numero(marque, a, b):
+    """Quatre chiffres, les mêmes des deux côtés d'une liaison. marque : l'empreinte de cette liaison, que TLS ne donne qu'à ses deux bouts ; a, b : le tirage de l'invité et celui de l'hôte"""
+    return f"{int(hashlib.sha256(b'nemo-kit numero ' + bytes([len(marque)]) + marque + a + b).hexdigest(), 16) % 10000:04d}"
+
+
+def preuve(passe, marque):
+    """Qu'on a le laissez-passer, sans le montrer ; ne sert que sur cette liaison"""
+    return hmac.new(passe, b"nemo-kit retour " + marque, hashlib.sha256).hexdigest()
+
+
 def ecrit(role, s, adresses):
     """Le code d'une invitation. adresses : [(adresse, port)]"""
     b = bytearray([VERSION, ROLES.index(role)]) + s
@@ -48,6 +63,8 @@ def lit(code):
             raise Illisible("code incomplet")
         role, s, L, i = ROLES[corps[1]], corps[2:2 + SECRET], [], 2 + SECRET
         while i < len(corps):
+            if len(L) == ADRESSES:
+                raise Illisible("code incomplet")
             n = {4: 4, 6: 16}[corps[i]]
             q = corps[i + 1:i + 3 + n]
             if len(q) != n + 2:
