@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 **New**
-- **Shape or Mask with the Pen**: with a layer selected, two buttons at the top of the comp say what the Pen draws, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the Pen does what it did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path.
+- **Shape or Mask, with the Pen and the shape tools**: with a layer selected, two buttons at the top of the comp say what you draw, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the tools do what they did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path. Double-clicking a shape tool puts a mask at the size of the layer.
 
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 

@@ -53,7 +53,7 @@
 "Glisser pour déplacer la vue. Double-clic sur l'outil : tout voir": "Drag to move the view. Double-click the tool: see everything",
 "Clic : zoom avant. Alt+clic : zoom arrière. Glisser : zoom continu. Double-clic sur l'outil : 100 %": "Click: zoom in. Alt+click: zoom out. Drag: continuous zoom. Double-click the tool: 100%",
 "Cliquer dans la compo, puis taper. Glisser : dessiner le cadre du texte. Échap pour finir": "Click in the comp, then type. Drag: draw the text box. Esc to finish",
-"Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Image choisie : pose un masque": "Drag to draw, click for the default size. Shift: equal proportions, Alt: from the center, Space: move it. Double-click the tool: at comp size. Image chosen: adds a mask",
+"Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Calque choisi : forme ou masque, au choix en haut de la compo": "Drag to draw, click for the default size. Shift: equal proportions, Alt: from the center, Space: move it. Double-click the tool: at comp size. Layer selected: shape or mask, chosen at the top of the comp",
 "Voir une seule couche : rouge, vert, bleu ou alpha. La même touche encore : toutes": "See one channel: red, green, blue or alpha. The same key again: all",
 "Voir une couche": "See a Channel",
 "Afficher : Propriétés animées": "Show: Animated Properties",

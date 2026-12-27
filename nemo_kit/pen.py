@@ -216,7 +216,7 @@ class AK_OT_pen(bpy.types.Operator):
     def start(self, context):
         """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur le calque choisi, ou sur un nouveau calque"""
         if self.o is None:
-            src = pen_choix.cible(context) if pen_choix.fait(context) == pen_choix.MASQUE else None
+            src = pen_choix.decoupe(context)
             self.o, self.fresh = new_layer(context, src), True
             self.o["ak_neuve"] = True
             if src is None:

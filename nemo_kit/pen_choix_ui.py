@@ -1,16 +1,16 @@
-"""Les deux boutons Forme et Masque, en haut de la compo, tant que la plume est en main et qu'un calque est choisi"""
+"""Les deux boutons Forme et Masque, en haut de la compo, tant que la plume ou un outil de forme est en main et qu'un calque est choisi"""
 import bpy
 from bpy.props import EnumProperty
 from . import pen, pen_choix
 from .outil_actif import current
 
 NOMS = ((pen_choix.FORME, "Forme", "Dessiner une forme : elle a son propre calque", "CURVE_BEZCURVE"),
-        (pen_choix.MASQUE, "Masque", "Dessiner un masque sur le calque choisi : fermer le tracé pour découper", "MOD_MASK"))
+        (pen_choix.MASQUE, "Masque", "Dessiner un masque : il découpe le calque choisi", "MOD_MASK"))
 
 
 class AK_OT_plume_fait(bpy.types.Operator):
-    "Ce que la plume dessine"
-    bl_idname, bl_label, bl_options = "nemo_kit.plume_fait", "La plume dessine", {"REGISTER", "UNDO"}
+    "Forme ou masque : ce que dessinent la plume et les outils de forme"
+    bl_idname, bl_label, bl_options = "nemo_kit.plume_fait", "Forme ou masque", {"REGISTER", "UNDO"}
     quoi: EnumProperty(items=[q[:3] for q in NOMS])
 
     @classmethod
