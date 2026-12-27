@@ -119,6 +119,7 @@
 "Travail à plusieurs": "多人协作",
 "On vous a annoncé. Votre numéro : {0}": "正在等待对方允许。您的号码：{0}",
 "Laisser entrer": "允许进入",
+"Voit-elle le même numéro ? Demandez-lui.": "对方看到的是同一个号码吗？请向对方确认。",
 "Refuser": "拒绝",
 "Demandez d'abord son numéro à cette personne, par téléphone ou par message : il doit être le même": "请先通过电话或消息询问对方的号码：两边必须一致",
 "Cette personne n'entre pas, et l'invitation qu'elle a utilisée ne marche plus": "此人不会进入，其使用的邀请码也随即失效",

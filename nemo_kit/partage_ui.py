@@ -153,6 +153,7 @@ def _attendent(l, s):
         r.alert = True
         r.label(text=f"« {q['nom']} » veut entrer", icon="USER")
         b.label(text=f"{bpy.app.translations.pgettext_iface(ROLES[q['role']])} · n° {q['numero']}", translate=False)
+        b.label(text="Voit-elle le même numéro ? Demandez-lui.")
         r = b.row(align=True)
         for do, t, i in (("ACCEPTE", "Laisser entrer", "CHECKMARK"), ("REFUSE", "Refuser", "X")):
             o = r.operator("nemo_kit.partage", text=t, icon=i)
