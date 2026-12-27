@@ -3,7 +3,7 @@ import os, sys, time, traceback; sys.path.insert(0, os.environ["AK_TESTS"])
 import commun
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, folders, dossier, dossiers_lus, folder_time as ft, fx, layers, mattes, precomp, units, expr_commandes, expr_notes
+from bl_ext.user_default.nemo_kit import comp, comp_layer as cl, folders, dossier, dossiers_lus, folder_time as ft, fx, layers, mattes, precomp, units, expr_commandes, expr_notes, caches, groupes_3d
 T = units.T(); C = bpy.context; D = bpy.data; O = D.objects; op = bpy.ops.nemo_kit
 def va(s): C.window.scene = s; commun.sc = s
 def tri(s=None): s = s or C.scene; folders.settle(s); layers.sync_stack(s); cl.settle(s); T.refresh_visibility(s); C.view_layer.update()
@@ -76,6 +76,7 @@ def plusieurs():
 def masques():
     A, B, k = scene(7); va(B); m = lay("RECT", "Cache", s=.1); ok("cache posé", not mattes.give(C, O["Rond"], m)); a = fx.add(C, O["Carré"], "glow"); O["Rond"].active_material.ak_mode = "ADD"; O["Rond"].location.x = 0; T.set_span(O["Rond"], 1, 50); tri(); va(A); tri(); defait("caches, effets et modes dans les calques", A, k)
     A, B, k = scene(7); va(B); lay("RECT", "Petit", (1, 1, 1), 0, .4, .1); T.pick(C, []); op.add_layer(kind="ADJUST"); fx.add(C, C.object, "invert"); tri(); va(A); tri(); r = defait("calque d'effets dedans", A, k); ok("un dossier le garde pour son contenu", len(r[1]) == 1, r)
+    A, B, k = scene(7); x = lay("RECT", "Trou", s=.12); mattes.settle(A); groupes_3d.decoupe(type("R", (), {"report": lambda *a: None})(), C, k, x); mattes.settle(A); tri(); ok("masque dessiné sur la compo posée", len(caches.drawn(k)) == 1); r = defait("masque dessiné", A, k); ok("un dossier garde ce masque", len(r[1]) == 1 and any(len(caches.drawn(o)) == 1 for o in A.objects), r)
 def annule():
     A, B, k = scene(6); r0 = px(20); bpy.ops.ed.undo_push(message="base"); T.pick(C, [k]); bpy.ops.ed.undo_push(message="choix"); op.unprecompose("EXEC_DEFAULT", True); n = len(cl.uses(C.scene)); bpy.ops.ed.undo(); a = len(cl.uses(C.scene)); e = ecart(px(20), r0); ok("annuler la remet", (n, a) == (0, 1) and e[1] == 0, (n, a, e))
 def fichier():
