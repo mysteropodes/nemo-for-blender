@@ -17,7 +17,17 @@ def rend(*_):
         k = _attente.pop(b.name, None)
         if k:
             size, wide, force, *color = k
-            b.size, b.unprojected_size, b.strength, b.color = round(size), wide, force, color
+            b.size, b.unprojected_size, b.strength, b.color = round(size) or b.size, wide or b.unprojected_size, b.strength if force < 0 else force, color
+
+
+def couleur(nom):
+    """La couleur que ce pinceau reprendra quand Blender le sortira de sa bibliothèque, ou None"""
+    return tuple(_attente[nom][3:]) if nom in _attente else None
+
+
+def promet(nom, c):
+    """Un pinceau pas encore sorti de la bibliothèque prendra cette couleur ; 0 et -1 : sa taille et sa force restent celles qu'il aura"""
+    _attente[nom] = [*_attente.get(nom, (0, 0, -1))[:3], *(float(v) for v in c[:3])]
 
 
 @bpy.app.handlers.persistent

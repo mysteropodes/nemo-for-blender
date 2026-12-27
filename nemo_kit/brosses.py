@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
 from . import brosse_trait as bt
-from . import brosse_texture, bucket, fichiers, langue, paint, traits_pose
+from . import brosse_texture, bucket, couleurs_dessin, fichiers, langue, paint, traits_pose
 
 FILE = "brosses.json"
 PLAIN = "Pinceau simple"                                # aucune brosse du kit : le trait de Blender tel quel
@@ -190,7 +190,8 @@ class Trait:
 
     def __init__(self, brush):
         self.b, self.seed = values(), random.getrandbits(30)
-        self.color = tuple(bt.nuance(brush.color, self.b, self.seed))
+        c = couleurs_dessin.read(bpy.context, "FILL") if self.b["sorte"] == "FILL" else brush.color     # un aplat est un fond
+        self.color = tuple(bt.nuance(c, self.b, self.seed))
         self.alpha = brush.strength
 
     def rows(self, P, F, T, r):
@@ -209,7 +210,7 @@ class Trait:
             bucket.lay_down(dr, [g.home(L[0][0])], plain(self.color, self.alpha), place="FRONT")
         else:
             traits_pose.write(dr, n, L, g.home, [self.color] * len(L), paint.LINE)
-            brosse_texture.pose(dr, n, [(q / g.wide, w) for q, w, _a in L], self.b, self.seed, g.wide)
+            brosse_texture.pose(dr, n, [(q / g.wide, w) for q, w, _a in L], self.b, self.seed, g.wide, bt.grosseur(self.b, g.r))
         return P, 2 * g.r * g.wide, closed or self.b["sorte"] == "FILL"
 
 
@@ -249,7 +250,7 @@ def dress(dr, rows, go, home, scale):
         else:
             L = [(q, w / scale, o) for q, w, o in bt.habille(P, F, np.zeros(len(P)) + .3, r, a, b, seed)]
             traits_pose.write(dr, k, L, home, [c] * len(L), paint.LINE)
-            brosse_texture.pose(dr, k, [(q / scale, w) for q, w, _o in L], b, seed, scale)
+            brosse_texture.pose(dr, k, [(q / scale, w) for q, w, _o in L], b, seed, scale, bt.grosseur(b, r / scale))
         new[i] = range(k, len(dr.strokes))
         done += 1
     for i in range(n):
@@ -306,8 +307,8 @@ class AK_Brosse(bpy.types.PropertyGroup):
     reponse: number("Sensibilité", "Vers la droite, une main légère marque déjà ; vers la gauche, il faut appuyer", "reponse", "NONE")
     voile: number("Opacité à la pression", "Ce que la pression du stylet enlève à l'opacité", "voile")
     vitesse: number("Vitesse", "Un geste rapide affine le trait. Utile à la souris", "vitesse")
-    debut: number("Pointe au début", "Part du trait où l'épaisseur monte", "debut")
-    fin: number("Pointe à la fin", "Part du trait où l'épaisseur descend", "fin")
+    debut: number("Pointe au début", "Sa longueur en part de la plus longue. Elle suit la taille du pinceau, pas la longueur du trait", "debut")
+    fin: number("Pointe à la fin", "Sa longueur en part de la plus longue. Sur un trait court, elle se raccourcit", "fin")
     plat: number("Plume plate", "0 : ronde. Plus haut, l'épaisseur dépend de la direction du trait", "plat")
     angle: number("Angle de la plume", "Inclinaison de la plume plate, en degrés", "angle", "NONE")
     taille_var: number("Épaisseur irrégulière", "Variations d'épaisseur le long du trait, ou d'une tache à l'autre", "taille_var")

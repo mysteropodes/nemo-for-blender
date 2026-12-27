@@ -4,7 +4,7 @@ Pinceau d'ombre : des traits de couleur qui séparent les zones pour le pot, vis
 import time
 import bpy
 import numpy as np
-from . import anim2d, brosses, bucket, canvas, cases, guides2d, liens, paint
+from . import anim2d, brosse_trait, brosses, bucket, canvas, cases, guides2d, liens, paint
 from .comp import PX, frame
 from .reperes import T, in_comp
 from .traits_pose import add, flat, plane, rewrite, take
@@ -241,11 +241,18 @@ class Geste:
             self.F, self.H = list(np.interp(u, v, self.F)), list(np.interp(u, v, self.H))
             self.P, self.closed = list(P), g[1]
 
+    def calm(self, context):
+        """Le geste sans son tremblement. Pendant le trait comme au relâcher : lâcher la souris ne le redessine pas"""
+        libre = self.kind == "BRUSH" and not self.rule and context.scene.ak_flot.force < 100
+        return brosse_trait.calme(self.P) if libre and not self.fini else np.array(self.P, float)
+
     def write(self, context, last=False):
         o = context.object
         dr = bucket.shown(o.data.layers.active, self.fr)
         if self.look:
+            brut, self.P = self.P, self.calm(context)
             live["path"] = self.look.write(dr, self.n, self, last)
+            self.P = brut
             anim2d.touch(o)
             context.area.tag_redraw()
             return
@@ -258,7 +265,7 @@ class Geste:
         else:
             col = (*self.brush.color, 1)
         st = dr.strokes[self.n]
-        for p, q, r, a in zip(st.points, self.home(np.array(self.P)), self.R, self.A):
+        for p, q, r, a in zip(st.points, self.home(self.calm(context)), self.R, self.A):
             p.position, p.radius, p.opacity, p.vertex_color = (*q, 0), r, a, col
         st.cyclic = self.kind in {"G_BOX", "G_CIRCLE"}
         dr.tag_positions_changed()
@@ -284,13 +291,10 @@ class Geste:
         if event.type != "LEFTMOUSE" or event.value != "RELEASE":
             return {"RUNNING_MODAL"}
         live.update(on=False, path=None)
-        if self.kind == "BRUSH" and not self.rule and len(self.P) > 8 and context.scene.ak_flot.force < 100:
-            P = np.array(self.P)
-            for _ in range(3):
-                P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
-            self.P = list(P)
         if self.look and context.scene.ak_flot.predict and self.kind == "BRUSH":
+            self.P = list(self.calm(context))
             self.neat()
+            self.fini = True
         self.write(context, True)
         dr, n = bucket.shown(lay, self.fr), self.n
         if self.shade:
@@ -305,7 +309,7 @@ class Geste:
         """Le premier point"""
         self.P, self.R, self.A, self.a, self.raw, self.pull = [p], [self.push(event)], [self.alpha(event)], p, p, np.array((event.mouse_region_x, event.mouse_region_y), float)
         self.F, self.H, self.t0 = [event.pressure], [0.0], time.perf_counter()
-        self.rule, self.rank, self.axes, live["path"] = None, 0, [], None
+        self.rule, self.rank, self.axes, self.fini, live["path"] = None, 0, [], False, None
 
     def finish(self, context, o, n):
         tell(self, context, finish(context, o, n, straight=True))

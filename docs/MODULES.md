@@ -1,6 +1,6 @@
 # Every file
 
-The 615 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 616 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -143,6 +143,7 @@ The comp, its layers, the effects, the render.
 | `comp_retour.py` | Revenir dans une compo par le sélecteur de scène de Blender : ses compos posées s'accordent aussitôt, comme par la navigation du kit |
 | `convert.py` | Formats que Blender ne sait pas lire : convertis par sips (Mac) ou par ffmpeg s'ils sont sur la machine |
 | `couleur.py` | Calque de couleur : le pot peint sur un calque à part, juste sous le trait, pour toute la suite de dessins, intermédiaires compris |
+| `couleurs_dessin.py` | Le fond et le contour du dessin image par image : les mêmes carrés que pour les calques |
 | `courbes.py` | Les courbes d'animation d'un objet, vues sans rien d'autre du kit |
 | `curves.py` | Effet Courbes : la courbe vit dans un petit groupe de nœuds par effet, branché dans toutes les matières qui la suivent |
 | `dims.py` | Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe |
@@ -302,6 +303,7 @@ The comp, its layers, the effects, the render.
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
+| `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot_place.py` | Déplacer le pivot d'un calque sans que son dessin bouge |
 | `pixels.py` | Écrire des PNG, connaître la taille d'une image sans l'ouvrir, et ranger les images tirées d'un document (SVG, .ai, PSD) |
 | `planche.py` | La planche : les dessins clés d'un calque, ou d'une compo posée, vus comme un jeu de cartes |
@@ -553,7 +555,6 @@ Timeline, panels, menus, gestures, shortcuts.
 | `pen_plume.py` | La plume de contour progressif : on tire le bord d'un masque ou d'une forme, à l'endroit voulu, pour y adoucir plus ou moins le fondu |
 | `petites_touches.py` | Les petites commandes d'After qui n'ont qu'une touche : toutes les clés, clé d'ancrage, compos voisines, et les signes que Blender ne reconnaît pas sur un clavier français |
 | `pinceau_fond.py` | Pinceau de remplissage : peindre large SOUS le trait, sans l'abîmer |
-| `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot.py` | Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After |
 | `planche_vue.py` | Le volet « Planche » : une vignette par dessin clé du calque choisi, ou de la compo posée |
 | `preferences.py` | Les préférences de l'extension : raccourcis, alignement, influence des lissages, lecteur des modes de fusion, habillage |

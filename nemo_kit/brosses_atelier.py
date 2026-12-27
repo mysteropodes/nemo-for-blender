@@ -6,7 +6,7 @@ import time
 import bpy
 import numpy as np
 from bpy.props import StringProperty
-from . import anim2d, brosse_trait as bt, brosses, brosses_encre as encre, brosses_images, peek, vitrine
+from . import anim2d, brosse_trait as bt, brosses, brosses_encre as encre, brosses_images, couleurs_dessin, peek, vitrine
 from .gfx import Pen, arc, clip, text
 from .project import room
 from .style import ACCENT, DIM, FAINT, PANEL3, TEXT, rgb
@@ -26,7 +26,7 @@ def page():
 def ink():
     """La couleur du pinceau, et celle du papier : clair si elle est foncée"""
     b = brosses._brush()
-    c = tuple(b.color)[:3] if b else (.92, .91, .9)
+    c = couleurs_dessin.read(bpy.context, "FILL") if brosses.held().sorte == "FILL" else tuple(b.color)[:3] if b else (.92, .91, .9)
     return c, rgb("ECE9E3" if .3 * c[0] + .59 * c[1] + .11 * c[2] < .34 else "131215")
 
 
@@ -76,7 +76,7 @@ class Atelier(vitrine.Vitrine):
             c.label(text="Un aplat n'a pas de trait à régler")
             return
         if page() == "COULEUR" and brush:
-            c.prop(brush, "color", text="")
+            c.prop(*((bpy.context.window_manager, "ak_peint_fond") if b.sorte == "FILL" else (brush, "color")), text="")
             c.separator()
         if page() == "MATIERE":
             brosses_images.reglages(c, b)
@@ -168,8 +168,7 @@ def worked(t, v, r, u):
     P, F, T, seed = (np.array(q, float) for q in t)
     if v["sorte"] == "FILL" and len(P) < 3:
         return [], False
-    for _ in range(3 if len(P) > 8 else 0):             # comme le vrai trait au relâcher
-        P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+    P = bt.calme(P)                                     # comme le vrai trait
     L = bt.habille(P, F, bt.vitesses(P, T, r), r, 1, v, int(seed))
     return [(np.c_[Q[:, 0], -Q[:, 1]] * u, R * u, A) for Q, R, A in L], v["sorte"] == "FILL"
 
@@ -187,7 +186,7 @@ class Bouts:
     def show(self, p, box, u, v):
         a, b, y, h = self.band(box, u)
         d = np.linspace(0, 1, 70)
-        R = bt.pointes(d, v["debut"], v["fin"]) * h
+        R = bt.pointes(d, v["debut"], v["fin"], 1 / bt.POINTE) * h
         P = np.c_[a + (b - a) * d, d * 0 + y]
         p.flush()
         encre.draw(encre.batch(("B", v["debut"], v["fin"], *map(round, box)), lambda: ([(P - P[0], R, d * 0 + 1)], False), rgb(DIM)), *P[0])

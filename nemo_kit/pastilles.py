@@ -2,7 +2,7 @@
 Blender ne sait pas superposer deux boutons : la mise en page pose des boutons sans habit, et les carrés se dessinent par-dessus, à la même place."""
 import bpy
 from bpy.props import EnumProperty
-from . import gfx, peinture, toolbar
+from . import couleurs_dessin, gfx, peinture, toolbar
 from .couleurs import srgb
 from .peinture import FILL, LINE
 from .style import DIM, FAINT, PANEL, TEXT, rgb
@@ -15,7 +15,7 @@ WATCHED = ("depsgraph_update_post", "frame_change_post", "undo_post", "redo_post
 
 
 def shown(context):
-    return in_comp(context.scene) and not context.scene.ak_2d and not context.window_manager.ak_native
+    return in_comp(context.scene) and (not context.scene.ak_2d or couleurs_dessin.ici(context)) and not context.window_manager.ak_native
 
 
 def _button(l, do):
@@ -33,6 +33,7 @@ def block(lay, context):
         for w, do in zip((a, b, a), parts):
             k = r.row(align=True)
             k.ui_units_x = w / 20
+            k.active = k.enabled = do != "NONE" or not couleurs_dessin.ici(context)
             _button(k, do)
     lay.separator(factor=.6)
     r = lay.column()
@@ -69,7 +70,8 @@ def strip(l, context):
         _button(k, do)
     r = l.row(align=True)
     r.operator("nemo_kit.color", text="", icon="ARROW_LEFTRIGHT").do = "SWAP"
-    r.operator("nemo_kit.color", text="", icon="PANEL_CLOSE").do = "NONE"
+    if not couleurs_dessin.ici(context):                # un trait a toujours une couleur
+        r.operator("nemo_kit.color", text="", icon="PANEL_CLOSE").do = "NONE"
     r.operator("nemo_kit.pipette", text="", icon="EYEDROPPER")
 
 
@@ -112,8 +114,8 @@ def _pair(x, y, n, off, u, context):
             gfx.text(gx, gy - 4 * u, "?", 11 * u, c, center=True)
 
 
-def _corners(x, y, u):
-    """La double flèche et la pastille barrée, dans les deux coins libres"""
+def _corners(x, y, u, none=True):
+    """La double flèche et la pastille barrée, dans les deux coins libres. none : le dessin n'a pas de pastille barrée"""
     p, a, c, w = gfx.Pen(), (SIDE - BIG) * u, rgb(DIM), 1.3 * u
     cx, cy = x + SIDE * u - a / 2 + 1 * u, y - a / 2 + 1 * u
     p.line(gfx.arc(cx - 3 * u, cy - 3 * u, 5.5 * u, 90, 0, 6), c, w)
@@ -121,7 +123,8 @@ def _corners(x, y, u):
     p.tri((cx + 2.5 * u, cy - 6 * u), (cx, cy - 3 * u), (cx + 5 * u, cy - 3 * u), c)
     k = 5 * u
     cx, cy = x + a / 2 - 1 * u, y - SIDE * u + a / 2 - 1 * u
-    _none(p, cx - k, cy - k, cx + k, cy + k, u)
+    if none:
+        _none(p, cx - k, cy - k, cx + k, cy + k, u)
     p.flush()
 
 
@@ -131,13 +134,13 @@ def _side():
     r = c.region
     if not shown(c) or r.width < 20:
         return
-    u, w = c.preferences.system.ui_scale, _unit(c)
+    u, w, bar = c.preferences.system.ui_scale, _unit(c), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
     rule = int(int(6 * u * .35) * SCALE)                # les arrondis de Blender, un par un : sinon l'écart grandit avec la taille de l'interface
-    y = int(8 * u) + sum(map(len, toolbar.BAR)) * int(w * SCALE) + (len(toolbar.BAR) - 1) * rule + int(5 * u)
+    y = int(8 * u) + sum(map(len, bar)) * int(w * SCALE) + (len(bar) - 1) * rule + int(5 * u)
     x, k = int((r.width - SIDE * w / 20) / 2), w / 20
     y = round(r.view2d.view_to_region(0, 0, clip=False)[1]) - y
     _pair(x, y, BIG * k, ((SIDE - BIG) * k,) * 2, k, c)
-    _corners(x, y, k)
+    _corners(x, y, k, not couleurs_dessin.ici(c))
 
 
 def _top():
@@ -147,8 +150,8 @@ def _top():
     r = c.region
     if not shown(c) or not on_top():
         return
-    u, w = c.preferences.system.ui_scale, _unit(c)
-    x = (8 + 8) * u + (_wide(c, f"Composition : {c.scene.name}") + sum(map(len, toolbar.BAR)) + .35 * .4 * (len(toolbar.BAR) - 1)) * w
+    u, w, bar = c.preferences.system.ui_scale, _unit(c), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
+    x = (8 + 8) * u + (_wide(c, f"Composition : {c.scene.name}") + sum(map(len, bar)) + .35 * .4 * (len(bar) - 1)) * w
     _pair(r.view2d.view_to_region(x, 0, clip=False)[0] + 3 * u, r.height / 2 + 9.5 * u, 13 * u, (9 * u, 6 * u), u, c)
 
 
@@ -177,7 +180,7 @@ def choose(l, context, what):
     r = l.row(align=True)
     r.prop(d, k + "_hexa", text="")
     r.operator("nemo_kit.pipette", text="", icon="EYEDROPPER")
-    if what == LINE:
+    if what == LINE and not couleurs_dessin.ici(context):
         l.prop(d, "ak_peint_largeur", text="Épaisseur")
 
 

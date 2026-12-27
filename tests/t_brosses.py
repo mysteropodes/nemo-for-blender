@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import json, types, numpy as np
-from bl_ext.user_default.nemo_kit import anim2d, bucket, paint, strokes2d as st, traits_pose as tp, brosses as br, brosse_trait as bt, fichiers
+from bl_ext.user_default.nemo_kit import anim2d, bucket, paint, strokes2d as st, traits_pose as tp, brosses as br, brosse_trait as bt, couleurs_dessin as cd, fichiers
 compo(480, 270, (1, 1, 1)); s = bpy.context.scene; s.frame_set(1); rng = np.random.default_rng(3)
 F = fichiers.store(br.FILE, None)[0]; avant = open(F).read() if os.path.exists(F) else None
 P = np.c_[np.linspace(60, 420, 120), 135 + 60 * np.sin(np.linspace(0, 6, 120))]; U = np.ones(120); Z = np.zeros(120)
@@ -41,8 +41,8 @@ def geste(Q, r=9, kind="BRUSH", last=True):
 for n in ("Encre", "Pinceau sec", "Pointillé", "Éclaboussures", "Crayon"):
     br.pick(n); a, z = geste(P); d = dr(); L = [go(st.flat(d, i)) for i in range(a, z)]; q = np.concatenate(L)
     ok(f"{n} : posée à sa place, réécrite et non empilée", z > a and np.abs(q.min(0) - P.min(0)).max() < 45 and np.abs(q.max(0) - P.max(0)).max() < 45 and all(d.strokes[i].material_index == paint.LINE for i in range(a, z)), (z - a, q.min(0), q.max(0)))
-br.pick("Aplat"); a, z = geste(np.c_[240 + 80 * np.cos(np.linspace(0, 6, 60)), 135 + 60 * np.sin(np.linspace(0, 6, 60))]); d = dr(); q = d.strokes[a]
-ok("aplat : une surface fermée, sans trait", z == a + 1 and q.cyclic and q.material_index == paint.FILL and q.hide_stroke and np.allclose(tuple(q.fill_color)[:3], (.8, .1, .1), atol=.01), z - a); ok("le pot n'y touche pas", not bucket.groups(d))
+cd.write(bpy.context, cd.FILL, (.1, .3, .9)); br.pick("Aplat"); a, z = geste(np.c_[240 + 80 * np.cos(np.linspace(0, 6, 60)), 135 + 60 * np.sin(np.linspace(0, 6, 60))]); d = dr(); q = d.strokes[a]
+ok("aplat : une surface fermée, sans trait", z == a + 1 and q.cyclic and q.material_index == paint.FILL and q.hide_stroke and np.allclose(tuple(q.fill_color)[:3], (.1, .3, .9), atol=.01), (z - a, tuple(q.fill_color))); ok("le pot n'y touche pas", not bucket.groups(d))
 s.ak_flot.sym, s.ak_flot.smode = True, "V"; n = len(d.strokes); st.finish(bpy.context, o, n - 1); ok("l'aplat a sa copie en miroir", len(dr().strokes) == n + 1 and dr().strokes[n].material_index == paint.FILL); s.ak_flot.sym = False
 # donner la brosse à des traits posés
 bpy.context.view_layer.objects.active = o; o.select_set(True)
