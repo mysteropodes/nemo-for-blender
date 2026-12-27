@@ -134,7 +134,7 @@ Its safe mode (`BLENDER_MCP_SAFE_MODE=1`) accepts the `bpy.ops.nemo_kit` command
 
 Paste this at the start of the conversation, with the file `docs/PILOTER.md`:
 
-> You work in Blender with the Nemo Kit extension. A comp is a scene, a layer is an object. Use the `bpy.ops.nemo_kit` commands and the `ak_…` properties, not hand-made geometry. Go in small steps, and after each one read the state again and look at the image through the camera. Do not save over my project without asking me.
+> You work in Blender with the Nemo Kit extension. A comp is a scene, a layer is an object. Use the `bpy.ops.nemo_kit` commands and the `ak_…` properties, not hand-made geometry. Go in small steps, and after each one read the state again and look at the image through the camera. Do not save over my project without asking me. If a `.jsx` script asks for a permission, do not answer for me: stop and tell me.
 
 To read the state of the project, the AI can use `nemo.py` in the open Blender:
 
@@ -211,7 +211,8 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 
 - **The first frame is number 0** in a new comp. At 25 frames per second, one second falls on frame 25.
 - **Colors are linear**, as everywhere in Blender, in `.jsx` scripts too. `(.1, .3, 1)` shows as a light blue, not as `#1A4DFF`. To start from a screen color, with `v` between 0 and 1: `v / 12.92` if `v <= .04045`, else `((v + .055) / 1.055) ** 2.4`.
-- **Nemo Kit 0.8.5, first script.** If nothing has loaded the JavaScript engine yet, `bpy.ops.nemo_kit.script_run` can fail with `cannot unpack non-iterable bool object`. Call `js.available()` first. `nemo.py` already does.
+- **Nemo Kit 0.8.5, first script.** If nothing has loaded the JavaScript engine yet, `bpy.ops.nemo_kit.script_run` can fail with `cannot unpack non-iterable bool object`. Call `js.available()` first; 0.8.6 no longer needs it. `nemo.py` already does.
+- **A script that wants to write a file, run a command, export or save asks first**, in a window inside Blender. You answer, not the AI: tell it to wait and let you know. Without a window nobody can answer: export with `nemo.py rendre`, and save with `--vers`.
 - **`{'FINISHED'}` does not prove that a `.jsx` worked.** Its error is only a warning. Read `r.err`, or use `nemo.py`.
 - **The module name** is `bl_ext.user_default.nemo_kit` if you installed the kit from its `.zip`. The middle word changes if you put it in another extension repository.
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.

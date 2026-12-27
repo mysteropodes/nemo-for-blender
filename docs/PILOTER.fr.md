@@ -134,7 +134,7 @@ Son mode protégé (`BLENDER_MCP_SAFE_MODE=1`) accepte les commandes `bpy.ops.ne
 
 À coller au début de la conversation, avec le fichier `docs/PILOTER.fr.md` :
 
-> Tu travailles dans Blender avec l'extension Nemo Kit. Une compo est une scène, un calque est un objet. Sers-toi des commandes `bpy.ops.nemo_kit` et des propriétés `ak_…`, pas de la géométrie à la main. Avance par petites étapes, et après chacune relis l'état et regarde l'image par la caméra. N'enregistre pas par-dessus mon projet sans me demander.
+> Tu travailles dans Blender avec l'extension Nemo Kit. Une compo est une scène, un calque est un objet. Sers-toi des commandes `bpy.ops.nemo_kit` et des propriétés `ak_…`, pas de la géométrie à la main. Avance par petites étapes, et après chacune relis l'état et regarde l'image par la caméra. N'enregistre pas par-dessus mon projet sans me demander. Si un script `.jsx` demande une autorisation, ne réponds pas à ma place : arrête-toi et préviens-moi.
 
 Pour lire l'état du projet, l'IA peut se servir de `nemo.py` dans le Blender ouvert :
 
@@ -211,7 +211,8 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 
 - **La première image porte le numéro 0** dans une compo neuve. À 25 images par seconde, une seconde tombe sur l'image 25.
 - **Les couleurs sont linéaires**, comme partout dans Blender, dans les scripts `.jsx` aussi. `(.1, .3, 1)` s'affiche en bleu clair, pas en `#1A4DFF`. Pour partir d'une couleur de l'écran, avec `v` entre 0 et 1 : `v / 12.92` si `v <= .04045`, sinon `((v + .055) / 1.055) ** 2.4`.
-- **Nemo Kit 0.8.5, premier script.** Si rien n'a encore chargé le moteur JavaScript, `bpy.ops.nemo_kit.script_run` peut échouer sur `cannot unpack non-iterable bool object`. Appelle `js.available()` avant. `nemo.py` le fait déjà.
+- **Nemo Kit 0.8.5, premier script.** Si rien n'a encore chargé le moteur JavaScript, `bpy.ops.nemo_kit.script_run` peut échouer sur `cannot unpack non-iterable bool object`. Appelle `js.available()` avant ; la 0.8.6 n'en a plus besoin. `nemo.py` le fait déjà.
+- **Un script qui veut écrire un fichier, lancer une commande, exporter ou enregistrer le demande** dans une fenêtre de Blender. C'est à toi de répondre, pas à l'IA : dis-lui d'attendre et de te prévenir. Sans fenêtre, personne ne peut répondre : fais faire l'export par `nemo.py rendre`, et l'enregistrement par `--vers`.
 - **`{'FINISHED'}` ne prouve pas qu'un `.jsx` a réussi.** Son erreur n'est qu'un avertissement. Lis `r.err`, ou passe par `nemo.py`.
 - **Le nom du module** : `bl_ext.user_default.nemo_kit` si tu as installé le kit depuis son `.zip`. Le mot du milieu change si tu l'as mis dans un autre dépôt d'extensions.
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
