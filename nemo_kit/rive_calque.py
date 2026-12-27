@@ -9,7 +9,7 @@ import shutil
 import time
 import uuid
 import bpy
-from . import footage, fx, fx_pile, rangement, remap, rive_atelier, rive_moteur, rive_options
+from . import footage, fx, fx_pile, projet_liens, rangement, remap, rive_atelier, rive_moteur, rive_options
 from .comp import PX
 from .couleurs import linear, srgb
 from .fx_noeuds import image_node
@@ -76,18 +76,23 @@ def intact(o, i, genre, depart):
     return valeur(genre, list(v) if genre == "color" else [v]) == (str(depart) if genre == "string" else round(depart, 5) if genre == "number" else int(depart))
 
 
+def cle(ou, nom, genre):
+    """Ce qui reconnaît un contrôle. Ceux de la souris ne viennent pas du fichier : leur nom change avec la langue de l'interface"""
+    return ou, None if ou == 2 else nom, genre
+
+
 def accorde(context, o, d):
     """Les contrôles du calque suivent ce que joue le fichier. Ceux qui existent encore gardent leur valeur, leurs clés et leur nom ; ceux qu'on n'a pas touchés suivent le fichier → combien n'ont pas trouvé de place"""
     veut = reglages(d, rive_moteur.contenu(d["src"])[d["board"]])
     vierges = {i for i, _ou, _nom, genre, v in d["regles"] if any(n == i for n, _k, _on in fx_pile.stack(o)) and intact(o, i, genre, v)}
-    a = {(ou, nom, genre): i for i, ou, nom, genre, _v in d["regles"] if any(n == i for n, _k, _on in fx_pile.stack(o))}
+    a = {cle(ou, nom, genre): i for i, ou, nom, genre, _v in d["regles"] if any(n == i for n, _k, _on in fx_pile.stack(o))}
     for k, i in a.items():
-        if k not in {q[:3] for q in veut}:
+        if k not in {cle(*q[:3]) for q in veut}:
             fx.drop(o, i)
             fx.save(o, [s for s in fx_pile.stack(o) if s[0] != i])
     d["regles"], reste = [], 0
     for ou, nom, genre, v, elements in veut:
-        i = a.get((ou, nom, genre))
+        i = a.get(cle(ou, nom, genre))
         if i is None:
             i = fx.add(context, o, GENRES[genre][0], WIDE)
             if i is None:
@@ -410,7 +415,7 @@ def _avant(*_a):
 @bpy.app.handlers.persistent
 def _range(path="", *_a):
     """À l'enregistrement, les images vont à côté du projet : il s'ouvre et se rend ailleurs, avec ou sans le kit"""
-    if not path or not isinstance(path, str) or not calques():
+    if not path or not isinstance(path, str) or projet_liens.COPY or not calques():     # « Rassembler » a déjà copié les images, et leurs chemins ne sont pas les nôtres
         return
     finit()
     la = os.path.join(os.path.dirname(path), os.path.splitext(os.path.basename(path))[0] + " - Rive")

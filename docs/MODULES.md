@@ -1,6 +1,6 @@
 # Every file
 
-The 666 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 671 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -321,6 +321,8 @@ The comp, its layers, the effects, the render.
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
+| `physique_cles.py` | Les clés qu'un calque avait avant une simulation : rangées avec lui, coupées là où la chute commence, remises quand on enlève la physique |
+| `physique_notes.py` | Ce qu'un calque était avant une simulation, noté sur lui : la note suit ses changements de temps et d'ancrage |
 | `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot_place.py` | Déplacer le pivot d'un calque sans que son dessin bouge |
 | `pixels.py` | Écrire des PNG, connaître la taille d'une image sans l'ouvrir, et ranger les images tirées d'un document (SVG, .ai, PSD) |
@@ -354,8 +356,10 @@ The comp, its layers, the effects, the render.
 | `rive_calque.py` | Un .riv comme calque : il joue calé sur la timeline, ses entrées et son ViewModel sont des contrôles du calque, avec leurs clés |
 | `rive_options.py` | Comment un calque Rive se joue : sa taille, le cadrage de l'artboard dedans, son fond, la boucle d'une animation, l'instance du ViewModel, la souris |
 | `sans_kit.py` | Les modes de fusion dans la vue d'un Blender sans Nemo Kit |
+| `script_accord.py` | L'accord demandé avant qu'un script n'écrive un fichier, ne lance une commande ou n'enregistre : la question est posée, dessinée et reçue par le kit |
 | `script_calques.py` | Les calques, tels qu'un script d'After les lit, les règle et les crée |
 | `script_cles.py` | Les valeurs, les clés et les vitesses, telles qu'un script d'After les lit et les écrit |
+| `script_fichiers.py` | Les fichiers qu'un script d'After lit, écrit, copie, déplace ou jette |
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
@@ -418,6 +422,7 @@ The comp, its layers, the effects, the render.
 | `voir_suivi.py` | Pendant qu'on déplace un calque, les compos où il se montre le voient bouger tout de suite |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
+| `web_temps.py` | Le temps d'un export Lottie : ce que lit chaque calque à chaque image de la compo, et quand il se voit |
 
 ## Interface
 

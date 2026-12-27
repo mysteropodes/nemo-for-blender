@@ -641,3 +641,7 @@ l t_kitsu
 f ralenti
 l t_remarques
 f remarques_ecran
+l t_scripts_accords
+l t_relu_projet
+l t_relu_gestes
+l t_relu_rendu

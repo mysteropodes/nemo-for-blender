@@ -82,14 +82,14 @@ def freeze(o, p):
     f0, rows = _res[k]
     s = bpy.context.scene
     rows = [list(v) if isinstance(v, list) else v for v in rows[:s.frame_end - s.frame_start + 1]]
-    for fc in list(T().curves_for(o, p)):
+    S = [2] if p == ROT else [0, 1, 2] if p in {"location", "scale"} else S_all(o, p)
+    for fc in [c for c in T().curves_for(o, p) if S == [None] or c.array_index in S]:       # d'une rotation, l'expression ne donne que celle dans le plan
         T().drop_curve(o, fc) if hasattr(T(), "drop_curve") else _drop(o, fc)
     remove(o, p)
     if p == "location":
         from . import traj, traj_cles
         if traj_cles.on(o):                             # sans trajectoire courbe, rien à ranger
             traj.forget(o)
-    S = [2] if p == ROT else [0, 1, 2] if p in {"location", "scale"} else S_all(o, p)
     for i in S:
         Y = [v if i is None else v[i] for v in rows]
         o.keyframe_insert(p, index=-1 if i is None else i, frame=f0)
@@ -111,4 +111,4 @@ def S_all(o, p):
 
 def _drop(o, fc):
     from .courbes import _drop as drop
-    drop(o, fc.data_path)
+    drop(o, fc.data_path, fc.array_index)

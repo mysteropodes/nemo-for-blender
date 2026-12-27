@@ -9,83 +9,16 @@ import tempfile
 import threading
 import traceback
 import bpy
-from . import js, machine, reperes
+from . import js, machine, reperes, script_accord
 from .fichiers import keep, store
+from .script_accord import allow
+from .script_fichiers import BIN, OPS, bare, check, decode, place, repair, source, sur
 
 WINDOWS = "$.os='Windows 10/64 10.0 (64-bit)';system.osName='Windows';system.osVersion='10.0';File.fs=Folder.fs='Windows';app.system='Windows'"
 FILES = ("operators.js", "dom.js", "files.js", "scriptui.js")
 open_ = []                                             # scripts dont une fenêtre est encore là
-BIN = "@JSXBIN@"
 
 
-# ---------------------------------------------------------------- lire un script
-def decode(b, enc=""):
-    if b[:3] == b"\xef\xbb\xbf":
-        return b[3:].decode("utf-8", "replace")
-    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return b.decode("utf-16", "replace")
-    if enc.upper() in {"BINARY", "ASCII"}:
-        return b.decode("latin-1")
-    for e in ("utf-8", "mac_roman"):
-        try:
-            return b.decode(e)
-        except UnicodeDecodeError:
-            pass
-    return b.decode("latin-1")
-
-
-def source(path, seen=()):
-    """Le texte du script, ses #include compris"""
-    with open(path, "rb") as f:
-        t = decode(f.read()).replace("\r\n", "\n").replace("\r", "\n")
-    check(t)
-
-    def inc(m):
-        q = m.group(1).strip().strip("\"'<>;")
-        q = os.path.join(os.path.dirname(path), os.path.expanduser(q))
-        if q in seen or not os.path.isfile(q):
-            return "// fichier absent : " + os.path.basename(q)
-        return source(q, (*seen, path))
-    t = re.sub(r"^[ \t]*(?://[ \t]*@|#)include[ \t]+(.+)$", inc, t, flags=re.M)
-    return bare(t)
-
-
-def check(t):
-    if BIN in t:
-        raise ValueError("Ce script est compilé (jsxbin) : son auteur l'a verrouillé, seul son logiciel d'origine sait le lire")
-
-
-def bare(t):
-    """Sans les consignes propres à ExtendScript (#target, #script…)"""
-    t = re.sub(r"^[ \t]*#(?:target|targetengine|strict|script|engine|includepath)\b.*$", "", t, flags=re.M)
-    return re.sub(r"^#!.*$", "", t)
-
-
-def repair(s):
-    """Le script prêt à lire : libertés d'ExtendScript remises d'aplomb s'il en prend, calculs entre tableaux ([10, 20] + [5, 5]) comme dans After"""
-    e = js.Engine(lambda *_a: None, limit=10.0)
-    try:
-        test = lambda t: not e.run("(function(s){try{new Function(s);return ''}catch(e){return 'non'}})(" + json.dumps(t) + ")")
-        good = test(s)
-        for f in ("acorn.js", "operators.js", "repair.js"):
-            e.run(js.read(f))
-        if not good:
-            t = e.run(f"__repair({json.dumps(s)})")
-            if not test(t):
-                return s                               # l'erreur se dira à sa vraie ligne
-            s = t
-        if len(s) < 600_000:
-            t = e.run(f"__rewrite({json.dumps(s)},true)")
-            if test(t):
-                return t
-    except js.Error:
-        pass
-    finally:
-        e.close()
-    return s
-
-
-# ---------------------------------------------------------------- un script en marche
 class Closed(Exception):
     pass
 
@@ -100,7 +33,9 @@ class Run:
         self.name = os.path.splitext(os.path.basename(path))[0]
         self.jobs, self.asks = queue.Queue(), queue.Queue()      # vers le fil du script ; vers Blender
         self.ui, self.err, self.log, self.busy, self.dead, self.wait = [], "", [], False, False, None
-        self.ok, self.stop, self.timers = set(), False, {}
+        self.ok, self.no, self.asked, self.stop, self.timers = set(), set(), None, False, {}      # accords donnés, refusés ; boutons de la question qui attend
+        self.text, self.since, self.homes = "", 0, script_accord.homes()
+        self.inside, self.shown, self.told = 0, False, None      # dans une commande ou un fichier ; a eu sa propre fenêtre ; question déjà signalée
         self.done = self.button = False                # une étape d'annulation refermée : le travail est fait ; lancé par un bouton
         self.thread = threading.Thread(target=self._loop, name="nemo-kit-script", daemon=True)
         self.thread.start()
@@ -120,8 +55,12 @@ class Run:
         self.js.close()
         self.asks.put(("idle", None))
 
-    def _serve(self, alive):
-        while alive():
+    def _serve(self, alive, ready=False):
+        """Sert les clics tant que ça vit. Le script n'a la main que quand Blender l'attend : on regarde s'il vit encore avant de rendre la main"""
+        on = alive()
+        if on and ready:
+            self.asks.put(("idle", None))
+        while on:
             job = self.jobs.get()
             if job is None:
                 self.stop = True
@@ -134,7 +73,8 @@ class Run:
             except Exception as e:
                 self.err = str(e)
             self._snap()
-            if alive():
+            on = alive()
+            if on:
                 self.asks.put(("idle", None))
 
     def _snap(self):
@@ -149,9 +89,17 @@ class Run:
         if self.stop:
             raise Closed("arrêté")
         if op in LOCAL:
-            return LOCAL[op](self, *a)
+            self.inside += 1
+            try:
+                return LOCAL[op](self, *a)
+            finally:
+                self.inside -= 1
         if op == "modal":
             return self._modal(a[0])
+        return self.post(op, *a)
+
+    def post(self, op, *a):
+        """Demande à Blender, et attend sa réponse"""
         box = queue.Queue()
         self.asks.put((op, a, box))
         ok, r = box.get()
@@ -163,8 +111,7 @@ class Run:
         """Une boîte de dialogue : le script attend ici, et ses boutons continuent de marcher"""
         old, self.wait = self.wait, i
         self._snap()
-        self.asks.put(("idle", None))
-        self._serve(lambda: not self.stop and self.js.run(f"__isOpen({i})") == "true")
+        self._serve(lambda: not self.stop and self.js.run(f"__isOpen({i})") == "true", True)
         self.wait = old
         if self.stop:
             raise Closed("arrêté")
@@ -174,6 +121,8 @@ class Run:
     def send(self, code):
         """Donne du travail au script et sert ses demandes jusqu'à ce qu'il ait fini, ou qu'il attende un clic"""
         from . import script_host, script_reperes
+        if self.stop:
+            return
         script_reperes._known.clear()                     # un « annuler » a pu tout recréer entre-temps
         self.jobs.put(code)
         self.busy = True
@@ -184,8 +133,12 @@ class Run:
                 except queue.Empty:
                     if not self.thread.is_alive():
                         break
-                    continue
-                if q[0] == "idle":
+                    if self.inside:
+                        continue
+                    self.err = js.LATE                  # le moteur lui-même ne rend plus la main : Blender n'attend pas
+                    self.close()
+                    break
+                if len(q) < 3:                         # le script a fini ou attend. Ses propres demandes ont toutes une réponse à recevoir
                     break
                 op, a, box = q
                 try:
@@ -202,13 +155,20 @@ class Run:
             self.send(pre)
         if self.code is not None:
             check(self.code)
-        s = repair(bare(self.code.replace("\r\n", "\n").replace("\r", "\n")) if self.code is not None else source(self.path))
+        self.text = bare(self.code.replace("\r\n", "\n").replace("\r", "\n")) if self.code is not None else source(self.path)
+        s = repair(self.text)
         root = "__root" if self.dock else "__G"
         # dans une fonction, pour que « this » soit le volet ; __scope laisse les tâches différées voir les fonctions du script
         self.send((f"(function(){{__scope=function(__s){{return eval(__s)}};{s}\n}}).call({root})", "script"))
 
     def act(self, i, what, v=None, keys=None):
+        if self.asked is not None:
+            r = script_accord.reply(self, i, what)
+            if r is not None:
+                self.send(r)
+            return
         self.err = ""
+        self.no.clear()
         self.send(f"__act({i},{json.dumps(what)},{json.dumps(v)},{json.dumps(keys or {})})")
 
     def close(self):
@@ -234,70 +194,17 @@ def french(m):
 
 
 # ---------------------------------------------------------------- fichiers : lire est libre, écrire ou lancer se demande
-def allow(run, what, target):
-    p, d = store("scripts_autorisations.json", {})
-    if what in run.ok or what in d.get(run.path, []):
-        return True
-    q = {"write": "écrire ou modifier des fichiers", "system": "lancer une commande sur cet ordinateur", "launch": "ouvrir un fichier ou une application", "save": "enregistrer le projet"}[what]
-    r = run.js.run(f"(function(){{var r=__ask('Autorisation',{json.dumps(f'Le script « {run.name} » veut {q} :' + chr(10) + str(target)[:400])},[['Refuser',0],['Autoriser cette fois',1],['Toujours pour ce script',2]]);return r||0}})()")
-    if r == "2":
-        d.setdefault(run.path, []).append(what)
-        keep("scripts_autorisations.json", d)
-    if r in {"1", "2"}:
-        run.ok.add(what)
-        return True
-    raise ValueError("refusé par l'utilisateur")
-
-
 def _path(_r, p, cur):
     if not p:
         return ""
     return machine.full(p, cur)
 
 
-def _stat(_r, p):
-    try:
-        s = os.stat(p)
-        return [2 if os.path.isdir(p) else 1, s.st_mtime, s.st_size]
-    except (OSError, ValueError):
-        return [0, 0, 0]
-
-
-def _read(_r, p, enc):
-    with open(p, "rb") as f:
-        t = decode(f.read(64_000_000), enc or "")
-    return t if (enc or "").upper() == "BINARY" else t.replace("\r\n", "\n").replace("\r", "\n")
-
-
-def _write(r, p, t, enc):
-    allow(r, "write", p)
-    b = t.encode("latin-1", "replace") if (enc or "").upper() in {"BINARY", "ASCII"} else t.encode("utf-16" if "16" in (enc or "") else "utf-8", "surrogatepass")
-    with open(p, "wb") as f:
-        f.write(b)
-    return True
-
-
 def _guard(what, fn):
-    def go(r, *a):
-        allow(r, what, a[0])
-        try:
-            return fn(*a)
-        except OSError:
-            return False
-    return go
-
-
-def _copy(a, b):
-    import shutil
-    shutil.copy2(a, b)
-    return True
-
-
-def _move(a, b):
-    if os.path.exists(b):
-        return False
-    os.rename(a, b)
-    return True
+    def go(r, c):
+        allow(r, what, c)
+        return fn(c)
+    return sur(go)
 
 
 def _system(c):
@@ -305,17 +212,12 @@ def _system(c):
     return r.stdout + r.stderr
 
 
-def _list(_r, p):
-    try:
-        return sorted([[e.name, e.is_dir()] for e in os.scandir(p) if not e.name.startswith(".")], key=lambda q: q[0].lower())
-    except OSError:
-        return []
-
-
 def _blob(_r, s):
     """Une image écrite dans le texte du script"""
     import hashlib
     b = s.encode("latin-1", "replace")
+    if not b.startswith((b"\x89PNG\r\n", b"\xff\xd8\xff", b"GIF8")) or len(b) > 20_000_000:
+        raise ValueError("image illisible")
     p = os.path.join(tempfile.gettempdir(), "ak_script_" + hashlib.md5(b).hexdigest()[:12] + ".png")
     if not os.path.exists(p):
         with open(p, "wb") as f:
@@ -365,20 +267,27 @@ def _sleep(_r, ms):
     time.sleep(min(5, ms / 1000))
 
 
-LOCAL = {"path": _path, "home": lambda _r, p: machine.short(p), "stat": _stat, "fread": _read, "fwrite": _write, "mayWrite": lambda r, p: allow(r, "write", p), "list": _list,
-         "fdel": _guard("write", machine.trash), "fcopy": _guard("write", _copy), "fmove": _guard("write", _move), "mkdir": _guard("write", lambda p: os.makedirs(p, exist_ok=True) or True), "system": _guard("system", _system),
-         "launch": _guard("launch", machine.launch), "blob": _blob, "setting": _setting, "places": _places, "sleep": _sleep, "env": lambda _r, n: os.environ.get(n) if n in {"HOME", "USER", "TMPDIR", "LANG", "USERPROFILE", "USERNAME", "APPDATA", "TEMP"} else None, "source": lambda _r, p: source(p)}
+LOCAL = {**OPS, "path": _path, "home": lambda _r, p: machine.short(p), "system": _guard("system", _system), "launch": _guard("launch", machine.launch), "blob": _blob, "setting": _setting, "places": _places, "sleep": _sleep,
+         "env": lambda _r, n: os.environ.get(n) if n in {"HOME", "USER", "TMPDIR", "LANG", "USERPROFILE", "USERNAME", "APPDATA", "TEMP"} else None}
 
 
 # ---------------------------------------------------------------- ce qui demande une fenêtre de Blender
 def _later(run, i, ms, again):
     def tick():
+        nonlocal again
+        if i not in run.timers:
+            return None
         run.timers.pop(i, None) if not again else None
         if run.stop or run.dead:
             return None
         if run.busy or run.wait or reperes.gesture():
             return .1
+        old, run.err = run.err, ""
         run.send(f"__runTask({i})")
+        if js.LATE in run.err:                         # il recommencerait aussitôt
+            run.timers.clear()
+            again = False
+        run.err = run.err or old
         after(run)
         return max(.03, ms / 1000) if again else None
     run.timers[i] = tick
@@ -404,7 +313,7 @@ def special(run, op, a):
         s = script_reperes.scene(a[0])
         s.frame_set(round(script_reperes.t2f(s, a[1])))
         old = s.render.filepath, s.render.image_settings.file_format
-        s.render.filepath, s.render.image_settings.file_format = a[2], "PNG"
+        s.render.filepath, s.render.image_settings.file_format = a[2].replace("{", "{{").replace("}", "}}"), "PNG"
         try:
             bpy.ops.render.render(write_still=True, scene=s.name)
         finally:
@@ -413,8 +322,6 @@ def special(run, op, a):
     if op == "render":
         from . import renders, script_reperes
         jobs = [(script_reperes.scene(c).name, f) for c, f in a[0]]
-        if any(f for _c, f in jobs):
-            allow(run, "write", "\n".join(f for _c, f in jobs if f))
         # après le script : le rendu occupe Blender un moment
         go = lambda: renders.script([(bpy.data.scenes[c], f) for c, f in jobs if c in bpy.data.scenes]) and None
         go() if bpy.app.background else bpy.app.timers.register(go, first_interval=.3)
@@ -449,35 +356,51 @@ def _pick(run, do, title, multi):
 
 def _save(run):
     allow(run, "save", bpy.data.filepath or "projet")
-    box = queue.Queue()
-    run.asks.put(("save", (), box))
-    ok, r = box.get()
-    if not ok:
-        raise ValueError(r)
-    return r
+    return run.post("save")
 
 
 def _shot(run, i, t, p):
-    allow(run, "write", p)
-    box = queue.Queue()
-    run.asks.put(("shot", (i, t, p), box))
-    ok, r = box.get()
-    if not ok:
-        raise ValueError(r)
+    p = place(run, p if p.lower().endswith(".png") else p + ".png")
+    run.post("shot", i, t, p)
 
 
-LOCAL.update(pick=_pick, save=_save, shot=_shot)
+def _render(run, jobs):
+    jobs = [(c, f and script_accord.real(script_accord.far(run, f))) for c, f in jobs]
+    script_accord.closed(run, *(f for _c, f in jobs if f))
+    allow(run, "write", "\n".join(f or "un film à côté du projet, au nom de la compo" for _c, f in jobs))
+    return run.post("render", jobs)
+
+
+def _menu(run, i):
+    script_accord.menu(run, i)
+    return run.post("run", i)
+
+
+def _add(run, s, what, a):
+    if what == "MEDIA":                                 # une adresse web partirait sans rien demander
+        if not os.path.isfile(script_accord.far(run, a["path"])):
+            raise ValueError("Fichier introuvable : " + str(a["path"]))
+        a = {**a, "path": os.path.abspath(a["path"])}
+    return run.post("add", s, what, a)
+
+
+LOCAL.update(add=_add, pick=_pick, save=_save, shot=_shot, render=_render, run=_menu)
 
 
 # ---------------------------------------------------------------- lancer, répondre
 def after(run, op=None):
     """Après chaque passage du script : redessiner, dire ce qui n'a pas marché"""
     from . import script_host, script_reperes, script_ui
-    if run.ui or run.wait:
+    if run.stop:                                       # abandonné : sa fenêtre ne répondrait plus
+        run.close()
+    elif run.ui or run.wait:
+        run.shown = run.shown or run.asked is None
         if run not in open_:
             open_.append(run)
-    elif run in open_ or not run.timers:
+    elif run.shown or not run.timers:
         run.close()
+    elif run in open_:                                 # la question est passée, ses tâches continuent
+        open_.remove(run)
     script_host.tidy()
     script_ui.refresh(run)
     if op:

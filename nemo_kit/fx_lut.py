@@ -76,6 +76,15 @@ def give(o, i, path):
     return None
 
 
+def find(o, i, mark):
+    """Redonne à l'effet collé sa table de couleurs : celle du projet, ou celle de son fichier. Faux si on n'a plus ni l'une ni l'autre"""
+    p = next((q for q in bpy.data.images if q.get("ak_lut") == mark), None)
+    if p is None:
+        return give(o, i, str(o.get(fx_pile.prop(i, "fichier"), ""))) is None and table(o, i) is not None
+    o[fx_pile.prop(i, "table")] = p
+    return True
+
+
 def table(o, i):
     t = o.get(fx_pile.prop(i, "table"))
     return t if isinstance(t, bpy.types.Image) and "ak_lut" in t else None

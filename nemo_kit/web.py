@@ -18,6 +18,7 @@ from .lignes_texte import lignes
 from .reperes import OPA, T
 from .tl_vue import guides
 from .viewer import before_render
+from .web_temps import Temps
 
 
 class AK_Web(bpy.types.PropertyGroup):
@@ -46,13 +47,13 @@ def gif(context, path):
     keep = renders._keep(s)
     keep["render"].append(("resolution_percentage", s.render.resolution_percentage))
     keep["scene"].append(("frame_step", s.frame_step))
-    a, b = T().work_span(s) if s.use_preview_range else (s.frame_start, s.frame_end)
-    export.configure(s, "PNG", os.path.join(d, "i"))
-    s.render.filepath = os.path.join(d, "i_####")
-    s.render.film_transparent = q.clear
-    s.render.resolution_percentage = min(100, max(1, math.ceil(q.width * 100 / s.render.resolution_x)))
-    s.frame_start, s.frame_end, s.frame_step = int(a), int(b), q.skip
-    before_render(s)
+    renders.hold(s, keep)
+    try:
+        _ready(s, q, d)
+    except (OSError, RuntimeError):
+        renders._back(s, keep)
+        shutil.rmtree(d, ignore_errors=True)
+        raise
     _gif.update(scene=s.name, keep=keep, dir=d, out=path, rate=bench.fps(s) / q.skip, state="RENDER", said="")
     if bpy.app.background:
         bpy.ops.render.render(animation=True, scene=s.name)
@@ -62,6 +63,16 @@ def gif(context, path):
             h.append(f)
         fusion.arm(s)
         bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name)
+
+
+def _ready(s, q, d):
+    a, b = T().work_span(s) if s.use_preview_range else (s.frame_start, s.frame_end)
+    export.configure(s, "PNG", os.path.join(d, "i"))
+    s.render.filepath = os.path.join(d, "i_####")
+    s.render.film_transparent = q.clear
+    s.render.resolution_percentage = min(100, max(1, math.ceil(q.width * 100 / s.render.resolution_x)))
+    s.frame_start, s.frame_end, s.frame_step = int(a), int(b), q.skip
+    before_render(s)
 
 
 def _done(*_a):
@@ -188,6 +199,7 @@ class Lottie:
         s = self.s
         self.a, self.b = s.frame_start, s.frame_end
         self.F = list(range(self.a, self.b + 1))
+        self.time = Temps(context, s, self.F)
         self.W, self.H = s.render.resolution_x, s.render.resolution_y
         self.assets, self.lost = [], {}
 
@@ -198,13 +210,15 @@ class Lottie:
         """Rangs des clés : la vitesse peut y changer d'un coup"""
         X = set()
         for o in O:
+            if o in self.time.other:                    # ses clés sont à d'autres images : les cassures se lisent dans les valeurs
+                continue
             for q in parents_lus.line(o):
                 X |= {round(k.co.x) - self.a for fc in T().curves_of(q) for k in fc.keyframe_points if abs(k.co.x - round(k.co.x)) < .01}
         return {x for x in X if 0 < x < len(self.F) - 1}
 
     def sample(self, o, p, i=None):
         """Une valeur du calque à chaque image"""
-        V = [exprs.post(o, p, f) for f in (self.F if self.live(o, p) else self.F[:1])]
+        V = [exprs.post(o, p, f) for f in (self.time.read(o) if self.live(o, p) else self.time.read(o)[:1])]
         V = V if i is None else [v[i] for v in V]
         return V if len(V) > 1 else V * len(self.F)
 
@@ -223,7 +237,7 @@ class Lottie:
 
     def moves(self, o, up):
         """Position, rotation, échelle et opacité, tout compris"""
-        M = [exprs.matrix(o, f) for f in self.F]
+        M = self.time.place.get(o) or [exprs.matrix(o, f) for f in self.F]
         D = [m.to_scale() if m.to_3x3().determinant() >= 0 else None for m in M]
         X, Y = [self.W / 2 + m.translation.x * PX for m in M], [self.H / 2 - m.translation.y * PX for m in M]
         A = np.degrees(np.unwrap([math.atan2(m[1][0], m[0][0]) if d else math.atan2(-m[1][0], -m[0][0]) + math.pi for m, d in zip(M, D)]))
@@ -243,7 +257,7 @@ class Lottie:
         """[{ty: sh}] d'une forme, animée ou non"""
         shape = lambda L: [outline(q) for q in L if len(q["pts"]) > 1]
         if trace.animated(o):
-            X = self.F
+            X = self.time.read(o)
             S = [trace.at(o, f) for f in X]
             P = [shape(_loose(x)) for x in S]
         elif pen_points.hooked(o) or o.data.animation_data and o.data.animation_data.drivers:
@@ -336,13 +350,16 @@ class Lottie:
         return self.assets[-1]
 
     def layer(self, o, up):
+        seen = self.time.spans(o, up)
         a, b = T().span_of(o, self.s)
         for c in up:
             k = dossier.ctl(c)
             if k and k.ak_duree:
                 a, b = max(a, k.ak_entree), min(b, k.ak_sortie)
-            if k and any(on for _i, _k, on in fx_pile.stack(k)):
+            if k and any(on and what not in fx.CONTROL for _i, what, on in fx_pile.stack(k)):
                 self.miss(k, "effets d'un dossier")
+        if seen is not None:
+            a, b = (seen[0][0], seen[-1][1]) if seen else (1, 0)
         a, b = max(a, self.a), min(b, self.b)
         if a > b:
             return None
@@ -410,11 +427,15 @@ class Lottie:
             while c is not None:
                 chain.append(c)
                 c = up.get(c)
-            if any(dossier.ctl(c) and not dossier.ctl(c).ak_visible for c in chain):
+            if not self.time.shown(o, chain):
                 continue
             L = self.layer(o, chain)
-            if L:
-                out.append(L)
+            R = L and self.time.spans(o, chain)
+            if R and len(R) > 1 and not L["ks"]["o"]["a"]:                          # vu plusieurs fois : un seul calque, dont l'opacité s'éteint entre deux passages
+                L["ks"]["o"] = {"a": 1, "k": self.time.blink(R, L["ks"]["o"]["k"])}
+                R = None
+            for r in (R or [None]) if L else ():
+                out.append({**L, "ip": r[0] - self.a, "op": r[1] - self.a + 1} if r else L)
         if not self.q.clear:
             out.append({"nm": "Fond", "ty": 1, "sw": self.W, "sh": self.H, "sc": "#" + palette.hexa(comp.get_background(s)), "ip": 0, "op": len(self.F), "st": 0, "sr": 1, "ks": {"o": {"a": 0, "k": 100}, "r": {"a": 0, "k": 0}, "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}}})
         for n, L in enumerate(out):
@@ -455,6 +476,9 @@ class AK_OT_web(bench.Op, bpy.types.Operator):
                 return self.no("Un rendu est déjà en cours")
             gif(context, path)
             return {"FINISHED"}
+        if s.ak_dans:                                   # toute la compo, pas le dossier ouvert seul
+            s.ak_dans = ""
+            T().refresh_visibility(s)
         E = Lottie(context, s.ak_web)
         d = E.build()
         if not [L for L in d["layers"] if L["nm"] != "Fond"]:

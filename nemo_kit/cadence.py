@@ -1,5 +1,6 @@
 """Changer la cadence d'une compo sans changer sa vitesse"""
-from . import bench, expr_commandes, expr_notes, liens, remap, tc
+from . import bench, drawings, encres, expr_commandes, expr_notes, liens, physique_notes, remap, tc
+from .anim2d import FAR
 from .reperes import T
 
 
@@ -14,6 +15,26 @@ def curves(s):
                 seen.add(x)
                 out += list(T().curves_of(x))
     return out + (list(T().curves_of(s)) if s.animation_data and s.animation_data.action else [])
+
+
+def redraw(o, at, k):
+    """Les dessins de ce calque passent de l'image f à l'image at(f), avec leurs couleurs, leurs liens et le curseur qui les choisit"""
+    g, gone = o.data, set()
+    for lay in g.layers:
+        F, seen = sorted((f.frame_number for f in lay.frames), reverse=k > 1), {}
+        for f in F:
+            n = at(f)
+            if n in seen:
+                lay.frames.remove(f)                    # deux dessins sur la même image : le premier traité reste
+                gone.add(f)
+            else:
+                seen[n] = f
+                lay.frames.move(f, f + FAR)             # en deux temps : l'image d'arrivée peut encore porter un dessin qui n'est pas parti
+        for n, f in seen.items():
+            lay.frames.move(f + FAR, n)
+    drawings.slider(o, {}, at)
+    encres.follow(o, {f: at(f) for f in encres.inks(g)}, gone)
+    liens.follow(g, {f: at(f) for f in liens.notes(g)}, gone)
 
 
 def set_fps(s, fps):
@@ -31,21 +52,11 @@ def set_fps(s, fps):
             continue
         if o.ak_duree:
             T().set_span(o, at(o.ak_entree), max(at(o.ak_entree), at(o.ak_sortie + 1) - 1))
+        physique_notes.revise(o, (at, k))
         if "ak_start" in o:
             o["ak_start"] = a + (o["ak_start"] - a) * k
-    for g in {o.data for o in s.objects if o.type == "GREASEPENCIL" and "ak_cp_de" not in o}:       # les dessins 2D changent d'image
-        gone = set()
-        for lay in g.layers:
-            F, seen = sorted((f.frame_number for f in lay.frames), reverse=k > 1), set()
-            for f in F:
-                n = at(f)
-                if n in seen:
-                    lay.frames.remove(f)                # deux dessins sur la même image : le premier traité reste
-                    gone.add(f)
-                elif n != f:
-                    lay.frames.move(f, n)
-                seen.add(n)
-        liens.follow(g, {f: at(f) for f in liens.notes(g)}, gone)
+    for o in {o.data: o for o in s.objects if o.type == "GREASEPENCIL" and "ak_cp_de" not in o}.values():       # les dessins 2D changent d'image
+        redraw(o, at, k)
     for m in s.timeline_markers:
         m.frame = at(m.frame)
     if s.use_preview_range:
@@ -56,7 +67,7 @@ def set_fps(s, fps):
     s.ak_tc_start = round(s.ak_tc_start * k)
     s.frame_set(now)
     for o in s.objects:                                 # les expressions sont écrites image par image
-        if expr_notes.KEY in o:
+        if expr_notes.KEY in o and "ak_cp_de" not in o:
             for p, r in expr_notes.recs(o).items():
                 if r.get("on"):
                     expr_commandes.put(o, p, r["t"])

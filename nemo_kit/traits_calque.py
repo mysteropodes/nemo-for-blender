@@ -3,7 +3,7 @@ Le calque qui reçoit garde ses dessins : s'il tenait une image plus ancienne, e
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import anim2d, bucket, dossiers_lus, paint, reperes
+from . import anim2d, bucket, dossiers_lus, liens, paint, reperes
 from .empile import sync_stack
 from .reperes import T, in_comp
 from .traits_pose import add, plane, take
@@ -61,6 +61,8 @@ def send(scene, a, b, f, what="CHOSEN", copy=False):
         new = ready(b, f)
     n = add(new, src)
     if not copy:
+        if liens.free(a, [f]):                          # les dessins liés à celui-ci gardent leurs traits
+            dr = bucket.shown(a.data.layers.active or a.data.layers[0], f)
         dr.remove_strokes(indices=rows)
         anim2d.touch(a)
     anim2d.touch(b)

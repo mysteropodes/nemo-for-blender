@@ -1,6 +1,6 @@
 """Ce qu'un geste tient pendant qu'on tire : calques, clés, points d'entrée et de sortie"""
 import bpy
-from . import gestes_dessin, marques_calque, precomp, remap, tc, tempo, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
+from . import gestes_dessin, marques_calque, physique_notes, precomp, remap, tc, tempo, tl_bords, tl_data, tl_gestes, tl_keys, tlinks
 from .gestes_cles import put, store
 from .gestes_glisse import Glisse
 from .units import T
@@ -106,6 +106,10 @@ class Tenue(Glisse):
     def tidy(self, context):
         """Rien n'est trié tant que le geste tient des clés : tout l'est à la fin, calques liés compris"""
         sc = context.scene
+        for i, o in enumerate(self.layers or ()):
+            d = [y - x for x, y in zip(self.span[i], T().span_of(o, sc))]
+            if d[0] and d[0] == d[1] and not getattr(self, "alt", False):      # la barre entière a glissé, avec ses clés
+                physique_notes.revise(o, (lambda f: f + d[0], 1.0))
         linked = [o for o in sc.objects if o and tlinks.slots(o, sc)] if self.edges else []
         tl_keys.update(T().all_curves(linked))
 

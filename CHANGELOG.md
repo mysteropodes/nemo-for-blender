@@ -17,11 +17,21 @@
 - **An extra viewer goes in its own window in one click**: the *Detach* button at the top right of the viewer. *Attach back*, in the same place, returns it to the main window. In a narrow viewer, only the icon shows.
 
 **Fixed**
+- **Export and render**: a movie or an image sequence of the same name is no longer overwritten without a word. The settings of the comp come back after a render, even if you save or undo meanwhile. A folder that cannot be written is said, and the render counts as failed.
+- **Collect files**: two sequences with the same file names no longer erase each other, retouched pictures and the images of Rive layers come along.
+- **Lottie export**: reversed folders, drawings used several times, solo layers, placed comps and folders opened on their own play at the right time.
+- **Physics**: adding a fall keeps the keys from before it, and removing it gives back all the keys and modifiers.
+- **Layers on a path**: a layer no longer disappears at the two ends of an open path with straight segments. *This one changes the picture in older projects where it happened.*
+- **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
+- **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
+- **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
+- A color table pasted after an undo or in another project no longer risks closing Blender. Two layers that follow each other no longer run away. Opening a project no longer moves its layers into the folder left open. Mouse controls keep their keys when you change the language.
 - Without a window, the first `.jsx` script no longer stops with an error.
 
 **Security**
 - Before a script writes a file, runs a command, opens an application or saves the project, the permission question is now asked by Nemo Kit itself. All earlier versions are concerned.
-- A script that renders to a file, or that starts an export from a menu command, now asks too.
+- A script that renders to a file, or that starts a menu command reaching outside the open comp, now asks too. Scripts can no longer write in the folders of Blender and of Nemo Kit.
+- Outside the Motion workspace, a message now says that a script waits for an answer, and where.
 - Permissions given with *Always for this script* start from zero: Nemo Kit asks you once more for each script. If the script changes, it asks again.
 
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux

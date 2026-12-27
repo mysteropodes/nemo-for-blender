@@ -4,13 +4,13 @@ from .dossier import ctl, inner, inside
 from .precomp import make
 from .reperes import T
 
-_known = {}
+_known = {}                                             # numéro de la compo dans cette session → noms de ses calques : un autre projet a d'autres numéros
 
 
 def adopt(scene):
     """Un dossier ouvert seul reçoit les calques créés pendant ce temps, quel que soit l'outil"""
-    now, was, dans = {o.name for o in scene.objects if o}, _known.get(scene.name), inside(scene)
-    _known[scene.name] = now
+    now, was, dans = {o.name for o in scene.objects if o}, _known.get(scene.session_uid), inside(scene)
+    _known[scene.session_uid] = now
     if dans is None or was is None:
         return False
     fresh = [o for o in scene.collection.objects if o.name not in was and not inner(o) and o.type not in {"CAMERA", "LIGHT"}]

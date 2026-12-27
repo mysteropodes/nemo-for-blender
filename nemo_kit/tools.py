@@ -211,6 +211,14 @@ def leave(op, context):
         tight([o])
 
 
+@bpy.app.handlers.persistent
+def _saving(*_a):
+    """Les retouches faites sans changer d'outil partent avec le projet"""
+    for i in bpy.data.images:
+        if i.get("ak_retouche") and i.is_dirty:
+            i.pack()
+
+
 class AK_OT_tool(bpy.types.Operator):
     "Choisir un outil"
     bl_idname = "nemo_kit.tool"
@@ -358,10 +366,13 @@ def register():
     W.ak_solid = EnumProperty(items=[(k, TOOLS[k][0], "") for k in SOLIDS])
     for c in classes:
         bpy.utils.register_class(c)
+    bpy.app.handlers.save_pre.append(_saving)
 
 
 def unregister():
     global _icons
+    if _saving in bpy.app.handlers.save_pre:
+        bpy.app.handlers.save_pre.remove(_saving)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     del bpy.types.WindowManager.ak_shape, bpy.types.WindowManager.ak_solid
