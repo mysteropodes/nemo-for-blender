@@ -71,7 +71,7 @@ def textes():
 
 
 def utile(t):
-    if not re.search(r"[A-Za-zÀ-ÿ]{2}", t) or t in DICO or t in TELS:
+    if not re.search(r"[A-Za-zÀ-ÿ]{2}|[À-ÿ]", t) or t in DICO or t in TELS:
         return False
     return bool(FR.search(t)) or t[:1].isupper() and not t.isupper() and "_" not in t and not re.match(r"[A-Z][a-z]+(Node|Socket)|NS[A-Z]|Nemo Kit|AK |ADBE|CC ", t)
 

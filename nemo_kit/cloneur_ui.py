@@ -25,7 +25,7 @@ class AK_OT_cloneur_model(bpy.types.Operator):
             return {"CANCELLED"}
         cloneur_pose.model(o, self.i, self.name, context.scene)
         if table.MODELS[self.name].get("espace") and not o.get("ak_3d"):       # à plat, sa profondeur serait écrasée
-            layers.set_3d(context.scene, [o], True)
+            layers.set_3d(context.scene, [o], True, True)
         fx.rebuild(o)
         return {"FINISHED"}
 

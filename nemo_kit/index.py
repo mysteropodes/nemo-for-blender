@@ -7,7 +7,7 @@ from bisect import bisect_left
 import numpy as np
 import bpy
 from . import dossier, dossiers_lus, dossiers_lus as folders
-from .reperes import T
+from .reperes import T, en_pile, range_3d
 from .film_marques import FILM, SHEET, shots
 from .fx_noeuds import BOX
 
@@ -175,6 +175,16 @@ def low(k, z):
     return min((v for v in map(z, c.all_objects) if v is not None), default=0) if c else 0
 
 
+def posee_3d(k):
+    """Une compo posée, passée en 3D sans quitter son rang"""
+    return BOX in k and dossier.is_ctl(k) and FILM not in k and range_3d(k)
+
+
+def plan(k, z):
+    """Le rang que porte la compo posée elle-même ; celui de ses calques se compte alors à partir de lui"""
+    return low(k, z) if posee_3d(k) else 0
+
+
 def lift(o, z):
     """La profondeur à donner au calque pour qu'il soit à z dans la compo : un parent qui change de rang n'emporte pas ses enfants. z(x) : celle d'un calque empilé, ou None"""
     p = o.parent
@@ -329,13 +339,14 @@ def sync(scene):
             x = dossier.folder(o, scene) if dossier.is_ctl(o) else o
             if x in P.first and x not in P.moves and o[KEY] != P.first[x] and not keyed(o):
                 o[KEY] = P.first[x]
-        pile = {o for o in flat if o.get("ak_calque") and not o.get("ak_3d")}
+        pile = {o for o in flat if en_pile(o)}
         f = scene.frame_current
         n, S = len(pile), {o: [] for o in pile}
-        backs = [(k[dossier.BACK], pile.intersection(c.all_objects)) for c in scene.collection.children_recursive for k in [dossier.ctl(c)] if k and k.get(dossier.BACK)]
+        poses = [k for k in scene.objects if k is not None and posee_3d(k)]
+        backs = [(k, k[dossier.BACK], pile.intersection(c.all_objects)) for c in scene.collection.children_recursive for k in [dossier.ctl(c)] if k and k.get(dossier.BACK)]
         films = [(k[SHEET], pile.intersection(c.all_objects), set(folders.flat(folders.branch(P.nodes, c) or ()))) for c in scene.collection.children_recursive for k in [dossier.ctl(c)] if k and FILM in k and k.get(SHEET)]
         away = shots(scene)
-        under, kids = {b: [] for b, *_q in (*backs, *films)}, {o for o in pile if o.parent is not None}
+        under, kids = {**{b: [] for _k, b, _q in backs}, **{b: [] for b, *_q in films}, **{k: [] for k in poses}}, {o for o in pile if o.parent is not None}
         for g, line in P.orders(scene, flat):
             W = {o: (n - i) * STEP for i, o in enumerate(o for o in line if o in pile)}
             g -= .5                                     # une demi-image avant : le flou de mouvement ne mêle pas les deux ordres
@@ -349,8 +360,10 @@ def sync(scene):
             W = {o: z - low[away[o]] + STEP if o in away else z for o, z in W.items()}
             for o in pile:
                 S[o].append((g, lift(o, W.get) if o in kids else W[o]))
-            for b, q in backs:                          # l'ombre et les copies d'un dossier : juste derrière son calque le plus bas
-                under[b].append((g, min((W[o] for o in q), default=STEP) - STEP / 2))
+            for k in poses:
+                under[k].append((g, lift(k, {**W, k: plan(k, W.get)}.get)))
+            for k, b, q in backs:                       # l'ombre et les copies d'un dossier : juste derrière son calque le plus bas
+                under[b].append((g, min((W[o] for o in q), default=STEP) - STEP / 2 - plan(k, W.get)))
         for o, q in (*S.items(), *under.items()):
             drive(o, Z, 2, q, f)
             for c in o.constraints:

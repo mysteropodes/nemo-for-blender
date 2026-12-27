@@ -45,7 +45,7 @@ class AK_OT_group_3d(bpy.types.Operator):
         k = precomp.make(s, c)
         context.view_layer.update()
         precomp.center(k)                               # il tourne autour de son milieu
-        set_3d(s, [k], True)
+        set_3d(s, [k], True, True)
         T().refresh_visibility(s)
         folders.focus(context, c)
         T().redraw()

@@ -4,7 +4,7 @@ import os, subprocess, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 import types, numpy as np
 import commun
 from commun import *
-from bl_ext.user_default.nemo_kit import anim2d, bucket, brosse_texture as tx, brosse_trait as bt, brosses as br, comp, comp_layer as cl, expose as ex, expose_habit as eh, folders, fx, layers, paint, pen_points, temps_lecture, traits_calque as tc, traits_pose as tp, units
+from bl_ext.user_default.nemo_kit import anim2d, bucket, brosse_texture as tx, brosse_trait as bt, brosses as br, cloneur_table as table, comp, comp_layer as cl, expose as ex, expose_habit as eh, folders, fx, layers, paint, pen_points, reperes, temps_lecture, traits_calque as tc, traits_pose as tp, units
 from bl_ext.user_default.nemo_kit.style import FONT
 T, C, D, O = units.T(), bpy.context, bpy.data, bpy.ops.nemo_kit
 def va(s): C.window.scene = s; commun.sc = s
@@ -49,5 +49,11 @@ eh.give(K[-1], e, D.fonts.load(FONT, check_existing=True)); K[0].location.x -= 3
 f = os.path.join(OUT, "reunion.blend"); bpy.ops.wm.save_as_mainfile(filepath=f, copy=True)
 subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--gpu-backend", "opengl", f, "--python-expr", f"import bpy;s=bpy.context.scene;s.frame_set(34);s.render.filepath={os.path.join(OUT, 'nu.png')!r};bpy.ops.render.render(write_still=True)"], capture_output=True, timeout=300)
 nu = lu("nu"); ok("sans l'extension : la même image", (np.abs(nu - autre).max(-1) > 6).mean() < .001, float(np.abs(nu - autre).max()))
+# en 3D par un modèle ou par le cube : le calque garde son rang, ses copies et ses nuls aussi
+compo(480, 270); A = C.scene; bas = pose("RECT", "Fond", e=.9); haut = pose("ELLIPSE", "Bille", e=.1); i = effet(haut, "cloneur", n=2); tri()
+modele = next(n for n, m in table.MODELS.items() if m.get("espace")); O.cloneur_model(i=i, name=modele); tri(); devant = lambda a, b: a.matrix_world.translation.z > b.matrix_world.translation.z
+ok("un modèle en 3D laisse le calque devant l'autre", reperes.range_3d(haut) and devant(haut, bas), (haut.get("ak_3d"), haut.matrix_world.translation.z, bas.matrix_world.translation.z))
+choisir(bas); O.layer_3d(); tri(); O.nuls(how="DRIVE", all=True); N = [q for q in C.selected_objects if q.type == "EMPTY"]; tri()
+ok("les nuls d'un tracé passé en 3D partent d'une profondeur nulle", len(N) == 4 and all(abs(q.location.z) < 1e-5 for q in N), [q.location.z for q in N]); ok("et le tracé reste derrière", devant(haut, bas))
 br.pick(br.PLAIN)
 print("FIN")

@@ -6,7 +6,7 @@ from .film_marques import FILM, SHEET
 
 def stacked(scene):
     from .dossiers_lus import ordered
-    return [o for o in ordered(scene) if o.get("ak_calque") and not o.get("ak_3d")]
+    return [o for o in ordered(scene) if reperes.en_pile(o)]
 
 
 def add_layer(context, o, material=None):
@@ -44,7 +44,7 @@ def piles(scene):
         for n in nodes:
             k = dossier.ctl(n[1]) if n[0] == "COLL" else None
             if n[0] == "OBJ":
-                if n[1].get("ak_calque") and not n[1].get("ak_3d"):
+                if reperes.en_pile(n[1]):
                     line.append(n[1])
             elif k is not None and FILM in k:
                 if k.get(SHEET):
@@ -74,12 +74,17 @@ def sync_stack(scene):
         z = index.lift(o, rank.get)
         if abs(o.delta_location.z - z) > STEP * 0.1:
             o.delta_location.z = z
+    for k in scene.objects:                             # une compo posée passée en 3D : le plan de son calque le plus bas
+        if k is not None and index.posee_3d(k):
+            z = index.lift(k, {**rank, k: index.plan(k, rank.get)}.get)
+            if abs(k.delta_location.z - z) > STEP * .1:
+                k.delta_location.z = z
     # l'ombre et les copies d'un dossier : juste derrière son calque le plus bas
     for c in scene.collection.children_recursive:
         k = c.get("ak_ctl")
         b = k.get("ak_fond") if k else None
         if b:
             L = [o for o in c.all_objects if o in rank]
-            z = min((rank[o] for o in L if home[o] == min(map(home.get, L))), default=STEP) - STEP / 2
+            z = min((rank[o] for o in L if home[o] == min(map(home.get, L))), default=STEP) - STEP / 2 - index.plan(k, rank.get)
             if abs(b.delta_location.z - z) > STEP * .1:
                 b.delta_location.z = z

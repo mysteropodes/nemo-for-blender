@@ -84,6 +84,7 @@ k 3
 k 4
 l t_enchaine
 f import_fen
+f import_liste
 f dims_ecran
 f valeurs
 f tenues
@@ -92,6 +93,7 @@ f echelle
 f espace
 f avis
 l t_precomp_lot
+l t_rang_3d
 l t_manques_lot
 l t_dossier_ops
 p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine

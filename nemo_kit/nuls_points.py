@@ -1,7 +1,7 @@
 """Des nuls sur les points d'un tracé, tous ou ceux qu'on a choisis : ils les tirent, ou ils les suivent.
 Tirer passe par une attache native par point ; suivre, par une contrainte et ses pilotes, sans Python. Le rendu marche donc sans Nemo Kit."""
 import bpy
-from . import pen_points, rig, trace
+from . import pen_points, reperes, rig, trace
 from .empile import sync_stack
 from .nul_suit import ON, WHICH
 
@@ -51,7 +51,8 @@ def drive(context, o, pts):
     for k in pts:
         s, i = all_[k]
         p = o.matrix_world @ o.data.splines[s].bezier_points[i].co
-        made.append((_null(o, f"{o.name} · point {k + 1}", (p.x, p.y, p.z if o.get("ak_3d") else 0)), k))
+        z = p.z - o.delta_location.z * reperes.range_3d(o) if o.get("ak_3d") else 0     # le rang du calque n'est pas une profondeur réglée
+        made.append((_null(o, f"{o.name} · point {k + 1}", (p.x, p.y, z)), k))
     context.view_layer.update()
     for n, (e, k) in enumerate(made):
         m = o.modifiers.new(f"Point {k + 1}", "HOOK")

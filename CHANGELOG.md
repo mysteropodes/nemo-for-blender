@@ -35,6 +35,11 @@
 
 **Fixed**
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
+- The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
+- A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
+- Turning a position expression into keyframes no longer stops with an error.
+- One French word is gone from the English interface, in the range of **Follow a bone**.
+- The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
 
 **Known limits**
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
