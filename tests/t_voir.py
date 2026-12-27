@@ -1,4 +1,4 @@
-"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre|scene|geste|place"""
+"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre|scene|geste|place|expr"""
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
@@ -19,7 +19,7 @@ def neuve(s, n=16):
     with AI.ailleurs(s, at): return pixels(AI.prend(s, at, f, ech(4))[0])
 def monte():
     AG.reglages().apercu = True; AG.REPOS = 1e9; simple(60); D["A"] = S(); D["A"].name = "Logo"
-    if P == "geste": ajoute("RECT", "Libre", color=(.9, .05, .9), s=.3, x=-3, y=-2)
+    if P in ("geste", "expr"): ajoute("RECT", "Libre", color=(.9, .05, .9), s=.3, x=-3, y=-2)
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT")
 def film():
     D["B"] = S(); S().name = "Film"; compo(1280, 720, n=60, color=(.3, .05, .05)); ajoute("ELLIPSE", "Gros", color=(.2, .8, .9), s=.8, x=-4)
@@ -132,6 +132,13 @@ def apres_geste(n):
         c, m = centre(n), D["mi"]; ok(n + " : relâché, il reste où on l'a mis", None not in (c, m) and abs(c[0] - m[0]) < 2 and abs(c[1] - m[1]) < 2, (m, c)); ok(n + " : et le calque a bougé pour de bon", S().objects[n].location.x - D["avant"][1][0] > .1, S().objects[n].location.x)
         ok(n + " : aucun décalage oublié", decale() == D["decale"], [q for q, v in decale().items() if v != D["decale"].get(q)]); D["calme"] = VV._vie["compte"]
     return f
+def prend_cle():
+    # tête posée sur une clé, calque pris en son centre : c'est la clé de la trajectoire qu'on tire
+    from bpy_extras.view3d_utils import location_3d_to_region_2d
+    r = G("VIEW_3D", "WINDOW"); q = location_3d_to_region_2d(r, A("VIEW_3D").spaces.active.region_3d, S().objects["Carré"].matrix_world.translation); D["avant"] = centre("Carré"), None; D["xy"] = int(r.x + q.x), int(r.y + q.y); ev(*D["xy"])
+def cle_tiree():
+    c, a = centre("Carré"), D["avant"][0]; ok("la clé est tirée", [m.bl_idname for m in W().modal_operators] == ["NEMO_KIT_OT_path"], [m.bl_idname for m in W().modal_operators]); ok("une clé tirée sur sa trajectoire se voit pendant le geste", None not in (a, c) and c[0] - a[0] > 20, (a, c)); D["mi"] = c; ev(D["xy"][0] + 90, D["xy"][1], "LEFTMOUSE", "RELEASE")
+def cle_lachee(): c, m = centre("Carré"), D["mi"]; ok("relâchée, elle y reste", None not in (c, m) and abs(c[0] - m[0]) < 2, (m, c)); S().frame_set(12)
 def cle_seule():
     # une clé changée sans toucher au calque : le viewer doit le voir aussi
     from bl_ext.user_default.nemo_kit import comp_lien
@@ -142,6 +149,29 @@ def cle_vue(): c, a = centre("Carré"), D["avant"][0]; ok("une clé changée se 
 def revient():
     with vue(): comp_ui.go(bpy.context, D["B"])
 def revenu(): ok("revenu dans la première compo, à l'image où elle était", S() == D["B"] and S().frame_current == 30, (S().name, S().frame_current))
+# ---------- un calque qui en suit un autre par une expression : juste aussi là où sa compo est posée
+def suiveur():
+    from bl_ext.user_default.nemo_kit import expr_commandes
+    o = ajoute("ELLIPSE", "Suiveur", color=(.95, .95, .1), s=.3); ok("l'expression est bonne", not expr_commandes.put(o, "location", 'thisComp.layer("Libre").transform.position + [300, 100]')); S().frame_set(12); bpy.ops.ed.undo_push(message="suiveur")
+def reflet(n): return next(o for o in D["B"].objects if o is not None and o.name.startswith(n))
+def ou_est(o):
+    # sa place dans la compo d'origine, expression comprise, lue comme la lirait un rendu
+    vl = next(s for s in (D["A"], D["B"]) if o.name in s.objects).view_layers[0]; vl.update(); e = o.evaluated_get(vl.depsgraph); q = e.location + e.delta_location; return round(q.x, 3), round(q.y, 3)
+def juste(quand_):
+    a, b, c, d = ou_est(D["A"].objects["Libre"]), ou_est(D["A"].objects["Suiveur"]), ou_est(reflet("Libre.")), ou_est(reflet("Suiveur.")); proche = lambda p, q: max(abs(p[0] - q[0]), abs(p[1] - q[1])) < .01
+    ok(quand_ + " : le suiveur est juste chez lui", proche((a[0] + 3, a[1] - 1), b), (a, b)); ok(quand_ + " : et là où sa compo est posée", proche(a, c) and proche(b, d), (a, b, c, d))
+def pendant_suit(n): b, d = ou_est(D["A"].objects["Suiveur"]), ou_est(reflet("Suiveur.")); ok(f"geste {n} : le suiveur suit déjà pendant qu'on tire", bool(W().modal_operators) and max(abs(b[0] - d[0]), abs(b[1] - d[1])) < .01 and b[0] - D["avant"][1][0] > 3.1, (b, d, D["avant"][1]))
+def deplace(n): return [saisit("Libre"), rien, mene(40, 0), rien, mene(80, 0), *r3, rien, rien, lambda: pendant_suit(n), lambda: ev(D["xy"][0] + 80, D["xy"][1], "LEFTMOUSE", "PRESS"), lambda: ev(D["xy"][0] + 80, D["xy"][1], "LEFTMOUSE", "RELEASE"), *r3, att(), *r3, lambda: juste(f"geste {n}")]
+def rendu(nom):
+    # le film rendu pour de bon : le suiveur doit y être à sa place, d'après la compo d'origine
+    s = D["B"]; s.render.filepath, s.render.resolution_percentage, s.render.image_settings.file_format = OUT + "/" + nom + ".png", 50, "PNG"; bpy.ops.render.render(write_still=True, scene=s.name)
+    i = bpy.data.images.load(OUT + "/" + nom + ".png"); w, h = i.size; q = np.array(i.pixels[:], np.float32).reshape(h, w, 4); bpy.data.images.remove(i); y, x = np.nonzero((q[:, :, 0] > .7) & (q[:, :, 1] > .7) & (q[:, :, 2] < .45)); return (float(x.mean()) / w * 1280, float(y.mean()) / h * 720, len(x)) if len(x) else None
+def ouvre_film(): revient()
+def film_juste():
+    juste("sa compo ouverte"); bpy.data.objects["Voile"].hide_render = True; k = reflet("Logo"); m = reflet("Suiveur.").matrix_world.translation; D["r"] = rendu("avant"); juste("après le rendu"); f = D["B"].frame_current; bl = D["A"].objects["Suiveur"]; print("PART rendu", D["r"], tuple(m), f)
+    d = D["B"].camera.data.ortho_scale / 1280; ok("le rendu le montre à sa place", D["r"] and abs(D["r"][0] - 640 - m.x / d) < 4 and abs(D["r"][1] - 360 - m.y / d) < 4, (D["r"], 640 + m.x / d, 360 + m.y / d))
+def rouvre(): D["blend"] = OUT + "/expr.blend"; bpy.ops.wm.save_as_mainfile(filepath=D["blend"]); bpy.ops.wm.open_mainfile(filepath=D["blend"])
+def film_relu(): D["A"], D["B"] = bpy.data.scenes["Logo"], bpy.data.scenes["Film"]; juste("projet relu"); q = rendu("apres"); ok("projet relu : le même rendu", D["r"] and q and max(abs(a - b) for a, b in zip(q, D["r"])) < 4, (D["r"], q)); photo("expr_relu")
 # ---------- la place des viewers et de leurs barres
 def nouveau(): op("NEW")
 def places(n):
@@ -213,7 +243,8 @@ if P in ("vues", "barre"):
 if P == "scene": L = [monte, *r8, film, *r8, plateau, *r8, ouvre, *r8, att(), scene_vue, *r8, scene_reste, *r8, att(), scene_tenue, *r8, att(), scene_suit, *r8, att(), scene_libre]
 r2 = [rien] * 2
 def geste_(n): return [saisit(n), rien, mene(40, 0), rien, mene(80, 0), rien, mene(120, 0), *r3, *r2, pendant(n), *r3, att(), apres_geste(n)]
-if P == "geste": L = [monte, *r8, film, *r8, ouvre, *r3, att(), dans_logo, *r3, att(), dit_film, *geste_("Libre"), *r8, repos, *geste_("Carré"), *r8, repos, cle_seule, *r3, att(), cle_vue, *r8, revenu]
+if P == "geste": L = [monte, *r8, film, *r8, ouvre, *r3, att(), dans_logo, *r3, att(), dit_film, *geste_("Libre"), *r8, repos, *geste_("Carré"), *r8, repos, lambda: S().frame_set(0), *r8, att(), prend_cle, rien, lambda: ev(*D["xy"], "LEFTMOUSE", "PRESS"), rien, mene(30, 0), rien, mene(60, 0), rien, mene(90, 0), *r3, *r2, cle_tiree, *r3, att(), cle_lachee, *r3, att(), cle_seule, *r3, att(), cle_vue, *r8, revenu]
+if P == "expr": L = [monte, *r8, film, *r8, ouvre, *r3, att(), logo, *r3, suiveur, *r8, att(), lambda: juste("posé"), *deplace(1), *deplace(2), *deplace(3), ouvre_film, *r8, film_juste, rouvre, *r8, *r8, film_relu]
 if P == "place": L = [monte, *r8, film, *r8] + [q for n in (1, 2, 3, 4) for q in (nouveau, *r8, att(f"V{n}"), places(n))] + [garde_zoom, *r8, *r8, att(), zoom_relu]
 if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), calme_, *r8, repos, trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
 if P == "projet": L += [libre, *r8, deux, *r3, att("V2"), detache, *r8, att("V2"), dehors, rentre, *r8, annule, *r8, apres, garde, *r8, *r8, att("V2"), relu, ferme, *r8, fini]

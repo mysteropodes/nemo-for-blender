@@ -139,6 +139,12 @@ def _values(o, live):
     return [k for k in o.keys() if (k == "ak_opacite" or re.match(r"fx\d+_", k)) and isinstance(o[k], float) and f'["{k}"]' not in live]
 
 
+def _decale(o, live):
+    """Le décalage posé à la main. Celui d'une expression ou d'un trajet courbe change à chaque image : ce n'est pas un réglage"""
+    on = {d.array_index for d in o.animation_data.drivers if d.data_path == "delta_location"} if "delta_location" in live else ()
+    return [0.0 if i in on else _plain(o.delta_location[i]) for i in (0, 1)]
+
+
 def sign(o, here=False, bones=False):
     """Tout ce qui fait ce calque, sauf ce qui dépend de l'endroit où il sert. here : lu comme un reflet, sans l'ancrage de la compo posée qui le tient. bones : sans ce que _write sait recopier"""
     live = _alive(o)
@@ -149,7 +155,7 @@ def sign(o, here=False, bones=False):
         else:                                           # une dimension sur deux peut avoir des clés
             on = {c.array_index for c in [*T().curves_of(o), *o.animation_data.drivers] if c.data_path == p}
             out.append([_plain(v) for i, v in enumerate(getattr(o, p)) if i not in on])
-    out += [o.rotation_mode, "" if bones else _plain(o.delta_location)[:2], "" if o.parent is None or dossier.is_ctl(o.parent) else (o.parent.name, o.parent_bone)]
+    out += [o.rotation_mode, "" if bones else _decale(o, live), "" if o.parent is None or dossier.is_ctl(o.parent) else (o.parent.name, o.parent_bone)]
     m = (_base(o).inverted_safe() if here else Matrix()) @ o.matrix_parent_inverse if o.parent else Matrix()
     out.append([round(v, 4) + 0.0 for r in m for v in r])
     out += [_plain(getattr(o, p)) for p in PROPS if p not in live]

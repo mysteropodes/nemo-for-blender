@@ -168,6 +168,7 @@
    "expr_commandes",
    "expr_notes",
    "expr_valeurs",
+   "expr_reflet",
    "exprs",
    "entree_sortie",
    "fichiers",
