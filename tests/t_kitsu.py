@@ -13,7 +13,7 @@ os.environ["no_proxy"] = os.environ["NO_PROXY"] = "*"
 sys.path.insert(0, os.environ["AK_TESTS"])
 import bpy
 from commun import OUT, compo, ok
-from bl_ext.user_default.nemo_kit import kitsu_api as api, kitsu_lu as lu, kitsu_plan as kp, kitsu_session as ks, kitsu_ui, remarques_compo as rc
+from bl_ext.user_default.nemo_kit import kitsu_api as api, kitsu_lu as lu, kitsu_plan as kp, kitsu_session as ks, kitsu_ui, remarques, remarques_compo as rc
 
 C, CLE, MOT, MAIL = bpy.context, "cle-tres-secrete", "mot-tres-secret", "artiste@exemple.test"
 VU = {"neuf": True, "casse": False, "recu": b"", "efface": 0, "cles": set()}
@@ -183,11 +183,11 @@ def dans_blender():
     s = C.scene
     r = s.render
     ok("le plan devient une compo", (len(bpy.data.scenes), r.resolution_x, r.resolution_y, r.fps / r.fps_base, s.frame_end - s.frame_start + 1) == (n + 1, 640, 360, 24, 48), (s.name, r.resolution_x, r.fps, s.frame_start, s.frame_end))
-    L = rc.de(s)
+    L = remarques.visibles(rc.de(s))
     ok("ses retours y sont", len(L) == 6 and {x["source"] for x in L} == {"kitsu"} and sum(len(x["traits"]) for x in L) == 2, len(L))
     bpy.ops.nemo_kit.kitsu_plan(i="t10")
     tour()
-    ok("la rouvrir n'en fait pas une autre", len(bpy.data.scenes) == n + 1 and C.scene == s and len(rc.de(s)) == 6)
+    ok("la rouvrir n'en fait pas une autre", len(bpy.data.scenes) == n + 1 and C.scene == s and len(remarques.visibles(rc.de(s))) == 6)
     s.frame_end += 5
     ok("un écart se voit", len(kp.ecart(s, ks.plan("t10")[1], ks.projet())) == 1)
     f = os.path.join(OUT, "kitsu.blend")
@@ -196,6 +196,16 @@ def dans_blender():
         b = h.read()
     ok("rien de la session dans le projet", not any(q.encode() in b for q in (CLE, MOT, MAIL, OU)) and b"Trop vite" in b)
     ok("ni dans les préférences", not any(q in str({k: getattr(P, k) for k in P.bl_rna.properties.keys()}) for q in (CLE, MOT, MAIL)))
+    garde, D["tasks/t10/previews"] = D["tasks/t10/previews"], {"message": "panne"}
+    ks.retours(s)
+    tour()
+    ok("une lecture ratée n'efface aucun retour", ks.J["rate"] != "" and len(remarques.visibles(rc.de(s))) == 6, ks.J["rate"])
+    D["tasks/t10/previews"], ks.S["serveur"].cle = garde, "perdue"
+    ks.retours(s)
+    tour()
+    ok("une déconnexion non plus", not ks.ouvert() and len(remarques.visibles(rc.de(s))) == 6)
+    ks.par_mot(MAIL, MOT, "")
+    tour()
     kp.delie(s)
     ok("délier", kp.lien(s) is None)
     ks.S["serveur"].cle = "périmée"
