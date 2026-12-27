@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
+from . import apercu_lecture, cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
 from .reperes import in_comp
 from .skin import timecode
 
@@ -17,7 +17,7 @@ def _frames(s, context):
 
 
 def _tc_get(s):
-    return timecode(s)
+    return timecode(s, apercu_lecture.tete(s))
 
 
 def _tc_set(s, v):

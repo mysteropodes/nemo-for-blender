@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+**Changed**
+- **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
+- The time shown above the timeline and under the comp now runs while the preview plays.
+
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 
 **New**

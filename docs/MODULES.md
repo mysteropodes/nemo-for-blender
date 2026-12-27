@@ -1,6 +1,6 @@
 # Every file
 
-The 661 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 662 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -432,6 +432,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `apercu_barre.py` | L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, la tête de lecture qui avance, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage |
 | `apercu_lecture.py` | L'aperçu en mémoire : lire la compo |
 | `apercu_peint.py` | L'aperçu en mémoire : remontrer dans la vue une image gardée de la compo, où que la vue soit : agrandie, tirée, tournée, en miroir, une couche seule, exposée ou sur le damier |
+| `apercu_tire.py` | L'aperçu en mémoire : tirer la tête de lecture |
 | `arrange.py` | Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo |
 | `autre_projet_ops.py` | « Reprendre des calques d'un autre projet » : choisir le fichier, puis la compo et les calques |
 | `boite_ui.py` | L'effet Boîte : le bouton du volet Texte, la grille des modèles en images, les arrivées et les départs, et ses groupes de réglages |
