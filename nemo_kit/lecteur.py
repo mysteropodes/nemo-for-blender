@@ -2,6 +2,7 @@
 le tout en clair dans le projet. Rien n'y est écrit deux fois. Ces quelques lignes tiennent lieu du reste du kit ; dans le kit, elles ne servent pas."""
 import bpy
 from .blending import ITEMS
+from .decor_marques import FOND, MARQUE, MONDE, du, est
 from .dossiers_lus import tree
 from .fusion_ecran import _turn
 from .fusion_modes import glsl
@@ -53,6 +54,13 @@ class index:
 
 class modes:
     glsl = staticmethod(glsl)
+
+
+class decor:                                            # la scène 3D d'une compo : ses marques et son calque
+    MARQUE, MONDE, FOND, est, du = MARQUE, MONDE, FOND, staticmethod(est), staticmethod(du)
+
+
+decor_marques = decor
 
 
 class fx_comp:

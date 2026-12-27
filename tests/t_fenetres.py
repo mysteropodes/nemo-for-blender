@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from disposer import *
 def debut():
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT") if not S().get("ak_compo") else None; bpy.ops.nemo_kit.add_layer(kind="RECT")
-def tout(): return sorted(k for _g, t in DI.tabs(D._now) for k in t[1]) == sorted(D._class)
+def tout(): return sorted([k for _g, t in DI.tabs(D._now) for k in t[1]] + D._now["hidden"]) == sorted(D._class) and set(D._now["hidden"]) <= DI.DISCRETS
 def note(): R["f"] = forme(); R["b"] = boites()
 Q = [calme(), esc, fais("layout", do="RESET"), calme(), debut, *att, montre("Propriétés"), *att, shot("depart"), v("au départ : la fenêtre d'usine", lambda: (forme() == usine(), forme())),
      v("chaque volet remplit sa colonne", lambda: (larges(), [(a.width, r.width) for a in W().screen.areas if panes.side_of(a) for r in a.regions if r.type == "UI"])),

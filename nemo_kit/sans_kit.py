@@ -7,7 +7,7 @@ import pathlib
 import re
 import bpy
 import numpy as np
-from . import blending, fusion_ecran, fusion_modes, fusion_ordre
+from . import blending, decor_marques, fusion_ecran, fusion_modes, fusion_ordre
 from .lecteur import FLAG, ROOT
 from .net import Net
 
@@ -105,7 +105,8 @@ def source():
     """Le lecteur : les formules, le constructeur de nœuds, la vue des modes de fusion, et ce qui remplace le kit"""
     if not _source:
         first, last = _piece("lecteur.py").split("# ---------------------------------------------------------------- mise en route")
-        _source.append("\n\n".join((HEAD, "from bpy_extras.view3d_utils import location_3d_to_region_2d", _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("dossiers_lus.py", "tree"), _piece("comp.py", "get_background", "frame"),
+        _source.append("\n\n".join((HEAD, "from bpy_extras.view3d_utils import location_3d_to_region_2d", _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("dossiers_lus.py", "tree"), _piece("comp.py", "_fond", "get_background", "frame"),
+                                    f"MARQUE, MONDE, FOND = {decor_marques.MARQUE!r}, {decor_marques.MONDE!r}, {decor_marques.FOND!r}", _piece("decor_marques.py", "est", "du"),
                                     first, *(_piece(f"fusion_{k}.py") for k in ("ordre", "tranches", "ecran", "vue")), "# ------ mise en route" + last)))
     return _source[0]
 
