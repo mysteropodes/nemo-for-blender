@@ -634,4 +634,12 @@ f decor_coupe_ecran
 l t_kitsu
 f ralenti
 l t_remarques
+l t_partage
+l t_partage_droits
+l t_partage_decor
+l t_partage_solide
+l t_partage_sur
+l t_partage_annuler
+l t_partage_trois
 f remarques_ecran
+f t_partage_ecran

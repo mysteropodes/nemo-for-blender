@@ -2,6 +2,10 @@
 
 ## [0.8.6] - not released yet, for Mac, Windows and Linux
 
+**New**
+- **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
+  Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it. Only give an invitation *to edit* to someone you trust. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel. It has been tried on one computer and on test machines, not yet between two homes over the Internet.
+
 **Security**
 - Before a script writes a file, runs a command, opens an application or saves the project, the permission question is now asked by Nemo Kit itself. All earlier versions are concerned.
 - A script that renders to a file, or that starts an export from a menu command, now asks too.

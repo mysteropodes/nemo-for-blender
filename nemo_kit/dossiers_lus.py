@@ -34,19 +34,19 @@ def flat(nodes):
 
 def commit(scene, nodes):
     """Écrit les numéros d'ordre d'après l'arbre"""
-    i = 0
+    i = j = 0                                           # j : des dossiers vides qui se suivent gardent leur ordre entre eux
 
     def walk(ns):
-        nonlocal i
+        nonlocal i, j
         for n in ns:
             if n[0] == "COLL":
                 if n[1].get("ak_dossier"):
-                    n[1]["ak_rang"] = i - .5
+                    n[1]["ak_rang"], j = i - .5 + min(j, 400) / 1000, j + 1
                 walk(n[2])
             else:
                 if n[1].ak_ordre != i:
                     n[1].ak_ordre = i
-                i += 1
+                i, j = i + 1, 0
     walk(nodes)
 
 
