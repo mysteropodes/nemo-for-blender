@@ -131,7 +131,7 @@ ok("le projet n'a pas bougé", avant == {u: E.calque(o) for u, o in E.suivis(s).
 f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
 # un fichier réécrit pendant qu'il part
 GROS = os.path.join(base, "film.mov"); open(GROS, "wb").write(b"a" * 40 * 2 ** 20); vu = M.Lecture(GROS); ok("un fichier se lit par morceaux", vu[0:5] == b"aaaaa" and len(vu[len(vu) - 3:len(vu) + 9]) == 3)
-n = max(ses.fil.tous()); ses.fil.envoie(n, {"t": "fichier", "id": "1", "nom": "film.mov"}, vu); attend(lambda: False, .1); open(GROS, "wb").write(b"b" * 99); ses.fil.envoie(n, {"t": "fichier", "id": "2", "nom": "petit.png"}, b"fin")
+n = max(ses.fil.tous()); f1._plein = lambda _q: True; ses.fil.envoie(n, {"t": "fichier", "id": "1", "nom": "film.mov"}, vu); attend(lambda: ses.fil.liens[n].lourd[0][2] > 0); open(GROS, "wb").write(b"b" * 99); del f1._plein; ses.fil.envoie(n, {"t": "fichier", "id": "2", "nom": "petit.png"}, b"fin")
 q = []; attend(lambda: q.extend(e for e in f1.ramasse() if e[0] != "message" or e[2]["t"] == "fichier") or len(q) == 2, 20); ok("réécrit pendant l'envoi : l'autre sait qu'il ne l'a pas, la suite arrive", [(e[2]["id"], e[3]) for e in q if e[0] == "message"] == [("1", None), ("2", b"fin")], [(e[0], len(e[3] or b"")) for e in q])
 class Lent(M.Lecture):
     def __getitem__(self, k): time.sleep(1); return super().__getitem__(k)
@@ -147,6 +147,18 @@ f2.envoie(1, {"t": "ici", "c": c, "f": 1, "s": [[]] * 9000}); attend(lambda: b n
 f3, _q = invite("commenter", K.cle(sec, "commenter")); attend(lambda: len(ses.fil.tous()) == 2); ses.renvoie(a); attend(lambda: a not in ses.gens); ok("ses autres liaisons sont coupées aussi", attend(lambda: not ses.fil.tous()), ses.fil.tous()); f3.arrete()
 f, q = invite("commenter", K.cle(sec, "commenter")); ok("sorti, son code ne marche plus", q and q[0][0] == "rate", q); f.arrete(); f1.arrete(); sec = K.lit(ses.codes["commenter"])[1]
 f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2); ok("le nouveau code marche", len(ses.gens) == 2, ses.gens)
+# quelqu'un qui donne signe de vie mais ne lit plus rien : ce qu'on lui envoie s'entasse chez l'hôte
+MO = b"0" * 2 ** 20
+def muet(role, cle, m, f, fois):
+    """Combien d'octets l'attendent au plus, et s'il est encore là à la fin"""
+    x, _q = invite(role, cle); attend(lambda: len(ses.fil.tous()) == 2); n = max(ses.fil.tous()); x._plein = lambda _q: True; attend(lambda: False, .3); lien = ses.fil.liens[n]; haut = 0
+    for i in range(fois):
+        ses.fil.envoie(n, m, f); haut = max(haut, sum(lien.entasse()))
+    attend(lambda: n not in ses.fil.tous(), 2); la = n in ses.fil.tous(); x.arrete(); attend(lambda: len(ses.fil.tous()) == 1); return haut / 2 ** 20, la
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "lot"}, MO, 400); ok("un muet qui commente ne garde pas plus de 256 Mo chez l'hôte", 200 < h < 258 and not la, (h, la))
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "rem", "x": "0" * 2 ** 22}, None, 80); ok("en messages, seize fois moins", 8 < h < 21 and not la, (h, la))
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "bienvenue"}, MO, 400); ok("un gros projet au début ne fait sortir personne", h < 1 and la, (h, la))
+h, la = muet("modifier", K.cle(fort, "modifier"), {"t": "lot"}, MO, 400); ok("celui qui modifie a plus de place", h > 380 and la, (h, la))
 L = [invite("commenter", K.cle(sec, "commenter"))[0] for _ in range(F.INVITES - F.GARDEES + 3)]; attend(lambda: False, .5); n = len(ses.fil.tous("commenter")); f, q = invite("modifier", K.cle(fort, "modifier")); ok("ceux qui commentent ne prennent pas toutes les places", n == F.INVITES - F.GARDEES and q and q[0][0] == "entre", (n, q)); [x.arrete() for x in (*L, f)]; attend(lambda: len(ses.fil.tous()) == 1)
 tombes = 0
 for i in range(15):                                     # l'erreur d'une liaison coupée net restait dans OpenSSL, et la suivante la prenait pour elle

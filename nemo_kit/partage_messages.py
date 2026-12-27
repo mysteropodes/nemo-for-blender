@@ -236,7 +236,7 @@ def _demande_tout(s, c):
 def _redis(s, n, m, _b):
     """Quelqu'un n'est plus sûr d'une compo : noté, et redit quand il aura lu ce qui est déjà parti vers lui"""
     if s.hote and m["c"] in s.etat.compos:
-        U = [str(u) for u in m["U"][:5000] if NUMERO.fullmatch(str(u))] if "U" in m else None       # ces calques seulement
+        U = [str(u) for u in m["U"][:1000] if NUMERO.fullmatch(str(u))] if "U" in m else None       # ces calques seulement
         s.a_redire[n, m["c"]] = bool(m.get("neuve")) or (U if (n, m["c"]) not in s.a_redire else False)
 
 

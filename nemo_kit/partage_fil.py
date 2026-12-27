@@ -86,6 +86,10 @@ class Lien:
             self.lourd.append([m, fichier, 0, self.suivant])
             self.suivant += 1
 
+    def entasse(self):
+        """Octets en mémoire qui attendent de partir vers lui : (ses messages, à lui seul ; les colis, les mêmes pour tous). Le projet du début n'en est pas : il peut être long à recevoir"""
+        return sum(map(len, self.vite.values())), sum(len(f) for m, f, _i, _n in self.lourd if isinstance(f, bytes) and m.get("t") != "bienvenue")
+
     def prochain(self):
         """Ce qui part maintenant, ou None ; une fonction, quand il faut d'abord lire le disque : elle s'appelle sans tenir le verrou"""
         if self.vite:
@@ -163,7 +167,8 @@ class Fil:
             q = self.liens.get(n)
             if q is not None and not q.ferme:
                 q.depose(m, fichier, cle)
-                if len(q.lourd) + len(q.vite) > RETARD or isinstance(fichier, bytes) and sum(len(x[1]) for x in q.lourd if isinstance(x[1], bytes)) > LENT:
+                (a, b), peu = q.entasse(), q.role == "commenter" and self.cles          # peu : on ne lui fait pas confiance, et ils peuvent être seize
+                if len(q.lourd) + len(q.vite) > RETARD or a > (PLEIN // 16 if peu else PLEIN) or b > (PLEIN if peu else LENT):
                     q.ferme = True                      # il ne lit plus rien
         self._sonne()
 
@@ -174,9 +179,10 @@ class Fil:
                 self.liens[n].fichier = min(taille, FICHIER)
 
     def retard(self, n):
-        """Fichiers qui attendent de partir vers lui"""
+        """Fichiers et gros messages qui attendent de partir vers lui"""
         with self.verrou:
-            return len(self.liens[n].lourd) if n in self.liens else 0
+            q = self.liens.get(n)
+            return len(q.lourd) + sum(len(b) > PETIT for b in q.vite.values()) if q else 0
 
     def tous(self, role=None):
         with self.verrou:

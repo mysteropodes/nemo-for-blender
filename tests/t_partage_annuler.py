@@ -53,5 +53,6 @@ col = C.emballe([o(d)], n, 2 ** 29); w = v(d); bpy.data.objects.remove(o(d)); to
 partis.clear(); B.bouge(ses); ses.bilan = 0; tourne(.6); L = dits("bilan"); ok("au calme, l'hôte dit où il en est", len(L) == 1 and {a, b, d} <= set(L[0]["v"]) and L[0]["arbre"] == C.feuille(bpy.context.scene), L); m = P.propre(L[0])
 ses.hote, ses.envois, s = False, 0, bpy.context.scene; partis.clear(); B.compare(ses, m); ok("pareil : rien à redemander", not partis, partis); o(b).name = "Autre"; B.compare(ses, m); ok("un nom différent se reprend", o(b).name == m["noms"][b], o(b).name)
 for _ in range(5): B.compare(ses, {**m, "v": {**m["v"], b: 99}})
-ok("une version en retard se redemande, deux fois au plus", [q["U"] for q in dits("redis")] == [[b], [b]], partis); C.pose(s, None, ses.medias, {}, m["arbre"][::-1]); B.compare(ses, m); ok("l'ordre se reprend", C.feuille(s) == m["arbre"], C.feuille(s)); ses.hote = True
+ok("une version en retard se redemande, deux fois au plus", [q["U"] for q in dits("redis")] == [[b], [b]], partis); partis.clear(); B.compare(ses, {**m, "v": {**m["v"], **{"%012x" % i: 1 for i in range(3000)}}}); L = dits("redis"); ok("trois mille calques en retard : une demande courte, pour toute la compo", len(L) == 1 and "U" not in L[0] and len(str(L[0])) < 200, L)
+C.pose(s, None, ses.medias, {}, m["arbre"][::-1]); B.compare(ses, m); ok("l'ordre se reprend", C.feuille(s) == m["arbre"], C.feuille(s)); ses.hote = True
 PS.arrete(); ok("rien ne reste dans les compos", all("ak_pas" not in k for k in bpy.data.scenes))
