@@ -105,6 +105,7 @@ l t_rendu_fil
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
+l t_expr_reflet
 p t_expose base
 p t_expose place
 p t_expose anime
@@ -498,6 +499,7 @@ f voir barre
 f voir scene
 f voir geste
 f voir place
+f voir expr
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8

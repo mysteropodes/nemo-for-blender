@@ -3,19 +3,10 @@ avec son calque d'origine (comp_layer.py) : ici, le temps d'un dessin, on le dé
 import contextlib
 from . import comp_lu, dossier, expose, temps_lecture
 from .comp_lien import source
+from .expr_reflet import racine
 from .reperes import gesture
 
 POSE = "location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale"
-
-
-def racine(o):
-    """Le calque d'où vient ce reflet, à travers toutes les compos posées l'une dans l'autre"""
-    for _ in range(12):
-        x = source(o)
-        if x is None:
-            break
-        o = x
-    return o
 
 
 def _anime(o):

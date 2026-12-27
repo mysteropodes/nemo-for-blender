@@ -6,14 +6,14 @@ import bpy
 import blf
 import gpu
 from bpy.props import EnumProperty, StringProperty
-from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
+from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, exprs, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
 from .dispositions import ferme, ou
 from .fusion_ordre import NAME
 from .reperes import gesture
 from .style import BG, DIM, rgb
 
 REPOS, PART = .5, .3                                    # sans geste depuis ce temps, l'image se lisse ; et la part du temps que les viewers ont le droit de prendre
-_vie = {"occupe": False, "bouge": 0.0, "tire": 0.0, "libre": 0.0, "marche": False, "compte": 0}
+_vie = {"occupe": False, "bouge": 0.0, "tire": 0.0, "libre": 0.0, "marche": False, "compte": 0, "barre": 0}
 _poignee, _keys = None, []
 
 
@@ -41,6 +41,8 @@ def _un(k, r, ici):
     n = apercu_garde.pleine(s) if juste else min(apercu_garde.premiers(s), 4)
     if not gesture() and comp_layer.owed(s):
         comp_layer.settle(s)
+    exprs.chez(s)
+    s.view_layers[0].update()                           # avant de dessiner : là, plus rien de ce qui change n'est écouté
     lieu = voir_image.hote()
     if lieu is None:
         return False
@@ -67,6 +69,7 @@ def _barres(w, a):
         if h.width > 1 and h.alignment != {"HEADER": "TOP", "TOOL_HEADER": "BOTTOM"}.get(h.type, h.alignment):
             with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=h):
                 bpy.ops.screen.region_flip()
+            _vie["barre"] = 3                           # Blender dessine d'abord ses textes à la hauteur d'avant : on les redemande
 
 
 def _menage():
@@ -97,6 +100,10 @@ def _tour():
     try:
         for k, w, a, r in list(voir.zones()):
             _barres(w, a)
+            if _vie["barre"]:
+                for h in a.regions:
+                    if h.type != "WINDOW":
+                        h.tag_redraw()
             reste |= _un(k, r, ici)
     except ReferenceError:                              # une fenêtre ou une compo vient de disparaître
         reste = True
@@ -105,6 +112,7 @@ def _tour():
         return 2.0
     finally:
         _vie["occupe"] = False
+    _vie["barre"] = max(0, _vie["barre"] - 1)
     d = time.perf_counter() - t
     _vie["libre"] = t + d + (min(1.0, d / (PART if t - _vie["tire"] > .3 else .7)) if d > .01 else 0)      # qui tourne la vue de ce viewer la regarde : elle passe avant
     return .05 if reste else .12
@@ -115,6 +123,14 @@ def _cles(i):
     return isinstance(i, bpy.types.Action) or getattr(i, "animation_data", None) is not None
 
 
+def _perime(scene, partage=False):
+    """Cette compo a changé : les viewers qui en dépendent se refont"""
+    for k, v in voir.etat.items():
+        s = voir.compo(k)
+        if s is not None and (partage or voir_image.liees(s, scene)):
+            v.vieux = True
+
+
 @bpy.app.handlers.persistent
 def _watch(scene, dg=None):
     if _vie["occupe"] or not voir.etat or dg is None or not hasattr(scene, "objects") or voir.backstage(scene):
@@ -123,16 +139,14 @@ def _watch(scene, dg=None):
     if not U:
         return
     _vie["bouge"] = time.perf_counter()
-    partage = any(not isinstance(i, (bpy.types.Object, bpy.types.Collection, bpy.types.Scene)) for i in U)      # une image, une matière : d'autres compos s'en servent peut-être
-    for k, v in voir.etat.items():
-        s = voir.compo(k)
-        if s is not None and (partage or voir_image.liees(s, scene)):
-            v.vieux = True
+    _perime(scene, any(not isinstance(i, (bpy.types.Object, bpy.types.Collection, bpy.types.Scene)) for i in U))      # une image, une matière : d'autres compos s'en servent peut-être
 
 
 @bpy.app.handlers.persistent
 def _frame(scene, *_a):
     _vie["bouge"] = time.perf_counter()
+    if not _vie["occupe"] and gesture():                # tirer une clé sur sa trajectoire recalcule l'image où l'on est : Blender n'annonce rien d'autre
+        _perime(scene)
 
 
 @bpy.app.handlers.persistent

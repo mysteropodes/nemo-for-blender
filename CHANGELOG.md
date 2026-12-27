@@ -63,6 +63,7 @@
 - The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
+- A layer that follows another one through an expression now stays right when its comp is placed in another comp: in the viewers, in the render, and after reopening the project.
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
 - A project keeps the size, opacity and color of its drawing brushes. After a restart of Blender they were back to a small pale green brush.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
@@ -76,7 +77,7 @@
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
-- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline. Blend modes take a lot of memory in each extra viewer that shows another comp (several GB with three of them): close the ones you do not need. While you drag a layer, what follows it through an expression or an exposed control may only catch up in the other viewers when you let go.
+- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline. Blend modes take a lot of memory in each extra viewer that shows another comp (several GB with three of them): close the ones you do not need. While you drag a layer, what follows it through an exposed control may only catch up in the other viewers when you let go.
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
