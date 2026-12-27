@@ -178,7 +178,7 @@ jobs:
         run: |
           P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && E="$RUNNER_TEMP/blender/blender"
           [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
-          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.4/nemo_kit-0.8.4.zip
+          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.5/nemo_kit-0.8.5.zip
           $P tests/maj_dessus.py --blender "$E" --avant dist/avant.zip --apres dist/nemo_kit.zip --out "$RUNNER_TEMP/maj"
       - if: always()
         shell: bash
