@@ -61,7 +61,7 @@ for d, _s, L in os.walk(bpy.utils.system_resource("DATAFILES")):
 if ok("une police pour l'essai", P1) or P1:
     fo = bpy.data.fonts.load(P1); L = [fo]; S.nettoie(L, med); ok("une police hors du partage est remplacée, et ne sera pas offerte aux autres", not L and not any(P1 == p for p in med.liste()[1]), [x.filepath for x in bpy.data.fonts])
 # ce que chacun a le droit de dire
-TOUS = {"salut", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis"}
+TOUS = {"salut", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis", "bilan"}
 ok("l'hôte n'écoute pas ce que seul un hôte dit", not {"bienvenue", "non", "gens", "ok"} & (P.RECUS[True, "modifier"] | P.RECUS[True, "commenter"])); ok("celui qui commente ne touche pas au projet", P.RECUS[True, "commenter"] == {"salut", "media", "rem", "ici", "redis"})
 ok("chaque message est prévu", set().union(*P.RECUS.values()) == TOUS)
 # commentaires : on ne touche qu'aux siens

@@ -4,7 +4,7 @@ import os
 import re
 import time
 import bpy
-from . import partage_avis, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
+from . import partage_avis, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
 from .partage_medias import en_voyage
 from .reperes import T, backstage, gesture, in_comp
 
@@ -12,7 +12,7 @@ PROTOCOLE = 1
 TEINTES = ("3F6BF5", "E5484D", "2FA36B", "E08A1E", "8E5BE8", "D6409F", "1597A5", "8A6D3B")
 COMMENTE = {"salut", "media", "rem", "ici", "redis"}
 RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "neuve", "sans", "vif", "fichier"},      # {(chez l'hôte, rôle de l'autre): ce qu'il a le droit de dire}
-         (False, "modifier"): {"bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici"}}
+         (False, "modifier"): {"bienvenue", "bilan", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici"}}
 RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le rôle est le sien : il écoute l'hôte dans les deux cas
 LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
 IMAGE = 1048574
@@ -41,12 +41,12 @@ def recoit(s, n, m, b, droit):
     if s.hote and n not in s.gens and t != "salut":
         raise ValueError("pas encore présenté")
     _sain(m)
-    if t in {"lot", "neuve", "sans", "ok", "bienvenue", "rem"}:
+    if t in {"lot", "neuve", "sans", "ok", "bienvenue", "bilan", "rem"}:
         if t == "bienvenue" and s.etat is not None:
             raise ValueError("déjà arrivé")
         if t != "bienvenue" and not NUMERO.fullmatch(m["c"]):
             raise ValueError("numéro refusé")
-        if t in {"lot", "neuve", "sans"}:
+        if t in {"lot", "neuve", "sans", "bilan"}:
             m = propre(m)                               # tout de suite : la file ne garde que des messages bien formés
         elif t == "rem":
             m = partage_avis.recu(s, n, m, droit)
@@ -183,7 +183,10 @@ def projet(s, n, m, b, droit):
     try:
         if m["t"] == "bienvenue":
             return _bienvenue(s, n, m, b)
+        if m["t"] == "bilan":
+            return partage_bilan.compare(s, m)
         if m["t"] == "ok":
+            s.envois = max(0, s.envois - 1)
             if m.get("plein"):
                 s.dit = "Votre dernier changement n'est pas arrivé chez l'autre : disque plein, ou fichier trop gros"
             if m.get("refus"):
@@ -233,7 +236,8 @@ def _demande_tout(s, c):
 def _redis(s, n, m, _b):
     """Quelqu'un n'est plus sûr d'une compo : noté, et redit quand il aura lu ce qui est déjà parti vers lui"""
     if s.hote and m["c"] in s.etat.compos:
-        s.a_redire[n, m["c"]] = bool(m.get("neuve"))
+        U = [str(u) for u in m["U"][:5000] if NUMERO.fullmatch(str(u))] if "U" in m else None       # ces calques seulement
+        s.a_redire[n, m["c"]] = bool(m.get("neuve")) or (U if (n, m["c"]) not in s.a_redire else False)
 
 
 def redit(s):
@@ -258,11 +262,11 @@ def _redit(s, n, m):
     if not s.flotte():                                  # rien ne part en ce moment : on y reviendra
         s.a_redire.setdefault((n, m["c"]), m["neuve"])
         return
-    if m.get("neuve"):
+    if m["neuve"] is True:
         r = {"t": "neuve", "c": m["c"], "noms": {u: o.name for u, o in E.suivis(q).items()}}
         _repond(s, n, r, (q,))
     else:
-        _rend(s, n, m["c"], list(E.suivis(q)))
+        _rend(s, n, m["c"], m["neuve"] or list(E.suivis(q)))
 
 
 def _pose(s, n, m, b, chemin):
@@ -279,8 +283,10 @@ def _pose(s, n, m, b, chemin):
     if m["t"] == "lot":
         q["noms"], q["val"] = ({u: x for u, x in m[k].items() if u in v} for k in ("noms", "val"))
         q["retire"] = [u for u in m["retire"] if u not in rendre]
+        if "arbre" in m:                                # tel qu'il est ici, avec ce que lui n'avait pas encore
+            q["arbre"] = colis.feuille(colis.compos()[m["c"]])
     s.envoie(q, b if m["t"] == "neuve" or q.get("noms") else b"", sauf=n)
-    r = {k: m[k] for k in avant if k in m and avant[k] != n}
+    r = {k: q[k] for k in avant if k in m and (avant[k] != n or q[k] != m[k])}
     if r:                                               # quelqu'un d'autre l'avait changé avant : dans quel ordre l'a-t-il vu ? Le dernier mot lui est redit, sous son nom pour qu'il puisse l'annuler
         s.envoie({"t": "lot", "c": m["c"], "de": n, "v": {}, "noms": {}, "val": {}, "retire": [], **r}, a=n)
     if rendre:                                          # il avait travaillé sur une version dépassée : on lui rend celle de tous
@@ -329,16 +335,18 @@ def propre(m):
     out = {"t": m["t"], "c": m["c"], "de": int(m.get("de", 0)), "v": {str(u): int(v) for u, v in m.get("v", {}).items()}}
     if "medias" in m:
         out["medias"] = m["medias"]
-    if m["t"] in {"lot", "neuve"}:
+    if m["t"] in {"lot", "neuve", "bilan"}:
         out["noms"] = {str(u): _mots(n) or "Calque" for u, n in m.get("noms", {}).items()}
+    if "arbre" in m:
+        out["arbre"] = _rangement(m["arbre"])
+    if m["t"] == "bilan":
+        out["place"] = {str(u): str(h) for u, h in m["place"].items()}
     if m["t"] == "lot":
         out.update(val={str(u): _valeurs(q) for u, q in m.get("val", {}).items()}, retire=[str(u) for u in m.get("retire", ())],
                    rv={str(u): int(v) for u, v in m.get("rv", {}).items()})
         for u in (*out["noms"], *out["val"]):
             if not NUMERO.fullmatch(u):
                 raise ValueError("numéro refusé")
-        if "arbre" in m:
-            out["arbre"] = _rangement(m["arbre"])
         if "reg" in m:
             r = m["reg"]
             out["reg"] = {**r, "nom": _mots(r["nom"]) or "Compo", "marqueurs": [[_mots(a), max(-IMAGE, min(IMAGE, int(f)))] for a, f in r["marqueurs"][:5000]], "duree": [max(0, min(IMAGE, int(f))) for f in r["duree"][:2]]}
@@ -479,7 +487,7 @@ def pose_vifs(s):
         f = s.etat.compos[c].fiches.get(u) if c in s.etat.compos else None
         if f is not None and u in ici:
             f.tout, f.calme = "", 0.0
-            s.etat.sales |= {(type(ici[u]).__name__, ici[u].name)}
+            s.etat.sales |= {ici[u].session_uid}
     s.vifs.clear()
     s.valeurs = {}
 

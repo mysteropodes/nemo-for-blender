@@ -11,7 +11,7 @@ from .film_marques import SHEET
 
 # ---------------------------------------------------------------- l'empreinte d'un calque
 PROPS = ("ak_duree", "ak_entree", "ak_sortie", "ak_teinte", "ak_teinte_choisie", "ak_visible", "ak_scale_free", "ak_flou", "ak_shy", "ak_guide", "ak_orient", "ak_masse")
-OWN = {"ak_trans", dossier_effets.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", dossier.BACK, dossier.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele", "ak_part",
+OWN = {"ak_trans", dossier_effets.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", dossier.BACK, dossier.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele", "ak_part", "ak_part_bloc",
        PLAN, KNOWN, FRAME, CROP, TITLE, SHEET, jeu.VIEW, jeu.PRINT, *LINKS}                       # ce qui appartient à chaque reflet, ou que le kit recalcule
 _fields = {}
 
@@ -88,7 +88,7 @@ def _paint(m):
     """La matière telle qu'on l'a réglée, sans les nœuds que le kit y ajoute"""
     if m is None:
         return 0
-    nt, out = m.node_tree, [m.ak_mode, [(k, _plain(m[k])) for k in m.keys() if k != "ak_interne"]]
+    nt, out = m.node_tree, [m.ak_mode, [(k, _plain(m[k])) for k in m.keys() if k not in {"ak_interne", "ak_part_bloc"}]]
     if nt is None:
         return out
     live = _alive(nt)

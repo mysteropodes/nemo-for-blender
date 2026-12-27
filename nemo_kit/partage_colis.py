@@ -126,11 +126,11 @@ class Arrivage:
     def _pareils(self):
         """Dessins, matières, images : s'il y en a déjà un pareil ici, on garde celui d'ici. Du plus simple au plus composé"""
         for k in ("images", "sounds", "fonts", "texts", "node_groups", "materials", "actions", "meshes", "curves", "grease_pencils", "worlds", "cameras", "lights", "linestyles"):
-            noms = {}
+            noms, qui = {}, lambda x: k in E.BLOCS and x.get(E.PART_BLOC) or E.nom(x)      # deux rectangles neufs se ressemblent : partagés ici, en changer un changerait l'autre
             for x in self.eus[k]:
-                noms.setdefault(E.nom(x), []).append(x)
+                noms.setdefault(qui(x), []).append(x)
             for x in self.neufs(k):
-                L = noms.get(E.nom(x))
+                L = noms.get(qui(x))
                 if L:
                     h = E.lu(x)
                     q = next((y for y in L if y.bl_rna == x.bl_rna and E.lu(y) == h and _chemin(y) == _chemin(x)), None)
@@ -169,6 +169,20 @@ def _numerote(n, u, nom):
         n.rename(nom, mode="ALWAYS" if libre(nom, u) else "NEVER")
 
 
+def _a_lui(n):
+    """La version d'un autre, posée à côté : changer l'une ne change pas l'autre"""
+    if n.data is not None and n.data.users > 1:
+        n.data = n.data.copy()
+    ad = n.animation_data
+    if ad is not None and ad.action is not None and ad.action.users > 1:
+        q, ad.action = ad.action_slot, ad.action.copy()
+        if q is not None:
+            ad.action_slot = next((s for s in ad.action.slots if s.identifier == q.identifier), None)
+    for m in n.material_slots:
+        if m.material is not None and m.material.users > 1 and "ak_interne" not in m.material:
+            m.material = m.material.copy()
+
+
 def _source(vieux, n):
     """Le fichier Rive d'un calque ne voyage pas : chacun garde le chemin du sien"""
     a, b = (json.loads(o[CLE]) if CLE in o else None for o in (vieux, n))
@@ -186,6 +200,8 @@ def pose(s, chemin, medias, noms, arbre=None, retire=(), autres=None):
         a.accorde(set(neufs.values()))
         for u, n in neufs.items():
             v, nom = autres.get(u, (u, noms[u]))
+            if u in autres:
+                _a_lui(n)
             vieux = anciens.get(v)
             if vieux is not None:
                 _source(vieux, n)
@@ -272,8 +288,10 @@ def _dossier(s, ctl, nom, r):
         c = bpy.data.collections.new(nom)
         c["ak_dossier"], c[dossier.KEY], c.ak_ouvert = 1, ctl, False
         s.collection.children.link(c)
-    if c.name != nom and nom not in bpy.data.collections:
-        c.name = nom
+    if c.name != nom:
+        q = bpy.data.collections.get(nom)               # celui qui le porte dans cette compo reçoit le sien aussi ; un dossier jeté le laisse
+        if q is None or q in list(s.collection.children_recursive) or not any(q in list(k.collection.children_recursive) for k in bpy.data.scenes):
+            c.rename(nom, mode="ALWAYS")
     for p, v in zip(("ak_hide", "ak_guide", "ak_mode", "color_tag", "ak_teinte", "ak_teinte_choisie"), r):
         w = getattr(c, p)
         if (list(w) if p == "ak_teinte" else w) != v:

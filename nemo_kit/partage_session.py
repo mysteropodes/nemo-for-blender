@@ -6,7 +6,7 @@ import time
 import uuid
 import bpy
 from bpy.app.handlers import persistent
-from . import partage_avis, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, partage_sur, rangement, remarques_compo
+from . import partage_avis, partage_bilan, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, partage_pas, partage_sur, rangement, remarques_compo
 from .partage_medias import Medias, en_voyage
 from .reperes import gesture
 
@@ -33,6 +33,8 @@ class Session:
         self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
         self.depart, self.depart_a = {}, None           # où étaient les calques choisis au début du geste
         self.souffle = 0.0                              # pas de message lu avant
+        self.envois, self.envoye, self.bilan, self.bilans, self.redits, self.redemandes = 0, 0.0, 0.0, 0, set(), {}        # voir partage_bilan.py
+        self.groupe, self.a_noter, self.defait, self.dus = 0, False, False, 0         # voir partage_pas.py
         self.a_redire, self.redit_apres, self.echec, self.rates = {}, 0.0, None, 0
         self.avis, self.avis_apres, self.a_dire, self.dits, self.servis, self.jetons, self.rendus, self.vifs, self.sortis = {}, 0.0, {}, {}, {}, {}, set(), set(), set()            # commentaires : ceux qui attendent d'être rangés, ceux qu'il reste à dire à chacun
         self.arrivees, self.arrivee_apres, self.prepare, self.frappes = [], 0.0, None, {}       # ceux qui arrivent ; {liaison: depuis quand elle est là sans s'être présentée}
@@ -106,6 +108,7 @@ class Session:
         if _session[0] is self:
             _session[0] = None
             _eteint()
+            partage_pas.oublie()
         dernier[0] = dit
         redessine()
 
@@ -138,20 +141,25 @@ class Session:
         if self.vifs:
             partage_messages.pose_vifs(self)
         if self.annulee and self.etat is not None:
+            self.fait(partage_pas.finit, self)
             self.annulee = False
-            self.fait(self.etat.annule, self.rejoue)
+            if self.fait(self.etat.annule, self.rejoue):
+                partage_pas.change(self)
         if self.attente:
             if not self.flotte():
                 return
             fin = t + .25                               # l'écran garde la main entre deux arrivées
             while self.attente and time.monotonic() < fin and _session[0] is self and self._peut(self.attente[0]):
                 partage_messages.projet(self, *self.attente.pop(0))
+            if self.etat is not None:
+                partage_pas.change(self)
             redessine()
         elif t - self.calcul > CALCUL:
             self.calcul = t
             if self.flotte() and self.hote:
                 partage_messages.accueille(self)
                 partage_messages.redit(self)
+                partage_bilan.dit(self)
         if self.hote and _session[0] is self:
             partage_avis.tour(self)
 
@@ -185,7 +193,7 @@ class Session:
             return True
         L = []
         try:
-            L = self.fait(self.etat.cherche)
+            L = self.fait(self.etat.cherche, False, bool(self.attente))
             while L:
                 self.part(*L[0])
                 L.pop(0)
@@ -255,6 +263,9 @@ class Session:
     def envoie(self, m, b=b"", sauf=None, a=None):
         """Un message du projet part dans l'ordre, avec ou sans colis"""
         m = {"de": self.moi, **m}
+        if m["t"] in {"lot", "neuve", "sans"}:
+            self.envois, self.envoye = self.envois + 1, time.monotonic()
+            partage_bilan.bouge(self)
         for n in self.fil.tous():
             if n != sauf and (a is None or n == a) and (not self.hote or n in self.gens):
                 self.fil.envoie(n, m, b)
@@ -382,9 +393,27 @@ def _change(_s, depsgraph=None):
 
 
 @persistent
+def _avant(*_a):
+    s = _session[0]
+    if s is not None and s.etat is not None:
+        partage_pas.avant(s)
+
+
+def _apres(annule):
+    s = _session[0]
+    if s is not None and s.etat is not None:
+        s.annulee = True
+        partage_pas.apres(s, annule)
+
+
+@persistent
 def _annule(*_a):
-    if _session[0] is not None:
-        _session[0].annulee = True
+    _apres(True)
+
+
+@persistent
+def _retablit(*_a):
+    _apres(False)
 
 
 @persistent
@@ -395,7 +424,7 @@ def _autre_projet(*_a):
         s.finit("Le partage s'est arrêté : un autre projet a été ouvert.")
 
 
-HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post", _annule), ("load_pre", _autre_projet))
+HOOKS = (("depsgraph_update_post", _change), ("undo_pre", _avant), ("undo_post", _annule), ("redo_post", _retablit), ("load_pre", _autre_projet))
 
 
 def _remarques(s, L):

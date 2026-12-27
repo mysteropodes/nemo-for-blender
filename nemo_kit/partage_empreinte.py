@@ -11,10 +11,12 @@ from .reperes import backstage, in_comp
 
 PART = "ak_part"                                        # numéro d'un calque, d'un dossier ou d'une compo, le même sur toutes les machines
 PART_3D = "ak_part_3d"                               # numéro d'une scène 3D
+PART_BLOC = "ak_part_bloc"                          # numéro d'un dessin, d'une matière, de clés : deux calques qui se ressemblent n'ont pas pour autant le même
+BLOCS = ("materials", "actions", "meshes", "curves", "grease_pencils")
 FIN = re.compile(r"\.\d{3,}$")
 SAUTE = {"rna_type", "name", "name_full", "users", "tag", "use_fake_user", "is_updated", "is_updated_data", "session_uid", "select", "is_selected", "active", "preview", "asset_data", "original", "library", "library_weak_reference",
          "is_evaluated", "is_library_indirect", "is_missing", "is_runtime_data", "is_editable", "id_type", "hide", "show_expanded", "select_left_handle", "select_right_handle", "select_control_point", "location_absolute", "width_hidden", "dimensions",
-         "width", "height", "warning_propagation", "is_active_output", "color_tag", "is_multiuser", "bl_idname", "bl_label", "bl_description", "bl_icon", "parent", "users_material", "users_action", "tool_settings", "filepath_from_user"}
+         "width", "height", "warning_propagation", "is_active_output", "color_tag", "is_multiuser", "bl_idname", "bl_label", "bl_description", "bl_icon", "parent", "users_material", "users_action", "tool_settings", "filepath_from_user", "node"}
 CHAMPS = {"BYTE_COLOR": "color_srgb", "FLOAT_COLOR": "color", "FLOAT_VECTOR": "vector", "FLOAT2": "vector", "STRING": None}
 TAILLE = {"FLOAT_VECTOR": 3, "FLOAT2": 2, "BYTE_COLOR": 4, "FLOAT_COLOR": 4, "QUATERNION": 4, "FLOAT4X4": 16, "INT32_2D": 2, "INT16_2D": 2}
 SORTES = {"INT": np.int32, "INT8": np.int32, "BOOLEAN": bool, "INT32_2D": np.int32, "INT16_2D": np.int32}
@@ -147,6 +149,19 @@ def numerote_3d(tenus):
         vus.add(u)
 
 
+def numerote_blocs(tenus):
+    """Les dessins, matières et clés portent aussi un numéro, un par bloc : celui qui arrive retrouve le sien, jamais son sosie. tenus : {bloc: numéro}"""
+    vus = set()
+    for x in sorted((x for k in BLOCS for x in getattr(bpy.data, k) if x.library is None and "ak_interne" not in x), key=lambda x: x.session_uid):
+        u = tenus.get(x.session_uid) or x.get(PART_BLOC)
+        if not isinstance(u, str) or u in vus:
+            u = uuid.uuid4().hex[:12]
+        if x.get(PART_BLOC) != u:
+            x[PART_BLOC] = u
+        tenus[x.session_uid] = u
+        vus.add(u)
+
+
 def interne(o):
     """Objet de travail du kit, refait sur chaque machine. Le contrôle d'un dossier, lui, se partage. Une scène 3D posée n'est qu'une vue sur une scène qui ne voyage pas en direct"""
     return dossier.inner(o) and not dossier.is_ctl(o) or decor_marques.est(o)
@@ -164,14 +179,14 @@ def calque(o):
 
 
 def cite(o):
-    """Les blocs dont le changement peut changer ce calque : (sorte, nom)"""
+    """Les blocs dont le changement peut changer ce calque, par leur numéro : un nom change trop vite"""
     L = [o, o.data, getattr(o.data, "shape_keys", None), o.animation_data.action if o.animation_data else None]
     for s in o.material_slots:
         if s.material:
             L += [s.material, s.material.node_tree]
     L += [x.animation_data.action for x in L[1:] if x is not None and getattr(x, "animation_data", None)]
     L += [m.node_group for m in o.modifiers if m.type == "NODES"]
-    return {(type(x).__name__ if not isinstance(x, bpy.types.NodeTree) else "arbre", x.name) for x in L if x is not None}
+    return {x.session_uid for x in L if x is not None}
 
 
 def suivis(s):

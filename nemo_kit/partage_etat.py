@@ -14,11 +14,12 @@ HOTE = 0                                                # le numéro de l'hôte 
 
 class Fiche:
     """Ce qu'on sait d'un calque : ses empreintes, sa version, qui l'a changé en dernier et depuis quelle version"""
-    __slots__ = ("socle", "tout", "version", "auteur", "depuis", "colis", "valeurs", "calme")
+    __slots__ = ("socle", "tout", "version", "auteur", "depuis", "colis", "valeurs", "calme", "tard", "redits")
 
     def __init__(self, h, version=1, auteur=HOTE):
         self.socle, self.tout = h
         self.version, self.auteur, self.depuis, self.colis, self.valeurs, self.calme = version, auteur, version, None, None, 0.0
+        self.tard, self.redits = False, ()              # changé pendant le calme : à regarder après ; ce qui est déjà parti comme ça
 
     def monte(self, auteur):
         self.version += 1
@@ -29,12 +30,13 @@ class Fiche:
 class Compo:
     def __init__(self, auteur=HOTE):
         self.fiches, self.arbre, self.reglages, self.auteur_arbre, self.auteur_reglages, self.cree, self.colis = {}, [], {}, auteur, auteur, auteur, None
+        self.redits = ()                                # rangements déjà redits parce qu'ils n'étaient pas ceux qu'on avait reçus
 
 
 class Etat:
     def __init__(self, moi, medias):
         self.moi, self.medias, self.compos, self.partis, self.sales, self.tout_sale, self.numeros, self.tour, self.voulus = moi, medias, {}, {}, set(), True, {}, 0, {}
-        self.scenes_3d, self.remises = {}, {}           # {scène: son numéro}, {compo trop grosse pour partir: (pas avant, attente)}
+        self.blocs, self.scenes_3d, self.remises = {}, {}, {}           # {scène: son numéro}, {compo trop grosse pour partir: (pas avant, attente)}
 
     # ------------------------------------------------------------ les numéros
     def numerote(self):
@@ -55,6 +57,7 @@ class Etat:
                 x[E.PART] = u
             self.numeros[moi], vus[u] = u, moi
         E.numerote_3d(self.scenes_3d)
+        E.numerote_blocs(self.blocs)
 
     def renumerote(self, objs):
         """Ces calques viennent d'arriver avec leur numéro"""
@@ -95,12 +98,11 @@ class Etat:
 
     def sali(self, depsgraph):
         for q in depsgraph.updates:
-            x = q.id.original
-            self.sales.add(("arbre" if isinstance(x, bpy.types.NodeTree) else type(x).__name__, x.name))
+            self.sales.add(q.id.original.session_uid)
 
     # ------------------------------------------------------------ ce qui a changé ici
-    def cherche(self, partout=False):
-        """Ce qui a changé ici depuis la dernière fois → [message sans ses fichiers, calques à emballer]"""
+    def cherche(self, partout=False, presse=False):
+        """Ce qui a changé ici depuis la dernière fois → [message sans ses fichiers, calques à emballer]. presse : quelque chose va être posé par-dessus, rien n'attend"""
         self._dossiers()
         self.numerote()
         out, sales, ici = [], self.sales, set()
@@ -110,14 +112,14 @@ class Etat:
         for s in L:
             for o in s.objects if sales else ():        # changé à travers son reflet, dans une compo posée
                 if o is not None and OF in o and isinstance(o[OF], bpy.types.Object) and E.cite(o) & sales:
-                    sales |= {("Object", o[OF].name)}
+                    sales |= {o[OF].session_uid}
         for s in L:
             u = s[E.PART]
             ici.add(u)
             if u not in self.compos:
                 out.append(self._neuve(s))
                 continue
-            m = self._compo(s, self.compos[u], sales, partout)
+            m = self._compo(s, self.compos[u], sales, partout, presse)
             if m:
                 out.append(m)
             if u in self.remises and time.monotonic() > self.remises[u][0]:
@@ -160,23 +162,31 @@ class Etat:
             c.fiches = {u: Fiche(E.calque(o), 1, self.moi) for u, o in E.suivis(s).items()}
         return {"t": "neuve", "c": s[E.PART], "v": {u: f.version for u, f in c.fiches.items()}, "noms": {u: o.name for u, o in E.suivis(s).items()}}, (s,)
 
-    def _compo(self, s, c, sales, partout):
-        V, noms, val, blocs, t = {}, {}, {}, [], time.monotonic()
+    def _compo(self, s, c, sales, partout, presse):
+        V, noms, val, blocs, t, neufs = {}, {}, {}, [], time.monotonic(), False
         S = E.suivis(s)
         tour = list(S)[self.tour % len(S)] if S else None           # un calque de plus à chaque passage : rien n'échappe longtemps
         for u, o in S.items():
             f = c.fiches.get(u)
-            if f is not None and not partout and u != tour and not E.cite(o) & sales:
+            if f is not None and not partout and u != tour and not (f.tard and (presse or t >= f.calme)) and not E.cite(o) & sales:
                 continue
             h = E.calque(o)
             if f is not None and h[1] == f.tout:
+                f.tard = False
                 continue
-            if f is not None and t < f.calme:
-                f.socle, f.tout = h
+            if f is not None and t < f.calme and not presse:
+                f.tard = True
                 continue
+            if f is not None and (f.tard or t < f.calme):       # un geste d'ici, ou un calcul du kit : dit une fois, sans que deux machines se répondent sans fin
+                f.tard = False
+                if f.redits.count(h[1]) > 2:            # au prochain bilan, tout le monde reprend ce qu'a l'hôte
+                    f.socle, f.tout = h
+                    f.version = f.version + 1 if self.moi == HOTE else -1
+                    continue
+                f.redits = (*f.redits[-11:], h[1])
             if f is None:
                 f = c.fiches[u] = Fiche(h, 0, self.moi)
-                f.socle = ""
+                f.socle, neufs = "", True
             self._mienne(f)
             V[u] = f.version
             if h[0] == f.socle:
@@ -191,7 +201,7 @@ class Etat:
         rv = {u: c.fiches.pop(u).version for u in retire}
         self.partis.update(dict.fromkeys(retire, self.moi))
         m, a, r = {}, colis.feuille(s), E.reglages(s)
-        if a != c.arbre:
+        if a != c.arbre or neufs or retire:             # un calque neuf part toujours avec sa place
             c.arbre, c.auteur_arbre, m["arbre"] = a, self.moi, a
         if r != c.reglages:
             c.reglages, c.auteur_reglages, m["reg"] = r, self.moi, r
@@ -259,6 +269,8 @@ class Etat:
                 if self._depasse(c.fiches.get(u), auteur, V.get(u, 0)):
                     autres[u] = uuid.uuid4().hex[:12], f"{noms[u]} (version de {nom_auteur})"
                     rendre.append(u)
+                elif u not in c.fiches and self.partis.get(u, auteur) != auteur:        # effacé par un autre pendant qu'il le changeait : il reste, chez lui aussi
+                    rendre.append(u)
             for u in val:                               # la dernière place donnée l'emporte ; lui aura peut-être reçu l'autre après la sienne
                 if self._depasse(c.fiches.get(u), auteur, V.get(u, 0)):
                     rendre.append(u)
@@ -307,9 +319,17 @@ class Etat:
         if arbre is not None:
             c.auteur_arbre = auteur
         if not autres:
-            c.arbre = colis.feuille(s)
+            self._arbre(s, c, arbre)
         c.reglages = E.reglages(s)
         return out, rendre
+
+    def _arbre(self, s, c, arbre):
+        """Le rangement obtenu n'est pas toujours celui qu'on a reçu : ici, il y avait peut-être autre chose. L'hôte le redit avec le message ; un invité le dira au prochain passage, une seule fois"""
+        a, voulu = colis.feuille(s), c.arbre if arbre is None else arbre
+        if a == voulu or a in c.redits or self.moi == HOTE and arbre is not None:
+            c.arbre = a
+        else:
+            c.arbre, c.redits = voulu, (*c.redits[-7:], a)
 
     @staticmethod
     def _depasse(f, auteur, v):
@@ -325,7 +345,8 @@ class Etat:
 
     # ------------------------------------------------------------ après Annuler ou Rétablir
     def annule(self, rejoue):
-        """Remet ce que les autres avaient changé. rejoue(garde) → (chemin, message) d'un colis reçu"""
+        """Remet ce que les autres avaient changé → vrai s'il a fallu y toucher. rejoue(garde) → (chemin, message) d'un colis reçu"""
+        fait = False
         self._dossiers()
         self.numerote()                                 # l'état d'avant n'avait peut-être pas encore ses numéros
         ici = colis.compos()
@@ -335,6 +356,7 @@ class Etat:
                 if c.cree != self.moi and c.colis:
                     chemin, m = rejoue(c.colis)
                     colis.ajoute(chemin, self.medias, u, m["noms"])
+                    fait = True
                     ici = colis.compos()
                     s = ici.get(u)
                     if s is not None:                   # avec les commentaires reçus depuis
@@ -342,20 +364,22 @@ class Etat:
                 if s is None:
                     continue
             self.numerote()
-            self._refait(s, c, rejoue)
+            fait = self._refait(s, c, rejoue) or fait
         for u, a in list(self.partis.items()):          # effacé par un autre, revenu ici en annulant
             if a == self.moi:
                 continue
             if u in ici and u not in self.compos:
-                colis.retire(ici[u])
+                fait = colis.retire(ici[u]) or fait
                 continue
             for s in self._scenes():
                 if u in E.suivis(s) and u not in self.compos.get(s[E.PART], Compo()).fiches:
                     colis.pose(s, None, self.medias, {}, None, [u])
+                    fait = True
         self.tout_sale = True
+        return fait
 
     def _refait(self, s, c, rejoue):
-        S, colis_, val = E.suivis(s), {}, []
+        S, colis_, val, range_ = E.suivis(s), {}, [], False
         for u, f in c.fiches.items():
             o = S.get(u)
             if f.auteur == self.moi and o is not None:
@@ -373,12 +397,14 @@ class Etat:
             chemin, m = rejoue(g)
             colis.pose(s, chemin, self.medias, {u: m["noms"][u] for u in U})
         if colis.feuille(s) != c.arbre and (c.auteur_arbre != self.moi or colis_):
+            range_ = True
             colis.pose(s, None, self.medias, {}, c.arbre)
         S = E.suivis(s)
         for u in val:
             if u in S:
                 colis.ecrit(S[u], c.fiches[u].valeurs)
         if c.auteur_reglages != self.moi and E.reglages(s) != c.reglages:
+            range_ = True
             colis.regle(s, c.reglages)
         faits = {*val, *(u for U in colis_.values() for u in U)}
         self.renumerote([S[u] for u in faits if u in S])
@@ -386,4 +412,5 @@ class Etat:
             if u in S:
                 c.fiches[u].socle, c.fiches[u].tout = E.calque(S[u])
         self._calme(c, faits)
+        return range_ or bool(faits)
 
