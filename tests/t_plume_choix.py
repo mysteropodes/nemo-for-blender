@@ -1,7 +1,7 @@
 """Forme ou Masque à la plume : les deux boutons en haut de la compo, et ce que donnent les clics selon le calque choisi."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import caches, docking, outil_actif, pen, pen_choix
+from bl_ext.user_default.nemo_kit import caches, docking, masques, outil_actif, pen, pen_choix
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 Z = {}
 C = lambda: bpy.context
@@ -22,6 +22,11 @@ def choisir(*noms): return lambda: T.pick(C(), [O(Z[n]) for n in noms])
 def vide(): [o.select_set(False) for o in S().objects]
 def en_haut():
     docking._now.update(bar="TOP"); docking._bar()
+def trace_(x0, y0, x1, y1): return geste(lambda: (lambda a, b: tire(*a, b[0] - a[0], b[1] - a[1]))(ecr(x0, y0), ecr(x1, y1)))
+def cadre():
+    """Le cadre du masque choisi, en points de la compo, à deux près"""
+    x = masques.chosen(act())[1].obj; m = masques.where(x); L = [m @ p.co for p in x.data.splines[0].bezier_points]
+    return [round(v / 4) * 4 for v in (min(q.x for q in L) * 100 + 960, 540 - max(q.y for q in L) * 100, max(q.x for q in L) * 100 + 960, 540 - min(q.y for q in L) * 100)]
 def compte(): Z["n"] = len(formes())
 formes = lambda: [o for o in S().objects if o.type == "CURVE" and o.get("ak_calque") and caches.DRAWN not in o and "ak_roto" not in o]
 M = lambda n: len(caches.drawn(O(Z[n])))
@@ -58,6 +63,13 @@ Q = [esc, rien, vide, outil("PEN"), rien, lambda: ok("rien de choisi : pas de qu
   outil("SELECT"), vide, image, rien, outil("PEN"), rien, lambda: ok("une image : Masque d'office, comme avant", fait() == "MASQUE"), *bouton("FORME"), compte, *tri(600, 300), lambda: ok("sur une image, Forme dessine un calque", M("image") == 0 and len(formes()) == Z["n"] + 1, (M("image"), len(formes()))), shot("image_forme"),
   choisir("image"), rien, *bouton("MASQUE"), *tri(900, 600), lambda: ok("puis Masque la découpe", M("image") == 1, M("image")), shot("image_masque"),
   choisir("image", "solide"), rien, lambda: ok("deux calques choisis : pas de boutons", not montre()),
+  # les outils de forme suivent le même choix
+  calque("carre", "SOLID"), outil("RECT"), rien, lambda: ok("un outil de forme : les mêmes boutons, sur Forme comme avant", montre() and fait() == "FORME"), *bouton("MASQUE"), compte, trace_(300, 300, 700, 600),
+  lambda: ok("Rectangle, sur Masque : le solide est découpé là où on a tiré", M("carre") == 1 and len(formes()) == Z["n"] and act() == O(Z["carre"]) and cadre() == [300, 300, 700, 600], (M("carre"), cadre())), shot("rectangle_masque"),
+  outil("ELLIPSE"), rien, trace_(900, 300, 1300, 600), outil("STAR"), rien, trace_(1000, 700, 1300, 1000), lambda: ok("Ellipse et Étoile aussi : trois masques", M("carre") == 3 and len(formes()) == Z["n"], (M("carre"), len(formes()))),
+  lambda: vu(lambda: bpy.ops.nemo_kit.tool_twice(tool="RECT")), rien, lambda: ok("double-clic sur l'outil : un masque aux mesures du calque", M("carre") == 4 and cadre() == [0, 0, 1920, 1080], (M("carre"), cadre())),
+  *bouton("FORME"), trace_(300, 700, 500, 900), lambda: ok("sur Forme : un calque de plus", M("carre") == 4 and len(formes()) == Z["n"] + 1 and act().type == "CURVE", (M("carre"), len(formes()))),
+  *bouton("MASQUE"), vide, rien, trace_(100, 100, 250, 250), lambda: ok("rien de choisi, Masque resté allumé : une forme, que le geste suivant ne découpe pas", len(formes()) == Z["n"] + 2 and fait() == "FORME", (len(formes()), fait())),
   # un groupe entier, et la barre d'outils rangée en haut
   choisir("texte", "forme"), lambda: vu(lambda: bpy.ops.nemo_kit.group_3d()), rien, lambda: Z.update(groupe=act().name), outil("PEN"), rien, *bouton("MASQUE"), *tri(800, 420), lambda: ok("un groupe se découpe d'un bloc", M("groupe") == 1, (M("groupe"), act().name)),
   en_haut, *[rien] * 6, shot("barre_en_haut"), lambda: ok("barre en haut : les boutons restent", docking.on_top() and montre()), lambda: ok("rien de cassé dans les en-têtes", not skin._error, skin._error)]

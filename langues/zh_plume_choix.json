@@ -1,6 +1,6 @@
 {
-"Ce que la plume dessine": "钢笔绘制的内容",
-"La plume dessine": "钢笔绘制",
+"Forme ou masque : ce que dessinent la plume et les outils de forme": "形状或蒙版：钢笔和形状工具绘制的内容",
+"Forme ou masque": "形状或蒙版",
 "Dessiner une forme : elle a son propre calque": "绘制形状：形状有自己的图层",
-"Dessiner un masque sur le calque choisi : fermer le tracé pour découper": "在选中的图层上绘制蒙版：闭合路径即可裁切"
+"Dessiner un masque : il découpe le calque choisi": "绘制蒙版：裁切选中的图层"
 }

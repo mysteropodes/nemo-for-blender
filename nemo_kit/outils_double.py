@@ -1,7 +1,7 @@
 """Double-clic sur un bouton d'outil, comme dans After : une forme aux mesures de la compo ou de l'image choisie, la vue ajustée, ou à 100 %"""
 import bpy
 from bpy.props import StringProperty
-from .blending import image_node
+from . import pen_choix
 from .outils_familles import SHAPES
 from .tools import cut, new_shape, write_shape
 from .units import T
@@ -10,23 +10,23 @@ from .cadres import box
 
 
 def shape(op, context, kind):
-    """La forme remplit la compo ; une image choisie, seule, reçoit un masque à ses mesures"""
-    img = context.object
-    img = img if img and img.select_get() and len(context.selected_objects) == 1 and image_node(img) else None
+    """La forme remplit la compo ; sur Masque, le calque choisi en reçoit un à ses mesures"""
+    k = pen_choix.decoupe(context)
     o = new_shape(context, kind)
-    if img:
-        c = box(img)
+    if k:
+        c = box(k)
         lo, hi = (min(v[i] for v in c) for i in (0, 1)), (max(v[i] for v in c) for i in (0, 1))
         (x0, y0), (x1, y1) = lo, hi
         write_shape(o.data, kind, x1 - x0, y1 - y0)
-        m = img.matrix_world.copy()
+        m = k.matrix_world.copy()
         o.rotation_euler, o.scale = m.to_euler(), m.to_scale()
         o.location.xy = (m @ type(m.translation)(((x0 + x1) / 2, (y0 + y1) / 2, 0))).xy
-        cut(op, context, img, o)
+        cut(op, context, k, o)
     else:
         r = context.scene.render
         write_shape(o.data, kind, r.resolution_x / 100, r.resolution_y / 100)
         o.location.xy = 0, 0
+        pen_choix.neuve()
 
 
 class AK_OT_tool_twice(bpy.types.Operator):

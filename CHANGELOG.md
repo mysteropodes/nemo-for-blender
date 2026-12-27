@@ -4,7 +4,7 @@
 
 **New**
 - **Drive Nemo Kit from a terminal, or with an AI**: a [guide](docs/PILOTER.md) and a small tool, `outils/nemo.py`, to read a project, run a script and render without opening a window, or to let an AI work in your open Blender through an MCP server made for Blender.
-- **Shape or Mask with the Pen**: with a layer selected, two buttons at the top of the comp say what the Pen draws, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the Pen does what it did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path.
+- **Shape or Mask, with the Pen and the shape tools**: with a layer selected, two buttons at the top of the comp say what you draw, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the tools do what they did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path. Double-clicking a shape tool puts a mask at the size of the layer.
 
 **Changed**
 - **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.

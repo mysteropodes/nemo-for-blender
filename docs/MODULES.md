@@ -319,7 +319,6 @@ The comp, its layers, the effects, the render.
 | `parents_passages.py` | Multi Parent : passer d'un parent à l'autre sans saut, recevoir les copies et les réglages venus d'ailleurs |
 | `parents_pose.py` | Multi Parent : bâtir les contraintes et les nuls qui font suivre les parents, et les enlever |
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
-| `pen_choix.py` | Ce que la plume dessine quand un calque est choisi : un masque sur ce calque, ou une forme sur le sien |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
 | `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
@@ -590,7 +589,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `pelure_traits.py` | La pelure en contour seul : les dessins voisins en lignes fines, sans épaisseur ni aplat, pour voir où passe le trait |
 | `pelure_volet.py` | Le volet « Pelure d'oignon » : une barre par dessin voisin, les précédents à gauche, les suivants à droite |
 | `pen.py` | La plume, comme dans After |
-| `pen_choix_ui.py` | Les deux boutons Forme et Masque, en haut de la compo, tant que la plume est en main et qu'un calque est choisi |
+| `pen_choix.py` | Ce que la plume et les outils de forme dessinent quand un calque est choisi : un masque sur ce calque, ou une forme sur le sien |
+| `pen_choix_ui.py` | Les deux boutons Forme et Masque, en haut de la compo, tant que la plume ou un outil de forme est en main et qu'un calque est choisi |
 | `pen_plume.py` | La plume de contour progressif : on tire le bord d'un masque ou d'une forme, à l'endroit voulu, pour y adoucir plus ou moins le fondu |
 | `petites_touches.py` | Les petites commandes d'After qui n'ont qu'une touche : toutes les clés, clé d'ancrage, compos voisines, et les signes que Blender ne reconnaît pas sur un clavier français |
 | `pinceau_fond.py` | Pinceau de remplissage : peindre large SOUS le trait, sans l'abîmer |

@@ -2156,7 +2156,7 @@
 "Glisser du centre vers le bord": "从中心拖到边缘",
 "Glisser déplace le point d'ancrage sans bouger le calque": "拖动以移动锚点，而不移动图层",
 "Glisser pour dessiner l'objet à sa taille, clic pour la taille par défaut": "拖拽以绘制指定大小的对象，单击使用默认大小",
-"Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Image choisie : pose un masque": "拖动以绘制，单击使用默认大小。Shift：等比例，Alt：从中心开始，空格：移动。双击工具：合成大小。已选择图像时：添加蒙版",
+"Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Calque choisi : forme ou masque, au choix en haut de la compo": "拖动以绘制，单击使用默认大小。Shift：等比例，Alt：从中心开始，空格：移动。双击工具：合成大小。选中图层时：可在合成顶部选择形状或蒙版",
 "Glisser pour déplacer la vue. Double-clic sur l'outil : tout voir": "拖动以移动视图。双击工具：查看所有内容",
 "Glisser pour tracer, Entrée pour valider": "拖拽绘制，按 Enter 确认",
 "Glisser pour tracer, clic du milieu ou Entrée pour valider": "拖拽以绘制，中键点击或 Enter 确认",
