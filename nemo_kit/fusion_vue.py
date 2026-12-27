@@ -12,6 +12,7 @@ from .fusion_tranches import _pass, _pool, _slice, _take, _view
 from .reperes import in_comp
 
 _trash = []
+ESSAI = {}                                              # {matière ou dossier, par son numéro : mode} : ce que la grande vue montre pendant le choix d'un mode (modes_survol.py). Le projet, lui, ne change pas
 _busy = False
 
 
@@ -151,6 +152,14 @@ def refresh(scene):
         _redraw(scene)
 
 
+def essaie(scene, modes):
+    """Montre ces modes dans la grande vue, sans les donner aux calques ; {} : la compo telle qu'elle est"""
+    if modes != ESSAI:
+        ESSAI.clear()
+        ESSAI.update(modes)
+        refresh(scene)
+
+
 def _redraw(scene):
     at = place(scene) if scene and scene.camera else None
     if at:
@@ -162,16 +171,16 @@ def _scene():
     return bpy.data.scenes.get(_view.get("scene", ""))
 
 
-def _plan(scene, at):
+def _plan(scene, at, essai=None):
     """Ce qu'il y a à dessiner, None sans mode de fusion"""
-    if not wanted(scene):
+    if not (essai or wanted(scene)):
         return None
     dg, r = at[0].view_layer.depsgraph, scene.render
     cam = scene.camera.evaluated_get(dg)
     eye = cam.matrix_world.normalized().inverted()
     objs = drawn(scene, lambda o: o.visible_get(view_layer=at[0].view_layer) and o.display_type not in {"WIRE", "BOUNDS"})
     way = straight(eye)
-    prog = program(scene, objs, way or 1)
+    prog = program(scene, objs, way or 1, essai=essai)
     cut = way if tranchable(prog or (), objs, way or 1) else 0
     return prog and dict(prog=prog, objs=objs, cut=cut, eye=eye, proj=cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y), fx=[op[1] for op in prog if op[0] == "fx"], where=None if cut else _where([scene.camera, *objs]))
 
@@ -182,7 +191,7 @@ def _prepare():
         return .2
     scene = _scene()
     at, o = _redraw(scene), scene and _find(scene)
-    plan = at and _plan(scene, at)
+    plan = at and _plan(scene, at, ESSAI)
     if at and fx_comp.late(scene):
         fx_comp.build(scene)                            # un calque d'effets est passé dessous, ou remonté tout en haut
     if plan:
@@ -236,7 +245,7 @@ def _seen():
     _busy = True
     try:
         if _view.get("stale"):
-            plan = _plan(scene, at)
+            plan = _plan(scene, at, ESSAI)
             if fx_comp.late(scene) or plan and not (_ready(scene, o, size) and not _view.get("sync") and all(_set(q, size) for q in plan["fx"])):
                 return _later(_prepare)
             _view.update(stale=False, fine=not plan, job=None, go=False)

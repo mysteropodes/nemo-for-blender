@@ -134,7 +134,7 @@ def _fond(s, at, taille, n, face=True):
 def _faite(s, vide):
     """L'image des modes de fusion est-elle déjà prête dans la grande vue ? Elle ressert telle quelle : ni calcul ni mémoire de plus"""
     V, lieu = fusion_vue._view, fusion_vue.place(s)
-    if not lieu or vide or V.get("scene") != s.name or "tex" not in V or V.get("stale") or not V.get("fine"):
+    if not lieu or vide or fusion_vue.ESSAI or V.get("scene") != s.name or "tex" not in V or V.get("stale") or not V.get("fine"):
         return False
     o = fusion_vue._find(s)
     return o is not None and not o.hide_viewport and tuple(fusion_vue._picture(o).size) == fusion_vue._size(s, lieu)

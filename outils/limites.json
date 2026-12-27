@@ -534,6 +534,7 @@
    "kitsu_session",
    "kitsu_ui",
    "modeles_ui",
+   "modes_survol",
    "modes_ui",
    "motion_path",
    "mouse",

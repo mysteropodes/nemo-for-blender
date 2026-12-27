@@ -505,6 +505,11 @@ f voir barre
 f voir scene
 f voir geste
 f voir place
+f modes_survol liste
+f modes_survol volet
+f modes_survol basse
+f modes_survol calque
+f modes_survol dossier
 f voir expr
 f apercu_medias
 f apercu_faux 1/8
