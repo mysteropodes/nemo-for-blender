@@ -21,7 +21,7 @@
 - **Collect files**: two sequences with the same file names no longer erase each other, retouched pictures and the images of Rive layers come along.
 - **Lottie export**: reversed folders, drawings used several times, solo layers, placed comps and folders opened on their own play at the right time.
 - **Physics**: adding a fall keeps the keys from before it, and removing it gives back all the keys and modifiers.
-- **Layers on a path**: a layer no longer disappears at the two ends of an open path with straight segments. *This one changes the picture in older projects where it happened.*
+- **Layers on a path**: a layer you put on an open path with straight segments now faces you right up to the two ends, instead of disappearing there. Layers already on a path keep their picture.
 - **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
 - **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
 - **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
