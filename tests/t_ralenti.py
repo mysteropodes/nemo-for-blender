@@ -8,6 +8,7 @@ from bl_ext.user_default.nemo_kit.fx_noeuds import image_node
 F, N, LUS = os.path.join(OUT, "disque.mp4"), 30, {}
 act = lambda: bpy.context.view_layer.objects.active
 fc = lambda: next(iter(T.curves_for(R["o"], remap.PATH)), None)
+chez = lambda d, base: ralenti_menage._memes(os.path.dirname(d), base)      # sous Windows, un même dossier s'écrit de plusieurs façons
 dossiers = lambda: [d for d in os.listdir(OUT) if d.endswith("ralenti") or " - ralenti " in d]
 
 
@@ -138,16 +139,21 @@ def projet():
 def menage():
     """Ce qui sert reste ; ce qui n'est pas à nous aussi"""
     sert = os.path.basename(os.path.dirname(projet_lu.full(image_node(R["o"]).image.filepath))); autre = os.path.join(OUT, "perso - ralenti"); os.makedirs(autre, exist_ok=True); open(autre + "/r_000001.jpg", "w").write("x"); open(autre + "/notes.txt", "w").write("à moi")
-    I = [q for q in ralenti_menage.inutiles() if os.path.dirname(q[0]) == OUT]; N_ = [os.path.basename(q[0]) for q in I]
+    I = [q for q in ralenti_menage.inutiles() if chez(q[0], OUT)]; N_ = [os.path.basename(q[0]) for q in I]
     ok("ménage : les anciens, jamais celui qui sert ni un dossier à quelqu'un d'autre", N_ and sert not in N_ and "perso - ralenti" not in N_ and set(N_) == set(dossiers()) - {sert, "perso - ralenti"}, (N_, sert))
     ok("un autre projet à côté : rien n'est coché d'avance", not any(q[2] for q in I)); n = len(dossiers())
-    with vue(): bpy.ops.nemo_kit.ralenti_menage("EXEC_DEFAULT", dossiers=[{"name": "", "ou": I[0][0], "octets": 1.0, "oui": True}, {"name": "", "ou": I[1][0], "octets": 1.0, "oui": False}, {"name": "", "ou": autre, "octets": 1.0, "oui": True}, {"name": "", "ou": os.path.join(OUT, sert), "octets": 1.0, "oui": True}])
+    with vue(): bpy.ops.nemo_kit.ralenti_menage("EXEC_DEFAULT", dossiers=[{"name": "", "ou": I[0][0], "octets": 1.0, "oui": True}, {"name": "", "ou": I[1][0], "octets": 1.0, "oui": False}, {"name": "", "ou": autre, "octets": 1.0, "oui": True}, {"name": "", "ou": os.path.join(os.path.dirname(I[0][0]), sert), "octets": 1.0, "oui": True}])
     ok("seul le dossier coché et inutile part", len(dossiers()) == n - 1 and not os.path.exists(I[0][0]) and os.path.exists(I[1][0]) and os.path.exists(autre + "/notes.txt") and os.path.exists(os.path.join(OUT, sert)), dossiers()); shutil.rmtree(autre)
-    tr = bpy.data.filepath; la = os.path.join(OUT, "seul"); os.makedirs(la, exist_ok=True); shutil.copytree(I[1][0], os.path.join(la, "vieux - ralenti")); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(la, "p.blend"))
-    ici = lambda: [q[2] for q in ralenti_menage.inutiles() if os.path.dirname(q[0]) == la]
-    ok("projet enregistré et seul dans son dossier : coché d'avance", ici() == [True], ici())
+
+
+ici = lambda: [q[2] for q in ralenti_menage.inutiles() if chez(q[0], R["la"])]
+def seul():
+    R["tr"], R["la"] = bpy.data.filepath, os.path.join(OUT, "seul"); shutil.rmtree(R["la"], ignore_errors=True); os.makedirs(R["la"])
+    shutil.copytree(next(q[0] for q in ralenti_menage.inutiles() if chez(q[0], OUT)), os.path.join(R["la"], "vieux - ralenti")); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(R["la"], "p.blend"))
+def coche():
+    ok("projet enregistré et seul dans son dossier : coché d'avance", ici() == [True], (ici(), bpy.data.is_dirty))
     with vue(): bpy.ops.ed.undo_push(message="essai")
-    ok("des changements non enregistrés : plus rien n'est coché d'avance", bpy.data.is_dirty and ici() == [False], (bpy.data.is_dirty, ici())); bpy.ops.wm.save_as_mainfile(filepath=tr); shutil.rmtree(la)
+def decoche(): ok("des changements non enregistrés : plus rien n'est coché d'avance", bpy.data.is_dirty and ici() == [False], (bpy.data.is_dirty, ici())); bpy.ops.wm.save_as_mainfile(filepath=R["tr"]); shutil.rmtree(R["la"])
 
 
 def commence():
@@ -166,4 +172,4 @@ deroule([esc, plans, film, commence, lambda: S().frame_set(1), importe, rien, no
          *fait(v=100, images="AUCUNE", son="VOIX"), cles, rien, *fait(images="FLUIDE", son="VOIX"), rien,
          doux("remappée : elle suit ses clés, sans saccade", (2, 3, 20, 40, 45, 50, 53, 58, 70), lambda f: 25 * float(np.interp(f, (1, 41, 51, 71), (0, .8, .8, .4)))),
          lambda: ok("remappée : le son la suit, et se tait sur l'arrêt", abs(son(3, 38)[1] - 440) < 6 and son(43, 49)[0] < .02 and abs(son(53, 69)[1] - 440) < 12, (son(3, 38), son(43, 49), son(53, 69))),
-         menage, arret, rien, lambda: touche("ESC"), quand(lambda: not r._etat, 2, 200), lambda: ok("Échap : rien ne change et rien ne reste", not r._trouve and len(dossiers()) == R["d"], (dossiers(), R["d"])), rien], .15)
+         menage, seul, rien, rien, coche, rien, decoche, rien, arret, rien, lambda: touche("ESC"), quand(lambda: not r._etat, 2, 200), lambda: ok("Échap : rien ne change et rien ne reste", not r._trouve and len(dossiers()) == R["d"], (dossiers(), R["d"])), rien], .15)
