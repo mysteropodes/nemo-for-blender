@@ -18,6 +18,7 @@ f nommer_ecran 2
 f viewer
 f regles
 f plume
+f plume_choix
 f dossiers
 f comps_ecran
 f expose_ecran

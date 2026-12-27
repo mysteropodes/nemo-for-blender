@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
+from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, pen_choix_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
 from .reperes import in_comp
 from .skin import timecode
 
@@ -84,8 +84,9 @@ def head_comp(self, context):
         pastilles.head(l, context)
         toolbar.bar(l.row(align=True), context)
         pastilles.strip(l, context)
+    large = (900 if top else 420) + pen_choix_ui.boutons(l, context)
     l.separator_spacer()
-    kbar.strip(l, max(4, int((context.region.width / context.preferences.system.ui_scale - (900 if top else 420)) / 30)))
+    kbar.strip(l, max(4, int((context.region.width / context.preferences.system.ui_scale - large) / 30)))
     l.separator_spacer()
     l.label(text=f"{s.render.resolution_x}×{s.render.resolution_y}")
     voir_vue.bouton(l)
