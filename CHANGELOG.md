@@ -49,6 +49,7 @@
 - Kept frames play back more smoothly on comps with effects: the view no longer computes the effects underneath.
 
 **Fixed**
+- Expressions that read an effect are no longer computed again at every change once the layer has a renamed effect, or two of the same kind. *Reported and first fixed by gasdyueer.*
 - A masked layer with a drop shadow could be drawn behind its own shadow.
 - Thin slivers of a shape under a mask could be missing in the render.
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
