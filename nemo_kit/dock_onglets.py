@@ -2,7 +2,7 @@
 Blender ne dit pas où il a dessiné ses onglets : on refait son calcul (interface_panel.cc, panel_category_tabs_draw)."""
 import blf
 import bpy
-from . import docking, panes, peek, zones
+from . import docking, panes, peek, voir, zones
 
 BANDE = 20                                              # largeur de la bande d'onglets, en points d'interface
 
@@ -112,7 +112,7 @@ def tete(context):
     if a is None or r is None or r.type != "HEADER" or panes.side_of(a):
         return None
     k = next((k for k, q in zones.zones(context.window.screen).items() if q == a), "")
-    return k if k in ("VIEW", "TIME", "KEASE") else None
+    return k if k in ("VIEW", "TIME", "KEASE") or voir.est(k) else None
 
 
 def prise(context, x, vide):

@@ -105,6 +105,7 @@ l t_rendu_fil
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
+l t_expr_reflet
 p t_expose base
 p t_expose place
 p t_expose anime
@@ -489,6 +490,16 @@ f apercu_gestes
 f apercu_zoom simple
 f apercu_zoom reglages
 f apercu_zoom lourd
+f voir simple
+f voir fusion
+f voir deux
+f voir projet
+f voir vues
+f voir barre
+f voir scene
+f voir geste
+f voir place
+f voir expr
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8
@@ -614,10 +625,13 @@ l t_camera
 f camera_vue
 f roto_auto
 p t_decor image,ciel,calques
-p t_decor objectifs,suit
+p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
+p t_decor ailleurs
 f decor_ecran
+f decor_coupe_ecran
+l t_kitsu
 f ralenti
 l t_remarques
 l t_partage
@@ -625,4 +639,6 @@ l t_partage_droits
 l t_partage_decor
 l t_partage_solide
 l t_partage_sur
+l t_partage_annuler
+l t_partage_trois
 f remarques_ecran

@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "nemo_kit"
-version = "0.8.4"
+version = "0.8.5"
 name = "Nemo Kit"
 tagline = "Motion design in Blender: layers, effects, text and 2D drawing"
 maintainer = "mysteropodes"
@@ -11,4 +11,4 @@ tags = ["Animation", "User Interface"]
 
 [permissions]
 files = "Import images, videos and sounds, export renders"
-network = "Updates, Figma links you paste, live work with people you invite"
+network = "Updates, Figma links you paste, your Kitsu server, live work with people you invite"

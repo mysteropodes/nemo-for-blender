@@ -6,10 +6,10 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import apercu_lecture, blur, canvas, fx_echelle, reperes, sound, units
-from .comp import PX, comp_camera, frame
+from . import apercu_lecture, blur, canvas, fx_echelle, reperes, sound, units, vues3d
+from .comp import PX, comp_camera, frame, size_units
 from .units import T, in_comp
-from .vue_prise import milieu, scaled
+from .vue_prise import adapte, grandeur, milieu, scaled
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
 RES = (("AUTO", "Automatique"), ("1", "Pleine"), ("2", "Demi"), ("4", "Quart"), ("8", "Un huitième"))
@@ -169,7 +169,9 @@ def set_percent(context, pct):
     a, reg, r3 = window(context)
     r3.update()
     now = percent(context, reg, r3)
-    if now:
+    if r3.view_perspective != "CAMERA":
+        r3.view_distance *= grandeur(reg, r3) * 100 / PX / pct
+    elif now:
         r3.view_camera_zoom = scaled(r3.view_camera_zoom, pct / now)
         milieu(a, reg, r3)
         a.tag_redraw()
@@ -254,7 +256,9 @@ class AK_OT_viewer(bpy.types.Operator):
         s, (a, _reg, _r3), v = context.scene, window(context), self.value
         sp, cam = a.spaces.active, comp_camera(s)
         if self.do == "zoom":
-            if v == "FIT":
+            if v == "FIT" and _r3.view_perspective != "CAMERA":
+                adapte(a, _reg, _r3, *size_units(s))
+            elif v == "FIT":
                 with context.temp_override(**reperes.voisine(context, "VIEW_3D")):
                     canvas.fit(context)
             else:
@@ -343,8 +347,45 @@ def _channels(l, context):
         _op(l, "channel", k, n, icon=i)
 
 
+def largeur(context):
+    """La place d'une barre, en largeurs de bouton"""
+    return context.region.width / (20 * context.preferences.system.ui_scale)
+
+
+def menu_res(r, menu, v, large, serre):
+    r.ui_units_x = 2.6 if serre else large
+    r.menu(menu, text={"AUTO": "Auto", "1": "1/1"}.get(v, "1/" + v) if serre else dict(RES)[v])
+
+
+def menu_vue(r, vue, serre):
+    if serre:
+        r.menu("AK_MT_vues3d", text="", icon="CAMERA_DATA" if vue == "CAMERA" else "VIEW3D")
+    else:
+        r.ui_units_x = 5.8
+        r.menu("AK_MT_vues3d", text=vues3d.NOMS.get(vue, "Vue libre"))
+
+
+def _plus(l, context):
+    """Ce qui ne tient pas dans une barre étroite"""
+    s, sp, cam = context.scene, window(context)[0].spaces.active, comp_camera(context.scene)
+    l.menu("AK_MT_v_fast")
+    for do, t, on in (("alpha", "Grille de transparence", s.ak_alpha), ("floor", "Sol 3D", floor(sp)), ("paths", "Trajectoires et poignées", sp.overlay.show_overlays), ("roi", "Zone cible", s.render.use_border)):
+        _op(l, do, "", t, native="CHECKBOX_HLT" if on else "CHECKBOX_DEHLT")
+    l.menu("AK_MT_v_guides")
+    l.menu("AK_MT_v_channel")
+    l.menu("AK_MT_turn")
+    l.separator()
+    _op(l, "shot", "", "Prendre un instantané")
+    _op(l, "see", "", "Montrer l'instantané", native="CHECKBOX_HLT" if s.ak_see_shot else "CHECKBOX_DEHLT")
+    _op(l, "wide", "", "Voir autour de la compo", native="CHECKBOX_HLT" if cam and not cam.data.show_passepartout else "CHECKBOX_DEHLT")
+    l.separator()
+    l.prop(s, "ak_exposure", text="Exposition")
+    _op(l, "expo0", "", "Remettre l'exposition à zéro")
+    _op(l, "frames", "", "Compter en images", native="CHECKBOX_HLT" if s.ak_frames else "CHECKBOX_DEHLT")
+
+
 MENUS = [_menu("AK_MT_v_zoom", "Zoom", _zoom), _menu("AK_MT_v_res", "Résolution", _res), _menu("AK_MT_v_fast", "Aperçus rapides", _fast),
-         _menu("AK_MT_v_guides", "Grilles et repères", _guides), _menu("AK_MT_v_channel", "Couches", _channels)]
+         _menu("AK_MT_v_guides", "Grilles et repères", _guides), _menu("AK_MT_v_channel", "Couches", _channels), _menu("AK_MT_v_plus", "Autres réglages", _plus)]
 
 
 def bar(self, context):
@@ -352,13 +393,47 @@ def bar(self, context):
     from .tools import icon
     s, l = context.scene, self.layout
     a, reg, r3 = window(context)
+    place = largeur(context)
     r = l.row()
-    r.ui_units_x = 4
-    r.menu("AK_MT_v_zoom", text=f"{percent(context, reg, r3):.0f} %" if r3.view_perspective == "CAMERA" else "3D")
+    r.ui_units_x = 4 if place >= 19 else 3
+    r.menu("AK_MT_v_zoom", text=f"{percent(context, reg, r3) or grandeur(reg, r3) * 100 / PX:.0f} %")
     r = l.row()
-    r.ui_units_x = 6
-    r.menu("AK_MT_v_res", text=dict(RES)[s.render.preview_pixel_size])
-    canvas.bar(l, context, r3)
+    menu_res(r, "AK_MT_v_res", s.render.preview_pixel_size, 6, place < 50)
+    r = l.row()
+    vue = "CAMERA" if r3.view_perspective == "CAMERA" else vues3d.nom(r3.view_rotation, r3.view_perspective == "PERSP")
+    menu_vue(r, vue, place < 50)
+    if place >= 19:
+        canvas.bar(l, context, r3)
+    if place < 34:                                      # à l'étroit, le reste passe dans un menu : l'exposition et le temps restent entiers
+        l.menu("AK_MT_v_plus", text="", icon="THREE_DOTS")
+    else:
+        _affichage(l, s, a, icon)
+    l.separator(factor=.5)
+    r = l.row(align=True)
+    if place >= 24:
+        r.menu("AK_MT_v_channel", text="", icon_value=icon(next(q[2] for q in CHANNELS if q[0] == s.ak_channel)))
+    if place >= 19:
+        _op(r, "expo0", icon="v_expo", depress=bool(s.ak_exposure))
+        q = r.row()
+        q.ui_units_x = 3
+        q.prop(s, "ak_exposure", text="")
+    if place >= 34:
+        l.separator(factor=.5)
+        r = l.row(align=True)
+        _op(r, "shot", icon="v_shot")
+        _op(r, "see", icon="v_see", depress=s.ak_see_shot)
+        cam = comp_camera(s)
+        _op(r, "wide", icon="v_wide", depress=bool(cam and not cam.data.show_passepartout))
+    l.separator_spacer()
+    r = l.row(align=True)
+    q = r.row()
+    q.ui_units_x = 5 if place >= 19 else 4.2
+    q.prop(s, "ak_timecode", text="")
+    if place >= 24:
+        _op(r, "frames", native="LINENUMBERS_ON", depress=s.ak_frames)
+
+
+def _affichage(l, s, a, icon):
     l.separator(factor=.5)
     r = l.row(align=True)
     r.menu("AK_MT_v_fast", text="", icon_value=icon("v_fast"))
@@ -367,25 +442,6 @@ def bar(self, context):
     _op(r, "paths", icon="v_path", depress=a.spaces.active.overlay.show_overlays)
     _op(r, "roi", icon="v_roi", depress=s.render.use_border)
     r.menu("AK_MT_v_guides", text="", icon_value=icon("v_guides"))
-    l.separator(factor=.5)
-    r = l.row(align=True)
-    r.menu("AK_MT_v_channel", text="", icon_value=icon(next(q[2] for q in CHANNELS if q[0] == s.ak_channel)))
-    _op(r, "expo0", icon="v_expo", depress=bool(s.ak_exposure))
-    q = r.row()
-    q.ui_units_x = 3
-    q.prop(s, "ak_exposure", text="")
-    l.separator(factor=.5)
-    r = l.row(align=True)
-    _op(r, "shot", icon="v_shot")
-    _op(r, "see", icon="v_see", depress=s.ak_see_shot)
-    cam = comp_camera(s)
-    _op(r, "wide", icon="v_wide", depress=bool(cam and not cam.data.show_passepartout))
-    l.separator_spacer()
-    r = l.row(align=True)
-    q = r.row()
-    q.ui_units_x = 5
-    q.prop(s, "ak_timecode", text="")
-    _op(r, "frames", native="LINENUMBERS_ON", depress=s.ak_frames)
 
 
 # ---------------------------------------------------------------- les rendus restent entiers

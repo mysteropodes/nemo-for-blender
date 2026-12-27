@@ -3,11 +3,12 @@ Le projet enregistré se rend pareil sans Nemo Kit."""
 import shutil, subprocess, sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import apercu_son, ralenti, ralenti_ui as r, remap, sound
+from bl_ext.user_default.nemo_kit import apercu_son, image_entre, projet_liens, projet_lu, ralenti, ralenti_menage, ralenti_ui as r, remap, sound
 from bl_ext.user_default.nemo_kit.fx_noeuds import image_node
 F, N, LUS = os.path.join(OUT, "disque.mp4"), 30, {}
 act = lambda: bpy.context.view_layer.objects.active
 fc = lambda: next(iter(T.curves_for(R["o"], remap.PATH)), None)
+chez = lambda d, base: ralenti_menage._memes(os.path.dirname(d), base)      # sous Windows, un même dossier s'écrit de plusieurs façons
 dossiers = lambda: [d for d in os.listdir(OUT) if d.endswith("ralenti") or " - ralenti " in d]
 
 
@@ -116,14 +117,53 @@ def arret():
     ok("la barre d'avancement est là", bool(r._etat))
 
 
+def plans():
+    """Un fondu ne déforme rien ; un vrai changement de plan se garde ; un passage où chaque image quitte la précédente n'en est pas une suite de changements"""
+    d = np.random.default_rng(3); g = lambda: np.kron(d.uniform(0, 255, (12, 20, 3)), np.ones((15, 16, 1))).astype(np.float32); a, b = g(), g()
+    e = image_entre.Entre(a, a * .8); ok("un fondu au noir ne bouge pas", not e.coupe and np.abs(e.a_l_instant(.5) - a * .9).mean() < 1, float(np.abs(e.a_l_instant(.5) - a * .9).mean()))
+    e = image_entre.Entre(a, b); ok("un changement de plan : rien n'est inventé", e.coupe and e.a_l_instant(.4) is e.a, (e.perdu, e.reste))
+    f = ralenti.Fabrique.__new__(ralenti.Fabrique); c, z = g(), g(); f.ecarts = {}
+    ok("suivi d'images calmes, il reste un changement de plan", not f.agite(2, dict(enumerate([a, a, a, b, b, b])))); f.ecarts = {}
+    ok("plusieurs de suite : un seul plan, très agité", f.agite(1, dict(enumerate([a, b, c, z])))); f.ecarts = {}
+    ok("même quand chaque dessin tient deux images", f.agite(1, dict(enumerate([a, a, b, b, c, c]))))
+
+
+def projet():
+    """Le panneau Projet montre la vidéo, pas ce que le kit a fabriqué. Le projet rassemblé emporte tout"""
+    projet_lu.stale(); u, perdus = projet_lu.known(True); L = [x.name for x in projet_lu.media()]; x = projet_lu.find("M:" + projet_lu.full(F))
+    ok("volet Projet : la vidéo seule, et elle sert", L == ["disque.mp4"] and u[x.key] and not perdus, (L, perdus))
+    d = os.path.join(OUT, "rassemble"); shutil.rmtree(d, ignore_errors=True); os.makedirs(d); q = projet_liens.collect(d); S_ = [r for r, _d, f in os.walk(d) if any(n.startswith("r_0") for n in f)]
+    ok("rassemblé avec ses images", q[2] == 0 and len(S_) == 1 and os.path.exists(os.path.join(d, "Médias", "disque.mp4")) and len(os.listdir(S_[0])) == len(os.listdir(ralenti_menage.os.path.dirname(projet_lu.full(image_node(R["o"]).image.filepath)))), (q, S_))
+
+
+def menage():
+    """Ce qui sert reste ; ce qui n'est pas à nous aussi"""
+    sert = os.path.basename(os.path.dirname(projet_lu.full(image_node(R["o"]).image.filepath))); autre = os.path.join(OUT, "perso - ralenti"); os.makedirs(autre, exist_ok=True); open(autre + "/r_000001.jpg", "w").write("x"); open(autre + "/notes.txt", "w").write("à moi")
+    I = [q for q in ralenti_menage.inutiles() if chez(q[0], OUT)]; N_ = [os.path.basename(q[0]) for q in I]
+    ok("ménage : les anciens, jamais celui qui sert ni un dossier à quelqu'un d'autre", N_ and sert not in N_ and "perso - ralenti" not in N_ and set(N_) == set(dossiers()) - {sert, "perso - ralenti"}, (N_, sert))
+    ok("un autre projet à côté : rien n'est coché d'avance", not any(q[2] for q in I)); n = len(dossiers())
+    with vue(): bpy.ops.nemo_kit.ralenti_menage("EXEC_DEFAULT", dossiers=[{"name": "", "ou": I[0][0], "octets": 1.0, "oui": True}, {"name": "", "ou": I[1][0], "octets": 1.0, "oui": False}, {"name": "", "ou": autre, "octets": 1.0, "oui": True}, {"name": "", "ou": os.path.join(os.path.dirname(I[0][0]), sert), "octets": 1.0, "oui": True}])
+    ok("seul le dossier coché et inutile part", len(dossiers()) == n - 1 and not os.path.exists(I[0][0]) and os.path.exists(I[1][0]) and os.path.exists(autre + "/notes.txt") and os.path.exists(os.path.join(OUT, sert)), dossiers()); shutil.rmtree(autre)
+
+
+ici = lambda: [q[2] for q in ralenti_menage.inutiles() if chez(q[0], R["la"])]
+def seul():
+    R["tr"], R["la"] = bpy.data.filepath, os.path.join(OUT, "seul"); shutil.rmtree(R["la"], ignore_errors=True); os.makedirs(R["la"])
+    shutil.copytree(next(q[0] for q in ralenti_menage.inutiles() if chez(q[0], OUT)), os.path.join(R["la"], "vieux - ralenti")); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(R["la"], "p.blend"))
+def coche():
+    ok("projet enregistré et seul dans son dossier : coché d'avance", ici() == [True], (ici(), bpy.data.is_dirty))
+    with vue(): bpy.ops.ed.undo_push(message="essai")
+def decoche(): ok("des changements non enregistrés : plus rien n'est coché d'avance", bpy.data.is_dirty and ici() == [False], (bpy.data.is_dirty, ici())); bpy.ops.wm.save_as_mainfile(filepath=R["tr"]); shutil.rmtree(R["la"])
+
+
 def commence():
     with vue(): bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=640, height=360, fps=25, seconds=4, color=(0, 0, 0), mode="2D")
     S().eevee.use_shadows = False                       # le rendu sans carte graphique est lent, et rien ici n'a d'ombre
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "travail.blend"))
 
 
-deroule([esc, film, commence, lambda: S().frame_set(1), importe, rien, normal,
-         *fait(v=50, images="FLUIDE", son="VOIX"), rien, ralenti_50, doux("deux fois plus lent, une image nouvelle à chaque image", (1, 2, 3, 4, 13, 24, 25, 40), lambda f: (f - 1) / 2), shot("ralenti"), sans_kit,
+deroule([esc, plans, film, commence, lambda: S().frame_set(1), importe, rien, normal,
+         *fait(v=50, images="FLUIDE", son="VOIX"), rien, ralenti_50, projet, doux("deux fois plus lent, une image nouvelle à chaque image", (1, 2, 3, 4, 13, 24, 25, 40), lambda f: (f - 1) / 2), shot("ralenti"), sans_kit,
          *fait(v=50, images="FLUIDE", son="BANDE"), rien, bande,
          *fait(v=100, images="AUCUNE", son="VOIX"), rien, origine, doux("et sa vitesse", (2, 6, 11, 21), lambda f: f - 1),
          lambda: (T.pick(bpy.context, [R["o"]]), ok("durée d'origine", T.span_of(R["o"], S()) == (1, 30), T.span_of(R["o"], S()))),
@@ -132,4 +172,4 @@ deroule([esc, film, commence, lambda: S().frame_set(1), importe, rien, normal,
          *fait(v=100, images="AUCUNE", son="VOIX"), cles, rien, *fait(images="FLUIDE", son="VOIX"), rien,
          doux("remappée : elle suit ses clés, sans saccade", (2, 3, 20, 40, 45, 50, 53, 58, 70), lambda f: 25 * float(np.interp(f, (1, 41, 51, 71), (0, .8, .8, .4)))),
          lambda: ok("remappée : le son la suit, et se tait sur l'arrêt", abs(son(3, 38)[1] - 440) < 6 and son(43, 49)[0] < .02 and abs(son(53, 69)[1] - 440) < 12, (son(3, 38), son(43, 49), son(53, 69))),
-         arret, rien, lambda: touche("ESC"), quand(lambda: not r._etat, 2, 200), lambda: ok("Échap : rien ne change et rien ne reste", not r._trouve and len(dossiers()) == R["d"], (dossiers(), R["d"])), rien], .15)
+         menage, seul, rien, rien, coche, rien, decoche, rien, arret, rien, lambda: touche("ESC"), quand(lambda: not r._etat, 2, 200), lambda: ok("Échap : rien ne change et rien ne reste", not r._trouve and len(dossiers()) == R["d"], (dossiers(), R["d"])), rien], .15)

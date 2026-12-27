@@ -3,6 +3,7 @@ import bpy
 
 MARQUE = "ak_decor"                                     # sur la compo : la scène 3D qu'elle montre ; sur son calque : 1
 MONDE = "ak_decor_monde"                                # sur la compo : le fond qu'elle avait avant
+NOEUD = "ak_decor_fond"                                 # dans le ciel de la compo : le nœud qui porte sa propre couleur de fond
 PROF = "ak_profondeur"                                  # sur le calque : à quelle distance de la caméra de la scène se tient le plan de la compo
 FOND = -5e3                                             # rang du calque dans la pile : sous tous les autres. Ce qui passe devant se lit dans la profondeur
 
@@ -15,6 +16,11 @@ def est(o):
 def du(scene):
     """Le calque de la scène 3D posée dans cette compo, ou None"""
     return next((o for o in scene.objects if est(o)), None) if MARQUE in scene else None
+
+
+def scenes3d(compos):
+    """Les scènes 3D que montrent ces compos"""
+    return {q for q in (s.get(MARQUE) for s in compos) if isinstance(q, bpy.types.Scene)}
 
 
 def sans(op, L):

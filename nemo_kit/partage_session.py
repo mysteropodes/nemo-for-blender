@@ -92,7 +92,7 @@ class Session:
 
     def rejoint(self, code):
         self.role, s, L = partage_code.lit(code)
-        self.dit = "Connexion…"
+        self.dit = "Liaison…"
         self.fil.rejoint(self.role, partage_code.cle(s, self.role), L)
 
     def finit(self, dit=""):

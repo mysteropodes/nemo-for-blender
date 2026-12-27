@@ -1,18 +1,24 @@
 # Changelog
 
-## [0.8.5] - in progress
+## Next version
+
+**New**
+- **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
+  Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it. Only give an invitation *to edit* to someone you trust. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel.
+
+## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 
 **New**
 - **Your 3D scene inside the comp**: click + next to a 3D scene in the Project panel, or *View in Motion* in the 3D view. The scene shows in the Motion viewer through its own camera, with its lights, sky, depth of field and colors, and the picture is the one the scene renders on its own. Its objects hide the layers placed behind them: text goes behind a character with no matte. One number, *Layer Depth*, moves the layers in front of or behind things; *Just Behind the Subject* finds it for you.
 - In the timeline it is a layer: drag its start and its end, hide it, or right-click it to replace it with another 3D scene. The new one keeps the bar and the layers attached to it. Outside its bar, or when hidden, the comp shows its own background.
+- **Colors of the layers**: when the 3D scene uses Blender's AgX colors, the layers change color too, and white turns gray. The kit says so when the scene comes in. In the 3D Scene panel, *Colors*, *From the Comp* keeps the exact layer colors.
 - Nothing is copied: edit the 3D scene, add an object or a light, and the comp follows. A layer whose parent is the 3D scene stays in the set when the camera moves.
 - Blending modes and adjustment layers work with it, in the view and in the render.
 - **Comments on the image**: open the *Comments* panel from the Window menu, click the picture to leave a remark at that frame, or draw on it. Remarks show as numbered marks on the image and on the timeline, can be answered, ticked and erased, and are kept in the project. They never appear in a render.
-- **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
-  Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it. Only give an invitation *to edit* to someone you trust. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel.
 - **Import from Figma, by link**: copy the link of a frame in Figma, paste it in the comp (or File › *Import from Figma*), and its shapes, texts, images, masks, shadows and folders arrive as layers you can animate. A link to a whole file lists its frames: tick the ones you want, each becomes a comp. Transparent colors look as they do in Figma. The first time, Nemo Kit asks for a Figma access key: it stays on your computer, never in a project. A `figma.json` you already downloaded works too, with no key and no Internet.
   Several shadows on one layer become one. Left out, and said so: inner shadows, background blur, image adjustments, tables and connectors.
 - **Smooth slow motion**: right-click a video, Time, *Smooth Slow Motion…*. The missing frames are created between the real ones by following the movement, or blended. They are kept as a picture sequence next to the project, so it renders without Nemo Kit. With time remapping, the video follows its keyframes: slower, stopped or backwards.
+- **Delete Unused Slow Motions…**, in the Project panel menu: each new setting writes a new picture folder. This lists the ones the project no longer reads, with their size, and only erases those you tick.
 - **Sound that slows down with the picture**, keeping its pitch or getting deeper like a tape. It is stored in the project. Projects made before keep their sound silent at other speeds, as they were.
 - **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
 - **18 effects**, each with its animated thumbnail:
@@ -37,11 +43,15 @@
 - **Playback of a placed comp**: once, loop, back and forth, reverse or a single frame, with its speed, its first and last frames and an offset. In Properties. A comp that loops, runs backwards or changes speed plays without its sound.
 - **Pie**, an effect for shapes: gauges, rings and slices that open, spread apart and get rounded corners.
 - **One radius per corner**: the button next to Corners, in Properties, gives four radii you can animate.
+- **Kitsu**, the production tracker, off until you turn it on in the preferences. Log in through your browser, pick one of your tasks and the shot opens as a comp with its size, frame rate and duration. Send a version with its status and a note; comments, checklists and drawings come back on their frame. The login is forgotten when Blender closes, and neither your account nor your server's address goes into a project. The feedback you read does, with the names of its authors.
 - **Fill Brush**: a wide brush that paints under the line and keeps its own size and color.
 - **Fill and stroke colors in 2D Animation**: the two squares of the toolbar are there too. Stroke is the color of the brush, fill the color of the paint bucket and of the *Flat fill* brush. The double arrow swaps them.
 - **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
+- **Several viewers**: the button at the top right of the comp opens another viewer, up to six. Close its padlock and it stays on its comp while you work in another one: change the logo on one side, see it in the film on the other. The layer you drag moves in every viewer at once, with or without keys, and each comp keeps its own current frame. Viewers move, detach and close like any panel, share the space evenly as you open more, and are saved with the project, zoom included.
+- **An options bar under each viewer**: zoom, resolution, 3D view, transparency, grids and guides, channels, exposure and time. Each viewer has its own settings, and none of them changes the comp or the render. When a viewer gets narrow, the options move into a menu, so that nothing is cut.
+- **3D views**: active camera, front, left, top, back, right, bottom and three custom views, from a menu under the comp and under each viewer. `Alt`+drag turns around the comp. Every layer shows its outline there, so a flat layer can be seen from the side, and so does what the camera sees.
 
 **Changed**
 - A brush stroke no longer changes while you draw it, or when you let go: tapers, texture and smoothing used to be worked out again over the whole stroke. A taper now follows the size of the brush, not the length of the stroke. Drawings you already made stay as they are.
@@ -59,6 +69,7 @@
 - The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
+- A layer that follows another one through an expression now stays right when its comp is placed in another comp: in the viewers, in the render, and after reopening the project. Such a layer used to stay in the center there, and expressions on time or *wiggle* followed the wrong comp. An older project that does this will therefore render differently, and correctly. Projects without expressions in a placed comp render as before.
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
 - A project keeps the size, opacity and color of its drawing brushes. After a restart of Blender they were back to a small pale green brush.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
@@ -69,9 +80,12 @@
 - Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
 - Drawing in space: the plane is held like a sheet. Pull one of its four edges to tilt it, the corner arrow to push it. When the plane you pick is seen edge-on, the view turns toward it, so a stroke is never refused. The cursor lies flat on the plane, and `Alt` + drag orbits from the camera view too.
 - Floating bar: its menu stays open while the mouse heads to it, even across the next button.
+- A whole comp taken from another project no longer renders empty when it holds blend modes. Projects where this happened are repaired when you open them.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
+- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline. Blend modes take a lot of memory in each extra viewer that shows another comp (several GB with three of them): close the ones you do not need. While you drag a layer, what follows it through an exposed control may only catch up in the other viewers when you let go.
+- **Import from Figma** has been tested with a stand-in and files already downloaded, not yet with Figma's own site. If you try it, tell us how it goes.
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
@@ -84,6 +98,7 @@
 - When the 3D camera has depth of field, blending modes show in the render, not in the viewer.
 - A blending mode on a layer tilted in 3D ignores the objects in front of it.
 - Panoramic cameras, volumes in the sky and the sun of the Sky texture are not matched.
+- A comp has one set of colors: with *From the Comp*, the 3D picture no longer quite has the colors of its Blender render.
 - The 3D scene layer cannot be copied, split, parented or put in a folder; its duration is set with its bar.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux

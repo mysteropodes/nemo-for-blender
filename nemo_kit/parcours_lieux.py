@@ -420,7 +420,13 @@ def footer(k):
     """Un réglage de la barre sous la compo"""
     from . import vue_tournee
     x0, x1 = FOOT[k]
-    n = 0 if vue_tournee.READY or x0 < 212 else -90                # sans la rotation de la vue, la suite est plus à gauche
+    n, l = 0, region(area("VIEW_3D", "Composition", "VIEW")[1], "TOOL_HEADER").width / bpy.context.preferences.system.ui_scale
+    if x0 >= 212:                                       # après la résolution : le menu des vues, puis la rotation quand elle y est
+        if l < 680:                                     # à l'étroit, le reste est derrière les trois points (viewer.bar)
+            x0, x1 = 302, 324
+        n = (118 if l >= 1000 else -46) - (0 if vue_tournee.READY and l >= 700 else 56 if vue_tournee.READY and l >= 380 else 90)
+    elif l < 1000 and k == "res":
+        x1 = 142
     return strip("VIEW_3D", "Composition", "VIEW", "TOOL_HEADER", x0 + n, x1 + n)
 
 

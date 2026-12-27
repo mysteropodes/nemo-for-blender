@@ -76,7 +76,7 @@ def true_names(twin):
 
 
 def _pictures(scenes):
-    """Les images dont se servent ces compos"""
+    """Les images dont se servent ces compos, et les scènes 3D qu'elles montrent"""
     seen, out = set(), set()
 
     def walk(t):
@@ -87,7 +87,7 @@ def _pictures(scenes):
             if getattr(n, "image", None):
                 out.add(n.image)
             walk(getattr(n, "node_tree", None))
-    for s in scenes:
+    for s in {*scenes, *decor_marques.scenes3d(scenes)}:
         for o in s.objects:
             for m in o.material_slots:
                 walk(m.material.node_tree if m.material else None)

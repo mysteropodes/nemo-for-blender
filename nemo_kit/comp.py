@@ -48,6 +48,9 @@ def set_background(scene, color):
     bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
     bg.inputs["Color"].default_value = (*color, 1.0)
     bg.inputs["Strength"].default_value = 1.0
+    b = scene.world.node_tree.nodes.get(decor_marques.NOEUD) if decor_marques.MARQUE in scene and scene.world else None
+    if b:
+        b.inputs[0].default_value = (*color, 1.0)       # hors de la durée de la scène 3D, ou quand elle est cachée
 
 
 def get_background(scene):

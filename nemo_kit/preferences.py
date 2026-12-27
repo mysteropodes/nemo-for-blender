@@ -23,6 +23,10 @@ class AK_Preferences(bpy.types.AddonPreferences):
     roto_python: bpy.props.StringProperty(name="Python de SAM 2", subtype="FILE_PATH", description="Facultatif. Le programme python où SAM 2 et PyTorch sont installés : « Détourer le sujet » s'en sert alors à la place du modèle de macOS")
     roto_modele: bpy.props.StringProperty(name="Modèle SAM 2 (.pt)", subtype="FILE_PATH", description="Le fichier de modèle, sous son nom d'origine : sam2.1_hiera_small.pt par exemple")
 
+    kitsu: bpy.props.BoolProperty(name="Kitsu, le suivi de production", description="Un volet pour ouvrir les plans de ton studio, envoyer des versions et lire les retours", update=lambda self, context: [a.tag_redraw() for w in context.window_manager.windows for a in w.screen.areas] and None)
+    kitsu_serveur: bpy.props.StringProperty(name="Serveur Kitsu", description="L'adresse de Kitsu dans ton studio, comme dans le navigateur. Le mot de passe et la connexion ne sont jamais enregistrés")
+    kitsu_miennes: bpy.props.BoolProperty(name="Seulement mes tâches", default=True, description="Ne proposer que les plans où une tâche t'est confiée")
+
     def draw(self, context):
         from . import depart, updates
         if not depart.ready():
@@ -34,6 +38,7 @@ class AK_Preferences(bpy.types.AddonPreferences):
         c = self.layout.column(align=True)
         c.prop(self, "roto_python")
         c.prop(self, "roto_modele")
+        self.layout.prop(self, "kitsu")
         r = self.layout.row()
         r.operator("nemo_kit.theme", text="Habillage Nemo Kit")
         s = r.row()

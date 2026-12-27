@@ -3,18 +3,19 @@ After suit le dernier volet cliqué, Blender celui que la souris survole : sans 
 import json
 import bpy
 from bpy.props import BoolProperty, StringProperty
-from . import reperes, touches_after, touches_base, units
+from . import reperes, touches_after, touches_base, units, voir
 from .machine import CMD
 from .units import in_comp
 
-VOLETS = ("NLA Generic", "NLA_EDITOR"), ("Node Generic", "NODE_EDITOR")
+VOLETS = ("NLA Generic", "NLA_EDITOR"), ("Node Generic", "NODE_EDITOR"), ("Image Generic", "IMAGE_EDITOR")
 MUETTES = ("END", (CMD,)), ("P", ("alt",)), ("K", ("shift",)), ("G", (CMD,)), ("ACCENT_GRAVE", ())      # Blender y changeait la durée de la compo ou y ouvrait ses menus
 GARDE = {"DEL", "BACK_SPACE", "RET", "ESC"}             # le volet a son propre usage : effacer un effet, valider, renommer
 
 
 def here(context):
     """Un volet du kit, dans son espace, une compo ouverte"""
-    return context.area is not None and context.area.type in {s for _n, s in VOLETS} and units.at_space(context.workspace) and in_comp(context.scene)
+    a = context.area
+    return a is not None and a.type in {s for _n, s in VOLETS} and (a.type != "IMAGE_EDITOR" or bool(voir.nom_de(a))) and units.at_space(context.workspace) and in_comp(context.scene)
 
 
 class AK_OT_from_pane(bpy.types.Operator):

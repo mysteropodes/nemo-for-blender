@@ -22,8 +22,8 @@ def lue(o):
 compo(160, 90); ecrit(0); sc.frame_set(1)
 o = footage.add_image(bpy.context, os.path.join(D, "0001.png"), True); img = image_node(o).image
 avant = rendu("avant", 7)(80, 45); f = lue(o); ok("la suite joue", img.source == "SEQUENCE" and f == 7 and avant[1] < 5, (img.source, f, avant))
-ecrit(200); o[rive_calque.CLE] = json.dumps({"id": "essai", "src": os.path.join(D, "absent.riv")}); rive_calque._suivi["essai"] = [""] * 20
-vraie, rive_atelier.releve = rive_atelier.releve, lambda: [("essai", 6, "x")]
+ecrit(200); o[rive_calque.CLE] = json.dumps({"id": "e55a1e55a1", "src": os.path.join(D, "absent.riv")}); rive_calque._suivi["e55a1e55a1"] = [""] * 20
+vraie, rive_atelier.releve = rive_atelier.releve, lambda: [("e55a1e55a1", 6, "x")]
 try: fait = rive_calque.releve()
 finally: rive_atelier.releve = vraie
 ok("calque Rive recalcule : toujours la meme image", fait and lue(o) == 7, lue(o))

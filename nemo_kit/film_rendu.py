@@ -60,6 +60,7 @@ def _fit(k, t, scene):
 def take(k, scene, n):
     """Pour un rendu : la scène qui filme, et la part de son image que tient le cadre"""
     t = roll(k, f"{TEMP}prise {n}")
+    t.use_fake_user = True                              # les tranches la montrent en décor, ce que Blender ne compte pas : sans cela, elle manquerait dans le projet enregistré
     part = _fit(k, t, scene) if t.camera is not None else (1.0, 1.0)
     t.frame_current, t.frame_subframe = scene.frame_current, scene.frame_subframe
     for l in t.view_layers:

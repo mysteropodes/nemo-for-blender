@@ -7,6 +7,7 @@ def apres(g, k): return lambda: (reg(g).x + 120, reg(g).y + boite(g, k)[1][2] + 
 def vol(k, do, **m): return fais("arrange_pane", pane=P + k, do=do, **m)
 def debut():
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT") if not S().get("ak_compo") else None; bpy.ops.nemo_kit.add_layer(kind="RECT")
+def caches(): return [k for k in D._now["hidden"] if k not in DI.DISCRETS]      # ceux qui ne s'ouvrent qu'à la demande sont cachés au départ
 def usine(): ok("les volets sont ceux de toujours", D._rank(D._now) == D._rank(DI.tidy({})) and volets.AK_PT_selected.__name__ == "AK_PT_selected", D._done)
 def fermer():
     with bpy.context.temp_override(window=F.nos()["W1"]): bpy.ops.wm.window_close()
@@ -27,7 +28,7 @@ Q = [calme(), esc, lambda: [D.supprime(n) for n in list(D._saved)], *fin, debut,
      fermer, *fin, *att, *att, *fin, v("fenêtre fermée : il revient à sa place", lambda: (not D._now["fen"] and onglets("L") == ["Projet", "Effets", "Aligner"], (D._now["fen"], onglets("L")))),
      fais("layout", do="RESET"), *fin, montre("Propriétés"), *att, usine, v("revenir : l'ordre d'origine", lambda: (vus("R")[:3] == [P + "selected", P + "align", P + "presets"], vus("R"))),
      fais("layout", do="SWAP"), *fin, v("colonnes échangées", lambda: (Zo("R").x < Zo("VIEW").x < Zo("L").x and larges(), forme())), shot("echange"), fais("layout", do="SWAP"), *fin, usine,
-     vol("layers", "HIDE"), *fin, v("volet fermé", lambda: (P + "layers" not in vus("R") and D._now["hidden"] == [P + "layers"], vus("R"))), vol("layers", "SHOW"), *fin, v("volet rouvert", lambda: (not D._now["hidden"],)), usine,
+     vol("layers", "HIDE"), *fin, v("volet fermé", lambda: (P + "layers" not in vus("R") and caches() == [P + "layers"], (caches(), vus("R")))), vol("layers", "SHOW"), *fin, v("volet rouvert", lambda: (not caches(), caches())), usine,
      vol("rig", "HIDE"), *fin, montre("Shapper"), *fin, *att, v("Shapper fermé, puis demandé par une commande : il revient", lambda: (vus("R") == [P + "rig"], vus("R"))),
      vol("project", "R"), *fin, vol("controls", "R"), *fin, v("colonne de gauche vidée : elle se ferme", lambda: (Zo("L") is None and not D._now["G"]["L"], D._now["G"]["L"])), shot("vide"),
      montre("Projet"), *fin, *att, glisse(prise("project"), lambda: (Zo("VIEW").x + 30, dans("VIEW")[1]), photo="bord"), *fin, v("déposé au bord gauche de la compo : une colonne revient", lambda: (vus("G1") == [P + "project"] and Zo("G1").x < Zo("VIEW").x, (vus("G1"), forme()))), shot("revenue"),

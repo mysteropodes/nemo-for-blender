@@ -4,6 +4,7 @@ import hashlib
 import os
 import uuid
 import bpy
+from . import temps_video as tv
 from .reperes import T
 
 SUIT, SIGNE = "ak_voix", "ak_signe"                     # 1 : garde la hauteur ; 2 : comme une bande. Sur la bande de montage : ce dont elle a été tirée
@@ -17,7 +18,6 @@ def suit(o):
 
 def instants(o, scene, a, b):
     """L'endroit lu dans le fichier son, en secondes, au début de chaque image de a à b, et à la fin de la dernière"""
-    from . import temps_video as tv
     propre = o.get("ak_fps", 1) / (o.get(tv.DU_FICHIER) or o.get("ak_fps", 1))       # cadence changée : le son du fichier va d'autant plus vite
     fc = next(iter(T().curves_for(o, tv.PATH)), None) if "ak_remap" in o and T() else None
     L = [fc.evaluate(f) if fc else tv.now(o, scene, f) for f in range(a, b + 2)]
@@ -75,6 +75,7 @@ def bande(scene, se, x, sid, o, a, b, oublie):
         used = {q.channel for q in se.strips_all}
         x = se.strips.new_sound(sid, p, next(c for c in range(1, 129) if c not in used), a)
         x.sound.pack()
+        x.sound[tv.FABRIQUE] = True
         x.sound.name = os.path.splitext(os.path.basename(o["ak_son"]))[0] + " (ralenti)"
         x.name, x["ak_de"], x[SIGNE] = sid, o["ak_son"], s
         os.remove(p)
