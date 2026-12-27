@@ -491,6 +491,8 @@ f voir simple
 f voir fusion
 f voir deux
 f voir projet
+f voir vues
+f voir barre
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8

@@ -73,7 +73,8 @@
    "fx_groupes",
    "boite_modeles",
    "lignes_texte",
-   "liste_collee"
+   "liste_collee",
+   "vues3d"
   ],
   "calques": [
    "ai_images",
@@ -620,9 +621,12 @@
    "viewer",
    "vitrine",
    "vitrine_images",
+   "voir_barre",
    "voir_vue",
    "vue_main",
    "vue_timeline",
+   "vues3d_calques",
+   "vues3d_ui",
    "web",
    "workarea",
    "workshop",

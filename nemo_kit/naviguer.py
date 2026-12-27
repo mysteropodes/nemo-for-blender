@@ -2,8 +2,8 @@
 import math
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import canvas, graph, graph_edit, tl_zoom, viewer
-from .units import T, comp_view, in_timeline
+from . import canvas, espace, graph, graph_edit, tl_zoom, viewer
+from .units import T, comp_view, in_comp, in_timeline
 from .vue_prise import scaled, zoom_at
 
 STEPS = 1.5, 3.1, 6.25, 12.5, 25, 100 / 3, 50, 100, 200, 400, 800, 1600        # les crans de zoom d'After
@@ -57,7 +57,7 @@ class AK_OT_comp_nav(bpy.types.Operator):
 
     def invoke(self, context, event):
         if not comp_view(context):
-            return {"PASS_THROUGH"}
+            return self.libre(context, event) if in_comp(context.scene) and context.region_data and not espace.active(context) else {"PASS_THROUGH"}
         k, r, r3 = self.action, context.region, context.region_data
         if k == "PAN":
             return bpy.ops.view3d.move("INVOKE_DEFAULT") and {"FINISHED"}
@@ -74,6 +74,20 @@ class AK_OT_comp_nav(bpy.types.Operator):
             return {"FINISHED"}
         f = {"NEAR": WHEEL, "FAR": 1 / WHEEL}.get(k) or math.exp((event.mouse_y - event.mouse_prev_y) * .004 if k == "ZOOM" else (event.mouse_prev_x - event.mouse_x) / 125)
         zoom_at(context, event.mouse_region_x, event.mouse_region_y, scaled(r3.view_camera_zoom, f))
+        return {"FINISHED"}
+
+
+    def libre(self, context, event):
+        """Dans une vue 3D sans cadre : les mêmes gestes"""
+        k, r3 = self.action, context.region_data
+        if k == "PAN":
+            return bpy.ops.view3d.move("INVOKE_DEFAULT") and {"FINISHED"}
+        if k in {"FIT", "FIT100", "FULL"}:
+            bpy.ops.nemo_kit.viewer(do="zoom", value="100" if k == "FULL" else "FIT")
+        else:
+            f = {"NEAR": WHEEL, "IN": 1.5, "FAR": 1 / WHEEL, "OUT": 1 / 1.5}.get(k) or math.exp((event.mouse_y - event.mouse_prev_y) * .004 if k == "ZOOM" else (event.mouse_prev_x - event.mouse_x) / 125)
+            r3.view_distance /= f
+        context.area.tag_redraw()
         return {"FINISHED"}
 
 

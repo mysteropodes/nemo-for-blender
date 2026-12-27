@@ -1,4 +1,4 @@
-"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet"""
+"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre"""
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
@@ -6,6 +6,8 @@ from bl_ext.user_default.nemo_kit import voir, voir_vue as VV, voir_image as VI,
 P = os.environ.get("PARTIE") or "simple"; D = {}
 def op(do, nom="", valeur=""):
     with vue(): return bpy.ops.nemo_kit.voir(do=do, nom=nom, valeur=valeur)
+def regle(do, nom, valeur=""):
+    with vue(): return bpy.ops.nemo_kit.voir_regle(do=do, nom=nom, valeur=valeur)
 def pret(k="V1"): return lambda: k in voir.etat and voir.etat[k].tex is not None and voir.etat[k].fin and not voir.etat[k].vieux and not docking.etapes.occupe()
 att = lambda k="V1": quand(pret(k), 2, 200)
 def image(k="V1"): return pixels(voir.etat[k].tex)
@@ -55,9 +57,9 @@ def compare():
 def libre(): op("LOCK", "V1"); op("NEW")
 def deux():
     ok("deux viewers en plus", {"V1", "V2"} <= set(zones.zones(W().screen))); op("HOLD", "V2", "Logo"); ok("cadenas ouvert : il suit", voir.compo("V1") == S())
-def trois(): ok("chacun sa compo", voir.compo("V2") == D["A"] and voir.compo("V1") == D["B"]); photo("trois"); op("ZOOM", "V2", "200")
+def trois(): ok("chacun sa compo", voir.compo("V2") == D["A"] and voir.compo("V1") == D["B"]); photo("trois"); regle("ZOOM", "V2", "200")
 def zoome():
-    v = voir.etat["V2"]; ok("200 % : calculé à la taille de la compo, pas plus", (v.tex.width, v.tex.height) == (1920, 1080), (v.tex.width, v.tex.height)); photo("zoom"); op("ZOOM", "V2", "")
+    v = voir.etat["V2"]; ok("200 % : calculé à la taille de la compo, pas plus", (v.tex.width, v.tex.height) == (1920, 1080), (v.tex.width, v.tex.height)); photo("zoom"); regle("ZOOM", "V2")
 def souris():
     k, _w, a, r = next(z for z in voir.zones() if z[0] == "V2"); D["z"] = voir.echelle(voir.etat["V2"], D["A"], r); x, y = r.x + r.width // 2, r.y + r.height // 2; ev(x, y); ev(x, y, "WHEELUPMOUSE", "PRESS")
 def molette(): k, _w, a, r = next(z for z in voir.zones() if z[0] == "V2"); ok("la molette zoome", abs(voir.echelle(voir.etat["V2"], D["A"], r) / D["z"] - 1.2) < .01, voir.etat["V2"].zoom); x, y = r.x + r.width // 2, r.y + r.height // 2; D["c"] = voir.etat["V2"].centre; D["xy"] = x, y
@@ -76,6 +78,49 @@ def annule():
 def apres(): ok("annuler garde les viewers et leurs cadenas", {"V1", "V2"} <= set(zones.zones(W().screen)) and voir.compo("V2") is not None and voir.compo("V2").name == "Logo", (list(zones.zones(W().screen)), voir.compo("V2")))
 def garde(): D["B"].name if False else None; bpy.data.scenes["Logo"].name = "Marque"; D["blend"] = OUT + "/viewers.blend"; bpy.ops.wm.save_as_mainfile(filepath=D["blend"]); bpy.ops.wm.open_mainfile(filepath=D["blend"])
 def relu(): ok("projet relu : chaque cadenas retrouve sa compo, même renommée", voir.compo("V2") is not None and voir.compo("V2").name == "Marque" and voir.etat["V2"].tex is not None, (voir.compo("V2"), list(voir.etat))); photo("relu")
+# ---------- la barre du bas et les vues 3D
+def d3(nom, k):
+    with vue(): bpy.ops.nemo_kit.vue3d(vue=k, nom=nom)
+def pied():
+    a = next(z[2] for z in voir.zones() if z[0] == "V1"); h = {q.type: q for q in a.regions}; ok("la barre du bas", h["TOOL_HEADER"].alignment == "BOTTOM" and h["TOOL_HEADER"].height > 15 and h["HEADER"].alignment == "TOP", (h["TOOL_HEADER"].alignment, h["HEADER"].alignment))
+    D["base"] = image(); recule(); photo("pied")
+def recule():
+    # deux calques écartés en profondeur, et une caméra en perspective : de côté, on doit les voir l'un devant l'autre
+    s = S(); from bl_ext.user_default.nemo_kit import comp, layers; comp.deepen(s); L = [o for o in s.objects if o.type != "CAMERA" and not o.name.startswith("Nemo Kit")]; layers.set_3d(s, L, True, True); D["L"] = L; L[-1].location.z = 4; L[-1].rotation_euler.y = .6
+def part(k="V1"):
+    # ce qui n'est pas le fond, en % du viewer
+    q = image(k)[:, :, :3].astype(float); return round(float((abs(q - q[2, 2]).max(2) > 12).mean() * 100), 2)
+def cote(): D["cam"] = image(); d3("V1", "GAUCHE")
+def aretes_():
+    # un calque plat, de gauche : un trait debout, à sa hauteur ; une compo posée compte pour un calque
+    from bl_ext.user_default.nemo_kit import vues3d, vues3d_calques as VC
+    s, v, r, T = S(), voir.viewer("V1"), next(z for z in voir.zones() if z[0] == "V1")[3], []; vue_, proj = voir.regard(v, s, r); m, t = proj @ vue_, (r.width, r.height); N = {o.name for o in VC.calques(s)}
+    ok("un contour par calque, compo posée comprise", N == {"Gros", "Voile", "Logo"}, N); VC.contours(type("P", (), {"line": lambda self, ab, c, w=1: T.append(ab)})(), s, m, t)
+    E = [[vues3d.ecran(m, q, t) for q in ab] for ab in VC.aretes(s.objects["Gros"])]; X = [q[0] for ab in E for q in ab]; Y = [q[1] for ab in E for q in ab]
+    ok("même par la tranche, il se voit", len(T) >= 12 and max(X) - min(X) < 1 and max(Y) - min(Y) > 20, (len(T), max(X) - min(X), max(Y) - min(Y)))
+def cote_vu(): aretes_(); ok("de gauche, tout le viewer est dessiné", voir.etat["V1"].fait[3][0] == "GAUCHE" and .02 < part() < 60, part()); D["g"] = image(); photo("gauche"); d3("V1", "FACE")
+def face_vue(): ok("de face, la compo se voit en entier", part() > 1 and not np.array_equal(image(), D["g"]), part()); photo("face"); d3("V1", "LIBRE1")
+def libre_vue():
+    k, _w, a, r = next(z for z in voir.zones() if z[0] == "V1"); D["xy"], D["q"], D["i"] = (r.x + r.width // 2, r.y + r.height // 2), voir.etat["V1"].angle().copy(), image(); photo("libre"); ev(*D["xy"], alt=True); ev(*D["xy"], "LEFTMOUSE", "PRESS", alt=True)
+def tire(n): return lambda: ev(D["xy"][0] + n, D["xy"][1], alt=True)
+def lache_(): ev(D["xy"][0] + 80, D["xy"][1], "LEFTMOUSE", "RELEASE")
+def tournee():
+    v = voir.etat["V1"]; ok("Alt+tirer tourne la vue", v.angle().rotation_difference(D["q"]).angle > .3 and v.vue == "LIBRE1", v.angle().rotation_difference(D["q"]).angle); ok("et l'image suit", image().shape != D["i"].shape or (abs(image().astype(float) - D["i"]) > 24).any()); photo("tournee"); d3("V1", "CAMERA")
+def revenue(): pareil("la caméra : la même image qu'avant", image(), D["cam"])
+def avance_(): regle("ALPHA", "V1"); regle("GUIDE", "V1", "safe"); regle("GUIDE", "V1", "thirds")
+def alpha(): i = voir.etat["V1"].tex; b = i.read(); b.dimensions = i.width * i.height * 4; D["vide"] = int(np.frombuffer(b, np.uint8)[3::4].min()); damier()
+def damier(): v = voir.etat["V1"]; ok("le damier : le vide est transparent", v.fait[4] and D["vide"] < 8 and not S().render.film_transparent, D["vide"]); photo("damier"); regle("ALPHA", "V1"); regle("COUCHE", "V1", "R"); voir.etat["V1"].expo = 1
+def couche(): photo("rouge"); ok("rien ne change dans la compo", S().ak_channel == "RGB" and S().ak_exposure == 0 and not S().ak_alpha); regle("COUCHE", "V1", "RGB"); regle("EXPO0", "V1"); D["t"] = voir.etat["V1"].tex.width; regle("RES", "V1", "4")
+def quart(): ok("un quart de la résolution", abs(voir.etat["V1"].tex.width - D["t"] / 4) < 2, (D["t"], voir.etat["V1"].tex.width)); regle("RES", "V1", "AUTO"); d3("", "DESSUS")
+def grande():
+    r3 = A("VIEW_3D").spaces.active.region_3d; ok("la vue principale passe au-dessus", r3.view_perspective == "ORTHO" and vues3d_ui.ici(bpy.context) == "DESSUS", (r3.view_perspective, vues3d_ui.ici(bpy.context))); photo("dessus"); d3("", "LIBRE2")
+def grande_libre():
+    ok("puis libre", vues3d_ui.ici(bpy.context) == "LIBRE2", vues3d_ui.ici(bpy.context)); photo("principale"); r = G("VIEW_3D", "WINDOW"); D["xy"], D["q"] = (r.x + r.width // 2, r.y + r.height // 2), A("VIEW_3D").spaces.active.region_3d.view_rotation.copy(); ev(*D["xy"], alt=True); ev(*D["xy"], "LEFTMOUSE", "PRESS", alt=True)
+def grande_tournee():
+    r3 = A("VIEW_3D").spaces.active.region_3d; ok("Alt+tirer la tourne aussi", r3.view_rotation.rotation_difference(D["q"]).angle > .3, r3.view_rotation.rotation_difference(D["q"]).angle); d3("", "CAMERA"); d3("V1", "DROITE")
+def reste_note():
+    ok("la caméra revient", vues3d_ui.ici(bpy.context) == "CAMERA"); D["blend"] = OUT + "/vues.blend"; bpy.ops.wm.save_as_mainfile(filepath=D["blend"]); bpy.ops.wm.open_mainfile(filepath=D["blend"])
+def notee(): v = voir.etat.get("V1"); ok("projet relu : la vue et les repères du viewer reviennent", v is not None and v.vue == "DROITE" and v.reperes == {"safe", "thirds"}, v and (v.vue, v.reperes)); photo("vues_relu")
 def ferme(): op("CLOSE", "V2"); op("CLOSE", "V1")
 def fini(): Z = zones.zones(W().screen); ok("fermés, la compo reprend sa place", not any(voir.est(k) for k in Z) and not voir.etat, list(Z)); ok("rien ne reste dans le projet", voir.CLE not in W().screen); photo("fini")
 if os.environ.get("DIAGV"):
@@ -85,6 +130,12 @@ if os.environ.get("DIAGV"):
 r3 = [rien] * 3; r8 = [rien] * 8
 L = [monte, *r8, film, *r8, ref, ouvre, *r3, att(), range_, logo, *r3, att(), reste, retouche, *r3, att(), suivi]
 if P in ("simple", "fusion"): L += [*r8, repos, reserve, *r3, att(), gardees, avance, *r3, att(), suit, joue, *r8, lit, arrete, rien, reprend_, *r3, att(), ouvre_lui, *r3, compare]
+if P in ("vues", "barre"):
+    from bl_ext.user_default.nemo_kit import vues3d_ui
+    geste = [tire(20), tire(50), tire(80), lache_]
+    L = [monte, *r8, film, *r8, ouvre, *r8, att(), pied, *r3, att()]
+    if P == "vues": L += [cote, *r3, att(), cote_vu, *r3, att(), face_vue, *r3, att(), libre_vue, *geste, *r3, att(), tournee, *r3, att(), revenue]
+    else: L += [avance_, *r3, att(), alpha, *r3, att(), couche, *r3, att(), quart, *r3, grande, *r3, grande_libre, *geste, rien, grande_tournee, *r3, reste_note, *r8, att(), notee]
 if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), calme_, *r8, repos, trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
 if P == "projet": L += [libre, *r8, deux, *r3, att("V2"), detache, *r8, att("V2"), dehors, rentre, *r8, annule, *r8, apres, garde, *r8, *r8, att("V2"), relu, ferme, *r8, fini]
 lance(L)

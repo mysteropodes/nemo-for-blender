@@ -6,10 +6,10 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import apercu_lecture, blur, canvas, fx_echelle, reperes, sound, units
-from .comp import PX, comp_camera, frame
+from . import apercu_lecture, blur, canvas, fx_echelle, reperes, sound, units, vues3d
+from .comp import PX, comp_camera, frame, size_units
 from .units import T, in_comp
-from .vue_prise import milieu, scaled
+from .vue_prise import adapte, grandeur, milieu, scaled
 
 CHANNELS = (("RGB", "RVB", "v_rgb"), ("R", "Rouge", "v_r"), ("G", "Vert", "v_g"), ("B", "Bleu", "v_b"), ("A", "Alpha", "v_alpha"))
 RES = (("AUTO", "Automatique"), ("1", "Pleine"), ("2", "Demi"), ("4", "Quart"), ("8", "Un huitième"))
@@ -169,7 +169,9 @@ def set_percent(context, pct):
     a, reg, r3 = window(context)
     r3.update()
     now = percent(context, reg, r3)
-    if now:
+    if r3.view_perspective != "CAMERA":
+        r3.view_distance *= grandeur(reg, r3) * 100 / PX / pct
+    elif now:
         r3.view_camera_zoom = scaled(r3.view_camera_zoom, pct / now)
         milieu(a, reg, r3)
         a.tag_redraw()
@@ -254,7 +256,9 @@ class AK_OT_viewer(bpy.types.Operator):
         s, (a, _reg, _r3), v = context.scene, window(context), self.value
         sp, cam = a.spaces.active, comp_camera(s)
         if self.do == "zoom":
-            if v == "FIT":
+            if v == "FIT" and _r3.view_perspective != "CAMERA":
+                adapte(a, _reg, _r3, *size_units(s))
+            elif v == "FIT":
                 with context.temp_override(**reperes.voisine(context, "VIEW_3D")):
                     canvas.fit(context)
             else:
@@ -354,10 +358,14 @@ def bar(self, context):
     a, reg, r3 = window(context)
     r = l.row()
     r.ui_units_x = 4
-    r.menu("AK_MT_v_zoom", text=f"{percent(context, reg, r3):.0f} %" if r3.view_perspective == "CAMERA" else "3D")
+    r.menu("AK_MT_v_zoom", text=f"{percent(context, reg, r3) or grandeur(reg, r3) * 100 / PX:.0f} %")
     r = l.row()
     r.ui_units_x = 6
     r.menu("AK_MT_v_res", text=dict(RES)[s.render.preview_pixel_size])
+    r = l.row()
+    r.ui_units_x = 5.8
+    vue = "CAMERA" if r3.view_perspective == "CAMERA" else vues3d.nom(r3.view_rotation, r3.view_perspective == "PERSP")
+    r.menu("AK_MT_vues3d", text=vues3d.NOMS.get(vue, "Vue libre"))
     canvas.bar(l, context, r3)
     l.separator(factor=.5)
     r = l.row(align=True)

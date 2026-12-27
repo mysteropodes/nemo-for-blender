@@ -1,6 +1,6 @@
 # Every file
 
-The 624 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 628 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -85,6 +85,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `track_math.py` | Les calculs du suivi : similitudes (déplacement, rotation, échelle) entre deux nuages de points, lissage, recadrage |
 | `traits_compares.py` | Comparer deux traits : place, forme, sens |
 | `voix.py` | Quelle bouche pour quel son ? On écoute la voix par petits bouts : le niveau, le souffle, puis l'équilibre entre grave, médium et aigu, qui dit si la bouche est ouverte et si les lèvres avancent |
+| `vues3d.py` | Les vues 3D d'une compo, comme dans le menu d'After : la caméra, les six faces, et trois vues libres qu'on tourne |
 
 ## Layers
 
@@ -643,9 +644,12 @@ Timeline, panels, menus, gestures, shortcuts.
 | `visionneuse.py` | La visionneuse : regarder un média du panneau Projet avant de le poser, et choisir son point d'entrée et son point de sortie (entree_sortie.py), comme la visionneuse source de DaVinci Resolve |
 | `vitrine.py` | Une vitrine : un volet qui montre des images, en vignettes ou en liste, avec leur nom, une étoile et des titres |
 | `vitrine_images.py` | Les images des vitrines : pour les effets une planche d'images fixes, et pour chaque effet ou préréglage une petite planche de douze images qui bougent |
+| `voir_barre.py` | La barre du bas des viewers en plus, comme sous la compo : zoom, résolution, transparence, repères, couches, exposition, vue 3D |
 | `voir_vue.py` | Les viewers en plus, à l'écran : leur image, la barre du haut avec le cadenas, la souris, et le minuteur qui les tient à jour pendant qu'on travaille dans une autre compo |
 | `vue_main.py` | Espace, comme dans After : tenue, la main apparaît et tirer déplace la vue ou la timeline ; relâchée sans avoir tiré, elle lance ou arrête la lecture |
 | `vue_timeline.py` | La timeline du kit sous une vue 3D : un bouton de l'en-tête de la vue l'ouvre en bas de cette vue, le clic suivant la referme |
+| `vues3d_calques.py` | Le contour des calques dans les vues 3D : de côté ou de dessus, un calque plat n'a pas d'épaisseur, on ne verrait rien |
+| `vues3d_ui.py` | Changer de vue 3D : le menu de la barre sous la compo et de chaque viewer, et tourner la vue principale à la souris |
 | `web.py` | Export pour le web : GIF animé (avec ffmpeg, s'il est sur l'ordinateur) et Lottie (formes, textes, aplats et images, en vectoriel) |
 | `workarea.py` | La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme) |
 | `workshop.py` | L'onglet « Outils » de la colonne de droite : les modules qui le composent, leurs commandes dans la recherche, leurs lignes dans le menu Fenêtre |

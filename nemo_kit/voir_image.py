@@ -82,10 +82,37 @@ def _reglee(sp):
             sh.type = avant
 
 
-def _fond(s, at, taille, n):
-    """L'image des modes de fusion et des calques d'effets, posée sur l'écran de cette compo-là"""
+@contextlib.contextmanager
+def _de_biais(sp):
+    """Une vue 3D se dessine sans le compositeur : ses effets sont calés sur la caméra"""
+    sh, avant = sp.shading, sp.shading.use_compositor
+    try:
+        if avant != "DISABLED":
+            sh.use_compositor = "DISABLED"
+        yield
+    finally:
+        if sh.use_compositor != avant:
+            sh.use_compositor = avant
+
+
+@contextlib.contextmanager
+def _transparent(s, vide):
+    """Le damier et la couche Alpha montrent ce qui est vide : le fond ne se dessine pas"""
+    avant = s.render.film_transparent
+    try:
+        if vide and not avant:
+            s.render.film_transparent = True
+        yield
+    finally:
+        if s.render.film_transparent != avant:
+            s.render.film_transparent = avant
+            s.view_layers[0].update()
+
+
+def _fond(s, at, taille, n, face=True):
+    """L'image des modes de fusion et des calques d'effets, posée sur l'écran de cette compo-là ; face : vue par la caméra, sinon l'écran se cache"""
     vl, o = at[0].view_layer, fusion_vue._find(s)
-    plan = fusion_vue._plan(s, at) if fusion_ordre.wanted(s) and not s.camera.data.dof.use_dof else None
+    plan = fusion_vue._plan(s, at) if face and fusion_ordre.wanted(s) and not s.camera.data.dof.use_dof else None
     if not plan:
         if o is not None and not o.hide_viewport:
             o.hide_viewport = True
@@ -115,8 +142,8 @@ def _remet(vl, compos):
         vl.update()
 
 
-def prend(s, lieu, f, taille, n, autres=()):
-    """L'image de la compo s à son image f, en n échantillons, à cette taille ; autres : les compos des autres viewers. None : pas possible maintenant"""
+def prend(s, lieu, f, taille, n, autres=(), regard=None, vide=False):
+    """L'image de la compo s à son image f, en n échantillons, à cette taille ; autres : les compos des autres viewers ; regard : (vue, projection) d'une vue 3D ; vide : garder la transparence. None : pas possible maintenant"""
     if not apercu_image.possible() or s.camera is None:
         return None
     ici = lieu[0].scene
@@ -124,17 +151,21 @@ def prend(s, lieu, f, taille, n, autres=()):
     vl = s.view_layers[0]
     at = types.SimpleNamespace(view_layer=vl), *lieu[1:]
     apercu_image._chez_soi()
-    with apercu_cles.muet(), anim2d.comme_lu(s, vl), apercu_image._a_part(), _reglee(at[3]):
+    with apercu_cles.muet(), anim2d.comme_lu(s, vl), apercu_image._a_part(), _reglee(at[3]), _transparent(s, vide):
         fusion_vue._view.clear()
         with bpy.context.temp_override(scene=s, view_layer=vl):
             if s.frame_current != f:
                 s.frame_current = f
             vl.update()
-            _fond(s, at, taille, n)
+            _fond(s, at, taille, n, regard is None)
             dg, r = vl.depsgraph, s.render
-            cam = s.camera.evaluated_get(dg)
-            proj = cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
-            toile = apercu_image._dessine(s, at, n, taille, cam.matrix_world.normalized().inverted(), proj, apercu_cadre.seul(s, at))
+            if regard is None:
+                cam = s.camera.evaluated_get(dg)
+                regard = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
+                ou = apercu_cadre.seul(s, at)
+            else:
+                ou = _de_biais(at[3])
+            toile = apercu_image._dessine(s, at, n, taille, *regard, ou, vide)
             tex = apercu_image._texture(taille)
             apercu_image._copie(toile.texture_color, (0, 0), taille, tex)
         _remet(lieu[0].view_layer, {s, *autres} - {ici})                 # ici, tant que personne n'écoute : l'aperçu gardé en mémoire n'est pas à refaire

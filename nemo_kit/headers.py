@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer, voir, voir_vue, vue_timeline
+from . import cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
 from .reperes import in_comp
 from .skin import timecode
 
@@ -97,6 +97,10 @@ def head_viewer(self, context):
     (voir_vue.tete if voir.nom_de(context.area) else _old["IMAGE_HT_header"])(self, context)
 
 
+def pied_viewer(self, context):
+    (voir_barre.barre if voir.nom_de(context.area) else _old["IMAGE_HT_tool_header"])(self, context)
+
+
 def tools(self, context):
     from . import pastilles, toolbar
     c = self.layout.column(align=True)
@@ -134,7 +138,7 @@ def topbar(self, context):
     feedback.button(l)
 
 
-NEW = {"TOPBAR_HT_upper_bar": topbar, "DOPESHEET_HT_header": head_timeline, "VIEW3D_HT_header": head_comp, "IMAGE_HT_header": head_viewer, "VIEW3D_HT_tool_header": viewer.bar, "VIEW3D_PT_tools_active": tools}
+NEW = {"TOPBAR_HT_upper_bar": topbar, "DOPESHEET_HT_header": head_timeline, "VIEW3D_HT_header": head_comp, "IMAGE_HT_header": head_viewer, "IMAGE_HT_tool_header": pied_viewer, "VIEW3D_HT_tool_header": viewer.bar, "VIEW3D_PT_tools_active": tools}
 
 
 def _listed(cls, context, mode=None):

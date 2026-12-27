@@ -139,6 +139,7 @@ def _vue(kc, view, dope, chan, after):
         _add(km, "nemo_kit.comp_nav", "TRACKPADPAN", props={"action": "ZOOM"}, value="ANY")
         _add(km, "nemo_kit.comp_nav", "TRACKPADPAN", ("shift",), {"action": "PAN"}, value="ANY")
         _add(km, "nemo_kit.comp_nav", "MIDDLEMOUSE", props={"action": "PAN"})
+        _add(km, "nemo_kit.vue3d_tour", "LEFTMOUSE", alt=True)
         if vue_tournee.READY:
             for v in ("PRESS", "DOUBLE_CLICK"):
                 _add(km, "nemo_kit.canvas_turn", "LEFTMOUSE", value=v, alt=True, shift=-1)

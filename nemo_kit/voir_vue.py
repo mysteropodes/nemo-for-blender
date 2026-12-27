@@ -6,20 +6,23 @@ import bpy
 import blf
 import gpu
 from bpy.props import EnumProperty, StringProperty
-from . import apercu_cadre, apercu_garde, apercu_image, apercu_peint, comp_layer, comp_ui, dispo_arbre, docking, gfx, voir, voir_image
+from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, gfx, voir, voir_barre, voir_image, vues3d
 from .dispositions import ferme, ou
 from .fusion_ordre import NAME
 from .reperes import gesture
 from .style import BG, DIM, rgb
 
 REPOS, PART = .5, .3                                    # sans geste depuis ce temps, l'image se lisse ; et la part du temps que les viewers ont le droit de prendre
-_vie = {"occupe": False, "bouge": 0.0, "libre": 0.0, "marche": False, "compte": 0}
+_vie = {"occupe": False, "bouge": 0.0, "tire": 0.0, "libre": 0.0, "marche": False, "compte": 0}
 _poignee, _keys = None, []
 
 
 # ---------------------------------------------------------------- tenir à jour
-def _su(s, f, taille):
-    return s.session_uid, f, taille
+def _su(v, s, r, f):
+    """De quoi dépend l'image : tant que rien de cela ne change, elle reste juste"""
+    pas = apercu_cadre.PAS.get(v.res) or (2 if bpy.context.preferences.system.pixel_size > 1.5 else 1)
+    biais = None if v.vue == "CAMERA" else (v.vue, tuple(v.angle()), voir.cadre(v, s, r))
+    return s.session_uid, f, voir.taille(v, s, r, pas), biais, v.vide()
 
 
 def _un(k, r, ici):
@@ -29,7 +32,7 @@ def _un(k, r, ici):
         v.tex = None
         return False
     f = voir_image.image_de(s, ici)
-    su, t = _su(s, f, voir.taille(v, s, r, apercu_cadre.pas(s))), time.perf_counter()
+    su, t = _su(v, s, r, f), time.perf_counter()
     juste = v.tex is not None and v.fait == su and not v.vieux
     if juste and v.fin:
         return False
@@ -43,7 +46,7 @@ def _un(k, r, ici):
         return False
     apercu_image.reveille(lieu)
     v.vieux = False                                     # avant : ce qui change pendant qu'on dessine redemandera une image
-    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None])
+    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None], voir.regard(v, s, r), v.vide())
     if tex is None:
         v.vieux = True
         return True
@@ -55,12 +58,14 @@ def _un(k, r, ici):
     return not v.fin
 
 
-def _en_haut(w, a):
-    """La barre du viewer se range en haut, comme celle de la compo ; Blender la met en bas"""
-    h = next((q for q in a.regions if q.type == "HEADER"), None)
-    if h is not None and h.alignment != "TOP" and h.width > 1:
-        with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=h):
-            bpy.ops.screen.region_flip()
+def _barres(w, a):
+    """Le cadenas en haut, les réglages en bas, comme pour la compo ; Blender les range à l'envers"""
+    if not a.spaces.active.show_region_tool_header:     # un viewer d'avant la barre du bas
+        a.spaces.active.show_region_tool_header = True
+    for h in a.regions:
+        if h.width > 1 and h.alignment != {"HEADER": "TOP", "TOOL_HEADER": "BOTTOM"}.get(h.type, h.alignment):
+            with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=h):
+                bpy.ops.screen.region_flip()
 
 
 def _menage():
@@ -90,7 +95,7 @@ def _tour():
     _vie["occupe"] = True
     try:
         for k, w, a, r in list(voir.zones()):
-            _en_haut(w, a)
+            _barres(w, a)
             reste |= _un(k, r, ici)
     except ReferenceError:                              # une fenêtre ou une compo vient de disparaître
         reste = True
@@ -100,7 +105,7 @@ def _tour():
     finally:
         _vie["occupe"] = False
     d = time.perf_counter() - t
-    _vie["libre"] = t + d + (min(1.0, d / PART) if d > .01 else 0)
+    _vie["libre"] = t + d + (min(1.0, d / (PART if t - _vie["tire"] > .3 else .7)) if d > .01 else 0)      # qui tourne la vue de ce viewer la regarde : elle passe avant
     return .05 if reste else .12
 
 
@@ -142,11 +147,6 @@ def _saving(*_a):
 
 
 # ---------------------------------------------------------------- dessiner
-def _ton(c):
-    """La surcouche de cet éditeur est encore passée en gamma 2,2 par Blender : on l'enlève d'avance"""
-    return tuple(q ** 2.2 for q in rgb(c))
-
-
 def _peint():
     c = bpy.context
     k, r = voir.nom_de(c.area), c.region
@@ -154,19 +154,15 @@ def _peint():
         return
     try:
         g = gfx.Pen()
-        g.rect(-2, -2, r.width + 2, r.height + 2, _ton(BG))
+        g.rect(-2, -2, r.width + 2, r.height + 2, voir_barre.ton(rgb(BG)))
         g.flush()
         v, s = voir.viewer(k), voir.compo(k)
         if s is not None and v.tex is not None and v.fait[0] == s.session_uid:
-            x, y, w, h = voir.cadre(v, s, r)
-            if (v.tex.width, v.tex.height) == (w, h):
-                apercu_image.montre(v.tex, (x, y, w, h))
-            else:
-                apercu_peint._etire(v.tex, (x, y, x + w, y + h))
+            voir_barre.peint(v, s, r)
         else:
             t, u = "Ouvrir une compo" if s is None else "…", c.preferences.system.ui_scale
             blf.size(0, 12 * u)
-            blf.color(0, *_ton(DIM))
+            blf.color(0, *voir_barre.ton(rgb(DIM)))
             blf.position(0, (r.width - blf.dimensions(0, t)[0]) / 2, r.height / 2, 0)
             blf.draw(0, t)
     except Exception:
@@ -182,7 +178,7 @@ def _op(l, do, k, **q):
 
 
 def tete(self, context):
-    """La barre du haut : le cadenas, la compo, le zoom"""
+    """La barre du haut : le cadenas et la compo"""
     k, l = voir.nom_de(context.area), self.layout
     v, s = voir.viewer(k), voir.compo(k)
     r = l.row(align=True)
@@ -190,10 +186,6 @@ def tete(self, context):
     r.context_pointer_set("area", context.area)
     r.menu("AK_MT_voir_compos", text=s.name if s else "Aucune compo", translate=s is None)
     l.separator_spacer()
-    reg = next(q for q in context.area.regions if q.type == "WINDOW")
-    r = l.row()
-    r.ui_units_x = 3.6
-    r.menu("AK_MT_voir_zoom", text=f"{voir.echelle(v, s, reg) * 100:.0f} %" if s else "–", translate=False)
     r = l.row(align=True)
     if s is not None and s != voir.ouverte():
         _op(r, "OPEN", k, text="", icon="GREASEPENCIL")
@@ -216,16 +208,6 @@ class AK_MT_voir_compos(bpy.types.Menu):
             _op(l, "HOLD", k, text=s.name, translate=False, icon="LOCKED" if v.tient == s.session_uid else "BLANK1").valeur = s.name
 
 
-class AK_MT_voir_zoom(bpy.types.Menu):
-    bl_label = "Zoom du viewer"
-
-    def draw(self, context):
-        k = voir.nom_de(context.area)
-        _op(self.layout, "ZOOM", k, text="Adapter à la fenêtre").valeur = ""
-        for z in (25, 50, 100, 200, 400):
-            _op(self.layout, "ZOOM", k, text=f"{z} %", translate=False).valeur = str(z)
-
-
 # ---------------------------------------------------------------- commandes
 DIT = {"NEW": "Ouvrir un viewer de plus, verrouillé sur la compo ouverte : il la montre encore quand on en ouvre une autre",
        "LOCK": "Cadenas fermé : ce viewer reste sur sa compo. Cadenas ouvert : il suit la compo ouverte",
@@ -237,7 +219,7 @@ class AK_OT_voir(bpy.types.Operator):
     bl_idname = "nemo_kit.voir"
     bl_label = "Nouveau viewer"
     bl_options = {"INTERNAL"}
-    do: EnumProperty(items=[(k, k, "") for k in ("NEW", "CLOSE", "LOCK", "FOLLOW", "HOLD", "ZOOM", "OPEN")], options={"SKIP_SAVE"})
+    do: EnumProperty(items=[(k, k, "") for k in ("NEW", "CLOSE", "LOCK", "FOLLOW", "HOLD", "OPEN")], options={"SKIP_SAVE"})
     nom: StringProperty(options={"SKIP_SAVE"})
     valeur: StringProperty(options={"SKIP_SAVE"})
 
@@ -264,12 +246,6 @@ class AK_OT_voir(bpy.types.Operator):
             voir.tient(k, None if v.tient or self.do == "FOLLOW" else s)
         elif self.do == "HOLD":
             voir.tient(k, bpy.data.scenes.get(self.valeur))
-        elif self.do == "ZOOM":
-            r = next((r for n, _w, _a, r in voir.zones() if n == k), None)
-            if not self.valeur:
-                v.zoom, v.centre = None, (0.0, 0.0)
-            elif s and r:
-                voir.zoome(v, s, r, float(self.valeur) / 100)
         elif s is not None and s != voir.ouverte():
             with context.temp_override(window=context.window_manager.windows[0]):
                 comp_ui.go(bpy.context, s)
@@ -292,11 +268,11 @@ class AK_OT_voir(bpy.types.Operator):
 
 
 class AK_OT_voir_souris(bpy.types.Operator):
-    "Dans un viewer : tirer pour déplacer l'image, molette ou deux doigts pour zoomer, double-clic pour ouvrir la compo"
+    "Dans un viewer : tirer pour déplacer l'image, Alt+tirer pour tourner autour de la scène, molette ou deux doigts pour zoomer, double-clic pour ouvrir la compo"
     bl_idname = "nemo_kit.voir_souris"
     bl_label = "Naviguer dans un viewer"
     bl_options = {"INTERNAL"}
-    do: EnumProperty(items=[(k, k, "") for k in ("PAN", "SWIPE", "ZOOM", "PINCH", "NEAR", "FAR", "OPEN", "MENU")], options={"SKIP_SAVE"})
+    do: EnumProperty(items=[(k, k, "") for k in ("PAN", "TURN", "SWIPE", "ZOOM", "PINCH", "NEAR", "FAR", "OPEN", "MENU")], options={"SKIP_SAVE"})
 
     @classmethod
     def poll(cls, context):
@@ -308,7 +284,11 @@ class AK_OT_voir_souris(bpy.types.Operator):
         if s is None:
             return {"CANCELLED"}
         dx, dy = event.mouse_x - event.mouse_prev_x, event.mouse_y - event.mouse_prev_y
-        if self.do == "PAN":
+        if self.do in {"PAN", "TURN"}:
+            if self.do == "TURN" and not vues3d.libre(v.vue):
+                q = s.camera.matrix_world.to_quaternion() if v.vue == "CAMERA" and s.camera else v.angle()
+                v.vue = "LIBRE1"                        # une face ne se tourne pas : on part d'elle, dans la vue libre
+                v.tours[v.vue] = q
             self.v, self.s, self.r, self.x, self.y, self.bouton = v, s, r, event.mouse_x, event.mouse_y, event.type
             context.window_manager.modal_handler_add(self)
             return {"RUNNING_MODAL"}
@@ -331,16 +311,22 @@ class AK_OT_voir_souris(bpy.types.Operator):
         v.centre = v.centre[0] + dx, v.centre[1] + dy
 
     def suite(self, context):
-        _vie["bouge"] = time.perf_counter()
+        _vie["bouge"] = _vie["tire"] = time.perf_counter()
         context.area.tag_redraw()
 
     def modal(self, context, event):
         if event.type == "MOUSEMOVE":
             if self.x != event.mouse_x or self.y != event.mouse_y:
-                self.deplace(self.v, self.s, self.r, event.mouse_x - self.x, event.mouse_y - self.y)
+                dx, dy = event.mouse_x - self.x, event.mouse_y - self.y
+                if self.do == "TURN":
+                    self.v.tours[self.v.vue] = vues3d.tourne(self.v.angle(), dx, dy)
+                else:
+                    self.deplace(self.v, self.s, self.r, dx, dy)
                 self.x, self.y = event.mouse_x, event.mouse_y
                 self.suite(context)
         elif event.type == self.bouton and event.value == "RELEASE" or event.type == "ESC":
+            for q in context.area.regions if self.do == "TURN" else ():
+                q.tag_redraw()                          # le nom de la vue, dans la barre
             return {"FINISHED"}
         return {"RUNNING_MODAL"}
 
@@ -352,9 +338,9 @@ def redessine():
 
 FIND = [("Nouveau viewer", "second viewer, deuxième vue, plusieurs viewers, cadenas, verrouiller, new viewer, lock", "nemo_kit.voir", {"do": "NEW"}, 0)]
 HOOKS = (("depsgraph_update_post", _watch), ("frame_change_post", _frame), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded), ("save_pre", _saving))
-SOURIS = (("PAN", "LEFTMOUSE", "PRESS"), ("OPEN", "LEFTMOUSE", "DOUBLE_CLICK"), ("PAN", "MIDDLEMOUSE", "PRESS"), ("MENU", "RIGHTMOUSE", "PRESS"), ("NEAR", "WHEELUPMOUSE", "PRESS"), ("FAR", "WHEELDOWNMOUSE", "PRESS"),
+SOURIS = (("TURN", "LEFTMOUSE", "PRESS"), ("PAN", "LEFTMOUSE", "PRESS"), ("OPEN", "LEFTMOUSE", "DOUBLE_CLICK"), ("PAN", "MIDDLEMOUSE", "PRESS"), ("MENU", "RIGHTMOUSE", "PRESS"), ("NEAR", "WHEELUPMOUSE", "PRESS"), ("FAR", "WHEELDOWNMOUSE", "PRESS"),
           ("ZOOM", "TRACKPADPAN", "ANY"), ("PINCH", "TRACKPADZOOM", "ANY"), ("SWIPE", "TRACKPADPAN", "ANY"))
-classes = AK_MT_voir_compos, AK_MT_voir_zoom, AK_OT_voir, AK_OT_voir_souris
+classes = AK_MT_voir_compos, AK_OT_voir, AK_OT_voir_souris
 
 
 def register():
@@ -369,7 +355,7 @@ def register():
     maps = bpy.context.window_manager.keyconfigs.addon.keymaps
     for do, t, v in SOURIS:                             # l'outil de cet éditeur, une pipette, prendrait le clic avant « Image »
         km = maps.new(name="Image Editor Tool: Sample" if t == "LEFTMOUSE" else "Image", space_type="IMAGE_EDITOR")
-        i = km.keymap_items.new("nemo_kit.voir_souris", t, v, shift=do == "SWIPE")
+        i = km.keymap_items.new("nemo_kit.voir_souris", t, v, shift=do == "SWIPE", alt=do == "TURN")
         i.properties.do = do
         _keys.append((km, i))
     _vie["marche"] = True
