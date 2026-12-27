@@ -9,11 +9,13 @@ import os
 import re
 import sys
 import sysconfig
+import threading
 import zipfile
 from . import langue, rangement
 
 HERE = os.path.join(os.path.dirname(__file__), "js")
 _lib = None
+_verrou = threading.Lock()                              # un script a son propre fil : il ne doit pas voir le moteur à moitié chargé
 
 
 class Error(Exception):
@@ -203,13 +205,14 @@ def own(name, data):
 def lib():
     """(bibliothèque, sorte de moteur) ou False"""
     global _lib
-    if _lib is None:
-        _lib = False
-        kind = Mac if sys.platform == "darwin" and not os.environ.get("NEMO_KIT_JS") else Quick
-        try:
-            _lib = (kind.load(), kind)
-        except (OSError, AttributeError, ImportError, ValueError, StopIteration, zipfile.BadZipFile) as e:
-            print("Nemo Kit : moteur JavaScript absent :", type(e).__name__, e)      # la raison, pour un signalement
+    with _verrou:
+        if _lib is None:
+            kind = Mac if sys.platform == "darwin" and not os.environ.get("NEMO_KIT_JS") else Quick
+            try:
+                _lib = (kind.load(), kind)
+            except (OSError, AttributeError, ImportError, ValueError, StopIteration, zipfile.BadZipFile) as e:
+                _lib = False
+                print("Nemo Kit : moteur JavaScript absent :", type(e).__name__, e)      # la raison, pour un signalement
     return _lib
 
 

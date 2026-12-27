@@ -81,6 +81,7 @@ In a comp, open the **Help** menu:
 Python, with no package to install. The source code and its comments are in **French**; the English and Simplified Chinese interfaces are generated from dictionaries.
 
 - [Architecture: the main modules](docs/ARCHITECTURE.md), and [every file, one line each](docs/MODULES.md)
+- [Drive Nemo Kit from a terminal or with an AI (MCP)](docs/PILOTER.md)
 - [Build, test and contribute](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 
