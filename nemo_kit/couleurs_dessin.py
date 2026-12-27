@@ -10,8 +10,8 @@ USINE = (.2122, 1.0, .2122)                             # le vert de Blender : l
 
 
 def ici(context):
-    """Le calque du moment se dessine image par image"""
-    return bool(context.scene and context.scene.ak_2d and anim2d.drawn(context.object))
+    """Le calque du moment se dessine image par image. Sans zone active, dans une fenêtre détachée, le contexte n'a pas d'objet"""
+    return bool(context.scene and context.scene.ak_2d and anim2d.drawn(getattr(context, "object", None)))
 
 
 def pinceau(context, what):

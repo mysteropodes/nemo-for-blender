@@ -1,6 +1,6 @@
 # Every file
 
-The 637 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 650 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -40,6 +40,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `expr_sur.py` | Garde-fou des expressions calculées en Python : un pilote natif garde son expression dans le fichier .blend, et Nemo la relit pour donner la valeur à une autre image que celle affichée |
 | `expr_words.py` | Le menu des expressions : ce qu'on écrit le plus souvent, et ce que ça fait, en peu de mots |
 | `fichier_rendu.py` | Lire un gros fichier sans le charger en entier, et le rendre aussitôt lu |
+| `figma_lu.py` | Ce que dit un document Figma, sans rien de Blender : cadres, géométrie, dégradés, images posées dans leur boîte, contours |
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
@@ -49,6 +50,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `geste_champ.py` | Un nombre vient de changer dans un champ de Blender : l'a-t-on tiré à la souris, ou tapé ? Blender ne le dit pas, le système si |
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
+| `image_entre.py` | Fabriquer l'image qui manque entre deux images d'un film : chercher où va chaque détail, puis faire la moitié du chemin depuis chacune des deux |
 | `liens.py` | Dessins liés : un seul dessin, posé sur plusieurs images |
 | `lignes_texte.py` | Couper un texte en lignes |
 | `liste_collee.py` | Une liste collée depuis un tableur, un mail ou un fichier : ses lignes, ses colonnes, et ce que veut dire chaque case |
@@ -73,6 +75,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `rive_moteur.py` | Le moteur officiel de Rive, appelé depuis Python : ouvrir un .riv, savoir ce qu'il contient, le faire avancer, en tirer des images |
 | `roto_sam2.py` | Détoure un sujet avec SAM 2, lancé par le Python que l'utilisateur a choisi dans les préférences : Blender et le kit ne contiennent ni PyTorch, ni le modèle |
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
+| `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
 | `svg_lu.py` | Les mots d'un SVG : nombres, longueurs, matrices, couleurs, tracés, feuille de style |
 | `svg_trace.py` | Les tracés de l'export SVG, sans rien de Blender : écrire, couper à la longueur, retrouver des courbes de Bézier dans un contour en facettes, faire le tour d'un trait au pinceau, poser des étapes de dégradé |
@@ -180,6 +183,8 @@ The comp, its layers, the effects, the render.
 | `expr_valeurs.py` | Les valeurs que lisent et écrivent les expressions : clés, unités, courbes calculées |
 | `exprs.py` | Expressions d'After, en JavaScript, sur n'importe quelle propriété |
 | `fichiers.py` | Les petits fichiers de réglages du kit : lire, et garder |
+| `figma_texte.py` | Un texte de Figma → un vrai texte de Blender : cadre, interligne, alignements, un deuxième style et des couleurs dans la même phrase |
+| `figma_web.py` | Demander un fichier à Figma, avec la clé d'accès de la personne |
 | `film.py` | Lire les images d'une vidéo une par une, sans toucher à la compo |
 | `film_marques.py` | Les marques d'une compo posée « par sa caméra » (filmed.py), et ce qu'elles disent à ceux qui parcourent les calques |
 | `film_rendu.py` | Le rendu d'une compo montrée par sa caméra (filmed.py) : le compositeur calcule la scène qui la filme, puis pose son image à la place de la feuille |
@@ -257,6 +262,7 @@ The comp, its layers, the effects, the render.
 | `gfx.py` | Dessin 2D lissé (rectangles arrondis, traits, triangles) en un seul envoi à la carte graphique |
 | `groupes_3d.py` | Les groupes 3D : un dossier qui tourne et s'éloigne d'un bloc, avec tout ce qu'il contient, et qu'un masque découpe d'un bloc |
 | `import_ai.py` | Lire un fichier Illustrator (.ai enregistré avec son PDF) ou la première page d'un PDF : calques, groupes, tracés, dégradés, découpes, textes et images |
+| `import_figma.py` | Un cadre de Figma → un document de calques (shapes2d.py) |
 | `import_psd.py` | Lire un fichier Photoshop (.psd, .psb) : calques à leur place avec leurs pixels, groupes, masques, masques d'écrêtage, opacités et modes |
 | `import_svg.py` | Lire un SVG : groupes, tracés, formes, transformations, feuilles de style, dégradés, découpes, symboles, textes et images |
 | `inbetween.py` | Dessins intermédiaires : le moteur de Nemo, adapté à Blender |
@@ -334,6 +340,7 @@ The comp, its layers, the effects, the render.
 | `projet_range.py` | Ranger le projet : dossiers, étiquettes, et le rangement automatique |
 | `projet_vignettes.py` | Les vignettes du panneau Projet : l'image d'un fichier, d'une compo, la forme d'onde d'un son |
 | `puppet.py` | Marionnette : des coins posés sur un calque le déforment sans l'écraser, comme les coins de marionnette d'After |
+| `ralenti.py` | Ralentir une vidéo sans saccade : les images qui manquent sont fabriquées entre les vraies (image_entre.py) et rangées dans une suite, à côté du projet |
 | `rangement.py` | Le dossier où le kit range ses réglages, à part de tous les projets |
 | `remap.py` | Le temps des vidéos et des suites d'images, comme dans After : le métrage suit son calque quand on le déplace, garde sa vraie vitesse quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers |
 | `remarques_compo.py` | Les commentaires d'une compo, rangés dans le projet : les lire, les écrire, et ne pas les perdre quand on annule un geste |
@@ -351,6 +358,7 @@ The comp, its layers, the effects, the render.
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
+| `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
 | `sound.py` | Le son est un calque : une barre avec sa forme d'onde, un niveau en décibels qui s'anime, l'œil pour couper |
 | `sound_keys.py` | Convertir le son en clés, comme « Convertir l'audio en images clés » : un nul « Amplitude audio » dont les curseurs suivent le son |
 | `source_text.py` | « Texte source » d'After : le texte change dans le temps, par clés (toujours maintenues) ou par une expression |
@@ -464,9 +472,11 @@ Timeline, panels, menus, gestures, shortcuts.
 | `dock_onglets.py` | Ce qu'on peut prendre dans une zone pour la déplacer : les points du titre d'un volet, un onglet, le bas de la bande d'onglets pour tout le groupe, l'en-tête de la compo, de la timeline ou de Kease |
 | `docking.py` | La disposition en cours : ses volets sont inscrits à leur place, la fenêtre et les fenêtres détachées la suivent, et ce que l'utilisateur change à la souris y est noté |
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
+| `espace_cadre.py` | Le cadre du plan de dessin : la distance de ses bords au centre, qui ne saute jamais, et la grille gardée d'un dessin à l'autre |
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |
 | `espace_ui.py` | Dessiner dans l'espace, à l'écran : la commande qui crée le calque, les boutons de la barre flottante, la grille du plan et ses poignées |
+| `espace_vue.py` | La vue et le curseur du dessin dans l'espace : la vue se tourne d'elle-même vers un plan qu'elle voit par la tranche, et un cercle posé sur le plan montre où et comment le trait va tomber |
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |
@@ -482,10 +492,12 @@ Timeline, panels, menus, gestures, shortcuts.
 | `extras.py` | Petites commandes d'After : calque voisin, réglages de solide, caméra, image arrêtée |
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
+| `figma_ui.py` | « Importer de Figma » : coller un lien, choisir les cadres, et les retrouver en calques |
 | `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
 | `floating.py` | Les fenêtres détachées et ce qu'elles montrent |
 | `flybar.py` | La barre flottante du dessin, comme dans Nemo : posée sur la compo, elle change avec l'outil |
 | `flybar_bulle.py` | L'infobulle de la barre flottante : une phrase au-dessus de la barre |
+| `flybar_vise.py` | Barre flottante : la souris qui va vers le menu ouvert passe sur les boutons voisins sans le changer, même lentement |
 | `folders_ops.py` | Les dossiers de la timeline : commandes, menus, et le glisser des lignes |
 | `follow_ops.py` | Attacher un calque à un tracé : les commandes |
 | `footage_ops.py` | Importer et remplacer un métrage : les commandes, et le glisser-déposer |
@@ -587,6 +599,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `projet_menus.py` | Les menus du panneau Projet |
 | `projet_ops.py` | Les gestes du panneau Projet : dossiers, étiquettes, renommer, retirer, fichiers introuvables, rangement automatique |
 | `projet_souris.py` | La souris dans le panneau Projet : ce qu'elle survole, ce qu'un clic fait de chaque chose dessinée par projet_dessin.py |
+| `ralenti_ui.py` | « Ralenti fluide… » : la fenêtre où on le règle, la barre d'avancement pendant que les images se fabriquent, puis la pose dans la compo (ralenti.py) |
 | `remarques_ui.py` | Commenter une image : le panneau « Commentaires », poser une remarque sur l'image, y dessiner, répondre, cocher ce qui est fait |
 | `remarques_vue.py` | Les commentaires montrés sur l'image et dans la timeline : la pastille numérotée à sa place, la note dessinée, et une marque à l'image du commentaire |
 | `renders.py` | La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre |

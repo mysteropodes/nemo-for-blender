@@ -11,4 +11,4 @@ tags = ["Animation", "User Interface"]
 
 [permissions]
 files = "Import images, videos and sounds, export renders"
-network = "Look for updates, work live with the people you invite"
+network = "Updates, Figma links you paste, live work with people you invite"

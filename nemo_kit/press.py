@@ -131,7 +131,9 @@ class AK_OT_press(bpy.types.Operator):
                 t.erase(self, context)
             self.report({"INFO"}, f"{n} élément{'s' * (n > 1)} copié{'s' * (n > 1)}" if self.do != "CUT" else f"{n} élément{'s' * (n > 1)} coupé{'s' * (n > 1)}")
             return {"FINISHED"}
-        from . import svg2d
+        from . import figma_ui, svg2d
+        if figma_ui.pasted(context):                    # un lien de Figma : on demande où le poser
+            return {"FINISHED"}
         try:                                            # un SVG copié dans Figma ou une page web, depuis notre dernière copie
             said = svg2d.paste(context, context.window_manager.clipboard)
         except (ValueError, RuntimeError, OSError) as e:

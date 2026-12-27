@@ -3,7 +3,7 @@ import math
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
-from . import anim2d, brosses, bucket, espace
+from . import anim2d, brosses, bucket, espace, espace_vue
 from .reperes import in_comp
 from .strokes2d import Geste, before, live, open_frame, tool
 
@@ -27,7 +27,7 @@ class AK_OT_trait_espace(Geste, bpy.types.Operator):
 
     def invoke(self, context, event):
         if event.alt:
-            espace.walk(context, True)
+            espace.walk(context, True, False)
             return bpy.ops.view3d.move("INVOKE_DEFAULT") if event.shift else bpy.ops.nemo_kit.tour("INVOKE_DEFAULT")
         o, s = context.object, context.scene
         lay, e = o.data.layers.active, s.ak_espace
@@ -47,7 +47,8 @@ class AK_OT_trait_espace(Geste, bpy.types.Operator):
             first = hit[0]
             self.m = espace.plane(context, first)
         elif espace.edge_on(context, self.m):
-            self.report({"INFO"}, "Ce plan se voit par la tranche : tourner la vue ou changer de plan")
+            espace_vue.show(context)
+            self.report({"INFO"}, "Ce plan se voyait par la tranche : la vue se tourne vers lui")
             return {"CANCELLED"}
         self.kind, self.fr, self.shade = tool(context), s.frame_current, False
         first = first or espace.meet(self.m, a, d)

@@ -188,6 +188,7 @@ l t_web
 l t_svg
 l t_ai
 l t_psd
+l t_figma
 l t_formats
 l t_import
 l t_contour_effets
@@ -538,6 +539,7 @@ f brosses_atelier_ecran
 f brosses_textures_ecran
 l t_plume_masque
 f plume_ecran
+f figma_ecran
 f fx_vitrine_ecran
 f fx_cartes_ecran
 l t_prereglages
@@ -610,6 +612,7 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+f ralenti
 l t_remarques
 l t_partage
 l t_partage_droits

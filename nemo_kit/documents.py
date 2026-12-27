@@ -81,10 +81,17 @@ def mark(o, path, k, page):
 
 def comp(context, path, new=False, page=0):
     """Importé en « Composition » : un dossier par calque du document, dans la compo ouverte ou dans une nouvelle → (dossier, remarques)"""
-    from . import build2d
-    from .comp import setup
     st = store(path)
     d = read(path, st, page)
+    c = place(context, d, st, new)
+    c["ak_source"] = path
+    return c, d.notes
+
+
+def place(context, d, st, new=False):
+    """Un document déjà lu, dans la compo ouverte ou dans une nouvelle à sa taille → son dossier"""
+    from . import build2d
+    from .comp import setup
     if not context.scene.get("ak_compo"):
         new = True
     if not new:
@@ -101,8 +108,7 @@ def comp(context, path, new=False, page=0):
             context.window.scene = s
         with context.temp_override(scene=s, view_layer=s.view_layers[0], collection=s.collection):
             c = build2d.build(bpy.context, d, st)
-    c["ak_source"] = path
-    return c, d.notes
+    return c
 
 
 def rescale(o, k):

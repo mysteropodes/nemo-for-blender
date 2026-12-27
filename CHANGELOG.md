@@ -3,6 +3,10 @@
 ## [0.8.5] - in progress
 
 **New**
+- **Import from Figma, by link**: copy the link of a frame in Figma, paste it in the comp (or File › *Import from Figma*), and its shapes, texts, images, masks, shadows and folders arrive as layers you can animate. A link to a whole file lists its frames: tick the ones you want, each becomes a comp. Transparent colors look as they do in Figma. The first time, Nemo Kit asks for a Figma access key: it stays on your computer, never in a project. A `figma.json` you already downloaded works too, with no key and no Internet.
+  Several shadows on one layer become one. Left out, and said so: inner shadows, background blur, image adjustments, tables and connectors.
+- **Smooth slow motion**: right-click a video, Time, *Smooth Slow Motion…*. The missing frames are created between the real ones by following the movement, or blended. They are kept as a picture sequence next to the project, so it renders without Nemo Kit. With time remapping, the video follows its keyframes: slower, stopped or backwards.
+- **Sound that slows down with the picture**, keeping its pitch or getting deeper like a tape. It is stored in the project. Projects made before keep their sound silent at other speeds, as they were.
 - **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
 - **18 effects**, each with its animated thumbnail:
   - Color: *Channel Blender* (each channel mixed from all three) and *Color Cycle* (five colors that follow the light of the picture and turn).
@@ -41,6 +45,8 @@
 - Kept frames play back more smoothly on comps with effects: the view no longer computes the effects underneath.
 
 **Fixed**
+- A masked layer with a drop shadow could be drawn behind its own shadow.
+- Thin slivers of a shape under a mask could be missing in the render.
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
 - The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
@@ -53,6 +59,8 @@
 - The export report for Rive and SVG writes large sizes in MB, such as `1.1 MB`, no longer `1.12e+03 KB`.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
 - Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
+- Drawing in space: the plane is held like a sheet. Pull one of its four edges to tilt it, the corner arrow to push it. When the plane you pick is seen edge-on, the view turns toward it, so a stroke is never refused. The cursor lies flat on the plane, and `Alt` + drag orbits from the camera view too.
+- Floating bar: its menu stays open while the mouse heads to it, even across the next button.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
