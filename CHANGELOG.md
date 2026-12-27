@@ -4,7 +4,8 @@
 
 **New**
 - **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
-  Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it. Only give an invitation *to edit* to someone you trust. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel.
+- **Off when you install it, with its risks told first**: turn it on in the *Together* panel or in the add-on's preferences. Until then nothing of it is loaded and nothing listens. An invitation is not enough to come in: you see the person's name and a four-digit number, which must match the one on their screen, then you let them in or refuse. Refusing or sending someone away makes the old invitation useless.
+  Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it; it has been tried on Mac, Windows and Linux, but not yet between two homes over the Internet. Scripts, code and paths to other files are removed from what arrives, but no program can promise that a trapped file will never use a flaw in Blender itself. Only invite, and only join, people you trust: everyone you let in receives a copy of the whole project. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel.
 
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 

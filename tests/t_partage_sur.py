@@ -34,6 +34,15 @@ ok("un pilote qui cache du code est remplacé par zéro, un simple calcul reste"
 ok("aucun texte ne se lance à l'ouverture", not any(x.use_module for x in bpy.data.texts), [x.name for x in bpy.data.texts])
 ok("aucun nœud de script", not any(z.script or z.filepath for m in bpy.data.materials if m.node_tree for z in m.node_tree.nodes if z.bl_idname == "ShaderNodeScript"))
 ch = [i.filepath for i in bpy.data.images if i.filepath]; ok("aucune image ne lit hors du dossier du partage", all(med.permis(c) for c in ch), ch)
+# deux caméras pareilles, celle de chacun : elles ne se confondent pas en arrivant l'une après l'autre
+from bl_ext.user_default.nemo_kit import partage_empreinte as E2
+K_ = [bpy.data.objects.new(f"Vue {i}", bpy.data.cameras.new("Vue")) for i in (1, 2)]
+for i, z in enumerate(K_): s.collection.objects.link(z); z[E2.PART] = str(i) * 12
+E2.numerote_blocs({}); P_ = [os.path.join(OUT, f"vue{i}.blend") for i in (1, 2)]
+for z, p in zip(K_, P_): C.desserre(C.emballe([z], p, G), p, G)
+for z in K_: d = z.data; bpy.data.objects.remove(z); bpy.data.cameras.remove(d)
+for i, p in enumerate(P_): C.pose(s, p, med, {str(i) * 12: f"Vue {i + 1}"})
+ok("deux caméras pareilles restent deux", s.objects["Vue 1"].data != s.objects["Vue 2"].data); [bpy.data.objects.remove(s.objects[f"Vue {i}"]) for i in (1, 2)]
 ok("la matière est bien venue, avec ses trois pièges", [z.bl_idname for m in q.data.materials for z in m.node_tree.nodes if z.bl_idname in {"ShaderNodeScript", "ShaderNodeTexImage"}].__len__() == 3)
 ok("la fiche d'un calque Rive ne nomme pas un autre dossier", RC not in q, q.get(RC))
 try: rive_calque.dossier("../../ailleurs"); r = False

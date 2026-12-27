@@ -12,7 +12,7 @@ from .reperes import backstage, in_comp
 PART = "ak_part"                                        # numéro d'un calque, d'un dossier ou d'une compo, le même sur toutes les machines
 PART_3D = "ak_part_3d"                               # numéro d'une scène 3D
 PART_BLOC = "ak_part_bloc"                          # numéro d'un dessin, d'une matière, de clés : deux calques qui se ressemblent n'ont pas pour autant le même
-BLOCS = ("materials", "actions", "meshes", "curves", "grease_pencils")
+BLOCS = ("materials", "actions", "meshes", "curves", "grease_pencils", "cameras", "lights")
 FIN = re.compile(r"\.\d{3,}$")
 SAUTE = {"rna_type", "name", "name_full", "users", "tag", "use_fake_user", "is_updated", "is_updated_data", "session_uid", "select", "is_selected", "active", "preview", "asset_data", "original", "library", "library_weak_reference",
          "is_evaluated", "is_library_indirect", "is_missing", "is_runtime_data", "is_editable", "id_type", "hide", "show_expanded", "select_left_handle", "select_right_handle", "select_control_point", "location_absolute", "width_hidden", "dimensions",

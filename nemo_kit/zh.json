@@ -4773,7 +4773,7 @@
 "Pen tool, masque, tracé, forme libre": "钢笔工具、蒙版、路径、自由形状",
 "Penchée": "倾斜",
 "Pend déjà": "已经垂下",
-"Pendant un partage, votre ordinateur accepte des connexions, et votre box peut ouvrir un passage. Tout se referme à la fin.": "共享期间，您的电脑会接受连接，路由器可能会打开一个端口。结束后全部关闭。",
+"Pendant un partage, votre ordinateur accepte des connexions, et votre box peut ouvrir un passage. Tout se referme à la fin, ou au partage suivant si Blender s'est fermé brutalement.": "共享期间，您的电脑会接受连接，路由器可能会打开一个端口。结束后全部关闭；如果 Blender 意外退出，则在下次共享时关闭。",
 "Perles": "珠状",
 "Perpendiculaire": "垂直",
 "Perpendiculaire au tracé": "垂直于路径",

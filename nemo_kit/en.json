@@ -4741,7 +4741,7 @@
 "Pen tool, masque, tracé, forme libre": "Pen tool, mask, path, free shape",
 "Penchée": "Slanted",
 "Pend déjà": "Already hanging",
-"Pendant un partage, votre ordinateur accepte des connexions, et votre box peut ouvrir un passage. Tout se referme à la fin.": "While you share, your computer accepts connections, and your router may open a port. Everything closes at the end.",
+"Pendant un partage, votre ordinateur accepte des connexions, et votre box peut ouvrir un passage. Tout se referme à la fin, ou au partage suivant si Blender s'est fermé brutalement.": "While you share, your computer accepts connections, and your router may open a port. Everything closes at the end, or the next time you share if Blender closed unexpectedly.",
 "Perles": "Beads",
 "Perpendiculaire": "Perpendicular",
 "Perpendiculaire au tracé": "Perpendicular To Path",

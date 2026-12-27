@@ -7,7 +7,7 @@ from . import docking, preferences, remarques_ui
 RISQUES = ("Invitez seulement des personnes de confiance : elles reçoivent une copie de tout le projet, et la gardent.",
            "Rejoignez seulement des personnes de confiance : leur projet s'ouvre dans votre Blender.",
            "Nemo Kit retire les scripts et les liens dangereux de ce qui arrive. Mais un fichier piégé pourrait profiter d'un défaut de Blender lui-même.",
-           "Pendant un partage, votre ordinateur accepte des connexions, et votre box peut ouvrir un passage. Tout se referme à la fin.",
+           "Pendant un partage, votre ordinateur accepte des connexions, et votre box peut ouvrir un passage. Tout se referme à la fin, ou au partage suivant si Blender s'est fermé brutalement.",
            "Une invitation contient l'adresse de votre réseau : envoyez-la par un message privé.")
 _charges = []                                           # les fichiers du partage, une fois l'option allumée
 
