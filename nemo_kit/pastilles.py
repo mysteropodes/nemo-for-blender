@@ -33,7 +33,6 @@ def block(lay, context):
         for w, do in zip((a, b, a), parts):
             k = r.row(align=True)
             k.ui_units_x = w / 20
-            k.active = k.enabled = do != "NONE" or not couleurs_dessin.ici(context)
             _button(k, do)
     lay.separator(factor=.6)
     r = lay.column()
@@ -70,8 +69,7 @@ def strip(l, context):
         _button(k, do)
     r = l.row(align=True)
     r.operator("nemo_kit.color", text="", icon="ARROW_LEFTRIGHT").do = "SWAP"
-    if not couleurs_dessin.ici(context):                # un trait a toujours une couleur
-        r.operator("nemo_kit.color", text="", icon="PANEL_CLOSE").do = "NONE"
+    r.operator("nemo_kit.color", text="", icon="PANEL_CLOSE").do = "NONE"
     r.operator("nemo_kit.pipette", text="", icon="EYEDROPPER")
 
 
@@ -114,8 +112,8 @@ def _pair(x, y, n, off, u, context):
             gfx.text(gx, gy - 4 * u, "?", 11 * u, c, center=True)
 
 
-def _corners(x, y, u, none=True):
-    """La double flèche et la pastille barrée, dans les deux coins libres. none : le dessin n'a pas de pastille barrée"""
+def _corners(x, y, u):
+    """La double flèche et la pastille barrée, dans les deux coins libres"""
     p, a, c, w = gfx.Pen(), (SIDE - BIG) * u, rgb(DIM), 1.3 * u
     cx, cy = x + SIDE * u - a / 2 + 1 * u, y - a / 2 + 1 * u
     p.line(gfx.arc(cx - 3 * u, cy - 3 * u, 5.5 * u, 90, 0, 6), c, w)
@@ -123,8 +121,7 @@ def _corners(x, y, u, none=True):
     p.tri((cx + 2.5 * u, cy - 6 * u), (cx, cy - 3 * u), (cx + 5 * u, cy - 3 * u), c)
     k = 5 * u
     cx, cy = x + a / 2 - 1 * u, y - SIDE * u + a / 2 - 1 * u
-    if none:
-        _none(p, cx - k, cy - k, cx + k, cy + k, u)
+    _none(p, cx - k, cy - k, cx + k, cy + k, u)
     p.flush()
 
 
@@ -140,7 +137,7 @@ def _side():
     x, k = int((r.width - SIDE * w / 20) / 2), w / 20
     y = round(r.view2d.view_to_region(0, 0, clip=False)[1]) - y
     _pair(x, y, BIG * k, ((SIDE - BIG) * k,) * 2, k, c)
-    _corners(x, y, k, not couleurs_dessin.ici(c))
+    _corners(x, y, k)
 
 
 def _top():

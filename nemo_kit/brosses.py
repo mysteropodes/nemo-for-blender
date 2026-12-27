@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
 from . import brosse_trait as bt
-from . import brosse_texture, bucket, couleurs_dessin, fichiers, langue, paint, traits_pose
+from . import brosse_texture, bucket, couleurs_dessin, fichiers, langue, paint, trait_rempli, traits_pose
 
 FILE = "brosses.json"
 PLAIN = "Pinceau simple"                                # aucune brosse du kit : le trait de Blender tel quel
@@ -231,7 +231,7 @@ def start(brush, space=False):
 def dress(dr, rows, go, home, scale):
     """Donne la brosse tenue à des traits déjà posés → combien. Chacun garde sa place, sa couleur et sa force"""
     b, done, order = values(), 0, []
-    S, n = [], len(dr.strokes)
+    S, n, liens = [], len(dr.strokes), trait_rempli.numeros(dr, rows)
     for i in rows:
         st = dr.strokes[i]
         if st.material_index == paint.FILL or not len(st.points):
@@ -252,12 +252,15 @@ def dress(dr, rows, go, home, scale):
             traits_pose.write(dr, k, L, home, [c] * len(L), paint.LINE)
             brosse_texture.pose(dr, k, [(q / scale, w) for q, w, _o in L], b, seed, scale, bt.grosseur(b, r / scale))
         new[i] = range(k, len(dr.strokes))
+        for q in new[i] if i in liens and b["sorte"] != "FILL" else ():
+            trait_rempli.rend(dr, q, liens[i])
         done += 1
     for i in range(n):
         order += new.get(i, (i,))
     if done:
         dr.reorder_strokes(new_indices=[*order, *new])
         dr.remove_strokes(indices=list(range(len(order), len(dr.strokes))))
+        trait_rempli.recale(dr)
         dr.tag_positions_changed()
     return done
 
