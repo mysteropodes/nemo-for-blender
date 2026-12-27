@@ -1,6 +1,6 @@
 # Every file
 
-The 668 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 670 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -101,6 +101,7 @@ The comp, its layers, the effects, the render.
 
 | File | What it does, in its own words |
 |---|---|
+| `agent_connexion.py` | Se relier à une IA par le navigateur, sans clé à copier : on accepte sur la page du service, qui revient ici |
 | `agent_medias.py` | Ce qu'on montre à l'IA : une image réduite, une vidéo en quelques images |
 | `agent_web.py` | Parler à une IA par internet, ou à celle qui tourne sur cette machine |
 | `ai_images.py` | Les images, les dégradés et les motifs d'un .ai ou d'un PDF |
@@ -428,6 +429,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | File | What it does, in its own words |
 |---|---|
 | `actions.py` | Enregistrer ce qu'on fait, pour raconter un problème : commandes, outils, images, réglages déplacés, annulations et erreurs du kit |
+| `agent_choix.py` | Relier l'agent à une IA : le moins de gestes possible |
 | `agent_fil.py` | La conversation avec l'IA : ce qu'on lui écrit part à côté, ce qu'elle demande de faire se fait dans le fil principal, une action à la fois, chacune avec son étape d'annulation |
 | `agent_outils.py` | Ce que l'IA a le droit de faire, et rien d'autre : lire le projet, lancer un script enfermé, poser un effet, animer un texte, poser un média joint, voir une image |
 | `agent_ui.py` | Le panneau « Agent » : écrire à l'IA de son choix, lui joindre des images et des vidéos, la regarder travailler dans le projet |

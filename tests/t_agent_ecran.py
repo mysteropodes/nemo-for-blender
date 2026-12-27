@@ -4,10 +4,10 @@ from ecran import *
 import json, subprocess, shutil
 import numpy as np
 import faux_ia as X
-from bl_ext.user_default.nemo_kit import agent_fil as fil, agent_services as A, agent_ui as U, agent_web as W0, docking, pixels
+from bl_ext.user_default.nemo_kit import agent_choix as H, agent_connexion as C, agent_fil as fil, agent_services as A, agent_web as W0, docking, pixels
 GARDE = "Titre"
 F, D = fil.F, os.path.join(OUT, "agent"); os.makedirs(D, exist_ok=True)
-CLE = "sk-essai-0123456789abcdef"
+COPIE = "  sk-ant-essai-0123456789abcdef\n"
 def op(f):
     def g():
         with bpy.context.temp_override(window=W()): f()
@@ -19,9 +19,13 @@ def medias():
     subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=red:s=480x270:r=25:d=1", "-f", "lavfi", "-i", "color=blue:s=480x270:r=25:d=1", "-filter_complex", "[0][1]concat", "-pix_fmt", "yuv420p", D + "/film.mp4"], check=True)
 def debut():
     W0.REGLAGES.put("service", ""); W0.REGLAGES.put("modeles", {}); [W0.garde(s, "") for s in A.SERVICES]; fil.neuf(); bpy.ops.nemo_kit.agent(do="OUVRE")
-def ligne_ia(): W0.REGLAGES.put("service", "openai")
+def page():
+    """Le bouton de ChatGPT, sans ouvrir de navigateur"""
+    p = C.Porte("chatgpt"); H.lance("chatgpt", C.relie(p)); H.E.update(etape="page", qui="chatgpt", url=p.url)
+def etape(**k): bpy.ops.nemo_kit.agent_relie(do="STOP"); H.E.update(k); fil.redessine()
+def ligne_ia(): etape(etape="liste"); W0.REGLAGES.put("service", "openai")
 def branche():
-    A.SERVICES["claude"] = (*A.SERVICES["claude"][:1], X.ICI, *A.SERVICES["claude"][2:]); W0.garde("claude", CLE); bpy.context.window_manager.ak_agent_service = "claude"
+    A.SERVICES["claude"] = (*A.SERVICES["claude"][:1], X.ICI, *A.SERVICES["claude"][2:]); etape(etape="cle", qui="claude"); W().id_data.clipboard = COPIE; bpy.ops.nemo_kit.agent_relie(do="PRISE")
 CODE = '''var c = app.project.items.addComp("Annonce", 960, 540, 1, 3, 25); c.openInViewer();
 c.layers.addSolid(couleur("#101A3C"), "Fond", 960, 540, 1);
 var t = c.layers.addText("Portes ouvertes"); t.name = "Titre"; var d = t.property("Source Text").value; d.fontSize = 90; d.fillColor = couleur("#FFFFFF"); d.justification = ParagraphJustification.CENTER_JUSTIFY; t.property("Source Text").setValue(d); t.property("Position").setValue([480, 330]);'''
@@ -43,8 +47,8 @@ def film():
         q = D + "/vue.jpg"; open(q, "wb").write(base64.b64decode(j["vues"][k][1][1])); i = bpy.data.images.load(q, check_existing=False); COULEUR.append([round(v) for v in i.pixels[:3]]); bpy.data.images.remove(i)
     return j
 AV = []
-Q = [esc, rien, medias, op(debut), rien, rien, rien, lambda: ok("le panneau s'ouvre", docking.en_vue("AK_PT_agent")), shot("agent_1_choisir"), op(ligne_ia), rien, rien, shot("agent_2_cle"), op(branche), quand(lambda: W0.modele("claude") and not U.E["travail"]),
-     lambda: ok("la clé entrée, le modèle se choisit tout seul", W0.modele("claude") == "claude-opus-5-6" and W0.pret(), (W0.modele("claude"), U.E)), rien, rien, shot("agent_3_pret"),
+Q = [esc, rien, medias, op(debut), rien, rien, rien, lambda: ok("le panneau s'ouvre", docking.en_vue("AK_PT_agent")), shot("agent_1_choisir"), op(page), rien, rien, shot("agent_2_page"), op(lambda: [etape(), W0.garde("chatgpt", "essai-essai"), W0.REGLAGES.put("service", "chatgpt"), W0.prend("chatgpt", "gpt-6.2-sol"), A.SERVICES.update(chatgpt=(A.SERVICES["chatgpt"][0], X.ICI, *A.SERVICES["chatgpt"][2:])), setattr(bpy.context.window_manager, "ak_agent_regle", False)]), rien, rien, shot("agent_2_abonnement"), op(lambda: [W0.garde("chatgpt", ""), W0.REGLAGES.put("service", "")]), op(lambda: etape(etape="cle", qui="claude")), rien, rien, shot("agent_2_coller"), op(ligne_ia), rien, rien, shot("agent_2_liste"), op(branche), quand(lambda: W0.modele("claude") and not H.E["travail"]),
+     lambda: ok("la clé copiée se colle d'un clic, et le modèle se choisit tout seul", W0.modele("claude") == "claude-opus-5-6" and W0.pret(), (W0.modele("claude"), H.E)), rien, rien, shot("agent_3_pret"), op(lambda: bpy.ops.nemo_kit.agent(do="REGLE")), rien, rien, shot("agent_3_reglages"), op(lambda: bpy.ops.nemo_kit.agent(do="REGLE")),
      op(lambda: bpy.ops.nemo_kit.agent_joint("EXEC_DEFAULT", directory=D + "/", files=[{"name": "logo.png"}, {"name": "film.mp4"}])),
      lambda: ok("une image et une vidéo se joignent", [(j["nom"], len(j["vues"])) for j in F["joints"]] == [("logo.png", 1), ("film.mp4", 8)], [(j["nom"], len(j["vues"])) for j in F["joints"]]), lambda: film(), lambda: ok("la vidéo est vue du début à la fin", COULEUR == [[1, 0, 0], [0, 0, 1]], COULEUR),
      champ, rien, lambda: clic(*PT), rien, rien, ecrit("une annonce avec ce logo"), rien, rien, shot("agent_4_ecrit"), lambda: clic(900, 600), rien, rien, lambda: ok("on écrit au clavier dans le panneau", bpy.context.window_manager.ak_agent_texte == "une annonce avec ce logo", repr(bpy.context.window_manager.ak_agent_texte)),

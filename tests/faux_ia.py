@@ -1,5 +1,5 @@
 """Un faux service d'IA sur cette machine, qui parle comme Claude, OpenAI ou les autres, et note tout ce qu'il reçoit. SUITE : ses réponses, dans l'ordre ; une réponse peut être une fonction du corps reçu, ou (code, corps)"""
-import http.server, json, threading
+import base64, http.server, json, threading, urllib.error, urllib.parse, urllib.request
 RECU, SUITE = [], []
 
 
@@ -14,6 +14,19 @@ def reponses(texte="", *appels):
                                              *({"type": "function_call", "id": f"fc_{k}", "call_id": f"call_{len(RECU)}_{k}", "name": n, "arguments": json.dumps(a)} for k, (n, a) in enumerate(appels))]}
 
 
+def flux(d, vide=False):
+    """La même réponse, par morceaux. vide : la dernière ligne ne redit pas ce qui précède"""
+    L = [{"type": "response.created", "response": {}}, *({"type": "response.output_item.done", "item": x} for x in d.get("output", ())), {"type": "response.completed", "response": {**d, **({"output": []} if vide else {})}}]
+    return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in L).encode()
+def carte(**d):
+    """La carte d'identité que rend ChatGPT"""
+    return ".".join(base64.urlsafe_b64encode(b).rstrip(b"=").decode() for b in (b"{}", json.dumps(d).encode(), b"sceau"))
+def va(url):
+    """Le navigateur"""
+    try: return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=5).status
+    except urllib.error.HTTPError as e: return e.code
+
+
 class _S(http.server.BaseHTTPRequestHandler):
     def _rend(self, code, d, **h):
         b = d if isinstance(d, bytes) else json.dumps(d).encode()
@@ -23,10 +36,11 @@ class _S(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         RECU.append((self.path, {k.lower(): v for k, v in self.headers.items()}, None))
         if self.path.startswith("/renvoi"): return self._rend(302, {}, Location="http://127.0.0.1:%d/vole" % self.server.server_port)
+        if self.path == "/abo/models": return self._rend(200, {"models": [{"slug": "gpt-6.3-astra", "visibility": "list"}, {"slug": "gpt-6.2-sol", "visibility": "list"}, {"slug": "gpt-interne-sol", "visibility": "hide"}]})
         if "models" in self.path: return self._rend(200, {"data": [{"id": n} for n in MODELES]})
         self._rend(200, {})
     def do_POST(self):
-        d = json.loads(self.rfile.read(int(self.headers["Content-Length"]))); RECU.append((self.path, {k.lower(): v for k, v in self.headers.items()}, d))
+        b = self.rfile.read(int(self.headers["Content-Length"])); d = json.loads(b) if b[:1] == b"{" else {k: v[0] for k, v in urllib.parse.parse_qs(b.decode()).items()}; RECU.append((self.path, {k.lower(): v for k, v in self.headers.items()}, d))
         r = SUITE.pop(0) if SUITE else (500, {"error": {"message": "rien à dire"}})
         r = r(d) if callable(r) else r
         self._rend(*(r if isinstance(r, tuple) else (200, r)))

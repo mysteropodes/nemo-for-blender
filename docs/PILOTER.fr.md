@@ -16,15 +16,19 @@ Il n'y a pas de serveur MCP propre à Nemo Kit. Ceux qui existent pour Blender s
 
 Depuis la 0.8.6, une IA peut travailler dans ton projet sans rien installer d'autre. Menu **Fenêtre › Agent**, dans l'espace Motion :
 
-1. Choisis l'IA : Claude, OpenAI, Gemini, Mistral, OpenRouter, Ollama, LM Studio, ou un autre service qui parle comme OpenAI.
-2. Pour un service en ligne, colle ta clé. Elle se crée sur le site du service, qui fait payer ce que l'agent utilise. Ollama et LM Studio tournent sur ta machine, sans clé. Un abonnement Claude Max, Ultra ou Team comprend [un crédit mensuel](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) qui sert à ces clés. Pour te servir d'un abonnement Pro, passe par [le MCP](#2-le-mcp).
-3. Écris ce que tu veux. Tu peux joindre des images et des vidéos, coller une image copiée, ou montrer l'image de la compo.
+1. Relie une IA :
+   - **Continuer avec ChatGPT** : la page de ChatGPT s'ouvre dans le navigateur, tu acceptes, et c'est relié. L'agent se sert de ton abonnement Plus ou Pro, sans clé.
+   - **Continuer avec OpenRouter** : pareil, avec un compte à recharger qui donne accès aux IA de tous les services, Claude compris.
+   - **Claude** ou **Gemini** : la page des clés s'ouvre, tu en crées une, tu la copies, puis **Coller la clé**. Un abonnement Claude Max, Ultra ou Team comprend [un crédit mensuel](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) qui sert avec ces clés. Pour te servir d'un abonnement Pro, passe par [le MCP](#2-le-mcp).
+   - **Une IA sur cette machine** : trouve Ollama ou LM Studio s'ils sont ouverts. Gratuit, et rien ne quitte ta machine.
+   - **Autre service…** : OpenAI et Mistral avec une clé, ou l'adresse de ton propre serveur.
+2. Écris ce que tu veux. Tu peux joindre des images et des vidéos, coller une image copiée, ou montrer l'image de la compo.
 
 L'agent lit le projet, pose et anime des calques, règle des effets et regarde le résultat. Chaque action s'annule avec **Édition › Annuler**, et **Arrêter** le coupe tout de suite.
 
 - **Ce qui part chez le service** : tes messages, ce que tu joins, les noms et les textes des calques, et les images de la compo que l'agent regarde.
 - **Ce que l'agent ne peut pas faire** : lire ou écrire un fichier, aller sur le réseau, ouvrir une fenêtre, exporter, enregistrer, supprimer une compo qu'il n'a pas faite.
-- **La clé** reste sur ta machine, dans un fichier à part, jamais dans un projet.
+- **La clé, ou la connexion à ChatGPT,** reste sur ta machine, dans un fichier à part, jamais dans un projet. **Se déconnecter** l'efface.
 - **Une vidéo** lui arrive en huit images, sans le son.
 - **Avec Ollama ou LM Studio**, il faut un modèle qui sait se servir d'outils et lire les images. Donne-lui un grand contexte, 32 000 jetons ou plus : c'est un réglage d'Ollama ou de LM Studio, pas de Nemo Kit.
 
@@ -250,6 +254,6 @@ Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0
 - le serveur du Blender Lab 1.0.3, sans fenêtre, et MCP for Blender 2.7.0, avec fenêtre : faire une compo, des calques, des clés, un effet, un texte animé, lancer un `.jsx`, lire l'état, rendre une image. Un petit programme tenait la place de l'IA ;
 - une vraie conversation avec Claude Code sur le Mac, par le serveur du Blender Lab : à partir de ce guide, il a fait seul une compo avec un titre qui arrive lettre par lettre, puis a vérifié ses images. Devant un script qui demandait une autorisation, il s'est arrêté et l'a dit.
 
-Le panneau Agent de la 0.8.6 a été essayé avec des réponses simulées, dans les trois façons de parler des services. Pas encore avec une vraie IA.
+Le panneau Agent de la 0.8.6 a été essayé avec des réponses simulées, dans les trois façons de parler des services, et avec une fausse page de connexion pour ChatGPT et OpenRouter. Pas encore avec une vraie IA.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop, les exports H.265, WebM et son seul.

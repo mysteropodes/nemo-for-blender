@@ -3,7 +3,7 @@
 ## [0.8.6] - not released yet, for Mac, Windows and Linux
 
 **New**
-- **An AI that works in your project**: the *Agent* panel, in the Window menu of the Motion workspace. Choose the AI you want (Claude, OpenAI, Gemini, Mistral, OpenRouter, or Ollama and LM Studio on your own machine), write what you need, attach images or videos. It adds layers, animates them, looks at the result, and each action can be undone. Online services need your own key, which stays on your computer. The agent has no access to your files, to the network or to exports. A video is shown to it as eight pictures, without its sound.
+- **An AI that works in your project**: the *Agent* panel, in the Window menu of the Motion workspace. Choose the AI you want (Claude, OpenAI, Gemini, Mistral, OpenRouter, or Ollama and LM Studio on your own machine), write what you need, attach images or videos. It adds layers, animates them, looks at the result, and each action can be undone. ChatGPT (Plus or Pro plan) and OpenRouter connect in one click through the browser; the other online services need your own key. Both stay on your computer. The agent has no access to your files, to the network or to exports. A video is shown to it as eight pictures, without its sound.
 - **Drive Nemo Kit from a terminal, or with an AI**: a [guide](docs/PILOTER.md) and a small tool, `outils/nemo.py`, to read a project, run a script and render without opening a window, or to let an AI work in your open Blender through an MCP server made for Blender.
 
 **Changed**

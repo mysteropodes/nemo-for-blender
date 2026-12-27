@@ -16,15 +16,19 @@ Nemo Kit has no MCP server of its own. The ones that exist for Blender are enoug
 
 Since 0.8.6, an AI can work in your project with nothing else to install. **Window › Agent** menu, in the Motion workspace:
 
-1. Choose the AI: Claude, OpenAI, Gemini, Mistral, OpenRouter, Ollama, LM Studio, or another service that speaks like OpenAI.
-2. For an online service, paste your key. You create it on the service's website, which charges for what the agent uses. Ollama and LM Studio run on your machine, with no key. A Claude Max, Ultra or Team plan includes [a monthly credit](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) that works with these keys. To use a Pro plan, go through [MCP](#2-mcp).
-3. Write what you want. You can attach images and videos, paste a copied image, or show the current frame of the comp.
+1. Connect an AI:
+   - **Continue with ChatGPT**: the ChatGPT page opens in the browser, you accept, and it is connected. The agent uses your Plus or Pro plan, with no key.
+   - **Continue with OpenRouter**: the same, with one prepaid account that gives access to the AIs of every service, Claude included.
+   - **Claude** or **Gemini**: the keys page opens, you create one, copy it, then **Paste the Key**. A Claude Max, Ultra or Team plan includes [a monthly credit](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) that works with these keys. To use a Pro plan, go through [MCP](#2-mcp).
+   - **An AI on This Machine**: finds Ollama or LM Studio if they are running. Free, and nothing leaves your machine.
+   - **Other Service…**: OpenAI and Mistral with a key, or the address of your own server.
+2. Write what you want. You can attach images and videos, paste a copied image, or show the current frame of the comp.
 
 The agent reads the project, adds and animates layers, adjusts effects and looks at the result. Each action is undone with **Edit › Undo**, and **Stop** cuts it off right away.
 
 - **What is sent to the service**: your messages, what you attach, the names and texts of the layers, and the frames of the comp the agent looks at.
 - **What the agent cannot do**: read or write a file, use the network, open a window, export, save, delete a comp it did not make.
-- **The key** stays on your machine, in a separate file, never in a project.
+- **The key, or the ChatGPT connection,** stays on your machine, in a separate file, never in a project. **Sign Out** erases it.
 - **A video** reaches it as eight pictures, without its sound.
 - **With Ollama or LM Studio**, you need a model that can use tools and read images. Give it a large context, 32,000 tokens or more: this is a setting of Ollama or LM Studio, not of Nemo Kit.
 
@@ -250,6 +254,6 @@ On 27 December 2026, on Linux and on a Mac, with Blender 5.3.1 and Nemo Kit 0.8.
 - the Blender Lab server 1.0.3, without a window, and MCP for Blender 2.7.0, with a window: make a comp, layers, keyframes, an effect, an animated text, run a `.jsx`, read the state, render an image. A small program stood in for the AI;
 - a real conversation with Claude Code on the Mac, through the Blender Lab server: from this guide, it made a comp with a title that arrives letter by letter on its own, then checked its images. When a script asked for a permission, it stopped and said so.
 
-The Agent panel of 0.8.6 was tried with simulated answers, in the three ways services speak. Not yet with a real AI.
+The Agent panel of 0.8.6 was tried with simulated answers, in the three ways services speak, and with a fake sign-in page for ChatGPT and OpenRouter. Not yet with a real AI.
 
 Not yet: Windows, a real conversation with Claude Desktop, export to H.265, WebM and sound only.

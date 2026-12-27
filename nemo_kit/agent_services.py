@@ -11,9 +11,11 @@ A_REPLI = ("claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet
 LONG = 16000                                            # jetons : la plus longue réponse demandée à Claude
 
 # clé : (nom, adresse, façon de parler, où trouver une clé ou le programme, modèles préférés dans l'ordre ; un nombre entre parenthèses : prendre le plus grand)
+_GPT = (r"gpt-(\d+)\.?(\d*)-sol$", r"gpt-(\d+)\.?(\d*)-astra$", r"gpt-(\d+)\.?(\d*)$")
 SERVICES = {
+    "chatgpt": ("ChatGPT", "https://api.openai.com/v1", "abonnement", "https://chatgpt.com/settings/usage", _GPT),     # sans clé : voir agent_connexion.py
     "claude": ("Claude", "https://api.anthropic.com/v1", "claude", "https://platform.claude.com/settings/keys", (r"claude-opus-5-6$", r"claude-opus-(\d+)-(\d+)$", r"claude-sonnet-(\d+)-(\d+)$", r"claude-")),
-    "openai": ("OpenAI", "https://api.openai.com/v1", "reponses", "https://platform.openai.com/api-keys", (r"gpt-(\d+)\.?(\d*)-sol$", r"gpt-(\d+)\.?(\d*)-astra$", r"gpt-(\d+)\.?(\d*)$")),
+    "openai": ("OpenAI", "https://api.openai.com/v1", "reponses", "https://platform.openai.com/api-keys", _GPT),
     "gemini": ("Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "chat", "https://aistudio.google.com/apikey", (r"gemini-flash-latest$", r"gemini-(\d+)\.?(\d*)-flash$", r"gemini-(\d+)\.?(\d*)-pro", r"gemini-")),
     "mistral": ("Mistral", "https://api.mistral.ai/v1", "chat", "https://console.mistral.ai/api-keys", (r"mistral-large-latest$", r"mistral-medium-latest$", r"mistral-")),
     "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1", "chat", "https://openrouter.ai/settings/keys", (r"anthropic/claude-opus-(\d+)\.?(\d*)$", r"openai/gpt-(\d+)\.?(\d*)")),
@@ -48,10 +50,25 @@ def adresse(t):
     return t if bon and t.isprintable() and " " not in t and (u.scheme == "https" or u.scheme == "http" and ici(t)) else ""
 
 
+def reconnait(k, choisi=""):
+    """À quel service va cette clé ? D'après son début, sinon celui qu'on vient de choisir. Vide : on ne sait pas, elle ne part nulle part"""
+    k = k.strip()
+    if not re.fullmatch(r"[\x21-\x7e]{20,600}", k) or "://" in k:
+        return ""
+    if choisi == "autre":
+        return choisi
+    for debut, s in (("sk-ant-", "claude"), ("sk-or-", "openrouter"), ("AIza", "gemini"), ("AQ.", "gemini"), ("sk-", "openai")):
+        if k.startswith(debut):
+            return s
+    return choisi if choisi == "mistral" and k.isalnum() else ""
+
+
 # ---------------------------------------------------------------- les modèles
 def modeles(d):
     """Ce que répond /models → les noms de ceux qui savent se servir d'outils, autant que le service le dit"""
     out = []
+    if isinstance(d, dict) and isinstance(d.get("models"), list):       # par l'abonnement ChatGPT : leur ordre est celui du service
+        return [m["slug"] for m in d["models"] if isinstance(m, dict) and m.get("visibility") == "list" and isinstance(m.get("slug"), str)]
     for m in (d.get("data") or []) if isinstance(d, dict) else []:
         n = str(m.get("id") or "").removeprefix("models/") if isinstance(m, dict) else ""
         p = m.get("supported_parameters") if n else None
@@ -88,8 +105,8 @@ def demande(genre, modele, consigne, outils, fil, par):
         d = {"model": modele, "max_tokens": LONG, "system": consigne, "tools": [{"name": o["nom"], "description": o["aide"], "input_schema": o["recoit"]} for o in outils],
              "cache_control": {"type": "ephemeral"}, "messages": [_claude(t, par) for t in fil]}
         return "/messages", {**d, "fallbacks": "default"} if modele in A_REPLI else d
-    if genre == "reponses":
-        return "/responses", {"model": modele, "instructions": consigne, "store": False, "include": ["reasoning.encrypted_content"],
+    if genre in ("reponses", "abonnement"):
+        return "/responses", {"model": modele, **({"stream": True} if genre == "abonnement" else {}), "instructions": consigne, "store": False, "include": ["reasoning.encrypted_content"],
                               "tools": [{"type": "function", "name": o["nom"], "description": o["aide"], "parameters": o["recoit"], "strict": False} for o in outils],
                               "input": [x for t in fil for x in _reponses(t, par)]}
     return "/chat/completions", {"model": modele, "tools": [{"type": "function", "function": {"name": o["nom"], "description": o["aide"], "parameters": o["recoit"]}} for o in outils],
@@ -151,7 +168,7 @@ def _args(v):
 def reponse(genre, d, par):
     """La réponse du service → (tour, fin). fin : "" tout va bien ; "coupe", "refus", "vide" ou "illisible" sinon. Une réponse coupée ou refusée ne garde aucun appel"""
     try:
-        texte, appels, brut, fin = {"claude": _lit_claude, "reponses": _lit_reponses}.get(genre, _lit_chat)(d)
+        texte, appels, brut, fin = {"claude": _lit_claude, "reponses": _lit_reponses, "abonnement": _lit_reponses}.get(genre, _lit_chat)(d)
     except (KeyError, TypeError, IndexError, AttributeError):
         return None, "illisible"
     if fin:
@@ -195,18 +212,24 @@ def message(d):
     """La phrase d'erreur d'un service, où qu'il la range"""
     e = d.get("error", d) if isinstance(d, dict) else d[0] if isinstance(d, list) and d else ""
     e = e.get("error", e) if isinstance(e, dict) else e
+    if isinstance(e, dict) and str(e.get("code")).startswith("subscription_sharing"):
+        return e["code"]
     t = e.get("message") or e.get("detail") or "" if isinstance(e, dict) else e
     return " ".join(str(t).split())[:240]
 
 
 def a_sec(code, dit):
     """Le compte n'a plus de crédit : redemander n'y changera rien"""
-    return code == 402 or any(m in dit.lower() for m in ("credit balance", "insufficient_quota", "exceeded your current quota", "billing"))
+    return code == 402 or any(m in dit.lower() for m in ("credit balance", "insufficient_quota", "exceeded your current quota", "billing", "usage_limit_exceeded"))
 
 
 def pourquoi(nom, code, dit, attente=""):
     """Une erreur du service → la phrase à montrer"""
     bas = dit.lower()
+    if bas == "subscription_sharing_usage_limit_exceeded":
+        return "Ce que l'abonnement ChatGPT permet est épuisé pour l'instant. Le détail est dans les réglages de ChatGPT, Utilisation"
+    if bas == "subscription_sharing_user_not_eligible":
+        return "Ce compte ChatGPT ne peut pas servir ici : il faut un abonnement Plus ou Pro. Choisir une autre IA"
     if code == 401 or "api key" in bas and code in (400, 403):
         return f"{nom} refuse la clé : elle est fausse, ou elle a été supprimée"
     if a_sec(code, dit):

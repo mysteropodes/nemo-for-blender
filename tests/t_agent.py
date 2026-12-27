@@ -5,6 +5,8 @@ import faux_ia as X
 from bl_ext.user_default.nemo_kit import agent_fil as fil, agent_medias as M, agent_outils as O, agent_services as A, agent_web as W, finder, fx_pile, rangement
 GARDE = "Titre|Fond"
 DIT = {"renvoie vers une autre adresse": ("redirects to another address", "重定向到另一个地址"), "refuse la clé": ("refuses the key", "拒绝了密钥"), "pas permise": ("not allowed", "不可使用"), "coupée": ("cut off", "截断"), "refusé": ("refused", "拒绝")}
+A_PART = os.path.join(OUT, "agent_reglages"); os.makedirs(A_PART, exist_ok=True)      # deux essais lancés ensemble ne partagent ni clé ni choix
+rangement.dossier = lambda path="": os.makedirs(os.path.join(A_PART, path), exist_ok=True) or os.path.join(A_PART, path); W.REGLAGES.forget()
 F, N = fil.F, {k: v for k, v in A.SERVICES.items()}
 CLE = "sk-essai-0123456789abcdef"
 def branche(s, genre=None):
@@ -26,7 +28,7 @@ ok("le modèle pris d'office", [A.choisit(*q) for q in (("claude", ["claude-haik
 ok("ceux qui ne servent pas sont écartés", A.modeles({"data": [{"id": "models/gemini-3.8-flash"}, {"id": "text-embedding-3"}, {"id": "x", "supported_parameters": ["temperature"]}, {"id": "y", "supported_parameters": ["tools"]}, {"id": "z", "capabilities": {"function_calling": False}}, None]}) == ["gemini-3.8-flash", "y"])
 
 # ---------- la clé
-branche("claude"); p = W._fichier("claude")
+branche("claude"); p = W.fichier("claude")
 ok("la clé est lisible par soi seul", W.cle("claude") == CLE and (sys.platform == "win32" or stat.S_IMODE(os.stat(p).st_mode) == 0o600), oct(os.stat(p).st_mode))
 def refuse(k):
     try: W.garde("claude", k); return False
