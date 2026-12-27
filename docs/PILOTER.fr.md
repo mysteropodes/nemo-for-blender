@@ -132,6 +132,8 @@ Son mode protégé (`BLENDER_MCP_SAFE_MODE=1`) accepte les commandes `bpy.ops.ne
 
 ### Quoi dire à l'IA
 
+Dans un Blender neuf, ouvre d'abord l'espace Motion : bouton **Créer l'espace Motion**, ou `bpy.ops.nemo_kit.start()`. C'est là que se posent les questions des scripts.
+
 À coller au début de la conversation, avec le fichier `docs/PILOTER.fr.md` :
 
 > Tu travailles dans Blender avec l'extension Nemo Kit. Une compo est une scène, un calque est un objet. Sers-toi des commandes `bpy.ops.nemo_kit` et des propriétés `ak_…`, pas de la géométrie à la main. Avance par petites étapes, et après chacune relis l'état et regarde l'image par la caméra. N'enregistre pas par-dessus mon projet sans me demander. Si un script `.jsx` demande une autorisation, ne réponds pas à ma place : arrête-toi et préviens-moi.
@@ -167,7 +169,7 @@ Par le MCP :
 from bl_ext.user_default.nemo_kit import js, scripts
 js.available()                   # nécessaire dans la 0.8.5, voir les pièges
 r = scripts.launch("/chemin/annonce.jsx")
-print(r.err, r.log)
+print(r.err, r.log, "attend une réponse" if r.wait else "")
 ```
 
 ### En Python, pour ce qui n'existe que dans le kit
@@ -176,7 +178,7 @@ print(r.err, r.log)
 import bpy
 O = bpy.ops.nemo_kit
 O.comp_new(comp_name="Annonce", preset="16_9", rate="25", seconds=3)
-bpy.context.window.scene = bpy.data.scenes["Annonce"]
+s = bpy.context.window.scene = bpy.data.scenes["Annonce"]
 
 O.add_layer(kind="RECT", color=(.1, .3, 1))       # SOLID TEXT RECT ELLIPSE NULL GRADIENT ADJUST
 o = bpy.context.object                            # le calque qu'on vient de poser
@@ -188,7 +190,7 @@ o.name = "Carte"
 | placer | `o.ak_x = 400`, `o.ak_y = 300` : pixels, depuis le coin haut gauche |
 | agrandir, tourner | `o.ak_sx = 60` (en %, Y suit), `o.ak_r = 45` (en degrés) |
 | rendre transparent | `o.ak_opacity = 50` |
-| poser une clé | `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
+| poser une clé | `s.frame_set(25); o.ak_x = 1500`, puis `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
 | adoucir ses clés | `O.ease(mode="BOTH")` |
 | changer un texte | `o.data.body = "Bonjour"` |
 | animer un texte | `O.animate_text(style="UP", by="0", out="IN")` |
@@ -212,7 +214,8 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **La première image porte le numéro 0** dans une compo neuve. À 25 images par seconde, une seconde tombe sur l'image 25.
 - **Les couleurs sont linéaires**, comme partout dans Blender, dans les scripts `.jsx` aussi. `(.1, .3, 1)` s'affiche en bleu clair, pas en `#1A4DFF`. Pour partir d'une couleur de l'écran, avec `v` entre 0 et 1 : `v / 12.92` si `v <= .04045`, sinon `((v + .055) / 1.055) ** 2.4`.
 - **Nemo Kit 0.8.5, premier script.** Si rien n'a encore chargé le moteur JavaScript, `bpy.ops.nemo_kit.script_run` peut échouer sur `cannot unpack non-iterable bool object`. Appelle `js.available()` avant ; la 0.8.6 n'en a plus besoin. `nemo.py` le fait déjà.
-- **Un script qui veut écrire un fichier, lancer une commande, exporter ou enregistrer le demande** dans une fenêtre de Blender. C'est à toi de répondre, pas à l'IA : dis-lui d'attendre et de te prévenir. Sans fenêtre, personne ne peut répondre : fais faire l'export par `nemo.py rendre`, et l'enregistrement par `--vers`.
+- **Va à l'image avant de changer un calque déjà animé** : `scene.frame_set(25)`, puis `o.ak_x = 1500`, puis la clé. Sur un tel calque, `ak_x` et les autres posent d'eux-mêmes une clé à l'image affichée : sans cela, la seconde valeur écrase la première et rien ne bouge.
+- **Un script qui veut écrire un fichier, lancer une commande, exporter ou enregistrer le demande** dans une fenêtre de Blender. C'est à toi de répondre, pas à l'IA : dis-lui d'attendre et de te prévenir. La question s'affiche dans l'espace Motion, à droite, onglet **Scripts** : ailleurs, le script attend sans rien montrer. Dans du code, `r.wait` dit qu'une question attend, alors que `r.err` et `r.log` restent vides. Sans fenêtre, personne ne peut répondre : fais faire l'export par `nemo.py rendre`, et l'enregistrement par `--vers`.
 - **`{'FINISHED'}` ne prouve pas qu'un `.jsx` a réussi.** Son erreur n'est qu'un avertissement. Lis `r.err`, ou passe par `nemo.py`.
 - **Le nom du module** : `bl_ext.user_default.nemo_kit` si tu as installé le kit depuis son `.zip`. Le mot du milieu change si tu l'as mis dans un autre dépôt d'extensions.
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
@@ -222,9 +225,9 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 
 ## Ce qui a été essayé
 
-Le 27 décembre 2026, sous Linux, avec Blender 5.3.1 et Nemo Kit 0.8.5 :
+Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0.8.5 :
 
 - tous les ordres de `nemo.py`, les deux exemples, l'export en MP4, ProRes et PNG ;
 - le serveur du Blender Lab 1.0.3, sans fenêtre, et MCP for Blender 2.7.0, avec fenêtre : faire une compo, des calques, des clés, un effet, un texte animé, lancer un `.jsx`, lire l'état, rendre une image. Un petit programme tenait la place de l'IA.
 
-Pas encore : Mac et Windows, l'installation pas à pas depuis Claude Desktop ou Claude Code, les exports H.265, WebM et son seul.
+Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.

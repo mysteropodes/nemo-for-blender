@@ -22,6 +22,7 @@ carte = calque("RECT", "Carte", (.1, .3, 1))
 carte.ak_sx = 60                                        # en %, comme à l'écran ; l'échelle Y suit
 carte.ak_x = 400                                        # en pixels, depuis le coin haut gauche
 carte.keyframe_insert("location", frame=0)
+s.frame_set(25)                                         # d'abord aller à l'image : sur un calque déjà animé, changer ak_x pose une clé à l'image affichée
 carte.ak_x = 1500
 carte.keyframe_insert("location", frame=25)
 O.ease(mode="BOTH")                                     # adoucit les clés du calque choisi
