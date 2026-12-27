@@ -318,7 +318,9 @@ class Pile:
     def soft(self, m, i, kind):
         """Ombre, lueur, flou ou contour progressif : le même groupe pour tous"""
         order, letters = self.order, self.letters
-        m.node_group = group("Halo (lettres)", HALO, lambda net, geo, I: halo(net, geo, I, True)) if letters else group("Halo", HALO, halo)
+        under = self.has_stroke and kind in ("blur", "feather")          # un groupe à part : les flous sans contour, et ceux des vieux projets, gardent le leur
+        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under
+        m.node_group = group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under))
         if kind == "feather" and plume_masque.used(self.o):
             m.node_group = group("Contour progressif (plume)", HALO, plume_masque.melt)
         link, over = {"Rayon": prop(i, {"shadow": "lissage", "feather": "doux"}.get(kind, "rayon"))}, kind in ("blur", "feather")

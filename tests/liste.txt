@@ -200,6 +200,7 @@ l t_figma
 l t_formats
 l t_import
 l t_contour_effets
+l t_contour_flou
 l t_dims
 l t_contour_options
 l t_bulles
