@@ -20,6 +20,7 @@ f viewer
 f regles
 f plume
 f plume_choix
+f points_souris
 f dossiers
 f comps_ecran
 f expose_ecran

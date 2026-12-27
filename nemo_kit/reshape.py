@@ -4,7 +4,6 @@ Un trait dessiné à la main a des centaines de points : on n'en montre que quel
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
-from mathutils import Vector
 from . import pen, pen_points, reperes
 from .comp import PX
 from .gfx import Pen, arc
@@ -147,7 +146,7 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
         if event.shift:                                 # Maj : le plus grand des deux axes seulement
             d[np.abs(d) < np.abs(d).max()] = 0
         if self.kind == "GRIP":
-            self.grip(d, event.alt)
+            self.push.grip(sel["id"], self.i, self.c, d, event.alt)     # Alt : l'autre côté ne suit plus
         else:
             self.push.move(d)
 
@@ -170,19 +169,6 @@ class AK_OT_reshape(Pull, bpy.types.Operator):
             S = project(context, now[0], look(now[0], now[1]["xy"][points(*now)]))
             a, b = np.minimum((self.x, self.y), (x, y)), np.maximum((self.x, self.y), (x, y))
             sel["pts"] = self.keep | {int(i) for i in np.flatnonzero(((S >= a) & (S <= b)).all(1))}
-
-    def grip(self, d, alone):
-        """Tirer une poignée de Bézier ; Alt : l'autre côté ne suit plus"""
-        s = sel["id"]
-        out = [{"closed": q["closed"], "pts": [[*(v.copy() for v in p[:3]), p[3]] for p in q["pts"]]} for q in self.push.back]
-        p, a, b, n = out[s]["pts"][self.i], *(v[self.i] for v in self.push.spin[s])
-        p[self.c] += Vector(((a * d[0] + b * d[1]) / n / PX, (a * d[1] - b * d[0]) / n / PX, 0))
-        o = 3 - self.c
-        if alone:
-            p[3] = False
-        elif p[3] and (p[self.c] - p[0]).length > 1e-6:
-            p[o] = p[0] - (p[self.c] - p[0]).normalized() * (p[o] - p[0]).length
-        pen_points.write(self.o.data, out)
 
 
 class AK_OT_reshape_key(bpy.types.Operator):

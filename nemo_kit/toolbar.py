@@ -26,7 +26,7 @@ def _menu(key):
 
 def bar(lay, context):
     """La barre, dessinée dans la colonne de gauche de la compo, ou dans son en-tête"""
-    now = outil_actif.current(context)
+    now = {"TRACE": "SELECT"}.get(k := outil_actif.current(context), k)     # les points d'un tracé se modifient avec la flèche
     for n, part in enumerate(BAR_2D if context.scene.ak_2d else BAR):
         if n:
             lay.separator(factor=.35)
