@@ -628,6 +628,7 @@ p t_decor image,ciel,calques
 p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
+p t_decor ailleurs
 f decor_ecran
 f decor_coupe_ecran
 l t_kitsu

@@ -121,6 +121,23 @@ def fichier():
     c = D.scenes["Compo"]; k = decor_marques.du(c); ok("rouvert : même image, rien à refaire", ecart(px(c, "dfic2", 33), a)[1] <= 4 and not decor.accorder(c)); import subprocess; q = os.path.join(OUT, "dnu33.png")
     subprocess.run([bpy.app.binary_path, "--factory-startup", *(["--gpu-backend", "opengl"] if sys.platform.startswith("linux") else []), "-b", p, "--python-expr", f"import bpy; s = bpy.data.scenes['Compo']; bpy.context.window.scene = s; s.frame_set(33); s.render.filepath = {q!r}; assert 'nemo' not in ' '.join(bpy.context.preferences.addons.keys()); bpy.ops.render.render(write_still=True, scene='Compo')"], capture_output=True, timeout=400)
     i = D.images.load(q); i.colorspace_settings.name = "Non-Color"; b = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(b); b = b.reshape(i.size[1], i.size[0], 4)[..., :3] * 255; ok("sans l'extension : même image", ecart(a, b)[1] <= 4, ecart(a, b))
+def ailleurs():
+    """Gardée dans « Mes modèles », ou reprise d'un autre projet : la compo emporte sa scène 3D, ses lumières et son ciel"""
+    from bl_ext.user_default.nemo_kit import autre_projet, comp_layer, comp_lu, modeles
+    def neuf(): bpy.ops.wm.read_homefile(app_template=""); C.scene.name = "Accueil"; g = D.scenes.new("Hôte"); comp.setup(g, 240, 136, 25, 2, (0, 0, 0), "2D"); C.window.scene = g; return g
+    def suivie(nom, c):
+        k, t = decor_marques.du(c), c.get(decor_marques.MARQUE); q = k and k.instance_collection
+        ok(nom + " : la scène 3D suit la compo", isinstance(t, bpy.types.Scene) and t.camera is not None and "Poteau" in t.objects and k[decor.OEIL] == t.camera, t)
+        ok(nom + " : ses lumières et son ciel aussi", q is not None and len([o for o in q.objects if o and decor_lumiere.DE in o]) == 3 and c.world is not None and c.world.get(decor_lumiere.DE) == t.world, [o.name for o in q.objects] if q else None)
+        ok(nom + " : la compo saurait retrouver sa caméra et son fond", c.get(decor.VUE) is not None and c.get(decor_marques.MONDE) is not None)
+    s = scene3d(); c = compo3d(s); decor.poser(c, s); N.add_layer(kind="SOLID", color=(0, 1, 0)); g = D.scenes.new("Mère"); comp.setup(g, 240, 136, 25, 2, (0, 0, 0), "2D"); C.window.scene = g; comp_layer.place(C, c)
+    p = os.path.join(OUT, "ailleurs.blend"); bpy.ops.wm.save_as_mainfile(filepath=p, copy=True); i = modeles.garde(c, "Avec décor"); RENDU = not os.environ.get("SANS_RENDU"); a = px(c, "dail", 0) if RENDU else None
+    g = neuf(); k = modeles.pose(C, i); m = modeles.ici(i); suivie("modèle", m); ok("modèle posé", k is not None and comp_lu.comp_of(k) == m)
+    if RENDU: ok("modèle : même image", ecart(px(m, "dail2", 0), a)[1] <= 12, ecart(px(m, "dail2", 0), a)); ok("modèle posé : même image", ecart(px(g, "dail3", 0), a)[1] <= 25, ecart(px(g, "dail3", 0), a))
+    neuf(); m = autre_projet.whole(C, p, "Compo"); suivie("compo reprise", m); neuf(); m = autre_projet.whole(C, p, "Mère"); suivie("compo reprise dans une autre", comp_lu.parts(m)[0])
+    ok("la liste ne propose pas la scène 3D comme calque", not [q for n, L in autre_projet.look(p) for q in L if q[1].startswith("Plateau")], autre_projet.look(p))
+    g = neuf(); n = len(D.scenes), len(D.collections), len(D.lights), len(D.worlds); ok("ses calques seuls : sans la scène 3D", autre_projet.layers(C, p, "Compo") == 1 and not [o for o in O if decor_marques.est(o)]); ok("rien d'elle ne reste", n == (len(D.scenes), len(D.collections), len(D.lights), len(D.worlds)), (n, [q.name for q in D.scenes], [q.name for q in D.collections], [q.name for q in D.lights], [q.name for q in D.worlds]))
+    modeles.ote(i)
 seul = os.environ.get("PARTIE", "")
-for f in (image, objectifs, ciel, couleurs, calques, suit, retour, gestes, soin, calque, boites, fichier):
+for f in (image, objectifs, ciel, couleurs, calques, suit, retour, gestes, soin, calque, boites, fichier, ailleurs):
     if not seul or f.__name__ in seul.split(","): f()

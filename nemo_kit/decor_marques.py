@@ -18,6 +18,11 @@ def du(scene):
     return next((o for o in scene.objects if est(o)), None) if MARQUE in scene else None
 
 
+def scenes3d(compos):
+    """Les scènes 3D que montrent ces compos"""
+    return {q for q in (s.get(MARQUE) for s in compos) if isinstance(q, bpy.types.Scene)}
+
+
 def sans(op, L):
     """Ces calques, sans la scène 3D : elle suit la caméra de sa compo, elle ne se copie pas et ne se range pas ailleurs"""
     out = [o for o in L if not (isinstance(o, bpy.types.Object) and est(o))]

@@ -1,7 +1,7 @@
 """Reprendre des calques, ou une compo entière, d'un autre projet : on regarde ce qu'il contient sans l'ouvrir, puis on en copie ce qu'on a choisi"""
 import os
 import bpy
-from . import comp_layer, comp_lu, dossier, dossiers_lus, folders, precomp, renommer, sound
+from . import comp_layer, comp_lu, decor_marques, dossier, dossiers_lus, folders, precomp, renommer, sound
 from .comp import drop_scene
 from .comp_cadre import ensure_frame
 from .comp_copie import loose
@@ -24,7 +24,7 @@ def look(path):
                 L.append(("COLL", n[1].name, deep))
                 k = dossier.ctl(n[1])
                 walk(() if k is not None and comp_lu.COMP in k else n[2], deep + 1, L)      # une compo posée se prend entière
-            elif n[1].type not in {"CAMERA", "LIGHT"} or not n[1].get("ak_camera"):
+            elif not decor_marques.est(n[1]) and (n[1].type not in {"CAMERA", "LIGHT"} or not n[1].get("ak_camera")):
                 L.append(("OBJ", n[1].name, deep))
         return L
     with bpy.data.temp_data() as d:
@@ -77,7 +77,8 @@ class Loan:
             renommer.follow({self.names[0][0]: s.name}, objs, "comp")
 
     def close(self, keep=()):
-        """Retire tout ce qui n'a pas servi. keep : les compos à garder"""
+        """Retire tout ce qui n'a pas servi. keep : les compos à garder, avec la scène 3D que chacune montre"""
+        keep = {*keep, *decor_marques.scenes3d(keep)}
         away = [s for s in self.new("scenes") if s not in keep]
         gone = {o for s in away for o in s.objects if not any(q in keep or q in self.had["scenes"] for q in o.users_scene)}
         for s in away:
@@ -91,8 +92,8 @@ class Loan:
 
 
 def used(o):
-    """Un objet hors de toute compo, mais dont un autre se sert"""
-    return any(not isinstance(u, bpy.types.Collection) and u != o for u in bpy.data.user_map(subset=[o])[o])
+    """Un objet hors de toute compo, mais dont un autre se sert, ou que montre l'instance de son dossier : une lumière de scène 3D"""
+    return any(u != o and (not isinstance(u, bpy.types.Collection) or u.users_dupli_group) for u in bpy.data.user_map(subset=[o])[o])
 
 
 def nodes_of(loan, chosen):
@@ -108,7 +109,7 @@ def nodes_of(loan, chosen):
                 out += walk(n[2])
         return out
     tree = dossiers_lus.tree(loan.scene)
-    return walk(tree) if chosen else [n for n in tree if n[0] == "COLL" or n[1].type not in {"CAMERA", "LIGHT"}]
+    return walk(tree) if chosen else [n for n in tree if n[0] == "COLL" or n[1].type not in {"CAMERA", "LIGHT"} and not decor_marques.est(n[1])]
 
 
 def layers(context, path, name, chosen=(), title=""):
