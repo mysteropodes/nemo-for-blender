@@ -5,6 +5,7 @@
 **New**
 - **Your 3D scene inside the comp**: click + next to a 3D scene in the Project panel, or *View in Motion* in the 3D view. The scene shows in the Motion viewer through its own camera, with its lights, sky, depth of field and colors, and the picture is the one the scene renders on its own. Its objects hide the layers placed behind them: text goes behind a character with no matte. One number, *Layer Depth*, moves the layers in front of or behind things; *Just Behind the Subject* finds it for you.
 - In the timeline it is a layer: drag its start and its end, hide it, or right-click it to replace it with another 3D scene. The new one keeps the bar and the layers attached to it. Outside its bar, or when hidden, the comp shows its own background.
+- **Colors of the layers**: when the 3D scene uses Blender's AgX colors, the layers change color too, and white turns gray. The kit says so when the scene comes in. In the 3D Scene panel, *Colors*, *From the Comp* keeps the exact layer colors.
 - Nothing is copied: edit the 3D scene, add an object or a light, and the comp follows. A layer whose parent is the 3D scene stays in the set when the camera moves.
 - Blending modes and adjustment layers work with it, in the view and in the render.
 - **Comments on the image**: open the *Comments* panel from the Window menu, click the picture to leave a remark at that frame, or draw on it. Remarks show as numbered marks on the image and on the timeline, can be answered, ticked and erased, and are kept in the project. They never appear in a render.
@@ -88,6 +89,7 @@
 - When the 3D camera has depth of field, blending modes show in the render, not in the viewer.
 - A blending mode on a layer tilted in 3D ignores the objects in front of it.
 - Panoramic cameras, volumes in the sky and the sun of the Sky texture are not matched.
+- A comp has one set of colors: with *From the Comp*, the 3D picture no longer quite has the colors of its Blender render.
 - The 3D scene layer cannot be copied, split, parented or put in a folder; its duration is set with its bar.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux

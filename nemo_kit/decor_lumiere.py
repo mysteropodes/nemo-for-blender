@@ -2,6 +2,7 @@
 La scène y est mise à l'échelle, pas ses lumières : chacune a une copie dont la puissance suit cette échelle, et dont les réglages suivent l'original.
 Les copies ne sont que dans le dossier du calque : ni dans la timeline, ni parmi les calques."""
 import bpy
+from .decor_marques import NOEUD
 from .decor_pose import pilote
 
 DE = "ak_decor_de"                                      # sur une copie : la lumière, ou le ciel, d'origine
@@ -55,26 +56,18 @@ def _directions(nt):
     return out
 
 
-def tourne_t_il(monde):
-    """Ce ciel change-t-il selon où l'on regarde ? Une couleur unie se partage telle quelle"""
-    return monde is not None and monde.node_tree is not None and bool(_directions(monde.node_tree))
-
-
-def ciel(monde, cam, k=None, fond=(0, 0, 0)):
-    """Le ciel à donner à la compo : l'original, ou une copie qui tourne avec la caméra de la scène, puisque c'est la scène qui bouge devant celle de la compo.
-    k : le calque de la scène, quand il ne se voit pas tout le temps ; la compo montre alors son propre fond, de la couleur donnée"""
-    if not tourne_t_il(monde) and k is None:
-        return monde
+def ciel(monde, cam, k, fond):
+    """Le ciel à donner à la compo : une copie, qui tourne avec la caméra de la scène, puisque c'est la scène qui bouge devant celle de la compo, et qui laisse place au fond de la compo, de la couleur donnée, quand le calque k ne se voit pas.
+    Copié d'avance, même si le calque se voit tout le temps : le couper ou le cacher n'a alors rien à accorder après coup, et un seul Annuler défait le geste"""
     if monde is None:
         w = bpy.data.worlds.new("Fond compo")
         next(n for n in w.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (0, 0, 0, 1)
-        w[DE] = 1
+        w[DE] = w["ak_fond"] = 1                        # pas de ciel : les calques fondus ne se mêlent pas à ce noir
     else:
         w = monde.copy()
         w.name, w[DE] = monde.name, monde
     nt = w.node_tree
-    if k is not None:
-        _alterne(nt, k, fond)
+    _alterne(nt, k, fond)
     L = _directions(nt)
     for q in L:
         r = nt.nodes.new("ShaderNodeVectorRotate")
@@ -99,6 +92,7 @@ def _alterne(nt, k, fond):
     fin = nt.get_output_node("ALL") or nt.nodes.new("ShaderNodeOutputWorld")
     m, b = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeBackground")
     m.location, b.location = (fin.location.x, fin.location.y + 200), (fin.location.x - 200, fin.location.y + 300)
+    b.name = NOEUD
     b.inputs[0].default_value = (*fond, 1)
     if fin.inputs[0].is_linked:
         nt.links.new(fin.inputs[0].links[0].from_socket, m.inputs[1])
@@ -112,13 +106,30 @@ def jeter_ciel(w):
         bpy.data.worlds.remove(w)
 
 
+NOMBRES, COULEURS = {"VALUE", "INT", "BOOLEAN"}, {"RGBA", "VECTOR"}
+
+
+def _simples(x, sauf=()):
+    """Les choix et les nombres d'un bloc ou d'un nœud"""
+    return [(p.identifier, getattr(x, p.identifier)) for p in x.bl_rna.properties if p.type in {"BOOLEAN", "INT", "FLOAT", "ENUM"} and not p.is_readonly and not getattr(p, "is_array", False) and p.identifier not in sauf]
+
+
+def _prises(L):
+    return [getattr(q, "default_value", 0) if q.type in NOMBRES else tuple(q.default_value) for q in L if q.type in NOMBRES | COULEURS]
+
+
 def noeuds(nt):
-    """Ce que disent des nœuds, en un texte à comparer"""
-    return repr([(n.type, getattr(getattr(n, "image", None), "name", ""), [getattr(q, "default_value", 0) if q.type in {"VALUE", "INT", "BOOLEAN"} else tuple(q.default_value) for q in n.inputs if q.type in {"VALUE", "INT", "BOOLEAN", "RGBA", "VECTOR"}]) for n in nt.nodes]) if nt else ""
+    """Ce que disent des nœuds, en un texte à comparer. Animés, leurs nombres changent à chaque image : seuls comptent leurs liens"""
+    if not nt:
+        return ""
+    base, fixe = set(bpy.types.Node.bl_rna.properties.keys()), nt.animation_data is None
+    L = []
+    for n in nt.nodes:
+        r = getattr(n, "color_ramp", None)
+        L.append((n.name, n.type, getattr(getattr(n, "image", None), "name", ""), *((_simples(n, base), _prises(n.inputs), _prises(n.outputs), [(e.position, tuple(e.color)) for e in r.elements] if r else 0) if fixe else ())))
+    return repr((L, [(l.from_node.name, l.from_socket.identifier, l.to_node.name, l.to_socket.identifier) for l in nt.links]))
 
 
-def empreinte(monde, copie=False):
-    """De quoi voir qu'un ciel copié n'est plus à jour"""
-    if monde is None or not copie and not tourne_t_il(monde):
-        return monde.name if monde else ""
-    return monde.name + noeuds(monde.node_tree)
+def empreinte(monde):
+    """De quoi voir que le ciel copié n'est plus à jour"""
+    return monde.name + repr([] if monde.animation_data else _simples(monde)) + noeuds(monde.node_tree) if monde else ""

@@ -3,6 +3,7 @@ import bpy
 
 MARQUE = "ak_decor"                                     # sur la compo : la scène 3D qu'elle montre ; sur son calque : 1
 MONDE = "ak_decor_monde"                                # sur la compo : le fond qu'elle avait avant
+NOEUD = "ak_decor_fond"                                 # dans le ciel de la compo : le nœud qui porte sa propre couleur de fond
 PROF = "ak_profondeur"                                  # sur le calque : à quelle distance de la caméra de la scène se tient le plan de la compo
 FOND = -5e3                                             # rang du calque dans la pile : sous tous les autres. Ce qui passe devant se lit dans la profondeur
 

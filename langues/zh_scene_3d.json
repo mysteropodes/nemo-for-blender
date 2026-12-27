@@ -24,5 +24,10 @@
 "Une compo ne montre qu'une scène 3D : la première est posée": "一个合成只能显示一个 3D 场景：已放置第一个",
 "La scène 3D ne se copie pas et ne se range pas ailleurs : régler son début et sa fin, la masquer ou la remplacer": "3D 场景不能复制，也不能移入文件夹或其他合成：可以设置其起点和终点、隐藏或替换它",
 "Remplacer la scène 3D": "替换 3D 场景",
-"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "3D 场景跟随自己的摄像机：不能设置父级"
+"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "3D 场景跟随自己的摄像机：不能设置父级",
+"De la scène 3D": "来自 3D 场景",
+"De la compo": "来自合成",
+"La compo prend les couleurs de la scène 3D : l'image 3D est celle de Blender, mais les calques changent de couleur": "合成采用 3D 场景的颜色设置：3D 画面与 Blender 渲染一致，但图层颜色会改变",
+"« {0} » apporte ses couleurs ({1}) : celles des calques changent. Pour les garder, choisir « De la compo » sous Couleurs, dans le panneau Scène 3D": "“{0}”带来了自己的颜色设置（{1}）：图层颜色会改变。要保持图层颜色，请在“3D 场景”面板的“颜色”下选择“来自合成”",
+"Les calques gardent leurs couleurs exactes : un blanc reste blanc. L'image 3D n'a plus tout à fait les couleurs de son rendu dans Blender": "图层保持准确的颜色：白色仍是白色。3D 画面的颜色将与其 Blender 渲染略有不同"
 }

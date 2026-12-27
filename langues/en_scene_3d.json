@@ -24,5 +24,10 @@
 "Une compo ne montre qu'une scène 3D : la première est posée": "A comp shows only one 3D scene: the first one is placed",
 "La scène 3D ne se copie pas et ne se range pas ailleurs : régler son début et sa fin, la masquer ou la remplacer": "A 3D scene cannot be copied or moved into a folder or a comp: set its start and end, hide it or replace it",
 "Remplacer la scène 3D": "Replace 3D Scene",
-"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "A 3D scene follows its own camera: it takes no parent"
+"Une scène 3D suit sa propre caméra : elle ne prend pas de parent": "A 3D scene follows its own camera: it takes no parent",
+"De la scène 3D": "From the 3D Scene",
+"De la compo": "From the Comp",
+"La compo prend les couleurs de la scène 3D : l'image 3D est celle de Blender, mais les calques changent de couleur": "The comp takes the colors of the 3D scene: the 3D picture is the one Blender renders, but the layers change color",
+"« {0} » apporte ses couleurs ({1}) : celles des calques changent. Pour les garder, choisir « De la compo » sous Couleurs, dans le panneau Scène 3D": "“{0}” brings its own colors ({1}): the colors of the layers change. To keep them, choose “From the Comp” under Colors, in the 3D Scene panel",
+"Les calques gardent leurs couleurs exactes : un blanc reste blanc. L'image 3D n'a plus tout à fait les couleurs de son rendu dans Blender": "The layers keep their exact colors: white stays white. The 3D picture no longer quite has the colors of its Blender render"
 }
