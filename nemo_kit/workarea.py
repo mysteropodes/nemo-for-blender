@@ -21,7 +21,7 @@ def slide(fcs, d):
 def again(s):
     """Les expressions sont écrites image par image : on les refait"""
     for o in s.objects:
-        if expr_notes.KEY in o:
+        if expr_notes.KEY in o and "ak_cp_de" not in o:
             for p, r in expr_notes.recs(o).items():
                 if r.get("on"):
                     expr_commandes.put(o, p, r["t"])
@@ -35,7 +35,7 @@ def trim(context):
     if (a, b) == (s.frame_start, s.frame_end):
         return False
     if d:
-        L = [o for o in s.objects if o and dossier.LOW not in o]
+        L = [o for o in s.objects if o and dossier.LOW not in o and "ak_cp_de" not in o]     # le contenu d'une compo posée a son propre temps : c'est elle qui se décale
         seen, F = set(), []
         for fc in [fc for o in L for fc in lanes(o)] + list(t.curves_of(s)):
             if fc.as_pointer() not in seen:

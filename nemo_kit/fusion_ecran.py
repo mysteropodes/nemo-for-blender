@@ -1,6 +1,6 @@
 """Les modes de fusion d'After, dans la vue : l'écran posé devant la caméra, et la petite scène à part de chaque calque d'effets"""
 import bpy
-from . import fx_comp
+from . import curves, fx_comp
 from .comp import drop_scene
 from .dossier import LOW
 from .fusion_ordre import ASIDE, EXACT, NAME, PLAN, SCREEN, TURN, kinds
@@ -72,7 +72,7 @@ def _asides(scene, size, fx):
 
 
 def _turn(o):
-    return f"{fx_comp.turn} {o.get('ak_fx')}"
+    return f"{fx_comp.turn} {o.get('ak_fx')} {curves.mark(o)}"
 
 
 def _drop(s):

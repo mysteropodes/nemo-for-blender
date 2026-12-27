@@ -31,9 +31,27 @@ def tree(o, i):
     return g
 
 
+def drawn(net, o, i, src):
+    """Les mêmes nœuds, posés un à un : le compositeur ne prend pas un groupe fait pour une matière"""
+    one, c, two = net("ShaderNodeGamma", {0: src, 1: 1 / 2.2}), net("ShaderNodeRGBCurve"), net("ShaderNodeGamma", {1: 2.2})
+    m = c.mapping
+    m.extend, m.use_clip = "HORIZONTAL", True
+    for a, b in zip(curve(tree(o, i)).mapping.curves, m.curves):
+        trace(b.points, [tuple(p.location) for p in a.points])
+        for p, q in zip(a.points, b.points):
+            q.handle_type = p.handle_type
+    m.update()
+    net.put(c.inputs["Color"], one.outputs[0])
+    net.put(two.inputs[0], c.outputs[0])
+    return two.outputs[0]
+
+
 def group(net, o, i, src):
-    n = net("CompositorNodeGroup" if o.get("ak_adjust") else "ShaderNodeGroup")
-    n.node_tree = tree(o, i)
+    comp, g = net.tree.bl_idname == "CompositorNodeTree", tree(o, i)
+    if comp and g.bl_idname != "CompositorNodeTree":
+        return drawn(net, o, i, src)
+    n = net("CompositorNodeGroup" if comp else "ShaderNodeGroup")
+    n.node_tree = g
     net.put(n.inputs[0], src)
     return n.outputs[0]
 
@@ -53,10 +71,7 @@ def drop(o, i):
             bpy.data.node_groups.remove(g)
 
 
-def shape(o, i, points, channel=3):
-    """Pose les points d'une courbe (0 rouge, 1 vert, 2 bleu, 3 toutes)"""
-    m = curve(tree(o, i)).mapping
-    P = m.curves[channel].points
+def trace(P, points):
     while len(P) > 2:
         P.remove(P[1])
     for n, q in enumerate(sorted(points)):
@@ -64,6 +79,17 @@ def shape(o, i, points, channel=3):
             P[0 if n == 0 else -1].location = q
         else:
             P.new(*q)
+
+
+def mark(o):
+    """Ce que dessinent les courbes de ce calque, pour savoir si une image faite à part est encore bonne"""
+    return "".join(str([[tuple(p.location) for p in c.points] for c in curve(o[k]).mapping.curves]) for k in o.keys() if k.startswith("ak_crb") and o[k] is not None)
+
+
+def shape(o, i, points, channel=3):
+    """Pose les points d'une courbe (0 rouge, 1 vert, 2 bleu, 3 toutes)"""
+    m = curve(tree(o, i)).mapping
+    trace(m.curves[channel].points, points)
     m.update()
     curve(tree(o, i)).id_data.update_tag()
 

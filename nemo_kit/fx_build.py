@@ -25,6 +25,15 @@ def tints_of(o, i):
     return out
 
 
+def alone(m, o):
+    """Personne d'autre que ce calque ne se sert de cette matière : un calque renommé garde celle qui porte son ancien nom"""
+    if not m.users:
+        return True
+    U = bpy.data.user_map(subset={m})[m]
+    G = {g for g in U if isinstance(g, bpy.types.NodeTree)}
+    return not any(isinstance(u, bpy.types.Object) and u != o for u in U.union(*bpy.data.user_map(subset=G).values() if G else ()))
+
+
 def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     """Matière d'un contour, d'une ombre ou d'une lueur : lit ses réglages sur le calque, donc partagée entre calques.
     Un calque qui a des caches ou des effets de couleur (o) reçoit la sienne, découpée et teintée comme lui.
@@ -32,7 +41,9 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     name = f"AK {fr(FX[kind][0])} {i} v{VERSION}" + " (lettres)" * letters + "".join(f" ({e})" for e in sorted(extra)) + (f" · {o.name}" if o else "")
     m = bpy.data.materials.get(name)
     if m and o:
-        bpy.data.materials.remove(m)
+        for q in [bpy.data.materials.get(n) for n in (name, *(f"{name}.{k:03}" for k in range(1, 5)))]:
+            if q and alone(q, o):
+                bpy.data.materials.remove(q)
         m = None
     if m and m.get("ak_bloc"):
         return m
