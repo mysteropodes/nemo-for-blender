@@ -6,11 +6,11 @@ import time
 import uuid
 import bpy
 from bpy.app.handlers import persistent
-from . import partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, partage_sur, rangement, remarques_compo
+from . import partage_avis, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, partage_sur, rangement, remarques_compo
 from .partage_medias import Medias, en_voyage
 from .reperes import gesture
 
-PAS, CALCUL, VIF, PATIENCE = .05, .35, .08, 60.0                        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées, avant de renoncer quand plus rien ne part
+PAS, CALCUL, VIF, PATIENCE, PRESENTE = .05, .35, .08, 60.0, 15.0        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées, avant de renoncer quand plus rien ne part, pour se présenter
 MODES = {"OBJECT", "PAINT_GREASE_PENCIL"}
 _session, VOIR = [None], []                             # VOIR : appelés quand l'écran est à redessiner
 dernier = [""]                                          # ce qu'il reste à dire d'une session finie
@@ -30,15 +30,16 @@ class Session:
         self.saluent, self.siennes, self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = set(), {}, {}, {}, None, set(), {}, None
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
         self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
-        self.a_redire, self.echo, self.echo_le, self.echec = {}, partage_messages.ECHO[0], time.monotonic(), None
+        self.a_redire, self.redit_apres, self.echec, self.rates = {}, 0.0, None, 0
+        self.avis, self.avis_apres, self.a_dire, self.dits = {}, 0.0, {}, {}            # commentaires : ceux qui attendent d'être rangés, ceux qu'il reste à dire à chacun
+        self.arrivees, self.arrivee_apres, self.prepare, self.frappes = [], 0.0, None, {}       # ceux qui arrivent ; {liaison: depuis quand elle est là sans s'être présentée}
 
     # ------------------------------------------------------------ ouvrir, rejoindre, finir
     def ouvre(self, port=0, box=True):
-        s = partage_code.secret()
-        port = self.fil.ecoute(partage_fil.cles(s), port)
+        self.secrets = {r: partage_code.secret() for r in partage_code.ROLES}       # un par rôle : du code pour commenter, on ne tire pas l'autre
+        port = self.fil.ecoute({r: partage_code.cle(s, r) for r, s in self.secrets.items()}, port)
         self.etat = partage_etat.Etat(0, self.medias)
         self.etat.note()
-        self.secret = s
         self._codes([(a, port) for a in partage_code.ici()] or [("127.0.0.1", port)])
         if box:
             self.dit = "Ouverture de la box…"
@@ -47,7 +48,18 @@ class Session:
 
     def _codes(self, adresses):
         self.adresses = adresses
-        self.codes = {r: partage_code.ecrit(r, self.secret, adresses) for r in partage_code.ROLES}
+        self.codes = {r: partage_code.ecrit(r, self.secrets[r], adresses) for r in partage_code.ROLES}
+
+    def renvoie(self, n):
+        """Fait sortir quelqu'un. Son invitation ne marche plus : les suivants en reçoivent une neuve, ceux qui sont là restent"""
+        r = self.gens.get(n, {}).get("role")
+        if r in partage_code.ROLES:
+            self.secrets[r] = partage_code.secret()
+            self.fil.cles = {k: partage_code.cle(s, k) for k, s in self.secrets.items()}
+            self._codes(self.adresses)
+        for k in [k for k in self.avis if k[0] == n]:
+            del self.avis[k]
+        self.fil.renvoie(n)
 
     def _box(self, port):
         """Hors du fil de Blender : une box met parfois des secondes à répondre. Le bail d'une heure est renouvelé"""
@@ -92,13 +104,19 @@ class Session:
     # ------------------------------------------------------------ l'horloge
     def passe(self):
         plein = sum(len(q[2] or b"") for q in self.attente) > partage_fil.PLEIN      # on n'a pas pu les poser : les autres patientent, plutôt que de remplir la mémoire
-        for q in () if plein else self.fil.ramasse():
-            self._evenement(q)
-            if _session[0] is not self:
-                return
+        fin = time.monotonic() + .05                    # une avalanche de messages laisse la main à l'écran
+        while not plein and (L := self.fil.ramasse(20)):
+            for q in L:
+                self._evenement(q)
+                if _session[0] is not self:
+                    return
+            if time.monotonic() > fin:
+                break
+        else:
+            self._muets()
         if self.hote and self.box is not None and not isinstance(self.box, str):
             self._box_dite()
-        if self.etat is None and not self.attente:
+        if self.etat is None and not self.attente and not self.arrivees:
             return
         t = time.monotonic()
         if self.etat is not None and t - self.vif > VIF:
@@ -119,7 +137,20 @@ class Session:
         elif t - self.calcul > CALCUL:
             self.calcul = t
             if self.flotte() and self.hote:
+                partage_messages.accueille(self)
                 partage_messages.redit(self)
+        if self.hote and _session[0] is self:
+            partage_avis.tour(self)
+
+    def _muets(self):
+        """Une liaison ouverte qui ne se présente pas garderait la place d'un autre"""
+        t = time.monotonic()
+        for n, a in list(self.frappes.items()):
+            if n in self.gens or n in self.saluent:
+                del self.frappes[n]
+            elif t - a > PRESENTE:
+                del self.frappes[n]
+                self.fil.renvoie(n)
 
     @staticmethod
     def _peut(q):
@@ -150,11 +181,12 @@ class Session:
             self.etat.repare([q for q, _b in L])
             self.panne(e)
             self.recul, self.echec = min(10.0, self.recul * 2 or .5), self.echec or t
+            self.rates += 1
             self.reprise = t + self.recul
-            if t - self.echec > PATIENCE:               # ça ne passera pas : mieux vaut le savoir que de travailler dans le vide
+            if t - self.echec > PATIENCE and self.rates > 7:               # ça ne passera pas : mieux vaut le savoir que de travailler dans le vide
                 self.finit("Le partage s'est arrêté : vos changements ne partaient plus. Votre projet est resté ouvert.")
             return False
-        self.recul, self.echec = 0.0, None
+        self.recul, self.echec, self.rates = 0.0, None, 0
         return True
 
     def part(self, m, blocs, a=None):
@@ -226,9 +258,12 @@ class Session:
             self.dit = "Réception du projet…"
             self.fil.admet(n, partage_fil.FICHIER)
             self.fil.envoie(n, {"t": "salut", "nom": self.nom, "blender": list(bpy.app.version[:2]), "protocole": partage_messages.PROTOCOLE})
+        elif quoi == "entre":
+            self.frappes[n] = time.monotonic()
         elif quoi == "rate":
             self.finit("Personne ne répond à cette invitation. Le partage est-il encore ouvert, et les deux machines peuvent-elles se joindre ?")
         elif quoi == "sort":
+            self.frappes.pop(n, None)
             if not self.hote:
                 self.finit("Le partage est fini. Le projet reste ouvert chez vous." if self.etat else dernier[0] or "La liaison a été coupée.")
             else:
@@ -351,7 +386,7 @@ HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post
 def _remarques(s, L):
     q = _session[0]
     if q is not None and q.etat is not None and E.PART in s:
-        partage_messages.dit_remarques(q, s[E.PART], L)
+        partage_avis.dit(q, s[E.PART], L)
 
 
 def _allume():

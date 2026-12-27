@@ -1,5 +1,5 @@
 """L'invitation à travailler à plusieurs : un code à copier, qui dit où joindre la machine et porte le secret qui ouvre et chiffre la liaison. Que du calcul, rien de Blender.
-Le code vaut une clé : qui l'a peut entrer. Il y en a deux, un pour modifier et un pour commenter. Ils ne servent que tant que le partage est ouvert ; un nouveau partage en fait d'autres."""
+Le code vaut une clé : qui l'a peut entrer. Il y en a deux, un pour modifier et un pour commenter, chacun avec son propre secret. Ils ne servent que tant que le partage est ouvert ; un nouveau partage en fait d'autres."""
 import base64
 import hashlib
 import hmac
@@ -23,7 +23,7 @@ def secret():
 
 
 def cle(s, role):
-    """La clé de la liaison. Elle dépend du rôle : un code pour commenter ne donne pas la clé de l'autre"""
+    """La clé de la liaison. s : le secret de ce rôle, jamais celui de l'autre : le code le porte, et qui l'a peut en tirer toutes les clés"""
     return hmac.new(s, b"nemo-kit partage " + role.encode(), hashlib.sha256).digest()
 
 

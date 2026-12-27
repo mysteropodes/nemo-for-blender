@@ -30,7 +30,7 @@ class AK_OT_partage(bpy.types.Operator):
     def description(cls, _context, p):
         return {"OUVRE": "Ouvre ce projet aux personnes que vous invitez. Vos machines se parlent directement, tout est chiffré", "MODIFIER": "Copie l'invitation qui permet de tout modifier. À n'envoyer qu'à une personne de confiance",
                 "COMMENTER": "Copie l'invitation qui permet de voir et de commenter, sans rien changer", "ARRETE": "Arrête le partage. Le projet reste ouvert, tel qu'il est", "SUIT": "Voir la compo et l'image que regarde cette personne",
-                "RENVOIE": "Fait sortir cette personne. Son invitation marche encore tant que le partage est ouvert"}[p.do]
+                "RENVOIE": "Fait sortir cette personne. Son invitation ne marche plus ; ceux qui sont déjà là restent"}[p.do]
 
     def execute(self, context):
         s = PS.ouverte()
@@ -53,7 +53,8 @@ class AK_OT_partage(bpy.types.Operator):
             s.suit = None if s.suit == self.qui else self.qui
             partage_messages.suivre(s)
         elif s.hote:
-            s.fil.renvoie(self.qui)
+            s.renvoie(self.qui)
+            self.report({"INFO"}, "Son invitation ne marche plus. Pour inviter quelqu'un d'autre, copiez-en une nouvelle")
         return {"FINISHED"}
 
 

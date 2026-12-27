@@ -1,7 +1,6 @@
 """Travailler à plusieurs : les images, vidéos, sons et polices que cite le projet. Chacun a un numéro ; celui qui ne l'a pas le demande, et ne reçoit que des fichiers annoncés, rangés dans le dossier du partage.
 Dans ce qui voyage, un chemin n'est jamais celui du disque d'où il vient : « //Médias/numéro/nom »."""
 import hashlib
-import mmap
 import os
 import re
 import shutil
@@ -14,6 +13,24 @@ from .pixels import relit
 DOSSIER = "Médias"
 VOYAGE = re.compile(r"[/\\]" + DOSSIER + r"[/\\]([0-9a-f]{16})[/\\]([^/\\]+)$")
 IMAGES = 20000                                          # fichiers au plus pour une séquence
+
+
+class Lecture:
+    def __init__(self, p):
+        """Un fichier lu par morceaux, au moment où ils partent. S'il est réécrit entre-temps, OSError : l'autre saura qu'il ne l'a pas"""
+        q = os.stat(p)
+        self.p, self.t, self.date = p, q.st_size, q.st_mtime_ns
+
+    def __len__(self):
+        return self.t
+
+    def __getitem__(self, k):
+        with open(self.p, "rb") as f:                   # rouvert à chaque morceau : un logiciel qui veut le réécrire le peut
+            f.seek(k.start)
+            b, q = f.read(min(k.stop, self.t) - k.start), os.fstat(f.fileno())
+        if (q.st_size, q.st_mtime_ns) != (self.t, self.date) or len(b) != min(k.stop, self.t) - k.start:
+            raise OSError("fichier changé pendant l'envoi")
+        return b
 
 
 class Medias:
@@ -64,8 +81,7 @@ class Medias:
         p = self.fichiers.get(i, {}).get(nom)
         if p is None or not self._part(p):
             return None
-        with open(p, "rb") as f:
-            return mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) if os.path.getsize(p) else b""
+        return Lecture(p)
 
     # ------------------------------------------------------------ ce qu'on reçoit
     def annonce(self, L):

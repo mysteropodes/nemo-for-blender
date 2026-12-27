@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 
 TEXTE, NOM, REPONSES, TRAITS, POINTS, TOUS = 4000, 60, 200, 200, 4000, 5000      # au-delà, on coupe : une liste reçue ne peut pas remplir la mémoire
-NEUVES, UN, PLACE, RESTE = 500, 2 ** 20, 2 * 2 ** 20, 50              # d'une personne qui ne fait que commenter, pendant un partage : ses remarques, octets d'un commentaire avec ses réponses, octets en tout, réponses qu'elle laisse aux autres sous une remarque qui n'est pas la sienne
+NEUVES, UN, PLACE, RESTE = 500, 2 ** 18, 2 ** 20, 50              # d'une personne qui ne fait que commenter, pendant un partage : ses remarques, octets d'un commentaire avec ses réponses, octets en tout, réponses qu'elle laisse aux autres sous une remarque qui n'est pas la sienne
 TEINTE = re.compile(r"[0-9A-Fa-f]{6}\Z")
 TOURS = 10 ** 9
 
