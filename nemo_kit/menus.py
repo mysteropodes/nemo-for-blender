@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, dock_menus, floating, folders_ops, jeu_ui, keylabels, langue, nuls_points_ui, switches, units, vecto_ops, workshop
+from . import actions, autre_projet_ops, canvas, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, langue, nuls_points_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -38,6 +38,7 @@ class AK_MT_new(_M, bpy.types.Menu):
         l.menu("AK_MT_comps", icon="SEQUENCE")
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        figma_ui.in_menu(l)
 
 
 def blended(context, objs=None):
@@ -298,6 +299,7 @@ class AK_MT_file(bpy.types.Menu):
             l.operator("wm.save_mainfile", text="Incrémenter et enregistrer").incremental = True
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        figma_ui.in_menu(l)
         vecto_ops.in_menu(l)
         autre_projet_ops.in_menu(l)
         l.menu("AK_MT_export", icon="EXPORT")

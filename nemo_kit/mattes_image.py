@@ -213,7 +213,10 @@ def parts(net, geo):
 def inside(net, mesh, at):
     n = net("GeometryNodeProximity", {0: mesh, "Sample Position": at}, target_element="FACES").outputs
     near = net("FunctionNodeCompare", {0: n["Distance"], 1: 2e-4}, data_type="FLOAT", operation="LESS_THAN").outputs[0]
-    return net("FunctionNodeBooleanMath", {0: near, 1: n["Is Valid"]}, operation="AND").outputs[0]      # sans surface (un contour seul), la distance vaut zéro partout
+    close = net("FunctionNodeBooleanMath", {0: near, 1: n["Is Valid"]}, operation="AND").outputs[0]      # sans surface (un contour seul), la distance vaut zéro partout
+    # entre de longues facettes très fines, Blender mesure parfois un écart qui n'existe pas : un rayon tiré d'en haut tranche
+    hit = net("GeometryNodeRaycast", {"Target Geometry": mesh, "Source Position": net.vec("ADD", at, (0.0, 0.0, 10.0)), "Ray Direction": (0.0, 0.0, -1.0), "Ray Length": 20.0}).outputs["Is Hit"]
+    return net("FunctionNodeBooleanMath", {0: close, 1: hit}, operation="OR").outputs[0]
 
 
 def flat(net, geo):
@@ -330,7 +333,10 @@ def build(o, strokes=()):
     out.insert(0, net("GeometryNodeSetMaterial", {"Geometry": cut(rest, 0.0), "Material": mat}).outputs[0])
     # ombre, lueur, flou : des grilles fines, déjà douces ; chaque point lit les caches
     real = marks(net("GeometryNodeRealizeInstances", {0: halos}).outputs[0], "POINT")
-    real = net("GeometryNodeStoreNamedAttribute", {0: net("GeometryNodeGeometryToInstance", {0: real}).outputs[0], "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]
+    low = net("ShaderNodeSeparateXYZ", {0: net("GeometryNodeBoundBox", {0: real}).outputs["Min"]}).outputs[2]
+    real = net("GeometryNodeSetPosition", {0: real, "Offset": net.xyz(0.0, 0.0, net.math("MULTIPLY", low, -1.0))}).outputs[0]
+    real = net("GeometryNodeTranslateInstances", {0: net("GeometryNodeGeometryToInstance", {0: real}).outputs[0], "Translation": net.xyz(0.0, 0.0, low), "Local Space": False}).outputs[0]       # leur profondeur est celle de l'instance : sinon l'ombre passerait devant son calque
+    real = net("GeometryNodeStoreNamedAttribute", {0: real, "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]
     box = net("GeometryNodeBoundBox", {0: whole}).outputs       # le cadre du calque reste celui d'avant la découpe
     dot = net("GeometryNodeMeshCircle", {0: 3, 1: 1e-5}, fill_type="NGON").outputs[0]
     frame = [net("GeometryNodeSetPosition", {0: dot, "Offset": box[k]}).outputs[0] for k in ("Min", "Max")]
