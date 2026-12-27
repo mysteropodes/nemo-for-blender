@@ -9,8 +9,9 @@ import tempfile
 import threading
 import traceback
 import bpy
-from . import js, machine, reperes
+from . import js, machine, reperes, script_accord
 from .fichiers import keep, store
+from .script_accord import allow
 
 WINDOWS = "$.os='Windows 10/64 10.0 (64-bit)';system.osName='Windows';system.osVersion='10.0';File.fs=Folder.fs='Windows';app.system='Windows'"
 FILES = ("operators.js", "dom.js", "files.js", "scriptui.js")
@@ -100,7 +101,7 @@ class Run:
         self.name = os.path.splitext(os.path.basename(path))[0]
         self.jobs, self.asks = queue.Queue(), queue.Queue()      # vers le fil du script ; vers Blender
         self.ui, self.err, self.log, self.busy, self.dead, self.wait = [], "", [], False, False, None
-        self.ok, self.stop, self.timers = set(), False, {}
+        self.ok, self.asked, self.stop, self.timers = set(), None, False, {}      # accords donnés ; boutons de la question qui attend
         self.done = self.button = False                # une étape d'annulation refermée : le travail est fait ; lancé par un bouton
         self.thread = threading.Thread(target=self._loop, name="nemo-kit-script", daemon=True)
         self.thread.start()
@@ -152,6 +153,10 @@ class Run:
             return LOCAL[op](self, *a)
         if op == "modal":
             return self._modal(a[0])
+        return self.post(op, *a)
+
+    def post(self, op, *a):
+        """Demande à Blender, et attend sa réponse"""
         box = queue.Queue()
         self.asks.put((op, a, box))
         ok, r = box.get()
@@ -208,6 +213,11 @@ class Run:
         self.send((f"(function(){{__scope=function(__s){{return eval(__s)}};{s}\n}}).call({root})", "script"))
 
     def act(self, i, what, v=None, keys=None):
+        if self.asked is not None:
+            r = script_accord.reply(self, i, what)
+            if r is not None:
+                self.send(r)
+            return
         self.err = ""
         self.send(f"__act({i},{json.dumps(what)},{json.dumps(v)},{json.dumps(keys or {})})")
 
@@ -234,21 +244,6 @@ def french(m):
 
 
 # ---------------------------------------------------------------- fichiers : lire est libre, écrire ou lancer se demande
-def allow(run, what, target):
-    p, d = store("scripts_autorisations.json", {})
-    if what in run.ok or what in d.get(run.path, []):
-        return True
-    q = {"write": "écrire ou modifier des fichiers", "system": "lancer une commande sur cet ordinateur", "launch": "ouvrir un fichier ou une application", "save": "enregistrer le projet"}[what]
-    r = run.js.run(f"(function(){{var r=__ask('Autorisation',{json.dumps(f'Le script « {run.name} » veut {q} :' + chr(10) + str(target)[:400])},[['Refuser',0],['Autoriser cette fois',1],['Toujours pour ce script',2]]);return r||0}})()")
-    if r == "2":
-        d.setdefault(run.path, []).append(what)
-        keep("scripts_autorisations.json", d)
-    if r in {"1", "2"}:
-        run.ok.add(what)
-        return True
-    raise ValueError("refusé par l'utilisateur")
-
-
 def _path(_r, p, cur):
     if not p:
         return ""
@@ -413,8 +408,6 @@ def special(run, op, a):
     if op == "render":
         from . import renders, script_reperes
         jobs = [(script_reperes.scene(c).name, f) for c, f in a[0]]
-        if any(f for _c, f in jobs):
-            allow(run, "write", "\n".join(f for _c, f in jobs if f))
         # après le script : le rendu occupe Blender un moment
         go = lambda: renders.script([(bpy.data.scenes[c], f) for c, f in jobs if c in bpy.data.scenes]) and None
         go() if bpy.app.background else bpy.app.timers.register(go, first_interval=.3)
@@ -449,24 +442,27 @@ def _pick(run, do, title, multi):
 
 def _save(run):
     allow(run, "save", bpy.data.filepath or "projet")
-    box = queue.Queue()
-    run.asks.put(("save", (), box))
-    ok, r = box.get()
-    if not ok:
-        raise ValueError(r)
-    return r
+    return run.post("save")
 
 
 def _shot(run, i, t, p):
     allow(run, "write", p)
-    box = queue.Queue()
-    run.asks.put(("shot", (i, t, p), box))
-    ok, r = box.get()
-    if not ok:
-        raise ValueError(r)
+    run.post("shot", i, t, p)
 
 
-LOCAL.update(pick=_pick, save=_save, shot=_shot)
+def _render(run, jobs):
+    L = [f for _c, f in jobs if f]
+    if L:
+        allow(run, "write", "\n".join(L))
+    return run.post("render", jobs)
+
+
+def _menu(run, i):
+    script_accord.menu(run, i)
+    return run.post("run", i)
+
+
+LOCAL.update(pick=_pick, save=_save, shot=_shot, render=_render, run=_menu)
 
 
 # ---------------------------------------------------------------- lancer, répondre

@@ -635,3 +635,4 @@ l t_kitsu
 f ralenti
 l t_remarques
 f remarques_ecran
+l t_scripts_accords

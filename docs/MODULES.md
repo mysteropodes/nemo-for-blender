@@ -1,6 +1,6 @@
 # Every file
 
-The 661 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 662 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -354,6 +354,7 @@ The comp, its layers, the effects, the render.
 | `rive_calque.py` | Un .riv comme calque : il joue calé sur la timeline, ses entrées et son ViewModel sont des contrôles du calque, avec leurs clés |
 | `rive_options.py` | Comment un calque Rive se joue : sa taille, le cadrage de l'artboard dedans, son fond, la boucle d'une animation, l'instance du ViewModel, la souris |
 | `sans_kit.py` | Les modes de fusion dans la vue d'un Blender sans Nemo Kit |
+| `script_accord.py` | L'accord demandé avant qu'un script n'écrive un fichier, ne lance une commande ou n'enregistre : la question est posée, dessinée et reçue par le kit |
 | `script_calques.py` | Les calques, tels qu'un script d'After les lit, les règle et les crée |
 | `script_cles.py` | Les valeurs, les clés et les vitesses, telles qu'un script d'After les lit et les écrit |
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
