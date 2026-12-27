@@ -194,7 +194,7 @@ class AK_OT_remarque_fait(bpy.types.Operator):
         return context.window_manager.invoke_props_dialog(self, width=340, title="Effacer ce commentaire ?", confirm_text="Effacer", cancel_default=True)
 
     def draw(self, _context):
-        self.layout.label(text="C'est définitif : Édition › Annuler ne le rendra pas.", icon="WARNING")
+        self.layout.label(text="C'est définitif : Édition › Annuler ne le rendra pas.", icon="ERROR")
 
     def execute(self, context):
         s = context.scene
