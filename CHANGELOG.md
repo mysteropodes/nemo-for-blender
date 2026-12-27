@@ -63,7 +63,7 @@
 - The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
-- A layer that follows another one through an expression now stays right when its comp is placed in another comp: in the viewers, in the render, and after reopening the project.
+- A layer that follows another one through an expression now stays right when its comp is placed in another comp: in the viewers, in the render, and after reopening the project. Such a layer used to stay in the center there, and expressions on time or *wiggle* followed the wrong comp. An older project that does this will therefore render differently, and correctly. Projects without expressions in a placed comp render as before.
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
 - A project keeps the size, opacity and color of its drawing brushes. After a restart of Blender they were back to a small pale green brush.
 - One French word is gone from the English interface, in the range of **Follow a bone**.

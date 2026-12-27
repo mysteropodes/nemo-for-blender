@@ -424,7 +424,7 @@ def footer(k):
     if x0 >= 212:                                       # après la résolution : le menu des vues, puis la rotation quand elle y est
         if l < 680:                                     # à l'étroit, le reste est derrière les trois points (viewer.bar)
             x0, x1 = 302, 324
-        n = (118 if l >= 1000 else -46) - (0 if vue_tournee.READY and l >= 700 else 68 if vue_tournee.READY and l >= 380 else 90)
+        n = (118 if l >= 1000 else -46) - (0 if vue_tournee.READY and l >= 700 else 56 if vue_tournee.READY and l >= 380 else 90)
     elif l < 1000 and k == "res":
         x1 = 142
     return strip("VIEW_3D", "Composition", "VIEW", "TOOL_HEADER", x0 + n, x1 + n)

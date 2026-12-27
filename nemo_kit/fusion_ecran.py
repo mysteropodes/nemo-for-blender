@@ -112,7 +112,7 @@ def _shown(uv):
     return m
 
 
-def _plan(net):
+def _sur_plan(net):
     """L'écran couvre le cadre et le suit, même dans une vue tournée ou en miroir : sa place dans l'image se lit sur lui"""
     return net.vec("MULTIPLY_ADD", net("ShaderNodeTexCoord").outputs["Object"], (.501, .501, 0), (.5, .5, 0))
 
@@ -131,12 +131,12 @@ def _screen(scene, size):
         o = bpy.data.objects.new(NAME, me)
         o[SCREEN], o[LOW] = [0.0] * 6, 1
         o.hide_render = o.hide_select = o.show_in_front = True
-        me.materials.append(_shown(_plan))
+        me.materials.append(_shown(_sur_plan))
         me.materials[0][PLAN] = True
         scene.collection.objects.link(o)
     if not o.active_material.get(PLAN):                 # un projet d'avant la 0.8.5 : cet écran-là restait droit dans une vue tournée
         old, img = o.active_material, _picture(o)
-        o.data.materials[0] = _shown(_plan)
+        o.data.materials[0] = _shown(_sur_plan)
         o.active_material[PLAN] = True
         bpy.data.materials.remove(old)
         bpy.data.images.remove(img)
