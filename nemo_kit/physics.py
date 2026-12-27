@@ -8,7 +8,7 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, PointerProperty
 from mathutils import Vector
 from mathutils.geometry import convex_hull_2d
-from . import bench, cadres, expr_notes, exprs, follow, traj_cles
+from . import bench, cadres, expr_notes, exprs, follow, physique_cles, traj_cles
 from .comp import size_units
 from .reperes import ROT, T
 
@@ -309,13 +309,12 @@ def write(s, o, V, a, tol):
         bench.write(o, ROT, 2, bench.fit(F, R, math.radians(max(.15, tol / 2)), bench.breaks(R, math.radians(1))))
 
 
-def clear(o, a, b):
-    """Enlève les clés de position et de rotation de la partie simulée"""
-    from .poses_faites import T_remove
-    for p, I in (("location", (0, 1)), (ROT, (2,))):
-        for fc in list(T().curves_for(o, p)):
-            if fc.array_index in I:
-                T_remove(o, fc)
+def undo(o):
+    """Le calque reprend la place et les clés qu'il avait avant sa dernière simulation → ce qui était noté avant elle"""
+    d = json.loads(o.pop(KEEP))
+    physique_cles.restore(o, d.get("k", []))
+    o.location.xy, o.rotation_euler.z = d["p"], d["r"]
+    return d.get("avant")
 
 
 class AK_OT_physics(bench.Op, bpy.types.Operator):
@@ -339,23 +338,23 @@ class AK_OT_physics(bench.Op, bpy.types.Operator):
         if b - a < 5:
             return self.no("Il reste trop peu d'images : placer le temps au début de la chute")
         for o in L:                                     # une nouvelle simulation repart des mêmes places
-            if KEEP in o:
-                d = json.loads(o[KEEP])
-                if a == d["a"]:
-                    clear(o, a, b)
-                    o.location.xy, o.rotation_euler.z = d["p"], d["r"]
+            if KEEP in o and a == json.loads(o[KEEP])["a"]:
+                before = undo(o)
+                if before:
+                    o[KEEP] = json.dumps(before)
         s.frame_set(a)
         context.view_layer.update()
-        rest = {o: {"a": a, "p": list(o.location.xy), "r": o.rotation_euler.z} for o in L}
+        rest = {o: {"a": a, "p": list(o.location.xy), "r": o.rotation_euler.z, "k": physique_cles.read(o), "avant": json.loads(o[KEEP]) if KEEP in o else None} for o in L}
         wm = context.window_manager
         wm.progress_begin(a, b)
         R = simulate(s, q, L, still, a, b, wm.progress_update)
         wm.progress_end()
         n = 0
         for o, V in R.items():
-            clear(o, a, b)
+            left = physique_cles.cut(o, a)
             o[KEEP] = json.dumps(rest[o])
             write(s, o, V, a, q.tol)
+            physique_cles.join(o, a, left)
             n += sum(len(fc.keyframe_points) for p in ("location", ROT) for fc in T().curves_for(o, p))
         s.frame_set(a)
         bench.redraw()
@@ -388,10 +387,10 @@ class AK_OT_physics_role(bench.Op, bpy.types.Operator):
         else:
             for o in L:
                 o.pop(ROLE, None)
-                if KEEP in o:
-                    d = json.loads(o.pop(KEEP))
-                    clear(o, 0, 0)
-                    o.location.xy, o.rotation_euler.z = d["p"], d["r"]
+                while KEEP in o:                        # plusieurs simulations à la suite : jusqu'aux clés d'avant la première
+                    before = undo(o)
+                    if before:
+                        o[KEEP] = json.dumps(before)
         bench.redraw()
         return {"FINISHED"}
 

@@ -129,6 +129,18 @@ def seam(x):
     return turned
 
 
+def ends(x):
+    """Au bout d'un tracé ouvert, une poignée posée sur son point ne dit pas à Blender vers où va le tracé, et le calque s'y présente par la tranche : elle s'avance d'un millième du segment, ce qui ne se voit pas"""
+    for sp in x.data.splines:
+        P = sp.bezier_points
+        if sp.type != "BEZIER" or sp.use_cyclic_u or len(P) < 2:
+            continue
+        for p, q, side in ((P[0], P[1], "handle_right"), (P[-1], P[-2], "handle_left")):
+            if (getattr(p, side) - p.co).length < 1e-6 < (q.co - p.co).length:
+                p.handle_left_type = p.handle_right_type = "FREE"
+                setattr(p, side, p.co.lerp(q.co, 1e-3))
+
+
 def settle(s):
     todo = set()
     for o in s.objects:
@@ -159,6 +171,7 @@ def build(o):
     seam(x)
     g = o.constraints.new("TRANSFORM")                  # l'écart : une avance fixe, avant d'être porté par le tracé
     g.name, g.target, g.owner_space, g.target_space, g.map_to, g.mix_mode = GAP, x, "LOCAL", "LOCAL", "LOCATION", "ADD"
+    ends(x)
     c = o.constraints.new("FOLLOW_PATH")
     c.name, c.target, c.use_fixed_location, c.use_curve_follow = ON, x, True, turned
     c.forward_axis, c.up_axis = "TRACK_NEGATIVE_X" if (where == 0) != bool(x.get(BACK)) else "FORWARD_X", "UP_Z"

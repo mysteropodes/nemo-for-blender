@@ -1,6 +1,6 @@
 # Every file
 
-The 662 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 664 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -321,6 +321,7 @@ The comp, its layers, the effects, the render.
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
+| `physique_cles.py` | Les clés qu'un calque avait avant une simulation : rangées avec lui, coupées là où la chute commence, remises quand on enlève la physique |
 | `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot_place.py` | Déplacer le pivot d'un calque sans que son dessin bouge |
 | `pixels.py` | Écrire des PNG, connaître la taille d'une image sans l'ouvrir, et ranger les images tirées d'un document (SVG, .ai, PSD) |
@@ -418,6 +419,7 @@ The comp, its layers, the effects, the render.
 | `voir_suivi.py` | Pendant qu'on déplace un calque, les compos où il se montre le voient bouger tout de suite |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
+| `web_temps.py` | Le temps d'un export Lottie : ce que lit chaque calque à chaque image de la compo, et quand il se voit |
 
 ## Interface
 

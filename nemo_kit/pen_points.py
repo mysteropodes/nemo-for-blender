@@ -44,7 +44,8 @@ def insert(q, a, t):
     W = q.get("plume")
     if W:
         W.insert(a + 1, W[a] + (W[b] - W[a]) * t)
-    if (p1 - p0).length < 1e-6 and (p2 - p3).length < 1e-6:                # segment droit : point d'angle
+    tiny = max(1e-6, (p3 - p0).length * 1.1e-3)                            # follow.ends avance d'un millième celles des bouts
+    if (p1 - p0).length < tiny and (p2 - p3).length < tiny:                # segment droit : point d'angle
         c = p0.lerp(p3, t)
         q["pts"].insert(a + 1, [c, c.copy(), c.copy(), False])
         return a + 1

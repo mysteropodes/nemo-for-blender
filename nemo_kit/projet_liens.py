@@ -138,12 +138,17 @@ def collect(folder, used_only=True):
             while d.casefold() in taken:
                 d, i = f"{d} {i}", i + 1
             taken.add(d.casefold())
+        files = sequence(x.path) if x.kind == "SEQUENCE" else [x.path]
+        if len(files) > 1:                              # deux suites qui commencent toutes deux à 0001 : la seconde a son dossier, sinon elle écrase les images de la première
+            own, i = d, 1
+            while any(os.path.join(d, os.path.basename(f)).casefold() in taken for f in files):
+                d, i = os.path.join(own, os.path.basename(os.path.dirname(x.path)) or "Suite") + (f" {i}" if i > 1 else ""), i + 1
+            taken |= {os.path.join(d, os.path.basename(f)).casefold() for f in files}
         stem, ext = os.path.splitext(x.name)
         to, i = os.path.join(d, x.name), 2
-        while to.casefold() in taken:
+        while len(files) < 2 and to.casefold() in taken:
             to, i = os.path.join(d, f"{stem} {i}{ext}"), i + 1
         taken.add(to.casefold())
-        files = sequence(x.path) if x.kind == "SEQUENCE" else [x.path]
         os.makedirs(os.path.join(folder, d), exist_ok=True)
         for f in files:
             shutil.copy2(f, os.path.join(folder, d, os.path.basename(f)) if len(files) > 1 else os.path.join(folder, to))
@@ -154,6 +159,9 @@ def collect(folder, used_only=True):
     return out, len(moved), missing
 
 
+COPY = []                                               # une copie du projet s'enregistre avec les chemins de son nouveau dossier
+
+
 class elsewhere:
     """Le temps d'enregistrer la copie, les chemins sont ceux du nouveau dossier. Tout revient après, même si l'enregistrement échoue"""
 
@@ -161,6 +169,7 @@ class elsewhere:
         self.moved, self.was = moved, []
 
     def __enter__(self):
+        COPY.append(self)
         for i in bpy.data.images:
             to = self.moved.get(P.full(i.filepath, i.library)) if i.filepath and i.library is None else None
             if to:
@@ -179,6 +188,7 @@ class elsewhere:
                 x[k] = to
 
     def __exit__(self, *_a):
+        COPY.remove(self)
         for x, k, v in reversed(self.was):
             if k in {"ak_son", "ak_de"}:
                 x[k] = v

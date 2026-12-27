@@ -1543,6 +1543,7 @@
 "Ce fichier est protégé par un mot de passe": "This file is password protected",
 "Ce fichier est trop volumineux": "This file is too large",
 "Ce fichier est vide": "This file is empty",
+"Ce fichier existait déjà : enregistré sous « {0}{1} »": "This file already existed: saved as “{0}{1}”",
 "Ce fichier n'est pas un .ase": "This file is not an .ase",
 "Ce fichier n'est pas un PDF": "This file is not a PDF",
 "Ce fichier n'est pas un SVG": "This file is not an SVG",
