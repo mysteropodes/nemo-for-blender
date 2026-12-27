@@ -1,13 +1,64 @@
-"""Barre flottante : la souris qui file vers le menu ouvert passe sur les boutons voisins sans le changer."""
-seen = {"at": None, "menu": None}      # dernière place de la souris, cadre du menu à l'écran
+"""Barre flottante : la souris qui va vers le menu ouvert passe sur les boutons voisins sans le changer, même lentement.
+Tant qu'elle reste dans le triangle qui va du bouton quitté au menu, et qu'elle bouge, le menu tient."""
+import time
+import bpy
+
+REST = .5                                               # arrêtée plus longtemps que ça sur un autre bouton : c'est lui qu'elle voulait
+seen = {"from": None, "menu": None}                     # où la souris a quitté le bouton du menu ouvert ; cadre du menu à l'écran
+_last = [None, 0.0]                                     # la dernière place de la souris, et depuis quand
 
 
-def toward(x, y):
-    """Vrai si la souris, sur sa lancée, arrive dans le menu ouvert"""
-    old, box = seen["at"], seen["menu"]
-    seen["at"] = x, y
-    if not old or not box:
+def inside(a, box, x, y):
+    """Vrai dans le triangle qui va de a au bord du menu"""
+    if box[1] <= a[1] <= box[3]:
         return False
-    dx, dy = x - old[0], y - old[1]
-    gap = (box[1] + box[3]) / 2 - y
-    return dy * gap > 0 and box[0] <= x + dx * gap / dy <= box[2]
+    edge = box[3] if a[1] > box[3] else box[1]
+    k = (a[1] - y) / (a[1] - edge)
+    near = min(1.0, k + 1 / abs(a[1] - edge))           # la souris compte en pixels entiers : un de marge
+    return 0 < k <= 1 and a[0] + (box[0] - a[0]) * near - 2 <= x <= a[0] + (box[2] - a[0]) * near + 2
+
+
+def choose(over, h, at):
+    """Le menu à montrer quand la souris est en at, sur h"""
+    was, tile, now, at = over["open"], h[1] if h and h[0] == "tile" else "", time.monotonic(), tuple(at)
+    if at != _last[0]:
+        _last[:] = at, now
+    if tile and tile == was:
+        seen["from"] = at
+        return was
+    box = seen["menu"]
+    if was and box and box[0] <= at[0] <= box[2] and box[1] <= at[1] <= box[3]:
+        seen["from"] = None                             # arrivée
+        return was
+    if was and seen["from"] and box and inside(seen["from"], box, *at) and now - _last[1] < REST:
+        if not bpy.app.timers.is_registered(_later):
+            _later.over = over
+            bpy.app.timers.register(_later, first_interval=REST + .05)
+        return was
+    if h and not tile and h[0] not in {"handle", "grip", "fold"}:
+        return was                                      # entre deux boutons
+    seen["from"] = at if tile else None
+    return tile
+
+
+def _later():
+    """La souris s'est arrêtée en route : rien ne le dit à la barre, il faut y revenir"""
+    over = _later.over
+    if not seen["from"] or not over["open"]:
+        return None
+    wait = _last[1] + REST - time.monotonic()
+    if wait > 0:
+        return wait + .02
+    h = over["hot"]
+    over["open"], seen["from"] = h[1] if h and h[0] == "tile" else "", None
+    for w in bpy.context.window_manager.windows:
+        for a in w.screen.areas:
+            if a.type == "VIEW_3D":
+                a.tag_redraw()
+    return None
+
+
+def forget():
+    if bpy.app.timers.is_registered(_later):
+        bpy.app.timers.unregister(_later)
+    seen.update({"from": None, "menu": None})

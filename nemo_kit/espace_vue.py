@@ -7,8 +7,8 @@ from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Matrix, Quaternion, Vector
 from . import espace
 from .espace_plan import busy, toward
-from .gfx import Pen
-from .reperes import T
+from .gfx import Pen, text, width
+from .reperes import T, gesture
 from .strokes2d import live, tool
 from .style import rgb
 
@@ -89,10 +89,18 @@ def under(context, x, y):
     return Matrix.Translation(p) @ m.to_3x3().to_4x4(), True
 
 
+def _warn(x, y):
+    """À côté de la souris : ici un clic ne dessine pas encore, il tourne la vue"""
+    s, p, u = "Plan vu par la tranche : un clic tourne la vue", Pen(), T().ui_scale()
+    p.rect(x + 16 * u, y - 34 * u, x + 32 * u + width(s, 11 * u), y - 12 * u, rgb("10141C", .88), 5 * u)
+    p.flush()
+    text(x + 24 * u, y - 27 * u, s, 11 * u, rgb("FFFFFF"))
+
+
 def _cursor(xy):
     c = bpy.context
     try:
-        if c.region_data is None or not espace.active(c) or c.mode != "PAINT_GREASE_PENCIL" or live["on"] or busy() or c.screen.is_animation_playing or tool(c) not in {"BRUSH", "G_LINE", "G_BOX", "G_CIRCLE"}:
+        if c.region_data is None or not espace.active(c) or c.mode != "PAINT_GREASE_PENCIL" or live["on"] or busy() or gesture() or c.screen.is_animation_playing or tool(c) not in {"BRUSH", "G_LINE", "G_BOX", "G_CIRCLE"}:
             return
         r, r3 = c.region, c.region_data
         x, y = xy[0] - r.x, xy[1] - r.y
@@ -100,6 +108,8 @@ def _cursor(xy):
             return
         m, good = under(c, x, y)
         if not good:
+            if c.scene.ak_espace.kind != "SHAPES" and aim(c) is not None:
+                _warn(*xy)
             return
         p, u = m.translation, T().ui_scale()
         size = espace.size_at(c, p) * 16 * u

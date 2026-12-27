@@ -7,5 +7,6 @@
 "Ce plan se voyait par la tranche : la vue se tourne vers lui": "该平面正好侧对视线：视图会转向它",
 "Tourner la vue vers le plan": "将视图转向平面",
 "Amène la vue en douceur vers cette orientation": "将视图平滑转到该方向",
-"Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer": "平面就像一张纸：拖动边缘可倾斜，拖动角上的箭头可前后移动"
+"Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer": "平面就像一张纸：拖动边缘可倾斜，拖动角上的箭头可前后移动",
+"Plan vu par la tranche : un clic tourne la vue": "平面侧对视线：点击即可转动视图"
 }
