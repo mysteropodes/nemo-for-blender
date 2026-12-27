@@ -1,6 +1,6 @@
 # Every file
 
-The 621 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 623 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -63,6 +63,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `projet_zones.py` | Où est chaque chose dans le panneau Projet |
 | `psd_lu.py` | Lire les octets d'un fichier Photoshop : compressions, descripteurs, couleurs |
 | `relations.py` | Ce que les traits d'un dessin sont les uns pour les autres : qui touche qui, à quel endroit et de quel côté |
+| `remarques.py` | Les commentaires à l'image : leur forme, et comment deux listes se réunissent sans rien perdre |
 | `rig_math.py` | Les calculs de Shapper Pins, en pixels de calque : influences, déformation, bras à deux os, ressorts et vent |
 | `rig_zone.py` | Influences qui suivent la forme : la distance entre un point et un pin se mesure dans la matière, sans traverser le vide |
 | `rive_atelier.py` | L'atelier des calques Rive : un seul fil, à part, joue les .riv et écrit leurs images pendant qu'on travaille |
@@ -325,6 +326,7 @@ The comp, its layers, the effects, the render.
 | `puppet.py` | Marionnette : des coins posés sur un calque le déforment sans l'écraser, comme les coins de marionnette d'After |
 | `rangement.py` | Le dossier où le kit range ses réglages, à part de tous les projets |
 | `remap.py` | Le temps des vidéos et des suites d'images, comme dans After : le métrage suit son calque quand on le déplace, garde sa vraie vitesse quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers |
+| `remarques_compo.py` | Les commentaires d'une compo, rangés dans le projet : les lire, les écrire, et ne pas les perdre quand on annule un geste |
 | `renommer.py` | Renommer un calque, et le faire suivre dans les expressions qui le citent |
 | `reperes.py` | Où l'on en est : la timeline du kit, son espace de travail, la compo, et comment After écrit une valeur |
 | `repetes.py` | Répéter des images et faire l'aller-retour, avec des dessins liés ou des copies ; rendre des dessins indépendants |
