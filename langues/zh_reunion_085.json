@@ -45,5 +45,8 @@
  "Un nul suit chaque point": "每个点有一个空对象跟随",
  "Un nul suit chaque point, rotation comprise": "每个点有一个空对象跟随，包括旋转",
  "VHS, cassette, magnétoscope, années 80, bande, tracking, analogique": "VHS, 录像带, 录像机, 80 年代, 磁带, 循迹, 模拟信号",
- "{0} points : {1} au plus": "{0} 个点：最多 {1} 个"
+ "{0} points : {1} au plus": "{0} 个点：最多 {1} 个",
+"Rejouer le clic qui vient de fermer le choix de la couleur": "重新执行刚才关闭颜色选择器的点击",
+"Reprendre le trait": "继续笔触",
+"Choisir la couleur du dessin": "选择绘画颜色"
 }

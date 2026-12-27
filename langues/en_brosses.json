@@ -147,5 +147,8 @@
 "Bouts": "Tips",
 "Bec": "Nib",
 "Une plume ronde ou plate, et son angle": "A round or flat nib, and its angle",
-"Texture": "Texture"
+"Texture": "Texture",
+"Rejouer le clic qui vient de fermer le choix de la couleur": "Replay the click that just closed the color picker",
+"Reprendre le trait": "Resume the stroke",
+"Choisir la couleur du dessin": "Pick the drawing color"
 }
