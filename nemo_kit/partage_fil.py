@@ -20,6 +20,7 @@ PETIT, COURT, PLEIN, RETARD, LENT = 2 ** 19, 2 ** 14, 2 ** 28, 5000, 2 ** 31    
 MOITIE = re.compile(rb"(?<!\\)(?:\\\\)*\\u[dD][89a-fA-F]")   # une moitié de caractère : aucun texte n'en contient, et elle ne se réécrit pas
 ATTENTE, SILENCE, BAT = 8.0, 45.0, 10.0                 # secondes : pour se saluer, avant de croire l'autre parti, entre deux signes de vie
 COURTS, OBJETS = {"salut", "ici", "media", "redis", "vie"}, 20       # OBJETS : un texte JSON, une fois lu, pèse vingt fois plus en mémoire
+BLOQUE = 120.0                                          # secondes sans pouvoir rien lui envoyer : il ne lit plus
 INVITES, GARDEES, FILE, PAREILS = 24, 8, 5000, 4        # GARDEES : places que ceux qui ne font que commenter ne prennent pas ; FILE : messages d'une même personne qui attendent d'être lus, avant de la faire patienter ; PAREILS : visiteurs d'une même adresse en train de se présenter
 
 
@@ -74,6 +75,7 @@ class Lien:
         self.vite, self.lourd = collections.OrderedDict(), collections.deque()       # les petits messages passent devant
         self.sort, self.entre, self.fichiers, self.nombre, self.poids = memoryview(b""), bytearray(), {}, 0, 0      # nombre, poids : ses messages qui attendent d'être lus
         self.vu, self.dit, self.ferme, self.suivant, self.rang = time.monotonic(), 0.0, False, 1, 0
+        self.laisse = False                             # l'hôte l'a laissé entrer. Avant, il ne peut que se présenter
 
     def depose(self, m, fichier=None, cle=None):
         """cle : un message plus récent de la même clé remplace celui qui n'est pas encore parti (la souris, une valeur qu'on tire)"""
@@ -166,11 +168,22 @@ class Fil:
         with self.verrou:
             q = self.liens.get(n)
             if q is not None and not q.ferme:
-                q.depose(m, fichier, cle)
                 (a, b), peu = q.entasse(), q.role == "commenter" and self.cles          # peu : on ne lui fait pas confiance, et ils peuvent être seize
                 if len(q.lourd) + len(q.vite) > RETARD or a > (PLEIN // 16 if peu else PLEIN) or b > (PLEIN if peu else LENT):
                     q.ferme = True                      # il ne lit plus rien
+                q.depose(m, fichier, cle)               # après le compte : un seul gros colis ne fait sortir personne
         self._sonne()
+
+    def laisse(self, n):
+        """L'hôte l'accepte : il peut parler"""
+        with self.verrou:
+            if n in self.liens:
+                self.liens[n].laisse = True
+
+    def projets(self):
+        """Combien de personnes sont en train de recevoir le projet : chacune en garde une copie en mémoire"""
+        with self.verrou:
+            return sum(any(q[0].get("t") == "bienvenue" for q in list(x.lourd)[:3]) for x in self.liens.values())
 
     def admet(self, n, taille):
         """Les fichiers qu'on accepte de lui, jusqu'à cette taille. Personne n'en envoie avant d'être présenté"""
@@ -364,6 +377,7 @@ class Fil:
                     q.sort, q.dit = memoryview(b), time.monotonic()
                 try:
                     q.sort = q.sort[q.s.send(q.sort):]
+                    q.dit = time.monotonic()
                 except (ssl.SSLWantReadError, ssl.SSLWantWriteError):
                     break
                 except (OSError, ValueError):
@@ -404,6 +418,8 @@ class Fil:
                 raise ValueError("message refusé")
             if len(q.entre) < TETE.size + t:
                 return
+            if self.cles and not q.laisse and (sorte == 68 or t > 1024):
+                raise ValueError("pas encore entré")
             b = bytes(memoryview(q.entre)[TETE.size:TETE.size + t])
             del q.entre[:TETE.size + t]
             if sorte == 68:
@@ -421,7 +437,7 @@ class Fil:
             if m.pop("rate", None):                     # l'autre n'a pas pu lire son fichier jusqu'au bout
                 f = n = None
             t = m.get("t")
-            if t.__class__ is str and t in COURTS and len(b) > COURT:
+            if self.cles and not q.laisse and t not in ("salut", "vie") or t.__class__ is str and t in COURTS and len(b) > COURT:
                 raise ValueError("message refusé")
             if t != "vie":
                 self._range_message(q, m, f if f is not None else b"" if n else None, len(b) * OBJETS + len(f or b""))
@@ -452,6 +468,8 @@ class Fil:
                 self._quitte(q, "renvoye")
             elif t - q.vu > SILENCE:
                 self._quitte(q, "silence")
+            elif len(q.sort) and t - q.dit > BLOQUE:
+                self._quitte(q, "silence")
             elif t - q.dit > BAT and not len(q.sort):
                 with self.verrou:
                     q.depose({"t": "vie"}, cle="vie")
@@ -461,6 +479,8 @@ class Fil:
             if self.liens.pop(q.n, None) is None:
                 return
             q.ferme = True
+            if self.cles and sum(r[5] for r in self.recus if r[0] == "message" and r[4] == q.role and r[1] not in self.liens) > (PLEIN if q.fichier else PLEIN // 16):
+                self._oublie_messages(q.n)              # revenir sans cesse ne contourne pas sa part
         try:
             self.sel.unregister(q.s)
         except (KeyError, ValueError):
@@ -468,6 +488,13 @@ class Fil:
         q.s.close()
         _oublie()
         self.recus.append(("sort", q.n, raison))
+
+    def _oublie_messages(self, n):
+        garde = [r for r in self.recus if r[0] != "message" or r[1] != n]
+        self.poids -= sum(r[5] for r in self.recus if r[0] == "message" and r[1] == n)
+        self.derniers = {k: r for k, r in self.derniers.items() if r[1] != n}
+        self.recus.clear()
+        self.recus.extend(garde)
 
     def _range(self):
         for q in list(self.liens.values()):

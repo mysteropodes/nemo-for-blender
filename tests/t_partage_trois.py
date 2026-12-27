@@ -1,6 +1,7 @@
 """Travailler à plusieurs, à trois : chacun bouge, dessine, range, renomme et commente au hasard, sans s'attendre ; quand tout se calme, les trois projets doivent être les mêmes. Trois Blender"""
 import sys, os, random, subprocess, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
+import porte
 from bl_ext.user_default.nemo_kit import comp_empreinte, dossiers_lus, comp_layer, folders, partage_colis as C, partage_empreinte as E, partage_messages as P, partage_session as PS, remarques as R, remarques_compo as RC
 QUI = next((x for x in ("BEN", "ZOE") if x in sys.argv), "ANA"); D = os.path.join(OUT, "trois"); TOURS = 4
 def tourne(t, cond=None):

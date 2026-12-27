@@ -1,6 +1,7 @@
 """Travailler à plusieurs : annuler juste après avoir reçu le travail d'un autre ne défait que le sien, une étape à la fois ; changer un calque qui vient d'arriver, ou que l'autre efface, ne se perd pas"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
+import porte
 from bl_ext.user_default.nemo_kit import partage_bilan as B, partage_colis as C, partage_empreinte as E, partage_etat, partage_messages as P, partage_session as PS
 compo(640, 360); s = bpy.context.scene; c = "x"
 for _ in range(3): bpy.ops.nemo_kit.add_layer(kind="RECT")

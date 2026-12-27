@@ -3,6 +3,7 @@ import sys, os, subprocess; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from ecran import ok as _ok
 from bpy_extras.view3d_utils import location_3d_to_region_2d
+import porte
 from bl_ext.user_default.nemo_kit import partage_colis as C, partage_empreinte as E, partage_session as PS, reperes
 ANA = "INVITE" not in sys.argv; D = os.path.join(OUT, "partage_ecran_duo"); N = bpy.ops.nemo_kit; RIEN = {}; MORT = lambda: os.path.exists(os.path.join(D, "mort"))
 def ok(n, c, i=""): _ok(("" if ANA else "chez l'invité : ") + n, c, i if not c else "")

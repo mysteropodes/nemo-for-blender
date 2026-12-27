@@ -1,6 +1,7 @@
 """Travailler à plusieurs, sécurité : fichiers piégés, chemins qui sortent du dossier, mauvais code, messages abîmés. Rien de ce qui arrive ne doit lancer du code ni toucher au disque ailleurs"""
 import collections, functools, sys, os, time, zlib, socket, struct, json; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
+import porte
 from bl_ext.user_default.nemo_kit import expr_sur, partage_code as K, partage_colis as C, partage_empreinte as E, partage_fil as F, partage_medias as M, partage_messages as P, partage_session as PS, partage_sur as S, rive_calque
 def refuse(f, *a):
     try: f(*a)
@@ -107,7 +108,7 @@ def commente():
 commente()
 def dehors(nom, *M_, salue=True):
     f, q = invite("modifier", K.cle(fort, "modifier"))
-    if salue: f.envoie(1, {"t": "salut", "nom": "Eve", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
+    if salue: f.envoie(1, {"t": "salut", "nom": "Eve", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE, "jeton": os.urandom(16).hex()}); attend(lambda: len(ses.gens) == 2)
     for m, b in M_: f.envoie(1, m, b)
     q = []; ok(nom, attend(lambda: q.extend(e[0] for e in f.ramasse()) or "sort" in q) and PS.ouverte() is ses, q); f.arrete(); attend(lambda: len(ses.gens) == 1)
 c = s[E.PART]; avant = {u: E.calque(o) for u, o in E.suivis(s).items()}
@@ -128,7 +129,7 @@ dehors("moitié de caractère", ({"t": "ici", "c": "\ud800", "f": 1, "s": []}, N
 dehors("média sans nom", ({"t": "media"}, None))
 dehors("noms qui n'en sont pas", ({"t": "lot", "c": c, "noms": 5}, b"")); dehors("fond infini", ({"t": "lot", "c": c, "reg": {"fond": [float("nan")]}}, b""))
 ok("le projet n'a pas bougé", avant == {u: E.calque(o) for u, o in E.suivis(s).items()} and not os.path.exists(TEMOIN))
-f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
+f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE, "jeton": os.urandom(16).hex()}); attend(lambda: len(ses.gens) == 2)
 # un fichier réécrit pendant qu'il part
 GROS = os.path.join(base, "film.mov"); open(GROS, "wb").write(b"a" * 40 * 2 ** 20); vu = M.Lecture(GROS); ok("un fichier se lit par morceaux", vu[0:5] == b"aaaaa" and len(vu[len(vu) - 3:len(vu) + 9]) == 3)
 n = max(ses.fil.tous()); f1._plein = lambda _q: True; ses.fil.envoie(n, {"t": "fichier", "id": "1", "nom": "film.mov"}, vu); attend(lambda: ses.fil.liens[n].lourd[0][2] > 0); open(GROS, "wb").write(b"b" * 99); del f1._plein; ses.fil.envoie(n, {"t": "fichier", "id": "2", "nom": "petit.png"}, b"fin")
@@ -137,7 +138,7 @@ class Lent(M.Lecture):
     def __getitem__(self, k): time.sleep(1); return super().__getitem__(k)
 ses.fil.envoie(n, {"t": "fichier", "id": "3", "nom": "x"}, Lent(GROS)); time.sleep(.3); t = time.time(); ses.fil.tous(); ses.fil.ramasse(); ok("un disque lent ne fige pas Blender", time.time() - t < .3, time.time() - t); attend(lambda: False, 1.5)
 # une avalanche de petits messages pendant que Blender est occupé
-f2, _q = invite("modifier", K.cle(fort, "modifier")); f2.envoie(1, {"t": "salut", "nom": "Ben", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 3); a, b = sorted(n for n in ses.gens if n)
+f2, _q = invite("modifier", K.cle(fort, "modifier")); f2.envoie(1, {"t": "salut", "nom": "Ben", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE, "jeton": os.urandom(16).hex()}); attend(lambda: len(ses.gens) == 3); a, b = sorted(n for n in ses.gens if n)
 for i in range(4000): f1.envoie(1, {"t": "ici", "c": c, "f": i, "s": []})
 time.sleep(1); f2.envoie(1, {"t": "ici", "c": c, "f": 7, "s": []}); time.sleep(.5); ok("quatre mille souris n'en font qu'une", len(ses.fil.recus) <= 2, len(ses.fil.recus)); attend(lambda: ses.ici.get(b, {}).get("f") == 7 and ses.ici.get(a, {}).get("f") == 3999); ok("la dernière compte, et l'autre est entendu", (ses.ici[a]["f"], ses.ici[b]["f"]) == (3999, 7), ses.ici)
 vrai, F.FILE = F.FILE, 50
@@ -146,7 +147,7 @@ time.sleep(1); f2.envoie(1, {"t": "redis", "c": c}); time.sleep(.5); k = collect
 f2.envoie(1, {"t": "ici", "c": c, "f": 1, "s": [[]] * 9000}); attend(lambda: b not in ses.gens); ok("une souris démesurée est refusée", set(ses.gens) == {0, a}, ses.gens); f2.arrete()
 f3, _q = invite("commenter", K.cle(sec, "commenter")); attend(lambda: len(ses.fil.tous()) == 2); ses.renvoie(a); attend(lambda: a not in ses.gens); ok("ses autres liaisons sont coupées aussi", attend(lambda: not ses.fil.tous()), ses.fil.tous()); f3.arrete()
 f, q = invite("commenter", K.cle(sec, "commenter")); ok("sorti, son code ne marche plus", q and q[0][0] == "rate", q); f.arrete(); f1.arrete(); sec = K.lit(ses.codes["commenter"])[1]
-f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2); ok("le nouveau code marche", len(ses.gens) == 2, ses.gens)
+f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE, "jeton": os.urandom(16).hex()}); attend(lambda: len(ses.gens) == 2); ok("le nouveau code marche", len(ses.gens) == 2, ses.gens)
 # quelqu'un qui donne signe de vie mais ne lit plus rien : ce qu'on lui envoie s'entasse chez l'hôte
 MO = b"0" * 2 ** 20
 def muet(role, cle, m, f, fois):
@@ -155,7 +156,7 @@ def muet(role, cle, m, f, fois):
     for i in range(fois):
         ses.fil.envoie(n, m, f); haut = max(haut, sum(lien.entasse()))
     attend(lambda: n not in ses.fil.tous(), 2); la = n in ses.fil.tous(); x.arrete(); attend(lambda: len(ses.fil.tous()) == 1); return haut / 2 ** 20, la
-h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "lot"}, MO, 400); ok("un muet qui commente ne garde pas plus de 256 Mo chez l'hôte", 200 < h < 258 and not la, (h, la))
+h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "lot"}, MO, 400); ok("un muet qui commente ne garde pas plus de 256 Mo chez l'hôte", 200 < h < 260 and not la, (h, la))
 h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "rem", "x": "0" * 2 ** 22}, None, 80); ok("en messages, seize fois moins", 8 < h < 21 and not la, (h, la))
 h, la = muet("commenter", K.cle(sec, "commenter"), {"t": "bienvenue"}, MO, 400); ok("un gros projet au début ne fait sortir personne", h < 1 and la, (h, la))
 h, la = muet("modifier", K.cle(fort, "modifier"), {"t": "lot"}, MO, 400); ok("celui qui modifie a plus de place", h > 380 and la, (h, la))

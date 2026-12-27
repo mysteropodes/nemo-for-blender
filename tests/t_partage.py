@@ -1,6 +1,7 @@
 """Travailler à plusieurs : gestes des deux côtés, conflit, annuler, dossiers, compo posée, commentaires, calque effacé. Deux Blender"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from a_deux import *
+import porte
 from bl_ext.user_default.nemo_kit import folders, remarques as R, remarques_compo as RC
 if HOTE:
     compo(1280, 720); s = bpy.context.scene

@@ -4,7 +4,7 @@ import os
 import re
 import time
 import bpy
-from . import partage_avis, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
+from . import partage_avis, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
 from .partage_medias import en_voyage
 from .reperes import T, backstage, gesture, in_comp
 
@@ -16,6 +16,7 @@ RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "
 RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le rôle est le sien : il écoute l'hôte dans les deux cas
 LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
 IMAGE = 1048574
+PROJETS = 3                                             # envois du projet entier à la fois : chacun en garde une copie en mémoire
 REDITE, REPOS = 4.0, 10                                 # secondes entre deux compos redites à une même personne ; une seconde de travail pour quelqu'un laisse ensuite dix secondes à Blender
 NUMERO = re.compile(r"[0-9a-f]{12}")
 
@@ -73,15 +74,16 @@ def _salut(s, n, m, _b, droit):
         s.fil.envoie(n, {"t": "non", "r": "version", "blender": list(bpy.app.version[:2])})
         return
     s.saluent.add(n)
-    if re.fullmatch(r"[0-9a-f]{32}", str(m.get("jeton"))):
-        s.jetons[n] = m["jeton"]
-    s.arrivees.append((n, un_nom(m["nom"]), droit))
+    if not re.fullmatch(r"[0-9a-f]{32}", str(m.get("jeton"))):
+        raise ValueError("pas encore présenté")
+    s.jetons[n] = str(m["jeton"])
+    partage_entree.frappe(s, n, un_nom(m["nom"]), droit)
 
 
 def accueille(s):
     """Une arrivée à la fois : le projet entier s'enregistre pour chacune"""
     t = time.monotonic()
-    if not s.arrivees or s.prepare is not None and not s.prepare.pret or t < s.arrivee_apres:
+    if not s.arrivees or s.prepare is not None and not s.prepare.pret or t < s.arrivee_apres or s.fil.projets() >= PROJETS:
         return
     n, nom, droit = s.arrivees.pop(0)
     try:

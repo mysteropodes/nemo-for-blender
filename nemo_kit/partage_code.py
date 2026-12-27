@@ -27,6 +27,16 @@ def cle(s, role):
     return hmac.new(s, b"nemo-kit partage " + role.encode(), hashlib.sha256).digest()
 
 
+def jeton(moi, s):
+    """Ce qui me fait reconnaître dans ce partage-ci. Tiré de l'invitation : l'hôte d'un autre partage ne peut pas s'en servir pour se faire passer pour moi"""
+    return hmac.new(moi, b"nemo-kit jeton " + s, hashlib.sha256).hexdigest()[:32]
+
+
+def numero(jeton):
+    """Quatre chiffres, les mêmes chez l'hôte et chez qui frappe"""
+    return f"{int(hashlib.sha256(b'nemo-kit numero ' + jeton.encode()).hexdigest(), 16) % 10000:04d}"
+
+
 def ecrit(role, s, adresses):
     """Le code d'une invitation. adresses : [(adresse, port)]"""
     b = bytearray([VERSION, ROLES.index(role)]) + s
