@@ -94,7 +94,7 @@ def plateau():
 def rouges(i): q = i[:, :, :3].astype(int); return round(float(((q[:, :, 0] > 90) & (q[:, :, 1] < 70) & (q[:, :, 2] < 70)).mean() * 100), 2)
 def scene_vue(): D["sc"] = image(); ok("le viewer montre la scène 3D", rouges(D["sc"]) > .5, rouges(D["sc"])); photo("scene"); logo()
 def scene_reste(): ok("on travaille ailleurs", S() == D["A"]); S().frame_set(30); voir.etat["V1"].vieux = True
-def scene_tenue(): ok("à la même image", D["B"].frame_current == 30, D["B"].frame_current); pareil("verrouillé, il la montre toujours", image(), D["sc"]); photo("scene_tenue"); D["P"].objects["Poteau"].location.x = 1.5; voir.etat["V1"].vieux = True
+def scene_tenue(): ok("à la même image", D["B"].frame_current == 30, D["B"].frame_current); print("COULEURS avant, après :", *[[tuple(int(v) for v in q[y, x, :3]) for y in (4, 22, 40) for x in (4, 40, 75)] for q in (reduite(D["sc"], 80, 45), reduite(image(), 80, 45))]); pareil("verrouillé, il la montre toujours", image(), D["sc"]); photo("scene_tenue"); D["P"].objects["Poteau"].location.x = 1.5; voir.etat["V1"].vieux = True
 def scene_suit(): d = abs(image()[:, :, :3].astype(int) - D["sc"][:, :, :3].astype(int)).max(2); ok("le poteau déplacé dans la scène se déplace dans le viewer", (d > 24).mean() * 100 > .5, round(float((d > 24).mean() * 100), 2)); photo("scene_suit"); d3("V1", "LIBRE1")
 def scene_libre(): ok("une vue libre ne casse rien", voir.etat["V1"].fait[3][0] == "LIBRE1" and voir.etat["V1"].tex is not None); photo("scene_libre")
 # ---------- la barre du bas et les vues 3D
