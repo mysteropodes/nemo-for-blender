@@ -3,6 +3,7 @@ import bpy
 from . import dossiers_lus as folders, index
 from .fx_pile import stack as effects
 from .film_marques import FILM, SHEET, shots
+from . import decor_marques as decor
 from .reperes import SHOT
 
 PLAN = "ak_ecran_plan"                                  # sur la matière de l'écran : elle lit l'image sur lui, et non dans la fenêtre
@@ -97,6 +98,8 @@ def world(o):
 
 def level(o):
     """Sa hauteur dans la pile. Un bloc penché reste une seule image : ses calques gardent leur rang au-dessus de lui, au lieu de passer derrière ceux d'à côté"""
+    if decor.est(o):
+        return decor.FOND                               # une scène 3D : dans toutes les tranches, chacune en coupe un morceau en profondeur
     m, k, q = world(o), None, o.parent
     while q is not None:
         k, q = q if q.get(BLOC) else k, q.parent
@@ -115,7 +118,7 @@ def drawn(scene, on):
 def program(scene, objs, way=1, open_top=False):
     """La pile, du bas vers le haut ; open_top : une dernière tranche, même vide, pour un calque ajouté plus tard au-dessus de tout : (bas, haut, mode ou None). "(" ouvre un dossier composé d'un bloc, (")", mode) le referme, après ("dim", contrôles) s'il a une opacité à lui. ("fx", calque, sur le fond aussi) : ses effets, sur ce qui est dessous"""
     z = {o: level(o) * way for o in objs}
-    every, fx = sorted(z.values()), cuts(scene)
+    every, fx, partout = sorted(z.values()), cuts(scene), decor.du(scene) in z       # partout : les objets d'une scène 3D peuvent être entre deux calques, ou devant tous
 
     def walk(nodes, up=()):                             # up : les dossiers ordinaires autour, dont le prochain bloc prend l'opacité
         out, seen, at = [], [], []                      # at : pour chaque nœud, les hauteurs de ce qui s'y dessine
@@ -138,7 +141,7 @@ def program(scene, objs, way=1, open_top=False):
             seen += own
         for i, n in enumerate(nodes):                   # un calque d'effets n'a pas de hauteur à lui : juste au-dessus de son voisin du dessous, sinon juste sous celui du dessus
             if n[1] in fx:
-                low, up = next((q for q in at[i + 1:] if q), None), next((q for q in at[:i][::-1] if q), None)
+                low, up = next((q for q in at[i + 1:] if q and q != [decor.FOND * way]), None), next((q for q in at[:i][::-1] if q), None)
                 h = max(v * way for v in low) + .005 if low else min(v * way for v in up) - .0049 if up else 0
                 h = (h + (len(nodes) - i) * 1e-6) * way
                 out.append((h, h, n[1], None, None))
@@ -148,7 +151,7 @@ def program(scene, objs, way=1, open_top=False):
         out, at = [], lo
 
         def fill(b, force=False):
-            if force or any(at <= h < b for h in every):
+            if force or partout and at < b or any(at <= h < b for h in every):
                 out.append((at, b, None))
         for a, b, m, kids, k in items:
             a = max(a, at)
@@ -169,6 +172,15 @@ def straight(m):
 
 def flat(objs):
     return all(abs(world(o)[2][0]) + abs(world(o)[2][1]) < 1e-5 for o in objs)
+
+
+def tranchable(prog, objs, way):
+    """Peut-on couper la pile par des plans ? Il faut des calques bien à plat. Avec une scène 3D, seuls comptent ceux qu'une tranche prend à part : les autres se coupent avec elle"""
+    L = [o for o in objs if not decor.est(o)]
+    if len(L) == len(objs):
+        return flat(objs)
+    parts = [q[:2] for q in prog if q != "(" and len(q) == 3 and q[0] != "fx" and q[2]]
+    return flat([o for o in L if any(a <= level(o) * way < b for a, b in parts)])
 
 
 def plain(scene):

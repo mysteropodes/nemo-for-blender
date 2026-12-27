@@ -1,6 +1,6 @@
 # Every file
 
-The 614 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 620 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -145,6 +145,11 @@ The comp, its layers, the effects, the render.
 | `couleur.py` | Calque de couleur : le pot peint sur un calque à part, juste sous le trait, pour toute la suite de dessins, intermédiaires compris |
 | `courbes.py` | Les courbes d'animation d'un objet, vues sans rien d'autre du kit |
 | `curves.py` | Effet Courbes : la courbe vit dans un petit groupe de nœuds par effet, branché dans toutes les matières qui la suivent |
+| `decor.py` | Une scène 3D dans une compo, comme un calque : elle s'y voit par sa propre caméra, avec ses lumières et son ciel, et ses objets cachent les calques placés derrière eux |
+| `decor_lumiere.py` | Les lumières et le ciel d'une scène 3D posée dans une compo |
+| `decor_marques.py` | Les marques d'une scène 3D posée dans une compo (decor.py), et ce qu'elles disent à ceux qui parcourent les calques |
+| `decor_pose.py` | La place d'une scène 3D dans une compo : ce n'est pas la caméra de la compo qui va dans la scène, c'est la scène qui vient devant elle |
+| `decor_veille.py` | Garde une compo d'accord avec la scène 3D qu'elle montre (decor.py) : un objet ou une lumière ajoutés, une autre caméra, un autre format |
 | `dims.py` | Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe |
 | `dims_lues.py` | Dimensions séparées : lesquelles, et leur chronomètre |
 | `documents.py` | Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After |
@@ -438,6 +443,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `connect.py` | Relier des calques par un trait qui les suit, et détacher une forme de ce qui tire ses points |
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
+| `decor_ui.py` | Les gestes d'une scène 3D dans une compo (decor.py) : la montrer, l'ouvrir depuis la 3D dans une compo toute neuve, régler sa profondeur, l'enlever |
 | `depart.py` | Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule |
 | `dispo_colonnes.py` | Les colonnes de la timeline font partie d'une disposition : elle les note en se gardant, et les remet quand on y revient |
 | `dock_bord.py` | Tirer le bord entre deux zones de l'espace Motion |

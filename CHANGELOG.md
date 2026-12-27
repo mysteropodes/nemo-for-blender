@@ -1,5 +1,20 @@
 # Changelog
 
+## [Next] - after 0.8.5
+
+**New**
+- **Your 3D scene inside the comp**: click + next to a 3D scene in the Project panel, or *View in Motion* in the 3D view. The scene shows in the Motion viewer through its own camera, with its lights, sky, depth of field and colors, and the picture is the one the scene renders on its own. Its objects hide the layers placed behind them: text goes behind a character with no matte. One number, *Layer Depth*, moves the layers in front of or behind things; *Just Behind the Subject* finds it for you.
+- Nothing is copied: edit the 3D scene, add an object or a light, and the comp follows. A layer whose parent is the 3D scene stays in the set when the camera moves.
+- Blending modes and adjustment layers work with it, in the view and in the render.
+
+**Known limits of 3D scenes in a comp**
+- One 3D scene per comp. The scene and the comp share the same frame number: no time offset between them.
+- An adjustment layer placed between two layers only changes what is behind it, objects included. On top of everything, it changes the whole picture.
+- With a blending mode, a faint line one pixel high can show on the floor, where the layer meets it.
+- When the 3D camera has depth of field, blending modes show in the render, not in the viewer.
+- A blending mode on a layer tilted in 3D ignores the objects in front of it.
+- Panoramic cameras, volumes in the sky and the sun of the Sky texture are not matched.
+
 ## [0.8.5] - in progress
 
 **New**

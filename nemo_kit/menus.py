@@ -177,6 +177,7 @@ class AK_MT_comp(_M, bpy.types.Menu):
         l.operator("nemo_kit.comp_new", text="Nouvelle composition…")
         l.operator("nemo_kit.comp_settings", text="Réglages de composition…")
         l.menu("AK_MT_comps")
+        l.menu("AK_MT_decor")
         l.operator("nemo_kit.comp", text="Revenir à la compo parente").do = "BACK"
         l.separator()
         cmd(l, "nemo_kit.work_area", "Début de la zone de travail", tl=True, side="START")

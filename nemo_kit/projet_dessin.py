@@ -233,7 +233,7 @@ def tail(g, c, x, cy, over):
     p, u, words, g.used = g.p, g.u, g.words, 0
     y = cy - 3.4 * u
     if x.kind != "FOLDER":
-        plus = (over or Z.hot(g.r, "ADD", x.key)) and x.kind != "SCENE" and now["comp"] and not (x.kind == "COMP" and comp_lu.loops(now["scene"], x.ids[0]))
+        plus = (over or Z.hot(g.r, "ADD", x.key)) and now["comp"] and not (x.kind == "COMP" and comp_lu.loops(now["scene"], x.ids[0]))
         if plus:                                        # sous la souris : de quoi l'ajouter à la compo, d'un clic
             q = c.name - 7 * u
             hot = Z.hot(g.r, "ADD", x.key)

@@ -372,7 +372,12 @@
    "precomp_attributs",
    "precomp_choix",
    "export_rive_masques",
-   "masques"
+   "masques",
+   "decor",
+   "decor_lumiere",
+   "decor_marques",
+   "decor_pose",
+   "decor_veille"
   ],
   "interface": [
    "actions",
@@ -618,7 +623,8 @@
    "workshop",
    "zones",
    "jeu_ui",
-   "masques_ui"
+   "masques_ui",
+   "decor_ui"
   ]
  },
  "en_rond": 18,

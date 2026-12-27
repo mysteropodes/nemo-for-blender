@@ -6,7 +6,7 @@ import json
 import sys
 import bpy
 from mathutils import Matrix
-from . import comp_layer, comp_lien, dossier, film_marques, folders, fusion_ordre, precomp, reperes
+from . import comp_layer, comp_lien, decor_marques, dossier, film_marques, folders, fusion_ordre, precomp, reperes
 from .comp import drop_scene, size_units
 from .film_marques import BARE, FILM, SHEET, _S, films, on
 from .fusion_menage import empty
@@ -179,6 +179,8 @@ def roll(k, name=None):
         t.animation_data_clear()
     for q in [q for q in t.keys() if q.startswith("ak_")]:
         del t[q]
+    if decor_marques.MARQUE in s:
+        t[decor_marques.MARQUE] = s[decor_marques.MARQUE]       # ses objets passent entre les calques, ici aussi
     t.ak_rendus.clear()
     t.ak_dans = ""
     empty(t)

@@ -603,3 +603,8 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+p t_decor image,ciel,calques
+p t_decor objectifs,suit
+p t_decor retour,gestes,soin
+p t_decor boites,fichier
+f decor_ecran
