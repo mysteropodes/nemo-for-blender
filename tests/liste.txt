@@ -81,6 +81,7 @@ k 3
 k 4
 l t_enchaine
 f import_fen
+f import_liste
 f dims_ecran
 f valeurs
 f tenues
