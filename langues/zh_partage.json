@@ -86,6 +86,7 @@
 "Trop gros pour être partagé : {0}": "太大，无法共享：{0}",
 "calques trop gros": "图层过大",
 "trop de commentaires d'un coup": "一次评论过多",
+"Le partage s'est arrêté : vos changements ne partaient plus. Votre projet est resté ouvert.": "共享已停止：你的修改已无法发送。你的项目仍保持打开。",
 "{0} fichier{1} à recevoir": "待接收 {0} 个文件",
 "Arrêter le partage": "停止共享",
 "Quitter le partage": "离开共享",

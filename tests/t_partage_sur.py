@@ -78,6 +78,10 @@ ok("alléger une remarque ne vide pas son compte", R.octets(r) <= R.UN and sum(s
 si = {}; n = sum((q := R.admet(None, R.neuf("y" * 4000, 1, "x"), si, "Eve")) is not None for _ in range(400)); r = R.neuf("z", 1, "Ana")
 for i in range(300): r = R.admet(r, {**r, "reponses": [*r["reponses"], {"id": str(i), "auteur": "", "texte": "x" * 4000, "date": "1"}]}, si, "Eve") or r
 ok("ni en répondant aux autres", sum(si.values()) <= R.PLACE and R.octets(r) <= R.UN and len(r["reponses"]) <= R.REPONSES, (n, sum(si.values())))
+si = {}; R.admet(None, {**r0, "texte": "leurre"}, si, "Eve", compo="A"); v = R.admet(r0, R.change(r0, texte="volé", efface=True), si, "Eve", compo="B"); ok("un numéro repris dans une autre compo ne donne aucun droit", v["texte"] == "d'Ana" and not v["efface"] and v["auteur"] == "Ana", v)
+r = r0
+for i in range(300): r = R.admet(r, {**r, "reponses": [*r["reponses"], {"id": str(i), "auteur": "", "texte": "x", "date": "1"}]}, si, "Eve", compo="B") or r
+ok("il reste de la place pour les réponses des autres", len(r["reponses"]) == R.REPONSES - R.RESTE, len(r["reponses"])); ok("ne rien changer ne redit rien", R.admet(r, r, si, "Eve", compo="B") is r)
 # noms de fichiers
 for nom, veut in (("../../x.png", "x.png"), ("C:\\Windows\\x.png", "x.png"), ("a/../b.mp4", "b.mp4"), ("CON.png", "_CON.png"), ("x.png:y.png", "x.png_y.png")): ok("nom rangé : " + repr(nom), S.nom_sur(nom) == veut, S.nom_sur(nom))
 for nom in ("x.py", "x.blend", "..", ".bashrc", "x.png.exe", ""): ok("sorte refusée : " + repr(nom), refuse(S.nom_sur, nom) is True)

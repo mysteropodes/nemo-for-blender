@@ -50,9 +50,26 @@ def pese(blocs, chemin, gros):
     if o in blocs or s in blocs: raise S.TropGros("calques trop gros")
     return vrai(blocs, chemin, gros)
 C.emballe = pese; ses.flotte(); ok("un calque trop gros se dit, le reste part", "Lourd" in ses.dit and any(w in m["noms"] for m in lots()) and not any(u in m["noms"] for m in lots()), (ses.dit, partis))
-partis.clear(); P._rend(ses, 2, c, [u]); ok("le rendre à un invité ne renvoie personne", not partis, partis); ses.redites.clear(); P._redis(ses, 2, {"c": c, "neuve": True}, None); ok("ni redire une compo trop grosse", not partis, partis)
-del ses.etat.compos[c]; ses.flotte(); ok("une compo trop grosse n'est pas tenue pour envoyée", c not in ses.etat.compos and not partis); ses.flotte(); ok("et ne se réessaie pas tout de suite", not partis and c not in ses.etat.compos)
-C.emballe = vrai; ses.etat.remises.clear(); ses.flotte(); ok("elle part quand elle le peut", any(m["t"] == "neuve" for _n, m in partis), partis)
+partis.clear(); P._rend(ses, 2, c, [u]); ok("le rendre à un invité ne renvoie personne, et il sait qu'il manque quelque chose", not any(m == "dehors" for _n, m in partis) and partis[-1][1].get("plein") and not any(m["noms"] for m in lots()), partis); partis.clear(); P._redis(ses, 2, {"c": c, "neuve": True}, None); P.redit(ses); ok("ni redire une compo trop grosse, et il le sait", [(n, m.get("plein")) for n, m in partis] == [(2, True)], partis); partis.clear()
+del ses.etat.compos[c]; ses.flotte(); ok("une compo trop grosse n'est pas tenue pour envoyée", c in ses.etat.remises and not partis); ses.flotte(); ok("et ne se réessaie pas tout de suite", not partis and c in ses.etat.remises)
+v = {e[E.PART]: 1 for e in [e]}; x = ses.etat.recoit({"t": "lot", "c": c, "noms": {}, "val": {w: C.valeurs(e)}, "v": v, "retire": []}, None, None, 2, "Ben"); ok("ce que change dedans quelqu'un arrivé depuis est pris", w in x[0], x)
+C.emballe = vrai; ses.etat.remises[c] = 0, 15; ses.flotte(); L = [m for _n, m in partis if m["t"] == "neuve"]; ok("elle part quand elle le peut, avec ses versions", len(L) == 1 and L[0]["v"][w] == ses.etat.compos[c].fiches[w].version > 1 and not ses.etat.remises, partis)
+# une compo à redire : pas plus vite que l'autre ne lit
+partis.clear(); ses.redites.clear(); gens(_7=("Eve", "commenter")); ses.fil.retard = lambda n: 1
+for _ in range(500): P._redis(ses, 7, {"c": c}, None); P.redit(ses)
+ok("rien ne s'entasse vers qui ne lit pas", not partis and len(ses.a_redire) == 1, partis); ses.fil.retard = lambda n: 0
+for _ in range(500): P._redis(ses, 7, {"c": c}, None); P.redit(ses)
+ok("ni plus d'une compo à la fois", len(lots()) == 1, len(partis)); ses.a_redire.clear()
+# un petit message ne fait pas renvoyer des mégaoctets
+gros = R.propre({**R.neuf("dessin", 1, "Ana"), "traits": [{"teinte": "FF0000", "epais": 5, "points": [.123, .456] * 3000} for _ in range(12)]}); RC.pose(s, gros, False); gens(_2=("Ben", "modifier"), _7=("Eve", "commenter")); petit = {"id": gros["id"], "fait": True}; poids = R.octets(gros); partis.clear()
+P._rem(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre(petit)] * 500}, "commenter"); L = [r for n, m in partis if n == 2 for r in m["L"]]; ok("cité 500 fois, redit une seule", len(L) == 1 and L[0]["fait"] and len(L[0]["traits"]) == 12 and poids > 10 ** 5, (len(L), poids))
+partis.clear(); P._rem(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre(petit)]}, "commenter"); ok("rien de neuf, rien à redire", not partis, len(partis))
+for i in range(300): P._rem(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre({**petit, "fait": bool(i % 2)})]}, "commenter")
+n = sum(R.octets(r) for k, m in partis if k == 2 for r in m["L"]); ok("cocher et décocher sans fin s'arrête", n < P.ECHO[0] + 20 * P.ECHO[1], n)
+# un fichier là, mais illisible
+vieux, ses.medias.ouvre = ses.medias.ouvre, casse; partis.clear()
+with journal() as j: P._donne(ses, 2, "b" * 16, "x.png")
+ses.medias.ouvre = vieux; ok("un fichier illisible a une réponse", partis == [(2, {"t": "fichier", "id": "b" * 16, "nom": "x.png"})], partis)
 ses.deballe = casse; partis.clear()
 with journal() as j: P.projet(ses, 2, {"t": "lot", "c": c, "noms": {}, "v": {}}, b"x", "modifier")
 ok("disque plein : celui qui a envoyé le sait", any(m["t"] == "ok" and m.get("plein") for _n, m in partis), partis)
@@ -60,7 +77,7 @@ vieux, P._accueil = P._accueil, casse; partis.clear()
 with journal() as j: P.projet(ses, 5, {"t": "accueil", "nom": "Zoé"}, None, "modifier")
 P._accueil = vieux; ok("un accueil raté ne fait pas attendre pour rien", partis == [(5, "dehors")], partis)
 # les commentaires voyagent en paquets
-partis.clear(); P.dit_remarques(ses, c, [R.neuf("x" * 4000, 1, "x") for _ in range(1500)]); L = [len(json.dumps(m)) for _n, m in partis]; ok("en paquets que l'autre accepte", len(L) > 1 and max(L) < P.PAQUET + 200 and sum(len(m["L"]) for _n, m in partis) == 1500, L)
+gens(_2=("Ben", "modifier")); partis.clear(); P.dit_remarques(ses, c, [R.neuf("x" * 4000, 1, "x") for _ in range(1500)]); L = [len(json.dumps(m)) for _n, m in partis]; ok("en paquets que l'autre accepte", len(L) > 1 and max(L) < P.PAQUET + 200 and sum(len(m["L"]) for _n, m in partis) == 1500, L)
 # une scène 3D garde son numéro après une annulation
 p = bpy.data.scenes.new("Plateau"); ses.etat.numerote(); n = p[E.PART_3D]; del p[E.PART_3D]; ses.etat.numerote(); ok("une scène 3D retrouve son numéro", p[E.PART_3D] == n); q = p.copy(); ses.etat.numerote(); ok("sa copie en a un autre", p[E.PART_3D] == n != q[E.PART_3D])
 # les écouteurs des autres
@@ -71,3 +88,7 @@ ok("un écouteur d'un autre greffon est rendu", autre in bpy.app.handlers.save_p
 with S.muet(True): pass
 ok("sauf quand on ouvre un projet, comme le fait Blender", autre not in bpy.app.handlers.save_post)
 PS.arrete()
+# rien ne part, longtemps
+ses = PS.partage("Ana", box=False); bpy.app.timers.unregister(PS._horloge); ses.etat.cherche = casse
+with journal() as j: ses.flotte(); un = PS.ouverte() is ses; ses.echec -= PS.PATIENCE + 1; ses.flotte()
+ok("après une minute sans rien pouvoir envoyer, le partage s'arrête en le disant", un and PS.ouverte() is None and "ne partaient plus" in PS.dernier[0], PS.dernier)

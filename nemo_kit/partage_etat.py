@@ -115,13 +115,13 @@ class Etat:
             u = s[E.PART]
             ici.add(u)
             if u not in self.compos:
-                if time.monotonic() < self.remises.get(u, (0, 0))[0]:
-                    continue
                 out.append(self._neuve(s))
                 continue
             m = self._compo(s, self.compos[u], sales, partout)
             if m:
                 out.append(m)
+            if u in self.remises and time.monotonic() > self.remises[u][0]:
+                out.append(self._neuve(s, self.compos[u]))
         for u in [u for u in self.compos if u not in ici]:
             del self.compos[u]
             self.partis[u] = self.moi
@@ -131,7 +131,6 @@ class Etat:
 
     def remet(self, u):
         """Cette compo neuve est trop grosse : on réessaiera, de moins en moins souvent"""
-        self.compos.pop(u, None)
         d = min(960, self.remises.get(u, (0, 15))[1] * 2)
         self.remises[u] = time.monotonic() + d, d
 
@@ -141,7 +140,8 @@ class Etat:
         for m in L:
             c = self.compos.get(m["c"])
             if m["t"] == "neuve":
-                self.compos.pop(m["c"], None)
+                if m["c"] not in self.remises:
+                    self.compos.pop(m["c"], None)
             elif m["t"] == "sans":
                 self.compos[m["c"]] = Compo(self.moi)
             elif c is not None:
@@ -152,11 +152,13 @@ class Etat:
                     if u in c.fiches:
                         c.fiches[u].socle = c.fiches[u].tout = ""
 
-    def _neuve(self, s):
-        c = self.compos[s[E.PART]] = Compo(self.moi)
-        c.arbre, c.reglages = colis.feuille(s), E.reglages(s)
-        c.fiches = {u: Fiche(E.calque(o), 1, self.moi) for u, o in E.suivis(s).items()}
-        return {"t": "neuve", "c": s[E.PART], "v": {u: 1 for u in c.fiches}, "noms": {u: o.name for u, o in E.suivis(s).items()}}, (s,)
+    def _neuve(self, s, c=None):
+        """c : elle est déjà notée ici, mais n'avait pas pu partir. Elle garde ses versions : ceux qui sont arrivés depuis l'ont reçue avec le projet"""
+        if c is None:
+            c = self.compos[s[E.PART]] = Compo(self.moi)
+            c.arbre, c.reglages = colis.feuille(s), E.reglages(s)
+            c.fiches = {u: Fiche(E.calque(o), 1, self.moi) for u, o in E.suivis(s).items()}
+        return {"t": "neuve", "c": s[E.PART], "v": {u: f.version for u, f in c.fiches.items()}, "noms": {u: o.name for u, o in E.suivis(s).items()}}, (s,)
 
     def _compo(self, s, c, sales, partout):
         V, noms, val, blocs, t = {}, {}, {}, [], time.monotonic()
@@ -230,6 +232,8 @@ class Etat:
                 self.partis[m["c"]] = auteur
             return {}, []
         if m["t"] == "neuve":
+            if s is not None and c is not None:         # on l'a déjà, avec ses versions
+                return {u: f.version for u, f in c.fiches.items()}, []
             if s is None:
                 s = colis.ajoute(chemin, self.medias, m["c"], m["noms"])
             if s is None:
@@ -238,10 +242,11 @@ class Etat:
             c = self.compos[m["c"]] = Compo(auteur)
             c.colis = garde
             self.renumerote([s, *E.suivis(s).values()])
-            c.fiches = {u: Fiche(E.calque(o), 1, auteur) for u, o in E.suivis(s).items()}
+            v = {} if self.moi == HOTE else m.get("v", {})
+            c.fiches = {u: Fiche(E.calque(o), v.get(u, 1), auteur) for u, o in E.suivis(s).items()}
             c.arbre, c.reglages = colis.feuille(s), E.reglages(s)
             self._calme(c, c.fiches)
-            return {u: 1 for u in c.fiches}, []
+            return {u: f.version for u, f in c.fiches.items()}, []
         if s is None or c is None:
             return {}, []
         return self._lot(m, s, c, chemin, garde, auteur, nom_auteur)

@@ -19,6 +19,7 @@ LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fo
 IMAGE = 1048574
 AVIS, AVIS_TOUS = (200, 2 ** 23), (2000, 2 ** 26)       # commentaires en attente, en nombre et en octets : ceux d'une personne qui ne fait que commenter, et de toutes ensemble
 ECRITS, PAQUET = 8 * 2 ** 20, 4 * 2 ** 20                 # octets : tout ce qu'ajoutent pendant un partage ceux qui ne font que commenter ; des commentaires, dans un seul message
+ECHO, REDITE = (8 * 2 ** 20, 2 ** 19), 4.0                # ce que leurs commentaires font renvoyer aux autres : octets d'avance, octets par seconde ; secondes entre deux compos redites à une même personne
 NUMERO = re.compile(r"[0-9a-f]{12}")
 
 
@@ -96,7 +97,6 @@ def _accueil(s, n, m, droit):
     if n not in s.fil.tous():
         return
     L, chemins = s.medias.liste()
-    s.annonces |= {q["id"] for q in L}
     p = os.path.join(s.dossier, f"projet_{n}.blend")
     with en_voyage(chemins):
         bpy.ops.wm.save_as_mainfile(filepath=p, copy=True, compress=False, relative_remap=False, check_existing=False)
@@ -233,11 +233,29 @@ def _demande_tout(s, c):
 
 
 def _redis(s, n, m, _b):
+    """Quelqu'un n'est plus sûr d'une compo : noté, et redit quand il aura lu ce qui est déjà parti vers lui"""
+    if s.hote and m["c"] in s.etat.compos:
+        s.a_redire[n, m["c"]] = bool(m.get("neuve"))
+
+
+def redit(s):
+    """Une compo à la fois, et pas plus d'une toutes les quatre secondes par personne : chacune s'écrit en entier"""
+    for n, c in list(s.a_redire):
+        if n not in s.gens or c not in s.etat.compos:
+            del s.a_redire[n, c]
+        elif not s.fil.retard(n) and time.monotonic() - s.redites.get(n, -9) > REDITE:
+            s.redites[n] = time.monotonic()
+            return _redit(s, n, {"c": c, "neuve": s.a_redire.pop((n, c))})
+    return None
+
+
+def _redit(s, n, m):
     q = colis.compos().get(m["c"])
-    if not s.hote or q is None or m["c"] not in s.etat.compos or time.monotonic() - s.redites.get((n, m["c"]), -9) < 4:
+    if q is None:
         return
-    s.redites[n, m["c"]] = time.monotonic()
-    s.flotte()
+    if not s.flotte():                                  # rien ne part en ce moment : on y reviendra
+        s.a_redire.setdefault((n, m["c"]), m["neuve"])
+        return
     if m.get("neuve"):
         r = {"t": "neuve", "c": m["c"], "noms": {u: o.name for u, o in E.suivis(q).items()}}
         _repond(s, n, r, (q,))
@@ -275,9 +293,8 @@ def _rend(s, n, c, U):
 def _repond(s, n, r, blocs):
     """Si ça ne peut pas partir, la faute est d'ici : personne n'est renvoyé"""
     try:
-        s.envoie(r, s.emballe(r, blocs), a=n)
-    except partage_sur.TropGros:
-        s.trop_gros(blocs)
+        if not s.part(r, blocs, n):
+            s.envoie({"t": "ok", "c": r["c"], "v": {}, "plein": True}, a=n)
     except Exception as e:
         s.panne(e)
 
@@ -351,7 +368,11 @@ def _media(s, n, m, _b):
 
 
 def _donne(s, n, i, nom):
-    b = s.medias.ouvre(i, nom)
+    try:
+        b = s.medias.ouvre(i, nom)
+    except (OSError, ValueError) as e:                  # là, mais illisible : pour l'autre, c'est pareil
+        s.panne(e)
+        b = None
     if b is not None:
         s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom}, b)
     elif s.hote and nom in s.medias.fichiers.get(i, {}):
@@ -406,15 +427,22 @@ def _rem(s, n, m, droit):
     if s.hote and droit != "modifier":
         ici = {r["id"]: r for r in remarques_compo.de(q)}
         plein = len(ici) > 4000                         # il en reste pour les autres
-        siennes, recus, L = s.siennes.setdefault(n, {}), L, []
-        for x in recus:
+        siennes, recus, L, refus = s.siennes.setdefault(n, {}), {x["id"]: x for x in L}, [], 0      # le même deux fois : une seule réponse
+        t = time.monotonic()
+        s.echo, s.echo_le = min(ECHO[0], s.echo + (t - s.echo_le) * ECHO[1]), t
+        for x in recus.values():
             avant = sum(siennes.values())
-            r = None if plein and x["id"] not in ici else remarques.admet(ici.get(x["id"]), x, siennes, m["nom"], min(remarques.PLACE, avant + ECRITS - s.ecrits))
+            r = None if plein and x["id"] not in ici else remarques.admet(ici.get(x["id"]), x, siennes, m["nom"], min(remarques.PLACE, avant + ECRITS - s.ecrits), m["c"])
             s.ecrits += sum(siennes.values()) - avant
-            if r is not None:
-                ici[r["id"]] = r                        # le même deux fois dans un message ne compte pas pour un seul
-                L.append(r)
-        if [r["id"] for r in recus] != [r["id"] for r in L]:
+            if r is not None and r is ici.get(x["id"]):
+                continue                                # rien de neuf : rien à redire
+            t = remarques.octets(r) if r is not None else 0
+            if r is None or t > s.echo:
+                refus += 1
+                continue
+            s.echo -= t
+            L.append(r)
+        if refus:
             s.dit = f"{m['nom']} : un commentaire a été refusé"
     remarques_compo.ecrit(q, remarques.reunis(remarques_compo.de(q), L), False)
     if s.hote:
@@ -432,7 +460,7 @@ def dit_remarques(s, c, L, sauf=None):
         if t > gros:
             s.dit = f"Trop gros pour être partagé : {r['texte'][:40] or 'Commentaire'}"
             continue
-        if lot and poids + t > gros:
+        if lot and (poids + t > gros or len(lot) >= 2000):
             s.envoie({"t": "rem", "c": c, "L": lot}, sauf=sauf)
             lot, poids = [], 0
         lot.append(r)

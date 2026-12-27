@@ -3699,6 +3699,7 @@
 "Le numéro de l'image": "The frame number",
 "Le partage est fini. Le projet reste ouvert chez vous.": "Sharing has ended. The project stays open on your side.",
 "Le partage s'est arrêté : un autre projet a été ouvert.": "Sharing stopped: another project was opened.",
+"Le partage s'est arrêté : vos changements ne partaient plus. Votre projet est resté ouvert.": "Sharing has stopped: your changes were no longer being sent. Your project is still open.",
 "Le partage s'est arrêté après trop d'erreurs. Votre projet est resté ouvert.": "Sharing stopped after too many errors. Your project stayed open.",
 "Le pas compte l'espace laissé entre deux calques. Sinon, il compte de centre à centre": "The step is the gap left between two layers. Otherwise it is measured center to center",
 "Le plan de dessin revient au centre de la compo": "The drawing plane returns to the comp center",

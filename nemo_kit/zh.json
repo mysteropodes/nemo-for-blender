@@ -3726,6 +3726,7 @@
 "Le numéro de l'image": "帧号",
 "Le partage est fini. Le projet reste ouvert chez vous.": "共享已结束。项目在您这里仍保持打开。",
 "Le partage s'est arrêté : un autre projet a été ouvert.": "共享已停止：打开了另一个项目。",
+"Le partage s'est arrêté : vos changements ne partaient plus. Votre projet est resté ouvert.": "共享已停止：你的修改已无法发送。你的项目仍保持打开。",
 "Le partage s'est arrêté après trop d'erreurs. Votre projet est resté ouvert.": "错误过多，共享已停止。您的项目仍保持打开。",
 "Le pas compte l'espace laissé entre deux calques. Sinon, il compte de centre à centre": "步长是两个图层之间留出的间隙，否则按中心到中心计算",
 "Le plan de dessin revient au centre de la compo": "绘图平面返回至合成中心",

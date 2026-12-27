@@ -10,7 +10,7 @@ from . import partage_box, partage_code, partage_colis as colis, partage_emprein
 from .partage_medias import Medias, en_voyage
 from .reperes import gesture
 
-PAS, CALCUL, VIF = .05, .35, .08                        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées
+PAS, CALCUL, VIF, PATIENCE = .05, .35, .08, 60.0                        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées, avant de renoncer quand plus rien ne part
 MODES = {"OBJECT", "PAINT_GREASE_PENCIL"}
 _session, VOIR = [None], []                             # VOIR : appelés quand l'écran est à redessiner
 dernier = [""]                                          # ce qu'il reste à dire d'une session finie
@@ -30,6 +30,7 @@ class Session:
         self.saluent, self.siennes, self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = set(), {}, {}, {}, None, set(), {}, None
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
         self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
+        self.a_redire, self.echo, self.echo_le, self.echec = {}, partage_messages.ECHO[0], time.monotonic(), None
 
     # ------------------------------------------------------------ ouvrir, rejoindre, finir
     def ouvre(self, port=0, box=True):
@@ -90,7 +91,8 @@ class Session:
 
     # ------------------------------------------------------------ l'horloge
     def passe(self):
-        for q in self.fil.ramasse():
+        plein = sum(len(q[2] or b"") for q in self.attente) > partage_fil.PLEIN      # on n'a pas pu les poser : les autres patientent, plutôt que de remplir la mémoire
+        for q in () if plein else self.fil.ramasse():
             self._evenement(q)
             if _session[0] is not self:
                 return
@@ -116,7 +118,8 @@ class Session:
             redessine()
         elif t - self.calcul > CALCUL:
             self.calcul = t
-            self.flotte()
+            if self.flotte() and self.hote:
+                partage_messages.redit(self)
 
     @staticmethod
     def _peut(q):
@@ -136,56 +139,71 @@ class Session:
         """Envoie ce qui a changé ici → vrai si rien ne reste à envoyer"""
         if self.etat is None or self.role != "modifier":
             return True
-        L = self.fait(self.etat.cherche)
-        while L:
-            try:
-                self._part(*L[0])
-            except Exception as e:                      # rien n'est parti : tout est à redire, un peu plus tard
-                self.etat.repare([q for q, _b in L])
-                self.panne(e)
-                self.recul = min(10.0, self.recul * 2 or .5)
-                self.reprise = time.monotonic() + self.recul
-                return False
-            L.pop(0)
-        self.recul = 0.0
+        L = []
+        try:
+            L = self.fait(self.etat.cherche)
+            while L:
+                self.part(*L[0])
+                L.pop(0)
+        except Exception as e:                          # rien n'est parti : tout est à redire, un peu plus tard
+            t = time.monotonic()
+            self.etat.repare([q for q, _b in L])
+            self.panne(e)
+            self.recul, self.echec = min(10.0, self.recul * 2 or .5), self.echec or t
+            self.reprise = t + self.recul
+            if t - self.echec > PATIENCE:               # ça ne passera pas : mieux vaut le savoir que de travailler dans le vide
+                self.finit("Le partage s'est arrêté : vos changements ne partaient plus. Votre projet est resté ouvert.")
+            return False
+        self.recul, self.echec = 0.0, None
         return True
 
-    def _part(self, m, blocs):
+    def part(self, m, blocs, a=None):
+        """Un message du projet part vers tous, ou vers a → faux s'il a fallu laisser quelque chose de trop gros"""
+        entier = True
         try:
-            b = self.emballe(m, blocs)
+            b = self.emballe(m, blocs, a is None)
         except partage_sur.TropGros:
+            entier = False
             if m["t"] == "neuve":
                 self.trop_gros(blocs)
-                return self.etat.remet(m["c"])
+                if a is None:
+                    self.etat.remet(m["c"])
+                return False
             tout = {k: dict(m[k]) for k in ("v", "noms")}
             for o in blocs:                             # un par un ; ce qui ne pèse rien part à la fin, avec le rangement
                 u = o[E.PART]
                 q = {"t": "lot", "c": m["c"], "v": {u: m["v"].pop(u)}, "noms": {u: m["noms"].pop(u)}}
                 try:
-                    self.envoie(q, self.emballe(q, [o]))
+                    self.envoie(q, self.emballe(q, [o], a is None), a=a)
                 except partage_sur.TropGros:            # les autres gardent la version d'avant
                     self.trop_gros([o])
                 except Exception:
                     m.update(tout)                      # rien n'est tenu pour dit
                     raise
             b = b""
-        return self.envoie(m, b)
+        self.envoie(m, b, a=a)
+        if m["t"] == "neuve" and a is None:
+            self.etat.remises.pop(m["c"], None)
+        return entier
 
     def trop_gros(self, L):
         self.dit = f"Trop gros pour être partagé : {', '.join(x.name for x in L)[:80]}"
 
-    def emballe(self, m, blocs):
+    def emballe(self, m, blocs, tous=True):
+        """tous : ce message part vers tout le monde ; ses fichiers sont alors annoncés une fois pour toutes"""
         if not blocs:
             return b""
         L, chemins = self.medias.liste(self.annonces)
         if L:
             m["medias"] = L
+        if tous:
             self.annonces |= {q["id"] for q in L}
         try:
             with en_voyage(chemins):
                 return colis.emballe(blocs, os.path.join(self.dossier, "envoi.blend"), partage_messages.LOT)
         except Exception:                               # rien ne part : ces fichiers restent à annoncer
-            self.annonces -= {q["id"] for q in L}
+            if tous:
+                self.annonces -= {q["id"] for q in L}
             raise
 
     # ------------------------------------------------------------ parler aux autres
@@ -214,7 +232,10 @@ class Session:
             if not self.hote:
                 self.finit("Le partage est fini. Le projet reste ouvert chez vous." if self.etat else dernier[0] or "La liaison a été coupée.")
             else:
-                partage_messages.parti(self, n)
+                try:
+                    partage_messages.parti(self, n)
+                except Exception as e:                  # il est parti quand même : la suite le concerne encore
+                    self.panne(e)
             if self.hote and n in self.gens:
                 self.dit = f"{self.gens.pop(n)['nom']} est parti"
                 self.ici.pop(n, None)

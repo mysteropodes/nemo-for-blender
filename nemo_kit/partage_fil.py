@@ -17,7 +17,7 @@ from . import partage_code
 CHIFFRES = "ECDHE-PSK-CHACHA20-POLY1305"                # une clé neuve à chaque liaison : un code volé plus tard ne rend pas lisible ce qui est déjà passé
 TETE = struct.Struct("!BII")                            # sorte (M message, D morceau), numéro du fichier, taille
 MESSAGE, MORCEAU, FICHIER = 8 * 2 ** 20, 2 ** 17, 2 ** 30              # tailles les plus grandes acceptées
-PETIT, PLEIN, RETARD = 2 ** 19, 2 ** 28, 5000            # un message de qui n'a pas à envoyer de fichier ; octets reçus et pas encore lus, avant de faire patienter ; messages qu'un muet laisse s'entasser
+PETIT, PLEIN, RETARD, LENT = 2 ** 19, 2 ** 28, 5000, 2 ** 31            # un message de qui n'a pas à envoyer de fichier ; octets reçus et pas encore lus, avant de faire patienter ; messages, puis octets, qu'un muet laisse s'entasser
 MOITIE = re.compile(rb"(?<!\\)(?:\\\\)*\\u[dD][89a-fA-F]")   # une moitié de caractère : aucun texte n'en contient, et elle ne se réécrit pas
 ATTENTE, SILENCE, BAT = 8.0, 45.0, 10.0                 # secondes : pour se saluer, avant de croire l'autre parti, entre deux signes de vie
 INVITES, FILE, PAREILS = 24, 20000, 4                   # PAREILS : visiteurs d'une même adresse en train de se présenter
@@ -155,7 +155,7 @@ class Fil:
             q = self.liens.get(n)
             if q is not None and not q.ferme:
                 q.depose(m, fichier, cle)
-                if len(q.lourd) + len(q.vite) > RETARD:
+                if len(q.lourd) + len(q.vite) > RETARD or isinstance(fichier, bytes) and sum(len(x[1]) for x in q.lourd if isinstance(x[1], bytes)) > LENT:
                     q.ferme = True                      # il ne lit plus rien
         self._sonne()
 
