@@ -1,6 +1,6 @@
 # Every file
 
-The 628 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 635 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -43,12 +43,14 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
+| `flybar_vise.py` | Barre flottante : la souris qui file vers le menu ouvert passe sur les boutons voisins sans le changer |
 | `fusion_modes.py` | Les modes de fusion d'After |
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |
 | `geste_champ.py` | Un nombre vient de changer dans un champ de Blender : l'a-t-on tiré à la souris, ou tapé ? Blender ne le dit pas, le système si |
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
+| `image_entre.py` | Fabriquer l'image qui manque entre deux images d'un film : chercher où va chaque détail, puis faire la moitié du chemin depuis chacune des deux |
 | `kitsu_api.py` | Parler à un serveur Kitsu : se connecter par le navigateur, lire, écrire, envoyer une vidéo |
 | `kitsu_lu.py` | Ce que veulent dire les réponses de Kitsu : la taille et la durée d'un plan, la liste des tâches, les remarques et leurs dessins, chacun à son image |
 | `liens.py` | Dessins liés : un seul dessin, posé sur plusieurs images |
@@ -72,6 +74,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `rive_moteur.py` | Le moteur officiel de Rive, appelé depuis Python : ouvrir un .riv, savoir ce qu'il contient, le faire avancer, en tirer des images |
 | `roto_sam2.py` | Détoure un sujet avec SAM 2, lancé par le Python que l'utilisateur a choisi dans les préférences : Blender et le kit ne contiennent ni PyTorch, ni le modèle |
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
+| `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
 | `svg_lu.py` | Les mots d'un SVG : nombres, longueurs, matrices, couleurs, tracés, feuille de style |
 | `svg_trace.py` | Les tracés de l'export SVG, sans rien de Blender : écrire, couper à la longueur, retrouver des courbes de Bézier dans un contour en facettes, faire le tour d'un trait au pinceau, poser des étapes de dégradé |
@@ -327,6 +330,7 @@ The comp, its layers, the effects, the render.
 | `projet_range.py` | Ranger le projet : dossiers, étiquettes, et le rangement automatique |
 | `projet_vignettes.py` | Les vignettes du panneau Projet : l'image d'un fichier, d'une compo, la forme d'onde d'un son |
 | `puppet.py` | Marionnette : des coins posés sur un calque le déforment sans l'écraser, comme les coins de marionnette d'After |
+| `ralenti.py` | Ralentir une vidéo sans saccade : les images qui manquent sont fabriquées entre les vraies (image_entre.py) et rangées dans une suite, à côté du projet |
 | `rangement.py` | Le dossier où le kit range ses réglages, à part de tous les projets |
 | `remap.py` | Le temps des vidéos et des suites d'images, comme dans After : le métrage suit son calque quand on le déplace, garde sa vraie vitesse quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers |
 | `remarques_compo.py` | Les commentaires d'une compo, rangés dans le projet : les lire, les écrire, et ne pas les perdre quand on annule un geste |
@@ -344,6 +348,7 @@ The comp, its layers, the effects, the render.
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
+| `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
 | `sound.py` | Le son est un calque : une barre avec sa forme d'onde, un niveau en décibels qui s'anime, l'œil pour couper |
 | `sound_keys.py` | Convertir le son en clés, comme « Convertir l'audio en images clés » : un nul « Amplitude audio » dont les curseurs suivent le son |
 | `source_text.py` | « Texte source » d'After : le texte change dans le temps, par clés (toujours maintenues) ou par une expression |
@@ -460,6 +465,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |
 | `espace_ui.py` | Dessiner dans l'espace, à l'écran : la commande qui crée le calque, les boutons de la barre flottante, la grille du plan et ses poignées |
+| `espace_vue.py` | La vue et le curseur du dessin dans l'espace : la vue se tourne d'elle-même vers un plan qu'elle voit par la tranche, et un cercle posé sur le plan montre où et comment le trait va tomber |
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |
@@ -580,6 +586,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `projet_menus.py` | Les menus du panneau Projet |
 | `projet_ops.py` | Les gestes du panneau Projet : dossiers, étiquettes, renommer, retirer, fichiers introuvables, rangement automatique |
 | `projet_souris.py` | La souris dans le panneau Projet : ce qu'elle survole, ce qu'un clic fait de chaque chose dessinée par projet_dessin.py |
+| `ralenti_ui.py` | « Ralenti fluide… » : la fenêtre où on le règle, la barre d'avancement pendant que les images se fabriquent, puis la pose dans la compo (ralenti.py) |
 | `renders.py` | La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre |
 | `reshape.py` | Modifier les lignes, une par une, dans un dessin comme dans un tracé à la plume |
 | `rig_choix.py` | Shapper : les pins choisis, celui sous la souris, et les points du tracé |

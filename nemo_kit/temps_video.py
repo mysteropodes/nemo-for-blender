@@ -5,6 +5,8 @@ from .fx_noeuds import image_node
 from .reperes import T
 
 PATH = '["ak_remap"]'
+BAS, HAUT = "ak_bas", "ak_haut"                         # images fabriquées pour un ralenti (ralenti.py) : la première et la dernière qui existent
+RALENTI = (BAS, HAUT, "ak_vrai", "ak_vrai_temps")       # et la vidéo d'origine : son image, puis sa première image, sa longueur et sa cadence
 TOURS, DU_FICHIER = "ak_tours", "ak_fps0"              # combien de fois le média se lit de suite ; sa propre cadence, quand on l'a changée (lecture_media.py)
 
 
@@ -97,4 +99,8 @@ def wire(scene, src, node):
     if src.get(TOURS, 1) > 1:                           # fmod, et pas % : le reste se calcule aussi là où les scripts sont refusés
         var("t", src, f'["{TOURS}"]')
         last, read = "n*t-1", f"fmod({read},n)"
+    if BAS in src:
+        var("lo", src, f'["{BAS}"]')
+        var("hi", src, f'["{HAUT}"]')
+        read = f"min(max({read},lo),hi)"
     d.expression = f"a+{read.format(at, last)}-frame-{ZERO + 1}"
