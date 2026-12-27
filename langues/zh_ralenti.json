@@ -24,5 +24,16 @@
  "Donner au calque sa nouvelle vitesse, ses images et son son": "为图层设置新的速度、帧和声音",
  "Fabrication des images": "正在生成帧",
  "slow motion, ralentir une vidéo, frame blending, pixel motion, interpolation d'images, flux optique, vitesse, time warp": "slow motion, 慢动作, 放慢视频, 帧混合, 补帧, 插帧, 光流, 速度",
- "50 % : deux fois plus lent, donc deux fois plus long": "50%：慢一倍，因此时长为两倍"
+ "50 % : deux fois plus lent, donc deux fois plus long": "50%：慢一倍，因此时长为两倍",
+ "Supprimer les ralentis inutilisés…": "删除未使用的慢动作…",
+ "Effacer du disque les images des ralentis que ce projet ne lit plus. La place gagnée s'affiche, et rien ne part sans accord": "从磁盘删除此项目不再读取的慢动作帧。会显示释放的空间，未经同意不会删除任何内容",
+ "Supprimer les ralentis inutilisés": "删除未使用的慢动作",
+ "Aucun ralenti inutilisé": "没有未使用的慢动作",
+ "Place gagnée : ": "释放空间：",
+ "Cocher les dossiers à effacer": "勾选要删除的文件夹",
+ "Effacement définitif : annuler ne les rendra pas.": "永久删除：撤销无法恢复。",
+ "Une copie du projet ou un autre projet peut encore s'en servir.": "项目副本或其他项目可能仍在使用它们。",
+ "Certains dossiers n'ont pas pu être effacés": "部分文件夹无法删除",
+ "{0} libérés sur le disque": "已释放磁盘空间 {0}",
+ "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up": "磁盘空间, 清理, 删除慢动作帧, disk space, clean up"
 }

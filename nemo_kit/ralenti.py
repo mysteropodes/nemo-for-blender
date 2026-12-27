@@ -10,7 +10,7 @@ from .film import Echec, Film
 from .fx_noeuds import image_node
 from .pixels import png, safe
 from .reperes import T
-from .temps_video import BAS, DU_FICHIER, HAUT, RALENTI, TOURS, adopt, now, source
+from .temps_video import BAS, DU_FICHIER, FABRIQUE, HAUT, RALENTI, TOURS, adopt, now, source
 from .video_branche import bind, own
 
 VRAI, VRAI_TEMPS = RALENTI[2:]
@@ -128,7 +128,7 @@ class Fabrique:
         self.img, self.un, self.n, self.ips = vraie(o)
         self.cadence, self.lo, self.hi, self.lus = plan
         self.melange, self.rang = melange, self.cadence / self.ips
-        self.film, self.d, self.faits, self.travaux, self.alpha = None, None, 0, {}, None
+        self.film, self.d, self.faits, self.ecarts, self.alpha = None, None, 0, {}, None
         self.bas, self.haut = _bornes(self.n, self.ips, plan)
         self.total = self.haut - self.bas + 1
         self.film = Film(self.img, 10 ** 6, int(self.un))
@@ -149,7 +149,18 @@ class Fabrique:
             a[..., :3] *= a[..., 3:]                    # la couleur d'un point invisible ne doit pas baver sur ses voisins
         return (a if self.alpha else a[..., :3]) * 255
 
-    def entre(self, a, b, L):
+    def ecart(self, i, P):
+        """(est-ce un autre plan, à quel point) entre les images i et i + 1, ou None si elles sont pareilles ou hors de la vidéo. P : les petites images autour"""
+        if i not in self.ecarts and i in P and i + 1 in P:
+            e = image_entre.Entre(P[i], P[i + 1])
+            self.ecarts[i] = None if e.pareil else (e.coupe, e.reste)
+        return self.ecarts.get(i)
+
+    def agite(self, i, P):
+        """Ce changement de plan n'en est-il pas un ? Un dessin animé tient souvent chaque dessin deux images : la voisine peut être un cran plus loin"""
+        return image_entre.meme_plan(self.ecart(i, P), self.ecart(i - 1, P) or self.ecart(i - 2, P), self.ecart(i + 1, P) or self.ecart(i + 2, P))
+
+    def entre(self, a, b, L, i, P):
         """L : [(numéro, instant de 0 à 1)] entre les images a et b. Un numéro que la compo ne lit pas reprend l'image d'avant : la suite n'a pas de trou"""
         e, d = None, -1
         for j, t in L:
@@ -160,7 +171,11 @@ class Fabrique:
             if self.melange or t <= .001 or b is None:
                 q = a if t <= .001 or b is None else a * (1 - t) + b * t
             else:
-                e = e or image_entre.Entre(a, b)
+                if e is None:
+                    e = image_entre.Entre(a, b)
+                    self.ecarts[i] = None if e.pareil else (e.coupe, e.reste)
+                    if e.coupe and self.agite(i, P):
+                        e.emporte()
                 q = e.a_l_instant(t)
             if self.alpha:
                 q = np.concatenate([q[..., :3] * 255 / np.maximum(q[..., 3:], 1), q[..., 3:]], -1)
@@ -174,13 +189,16 @@ class Fabrique:
             x = min(j / self.rang, self.n - 1)
             i = min(int(x + 1e-6), self.hi)
             L.setdefault(i, []).append((j, max(0.0, x - i)))
-        a, ia, F = None, -2, []
+        V, P, F = {}, {}, []                            # les images lues, les mêmes en petit, les calculs en route
         for i in range(self.lo, self.hi + 1):
             if i not in L:
                 continue
-            a = b if ia == i - 1 else self.lit(i)
-            b, ia = self.lit(i + 1) if i < self.hi else None, i
-            F.append(self.equipe.submit(self.entre, a, b, L[i]))
+            for k in range(i, min(i + (1 if self.melange else 3), self.hi) + 1):
+                if k not in V:
+                    V[k] = self.lit(k)
+                    P[k] = None if self.melange else image_entre.petite(V[k])
+            V, P = {k: v for k, v in V.items() if k >= i}, {k: v for k, v in P.items() if k >= i - 2}
+            F.append(self.equipe.submit(self.entre, V[i], V.get(i + 1), L[i], i, P))
             yield self.faits / self.total
             while len(F) > self.coeurs or F and F[0].done():      # pas trop d'images d'avance : la mémoire se remplirait
                 if F[0].done():
@@ -226,7 +244,7 @@ def branche(o, scene, q):
     chemin, cadence, bas, haut, long = q
     rend(o, scene)
     img = bpy.data.images.load(chemin, check_existing=False)
-    img.source = "SEQUENCE"
+    img.source, img[FABRIQUE] = "SEQUENCE", True
     was, k = image_node(o).image, cadence / o["ak_fps"]
     if not was.is_float:
         img.colorspace_settings.name = was.colorspace_settings.name

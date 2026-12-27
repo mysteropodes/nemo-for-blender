@@ -1,6 +1,6 @@
 # Every file
 
-The 640 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 657 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -51,6 +51,8 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
 | `image_entre.py` | Fabriquer l'image qui manque entre deux images d'un film : chercher où va chaque détail, puis faire la moitié du chemin depuis chacune des deux |
+| `kitsu_api.py` | Parler à un serveur Kitsu : se connecter par le navigateur, lire, écrire, envoyer une vidéo |
+| `kitsu_lu.py` | Ce que veulent dire les réponses de Kitsu : la taille et la durée d'un plan, la liste des tâches, les remarques et leurs dessins, chacun à son image |
 | `liens.py` | Dessins liés : un seul dessin, posé sur plusieurs images |
 | `lignes_texte.py` | Couper un texte en lignes |
 | `liste_collee.py` | Une liste collée depuis un tableur, un mail ou un fichier : ses lignes, ses colonnes, et ce que veut dire chaque case |
@@ -65,6 +67,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `projet_zones.py` | Où est chaque chose dans le panneau Projet |
 | `psd_lu.py` | Lire les octets d'un fichier Photoshop : compressions, descripteurs, couleurs |
 | `relations.py` | Ce que les traits d'un dessin sont les uns pour les autres : qui touche qui, à quel endroit et de quel côté |
+| `remarques.py` | Les commentaires à l'image : leur forme, et comment deux listes se réunissent sans rien perdre |
 | `rig_math.py` | Les calculs de Shapper Pins, en pixels de calque : influences, déformation, bras à deux os, ressorts et vent |
 | `rig_zone.py` | Influences qui suivent la forme : la distance entre un point et un pin se mesure dans la matière, sans traverser le vide |
 | `rive_atelier.py` | L'atelier des calques Rive : un seul fil, à part, joue les .riv et écrit leurs images pendant qu'on travaille |
@@ -88,6 +91,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `track_math.py` | Les calculs du suivi : similitudes (déplacement, rotation, échelle) entre deux nuages de points, lissage, recadrage |
 | `traits_compares.py` | Comparer deux traits : place, forme, sens |
 | `voix.py` | Quelle bouche pour quel son ? On écoute la voix par petits bouts : le niveau, le souffle, puis l'équilibre entre grave, médium et aigu, qui dit si la bouche est ouverte et si les lèvres avancent |
+| `vues3d.py` | Les vues 3D d'une compo, comme dans le menu d'After : la caméra, les six faces, et trois vues libres qu'on tourne |
 
 ## Layers
 
@@ -277,6 +281,7 @@ The comp, its layers, the effects, the render.
 | `kease.py` | Pont avec Kease (add-on de Davide Boscolo, installé à part) : dans une compo, il travaille sur les clés choisies dans la timeline |
 | `kease_appel.py` | Demander à Kease d'appliquer sa courbe |
 | `keylabels.py` | Étiquettes de couleur sur les images clés, comme dans Nemo |
+| `kitsu_plan.py` | Un plan de Kitsu dans une compo : la créer à sa taille et se souvenir de quel plan il s'agit |
 | `langue.py` | Interface en français, en anglais ou en chinois, selon la langue de Blender |
 | `layers.py` | Créer et ranger des calques |
 | `lecteur.py` | La partie « Blender sans Nemo Kit » de la vue : sans_kit.py la met bout à bout avec les formules de fusion_modes.py et la vue de fusion.py, et range le tout en clair dans le projet |
@@ -337,6 +342,7 @@ The comp, its layers, the effects, the render.
 | `ralenti.py` | Ralentir une vidéo sans saccade : les images qui manquent sont fabriquées entre les vraies (image_entre.py) et rangées dans une suite, à côté du projet |
 | `rangement.py` | Le dossier où le kit range ses réglages, à part de tous les projets |
 | `remap.py` | Le temps des vidéos et des suites d'images, comme dans After : le métrage suit son calque quand on le déplace, garde sa vraie vitesse quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers |
+| `remarques_compo.py` | Les commentaires d'une compo, rangés dans le projet : les lire, les écrire, et ne pas les perdre quand on annule un geste |
 | `renommer.py` | Renommer un calque, et le faire suivre dans les expressions qui le citent |
 | `reperes.py` | Où l'on en est : la timeline du kit, son espace de travail, la compo, et comment After écrit une valeur |
 | `repetes.py` | Répéter des images et faire l'aller-retour, avec des dessins liés ou des copies ; rendre des dessins indépendants |
@@ -404,6 +410,8 @@ The comp, its layers, the effects, the render.
 | `valeurs.py` | Valeurs affichées comme dans After : position en pixels depuis le coin haut gauche, échelle en %, rotation en degrés |
 | `vecto.py` | D'une image à des tracés : quelques couleurs, des zones nettes, puis le contour de chacune, suivi par l'outil de Blender (Grease Pencil) |
 | `video_branche.py` | Brancher la vidéo d'un calque et ses copies sur le temps |
+| `voir.py` | Les viewers en plus : ce que chacun montre |
+| `voir_image.py` | Les viewers en plus : l'image d'une compo qui n'est pas celle qu'on a ouverte, effets et modes de fusion compris |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
 
@@ -524,6 +532,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `kbar.py` | La barre de boutons : ses outils à portée de clic, comme KBar dans After |
 | `keybar.py` | Ce qui était en bas de la timeline : la lecture passe à côté du temps, les outils de clés n'apparaissent que si des clés sont choisies |
 | `keymap.py` | Raccourcis d'After |
+| `kitsu_session.py` | La session ouverte sur Kitsu et ce qu'on en a lu : projets, plans, états |
+| `kitsu_ui.py` | Le volet Kitsu : se connecter à son serveur, ouvrir un plan en compo, envoyer une version, lire les retours |
 | `largeurs.py` | La largeur d'un volet dans sa zone, et la place des bords entre zones |
 | `lecture_media.py` | La cadence d'une vidéo ou d'une suite d'images, et le nombre de fois qu'elle se lit de suite |
 | `lettres_ui.py` | Plusieurs styles dans un texte : la partie du volet Texte qui apparaît pendant qu'on écrit |
@@ -591,7 +601,10 @@ Timeline, panels, menus, gestures, shortcuts.
 | `projet_menus.py` | Les menus du panneau Projet |
 | `projet_ops.py` | Les gestes du panneau Projet : dossiers, étiquettes, renommer, retirer, fichiers introuvables, rangement automatique |
 | `projet_souris.py` | La souris dans le panneau Projet : ce qu'elle survole, ce qu'un clic fait de chaque chose dessinée par projet_dessin.py |
+| `ralenti_menage.py` | « Supprimer les ralentis inutilisés » : chaque réglage d'un ralenti écrit une nouvelle suite d'images, et l'ancienne reste sur le disque |
 | `ralenti_ui.py` | « Ralenti fluide… » : la fenêtre où on le règle, la barre d'avancement pendant que les images se fabriquent, puis la pose dans la compo (ralenti.py) |
+| `remarques_ui.py` | Commenter une image : le panneau « Commentaires », poser une remarque sur l'image, y dessiner, répondre, cocher ce qui est fait |
+| `remarques_vue.py` | Les commentaires montrés sur l'image et dans la timeline : la pastille numérotée à sa place, la note dessinée, et une marque à l'image du commentaire |
 | `renders.py` | La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre |
 | `reshape.py` | Modifier les lignes, une par une, dans un dessin comme dans un tracé à la plume |
 | `rig_choix.py` | Shapper : les pins choisis, celui sous la souris, et les points du tracé |
@@ -660,8 +673,12 @@ Timeline, panels, menus, gestures, shortcuts.
 | `visionneuse.py` | La visionneuse : regarder un média du panneau Projet avant de le poser, et choisir son point d'entrée et son point de sortie (entree_sortie.py), comme la visionneuse source de DaVinci Resolve |
 | `vitrine.py` | Une vitrine : un volet qui montre des images, en vignettes ou en liste, avec leur nom, une étoile et des titres |
 | `vitrine_images.py` | Les images des vitrines : pour les effets une planche d'images fixes, et pour chaque effet ou préréglage une petite planche de douze images qui bougent |
+| `voir_barre.py` | La barre du bas des viewers en plus, comme sous la compo : zoom, résolution, transparence, repères, couches, exposition, vue 3D |
+| `voir_vue.py` | Les viewers en plus, à l'écran : leur image, la barre du haut avec le cadenas, la souris, et le minuteur qui les tient à jour pendant qu'on travaille dans une autre compo |
 | `vue_main.py` | Espace, comme dans After : tenue, la main apparaît et tirer déplace la vue ou la timeline ; relâchée sans avoir tiré, elle lance ou arrête la lecture |
 | `vue_timeline.py` | La timeline du kit sous une vue 3D : un bouton de l'en-tête de la vue l'ouvre en bas de cette vue, le clic suivant la referme |
+| `vues3d_calques.py` | Le contour des calques dans les vues 3D : de côté ou de dessus, un calque plat n'a pas d'épaisseur, on ne verrait rien |
+| `vues3d_ui.py` | Changer de vue 3D : le menu de la barre sous la compo et de chaque viewer, et tourner la vue principale à la souris |
 | `web.py` | Export pour le web : GIF animé (avec ffmpeg, s'il est sur l'ordinateur) et Lottie (formes, textes, aplats et images, en vectoriel) |
 | `workarea.py` | La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme) |
 | `workshop.py` | L'onglet « Outils » de la colonne de droite : les modules qui le composent, leurs commandes dans la recherche, leurs lignes dans le menu Fenêtre |

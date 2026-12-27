@@ -44,6 +44,23 @@ def stick(r, r3, p, x, y):
     r3.update()
 
 
+def grandeur(r, r3):
+    """Une vue 3D libre, sans cadre : pixels de l'écran pour une unité, au point autour duquel on tourne"""
+    r3.update()
+    o = r3.view_location
+    a, b = (location_3d_to_region_2d(r, r3, q) for q in (o, o + r3.view_rotation @ Vector((1, 0, 0))))
+    return (b - a).length if a and b else 0.0
+
+
+def adapte(a, r, r3, w, h):
+    """Vue 3D libre : le milieu de la compo au milieu, de la même taille que vue de face et entière. w, h : la compo, en unités"""
+    x0, y0, x1, y1 = libre(a)
+    r3.view_location = (0, 0, 0)
+    n = grandeur(r, r3)
+    if n:
+        r3.view_distance *= n / (min((x1 - x0) / w, (y1 - y0) / h) * .95)
+
+
 def libre(a):
     """Ce qu'on voit vraiment de la vue, en pixels de sa région : (x0, y0, x1, y1). Avec le chevauchement des volets (Préférences › Système), qui est allumé d'origine, les barres passent par-dessus l'image"""
     r = next(r for r in a.regions if r.type == "WINDOW")

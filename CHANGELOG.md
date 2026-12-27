@@ -8,9 +8,11 @@
 - **Colors of the layers**: when the 3D scene uses Blender's AgX colors, the layers change color too, and white turns gray. The kit says so when the scene comes in. In the 3D Scene panel, *Colors*, *From the Comp* keeps the exact layer colors.
 - Nothing is copied: edit the 3D scene, add an object or a light, and the comp follows. A layer whose parent is the 3D scene stays in the set when the camera moves.
 - Blending modes and adjustment layers work with it, in the view and in the render.
+- **Comments on the image**: open the *Comments* panel from the Window menu, click the picture to leave a remark at that frame, or draw on it. Remarks show as numbered marks on the image and on the timeline, can be answered, ticked and erased, and are kept in the project. They never appear in a render.
 - **Import from Figma, by link**: copy the link of a frame in Figma, paste it in the comp (or File › *Import from Figma*), and its shapes, texts, images, masks, shadows and folders arrive as layers you can animate. A link to a whole file lists its frames: tick the ones you want, each becomes a comp. Transparent colors look as they do in Figma. The first time, Nemo Kit asks for a Figma access key: it stays on your computer, never in a project. A `figma.json` you already downloaded works too, with no key and no Internet.
   Several shadows on one layer become one. Left out, and said so: inner shadows, background blur, image adjustments, tables and connectors.
 - **Smooth slow motion**: right-click a video, Time, *Smooth Slow Motion…*. The missing frames are created between the real ones by following the movement, or blended. They are kept as a picture sequence next to the project, so it renders without Nemo Kit. With time remapping, the video follows its keyframes: slower, stopped or backwards.
+- **Delete Unused Slow Motions…**, in the Project panel menu: each new setting writes a new picture folder. This lists the ones the project no longer reads, with their size, and only erases those you tick.
 - **Sound that slows down with the picture**, keeping its pitch or getting deeper like a tape. It is stored in the project. Projects made before keep their sound silent at other speeds, as they were.
 - **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
 - **18 effects**, each with its animated thumbnail:
@@ -35,11 +37,15 @@
 - **Playback of a placed comp**: once, loop, back and forth, reverse or a single frame, with its speed, its first and last frames and an offset. In Properties. A comp that loops, runs backwards or changes speed plays without its sound.
 - **Pie**, an effect for shapes: gauges, rings and slices that open, spread apart and get rounded corners.
 - **One radius per corner**: the button next to Corners, in Properties, gives four radii you can animate.
+- **Kitsu**, the production tracker, off until you turn it on in the preferences. Log in through your browser, pick one of your tasks and the shot opens as a comp with its size, frame rate and duration. Send a version with its status and a note; comments, checklists and drawings come back on their frame. The login is forgotten when Blender closes, and neither your account nor your server's address goes into a project. The feedback you read does, with the names of its authors.
 - **Fill Brush**: a wide brush that paints under the line and keeps its own size and color.
 - **Fill and stroke colors in 2D Animation**: the two squares of the toolbar are there too. Stroke is the color of the brush, fill the color of the paint bucket and of the *Flat fill* brush. The double arrow swaps them.
 - **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
+- **Several viewers**: the button at the top right of the comp opens another viewer, up to six. Close its padlock and it stays on its comp while you work in another one: change the logo on one side, see it in the film on the other. Viewers move, detach and close like any panel, and are saved with the project.
+- **An options bar under each viewer**: zoom, resolution, 3D view, transparency, grids and guides, channels, exposure and time. Each viewer has its own settings, and none of them changes the comp or the render.
+- **3D views**: active camera, front, left, top, back, right, bottom and three custom views, from a menu under the comp and under each viewer. `Alt`+drag turns around the comp. Every layer shows its outline there, so a flat layer can be seen from the side, and so does what the camera sees.
 
 **Changed**
 - A brush stroke no longer changes while you draw it, or when you let go: tapers, texture and smoothing used to be worked out again over the whole stroke. A taper now follows the size of the brush, not the length of the stroke. Drawings you already made stay as they are.
@@ -50,6 +56,7 @@
 - Kept frames play back more smoothly on comps with effects: the view no longer computes the effects underneath.
 
 **Fixed**
+- Expressions that read an effect are no longer computed again at every change once the layer has a renamed effect, or two of the same kind. *Reported and first fixed by gasdyueer.*
 - A masked layer with a drop shadow could be drawn behind its own shadow.
 - Thin slivers of a shape under a mask could be missing in the render.
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
@@ -69,6 +76,7 @@
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
+- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline.
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
