@@ -6,6 +6,7 @@ from .reperes import T
 
 PATH = '["ak_remap"]'
 BAS, HAUT = "ak_bas", "ak_haut"                         # images fabriquées pour un ralenti (ralenti.py) : la première et la dernière qui existent
+FABRIQUE = "ak_fabrique"                                # sur une suite d'images ou un son que le kit a fabriqués : le panneau Projet montre la vidéo d'origine à la place
 RALENTI = (BAS, HAUT, "ak_vrai", "ak_vrai_temps")       # et la vidéo d'origine : son image, puis sa première image, sa longueur et sa cadence
 TOURS, DU_FICHIER = "ak_tours", "ak_fps0"              # combien de fois le média se lit de suite ; sa propre cadence, quand on l'a changée (lecture_media.py)
 

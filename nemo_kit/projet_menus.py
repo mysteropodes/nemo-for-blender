@@ -81,6 +81,7 @@ class AK_MT_project(bpy.types.Menu):
         l.operator("nemo_kit.project_find", text="Retrouver les fichiers…")
         l.operator("nemo_kit.project_collect", text="Rassembler les fichiers…")
         l.operator("nemo_kit.project_unused", text="Retirer les médias inutilisés…")
+        l.operator("nemo_kit.ralenti_menage", text="Supprimer les ralentis inutilisés…")
 
 
 class AK_MT_project_item(bpy.types.Menu):

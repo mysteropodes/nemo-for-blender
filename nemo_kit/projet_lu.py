@@ -7,6 +7,7 @@ import re
 import time
 import bpy
 from . import comp_lu, decor_marques, reperes
+from .temps_video import FABRIQUE
 
 STORE, RANG, ETIQ = ".ak_projet", "ak_rang", "ak_etiq"
 KINDS = ("FOLDER", "COMP", "SCENE", "IMAGE", "MOVIE", "SEQUENCE", "SOUND")
@@ -65,7 +66,8 @@ def comps():
     return [Item("COMP" if s.get("ak_compo") else "SCENE", "C:" + s.name, s.name, [s]).read() for s in bpy.data.scenes if not reperes.backstage(s)]
 
 
-def media():
+def media(tout=False):
+    """Un élément par fichier. Les images et les sons d'un ralenti sont l'affaire du kit : ils ne se montrent que si leur fichier manque, ou avec tout"""
     out = {}
 
     def add(kind, p, x):
@@ -82,7 +84,12 @@ def media():
         p = o.get("ak_son")
         if p and full(p) not in out:
             add("SOUND", full(p), o)
-    return [x.read() for x in out.values()]
+    return [x.read() for x in out.values() if tout or not fabrique(x) or not present(x) and any(i.users for i in x.ids)]
+
+
+def fabrique(x):
+    """Un fichier que le kit a fait pour lui-même, comme les images d'un ralenti"""
+    return x.kind in MEDIA and all(FABRIQUE in i for i in x.ids)
 
 
 def folder_items():
@@ -143,7 +150,7 @@ def climb(x, up, out):
 
 def look():
     """Relit qui utilise quoi, et quels fichiers manquent"""
-    up, M, uses = bpy.data.user_map(), media(), {}
+    up, M, uses = bpy.data.user_map(), media(True), {}
     heard = {}
     for o in bpy.data.objects:
         if o.get("ak_son") and "ak_cp_de" not in o:

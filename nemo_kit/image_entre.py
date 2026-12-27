@@ -139,6 +139,28 @@ def accord(f, b):
     return np.maximum(np.exp(-e / (1 + .02 * (f[0] ** 2 + f[1] ** 2))) * vu, .002).astype(np.float32)
 
 
+def eclaire(P, Q):
+    """Q à la lumière de P : dans un fondu au noir ou au blanc, tout change de valeur sans bouger, et le mouvement ne s'y chercherait pas"""
+    p, q = P[-1].ravel(), Q[-1].ravel()
+    if min(p.std(), q.std()) < 1 or np.corrcoef(p, q)[0, 1] < .9:
+        return Q
+    k = float(np.clip(p.std() / q.std(), .2, 5))
+    return [(e - q.mean()) * k + p.mean() for e in Q] if abs(k - 1) > .02 or abs(p.mean() - q.mean()) > 1 else Q
+
+
+def petite(a):
+    """Assez de cette image pour savoir si le plan change"""
+    h, w = a.shape[:2]
+    k = min(1, COTE / max(h, w))
+    return taille(a[..., :3], max(8, round(w * k)), max(8, round(h * k)))
+
+
+def meme_plan(e, avant, apres):
+    """e : ce qui sépare deux images, quand on y voit un changement de plan. avant, apres : ce qui sépare leurs voisines, ou None.
+    Un changement de plan n'est presque jamais suivi d'un autre : si les voisines se quittent presque autant, c'est un seul plan, très agité"""
+    return any(v is not None and v[0] and v[1] > e[1] / 2 for v in (avant, apres))
+
+
 class Entre:
     """Ce qui se passe entre deux images : on le cherche une fois, puis on en tire autant d'instants qu'on veut"""
 
@@ -150,12 +172,19 @@ class Entre:
         self.w, self.h = max(8, round(w * k)), max(8, round(h * k))
         self.P, self.Q = (etages(taille(gris(q), self.w, self.h)) for q in (self.a, self.b))
         self.pareil = float(np.abs(self.P[0] - self.Q[0]).max()) < 1.5      # deux fois la même image : rien à chercher
+        self.coupe, self.fondu, self.reste = False, False, 0.0
         if self.pareil:
             return
+        self.Q = eclaire(self.P, self.Q)
         self.f, self.r = mouvement(self.P, self.Q), mouvement(self.Q, self.P)
         self.pf, self.pr = accord(self.f, self.r), accord(self.r, self.f)
         self.perdu = float((boite(np.minimum(self.pf, self.pr), 3) < .3).mean())
-        self.coupe = self.perdu > COUPE and self.ecart() > 12
+        self.reste = self.ecart()
+        self.coupe = self.perdu > COUPE and self.reste > 12
+
+    def emporte(self):
+        """Tout a bougé trop vite, mais c'est bien le même plan : un fondu vaut mieux qu'une image répétée, et qu'un mouvement inventé"""
+        self.coupe, self.fondu = False, True
 
     def ecart(self):
         """La différence qui reste entre les deux images une fois le mouvement compris"""
@@ -170,6 +199,8 @@ class Entre:
             return self.b
         if self.coupe:                                  # le plan a changé : rien à inventer
             return self.a if t < .5 else self.b
+        if self.fondu:
+            return self.a * (1 - t) + self.b * t
         H, W = self.a.shape[:2]
         y, x = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
         d, e = pousse(self.f, self.pf, t), pousse(self.r, self.pr, 1 - t)

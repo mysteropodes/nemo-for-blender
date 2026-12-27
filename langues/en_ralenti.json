@@ -24,5 +24,16 @@
  "Donner au calque sa nouvelle vitesse, ses images et son son": "Give the layer its new speed, frames and sound",
  "Fabrication des images": "Creating frames",
  "slow motion, ralentir une vidéo, frame blending, pixel motion, interpolation d'images, flux optique, vitesse, time warp": "slow motion, slow a video down, frame blending, pixel motion, frame interpolation, optical flow, speed, time warp",
- "50 % : deux fois plus lent, donc deux fois plus long": "50%: twice as slow, so twice as long"
+ "50 % : deux fois plus lent, donc deux fois plus long": "50%: twice as slow, so twice as long",
+ "Supprimer les ralentis inutilisés…": "Delete Unused Slow Motions…",
+ "Effacer du disque les images des ralentis que ce projet ne lit plus. La place gagnée s'affiche, et rien ne part sans accord": "Erase from the disk the frames of slow motions this project no longer reads. The space gained is shown, and nothing goes without your agreement",
+ "Supprimer les ralentis inutilisés": "Delete Unused Slow Motions",
+ "Aucun ralenti inutilisé": "No unused slow motion",
+ "Place gagnée : ": "Space gained: ",
+ "Cocher les dossiers à effacer": "Tick the folders to erase",
+ "Effacement définitif : annuler ne les rendra pas.": "Erased for good: undo will not bring them back.",
+ "Une copie du projet ou un autre projet peut encore s'en servir.": "A copy of the project or another project may still use them.",
+ "Certains dossiers n'ont pas pu être effacés": "Some folders could not be erased",
+ "{0} libérés sur le disque": "{0} freed on the disk",
+ "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up": "disk space, clean up, purge, erase slow motion frames"
 }
