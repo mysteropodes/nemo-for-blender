@@ -113,17 +113,30 @@ def begin():
     if w.scene != s:
         w.scene = s
     _now.update(scene=s.name, i=i, t=time.time(), keep=_keep(s), seen=False)
+
+    def out():
+        q.path = free(q.path, q.kind, (), q)
+        os.makedirs(os.path.dirname(q.path), exist_ok=True)
+        q.state = "RUN"
+        return export.stem(q.path) if q.kind != "PNG" else q.path
+    _ready(s, w, q, out)
+
+
+def _ready(s, w, q, out):
+    """La compo prend les réglages du rendu, puis il part. Un dossier où l'on ne peut pas écrire est un rendu raté : la compo reprend les siens"""
     a, b = span(s, q)
     hold(s, _now["keep"])
-    q.path = free(q.path, q.kind, (), q)
-    os.makedirs(os.path.dirname(q.path), exist_ok=True)
-    out = export.stem(q.path) if q.kind != "PNG" else q.path
-    configure(s, q.kind, out, q)
-    s.frame_start, s.frame_end = a, b
-    before_render(s)
-    export.shrink(s, q)
-    q.state = "RUN"
-    _start(s, w, q, out)
+    try:
+        path = out()
+        configure(s, q.kind, path, q)
+        s.frame_start, s.frame_end = a, b
+        before_render(s)
+        export.shrink(s, q)
+    except (OSError, RuntimeError) as e:
+        print("Nemo Kit, rendu :", e)
+        done("FAIL")
+        return
+    _start(s, w, q, path)
 
 
 def _start(s, w, q, out):
@@ -150,13 +163,7 @@ def once(context, q, path):
     """L'export direct : comme un élément de la file, sans y entrer. Les réglages de la compo reviennent à la fin"""
     s, w = context.scene, context.window_manager.windows[0] if bpy.app.background else context.window
     _now.update(scene=s.name, once=True, t=time.time(), keep=_keep(s), seen=False)
-    hold(s, _now["keep"])
-    a, b = span(s, q)
-    configure(s, q.kind, path, q)
-    s.frame_start, s.frame_end = a, b
-    before_render(s)
-    export.shrink(s, q)
-    _start(s, w, q, path)
+    _ready(s, w, q, lambda: path)
     return _last["state"] != "FAIL" if not _now else True
 
 

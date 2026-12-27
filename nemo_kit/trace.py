@@ -2,7 +2,7 @@
 Chaque clé retient le numéro d'une pose ; entre deux clés, la forme passe d'une pose à l'autre selon la courbe de vitesse des clés."""
 import json
 import bpy
-from . import autokey
+from . import autokey, follow
 from .caches import family
 from .pen_points import poses
 from .reperes import T
@@ -115,11 +115,15 @@ def edited(context, o):
 def _frame(scene, *_a):
     from .temps_lecture import clock
     from .blur import hour
+    led = None
     for o in scene.objects:
         if o.type == "CURVE" and "ak_trace" in o:
             sh = at(o, clock(scene, hour(scene, o))(o))
             if sh:
                 put(o, sh)
+                led = follow.led(scene) if led is None else led
+                if o in led:
+                    follow.ends(o)
 
 
 class AK_OT_trace(bpy.types.Operator):

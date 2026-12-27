@@ -68,3 +68,41 @@ compo(); a, b, c = (calque("RECT", n) for n in "ABC"); ok("une valeur infinie es
 ok("« clamp = 3 » marche chez lui", EC.put(a, units.OPA, "clamp = 3; clamp") is None); r = EC.put(b, units.OPA, "clamp(time*100,0,50)"); ok("sans casser « clamp » chez les autres", r is None, r)
 EC.put(a, units.OPA, "essai = 7; essai"); r = EC.put(b, units.OPA, "typeof essai == 'undefined' ? 1 : 2"); ok("un nom inventé ne passe pas d'un calque à l'autre", r is None and abs(exprs.post(b, units.OPA, 0) - 1) < 1e-6, (r, exprs.post(b, units.OPA, 0)))
 EC.put(c, units.ROT, "k = 4; time*0+k"); EC.put(b, units.ROT, 'k = 10; var v = thisComp.layer("C").rotation; k + v'); r = math.degrees(exprs.post(b, units.ROT, 5)[2]); ok("une expression qui en lit une autre garde ses noms", abs(abs(r) - 14) < 1e-3, r)
+
+# ---- 9. la poignée d'un millième ne se prend pas, et un tracé retouché ou animé garde ses bouts
+from types import SimpleNamespace as N
+from bl_ext.user_default.nemo_kit import pen, physique_cles as PC, physique_notes as PN, cadence, pivot_place, workarea
+compo(); x = pp.new_layer(C, None); droit = lambda P: [{"closed": False, "pts": [[Vector((*p, 0))] * 3 + [False] for p in P]}]; pp.write(x.data, droit(((-1.5, -.8), (0, .7), (1.2, .6)))); n = calque("RECT", "Suit"); follow_ops.attach(C, n, x, 0)
+q = pp.read(x.data)[0]; ok("la poignée avancée d'un millième ne compte pas comme une poignée", [pp.drawn(q, i, h) for i in (0, 2) for h in q["pts"][i][1:3]] == [False] * 4, q["pts"][0])
+q["pts"][0][2] = q["pts"][0][0].lerp(q["pts"][1][0], .02); ok("une poignée tirée à la main, si", pp.drawn(q, 0, q["pts"][0][2]))
+def penche(): C.view_layer.update(); e = n.matrix_world.to_euler(); return max(abs(math.degrees(e.x)), abs(math.degrees(e.y)))
+n[fx_pile.prop(follow.spec(n)[0], "pos")] = 0.; n.update_tag(); pp.write(x.data, droit(((-1.5, -.8), (0, .9), (1.2, .6)))); C.view_layer.update(); follow.settle(sc); ok("retouché, il présente toujours ses calques de face", penche() < 1, penche())
+sc.frame_set(1); trace.key(x, 1); pp.write(x.data, droit(((-1.5, .8), (0, -.9), (1.2, .6)))); trace.key(x, 20); R = []
+for f in (1, 7, 20): sc.frame_set(f); R.append(penche())
+ok("animé aussi, à chaque image", max(R) < 1, R)
+
+# ---- 10. la chute, suite : modificateurs, rebonds, prolongement, note qui suit
+def lache(pose, a=10):
+    compo(); sc.frame_end = 49; o = calque("SOLID", "Balle"); o.scale = (.1, .1, 1); o.location.y = 1; pose(o); fc = lambda i: next(c for c in T.curves_for(o, "location") if c.array_index == i)
+    lit = lambda: [(a_l_image(f), round(o.matrix_world.translation.x, 3))[1] for f in range(1, a + 1)]; av, c = lit(), cles(o, "location", 0); a_l_image(a); seul(o); A.physics(); return o, av, lit(), c
+def boucle(o):
+    for f, v in ((1, -1), (5, 0)): o.location.x = v; o.keyframe_insert("location", index=0, frame=f)
+    next(c for c in T.curves_for(o, "location") if c.array_index == 0).modifiers.new("CYCLES")
+def rebond(o):
+    for f, v in ((1, -1), (20, 1)): o.location.x = v; o.keyframe_insert("location", index=0, frame=f)
+    c = next(c for c in T.curves_for(o, "location") if c.array_index == 0); c.keyframe_points[0].interpolation = "BOUNCE"; c.keyframe_points[0].easing = "EASE_OUT"; c.extrapolation = "LINEAR"
+for nom, pose in (("une boucle", boucle), ("un rebond", rebond)):
+    o, av, ap, c0 = lache(pose); ok(f"avant la chute, {nom} se voit comme avant", max(abs(u - v) for u, v in zip(av, ap)) < 3e-3, (av, ap)); fin = next(c for c in T.curves_for(o, "location") if c.array_index == 0)
+    ok("après sa dernière image, il ne bouge plus", abs(fin.evaluate(80) - fin.evaluate(50)) < 1e-6 and fin.extrapolation == "CONSTANT"); A.physics_role(do="CLEAR"); fin = next(c for c in T.curves_for(o, "location") if c.array_index == 0)
+    ok("tout revient, modificateurs compris", cles(o, "location", 0) == c0 and len(fin.modifiers) == (nom == "une boucle"), cles(o, "location", 0))
+o = lache(rebond)[0]; m = next(PN.notes(o)); pivot_place._offset(o, Vector((.5, 0, 0))); k = next(PN.notes(o)); ok("changer l'ancrage décale aussi les clés notées", abs(k["p"][0] - m["p"][0] - .5) < 1e-6 and all(abs(u[1] - v[1] - .5) < 1e-6 for p, q in zip(k["k"], m["k"]) if p["i"] == 0 and p["p"] == "location" for u, v in zip(p["k"], q["k"])))
+T.move_keys([o], 5); k = next(PN.notes(o)); ok("déplacer le calque dans le temps aussi", (k["a"], [v[0] for v in k["k"][0]["k"]]) == (15, [6, 25]), k); cadence.set_fps(sc, (sc.render.fps / sc.render.fps_base) * 2); k = next(PN.notes(o)); ok("et changer la cadence", [v[0] for v in k["k"][0]["k"]] == [sc.frame_start + (v - sc.frame_start) * 2 for v in (6, 25)], k)
+
+# ---- 11. des liens qui se suivent en rond
+compo(); a, b = calque("RECT", "A"), calque("RECT", "B")
+for o_, u, v in ((a, 1, 10), (b, 5, 20)): o_.ak_duree, o_.ak_entree, o_.ak_sortie = True, u, v
+seul(a); A.folder(do="NEW"); c = next(q for q in sc.collection.children_recursive if a in list(q.all_objects)); seul(b); A.time_link(mode="whole", src=c.name, folder=True); l = a.ak_tl_in; l.obj, l.edge, l.off = b, "out", 3; r = [tlinks.sync(sc) for _ in range(5)]; e = tuple(T.span_of(a, sc)), tuple(T.span_of(b, sc)); [tlinks.sync(sc) for _ in range(5)]
+ok("deux calques qui se suivent l'un l'autre ne s'en vont pas", e == (tuple(T.span_of(a, sc)), tuple(T.span_of(b, sc))) and e[0][0] < 60, (e, T.span_of(a, sc)))
+
+# ---- 12. expressions : les outils du langage réécrits
+compo(); a, b = calque("RECT", "A"), calque("RECT", "B"); EC.put(a, units.OPA, "Object.is = 5; Object.getOwnPropertyNames = 3; Function.prototype.apply = 1; 50"); r = EC.put(b, units.OPA, "clamp(time*100,0,50)"); ok("réécrits par un calque, ils servent encore aux autres", r is None, r)

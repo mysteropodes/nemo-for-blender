@@ -125,12 +125,17 @@ def shelves():
 def collect(folder, used_only=True):
     """Copie le projet et tous ses fichiers dans ce dossier. Le projet ouvert n'est pas touché → (projet copié, fichiers copiés, introuvables)"""
     _uses, lost = P.known(True)
-    where, moved, taken, missing = shelves(), {}, set(), 0
+    where, moved, taken, done, missing = shelves(), {}, set(), {}, 0
     for x in P.media(True):
         if x.key in lost:
             missing += 1
             continue
         if used_only and P.idle(x) or not os.path.exists(x.path):       # rangé dans le .blend : il voyage avec
+            continue
+        files = sequence(x.path) if x.kind == "SEQUENCE" else [x.path]
+        same = tuple(files)
+        if same in done:                                # la même suite, prise par une autre de ses images : ses fichiers sont déjà copiés
+            moved[x.path] = "//" + os.path.join(done[same], x.name).replace(os.sep, "/")
             continue
         d = os.path.join("Médias", where.get(x.home, ""))
         if P.fabrique(x):                               # une suite du kit : toutes ont les mêmes noms de fichiers, chacune garde donc son dossier
@@ -138,7 +143,6 @@ def collect(folder, used_only=True):
             while d.casefold() in taken:
                 d, i = f"{d} {i}", i + 1
             taken.add(d.casefold())
-        files = sequence(x.path) if x.kind == "SEQUENCE" else [x.path]
         if len(files) > 1:                              # deux suites qui commencent toutes deux à 0001 : la seconde a son dossier, sinon elle écrase les images de la première
             own, i = d, 1
             while any(os.path.join(d, os.path.basename(f)).casefold() in taken for f in files):
@@ -149,6 +153,8 @@ def collect(folder, used_only=True):
         while len(files) < 2 and to.casefold() in taken:
             to, i = os.path.join(d, f"{stem} {i}{ext}"), i + 1
         taken.add(to.casefold())
+        if len(files) > 1:
+            done[same] = d
         os.makedirs(os.path.join(folder, d), exist_ok=True)
         for f in files:
             shutil.copy2(f, os.path.join(folder, d, os.path.basename(f)) if len(files) > 1 else os.path.join(folder, to))

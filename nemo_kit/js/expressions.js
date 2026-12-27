@@ -292,16 +292,19 @@ function __compute(src, id, key, dims, t0, dt, n, seed, fd) {
 
 // ---------------------------------------------------------------- chaque expression repart d'un langage intact
 var __all = Function("return this")();
-function __globals() { var q = {}; Object.getOwnPropertyNames(__all).forEach(function (n) { if (n.slice(0, 2) !== "__") q[n] = __all[n]; }); return q; }
+var __names = Object.getOwnPropertyNames, __is = Object.is, __call = Function.prototype.call, __apply = Function.prototype.apply;       // gardés à part : une expression peut les réécrire aussi
+var __own = __call.bind(Object.prototype.hasOwnProperty), __cut = __call.bind(String.prototype.slice), __do = __call.bind(__apply);
+function __globals() { var q = {__proto__: null}, L = __names(__all); for (var i = 0; i < L.length; i++) if (__cut(L[i], 0, 2) !== "__") q[L[i]] = __all[L[i]]; return q; }
 function __put(q) {                                    // « random = 5 » sans « var » remplaçait la fonction pour tous les calques
-  Object.getOwnPropertyNames(__all).forEach(function (n) { if (n.slice(0, 2) !== "__" && !Object.prototype.hasOwnProperty.call(q, n)) delete __all[n]; });
-  for (var n in q) if (!Object.is(__all[n], q[n])) __all[n] = q[n];
+  var L = __names(__all), i, n;
+  for (i = 0; i < L.length; i++) if (__cut(L[i], 0, 2) !== "__" && !__own(q, L[i])) delete __all[L[i]];
+  for (n in q) if (!__is(__all[n], q[n])) __all[n] = q[n];
 }
 var __clean = __globals();
 function __bake() {
   var run = __run, series = __series, made = __made, keys = __keys, rnd = __rnd, was = __globals(), r;      // une expression peut en demander une autre au milieu de son calcul
   __put(__clean);
-  r = __compute.apply(null, arguments);
+  r = __do(__compute, null, arguments);
   __put(was);
   __run = run; __series = series; __made = made; __keys = keys; __rnd = rnd;
   return r;

@@ -48,13 +48,12 @@ def gif(context, path):
     keep["render"].append(("resolution_percentage", s.render.resolution_percentage))
     keep["scene"].append(("frame_step", s.frame_step))
     renders.hold(s, keep)
-    a, b = T().work_span(s) if s.use_preview_range else (s.frame_start, s.frame_end)
-    export.configure(s, "PNG", os.path.join(d, "i"))
-    s.render.filepath = os.path.join(d, "i_####")
-    s.render.film_transparent = q.clear
-    s.render.resolution_percentage = min(100, max(1, math.ceil(q.width * 100 / s.render.resolution_x)))
-    s.frame_start, s.frame_end, s.frame_step = int(a), int(b), q.skip
-    before_render(s)
+    try:
+        _ready(s, q, d)
+    except (OSError, RuntimeError):
+        renders._back(s, keep)
+        shutil.rmtree(d, ignore_errors=True)
+        raise
     _gif.update(scene=s.name, keep=keep, dir=d, out=path, rate=bench.fps(s) / q.skip, state="RENDER", said="")
     if bpy.app.background:
         bpy.ops.render.render(animation=True, scene=s.name)
@@ -64,6 +63,16 @@ def gif(context, path):
             h.append(f)
         fusion.arm(s)
         bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name)
+
+
+def _ready(s, q, d):
+    a, b = T().work_span(s) if s.use_preview_range else (s.frame_start, s.frame_end)
+    export.configure(s, "PNG", os.path.join(d, "i"))
+    s.render.filepath = os.path.join(d, "i_####")
+    s.render.film_transparent = q.clear
+    s.render.resolution_percentage = min(100, max(1, math.ceil(q.width * 100 / s.render.resolution_x)))
+    s.frame_start, s.frame_end, s.frame_step = int(a), int(b), q.skip
+    before_render(s)
 
 
 def _done(*_a):
@@ -421,8 +430,12 @@ class Lottie:
             if not self.time.shown(o, chain):
                 continue
             L = self.layer(o, chain)
-            for r in (self.time.spans(o, chain) or [None]) if L else ():
-                out.append({**L, "ip": r[0] - self.a, "op": r[1] - self.a + 1} if r else L)       # vu plusieurs fois : un calque par passage
+            R = L and self.time.spans(o, chain)
+            if R and len(R) > 1 and not L["ks"]["o"]["a"]:                          # vu plusieurs fois : un seul calque, dont l'opacité s'éteint entre deux passages
+                L["ks"]["o"] = {"a": 1, "k": self.time.blink(R, L["ks"]["o"]["k"])}
+                R = None
+            for r in (R or [None]) if L else ():
+                out.append({**L, "ip": r[0] - self.a, "op": r[1] - self.a + 1} if r else L)
         if not self.q.clear:
             out.append({"nm": "Fond", "ty": 1, "sw": self.W, "sh": self.H, "sc": "#" + palette.hexa(comp.get_background(s)), "ip": 0, "op": len(self.F), "st": 0, "sr": 1, "ks": {"o": {"a": 0, "k": 100}, "r": {"a": 0, "k": 0}, "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}}})
         for n, L in enumerate(out):
@@ -463,6 +476,9 @@ class AK_OT_web(bench.Op, bpy.types.Operator):
                 return self.no("Un rendu est déjà en cours")
             gif(context, path)
             return {"FINISHED"}
+        if s.ak_dans:                                   # toute la compo, pas le dossier ouvert seul
+            s.ak_dans = ""
+            T().refresh_visibility(s)
         E = Lottie(context, s.ak_web)
         d = E.build()
         if not [L for L in d["layers"] if L["nm"] != "Fond"]:

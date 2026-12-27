@@ -1,7 +1,7 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, precomp, remap, sound
+from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, physique_notes, precomp, remap, sound, temps_lecture
 from .reperes import T, in_comp
 
 
@@ -34,6 +34,9 @@ def trim(context):
     d, now = s.frame_start - a, s.frame_current
     if (a, b) == (s.frame_start, s.frame_end):
         return False
+    for o in temps_lecture.sealed(s):                   # un dossier au temps remappé lit ses calques au-delà de la nouvelle fin : ils gardent leur durée
+        if "ak_cp_de" not in o:
+            t.give_span(o, s)
     if d:
         L = [o for o in s.objects if o and dossier.LOW not in o and "ak_cp_de" not in o]     # le contenu d'une compo posée a son propre temps : c'est elle qui se décale
         seen, F = set(), []
@@ -44,6 +47,7 @@ def trim(context):
         slide(F, d)
         remap.shift(L, d)
         for o in L:
+            physique_notes.revise(o, (lambda f: f + d, 1.0))
             if o.ak_duree:
                 t.set_span(o, o.ak_entree + d, o.ak_sortie + d)
         for m in s.timeline_markers:

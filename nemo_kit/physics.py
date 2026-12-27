@@ -10,9 +10,10 @@ from mathutils import Vector
 from mathutils.geometry import convex_hull_2d
 from . import bench, cadres, expr_notes, exprs, follow, physique_cles, traj_cles
 from .comp import size_units
+from .physique_notes import KEEP
 from .reperes import ROT, T
 
-ROLE, KEEP = "ak_physique", "ak_physique_avant"
+ROLE = "ak_physique"
 STEP, PASS = 10, 12                                     # pas de calcul par image, passes de résolution par pas
 
 
@@ -351,7 +352,7 @@ class AK_OT_physics(bench.Op, bpy.types.Operator):
         wm.progress_end()
         n = 0
         for o, V in R.items():
-            left = physique_cles.cut(o, a)
+            left = physique_cles.cut(o, a, s.frame_start)
             o[KEEP] = json.dumps(rest[o])
             write(s, o, V, a, q.tol)
             physique_cles.join(o, a, left)

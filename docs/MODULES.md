@@ -1,6 +1,6 @@
 # Every file
 
-The 665 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 666 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -322,6 +322,7 @@ The comp, its layers, the effects, the render.
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
 | `physique_cles.py` | Les clés qu'un calque avait avant une simulation : rangées avec lui, coupées là où la chute commence, remises quand on enlève la physique |
+| `physique_notes.py` | Ce qu'un calque était avant une simulation, noté sur lui : la note suit ses changements de temps et d'ancrage |
 | `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot_place.py` | Déplacer le pivot d'un calque sans que son dessin bouge |
 | `pixels.py` | Écrire des PNG, connaître la taille d'une image sans l'ouvrir, et ranger les images tirées d'un document (SVG, .ai, PSD) |

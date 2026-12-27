@@ -33,7 +33,7 @@ def key(run):
 def shown(target):
     """Ce que le script demande, sur une seule coulée. Trop long, on en voit le début, la fin et la taille ; ce qui ne se voit pas est écrit en clair"""
     s = re.sub(r"[ \t\u00a0]+", " ", str(target).replace("\r\n", "\n").replace("\r", "\n"))
-    s = "".join(c if c == "\n" or unicodedata.category(c) not in {"Cc", "Cf", "Co", "Cs", "Zl", "Zp"} else f"\\u{ord(c):04x}" for c in s)
+    s = "".join(c if c == "\n" or unicodedata.category(c)[0] != "C" and c not in "\u2028\u2029" else f"\\u{ord(c):04x}" for c in s)
     s = re.sub(r"\s*\n\s*", " ⏎ ", s.strip())
     return s if len(s) <= LONG else f"{s[:LONG - 250]} […] {s[-250:]} ({len(s)} caractères)"
 

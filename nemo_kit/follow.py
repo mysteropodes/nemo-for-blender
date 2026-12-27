@@ -137,8 +137,14 @@ def ends(x):
             continue
         for p, q, side in ((P[0], P[1], "handle_right"), (P[-1], P[-2], "handle_left")):
             if (getattr(p, side) - p.co).length < 1e-6 < (q.co - p.co).length:
-                p.handle_left_type = p.handle_right_type = "FREE"
+                if p.handle_left_type != "FREE" or p.handle_right_type != "FREE":
+                    p.handle_left_type = p.handle_right_type = "FREE"
                 setattr(p, side, p.co.lerp(q.co, 1e-3))
+
+
+def led(s):
+    """Les tracés que des calques suivent"""
+    return {c.target for c in (o.constraints.get(ON) for o in s.objects) if c and c.target}
 
 
 def settle(s):
@@ -147,6 +153,8 @@ def settle(s):
         c = o.constraints.get(ON)
         if c:
             flat(o)
+            if c.target and c.target.type == "CURVE":
+                ends(c.target)                          # retouché depuis, à la plume ou par ses clés
             if c.target and seam(c.target):
                 todo.add(c.target)
     for o in s.objects if todo else ():                 # le tracé s'est retourné : ses calques changent d'axe

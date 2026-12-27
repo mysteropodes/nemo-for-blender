@@ -1,6 +1,6 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
-from . import tl_data
+from . import physique_notes, tl_data
 from .caches import face, family, forms, owner
 from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
@@ -182,6 +182,9 @@ def shift(k, d):
 def move_keys(objs, delta):
     if not delta:
         return
+    objs = list(objs)
+    for o in objs:
+        physique_notes.revise(o, (lambda f: f + delta, 1.0))
     for fc in T().all_curves(objs):
         for k in fc.keyframe_points:
             shift(k, delta)

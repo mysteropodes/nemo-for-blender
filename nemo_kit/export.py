@@ -222,8 +222,10 @@ class AK_OT_export(Options, bpy.types.Operator):
             self.report({"INFO"}, "Aucun son dans cette compo")
             return {"CANCELLED"}
         if self.kind == "PNG" and os.path.isdir(path) and any(f.lower().endswith(".png") for f in os.listdir(path)):
-            path = os.path.join(path, bpy.path.clean_name(s.name))      # un dossier où il y a déjà des images : la suite prend le nom de la compo
-        wanted, path = path, stem(renders.free(path, self.kind, (), self)) if self.kind != "PNG" or not os.path.isdir(path) else path
+            path = wanted = os.path.join(path, bpy.path.clean_name(s.name))      # un dossier où il y a déjà des images : la suite prend le nom de la compo
+            path = stem(renders.free(path, "PNG", (), self))
+        else:
+            wanted, path = path, stem(renders.free(path, self.kind, (), self)) if self.kind != "PNG" or not os.path.isdir(path) else path
         if not renders.once(context, self, path):
             self.report({"WARNING"}, "Le rendu n'a pas pu se faire")
             return {"CANCELLED"}

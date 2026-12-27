@@ -9,7 +9,7 @@ from . import groupes_3d, masques, mattes
 from .caches import DRAWN, owner
 from .gfx import Pen
 from .outil_actif import current
-from .pen_points import insert, new_layer, read, segments, write
+from .pen_points import drawn, insert, new_layer, read, segments, write
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
 
@@ -55,7 +55,7 @@ def hit(context, mx, my):
     if sel["o"] == o.name and sel["s"] < len(paths) and 0 <= sel["i"] < len(paths[sel["s"]]["pts"]):
         co, hl, hr, _s = paths[sel["s"]]["pts"][sel["i"]]
         for k, h in (("HR", hr), ("HL", hl)):
-            if (h - co).length > 1e-5 and (at(h) - m).length < 8 * u:
+            if drawn(paths[sel["s"]], sel["i"], h) and (at(h) - m).length < 8 * u:
                 return k, sel["s"], sel["i"], None
     best = None
     for s, q in enumerate(paths):
@@ -201,7 +201,7 @@ class AK_OT_pen(bpy.types.Operator):
                 cur.update(o=self.o.name, s=self.s)
             if event.alt:
                 pt = q["pts"][self.i]
-                if (pt[1] - pt[0]).length + (pt[2] - pt[0]).length > 1e-5:
+                if drawn(q, self.i, pt[1]) or drawn(q, self.i, pt[2]):
                     pt[1], pt[2], pt[3] = pt[0].copy(), pt[0].copy(), False
                 else:
                     smooth(q, self.i)
@@ -419,7 +419,7 @@ def _draw():
             if sel["o"] == o.name and sel["s"] < len(paths) and 0 <= sel["i"] < len(paths[sel["s"]]["pts"]):
                 co, hl, hr, _s = paths[sel["s"]]["pts"][sel["i"]]
                 for h in (hl, hr):
-                    if (h - co).length > 1e-5:
+                    if drawn(paths[sel["s"]], sel["i"], h):
                         p.line([at(co), at(h)], white[:3] + (.8,), u(1))
                         p.dot(*at(h), u(3.6), white, dark, u(1))
             for s, q in enumerate(paths):

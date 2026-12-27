@@ -45,3 +45,10 @@ class Temps:
         cut = [f for n, f in enumerate(self.F) if V[n] and (n == 0 or not V[n - 1])]
         end = [f for n, f in enumerate(self.F) if V[n] and (n == len(V) - 1 or not V[n + 1])]
         return list(zip(cut, end))
+
+    def blink(self, R, v):
+        """Une opacité fixe v pendant ces passages, éteinte entre eux : des clés qui ne glissent pas"""
+        K = []
+        for a, b in R:
+            K += [{"t": a - self.F[0], "s": [v], "h": 1}, {"t": b - self.F[0] + 1, "s": [0], "h": 1}]
+        return K[:-1]

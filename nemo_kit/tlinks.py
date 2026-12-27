@@ -115,7 +115,7 @@ def sync(scene, slide=None, held=None):
         visit(o)
     for o in order:
         for side, l in todo[o]:
-            v = None if l.coll and o in set(l.coll.all_objects) else edge_at(l, side, scene)       # rangé dans le dossier qu'il suivait : il se pousserait lui-même
+            v = None if any(reaches(q, o, scene) for q in ([l.obj] if l.obj else l.coll.all_objects)) else edge_at(l, side, scene)       # rangé dans le dossier qu'il suivait, ou suivi par ce qu'il suit : il se pousserait lui-même
             if v is None:
                 continue
             a, b = t.span_of(o, scene)
