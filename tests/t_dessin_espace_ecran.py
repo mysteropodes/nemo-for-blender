@@ -57,7 +57,7 @@ def tourne(a, b):
         r3().view_rotation = Euler((math.radians(a), math.radians(b), 0), "XYZ").to_quaternion(); A("VIEW_3D").tag_redraw()
     return f
 def plan(k): return lambda: setattr(E(), "kind", k)
-def annule(): x, y = mil(0, -200); clic(x, y, "Z", oskey=True)
+def annule(): x, y = mil(0, -200); commande(x, y, "Z")
 Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à dessiner", lambda: es.active(bpy.context) or o().get("ak_espace") and o().mode == "PAINT_GREASE_PENCIL"), dit("la barre propose le plan et les volumes", lambda: all(any(z[4] == ("tile", k) for z in fb._zones[vr().as_pointer()]) for k in eu.NAMES)), shot("0_neuf"),
      trait(cercle), *PAUSE, dit("de face : un trait, à plat", lambda: n() == 1 and np.abs(P()[:, 2]).max() < 1e-3, lambda: (n(),)), shot("1_face"),
      anneau(0), *PAUSE, suit("de face, un anneau se tire et la grille suit en direct"), shot("1a_anneau"), fais(do="E_HOME"), *PAUSE, anneau(1), *PAUSE, suit("l'autre anneau aussi"),
