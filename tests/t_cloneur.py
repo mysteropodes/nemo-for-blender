@@ -30,6 +30,16 @@ P = copies(o); ok("à la pose : 24 copies, toutes dans la compo", len(P) == 24 a
 w = 4 * P[0][2]; ok("et aucune ne couvre sa voisine", abs(P[1][0] - P[0][0]) > w, (P[1][0] - P[0][0], w))
 for n in table.MODELS:
     O.cloneur_model("EXEC_DEFAULT", i=i, name=n); P = copies(o); ok(f"modèle {n}", len(P) >= 12 and max(abs(p[1]) for p in P) < 2.2, len(P))
+# beaucoup de copies restent à leur rang : le calque du dessus les cache toutes, celui du dessous n'en cache aucune
+from bl_ext.user_default.nemo_kit import index
+def epaisseur(o): C.view_layer.update(); Z = [n.matrix_world.translation.z for n in C.evaluated_depsgraph_get().object_instances if n.is_instance and n.parent and n.parent.original == o]; return max(Z) - min(Z)
+for n in [n for n in table.MODELS if not table.MODELS[n].get("espace")]:
+    O.cloneur_model("EXEC_DEFAULT", i=i, name=n)
+    ok(f"modèle {n} : tient dans l'épaisseur d'un calque", epaisseur(o) < index.STEP / 2, epaisseur(o))
+O.cloneur_model("EXEC_DEFAULT", i=i, name="Tournesol"); C.view_layer.update()
+O.add_layer("EXEC_DEFAULT", kind="RECT", color=(0, 1, 0)); haut = C.object; haut.scale = (.5, .5, 1); im = rendu("c_dessus", sc.frame_end); V = [im(x, y) for x in range(300, 341, 4) for y in range(165, 196, 3)]
+ok("un calque posé au-dessus de 240 copies les cache", all(v[1] > 200 and v[0] < 60 for v in V), sorted(set(V))[:4])
+ok("et le duplicateur se voit autour", len({im(x, 180) for x in range(100, 540, 5)}) > 5); bpy.data.objects.remove(haut); sc.frame_set(1)
 bpy.data.objects.remove(o); o = carre(); O.fx_add(kind="cloneur"); i = fx.stack(o)[0][0]
 base = dict(dispo=0, n=5, x=1000, y=0, ech=100, centre=0); regle(o, i, **base); P = sorted(copies(o)); ok("ligne centrée", [p[0] for p in P] == [-2, -1, 0, 1, 2], P); regle(o, i, centre=1); ok("ligne depuis le calque", sorted(p[0] for p in copies(o)) == [0, 1, 2, 3, 4])
 regle(o, i, dispo=1, centre=0, n=3, rangs=2, pas_y=1000, decale=50); P = copies(o); ok("quinconce : une demi-case", len(P) == 6 and len({p[0] for p in P}) == 6, P); regle(o, i, decale=0)

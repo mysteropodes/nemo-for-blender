@@ -11,6 +11,7 @@ from .fx_plus import TAU, N, dist, u, xy
 TONE, SEEN = "ak_cl_ton", "ak_cl_vue"                   # couleur et opacité de chaque copie, lues par la matière
 SOCKETS = {k: f"Dessin {n}" for n, k in enumerate(LAYERS[1:], 2)} | {LAYERS[0]: "Tracé"}
 GOLD = math.pi * (3 - math.sqrt(5))
+SHELF = .0045                                           # profondeur que prennent toutes les copies ensemble : moins que le demi-écart entre deux calques, sinon elles passent devant celui du dessus
 
 
 def pct(net, I, name):
@@ -166,7 +167,7 @@ def pose(net, pts, I, opts):
     o = o * (1 - (1 - w) * (1 - pct(net, I, "Opacité avant")))
     near = 1 - out * pct(net, I, "Partir du centre")
     x, y = (x + jx) * near + out * u(net, I, "Position X avant"), (y + jy) * near - out * u(net, I, "Position Y avant")
-    z = (i / last if opts["pile"] else 1 - i / last) * (n * .0004).most(.04)
+    z = (i / last if opts["pile"] else 1 - i / last) * (n * .0004).most(SHELF)
     if space.solid(opts):
         dz, turn = space.tilt(net, I, draw, t, up, out)
         shelf = 0.0 if opts["dispo"] in (SPHERE, HELIX) else z / space.ratio(net)     # le petit écart qui sépare des copies posées au même endroit
