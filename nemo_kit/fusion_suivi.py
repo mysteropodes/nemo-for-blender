@@ -1,7 +1,7 @@
 """Quand les modes de fusion agissent : la vue suit le projet, l'enregistrement emporte le montage de chaque compo, le rendu se prépare puis se range"""
 import traceback
 import bpy
-from . import fx_calques, fx_comp
+from . import autre_projet, fx_calques, fx_comp
 from .fusion import _armed, arm, clean, disarm
 from .fusion_ecran import _drop
 from .fusion_ordre import ASIDE, LIVE, PACKED, SCREEN, TEMP, TURN
@@ -104,12 +104,14 @@ def register():
     global _handle
     for h, f in HOOKS:
         getattr(bpy.app.handlers, h).append(f)
+    autre_projet.apres.append(unpack)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_seen, (), "WINDOW", "POST_PIXEL")
 
 
 def unregister():
     global _handle
+    autre_projet.apres.clear()
     for h, f in HOOKS:
         q = getattr(bpy.app.handlers, h)
         if f in q:

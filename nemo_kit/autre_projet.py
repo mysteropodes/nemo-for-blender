@@ -6,9 +6,9 @@ from .comp import drop_scene
 from .comp_cadre import ensure_frame
 from .comp_copie import loose
 from .empile import sync_stack
-from .fusion_suivi import unpack
 from .reperes import T, backstage, in_comp
 
+apres = []                                              # à appeler une fois la compo reprise : les modes de fusion y retirent ce que l'enregistrement avait monté (fusion_suivi.py)
 KINDS = ("objects", "collections", "meshes", "curves", "grease_pencils", "armatures", "cameras", "lights", "speakers", "lattices", "materials", "worlds", "node_groups",
          "images", "sounds", "fonts", "texts", "actions", "shape_keys")
 
@@ -92,6 +92,11 @@ class Loan:
             bpy.data.batch_remove(old)
 
 
+def settled():
+    for f in apres:
+        f()
+
+
 def used(o):
     """Un objet hors de toute compo, mais dont un autre se sert, ou que montre l'instance de son dossier : une lumière de scène 3D"""
     return any(u != o and (not isinstance(u, bpy.types.Collection) or u.users_dupli_group) for u in bpy.data.user_map(subset=[o])[o])
@@ -149,7 +154,7 @@ def layers(context, path, name, chosen=(), title=""):
             comp_layer.settle(scene)
     finally:
         loan.close(keep)
-        unpack()
+        settled()
     restored(scene, names)
     sound.settle(scene)
     t.refresh_visibility(scene)
@@ -179,7 +184,7 @@ def whole(context, path, name, show=True):
     s = loan.scene
     loan.rename([o for o in loan.new("objects")])
     loan.close({s, *comp_lu.parts(s), *(q for q in loan.new("scenes") if backstage(q))})
-    unpack()
+    settled()
     if context.window and show:
         context.window.scene = s
     T().refresh_visibility(s)
