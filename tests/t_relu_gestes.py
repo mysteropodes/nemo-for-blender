@@ -83,9 +83,9 @@ ok("animé aussi, à chaque image", max(R) < 1, R)
 
 def ancien():
     del x.data[follow.ENDS]; sc.frame_set(1); pp.write(x.data, droit(((-1.5, -.8), (0, .9), (1.2, .6)))); C.view_layer.update(); return penche()
-compo(); x = pp.new_layer(C, None); pp.write(x.data, droit(((-1.5, -.8), (0, .9), (1.2, .6)))); n = calque("RECT", "Suit"); follow_ops.attach(C, n, x, 0); a = penche(); v = ancien(); m = calque("RECT", "Suit aussi"); R = [(a, v)]
-for geste in (lambda: follow.settle(sc), lambda: fx.rebuild(n), lambda: (n.update_tag(), sc.frame_set(5)), lambda: follow_ops.attach(C, m, x, 1), lambda: follow.settle(sc)): geste(); R.append((penche(), all((p.handle_right - p.co).length < 1e-9 for p in x.data.splines[0].bezier_points)))
-ok("un tracé déjà suivi dans un vieux projet garde son image, un nouveau est de face", a < 1 and v > 80 and all(abs(p - v) < 1e-3 and q for p, q in R[1:]) and follow.ENDS not in x.data, R)
+compo(); x = pp.new_layer(C, None); pp.write(x.data, droit(((-1.5, -.8), (0, .9), (1.2, .6)))); n = calque("RECT", "Suit"); follow_ops.attach(C, n, x, 0); follow_i = follow.spec(n)[0]; a = penche(); v = ancien(); m = calque("RECT", "Suit aussi"); R = [(a, v)]
+for geste in (lambda: follow.settle(sc), lambda: fx.rebuild(n), lambda: [A.fx_edit(do="TOGGLE", i=follow_i) for _ in (T.pick(C, [n]), 0)], lambda: (n.update_tag(), sc.frame_set(5)), lambda: follow_ops.attach(C, m, x, 1), lambda: follow.settle(sc)): geste(); R.append((penche(), all((p.handle_right - p.co).length < 1e-9 for p in x.data.splines[0].bezier_points)))
+ok("un tracé déjà suivi dans un vieux projet garde son image, un nouveau est de face", a < 1 and v > 80 and all(abs(p - v) < 1e-3 and q for p, q in R[1:]) and not x.data.get(follow.ENDS) and follow.spec(n), R)
 y = pp.new_layer(C, None); pp.write(y.data, droit(((-1.5, -.8), (0, .9), (1.2, .6)))); follow_ops.attach(C, n, y, 0); ok("le même calque, mis sur un nouveau tracé, est de face", penche() < 1, penche())
 
 # ---- 10. la chute, suite : modificateurs, rebonds, prolongement, note qui suit

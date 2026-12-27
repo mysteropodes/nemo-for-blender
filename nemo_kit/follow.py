@@ -9,7 +9,7 @@ from .reperes import T
 
 ON, FLAT, GAP, SEAM = "AK Suivre", "AK Suivre · rang", "AK Suivre · écart", "ak_couture"
 BACK = "ak_envers"
-ENDS = "ak_bouts"                                       # sur les points d'un tracé : ses bouts sont tenus par ends(). Un tracé suivi avant la 0.8.6 ne l'a pas et garde son image
+ENDS = "ak_bouts"                                       # sur les points d'un tracé : ses bouts sont tenus par ends(). Un tracé suivi avant la 0.8.6 ne l'a pas, ou l'a à 0, et garde son image
 
 
 def spec(o):
@@ -132,7 +132,7 @@ def seam(x):
 
 def ends(x):
     """Au bout d'un tracé ouvert, une poignée posée sur son point ne dit pas à Blender vers où va le tracé, et le calque s'y présente par la tranche : elle s'avance d'un millième du segment, ce qui ne se voit pas"""
-    for sp in x.data.splines if ENDS in x.data else ():
+    for sp in x.data.splines if x.data.get(ENDS) else ():
         P = sp.bezier_points
         if sp.type != "BEZIER" or sp.use_cyclic_u or len(P) < 2:
             continue
@@ -170,7 +170,10 @@ def settle(s):
 
 def build(o):
     ad, q = o.animation_data, spec(o)
-    if q and ENDS not in q[1].data and fresh(q[1]):     # avant de retirer la contrainte, qui dit qu'il était déjà suivi
+    c = o.constraints.get(ON)
+    if c and c.target and ENDS not in c.target.data:    # déjà suivi : on le note, car la contrainte s'en va quand l'effet s'éteint
+        c.target.data[ENDS] = 0
+    if q and ENDS not in q[1].data and fresh(q[1]):
         q[1].data[ENDS] = 1
     for p in [d.data_path for d in ad.drivers if d.data_path.startswith(f'constraints["{ON}')] if ad else ():
         o.driver_remove(p)
