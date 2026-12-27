@@ -1,6 +1,6 @@
 # Every file
 
-The 671 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 686 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -61,6 +61,9 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
 | `maille_trace.py` | Contour automatique d'une image détourée : sa transparence devient un polygone de peu de sommets, autour de l'image et jamais dedans |
 | `pairing.py` | Quel trait devient lequel, d'un dessin à l'autre |
+| `partage_box.py` | Demander à la box Internet d'ouvrir un passage vers cette machine, le temps d'un partage |
+| `partage_code.py` | L'invitation à travailler à plusieurs : un code à copier, qui dit où joindre la machine et porte le secret qui ouvre et chiffre la liaison |
+| `partage_fil.py` | La liaison directe entre les machines qui travaillent ensemble : des messages, avec ou sans fichier, chiffrés d'un bout à l'autre |
 | `pdf.py` | Lecteur de PDF, le format que Illustrator range dans ses fichiers .ai : objets, table des références, flux compressés |
 | `pelure.py` | Les poses clés : ce que comptent la pelure d'oignon, J et K, F et Feuilleter |
 | `planche_traits.py` | Les vignettes de la planche : un petit dessin fait de traits et d'aplats, calculé sans carte graphique et sans toucher à la compo |
@@ -318,6 +321,16 @@ The comp, its layers, the effects, the render.
 | `parents_matrices.py` | Multi Parent : les matrices des parents, à n'importe quelle image |
 | `parents_passages.py` | Multi Parent : passer d'un parent à l'autre sans saut, recevoir les copies et les réglages venus d'ailleurs |
 | `parents_pose.py` | Multi Parent : bâtir les contraintes et les nuls qui font suivre les parents, et les enlever |
+| `partage_avis.py` | Travailler à plusieurs : les commentaires entre les machines |
+| `partage_bilan.py` | Travailler à plusieurs : au calme, l'hôte dit où en est chaque compo, et chacun vérifie qu'il a la même |
+| `partage_colis.py` | Travailler à plusieurs : mettre des calques dans un colis, et les sortir d'un colis reçu pour qu'ils prennent la place des leurs ici |
+| `partage_empreinte.py` | Travailler à plusieurs : l'empreinte de ce qu'on dessine et règle, pour savoir ce qui vient de changer, et ce qui est déjà le même des deux côtés |
+| `partage_etat.py` | Travailler à plusieurs : ce que chacun sait du projet commun |
+| `partage_medias.py` | Travailler à plusieurs : les images, vidéos, sons et polices que cite le projet |
+| `partage_messages.py` | Travailler à plusieurs : ce que se disent les machines, et ce qu'on fait de chaque message |
+| `partage_pas.py` | Travailler à plusieurs : annuler sans danger |
+| `partage_session.py` | Travailler à plusieurs : la session |
+| `partage_sur.py` | Travailler à plusieurs : rendre sans danger ce qui arrive d'une autre machine |
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
@@ -588,6 +601,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
+| `partage_ui.py` | Le panneau « À plusieurs » : ouvrir le projet aux autres, copier une invitation, rejoindre, voir qui est là et le suivre |
+| `partage_vue.py` | Travailler à plusieurs : voir les autres dans la compo |
 | `pastilles.py` | Les deux carrés de couleur de la barre d'outils, Fond et Contour, l'un sur l'autre comme dans After : clic pour choisir la couleur, double flèche pour les échanger, pastille barrée pour « aucune », et la pipette |
 | `peek.py` | Où sont les volets à l'écran : Blender ne le dit pas à Python |
 | `pelure_calage.py` | Caler la pelure : déplacer ou tourner les dessins voisins, à l'écran seulement, pour les poser sous celui qu'on fait |
