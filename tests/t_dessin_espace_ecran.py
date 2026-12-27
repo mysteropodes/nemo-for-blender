@@ -5,7 +5,7 @@ from flottante import vr, zone, survole, bouton, sur, geste, outil, note, dit, M
 import math, numpy as np
 from mathutils import Euler, Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_plan as ep, espace_ui as eu, espace_vue as vues, flybar as fb, vue_prise
+from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_cadre as ec, espace_plan as ep, espace_ui as eu, espace_vue as vues, flybar as fb, vue_prise
 E = lambda: S().ak_espace
 o = lambda: W().view_layer.objects.active
 r3 = lambda: A("VIEW_3D").spaces.active.region_3d
@@ -26,6 +26,7 @@ def coin():
     x0, y0, x1, y1 = vue_prise.libre(A("VIEW_3D")); k = ep.spot["far"]; L = [ici(es.plane(CTX()) @ Vector((x * k, y * k, 0))) for x, y in (*ep.SIDES.values(), (-1, 1))]
     ok("aucune barre ne couvre les poignées du plan", all(x0 + 20 < x - vr().x < x1 - 20 and y0 + 20 < y - vr().y < y1 - 20 for x, y in L), L); return -k, k
 CTX = lambda: type("C", (), {"scene": S(), "region": vr(), "region_data": r3()})
+CTX2 = lambda: type("C", (), {"scene": S(), "region": vr(), "region_data": r3(), "area": A("VIEW_3D")})
 def mil(dx=0, dy=0): r3().update(); x, y = ici((0, 0, 0)); return x + dx, y + dy
 def trait(calc, **m):
     def f():
@@ -54,6 +55,14 @@ def tourne(a, b):
         from mathutils import Euler
         r3().view_rotation = Euler((math.radians(a), math.radians(b), 0), "XYZ").to_quaternion(); A("VIEW_3D").tag_redraw()
     return f
+def vers(cle, choix, pas, part=1):
+    """Du bouton du plan à un réglage de son menu, en ligne droite, en pas petits pas"""
+    def f():
+        a = zone("tile", "plan"); b = zone("pick", cle, choix) if choix else next((vr().x + (z[0] + z[2]) / 2, vr().y + (z[1] + z[3]) / 2) for z in fb._zones[vr().as_pointer()] if cle in z[4])
+        return [z for i in range(pas + 1) if i / pas <= part for z in ((lambda k=i / pas: ev(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)), rien)]
+    return geste(f)
+def tient(nom): return dit(nom, lambda: fb.over["open"] == "plan" and fb.over["hot"] == ("pick", "e.kind", "FLOOR"), lambda: (fb.over["open"], fb.over["hot"]))
+def loin_barre(): ev(*mil(0, -250)); ev(*mil(4, -250))
 def plan(k): return lambda: setattr(E(), "kind", k)
 def annule(): x, y = mil(0, -200); commande(x, y, "Z")
 Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à dessiner", lambda: es.active(bpy.context) or o().get("ak_espace") and o().mode == "PAINT_GREASE_PENCIL"), dit("la barre propose le plan et les volumes", lambda: all(any(z[4] == ("tile", k) for z in fb._zones[vr().as_pointer()]) for k in eu.NAMES)), shot("0_neuf"),
@@ -66,6 +75,7 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130)], alt=True), *PAUSE, dit("depuis la caméra aussi, Alt + glisser tourne autour, sans dessiner", lambda: r3().view_perspective == "PERSP" and n() == 1, lambda: (r3().view_perspective, n())), lambda: setattr(r3(), "view_perspective", "CAMERA"), *PAUSE,
      survole("orbit"), *PAUSE, bouton("orbit"), *PAUSE, dit("la vue quitte la caméra", lambda: r3().view_perspective == "PERSP"), shot("1b_tour"), note("rot", lambda: r3().view_rotation.copy()),
      LOIN.clear, trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130), mil(420, -60)], alt=True), *PAUSE, dit("en tournant, le cadre du plan garde sa taille", lambda: len(LOIN) > 1 and len(set(LOIN)) == 1, lambda: LOIN),
+     dit("au lâcher aussi, tant que ses poignées se voient", lambda: not ec.seen(CTX2(), es.plane(CTX()), LOIN[0]) or ep.spot["far"] == LOIN[0], lambda: (LOIN[0], ep.spot["far"])),
      dit("Alt + glisser tourne autour, sans dessiner", lambda: r3().view_rotation.rotation_difference(M["rot"]).angle > .05 and n() == 1, lambda: (r3().view_rotation.rotation_difference(M["rot"]).angle, n())),
      tourne(-20, 40), *PAUSE, bord("R", -50, 0), *PAUSE, suit("de trois quarts : la grille suit le bord"), shot("1d_bord"), fais(do="E_HOME"), *PAUSE,
      tourne(-20, 55), plan("SIDE"), *PAUSE, shot("2_cote"), trait(cercle), *PAUSE, dit("de côté : debout, de profil", lambda: n() == 2 and np.ptp(P()[:, 0]) < .02 and np.ptp(P()[:, 2]) > .5, lambda: (n(), np.ptp(P(), 0))), shot("3_cote"),
@@ -77,8 +87,11 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      trait(lambda: [mil(x, 15 * math.sin(x / 20)) for x in range(-36, 37, 6)]), *PAUSE, dit("sur la sphère : le trait l'épouse", lambda: n() == 2 and np.abs(np.linalg.norm(P(), axis=1) - 1.8).max() < .06, lambda: (n(), np.linalg.norm(P(), axis=1).round(2)[:3])), shot("5_sphere"),
      lambda: br.pick("Pinceau sec"), trait(lambda: [mil(x, 20) for x in range(-30, 31, 6)]), *PAUSE, dit("avec une brosse", lambda: n() > 6, n), annule, *PAUSE, dit("un seul pas pour l'annuler", lambda: n() == 2, n), lambda: br.pick(br.PLAIN),
      survole("plan"), *PAUSE, dit("le choix du plan s'ouvre", lambda: fb.over["open"] == "plan"), shot("6_barre"),
-     geste(lambda: [(lambda q=q: ev(*q)) for a, b in [(zone("tile", "plan"), zone("pick", "e.kind", "FLOOR"))] for q in ((a[0] + (b[0] - a[0]) * i / 8, a[1] + (b[1] - a[1]) * i / 8) for i in range(9))]), *PAUSE,
-     dit("en biais vers le menu, le bouton voisin ne le remplace pas", lambda: fb.over["open"] == "plan" and fb.over["hot"] == ("pick", "e.kind", "FLOOR"), lambda: (fb.over["open"], fb.over["hot"])),
+     vers("e.kind", "FLOOR", 8), *PAUSE, tient("en biais vers le menu, le bouton voisin ne le remplace pas"),
+     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 45), *PAUSE, tient("lentement aussi, quelques pixels à la fois"),
+     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("E_HOME", None, 45), *PAUSE, dit("jusqu'au dernier bouton du menu, en longeant toute la barre", lambda: fb.over["open"] == "plan" and fb.over["hot"][1] == "E_HOME", lambda: (fb.over["open"], fb.over["hot"])),
+     loin_barre, *PAUSE, survole("plan"), *PAUSE, vers("e.kind", "FLOOR", 45, .35), quand(lambda: fb.over["open"] != "plan", 3), dit("arrêtée en route sur un autre bouton, la souris ouvre le sien", lambda: fb.over["hot"][0] == "tile" and fb.over["open"] == fb.over["hot"][1] != "plan", lambda: (fb.over["open"], fb.over["hot"])),
+     survole("plan"), *PAUSE,
      survole(fb.ALWAYS[0]), *PAUSE, dit("s'arrêter sur un autre bouton ouvre le sien", lambda: fb.over["open"] == fb.ALWAYS[0], lambda: fb.over["open"]), survole("plan"), *PAUSE,
      sur("pick", "e.kind", "FLOOR"), *PAUSE, dit("un clic choisit le sol", lambda: E().kind == "FLOOR", lambda: E().kind), lambda: ev(*mil(0, -250)), *PAUSE, shot("7_sol"),
      bouton("orbit"), *PAUSE, dit("retour à la caméra", lambda: r3().view_perspective == "CAMERA"), shot("8_camera")]

@@ -399,8 +399,7 @@ class AK_GT_flybar(bpy.types.Gizmo):
     def test_select(self, context, location):
         h = hit(context, *location)
         arm(context.scene.ak_flot.persp and visible(context))
-        aim = flybar_vise.toward(*location) and over["open"]
-        k = aim or h[1] if h and h[0] == "tile" else over["open"] if h and h[0] not in {"handle", "grip", "fold"} else ""
+        k = flybar_vise.choose(over, h, location)
         if h != over["hot"] or k != over["open"]:
             over.update(hot=h, open=k)
             context.region.tag_redraw()
@@ -675,6 +674,7 @@ def unregister():
     global _handle
     arm(False)
     espace_vue.bars.clear()
+    flybar_vise.forget()
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None

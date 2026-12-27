@@ -55,5 +55,6 @@
 "Ce plan se voyait par la tranche : la vue se tourne vers lui": "This plane was seen edge-on: the view turns toward it",
 "Tourner la vue vers le plan": "Turn the view toward the plane",
 "Amène la vue en douceur vers cette orientation": "Eases the view to this orientation",
-"Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer": "The plane is held like a sheet: pull an edge to tilt it, the corner arrow to move it forward or back"
+"Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer": "The plane is held like a sheet: pull an edge to tilt it, the corner arrow to move it forward or back",
+"Plan vu par la tranche : un clic tourne la vue": "Plane seen edge-on: a click turns the view"
 }
