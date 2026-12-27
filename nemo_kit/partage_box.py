@@ -1,6 +1,7 @@
 """Demander à la box Internet d'ouvrir un passage vers cette machine, le temps d'un partage. Que du calcul, rien de Blender.
 Les deux langages des box : UPnP, le plus courant, puis NAT-PMP. Rien ne sort de la maison : on ne parle qu'à la box. Le passage se referme à la fin du partage, et de lui-même après une heure sans nouvelles.
 Une box peut refuser, ou l'opérateur partager une adresse entre plusieurs clients : ouvre rend alors None, et seules les machines du même réseau pourront entrer."""
+import http.client
 import ipaddress
 import json
 import os
@@ -9,13 +10,15 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 GROUPE, DUREE, NOM = ("239.255.255.250", 1900), 3600, "Nemo Kit"
 SERVICES = ("WANIPConnection:2", "WANIPConnection:1", "WANPPPConnection:1")
-MAX = 300_000
+MAX, FICHES, LONG = 65536, 60, 10.0                      # d'une réponse : octets, services lus ; secondes pour la recevoir. N'importe quel appareil du réseau peut se dire une box
+RATES = (OSError, ValueError, http.client.HTTPException)
 
 
 def publique(a):
@@ -53,8 +56,9 @@ def _cherche(attente):
         s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
         for v in (1, 2):
             s.sendto(("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:%d\r\n\r\n" % v).encode(), GROUPE)
+        fin = time.monotonic() + attente * 2
         try:
-            while len(out) < 8:
+            while len(out) < 8 and time.monotonic() < fin:
                 b, a = s.recvfrom(4096)
                 m = re.search(rb"(?im)^location:\s*(\S+)", b)
                 u = m[1].decode("ascii", "ignore") if m else ""
@@ -65,16 +69,30 @@ def _cherche(attente):
     return out
 
 
+def _entre(texte, balise):
+    """Le premier texte entre ces balises, sans recherche qui s'allonge avec ce qu'on nous envoie"""
+    return texte.partition(balise)[2].partition(balise.replace("<", "</"))[0][:500].strip()
+
+
+def _lit(f):
+    """La réponse, jusqu'à une taille et un temps raisonnables"""
+    b, fin = b"", time.monotonic() + LONG
+    while len(b) < MAX and time.monotonic() < fin and (q := f.read1(8192)):
+        b += q
+    return b[:MAX].decode("utf-8", "replace")
+
+
 def _services(url, texte):
     """[(adresse de commande, service)] que propose cette fiche"""
-    base = (re.search(r"<URLBase>\s*(\S+?)\s*</URLBase>", texte) or ("", url))[1]
+    base = _entre(texte, "<URLBase>") or url
     out = []
-    for q in re.findall(r"<service>(.*?)</service>", texte, re.S):
-        t, c = re.search(r"<serviceType>\s*(\S+?)\s*</serviceType>", q), re.search(r"<controlURL>\s*(\S+?)\s*</controlURL>", q)
-        if t and c and t[1].endswith(SERVICES):
-            u = urllib.parse.urljoin(base, c[1])
+    for q in texte.split("<service>")[1:FICHES + 1]:
+        q = q.partition("</service>")[0]
+        t, c = _entre(q, "<serviceType>"), _entre(q, "<controlURL>")
+        if t and c and t.endswith(SERVICES):
+            u = urllib.parse.urljoin(base, c)
             if _prive(u, urllib.parse.urlsplit(url).hostname):
-                out.append((u, t[1]))
+                out.append((u, t))
     return sorted(out, key=lambda q: SERVICES.index(next(s for s in SERVICES if q[1].endswith(s))))
 
 
@@ -83,7 +101,7 @@ def _dit(u, service, action, **k):
     x = f'<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:{action} xmlns:u="{service}">{corps}</u:{action}></s:Body></s:Envelope>'
     r = urllib.request.Request(u, x.encode(), {"Content-Type": 'text/xml; charset="utf-8"', "SOAPAction": f'"{service}#{action}"'})
     with _web.open(r, timeout=4) as f:
-        return f.read(MAX).decode("utf-8", "replace")
+        return _lit(f)
 
 
 def _ma(u):
@@ -98,8 +116,8 @@ def _upnp(port, attente):
     for url in _cherche(attente):
         try:
             with _web.open(url, timeout=4) as f:
-                L = _services(url, f.read(MAX).decode("utf-8", "replace"))
-        except (OSError, ValueError):
+                L = _services(url, _lit(f))
+        except RATES:
             continue
         for u, service in L:
             try:
@@ -112,7 +130,7 @@ def _upnp(port, attente):
                         return {"genre": "upnp", "url": u, "service": service, "adresse": a[1], "port": port}
                     except urllib.error.HTTPError:
                         continue
-            except (OSError, ValueError):
+            except RATES:
                 continue
     return None
 
@@ -164,7 +182,7 @@ def ouvre(port, attente=2.5):
     for f in (_upnp, _pmp):
         try:
             q = f(port, attente)
-        except OSError:                                 # pas de réseau, pas de diffusion possible
+        except RATES:                                   # pas de réseau, pas de diffusion possible
             q = None
         if q:
             return q
@@ -205,5 +223,5 @@ def ferme(q):
         else:
             _pmp_dit(q["box"], struct.pack("!BBHHHI", 0, 2, 0, q["dedans"], 0, 0), 16, 1)
         return True
-    except (OSError, ValueError):
+    except RATES:
         return False

@@ -118,9 +118,11 @@
 "Activer le travail à plusieurs…": "Turn on live teamwork…",
 "Travail à plusieurs": "Live teamwork",
 "On vous a annoncé. Votre numéro : {0}": "Waiting to be let in. Your number: {0}",
-"{0} veut entrer": "{0} wants to come in",
 "Laisser entrer": "Let in",
 "Refuser": "Refuse",
 "Demandez d'abord son numéro à cette personne, par téléphone ou par message : il doit être le même": "First ask this person for their number, by phone or message: it must be the same",
-"Cette personne n'entre pas, et l'invitation qu'elle a utilisée ne marche plus": "This person does not come in, and the invitation they used stops working"
+"Cette personne n'entre pas, et l'invitation qu'elle a utilisée ne marche plus": "This person does not come in, and the invitation they used stops working",
+"« {0} » veut entrer": "“{0}” wants to come in",
+"Trop de monde à la porte : une personne n'a pas pu frapper": "Too many people at the door: someone could not knock",
+"Trop de personnes attendent déjà d'entrer. Réessayez dans quelques minutes.": "Too many people are already waiting to come in. Try again in a few minutes."
 }

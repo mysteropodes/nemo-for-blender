@@ -151,7 +151,7 @@ def _attendent(l, s):
         b = l.box()
         r = b.row()
         r.alert = True
-        r.label(text=f"{q['nom']} veut entrer", icon="USER")
+        r.label(text=f"« {q['nom']} » veut entrer", icon="USER")
         b.label(text=f"{bpy.app.translations.pgettext_iface(ROLES[q['role']])} · n° {q['numero']}", translate=False)
         r = b.row(align=True)
         for do, t, i in (("ACCEPTE", "Laisser entrer", "CHECKMARK"), ("REFUSE", "Refuser", "X")):

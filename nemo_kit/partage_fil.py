@@ -70,7 +70,8 @@ class Attente:
 class Lien:
     """Une liaison ouverte avec une autre machine"""
 
-    def __init__(self, n, s, role):
+    def __init__(self, n, s, role, ou=""):
+        self.ou, self.marque = ou, s.get_channel_binding("tls-unique") or b""        # marque : ne se connaît qu'aux deux bouts de cette liaison
         self.n, self.s, self.role, self.fichier = n, s, role, 0            # fichier : taille des fichiers qu'on accepte de lui
         self.vite, self.lourd = collections.OrderedDict(), collections.deque()       # les petits messages passent devant
         self.sort, self.entre, self.fichiers, self.nombre, self.poids = memoryview(b""), bytearray(), {}, 0, 0      # nombre, poids : ses messages qui attendent d'être lus
@@ -180,6 +181,17 @@ class Fil:
             if n in self.liens:
                 self.liens[n].laisse = True
 
+    def marque(self, n):
+        with self.verrou:
+            m = self.liens[n].marque if n in self.liens else b""
+        if len(m) < 12:                                 # sans elle, le numéro ne prouverait rien
+            raise ValueError("pas encore présenté")
+        return m
+
+    def adresse(self, n):
+        with self.verrou:
+            return self.liens[n].ou if n in self.liens else ""
+
     def projets(self):
         """Combien de personnes sont en train de recevoir le projet : chacune en garde une copie en mémoire"""
         with self.verrou:
@@ -279,7 +291,7 @@ class Fil:
             return self._range()
         self._tourne()
 
-    def _entre(self, s, role, cle=None):
+    def _entre(self, s, role, cle=None, ou=""):
         """cle : celle qu'il a prouvée. L'invitation a pu changer pendant qu'il se présentait"""
         try:
             s.setblocking(False)
@@ -292,7 +304,7 @@ class Fil:
                 s.close()
                 return False
             self.compte += 1
-            q = self.liens[self.compte] = Lien(self.compte, s, role)
+            q = self.liens[self.compte] = Lien(self.compte, s, role, ou)
         self.sel.register(s, selectors.EVENT_READ, q)
         self.recus.append(("entre", q.n, role))
         return True
@@ -345,7 +357,7 @@ class Fil:
                     if len(self.liens) >= INVITES or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES:      # plus de place
                         q[1].close()
                         continue
-                    self._entre(q[1], q[2], q[3])
+                    self._entre(q[1], q[2], q[3], q[0])
                 self._veille()
         finally:
             self._range()
@@ -437,7 +449,7 @@ class Fil:
             if m.pop("rate", None):                     # l'autre n'a pas pu lire son fichier jusqu'au bout
                 f = n = None
             t = m.get("t")
-            if self.cles and not q.laisse and t not in ("salut", "vie") or t.__class__ is str and t in COURTS and len(b) > COURT:
+            if self.cles and not q.laisse and t not in ("salut", "cle", "vie") or t.__class__ is str and t in COURTS and len(b) > COURT:
                 raise ValueError("message refusé")
             if t != "vie":
                 self._range_message(q, m, f if f is not None else b"" if n else None, len(b) * OBJETS + len(f or b""))

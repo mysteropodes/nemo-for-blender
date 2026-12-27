@@ -118,9 +118,11 @@
 "Activer le travail à plusieurs…": "开启多人协作…",
 "Travail à plusieurs": "多人协作",
 "On vous a annoncé. Votre numéro : {0}": "正在等待对方允许。您的号码：{0}",
-"{0} veut entrer": "{0} 想要加入",
 "Laisser entrer": "允许进入",
 "Refuser": "拒绝",
 "Demandez d'abord son numéro à cette personne, par téléphone ou par message : il doit être le même": "请先通过电话或消息询问对方的号码：两边必须一致",
-"Cette personne n'entre pas, et l'invitation qu'elle a utilisée ne marche plus": "此人不会进入，其使用的邀请码也随即失效"
+"Cette personne n'entre pas, et l'invitation qu'elle a utilisée ne marche plus": "此人不会进入，其使用的邀请码也随即失效",
+"« {0} » veut entrer": "“{0}”想要加入",
+"Trop de monde à la porte : une personne n'a pas pu frapper": "等待加入的人太多：有人未能提出请求",
+"Trop de personnes attendent déjà d'entrer. Réessayez dans quelques minutes.": "已有太多人在等待加入。请几分钟后再试。"
 }

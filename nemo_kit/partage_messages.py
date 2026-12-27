@@ -10,9 +10,9 @@ from .reperes import T, backstage, gesture, in_comp
 
 PROTOCOLE = 1
 TEINTES = ("3F6BF5", "E5484D", "2FA36B", "E08A1E", "8E5BE8", "D6409F", "1597A5", "8A6D3B")
-COMMENTE = {"salut", "media", "rem", "ici", "redis"}
+COMMENTE = {"salut", "cle", "media", "rem", "ici", "redis"}
 RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "neuve", "sans", "vif", "fichier"},      # {(chez l'hôte, rôle de l'autre): ce qu'il a le droit de dire}
-         (False, "modifier"): {"bienvenue", "bilan", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici"}}
+         (False, "modifier"): {"bienvenue", "porte", "bilan", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici"}}
 RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le rôle est le sien : il écoute l'hôte dans les deux cas
 LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
 IMAGE = 1048574
@@ -39,7 +39,7 @@ def recoit(s, n, m, b, droit):
     t = m.get("t")
     if t not in RECUS[s.hote, droit]:
         raise ValueError("ce code ne permet que de commenter" if s.hote and droit == "commenter" else "message inconnu")
-    if s.hote and n not in s.gens and t != "salut":
+    if s.hote and n not in s.gens and t not in ("salut", "cle"):
         raise ValueError("pas encore présenté")
     _sain(m)
     if t in {"lot", "neuve", "sans", "ok", "bienvenue", "bilan", "rem"}:
@@ -64,7 +64,7 @@ def recoit(s, n, m, b, droit):
 
 # ---------------------------------------------------------------- arriver
 def un_nom(v):
-    return remarques._mots(v, 40).replace("\n", " ").strip() or "Invité"
+    return partage_entree.lisible(remarques._mots(v, 40).replace("\n", " ")) or "Invité"
 
 
 def _salut(s, n, m, _b, droit):
@@ -73,11 +73,7 @@ def _salut(s, n, m, _b, droit):
     if m["protocole"] != PROTOCOLE or list(m["blender"]) != list(bpy.app.version[:2]):
         s.fil.envoie(n, {"t": "non", "r": "version", "blender": list(bpy.app.version[:2])})
         return
-    s.saluent.add(n)
-    if not re.fullmatch(r"[0-9a-f]{32}", str(m.get("jeton"))):
-        raise ValueError("pas encore présenté")
-    s.jetons[n] = str(m["jeton"])
-    partage_entree.frappe(s, n, un_nom(m["nom"]), droit)
+    partage_entree.frappe(s, n, m, un_nom(m["nom"]), droit)
 
 
 def accueille(s):
@@ -114,7 +110,7 @@ def _accueil(s, n, m, droit):
     s.fil.admet(n, partage_fil.FICHIER if droit == "modifier" else 0)
     s.dit = f"{s.gens[n]['nom']} est arrivé"
     s.prepare = partage_fil.Attente(serre)
-    s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, s.prepare)
+    s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "passe": partage_entree.passe(s, n), "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, s.prepare)
     dit_gens(s)
 
 
@@ -125,6 +121,7 @@ def _bienvenue(s, _n, m, b):
     q = os.path.join(s.dossier, "arrivee.blend")
     colis.desserre(b, q, COMPO)
     s.moi = int(m["toi"])
+    partage_entree.retient(s, m.get("passe"))
     garde = os.path.join(s.dossier, "Avant de rejoindre.blend") if bpy.data.is_dirty and not bpy.app.background else ""
 
     def ouvre():
@@ -161,6 +158,8 @@ def _bienvenue(s, _n, m, b):
 
 
 def _non(s, _n, m, _b):
+    if m.get("r") == "pleine":
+        return s.finit("Trop de personnes attendent déjà d'entrer. Réessayez dans quelques minutes.")
     v = ".".join(str(int(x)) for x in m.get("blender", ())[:2])
     s.finit(f"Celui qui partage utilise Blender {v} : il faut la même version de Blender et de Nemo Kit des deux côtés.")
 
@@ -173,7 +172,7 @@ def dit_gens(s):
 
 def _gens(s, _n, m, _b):
     if not s.hote:
-        s.gens = {int(k): {"nom": un_nom(v["nom"]), "teinte": v["teinte"] if re.fullmatch(r"[0-9A-F]{6}", v["teinte"]) else "3F6BF5", "role": str(v["role"])} for k, v in m["L"].items()}
+        s.gens = {int(k): {"nom": un_nom(v["nom"]), "teinte": v["teinte"] if re.fullmatch(r"[0-9A-F]{6}", v["teinte"]) else "3F6BF5", "role": str(v["role"])} for k, v in list(m["L"].items())[:partage_fil.INVITES + 1]}
         s.ici = {k: v for k, v in s.ici.items() if k in s.gens}
 
 
@@ -512,4 +511,4 @@ def _vif(s, n, m, _b):
         s.vite({"t": "vif", "n": n, "c": m["c"], "val": V}, ("vif", n), n)
 
 
-SUITE = {"salut": _salut, "non": _non, "gens": _gens, "media": _media, "fichier": _fichier, "ici": _ici, "vif": _vif, "redis": _redis}
+SUITE = {"salut": _salut, "cle": partage_entree.montre, "porte": partage_entree.repond, "non": _non, "gens": _gens, "media": _media, "fichier": _fichier, "ici": _ici, "vif": _vif, "redis": _redis}

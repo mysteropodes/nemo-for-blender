@@ -1,6 +1,7 @@
 """Travailler à plusieurs : rendre sans danger ce qui arrive d'une autre machine. Un fichier .blend peut porter du code Python (textes lancés à l'ouverture, pilotes, styles Freestyle), des chemins qui feraient lire ou écrire ailleurs sur ce disque, et des liens vers d'autres fichiers.
 Tout est vérifié avant l'ouverture (octets) puis avant de servir (contenu). L'exécution automatique de scripts de Blender n'est jamais allumée."""
 import contextlib
+import functools
 import json
 import os
 import re
@@ -64,7 +65,7 @@ def octets(b):
 def nom_sur(nom):
     """Un nom de fichier reçu, sans rien qui puisse sortir du dossier. Lève Refuse si ce n'est pas un média"""
     n = unicodedata.normalize("NFC", str(nom))[-120:].replace("\\", "/").rpartition("/")[2]
-    n = re.sub(r'[\x00-\x1f<>:"|?*%]', "_", n).strip(". ")
+    n = re.sub(r'[\x00-\x1f<>:"|?*%]', "_", "".join(c if c.isprintable() else "_" for c in n)).strip(". ")
     base, ext = os.path.splitext(n)
     if not base or ext.lower() not in MEDIAS:
         raise Refuse("sorte de fichier refusée")
@@ -97,8 +98,42 @@ def _pilotes(x):
     return n
 
 
-def _chemins(x, medias, prof=3):
+@functools.cache
+def _menent():
+    """Les sortes de données de Blender où se trouve un chemin de fichier, à n'importe quelle profondeur. Lu dans Blender lui-même : une sorte nouvelle n'est pas oubliée"""
+    T = {k: t for k in dir(bpy.types) if isinstance(t := getattr(bpy.types, k), type) and issubclass(t, bpy.types.bpy_struct) and hasattr(t, "bl_rna")}
+    sous, vers, bons = {}, {}, set()
+    for t in T.values():
+        b = t.bl_rna
+        while b is not None:                            # un réglage annoncé « modificateur » peut être n'importe lequel d'entre eux
+            sous.setdefault(b.identifier, set()).add(t.bl_rna.identifier)
+            b = b.base
+    for t in T.values():
+        P = t.bl_rna.properties
+        vers[t.bl_rna.identifier] = {p.fixed_type.identifier for p in P if p.type in {"POINTER", "COLLECTION"} and p.identifier != "rna_type" and not _bloc(p)}
+        if any(p.type == "STRING" and p.subtype in {"FILE_PATH", "DIR_PATH"} for p in P):
+            bons.add(t.bl_rna.identifier)
+    while True:
+        plus = {k for k, L in vers.items() if k not in bons and any(sous.get(x, {x}) & bons for x in L)}
+        if not plus:
+            return frozenset(k for k, L in sous.items() if L & bons)
+        bons |= plus
+
+
+def _bloc(p):
+    """Un bloc de Blender se nettoie pour lui-même. Un arbre de nœuds rangé dans un autre bloc aussi (nettoie)"""
+    b = p.fixed_type
+    while b.base is not None:
+        b = b.base
+    return b.identifier == "ID"
+
+
+def _chemins(x, medias, vus=None):
     """Aucun réglage ne garde un chemin hors du dossier des médias du partage"""
+    vus = set() if vus is None else vus
+    if (x.as_pointer(), x.bl_rna.identifier) in vus:
+        return
+    vus.add((x.as_pointer(), x.bl_rna.identifier))
     for p in x.bl_rna.properties:
         if p.type == "STRING" and p.subtype in {"FILE_PATH", "DIR_PATH"} and not p.is_readonly and p.identifier != "filepath_raw":
             v = getattr(x, p.identifier)
@@ -106,13 +141,11 @@ def _chemins(x, medias, prof=3):
                 vide = "//" if p.subtype == "DIR_PATH" or p.identifier == "filepath" and isinstance(x, bpy.types.RenderSettings) else ""
                 if v != vide:
                     setattr(x, p.identifier, vide)
-        elif prof and p.type == "COLLECTION" and p.identifier in {"modifiers", "nodes", "inputs", "point_caches", "layers", "strips_all", "canvas_surfaces", "bakes", "exporters"}:
-            for q in getattr(x, p.identifier):
-                _chemins(q, medias, prof - 1)
-        elif prof and p.type == "POINTER" and p.identifier in {"render", "sequence_editor", "point_cache", "particle_system", "settings", "bake", "canvas_settings", "domain_settings", "proxy"}:
+        elif p.type in {"POINTER", "COLLECTION"} and p.identifier != "rna_type" and p.fixed_type.identifier in _menent() and not _bloc(p):
             q = getattr(x, p.identifier)
-            if q is not None and not isinstance(q, bpy.types.ID):
-                _chemins(q, medias, prof - 1)
+            for k in (q if p.type == "COLLECTION" else (q,)):
+                if k is not None:
+                    _chemins(k, medias, vus)
 
 
 def _coeur(x, medias):
@@ -135,6 +168,10 @@ def _coeur(x, medias):
         for q in x.nodes:
             if q.bl_idname == "ShaderNodeScript":
                 q.mode, q.filepath, q.script = "INTERNAL", "", None
+            if q.bl_idname.startswith("GeometryNodeImport"):       # un chemin écrit ailleurs et amené par un fil : ce nœud lit dès que le calque s'affiche
+                for i in q.inputs:
+                    while i.is_linked:
+                        x.links.remove(i.links[0])
     for k in ("ak_son", "ak_de"):
         if isinstance(x.get(k), str) and x[k] and not medias.permis(x[k]):
             x[k] = os.path.join(medias.dossier, "absent" + os.path.splitext(x[k])[1])
