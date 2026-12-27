@@ -148,7 +148,7 @@ def admet(ici, r, siennes, nom, place=PLACE, compo=""):
     plus = max(0, poids - (octets(ici) if ici else 0))
     if plus and (poids > UN or sum(siennes.values()) + plus > place):
         return None
-    k = (compo, r["id"]) if a_elle else (compo, r["id"], "réponses")
+    k = (compo, r["id"]) if a_elle else (compo, r["id"], 1)
     if a_elle or plus:
         siennes[k] = siennes.get(k, 0) + plus
     return out
