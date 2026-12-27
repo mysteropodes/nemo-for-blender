@@ -5,7 +5,7 @@ from ecran import *; import bpy
 from bl_ext.user_default.nemo_kit import figma_ui as U, figma_web as F, rangement
 CLE, LIEN, Z = "figd_" + "essai" * 8, "https://www.figma.com/design/AbCdEf0123456789xyzXYZ/Fichier", {}
 U.online = lambda: True                                  # l'accès de Blender à Internet reste fermé : ouvert, il irait chercher ses propres fichiers
-Z["dossier"] = tempfile.mkdtemp(); rangement.dossier, F.SHARED, F.VARS = (lambda path="": Z["dossier"]), os.path.join(Z["dossier"], "rien"), ()
+Z["dossier"] = tempfile.mkdtemp(); rangement.dossier, F.VARS = (lambda path="": Z["dossier"]), ()
 
 def n(ident, kind, name, w, h, *kids, **more):
     return {"id": ident, "type": kind, "name": name, "relativeTransform": [[1, 0, 0], [0, 1, 0]], "size": {"x": w, "y": h}, "absoluteBoundingBox": {"x": 0, "y": 0, "width": w, "height": h}, "fills": [], "strokes": [], "effects": [], **({"children": list(kids)} if kids else {}), **more}
