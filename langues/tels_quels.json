@@ -889,5 +889,12 @@
 "À compléter : name, able, choice, image, blank, empty, title, click",
 "À mélanger à une commande qui range self.x, self.y et self.moved, et qui dit quoi faire : pull (la souris bouge), drop (lâchée), undo (Échap)",
 "Étiquette de couleur d'une collection → sa couleur dans le thème de Blender",
-"é, t, k"
+"é, t, k",
+"Ce qui se passe entre deux images : on le cherche une fois, puis on en tire autant d'instants qu'on veut",
+"La suite en cours. Blender lit les vraies images une à une ; celles d'entre deux se calculent à côté, sur plusieurs cœurs",
+"Compression",
+"Raw",
+"AUCUNE",
+"son",
+"Nemo Kit, son ralenti :"
 ]

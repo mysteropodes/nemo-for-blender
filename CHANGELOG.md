@@ -1,24 +1,14 @@
 # Changelog
 
-## [Next] - after 0.8.5
+## [0.8.5] - in progress
 
 **New**
 - **Your 3D scene inside the comp**: click + next to a 3D scene in the Project panel, or *View in Motion* in the 3D view. The scene shows in the Motion viewer through its own camera, with its lights, sky, depth of field and colors, and the picture is the one the scene renders on its own. Its objects hide the layers placed behind them: text goes behind a character with no matte. One number, *Layer Depth*, moves the layers in front of or behind things; *Just Behind the Subject* finds it for you.
 - In the timeline it is a layer: drag its start and its end, hide it, or right-click it to replace it with another 3D scene. The new one keeps the bar and the layers attached to it. Outside its bar, or when hidden, the comp shows its own background.
 - Nothing is copied: edit the 3D scene, add an object or a light, and the comp follows. A layer whose parent is the 3D scene stays in the set when the camera moves.
 - Blending modes and adjustment layers work with it, in the view and in the render.
-
-**Known limits of 3D scenes in a comp**
-- One 3D scene per comp. The scene and the comp share the same frame number: no time offset between them.
-- An adjustment layer placed between two layers only changes what is behind it, objects included. On top of everything, it changes the whole picture.
-- With a blending mode, a faint line one pixel high can show on the floor, where the layer meets it.
-- When the 3D camera has depth of field, blending modes show in the render, not in the viewer.
-- A blending mode on a layer tilted in 3D ignores the objects in front of it.
-- Panoramic cameras, volumes in the sky and the sun of the Sky texture are not matched.
-
-## [0.8.5] - in progress
-
-**New**
+- **Smooth slow motion**: right-click a video, Time, *Smooth Slow Motion…*. The missing frames are created between the real ones by following the movement, or blended. They are kept as a picture sequence next to the project, so it renders without Nemo Kit. With time remapping, the video follows its keyframes: slower, stopped or backwards.
+- **Sound that slows down with the picture**, keeping its pitch or getting deeper like a tape. It is stored in the project. Projects made before keep their sound silent at other speeds, as they were.
 - **21 more text animations**, by family, in the Text panel and in the presets: big entrances (Zoom from close, Whirl in, Roll in, Gather, Unfold, Center to edges, Edges to center, Out of blur, Movie title), bounces (Bounce, Spring, Elastic, Swing, Stamp), passing through (Passing pulse, Pirouette, Karaoke, Neon, Glitch) and endless (Endless wave, Float). By letter, word or line; entrances and bounces also play in reverse to make the text leave.
 - **18 effects**, each with its animated thumbnail:
   - Color: *Channel Blender* (each channel mixed from all three) and *Color Cycle* (five colors that follow the light of the picture and turn).
@@ -78,6 +68,15 @@
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
 - The playback preview keeps frames no larger than the comp itself. It still steps aside for a snapshot, a region of interest, and a comp placed through its own camera.
+
+**Known limits of 3D scenes in a comp**
+- One 3D scene per comp. The scene and the comp share the same frame number: no time offset between them.
+- An adjustment layer placed between two layers only changes what is behind it, objects included. On top of everything, it changes the whole picture.
+- With a blending mode, a faint line one pixel high can show on the floor, where the layer meets it.
+- When the 3D camera has depth of field, blending modes show in the render, not in the viewer.
+- A blending mode on a layer tilted in 3D ignores the objects in front of it.
+- Panoramic cameras, volumes in the sky and the sun of the Sky texture are not matched.
+- The 3D scene layer cannot be copied, split, parented or put in a folder; its duration is set with its bar.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 
