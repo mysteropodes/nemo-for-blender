@@ -4,13 +4,13 @@ import json
 import os
 import zlib
 import bpy
-from . import comp_copie, comp_empreinte, comp_layer, dossier, dossiers_lus, folders, partage_empreinte as E, partage_sur, precomp
+from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, partage_empreinte as E, partage_sur, precomp
 from .comp import drop_scene, get_background, set_background
 from .comp_cadre import ensure_frame
 from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
 from .empile import sync_stack
 from .film_marques import SHEET
-from .reperes import T, backstage
+from .reperes import T, backstage, in_comp
 from .rive_options import CLE
 
 
@@ -183,7 +183,7 @@ def pose(s, chemin, medias, noms, arbre=None, retire=(), autres=None):
                 _source(vieux, n)
             cadre = n.get(FRAME) if COMP in n else None
             poses[v] = n, cadre.matrix_parent_inverse.copy() if cadre is not None else None
-            for k in (*LINKS, SHEET, FRAME, CROP, dossier.BACK, PLAN, KNOWN, "ak_sid", "ak_verrou"):
+            for k in (*LINKS, SHEET, FRAME, CROP, dossier.BACK, PLAN, KNOWN, "ak_sid", "ak_verrou", decor_marques.MARQUE):
                 if k in n:
                     del n[k]
             for c in list(n.users_collection):
@@ -363,13 +363,27 @@ def _plat(ns):
 
 
 # ---------------------------------------------------------------- une compo entière, ses réglages, des valeurs
+def _scene_3d(s, a):
+    """La scène 3D que montre une compo qui arrive : celle d'ici si on l'a déjà, sinon on garde la sienne"""
+    d, k = s.get(decor_marques.MARQUE), decor_marques.du(s)
+    if not isinstance(d, bpy.types.Scene) or k is None:
+        return []
+    q = next((q for q in a.eus["scenes"] if E.nom(q) == E.nom(d) and not in_comp(q) and not backstage(q)), None)
+    if q is None:
+        return [d]
+    s[decor_marques.MARQUE] = q
+    k.pop(decor.SIGNE, None)                            # à accorder de nouveau, avec les objets d'ici
+    return []
+
+
 def ajoute(chemin, medias, u, noms):
     """Une compo neuve arrive"""
     a = Arrivage(chemin, medias, True)
     L = [s for s in a.neufs("scenes") if s.get(E.PART) == u]
     if L and u not in a.sc:
-        garde = [L[0], *(q for q in a.neufs("scenes") if backstage(q) and q.get(E.PART) is None)]
+        garde = [L[0], *(q for q in a.neufs("scenes") if backstage(q) and q.get(E.PART) is None), *_scene_3d(L[0], a)]
         a.accorde(set(), garde)
+        decor.accorder(L[0])
         a.ferme(garde)
         for v, o in E.suivis(L[0]).items():
             if v in noms:

@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, langue, nuls_points_ui, switches, units, vecto_ops, workshop
+from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, langue, nuls_points_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -134,6 +134,9 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
         l.operator("nemo_kit.reload")
+        if decor_marques.est(context.object) and context.object.select_get():
+            l.menu("AK_MT_decor", text="Remplacer la scène 3D")
+            l.operator("nemo_kit.decor", text="Ouvrir la scène 3D").do = "OPEN"
         vecto_ops.in_menu(l, "NONE")
         nuls_points_ui.in_menu(l, context)
         l.menu("AK_MT_mode")
@@ -178,6 +181,7 @@ class AK_MT_comp(_M, bpy.types.Menu):
         l.operator("nemo_kit.comp_new", text="Nouvelle composition…")
         l.operator("nemo_kit.comp_settings", text="Réglages de composition…")
         l.menu("AK_MT_comps")
+        l.menu("AK_MT_decor")
         l.operator("nemo_kit.comp", text="Revenir à la compo parente").do = "BACK"
         l.separator()
         cmd(l, "nemo_kit.work_area", "Début de la zone de travail", tl=True, side="START")

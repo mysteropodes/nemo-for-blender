@@ -4,7 +4,7 @@ import hashlib
 import re
 import bpy
 import numpy as np
-from . import comp, comp_empreinte, dossier
+from . import comp, comp_empreinte, decor_marques, dossier
 from .comp_lien import OF
 
 PART = "ak_part"                                        # numéro d'un calque, d'un dossier ou d'une compo, le même sur toutes les machines
@@ -132,8 +132,8 @@ def reflet(o):
 
 
 def interne(o):
-    """Objet de travail du kit, refait sur chaque machine. Le contrôle d'un dossier, lui, se partage"""
-    return dossier.inner(o) and not dossier.is_ctl(o)
+    """Objet de travail du kit, refait sur chaque machine. Le contrôle d'un dossier, lui, se partage. Une scène 3D posée n'est qu'une vue sur une scène qui ne voyage pas en direct"""
+    return dossier.inner(o) and not dossier.is_ctl(o) or decor_marques.est(o)
 
 
 def calque(o):

@@ -1,6 +1,7 @@
 """Multi Parent : ajouter, enlever, passer la main, choisir ce qui suit"""
 import bpy
 from mathutils import Matrix
+from . import decor_marques
 from .parents_lus import EPS, EVER, INF, KEY, MOST, _shares, flags, hook, moving, nums, on, path, paths, reaches
 from .parents_matrices import _load, _place, _store, current
 from .parents_passages import _clock, _cut, _lost, now
@@ -39,6 +40,8 @@ def refuse(o, p, bone=""):
     """Pourquoi ce parent est impossible, ou rien"""
     if p is None or p == o or reaches(p, o):
         return "Un calque ne peut pas être lié à lui-même ni à son enfant"
+    if decor_marques.est(o):
+        return "Une scène 3D suit sa propre caméra : elle ne prend pas de parent"
     if on(o) and find(o, p, bone) is None and len(nums(o)) >= MOST:
         return f"{MOST} parents au plus"
     return ""
@@ -226,7 +229,7 @@ def drop(context, o, x, bone="", shift=False, alt=False):
 
 def before_set(child, parent, bone=""):
     """Avant un parentage ordinaire : faux s'il ferait une boucle. Un calque à plusieurs parents n'en garde qu'un"""
-    if parent is not None and reaches(parent, child):
+    if parent is not None and (reaches(parent, child) or decor_marques.est(child)):
         return False
     if on(child):
         free(child)

@@ -287,6 +287,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `svg2d.py` | SVG, `.ai` and PDF as strokes and fills in a 2D drawing. |
 | `ease_strip.py` | The easing curve of each 2D in-between, under its cells. |
 | `ease_curve.py` | The points of that curve, without Blender. |
+| `decor.py` | A 3D scene shown in a comp: the scene is instanced in front of the comp's camera, moved by the inverse of its own camera. `decor_pose.py` has the maths, `decor_lumiere.py` the lights and the sky, `decor_veille.py` keeps them in step. |
 | `fusion.py` | Blending modes and adjustment layers: the stack is cut into slices, blended by the graphics card in the view and by the compositor in the render. |
 | `fusion_modes.py` | The formula of each mode, once for both. |
 

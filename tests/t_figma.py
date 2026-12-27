@@ -81,8 +81,8 @@ documents.place(bpy.context, d, st); p = rendu("figma_rond"); rond = [p(round(92
 ok("une forme sous un masque est entière, et devant son ombre", all(proche(q, (0, 255, 0, 255), 4) for q in rond), (sum(not proche(q, (0, 255, 0, 255), 4) for q in rond), len(rond)))
 
 # ---------- la clé d'accès
-CLE = "figd_" + "essai" * 8; dossier, vraies = tempfile.mkdtemp(), (rangement.dossier, W.SHARED, W.VARS)
-rangement.dossier, W.SHARED, W.VARS = (lambda path="": dossier), os.path.join(dossier, "rien"), ()
+CLE = "figd_" + "essai" * 8; dossier, vraies = tempfile.mkdtemp(), (rangement.dossier, W.VARS)
+rangement.dossier, W.VARS = (lambda path="": dossier), ()
 ok("pas de clé", W.key() == "" and not W.mine())
 W.keep("  " + CLE + "\n"); f = os.path.join(dossier, "figma.cle")
 ok("clé gardée, pour cette personne seulement", W.key() == CLE and W.mine() and (os.name == "nt" or stat.S_IMODE(os.stat(f).st_mode) == 0o600))
@@ -115,6 +115,6 @@ avant = len(VU); fait(W.look("FICHIER", "1:2")); ok("rien n'est redemandé deux 
 bad = {q: fait(W.look(q, "1:2")).bad for q in ("PERDU", "TROP", "AILLEURS")}
 ok("refus dits simplement", all(bad.values()) and "30" in bad["TROP"] and len(set(bad.values())) == 3 and CLE not in str(bad), bad)
 ok("la clé ne suit pas un renvoi", not any(q[0] == "/vole" for q in VU))
-srv.shutdown(); W.keep(""); ok("clé oubliée", W.key() == "" and not os.path.exists(f)); rangement.dossier, W.SHARED, W.VARS = vraies
+srv.shutdown(); W.keep(""); ok("clé oubliée", W.key() == "" and not os.path.exists(f)); rangement.dossier, W.VARS = vraies
 json.dump({"document": {"type": "DOCUMENT", "id": "0:0", "children": [{"type": "CANVAS", "id": "0:1", "children": [planche]}]}, "name": "Fichier"}, open(os.path.join(tmp, "figma.json"), "w"))
 j = fait(W.load(os.path.join(tmp, "figma.json"))); k = fait(W.bring(j.out, [planche["id"]])); ok("un figma.json déjà là, avec ses images à côté", k.out and k.out["images"]["abc"].endswith("abc.png"), j.bad or k.bad)

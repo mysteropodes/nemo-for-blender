@@ -2,7 +2,7 @@
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import reperes, tc
+from . import decor_marques, reperes, tc
 
 PX = 100.0                 # pixels par unité Blender
 ORTHO_Z = 50.0
@@ -30,18 +30,28 @@ def comp_camera(scene):
     return next((o for o in scene.objects if o.type == "CAMERA" and o.get("ak_camera") and "ak_cp_de" not in o), None)        # pas celle d'une compo filmée (filmed.py)
 
 
+def _fond(scene):
+    """Le fond de la compo. Quand elle montre le ciel d'une scène 3D, le sien attend de côté"""
+    return scene.get(decor_marques.MONDE) if decor_marques.MARQUE in scene else scene.world
+
+
 def set_background(scene, color):
-    if scene.world is None or not scene.world.get("ak_fond"):
-        scene.world = bpy.data.worlds.new("Fond compo")
-        scene.world["ak_fond"] = True
-    nt = scene.world.node_tree
+    w = _fond(scene)
+    if w is None or not w.get("ak_fond"):
+        w = bpy.data.worlds.new("Fond compo")
+        w["ak_fond"] = True
+        if decor_marques.MARQUE in scene:
+            scene[decor_marques.MONDE] = w
+        else:
+            scene.world = w
+    nt = w.node_tree
     bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
     bg.inputs["Color"].default_value = (*color, 1.0)
     bg.inputs["Strength"].default_value = 1.0
 
 
 def get_background(scene):
-    w = scene.world
+    w = _fond(scene)
     if w and w.get("ak_fond"):
         bg = next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
         if bg:
@@ -92,6 +102,8 @@ def _back(scene, flat):
 def place_camera(scene, mode):
     """2D = orthographique. 3D = perspective réglée pour que Z = 0 garde exactement le même cadre."""
     cam = comp_camera(scene)
+    if cam is not None and decor_marques.MARQUE in scene:       # elle suit la caméra d'une scène 3D (decor.py)
+        return cam
     if cam is None:
         cam = bpy.data.objects.new("Caméra compo", bpy.data.cameras.new("Caméra compo"))
         cam["ak_camera"] = True
@@ -121,7 +133,7 @@ def place_camera(scene, mode):
 
 def deepen(scene):
     """Une compo à plat reçoit une caméra en perspective, sans que le cadre bouge → vrai si elle vient de changer"""
-    if not scene.get("ak_compo") or scene.camera is None or scene.camera.data.type != "ORTHO":
+    if not scene.get("ak_compo") or scene.camera is None or scene.camera.data.type != "ORTHO" or decor_marques.MARQUE in scene:
         return False
     place_camera(scene, "3D")
     return True
@@ -148,12 +160,13 @@ def setup(scene, w, h, fps, seconds, color, mode, start=0):
         if scene.frame_current == 1:                    # la place de départ de Blender : un calque ajouté là commencerait une image trop tard
             scene.frame_current = start
     r = scene.render
-    r.engine = "BLENDER_EEVEE"
+    if decor_marques.MARQUE not in scene:                # sinon, le moteur et les couleurs sont ceux de la scène 3D
+        r.engine = "BLENDER_EEVEE"
+        scene.view_settings.view_transform = "Standard"      # couleurs exactes, comme dans After
+        scene.view_settings.look = "None"
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100
     tc.apply(scene, fps)
     scene.frame_start, scene.frame_end = start, start + max(1, round(seconds * r.fps / r.fps_base)) - 1    # After compte à partir de 0
-    scene.view_settings.view_transform = "Standard"     # couleurs exactes, comme dans After
-    scene.view_settings.look = "None"
     scene["ak_compo"] = True
     scene["ak_flou_vu"] = 1
     set_background(scene, color)

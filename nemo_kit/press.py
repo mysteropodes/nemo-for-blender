@@ -1,7 +1,7 @@
 """Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre. Avec des images clés choisies, ce sont elles qu'on copie ; avec un effet ou une propriété, voir fx_clip.py."""
 import bpy
 from bpy.props import EnumProperty
-from . import anchor, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp
+from . import anchor, decor_marques, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp
 from .comp_copie import loose
 from .reperes import T, in_comp
 
@@ -123,6 +123,7 @@ class AK_OT_press(bpy.types.Operator):
                 if self.do == "CUT" and "FINISHED" in r:
                     bpy.ops.nemo_kit.erase()
                 return r
+            decor_marques.lache(self, context)
             n = copy(context, self.do == "LINK")
             if not n:
                 self.report({"INFO"}, "Sélectionner d'abord un calque")

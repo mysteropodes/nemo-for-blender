@@ -1,7 +1,7 @@
 """Le panneau « À plusieurs » : ouvrir le projet aux autres, copier une invitation, rejoindre, voir qui est là et le suivre. Rien ne part sur le réseau avant qu'on ait cliqué."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import docking, partage_code, partage_messages, partage_session as PS, remarques_ui
+from . import decor_marques, docking, partage_code, partage_messages, partage_session as PS, remarques_ui
 from .reperes import partout
 
 ROLES = {"modifier": "Peut modifier", "commenter": "Peut commenter"}
@@ -150,6 +150,8 @@ class AK_PT_partage(bpy.types.Panel):
             l.label(text=f"{n} fichier{'s' * (n > 1)} à recevoir", icon="SORTTIME")
         if s.medias.trop:
             l.label(text=f"Fichiers qui ne viendront pas : {len(s.medias.trop)}", icon="ERROR")
+        if decor_marques.MARQUE in context.scene:
+            l.label(text="Scène 3D : ses changements restent chez vous", icon="INFO")
         l.operator("nemo_kit.partage", text="Arrêter le partage" if s.hote else "Quitter le partage", icon="X").do = "ARRETE"
 
     @staticmethod
