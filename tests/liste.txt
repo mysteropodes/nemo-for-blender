@@ -527,6 +527,7 @@ l t_brosses_animation
 l t_pinceau_garde
 l t_trait_fige
 l t_trait_rempli
+l t_trait_choisi
 l t_couleurs_dessin
 f couleurs_dessin_ecran
 f trait_rempli_ecran

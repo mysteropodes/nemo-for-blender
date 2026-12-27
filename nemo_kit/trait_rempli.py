@@ -2,6 +2,7 @@
 C'est un aplat ordinaire, posé juste sous le trait. Un numéro commun les relie : quand le trait bouge, son remplissage le suit. Le pot de peinture ne le recalcule pas."""
 import numpy as np
 from . import anim2d, fill2d, paint
+from .traits_pose import lieux as points, mene, tous_lieux
 
 LIEN, ECART = "trait_lien", "trait_ecart"               # sur le trait et son remplissage : leur numéro ; sur le remplissage : (du milieu du trait au sien, points du trait)
 KIND = {LIEN: "INT", ECART: "FLOAT_VECTOR"}
@@ -22,11 +23,6 @@ def _note(dr, name, i, v):
     setattr(a.data[i], anim2d.FIELD[KIND[name]][0], v)
 
 
-def points(dr, i):
-    p = dr.strokes[i].points
-    return np.array([q.position[:2] for q in p], float).reshape(-1, 2)
-
-
 def ouvre(dr, color, alpha):
     """Pose un remplissage encore vide par-dessus le reste → son rang"""
     i, gid = len(dr.strokes), int(_lit(dr, "fill_id").max(initial=0)) + 1
@@ -41,12 +37,7 @@ def ouvre(dr, color, alpha):
 
 def met(dr, i, Q):
     """Donne ces points au remplissage"""
-    s, Q = dr.strokes[i], np.asarray(Q, float)[:, :2]
-    d = len(Q) - len(s.points)
-    s.add_points(d) if d > 0 else s.remove_points(-d) if d < 0 else None
-    for p, q in zip(dr.strokes[i].points, Q):
-        p.position, p.radius, p.opacity = (*q, 0), .01, 1
-    dr.tag_positions_changed()
+    mene(dr, i, np.asarray(Q, float)[:, :2], radius=.01, opacity=1)
 
 
 def sous(dr, i, Q):
@@ -98,28 +89,31 @@ def neufs(dr, rows):
                     dr.strokes[i].fill_id = n
 
 
-def _milieux(dr, i, L):
-    P = [points(dr, r) for r in L]
-    return np.concatenate(P).mean(0), points(dr, i).mean(0), sum(map(len, P))
+def _milieux(ou, i, L):
+    P = [ou(r) for r in L]
+    return np.concatenate(P).mean(0), ou(i).mean(0), sum(map(len, P))
 
 
-def recale(dr):
-    """Note où est chaque remplissage par rapport à son trait"""
-    for i, L in paires(dr):
-        a, b, n = _milieux(dr, i, L)
+def recale(dr, P=None):
+    """Note où est chaque remplissage par rapport à son trait. P : ces paires seulement"""
+    P = paires(dr) if P is None else P
+    ou = tous_lieux(dr) if P else None
+    for i, L in P:
+        a, b, n = _milieux(ou, i, L)
         _note(dr, ECART, i, (float(b[0] - a[0]), float(b[1] - a[1]), float(n)))
 
 
 def suit(dr):
     """Les remplissages rejoignent leur trait s'il a bougé. Un trait gommé ou coupé garde le sien où il est → vrai si l'un d'eux a changé"""
-    done = False
-    for i, L in paires(dr):
-        a, b, n = _milieux(dr, i, L)
-        x, y, was = _lit(dr, ECART, 3)[i]
+    done, X = False, paires(dr)
+    ou, E = (tous_lieux(dr), _lit(dr, ECART, 3)) if X else (None, None)
+    for i, L in X:
+        a, b, n = _milieux(ou, i, L)
+        x, y, was = E[i]
         if n != int(was):
             continue
-        P = points(dr, i)
-        Q = points(dr, L[0]) if len(L) == 1 and n == len(P) else P + (a + (x, y) - b)
+        P = ou(i)
+        Q = ou(L[0]) if len(L) == 1 and n == len(P) else P + (a + (x, y) - b)
         if np.abs(Q - P).max() > 1e-5:
             met(dr, i, Q)
             done = True

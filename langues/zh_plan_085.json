@@ -1,0 +1,11 @@
+{
+"Bouger le plan de dessin": "移动绘图平面",
+"Glisser : le plan de dessin suit. Maj : de 15 en 15 degrés": "拖动：绘图平面跟随。Shift：每次 15 度",
+"Glisser : le plan suit    Maj : pas de 15°    Échap : annuler": "拖动：平面跟随    Shift：每步 15°    Esc：取消",
+"Pousser": "推移",
+"Incliner": "倾斜",
+"Ce plan se voyait par la tranche : la vue se tourne vers lui": "该平面正好侧对视线：视图会转向它",
+"Tourner la vue vers le plan": "将视图转向平面",
+"Amène la vue en douceur vers cette orientation": "将视图平滑转到该方向",
+"Le plan se tient comme une feuille : on tire un bord pour l'incliner, la flèche d'un coin pour l'avancer ou le reculer": "平面就像一张纸：拖动边缘可倾斜，拖动角上的箭头可前后移动"
+}

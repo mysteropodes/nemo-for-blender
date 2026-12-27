@@ -126,6 +126,8 @@ def _outils(kc, view, dope, chan, after):
             _add(km, "nemo_kit.frames", "V", (CMD,), {"do": "PASTE"})       # un SVG copié ailleurs, ou les dessins copiés dans la timeline
             _add(km, "nemo_kit.bucket", "LEFTMOUSE")
             _add(km, "nemo_kit.bucket", "LEFTMOUSE", ("alt",))
+        for k in ("DEL", "BACK_SPACE") if name == "Grease Pencil Edit Mode" else ():      # efface ce qui est choisi, sans le menu de Blender
+            _via(km, "grease_pencil.delete", k, (), {})
         if name == "Image Paint":
             _add(km, "view3d.cursor3d", "LEFTMOUSE", ("alt",))
 

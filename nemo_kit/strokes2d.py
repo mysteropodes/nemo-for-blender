@@ -7,7 +7,7 @@ import numpy as np
 from . import anim2d, brosse_trait, brosses, bucket, canvas, cases, couleurs_dessin, guides2d, liens, paint, trait_rempli
 from .comp import PX, frame
 from .reperes import T, in_comp
-from .traits_pose import add, flat, plane, rewrite, take
+from .traits_pose import add, flat, mene, plane, rewrite, take
 
 SHADE = "ombre_couleur"                                 # sur un trait d'ombre : le numéro de sa couleur, à partir de 1
 TINTS = ("FF3355", "FF8800", "FFDD00", "22CC55", "2288FF", "AA55FF")
@@ -284,18 +284,13 @@ class Geste:
             anim2d.touch(o)
             context.area.tag_redraw()
             return
-        st = dr.strokes[self.n]
-        d = len(self.P) - len(st.points)
-        st.add_points(d) if d > 0 else st.remove_points(-d) if d < 0 else None
         if self.shade:
             from .rulers import rgb
             col = rgb(TINTS[context.scene.ak_flot.tint])
         else:
             col = (*self.brush.color, 1)
-        st = dr.strokes[self.n]
-        for p, q, r, a in zip(st.points, self.home(self.calm(context)), self.R, self.A):
-            p.position, p.radius, p.opacity, p.vertex_color = (*q, 0), r, a, col
-        st.cyclic = self.kind in {"G_BOX", "G_CIRCLE"}
+        mene(dr, self.n, self.home(self.calm(context)), radius=self.R, opacity=self.A, vertex_color=col)
+        dr.strokes[self.n].cyclic = self.kind in {"G_BOX", "G_CIRCLE"}
         if self.fond is not None:
             trait_rempli.sous(dr, self.fond, None)
         dr.tag_positions_changed()

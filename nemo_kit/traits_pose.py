@@ -59,6 +59,44 @@ def flat(dr, i):
     return np.array([p.position[:] for p in dr.strokes[i].points], float).reshape(-1, 3)
 
 
+def _tranche(dr, name, i, v=None):
+    """Lit, ou écrit, ce que portent les points d'un seul trait, d'un bloc : point par point, un long trait ralentirait la main"""
+    a, at = dr.attributes[name], dr.curve_offsets
+    f, w, typ = anim2d.FIELD[a.data_type]
+    whole = np.empty(len(a.data) * w, typ)
+    a.data.foreach_get(f, whole)
+    part = whole.reshape(-1, w)[at[i].value:at[i + 1].value]
+    if v is None:
+        return part.copy()
+    part[:] = v
+    a.data.foreach_set(f, whole)
+
+
+def lieux(dr, i):
+    """Les points d'un trait, dans le plan du calque"""
+    return _tranche(dr, "position", i)[:, :2].astype(float)
+
+
+def tous_lieux(dr):
+    """Comme lieux, pour tous les traits d'un coup : une fonction qui donne les points du trait i"""
+    v = np.empty(len(dr.attributes["position"].data) * 3, np.float32)
+    dr.attributes["position"].data.foreach_get("vector", v)
+    at, v = [q.value for q in dr.curve_offsets], v.reshape(-1, 3)[:, :2].astype(float)
+    return lambda i: v[at[i]:at[i + 1]]
+
+
+def mene(dr, i, P, **porte):
+    """Donne ces points à un trait, et ce qu'ils portent : une valeur pour tous, ou une par point"""
+    d = len(P) - len(dr.strokes[i].points)
+    if d:
+        (dr.strokes[i].add_points if d > 0 else dr.strokes[i].remove_points)(abs(d))
+    for name, v in {"position": np.c_[P, np.zeros(len(P))], **porte}.items():
+        if name not in dr.attributes:
+            dr.attributes.new(name, "FLOAT_COLOR" if name == "vertex_color" else "FLOAT", "POINT")
+        _tranche(dr, name, i, np.asarray(v, float).reshape(-1, 4) if name == "vertex_color" else np.reshape(v, (-1, 3 if name == "position" else 1)))
+    dr.tag_positions_changed()
+
+
 def rewrite(dr, i, P, closed=None):
     """Donne une autre forme à un trait, avec son épaisseur médiane"""
     st = dr.strokes[i]

@@ -1,6 +1,6 @@
 # Every file
 
-The 624 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 628 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -43,6 +43,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
+| `flybar_vise.py` | Barre flottante : la souris qui file vers le menu ouvert passe sur les boutons voisins sans le changer |
 | `fusion_modes.py` | Les modes de fusion d'After |
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |
@@ -379,6 +380,7 @@ The comp, its layers, the effects, the render.
 | `tlinks.py` | Parent dans le temps, repris de Nemo : le début, la fin ou tout un calque suit un autre calque |
 | `trace.py` | La propriété « Tracé » d'After : animer la forme elle-même (M dans la timeline) |
 | `traces2d.py` | D'un tracé lu dans un fichier à une forme : la courbe, son remplissage, ses trous |
+| `trait_choisi.py` | Un trait rempli se prend d'un seul tenant : avec l'outil « Choisir des traits », choisir le contour choisit aussi son remplissage, et les traits fins d'un même crayon |
 | `trait_rempli.py` | Le remplissage d'un trait : la forme que dessine le geste se remplit de la couleur de Fond, sous son contour, pendant qu'on dessine |
 | `traits_points.py` | Les points des traits d'un dessin : où ils sont, et à l'écran |
 | `traits_pose.py` | Prendre des traits de crayon, les poser ailleurs, en écrire de nouveaux |
@@ -455,8 +457,10 @@ Timeline, panels, menus, gestures, shortcuts.
 | `dock_onglets.py` | Ce qu'on peut prendre dans une zone pour la déplacer : les points du titre d'un volet, un onglet, le bas de la bande d'onglets pour tout le groupe, l'en-tête de la compo, de la timeline ou de Kease |
 | `docking.py` | La disposition en cours : ses volets sont inscrits à leur place, la fenêtre et les fenêtres détachées la suivent, et ce que l'utilisateur change à la souris y est noté |
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
+| `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |
 | `espace_ui.py` | Dessiner dans l'espace, à l'écran : la commande qui crée le calque, les boutons de la barre flottante, la grille du plan et ses poignées |
+| `espace_vue.py` | La vue et le curseur du dessin dans l'espace : la vue se tourne d'elle-même vers un plan qu'elle voit par la tranche, et un cercle posé sur le plan montre où et comment le trait va tomber |
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |
