@@ -1,6 +1,6 @@
 # Every file
 
-The 662 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 668 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -13,6 +13,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | File | What it does, in its own words |
 |---|---|
 | `accord.py` | D'un trait au suivant : quel point va où |
+| `agent_services.py` | Les IA que l'agent sait appeler, et leur façon de parler |
 | `ai_couleurs.py` | Fonctions et espaces de couleur d'un PDF ou d'un .ai |
 | `apercu_memoire.py` | L'aperçu en mémoire : quelles images garder, dans quel ordre les calculer, lesquelles laisser partir |
 | `boite_modeles.py` | Les modèles de l'effet Boîte |
@@ -100,6 +101,8 @@ The comp, its layers, the effects, the render.
 
 | File | What it does, in its own words |
 |---|---|
+| `agent_medias.py` | Ce qu'on montre à l'IA : une image réduite, une vidéo en quelques images |
+| `agent_web.py` | Parler à une IA par internet, ou à celle qui tourne sur cette machine |
 | `ai_images.py` | Les images, les dégradés et les motifs d'un .ai ou d'un PDF |
 | `anchor.py` | Point d'ancrage animable, comme dans After : chronomètre, clés, expressions, Z en 3D |
 | `ancien_nom.py` | Nemo Kit s'est appelé After Kit jusqu'à la 0.5 : ses projets, ses réglages et ses boutons d'alors restent bons |
@@ -425,6 +428,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | File | What it does, in its own words |
 |---|---|
 | `actions.py` | Enregistrer ce qu'on fait, pour raconter un problème : commandes, outils, images, réglages déplacés, annulations et erreurs du kit |
+| `agent_fil.py` | La conversation avec l'IA : ce qu'on lui écrit part à côté, ce qu'elle demande de faire se fait dans le fil principal, une action à la fois, chacune avec son étape d'annulation |
+| `agent_outils.py` | Ce que l'IA a le droit de faire, et rien d'autre : lire le projet, lancer un script enfermé, poser un effet, animer un texte, poser un média joint, voir une image |
+| `agent_ui.py` | Le panneau « Agent » : écrire à l'IA de son choix, lui joindre des images et des vidéos, la regarder travailler dans le projet |
 | `agrandit.py` | Agrandir le volet sous la souris à toute la fenêtre, et revenir : la touche au-dessus de Tab, ou un double-clic sur un onglet, un titre ou le vide d'un en-tête |
 | `align.py` | Panneau Aligner : six alignements, six distributions, sur la sélection ou sur la composition, comme dans After |
 | `anchor_vue.py` | La cible de l'ancrage dans la vue, et l'anneau de rotation posé sur elle |

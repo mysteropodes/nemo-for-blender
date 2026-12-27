@@ -11,4 +11,4 @@ tags = ["Animation", "User Interface"]
 
 [permissions]
 files = "Import images, videos and sounds, export renders"
-network = "Updates, Figma links you paste, your Kitsu server"
+network = "Updates, Figma links, your Kitsu server, the AI you choose"

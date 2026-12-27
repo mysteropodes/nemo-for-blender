@@ -12,6 +12,24 @@ A Nemo Kit project can be made, read and rendered from a terminal, or by an AI c
 
 Nemo Kit has no MCP server of its own. The ones that exist for Blender are enough: they run Python, and that is how the kit is reached.
 
+## The simplest way: the Agent panel
+
+Since 0.8.6, an AI can work in your project with nothing else to install. **Window › Agent** menu, in the Motion workspace:
+
+1. Choose the AI: Claude, OpenAI, Gemini, Mistral, OpenRouter, Ollama, LM Studio, or another service that speaks like OpenAI.
+2. For an online service, paste your key. You create it on the service's website, which charges for what the agent uses. Ollama and LM Studio run on your machine, with no key.
+3. Write what you want. You can attach images and videos, paste a copied image, or show the current frame of the comp.
+
+The agent reads the project, adds and animates layers, adjusts effects and looks at the result. Each action is undone with **Edit › Undo**, and **Stop** cuts it off right away.
+
+- **What is sent to the service**: your messages, what you attach, the names and texts of the layers, and the frames of the comp the agent looks at.
+- **What the agent cannot do**: read or write a file, use the network, open a window, export, save, delete a comp it did not make.
+- **The key** stays on your machine, in a separate file, never in a project.
+- **A video** reaches it as eight pictures, without its sound.
+- **With Ollama or LM Studio**, you need a model that can use tools and read images. Give it a large context, 32,000 tokens or more: this is a setting of Ollama or LM Studio, not of Nemo Kit.
+
+The rest of this guide is for driving Nemo Kit from outside, from a terminal or an AI you already have.
+
 ## 1. The command line
 
 You need Blender with Nemo Kit installed, and the file [`outils/nemo.py`](../outils/nemo.py) from this repository. It is not in the extension. Its commands and its answers are in French, like the code.
@@ -101,7 +119,7 @@ Two servers were tried with the kit. **Turn on only one**: both use port 9876 by
    Keep `--from`: `uvx blender-mcp` alone installs the other server, which used to have this name.
 4. Quit and reopen your AI, with Blender open.
 
-The tool that matters for Nemo Kit is `execute_blender_code`. `render_viewport_to_path` renders the open comp and answers with the place of the file, in a temporary folder.
+The tool that matters for Nemo Kit is `execute_blender_code`. What the code answers goes in `result`, which must be a dictionary: `result = {"layers": 3}`, not a plain text. `render_viewport_to_path` renders the open comp and answers with the place of the file, in a temporary folder that Claude Code is not always allowed to read: ask it to render the image into its working folder instead.
 
 Without a window, on a server for example:
 
@@ -217,6 +235,7 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Go to the frame before changing a layer that is already animated**: `scene.frame_set(25)`, then `o.ak_x = 1500`, then the keyframe. On such a layer, `ak_x` and the others set a keyframe on the current frame by themselves: otherwise the second value replaces the first and nothing moves.
 - **A script that wants to write a file, run a command, export or save asks first**, in a window inside Blender. You answer, not the AI: tell it to wait and let you know. The question shows in the Motion workspace, on the right, **Scripts** tab: anywhere else, the script waits and shows nothing. In code, `r.wait` says a question is waiting, while `r.err` and `r.log` stay empty. Without a window nobody can answer: export with `nemo.py rendre`, and save with `--vers`.
 - **`{'FINISHED'}` does not prove that a `.jsx` worked.** Its error is only a warning. Read `r.err`, or use `nemo.py`.
+- **Do not list every `ak_…` property of a layer**: there are hundreds and the answer overflows. Read the ones you need.
 - **The module name** is `bl_ext.user_default.nemo_kit` if you installed the kit from its `.zip`. The middle word changes if you put it in another extension repository.
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.
 - **Some commands wait for the mouse**: drawing with the pen, dragging a handle. They are of no use from here.
@@ -228,6 +247,9 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 On 27 December 2026, on Linux and on a Mac, with Blender 5.3.1 and Nemo Kit 0.8.5:
 
 - every order of `nemo.py`, both examples, export to MP4, ProRes and PNG;
-- the Blender Lab server 1.0.3, without a window, and MCP for Blender 2.7.0, with a window: make a comp, layers, keyframes, an effect, an animated text, run a `.jsx`, read the state, render an image. A small program stood in for the AI.
+- the Blender Lab server 1.0.3, without a window, and MCP for Blender 2.7.0, with a window: make a comp, layers, keyframes, an effect, an animated text, run a `.jsx`, read the state, render an image. A small program stood in for the AI;
+- a real conversation with Claude Code on the Mac, through the Blender Lab server: from this guide, it made a comp with a title that arrives letter by letter on its own, then checked its images. When a script asked for a permission, it stopped and said so.
 
-Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265, WebM and sound only.
+The Agent panel of 0.8.6 was tried with simulated answers, in the three ways services speak. Not yet with a real AI.
+
+Not yet: Windows, a real conversation with Claude Desktop, export to H.265, WebM and sound only.

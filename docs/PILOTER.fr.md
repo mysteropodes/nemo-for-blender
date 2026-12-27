@@ -12,6 +12,24 @@ Un projet Nemo Kit peut se faire, se lire et se rendre depuis un terminal, ou pa
 
 Il n'y a pas de serveur MCP propre à Nemo Kit. Ceux qui existent pour Blender suffisent : ils lancent du Python, et c'est par là qu'on atteint le kit.
 
+## Le plus simple : le panneau Agent
+
+Depuis la 0.8.6, une IA peut travailler dans ton projet sans rien installer d'autre. Menu **Fenêtre › Agent**, dans l'espace Motion :
+
+1. Choisis l'IA : Claude, OpenAI, Gemini, Mistral, OpenRouter, Ollama, LM Studio, ou un autre service qui parle comme OpenAI.
+2. Pour un service en ligne, colle ta clé. Elle se crée sur le site du service, qui fait payer ce que l'agent utilise. Ollama et LM Studio tournent sur ta machine, sans clé.
+3. Écris ce que tu veux. Tu peux joindre des images et des vidéos, coller une image copiée, ou montrer l'image de la compo.
+
+L'agent lit le projet, pose et anime des calques, règle des effets et regarde le résultat. Chaque action s'annule avec **Édition › Annuler**, et **Arrêter** le coupe tout de suite.
+
+- **Ce qui part chez le service** : tes messages, ce que tu joins, les noms et les textes des calques, et les images de la compo que l'agent regarde.
+- **Ce que l'agent ne peut pas faire** : lire ou écrire un fichier, aller sur le réseau, ouvrir une fenêtre, exporter, enregistrer, supprimer une compo qu'il n'a pas faite.
+- **La clé** reste sur ta machine, dans un fichier à part, jamais dans un projet.
+- **Une vidéo** lui arrive en huit images, sans le son.
+- **Avec Ollama ou LM Studio**, il faut un modèle qui sait se servir d'outils et lire les images. Donne-lui un grand contexte, 32 000 jetons ou plus : c'est un réglage d'Ollama ou de LM Studio, pas de Nemo Kit.
+
+La suite de ce guide sert à piloter Nemo Kit de l'extérieur, depuis un terminal ou une IA que tu as déjà.
+
 ## 1. La ligne de commande
 
 Il faut Blender avec Nemo Kit installé, et le fichier [`outils/nemo.py`](../outils/nemo.py) de ce dépôt. Il n'est pas dans l'extension.
@@ -101,7 +119,7 @@ Deux serveurs ont été essayés avec le kit. **N'en active qu'un** : ils prenne
    Garde bien `--from` : `uvx blender-mcp` tout court installe l'autre serveur, qui portait ce nom.
 4. Ferme et rouvre ton IA, avec Blender ouvert.
 
-L'outil qui sert pour Nemo Kit est `execute_blender_code`. `render_viewport_to_path` rend la compo ouverte et répond avec l'endroit du fichier, dans un dossier temporaire.
+L'outil qui sert pour Nemo Kit est `execute_blender_code`. Ce que le code répond se met dans `result`, qui doit être un dictionnaire : `result = {"calques": 3}`, pas un texte seul. `render_viewport_to_path` rend la compo ouverte et répond avec l'endroit du fichier, dans un dossier temporaire que Claude Code n'a pas toujours le droit de lire : demande-lui plutôt de rendre l'image dans son dossier de travail.
 
 Sans fenêtre, par exemple sur un serveur :
 
@@ -217,6 +235,7 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Va à l'image avant de changer un calque déjà animé** : `scene.frame_set(25)`, puis `o.ak_x = 1500`, puis la clé. Sur un tel calque, `ak_x` et les autres posent d'eux-mêmes une clé à l'image affichée : sans cela, la seconde valeur écrase la première et rien ne bouge.
 - **Un script qui veut écrire un fichier, lancer une commande, exporter ou enregistrer le demande** dans une fenêtre de Blender. C'est à toi de répondre, pas à l'IA : dis-lui d'attendre et de te prévenir. La question s'affiche dans l'espace Motion, à droite, onglet **Scripts** : ailleurs, le script attend sans rien montrer. Dans du code, `r.wait` dit qu'une question attend, alors que `r.err` et `r.log` restent vides. Sans fenêtre, personne ne peut répondre : fais faire l'export par `nemo.py rendre`, et l'enregistrement par `--vers`.
 - **`{'FINISHED'}` ne prouve pas qu'un `.jsx` a réussi.** Son erreur n'est qu'un avertissement. Lis `r.err`, ou passe par `nemo.py`.
+- **Ne liste pas toutes les propriétés `ak_…` d'un calque** : il y en a des centaines, la réponse déborde. Lis celles dont tu as besoin.
 - **Le nom du module** : `bl_ext.user_default.nemo_kit` si tu as installé le kit depuis son `.zip`. Le mot du milieu change si tu l'as mis dans un autre dépôt d'extensions.
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
 - **Certaines commandes attendent la souris** : dessiner à la plume, glisser une poignée. Elles ne servent à rien d'ici.
@@ -228,6 +247,9 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0.8.5 :
 
 - tous les ordres de `nemo.py`, les deux exemples, l'export en MP4, ProRes et PNG ;
-- le serveur du Blender Lab 1.0.3, sans fenêtre, et MCP for Blender 2.7.0, avec fenêtre : faire une compo, des calques, des clés, un effet, un texte animé, lancer un `.jsx`, lire l'état, rendre une image. Un petit programme tenait la place de l'IA.
+- le serveur du Blender Lab 1.0.3, sans fenêtre, et MCP for Blender 2.7.0, avec fenêtre : faire une compo, des calques, des clés, un effet, un texte animé, lancer un `.jsx`, lire l'état, rendre une image. Un petit programme tenait la place de l'IA ;
+- une vraie conversation avec Claude Code sur le Mac, par le serveur du Blender Lab : à partir de ce guide, il a fait seul une compo avec un titre qui arrive lettre par lettre, puis a vérifié ses images. Devant un script qui demandait une autorisation, il s'est arrêté et l'a dit.
 
-Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.
+Le panneau Agent de la 0.8.6 a été essayé avec des réponses simulées, dans les trois façons de parler des services. Pas encore avec une vraie IA.
+
+Pas encore : Windows, une vraie conversation avec Claude Desktop, les exports H.265, WebM et son seul.
