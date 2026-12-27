@@ -207,7 +207,8 @@ class Run:
             self.send(pre)
         if self.code is not None:
             check(self.code)
-        s = repair(bare(self.code.replace("\r\n", "\n").replace("\r", "\n")) if self.code is not None else source(self.path))
+        self.text = bare(self.code.replace("\r\n", "\n").replace("\r", "\n")) if self.code is not None else source(self.path)
+        s = repair(self.text)
         root = "__root" if self.dock else "__G"
         # dans une fonction, pour que « this » soit le volet ; __scope laisse les tâches différées voir les fonctions du script
         self.send((f"(function(){{__scope=function(__s){{return eval(__s)}};{s}\n}}).call({root})", "script"))

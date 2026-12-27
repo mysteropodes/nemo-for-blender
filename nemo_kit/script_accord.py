@@ -6,7 +6,7 @@ import secrets
 from .cherche import CMDS
 from .fichiers import keep, store
 
-FILE = "scripts_autorisations.json"
+FILE = "scripts_accords.json"                           # une liste neuve : celle de la 0.8.5 et d'avant n'est plus lue, chaque script redemande une fois
 WHAT = {"write": "écrire ou modifier des fichiers", "system": "lancer une commande sur cet ordinateur", "launch": "ouvrir un fichier ou une application", "save": "enregistrer le projet"}
 EXPORTS = {"nemo_kit.export", "nemo_kit.web"}          # les commandes de menu qui écrivent un film ou une image
 NO, ONCE, ALWAYS = 0, 1, 2
@@ -14,8 +14,8 @@ LONG = 700
 
 
 def key(run):
-    """Ce que « toujours » retient : le chemin du fichier, ou le contenu du code quand il vient d'un bouton"""
-    return run.path if run.code is None else "code:" + hashlib.sha256(run.code.encode("utf-8", "replace")).hexdigest()
+    """Ce que « toujours » retient : ce code-là, à cet endroit-là. Un fichier modifié ou remplacé redemande"""
+    return ("code" if run.code is None else "bouton") + ":" + hashlib.sha256(run.text.encode("utf-8", "replace")).hexdigest() + (":" + run.path if run.code is None else "")
 
 
 def shown(target):

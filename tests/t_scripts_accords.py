@@ -5,8 +5,8 @@ from bl_ext.user_default.nemo_kit import scripts, renders
 compo(320, 180); D = os.environ["AK_OUT"] + "/accords"; os.makedirs(D, exist_ok=True)
 F = lambda n: f"{D}/{n}".replace("\\", "/")
 for n in os.listdir(D): os.remove(F(n))
-scripts.keep("scripts_autorisations.json", {})
-vu = lambda: scripts.store("scripts_autorisations.json", {})[1]
+scripts.keep("scripts_accords.json", {})
+vu = lambda: scripts.store("scripts_accords.json", {})[1]
 def tous(L):
     for n in L: yield n; yield from tous(n.get("c", ()))
 def boutons(r): return {n["s"]: n["id"] for n in tous(r.ui) if n["t"] == "button"}
@@ -25,7 +25,11 @@ os.remove(F("a.txt")); r = lance("a.txt"); ok("puis le même code ne demande plu
 r = lance("b.txt"); ok("un autre bouton du même nom demande", r.wait and not os.path.exists(F("b.txt"))); r.close(); r.thread.join(5)
 ok("fermé pendant la question : le script s'arrête sans écrire", not r.thread.is_alive() and not os.path.exists(F("b.txt")))
 p = F("s.jsx"); open(p, "w", encoding="utf-8").write(ECRIT % F("c.txt")); r = scripts.launch(p); clic(r, 2); r = scripts.launch(p)
-ok("un fichier est retenu par son chemin", vu().get(p) == ["write"] and not r.wait and os.path.exists(F("c.txt")), vu())
+ok("un fichier est retenu", [v for k, v in vu().items() if k.endswith(p)] == [["write"]] and not r.wait and os.path.exists(F("c.txt")), vu())
+open(p, "a", encoding="utf-8").write(";$.writeln('en plus')"); r = scripts.launch(p); ok("modifié, il redemande", bool(r.wait)); r.close()
+q = F("inclus.jsxinc"); open(q, "w", encoding="utf-8").write("var y=1;"); z = F("t.jsx"); open(z, "w", encoding="utf-8").write("#include \"inclus.jsxinc\"\n" + ECRIT % F("c.txt")); r = scripts.launch(z); clic(r, 2); r = scripts.launch(z); a = bool(r.wait); open(q, "w", encoding="utf-8").write("var y=2;"); r = scripts.launch(z)
+ok("un fichier qu'il inclut aussi", not a and bool(r.wait), (a, r.err)); r.close()
+scripts.keep("scripts_accords.json", {}); scripts.keep("scripts_autorisations.json", {p: ["write"], z: ["write"]}); r = scripts.launch(z); ok("les accords d'avant la 0.8.6 ne comptent plus", bool(r.wait)); r.close(); scripts.keep("scripts_autorisations.json", {})
 r = scripts.launch("Dialogue", code="var w=new Window('dialog','Boîte');var b=w.add('button',undefined,'Écrire');b.onClick=function(){%s;w.close(1)};w.show();$.writeln('sorti')" % (ECRIT % F("d.txt")))
 b = r.wait; ok("une boîte de dialogue s'ouvre", list(boutons(r)) == ["Écrire"]); clic(r, 0)
 ok("la question passe devant la boîte", len(boutons(r)) == 3 and r.wait != b); clic(r, 1); ok("puis la boîte finit son travail", os.path.exists(F("d.txt")) and r.log[-1:] == ["sorti"] and not r.wait, (r.err, r.log))
