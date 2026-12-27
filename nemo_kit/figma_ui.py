@@ -188,9 +188,10 @@ class AK_OT_figma_wait(bpy.types.Operator):
                 leave(self, context)
             try:
                 st = documents.store(safe(n.get("name"), "Figma") + ".figma")
-                d = import_figma.read(n, st, self.images)
+                new = self.many or self.where == "NEW" or not context.scene.get("ak_compo")
+                d = import_figma.read(n, st, self.images, new)
                 if d.root.kids:
-                    documents.place(context, d, st, self.many or self.where == "NEW")
+                    documents.place(context, d, st, new)
                     self.done += 1
                 for k, v in d.notes.items():
                     self.said[k] = self.said.get(k, 0) + v

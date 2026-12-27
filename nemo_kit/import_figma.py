@@ -343,8 +343,10 @@ class Reader:
         return kids
 
 
-def read(n, store, images=None):
-    """Un nœud de Figma, avec sa géométrie → document. images : {référence: octets ou chemin}"""
+def read(n, store, images=None, alone=False):
+    """Un nœud de Figma, avec sa géométrie → document. images : {référence: octets ou chemin}. alone : une compo pour lui, dont le bord coupe déjà ce qui dépasse, sans dossier de plus"""
+    if alone and not n.get("cornerRadius") and not any(n.get("rectangleCornerRadii") or ()):
+        n = {**n, "clipsContent": False}
     w, h = F.size(n)
     d = Doc(n.get("name") or "Figma", w, h, None)
     r = Reader(d, store, images or {})
