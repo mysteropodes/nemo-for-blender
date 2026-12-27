@@ -619,3 +619,10 @@ p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
 f decor_ecran
 f ralenti
+l t_remarques
+l t_partage
+l t_partage_droits
+l t_partage_decor
+l t_partage_solide
+l t_partage_sur
+f remarques_ecran

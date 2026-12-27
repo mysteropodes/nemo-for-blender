@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import time
 import uuid
@@ -152,6 +153,8 @@ def partie(o, d, scene, n):
 # ---------------------------------------------------------------- les images
 def dossier(ident):
     """Là où l'atelier écrit : le dossier du kit, à part du projet. À l'enregistrement, tout est copié à côté du projet"""
+    if ident and not re.fullmatch(r"[0-9a-f]{10}", ident):      # lu dans un projet, il devient un nom de dossier
+        raise ValueError("calque Rive abîmé")
     return rangement.dossier(os.path.join("rive", ident))
 
 

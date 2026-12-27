@@ -109,6 +109,8 @@ def _prep(expr):
             got = (compile(ast.fix_missing_locations(_Garde().visit(arbre)), "<nemo>", "eval"), employes) if ok else False
         except SyntaxError:
             got = None
+        except (RecursionError, MemoryError, ValueError):     # une somme de milliers de termes, un caractère nul
+            got = False
         if len(_vus) > 4000:
             _vus.clear()
         _vus[expr] = got
