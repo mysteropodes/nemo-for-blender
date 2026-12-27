@@ -23,6 +23,7 @@
 - **Physics**: adding a fall keeps the keys from before it, and removing it gives back all the keys and modifiers.
 - **Layers on a path**: a layer you put on an open path with straight segments now faces you right up to the two ends, instead of disappearing there. Layers already on a path keep their picture.
 - **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
+- **Multi Parent in a placed comp**: a layer with several parents, or one that follows its parent only in part, now stays in place when you scale, move or turn the comp it is in. Comps already placed keep their picture: change that layer, or place the comp again, to get it right.
 - **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
 - **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
 - A color table pasted after an undo or in another project no longer risks closing Blender. Two layers that follow each other no longer run away. Opening a project no longer moves its layers into the folder left open. Mouse controls keep their keys when you change the language.
