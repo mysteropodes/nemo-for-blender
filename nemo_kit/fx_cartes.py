@@ -3,7 +3,7 @@ Une ligne : le chronomètre, le nom, la valeur dans son unité ; et les flèches
 import re
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import dims, expr_notes, fx, fx_clip, fx_pile, tl_data, tl_gestes, valeurs_choisies
+from . import dims, expr_notes, fx, fx_clip, fx_pile, fx_poignee, tl_data, tl_gestes, valeurs_choisies
 from .fx import C, CHOICE, FX, I, STILL
 from .fx_pile import path, stack
 from .fx_unites import FAMILY, SLIDERS, field, name
@@ -16,6 +16,12 @@ NAME = .44                                              # part du nom sur la lig
 def shut(o, i):
     """La carte est-elle repliée ? À part de la timeline : replier ici n'y cache rien"""
     return f"V{i}" in tl_data.plis(o)
+
+
+def montres(o):
+    """Les effets qui ont une carte : le texte et son tracé ont leur propre volet, « Texte »"""
+    dits = {i for f in ailleurs for i in f(o)}
+    return [q for q in stack(o) if q[1] not in {"texte", "chemin"} and q[0] not in dits]
 
 
 def head(l, o, st, menu):
@@ -34,8 +40,8 @@ def head(l, o, st, menu):
         b.menu(menu, text="", icon="ADD")
 
 
-def card(l, o, i, kind, on, t):
-    """Le titre de la carte ; rend la colonne où mettre ses réglages, None si elle est repliée"""
+def card(l, o, i, kind, on, t, range_=False):
+    """Le titre de la carte, avec une poignée si elle peut changer de place ; rend la colonne où mettre ses réglages, None si elle est repliée"""
     c, off = l.box().column(align=True), shut(o, i)
     r = c.row(align=True)
     r.operator("nemo_kit.fx_fold", text="", icon="RIGHTARROW" if off else "DOWNARROW_HLT", emboss=False).i = i
@@ -43,11 +49,17 @@ def card(l, o, i, kind, on, t):
     b.do, b.i = "TOGGLE", i
     n, lit = r.row(align=True), fx_clip.lit(o, i)
     n.alignment, n.active = "LEFT", on
-    n.operator("nemo_kit.fx_pick", text=fx_pile.title(o, i, kind), emboss=lit, depress=lit, translate=False).i = i
+    if fx_poignee.tenus:                                # pendant le geste, plus de bouton : sa bulle d'aide cacherait les cartes
+        n.separator(factor=2)                           # le nom reste où il était
+        n.label(text=fx_pile.title(o, i, kind), translate=False)
+    else:
+        n.operator("nemo_kit.fx_pick", text=fx_pile.title(o, i, kind), emboss=lit, depress=lit, translate=False).i = i
     r = r.row(align=True)
     r.alignment = "RIGHT"
     if off and t and any(p.startswith(f'["fx{i}_') for p in {q.data_path for q in t.curves_of(o)}):
         r.label(text="", icon="DECORATE_KEYFRAME")      # repliée, elle dit encore qu'elle est animée
+    if range_:
+        fx_poignee.montre(r, i)
     r.operator("nemo_kit.fx_more", text="", icon="THREE_DOTS", emboss=False).i = i
     if off:
         return None
