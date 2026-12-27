@@ -1,6 +1,6 @@
 # Every file
 
-The 618 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 619 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -453,6 +453,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |
 | `espace_ui.py` | Dessiner dans l'espace, à l'écran : la commande qui crée le calque, les boutons de la barre flottante, la grille du plan et ses poignées |
+| `espace_vue.py` | La vue et le curseur du dessin dans l'espace : la vue se tourne d'elle-même vers un plan qu'elle voit par la tranche, et un cercle posé sur le plan montre où et comment le trait va tomber |
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |

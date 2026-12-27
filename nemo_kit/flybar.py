@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, brosses, bucket, canvas, espace, espace_ui, fichiers, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
+from . import anim2d, brosses, bucket, canvas, espace, espace_ui, espace_vue, fichiers, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .flybar_icones import glyph
 from .gfx import Pen, text, width
@@ -104,6 +104,8 @@ def put(context, k, v):
     else:
         a, n = k.split(".")
         setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace}[a], n, v)
+        if k == "e.kind":
+            espace_vue.show(context)                    # un plan qui se verrait par la tranche : la vue se tourne vers lui
 
 
 def picks(k):

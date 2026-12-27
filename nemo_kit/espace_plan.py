@@ -11,9 +11,19 @@ from .reperes import T, in_comp
 from .style import rgb
 
 STEP = math.radians(15)                                 # Maj : l'angle avance par pas
-WHEEL = 41                                              # rayon des anneaux à l'écran, en pixels : espace_ui les dessine à cette taille
 _live, _handle = {}, None
-spot = {"at": (0, 0, 0)}                                # où sont les poignées, dans le monde : espace_ui le dit à chaque dessin
+SIDES = {"L": (-1, 0), "R": (1, 0), "B": (0, -1), "T": (0, 1)}       # les quatre bords du plan
+spot = {"at": (0, 0, 0), "far": 1.0}                    # la flèche, dans le monde, et la distance du centre aux bords : espace_ui le dit à chaque dessin
+
+
+def busy():
+    """Une poignée est-elle tenue ?"""
+    return bool(_live)
+
+
+def held():
+    """Le bord tenu, ou rien"""
+    return _live.get("part", "")
 
 
 def toward(r3, p):
@@ -22,18 +32,26 @@ def toward(r3, p):
     return ((v.translation - p) if r3.is_perspective else v.col[2].xyz).normalized()
 
 
-def turned(context, p, axis, a, b, wheel):
-    """De combien le plan tourne quand la souris va de a à b, sur l'anneau posé en p : en suivant l'anneau, ou, s'il se voit par la tranche, en le faisant rouler comme une molette"""
-    r3, eye = context.region_data, toward(context.region_data, p)
-    if abs(axis @ eye) > .3:
-        flat = Matrix.Translation(p) @ axis.to_track_quat("Z", "Y").to_matrix().to_4x4()
-        u, v = (espace.meet(flat, *espace.ray(context, *q)) for q in (a, b))
-        if u is None or v is None or min((u - p).length, (v - p).length) < 1e-6:
-            return 0.0
-        u, v = u - p, v - p
-        return math.atan2(u.cross(v) @ axis, u @ v)
-    way = r3.view_matrix.to_3x3() @ axis.cross(eye)     # le bord de la molette le plus proche de l'œil part de ce côté
-    return (b - a) @ Vector((way.x, way.y)).normalized() / wheel
+def hinge(m, side, far):
+    """Le bord tiré → (axe du plan autour duquel il tourne, bras du centre au bord, dans le monde)"""
+    x, y = SIDES[side]
+    return "Y" if x else "X", m.to_3x3() @ Vector((x * far, y * far, 0))
+
+
+def rate(context, m, part, arm):
+    """Ce qu'un pixel de souris fait tourner, en radians, dans chaque direction de l'écran. Le bord suit la main ; vu de face il n'a nulle part où aller, alors le pousser vers le centre l'éloigne"""
+    r, r3, c = context.region, context.region_data, m.translation
+    unit, way = espace.size_at(context, c), m.col["XYZ".index(part)].xyz.normalized().cross(arm)
+    p, o = location_3d_to_region_2d(r, r3, c + arm), location_3d_to_region_2d(r, r3, c)
+    q = location_3d_to_region_2d(r, r3, c + arm + way * .02)
+    full = arm.length / unit
+    t = (q - p) / .02 if p and q else Vector((0, 0))
+    if t.length > .4 * full:
+        return t / t.length_squared
+    inward = (o - p) if p and o else Vector((0, 0))
+    if inward.length < .2 * full:
+        return Vector((0, 0))
+    return inward.normalized() / full * (-1 if way @ toward(r3, c) > 0 else 1)
 
 
 def pushed(context, p, n, a, b):
@@ -51,7 +69,7 @@ class AK_OT_plan_tire(bpy.types.Operator):
     bl_idname = "nemo_kit.plan_tire"
     bl_label = "Bouger le plan de dessin"
     bl_options = {"UNDO", "INTERNAL"}
-    part: EnumProperty(items=[("X", "Basculer", ""), ("Y", "Pivoter", ""), ("Z", "Pousser", "")], options={"SKIP_SAVE"})
+    part: EnumProperty(items=[*((k, "Incliner", "") for k in SIDES), ("Z", "Pousser", "")], options={"SKIP_SAVE"})
 
     @classmethod
     def poll(cls, context):
@@ -61,22 +79,25 @@ class AK_OT_plan_tire(bpy.types.Operator):
         e = context.scene.ak_espace
         self.m, self.at, self.old, self.sum = espace.plane(context), Vector(spot["at"]), (tuple(e.loc), tuple(e.rot)), 0.0
         self.last = Vector((event.mouse_region_x, event.mouse_region_y))
-        self.wheel = WHEEL * T().ui_scale()
+        if self.part != "Z":
+            self.axis, arm = hinge(self.m, self.part, spot["far"])
+            self.rate = rate(context, self.m, self.axis, arm)
+        _live.update(at=tuple(self.last), word="", part=self.part)
         context.workspace.status_text_set("Glisser : le plan suit    Maj : pas de 15°    Échap : annuler")
         context.window_manager.modal_handler_add(self)
         return {"RUNNING_MODAL"}
 
     def go(self, context, now, even):
-        e, m, i = context.scene.ak_espace, self.m, "XYZ".index(self.part)
-        p, axis = self.at, m.col[i].xyz
+        e, m = context.scene.ak_espace, self.m
         if self.part == "Z":
-            self.sum += pushed(context, p, axis, self.last, now)
+            axis = m.col[2].xyz
+            self.sum += pushed(context, self.at, axis, self.last, now)
             e.loc = m.translation + axis * self.sum
             word = f"{self.sum * espace.PX:+.0f} px"
         else:
-            self.sum += turned(context, p, axis, self.last, now, self.wheel)
+            self.sum += (now - self.last) @ self.rate
             a = round(self.sum / STEP) * STEP if even else self.sum
-            e.rot = (m.to_3x3() @ Matrix.Rotation(a, 3, self.part)).to_euler()
+            e.rot = (m.to_3x3() @ Matrix.Rotation(a, 3, self.axis)).to_euler()
             word = f"{math.degrees(a):+.0f}°"
         self.last = now
         _live.update(at=tuple(now), word=word)
@@ -97,7 +118,7 @@ class AK_OT_plan_tire(bpy.types.Operator):
 
 def _draw():
     """La valeur, à côté de la souris, pendant qu'on tire"""
-    if _live:
+    if _live.get("word"):
         (x, y), p, u = _live["at"], Pen(), T().px
         p.rect(x + u(14), y + u(8), x + u(78), y + u(28), rgb("10141C", .88), u(5))
         p.flush()
