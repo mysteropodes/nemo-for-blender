@@ -78,6 +78,7 @@
 
 **Known limits**
 - In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline. Blend modes take a lot of memory in each extra viewer that shows another comp (several GB with three of them): close the ones you do not need. While you drag a layer, what follows it through an exposed control may only catch up in the other viewers when you let go.
+- **Import from Figma** has been tested with a stand-in and files already downloaded, not yet with Figma's own site. If you try it, tell us how it goes.
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
