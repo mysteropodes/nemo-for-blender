@@ -1,6 +1,6 @@
 """Changer l'ordre des effets d'un calque : la pile après un déplacement, l'endroit visé par la souris, et les poignées des cartes retrouvées dans l'image du volet."""
 MARQUES = 16                                            # poignées que l'on sait distinguer : plus que d'effets possibles sur un calque
-SOCLE, PAS, BLEU, FLOU = 140, 4, 150, 1                 # des gris presque pareils : l'œil n'y voit qu'une couleur, le calcul y lit un numéro
+SOCLE, PAS, BLEU, FLOU = 141, 3, 146, 1                 # des gris presque pareils : l'œil n'y voit qu'une couleur, le calcul y lit un numéro
 
 
 def place(st, pris, avant):
