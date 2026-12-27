@@ -340,7 +340,7 @@ def propre(m):
     if "arbre" in m:
         out["arbre"] = _rangement(m["arbre"])
     if m["t"] == "bilan":
-        out["place"] = {str(u): str(h) for u, h in m["place"].items()}
+        out.update(place={str(u): str(h) for u, h in m["place"].items()}, de_reg=int(m["de_reg"]))
     if m["t"] == "lot":
         out.update(val={str(u): _valeurs(q) for u, q in m.get("val", {}).items()}, retire=[str(u) for u in m.get("retire", ())],
                    rv={str(u): int(v) for u, v in m.get("rv", {}).items()})

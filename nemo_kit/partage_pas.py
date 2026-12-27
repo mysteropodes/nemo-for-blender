@@ -20,7 +20,7 @@ def pousse(s):
     """Note deux étapes à nous"""
     s.a_noter = s.defait = False
     _marque(True)
-    bpy.ops.ed.undo_push(message="Partage")
+    bpy.ops.ed.undo_push(message="Partage (repère)")
     _marque(False)
     bpy.ops.ed.undo_push(message="Partage")
 
@@ -52,6 +52,8 @@ def apres(s, annule):
 
 def finit(s):
     """Annule aussi ce que la personne voulait annuler, au-delà de nos étapes"""
+    if s.dus and not bpy.ops.ed.redo.poll():            # l'horloge a tardé, et un geste neuf est venu depuis : ce n'est pas lui qu'on voulait annuler
+        s.dus = 0
     while s.dus > 0:
         s.dus -= 1
         if not bpy.ops.ed.undo.poll() or "FINISHED" not in bpy.ops.ed.undo():

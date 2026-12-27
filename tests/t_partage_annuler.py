@@ -30,6 +30,7 @@ with bpy.context.temp_override(window=w, area=z, region=next(r for r in z.region
 tourne(); ok("une opération réglée après coup se refait, une seule fois", len(E.suivis(bpy.context.scene)) == avant + 1 and x(b) == 6, (len(E.suivis(bpy.context.scene)), avant, x(b)))
 bouge(a, 21); bouge(a, 22); place(b, 8); bpy.ops.ed.undo(); bpy.ops.ed.redo(); tourne(); ok("annuler puis rétablir aussitôt : rien de défait", (x(a), x(b)) == (22, 8), (x(a), x(b)))
 bouge(a, 23); place(b, 9); bpy.ops.ed.undo(); bpy.ops.ed.undo(); tourne(); ok("deux annulations d'un coup", (x(a), x(b)) == (21, 9), (x(a), x(b)))
+bouge(a, 24); place(b, 10); bpy.ops.ed.undo(); o(d).location.x = 50; bpy.context.view_layer.update(); bpy.ops.ed.undo_push(message="neuf"); tourne(); ok("un geste neuf fait aussitôt après une annulation n'est pas emporté", (x(d), x(b)) == (50, 10), (x(d), x(b)))
 # un calque qui vient d'arriver, changé dans la seconde
 tourne(1.2); partis.clear(); place(b, 9); o(b).location.x = 10; bpy.context.view_layer.update(); tourne(1.8); ok("changé juste après son arrivée : dit quand même", any(b in m["val"] and m["val"][b]["m"]["location"][0] == 10 for m in dits()), dits())
 tourne(1.2); partis.clear(); place(b, 11); o(b).data.extrude = .25; o(b).data.update_tag(); bpy.context.view_layer.update(); tourne(.4); q = C.valeurs(o(b)); q["m"]["location"][0] = 12; P.recoit(ses, 2, {"t": "vif", "c": c, "val": {b: q}}, b"", "modifier"); tourne(1.8)

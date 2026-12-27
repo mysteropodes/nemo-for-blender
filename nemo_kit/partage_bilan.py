@@ -29,7 +29,7 @@ def dit(s):
     for u, k in colis.compos().items():
         c = s.etat.compos.get(u)
         if c is not None:
-            s.envoie({"t": "bilan", "c": u, "de": c.auteur_arbre, "v": {i: f.version for i, f in c.fiches.items()}, "arbre": colis.feuille(k), "reg": E.reglages(k), "noms": {i: o.name for i, o in E.suivis(k).items()}, "place": {i: place(o) for i, o in E.suivis(k).items()}})
+            s.envoie({"t": "bilan", "c": u, "de": c.auteur_arbre, "v": {i: f.version for i, f in c.fiches.items()}, "arbre": colis.feuille(k), "reg": E.reglages(k), "de_reg": c.auteur_reglages, "noms": {i: o.name for i, o in E.suivis(k).items()}, "place": {i: place(o) for i, o in E.suivis(k).items()}})
 
 
 def _encore(s, u, v):
@@ -63,7 +63,7 @@ def compare(s, m):
             c.arbre, c.auteur_arbre = colis.feuille(k), m["de"]
         if E.reglages(k) != m["reg"]:
             s.fait(colis.regle, k, m["reg"])
-            c.reglages = E.reglages(k)
+            c.reglages, c.auteur_reglages = E.reglages(k), m["de_reg"]
         s.fait(_nomme, S, c, m["noms"])
     return None
 
