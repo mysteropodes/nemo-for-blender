@@ -56,10 +56,10 @@ def stop():
 def geste_():
     from bl_ext.user_default.nemo_kit import gestures
     with ctx("WINDOW"):
-        T.pick(bpy.context, R["L"]); C = T.all_curves(R["L"])
+        T.pick(bpy.context, R["L"]); C = list(T.all_curves(R["L"]))
         for f in C:
             for k in f.keyframe_points: k.select_control_point = True
-        m = med(lambda: T.move_keys(R["L"], 1), 7); vite(f"{N} calques : décaler toutes leurs clés d'une image", m < 60, f"{m} ms, {sum(len(f.keyframe_points) for f in C)} clés")
+        m = med(lambda: T.move_keys(R["L"], 1), 7); K = sum(len(f.keyframe_points) for f in C); ok("il y a bien des clés à décaler", K >= 9 * N, f"{K} clés"); vite(f"{N} calques : décaler toutes leurs clés d'une image", m < 60, f"{m} ms, {K} clés")
         m = med(lambda: [T.move_span(o, 1, True) for o in R["L"]], 7); vite(f"{N} calques : déplacer toutes les barres", m < 60, f"{m} ms")
 pas(cree, rien, rien, lambda: mesure("repliés"), images, enregistre, joue, *[rien] * 30, stop, ouvre, rien, lambda: mesure("dépliés"), shot("deplies"), joue, *[rien] * 30, stop, geste_, rien, lambda: mesure("tous choisis"), shot("choisis"))
 deroule(Q)
