@@ -35,5 +35,5 @@ if M.KIND == sys.platform:
     p = os.path.join(d, "s.jsx"); open(p, "w", encoding="utf-8").write("""var d = new File($.fileName).parent, f = new File(d.fsName + "/note é.txt"); f.open("w"); f.write("bonjour\\nœuf"); f.close();
 var g = new File(d.fullName + "/" + encodeURI("note é.txt")); g.open("r"); var t = g.read(); g.close(); var n = d.getFiles("*.txt").length; g.rename("fin.txt");
 $.writeln([t == "bonjour\\nœuf", n, new File(d.fsName + "/fin.txt").exists, Folder.desktop.exists, $.os.indexOf("Windows") >= 0, d.exists].join("|"));""")
-    scripts.allow = lambda *a: True; r = scripts.launch(p); ok("fichiers depuis un script", r.log and r.log[0] == "true|1|true|true|%s|true" % str(M.WIN).lower(), (r.log, r.err)); r.close()
+    from bl_ext.user_default.nemo_kit import script_fichiers; script_fichiers.allow = lambda *a: True; r = scripts.launch(p); ok("fichiers depuis un script", r.log and r.log[0] == "true|1|true|true|%s|true" % str(M.WIN).lower(), (r.log, r.err)); r.close()
 print("FIN")
