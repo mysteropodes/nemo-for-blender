@@ -137,7 +137,8 @@ def _dep_sig(d):
             v = repr(marks(d[1]))
         elif k == "F":
             o = bpy.data.objects.get(d[1])
-            v = (o.get("ak_fx"), o.get("ak_fxn"), tuple(o[n].name for n in o.keys() if n.startswith("fx") and isinstance(o[n], bpy.types.Object))) if o else None
+            # dict : le groupe que rend Blender est neuf à chaque lecture, et deux ne sont jamais égaux
+            v = (o.get("ak_fx"), dict(o.get("ak_fxn", {})), tuple(o[n].name for n in o.keys() if n.startswith("fx") and isinstance(o[n], bpy.types.Object))) if o else None
         elif k == "D":
             o = bpy.data.objects.get(d[1])
             v = o.get(d[2][2:-2]) if o else None
