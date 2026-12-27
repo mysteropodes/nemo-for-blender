@@ -334,7 +334,7 @@ class AK_PT_commentaires(bpy.types.Panel):
 classes = (AK_OT_remarque, AK_OT_remarque_ecrit, AK_OT_remarque_fait, AK_OT_remarque_clic, AK_OT_remarques_ouvre, AK_PT_commentaires)
 FIND = [("Commentaires", "Frame.io, notes, remarques, annotations, retours, review, comment", "nemo_kit.remarques_ouvre", {}, 0),
         ("Commenter l'image", "Annoter, dessiner une note, draw note, comment, pin, retour client", "nemo_kit.remarque", {}, 0)]
-preferences.AK_Preferences.__annotations__["partage_nom"] = StringProperty(name="Votre nom", maxlen=40, description="Écrit à côté de vos commentaires")
+preferences.AK_Preferences.__annotations__["partage_nom"] = StringProperty(name="Votre nom", maxlen=40, description="Écrit à côté de vos commentaires, et montré à ceux avec qui vous partagez un projet")
 
 
 def _vues(_self, _context):
