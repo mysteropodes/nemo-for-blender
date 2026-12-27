@@ -642,3 +642,4 @@ l t_partage_sur
 l t_partage_annuler
 l t_partage_trois
 f remarques_ecran
+f t_partage_ecran

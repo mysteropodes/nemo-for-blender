@@ -34,7 +34,7 @@ class Session:
         self.depart, self.depart_a = {}, None           # où étaient les calques choisis au début du geste
         self.souffle = 0.0                              # pas de message lu avant
         self.envois, self.envoye, self.bilan, self.bilans, self.redits, self.redemandes = 0, 0.0, 0.0, 0, set(), {}        # voir partage_bilan.py
-        self.a_noter, self.defait, self.dus = False, False, 0         # voir partage_pas.py
+        self.a_noter, self.defait, self.dus, self.borne = False, False, 0, 0         # voir partage_pas.py
         self.a_redire, self.redit_apres, self.echec, self.rates = {}, 0.0, None, 0
         self.avis, self.avis_apres, self.a_dire, self.dits, self.servis, self.jetons, self.rendus, self.vifs, self.sortis = {}, 0.0, {}, {}, {}, {}, set(), set(), set()            # commentaires : ceux qui attendent d'être rangés, ceux qu'il reste à dire à chacun
         self.arrivees, self.arrivee_apres, self.prepare, self.frappes = [], 0.0, None, {}       # ceux qui arrivent ; {liaison: depuis quand elle est là sans s'être présentée}
@@ -155,6 +155,8 @@ class Session:
             redessine()
         elif t - self.calcul > CALCUL:
             self.calcul = t
+            if self.etat is not None:
+                partage_pas.borne(self) if self.borne else partage_pas.debut(self)
             if self.flotte() and self.hote:
                 partage_messages.accueille(self)
                 partage_messages.redit(self)
@@ -461,6 +463,7 @@ def partage(nom, port=0, box=True):
     dernier[0] = ""
     try:
         s.fait(s.ouvre, port, box)
+        s.fait(partage_pas.debut, s)                    # tout de suite : un geste fait juste après s'annule encore
     except Exception:
         s.finit()
         raise
