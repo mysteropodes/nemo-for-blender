@@ -29,8 +29,20 @@ def read(context, what):
     return (1.0, 1.0, 1.0) if all(abs(x - y) < .001 for x, y in zip(c, USINE)) else c
 
 
+def allume(context, what):
+    """Le prochain geste posera-t-il cette couleur ? Le pot et les aplats posent toujours le fond"""
+    from .outil_actif import current
+    f = context.scene.ak_flot
+    if what == LINE:
+        return f.contour
+    k = current(context)
+    return f.rempli or k == "BUCKET" or k == "BRUSH" and context.window_manager.ak_brosse.sorte == "FILL"
+
+
 def write(context, what, c):
-    if c is None:                                       # un trait sans couleur n'existe pas
+    """c None : le geste ne pose plus cette couleur. L'un des deux reste toujours allumé"""
+    setattr(context.scene.ak_flot, {FILL: "rempli", LINE: "contour"}[what], c is not None)
+    if c is None:
         return
     b = pinceau(context, what)
     if b:
@@ -41,5 +53,9 @@ def write(context, what, c):
 
 def swap(context):
     f, l = (read(context, k) for k in (FILL, LINE))
+    q = context.scene.ak_flot
+    a, b = q.rempli, q.contour
     write(context, FILL, l)
     write(context, LINE, f)
+    if a != b:                                          # un seul est allumé : c'est l'autre, maintenant
+        write(context, FILL if a else LINE, None)

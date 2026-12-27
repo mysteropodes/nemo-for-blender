@@ -47,7 +47,7 @@ def read(context, what):
         return State(tuple(c), False, 1)
     if not picked(context):
         if couleurs_dessin.ici(context):
-            return State(couleurs_dessin.read(context, what), False, 0)
+            return State(couleurs_dessin.read(context, what) if couleurs_dessin.allume(context, what) else None, False, 0)
         w = context.window_manager
         on, c = KEYS[what]
         return State(tuple(getattr(w, c)) if getattr(w, on) else None, False, 0)
@@ -134,6 +134,8 @@ def widen(context, v):
 
 def seen(context, what):
     """La couleur montrée dans le sélecteur ; « aucune » : la dernière choisie, pour repartir d'elle"""
+    if couleurs_dessin.ici(context) and not picked(context):
+        return couleurs_dessin.read(context, what)
     return read(context, what).color or tuple(getattr(context.window_manager, KEYS[what][1]))
 
 

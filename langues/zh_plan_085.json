@@ -1,0 +1,8 @@
+{
+"Bouger le plan de dessin": "移动绘图平面",
+"Glisser : le plan de dessin suit. Maj : de 15 en 15 degrés": "拖动：绘图平面跟随。Shift：每次 15 度",
+"Glisser : le plan suit    Maj : pas de 15°    Échap : annuler": "拖动：平面跟随    Shift：每步 15°    Esc：取消",
+"Basculer": "前后倾斜",
+"Pivoter": "左右转动",
+"Pousser": "推移"
+}

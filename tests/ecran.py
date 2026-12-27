@@ -36,6 +36,9 @@ def simule(w, oskey=False, **m):
     w.event_simulate(**m)
 def ev(x, y, t="MOUSEMOVE", v="NOTHING", **m): simule(W(), type=t, value=v, x=int(x), y=int(y), **m)
 def clic(x, y, t="LEFTMOUSE", **m): ev(x, y, **m); ev(x, y, t, "PRESS", **m); ev(x, y, t, "RELEASE", **m)
+def commande(x, y, k):
+    """Cmd et une touche, puis la main lâche Cmd : sans cela, le geste suivant la garderait"""
+    clic(x, y, k, oskey=True); ev(x, y, {"oskey": "OSKEY", "ctrl": "LEFT_CTRL"}[machine.CMD], "RELEASE")
 def touche(k, ou="VIEW_3D", **m):
     r = G(ou, "WINDOW"); clic(r.x + r.width // 2, r.y + r.height // 2, k, **m)
 def ligne(nom, p=None):

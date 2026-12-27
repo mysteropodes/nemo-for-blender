@@ -38,11 +38,13 @@
 - **One radius per corner**: the button next to Corners, in Properties, gives four radii you can animate.
 - **Fill Brush**: a wide brush that paints under the line and keeps its own size and color.
 - **Fill and stroke colors in 2D Animation**: the two squares of the toolbar are there too. Stroke is the color of the brush, fill the color of the paint bucket and of the *Flat fill* brush. The double arrow swaps them.
+- **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
 
 **Changed**
 - A brush stroke no longer changes while you draw it, or when you let go: tapers, texture and smoothing used to be worked out again over the whole stroke. A taper now follows the size of the brush, not the length of the stroke. Drawings you already made stay as they are.
+- The tooltips of the floating bar open above it, and each button now says what it does. They used to cover the settings that open below.
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
 - **The playback preview keeps its frames when you move the view.** Zoom, pan, rotate or mirror the view, show one channel or change the exposure: the green bar stays, and playback goes on while you do it. Before, any of these started it again from zero or stopped it.
 - The playback preview follows *Resolution*: at half resolution, four times more frames fit in the same memory. Zoom in, and its frames play at once, then get sharper when you rest.
@@ -60,6 +62,7 @@
 - Tracking the camera of a video keeps the size of the comp. When the video was smaller than the comp and scaled up to fill it, the comp took the size of the video file and the picture looked too large.
 - The export report for Rive and SVG writes large sizes in MB, such as `1.1 MB`, no longer `1.12e+03 KB`.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
+- Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**

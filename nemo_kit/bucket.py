@@ -6,7 +6,7 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, PointerProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import accord, anim2d, fill2d, inbetween, liens, paint, pairing, tint, traits_compares
+from . import accord, anim2d, fill2d, inbetween, liens, paint, pairing, tint, trait_rempli, traits_compares
 from .comp import PX
 from .reperes import T, in_comp
 
@@ -247,6 +247,7 @@ def refresh(context, o, f):
     s = context.scene.ak_pot
     for lay in o.data.layers:
         dr = shown(lay, f)
+        done += trait_rempli.suit(dr)
         for gid in list(groups(dr)) if dr else ():
             rows = groups(dr).get(gid)
             if rows and redo(context, o, dr, f, s.lines, s.grow / PX, rows):
@@ -322,14 +323,21 @@ def pour(context, o, at, line=None):
     G = groups(dr)
     under = next((g for g in reversed(list(G)) if fill2d.inside(at, outline(dr, G[g]))), None)
     W = walls(context, o, f, s.lines)
-    if not W and under is None:
+    if not W and under is None and trait_rempli.dessous(dr, at) is None:
         return False, "Aucun trait à remplir sur cette image"
     L, links = find(W, at, s.gap / PX, s.grow / PX) if W else ([], [])
+    fond = trait_rempli.dessous(dr, at)
+    if fond is not None and (under is None or G[under][0] < fond):      # la zone est couverte par le remplissage d'un trait
+        under = None
+        if not L:
+            return trait_rempli.repeint(dr, fond, style(context, at, [trait_rempli.points(dr, fond)], line), (COL2, D0, D1), put) and (anim2d.touch(o) or True), ""
+    else:
+        fond = None
     if not L and under is None:
         return False, opened(W, at)
     shape = L or outline(dr, G[under])
     look = style(context, at, shape, line)
-    where = None
+    where = None if fond is None else fond + 1          # juste au-dessus de lui, sous son trait
     if under is not None:
         where = G[under][0]
         dr.remove_strokes(indices=G[under])

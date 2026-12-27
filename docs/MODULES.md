@@ -1,6 +1,6 @@
 # Every file
 
-The 622 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 626 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -379,6 +379,8 @@ The comp, its layers, the effects, the render.
 | `tlinks.py` | Parent dans le temps, repris de Nemo : le début, la fin ou tout un calque suit un autre calque |
 | `trace.py` | La propriété « Tracé » d'After : animer la forme elle-même (M dans la timeline) |
 | `traces2d.py` | D'un tracé lu dans un fichier à une forme : la courbe, son remplissage, ses trous |
+| `trait_choisi.py` | Un trait rempli se prend d'un seul tenant : avec l'outil « Choisir des traits », choisir le contour choisit aussi son remplissage, et les traits fins d'un même crayon |
+| `trait_rempli.py` | Le remplissage d'un trait : la forme que dessine le geste se remplit de la couleur de Fond, sous son contour, pendant qu'on dessine |
 | `traits_points.py` | Les points des traits d'un dessin : où ils sont, et à l'écran |
 | `traits_pose.py` | Prendre des traits de crayon, les poser ailleurs, en écrire de nouveaux |
 | `traj.py` | Trajectoire et vitesse séparées, comme dans After |
@@ -454,6 +456,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `dock_onglets.py` | Ce qu'on peut prendre dans une zone pour la déplacer : les points du titre d'un volet, un onglet, le bas de la bande d'onglets pour tout le groupe, l'en-tête de la compo, de la timeline ou de Kease |
 | `docking.py` | La disposition en cours : ses volets sont inscrits à leur place, la fenêtre et les fenêtres détachées la suivent, et ce que l'utilisateur change à la souris y est noté |
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
+| `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |
 | `espace_ui.py` | Dessiner dans l'espace, à l'écran : la commande qui crée le calque, les boutons de la barre flottante, la grille du plan et ses poignées |
 | `etapes.py` | Des étapes jouées l'une après l'autre : Blender ne place les zones et n'ouvre les fenêtres qu'au dessin suivant |
@@ -475,6 +478,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
 | `floating.py` | Les fenêtres détachées et ce qu'elles montrent |
 | `flybar.py` | La barre flottante du dessin, comme dans Nemo : posée sur la compo, elle change avec l'outil |
+| `flybar_bulle.py` | L'infobulle de la barre flottante : une phrase au-dessus de la barre |
 | `folders_ops.py` | Les dossiers de la timeline : commandes, menus, et le glisser des lignes |
 | `follow_ops.py` | Attacher un calque à un tracé : les commandes |
 | `footage_ops.py` | Importer et remplacer un métrage : les commandes, et le glisser-déposer |
