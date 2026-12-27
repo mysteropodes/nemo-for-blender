@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, langue, nuls_points_ui, switches, units, vecto_ops, workshop
+from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, nuls_points_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER, TABLE
 from .panes import show
@@ -307,6 +307,7 @@ class AK_MT_file(bpy.types.Menu):
         vecto_ops.in_menu(l)
         autre_projet_ops.in_menu(l)
         l.menu("AK_MT_export", icon="EXPORT")
+        kitsu_ui.in_menu(l)
         l.separator()
         l.menu("AK_MT_scripts", text="Scripts", icon="FILE_SCRIPT")
         l.operator("nemo_kit.pane_show", text="Mes boutons", icon="PROPERTIES").name = "Boutons"
