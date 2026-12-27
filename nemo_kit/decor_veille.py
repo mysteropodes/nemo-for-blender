@@ -5,6 +5,7 @@ from . import decor
 from .decor_marques import MARQUE, du, est
 from .reperes import T, at_space, backstage, gesture
 
+_cachees = {}                                           # par compo : sa scène 3D était-elle cachée quand le viewer a lu son ciel ?
 _late, _dette, _vus = [], [False], {}                                    # _vus : l'état que l'historique vient de rendre ; on n'y retouche pas tant que rien ne bouge. _dette : un accord fait hors de l'historique attend son étape
 
 
@@ -71,6 +72,18 @@ def _later():
 
 
 @bpy.app.handlers.persistent
+def _ciel(c, deps=None):
+    """Le calque apparaît ou disparaît : le viewer ne relit pas le ciel tout seul"""
+    k = du(c) if MARQUE in c and c.world is not None else None
+    if k is None or bpy.app.background or bpy.app.is_job_running("RENDER"):
+        return
+    non = (k.evaluated_get(deps) if deps is not None else k).hide_render
+    if _cachees.get(c.name) != non:
+        _cachees[c.name] = non
+        c.world.update_tag()
+
+
+@bpy.app.handlers.persistent
 def _watch(scene, *_a):
     if not bpy.app.background and not _late and (compos() or any(CONTOURS in s for s in bpy.data.screens)):
         _late.append(1)
@@ -79,6 +92,7 @@ def _watch(scene, *_a):
 
 @bpy.app.handlers.persistent
 def _loaded(*_a):
+    _cachees.clear()
     _dette[0] = False
     _late.clear()
     _vus.clear()
@@ -102,7 +116,7 @@ def _before(*_a):
             _watch(None)
 
 
-HOOKS = (("depsgraph_update_post", _watch), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded))
+HOOKS = (("depsgraph_update_post", _watch), ("depsgraph_update_post", _ciel), ("frame_change_post", _ciel), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded))
 FIRST = ("render_init", "save_pre")
 
 

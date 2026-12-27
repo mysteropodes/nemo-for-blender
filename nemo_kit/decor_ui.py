@@ -7,6 +7,7 @@ from .reperes import T, in_comp, space3d
 from .ui import _both, _P
 
 UNDO = {"REGISTER", "UNDO"}
+decor_couleurs = {"SCENE": "De la scène 3D", "COMP": "De la compo"}
 
 
 def neuve(s):
@@ -29,6 +30,8 @@ class AK_OT_decor(bpy.types.Operator):
         ("NEW", "Voir dans Motion", "Crée une compo au format de cette scène et l'y montre, prête à recevoir des calques"),
         ("OPEN", "Ouvrir la scène 3D", "Pour la modifier. La compo suit"),
         ("DEPTH", "Juste derrière le sujet", "Place les calques derrière ce qui tient le plus de place à l'image en cours"),
+        ("SCENE", "De la scène 3D", "La compo prend les couleurs de la scène 3D : l'image 3D est celle de Blender, mais les calques changent de couleur"),
+        ("COMP", "De la compo", "Les calques gardent leurs couleurs exactes : un blanc reste blanc. L'image 3D n'a plus tout à fait les couleurs de son rendu dans Blender"),
         ("OFF", "Retirer la scène 3D", "La compo retrouve sa caméra, son fond et ses couleurs. La scène reste dans le projet")])
     scene: StringProperty(options={"SKIP_SAVE"})
 
@@ -50,6 +53,8 @@ class AK_OT_decor(bpy.types.Operator):
             return {"CANCELLED"}
         if self.do == "OFF":
             decor.enlever(c, k)
+        elif self.do in {"SCENE", "COMP"}:
+            decor.couleurs(c, k, self.do == "COMP")
         elif not isinstance(s, bpy.types.Scene) or s.camera is None:
             self.report({"WARNING"}, "La scène 3D n'est plus dans le projet, ou n'a plus de caméra")
             return {"CANCELLED"}
@@ -80,6 +85,10 @@ class AK_OT_decor(bpy.types.Operator):
             bpy.ops.nemo_kit.open_space(name=units.SPACE)
         if T():
             T().redraw()
+        autres = "" if decor_marques.du(c).get(decor.COULEURS) else decor.change_couleurs(c, s)
+        if autres:
+            self.report({"WARNING"}, f"« {s.name} » apporte ses couleurs ({autres}) : celles des calques changent. Pour les garder, choisir « De la compo » sous Couleurs, dans le panneau Scène 3D")
+            return {"FINISHED"}
         self.report({"INFO"}, f"« {s.name} » se montre dans la compo, vue par sa caméra. La profondeur des calques se règle dans le panneau Scène 3D")
         return {"FINISHED"}
 
@@ -133,6 +142,11 @@ class AK_PT_decor(_P):
             l.menu("AK_MT_decor", text=s.name, translate=False, icon="FILE_REFRESH")
         l.prop(k, f'["{PROF}"]', text="Profondeur des calques")
         l.operator("nemo_kit.decor", text="Juste derrière le sujet", icon="USER").do = "DEPTH"
+        if isinstance(s, bpy.types.Scene) and decor.change_couleurs(c, s):
+            l.label(text="Couleurs")
+            q = l.row(align=True)
+            for do in ("SCENE", "COMP"):
+                q.operator("nemo_kit.decor", text=decor_couleurs[do], depress=(do == "COMP") == bool(k.get(decor.COULEURS))).do = do
         q = l.row(align=True)
         if isinstance(s, bpy.types.Scene):
             q.operator("nemo_kit.decor", text="Ouvrir la scène 3D", icon="SCENE_DATA").do = "OPEN"

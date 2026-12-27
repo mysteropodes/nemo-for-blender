@@ -9,6 +9,7 @@ from .decor_marques import MARQUE, MONDE, PROF, du, est
 VUE, AVANT, SIGNE, OEIL = "ak_decor_vue", "ak_decor_avant", "ak_decor_signe", "ak_decor_oeil"        # sur la compo : sa caméra et ses réglages d'avant ; sur le calque : l'état de la scène quand il a été accordé, et sa caméra, qu'un pilote seul ne ferait pas garder dans le fichier
 MONTRES = {"MESH", "CURVE", "CURVES", "SURFACE", "FONT", "META", "VOLUME", "POINTCLOUD", "GREASEPENCIL"}
 EEVEE = "BLENDER_EEVEE"
+COULEURS = "ak_decor_couleurs"                          # sur le calque : la compo garde ses propres couleurs
 
 
 def scenes():
@@ -76,6 +77,26 @@ def _etat(s):
     return {"engine": s.render.engine, **{b: _reglages(getattr(s, b)) for b in BLOCS if getattr(s, b, None) is not None}}
 
 
+def change_couleurs(c, s):
+    """Les couleurs de cette scène changeraient-elles celles des calques ? → leur nom, ou rien"""
+    a, b = json.loads(c.get(AVANT) or "{}").get("view_settings") or _reglages(c.view_settings), _reglages(s.view_settings)
+    return b["view_transform"] if any(not _egal(a.get(n), b.get(n)) for n in ("view_transform", "look", "exposure", "gamma")) else ""
+
+
+def _voulu(c, k, s):
+    """Les réglages à donner à la compo : ceux de la scène, sauf les couleurs si le calque garde celles de la compo"""
+    E = _etat(s)
+    if k.get(COULEURS):
+        E["view_settings"] = json.loads(c.get(AVANT) or "{}").get("view_settings") or E["view_settings"]
+    return E
+
+
+def couleurs(c, k, siennes):
+    """siennes : la compo garde ses couleurs, et la scène 3D s'y plie ; sinon c'est l'inverse"""
+    k[COULEURS] = int(siennes)
+    accorder(c, k)
+
+
 def _mettre(c, E):
     c.render.engine = E["engine"]
     for b in (BLOCS[0], *BLOCS):                        # deux fois : le « look » dépend de la transformation, lue après lui
@@ -94,18 +115,13 @@ def _lampe(d):
     return [d.type, out, lumiere.noeuds(d.node_tree) if d.use_nodes else ""]
 
 
-def _parfois(k):
-    """Ce calque a-t-il un début, une fin, ou l'œil éteint ? Son ciel ne couvre alors pas toute la compo"""
-    return bool(getattr(k, "ak_duree", False) or k.hide_render)
-
-
 def signe(c, k, s):
     """L'état de la scène, vu de la compo : tant qu'il ne change pas, il n'y a rien à accorder"""
     objets, lampes = montres(s)
     cam = s.camera
     d = cam and cam.data
     f = d and d.dof
-    q = [k.name, k.instance_collection.name if k.instance_collection else "", [o.name for o in objets], [(o.name, bool(o.animation_data), _lampe(o.data)) for o in lampes], lumiere.empreinte(s.world, _parfois(k)), [_parfois(k), *(comp.get_background(c) if _parfois(k) else ())], comp.size_units(c), c.camera.name if c.camera else "",
+    q = [k.name, k.instance_collection.name if k.instance_collection else "", [o.name for o in objets], [(o.name, bool(o.animation_data), _lampe(o.data)) for o in lampes], lumiere.empreinte(s.world), bool(k.get(COULEURS)), comp.size_units(c), c.camera.name if c.camera else "",
          cam and (cam.name, d.name, d.type, d.sensor_fit, round(d.sensor_width, 4), round(d.sensor_height, 4), f.use_dof, f.focus_object.name if f.focus_object else "", f.aperture_blades, round(f.aperture_rotation, 4), round(f.aperture_ratio, 4)), _etat(s)]
     return json.dumps(q, default=str)
 
@@ -171,9 +187,9 @@ def accorder(c, k=None):
     for o in lampes:
         q.objects.link(lumiere.copie(o, e, V))
     w = c.world
-    c.world = lumiere.ciel(s.world, s.camera, *((k, comp.get_background(c)) if _parfois(k) else ()))
+    c.world = lumiere.ciel(s.world, s.camera, k, comp.get_background(c))
     lumiere.jeter_ciel(w)
-    _mettre(c, _etat(s))
+    _mettre(c, _voulu(c, k, s))
     k[SIGNE] = signe(c, k, s)
     return True
 

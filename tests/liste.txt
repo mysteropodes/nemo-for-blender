@@ -613,8 +613,9 @@ l t_camera
 f camera_vue
 f roto_auto
 p t_decor image,ciel,calques
-p t_decor objectifs,suit
+p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
 f decor_ecran
+f decor_coupe_ecran
 f ralenti
