@@ -1,6 +1,6 @@
 # Every file
 
-The 671 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 674 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -47,6 +47,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fusion_modes.py` | Les modes de fusion d'After |
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |
+| `fx_ordre.py` | Changer l'ordre des effets d'un calque : la pile après un déplacement, l'endroit visé par la souris, et les poignées des cartes retrouvées dans l'image du volet |
 | `geste_champ.py` | Un nombre vient de changer dans un champ de Blender : l'a-t-on tiré à la souris, ou tapé ? Blender ne le dit pas, le système si |
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
@@ -523,7 +524,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fx_lut_ui.py` | Choisir le fichier d'une table de couleurs |
 | `fx_maille_ui.py` | Le maillage dans la vue : ses points, ses lignes, les points choisis, et sa ligne dans les options d'effet |
 | `fx_ops.py` | Les boutons et les champs du panneau des effets : poser, viser, ranger, choisir, écrire une valeur |
+| `fx_poignee.py` | La poignée au bout du titre de chaque effet, dans Options d'effet : la montrer, et retrouver dans l'image du volet où Blender l'a posée |
 | `fx_points.py` | Les points d'effet dans la vue : quatre coins, centre d'un tourbillon ou d'un renflement, contrôle Point |
+| `fx_tire.py` | Tirer un effet au-dessus ou au-dessous des autres, par le titre de sa carte, dans Options d'effet |
 | `fx_ui.py` | Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte |
 | `fx_vitrine.py` | Le volet « Liste d'effets » : les effets en vignettes, chacune une vraie image de l'effet ; favoris, récents, familles et recherche |
 | `gestes_dessin.py` | Ce que les gestes montrent par-dessus la timeline : boîtes, cases d'influence, repère d'aimantation et TimeOffset |
