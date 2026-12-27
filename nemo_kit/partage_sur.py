@@ -17,6 +17,7 @@ SORTES = ("objects", "scenes", "collections", "meshes", "curves", "grease_pencil
 FICHIERS = (b"IM\0\0", b"SO\0\0", b"MC\0\0", b"VF\0\0", b"CF\0\0", b"VO\0\0")        # les blocs qui citent un fichier
 RESEAU = re.compile(rb"\\[\\/]|/\\")                 # le début d'un chemin vers une autre machine
 POLICES = (".ttf", ".otf", ".ttc", ".otc", ".pfb", ".woff", ".woff2")
+SONS = {"ak_son", "ak_de"}                             # où le kit note le chemin d'un son
 MEDIAS = frozenset(footage.IMG + footage.MOV + footage.SND + POLICES)
 MATHS = set(dir(__import__("math"))) | {"min", "max", "pow", "round", "abs", "int", "float", "bool", "frame", "lerp", "clamp", "smoothstep", "True", "False", "noise"}
 
@@ -146,19 +147,44 @@ def _chemins(x, medias, vus=None):
             for k in (q if p.type == "COLLECTION" else (q,)):
                 if k is not None:
                     _chemins(k, medias, vus)
+    if isinstance(x, bpy.types.PointCache):
+        _bouts(x, "name")
+
+
+def _bouts(x, *noms):
+    """Ces réglages finissent dans un nom de fichier écrit plus tard : aucun ne fait changer de dossier"""
+    for k in noms:
+        v = getattr(x, k)
+        if re.search(r"[\\:]|^/|\.\.", v):
+            setattr(x, k, re.sub(r"[\\/:]|\.\.+", "_", v))
+
+
+def _notes(x, medias):
+    """Les chemins que le kit écrit lui-même sur un calque ou une piste"""
+    for k in [k for k in x.keys() if k.startswith("ak_")]:
+        if isinstance(x[k], bytes) or k in SONS and not isinstance(x[k], str):       # le kit n'en écrit jamais
+            del x[k]
+        elif k in SONS and x[k] and not medias.permis(x[k]):
+            x[k] = os.path.join(medias.dossier, "absent" + os.path.splitext(x[k])[1])
+        elif k.startswith("ak_fx") and k.endswith("_fichier") and isinstance(x[k], str):       # d'où venait une table de couleurs, déjà rangée dans le projet
+            x[k] = re.split(r"[/\\]", x[k])[-1]
 
 
 def _coeur(x, medias):
     n = _pilotes(x)
     if isinstance(x, bpy.types.Image) and x.packed_file and not medias.permis(x.filepath):
         x.filepath_raw = "//" + os.path.basename(x.filepath.replace("\\", "/"))
+    for q in x.packed_files if isinstance(x, bpy.types.Image) else ():
+        q.filepath = "//" + re.split(r"[/\\]", q.filepath)[-1]       # là où il se rangerait en sortant du projet
     if CLE in x:
         _rive(x, medias)
     if isinstance(x, bpy.types.Text):
-        x.use_module = False
+        x.use_module, x.filepath = False, ""
     if not isinstance(x, bpy.types.VectorFont) and not (isinstance(x, bpy.types.Image) and x.packed_file):       # rangée dans le projet, son chemin n'est qu'un souvenir ; celui d'une police ne s'écrit pas, octets() l'a déjà désarmé
         _chemins(x, medias)
     if isinstance(x, bpy.types.Scene):
+        for v in x.render.views:
+            _bouts(v, "file_suffix", "camera_suffix")
         for vl in x.view_layers:
             f = vl.freestyle_settings
             f.mode = "EDITOR"
@@ -168,13 +194,15 @@ def _coeur(x, medias):
         for q in x.nodes:
             if q.bl_idname == "ShaderNodeScript":
                 q.mode, q.filepath, q.script = "INTERNAL", "", None
+            if q.bl_idname == "CompositorNodeOutputFile":
+                _bouts(q, "file_name")
+                for i in q.file_output_items:
+                    _bouts(i, "name")
             if q.bl_idname.startswith("GeometryNodeImport"):       # un chemin écrit ailleurs et amené par un fil : ce nœud lit dès que le calque s'affiche
                 for i in q.inputs:
                     while i.is_linked:
                         x.links.remove(i.links[0])
-    for k in ("ak_son", "ak_de"):
-        if isinstance(x.get(k), str) and x[k] and not medias.permis(x[k]):
-            x[k] = os.path.join(medias.dossier, "absent" + os.path.splitext(x[k])[1])
+    _notes(x, medias)
     return n
 
 
@@ -239,9 +267,29 @@ def nettoie(L, medias):
             for st in x.sequence_editor.strips_all if isinstance(x, bpy.types.Scene) and x.sequence_editor else ():
                 for q in getattr(st, "elements", ()):
                     q.filename = os.path.basename(q.filename.replace("\\", "/"))
-                if isinstance(st.get("ak_de"), str) and not medias.permis(st["ak_de"]):
-                    st["ak_de"] = os.path.join(medias.dossier, "absent.wav")
+                _notes(st, medias)
     return n
+
+
+def ouvre(chemin, avant):
+    """Ouvre un projet reçu. avant() le désarme dès qu'il est en mémoire : Blender prévient avant le premier calcul, celui qui lirait les fichiers dont un nœud ou un modificateur parle. À appeler sous muet(True)"""
+    fini = []
+
+    def _charge(*_a):
+        try:
+            avant()
+            fini.append(None)
+        except Exception as e:                          # à moitié désarmé, il ne se calcule pas
+            fini.append(e)
+            bpy.data.batch_remove([*bpy.data.objects, *bpy.data.node_groups])
+    H = bpy.app.handlers.load_post
+    H.append(bpy.app.handlers.persistent(_charge))
+    try:
+        bpy.ops.wm.open_mainfile(filepath=chemin, load_ui=False, use_scripts=False)
+    finally:
+        H.clear()
+    if fini != [None]:
+        raise Refuse("le projet reçu n'a pas pu être vérifié") from (fini or [None])[0]
 
 
 def tout():

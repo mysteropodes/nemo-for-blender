@@ -18,7 +18,7 @@ TETE = struct.Struct("!BII")                            # sorte (M message, D mo
 MESSAGE, MORCEAU, FICHIER = 8 * 2 ** 20, 2 ** 17, 2 ** 30              # tailles les plus grandes acceptées
 PETIT, COURT, PLEIN, RETARD, LENT = 2 ** 19, 2 ** 14, 2 ** 28, 5000, 2 ** 31            # un message de qui n'a pas à envoyer de fichier ; un de ceux qui sont toujours courts ; octets reçus et pas encore lus, avant de faire patienter ; messages, puis octets, qu'un muet laisse s'entasser
 MOITIE = re.compile(rb"(?<!\\)(?:\\\\)*\\u[dD][89a-fA-F]")   # une moitié de caractère : aucun texte n'en contient, et elle ne se réécrit pas
-ATTENTE, SILENCE, BAT = 8.0, 45.0, 10.0                 # secondes : pour se saluer, avant de croire l'autre parti, entre deux signes de vie
+ATTENTE, PRESSE, SILENCE, BAT = 8.0, 1.5, 45.0, 10.0    # secondes : pour se saluer, quand d'autres attendent leur tour, avant de croire l'autre parti, entre deux signes de vie
 COURTS, OBJETS = {"salut", "ici", "media", "redis", "vie"}, 20       # OBJETS : un texte JSON, une fois lu, pèse vingt fois plus en mémoire
 BLOQUE = 120.0                                          # secondes sans pouvoir rien lui envoyer : il ne lit plus
 INVITES, GARDEES, FILE, PAREILS = 24, 8, 5000, 4        # GARDEES : places que ceux qui ne font que commenter ne prennent pas ; FILE : messages d'une même personne qui attendent d'être lus, avant de la faire patienter ; PAREILS : visiteurs d'une même adresse en train de se présenter
@@ -137,7 +137,7 @@ class Fil:
         self.reveil, r = socket.socketpair()
         r.setblocking(False)
         self.sel.register(r, selectors.EVENT_READ, "reveil")
-        self.fil, self.poids, self.visites, self.cles, self.derniers = None, 0, collections.Counter(), None, {}
+        self.fil, self.poids, self.saluent, self.cles, self.derniers = None, 0, [], None, {}
 
     # ------------------------------------------------------------ appelé par Blender
     def ecoute(self, cles, port=0):
@@ -180,6 +180,11 @@ class Fil:
         with self.verrou:
             if n in self.liens:
                 self.liens[n].laisse = True
+
+    def _dehors(self, ou):
+        """Combien, venus de là, ont l'invitation mais ne sont pas encore entrés"""
+        with self.verrou:
+            return sum(q.ou == ou and not q.laisse for q in self.liens.values())
 
     def marque(self, n):
         with self.verrou:
@@ -316,25 +321,40 @@ class Fil:
         except OSError:
             return
         a = (":".join(a[0].split(":")[:4]) if a[0].count(":") > 3 else a[0],)       # en IPv6, une même maison a des milliards d'adresses
-        if len(self.liens) >= INVITES or self.attendus >= INVITES * 2 or self.visites[a[0]] >= PAREILS:
+        if len(self.liens) >= INVITES or not self._place(a[0]):
             s.close()
             return
-        self.visites[a[0]] += 1
-        self.attendus += 1
+        q = {"ou": a[0], "vu": time.monotonic(), "s": s}
+        self.saluent.append(q)
 
         def salue():
             vu, avec = [], self.cles
             try:
                 s.settimeout(ATTENTE)
-                t = contexte(avec, True, vu).wrap_socket(s, server_side=True)
-                self.salues.append((a[0], t, vu[-1], avec[vu[-1]]))
+                t = q["s"] = contexte(avec, True, vu).wrap_socket(s, server_side=True, do_handshake_on_connect=False)
+                t.do_handshake()
+                self.salues.append((q, t, vu[-1], avec[vu[-1]]))
             except (OSError, ValueError, IndexError):   # mauvais secret, ou pas un Nemo Kit
-                s.close()
-                self.salues.append((a[0], None, None, None))
+                q["s"].close()
+                self.salues.append((q, None, None, None))
             self._sonne()
         threading.Thread(target=salue, daemon=True).start()
 
-    attendus = 0
+    def _place(self, ou):
+        """Y a-t-il de la place pour saluer quelqu'un de plus, venu de là ? Sinon le plus ancien cède la sienne, s'il a eu le temps de parler : des visiteurs muets ne tiennent pas la porte fermée"""
+        siens = [q for q in self.saluent if q["ou"] == ou]
+        L = siens if len(siens) >= PAREILS else self.saluent if len(self.saluent) >= INVITES * 2 else None
+        if L is None:
+            return True
+        if time.monotonic() - L[0]["vu"] < PRESSE:
+            return False
+        q = L[0]
+        self.saluent.remove(q)
+        try:
+            q["s"].shutdown(socket.SHUT_RDWR)           # il est attendu ailleurs, qui le fermera
+        except (OSError, ValueError):
+            pass
+        return True
 
     def _tourne(self):
         self.salues = collections.deque()
@@ -350,14 +370,15 @@ class Fil:
                         self._lit(k.data)
                 while self.salues:
                     q = self.salues.popleft()
-                    self.attendus -= 1
-                    self.visites[q[0]] -= 1
+                    attendu = q[0] in self.saluent
+                    if attendu:
+                        self.saluent.remove(q[0])
                     if q[1] is None:
                         continue
-                    if len(self.liens) >= INVITES or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES:      # plus de place
+                    if not attendu or len(self.liens) >= INVITES or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES or self._dehors(q[0]["ou"]) >= PAREILS:      # plus de place
                         q[1].close()
                         continue
-                    self._entre(q[1], q[2], q[3], q[0])
+                    self._entre(q[1], q[2], q[3], q[0]["ou"])
                 self._veille()
         finally:
             self._range()

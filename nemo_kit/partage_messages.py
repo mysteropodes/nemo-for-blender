@@ -124,17 +124,19 @@ def _bienvenue(s, _n, m, b):
     partage_entree.retient(s, m.get("passe"))
     garde = os.path.join(s.dossier, "Avant de rejoindre.blend") if bpy.data.is_dirty and not bpy.app.background else ""
 
+    def desarme():
+        L = partage_sur.tout()
+        s.medias.pose(L)
+        s.refuses = partage_sur.nettoie(L, s.medias)
+        s.medias.polices()
+
     def ouvre():
         if garde:                                       # il a encore travaillé chez lui pendant que le projet arrivait
             bpy.ops.wm.save_as_mainfile(filepath=garde, copy=True)
         s.manque += s.medias.annonce(m["medias"])       # avant : une police attendue se reconnaît à ce qu'il a annoncé
         with partage_sur.muet(True) as reprend:         # rien du kit ne lit ce projet avant qu'il soit nettoyé
             try:
-                bpy.ops.wm.open_mainfile(filepath=q, load_ui=False, use_scripts=False)
-                L = partage_sur.tout()
-                s.medias.pose(L)
-                s.refuses = partage_sur.nettoie(L, s.medias)
-                s.medias.polices()
+                partage_sur.ouvre(q, desarme)
                 bpy.ops.wm.save_as_mainfile(filepath=p, check_existing=False)       # sur le disque aussi, il n'y a que le projet nettoyé
             except Exception as e:                      # à moitié nettoyé, il ne reste pas ouvert
                 bpy.ops.wm.read_homefile(use_empty=True)
