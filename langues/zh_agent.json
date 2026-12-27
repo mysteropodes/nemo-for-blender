@@ -15,7 +15,7 @@
 "\n\n[Fichiers joints, dans l'ordre des images : ": "\n\n[附件，按图片顺序：",
 "« {0} » n'est pas permis à l'agent : ni fichier, ni réseau, ni fenêtre, ni export": "智能体不可使用“{0}”：不能访问文件、网络、窗口或导出",
 "Cette commande de menu n'est pas permise à l'agent": "智能体不可使用此菜单命令",
-"Un script ne peut supprimer que les compositions qu'il a créées": "脚本只能删除它自己创建的合成",
+"L'agent ne peut supprimer que les compos qu'il a créées": "智能体只能删除它自己创建的合成",
 "Ce média n'est ni joint, ni dans le projet": "此素材既未附上，也不在工程中",
 "Le script est vide": "脚本为空",
 "Le moteur JavaScript du kit manque sur cette machine": "此电脑上缺少本套件的 JavaScript 引擎",

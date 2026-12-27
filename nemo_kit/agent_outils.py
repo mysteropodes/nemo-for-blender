@@ -66,7 +66,7 @@ class Enferme(scripts.Run):
         if op == "run" and a[0] not in MENU:
             raise ValueError("Cette commande de menu n'est pas permise à l'agent")
         if op == "delcomp" and a[0] not in self.faites:
-            raise ValueError("Un script ne peut supprimer que les compositions qu'il a créées")
+            raise ValueError("L'agent ne peut supprimer que les compos qu'il a créées")
         if op == "add" and a[1] == "MEDIA":
             p = self.connus.get(str((a[2] or {}).get("path") or ""))
             if not p:

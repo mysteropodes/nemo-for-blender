@@ -15,7 +15,7 @@
 "\n\n[Fichiers joints, dans l'ordre des images : ": "\n\n[Attached files, in the order of the pictures: ",
 "« {0} » n'est pas permis à l'agent : ni fichier, ni réseau, ni fenêtre, ni export": "“{0}” is not allowed for the agent: no files, no network, no windows, no export",
 "Cette commande de menu n'est pas permise à l'agent": "This menu command is not allowed for the agent",
-"Un script ne peut supprimer que les compositions qu'il a créées": "A script can only delete the comps it created",
+"L'agent ne peut supprimer que les compos qu'il a créées": "The agent can only delete the comps it created",
 "Ce média n'est ni joint, ni dans le projet": "This media is neither attached nor in the project",
 "Le script est vide": "The script is empty",
 "Le moteur JavaScript du kit manque sur cette machine": "The kit's JavaScript engine is missing on this machine",
