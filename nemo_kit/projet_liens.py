@@ -126,13 +126,18 @@ def collect(folder, used_only=True):
     """Copie le projet et tous ses fichiers dans ce dossier. Le projet ouvert n'est pas touché → (projet copié, fichiers copiés, introuvables)"""
     _uses, lost = P.known(True)
     where, moved, taken, missing = shelves(), {}, set(), 0
-    for x in P.media():
+    for x in P.media(True):
         if x.key in lost:
             missing += 1
             continue
         if used_only and P.idle(x) or not os.path.exists(x.path):       # rangé dans le .blend : il voyage avec
             continue
         d = os.path.join("Médias", where.get(x.home, ""))
+        if P.fabrique(x):                               # une suite du kit : toutes ont les mêmes noms de fichiers, chacune garde donc son dossier
+            d, i = os.path.join(d, os.path.basename(os.path.dirname(x.path))), 2
+            while d.casefold() in taken:
+                d, i = f"{d} {i}", i + 1
+            taken.add(d.casefold())
         stem, ext = os.path.splitext(x.name)
         to, i = os.path.join(d, x.name), 2
         while to.casefold() in taken:
