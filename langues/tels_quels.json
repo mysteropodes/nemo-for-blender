@@ -423,7 +423,7 @@
 "Layout",
 "Lctn",
 "Le passage entre les coordonnées à plat et l'écran",
-"Le réseau d'un partage. Côté hôte : ecoute. Côté invité : rejoint. Les événements ramassés : (\"entre\", n, rôle), (\"message\", n, dictionnaire, fichier ou None), (\"sort\", n, raison), (\"rate\", 0, raison)",
+"Le réseau d'un partage. Côté hôte : ecoute. Côté invité : rejoint. Les événements ramassés : (\"entre\", n, rôle), (\"message\", n, dictionnaire, fichier ou None, rôle), (\"sort\", n, raison), (\"rate\", 0, raison)",
 "Le temps d'une commande, elle ne voit pas les dessins",
 "Leading",
 "Lecture bornée : au-delà de la fin, une erreur claire",
@@ -903,5 +903,8 @@
 "À compléter : name, able, choice, image, blank, empty, title, click",
 "À mélanger à une commande qui range self.x, self.y et self.moved, et qui dit quoi faire : pull (la souris bouge), drop (lâchée), undo (Échap)",
 "Étiquette de couleur d'une collection → sa couleur dans le thème de Blender",
-"é, t, k"
+"é, t, k",
+"Un fichier qui se prépare à côté : il garde sa place dans la file, et part quand il est prêt. f() → ses octets ; None s'il n'a pas pu être fait",
+"Avant de rejoindre.blend",
+"AUCUN"
 ]

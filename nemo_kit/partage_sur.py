@@ -1,11 +1,14 @@
 """Travailler à plusieurs : rendre sans danger ce qui arrive d'une autre machine. Un fichier .blend peut porter du code Python (textes lancés à l'ouverture, pilotes, styles Freestyle), des chemins qui feraient lire ou écrire ailleurs sur ce disque, et des liens vers d'autres fichiers.
 Tout est vérifié avant l'ouverture (octets) puis avant de servir (contenu). L'exécution automatique de scripts de Blender n'est jamais allumée."""
+import contextlib
+import json
 import os
 import re
 import struct
 import unicodedata
 import bpy
 from . import expr_sur, footage
+from .rive_options import CLE
 
 SORTES = ("objects", "scenes", "collections", "meshes", "curves", "grease_pencils", "armatures", "cameras", "lights", "speakers", "lattices", "materials", "worlds", "node_groups", "images", "sounds", "fonts", "texts", "actions", "shape_keys",
           "movieclips", "masks", "textures", "brushes", "palettes", "particles", "volumes", "cache_files", "metaballs", "hair_curves", "pointclouds", "linestyles", "annotations", "lightprobes", "paint_curves", "workspaces", "screens")
@@ -69,6 +72,13 @@ def nom_sur(nom):
 def _pilotes(x):
     """Un pilote dont l'expression n'est pas un simple calcul est remplacé par zéro"""
     ad, n = getattr(x, "animation_data", None), 0
+    if isinstance(x, bpy.types.Action):                 # un pilote caché dans une action : Blender n'en écrit jamais
+        for la in x.layers:
+            for st in la.strips:
+                for g in st.channelbags:
+                    for f in [f for f in g.fcurves if f.driver is not None]:
+                        g.fcurves.remove(f)
+                        n += 1
     for d in ad.drivers if ad is not None else ():
         q = d.driver
         if q.use_self:
@@ -76,7 +86,7 @@ def _pilotes(x):
         if q.type != "SCRIPTED":
             continue
         got = expr_sur._prep(q.expression) if len(q.expression) < 5000 else False
-        permis = MATHS | {v.name for v in q.variables} | set(bpy.app.driver_namespace)
+        permis = MATHS | {v.name for v in q.variables}
         if not got or not got[1] <= permis:
             q.expression, n = "0", n + 1
     return n
@@ -102,6 +112,10 @@ def _chemins(x, medias, prof=3):
 
 def _coeur(x, medias):
     n = _pilotes(x)
+    if isinstance(x, bpy.types.Image) and x.packed_file and not medias.permis(x.filepath):
+        x.filepath_raw = "//" + os.path.basename(x.filepath.replace("\\", "/"))
+    if CLE in x:
+        _rive(x, medias)
     if isinstance(x, bpy.types.Text):
         x.use_module = False
     if not isinstance(x, bpy.types.VectorFont) and not (isinstance(x, bpy.types.Image) and x.packed_file):       # rangée dans le projet, son chemin n'est qu'un souvenir ; celui d'une police ne s'écrit pas, octets() l'a déjà désarmé
@@ -122,9 +136,50 @@ def _coeur(x, medias):
     return n
 
 
+def _rive(x, medias):
+    """La fiche d'un calque Rive : son numéro nomme un dossier, son fichier serait lu"""
+    try:
+        d = json.loads(x[CLE])
+        juste = isinstance(d["src"], str) and re.fullmatch(r"[0-9a-f]{10}", d["id"])
+    except (TypeError, ValueError, KeyError):
+        juste = False
+    if not juste:
+        del x[CLE]
+    elif d["src"] and not medias.permis(d["src"]):
+        x[CLE] = json.dumps({**d, "src": ""}, ensure_ascii=False)
+
+
+def _polices(L, medias):
+    """Une police reçue ne se lit que dans le dossier du partage, ou là d'où elle va venir ; sinon celle de Blender prend sa place"""
+    for x in [x for x in L if isinstance(x, bpy.types.VectorFont) and not x.packed_file and x.filepath not in {"", "<builtin>"}]:
+        if os.path.splitext(x.filepath)[1].lower() not in POLICES or not medias.permis(x.filepath) and not medias._ici(x.filepath):
+            x.user_remap(bpy.data.fonts.load("<builtin>", check_existing=True))
+            L.remove(x)
+            bpy.data.fonts.remove(x)
+
+
+@contextlib.contextmanager
+def muet():
+    """Pendant l'ouverture d'un projet reçu, personne n'est prévenu. Rend de quoi prévenir, après, ceux qui attendaient cette ouverture"""
+    H = bpy.app.handlers
+    tenus = {k: [f for f in v if hasattr(f, "_bpy_persistent")] for k in dir(H) if isinstance(v := getattr(H, k), list)}
+
+    def reprend(chemin):
+        for f in tenus["load_post"]:
+            f(chemin) if f.__code__.co_argcount == 1 else f(chemin, None)       # comme le fait Blender
+    for k in tenus:
+        getattr(H, k).clear()
+    try:
+        yield reprend
+    finally:
+        for k, v in tenus.items():
+            getattr(H, k)[:] = v
+
+
 def nettoie(L, medias):
     """Désarme ces blocs de Blender, et ce qu'ils contiennent → nombre de pilotes refusés"""
     n = 0
+    _polices(L, medias)
     for x in L:
         if x.library is None:
             n += _coeur(x, medias)
@@ -132,6 +187,8 @@ def nettoie(L, medias):
                 if q is not None and q.is_embedded_data:
                     n += _coeur(q, medias)
             for st in x.sequence_editor.strips_all if isinstance(x, bpy.types.Scene) and x.sequence_editor else ():
+                for q in getattr(st, "elements", ()):
+                    q.filename = os.path.basename(q.filename.replace("\\", "/"))
                 if isinstance(st.get("ak_de"), str) and not medias.permis(st["ak_de"]):
                     st["ak_de"] = os.path.join(medias.dossier, "absent.wav")
     return n

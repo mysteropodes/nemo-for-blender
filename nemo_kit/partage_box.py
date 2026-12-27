@@ -2,6 +2,8 @@
 Les deux langages des box : UPnP, le plus courant, puis NAT-PMP. Rien ne sort de la maison : on ne parle qu'à la box. Le passage se referme à la fin du partage, et de lui-même après une heure sans nouvelles.
 Une box peut refuser, ou l'opérateur partager une adresse entre plusieurs clients : ouvre rend alors None, et seules les machines du même réseau pourront entrer."""
 import ipaddress
+import json
+import os
 import re
 import socket
 import struct
@@ -24,11 +26,12 @@ def publique(a):
         return False
 
 
-def _prive(url):
+def _prive(url, chez=None):
     """La box est dans la maison : une réponse qui envoie ailleurs n'est pas suivie"""
     u = urllib.parse.urlsplit(url)
     try:
-        return u.scheme == "http" and ipaddress.ip_address(u.hostname or "").is_private
+        a = ipaddress.ip_address(u.hostname or "")
+        return u.scheme == "http" and a.is_private and not a.is_loopback and (chez is None or u.hostname == chez)
     except ValueError:
         return False
 
@@ -52,10 +55,10 @@ def _cherche(attente):
             s.sendto(("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:%d\r\n\r\n" % v).encode(), GROUPE)
         try:
             while len(out) < 8:
-                b, _a = s.recvfrom(4096)
+                b, a = s.recvfrom(4096)
                 m = re.search(rb"(?im)^location:\s*(\S+)", b)
                 u = m[1].decode("ascii", "ignore") if m else ""
-                if _prive(u) and u not in out:
+                if _prive(u, a[0]) and u not in out:
                     out.append(u)
         except TimeoutError:
             pass
@@ -70,7 +73,7 @@ def _services(url, texte):
         t, c = re.search(r"<serviceType>\s*(\S+?)\s*</serviceType>", q), re.search(r"<controlURL>\s*(\S+?)\s*</controlURL>", q)
         if t and c and t[1].endswith(SERVICES):
             u = urllib.parse.urljoin(base, c[1])
-            if _prive(u):
+            if _prive(u, urllib.parse.urlsplit(url).hostname):
                 out.append((u, t[1]))
     return sorted(out, key=lambda q: SERVICES.index(next(s for s in SERVICES if q[1].endswith(s))))
 
@@ -166,6 +169,29 @@ def ouvre(port, attente=2.5):
         if q:
             return q
     return None
+
+
+def note(chemin, q):
+    """Garde sur le disque de quoi refermer un passage, si Blender s'arrête d'un coup"""
+    try:
+        if q:
+            with open(chemin, "w", encoding="utf-8") as f:
+                json.dump(q, f)
+        elif os.path.exists(chemin):
+            os.remove(chemin)
+    except OSError:
+        pass
+
+
+def reste(chemin):
+    """Referme un passage laissé ouvert la fois d'avant"""
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            q = json.load(f)
+        if ferme(q):
+            note(chemin, None)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
 
 
 def ferme(q):

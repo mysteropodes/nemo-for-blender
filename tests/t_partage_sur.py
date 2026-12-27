@@ -1,14 +1,14 @@
 """Travailler à plusieurs, sécurité : fichiers piégés, chemins qui sortent du dossier, mauvais code, messages abîmés. Rien de ce qui arrive ne doit lancer du code ni toucher au disque ailleurs"""
 import functools, sys, os, time, zlib, socket, struct, json; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
-from bl_ext.user_default.nemo_kit import partage_code as K, partage_colis as C, partage_empreinte as E, partage_fil as F, partage_medias as M, partage_messages as P, partage_session as PS, partage_sur as S
+from bl_ext.user_default.nemo_kit import partage_code as K, partage_colis as C, partage_empreinte as E, partage_fil as F, partage_medias as M, partage_messages as P, partage_session as PS, partage_sur as S, rive_calque
 def refuse(f, *a):
     try: f(*a)
     except S.Refuse: return True
     except Exception as e: return repr(e)
     return False
 compo(320, 180); bpy.ops.nemo_kit.add_layer(kind="RECT"); s = bpy.context.scene; o = s.objects["Rectangle"]; o[E.PART] = "a" * 12
-TEMOIN = os.path.join(OUT, "piege"); base = os.path.join(OUT, "sur"); os.makedirs(base, exist_ok=True); COL = os.path.join(base, "x.blend")
+G = 2 ** 29; TEMOIN = os.path.join(OUT, "piege"); base = os.path.join(OUT, "sur"); os.makedirs(base, exist_ok=True); COL = os.path.join(base, "x.blend")
 if os.path.exists(TEMOIN): os.remove(TEMOIN)
 MAL = f"__import__('os').mkdir({TEMOIN!r}) or 1"
 # un calque piégé de toutes les façons
@@ -22,17 +22,22 @@ m = o.data.materials[0] if o.data.materials else bpy.data.materials.new("m")
 if not o.data.materials: o.data.materials.append(m)
 m.use_nodes = True
 for i in (im, im2): m.node_tree.nodes.new("ShaderNodeTexImage").image = i
+o[rive_calque.CLE] = json.dumps({"id": "../../../ailleurs", "src": "/etc/passwd"})
 n = m.node_tree.nodes.new("ShaderNodeScript"); n.mode = "INTERNAL"; n.script = t
 s.render.filepath = "/etc/ecrase"
-b = C.emballe([o], COL); med = M.Medias(base); C.desserre(b, COL)
+b = C.emballe([o], COL); med = M.Medias(base); C.desserre(b, COL, G)
 ok("le chemin vers une autre machine est désarmé avant l'ouverture", b"\\\\serveur" not in open(COL, "rb").read())
 o.driver_remove("location"); bpy.data.objects.remove(o); bpy.data.texts.remove(t); bpy.data.materials.remove(m); bpy.data.images.remove(im); bpy.data.images.remove(im2)
-C.pose(s, COL, med, {"a" * 12: "Rectangle"}); q = s.objects["Rectangle"]; ex = [x.driver.expression for x in q.animation_data.drivers]
+RC = rive_calque.CLE; C.pose(s, COL, med, {"a" * 12: "Rectangle"}); q = s.objects["Rectangle"]; ex = [x.driver.expression for x in q.animation_data.drivers]
 ok("un pilote qui cache du code est remplacé par zéro, un simple calcul reste", "0" in ex and "sin(frame) * 2" in ex and not any(x.driver.use_self for x in q.animation_data.drivers), ex)
 ok("aucun texte ne se lance à l'ouverture", not any(x.use_module for x in bpy.data.texts), [x.name for x in bpy.data.texts])
 ok("aucun nœud de script", not any(z.script or z.filepath for m in bpy.data.materials if m.node_tree for z in m.node_tree.nodes if z.bl_idname == "ShaderNodeScript"))
 ch = [i.filepath for i in bpy.data.images if i.filepath]; ok("aucune image ne lit hors du dossier du partage", all(med.permis(c) for c in ch), ch)
 ok("la matière est bien venue, avec ses trois pièges", [z.bl_idname for m in q.data.materials for z in m.node_tree.nodes if z.bl_idname in {"ShaderNodeScript", "ShaderNodeTexImage"}].__len__() == 3)
+ok("la fiche d'un calque Rive ne nomme pas un autre dossier", RC not in q, q.get(RC))
+try: rive_calque.dossier("../../ailleurs"); r = False
+except ValueError: r = True
+ok("ni celle d'un projet ouvert à la main", r)
 ok("le colis ne laisse pas de lien vers son fichier", not bpy.data.libraries, list(bpy.data.libraries))
 bpy.context.view_layer.update(); s.frame_set(5); ok("le piège n'a pas servi", not os.path.exists(TEMOIN))
 # une compo entière, avec son chemin de rendu
@@ -40,11 +45,29 @@ s.render.filepath = "/etc/ecrase"; bpy.data.libraries.write(COL, {s}, path_remap
 ok("le dossier de rendu d'un autre n'est pas gardé", L and all(not x.render.filepath.startswith("/etc") for x in L), [x.render.filepath for x in L]); a.ferme()
 # fichiers abîmés
 z = zlib.compress; bon = zlib.decompress(b)
-ok("pas un fichier de Blender", refuse(C.desserre, z(b"bonjour" * 50), COL) is True); ok("coupé", refuse(C.desserre, z(bon[:len(bon) // 2]), COL) is True); ok("pas compressé", refuse(C.desserre, bon, COL) is True)
-g, C.GROS = C.GROS, 10 ** 6; ok("un petit envoi qui se gonfle sans fin", refuse(C.desserre, z(bon[:32] + b"\0" * 10 ** 8), COL) is True); C.GROS = g
+ok("pas un fichier de Blender", refuse(C.desserre, z(b"bonjour" * 50), COL, G) is True); ok("coupé", refuse(C.desserre, z(bon[:len(bon) // 2]), COL, G) is True); ok("pas compressé", refuse(C.desserre, bon, COL, G) is True)
+ok("un petit envoi qui se gonfle sans fin", refuse(C.desserre, z(bon[:32] + b"\0" * 10 ** 8), COL, 10 ** 6) is True)
 lib = os.path.join(base, "lib.blend"); r = bpy.data.objects.new("de loin", None); bpy.data.libraries.write(lib, {r}, fake_user=True); bpy.data.objects.remove(r)
 with bpy.data.libraries.load(lib, link=True) as (la, ici): ici.objects = la.objects[:]
 s.collection.objects.link(ici.objects[0]); COL = os.path.join(base, "y.blend"); bpy.ops.wm.save_as_mainfile(filepath=COL, copy=True, compress=False); ok("un fichier qui en lit d'autres", refuse(S.octets, bytearray(open(COL, "rb").read())) is True); bpy.data.libraries.remove(bpy.data.libraries[0])
+# une police d'ailleurs
+for d, _s, L in os.walk(bpy.utils.system_resource("DATAFILES")):
+    P1 = next((os.path.join(d, x) for x in L if x.lower().endswith((".ttf", ".otf"))), None)
+    if P1: break
+else: P1 = None
+if P1:
+    fo = bpy.data.fonts.load(P1); L = [fo]; S.nettoie(L, med); ok("une police hors du partage est remplacée, et ne sera pas offerte aux autres", not L and not any(P1 == p for p in med.liste()[1]), [x.filepath for x in bpy.data.fonts])
+# ce que chacun a le droit de dire
+TOUS = {"salut", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis"}
+ok("l'hôte n'écoute pas ce que seul un hôte dit", not {"bienvenue", "non", "gens", "ok"} & (P.RECUS[True, "modifier"] | P.RECUS[True, "commenter"])); ok("celui qui commente ne touche pas au projet", P.RECUS[True, "commenter"] == {"salut", "media", "rem", "ici", "redis"})
+ok("chaque message est prévu", set().union(*P.RECUS.values()) == TOUS)
+# commentaires : on ne touche qu'aux siens
+from bl_ext.user_default.nemo_kit import remarques as R
+r0 = R.neuf("d'Ana", 3, "Ana"); si = {}
+v = R.admet(r0, R.change(r0, texte="volé", efface=True), si, "Eve"); ok("il n'efface pas la remarque d'un autre", v["texte"] == "d'Ana" and not v["efface"], v)
+v = R.admet(r0, R.change(r0, fait=True, tour=10 ** 8), si, "Eve"); ok("il peut cocher, sans gagner pour toujours", v["fait"] and v["tour"] == 1, v["tour"])
+v = R.admet(r0, R.repond(r0, "Ana", "menti"), si, "Eve"); ok("sa réponse porte son nom", v["reponses"][0]["auteur"] == "Eve", v)
+ok("il ne remplit pas la mémoire", sum(R.admet(None, R.neuf(str(i), 1, "x"), si, "Eve") is not None for i in range(900)) < 501)
 # noms de fichiers
 for nom, veut in (("../../x.png", "x.png"), ("C:\\Windows\\x.png", "x.png"), ("a/../b.mp4", "b.mp4"), ("CON.png", "_CON.png"), ("x.png:y.png", "x.png_y.png")): ok("nom rangé : " + repr(nom), S.nom_sur(nom) == veut, S.nom_sur(nom))
 for nom in ("x.py", "x.blend", "..", ".bashrc", "x.png.exe", ""): ok("sorte refusée : " + repr(nom), refuse(S.nom_sur, nom) is True)
@@ -57,11 +80,16 @@ def attend(f, t=6):
     while time.time() < fin and not f(): PS._horloge(); time.sleep(.02)
     return f()
 def invite(role, cle):
-    f = F.Fil(); f.rejoint(role, cle, [("127.0.0.1", port)]); q = []; attend(lambda: q.extend(f.ramasse()) or q); return f, q
+    f = F.Fil(); f.rejoint(role, cle, [("127.0.0.1", port)]); q = []; attend(lambda: q.extend(f.ramasse()) or q); f.admet(1, F.FICHIER); return f, q
 r1, sec, _l = K.lit(ses.codes["commenter"])
 f, q = invite("modifier", b"0" * 32); ok("mauvais secret", q and q[0][0] == "rate", q); f.arrete()
 f, q = invite("modifier", K.cle(sec, "commenter")); ok("le code pour commenter n'ouvre pas l'autre rôle", q and q[0][0] == "rate", q); f.arrete()
 x = socket.create_connection(("127.0.0.1", port)); x.sendall(b"GET / HTTP/1.1\r\n\r\n" * 20); attend(lambda: False, .3); x.close()
+def commente():
+    """Un invité qui n'a que le code pour commenter envoie un gros fichier"""
+    f, q = invite("commenter", K.cle(sec, "commenter")); f.envoie(1, {"t": "rem", "c": "x"}, b"0" * 10 ** 6); q = []
+    ok("aucun fichier de qui ne fait que commenter", attend(lambda: q.extend(e[0] for e in f.ramasse()) or "sort" in q) and ses.fil.poids == 0, q); f.arrete()
+commente()
 def dehors(nom, *M_, salue=True):
     f, q = invite("modifier", K.cle(sec, "modifier"))
     if salue: f.envoie(1, {"t": "salut", "nom": "Eve", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
@@ -74,6 +102,21 @@ dehors("numéro de compo refusé", ({"t": "lot", "c": "../x"}, b""))
 dehors("numéro de calque refusé", ({"t": "lot", "c": c, "noms": {"x": "y"}, "v": {}}, b""))
 dehors("faux colis", ({"t": "lot", "c": c, "noms": {"b" * 12: "y"}, "v": {}}, b"rien"))
 dehors("rangement sans fond", ({"t": "lot", "c": c, "arbre": functools.reduce(lambda a, _: [["a" * 12, "n", [], a]], range(90), [])}, b""))
+def dit(t, **k): return {"t": t, **k}, b""
+PROJET = bpy.data.filepath, len(bpy.data.objects)
+for x in (dit("bienvenue", c=c, toi=1, nom="x", v={}, medias=[]), dit("non"), dit("ok", c=c, v={}), dit("gens", L={})): dehors("un invité qui se prend pour l'hôte : " + x[0]["t"], x)
+ok("le projet de l'hôte est resté ouvert", PROJET == (bpy.data.filepath, len(bpy.data.objects)))
+dehors("se présenter deux fois", dit("salut", nom="Eve", blender=[5, 3], protocole=1))
+dehors("nombre sans fin", ({"t": "ici", "c": c, "f": float("inf"), "s": []}, None))
+vrai, F._paquet = F._paquet, lambda m, n=0: F.TETE.pack(77, n, len(json.dumps(m))) + json.dumps(m).encode()
+dehors("moitié de caractère", ({"t": "ici", "c": "\ud800", "f": 1, "s": []}, None)); F._paquet = vrai
 dehors("média sans nom", ({"t": "media"}, None))
 ok("le projet n'a pas bougé", avant == {u: E.calque(o) for u, o in E.suivis(s).items()} and not os.path.exists(TEMOIN))
+f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2)
+tombes = 0
+for i in range(15):                                     # l'erreur d'une liaison coupée net restait dans OpenSSL, et la suivante la prenait pour elle
+    f, q = invite("modifier", K.cle(sec, "modifier")); f.admet(1, 0); attend(lambda: False, .05); q += f.ramasse(); tombes += any(e[0] == "sort" for e in q); n = max(ses.fil.tous(), default=1)
+    if n != 1: ses.fil.envoie(n, {"t": "x"}, b"0" * 120000); [ses.fil.envoie(n, {"t": "y"}) for _ in range(40)]; attend(lambda: n not in ses.fil.tous(), 1)
+    f.arrete()
+ok("une coupure brutale ne fait tomber personne d'autre", len(ses.gens) == 2 and f1.tous() == [1] and not tombes, (tombes, ses.gens)); f1.arrete()
 PS.arrete(); ok("la porte est fermée après le partage", socket.socket().connect_ex(("127.0.0.1", port)) != 0); ok("plus rien ne tourne", not bpy.app.timers.is_registered(PS._horloge) and PS._change not in bpy.app.handlers.depsgraph_update_post)

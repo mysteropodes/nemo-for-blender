@@ -81,6 +81,7 @@ class AK_OT_partage_rejoint(bpy.types.Operator):
         c = l.column(align=True)
         c.active = False
         c.label(text="N'ouvrez que l'invitation d'une personne que vous connaissez.", icon="INFO")
+        c.label(text="Son projet va s'ouvrir ici.", icon="BLANK1")
         if bpy.data.is_dirty:
             c.label(text="Enregistrez d'abord votre projet : celui de l'autre va prendre sa place.", icon="ERROR")
 
@@ -170,6 +171,7 @@ def _redessine():
     s = PS.ouverte()
     if s is not None and s.moi in s.gens:
         remarques_ui.MOI["teinte"] = s.gens[s.moi]["teinte"]
+    remarques_ui.MOI["commente"] = s.nom if s is not None and s.role == "commenter" else ""
     if bpy.context.window_manager.windows:
         for a in partout(bpy.context):
             if a.type in {"NLA_EDITOR", "VIEW_3D"}:

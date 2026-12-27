@@ -5,6 +5,7 @@ Un message est un dictionnaire JSON précédé de sa taille. Un gros fichier par
 import collections
 import json
 import os
+import re
 import selectors
 import socket
 import ssl
@@ -15,9 +16,11 @@ from . import partage_code
 
 CHIFFRES = "ECDHE-PSK-CHACHA20-POLY1305"                # une clé neuve à chaque liaison : un code volé plus tard ne rend pas lisible ce qui est déjà passé
 TETE = struct.Struct("!BII")                            # sorte (M message, D morceau), numéro du fichier, taille
-MESSAGE, MORCEAU, FICHIER = 8 * 2 ** 20, 2 ** 17, 2 * 2 ** 30        # tailles les plus grandes acceptées
+MESSAGE, MORCEAU, FICHIER = 8 * 2 ** 20, 2 ** 17, 2 ** 30              # tailles les plus grandes acceptées
+PETIT, PLEIN, RETARD = 2 ** 19, 2 ** 28, 5000            # un message de qui n'a pas à envoyer de fichier ; octets reçus et pas encore lus, avant de faire patienter ; messages qu'un muet laisse s'entasser
+MOITIE = re.compile(rb"(?<!\\)(?:\\\\)*\\u[dD][89a-fA-F]")   # une moitié de caractère : aucun texte n'en contient, et elle ne se réécrit pas
 ATTENTE, SILENCE, BAT = 8.0, 45.0, 10.0                 # secondes : pour se saluer, avant de croire l'autre parti, entre deux signes de vie
-INVITES, FILE = 24, 20000
+INVITES, FILE, PAREILS = 24, 20000, 4                   # PAREILS : visiteurs d'une même adresse en train de se présenter
 
 
 def contexte(cles, serveur, vu=None):
@@ -40,11 +43,34 @@ def contexte(cles, serveur, vu=None):
     return c
 
 
+def _oublie():
+    """Après une coupure brutale, Python laisse l'erreur dans la file d'OpenSSL, et la liaison suivante, en bon état, croit qu'elle est pour elle. Demander un chiffre qui n'existe pas vide cette file"""
+    try:
+        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).set_ciphers("AUCUN")
+    except ssl.SSLError:
+        pass
+
+
+class Attente:
+    """Un fichier qui se prépare à côté : il garde sa place dans la file, et part quand il est prêt. f() → ses octets ; None s'il n'a pas pu être fait"""
+
+    def __init__(self, f):
+        self.b, self.pret = None, False
+
+        def fait():
+            try:
+                self.b = f()
+            except (OSError, ValueError, MemoryError):
+                pass
+            self.pret = True
+        threading.Thread(target=fait, daemon=True).start()
+
+
 class Lien:
     """Une liaison ouverte avec une autre machine"""
 
     def __init__(self, n, s, role):
-        self.n, self.s, self.role = n, s, role
+        self.n, self.s, self.role, self.fichier = n, s, role, 0            # fichier : taille des fichiers qu'on accepte de lui
         self.vite, self.lourd = collections.OrderedDict(), collections.deque()       # les petits messages passent devant
         self.sort, self.entre, self.fichiers = memoryview(b""), bytearray(), {}
         self.vu, self.dit, self.ferme, self.suivant, self.rang = time.monotonic(), 0.0, False, 1, 0
@@ -68,6 +94,12 @@ class Lien:
             return None
         q = self.lourd[0]
         m, f, i, n = q
+        if isinstance(f, Attente):
+            if not f.pret:
+                return None
+            if f.b is None:
+                raise ValueError("fichier trop gros")
+            f = q[1] = f.b
         if i < len(f):
             q[2] = i + MORCEAU
             b = f[i:i + MORCEAU]
@@ -82,7 +114,7 @@ def _paquet(m, n=0):
 
 
 class Fil:
-    """Le réseau d'un partage. Côté hôte : ecoute. Côté invité : rejoint. Les événements ramassés : ("entre", n, rôle), ("message", n, dictionnaire, fichier ou None), ("sort", n, raison), ("rate", 0, raison)"""
+    """Le réseau d'un partage. Côté hôte : ecoute. Côté invité : rejoint. Les événements ramassés : ("entre", n, rôle), ("message", n, dictionnaire, fichier ou None, rôle), ("sort", n, raison), ("rate", 0, raison)"""
 
     def __init__(self):
         self.verrou, self.recus, self.liens = threading.Lock(), collections.deque(), {}
@@ -90,7 +122,7 @@ class Fil:
         self.reveil, r = socket.socketpair()
         r.setblocking(False)
         self.sel.register(r, selectors.EVENT_READ, "reveil")
-        self.fil = None
+        self.fil, self.poids, self.visites = None, 0, collections.Counter()
 
     # ------------------------------------------------------------ appelé par Blender
     def ecoute(self, cles, port=0):
@@ -123,23 +155,33 @@ class Fil:
             q = self.liens.get(n)
             if q is not None and not q.ferme:
                 q.depose(m, fichier, cle)
+                if len(q.lourd) + len(q.vite) > RETARD:
+                    q.ferme = True                      # il ne lit plus rien
         self._sonne()
+
+    def admet(self, n, taille):
+        """Les fichiers qu'on accepte de lui, jusqu'à cette taille. Personne n'en envoie avant d'être présenté"""
+        with self.verrou:
+            if n in self.liens:
+                self.liens[n].fichier = min(taille, FICHIER)
+
+    def retard(self, n):
+        """Fichiers qui attendent de partir vers lui"""
+        with self.verrou:
+            return len(self.liens[n].lourd) if n in self.liens else 0
 
     def tous(self):
         with self.verrou:
             return [n for n, q in self.liens.items() if not q.ferme]
 
-    def reste(self, n):
-        """Octets de fichiers pas encore partis vers lui"""
-        with self.verrou:
-            q = self.liens.get(n)
-            return sum(len(f) - min(i, len(f)) for _m, f, i, _n in q.lourd) if q else 0
-
     def ramasse(self):
         out = []
         while self.recus and len(out) < 500:
             out.append(self.recus.popleft())
-        return out
+            if out[-1][0] == "message":
+                with self.verrou:
+                    self.poids -= out[-1][5]
+        return [q[:5] for q in out]
 
     def renvoie(self, n):
         """Met quelqu'un dehors"""
@@ -210,12 +252,13 @@ class Fil:
     def _accueille(self, porte):
         """Quelqu'un frappe : on se salue à part, pour qu'un visiteur muet ne bloque personne"""
         try:
-            s, _a = porte.accept()
+            s, a = porte.accept()
         except OSError:
             return
-        if len(self.liens) + self.attendus >= INVITES:
+        if len(self.liens) + self.attendus >= INVITES or self.visites[a[0]] >= PAREILS:
             s.close()
             return
+        self.visites[a[0]] += 1
         self.attendus += 1
 
         def salue():
@@ -223,10 +266,10 @@ class Fil:
             try:
                 s.settimeout(ATTENTE)
                 t = contexte(self.cles, True, vu).wrap_socket(s, server_side=True)
-                self.salues.append((t, vu[-1]))
+                self.salues.append((a[0], t, vu[-1]))
             except (OSError, ValueError, IndexError):   # mauvais secret, ou pas un Nemo Kit
                 s.close()
-                self.salues.append(None)
+                self.salues.append((a[0], None, None))
             self._sonne()
         threading.Thread(target=salue, daemon=True).start()
 
@@ -247,8 +290,9 @@ class Fil:
                 while self.salues:
                     q = self.salues.popleft()
                     self.attendus -= 1
-                    if q:
-                        self._entre(*q)
+                    self.visites[q[0]] -= 1
+                    if q[1]:
+                        self._entre(*q[1:])
                 self._veille()
         finally:
             self._range()
@@ -264,8 +308,12 @@ class Fil:
                 if q.ferme:
                     break
                 if not len(q.sort):
-                    with self.verrou:
-                        b = q.prochain()
+                    try:
+                        with self.verrou:
+                            b = q.prochain()
+                    except (ValueError, UnicodeError):
+                        self._quitte(q, "coupe")
+                        break
                     if b is None:
                         break
                     q.sort, q.dit = memoryview(b), time.monotonic()
@@ -280,6 +328,10 @@ class Fil:
 
     def _lit(self, q):
         if q.ferme:
+            return
+        if self.poids > PLEIN:                          # Blender est occupé : l'autre patiente
+            q.vu = time.monotonic()
+            time.sleep(.005)
             return
         try:
             for _ in range(64):
@@ -297,7 +349,7 @@ class Fil:
     def _decoupe(self, q):
         while len(q.entre) >= TETE.size:
             sorte, n, t = TETE.unpack_from(q.entre)
-            if sorte not in (68, 77) or t > (MORCEAU if sorte == 68 else MESSAGE):
+            if sorte not in (68, 77) or t > (MORCEAU if sorte == 68 else MESSAGE if q.fichier else PETIT) or sorte == 68 and not q.fichier:
                 raise ValueError("message refusé")
             if len(q.entre) < TETE.size + t:
                 return
@@ -306,9 +358,11 @@ class Fil:
             if sorte == 68:
                 f = q.fichiers.setdefault(n, bytearray())
                 f += b
-                if len(q.fichiers) > 4 or sum(map(len, q.fichiers.values())) > FICHIER:
+                if len(q.fichiers) > 4 or sum(map(len, q.fichiers.values())) > q.fichier:
                     raise ValueError("fichier trop gros")
                 continue
+            if MOITIE.search(b):
+                raise ValueError("message refusé")
             m = json.loads(b)
             if not isinstance(m, dict):
                 raise ValueError("message refusé")
@@ -316,7 +370,10 @@ class Fil:
             if m.get("t") != "vie":
                 if len(self.recus) > FILE:
                     raise ValueError("trop de messages")
-                self.recus.append(("message", q.n, m, bytes(f) if f is not None else b"" if n else None))
+                w = len(b) + len(f or b"")
+                with self.verrou:
+                    self.poids += w
+                self.recus.append(("message", q.n, m, f if f is not None else b"" if n else None, q.role, w))
 
     def _veille(self):
         t = time.monotonic()
@@ -339,6 +396,7 @@ class Fil:
         except (KeyError, ValueError):
             pass
         q.s.close()
+        _oublie()
         self.recus.append(("sort", q.n, raison))
 
     def _range(self):

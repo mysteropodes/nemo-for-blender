@@ -1,5 +1,6 @@
 """Travailler à plusieurs : mettre des calques dans un colis, et les sortir d'un colis reçu pour qu'ils prennent la place des leurs ici.
 Un colis est un petit fichier .blend écrit et lu par Blender lui-même : clés, effets, matières et dessins voyagent sans rien perdre."""
+import json
 import os
 import zlib
 import bpy
@@ -10,8 +11,8 @@ from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
 from .empile import sync_stack
 from .film_marques import SHEET
 from .reperes import T, backstage
+from .rive_options import CLE
 
-GROS = 2 ** 31
 
 
 # ---------------------------------------------------------------- les octets
@@ -20,11 +21,11 @@ def serre(chemin):
         return zlib.compress(f.read(), 1)
 
 
-def desserre(b, chemin):
+def desserre(b, chemin, gros):
     """Écrit sur le disque un fichier reçu, après l'avoir vérifié"""
     z = zlib.decompressobj()
     try:
-        q = bytearray(z.decompress(b, GROS))
+        q = bytearray(z.decompress(b, gros))
     except zlib.error as e:
         raise partage_sur.Refuse("fichier abîmé") from e
     if z.unconsumed_tail or not z.eof:
@@ -149,6 +150,13 @@ def _numerote(n, u, nom):
         n.rename(nom, mode="ALWAYS" if libre(nom, u) else "NEVER")
 
 
+def _source(vieux, n):
+    """Le fichier Rive d'un calque ne voyage pas : chacun garde le chemin du sien"""
+    a, b = (json.loads(o[CLE]) if CLE in o else None for o in (vieux, n))
+    if a and b and a.get("id") == b.get("id"):
+        n[CLE] = json.dumps({**b, "src": a.get("src", "")}, ensure_ascii=False)
+
+
 def pose(s, chemin, medias, noms, arbre=None, retire=(), autres=None):
     """Range dans la compo s les calques d'un colis. noms : {numéro: nom} de ceux à prendre ; arbre : le rangement voulu ; retire : numéros à effacer ;
     autres : {numéro: (numéro, nom)} pour ceux qui viennent en plus au lieu de remplacer → numéros posés"""
@@ -160,6 +168,8 @@ def pose(s, chemin, medias, noms, arbre=None, retire=(), autres=None):
         for u, n in neufs.items():
             v, nom = autres.get(u, (u, noms[u]))
             vieux = anciens.get(v)
+            if vieux is not None:
+                _source(vieux, n)
             cadre = n.get(FRAME) if COMP in n else None
             poses[v] = n, cadre.matrix_parent_inverse.copy() if cadre is not None else None
             for k in (*LINKS, SHEET, FRAME, CROP, dossier.BACK, PLAN, KNOWN, "ak_sid", "ak_verrou"):

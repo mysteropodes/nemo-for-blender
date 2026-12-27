@@ -1,70 +1,81 @@
 """Travailler à plusieurs : ce que se disent les machines, et ce qu'on fait de chaque message. L'hôte vérifie, range et redit aux autres ; un invité n'écoute que l'hôte.
 Celui qui n'a que le code pour commenter ne peut rien changer d'autre : l'hôte regarde son rôle à chaque message."""
-import math
 import os
 import re
 import time
 import bpy
-from . import partage_colis as colis, partage_empreinte as E, partage_etat, partage_sur, remarques, remarques_compo
+from . import partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
 from .partage_medias import en_voyage
 from .reperes import T, backstage, gesture, in_comp
 
 PROTOCOLE = 1
 TEINTES = ("3F6BF5", "E5484D", "2FA36B", "E08A1E", "8E5BE8", "D6409F", "1597A5", "8A6D3B")
-MODIFIE = {"lot", "neuve", "sans", "vif"}
+COMMENTE = {"salut", "media", "rem", "ici", "redis"}
+RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "neuve", "sans", "vif", "fichier"},      # {(chez l'hôte, rôle de l'autre): ce qu'il a le droit de dire}
+         (False, "modifier"): {"bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici"}}
+RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le rôle est le sien : il écoute l'hôte dans les deux cas
+LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
+IMAGE = 1048574
 NUMERO = re.compile(r"[0-9a-f]{12}")
 
 
-def role(s, n):
-    """Le rôle est prouvé par la clé de la liaison, jamais par ce que dit le message"""
-    q = s.fil.liens.get(n)
-    return q.role if q is not None else "commenter"
-
-
 def recoit(s, n, m, b, droit):
-    """Un message vient d'arriver par la liaison n"""
+    """Un message vient d'arriver par la liaison n. droit : prouvé par la clé de la liaison, jamais par ce que dit le message"""
     t = m.get("t")
+    if t not in RECUS[s.hote, droit]:
+        raise ValueError("ce code ne permet que de commenter" if s.hote and droit == "commenter" else "message inconnu")
     if s.hote and n not in s.gens and t != "salut":
         raise ValueError("pas encore présenté")
-    if s.hote and t in MODIFIE and droit != "modifier":
-        raise ValueError("ce code ne permet que de commenter")
     if t in {"lot", "neuve", "sans", "ok", "bienvenue"}:
+        if t == "bienvenue" and s.etat is not None:
+            raise ValueError("déjà arrivé")
         if t != "bienvenue" and not NUMERO.fullmatch(m["c"]):
             raise ValueError("numéro refusé")
-        s.attente.append((n, m, b))                     # touche au projet : quand personne ne tient rien
+        s.attente.append((n, m, b, droit))                     # touche au projet : quand personne ne tient rien
         if len(s.attente) > 5000:
             raise ValueError("trop de retard")
         return
     f = SUITE.get(t)
     if f is not None:
-        f(s, n, m, b)
+        f(s, n, m, b, droit) if t == "salut" else f(s, n, m, b)
 
 
 # ---------------------------------------------------------------- arriver
-def _salut(s, n, m, _b):
-    if not s.hote or n in s.gens:
-        return
+def un_nom(v):
+    return remarques._mots(v, 40).replace("\n", " ").strip() or "Invité"
+
+
+def _salut(s, n, m, _b, droit):
+    if n in s.gens or n in s.saluent:
+        raise ValueError("déjà présenté")
     if m["protocole"] != PROTOCOLE or list(m["blender"]) != list(bpy.app.version[:2]):
         s.fil.envoie(n, {"t": "non", "r": "version", "blender": list(bpy.app.version[:2])})
         return
-    s.attente.append((n, {"t": "accueil", "nom": str(m["nom"])[:40]}, None))
+    s.saluent.add(n)
+    s.attente.append((n, {"t": "accueil", "nom": un_nom(m["nom"])}, None, droit))
 
 
-def _accueil(s, n, m):
+def _accueil(s, n, m, droit):
     """Envoie tout le projet à celui qui arrive, sans enregistrer celui d'ici"""
+    s.saluent.discard(n)
     if n not in s.fil.tous():
         return
     L, chemins = s.medias.liste()
     s.annonces |= {q["id"] for q in L}
-    p = os.path.join(s.dossier, "projet.blend")
+    p = os.path.join(s.dossier, f"projet_{n}.blend")
     with en_voyage(chemins):
         bpy.ops.wm.save_as_mainfile(filepath=p, copy=True, compress=False, relative_remap=False, check_existing=False)
-    b = colis.serre(p)
-    os.remove(p)
+
+    def serre():                                        # le plus long se fait à côté : Blender garde la main
+        try:
+            return colis.serre(p)
+        finally:
+            os.remove(p)
     pris = {g["teinte"] for g in s.gens.values()}
-    s.gens[n] = {"nom": m["nom"] or "Invité", "teinte": next((t for t in TEINTES if t not in pris), TEINTES[n % len(TEINTES)]), "role": role(s, n)}
+    s.gens[n] = {"nom": m["nom"], "teinte": next((t for t in TEINTES if t not in pris), TEINTES[n % len(TEINTES)]), "role": droit}
+    s.fil.admet(n, partage_fil.FICHIER if droit == "modifier" else 0)
     s.dit = f"{s.gens[n]['nom']} est arrivé"
-    s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, b)
+    s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, partage_fil.Attente(serre))
     dit_gens(s)
 
 
@@ -72,14 +83,20 @@ def _bienvenue(s, _n, m, b):
     """Ouvre le projet reçu : vérifié avant, nettoyé juste après, sans jamais lancer ses scripts"""
     nom = re.sub(r'[\x00-\x1f<>:"/\\|?*%]', "_", str(m["nom"]))[:80].removesuffix(".blend").strip(". ") or "Projet"
     p = os.path.join(s.dossier, nom + ".blend")
-    colis.desserre(b, p)
+    colis.desserre(b, p, COMPO)
     s.moi = int(m["toi"])
+    garde = os.path.join(s.dossier, "Avant de rejoindre.blend") if bpy.data.is_dirty and not bpy.app.background else ""
 
     def ouvre():
-        bpy.ops.wm.open_mainfile(filepath=p, load_ui=False, use_scripts=False)
-        L = partage_sur.tout()
-        s.medias.pose(L)
-        s.refuses = partage_sur.nettoie(L, s.medias)
+        if garde:                                       # il a encore travaillé chez lui pendant que le projet arrivait
+            bpy.ops.wm.save_as_mainfile(filepath=garde, copy=True)
+        with partage_sur.muet() as reprend:             # rien du kit ne lit ce projet avant qu'il soit nettoyé
+            bpy.ops.wm.open_mainfile(filepath=p, load_ui=False, use_scripts=False)
+            L = partage_sur.tout()
+            s.medias.pose(L)
+            s.refuses = partage_sur.nettoie(L, s.medias)
+            bpy.ops.wm.save_mainfile(check_existing=False)       # sur le disque aussi, il n'y a plus que le projet nettoyé
+        reprend(p)
         s.etat = partage_etat.Etat(s.moi, s.medias)
         s.etat.note()
         s.etat.reprend(m["v"])
@@ -90,7 +107,7 @@ def _bienvenue(s, _n, m, b):
     s.fait(ouvre)
     s.annonces |= {q["id"] for q in m["medias"]}
     demande(s, m["medias"])
-    s.dit = ""
+    s.dit = "Votre projet d'avant est gardé dans le dossier du partage" if garde else ""
     T().refresh_visibility(bpy.context.scene)
     T().redraw()
 
@@ -108,16 +125,18 @@ def dit_gens(s):
 
 def _gens(s, _n, m, _b):
     if not s.hote:
-        s.gens = {int(k): {"nom": str(v["nom"])[:40], "teinte": v["teinte"] if re.fullmatch(r"[0-9A-F]{6}", v["teinte"]) else "3F6BF5", "role": str(v["role"])} for k, v in m["L"].items()}
+        s.gens = {int(k): {"nom": un_nom(v["nom"]), "teinte": v["teinte"] if re.fullmatch(r"[0-9A-F]{6}", v["teinte"]) else "3F6BF5", "role": str(v["role"])} for k, v in m["L"].items()}
         s.ici = {k: v for k, v in s.ici.items() if k in s.gens}
 
 
 # ---------------------------------------------------------------- le projet
-def projet(s, n, m, b):
+def projet(s, n, m, b, droit):
     """Un message qui touche au projet, quand le moment est bon"""
-    if m["t"] == "accueil":
-        return _accueil(s, n, m)
+    if s.hote and n not in s.gens and m["t"] != "accueil" and droit != "modifier":
+        return None
     try:
+        if m["t"] == "accueil":
+            return _accueil(s, n, m, droit)
         if m["t"] == "bienvenue":
             return _bienvenue(s, n, m, b)
         if m["t"] == "ok":
@@ -130,7 +149,7 @@ def projet(s, n, m, b):
         if m.get("medias"):
             demande(s, m["medias"])
         chemin = s.deballe(b) if b else None
-    except (partage_sur.Refuse, KeyError, TypeError, ValueError, AttributeError, IndexError) as e:
+    except Exception as e:
         if m["t"] == "bienvenue":
             s.finit(f"Projet refusé : {e}")
         else:
@@ -198,7 +217,7 @@ def _rend(s, n, c, U):
 
 
 def _nombre(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) < 1e30
 
 
 def _valeurs(q):
@@ -206,10 +225,14 @@ def _valeurs(q):
     return {"m": {str(k): [float(x) for x in v[:4] if _nombre(x)] for k, v in q["m"].items()}, "d": [float(x) for x in q["d"][:2] if _nombre(x)], "n": {str(k): x for k, x in q["n"].items() if _nombre(x)}}
 
 
+def _mots(v):
+    return remarques._mots(v, 200)
+
+
 def _rangement(L, prof=0):
     if prof > 60:
         raise ValueError("rangement refusé")
-    return [[str(n[0])] if len(n) == 1 else [str(n[0]), str(n[1])[:200], n[2], _rangement(n[3], prof + 1)] for n in L]
+    return [[str(n[0])] if len(n) == 1 else [str(n[0]), _mots(n[1]), n[2], _rangement(n[3], prof + 1)] for n in L]
 
 
 def propre(m):
@@ -218,7 +241,7 @@ def propre(m):
     if "medias" in m:
         out["medias"] = m["medias"]
     if m["t"] in {"lot", "neuve"}:
-        out["noms"] = {str(u): str(n)[:200] for u, n in m.get("noms", {}).items()}
+        out["noms"] = {str(u): _mots(n) or "Calque" for u, n in m.get("noms", {}).items()}
     if m["t"] == "lot":
         out.update(val={str(u): _valeurs(q) for u, q in m.get("val", {}).items()}, retire=[str(u) for u in m.get("retire", ())],
                    rv={str(u): int(v) for u, v in m.get("rv", {}).items()})
@@ -228,7 +251,8 @@ def propre(m):
         if "arbre" in m:
             out["arbre"] = _rangement(m["arbre"])
         if "reg" in m:
-            out["reg"] = m["reg"]
+            r = m["reg"]
+            out["reg"] = {**r, "nom": _mots(r["nom"]) or "Compo", "marqueurs": [[_mots(a), max(-IMAGE, min(IMAGE, int(f)))] for a, f in r["marqueurs"][:5000]], "duree": [max(0, min(IMAGE, int(f))) for f in r["duree"][:2]]}
     return out
 
 
@@ -250,6 +274,8 @@ def _suivant(s):
 def _media(s, n, m, _b):
     """Quelqu'un demande un fichier : seulement parmi ceux qui ont été annoncés"""
     i, nom = str(m["id"]), str(m["nom"])
+    if s.hote and s.fil.retard(n) + sum(k == n for k, _q in s.demandes) > 200:
+        raise ValueError("trop de demandes")
     b = s.medias.ouvre(i, nom)
     if b is not None:
         s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom}, b)
@@ -275,6 +301,11 @@ def _rem(s, n, m, _b):
     if q is None:
         return
     L = [r for r in map(remarques.propre, m["L"][:2000]) if r]
+    if s.hote and s.gens[n]["role"] != "modifier":
+        ici = {r["id"]: r for r in remarques_compo.de(q)}
+        recus, L = L, [r for x in L if (r := remarques.admet(ici.get(x["id"]), x, s.siennes.setdefault(n, {}), s.gens[n]["nom"])) is not None]
+        if [r["id"] for r in recus] != [r["id"] for r in L]:
+            s.dit = f"{s.gens[n]['nom']} : un commentaire a été refusé"
     remarques_compo.ecrit(q, remarques.reunis(remarques_compo.de(q), L), False)
     if s.hote:
         s.vite({"t": "rem", "c": m["c"], "L": L}, sauf=n)
@@ -283,7 +314,7 @@ def _rem(s, n, m, _b):
 def _ici(s, n, m, _b):
     qui = n if s.hote else int(m["n"])
     p = m.get("p")
-    s.ici[qui] = {"c": str(m["c"])[:12], "f": int(m["f"]), "p": [float(p[0]), float(p[1])] if p else None, "s": [str(u)[:12] for u in m["s"][:200]]}
+    s.ici[qui] = {"c": str(m["c"])[:12], "f": max(-IMAGE, min(IMAGE, int(m["f"]))), "p": [max(-4.0, min(5.0, float(x))) for x in p[:2]] if p and len(p) > 1 else None, "s": [str(u)[:12] for u in m["s"][:200]]}
     if s.hote:
         s.vite({"t": "ici", "n": n, **s.ici[qui]}, ("ici", n), n)
     if s.suit == qui:

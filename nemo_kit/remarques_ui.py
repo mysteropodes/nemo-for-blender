@@ -273,8 +273,9 @@ def carte(l, context, n, r):
     if r["source"] == "equipe":                         # celui d'un serveur se relit là-bas : y répondre ici serait perdu
         bas = b.row(align=True)
         _donne(bas.operator("nemo_kit.remarque_ecrit", text="Répondre"), r["id"], "REPOND")
-        _donne(bas.operator("nemo_kit.remarque_ecrit", text="", icon="GREASEPENCIL"), r["id"], "REPREND")
-        act(bas, "EFFACE", icon="TRASH")
+        if not MOI.get("commente") or r["auteur"] == MOI["commente"]:       # invité à commenter : il ne reprend que ses remarques
+            _donne(bas.operator("nemo_kit.remarque_ecrit", text="", icon="GREASEPENCIL"), r["id"], "REPREND")
+            act(bas, "EFFACE", icon="TRASH")
 
 
 def _donne(o, i, do):

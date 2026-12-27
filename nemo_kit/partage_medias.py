@@ -35,7 +35,7 @@ class Medias:
     def liste(self, connus=()):
         """Les médias du projet ouvert → (fiches à annoncer, {chemin: chemin de voyage}). connus : numéros déjà annoncés, qu'on ne redit pas"""
         out, chemins = [], {}
-        L = [(x.path, x.kind) for x in P.media()] + [(P.full(f.filepath, f.library), "POLICE") for f in bpy.data.fonts if f.filepath and f.filepath != "<builtin>" and not f.packed_file]
+        L = [(x.path, x.kind) for x in P.media()] + [(P.full(f.filepath, f.library), "POLICE") for f in bpy.data.fonts if f.filepath.lower().endswith(partage_sur.POLICES) and not f.packed_file]
         for p, sorte in L:
             if not os.path.isfile(p):
                 continue

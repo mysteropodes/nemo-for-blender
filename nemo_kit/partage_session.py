@@ -22,12 +22,12 @@ def ouverte():
 
 class Session:
     def __init__(self, nom, hote):
-        self.nom, self.hote, self.moi, self.role = nom[:40] or "Moi", hote, 0 if hote else None, "modifier"
+        self.nom, self.hote, self.moi, self.role = partage_messages.un_nom(nom), hote, 0 if hote else None, "modifier"
         self.dossier = os.path.join(rangement.dossier("partages"), time.strftime("%Y-%m-%d-") + uuid.uuid4().hex[:6])
-        self.medias, self.fil = Medias(self.dossier), partage_fil.Fil()
+        self.medias, self.fil, self.porte = Medias(self.dossier), partage_fil.Fil(), None
         self.gens = {0: {"nom": self.nom, "teinte": partage_messages.TEINTES[0], "role": "modifier"}} if hote else {}
         self.etat, self.dit, self.attente, self.gardes, self.manque, self.demandes = None, "", [], {}, [], []
-        self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = {}, {}, None, set(), {}, None
+        self.saluent, self.siennes, self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = set(), {}, {}, {}, None, set(), {}, None
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
 
     # ------------------------------------------------------------ ouvrir, rejoindre, finir
@@ -40,7 +40,8 @@ class Session:
         self._codes([(a, port) for a in partage_code.ici()] or [("127.0.0.1", port)])
         if box:
             self.dit = "Ouverture de la box…"
-            threading.Thread(target=self._box, args=(port,), daemon=True).start()
+            self.porte = threading.Thread(target=self._box, args=(port,), daemon=True)
+            self.porte.start()
 
     def _codes(self, adresses):
         self.adresses = adresses
@@ -48,19 +49,23 @@ class Session:
 
     def _box(self, port):
         """Hors du fil de Blender : une box met parfois des secondes à répondre. Le bail d'une heure est renouvelé"""
+        garde = os.path.join(os.path.dirname(self.dossier), "box.json")
+        q = None
+        partage_box.reste(garde)                        # un passage qu'un arrêt brutal aurait laissé ouvert
         while not self.fil.fini:
             q = partage_box.ouvre(port)
             if self.fil.fini:
                 if q:
                     partage_box.ferme(q)
                 return
+            partage_box.note(garde, q)
             self.box = q or False
-            for _ in range(2400):
+            for _ in range(12000):
                 if self.fil.fini:
                     break
-                time.sleep(1)
-        if self.box:
-            partage_box.ferme(self.box)
+                time.sleep(.2)
+        if q and partage_box.ferme(q):
+            partage_box.note(garde, None)
 
     def rejoint(self, code):
         self.role, s, L = partage_code.lit(code)
@@ -69,6 +74,11 @@ class Session:
 
     def finit(self, dit=""):
         self.fil.arrete()
+        if self.porte is not None:                      # le temps que la box referme le passage, pas plus
+            self.porte.join(3)
+        for n in os.listdir(self.dossier) if os.path.isdir(self.dossier) else ():
+            if n.endswith(".colis") or n in {"recu.blend", "envoi.blend"}:
+                os.remove(os.path.join(self.dossier, n))
         if _session[0] is self:
             _session[0] = None
             _eteint()
@@ -153,6 +163,7 @@ class Session:
         quoi, n = q[0], q[1]
         if quoi == "entre" and not self.hote:
             self.dit = "Réception du projet…"
+            self.fil.admet(n, partage_fil.FICHIER)
             self.fil.envoie(n, {"t": "salut", "nom": self.nom, "blender": list(bpy.app.version[:2]), "protocole": partage_messages.PROTOCOLE})
         elif quoi == "rate":
             self.finit("Personne ne répond à cette invitation. Le partage est-il encore ouvert, et les deux machines peuvent-elles se joindre ?")
@@ -165,8 +176,8 @@ class Session:
                 partage_messages.dit_gens(self)
         elif quoi == "message":
             try:
-                partage_messages.recoit(self, n, q[2], q[3], partage_messages.role(self, n))
-            except (KeyError, TypeError, ValueError, AttributeError, IndexError, OSError) as e:       # un message mal formé ne casse pas Blender
+                partage_messages.recoit(self, n, q[2], q[3], q[4])
+            except Exception as e:                      # un message mal formé ne casse pas Blender, et ne coûte rien aux autres
                 self.refuse(n, e)
         redessine()
 
@@ -208,7 +219,7 @@ class Session:
 
     def deballe(self, b):
         p = os.path.join(self.dossier, "recu.blend")
-        colis.desserre(b, p)
+        colis.desserre(b, p, partage_messages.LOT)
         return p
 
 

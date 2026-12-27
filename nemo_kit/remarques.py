@@ -122,6 +122,27 @@ def repond(r, auteur, texte):
     return propre({**r, "reponses": [*r["reponses"], {"id": numero(), "auteur": auteur, "texte": texte, "date": maintenant()}]})
 
 
+def admet(ici, r, siennes, nom, tous=500, place=5 * 10 ** 6):
+    """Ce qu'une personne qui ne fait que commenter peut changer : ses propres remarques, la coche « fait », et répondre. ici : la version connue, ou None ; siennes : {numéro: octets}, ce qu'elle a déjà écrit pendant ce partage → le commentaire à prendre, ou None"""
+    poids = len(json.dumps(r))
+    if r["id"] in siennes or ici is None:
+        if ici is None and len(siennes) >= tous or sum(siennes.values()) - siennes.get(r["id"], 0) + poids > place:
+            return None
+        siennes[r["id"]] = poids
+        base = {**r, "auteur": nom, "source": "equipe", "tour": min(r["tour"], ici["tour"] + 1 if ici else 0)}
+    elif ici["source"] != "equipe":
+        return None
+    else:
+        base = {**ici, "fait": r["fait"], "tour": ici["tour"] + (r["fait"] != ici["fait"])}
+    la = {q["id"] for q in ici["reponses"]} if ici else set()
+    neuves = [{**q, "auteur": nom} for q in r["reponses"] if q["id"] not in la][:20]
+    if r["id"] not in siennes and neuves:
+        siennes[r["id"] + "/" + neuves[0]["id"]] = len(json.dumps(neuves))
+        if len(siennes) > tous or sum(siennes.values()) > place:
+            return None
+    return {**base, "reponses": [*(ici["reponses"] if ici else ()), *neuves]}
+
+
 def visibles(L, faits=True):
     return [r for r in L if not r["efface"] and (faits or not r["fait"])]
 
