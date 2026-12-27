@@ -107,6 +107,7 @@
    "pinceau_garde",
    "brosses_rayon",
    "trait_rempli",
+   "trait_choisi",
    "bucket",
    "build2d",
    "caches",

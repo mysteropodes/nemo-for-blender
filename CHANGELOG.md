@@ -28,7 +28,7 @@
 - **One radius per corner**: the button next to Corners, in Properties, gives four radii you can animate.
 - **Fill Brush**: a wide brush that paints under the line and keeps its own size and color.
 - **Fill and stroke colors in 2D Animation**: the two squares of the toolbar are there too. Stroke is the color of the brush, fill the color of the paint bucket and of the *Flat fill* brush. The double arrow swaps them.
-- **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. The fill follows its stroke when you move or reshape it, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
+- **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
 

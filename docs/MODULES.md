@@ -1,6 +1,6 @@
 # Every file
 
-The 620 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 621 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -375,6 +375,7 @@ The comp, its layers, the effects, the render.
 | `tlinks.py` | Parent dans le temps, repris de Nemo : le début, la fin ou tout un calque suit un autre calque |
 | `trace.py` | La propriété « Tracé » d'After : animer la forme elle-même (M dans la timeline) |
 | `traces2d.py` | D'un tracé lu dans un fichier à une forme : la courbe, son remplissage, ses trous |
+| `trait_choisi.py` | Un trait rempli se prend d'un seul tenant : avec l'outil « Choisir des traits », choisir le contour choisit aussi son remplissage, et les traits fins d'un même crayon |
 | `trait_rempli.py` | Le remplissage d'un trait : la forme que dessine le geste se remplit de la couleur de Fond, sous son contour, pendant qu'on dessine |
 | `traits_points.py` | Les points des traits d'un dessin : où ils sont, et à l'écran |
 | `traits_pose.py` | Prendre des traits de crayon, les poser ailleurs, en écrire de nouveaux |
