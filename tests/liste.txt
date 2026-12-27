@@ -188,6 +188,7 @@ l t_web
 l t_svg
 l t_ai
 l t_psd
+l t_figma
 l t_formats
 l t_import
 l t_contour_effets
@@ -493,6 +494,7 @@ f voir deux
 f voir projet
 f voir vues
 f voir barre
+f voir scene
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8
@@ -544,6 +546,7 @@ f brosses_atelier_ecran
 f brosses_textures_ecran
 l t_plume_masque
 f plume_ecran
+f figma_ecran
 f fx_vitrine_ecran
 f fx_cartes_ecran
 l t_prereglages
@@ -616,4 +619,9 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+p t_decor image,ciel,calques
+p t_decor objectifs,suit
+p t_decor retour,gestes,soin
+p t_decor calque,boites,fichier
+f decor_ecran
 f ralenti

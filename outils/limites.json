@@ -27,6 +27,7 @@
    "expr_sur",
    "expr_words",
    "fichier_rendu",
+   "figma_lu",
    "fill2d",
    "image_entre",
    "flow",
@@ -173,6 +174,8 @@
    "folder_time",
    "folders",
    "follow",
+   "figma_texte",
+   "figma_web",
    "fond_contour",
    "footage",
    "formats",
@@ -242,6 +245,7 @@
    "gfx",
    "groupes_3d",
    "import_ai",
+   "import_figma",
    "import_psd",
    "import_svg",
    "inbetween",
@@ -383,7 +387,12 @@
    "precomp_attributs",
    "precomp_choix",
    "export_rive_masques",
-   "masques"
+   "masques",
+   "decor",
+   "decor_lumiere",
+   "decor_marques",
+   "decor_pose",
+   "decor_veille"
   ],
   "interface": [
    "actions",
@@ -461,6 +470,7 @@
    "flybar",
    "folders_ops",
    "follow_ops",
+   "figma_ui",
    "footage_ops",
    "forme_vive",
    "fusion_suivi",
@@ -640,7 +650,8 @@
    "workshop",
    "zones",
    "jeu_ui",
-   "masques_ui"
+   "masques_ui",
+   "decor_ui"
   ]
  },
  "en_rond": 18,

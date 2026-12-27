@@ -1,7 +1,7 @@
 """Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre. Avec des images clés choisies, ce sont elles qu'on copie ; avec un effet ou une propriété, voir fx_clip.py."""
 import bpy
 from bpy.props import EnumProperty
-from . import anchor, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp
+from . import anchor, decor_marques, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp
 from .comp_copie import loose
 from .reperes import T, in_comp
 
@@ -123,6 +123,7 @@ class AK_OT_press(bpy.types.Operator):
                 if self.do == "CUT" and "FINISHED" in r:
                     bpy.ops.nemo_kit.erase()
                 return r
+            decor_marques.lache(self, context)
             n = copy(context, self.do == "LINK")
             if not n:
                 self.report({"INFO"}, "Sélectionner d'abord un calque")
@@ -131,7 +132,9 @@ class AK_OT_press(bpy.types.Operator):
                 t.erase(self, context)
             self.report({"INFO"}, f"{n} élément{'s' * (n > 1)} copié{'s' * (n > 1)}" if self.do != "CUT" else f"{n} élément{'s' * (n > 1)} coupé{'s' * (n > 1)}")
             return {"FINISHED"}
-        from . import svg2d
+        from . import figma_ui, svg2d
+        if figma_ui.pasted(context):                    # un lien de Figma : on demande où le poser
+            return {"FINISHED"}
         try:                                            # un SVG copié dans Figma ou une page web, depuis notre dernière copie
             said = svg2d.paste(context, context.window_manager.clipboard)
         except (ValueError, RuntimeError, OSError) as e:

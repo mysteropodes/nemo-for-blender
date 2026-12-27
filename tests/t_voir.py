@@ -1,4 +1,4 @@
-"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre"""
+"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre|scene"""
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
@@ -78,6 +78,25 @@ def annule():
 def apres(): ok("annuler garde les viewers et leurs cadenas", {"V1", "V2"} <= set(zones.zones(W().screen)) and voir.compo("V2") is not None and voir.compo("V2").name == "Logo", (list(zones.zones(W().screen)), voir.compo("V2")))
 def garde(): D["B"].name if False else None; bpy.data.scenes["Logo"].name = "Marque"; D["blend"] = OUT + "/viewers.blend"; bpy.ops.wm.save_as_mainfile(filepath=D["blend"]); bpy.ops.wm.open_mainfile(filepath=D["blend"])
 def relu(): ok("projet relu : chaque cadenas retrouve sa compo, même renommée", voir.compo("V2") is not None and voir.compo("V2").name == "Marque" and voir.etat["V2"].tex is not None, (voir.compo("V2"), list(voir.etat))); photo("relu")
+# ---------- une scène 3D montrée dans la compo du viewer
+def plateau():
+    # un poteau rouge, sur un sol, posé dans « Film » ; on doit le voir dans le viewer, de partout
+    import bmesh
+    from bl_ext.user_default.nemo_kit import decor_marques
+    s = bpy.data.scenes.new("Plateau"); s.world = bpy.data.worlds.new("Air")
+    for n, lieu, t, c in (("Sol", (0, 0, -.05), (30, 30, .1), (.4, .45, .5)), ("Poteau", (0, 0, 1), (.8, .8, 3), (.9, .03, .03))):
+        me = bpy.data.meshes.new(n); b = bmesh.new(); bmesh.ops.create_cube(b, size=1); b.to_mesh(me); b.free(); m = bpy.data.materials.new(n); next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*c, 1); me.materials.append(m)
+        o = bpy.data.objects.new(n, me); o.location, o.scale = lieu, t; s.collection.objects.link(o)
+    l = bpy.data.lights.new("Cle", "SUN"); l.energy = 3; q = bpy.data.objects.new("Cle", l); q.rotation_euler = .6, .3, 0; s.collection.objects.link(q)
+    c = bpy.data.objects.new("Oeil", bpy.data.cameras.new("Oeil")); c.location, c.rotation_euler = (0, -7, 1.2), (1.5, 0, 0); s.collection.objects.link(c); s.camera = c; D["P"] = s
+    with vue(): bpy.ops.nemo_kit.project_add(key="C:Plateau")
+    ok("la scène 3D est posée", decor_marques.du(D["B"]) is not None)
+def rouges(i): q = i[:, :, :3].astype(int); return round(float(((q[:, :, 0] > 90) & (q[:, :, 1] < 70) & (q[:, :, 2] < 70)).mean() * 100), 2)
+def scene_vue(): D["sc"] = image(); ok("le viewer montre la scène 3D", rouges(D["sc"]) > .5, rouges(D["sc"])); photo("scene"); logo()
+def scene_reste(): ok("on travaille ailleurs", S() == D["A"]); S().frame_set(30); voir.etat["V1"].vieux = True
+def scene_tenue(): ok("à la même image", D["B"].frame_current == 30, D["B"].frame_current); pareil("verrouillé, il la montre toujours", image(), D["sc"]); photo("scene_tenue"); D["P"].objects["Poteau"].location.x = 1.5; voir.etat["V1"].vieux = True
+def scene_suit(): d = abs(image()[:, :, :3].astype(int) - D["sc"][:, :, :3].astype(int)).max(2); ok("le poteau déplacé dans la scène se déplace dans le viewer", (d > 24).mean() * 100 > .5, round(float((d > 24).mean() * 100), 2)); photo("scene_suit"); d3("V1", "LIBRE1")
+def scene_libre(): ok("une vue libre ne casse rien", voir.etat["V1"].fait[3][0] == "LIBRE1" and voir.etat["V1"].tex is not None); photo("scene_libre")
 # ---------- la barre du bas et les vues 3D
 def d3(nom, k):
     with vue(): bpy.ops.nemo_kit.vue3d(vue=k, nom=nom)
@@ -136,6 +155,7 @@ if P in ("vues", "barre"):
     L = [monte, *r8, film, *r8, ouvre, *r8, att(), pied, *r3, att()]
     if P == "vues": L += [cote, *r3, att(), cote_vu, *r3, att(), face_vue, *r3, att(), libre_vue, *geste, *r3, att(), tournee, *r3, att(), revenue]
     else: L += [avance_, *r3, att(), alpha, *r3, att(), couche, *r3, att(), quart, *r3, grande, *r3, grande_libre, *geste, rien, grande_tournee, *r3, reste_note, *r8, att(), notee]
+if P == "scene": L = [monte, *r8, film, *r8, plateau, *r8, ouvre, *r8, att(), scene_vue, *r8, scene_reste, *r8, att(), scene_tenue, *r8, att(), scene_suit, *r8, att(), scene_libre]
 if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), calme_, *r8, repos, trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
 if P == "projet": L += [libre, *r8, deux, *r3, att("V2"), detache, *r8, att("V2"), dehors, rentre, *r8, annule, *r8, apres, garde, *r8, *r8, att("V2"), relu, ferme, *r8, fini]
 lance(L)

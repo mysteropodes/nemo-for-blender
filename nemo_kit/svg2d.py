@@ -321,10 +321,15 @@ def copied(context):
     _seen["mark"] = _mark(context.window_manager.clipboard)
 
 
+def fresh(text):
+    """Ce texte est-il arrivé dans le presse-papiers après nos propres calques ?"""
+    return _mark(text) != _seen["mark"]
+
+
 def waiting(text):
     """Le presse-papiers contient-il un SVG, copié après nos propres calques ?"""
     head = text[:4000].lstrip().lower()
-    return "<svg" in head and head[:1] == "<" and "</svg>" in text[-200:].lower() and _mark(text) != _seen["mark"]
+    return "<svg" in head and head[:1] == "<" and "</svg>" in text[-200:].lower() and fresh(text)
 
 
 def paste(context, text, flat=False):

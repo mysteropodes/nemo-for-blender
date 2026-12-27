@@ -3,7 +3,7 @@ import contextlib
 import os
 import bpy
 import numpy as np
-from . import autre_projet, comp, comp_lu, comp_layer, dossier, dossiers_lus, folders, precomp, presets, presets_film, presets_rayon as rayon, tl_keys
+from . import autre_projet, comp, comp_layer, comp_lu, decor_marques, dossier, dossiers_lus, folders, precomp, presets, presets_film, presets_rayon as rayon, tl_keys
 from .comp_copie import loose
 from .empile import sync_stack
 from .reperes import T
@@ -15,7 +15,7 @@ TEMP, HEAVY = "Nemo Kit – préréglage", 40e6             # au-delà de 40 Mo,
 def picked(context):
     """Les branches de la liste qui sont choisies, sans répéter ce qu'un dossier choisi contient déjà"""
     s = context.scene
-    want = {o for o in T().picked_layers(context)} | {o for o in context.selected_objects if dossier.is_ctl(o)}
+    want = set(decor_marques.sans(None, T().picked_layers(context))) | {o for o in context.selected_objects if dossier.is_ctl(o)}
 
     def walk(nodes):
         out = []

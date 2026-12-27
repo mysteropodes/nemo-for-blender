@@ -6,7 +6,7 @@ import os
 import re
 import time
 import bpy
-from . import comp_lu, reperes
+from . import comp_lu, decor_marques, reperes
 
 STORE, RANG, ETIQ = ".ak_projet", "ak_rang", "ak_etiq"
 KINDS = ("FOLDER", "COMP", "SCENE", "IMAGE", "MOVIE", "SEQUENCE", "SOUND")
@@ -159,6 +159,9 @@ def look():
             s = comp_lu.comp_of(k)
             if s is not None:
                 uses.setdefault("C:" + s.name, []).append((c.name, k.name))
+        s, k = c.ids[0].get(decor_marques.MARQUE), decor_marques.du(c.ids[0])
+        if isinstance(s, bpy.types.Scene) and k is not None:
+            uses.setdefault("C:" + s.name, []).append((c.name, k.name))
     _seen.update(dirty=False, at=time.monotonic(), uses=uses, lost={x.key for x in M if not present(x)})
 
 

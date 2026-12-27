@@ -12,7 +12,7 @@ def timeline_area(context):
     return voisine(context, "DOPESHEET_EDITOR", lambda a: a.spaces.active.mode != "TIMELINE")
 
 
-DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.vectorize", "nemo_kit.other_project", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
+DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.import_figma", "nemo_kit.figma_key", "nemo_kit.vectorize", "nemo_kit.other_project", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
 
 
 class AK_OT_key(bpy.types.Operator):
@@ -159,9 +159,9 @@ class AK_OT_duplicate(bpy.types.Operator):
 
 
 def copy_whole(context):
-    from . import dossier, dossiers_lus, folders, folders_ops, precomp
+    from . import decor_marques, dossier, dossiers_lus, folders, folders_ops, precomp
     scene = context.scene
-    nodes, items = dossiers_lus.tree(scene), dossier.items(T().picked_layers(context), scene)
+    nodes, items = dossiers_lus.tree(scene), dossier.items(decor_marques.sans(None, T().picked_layers(context)), scene)
     up = dossiers_lus.parents(nodes)
     items = [x for x in items if not any(a in items for a in folders_ops._ups(x, up))]
     made, twins = [], {}

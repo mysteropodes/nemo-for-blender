@@ -126,6 +126,10 @@
   "Vecteurs et angles",
   "Échelle"
  ],
+ "figma_texte": [
+  "soulignés et listes à puces, laissés de côté",
+  "textes de plusieurs tailles ou de plus de deux polices, ramenés aux plus présentes"
+ ],
  "fx_grains_table": [
   "Bulles",
   "Confettis",
@@ -165,6 +169,16 @@
   "masques de fusion inversés, à vérifier",
   "textes en police dessinée (Type 3), laissés de côté",
   "éléments illisibles, laissés de côté"
+ ],
+ "import_figma": [
+  "contours en image, laissés de côté",
+  "images introuvables, remplacées par un gris",
+  "ombres empilées, réunies en une seule",
+  "réglages d'image (exposition, contraste…), laissés de côté",
+  "vidéos et motifs, laissés de côté",
+  "éléments d'un autre genre (tableaux, notes, connecteurs…), laissés de côté",
+  "éléments en trop, laissés de côté",
+  "étalement d'une ombre, laissé de côté"
  ],
  "import_psd": [
   "calques de réglage (niveaux, teinte, courbes…), à refaire avec les effets",

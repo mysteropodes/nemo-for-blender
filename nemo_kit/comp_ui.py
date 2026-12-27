@@ -1,7 +1,7 @@
 """Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse. Le reste est dans comp_layer.py ; la tirer du panneau Projet, dans projet_ligne.py."""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import comp_layer as cl, comp_lien, comp_lu, dossier, dossiers_lus, filmed, folders, precomp_choix, reperes
+from . import comp_layer as cl, comp_lien, comp_lu, decor_marques, dossier, dossiers_lus, filmed, folders, precomp_choix, reperes
 from .reperes import T, in_comp
 
 UNDO = {"REGISTER", "UNDO"}
@@ -87,7 +87,7 @@ class AK_OT_comp(bpy.types.Operator):
         elif self.do in {"NEW", "MAKE"}:
             c = dossiers_lus.chosen(context)
             if self.do == "NEW":
-                L = dossier.items([o for o in t.layers(context) if o.select_get()], scene)
+                L = dossier.items(decor_marques.sans(self, [o for o in t.layers(context) if o.select_get()]), scene)
                 if not L:
                     self.report({"INFO"}, "Choisir d'abord des calques")
                     return {"CANCELLED"}
