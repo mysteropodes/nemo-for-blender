@@ -10,8 +10,9 @@ def leve(f, *a):
     return ""
 compo(640, 360); s = bpy.context.scene; bpy.ops.nemo_kit.add_layer(kind="RECT"); o = bpy.context.object
 ses = PS.partage("Ana", box=False); bpy.app.timers.unregister(PS._horloge); c = s[E.PART]; partis = []
-ses.fil.tous = lambda: [n for n in ses.gens if n]; ses.fil.envoie = lambda n, m, b=b"", cle=None: partis.append((n, m)); ses.fil.renvoie = lambda n: partis.append((n, "dehors"))
+ses.fil.tous = lambda role=None: [n for n, g in ses.gens.items() if n and role in (None, g["role"])]; ses.fil.envoie = lambda n, m, b=b"", cle=None: partis.append((n, m)); ses.fil.renvoie = lambda n: partis.append((n, "dehors"))
 def gens(**k): ses.gens = {0: ses.gens[0], **{int(n[1:]): {"nom": r[0], "teinte": "3F6BF5", "role": r[1]} for n, r in k.items()}}
+def lots(): return [m for _n, m in partis if m["t"] == "lot"]
 def file():
     while ses.attente: P.projet(ses, *ses.attente.pop(0))
     while ses.avis: ses.avis_apres = 0; PA.tour(ses)
@@ -29,11 +30,35 @@ for n, r in ((1, "commenter"), (2, "modifier")): P.recoit(ses, n, {"t": "rem", "
 gens(); file(); ok("les commentaires de ceux qui viennent de partir sont gardés", sorted(r["texte"] for r in RC.de(s)) == ["de 1", "de 2"], [r["texte"] for r in RC.de(s)]); ok("celui qui commente garde son nom", {r["texte"]: r["auteur"] for r in RC.de(s)}["de 1"] == "Zoé")
 # l'avalanche
 gens(_1=("Eve", "commenter"), _2=("Ben", "modifier")); q = {"t": "rem", "c": c, "L": [[]] * 2000}; L = [leve(P.recoit, ses, 1, q, None, "commenter") for _ in range(300)]
-ok("une avalanche de commentaires ne prend qu'une place", not any(L) and len(ses.avis) == 1 and not ses.attente, len(ses.avis)); ok("les autres continuent", leve(P.recoit, ses, 2, q, None, "modifier") == ""); ok("rien d'inutile n'est gardé en attente", all(q["L"] == [] for q in ses.avis.values()))
+ok("une avalanche de commentaires ne prend qu'une place", not any(L) and not ses.avis and not ses.attente, len(ses.avis)); ok("les autres continuent", leve(P.recoit, ses, 2, q, None, "modifier") == ""); ok("rien d'inutile n'est gardé en attente", not ses.avis and [q[1]["L"] for q in ses.attente] == [[]], ses.attente)
 for i in range(300): P.recoit(ses, 1, {"t": "rem", "c": c, "L": [{"id": "une", "texte": str(i), "tour": i}]}, None, "commenter")
-ok("trois cents retouches attendent en une", [r["texte"] for r in ses.avis[1, c]["L"]] == ["299"])
-gros = {"t": "rem", "c": c, "L": [R.neuf("x" * 2000, 1, "x") for _ in range(200)]}; ses.attente.clear(); ses.avis.clear(); partis.clear(); L = [leve(P.recoit, ses, 1, {**gros, "c": f"{i:012x}"}, None, "commenter") for i in range(60)]
-ok("ni en octets, sans renvoyer personne, et il le sait", sum(q["poids"] for q in ses.avis.values()) <= PA.AVIS and not any(L) and (1, True) in [(n, m.get("refus")) for n, m in partis] and not any(m == "dehors" for _n, m in partis), sum(q["poids"] for q in ses.avis.values())); ses.avis.clear(); ok("une liste qui n'en est pas une", leve(P.recoit, ses, 1, {**gros, "L": 5}, None, "commenter") == "ValueError"); ses.attente.clear()
+ok("trois cents retouches attendent en une", [(x[0]["texte"], x[2]) for x in ses.avis[1, c]["L"].values()] == [("299", 300)])
+for i in range(300): P.recoit(ses, 1, {"t": "rem", "c": f"{i:012x}", "L": [R.neuf("x", 1, "x")]}, None, "commenter")
+ok("une compo inventée ne prend pas la place des vraies", list(ses.avis) == [(1, c)])
+gros = {"t": "rem", "c": c, "L": [R.neuf("x" * 2000, 1, "x") for _ in range(200)]}; ses.attente.clear(); ses.avis.clear(); partis.clear(); L = [leve(P.recoit, ses, 1, {**gros, "L": [R.neuf("x" * 2000, 1, "x") for _ in range(200)]}, None, "commenter") for _ in range(60)]
+ok("ni en octets, sans renvoyer personne, et il le sait", sum(q["poids"] for q in ses.avis.values()) <= PA.AVIS and not any(L) and (1, True) in [(n, m.get("refus")) for n, m in partis] and not any(m == "dehors" for _n, m in partis), sum(q["poids"] for q in ses.avis.values()))
+t = time.time(); [P.recoit(ses, 1, {"t": "rem", "c": c, "L": [{"id": "petit", "texte": str(i), "tour": i}]}, None, "commenter") for i in range(200)]; ok("un petit message ne coûte pas le prix des autres", time.time() - t < 1, time.time() - t)
+ses.avis.clear(); ses.servis.clear(); gens(_1=("Eve", "commenter"), _3=("Zoé", "commenter")); s2 = bpy.data.scenes.new("Autre"); s2[E.PART] = "f" * 12; ses.etat.compos["f" * 12] = ses.etat.compos[c]; ses.avis_apres = 0
+for n, k in ((1, c), (1, "f" * 12), (3, c)): P.recoit(ses, n, {"t": "rem", "c": k, "L": [R.neuf("tour", 1, "x")]}, None, "commenter")
+PA.tour(ses); ses.avis_apres = 0; PA.tour(ses); ok("chacun son tour", list(ses.avis) == [(1, "f" * 12)], list(ses.avis)); ses.avis.clear(); del ses.etat.compos["f" * 12]; bpy.data.scenes.remove(s2); gens(_1=("Eve", "commenter"), _2=("Ben", "modifier"))
+# réunies ou rendues, les retouches finissent pareilles des deux côtés
+def eve(*L):
+    for r in L: P.recoit(ses, 1, {"t": "rem", "c": c, "L": [r]}, None, "commenter")
+    ses.avis_apres = 0; PA.tour(ses)
+def chez(L, r):
+    """Ce qu'il reste chez Eve de sa version r, une fois lu ce que l'hôte lui redit"""
+    redites(); v = r
+    for n, m in partis:
+        for x in m["L"] if n == 1 and m["t"] == "rem" else (): v = x if x["id"] in m["tel"] else R.reunit(v, x)
+    partis.clear(); return v
+ses.siennes.clear(); ses.ecrits = 0; partis.clear(); a0 = R.neuf("un", 1, "Eve"); a1 = R.change(a0, texte="deux"); a2 = R.change(a1, texte="trois"); eve(a0, a1, a2); ici = RC.trouve(s, a0["id"]); ok("trois retouches réunies gardent leur rang", ici == a2 == chez([], a2), (ici, a2))
+RC.pose(s, R.change(ici, fait=True)); ok("la coche de l'hôte arrive ensuite chez elle", chez([], a2)["fait"])
+b0 = R.neuf("d'Ana", 1, "Ana"); RC.pose(s, b0, False); b1 = R.change(b0, fait=True); b2 = R.change(b1, fait=False); eve(b1, b2); ok("cocher puis décocher garde le même rang", RC.trouve(s, b0["id"]) == chez([], b2), RC.trouve(s, b0["id"]))
+ses.siennes.clear(); a3 = R.change(R.change(RC.trouve(s, a0["id"]), texte="corrigé"), texte="corrigé encore"); eve(a3); ici = RC.trouve(s, a0["id"]); v = chez([], a3); ok("une correction qui n'est plus permise lui est rendue comme chez l'hôte", ici["texte"] == "trois" and v == ici, (ici, v))
+j = "a" * 32; ses.jetons[1] = ses.jetons[8] = j; a4 = R.neuf("avant la coupure", 1, "Eve"); eve(a4); gens(_8=("Eve", "commenter")); a5 = R.change(a4, texte="après"); P.recoit(ses, 8, {"t": "rem", "c": c, "L": [a5]}, None, "commenter"); ses.avis_apres = 0; PA.tour(ses); ok("revenue, elle reprend ses commentaires", RC.trouve(s, a4["id"])["texte"] == "après"); ses.jetons.clear(); ses.siennes.clear(); ses.ecrits = 0; ses.a_dire.clear()
+# un geste abandonné : les autres l'ont vu bouger, sa place se redit
+u = o[E.PART]; gens(_2=("Ben", "modifier")); ses.flotte(); partis.clear(); ses.flotte(); un = not lots(); ses.vifs = {(c, u)}; P.pose_vifs(ses); ses.flotte(); ok("après un geste abandonné, la place du calque se redit", un and len(lots()) == 1 and u in lots()[0]["val"], partis); partis.clear(); ses.avis.clear(); gens(_1=("Eve", "commenter"), _2=("Ben", "modifier"))
+ok("une liste qui n'en est pas une", leve(P.recoit, ses, 1, {**gros, "L": 5}, None, "commenter") == "ValueError"); ses.attente.clear()
 # plus personne à qui demander un fichier
 i, F = "a" * 16, ["un.png", "deux.png", "trois.png"]; gens(_2=("Ben", "modifier")); partis.clear(); P.demande(ses, [{"id": i, "noms": F, "poids": 3}]); ok("il en demande un", [m["nom"] for _n, m in partis] == F[:1], partis)
 gens(_2=("Ben", "modifier"), _3=("Léa", "commenter"))
@@ -46,7 +71,6 @@ ses.manque.append((i, F[1])); ses.demandes.append((3, (i, F[1]))); gens(_3=("Lé
 ok("celui qui avait les fichiers est parti : rien ne reste pris", ses.cours is None and not ses.manque and not ses.demandes and F[1] in ses.medias.trop, (ses.cours, ses.manque)); ok("qui le demandait a sa réponse", partis == [(3, {"t": "fichier", "id": i, "nom": F[1]})], partis)
 # un envoi qui ne part pas
 def change(x): x.data.extrude += .1; x.data.update_tag(); ses.etat.tout_sale = True
-def lots(): return [m for _n, m in partis if m["t"] == "lot"]
 gens(_2=("Ben", "modifier")); ses.flotte(); vrai, partis[:] = C.emballe, []; o.name = "Lourd"; change(o); C.emballe = casse
 with journal() as j: vus = [ses.flotte() for _ in range(30)]
 C.emballe = vrai; ok("l'erreur se voit, et n'arrête pas le partage", not any(vus) and "disque plein" in ses.dit and PS.ouverte() is ses and ses.pannes == 0, ses.dit); ok("on attend de plus en plus longtemps", 0 < ses.reprise - time.monotonic() <= 10.1)
@@ -69,7 +93,7 @@ ok("ni plus d'une compo à la fois", len(lots()) == 1, len(partis)); ses.a_redir
 # un petit message ne fait pas renvoyer des mégaoctets
 gros = R.propre({**R.neuf("dessin", 1, "Ana"), "traits": [{"teinte": "FF0000", "epais": 5, "points": [.123, .456] * 1500} for _ in range(12)]}); RC.pose(s, gros, False); gens(_2=("Ben", "modifier"), _7=("Eve", "commenter")); petit = {"id": gros["id"], "fait": True}; poids = R.octets(gros); partis.clear()
 PA.range_(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre(petit)] * 500}, "commenter"); redites(); L = [r for n, m in partis if n == 2 for r in m["L"]]; ok("cité 500 fois, redit une seule", len(L) == 1 and L[0]["fait"] and len(L[0]["traits"]) == 12 and poids > 10 ** 5, (len(L), poids))
-partis.clear(); PA.range_(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre(petit)]}, "commenter"); redites(); ok("rien de neuf, rien à redire", not partis, len(partis))
+partis.clear(); PA.range_(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre(petit)]}, "commenter"); redites(); ok("rien de neuf, rien à redire aux autres", not [n for n, _m in partis if n != 7], len(partis)); partis.clear()
 ses.fil.retard = lambda n: 1
 for i in range(300): PA.range_(ses, 7, {"c": c, "nom": "Eve", "L": [R.propre({**petit, "fait": bool(i % 2)})]}, "commenter"); PA.tour(ses)
 ok("cocher et décocher sans fin n'entasse rien vers qui ne lit pas", not partis and len(ses.a_dire[2]) == 1, len(partis)); ses.fil.retard = lambda n: 0; redites(); ok("il reçoit le dernier état, une fois", [r["fait"] for n, m in partis if n == 2 for r in m["L"]] == [True], len(partis))

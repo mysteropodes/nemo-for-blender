@@ -73,6 +73,8 @@ def _salut(s, n, m, _b, droit):
         s.fil.envoie(n, {"t": "non", "r": "version", "blender": list(bpy.app.version[:2])})
         return
     s.saluent.add(n)
+    if re.fullmatch(r"[0-9a-f]{32}", str(m.get("jeton"))):
+        s.jetons[n] = m["jeton"]
     s.arrivees.append((n, un_nom(m["nom"]), droit))
 
 
@@ -459,7 +461,18 @@ def dit_ici(s):
         V = {o[E.PART]: colis.valeurs(o) for o in L[:40]}
         if V != s.valeurs:
             s.valeurs = V
+            s.vifs |= {(u, k) for k in V}
             s.vite({"t": "vif", "c": u, "val": V}, ("vif", s.moi))
+
+
+def pose_vifs(s):
+    """Le geste est fini : la place où il a laissé les calques se redit toujours. Abandonné, il les a remis comme avant ici, mais les autres les ont vus bouger"""
+    for c, u in s.vifs:
+        f = s.etat.compos[c].fiches.get(u) if c in s.etat.compos else None
+        if f is not None:
+            f.tout, f.calme = "", 0.0
+    s.vifs.clear()
+    s.valeurs, s.etat.tout_sale = {}, True
 
 
 def _vif(s, n, m, _b):

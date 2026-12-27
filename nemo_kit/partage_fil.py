@@ -20,7 +20,7 @@ PETIT, COURT, PLEIN, RETARD, LENT = 2 ** 19, 2 ** 14, 2 ** 28, 5000, 2 ** 31    
 MOITIE = re.compile(rb"(?<!\\)(?:\\\\)*\\u[dD][89a-fA-F]")   # une moitié de caractère : aucun texte n'en contient, et elle ne se réécrit pas
 ATTENTE, SILENCE, BAT = 8.0, 45.0, 10.0                 # secondes : pour se saluer, avant de croire l'autre parti, entre deux signes de vie
 COURTS, OBJETS = {"salut", "ici", "media", "redis", "vie"}, 20       # OBJETS : un texte JSON, une fois lu, pèse vingt fois plus en mémoire
-INVITES, FILE, PAREILS = 24, 5000, 4                    # FILE : messages d'une même personne qui attendent d'être lus, avant de la faire patienter ; PAREILS : visiteurs d'une même adresse en train de se présenter
+INVITES, GARDEES, FILE, PAREILS = 24, 8, 5000, 4        # GARDEES : places que ceux qui ne font que commenter ne prennent pas ; FILE : messages d'une même personne qui attendent d'être lus, avant de la faire patienter ; PAREILS : visiteurs d'une même adresse en train de se présenter
 
 
 def contexte(cles, serveur, vu=None):
@@ -72,7 +72,7 @@ class Lien:
     def __init__(self, n, s, role):
         self.n, self.s, self.role, self.fichier = n, s, role, 0            # fichier : taille des fichiers qu'on accepte de lui
         self.vite, self.lourd = collections.OrderedDict(), collections.deque()       # les petits messages passent devant
-        self.sort, self.entre, self.fichiers, self.nombre = memoryview(b""), bytearray(), {}, 0      # nombre : ses messages qui attendent d'être lus
+        self.sort, self.entre, self.fichiers, self.nombre, self.poids = memoryview(b""), bytearray(), {}, 0, 0      # nombre, poids : ses messages qui attendent d'être lus
         self.vu, self.dit, self.ferme, self.suivant, self.rang = time.monotonic(), 0.0, False, 1, 0
 
     def depose(self, m, fichier=None, cle=None):
@@ -87,7 +87,7 @@ class Lien:
             self.suivant += 1
 
     def prochain(self):
-        """Ce qui part maintenant, ou None"""
+        """Ce qui part maintenant, ou None ; une fonction, quand il faut d'abord lire le disque : elle s'appelle sans tenir le verrou"""
         if self.vite:
             return self.vite.popitem(last=False)[1]
         if not self.lourd:
@@ -102,14 +102,18 @@ class Lien:
             f = q[1] = f.b
         if i < len(f):
             q[2] = i + MORCEAU
-            try:
-                b = f[i:i + MORCEAU]
-            except OSError:                             # réécrit pendant l'envoi, ou débranché : ce qui est parti est à oublier
-                self.lourd.popleft()
-                return _paquet({**m, "rate": True}, n)
-            return TETE.pack(68, n, len(b)) + b
+            return (lambda: self._morceau(m, f, i, n)) if not isinstance(f, bytes) else self._morceau(m, f, i, n)
         self.lourd.popleft()
         return _paquet(m, n)
+
+
+    def _morceau(self, m, f, i, n):
+        try:
+            b = f[i:i + MORCEAU]
+        except OSError:                                 # réécrit pendant l'envoi, ou débranché : ce qui est parti est à oublier
+            self.lourd.popleft()
+            return _paquet({**m, "rate": True}, n)
+        return TETE.pack(68, n, len(b)) + b
 
 
 def _paquet(m, n=0):
@@ -174,9 +178,9 @@ class Fil:
         with self.verrou:
             return len(self.liens[n].lourd) if n in self.liens else 0
 
-    def tous(self):
+    def tous(self, role=None):
         with self.verrou:
-            return [n for n, q in self.liens.items() if not q.ferme]
+            return [n for n, q in self.liens.items() if not q.ferme and role in (None, q.role)]
 
     def ramasse(self, n=500):
         out = []
@@ -189,6 +193,7 @@ class Fil:
                         del self.derniers[q[6]]
                     if q[1] in self.liens:
                         self.liens[q[1]].nombre -= 1
+                        self.liens[q[1]].poids -= q[5]
                 out.append(tuple(q[:5]))
         return out
 
@@ -271,14 +276,14 @@ class Fil:
         self.attendus += 1
 
         def salue():
-            vu = []
+            vu, avec = [], self.cles
             try:
                 s.settimeout(ATTENTE)
-                t = contexte(self.cles, True, vu).wrap_socket(s, server_side=True)
-                self.salues.append((a[0], t, vu[-1]))
+                t = contexte(avec, True, vu).wrap_socket(s, server_side=True)
+                self.salues.append((a[0], t, vu[-1], avec[vu[-1]]))
             except (OSError, ValueError, IndexError):   # mauvais secret, ou pas un Nemo Kit
                 s.close()
-                self.salues.append((a[0], None, None))
+                self.salues.append((a[0], None, None, None))
             self._sonne()
         threading.Thread(target=salue, daemon=True).start()
 
@@ -300,8 +305,12 @@ class Fil:
                     q = self.salues.popleft()
                     self.attendus -= 1
                     self.visites[q[0]] -= 1
-                    if q[1]:
-                        self._entre(*q[1:])
+                    if q[1] is None:
+                        continue
+                    if q[3] != self.cles[q[2]] or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES:      # l'invitation a changé pendant qu'il se présentait, ou plus de place
+                        q[1].close()
+                        continue
+                    self._entre(q[1], q[2])
                 self._veille()
         finally:
             self._range()
@@ -320,6 +329,7 @@ class Fil:
                     try:
                         with self.verrou:
                             b = q.prochain()
+                        b = b() if callable(b) else b
                     except (ValueError, UnicodeError):
                         self._quitte(q, "coupe")
                         break
@@ -358,7 +368,8 @@ class Fil:
             self._quitte(q, "coupe")
 
     def _plein(self, q):
-        return self.poids > PLEIN or q.nombre > FILE
+        """Chacun a sa part : un bavard ne fait patienter que lui. Celui qui n'envoie pas de fichier en a une petite"""
+        return q.poids > (PLEIN if q.fichier else PLEIN // 16) or q.nombre > FILE
 
     def _decoupe(self, q):
         while len(q.entre) >= TETE.size:
@@ -397,6 +408,7 @@ class Fil:
             vieux = self.derniers.get(k) if k else None
             if vieux is not None:
                 self.poids += w - vieux[5]
+                q.poids += w - vieux[5]
                 vieux[2], vieux[5] = m, w
                 return
             r = ["message", q.n, m, f, q.role, w, k]
@@ -404,6 +416,7 @@ class Fil:
                 self.derniers[k] = r
             self.poids += w
             q.nombre += 1
+            q.poids += w
             self.recus.append(r)
 
     def _veille(self):

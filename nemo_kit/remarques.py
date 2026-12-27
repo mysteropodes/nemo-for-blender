@@ -127,16 +127,16 @@ def octets(r):
     return len(json.dumps(r, ensure_ascii=False).encode())
 
 
-def admet(ici, r, siennes, nom, place=PLACE, compo=""):
-    """Ce qu'une personne qui ne fait que commenter peut changer : ses propres remarques, la coche « fait », et répondre. ici : la version connue, ou None ;
+def admet(ici, r, siennes, nom, place=PLACE, compo="", fois=1):
+    """fois : ses retouches réunies en une. Ce qu'une personne qui ne fait que commenter peut changer : ses propres remarques, la coche « fait », et répondre. ici : la version connue, ou None ;
     siennes : {(compo, numéro): octets ajoutés}, ce qu'elle a déjà écrit pendant ce partage ; un numéro ne vaut que dans sa compo. Le compte ne redescend jamais : alléger une remarque n'efface pas les réponses déjà rangées → le commentaire à prendre (celui d'ici s'il n'y a rien de neuf), ou None"""
     a_elle = ici is None or (compo, r["id"]) in siennes
     if ici is None and len(siennes) >= NEUVES or ici is not None and ici["source"] != "equipe":
         return None
     if a_elle:
-        base = {**r, "auteur": nom, "source": "equipe", "tour": min(r["tour"], ici["tour"] + 1 if ici else 0)}
+        base = {**r, "auteur": nom, "source": "equipe", "tour": min(r["tour"], ici["tour"] + fois if ici else fois - 1)}
     else:
-        base = {**ici, "fait": r["fait"], "tour": ici["tour"] + (r["fait"] != ici["fait"])}
+        base = {**ici, "fait": r["fait"], "tour": max(ici["tour"] + (r["fait"] != ici["fait"]), min(r["tour"], ici["tour"] + fois))}
     dites = ici["reponses"] if ici else []
     la = {q["id"] for q in dites}
     libre = REPONSES - len(dites) - (0 if a_elle else RESTE)      # au-delà, elles pousseraient dehors celles des autres

@@ -133,6 +133,9 @@ f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut
 GROS = os.path.join(base, "film.mov"); open(GROS, "wb").write(b"a" * 40 * 2 ** 20); vu = M.Lecture(GROS); ok("un fichier se lit par morceaux", vu[0:5] == b"aaaaa" and len(vu[len(vu) - 3:len(vu) + 9]) == 3)
 n = max(ses.fil.tous()); ses.fil.envoie(n, {"t": "fichier", "id": "1", "nom": "film.mov"}, vu); attend(lambda: False, .1); open(GROS, "wb").write(b"b" * 99); ses.fil.envoie(n, {"t": "fichier", "id": "2", "nom": "petit.png"}, b"fin")
 q = []; attend(lambda: q.extend(e for e in f1.ramasse() if e[0] != "message" or e[2]["t"] == "fichier") or len(q) == 2, 20); ok("réécrit pendant l'envoi : l'autre sait qu'il ne l'a pas, la suite arrive", [(e[2]["id"], e[3]) for e in q if e[0] == "message"] == [("1", None), ("2", b"fin")], [(e[0], len(e[3] or b"")) for e in q])
+class Lent(M.Lecture):
+    def __getitem__(self, k): time.sleep(1); return super().__getitem__(k)
+ses.fil.envoie(n, {"t": "fichier", "id": "3", "nom": "x"}, Lent(GROS)); time.sleep(.3); t = time.time(); ses.fil.tous(); ses.fil.ramasse(); ok("un disque lent ne fige pas Blender", time.time() - t < .3, time.time() - t); attend(lambda: False, 1.5)
 # une avalanche de petits messages pendant que Blender est occupé
 f2, _q = invite("modifier", K.cle(fort, "modifier")); f2.envoie(1, {"t": "salut", "nom": "Ben", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 3); a, b = sorted(n for n in ses.gens if n)
 for i in range(4000): f1.envoie(1, {"t": "ici", "c": c, "f": i, "s": []})
@@ -141,8 +144,10 @@ vrai, F.FILE = F.FILE, 50
 for i in range(3000): f1.envoie(1, {"t": "redis", "c": c})
 time.sleep(1); f2.envoie(1, {"t": "redis", "c": c}); time.sleep(.5); k = collections.Counter(q[1] for q in ses.fil.recus); ok("le bavard patiente, personne n'est coupé", k[a] < 3000 and k[b] == 1 and set(ses.fil.tous()) == {a, b}, k); attend(lambda: not ses.fil.recus and not ses.fil.liens[a].nombre, 20); F.FILE = vrai; ok("tout finit par se lire", ses.fil.poids == 0 and set(ses.gens) == {0, a, b}, ses.fil.poids)
 f2.envoie(1, {"t": "ici", "c": c, "f": 1, "s": [[]] * 9000}); attend(lambda: b not in ses.gens); ok("une souris démesurée est refusée", set(ses.gens) == {0, a}, ses.gens); f2.arrete()
-ses.renvoie(a); attend(lambda: a not in ses.gens); f, q = invite("commenter", K.cle(sec, "commenter")); ok("sorti, son code ne marche plus", q and q[0][0] == "rate", q); f.arrete(); f1.arrete(); sec = K.lit(ses.codes["commenter"])[1]
+f3, _q = invite("commenter", K.cle(sec, "commenter")); attend(lambda: len(ses.fil.tous()) == 2); ses.renvoie(a); attend(lambda: a not in ses.gens); ok("ses autres liaisons sont coupées aussi", attend(lambda: not ses.fil.tous()), ses.fil.tous()); f3.arrete()
+f, q = invite("commenter", K.cle(sec, "commenter")); ok("sorti, son code ne marche plus", q and q[0][0] == "rate", q); f.arrete(); f1.arrete(); sec = K.lit(ses.codes["commenter"])[1]
 f1, _q = invite("commenter", K.cle(sec, "commenter")); f1.envoie(1, {"t": "salut", "nom": "Zoé", "blender": list(bpy.app.version[:2]), "protocole": P.PROTOCOLE}); attend(lambda: len(ses.gens) == 2); ok("le nouveau code marche", len(ses.gens) == 2, ses.gens)
+L = [invite("commenter", K.cle(sec, "commenter"))[0] for _ in range(F.INVITES - F.GARDEES + 3)]; attend(lambda: False, .5); n = len(ses.fil.tous("commenter")); f, q = invite("modifier", K.cle(fort, "modifier")); ok("ceux qui commentent ne prennent pas toutes les places", n == F.INVITES - F.GARDEES and q and q[0][0] == "entre", (n, q)); [x.arrete() for x in (*L, f)]; attend(lambda: len(ses.fil.tous()) == 1)
 tombes = 0
 for i in range(15):                                     # l'erreur d'une liaison coupée net restait dans OpenSSL, et la suivante la prenait pour elle
     f, q = invite("modifier", K.cle(fort, "modifier")); f.admet(1, 0); attend(lambda: False, .05); q += f.ramasse(); tombes += any(e[0] == "sort" for e in q); n = max(ses.fil.tous(), default=1)
