@@ -71,6 +71,13 @@ v = R.admet(r0, R.change(r0, texte="volé", efface=True), si, "Eve"); ok("il n'e
 v = R.admet(r0, R.change(r0, fait=True, tour=10 ** 8), si, "Eve"); ok("il peut cocher, sans gagner pour toujours", v["fait"] and v["tour"] == 1, v["tour"])
 v = R.admet(r0, R.repond(r0, "Ana", "menti"), si, "Eve"); ok("sa réponse porte son nom", v["reponses"][0]["auteur"] == "Eve", v)
 ok("il ne remplit pas la mémoire", sum(R.admet(None, R.neuf(str(i), 1, "x"), si, "Eve") is not None for i in range(900)) < 501)
+si, r = {}, R.neuf("à Eve", 1, "Eve"); r = R.admet(None, r, si, "Eve"); s0 = r
+for i in range(60):                                     # des réponses, puis la même remarque sans réponse : le compte ne redescend pas
+    q = {**s0, "tour": r["tour"], "reponses": [{"id": f"{i}-{j}", "auteur": "Eve", "texte": "x" * 4000, "date": "2020"} for j in range(20)]}; r = R.admet(r, q, si, "Eve") or r; r = R.admet(r, {**s0, "tour": r["tour"]}, si, "Eve") or r
+ok("alléger une remarque ne vide pas son compte", R.octets(r) <= R.UN and sum(si.values()) >= R.octets(r) - 200, (R.octets(r), sum(si.values()))); ok("ni ne pousse dehors les réponses des autres", len(r["reponses"]) <= R.REPONSES)
+si = {}; n = sum((q := R.admet(None, R.neuf("y" * 4000, 1, "x"), si, "Eve")) is not None for _ in range(400)); r = R.neuf("z", 1, "Ana")
+for i in range(300): r = R.admet(r, {**r, "reponses": [*r["reponses"], {"id": str(i), "auteur": "", "texte": "x" * 4000, "date": "1"}]}, si, "Eve") or r
+ok("ni en répondant aux autres", sum(si.values()) <= R.PLACE and R.octets(r) <= R.UN and len(r["reponses"]) <= R.REPONSES, (n, sum(si.values())))
 # noms de fichiers
 for nom, veut in (("../../x.png", "x.png"), ("C:\\Windows\\x.png", "x.png"), ("a/../b.mp4", "b.mp4"), ("CON.png", "_CON.png"), ("x.png:y.png", "x.png_y.png")): ok("nom rangé : " + repr(nom), S.nom_sur(nom) == veut, S.nom_sur(nom))
 for nom in ("x.py", "x.blend", "..", ".bashrc", "x.png.exe", ""): ok("sorte refusée : " + repr(nom), refuse(S.nom_sur, nom) is True)

@@ -1,7 +1,9 @@
 """Travailler à plusieurs : un fichier absent, un départ au mauvais moment, un envoi trop gros ou une avalanche de commentaires ne bloquent personne et ne perdent rien"""
-import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+import contextlib, io, json, sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 from bl_ext.user_default.nemo_kit import partage_colis as C, partage_empreinte as E, partage_messages as P, partage_session as PS, partage_sur as S, remarques as R, remarques_compo as RC
+def casse(*_a): raise OSError("disque plein")
+def journal(): return contextlib.redirect_stderr(io.StringIO())       # l'erreur est voulue : on la lit au lieu de la laisser dans le journal
 def leve(f, *a):
     try: f(*a)
     except Exception as e: return type(e).__name__
@@ -28,16 +30,39 @@ gros = {"t": "rem", "c": c, "L": [R.neuf("x" * 2000, 1, "x") for _ in range(200)
 ok("ni en octets", sum(q[1]["poids"] for q in ses.attente) <= P.AVIS[1] and L[-1] == "ValueError", sum(q[1]["poids"] for q in ses.attente)); ok("une liste qui n'en est pas une", leve(P.recoit, ses, 1, {**gros, "L": 5}, None, "commenter") == "ValueError"); ses.attente.clear()
 # plus personne à qui demander un fichier
 i, F = "a" * 16, ["un.png", "deux.png", "trois.png"]; gens(_2=("Ben", "modifier")); partis.clear(); P.demande(ses, [{"id": i, "noms": F, "poids": 3}]); ok("il en demande un", [m["nom"] for _n, m in partis] == F[:1], partis)
-gens(); P.parti(ses, 2); ok("celui qui avait les fichiers est parti : rien ne reste pris", ses.cours is None and len(ses.manque) == 2, (ses.cours, ses.manque))
-gens(_3=("Léa", "commenter")); partis.clear(); P._media(ses, 3, {"id": i, "nom": F[1]}, None); ok("qui le demande a sa réponse", partis == [(3, {"t": "fichier", "id": i, "nom": F[1]})], partis)
-gens(_4=("Ben", "modifier")); partis.clear(); P._suivant(ses); ok("on le redemande au suivant", ses.cours == (i, F[1]) and partis[0][0] == 4, partis); ses.cours = None; ses.manque.clear()
+gens(_2=("Ben", "modifier"), _3=("Léa", "commenter"))
+P._media(ses, 3, {"id": i, "nom": F[1]}, None); P._media(ses, 3, {"id": i, "nom": F[1]}, None); ok("une demande ne s'attend qu'une fois", ses.demandes == [(3, (i, F[1]))], ses.demandes); partis.clear()
+P._fichier(ses, 2, {"id": i, "nom": F[0]}, b"1"); ok("un fichier arrivé ne fait pas renoncer au suivant", ses.cours == (i, F[1]) and ses.demandes == [(3, (i, F[1]))] and not any(n == 3 for n, _m in partis), (ses.cours, partis))
+garde, ses.medias.garde = ses.medias.garde, casse
+with journal() as j: P._fichier(ses, 2, {"id": i, "nom": F[1]}, b"1")
+ses.medias.garde = garde; ok("disque plein : on passe au suivant, et qui attendait le sait", "disque plein" in j.getvalue() and ses.cours == (i, F[2]) and (3, {"t": "fichier", "id": i, "nom": F[1]}) in partis, (ses.cours, partis))
+ses.manque.append((i, F[1])); ses.demandes.append((3, (i, F[1]))); gens(_3=("Léa", "commenter")); partis.clear(); P.parti(ses, 2)
+ok("celui qui avait les fichiers est parti : rien ne reste pris", ses.cours is None and not ses.manque and not ses.demandes and F[1] in ses.medias.trop, (ses.cours, ses.manque)); ok("qui le demandait a sa réponse", partis == [(3, {"t": "fichier", "id": i, "nom": F[1]})], partis)
 # un envoi qui ne part pas
-vrai, partis[:] = C.emballe, []; o.name = "Lourd"; o.data.extrude += .1; o.data.update_tag(); ses.etat.tout_sale = True
-def casse(*_a): raise OSError("disque plein")
-C.emballe = casse; ok("l'erreur se voit", leve(ses.flotte) == "OSError"); C.emballe = vrai; ses.flotte(); L = [m for _n, m in partis if m["t"] == "lot" and "Lourd" in m["noms"].values()]
-ok("un envoi raté repart au passage suivant", len(L) == 1, partis); ses.flotte(); ok("une seule fois", len([1 for _n, m in partis if m["t"] == "lot"]) == 1, partis)
-taille, P.LOT = P.LOT, 1000; partis.clear(); o.data.extrude += .1; o.data.update_tag(); ses.etat.tout_sale = True; ses.flotte(); ok("un calque trop gros se dit, et les autres ne reçoivent rien", "Lourd" in ses.dit and not partis, (ses.dit, partis)); P.LOT = taille
-gens(_2=("Ben", "modifier")); ses.deballe = casse; P.projet(ses, 2, {"t": "lot", "c": c, "noms": {}, "v": {}}, b"x", "modifier"); ok("disque plein : celui qui a envoyé le sait", any(m["t"] == "ok" and m.get("plein") for _n, m in partis), partis)
+def change(x): x.data.extrude += .1; x.data.update_tag(); ses.etat.tout_sale = True
+def lots(): return [m for _n, m in partis if m["t"] == "lot"]
+gens(_2=("Ben", "modifier")); ses.flotte(); vrai, partis[:] = C.emballe, []; o.name = "Lourd"; change(o); C.emballe = casse
+with journal() as j: vus = [ses.flotte() for _ in range(30)]
+C.emballe = vrai; ok("l'erreur se voit, et n'arrête pas le partage", not any(vus) and "disque plein" in ses.dit and PS.ouverte() is ses and ses.pannes == 0, ses.dit); ok("on attend de plus en plus longtemps", 0 < ses.reprise - time.monotonic() <= 10.1)
+ok("un envoi raté repart ensuite, une seule fois", ses.flotte() and len(lots()) == 1 and "Lourd" in lots()[0]["noms"].values() and ses.flotte() and len(lots()) == 1, partis)
+bpy.context.window.scene = s; bpy.ops.nemo_kit.add_layer(kind="ELLIPSE"); e = bpy.context.object; ses.flotte(); partis.clear(); change(o); change(e); u, w = o[E.PART], e[E.PART]
+def pese(blocs, chemin, gros):
+    if o in blocs or s in blocs: raise S.TropGros("calques trop gros")
+    return vrai(blocs, chemin, gros)
+C.emballe = pese; ses.flotte(); ok("un calque trop gros se dit, le reste part", "Lourd" in ses.dit and any(w in m["noms"] for m in lots()) and not any(u in m["noms"] for m in lots()), (ses.dit, partis))
+partis.clear(); P._rend(ses, 2, c, [u]); ok("le rendre à un invité ne renvoie personne", not partis, partis); ses.redites.clear(); P._redis(ses, 2, {"c": c, "neuve": True}, None); ok("ni redire une compo trop grosse", not partis, partis)
+del ses.etat.compos[c]; ses.flotte(); ok("une compo trop grosse n'est pas tenue pour envoyée", c not in ses.etat.compos and not partis); ses.flotte(); ok("et ne se réessaie pas tout de suite", not partis and c not in ses.etat.compos)
+C.emballe = vrai; ses.etat.remises.clear(); ses.flotte(); ok("elle part quand elle le peut", any(m["t"] == "neuve" for _n, m in partis), partis)
+ses.deballe = casse; partis.clear()
+with journal() as j: P.projet(ses, 2, {"t": "lot", "c": c, "noms": {}, "v": {}}, b"x", "modifier")
+ok("disque plein : celui qui a envoyé le sait", any(m["t"] == "ok" and m.get("plein") for _n, m in partis), partis)
+vieux, P._accueil = P._accueil, casse; partis.clear()
+with journal() as j: P.projet(ses, 5, {"t": "accueil", "nom": "Zoé"}, None, "modifier")
+P._accueil = vieux; ok("un accueil raté ne fait pas attendre pour rien", partis == [(5, "dehors")], partis)
+# les commentaires voyagent en paquets
+partis.clear(); P.dit_remarques(ses, c, [R.neuf("x" * 4000, 1, "x") for _ in range(1500)]); L = [len(json.dumps(m)) for _n, m in partis]; ok("en paquets que l'autre accepte", len(L) > 1 and max(L) < P.PAQUET + 200 and sum(len(m["L"]) for _n, m in partis) == 1500, L)
+# une scène 3D garde son numéro après une annulation
+p = bpy.data.scenes.new("Plateau"); ses.etat.numerote(); n = p[E.PART_3D]; del p[E.PART_3D]; ses.etat.numerote(); ok("une scène 3D retrouve son numéro", p[E.PART_3D] == n); q = p.copy(); ses.etat.numerote(); ok("sa copie en a un autre", p[E.PART_3D] == n != q[E.PART_3D])
 # les écouteurs des autres
 def autre(*_a): pass
 bpy.app.handlers.save_post.append(autre)

@@ -134,13 +134,17 @@ def reflet(o):
     return OF in o
 
 
-def numerote_3d():
-    """Une scène 3D porte aussi un numéro, à part : elle ne se suit pas, mais une compo qui arrive retrouve la sienne. Une copie en reçoit un neuf"""
+def numerote_3d(tenus):
+    """Une scène 3D porte aussi un numéro, à part : elle ne se suit pas, mais une compo qui arrive retrouve la sienne. Une copie en reçoit un neuf ; après une annulation, une scène retrouve le sien. tenus : {scène: numéro}"""
     vus = set()
     for s in sorted((s for s in bpy.data.scenes if not in_comp(s) and not backstage(s) and s.library is None), key=lambda s: s.session_uid):
-        if s.get(PART_3D) in vus or PART_3D not in s:
-            s[PART_3D] = uuid.uuid4().hex[:12]
-        vus.add(s[PART_3D])
+        u = tenus.get(s.session_uid) or s.get(PART_3D)
+        if not u or u in vus:
+            u = uuid.uuid4().hex[:12]
+        if s.get(PART_3D) != u:
+            s[PART_3D] = u
+        tenus[s.session_uid] = u
+        vus.add(u)
 
 
 def interne(o):

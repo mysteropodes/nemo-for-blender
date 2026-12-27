@@ -1,5 +1,5 @@
 """Travailler à plusieurs : images, dessins, une panne réparée, et un invité qui ne peut que commenter. Deux Blender"""
-import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+import contextlib, io, sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from a_deux import *
 from bl_ext.user_default.nemo_kit import footage, remarques as R, remarques_compo as RC
 texte = lambda: next(o for o in bpy.context.scene.objects if o.type == "FONT")              # il porte le nom de ce qu'il dit
@@ -34,8 +34,9 @@ else:
         n.append(1)
         if len(n) == 1: raise RuntimeError("panne voulue par l'essai")
         return vrai(*a)
-    partage_colis.apres = casse; dit("b2"); a = lu("a3"); tourne(2); partage_colis.apres = vrai
-    ok("après une panne, tout se remet d'accord", len(n) > 1 and a == repr(etat()) and PS.ouverte() is ses, (len(n), a, etat())); dit("b3")
+    partage_colis.apres = casse; j = io.StringIO()
+    with contextlib.redirect_stderr(j): dit("b2"); a = lu("a3"); tourne(2)
+    partage_colis.apres = vrai; ok("la panne se dit dans le journal, et elle seule", j.getvalue().count("Traceback") == 1 and "panne voulue" in j.getvalue(), j.getvalue()); ok("après une panne, tout se remet d'accord", len(n) > 1 and a == repr(etat()) and PS.ouverte() is ses, (len(n), a, etat())); dit("b3")
     PS.arrete(); ok("le projet reste ouvert après le départ", ob("Fond bleu") is not None)
     ses = entre("Léa", lu("code2")); ok("rôle", ses.role == "commenter"); ob("Fond bleu").location.x = 5; bpy.context.view_layer.update(); tourne(1.5); RC.pose(bpy.context.scene, R.neuf("vu", 3, "Léa")); tourne(.7)
     ses.role = "modifier"; ob("Fond bleu").location.x = 7; bpy.context.view_layer.update(); tourne(1.5)       # un kit trafiqué qui enverrait quand même

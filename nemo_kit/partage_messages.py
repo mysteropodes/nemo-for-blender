@@ -18,6 +18,7 @@ RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le r�
 LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
 IMAGE = 1048574
 AVIS, AVIS_TOUS = (200, 2 ** 23), (2000, 2 ** 26)       # commentaires en attente, en nombre et en octets : ceux d'une personne qui ne fait que commenter, et de toutes ensemble
+ECRITS, PAQUET = 8 * 2 ** 20, 4 * 2 ** 20                 # octets : tout ce qu'ajoutent pendant un partage ceux qui ne font que commenter ; des commentaires, dans un seul message
 NUMERO = re.compile(r"[0-9a-f]{12}")
 
 
@@ -111,7 +112,6 @@ def _accueil(s, n, m, droit):
     s.dit = f"{s.gens[n]['nom']} est arrivé"
     s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, partage_fil.Attente(serre))
     dit_gens(s)
-    _suivant(s)                                         # il a peut-être un fichier que personne n'avait plus
 
 
 def _bienvenue(s, _n, m, b):
@@ -178,9 +178,13 @@ def projet(s, n, m, b, droit):
     """Un message qui touche au projet, quand le moment est bon"""
     if s.hote and n not in s.gens and m["t"] not in {"accueil", "rem"} and droit != "modifier":
         return None
-    try:
-        if m["t"] == "accueil":
+    if m["t"] == "accueil":
+        try:
             return _accueil(s, n, m, droit)
+        except Exception as e:                          # disque plein, projet qui ne s'enregistre pas : il n'attend pas pour rien
+            s.panne(e)
+            return s.fil.renvoie(n)
+    try:
         if m["t"] == "bienvenue":
             return _bienvenue(s, n, m, b)
         if m["t"] == "ok":
@@ -236,7 +240,7 @@ def _redis(s, n, m, _b):
     s.flotte()
     if m.get("neuve"):
         r = {"t": "neuve", "c": m["c"], "noms": {u: o.name for u, o in E.suivis(q).items()}}
-        s.envoie(r, s.emballe(r, (q,)), a=n)
+        _repond(s, n, r, (q,))
     else:
         _rend(s, n, m["c"], list(E.suivis(q)))
 
@@ -250,13 +254,13 @@ def _pose(s, n, m, b, chemin):
     if not s.hote:
         return
     s.envoie({"t": "ok", "c": m["c"], "v": v}, a=n)
-    if rendre:                                          # il avait travaillé sur une version dépassée : on lui rend celle de tous
-        _rend(s, n, m["c"], rendre)
     q = {**m, "de": n, "v": v}
     if m["t"] == "lot":
         q["noms"], q["val"] = ({u: x for u, x in m[k].items() if u in v} for k in ("noms", "val"))
         q["retire"] = [u for u in m["retire"] if u not in rendre]
     s.envoie(q, b if m["t"] == "neuve" or q.get("noms") else b"", sauf=n)
+    if rendre:                                          # il avait travaillé sur une version dépassée : on lui rend celle de tous
+        _rend(s, n, m["c"], rendre)
 
 
 def _rend(s, n, c, U):
@@ -265,7 +269,17 @@ def _rend(s, n, c, U):
     L = [S[u] for u in U if u in S]
     if L:
         r = {"t": "lot", "c": c, "v": {u: F[u].version for u in U if u in S}, "noms": {o[E.PART]: o.name for o in L}, "val": {}, "retire": [], "arbre": colis.feuille(q)}
-        s.envoie(r, s.emballe(r, L), a=n)
+        _repond(s, n, r, L)
+
+
+def _repond(s, n, r, blocs):
+    """Si ça ne peut pas partir, la faute est d'ici : personne n'est renvoyé"""
+    try:
+        s.envoie(r, s.emballe(r, blocs), a=n)
+    except partage_sur.TropGros:
+        s.trop_gros(blocs)
+    except Exception as e:
+        s.panne(e)
 
 
 def _nombre(v):
@@ -318,7 +332,9 @@ def _suivant(s):
     """Un fichier à la fois : les calques et les souris passent entre deux"""
     if s.cours is None and s.manque:
         qui = {n for n in s.fil.tous() if not s.hote or n in s.gens and s.gens[n]["role"] == "modifier"}
-        if not qui:                                     # personne à qui le demander : le prochain qui arrive, peut-être
+        if not qui:                                     # celui qui les avait est parti : s'il revient, il les annoncera sous d'autres numéros
+            s.medias.trop += [nom for _i, nom in s.manque]
+            s.manque = []
             return _servis(s)
         s.cours, s.demande_a = s.manque.pop(0), qui
         for n in qui:
@@ -331,12 +347,17 @@ def _media(s, n, m, _b):
     i, nom = str(m["id"]), str(m["nom"])
     if s.hote and s.fil.retard(n) + sum(k == n for k, _q in s.demandes) > 200:
         raise ValueError("trop de demandes")
+    _donne(s, n, i, nom)
+
+
+def _donne(s, n, i, nom):
     b = s.medias.ouvre(i, nom)
     if b is not None:
         s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom}, b)
     elif s.hote and nom in s.medias.fichiers.get(i, {}):
-        if s.cours is not None and (s.cours == (i, nom) or (i, nom) in s.manque):
-            s.demandes.append((n, m))                   # l'hôte l'attend lui-même d'un autre
+        if s.cours == (i, nom) or (i, nom) in s.manque:
+            if (n, (i, nom)) not in s.demandes:
+                s.demandes.append((n, (i, nom)))        # l'hôte l'attend lui-même d'un autre
         else:
             s.fil.envoie(n, {"t": "fichier", "id": i, "nom": nom})
     else:
@@ -349,14 +370,14 @@ def parti(s, n):
     if s.cours is not None and not s.demande_a:
         s.medias.trop.append(s.cours[1])
         s.cours = None
+        _suivant(s)                                     # d'abord : ce qui vient ensuite est encore attendu
         _servis(s)
-        _suivant(s)
 
 
 def _servis(s):
     attendus, s.demandes = s.demandes, []
     for k, q in attendus:
-        _media(s, k, q, None)
+        _donne(s, k, *q)
 
 
 def _fichier(s, n, m, b):
@@ -365,10 +386,15 @@ def _fichier(s, n, m, b):
     if b is None:
         return parti(s, n)
     s.cours = None
-    if s.medias.garde(m["id"], m["nom"], b):
-        s.fait(s.medias.arrive, m["id"])
-    _servis(s)
-    _suivant(s)
+    try:
+        if s.medias.garde(m["id"], m["nom"], b):
+            s.fait(s.medias.arrive, m["id"])
+    except OSError as e:                                # disque plein : les suivants sont peut-être plus petits
+        s.medias.trop.append(m["nom"])
+        s.panne(e)
+    finally:
+        _suivant(s)
+        _servis(s)
     return None
 
 
@@ -380,12 +406,39 @@ def _rem(s, n, m, droit):
     if s.hote and droit != "modifier":
         ici = {r["id"]: r for r in remarques_compo.de(q)}
         plein = len(ici) > 4000                         # il en reste pour les autres
-        recus, L = L, [r for x in L if not (plein and x["id"] not in ici) and (r := remarques.admet(ici.get(x["id"]), x, s.siennes.setdefault(n, {}), m["nom"])) is not None]
+        siennes, recus, L = s.siennes.setdefault(n, {}), L, []
+        for x in recus:
+            avant = sum(siennes.values())
+            r = None if plein and x["id"] not in ici else remarques.admet(ici.get(x["id"]), x, siennes, m["nom"], min(remarques.PLACE, avant + ECRITS - s.ecrits))
+            s.ecrits += sum(siennes.values()) - avant
+            if r is not None:
+                ici[r["id"]] = r                        # le même deux fois dans un message ne compte pas pour un seul
+                L.append(r)
         if [r["id"] for r in recus] != [r["id"] for r in L]:
             s.dit = f"{m['nom']} : un commentaire a été refusé"
     remarques_compo.ecrit(q, remarques.reunis(remarques_compo.de(q), L), False)
     if s.hote:
-        s.envoie({"t": "rem", "c": m["c"], "L": L}, sauf=n)
+        dit_remarques(s, m["c"], L, n)
+
+
+def dit_remarques(s, c, L, sauf=None):
+    """Des commentaires partent, en paquets que l'autre accepte"""
+    commente = not s.hote and s.role != "modifier"
+    gros, lot, poids = partage_fil.PETIT - 2000 if commente else PAQUET, [], 0
+    for r in L:
+        if commente and remarques.octets(r) > gros and r["auteur"] != s.nom:
+            r = {**r, "traits": []}                     # d'une remarque d'un autre, l'hôte ne prend que la coche et les réponses
+        t = len(json.dumps(r)) + 2
+        if t > gros:
+            s.dit = f"Trop gros pour être partagé : {r['texte'][:40] or 'Commentaire'}"
+            continue
+        if lot and poids + t > gros:
+            s.envoie({"t": "rem", "c": c, "L": lot}, sauf=sauf)
+            lot, poids = [], 0
+        lot.append(r)
+        poids += t
+    if lot:
+        s.envoie({"t": "rem", "c": c, "L": lot}, sauf=sauf)
 
 
 def _ici(s, n, m, _b):

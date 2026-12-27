@@ -34,6 +34,7 @@ class Compo:
 class Etat:
     def __init__(self, moi, medias):
         self.moi, self.medias, self.compos, self.partis, self.sales, self.tout_sale, self.numeros, self.tour, self.voulus = moi, medias, {}, {}, set(), True, {}, 0, {}
+        self.scenes_3d, self.remises = {}, {}           # {scène: son numéro}, {compo trop grosse pour partir: (pas avant, attente)}
 
     # ------------------------------------------------------------ les numéros
     def numerote(self):
@@ -53,7 +54,7 @@ class Etat:
             if x.get(E.PART) != u:
                 x[E.PART] = u
             self.numeros[moi], vus[u] = u, moi
-        E.numerote_3d()
+        E.numerote_3d(self.scenes_3d)
 
     def renumerote(self, objs):
         """Ces calques viennent d'arriver avec leur numéro"""
@@ -114,6 +115,8 @@ class Etat:
             u = s[E.PART]
             ici.add(u)
             if u not in self.compos:
+                if time.monotonic() < self.remises.get(u, (0, 0))[0]:
+                    continue
                 out.append(self._neuve(s))
                 continue
             m = self._compo(s, self.compos[u], sales, partout)
@@ -125,6 +128,12 @@ class Etat:
             out.append(({"t": "sans", "c": u}, ()))
         out.sort(key=lambda m: ("neuve", "lot", "sans").index(m[0]["t"]))
         return out
+
+    def remet(self, u):
+        """Cette compo neuve est trop grosse : on réessaiera, de moins en moins souvent"""
+        self.compos.pop(u, None)
+        d = min(960, self.remises.get(u, (0, 15))[1] * 2)
+        self.remises[u] = time.monotonic() + d, d
 
     def repare(self, L):
         """Ces messages ne sont pas partis : ce qu'ils disaient est encore à dire"""

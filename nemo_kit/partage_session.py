@@ -29,6 +29,7 @@ class Session:
         self.etat, self.dit, self.attente, self.gardes, self.manque, self.demandes, self.demande_a = None, "", [], {}, [], [], set()
         self.saluent, self.siennes, self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = set(), {}, {}, {}, None, set(), {}, None
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
+        self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
 
     # ------------------------------------------------------------ ouvrir, rejoindre, finir
     def ouvre(self, port=0, box=True):
@@ -101,13 +102,14 @@ class Session:
         if self.etat is not None and t - self.vif > VIF:
             self.vif = t
             partage_messages.dit_ici(self)
-        if occupe():
+        if occupe() or t < self.reprise:                # un envoi vient de rater : rien n'arrive par-dessus ce qui n'est pas parti
             return
         if self.annulee and self.etat is not None:
             self.annulee = False
             self.fait(self.etat.annule, self.rejoue)
         if self.attente:
-            self.flotte()
+            if not self.flotte():
+                return
             fin = t + .25                               # l'écran garde la main entre deux arrivées
             while self.attente and time.monotonic() < fin and _session[0] is self and self._peut(self.attente[0]):
                 partage_messages.projet(self, *self.attente.pop(0))
@@ -131,22 +133,46 @@ class Session:
             self.pose = False
 
     def flotte(self):
-        """Envoie ce qui a changé ici"""
+        """Envoie ce qui a changé ici → vrai si rien ne reste à envoyer"""
         if self.etat is None or self.role != "modifier":
-            return
+            return True
         L = self.fait(self.etat.cherche)
         while L:
-            m, blocs = L[0]
             try:
-                b = self.emballe(m, blocs)
-            except partage_sur.TropGros:                # les autres gardent leur version : le dire, ne pas réessayer sans fin
-                self.dit = f"Trop gros pour être partagé : {', '.join(m['noms'].values())[:80]}"
-            except Exception:                           # rien n'est parti : tout est à redire au prochain passage
+                self._part(*L[0])
+            except Exception as e:                      # rien n'est parti : tout est à redire, un peu plus tard
                 self.etat.repare([q for q, _b in L])
-                raise
-            else:
-                self.envoie(m, b)
+                self.panne(e)
+                self.recul = min(10.0, self.recul * 2 or .5)
+                self.reprise = time.monotonic() + self.recul
+                return False
             L.pop(0)
+        self.recul = 0.0
+        return True
+
+    def _part(self, m, blocs):
+        try:
+            b = self.emballe(m, blocs)
+        except partage_sur.TropGros:
+            if m["t"] == "neuve":
+                self.trop_gros(blocs)
+                return self.etat.remet(m["c"])
+            tout = {k: dict(m[k]) for k in ("v", "noms")}
+            for o in blocs:                             # un par un ; ce qui ne pèse rien part à la fin, avec le rangement
+                u = o[E.PART]
+                q = {"t": "lot", "c": m["c"], "v": {u: m["v"].pop(u)}, "noms": {u: m["noms"].pop(u)}}
+                try:
+                    self.envoie(q, self.emballe(q, [o]))
+                except partage_sur.TropGros:            # les autres gardent la version d'avant
+                    self.trop_gros([o])
+                except Exception:
+                    m.update(tout)                      # rien n'est tenu pour dit
+                    raise
+            b = b""
+        return self.envoie(m, b)
+
+    def trop_gros(self, L):
+        self.dit = f"Trop gros pour être partagé : {', '.join(x.name for x in L)[:80]}"
 
     def emballe(self, m, blocs):
         if not blocs:
@@ -266,11 +292,12 @@ def _horloge():
                 s.passe()
         else:
             s.passe()
+        s.pannes = 0
     except Exception as e:                              # une erreur ne doit pas couper les autres : on la dit, et l'horloge continue
         import traceback
         traceback.print_exc()
         s.dit = f"Erreur : {e}"
-        s.pannes = getattr(s, "pannes", 0) + 1
+        s.pannes += 1
         if s.pannes > 20:
             s.finit("Le partage s'est arrêté après trop d'erreurs. Votre projet est resté ouvert.")
     return PAS if _session[0] is not None else None
@@ -303,7 +330,7 @@ HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post
 def _remarques(s, L):
     q = _session[0]
     if q is not None and q.etat is not None and E.PART in s:
-        q.envoie({"t": "rem", "c": s[E.PART], "L": L})
+        partage_messages.dit_remarques(q, s[E.PART], L)
 
 
 def _allume():
