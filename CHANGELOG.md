@@ -43,8 +43,8 @@
 - **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
-- **Several viewers**: the button at the top right of the comp opens another viewer, up to six. Close its padlock and it stays on its comp while you work in another one: change the logo on one side, see it in the film on the other. Viewers move, detach and close like any panel, and are saved with the project.
-- **An options bar under each viewer**: zoom, resolution, 3D view, transparency, grids and guides, channels, exposure and time. Each viewer has its own settings, and none of them changes the comp or the render.
+- **Several viewers**: the button at the top right of the comp opens another viewer, up to six. Close its padlock and it stays on its comp while you work in another one: change the logo on one side, see it in the film on the other. The layer you drag moves in every viewer at once, with or without keys, and each comp keeps its own current frame. Viewers move, detach and close like any panel, share the space evenly as you open more, and are saved with the project, zoom included.
+- **An options bar under each viewer**: zoom, resolution, 3D view, transparency, grids and guides, channels, exposure and time. Each viewer has its own settings, and none of them changes the comp or the render. When a viewer gets narrow, the options move into a menu, so that nothing is cut.
 - **3D views**: active camera, front, left, top, back, right, bottom and three custom views, from a menu under the comp and under each viewer. `Alt`+drag turns around the comp. Every layer shows its outline there, so a flat layer can be seen from the side, and so does what the camera sees.
 
 **Changed**
@@ -76,7 +76,7 @@
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
-- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline.
+- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline. Blend modes take a lot of memory in each extra viewer that shows another comp (several GB with three of them): close the ones you do not need. While you drag a layer, what follows it through an expression or an exposed control may only catch up in the other viewers when you let go.
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.

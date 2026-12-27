@@ -496,6 +496,8 @@ f voir projet
 f voir vues
 f voir barre
 f voir scene
+f voir geste
+f voir place
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8

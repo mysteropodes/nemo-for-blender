@@ -1,4 +1,4 @@
-"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre|scene"""
+"""Plusieurs viewers : l'un tenu par son cadenas montre sa compo pendant qu'on travaille dans une autre, à jour, au même endroit que la vue. PARTIE=simple|fusion|deux|projet|vues|barre|scene|geste|place"""
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
@@ -19,6 +19,7 @@ def neuve(s, n=16):
     with AI.ailleurs(s, at): return pixels(AI.prend(s, at, f, ech(4))[0])
 def monte():
     AG.reglages().apercu = True; AG.REPOS = 1e9; simple(60); D["A"] = S(); D["A"].name = "Logo"
+    if P == "geste": ajoute("RECT", "Libre", color=(.9, .05, .9), s=.3, x=-3, y=-2)
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT")
 def film():
     D["B"] = S(); S().name = "Film"; compo(1280, 720, n=60, color=(.3, .05, .05)); ajoute("ELLIPSE", "Gros", color=(.2, .8, .9), s=.8, x=-4)
@@ -45,7 +46,7 @@ def reserve():
     s = S(); s.use_preview_range, s.frame_preview_start, s.frame_preview_end = True, 0, 3; calme(); remplis(4); D["pretes"] = len(AG.pretes(s)); voir.etat["V1"].vieux = True
 def gardees(): n = len(AG.pretes(S())); ok("un viewer qui se met à jour ne jette pas l'aperçu gardé", n == D["pretes"] == 4, (n, D["pretes"]))
 def avance(): S().frame_set(10)
-def suit(): ok("la tête de lecture entraîne le viewer", D["B"].frame_current == VI.image_de(D["B"], S()) == 10, D["B"].frame_current); D["f10"] = image()
+def suit(): ok("la tête de lecture entraîne le viewer", voir.etat["V1"].fait[1] == VI.image_de(D["B"], S()) == 10, voir.etat["V1"].fait); ok("sans déplacer celle de sa compo", D["B"].frame_current == 30, D["B"].frame_current); D["f10"] = image()
 def joue(): D["n"] = VV._vie["compte"]; AL.joue(bpy.context)
 def lit():
     ok("la compo se lit", W().screen.is_animation_playing or AG._vie["lit"]); ok("pendant la lecture, les viewers attendent", VV._vie["compte"] - D["n"] <= 1, VV._vie["compte"] - D["n"])
@@ -94,9 +95,62 @@ def plateau():
 def rouges(i): q = i[:, :, :3].astype(int); return round(float(((q[:, :, 0] > 90) & (q[:, :, 1] < 70) & (q[:, :, 2] < 70)).mean() * 100), 2)
 def scene_vue(): D["sc"] = image(); ok("le viewer montre la scène 3D", rouges(D["sc"]) > .5, rouges(D["sc"])); photo("scene"); logo()
 def scene_reste(): ok("on travaille ailleurs", S() == D["A"]); S().frame_set(30); voir.etat["V1"].vieux = True
-def scene_tenue(): ok("à la même image", D["B"].frame_current == 30, D["B"].frame_current); print("COULEURS avant, après :", *[[tuple(int(v) for v in q[y, x, :3]) for y in (4, 22, 40) for x in (4, 40, 75)] for q in (reduite(D["sc"], 80, 45), reduite(image(), 80, 45))]); pareil("verrouillé, il la montre toujours", image(), D["sc"]); photo("scene_tenue"); D["P"].objects["Poteau"].location.x = 1.5; voir.etat["V1"].vieux = True
+def scene_tenue(): ok("à la même image", voir.etat["V1"].fait[1] == 30, voir.etat["V1"].fait); print("COULEURS avant, après :", *[[tuple(int(v) for v in q[y, x, :3]) for y in (4, 22, 40) for x in (4, 40, 75)] for q in (reduite(D["sc"], 80, 45), reduite(image(), 80, 45))]); pareil("verrouillé, il la montre toujours", image(), D["sc"]); photo("scene_tenue"); D["P"].objects["Poteau"].location.x = 1.5; voir.etat["V1"].vieux = True
 def scene_suit(): d = abs(image()[:, :, :3].astype(int) - D["sc"][:, :, :3].astype(int)).max(2); ok("le poteau déplacé dans la scène se déplace dans le viewer", (d > 24).mean() * 100 > .5, round(float((d > 24).mean() * 100), 2)); photo("scene_suit"); d3("V1", "LIBRE1")
 def scene_libre(): ok("une vue libre ne casse rien", voir.etat["V1"].fait[3][0] == "LIBRE1" and voir.etat["V1"].tex is not None); photo("scene_libre")
+# ---------- modes de fusion : la grande vue et un viewer de la même compo se partagent un écran, à la taille de la grande vue
+def espionne():
+    from bl_ext.user_default.nemo_kit import fusion_vue as FV
+    D["ecran"], vrai = [], FV._screen
+    def note(s, taille, *a):
+        at = FV.place(s)
+        if s == D["B"] == S() and at: D["ecran"].append((tuple(taille), tuple(FV._size(s, at))))
+        return vrai(s, taille, *a)
+    FV._screen = note
+def nettete(): voir.etat["V1"].vieux = True; D["B"].objects["Voile"].location.x += .5
+def nette(): E = D["ecran"]; ok("la grande vue garde sa netteté", E and all(a == b for a, b in E), sorted(set(E))); photo("nette"); D["B"].objects["Voile"].location.x -= .5; D["film"] = neuve(D["B"])
+# ---------- déplacer un calque pendant qu'un viewer montre la compo où il est posé
+COULEURS = {"Carré": lambda q: (q[:, :, 0] > 170) & (q[:, :, 1] < 150) & (q[:, :, 2] < 90), "Libre": lambda q: (q[:, :, 0] > 150) & (q[:, :, 1] < 90) & (q[:, :, 2] > 150)}
+def centre(n): y, x = np.nonzero(COULEURS[n](image()[:, :, :3].astype(int))); return (round(float(x.mean()), 1), round(float(y.mean()), 1), len(x)) if len(x) > 20 else None
+def decale(): return {q.name: (*q.delta_location, *q.delta_scale, *q.delta_rotation_euler) for q in bpy.data.objects}
+def dans_logo(): logo(); S().frame_set(12)
+def dit_film(): ok("la compo du viewer garde son image", D["B"].frame_current == 30 and voir.etat["V1"].fait[1] == 12, (D["B"].frame_current, voir.etat["V1"].fait[1]))
+def saisit(n):
+    def f():
+        o = S().objects[n]; D["avant"] = centre(n), tuple(o.location); D["decale"] = decale()
+        for q in S().objects: q.select_set(q == o)
+        S().view_layers[0].objects.active = o; r = G("VIEW_3D", "WINDOW"); D["xy"] = r.x + r.width // 2, r.y + r.height // 2; ev(*D["xy"])
+        with vue(): bpy.ops.transform.translate("INVOKE_DEFAULT")
+    return f
+def mene(x, y): return lambda: ev(D["xy"][0] + x, D["xy"][1] + y)
+def pendant(n):
+    def f():
+        D["mi"] = centre(n); a = D["avant"][0]; ok(n + " : le geste est en cours", bool(W().modal_operators), [m.bl_idname for m in W().modal_operators]); ok(n + " : le viewer le suit pendant le geste", None not in (a, D["mi"]) and D["mi"][0] - a[0] > 8, (a, D["mi"])); photo("geste_" + n); ev(D["xy"][0] + 120, D["xy"][1], "LEFTMOUSE", "PRESS"); ev(D["xy"][0] + 120, D["xy"][1], "LEFTMOUSE", "RELEASE")
+    return f
+def apres_geste(n):
+    def f():
+        c, m = centre(n), D["mi"]; ok(n + " : relâché, il reste où on l'a mis", None not in (c, m) and abs(c[0] - m[0]) < 2 and abs(c[1] - m[1]) < 2, (m, c)); ok(n + " : et le calque a bougé pour de bon", S().objects[n].location.x - D["avant"][1][0] > .1, S().objects[n].location.x)
+        ok(n + " : aucun décalage oublié", decale() == D["decale"], [q for q, v in decale().items() if v != D["decale"].get(q)]); D["calme"] = VV._vie["compte"]
+    return f
+def cle_seule():
+    # une clé changée sans toucher au calque : le viewer doit le voir aussi
+    from bl_ext.user_default.nemo_kit import comp_lien
+    o = S().objects["Carré"]; D["avant"] = centre("Carré"), None; A_ = o.animation_data.action; c = next(c for l in A_.layers for st in l.strips for b in st.channelbags for c in b.fcurves if c.data_path == "location" and c.array_index == 1)
+    for k in c.keyframe_points: k.co.y += 1.5
+    c.update(); A_.update_tag()
+def cle_vue(): c, a = centre("Carré"), D["avant"][0]; ok("une clé changée se voit dans le viewer", None not in (c, a) and abs(c[1] - a[1]) > 8, (a, c)); photo("cle"); revient()
+def revient():
+    with vue(): comp_ui.go(bpy.context, D["B"])
+def revenu(): ok("revenu dans la première compo, à l'image où elle était", S() == D["B"] and S().frame_current == 30, (S().name, S().frame_current))
+# ---------- la place des viewers et de leurs barres
+def nouveau(): op("NEW")
+def places(n):
+    def f():
+        s = S(); Z = {z[0]: z[3] for z in voir.zones()}; H = {k: voir.echelle(voir.etat[k], s, r) * s.render.resolution_y for k, r in Z.items()}
+        ok(f"{n} viewers : chacun montre une image lisible", len(Z) == n and min(H.values()) > {1: 200, 2: 200, 3: 130, 4: 110}[n] / bpy.context.preferences.system.ui_scale, {k: (Z[k].width, Z[k].height, round(h)) for k, h in H.items()}); photo(f"places{n}")
+    return f
+def garde_zoom(): regle("ZOOM", "V1", "75"); voir.etat["V1"].centre = (12.0, -7.0); D["blend"] = OUT + "/zoom.blend"; bpy.ops.wm.save_as_mainfile(filepath=D["blend"]); bpy.ops.wm.open_mainfile(filepath=D["blend"])
+def zoom_relu(): v = voir.etat.get("V1"); ok("projet relu : le zoom et le cadrage du viewer reviennent", v is not None and v.zoom and abs(v.zoom - .75) < .01 and abs(v.centre[0] - 12) < 1, v and (v.zoom, v.centre)); photo("zoom_relu")
 # ---------- la barre du bas et les vues 3D
 def d3(nom, k):
     with vue(): bpy.ops.nemo_kit.vue3d(vue=k, nom=nom)
@@ -114,7 +168,7 @@ def aretes_():
     # un calque plat, de gauche : un trait debout, à sa hauteur ; une compo posée compte pour un calque
     from bl_ext.user_default.nemo_kit import vues3d, vues3d_calques as VC
     s, v, r, T = S(), voir.viewer("V1"), next(z for z in voir.zones() if z[0] == "V1")[3], []; vue_, proj = voir.regard(v, s, r); m, t = proj @ vue_, (r.width, r.height); N = {o.name for o in VC.calques(s)}
-    ok("un contour par calque, compo posée comprise", N == {"Gros", "Voile", "Logo"}, N); VC.contours(type("P", (), {"line": lambda self, ab, c, w=1: T.append(ab)})(), s, m, t)
+    ok("un contour par calque, compo posée comprise", N == {"Gros", "Voile", "Logo"}, N); VC.contours(type("P", (), {"line": lambda self, ab, c, w=1: T.append(ab)})(), VC.releve(s), m, t)
     E = [[vues3d.ecran(m, q, t) for q in ab] for ab in VC.aretes(s.objects["Gros"])]; X = [q[0] for ab in E for q in ab]; Y = [q[1] for ab in E for q in ab]
     ok("même par la tranche, il se voit", len(T) >= 12 and max(X) - min(X) < 1 and max(Y) - min(Y) > 20, (len(T), max(X) - min(X), max(Y) - min(Y)))
 def cote_vu(): aretes_(); ok("de gauche, tout le viewer est dessiné", voir.etat["V1"].fait[3][0] == "GAUCHE" and .02 < part() < 60, part()); D["g"] = image(); photo("gauche"); d3("V1", "FACE")
@@ -148,6 +202,7 @@ if os.environ.get("DIAGV"):
     bpy.app.handlers.depsgraph_update_post.append(dit)
 r3 = [rien] * 3; r8 = [rien] * 8
 L = [monte, *r8, film, *r8, ref, ouvre, *r3, att(), range_, logo, *r3, att(), reste, retouche, *r3, att(), suivi]
+if P == "fusion": i = L.index(ouvre); L[i:i] = [espionne]; i = L.index(logo); L[i:i] = [nettete, *r3, att(), nette, *r3, att()]
 if P in ("simple", "fusion"): L += [*r8, repos, reserve, *r3, att(), gardees, avance, *r3, att(), suit, joue, *r8, lit, arrete, rien, reprend_, *r3, att(), ouvre_lui, *r3, compare]
 if P in ("vues", "barre"):
     from bl_ext.user_default.nemo_kit import vues3d_ui
@@ -156,6 +211,10 @@ if P in ("vues", "barre"):
     if P == "vues": L += [cote, *r3, att(), cote_vu, *r3, att(), face_vue, *r3, att(), libre_vue, *geste, *r3, att(), tournee, *r3, att(), revenue]
     else: L += [avance_, *r3, att(), alpha, *r3, att(), couche, *r3, att(), quart, *r3, grande, *r3, grande_libre, *geste, rien, grande_tournee, *r3, reste_note, *r8, att(), notee]
 if P == "scene": L = [monte, *r8, film, *r8, plateau, *r8, ouvre, *r8, att(), scene_vue, *r8, scene_reste, *r8, att(), scene_tenue, *r8, att(), scene_suit, *r8, att(), scene_libre]
+r2 = [rien] * 2
+def geste_(n): return [saisit(n), rien, mene(40, 0), rien, mene(80, 0), rien, mene(120, 0), *r3, *r2, pendant(n), *r3, att(), apres_geste(n)]
+if P == "geste": L = [monte, *r8, film, *r8, ouvre, *r3, att(), dans_logo, *r3, att(), dit_film, *geste_("Libre"), *r8, repos, *geste_("Carré"), *r8, repos, cle_seule, *r3, att(), cle_vue, *r8, revenu]
+if P == "place": L = [monte, *r8, film, *r8] + [q for n in (1, 2, 3, 4) for q in (nouveau, *r8, att(f"V{n}"), places(n))] + [garde_zoom, *r8, *r8, att(), zoom_relu]
 if P == "deux": L += [ouvre_lui, *r3, libre, *r8, deux, *r3, att("V2"), calme_, *r8, repos, trois, *r3, att("V2"), zoome, souris, *r3, molette, appuie, bouge_, encore, lache, rien, tiree]
 if P == "projet": L += [libre, *r8, deux, *r3, att("V2"), detache, *r8, att("V2"), dehors, rentre, *r8, annule, *r8, apres, garde, *r8, *r8, att("V2"), relu, ferme, *r8, fini]
 lance(L)

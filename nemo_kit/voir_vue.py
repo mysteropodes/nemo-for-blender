@@ -6,7 +6,7 @@ import bpy
 import blf
 import gpu
 from bpy.props import EnumProperty, StringProperty
-from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, gfx, voir, voir_barre, voir_image, vues3d
+from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
 from .dispositions import ferme, ou
 from .fusion_ordre import NAME
 from .reperes import gesture
@@ -46,7 +46,8 @@ def _un(k, r, ici):
         return False
     apercu_image.reveille(lieu)
     v.vieux = False                                     # avant : ce qui change pendant qu'on dessine redemandera une image
-    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None], voir.regard(v, s, r), v.vide())
+    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None], voir.regard(v, s, r), v.vide(), n >= apercu_garde.pleine(s),
+                           None if v.vue == "CAMERA" else lambda s: setattr(v, "calques", vues3d_calques.releve(s)))
     if tex is None:
         v.vieux = True
         return True
@@ -109,11 +110,16 @@ def _tour():
     return .05 if reste else .12
 
 
+def _cles(i):
+    """Une clé posée ou déplacée : Blender signale l'animation, sans dire que le calque a bougé"""
+    return isinstance(i, bpy.types.Action) or getattr(i, "animation_data", None) is not None
+
+
 @bpy.app.handlers.persistent
 def _watch(scene, dg=None):
     if _vie["occupe"] or not voir.etat or dg is None or not hasattr(scene, "objects") or voir.backstage(scene):
         return
-    U = [u.id for u in dg.updates if (u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading) and not u.id.name.startswith(NAME)]      # l'écran des modes de fusion : c'est nous
+    U = [u.id for u in dg.updates if (u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading or _cles(u.id)) and not u.id.name.startswith(NAME)]      # l'écran des modes de fusion : c'est nous
     if not U:
         return
     _vie["bouge"] = time.perf_counter()
@@ -249,6 +255,8 @@ class AK_OT_voir(bpy.types.Operator):
         elif s is not None and s != voir.ouverte():
             with context.temp_override(window=context.window_manager.windows[0]):
                 comp_ui.go(bpy.context, s)
+                if v.fait and v.fait[0] == s.session_uid and v.fait[1] != s.frame_current:
+                    s.frame_set(v.fait[1])              # on ouvre ce qu'on voyait
         redessine()
         return {"FINISHED"}
 
@@ -259,8 +267,8 @@ class AK_OT_voir(bpy.types.Operator):
         if k is None:
             self.report({"INFO"}, f"Déjà {voir.MAX} viewers ouverts : en fermer un d'abord")
             return {"CANCELLED"}
-        ici = [q for q in ouverts if q in dispo_arbre.feuilles(d["arbre"])]
-        d["arbre"] = dispo_arbre.pose(d["arbre"], k, ici[-1:] or ["VIEW"], "bas" if ici else "droite", None, d["boite"])
+        s = voir.ouverte().render
+        d["arbre"] = voir_place.ajoute(d["arbre"], k, [q for q in ouverts if q in dispo_arbre.feuilles(d["arbre"])], d["boite"], s.resolution_x / s.resolution_y)
         voir.etat.pop(k, None)
         voir.tient(k, voir.ouverte())
         docking.commit(d)

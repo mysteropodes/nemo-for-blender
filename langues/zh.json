@@ -5475,6 +5475,14 @@
 "‹Maj+R› garde l'échelle et ajoute la rotation.": "‹Shift+R› 保持缩放并添加旋转。",
 "‹P› ‹S› ‹R› ‹T› ‹U› : une lettre par propriété.": "‹P› ‹S› ‹R› ‹T› ‹U›：每个字母对应一个属性。",
 "‹V› revient toujours à la sélection.": "‹V› 始终返回选择工具。",
-"‹[› amène le début du calque à la tête de lecture. Sur un clavier AZERTY, fais ‹Maj+I›.": "‹[› 将图层的起点移至播放头。在 AZERTY 键盘上，使用 ‹Shift+I›。"
+"‹[› amène le début du calque à la tête de lecture. Sur un clavier AZERTY, fais ‹Maj+I›.": "‹[› 将图层的起点移至播放头。在 AZERTY 键盘上，使用 ‹Shift+I›。",
+"Grille de transparence": "透明网格",
+"Sol 3D": "3D 地面",
+"Trajectoires et poignées": "路径与控制柄",
+"Zone cible": "目标区域",
+"Prendre un instantané": "拍摄快照",
+"Montrer l'instantané": "显示快照",
+"Voir autour de la compo": "查看合成周围",
+"Autres réglages": "更多设置"
 }
 }
