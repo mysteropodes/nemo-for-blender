@@ -106,7 +106,7 @@ def source():
     if not _source:
         first, last = _piece("lecteur.py").split("# ---------------------------------------------------------------- mise en route")
         _source.append("\n\n".join((HEAD, "from bpy_extras.view3d_utils import location_3d_to_region_2d", _piece("fusion_modes.py").split("# ------")[0], _piece("net.py"), f"ITEMS = {blending.ITEMS!r}", _piece("dossiers_lus.py", "tree"), _piece("comp.py", "_fond", "get_background", "frame"),
-                                    f"MARQUE, MONDE, FOND = {decor_marques.MARQUE!r}, {decor_marques.MONDE!r}, {decor_marques.FOND!r}", _piece("decor_marques.py", "est", "du"),
+                                    f"MARQUE, MONDE, FOND = {decor_marques.MARQUE!r}, {decor_marques.MONDE!r}, {decor_marques.FOND!r}", _piece("decor_marques.py", "est", "du"), _piece("curves.py", "curve", "mark"),
                                     first, *(_piece(f"fusion_{k}.py") for k in ("ordre", "tranches", "ecran", "vue")), "# ------ mise en route" + last)))
     return _source[0]
 

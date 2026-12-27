@@ -2,6 +2,7 @@
 le tout en clair dans le projet. Rien n'y est écrit deux fois. Ces quelques lignes tiennent lieu du reste du kit ; dans le kit, elles ne servent pas."""
 import bpy
 from .blending import ITEMS
+from .curves import mark
 from .decor_marques import FOND, MARQUE, MONDE, du, est
 from .dossiers_lus import tree
 from .fusion_ecran import _turn
@@ -61,6 +62,10 @@ class decor:                                            # la scène 3D d'une com
 
 
 decor_marques = decor
+
+
+class curves:                                           # de quoi reconnaître un calque d'effets dont l'image à part est encore bonne
+    mark = staticmethod(mark)
 
 
 class fx_comp:
