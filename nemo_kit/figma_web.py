@@ -14,7 +14,6 @@ from . import figma_lu as F, rangement
 API = "https://api.figma.com/v1/"
 MAX, PICTURE = 600_000_000, 120_000_000                 # octets : un fichier entier, une image
 VARS = ("FIGMA_TOKEN", "FIGMA_API_KEY")
-SHARED = os.path.join("~", ".config", "figma", "token")  # là où d'autres outils en ligne de commande la rangent
 _kept = {}                                              # réponses de cette séance : le nombre de demandes par minute (ou par mois) est compté
 
 
@@ -36,7 +35,7 @@ def _line(path):
 
 
 def key():
-    return next((k for k in (_line(_own()), *(os.environ.get(v, "").strip() for v in VARS), _line(SHARED)) if k), "")
+    return next((k for k in (_line(_own()), *(os.environ.get(v, "").strip() for v in VARS)) if k), "")
 
 
 def mine():
