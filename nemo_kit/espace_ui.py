@@ -7,7 +7,7 @@ from bpy_extras.view3d_utils import location_3d_to_region_2d
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix, Vector
 from . import espace, espace_plan
-from .reperes import T, in_comp
+from .reperes import T, gesture, in_comp
 from .style import ACCENT_HI, rgb
 from .vue_prise import libre
 
@@ -165,7 +165,7 @@ class AK_GGT_plan(bpy.types.GizmoGroup):
             g.use_draw_modal = True
 
     def distance(self, context, m):
-        """À quelle distance du centre poser les poignées pour qu'aucune barre ne les couvre. La même tant qu'elles se voient, et pendant qu'on en tire une"""
+        """À quelle distance du centre poser les poignées pour qu'aucune barre ne les couvre. La même tant qu'elles se voient, et pendant tout un geste ; la vue qui se tourne seule, elle, les range en route"""
         x0, y0, x1, y1 = libre(context.area)
 
         def seen(k):
@@ -174,8 +174,11 @@ class AK_GGT_plan(bpy.types.GizmoGroup):
                 if not q or not (x0 + EDGE < q.x < x1 - EDGE and y0 + EDGE < q.y < y1 - EDGE):
                     return False
             return True
-        if not espace_plan.busy():
-            self.far = next((k for k in FARS if seen(k)), FARS[-1])
+        if not gesture("NEMO_KIT_OT_vue_glisse"):
+            far = next((k for k in FARS if seen(k)), FARS[-1])
+            if far != self.far:
+                self.far = far
+                context.region.tag_redraw()             # le cadre était déjà dessiné, à l'ancienne taille
         return self.far
 
     def draw_prepare(self, context):

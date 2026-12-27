@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, brosses, bucket, canvas, espace, espace_ui, espace_vue, fichiers, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
+from . import anim2d, brosses, bucket, canvas, espace, espace_ui, espace_vue, fichiers, flybar_vise, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .flybar_icones import glyph
 from .gfx import Pen, text, width
@@ -253,6 +253,7 @@ def draw_bar(context, u):
         H = max(1, len(R)) * (rh + u(5)) + u(7)
         low = Y - H - u(3) >= y0 - u(4)
         a, b = max(x0, min(X, x1 - w)), Y - H - u(3) if low else Y + h + u(3)
+        flybar_vise.seen["menu"] = a, b, a + w, b + H
         p.rect(a, b, a + w, b + H, rgb(PANEL2)[:3] + (.97,), u(7), line, 1)
         Z.insert(0, (a, min(b, Y), a + w, max(b + H, Y + h), ("none",)))
         words.append((a + pad, b + H - u(6) - rh / 2 - u(3.5), NAMES[k], ACCENT_HI))
@@ -391,7 +392,8 @@ class AK_GT_flybar(bpy.types.Gizmo):
     def test_select(self, context, location):
         h = hit(context, *location)
         arm(context.scene.ak_flot.persp and visible(context))
-        k = h[1] if h and h[0] == "tile" else over["open"] if h and h[0] not in {"handle", "grip", "fold"} else ""
+        aim = flybar_vise.toward(*location) and over["open"]
+        k = aim or h[1] if h and h[0] == "tile" else over["open"] if h and h[0] not in {"handle", "grip", "fold"} else ""
         if h != over["hot"] or k != over["open"]:
             over.update(hot=h, open=k)
             context.region.tag_redraw()
@@ -656,6 +658,7 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     bpy.types.AK_MT_v_guides.append(menu)
+    espace_vue.bars.append(hit)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw, (), "WINDOW", "POST_PIXEL")
 
@@ -663,6 +666,7 @@ def register():
 def unregister():
     global _handle
     arm(False)
+    espace_vue.bars.clear()
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None

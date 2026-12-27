@@ -15,6 +15,7 @@ from .style import rgb
 FLAT = .45                                              # sous ce cosinus, le plan est trop couché pour y dessiner à l'aise
 LAST = .35                                              # durée du mouvement, en secondes
 _handle = None
+bars = []                                               # flybar y met ce qui dit si la barre flottante est sous la souris
 
 
 def aim(context):
@@ -94,7 +95,10 @@ def _cursor(xy):
         if c.region_data is None or not espace.active(c) or c.mode != "PAINT_GREASE_PENCIL" or live["on"] or busy() or c.screen.is_animation_playing or tool(c) not in {"BRUSH", "G_LINE", "G_BOX", "G_CIRCLE"}:
             return
         r, r3 = c.region, c.region_data
-        m, good = under(c, xy[0] - r.x, xy[1] - r.y)
+        x, y = xy[0] - r.x, xy[1] - r.y
+        if any(f(c, x, y) for f in bars):
+            return
+        m, good = under(c, x, y)
         if not good:
             return
         p, u = m.translation, T().ui_scale()

@@ -1,6 +1,6 @@
 # Every file
 
-The 619 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 620 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -43,6 +43,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
+| `flybar_vise.py` | Barre flottante : la souris qui file vers le menu ouvert passe sur les boutons voisins sans le changer |
 | `fusion_modes.py` | Les modes de fusion d'After |
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |

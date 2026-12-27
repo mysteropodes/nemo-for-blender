@@ -13,9 +13,10 @@ dr = lambda: bucket.shown(o().data.layers.active, S().frame_current)
 n = lambda: len(dr().strokes) if dr() else 0
 def P(i=-1): d = dr(); return np.array([tuple(p.position) for p in d.strokes[len(d.strokes) + i if i < 0 else i].points])
 def ici(v): q = location_3d_to_region_2d(vr(), r3(), Vector(v)); return vr().x + q.x, vr().y + q.y
-vrai_dessin = eu._draw; SUIT = []
+vrai_dessin = eu._draw; SUIT, LOIN = [], []
 def suivi():                                            # ce que la grille montre vraiment, à chaque dessin
     SUIT.append(tuple(E().rot)); vrai_dessin()
+    if "NEMO_KIT_OT_tour" in [m.bl_idname for m in W().modal_operators]: LOIN.append(ep.spot["far"])
 bpy.types.SpaceView3D.draw_handler_remove(eu._handle, "WINDOW"); eu._handle = bpy.types.SpaceView3D.draw_handler_add(suivi, (), "WINDOW", "POST_VIEW")
 def coin():
     """Le coin de la flèche ; rien ne doit couvrir les poignées"""
@@ -60,8 +61,9 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      survole("plan"), *PAUSE, sur("pick", "e.kind", "SIDE"), quand(lambda: not W().modal_operators, 2), dit("un plan vu par la tranche : la vue se tourne vers lui", lambda: r3().view_perspective == "PERSP" and not es.edge_on(CTX(), es.plane(CTX())) and vues.aim(CTX()) is None), shot("1b_glisse"),
      lambda: ev(*mil(0, -200)), plan("FACE"), lambda: setattr(r3(), "view_perspective", "CAMERA"), *PAUSE,
      trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130)], alt=True), *PAUSE, dit("depuis la caméra aussi, Alt + glisser tourne autour, sans dessiner", lambda: r3().view_perspective == "PERSP" and n() == 1, lambda: (r3().view_perspective, n())), lambda: setattr(r3(), "view_perspective", "CAMERA"), *PAUSE,
-     bouton("orbit"), *PAUSE, dit("la vue quitte la caméra", lambda: r3().view_perspective == "PERSP"), shot("1b_tour"), note("rot", lambda: r3().view_rotation.copy()),
-     trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130)], alt=True), *PAUSE, dit("Alt + glisser tourne autour, sans dessiner", lambda: r3().view_rotation.rotation_difference(M["rot"]).angle > .05 and n() == 1, lambda: (r3().view_rotation.rotation_difference(M["rot"]).angle, n())),
+     survole("orbit"), *PAUSE, bouton("orbit"), *PAUSE, dit("la vue quitte la caméra", lambda: r3().view_perspective == "PERSP"), shot("1b_tour"), note("rot", lambda: r3().view_rotation.copy()),
+     LOIN.clear, trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130), mil(420, -60)], alt=True), *PAUSE, dit("en tournant, le cadre du plan garde sa taille", lambda: len(LOIN) > 1 and len(set(LOIN)) == 1, lambda: LOIN),
+     dit("Alt + glisser tourne autour, sans dessiner", lambda: r3().view_rotation.rotation_difference(M["rot"]).angle > .05 and n() == 1, lambda: (r3().view_rotation.rotation_difference(M["rot"]).angle, n())),
      tourne(-20, 40), *PAUSE, bord("R", -50, 0), *PAUSE, suit("de trois quarts : la grille suit le bord"), shot("1d_bord"), fais(do="E_HOME"), *PAUSE,
      tourne(-20, 55), plan("SIDE"), *PAUSE, shot("2_cote"), trait(cercle), *PAUSE, dit("de côté : debout, de profil", lambda: n() == 2 and np.ptp(P()[:, 0]) < .02 and np.ptp(P()[:, 2]) > .5, lambda: (n(), np.ptp(P(), 0))), shot("3_cote"),
      annule, *PAUSE, dit("annuler retire ce trait seulement", lambda: n() == 1, n),
@@ -71,6 +73,10 @@ Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à d
      lambda: bpy.ops.ed.undo_push(message="essai"), fais(do="E_HOME"), dit("le plan revient au centre", lambda: tuple(E().loc) == (0, 0, 0)), fais(do="E_BALL"), plan("SHAPES"), lambda: bpy.ops.ed.undo_push(message="essai"), *PAUSE,
      trait(lambda: [mil(x, 15 * math.sin(x / 20)) for x in range(-36, 37, 6)]), *PAUSE, dit("sur la sphère : le trait l'épouse", lambda: n() == 2 and np.abs(np.linalg.norm(P(), axis=1) - 1.8).max() < .06, lambda: (n(), np.linalg.norm(P(), axis=1).round(2)[:3])), shot("5_sphere"),
      lambda: br.pick("Pinceau sec"), trait(lambda: [mil(x, 20) for x in range(-30, 31, 6)]), *PAUSE, dit("avec une brosse", lambda: n() > 6, n), annule, *PAUSE, dit("un seul pas pour l'annuler", lambda: n() == 2, n), lambda: br.pick(br.PLAIN),
-     survole("plan"), *PAUSE, dit("le choix du plan s'ouvre", lambda: fb.over["open"] == "plan"), shot("6_barre"), sur("pick", "e.kind", "FLOOR"), *PAUSE, dit("un clic choisit le sol", lambda: E().kind == "FLOOR", lambda: E().kind), lambda: ev(*mil(0, -250)), *PAUSE, shot("7_sol"),
+     survole("plan"), *PAUSE, dit("le choix du plan s'ouvre", lambda: fb.over["open"] == "plan"), shot("6_barre"),
+     geste(lambda: [(lambda q=q: ev(*q)) for a, b in [(zone("tile", "plan"), zone("pick", "e.kind", "FLOOR"))] for q in ((a[0] + (b[0] - a[0]) * i / 8, a[1] + (b[1] - a[1]) * i / 8) for i in range(9))]), *PAUSE,
+     dit("en biais vers le menu, le bouton voisin ne le remplace pas", lambda: fb.over["open"] == "plan" and fb.over["hot"] == ("pick", "e.kind", "FLOOR"), lambda: (fb.over["open"], fb.over["hot"])),
+     survole(fb.ALWAYS[0]), *PAUSE, dit("s'arrêter sur un autre bouton ouvre le sien", lambda: fb.over["open"] == fb.ALWAYS[0], lambda: fb.over["open"]), survole("plan"), *PAUSE,
+     sur("pick", "e.kind", "FLOOR"), *PAUSE, dit("un clic choisit le sol", lambda: E().kind == "FLOOR", lambda: E().kind), lambda: ev(*mil(0, -250)), *PAUSE, shot("7_sol"),
      bouton("orbit"), *PAUSE, dit("retour à la caméra", lambda: r3().view_perspective == "CAMERA"), shot("8_camera")]
 deroule(Q)
