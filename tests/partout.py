@@ -34,7 +34,7 @@ BASE = {**os.environ, "BLENDER_USER_RESOURCES": ISO, "KEASE_USER_FOLDER": KEASE,
 FENETRE = ["--no-window-focus", "--enable-event-simulate", "--window-geometry", "0", "0", "1800", "1100", *(["--gpu-backend", A.carte] if A.carte else [])]
 # --enable-event-simulate empêche la fenêtre de Blender de dormir 5 ms entre deux tours : elle tourne des milliers de fois par seconde, et tombe sans cesse sur un défaut de Blender 5.3
 # (RE_FreeUnusedGPUResources libère le contexte OpenGL d'un rendu à plusieurs scènes pendant qu'il s'en sert : BadAccess). Un essai de rendu qui ne simule aucun geste s'en passe, comme chez l'utilisateur. Le défaut reste dit dans les limites connues du CHANGELOG
-SANS_GESTE = {"fusion_rendu"}
+SANS_GESTE = {"fusion_rendu", "vrais_gestes"}             # le second envoie de vrais événements du Mac, que Blender n'entend plus avec cette option (comme dans un.sh)
 # --carte : sans Vulkan, Blender passe à OpenGL et ouvre une boîte d'avis au milieu de l'écran ; elle avale le premier geste et couvre l'image. Demander OpenGL d'emblée évite la boîte
 # Pas ici, et pourquoi : compté « à part » dans le bilan, jamais tu
 SANS = {"vieux": "projet d'une vieille version, fabriqué chez l'auteur", "kease2d": "module d'un autre auteur", "kease2d_ecran": "module d'un autre auteur", "kbar_ecran": "configuration de l'auteur", "scripts_ecran": "scripts d'After installés chez l'auteur",

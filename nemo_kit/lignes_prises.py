@@ -245,6 +245,18 @@ class Push:
                     pen.smooth(q, int(i))
         pen_points.write(o.data, out)
 
+    def grip(self, s, i, c, d, alone):
+        """Tirer la poignée c (1 gauche, 2 droite) du point i du tracé s. alone : l'autre côté ne suit plus"""
+        out = [{"closed": q["closed"], "pts": [[*(v.copy() for v in p[:3]), p[3]] for p in q["pts"]]} for q in self.back]
+        p, a, b, n = out[s]["pts"][i], *(v[i] for v in self.spin[s])
+        p[c] += Vector(((a * d[0] + b * d[1]) / n / PX, (a * d[1] - b * d[0]) / n / PX, 0))
+        o = 3 - c
+        if alone:
+            p[3] = False
+        elif p[3] and (p[c] - p[0]).length > 1e-6:
+            p[o] = p[0] - (p[c] - p[0]).normalized() * (p[o] - p[0]).length
+        pen_points.write(self.o.data, out)
+
     def fit(self, out, d):
         """La courbe passe exactement sous la souris"""
         n, a, b, t = self.grab

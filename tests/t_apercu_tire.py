@@ -39,7 +39,7 @@ def carre():
     r = next(r for k, _w, _a, r in voir.zones() if k == "V1"); photo("viewer"); a = lu("viewer"); k = a.shape[1] / W().width; z = a[int(r.y * k):int((r.y + r.height) * k), int(r.x * k):int((r.x + r.width) * k)]
     m = (z[..., 0] > .8) & (z[..., 2] < .5) & (z[..., 1] > .4) & (z[..., 1] < .75); return round(float(np.nonzero(m)[1].mean() / z.shape[1]), 3) if m.sum() > 20 else None
 def note_(q): return lambda: (dessine(2), C.__setitem__(q, carre()))
-def suit(): v = voir.etat["V1"]; ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"]))
+def suit(): v = voir.etat["V1"]; print("INFO viewer en plus : image tirée", AL._lit.get("f"), "compo", S().frame_current, "gardée ici", VB.gardee(v, S()) is not None, "gardées", len(AG.RESERVE.partis) if hasattr(AG.RESERVE, "partis") else None, flush=True); ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"]))
 def damier(q): return lambda: setattr(voir.etat["V1"], "damier", q)
 def sien(): ok("avec sa transparence, il garde son image", VB.gardee(voir.etat["V1"], S()) is None)
 def rattrape(): ok("relâchée, il finit à la même place", None not in (C["v30"], C["fin"]) and abs(C["fin"] - C["v30"]) < .01 and voir.etat["V1"].fait[1] == 30, (C["v30"], C["fin"], voir.etat["V1"].fait[1]))

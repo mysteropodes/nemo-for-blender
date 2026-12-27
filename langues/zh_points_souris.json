@@ -1,0 +1,14 @@
+{
+"Double-clic sur un texte : le modifier. Sur une forme : ses points. Échap pour sortir": "双击文本：编辑它。双击形状：显示它的点。按 Esc 键退出",
+"Montrer les points du tracé et les modifier à la souris": "显示路径的点，并用鼠标编辑",
+"Modifier les points du tracé": "编辑路径的点",
+"Points du tracé : tirer un point, une poignée ou un bord. Clic à côté ou Échap pour finir": "路径的点：拖动点、手柄或边。点击外部或按 Esc 键结束",
+"Tirer un point, une poignée ou un bord du tracé. Maj+clic ou un rectangle : plusieurs points. Alt+clic : angle ou courbe": "拖动路径的点、手柄或边。Shift+单击或框选：选择多个点。Alt+单击：角点或曲线",
+"Montre ce que prendra le clic": "显示单击会选中什么",
+"Points du tracé : survol": "路径的点：悬停",
+"Points du tracé : supprimer, tout choisir, déplacer au pixel ou finir": "路径的点：删除、全选、按像素移动或结束",
+"Points du tracé : touche": "路径的点：按键",
+"Choisir d'abord des points à supprimer": "请先选择要删除的点",
+"Points du tracé": "路径的点",
+"Modifier à la souris les points de la forme double-cliquée": "用鼠标编辑所双击形状的点"
+}

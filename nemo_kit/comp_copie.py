@@ -213,6 +213,8 @@ def _transfer(nodes, to_scene, home, link, changed, up, k, order=True):
             x[OF] = n
         else:
             n[OF] = x
+    parents_passages.twin(fresh, known=to)              # avant toute mise à jour de Blender : elle referait les supports sans connaître les pendants
+    parents_passages.nest(to_scene, [n for x, n in fresh.items() if not film and x not in apart], k, base, up)
     keep, stay = set(every(want)) if order else set(), {d[1] for d in _dirs(want)}
     for d in _dirs(was) if order else ():                                # ce qui n'est plus de l'autre côté
         try:
@@ -232,7 +234,6 @@ def _transfer(nodes, to_scene, home, link, changed, up, k, order=True):
         dossiers_lus.commit(to_scene, nodes_)
     for vl in to_scene.view_layers:
         vl.update()
-    parents_passages.twin(fresh)
     precomp.redo(to_scene, fresh)
     for n, was_, act in picks:
         for _s, vl in was_:

@@ -2,7 +2,7 @@
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty
-from . import bench, follow_ops, lignes_prises, nuls_points, panes, pen, pen_points, rig
+from . import bench, follow_ops, lignes_prises, nuls_points, panes, pen, pen_points, points_trace, rig
 from .comp import PX
 from .empile import add_layer
 from .outil_actif import current
@@ -23,7 +23,7 @@ def shape(context):
 
 
 def chosen(context, o):
-    """Numéros des points choisis avec l'outil en main : Modifier les lignes, la plume ou Shapper"""
+    """Numéros des points choisis avec l'outil en main : la souris, Modifier les lignes, la plume ou Shapper"""
     L, k = nuls_points.spots(o), current(context)
     if k == "POINTS":
         now = lignes_prises.chosen(context)
@@ -31,6 +31,8 @@ def chosen(context, o):
         return [n for n, p in enumerate(L) if p in pts]
     if k == "PEN" and pen.sel["o"] == o.name:
         return [n for n, p in enumerate(L) if p == (pen.sel["s"], pen.sel["i"])]
+    if k == "TRACE" and points_trace.sel["o"] == o.name:
+        return [n for n, p in enumerate(L) if p in points_trace.sel["pts"]]
     v = shapper["vert"]
     return [v[1]] if k == "SHAPPER" and v and v[0] == o.name and v[1] < len(L) else []
 
@@ -38,7 +40,7 @@ def chosen(context, o):
 def take(context, x, y):
     """Clic droit à cet endroit : y a-t-il un point du tracé ? S'il n'était pas choisi, il le devient, seul"""
     o, k = shape(context), current(context)
-    if o is None or k not in {"POINTS", "PEN", "SHAPPER"}:
+    if o is None or k not in {"POINTS", "PEN", "SHAPPER", "TRACE"}:
         return False
     L = nuls_points.spots(o)
     P = np.array([o.data.splines[s].bezier_points[i].co[:2] for s, i in L]) * PX
@@ -51,6 +53,8 @@ def take(context, x, y):
     s, i = L[n]
     if k == "PEN":
         pen.sel.update(o=o.name, s=s, i=i)
+    elif k == "TRACE":
+        points_trace.sel.update(o=o.name, pts={(s, i)})
     elif k == "SHAPPER":
         shapper["vert"] = o.name, n
     else:

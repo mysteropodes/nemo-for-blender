@@ -9,6 +9,7 @@ from .reperes import T
 
 ON, FLAT, GAP, SEAM = "AK Suivre", "AK Suivre · rang", "AK Suivre · écart", "ak_couture"
 BACK = "ak_envers"
+ENDS = "ak_bouts"                                       # sur les points d'un tracé : ses bouts sont tenus par ends(). Un tracé suivi avant la 0.8.6 ne l'a pas, ou l'a à 0, et garde son image
 
 
 def spec(o):
@@ -131,7 +132,7 @@ def seam(x):
 
 def ends(x):
     """Au bout d'un tracé ouvert, une poignée posée sur son point ne dit pas à Blender vers où va le tracé, et le calque s'y présente par la tranche : elle s'avance d'un millième du segment, ce qui ne se voit pas"""
-    for sp in x.data.splines:
+    for sp in x.data.splines if x.data.get(ENDS) else ():
         P = sp.bezier_points
         if sp.type != "BEZIER" or sp.use_cyclic_u or len(P) < 2:
             continue
@@ -140,6 +141,11 @@ def ends(x):
                 if p.handle_left_type != "FREE" or p.handle_right_type != "FREE":
                     p.handle_left_type = p.handle_right_type = "FREE"
                 setattr(p, side, p.co.lerp(q.co, 1e-3))
+
+
+def fresh(x):
+    """Personne ne suit encore ce tracé : ses bouts peuvent être tenus sans changer une image déjà faite"""
+    return not any(c.target and c.target.data == x.data for c in (o.constraints.get(ON) for o in bpy.data.objects) if c)
 
 
 def led(s):
@@ -163,14 +169,18 @@ def settle(s):
 
 
 def build(o):
-    ad = o.animation_data
+    ad, q = o.animation_data, spec(o)
+    c = o.constraints.get(ON)
+    if c and c.target and ENDS not in c.target.data:    # déjà suivi : on le note, car la contrainte s'en va quand l'effet s'éteint
+        c.target.data[ENDS] = 0
+    if q and ENDS not in q[1].data and fresh(q[1]):
+        q[1].data[ENDS] = 1
     for p in [d.data_path for d in ad.drivers if d.data_path.startswith(f'constraints["{ON}')] if ad else ():
         o.driver_remove(p)
     for n in (GAP, ON, FLAT):
         c = o.constraints.get(n)
         if c:
             o.constraints.remove(c)
-    q = spec(o)
     if q is None:
         return
     i, x = q
