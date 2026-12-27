@@ -143,6 +143,11 @@ def menage():
     ok("un autre projet à côté : rien n'est coché d'avance", not any(q[2] for q in I)); n = len(dossiers())
     with vue(): bpy.ops.nemo_kit.ralenti_menage("EXEC_DEFAULT", dossiers=[{"name": "", "ou": I[0][0], "octets": 1.0, "oui": True}, {"name": "", "ou": I[1][0], "octets": 1.0, "oui": False}, {"name": "", "ou": autre, "octets": 1.0, "oui": True}, {"name": "", "ou": os.path.join(OUT, sert), "octets": 1.0, "oui": True}])
     ok("seul le dossier coché et inutile part", len(dossiers()) == n - 1 and not os.path.exists(I[0][0]) and os.path.exists(I[1][0]) and os.path.exists(autre + "/notes.txt") and os.path.exists(os.path.join(OUT, sert)), dossiers()); shutil.rmtree(autre)
+    tr = bpy.data.filepath; la = os.path.join(OUT, "seul"); os.makedirs(la, exist_ok=True); shutil.copytree(I[1][0], os.path.join(la, "vieux - ralenti")); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(la, "p.blend"))
+    ici = lambda: [q[2] for q in ralenti_menage.inutiles() if os.path.dirname(q[0]) == la]
+    ok("projet enregistré et seul dans son dossier : coché d'avance", ici() == [True], ici())
+    with vue(): bpy.ops.ed.undo_push(message="essai")
+    ok("des changements non enregistrés : plus rien n'est coché d'avance", bpy.data.is_dirty and ici() == [False], (bpy.data.is_dirty, ici())); bpy.ops.wm.save_as_mainfile(filepath=tr); shutil.rmtree(la)
 
 
 def commence():

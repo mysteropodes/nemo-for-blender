@@ -235,5 +235,7 @@ for f in (adresses, navigateur, envoi, lecture, dans_blender):
         import traceback
         traceback.print_exc()
         ok(f.__name__, False)
+allume = kitsu_ui.AK_PT_kitsu.eteint()
 P.kitsu, P.kitsu_serveur, P.kitsu_miennes = False, "", True
+ok("éteint dans les préférences, le menu Fenêtre ne le propose pas ; allumé, si", kitsu_ui.AK_PT_kitsu.eteint() and not allume)
 web.shutdown()

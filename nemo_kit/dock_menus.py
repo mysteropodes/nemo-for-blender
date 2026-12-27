@@ -317,7 +317,7 @@ def menu(l):
     if kease.there():
         o = l.operator("nemo_kit.pane", text="Kease", icon="CHECKMARK" if ou(_now, "KEASE") is not None else "BLANK1")
         o.pane, o.do = "KEASE", "SHOW"
-    for k in sorted(docking._class, key=lambda k: label(k).lower()):
+    for k in sorted((k for k, c in docking._class.items() if not getattr(c, "eteint", bool)()), key=lambda k: label(k).lower()):
         q = find(_now, k)
         coche = "CHECKMARK" if q and ou(_now, q[0]) is not None else "BLANK1"
         if k == "AK_PT_controls" and not docking.en_vue(k):         # cette commande-là a une touche, que le menu montre

@@ -35,5 +35,6 @@
  "Une copie du projet ou un autre projet peut encore s'en servir.": "A copy of the project or another project may still use them.",
  "Certains dossiers n'ont pas pu être effacés": "Some folders could not be erased",
  "{0} libérés sur le disque": "{0} freed on the disk",
- "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up": "disk space, clean up, purge, erase slow motion frames"
+ "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up": "disk space, clean up, purge, erase slow motion frames",
+ "Enregistrer d'abord : le projet sur le disque peut encore s'en servir.": "Save first: the project on disk may still use them."
 }

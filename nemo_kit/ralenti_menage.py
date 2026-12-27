@@ -32,7 +32,7 @@ def poids(d):
 
 
 def inutiles():
-    """[(dossier, octets, sûr)] : les suites que ce projet ne lit pas. sûr : à côté de ce projet, et il est seul dans son dossier"""
+    """[(dossier, octets, sûr)] : les suites que ce projet ne lit pas. sûr : à côté de ce projet, seul dans son dossier, et enregistré : sa version sur le disque peut encore lire ce que celle d'ici a quitté"""
     lus = [os.path.dirname(projet_lu.full(i.filepath, i.library)) for i in bpy.data.images if i.users and i.source == "SEQUENCE" and i.filepath]
     ici, out = os.path.dirname(bpy.data.filepath), []
     for base in dict.fromkeys(filter(None, (ici, rangement.dossier("ralentis")))):
@@ -40,7 +40,7 @@ def inutiles():
             L = sorted(os.listdir(base), key=projet_lu.natural)
         except OSError:
             continue
-        seul = base == ici and sum(f.casefold().endswith(".blend") for f in L) == 1
+        seul = base == ici and not bpy.data.is_dirty and sum(f.casefold().endswith(".blend") for f in L) == 1
         for f in L:
             d = os.path.join(base, f)
             if not NOM.fullmatch(f) or os.path.islink(d) or not os.path.isdir(d) or any(_memes(d, x) for x in lus):
@@ -101,6 +101,8 @@ class AK_OT_ralenti_menage(bpy.types.Operator):
             c.label(text=f"et {len(L) - VUS} de plus")
         l.label(text="Place gagnée : " + place(sum(x.octets for x in L if x.oui)) if any(x.oui for x in L) else "Cocher les dossiers à effacer")
         c = l.column(align=True)
+        if bpy.data.is_dirty:
+            c.label(text="Enregistrer d'abord : le projet sur le disque peut encore s'en servir.", icon="ERROR")
         c.label(text="Effacement définitif : annuler ne les rendra pas.", icon="ERROR")
         c.label(text="Une copie du projet ou un autre projet peut encore s'en servir.")
 

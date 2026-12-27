@@ -2844,6 +2844,7 @@
 "Enregistre ce projet vide à la place de ton fichier de démarrage de Blender": "Saves this empty project in place of your Blender startup file",
 "Enregistre un geste : appuyer dans la compo, bouger, relâcher. Le calque suit la main à son rythme, en partant de l'image affichée": "Records a gesture: press in the comp, move, release. The layer follows your hand at its own pace, starting from the current frame",
 "Enregistrer": "Save",
+"Enregistrer d'abord : le projet sur le disque peut encore s'en servir.": "Save first: the project on disk may still use them.",
 "Enregistrer d'abord le projet": "Save the project first",
 "Enregistrer d'abord le projet une première fois à la main": "Save the project once by hand first",
 "Enregistrer l'image": "Save frame",

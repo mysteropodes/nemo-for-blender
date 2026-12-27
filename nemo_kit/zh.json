@@ -2862,6 +2862,7 @@
 "Enregistre ce projet vide à la place de ton fichier de démarrage de Blender": "用此空白项目替换你的 Blender 启动文件",
 "Enregistre un geste : appuyer dans la compo, bouger, relâcher. Le calque suit la main à son rythme, en partant de l'image affichée": "记录手势：在合成中按下、移动、释放。图层跟随你的手以自身速度运行，从当前帧开始",
 "Enregistrer": "保存",
+"Enregistrer d'abord : le projet sur le disque peut encore s'en servir.": "请先保存：磁盘上的项目可能仍在使用它们。",
 "Enregistrer d'abord le projet": "先保存项目",
 "Enregistrer d'abord le projet une première fois à la main": "请先手动保存一次项目",
 "Enregistrer l'image": "保存帧",

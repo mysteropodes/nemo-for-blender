@@ -317,9 +317,14 @@ class AK_PT_kitsu(bpy.types.Panel):
     bl_label = "Kitsu"
     bl_space_type, bl_region_type, bl_category = "NLA_EDITOR", "UI", "Kitsu"
 
+    @staticmethod
+    def eteint():
+        """Le menu Fenêtre ne propose pas un volet que les préférences éteignent"""
+        return not ks.prefs().kitsu
+
     @classmethod
     def poll(cls, context):
-        return ks.prefs().kitsu and docking.here(cls, context)
+        return not cls.eteint() and docking.here(cls, context)
 
     def draw(self, context):
         l = self.layout

@@ -35,5 +35,6 @@
  "Une copie du projet ou un autre projet peut encore s'en servir.": "项目副本或其他项目可能仍在使用它们。",
  "Certains dossiers n'ont pas pu être effacés": "部分文件夹无法删除",
  "{0} libérés sur le disque": "已释放磁盘空间 {0}",
- "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up": "磁盘空间, 清理, 删除慢动作帧, disk space, clean up"
+ "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up": "磁盘空间, 清理, 删除慢动作帧, disk space, clean up",
+ "Enregistrer d'abord : le projet sur le disque peut encore s'en servir.": "请先保存：磁盘上的项目可能仍在使用它们。"
 }
