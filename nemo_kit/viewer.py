@@ -6,7 +6,7 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import blur, canvas, fx_echelle, reperes, sound, units
+from . import apercu_lecture, blur, canvas, fx_echelle, reperes, sound, units
 from .comp import PX, comp_camera, frame
 from .units import T, in_comp
 from .vue_prise import milieu, scaled
@@ -76,9 +76,7 @@ def _picture(c, keep=False):
         if not keep:
             _off.update(size=size, off=off)
     off = off if keep else _off["off"]
-    from . import fusion_vue
-    with fusion_vue.offscreen(c.scene, c.view_layer, reg, v):
-        off.draw_view3d(c.scene, c.view_layer, v, reg, r3.view_matrix, r3.window_matrix, do_color_management=True, draw_background=False)
+    off.draw_view3d(c.scene, c.view_layer, v, reg, r3.view_matrix, r3.window_matrix, do_color_management=True, draw_background=False)
     if gpu.state.active_framebuffer_get() != back:      # le premier calcul fait perdre la vue en cours, grille et barre avec : on la redessine aussitôt
         bpy.app.timers.register(lambda a=c.area: _bar(a, "WINDOW"), first_interval=0)
     return off
@@ -140,6 +138,8 @@ def _draw():
             _last = z
             bpy.app.timers.register(lambda a=c.area: _bar(a), first_interval=0)
         fx_echelle.seen(s, z[0] / 100, f[0] < -1 or f[1] < -1 or f[2] > reg.width + 1 or f[3] > reg.height + 1)
+        if apercu_lecture.montre_ici(reg):              # l'image gardée passe par-dessus : recalculer la vue dessous ralentirait la lecture
+            return
         box = f if turn.on else (max(0, int(f[0])), max(0, int(f[1])), min(reg.width, math.ceil(f[2])), min(reg.height, math.ceil(f[3])))
         size = reg.width, reg.height
         if box[2] <= box[0] or box[3] <= box[1]:

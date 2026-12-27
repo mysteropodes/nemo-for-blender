@@ -2,7 +2,7 @@
 import time
 import traceback
 import bpy
-from . import apercu_cles, apercu_image
+from . import apercu_cadre, apercu_cles, apercu_image
 from .apercu_memoire import Reserve, ordre
 from .units import T, gesture, in_comp
 
@@ -10,7 +10,7 @@ RESERVE = Reserve(1 << 30)
 REPOS, SOIN, TOUR = .6, 2.5, .04                        # secondes sans geste avant de remplir, puis avant d'affiner ; durée d'un passage : au-delà, la main revient à Blender
 VITE = ((.06, None), (.12, 4), (9e9, 1))                # une image qui prend plus que ça se fait d'abord en moins d'échantillons : 1, c'est la qualité de la lecture de Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
-_vie = {"geste": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0}
+_vie = {"geste": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0, "tete": (None, None, None)}
 
 
 def reglages():
@@ -61,7 +61,7 @@ def fait(scene, at, f, cle, n):
     q = apercu_image.prend(scene, at, f, n)
     if q is None:
         return False
-    tex, octets, _c = q
+    tex, octets = q
     RESERVE.pose(cle, tex, octets, n)
     apercu_image.rends(RESERVE.partis)
     if _vie["chaud"]:                                   # la première paie la mise en route de la carte graphique : elle ne dit rien des suivantes
@@ -74,9 +74,20 @@ def rangs(p, tete):
     return RESERVE.rangs(p[1], ordre(tete, p[2], p[3]))
 
 
+def octets(scene, at):
+    """Ce que pèse une image de cette compo, vue ainsi"""
+    c = apercu_cadre.mesure(scene, at)
+    return 4 * c[2][0] * c[2][1] if c else 0
+
+
 def capacite(scene, at):
-    c = apercu_image.cadre(scene, at)
-    return RESERVE.tient(c[2] * c[3] * 4) if c else 1
+    return RESERVE.tient(octets(scene, at))
+
+
+def finesse(cle, taille):
+    """Échantillons de l'image gardée ; presque rien si elle est plus petite que ce que la vue demande : elle se lit, et se refait au repos. 0 : pas gardée"""
+    n = RESERVE.finesse(cle)
+    return n if not n or RESERVE.images[cle][0].width >= taille[0] - 1 else .5
 
 
 def premiers(scene):
@@ -94,7 +105,7 @@ def suivante(scene, p, soigne, tete):
     RESERVE.allege(R)
     apercu_image.rends(RESERVE.partis)
     vus, max_ = set(), capacite(scene, p[0])
-    reste = None
+    reste, taille = None, apercu_cadre.mesure(scene, p[0])[2]
     for f in ordre(tete, p[2], p[3]):
         k = p[1][f]
         if k in vus:
@@ -102,7 +113,7 @@ def suivante(scene, p, soigne, tete):
         vus.add(k)
         if len(vus) > max_:
             break
-        q = RESERVE.finesse(k)
+        q = finesse(k, taille)
         if not q:
             return f, vite
         if q < n and reste is None:
@@ -174,7 +185,7 @@ def _tour():
 
 def _remplit(s, p, f, n, soigne):
     at, cles, t, tete = p[0], p[1], time.perf_counter(), s.frame_current
-    ici = cles.get(tete)
+    ici, vue = cles.get(tete), apercu_image.cadrage(s, at)
     with apercu_image.ailleurs(s, at):
         while True:
             if not fait(s, at, f, cles[f], n):
@@ -184,9 +195,12 @@ def _remplit(s, p, f, n, soigne):
             if q is None:
                 break
             f, n = q
-    tex = RESERVE.prend(ici) if ici else None           # la vue repart de ses premiers échantillons à chaque retour : l'image gardée la couvre, et rien ne tremble
+        if ici in RESERVE and _vie["tete"][:2] != (ici, vue) and s.ak_channel == "RGB" and not s.ak_exposure and not s.ak_alpha:      # sinon la barre du viewer repeint tout
+            apercu_image.rends([_vie["tete"][2]] if _vie["tete"][2] else [])
+            _vie["tete"] = ici, vue, apercu_image.prend_vue(s, at, tete, pleine(s))
+    tex = _vie["tete"][2] if _vie["tete"][:2] == (ici, vue) else None      # la vue repart de ses premiers échantillons à chaque retour : l'image gardée la couvre, et rien ne tremble
     maintenant = time.perf_counter()
-    _vie["couvre"] = (tex, apercu_image.cadre(s, at), at[2].as_pointer(), ici, maintenant) if tex else None
+    _vie["couvre"] = (tex, vue, at[2].as_pointer(), ici, maintenant) if tex else None
     if maintenant - _vie["vu"] > .15:
         _vie["vu"] = maintenant
         T().redraw()
@@ -194,7 +208,7 @@ def _remplit(s, p, f, n, soigne):
 
 
 def couverture():
-    """Dans le dessin de la vue, pendant le remplissage : (image, cadre), ou None"""
+    """Dans le dessin de la vue, pendant le remplissage : l'image de la vue telle qu'elle était, ou None"""
     c, q = bpy.context, _vie["couvre"]
     if q is None or _vie["lit"] or q[2] != c.region.as_pointer() or time.perf_counter() - q[4] > 1 or not libre():
         return None
@@ -202,54 +216,31 @@ def couverture():
     if s.ak_2d and (s.ak_onion or c.mode != "OBJECT"):       # sous l'image, il y a les pelures et les traits bruts : on dessine dessus
         return None
     d = apercu_cles.derniere(s)
-    if d is None or d.get(s.frame_current) != q[3] or apercu_image.cadre(s, (c.window, c.area, c.region, c.space_data)) != q[1]:
+    if d is None or d.get(s.frame_current) != q[3] or apercu_image.cadrage(s, (c.window, c.area, c.region, c.space_data)) != q[1]:
         return None
-    return q[0], q[1]
+    return q[0]
 
 
 def vide():
     """Libère toutes les images"""
     RESERVE.vide()
     apercu_image.rends(RESERVE.partis)
-    _vie.update(couvre=None, faute=0)
+    _vie.update(couvre=None, faute=0, tete=(None, None, None))
     geste()
 
 
-def _dessous():
-    """Avant les poignées du kit : l'image gardée couvre la vue pendant le remplissage"""
-    try:
-        if in_comp(bpy.context.scene):
-            apercu_image.vue_dessinee()
-            q = couverture()
-            if q:
-                apercu_image.montre(*q)
-    except Exception:
-        _vie["couvre"] = None
-        traceback.print_exc()
-
-
-_poignee = None
-
-
 def register():
-    """Inscrit tôt : ce que les autres dessinent dans la vue passe par-dessus"""
-    global _poignee
     if bpy.app.background:
         return
     apercu_cles.branche(True)
     _vie.update(marche=True, couvre=None, su=None, faute=0, lit=False)
-    _poignee = bpy.types.SpaceView3D.draw_handler_add(_dessous, (), "WINDOW", "POST_PIXEL")
     bpy.app.timers.register(_tour, first_interval=2, persistent=True)
 
 
 def unregister():
-    global _poignee
     _vie["marche"] = False
     if bpy.app.timers.is_registered(_tour):
         bpy.app.timers.unregister(_tour)
-    if _poignee:
-        bpy.types.SpaceView3D.draw_handler_remove(_poignee, "WINDOW")
-        _poignee = None
     vide()
     apercu_cles.branche(False)
     apercu_image.oublie()

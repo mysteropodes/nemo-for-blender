@@ -483,6 +483,9 @@ f apercu_2d 1/2
 f apercu_2d 2/2
 f apercu_lecture
 f apercu_gestes
+f apercu_zoom simple
+f apercu_zoom reglages
+f apercu_zoom lourd
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8

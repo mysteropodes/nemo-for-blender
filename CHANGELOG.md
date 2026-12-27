@@ -32,6 +32,9 @@
 
 **Changed**
 - Nemo Kit no longer names other companies' programs on screen: the keys option is now called **Motion design shortcuts**, and files are named by their format (`.psd`, `.ai`, `.jsx`). Nothing else changes, and the command search still finds the old words.
+- **The playback preview keeps its frames when you move the view.** Zoom, pan, rotate or mirror the view, show one channel or change the exposure: the green bar stays, and playback goes on while you do it. Before, any of these started it again from zero or stopped it.
+- The playback preview follows *Resolution*: at half resolution, four times more frames fit in the same memory. Zoom in, and its frames play at once, then get sharper when you rest.
+- Kept frames play back more smoothly on comps with effects: the view no longer computes the effects underneath.
 
 **Fixed**
 - A comp that only holds other comps or closed folders no longer says “Empty comp” over their bars. When every layer is shy and hidden, the timeline now says so.
@@ -40,11 +43,13 @@
 - Turning a position expression into keyframes no longer stops with an error.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
+- With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.
+- The playback preview keeps frames no larger than the comp itself. It still steps aside for a snapshot, a region of interest, and a comp placed through its own camera.
 
 ## [0.8.4] - 2026-12-26, for Mac, Windows and Linux
 

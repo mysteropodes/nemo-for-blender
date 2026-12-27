@@ -1,10 +1,10 @@
-"""L'aperçu en mémoire : prendre l'image de la vue à une image donnée, la garder sur la carte graphique, la remontrer. Rien ici ne décide quoi garder.
+"""L'aperçu en mémoire : prendre la compo à une image donnée, la garder sur la carte graphique, la remontrer. Rien ici ne décide quoi garder.
 On ne dessine que si une fenêtre l'a déjà fait et qu'elle est toujours là : fenêtre fermée, Blender peut être sans carte graphique, et il tombe."""
 import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cles, fusion_tranches, fusion_vue
+from . import anim2d, apercu_cadre, apercu_cles, fusion_tranches, fusion_vue
 from .comp import frame
 from .filmed import films
 from .units import in_comp
@@ -39,11 +39,6 @@ def cadre(scene, at):
     return (x0, y0, x1 - x0, y1 - y0) if x1 - x0 > 4 and y1 - y0 > 4 else None
 
 
-def tournee(r3):
-    """La vue est-elle tournée ou retournée (canvas.py) ? Le cadre n'est alors plus droit à l'écran"""
-    return abs(getattr(r3, "view_camera_roll", 0.0)) > 1e-6 or getattr(r3, "use_view_flip_x", False)
-
-
 def _lit(x):
     out = []
     for p in x.bl_rna.properties:
@@ -54,16 +49,18 @@ def _lit(x):
 
 
 def regard(scene, at):
-    """Tout ce qui, dans la vue, change l'image : sa place, son zoom, ses réglages d'affichage. None : cette vue ne se garde pas"""
-    w, a, r, sp = at
-    r3, c = sp.region_3d, cadre(scene, at)
-    if c is None or scene.ak_channel != "RGB" or scene.ak_exposure or scene.ak_alpha or scene.ak_see_shot or scene.ak_2d and scene.ak_flot.look != "NONE" or scene.render.use_border or bpy.context.window_manager.ak_native:
-        return None                                     # couches, exposition, damier, instantané : la barre du viewer les peint par-dessus l'image
-    if tournee(r3):
-        return None
+    """Tout ce qui, dans la vue, change l'image de la compo. Ni son zoom, ni sa place, ni son angle : l'image gardée les suit (apercu_peint.py). None : cette vue ne se garde pas"""
+    _w, _a, _r, sp = at
+    if apercu_cadre.mesure(scene, at) is None or scene.ak_see_shot or scene.render.use_border or bpy.context.window_manager.ak_native:
+        return None                                     # l'instantané se montre à la place de la compo ; la zone cible n'en calcule qu'un morceau
     montre = [(k, getattr(sp, k)) for k in dir(sp) if k.startswith("show_object_viewport_")]
-    return repr((r.width, r.height, c, round(r3.view_camera_zoom, 4), tuple(r3.view_camera_offset), _lit(sp.shading), montre, sp.local_view is not None, sp.use_local_collections, sp.use_render_border, sp.clip_start, sp.clip_end,
+    return repr((_vide(scene), [q for q in _lit(sp.shading) if q[0] != "use_compositor"], apercu_cadre.DESSOUS.reglage(sp), montre, sp.local_view is not None, sp.use_local_collections, sp.use_render_border, sp.clip_start, sp.clip_end,
                  bpy.context.preferences.system.anisotropic_filter))
+
+
+def _vide(scene):
+    """Le damier et la couche Alpha ont besoin de ce qui est vide ; ailleurs, le fond compte comme une image"""
+    return scene.render.film_transparent and (scene.ak_alpha or scene.ak_channel == "A")
 
 
 # ---------------------------------------------------------------- la carte graphique
@@ -82,14 +79,17 @@ def _nuanceur(quoi):
     return _gpu[quoi]
 
 
-def _pose(quoi, tex, org, boite):
-    x, y, w, h = boite
+def _pose(quoi, tex, org, coins):
     sh = _nuanceur(quoi)
     gpu.state.blend_set("NONE")
     sh.bind()
     sh.uniform_float("org", org)
     sh.uniform_sampler("img", tex)
-    batch_for_shader(sh, "TRI_FAN", {"pos": [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]}).draw(sh)
+    batch_for_shader(sh, "TRI_FAN", {"pos": coins}).draw(sh)
+
+
+def _coins(x, y, w, h):
+    return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
 
 
 def _copie(tex, org, taille, dans):
@@ -99,12 +99,17 @@ def _copie(tex, org, taille, dans):
     with fb.bind(), gpu.matrix.push_pop(), gpu.matrix.push_pop_projection():
         gpu.matrix.load_matrix(Matrix.Identity(4))
         gpu.matrix.load_projection_matrix(Matrix(((2 / taille[0], 0, 0, -1), (0, 2 / taille[1], 0, -1), (0, 0, 1, 0), (0, 0, 0, 1))))
-        _pose("copie", tex, org, (0, 0, *taille))
+        _pose("copie", tex, org, _coins(0, 0, *taille))
 
 
 def montre(tex, c):
-    """Peint une image gardée à sa place, dans le dessin de la vue"""
-    _pose("ecran", tex, (-c[0], -c[1]), c)
+    """Peint une image gardée à sa place, pixel pour pixel. c : (x, y, largeur, hauteur)"""
+    _pose("ecran", tex, (-c[0], -c[1]), _coins(*c))
+
+
+def montre_dans(tex, coins):
+    """Peint une image de toute la vue, dans ces quatre coins"""
+    _pose("ecran", tex, (0, 0), coins)
 
 
 def vue_dessinee():
@@ -221,33 +226,63 @@ def _fond(scene, at, n):
     return True
 
 
-def prend(scene, at, f, n):
-    """(image, octets, cadre) de la compo à l'image f, en n échantillons. La compo reste à l'image f : à l'appelant de revenir. None : pas possible maintenant"""
-    w, _a, r, sp = at
-    c = cadre(scene, at)
-    if c is None or not possible():
-        return None
+def _va(scene, at, f, n):
+    """Amène la compo à l'image f, calques, vue et modes de fusion compris. False : pas possible maintenant"""
     if scene.frame_current != f or scene.frame_subframe:
         scene.frame_set(f)
     else:
-        w.view_layer.update()
-    sp.region_3d.update()                               # la caméra a pu bouger, ou changer d'échelle : la vue ne le sait qu'à son prochain dessin
-    if not _fond(scene, at, n):
-        return None
-    toile = _gpu.get("toile")
-    if toile is None or (toile.width, toile.height) != (r.width, r.height):
-        toile = _gpu["toile"] = gpu.types.GPUOffScreen(r.width, r.height, format="RGBA8")
-    e, r3 = scene.evaluated_get(w.view_layer.depsgraph), sp.region_3d
-    avant = e.eevee.taa_samples, sp.overlay.show_overlays
+        at[0].view_layer.update()
+    at[3].region_3d.update()                            # la caméra a pu bouger, ou changer d'échelle : la vue ne le sait qu'à son prochain dessin
+    return _fond(scene, at, n)
+
+
+def _dessine(scene, at, n, taille, vue, proj, ou):
+    """La vue dessinée à part, en n échantillons, sans ses tracés. Rend la toile : elle resservira"""
+    w, _a, r, sp = at
+    toile, e = _gpu.get("toile"), scene.evaluated_get(w.view_layer.depsgraph)
+    if toile is None or (toile.width, toile.height) != taille:
+        toile = None
+        _gpu.pop("toile", None)
+        toile = _gpu["toile"] = gpu.types.GPUOffScreen(*taille, format="RGBA8")      # une seule à la fois : Blender garde pour chacune de quoi dessiner toute une vue
+    avant = e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size
     try:
-        e.eevee.taa_samples, sp.overlay.show_overlays = n, False
-        with fusion_vue.offscreen(scene, w.view_layer, r, sp):
-            toile.draw_view3d(scene, w.view_layer, sp, r, r3.view_matrix, r3.window_matrix, do_color_management=True, draw_background=True)
+        e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = n, False, "1"        # la toile a déjà la taille voulue
+        with ou:
+            toile.draw_view3d(scene, w.view_layer, sp, r, vue, proj, do_color_management=True, draw_background=not _vide(scene))
     finally:
-        e.eevee.taa_samples, sp.overlay.show_overlays = avant
-    tex = _texture(c[2:])
-    _copie(toile.texture_color, c[:2], c[2:], tex)
-    return tex, c[2] * c[3] * 4, c
+        e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = avant
+    return toile
+
+
+def prend(scene, at, f, n):
+    """(image, octets) de toute la compo à l'image f, en n échantillons. La compo reste à l'image f : à l'appelant de revenir. None : pas possible maintenant"""
+    if not possible() or not _va(scene, at, f, n):
+        return None
+    q, dg = apercu_cadre.mesure(scene, at), at[0].view_layer.depsgraph
+    if q is None:
+        return None
+    cam = scene.camera.evaluated_get(dg)
+    toile = _dessine(scene, at, n, q[2], cam.matrix_world.normalized().inverted(), apercu_cadre.projection(scene, dg, *q[:2]), apercu_cadre.seul(scene, at))
+    tex = _texture(q[2])
+    _copie(toile.texture_color, (0, 0), q[2], tex)
+    return tex, q[2][0] * q[2][1] * 4
+
+
+def prend_vue(scene, at, f, n):
+    """L'image de la vue telle qu'elle est à l'écran, au pixel, même tournée ou agrandie : elle ne sert qu'à couvrir l'image où l'on est. None : pas possible maintenant"""
+    if not possible() or not _va(scene, at, f, n):
+        return None
+    r, r3, taille = at[2], at[3].region_3d, (at[2].width, at[2].height)
+    toile = _dessine(scene, at, n, taille, r3.view_matrix, r3.window_matrix, contextlib.nullcontext())
+    tex = _texture(taille)
+    _copie(toile.texture_color, (0, 0), taille, tex)
+    return tex
+
+
+def cadrage(scene, at):
+    """Ce que la vue montre de la compo : son zoom, sa place, son angle"""
+    r3 = at[3].region_3d
+    return at[2].width, at[2].height, round(r3.view_camera_zoom, 4), tuple(r3.view_camera_offset), getattr(r3, "view_camera_roll", 0.0), getattr(r3, "use_view_flip_x", False), scene.render.preview_pixel_size
 
 
 @contextlib.contextmanager

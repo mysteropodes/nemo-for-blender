@@ -1,5 +1,4 @@
 """Les modes de fusion d'After, dans la vue : quand refaire l'image, et la suite des tranches. Une tranche : fusion_tranches.py ; l'écran : fusion_ecran.py"""
-import contextlib
 import math
 import traceback
 import bpy
@@ -8,7 +7,7 @@ from mathutils import Matrix
 from . import fx_comp
 from .comp import get_background
 from .fusion_ecran import _aside, _asides, _find, _follow, _picture, _ready, _screen, _set
-from .fusion_ordre import LIVE, NAME, OPA, VIEW, drawn, flat, plain, program, straight, wanted
+from .fusion_ordre import LIVE, NAME, OPA, drawn, flat, plain, program, straight, wanted
 from .fusion_tranches import _pass, _pool, _slice, _take, _view
 from .reperes import in_comp
 
@@ -136,22 +135,6 @@ def _effect(at, o, src, dst, org):
         sp.shading.use_compositor = keep[1]
     with dst.bind():
         _pass("BACK", off.texture_color, off.texture_color, org, (0, 0, 0, 0))
-
-
-@contextlib.contextmanager
-def offscreen(scene, layer, reg, sp):
-    """Pendant un dessin de la vue à part, les coordonnées se comptent depuis la zone et non depuis le cadre : l'écran doit le savoir"""
-    from .comp import frame
-    f = frame(type("C", (), {"region": reg, "space_data": sp, "scene": scene}), reg, sp.region_3d) if "prog" in _view and VIEW in scene else None
-    s = f and scene.evaluated_get(layer.depsgraph)
-    if f:
-        w, h = f[2] - f[0], f[3] - f[1]
-        s[VIEW] = [reg.width / w, reg.height / h, -f[0] / w, -f[1] / h]
-    try:
-        yield
-    finally:
-        if f:
-            s[VIEW] = [1.0, 1.0, 0.0, 0.0]
 
 
 def _later(f, wait=0.0):

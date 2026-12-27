@@ -75,7 +75,7 @@ def refait_():
 def zoome(z): return lambda: setattr(A("VIEW_3D").spaces.active.region_3d, "view_camera_zoom", A("VIEW_3D").spaces.active.region_3d.view_camera_zoom + z)
 def taille(w, h): return lambda: (setattr(S().render, "resolution_x", w), setattr(S().render, "resolution_y", h))
 FIN = [pousse("base"), *cas("avant annulation", lambda: O("Titre").location.__setitem__(1, 2)), lambda: O("Fond").location.__setitem__(1, -1), pousse("fond"), *cas("fond déplacé", lambda: None), annule, *cas("annulé", lambda: None, (N, N)), refait_, *cas("rétabli", lambda: None, (N, N)),
-       *cas("zoom", zoome(3), (0, 0)), *cas("zoom rendu", zoome(-3), (N, N)), *cas("taille de la compo", taille(1080, 1080), (0, 0)), *cas("taille rendue", taille(1920, 1080), (N, N)), *cas("calque supprimé", lambda: bpy.data.objects.remove(O("D2")))]
+       *cas("zoom", zoome(3), (N, N)), *cas("zoom rendu", zoome(-3), (N, N)), *cas("taille de la compo", taille(1080, 1080), (0, 0)), *cas("taille rendue", taille(1920, 1080), (N, N)), *cas("calque supprimé", lambda: bpy.data.objects.remove(O("D2")))]
 COUPES = (0, 6, 10, 13, 17, 21, 25, 31)               # PARTIE=1/8 à 7/8 : des morceaux qui se suffisent ; 8/8 : l'annulation et la vue ; un f à la fin : avec modes de fusion
 Q = os.environ.get("CAS"); L = [c for c in CAS]; m = len(L) // 2 + 1; L = L[:m] if Q == "1" else L[m:] if Q == "2" else L if not Q else []
 if PA and not Q: i = int(PA[0]); Q = "3" if i == 8 else PA; L = CAS[COUPES[i - 1]:COUPES[i]] if i < 8 else []; assert len(CAS) == COUPES[-1]

@@ -3,7 +3,7 @@ import bpy
 from . import fx_comp
 from .comp import drop_scene
 from .dossier import LOW
-from .fusion_ordre import ASIDE, EXACT, NAME, SCREEN, TURN, VIEW, kinds
+from .fusion_ordre import ASIDE, EXACT, NAME, PLAN, SCREEN, TURN, kinds
 from .net import Net
 
 
@@ -25,7 +25,7 @@ def _fit(scene):
 
 def _ready(scene, o, size):
     """L'écran est-il déjà en place ? Sinon c'est un minuteur qui s'en charge : on ne crée ni ne change rien pendant que Blender calcule la scène"""
-    return o is not None and not o.hide_viewport and o.parent == scene.camera and VIEW in scene and EXACT in scene and tuple(_picture(o).size) == size and all(abs(a - b) < 1e-5 * max(1, abs(b)) for a, b in zip(o[SCREEN], _fit(scene)))
+    return o is not None and not o.hide_viewport and o.parent == scene.camera and o.active_material.get(PLAN) and EXACT in scene and tuple(_picture(o).size) == size and all(abs(a - b) < 1e-5 * max(1, abs(b)) for a, b in zip(o[SCREEN], _fit(scene)))
 
 
 # Les effets d'un calque, dans la vue : une petite scène à part (un plan qui montre l'image, l'arbre du calque), dessinée par le compositeur de la vue. Rien n'est écrit dans la copie de travail de la compo.
@@ -112,11 +112,9 @@ def _shown(uv):
     return m
 
 
-def _window(net):
-    w = net("ShaderNodeSeparateXYZ", {0: net("ShaderNodeTexCoord").outputs["Window"]}).outputs      # par la caméra, Blender compte ces coordonnées depuis le cadre
-    k = net("ShaderNodeAttribute", attribute_type="VIEW_LAYER", attribute_name=VIEW).outputs
-    q = net("ShaderNodeSeparateColor", {0: k["Color"]}).outputs
-    return net("ShaderNodeCombineXYZ", {0: net.math("MULTIPLY_ADD", w[0], q[0], q[2]), 1: net.math("MULTIPLY_ADD", w[1], q[1], k["Alpha"])}).outputs[0]
+def _plan(net):
+    """L'écran couvre le cadre et le suit, même dans une vue tournée ou en miroir : sa place dans l'image se lit sur lui"""
+    return net.vec("MULTIPLY_ADD", net("ShaderNodeTexCoord").outputs["Object"], (.501, .501, 0), (.5, .5, 0))
 
 
 def _set(o, size):
@@ -133,10 +131,15 @@ def _screen(scene, size):
         o = bpy.data.objects.new(NAME, me)
         o[SCREEN], o[LOW] = [0.0] * 6, 1
         o.hide_render = o.hide_select = o.show_in_front = True
-        me.materials.append(_shown(_window))
+        me.materials.append(_shown(_plan))
+        me.materials[0][PLAN] = True
         scene.collection.objects.link(o)
-    if VIEW not in scene:
-        scene[VIEW] = [1.0, 1.0, 0.0, 0.0]
+    if not o.active_material.get(PLAN):                 # un projet d'avant la 0.8.5 : cet écran-là restait droit dans une vue tournée
+        old, img = o.active_material, _picture(o)
+        o.data.materials[0] = _shown(_plan)
+        o.active_material[PLAN] = True
+        bpy.data.materials.remove(old)
+        bpy.data.images.remove(img)
     if EXACT not in scene:
         scene[EXACT] = 0.0
     if o.parent != scene.camera:
