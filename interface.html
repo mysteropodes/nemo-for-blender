@@ -96,11 +96,12 @@
 <h2 id="several-viewers">Several viewers <a class="anchor" href="#several-viewers" aria-label="Link to this section">#</a></h2>
 <p>An extra viewer shows another comp, or the same one from elsewhere, next to the open comp.</p>
 <ul>
-<li>The button at the top right of the comp opens a viewer. There can be six. They move, detach and close like the panels, and are saved with the project.</li>
+<li>The button at the top right of the comp opens a viewer. There can be six. They move and close like the panels, and are saved with the project.</li>
+<li><b class="ui">Detach</b>, at the top right of the viewer, puts it in its own window, on a second screen for example. <b class="ui">Attach back</b>, in the same place, returns it. In a narrow viewer, only the icon shows.</li>
 <li><strong>Padlock closed</strong>: the viewer stays on its comp while you work in another one. What you change on one side shows on the other. <strong>Padlock open</strong>: it follows the open comp.</li>
 <li>Double-click in a viewer to open its comp. Layers only move in the open comp.</li>
 <li>The bar at the bottom sets this viewer only: zoom, resolution, 3D view, transparency, guides, channels, exposure. Nothing changes in the comp or in the render.</li>
-<li>During playback, only the open comp plays. The other viewers catch up when it stops.</li>
+<li>During playback, only the open comp plays. The other viewers catch up when it stops. When you drag the playhead over the frames kept by the <a href="#preview-in-memory">preview</a>, the viewers on the open comp follow, and the others catch up when you let go.</li>
 </ul>
 <h3 id="3d-views">3D views <a class="anchor" href="#3d-views" aria-label="Link to this section">#</a></h3>
 <p>The <b class="ui">Active Camera</b> menu, under the comp and under each viewer, shows the scene from elsewhere: front, left, top, back, right, bottom and three custom views. Alt+drag turns around the comp. Every layer shows its outline, and blue lines show what the camera sees. Blend modes and adjustment layers do not show in these views; go back to <b class="ui">Active Camera</b> for the final picture.</p>
@@ -162,11 +163,12 @@
 <li>Tick <b class="ui">Preview in Memory</b>, in the <b class="ui">View</b> menu, in the small arrow next to the play button, or in the Nemo Kit preferences.</li>
 <li>Set the work area with <kbd>B</kbd> and <kbd>N</kbd>.</li>
 <li>Leave everything alone for a moment: a green bar moves along the ruler. It marks the frames that are ready.</li>
-<li>Play.</li>
+<li>Play, or drag the playhead: over the green part, the pictures show at once.</li>
 </ol>
 <ul>
 <li><b class="ui">Preview memory (MB)</b> sets how much room to take. If the work area does not fit, only part of it is kept.</li>
 <li><b class="ui">Purge Preview</b> frees it.</li>
+<li>While you drag, a green playhead with its time follows the mouse. The blue one stays where you started: <kbd>Esc</kbd> goes back there. Outside the green part, the pictures are computed as usual. With Blender's audio scrubbing, or the onion skin on, the preview steps aside.</li>
 <li>It also works in 2D animation. Change a key: only the frames it touches are computed again.</li>
 <li>Zoom, pan, rotate or mirror the view: the frames that are ready stay ready, even during playback. A single channel or the exposure do not erase them either.</li>
 <li>After zooming in, they play at once, then get sharper when you rest, up to the size of the comp.</li>
@@ -222,6 +224,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-project-panel">The Project panel</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#several-viewers">Several viewers</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#comments">Comments</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li><li><a href="#what-changes-in-blender">What Nemo Kit changes in Blender</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.5. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

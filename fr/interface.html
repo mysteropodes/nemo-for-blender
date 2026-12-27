@@ -96,11 +96,12 @@
 <h2 id="several-viewers">Plusieurs viewers <a class="anchor" href="#several-viewers" aria-label="Lien vers cette section">#</a></h2>
 <p>Un viewer de plus montre une autre compo, ou la même vue d'ailleurs, à côté de la compo ouverte.</p>
 <ul>
-<li>Le bouton en haut à droite de la compo ouvre un viewer. Il peut y en avoir six. Ils se rangent, se détachent et se ferment comme les volets, et s'enregistrent avec le projet.</li>
+<li>Le bouton en haut à droite de la compo ouvre un viewer. Il peut y en avoir six. Ils se rangent et se ferment comme les volets, et s'enregistrent avec le projet.</li>
+<li><b class="ui">Détacher</b>, en haut à droite du viewer, le met dans sa propre fenêtre, sur un deuxième écran par exemple. <b class="ui">Rattacher</b>, au même endroit, le remet en place. Dans un viewer étroit, seule l'icône s'affiche.</li>
 <li><strong>Cadenas fermé</strong> : le viewer reste sur sa compo pendant que tu travailles dans une autre. Ce que tu changes d'un côté se voit de l'autre. <strong>Cadenas ouvert</strong> : il suit la compo ouverte.</li>
 <li>Double-clique dans un viewer pour ouvrir sa compo. Les calques ne se déplacent que dans la compo ouverte.</li>
 <li>La barre du bas règle ce viewer seulement : zoom, résolution, vue 3D, transparence, repères, couches, exposition. Rien ne change dans la compo ni au rendu.</li>
-<li>Pendant la lecture, seule la compo ouverte joue. Les autres viewers se mettent à jour à l'arrêt.</li>
+<li>Pendant la lecture, seule la compo ouverte joue. Les autres viewers se mettent à jour à l'arrêt. Quand tu tires la tête de lecture sur les images gardées par l'<a href="#preview-in-memory">aperçu</a>, les viewers de la compo ouverte suivent, et les autres rattrapent quand tu lâches.</li>
 </ul>
 <h3 id="3d-views">Vues 3D <a class="anchor" href="#3d-views" aria-label="Lien vers cette section">#</a></h3>
 <p>Le menu <b class="ui">Caméra active</b>, sous la compo et sous chaque viewer, montre la scène d'ailleurs : face, gauche, dessus, dos, droite, dessous et trois vues libres. Alt+glisser tourne autour de la compo. Chaque calque montre son contour, et des lignes bleues montrent ce que voit la caméra. Dans ces vues, les modes de fusion et les calques d'effets ne se voient pas ; reviens à <b class="ui">Caméra active</b> pour l'image finale.</p>
@@ -162,11 +163,12 @@
 <li>Coche <b class="ui">Aperçu en mémoire</b>, dans le menu <b class="ui">Affichage</b>, dans la petite flèche à côté du bouton de lecture, ou dans les préférences de Nemo Kit.</li>
 <li>Règle la zone de travail avec <kbd>B</kbd> et <kbd>N</kbd>.</li>
 <li>Ne touche à rien un moment : une barre verte avance dans la règle. Elle marque les images prêtes.</li>
-<li>Lance la lecture.</li>
+<li>Lance la lecture, ou tire la tête de lecture : sur la partie verte, les images s'affichent tout de suite.</li>
 </ol>
 <ul>
 <li><b class="ui">Mémoire de l&#x27;aperçu (Mo)</b> fixe la place à prendre. Si la zone de travail n'y tient pas, seule une partie est gardée.</li>
 <li><b class="ui">Vider l&#x27;aperçu</b> rend cette place.</li>
+<li>Pendant que tu tires, une tête verte avec son temps suit la souris. La bleue reste à ton point de départ : <kbd>Échap</kbd> y revient. Hors de la partie verte, les images se calculent comme d'habitude. Avec le son joué en tirant (réglage de Blender) ou la pelure d'oignon, l'aperçu se met de côté.</li>
 <li>Il marche aussi en animation 2D. Change une clé : seules les images concernées se recalculent.</li>
 <li>Zoome, déplace, tourne ou retourne la vue : les images prêtes le restent, même pendant la lecture. Une seule couche et l'exposition ne les effacent pas non plus.</li>
 <li>Après un zoom avant, elles se relisent tout de suite, puis se refont plus nettes au repos, sans dépasser la taille de la compo.</li>
@@ -222,6 +224,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-project-panel">Le panneau Projet</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#several-viewers">Plusieurs viewers</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#comments">Commentaires</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li><li><a href="#what-changes-in-blender">Ce que Nemo Kit change dans Blender</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

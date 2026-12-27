@@ -31,7 +31,7 @@
 <li><kbd>Maj</kbd> garde les côtés égaux, <kbd>Alt</kbd> dessine depuis le centre.</li>
 <li>Un simple clic pose la forme à sa taille par défaut. Un double-clic sur l'outil la fait aux mesures de la compo.</li>
 <li>Tiens <kbd>Espace</kbd> pendant que tu traces pour déplacer la forme.</li>
-<li>Si une image est choisie, la forme dessinée devient son masque. Désélectionne d'abord (<kbd>F2</kbd>) pour une forme libre.</li>
+<li>Si un calque est choisi, <a href="#shape-or-mask"><b class="ui">Forme</b> ou <b class="ui">Masque</b></a>, en haut de la compo, dit ce que tu dessines.</li>
 </ul>
 <p>Le cube de la barre d'outils dessine des volumes : <b class="ui">Cube 3D</b>, <b class="ui">Sphère 3D</b>, <b class="ui">Cylindre 3D</b>, <b class="ui">Cône 3D</b>. Ils portent leur propre ombrage, sans lumière à poser.</p>
 <h3 id="fill-and-stroke">Fond et contour <a class="anchor" href="#fill-and-stroke" aria-label="Lien vers cette section">#</a></h3>
@@ -77,6 +77,13 @@
 <p><kbd>Maj</kbd>+<kbd>G</kbd> ouvre <b class="ui">Modifier les lignes</b> : tire une ligne et elle plie en douceur, tire un point et son voisinage suit. Le mode <b class="ui">Aimant</b> pousse les points avec un cercle.</p>
 <p>Encore <kbd>G</kbd>, et c'est la <a href="mattes-blending.html#mask-feather"><b class="ui">Plume de contour progressif</b></a>, qui adoucit un bord par endroits.</p>
 <p><kbd>Alt</kbd>+<kbd>W</kbd> découpe une image à la plume : fais le tour, ferme le tracé.</p>
+<h3 id="shape-or-mask">Forme ou masque <a class="anchor" href="#shape-or-mask" aria-label="Lien vers cette section">#</a></h3>
+<p>Avec la plume ou un outil de forme, choisis un calque : deux boutons apparaissent en haut de la compo. <b class="ui">Forme</b> dessine sur un nouveau calque, ou continue la forme choisie à la plume. <b class="ui">Masque</b> découpe le calque choisi.</p>
+<ul>
+<li>Au départ, une image reçoit un masque, et les autres calques une forme. Ton choix tient ensuite jusqu'à ce que tu en changes, les images d'un côté, les autres calques de l'autre.</li>
+<li>Changer en plein tracé termine le tracé en cours.</li>
+<li>Sur <b class="ui">Masque</b>, un double-clic sur un outil de forme pose un masque aux mesures du calque.</li>
+</ul>
 <h3 id="nulls-on-points">Des nuls sur un tracé <a class="anchor" href="#nulls-on-points" aria-label="Lien vers cette section">#</a></h3>
 <p>Avec la <b class="ui">Plume</b> ou <b class="ui">Modifier les lignes</b>, clic droit sur un point : le menu pose des nuls sur ce point, sur les points choisis, ou sur tout le tracé.</p>
 <ul>
@@ -178,6 +185,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.5. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>
