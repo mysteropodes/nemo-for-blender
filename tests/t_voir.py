@@ -147,7 +147,7 @@ def nouveau(): op("NEW")
 def places(n):
     def f():
         s = S(); Z = {z[0]: z[3] for z in voir.zones()}; H = {k: voir.echelle(voir.etat[k], s, r) * s.render.resolution_y for k, r in Z.items()}
-        ok(f"{n} viewers : chacun montre une image lisible", len(Z) == n and min(H.values()) > {1: 200, 2: 200, 3: 130, 4: 110}[n], {k: (Z[k].width, Z[k].height, round(h)) for k, h in H.items()}); photo(f"places{n}")
+        ok(f"{n} viewers : chacun montre une image lisible", len(Z) == n and min(H.values()) > {1: 200, 2: 200, 3: 130, 4: 110}[n] / bpy.context.preferences.system.ui_scale, {k: (Z[k].width, Z[k].height, round(h)) for k, h in H.items()}); photo(f"places{n}")
     return f
 def garde_zoom(): regle("ZOOM", "V1", "75"); voir.etat["V1"].centre = (12.0, -7.0); D["blend"] = OUT + "/zoom.blend"; bpy.ops.wm.save_as_mainfile(filepath=D["blend"]); bpy.ops.wm.open_mainfile(filepath=D["blend"])
 def zoom_relu(): v = voir.etat.get("V1"); ok("projet relu : le zoom et le cadrage du viewer reviennent", v is not None and v.zoom and abs(v.zoom - .75) < .01 and abs(v.centre[0] - 12) < 1, v and (v.zoom, v.centre)); photo("zoom_relu")

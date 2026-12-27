@@ -109,6 +109,8 @@ def barre(self, context):
         l.menu("AK_MT_voir_plus", text="", icon="THREE_DOTS")
     else:
         _reglages(l, context, k, v, icon)
+    if place < 9:                                       # tout petit : le temps ne tiendrait pas entier
+        return
     l.separator_spacer()
     l.label(text=tc.show(s, v.fait[1] if v.fait and v.fait[0] == s.session_uid else s.frame_current), translate=False)
 
