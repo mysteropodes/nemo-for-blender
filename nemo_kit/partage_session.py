@@ -1,0 +1,330 @@
+"""Travailler à plusieurs : la session. Fait le lien entre le réseau (partage_fil.py), le projet (partage_etat.py) et ce que montre l'écran (partage_ui.py, partage_vue.py).
+Tout passe par une seule horloge, qui ne touche au projet que quand personne ne tient rien à la souris. Rien ne tourne tant qu'aucun partage n'est ouvert."""
+import os
+import threading
+import time
+import uuid
+import bpy
+from bpy.app.handlers import persistent
+from . import partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_etat, partage_fil, partage_messages, rangement, remarques_compo
+from .partage_medias import Medias, en_voyage
+from .reperes import gesture
+
+PAS, CALCUL, VIF = .05, .35, .08                        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées
+MODES = {"OBJECT", "PAINT_GREASE_PENCIL"}
+_session, VOIR = [None], []                             # VOIR : appelés quand l'écran est à redessiner
+dernier = [""]                                          # ce qu'il reste à dire d'une session finie
+
+
+def ouverte():
+    return _session[0]
+
+
+class Session:
+    def __init__(self, nom, hote):
+        self.nom, self.hote, self.moi, self.role = nom[:40] or "Moi", hote, 0 if hote else None, "modifier"
+        self.dossier = os.path.join(rangement.dossier("partages"), time.strftime("%Y-%m-%d-") + uuid.uuid4().hex[:6])
+        self.medias, self.fil = Medias(self.dossier), partage_fil.Fil()
+        self.gens = {0: {"nom": self.nom, "teinte": partage_messages.TEINTES[0], "role": "modifier"}} if hote else {}
+        self.etat, self.dit, self.attente, self.gardes, self.manque, self.demandes = None, "", [], {}, [], []
+        self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = {}, {}, None, set(), {}, None
+        self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
+
+    # ------------------------------------------------------------ ouvrir, rejoindre, finir
+    def ouvre(self, port=0, box=True):
+        s = partage_code.secret()
+        port = self.fil.ecoute(partage_fil.cles(s), port)
+        self.etat = partage_etat.Etat(0, self.medias)
+        self.etat.note()
+        self.secret = s
+        self._codes([(a, port) for a in partage_code.ici()] or [("127.0.0.1", port)])
+        if box:
+            self.dit = "Ouverture de la box…"
+            threading.Thread(target=self._box, args=(port,), daemon=True).start()
+
+    def _codes(self, adresses):
+        self.adresses = adresses
+        self.codes = {r: partage_code.ecrit(r, self.secret, adresses) for r in partage_code.ROLES}
+
+    def _box(self, port):
+        """Hors du fil de Blender : une box met parfois des secondes à répondre. Le bail d'une heure est renouvelé"""
+        while not self.fil.fini:
+            q = partage_box.ouvre(port)
+            if self.fil.fini:
+                if q:
+                    partage_box.ferme(q)
+                return
+            self.box = q or False
+            for _ in range(2400):
+                if self.fil.fini:
+                    break
+                time.sleep(1)
+        if self.box:
+            partage_box.ferme(self.box)
+
+    def rejoint(self, code):
+        self.role, s, L = partage_code.lit(code)
+        self.dit = "Connexion…"
+        self.fil.rejoint(self.role, partage_code.cle(s, self.role), L)
+
+    def finit(self, dit=""):
+        self.fil.arrete()
+        if _session[0] is self:
+            _session[0] = None
+            _eteint()
+        dernier[0] = dit
+        redessine()
+
+    # ------------------------------------------------------------ l'horloge
+    def passe(self):
+        for q in self.fil.ramasse():
+            self._evenement(q)
+            if _session[0] is not self:
+                return
+        if self.hote and self.box is not None and not isinstance(self.box, str):
+            self._box_dite()
+        if self.etat is None and not self.attente:
+            return
+        t = time.monotonic()
+        if self.etat is not None and t - self.vif > VIF:
+            self.vif = t
+            partage_messages.dit_ici(self)
+        if occupe():
+            return
+        if self.annulee and self.etat is not None:
+            self.annulee = False
+            self.fait(self.etat.annule, self.rejoue)
+        if self.attente:
+            self.flotte()
+            fin = t + .25                               # l'écran garde la main entre deux arrivées
+            while self.attente and time.monotonic() < fin and _session[0] is self and self._peut(self.attente[0]):
+                partage_messages.projet(self, *self.attente.pop(0))
+            redessine()
+        elif t - self.calcul > CALCUL:
+            self.calcul = t
+            self.flotte()
+
+    @staticmethod
+    def _peut(q):
+        """Le calque sur lequel on dessine n'est pas remplacé sous la main"""
+        o = bpy.context.view_layer.objects.active if bpy.context.mode != "OBJECT" else None
+        return o is None or o.get(E.PART) not in {**q[1].get("noms", {}), **dict.fromkeys(q[1].get("retire", ()))}
+
+    def fait(self, f, *a):
+        """Pendant qu'on accorde le projet, ce qui bouge n'est pas noté comme un geste d'ici"""
+        self.pose = True
+        try:
+            return f(*a)
+        finally:
+            self.pose = False
+
+    def flotte(self):
+        """Envoie ce qui a changé ici"""
+        if self.etat is None or self.role != "modifier":
+            return
+        for m, blocs in self.fait(self.etat.cherche):
+            self.envoie(m, self.emballe(m, blocs))
+
+    def emballe(self, m, blocs):
+        if not blocs:
+            return b""
+        L, chemins = self.medias.liste(self.annonces)
+        if L:
+            m["medias"] = L
+            self.annonces |= {q["id"] for q in L}
+        with en_voyage(chemins):
+            return colis.emballe(blocs, os.path.join(self.dossier, "envoi.blend"))
+
+    # ------------------------------------------------------------ parler aux autres
+    def envoie(self, m, b=b"", sauf=None, a=None):
+        """Un message du projet part dans l'ordre, avec ou sans colis"""
+        m = {"de": self.moi, **m}
+        for n in self.fil.tous():
+            if n != sauf and (a is None or n == a) and (not self.hote or n in self.gens):
+                self.fil.envoie(n, m, b)
+
+    def vite(self, m, cle=None, sauf=None):
+        """Un petit message : il double les colis, et le suivant de la même clé le remplace"""
+        for n in self.fil.tous():
+            if n != sauf and (not self.hote or n in self.gens):
+                self.fil.envoie(n, m, None, cle)
+
+    def _evenement(self, q):
+        quoi, n = q[0], q[1]
+        if quoi == "entre" and not self.hote:
+            self.dit = "Réception du projet…"
+            self.fil.envoie(n, {"t": "salut", "nom": self.nom, "blender": list(bpy.app.version[:2]), "protocole": partage_messages.PROTOCOLE})
+        elif quoi == "rate":
+            self.finit("Personne ne répond à cette invitation. Le partage est-il encore ouvert, et les deux machines peuvent-elles se joindre ?")
+        elif quoi == "sort":
+            if not self.hote:
+                self.finit("Le partage est fini. Le projet reste ouvert chez vous." if self.etat else dernier[0] or "La liaison a été coupée.")
+            elif n in self.gens:
+                self.dit = f"{self.gens.pop(n)['nom']} est parti"
+                self.ici.pop(n, None)
+                partage_messages.dit_gens(self)
+        elif quoi == "message":
+            try:
+                partage_messages.recoit(self, n, q[2], q[3], partage_messages.role(self, n))
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError, OSError) as e:       # un message mal formé ne casse pas Blender
+                self.refuse(n, e)
+        redessine()
+
+    def refuse(self, n, e):
+        print("Nemo Kit : message de partage refusé :", type(e).__name__, e)
+        self.dit = "Un message reçu a été refusé"
+        if self.hote:
+            self.fil.renvoie(n)
+
+    def panne(self, e):
+        import traceback
+        traceback.print_exc()
+        self.dit = f"Erreur : {e}"
+
+    def _box_dite(self):
+        q, self.box = self.box, "dite"
+        self.dit = ""
+        self.dehors = bool(q)
+        if q:
+            self._codes([*self.adresses[:partage_code.ADRESSES - 1], (q["adresse"], q["port"])])
+            self.box = "ouverte"
+        redessine()
+
+    # ------------------------------------------------------------ garder de quoi rejouer
+    def range(self, m, b):
+        """Un colis reçu, gardé sur le disque le temps du partage"""
+        if not b:
+            return None
+        n, p = len(self.gardes) + 1, os.path.join(self.dossier, f"recu_{len(self.gardes) + 1}.colis")
+        with open(p, "wb") as f:
+            f.write(b)
+        self.gardes[n] = p, {k: m.get(k) for k in ("noms", "c", "t")}
+        return n
+
+    def rejoue(self, g):
+        p, m = self.gardes[g]
+        with open(p, "rb") as f:
+            return self.deballe(f.read()), m
+
+    def deballe(self, b):
+        p = os.path.join(self.dossier, "recu.blend")
+        colis.desserre(b, p)
+        return p
+
+
+# ---------------------------------------------------------------- Blender
+def occupe():
+    c = bpy.context
+    return c.mode not in MODES or gesture() or bpy.app.is_job_running("RENDER") or any(w.screen.is_animation_playing for w in c.window_manager.windows)
+
+
+def redessine():
+    for f in VOIR:
+        f()
+
+
+def _horloge():
+    s = _session[0]
+    if s is None:
+        return None
+    try:
+        c = bpy.context
+        if c.window is None and c.window_manager.windows:
+            with c.temp_override(window=c.window_manager.windows[0]):
+                s.passe()
+        else:
+            s.passe()
+    except Exception as e:                              # une erreur ne doit pas couper les autres : on la dit, et l'horloge continue
+        import traceback
+        traceback.print_exc()
+        s.dit = f"Erreur : {e}"
+        s.pannes = getattr(s, "pannes", 0) + 1
+        if s.pannes > 20:
+            s.finit("Le partage s'est arrêté après trop d'erreurs. Votre projet est resté ouvert.")
+    return PAS if _session[0] is not None else None
+
+
+@persistent
+def _change(_s, depsgraph=None):
+    s = _session[0]
+    if s is not None and s.etat is not None and depsgraph is not None:
+        s.etat.sali(depsgraph)
+
+
+@persistent
+def _annule(*_a):
+    if _session[0] is not None:
+        _session[0].annulee = True
+
+
+@persistent
+def _autre_projet(*_a):
+    """On ouvre un autre projet : le partage s'arrête là"""
+    s = _session[0]
+    if s is not None and not s.pose:
+        s.finit("Le partage s'est arrêté : un autre projet a été ouvert.")
+
+
+HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post", _annule), ("load_pre", _autre_projet))
+
+
+def _remarques(s, L):
+    q = _session[0]
+    if q is not None and q.etat is not None and E.PART in s:
+        q.vite({"t": "rem", "c": s[E.PART], "L": L})
+
+
+def _allume():
+    for h, f in HOOKS:
+        if f not in getattr(bpy.app.handlers, h):
+            getattr(bpy.app.handlers, h).append(f)
+    if _remarques not in remarques_compo.CHANGE:
+        remarques_compo.CHANGE.append(_remarques)
+    if not bpy.app.timers.is_registered(_horloge):
+        bpy.app.timers.register(_horloge, first_interval=PAS, persistent=True)
+
+
+def _eteint():
+    if bpy.app.timers.is_registered(_horloge):
+        bpy.app.timers.unregister(_horloge)
+    for h, f in HOOKS:
+        if f in getattr(bpy.app.handlers, h):
+            getattr(bpy.app.handlers, h).remove(f)
+    if _remarques in remarques_compo.CHANGE:
+        remarques_compo.CHANGE.remove(_remarques)
+
+
+def partage(nom, port=0, box=True):
+    """Ouvre le projet aux autres → la session"""
+    if bpy.data.libraries and any(x.library for k in ("scenes", "objects", "materials", "images", "node_groups") for x in getattr(bpy.data, k)):
+        raise ValueError("Ce projet lit d'autres fichiers .blend : rendez-les locaux avant de le partager")
+    s = _session[0] = Session(nom, True)
+    dernier[0] = ""
+    try:
+        s.fait(s.ouvre, port, box)
+    except Exception:
+        s.finit()
+        raise
+    _allume()
+    redessine()
+    return s
+
+
+def entre(nom, code):
+    s = Session(nom, False)
+    s.rejoint(code)                                     # lève Illisible avant de rien changer
+    _session[0], dernier[0] = s, ""
+    _allume()
+    redessine()
+    return s
+
+
+def arrete(dit=""):
+    if _session[0] is not None:
+        _session[0].finit(dit)
+
+
+def unregister():
+    arrete()
+
+

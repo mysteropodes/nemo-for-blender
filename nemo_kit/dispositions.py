@@ -13,6 +13,7 @@ HAUT, BAS = [300, 1160, 308], [1440, 345]
 ARBRE = {"d": "r", "n": [{"d": "c", "n": ["L", "VIEW", "R"], "t": HAUT}, {"d": "c", "n": ["TIME", "KEASE"], "t": BAS}], "t": [670, 374]}
 SHORT = {"AK_PT_presets": "Liste d'effets", "AK_PT_text": "Caractère", "AK_PT_comp": "Compo", "AK_PT_layers": "Calques", "AK_PT_tools": "Outils", "AK_PT_controls": "Effets", "AK_PT_kbar": "Boutons", "AK_PT_queue": "Rendu"}
 SUITE = {"AK_PT_pelure"}                                # un volet arrivé devant celui qui donne son identifiant à l'onglet
+DISCRETS = {"AK_PT_commentaires", "AK_PT_partage"}      # cachés tant qu'on ne les demande pas : menu Fenêtre, ou la recherche
 noms = {}                                               # volet : le titre qu'il affiche. Rempli par docking
 origine = {}                                            # volet : l'onglet que dit sa classe
 fermes = []                                             # volets que leur classe veut repliés au départ
@@ -100,6 +101,8 @@ def tidy(d):
                     else:                               # juste après l'onglet qui le précédait
                         before = [j for j, t in enumerate(G[s]) if t[0] in rang[:rang.index(name)]]
                         G[s].insert(max(before, default=-1) + 1, [name, [k]])
+    d["hidden"] += [k for k in noms if k in DISCRETS and k not in seen]
+    seen |= DISCRETS
     for k in noms:                                      # un volet que cette table ne connaît pas encore
         if k not in seen:
             t = _onglet(G, origine[k])
@@ -225,6 +228,8 @@ def ramene(d, k):
         q[1][1].insert(min(i, len(q[1][1])), k)
     elif g in d["G"]:
         d["G"][g].insert(min(j, len(d["G"][g])), [tab, [k]])
+    elif k in DISCRETS:
+        d["G"]["R"].append([own(k), [k]])
 
 
 def neuf(d):

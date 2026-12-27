@@ -1,0 +1,140 @@
+"""Travailler à plusieurs : les images, vidéos, sons et polices que cite le projet. Chacun a un numéro ; celui qui ne l'a pas le demande, et ne reçoit que des fichiers annoncés, rangés dans le dossier du partage.
+Dans ce qui voyage, un chemin n'est jamais celui du disque d'où il vient : « //Médias/numéro/nom »."""
+import hashlib
+import mmap
+import os
+import re
+import shutil
+import bpy
+from . import partage_sur, projet_lu as P, sound
+from .projet_liens import elsewhere as en_voyage, sequence
+from .pixels import relit
+
+DOSSIER = "Médias"
+VOYAGE = re.compile(r"[/\\]" + DOSSIER + r"[/\\]([0-9a-f]{16})[/\\]([^/\\]+)$")
+IMAGES = 20000                                          # fichiers au plus pour une séquence
+
+
+class Medias:
+    def __init__(self, base):
+        self.base, self.dossier = base, os.path.join(base, DOSSIER)
+        self.fichiers, self.fiches, self.ids = {}, {}, {}        # {numéro: {nom: chemin}}, {numéro: ce qu'on en dit}, {(chemin, taille, date): numéro}
+        os.makedirs(self.dossier, exist_ok=True)
+
+    # ------------------------------------------------------------ ce qu'on a
+    def numero(self, chemin):
+        m = VOYAGE.search(chemin)
+        if m and os.path.normpath(chemin).startswith(os.path.normpath(self.dossier) + os.sep):
+            return m[1]
+        st = os.stat(chemin)
+        k = chemin, st.st_size, st.st_mtime_ns
+        if k not in self.ids:
+            self.ids[k] = hashlib.sha256(repr((os.path.basename(chemin), k[1:], self.base)).encode()).hexdigest()[:16]
+        return self.ids[k]
+
+    def liste(self, connus=()):
+        """Les médias du projet ouvert → (fiches à annoncer, {chemin: chemin de voyage}). connus : numéros déjà annoncés, qu'on ne redit pas"""
+        out, chemins = [], {}
+        L = [(x.path, x.kind) for x in P.media()] + [(P.full(f.filepath, f.library), "POLICE") for f in bpy.data.fonts if f.filepath and f.filepath != "<builtin>" and not f.packed_file]
+        for p, sorte in L:
+            if not os.path.isfile(p):
+                continue
+            try:
+                partage_sur.nom_sur(os.path.basename(p))
+            except partage_sur.Refuse:
+                continue
+            i = self.numero(p)
+            chemins[p] = f"//{DOSSIER}/{i}/{partage_sur.nom_sur(os.path.basename(p))}"
+            if i not in self.fiches:
+                F = sequence(p)[:IMAGES] if sorte == "SEQUENCE" else [p]
+                self.fichiers[i] = {partage_sur.nom_sur(os.path.basename(f)): f for f in F or [p]}
+                self.fiches[i] = {"id": i, "noms": list(self.fichiers[i]), "poids": sum(map(os.path.getsize, self.fichiers[i].values()))}
+            if i not in connus:
+                out.append(self.fiches[i])
+        return out, chemins
+
+    def ouvre(self, i, nom):
+        """Les octets d'un fichier annoncé, lus au fur et à mesure de l'envoi. None s'il n'est pas (encore) ici"""
+        p = self.fichiers.get(i, {}).get(nom)
+        if p is None or not os.path.isfile(p):
+            return None
+        with open(p, "rb") as f:
+            return mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) if os.path.getsize(p) else b""
+
+    # ------------------------------------------------------------ ce qu'on reçoit
+    def annonce(self, L):
+        """Ce que l'autre a → [(numéro, nom)] qui manquent ici"""
+        out = []
+        for q in L[:5000]:
+            i, noms = q["id"], [partage_sur.nom_sur(n) for n in q["noms"][:IMAGES]]
+            if not re.fullmatch(r"[0-9a-f]{16}", i):
+                raise partage_sur.Refuse("numéro de média refusé")
+            if i in self.fiches:
+                continue
+            self.fiches[i] = {"id": i, "noms": noms, "poids": int(q["poids"])}
+            self.fichiers[i] = {n: os.path.join(self.dossier, i, n) for n in noms}
+            out += [(i, n) for n in noms if not os.path.isfile(self.fichiers[i][n])]
+        return out
+
+    def garde(self, i, nom, b):
+        """Range un fichier demandé. Vrai si ce média est complet"""
+        p = self.fichiers[i][nom]
+        if not os.path.normpath(p).startswith(os.path.normpath(self.dossier) + os.sep):
+            raise partage_sur.Refuse("fichier non demandé")
+        if shutil.disk_usage(self.dossier).free < len(b) + 2 ** 28:
+            raise OSError("plus de place sur le disque")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + ".part", "wb") as f:
+            f.write(b)
+        os.replace(p + ".part", p)
+        return all(os.path.isfile(q) for q in self.fichiers[i].values())
+
+    def _ici(self, v):
+        m = VOYAGE.search(v) if isinstance(v, str) else None
+        return self.fichiers.get(m[1], {}).get(m[2]) or os.path.join(self.dossier, m[1], m[2]) if m else None
+
+    def permis(self, v):
+        """Ce chemin est-il celui d'un média du partage ?"""
+        p = os.path.normpath(bpy.path.abspath(v))
+        return p.startswith(os.path.normpath(self.dossier) + os.sep) or any(p == q for F in self.fichiers.values() for q in F.values())
+
+    def pose(self, L):
+        """Les chemins de voyage deviennent ceux du dossier de ce partage"""
+        for x in L:
+            if isinstance(x, (bpy.types.Image, bpy.types.Sound)):
+                p = self._ici(x.filepath)
+                if p and isinstance(x, bpy.types.Image):
+                    x.filepath_raw = p
+                elif p and x.filepath != p:
+                    x.filepath = p
+            elif isinstance(x, bpy.types.Object) and self._ici(x.get("ak_son")):
+                x["ak_son"] = self._ici(x["ak_son"])
+            elif isinstance(x, bpy.types.Scene) and x.sequence_editor:
+                for q in x.sequence_editor.strips_all:
+                    if self._ici(q.get("ak_de")):
+                        q["ak_de"] = self._ici(q["ak_de"])
+
+    def polices(self):
+        """Blender ne laisse pas changer le fichier d'une police : celle qui manque ici est remplacée par la même, lue dans le dossier du partage"""
+        for x in list(bpy.data.fonts):
+            if x.packed_file or not x.filepath or x.filepath == "<builtin>" or os.path.isfile(P.full(x.filepath, x.library)):
+                continue
+            nom = re.split(r"[/\\\\]", x.filepath)[-1]
+            p = next((F[nom] for F in self.fichiers.values() if nom in F and os.path.isfile(F[nom])), None)
+            if p:
+                q = bpy.data.fonts.load(p, check_existing=True)
+                x.user_remap(q)
+                bpy.data.fonts.remove(x)
+
+    def arrive(self, i):
+        """Ce média est là : les calques qui l'attendaient le montrent"""
+        d = os.path.join(self.dossier, i) + os.sep
+        for x in bpy.data.images:
+            if P.full(x.filepath, x.library).startswith(d):
+                relit(x)
+        self.polices()
+        for s in bpy.data.scenes:
+            if s.get("ak_compo") and any(str(o.get("ak_son", "")).startswith(d) for o in s.objects if o):
+                sound.settle(s)
+        P.stale()
+

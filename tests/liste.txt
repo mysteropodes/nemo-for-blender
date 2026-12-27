@@ -610,3 +610,8 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+l t_remarques
+l t_partage
+l t_partage_droits
+l t_partage_sur
+f remarques_ecran

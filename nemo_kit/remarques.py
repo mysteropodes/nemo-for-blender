@@ -104,9 +104,11 @@ def range_(L):
 
 
 def remplace(L, source, nouveaux):
-    """Tous les commentaires d'une source, remplacés d'un coup ; ceux des autres ne bougent pas"""
+    """Tous les commentaires d'une source, remplacés d'un coup ; ceux des autres ne bougent pas. Celui qui n'y est plus reste noté effacé, sinon il reviendrait de chez ceux avec qui l'on travaille"""
     N = [q for x in nouveaux if (q := propre({**x, "source": source})) is not None]
-    return range_([*(r for r in L if r["source"] != source), *N])
+    la = {q["id"] for q in N}
+    partis = [r if r["efface"] else change(r, efface=True, texte="", traits=[], reponses=[]) for r in L if r["source"] == source and r["id"] not in la]
+    return range_([*(r for r in L if r["source"] != source), *N, *partis])
 
 
 # ---------------------------------------------------------------- retoucher
