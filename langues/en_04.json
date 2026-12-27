@@ -498,7 +498,7 @@
 "Polygone (Q)": "Polygon (Q)",
 "Étoile (Q)": "Star (Q)",
 "Plume (G)": "Pen (G)",
-"Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Sur une image choisie : masque": "Click: corner. Drag: curve. First point: close. On the path: add a point. Alt+click: corner or curve. Cmd+click: delete. On a selected image: mask",
+"Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Avec un calque choisi : forme ou masque, au choix en haut de la compo": "Click: corner. Drag: curve. First point: close. On the path: add a point. Alt+click: corner or curve. Cmd+click: delete. With a layer selected: shape or mask, chosen at the top of the comp",
 "Texte (Cmd+T)": "Type (Cmd+T)",
 "Cliquer dans la compo, puis taper. Échap pour finir": "Click in the comp, then type. Esc to finish",
 "Pinceau (Cmd+B)": "Brush (Cmd+B)",

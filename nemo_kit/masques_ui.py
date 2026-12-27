@@ -2,7 +2,7 @@
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from mathutils.geometry import interpolate_bezier
-from . import caches, comp_lu, fx_unites, masques, mattes, panes, pen, pen_points, plume_masque, tl_data, tl_places, trace
+from . import caches, comp_lu, fx_unites, masques, mattes, panes, pen, pen_choix, pen_points, plume_masque, tl_data, tl_places, trace
 from .gfx import Pen, fit, icon
 from .mattes_image import OP
 from .outil_actif import current
@@ -22,7 +22,7 @@ def take(context, o, i):
         T().pick(context, [o])
     masques.choose(o, i)
     now = current(context)
-    if context.mode == "OBJECT" and (now not in PLUMES or now == "PEN" and o.type == "CURVE"):
+    if context.mode == "OBJECT" and (now not in PLUMES or now == "PEN" and pen_choix.fait(context) == pen_choix.FORME):
         bpy.ops.nemo_kit.tool(tool="ROTO")
     pen.cur.update(o="", s=-1)
     pen.sel.update(o="", s=-1, i=-1)
