@@ -132,6 +132,8 @@ Its safe mode (`BLENDER_MCP_SAFE_MODE=1`) accepts the `bpy.ops.nemo_kit` command
 
 ### What to tell the AI
 
+In a fresh Blender, open the Motion workspace first: **Create the Motion workspace** button, or `bpy.ops.nemo_kit.start()`. That is where scripts ask their questions.
+
 Paste this at the start of the conversation, with the file `docs/PILOTER.md`:
 
 > You work in Blender with the Nemo Kit extension. A comp is a scene, a layer is an object. Use the `bpy.ops.nemo_kit` commands and the `ak_…` properties, not hand-made geometry. Go in small steps, and after each one read the state again and look at the image through the camera. Do not save over my project without asking me. If a `.jsx` script asks for a permission, do not answer for me: stop and tell me.
@@ -167,7 +169,7 @@ Through MCP:
 from bl_ext.user_default.nemo_kit import js, scripts
 js.available()                   # needed in 0.8.5, see the traps
 r = scripts.launch("/path/annonce.jsx")
-print(r.err, r.log)
+print(r.err, r.log, "waiting for an answer" if r.wait else "")
 ```
 
 ### In Python, for what only the kit has
@@ -176,7 +178,7 @@ print(r.err, r.log)
 import bpy
 O = bpy.ops.nemo_kit
 O.comp_new(comp_name="Annonce", preset="16_9", rate="25", seconds=3)
-bpy.context.window.scene = bpy.data.scenes["Annonce"]
+s = bpy.context.window.scene = bpy.data.scenes["Annonce"]
 
 O.add_layer(kind="RECT", color=(.1, .3, 1))       # SOLID TEXT RECT ELLIPSE NULL GRADIENT ADJUST
 o = bpy.context.object                            # the layer just added
@@ -188,7 +190,7 @@ o.name = "Card"
 | place | `o.ak_x = 400`, `o.ak_y = 300`: pixels, from the top left corner |
 | scale, rotate | `o.ak_sx = 60` (in %, Y follows), `o.ak_r = 45` (degrees) |
 | make transparent | `o.ak_opacity = 50` |
-| set a keyframe | `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
+| set a keyframe | `s.frame_set(25); o.ak_x = 1500`, then `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
 | ease its keyframes | `O.ease(mode="BOTH")` |
 | change a text | `o.data.body = "Hello"` |
 | animate a text | `O.animate_text(style="UP", by="0", out="IN")` |
@@ -212,7 +214,8 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **The first frame is number 0** in a new comp. At 25 frames per second, one second falls on frame 25.
 - **Colors are linear**, as everywhere in Blender, in `.jsx` scripts too. `(.1, .3, 1)` shows as a light blue, not as `#1A4DFF`. To start from a screen color, with `v` between 0 and 1: `v / 12.92` if `v <= .04045`, else `((v + .055) / 1.055) ** 2.4`.
 - **Nemo Kit 0.8.5, first script.** If nothing has loaded the JavaScript engine yet, `bpy.ops.nemo_kit.script_run` can fail with `cannot unpack non-iterable bool object`. Call `js.available()` first; 0.8.6 no longer needs it. `nemo.py` already does.
-- **A script that wants to write a file, run a command, export or save asks first**, in a window inside Blender. You answer, not the AI: tell it to wait and let you know. Without a window nobody can answer: export with `nemo.py rendre`, and save with `--vers`.
+- **Go to the frame before changing a layer that is already animated**: `scene.frame_set(25)`, then `o.ak_x = 1500`, then the keyframe. On such a layer, `ak_x` and the others set a keyframe on the current frame by themselves: otherwise the second value replaces the first and nothing moves.
+- **A script that wants to write a file, run a command, export or save asks first**, in a window inside Blender. You answer, not the AI: tell it to wait and let you know. The question shows in the Motion workspace, on the right, **Scripts** tab: anywhere else, the script waits and shows nothing. In code, `r.wait` says a question is waiting, while `r.err` and `r.log` stay empty. Without a window nobody can answer: export with `nemo.py rendre`, and save with `--vers`.
 - **`{'FINISHED'}` does not prove that a `.jsx` worked.** Its error is only a warning. Read `r.err`, or use `nemo.py`.
 - **The module name** is `bl_ext.user_default.nemo_kit` if you installed the kit from its `.zip`. The middle word changes if you put it in another extension repository.
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.
@@ -222,9 +225,9 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 
 ## What was tried
 
-On 27 December 2026, on Linux, with Blender 5.3.1 and Nemo Kit 0.8.5:
+On 27 December 2026, on Linux and on a Mac, with Blender 5.3.1 and Nemo Kit 0.8.5:
 
 - every order of `nemo.py`, both examples, export to MP4, ProRes and PNG;
 - the Blender Lab server 1.0.3, without a window, and MCP for Blender 2.7.0, with a window: make a comp, layers, keyframes, an effect, an animated text, run a `.jsx`, read the state, render an image. A small program stood in for the AI.
 
-Not yet: Mac and Windows, the step-by-step installation from Claude Desktop or Claude Code, export to H.265, WebM and sound only.
+Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265, WebM and sound only.
