@@ -1,6 +1,6 @@
 # Every file
 
-The 674 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 676 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -605,6 +605,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `pinceau_fond.py` | Pinceau de remplissage : peindre large SOUS le trait, sans l'abîmer |
 | `pivot.py` | Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After |
 | `planche_vue.py` | Le volet « Planche » : une vignette par dessin clé du calque choisi, ou de la compo posée |
+| `points_souris.py` | Double-clic sur un calque de forme : les points de son tracé apparaissent et se modifient à la souris, sans prendre la plume |
+| `points_trace.py` | Les points du tracé qu'on modifie à la souris : lesquels sont choisis, où ils sont à l'écran, et ce qu'il y a sous le curseur |
 | `preferences.py` | Les préférences de l'extension : raccourcis, alignement, influence des lissages, lecteur des modes de fusion, habillage |
 | `presets_ops.py` | Les commandes des préréglages : garder, reposer, ranger, donner |
 | `presets_vitrine.py` | Le volet « Préréglages » : les miens dans leurs dossiers, puis ceux qui sont livrés, chacun avec sa petite animation |

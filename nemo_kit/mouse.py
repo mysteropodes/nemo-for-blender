@@ -511,7 +511,7 @@ class AK_OT_context_menu(bpy.types.Operator):
 
 
 class AK_OT_edit_text(bpy.types.Operator):
-    "Double-clic sur un texte : le modifier. Échap pour sortir"
+    "Double-clic sur un texte : le modifier. Sur une forme : ses points. Échap pour sortir"
     bl_idname = "nemo_kit.edit_text"
     bl_label = "Modifier le texte"
     bl_options = {"REGISTER", "UNDO"}
@@ -523,7 +523,7 @@ class AK_OT_edit_text(bpy.types.Operator):
             dossier_ouvert.enter(context, dossier.folder(o, context.scene))       # double-clic sur un dossier : l'ouvrir seul
             return {"FINISHED"}
         if in_comp(context.scene) and o and o.type == "CURVE" and o.get("ak_calque") and o.select_get() and not o.hide_select and not self.leave:
-            return bpy.ops.nemo_kit.tool(tool="PEN")   # double-clic sur une forme : ses points
+            return bpy.ops.nemo_kit.points_edit()      # double-clic sur une forme : ses points, à la souris
         if not in_comp(context.scene) or not o or o.type != "FONT" or (not self.leave and not o.select_get()):
             return {"PASS_THROUGH"}
         bpy.ops.object.mode_set(mode="OBJECT" if self.leave else "EDIT")
