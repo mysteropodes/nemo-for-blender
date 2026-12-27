@@ -4,6 +4,7 @@ import shutil
 import time
 import bpy
 from . import projet_lu as P, sound
+from .pixels import relit
 
 LIMIT = 20.0                                            # secondes : un disque entier choisi par erreur ne bloque pas Blender plus longtemps
 
@@ -18,7 +19,7 @@ def point(x, path):
         if i.library is None and isinstance(i, (bpy.types.Image, bpy.types.Sound)):
             i.filepath = path
             if isinstance(i, bpy.types.Image):
-                i.reload()
+                relit(i)
     for s in bpy.data.scenes:
         if s.sequence_editor and s.get("ak_compo"):
             sound.settle(s)

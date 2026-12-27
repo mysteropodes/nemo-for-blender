@@ -12,6 +12,12 @@ def safe(name, default="image"):
     return s if s and s.upper() not in {"CON", "PRN", "AUX", "NUL"} else default
 
 
+def relit(img):
+    """Relire l'image sur le disque. Blender oublie alors où en est une suite d'images et cherche « 0000.png », en rose, jusqu'au changement d'image : la signaler comme changée la recale"""
+    img.reload()
+    img.update_tag()
+
+
 def png(path, a, icc=None):
     """a : tableau numpy hauteur × largeur × (1 à 4), en 8 ou 16 bits"""
     import numpy as np

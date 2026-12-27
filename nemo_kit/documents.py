@@ -2,6 +2,7 @@
 import os
 import bpy
 from .formats import LAYERED, OLD
+from .pixels import relit
 from .shapes2d import tidy
 
 SHARP = 2.0                                             # une image de vecteurs est dessinée deux fois plus grande que sa taille
@@ -167,7 +168,7 @@ class AK_OT_reload(bpy.types.Operator):
                     continue
                 for i in images(o):
                     if i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.filepath and os.path.isfile(bpy.path.abspath(i.filepath)):
-                        i.reload()
+                        relit(i)
                         n += 1
             except (ValueError, RuntimeError, OSError) as e:
                 self.report({"WARNING"}, str(e))

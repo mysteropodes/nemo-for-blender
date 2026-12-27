@@ -13,6 +13,7 @@ from .comp import PX
 from .couleurs import linear, srgb
 from .fx_noeuds import image_node
 from .fx_table import WIDE
+from .pixels import relit
 from .reperes import T, in_comp, scenes
 from .rive_options import CLE
 from .video_branche import bind
@@ -268,7 +269,7 @@ def releve():
         if d and d["id"] in ids:
             img = image_node(o).image
             img["ak_vu"] = hashlib.md5("".join(_suivi[d["id"]]).encode()).hexdigest()       # l'aperçu en mémoire voit ainsi que les images ont changé
-            img.reload()
+            relit(img)
             for w in bpy.context.window_manager.windows:
                 for a in w.screen.areas:
                     a.tag_redraw()
