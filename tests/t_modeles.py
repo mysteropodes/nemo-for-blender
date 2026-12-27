@@ -69,6 +69,7 @@ def lot():
     la = {q: tuple(q.location) for _c, q in cp.copies(B, A)}; neuves = cp.pose(C, B, 3, "RANGS"); M = [*la.values(), *(tuple(q.location) for q in neuves)]; ok("ni passer sur celles qui sont là", all(abs(a[0] - b[0]) > w * .99 or abs(a[1] - b[1]) > h * .99 for i, a in enumerate(M) if i >= len(la) for b in M[:i]) and all(tuple(q.location) == p for q, p in la.items()), M)
     va(B); ok("une compo ne se remplit pas d'elle-même", cp.remplit(C, B, [["x"]], "DESSUS") == (None, [])); va(A)
     f = autre(); ok("une police par son nom", cp.police(f.name) == f and cp.police("Police qui n'existe pas") is None)
+    vrai, sysfonts._index = sysfonts._index, {"arial": [("regular", f.filepath, 1.2)]}; ok("sur une machine qui a Arial : un nom inconnu reste inconnu, Arial se trouve", cp.police("Police qui n'existe pas") is None and cp.police("Arial") == f, cp.police("Arial")); sysfonts._index = vrai
     im = D.images.new("motif", 8, 8); q = os.path.join(OUT, "motif.png"); im.filepath_raw = q; im.file_format = "PNG"; im.save(); D.images.remove(im); ok("une image par son fichier, à côté du tableau", cp.image("motif.png", OUT) is not None and cp.image("rien.png", OUT) is None)
 def etagere():
     """Garder, poser dans un autre projet, ne pas l'apporter deux fois"""

@@ -88,5 +88,5 @@ def find(families, bold=False, italic=False):
             q = min(L, key=far)
             if want == "bold" and "bold" not in q[0] and k.startswith("helvetica") and fonts.get("arial"):      # la graisse est rangée dans un fichier que Blender ne lit qu'en partie : Arial a le même dessin
                 return min(fonts["arial"], key=far)[1:3] + (False,)
-            return q[1], q[2], i < len(families.split(",")) and name.lower() not in GENERIC or name.lower() == "arial"
+            return q[1], q[2], i < len(families.split(",")) and (name.lower() not in GENERIC or name.lower() == "arial")
     return None

@@ -95,9 +95,9 @@ def dessine(l, context):
     b.operator_context = "INVOKE_DEFAULT"
     b.operator("nemo_kit.expose_liste", text="Coller une liste…", icon="PASTEDOWN").do = "COLLE"
     b.operator("nemo_kit.expose_liste", text="Ouvrir un tableau…", icon="FILE_FOLDER").do = "FICHIER"
-    r.separator_spacer()
     if n > 1:
         b = r.row(align=True)
+        b.alignment = "RIGHT"
         _fait(b, "AVANT", "TRIA_LEFT")
         b.label(text=f"{p + 1} / {n}")
         _fait(b, "APRES", "TRIA_RIGHT")
