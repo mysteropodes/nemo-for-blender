@@ -17,7 +17,7 @@ Il n'y a pas de serveur MCP propre à Nemo Kit. Ceux qui existent pour Blender s
 Depuis la 0.8.6, une IA peut travailler dans ton projet sans rien installer d'autre. Menu **Fenêtre › Agent**, dans l'espace Motion :
 
 1. Choisis l'IA : Claude, OpenAI, Gemini, Mistral, OpenRouter, Ollama, LM Studio, ou un autre service qui parle comme OpenAI.
-2. Pour un service en ligne, colle ta clé. Elle se crée sur le site du service, qui fait payer ce que l'agent utilise. Ollama et LM Studio tournent sur ta machine, sans clé.
+2. Pour un service en ligne, colle ta clé. Elle se crée sur le site du service, qui fait payer ce que l'agent utilise. Ollama et LM Studio tournent sur ta machine, sans clé. Un abonnement Claude Max, Ultra ou Team comprend [un crédit mensuel](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) qui sert à ces clés. Pour te servir d'un abonnement Pro, passe par [le MCP](#2-le-mcp).
 3. Écris ce que tu veux. Tu peux joindre des images et des vidéos, coller une image copiée, ou montrer l'image de la compo.
 
 L'agent lit le projet, pose et anime des calques, règle des effets et regarde le résultat. Chaque action s'annule avec **Édition › Annuler**, et **Arrêter** le coupe tout de suite.
