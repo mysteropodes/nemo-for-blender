@@ -16,7 +16,7 @@
 **Security**
 - Before a script writes a file, runs a command, opens an application or saves the project, the permission question is now asked by Nemo Kit itself. All earlier versions are concerned.
 - A script that renders to a file, or that starts an export from a menu command, now asks too.
-- Permissions given with *Always for this script* start from zero: Nemo Kit asks you once more.
+- Permissions given with *Always for this script* start from zero: Nemo Kit asks you once more for each script. If the script changes, it asks again.
 
 ## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 
