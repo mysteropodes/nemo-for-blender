@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+**New**
+- **Import from Figma, by link**: copy the link of a frame in Figma, paste it in the comp (or File › *Import from Figma*), and its shapes, texts, images, masks, shadows and folders arrive as layers you can animate. A link to a whole file lists its frames: tick the ones you want, each becomes a comp. Transparent colors look as they do in Figma. The first time, Nemo Kit asks for a Figma access key: it stays on your computer, never in a project. A `figma.json` you already downloaded works too, with no key and no Internet.
+  Several shadows on one layer become one. Left out, and said so: inner shadows, background blur, image adjustments, tables and connectors.
+
+**Fixed**
+- A masked layer with a drop shadow could be drawn behind its own shadow.
+- Thin slivers of a shape under a mask could be missing in the render.
+
 ## [0.8.5] - in progress
 
 **New**

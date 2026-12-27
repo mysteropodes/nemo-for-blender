@@ -81,7 +81,7 @@ def gradient(m, g, origin, w, h):
 class Build:
     def __init__(self, context, doc):
         self.context, self.scene, self.doc, self.notes = context, context.scene, doc, doc.notes
-        self.order, self.mattes, self.made, self.doubts, self.known = [], [], [], 0, {}
+        self.order, self.mattes, self.made, self.posed, self.doubts, self.known = [], [], [], [], 0, {}
 
     def place(self, x, y):
         return (x - self.doc.w / 2) / PX, (self.doc.h / 2 - y) / PX
@@ -237,7 +237,7 @@ class Build:
             o.ak_scale_free = abs(sx / w - sy / h) > 1e-4 or k < 0
             o.scale = (sx / w, k * sy / h, 1)
             o.rotation_euler.z = -math.atan2(b, a)
-        return self.add(o, coll, p)
+        return self.soften(self.add(o, coll, p), p)
 
     def words(self, t, coll):
         name = clean(t.name or t.body.replace("\n", " "), "Texte")
@@ -272,6 +272,9 @@ class Build:
         if abs(ky - 1) > 1e-3:
             o.ak_scale_free = True
             o.scale.y = ky
+        if hasattr(t, "pose"):                          # un paragraphe règle lui-même son cadre et ses lignes
+            o.location.x, o.location.y = self.place(*t.pose(o, got))
+            self.posed.append((o, t))
         self.add(o, coll, t)
         if t.line is not None:
             line = t.line.mean() if isinstance(t.line, Grad) else t.line
@@ -281,6 +284,18 @@ class Build:
         if t.line is not None or t.shadow:
             o["ak_fx"] = json.dumps([[1, "stroke", True]] * (t.line is not None) + [[2, "shadow", True]] * bool(t.shadow))
             fx.rebuild(o)
+        return self.soften(o, t)
+
+    def soften(self, o, item):
+        """Le flou d'une image, d'un texte ou d'un groupe entier, après ses autres effets"""
+        blur = getattr(item, "blur", 0)
+        if blur:
+            st = json.loads(o.get("ak_fx") or "[]")
+            i = max((q[0] for q in st), default=0) + 1
+            self.effect(o, i, "blur", {"rayon": blur * 2.1})
+            o["ak_fx"] = json.dumps([*st, [i, "blur", True]])
+            if not isinstance(item, Group):
+                fx.rebuild(o)
         return o
 
     # -------- groupes
@@ -328,6 +343,7 @@ class Build:
         if item.shadow:
             self.drop(k, 1, item.shadow)
             k["ak_fx"] = json.dumps([[1, "shadow", True]])
+        self.soften(k, item)
         if item.hidden:
             c.ak_hide = True
         if item.mode != "NORMAL":
@@ -386,6 +402,8 @@ class Build:
             o.ak_ordre = first - n + i
         root["ak_rang"] = first - n - .5
         self.context.view_layer.update()
+        if self.posed:
+            self.posed[0][1].settle(self.context, self.posed)
         precomp.settle(s)
         for o, x, how in self.mattes:
             seen = isinstance(x, (Group, Shape, Picture, Words))

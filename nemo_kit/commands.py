@@ -12,7 +12,7 @@ def timeline_area(context):
     return voisine(context, "DOPESHEET_EDITOR", lambda a: a.spaces.active.mode != "TIMELINE")
 
 
-DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.vectorize", "nemo_kit.other_project", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
+DIALOGS = {"nemo_kit.stretch", "nemo_kit.solid", "nemo_kit.still", "nemo_kit.comp_new", "nemo_kit.keys_speed", "nemo_kit.cascade", "nemo_kit.keys_menu", "nemo_kit.layer_rename", "nemo_kit.help_keys", "nemo_kit.expression", "nemo_kit.find", "nemo_kit.import_footage", "nemo_kit.import_figma", "nemo_kit.figma_key", "nemo_kit.vectorize", "nemo_kit.other_project", "nemo_kit.go_time", "nemo_kit.quick_expr", "nemo_kit.replace"}
 
 
 class AK_OT_key(bpy.types.Operator):
