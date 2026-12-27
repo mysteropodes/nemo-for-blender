@@ -75,7 +75,6 @@
 - Drawing in space: the plane is held like a sheet. Pull one of its four edges to tilt it, the corner arrow to push it. When the plane you pick is seen edge-on, the view turns toward it, so a stroke is never refused. The cursor lies flat on the plane, and `Alt` + drag orbits from the camera view too.
 - Floating bar: its menu stays open while the mouse heads to it, even across the next button.
 - A whole comp taken from another project no longer renders empty when it holds blend modes. Projects where this happened are repaired when you open them.
-- A comp with blend modes shown through its own camera now renders in a Blender without Nemo Kit. It used to come out as a plain color there. Save the project once more with this version.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
