@@ -109,7 +109,13 @@ def cube():
     T.pick(C, [o])
     A.layer_3d()
     ok("le cube met la compo en perspective", S().camera.data.type == "PERSP" and reperes.is_3d(o))
-    ok("rien ne bouge à l'image", all(abs(x - y) < 2e-3 for q, r in ((a, vu(o)), (p, vu(b))) for x, y in zip(q, r)), (a, vu(o), p, vu(b)))
+    # le cube garde le rang du calque (un centième par rang) : la perspective ne le grossit que de ce rang, depuis le centre, comme les calques à plat. Rien d'autre ne doit bouger
+    D = S().camera.matrix_world.translation.z
+
+    def attendu(q, x):
+        return tuple(.5 + (v - .5) * D / (D - x.matrix_world.translation.z) for v in q)
+    ok("rien ne bouge à l'image, au rang près", all(abs(x - y) < 2e-4 for q, x_ in ((a, o), (p, b)) for x, y in zip(attendu(q, x_), vu(x_))), (attendu(a, o), vu(o), attendu(p, b), vu(b)))
+    ok("chacun à son rang", [round(x.matrix_world.translation.z, 4) for x in (o, b)] == [.01, .02], [x.matrix_world.translation.z for x in (o, b)])
     o.location.z = 1
     ok("plus près, il est plus grand", vu(o)[1] - vu(o)[0] > (a[1] - a[0]) * 1.1, (a, vu(o)))
     A.layer_3d()
