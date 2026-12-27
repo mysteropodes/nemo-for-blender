@@ -46,6 +46,9 @@ ok("trait ouvert : un vrai contour", s.fill is None and s.width == 4 and s.cap =
 q = n("FRAME", "Planche", 0, 0, 200, 100, n("RECTANGLE", "Carte", 150, 0, 100, 60, fills=[uni(1, 0, 0)]), fills=[uni(1, 1, 1)], clipsContent=True); st = documents.store("essai.figma")
 ok("dans sa propre compo : pas de dossier de plus ; dans une autre : coupé au bord", [[k.name for k in import_figma.read(q, st, {}, a).root.kids] for a in (True, False)] == [["Fond", "Carte"], ["Fond", "Planche"]])
 
+q = lambda x: [k.shadow is not None for k in lu(n("FRAME", "Cadre", 0, 0, 200, 100, n("FRAME", "Bouton", 0, 0, 100, 40, n("RECTANGLE", "Carte", x, 5, 50, 20, fills=[uni(1, 0, 0)]), fills=[uni(1, 1, 1)], effects=[ombre(0, 4, 8, .3)])))[0].root.kids[0].kids] + [lu(n("FRAME", "Cadre", 0, 0, 200, 100, n("FRAME", "Bouton", 0, 0, 100, 40, n("RECTANGLE", "Carte", x, 5, 50, 20, fills=[uni(1, 0, 0)]), fills=[uni(1, 1, 1)], effects=[ombre(0, 4, 8, .3)])))[0].root.kids[0].shadow is not None]
+ok("ombre d'un cadre plein : sur son fond ; si quelque chose dépasse : sur le dossier", q(10) == [True, False, False] and q(80) == [False, False, True], (q(10), q(80)))
+
 # ---------- images : remplir, contenir, tourner
 for how, W_, H_, want in (("FILL", 200, 100, [-50, 0, 150, 100]), ("FIT", 200, 100, [0, 25, 100, 75])):
     m, _t = F.laid({"scaleMode": how}, {"size": {"x": 100, "y": 100}}, W_, H_); ok("image " + how, [round(v) for v in (m[4], m[5], m[4] + m[0], m[5] + m[3])] == want, m)

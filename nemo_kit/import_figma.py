@@ -217,7 +217,7 @@ class Reader:
         if b:
             self.under.append((b["x"], b["y"], b["x"] + b["width"], b["y"] + b["height"], color))
 
-    def finish(self, n, kids, clip=None):
+    def finish(self, n, kids, clip=None, back=None):
         """Opacité, mode, ombre et flou du nœud entier"""
         drop, blur = self.effects(n)
         kids = [k for k in kids if k is not None]
@@ -237,7 +237,17 @@ class Reader:
         if n["type"] in F.DRAWN:
             for q in kids:
                 self.settle(q, n)
+        if drop and self.cased(n, back):
+            back.shadow, drop = drop, None
         return Sheet(n.get("name", ""), kids, clip=clip, shadow=drop, keep=1 if drop or blur else 0, blur=blur, **base)
+
+    def cased(self, n, back):
+        """Un cadre au fond plein dont rien ne dépasse : son ombre est celle de son fond, plus nette et plus légère à calculer que celle du dossier"""
+        def held(a, b):
+            return a and b and a["x"] - 1 <= b["x"] and a["y"] - 1 <= b["y"] and b["x"] + b["width"] <= a["x"] + a["width"] + 1 and b["y"] + b["height"] <= a["y"] + a["height"] + 1
+        if not isinstance(back, Shape) or not isinstance(back.fill, tuple) or back.fill_a * back.opacity < .996 or back.mode != "NORMAL":
+            return False
+        return n.get("clipsContent") or all(held(n.get("absoluteBoundingBox"), c.get("absoluteBoundingBox")) for c in n.get("children") or [] if c.get("visible", True))
 
     # -------- textes
     def text(self, n, m):
@@ -321,7 +331,7 @@ class Reader:
             if not back and not rim:
                 return self.finish(n, kids, cut)
             kids = [Sheet(n.get("name", ""), kids, clip=cut)]
-        return self.finish(n, back + kids + rim)
+        return self.finish(n, back + kids + rim, back=back[0] if len(back) == 1 else None)
 
     def repeated(self, n, m, kids):
         for q in n.get("transformModifiers") or []:
