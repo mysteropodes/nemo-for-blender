@@ -29,7 +29,7 @@ def dit(s):
     for u, k in colis.compos().items():
         c = s.etat.compos.get(u)
         if c is not None:
-            s.envoie({"t": "bilan", "c": u, "de": c.auteur_arbre, "v": {i: f.version for i, f in c.fiches.items()}, "arbre": colis.feuille(k), "noms": {i: o.name for i, o in E.suivis(k).items()}, "place": {i: place(o) for i, o in E.suivis(k).items()}})
+            s.envoie({"t": "bilan", "c": u, "de": c.auteur_arbre, "v": {i: f.version for i, f in c.fiches.items()}, "arbre": colis.feuille(k), "reg": E.reglages(k), "noms": {i: o.name for i, o in E.suivis(k).items()}, "place": {i: place(o) for i, o in E.suivis(k).items()}})
 
 
 def _encore(s, u, v):
@@ -47,7 +47,7 @@ def compare(s, m):
     if k is None or c is None:
         return s.envoie({"t": "redis", "c": m["c"], "neuve": True}) if _encore(s, m["c"], 0) else None
     S = E.suivis(k)
-    L = [u for u, v in V.items() if u not in S or u not in c.fiches or c.fiches[u].version != v or place(S[u]) != m["place"].get(u)]
+    L = [u for u, v in V.items() if u not in S or u not in c.fiches or c.fiches[u].version != v or c.fiches[u].perdu or place(S[u]) != m["place"].get(u)]
     L = [u for u in L if _encore(s, u, V[u])]
     trop = [u for u in c.fiches if u not in V and u not in s.redits] if s.role == "modifier" else ()
     for u in trop:                                      # jamais effacé d'ici : il repart comme un calque neuf, une fois
@@ -61,6 +61,9 @@ def compare(s, m):
         if colis.feuille(k) != m["arbre"]:
             s.fait(colis.pose, k, None, s.medias, {}, m["arbre"])
             c.arbre, c.auteur_arbre = colis.feuille(k), m["de"]
+        if E.reglages(k) != m["reg"]:
+            s.fait(colis.regle, k, m["reg"])
+            c.reglages = E.reglages(k)
         s.fait(_nomme, S, c, m["noms"])
     return None
 

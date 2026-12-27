@@ -283,10 +283,10 @@ def _pose(s, n, m, b, chemin):
     if m["t"] == "lot":
         q["noms"], q["val"] = ({u: x for u, x in m[k].items() if u in v} for k in ("noms", "val"))
         q["retire"] = [u for u in m["retire"] if u not in rendre]
-        if "arbre" in m:                                # tel qu'il est ici, avec ce que lui n'avait pas encore
+        if "arbre" in m and m["c"] in colis.compos():   # tel qu'il est ici, avec ce que lui n'avait pas encore
             q["arbre"] = colis.feuille(colis.compos()[m["c"]])
     s.envoie(q, b if m["t"] == "neuve" or q.get("noms") else b"", sauf=n)
-    r = {k: q[k] for k in avant if k in m and (avant[k] != n or q[k] != m[k])}
+    r = {k: q[k] for k in avant if k in q and k in m and (avant[k] != n or q[k] != m[k])}
     if r:                                               # quelqu'un d'autre l'avait changé avant : dans quel ordre l'a-t-il vu ? Le dernier mot lui est redit, sous son nom pour qu'il puisse l'annuler
         s.envoie({"t": "lot", "c": m["c"], "de": n, "v": {}, "noms": {}, "val": {}, "retire": [], **r}, a=n)
     if rendre:                                          # il avait travaillé sur une version dépassée : on lui rend celle de tous
@@ -347,6 +347,7 @@ def propre(m):
         for u in (*out["noms"], *out["val"]):
             if not NUMERO.fullmatch(u):
                 raise ValueError("numéro refusé")
+    if m["t"] in {"lot", "bilan"}:
         if "reg" in m:
             r = m["reg"]
             out["reg"] = {**r, "nom": _mots(r["nom"]) or "Compo", "marqueurs": [[_mots(a), max(-IMAGE, min(IMAGE, int(f)))] for a, f in r["marqueurs"][:5000]], "duree": [max(0, min(IMAGE, int(f))) for f in r["duree"][:2]]}
@@ -501,7 +502,7 @@ def _vif(s, n, m, _b):
     c = s.etat.compos.get(m["c"])
     for u, v in V.items():
         if u in S and u not in tenus and c and u in c.fiches:
-            su = E.calque(S[u])[1] == c.fiches[u].tout or time.monotonic() < c.fiches[u].calme      # sinon un changement d'ici attend encore de partir : il ne passe pas pour déjà dit
+            su = not c.fiches[u].tard and E.calque(S[u])[1] == c.fiches[u].tout      # sinon un changement d'ici attend encore de partir : il ne passe pas pour déjà dit
             colis.ecrit(S[u], v)
             if su:
                 c.fiches[u].tout = E.calque(S[u])[1]

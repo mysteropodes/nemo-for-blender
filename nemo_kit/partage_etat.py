@@ -14,12 +14,12 @@ HOTE = 0                                                # le numéro de l'hôte 
 
 class Fiche:
     """Ce qu'on sait d'un calque : ses empreintes, sa version, qui l'a changé en dernier et depuis quelle version"""
-    __slots__ = ("socle", "tout", "version", "auteur", "depuis", "colis", "valeurs", "calme", "tard", "redits")
+    __slots__ = ("socle", "tout", "version", "auteur", "depuis", "colis", "valeurs", "calme", "tard", "redits", "perdu")
 
     def __init__(self, h, version=1, auteur=HOTE):
         self.socle, self.tout = h
         self.version, self.auteur, self.depuis, self.colis, self.valeurs, self.calme = version, auteur, version, None, None, 0.0
-        self.tard, self.redits = False, ()              # changé pendant le calme : à regarder après ; ce qui est déjà parti comme ça
+        self.tard, self.redits, self.perdu = False, (), False              # changé pendant le calme : à regarder après ; ce qui est déjà parti comme ça
 
     def monte(self, auteur):
         self.version += 1
@@ -179,14 +179,15 @@ class Etat:
                 continue
             if f is not None and (f.tard or t < f.calme):       # un geste d'ici, ou un calcul du kit : dit une fois, sans que deux machines se répondent sans fin
                 f.tard = False
-                if f.redits.count(h[1]) > 2:            # au prochain bilan, tout le monde reprend ce qu'a l'hôte
-                    f.socle, f.tout = h
-                    f.version = f.version + 1 if self.moi == HOTE else -1
+                if f.redits.count(h[1]) > 5:            # au prochain bilan, tout le monde reprend ce qu'a l'hôte
+                    f.socle, f.tout, f.perdu = *h, True
+                    f.version += self.moi == HOTE
                     continue
-                f.redits = (*f.redits[-11:], h[1])
+                f.redits = (*f.redits[-23:], h[1])
             if f is None:
                 f = c.fiches[u] = Fiche(h, 0, self.moi)
                 f.socle, neufs = "", True
+            f.perdu = False
             self._mienne(f)
             V[u] = f.version
             if h[0] == f.socle:
@@ -303,6 +304,7 @@ class Etat:
             else:
                 f.version, f.auteur = V.get(u, f.version), auteur
                 f.depuis = f.version if f.auteur != auteur else f.depuis
+            f.perdu = False
             if u in noms:
                 f.colis, f.valeurs = garde, None
             else:
@@ -341,7 +343,10 @@ class Etat:
         t = time.monotonic() + CALME
         for u in U:
             if u in c.fiches:
-                c.fiches[u].calme = t
+                f = c.fiches[u]
+                if t - f.calme > 5:                     # plus rien depuis un moment : personne ne se répond sans fin
+                    f.redits = ()
+                f.calme = t
 
     # ------------------------------------------------------------ après Annuler ou Rétablir
     def annule(self, rejoue):

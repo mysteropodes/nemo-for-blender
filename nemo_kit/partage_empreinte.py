@@ -85,7 +85,7 @@ def _dessin(g):
         out.append((l.name, comp_empreinte._plain(l.opacity), l.blend_mode, l.hide, comp_empreinte._plain(l.tint_color), comp_empreinte._plain(l.tint_factor), l.parent.name if l.parent else ""))
         for f in l.frames:
             d = f.drawing
-            out.append((f.frame_number, f.keyframe_type, _suite(d.curve_offsets, "value", 1, np.int32) if d is not None and len(d.curve_offsets) else "", _attributs(d.attributes) if d is not None else ""))
+            out.append((f.frame_number, f.keyframe_type, _suite(d.curve_offsets, "value", 1, np.int32) if d is not None and len(d.strokes) else "", _attributs(d.attributes) if d is not None else ""))
     return out + [nom(m) if m else "" for m in g.materials]
 
 
