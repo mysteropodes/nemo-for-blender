@@ -7,13 +7,24 @@ from .footage import ALL, IMG, MOV, SND, add_image, add_sound, keep, swap
 from .reperes import in_comp
 
 
-class AK_OT_replace(bpy.types.Operator):
+CONNUES = bpy.path.extensions_image | bpy.path.extensions_movie | bpy.path.extensions_audio
+
+
+class _Fichiers:
+    # Ce que la fenêtre de fichiers montre. Blender coupe filter_glob à 255 caractères : ses propres familles d'abord, et là seulement ce qu'il ne connaît pas
+    filter_folder: BoolProperty(default=True, options={"HIDDEN"})
+    filter_image: BoolProperty(default=True, options={"HIDDEN"})
+    filter_movie: BoolProperty(default=True, options={"HIDDEN"})
+    filter_sound: BoolProperty(default=True, options={"HIDDEN"})
+    filter_glob: StringProperty(default=";".join("*" + e for e in ALL if e not in CONNUES), options={"HIDDEN"})
+
+
+class AK_OT_replace(_Fichiers, bpy.types.Operator):
     "Remplacer l'image, la vidéo ou le son du calque. Il garde sa place, ses clés et ses effets"
     bl_idname = "nemo_kit.replace"
     bl_label = "Remplacer le média"
     bl_options = {"REGISTER", "UNDO"}
     filepath: StringProperty(subtype="FILE_PATH", options={"SKIP_SAVE"})
-    filter_glob: StringProperty(default=";".join("*" + e for e in ALL), options={"HIDDEN"})
     page: IntProperty(name="Plan de travail", description="Pour un .ai ou un .pdf : numéro du plan de travail ou de la page. 0 prend le premier qui n'est pas vide", default=0, min=0, max=1000, options={"SKIP_SAVE"})
 
     @classmethod
@@ -50,7 +61,7 @@ class AK_OT_replace(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AK_OT_import_footage(bpy.types.Operator):
+class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
     "Importer des images, vidéos, sons, ou des documents .ai, .psd et SVG avec leurs calques. Glisser un fichier depuis son dossier marche aussi"
     bl_idname = "nemo_kit.import_footage"
     bl_label = "Importer"
@@ -58,7 +69,6 @@ class AK_OT_import_footage(bpy.types.Operator):
     filepath: StringProperty(subtype="FILE_PATH", options={"SKIP_SAVE"})
     directory: StringProperty(subtype="DIR_PATH", options={"SKIP_SAVE"})
     files: CollectionProperty(type=bpy.types.OperatorFileListElement, options={"SKIP_SAVE"})
-    filter_glob: StringProperty(default=";".join("*" + e for e in ALL), options={"HIDDEN"})
     sequence: BoolProperty(name="Séquence d'images", description="Lire les fichiers numérotés à la suite", default=False)
     how: EnumProperty(name="Importer sous", description="Pour les documents .ai, .psd, PDF et SVG", default="COMP", items=[
         ("COMP", "Composition", "Tous les calques du document, à leur place, avec leurs noms et leurs groupes"), ("FOOTAGE", "Métrage", "Le document entier dans un seul calque"),

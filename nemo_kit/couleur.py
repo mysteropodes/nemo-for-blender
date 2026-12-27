@@ -31,7 +31,7 @@ def create(context, o):
     (o.users_collection or [context.collection])[0].objects.link(c)
     c[FLAG] = c["ak_calque"] = True
     if o.get("ak_3d"):
-        c["ak_3d"] = True
+        c["ak_3d"] = o["ak_3d"]
     c.parent = o
     c.data.layers[0].use_onion_skinning = False         # la pelure montre les traits, pas les aplats
     span(o, c)

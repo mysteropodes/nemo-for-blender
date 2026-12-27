@@ -1,6 +1,6 @@
 """Où l'on en est : la timeline du kit, son espace de travail, la compo, et comment After écrit une valeur"""
 import bpy
-from . import langue
+from . import expr_notes, langue
 
 _T = []                                                 # la timeline du kit : elle s'inscrit ici d'elle-même, voir timeline.py
 
@@ -76,6 +76,19 @@ def is_3d(o):
     return bool(o.get("ak_3d") or o.get("ak_volume")) or o.type in {"CAMERA", "LIGHT", "ARMATURE"}
 
 
+RANG = 2                                                # valeur de « ak_3d » d'un calque passé en 3D sans quitter son rang ; les projets d'avant la 0.8.5 ont True, et gardent leur image
+
+
+def range_3d(o):
+    """Ce calque 3D garde-t-il son rang dans la pile, en plus de sa profondeur ? Une expression de position prend la place du rang"""
+    return o.get("ak_3d") == RANG and not expr_notes.on(o, "location")
+
+
+def en_pile(o):
+    """La profondeur de ce calque suit-elle son rang dans la timeline ?"""
+    return bool(o.get("ak_calque")) and (not o.get("ak_3d") or range_3d(o))
+
+
 def ae(o, p):
     """Cette propriété s'affiche-t-elle en unités After ?"""
     return p in {"location", "scale", ROT} and in_comp()
@@ -89,7 +102,9 @@ def comps(o, p):
 
 
 def bow(o, p, i):
-    """Écart ajouté à la Position par une trajectoire courbe (voir traj.py)"""
+    """Écart ajouté à la Position par une trajectoire courbe (voir traj.py). Le rang d'un calque 3D ne compte pas : son Z reste celui qu'on a réglé"""
+    if i == 2 and range_3d(o):
+        return 0.0
     return o.delta_location[i] if p == "location" and (i < 2 or is_3d(o)) else 0.0
 
 

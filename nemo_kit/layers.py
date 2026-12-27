@@ -158,11 +158,11 @@ def en_3d(o):
     return bool(o.get("ak_calque") or o.type == "EMPTY" or "ak_ctl" in o)
 
 
-def set_3d(scene, objs, on):
-    """→ vrai si la compo vient de passer en perspective : sans elle, un calque tourné serait seulement écrasé et sa profondeur ne se verrait pas"""
+def set_3d(scene, objs, on, rang=False):
+    """rang : garder sa place dans la pile, pour que rien ne bouge à l'image. → vrai si la compo vient de passer en perspective : sans elle, un calque tourné serait seulement écrasé et sa profondeur ne se verrait pas"""
     for o in objs:
         if on:
-            o["ak_3d"] = True
+            o["ak_3d"] = reperes.RANG if rang else True
             o.delta_location.z = 0
         elif "ak_3d" in o:
             del o["ak_3d"]
@@ -171,7 +171,7 @@ def set_3d(scene, objs, on):
 
 
 class AK_OT_layer_3d(bpy.types.Operator):
-    "Calque 3D : sort de la pile et prend sa vraie profondeur. Il passe devant ou derrière les objets 3D selon sa position"
+    "Calque 3D : il se tourne en X, Y et Z et s'éloigne ou s'approche. À la même profondeur, l'ordre de la timeline décide"
     bl_idname = "nemo_kit.layer_3d"
     bl_label = "Calque 3D"
     bl_options = {"REGISTER", "UNDO"}
@@ -182,7 +182,7 @@ class AK_OT_layer_3d(bpy.types.Operator):
 
     def execute(self, context):
         objs = [o for o in context.selected_objects if en_3d(o)]
-        if set_3d(context.scene, objs, not objs[0].get("ak_3d")):
+        if set_3d(context.scene, objs, not objs[0].get("ak_3d"), True):
             self.report({"INFO"}, "La compo passe en 3D, avec une caméra")
         return {"FINISHED"}
 

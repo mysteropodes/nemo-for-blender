@@ -86,8 +86,9 @@ def freeze(o, p):
         T().drop_curve(o, fc) if hasattr(T(), "drop_curve") else _drop(o, fc)
     remove(o, p)
     if p == "location":
-        from . import traj
-        traj.forget(o)
+        from . import traj, traj_cles
+        if traj_cles.on(o):                             # sans trajectoire courbe, rien à ranger
+            traj.forget(o)
     S = [2] if p == ROT else [0, 1, 2] if p in {"location", "scale"} else S_all(o, p)
     for i in S:
         Y = [v if i is None else v[i] for v in rows]

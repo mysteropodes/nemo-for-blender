@@ -76,7 +76,7 @@ def put(o, n, v):
     elif n == "threeDLayer":
         if bool(v) != reperes.is_3d(o):
             from .layers import set_3d
-            set_3d(s, [o], bool(v))
+            set_3d(s, [o], bool(v), True)
     elif n == "shy":
         o.ak_shy = bool(v)
     elif n == "autoOrient":
