@@ -26,12 +26,16 @@ def aretes(o):
     return [(f[i], f[(i + 1) % 4]) for f in F for i in range(4)] + (list(zip(*F)) if len(F) > 1 else [])
 
 
-def contours(p, s, m, taille, ton=tuple):
-    """m : projection @ vue. ton : ce que l'éditeur demande pour une couleur juste"""
-    for o in calques(s):
-        choisi = o.select_get(view_layer=s.view_layers[0])
-        c = ton((*tint_of(o)[:3], 1 if choisi else .7))
-        for a, b in aretes(o):
+def releve(s):
+    """(choisi ?, couleur, arêtes) de chaque calque, là où il est maintenant"""
+    return [(o.select_get(view_layer=s.view_layers[0]), tint_of(o)[:3], aretes(o)) for o in calques(s)]
+
+
+def contours(p, L, m, taille, ton=tuple):
+    """L : ce que rend releve. m : projection @ vue. ton : ce que l'éditeur demande pour une couleur juste"""
+    for choisi, c, A in L:
+        c = ton((*c, 1 if choisi else .7))
+        for a, b in A:
             a, b = (vues3d.ecran(m, q, taille) for q in (a, b))
             if a and b:
                 p.line((a, b), c, 2 if choisi else 1)
@@ -44,7 +48,7 @@ def _draw():
     if r3 is None or r3.view_perspective == "CAMERA" or not in_comp(c.scene) or not c.space_data.overlay.show_overlays or espace.active(c):
         return
     p = Pen()
-    contours(p, c.scene, r3.perspective_matrix, (r.width, r.height))
+    contours(p, releve(c.scene), r3.perspective_matrix, (r.width, r.height))
     p.flush()
 
 

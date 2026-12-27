@@ -1,6 +1,6 @@
 # Every file
 
-The 658 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 660 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -90,6 +90,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `tl_survol.py` | Ce que la souris survole dans la liste de la timeline |
 | `track_math.py` | Les calculs du suivi : similitudes (déplacement, rotation, échelle) entre deux nuages de points, lissage, recadrage |
 | `traits_compares.py` | Comparer deux traits : place, forme, sens |
+| `voir_place.py` | Où ouvrir un viewer de plus : là où le plus petit de tous reste le plus grand |
 | `voix.py` | Quelle bouche pour quel son ? On écoute la voix par petits bouts : le niveau, le souffle, puis l'équilibre entre grave, médium et aigu, qui dit si la bouche est ouverte et si les lèvres avancent |
 | `vues3d.py` | Les vues 3D d'une compo, comme dans le menu d'After : la caméra, les six faces, et trois vues libres qu'on tourne |
 
@@ -412,6 +413,7 @@ The comp, its layers, the effects, the render.
 | `video_branche.py` | Brancher la vidéo d'un calque et ses copies sur le temps |
 | `voir.py` | Les viewers en plus : ce que chacun montre |
 | `voir_image.py` | Les viewers en plus : l'image d'une compo qui n'est pas celle qu'on a ouverte, effets et modes de fusion compris |
+| `voir_suivi.py` | Pendant qu'on déplace un calque, les compos où il se montre le voient bouger tout de suite |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
 

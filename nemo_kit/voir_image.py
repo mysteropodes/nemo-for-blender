@@ -3,7 +3,7 @@ la compo se dessine donc à part, avec les réglages de la vue de la compo ouver
 import contextlib
 import types
 import bpy
-from . import anim2d, apercu_cadre, apercu_cles, apercu_image, comp_lu, fusion_ordre, fusion_vue, temps_lecture
+from . import anim2d, apercu_cadre, apercu_cles, apercu_image, comp_lu, fusion_ordre, fusion_vue, temps_lecture, voir_suivi
 
 
 # ---------------------------------------------------------------- où et quand
@@ -110,7 +110,10 @@ def _transparent(s, vide):
 
 
 def _fond(s, at, taille, n, face=True):
-    """L'image des modes de fusion et des calques d'effets, posée sur l'écran de cette compo-là ; face : vue par la caméra, sinon l'écran se cache"""
+    """L'image des modes de fusion et des calques d'effets, posée sur l'écran de cette compo-là ; face : vue par la caméra, sinon l'écran se cache.
+    La compo ouverte n'a qu'un écran, celui que montre aussi la grande vue : il garde sa taille à elle, sinon elle deviendrait floue"""
+    lieu = fusion_vue.place(s) if face else None
+    taille = fusion_vue._size(s, lieu) if lieu else taille
     vl, o = at[0].view_layer, fusion_vue._find(s)
     plan = fusion_vue._plan(s, at) if face and fusion_ordre.wanted(s) and not s.camera.data.dof.use_dof else None
     if not plan:
@@ -128,6 +131,21 @@ def _fond(s, at, taille, n, face=True):
         pass
 
 
+def _faite(s, vide):
+    """L'image des modes de fusion est-elle déjà prête dans la grande vue ? Elle ressert telle quelle : ni calcul ni mémoire de plus"""
+    V, lieu = fusion_vue._view, fusion_vue.place(s)
+    if not lieu or vide or V.get("scene") != s.name or "tex" not in V or V.get("stale") or not V.get("fine"):
+        return False
+    o = fusion_vue._find(s)
+    return o is not None and not o.hide_viewport and tuple(fusion_vue._picture(o).size) == fusion_vue._size(s, lieu)
+
+
+def _allege():
+    """L'image est lissée : les toiles des modes de fusion, lourdes, se referont au prochain changement"""
+    for k in ("toiles", "effets"):
+        apercu_image._gpu.pop(k, None)
+
+
 def _remet(vl, compos):
     """Rend sa place à chaque calque de la compo ouverte. Blender l'écrit d'après la dernière compo calculée ; or une compo qui se sert
     d'un calque sans le montrer elle-même l'y pose de travers, et les poignées du calque resteraient en arrière.
@@ -142,14 +160,15 @@ def _remet(vl, compos):
         vl.update()
 
 
-def prend(s, lieu, f, taille, n, autres=(), regard=None, vide=False):
-    """L'image de la compo s à son image f, en n échantillons, à cette taille ; autres : les compos des autres viewers ; regard : (vue, projection) d'une vue 3D ; vide : garder la transparence. None : pas possible maintenant"""
+def prend(s, lieu, f, taille, n, autres=(), regard=None, vide=False, fin=False, note=None):
+    """L'image de la compo s à son image f, en n échantillons, à cette taille ; autres : les compos des autres viewers ; regard : (vue, projection) d'une vue 3D ; vide : garder la transparence ; fin : c'est l'image lissée, la dernière ; note : appelée quand tout est à sa place, à cette image-là. None : pas possible maintenant"""
     if not apercu_image.possible() or s.camera is None:
         return None
     ici = lieu[0].scene
     lieu[0].view_layer.update()                         # d'abord la compo ouverte : _remet compare avec ce qu'elle vient de calculer
     vl = s.view_layers[0]
     at = types.SimpleNamespace(view_layer=vl), *lieu[1:]
+    avant, faite = s.frame_current, regard is None and s == ici and s.frame_current == f and _faite(s, vide)
     apercu_image._chez_soi()
     with apercu_cles.muet(), anim2d.comme_lu(s, vl), apercu_image._a_part(), _reglee(at[3]), _transparent(s, vide):
         fusion_vue._view.clear()
@@ -157,16 +176,25 @@ def prend(s, lieu, f, taille, n, autres=(), regard=None, vide=False):
             if s.frame_current != f:
                 s.frame_current = f
             vl.update()
-            _fond(s, at, taille, n, regard is None)
-            dg, r = vl.depsgraph, s.render
-            if regard is None:
-                cam = s.camera.evaluated_get(dg)
-                regard = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
-                ou = apercu_cadre.seul(s, at)
-            else:
-                ou = _de_biais(at[3])
-            toile = apercu_image._dessine(s, at, n, taille, *regard, ou, vide)
-            tex = apercu_image._texture(taille)
-            apercu_image._copie(toile.texture_color, (0, 0), taille, tex)
+            with voir_suivi.en_direct(s, f, ici):
+                if not faite:
+                    _fond(s, at, taille, n, regard is None)
+                dg, r = vl.depsgraph, s.render
+                if regard is None:
+                    cam = s.camera.evaluated_get(dg)
+                    regard = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
+                    ou = apercu_cadre.seul(s, at)
+                else:
+                    ou = _de_biais(at[3])
+                if note:
+                    note(s)
+                toile = apercu_image._dessine(s, at, n, taille, *regard, ou, vide)
+                tex = apercu_image._texture(taille)
+                apercu_image._copie(toile.texture_color, (0, 0), taille, tex)
+        if s.frame_current != avant:                    # chaque compo garde sa tête de lecture : on la retrouve où on l'a laissée. Calculée ici, sinon Blender le ferait plus tard et y verrait un changement
+            s.frame_current = avant
+            vl.update()
         _remet(lieu[0].view_layer, {s, *autres} - {ici})                 # ici, tant que personne n'écoute : l'aperçu gardé en mémoire n'est pas à refaire
+        if fin and not faite:
+            _allege()
     return tex
