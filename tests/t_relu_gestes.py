@@ -112,6 +112,12 @@ def apres_(o):
     c_ = next(c for c in T.curves_for(o, "location") if c.array_index == 0); c_.extrapolation = "LINEAR"
 o, av, ap, _c = lache(apres_); ok("même si sa première clé vient après la chute", max(abs(u - v) for u, v in zip(av, ap)) < 3e-3 and av[0] < av[1], (av, ap))
 
+for nom, bouge in (("rogner la compo sur son contenu", lambda o_: A.comps(do="CROP")), ("déplacer le calque et ses clés", lambda o_: bench.shift(o_, (-.4, .3)))):
+    from bl_ext.user_default.nemo_kit import bench
+    o = lache(rebond)[0]; k = calque("RECT", "Repère"); k.location = (1, .5, 0); a_l_image(1); T.pick(C, [o]); A.physics_role(do="CLEAR"); a_l_image(1); v = o.matrix_world.translation - k.matrix_world.translation
+    o = lache(rebond)[0]; k = calque("RECT", "Repère"); k.location = (1, .5, 0); a_l_image(1); bouge(o); T.pick(C, [o]); A.physics_role(do="CLEAR"); a_l_image(1); w = o.matrix_world.translation - k.matrix_world.translation
+    ok(f"{nom} puis enlever la chute : il est à sa place", (w - v - Vector((0, 0, 0) if "rogner" in nom else (-.4, .3, 0))).length < 1e-3, (v[:], w[:]))
+
 # ---- 11. des liens qui se suivent en rond
 compo(); a, b = calque("RECT", "A"), calque("RECT", "B")
 for o_, u, v in ((a, 1, 10), (b, 5, 20)): o_.ak_duree, o_.ak_entree, o_.ak_sortie = True, u, v

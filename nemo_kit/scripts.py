@@ -275,15 +275,19 @@ LOCAL = {**OPS, "path": _path, "home": lambda _r, p: machine.short(p), "system":
 def _later(run, i, ms, again):
     def tick():
         nonlocal again
+        if i not in run.timers:
+            return None
         run.timers.pop(i, None) if not again else None
         if run.stop or run.dead:
             return None
         if run.busy or run.wait or reperes.gesture():
             return .1
+        old, run.err = run.err, ""
         run.send(f"__runTask({i})")
         if js.LATE in run.err:                         # il recommencerait aussitôt
             run.timers.clear()
             again = False
+        run.err = run.err or old
         after(run)
         return max(.03, ms / 1000) if again else None
     run.timers[i] = tick
@@ -387,7 +391,9 @@ LOCAL.update(add=_add, pick=_pick, save=_save, shot=_shot, render=_render, run=_
 def after(run, op=None):
     """Après chaque passage du script : redessiner, dire ce qui n'a pas marché"""
     from . import script_host, script_reperes, script_ui
-    if run.ui or run.wait:
+    if run.stop:                                       # abandonné : sa fenêtre ne répondrait plus
+        run.close()
+    elif run.ui or run.wait:
         run.shown = run.shown or run.asked is None
         if run not in open_:
             open_.append(run)

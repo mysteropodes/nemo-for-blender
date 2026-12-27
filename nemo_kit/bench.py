@@ -1,7 +1,7 @@
 """Ce que partagent les outils de l'onglet « Outils » : le volet, les calques choisis, des courbes de Bézier simples tirées de valeurs image par image."""
 import numpy as np
 from mathutils import Vector
-from . import cadres, decor_marques, dossier, expr_notes, pivot_place
+from . import cadres, decor_marques, dossier, expr_notes, physique_notes, pivot_place
 from .comp import PX
 from .reperes import T, in_comp
 
@@ -48,6 +48,7 @@ def shift(o, d):
     if o.parent:
         d = (o.parent.matrix_world @ o.matrix_parent_inverse).to_3x3().inverted_safe() @ Vector((d[0], d[1], 0))
     pivot_place._offset(o, Vector((d[0], d[1], 0)))
+    physique_notes.revise(o, by=d, turn=None)
 
 
 def field(o, path):
