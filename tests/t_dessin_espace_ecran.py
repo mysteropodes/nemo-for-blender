@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from flottante import vr, zone, survole, bouton, sur, geste, outil, note, dit, M, PAUSE
 import math, numpy as np
-from mathutils import Vector
+from mathutils import Euler, Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from bl_ext.user_default.nemo_kit import bucket, brosses as br, espace as es, espace_ui as eu, flybar as fb, vue_prise
 E = lambda: S().ak_espace
@@ -13,6 +13,10 @@ dr = lambda: bucket.shown(o().data.layers.active, S().frame_current)
 n = lambda: len(dr().strokes) if dr() else 0
 def P(i=-1): d = dr(); return np.array([tuple(p.position) for p in d.strokes[len(d.strokes) + i if i < 0 else i].points])
 def ici(v): q = location_3d_to_region_2d(vr(), r3(), Vector(v)); return vr().x + q.x, vr().y + q.y
+vrai_dessin = eu._draw; SUIT = []
+def suivi():                                            # ce que la grille montre vraiment, à chaque dessin
+    SUIT.append(tuple(E().rot)); vrai_dessin()
+bpy.types.SpaceView3D.draw_handler_remove(eu._handle, "WINDOW"); eu._handle = bpy.types.SpaceView3D.draw_handler_add(suivi, (), "WINDOW", "POST_VIEW")
 vrai_coin = eu.AK_GGT_plan.corner
 def note_coin(self, c, m): q = vrai_coin(self, c, m); R["coin"] = self.at; return q
 eu.AK_GGT_plan.corner = note_coin
@@ -26,6 +30,18 @@ def trait(calc, **m):
         return [lambda: (ev(L[0][0] - 9, L[0][1]), ev(*L[0], **m)), lambda: ev(*L[0], "LEFTMOUSE", "PRESS", **m), *[(lambda q=q: ev(*q, **m)) for q in L[1:]], lambda: ev(*L[-1], "LEFTMOUSE", "RELEASE", **m), rien]
     return geste(f)
 cercle = lambda R=90, x=0, y=0: [mil(x + R * math.cos(t), y + R * math.sin(t)) for t in np.linspace(0, 6.1, 22)]
+def anneau(i, echap=False):
+    """Prendre le bord d'un anneau et le suivre : la grille doit tourner à chaque pas, toujours dans le même sens"""
+    def f():
+        m = es.plane(type("C", (), {"scene": S(), "region_data": r3()})); c = m @ Vector((*R["coin"], 0)); u = es.size_at(type("C", (), {"region": vr(), "region_data": r3()}), c) * 41 * T.ui_scale()
+        axe, oeil = m.col[i].xyz, (r3().view_matrix.inverted().translation - c).normalized(); b = (oeil - axe * (axe @ oeil)).normalized(); w = axe.cross(b)
+        L = [ici(c + (b * math.cos(t) + w * math.sin(t)) * u) for t in np.linspace(-.8, .6, 9)]; x, y = L[0]      # devant, les deux anneaux se croisent : partir d'à côté
+        def tiens(): SUIT.clear(); M["avant"] = tuple(E().rot); ev(x, y, "LEFTMOUSE", "PRESS")
+        def juge(): M["angles"] = [round(math.degrees(Euler(q).to_quaternion().rotation_difference(Euler(M["avant"]).to_quaternion()).angle), 1) for q in SUIT]
+        fin = (lambda: ev(*L[-1], "ESC", "PRESS")) if echap else rien
+        return [lambda: ev(x - 20, y), lambda: ev(x, y), rien, tiens, *[z for q in L[1:] for z in ((lambda q=q: ev(*q)), rien)], juge, fin, lambda: ev(*L[-1], "LEFTMOUSE", "RELEASE"), rien]
+    return geste(f)
+def suit(nom): return dit(nom, lambda: len(set(M["angles"])) > 5 and all(b >= a - .2 for a, b in zip(M["angles"], M["angles"][1:])) and 45 < M["angles"][-1] < 100, lambda: M["angles"])
 def neuf():
     with vue(): bpy.ops.nemo_kit.espace(do="NEW")
 def fais(**k):
@@ -41,8 +57,11 @@ def plan(k): return lambda: setattr(E(), "kind", k)
 def annule(): x, y = mil(0, -200); clic(x, y, "Z", oskey=True)
 Q = [lambda: br.pick(br.PLAIN), neuf, *PAUSE, dit("le calque est là, prêt à dessiner", lambda: es.active(bpy.context) or o().get("ak_espace") and o().mode == "PAINT_GREASE_PENCIL"), dit("la barre propose le plan et les volumes", lambda: all(any(z[4] == ("tile", k) for z in fb._zones[vr().as_pointer()]) for k in eu.NAMES)), shot("0_neuf"),
      trait(cercle), *PAUSE, dit("de face : un trait, à plat", lambda: n() == 1 and np.abs(P()[:, 2]).max() < 1e-3, lambda: (n(),)), shot("1_face"),
+     anneau(0), *PAUSE, suit("de face, un anneau se tire et la grille suit en direct"), shot("1a_anneau"), fais(do="E_HOME"), *PAUSE, anneau(1), *PAUSE, suit("l'autre anneau aussi"),
+     anneau(0, True), *PAUSE, dit("Échap rend le plan tel qu'il était", lambda: np.abs(np.array(E().rot) - M["avant"]).max() < 1e-4, lambda: (tuple(E().rot), M["avant"])), fais(do="E_HOME"), *PAUSE,
      bouton("orbit"), *PAUSE, dit("la vue quitte la caméra", lambda: r3().view_perspective == "PERSP"), shot("1b_tour"), note("rot", lambda: r3().view_rotation.copy()),
      trait(lambda: [mil(0, -150), mil(60, -140), mil(120, -130)], alt=True), *PAUSE, dit("Alt + glisser tourne autour, sans dessiner", lambda: r3().view_rotation.rotation_difference(M["rot"]).angle > .05 and n() == 1, lambda: (r3().view_rotation.rotation_difference(M["rot"]).angle, n())),
+     tourne(-20, 40), *PAUSE, anneau(0), *PAUSE, suit("de trois quarts : la grille suit l'anneau"), shot("1c_anneau"), fais(do="E_HOME"), *PAUSE, anneau(1), *PAUSE, suit("de trois quarts : l'autre aussi"), fais(do="E_HOME"),
      tourne(-20, 55), plan("SIDE"), *PAUSE, shot("2_cote"), trait(cercle), *PAUSE, dit("de côté : debout, de profil", lambda: n() == 2 and np.ptp(P()[:, 0]) < .02 and np.ptp(P()[:, 2]) > .5, lambda: (n(), np.ptp(P(), 0))), shot("3_cote"),
      annule, *PAUSE, dit("annuler retire ce trait seulement", lambda: n() == 1, n),
      plan("FACE"), note("loc", lambda: Vector(E().loc)), *PAUSE,

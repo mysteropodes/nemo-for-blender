@@ -52,6 +52,7 @@
 - Tracking the camera of a video keeps the size of the comp. When the video was smaller than the comp and scaled up to fill it, the comp took the size of the video file and the picture looked too large.
 - The export report for Rive and SVG writes large sizes in MB, such as `1.1 MB`, no longer `1.12e+03 KB`.
 - The guided tours say that new keyframes are already eased at 33%, and what `F9` really does.
+- Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**

@@ -5,8 +5,8 @@ import gpu
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from gpu_extras.batch import batch_for_shader
-from mathutils import Euler, Matrix, Vector
-from . import espace
+from mathutils import Matrix, Vector
+from . import espace, espace_plan
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
 from .vue_prise import libre
@@ -139,38 +139,19 @@ class AK_GGT_plan(bpy.types.GizmoGroup):
         return shown(context)
 
     def setup(self, context):
-        self.turned, self.at = [0.0, 0.0], SPOTS[0]
-        a = self.gizmos.new("GIZMO_GT_arrow_3d")
-        a.target_set_handler("offset", get=self.depth, set=self.push)
-        a.scale_basis = .8
-        self.look(a, "2890FF")
-        for i, h in enumerate(("FF3352", "8BDC00")):
-            g = self.gizmos.new("GIZMO_GT_dial_3d")
-            g.target_set_handler("offset", get=lambda i=i: self.turned[i], set=lambda v, i=i: self.tilt(i, v))
-            g.draw_options, g.scale_basis = {"CLIP"}, .55
+        self.at = SPOTS[0]
+        for part, kind, size, h in (("Z", "GIZMO_GT_arrow_3d", .8, "2890FF"), ("X", "GIZMO_GT_dial_3d", .55, "FF3352"), ("Y", "GIZMO_GT_dial_3d", .55, "8BDC00")):
+            g = self.gizmos.new(kind)
+            g.target_set_operator("nemo_kit.plan_tire").part = part
+            g.scale_basis = size
+            if part != "Z":
+                g.draw_options = {"CLIP"}
             self.look(g, h)
 
     @staticmethod
     def look(g, h):
         g.color, g.alpha, g.color_highlight, g.alpha_highlight, g.line_width = rgb(h)[:3], .9, (1, 1, 1), 1, 3
         g.use_draw_modal = True
-
-    @staticmethod
-    def depth():
-        m = espace.plane(bpy.context)
-        return m.translation @ m.col[2].xyz
-
-    @staticmethod
-    def push(v):
-        c = bpy.context
-        m = espace.plane(c)
-        n = m.col[2].xyz
-        c.scene.ak_espace.loc = m.translation + n * (v - m.translation @ n)
-
-    def tilt(self, i, v):
-        e = bpy.context.scene.ak_espace
-        e.rot = (Euler(e.rot).to_matrix() @ Matrix.Rotation(v - self.turned[i], 3, "XY"[i])).to_euler()
-        self.turned[i] = v
 
     def corner(self, context, m):
         """Où poser les poignées : un coin de la grille qui se voit, pour laisser la main libre au milieu. Le même tant qu'il reste dans la vue"""
@@ -185,10 +166,10 @@ class AK_GGT_plan(bpy.types.GizmoGroup):
 
     def draw_prepare(self, context):
         m = espace.plane(context)
-        n = m.col[2].xyz
         flat = m.to_3x3().to_4x4()
         k = self.corner(context, m)
-        self.gizmos[0].matrix_basis = Matrix.Translation(k - n * (m.translation @ n)) @ flat
+        espace_plan.spot["at"] = tuple(k)
+        self.gizmos[0].matrix_basis = Matrix.Translation(k) @ flat
         for g, a in zip(self.gizmos[1:], (Matrix.Rotation(math.pi / 2, 4, "Y"), Matrix.Rotation(-math.pi / 2, 4, "X"))):
             g.matrix_basis = Matrix.Translation(k) @ flat @ a
 
