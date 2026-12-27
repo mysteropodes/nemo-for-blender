@@ -4,6 +4,7 @@ import bpy
 
 KEEP = "ak_pinceaux"                                    # sur la compo : {pinceau : [taille à l'écran, taille dans la compo, force, rouge, vert, bleu]}
 _attente = {}                                           # ceux du projet ouvert qui n'ont pas encore repris leurs réglages
+_tenus = {}                                             # ce qui était allumé juste avant une annulation
 
 
 def liens():
@@ -55,7 +56,23 @@ def _loaded(*_):
         bpy.app.timers.register(rend, first_interval=.1)
 
 
-HOOKS = (("save_pre", _saving), ("load_post", _loaded), ("depsgraph_update_post", _watch))
+@bpy.app.handlers.persistent
+def _avant(*_):
+    """Fond et contour, allumés ou non, sont des réglages de l'outil : annuler un trait n'y touche pas, comme pour la couleur et la taille"""
+    _tenus.clear()
+    _tenus.update({s.name: (s.ak_flot.rempli, s.ak_flot.contour) for s in bpy.data.scenes})
+
+
+@bpy.app.handlers.persistent
+def _apres(*_):
+    for s in bpy.data.scenes:
+        a, b = f = _tenus.get(s.name, (s.ak_flot.rempli, s.ak_flot.contour))
+        if f != (s.ak_flot.rempli, s.ak_flot.contour):
+            s.ak_flot.rempli = s.ak_flot.contour = True    # jamais les deux éteints, même un instant
+            s.ak_flot.rempli, s.ak_flot.contour = a, b
+
+
+HOOKS = (("undo_pre", _avant), ("redo_pre", _avant), ("undo_post", _apres), ("redo_post", _apres), ("save_pre", _saving), ("load_post", _loaded), ("depsgraph_update_post", _watch))
 
 
 def register():

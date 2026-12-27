@@ -68,6 +68,7 @@ class AK_OT_color_choix(bpy.types.Operator):
 
     def draw(self, context):
         pastilles.choose(self.layout, context, self.what)
+        self.layout.prop(context.scene.ak_flot, "rempli" if self.what == FILL else "contour")
 
     def execute(self, context):
         return {"FINISHED"}
