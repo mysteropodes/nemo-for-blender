@@ -269,7 +269,8 @@ def _pose(s, n, m, b, chemin):
     if s.etat is None:
         return
     auteur = n if s.hote else m["de"]
-    garde = s.range(m, b)
+    garde, c = s.range(m, b), s.etat.compos.get(m["c"])
+    avant = {"arbre": c.auteur_arbre, "reg": c.auteur_reglages} if c else {}
     v, rendre = s.fait(s.etat.recoit, m, chemin, garde, auteur, s.gens.get(n, {}).get("nom", "un invité"))
     if not s.hote:
         return
@@ -279,6 +280,9 @@ def _pose(s, n, m, b, chemin):
         q["noms"], q["val"] = ({u: x for u, x in m[k].items() if u in v} for k in ("noms", "val"))
         q["retire"] = [u for u in m["retire"] if u not in rendre]
     s.envoie(q, b if m["t"] == "neuve" or q.get("noms") else b"", sauf=n)
+    r = {k: m[k] for k in avant if k in m and avant[k] != n}
+    if r:                                               # quelqu'un d'autre l'avait changé avant : dans quel ordre l'a-t-il vu ? Le dernier mot lui est redit, sous son nom pour qu'il puisse l'annuler
+        s.envoie({"t": "lot", "c": m["c"], "de": n, "v": {}, "noms": {}, "val": {}, "retire": [], **r}, a=n)
     if rendre:                                          # il avait travaillé sur une version dépassée : on lui rend celle de tous
         _rend(s, n, m["c"], rendre)
 
@@ -457,22 +461,27 @@ def dit_ici(s):
     if q != s.vu:
         s.vu = q
         s.vite({**q, "n": s.moi}, ("ici", s.moi))
-    if L and s.role == "modifier" and gesture() and c.mode == "OBJECT":
-        V = {o[E.PART]: colis.valeurs(o) for o in L[:40]}
+    if not gesture() or c.screen.is_animation_playing or s.depart_a != (u, k.frame_current):
+        s.depart, s.depart_a, s.valeurs = {}, (u, k.frame_current), {}
+    if L and s.role == "modifier" and gesture() and c.mode == "OBJECT" and not c.screen.is_animation_playing:
+        V = {o[E.PART]: colis.valeurs(o) for o in L[:40]}       # tourner la vue, choisir au cadre : un geste aussi, qui ne bouge aucun calque
+        V = {i: v for i, v in V.items() if s.depart.setdefault(i, v) != v or (u, i) in s.vifs}
         if V != s.valeurs:
             s.valeurs = V
-            s.vifs |= {(u, k) for k in V}
+            s.vifs |= {(u, i) for i in V}
             s.vite({"t": "vif", "c": u, "val": V}, ("vif", s.moi))
 
 
 def pose_vifs(s):
     """Le geste est fini : la place où il a laissé les calques se redit toujours. Abandonné, il les a remis comme avant ici, mais les autres les ont vus bouger"""
+    ici = colis.locaux()
     for c, u in s.vifs:
         f = s.etat.compos[c].fiches.get(u) if c in s.etat.compos else None
-        if f is not None:
+        if f is not None and u in ici:
             f.tout, f.calme = "", 0.0
+            s.etat.sales |= {(type(ici[u]).__name__, ici[u].name)}
     s.vifs.clear()
-    s.valeurs, s.etat.tout_sale = {}, True
+    s.valeurs = {}
 
 
 def _vif(s, n, m, _b):
@@ -484,8 +493,10 @@ def _vif(s, n, m, _b):
     c = s.etat.compos.get(m["c"])
     for u, v in V.items():
         if u in S and u not in tenus and c and u in c.fiches:
+            su = E.calque(S[u])[1] == c.fiches[u].tout or time.monotonic() < c.fiches[u].calme      # sinon un changement d'ici attend encore de partir : il ne passe pas pour déjà dit
             colis.ecrit(S[u], v)
-            c.fiches[u].tout = E.calque(S[u])[1]
+            if su:
+                c.fiches[u].tout = E.calque(S[u])[1]
     if s.hote:
         s.vite({"t": "vif", "n": n, "c": m["c"], "val": V}, ("vif", n), n)
 

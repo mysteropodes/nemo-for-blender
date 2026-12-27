@@ -31,9 +31,10 @@ class Session:
         self.saluent, self.siennes, self.redites, self.ici, self.suit, self.annonces, self.codes, self.box = set(), {}, {}, {}, None, set(), {}, None
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
         self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
+        self.depart, self.depart_a = {}, None           # où étaient les calques choisis au début du geste
         self.souffle = 0.0                              # pas de message lu avant
         self.a_redire, self.redit_apres, self.echec, self.rates = {}, 0.0, None, 0
-        self.avis, self.avis_apres, self.a_dire, self.dits, self.servis, self.jetons, self.rendus, self.vifs = {}, 0.0, {}, {}, {}, {}, set(), set()            # commentaires : ceux qui attendent d'être rangés, ceux qu'il reste à dire à chacun
+        self.avis, self.avis_apres, self.a_dire, self.dits, self.servis, self.jetons, self.rendus, self.vifs, self.sortis = {}, 0.0, {}, {}, {}, {}, set(), set(), set()            # commentaires : ceux qui attendent d'être rangés, ceux qu'il reste à dire à chacun
         self.arrivees, self.arrivee_apres, self.prepare, self.frappes = [], 0.0, None, {}       # ceux qui arrivent ; {liaison: depuis quand elle est là sans s'être présentée}
 
     # ------------------------------------------------------------ ouvrir, rejoindre, finir
@@ -57,11 +58,12 @@ class Session:
         r = self.gens.get(n, {}).get("role")
         if r in partage_code.ROLES:
             self.secrets[r] = partage_code.secret()
-            self.fil.cles = {k: partage_code.cle(s, k) for k, s in self.secrets.items()}
+            self.fil.change_cles({k: partage_code.cle(s, k) for k, s in self.secrets.items()})
             self._codes(self.adresses)
         for k in [k for k in self.avis if k[0] == n]:
             del self.avis[k]
         self.attente = [q for q in self.attente if q[0] != n]
+        self.sortis.add(n)
         self.fil.renvoie(n)
         for k in self.fil.tous(r) if r else ():         # d'autres liaisons du même code, pas encore présentées
             if k not in self.gens:
@@ -275,6 +277,8 @@ class Session:
             self.finit("Personne ne répond à cette invitation. Le partage est-il encore ouvert, et les deux machines peuvent-elles se joindre ?")
         elif quoi == "sort":
             self.frappes.pop(n, None)
+            self.saluent.discard(n)
+            self.arrivees = [q for q in self.arrivees if q[0] != n]
             if not self.hote:
                 self.finit("Le partage est fini. Le projet reste ouvert chez vous." if self.etat else dernier[0] or "La liaison a été coupée.")
             else:
@@ -286,7 +290,7 @@ class Session:
                 self.dit = f"{self.gens.pop(n)['nom']} est parti"
                 self.ici.pop(n, None)
                 partage_messages.dit_gens(self)
-        elif quoi == "message":
+        elif quoi == "message" and n not in self.sortis:
             try:
                 partage_messages.recoit(self, n, q[2], q[3], q[4])
             except (OSError, RuntimeError, ReferenceError) as e:       # la faute est d'ici : disque plein, bloc effacé

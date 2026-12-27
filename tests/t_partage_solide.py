@@ -100,8 +100,26 @@ ok("cocher et décocher sans fin n'entasse rien vers qui ne lit pas", not partis
 partis.clear(); RC.pose(s, R.change(gros, texte="b")); PA.tour(ses); RC.pose(s, R.change(RC.trouve(s, gros["id"]), texte="c")); PA.tour(ses); ok("pas plus vite que le débit", len([1 for n, _m in partis if n == 2]) == 1, len(partis)); redites()
 # une remarque refusée : son auteur le sait
 partis.clear(); ses.ecrits = PA.ECRITS; PA.range_(ses, 7, {"c": c, "nom": "Eve", "L": [R.neuf("de trop", 1, "x")]}, "commenter"); ses.ecrits = 0; ok("un commentaire refusé se dit à son auteur", any(n == 7 and m.get("refus") for n, m in partis) and "refusé" in ses.dit, partis)
+# ce que d'autres changent pendant que je tourne la vue, un calque choisi
+gens(_2=("Ben", "modifier")); bpy.context.window.scene = s; [x.select_set(x is o) for x in s.objects]; u = o[E.PART]; ses.flotte(); fiche = lambda: ses.etat.compos[c].fiches[u]; vrai_geste, P.gesture = P.gesture, lambda: True; partis.clear(); x0 = o.location.x
+for _ in range(3): P.dit_ici(ses)
+ok("tourner la vue ne dit rien des calques choisis", not ses.vifs and not any(m["t"] == "vif" for _n, m in partis), ses.vifs)
+o.location.x += 1; P.dit_ici(ses); ok("le bouger, si", ses.vifs == {(c, u)}); o.location.x = x0; P.dit_ici(ses); vus = [m["val"][u]["m"] for _n, m in partis if m["t"] == "vif"]; ok("Échap : les autres le voient revenir", len(vus) == 2 and vus[0] != vus[1], vus)
+P.gesture = lambda: False; P.dit_ici(ses); partis.clear(); P.pose_vifs(ses); ses.flotte(); ok("et sa place se redit", len(lots()) == 1 and list(lots()[0]["val"]) == [u], partis); P.gesture = lambda: True; P.dit_ici(ses); P.dit_ici(ses); ok("le geste d'après repart de là", not ses.vifs, ses.vifs); P.gesture = vrai_geste
+# deux personnes bougent le même calque, ou rangent en même temps : tout le monde finit pareil
+def de_ben(**k): partis.clear(); P.projet(ses, 2, P.propre({"t": "lot", "c": c, "v": {}, "noms": {}, "val": {}, "retire": [], **k}), None, "modifier")
+ses.etat._calme = lambda *_a: None; v = fiche().version; o.location.x = 3; ses.etat.tout_sale = True; ses.flotte(); q = C.valeurs(o); o.location.x = 7; q7 = C.valeurs(o); o.location.x = 3; de_ben(v={u: v}, val={u: q7}); ok("sa place l'emporte, et lui est redite", abs(o.location.x - 7) < 1e-4 and any(n == 2 and u in m["noms"] for n, m in partis if m["t"] == "lot"), partis)
+de_ben(v={u: fiche().version}, val={u: q}); ok("à jour, rien ne lui est redit", not lots(), partis)
+a = C.feuille(s); de_ben(arbre=a); ok("le rangement lui est redit, sous son nom, si un autre venait d'y toucher", [(m["de"], m["arbre"]) for m in lots()] == [(2, a)], partis); de_ben(arbre=a); ok("mais pas deux fois", not lots(), partis)
+# un geste des autres ne cache pas un changement d'ici
+fiche().calme = 0; ses.etat.tout_sale = True; ses.flotte(); fiche().calme = 0; o.data.extrude += .1; o.data.update_tag(); bpy.context.view_layer.update(); o.select_set(False); P._vif(ses, 2, {"c": c, "val": {u: q7}}, None); partis.clear(); ses.etat.tout_sale = True; ses.flotte(); ok("un geste des autres ne cache pas ce qui restait à dire", any(u in m["noms"] for m in lots()), partis); del ses.etat._calme
+# les commentaires d'une compo refaite
+s3 = bpy.data.scenes.new("Refaite"); RC.pose(s3, R.neuf("tenu", 1, "Ana"), False); k = s3.session_uid; bpy.data.scenes.remove(s3); s3 = bpy.data.scenes.new("Refaite"); RC._annule(); ok("une compo du même nom ne reçoit pas les commentaires d'une autre", not RC.de(s3)); RC.reprend(s3, [k]); ok("une compo refaite retrouve les siens", [r["texte"] for r in RC.de(s3)] == ["tenu"]); bpy.data.scenes.remove(s3); ses.flotte()
+# parti avant d'être accueilli
+ses.arrivees, ses.saluent = [(11, "x", "commenter"), (12, "y", "modifier")], {11, 12}; ses._evenement(("sort", 11, "parti")); ok("reparti, il ne prend plus la place des suivants", ses.arrivees == [(12, "y", "modifier")] and ses.saluent == {12}); ses.arrivees, ses.saluent = [], set(); gens(_2=("Ben", "modifier"), _7=("Eve", "commenter")); partis.clear()
 # faire sortir : le code change, l'autre reste
 code = dict(ses.codes); ses.renvoie(7); ok("faire sortir change l'invitation de ce rôle, pas l'autre", ses.codes["commenter"] != code["commenter"] and ses.codes["modifier"] == code["modifier"] and (7, "dehors") in partis, partis)
+ses._evenement(("message", 7, {"t": "rem", "c": c, "L": [R.neuf("trop tard", 1, "x")]}, None, "commenter")); ok("ce qu'il avait encore à dire ne compte plus", not ses.avis)
 ses.frappes[9] = time.monotonic() - 99; ses.frappes[2] = 0; partis.clear(); ses._muets(); ok("une liaison qui ne se présente pas est coupée, les autres non", partis == [(9, "dehors")] and not ses.frappes, partis)
 # un fichier là, mais illisible
 vieux, ses.medias.ouvre = ses.medias.ouvre, casse; partis.clear()

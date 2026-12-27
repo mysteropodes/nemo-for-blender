@@ -111,8 +111,8 @@ class Lien:
         try:
             b = f[i:i + MORCEAU]
         except OSError:                                 # réécrit pendant l'envoi, ou débranché : ce qui est parti est à oublier
-            self.lourd.popleft()
-            return _paquet({**m, "rate": True}, n)
+            self.lourd[0][:2] = {**m, "rate": True}, b""
+            return None
         return TETE.pack(68, n, len(b)) + b
 
 
@@ -197,6 +197,10 @@ class Fil:
                 out.append(tuple(q[:5]))
         return out
 
+    def change_cles(self, cles):
+        with self.verrou:
+            self.cles = cles
+
     def renvoie(self, n):
         """Met quelqu'un dehors"""
         with self.verrou:
@@ -251,17 +255,28 @@ class Fil:
             if not self.fini:
                 self.recus.append(("rate", 0, "personne"))
             return self._range()
-        self._entre(gagne[0], role)
+        if not self._entre(gagne[0], role):
+            self.recus.append(("rate", 0, "personne"))
+            return self._range()
         self._tourne()
 
-    def _entre(self, s, role):
-        s.setblocking(False)
-        s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    def _entre(self, s, role, cle=None):
+        """cle : celle qu'il a prouvée. L'invitation a pu changer pendant qu'il se présentait"""
+        try:
+            s.setblocking(False)
+            s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except OSError:                                 # déjà reparti
+            s.close()
+            return False
         with self.verrou:
+            if cle is not None and cle != self.cles[role]:
+                s.close()
+                return False
             self.compte += 1
             q = self.liens[self.compte] = Lien(self.compte, s, role)
         self.sel.register(s, selectors.EVENT_READ, q)
         self.recus.append(("entre", q.n, role))
+        return True
 
     def _accueille(self, porte):
         """Quelqu'un frappe : on se salue à part, pour qu'un visiteur muet ne bloque personne"""
@@ -269,7 +284,8 @@ class Fil:
             s, a = porte.accept()
         except OSError:
             return
-        if len(self.liens) + self.attendus >= INVITES or self.visites[a[0]] >= PAREILS:
+        a = (":".join(a[0].split(":")[:4]) if a[0].count(":") > 3 else a[0],)       # en IPv6, une même maison a des milliards d'adresses
+        if len(self.liens) >= INVITES or self.attendus >= INVITES * 2 or self.visites[a[0]] >= PAREILS:
             s.close()
             return
         self.visites[a[0]] += 1
@@ -307,10 +323,10 @@ class Fil:
                     self.visites[q[0]] -= 1
                     if q[1] is None:
                         continue
-                    if q[3] != self.cles[q[2]] or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES:      # l'invitation a changé pendant qu'il se présentait, ou plus de place
+                    if len(self.liens) >= INVITES or q[2] == "commenter" and len(self.tous(q[2])) >= INVITES - GARDEES:      # plus de place
                         q[1].close()
                         continue
-                    self._entre(q[1], q[2])
+                    self._entre(q[1], q[2], q[3])
                 self._veille()
         finally:
             self._range()
@@ -322,18 +338,22 @@ class Fil:
     def _pousse(self):
         """Écrit tout ce que chaque liaison veut bien prendre"""
         for q in list(self.liens.values()):
+            disque = False
             for _ in range(16):
-                if q.ferme:
+                if q.ferme or disque and not len(q.sort):       # un morceau de disque à la fois : les autres n'attendent pas un disque lent
                     break
                 if not len(q.sort):
                     try:
                         with self.verrou:
                             b = q.prochain()
-                        b = b() if callable(b) else b
+                        disque = callable(b)
+                        b = b() if disque else b
                     except (ValueError, UnicodeError):
                         self._quitte(q, "coupe")
                         break
                     if b is None:
+                        if disque:
+                            continue
                         break
                     q.sort, q.dit = memoryview(b), time.monotonic()
                 try:

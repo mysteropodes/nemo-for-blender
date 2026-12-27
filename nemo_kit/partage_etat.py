@@ -4,7 +4,7 @@ Annuler ne défait que son propre travail : ce qu'une autre personne a changé e
 import time
 import uuid
 import bpy
-from . import comp_lien, partage_colis as colis, partage_empreinte as E
+from . import comp_lien, partage_colis as colis, partage_empreinte as E, remarques_compo
 from .comp_lu import OF
 from .reperes import backstage, in_comp
 
@@ -256,9 +256,11 @@ class Etat:
         noms, val, retire = dict(m.get("noms", {})), dict(m.get("val", {})), list(m.get("retire", ()))
         if hote:                                        # quelqu'un d'autre l'a-t-il changé entre-temps ?
             for u in list(noms):
-                f = c.fiches.get(u)
-                if f is not None and f.auteur != auteur and V.get(u, 0) < f.version or f is not None and f.auteur == auteur and V.get(u, 0) < f.depuis - 1:
+                if self._depasse(c.fiches.get(u), auteur, V.get(u, 0)):
                     autres[u] = uuid.uuid4().hex[:12], f"{noms[u]} (version de {nom_auteur})"
+                    rendre.append(u)
+            for u in val:                               # la dernière place donnée l'emporte ; lui aura peut-être reçu l'autre après la sienne
+                if self._depasse(c.fiches.get(u), auteur, V.get(u, 0)):
                     rendre.append(u)
             for u in list(retire):
                 f = c.fiches.get(u)
@@ -310,6 +312,11 @@ class Etat:
         return out, rendre
 
     @staticmethod
+    def _depasse(f, auteur, v):
+        """Il est parti d'une version que quelqu'un d'autre a changée depuis"""
+        return f is not None and v < (f.version if f.auteur != auteur else f.depuis - 1)
+
+    @staticmethod
     def _calme(c, U):
         t = time.monotonic() + CALME
         for u in U:
@@ -330,6 +337,8 @@ class Etat:
                     colis.ajoute(chemin, self.medias, u, m["noms"])
                     ici = colis.compos()
                     s = ici.get(u)
+                    if s is not None:                   # avec les commentaires reçus depuis
+                        remarques_compo.reprend(s, [k for k, v in self.numeros.items() if v == u])
                 if s is None:
                     continue
             self.numerote()
