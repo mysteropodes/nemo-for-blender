@@ -1,6 +1,6 @@
 # Every file
 
-The 696 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 702 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -42,6 +42,11 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fichier_rendu.py` | Lire un gros fichier sans le charger en entier, et le rendre aussitôt lu |
 | `figma_lu.py` | Ce que dit un document Figma, sans rien de Blender : cadres, géométrie, dégradés, images posées dans leur boîte, contours |
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
+| `fla_formes.py` | Les formes d'un .fla → formes du document neutre (shapes2d.py) |
+| `fla_images.py` | Les images rangées dans un .fla : telles quelles quand ce sont des JPEG, PNG ou GIF ; sinon dans le format sans perte du logiciel, à décoder |
+| `fla_lu.py` | Un .fla ouvert : son archive, ses scènes, ses symboles, ses calques et ses images clés, tels qu'ils sont écrits |
+| `fla_page.py` | Un .fla lu → ce qu'il faut poser : les calques de chaque scène et de chaque symbole, rangés comme build2d les attend, et le cadre de chaque symbole |
+| `fla_temps.py` | Le mouvement dans un .fla : ce que devient chaque symbole, image ou texte d'une image clé à l'autre |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
 | `fusion_modes.py` | Les modes de fusion d'After |
@@ -275,6 +280,7 @@ The comp, its layers, the effects, the render.
 | `groupes_3d.py` | Les groupes 3D : un dossier qui tourne et s'éloigne d'un bloc, avec tout ce qu'il contient, et qu'un masque découpe d'un bloc |
 | `import_ai.py` | Lire un fichier Illustrator (.ai enregistré avec son PDF) ou la première page d'un PDF : calques, groupes, tracés, dégradés, découpes, textes et images |
 | `import_figma.py` | Un cadre de Figma → un document de calques (shapes2d.py) |
+| `import_fla.py` | Importer un .fla : chaque scène devient une compo, chaque symbole utilisé aussi, posé partout où il servait, avec sa position, son échelle et son heure |
 | `import_psd.py` | Lire un fichier Photoshop (.psd, .psb) : calques à leur place avec leurs pixels, groupes, masques, masques d'écrêtage, opacités et modes |
 | `import_svg.py` | Lire un SVG : groupes, tracés, formes, transformations, feuilles de style, dégradés, découpes, symboles, textes et images |
 | `inbetween.py` | Dessins intermédiaires : le moteur de Nemo, adapté à Blender |

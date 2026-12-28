@@ -238,37 +238,52 @@ class Sheet:
 
     def write(self, dr):
         """Pose le tout devant ce qui est déjà dessiné"""
+        from .anim2d import FIELD
         from .bucket import COL2, D0, D1, SEED, number, put
         from .paint import FILL, LINE
         n, gid = len(dr.strokes), number(dr)
         flat = [(q, z, look, k) for k, (Q, z, look) in enumerate(self.rows) for q in Q]
         if not flat:
             return 0
-        dr.add_strokes([len(q) for q, *_ in flat])
-        first = sum(len(s.points) for s in dr.strokes[:n]) if n else 0
-        co = np.array([(*p, 0.0) for q, *_ in flat for p in q], np.float32)
+        first = sum(len(s.points) for s in dr.strokes)
+        sizes = [len(q) for q, *_ in flat]
+        dr.add_strokes(sizes)
+
+        def lay(name, kind, V, domain="CURVE"):
+            """Une valeur par trait, ou par point, d'un seul coup : un dessin importé en a parfois des centaines de milliers"""
+            a = dr.attributes.get(name) or dr.attributes.new(name, kind, domain)
+            f, w, typ = FIELD[kind]
+            every = np.empty(len(a.data) * w, typ)
+            a.data.foreach_get(f, every)
+            V = np.asarray(V, typ).reshape(len(flat), -1)
+            every[(n if domain == "CURVE" else first) * w:] = (V if domain == "CURVE" else np.repeat(V, sizes, 0)).ravel()
+            a.data.foreach_set(f, every)
+        L = [look for _q, _z, look, _k in flat]
+        F = np.array([q["fill"] for q in L])
+        co = np.zeros((sum(sizes), 3), np.float32)
+        co[:, :2] = [p for q, *_ in flat for p in q]
         A = dr.attributes["position"].data
         every = np.empty(len(A) * 3, np.float32)
         A.foreach_get("vector", every)
         every[first * 3:] = co.ravel()
         A.foreach_set("vector", every)
         dr.set_types(type="POLY", indices=list(range(n, n + len(flat))))
-        for i, (q, z, look, k) in enumerate(flat, n):
-            s = dr.strokes[i]
-            s.cyclic = z
-            r, a, c = (.01 if look["fill"] else look["width"] / 2 / PX * self.scale), look["alpha"], look["color"]
-            for p in s.points:
-                p.radius, p.opacity = r, 1.0 if look["fill"] else a
-                if not look["fill"]:
-                    p.vertex_color = c
-            s.material_index = FILL if look["fill"] else LINE
-            if look["fill"]:
-                s.hide_stroke = True
-                s.fill_id, s.fill_opacity, s.fill_color = gid + k, a * (c[3] if "end" not in look else 1.0), c
-                if "end" in look:
-                    (x0, y0), (x1, y1) = look["axis"]
-                    for name, v in ((SEED, (*q[0], 0.0)), (COL2, look["end"]), (D0, (x0, y0, look["kind"])), (D1, (x1, y1, 0.0))):
-                        put(dr, name, (i,), v)
+        lay("cyclic", "BOOLEAN", [z for _q, z, *_ in flat])
+        lay("radius", "FLOAT", [.01 if q["fill"] else q["width"] / 2 / PX * self.scale for q in L], "POINT")
+        lay("opacity", "FLOAT", [1.0 if q["fill"] else q["alpha"] for q in L], "POINT")
+        lay("material_index", "INT", np.where(F, FILL, LINE))
+        if not F.all():
+            lay("vertex_color", "FLOAT_COLOR", [(0, 0, 0, 0) if q["fill"] else q["color"] for q in L], "POINT")
+        if F.any():
+            lay("hide_stroke", "BOOLEAN", F)
+            lay("fill_id", "INT", [gid + k if q["fill"] else 0 for q, (*_r, k) in zip(L, flat)])
+            lay("fill_opacity", "FLOAT", [1.0 if not q["fill"] else q["alpha"] * (q["color"][3] if "end" not in q else 1.0) for q in L])
+            lay("fill_color", "FLOAT_COLOR", [q["color"] if q["fill"] else (0, 0, 0, 0) for q in L])
+        for i, (q, _z, look, _k) in enumerate(flat, n):
+            if "end" in look:
+                (x0, y0), (x1, y1) = look["axis"]
+                for name, v in ((SEED, (*q[0], 0.0)), (COL2, look["end"]), (D0, (x0, y0, look["kind"])), (D1, (x1, y1, 0.0))):
+                    put(dr, name, (i,), v)
         dr.tag_positions_changed()
         return len(flat)
 

@@ -434,6 +434,8 @@ def union(net, geo, line, half, loose):
     f.inputs["Fill Rule"].default_value = "Non-Zero"
     many = greater(net, net("GeometryNodeAttributeStatistic", {0: geo, 2: load(net, "ak_serre")}, data_type="FLOAT", domain="POINT").outputs["Max"], .5)
     good = net("FunctionNodeBooleanMath", {0: few, 1: net("FunctionNodeBooleanMath", {0: loose, 1: many}, operation="OR").outputs[0]}, operation="NIMPLY").outputs[0]
+    area = lambda g: net("GeometryNodeAttributeStatistic", {0: g, 2: net("GeometryNodeInputMeshFaceArea").outputs[0]}, data_type="FLOAT", domain="FACE").outputs["Sum"]
+    good = net("FunctionNodeBooleanMath", {0: good, 1: greater(net, area(f.outputs[0]), net.math("ADD", net.math("MULTIPLY", area(geo), 1.02), 1e-5))}, operation="NIMPLY").outputs[0]      # la soudure ne peut pas couvrir plus que ses morceaux : sinon Blender a rempli ce que le trait entoure
     return either(net, good, geo, f.outputs[0]), good
 
 
@@ -504,7 +506,10 @@ def stroke(net, geo, I, rough=False):
     line = either(net, greater(net, net.math("MULTIPLY", half, net.math("SUBTRACT", I["Fin"], I["Début"])), EPS), None, line)
     bg = net("FunctionNodeCompare", {0: I["Garder le fond"], 1: 50.0}, data_type="FLOAT", operation="GREATER_EQUAL").outputs[0]
     main = net("GeometryNodeRemoveAttribute", {0: main, "Name": KEEP}).outputs[0]
-    return join(net, either(net, bg, None, main), line, halos)
+    # sans fond, la matière du calque ne servirait plus à rien et perdrait sa place ; dans une compo posée, le trait en prendrait la couleur. Un point invisible la tient
+    spot = net("GeometryNodeSampleIndex", {0: curves, 1: net("GeometryNodeInputPosition").outputs[0], 2: 0}, data_type="FLOAT_VECTOR", domain="POINT").outputs[0]
+    pin = net("GeometryNodeSetMaterial", {"Geometry": net("GeometryNodeMeshLine", {"Count": 1, "Start Location": spot}).outputs[0], "Material": I["Matière"]}).outputs[0]
+    return join(net, either(net, bg, pin, main), line, halos)
 
 
 BODY = {"corner": corner, "pucker": pucker, "zigzag": zigzag, "offset": offset, "choke": choke, "trim": trim}

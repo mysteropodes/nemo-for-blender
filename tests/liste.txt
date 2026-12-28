@@ -196,6 +196,7 @@ l t_web
 l t_svg
 l t_ai
 l t_psd
+l t_fla
 l t_figma
 l t_formats
 l t_import

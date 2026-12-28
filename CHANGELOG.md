@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.8] - in preparation
+
+**New**
+- **Import a `.fla`**: File › *Import*, or drop the file on the comp. Each scene becomes a comp, and so does each symbol in use, placed wherever it was, with its position, scale, rotation, opacity and timing. They are all put in one folder of the Project panel, and the first scene opens.
+  - Tweens become ordinary keys, with their eases, their turns and their motion guides. A looping symbol, one that plays once or one that holds a frame does the same here.
+  - A layer with a single drawing becomes shapes you can edit with the Pen. A layer drawn frame by frame becomes a drawing layer, one drawing per keyframe; shape tweens are filled in.
+  - Masks, folders, hidden layers, blending modes, blurs, drop shadows, gradients, images and text come along. Guide layers are there too: you see them in the comp, never in the render.
+  - A shot made of a single frame is held for five seconds, so you can animate it.
+  Left out, and said so: sounds, scripts, embedded videos, symbol tints, glows and bevels. Art brushes and patterned strokes become plain strokes. A motion tween with an editable path keeps its first pose. Files saved before 2010 must first be saved again by their own application.
+
+**Fixed**
+- **Stroke without a fill in a placed comp**: the stroke took the color of the layer instead of its own. In an existing project, turn the stroke off and on in the original comp.
+- **Stroke made of small crossing paths**: some small drawings, such as the bars of a window, were filled in completely.
+- **Import of dense drawings** (`.svg`, `.ai`): a shape made of thousands of points could come in with its inside and outside swapped.
+
 ## [0.8.6] - 2026-12-28, for Mac, Windows and Linux
 
 **New**

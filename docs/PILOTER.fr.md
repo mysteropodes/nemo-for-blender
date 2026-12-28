@@ -202,6 +202,8 @@ o.name = "Carte"
 | ranger un effet au-dessus d'un autre | `O.fx_place(i=3, avant=1)` : l'effet 3 passe juste avant l'effet 1 ; `avant=0`, tout en bas |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
+| importer un fichier | `O.import_footage(filepath="/chemin/logo.svg")` : ses calques, dans un dossier de la compo ouverte |
+| importer un `.fla` | la même commande : chaque scène et chaque symbole devient une compo, et `bpy.context.window.scene` est la première scène |
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
 | défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
