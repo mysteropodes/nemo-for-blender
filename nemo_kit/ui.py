@@ -114,7 +114,7 @@ class AK_PT_selected(_P):
             c.template_color_ramp(n, "color_ramp")
         for x in blended(context, [o]):
             v = panes.line(c, "Mode")
-            v.menu("AK_MT_mode", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name) if many else v.prop(x, "ak_mode", text="")
+            v.operator("nemo_kit.mode_liste", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name, icon="DOWNARROW_HLT")
             if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
                 k = precomp.ctl(x)
                 if comp_lu.comp_of(k):

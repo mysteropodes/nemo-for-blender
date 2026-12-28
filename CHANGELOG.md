@@ -13,6 +13,8 @@
   - If the nested comp moves, turns in 3D or has a parent, a null takes over and the layers follow it.
   - If it has effects, an opacity, a matte, a blend mode or another speed, its layers stay in a folder that keeps them, and the kit says why. Ungroup that folder to take them out without it.
   - Layers are no longer cut by the frame of the nested comp.
+- **Blending modes show in the comp while you go through the list**: open the Mode list, and the mode under the mouse shows right away in the view, with the mouse, the arrow keys or the wheel. Nothing is written until you click. Leave the list or press Esc, and the comp is as before. It works from the Mode column, the Mode field of the properties and the Layer menu, on one or several layers and on folders.
+  Known limits: Blender 5.3 or later only, in the main view, not in the extra viewers; a layer whose mode was set before version 0.8 changes on click, as before.
 - **Reorder effects by dragging**: in the effects panel, take an effect by its title and drop it above or below the others. A blue line shows where it goes, the panel scrolls at its edges, Esc cancels. With several effects selected (Shift+click), they move together. *Move Up* and *Move Down* are still in the menu of each effect.
 
 **Changed**
@@ -20,6 +22,7 @@
   Known limit: while you drag over the kept frames, a viewer that shows another comp, or this one in a 3D view or with its transparency, catches up when you let go.
 - The time shown above the timeline and under the comp now runs while the preview plays.
 - **An extra viewer goes in its own window in one click**: the *Detach* button at the top right of the viewer. *Attach back*, in the same place, returns it to the main window. In a narrow viewer, only the icon shows.
+- In the Layer menu, *Blending Mode…* opens the list on its own instead of a submenu.
 
 **Fixed**
 - **Export and render**: a movie or an image sequence of the same name is no longer overwritten without a word. The settings of the comp come back after a render, even if you save or undo meanwhile. A folder that cannot be written is said, and the render counts as failed.

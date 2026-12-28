@@ -1,6 +1,6 @@
 # Every file
 
-The 693 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 694 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -578,6 +578,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
 | `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
+| `modes_survol.py` | La liste des modes de fusion : le mode sous la souris se voit tout de suite dans la compo, comme dans les logiciels d'image |
 | `modes_ui.py` | Choisir un mode de fusion, poser un cache |
 | `motion_path.py` | La trajectoire de la Position sur la compo, comme dans After : un point par image, un carré par clé, à attraper à la souris |
 | `mouse.py` | Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After |
