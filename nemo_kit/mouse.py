@@ -5,7 +5,7 @@ from . import (decor_liste, decor_marques, decor_objets, caches, canvas, cases_g
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
-from . import clic_dossier, tl_colonnes, tl_survol, valeurs_choisies
+from . import cles_glisse, clic_dossier, tl_colonnes, tl_survol, valeurs_choisies
 
 
 class AK_OT_tl_click(bpy.types.Operator):
@@ -92,9 +92,12 @@ class AK_OT_tl_click(bpy.types.Operator):
             if self.whip:
                 t.whip = (*self.whip[3], event.mouse_region_x, event.mouse_region_y)
             else:                                       # glisser sur la colonne : les calques survolés prennent la même valeur
-                rows, _s, y_top, _h = t.rows(context, context.region)
+                rows, subs, y_top, _h = t.rows(context, context.region)
                 my = tl_defile.held(context, event.mouse_region_y)
                 lo, hi = sorted((self.my, my))
+                if self.paint[0] == cles_glisse.LOSANGE:
+                    cles_glisse.passe(self, context, subs, lo, hi)
+                    rows = ()
                 for _i, o, y0, y1 in rows:
                     if y0 < hi and y1 > lo and getattr(o, self.paint[0]) != self.paint[1] and not (self.paint[0] == "hide_select" and "ak_verrou" in o):
                         setattr(o, *self.paint)
@@ -320,7 +323,7 @@ class AK_OT_tl_click(bpy.types.Operator):
         near, sc = (lambda x, r=8: abs(mx - u(x)) <= u(r)), context.scene
         if o.hide_select:
             return True
-        if p == encres.PATH:
+        if p == encres.PATH and not near(tl_places.K_KEY, 7):
             return drawings.click(self, context, event, o, mx, u)
         frames, now = sorted(f for f, _s in t.key_marks(o, p, ci)), t.here(context, o, p)       # à l'heure du calque, dans une compo posée plus tard
         x = skin.cols(context.region)["whip"]
@@ -336,11 +339,8 @@ class AK_OT_tl_click(bpy.types.Operator):
             after = [f for f in frames if f > now + .5]
             if after:
                 sc.frame_set(round(after[0]) + t.late(o, p))
-        elif p in (source_text.PATH, trace.PATH) and near(tl_places.K_KEY, 7) and frames:      # losange : ajoute ou retire la clé de texte ou de forme
-            if any(abs(f - now) < .5 for f in frames):
-                o.keyframe_delete(p, frame=now)
-            else:
-                (trace if p == trace.PATH else source_text).key(o, now)
+        elif near(tl_places.K_KEY, 7):      # losange : ajoute ou retire la clé à la tête de lecture, et sur ceux qu'on survole ensuite
+            self.paint, self.my = cles_glisse.debut(self, context, o, p, ci), event.mouse_region_y
         elif near(tl_places.WATCH) and event.alt and not decor_marques.ailleurs(o):            # Alt+clic sur le chronomètre : expression
             expr_field.stopwatch(self, context, o, p)
         elif near(tl_places.WATCH - 13, 5) and expr_saisie.has(o, p):
@@ -364,8 +364,6 @@ class AK_OT_tl_click(bpy.types.Operator):
                 fx_clip.pick(("PROP", o.name, p, ci), event.shift)
             else:
                 fx_clip.clear()
-        elif near(tl_places.K_KEY):                          # losange : ajoute ou retire la clé à la tête de lecture
-            tl_gestes.flip_key(context, o, p, ci)
         else:
             z = next((i for i, _s, a, b in t.value_boxes(o, p, ci) if a - u(3) <= mx <= b + u(3)), "")
             if z == "":

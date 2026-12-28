@@ -70,7 +70,7 @@ def menu(fx, fy, d):
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
-    "touches": [t("P"), t("S"), t("R", shift=True), t("T"), t("U"), t("U")],
+    "touches": [t("P"), t("S"), t("R", shift=True), t("T"), t("U"), vers(0, 1), t("U")],
     "bornes": [gl(-300), gl(120), t("I", shift=True), t("O", alt=True), t("D", shift=True, **CLE)],
     "parents": [vers(0, 1), gl(150, -40), gl(60), [*cl(fx=.7), rien, rien, rien, lambda: touche("RET")]],
     "dossiers": [[*cl(0), rien, *cl(1, shift=True)], t("G", **CLE), cl(), gl(100, -40, fx=.25), [deux], cl()],

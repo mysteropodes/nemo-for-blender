@@ -18,7 +18,7 @@ EACH = {"system", "launch", "menu"}                    # « cette fois » n'y va
 # les commandes de menu qui ne touchent qu'à la compo ouverte ; toute autre se demande
 FREE = {"nemo_kit." + n for n in """add_layer animate_text arrange bouche camera camera_pose canvas_view cascade col_fit columns connect copies duplicate ease ease_do explode_shape explode_text expr expr_text expression
 folder follow_path frames fx_add fx_last go_time graph_switch group_3d index jeu jeu_suivre join_shapes key_label keys_kind keys_speed lay_out layer_3d layer_marker layer_rename layer_split layers_do letters marker marker_color marker_copy
-marker_paste markers_clear masque matte mode2d nul_trace nuls pace parents pelure_do physics physics_role point_nulls poses poses_free reset_transform reveal reveal_more reveal_sound rulers show_effects show_text show_track snap solid sound_keys
+marker_paste markers_clear masque matte mode2d nul_trace nuls pace parents pelure_do physics physics_role point_nulls poses poses_free reset_transform reveal reveal_more reveal_sound rulers show_effects show_text show_track snap solid sound_fade sound_keys
 sound_react spring stretch switch tempo_marks text_vertical time tool track_matte traits_calque traj_hand trajectory tremble unhook work work_area comp comp_new comp_settings espace maximize pairs palette palette_open pane pane_show graph_native help_keys tempo tempo_show tempo_tap press voir vue3d""".split()}
 DELAY = .5                                             # secondes avant qu'une question réponde : un double clic commencé avant elle ne la valide pas
 NO, ONCE, ALWAYS = 0, 1, 2

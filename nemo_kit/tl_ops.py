@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import caches, decor_marques, decor_objets, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
+from . import caches, decor_marques, decor_objets, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, son_fondu, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -67,6 +67,8 @@ def split_layers(self, context):
     for (o, n), (_o, a, b, g) in zip(pairs, cut):
         t.set_span(o, a, g - 1)
         t.set_span(n, g, b)
+        son_fondu.met(o, son_fondu.FIN, 0)              # la coupe reste franche : chaque moitié garde le fondu de son bout
+        son_fondu.met(n, son_fondu.DEBUT, 0)
     t.pick(context, [n for _o, n in pairs])
     t.redraw()
     return {"FINISHED"}

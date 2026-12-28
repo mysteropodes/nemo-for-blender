@@ -497,6 +497,8 @@ f touches_volets
 f touches_after
 l t_apercu_memoire
 l t_apercu_son
+l t_son_fondu
+f t_son_fondu_ecran
 l t_epaisseur
 l t_maille
 f apercu simple

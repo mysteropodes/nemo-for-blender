@@ -3,7 +3,7 @@ En plus des canaux d'After : graves, médiums et aigus séparés, pour qu'une fo
 import os
 import bpy
 from bpy.props import BoolProperty, FloatProperty
-from . import fx, fx_pile, sound
+from . import fx, fx_pile, son_fondu, sound
 from .langue import ailleurs
 from .reperes import T, in_comp
 
@@ -56,6 +56,8 @@ def convert(context, L, fall, stretch):
     for o in L:
         db = T().curves_for(o, sound.PATH)
         gain = np.array([10 ** ((db[0].evaluate(f) if db else o.get("ak_db", 0.0)) / 20) for f in F])
+        q = sound.fondus(o, s)
+        gain *= [son_fondu.gain(q, f) for f in F]
         a, b = t.span_of(o, s)
         on = (F >= a) & (F <= b)
         total += levels(bpy.path.abspath(o["ak_son"]), (F - o.get("ak_start", 0.0)) / fps, 1 / fps) * (gain * on)[:, None]

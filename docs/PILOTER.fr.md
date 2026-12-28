@@ -207,6 +207,8 @@ o.name = "Carte"
 | dupliquer un effet | `O.fx_pick(i=1)`, puis `O.duplicate()` : le double va juste après lui. Sans `fx_pick`, c'est le calque qui est dupliqué |
 | retourner un calque | `O.layer_flip(axe="X")` : la gauche passe à droite ; `"Y"`, le haut passe en bas |
 | glisser un calque dans le temps | `O.layers_slide(by=10)` : dix images plus tard, avec ses clés ; `to="START"` ou `"END"`, au bord de la compo |
+| faire un fondu du son | `o.ak_fondu_debut = 12; o.ak_fondu_fin = 25` : en images, sur le calque qui a le son ; 0 retire le fondu |
+| passer d'un son à l'autre | choisir les deux, puis `O.sound_fade(do="CROSS")` : sur l'endroit où ils se recouvrent, ou sur `frames=20` s'ils se touchent seulement. Aussi `"IN"`, `"OUT"`, `"NONE"` |
 | régler un texte | `O.text_touch(do="SIZE", by=10)` : dix pixels de plus. Aussi `"TRACK"` (en %), `"LEAD"` (en pixels), et `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
@@ -263,4 +265,6 @@ Le même jour, sous Linux avec la 0.8.7 en préparation : `O.google_font`, sans 
 
 Le même jour, sous Linux avec la 0.8.7 en préparation : montrer une scène 3D, animer un de ses objets et une lumière, voir leurs clés dans la timeline, rendre.
 
-Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.
+Le même jour, sous Linux avec la 0.8.7 en préparation : les fondus du son, le fondu enchaîné, et l'export du son seul.
+
+Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265 et WebM.

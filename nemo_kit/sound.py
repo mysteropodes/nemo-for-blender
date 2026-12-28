@@ -3,10 +3,11 @@ Le calque est un nul invisible, ou la vidéo elle-même. Chacun a sa bande dans 
 import os
 import uuid
 import bpy
-from . import son_ralenti
+from . import son_fondu, son_ralenti
 from .reperes import T, in_comp
 
 PATH, LOW, HIGH = '["ak_db"]', -96.0, 24.0
+VOLUME = f"pow(10,d/20) if d>{LOW + .05} else 0"
 RATE = 200                                              # crêtes par seconde
 _peaks, _todo = {}, []
 
@@ -64,7 +65,7 @@ def _put(x, k, v):
     return False
 
 
-def _wire(scene, x, o):
+def _wire(scene, x, o, q=None):
     p = f'sequence_editor.strips_all["{x.name}"].volume'
     ad = scene.animation_data
     d = ad.drivers.find(p) if ad else None
@@ -74,10 +75,13 @@ def _wire(scene, x, o):
             d.modifiers.remove(m)
         d.driver.type = "SCRIPTED"
         d.driver.variables.new().name = "d"
-        d.driver.expression = f"pow(10,d/20) if d>{LOW + .05} else 0"
+        d.driver.expression = VOLUME
+        if son_fondu.SUR in x:
+            del x[son_fondu.SUR]
     t = d.driver.variables[0].targets[0]
     if t.id != o or t.data_path != PATH:
         t.id, t.data_path = o, PATH
+    son_fondu.accorde(x, d, VOLUME, q)
 
 
 def _heard(scene):
@@ -143,13 +147,15 @@ def settle(scene):
             except (RuntimeError, StopIteration):
                 continue
             x.name, x["ak_de"] = sid, o["ak_son"]
-        _wire(scene, x, o)
         n = max(1, round(x.content_duration))
+        q = son_fondu.places(o, max(a, z), min(b + 1, z + n)) if z is not None else None
         steps = temps_lecture.slide(o, scene, where.get(o, []))
         for d, k in steps or () if z is not None else ():                        # la durée de ses dossiers le coupe aussi ; un dossier remappé qui garde sa vitesse le décale
             a, b, z = a - d, b - d, z - d
+            q = q and (q[0] - d, q[1] - d, *q[2:])
             if k and k.ak_duree:
                 a, b = max(a, k.ak_entree), min(b, k.ak_sortie)
+        _wire(scene, x, o, q)
         a, b = (max(a, z), min(b + 1, z + n)) if z is not None else (0, 0)
         off = b <= a or not heard(o) or z is None or steps is None        # ralenti, retourné ou figé : muet
         _put(x, "mute", off)
@@ -163,6 +169,21 @@ def settle(scene):
         if sid not in done:
             forget(scene, se, x)
     return False
+
+
+def bords(o, scene):
+    """(première image, image d'après la dernière) où ce calque a du son, au temps du calque, ou None s'il se tait"""
+    se, (a, b) = scene.sequence_editor, T().span_of(o, scene)
+    x = se.strips_all.get(o.get("ak_sid") or "") if se else None
+    z = None if x is None else a if son_ralenti.suit(o) else steady(o, scene, a, b)
+    q = z is not None and (max(a, z), min(b + 1, z + max(1, round(x.content_duration))))
+    return q if q and q[1] > q[0] else None
+
+
+def fondus(o, scene):
+    """Les fondus de ce calque à leur place dans son temps, ou None"""
+    q = bords(o, scene) if son_fondu.a(o) else None
+    return son_fondu.places(o, *q) if q else None
 
 
 def forget(scene, se, x):
@@ -224,10 +245,11 @@ def draw(p, o, scene, X, x0, x1, b0, b1, width, color, step):
             return (lu[int(q)] + (lu[int(q) + 1] - lu[int(q)]) * (q % 1)) * rate
     else:
         ici = lambda x: (x - z) * k
+    q = fondus(o, scene)
     while x < end:
         i, j = sorted((int(ici(x)), int(ici(x + step))))
         if 0 <= i < len(d):
-            v = max(.04, min(1.0, float(d[i:max(j, i + 1)].max()))) * h
+            v = max(.04, min(1.0, float(d[i:max(j, i + 1)].max()))) * h * son_fondu.gain(q, (x - X(0)) / ppf)
             p.rect(x, cy - v, x + step * .62, cy + v, color)
         x += step
 

@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, switches, units, vecto_ops, workshop
+from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
@@ -170,6 +170,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_remap")
         l.menu("AK_MT_time")
         l.menu("AK_MT_layers_time")
+        son_fondu_ui.in_menu(l, context)
         l.operator("nemo_kit.layer_marker")
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do
@@ -226,6 +227,7 @@ class AK_MT_anim(_M, bpy.types.Menu):
         cmd(l, "nemo_kit.reveal_more", "Afficher : Point d'ancrage", tl=True, k="A")
         l.separator()
         l.operator("nemo_kit.preset_save", text="Enregistrer le préréglage…")
+        l.menu("AK_MT_sound_fade")
         cmd(l, "nemo_kit.sound_keys", "Convertir l'audio en images clés")
         l.operator_menu_enum("nemo_kit.sound_react", "band", text="Réagir au son")
         l.operator("nemo_kit.show_track", text="Suivi du mouvement")

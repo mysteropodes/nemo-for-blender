@@ -1,6 +1,6 @@
 # Every file
 
-The 725 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 729 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -385,6 +385,7 @@ The comp, its layers, the effects, the render.
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
+| `son_fondu.py` | Les fondus d'un son : il monte à son début, descend à sa fin |
 | `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
 | `souligne.py` | L'effet Soulignement, en nœuds : mesurer les mots, faire glisser un point sous chaque ligne pour trouver où un jambage gêne, garder les morceaux libres et les dessiner |
 | `souligne_anim.py` | Les clés de l'effet Soulignement : le trait se dessine, puis s'efface, à partir de la tête de lecture |
@@ -487,6 +488,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `canvas.py` | Tourner et retourner la vue de la compo, comme la rotation du canvas de Nemo : Alt+glisser, l'outil « Tourner la vue », ou l'angle affiché sous la compo |
 | `cells_ui.py` | La barre au-dessus des cases, et leurs menus |
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
+| `cles_glisse.py` | Les losanges de la liste : un clic pose ou retire la clé à la tête de lecture, et le glissé fait pareil sur chaque losange survolé |
 | `cles_voisines.py` | Choisir d'autres clés à partir de celles qu'on tient : toutes celles d'avant, d'après, ou de la même valeur, sur les mêmes propriétés |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |
@@ -687,6 +689,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `shortcuts.py` | Les raccourcis d'After : une option du kit, et les petites commandes qui n'existaient qu'au clavier |
 | `skin.py` | La timeline telle qu'on la voit : colonnes, barres et clés à la manière d'After, valeurs dans ses unités |
 | `snap.py` | Aligner (Snapping), comme dans After : déplacer un calque, tirer une poignée ou l'ancrage accroche aux autres calques, à la compo, aux marges et aux repères |
+| `son_fondu_barre.py` | Les fondus du son dans la barre du calque : leur courbe, et les deux points à tirer |
+| `son_fondu_ui.py` | Les fondus du son à l'écran : les deux points de la barre à tirer, une ligne dans les Propriétés, et les commandes, dont le passage d'un son à l'autre |
 | `souligne_ui.py` | L'effet Soulignement : son bouton, le choix de l'allure, le trait qui se dessine ou s'efface, et ses groupes de réglages |
 | `sous_souris.py` | Quel volet est sous la souris, dans n'importe quelle fenêtre : pour tirer quelque chose d'un volet à l'autre |
 | `strokes2d.py` | Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins |

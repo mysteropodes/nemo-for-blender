@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import apercu_lecture, caches, columns, decor_liste, decor_objets, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import apercu_lecture, caches, columns, decor_liste, decor_objets, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, son_fondu_barre, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -141,6 +141,7 @@ def draw_bars():
         p.rect(x0, b0, x1, b1, c + ((1 if sel else .72) * (1 if on else .3),), u(6), rgb(TEXT, .95) if sel else c + (.0,), u(1.5) if sel else 0)
         if o.get("ak_son"):
             sound.draw(p, o, sc, lambda f: t.x_of(region, f, d), x0, x1, b0, b1, w, rgb(BG, .5 if on else .25), u(2.5))
+            son_fondu_barre.draw(p, region, o, sc, y0, y1)
         tl_bords.draw(p, o, x0, x1, (y0 + y1) / 2, c)
     words = []
     for o, path, y0, y1, ci in () if curves else subs:

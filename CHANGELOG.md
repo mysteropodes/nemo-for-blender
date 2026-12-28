@@ -23,10 +23,15 @@
 - **Adjust a text with the keyboard, while you type it**: Cmd+Shift+Up and Down for the size, by ten pixels with Alt, on the selected letters or on the whole text; Alt+arrows for tracking and leading; Cmd+Shift+L, C and R to align. Cmd+Shift+comma and period change the size of a selected text layer.
 - **Copy Expression Only**, by right-clicking a property or in the expression field: pasted elsewhere, it leaves the value and the keyframes of the layer.
 - **Reveal in Project**, in the Layer menu: selects the footage or the comp of the layer in the Project panel, opening its folders.
-- Four guided lessons, *Underline words*, *Quick Moves*, *Effects: Quick Moves* and the one on animating a 3D object, and one more step in the lessons on texts and on blending modes.
+- **Fade a sound in or out**: select a layer with sound, and two dots appear at the top of its bar in the timeline. Drag them, and the fade is drawn on the waveform. Or type the two lengths under *Level* in the properties, or right-click the layer, *Sound Fade*. *Crossfade* goes from one selected sound to the next where they overlap, and extends them if they only touch. The fades follow the layer when you move, trim or split it, and still play without the add-on.
+- **Several keyframes in one drag**: press the diamond of a property and drag over the diamonds of the others. If the first one adds a keyframe, they all do; if it removes one, they all do. One undo takes it all back.
+- Four guided lessons, *Underline words*, *Quick Moves*, *Effects: Quick Moves* and the one on animating a 3D object, and one more step in the lessons on texts, on blending modes and on the letters of the timeline.
 
 **Changed**
 - **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
+
+**Fixed**
+- **Exporting the sound only** ignored the keyframes of the sound level: the whole file came out at one single level. It now follows them, as the preview and the video exports already did. An old project with an animated level therefore gives a different sound file, the one you hear in the comp.
 
 ## [0.8.6] - 2026-12-28, for Mac, Windows and Linux
 

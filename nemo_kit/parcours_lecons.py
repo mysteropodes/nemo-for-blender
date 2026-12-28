@@ -121,14 +121,25 @@ def folded(name="Soleil"):
     return every(pick(name), bool(T().shown(obj(name))) and (T().show(obj(name), ()), True)[1])
 
 
+def _two_rows():
+    return len(keys("Soleil", LOC)), len(keys("Soleil", SCA))
+
+
+def _between():
+    """Position et échelle ouvertes, la tête de lecture entre leurs clés"""
+    return every(show("Soleil", LOC, SCA), any(abs(f - S().frame_current) < 1 for p in (LOC, SCA) for f in keys("Soleil", p)) and head(25))
+
+
 letters = Course("touches", "Une lettre, une propriété", moving_disc, [
     Step("Position", "Appuie sur ‹P› : seule la position se montre.", lambda: at.line("Soleil"), rows_of("Soleil"), only(LOC), folded),
     Step("Échelle", "Appuie sur ‹S› : l'échelle prend sa place.", lambda: at.line("Soleil"), rows_of("Soleil"), only(SCA), lambda: show("Soleil", LOC)),
     Step("Ajoute la rotation", "‹Maj+R› garde l'échelle et ajoute la rotation.", lambda: at.line("Soleil"), rows_of("Soleil"), lambda was, now: len(now) > len(was) and ROT in now, lambda: show("Soleil", SCA)),
     Step("Opacité", "Appuie sur ‹T› pour l'opacité.", lambda: at.line("Soleil"), rows_of("Soleil"), only(OPA), lambda: pick("Soleil")),
     Step("Tout ce qui bouge", "Appuie sur ‹U› : seules les propriétés qui ont des clés se montrent.", lambda: at.line("Soleil"), rows_of("Soleil"), only(LOC, SCA), folded),
+    Step("Pose deux clés d'un glissé", "Appuie sur le premier losange et glisse jusqu'au second : chaque ligne survolée prend sa clé.",
+         lambda: at.spot("Soleil", "K_KEY", LOC) + at.spot("Soleil", "K_KEY", SCA), _two_rows, lambda was, now: all(a > b for a, b in zip(now, was)), _between),
     Step("Referme", "La même touche referme tout. Appuie encore sur ‹U›.", lambda: at.line("Soleil"), rows_of("Soleil"), lambda was, now: was and not now, lambda: show("Soleil", LOC, SCA)),
-], end="‹P› ‹S› ‹R› ‹T› ‹U› : une lettre par propriété.", tip="P, S, R, T et U")
+], end="‹P› ‹S› ‹R› ‹T› ‹U› : une lettre par propriété.", tip="P, S, R, T, U, et les losanges")
 
 
 def two_discs(s):
