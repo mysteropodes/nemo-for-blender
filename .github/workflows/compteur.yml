@@ -1,0 +1,24 @@
+# Une fois par jour, additionne les téléchargements des .zip de toutes les versions et range le total dans la branche « compteur », que lit le badge des README.
+# index.json n'est pas compté : le kit le lit pour savoir si une mise à jour existe, ce n'est pas un téléchargement.
+name: Compteur de téléchargements
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+permissions:
+  contents: write
+jobs:
+  compter:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          N=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].assets[] | select(.name | endswith(".zip")) | .download_count' | awk '{n += $1} END {print n + 0}')
+          test "$N" -gt 0
+          mkdir compteur; cd compteur
+          printf '{"schemaVersion": 1, "label": "downloads", "message": "%s", "color": "brightgreen"}\n' "$N" > compteur.json
+          git init -q -b compteur; git add compteur.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Download count [skip ci]"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" compteur
