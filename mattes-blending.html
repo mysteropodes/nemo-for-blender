@@ -30,6 +30,7 @@
 <li>Select the image.</li>
 <li>Draw a shape over it (<kbd>Q</kbd>), or a path with the pen (<kbd>G</kbd>). <b class="ui">Layer <span aria-hidden="true">›</span> Draw a mask</b> picks the pen for you.</li>
 </ol>
+<figure><video class="clip" src="media/help/mask-an-image.mp4" poster="media/help/mask-an-image.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="A rectangle drawn over an image cuts it"></video><figcaption>The image is selected: the rectangle becomes its mask.</figcaption></figure>
 <p>The closed path cuts the image right away. The image stays selected, and the mask belongs to it: it follows the image everywhere, and is copied and deleted with it. A video, a shape, a text, a drawing or a folder can be masked the same way: click <b class="ui">Mask</b> first, <a href="shapes-text.html#shape-or-mask">at the top of the comp</a>.</p>
 <p><kbd>M</kbd> twice shows the masks in the timeline, <kbd>F</kbd> shows their feather.</p>
 <!-- several-masks-DEBUT -->
@@ -74,7 +75,7 @@
 <!-- mask-feather-FIN -->
 <h2 id="track-mattes">Track mattes <a class="anchor" href="#track-mattes" aria-label="Link to this section">#</a></h2>
 <p>The <b class="ui">Matte</b> column of the timeline cuts a layer with another one, wherever it sits in the stack.</p>
-<figure><a class="shot" href="img/matte.png"><img src="img/matte.png" width="1800" height="900" alt="The word OCEAN filled with a four-color gradient by means of a matte" loading="lazy"></a><figcaption>“Colors” only shows inside the letters of “Word”.</figcaption></figure>
+<figure><video class="clip" src="media/help/track-mattes.mp4" poster="media/help/track-mattes.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="An image cut by the letters of a word"></video><figcaption>The pick whip dropped on the text: the image only shows inside its letters.</figcaption></figure>
 <ul>
 <li>Drag the pick whip of the <b class="ui">Matte</b> column onto the layer that cuts, or choose it in the list.</li>
 <li><b class="ui">Alpha</b> follows the matte's transparency, <b class="ui">Luma</b> follows its lights and darks. You can invert it.</li>
@@ -85,6 +86,7 @@
 </ul>
 <h2 id="cut-out-a-subject">Cut out a subject <a class="anchor" href="#cut-out-a-subject" aria-label="Link to this section">#</a></h2>
 <p>Select a video or a picture, then <b class="ui">Layer <span aria-hidden="true">›</span> Cut Out Subject (Roto)</b>. Click a person or an object: the background goes away over the whole video. <kbd>Shift</kbd>+click joins several subjects, then <kbd>Enter</kbd>. <kbd>Esc</kbd> stops.</p>
+<figure><video class="clip" src="media/help/cut-out-a-subject.mp4" poster="media/help/cut-out-a-subject.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="A character of a video cut out with one click"></video><figcaption>One click on the character: the background goes away over the whole video.</figcaption></figure>
 <p>The result is an ordinary matte, on a hidden layer: you can soften it, invert it or remove it like the others. The masks are saved in a folder next to the project. Keep it with the project.</p>
 <ul>
 <li><strong>On a Mac</strong>, with macOS 14 or later: nothing to install, nothing sent anywhere.</li>
@@ -95,9 +97,11 @@
 <h2 id="blending-modes">Blending modes <a class="anchor" href="#blending-modes" aria-label="Link to this section">#</a></h2>
 <p>Choose the mode in the <b class="ui">Mode</b> column, in <b class="ui">Properties</b>, or with <b class="ui">Layer <span aria-hidden="true">›</span> Blending Mode…</b>. <kbd>Shift</kbd>+<kbd>=</kbd> and <kbd>Shift</kbd>+<kbd>-</kbd> go to the next and previous mode. A folder can have a mode too: see <a href="folders-comps.html#as-one-image">As one image</a>.</p>
 <p>With the list open, move the mouse over a mode: the comp shows it right away. The arrow keys and the wheel work too. Nothing changes in the project until you click: leave the list or press <kbd>Esc</kbd>, and the comp is as before. A click keeps the mode, and undoes in one step. With several layers selected, they all change together.</p>
+<figure><video class="clip" src="media/help/modes.mp4" poster="media/help/modes.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="The comp changes as the mouse goes over the list of modes"></video><figcaption>The list open, the mouse goes from mode to mode: the comp follows.</figcaption></figure>
 <p class="note">This preview shows in the main view, not in the viewers you add. The view shows blending modes from Blender 5.3. In Blender 5.2 they only show in the render.</p>
 <h2 id="adjustment-layer">Adjustment layer <a class="anchor" href="#adjustment-layer" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">Layer <span aria-hidden="true">›</span> New <span aria-hidden="true">›</span> Adjustment layer</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>): its effects act on everything below. Inside a folder, it only acts on that folder's content.</p>
+<figure><video class="clip" src="media/help/adjustment-layer.mp4" poster="media/help/adjustment-layer.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Grain added to every layer below"></video><figcaption>Grain on the adjustment layer: the whole label gets it.</figcaption></figure>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="shapes-text.html"><small>Previous</small>Shapes, pen and text</a><a rel="next" href="folders-comps.html"><small>Next</small>Folders and comps</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#several-masks">Several masks on one layer</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#cut-out-a-subject">Cut out a subject</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>

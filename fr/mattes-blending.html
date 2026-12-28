@@ -30,6 +30,7 @@
 <li>Choisis l'image.</li>
 <li>Dessine une forme par-dessus (<kbd>Q</kbd>), ou un tracé à la plume (<kbd>G</kbd>). <b class="ui">Calque <span aria-hidden="true">›</span> Dessiner un masque</b> prend la plume pour toi.</li>
 </ol>
+<figure><video class="clip" src="../media/help/mask-an-image.mp4" poster="../media/help/mask-an-image.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Un rectangle dessiné sur une image la découpe"></video><figcaption>L'image est choisie : le rectangle devient son masque.</figcaption></figure>
 <p>Le tracé fermé découpe l'image tout de suite. L'image reste choisie, et le masque lui appartient : il la suit partout, il est copié et supprimé avec elle. Une vidéo, une forme, un texte, un dessin ou un dossier se masquent de la même façon : clique d'abord sur <b class="ui">Masque</b>, <a href="shapes-text.html#shape-or-mask">en haut de la compo</a>.</p>
 <p><kbd>M</kbd> deux fois montre les masques dans la timeline, <kbd>F</kbd> leur contour progressif.</p>
 <!-- several-masks-DEBUT -->
@@ -74,7 +75,7 @@
 <!-- mask-feather-FIN -->
 <h2 id="track-mattes">Caches <a class="anchor" href="#track-mattes" aria-label="Lien vers cette section">#</a></h2>
 <p>La colonne <b class="ui">Cache</b> de la timeline découpe un calque avec un autre, où qu'il soit dans la pile.</p>
-<figure><a class="shot" href="../img/matte.png"><img src="../img/matte.png" width="1800" height="900" alt="Le mot OCEAN rempli d&#x27;un dégradé de quatre couleurs grâce à un cache" loading="lazy"></a><figcaption>« Colors » ne se voit que dans les lettres de « Word ».</figcaption></figure>
+<figure><video class="clip" src="../media/help/track-mattes.mp4" poster="../media/help/track-mattes.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Une image découpée par les lettres d&#x27;un mot"></video><figcaption>Le fouet lâché sur le texte : l'image ne se voit plus que dans ses lettres.</figcaption></figure>
 <ul>
 <li>Tire le fouet de la colonne <b class="ui">Cache</b> jusqu'au calque qui découpe, ou choisis-le dans la liste.</li>
 <li><b class="ui">Alpha</b> suit la transparence du cache, <b class="ui">Luminance</b> suit ses clairs et ses foncés. Tu peux inverser.</li>
@@ -85,6 +86,7 @@
 </ul>
 <h2 id="cut-out-a-subject">Détourer un sujet <a class="anchor" href="#cut-out-a-subject" aria-label="Lien vers cette section">#</a></h2>
 <p>Choisis une vidéo ou une image, puis <b class="ui">Calque <span aria-hidden="true">›</span> Détourer le sujet</b>. Clique sur une personne ou un objet : le fond s'en va sur toute la vidéo. <kbd>Maj</kbd>+clic réunit plusieurs sujets, puis <kbd>Entrée</kbd>. <kbd>Échap</kbd> arrête.</p>
+<figure><video class="clip" src="../media/help/cut-out-a-subject.mp4" poster="../media/help/cut-out-a-subject.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Un personnage d&#x27;une vidéo détouré d&#x27;un clic"></video><figcaption>Un clic sur le personnage : le fond s'en va sur toute la vidéo.</figcaption></figure>
 <p>Le résultat est un cache ordinaire, sur un calque caché : tu peux l'adoucir, l'inverser ou le retirer comme les autres. Les masques sont enregistrés dans un dossier à côté du projet. Garde-le avec le projet.</p>
 <ul>
 <li><strong>Sur Mac</strong>, avec macOS 14 ou plus récent : rien à installer, rien n'est envoyé.</li>
@@ -95,9 +97,11 @@
 <h2 id="blending-modes">Modes de fusion <a class="anchor" href="#blending-modes" aria-label="Lien vers cette section">#</a></h2>
 <p>Choisis le mode dans la colonne <b class="ui">Mode</b>, dans <b class="ui">Propriétés</b>, ou avec <b class="ui">Calque <span aria-hidden="true">›</span> Mode de fusion…</b>. <kbd>Maj</kbd>+<kbd>=</kbd> et <kbd>Maj</kbd>+<kbd>-</kbd> passent au suivant et au précédent. Un dossier peut avoir son mode : voir <a href="folders-comps.html#as-one-image">D'un bloc</a>.</p>
 <p>La liste ouverte, passe la souris sur un mode : la compo le montre aussitôt. Les flèches et la molette marchent aussi. Rien ne change dans le projet tant que tu n'as pas cliqué : sors de la liste ou appuie sur <kbd>Échap</kbd>, et la compo revient comme avant. Un clic garde le mode, et s'annule en une fois. Avec plusieurs calques sélectionnés, ils changent tous ensemble.</p>
+<figure><video class="clip" src="../media/help/modes.mp4" poster="../media/help/modes.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="La compo change quand la souris passe sur la liste des modes"></video><figcaption>La liste ouverte, la souris va d'un mode à l'autre : la compo suit.</figcaption></figure>
 <p class="note">Cet aperçu se voit dans la vue principale, pas dans les viewers ajoutés. La vue montre les modes de fusion à partir de Blender 5.3. Dans Blender 5.2, ils se voient au rendu seulement.</p>
 <h2 id="adjustment-layer">Calque d'effets <a class="anchor" href="#adjustment-layer" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Calque d&#x27;effets</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) : ses effets touchent tout ce qui est dessous. Dans un dossier, il ne touche que le contenu de ce dossier.</p>
+<figure><video class="clip" src="../media/help/adjustment-layer.mp4" poster="../media/help/adjustment-layer.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Du grain ajouté à tous les calques du dessous"></video><figcaption>Du grain sur le calque d'effets : toute l'étiquette le reçoit.</figcaption></figure>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="shapes-text.html"><small>Précédent</small>Formes, plume et texte</a><a rel="next" href="folders-comps.html"><small>Suivant</small>Dossiers et compos</a></nav>
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#several-masks">Plusieurs masques sur un calque</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#cut-out-a-subject">Détourer un sujet</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
