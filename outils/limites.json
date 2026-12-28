@@ -421,7 +421,10 @@
    "decor_lumiere",
    "decor_marques",
    "decor_pose",
-   "decor_veille"
+   "decor_veille",
+   "masque_vif",
+   "fx_double",
+   "cases_groupe"
   ],
   "interface": [
    "actions",
@@ -698,7 +701,11 @@
    "zones",
    "jeu_ui",
    "masques_ui",
-   "decor_ui"
+   "decor_ui",
+   "retourner",
+   "calques_temps",
+   "cles_voisines",
+   "calques_dessous"
   ]
  },
  "en_rond": 18,

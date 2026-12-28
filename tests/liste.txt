@@ -665,3 +665,6 @@ l t_relu_projet
 l t_relu_gestes
 l t_relu_rendu
 f t_partage_ecran
+l t_petits_gestes
+l t_petits_gestes_temps
+f t_petits_gestes_ecran

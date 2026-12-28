@@ -480,12 +480,12 @@ class AK_OT_graph_switch(_Keyed, bpy.types.Operator):
 
 
 # ---------------------------------------------------------------- aide
-HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("0 à 9", "Aller au marqueur de ce numéro, Maj : le poser ici"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("I / O", "Entrée ou sortie du calque"),
+HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("0 à 9", "Aller au marqueur de ce numéro, Maj : le poser ici"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("{cmd}+Alt+gauche / droite", "Bouts de la compo"), ("I / O", "Entrée ou sortie du calque"),
                       ("B / N", "Bornes de la zone de travail"), ("{cmd}+Alt+B", "Zone de travail sur les calques"), ("Alt ou {cmd}+molette, = -", "Zoomer dans le temps"), (";", "De près sur l'image, ou toute la composition"))),
         ("Afficher", (("P S R T", "Position, échelle, rotation, opacité"), ("Maj+P S R T", "Ajouter à l'affichage"), ("U", "Propriétés animées, deux fois : modifiées"), ("E", "Effets, deux fois : expressions"),
                       ("Maj+F3", "Barres ou courbes"))),
-        ("Calques", (("[ ]  ou  Maj+I O", "Amener l'entrée ou la sortie ici"), ("Alt+[ ]  ou  Alt+I O", "Couper ici"), ("{cmd}+Maj+D", "Scinder"), ("{cmd}+D", "Dupliquer"), ("{cmd}+Alt+flèches", "Changer l'ordre"),
-                     ("{cmd}+flèches", "Choisir le calque voisin"), ("Entrée", "Renommer"), ("Suppr", "Effacer les clés choisies, sinon les calques"))),
+        ("Calques", (("[ ]  ou  Maj+I O", "Amener l'entrée ou la sortie ici"), ("Alt+[ ]  ou  Alt+I O", "Couper ici"), ("{cmd}+Maj+D", "Scinder"), ("{cmd}+D", "Dupliquer"), ("{cmd}+Alt+haut / bas", "Changer l'ordre"),
+                     ("{cmd}+flèches", "Choisir le calque voisin"), ("Entrée", "Renommer"), ("Alt+Page préc. / suiv.", "Glisser d'une image, de dix avec Maj"), ("Alt+Début / Fin", "Amener au bord de la composition"), ("Suppr", "Effacer les clés choisies, sinon les calques"))),
         ("Clés", (("F9", "Lissage de vitesse"), ("Maj+F9", "Lissage à l'approche"), ("{cmd}+Maj+F9", "Lissage à l'éloignement"), ("{cmd}+Maj+K", "Vitesse d'image clé"), ("{cmd}+Alt+K", "Menu des images clés"),
                   ("{cmd}+Alt+H", "Maintien"), ("Alt+Maj+P S R T", "Poser une clé"), ("Alt+flèches", "Décaler les clés d'une image, de dix avec Maj"))),
         ("Souris sur les barres", (("Glisser une clé", "La déplacer, avec Maj : aimanter"), ("Alt+glisser une clé", "Étirer les clés choisies"), ("{cmd}+clic sur une clé", "Linéaire ou automatique, avec Alt : maintien"), ("Double-clic sur une clé", "Taper sa valeur"),

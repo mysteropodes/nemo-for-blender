@@ -1,5 +1,5 @@
 """Les gestes d'After qui passent devant les touches de Blender et celles du reste du kit : inscrits en dernier par keymap, donc prioritaires"""
-from . import marqueurs_numeros, touches_base
+from . import calques_temps, marqueurs_numeros, touches_base
 from .machine import CMD
 
 RES = ("viewer", "J", (CMD,), {"do": "res", "value": "1"}), ("viewer", "J", (CMD, "shift"), {"do": "res", "value": "2"}), ("viewer", "J", (CMD, "alt", "shift"), {"do": "res", "value": "4"})
@@ -7,7 +7,8 @@ RES = ("viewer", "J", (CMD,), {"do": "res", "value": "1"}), ("viewer", "J", (CMD
 BOTH = [*RES, ("snap", "SEMI_COLON", (CMD, "shift"), {}), ("fx_edit", "E", (CMD, "shift"), {"do": "CLEAR"}),
         *[("channel_key", k, ("alt",), {"value": v}) for k, v in (("ONE", "R"), ("TWO", "G"), ("THREE", "B"), ("FOUR", "A"))]]
 # à lancer dans la timeline, d'où que vienne la touche
-TIME = [("tl_whole", "SEMI_COLON", (), {}), ("columns", "F4", (), {"do": "SWAP"}), ("keys_all", "A", (CMD, "alt"), {}), ("tl_find", "F", (CMD,), {}), ("anchor_key", "A", ("alt", "shift"), {}), ("tl_go", "HOME", ("shift",), {"end": "WORK_IN"}), ("tl_go", "END", ("shift",), {"end": "WORK_OUT"})]
+TIME = [("tl_whole", "SEMI_COLON", (), {}), ("columns", "F4", (), {"do": "SWAP"}), ("keys_all", "A", (CMD, "alt"), {}), ("tl_find", "F", (CMD,), {}), ("anchor_key", "A", ("alt", "shift"), {}), ("tl_go", "HOME", ("shift",), {"end": "WORK_IN"}), ("tl_go", "END", ("shift",), {"end": "WORK_OUT"}),
+        *[(op, k, (CMD,) + m if op == "tl_go" else m, p) for op, k, m, p in calques_temps.TOUCHES]]
 ZOOM = [("tl_scroll", k, (), {"zoom": d}) for k, d in (("EQUAL", 1), ("MINUS", -1))]      # la timeline les a déjà
 
 

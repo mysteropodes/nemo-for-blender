@@ -151,7 +151,7 @@ class AK_OT_copies(bench.Op, bpy.types.Operator):
             G = [o]
             while len(G) < n:                           # double le nombre à chaque tour : 100 copies en 7 fois
                 t.pick(context, G[:n - len(G)])
-                bpy.ops.nemo_kit.duplicate("EXEC_DEFAULT")
+                bpy.ops.nemo_kit.duplicate("EXEC_DEFAULT", calque=True)
                 G += t.picked_layers(context)
             context.view_layer.update()
             for i, x in enumerate(G[1:], 2):

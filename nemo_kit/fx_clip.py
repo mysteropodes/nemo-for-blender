@@ -3,7 +3,7 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, presets
+from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -29,10 +29,12 @@ def chosen(context):
 
 def clear():
     picked.clear()
+    masque_vif.oublie()
 
 
 def pick(q, add=False):
     """Un seul genre à la fois : des effets, ou des propriétés"""
+    masque_vif.oublie()
     if add and picked and picked[0][0] == q[0]:
         picked.remove(q) if q in picked else picked.append(q)
     else:
@@ -390,7 +392,11 @@ class AK_OT_fx_pick(bpy.types.Operator):
             if not (x <= event.mouse_x < x + w and y <= event.mouse_y < y + h):
                 return {"FINISHED", "PASS_THROUGH"}
             return {"PASS_THROUGH"}
-        if event.value == "PRESS" and k in {"C", "X", "V"} and (event.oskey or event.ctrl):
+        if event.value == "PRESS" and k in {"C", "X", "V", "D"} and (event.oskey or event.ctrl) and not (k == "D" and event.shift):
+            if k == "D":                                # le bouton sous la souris garderait aussi Cmd+D pour lui
+                bpy.ops.nemo_kit.duplicate("EXEC_DEFAULT", True)
+                context.area.tag_redraw()
+                return {"FINISHED"}
             do = "LINK" if k == "C" and event.alt else {"C": "COPY", "X": "CUT", "V": "PASTE"}[k]
             if bpy.ops.nemo_kit.press.poll():
                 bpy.ops.nemo_kit.press("EXEC_DEFAULT", True, do=do)
@@ -411,7 +417,7 @@ class AK_OT_fx_forget(bpy.types.Operator):
     bl_options = {"INTERNAL"}
 
     def invoke(self, context, event):
-        if picked:
+        if picked or masque_vif.encore():
             clear()
             T().redraw()
         return {"PASS_THROUGH"}

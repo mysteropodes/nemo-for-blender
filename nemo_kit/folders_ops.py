@@ -30,14 +30,14 @@ def live_keys(context):
 
 def delete(self, context):
     """Suppr : un dossier part avec tout ce qu'il contient"""
-    from . import drawings, fx_clip, precomp
+    from . import drawings, fx_clip, masque_vif, precomp
     from .graph_edit import widen
     t, scene = T(), context.scene
     if marques_calque.chosen(context):                  # un marqueur de calque est choisi : lui seul
         marques_calque.erase(context)
         t.redraw()
         return {"FINISHED"}
-    if not live_keys(context) and fx_clip.delete(context):  # un effet est choisi : c'est lui qu'on supprime
+    if not live_keys(context) and (masque_vif.enleve(context) or fx_clip.delete(context)):  # un effet ou un masque est choisi : c'est lui qu'on supprime
         t.redraw()
         return {"FINISHED"}
     widen(context)

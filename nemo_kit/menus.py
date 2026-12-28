@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, switches, units, vecto_ops, workshop
+from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .fusion_modes import NAMES, ORDER
 from .panes import show
@@ -131,6 +131,8 @@ class AK_MT_transform(_M, bpy.types.Menu):
         l.separator()
         for k, t in (("ANCHOR", "Centrer le point d'ancrage dans le calque"), ("CENTER", "Centrer dans la vue"), ("FIT", "Ajuster à la composition"), ("FITW", "Ajuster à la largeur de la composition"), ("FITH", "Ajuster à la hauteur de la composition")):
             l.operator("nemo_kit.arrange", text=t).action = k
+        l.separator()
+        retourner.in_menu(l)
 
 
 class AK_MT_layer(_M, bpy.types.Menu):

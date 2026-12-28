@@ -1,6 +1,6 @@
 # Every file
 
-The 694 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 701 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -140,6 +140,7 @@ The comp, its layers, the effects, the render.
 | `cadence.py` | Changer la cadence d'une compo sans changer sa vitesse |
 | `cadres.py` | Le cadre d'un calque ou d'un dossier, dans son propre repère |
 | `cases.py` | Les cases choisies dans la grille des dessins, et les images qu'elles visent |
+| `cases_groupe.py` | Œil, solo et cadenas : la case d'un calque choisi vaut pour tous les calques et dossiers choisis, comme dans After |
 | `cells.py` | La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo |
 | `chrono.py` | Le chronomètre d'une propriété : une première clé, ou plus aucune |
 | `cloneur_espace.py` | Duplicateur animé en 3D : la profondeur de chaque copie, la sphère, l'hélice, un tracé ou un volume suivis pour de bon, l'ensemble qui tourne |
@@ -231,6 +232,7 @@ The comp, its layers, the effects, the render.
 | `fx_comp.py` | Calques d'effets : leurs effets passent sur ce qui est dessous |
 | `fx_dedans.py` | Ce qui se lit près du bord d'un calque, vers l'intérieur : ombre intérieure et bords en relief |
 | `fx_degrade.py` | Dégradé à étapes : jusqu'à huit couleurs, en ligne droite ou en cercle, entre deux points qui se tirent dans la vue |
+| `fx_double.py` | Cmd+D avec un effet choisi : son double juste après lui, avec ses réglages, ses clés, ses expressions et son nom |
 | `fx_echelle.py` | Combien de pixels de l'image pour un pixel de la compo : au rendu, la définition choisie ; dans la vue, son zoom |
 | `fx_edge.py` | Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit |
 | `fx_forme.py` | Forme réglable : rectangle, ellipse, polygone ou étoile dont la taille, les branches et les arrondis restent des réglages, avec des clés |
@@ -301,6 +303,7 @@ The comp, its layers, the effects, the render.
 | `maille_calque.py` | Rive Mesh pour Blender : un calque image posé sur un maillage léger qui suit son contour, plié par de vrais os Blender |
 | `marques.py` | Couleur et nom des marqueurs |
 | `marques_calque.py` | Marqueurs posés sur un calque, comme dans After : une image, un commentaire, une durée, une couleur |
+| `masque_vif.py` | Le masque qu'on vient de choisir : Suppr et Cmd+D sont pour lui |
 | `masques.py` | Les masques dessinés d'un calque |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
@@ -468,12 +471,15 @@ Timeline, panels, menus, gestures, shortcuts.
 | `caches_bulle.py` | Les bulles des caches : sur le badge d'un calque qui sert de cache, ceux qui s'en servent ; sur l'icône Cache d'un calque qui en a plusieurs, ses caches |
 | `cadre_tourne.py` | Tourner un calque par les coins de son cadre : la souris juste à l'extérieur d'un coin, une flèche courbe s'affiche, et on tire |
 | `cage.py` | Cadre de sélection des calques de dessin |
+| `calques_dessous.py` | Le clic droit dans la compo, quand plusieurs calques se superposent sous la souris : en choisir un par son nom |
+| `calques_temps.py` | Glisser les calques choisis dans le temps au clavier : une image, dix avec Maj, ou jusqu'au bord de la composition |
 | `camera_monde.py` | Du suivi de caméra à la compo |
 | `camera_solve.py` | Le suivi de caméra 3D : semer des détails sur toute l'image, les suivre, écarter ce qui bouge, puis retrouver la caméra |
 | `camera_vue.py` | Le suivi de caméra 3D à l'écran : « Suivre la caméra » fait tout d'un clic, les points retrouvés s'affichent sur la vidéo, et un clic pose un texte, un solide, un objet nul ou le calque choisi dans le décor |
 | `canvas.py` | Tourner et retourner la vue de la compo, comme la rotation du canvas de Nemo : Alt+glisser, l'outil « Tourner la vue », ou l'angle affiché sous la compo |
 | `cells_ui.py` | La barre au-dessus des cases, et leurs menus |
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
+| `cles_voisines.py` | Choisir d'autres clés à partir de celles qu'on tient : toutes celles d'avant, d'après, ou de la même valeur, sur les mêmes propriétés |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |
 | `cloneur_ui.py` | Le panneau du Duplicateur animé : les modèles, les groupes repliables, et ce qu'il attend tant qu'il n'a pas de tracé |
@@ -643,6 +649,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `remarques_vue.py` | Les commentaires montrés sur l'image et dans la timeline : la pastille numérotée à sa place, la note dessinée, et une marque à l'image du commentaire |
 | `renders.py` | La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre |
 | `reshape.py` | Modifier les lignes, une par une, dans un dessin comme dans un tracé à la plume |
+| `retourner.py` | Retourner un calque à l'horizontale ou à la verticale, autour de son point d'ancrage |
 | `rig_choix.py` | Shapper : les pins choisis, celui sous la souris, et les points du tracé |
 | `rig_paint.py` | Shapper, geste « Peindre » : l'influence du pin choisi, en couleurs sur le calque, se peint au pinceau |
 | `rig_prise.py` | Ce que la souris tient dans Shapper : un pin, plusieurs, un bras |

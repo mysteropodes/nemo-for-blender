@@ -147,7 +147,7 @@ def _calque(o, op, *a):
         T().renumber(bpy.context, dossiers_lus.ordered(s)) if s == s0 else None
         return None
     if op == "dup":
-        return only(o, lambda: bpy.ops.nemo_kit.duplicate())[0].session_uid
+        return only(o, lambda: bpy.ops.nemo_kit.duplicate(calque=True))[0].session_uid
     if op == "del":
         _known.pop(a[0], None)
         from . import precomp

@@ -1,7 +1,7 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (caches, canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
+from . import (caches, canvas, cases_groupe, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
@@ -182,18 +182,13 @@ class AK_OT_tl_click(bpy.types.Operator):
         o = row[1]
         near, k = lambda x: abs(mx - u(x)) <= u(8), tl_colonnes.slot(c, mx)
         if mx < u(tl_places.EYE + 8):
-            o.ak_visible = not o.ak_visible
-            self.paint, self.my = ("ak_visible", o.ak_visible), event.mouse_region_y
+            self.paint, self.my = ("ak_visible", cases_groupe.bascule(context, o, "ak_visible")), event.mouse_region_y
         elif near(tl_places.SOLO):
-            o.ak_solo = not o.ak_solo
-            self.paint, self.my = ("ak_solo", o.ak_solo), event.mouse_region_y
+            self.paint, self.my = ("ak_solo", cases_groupe.bascule(context, o, "ak_solo", event.alt)), event.mouse_region_y
         elif near(tl_places.LOCK) and "ak_verrou" in o:
             self.report({"INFO"}, "Verrouillé par son dossier")
         elif near(tl_places.LOCK):
-            o.hide_select = not o.hide_select
-            self.paint, self.my = ("hide_select", o.hide_select), event.mouse_region_y
-            if o.hide_select:
-                o.select_set(False)
+            self.paint, self.my = ("hide_select", cases_groupe.bascule(context, o, "hide_select")), event.mouse_region_y
         elif near(tl_places.LABEL):
             if not o.select_get():
                 t.pick(context, [o])

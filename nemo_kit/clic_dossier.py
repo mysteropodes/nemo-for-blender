@@ -1,17 +1,17 @@
 """Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D"""
 import bpy
-from . import folders, folders_ops, fx_groupes_ui, fx_pile, precomp, skin, tl_data, tl_places
+from . import cases_groupe, folders, folders_ops, fx_groupes_ui, fx_pile, precomp, skin, tl_data, tl_places
 
 
 def left(context, event, c, mx, u, w):
     """None : le clic est ailleurs. Sinon c'est fait, et le menu à ouvrir s'il y en a un"""
     near = lambda x: abs(mx - u(x)) <= u(8)
     if mx < u(tl_places.EYE + 8):
-        c.ak_hide = not c.ak_hide
+        cases_groupe.bascule(context, c, "ak_visible")
     elif near(tl_places.SOLO):
-        c.ak_solo = not c.ak_solo
+        cases_groupe.bascule(context, c, "ak_solo", event.alt)
     elif near(tl_places.LOCK):
-        c.ak_lock = not c.ak_lock
+        cases_groupe.bascule(context, c, "hide_select")
     elif near(tl_places.LABEL):
         folders.focus(context, c)
         context.view_layer.objects.active = precomp.ctl(c)
