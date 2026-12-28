@@ -1,6 +1,6 @@
 # Every file
 
-The 695 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 696 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -604,6 +604,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_gestes.py` | Parcours guidés : de quoi écrire une leçon |
 | `parcours_lecons.py` | Les leçons des parcours guidés : textes, gestes attendus et compo d'exemple |
 | `parcours_lecons_2d.py` | Les leçons des parcours guidés, fin : les cycles et la couleur d'Animation 2D |
+| `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
