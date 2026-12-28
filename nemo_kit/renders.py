@@ -1,10 +1,11 @@
 """La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre. Chaque compo garde ses éléments dans le projet."""
 import json
 import os
+import struct
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, export_images, fusion, machine
+from . import export, export_images, fusion, machine, prores_couleurs
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
@@ -188,6 +189,11 @@ def done(state):
     _last["state"] = state
     s = _of("scene")
     if s is not None:
+        if state == "DONE" and s.render.image_settings.file_format == "FFMPEG" and s.render.ffmpeg.codec == "PRORES":
+            try:
+                prores_couleurs.annonce(bpy.path.abspath(s.render.filepath))
+            except (OSError, ValueError, struct.error) as e:                # le film est bon sans cela
+                print("Nemo Kit, couleurs du ProRes :", e)
         export.regrow(s)
     if _now.get("once"):
         if s is not None:

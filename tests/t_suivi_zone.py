@@ -14,3 +14,4 @@ f = z.place(v.M(6), v.forme(0).astype(np.float32)) > .5; ok("une forme déplacé
 ok("sortie de l'image : rien", not z.place(np.array([[1, 0, 9999], [0, 1, 0], [0, 0, 1.0]]), v.forme(0).astype(np.float32)).any())
 s = [[1, *[[1, *p, *p, *p] for p in ((10, 10), (50, 10), (50, 40), (10, 40))]]]; d = ms.dedans(ms.decoupe(s), 64, 64); ok("l'intérieur d'un tracé", d.sum() == 40 * 30 and d[10, 10] and not d[9, 10], int(d.sum()))
 b = ms.bouge([[1, [1, 0, 0, -1, 0, 1, 0, 2.0]]], np.array([[2, 0, 5], [0, 2, 7], [0, 0, 1.0]])); ok("poignées et contour progressif suivent", b == [[1, [1, 5, 7, 3, 7, 7, 7, 4.0]]], b)
+nuit = lambda i: g[i] * (1 - .045 * i) + .02 * i; q = z.Zone(nuit(0), v.forme(0)); E = [(9e9 if (M := q.avance(nuit(i))) is None else ecart(M, i)) for i in range(1, v.N)]; ok("la lumière baisse pendant le plan : le sujet reste suivi", max(E) < 1, round(max(E), 2))

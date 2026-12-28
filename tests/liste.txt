@@ -236,6 +236,7 @@ p t_effets IMG
 p t_effets piles
 p t_exports films
 p t_exports reste
+p t_prores_couleurs
 f exports_ecran
 l t_expr_champ
 f expr_champ_ecran
