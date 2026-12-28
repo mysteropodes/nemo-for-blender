@@ -3,7 +3,7 @@ Le témoin est Blender lui-même : le mode qu'un clic donne doit être celui que
 PARTIE = liste (colonne Mode de la timeline), volet (le champ Mode des propriétés), calque (la ligne du menu Calque, deux calques choisis), dossier, ou basse (fenêtre trop basse : deux colonnes)"""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
-from bl_ext.user_default.nemo_kit import modes_survol as MS, menus
+from bl_ext.user_default.nemo_kit import modes_survol as MS, panes
 P = os.environ.get("PARTIE", "liste")
 F = lambda: bpy.context.preferences.system.ui_scale
 def pose():
@@ -23,11 +23,21 @@ def vus(): return set(fusion_vue.ESSAI.values())
 
 
 # ---------------------------------------------------------------- ouvrir la liste, aller sur un mode
+def champ():
+    """Le champ Mode des propriétés : la souris le cherche autour de sa place habituelle, et Blender dit quel bouton est dessous"""
+    C.setdefault("pas", 0)
+    if C["pas"]:
+        x, y = C["champ"]; a = next((a for a in W().screen.areas if a.x <= x < a.x + a.width and a.y <= y < a.y + a.height), None)
+        d = next((d for q in ("UI", "WINDOW") if a for d in [dessous(a.type, q)] if "mode_liste" in d), "")
+        if d: print("INFO champ Mode", C["champ"], C["pas"], flush=True); C["pas"] = 0; return
+    n = C["pas"]; C["pas"] += 1
+    if n > 80: ok("le champ Mode est dans les propriétés", False, n); shot("pas_de_champ")(); return
+    C["champ"] = W().width - 124 * F(), W().height - (326 + 8 * ((n + 1) // 2) * (1 if n % 2 else -1)) * F(); ev(*C["champ"]); return ATTENDS
 def ouvre():
     C["etat"] = etat()
     if P in ("liste", "basse"):
         r = G("DOPESHEET_EDITOR", "CHANNELS"); x0, y = ligne("Fondu"); C["ou"] = x0 + skin.cols(r)["mode"] + 20, y; clic(*C["ou"])
-    elif P == "volet": C["ou"] = W().width - 124 * F(), W().height - 326 * F(); clic(*C["ou"])        # le champ Mode, sous Coins
+    elif P == "volet": C["ou"] = C["champ"]; clic(*C["ou"])
     else:
         C["ou"] = W().width * .5, W().height * .5; ev(*C["ou"])
         with vue(): bpy.ops.nemo_kit.mode_liste("INVOKE_DEFAULT")      # la ligne « Mode de fusion… » du menu Calque
@@ -53,9 +63,10 @@ def annule_un():
     with vue(): bpy.ops.ed.undo()
 I = lambda n: (lambda: img(n))
 arrive = [bouge(3, -2), bouge(3, -30), bouge(3, -60)]
-approche = [lambda: ev(W().width - 120 * F(), W().height - 322 * F()), rien] if P == "volet" else []         # la souris vient sur le champ avant de cliquer
+debut_volet = [lambda: panes.show(bpy.context, "Propriétés", "R"), rien, rien] if P == "volet" else []         # un essai d'avant peut avoir laissé un autre onglet devant
+approche = [champ] if P == "volet" else []
 entree = [*approche, ouvre, rien, *arrive, rien]
-debut_ = [pose, cadre, rien, rien, *approche, shot("champ"), lambda: [bpy.ops.ed.undo_push(message="départ")], I("avant")]
+debut_ = [pose, cadre, rien, rien, *debut_volet, *approche, shot("champ"), lambda: [bpy.ops.ed.undo_push(message="départ")], I("avant")]
 if P == "liste":
     L = [*debut_, *entree, *survole("MULTIPLY"), I("MULTIPLY"), lambda: montre("MULTIPLY"), *survole("DIFFERENCE"), I("DIFFERENCE"), lambda: montre("DIFFERENCE"), shot("difference"), *survole("SILHOUETTE_LUMA"),
          au_clavier("UP_ARROW"), rien, lambda: ok("la flèche change aussi de mode", vus() == {"SILHOUETTE_ALPHA"}, vus()), au_clavier("ESC"), rien, I("apres"), rendu_a, ferme,

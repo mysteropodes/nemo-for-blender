@@ -115,6 +115,8 @@ def _apres():
 
 def dit(mode):
     """La bulle d'aide de cette ligne va s'ouvrir : c'est elle qui est choisie, sans aucun doute"""
+    if _m.get("rect") and _m.get("souris") and not dedans(_m["rect"], *_m["souris"]):
+        return                                          # la bulle attendue s'ouvre alors que la souris est déjà sortie : l'essai est fini
     if _m.get("ecoute"):
         _m["la"], _m["vrai"] = True, next(q for q in TABLE if q and q[0] == mode)
         if not bpy.app.timers.is_registered(_sur):
