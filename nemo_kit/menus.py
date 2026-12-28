@@ -38,7 +38,7 @@ class AK_MT_new(_M, bpy.types.Menu):
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
         l.menu("AK_MT_comps", icon="SEQUENCE")
         l.separator()
-        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
 
 
@@ -316,7 +316,7 @@ class AK_MT_file(bpy.types.Menu):
         if context.blend_data.is_saved:
             l.operator("wm.save_mainfile", text="Incrémenter et enregistrer").incremental = True
         l.separator()
-        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
         vecto_ops.in_menu(l)
         autre_projet_ops.in_menu(l)

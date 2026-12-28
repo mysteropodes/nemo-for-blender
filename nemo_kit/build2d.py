@@ -102,12 +102,15 @@ class Build:
         return o
 
     # -------- formes
+    def sort(self, s):
+        return even(s.subs, s.rule)
+
     def shape(self, s, coll):
         fill, line = s.fill, s.line if s.width > 0 else None
         if len(self.order) > MOST:
             self.notes["calques au-delà de la limite, laissés de côté"] += 1
             return None
-        full, cross, area = even(s.subs, s.rule) if fill is not None else ([], False, 0.0)
+        full, cross, area = self.sort(s) if fill is not None else ([], False, 0.0)
         if fill is not None and not full:
             fill = None
         if fill is None and line is None:

@@ -227,6 +227,11 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `import_ai.py` | Reads an `.ai` saved with its PDF, or a PDF page. |
 | `import_psd.py` | Reads `.psd` and `.psb`. |
 | `import_svg.py` | Reads SVG. |
+| `import_fla.py` | A `.fla`: one comp per scene and per used symbol, tweens as keys, frame-by-frame layers as drawings. |
+| `fla_lu.py` | Opens the `.fla`: archive, scenes, symbols, layers, keyframes. No Blender in it. |
+| `fla_formes.py` | Its shapes: edges joined into closed outlines, strokes, gradients, text. |
+| `fla_temps.py` | Its time: poses, eases, motion guides, looping symbols. |
+| `fla_images.py` | Its lossless images. |
 | `shapes2d.py` | The vector document read by these modules, before it becomes layers. |
 | `build2d.py` | From that document to layers. |
 | `pdf.py` | PDF reader. |

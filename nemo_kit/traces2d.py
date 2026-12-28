@@ -1,6 +1,8 @@
 """D'un tracé lu dans un fichier à une forme : la courbe, son remplissage, ses trous"""
+import heapq
 import math
 import bpy
+import numpy as np
 from .comp import PX
 from .net import Net
 from .shapes2d import bounds, flatten, segments, shoelace, straight
@@ -89,8 +91,30 @@ def triangles(subs, rule, most=80000):
             if j is not None and turns[j] is None:
                 turns[j] = turns[i] + jump.get((b, a), 0)
                 todo.append(j)
+    if any(turns[i] != turns[side[b, a]] + jump.get((a, b), 0) for (a, b), i in side.items() if (b, a) in side):
+        turns = recount(V, F, side, jump)        # deux points confondus ont faussé le compte de proche en proche
     full = [f for f, n in zip(F, turns) if n is not None and (n != 0 if rule == "nonzero" else n % 2)]
     return ([(x + cx, y + cy) for x, y in V], full) if full else None
+
+
+def recount(V, F, side, jump):
+    """Le compte de tours de chaque triangle, en passant d'abord par les plus longs côtés : les petits, où des points se confondent, viennent en dernier"""
+    turns, todo = [None] * len(F), []
+
+    def push(a, b, i, n):
+        heapq.heappush(todo, (-math.dist(V[a], V[b]), i, n))
+    for (a, b), i in side.items():
+        if (b, a) not in side:
+            push(a, b, i, jump.get((a, b), 0))
+    while todo:
+        _d, i, n = heapq.heappop(todo)
+        if turns[i] is None:
+            turns[i], f = n, F[i]
+            for a, b in zip(f, (*f[1:], f[0])):
+                j = side.get((b, a))
+                if j is not None and turns[j] is None:
+                    push(a, b, j, n + jump.get((b, a), 0))
+    return turns
 
 
 def weld(V, full):
@@ -138,9 +162,11 @@ def sure_fill(o, m):
 def filled(o):
     """Aire que Blender remplit vraiment, en pixels carrés"""
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()) if o.modifiers else o
-    s = sum(p.area for p in e.to_mesh().polygons) * PX * PX
+    P = e.to_mesh().polygons
+    A = np.zeros(len(P), np.float32)
+    P.foreach_get("area", A)
     e.to_mesh_clear()
-    return s
+    return float(A.sum(dtype=np.float64)) * PX * PX
 
 
 def touching(S):

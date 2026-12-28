@@ -15,6 +15,12 @@
 - **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
 - **Correct several drawings at once**: select cells in 2D Animation, *Correct Together*, then fix one drawing with your usual tools: eraser, points, sculpting, color, new strokes. *Apply to N Drawings* carries it over to the matching strokes of the others, turned and scaled with each pose. It can fade with distance, and inbetweens follow.
   Good to know: a color poured with the bucket is not carried over; the bucket has its own command for that.
+- **Import a `.fla`**: File › *Import*, or drop the file on the comp. Each scene becomes a comp, and so does each symbol in use, placed wherever it was, with its position, scale, rotation, opacity and timing. They are all put in one folder of the Project panel, and the first scene opens.
+  - Tweens become ordinary keys, with their eases, their turns and their motion guides. A looping symbol, one that plays once or one that holds a frame does the same here.
+  - A layer with a single drawing becomes shapes you can edit with the Pen. A layer drawn frame by frame becomes a drawing layer, one drawing per keyframe; shape tweens are filled in.
+  - Masks, folders, hidden layers, blending modes, blurs, drop shadows, gradients, images and text come along. Guide layers are there too: you see them in the comp, never in the render.
+  - A shot made of a single frame is held for five seconds, so you can animate it.
+  Left out, and said so: sounds, scripts, embedded videos, symbol tints, glows and bevels. Art brushes and patterned strokes become plain strokes. A motion tween with an editable path keeps its first pose. Files saved before 2010 must first be saved again by their own application.
 
 **Changed**
 - **Renders much faster**: a comp without lights no longer computes 3D shadows nobody sees. The picture is the same to the last bit, in renders and in the preview, and old projects benefit too.
@@ -28,6 +34,9 @@
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
 - In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
 - Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
+- **Stroke without a fill in a placed comp**: the stroke took the color of the layer instead of its own. In an existing project, turn the stroke off and on in the original comp.
+- **Stroke made of small crossing paths**: some small drawings, such as the bars of a window, were filled in completely.
+- **Import of dense drawings** (`.svg`, `.ai`): a shape made of thousands of points could come in with its inside and outside swapped.
 
 ## [0.8.7] - 2026-12-28, for Mac, Windows and Linux
 

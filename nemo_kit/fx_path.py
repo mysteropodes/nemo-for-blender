@@ -430,10 +430,14 @@ def union(net, geo, line, half, loose):
     c = net("GeometryNodeMeshToCurve", {0: flatten(net, geo)}).outputs[0]
     turn = net("ShaderNodeSeparateXYZ", {0: net.vec("CROSS_PRODUCT", position(net), net("GeometryNodeInputTangent").outputs[0])}).outputs[2]
     c = net("GeometryNodeReverseCurve", {0: c, 1: greater(net, 0.0, total(net, turn))}).outputs[0]
-    f = net("GeometryNodeFillCurve", {0: c})
-    f.inputs["Fill Rule"].default_value = "Non-Zero"
     many = greater(net, net("GeometryNodeAttributeStatistic", {0: geo, 2: load(net, "ak_serre")}, data_type="FLOAT", domain="POINT").outputs["Max"], .5)
     good = net("FunctionNodeBooleanMath", {0: few, 1: net("FunctionNodeBooleanMath", {0: loose, 1: many}, operation="OR").outputs[0]}, operation="NIMPLY").outputs[0]
+    f = net("GeometryNodeFillCurve", {0: either(net, good, None, c)})       # rien à remplir s'il ne servira pas : sur des milliers de morceaux, Blender y passerait des secondes, ou se fermerait
+    f.inputs["Fill Rule"].default_value = "Non-Zero"
+    far = lambda g, target, on: net("GeometryNodeAttributeStatistic", {0: g, 2: net("GeometryNodeProximity", {0: target}, target_element="FACES").outputs["Distance"]}, data_type="FLOAT", domain=on).outputs["Max"]
+    laid = either(net, good, None, flatten(net, geo))
+    wrong = greater(net, net.math("MAXIMUM", far(f.outputs[0], laid, "FACE"), far(laid, f.outputs[0], "POINT")), net.math("ADD", net.math("MULTIPLY", half, 1.5), 1e-4))
+    good = net("FunctionNodeBooleanMath", {0: good, 1: wrong}, operation="NIMPLY").outputs[0]      # chaque face soudée reste contre un morceau (les angles débordent d'un rien), chaque morceau est couvert : sinon Blender a rempli ce que le trait entoure (comparer les surfaces totales ne verrait pas une vitre bouchée parmi cent)
     return either(net, good, geo, f.outputs[0]), good
 
 
@@ -504,7 +508,10 @@ def stroke(net, geo, I, rough=False):
     line = either(net, greater(net, net.math("MULTIPLY", half, net.math("SUBTRACT", I["Fin"], I["Début"])), EPS), None, line)
     bg = net("FunctionNodeCompare", {0: I["Garder le fond"], 1: 50.0}, data_type="FLOAT", operation="GREATER_EQUAL").outputs[0]
     main = net("GeometryNodeRemoveAttribute", {0: main, "Name": KEEP}).outputs[0]
-    return join(net, either(net, bg, None, main), line, halos)
+    # sans fond, la matière du calque ne servirait plus à rien et perdrait sa place ; dans une compo posée, le trait en prendrait la couleur. Un point invisible la tient
+    spot = net("GeometryNodeSampleIndex", {0: curves, 1: net("GeometryNodeInputPosition").outputs[0], 2: 0}, data_type="FLOAT_VECTOR", domain="POINT").outputs[0]
+    pin = net("GeometryNodeSetMaterial", {"Geometry": net("GeometryNodeMeshLine", {"Count": 1, "Start Location": spot}).outputs[0], "Material": I["Matière"]}).outputs[0]
+    return join(net, either(net, bg, pin, main), line, halos)
 
 
 BODY = {"corner": corner, "pucker": pucker, "zigzag": zigzag, "offset": offset, "choke": choke, "trim": trim}

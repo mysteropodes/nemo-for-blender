@@ -45,6 +45,8 @@ class AK_OT_replace(_Fichiers, bpy.types.Operator):
                 bad = "" if rive_calque.CLE in o else "Seul un calque Rive se remplace par un .riv"
                 if not bad:
                     rive_volet.dit(self, rive_calque.change(context, o, src=self.filepath))
+            elif self.filepath.lower().endswith(formats.TIMED):
+                bad = "Un .fla devient des compos : il s'importe, il ne remplace pas un calque"
             elif self.filepath.lower().endswith(formats.DOCS):
                 bad, said = documents.swap(context, o, self.filepath, self.page)
             else:
@@ -62,7 +64,7 @@ class AK_OT_replace(_Fichiers, bpy.types.Operator):
 
 
 class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
-    "Importer des images, vidéos, sons, ou des documents .ai, .psd et SVG avec leurs calques. Glisser un fichier depuis son dossier marche aussi"
+    "Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, ou une animation .fla. Glisser un fichier depuis son dossier marche aussi"
     bl_idname = "nemo_kit.import_footage"
     bl_label = "Importer"
     bl_options = {"REGISTER", "UNDO"}
@@ -117,6 +119,11 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
                 r.prop(self, "where", expand=True)
             if has((".ai", ".ait", ".pdf")):
                 c.prop(self, "page")
+        name = getattr(getattr(context.space_data, "params", None), "filename", "") if browse else ""
+        if name.lower().endswith(formats.TIMED):
+            c = l.column(align=True)
+            c.label(text="Un .fla devient de nouvelles compos :", icon="INFO")
+            c.label(text="une par scène, une par symbole")
         if has(IMG):
             l.prop(self, "sequence")
         l.prop(self, "alone")
@@ -133,6 +140,16 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
             _c, said = documents.comp(context, p, self.alone or self.where == "NEW", self.page)
         else:
             _o, said = documents.footage(context, p, self.page)
+        self.told(p, said)
+
+    def animation(self, context, p):
+        """Un .fla : ses scènes et ses symboles deviennent des compos"""
+        from . import import_fla
+        _L, said = import_fla.bring(context, p, not self.alone)
+        self.report({"INFO"}, f"{os.path.basename(p)} : importé, ses compos sont dans le panneau Projet")
+        self.told(p, said)
+
+    def told(self, p, said):
         if said:
             self.report({"INFO"}, documents.notes(said))
             for k, n in said.items():
@@ -158,6 +175,8 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
             try:
                 if ext in formats.DOCS:
                     self.document(context, p)
+                elif ext in formats.TIMED:
+                    self.animation(context, p)
                 elif ext in formats.PLAYED:
                     o, reste = rive_calque.ajoute(context, p)
                     rive_volet.dit(self, reste)

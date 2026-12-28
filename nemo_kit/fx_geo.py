@@ -4,7 +4,7 @@ from .comp import PX
 from .fx_pile import full
 from .net import Net
 
-VERSION = "16"
+VERSION = "18"
 NAME = "Nemo Kit – {} v" + VERSION
 MOD = "AK "
 UNDER = .0002          # moins que l'écart entre deux échos (.0004) : un écho ne passe pas devant le calque

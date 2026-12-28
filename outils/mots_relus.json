@@ -130,6 +130,31 @@
   "soulignés et listes à puces, laissés de côté",
   "textes de plusieurs tailles ou de plus de deux polices, ramenés aux plus présentes"
  ],
+ "fla_formes": [
+  "bords illisibles, laissés de côté",
+  "contours en image, laissés de côté",
+  "fonds mal fermés, refermés d'un trait droit",
+  "rectangles aux coins différents, arrondis pareil partout",
+  "textes à plusieurs styles, ramenés au premier",
+  "traits au pinceau, ramenés à un trait simple",
+  "traits de largeur variable, ramenés à une largeur constante",
+  "traits à motif (points, hachures…), ramenés à un trait simple"
+ ],
+ "fla_lu": [
+  "modes de fusion sans équivalent (inverser, alpha, effacer), laissés de côté",
+  "scripts, laissés de côté",
+  "sons, laissés de côté",
+  "symboles introuvables dans le fichier",
+  "vidéos incluses, laissées de côté"
+ ],
+ "fla_page": [
+  "images introuvables ou illisibles",
+  "symboles introuvables dans le fichier"
+ ],
+ "fla_temps": [
+  "inclinaisons animées, gardées comme au départ",
+  "interpolations à trajectoire, gardées sur leur première pose"
+ ],
  "fx_grains_table": [
   "Bulles",
   "Confettis",
@@ -179,6 +204,11 @@
   "éléments d'un autre genre (tableaux, notes, connecteurs…), laissés de côté",
   "éléments en trop, laissés de côté",
   "étalement d'une ombre, laissé de côté"
+ ],
+ "import_fla": [
+  "filtres sans équivalent (lueur, biseau, réglage de couleur…), laissés de côté",
+  "symboles plus grands qu'une compo, coupés sur les bords",
+  "teintes et luminosités de symboles, laissées de côté"
  ],
  "import_psd": [
   "calques de réglage (niveaux, teinte, courbes…), à refaire avec les effets",
