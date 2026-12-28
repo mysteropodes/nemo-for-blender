@@ -87,6 +87,10 @@ figure { margin: 22px 0 26px; }
 figcaption { margin-top: 8px; color: var(--dim); font-size: 14.5px; line-height: 1.45; }
 .mark { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid #fff; border-radius: 50%; background: #2456c4; color: #fff; font-size: 14px; font-weight: 700; line-height: 24px; text-align: center; }
 
+/* nouveautés par version */
+.trailer { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+.date { margin-top: -6px; color: var(--dim); font-size: 14.5px; }
+
 /* accueil */
 .want { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 32px; padding: 0 !important; list-style: none; }
 .want li { margin: 0; border-bottom: 1px solid var(--line); }
