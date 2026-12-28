@@ -72,15 +72,31 @@ class AK_PT_brosse_images(bpy.types.Panel):
             g = l.grid_flow(row_major=True, columns=4, even_columns=True, even_rows=True, align=True)
             for n in L:
                 c = g.column(align=True)
-                c.template_icon(icon("tx " + n, {**bt.DE_BASE, "pression": 0, "image": n, "image_couleur": 0}), scale=3)
+                c.template_icon(icon("tx " + n, look(n)), scale=3)
                 c.operator("nemo_kit.brosse_image", text=titre(n), depress=b.image == n, translate=n[:1] != tx.MIENNE).name = n
         q = l.operator("nemo_kit.brosse_image", text="Ajouter une image…", icon="ADD")
         q.do = "ADD"
 
 
+def _avance():
+    """Une texture à la fois, pendant qu'on regarde les réglages : la liste s'ouvre ensuite d'un coup"""
+    from .brosses_ui import icon, vu
+    n = next((n for L in (motifs.MINES, motifs.MATIERES, motifs.MOTIFS) for n in L if not vu("tx " + n)), None)
+    if n is None:
+        return None
+    icon("tx " + n, look(n))
+    return .05
+
+
+def look(n):
+    return {**bt.DE_BASE, "pression": 0, "image": n, "image_couleur": 0}
+
+
 def reglages(c, b):
     """En tête de la page « Texture » : l'image, et ce qui se règle avec elle"""
     mine = b.image[:1] == tx.MIENNE
+    if not bpy.app.timers.is_registered(_avance):
+        bpy.app.timers.register(_avance, first_interval=.3)
     r = c.row(align=True)
     r.label(text="Image")
     r.operator("wm.call_panel", text=titre(b.image), icon="TEXTURE", translate=not mine).name = "AK_PT_brosse_images"

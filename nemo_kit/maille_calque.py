@@ -1,8 +1,10 @@
 """Rive Mesh pour Blender : un calque image posé sur un maillage léger qui suit son contour, plié par de vrais os Blender.
 Tout reste natif : le maillage se retouche en mode Édition, les poids au pinceau de Blender, les os se posent et s'animent en mode Pose."""
+import zlib
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
 from . import maille, maille_poids, maille_trace
 from .comp import PX
 from .fx_noeuds import image_node
@@ -10,6 +12,7 @@ from .reperes import T
 
 # jamais « AK … » : refaire les effets d'un calque enlève tout ce qui commence ainsi
 MOD, PLAN, REPOS, RANG = "NK Mesh", "ak_maille_plan", "ak_maille_repos", "ak_rang"
+AVANT, POSE, TRIS = "ak_avant", "ak_pose", "ak_tris"    # sur un maillage élargi : où était chaque point, où l'élargissement l'a mis, et ses triangles
 
 
 def able(o):
@@ -137,7 +140,7 @@ def fill(o):
     V, _F, E = read(o)
     n, V = len(V), maille.fill(V, E)
     give(o, dress(o, V, E, o.data))
-    weigh(o, only=range(n, len(V)))
+    weigh(o, o.ak_maille.souple, only=range(n, len(V)))
 
 
 def widen(o, amount):
@@ -153,15 +156,38 @@ def widen(o, amount):
     o[REPOS] = rest
     me = dress(o, W, E, rest, keep)
     me.attributes.new(RANG, "INT", "POINT").data.foreach_set("value", keep.astype(np.int32))
+    A, B = (np.array([v.co[:] for v in q.vertices], np.float32).reshape(-1, 3) for q in (rest, me))
+    for n, v in ((AVANT, A[keep]), (POSE, B)):
+        me.attributes.new(n, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", v.ravel())
+    me[TRIS] = _tris(me)
     give(o, me)
 
 
+def _tris(me):
+    return zlib.crc32(np.array([len(me.vertices), *(i for f in me.polygons for i in f.vertices)], np.int32).tobytes()) & 0x7FFFFFFF
+
+
+def _lit(me, n):
+    v = np.zeros(len(me.vertices) * 3, np.float32)
+    me.attributes[n].data.foreach_get("vector", v)
+    return v.reshape(-1, 3)
+
+
 def carry(o):
-    """Le maillage d'avant l'élargissement, avec les poids retouchés depuis"""
+    """Le maillage d'avant l'élargissement, avec les points et les poids retouchés depuis"""
     rest = o.get(REPOS)
     if rest is None:
         return o.data
-    at = o.data.attributes.get(RANG)
+    at, moved = o.data.attributes.get(RANG), None
+    if o.mode != "EDIT" and AVANT in o.data.attributes and POSE in o.data.attributes:
+        moved = np.array([v.co[:] for v in o.data.vertices], np.float32).reshape(-1, 3) - _lit(o.data, POSE)
+        if o.data.get(TRIS) != _tris(o.data):           # des points ajoutés ou retirés : c'est ce maillage-là, ramené avant l'élargissement
+            P = _lit(o.data, AVANT) + moved
+            rest = o.data.copy()
+            rest.vertices.foreach_set("co", P.ravel())
+            bare(rest)
+            rest.update()
+            return rest
     if at:
         b, c = bmesh.new(), bmesh.new()
         b.from_mesh(o.data)
@@ -174,6 +200,8 @@ def carry(o):
             q.clear()
             for k, w in v[new].items():
                 q[k] = w
+            if moved is not None and abs(moved[v.index]).max() > 1e-6:
+                c.verts[v[rank]].co += Vector(moved[v.index].tolist())
         c.to_mesh(rest)
         b.free()
         c.free()
@@ -183,9 +211,14 @@ def carry(o):
 def freeze(o):
     """La forme affichée devient la forme de départ"""
     o.pop(REPOS, None)
-    a = o.data.attributes.get(RANG)
-    if a:
-        o.data.attributes.remove(a)
+    bare(o.data)
+
+
+def bare(me):
+    for n in (RANG, AVANT, POSE):
+        if n in me.attributes:
+            me.attributes.remove(me.attributes[n])
+    me.pop(TRIS, None)
 
 
 def armature(o):
@@ -238,7 +271,7 @@ def add_bones(context, o, chain):
     for q in context.selected_objects:
         q.select_set(q in chosen)
     layer.objects.active = was
-    weigh(o)
+    weigh(o, o.ak_maille.souple)
     return [x.pose.bones[n] for n in names]
 
 

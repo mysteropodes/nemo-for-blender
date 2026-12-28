@@ -158,11 +158,20 @@ def _mount(o, name, floats, body, at_top=True):
     return m
 
 
-def _free(o, key):
+def _mine(o, key):
+    """L'objet de travail rangé là est-il à ce calque ? Oui aussi s'il a été renommé ; non s'il a été dupliqué, tant que l'autre s'en sert"""
     x = o.get(key)
+    if not isinstance(x, bpy.types.Object):
+        return False
+    other = bpy.data.objects.get(x.get("ak_pour", ""))
+    return other == o or other is None or other.get(key) != x
+
+
+def _free(o, key):
+    x, own = o.get(key), _mine(o, key)
     if key in o:
         del o[key]
-    if isinstance(x, bpy.types.Object) and x.get("ak_pour") == o.name and x.users <= 1:
+    if own and x.users <= 1:
         me = x.data
         bpy.data.objects.remove(x)
         if me and not me.users:
@@ -231,7 +240,7 @@ def spots(o):
 
 def _follow_build(o, L, floats, form):
     P = spots(o)
-    old = o.get("ak_suiveur")
+    old, mine = o.get("ak_suiveur"), _mine(o, "ak_suiveur")
     if not P:
         return
     H = hand(o)
@@ -244,7 +253,6 @@ def _follow_build(o, L, floats, form):
     x["ak_pour"], x.parent = o.name, o
     x.ak_rig.stiff, x.ak_rig.vol = o.ak_rig.stiff, o.ak_rig.vol
     _mount(x, f"{MOD} suiveur {o.name}", floats, lambda net, geo, I: _follower(net, geo, I, L, bool(A), form))
-    mine = isinstance(old, bpy.types.Object) and old.get("ak_pour") == o.name
     for n in bpy.data.objects:                          # les nuls passent de l'ancien au nouveau
         c = n.constraints.get(MOD)
         if c and mine and c.target == old:

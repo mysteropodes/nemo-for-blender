@@ -422,7 +422,8 @@
    "decor_lumiere",
    "decor_marques",
    "decor_pose",
-   "decor_veille"
+   "decor_veille",
+   "dessins_curseur"
   ],
   "interface": [
    "actions",

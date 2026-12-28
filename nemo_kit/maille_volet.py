@@ -4,19 +4,28 @@ from bpy.props import FloatProperty, IntProperty, PointerProperty, StringPropert
 from . import maille_calque as mc, maille_outil
 
 
+def _tranquille(o, f):
+    """Refait le maillage hors du mode Édition, qui garde ses points pour lui, puis y revient"""
+    if mc.PLAN not in o:
+        return
+    inside = o.mode == "EDIT" and bpy.context.object == o
+    if inside:
+        bpy.ops.object.mode_set(mode="OBJECT")
+    f(o)
+    if inside:
+        bpy.ops.object.mode_set(mode="EDIT")
+
+
 def _again(self, _context):
-    if mc.PLAN in self.id_data:
-        mc.rebuild(self.id_data)
+    _tranquille(self.id_data, mc.rebuild)
 
 
 def _wide(self, _context):
-    if mc.PLAN in self.id_data:
-        mc.widen(self.id_data, self.large)
+    _tranquille(self.id_data, lambda o: mc.widen(o, self.large))
 
 
 def _weights(self, _context):
-    if mc.PLAN in self.id_data:
-        mc.weigh(self.id_data, self.souple)
+    _tranquille(self.id_data, lambda o: mc.weigh(o, self.souple))
 
 
 _part = lambda name, tip, d=.5, f=_again, **k: FloatProperty(name=name, description=tip, default=d, min=0, max=k.pop("max", 1), subtype="FACTOR", update=f)

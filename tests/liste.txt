@@ -668,4 +668,5 @@ l t_relu_liens
 l t_relu_temps
 l t_relu_calques
 l t_relu_effets
+l t_relu_dessin
 f t_partage_ecran

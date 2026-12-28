@@ -1,6 +1,6 @@
 # Every file
 
-The 695 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 696 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -164,6 +164,7 @@ The comp, its layers, the effects, the render.
 | `decor_marques.py` | Les marques d'une scène 3D posée dans une compo (decor.py), et ce qu'elles disent à ceux qui parcourent les calques |
 | `decor_pose.py` | La place d'une scène 3D dans une compo : ce n'est pas la caméra de la compo qui va dans la scène, c'est la scène qui vient devant elle |
 | `decor_veille.py` | Garde une compo d'accord avec la scène 3D qu'elle montre (decor.py) : un objet ou une lumière ajoutés, une autre caméra, un autre format |
+| `dessins_curseur.py` | « Dessin au curseur » suit ses dessins quand ils changent d'image, d'où que vienne le déplacement (appelé par anim2d) |
 | `dims.py` | Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe |
 | `dims_lues.py` | Dimensions séparées : lesquelles, et leur chronomètre |
 | `documents.py` | Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After |

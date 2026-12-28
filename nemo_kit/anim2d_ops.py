@@ -321,11 +321,11 @@ class AK_OT_frames(bpy.types.Operator):
         for o in os:
             ks = keys(o)
             real = [k for k, v in ks.items() if v != "TWEEN"]
-            k, e = holder(real, a), after(real, a)
-            k, e = jumeaux.lead(o, k, e)[:2] if k is not None else (k, e)
-            if k is not None:
-                tween_lu.write(o, k, {**tween_lu.read(o, k), "step": 0, "sig": 0})
-            drop(o, [q for q, v in ks.items() if v == "TWEEN" and (k is None or q > k) and (e is None or q < e)])
+            some = [(holder(real, a), after(real, a))] if b <= a else [(x, y) for x, y in zip([None, *real], [*real, None]) if (x is None or x <= b) and (y is None or y > a)]
+            for k, e in dict.fromkeys((k, e) if k is None else jumeaux.lead(o, k, e)[:2] for k, e in some):
+                if k is not None:
+                    tween_lu.write(o, k, {**tween_lu.read(o, k), "step": 0, "sig": 0})
+                drop(o, [q for q, v in ks.items() if v == "TWEEN" and (k is None or q > k) and (e is None or q < e)])
             jumeaux.align(o)
 
 

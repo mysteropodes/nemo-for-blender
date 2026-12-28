@@ -1,5 +1,5 @@
 """Changer la cadence d'une compo sans changer sa vitesse"""
-from . import bench, drawings, encres, expr_commandes, expr_notes, liens, physique_notes, remap, tc
+from . import bench, dessins_curseur, encres, expr_commandes, expr_notes, liens, physique_notes, remap, tc
 from .anim2d import FAR
 from .reperes import T
 
@@ -19,7 +19,7 @@ def curves(s):
 
 def redraw(o, at, k):
     """Les dessins de ce calque passent de l'image f à l'image at(f), avec leurs couleurs, leurs liens et le curseur qui les choisit"""
-    g, gone = o.data, set()
+    g, gone, kept = o.data, set(), set()
     for lay in g.layers:
         F, seen = sorted((f.frame_number for f in lay.frames), reverse=k > 1), {}
         for f in F:
@@ -29,10 +29,12 @@ def redraw(o, at, k):
                 gone.add(f)
             else:
                 seen[n] = f
+                kept.add(f)
                 lay.frames.move(f, f + FAR)             # en deux temps : l'image d'arrivée peut encore porter un dessin qui n'est pas parti
         for n, f in seen.items():
             lay.frames.move(f + FAR, n)
-    drawings.slider(o, {}, at)
+    gone -= kept                                        # il reste dans un autre sous-calque : ses couleurs et ses réglages aussi
+    dessins_curseur.slider(o, {}, at)
     encres.follow(o, {f: at(f) for f in encres.inks(g)}, gone)
     liens.follow(g, {f: at(f) for f in liens.notes(g)}, gone)
 

@@ -358,12 +358,15 @@ class AK_OT_stroke(Geste, bpy.types.Operator):
         if lay.lock or lay.hide:
             self.report({"WARNING"}, "Ce sous-calque est verrouillé ou masqué")
             return {"CANCELLED"}
+        r3, k = context.region_data, frame(context)
+        if k is None:                                   # avant d'ouvrir un dessin neuf, qui resterait vide
+            self.report({"WARNING"}, "Revenir à la vue caméra pour dessiner avec les guides")
+            return {"CANCELLED"}
         self.kind, self.fr = tool(context), s.frame_current
         self.shade = f.shadow and self.kind == "BRUSH"
         n = before(context)
         self.new = open_frame(o, lay, s, n)
         b = s.tool_settings.gpencil_paint.brush
-        r3, k = context.region_data, frame(context)
         self.k = (k[2] - k[0]) / s.render.resolution_x   # pixels d'écran par pixel de compo
         scale = max(1e-6, abs(o.matrix_world.to_2x2().determinant()) ** .5)
         self.wide = PX * scale                          # pixels de la compo par unité de rayon

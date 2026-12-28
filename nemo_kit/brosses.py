@@ -83,10 +83,10 @@ def pick(n):
 
 
 def save(n):
-    """Garde les réglages sous ce nom. Un modèle du kit ne s'écrase pas"""
-    n = n.strip() or "Ma brosse"
-    while n in bt.MODELES or n == PLAIN:
-        n += " 2"
+    """Garde les réglages sous ce nom. Une autre brosse du même nom ne s'écrase pas, du kit ou à soi"""
+    if n.strip() != held().nom or not mine(held().nom):
+        n = free(n)
+    n = n.strip()
     _etat["mes"][n] = values()
     held().nom = n
     keep()
@@ -204,6 +204,8 @@ class Trait:
         F, T = np.array(g.F, float), np.array(g.H, float)
         if closed and len(P) > 1 and np.abs(P[0] - P[-1]).max() > 1e-6:
             P, F, T = np.r_[P, P[:1]], np.r_[F, F[:1]], np.r_[T, T[-1:] + .02]
+        if last and np.ptp(P, axis=0).max() < g.r * g.wide * .5:      # juste un point : ses pointes le rendraient invisible
+            self.b = {**self.b, "debut": 0, "fin": 0}
         L = [(q, w / g.wide, a) for q, w, a in self.rows(P, F, T, g.r * g.wide)]
         if self.b["sorte"] == "FILL" and last and len(P) > 2:
             traits_pose.write(dr, n, [], g.home, [])
