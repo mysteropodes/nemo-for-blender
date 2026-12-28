@@ -52,14 +52,18 @@ def peint(f): return quand(lambda: C.get("peint", [None])[-1] == f, 1, 60)      
 def ouvre(): bpy.ops.nemo_kit.voir("INVOKE_DEFAULT", do="NEW")
 # relire une photo charge une image : le viewer se refait, on attend qu'il ait fini avant de compter ses calculs
 def pret(): return voir.etat and all(v.tex is not None and v.fin and not v.vieux for v in voir.etat.values()) and voir.etat["V1"].fait[1] == S().frame_current
-def carre():
-    """Où est le carré orange dans le viewer, en part de sa largeur"""
-    r = next(r for k, _w, _a, r in voir.zones() if k == "V1"); photo("viewer"); a = lu("viewer"); k = a.shape[1] / W().width; z = a[int(r.y * k):int((r.y + r.height) * k), int(r.x * k):int((r.x + r.width) * k)]
+def carre(a, r):
+    """Où est le carré orange dans cette partie de la photo, en part de sa largeur"""
+    k = a.shape[1] / W().width; z = a[int(r.y * k):int((r.y + r.height) * k), int(r.x * k):int((r.x + r.width) * k)]
     m = (z[..., 0] > .8) & (z[..., 2] < .5) & (z[..., 1] > .4) & (z[..., 1] < .75); return round(float(np.nonzero(m)[1].mean() / z.shape[1]), 3) if m.sum() > 20 else None
 def note_(q):
-    """Sur Mac, la photo lit une des trois images que la fenêtre fait tourner : après deux dessins, elle montrait parfois encore celle d'avant (4 fois sur 16, le 28/12). Six dessins les refont toutes"""
-    return lambda: (dessine(6), C.__setitem__(q, carre()))
-def suit(): v = voir.etat["V1"]; print("INFO viewer en plus : peint avec la tête à", C["peint"][-6:], "image tirée", AL._lit.get("f"), "compo", S().frame_current, "gardée ici", VB.gardee(v, S()) is not None, "gardées", len(AG.RESERVE.partis) if hasattr(AG.RESERVE, "partis") else None, flush=True); ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"], C["calculs"][-3:]))
+    """Sur Mac, une photo peut montrer toute la fenêtre avec un dessin de retard, même après plusieurs dessins : on dessine et on relit, trois fois (comme ecran.photo). Le relevé garde les trois, viewer et vue : en retard, ils le sont ensemble"""
+    def f():
+        L = C.setdefault("photos", {})[q] = []
+        for _ in range(3): dessine(2); photo("viewer"); a = lu("viewer"); L.append((carre(a, next(r for k, _w, _a, r in voir.zones() if k == "V1")), carre(a, G("VIEW_3D", "WINDOW"))))
+        C[q] = L[-1][0]
+    return f
+def suit(): v = voir.etat["V1"]; print("INFO viewer en plus : peint avec la tête à", C["peint"][-6:], "image tirée", AL._lit.get("f"), "compo", S().frame_current, "gardée ici", VB.gardee(v, S()) is not None, "gardées", len(AG.RESERVE.partis) if hasattr(AG.RESERVE, "partis") else None, flush=True); ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"], C["calculs"][-3:], C["photos"])); print("ECHEC DIAG provisoire", C["photos"], flush=True)
 def damier(q): return lambda: setattr(voir.etat["V1"], "damier", q)
 def sien(): ok("avec sa transparence, il garde son image", VB.gardee(voir.etat["V1"], S()) is None)
 def rattrape(): ok("relâchée, il finit à la même place", None not in (C["v30"], C["fin"]) and abs(C["fin"] - C["v30"]) < .01 and voir.etat["V1"].fait[1] == 30, (C["v30"], C["fin"], voir.etat["V1"].fait[1]))
