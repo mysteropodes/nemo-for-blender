@@ -1,6 +1,6 @@
 # Every file
 
-The 759 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 763 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -85,6 +85,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
 | `souligne_table.py` | L'effet Soulignement : un trait sous les mots, qui s'écarte des jambages |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
+| `suivi_zone.py` | Suivre un morceau d'image d'une image à l'autre : des détails francs de la zone, et le mouvement qu'ils ont en commun (déplacement, rotation, échelle) |
 | `svg_lu.py` | Les mots d'un SVG : nombres, longueurs, matrices, couleurs, tracés, feuille de style |
 | `svg_trace.py` | Les tracés de l'export SVG, sans rien de Blender : écrire, couper à la longueur, retrouver des courbes de Bézier dans un contour en facettes, faire le tour d'un trait au pinceau, poser des étapes de dégradé |
 | `sysfonts.py` | Retrouver sur la machine la police qu'un document demande, d'après la table des noms des fichiers de police |
@@ -621,6 +622,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `marques_calque_ui.py` | Les marqueurs d'un calque à la souris et au clavier : poser, tirer, allonger, nommer, colorer, supprimer |
 | `marqueurs.py` | Marqueurs de la timeline : les colorer, les copier, les supprimer, et le clic droit sur les deux bandes du haut |
 | `marqueurs_numeros.py` | Marqueurs numérotés, comme dans After : Maj + un chiffre en pose un à la tête de lecture, le chiffre seul y retourne |
+| `masque_suit.py` | Un masque dessiné suit la vidéo de son calque : les détails qu'il contient donnent son mouvement, et son tracé reçoit une clé par image |
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `matiere3d_ui.py` | Dans « Propriétés », quand un objet de la scène 3D est choisi : son opacité, douze aspects en images et les quelques réglages de sa matière, chacun avec son chronomètre |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
@@ -685,6 +687,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `presets_ops.py` | Les commandes des préréglages : garder, reposer, ranger, donner |
 | `presets_vitrine.py` | Le volet « Préréglages » : les miens dans leurs dossiers, puis ceux qui sont livrés, chacun avec sa petite animation |
 | `press.py` | Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre |
+| `progres_vue.py` | Le petit panneau en bas de la vue pendant un outil : un titre, une aide, une barre d'avancement |
 | `project.py` | Panneau Projet : compositions, images, vidéos et sons du fichier, rangés dans des dossiers |
 | `projet_dessin.py` | Le dessin du panneau Projet : la fiche de l'élément choisi, les filtres, la liste ou la grille, et la barre du bas |
 | `projet_filtres.py` | Les filtres du panneau Projet : une barre d'icônes avec leur nombre, et la ligne des fichiers introuvables |
@@ -711,6 +714,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `rive_volet.py` | Le volet d'un calque Rive, en tête d'« Options d'effet » : ce qu'il joue et comment, puis ses contrôles, une ligne chacun, rangés par groupes comme dans le fichier |
 | `roto_auto.py` | Le détourage d'un clic, comme le Roto Brush d'After : cliquer un sujet, il est suivi sur toute la vidéo et le fond s'en va |
 | `roto_moteur.py` | Le détourage automatique : écrire les images de la vidéo, les confier à un modèle local dans un autre programme, et garder le même sujet d'une image à l'autre |
+| `roto_retouche.py` | Retoucher un détourage au pinceau : ce qu'on ajoute ou retire sur une image suit le sujet sur les images voisines |
 | `rulers.py` | Règles et repères de la compo (Cmd+R) : tirer un repère depuis une règle, le glisser, le rapporter sur la règle pour l'enlever |
 | `rythme.py` | Poser des cases vides selon un rythme, avant de dessiner : tant de dessins entre deux poses, serrés ou écartés comme on le veut |
 | `script_ui.py` | Les fenêtres des scripts d'After, dessinées dans l'onglet « Scripts » de la colonne de droite, et la liste des scripts |

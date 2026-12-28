@@ -1,6 +1,5 @@
 """Le détourage d'un clic, comme le Roto Brush d'After : cliquer un sujet, il est suivi sur toute la vidéo et le fond s'en va.
 Le résultat est un cache ordinaire : une suite de masques, posée sur un calque caché qui suit la vidéo. Contour progressif, inversion et retouches passent par ce cache."""
-import math
 import os
 import shutil
 import traceback
@@ -11,15 +10,15 @@ import numpy as np
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from gpu_extras.batch import batch_for_shader
 from mathutils import Vector
-from . import footage, mattes, rangement, roto_moteur, temps_video, track_points, video_branche
+from . import footage, mattes, progres_vue, rangement, roto_moteur, temps_video, track_points, video_branche
 from .caches import target
 from .film import Echec, Film
 from .fx_noeuds import image_node
-from .gfx import Pen, text
+from .gfx import Pen
 from .pixels import safe
 from .reperes import T, comp_view, in_comp, partout, voisine
 from .rulers import rgb
-from .style import ACCENT, BG, DIM, TEXT, rgb as encre
+from .style import ACCENT
 
 MARQUE = "ak_detourage"                                 # sur le calque des masques : il vient d'ici
 _etat, _poignee, _dit = {}, None, set()
@@ -299,8 +298,8 @@ def _calque(t, coins, force):
 
 
 def _dessine(c, r):
-    e, t = _etat, T()
-    o, p, px = bpy.data.objects.get(e["src"]), Pen(), t.px
+    e = _etat
+    o, p, px = bpy.data.objects.get(e["src"]), Pen(), T().px
     if o is None:
         return
     if e["part"] is None and c.scene.frame_current == e["image"]:
@@ -313,19 +312,10 @@ def _dessine(c, r):
             for u, v, plus in e["points"]:
                 q = coins[0] + (coins[1] - coins[0]) * u + (coins[3] - coins[0]) * (1 - v)
                 p.dot(*q, px(5), rgb("3FCB62" if plus else "E5484D"), rgb("FFFFFF"), px(1.5))
-    k, w, h = e["part"], px(340), px(52)
-    x, y = (r.width - w) / 2, px(24)
-    p.rect(x, y, x + w, y + h, rgb(BG), px(10), rgb(DIM, .35), 1)
-    if k is not None:
-        p.rect(x + px(16), y + px(12), x + w - px(16), y + px(16), rgb(DIM, .3), px(2))
-        p.rect(x + px(16), y + px(12), x + px(16) + (w - px(32)) * max(k, .01), y + px(16), rgb(ACCENT), px(2))
     p.flush()
+    k = e["part"]
     titre = "Recherche des sujets…" if e["M"] is None else "Cliquer le sujet à garder" if k is None else "Détourage"
-    text(x + px(16), y + px(28), titre, px(12), encre(TEXT))
-    if k is None:
-        text(x + px(16), y + px(11), "Maj+clic : en réunir plusieurs, puis Entrée   ·   Échap : renoncer", px(10), encre(DIM))
-    else:
-        text(x + w - px(16), y + px(28), f"{math.floor(k * 100)} %  ·  Échap : arrêter", px(11), encre(DIM), right=True)
+    progres_vue.montre(r, titre, "Maj+clic : en réunir plusieurs, puis Entrée   ·   Échap : renoncer" if k is None else "Échap : arrêter", k)
 
 
 def _draw():

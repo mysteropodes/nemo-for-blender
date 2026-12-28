@@ -661,6 +661,8 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+f retouche_ecran
+p t_suivi_zone
 p t_decor image,ciel,calques
 p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin

@@ -234,6 +234,7 @@ o.name = "Carte"
 | ne montrer dans la timeline que les calques animés | `O.only_animated()` : une seconde fois les remontre tous |
 | donner une butée à un os | choisir l'image, puis l'os (`x.data.bones.active = x.data.bones["Os 2"]`, `x` étant son armature), `O.bone_limit()`, puis `c = x.pose.bones["Os 2"].constraints["NK Butée"]; c.min_z = -.2; c.max_z = 1.5`, en radians |
 | faire suivre un os par des poses | deux clés ou plus sur le calque à corriger, une par pose, aux images où l'os a l'angle qui va avec, puis `O.poses_os(cible="OS\nNom de l'armature\nOs 2")`. `"ROT\nNom du calque\n"` suit la rotation d'un calque |
+| faire suivre la vidéo à un masque dessiné, retoucher un détourage | seulement dans la fenêtre : le calque choisi, `bpy.ops.nemo_kit.masque_suit("INVOKE_DEFAULT", sens="A")` (`A` vers la fin, `R` vers le début, `AR` les deux) écrit une clé de tracé par image une fois le calcul fini. `roto_retouche` se peint à la souris |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
 

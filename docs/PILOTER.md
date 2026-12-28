@@ -234,6 +234,7 @@ o.name = "Card"
 | show only the animated layers in the timeline | `O.only_animated()`: a second time shows them all |
 | limit a bone | select the image, choose the bone (`x.data.bones.active = x.data.bones["Os 2"]`, `x` being its armature), `O.bone_limit()`, then `c = x.pose.bones["Os 2"].constraints["NK Butée"]; c.min_z = -.2; c.max_z = 1.5`, in radians |
 | make poses follow a bone | two keyframes or more on the layer to correct, one per pose, at the frames where the bone has the matching angle, then `O.poses_os(cible="OS\nArmature name\nOs 2")`. `"ROT\nLayer name\n"` follows the rotation of a layer |
+| make a drawn mask follow the video, touch up a cutout | in the window only: with the layer selected, `bpy.ops.nemo_kit.masque_suit("INVOKE_DEFAULT", sens="A")` (`A` to the end, `R` to the start, `AR` both) writes one path keyframe per frame once it is done. `roto_retouche` is painted with the mouse |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
 

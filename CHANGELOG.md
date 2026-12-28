@@ -11,6 +11,8 @@
 - **Bone limits** in Shapper: choose a bone, *Limit of Bone 2*, two angles. The fan around the bone shows how far it goes, and it stops there with the mouse as with keyframes.
 - **Poses that follow a bone**: a layer gets its corrections by itself when a joint bends. One keyframe per pose on the layer to correct, then *Poses That Follow a Bone* and the bone: its angle goes from one pose to the next. Works with Shapper bones and pins, armatures, and the rotation of a layer.
   Good to know: it corrects layers (path, position, opacity, effects), not the points of a bent image.
+- **A drawn mask follows the video**: *Follow the Video*, under the list of masks. The path gets one keyframe per frame, with position, rotation and scale. Correct it with the pen where it drifts, then run it again from there: what comes before does not move.
+- **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
 
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
