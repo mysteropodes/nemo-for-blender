@@ -35,8 +35,9 @@ def anime():
     with vue(): S().frame_set(1); bpy.ops.nemo_kit.box_anim(i=1, out=False, way="6"); S().frame_set(9)
 P = lambda k: act().get(f"fx1_{k}")
 droite = lambda n: [lambda: touche("RIGHT_ARROW", shift=True)] * n
+LA = quand(lambda: zone("AK_PT_boite")[1] is not None, 1, 200)      # le volet s'ouvre quand Blender le peut : sans carte graphique, dix pas ne suffisent pas toujours
 trois, dix = (rien,) * 3, (rien,) * 10
-deroule([esc, esc, cree, *dix, shot("volet"), bouton, *dix, lambda: ok("une boîte sur tout le texte", [q[1] for q in fx.stack(act())] == ["boite"] and P("par") == 0), shot("carte"), image, *dix, shot("grille"), esc, *trois,
-    dans(lambda: [bpy.ops.nemo_kit.fx_edit(do="REMOVE", i=q[0]) for q in fx_pile.stack(act())]), *trois, dans(edite), rien, dans(debut), rien, *droite(3), *trois, lambda: panes.show(bpy.context, "Texte"), *dix, shot("ecriture"), bouton, *dix,
+deroule([esc, esc, cree, *dix, LA, shot("volet"), bouton, *dix, lambda: ok("une boîte sur tout le texte", [q[1] for q in fx.stack(act())] == ["boite"] and P("par") == 0), shot("carte"), image, *dix, shot("grille"), esc, *trois,
+    dans(lambda: [bpy.ops.nemo_kit.fx_edit(do="REMOVE", i=q[0]) for q in fx_pile.stack(act())]), *trois, dans(edite), rien, dans(debut), rien, *droite(3), *trois, lambda: panes.show(bpy.context, "Texte"), *dix, quand(lambda: zone("AK_PT_boite")[1] is not None, 1, 200), shot("ecriture"), bouton, *dix,
     lambda: ok("sur le mot choisi", bpy.context.mode == "OBJECT" and P("par") == 2 and P("lesquels") == "1", (bpy.context.mode, P("par"), P("lesquels"))), shot("mot"),
     lambda: setattr(bpy.context.window_manager, "ak_boite_1", "mots"), lambda: act().__setitem__("fx1_lesquels", ""), lambda: fx.rebuild(act()), *trois, anime, *trois, shot("anime"), lambda: ok("rien de cassé", not skin._error, skin._error)])
