@@ -2,6 +2,8 @@
 name: Windows et Linux
 on:
   workflow_dispatch:
+    inputs:
+      maj: {default: ''}
 permissions:
   contents: read
 jobs:
@@ -35,7 +37,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: sortie, path: sortie}
       - name: Defender
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && inputs.maj != 'oui'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"; $T = $env:RUNNER_TEMP
@@ -56,13 +58,20 @@ jobs:
             curl -fsSL --retry 5 -o b.tar.xz https://download.blender.org/release/Blender5.3/$b.tar.xz; tar -xJf b.tar.xz -C blender --strip-components=1
           else curl -fsSL --retry 5 -o b.zip https://download.blender.org/release/Blender5.3/$b.zip; 7z x b.zip -y > /dev/null; mv $b/* blender/; fi
           curl -fsSL -o avant.zip https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.5/nemo_kit-0.8.5.zip
+      - name: Mise à jour seule
+        if: inputs.maj == 'oui'
+        shell: bash
+        run: |
+          P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && P=python3 && E="$RUNNER_TEMP/blender/blender"
+          $P .github/essai/maj_win.py "$E" "$RUNNER_TEMP/avant.zip" "sortie/${{ matrix.apres }}" "$RUNNER_TEMP/m"
       - name: Installations
+        if: inputs.maj != 'oui'
         shell: bash
         run: |
           P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && P=python3 && E="$RUNNER_TEMP/blender/blender"
           $P .github/essai/essai.py "$E" sortie "$RUNNER_TEMP/o"
       - name: Mise à jour depuis la 0.8.5
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.maj != 'oui' }}
         shell: bash
         run: |
           P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && P=python3 && E="$RUNNER_TEMP/blender/blender"
