@@ -8,12 +8,13 @@ import bpy
 from . import fx, fx_pile, fx_table, mattes, mattes_image, precomp, sysfonts
 from .aplats import flat_material
 from .comp import PX, drop_scene, setup
+from .dossier_effets import BLOC
 from .empile import sync_stack
 from .layers import plane_mesh
 from .net import Net
 from .pixels import png, read_png
 from .reperes import T
-from .shapes2d import Doc, Grad, Group, Picture, Shape, Words, at, bounds, det, even, frame, inverse, moved, mul, ramp, shapes_of, shoelace, tidy, to_linear
+from .shapes2d import Doc, Grad, Group, Picture, Shape, Words, at, bounds, det, even, frame, inverse, moved, mul, ramp, shapes_of, shoelace, solid, tidy, to_linear
 from .traces2d import filled, sure_fill, touching, triangles, weld, write
 
 MOST = 2500                                             # calques : au-delà, la compo ne serait plus utilisable
@@ -340,6 +341,8 @@ class Build:
         self.inside(item, c)
         k = precomp.make(self.scene, c, False)
         k["ak_opacite"] = 100.0 * item.opacity
+        if solid(item):
+            k[BLOC] = 1
         if item.shadow:
             self.drop(k, 1, item.shadow)
             k["ak_fx"] = json.dumps([[1, "shadow", True]])
@@ -428,8 +431,13 @@ class Build:
         return root
 
 
-def soft(context, doc, store):
-    """Les masques qu'une découpe ne sait pas suivre (dégradé, image, flou, opacités empilées) deviennent une image"""
+def sealed(g):
+    """Rien ne dépasse du cadre calculé du groupe : le dessiner dans une image à sa taille ne coupe rien"""
+    return g.over is None and not any(getattr(q, "blur", 0) or getattr(q, "shadow", None) or isinstance(q, Words) for q in (g, *g.kids, *shapes_of(g)))
+
+
+def soft(context, doc, store, whole=False):
+    """Les masques qu'une découpe ne sait pas suivre (dégradé, image, flou, opacités empilées) deviennent une image. whole : les groupes transparents aussi"""
     end = time.time() + 15                              # secondes accordées aux motifs
 
     def flat(g):
@@ -438,6 +446,8 @@ def soft(context, doc, store):
         x0, y0, x1, y1 = (math.floor(b[0]), math.floor(b[1]), math.ceil(b[2]), math.ceil(b[3])) if b else (0, 0, 0, 0)
         x0, y0, x1, y1 = max(x0, -doc.w), max(y0, -doc.h), min(x1, 2 * doc.w), min(y1, 2 * doc.h)
         if time.time() > end or x1 <= x0 or y1 <= y0:
+            if not g.flat:
+                return g
             doc.notes["motifs de trop, laissés de côté"] += 1
             return None
         p = store.file(g.name or "motif")
@@ -459,7 +469,7 @@ def soft(context, doc, store):
         for k in g.kids:
             if isinstance(k, Group) and not k.flat:
                 walk(k)
-        g.kids = [k for k in (flat(k) if isinstance(k, Group) and k.flat else k for k in g.kids) if k is not None]
+        g.kids = [k for k in (flat(k) if isinstance(k, Group) and (k.flat or whole and solid(k) and sealed(k)) else k for k in g.kids) if k is not None]
         q = g.luma
         if isinstance(q, Group):
             S = list(shapes_of(q))

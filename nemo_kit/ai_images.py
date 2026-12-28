@@ -6,7 +6,7 @@ import numpy as np
 from .ai_couleurs import Func
 from .modes import pick
 from .pdf import END, Name, PdfError, Stream
-from .shapes2d import IDENT, Grad, Picture, mul
+from .shapes2d import IDENT, Grad, Picture, inverse, mul
 
 
 # Les images, les dégradés et les motifs
@@ -129,14 +129,15 @@ class Pictures:
     # -------- images
     def picture(self, S, s, res, name="Image"):
         """Une image du fichier, posée dans le carré unité"""
-        key = id(s), S.fill if self.pdf.get(s.d.get("ImageMask", s.d.get("IM"))) else 0
+        stencil = self.pdf.get(s.d.get("ImageMask", s.d.get("IM")))
+        key = id(s), (S.fill if isinstance(S.fill, tuple) else (id(S.fill), S.ctm)) if stencil else 0
         if key not in self.images:
             try:
-                self.images[key] = self.decode(s, res, S, name)
+                self.images[key] = *self.decode(s, res, S, name), s, S.fill       # gardés avec elle : Python redonne le numéro d'un objet disparu
             except (PdfError, KeyError, ValueError, TypeError, IndexError, RuntimeError, OSError) as e:
                 self.notes["images illisibles, laissées de côté"] += 1
-                self.images[key] = "", (0, 0)
-        p, size = self.images[key]
+                self.images[key] = "", (0, 0), s, S.fill
+        p, size, *_kept = self.images[key]
         if p:
             mode, why = pick(MODES.get(S.mode, "NORMAL"))
             if why:
@@ -156,7 +157,14 @@ class Pictures:
             a = 1 - np.unpackbits(np.frombuffer(d[:row * h].ljust(row * h, b"\0"), np.uint8).reshape(h, row), axis=1)[:, :w]
             if (g("Decode", "D") or [0])[0] == 1:
                 a = 1 - a
-            c = S.fill if isinstance(S.fill, tuple) else S.fill.mean() if isinstance(S.fill, Grad) else (0, 0, 0)
+            if isinstance(S.fill, Grad):
+                kx, ky = max(1, 256 // w), max(1, 256 // h)     # un petit pochoir étiré garde un dégradé fin
+                a = a.repeat(ky, 0).repeat(kx, 1)
+                h, w = a.shape
+                y, x = np.mgrid[:h, :w]
+                c = spread(S.fill, mul(inverse(S.fill.m), mul(S.ctm, (1 / w, 0, 0, -1 / h, 0, 1))), x + .5, y + .5)
+            else:
+                c = S.fill if isinstance(S.fill, tuple) else (0, 0, 0)
             out = np.empty((h, w, 4), np.uint8)
             out[..., :3], out[..., 3] = np.round(np.array(c) * 255), a * 255
             return self.store.array(out, name)
@@ -250,6 +258,13 @@ class Pictures:
 
 MODES = {"Normal": "NORMAL", "Compatible": "NORMAL", "Multiply": "MULTIPLY", "Screen": "SCREEN", "Overlay": "OVERLAY", "Darken": "DARKEN", "Lighten": "LIGHTEN", "ColorDodge": "COLOR_DODGE", "ColorBurn": "COLOR_BURN", "HardLight": "HARD_LIGHT",
          "SoftLight": "SOFT_LIGHT", "Difference": "DIFFERENCE", "Exclusion": "EXCLUSION", "Hue": "HUE", "Saturation": "SATURATION", "Color": "COLOR", "Luminosity": "LUMINOSITY"}
+
+
+def spread(g, m, x, y):
+    """Les couleurs d'un dégradé en ces points. m : d'eux au repère du dégradé"""
+    u, v = m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]
+    t = (np.hypot(u, v) - g.inner) / (1 - g.inner) if g.radial else u
+    return np.stack([np.interp(t, [q[0] for q in g.stops], [q[1][i] for q in g.stops]) for i in range(3)], -1)
 
 
 class Tile:

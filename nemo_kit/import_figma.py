@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from . import figma_lu as F, modes
 from .figma_texte import paragraph
 from .pixels import read_png
-from .shapes2d import IDENT, Doc, Grad, Group, Picture, Shape, is_rect, mul, repeat
+from .shapes2d import IDENT, Doc, Grad, Group, Picture, Shape, is_rect, mul
+from .shapes_motif import repeat
 
 MOST = 20000                                            # éléments lus : au-delà, ce n'est plus une image
 WHITE = (1.0, 1.0, 1.0)

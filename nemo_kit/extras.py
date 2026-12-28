@@ -137,7 +137,7 @@ class AK_OT_still(bpy.types.Operator):
     def execute(self, context):
         s, r = context.scene, context.scene.render
         im = r.image_settings
-        old = r.filepath, im.media_type, im.file_format, im.color_mode, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension
+        old = r.filepath, im.media_type, im.file_format, im.color_mode, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension, im.color_depth
         path = os.path.splitext(self.filepath)[0] + ".png"
         try:
             im.media_type = "IMAGE"
@@ -146,8 +146,8 @@ class AK_OT_still(bpy.types.Operator):
             bpy.ops.render.render(write_still=True)
         finally:
             im.media_type = old[1]
-            im.file_format, im.color_mode = old[2], old[3]
-            r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = old[0], *old[4:]
+            im.file_format, im.color_mode, im.color_depth = old[2], old[3], old[8]
+            r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = old[0], *old[4:8]
         self.report({"INFO"}, f"Image enregistrée : {os.path.basename(path)}")
         return {"FINISHED"}
 

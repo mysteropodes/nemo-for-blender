@@ -3,7 +3,8 @@ Le trait est une forme comme une autre : contour, tirets, début et fin s'animen
 import bpy
 from bpy.props import EnumProperty
 from mathutils import Vector
-from . import bench, dossier, dossiers_lus, folders, nuls_points, pen_points, shape_look
+from . import ancre, bench, dossier, dossiers_lus, folders, nuls_points, pen_points, shape_look
+from .comp import PX
 from .empile import sync_stack
 from .pen_points import hooked, shown
 from .reperes import T
@@ -25,12 +26,35 @@ def routes(L, how, active):
     return [([a, b], False) for i, a in enumerate(L) for b in L[i + 1:]]
 
 
+def _seat(line, o, ch):
+    """L'ancrage animé d'un calque n'est pas son origine : une propriété du trait en suit la place. Rend son nom"""
+    x = ch == "LOC_X"
+    p = f"ak_pt{o.session_uid}{'x' if x else 'y'}"
+    if p not in line:
+        line[p] = 0.0
+        d = line.driver_add(f'["{p}"]').driver
+        d.type = "SCRIPTED"
+        for n, k in (("l", ch), ("r", "ROT_Z"), ("s", "SCALE_X"), ("t", "SCALE_Y")):
+            v = d.variables.new()
+            v.name, v.type = n, "TRANSFORMS"
+            v.targets[0].id, v.targets[0].transform_type, v.targets[0].transform_space = o, k, "WORLD_SPACE"
+        for n, k, i in (("a", ancre.KEY, 0), ("b", ancre.HOME, 0), ("c", ancre.KEY, 1), ("d", ancre.HOME, 1)):
+            v = d.variables.new()
+            v.name = n
+            v.targets[0].id, v.targets[0].data_path = o, f'["{k}"][{i}]'
+        d.expression = f"l + ( ( a - b ) * s * cos( r ) + ( c - d ) * t * sin( r ) ) / {PX}" if x else f"l + ( ( a - b ) * s * sin( r ) - ( c - d ) * t * cos( r ) ) / {PX}"
+    return p
+
+
 def _drive(cu, path, i, expr, objs, line):
     fc = cu.driver_add(path, i)
     d = fc.driver
     d.type = "SCRIPTED"
     for n, (o, ch) in objs.items():
         v = d.variables.new()
+        if ancre.on(o):
+            v.name, v.targets[0].id, v.targets[0].data_path = n, line, f'["{_seat(line, o, ch)}"]'
+            continue
         v.name, v.type = n, "TRANSFORMS"
         v.targets[0].id, v.targets[0].transform_type, v.targets[0].transform_space = o, ch, "WORLD_SPACE"
     if "k" in expr.split():
@@ -55,7 +79,7 @@ def _handle(bend, axis, side):
 def wire(line, R, bend):
     """Écrit les points et leurs pilotes"""
     cu = line.data
-    P = [[o.matrix_world.translation.copy() for o in S] for S, _c in R]
+    P = [[ancre.world(o) for o in S] for S, _c in R]
     pen_points.write(cu, [{"closed": c, "pts": [[Vector((p.x, p.y, 0)) for _k in range(3)] + [False] for p in Q]} for Q, (_S, c) in zip(P, R)])
     ch = ("LOC_X", "LOC_Y")
     for s, (S, closed) in enumerate(R):

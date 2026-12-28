@@ -2,7 +2,7 @@
 import os
 import uuid
 import bpy
-from . import projet_lu as P
+from . import langue, projet_lu as P
 from .tl_data import LABELS, tint
 
 NAMES = {"COMP": "Compos", "PRE": "Précompos", "SCENE": "Scènes 3D", "IMAGE": "Images", "SEQUENCE": "Séquences", "MOVIE": "Vidéos", "SOUND": "Sons"}
@@ -104,11 +104,17 @@ def bare(name):
     return name.lstrip("0123456789").strip(" _-.").casefold() or name.casefold()
 
 
+def same(name):
+    """Le dossier de ce nom, déjà là. Rangé un jour où le kit parlait une autre langue, « Footage » est « Vidéos »"""
+    B = {bare(name), *map(bare, langue.ailleurs(name.lstrip("0123456789 ")))}
+    return next((d["id"] for d in P.folders() if not d["dans"] and bare(d["nom"]) in B), None)
+
+
 def tidy(how="KIND", loose=True, numbers=False, unused=False, clean=True):
     """Range → (éléments rangés, dossiers créés). Un dossier du même nom, déjà là, sert"""
     done, made = 0, 0
     for name, L in plan(how, loose, numbers, unused):
-        uid = next((d["id"] for d in P.folders() if not d["dans"] and bare(d["nom"]) == bare(name)), None)
+        uid = same(name)
         if uid is None:
             uid, made = new(name), made + 1
         elif numbers:
@@ -152,7 +158,7 @@ def arrivals(chosen):
         uses, _lost = P.known(True)
         for x in L:
             name = shelf(x, "KIND", uses)
-            uid = next((d["id"] for d in P.folders() if not d["dans"] and bare(d["nom"]) == bare(name)), None) or new(name)
+            uid = same(name) or new(name)
             n += put(x, uid)
     return n
 

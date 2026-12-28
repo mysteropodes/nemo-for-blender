@@ -84,9 +84,11 @@ def tip(context, x, kind):
 
 def attach(context, o, x, where=1):
     """Pose « Suivre un tracé » sur o. Sa position repart de zéro : elle devient un écart par rapport au tracé"""
+    if not fx_pile.able(o, "follow", x):
+        return False
     st = fx_pile.stack(o)
     i = next((i for i, k, _on in st if k == "follow"), None) or fx.add(context, o, "follow")
-    if i is None or not fx_pile.able(o, "follow", x):
+    if i is None:
         return False
     o[fx_pile.prop(i, "trace")], o[fx_pile.prop(i, "ou")] = x, float(where)
     if not T().curves_for(o, "location"):

@@ -4,7 +4,7 @@ Un trait dessiné à la main a des centaines de points : on n'en montre que quel
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
-from . import pen, pen_points, reperes
+from . import pen, pen_points, reperes, traits_pose
 from .comp import PX
 from .gfx import Pen, arc
 from .lignes_prises import Push, able, choose, chosen, circle, far, forget, look, points, sel, state, under, unit, way
@@ -232,6 +232,8 @@ class AK_OT_reshape_key(bpy.types.Operator):
             P[a:b, :2] = xy / PX
             dr.attributes["position"].data.foreach_set("vector", P.ravel())
             dr.tag_positions_changed()
+            if (keep[0], keep[-1]) != (0, len(xy) - 1):  # un bout enlevé : le trait s'arrête au point d'à côté
+                traits_pose.garde(dr, q["id"][1], keep[0], keep[-1])
             sel.update(pts=set(), knots=[])
         else:
             dr.remove_strokes(indices=[q["id"][1]])

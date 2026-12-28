@@ -97,6 +97,17 @@ def mene(dr, i, P, **porte):
     dr.tag_positions_changed()
 
 
+def garde(dr, i, a, b):
+    """Ne garde que les points a à b du trait i, avec tout ce qu'ils portent"""
+    n = len(dr.strokes[i].points)
+    for x in [x.name for x in dr.attributes if x.domain == "POINT" and x.data_type in anim2d.FIELD]:
+        v = _tranche(dr, x, i)
+        v[:b + 1 - a] = v[a:b + 1].copy()
+        _tranche(dr, x, i, v)
+    dr.strokes[i].remove_points(n - (b + 1 - a))
+    dr.tag_positions_changed()
+
+
 def rewrite(dr, i, P, closed=None):
     """Donne une autre forme à un trait, avec son épaisseur médiane"""
     st = dr.strokes[i]

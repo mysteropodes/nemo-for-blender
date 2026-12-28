@@ -1347,6 +1347,7 @@
 "Blender n'a pas accès à Internet : choisis « Ouvrir sur GitHub »,": "Blender has no Internet access: choose “Open on GitHub”,",
 "Blender n'a pas accès à Internet : l'autoriser dans Préférences › Système › Accès en ligne": "Blender has no Internet access: allow it in Preferences › System › Allow Online Access",
 "Blender n'a pas accès à Internet : ton message est gardé dans le panneau": "Blender has no Internet access: your message is kept in the panel",
+"Blender ne l'a pas lancé": "Blender did not start it",
 "Blender ne lit pas les fichiers {0} : {1}. Avec ffmpeg installé sur cette machine, il serait converti tout seul ; sinon, l'exporter en {2}": "Blender can't read {0} files: {1}. With ffmpeg installed on this machine it would be converted automatically; otherwise, export it as {2}",
 "Bleu": "Blue",
 "Bleu : part du bleu": "Blue: from blue",

@@ -47,7 +47,7 @@ def mix(a, b, f):
         n = max(len(x), len(y)) - 1
         x, y = split(x, n) if len(x) - 1 < n else x, split(y, n) if len(y) - 1 < n else y
         out.append([x[0], *([int(p[0] and q[0]), *(u + (w - u) * f for u, w in zip(p[1:7], q[1:7])), *([wide(p) + (wide(q) - wide(p)) * f] if wide(p) or wide(q) else [])] for p, q in zip(x[1:], y[1:]))])
-    return out
+    return out + a[len(b):]                             # un contour que l'autre pose n'a pas attend la clé pour partir
 
 
 def put(o, sh):

@@ -29,6 +29,8 @@ def props(o):
             continue
         v = getattr(o.properties, p.identifier, None)
         if p.type == "ENUM":
+            if not p.enum_items_static:                 # une liste faite sur place : souvent des noms de calques
+                continue
             t = "+".join(sorted(v)) if isinstance(v, set) else str(v)
         elif getattr(p, "is_array", False):
             if len(v) > 4 or not isinstance(v[0], (bool, int, float)):
@@ -113,7 +115,8 @@ def _look():
 
 
 def clean(text):
-    """Une erreur sans les noms de la personne : tout ce qui ressemble à un chemin est retiré, le reste du message est gardé"""
+    """Une erreur sans les noms de la personne : tout ce qui ressemble à un chemin ou à un nom de calque est retiré, le reste du message est gardé"""
+    text = re.sub(r"^(KeyError: )(?!'bpy_prop_collection).+", r"\1(name)", re.sub(r'"[^"\n]*"', '(name)', text), flags=re.S)
     return re.sub(r"""(?:~|[A-Za-z]:)?(?:[/\\][^/\\"'\n]+)+""", "(path)", text)
 
 

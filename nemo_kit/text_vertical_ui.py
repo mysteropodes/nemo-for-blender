@@ -23,7 +23,9 @@ class AK_OT_text_vertical(bpy.types.Operator):
             if o.type != "FONT" or not o.get("ak_calque") or (mine(o) is None) != want:
                 continue
             if want:
-                fx.add(context, o, KIND)
+                if fx.add(context, o, KIND) is None:
+                    self.report({"WARNING"}, f"{o.name} a déjà {fx.SLOTS} effets")
+                    continue
             else:
                 i = mine(o)[0]
                 fx.drop(o, i)
