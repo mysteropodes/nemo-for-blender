@@ -1,6 +1,6 @@
 # Every file
 
-The 694 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 700 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -80,6 +80,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `roto_sam2.py` | Détoure un sujet avec SAM 2, lancé par le Python que l'utilisateur a choisi dans les préférences : Blender et le kit ne contiennent ni PyTorch, ni le modèle |
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
 | `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
+| `souligne_table.py` | L'effet Soulignement : un trait sous les mots, qui s'écarte des jambages |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
 | `svg_lu.py` | Les mots d'un SVG : nombres, longueurs, matrices, couleurs, tracés, feuille de style |
 | `svg_trace.py` | Les tracés de l'export SVG, sans rien de Blender : écrire, couper à la longueur, retrouver des courbes de Bézier dans un contour en facettes, faire le tour d'un trait au pinceau, poser des étapes de dégradé |
@@ -379,9 +380,13 @@ The comp, its layers, the effects, the render.
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
 | `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
+| `souligne.py` | L'effet Soulignement, en nœuds : mesurer les mots, faire glisser un point sous chaque ligne pour trouver où un jambage gêne, garder les morceaux libres et les dessiner |
+| `souligne_anim.py` | Les clés de l'effet Soulignement : le trait se dessine, puis s'efface, à partir de la tête de lecture |
+| `souligne_pose.py` | Ce que l'effet Soulignement demande au calque : quels nœuds poser et quels mots souligner ; ses allures |
 | `sound.py` | Le son est un calque : une barre avec sa forme d'onde, un niveau en décibels qui s'anime, l'œil pour couper |
 | `sound_keys.py` | Convertir le son en clés, comme « Convertir l'audio en images clés » : un nul « Amplitude audio » dont les curseurs suivent le son |
 | `source_text.py` | « Texte source » d'After : le texte change dans le temps, par clés (toujours maintenues) ou par une expression |
+| `sous_texte.py` | Les effets qui dessinent sous un texte d'après la place de ses lettres : la Boîte et le Soulignement |
 | `spring.py` | Aides de clés : dépassement, rebond, anticipation, étirement selon la vitesse, et allègement des clés trop nombreuses |
 | `standalone.py` | Un fichier enregistré se lit aussi sans Nemo Kit |
 | `svg2d.py` | Un document vectoriel (SVG, .ai, PDF) posé dans un dessin d'Animation 2D : ses contours deviennent des traits, ses fonds des aplats |
@@ -660,6 +665,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `shortcuts.py` | Les raccourcis d'After : une option du kit, et les petites commandes qui n'existaient qu'au clavier |
 | `skin.py` | La timeline telle qu'on la voit : colonnes, barres et clés à la manière d'After, valeurs dans ses unités |
 | `snap.py` | Aligner (Snapping), comme dans After : déplacer un calque, tirer une poignée ou l'ancrage accroche aux autres calques, à la compo, aux marges et aux repères |
+| `souligne_ui.py` | L'effet Soulignement : son bouton, le choix de l'allure, le trait qui se dessine ou s'efface, et ses groupes de réglages |
 | `strokes2d.py` | Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins |
 | `switches.py` | Trois options de calque d'After : timide (caché de la liste, pas de l'image), guide (dans la vue, jamais au rendu) et orientation automatique le long de la trajectoire |
 | `tempo_ui.py` | Le tempo à l'écran : ses lignes dans la timeline, son petit volet, et taper au rythme |

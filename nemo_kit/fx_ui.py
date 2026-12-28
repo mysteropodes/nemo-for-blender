@@ -1,6 +1,6 @@
 """Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte. La liste des effets à poser est dans fx_vitrine.py."""
 import bpy
-from . import boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui
+from . import boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui, souligne_ui
 from . import cloneur_ui, fx, fx_cartes as cartes, fx_degrade_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops
 from .fx import CATS, CHOICE, FX, J, L, S
 from .fx_table_plus import G
@@ -38,7 +38,7 @@ def data_ui(c, o, i, kind, q):
     """Un texte, un tableau, un objet ou une matrice : le champ, la grille, et ce qui ne va pas"""
     s = cartes.blank(c, name(kind, q))
     s.alert = (o.name, i) in fx.bad
-    s.prop(o, f"ak_t{i}", text="", placeholder="Tous, ou 1, 3-5…" if kind == "boite" else "")
+    s.prop(o, f"ak_t{i}", text="", placeholder="Tous, ou 1, 3-5…" if kind in {"boite", "souligne"} else "")
     if (o.name, i) in fx.bad:                           # le message entier, sur autant de lignes qu'il en faut
         w = c.column(align=True)
         w.alert = True
@@ -149,6 +149,8 @@ def body(c, o, i, kind, t):
         cloneur_ui.draw(c, o, i, params(kind, o, i), rows)
     elif kind == "boite":
         boite_ui.draw(c, o, i, params(kind, o, i), rows)
+    elif kind == "souligne":
+        souligne_ui.draw(c, o, i, params(kind, o, i), rows)
     elif kind == "degrade":
         fx_degrade_ui.draw(c, o, i, rows)
     else:
