@@ -467,6 +467,7 @@ g fusion
 g gestes
 g effets_vite
 g objets3d
+g matiere3d
 g cycle
 g couleur
 f parcours_bords_ecran 1

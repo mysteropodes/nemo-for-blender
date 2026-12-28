@@ -75,9 +75,6 @@ class AK_OT_matiere(bpy.types.Operator):
 
 
 def _opacite(c, o, t):
-    if OPA[2:-2] not in o:
-        cartes.blank(c, "Opacité").operator("nemo_kit.matiere", text="100 %").do = "OPACITE"
-        return
     r = c.row(align=True)
     on = cartes.watch(r, o, [OPA], t)
     s = r.split(factor=cartes.NAME, align=True)

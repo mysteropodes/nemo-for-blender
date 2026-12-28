@@ -1,7 +1,7 @@
-"""Les leçons des parcours guidés, suite : animer un objet de la scène 3D depuis la compo"""
+"""Les leçons des parcours guidés, suite : animer et habiller un objet de la scène 3D depuis la compo"""
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import decor, decor_liste, decor_marques, decor_objets as objets, decor_vise, parcours_lieux as at
+from . import decor, decor_liste, decor_marques, decor_objets as objets, decor_vise, fx_pile, matiere3d_aspects as aspects, parcours_lieux as at
 from .parcours_etat import CHILD
 from .parcours_gestes import LOC, S, Course, Step, bigger, every, head, keys, pose, take, yes
 from .parcours_lieux import obj, words
@@ -119,3 +119,57 @@ objects3d = Course("objets3d", "Animer un objet 3D", harbour, [
     Step("Plus loin dans le temps", "La tête de lecture a avancé de 2 secondes. Tire encore le bateau : la deuxième clé se pose.",
          boat, lambda: len(keys(BOAT, LOC)), bigger, lambda: every(ready(True, True), started(), head(50))),
 ], end="Double-clique sur un groupe pour en prendre une partie. Les flèches de couleur suivent un seul axe.", tip="Déplacer et animer un objet de ta scène 3D, sans quitter la compo")
+
+
+def panel():
+    return at.pane("Propriétés", "AK_PT_selected")
+
+
+def look():
+    b = obj(BOAT)
+    return aspects.porte(b) if b else None
+
+
+def reglages():
+    """Les réglages de sa matière"""
+    b = obj(BOAT)
+    i = aspects.numero(b) if b else None
+    return [] if i is None else [q for q in fx_pile.paths(b) if q.startswith(f'["fx{i}_')]
+
+
+def look_keys():
+    return max((len(keys(BOAT, q)) for q in reglages()), default=0)
+
+
+def dressed(anime=False):
+    """Le bateau choisi, en plastique ; anime : avec sa première clé, 2 secondes plus tôt"""
+    done, b = ready(True), obj(BOAT)
+    if b is None:
+        return done
+    if not reglages():
+        aspects.aspect(bpy.context, b, "plastique")
+        done = True
+    if anime and not look_keys():
+        for q in reglages():
+            b.keyframe_insert(q, frame=0)
+        done = True
+    return done
+
+
+def clear():
+    b = obj(BOAT)
+    return round(b.get("ak_opacite", 100.0)) if b else 100
+
+
+material3d = Course("matiere3d", "Changer la matière d'un objet 3D", harbour, [
+    Step("Choisis le bateau", "Clique dessus, dans l'image. Un groupe se prend d'un seul clic.",
+         boat, chosen, lambda was, now: len(now) == 1 and now != was, ready),
+    Step("Donne-lui une matière", "Les images du volet sont des matières toutes prêtes. Clique sur celle que tu veux.",
+         panel, look, lambda was, now: now is not None and now != was, lambda: ready(True)),
+    Step("Anime la matière", "Clique sur le chronomètre à gauche du mot Matière. Il sert pour tous ses réglages.",
+         panel, look_keys, bigger, dressed),
+    Step("Change-la plus loin", "La tête de lecture a avancé de 2 secondes. Clique sur une autre image : une matière glisse vers l'autre.",
+         panel, look_keys, bigger, lambda: every(dressed(True), head(50))),
+    Step("Efface-le à moitié", "Tire le nombre de son Opacité, en haut du volet. Tout le groupe suit.",
+         panel, clear, None, dressed),
+], end="Tire aussi le bout de sa barre, dans la timeline, pour choisir quand il paraît. Sous les images, « Matières du projet » pose une matière faite dans Blender.", tip="Donner une matière à un objet de ta scène 3D, et l'animer")

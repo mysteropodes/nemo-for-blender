@@ -640,7 +640,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_gestes.py` | Parcours guidés : de quoi écrire une leçon |
 | `parcours_lecons.py` | Les leçons des parcours guidés : textes, gestes attendus et compo d'exemple |
 | `parcours_lecons_2d.py` | Les leçons des parcours guidés, fin : les cycles et la couleur d'Animation 2D |
-| `parcours_lecons_3d.py` | Les leçons des parcours guidés, suite : animer un objet de la scène 3D depuis la compo |
+| `parcours_lecons_3d.py` | Les leçons des parcours guidés, suite : animer et habiller un objet de la scène 3D depuis la compo |
 | `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lecons_texte.py` | Les leçons des parcours guidés, suite : souligner des mots |

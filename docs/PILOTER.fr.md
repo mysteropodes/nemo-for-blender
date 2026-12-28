@@ -217,6 +217,12 @@ o.name = "Carte"
 | défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |
 | montrer une scène 3D dans la compo | `O.decor(do="PLACE", scene="Plateau")` : la scène a sa caméra |
 | animer un objet de cette scène | `q = bpy.data.objects["Bateau"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, puis `O.decor_objet(do="ANIM")` pour voir ses clés dans la timeline |
+| choisir un objet de cette scène | `O.decor_objet(do="SHOW")` une fois : la scène 3D se déplie, et se replie la fois d'après. Ne choisir aucun calque dans la compo, puis `q.select_set(True, view_layer=q.users_scene[0].view_layers[0])` |
+| lui donner un aspect | `O.matiere(do="ASPECT", cle="or")` : `mat`, `satin`, `plastique`, `metal`, `chrome`, `or`, `verre`, `givre`, `neon`, `irise`, `aplat`, `dessin` |
+| lui donner une matière faite dans Blender | `O.matiere(do="PROJET", cle="Rouille")` ; `do="ORIGINE"` lui rend la sienne |
+| changer son opacité | `O.matiere(do="OPACITE")`, puis `q["ak_opacite"] = 40.0` |
+| choisir quand il paraît | la tête de lecture sur l'image, `O.decor_duree(do="TRIM_IN")` ou `"TRIM_OUT"` ; `"TOUT"` lui rend toute la durée |
+| lui ajouter un effet | `O.fx_add(kind="lisere")` : aussi `dissout`, `torsion`, `remous`, `eclat` et les effets de couleur |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
@@ -245,7 +251,8 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
 - **Certaines commandes attendent la souris** : dessiner à la plume, glisser une poignée, choisir entre forme et masque. Elles ne servent à rien d'ici : le tableau donne de quoi faire pareil.
 - **Précomposer change des noms.** Les calques d'origine passent dans la nouvelle compo ; ceux qu'on voit ici s'appellent `Carte.001`, et le restent quand on défait. Relis `etat` après. Il donne aussi le mode de fusion de chaque calque, ses masques, et la compo que montre une compo posée (`compo_posee`).
-- **Un objet d'une scène 3D n'est pas un calque.** C'est l'objet de Blender, dans sa scène : ni `ak_x`, ni `ak_opacity`, ni effet, ni expression. Sa position est dans les unités de la scène 3D, sa rotation en radians, et la scène 3D partage le numéro d'image de la compo. L'intensité d'une lumière et la focale d'une caméra s'animent sur sa donnée : `q.data.keyframe_insert("energy", frame=0)`, `"lens"`.
+- **Un objet d'une scène 3D n'est pas un calque.** C'est l'objet de Blender, dans sa scène : ni `ak_x`, ni expression. Sa position est dans les unités de la scène 3D, sa rotation en radians, et la scène 3D partage le numéro d'image de la compo. L'intensité d'une lumière et la focale d'une caméra s'animent sur sa donnée : `q.data.keyframe_insert("energy", frame=0)`, `"lens"`.
+- **L'aspect d'un objet 3D est un effet.** Ses réglages sont des propriétés de l'objet, `q["fx1_metal"]`, `q["fx1_brillance"]`, de 0 à 100, avec le numéro de l'effet après `fx`. Ils s'animent avec `q.keyframe_insert('["fx1_metal"]', frame=0)`. Sa propre matière n'est pas modifiée : l'objet porte une copie.
 - **Un export ne remplace plus un fichier du même nom** quand il passe par `O.export` : la 0.8.6 écrit à côté, sous `film 2.mp4`.
 - **Le travail à plusieurs reste à toi.** Il est éteint tant que tu ne l'actives pas, et il ouvre ton projet à d'autres personnes : ne laisse pas une IA l'activer, ni accepter quelqu'un.
 - **Un serveur Linux sans écran** ne peut pas rendre avec `blender -b` seul s'il lui manque de quoi dessiner (`libEGL`). `xvfb-run -a blender -b …` marche, lentement s'il n'y a pas de carte graphique.
@@ -264,7 +271,7 @@ Le même jour, sur la 0.8.7 en préparation : dupliquer un effet, retourner un c
 
 Le même jour, sous Linux avec la 0.8.7 en préparation : `O.google_font`, sans fenêtre, avec le vrai Google Fonts.
 
-Le même jour, sous Linux avec la 0.8.7 en préparation : montrer une scène 3D, animer un de ses objets et une lumière, voir leurs clés dans la timeline, rendre.
+Le même jour, sous Linux avec la 0.8.7 en préparation : montrer une scène 3D, animer un de ses objets et une lumière, changer sa matière, son opacité et sa durée, voir leurs clés dans la timeline, rendre.
 
 Le même jour, sous Linux avec la 0.8.7 en préparation : les fondus du son, le fondu enchaîné, et l'export du son seul.
 

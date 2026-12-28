@@ -6,7 +6,7 @@ from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choos
                               yes, zoom)
 from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_calques import blending, masking, nesting, points
-from .parcours_lecons_3d import objects3d
+from .parcours_lecons_3d import material3d, objects3d
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lecons_texte import underlining
 from .parcours_lieux import obj, shape, words
@@ -346,7 +346,7 @@ THEMES = [("Premiers pas", [tour]),
           ("Outils", [choosing, drawing, pen, points, masking, typing, underlining]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys]),
           ("Animation 2D", [frames2d, between, cycle, color]),
-          ("3D", [objects3d])]
+          ("3D", [objects3d, material3d])]
 COURSES = {}
 
 

@@ -217,6 +217,12 @@ o.name = "Card"
 | undo a pre-compose | `O.unprecompose()`, with the placed comp selected |
 | show a 3D scene in the comp | `O.decor(do="PLACE", scene="Set")`: the scene has its own camera |
 | animate an object of that scene | `q = bpy.data.objects["Boat"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, then `O.decor_objet(do="ANIM")` to see its keyframes in the timeline |
+| choose an object of that scene | `O.decor_objet(do="SHOW")` once: it unfolds the 3D scene, and folds it back the next time. Select no layer in the comp, then `q.select_set(True, view_layer=q.users_scene[0].view_layers[0])` |
+| give it a look | `O.matiere(do="ASPECT", cle="or")`: `mat`, `satin`, `plastique`, `metal`, `chrome`, `or`, `verre`, `givre`, `neon`, `irise`, `aplat`, `dessin` |
+| give it a material made in Blender | `O.matiere(do="PROJET", cle="Rust")`; `do="ORIGINE"` brings back its own |
+| change its opacity | `O.matiere(do="OPACITE")`, then `q["ak_opacite"] = 40.0` |
+| choose when it shows | playhead on the frame, `O.decor_duree(do="TRIM_IN")` or `"TRIM_OUT"`; `"TOUT"` gives back the whole duration |
+| add an effect to it | `O.fx_add(kind="lisere")`: also `dissout`, `torsion`, `remous`, `eclat` and the color effects |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
@@ -245,7 +251,8 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.
 - **Some commands wait for the mouse**: drawing with the pen, dragging a handle, choosing between shape and mask. They are of no use from here: the table gives ways to do the same.
 - **Pre-composing changes names.** The original layers go into the new comp; the ones you see here are called `Card.001`, and keep that name when you undo it. Read `etat` again afterwards. It also gives the blending mode of each layer, its masks, and the comp that a placed comp shows (`compo_posee`).
-- **An object of a 3D scene is not a layer.** It is the Blender object, in its own scene: no `ak_x`, no `ak_opacity`, no effect, no expression. Its position is in the units of the 3D scene, its rotation in radians, and the 3D scene shares the frame number of the comp. The intensity of a light and the focal length of a camera are animated on its data: `q.data.keyframe_insert("energy", frame=0)`, `"lens"`.
+- **An object of a 3D scene is not a layer.** It is the Blender object, in its own scene: no `ak_x`, no expression. Its position is in the units of the 3D scene, its rotation in radians, and the 3D scene shares the frame number of the comp. The intensity of a light and the focal length of a camera are animated on its data: `q.data.keyframe_insert("energy", frame=0)`, `"lens"`.
+- **The look of a 3D object is an effect.** Its settings are properties of the object, `q["fx1_metal"]`, `q["fx1_brillance"]`, from 0 to 100, with the number of the effect after `fx`. They are animated with `q.keyframe_insert('["fx1_metal"]', frame=0)`. Its own material is not changed: the object wears a copy.
 - **An export no longer replaces a file of the same name** when it goes through `O.export`: 0.8.6 writes next to it, as `film 2.mp4`.
 - **Working with others stays in your hands.** It is off until you turn it on, and it opens your project to other people: do not let an AI turn it on, or let someone in.
 - **A Linux server without a screen** cannot render with `blender -b` alone if it lacks what it needs to draw (`libEGL`). `xvfb-run -a blender -b …` works, slowly without a graphics card.
@@ -264,7 +271,7 @@ The same day, on 0.8.7 in preparation: duplicating an effect, flipping a layer, 
 
 The same day, on Linux with 0.8.7 in preparation: `O.google_font`, without a window, with the real Google Fonts.
 
-The same day, on Linux with 0.8.7 in preparation: show a 3D scene, animate one of its objects and a light, see their keyframes in the timeline, render.
+The same day, on Linux with 0.8.7 in preparation: show a 3D scene, animate one of its objects and a light, change its material, its opacity and its duration, see their keyframes in the timeline, render.
 
 The same day, on Linux with 0.8.7 in preparation: sound fades, crossfade, and exporting the sound only.
 

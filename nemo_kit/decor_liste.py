@@ -139,6 +139,7 @@ class AK_OT_decor_objet(bpy.types.Operator):
             return bpy.ops.nemo_kit.decor(do="OPEN")
         if self.do == "SHOW":
             objets.ouvre(k)
+            objets.lignes(c)                            # un script peut les choisir tout de suite, avant que la timeline se redessine
         elif self.do == "SHUT":
             k[objets.DEPLIES] = ""
             for o in objets.scene3d(c).objects:

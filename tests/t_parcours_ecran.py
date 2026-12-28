@@ -10,6 +10,12 @@ def ligne(d):
     x0, _y0, x1, y1 = r().rects[0]; return (x0 + x1) / 2 + 20, y1 - d * bpy.context.preferences.system.ui_scale
 
 
+def a_(x, d):
+    """Un point du volet encadré, compté depuis son coin du haut à gauche : ce volet s'allonge avec ses réglages"""
+    x0, _y0, _x1, y1 = r().rects[0]; u = bpy.context.preferences.system.ui_scale; return x0 + x * u, y1 - d * u
+def clic_a(x, d): return [lambda: ev(a_(x, d)[0] - 2, a_(x, d)[1]), rien, lambda: clic(*a_(x, d))]
+
+
 def coin_du(bas=False, marge=26):
     """Un coin du calque encadré, sans la marge du cadre : en haut à droite, ou en bas à gauche"""
     x0, y0, x1, y1 = r().rects[0]; return (x0 + marge, y0 + marge) if bas else (x1 - marge, y1 - marge)
@@ -95,6 +101,7 @@ JEU = {
     "gestes": [[lambda: clic(*milieu(), "RIGHTMOUSE"), rien, rien, rien, shot("gestes_menu"), lambda: touche("ESC"), rien, dessous_], [lambda: clic(*milieu(), "RIGHTMOUSE"), rien, rien, rien, shot("gestes_retourne"), lambda: touche("ESC"), rien, retourne],
                t("PAGE_DOWN", alt=True), t("HOME", alt=True), cl(alt=True)],
     "effets_vite": [tire_flou(1), [titre, rien, rien, *t("D", **CLE)], [titre, rien, rien, *t("DEL")], tire_flou(1)],
+    "matiere3d": [cl(), clic_a(165, 194), clic_a(12, 105), clic_a(102, 278), [geste(lambda: tire(*a_(198, 72), -60, 0))]],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
 }
