@@ -52,4 +52,24 @@ def avant():
     for _ in range(3): veille(); h.frame_set(h.frame_current + 1)
     r = loin(vu(membres(k)["Motif"]), old); ok("rien ne bouge", r < 1e-6 and WORLD in membres(k)["Motif"][KEY]["b0"].parent, r)
     va(s); m.location.x += .01; m.update_tag(); tri(); mp.now(s); ref = vu(m); va(h); refait(); r = loin(vu(membres(k)["Motif"], k), ref); ok("toucher au calque dans l'origine le remet a sa place", r < 1e-3, r)
-for f in [globals()[n] for n in (os.environ.get("AK_Q") or os.environ.get("PARTIE") or "echelle,change,anime,range_,fichier,avant").split(",")]: essai(f)
+def flou():
+    """Un motif de la 0.8.5, avec contour et flou, dans une compo posee : eteindre puis rallumer un effet dans l'origine suffit, la compo du dessus suit"""
+    from bl_ext.user_default.nemo_kit import fx_build
+    def pile(on): fx.save(m, [[i, q, on or q != "blur"] for i, q, _a in fx.stack(m)])
+    def sous(o): return ["contour" in g.node_group.name for g in o.modifiers if g.type == "NODES" and g.node_group and "Halo" in g.node_group.name]
+    h = vide(); s, b, m = dedans(); fx.add(C, m, "stroke"); fx.add(C, m, "blur"); neuf, note = fx_build.halo, fx_build._net
+    ok("un calque neuf porte la marque", m.get("ak_net") == 1 and sous(m) == [True], (m.get("ak_net"), sous(m)))
+    try:                                                # le kit d'avant : le meme groupe pour tous les flous, et aucune marque
+        fx_build._net = lambda o: None; soft = fx_build.Pile.soft
+        def ancien(self, *a): t, self.has_stroke = self.has_stroke, False; r = soft(self, *a); self.has_stroke = t; return r
+        fx_build.Pile.soft = ancien; del m["ak_net"]; fx.rebuild(m); va(h); k = cl.place(C, s); pose(k, x=1, e=.4); refait(); x = membres(k)["Motif"]
+        q = x[KEY]["b0"]; w = q.matrix_parent_inverse.copy(); q.parent = m[KEY]["b0"].parent; q.matrix_parent_inverse = w
+    finally: fx_build._net, fx_build.Pile.soft = note, soft
+    old = vu(x)
+    for _ in range(3): veille(); h.frame_set(h.frame_current + 1)
+    x = membres(k)["Motif"]; ok("ouvrir le vieux projet n'y change rien", sous(x) == sous(m) == [False] and "ak_net" not in x and loin(vu(x), old) < 1e-6, (sous(x), sous(m)))
+    va(s); pile(False); tri(); pile(True); tri(); mp.now(s); ref = vu(m); ok("rallume dans l'origine : le flou passe sous le contour", sous(m) == [True] and m.get("ak_net") == 1, sous(m))
+    va(h); refait(); x = membres(k)["Motif"]; r = loin(vu(x, k), ref); ok("la compo du dessus suit : le contour", sous(x) == [True], sous(x)); ok("et la place", r < 1e-3, r)
+    n = [bool(veille()) for _ in range(4)]; ok("puis plus rien a accorder", not any(n) and not cl.owed(h), n)
+    va(s); fx.save(m, [q for q in fx.stack(m) if q[1] != "stroke"]); ok("sans contour, plus de marque", "ak_net" not in m and sous(m) == [False], sous(m)); va(h); refait(); x = membres(k)["Motif"]; ok("la compo du dessus aussi", "ak_net" not in x and sous(x) == [False], sous(x))
+for f in [globals()[n] for n in (os.environ.get("AK_Q") or os.environ.get("PARTIE") or "echelle,change,anime,range_,fichier,avant,flou").split(",")]: essai(f)

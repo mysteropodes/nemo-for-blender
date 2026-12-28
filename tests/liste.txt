@@ -204,7 +204,7 @@ l t_contour_flou
 p t_flous_fins forme
 p t_flous_fins photo_
 p t_flous_fins ordre
-p t_flous_fins ancien,dossier,reglage
+p t_flous_fins ancien,dossier,posee,reglage
 l t_dims
 l t_contour_options
 l t_bulles
@@ -397,6 +397,7 @@ p t_export_rive importe
 p t_export_rive compos
 p t_export_rive restes
 f cadre_suit
+f cadre_export
 l t_guides2d
 f flot_barre
 f flot_traits
@@ -458,6 +459,12 @@ g effet
 g effet_cles
 g dessin
 g intervalles
+g precomp
+g points
+g masque
+g fusion
+g cycle
+g couleur
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3

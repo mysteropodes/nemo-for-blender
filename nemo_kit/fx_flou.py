@@ -8,7 +8,7 @@ INPUTS = ["Rayon", "Direction", "Distance", "Sorte", "Large", "Bords mêlés"]
 MOST = 160000, 24000                                    # points de la grille, au plus : au rendu, puis dans la vue, où le flou se refait à chaque image
 SPREAD = .447                                           # l'écart de la cloche pour un rayon de 1 : celui du dégradé d'avant, un même rayon garde la même ampleur
 CELL = .17                                              # une maille pour un rayon de 1
-SHARP, NEAR = "ak_doux", "ak_net"                       # le dégradé à finir dans la matière ; 1 : c'est lui qui compte, 2 : lui, resserré comme une lueur
+SHARP, NEAR = "ak_doux", "ak_fini"                      # le dégradé à finir dans la matière ; 1 : c'est lui qui compte, 2 : lui, resserré comme une lueur
 
 
 def fine(o, i, home=None):

@@ -80,11 +80,21 @@ def dossier():
     sous = lambda: [n for n in bpy.data.node_groups if n.name.startswith("AK Dossier · ") and any(x.type == "BLUR_ATTRIBUTE" for x in n.nodes)]; ok("et son ombre aussi", len(sous()) == 1)
     qualite(k, i, "blur", 0); qualite(k, j, "shadow", 0); precomp.settle(sc); C.view_layer.update(); ok("en ancienne qualité, tout suit", not fins() and not sous(), (groupes(o), sous()))
 
+def posee():
+    """L'ombre ne change pas la matière du calque : la compo du dessus doit voir quand même que sa qualité a changé"""
+    from bl_ext.user_default.nemo_kit import comp_layer as cl
+    for kind in ("blur", "shadow"):
+        A, _o = neuf("RECT"); B, o = neuf("RECT"); i = pose(o, kind); C.window.scene = A; bpy.data.objects.remove(_o); cl.place(C, B); precomp.settle(A); C.view_layer.update()
+        fin = lambda: [any("fin" in g for g in groupes(x)) for x in A.objects if x.get("ak_fx")]; ok(f"une compo posée montre le flou fin : {kind}", fin() == [True], fin())
+        C.window.scene = B; qualite(o, i, kind, 0); C.window.scene = A
+        while cl.follow(): pass                         # ce que fait l'interface un instant après chaque action
+        cl.settle(A); C.view_layer.update(); ok(f"et suit la qualité changée dans la compo d'origine : {kind}", fin() == [False], fin())
+
 def reglage():
     sc, o = neuf(); i = pose(o, "blur"); noms = lambda x, k="blur": [q[0] for q in fx_pile.params(k, x, 1)]; ok("la qualité se règle sur un calque", "qualite" in noms(o)); ok("et n'a pas de clé", not any("qualite" in p for p in fx_pile.paths(o)), fx_pile.paths(o))
     bpy.ops.nemo_kit.add_layer(kind="ADJUST"); a = C.object; pose(a, "blur"); pose(a, "glow"); ok("pas sur un calque d'effets, déjà fin", noms(a) == ["rayon"] and "qualite" not in noms(a, "glow"), (noms(a), noms(a, "glow")))
 
-for f in [globals()[n] for n in (os.environ.get("PARTIE") or "forme,photo_,ordre,ancien,dossier,reglage").split(",")]:
+for f in [globals()[n] for n in (os.environ.get("PARTIE") or "forme,photo_,ordre,ancien,dossier,posee,reglage").split(",")]:
     try: f()
     except Exception: print("RESULTAT ECHEC", f.__name__, traceback.format_exc())
 print("FIN")

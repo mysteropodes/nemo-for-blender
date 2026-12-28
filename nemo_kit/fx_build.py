@@ -3,7 +3,7 @@ import bpy
 from . import boite, boite_pose, caches, fx_bend, fx_brule, fx_dedans, fx_flou, fx_lentille, fx_plus, fx_remue, plume_masque      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
-from .fx_pile import aim, carte, full, prop
+from .fx_pile import aim, carte, full, prop, stack
 from .fx_reste import leftover, repeat
 from .fx_table import F, FX, GEO
 from .langue import fr
@@ -361,11 +361,25 @@ class Pile:
             self.wire(m, i, kind, maker, link, fixed)
 
 
+def _net(o):
+    """Le contour net par-dessus le flou date de la 0.8.6. Un vieux calque refait le note : sans cette marque, ses reflets dans les autres compos ne verraient rien de changé.
+    Un reflet ne note rien lui-même, il reçoit la marque de son origine"""
+    from .comp_lu import OF
+    on = {k for _i, k, act in stack(o) if act}
+    want = "stroke" in on and bool(on & {"blur", "feather"})
+    if want != ("ak_net" in o) and OF not in o:
+        if want:
+            o["ak_net"] = 1
+        else:
+            del o["ak_net"]
+
+
 def build(o):
     from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
+    _net(o)
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
     own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières
