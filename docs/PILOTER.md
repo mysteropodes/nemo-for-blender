@@ -194,6 +194,7 @@ o.name = "Card"
 | ease its keyframes | `O.ease(mode="BOTH")` |
 | change a text | `o.data.body = "Hello"` |
 | animate a text | `O.animate_text(style="UP", by="0", out="IN")` |
+| underline a text | `O.underline()`, then `o["fx1_lesquels"] = "2-3"; o.update_tag()` for two words only; `O.underline_look(i=1, look="vague")` changes the stroke, `O.underline_trace(i=1)` draws it from the playhead |
 | add an effect | `O.fx_add(kind="glow")` |
 | set an effect | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animate that setting | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
@@ -207,6 +208,8 @@ o.name = "Card"
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
+
+The looks of an underline: `fin` (thin), `simple`, `epais` (thick), `points` (dots), `tirets` (dashes), `vague` (wave), `surligne` (highlighter).
 
 Modes: `NORMAL`, `MULTIPLY`, `SCREEN`, `OVERLAY`, `ADD`… `catalogue commandes set_mode` gives all 32.
 
