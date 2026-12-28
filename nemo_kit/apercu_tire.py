@@ -6,7 +6,7 @@ from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
 
 FIN = {"RELEASE": {"LEFTMOUSE", "MIDDLEMOUSE"}, "PRESS": {"ESC", "RIGHTMOUSE", "RET"}}       # lâcher garde l'image choisie, Échap et le clic droit rendent celle d'avant
-BUDGET, APPUI = .02, .5                                 # secondes pour savoir ce qui est gardé : à chaque mouvement, et une seule fois à l'appui. Sur un gros projet, tout relire prend plus qu'un mouvement, et bien moins que de calculer chaque image du geste
+BUDGET, APPUI = .02, 3.0                                # secondes pour savoir ce qui est gardé : à chaque mouvement, et une seule fois à l'appui. Tout relire prend environ une seconde pour 300 calques : moins que de calculer une seule de leurs images
 
 
 def possible(context):
