@@ -7,6 +7,7 @@ from .reperes import T
 KEY, PATH = "ak_remap", '["ak_remap"]'
 NOW, CASE, ZERO, WAS = "ak_image", "ak_case", "ak_zero", "ak_avant"        # sur le contrôle : image lue, case lue (entière), image du temps 0, durée d'avant
 FLAG = "ak_temps"                                       # sur la compo : au moins un dossier y est remappé
+REEL = "ak_reelle"                                      # sur une scène de passage du rendu (fusion.py) : la compo dont elle montre une tranche
 GP = "Temps du dossier"                                 # sans « AK » : fx_geo refait tous ceux qui commencent ainsi
 
 
@@ -77,6 +78,8 @@ def used(scene):
 
 def clock(scene, f):
     """Fonction calque → image de son dossier, quand la compo est à l'image f"""
+    while scene.get(REEL):                              # une tranche tient ses calques en vrac : leurs dossiers se lisent dans la compo
+        scene = scene[REEL]
     if FLAG not in scene:
         return lambda o: f
     out, free = {}, _open(scene)

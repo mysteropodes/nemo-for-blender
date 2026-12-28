@@ -338,7 +338,7 @@ class AK_Brosse(bpy.types.PropertyGroup):
 
 @bpy.app.handlers.persistent
 def _quitte(*_):
-    """Avant d'ouvrir un autre fichier : les réglages changés depuis que la brosse est prise"""
+    """Avant d'ouvrir un autre fichier ou de fermer Blender : les réglages changés depuis que la brosse est prise"""
     if _etat["lu"] and changed():
         keep()
 
@@ -356,7 +356,8 @@ def register():
     bpy.utils.register_class(AK_Brosse)
     bpy.types.WindowManager.ak_brosse = PointerProperty(type=AK_Brosse)
     bpy.app.handlers.load_post.append(_loaded)
-    bpy.app.handlers.load_pre.append(_quitte)
+    for h in (bpy.app.handlers.load_pre, bpy.app.handlers.exit_pre):
+        h.append(_quitte)
     if bpy.app.background:
         return
     bpy.app.timers.register(_first, first_interval=.1)
@@ -367,7 +368,8 @@ def unregister():
         bpy.app.timers.unregister(_first)
     if _loaded in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_loaded)
-    if _quitte in bpy.app.handlers.load_pre:
-        bpy.app.handlers.load_pre.remove(_quitte)
+    for h in (bpy.app.handlers.load_pre, bpy.app.handlers.exit_pre):
+        if _quitte in h:
+            h.remove(_quitte)
     del bpy.types.WindowManager.ak_brosse
     bpy.utils.unregister_class(AK_Brosse)
