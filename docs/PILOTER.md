@@ -47,7 +47,7 @@ blender -b [project.blend] --python-exit-code 1 --python outils/nemo.py -- <orde
 
 **The answer** is one line that starts with `NEMO`, followed by JSON. Blender prints its own messages around it. On an error, the program exits with a code other than 0, provided you wrote `--python-exit-code 1`.
 
-**Your project is not overwritten**: only `script --vers` saves, where you say. `rendre` and `image` replace a file of the same name without asking.
+**Your project is not overwritten**: only `script --vers` saves, where you say. `image` replaces a file of the same name without asking. `rendre` does not overwrite a movie: if the name is taken, it writes next to it, as `film 2.mp4`, and the answer says where.
 
 ### From start to finish
 
@@ -198,9 +198,23 @@ o.name = "Card"
 | set an effect | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animate that setting | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | write an expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
+| give only the expression to another layer | `O.expr_copy()`, select the other layer, `O.press(do="PASTE")`: its value and keyframes stay |
+| change the blending mode | `O.set_mode(mode="MULTIPLY")` |
+| show a layer only on what is below | `O.keep_alpha()`; a second time removes it |
+| put an effect above another | `O.fx_place(i=3, avant=1)`: effect 3 goes right before effect 1; `avant=0`, to the bottom |
+| duplicate an effect | `O.fx_pick(i=1)`, then `O.duplicate()`: the copy goes right after it. Without `fx_pick`, the layer is duplicated |
+| flip a layer | `O.layer_flip(axe="X")`: left becomes right; `"Y"`, top becomes bottom |
+| slide a layer in time | `O.layers_slide(by=10)`: ten frames later, with its keyframes; `to="START"` or `"END"`, to the edge of the comp |
+| adjust a text | `O.text_touch(do="SIZE", by=10)`: ten pixels bigger. Also `"TRACK"` (in %), `"LEAD"` (in pixels), and `"LEFT"`, `"CENTER"`, `"RIGHT"` |
+| move a point of a path | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()`: 1 is 100 pixels, Y goes up |
+| cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
+| pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
+| undo a pre-compose | `O.unprecompose()`, with the placed comp selected |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
+
+Modes: `NORMAL`, `MULTIPLY`, `SCREEN`, `OVERLAY`, `ADD`… `catalogue commandes set_mode` gives all 32.
 
 **Commands act on the selected layers.** To go back to an older layer:
 
@@ -219,7 +233,10 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **`{'FINISHED'}` does not prove that a `.jsx` worked.** Its error is only a warning. Read `r.err`, or use `nemo.py`.
 - **The module name** is `bl_ext.user_default.nemo_kit` if you installed the kit from its `.zip`. The middle word changes if you put it in another extension repository.
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.
-- **Some commands wait for the mouse**: drawing with the pen, dragging a handle. They are of no use from here.
+- **Some commands wait for the mouse**: drawing with the pen, dragging a handle, choosing between shape and mask. They are of no use from here: the table gives ways to do the same.
+- **Pre-composing changes names.** The original layers go into the new comp; the ones you see here are called `Card.001`, and keep that name when you undo it. Read `etat` again afterwards. It also gives the blending mode of each layer, its masks, and the comp that a placed comp shows (`compo_posee`).
+- **An export no longer replaces a file of the same name** when it goes through `O.export`: 0.8.6 writes next to it, as `film 2.mp4`.
+- **Working with others stays in your hands.** It is off until you turn it on, and it opens your project to other people: do not let an AI turn it on, or let someone in.
 - **A Linux server without a screen** cannot render with `blender -b` alone if it lacks what it needs to draw (`libEGL`). `xvfb-run -a blender -b …` works, slowly without a graphics card.
 - **A project that comes from someone else**: do not add `-y` to the command. This option lets scripts hidden in the file run.
 
@@ -229,5 +246,7 @@ On 27 December 2026, on Linux and on a Mac, with Blender 5.3.1 and Nemo Kit 0.8.
 
 - every order of `nemo.py`, both examples, export to MP4, ProRes and PNG;
 - the Blender Lab server 1.0.3, without a window, and MCP for Blender 2.7.0, with a window: make a comp, layers, keyframes, an effect, an animated text, run a `.jsx`, read the state, render an image. A small program stood in for the AI.
+
+On December 28, 2026, on Linux with Nemo Kit 0.8.6: `etat`, `image`, `rendre` on a name already taken, `nemo.masque`, blending modes, effect order, a path point, pre-composing and undoing it.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265, WebM and sound only.

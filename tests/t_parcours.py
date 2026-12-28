@@ -5,13 +5,14 @@ from commun import *
 from bl_ext.user_default.nemo_kit import gfx, langue, parcours as P, parcours_etat as etat, parcours_lecons as L, parcours_lieux as at, reperes, units
 T = units.T()
 C = list(L.COURSES.values())
-ok("dix-neuf leçons, six thèmes", len(C) == 19 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
+dit = lambda s: s.text() if callable(s.text) else s.text
+ok("vingt-cinq leçons, six thèmes", len(C) == 25 and len(L.THEMES) == 6, (len(C), len(L.THEMES)))
 bad = [(c.name, len(c.steps)) for c in C if not 4 <= len(c.steps) <= 8]; ok("de quatre à huit étapes", not bad, bad)
 bad = [(c.name, i + 1) for c in C for i, s in enumerate(c.steps) if not (s.title and s.text and callable(s.where) and callable(s.measure))]; ok("chaque étape a son texte, son lieu, sa mesure", not bad, bad)
-bad = [(c.name, i + 1, len(s.text)) for c in C for i, s in enumerate(c.steps) if len(s.text) > 130 or len(s.title) > 34]; ok("textes courts", not bad, bad)
+bad = [(c.name, i + 1, len(dit(s))) for c in C for i, s in enumerate(c.steps) if len(dit(s)) > 130 or len(s.title) > 34]; ok("textes courts", not bad, bad)
 if langue.EN:
     A = set("éèêàùçîôœÉÈÀ")
-    bad = [t for c in C for t in [c.title, c.theme, c.end, c.tip, *[q for s in c.steps for q in (s.title, s.text)]] if A & set(t)]; ok("rien en français", not bad, bad)
+    bad = [t for c in C for t in [c.title, c.theme, c.end, c.tip, *[q for s in c.steps for q in (s.title, dit(s))]] if A & set(t)]; ok("rien en français", not bad, bad)
 from bl_ext.user_default.nemo_kit.parcours_lecons_outils import a_word
 ok("écrire un mot : trois lettres, ou deux caractères chinois", [a_word(t) for t in ("abc", "ab", "", "你好", "你")] == [True, False, False, True, False])
 seen, c = [], C[0]

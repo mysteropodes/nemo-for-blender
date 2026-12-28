@@ -451,6 +451,7 @@
    "caches_bulle",
    "cadre_tourne",
    "cage",
+   "fenetre_rendu",
    "canvas",
    "cells_ui",
    "cle_valeur",
@@ -580,6 +581,7 @@
    "parcours_gestes",
    "parcours_lecons",
    "parcours_lecons_2d",
+   "parcours_lecons_calques",
    "parcours_lecons_outils",
    "parcours_lieux",
    "parents_bulle",
@@ -713,7 +715,8 @@
    "garde_ui",
    "texte_touches",
    "expr_seule",
-   "projet_montre"
+   "projet_montre",
+   "parcours_lecons_vite"
   ]
  },
  "en_rond": 18,

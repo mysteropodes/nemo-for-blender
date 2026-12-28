@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.8.7] - not released yet, for Mac, Windows and Linux
+
+**New**
+- **Drag an effect or a preset onto a layer**, in the comp or in the timeline: the aimed layer lights up. Dropped on a selected layer, it goes to all the selected ones; dropped in the void, nothing happens, and Esc cancels. A plain click does what it did before.
+- **Alt+drag footage from the Project panel onto a layer** replaces its footage and keeps its size, its keyframes and its effects. Image sequences are not covered yet.
+- **Duplicate an effect or a mask**: with an effect or a mask selected, Cmd+D duplicates it alone, right after the original, with its settings, keyframes and expressions. Delete removes the selected mask, not its layer.
+- **Eye, solo and lock on several layers at once**: one click acts on all the selected layers. Alt+click solo shows this layer alone.
+- **Flip horizontally or vertically**, in the Transform menu: the keyframes follow, so the motion is mirrored too.
+- **Select a layer under another one**: right-click in the comp, *Select a Layer Here* lists what is under the mouse.
+- **Slide layers in time with the keyboard**: Alt+Page Up and Page Down, by ten frames with Shift; Alt+Home and Alt+End bring them to the start or the end of the comp.
+- **Select more keyframes**: the previous ones, the following ones, or those with the same value, by right-clicking a keyframe.
+- **Preserve underlying transparency**: the layer only shows where there is already a picture under it, with any blending mode, on a layer or a folder. In the Layer menu and in the properties; the Mode column then shows *T*. SVG and Rive exports ignore it and say so.
+- **Adjust a text with the keyboard, while you type it**: Cmd+Shift+Up and Down for the size, by ten pixels with Alt, on the selected letters or on the whole text; Alt+arrows for tracking and leading; Cmd+Shift+L, C and R to align. Cmd+Shift+comma and period change the size of a selected text layer.
+- **Copy Expression Only**, by right-clicking a property or in the expression field: pasted elsewhere, it leaves the value and the keyframes of the layer.
+- **Reveal in Project**, in the Layer menu: selects the footage or the comp of the layer in the Project panel, opening its folders.
+- Two guided lessons, *Quick Moves* and *Effects: Quick Moves*, and one more step in the blending modes lesson.
+
 ## [0.8.6] - not released yet, for Mac, Windows and Linux
 
 **New**
@@ -16,6 +33,7 @@
 - **Blending modes show in the comp while you go through the list**: open the Mode list, and the mode under the mouse shows right away in the view, with the mouse, the arrow keys or the wheel. Nothing is written until you click. Leave the list or press Esc, and the comp is as before. It works from the Mode column, the Mode field of the properties and the Layer menu, on one or several layers and on folders.
   Known limits: Blender 5.3 or later only, in the main view, not in the extra viewers; a layer whose mode was set before version 0.8 changes on click, as before.
 - **Reorder effects by dragging**: in the effects panel, take an effect by its title and drop it above or below the others. A blue line shows where it goes, the panel scrolls at its edges, Esc cancels. With several effects selected (Shift+click), they move together. *Move Up* and *Move Down* are still in the menu of each effect.
+- **Four new guided lessons**, in the Help menu: a comp inside a comp, editing a path, shape or mask, blending modes. The lesson on effects also shows how to reorder them. During a lesson, Esc first closes the path you are editing instead of quitting the lesson.
 
 **Changed**
 - **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
@@ -32,7 +50,8 @@
 - **Layers on a path**: a layer you put on an open path with straight segments now faces you right up to the two ends, instead of disappearing there. Layers already on a path keep their picture.
 - **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
 - **Multi Parent in a placed comp**: a layer with several parents, or one that follows its parent only in part, now stays in place when you scale, move or turn the comp it is in. Comps already placed keep their picture: change that layer, or place the comp again, to get it right.
-- **Stroke with a blur**: on a blurred layer, the stroke came and went from one picture to the next, in the view as in the render. It now always stays sharp on top. In an existing project, turn one of the effects of the layer off and on to get the fix.
+- **After an export**, the selection frame and its handles no longer stay beside the layer when you open another comp.
+- **Stroke with a blur**: on a blurred layer, the stroke came and went from one picture to the next, in the view as in the render. It now always stays sharp on top. In an existing project, turn one of the effects of the layer off and on to get the fix; the comps this one is placed in follow.
 - **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
 - **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
 - A color table pasted after an undo or in another project no longer risks closing Blender. Two layers that follow each other no longer run away. Opening a project no longer moves its layers into the folder left open. Mouse controls keep their keys when you change the language.

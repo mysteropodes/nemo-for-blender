@@ -47,7 +47,7 @@ blender -b [projet.blend] --python-exit-code 1 --python outils/nemo.py -- <ordre
 
 **La réponse** est une ligne qui commence par `NEMO`, suivie de JSON. Blender écrit autour ses propres messages. En cas d'erreur, le programme sort avec un code différent de 0, à condition d'avoir mis `--python-exit-code 1`.
 
-**Ton projet n'est pas réécrit** : seul `script --vers` enregistre, là où tu le dis. `rendre` et `image` remplacent un fichier du même nom sans demander.
+**Ton projet n'est pas réécrit** : seul `script --vers` enregistre, là où tu le dis. `image` remplace un fichier du même nom sans demander. `rendre` n'écrase pas un film : si le nom est pris, il écrit à côté, sous `film 2.mp4`, et la réponse dit où.
 
 ### Du début à la fin
 
@@ -198,9 +198,23 @@ o.name = "Carte"
 | régler un effet | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animer ce réglage | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | écrire une expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
+| donner seulement l'expression à un autre calque | `O.expr_copy()`, choisir l'autre calque, `O.press(do="PASTE")` : sa valeur et ses clés restent |
+| changer le mode de fusion | `O.set_mode(mode="MULTIPLY")` |
+| ne montrer un calque que sur ce qui est dessous | `O.keep_alpha()` ; une deuxième fois l'enlève |
+| ranger un effet au-dessus d'un autre | `O.fx_place(i=3, avant=1)` : l'effet 3 passe juste avant l'effet 1 ; `avant=0`, tout en bas |
+| dupliquer un effet | `O.fx_pick(i=1)`, puis `O.duplicate()` : le double va juste après lui. Sans `fx_pick`, c'est le calque qui est dupliqué |
+| retourner un calque | `O.layer_flip(axe="X")` : la gauche passe à droite ; `"Y"`, le haut passe en bas |
+| glisser un calque dans le temps | `O.layers_slide(by=10)` : dix images plus tard, avec ses clés ; `to="START"` ou `"END"`, au bord de la compo |
+| régler un texte | `O.text_touch(do="SIZE", by=10)` : dix pixels de plus. Aussi `"TRACK"` (en %), `"LEAD"` (en pixels), et `"LEFT"`, `"CENTER"`, `"RIGHT"` |
+| déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
+| découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
+| précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
+| défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
+
+Les modes : `NORMAL`, `MULTIPLY`, `SCREEN`, `OVERLAY`, `ADD`… `catalogue commandes set_mode` donne les 32.
 
 **Les commandes agissent sur les calques choisis.** Pour revenir sur un calque plus ancien :
 
@@ -219,7 +233,10 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **`{'FINISHED'}` ne prouve pas qu'un `.jsx` a réussi.** Son erreur n'est qu'un avertissement. Lis `r.err`, ou passe par `nemo.py`.
 - **Le nom du module** : `bl_ext.user_default.nemo_kit` si tu as installé le kit depuis son `.zip`. Le mot du milieu change si tu l'as mis dans un autre dépôt d'extensions.
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
-- **Certaines commandes attendent la souris** : dessiner à la plume, glisser une poignée. Elles ne servent à rien d'ici.
+- **Certaines commandes attendent la souris** : dessiner à la plume, glisser une poignée, choisir entre forme et masque. Elles ne servent à rien d'ici : le tableau donne de quoi faire pareil.
+- **Précomposer change des noms.** Les calques d'origine passent dans la nouvelle compo ; ceux qu'on voit ici s'appellent `Carte.001`, et le restent quand on défait. Relis `etat` après. Il donne aussi le mode de fusion de chaque calque, ses masques, et la compo que montre une compo posée (`compo_posee`).
+- **Un export ne remplace plus un fichier du même nom** quand il passe par `O.export` : la 0.8.6 écrit à côté, sous `film 2.mp4`.
+- **Le travail à plusieurs reste à toi.** Il est éteint tant que tu ne l'actives pas, et il ouvre ton projet à d'autres personnes : ne laisse pas une IA l'activer, ni accepter quelqu'un.
 - **Un serveur Linux sans écran** ne peut pas rendre avec `blender -b` seul s'il lui manque de quoi dessiner (`libEGL`). `xvfb-run -a blender -b …` marche, lentement s'il n'y a pas de carte graphique.
 - **Un projet venu de quelqu'un d'autre** : n'ajoute pas `-y` à la commande. Cette option laisse les scripts cachés dans le fichier s'exécuter.
 
@@ -229,5 +246,7 @@ Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0
 
 - tous les ordres de `nemo.py`, les deux exemples, l'export en MP4, ProRes et PNG ;
 - le serveur du Blender Lab 1.0.3, sans fenêtre, et MCP for Blender 2.7.0, avec fenêtre : faire une compo, des calques, des clés, un effet, un texte animé, lancer un `.jsx`, lire l'état, rendre une image. Un petit programme tenait la place de l'IA.
+
+Le 28 décembre 2026, sous Linux avec Nemo Kit 0.8.6 : `etat`, `image`, `rendre` sur un nom déjà pris, `nemo.masque`, les modes de fusion, l'ordre des effets, un point de tracé, précomposer et défaire.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.
