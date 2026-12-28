@@ -73,7 +73,7 @@ else:
     from bl_ext.user_default.nemo_kit.parcours_lecons import THEMES
     from bl_ext.user_default.nemo_kit import langue
     EN = bool(os.environ.get("AK_EN"))
-    pas(travail, rien, rien, note, lambda: ok("six sujets", len(THEMES) == 6 and all(hasattr(bpy.types, f"AK_MT_parcours_{n}") for n in range(6))), lambda: ok("leçons de 4 à 8 étapes", all(4 <= len(c.steps) <= 8 for c in COURSES.values()), {c.name: len(c.steps) for c in COURSES.values()}),
+    pas(travail, rien, rien, note, lambda: ok("sept sujets", len(THEMES) == 7 and all(hasattr(bpy.types, f"AK_MT_parcours_{n}") for n in range(7))), lambda: ok("leçons de 4 à 8 étapes", all(4 <= len(c.steps) <= 8 for c in COURSES.values()), {c.name: len(c.steps) for c in COURSES.values()}),
         lambda: ok("chaque leçon est dans un seul menu", sorted(c.name for _t, L in THEMES for c in L) == sorted(COURSES)), lambda: ok("titres dans la langue", (COURSES["cles"].title, THEMES[0][0]) == (("First keyframes", "First steps") if EN else ("Premières clés", "Premiers pas")), (COURSES["cles"].title, THEMES[0][0])))
     if EN:
         import re
