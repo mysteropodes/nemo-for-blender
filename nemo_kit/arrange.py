@@ -1,7 +1,7 @@
 """Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo."""
 import bpy
 from bpy.props import EnumProperty
-from . import cles_instant, drawings, tlinks
+from . import cles_instant, cles_sortie, drawings, tlinks
 from .gestes_cles import chosen, finish, put, renverse
 from .reperes import T
 
@@ -98,6 +98,9 @@ def _menu(op, items, label, idname):
     def draw(self, context):
         if items is KEYS:
             cles_instant.in_menu(self.layout)
+            cles_sortie.in_menu(self.layout)
+            self.layout.menu("AK_MT_keys_cascade")
+            self.layout.separator()
         for k, name, _d in items:
             if k in ("HALF", "FULL", "REVERSE") and items is LAYERS and k != "REVERSE" or k == "HALF":
                 self.layout.separator()

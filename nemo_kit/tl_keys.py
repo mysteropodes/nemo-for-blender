@@ -1,6 +1,6 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
-from . import cles_vers, decor_marques, decor_objets, physique_notes, tl_data
+from . import cles_forme, cles_vers, decor_marques, decor_objets, physique_notes, tl_data
 from .caches import family, forms
 from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
@@ -298,15 +298,17 @@ def _home(o, fc):
 
 def copy(context):
     """Remplit le presse-papiers de clés ; rend leur nombre"""
-    K, clip, homes = picked_keys_by_layer(context), T().key_clipboard, {}
+    K, clip, homes, L = picked_keys_by_layer(context), T().key_clipboard, {}, {}
     clip.clear()
     first = min((k.co.x for _o, _fc, k in K), default=0)
     for o, fc, k in K:
         home = homes.setdefault((o, fc.as_pointer()), None)
         if home is None:
             home = homes[o, fc.as_pointer()] = _home(o, fc)
+            L[fc.as_pointer()] = cles_forme.lues(fc)
         clip.append({"obj": o.name, "path": fc.data_path, "index": fc.array_index, "home": home, "dt": k.co.x - first, "y": k.co.y,
-                     "left": tuple(k.handle_left - k.co), "right": tuple(k.handle_right - k.co), "same": {n: getattr(k, n) for n in SAME}})
+                     "left": tuple(k.handle_left - k.co), "right": tuple(k.handle_right - k.co), "same": {n: getattr(k, n) for n in SAME},
+                     "forme": L[fc.as_pointer()][round(k.co.x, 3)]})
     return len(K)
 
 

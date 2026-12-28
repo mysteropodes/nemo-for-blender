@@ -467,8 +467,8 @@ def choice():
 def speed():
     """Valeur et Vitesse. Les outils de clés, à leur droite, ne sont là que si des clés sont choisies"""
     from . import keybar
-    d = 0 if keybar.chosen(bpy.context) else 263
-    return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", d - 625, d - 492)
+    d = 0 if keybar.chosen(bpy.context) else 323
+    return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", d - 685, d - 552)
 
 
 def cell_bar(k):

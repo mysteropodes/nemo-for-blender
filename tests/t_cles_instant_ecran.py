@@ -29,7 +29,7 @@ def clique(i, tenue):
         x, y = ou(i)()
         return [lambda: ev(x + 2, y), lambda: ev(x, y, TOUCHE[tenue], "PRESS", **m), lambda: ev(x, y, **m), lambda: ev(x, y, "LEFTMOUSE", "PRESS", **m), lambda: ev(x, y, "LEFTMOUSE", "RELEASE", **m), rien, lambda: ev(x, y, TOUCHE[tenue], "RELEASE")]
     return geste(pas)
-HERE, FLIP = 327, 307
+HERE, FLIP = 387, 367
 pas = []
 pas += [cree, *att, shot("ci_0"), geste(lambda: presse(*ou(HERE)())), *att, lambda: ok("un clic : chaque calque part de la tête de lecture", F() == [[60, 90]] * 3, F()), shot("ci_1")]
 pas += [lambda: S().frame_set(120), *att, clique(HERE, "shift"), *att, lambda: ok("avec Maj : chacun y finit", F() == [[90, 120]] * 3, F())]
