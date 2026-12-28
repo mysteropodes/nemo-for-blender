@@ -708,3 +708,4 @@ f t_garde_vue_ecran
 l t_polices_google
 f polices_google_ecran
 l t_heure_tranches
+f t_onglets_compos_ecran

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import aplats, cadres, comp, decor_objets, docking, empile, floating, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
+from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
 from .parcours_etat import by
 from .reperes import T
 
@@ -372,16 +372,22 @@ def strip(a_kind, name, key, r_kind, x0=0, x1=None):
     return place(w, r, x0, 2, x1, r.height - 2)
 
 
+def _onglets(w, a):
+    """Les onglets qui se voient, et ce qui les suit avant le temps : le menu du reste, et le plus"""
+    with bpy.context.temp_override(window=w, area=a):
+        Q, reste = onglets_compo.montres(bpy.context, a)
+        return Q, 9 + 7 * len(str(reste)) + 7 if reste else 20 if onglets_compo.fermes(w.scene) else 0
+
+
 def play():
     """Le bouton de lecture : après les onglets des compos, larges comme la liste des calques, et le temps. Trop d'onglets repoussent la suite : le cadre s'élargit d'autant"""
-    from . import gfx
     w, a = area("DOPESHEET_EDITOR", "Timeline", "TIME")
     r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale
     c = region(a, "CHANNELS").width / u
-    L = [q.name for q in bpy.data.scenes if q.get("ak_compo")]
+    Q, menu = _onglets(w, a)
     x, more = c - 100, 0
-    if c / 20 - 11.2 <= 2.7 + sum(1.2 + .42 * len(n) for n in L):
-        x, more = 147 + sum(gfx.width(n, 11 * u) / u + 27 for n in L), 10
+    if c / 20 - 11.2 <= 2.7 + sum(q[2] for q in Q) / 20 + (2 if menu else 0):
+        x, more = 147 + sum(q[2] for q in Q) + menu, 10
     return place(w, r, (x - more) * u, 2, (x + 28 + more) * u, r.height - 2)
 
 
@@ -389,14 +395,11 @@ def tab(name):
     """L'onglet d'une compo, au-dessus de la timeline"""
     w, a = area("DOPESHEET_EDITOR", "Timeline", "TIME")
     r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale
-    from . import gfx
-    x = 11 * u
-    for q in bpy.data.scenes:
-        if q.get("ak_compo"):
-            n = gfx.width(q.name, 11 * u) + 27 * u
-            if q.name == name:
-                return place(w, r, x, 2, x + n, r.height - 2)
-            x += n
+    x = 11
+    for c, _nom, large in _onglets(w, a)[0]:
+        if c.name == name:
+            return place(w, r, x * u, 2, (x + large) * u, r.height - 2)
+        x += large
     raise Away("Cet onglet est fermé.", "", None)
 
 

@@ -214,6 +214,7 @@ o.name = "Carte"
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
+| fermer des onglets de compos | `O.comp_tabs(do="OTHERS", name="Plan 3")` : `"CLOSE"`, `"OTHERS"`, `"RIGHT"` ou `"ALL"`. Aucune compo n'est effacée ; `O.open_comp(name="Plan 5")` remet son onglet |
 | défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |
 | montrer une scène 3D dans la compo | `O.decor(do="PLACE", scene="Plateau")` : la scène a sa caméra |
 | animer un objet de cette scène | `q = bpy.data.objects["Bateau"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, puis `O.decor_objet(do="ANIM")` pour voir ses clés dans la timeline |

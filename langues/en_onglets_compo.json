@@ -1,0 +1,19 @@
+{
+"Fermer l'onglet": "Close Tab",
+"Ferme cet onglet. La compo reste dans le projet": "Closes this tab. The comp stays in the project",
+"Fermer les autres onglets": "Close Other Tabs",
+"Ne garde que cet onglet. Les compos restent dans le projet": "Keeps only this tab. The comps stay in the project",
+"Fermer les onglets à droite": "Close Tabs to the Right",
+"Ferme les onglets qui suivent celui-ci. Les compos restent dans le projet": "Closes the tabs that come after this one. The comps stay in the project",
+"Fermer tous les onglets": "Close All Tabs",
+"Ne garde que la compo affichée : la timeline en montre toujours une. Les compos restent dans le projet": "Keeps only the comp on screen: the timeline always shows one. The comps stay in the project",
+"Fermer des onglets de compos, sans rien effacer": "Close comp tabs, without deleting anything",
+"Fermer des onglets": "Close Tabs",
+"La compo de l'onglet visé ; vide : celle qui est ouverte": "The comp whose tab is meant; empty: the open one",
+"Aucun autre onglet à fermer": "No other tab to close",
+"Toutes les compos ouvertes, et celles dont l'onglet est fermé": "All the open comps, and those whose tab is closed",
+"Onglets des compos": "Comp Tabs",
+"Onglets ouverts": "Open Tabs",
+"Onglets fermés": "Closed Tabs",
+"Close tab, close other tabs, close tabs to the right, close all, onglet, compo, trop de compos": "Close tab, close other tabs, close tabs to the right, close all, tab, comp, too many comps"
+}

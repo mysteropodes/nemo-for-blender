@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import apercu_lecture, cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, pen_choix_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
+from . import apercu_lecture, cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, onglets_compo, pen_choix_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
 from .reperes import in_comp
 from .skin import timecode
 
@@ -38,23 +38,7 @@ def head_timeline(self, context):
     s, l = context.scene, self.layout
     if s.ak_2d:
         return cells_ui.head(self, context)
-    tabs = [c for c in bpy.data.scenes if c.get("ak_compo")]
-    r = keybar.left(l, context, 11.2, 1.5 + sum(1.2 + .42 * len(c.name) for c in tabs) + (6 if s.ak_dans else 0) + 1.2)
-    r.alignment = "LEFT"
-    up = comp_ui.back(s)
-    if up:                                              # la compo où celle-ci est posée
-        r.operator("nemo_kit.comp", text="", icon="LOOP_BACK").do = "BACK"
-    for c in bpy.data.scenes:
-        if c.get("ak_compo"):
-            r.operator("nemo_kit.open_comp", text=c.name, depress=c == s and not s.ak_dans).name = c.name
-            if c == s and s.ak_dans:                    # le chemin jusqu'au dossier ouvert seul
-                from .dossier import inside
-                d = inside(s)
-                for k in [x for x in s.collection.children_recursive if d and (x == d or d in x.children_recursive)]:
-                    b = r.operator("nemo_kit.folder", text=k.name, icon="RIGHTARROW", depress=k == d, translate=False)
-                    b.do, b.name = "ENTER", k.name
-    r.operator_context = "INVOKE_DEFAULT"
-    r.operator("nemo_kit.comp_new", text="", icon="ADD")
+    onglets_compo.dessine(l, context, comp_ui.back(s))
     r = l.row()
     r.ui_units_x = 4.4
     r.prop(s, "ak_timecode", text="")

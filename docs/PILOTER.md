@@ -214,6 +214,7 @@ o.name = "Card"
 | move a point of a path | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()`: 1 is 100 pixels, Y goes up |
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
+| close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |
 | undo a pre-compose | `O.unprecompose()`, with the placed comp selected |
 | show a 3D scene in the comp | `O.decor(do="PLACE", scene="Set")`: the scene has its own camera |
 | animate an object of that scene | `q = bpy.data.objects["Boat"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, then `O.decor_objet(do="ANIM")` to see its keyframes in the timeline |

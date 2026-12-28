@@ -29,6 +29,7 @@
 - **Copy Expression Only**, by right-clicking a property or in the expression field: pasted elsewhere, it leaves the value and the keyframes of the layer.
 - **Reveal in Project**, in the Layer menu: selects the footage or the comp of the layer in the Project panel, opening its folders.
 - **Fade a sound in or out**: select a layer with sound, and two dots appear at the top of its bar in the timeline. Drag them, and the fade is drawn on the waveform. Or type the two lengths under *Level* in the properties, or right-click the layer, *Sound Fade*. *Crossfade* goes from one selected sound to the next where they overlap, and extends them if they only touch. The fades follow the layer when you move, trim or split it, and still play without the add-on.
+- **Close comp tabs**: right-click a tab above the timeline to close it, close the others, close those to its right, or close them all. Nothing is deleted: the comp stays in the project, and opening it again brings its tab back. The timeline always shows one comp, so the last tab stays.
 - **Several keyframes in one drag**: press the diamond of a property and drag over the diamonds of the others. If the first one adds a keyframe, they all do; if it removes one, they all do. One undo takes it all back.
 - Five guided lessons, *Underline words*, *Quick Moves*, *Effects: Quick Moves* and the two on animating a 3D object and changing its material, and one more step in the lessons on texts, on blending modes and on the letters of the timeline.
 
@@ -40,6 +41,7 @@
 - **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
 
 **Fixed**
+- **The play buttons no longer disappear when many comps are open**: the tabs keep to their own space, the open comp always shows its tab, and a *+14* button lists the ones that do not fit.
 - **Exporting the sound only** ignored the keyframes of the sound level: the whole file came out at one single level. It now follows them, as the preview and the video exports already did. An old project with an animated level therefore gives a different sound file, the one you hear in the comp.
 - **Expressions and scripts**: linking Y to a layer no longer removes the link of X. Choosing wiggle or loopOut in the menu works on a property that already has an expression or a link. `comp("B")` reads comp B, `timeToTimecode` follows the rate it is given, compact code such as `return-x` and curly quotes inside a text are read correctly. Scripts that create, duplicate, pre-compose, rename or unparent act on the right comp and leave the layers in place.
 - **Parents, nulls and paths**: removing or deleting a parent no longer makes its children jump. Nulls keep their own points when you add or remove some, and move only once with their folder. Arrow keys push a layer once when its parent is also selected.
