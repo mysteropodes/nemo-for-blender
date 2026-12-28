@@ -25,8 +25,8 @@ def ttf():
         with open(p, "rb") as f: b = f.read()
         if b[:4] in G.DEBUTS: yield b
 POLICE = next(ttf(), None)
-if POLICE is None:                                      # Blender ne livre que des .woff2 : on les rouvre avec un vrai .ttf du système
-    q = sysfonts.find("dejavusans")
+if POLICE is None:                                      # Blender ne livre que des .woff2 : on les rouvre avec un vrai .ttf du système (sur Mac, Arial : Helvetica est un .ttc)
+    q = sysfonts.find("dejavusans, arial")
     with open(q[0], "rb") as f: POLICE = f.read()
 Z = {"mode": "", "vus": []}
 class Faux(http.server.BaseHTTPRequestHandler):

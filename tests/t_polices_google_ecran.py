@@ -7,7 +7,7 @@ Z = {"D": tempfile.mkdtemp(), "ligne": True}
 rangement.dossier = lambda path="": (os.makedirs(os.path.join(Z["D"], path), exist_ok=True), os.path.join(Z["D"], path))[1]
 U.en_ligne = lambda: Z["ligne"]                          # l'accès de Blender à Internet reste fermé
 if not os.environ.get("VRAI_GOOGLE"):                    # avec : les vraies polices, pour regarder les images
-    with open(sysfonts.find("dejavusans")[0], "rb") as f: POLICE = f.read()
+    with open(sysfonts.find("dejavusans, arial")[0], "rb") as f: POLICE = f.read()
     class Faux(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_GET(self):
