@@ -666,6 +666,7 @@ f camera_vue
 f roto_auto
 f retouche_ecran
 p t_suivi_zone
+p t_retard
 l t_correction
 f correction_ecran
 p t_decor image,ciel,calques

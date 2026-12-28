@@ -5,7 +5,7 @@ import struct
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, export_images, finesse, fusion, machine, prores_couleurs
+from . import export, export_images, finesse, fusion, machine, prores_couleurs, retard
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
@@ -167,11 +167,13 @@ def _start(s, w, q, out):
             done("DONE")
         else:
             fusion.arm(s)                               # ici plutôt que dans le fil du rendu
+            retard.pose()
             with bpy.context.temp_override(window=w):
                 if "CANCELLED" in bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name):
                     raise RuntimeError("Blender ne l'a pas lancé")
     except RuntimeError as e:
         print("Nemo Kit, rendu :", e)
+        retard.leve()
         done("FAIL")
 
 
@@ -386,6 +388,7 @@ class AK_OT_render(bpy.types.Operator):
 
     def execute(self, context):
         fusion.arm(context.scene)
+        retard.pose()
         bpy.ops.render.render("INVOKE_DEFAULT", animation=self.animation, use_viewport=not self.animation)
         return {"FINISHED"}
 

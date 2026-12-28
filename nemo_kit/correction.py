@@ -1,6 +1,7 @@
 """Reporter une correction d'un dessin sur les autres : on corrige un dessin avec n'importe quel outil, et ce qui a changé passe aux traits qui lui répondent ailleurs.
 Le dessin corrigé porte deux repères invisibles : le numéro de chaque trait, et sa place le long du trait. Ils disent, une fois la correction finie, ce qui a bougé, ce qui a été gommé et ce qui est neuf.
 Chaque dessin garde sa pose : la correction tourne et grandit avec le trait qui la reçoit."""
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from . import bucket, inbetween, tint, trait_rempli
 from .anim2d import FIELD
@@ -188,7 +189,7 @@ class Report:
     def __init__(self, dA, dB, A, B):
         la, lb = suivi(dA), suivi(dB)
         self.B, self.L = B, {}
-        parts = inbetween.pair_up(la, lb)[0] if la and lb else []
+        parts = inbetween.pair_up(la, lb, seuls=False)[0] if la and lb else []
         G = ensemble(parts)
         parts = [(q, *(boucle(q, G) if G is not None and q.a["cyc"] and q.b["cyc"] else (q.ia, q.ib, q.P, q.Q))) for q in parts]
         self.P, self.Q = (np.concatenate([q[k][:, :2] for q in parts]) if parts else np.zeros((0, 2)) for k in (3, 4))
@@ -350,10 +351,17 @@ def pose(dr, L):
     return add(dr, {"sizes": size, "attrs": attrs})
 
 
-def reporte(dr, avant, C, neufs, force=1.0):
-    """Corrige ce dessin comme l'a été l'autre. avant : (traits comparables, traits tels quels) de l'autre, avant sa correction → (traits corrigés, sans pendant)"""
-    B = lit(dr)
-    R = Report(avant[0], inbetween.strokes(dr), avant[1], B)
+def pairees(L, avant):
+    """Les dessins de L face à celui qu'on corrige : (ses traits, Report) pour chacun. C'est le plus long sur un dessin chargé : plusieurs à la fois,
+    après avoir tout lu, car Blender ne se lit pas depuis un autre fil"""
+    lus = [(inbetween.strokes(dr), lit(dr)) for dr in L]
+    with ThreadPoolExecutor(min(4, max(1, len(L)))) as fils:
+        return [(B, R) for (_l, B), R in zip(lus, fils.map(lambda q: Report(avant[0], q[0], avant[1], q[1]), lus))]
+
+
+def reporte(dr, avant, C, neufs, force=1.0, face=None):
+    """face : ce qu'en dit pairees(), si on l'a déjà. Corrige ce dessin comme l'a été l'autre. avant : (traits comparables, traits tels quels) de l'autre, avant sa correction → (traits corrigés, sans pendant)"""
+    B, R = face or pairees([dr], avant)[0]
     for i, c in C.items():
         c.z = R.pose(avant[1][i]["position"][2][:, :2].astype(float))[2] if len(R.P) else 1 + 0j
     todo = {j: L for j, q in enumerate(B) if (L := refait(q, j, R, C, force)) is not None}

@@ -110,12 +110,11 @@ class AK_OT_correction(bpy.types.Operator):
                 continue
             C, neufs = correction.compare(avant[1], correction.lit(dr))
             change = change or bool(C or neufs)
-            for f, k in F.items() if C or neufs else ():
-                to = dessin(lay, f)
-                if to is not None:
-                    n, lost = correction.reporte(to, avant, C, neufs, k)
-                    faits |= {f} if n else set()
-                    seuls += lost
+            L = [f for f in F if dessin(lay, f) is not None] if C or neufs else []
+            for f, face in zip(L, correction.pairees([dessin(lay, f) for f in L], avant)):
+                n, lost = correction.reporte(dessin(lay, f), avant, C, neufs, F[f], face)
+                faits |= {f} if n else set()
+                seuls += lost
         if not change:
             return self.dit("Rien n'a encore changé sur ce dessin")
         efface(o)

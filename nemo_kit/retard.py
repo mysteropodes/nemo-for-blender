@@ -1,0 +1,96 @@
+"""Le temps d'un rendu, une valeur tenue par une expression arrive à l'heure. Blender calcule un calque sur plusieurs fils : quand un pilote bouge ce calque et
+qu'un autre tient son opacité ou un réglage d'effet, il lui arrive de recopier le calque après avoir calculé la valeur, qui reste alors celle de l'image d'avant.
+Un pilote sur « caché au rendu » lui fait faire la copie plus tôt, et plus rien ne se perd. Il dit ce que la timeline dit déjà, et repart avec le rendu."""
+import threading
+import bpy
+from . import dossier, jeu, tl_natif, tl_vue
+from .reperes import backstage
+from .temps_lecture import sources
+
+MARK, PATH = "ak_retard", "hide_render"
+
+
+def concerne(o):
+    """Un pilote y tient une de nos valeurs, et rien ne tient encore sa visibilité"""
+    ad = o.animation_data
+    return ad is not None and any(d.data_path.startswith('["') for d in ad.drivers) and not tl_natif.busy(o, PATH)
+
+
+def _cache(o):
+    """Caché au rendu par quelqu'un d'autre que la timeline ?"""
+    n = o.get(tl_vue.HID, 0)
+    return o.hide_render and not (n & tl_vue.MARK and n & tl_vue.RENDER)
+
+
+def pose():
+    """Avant un rendu, jamais pendant : ajouter un pilote dans le fil du rendu ferait tomber Blender"""
+    if threading.current_thread() is not threading.main_thread():
+        return
+    now, done = bpy.context.scene, set()
+    for s in sorted((s for s in bpy.data.scenes if s.library is None and not backstage(s)), key=lambda s: s != now):
+        L = [o for o in s.objects if o and o not in done and not o.library and not o.override_library and jeu.VIEW not in o and concerne(o) and not _cache(o)]
+        if not L:
+            continue
+        say, src = tl_vue.judge(s), sources(s)
+        B = tl_natif.cadre(s, src)
+        for o in L:
+            done.add(o)
+            on, own, held = (True, None, None) if dossier.is_ctl(o) and dossier.LOW not in o or o.get("ak_adjust") else tl_natif.bornes(o, say, src, B)
+            if not on or o in say.guides:               # il ne se rend pas
+                continue
+            if own or held:
+                tl_natif.pilote(o, PATH, own, held)
+            else:
+                d = o.driver_add(PATH).driver
+                d.type, d.expression = "SCRIPTED", "0.0"
+            o[MARK] = 1
+
+
+def leve():
+    """Retire ce que pose() a mis, et rien d'autre"""
+    for o in bpy.data.objects:
+        if MARK in o and not o.library:
+            o.driver_remove(PATH)
+            del o[MARK]
+            if tl_vue.HID in o:                         # le pilote a pu cacher le calque avant que la timeline ne regarde : c'est elle qui le cache
+                o[tl_vue.HID] |= tl_vue.RENDER
+            else:
+                o.hide_render = False
+
+
+@bpy.app.handlers.persistent
+def _avant(*_a):
+    pose()
+
+
+@bpy.app.handlers.persistent
+def _apres(*_a):
+    def fin():
+        if bpy.app.is_job_running("RENDER"):
+            return .5
+        leve()
+        for s in bpy.data.scenes:
+            if s.library is None and not backstage(s):
+                tl_vue.refresh_visibility(s)
+    leve() if bpy.app.background else bpy.app.timers.register(fin, first_interval=.04)      # hors du fil du rendu
+
+
+@bpy.app.handlers.persistent
+def _ouvert(*_a):
+    leve()
+
+
+HOOKS = (("render_init", _avant), ("render_complete", _apres), ("render_cancel", _apres), ("load_post", _ouvert))
+
+
+def register():
+    for k, f in HOOKS:
+        getattr(bpy.app.handlers, k).insert(0, f)
+
+
+def unregister():
+    for k, f in HOOKS:
+        L = getattr(bpy.app.handlers, k)
+        if f in L:
+            L.remove(f)
+    leve()

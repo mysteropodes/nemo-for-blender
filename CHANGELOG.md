@@ -26,6 +26,7 @@
 - A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.
 - A .jsx script finds an installed font by its name (such as ArialMT) even if no layer uses it yet.
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
+- In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
 - Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
 
 ## [0.8.7] - 2026-12-28, for Mac, Windows and Linux

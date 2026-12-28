@@ -1,6 +1,6 @@
 # Every file
 
-The 769 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 770 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -710,6 +710,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `remarques_vue.py` | Les commentaires montrés sur l'image et dans la timeline : la pastille numérotée à sa place, la note dessinée, et une marque à l'image du commentaire |
 | `renders.py` | La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre |
 | `reshape.py` | Modifier les lignes, une par une, dans un dessin comme dans un tracé à la plume |
+| `retard.py` | Le temps d'un rendu, une valeur tenue par une expression arrive à l'heure |
 | `retourner.py` | Retourner un calque à l'horizontale ou à la verticale, autour de son point d'ancrage |
 | `rig_choix.py` | Shapper : les pins choisis, celui sous la souris, et les points du tracé |
 | `rig_paint.py` | Shapper, geste « Peindre » : l'influence du pin choisi, en couleurs sur le calque, se peint au pinceau |
