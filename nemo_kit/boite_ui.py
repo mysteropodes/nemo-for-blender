@@ -162,6 +162,7 @@ def button(l, context):
     """Dans les volets Boîte et Caractère"""
     o = context.object
     l.operator("nemo_kit.box", text="Boîte sur les lettres choisies" if choisies.editing(context) and o.data.has_selection else "Ajouter une boîte", icon=SIGN["BOX"])
+    l.operator("nemo_kit.underline", text="Souligner les lettres choisies" if choisies.editing(context) and o.data.has_selection else "Souligner", icon="UNDERLINE")
 
 
 def head(c, context, o, i, on=None):
