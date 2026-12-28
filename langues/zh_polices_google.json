@@ -24,5 +24,14 @@
 "Les lettres choisies la prendront à la fermeture": "关闭时，所选字母将使用此字体",
 "La police sera mise dans le projet": "字体将保存到项目中",
 "Téléchargement de la police : elle se pose dès qu'elle arrive": "正在下载字体：下载完成后自动应用",
-"Cliquer pour l'essayer dans la vue": "点击即可在视图中试用"
+"Cliquer pour l'essayer dans la vue": "点击即可在视图中试用",
+"Clique sur Google Fonts…, choisis un nom pour l'essayer, puis Garder.": "点击“Google Fonts…”，选择一个名称试用，然后点击“保留”。",
+"Google Fonts… demande l'accès en ligne, dans Préférences › Système. Sans lui, clique sur Passer.": "“Google Fonts…”需要在线访问权限（偏好设置 › 系统）。如果没有，请点击“跳过”。",
+"Change la police": "更改字体",
+"Cette police n'est pas dans Google Fonts : {0}": "Google Fonts 中没有此字体：{0}",
+"Styles de cette police : {0}": "此字体的样式：{0}",
+"Nom de la police": "字体名称",
+"Pour un script : sans fenêtre, la met tout de suite sur les textes choisis": "用于脚本：不打开窗口，立即应用到所选文本",
+"Nom du style": "样式名称",
+"Pour un script : Regular, Bold, Light Italic…": "用于脚本：Regular、Bold、Light Italic…"
 }

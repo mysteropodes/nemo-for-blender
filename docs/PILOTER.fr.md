@@ -193,6 +193,7 @@ o.name = "Carte"
 | poser une clé | `s.frame_set(25); o.ak_x = 1500`, puis `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
 | adoucir ses clés | `O.ease(mode="BOTH")` |
 | changer un texte | `o.data.body = "Bonjour"` |
+| changer sa police | `O.google_font(police="Playfair Display", forme="Bold Italic")`, à partir de la 0.8.7 : une police de Google Fonts, mise dans le projet |
 | animer un texte | `O.animate_text(style="UP", by="0", out="IN")` |
 | poser un effet | `O.fx_add(kind="glow")` |
 | régler un effet | `o["fx1_rayon"] = 90.0; o.update_tag()` |
@@ -232,6 +233,7 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Un script qui veut écrire un fichier, lancer une commande, exporter ou enregistrer le demande** dans une fenêtre de Blender. C'est à toi de répondre, pas à l'IA : dis-lui d'attendre et de te prévenir. La question s'affiche dans l'espace Motion, à droite, onglet **Scripts** : ailleurs, un message dit que le script attend, et où répondre (la 0.8.5 ne disait rien). Dans du code, `r.wait` dit qu'une question attend, alors que `r.err` et `r.log` restent vides. Sans fenêtre, personne ne peut répondre : fais faire l'export par `nemo.py rendre`, et l'enregistrement par `--vers`.
 - **`{'FINISHED'}` ne prouve pas qu'un `.jsx` a réussi.** Son erreur n'est qu'un avertissement. Lis `r.err`, ou passe par `nemo.py`.
 - **Le nom du module** : `bl_ext.user_default.nemo_kit` si tu as installé le kit depuis son `.zip`. Le mot du milieu change si tu l'as mis dans un autre dépôt d'extensions.
+- **Une police de Google Fonts se télécharge la première fois** : il faut *Autoriser l'accès en ligne* dans Préférences › Système. C'est à toi de l'autoriser, pas à l'IA. Ensuite elle sert sans réseau. Sans accès, ou si le nom ou le style n'existe pas, `O.google_font` échoue en disant pourquoi, et le texte garde sa police. Sans `forme`, c'est `Regular`.
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
 - **Certaines commandes attendent la souris** : dessiner à la plume, glisser une poignée, choisir entre forme et masque. Elles ne servent à rien d'ici : le tableau donne de quoi faire pareil.
 - **Précomposer change des noms.** Les calques d'origine passent dans la nouvelle compo ; ceux qu'on voit ici s'appellent `Carte.001`, et le restent quand on défait. Relis `etat` après. Il donne aussi le mode de fusion de chaque calque, ses masques, et la compo que montre une compo posée (`compo_posee`).
@@ -250,5 +252,7 @@ Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0
 Le 28 décembre 2026, sous Linux avec Nemo Kit 0.8.6 : `etat`, `image`, `rendre` sur un nom déjà pris, `nemo.masque`, les modes de fusion, l'ordre des effets, un point de tracé, précomposer et défaire.
 
 Le même jour, sur la 0.8.7 en préparation : dupliquer un effet, retourner un calque, le glisser dans le temps, régler un texte, copier seulement une expression, garder la transparence du dessous, et `etat` qui le dit.
+
+Le même jour, sous Linux avec la 0.8.7 en préparation : `O.google_font`, sans fenêtre, avec le vrai Google Fonts.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.

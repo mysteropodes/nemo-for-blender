@@ -193,6 +193,7 @@ o.name = "Card"
 | set a keyframe | `s.frame_set(25); o.ak_x = 1500`, then `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
 | ease its keyframes | `O.ease(mode="BOTH")` |
 | change a text | `o.data.body = "Hello"` |
+| change its font | `O.google_font(police="Playfair Display", forme="Bold Italic")`, from 0.8.7 on: a font from Google Fonts, stored in the project |
 | animate a text | `O.animate_text(style="UP", by="0", out="IN")` |
 | add an effect | `O.fx_add(kind="glow")` |
 | set an effect | `o["fx1_rayon"] = 90.0; o.update_tag()` |
@@ -232,6 +233,7 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **A script that wants to write a file, run a command, export or save asks first**, in a window inside Blender. You answer, not the AI: tell it to wait and let you know. The question shows in the Motion workspace, on the right, **Scripts** tab: anywhere else, a message says that the script waits, and where to answer (0.8.5 said nothing). In code, `r.wait` says a question is waiting, while `r.err` and `r.log` stay empty. Without a window nobody can answer: export with `nemo.py rendre`, and save with `--vers`.
 - **`{'FINISHED'}` does not prove that a `.jsx` worked.** Its error is only a warning. Read `r.err`, or use `nemo.py`.
 - **The module name** is `bl_ext.user_default.nemo_kit` if you installed the kit from its `.zip`. The middle word changes if you put it in another extension repository.
+- **A Google Fonts font is downloaded the first time**: this needs *Allow Online Access* in Preferences › System. You allow it, not the AI. After that the font works without a network. Without access, or if the name or style does not exist, `O.google_font` fails and says why, and the text keeps its font. Without `forme`, you get `Regular`.
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.
 - **Some commands wait for the mouse**: drawing with the pen, dragging a handle, choosing between shape and mask. They are of no use from here: the table gives ways to do the same.
 - **Pre-composing changes names.** The original layers go into the new comp; the ones you see here are called `Card.001`, and keep that name when you undo it. Read `etat` again afterwards. It also gives the blending mode of each layer, its masks, and the comp that a placed comp shows (`compo_posee`).
@@ -250,5 +252,7 @@ On 27 December 2026, on Linux and on a Mac, with Blender 5.3.1 and Nemo Kit 0.8.
 On December 28, 2026, on Linux with Nemo Kit 0.8.6: `etat`, `image`, `rendre` on a name already taken, `nemo.masque`, blending modes, effect order, a path point, pre-composing and undoing it.
 
 The same day, on 0.8.7 in preparation: duplicating an effect, flipping a layer, sliding it in time, adjusting a text, copying only an expression, preserving underlying transparency, and `etat` reporting it.
+
+The same day, on Linux with 0.8.7 in preparation: `O.google_font`, without a window, with the real Google Fonts.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265, WebM and sound only.

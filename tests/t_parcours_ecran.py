@@ -74,7 +74,7 @@ JEU = {
     "selection": [cl(), coin(), cl(), gl(60, 60), gl(80)],
     "formes": [cl(), gl(200, -160, fx=.2, fy=.7), gl(200, -160, fx=.6, fy=.7, shift=True), [lambda: clic(1000, 600, "Q")], cl(fx=.05, fy=.186)],
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
-    "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(95), 40, 0))]],     # la Taille est à 95 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
+    "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(122), 40, 0))], [geste(lambda: presse(*ligne(95))), *police()], [shot("texte_panneau"), geste(lambda: presse(*ligne(283)))]],     # la Taille est à 122 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.225), cl(fx=.18, fy=.41), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
@@ -92,6 +92,7 @@ JEU = {
 }
 
 
+if N == "texte": faux_google()
 L = [travail, rien, rien, note, ouvre]
 for i in range(len(C.steps)):
     L += [pret(i), *montre(i), lambda i=i: cadre(i), shot(f"{N}_{i + 1:02d}"), rien, rien, rien, lambda i=i: seule(i), *JEU[N][i], quand(lambda i=i: r() is None or r().i > i, 1, 40), lambda i=i: faite(i)]
