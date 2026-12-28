@@ -3,7 +3,7 @@ import math
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import coins, fx, fx_bend, fx_maille, fx_maille_ui, fx_ops, fx_pile
+from . import coins, courbes, fx, fx_bend, fx_maille, fx_maille_ui, fx_ops, fx_pile
 from .comp import PX, size_units
 from .fx_cadre import frame
 from .gfx import Pen
@@ -137,6 +137,8 @@ class AK_OT_fx_point(bpy.types.Operator):
                 return {"FINISHED"}
             self.start, self.soft = fx_maille.pose(o, q[0]), False
         self.was = [0.0, 0.0] if self.mesh else [coins.round_get(o)] * 2 if self.coin else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
+        self.keys = {(fc.data_path, fc.array_index): {round(k.co.x, 3) for k in fc.keyframe_points} for fc in T().curves_of(o)}
+        self.fx = {n for n, _k, _on in fx_pile.stack(o)}
         self.z = place(o, q)
         self.at = self.local(context, event, o)
         _grab[0] = q[:3]
@@ -165,6 +167,22 @@ class AK_OT_fx_point(bpy.types.Operator):
             fx.set_param(o, self.i, q, x)
             fx_ops._key(o, fx_pile.path(self.i, n))
 
+    def back(self, o):
+        """Échap : la valeur d'avant, sans la clé ni l'arrondi que le geste a pu poser"""
+        self.put(o, self.was)
+        for fc in list(T().curves_of(o)):
+            p, i, K = fc.data_path, fc.array_index, fc.keyframe_points
+            was = self.keys.get((p, i))
+            if was is None:
+                courbes._drop(o, p, i)
+                continue
+            for n in reversed([n for n, k in enumerate(K) if round(k.co.x, 3) not in was]):
+                K.remove(K[n], fast=True)
+            fc.update()
+        for n in [n for n, _k, _on in fx_pile.stack(o) if n not in self.fx]:
+            fx.save(o, [q for q in fx_pile.stack(o) if q[0] != n])
+            fx.drop(o, n)
+
     def modal(self, context, event):
         o = bpy.data.objects.get(self.o)
         if o is None:
@@ -181,7 +199,7 @@ class AK_OT_fx_point(bpy.types.Operator):
             T().redraw()
             return {"FINISHED"}
         elif event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS":
-            self.put(o, self.was)
+            self.back(o)
             _grab[0] = None
             return {"CANCELLED"}
         return {"RUNNING_MODAL"}

@@ -202,6 +202,10 @@ l t_formats
 l t_import
 l t_contour_effets
 l t_contour_flou
+p t_flous_fins forme
+p t_flous_fins photo_
+p t_flous_fins ordre
+p t_flous_fins ancien,dossier,posee,degrade,reglage
 l t_dims
 l t_contour_options
 l t_bulles
@@ -452,6 +456,7 @@ g selection
 g formes
 g plume
 g texte
+g souligner
 g effet
 g effet_cles
 g dessin
@@ -460,6 +465,11 @@ g precomp
 g points
 g masque
 g fusion
+g gestes
+g copier_cles
+g effets_vite
+g objets3d
+g matiere3d
 g cycle
 g couleur
 f parcours_bords_ecran 1
@@ -494,6 +504,8 @@ f touches_volets
 f touches_after
 l t_apercu_memoire
 l t_apercu_son
+l t_son_fondu
+f t_son_fondu_ecran
 l t_epaisseur
 l t_maille
 f apercu simple
@@ -609,8 +621,11 @@ p t_boite decoupage,cache,dehors
 p t_boite modeles
 p t_boite arrivees
 p t_boite reste
+l t_souligne
 f boite_ecran
+f souligne_ecran
 p t_sans_kit boite
+p t_sans_kit souligne
 f groupes_3d
 f volets_pleins
 p t_masques image
@@ -652,7 +667,11 @@ p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
 p t_decor ailleurs
+p t_decor_objets
+p t_matiere3d
 f decor_ecran
+f decor_objets_ecran
+f matiere3d_ecran
 f decor_coupe_ecran
 l t_kitsu
 f ralenti
@@ -672,4 +691,27 @@ l t_scripts_accords
 l t_relu_projet
 l t_relu_gestes
 l t_relu_rendu
+l t_relu_liens
+l t_relu_temps
+l t_relu_calques
+l t_relu_effets
+l t_relu_dessin
+l t_relu_import
+l t_vieux_projet
 f t_partage_ecran
+l t_petits_gestes
+l t_petits_gestes_temps
+l t_cles_calques
+f t_petits_gestes_ecran
+f t_tire_calque_ecran
+l t_garde_dessous
+l t_guide_gestes
+l t_texte_touches
+f t_garde_vue_ecran
+l t_polices_google
+f polices_google_ecran
+l t_heure_tranches
+f t_onglets_compos_ecran
+f t_onglets_icones_ecran
+f t_vignettes_compos_ecran
+f t_cles_aussitot_ecran

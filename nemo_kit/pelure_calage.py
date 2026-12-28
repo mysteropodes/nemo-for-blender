@@ -49,6 +49,7 @@ class AK_OT_pelure_calage(bpy.types.Operator):
         if a is None:
             return {"CANCELLED"}
         s = context.scene
+        self.mode = pelure_volet.etat(s)
         s.ak_onion = True
         self.region, self.r3 = next(r for r in a.regions if r.type == "WINDOW"), a.spaces.active.region_3d
         self.was, self.at = (tuple(s.ak_calage), s.ak_calage_angle), None
@@ -76,6 +77,7 @@ class AK_OT_pelure_calage(bpy.types.Operator):
             return self.end(context, {"FINISHED"})
         elif event.type in {"ESC", "RIGHTMOUSE"}:
             s.ak_calage, s.ak_calage_angle = self.was
+            pelure_volet.rend(s, self.mode)
             return self.end(context, {"CANCELLED"})
         elif event.type in {"MIDDLEMOUSE", "WHEELUPMOUSE", "WHEELDOWNMOUSE", "TRACKPADPAN", "TRACKPADZOOM"}:
             return {"PASS_THROUGH"}

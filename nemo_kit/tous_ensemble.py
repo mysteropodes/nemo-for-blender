@@ -135,6 +135,7 @@ class AK_MT_text_font(bpy.types.Menu):
         l.separator()
         l.operator_context = "INVOKE_DEFAULT"
         l.operator("nemo_kit.text_font", text="Ouvrir une police…", icon="FILE_FOLDER")
+        l.operator("nemo_kit.google_font", text="Google Fonts…", icon="WORLD")
 
 
 # ---------------------------------------------------------------- dans les volets

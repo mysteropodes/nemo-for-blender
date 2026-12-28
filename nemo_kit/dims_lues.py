@@ -24,4 +24,4 @@ def stopwatch(o, p, i):
         getattr(o, p)[i] = v
         o.update_tag()
     else:
-        o.keyframe_insert(p, index=i, frame=bpy.context.scene.frame_current)
+        o.keyframe_insert(p, index=i, frame=t.here(bpy.context, o, p))

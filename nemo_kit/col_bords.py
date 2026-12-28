@@ -2,8 +2,7 @@
 La liste garde sa largeur : ce qu'une colonne gagne, ses voisines le rendent, sans passer sous leur plus petite largeur. Aucune ne disparaît pendant qu'on tire"""
 import bpy
 from bpy.props import StringProperty
-from . import caches, col_places, columns, comp_lien, liste_calque, mattes_image, precomp, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
-from .fusion_modes import NAMES as MODES
+from . import garde_dessous, caches, col_places, columns, comp_lien, liste_calque, mattes_image, precomp, tl_appui, tl_colonnes, tl_places, tl_rows, tl_survol
 from .gfx import width
 from .units import T, in_timeline
 from .reperes import a_blender, partout
@@ -41,7 +40,7 @@ def words(k, o, c, sc):
         return ("Pas de cache" if not n else z.name if n == 1 and z else f"{n} caches"), 68 if n == 1 else 36
     if k == "MODE":
         m = c if c else o.active_material if o.get("ak_calque") else None
-        return (MODES.get(m.ak_mode, "Normal"), 30) if m else ("", 0)
+        return (garde_dessous.nom(m), 30) if m else ("", 0)
     if k in col_places.TIMES:
         r = columns.span(sc, o, c)
         return (columns.value(sc, k, o, r), 11) if r else ("", 0)

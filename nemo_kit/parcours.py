@@ -1,7 +1,7 @@
 """Parcours guidés, dans le menu Aide : une leçon assombrit l'interface, encadre le vrai élément et explique un geste dans une bulle.
 L'étape n'avance que si le geste est vraiment fait : on mesure ce qui a changé depuis son début, jamais un état. Les clics et les touches passent toujours à l'interface.
 La leçon se joue dans une compo d'exemple, et la fin de la leçon revient en arrière jusqu'à l'instant d'avant : le projet n'a pas bougé.
-Les leçons sont dans parcours_lecons.py, parcours_lecons_outils.py, parcours_lecons_calques.py et parcours_lecons_2d.py, les lieux de l'interface dans parcours_lieux.py, le dessin dans parcours_bulle.py, la vue et le ménage dans parcours_etat.py. Hors d'une leçon, rien ne tourne et rien ne se dessine."""
+Les leçons sont dans parcours_lecons.py, parcours_lecons_outils.py, parcours_lecons_calques.py, parcours_lecons_texte.py, parcours_lecons_2d.py et parcours_lecons_3d.py, les lieux de l'interface dans parcours_lieux.py, le dessin dans parcours_bulle.py, la vue et le ménage dans parcours_etat.py. Hors d'une leçon, rien ne tourne et rien ne se dessine."""
 import time
 import traceback
 import bpy
@@ -34,6 +34,7 @@ class Lesson:
         self.course, self.win = course, w.as_pointer()
         self.i, self.phase, self.base, self.done_at, self.since = -1, "OPEN", None, 0, time.time()
         self.order, self.hot, self.then, self.save = "", "", "", ""
+        self.remonte = 0, 0                             # combien de fois cette étape a fait défiler le volet, et quand
         self.away = None                                # l'élément ne se voit pas : (phrase, bouton, ce que fait le bouton)
         self.rects, self.was, self.at, self.on, self.still = [], [], 0, self.win, True        # cadres visés, cadres de départ, début du trajet, fenêtre
         self.bubble, self.bubble0, self.drag, self.buttons = None, None, None, {}
@@ -113,7 +114,7 @@ class Lesson:
 
     def go(self, i):
         self.i = max(0, min(i, len(self.course.steps)))
-        self.base, self.done_at, self.since, self.drag, self.lay_key = None, 0, time.time(), None, None
+        self.base, self.done_at, self.since, self.drag, self.lay_key, self.remonte = None, 0, time.time(), None, None, (0, 0)
         self.was, self.bubble0, self.at, self.still = self.now(), self.bubble_now(), time.time(), False
         if self.step and self.step.before:              # ce que l'étape demande déjà fait : on a pu passer la précédente
             w = by(self.win)
@@ -152,6 +153,8 @@ class Lesson:
             return .01
         self.listen()
         self.look_at(t)
+        if self.remonte[0] < 3 and t - self.remonte[1] > .5 and not reperes.gesture() and parcours_lieux.montre_tout(self.since):
+            self.remonte = self.remonte[0] + 1, t
         step = self.step
         if step and (self.base is not None or not self.away) and not reperes.gesture() and t - self.since > .2:
             with over(w):
@@ -531,7 +534,7 @@ def _menu(n):
     return type(f"AK_MT_parcours_{n}", (bpy.types.Menu,), {"bl_label": "Parcours guidés", "bl_idname": f"AK_MT_parcours_{n}", "draw": draw})
 
 
-_menus = [_menu(n) for n in range(6)]
+_menus = [_menu(n) for n in range(7)]                    # un par thème de parcours_lecons.py
 classes = (AK_OT_parcours, AK_OT_parcours_ear, AK_OT_parcours_reset, *_menus, AK_MT_parcours)
 
 

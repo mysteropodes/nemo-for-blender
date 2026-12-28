@@ -11,7 +11,7 @@ def cherche():
     g = G("VIEW_3D", "WINDOW"); ev(g.x + 300, g.y + 300)
     with vue(): bpy.ops.nemo_kit.find("INVOKE_DEFAULT", direct=True)
 Q = [rien, lambda: ok("les langues du menu", ("zh_HANS" in dict(langue.offertes())) == os.path.exists(langue._path("zh")), langue.offertes()), menu("AK_MT_langue"), rien, rien, shot("menu"), lambda: touche("ESC"), rien]
-Q += [lambda: ok("la recherche connaît le flou", any(FLOU in c[0] for c in finder.CMDS), FLOU), cherche, rien, rien, *[(lambda c=c: simule(W(), type="A", value="PRESS", x=900, y=700, unicode=c)) for c in FLOU], rien, rien, rien, shot("recherche"), lambda: touche("ESC"), rien, rien]
+Q += [lambda: ok("la recherche connaît le flou", any(FLOU in c[0] for c in finder.CMDS), FLOU), cherche, rien, rien, *[(lambda c=c: simule(W(), type="A", value="PRESS", x=900, y=700, unicode=c)) for c in FLOU], rien, rien, rien, shot("recherche"), lambda: touche("ESC"), rien, lambda: touche("ESC"), rien, rien]          # une fois pour effacer, une fois pour fermer : ouverte, elle fait attendre les leçons
 def ouvre(n):
     def f():
         with bpy.context.temp_override(window=W()): bpy.ops.nemo_kit.parcours(name=n)

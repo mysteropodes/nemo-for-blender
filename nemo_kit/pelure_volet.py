@@ -43,6 +43,19 @@ def write(s, side, b, n):
         setattr(s, names(side)[1], n)
 
 
+def etat(s):
+    return {q: (getattr(s, names(q)[0])[:], count(s, q)) for q in SIDES}, s.ak_onion_hand, s.ak_onion
+
+
+def rend(s, was):
+    """Remet la pelure comme etat() l'a trouvée"""
+    old, hand, on = was
+    for q in SIDES:
+        setattr(s, names(q)[0], old[q][0])
+        setattr(s, names(q)[1], old[q][1])
+    s.ak_onion_hand, s.ak_onion = hand, on
+
+
 def put(s, side, i, v):
     write(s, side, *pelure.raised(bars(s, side), count(s, side), i, v))
 
@@ -162,7 +175,7 @@ class AK_OT_pelure_barre(bpy.types.Operator):
         self.F = barres.frame(context.region)
         if self.F is None:
             return {"CANCELLED"}
-        self.was = {q: (getattr(s, names(q)[0])[:], count(s, q)) for q in SIDES}, s.ak_onion_hand, s.ak_onion
+        self.was = etat(s)
         self.start = {q: (bars(s, q), count(s, q)) for q in SIDES}
         self.first, self.last = self.name, None
         s.ak_onion = True
@@ -207,11 +220,7 @@ class AK_OT_pelure_barre(bpy.types.Operator):
             self.pull(context, event)
             return {"RUNNING_MODAL"}
         if event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS":
-            s, (old, hand, on) = context.scene, self.was
-            for q in SIDES:
-                setattr(s, names(q)[0], old[q][0])
-                setattr(s, names(q)[1], old[q][1])
-            s.ak_onion_hand, s.ak_onion = hand, on
+            rend(context.scene, self.was)
             self.cancel(context)
             return {"CANCELLED"}
         if event.type == "LEFTMOUSE" and event.value == "RELEASE":

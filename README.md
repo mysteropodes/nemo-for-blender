@@ -7,12 +7,13 @@
 **[▶ Watch the trailer, with sound (47 s)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Help](https://mysteropodes.github.io/nemo-for-blender/)**
 
 [![Join us on Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/r28KY7h8a)
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmysteropodes%2Fnemo-for-blender%2Fcompteur%2Fcompteur.json)](../../releases/latest)
 
 **Blender that works like After Effects, and goes further where it can.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.6).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.7).
 
-> **Version 0.8.6 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
+> **Version 0.8.7 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -40,7 +41,7 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 - **A project panel** that sorts your media into folders, with color labels, thumbnails and search, and finds missing files.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.
 
-**Guided tours** inside Blender teach you all this: 17 short lessons, in the **Help** menu of a comp.
+**Guided tours** inside Blender teach you all this: 29 short lessons, in the **Help** menu of a comp.
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
 

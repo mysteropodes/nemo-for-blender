@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
+from . import attache, caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, son_fondu, temps_contenu, tl_data, tl_keys, traj, decor_objets
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -37,6 +37,11 @@ def _copies(context, objs, own_data):
     for o, n in pairs:
         for c in o.users_collection:
             c.objects.link(n)
+        one = n.data is not None and n.data.users > 1  # la matière tient à la forme : partagée avec elle
+        alive = lambda x: x is not None and (x.users > 1 or one) and any(map(temps_contenu.animated, (x, getattr(x, "node_tree", None), getattr(x, "shape_keys", None))))
+        M = [m for m in temps_contenu._mats(n) if alive(m)]      # des clés sur la forme ou la couleur : chacun les siennes, sinon elles bougeraient ensemble
+        for x in ([n.data] if one and (M or alive(n.data)) else []) + M:
+            temps_contenu._apart(n, x)
     _above(context.scene, pairs)
     return pairs
 
@@ -67,6 +72,8 @@ def split_layers(self, context):
     for (o, n), (_o, a, b, g) in zip(pairs, cut):
         t.set_span(o, a, g - 1)
         t.set_span(n, g, b)
+        son_fondu.met(o, son_fondu.FIN, 0)              # la coupe reste franche : chaque moitié garde le fondu de son bout
+        son_fondu.met(n, son_fondu.DEBUT, 0)
     t.pick(context, [n for _o, n in pairs])
     t.redraw()
     return {"FINISHED"}
@@ -85,6 +92,7 @@ def erase_layers(self, context):
         if not L:
             return {"CANCELLED"}
         n = len(L)
+        attache.orphans(scene, L)
         for o in L:
             bpy.data.objects.remove(o, do_unlink=True)
         folders.settle(scene)
@@ -118,6 +126,8 @@ class AK_OT_layer_edge(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, sc, p = T(), context.scene, prefs()
+        if decor_objets.pris(sc):
+            return bpy.ops.nemo_kit.decor_duree(do=self.mode)
         L = tops(context, free(context, t.picked_or_active(context)))
         if not L:
             self.report({"INFO"}, "Choisir d'abord un calque")
@@ -262,9 +272,14 @@ class AK_OT_reveal(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, k = T(), self.prop
-        L = [o for o in t.picked_layers(context) or t.layers(context) if k != "T" or opaque(o)]
+        L = [o for o in decor_objets.choisis(context) or t.layers(context) if k != "T" or opaque(o)]
+        decor = k == "U" and any(decor_marques.est(o) for o in L)
+        if decor:                                       # la scène 3D : ses objets qui bougent
+            decor_objets.revele(context.scene)
+            L = [o for o in L if not decor_marques.est(o)]
         if not L:
-            return {"CANCELLED"}
+            t.redraw()
+            return {"FINISHED" if decor else "CANCELLED"}
         if k == "U":
             want = {o: t.animated(o) for o in caches.family(L)}
             if all(set(t.shown(o)) == set(P) for o, P in want.items()):
@@ -480,17 +495,18 @@ class AK_OT_graph_switch(_Keyed, bpy.types.Operator):
 
 
 # ---------------------------------------------------------------- aide
-HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("0 à 9", "Aller au marqueur de ce numéro, Maj : le poser ici"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("I / O", "Entrée ou sortie du calque"),
+HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("0 à 9", "Aller au marqueur de ce numéro, Maj : le poser ici"), ("Page préc. / suiv.", "Une image, dix avec Maj"), ("Début / Fin", "Bouts de la compo, Maj : de la zone"), ("{cmd}+Alt+gauche / droite", "Bouts de la compo"), ("I / O", "Entrée ou sortie du calque"),
                       ("B / N", "Bornes de la zone de travail"), ("{cmd}+Alt+B", "Zone de travail sur les calques"), ("Alt ou {cmd}+molette, = -", "Zoomer dans le temps"), (";", "De près sur l'image, ou toute la composition"))),
         ("Afficher", (("P S R T", "Position, échelle, rotation, opacité"), ("Maj+P S R T", "Ajouter à l'affichage"), ("U", "Propriétés animées, deux fois : modifiées"), ("E", "Effets, deux fois : expressions"),
                       ("Maj+F3", "Barres ou courbes"))),
-        ("Calques", (("[ ]  ou  Maj+I O", "Amener l'entrée ou la sortie ici"), ("Alt+[ ]  ou  Alt+I O", "Couper ici"), ("{cmd}+Maj+D", "Scinder"), ("{cmd}+D", "Dupliquer"), ("{cmd}+Alt+flèches", "Changer l'ordre"),
-                     ("{cmd}+flèches", "Choisir le calque voisin"), ("Entrée", "Renommer"), ("Suppr", "Effacer les clés choisies, sinon les calques"))),
+        ("Calques", (("[ ]  ou  Maj+I O", "Amener l'entrée ou la sortie ici"), ("Alt+[ ]  ou  Alt+I O", "Couper ici"), ("{cmd}+Maj+D", "Scinder"), ("{cmd}+D", "Dupliquer"), ("{cmd}+Alt+haut / bas", "Changer l'ordre"),
+                     ("{cmd}+flèches", "Choisir le calque voisin"), ("Entrée", "Renommer"), ("Alt+Page préc. / suiv.", "Glisser d'une image, de dix avec Maj"), ("Alt+Début / Fin", "Amener au bord de la composition"), ("Suppr", "Effacer les clés choisies, sinon les calques"))),
         ("Clés", (("F9", "Lissage de vitesse"), ("Maj+F9", "Lissage à l'approche"), ("{cmd}+Maj+F9", "Lissage à l'éloignement"), ("{cmd}+Maj+K", "Vitesse d'image clé"), ("{cmd}+Alt+K", "Menu des images clés"),
                   ("{cmd}+Alt+H", "Maintien"), ("Alt+Maj+P S R T", "Poser une clé"), ("Alt+flèches", "Décaler les clés d'une image, de dix avec Maj"))),
         ("Souris sur les barres", (("Glisser une clé", "La déplacer, avec Maj : aimanter"), ("Alt+glisser une clé", "Étirer les clés choisies"), ("{cmd}+clic sur une clé", "Linéaire ou automatique, avec Alt : maintien"), ("Double-clic sur une clé", "Taper sa valeur"),
                                    ("Bord d'une barre", "Point d'entrée ou de sortie : clic pour le choisir, Maj pour en ajouter"), ("Glisser dans le vide", "Rectangle de sélection"), ("Double-clic sur une barre", "Ouvrir le dossier, la compo ou le texte"), ("Compo dans une compo", "La tirer du panneau Projet jusqu'ici. Son triangle la déplie, un double-clic l'ouvre"))),
-        ("Souris en haut", (("Maj en tirant la tête", "L'accrocher aux clés, aux bords et aux marqueurs"), ("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))))
+        ("Souris en haut", (("Maj en tirant la tête", "L'accrocher aux clés, aux bords et aux marqueurs"), ("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))),
+        ("Texte", (("{cmd}+Maj+haut / bas", "Pendant l'écriture : taille des lettres, de dix pixels avec Alt"), ("Alt+gauche / droite", "Pendant l'écriture : écartement des lettres"), ("Alt+haut / bas", "Pendant l'écriture : interligne"), ("{cmd}+Maj+L C R", "Pendant l'écriture : aligner"))))
 
 
 class AK_OT_help_keys(_Keyed, bpy.types.Operator):

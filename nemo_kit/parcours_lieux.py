@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import aplats, cadres, comp, docking, empile, floating, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
+from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, onglets_icones, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
 from .parcours_etat import by
 from .reperes import T
 
@@ -60,7 +60,8 @@ def put(o, x, y):
 def obj(name):
     """Un calque de la leçon, par son nom : après une annulation, l'objet d'avant n'existe plus"""
     s = bpy.context.scene
-    return next((o for o in s.objects if o.name == name or o.name.rpartition(".")[0] == name and o.name[-3:].isdigit()), None)
+    d = decor_objets.scene3d(s)                         # les objets de la scène 3D qu'elle montre comptent aussi
+    return next((o for q in (s, d) if q for o in q.objects if o.name == name or o.name.rpartition(".")[0] == name and o.name[-3:].isdigit()), None)
 
 
 def need(name):
@@ -132,6 +133,7 @@ def row(name, prop=None):
     if prop is None:
         c = next((q for q in subs if q[1] == T().ROW_FOLDER and q[0].name == name), None)
         q = c[2:4] if c else next(((y0, y1) for _i, o, y0, y1 in main if o == need(name)), None)
+        q = q or next((q[2:4] for q in subs if q[0] == need(name) and q[1].startswith(decor_objets.OBJ)), None)
     else:
         o = need(name)
         q = next((q[2:4] for q in subs if q[0] == o and q[1] == prop), None)
@@ -328,6 +330,7 @@ def tool(k):
 
 # ---------------------------------------------------------------- volets
 _asked = {}                                             # onglet demandé : jusqu'à quand insister
+_coupe = [None]                                         # (fenêtre, zone, région, points à remonter) : le bas de la partie encadrée est sous le bord du volet
 
 
 def bring(tab, side):
@@ -349,16 +352,31 @@ def pane(tab, ident=""):
         seen = True
         if getattr(r, "active_panel_category", name) != name:
             continue
-        strip = 22 * bpy.context.preferences.system.ui_scale
+        strip = (onglets_icones.bande() + 2) * bpy.context.preferences.system.ui_scale
         P = [q for q in peek.panels(r) if not ident or q[0].startswith(ident)]
         if P:
             x0, y0, x1, y1 = min(q[1] for q in P), min(q[2] for q in P), max(q[3] for q in P), max(q[4] for q in P)
+            if ident:
+                _coupe[0] = w, a, r, min(8 - y0, r.height - 4 - y1)
             if y1 > 20 and y0 < r.height - 20:
                 return place(w, r, x0 + 1, y0, x1 - 1, y1)
         return place(w, r, 4, 4, r.width - strip, r.height - 4)
     if seen and _asked.get(tab, 0) > time.time():
         panes.show(bpy.context, tab)
     raise Away(f"Le volet {tab} est derrière un autre." if seen else f"Le volet {tab} est fermé.", "Ouvrir", lambda: bring(tab, side))
+
+
+def montre_tout(since):
+    """Au début d'une étape : fait remonter la partie encadrée que le bas du volet coupe, et recommence si elle s'allonge. Sur un petit écran, le réglage demandé pouvait être dessous. Vrai si c'est fait"""
+    q, _coupe[0] = _coupe[0], None
+    if q is None or not .25 < time.time() - since < 4 or q[3] < 4:
+        return False
+    with bpy.context.temp_override(window=q[0], area=q[1], region=q[2]):
+        if not bpy.ops.view2d.scroll_down.poll():
+            return False
+        bpy.ops.view2d.scroll_down("EXEC_DEFAULT", deltay=-int(q[3]))
+    q[2].tag_redraw()
+    return True
 
 
 # ---------------------------------------------------------------- barres
@@ -370,16 +388,22 @@ def strip(a_kind, name, key, r_kind, x0=0, x1=None):
     return place(w, r, x0, 2, x1, r.height - 2)
 
 
+def _onglets(w, a):
+    """Les onglets qui se voient, et ce qui les suit avant le temps : le menu du reste, et le plus"""
+    with bpy.context.temp_override(window=w, area=a):
+        Q, reste = onglets_compo.montres(bpy.context, a)
+        return Q, 9 + 7 * len(str(reste)) + 7 if reste else 20 if onglets_compo.fermes(w.scene) else 0
+
+
 def play():
     """Le bouton de lecture : après les onglets des compos, larges comme la liste des calques, et le temps. Trop d'onglets repoussent la suite : le cadre s'élargit d'autant"""
-    from . import gfx
     w, a = area("DOPESHEET_EDITOR", "Timeline", "TIME")
-    r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale
+    r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale or 1
     c = region(a, "CHANNELS").width / u
-    L = [q.name for q in bpy.data.scenes if q.get("ak_compo")]
+    Q, menu = _onglets(w, a)
     x, more = c - 100, 0
-    if c / 20 - 11.2 <= 2.7 + sum(1.2 + .42 * len(n) for n in L):
-        x, more = 147 + sum(gfx.width(n, 11 * u) / u + 27 for n in L), 10
+    if c / 20 - 11.2 <= 2.7 + sum(q[2] for q in Q) / 20 + (2 if menu else 0):
+        x, more = 147 + sum(q[2] for q in Q) + menu, 10
     return place(w, r, (x - more) * u, 2, (x + 28 + more) * u, r.height - 2)
 
 
@@ -387,14 +411,11 @@ def tab(name):
     """L'onglet d'une compo, au-dessus de la timeline"""
     w, a = area("DOPESHEET_EDITOR", "Timeline", "TIME")
     r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale
-    from . import gfx
-    x = 11 * u
-    for q in bpy.data.scenes:
-        if q.get("ak_compo"):
-            n = gfx.width(q.name, 11 * u) + 27 * u
-            if q.name == name:
-                return place(w, r, x, 2, x + n, r.height - 2)
-            x += n
+    x = 11
+    for c, _nom, large in _onglets(w, a)[0]:
+        if c.name == name:
+            return place(w, r, x * u, 2, (x + large) * u, r.height - 2)
+        x += large
     raise Away("Cet onglet est fermé.", "", None)
 
 
@@ -420,7 +441,7 @@ def footer(k):
     """Un réglage de la barre sous la compo"""
     from . import vue_tournee
     x0, x1 = FOOT[k]
-    n, l = 0, region(area("VIEW_3D", "Composition", "VIEW")[1], "TOOL_HEADER").width / bpy.context.preferences.system.ui_scale
+    n, l = 0, region(area("VIEW_3D", "Composition", "VIEW")[1], "TOOL_HEADER").width / (bpy.context.preferences.system.ui_scale or 1)
     if x0 >= 212:                                       # après la résolution : le menu des vues, puis la rotation quand elle y est
         if l < 680:                                     # à l'étroit, le reste est derrière les trois points (viewer.bar)
             x0, x1 = 302, 324
@@ -438,7 +459,7 @@ def choice():
         raise Away("Ces boutons ne sont là que si un calque est choisi.", "", None)
     if docking.on_top():
         return whole(w, region(a, "HEADER"), 2)
-    u = bpy.context.preferences.system.ui_scale
+    u = bpy.context.preferences.system.ui_scale or 1
     x = gfx.width(f"Composition : {w.scene.name}", 11 * u) / u
     return strip("VIEW_3D", "Composition", "VIEW", "HEADER", x + 8, x + 190)
 

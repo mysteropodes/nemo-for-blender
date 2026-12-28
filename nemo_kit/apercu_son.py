@@ -3,6 +3,7 @@ import os
 import time
 import bpy
 import numpy as np
+from . import son_fondu
 from .sound import LOW, PATH
 from .units import T
 
@@ -45,7 +46,7 @@ def monte(scene, a, b):
             continue
         saute = (d - x.content_start) / fps + getattr(x, "sound_offset", 0.0)
         e, n = piste.add(son, (d - a) / fps, (g - a) / fps, max(0.0, saute)), n + 1
-        V = _niveau(x, scene, a, b)
+        V = son_fondu.suivi(x, _niveau(x, scene, a, b), a, b)
         for i, v in enumerate(V):
             e.setAnimationData(aud.AP_VOLUME, i, [v * scene.audio_volume], len(V) > 1)
     if not n:

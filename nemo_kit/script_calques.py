@@ -1,7 +1,7 @@
 """Les calques, tels qu'un script d'After les lit, les règle et les crée"""
 import bpy
 from mathutils import Matrix
-from . import ancre, expr_valeurs, exprs, parents_lus, parents_pose, reperes
+from . import ancre, attache, expr_valeurs, exprs, parents_lus, parents_pose, reperes
 from .comp import PX
 from .dossier import folder, is_ctl
 from .fusion_modes import ORDER
@@ -52,7 +52,8 @@ def put(o, n, v):
     s, t = home(o), T()
     r = t.span_of(o, s)
     if n == "name":
-        o.name = str(v)
+        from . import nommer
+        nommer.name(nommer.shown(o), str(v))            # les expressions qui le citent suivent
     elif n == "selected":
         if not o.hide_select:
             o.select_set(bool(v))
@@ -116,7 +117,8 @@ def only(o, fn):
         q.select_set(False)
     o.select_set(True)
     vl.objects.active = o
-    fn()
+    with bpy.context.temp_override(selected_objects=[o], object=o, active_object=o):      # dans une compo fermée, Blender lirait la sélection de celle qu'on voit
+        fn()
     new = [q for q in vl.objects if q.select_get()]
     for q in vl.objects:
         if q.select_get():
@@ -145,11 +147,15 @@ def parent(o, p, jump=False):
         parents_pose.free(o)
     w = exprs.matrix(o, f)
     was = value(o, "P")
+    if p is None and not jump and T().curves_of(o):     # ses clés prennent à leur compte la place que lui donnait son parent
+        attache.leave(o, exprs.matrix(o.parent, f) @ o.matrix_parent_inverse, w @ Matrix.Translation(ancre.point(o)))
+        bpy.context.view_layer.update()
+        return
     o.parent = p
     if p:
         o.parent_type = "OBJECT"
         o.matrix_parent_inverse = Matrix() if jump else exprs.matrix(p, f).inverted_safe()
-    elif not jump and not T().curves_of(o):
+    elif not jump:
         z = o.delta_location.z
         o.matrix_basis = w @ Matrix.Translation(ancre.point(o))
         o.location.z -= z

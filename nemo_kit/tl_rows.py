@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import ancre, caches, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, masques, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
+from . import ancre, caches, decor_marques, decor_objets, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, masques, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
 from .reperes import T
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 
@@ -60,8 +60,12 @@ def relate(scene):
 
 def here(context, o, p=None):
     """La tête de lecture, au temps du calque"""
-    relate(context.scene)
-    return context.scene.frame_current - late(o, p)
+    s = context.scene
+    relate(s)
+    f, d = s.frame_current, late(o, p)
+    if d or not temps_lecture.used(s) or s.ak_2d:
+        return f - d
+    return temps_lecture.case(temps_lecture.clock(s, f)(caches.owner(o)))      # vitesse changée, sens inversé : l'image que son dossier est en train de lire
 
 
 def frames_per_pixel(region):
@@ -89,7 +93,7 @@ def tree_rows(context):
     nodes = dossiers_lus.tree(scene)
     if inn is not None:
         nodes = dossiers_lus.branch(nodes, inn) or []
-    told = lambda x: not find or find in x.name.lower()
+    told = lambda x: not find or find in x.name.lower() or decor_marques.est(x) and bool(decor_objets.lignes(scene, find))
 
     def walk(L, d, up, quiet, found):
         """up : tous les dossiers au-dessus sont dépliés ; quiet : timide ; found : un dossier au-dessus porte le mot cherché"""
@@ -125,6 +129,8 @@ def parts(o, p):
 
 def _props(o):
     """[(ligne, complément)] sous un calque ou sous le contrôle d'un dossier"""
+    if decor_marques.est(o):                            # sa place vient de la caméra de la scène : ses propriétés n'ont rien à régler
+        return []
     out, S, shut = [], T().shown(o), tl_data.plis(o)
     stack = fx_pile.stack(o)
     place = [p for p in ("location", "scale", tl_data.rotation_of(o)) if p in S] if stack and not dossier.is_ctl(o) else []
@@ -195,6 +201,14 @@ def _mattes(o):
     return out
 
 
+def _objets(context, k):
+    """Les objets de la scène 3D, quand son calque est déplié, ou quand on cherche l'un d'eux"""
+    s = context.space_data
+    mot = s.dopesheet.filter_text.strip().lower() if s and s.type == "DOPESHEET_EDITOR" else ""
+    L = decor_objets.lignes(context.scene, "" if mot in k.name.lower() else mot)
+    return L if mot or k.get(decor_objets.OUVERT) else []
+
+
 def rows(context, region):
     """(calques, sous-lignes, bas de la règle, hauteur d'une ligne)
     un calque = (rang, objet, bas, haut) ; une sous-ligne = (objet ou dossier, propriété, bas, haut, composante ou retrait)"""
@@ -240,6 +254,10 @@ def rows(context, region):
             main.append((rank, x, y - h, y))
             y -= h
             under(x, [] if flat and x.type == "GREASEPENCIL" else _mattes(x) + _props(x))
+            if decor_marques.est(x):
+                for q, ligne, d3 in _objets(context, x):
+                    add(q, ligne, d3)
+                    under(q, _props(q) if ligne.startswith(decor_objets.OBJ) else [])
         rank += 1
     return main, subs, region.height - px(RULER), h
 

@@ -170,7 +170,10 @@ def accroche(context, o, m, M, k, neuf=True):
     set_3d(s, [o], True)
     T().attach(o, m)
     context.view_layer.update()
-    o.matrix_world = M @ Matrix.Scale(k, 4)
+    if any(fc.data_path in ("location", "scale", "rotation_euler", "rotation_quaternion") for fc in T().curves_of(o)):      # ses clés rejoueraient leur place : tout son mouvement va sur le décor
+        o.matrix_parent_inverse = m.matrix_world.inverted_safe() @ M @ Matrix.Scale(k, 4) @ o.matrix_basis.inverted_safe()
+    else:
+        o.matrix_world = M @ Matrix.Scale(k, 4)
     if neuf and m.get(PLAN):
         T().give_span(o, s)
         T().set_span(o, *(int(v) for v in m[PLAN]))

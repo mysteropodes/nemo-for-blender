@@ -10,7 +10,7 @@ from .reperes import T
 from .script_calques import add, only, parent, put, read
 from .script_cles import auto, curves, ease, frames, interp, key_of, pts, set_ease, set_interp, value, write
 from .script_formes import content, draw_content, mask, mask_mode, pose
-from .script_reperes import _known, f2t, fps, home, layer, note, order, paint, scene, space, spot, t2f
+from .script_reperes import _known, f2t, fps, here, home, layer, note, order, paint, scene, space, spot, t2f
 
 
 # ---------------------------------------------------------------- effets
@@ -29,7 +29,7 @@ def find_fx(name):
 
 
 # ---------------------------------------------------------------- les demandes
-COMPO = {"comps", "active", "medias", "newcomp", "delcomp", "open", "cget", "cput", "layers", "select", "add", "precomp", "menu", "run", "marks", "mark", "unmark", "effects", "note"}
+COMPO = {"comps", "active", "medias", "newcomp", "delcomp", "open", "cget", "cput", "layers", "inside", "select", "add", "precomp", "menu", "run", "marks", "mark", "unmark", "effects", "note"}
 EFFETS = {"fx", "addfx", "canfx", "fxput", "target", "settarget"}
 TEXTE = {"font", "setfont"}
 
@@ -38,6 +38,13 @@ def host(op, *a):
     if op in COMPO:
         return _compo(op, *a)
     o = layer(a[0])
+    if home(o) != bpy.context.scene:                    # une compo fermée a sa propre taille : une position s'y lit et s'y écrit d'après elle
+        with here(home(o)):
+            return _un(o, op, *a)
+    return _un(o, op, *a)
+
+
+def _un(o, op, *a):
     if op in EFFETS:
         return _effet(o, op, *a)
     if op in TEXTE:
@@ -60,7 +67,7 @@ def _compo(op, *a):
         if None in (w, h, dur, f):                          # dit avant de créer la scène : elle resterait, vide
             raise ValueError("addComp : il manque la taille, la durée ou la cadence")
         s = bpy.data.scenes.new(n)
-        comp.setup(s, int(w), int(h), max(1, round(f)), dur, (0, 0, 0), "2D")
+        comp.setup(s, int(w), int(h), max(1.0, float(f)), dur, (0, 0, 0), "2D")
         if hasattr(s, "ak_timeline"):
             s.ak_timeline = True
         return s.session_uid
@@ -85,13 +92,16 @@ def _compo(op, *a):
                     o.select_set(o.session_uid in a[1])
             return None
         return comp_get(s, a[1]) if op == "cget" else comp_put(s, *a[1:])
+    if op == "inside":                                  # le contenu d'un dossier fait par precompose()
+        c = dossier.folder_any(layer(a[1]))
+        return [o.session_uid for o in order(scene(a[0])) if c and o.name in c.all_objects and o != layer(a[1])]
     if op == "add":
         return add(scene(a[0]), a[1], a[2])
     if op == "precomp":
         s = scene(a[0])
         L = [o for o in (layer(i) for i in a[1])]
-        c = folders.new(bpy.context, L, a[2] or "Précomp")
-        from . import precomp
+        with here(s):                                   # la compo du script, pas celle qu'on voit
+            c = folders.new(bpy.context, L, a[2] or "Précomp")
         k = dossier.ctl(c)
         if a[2] and a[2] not in bpy.data.collections:
             c.name = a[2]
@@ -147,7 +157,7 @@ def _calque(o, op, *a):
         T().renumber(bpy.context, dossiers_lus.ordered(s)) if s == s0 else None
         return None
     if op == "dup":
-        return only(o, lambda: bpy.ops.nemo_kit.duplicate())[0].session_uid
+        return only(o, lambda: bpy.ops.nemo_kit.duplicate(calque=True))[0].session_uid
     if op == "del":
         _known.pop(a[0], None)
         from . import precomp

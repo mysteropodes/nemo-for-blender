@@ -2,8 +2,9 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, switches, units, vecto_ops, workshop
+from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
+from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
 from .panes import show
 from .tl_data import LABELS
@@ -39,14 +40,6 @@ class AK_MT_new(_M, bpy.types.Menu):
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
-
-
-def blended(context, objs=None):
-    """Ce qui porte le mode de fusion des calques choisis : une matière, ou le dossier"""
-    from .precomp import folder, is_ctl
-    L = objs or [context.object, *(o for o in context.selected_objects if o != context.object)]
-    out = [folder(o, context.scene) if is_ctl(o) else o.active_material if o.get("ak_calque") else None for o in L if o]
-    return [x for x in dict.fromkeys(out) if x]
 
 
 class AK_MT_mode(_M, bpy.types.Menu):
@@ -131,6 +124,8 @@ class AK_MT_transform(_M, bpy.types.Menu):
         l.separator()
         for k, t in (("ANCHOR", "Centrer le point d'ancrage dans le calque"), ("CENTER", "Centrer dans la vue"), ("FIT", "Ajuster à la composition"), ("FITW", "Ajuster à la largeur de la composition"), ("FITH", "Ajuster à la hauteur de la composition")):
             l.operator("nemo_kit.arrange", text=t).action = k
+        l.separator()
+        retourner.in_menu(l)
 
 
 class AK_MT_layer(_M, bpy.types.Menu):
@@ -146,12 +141,14 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
         l.operator("nemo_kit.reload")
+        l.operator("nemo_kit.layer_source")
         if decor_marques.est(context.object) and context.object.select_get():
             l.menu("AK_MT_decor", text="Remplacer la scène 3D")
             l.operator("nemo_kit.decor", text="Ouvrir la scène 3D").do = "OPEN"
         vecto_ops.in_menu(l, "NONE")
         nuls_points_ui.in_menu(l, context)
         l.operator("nemo_kit.mode_liste", text="Mode de fusion…")      # une liste à part : en sous-menu, elle défile, et rien ne dit alors quel mode est sous la souris
+        garde_ui.ligne(l, context, blended(context))
         l.menu("AK_MT_label")
         l.menu("AK_MT_transform")
         l.operator("nemo_kit.layer_3d", text="Calque 3D")
@@ -173,6 +170,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_remap")
         l.menu("AK_MT_time")
         l.menu("AK_MT_layers_time")
+        son_fondu_ui.in_menu(l, context)
         l.operator("nemo_kit.layer_marker")
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do
@@ -229,6 +227,7 @@ class AK_MT_anim(_M, bpy.types.Menu):
         cmd(l, "nemo_kit.reveal_more", "Afficher : Point d'ancrage", tl=True, k="A")
         l.separator()
         l.operator("nemo_kit.preset_save", text="Enregistrer le préréglage…")
+        l.menu("AK_MT_sound_fade")
         cmd(l, "nemo_kit.sound_keys", "Convertir l'audio en images clés")
         l.operator_menu_enum("nemo_kit.sound_react", "band", text="Réagir au son")
         l.operator("nemo_kit.show_track", text="Suivi du mouvement")

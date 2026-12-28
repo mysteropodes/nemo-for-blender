@@ -11,7 +11,8 @@ from .ai_images import MODES, Pictures, Tile
 from .glyphs import Font
 from .modes import pick
 from .pdf import END, Lexer, Op, Pdf, PdfError, Ref, Stream
-from .shapes2d import IDENT, Doc, Group, Path, Shape, Words, at, det, inverse, is_rect, mul, repeat, shapes_of
+from .shapes2d import IDENT, Doc, Group, Path, Shape, Words, at, det, inverse, is_rect, mul, shapes_of
+from .shapes_motif import repeat
 
 MAX, STEPS, DEEP = 700 << 20, 6_000_000, 14
 OLD = "Ce fichier .ai n'a pas de contenu lisible hors de son logiciel d'origine. L'ouvrir dans ce logiciel, puis « Enregistrer sous » avec l'option « Créer un fichier compatible PDF »"

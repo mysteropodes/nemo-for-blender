@@ -166,15 +166,14 @@ class Sheet:
             if isinstance(line, Grad):
                 self.notes["contours en dégradé, ramenés à une couleur unie"] += 1
                 line = line.mean()
+            D, shift = list(s.dash or ()) * (1 + len(s.dash or ()) % 2), s.shift
+            if D and s.cap:                             # nos bouts sont ronds : chaque tiret perd ce qu'ils ajoutent
+                k = min(s.width * (1 if s.cap == 1 else 0), max(0.0, min(D[::2]) - .1))
+                D, shift = [v - k if n % 2 == 0 else v + k for n, v in enumerate(D)], shift - k / 2
             for z, P in s.subs:
                 Q = [flatten((z, P), FINE)]
                 if s.dash and max(s.dash) > 0:
-                    D = list(s.dash) * (1 + len(s.dash) % 2)
-                    if s.cap:                           # nos bouts sont ronds : chaque tiret perd ce qu'ils ajoutent
-                        k = min(s.width * (1 if s.cap == 1 else 0), max(0.0, min(D[::2]) - .1))
-                        D = [v - k if n % 2 == 0 else v + k for n, v in enumerate(D)]
-                        s.shift -= k / 2
-                    Q, z = dashed(Q[0], z, D, s.shift)
+                    Q, z = dashed(Q[0], z, D, shift)
                 for cut in self.cuts:
                     T = [within(q, z, cut) for q in Q]
                     z = z and len(T) == 1 and T[0][1]

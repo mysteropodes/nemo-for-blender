@@ -4,6 +4,7 @@ from . import caches, comp_lu, modes_survol, outils_familles, parcours_lieux as 
 from .parcours_etat import CHILD
 from .parcours_gestes import OPA, Course, S, Step, bigger, every, hold, is_picked, off, pick, picked, show, take, yes
 from .parcours_lecons_outils import pose_of
+from .parcours_lecons_vite import keeping
 from .parcours_lieux import obj, shape
 
 
@@ -196,6 +197,7 @@ blending = Course("fusion", "Modes de fusion", sky_and_sun, [
          lambda: at.column("Soleil", "mode", 60) + at.both("Soleil", "Ciel"), mode, lambda was, now: now != was and now != "NORMAL", lambda: every(pick("Soleil"), blend("NORMAL"))),
     Step("Dose le mélange", "Baisse l'opacité du calque : le mode s'atténue.",
          lambda: at.value("Soleil", OPA) + at.both("Soleil", "Ciel"), veil, lambda was, now: now < was, lambda: every(blend("MULTIPLY") if mode() == "NORMAL" else False, show("Soleil", OPA))),
+    keeping,
     Step("Reviens à Normal", "Rouvre la liste et choisis Normal, tout en haut.",
          lambda: at.column("Soleil", "mode", 60) + at.both("Soleil", "Ciel"), mode, lambda was, now: now == "NORMAL" != was, lambda: every(pick("Soleil"), blend("MULTIPLY") if mode() == "NORMAL" else False)),
 ], end="Tant que tu n'as pas cliqué, rien n'est écrit : ‹Échap› referme la liste.", tip="Voir chaque mode dans la compo avant de choisir")

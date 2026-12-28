@@ -35,12 +35,21 @@ def chosen(o):
     return [i for i, k in enumerate(_now(o)) if k == n], was
 
 
-def change(context, o, **new):
+def _rechoisit(L):
+    """Ces lettres de nouveau choisies : écrire hors de l'écriture l'a fait oublier"""
+    bpy.ops.font.move(type="TEXT_BEGIN")
+    for _i in range(min(L)):
+        bpy.ops.font.move(type="NEXT_CHARACTER")
+    for _i in L:
+        bpy.ops.font.move_select(type="NEXT_CHARACTER")
+
+
+def change(context, o, entier=(), **new):
     """Donne ce style aux lettres choisies ; sans rien de choisi, aux prochaines qu'on tapera. Rend « ALL » si tout le texte est choisi et que c'est au calque de changer"""
     which, was = chosen(o)
     L = lettres.styles(o)
-    if which and len(which) == len(was) and set(new) == {"color"} and new["color"]:
-        L, M = [(None, z, f) for _c, z, f in L], was
+    if which and len(which) == len(was) and (set(new) == {"color"} and new["color"] or set(new) <= set(entier)):
+        L, M = L if entier else [(None, z, f) for _c, z, f in L], was
         done = "ALL"
     else:
         done, M = "", list(was)
@@ -54,6 +63,7 @@ def change(context, o, **new):
             lettres.dress(o, which, **new)
         _renew(o)
         bpy.ops.object.mode_set(mode="EDIT")
+        _rechoisit(which)
         show(o)
         sweep()
         return done

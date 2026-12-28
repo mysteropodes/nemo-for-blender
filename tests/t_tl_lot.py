@@ -57,7 +57,8 @@ def e18():
 def e23():
     a, b, c = neuf("A", "B", "C"); cles(a); choix(a); prend(a, 11, 21); sc.frame_set(50); NK.keys_copy(); NK.keys_paste(); ok("23 même calque", F(a) == [1, 11, 21, 31, 50, 60], F(a)); ok("23 valeurs", [round(k.co.y, 3) for k in K(a)][-2:] == [5, 0])
     choix(b, c); sc.frame_set(5); NK.keys_paste(); ok("23 vers deux calques", F(b) == F(c) == [5, 15], (F(b), F(c)))
-    prend(a, 1); prend(b, 5); NK.keys_copy(); choix(c); sc.frame_set(40); NK.keys_paste(); ok("23 de plusieurs calques : chacun retrouve les siennes", 40 in F(a) and 44 in F(b) and 40 not in F(c), (F(a), F(b), F(c)))
+    prend(a, 1); prend(b, 5); prend(c); NK.keys_copy(); choix(a, b); sc.frame_set(40); NK.keys_paste(); ok("23 de plusieurs calques, sur les mêmes : chacun retrouve les siennes", 40 in F(a) and 44 in F(b) and 40 not in F(c), (F(a), F(b), F(c)))
+    choix(c); sc.frame_set(70); NK.keys_paste(); ok("23 de plusieurs calques, sur un autre : celui du haut de la liste y va", 74 in F(c) and 70 not in F(c) and 70 not in F(a) and 74 not in F(b), (F(a), F(b), F(c)))
     t = a; T.prepare_opacity(a); n = lay("NULL", "N"); a["ak_opacite"] = 30.0; a.keyframe_insert('["ak_opacite"]', frame=3); prend(a); [setattr(k, "select_control_point", True) for k in K(a, '["ak_opacite"]')]; NK.keys_copy(); choix(n); r = lance(NK.keys_paste); ok("23 propriété absente : sautée sans erreur", not [f for f in T.curves_of(n)] or "ak_opacite" in n, r)
     choix(b); prend(b, 5); NK.keys_copy(); sc.frame_set(15); y = K(b)[0].co.y; NK.keys_paste(); ok("23 sur une clé existante : sa valeur change, pas de double", F(b).count(15) == 1 and abs(K(b)[1].co.y - y) < 1e-4, F(b))
 def e24():

@@ -118,7 +118,7 @@ def check(o):
         q = read(o, k)
         old = [f for f in mid if any((v := get(dr, OWN)) is not None and v.any() for dr in at(o, f))]
         if q["live"] and e is not None and ks[e] == "FULL" and e - k > 1:
-            if q["sig"] != mark(o, k, e, q) or not mid:
+            if q["sig"] != mark(o, k, e, q) or not mid and e - k > max(1, q["step"]):      # un pas plus long que l'intervalle n'y pose rien
                 compute(o, k, e, q, mid)
                 n += 1
         elif old and (q["live"] or not q["step"]):      # la clé d'arrivée ou de départ a disparu : ses intermédiaires aussi

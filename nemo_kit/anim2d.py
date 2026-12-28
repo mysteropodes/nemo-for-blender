@@ -44,7 +44,8 @@ def after(ks, f):
 
 def remap(o, move):
     """Déplace des images clés {ancienne: nouvelle}, toutes ensemble ; celles qui sont à l'arrivée sont remplacées"""
-    from . import encres
+    from . import dessins_curseur, encres
+    dessins_curseur.slider(o, {**{f: f for f in keys(o)}, **move})
     move = {a: b for a, b in move.items() if a != b}
     for lay in o.data.layers:
         have = {f.frame_number for f in lay.frames}

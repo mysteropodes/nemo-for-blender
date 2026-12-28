@@ -2,6 +2,7 @@
 Une valeur fixe est écrite telle quelle dans le reflet ; une valeur animée, ou qui remplace des clés, y arrive par un pilote ordinaire de Blender. Le fichier donne donc la même image sans le kit.
 Avant d'accorder un reflet avec son origine, comp_layer.py lui retire ses réglages ; il les lui remet ensuite. Ce qu'on a changé sur place dans un réglage exposé devient le réglage de l'exemplaire."""
 import json
+import math
 import re
 import bpy
 from . import expose, fx_noeuds, source_text, temps_lecture
@@ -53,8 +54,8 @@ def _ui(e, s, v):
     """Ce que le champ de Blender doit savoir : limites, unité, menu, valeur de l'original"""
     d = {"description": e.nom}
     if e.genre in ("NUM", "VEC"):
-        lim = 3.4e38
-        d |= {"min": e.bas if e.borne else -lim, "max": e.haut if e.borne else lim, "subtype": "ANGLE" if e.unite == "a" else "NONE", "default": v}
+        lim, u = 3.4e38, math.radians if e.unite == "a" else float      # un angle se borne en degrés, son champ compte en radians
+        d |= {"min": u(e.bas) if e.borne else -lim, "max": u(e.haut) if e.borne else lim, "subtype": "ANGLE" if e.unite == "a" else "NONE", "default": v}
         d |= {"soft_min": d["min"], "soft_max": d["max"]}
     elif e.genre == "COL":
         d |= {"min": 0.0, "max": 1.0, "soft_min": 0.0, "soft_max": 1.0, "subtype": "COLOR", "default": v}

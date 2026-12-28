@@ -11,6 +11,7 @@ import threading
 ICI = os.path.dirname(os.path.abspath(__file__))
 NOMS = {("darwin", "arm64"): "macos_arm64.dylib", ("linux", "x86_64"): "linux_x64.so", ("win32", "AMD64"): "windows_x64.dll"}
 _lib, _infos, _marques, _valeurs = [None, False], {}, {}, {}
+a_ouvrir = [lambda p: p]                                # sous Windows, rive_calque donne une copie : ouvert, ce fichier empêcherait Blender de mettre le kit à jour
 
 
 def lib():
@@ -20,7 +21,7 @@ def lib():
         p = os.environ.get("NEMO_RIVE") or os.path.join(ICI, "moteurs", "lecteur_rive_" + NOMS.get((sys.platform, platform.machine()), ""))
         if os.path.isfile(p):
             try:
-                _lib[0] = _declare(C.CDLL(p))
+                _lib[0] = _declare(C.CDLL(a_ouvrir[0](p)))
             except OSError as e:
                 print("Nemo Kit : lecteur Rive illisible :", e)
     return _lib[0]

@@ -72,6 +72,9 @@ def garde(s, nom):
         else:
             s[ID] = was
         raise
+    for q in bpy.data.scenes:                           # l'ancienne version, encore dans ce projet, n'est plus ce modèle
+        if q != s and q.get(ID) == i:
+            del q[ID]
     r = s.render
     _ecrit(i, {"nom": nom.strip(), "compo": s.name, "taille": [r.resolution_x, r.resolution_y], "duree": (s.frame_end - s.frame_start + 1) / (r.fps / r.fps_base), "reglages": len(expose.listed(s)), "fait": time.time()})
     return i

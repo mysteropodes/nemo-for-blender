@@ -34,6 +34,10 @@ The brushes (`nemo_kit/brosses_animation.py`) and their textures (`nemo_kit/bros
 | **MyPaint brushes**, sets by Marcelo Cerviño, Ramón Miranda, David Revoy and Brien Dieterle, <https://github.com/mypaint/mypaint-brushes> | 2B, 4H and 8B pencils, charcoal | CC0 |
 | **p5.brush** by Alejandro Campos Uribe, <https://github.com/acamposuribe/p5.brush> | the range from 2H to 2B, colored pencil, wax crayon, charcoal | MIT |
 
+## Google Fonts
+
+Nemo Kit does not include any of these fonts. `nemo_kit/polices_google.txt` is a list of their names and styles, made by `outils/polices_google.py` from two npm packages: **next** (MIT) and **google-font-metadata** (MIT). A font is downloaded from Google when you choose it, and stored in your project. Nearly all are under the SIL Open Font License, the others under the Apache License 2.0 or the Ubuntu Font License: they may be used in commercial work and stored in a document. See <https://fonts.google.com/attribution>.
+
 ## Installed separately, not included
 
 | What | Needed? | Author | Licence |

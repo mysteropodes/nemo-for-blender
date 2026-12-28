@@ -1,7 +1,7 @@
 """Reprendre des calques, ou une compo entière, d'un autre projet : on regarde ce qu'il contient sans l'ouvrir, puis on en copie ce qu'on a choisi"""
 import os
 import bpy
-from . import comp_layer, comp_lu, decor_marques, dossier, dossiers_lus, folders, precomp, renommer, sound
+from . import bench, cadence, comp_layer, comp_lu, decor_marques, dossier, dossiers_lus, folders, precomp, renommer, sound
 from .comp import drop_scene
 from .comp_cadre import ensure_frame
 from .comp_copie import loose
@@ -118,6 +118,18 @@ def nodes_of(loan, chosen):
     return walk(tree) if chosen else [n for n in tree if n[0] == "COLL" or n[1].type not in {"CAMERA", "LIGHT"} and not decor_marques.est(n[1])]
 
 
+def same_rate(context, s):
+    """La compo prêtée passe à la cadence de celle qui reçoit : ses calques gardent leur vitesse"""
+    home = context.window.scene
+    if abs(bench.fps(s) - bench.fps(home)) > 1e-3:
+        fps = bench.fps(home)
+        context.window.scene = s                        # certaines fonctions travaillent sur la compo ouverte
+        try:
+            cadence.set_fps(s, fps)
+        finally:
+            context.window.scene = home
+
+
 def layers(context, path, name, chosen=(), title=""):
     """Copie des calques et des dossiers d'une compo d'un autre projet dans la compo ouverte, dans un dossier à son nom, ou nommé title, s'il y en a plusieurs → leur nombre.
     chosen : [("OBJ" ou "COLL", nom)], vide pour tout prendre"""
@@ -127,6 +139,7 @@ def layers(context, path, name, chosen=(), title=""):
         nodes = nodes_of(loan, chosen)
         if not nodes:
             return 0
+        same_rate(context, loan.scene)
         home = dossier.inside(scene)
         line = dossiers_lus.branch(dossiers_lus.tree(scene), home)
         first = line[0][1] if line else None

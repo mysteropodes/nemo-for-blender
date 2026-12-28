@@ -303,7 +303,7 @@ class AK_OT_graph(bpy.types.Operator):
             p = l.parts[0][0].as_pointer()
             r = next((D[p][i] for m, _c, q, i in self.sel if m is l and abs(self.snap[p][1][i][0] - f) < .01), None)
             if r:
-                return f"{l.name} : {graph.number(l.value(r[1]) / l.mul + l.off, graph.UNITS.get(l.p, ''))}"
+                return f"{l.name} : {graph.number(l.value(r[1]) / l.mul + l.off, l.vraie)}"
         return "" if l.mul != 1 else f"{graph.number(d, l.unit)}"
 
     def pace(self, D, l, f, side, y, reach=None):
@@ -386,7 +386,7 @@ class AK_OT_graph(bpy.types.Operator):
                 if sel:
                     self.pace(D, l, f, -1, ya + d)
                     self.pace(D, l, f, 1, yb + d)
-                    if l is self.main[0] and abs(f - self.main[1]) < .01:
+                    if self.kind in ("KEY", "LINE") and l is self.main[0] and abs(f - self.main[1]) < .01:
                         say = f"{l.name} : {graph.number((ya if self.main[2] < 0 else yb) + d, l.unit + '/s')}"
         return say
 
@@ -427,7 +427,7 @@ class AK_OT_graph(bpy.types.Operator):
         if not lone:
             r[g + 1] = r[1] + (y - r[1]) / (x - r[0]) * (r[g] - r[0])
         rate = l.parts[0][1] * (y - r[1]) / (x - r[0]) * graph.fps(sc)
-        return f"{l.name} : vitesse {graph.number(rate, graph.UNITS.get(l.p, '') + '/s')}   influence {reach * 100:.0f} %" + ("   (Maj : garder la pente, Alt : séparer)" if not lone else "   (Maj : garder la pente)")
+        return f"{l.name} : vitesse {graph.number(rate, l.vraie + '/s')}   influence {reach * 100:.0f} %" + ("   (Maj : garder la pente, Alt : séparer)" if not lone else "   (Maj : garder la pente)")
 
     def stretch(self, D, mx, my, event):
         v, e, out = self.v, self.edge, []
@@ -530,7 +530,7 @@ def hover(context, event):
         l, n = z[1], z[2]
         q, sp = graph.points(l, sc)[n], sc.ak_graph_kind == "SPEED"
         y = q[1] if z[3] < 0 else q[2]
-        say = f"{l.name} : {graph.number(y / l.mul + l.off, graph.UNITS.get(l.p, '') + ('/s' if sp else ''))}   image {fr(q[0], 0)}"
+        say = f"{l.name} : {graph.number(y / l.mul + l.off, l.vraie + ('/s' if sp else ''))}   image {fr(q[0], 0)}"
     elif name == "LINE":
         say = z[1].name
     context.window.cursor_set({"HANDLE": "SCROLL_XY", "KEY": "DEFAULT", "BOX": EDGES.get(z[1], "DEFAULT") if name == "BOX" else "DEFAULT"}.get(name, "DEFAULT"))

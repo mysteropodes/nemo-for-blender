@@ -3,7 +3,7 @@ import os
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import fx_echelle, machine
+from . import fx_echelle, machine, son_fondu, sound
 
 # Le numéro de chaque format est écrit dans les projets : ne jamais le changer
 KINDS = [("MP4", "MP4 H.264", "Avec le fond de la compo", 0), ("H265", "MP4 H.265", "Avec le fond de la compo ; deux fois plus léger que le H.264, moins lu partout", 4),
@@ -145,6 +145,14 @@ def mix(s, path, opt):
     part = path + ".part" + end                         # le vrai nom seulement une fois le son complet
     if os.path.exists(part):
         os.remove(part)
+    with son_fondu.ecoute(s, sound.PATH):
+        _ecrit(part, box, codec, q)
+    if not os.path.exists(part) or not os.path.getsize(part):
+        raise RuntimeError("le son n'a pas été écrit")
+    os.replace(part, path + end)
+
+
+def _ecrit(part, box, codec, q):
     bpy.ops.sound.mixdown(filepath=part, container=box, codec=codec, mixrate=48000, channels="STEREO", check_existing=False, relative_path=False, **q)
     if bpy.app.version < (5, 3, 0):                     # Blender 5.2 rend la main avant d'avoir écrit, et ne dit pas quand il a fini
         t, size, still = time.time(), 0, time.time()
@@ -153,9 +161,6 @@ def mix(s, path, opt):
             n = os.path.getsize(part) if os.path.exists(part) else 0
             if n != size:
                 size, still = n, time.time()
-    if not os.path.exists(part) or not os.path.getsize(part):
-        raise RuntimeError("le son n'a pas été écrit")
-    os.replace(part, path + end)
 
 
 # ---------------------------------------------------------------- les choix, à l'écran
@@ -215,7 +220,7 @@ class AK_OT_export(Options, bpy.types.Operator):
             configure(s, self.kind, path, self)
             return {"FINISHED"}
         from . import renders
-        if renders._now:
+        if renders.busy():
             self.report({"INFO"}, "Un rendu est déjà en cours")
             return {"CANCELLED"}
         if self.kind == "SOUND" and not audible(s):

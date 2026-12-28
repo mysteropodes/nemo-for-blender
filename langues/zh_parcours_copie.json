@@ -1,0 +1,12 @@
+{
+"Copier un mouvement": "复制动画",
+"Choisis leurs clés": "选择它们的关键帧",
+"Tire un rectangle autour des clés du soleil et de la lune, dans la timeline.": "在时间轴中拖出矩形，框选太阳和月亮的关键帧。",
+"Copie-les": "复制它们",
+"‹Cmd+C› copie les clés choisies.": "‹Cmd+C› 复制所选关键帧。",
+"Choisis les deux autres": "选择另外两个",
+"Colle": "粘贴",
+"‹Cmd+V› colle à la tête de lecture : le premier copié va sur le premier choisi, l'autre sur le deuxième.": "‹Cmd+V› 在播放头处粘贴：第一个复制的对应第一个所选图层，另一个对应第二个。",
+"Les clés d'un seul calque se collent sur tous les calques choisis.": "单个图层的关键帧会粘贴到所有所选图层。",
+"Coller les clés de deux calques sur deux autres": "将两个图层的关键帧粘贴到另外两个图层"
+}

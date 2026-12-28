@@ -8,7 +8,7 @@ import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, PointerProperty
 from mathutils import Vector
 from mathutils.geometry import convex_hull_2d
-from . import bench, cadres, expr_notes, exprs, follow, physique_cles, traj_cles
+from . import ancre, bench, cadres, expr_notes, exprs, follow, liens_lus, physique_cles, traj_cles
 from .comp import size_units
 from .physique_notes import KEEP
 from .reperes import ROT, T
@@ -207,7 +207,7 @@ def body(o, M, still):
     P = P or [Vector((x, y, 0)) for x, y in {(round(c.x, 6), round(c.y, 6)) for c in cadres.box(o)}]
     P = [M @ Vector((p.x, p.y, 0)) for p in P]
     P = list({(round(p.x, 5), round(p.y, 5)) for p in P})
-    ox, oy, a = M.translation.x, M.translation.y, math.atan2(M[1][0], M[0][0])
+    (ox, oy, _oz), a = M.translation if still else M @ ancre.point(o), math.atan2(M[1][0], M[0][0])      # la position écrite est celle du point d'ancrage
     q = _round(P)
     if q:
         b = Body(q[1], q[2], a, r=q[0], still=still)
@@ -329,7 +329,7 @@ class AK_OT_physics(bench.Op, bpy.types.Operator):
         ok = lambda o: o.type in {"CURVE", "FONT", "MESH", "GREASEPENCIL"}
         still = [o for o in s.objects if o.get(ROLE) == "STILL" and ok(o) and o.ak_visible]
         P = [o for o in bench.picked(context) if ok(o) and o not in still]
-        L = [o for o in P if not (expr_notes.on(o, "location") or expr_notes.on(o, ROT) or traj_cles.on(o) or follow.spec(o))]
+        L = [o for o in P if not (any(expr_notes.on(o, p) or liens_lus.drivers(o, p) for p in ("location", ROT)) or traj_cles.on(o) or follow.spec(o))]
         if not P:
             return self.no("Sélectionner les calques qui doivent tomber")
         if not L:

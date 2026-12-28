@@ -17,10 +17,11 @@ ok("un projet fait en anglais : le kit retrouve ses modificateurs", [m.name for 
 ok("… leurs pilotes suivent", [d.data_path for d in o.animation_data.drivers] == ['modifiers["Trait qui tremble"].show_viewport'], [d.data_path for d in o.animation_data.drivers])
 ok("… et ceux qui ne sont pas au kit gardent leur nom", [m.name for m in q.modifiers] == list(VIEUX), [m.name for m in q.modifiers])
 g = bpy.data.objects.new("dessin", bpy.data.grease_pencils.new("dessin")); sc.collection.objects.link(g); g.modifiers.new("Drawing Slider", "GREASE_PENCIL_TIME"); A.modifs(); ok("le dessin au curseur aussi", [m.name for m in g.modifiers] == ["Dessin au curseur"], [m.name for m in g.modifiers])
-p = bpy.utils.extension_path_user(A.__package__, create=True); old = os.path.join(os.path.dirname(p), "after_kit"); side = p + "_test"
-if not os.path.exists(old):
-    os.rename(p, side); os.makedirs(old + "/prereglages")
-    json.dump({"b": [{"op": "after_kit.find"}]}, open(old + "/barres.json", "w")); open(old + "/prereglages/x.json", "w").write("{}")
-    A._files(); ok("réglages repris", json.load(open(p + "/barres.json")) == {"b": [{"op": "nemo_kit.find"}]} and os.path.isfile(p + "/prereglages/x.json")); ok("anciens laissés en place", os.path.isfile(old + "/barres.json"))
-    shutil.rmtree(p); shutil.rmtree(old); os.rename(side, p)
+vrai = bpy.utils.extension_path_user; p = os.path.join(OUT, "ancien_nom", "nemo_kit"); old = os.path.join(os.path.dirname(p), "after_kit"); shutil.rmtree(os.path.dirname(p), ignore_errors=True)     # à part : sous Windows, le vrai dossier est pris par la police de l'habillage
+os.makedirs(p); os.makedirs(old + "/prereglages"); bpy.utils.extension_path_user = lambda *_a, **_k: p
+json.dump({"b": [{"op": "after_kit.find"}]}, open(old + "/barres.json", "w")); open(old + "/prereglages/x.json", "w").write("{}")
+A._files(); ok("réglages repris", json.load(open(p + "/barres.json")) == {"b": [{"op": "nemo_kit.find"}]} and os.path.isfile(p + "/prereglages/x.json")); ok("anciens laissés en place", os.path.isfile(old + "/barres.json"))
+bpy.utils.extension_path_user = vrai
+v = bpy.context.preferences.view; garde = v.font_path_ui; F = os.path.join(os.path.dirname(A.__file__), "fonts", "Manrope-Regular.ttf"); v.font_path_ui = F; A._font(); q = v.font_path_ui
+ok("la police quitte le dossier du kit : ouverte, elle empêcherait sa mise à jour sous Windows", q != F and "nemo_kit" in q and open(q, "rb").read() == open(F, "rb").read(), q); A._font(); ok("… une fois pour toutes", v.font_path_ui == q); v.font_path_ui = garde
 print("FIN")

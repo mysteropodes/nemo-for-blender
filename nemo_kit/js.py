@@ -3,7 +3,6 @@ livré avec le kit (dossier wheels, sources dans moteur). NEMO_KIT_JS=<biblioth�
 NEMO_KIT_JS=kit prend celui du dossier wheels, même sur Mac."""
 import ctypes as C
 import glob
-import hashlib
 import json
 import os
 import re
@@ -116,7 +115,7 @@ class Quick:
     @staticmethod
     def path():
         p = os.environ.get("NEMO_KIT_JS")
-        return p if p and p != "kit" else own(*shipped())
+        return p if p and p != "kit" else rangement.copie("moteur", *shipped())
 
     @staticmethod
     def load():
@@ -177,29 +176,6 @@ def shipped():
     import nemo_js
     with open(nemo_js.LIB, "rb") as f:
         return os.path.basename(nemo_js.LIB), f.read()
-
-
-def own(name, data):
-    """Notre copie du moteur, la seule qu'on ouvre. Windows verrouille une bibliothèque ouverte : si c'était celle de Blender, il ne pourrait plus la remplacer
-    quand on éteint, rallume ou met à jour le kit, et ne la remettrait jamais. Le nom suit le contenu : une nouvelle version s'écrit à côté de l'ancienne."""
-    import bpy
-    d = rangement.dossier("moteur")
-    p = os.path.join(d, hashlib.sha256(data).hexdigest()[:12] + "-" + name)
-    if not os.path.isfile(p) or os.path.getsize(p) != len(data):
-        t = f"{p}.{os.getpid()}"
-        with open(t, "wb") as f:
-            f.write(data)
-        try:
-            os.replace(t, p)
-        except OSError:                                 # un autre Blender vient d'écrire la même
-            os.remove(t)
-    for q in glob.glob(os.path.join(glob.escape(d), "*-" + name)):
-        if q != p:
-            try:
-                os.remove(q)                            # les anciennes ; sous Windows, celle d'un Blender ouvert reste jusqu'à la prochaine fois
-            except OSError:
-                pass
-    return p
 
 
 def lib():

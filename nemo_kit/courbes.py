@@ -1,9 +1,11 @@
 """Les courbes d'animation d'un objet, vues sans rien d'autre du kit"""
 import numpy as np
+from .decor_objets import porte
 from .reperes import T
 
 
 def _drop(o, path, i=None):
+    o, path = porte(o, path)
     act = o.animation_data.action
     for layer in getattr(act, "layers", ()):
         for strip in layer.strips:

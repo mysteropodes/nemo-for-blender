@@ -1,6 +1,6 @@
 """Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit"""
 import bpy
-from . import nuls_points_ui
+from . import calques_dessous, nuls_points_ui
 from .outil_actif import current
 from .tools import under
 from .units import T, comp_view
@@ -42,7 +42,8 @@ class AK_OT_view_menu(bpy.types.Operator):
             return {"FINISHED"}
         was, at = context.selected_objects, (event.mouse_region_x, event.mouse_region_y)
         active = context.view_layer.objects.active
-        bpy.ops.view3d.select("EXEC_DEFAULT", location=at, deselect_all=True)
+        if not calques_dessous.tenu(context, *at):
+            bpy.ops.view3d.select("EXEC_DEFAULT", location=at, deselect_all=True)
         hit = context.selected_objects
         if hit and hit[0] in was:                       # déjà choisi : le menu agit sur toute la sélection
             for o in was:
@@ -50,7 +51,7 @@ class AK_OT_view_menu(bpy.types.Operator):
             context.view_layer.objects.active = active if active in was else hit[0]
         context.window_manager.ak_matte_on = ""
         T().redraw()
-        bpy.ops.wm.call_menu(name="AK_MT_layer" if hit else "AK_MT_new")
+        bpy.ops.wm.call_menu(name="AK_MT_layer_ici" if hit and calques_dessous.note(context, *at) else "AK_MT_layer" if hit else "AK_MT_new")
         return {"FINISHED"}
 
 

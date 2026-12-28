@@ -71,6 +71,21 @@ def lookup(net, node):
     return node.inputs[0].links[0].from_socket if node.inputs[0].is_linked else net("ShaderNodeTexCoord").outputs["UV"]
 
 
+def instead(net, node, color, alpha):
+    """Tout ce qui lisait l'image du calque lit désormais cette couleur et cette transparence ; clean() sait revenir en arrière"""
+    for s, v in ((node.outputs["Color"], color), (node.outputs["Alpha"], alpha)):
+        to = [l.to_socket for l in s.links]
+        if s.name == "Color":
+            m = chained(net("ShaderNodeMix", {0: 1.0, 6: s, 7: v}, data_type="RGBA"), 6)
+            out = m.outputs[2]
+        else:
+            m = chained(net("ShaderNodeMix", {0: 1.0, 2: s, 3: v}, data_type="FLOAT"), 2)
+            out = m.outputs[0]
+        m["ak_rend"] = 1
+        for q in to:
+            net.tree.links.new(out, q)
+
+
 def drive(o, m, sid, name, part=None):
     c = o.driver_add(f'modifiers["{m.name}"].properties.inputs.{sid}.value', *(() if part is None else (part,)))
     for k in list(c.modifiers):

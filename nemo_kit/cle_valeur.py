@@ -1,7 +1,7 @@
 """Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture"""
 import bpy
 from bpy.props import FloatVectorProperty, IntProperty, StringProperty
-from . import drawings, fx, source_text, tl_data, tl_keys
+from . import drawings, fx, source_text, temps_lecture, tl_data, tl_keys, decor_objets
 from .tl_ops_base import UNDO
 from .units import T
 
@@ -30,17 +30,20 @@ class AK_OT_key_value(bpy.types.Operator):
     value: FloatVectorProperty(name="Valeur", size=4, precision=2)
 
     def setup(self, context):
-        self.o, self.ci = context.scene.objects.get(self.name), None if self.index < 0 else self.index
+        self.o, self.ci = decor_objets.trouve(context.scene, self.name), None if self.index < 0 else self.index
         self.cells = cells(self.o, self.path, self.ci) if self.o else []
         return bool(self.cells) and not self.o.hide_select
 
     def at(self, context, f, do):
         """Fait do() avec la scène à l'image de la clé, puis revient"""
         sc = context.scene
-        now = sc.frame_current
-        sc.frame_set(round(f + T().late(self.o, self.path)))
+        now, g = sc.frame_current, temps_lecture.when(sc, self.o, f)
+        if g is None:                                   # la compo posée ne passe jamais par cette image
+            return False
+        sc.frame_set(int(g), subframe=g - int(g))
         do()
         sc.frame_set(now)
+        return True
 
     def read(self):
         for n, i in enumerate(self.cells):
@@ -49,7 +52,9 @@ class AK_OT_key_value(bpy.types.Operator):
     def invoke(self, context, event):
         if not self.setup(context):
             return {"CANCELLED"}
-        self.at(context, self.frame, self.read)
+        if not self.at(context, self.frame, self.read):
+            self.report({"INFO"}, "La compo ne montre jamais cette image : sa clé se change dans la compo d'origine")
+            return {"CANCELLED"}
         self.was = tuple(self.value)
         return context.window_manager.invoke_props_dialog(self, width=240)
 
@@ -71,7 +76,8 @@ class AK_OT_key_value(bpy.types.Operator):
         def put():
             for i, v in todo:
                 T().write_value(self.o, self.path, i, v)
-                T().key_if_animated(context, self.o, self.path, i)
+                if not T().key_apart(context, self.o, self.path, i, f):
+                    T().key_if_animated(context, self.o, self.path, i)
         for f in frames(context, self.o, self.path, self.ci, self.frame) if todo else ():
             self.at(context, f, put)
         T().redraw()

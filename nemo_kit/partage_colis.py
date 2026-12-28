@@ -4,7 +4,7 @@ import json
 import os
 import zlib
 import bpy
-from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, partage_empreinte as E, partage_sur, precomp
+from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, garde_dessous, partage_empreinte as E, partage_sur, precomp
 from .comp import drop_scene, get_background, set_background
 from .comp_cadre import ensure_frame
 from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
@@ -267,7 +267,7 @@ def feuille(s):
                 continue
             c, k = n[1], dossier.ctl(n[1])
             if k is not None and E.PART in k:
-                out.append([k[E.PART], c.name, [c.ak_hide, c.ak_guide, c.ak_mode, c.color_tag, [round(v, 5) for v in c.ak_teinte], c.ak_teinte_choisie], [] if COMP in k else walk(n[2])])
+                out.append([k[E.PART], c.name, [c.ak_hide, c.ak_guide, c.ak_mode, c.color_tag, [round(v, 5) for v in c.ak_teinte], c.ak_teinte_choisie, garde_dessous.on(c)], [] if COMP in k else walk(n[2])])
         return out
     return walk(dossiers_lus.tree(s))
 
@@ -296,6 +296,8 @@ def _dossier(s, ctl, nom, r):
         w = getattr(c, p)
         if (list(w) if p == "ak_teinte" else w) != v:
             setattr(c, p, v)
+    if len(r) > 6 and r[6] != garde_dessous.on(c):      # une version d'avant ne l'envoie pas
+        garde_dessous.change(c, r[6])
     return c
 
 

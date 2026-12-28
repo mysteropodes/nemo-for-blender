@@ -4,7 +4,7 @@ Avec, la valeur vit dans une propriété du calque et trois contraintes natives 
 Ce qui est attaché au calque suit donc tout seul, et le rendu marche sans Nemo Kit."""
 import bpy
 from mathutils import Vector
-from . import ancre, physique_notes, reperes, tl_data, units
+from . import ancre, cles_vers, physique_notes, reperes, tl_data, units
 from .ancre import HOME, KEY, NAME, PATH, SIDE, on, point
 from .comp import PX
 from .pivot_place import _offset, shift
@@ -88,11 +88,10 @@ def now(o):
 def receive(context):
     """Avant de coller des clés d'ancrage : les calques visés doivent avoir la propriété"""
     t = T()
-    srcs, picked = {c["obj"] for c in t.key_clipboard}, t.picked_layers(context)
+    vers = cles_vers.cibles(context)
     for c in t.key_clipboard:
         if c["path"] == PATH:
-            o = context.scene.objects.get(c["obj"])
-            for o in picked if len(srcs) == 1 and picked else [o] if o else []:
+            for o in vers.get(c["obj"], ()):
                 if able(o):
                     ensure(o)
 
@@ -172,7 +171,7 @@ def watch(context, o):
     """Chronomètre"""
     from . import expr_notes, expr_valeurs
     from .courbes import _drop
-    f = context.scene.frame_current
+    f = T().here(context, o, PATH)                           # au temps du calque
     if T().curves_for(o, PATH):
         v = expr_valeurs.raw(o, PATH, f)
         _drop(o, PATH)

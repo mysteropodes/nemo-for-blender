@@ -3,9 +3,10 @@ import time
 import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lu, decor, filmed, floating, folders, folders_ops, peek, projet_lu as P, projet_range, projet_zones as Z, reperes
+from . import comp_layer as cl, comp_lu, decor, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque
 from .reperes import T, a_blender, in_comp
 from .shortcuts import prefs
+from .sous_souris import under
 
 chosen = []                                             # clés choisies ; la dernière est celle que montre le haut du panneau
 shown = []                                              # clés des lignes affichées, de haut en bas
@@ -54,17 +55,6 @@ def aimed(context, x, y, L):
         return (arg,)
     d = P.find(arg, L) if kind else None
     return (context.window_manager.ak_projet_ici,) if d is None else (d.key[2:],) if d.kind == "FOLDER" else (d.home,)
-
-
-def under(context, x, y):
-    """(fenêtre, zone, région, x, y dans la région) sous la souris, même dans une autre fenêtre que celle d'où l'on tire"""
-    w, x, y = floating.sous(context.window, x, y)
-    for a in w.screen.areas if w else ():
-        if a.x <= x < a.x + a.width and a.y <= y < a.y + a.height:
-            R = [r for r in a.regions if r.width > 1 and r.x <= x < r.x + r.width and r.y <= y < r.y + r.height]
-            r = next((r for r in R if r.type != "WINDOW"), R[0] if R else None)
-            return (w, a, r, x - r.x, y - r.y) if r else None
-    return None
 
 
 # ---------------------------------------------------------------- poser dans la compo
@@ -181,7 +171,7 @@ def enter(op, context, x):
 
 
 class AK_OT_project_row(bpy.types.Operator):
-    "Clic : choisir. Double-clic : ouvrir une compo, déplier un dossier, ajouter un média à la compo. Glisser : ranger dans un dossier, ou poser dans la timeline ou dans la vue"
+    "Clic : choisir. Double-clic : ouvrir une compo, déplier un dossier, ajouter un média à la compo. Glisser : ranger dans un dossier, ou poser dans la timeline ou dans la vue. Alt+glisser sur un calque : remplacer son média"
     bl_idname = "nemo_kit.project_row"
     bl_label = "Élément du projet"
     bl_options = {"INTERNAL"}
@@ -212,6 +202,13 @@ class AK_OT_project_row(bpy.types.Operator):
         home = aimed(context, event.mouse_x, event.mouse_y, P.everything())
         _hold["over"] = home[0] if home else None
         put = [x for x in L if x.kind != "FOLDER"]
+        if home is None and projet_remplace.voulu(event, put):
+            folders_ops.drop = None
+            projet_remplace.suit(context, event, put[0])
+            redraw()
+            T().redraw()
+            return None, None, L, put
+        tire_calque.montre(None)
         s = next((x.ids[0] for x in put if x.kind == "COMP"), None)
         q = aim(context, event, s) if home is None and put else None
         if home is None and s is not None and in_comp(context.scene) and comp_lu.loops(context.scene, s):
@@ -231,6 +228,7 @@ class AK_OT_project_row(bpy.types.Operator):
         if event.type in {"MOUSEMOVE", "INBETWEEN_MOUSEMOVE"}:
             if not self.moved and max(abs(event.mouse_x - self.x), abs(event.mouse_y - self.y)) > T().px(5):
                 self.moved, _hold["key"] = True, self.key
+                tire_calque.commence()
             if self.moved:
                 self.track(context, event)
             return {"RUNNING_MODAL"}
@@ -238,11 +236,14 @@ class AK_OT_project_row(bpy.types.Operator):
         if not done and event.type not in {"RIGHTMOUSE", "ESC"}:
             return {"RUNNING_MODAL"}
         home, q, L, put = self.track(context, event) if done and self.moved else (None, None, (), ())
+        remplace = done and self.moved and home is None and projet_remplace.voulu(event, put)
         self.cancel(context)
         context.window.cursor_modal_restore()
         context.workspace.status_text_set(None)
         if done and not self.moved:
             self.click(context)
+        elif remplace:
+            projet_remplace.lache(self, context, event, put[0])
         elif home is not None:
             if sum(projet_range.put(x, home[0]) for x in L):
                 if home[0]:
@@ -266,6 +267,7 @@ class AK_OT_project_row(bpy.types.Operator):
 
     def cancel(self, context):
         folders_ops.drop, _hold["key"], _hold["over"] = None, "", None
+        tire_calque.finit()
 
 
 def size(x):

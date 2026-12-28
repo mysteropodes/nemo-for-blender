@@ -165,7 +165,7 @@ def clock(o, m, sid, name, i, scene):
     elif name == "Niveau":
         var("d", x, '["ak_db"]')
         d.expression, sid = "pow(10,d/20)", x.get("ak_sid")
-        from . import sound
+        from . import son_fondu, sound
         there = lambda: scene.sequence_editor and scene.sequence_editor.strips_all.get(sid or "")
         if not there():
             sound.settle(scene)
@@ -173,7 +173,11 @@ def clock(o, m, sid, name, i, scene):
         if there():                                     # hors de sa barre, le calque se tait ; lu sur la bande elle-même, donc aussi sans l'extension
             for n, p in (("a", "left_handle"), ("z", "right_handle")):
                 var(n, scene, f'sequence_editor.strips_all["{sid}"].{p}', "SCENE")
-            d.expression += "*(a<=frame<z)"
+            q = sound.fondus(x, scene)
+            if q:                                        # ses fondus, lus eux aussi sur la bande
+                for k, n in enumerate("mnpq"):
+                    var(n, scene, f'sequence_editor.strips_all["{sid}"]["{son_fondu.SUR}"][{k}]', "SCENE")
+            d.expression += "*(a<=frame<z)" + (son_fondu.formule(q, "mnpq") if q else "")
     elif "ak_remap" in x:
         var("r", x, '["ak_remap"]')
         d.expression = "r"

@@ -54,6 +54,7 @@ def calque(o, s):
     c, source = (kit("dossier").folder(o, s), kit("comp_lu").comp_of(o)) if kit("dossier").is_ctl(o) else (None, None)
     porte = c or o.active_material
     d["mode"] = getattr(porte, "ak_mode", "NORMAL") if porte else "NORMAL"
+    d["garde_la_transparence_du_dessous"] = bool(porte and "ak_garde" in porte)
     d["masques"] = [q.nom for _i, q in kit("caches").drawn(o)]
     if source:
         d["compo_posee"] = source.name

@@ -1,7 +1,7 @@
 """Commandes de la timeline : les images clés. Lisser, changer de forme, copier, décaler, aligner, aller de l'une à l'autre"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
+from . import cles_vers, decor_objets, drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
 from .reperes import T
 from .tl_ops_base import UNDO, _Keyed, free, influence, opaque
 
@@ -96,11 +96,14 @@ class AK_OT_keys_copy(_Keyed, bpy.types.Operator):
 
 
 class AK_OT_keys_paste(_Keyed, bpy.types.Operator):
-    "Coller les clés à la tête de lecture"
+    "Coller les clés à la tête de lecture, sur les calques choisis. Celles de plusieurs calques s'y rangent dans l'ordre de la liste, de haut en bas"
     bl_idname, bl_label, bl_options = "nemo_kit.keys_paste", "Coller les clés", UNDO
 
     def execute(self, context):
-        return drawings.paste(self, context)
+        r, n = drawings.paste(self, context), cles_vers.sans_place(context)
+        if n and "FINISHED" in r:
+            self.report({"INFO"}, f"{n} calque{'s' * (n > 1)} copié{'s' * (n > 1)} sans place : choisir autant de calques que de calques copiés")
+        return r
 
 
 class AK_OT_keys_nudge(_Keyed, bpy.types.Operator):
@@ -165,7 +168,7 @@ class AK_OT_keys_jump(_Keyed, bpy.types.Operator):
     def execute(self, context):
         t, sc = T(), context.scene
         f = sc.frame_current
-        X = [x for x in stops(context, t.picked_layers(context) or t.layers(context)) if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
+        X = [x for x in stops(context, decor_objets.choisis(context) or t.layers(context)) if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
         if not X:
             return {"CANCELLED"}
         sc.frame_set(round(min(X) if self.next else max(X)))
@@ -192,7 +195,7 @@ class AK_OT_key_here(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, done = T(), False
-        for o in free(context, t.picked_or_active(context)):
+        for o in free(context, decor_objets.pris(context.scene) or t.picked_or_active(context)):
             if self.prop == "T" and not opaque(o):
                 continue
             if self.prop == "T":

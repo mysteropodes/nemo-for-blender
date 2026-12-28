@@ -72,6 +72,7 @@ class AK_MT_letters_font(bpy.types.Menu):
         l.separator()
         l.operator_context = "INVOKE_DEFAULT"
         l.operator("nemo_kit.letters", text="Ouvrir une police…", icon="FILE_FOLDER").do = "OPEN"
+        l.operator("nemo_kit.google_font", text="Google Fonts…", icon="WORLD")
 
 
 def draw(l, context):

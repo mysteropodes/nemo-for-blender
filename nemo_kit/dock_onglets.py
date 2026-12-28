@@ -2,9 +2,9 @@
 Blender ne dit pas où il a dessiné ses onglets : on refait son calcul (interface_panel.cc, panel_category_tabs_draw)."""
 import blf
 import bpy
-from . import docking, panes, peek, voir, zones
+from . import docking, onglets_icones, panes, peek, voir, zones
 
-BANDE = 20                                              # largeur de la bande d'onglets, en points d'interface
+bande = onglets_icones.bande                            # largeur de la bande d'onglets, en points d'interface
 
 
 def region_volets(context):
@@ -48,9 +48,10 @@ def onglets(g, r, context):
         return []
     blf.size(0, context.preferences.ui_styles[0].widget.points * u)
     marge, entre = round(6 * u) + 2 * max(1, round(context.preferences.system.pixel_size)), round(4 * u)
+    carre = round(bande() * u) - 3 if onglets_icones.actif() else 0      # en icônes, tous les onglets ont la même hauteur
     out, y = [], r.height - entre
     for n in L:
-        h = round(blf.dimensions(0, n)[0]) + 2 * marge
+        h = carre or round(blf.dimensions(0, n)[0]) + 2 * marge
         out.append((n, y - h, y))
         y -= h + entre
     if y < 0:                                           # la bande ne tient pas : Blender la serre, ou la fait défiler
@@ -62,7 +63,7 @@ def onglets(g, r, context):
 def bord(r):
     """Où finissent les volets et où commence la bande d'onglets"""
     u = bpy.context.preferences.system.ui_scale
-    return max((q[3] for q in peek.panels(r)), default=r.width - BANDE * u)
+    return max((q[3] for q in peek.panels(r)), default=r.width - bande() * u)
 
 
 def quoi(context, x, y):
@@ -76,7 +77,7 @@ def quoi(context, x, y):
     if k:
         return "volet", k
     T = onglets(g, r, context)
-    if x < r.width - BANDE * u or not T:
+    if x < r.width - bande() * u or not T:
         return None
     n = next((n for n, a, b in T if a <= y <= b), None)
     if n:

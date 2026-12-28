@@ -83,10 +83,10 @@ def pick(n):
 
 
 def save(n):
-    """Garde les réglages sous ce nom. Un modèle du kit ne s'écrase pas"""
-    n = n.strip() or "Ma brosse"
-    while n in bt.MODELES or n == PLAIN:
-        n += " 2"
+    """Garde les réglages sous ce nom. Une autre brosse du même nom ne s'écrase pas, du kit ou à soi"""
+    if n.strip() != held().nom or not mine(held().nom):
+        n = free(n)
+    n = n.strip()
     _etat["mes"][n] = values()
     held().nom = n
     keep()
@@ -175,6 +175,7 @@ def clean(v):
 
 def load():
     d, b = fichiers.store(FILE, None)[1], held()
+    _etat["lu"] = b is not None
     if b is None or not isinstance(d, dict):
         return
     _etat["mes"] = {str(n): clean(v) for n, v in d.get("mes", {}).items()} if isinstance(d.get("mes"), dict) else {}
@@ -204,6 +205,8 @@ class Trait:
         F, T = np.array(g.F, float), np.array(g.H, float)
         if closed and len(P) > 1 and np.abs(P[0] - P[-1]).max() > 1e-6:
             P, F, T = np.r_[P, P[:1]], np.r_[F, F[:1]], np.r_[T, T[-1:] + .02]
+        if last and np.ptp(P, axis=0).max() < g.r * g.wide * .5:      # juste un point : ses pointes le rendraient invisible
+            self.b = {**self.b, "debut": 0, "fin": 0}
         L = [(q, w / g.wide, a) for q, w, a in self.rows(P, F, T, g.r * g.wide)]
         if self.b["sorte"] == "FILL" and last and len(P) > 2:
             traits_pose.write(dr, n, [], g.home, [])
@@ -334,6 +337,13 @@ class AK_Brosse(bpy.types.PropertyGroup):
 
 
 @bpy.app.handlers.persistent
+def _quitte(*_):
+    """Avant d'ouvrir un autre fichier ou de fermer Blender : les réglages changés depuis que la brosse est prise"""
+    if _etat["lu"] and changed():
+        keep()
+
+
+@bpy.app.handlers.persistent
 def _loaded(*_):
     load()
 
@@ -346,6 +356,8 @@ def register():
     bpy.utils.register_class(AK_Brosse)
     bpy.types.WindowManager.ak_brosse = PointerProperty(type=AK_Brosse)
     bpy.app.handlers.load_post.append(_loaded)
+    for h in (bpy.app.handlers.load_pre, bpy.app.handlers.exit_pre):
+        h.append(_quitte)
     if bpy.app.background:
         return
     bpy.app.timers.register(_first, first_interval=.1)
@@ -356,5 +368,8 @@ def unregister():
         bpy.app.timers.unregister(_first)
     if _loaded in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_loaded)
+    for h in (bpy.app.handlers.load_pre, bpy.app.handlers.exit_pre):
+        if _quitte in h:
+            h.remove(_quitte)
     del bpy.types.WindowManager.ak_brosse
     bpy.utils.unregister_class(AK_Brosse)

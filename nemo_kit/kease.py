@@ -2,7 +2,7 @@
 Kease demande normalement cette liste à l'éditeur de Blender, qui la rend vide quand notre timeline dessine les calques à sa place."""
 import sys
 import bpy
-from . import traj
+from . import decor_objets, traj
 from .kease_appel import TREE, _quiet, there
 from .reperes import T, in_comp
 
@@ -30,7 +30,7 @@ def _fcurves():
     from . import drawings, tween
     if drawing(c):
         return tween.lend(c)
-    objs = [o for o in t.layers(c) if not o.hide_select]
+    objs = [o for o in decor_objets.porteurs(c) if not o.hide_select]
     traj.guard([o for o in objs if o.select_get()])
     return [f for f in t.all_curves(objs) if not drawings.mine(f) and len(f.keyframe_points) and not f.lock and not (f.group and f.group.lock)]
 

@@ -31,11 +31,19 @@ def scale(o, p, i):
     return valeurs.to_ae(o, p, i, 1.0) - b, b
 
 
-def source(o, p):
+def source(o, p, ci=None):
+    """Le calque suivi ; ci : par cet axe seulement"""
     for d in drivers(o, p):
+        if ci is not None and d.array_index != ci:
+            continue
         for v in d.driver.variables:
             return v.targets[0].id
     return None
+
+
+def tous(n):
+    """Les liens d'une propriété : un seul, ou un par axe"""
+    return [n, *n.get("autres", ())]
 
 
 def shown(o, p):
@@ -48,8 +56,11 @@ def shown(o, p):
         return ("⚠ " + (f"ligne {r['line']} : " if r.get("line") else "") + r["err"] + "   " if r.get("err") else "" if r["on"] else "(éteinte) ") + s
     n = notes(o).get(p)
     if n and drivers(o, p):
-        s, src = n["text"], source(o, p)
-        return f"{s}   ← {src.name} : {fx_pile.label(src, n['src'])}" if src and n.get("src") else s
+        out = []
+        for q in tous(n):                               # X suit un calque, Y un autre
+            s, src = q["text"], source(o, p, q.get("ci"))
+            out.append(f"{s}   ← {src.name} : {fx_pile.label(src, q['src'])}" if src and q.get("src") else s)
+        return "     ".join(out)
     fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
     for fc in T().curves_for(o, p):
         for m in fc.modifiers:
@@ -93,7 +104,7 @@ def loops(o, p, src, sp):
         if q in seen:
             continue
         seen.add(q)
-        todo += [(v.targets[0].id, notes(q[0]).get(q[1], {}).get("src", q[1])) for d in drivers(*q) for v in d.driver.variables]
+        todo += [(v.targets[0].id, re.sub(r"\[\d+\]$", "", v.targets[0].data_path)) for d in drivers(*q) for v in d.driver.variables]
     return False
 
 
@@ -158,7 +169,11 @@ def put(o, p, ci, text, src=None, sp=None, sci=None):
         except SyntaxError:
             return "Expression mal écrite"
         build.append((i, e, used))
-    remove(o, p, keep=False)
+    others = [q for q in tous(notes(o).get(p, {})) if q and q.get("ci") != ci and any(d.array_index not in mine for d in drivers(o, p))] if ci is not None and not expr_notes.rec(o, p) else []
+    if others:                                          # les autres axes gardent leur lien
+        o.driver_remove(p, ci)
+    else:
+        remove(o, p, keep=False)
     for i, e, used in build:
         d = (o.driver_add(p) if i is None else o.driver_add(p, i)).driver
         d.type = "SCRIPTED"
@@ -168,7 +183,7 @@ def put(o, p, ci, text, src=None, sp=None, sci=None):
             x.targets[0].id, x.targets[0].data_path = src, q
         d.expression = e
     n = notes(o)
-    n[p] = {"text": text.strip(), "src": sp, "ci": ci, "sci": sci}
+    n[p] = {"text": text.strip(), "src": sp, "ci": ci, "sci": sci} | ({"autres": [{k: v for k, v in q.items() if k != "autres"} for q in others]} if others else {})
     o["ak_links"] = json.dumps(n)
     o.update_tag()
 

@@ -193,22 +193,46 @@ o.name = "Carte"
 | poser une clé | `s.frame_set(25); o.ak_x = 1500`, puis `o.keyframe_insert("location", frame=25)`, `"scale"`, `"rotation_euler"`, `'["ak_opacite"]'` |
 | adoucir ses clés | `O.ease(mode="BOTH")` |
 | changer un texte | `o.data.body = "Bonjour"` |
+| changer sa police | `O.google_font(police="Playfair Display", forme="Bold Italic")`, à partir de la 0.8.7 : une police de Google Fonts, mise dans le projet |
 | animer un texte | `O.animate_text(style="UP", by="0", out="IN")` |
+| souligner un texte | `O.underline()`, puis `o["fx1_lesquels"] = "2-3"; o.update_tag()` pour deux mots seulement ; `O.underline_look(i=1, look="vague")` change le trait, `O.underline_trace(i=1)` le dessine à partir de la tête de lecture |
 | poser un effet | `O.fx_add(kind="glow")` |
 | régler un effet | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animer ce réglage | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | écrire une expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
+| copier des clés sur d'autres calques | choisir les clés, `O.press(do="COPY")`, choisir les autres calques, `s.frame_set(40)`, `O.press(do="PASTE")` : de plusieurs calques, le premier va sur le premier choisi, de haut en bas, à partir de la 0.8.7 |
+| donner seulement l'expression à un autre calque | `O.expr_copy()`, choisir l'autre calque, `O.press(do="PASTE")` : sa valeur et ses clés restent |
 | changer le mode de fusion | `O.set_mode(mode="MULTIPLY")` |
+| ne montrer un calque que sur ce qui est dessous | `O.keep_alpha()` ; une deuxième fois l'enlève |
+| changer la qualité d'un flou | `O.fx_choice(i=1, key="qualite", v=1)` : 1 pour « Fine », 0 pour « Ancienne ». Pour Flou, Flou filé, Flou zoom et rotation, Lueur, Ombre et Masque. Un effet ajouté part à 1. Écrire directement dans `fx1_qualite` ne refait pas l'effet |
 | ranger un effet au-dessus d'un autre | `O.fx_place(i=3, avant=1)` : l'effet 3 passe juste avant l'effet 1 ; `avant=0`, tout en bas |
+| dupliquer un effet | `O.fx_pick(i=1)`, puis `O.duplicate()` : le double va juste après lui. Sans `fx_pick`, c'est le calque qui est dupliqué |
+| retourner un calque | `O.layer_flip(axe="X")` : la gauche passe à droite ; `"Y"`, le haut passe en bas |
+| glisser un calque dans le temps | `O.layers_slide(by=10)` : dix images plus tard, avec ses clés ; `to="START"` ou `"END"`, au bord de la compo |
+| faire un fondu du son | `o.ak_fondu_debut = 12; o.ak_fondu_fin = 25` : en images, sur le calque qui a le son ; 0 retire le fondu |
+| passer d'un son à l'autre | choisir les deux, puis `O.sound_fade(do="CROSS")` : sur l'endroit où ils se recouvrent, ou sur `frames=20` s'ils se touchent seulement. Aussi `"IN"`, `"OUT"`, `"NONE"` |
+| régler un texte | `O.text_touch(do="SIZE", by=10)` : dix pixels de plus. Aussi `"TRACK"` (en %), `"LEAD"` (en pixels), et `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
 | importer un fichier | `O.import_footage(filepath="/chemin/logo.svg")` : ses calques, dans un dossier de la compo ouverte |
 | importer un `.fla` | la même commande : chaque scène et chaque symbole devient une compo, et `bpy.context.window.scene` est la première scène |
+| montrer les onglets des volets en icônes | `O.tabs_icons()` : une deuxième fois remet le texte |
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
+| fermer des onglets de compos | `O.comp_tabs(do="OTHERS", name="Plan 3")` : `"CLOSE"`, `"OTHERS"`, `"RIGHT"` ou `"ALL"`. Aucune compo n'est effacée ; `O.open_comp(name="Plan 5")` remet son onglet |
 | défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |
+| montrer une scène 3D dans la compo | `O.decor(do="PLACE", scene="Plateau")` : la scène a sa caméra |
+| animer un objet de cette scène | `q = bpy.data.objects["Bateau"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, puis `O.decor_objet(do="ANIM")` pour voir ses clés dans la timeline |
+| choisir un objet de cette scène | `O.decor_objet(do="SHOW")` une fois : la scène 3D se déplie, et se replie la fois d'après. Ne choisir aucun calque dans la compo, puis `q.select_set(True, view_layer=q.users_scene[0].view_layers[0])` |
+| lui donner un aspect | `O.matiere(do="ASPECT", cle="or")` : `mat`, `satin`, `plastique`, `metal`, `chrome`, `or`, `verre`, `givre`, `neon`, `irise`, `aplat`, `dessin` |
+| lui donner une matière faite dans Blender | `O.matiere(do="PROJET", cle="Rouille")` ; `do="ORIGINE"` lui rend la sienne |
+| changer son opacité | `O.matiere(do="OPACITE")`, puis `q["ak_opacite"] = 40.0` |
+| choisir quand il paraît | la tête de lecture sur l'image, `O.decor_duree(do="TRIM_IN")` ou `"TRIM_OUT"` ; `"TOUT"` lui rend toute la durée |
+| lui ajouter un effet | `O.fx_add(kind="lisere")` : aussi `dissout`, `torsion`, `remous`, `eclat` et les effets de couleur |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
+
+Les allures d'un soulignement : `fin`, `simple`, `epais`, `points`, `tirets`, `vague`, `surligne`.
 
 Les modes : `NORMAL`, `MULTIPLY`, `SCREEN`, `OVERLAY`, `ADD`… `catalogue commandes set_mode` donne les 32.
 
@@ -228,9 +252,12 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Un script qui veut écrire un fichier, lancer une commande, exporter ou enregistrer le demande** dans une fenêtre de Blender. C'est à toi de répondre, pas à l'IA : dis-lui d'attendre et de te prévenir. La question s'affiche dans l'espace Motion, à droite, onglet **Scripts** : ailleurs, un message dit que le script attend, et où répondre (la 0.8.5 ne disait rien). Dans du code, `r.wait` dit qu'une question attend, alors que `r.err` et `r.log` restent vides. Sans fenêtre, personne ne peut répondre : fais faire l'export par `nemo.py rendre`, et l'enregistrement par `--vers`.
 - **`{'FINISHED'}` ne prouve pas qu'un `.jsx` a réussi.** Son erreur n'est qu'un avertissement. Lis `r.err`, ou passe par `nemo.py`.
 - **Le nom du module** : `bl_ext.user_default.nemo_kit` si tu as installé le kit depuis son `.zip`. Le mot du milieu change si tu l'as mis dans un autre dépôt d'extensions.
+- **Une police de Google Fonts se télécharge la première fois** : il faut *Autoriser l'accès en ligne* dans Préférences › Système. C'est à toi de l'autoriser, pas à l'IA. Ensuite elle sert sans réseau. Sans accès, ou si le nom ou le style n'existe pas, `O.google_font` échoue en disant pourquoi, et le texte garde sa police. Sans `forme`, c'est `Regular`.
 - **Deux calques ne peuvent pas porter le même nom dans un projet**, même dans deux compos : le second devient `Titre.001`. Relis `o.name` après l'avoir donné.
 - **Certaines commandes attendent la souris** : dessiner à la plume, glisser une poignée, choisir entre forme et masque. Elles ne servent à rien d'ici : le tableau donne de quoi faire pareil.
 - **Précomposer change des noms.** Les calques d'origine passent dans la nouvelle compo ; ceux qu'on voit ici s'appellent `Carte.001`, et le restent quand on défait. Relis `etat` après. Il donne aussi le mode de fusion de chaque calque, ses masques, et la compo que montre une compo posée (`compo_posee`).
+- **Un objet d'une scène 3D n'est pas un calque.** C'est l'objet de Blender, dans sa scène : ni `ak_x`, ni expression. Sa position est dans les unités de la scène 3D, sa rotation en radians, et la scène 3D partage le numéro d'image de la compo. L'intensité d'une lumière et la focale d'une caméra s'animent sur sa donnée : `q.data.keyframe_insert("energy", frame=0)`, `"lens"`.
+- **L'aspect d'un objet 3D est un effet.** Ses réglages sont des propriétés de l'objet, `q["fx1_metal"]`, `q["fx1_brillance"]`, de 0 à 100, avec le numéro de l'effet après `fx`. Ils s'animent avec `q.keyframe_insert('["fx1_metal"]', frame=0)`. Sa propre matière n'est pas modifiée : l'objet porte une copie.
 - **Un export ne remplace plus un fichier du même nom** quand il passe par `O.export` : la 0.8.6 écrit à côté, sous `film 2.mp4`.
 - **Le travail à plusieurs reste à toi.** Il est éteint tant que tu ne l'actives pas, et il ouvre ton projet à d'autres personnes : ne laisse pas une IA l'activer, ni accepter quelqu'un.
 - **Un serveur Linux sans écran** ne peut pas rendre avec `blender -b` seul s'il lui manque de quoi dessiner (`libEGL`). `xvfb-run -a blender -b …` marche, lentement s'il n'y a pas de carte graphique.
@@ -245,4 +272,12 @@ Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0
 
 Le 28 décembre 2026, sous Linux avec Nemo Kit 0.8.6 : `etat`, `image`, `rendre` sur un nom déjà pris, `nemo.masque`, les modes de fusion, l'ordre des effets, un point de tracé, précomposer et défaire.
 
-Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.
+Le même jour, sur la 0.8.7 en préparation : dupliquer un effet, retourner un calque, le glisser dans le temps, régler un texte, copier seulement une expression, garder la transparence du dessous, et `etat` qui le dit.
+
+Le même jour, sous Linux avec la 0.8.7 en préparation : `O.google_font`, sans fenêtre, avec le vrai Google Fonts.
+
+Le même jour, sous Linux avec la 0.8.7 en préparation : montrer une scène 3D, animer un de ses objets et une lumière, changer sa matière, son opacité et sa durée, voir leurs clés dans la timeline, rendre.
+
+Le même jour, sous Linux avec la 0.8.7 en préparation : les fondus du son, le fondu enchaîné, et l'export du son seul.
+
+Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265 et WebM.

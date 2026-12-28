@@ -1,7 +1,7 @@
 """Compo posée dans une autre : copier ses calques vers l'origine, ou de l'origine vers le reflet"""
 import bpy
 from mathutils import Matrix
-from . import ancre, attache, curves, dossier, dossiers_lus, folders, paint, parents_passages, precomp, reperes, temps_contenu
+from . import ancre, attache, curves, dossier, dossiers_lus, folders, garde_dessous, paint, parents_passages, precomp, reperes, temps_contenu
 from .comp_cadre import ensure_frame
 from .comp_empreinte import OWN, _moving, _write, sign
 from .comp_lien import every, scan, source, title
@@ -139,6 +139,8 @@ def _lay(to_scene, ns, box, to, dirs):
             d.ak_hide, d.ak_guide = n[1].ak_hide, n[1].ak_guide
             if d.ak_mode != n[1].ak_mode:
                 d.ak_mode = n[1].ak_mode
+            if garde_dessous.on(d) != garde_dessous.on(n[1]):
+                garde_dessous.change(d, garde_dessous.on(n[1]))
             folders._relink(to_scene, ["OBJ", to[x]], box)
             out.append(["COLL", d, _lay(to_scene, n[2], d, to, dirs)])
         else:

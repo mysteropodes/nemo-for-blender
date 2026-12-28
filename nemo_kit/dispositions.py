@@ -44,8 +44,9 @@ def own(k):
 
 def recode(d, write):
     """Dans le fichier, un onglet porte l'identifiant de son volet, pas son nom : la disposition survit à un changement de langue"""
-    N = {**{own(k): k for k in reversed(noms)}, **{n: tete(L) for L_ in START.values() for n, L in L_}}
-    back = {**{"@" + k: own(k) for k in noms}, **{"@" + tete(L): n for L_ in START.values() for n, L in L_}}
+    first = {tete(L): n for L_ in START.values() for n, L in L_}
+    N = {**{own(k): "=" * (own(k) != first.get(k, own(k))) + k for k in reversed(noms)}, **{n: k for k, n in first.items()}}       # « = » : le nom du volet, et non celui de l'onglet d'origine qu'il ouvre
+    back = {**{"@" + k: own(k) for k in noms}, **{"@" + k: n for k, n in first.items()}, **{"@=" + k: own(k) for k in noms}}
     f = (lambda n: "@" + N[n] if n in N else n) if write else (lambda n: back.get(n, n))
     d = copy.deepcopy(d)
     for L in d["G"].values():

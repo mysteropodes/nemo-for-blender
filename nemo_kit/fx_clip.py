@@ -3,7 +3,7 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, presets
+from . import decor_objets, curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -29,10 +29,12 @@ def chosen(context):
 
 def clear():
     picked.clear()
+    masque_vif.oublie()
 
 
 def pick(q, add=False):
     """Un seul genre à la fois : des effets, ou des propriétés"""
+    masque_vif.oublie()
     if add and picked and picked[0][0] == q[0]:
         picked.remove(q) if q in picked else picked.append(q)
     else:
@@ -71,7 +73,7 @@ def _drive(o, p):
     """L'expression, ou le lien fait au pickwhip"""
     r, n = expr_notes.rec(o, p), liens_lus.notes(o).get(p)
     if r:
-        return {"js": r["t"], "on": r["on"]}
+        return {"js": r["t"], "on": r["on"], "v": r.get("v")}
     if n and liens_lus.drivers(o, p):
         x = links.source(o, p)
         return {"text": n["text"], "src": x.name if x else "", "sp": n.get("src"), "ci": n.get("ci"), "sci": n.get("sci")}
@@ -136,7 +138,7 @@ def copy(context, link=False):
 def _redrive(o, p, d, of, move=None):
     """Repose l'expression ou le lien. move : le calque copié et le numéro de l'effet, avant et après"""
     if "js" in d:
-        e = expr_commandes.put(o, p, d["js"])
+        e = expr_commandes.put(o, p, d["js"], comme=d)
         if not d["on"]:
             expr_commandes.switch(o, p, False)
         return e
@@ -212,6 +214,8 @@ def paste_fx(context, o, d, frame, fps):
             o[fx_pile.prop(i, k)] = fx_pile.cast(here[k], v) if k in here else v
     if kind in fx_table.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
         del o[fx_pile.prop(i, "groupe")]
+    if kind in fx_table.FINE and "qualite" not in d["raw"]:   # copié d'un projet d'avant : son flou reste le même
+        o[fx_pile.prop(i, "qualite")] = 0.0
     if d["shape"]:
         fx_grains_vie.write(fx_grains_vie.tree(o, i), d["shape"]) if kind == "grains" else curves.points(o, i, d["shape"])
     if d["lut"] and not fx_lut.find(o, i, d["lut"]):
@@ -270,7 +274,7 @@ def paste_prop(context, o, d, frame, fps):
             for c in d["keys"]:
                 presets._write(o, c, p, frame, fps)
                 _light(o, p, c, frame, fps)
-        else:
+        elif d["v"] is not None:                        # « Copier l'expression seulement » n'emporte pas de valeur
             _set(context, o, p, d["v"], ci)
         if d["drive"]:
             e = _redrive(o, p, d["drive"], d["of"], None)
@@ -361,7 +365,7 @@ class AK_OT_fx_pick(bpy.types.Operator):
     i: IntProperty(options={"HIDDEN"})
 
     def invoke(self, context, event):
-        o = context.object
+        o = decor_objets.vise(context)
         if o is None:
             return {"CANCELLED"}
         now, me = time.monotonic(), (o.name, self.i)
@@ -381,7 +385,7 @@ class AK_OT_fx_pick(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def execute(self, context):
-        pick_fx(context.object, self.i)
+        pick_fx(decor_objets.vise(context), self.i)
         return {"FINISHED"}
 
     def modal(self, context, event):
@@ -390,7 +394,11 @@ class AK_OT_fx_pick(bpy.types.Operator):
             if not (x <= event.mouse_x < x + w and y <= event.mouse_y < y + h):
                 return {"FINISHED", "PASS_THROUGH"}
             return {"PASS_THROUGH"}
-        if event.value == "PRESS" and k in {"C", "X", "V"} and (event.oskey or event.ctrl):
+        if event.value == "PRESS" and k in {"C", "X", "V", "D"} and (event.oskey or event.ctrl) and not (k == "D" and event.shift):
+            if k == "D":                                # le bouton sous la souris garderait aussi Cmd+D pour lui
+                bpy.ops.nemo_kit.duplicate("EXEC_DEFAULT", True)
+                context.area.tag_redraw()
+                return {"FINISHED"}
             do = "LINK" if k == "C" and event.alt else {"C": "COPY", "X": "CUT", "V": "PASTE"}[k]
             if bpy.ops.nemo_kit.press.poll():
                 bpy.ops.nemo_kit.press("EXEC_DEFAULT", True, do=do)
@@ -411,7 +419,7 @@ class AK_OT_fx_forget(bpy.types.Operator):
     bl_options = {"INTERNAL"}
 
     def invoke(self, context, event):
-        if picked:
+        if picked or masque_vif.encore():
             clear()
             T().redraw()
         return {"PASS_THROUGH"}
@@ -439,7 +447,7 @@ class AK_OT_fx_rename(bpy.types.Operator):
     name: bpy.props.StringProperty(name="Nom")
 
     def invoke(self, context, event):
-        o = context.object
+        o = decor_objets.vise(context)
         self.name = next((fx_pile.title(o, n, k) for n, k, _on in fx_pile.stack(o) if n == self.i), "")
         return context.window_manager.invoke_props_dialog(self, width=280)
 
@@ -448,7 +456,7 @@ class AK_OT_fx_rename(bpy.types.Operator):
         self.layout.prop(self, "name", text="")
 
     def execute(self, context):
-        fx_pile.rename(context.object, self.i, self.name)
+        fx_pile.rename(decor_objets.vise(context), self.i, self.name)
         return {"FINISHED"}
 
 

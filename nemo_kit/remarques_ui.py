@@ -56,6 +56,8 @@ class AK_OT_remarque(bpy.types.Operator):
         return in_comp(context.scene) and context.mode == "OBJECT"
 
     def invoke(self, context, _event):
+        if any(m.bl_idname == "NEMO_KIT_OT_remarque" for w in context.window_manager.windows for m in w.modal_operators):
+            return {"CANCELLED"}                        # déjà en main
         a = next((a for a in partout(context) if a.type == "VIEW_3D" and a.spaces.active.region_3d.view_perspective == "CAMERA"), None)
         if a is None:
             self.report({"WARNING"}, "Ouvre la compo pour y commenter une image")

@@ -32,7 +32,7 @@ class AK_OT_canvas(bpy.types.Operator):
             bpy.ops.view3d.move("INVOKE_DEFAULT")
             return {"FINISHED"}
         self.p = self.at = on_plane(context, self.x, self.y)
-        self.carry = False
+        self.carry = self.flat = self.fresh = False
         if k == "ZOOM":
             self.z, self.off, self.alone = r3.view_camera_zoom, tuple(r3.view_camera_offset), not event.alt
         elif k in CAMERA:
@@ -67,7 +67,7 @@ class AK_OT_canvas(bpy.types.Operator):
                 self.report({"INFO"}, "Cliquer sur une image, une forme ou un texte")
                 return {"CANCELLED"}
             q = lay.matrix_world.inverted() @ self.p
-            self.o = puppet.add_pin(context, lay, q.x, q.y)
+            self.o, self.fresh = puppet.add_pin(context, lay, q.x, q.y), True
         focus(context, self.o)
         self.start = self.o.location.copy()
         context.window_manager.modal_handler_add(self)
@@ -121,7 +121,7 @@ class AK_OT_canvas(bpy.types.Operator):
                 zoom_at(context, self.x, self.y, self.z + (dx + dy) * .25)
         elif k in CAMERA:
             if self.cam.data.type == "ORTHO":           # le cadre reste exactement le même au moment du passage
-                place_camera(context.scene, "3D")
+                self.flat, self.cam = True, place_camera(context.scene, "3D")       # peut-être une autre : celle d'un passage en 3D précédent
                 context.view_layer.update()
                 self.m = self.cam.matrix_world.copy()
                 self.report({"INFO"}, "La compo passe en 3D pour que la caméra puisse bouger")
@@ -168,8 +168,15 @@ class AK_OT_canvas(bpy.types.Operator):
             context.region_data.view_camera_zoom, context.region_data.view_camera_offset = self.z, self.off
         elif self.tool in CAMERA:
             self.cam.matrix_world = self.m
+            if self.flat:                               # la compo était en 2D
+                place_camera(context.scene, "2D")
         elif self.tool == "PUPPET":
             self.o.location = self.start
+            if self.fresh:                              # le coin vient d'être posé : il repart
+                lay = self.o.parent
+                bpy.data.objects.remove(self.o)
+                puppet.build(lay)
+                focus(context, lay)
         elif self.o:
             bpy.data.objects.remove(self.o)
         return {"CANCELLED"}

@@ -3,7 +3,7 @@ En bas ne reste que la réglette de zoom, tenue par ses deux ronds."""
 import sys
 import bpy
 from .reperes import T, a_blender, in_comp
-from . import apercu_lecture
+from . import apercu_lecture, decor_objets
 
 TOOLS = (("ALIGN_LEFT", "k_left", "Aligner les clés choisies sur la première"), ("ALIGN_CENTER", "k_center", "Aligner les clés choisies au milieu"),
          ("ALIGN_RIGHT", "k_right", "Aligner les clés choisies sur la dernière"), None,
@@ -47,7 +47,7 @@ class AK_MT_preview(bpy.types.Menu):
 def chosen(context):
     """Au moins une clé choisie, sur un calque choisi"""
     t = T()
-    return bool(t) and any(k.select_control_point for o in t.picked_layers(context) for fc in t.curves_of(o) for k in fc.keyframe_points)
+    return bool(t) and any(k.select_control_point for o in decor_objets.choisis(context) for fc in t.curves_of(o) for k in fc.keyframe_points)
 
 
 def keys(l, context):

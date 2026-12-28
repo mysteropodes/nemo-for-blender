@@ -74,7 +74,7 @@ class AK_OT_trait_espace(Geste, bpy.types.Operator):
             return np.array((x, -y), float)
         a, d = espace.ray(context, x, y)
         p = espace.meet(self.m, a, d)
-        q = self.m.inverted() @ p if p else Vector((0, 0, 0))
+        q = self.m.inverted_safe() @ p if p else Vector((0, 0, 0))
         return np.array((q.x, -q.y)) * PX
 
     def push(self, event):

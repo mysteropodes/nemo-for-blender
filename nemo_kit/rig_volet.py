@@ -18,7 +18,7 @@ MODES = (("PIN", "Poser", "Cliquer pour poser les pins l'un après l'autre, du h
 # ---------------------------------------------------------------- les boutons
 def subdivide(o):
     """Un point au milieu de chaque segment, dans toutes les poses du tracé"""
-    from . import pen_points
+    from . import pen_points, trace
     cu, H = o.data, rig.hand(o)
     P, back = pen_points.read(cu), {}
 
@@ -37,8 +37,8 @@ def subdivide(o):
     ps = pen_points.poses(o)
     v = lambda x, y: Vector((x, y, 0))
     for k, sh in ps.items():
-        Q = denser([{"closed": s[0], "pts": [[v(*p[1:3]), v(*p[3:5]), v(*p[5:7]), bool(p[0])] for p in s[1:]]} for s in sh])
-        ps[k] = [[q["closed"], *([int(p[3]), *(round(c, 5) for h in p[:3] for c in h[:2])] for p in q["pts"])] for q in Q]
+        Q = denser([{"closed": s[0], "pts": [[v(*p[1:3]), v(*p[3:5]), v(*p[5:7]), bool(p[0])] for p in s[1:]], "plume": [trace.wide(p) for p in s[1:]]} for s in sh])
+        ps[k] = [[q["closed"], *([int(p[3]), *(round(c, 5) for h in p[:3] for c in h[:2]), *([w] if w else [])] for p, w in zip(q["pts"], q["plume"]))] for q in Q]
     pen_points.write(cu, denser(P))
     if ps:
         o["ak_poses"] = json.dumps(ps)

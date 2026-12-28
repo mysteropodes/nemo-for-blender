@@ -105,6 +105,12 @@ class Shelf(vitrine.Vitrine):
     def movable(self, key):
         return key[:1] != rayon.HERE
 
+    def posable(self, _key, is_dir):
+        return not is_dir
+
+    def partout(self, key):
+        return key[:1] != rayon.HERE and rayon.meta(key).get("genre") in {"CALQUES", "COMPO"}
+
     def tap(self, op, context, key, is_dir):
         if is_dir:
             rayon.choix.turn("plies", key)

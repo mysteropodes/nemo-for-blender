@@ -8,6 +8,7 @@ from .pen_points import poses
 from .reperes import T
 
 PATH = '["ak_trace"]'
+TIENT = "ak_poses_tenues"                               # les poses écrites depuis la 0.8.7 : un contour que la suivante n'a pas y attend la clé. Les autres le perdent aussitôt, et un vieux projet garde son image
 
 
 def flat(o):
@@ -40,14 +41,19 @@ def split(sp, n):
     return [q["closed"], *([int(p[3]), *(c for h in p[:3] for c in h[:2]), *([w] if w else [])] for p, w in zip(q["pts"], q["plume"]))]
 
 
-def mix(a, b, f):
-    """Mélange de deux poses. Nombres de points différents : la plus simple reçoit des points en plus, comme After"""
+def tenues(o):
+    return set(json.loads(o.get(TIENT, "[]")))
+
+
+def mix(a, b, f, tient=True):
+    """Mélange de deux poses. Nombres de points différents : la plus simple reçoit des points en plus, comme After.
+    tient : un contour que b n'a pas attend la clé pour partir"""
     out = []
     for x, y in zip(a, b):
         n = max(len(x), len(y)) - 1
         x, y = split(x, n) if len(x) - 1 < n else x, split(y, n) if len(y) - 1 < n else y
         out.append([x[0], *([int(p[0] and q[0]), *(u + (w - u) * f for u, w in zip(p[1:7], q[1:7])), *([wide(p) + (wide(q) - wide(p)) * f] if wide(p) or wide(q) else [])] for p, q in zip(x[1:], y[1:]))])
-    return out
+    return out + a[len(b):] if tient else out
 
 
 def put(o, sh):
@@ -82,7 +88,8 @@ def at(o, f):
     if a is None or b is None or a.interpolation == "CONSTANT" or round(a.co.y) == round(b.co.y):
         return ps[str(round((a or b).co.y))]
     t = (fc.evaluate(f) - a.co.y) / (b.co.y - a.co.y)
-    return mix(ps[str(round(a.co.y))], ps[str(round(b.co.y))], t)
+    x, y = ps[str(round(a.co.y))], ps[str(round(b.co.y))]
+    return mix(x, y, t, len(x) > len(y) and round(a.co.y) in tenues(o))
 
 
 def key(o, f):
@@ -96,6 +103,7 @@ def key(o, f):
     ps = {k: v for k, v in ps.items() if int(k) in used}
     ps[str(n)] = flat(o)
     o["ak_poses"], o["ak_trace"] = json.dumps(ps), float(n)
+    o[TIENT] = json.dumps(sorted(tenues(o) & used | {n}))
     o.keyframe_insert(PATH, frame=f)
 
 

@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 import bpy
-from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, etapes, fenetres_os, floating, kease, largeurs, panes, peek, rangement, units, vue_tournee, zones
+from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, etapes, fenetres_os, floating, kease, largeurs, onglets_icones, panes, peek, rangement, units, vue_tournee, zones
 from .dispositions import START, base, complete, ferme, fermes, fenetre, find, noms, origine, ou, ouvre, ramene, rend, tabs, tete, tidy
 
 FILE = "disposition.json"
@@ -152,6 +152,7 @@ def apply():
             if q and (len(q[1][1]) > 1 or len(_now["G"][q[0]]) == 1 or q[1] != _now["G"][q[0]][0]):
                 opt.discard("HIDE_HEADER")              # plusieurs volets dans l'onglet, ou un seul onglet, que Blender ne montre alors pas : il faut un titre pour les prendre. Et Blender met les volets sans titre avant tous les autres : ailleurs qu'en tête, l'onglet remonterait
             c.bl_idname, c.bl_category, c.bl_order, c.bl_options = f"{k}_{mark}", q[1][0] if q else _born[k]["bl_category"], i, opt | ({"DEFAULT_CLOSED"} if k in shut else set())
+    onglets_icones.pose(tabs(_now), _class, origine)
     for k in order:
         bpy.utils.register_class(_class[k])
     _done[0] = mark
@@ -513,6 +514,7 @@ def _collect():
     fermes[:] = [k for k, b in _born.items() if "DEFAULT_CLOSED" in (b["bl_options"] or ())]
     origine.clear()
     origine.update({k: b["bl_category"] for k, b in _born.items()})
+    onglets_icones.pose([("", [origine[k], [k]]) for k in _class], _class, origine)
 
 
 def _start():

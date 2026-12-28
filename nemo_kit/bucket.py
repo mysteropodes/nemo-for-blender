@@ -310,6 +310,16 @@ def style(context, at, shape, line=None):
 
 def pour(context, o, at, line=None):
     """Un clic (at), avec la direction du dégradé (line : deux points) → (réussi, message)"""
+    lay, f = o.data.layers.active or o.data.layers[0], context.scene.frame_current
+    void = shown(lay, f) is None
+    out = _pour(context, o, at, line)
+    if void and not out[0] and any(q.frame_number == f for q in lay.frames):      # rien de peint : pas de dessin vide en plus
+        lay.frames.remove(f)
+        anim2d.touch(o)
+    return out
+
+
+def _pour(context, o, at, line):
     for mine, go, _do in apart:
         if mine(o):
             drag["links"], drag["miss"] = [], None

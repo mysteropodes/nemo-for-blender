@@ -135,8 +135,8 @@ MOVES = ("location", "rotation_euler", "scale", "delta_scale", "delta_rotation_e
 
 
 def _values(o, live):
-    """Les réglages en nombres que lisent les pilotes et les matières : les écrire suffit, rien n'est à refaire"""
-    return [k for k in o.keys() if (k == "ak_opacite" or re.match(r"fx\d+_", k)) and isinstance(o[k], float) and f'["{k}"]' not in live]
+    """Les réglages en nombres que lisent les pilotes et les matières : les écrire suffit, rien n'est à refaire. Sauf la qualité d'un flou : elle change les groupes de nœuds"""
+    return [k for k in o.keys() if (k == "ak_opacite" or re.match(r"fx\d+_(?!qualite$)", k)) and isinstance(o[k], float) and f'["{k}"]' not in live]
 
 
 def _decale(o, live):

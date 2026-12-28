@@ -41,7 +41,7 @@ class AK_OT_index(bpy.types.Operator):
         return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT" and bool(context.selected_objects)
 
     def execute(self, context):
-        t, s, f = T(), context.scene, context.scene.frame_current
+        t, s = T(), context.scene
         L, no = [o for o in t.picked_layers(context) if dossier.LOW not in o], ""
         good = [o for o in L if not able(o)]
         if self.do == "OFF":
@@ -58,6 +58,7 @@ class AK_OT_index(bpy.types.Operator):
                 if P.line(x) is None:
                     continue
                 ns, at = P.line(x)
+                f = t.here(context, o, PATH)            # au temps du calque
                 v = {"FRONT": at, "BACK": at + sum(P.size[n[1]] for n in ns) - P.size[x]}.get(self.do, P.first[x])
                 if self.do in {"FRONT", "BACK"} and not keyed(o) and f > s.frame_start:
                     key(o, s.frame_start)               # avant cette image, sa place habituelle

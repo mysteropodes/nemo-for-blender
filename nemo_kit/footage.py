@@ -43,7 +43,8 @@ def load(path, sequence=False):
             raise RuntimeError(f"Une séquence {ext} ne se lit pas ici : l'exporter en PNG")
         path = convert.convert(path)
     for again in (False, True):
-        img = bpy.data.images.load(path, check_existing=not sequence and os.path.splitext(path)[1].lower() not in MOV)   # deux vidéos lues à deux moments : deux images
+        img = None if sequence else next((i for i in bpy.data.images if i.source == "FILE" and not i.library and os.path.normpath(bpy.path.abspath(i.filepath)) == os.path.normpath(path)), None)
+        img = img or bpy.data.images.load(path, check_existing=False)       # deux vidéos lues à deux moments : deux images ; une suite et sa première image aussi
         if img.size[0] and img.size[1]:
             if path.lower().endswith(".dpx") and not logarithmic(path):
                 img.colorspace_settings.name = "sRGB"   # Blender le croit linéaire : trop clair
@@ -80,6 +81,7 @@ def numbers(path):
 
 def add_image(context, path, sequence=False):
     name = os.path.splitext(os.path.basename(path))[0]
+    sequence = sequence and name[-1:] in "0123456789"   # sans numéro, ce n'est qu'une image
     img, path = load(path, sequence)
     w, h = img.size
     m, t = image_material(name, img)

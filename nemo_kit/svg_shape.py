@@ -215,7 +215,7 @@ class Shape:
         """Le texte en vrai texte : il se modifie, mais ne sera juste que si la police est installée là où on l'ouvre"""
         cu, path = o.data, bpy.path.abspath(o.data.font.filepath) if o.data.font else ""
         try:
-            fam, style, ratio, *_ = sysfonts.sfnt(path) or ("",) * 4
+            fam, style, ratio, *_ = sysfonts.sfnt(bytes(cu.font.packed_file.data) if cu.font and cu.font.packed_file else path) or ("",) * 4
         except (OSError, KeyError, ValueError, TypeError, IndexError):
             fam = ""
         if not fam:

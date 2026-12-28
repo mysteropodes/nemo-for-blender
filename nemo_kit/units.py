@@ -49,9 +49,9 @@ def _opa_get(o):
 def _opa_set(o, v):
     if T():
         T().prepare_opacity(o)
-    from . import expr_notes, exprs
+    from . import decor_marques, expr_notes, exprs
     o["ak_opacite"] = float(exprs.nudge(o, OPA, None, v) if expr_notes.on(o, OPA) else v)
-    o.update_tag()
+    decor_marques.rafraichit(o)
     _key(o, OPA, None)
 
 

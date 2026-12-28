@@ -5,7 +5,7 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
-from . import groupes_3d, masques, mattes, pen_choix
+from . import groupes_3d, masques, mattes, pen_choix, pen_points
 from .caches import DRAWN
 from .gfx import Pen
 from .pen_points import drawn, insert, new_layer, read, segments, write
@@ -168,7 +168,7 @@ class AK_OT_pen(bpy.types.Operator):
         if self.kind == "NEW":
             self.start(context)
         paths = read(self.o.data)
-        self.back = [{"closed": q["closed"], "pts": [[*(v.copy() for v in p[:3]), p[3]] for p in q["pts"]]} for q in paths]
+        self.back = pen_points.copy(paths)
         p = local(context, self.o, mx, my)
         if self.kind == "NEW":
             if cur["o"] != self.o.name or not 0 <= cur["s"] < len(paths):
@@ -194,8 +194,7 @@ class AK_OT_pen(bpy.types.Operator):
             end = not q["closed"] and self.i in (0, len(q["pts"]) - 1)
             if end and cur["o"] != self.o.name and not event.alt:          # bout d'un tracé ouvert : on le reprend
                 if self.i == 0:
-                    q["pts"] = [[a, c, b, s] for a, b, c, s in reversed(q["pts"])]
-                    q["plume"] = q["plume"][::-1]
+                    pen_points.flip(q)
                     self.i = len(q["pts"]) - 1
                 cur.update(o=self.o.name, s=self.s)
             if event.alt:

@@ -1,0 +1,19 @@
+{
+ "X, Y ou Z : le long d'un axe. Maj : à la même hauteur. Échap : annuler": "X、Y 或 Z：沿某个轴。Shift：保持同一高度。Esc：取消",
+ "Les objets de la scène 3D, dans la timeline": "时间线中的 3D 场景物体",
+ "Objets de la scène 3D": "3D 场景物体",
+ "Montrer les objets": "显示物体",
+ "Déplie la scène 3D : chaque objet a sa ligne, ses propriétés et ses clés": "展开 3D 场景：每个物体都有自己的行、属性和关键帧",
+ "Montrer ce qui est animé": "显示有动画的内容",
+ "Déplie les objets qui ont des clés, et rien d'autre": "只展开有关键帧的物体",
+ "Replier tous les objets": "折叠所有物体",
+ "Garde les lignes des objets, sans leurs propriétés": "保留物体的行，隐藏其属性",
+ "Ouvrir dans la scène 3D": "在 3D 场景中打开",
+ "Passe dans la scène 3D, cet objet choisi, pour le modeler ou le peindre. La compo suit": "进入 3D 场景并选中此物体，以便建模或上色。合成会随之更新",
+ "Aucun objet de cette scène n'a de clés": "此场景中没有物体带有关键帧",
+ "Objet 3D": "3D 物体",
+ "Focale": "焦距",
+ "Objet 3D : ses réglages sont dans la timeline": "3D 物体：其设置位于时间线中",
+ "Choisir un objet de la scène 3D, ou tirer celui qui est choisi. X, Y ou Z : le long d'un axe. Maj : à la même hauteur": "选择 3D 场景中的物体，或拖动已选中的物体。X、Y 或 Z：沿某个轴。Shift：保持同一高度",
+ "Déplacer un objet 3D": "移动 3D 物体"
+}

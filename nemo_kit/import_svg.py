@@ -8,7 +8,8 @@ import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections import Counter
-from .shapes2d import IDENT, Doc, Grad, Group, Path, Picture, Shape, Words, bounds, det, mul, repeat
+from .shapes2d import IDENT, Doc, Grad, Group, Path, Picture, Shape, Words, bounds, det, mul
+from .shapes_motif import repeat
 from .svg_habits import Looks
 from .svg_lu import INK, NUM, XLINK, color, decl, fits, length, matrix, nums, path, sheet
 
@@ -40,7 +41,7 @@ class Reader(Looks):
             if self.tag(e) == "style":
                 css.append("".join(e.itertext()))
         self.css = sheet("\n".join(css)[:4 << 20])
-        self.grads = {}
+        self.grads, self.sorted = {}, None
 
     @staticmethod
     def tag(e):
@@ -53,6 +54,16 @@ class Reader(Looks):
         m = re.search(r"#([^)'\"]+)", s or "")
         return self.ids.get(m[1]) if m else None
 
+    def rules(self, tag, ident, classes):
+        """Les règles qui peuvent aller à cet élément, dans l'ordre : dans une grande feuille, les essayer toutes prendrait des minutes"""
+        if self.sorted is None:
+            self.sorted = {}
+            for q in self.css:
+                k = re.search(r"[#.][^#.]+", q[2][-1])
+                self.sorted.setdefault(k[0] if k else re.match(r"[\w-]*", q[2][-1])[0], []).append(q)
+        L = [self.sorted[k] for k in (tag, "", f"#{ident}", *("." + c for c in classes)) if k in self.sorted]
+        return L[0] if len(L) == 1 else sorted((q for K in L for q in K), key=lambda q: q[:2])
+
     def style(self, e, up, trail):
         """Style calculé : hérité, attributs, feuille de style, puis attribut style"""
         s = {k: v for k, v in up.items() if k in INHERIT}
@@ -60,7 +71,7 @@ class Reader(Looks):
             if k in INHERIT or k in OWN:
                 s[k] = v
         me = (self.tag(e), e.get("id"), set((e.get("class") or "").split()))
-        for _w, _i, P, d in self.css:
+        for _w, _i, P, d in self.rules(*me):
             if fits(P[-1], *me):
                 rest, i = P[:-1], len(trail) - 1
                 while rest and i >= 0:
@@ -372,7 +383,7 @@ class Reader(Looks):
         ox, oy = (w - v[2] * k) * {"xMin": 0, "xMax": 1}.get(fit[0][:4], .5), (h - v[3] * k) * {"YMin": 0, "YMax": 1}.get(fit[0][4:], .5)
         return k, 0, 0, k, ox - v[0] * k, oy - v[1] * k
 
-    def item(self, e, up, m, trail, deep=0):
+    def item(self, e, up, m, trail, deep=0, used=False):
         t = self.tag(e)
         self.count += 1
         if t not in WORDS and t not in ("switch", "symbol") or deep > DEEP or self.count > NODES:
@@ -380,7 +391,7 @@ class Reader(Looks):
                 self.notes["blocs HTML (foreignObject), laissés de côté"] += 1
             return None
         st, me = self.style(e, up, trail)
-        if st.get("display") == "none" and t != "g":
+        if st.get("display") == "none" and t != "g" or t == "symbol" and not used:          # un symbole ne se voit que là où on s'en sert
             return None
         m, trail, out = mul(m, matrix(st.get("transform"))), trail + [me], None
         seen = st.get("visibility", "visible") == "visible"
@@ -403,7 +414,7 @@ class Reader(Looks):
             if self.tag(r) in ("symbol", "svg") and e.get("width"):
                 r = ET.Element(r.tag, {**r.attrib, "width": e.get("width"), "height": e.get("height", "100%")})
                 r.extend(self.link(self.href(e)))
-            q = self.item(r, st, n, trail + [("", r.get("id"), set())], deep + 1)
+            q = self.item(r, st, n, trail + [("", r.get("id"), set())], deep + 1, True)
             if q is not None:
                 out = q if not self.name(e) and st.get("opacity", "1") == "1" else Group(self.name(e) or q.name, [q])
         elif t == "text":

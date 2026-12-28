@@ -1,12 +1,14 @@
 """Les leçons des parcours guidés : textes, gestes attendus et compo d'exemple. Premiers pas, timeline, composition, et l'ordre des sujets.
 Le moteur est dans parcours.py, de quoi écrire une étape dans parcours_gestes.py, les autres leçons dans parcours_lecons_outils.py."""
 import bpy
-from . import parcours_lieux as at, viewer
+from . import parcours_lecons_copie as copie, parcours_lecons_vite as fast, parcours_lieux as at, viewer
 from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choose, every, fewer, folder, head, is_picked, key, keys, more, number, off, pick, picked, playing, pose, show, shows, spans, take,
                               yes, zoom)
 from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_calques import blending, masking, nesting, points
+from .parcours_lecons_3d import material3d, objects3d
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
+from .parcours_lecons_texte import underlining
 from .parcours_lieux import obj, shape, words
 from .comp import frame
 from .reperes import T
@@ -82,7 +84,7 @@ tour = Course("tour", "Le tour de l'écran", sun_and_word, [
          lambda: at.spot("Soleil", "EYE"), lambda: obj("Soleil").ak_visible, None),
     Step("Reviens en arrière", "‹Cmd+Z› annule la dernière action, autant de fois que tu veux.",
          lambda: at.line("Soleil"), lambda: obj("Soleil").ak_visible, yes, lambda: hide("Soleil")),
-], end="Une commande t'échappe ? ‹Ctrl+Espace› la cherche par son nom.", tip="Les calques, la compo, les propriétés et le temps")
+], end="Une commande t'échappe ? ‹Ctrl+Espace› la cherche par son nom. Et les onglets des volets se montrent aussi en icônes : menu Fenêtre, Disposition.", tip="Les calques, la compo, les propriétés et le temps")
 
 
 def hide(name):
@@ -119,14 +121,25 @@ def folded(name="Soleil"):
     return every(pick(name), bool(T().shown(obj(name))) and (T().show(obj(name), ()), True)[1])
 
 
+def _two_rows():
+    return len(keys("Soleil", LOC)), len(keys("Soleil", SCA))
+
+
+def _between():
+    """Position et échelle ouvertes, la tête de lecture entre leurs clés"""
+    return every(show("Soleil", LOC, SCA), any(abs(f - S().frame_current) < 1 for p in (LOC, SCA) for f in keys("Soleil", p)) and head(25))
+
+
 letters = Course("touches", "Une lettre, une propriété", moving_disc, [
     Step("Position", "Appuie sur ‹P› : seule la position se montre.", lambda: at.line("Soleil"), rows_of("Soleil"), only(LOC), folded),
     Step("Échelle", "Appuie sur ‹S› : l'échelle prend sa place.", lambda: at.line("Soleil"), rows_of("Soleil"), only(SCA), lambda: show("Soleil", LOC)),
     Step("Ajoute la rotation", "‹Maj+R› garde l'échelle et ajoute la rotation.", lambda: at.line("Soleil"), rows_of("Soleil"), lambda was, now: len(now) > len(was) and ROT in now, lambda: show("Soleil", SCA)),
     Step("Opacité", "Appuie sur ‹T› pour l'opacité.", lambda: at.line("Soleil"), rows_of("Soleil"), only(OPA), lambda: pick("Soleil")),
     Step("Tout ce qui bouge", "Appuie sur ‹U› : seules les propriétés qui ont des clés se montrent.", lambda: at.line("Soleil"), rows_of("Soleil"), only(LOC, SCA), folded),
+    Step("Pose deux clés d'un glissé", "Appuie sur le premier losange et glisse jusqu'au second : chaque ligne survolée prend sa clé.",
+         lambda: at.spot("Soleil", "K_KEY", LOC) + at.spot("Soleil", "K_KEY", SCA), _two_rows, lambda was, now: all(a > b for a, b in zip(now, was)), _between),
     Step("Referme", "La même touche referme tout. Appuie encore sur ‹U›.", lambda: at.line("Soleil"), rows_of("Soleil"), lambda was, now: was and not now, lambda: show("Soleil", LOC, SCA)),
-], end="‹P› ‹S› ‹R› ‹T› ‹U› : une lettre par propriété.", tip="P, S, R, T et U")
+], end="‹P› ‹S› ‹R› ‹T› ‹U› : une lettre par propriété.", tip="P, S, R, T, U, et les losanges")
 
 
 def two_discs(s):
@@ -328,11 +341,12 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 
 # ================================================================
 THEMES = [("Premiers pas", [tour]),
-          ("Timeline", [first_keys, letters, edges, family, boxes, nesting, curve]),
+          ("Timeline", [first_keys, letters, copie.copying, edges, family, boxes, nesting, fast.layers, curve]),
           ("Composition", [seeing, display, blending]),
-          ("Outils", [choosing, drawing, pen, points, masking, typing]),
-          ("Effets et propriétés", [effect, effect_keys]),
-          ("Animation 2D", [frames2d, between, cycle, color])]
+          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining]),
+          ("Effets et propriétés", [effect, fast.fx_fast, effect_keys]),
+          ("Animation 2D", [frames2d, between, cycle, color]),
+          ("3D", [objects3d, material3d])]
 COURSES = {}
 
 

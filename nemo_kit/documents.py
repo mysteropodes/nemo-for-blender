@@ -53,7 +53,7 @@ def picture(context, path, page=0):
     p = st.file(d.name)
     k = min(SHARP, 8192 / max(d.w, d.h, 1))
     tidy(d)
-    build2d.soft(context, d, st)
+    build2d.soft(context, d, st, True)
     build2d.rasterize(context, d, p, k)
     return p, k, d.notes, st
 

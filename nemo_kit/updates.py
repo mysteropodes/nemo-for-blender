@@ -3,8 +3,8 @@ Rien ne part sur le réseau tant que Blender n'y est pas autorisé (Préférence
 import hashlib
 import json
 import os
-import platform
 import sys
+import sysconfig
 import threading
 import time
 import tomllib
@@ -17,7 +17,9 @@ from . import rangement
 INDEX = "https://github.com/{}/nemo-for-blender/releases/latest/download/index.json"
 OWNER = "mysteropodes"                                              # compte GitHub du dépôt ; vide tant qu'il n'est pas publié
 DAY, MAX = 24 * 3600, 50_000_000
-HERE = {"darwin": "macos", "win32": "windows"}.get(sys.platform, "linux") + "-" + {"aarch64": "arm64", "amd64": "x64", "x86_64": "x64"}.get(platform.machine().lower(), platform.machine().lower())
+# le système de ce Blender, pas celui du PC : le Blender classique tourne aussi sur un PC Windows ARM
+_puce = sysconfig.get_platform().split("-")[-1].lower()
+HERE = {"darwin": "macos", "win32": "windows"}.get(sys.platform, "linux") + "-" + {"aarch64": "arm64", "amd64": "x64", "x86_64": "x64"}.get(_puce, _puce)
 S = {"found": None, "job": None, "out": None, "say": "", "done": False}
 
 
@@ -154,16 +156,26 @@ def _poll():
         _put(v)
         return None                                     # le module vient d'être remplacé
     elif kind == "error":
-        S["say"] = "" if S.get("quiet") else "Mise à jour impossible : " + v
+        S["say"] = "" if S.get("quiet") and not S["found"] else "Mise à jour impossible : " + v
     _redraw()
     return None
+
+
+def _posee():
+    """La version qui est vraiment dans le dossier : sous Windows, un fichier ouvert la fait rester, et Blender finit quand même sans erreur"""
+    S.pop("mine", None)
+    try:
+        return mine()
+    except (OSError, ValueError, KeyError):
+        return ""
 
 
 def _put(path):
     notes(fait=S["found"]["version"])
     try:
         r = bpy.ops.extensions.package_install_files("EXEC_DEFAULT", filepath=path, repo=repo().module, enable_on_install=True, overwrite=True)
-        S["done"], S["say"] = "FINISHED" in r, ""
+        S["done"] = "FINISHED" in r and _posee() == S["found"]["version"]
+        S["say"] = "" if S["done"] else "Mise à jour impossible : Blender n'a pas pu remplacer l'ancienne version"
     except Exception:
         traceback.print_exc()
         S["say"] = "Mise à jour impossible : voir la console"

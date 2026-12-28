@@ -28,24 +28,32 @@ def first_file(src):
 def clip_of(src, make=False):
     c, p = src.ak_clip, first_file(src)
     if (c is None or bpy.path.abspath(c.filepath) != p) and make:
+        if not os.path.exists(p):
+            raise ValueError("Vidéo introuvable : " + os.path.basename(p))
         c = bpy.data.movieclips.load(p, check_existing=False)
         c.name = "Suivi · " + src.name
         src.ak_clip = c
     return c
 
 
-def table(src, scene):
-    """{image de la compo: image de la vidéo}, le long du calque"""
+def _course(src, scene):
+    """(première image, dernière, ce que montre la vidéo à l'image f)"""
     a, b = (src.ak_entree, src.ak_sortie) if getattr(src, "ak_duree", False) else (scene.frame_start, scene.frame_end)
     if "ak_start" not in src:
         temps_video.adopt(src, scene)
     fps, n = src["ak_fps"], int(src["ak_n"])
-    return {f: int(min(max(np.floor(temps_video.now(src, scene, f) * fps + 1e-3), 0), n * src.get(temps_video.TOURS, 1) - 1)) % n + 1 for f in range(max(a, scene.frame_start), min(b, scene.frame_end) + 1)}
+    return max(a, scene.frame_start), min(b, scene.frame_end), lambda f: int(min(max(np.floor(temps_video.now(src, scene, f) * fps + 1e-3), 0), n * src.get(temps_video.TOURS, 1) - 1)) % n + 1
+
+
+def table(src, scene):
+    """{image de la compo: image de la vidéo}, le long du calque"""
+    a, b, at = _course(src, scene)
+    return {f: at(f) for f in range(a, b + 1)}
 
 
 def here(src, scene):
-    t = table(src, scene)
-    return t.get(scene.frame_current) or (t[min(t, key=lambda f: abs(f - scene.frame_current))] if t else 1)
+    a, b, at = _course(src, scene)                      # une seule image : la vue le demande à chaque dessin
+    return at(min(max(scene.frame_current, a), b)) if a <= b else 1
 
 
 def frame(src):

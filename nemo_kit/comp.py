@@ -163,7 +163,7 @@ def setup(scene, w, h, fps, seconds, color, mode, start=0):
         if scene.frame_current == 1:                    # la place de départ de Blender : un calque ajouté là commencerait une image trop tard
             scene.frame_current = start
     r = scene.render
-    if decor_marques.MARQUE not in scene:                # sinon, le moteur et les couleurs sont ceux de la scène 3D
+    if decor_marques.MARQUE not in scene and "ak_compo" not in scene:      # sinon, le moteur et les couleurs sont ceux de la scène 3D, ou ceux qu'on a choisis depuis
         r.engine = "BLENDER_EEVEE"
         scene.view_settings.view_transform = "Standard"      # couleurs exactes, comme dans After
         scene.view_settings.look = "None"
@@ -187,6 +187,10 @@ def like(scene, model):
         setattr(scene.render, n, getattr(r, n))
     for n in ("taa_samples", "taa_render_samples"):
         setattr(scene.eevee, n, getattr(model.eevee, n))
+    if decor_marques.MARQUE not in scene and decor_marques.MARQUE not in model:
+        r.engine != scene.render.engine and setattr(scene.render, "engine", r.engine)
+        for n in ("view_transform", "look", "exposure", "gamma"):
+            setattr(scene.view_settings, n, getattr(model.view_settings, n))
 
 
 def frame(context, region=None, r3=None):

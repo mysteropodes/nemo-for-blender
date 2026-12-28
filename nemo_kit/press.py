@@ -56,7 +56,8 @@ def copy(context, link=False):
 def paste(context, at_head=False):
     from .empile import sync_stack
     scene, t = context.scene, T()
-    tops = [x for n, coll in _held["names"] for x in [(bpy.data.collections if coll else bpy.data.objects).get(n)] if x]
+    c = bpy.data.collections.get(NAME)                  # un autre projet est ouvert : ses calques du même nom ne sont pas ceux qu'on a copiés
+    tops = [x for n, coll in _held["names"] for x in [(c.children if coll else c.objects).get(n)] if x] if c else []
     if not tops:
         return 0
     anchor = next((n[1] for n in picked(context)), None)

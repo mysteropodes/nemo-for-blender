@@ -3,8 +3,8 @@ import json
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import curves, fx_choisis
-from .fx import add, adjust_layer, drop, put_text, rebuild, save, set_param, zone
+from . import decor_objets, decor_marques, curves, fx_choisis
+from .fx import add, adjust_layer, drop, put_text, rebuild, reset, save, set_param, zone
 from .fx_pile import AIM, able, fits, items, label, path, prop, rename, stack, title, where
 from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, WIDE, bad, editing
 from .fx_unites import FAMILIES, RANKS
@@ -37,8 +37,10 @@ class AK_OT_fx_add(bpy.types.Operator):
 
     def execute(self, context):
         label, _cat, on, _q = FX[self.kind]
-        objs = [o for o in context.selected_objects if where(o) or self.kind in CONTROL | {"follow"}]
+        objs = [o for o in decor_objets.vises(context) if where(o) or self.kind in CONTROL | {"follow"}]
         if on == "A" and not any(o.get("ak_adjust") for o in objs):
+            if any(map(decor_marques.ailleurs, objs)):
+                self.report({"INFO"}, f"{label} agit sur toute l'image, pas sur un objet 3D seul : posé sur un calque d'effets")
             objs = [next((o for o in context.scene.objects if o.get("ak_adjust")), None) or adjust_layer(context)]
         good = [o for o in objs if fits(o, self.kind)]
         if self.kind in {"blur", "stroke"} and any(o.type == "GREASEPENCIL" for o in good):
@@ -58,7 +60,7 @@ class AK_OT_fx_add(bpy.types.Operator):
             zone(context, good, {o: i for o, i in made.items() if i})
             T().pick(context, good)
             context.view_layer.objects.active = good[0]
-        if context.object not in good:
+        if decor_objets.vise(context) not in good and not decor_marques.ailleurs(good[0]):
             context.view_layer.objects.active = good[0]
             good[0].select_set(True)
         context.window_manager["ak_fx_last"] = self.kind
@@ -84,7 +86,7 @@ class AK_OT_fx_aim(bpy.types.Operator):
         return {"INTERFACE"}
 
     def execute(self, context):
-        o = context.object
+        o = decor_objets.vise(context)
         o[f"fx{self.i}_vise"] = int(self.to)
         rebuild(o)
         return {"FINISHED"}
@@ -105,10 +107,10 @@ class AK_OT_fx_edit(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.object is not None and bool(stack(context.object))
+        return decor_objets.vise(context) is not None and bool(stack(decor_objets.vise(context)))
 
     def execute(self, context):
-        o = context.object
+        o = decor_objets.vise(context)
         st = stack(o)
         n = next((k for k, s in enumerate(st) if s[0] == self.i), None)
         if self.do == "ALL":
@@ -127,11 +129,7 @@ class AK_OT_fx_edit(bpy.types.Operator):
             drop(o, self.i)
             return {"FINISHED"}
         elif self.do == "RESET":
-            for q in FX[st[n][1]][3]:
-                set_param(o, self.i, q, q[3])
-            if st[n][1] == "curves":
-                for c in range(4):
-                    curves.shape(o, self.i, [(0, 0), (1, 1)], c)
+            reset(o, self.i, st[n][1])
             return {"FINISHED"}
         else:
             m = n + (-1 if self.do == "UP" else 1)
@@ -259,7 +257,7 @@ def _name(i):
 
 def _layers(self, context):
     global _kept
-    me = context.object
+    me = decor_objets.vise(context)
     kind = next((k for n, k, _on in stack(me) if n == self.i), "layer") if me else "layer"
     _kept = [("", "Aucun", "")] + [(o.name, o.name, "") for o in (T().layers(context) if T() else ()) if able(me, kind, o)]
     return _kept
@@ -280,9 +278,9 @@ class AK_OT_fx_layer(bpy.types.Operator):
         return {"FINISHED"}
 
     def execute(self, context):
-        kind, q = next((k, q) for n, k, _on in stack(context.object) if n == self.i for q in FX[k][3] if q[0] == self.key)
+        kind, q = next((k, q) for n, k, _on in stack(decor_objets.vise(context)) if n == self.i for q in FX[k][3] if q[0] == self.key)
         x = bpy.data.objects.get(self.to)
-        set_param(context.object, self.i, q, x)
+        set_param(decor_objets.vise(context), self.i, q, x)
         if kind == "boole" and x:                       # le calque fondu dans l'autre ne se voit plus seul
             from .mattes import hide
             hide(x)
@@ -300,7 +298,7 @@ class AK_OT_fx_choice(bpy.types.Operator):
     v: IntProperty(default=-1)
 
     def _q(self, context):
-        return next((k, q) for n, k, _on in stack(context.object) if n == self.i for q in FX[k][3] if q[0] == self.key)
+        return next((k, q) for n, k, _on in stack(decor_objets.vise(context)) if n == self.i for q in FX[k][3] if q[0] == self.key)
 
     def invoke(self, context, event):
         if self.v >= 0:
@@ -309,7 +307,7 @@ class AK_OT_fx_choice(bpy.types.Operator):
         i, key = self.i, self.key
 
         def draw(menu, _context):
-            for n, name in enumerate(items(context.object, i), 1) if kind == "menu" else enumerate(CHOICE[kind, key]):
+            for n, name in enumerate(items(decor_objets.vise(context), i), 1) if kind == "menu" else enumerate(CHOICE[kind, key]):
                 b = menu.layout.operator("nemo_kit.fx_choice", text=name, translate=False)
                 b.i, b.key, b.v = i, key, n
         context.window_manager.popup_menu(draw, title=q[1])
@@ -317,9 +315,9 @@ class AK_OT_fx_choice(bpy.types.Operator):
 
     def execute(self, context):
         q = self._q(context)[1]
-        set_param(context.object, self.i, q, self.v)
+        set_param(decor_objets.vise(context), self.i, q, self.v)
         if q[2] == I:
-            _key(context.object, path(self.i, self.key))
+            _key(decor_objets.vise(context), path(self.i, self.key))
         return {"FINISHED"}
 
 
@@ -337,7 +335,7 @@ class AK_OT_fx_items(bpy.types.Operator):
         return p.bl_rna.properties["do"].enum_items[p.do].name
 
     def execute(self, context):
-        o, i, j = context.object, self.i, self.j
+        o, i, j = decor_objets.vise(context), self.i, self.j
         L = items(o, i)
         if self.do == "OPEN":
             editing[:] = [None, 0] if editing == [o.name, i] else [o.name, i]
@@ -366,7 +364,7 @@ class AK_OT_fx_matrix(bpy.types.Operator):
         return ("Ajouter une ligne" if p.rows > 0 else "Enlever une ligne") if p.rows else "Ajouter une colonne" if p.cols > 0 else "Enlever une colonne"
 
     def execute(self, context):
-        o = context.object
+        o = decor_objets.vise(context)
         M = grid(o, self.i)
         if not M:
             return {"CANCELLED"}

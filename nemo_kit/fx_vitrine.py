@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import fx_choisis, fx_ops, fx_pile, presets_rayon, vitrine, vitrine_images as images
+from . import decor_objets, fx_choisis, fx_ops, fx_pile, presets_rayon, vitrine, vitrine_images as images
 from .fx import CATS, CONTROL, FX
 from .fx_ui import ICONS
 from .reperes import in_comp
@@ -93,7 +93,7 @@ class Effects(vitrine.Vitrine):
         return fx_choisis.all_()
 
     def layers(self):
-        return [o for o in bpy.context.selected_objects if fx_pile.where(o)]
+        return [o for o in decor_objets.vises(bpy.context) if fx_pile.where(o)]
 
     def name(self, key):
         return FX[key][0]
@@ -129,11 +129,17 @@ class Effects(vitrine.Vitrine):
             fx_choisis.star(key)
             redraw()
             return {"CANCELLED"}                        # rien à annuler
+        return self.hold(key, False)
+
+    def posable(self, _key, _is_dir):
+        return True
+
+    def tap(self, op, context, key, is_dir):
         add = fx_ops.AK_OT_fx_add
         if not add.poll(context):
             op.report({"INFO"}, "Ouvrir une compo, en mode Objet")
-            return {"CANCELLED"}
-        return add.execute(SimpleNamespace(kind=key, report=op.report), context)        # ses messages passent par nous
+        elif add.execute(SimpleNamespace(kind=key, report=op.report), context) == {"FINISHED"}:       # ses messages passent par nous
+            bpy.ops.ed.undo_push(message="Appliquer un effet")
 
 
 shelf = Effects()

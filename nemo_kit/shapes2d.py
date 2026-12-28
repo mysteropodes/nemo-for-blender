@@ -3,6 +3,7 @@ Rien de Blender ici. Une matrice est (a, b, c, d, e, f) : x' = ax + cy + e, y' =
 import math
 from collections import Counter
 from dataclasses import dataclass, field
+import numpy as np
 
 IDENT = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 KAPPA = .5522847498
@@ -449,6 +450,14 @@ def plain(g):
     return not g.flat and g.clip is None and g.luma is None and g.over is None and g.mode == "NORMAL" and g.shadow is None
 
 
+def solid(g):
+    """Un groupe transparent dont les éléments se recouvrent : son opacité vaut pour l'ensemble, pas pour chacun"""
+    if g.opacity > .995 or len(g.kids) < 2 or any(k.mode != "NORMAL" for k in g.kids):
+        return False
+    B = np.array([b for b in map(frame, g.kids) if b])
+    return any(((B[n + 1:, :2] < b[2:] - .01) & (B[n + 1:, 2:] > b[:2] + .01)).all(1).any() for n, b in enumerate(B))
+
+
 def undo(g):
     """Défait un groupe : ses éléments prennent son opacité et son œil, et son nom s'il n'y en a qu'un"""
     for q in g.kids:
@@ -468,7 +477,7 @@ def fewer(doc):
         for k in g.kids:
             if isinstance(k, Group):
                 walk(k, deep + 1)
-                G.append((k.keep == 2, -deep if deep > 1 else 0, sum(1 for _ in shapes_of(k)), len(G), k, g))
+                G.append((k.keep == 2 or solid(k), -deep if deep > 1 else 0, sum(1 for _ in shapes_of(k)), len(G), k, g))
     walk(doc.root, 0)
     extra = len(G) - FOLDERS
     for *_q, k, _g in sorted(q for q in G if plain(q[4]))[:max(0, extra)]:
@@ -502,7 +511,7 @@ def tidy(doc, most=1500):
                 if k.flat:
                     out.append(k)
                     continue
-                if plain(k) and (len(k.kids) == 1 and k.keep < 2 and not k.hidden or not k.keep and (not k.name or k.opacity == 1 and len(k.kids) == 1)):
+                if plain(k) and not solid(k) and (len(k.kids) == 1 and k.keep < 2 and not k.hidden or not k.keep and (not k.name or k.opacity == 1 and len(k.kids) == 1)):
                     out += undo(k)
                     continue
                 out.append(k)
@@ -532,7 +541,7 @@ def tidy(doc, most=1500):
 
 def look(s):
     """Ce qui doit être pareil pour que deux formes tiennent dans un seul calque"""
-    if not isinstance(s, Shape) or isinstance(s.fill, Grad) or s.mode != "NORMAL" or s.blur or s.shadow:
+    if not isinstance(s, Shape) or isinstance(s.fill, Grad) or isinstance(s.line, Grad) or s.mode != "NORMAL" or s.blur or s.shadow:
         return None
     return s.fill, s.line, round(s.width, 3) if s.line is not None else 0, s.cap, s.join, s.dash, s.fill_a, s.line_a, s.opacity, s.hidden, s.rule
 
@@ -558,37 +567,6 @@ def a_frames(s):
     if not hasattr(s, "frames"):
         s.frames = [frame(s)]
     return s.frames
-
-
-def repeat(shape, subs, one, cell, M, notes, step=None):
-    """Motif : le groupe `one` répété dans les cases (x, y, l, h) du repère M, découpé par la forme → groupe, ou None"""
-    x, y, w, h = cell
-    sx, sy = step or (w, h)
-    b, k = bounds(transform(subs, inverse(M))), math.sqrt(abs(det(M)))
-    I, J = range(math.floor((b[0] - x - w) / sx) + 1, math.ceil((b[2] - x) / sx)), range(math.floor((b[1] - y - h) / sy) + 1, math.ceil((b[3] - y) / sy))
-    L = list(shapes_of(one))
-    side = lambda q: max(q[2] - q[0], q[3] - q[1])
-    tiny = all(isinstance(q, Shape) and side(bounds(q.subs)) * k < 1.2 for q in L)
-    if not L or tiny or len(L) * len(I) * len(J) > 6000:
-        notes["motifs trop fins, laissés de côté"] += 1
-        return None
-    spots = [mul(M, (1, 0, 0, 1, i * sx, j * sy)) if step else mul(M, (1, 0, 0, 1, x + i * w, y + j * h)) for j in J for i in I]
-    if all(look(q) is not None for q in L) and not any(isinstance(q, Group) for q in one.kids):
-        same, kids = {}, []                             # un calque par aspect, avec toutes ses répétitions
-        for q in L:
-            if look(q) in same:
-                same[look(q)].subs = same[look(q)].subs + q.subs
-            else:
-                same[look(q)] = q
-        for q in same.values():
-            q.subs, q.width = [s for n in spots for s in transform(q.subs, n)], q.width * k
-            kids.append(q)
-    elif len(L) * len(spots) > 400:
-        notes["motifs trop fins, laissés de côté"] += 1
-        return None
-    else:
-        kids = [moved(q, n) for n in spots for q in one.kids]
-    return Group("Motif", kids, shape.fill_a, clip=[Shape("", subs, (1, 1, 1), rule=shape.rule)], flat=sum(len(q.subs) if isinstance(q, Shape) else 5 for q in kids) > 250)
 
 
 # ---------------------------------------------------------------- dégradés

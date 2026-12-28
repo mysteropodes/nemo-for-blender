@@ -7,6 +7,7 @@ from .reperes import T
 KEY, PATH = "ak_remap", '["ak_remap"]'
 NOW, CASE, ZERO, WAS = "ak_image", "ak_case", "ak_zero", "ak_avant"        # sur le contrôle : image lue, case lue (entière), image du temps 0, durée d'avant
 FLAG = "ak_temps"                                       # sur la compo : au moins un dossier y est remappé
+REEL = "ak_reelle"                                      # sur une scène de passage du rendu (fusion.py) : la compo dont elle montre une tranche
 GP = "Temps du dossier"                                 # sans « AK » : fx_geo refait tous ceux qui commencent ainsi
 
 
@@ -77,6 +78,8 @@ def used(scene):
 
 def clock(scene, f):
     """Fonction calque → image de son dossier, quand la compo est à l'image f"""
+    while scene.get(REEL):                              # une tranche tient ses calques en vrac : leurs dossiers se lisent dans la compo
+        scene = scene[REEL]
     if FLAG not in scene:
         return lambda o: f
     out, free = {}, _open(scene)
@@ -90,6 +93,42 @@ def clock(scene, f):
             walk(q, image(x, t, scene) if on_(x) and q not in free else t)
     walk(scene.collection, f)
     return lambda o: out.get(o, f)
+
+
+def chain(scene, o):
+    """Dossiers remappés qui contiennent ce calque, du plus loin au plus proche"""
+    if FLAG not in scene:
+        return []
+    free = _open(scene)
+
+    def walk(c, ks):
+        if o.name in c.objects and c.objects[o.name] == o:
+            return ks
+        for q in c.children:
+            x = dossier.ctl(q)
+            if (r := walk(q, [*ks, x] if on_(x) and q not in free else ks)) is not None:
+                return r
+    return walk(scene.collection, []) or []
+
+
+def when(scene, o, f):
+    """Image de la compo, parfois entre deux, où ce calque est à son image f. None : il n'y passe jamais"""
+    ks, last = chain(scene, o), None
+
+    def own(g):
+        for k in ks:
+            g = image(k, g, scene)
+        return g
+    if not ks:
+        return f
+    for g in range(scene.frame_start, scene.frame_end + 1):
+        v = own(g)
+        if abs(v - f) < .01:
+            return g
+        if last is not None and (last - f) * (v - f) < 0:
+            return g - 1 + (f - last) / (v - last)
+        last = v
+    return None
 
 
 def case(x):

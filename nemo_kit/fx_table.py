@@ -1,6 +1,6 @@
 """La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent."""
-from . import boite_table, cloneur_table, fx_grains_table
-from . import fx_table_085, fx_table_plus
+from . import boite_table, cloneur_table, fx_grains_table, souligne_table
+from . import fx_table_085, fx_table_3d, fx_table_plus
 
 C, F, L = "couleur", "nombre", "calque"
 I, S, J = "int", "txt", "js"                            # nombre entier ; texte ; tableau, objet ou matrice écrits en JavaScript
@@ -8,10 +8,10 @@ FREE = {L, S, J}                                        # réglages sans clé ni
 W, K = (1, 1, 1, 1), (0, 0, 0, 1)
 # sur : F = forme ou texte, I = image, vidéo ou solide, A = calque d'effets (toute la compo)
 FX = {
-    "blur": ("Flou", "Flou et netteté", "FIA", [("rayon", "Rayon", F, 20, 0, 500)]),
-    "glow": ("Lueur", "Style", "FIA", [("rayon", "Rayon", F, 60, 1, 500), ("force", "Intensité", F, 100, 0, 1000), ("seuil", "Seuil", F, 60, 0, 100), ("couleur", "Couleur", C, W)]),
+    "blur": ("Flou", "Flou et netteté", "FIA", [("rayon", "Rayon", F, 20, 0, 500), ("qualite", "Qualité", F, 0, 0, 1)]),
+    "glow": ("Lueur", "Style", "FIA", [("rayon", "Rayon", F, 60, 1, 500), ("force", "Intensité", F, 100, 0, 1000), ("seuil", "Seuil", F, 60, 0, 100), ("couleur", "Couleur", C, W), ("qualite", "Qualité", F, 0, 0, 1)]),
     "shadow": ("Ombre", "Perspective", "FI", [("couleur", "Couleur", C, K), ("opacite", "Opacité", F, 50, 0, 100), ("direction", "Direction", F, 135, None, None),
-                                                       ("distance", "Distance", F, 15, 0, None), ("lissage", "Lissage", F, 20, 0, 500)]),
+                                                       ("distance", "Distance", F, 15, 0, None), ("lissage", "Lissage", F, 20, 0, 500), ("qualite", "Qualité", F, 0, 0, 1)]),
     "stroke": ("Contour", "Génération", "FI", [("couleur", "Couleur", C, W), ("largeur", "Largeur", F, 8, 0, 500), ("debut", "Début", F, 0, 0, 100), ("fin", "Fin", F, 100, 0, 100), ("fond", "Garder le fond", F, 100, 0, 100),
                                                 ("tiret", "Tirets", F, 0, 0, None), ("vide", "Intervalle", F, 0, 0, None), ("tdecal", "Décalage des tirets", F, 0, None, None), ("effd", "Effilé au début", F, 0, 0, 100), ("efff", "Effilé à la fin", F, 0, 0, 100), ("bout", "Extrémités", F, 0, 0, 2), ("joint", "Angles", F, 0, 0, 2),
                ("place", "Placement", F, 0, 0, 2), ("grad", "Dégradé", F, 0, 0, 2), ("couleur2", "Deuxième couleur", C, (.24, .42, 1, 1)), ("gangle", "Angle du dégradé", F, 90, None, None),
@@ -43,8 +43,8 @@ FX = {
     "radial": ("Volet en éventail", "Transition", "FI", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("angle", "Angle de départ", F, 0, None, None), ("doux", "Contour progressif", F, 0, 0, 100)]),
     "key": ("Effacer une couleur", "Masquage par transparence", "I", [("couleur", "Couleur du fond", C, (.05, .6, .08, 1)), ("tol", "Tolérance", F, 25, 0, 100), ("doux", "Douceur", F, 15, 0, 100), ("bord", "Supprimer le débord", F, 100, 0, 100)]),
     "mosaic": ("Pixelliser", "Style", "IA", [("h", "Blocs horizontaux", F, 40, 1, 4000), ("v", "Blocs verticaux", F, 22, 1, 4000)]),
-    "dblur": ("Flou filé", "Flou et netteté", "IA", [("angle", "Direction", F, 0, None, None), ("rayon", "Longueur du flou", F, 40, 0, 1000)]),
-    "rblur": ("Flou zoom et rotation", "Flou et netteté", "IA", [("zoom", "Zoom", F, 20, 0, 200), ("rot", "Rotation", F, 0, -180, 180), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None)]),
+    "dblur": ("Flou filé", "Flou et netteté", "IA", [("angle", "Direction", F, 0, None, None), ("rayon", "Longueur du flou", F, 40, 0, 1000), ("qualite", "Qualité", F, 0, 0, 1)]),
+    "rblur": ("Flou zoom et rotation", "Flou et netteté", "IA", [("zoom", "Zoom", F, 20, 0, 200), ("rot", "Rotation", F, 0, -180, 180), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("qualite", "Qualité", F, 0, 0, 1)]),
     "sharp": ("Netteté", "Flou et netteté", "A", [("total", "Gain", F, 50, 0, 100)]),
     "expo": ("Exposition", "Correction colorimétrique", "FIA", [("expo", "Exposition", F, 0, -10, 10), ("decal", "Décalage", F, 0, -1, 1), ("gamma", "Correction gamma", F, 1, .1, 10)]),
     "rough": ("Bords rugueux", "Style", "FI", [("genre", "Type de bord", F, 0, 0, 3), ("bord", "Bordure", F, 8, 0, 500), ("net", "Netteté du bord", F, 1, .01, 10), ("taille", "Échelle", F, 100, 5, None),
@@ -73,7 +73,7 @@ FX = {
     "rope": ("Gravité sur un trait", "Simulation", "F", [("fixe", "Accroché", F, 2, 0, 4), ("depart", "Au départ", F, 0, 0, 1), ("gravite", "Gravité", F, 100, -1000, 1000), ("mou", "Longueur", F, 120, 5, 1000), ("raideur", "Raideur", F, 15, 0, 100), ("amorti", "Amortissement", F, 35, 0, 100),
                                                          ("vent", "Vent", F, 0, -1000, 1000), ("rafales", "Rafales", F, 50, 0, 200), ("reaction", "Réaction au mouvement", F, 100, 0, 200), ("lache", "Lâcher la fin", F, 0, 0, 100)]),
     "extrude": ("Extrusion et biseau", "Perspective", "F", [("profondeur", "Profondeur", F, 60, 0, 5000), ("direction", "Direction", F, 135, None, None), ("biseau", "Biseau", F, 0, 0, 500), ("couleur", "Côtés éclairés", C, (.8, .15, .03, 1)), ("ombre", "Côtés à l'ombre", C, (.25, .02, .06, 1)), ("lumiere", "Direction de la lumière", F, -45, None, None)]),
-    "mask": ("Masque", "Canal", "F", [("doux", "Contour progressif", F, 0, 0, 500), ("ext", "Extension", F, 0, -1000, 1000), ("opacite", "Opacité du masque", F, 100, 0, 100), ("inverse", "Inverser", F, 0, 0, 100)]),
+    "mask": ("Masque", "Canal", "F", [("doux", "Contour progressif", F, 0, 0, 500), ("ext", "Extension", F, 0, -1000, 1000), ("opacite", "Opacité du masque", F, 100, 0, 100), ("inverse", "Inverser", F, 0, 0, 100), ("qualite", "Qualité", F, 0, 0, 1)]),
     "texte": ("Animation par lettre", "Texte", "F", [("t_debut", "Début", F, 0, 0, 100), ("t_fin", "Fin", F, 100, 0, 100), ("t_decalage", "Décalage", F, 0, -100, 100), ("t_quantite", "Quantité", F, 100, -100, 100), ("t_haut", "Lissage haut", F, 0, -100, 100),
                                                    ("t_bas", "Lissage bas", F, 0, -100, 100), ("t_vitesse", "Tremblements par seconde", F, 2, 0, None), ("t_correl", "Corrélation", F, 50, 0, 100), ("t_x", "Position X", F, 0, None, None),
                                                    ("t_y", "Position Y", F, 0, None, None), ("t_ech", "Échelle", F, 100, 0, None), ("t_rot", "Rotation", F, 0, None, None), ("t_opacite", "Opacité", F, 100, 0, 100), ("t_approche", "Approche", F, 0, None, None), ("t_couleur", "Couleur", C, (1, .35, .05, 1))]),
@@ -124,7 +124,7 @@ FX = {
     "shatter": ("Briser en morceaux", "Simulation", "FI", [("motif", "Forme des morceaux", F, 0, 0, 3), ("taille", "Taille des morceaux", F, 60, 2, None), ("irreg", "Irrégularité", F, 70, 0, 100), ("depart", "Départ (secondes)", F, 0, None, None), ("vitesse", "Vitesse", F, 100, 0, None),
                                                   ("x", "Impact X", F, 0, None, None), ("y", "Impact Y", F, 0, None, None), ("force", "Force", F, 300, None, None), ("chance", "Désordre", F, 50, 0, 100), ("gravite", "Gravité", F, 400, None, None), ("rot", "Rotation", F, 180, None, None),
                                                   ("front", "Vitesse de l'onde", F, 0, 0, None), ("fondu", "Disparition", F, 0, 0, None), ("graine", "Hasard des formes", F, 1, 0, None)]),
-    "grains": ("Particules", "Simulation", "FI", fx_grains_table.PARAMS), "boite": ("Boîte", "Texte", "F", boite_table.PARAMS), "cloneur": ("Duplicateur animé", "Génération", "FI", cloneur_table.PARAMS),
+    "grains": ("Particules", "Simulation", "FI", fx_grains_table.PARAMS), "boite": ("Boîte", "Texte", "F", boite_table.PARAMS), "souligne": ("Soulignement", "Texte", "F", souligne_table.PARAMS), "cloneur": ("Duplicateur animé", "Génération", "FI", cloneur_table.PARAMS),
     "particles": ("Particules simples", "Simulation", "FI", [("source", "Partent de", F, 0, 0, 2), ("dessin", "Dessin", F, 0, 0, 4), ("carte", "Calque à semer", L, None), ("depart", "Départ (secondes)", F, 0, None, None), ("duree", "Durée d'émission", F, 0, 0, None),
                                                      ("debit", "Naissances par seconde", F, 60, 0, 5000), ("vie", "Durée de vie", F, 2, .05, 60), ("angle", "Direction", F, 0, None, None), ("cone", "Ouverture", F, 60, 0, 360), ("elan", "Vitesse de départ", F, 200, None, None),
                                                      ("chance", "Désordre", F, 50, 0, 100), ("gravite", "Gravité", F, 0, None, None), ("frein", "Frein", F, 0, 0, 100), ("turb", "Turbulence", F, 0, 0, None), ("taille", "Taille à la naissance", F, 16, 0, None), ("taille2", "Taille à la fin", F, 4, 0, None),
@@ -143,7 +143,7 @@ FX = {
                                                           ("bdx", "Bas droite X", F, 0, None, None), ("bdy", "Bas droite Y", F, 0, None, None), ("b2x", "Bas, poignée droite X", F, 0, None, None), ("b2y", "Bas, poignée droite Y", F, 0, None, None), ("b1x", "Bas, poignée gauche X", F, 0, None, None), ("b1y", "Bas, poignée gauche Y", F, 0, None, None),
                                                           ("bgx", "Bas gauche X", F, 0, None, None), ("bgy", "Bas gauche Y", F, 0, None, None), ("g2x", "Gauche, poignée basse X", F, 0, None, None), ("g2y", "Gauche, poignée basse Y", F, 0, None, None), ("g1x", "Gauche, poignée haute X", F, 0, None, None), ("g1y", "Gauche, poignée haute Y", F, 0, None, None)]),
 }
-CATS = ("Flou et netteté", "Correction colorimétrique", "Canal", "Génération", "Style", "Perspective", "Déformation", "Bruit et grain", "Simulation", "Temps", "Transition", "Masquage par transparence", "Texte", "Formes", "Contrôles")
+CATS = ("Flou et netteté", "Correction colorimétrique", "Canal", "Génération", "Style", "Perspective", "Déformation", "Bruit et grain", "Simulation", "Temps", "Transition", "Masquage par transparence", "Texte", "Formes", "Objets 3D", "Contrôles")
 CONTROL = {"slider", "angle", "color", "check", "point", "layer", "point3", "menu", "integer", "string", "array", "object", "matrix"}      # ne changent rien à l'image : des réglages pour les expressions
 # noms anglais d'After, pour effect("Slider Control")("Slider")
 TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Control"), "angle": ("Angle Control", "Paramètre angle", "ADBE Angle Control"), "color": ("Color Control", "Paramètre couleur", "ADBE Color Control"),
@@ -163,7 +163,8 @@ TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Con
           "spectrum": ("Audio Spectrum", "Spectre audio", "ADBE AudSpect"), "scope": ("Audio Waveform", "Forme d'onde audio", "ADBE AudWave"), "shift": ("Time Displacement", "ADBE Time Displacement"),
           "shatter": ("Shatter", "Fragmenter", "Card Dance", "Pixel Polly", "ADBE Shatter"), "grains": ("Particle Playground", "CC Particle World", "CC Particle Systems II", "Particle Systems II", "ADBE Playgnd"), "particles": ("Simple Particles",),
           "lut": ("Apply Color LUT", "Appliquer la LUT de couleur", "ADBE Apply Color LUT2"), "choke": ("Simple Choker", "Matte Choker", "Refine Soft Matte", "Réduire le cache", "ADBE Simple Choker", "ADBE Matte Choker"), "bezier": ("Bezier Warp", "Bezier Mesh", "Déformation de Bézier", "ADBE BEZMESH")}
-FX.update(fx_table_plus.FX | fx_table_085.FX)
+FX.update(fx_table_plus.FX | fx_table_085.FX | fx_table_3d.FX)
+FX.update({k: (*FX[k][:2], FX[k][2] + fx_table_3d.SUR, FX[k][3]) for k in (*fx_table_3d.COULEURS, "wipe")})
 TITLES.update(fx_table_plus.TITLES | fx_table_085.TITLES)
 # nos noms d'avant la 0.7.0 : les expressions, les scripts et la recherche les comprennent toujours
 OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre portée", "trim": "Réduire les tracés", "boole": "Fusionner les tracés", "corner": "Arrondir les angles", "offset": "Décaler les tracés", "pucker": "Contraction et dilatation", "zigzag": "Zigzag",
@@ -193,16 +194,18 @@ CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "join
 CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum", "scope")}, **{(k, "ligne"): ("Entre deux points", "Le tracé du calque") for k in ("spectrum", "scope")}, ("spectrum", "cote"): ("Des deux côtés", "Au-dessus", "En dessous"),
            ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
-CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE
+CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_3d.CHOICE
 WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS
-CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()}
+CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()}
+FINE = ("blur", "dblur", "rblur", "glow", "shadow", "mask")      # leur réglage Qualité : 0 dans un projet d'avant, qui se rend comme avant ; 1 sur un effet tout neuf
+CHOICE |= {(k, "qualite"): ("Ancienne", "Fine") for k in FINE}
 GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")
 STEP = {("menu", "choix"), ("check", "case")}           # leurs clés ne glissent pas de l'une à l'autre
 ITEMS = 24                                              # éléments d'une liste, au plus
 bad = {}                                                # (calque, numéro d'effet) → (texte refusé, pourquoi) : la valeur d'avant reste
 PATHS = {"forme", "camembert", "angles", "trim", "boole", "corner", "offset", "pucker", "zigzag"}      # opérations sur les tracés d'une forme ou d'un texte
-STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart"), *(("grains", k) for k in fx_grains_table.FIXED), *(("boite", k) for k in boite_table.LISTS)}                              # réglages sans clé : ils changent le montage des courbes, pas une image
-GEO = ("boite", "forme", "camembert", "rope", "tile", "boole", "corner", "angles", "pucker", "zigzag", "offset", "choke", "mask", "twirl", "bulge", "turb", "wave", "ripple", "boil", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "glitch", "pin", "transfo", "trim", "tube", "stroke", "extrude", "shatter", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
+STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart"), *(("grains", k) for k in fx_grains_table.FIXED), *(("boite", k) for k in boite_table.LISTS), *(("souligne", k) for k in souligne_table.LISTS)}                              # réglages sans clé : ils changent le montage des courbes, pas une image
+GEO = ("boite", "souligne", "forme", "camembert", "rope", "tile", "boole", "corner", "angles", "pucker", "zigzag", "offset", "choke", "mask", "twirl", "bulge", "turb", "wave", "ripple", "boil", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "glitch", "pin", "transfo", "trim", "tube", "stroke", "extrude", "shatter", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
 GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration"}                    # effets qui passent sur l'image entière d'un bloc
 TINT = {"fill", "hue", "bright", "tint", "invert", "levels", "curves", "expo", "seuil", "postcol", "tri", "bw", "vib", "swap", "photo", "balance", "mixer", "palette"}      # sur une compo filmée (filmed.py) : couleurs, que le compositeur refait au rendu
 HOLES = {"wipe", "radial", "gwipe", "iris", "blocks"}   # et découpes, que porte la feuille elle-même
@@ -210,3 +213,8 @@ WIDE = 60                                               # contrôles d'un calque
 SLOTS, FIELDS = 12, max(len(t.PARAMS) for t in (fx_grains_table, boite_table, cloneur_table))                                  # effets par calque, réglages par effet
 GRID = 5                                                # une matrice plus grande se lit en texte seulement
 editing = [None, 0]                                     # (calque, numéro) de la liste dont le volet montre les éléments
+
+
+def neuf(kind, q):
+    """La valeur de ce réglage sur un effet qu'on vient de poser"""
+    return 1.0 if kind in FINE and q[0] == "qualite" else q[3]

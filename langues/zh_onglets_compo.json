@@ -1,0 +1,19 @@
+{
+"Fermer l'onglet": "关闭标签页",
+"Ferme cet onglet. La compo reste dans le projet": "关闭此标签页。合成仍保留在项目中",
+"Fermer les autres onglets": "关闭其他标签页",
+"Ne garde que cet onglet. Les compos restent dans le projet": "只保留此标签页。合成仍保留在项目中",
+"Fermer les onglets à droite": "关闭右侧标签页",
+"Ferme les onglets qui suivent celui-ci. Les compos restent dans le projet": "关闭此标签页之后的标签页。合成仍保留在项目中",
+"Fermer tous les onglets": "关闭所有标签页",
+"Ne garde que la compo affichée : la timeline en montre toujours une. Les compos restent dans le projet": "只保留当前显示的合成：时间线始终显示一个合成。合成仍保留在项目中",
+"Fermer des onglets de compos, sans rien effacer": "关闭合成标签页，不删除任何内容",
+"Fermer des onglets": "关闭标签页",
+"La compo de l'onglet visé ; vide : celle qui est ouverte": "目标标签页的合成；留空则为当前打开的合成",
+"Aucun autre onglet à fermer": "没有其他可关闭的标签页",
+"Toutes les compos ouvertes, et celles dont l'onglet est fermé": "所有打开的合成，以及标签页已关闭的合成",
+"Onglets des compos": "合成标签页",
+"Onglets ouverts": "打开的标签页",
+"Onglets fermés": "已关闭的标签页",
+"Close tab, close other tabs, close tabs to the right, close all, onglet, compo, trop de compos": "关闭标签页, 关闭其他标签页, 关闭右侧标签页, 全部关闭, 合成"
+}

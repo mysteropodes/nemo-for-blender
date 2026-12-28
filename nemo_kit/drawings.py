@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from mathutils import Vector
-from . import anim2d, fx_pile, liens, tween, tween_coupe, tween_lu
+from . import anim2d, cles_vers, fx_pile, liens, tween, tween_coupe, tween_lu
 from .courbes import REST, STEP
 from .encres import PATH, ink, inks
 from .keylabels import COLORS, get, rank
@@ -158,7 +158,6 @@ class Curve:
             anim2d.drop(o, drop)
         if any(a != b for a, b in move.items()):
             anim2d.remap(o, move)
-            slider(o, move)
         flag(o.data, {**dict.fromkeys(state(o.data)[0], False), **sel})
         self.read()
 
@@ -220,18 +219,6 @@ def loose(o, k, frames):
             if q.frame_number in frames:
                 q.keyframe_type = "KEYFRAME"
                 tween_lu.put(q.drawing, tween_lu.OWN, 0)
-
-
-def slider(o, move, at=None):
-    """Dessin au curseur : son premier et son dernier dessin restent les mêmes dessins. at(f) : où va n'importe quelle image, quand toute la compo change de cadence"""
-    d = {b - a for a, b in move.items()}
-    for q in bpy.data.objects:
-        if q.data == o.data:
-            for i, kind, _on in fx_pile.stack(q):
-                for n in (fx_pile.prop(i, "a"), fx_pile.prop(i, "b")) if kind == "turn" else ():
-                    if n in q:
-                        q[n] = float(at(q[n]) if at else q[n] + min(d) if len(d) == 1 else move.get(round(q[n]), q[n]))
-            q.update_tag()
 
 
 # ---------------------------------------------------------------- ce que voit la timeline
@@ -501,6 +488,7 @@ def copy(self, context):
         whole = {m for k, e, mid in tween_lu.spans(o)[0] if k in sel and e in sel for m in mid}      # l'intervalle entier : il reste automatique
         for f in sorted(sel):
             clip.append((o.name, f - base, [anim2d.pack(next((q.drawing for q in lay.frames if q.frame_number == f), None)) for lay in o.data.layers], f in whole, C.get(f, 0)))
+    cles_vers.note(context, [o for o, _fc, _k in L])
     if B:
         n = len(L)
         self.report({"INFO"}, f"{n} clé{'s' * (n > 1)} copiée{'s' * (n > 1)}")
@@ -515,11 +503,10 @@ def paste(self, context):
         r = tl_keys.paste_keys(self, context)
     if not clip:
         return r
-    src, picked = {c[0] for c in clip}, [o for o in t.picked_layers(context) if anim2d.drawn(o) and not o.hide_select]
-    done = {}
+    vers, done = cles_vers.cibles(context), {}
     for name, dt, parts, auto, tag in clip:
-        o, f = context.scene.objects.get(name), round(f0 + dt)
-        for o in picked if len(src) == 1 and picked else [o] if anim2d.drawn(o) else []:
+        f = round(f0 + dt)
+        for o in [o for o in vers.get(name, ()) if anim2d.drawn(o) and (o.name == name or not o.hide_select)]:
             anim2d.drop(o, [f])
             for lay, part in zip(o.data.layers, parts):
                 if part is not None:

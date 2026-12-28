@@ -1,6 +1,7 @@
 """La liste de la timeline : les lignes sous un calque (effet, groupe, cache, parents, os, propriété) selon ce qu'elle porte.
 « L » est la liste en cours de dessin, comme dans liste_calque.py"""
-from . import caches, caches_lecture, drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, fx, fx_clip, fx_groupes, graph, links, masques_ui, mattes_image, multiparent, tl_data, tl_places, units
+from . import caches, caches_lecture, decor_liste, decor_objets, drawings, ease_strip, expr, expr_dessin, expr_saisie, exprs, fx, fx_clip, fx_groupes, graph, links, masques_ui, mattes_image, multiparent, tl_data, tl_places, units
+from .decor_marques import ailleurs
 from .gfx import fit, icon
 from .liste_calque import folder, glow, toggles
 from .style import ACCENT, ACCENT_HI, BG, DIM, PANEL2, TEXT, rgb
@@ -17,6 +18,8 @@ def line(L, o, path, y0, y1, ci):
     t, u = L.t, L.u
     if path == t.ROW_FOLDER:
         return folder(L, o, y0, y1, ci)
+    if path.startswith(decor_objets.LIGNE):
+        return decor_liste.ligne(L, o, path, y0, y1, ci)
     if path == ease_strip.CV:
         return ease_strip.draw_row(L.p, L.say, o, y0, y1, L.w)
     if path.startswith(expr_saisie.EX):
@@ -123,5 +126,5 @@ def prop(L, o, path, y0, y1, ci, cy, ty, over):
         if hue:
             p.rect(xa, y0 + u(2), xb, y0 + u(3.5), rgb(hue))
         say(xa, ty, val, L.s, rgb(hue) if hue else rgb("F08A80" if links.drivers(o, path) or expr.has(o, path) or exprs.on(o, path) else ACCENT_HI))      # rouge : une expression commande
-    if path != drawings.PATH:
+    if path != drawings.PATH and not ailleurs(o):
         icon(p, "WHIP", L.c["whip"], cy, u(5.5), rgb("F08A80") if links.drivers(o, path) else L.faint, u(1.1))

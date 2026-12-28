@@ -6,7 +6,7 @@ import re
 import bpy
 from bpy.props import BoolProperty, FloatVectorProperty, IntProperty, StringProperty
 from mathutils import Matrix
-from . import caches, fx_groupes
+from . import caches, decor_marques, decor_objets, fx_groupes
 from .reperes import OPA, OPACITY_NODE, ROT, T
 from .tl_durees import READ, _hold, ensure_span, give_span, move_span, quiet, set_span, set_work, span_of, work_span
 
@@ -252,10 +252,14 @@ def base_props(o):
 
 
 def is_unfolded(o):
+    if decor_marques.est(o):
+        return bool(o.get(decor_objets.OUVERT))
     return bool(o.ak_montre.strip()) or o.type == "ARMATURE" and o.ak_os_ouvert
 
 
 def unfold(o):
+    if decor_marques.est(o):                            # une scène 3D montre ses objets
+        return decor_objets.ouvre(o)
     if is_unfolded(o):
         show(o, ())
         o.ak_os_ouvert = False
@@ -380,7 +384,8 @@ def key_if_animated(context, o, p, i):
 
 def add_key(o, p, i, frame):
     try:
-        done = bool(o.keyframe_insert(p, index=-1 if i is None else i, frame=frame))
+        b, q = decor_objets.porte(o, p)
+        done = bool(b.keyframe_insert(q, index=-1 if i is None else i, frame=frame))
         if done and p.startswith('["fx'):
             from . import fx_pile
             fx_pile.hold(o, p, frame)
