@@ -1,7 +1,7 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
-from . import decor_marques, decor_objets, physique_notes, tl_data
-from .caches import face, family, forms, owner
+from . import cles_vers, decor_marques, decor_objets, physique_notes, tl_data
+from .caches import family, forms
 from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
 
@@ -328,17 +328,14 @@ def _curve(block, path, index, frame):
 
 
 def paste(context):
-    """Colle à la tête de lecture ; rend le nombre de clés posées. Les clés d'un seul calque vont sur les calques choisis"""
-    t, sc = T(), context.scene
-    clip, picked, done = t.key_clipboard, decor_objets.choisis(context), {}
-    alone = len({c["obj"] for c in clip}) == 1 and picked
+    """Colle à la tête de lecture ; rend le nombre de clés posées. Sur quels calques : voir cles_vers"""
+    t = T()
+    clip, vers, done = t.key_clipboard, cles_vers.cibles(context), {}
     n = 0
     t.drop_keys(context)
     fresh = []
     for c in clip:
-        q = decor_objets.trouve(sc, c["obj"])
-        L = picked if alone else [q] if q else []
-        for o in L if q is None or q == owner(q) else [face(o) for o in L if face(o)]:         # les clés d'un masque vont sur le masque choisi
+        for o in vers.get(c["obj"], ()):
             if c["path"] == OPACITY and OPACITY[2:-2] not in o:
                 if o.type not in tl_data.SOLID and "ak_ctl" not in o:
                     continue

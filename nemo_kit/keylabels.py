@@ -4,7 +4,7 @@ elle suit donc la clé quand on la déplace, la duplique, annule ou enregistre."
 import random
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import decor_objets, fichiers
+from . import cles_vers, decor_objets, fichiers
 from .courbes import REST, STEP
 from .reperes import T
 
@@ -42,10 +42,9 @@ def on_line(t, o, path, ci=None):
 def pasted(context):
     from . import traj_cles
     t, f0 = T(), context.scene.frame_current
-    srcs, picked = {c["obj"] for c in t.key_clipboard}, decor_objets.choisis(context)
+    vers = cles_vers.cibles(context)
     for c in t.key_clipboard:
-        o = decor_objets.trouve(context.scene, c["obj"])
-        for o in picked if len(srcs) == 1 and picked else [o] if o else []:
+        for o in vers.get(c["obj"], ()):
             for fc in t.curves_for(o, c["path"]):
                 for k in fc.keyframe_points if fc.array_index == c["index"] else ():
                     if abs(k.co.x - f0 - c["dt"]) < 1e-3:

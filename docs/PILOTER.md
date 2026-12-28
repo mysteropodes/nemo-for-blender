@@ -200,6 +200,7 @@ o.name = "Card"
 | set an effect | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animate that setting | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | write an expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
+| copy keyframes to other layers | select the keyframes, `O.press(do="COPY")`, select the other layers, `s.frame_set(40)`, `O.press(do="PASTE")`: from several layers, the first one goes to the first selected, from top to bottom, from 0.8.7 on |
 | give only the expression to another layer | `O.expr_copy()`, select the other layer, `O.press(do="PASTE")`: its value and keyframes stay |
 | change the blending mode | `O.set_mode(mode="MULTIPLY")` |
 | show a layer only on what is below | `O.keep_alpha()`; a second time removes it |

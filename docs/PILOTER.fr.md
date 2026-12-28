@@ -200,6 +200,7 @@ o.name = "Carte"
 | régler un effet | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animer ce réglage | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | écrire une expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
+| copier des clés sur d'autres calques | choisir les clés, `O.press(do="COPY")`, choisir les autres calques, `s.frame_set(40)`, `O.press(do="PASTE")` : de plusieurs calques, le premier va sur le premier choisi, de haut en bas, à partir de la 0.8.7 |
 | donner seulement l'expression à un autre calque | `O.expr_copy()`, choisir l'autre calque, `O.press(do="PASTE")` : sa valeur et ses clés restent |
 | changer le mode de fusion | `O.set_mode(mode="MULTIPLY")` |
 | ne montrer un calque que sur ce qui est dessous | `O.keep_alpha()` ; une deuxième fois l'enlève |
