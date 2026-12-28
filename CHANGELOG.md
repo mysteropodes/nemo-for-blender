@@ -14,6 +14,10 @@
 - **A drawn mask follows the video**: *Follow the Video*, under the list of masks. The path gets one keyframe per frame, with position, rotation and scale. Correct it with the pen where it drifts, then run it again from there: what comes before does not move.
 - **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
 
+**Changed**
+- **Renders much faster**: a comp without lights no longer computes 3D shadows nobody sees. The picture is the same to the last bit, in renders and in the preview, and old projects benefit too.
+- **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
+
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.

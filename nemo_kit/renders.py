@@ -4,7 +4,7 @@ import os
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, export_images, fusion, machine
+from . import export, export_images, finesse, fusion, machine
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
@@ -83,7 +83,7 @@ def busy():
 def _keep(s):
     r = s.render
     return {"render": [(k, getattr(r, k)) for k in SAVED], "image": [(k, getattr(r.image_settings, k)) for k in IMAGE], "ffmpeg": [(k, getattr(r.ffmpeg, k)) for k in FILM],
-            "scene": [("frame_start", s.frame_start), ("frame_end", s.frame_end), ("frame_current", s.frame_current)]}
+            "scene": [("frame_start", s.frame_start), ("frame_end", s.frame_end), ("frame_current", s.frame_current)], "eevee": [(k, getattr(s.eevee, k)) for k in ("use_shadows", "taa_render_samples")]}
 
 
 def hold(s, d):
@@ -105,8 +105,8 @@ def _back(s, d):
     s.pop(KEPT, None)
     _held.discard(s.session_uid)
     r = s.render
-    for x, k in ((r.image_settings, "image"), (r.ffmpeg, "ffmpeg"), (r, "render"), (s, "scene")):
-        for n, v in d[k]:
+    for x, k in ((r.image_settings, "image"), (r.ffmpeg, "ffmpeg"), (r, "render"), (s, "scene"), (s.eevee, "eevee")):
+        for n, v in d.get(k, ()):                       # un projet enregistré pendant un rendu, avant la 0.8.8, n'a pas le dernier
             try:
                 setattr(x, n, v)
             except TypeError:                           # ce réglage n'existe pas dans ce format
@@ -144,6 +144,7 @@ def _ready(s, w, q, out):
         configure(s, q.kind, path, q)
         s.frame_start, s.frame_end = a, b
         before_render(s)
+        finesse.regle(s, export.pick(q, "finesse"))
         export.shrink(s, q)
     except (OSError, RuntimeError) as e:
         print("Nemo Kit, rendu :", e)
