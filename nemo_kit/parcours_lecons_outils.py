@@ -139,11 +139,6 @@ def letters_font():
     return tuple(sorted((o.name, o.data.font.name if o.data.font else "") for o in S().objects if o.type == "FONT")), bool(U.S)
 
 
-def underlined():
-    from . import fx_pile, souligne_table
-    return sum(q[1] == souligne_table.KIND for o in S().objects if o.type == "FONT" for q in fx_pile.stack(o))
-
-
 def font_words():
     from . import polices_google_ui as U
     return "Clique sur Google Fonts…, choisis un nom pour l'essayer, puis Garder." if U.en_ligne() or U.G.gardees(U.dossier()) else "Google Fonts… demande l'accès en ligne, dans Préférences › Système. Sans lui, clique sur Passer."
@@ -160,8 +155,6 @@ typing = Course("texte", "Écrire un texte", nothing, [
          lambda: at.pane("Propriétés", "AK_PT_text"), letters_size, None, a_text),
     Step("Change la police", font_words,
          lambda: at.pane("Propriétés", "AK_PT_text") + at.framed(), letters_font, lambda was, now: now[0] != was[0] and not now[1], a_text),
-    Step("Souligne-le", "Clique sur Souligner. Le trait s'écarte des lettres qui descendent.",
-         lambda: at.pane("Propriétés", "AK_PT_text"), underlined, lambda was, now: now > was, a_text),
 ], end="Double-clique sur un texte pour le corriger. En écrivant, ‹Cmd+Maj+haut› agrandit les lettres, ‹Alt+droite› les écarte.", tip="Écrire, terminer et régler un texte")
 
 

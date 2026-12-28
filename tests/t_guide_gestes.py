@@ -18,6 +18,8 @@ O.layers_slide(to="START"); ok("au début", etat(a)["images"][0] == s.frame_star
 O.add_layer(kind="TEXT"); t = C.object; t.data.body = "Bonjour"; z = t.data.size
 O.text_touch(do="SIZE", by=10); ok("texte plus grand", t.data.size > z, (z, t.data.size)); O.text_touch(do="TRACK", by=10); ok("écartement", t.data.space_character > 1, t.data.space_character)
 v = t.data.space_line; O.text_touch(do="LEAD", by=10); ok("interligne", t.data.space_line > v, (v, t.data.space_line)); O.text_touch(do="RIGHT"); ok("aligné", t.data.align_x == "RIGHT", t.data.align_x)
+O.underline(); u = etat(t)["effets"]; ok("souligné", [q["sorte"] for q in u] == ["souligne"] and u[0]["numero"] == 1, u); O.underline_look(i=1, look="vague"); ok("en vague", t.get("fx1_style") == 3.0, t.get("fx1_style"))
+O.underline_trace(i=1); ok("il se dessine", len(etat(t)["cles"].get('["fx1_fin"]', ())) == 2, etat(t)["cles"])
 O.expr_text(path="rotation_euler", text="wiggle(2, 10)"); r = O.expr_copy(); ok("expression copiée", r == {"FINISHED"}, r)
 sel(a); O.press(do="PASTE"); from bl_ext.user_default.nemo_kit import expr_notes; ok("collée sur l'autre", expr_notes.on(a, "rotation_euler")); ok("ses clés de position restent", len(next(iter(T.curves_for(a, "location", 0))).keyframe_points) == 1)
 # au-dessus d'un solide qui remplit la compo : dans un dossier d'un bloc, le calque ne suit que ses voisins
