@@ -272,7 +272,7 @@ def paste_prop(context, o, d, frame, fps):
             for c in d["keys"]:
                 presets._write(o, c, p, frame, fps)
                 _light(o, p, c, frame, fps)
-        else:
+        elif d["v"] is not None:                        # « Copier l'expression seulement » n'emporte pas de valeur
             _set(context, o, p, d["v"], ci)
         if d["drive"]:
             e = _redrive(o, p, d["drive"], d["of"], None)

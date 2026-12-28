@@ -1,7 +1,6 @@
 """La liste de la timeline : la ligne d'un calque et celle d'un dossier, avec leurs colonnes de droite.
 « L » est la liste en cours de dessin (skin.draw_list) : sa zone, ses colonnes, son crayon, ses mots et ses couleurs"""
-from . import caches, columns, comp_lien, fx, index, mattes_image, multiparent, precomp, sound, tl_places, tl_rows, tl_survol, units
-from .fusion_modes import NAMES as MODES
+from . import garde_dessous, caches, columns, comp_lien, fx, index, mattes_image, multiparent, precomp, sound, tl_places, tl_rows, tl_survol, units
 from .gfx import fit, icon, width
 from .style import ACCENT, ACCENT_HI, BG, DIM, KEY, PANEL, PANEL3, TEXT, rgb
 from .tl_places import EYE, LOCK, SOLO
@@ -98,7 +97,7 @@ def mode(L, m, y0, y1, cy, ty):
     c, u = L.c, L.u
     if "mode" in c and m:
         L.p.rect(c["mode"], y0 + u(4), c["mode"] + c["modew"], y1 - u(4), rgb(BG, .55), u(4))
-        L.say(c["mode"] + u(6), ty, fit(MODES.get(m.ak_mode, "Normal"), u(10), c["modew"] - u(20)), u(10), L.white if m.ak_mode != "NORMAL" else L.dim)
+        L.say(c["mode"] + u(6), ty, fit(garde_dessous.nom(m), u(10), c["modew"] - u(20)), u(10), L.white if m.ak_mode != "NORMAL" or garde_dessous.on(m) else L.dim)
         icon(L.p, "OPEN", c["mode"] + c["modew"] - u(8), cy, u(5), L.dim, u(1.2))
 
 

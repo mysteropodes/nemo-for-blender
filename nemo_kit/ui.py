@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
+from . import garde_ui, align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -115,6 +115,7 @@ class AK_PT_selected(_P):
         for x in blended(context, [o]):
             v = panes.line(c, "Mode")
             v.operator("nemo_kit.mode_liste", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name, icon="DOWNARROW_HLT")
+            garde_ui.ligne(panes.line(c, ""), context, [x])
             if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
                 k = precomp.ctl(x)
                 if comp_lu.comp_of(k):

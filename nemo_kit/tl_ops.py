@@ -490,7 +490,8 @@ HELP = (("Naviguer", (("J / K", "Clé, bord ou marqueur voisin"), ("0 à 9", "Al
                   ("{cmd}+Alt+H", "Maintien"), ("Alt+Maj+P S R T", "Poser une clé"), ("Alt+flèches", "Décaler les clés d'une image, de dix avec Maj"))),
         ("Souris sur les barres", (("Glisser une clé", "La déplacer, avec Maj : aimanter"), ("Alt+glisser une clé", "Étirer les clés choisies"), ("{cmd}+clic sur une clé", "Linéaire ou automatique, avec Alt : maintien"), ("Double-clic sur une clé", "Taper sa valeur"),
                                    ("Bord d'une barre", "Point d'entrée ou de sortie : clic pour le choisir, Maj pour en ajouter"), ("Glisser dans le vide", "Rectangle de sélection"), ("Double-clic sur une barre", "Ouvrir le dossier, la compo ou le texte"), ("Compo dans une compo", "La tirer du panneau Projet jusqu'ici. Son triangle la déplie, un double-clic l'ouvre"))),
-        ("Souris en haut", (("Maj en tirant la tête", "L'accrocher aux clés, aux bords et aux marqueurs"), ("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))))
+        ("Souris en haut", (("Maj en tirant la tête", "L'accrocher aux clés, aux bords et aux marqueurs"), ("Double-clic, zone de travail", "Toute la composition"), ("Double-clic, marqueurs", "En ajouter un, ou le nommer"), ("{cmd}+clic sur un marqueur", "Le retirer"))),
+        ("Texte", (("{cmd}+Maj+haut / bas", "Pendant l'écriture : taille des lettres, de dix pixels avec Alt"), ("Alt+gauche / droite", "Pendant l'écriture : écartement des lettres"), ("Alt+haut / bas", "Pendant l'écriture : interligne"), ("{cmd}+Maj+L C R", "Pendant l'écriture : aligner"))))
 
 
 class AK_OT_help_keys(_Keyed, bpy.types.Operator):

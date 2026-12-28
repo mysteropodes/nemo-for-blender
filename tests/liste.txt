@@ -668,3 +668,7 @@ f t_partage_ecran
 l t_petits_gestes
 l t_petits_gestes_temps
 f t_petits_gestes_ecran
+f t_tire_calque_ecran
+l t_garde_dessous
+l t_texte_touches
+f t_garde_vue_ecran

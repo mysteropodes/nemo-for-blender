@@ -424,7 +424,8 @@
    "decor_veille",
    "masque_vif",
    "fx_double",
-   "cases_groupe"
+   "cases_groupe",
+   "garde_dessous"
   ],
   "interface": [
    "actions",
@@ -705,7 +706,14 @@
    "retourner",
    "calques_temps",
    "cles_voisines",
-   "calques_dessous"
+   "calques_dessous",
+   "tire_calque",
+   "projet_remplace",
+   "sous_souris",
+   "garde_ui",
+   "texte_touches",
+   "expr_seule",
+   "projet_montre"
   ]
  },
  "en_rond": 18,

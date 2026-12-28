@@ -1,6 +1,6 @@
 # Every file
 
-The 701 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 709 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -272,6 +272,7 @@ The comp, its layers, the effects, the render.
 | `fx_turn.py` | Dessin au curseur : les dessins d'un calque (une rotation, une bouche, un clignement) défilent avec un réglage animable, plus avec la tête de lecture |
 | `fx_under.py` | Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit |
 | `fx_unites.py` | L'unité de chaque réglage d'effet et son nom dans le volet : des %, des °, des px, et un curseur quand la valeur va d'un bout à l'autre |
+| `garde_dessous.py` | Garder la transparence du dessous : le calque ne se voit que là où il y a déjà une image sous lui |
 | `gestes_cles.py` | Déplacer des images clés sans les perdre : les poser, les trier à la fin du geste, régler leur influence, ajouter ou retirer du temps |
 | `gfx.py` | Dessin 2D lissé (rectangles arrondis, traits, triangles) en un seul envoi à la carte graphique |
 | `groupes_3d.py` | Les groupes 3D : un dossier qui tourne et s'éloigne d'un bloc, avec tout ce qu'il contient, et qu'un masque découpe d'un bloc |
@@ -521,6 +522,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `expr_dessin.py` | Le dessin du champ d'expression dans la timeline, de ses propositions, de la ligne « Expression : … » et du graphe du résultat |
 | `expr_field.py` | Le champ d'expression d'After, dans la timeline : la ligne « Expression : Opacité » sous la propriété, et son code en face, dans la zone des barres |
 | `expr_saisie.py` | Le champ d'expression de la timeline : ce qui est écrit, ce qui est déplié, la place du champ à l'écran, et l'expression en train de s'écrire |
+| `expr_seule.py` | Copier une expression sans sa valeur ni ses clés, pour la coller sur d'autres calques |
 | `expr_ui.py` | Le grand éditeur d'expression : une fenêtre de texte, appliquée pendant qu'on écrit, avec le menu du langage d'After |
 | `extras.py` | Petites commandes d'After : calque voisin, réglages de solide, caméra, image arrêtée |
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
@@ -549,6 +551,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fx_tire.py` | Tirer un effet au-dessus ou au-dessous des autres, par le titre de sa carte, dans Options d'effet |
 | `fx_ui.py` | Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte |
 | `fx_vitrine.py` | Le volet « Liste d'effets » : les effets en vignettes, chacune une vraie image de l'effet ; favoris, récents, familles et recherche |
+| `garde_ui.py` | L'interrupteur « Garder la transparence du dessous », dans le menu Calque, au clic droit et dans les Propriétés |
 | `gestes_dessin.py` | Ce que les gestes montrent par-dessus la timeline : boîtes, cases d'influence, repère d'aimantation et TimeOffset |
 | `gestes_glisse.py` | Faire défiler le contenu sous un calque coupé, comme dans After : le début et la fin de la barre restent, la vidéo ou le son glisse dessous |
 | `gestes_survol.py` | Survol de la zone des barres : la zone qui s'allume, le curseur, et la case d'influence |
@@ -640,7 +643,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `projet_filtres.py` | Les filtres du panneau Projet : une barre d'icônes avec leur nombre, et la ligne des fichiers introuvables |
 | `projet_ligne.py` | Les éléments du panneau Projet : cliquer choisit, double-cliquer ouvre, glisser range dans un dossier ou pose dans la compo |
 | `projet_menus.py` | Les menus du panneau Projet |
+| `projet_montre.py` | Du calque à son média : le choisir dans le panneau Projet |
 | `projet_ops.py` | Les gestes du panneau Projet : dossiers, étiquettes, renommer, retirer, fichiers introuvables, rangement automatique |
+| `projet_remplace.py` | Alt et tirer un média du panneau Projet sur un calque : il remplace celui du calque, qui garde sa place, ses clés, ses effets et ses caches |
 | `projet_souris.py` | La souris dans le panneau Projet : ce qu'elle survole, ce qu'un clic fait de chaque chose dessinée par projet_dessin.py |
 | `ralenti_menage.py` | « Supprimer les ralentis inutilisés » : chaque réglage d'un ralenti écrit une nouvelle suite d'images, et l'ancienne reste sur le disque |
 | `ralenti_ui.py` | « Ralenti fluide… » : la fenêtre où on le règle, la barre d'avancement pendant que les images se fabriquent, puis la pose dans la compo (ralenti.py) |
@@ -667,6 +672,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `shortcuts.py` | Les raccourcis d'After : une option du kit, et les petites commandes qui n'existaient qu'au clavier |
 | `skin.py` | La timeline telle qu'on la voit : colonnes, barres et clés à la manière d'After, valeurs dans ses unités |
 | `snap.py` | Aligner (Snapping), comme dans After : déplacer un calque, tirer une poignée ou l'ancrage accroche aux autres calques, à la compo, aux marges et aux repères |
+| `sous_souris.py` | Quel volet est sous la souris, dans n'importe quelle fenêtre : pour tirer quelque chose d'un volet à l'autre |
 | `strokes2d.py` | Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins |
 | `switches.py` | Trois options de calque d'After : timide (caché de la liste, pas de l'image), guide (dans la vue, jamais au rendu) et orientation automatique le long de la trajectoire |
 | `tempo_ui.py` | Le tempo à l'écran : ses lignes dans la timeline, son petit volet, et taper au rythme |
@@ -675,8 +681,10 @@ Timeline, panels, menus, gestures, shortcuts.
 | `text_vertical_ui.py` | Texte vertical : la commande, et son bouton dans le volet Texte |
 | `texte_cadre.py` | L'outil Texte à la souris, comme dans After : cliquer écrit à partir de ce point, tirer dessine un cadre où le texte passe à la ligne |
 | `texte_poignees.py` | Retailler le cadre d'un texte pendant qu'on l'écrit, comme dans After : le texte repasse à la ligne, les lettres gardent leur taille |
+| `texte_touches.py` | Régler un texte au clavier : la taille des lettres, leur écartement, l'interligne et l'alignement, pendant l'écriture ou calque choisi |
 | `theme.py` | Habillage de Blender aux couleurs de Nemo, avec sa police : les couleurs du thème, la police et la largeur des bordures, rien d'autre |
 | `timeline.py` | Point d'entrée de la timeline : tout ce que le reste du kit lui demande passe par ici, sous un seul nom (units.T()) |
+| `tire_calque.py` | Tirer un effet, un préréglage ou un média de son volet jusqu'à un calque, dans la vue ou dans la timeline |
 | `tl_bords.py` | Points d'entrée et de sortie des calques : on les choisit un par un ou à plusieurs, et on les tire ensemble |
 | `tl_colonnes.py` | Les colonnes de la timeline telles que l'utilisateur les a réglées : masquées, élargies, déplacées |
 | `tl_defile.py` | Pendant qu'on tire un fil ou un calque, la liste défile d'elle-même quand la souris arrive en haut ou en bas, et à la molette |

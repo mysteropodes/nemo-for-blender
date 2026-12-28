@@ -2,8 +2,9 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, switches, units, vecto_ops, workshop
+from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, switches, units, vecto_ops, workshop
 from .blending import ITEMS
+from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
 from .panes import show
 from .tl_data import LABELS
@@ -39,14 +40,6 @@ class AK_MT_new(_M, bpy.types.Menu):
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
-
-
-def blended(context, objs=None):
-    """Ce qui porte le mode de fusion des calques choisis : une matière, ou le dossier"""
-    from .precomp import folder, is_ctl
-    L = objs or [context.object, *(o for o in context.selected_objects if o != context.object)]
-    out = [folder(o, context.scene) if is_ctl(o) else o.active_material if o.get("ak_calque") else None for o in L if o]
-    return [x for x in dict.fromkeys(out) if x]
 
 
 class AK_MT_mode(_M, bpy.types.Menu):
@@ -148,12 +141,14 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
         l.operator("nemo_kit.reload")
+        l.operator("nemo_kit.layer_source")
         if decor_marques.est(context.object) and context.object.select_get():
             l.menu("AK_MT_decor", text="Remplacer la scène 3D")
             l.operator("nemo_kit.decor", text="Ouvrir la scène 3D").do = "OPEN"
         vecto_ops.in_menu(l, "NONE")
         nuls_points_ui.in_menu(l, context)
         l.operator("nemo_kit.mode_liste", text="Mode de fusion…")      # une liste à part : en sous-menu, elle défile, et rien ne dit alors quel mode est sous la souris
+        garde_ui.ligne(l, context, blended(context))
         l.menu("AK_MT_label")
         l.menu("AK_MT_transform")
         l.operator("nemo_kit.layer_3d", text="Calque 3D")
