@@ -4,7 +4,7 @@
 
 Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
-> **La version 0.8.6 est pour les Mac à puce Apple, Windows et Linux (Intel ou AMD 64 bits).** Le même fichier va sur les trois.
+> **La version 0.8.7 est pour les Mac à puce Apple, Windows et Linux (Intel ou AMD 64 bits).** Le même fichier va sur les trois. Les PC Windows à processeur ARM (Snapdragon, certaines Surface) ont [le leur](#les-pc-windows-à-processeur-arm).
 
 > **Tu utilises déjà Blender ?** Tes espaces de travail et tes projets restent. Tu peux [revenir en arrière](#désinstaller-et-retrouver-le-blender-davant).
 
@@ -18,14 +18,21 @@ Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
 | Fichier | Où |
 |---|---|
-| `nemo_kit-0.8.6.zip` | la [page Releases](../../../releases) de ce dépôt |
+| `nemo_kit-0.8.7.zip` | la [page Releases](../../../releases) de ce dépôt |
+| `nemo_kit-0.8.7-windows-arm.zip`, seulement pour les PC Windows à processeur ARM | la même page |
 | Kease pour Blender (facultatif) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Ne décompresse pas** les fichiers des modules. Sur Mac, Safari le fait parfois tout seul : décoche *Safari › Réglages › Général › Ouvrir automatiquement les fichiers « fiables »*, et télécharge de nouveau.
 
+### Les PC Windows à processeur ARM
+
+Leur fichier contient un morceau de plus, le moteur JavaScript qui calcule les expressions sur ces PC : `nemo_js-0.16.2-py3-none-win_arm64.whl`. Le 28 décembre 2026, Windows Defender a affiché « Trojan:Script/Wacatac.B!ml » à une personne pour ce morceau. **Nous pensons que c'est une fausse alerte** : c'est le moteur libre QuickJS, ses sources sont dans ce dépôt, et [aucun des 68 antivirus de VirusTotal ne l'a signalé](https://www.virustotal.com/gui/file/83818c5867d11c347803403c3a068fd79a494d3c10aa2b3c00561cb2591e50f4) ce jour-là.
+
+Les autres PC n'ont pas besoin de ce morceau, le fichier principal ne l'a donc pas. Si l'alerte apparaît avec le fichier ARM, ne la force pas : laisse Windows le retirer et [dis-le-nous](https://github.com/mysteropodes/nemo-for-blender/issues). Si Blender répond que le fichier principal n'est pas pour cette plateforme, prends celui pour ARM.
+
 ## 3. Installer Nemo Kit
 
-1. Ouvre Blender, et glisse `nemo_kit-0.8.6.zip` depuis le Finder (ou ton gestionnaire de fichiers) sur la fenêtre de Blender.
+1. Ouvre Blender, et glisse `nemo_kit-0.8.7.zip` depuis le Finder (ou ton gestionnaire de fichiers) sur la fenêtre de Blender.
 2. Une petite fenêtre s'ouvre. Laisse **User Default** et la case d'activation comme elles sont, et clique **OK**.
 
 ![Le zip glissé sur Blender](media/install-02-drop-zip.png)

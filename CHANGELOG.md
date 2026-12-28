@@ -38,6 +38,7 @@
   - Your projects do not change: an effect already in place keeps its look. A new *Quality* list on the effect switches it from *Previous* to *Fine*; effects you add start on *Fine*.
   - A fine blur takes a little longer to compute while its radius or its text is animated. The view uses a lighter version than the final render.
   Known limit: on an image, a blur followed by an effect that reads the picture elsewhere (raised edges, inside shadow, pixelate, tiles, distortions…) keeps the previous blur, with its grain. Put the blur last to get the fine one.
+- **Two files to download**: the main one, for Macs, Linux and most Windows PCs, no longer holds the JavaScript engine of Windows ARM, which Windows Defender took for a virus on one PC, very likely by mistake. Windows PCs with an ARM processor have their own file, and [the installation guide](docs/INSTALL.md#windows-pcs-with-an-arm-processor) explains the alert. Updates choose the right one.
 - **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
 
 **Fixed**

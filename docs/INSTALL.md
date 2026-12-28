@@ -4,7 +4,7 @@
 
 No experience with Blender needed. Do the steps in order.
 
-> **Version 0.8.6 is for Macs with Apple silicon, Windows and Linux (64-bit Intel or AMD).** The same file works on all three.
+> **Version 0.8.7 is for Macs with Apple silicon, Windows and Linux (64-bit Intel or AMD).** The same file works on all three. Windows PCs with an ARM processor (Snapdragon, some Surface models) have [their own](#windows-pcs-with-an-arm-processor).
 
 > **Already use Blender?** Your own workspaces and projects stay. You can [go back](#uninstall-and-get-the-old-blender-back).
 
@@ -18,14 +18,21 @@ No experience with Blender needed. Do the steps in order.
 
 | File | Where |
 |---|---|
-| `nemo_kit-0.8.6.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.8.7.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.8.7-windows-arm.zip`, only for Windows PCs with an ARM processor | the same page |
 | Kease for Blender (optional) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Do not unzip** the add-on files. On a Mac, Safari may unzip them by itself: turn off *Safari › Settings › General › Open "safe" files after downloading*, and download again.
 
+### Windows PCs with an ARM processor
+
+Their file holds one more part, the JavaScript engine that runs animation expressions on these PCs: `nemo_js-0.16.2-py3-none-win_arm64.whl`. On December 28, 2026, Windows Defender showed "Trojan:Script/Wacatac.B!ml" to one person for it. **We believe it is a false alarm**: it is the open source QuickJS engine, its source code is in this repository, and [none of the 68 antivirus engines on VirusTotal flagged it](https://www.virustotal.com/gui/file/83818c5867d11c347803403c3a068fd79a494d3c10aa2b3c00561cb2591e50f4) that day.
+
+The other PCs do not need this part, so the main file does not have it. If you see the alert with the ARM file, do not force it: let Windows remove it and [tell us](https://github.com/mysteropodes/nemo-for-blender/issues). If Blender says that the main file is not for this platform, take the ARM one.
+
 ## 3. Install Nemo Kit
 
-1. Open Blender, and drag `nemo_kit-0.8.6.zip` from the Finder (or your file manager) onto the Blender window.
+1. Open Blender, and drag `nemo_kit-0.8.7.zip` from the Finder (or your file manager) onto the Blender window.
 2. A small window opens. Keep **User Default** and **Enable Add-on** as they are, and click **OK**.
 
 ![Dropping the zip on Blender](media/install-02-drop-zip.png)

@@ -1,7 +1,7 @@
 """Tire du .zip complet les deux paquets d'une sortie, et l'index.json que lisent les mises à jour.
     python3 outils/paquets.py <zip complet> <dossier de sortie>
 nemo_kit-<version>.zip : Mac, Windows et Linux, sans le moteur JavaScript de Windows ARM, qu'un antivirus prend parfois à tort pour un virus.
-nemo_kit-<version>-windows-arm64.zip : le paquet complet, tel quel. Un PC ARM fait souvent tourner le Blender classique : il lui faut les deux moteurs de Windows."""
+nemo_kit-<version>-windows-arm.zip : le paquet complet, tel quel. Un PC ARM fait souvent tourner le Blender classique : il lui faut les deux moteurs de Windows."""
 import hashlib
 import json
 import os
@@ -52,8 +52,8 @@ def main(source, vers):
     os.makedirs(vers, exist_ok=True)
     autres, nom = [q for q in M["platforms"] if q != ARM], os.path.join(vers, f"nemo_kit-{M['version']}")
     allege(source, nom + ".zip", fiche(s, autres))
-    shutil.copyfile(source, f"{nom}-{ARM}.zip")
-    L = [ligne(M, nom + ".zip", autres), ligne(M, f"{nom}-{ARM}.zip", [ARM])]
+    shutil.copyfile(source, f"{nom}-windows-arm.zip")
+    L = [ligne(M, nom + ".zip", autres), ligne(M, f"{nom}-windows-arm.zip", [ARM])]
     with open(os.path.join(vers, "index.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"version": "v1", "blocklist": [], "assetlib_auth_method": "PER_LIBRARY", "data": L}, f, indent=2, ensure_ascii=False)
 
