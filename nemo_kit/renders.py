@@ -10,9 +10,10 @@ from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
 
-STATES = {"WAIT": ("En attente", "TIME"), "RUN": ("En cours", "RENDER_ANIMATION"), "DONE": ("Terminé", "CHECKMARK"), "STOP": ("Arrêté", "CANCEL"), "FAIL": ("Échec", "ERROR")}
+STATES = {"WAIT": ("En attente", "TIME"), "RUN": ("En cours", "RENDER_ANIMATION"), "DONE": ("Terminé", "CHECKMARK"), "STOP": ("Arrêté", "CANCEL"), "FAIL": ("Échec", "ERROR"), "NEXT": ("À suivre", "TIME")}
 _last = {"state": ""}                                   # comment s'est fini le dernier rendu
 KEPT, _held = "ak_rendu", set()                         # sur la compo : ses réglages pendant qu'un rendu les change ; les compos dont le rendu est en cours
+FOND, VOLET = [], []                                    # rempli par rendu_fond_ui : le rendu dans un second Blender, et ce qu'il montre dans la file
 _now = {}                                               # le rendu en cours : compo, numéro, réglages à remettre
 
 
@@ -177,6 +178,15 @@ def _start(s, w, q, out):
         done("FAIL")
 
 
+def a_part():
+    """Le rendu dans un second Blender, si l'utilisateur le veut ainsi ; sinon None"""
+    return FOND[0] if FOND and FOND[0].voulu() else None
+
+
+def pris():
+    return FOND[0].pris() if FOND else set()
+
+
 def once(context, q, path):
     """L'export direct : comme un élément de la file, sans y entrer. Les réglages de la compo reviennent à la fin"""
     if busy():
@@ -254,6 +264,8 @@ def _soon(state, scene):
 
 
 def run(context):
+    if a_part():
+        return a_part().file(context)
     if busy() or not any(q.on and q.state == "WAIT" for _s, _i, q in every()):
         return False
     v = context.preferences.view
@@ -300,7 +312,7 @@ class AK_OT_queue(bpy.types.Operator):
             panes.show(context, "Rendu", "R")
         elif self.do == "RUN":
             if not run(context):
-                self.report({"INFO"}, "Un rendu est déjà en cours" if busy() else "Rien en attente dans la file")
+                self.report({"INFO"}, "Un rendu est déjà en cours" if busy() else "Le rendu n'a pas pu se faire" if any(q.on and q.state == "WAIT" for _s, _i, q in every()) else "Rien en attente dans la file")
         elif self.do == "STOP":
             _now["halt"] = True
         elif self.do == "CLEAN":
@@ -310,7 +322,7 @@ class AK_OT_queue(bpy.types.Operator):
                         s.ak_rendus.remove(i)
                         if _now.get("scene") == s.session_uid and i < _now["i"]:        # celui qui se rend a remonté
                             _now["i"] -= 1
-        elif q is None or q.state == "RUN":
+        elif q is None or q.state in {"RUN", "NEXT"}:
             return {"CANCELLED"}
         elif self.do == "REMOVE":
             if _now.get("scene") == s.session_uid and self.i < _now["i"]:
@@ -339,6 +351,8 @@ class AK_PT_queue(bpy.types.Panel):
         r.operator("nemo_kit.queue", text="Ajouter la compo", icon="ADD").do = "ADD"
         if any(q.state == "DONE" for _s, _i, q in L):
             r.operator("nemo_kit.queue", text="", icon="TRASH").do = "CLEAN"
+        for f in VOLET:                                 # ce qui se rend à part, puis le choix de rendre à part
+            f(l)
         for s, i, q in L:
             b = l.box().column(align=True)
             r = b.row(align=True)
@@ -353,12 +367,12 @@ class AK_PT_queue(bpy.types.Panel):
                 op("OPEN", "FILE_FOLDER")
             if q.state in {"DONE", "STOP", "FAIL"}:
                 op("AGAIN", "FILE_REFRESH")
-            if q.state != "RUN":
+            if q.state not in {"RUN", "NEXT"}:
                 op("REMOVE", "X")
             took = f", {q.took // 60} min {q.took % 60:02d}" if q.took >= 60 else f", {q.took} s"
             b.label(text=word + took * (q.state == "DONE"), icon=icon)
             c = b.column(align=True)
-            c.enabled = q.state != "RUN"
+            c.enabled = q.state not in {"RUN", "NEXT"}
             if q.state != "DONE":
                 r = c.row(align=True)
                 r.prop(q, "kind", text="")
@@ -400,7 +414,7 @@ def _loaded(*_a):
     _last["state"] = ""                                 # le rendu en cours est parti avec l'autre projet
     restore()
     for _s, _i, q in every():
-        if q.state == "RUN":                            # projet enregistré pendant un rendu
+        if q.state in {"RUN", "NEXT"}:                  # projet enregistré pendant un rendu
             q.state = "WAIT"
 
 

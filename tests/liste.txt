@@ -241,6 +241,10 @@ p t_exports films
 p t_exports reste
 p t_prores_couleurs
 f exports_ecran
+f rendu_fond_ecran travail
+f rendu_fond_ecran file
+f rendu_fond_ecran reprise
+f rendu_fond_ecran peinte
 l t_expr_champ
 f expr_champ_ecran
 l t_fond
@@ -455,6 +459,7 @@ g dossiers
 g graphe
 g vue
 g affichage
+g rendu
 g selection
 g formes
 g plume
