@@ -3,7 +3,7 @@
 ## [0.8.7] - not released yet, for Mac, Windows and Linux
 
 **Changed**
-- **Clean blurs**: on text and shapes, *Blur*, *Glow*, *Shadow* and the feather of *Mask* are now true soft blurs, without the small steps and creases that showed on curves, above all in 4K. On images and videos, *Blur*, *Motion Streak* and *Zoom and Spin Blur* no longer leave grain. A color erased before the blur now melts with the rest.
+- **Clean blurs**: on text and shapes, *Blur*, *Glow*, *Shadow* and the feather of *Mask* are now true soft blurs, without the small steps and creases that showed on curves, above all in 4K. On images and videos, *Blur*, *Motion Streak* and *Zoom and Spin Blur* no longer leave grain. A color erased before the blur now melts with the rest. Under a fine blur, a gradient keeps the frame of its layer instead of stretching.
   - Your projects do not change: an effect already in place keeps its look. A new *Quality* list on the effect switches it from *Previous* to *Fine*; effects you add start on *Fine*.
   - A fine blur takes a little longer to compute while its radius or its text is animated. The view uses a lighter version than the final render.
   Known limit: on an image, a blur followed by an effect that reads the picture elsewhere (raised edges, inside shadow, pixelate, tiles, distortions…) keeps the previous blur, with its grain. Put the blur last to get the fine one.

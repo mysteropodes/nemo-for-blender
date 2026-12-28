@@ -8,6 +8,7 @@ INPUTS = ["Rayon", "Direction", "Distance", "Sorte", "Large", "Bords mêlés"]
 MOST = 160000, 24000                                    # points de la grille, au plus : au rendu, puis dans la vue, où le flou se refait à chaque image
 SPREAD = .447                                           # l'écart de la cloche pour un rayon de 1 : celui du dégradé d'avant, un même rayon garde la même ampleur
 CELL = .17                                              # une maille pour un rayon de 1
+SEAT = "ak_lieu"                                        # de 0 à 1, la place dans le cadre du calque
 SHARP, NEAR = "ak_doux", "ak_fini"                      # le dégradé à finir dans la matière ; 1 : c'est lui qui compte, 2 : lui, resserré comme une lueur
 
 
@@ -68,6 +69,26 @@ def soft(net, solid, blur, large, loose, letters=False):
     return letter(net, g, solid, 16) if letters else g
 
 
+def seat(net, geo, whole):
+    """Retient sur le flou où l'on est dans le calque, et 1 pour dire que c'est noté : un dégradé ou un volet gardent ainsi leur cadre, au lieu de s'étirer avec le halo"""
+    box, at = net("GeometryNodeBoundBox", {0: whole}).outputs, net("GeometryNodeInputPosition").outputs[0]
+    v = net.vec("DIVIDE", net.vec("SUBTRACT", at, box["Min"]), net.vec("MAXIMUM", net.vec("SUBTRACT", box["Max"], box["Min"]), (1e-6,) * 3))
+    q = net("ShaderNodeSeparateXYZ", {0: v}).outputs
+    return net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": SEAT, "Value": net.xyz(q[0], q[1], 1.0)}, data_type="FLOAT_VECTOR", domain="POINT").outputs[0]
+
+
+def seated(net):
+    """Dans une matière : ce qui se plaçait dans le cadre du halo se place dans celui du calque"""
+    old = [n for n in net.tree.nodes if n.type == "TEX_COORD" and n.name.startswith(net.tag) and n.outputs["Generated"].is_linked]
+    for n in old:
+        to = [l.to_socket for l in n.outputs["Generated"].links]
+        at = net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=SEAT).outputs["Vector"]
+        z = net("ShaderNodeSeparateXYZ", {0: at}).outputs[2]
+        v = net("ShaderNodeMix", {0: z, 4: n.outputs["Generated"], 5: at}, data_type="VECTOR").outputs[1]
+        for q in to:
+            net.tree.links.new(v, q)
+
+
 def veil(net):
     """Dans une matière : la transparence du flou, finie pixel par pixel quand il est plus petit que les mailles"""
     read = lambda n: N(net, net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=n).outputs["Fac"])
@@ -79,4 +100,4 @@ def veil(net):
 def pose(letters, under):
     """Le groupe d'une ombre, d'une lueur ou d'un flou fins"""
     name = "Halo fin" + " (lettres)" * bool(letters) + " (sous le contour)" * under
-    return group(name, INPUTS, lambda net, geo, I: halo(net, geo, I, letters, under, lambda s, blur: soft(net, s, blur, I["Large"], I["Bords mêlés"], letters)))
+    return group(name, INPUTS, lambda net, geo, I: halo(net, geo, I, letters, under, lambda s, blur, whole: seat(net, soft(net, s, blur, I["Large"], I["Bords mêlés"], letters), whole)))

@@ -90,11 +90,16 @@ def posee():
         while cl.follow(): pass                         # ce que fait l'interface un instant après chaque action
         cl.settle(A); C.view_layer.update(); ok(f"et suit la qualité changée dans la compo d'origine : {kind}", fin() == [False], fin())
 
+def degrade():
+    """Un dégradé garde le cadre du calque : le flou ne l'étire pas avec son halo"""
+    sc, o = neuf("RECT"); pose(o, "ramp"); a = vue(sc, "degrade_net", (.46, .4, .54, .6)); i = pose(o, "blur", rayon=80); b = vue(sc, "degrade_fin", (.46, .4, .54, .6)); e = float(np.abs(a - b).max()); ok("sous un flou fin, le milieu du dégradé ne bouge pas", np.ptp(a) > .1 and e < .03, (float(np.ptp(a)), e))
+    qualite(o, i, "blur", 0); e = float(np.abs(a - vue(sc, "degrade_ancien", (.46, .4, .54, .6))).max()); ok("en ancienne qualité, il s'étire comme avant", e > .03, e)
+
 def reglage():
     sc, o = neuf(); i = pose(o, "blur"); noms = lambda x, k="blur": [q[0] for q in fx_pile.params(k, x, 1)]; ok("la qualité se règle sur un calque", "qualite" in noms(o)); ok("et n'a pas de clé", not any("qualite" in p for p in fx_pile.paths(o)), fx_pile.paths(o))
     bpy.ops.nemo_kit.add_layer(kind="ADJUST"); a = C.object; pose(a, "blur"); pose(a, "glow"); ok("pas sur un calque d'effets, déjà fin", noms(a) == ["rayon"] and "qualite" not in noms(a, "glow"), (noms(a), noms(a, "glow")))
 
-for f in [globals()[n] for n in (os.environ.get("PARTIE") or "forme,photo_,ordre,ancien,dossier,posee,reglage").split(",")]:
+for f in [globals()[n] for n in (os.environ.get("PARTIE") or "forme,photo_,ordre,ancien,dossier,posee,degrade,reglage").split(",")]:
     try: f()
     except Exception: print("RESULTAT ECHEC", f.__name__, traceback.format_exc())
 print("FIN")

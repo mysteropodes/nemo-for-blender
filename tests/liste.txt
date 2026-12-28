@@ -204,7 +204,7 @@ l t_contour_flou
 p t_flous_fins forme
 p t_flous_fins photo_
 p t_flous_fins ordre
-p t_flous_fins ancien,dossier,posee,reglage
+p t_flous_fins ancien,dossier,posee,degrade,reglage
 l t_dims
 l t_contour_options
 l t_bulles
