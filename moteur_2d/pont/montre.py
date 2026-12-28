@@ -1,0 +1,115 @@
+"""Montrer dans Blender une image du moteur 2D : RGBA 8 bits, première ligne en haut, opacité non multipliée.
+Blender n'accepte que des nombres flottants pour remplir une texture. On lui donne donc les quatre octets de chaque point tels quels, comme s'ils formaient un flottant : rien n'est converti ni recopié
+par Python, et un petit nuanceur les sépare sur la carte. pose() rend une texture RGBA8 ordinaire, première ligne en bas comme toutes celles de Blender, que dessine() ou un autre nuanceur sait lire.
+À n'appeler que si Blender a une fenêtre : sans carte graphique, il refuse ou il tombe."""
+import numpy as np
+import gpu
+from gpu_extras.batch import batch_for_shader
+
+# façon -> (format de la texture d'envoi, lecture dans le nuanceur, éléments par point)
+FACONS = {
+    "R32F": ("R32F", "FLOAT_2D", "uint u = floatBitsToUint(texelFetch(img, p, 0).r);", 1),
+    "R32UI": ("R32UI", "UINT_2D", "uint u = texelFetch(img, p, 0).r;", 1),                                      # refusé en OpenGL et en Vulkan ; Metal, d'après son code, recopie les octets
+    "RG32F": ("RG32F", "FLOAT_2D", "uvec2 d = uvec2(texelFetch(img, p, 0).rg + 0.5); uint u = d.x | (d.y << 16);", 2),      # deux entiers de 16 bits en vrais flottants : juste sur toutes les cartes, un peu plus lent
+}
+_garde = {}                                             # nuanceurs, et la façon retenue pour cette carte
+
+
+def _nuanceur(facon):
+    if facon not in _garde:
+        i = gpu.types.GPUShaderCreateInfo()
+        i.push_constant("INT", "haut")
+        i.sampler(0, FACONS[facon][1], "img")
+        i.vertex_in(0, "VEC2", "pos")
+        i.fragment_out(0, "VEC4", "c")
+        i.vertex_source("void main() { gl_Position = vec4(pos, 0.0, 1.0); }")
+        i.fragment_source("void main() { ivec2 p = ivec2(gl_FragCoord.xy); p.y = haut - 1 - p.y; " + FACONS[facon][2]
+                          + " c = vec4(float(u & 255u), float((u >> 8) & 255u), float((u >> 16) & 255u), float(u >> 24)) / 255.0; }")
+        sh = gpu.shader.create_from_info(i)
+        _garde[facon] = sh, batch_for_shader(sh, "TRIS", {"pos": [(-1, -1), (3, -1), (-1, 3)]})
+    return _garde[facon]
+
+
+def envoie(pixels, facon):
+    """Les octets, dans une texture de passage. Ils sont recopiés pendant l'appel : le tableau peut resservir aussitôt"""
+    h, w = pixels.shape[:2]
+    fmt, _s, _l, n = FACONS[facon]
+    plat = pixels.reshape(-1)
+    d = plat.view(np.uint32) if n == 1 else plat.view(np.uint16).astype(np.float32)
+    return gpu.types.GPUTexture((w, h), format=fmt, data=gpu.types.Buffer("FLOAT", d.size, d))      # autant d'éléments de 4 octets que Buffer en attend : il compte les éléments, pas les octets
+
+
+def separe(passage, facon, tex=None):
+    """La texture de passage devient une image RGBA8, la première ligne en bas"""
+    taille = passage.width, passage.height
+    if tex is None or (tex.width, tex.height) != taille:
+        tex = gpu.types.GPUTexture(taille, format="RGBA8")
+    sh, tri = _nuanceur(facon)
+    fondu = gpu.state.blend_get()
+    with gpu.types.GPUFrameBuffer(color_slots=[tex]).bind():
+        gpu.state.blend_set("NONE")
+        sh.bind()
+        sh.uniform_int("haut", taille[1])
+        sh.uniform_sampler("img", passage)
+        tri.draw(sh)
+    gpu.state.blend_set(fondu)
+    return tex
+
+
+def juste(facon):
+    """Cette carte rend-elle tous les octets, même ceux qui forment un flottant interdit ou presque nul ?"""
+    hauts, bas = np.arange(65536, dtype=np.uint32) << 16, np.array([0, 1, 0x5AA5, 0xFFFF], np.uint32)
+    a = (hauts[None] | bas[:, None]).reshape(1024, 256).view(np.uint8).reshape(1024, 256, 4)
+    try:
+        lu = np.asarray(separe(envoie(a, facon), facon).read(), dtype=np.uint8).reshape(a.shape)
+    except Exception:
+        return False
+    return bool((lu[::-1] == a).all())
+
+
+def facon():
+    """La façon la plus rapide qui soit juste sur cette carte ; essayée une fois"""
+    if "facon" not in _garde:
+        _garde["facon"] = next((f for f in ("R32F", "R32UI") if juste(f)), "RG32F")
+    return _garde["facon"]
+
+
+def pose(pixels, tex=None):
+    """Tableau (hauteur, largeur, 4) d'octets, d'un seul tenant -> texture RGBA8. tex : une texture à réemployer, si elle a la bonne taille"""
+    if pixels.dtype != np.uint8 or pixels.ndim != 3 or pixels.shape[2] != 4:
+        raise ValueError("il faut un tableau (hauteur, largeur, 4) d'octets")
+    f = facon()
+    return separe(envoie(np.ascontiguousarray(pixels), f), f, tex)
+
+
+def dessine(tex, x, y, largeur, hauteur, opaque=True):
+    """Dans un dessin POST_PIXEL de la vue : l'image à cette place, en pixels de la région"""
+    if "ecran" not in _garde:
+        i, s = gpu.types.GPUShaderCreateInfo(), gpu.types.GPUStageInterfaceInfo("nemo_2d_ecran")
+        s.smooth("VEC2", "ou")
+        i.push_constant("MAT4", "ModelViewProjectionMatrix")
+        i.push_constant("FLOAT", "plein")
+        i.sampler(0, "FLOAT_2D", "img")
+        i.vertex_in(0, "VEC2", "pos")
+        i.vertex_in(1, "VEC2", "tex")
+        i.vertex_out(s)
+        i.fragment_out(0, "VEC4", "c")
+        i.vertex_source("void main() { ou = tex; gl_Position = ModelViewProjectionMatrix * vec4(pos, 0.0, 1.0); }")
+        # Blender passe encore la surcouche de la vue en gamma 2,2 : on l'enlève d'avance, comme apercu_image.py
+        i.fragment_source("void main() { vec4 k = texture(img, ou); c = vec4(pow(max(k.rgb, vec3(0.0)), vec3(2.2)), max(k.a, plein)); }")
+        _garde["ecran"] = gpu.shader.create_from_info(i)
+    sh, fondu = _garde["ecran"], gpu.state.blend_get()
+    gpu.state.blend_set("NONE" if opaque else "ALPHA")
+    sh.bind()
+    sh.uniform_float("plein", float(opaque))
+    sh.uniform_sampler("img", tex)
+    x1, y1 = x + largeur, y + hauteur
+    batch_for_shader(sh, "TRI_FAN", {"pos": [(x, y), (x1, y), (x1, y1), (x, y1)], "tex": [(0, 0), (1, 0), (1, 1), (0, 1)]}).draw(sh)
+    gpu.state.blend_set(fondu)
+
+
+def oublie():
+    """Kit éteint, ou autre projet. Un nuanceur encore branché quand on le libère fait tomber Blender au dessin suivant (vu en OpenGL) : on le débranche d'abord"""
+    if _garde:
+        gpu.shader.unbind()
+    _garde.clear()

@@ -1,0 +1,23 @@
+[package]
+name = "nemo-2d"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Essai : dessiner les compos à plat de Nemo Kit sans le moteur 3D de Blender"
+
+[lib]
+name = "nemo_2d"
+crate-type = ["cdylib"]
+
+[dependencies]
+vello = "=0.9.0"
+pollster = "0.4.0"
+
+[patch.crates-io]
+# Vello 0.9.0, dont seul le dernier nuanceur change : voir vello_shaders/NEMO.md
+vello_shaders = { path = "vello_shaders" }
+
+[profile.release]
+lto = "thin"
+strip = true

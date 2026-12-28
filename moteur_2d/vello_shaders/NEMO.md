@@ -1,0 +1,8 @@
+# Ce qui change ici
+
+Copie de `vello_shaders` 0.9.0 (crates.io, Apache-2.0 ou MIT, les auteurs de Vello). Deux fichiers seulement diffèrent :
+
+- `shader/fine.wgsl` : les lignes marquées « NEMO » et leurs appels. Les couleurs se mélangent en lumière linéaire, comme dans Blender, avec des nombres à virgule jusqu'au bout ; le fond de la compo se pose dessous à la fin ; un calque fondu passe par les formules du kit.
+- `shader/shared/nemo_modes.wgsl` : les modes de fusion, écrits par `fabrique_modes.py` depuis `nemo_kit/fusion_modes.py`.
+
+Seuls les aplats de couleur sont passés en linéaire. Dégradés, images et flous de rectangle de Vello ne le sont pas encore : l'essai ne s'en sert pas.

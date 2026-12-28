@@ -1,0 +1,25 @@
+#!/bin/bash
+# Mesure le moteur 2D sur une vraie carte graphique, face au kit. À lancer un jour où rien d'autre ne tourne.
+#   mesure.sh <dossier de travail du banc> [projet du banc]
+# Le dossier est celui de banc.sh : le kit y est installé (profil) et le projet s'appelle kit_11.blend. Rien n'est écrit ailleurs, sauf target/ ici.
+# Il faut Rust (cargo) et ffmpeg. Trois passages ; compter une dizaine de minutes, dont l'essentiel pour le kit.
+set -u
+ICI=$(cd "$(dirname "$0")" && pwd); T=$(cd "$1" && pwd) || exit 1; P=${2:-$T/kit_11.blend}; S="$T/moteur_2d"; R="$S/resultats.txt"
+BL=${BL:-/Applications/Blender.app/Contents/MacOS/Blender}; export BLENDER_USER_RESOURCES="$T/profil"; VUES=${VUES:-1,10,25,50,80}
+for q in cargo ffmpeg; do command -v $q >/dev/null || { echo "BANC il manque $q"; exit 1; }; done
+[ -f "$P" ] || { echo "BANC pas de projet : $P"; exit 1; }
+mkdir -p "$S"; : > "$R"
+note() { grep -E "BANC|RESULTAT|ECHEC|REF|Error|Traceback" | tee -a "$R"; }
+(cd "$ICI" && python3 fabrique_modes.py verifie && cargo build --release --locked) || exit 1
+L=$(ls "$ICI"/target/release/libnemo_2d.dylib "$ICI"/target/release/libnemo_2d.so 2>/dev/null | head -1)
+echo "BANC debut $(date '+%H:%M:%S') charge $(uptime | sed 's/.*averages*: //')" | note
+"$BL" -b --python "$ICI/essai_modes.py" -- "$L" 2>&1 | note                                                    # les 32 modes, sur cette carte
+for i in 1 2 3; do
+  "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 1_,2_,5_,6_ "$VUES" 2>&1 | note              # envoi, dessin, retour, image par image
+  "$BL" -b "$P" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 1_,2_,5_,6_ 2>&1 | note                  # le film entier, comme l'export du kit
+done
+"$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images_4k" 1_,5_ 25 2 2>&1 | note                      # la même chose en 4K
+"$BL" --factory-startup -P "$ICI/pont/essai_retour.py" -- vue 2>&1 | note                                      # montrer l'image dans la vue de Blender
+"$BL" -b "$P" --python "$ICI/pont/reference.py" -- "$S/kit" 16 1_simple,5_modes_de_fusion "$VUES" 2>&1 | note  # les images du kit, à comparer
+python3 -c "import numpy, PIL" 2>/dev/null && python3 "$ICI/compare.py" "$S/images" "$S/kit" | tee -a "$R"
+echo "BANC fini $(date '+%H:%M:%S') : $R" | note
