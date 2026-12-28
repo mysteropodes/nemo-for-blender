@@ -87,6 +87,20 @@ figure { margin: 22px 0 26px; }
 figcaption { margin-top: 8px; color: var(--dim); font-size: 14.5px; line-height: 1.45; }
 .mark { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid #fff; border-radius: 50%; background: #2456c4; color: #fff; font-size: 14px; font-weight: 700; line-height: 24px; text-align: center; }
 
+/* petites vidéos des gestes */
+.clip { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #131318; cursor: pointer; }
+.clip:fullscreen { border: 0; border-radius: 0; object-fit: contain; }
+.film { position: relative; }
+.film button { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(15 15 19 / .72); cursor: pointer; }
+.film button::before { content: ""; position: absolute; inset: 13px; }
+.film .big { right: 60px; }
+.film .pause, .film .big { opacity: 0; transition: opacity .15s; }
+.film:hover button, .film button:focus-visible { opacity: 1; }
+.film .pause::before { border: solid #fff; border-width: 0 4px; margin: 0 1px; }
+.film .play::before { left: 15px; right: 11px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.film .big::before { border: 2px solid #fff; border-radius: 2px; }
+@media (hover: none) { .film .pause, .film .big { opacity: .75; } }
+
 /* nouveautés par version */
 .trailer { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
 .date { margin-top: -6px; color: var(--dim); font-size: 14.5px; }
@@ -128,4 +142,4 @@ footer p { max-width: 860px; margin: 0 auto 8px; }
   .lead { font-size: 17px; }
   .mark { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-width: 1px; font-size: 12px; line-height: 18px; }
 }
-@media print { .top, .side, .toc, .step, .anchor { display: none; } .frame { display: block; } }
+@media print { .top, .side, .toc, .step, .anchor, .film button { display: none; } .frame { display: block; } }

@@ -31,6 +31,7 @@
 <li>Clique sur le chronomètre. Une clé se pose à la tête de lecture.</li>
 <li>Change de moment, puis de valeur. La clé suivante se pose toute seule.</li>
 </ol>
+<figure><video class="clip" src="../media/help/set-keyframes.mp4" poster="../media/help/set-keyframes.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="Deux clés de position sur le badge"></video><figcaption>P, le chronomètre, un autre moment, une autre place : deux clés, un mouvement.</figcaption></figure>
 <ul>
 <li>Tiens <kbd>Maj</kbd> pour ajouter une propriété à celles déjà affichées.</li>
 <li><kbd>U</kbd> montre les propriétés animées. <kbd>U</kbd> deux fois montre celles que tu as modifiées.</li>
@@ -45,8 +46,10 @@
 <li>Tiens <kbd>Alt</kbd> et tire la première : la dernière ne bouge pas, et tout se resserre ou s'étale entre les deux.</li>
 <li>Tire la dernière avec <kbd>Alt</kbd>, et c'est la première qui ne bouge pas.</li>
 </ol>
+<figure><video class="clip" src="../media/help/stretch-keyframes.mp4" poster="../media/help/stretch-keyframes.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="Les clés de trois calques étirées ensemble"></video><figcaption>Alt sur la dernière clé : les trois arrivées ralentissent ensemble.</figcaption></figure>
 <p>Ajoute <kbd>Maj</kbd> pendant le geste pour aimanter.</p>
 <h2 id="easing">Adoucir <a class="anchor" href="#easing" aria-label="Lien vers cette section">#</a></h2>
+<figure><video class="clip" src="../media/help/easing.mp4" poster="../media/help/easing.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="Le même mouvement avant et après le lissage"></video><figcaption>Les deux mêmes clés, linéaires, puis avec F9.</figcaption></figure>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Effet</th></tr></thead><tbody>
 <tr><td><kbd>F9</kbd></td><td><b class="ui">Lissage de vitesse</b></td></tr>
@@ -59,7 +62,7 @@
 <p><kbd>Cmd</kbd> et clic sur une clé la fait passer de linéaire à automatique. <kbd>Cmd</kbd>+<kbd>Alt</kbd> et clic la met en maintien.</p>
 <h2 id="the-graph-editor">L'éditeur de graphes <a class="anchor" href="#the-graph-editor" aria-label="Lien vers cette section">#</a></h2>
 <p><kbd>Maj</kbd>+<kbd>F3</kbd> remplace les barres par les courbes, dans la timeline. Encore une fois pour revenir.</p>
-<figure><a class="shot" href="../img/graph.png"><img src="../img/graph.png" width="1800" height="400" alt="La courbe de vitesse de la position du titre, avec ses poignées" loading="lazy"></a><figcaption>Courbe de vitesse : départ doux, pointe, longue arrivée.</figcaption></figure>
+<figure><video class="clip" src="../media/help/the-graph-editor.mp4" poster="../media/help/the-graph-editor.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="Une poignée tirée sur la courbe de vitesse"></video><figcaption>Courbe de vitesse : départ doux, pointe, longue arrivée.</figcaption></figure>
 <ul>
 <li><b class="ui">Valeur</b> montre la valeur dans le temps, <b class="ui">Vitesse</b> montre la vitesse.</li>
 <li>Tire une clé, ou une poignée pour changer la courbe.</li>
@@ -68,6 +71,7 @@
 <p>Pour les courbes de Blender lui-même : <b class="ui">Animation <span aria-hidden="true">›</span> Éditeur de graphes de Blender</b>.</p>
 <h2 id="the-motion-path-in-the-comp">La trajectoire dans la compo <a class="anchor" href="#the-motion-path-in-the-comp" aria-label="Lien vers cette section">#</a></h2>
 <p>Un calque dont la position est animée montre son chemin : un point par image, un carré par clé.</p>
+<figure><video class="clip" src="../media/help/the-motion-path-in-the-comp.mp4" poster="../media/help/the-motion-path-in-the-comp.jpg" width="1398" height="786" controls muted loop playsinline preload="none" aria-label="Une clé déplacée, puis ses poignées tirées, dans la compo"></video><figcaption>Déplace le carré, puis tiens Alt pour tirer ses poignées.</figcaption></figure>
 <ul>
 <li>Tire un carré pour déplacer la clé.</li>
 <li><kbd>Alt</kbd> en glissant sort les poignées qui courbent le chemin. <kbd>Alt</kbd> et clic remet un angle.</li>
@@ -77,6 +81,7 @@
 <!-- draw-the-path-with-the-mouse-DEBUT -->
 <h3 id="draw-the-path-with-the-mouse">Dessiner la trajectoire à la souris <a class="anchor" href="#draw-the-path-with-the-mouse" aria-label="Lien vers cette section">#</a></h3>
 <p>Choisis un calque, puis <b class="ui">Animation › Trajectoire › Dessiner à la souris…</b> Appuie dans la compo, bouge, relâche : le calque suit ta main, au même rythme, à partir de l'image affichée.</p>
+<figure><video class="clip" src="../media/help/draw-the-path-with-the-mouse.mp4" poster="../media/help/draw-the-path-with-the-mouse.jpg" width="1398" height="786" controls muted loop playsinline preload="none" aria-label="Une trajectoire dessinée d&#x27;un geste de la souris"></video><figcaption>Un geste, et le calque le rejoue au même rythme.</figcaption></figure>
 <ul>
 <li><b class="ui">Simplifier</b> règle l'écart permis avec ton geste. Plus il est grand, moins il y a de clés.</li>
 <li><b class="ui">Lisser la main</b> efface le tremblement.</li>
@@ -85,6 +90,7 @@
 <!-- draw-the-path-with-the-mouse-FIN -->
 <h2 id="keyframe-helpers">Aides de clés <a class="anchor" href="#keyframe-helpers" aria-label="Lien vers cette section">#</a></h2>
 <p>Dans l'onglet <b class="ui">Outils</b>, <b class="ui">Aides de clés</b> ajoute de vraies clés que tu peux retoucher :</p>
+<figure><video class="clip" src="../media/help/keyframe-helpers.mp4" poster="../media/help/keyframe-helpers.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="Dépassement sur le badge, rebond sur l&#x27;étiquette"></video><figcaption>Dépassement sur le badge, Rebond sur « good morning ».</figcaption></figure>
 <ul>
 <li><b class="ui">Dépassement</b> : dépasse un peu, revient, se pose.</li>
 <li><b class="ui">Rebond</b> : l'arrivée devient un impact.</li>

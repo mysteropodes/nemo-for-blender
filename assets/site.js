@@ -8,6 +8,38 @@
     burger.setAttribute("aria-expanded", String(nav.classList.toggle("open")));
   });
 
+  // petites vidéos : chacune joue quand elle est à l'écran, et s'arrête d'un clic
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var french = document.documentElement.lang === "fr";
+  document.querySelectorAll("video.clip").forEach(function (v) {
+    var box = document.createElement("div"), b = document.createElement("button"), stopped = calm, seen = false;
+    box.className = "film"; b.type = "button";
+    v.controls = false; v.muted = true;
+    v.parentNode.insertBefore(box, v); box.appendChild(v); box.appendChild(b);
+    function label() {
+      b.className = v.paused ? "play" : "pause";
+      b.setAttribute("aria-label", (french ? (v.paused ? "Lire" : "Arrêter") : (v.paused ? "Play" : "Pause")) + (french ? " : " : ": ") + v.getAttribute("aria-label"));
+    }
+    function play() { var p = v.play(); if (p) p.catch(function () { label(); }); }
+    function flip() { stopped = !v.paused; if (stopped) v.pause(); else play(); }
+    var big = document.createElement("button"), full = v.requestFullscreen || v.webkitEnterFullscreen;
+    if (full) {
+      big.type = "button"; big.className = "big";
+      big.setAttribute("aria-label", (french ? "Agrandir : " : "Full screen: ") + v.getAttribute("aria-label"));
+      big.addEventListener("click", function () { full.call(v); });
+      box.appendChild(big);
+    }
+    b.addEventListener("click", flip);
+    v.addEventListener("click", function () { if (document.fullscreenElement !== v) flip(); });  // en grand, le lecteur du navigateur s'en charge
+    v.addEventListener("play", label);
+    v.addEventListener("pause", label);
+    label();
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+      seen = e[e.length - 1].isIntersecting;
+      if (!seen) v.pause(); else if (!stopped) play();
+    }, { threshold: 0.5 }).observe(v);
+  });
+
   if (!window.AIDE) return;
   find.hidden = false;
   // sans accents ni majuscules, à longueur égale : une position trouvée ici vaut aussi dans le vrai texte
