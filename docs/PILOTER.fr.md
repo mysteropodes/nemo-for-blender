@@ -214,6 +214,7 @@ o.name = "Carte"
 | régler un texte | `O.text_touch(do="SIZE", by=10)` : dix pixels de plus. Aussi `"TRACK"` (en %), `"LEAD"` (en pixels), et `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
+| montrer les onglets des volets en icônes | `O.tabs_icons()` : une deuxième fois remet le texte |
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
 | fermer des onglets de compos | `O.comp_tabs(do="OTHERS", name="Plan 3")` : `"CLOSE"`, `"OTHERS"`, `"RIGHT"` ou `"ALL"`. Aucune compo n'est effacée ; `O.open_comp(name="Plan 5")` remet son onglet |
 | défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |

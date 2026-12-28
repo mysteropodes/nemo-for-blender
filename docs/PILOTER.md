@@ -214,6 +214,7 @@ o.name = "Card"
 | adjust a text | `O.text_touch(do="SIZE", by=10)`: ten pixels bigger. Also `"TRACK"` (in %), `"LEAD"` (in pixels), and `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | move a point of a path | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()`: 1 is 100 pixels, Y goes up |
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
+| show the panel tabs as icons | `O.tabs_icons()`: a second time brings the text back |
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |
 | undo a pre-compose | `O.unprecompose()`, with the placed comp selected |

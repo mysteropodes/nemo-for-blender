@@ -14,7 +14,7 @@ Q = [calme(), esc, fais("layout", do="RESET"), calme(), debut, *att, montre("Pro
      # un onglet
      montre("Outils"), *att, glisse(lambda: onglet("R", "Shapper"), lambda: dans("VIEW", .95, .5), photo="z_droite"), calme(), *att, v("onglet Shapper à droite de la compo : une nouvelle colonne", lambda: (onglets("G2") == ["Shapper"] and Zo("VIEW").x < Zo("G2").x < Zo("R").x, forme())), shot("colonne"),
      glisse(lambda: onglet("R", "Suivi"), lambda: dans("G2", .4, .5), photo="z_onglet"), calme(), *att, v("onglet Suivi au milieu du groupe : en onglet, devant", lambda: (onglets("G2") == ["Shapper", "Suivi"] and reg("G2").active_panel_category == "Suivi", (onglets("G2"), reg("G2").active_panel_category))),
-     glisse(lambda: onglet("G2", "Suivi"), lambda: (onglet("G2", "Shapper")[0], onglet("G2", "Shapper")[1] + 20), photo="z_rang"), calme(), *att, v("dans la bande : l'onglet change de rang", lambda: (onglets("G2") == ["Suivi", "Shapper"], onglets("G2"))),
+     glisse(lambda: onglet("G2", "Suivi"), lambda: (onglet("G2", "Shapper")[0], onglet("G2", "Shapper")[1] + 8), photo="z_rang"), calme(), *att, v("dans la bande : l'onglet change de rang", lambda: (onglets("G2") == ["Suivi", "Shapper"], onglets("G2"))),
      # un groupe entier
      glisse(lambda: pied("G2"), lambda: (4, dans("L")[1]), photo="z_bord"), calme(), *att, v("tout le groupe au bord gauche de la fenêtre : toute la hauteur", lambda: (Zo("G2").x < 5 and Zo("G2").height > W().height - 90 and onglets("G2") == ["Suivi", "Shapper"], (forme(), Zo("G2").height))), shot("bord"),
      # la compo, la timeline, Kease

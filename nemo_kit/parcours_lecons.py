@@ -84,7 +84,7 @@ tour = Course("tour", "Le tour de l'écran", sun_and_word, [
          lambda: at.spot("Soleil", "EYE"), lambda: obj("Soleil").ak_visible, None),
     Step("Reviens en arrière", "‹Cmd+Z› annule la dernière action, autant de fois que tu veux.",
          lambda: at.line("Soleil"), lambda: obj("Soleil").ak_visible, yes, lambda: hide("Soleil")),
-], end="Une commande t'échappe ? ‹Ctrl+Espace› la cherche par son nom.", tip="Les calques, la compo, les propriétés et le temps")
+], end="Une commande t'échappe ? ‹Ctrl+Espace› la cherche par son nom. Et les onglets des volets se montrent aussi en icônes : menu Fenêtre, Disposition.", tip="Les calques, la compo, les propriétés et le temps")
 
 
 def hide(name):
