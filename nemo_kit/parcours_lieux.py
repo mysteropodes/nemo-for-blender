@@ -398,7 +398,7 @@ def _onglets(w, a):
 def play():
     """Le bouton de lecture : après les onglets des compos, larges comme la liste des calques, et le temps. Trop d'onglets repoussent la suite : le cadre s'élargit d'autant"""
     w, a = area("DOPESHEET_EDITOR", "Timeline", "TIME")
-    r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale
+    r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale or 1
     c = region(a, "CHANNELS").width / u
     Q, menu = _onglets(w, a)
     x, more = c - 100, 0
