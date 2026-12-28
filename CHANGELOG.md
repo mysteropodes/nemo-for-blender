@@ -42,6 +42,7 @@
 
 **Fixed**
 - **The play buttons no longer disappear when many comps are open**: the tabs keep to their own space, the open comp always shows its tab, and a *+14* button lists the ones that do not fit.
+- **Memory with many comps**: the small picture of each comp in the *Project* panel kept everything Blender needs to draw a whole view. With nine comps, that was more than 7 GB for nothing.
 - **Exporting the sound only** ignored the keyframes of the sound level: the whole file came out at one single level. It now follows them, as the preview and the video exports already did. An old project with an animated level therefore gives a different sound file, the one you hear in the comp.
 - **Expressions and scripts**: linking Y to a layer no longer removes the link of X. Choosing wiggle or loopOut in the menu works on a property that already has an expression or a link. `comp("B")` reads comp B, `timeToTimecode` follows the rate it is given, compact code such as `return-x` and curly quotes inside a text are read correctly. Scripts that create, duplicate, pre-compose, rename or unparent act on the right comp and leave the layers in place.
 - **Parents, nulls and paths**: removing or deleting a parent no longer makes its children jump. Nulls keep their own points when you add or remove some, and move only once with their folder. Arrow keys push a layer once when its parent is also selected.

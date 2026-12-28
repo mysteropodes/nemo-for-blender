@@ -268,6 +268,8 @@ def _plus_tard():
     for o in L:
         for q in [v.targets[0] for d in (o.animation_data.drivers if o.animation_data else ()) for v in d.driver.variables if v.name.startswith((FIL, DUREE))]:
             q.id = q.id                                 # chacun : un pilote qui a lu trop tôt reste en panne jusque-là
+        if o.library is None and o.animation_data and o.animation_data.action:
+            o.parent = o.parent                         # rien ne bouge, mais Blender refait aussi les liens de ses clés : celles d'un réglage neuf ne se lisaient plus
     verre = [o.name for o in L if any(s.material and s.material.surface_render_method == "BLENDED" for s in o.material_slots)]
 
     encore = [1.5, 2.5]

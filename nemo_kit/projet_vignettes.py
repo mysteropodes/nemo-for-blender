@@ -7,6 +7,8 @@ import bpy.utils.previews
 import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
+from gpu_extras.presets import draw_texture_2d
+from mathutils import Matrix
 from . import reperes, sound
 from .comp import comp_camera
 
@@ -234,6 +236,17 @@ def pris(s, sp, region, wide=WIDE, off=None):
     return off
 
 
+def _copie(off):
+    """La même image, sans ce que Blender garde pour redessiner une vue"""
+    q = gpu.types.GPUOffScreen(off.width, off.height, format="RGBA8")
+    with q.bind(), gpu.matrix.push_pop(), gpu.matrix.push_pop_projection():
+        gpu.matrix.load_matrix(Matrix.Identity(4))
+        gpu.matrix.load_projection_matrix(Matrix.Identity(4))
+        gpu.state.blend_set("NONE")
+        draw_texture_2d(off.texture_color, (-1, -1), 2, 2)
+    return q.texture_color
+
+
 def _take():
     """À la fin d'un dessin de la vue : la vignette de la compo préparée"""
     key, sp = _comp["ready"], bpy.context.space_data
@@ -244,8 +257,8 @@ def _take():
     off = pris(s, sp, bpy.context.region, off=_comp["off"].get(key)) if s else None
     if off is None:
         return
-    _comp["off"][key] = off
-    keep(key, (off.texture_color, off.width, off.height))
+    _comp["off"] = {key: off}                           # une seule à la fois : Blender garde pour chacune de quoi dessiner toute une vue, un demi-gigaoctet
+    keep(key, (_copie(off), off.width, off.height))
     _comp["stale"].discard(key)
     bpy.app.timers.register(_told, first_interval=.01)
 

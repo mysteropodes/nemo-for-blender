@@ -3,9 +3,8 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import comp, onglets_compo as oc, parcours_lieux as lieux, projet_vignettes
+from bl_ext.user_default.nemo_kit import comp, onglets_compo as oc, parcours_lieux as lieux
 
-projet_vignettes.later = lambda: None                   # sans carte graphique, chaque vignette de compo prend un demi-gigaoctet
 lieux.home = W                                          # hors d'une leçon, la fenêtre se dit ici
 D, Q = bpy.data, []
 pas = lambda *F: Q.extend(F)
