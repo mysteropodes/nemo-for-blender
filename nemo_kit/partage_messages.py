@@ -461,8 +461,13 @@ def suivre(s):
         k.frame_set(q["f"])
 
 
+REGARDE = []                                            # de quoi relire la souris pendant un geste, donné par l'interface
+
+
 def dit_ici(s):
     """Où l'on est, ce qu'on tient, et ce qu'on est en train de bouger"""
+    for f in REGARDE:
+        f()
     c = bpy.context
     k = c.scene
     u = k.get(E.PART) if k is not None else None

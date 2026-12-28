@@ -2,9 +2,9 @@
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
-from . import partage_colis, partage_empreinte as E, partage_session as PS, remarques_vue
+from . import partage_colis, partage_empreinte as E, partage_messages, partage_session as PS, remarques_vue
 from .gfx import Pen, text, width
-from .reperes import T, comp_view, in_comp
+from .reperes import T, comp_view, gesture, in_comp
 from .rulers import rgb
 
 _poignees, _touches = [], []
@@ -54,19 +54,33 @@ class AK_OT_partage_souris(bpy.types.Operator):
         return PS.ouverte() is not None
 
     def invoke(self, context, event):
-        s = PS.ouverte()
-        if comp_view(context) and context.region is not None and context.region.type == "WINDOW":
+        s, r = PS.ouverte(), context.region
+        x, y = (event.mouse_x - r.x, event.mouse_y - r.y) if r is not None else (-1, -1)
+        if comp_view(context) and r is not None and r.type == "WINDOW" and 0 <= x < r.width and 0 <= y < r.height:
             k = remarques_vue.Cadre(context)
             if k.bon:
-                u, v = k.image(event.mouse_region_x, event.mouse_region_y)
+                u, v = k.image(x, y)
                 s.souris = [round(max(-4, min(5, u)), 4), round(max(-4, min(5, v)), 4)]
         return {"PASS_THROUGH"}
+
+
+def _pendant():
+    """Un geste en cours garde les mouvements pour lui : le raccourci ne les reçoit plus. Appelée d'ici, la commande lit la dernière place de la souris dans la fenêtre"""
+    if not gesture():
+        return
+    for w in bpy.context.window_manager.windows:
+        for a in w.screen.areas if len(w.modal_operators) else ():
+            r = next((r for r in a.regions if r.type == "WINDOW"), None) if a.type == "VIEW_3D" else None
+            if r is not None:
+                with bpy.context.temp_override(window=w, area=a, region=r):
+                    bpy.ops.nemo_kit.partage_souris("INVOKE_DEFAULT")
 
 
 def register():
     bpy.utils.register_class(AK_OT_partage_souris)
     if not bpy.app.background:
         _poignees.append(bpy.types.SpaceView3D.draw_handler_add(_dessine, (), "WINDOW", "POST_PIXEL"))
+        partage_messages.REGARDE.append(_pendant)
         kc = bpy.context.window_manager.keyconfigs.addon
         if kc:
             km = kc.keymaps.new(name="3D View", space_type="VIEW_3D")
@@ -78,6 +92,8 @@ def unregister():
         bpy.types.SpaceView3D.draw_handler_remove(h, "WINDOW")
     for km, i in _touches:
         km.keymap_items.remove(i)
+    if _pendant in partage_messages.REGARDE:
+        partage_messages.REGARDE.remove(_pendant)
     _poignees.clear()
     _touches.clear()
     bpy.utils.unregister_class(AK_OT_partage_souris)

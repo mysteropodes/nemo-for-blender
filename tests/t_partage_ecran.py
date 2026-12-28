@@ -35,11 +35,12 @@ def debut():
     N.comp_settings(preset="CUSTOM", width=1280, height=720, fps=25, seconds=3, color=(.07, .08, .11), mode="2D")
     for k, n, v in (("RECT", "Carte", -2.5), ("ELLIPSE", "Soleil", 2.5), ("RECT", "Fond", 0)): N.add_layer(kind=k); q = bpy.context.object; q.name = n; q.location.x = v; q.data.extrude = 0
     bpy.ops.ed.undo_push(message="départ")
+def main(): return next((q["p"] for n, q in PS.ouverte().ici.items() if n != PS.ouverte().moi), None)      # où l'on voit la souris de l'autre
 def garde(k, f): return lambda: RIEN.__setitem__(k, f())
 def fini(): ok("personne n'est sorti", PS.ouverte() is not None and len(PS.ouverte().gens) == 2, PS.dernier)
 A_ = [esc, rien, op(debut), pause(1), lambda: PS.partage("Ana", box=False), pause(.5), lambda: dit("code", lambda: PS.ouverte().codes["modifier"])(), att("la"), pause(1),
       # il tire un calque : on le voit avant qu'il lâche
-      dit("a1"), att("tient"), pause(.8), lambda: ok("on voit le calque bouger pendant que l'autre le tient", x("Carte") != -2.5, x("Carte")), dit("a2"), att("b2"), pause(1.5), lambda: ok("il finit à la même place", abs(x("Carte") - lu("b2")) < .002, (x("Carte"), lu("b2"))),
+      dit("a1"), att("prise"), pause(.8), garde("main", lambda: main()), dit("a1b"), att("tient"), pause(.8), lambda: ok("sa souris suit pendant qu'il tire", None not in (RIEN["main"], main()) and main()[0] - RIEN["main"][0] > .01, (RIEN["main"], main())), lambda: ok("on voit le calque bouger pendant que l'autre le tient", x("Carte") != -2.5, x("Carte")), dit("a2"), att("b2"), pause(1.5), lambda: ok("il finit à la même place", abs(x("Carte") - lu("b2")) < .002, (x("Carte"), lu("b2"))),
       # je tiens un calque : ce qui arrive attend
       *prend("Soleil"), *mene(-60, 40), garde("geste", reperes.gesture), garde("tenu", lambda: x("Soleil")), dit("a3"), att("b3"), pause(1.5), lambda: ok("pendant mon geste, rien n'est posé dans ma main", RIEN["geste"] and c("Fond") is not None and c("Fond 2") is None, (RIEN["geste"], [o.name for o in S().objects])),
       *mene(-40), lache, pause(2), lambda: ok("le geste est allé au bout", x("Soleil") < RIEN["tenu"], (x("Soleil"), RIEN)), lambda: ok("puis le changement de l'autre arrive", c("Fond 2") is not None, [o.name for o in S().objects]),
@@ -53,7 +54,7 @@ A_ = [esc, rien, op(debut), pause(1), lambda: PS.partage("Ana", box=False), paus
       met("Soleil", -1), pause(1), op(lambda: bpy.ops.screen.animation_play()), pause(.5), dit("a5"), att("b5"), pause(1), ctrl_z, pause(.5), op(lambda: bpy.ops.screen.animation_cancel(restore_frame=True)), pause(2), lambda: ok("annuler pendant la lecture : le mien défait, le sien gardé", x("Soleil") != -1 and x("Carte") == 2, (x("Soleil"), x("Carte"))),
       # une rafale
       met("Soleil", .5), met("Soleil", 1), dit("a6"), pause(.4), *[ctrl_z] * 6, pause(2), lambda: ok("six Ctrl+Z pendant que l'autre travaille : rien ne casse", c("Carte") is not None and c("Soleil") is not None), dit("a7"), att("b7"), pause(5), lambda: ok("les deux projets sont pareils", vu() == lu("b7"), (vu(), lu("b7"))), dit("fin"), fini, pause(1), lambda: PS.arrete()]
-B_ = [esc, rien, att("code"), lambda: PS.entre("Ben", lu("code")), quand(lambda: PS.ouverte() is not None and PS.ouverte().etat is not None, 3, 1500), pause(1.5), dit("la"), att("a1"), *prend("Carte"), *mene(50, -30), dit("tient"), att("a2"), *mene(20), lache, pause(1.5), dit("b2", lambda: x("Carte")),
+B_ = [esc, rien, att("code"), lambda: PS.entre("Ben", lu("code")), quand(lambda: PS.ouverte() is not None and PS.ouverte().etat is not None, 3, 1500), pause(1.5), dit("la"), att("a1"), *prend("Carte"), *mene(10), pause(.5), dit("prise"), att("a1b"), *mene(50, -30), dit("tient"), att("a2"), *mene(20), lache, pause(1.5), dit("b2", lambda: x("Carte")),
       lambda: ok("mon geste a bien eu lieu", x("Carte") != -2.5, x("Carte")), att("a3"), op(lambda: setattr(c("Fond"), "name", "Fond 2")), pause(1.5), dit("b3"), att("a4"), met("Carte", 1), pause(1.5), dit("b4"), att("a5"), met("Carte", 2), pause(1.5), dit("b5"),
       att("a6"), *[z for v in (1.1, 1.2, 1.3, 1.4) for z in (met("Carte", v), pause(.4))], att("a7"), pause(4), dit("b7", vu), att("fin"), fini]
 if ANA:
