@@ -21,10 +21,14 @@ def debut():
 def outil():
     with vue(): return tools.current(bpy.context)
 n = lambda: len([o for o in S().objects if o.get("ak_calque")])
+def etat():
+    """Pour une touche restée sans effet : où en était la fenêtre"""
+    a = A("VIEW_3D"); return {"image": S().frame_current, "choisis": [o.name for o in S().objects if o.select_get()], "vue": a.spaces.active.region_3d.view_perspective, "espace": units.at_space(W().workspace), "fenetres": len(bpy.context.window_manager.windows),
+        "en cours": [m.bl_idname for m in W().modal_operators], "faites": [o.bl_idname for o in bpy.context.window_manager.operators][-4:], "zones": [(q.type, q.x, q.y, q.width, q.height) for q in W().screen.areas if q.type == "NLA_EDITOR"]}
 Q = [esc, debut, *at]
 for nom in ("Projet", "Propriétés", *(["Kease"] if importlib.util.find_spec("bl_ext.user_default.kease") else [])):
     v = lambda t, c, i=lambda: "", nom=nom: lambda: ok(f"{nom} : {t}", c(), i())
-    Q += [lambda: (S().frame_set(30), T.pick(bpy.context, [O("A")])), rien, sur(nom, "K"), *at, v("K va à la clé suivante", lambda: S().frame_current == 50, lambda: S().frame_current), sur(nom, "J"), *at, v("J à la précédente", lambda: S().frame_current == 10, lambda: S().frame_current), lambda: T.hide_all(bpy.context) if hasattr(T, "hide_all") else O("A").__setitem__("ak_vu", ""), rien,
+    Q += [lambda: (S().frame_set(30), T.pick(bpy.context, [O("A")])), rien, sur(nom, "K"), *at, v("K va à la clé suivante", lambda: S().frame_current == 50, etat), sur(nom, "J"), *at, v("J à la précédente", lambda: S().frame_current == 10, lambda: S().frame_current), lambda: T.hide_all(bpy.context) if hasattr(T, "hide_all") else O("A").__setitem__("ak_vu", ""), rien,
           sur(nom, "P"), *at, v("P montre la position", lambda: "location" in T.shown(O("A")), lambda: T.shown(O("A"))), sur(nom, "P"), *at, sur(nom, "W"), *at, v("W : l'outil Rotation", lambda: outil() == "ROTATE", outil), sur(nom, "V"), *at, v("V : l'outil Sélection", lambda: outil() == "SELECT", outil),
           lambda: R.update(n=n()), sur(nom, "D", **CMD), *at, v("Cmd+D duplique", lambda: n() == R["n"] + 1, lambda: (R["n"], n())), sur(nom, "Z", **CMD), *at, *at, v("Cmd+Z l'annule", lambda: n() == R["n"], lambda: (R["n"], n())), lambda: T.pick(bpy.context, [O("A")]), lambda: R.update(end=(S().frame_start, S().frame_end)), sur(nom, "END", **CMD), *at, sur(nom, "HOME", **CMD), *at, v("Cmd+Fin et Cmd+Début ne changent pas la durée de la compo", lambda: (S().frame_start, S().frame_end) == R["end"], lambda: (R["end"], S().frame_start, S().frame_end)), sur(nom, "DEL"), *at, v("Suppr n'efface pas le calque", lambda: n() == R["n"], n), esc, rien]
 def ailleurs():
