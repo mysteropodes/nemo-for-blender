@@ -69,3 +69,8 @@ br.load(); br.pick(list(bt.MODELES)[1]); w = br.held(); nom, w.fin, w.seche = w.
 bpy.ops.wm.open_mainfile(filepath=F); w = br.held(); ok("un autre fichier ouvert : la brosse garde ses réglages", (w.nom, w.fin, w.seche) == (nom, 63, 41) and br.changed(), (w.nom, w.fin, w.seche))
 br.pick(nom); bpy.ops.wm.open_mainfile(filepath=F); w = br.held(); ok("reprise telle quelle, elle revient au modèle", w.nom == nom and not br.changed(), (w.nom, w.fin))
 br.pick(br.PLAIN); bpy.ops.wm.open_mainfile(filepath=F); ok("le pinceau simple reste le pinceau simple", br.held().nom == br.PLAIN)
+
+# ---- et fermer Blender aussi : un autre Blender change la brosse et se ferme, celui-ci la relit
+import subprocess
+br.pick(nom); code = "from bl_ext.user_default.nemo_kit import brosses as b; b.load(); w = b.held(); w.fin, w.seche = 57, 33"
+r = subprocess.run([bpy.app.binary_path, "-b", "--python-expr", code], capture_output=True, text=True, timeout=120); br.load(); w = br.held(); ok("Blender fermé puis rouvert : la brosse garde ses réglages", (w.nom, w.fin, w.seche) == (nom, 57, 33), (w.nom, w.fin, w.seche, r.stderr[-300:])); br.pick(br.PLAIN)

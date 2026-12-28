@@ -43,7 +43,7 @@
 - **SVG and PDF import**: a transparent group whose shapes overlap comes in as a folder that fades as a whole. Symbols show only where they are used, small PDF images no longer swap their content, gradient stencils and patterns with gradient strokes come in, and large files open much faster.
 - **Images and tracking**: the first picture of a sequence can also be imported alone, and *Image Sequence* on a file without a number imports it as an image. A tracking point no longer slows the view on a long video. A missing video is said in words.
 - **Render queue**: clearing finished items or renaming the comp during a render no longer blocks the next ones, and an export asked while Blender is rendering is refused instead of being marked as done. *Save Image* keeps the color depth.
-- **Brushes**: the settings you changed on a brush stay when you open another project.
+- **Brushes**: the settings you changed on a brush stay when you open another project or close Blender.
 - **And also**: both ends of a stroke can be deleted, a line between layers follows an animated anchor point, a panel in its own tab keeps its name, Esc puts everything back with the camera and puppet tools, and layer names no longer appear in the recorded actions of a bug report.
   Good to know: an older project keeps its picture. Expressions written before this version, and path keyframes set before it, are still computed the way they were; the corrected results apply as soon as you edit the expression or set the keyframe again.
 
