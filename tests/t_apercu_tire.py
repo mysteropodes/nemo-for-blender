@@ -36,8 +36,15 @@ def lente(q):
     def f(*a): C["fiches"] = C.get("fiches", 0) + 1; time.sleep(.015); return FICHE(*a)
     def g(): C["fiches"] = 0; AC.apercu_fiche.fiche = f if q else FICHE; AC.ombre(); AC._etat.update(tout=True)
     return g
+def part(f): return lambda: ok(f"gros projet : la tête part tout de suite à l'image {f}, sans rien calculer", AL.tete(S()) == f and AL._lit.get("tire") and not N, (AL.tete(S()), S().frame_current, N))
+def lue(): return AL._lit.get("tex") is not None
+def releve_temps():
+    """Ce que coûte la relecture de cette petite compo : entière, puis seulement ce que Blender ne suit pas"""
+    q = []
+    for tout in (True, False, True, False): AC._etat.update(tout=tout); AC.ombre(); t = time.perf_counter(); AG.plan(S()); q.append(round((time.perf_counter() - t) * 1000, 1))
+    print("ECHEC DIAG provisoire relire, en ms : tout, ombre, tout, ombre", q, len(AC._fiches), "fiches", flush=True)
 def dit_fiches(): print("INFO fiches relues", C["fiches"], flush=True); zero()
-LENTE = [lente(True), zero, va(8), prend(8), rien, montre(8, ", gros projet"), va(25), rien, montre(25, ", gros projet"), dit_fiches, va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, ", gros projet, après un trou"), va(24), rien, montre(24, ", gros projet, encore"), echap(24), rien, rien, fini(12, "Échap, gros projet"), lache(24), rien, lente(False), rien]
+LENTE = [lente(True), zero, va(8), prend(8), part(8), va(15), rien, part(15), quand(lue, 1, 60), va(8), rien, montre(8, ", gros projet"), va(25), rien, montre(25, ", gros projet"), dit_fiches, va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, ", gros projet, après un trou"), va(24), rien, montre(24, ", gros projet, encore"), echap(24), rien, rien, fini(12, "Échap, gros projet"), lache(24), rien, lente(False), rien, releve_temps, rien]
 # ---------- un viewer en plus sur la même compo
 from bl_ext.user_default.nemo_kit import voir, voir_barre as VB, voir_vue as VV
 PEINT = VB.peint

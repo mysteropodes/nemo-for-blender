@@ -1,12 +1,12 @@
 """L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_garde, apercu_lecture, voir
+from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_lecture, voir
 from .tempo import holds
 from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
 
 FIN = {"RELEASE": {"LEFTMOUSE", "MIDDLEMOUSE"}, "PRESS": {"ESC", "RIGHTMOUSE", "RET"}}       # lâcher garde l'image choisie, Échap et le clic droit rendent celle d'avant
-BUDGET, APPUI = .02, 3.0                                # secondes pour savoir ce qui est gardé : à chaque mouvement, et une seule fois à l'appui. Tout relire prend environ une seconde pour 300 calques : moins que de calculer une seule de leurs images
+BUDGET = .02                                            # secondes pour relire la compo, à chaque pas : au-delà, la main reprend, et la suite se lit au pas d'après
 
 
 def possible(context):
@@ -16,7 +16,7 @@ def possible(context):
         return False
     if s.use_audio_scrub or s.tool_settings.use_snap_playhead or s.show_subframe or s.ak_2d and (s.ak_onion or context.mode != "OBJECT"):
         return False
-    return bool(apercu_garde.pretes(s) and apercu_garde.plan(s, APPUI))
+    return bool(apercu_garde.pretes(s) and apercu_image.permis(s))
 
 
 def redessine(s):
@@ -41,8 +41,9 @@ class AK_OT_head_apercu(bpy.types.Operator):
             return {"CANCELLED"}
         s = context.scene
         self.depart = self.f = s.frame_current
-        self.su = apercu_garde.plan(s, BUDGET)
+        self.su, self.attend = None, False
         apercu_lecture._lit.update(scene=s.session_uid, tire=True, tex=None, f=None, region=0)
+        self.minuteur = context.window_manager.event_timer_add(BUDGET, window=context.window)
         context.window_manager.modal_handler_add(self)
         self.va(context, self.vise(context, event))
         return {"RUNNING_MODAL"}
@@ -57,10 +58,13 @@ class AK_OT_head_apercu(bpy.types.Operator):
         return f if context.preferences.edit.use_negative_frames else max(0, f)
 
     def plan(self, s):
-        """Ce qui est gardé. Une image calculée en route fait tout relire : tant que ce n'est pas fini, ce qu'on savait à l'appui reste vrai, le geste ne change pas la compo"""
+        """Ce qui est gardé. Une image calculée en route fait tout relire : en attendant, ce qu'on savait depuis l'appui reste vrai, le geste ne change pas la compo.
+        À l'appui, on ne sait peut-être rien encore : la tête suit déjà la souris, et l'image vient dès que la compo est relue"""
         p = apercu_garde.plan(s, BUDGET)
-        if p or not apercu_cles.en_cours():
+        fini = bool(p) or not apercu_cles.en_cours()
+        if fini:
             self.su = p
+        self.attend = not fini and self.su is None
         return self.su
 
     def va(self, context, f):
@@ -68,7 +72,10 @@ class AK_OT_head_apercu(bpy.types.Operator):
         s, L, self.f = context.scene, apercu_lecture._lit, f
         p = self.plan(s)
         k = p and p[1].get(f)
-        if k in apercu_garde.RESERVE:
+        if self.attend:
+            apercu_garde._vie["lit"] = True
+            L.update(f=f, tex=None, region=0)
+        elif k in apercu_garde.RESERVE:
             apercu_garde._vie["lit"] = True
             apercu_cadre.DESSOUS.coupe(p[0][3])
             L.update(f=f, tex=apercu_garde.RESERVE.prend(k), region=p[0][2].as_pointer())
@@ -92,6 +99,10 @@ class AK_OT_head_apercu(bpy.types.Operator):
         try:
             if event.type in FIN.get(event.value, ()):
                 return self.finit(context, event.value == "RELEASE")
+            if event.type == "TIMER":
+                if self.attend:
+                    self.va(context, self.f)
+                return {"PASS_THROUGH"}
             if event.type in {"MOUSEMOVE", "LEFT_SHIFT", "RIGHT_SHIFT"}:
                 f = self.vise(context, event)
                 if f != self.f:
@@ -111,6 +122,9 @@ class AK_OT_head_apercu(bpy.types.Operator):
         return {"FINISHED" if ici else "CANCELLED"}
 
     def cancel(self, context):
+        if self.minuteur:
+            context.window_manager.event_timer_remove(self.minuteur)
+            self.minuteur = None
         if apercu_lecture._lit.get("tire"):
             self.rend()
             apercu_lecture._lit.clear()
