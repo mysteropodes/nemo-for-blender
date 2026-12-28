@@ -1,7 +1,7 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (caches, canvas, cases_groupe, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
+from . import (decor_liste, decor_marques, decor_objets, caches, canvas, cases_groupe, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
@@ -60,6 +60,8 @@ class AK_OT_tl_click(bpy.types.Operator):
             self.effect(context, event, sub[0], int(sub[1][len(skin.FX_ROW):]), mx, u, t)
         elif sub and sub[1] != t.ROW_FOLDER and not sub[1].startswith("\x00"):
             self.prop(context, event, sub[0], sub[1], sub[4], mx, u, t)
+        elif sub and sub[1].startswith(decor_objets.LIGNE):
+            decor_liste.clic(context, event, sub[0], sub[1], mx, u)
         elif sub and sub[1] == t.ROW_BONES:
             sub[0].ak_os_liste = not sub[0].ak_os_liste
         elif sub and sub[1].startswith(t.ROW_BONE):
@@ -299,7 +301,8 @@ class AK_OT_tl_click(bpy.types.Operator):
     def pick(context, o, t):
         if not masques.aim(o).select_get():
             t.pick(context, [o])
-        context.view_layer.objects.active = caches.owner(o)
+        if not decor_marques.ailleurs(o):
+            context.view_layer.objects.active = caches.owner(o)
 
     def effect(self, context, event, o, i, mx, u, t):
         """Titre d'un effet : « fx » l'éteint ou l'allume, le nom le choisit et le montre dans Options d'effet."""
@@ -321,7 +324,7 @@ class AK_OT_tl_click(bpy.types.Operator):
             return drawings.click(self, context, event, o, mx, u)
         frames, now = sorted(f for f, _s in t.key_marks(o, p, ci)), t.here(context, o, p)       # à l'heure du calque, dans une compo posée plus tard
         x = skin.cols(context.region)["whip"]
-        if abs(mx - x) <= u(8):                         # pickwhip : tirer jusqu'à la propriété à suivre
+        if abs(mx - x) <= u(8) and not decor_marques.ailleurs(o):      # pickwhip : tirer jusqu'à la propriété à suivre
             y0, y1 = next((q[2], q[3]) for q in t.rows(context, context.region)[1] if q[0] == o and q[1] == p and q[4] == ci)
             self.whip = o, p, ci, (x, (y0 + y1) / 2)
             return True
@@ -333,17 +336,12 @@ class AK_OT_tl_click(bpy.types.Operator):
             after = [f for f in frames if f > now + .5]
             if after:
                 sc.frame_set(round(after[0]) + t.late(o, p))
-        elif p == source_text.PATH and near(tl_places.K_KEY, 7) and frames:
+        elif p in (source_text.PATH, trace.PATH) and near(tl_places.K_KEY, 7) and frames:      # losange : ajoute ou retire la clé de texte ou de forme
             if any(abs(f - now) < .5 for f in frames):
                 o.keyframe_delete(p, frame=now)
             else:
-                source_text.key(o, now)
-        elif p == trace.PATH and near(tl_places.K_KEY, 7) and frames:      # losange : ajoute ou retire la clé de forme
-            if any(abs(f - now) < .5 for f in frames):
-                o.keyframe_delete(p, frame=now)
-            else:
-                trace.key(o, now)
-        elif near(tl_places.WATCH) and event.alt:            # Alt+clic sur le chronomètre : expression
+                (trace if p == trace.PATH else source_text).key(o, now)
+        elif near(tl_places.WATCH) and event.alt and not decor_marques.ailleurs(o):            # Alt+clic sur le chronomètre : expression
             expr_field.stopwatch(self, context, o, p)
         elif near(tl_places.WATCH - 13, 5) and expr_saisie.has(o, p):
             expr_field.twirl(o, p)
@@ -362,7 +360,7 @@ class AK_OT_tl_click(bpy.types.Operator):
             for fc in t.curves_for(o, p, ci):
                 for k in fc.keyframe_points:
                     tl_keys.pick_key(k, on)
-            if on and fx_clip.able(o, p):                  # Cmd+C copie alors la propriété elle-même
+            if on and fx_clip.able(o, p) and not decor_marques.ailleurs(o):                  # Cmd+C copie alors la propriété elle-même
                 fx_clip.pick(("PROP", o.name, p, ci), event.shift)
             else:
                 fx_clip.clear()
@@ -465,8 +463,8 @@ class AK_OT_context_menu(bpy.types.Operator):
             context.window_manager.ak_matte_on = ""
             bpy.ops.wm.call_menu(name="AK_MT_folder")
             return {"FINISHED"}
-        if ease_strip.menu(context, event, sub):
-            return {"FINISHED"}
+        if ease_strip.menu(context, event, sub) or sub and str(sub[1]).startswith(decor_objets.LIGNE):
+            return {"FINISHED"} if not str(sub[1]).startswith(decor_objets.LIGNE) else decor_liste.menu(context, sub[0], sub[1]) or {"FINISHED"}
         if sub and str(sub[1]).startswith(expr_saisie.EX):
             expr_field.menu(context, sub[0], sub[1][len(expr_saisie.EX):])
             return {"FINISHED"}

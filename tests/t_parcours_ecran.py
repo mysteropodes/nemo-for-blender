@@ -95,6 +95,7 @@ JEU = {
     "gestes": [[lambda: clic(*milieu(), "RIGHTMOUSE"), rien, rien, rien, shot("gestes_menu"), lambda: touche("ESC"), rien, dessous_], [lambda: clic(*milieu(), "RIGHTMOUSE"), rien, rien, rien, shot("gestes_retourne"), lambda: touche("ESC"), rien, retourne],
                t("PAGE_DOWN", alt=True), t("HOME", alt=True), cl(alt=True)],
     "effets_vite": [tire_flou(1), [titre, rien, rien, *t("D", **CLE)], [titre, rien, rien, *t("DEL")], tire_flou(1)],
+    "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
 }
 

@@ -6,6 +6,7 @@ from . import dossier, tools
 from .reperes import T
 
 _la = []                                                # leurs noms, du dessus au dessous
+_pris = []                                              # celui qu'on vient de choisir dans cette liste
 
 
 def touche(o, a, d):
@@ -42,6 +43,12 @@ def note(context, x, y):
     return len(_la) > 1
 
 
+def tenu(context, x, y):
+    """Vrai si le calque pris dans la liste est encore le seul choisi, sous ce pixel : un nouveau clic droit agit sur lui, pas sur celui qui le couvre"""
+    L = context.selected_objects
+    return len(L) == 1 and L[0].name in _pris and L[0] in sous(context, x, y)
+
+
 class AK_OT_layer_under(bpy.types.Operator):
     "Choisir ce calque. Maj : l'ajouter à ceux qui sont choisis"
     bl_idname, bl_label, bl_options = "nemo_kit.layer_under", "Choisir ce calque", {"UNDO", "INTERNAL"}
@@ -58,6 +65,7 @@ class AK_OT_layer_under(bpy.types.Operator):
         if o is None:
             return {"CANCELLED"}
         T().pick(context, [o], extend=plus)
+        _pris[:] = [o.name]
         context.view_layer.objects.active = o
         T().redraw()
         return {"FINISHED"}

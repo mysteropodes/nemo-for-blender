@@ -42,7 +42,8 @@ class AK_OT_view_menu(bpy.types.Operator):
             return {"FINISHED"}
         was, at = context.selected_objects, (event.mouse_region_x, event.mouse_region_y)
         active = context.view_layer.objects.active
-        bpy.ops.view3d.select("EXEC_DEFAULT", location=at, deselect_all=True)
+        if not calques_dessous.tenu(context, *at):
+            bpy.ops.view3d.select("EXEC_DEFAULT", location=at, deselect_all=True)
         hit = context.selected_objects
         if hit and hit[0] in was:                       # déjà choisi : le menu agit sur toute la sélection
             for o in was:

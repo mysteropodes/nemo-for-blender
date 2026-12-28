@@ -1,6 +1,6 @@
 # Every file
 
-The 721 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 725 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -165,6 +165,7 @@ The comp, its layers, the effects, the render.
 | `decor.py` | Une scène 3D dans une compo, comme un calque : elle s'y voit par sa propre caméra, avec ses lumières et son ciel, et ses objets cachent les calques placés derrière eux |
 | `decor_lumiere.py` | Les lumières et le ciel d'une scène 3D posée dans une compo |
 | `decor_marques.py` | Les marques d'une scène 3D posée dans une compo (decor.py), et ce qu'elles disent à ceux qui parcourent les calques |
+| `decor_objets.py` | Les objets d'une scène 3D dans la timeline de la compo qui la montre : sous le calque de la scène, chacun a sa ligne, ses propriétés et ses clés |
 | `decor_pose.py` | La place d'une scène 3D dans une compo : ce n'est pas la caméra de la compo qui va dans la scène, c'est la scène qui vient devant elle |
 | `decor_veille.py` | Garde une compo d'accord avec la scène 3D qu'elle montre (decor.py) : un objet ou une lumière ajoutés, une autre caméra, un autre format |
 | `dims.py` | Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe |
@@ -502,7 +503,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `couleurs_choix.py` | Choisir le fond ou le contour du dessin image par image, puis dessiner aussitôt |
+| `decor_liste.py` | Les lignes des objets d'une scène 3D dans la timeline : leur dessin, le survol, les clics et le clic droit |
 | `decor_ui.py` | Les gestes d'une scène 3D dans une compo (decor.py) : la montrer, l'ouvrir depuis la 3D dans une compo toute neuve, régler sa profondeur, l'enlever |
+| `decor_vise.py` | Choisir et déplacer un objet de la scène 3D dans l'image de la compo, quand son calque est déplié dans la timeline |
 | `depart.py` | Premier lancement : pose l'espace de travail « Motion » et l'habillage, à partir de l'extension seule |
 | `dispo_colonnes.py` | Les colonnes de la timeline font partie d'une disposition : elle les note en se gardant, et les remet quand on y revient |
 | `dock_bord.py` | Tirer le bord entre deux zones de l'espace Motion |
@@ -619,6 +622,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_gestes.py` | Parcours guidés : de quoi écrire une leçon |
 | `parcours_lecons.py` | Les leçons des parcours guidés : textes, gestes attendus et compo d'exemple |
 | `parcours_lecons_2d.py` | Les leçons des parcours guidés, fin : les cycles et la couleur d'Animation 2D |
+| `parcours_lecons_3d.py` | Les leçons des parcours guidés, suite : animer un objet de la scène 3D depuis la compo |
 | `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lecons_texte.py` | Les leçons des parcours guidés, suite : souligner des mots |

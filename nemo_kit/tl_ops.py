@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
+from . import caches, decor_marques, decor_objets, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -262,9 +262,14 @@ class AK_OT_reveal(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, k = T(), self.prop
-        L = [o for o in t.picked_layers(context) or t.layers(context) if k != "T" or opaque(o)]
+        L = [o for o in decor_objets.choisis(context) or t.layers(context) if k != "T" or opaque(o) and not decor_marques.ailleurs(o)]
+        decor = k == "U" and any(decor_marques.est(o) for o in L)
+        if decor:                                       # la scène 3D : ses objets qui bougent
+            decor_objets.revele(context.scene)
+            L = [o for o in L if not decor_marques.est(o)]
         if not L:
-            return {"CANCELLED"}
+            t.redraw()
+            return {"FINISHED" if decor else "CANCELLED"}
         if k == "U":
             want = {o: t.animated(o) for o in caches.family(L)}
             if all(set(t.shown(o)) == set(P) for o, P in want.items()):

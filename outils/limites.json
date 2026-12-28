@@ -426,6 +426,7 @@
    "decor",
    "decor_lumiere",
    "decor_marques",
+   "decor_objets",
    "decor_pose",
    "decor_veille",
    "masque_vif",
@@ -588,6 +589,7 @@
    "parcours_gestes",
    "parcours_lecons",
    "parcours_lecons_2d",
+   "parcours_lecons_3d",
    "parcours_lecons_calques",
    "parcours_lecons_outils",
    "parcours_lecons_texte",
@@ -725,7 +727,9 @@
    "texte_touches",
    "expr_seule",
    "projet_montre",
-   "parcours_lecons_vite"
+   "parcours_lecons_vite",
+   "decor_liste",
+   "decor_vise"
   ]
  },
  "en_rond": 18,

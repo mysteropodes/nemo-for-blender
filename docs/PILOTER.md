@@ -212,6 +212,8 @@ o.name = "Card"
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | undo a pre-compose | `O.unprecompose()`, with the placed comp selected |
+| show a 3D scene in the comp | `O.decor(do="PLACE", scene="Set")`: the scene has its own camera |
+| animate an object of that scene | `q = bpy.data.objects["Boat"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, then `O.decor_objet(do="ANIM")` to see its keyframes in the timeline |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
@@ -240,6 +242,7 @@ o.select_set(True); bpy.context.view_layer.objects.active = o
 - **Two layers cannot have the same name in a project**, even in two comps: the second becomes `Title.001`. Read `o.name` again after setting it.
 - **Some commands wait for the mouse**: drawing with the pen, dragging a handle, choosing between shape and mask. They are of no use from here: the table gives ways to do the same.
 - **Pre-composing changes names.** The original layers go into the new comp; the ones you see here are called `Card.001`, and keep that name when you undo it. Read `etat` again afterwards. It also gives the blending mode of each layer, its masks, and the comp that a placed comp shows (`compo_posee`).
+- **An object of a 3D scene is not a layer.** It is the Blender object, in its own scene: no `ak_x`, no `ak_opacity`, no effect, no expression. Its position is in the units of the 3D scene, its rotation in radians, and the 3D scene shares the frame number of the comp. The intensity of a light and the focal length of a camera are animated on its data: `q.data.keyframe_insert("energy", frame=0)`, `"lens"`.
 - **An export no longer replaces a file of the same name** when it goes through `O.export`: 0.8.6 writes next to it, as `film 2.mp4`.
 - **Working with others stays in your hands.** It is off until you turn it on, and it opens your project to other people: do not let an AI turn it on, or let someone in.
 - **A Linux server without a screen** cannot render with `blender -b` alone if it lacks what it needs to draw (`libEGL`). `xvfb-run -a blender -b …` works, slowly without a graphics card.
@@ -257,5 +260,7 @@ On December 28, 2026, on Linux with Nemo Kit 0.8.6: `etat`, `image`, `rendre` on
 The same day, on 0.8.7 in preparation: duplicating an effect, flipping a layer, sliding it in time, adjusting a text, copying only an expression, preserving underlying transparency, and `etat` reporting it.
 
 The same day, on Linux with 0.8.7 in preparation: `O.google_font`, without a window, with the real Google Fonts.
+
+The same day, on Linux with 0.8.7 in preparation: show a 3D scene, animate one of its objects and a light, see their keyframes in the timeline, render.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265, WebM and sound only.

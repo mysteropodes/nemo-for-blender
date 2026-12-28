@@ -8,6 +8,14 @@ PROF = "ak_profondeur"                                  # sur le calque : à que
 FOND = -5e3                                             # rang du calque dans la pile : sous tous les autres. Ce qui passe devant se lit dans la profondeur
 
 
+_loin = set()                                           # les objets de la scène 3D qu'on voit dans la compo ouverte, par leur identité : la timeline les montre, mais ils vivent dans leur scène (decor_objets.py)
+
+
+def ailleurs(o):
+    """Est-ce un objet d'une scène 3D, montré dans la timeline d'une compo sans en être un calque ?"""
+    return bool(_loin) and o.session_uid in _loin and MARQUE in bpy.context.scene
+
+
 def est(o):
     """Ce calque est-il une scène 3D ?"""
     return o is not None and o.type == "EMPTY" and MARQUE in o

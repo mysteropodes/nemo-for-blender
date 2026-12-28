@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, caches, drawings, expose, folders, fx, fx_table_plus, index, masques, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, autokey, caches, decor_marques, decor_objets, drawings, expose, folders, fx, fx_table_plus, index, masques, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -123,6 +123,8 @@ def value_cells(o, p):
         return [(i, units.fr(v)) for i, v in zip(units.comps(o, p), anchor.now(o))]
     if p.startswith(multiparent.HEAD):
         return [(None, units.fr(multiparent.value(o, multiparent.number(p)), 0) + " %")]
+    if decor_marques.ailleurs(o):
+        return [(i, decor_objets.mesure(p, read_value(o, p, i))) for i in units.comps(o, p)] if units.ae(o, p) else tl_data.value_cells(o, p)
     s = fx.spec(o, p)
     if s:
         if s[2][2] == fx.I:
@@ -150,10 +152,14 @@ def curves_for(o, path=None, ci=None):
 
 
 def animated(o):
+    if decor_marques.ailleurs(o):
+        return decor_objets.animees(o)
     return tl_data.animated(o) if not drawings.has(o) else sorted([*tl_data.animated(o), drawings.PATH], key=tl_data._place)
 
 
 def base_props(o):
+    if decor_marques.ailleurs(o):
+        return decor_objets.proprietes(o)
     return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot_place.able(o) else []) + tl_data.base_props(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + expose.paths(o) + fx.paths(o)
 
 
@@ -172,6 +178,8 @@ def name_of(p, ci=None):
         return "Index"
     if p == anchor.PATH:
         return "Point d'ancrage"
+    if p in decor_objets.NOMS:
+        return decor_objets.NOMS[p]
     if p.startswith(multiparent.HEAD):
         return f"Influence {multiparent.number(p)}"
     if p.startswith('["fx'):
@@ -180,7 +188,9 @@ def name_of(p, ci=None):
     return tl_data.name_of(p, ci)
 
 
-def drag_step(p):
+def drag_step(p, o=None):
+    if o is not None and p == "location" and decor_marques.ailleurs(o):
+        return decor_objets.pas(bpy.context.scene)
     if p.startswith('["fx'):
         return .5
     if p == remap.PATH:
@@ -198,6 +208,8 @@ def key_if_animated(context, o, p, i):
     """After pose une clé sur toute la propriété, sauf si ses dimensions sont séparées."""
     if p == drawings.PATH:
         return False
+    if decor_marques.ailleurs(o):                       # un objet 3D suit l'image de la compo, et ses axes se tiennent
+        return bool(T().curves_for(o, p) or autokey.every(context.scene)) and tl_data.add_key(o, p, None, context.scene.frame_current)
     f = temps_lecture.case(temps_lecture.clock(context.scene, context.scene.frame_current)(o))
     if f != context.scene.frame_current and isinstance(o, bpy.types.Object):        # dans un dossier remappé : la clé va à l'heure du dossier
         old = T().curves_for(o, p)
@@ -272,4 +284,11 @@ def move_keys(objs, delta):
 
 
 def pick(context, objs, extend=False):
+    objs = list(objs)
+    loin = [o for o in objs if decor_marques.ailleurs(o)]
+    if loin:                                            # un objet 3D : aucun calque ne reste choisi, sauf à en ajouter
+        decor_objets.choisir(context.scene, loin, extend)
+        objs = [o for o in objs if o not in loin]
+    elif not extend:
+        decor_objets.lache(context.scene)
     return tl_data.pick(context, list(dict.fromkeys(masques.aim(o) for o in objs if not o.hide_select)), extend)       # un masque se choisit avec son calque

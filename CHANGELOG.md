@@ -3,6 +3,10 @@
 ## [0.8.7] - not released yet, for Mac, Windows and Linux
 
 **New**
+- **Animate each object of your 3D scene from the comp**: unfold the 3D scene in the timeline, and its objects are there, each on its own row. Position, Rotation, Scale, the intensity of a light, the focal length of a camera: same stopwatch, same keys, same graph and same shortcuts as a layer. The row edits the object of the 3D scene itself, so the keys it already had show too.
+- Children sit under their parent and collections stay folders, everything folded at first. The search field finds an object wherever it is, and U on the 3D scene shows only what moves.
+- **Select and move an object in the picture**: a click takes the whole group, a double-click goes one step down, Cmd or Ctrl+click takes the exact object. Drag what is selected, or pull its red, green or blue arrow to follow one axis; hold Shift to slide it at the same height, on the ground. A set you have not selected stays put.
+  Good to know: positions are in the units of the 3D scene, an object has no in and out points, opacity, effect or expression of its own in the timeline, and its materials are still edited in the 3D scene.
 - **Google Fonts, without installing anything**: *Google Fonts…*, under the font in the *Text* panel, lists more than 1,900 families. Search by name, filter by kind, click a name and the selected texts take it right away in the view; pick a style, then *Keep*, or *Cancel* to go back. It also works on several texts at once and on the letters you are editing. The font is stored in the project: it opens and renders on any computer, without Nemo Kit and offline.
   Good to know: a font is downloaded from Google the first time you click it, then kept on your computer. This needs *Allow Online Access* in Blender's preferences; without it, the fonts already downloaded still work. Fonts newer than the list shipped with this version do not show. From a script or an AI, one command does the same: see the [guide](docs/PILOTER.md). The guided lesson on texts has a step for it.
 - **Underline a text**: in the *Text* tab, *Underline this text*. The stroke keeps clear of the letters that go below the line (g, j, p, q, y), follows the text when you change it, and draws itself in one click. Seven looks: thin, solid, thick, dots, dashes, wave, highlighter. While typing, it goes under the selected words only.
@@ -12,14 +16,14 @@
 - **Duplicate an effect or a mask**: with an effect or a mask selected, Cmd+D duplicates it alone, right after the original, with its settings, keyframes and expressions. Delete removes the selected mask, not its layer.
 - **Eye, solo and lock on several layers at once**: one click acts on all the selected layers. Alt+click solo shows this layer alone.
 - **Flip horizontally or vertically**, in the Transform menu: the keyframes follow, so the motion is mirrored too.
-- **Select a layer under another one**: right-click in the comp, *Select a Layer Here* lists what is under the mouse.
+- **Select a layer under another one**: right-click in the comp, *Select a Layer Here* lists what is under the mouse. The next right-click on it acts on the layer you chose, not on the one that covers it.
 - **Slide layers in time with the keyboard**: Alt+Page Up and Page Down, by ten frames with Shift; Alt+Home and Alt+End bring them to the start or the end of the comp.
 - **Select more keyframes**: the previous ones, the following ones, or those with the same value, by right-clicking a keyframe.
 - **Preserve underlying transparency**: the layer only shows where there is already a picture under it, with any blending mode, on a layer or a folder. In the Layer menu and in the properties; the Mode column then shows *T*. SVG and Rive exports ignore it and say so.
 - **Adjust a text with the keyboard, while you type it**: Cmd+Shift+Up and Down for the size, by ten pixels with Alt, on the selected letters or on the whole text; Alt+arrows for tracking and leading; Cmd+Shift+L, C and R to align. Cmd+Shift+comma and period change the size of a selected text layer.
 - **Copy Expression Only**, by right-clicking a property or in the expression field: pasted elsewhere, it leaves the value and the keyframes of the layer.
 - **Reveal in Project**, in the Layer menu: selects the footage or the comp of the layer in the Project panel, opening its folders.
-- Three guided lessons, *Underline words*, *Quick Moves* and *Effects: Quick Moves*, and one more step in the lessons on texts and on blending modes.
+- Four guided lessons, *Underline words*, *Quick Moves*, *Effects: Quick Moves* and the one on animating a 3D object, and one more step in the lessons on texts and on blending modes.
 
 **Changed**
 - **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
