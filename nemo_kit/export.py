@@ -220,7 +220,7 @@ class AK_OT_export(Options, bpy.types.Operator):
             configure(s, self.kind, path, self)
             return {"FINISHED"}
         from . import renders
-        if renders._now:
+        if renders.busy():
             self.report({"INFO"}, "Un rendu est déjà en cours")
             return {"CANCELLED"}
         if self.kind == "SOUND" and not audible(s):

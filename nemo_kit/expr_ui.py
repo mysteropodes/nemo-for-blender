@@ -60,7 +60,7 @@ def _live():
             expr_notes._held.discard((n, p))
             o = bpy.data.objects.get(n)
             if o and (expr_notes.rec(o, p) or {}).get("err"):
-                expr_commandes.put(o, p, expr_notes.rec(o, p)["t"])
+                expr_commandes.put(o, p, expr_notes.rec(o, p)["t"], comme=expr_notes.rec(o, p))
         return None
     try:
         s = w.screen.areas[0].spaces.active

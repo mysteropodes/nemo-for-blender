@@ -154,7 +154,7 @@ def _poll():
         _put(v)
         return None                                     # le module vient d'être remplacé
     elif kind == "error":
-        S["say"] = "" if S.get("quiet") else "Mise à jour impossible : " + v
+        S["say"] = "" if S.get("quiet") and not S["found"] else "Mise à jour impossible : " + v
     _redraw()
     return None
 

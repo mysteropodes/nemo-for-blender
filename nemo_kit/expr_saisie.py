@@ -42,9 +42,19 @@ def source(o, p):
     r = expr_notes.rec(o, p)
     if r:
         return r["t"]
-    n, src = liens_lus.notes(o).get(p), links.source(o, p)
+    n = liens_lus.notes(o).get(p)
     if not n or not liens_lus.drivers(o, p):
         return links.shown(o, p)
+    if n.get("autres"):                                 # un lien par axe
+        D = expr_valeurs.shape(o, p) or []
+        L = {q.get("ci"): _link(o, p, q) for q in links.tous(n)}
+        cut = {ci: links.split(t) for ci, t in L.items()}
+        return "[" + ", ".join((cut[d] or cut.get(None) or {k: f"value[{k}]"})[k].strip() if d in cut or None in cut else f"value[{k}]" for k, d in enumerate(D)) + "]"
+    return _link(o, p, n)
+
+
+def _link(o, p, n):
+    src = links.source(o, p, n.get("ci"))
     s = re.sub(r"\bvalue\b", "valeur", n["text"].strip().rstrip(";"))
     s = re.sub(r"(?<![\w.])(sin|cos|tan|abs|min|max|pow|sqrt|floor|ceil|round|exp|log|atan2)\(", r"Math.\1(", s)
     S, D, ci, r = expr_valeurs.shape(src or o, n["src"] if src else p) or [], expr_valeurs.shape(o, p) or [], n.get("ci"), "value"

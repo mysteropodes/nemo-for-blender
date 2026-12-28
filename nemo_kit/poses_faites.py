@@ -171,7 +171,7 @@ def build(context, L, kind, X=None, P=None, hand=None):
         d = keep.setdefault(o, {"k": [], "t": None})
         d["k"].append(_save(fc))
         if p == trace.PATH:
-            d["t"] = pen_points.poses(o)
+            d["t"], d["tient"] = pen_points.poses(o), sorted(trace.tenues(o))
     for o, fc, p, i, V in work:
         many = p != trace.PATH and hasattr(o.path_resolve(p), "__len__")
         T_remove(o, fc)
@@ -260,7 +260,7 @@ def release(context, o, bake, tie=""):
     if not bake:
         for c in d["k"]:
             if c["p"] == trace.PATH:
-                o["ak_poses"] = json.dumps(d["t"])
+                o["ak_poses"], o[trace.TIENT] = json.dumps(d["t"]), json.dumps(d.get("tient", []))
             try:
                 _load(o, c)
             except (ValueError, TypeError):             # un effet enlevé depuis

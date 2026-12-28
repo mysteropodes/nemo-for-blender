@@ -6,6 +6,7 @@ from . import ancre, cadres, parents_commandes, parents_lus, reperes
 from .aplats import color_source, flat_material
 from .comp import deepen, size_units
 from .empile import add_layer, sync_stack
+from .reperes import T
 
 
 def make_gradient(m, a, b):
@@ -143,13 +144,18 @@ class AK_OT_arrange(bpy.types.Operator):
         for o in context.selected_objects:
             if o.type == "CAMERA":
                 continue
+            at = Vector()
             if self.action in {"FIT", "FITW", "FITH"} and (o.type != "EMPTY" or "ak_ctl" in o):
                 xs, ys = zip(*((c[0], c[1]) for c in cadres.box(o)))
                 bw, bh = max(xs) - min(xs), max(ys) - min(ys)
                 if bw > 1e-6 and bh > 1e-6:
                     k = {"FIT": max(w / bw, h / bh), "FITW": w / bw, "FITH": h / bh}[self.action]
                     o.scale = (k, k, o.scale.z)
-            o.location.x = o.location.y = 0
+                    T().key_if_animated(context, o, "scale", None)
+                    turn = o.rotation_euler.to_matrix() if o.rotation_mode != "QUATERNION" else o.rotation_quaternion.to_matrix()
+                    at = turn @ Vector(((max(xs) + min(xs)) / 2 * k, (max(ys) + min(ys)) / 2 * k, 0))      # c'est le milieu du calque qui va au milieu, pas son ancrage
+            o.location.x, o.location.y = -at.x, -at.y
+            T().key_if_animated(context, o, "location", None)
         return {"FINISHED"}
 
 

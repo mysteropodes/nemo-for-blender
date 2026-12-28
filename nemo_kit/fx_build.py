@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_lentille, fx_plus, fx_remue, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_flou, fx_lentille, fx_plus, fx_remue, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop, stack
@@ -75,7 +75,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         read = lambda n: net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=n).outputs["Fac"]
         al = net.math("MULTIPLY", al, net.math("SUBTRACT", 1.0, read(GONE)))
     if kind not in {"stroke", "tube", "extrude", "relief", *PARTED}:
-        al = net.math("MULTIPLY", al, net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"])
+        al = net.math("MULTIPLY", al, fx_flou.veil(net) if "fin" in extra else net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"])
     if kind == "shadow":
         al = net.math("MULTIPLY", al, net.math("MULTIPLY", attr(net, prop(i, "opacite")), .01))
     color = attr(net, prop(i, "couleur"), True)
@@ -106,6 +106,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         color = color_step(net, k, n, color, home, size, home or o)
         if hole is not None:
             al = net.math("MULTIPLY", al, hole)
+    if "fin" in extra:
+        fx_flou.seated(net)
     from .fx_color import touched
     color = touched(net, extra, color)
     if kind == "grains":
@@ -239,7 +241,7 @@ class Pile:
             def inside(net, geo, I, f=body, w=from_home(how)):
                 w.home, w.frame = I["Dossier"], (*size, x, y)
                 return f(net, geo, I, w)
-            body, name = inside, name + " (dossier)" + (" {:g}×{:g}".format(*size) if kind == "pin" or h.get(BOX) else "") + (" {:g} {:g}".format(x, y) if h.get(BOX) else "")
+            body, name = inside, name + " (dossier) {:g}×{:g}".format(*size) + (" {:g} {:g}".format(x, y) if h.get(BOX) else "")
         elif how is not deform:
             body = lambda net, geo, I, f=body, w=how: f(net, geo, I, w)
         elif kind == "boole":
@@ -322,12 +324,13 @@ class Pile:
         order, letters = self.order, self.letters
         under = self.has_stroke and kind in ("blur", "feather")          # un groupe à part : les flous sans contour, et ceux des vieux projets, gardent le leur
         name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under
-        m.node_group = group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under))
+        fine = fx_flou.fine(self.o, i, self.homes.get(i))
+        m.node_group = fx_flou.pose(letters, under) if fine else group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under))
         if kind == "feather" and plume_masque.used(self.o):
             m.node_group = group("Contour progressif (plume)", HALO, plume_masque.melt)
         link, over = {"Rayon": prop(i, {"shadow": "lissage", "feather": "doux"}.get(kind, "rayon"))}, kind in ("blur", "feather")
         wide = kind == "glow" or self.has_stroke or any(k == "blur" for _i, k in order) and kind != "blur"
-        fixed = {"Sorte": 1.0 if over else 0.0, "Large": 1.0 if wide else 0.0, "Matière 2": self.mat if over else material(kind, i, self.own, letters, self.extra)}
+        fixed = {"Sorte": 1.0 if over else 0.0, "Large": float(kind == "glow" if fine else wide), "Bords mêlés": float(wide), "Matière 2": self.mat if over else material(kind, i, self.own, letters, {*self.extra, "fin"} if fine else self.extra)}
         fixed["Matière 3"] = next((bpy.data.materials.get(self.strokes[n]) for n, k in order if k == "stroke" and n in self.strokes), None)
         if kind == "shadow":
             link.update({"Direction": prop(i, "direction"), "Distance": prop(i, "distance")})

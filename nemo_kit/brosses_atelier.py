@@ -128,7 +128,7 @@ class Atelier(vitrine.Vitrine):
             if not ici["traits"] and ici["cours"] is None:
                 encre.draw(encre.sample(v, x1 - x0, y1 - y0, r * u, color), x0, y0)
             for n, t in enumerate(ici["traits"]):
-                encre.draw(encre.batch(("T", id(t), tuple(v.values()), round(r, 2), u, color), lambda t=t: worked(t, v, r, u), color, v, t[3]), x0, y1)
+                encre.draw(encre.batch(("T", t[3], len(t[0]), tuple(v.values()), round(r, 2), u, color), lambda t=t: worked(t, v, r, u), color, v, t[3]), x0, y1)
             if ici["cours"]:
                 encre.draw(encre.batch(None, lambda: worked(ici["cours"], v, r, u), color, v, ici["cours"][3]), x0, y1)
         dim = (*((0, 0, 0) if paper[0] > .5 else (1, 1, 1)), .45)

@@ -18,7 +18,7 @@ def ailleurs(o):
 
 def est(o):
     """Ce calque est-il une scène 3D ?"""
-    return o is not None and o.type == "EMPTY" and MARQUE in o
+    return getattr(o, "type", None) == "EMPTY" and MARQUE in o      # un dossier n'a pas de type
 
 
 def du(scene):

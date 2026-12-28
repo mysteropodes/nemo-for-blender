@@ -203,6 +203,7 @@ o.name = "Carte"
 | donner seulement l'expression à un autre calque | `O.expr_copy()`, choisir l'autre calque, `O.press(do="PASTE")` : sa valeur et ses clés restent |
 | changer le mode de fusion | `O.set_mode(mode="MULTIPLY")` |
 | ne montrer un calque que sur ce qui est dessous | `O.keep_alpha()` ; une deuxième fois l'enlève |
+| changer la qualité d'un flou | `O.fx_choice(i=1, key="qualite", v=1)` : 1 pour « Fine », 0 pour « Ancienne ». Pour Flou, Flou filé, Flou zoom et rotation, Lueur, Ombre et Masque. Un effet ajouté part à 1. Écrire directement dans `fx1_qualite` ne refait pas l'effet |
 | ranger un effet au-dessus d'un autre | `O.fx_place(i=3, avant=1)` : l'effet 3 passe juste avant l'effet 1 ; `avant=0`, tout en bas |
 | dupliquer un effet | `O.fx_pick(i=1)`, puis `O.duplicate()` : le double va juste après lui. Sans `fx_pick`, c'est le calque qui est dupliqué |
 | retourner un calque | `O.layer_flip(axe="X")` : la gauche passe à droite ; `"Y"`, le haut passe en bas |

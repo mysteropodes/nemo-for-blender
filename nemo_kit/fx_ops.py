@@ -4,7 +4,7 @@ import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
 from . import curves, fx_choisis
-from .fx import add, adjust_layer, drop, put_text, rebuild, save, set_param, zone
+from .fx import add, adjust_layer, drop, put_text, rebuild, reset, save, set_param, zone
 from .fx_pile import AIM, able, fits, items, label, path, prop, rename, stack, title, where
 from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, WIDE, bad, editing
 from .fx_unites import FAMILIES, RANKS
@@ -127,11 +127,7 @@ class AK_OT_fx_edit(bpy.types.Operator):
             drop(o, self.i)
             return {"FINISHED"}
         elif self.do == "RESET":
-            for q in FX[st[n][1]][3]:
-                set_param(o, self.i, q, q[3])
-            if st[n][1] == "curves":
-                for c in range(4):
-                    curves.shape(o, self.i, [(0, 0), (1, 1)], c)
+            reset(o, self.i, st[n][1])
             return {"FINISHED"}
         else:
             m = n + (-1 if self.do == "UP" else 1)

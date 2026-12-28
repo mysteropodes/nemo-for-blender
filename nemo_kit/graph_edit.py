@@ -386,7 +386,7 @@ class AK_OT_graph(bpy.types.Operator):
                 if sel:
                     self.pace(D, l, f, -1, ya + d)
                     self.pace(D, l, f, 1, yb + d)
-                    if l is self.main[0] and abs(f - self.main[1]) < .01:
+                    if self.kind in ("KEY", "LINE") and l is self.main[0] and abs(f - self.main[1]) < .01:
                         say = f"{l.name} : {graph.number((ya if self.main[2] < 0 else yb) + d, l.unit + '/s')}"
         return say
 

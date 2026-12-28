@@ -7,7 +7,7 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import fond_contour, masques, paint, pen, pinceau_garde, reperes
+from . import fond_contour, masques, paint, pen, pinceau_garde, reperes, temps_contenu
 from .aplats import flat_material
 from .cadres import box
 from .comp import comp_camera, place_camera
@@ -156,6 +156,8 @@ def under(context, p, only=None):
     """Le calque sous le point, celui de devant d'abord"""
     L = [o for o in context.scene.objects if o.get("ak_calque") and o.visible_get() and not o.hide_select and (only is None or o.type in only)]
     for o in sorted(L, key=lambda o: (not o.select_get(), getattr(o, "ak_ordre", 0))):
+        if abs(o.matrix_world.determinant()) < 1e-12:   # réduit à rien : on ne peut pas cliquer dessus
+            continue
         q = o.matrix_world.inverted() @ p
         c = box(o)
         if min(v.x for v in c) <= q.x <= max(v.x for v in c) and min(v.y for v in c) <= q.y <= max(v.y for v in c):
@@ -178,9 +180,17 @@ def own_image(o):
     n = image_node(o)
     if n is None or n.image.source in {"MOVIE", "SEQUENCE"}:
         return None
-    if not n.image.get("ak_retouche"):
+    mine = next((s.material for s in o.material_slots if s.material and s.material.node_tree == n.id_data), None)
+    if mine and (mine.users - mine.use_fake_user > 1 or o.data.users > 1):      # une copie du calque montre la même matière : elle garde la sienne
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        if mine.users - mine.use_fake_user > 1:
+            temps_contenu._apart(o, mine)
+        n = image_node(o)
+    others = {u for u in bpy.data.user_map(subset=[n.image])[n.image] if isinstance(u, bpy.types.Material) and u.node_tree != n.id_data}
+    if not n.image.get("ak_retouche") or others:
         im = n.image.copy()
-        im.name = n.image.name + " (retouche)"
+        im.name = n.image.name.removesuffix(" (retouche)") + " (retouche)"
         im["ak_retouche"] = True
         im.pack()
         n.image = im

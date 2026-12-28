@@ -158,7 +158,6 @@ class Curve:
             anim2d.drop(o, drop)
         if any(a != b for a, b in move.items()):
             anim2d.remap(o, move)
-            slider(o, move)
         flag(o.data, {**dict.fromkeys(state(o.data)[0], False), **sel})
         self.read()
 
@@ -220,18 +219,6 @@ def loose(o, k, frames):
             if q.frame_number in frames:
                 q.keyframe_type = "KEYFRAME"
                 tween_lu.put(q.drawing, tween_lu.OWN, 0)
-
-
-def slider(o, move, at=None):
-    """Dessin au curseur : son premier et son dernier dessin restent les mêmes dessins. at(f) : où va n'importe quelle image, quand toute la compo change de cadence"""
-    d = {b - a for a, b in move.items()}
-    for q in bpy.data.objects:
-        if q.data == o.data:
-            for i, kind, _on in fx_pile.stack(q):
-                for n in (fx_pile.prop(i, "a"), fx_pile.prop(i, "b")) if kind == "turn" else ():
-                    if n in q:
-                        q[n] = float(at(q[n]) if at else q[n] + min(d) if len(d) == 1 else move.get(round(q[n]), q[n]))
-            q.update_tag()
 
 
 # ---------------------------------------------------------------- ce que voit la timeline

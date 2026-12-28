@@ -151,10 +151,32 @@ def predict(data, p):
     return unfilter(data, h, row, bpp)
 
 
+def slant(a, n, bpp):
+    """Les mêmes filtres, en biais : chaque point ne dépend que de ses voisins de gauche et du dessus, une diagonale entière se calcule donc d'un coup"""
+    import numpy as np
+    h, f = len(a), a[:, 0].astype(np.intp)
+    A = np.zeros((h, n * bpp), np.int16)
+    A[:, :a.shape[1] - 1] = a[:, 1:]
+    A, w = A.reshape(-1, bpp), n + 1
+    out = np.zeros(((h + 1) * w, bpp), np.int16)        # une ligne et une colonne de zéros autour
+    for d in range(n + h - 1):
+        y, m = max(0, d - n + 1), min(h, d + 1)
+        s, k = (y + 1) * w + d - y + 1, m - y           # d'un point au suivant : une ligne plus bas, une colonne à gauche
+        L, U, C = (out[s - q:s - q + (k - 1) * n + 1:n] for q in (1, w, w + 1))
+        e = L + U - C
+        p, q, r = abs(e - L), abs(e - U), abs(e - C)
+        best = np.where((p <= q) & (p <= r), L, np.where(q <= r, U, C))
+        t = y * n + d - y
+        out[s:s + (k - 1) * n + 1:n] = A[t:t + (k - 1) * (n - 1) + 1:n - 1] + np.choose(f[y:m, None], (np.int16(0), L, U, L + U >> 1, best)) & 255
+    return out.reshape(h + 1, w, bpp)[1:, 1:].reshape(h, -1)[:, :a.shape[1] - 1].astype(np.uint8).tobytes()
+
+
 def unfilter(data, h, row, bpp):
     """Filtres de ligne du PNG, communs au PDF"""
     import numpy as np
-    a = np.frombuffer(data, np.uint8, h * (row + 1)).reshape(h, row + 1)
+    a, n = np.frombuffer(data, np.uint8, h * (row + 1)).reshape(h, row + 1), -(-row // bpp)
+    if min(h, n) > 24 and 2 < a[:, 0].max() < 5:
+        return slant(a, n, bpp)
     out, up = np.zeros((h, row), np.uint8), np.zeros(row, np.uint8)
     for y in range(h):
         f, line = a[y, 0], a[y, 1:]

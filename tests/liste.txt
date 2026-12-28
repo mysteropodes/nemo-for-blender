@@ -201,6 +201,10 @@ l t_formats
 l t_import
 l t_contour_effets
 l t_contour_flou
+p t_flous_fins forme
+p t_flous_fins photo_
+p t_flous_fins ordre
+p t_flous_fins ancien,dossier,posee,degrade,reglage
 l t_dims
 l t_contour_options
 l t_bulles
@@ -682,6 +686,13 @@ l t_scripts_accords
 l t_relu_projet
 l t_relu_gestes
 l t_relu_rendu
+l t_relu_liens
+l t_relu_temps
+l t_relu_calques
+l t_relu_effets
+l t_relu_dessin
+l t_relu_import
+l t_vieux_projet
 f t_partage_ecran
 l t_petits_gestes
 l t_petits_gestes_temps

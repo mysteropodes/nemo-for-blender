@@ -172,7 +172,7 @@ def watch(context, o):
     """Chronomètre"""
     from . import expr_notes, expr_valeurs
     from .courbes import _drop
-    f = context.scene.frame_current
+    f = T().here(context, o, PATH)                           # au temps du calque
     if T().curves_for(o, PATH):
         v = expr_valeurs.raw(o, PATH, f)
         _drop(o, PATH)

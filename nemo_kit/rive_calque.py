@@ -348,7 +348,7 @@ def change(context, o, **neuf):
         d["taille"] = [w, h]
         if o.data.users > 1:
             o.data = o.data.copy()
-        X, Y = (max(abs(v.co[k]) for v in o.data.vertices) or 1 for k in (0, 1))
+        X, Y = ((max(v.co[k] for v in o.data.vertices) - min(v.co[k] for v in o.data.vertices)) / 2 or 1 for k in (0, 1))      # l'ancrage n'est pas forcément au milieu
         for v in o.data.vertices:
             v.co.x, v.co.y = v.co.x / X * w / PX / 2, v.co.y / Y * h / PX / 2
         o.data.update()

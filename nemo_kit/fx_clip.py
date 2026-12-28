@@ -73,7 +73,7 @@ def _drive(o, p):
     """L'expression, ou le lien fait au pickwhip"""
     r, n = expr_notes.rec(o, p), liens_lus.notes(o).get(p)
     if r:
-        return {"js": r["t"], "on": r["on"]}
+        return {"js": r["t"], "on": r["on"], "v": r.get("v")}
     if n and liens_lus.drivers(o, p):
         x = links.source(o, p)
         return {"text": n["text"], "src": x.name if x else "", "sp": n.get("src"), "ci": n.get("ci"), "sci": n.get("sci")}
@@ -138,7 +138,7 @@ def copy(context, link=False):
 def _redrive(o, p, d, of, move=None):
     """Repose l'expression ou le lien. move : le calque copié et le numéro de l'effet, avant et après"""
     if "js" in d:
-        e = expr_commandes.put(o, p, d["js"])
+        e = expr_commandes.put(o, p, d["js"], comme=d)
         if not d["on"]:
             expr_commandes.switch(o, p, False)
         return e
@@ -214,6 +214,8 @@ def paste_fx(context, o, d, frame, fps):
             o[fx_pile.prop(i, k)] = fx_pile.cast(here[k], v) if k in here else v
     if kind in fx_table.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
         del o[fx_pile.prop(i, "groupe")]
+    if kind in fx_table.FINE and "qualite" not in d["raw"]:   # copié d'un projet d'avant : son flou reste le même
+        o[fx_pile.prop(i, "qualite")] = 0.0
     if d["shape"]:
         fx_grains_vie.write(fx_grains_vie.tree(o, i), d["shape"]) if kind == "grains" else curves.points(o, i, d["shape"])
     if d["lut"] and not fx_lut.find(o, i, d["lut"]):

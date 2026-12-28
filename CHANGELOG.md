@@ -28,10 +28,25 @@
 - Four guided lessons, *Underline words*, *Quick Moves*, *Effects: Quick Moves* and the one on animating a 3D object, and one more step in the lessons on texts, on blending modes and on the letters of the timeline.
 
 **Changed**
+- **Clean blurs**: on text and shapes, *Blur*, *Glow*, *Shadow* and the feather of *Mask* are now true soft blurs, without the small steps and creases that showed on curves, above all in 4K. On images and videos, *Blur*, *Motion Streak* and *Zoom and Spin Blur* no longer leave grain. A color erased before the blur now melts with the rest. Under a fine blur, a gradient keeps the frame of its layer instead of stretching.
+  - Your projects do not change: an effect already in place keeps its look. A new *Quality* list on the effect switches it from *Previous* to *Fine*; effects you add start on *Fine*.
+  - A fine blur takes a little longer to compute while its radius or its text is animated. The view uses a lighter version than the final render.
+  Known limit: on an image, a blur followed by an effect that reads the picture elsewhere (raised edges, inside shadow, pixelate, tiles, distortions…) keeps the previous blur, with its grain. Put the blur last to get the fine one.
 - **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
 
 **Fixed**
 - **Exporting the sound only** ignored the keyframes of the sound level: the whole file came out at one single level. It now follows them, as the preview and the video exports already did. An old project with an animated level therefore gives a different sound file, the one you hear in the comp.
+- **Expressions and scripts**: linking Y to a layer no longer removes the link of X. Choosing wiggle or loopOut in the menu works on a property that already has an expression or a link. `comp("B")` reads comp B, `timeToTimecode` follows the rate it is given, compact code such as `return-x` and curly quotes inside a text are read correctly. Scripts that create, duplicate, pre-compose, rename or unparent act on the right comp and leave the layers in place.
+- **Parents, nulls and paths**: removing or deleting a parent no longer makes its children jump. Nulls keep their own points when you add or remove some, and move only once with their folder. Arrow keys push a layer once when its parent is also selected.
+- **Time**: typing the value of a keyframe, setting a keyframe and separating dimensions happen at the right time in a stretched, shifted or reversed comp. *Trim Comp* takes placed comps into account. Layers brought from a project at another frame rate keep their speed. Esc fully undoes a gesture on a motion path.
+- **Layers and comps**: *Composition Settings* keeps the render engine and the colors. In a duplicated folder, effects and nulls aim at the copies. *Fit* and *Center* hold on an animated layer. Erasing a duplicated image leaves the original alone. The interface no longer slows down with a thousand objects.
+- **Effects and presets**: a preset keeps the curves, the *Acts on* setting and the chosen item of a list. *Reset* gives back the real starting settings. A new effect no longer takes the palette link of the one you deleted. Setting each corner on its own keeps the animated rounding.
+- **2D animation and rig**: a dot made with a tapered brush is visible, a new brush no longer replaces one of the same name, drawing out of the camera view no longer empties the held drawing, and inserting frames keeps *Drawing from Slider* right. Renaming a rigged layer keeps its nulls. Points of an image mesh retouched by hand stay when you change *Expand*. *Clear Inbetweens* clears all of them.
+- **SVG and PDF import**: a transparent group whose shapes overlap comes in as a folder that fades as a whole. Symbols show only where they are used, small PDF images no longer swap their content, gradient stencils and patterns with gradient strokes come in, and large files open much faster.
+- **Images and tracking**: the first picture of a sequence can also be imported alone, and *Image Sequence* on a file without a number imports it as an image. A tracking point no longer slows the view on a long video. A missing video is said in words.
+- **Render queue**: clearing finished items or renaming the comp during a render no longer blocks the next ones, and an export asked while Blender is rendering is refused instead of being marked as done. *Save Image* keeps the color depth.
+- **And also**: both ends of a stroke can be deleted, a line between layers follows an animated anchor point, a panel in its own tab keeps its name, Esc puts everything back with the camera and puppet tools, and layer names no longer appear in the recorded actions of a bug report.
+  Good to know: an older project keeps its picture. Expressions written before this version, and path keyframes set before it, are still computed the way they were; the corrected results apply as soon as you edit the expression or set the keyframe again.
 
 ## [0.8.6] - 2026-12-28, for Mac, Windows and Linux
 

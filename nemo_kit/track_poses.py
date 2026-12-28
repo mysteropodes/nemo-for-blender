@@ -272,8 +272,12 @@ def journey(src, scene):
 def automatic(context, o, src, note=lambda k: None):
     s = context.scene
     K = sorted(set(table(src, s).values()))
+    try:
+        clip_of(src, True)
+    except ValueError as e:                             # la vidéo n'est plus là
+        return str(e), 1
     done = json.loads(src.get("ak_suivi_auto", "[0,-1]"))
-    if src.ak_clip is None or clip_of(src, True) is None or not any(t.name.startswith(AUTO) for t in src.ak_clip.tracking.tracks) or done[0] > K[0] or done[1] < K[-1]:
+    if not any(t.name.startswith(AUTO) for t in src.ak_clip.tracking.tracks) or done[0] > K[0] or done[1] < K[-1]:
         try:
             if not scan(context, src, note):
                 return "Cette vidéo n'a qu'une image", 1

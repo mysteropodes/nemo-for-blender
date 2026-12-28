@@ -250,9 +250,11 @@
  ],
  "shapes2d": [
   "formes voisines de même couleur, réunies dans un même calque",
-  "motifs trop fins, laissés de côté",
   "petits groupes défaits (il y en avait trop pour Blender)",
   "tracés sans fond ni contour, laissés de côté"
+ ],
+ "shapes_motif": [
+  "motifs trop fins, laissés de côté"
  ],
  "sound_keys": [
   "Amplitude audio"

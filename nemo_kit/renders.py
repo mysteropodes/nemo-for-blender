@@ -70,6 +70,16 @@ IMAGE = ("media_type", "file_format", "color_mode", "color_depth")
 FILM = ("format", "codec", "audio_codec", "audio_bitrate", "ffmpeg_prores_profile", "constant_rate_factor", "video_bitrate", "minrate", "maxrate", "buffersize")
 
 
+def _of(k):
+    """La compo du rendu en cours, même renommée entre-temps"""
+    return next((s for s in bpy.data.scenes if s.session_uid == _now.get(k)), None)
+
+
+def busy():
+    """Un rendu du kit, ou de Blender lui-même : il n'en fait qu'un à la fois"""
+    return bool(_now) or bpy.app.is_job_running("RENDER")
+
+
 def _keep(s):
     r = s.render
     return {"render": [(k, getattr(r, k)) for k in SAVED], "image": [(k, getattr(r.image_settings, k)) for k in IMAGE], "ffmpeg": [(k, getattr(r.ffmpeg, k)) for k in FILM],
@@ -104,6 +114,9 @@ def _back(s, d):
 
 
 def begin():
+    if bpy.app.is_job_running("RENDER"):                # lancé à la main entre deux éléments de la file : elle attend son tour
+        bpy.app.timers.register(begin, first_interval=1)
+        return
     q = next(((s, i, q) for s, i, q in every() if q.on and q.state == "WAIT"), None)
     if q is None:
         finish()
@@ -112,7 +125,7 @@ def begin():
     w = bpy.context.window_manager.windows[0]
     if w.scene != s:
         w.scene = s
-    _now.update(scene=s.name, i=i, t=time.time(), keep=_keep(s), seen=False)
+    _now.update(scene=s.session_uid, i=i, t=time.time(), keep=_keep(s), seen=False)
 
     def out():
         q.path = free(q.path, q.kind, (), q)
@@ -153,7 +166,8 @@ def _start(s, w, q, out):
         else:
             fusion.arm(s)                               # ici plutôt que dans le fil du rendu
             with bpy.context.temp_override(window=w):
-                bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name)
+                if "CANCELLED" in bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name):
+                    raise RuntimeError("Blender ne l'a pas lancé")
     except RuntimeError as e:
         print("Nemo Kit, rendu :", e)
         done("FAIL")
@@ -161,15 +175,18 @@ def _start(s, w, q, out):
 
 def once(context, q, path):
     """L'export direct : comme un élément de la file, sans y entrer. Les réglages de la compo reviennent à la fin"""
+    if busy():
+        return False
+    _last["state"] = ""
     s, w = context.scene, context.window_manager.windows[0] if bpy.app.background else context.window
-    _now.update(scene=s.name, once=True, t=time.time(), keep=_keep(s), seen=False)
+    _now.update(scene=s.session_uid, once=True, t=time.time(), keep=_keep(s), seen=False)
     _ready(s, w, q, lambda: path)
     return _last["state"] != "FAIL" if not _now else True
 
 
 def done(state):
     _last["state"] = state
-    s = bpy.data.scenes.get(_now.get("scene", ""))
+    s = _of("scene")
     if s is not None:
         export.regrow(s)
     if _now.get("once"):
@@ -195,7 +212,7 @@ def done(state):
 
 def finish():
     w = bpy.context.window_manager.windows[0]
-    s = bpy.data.scenes.get(_now.get("home", ""))
+    s = _of("home")
     if s and w.scene != s:
         w.scene = s
     if "view" in _now:
@@ -222,16 +239,16 @@ def _cancel(scene, *_a):
 
 
 def _soon(state, scene):
-    if _now.get("scene") == scene.name and not bpy.app.background and not _now.get("seen"):
+    if _now.get("scene") == scene.session_uid and not bpy.app.background and not _now.get("seen"):
         _now["seen"] = True                             # hors du fil du rendu
         bpy.app.timers.register(lambda: done(state), first_interval=.3)
 
 
 def run(context):
-    if _now or not any(q.on and q.state == "WAIT" for _s, _i, q in every()):
+    if busy() or not any(q.on and q.state == "WAIT" for _s, _i, q in every()):
         return False
     v = context.preferences.view
-    _now.update(home=context.window_manager.windows[0].scene.name, view=v.render_display_type)
+    _now.update(home=context.window_manager.windows[0].scene.session_uid, view=v.render_display_type)
     v.render_display_type = "NONE"                      # pas de fenêtre qui s'ouvre à chaque rendu : l'avancement est en bas de l'écran
     begin()
     return True
@@ -272,7 +289,7 @@ class AK_OT_queue(bpy.types.Operator):
             panes.show(context, "Rendu", "R")
         elif self.do == "RUN":
             if not run(context):
-                self.report({"INFO"}, "Rien en attente dans la file")
+                self.report({"INFO"}, "Un rendu est déjà en cours" if busy() else "Rien en attente dans la file")
         elif self.do == "STOP":
             _now["halt"] = True
         elif self.do == "CLEAN":
@@ -280,10 +297,12 @@ class AK_OT_queue(bpy.types.Operator):
                 for i in reversed(range(len(s.ak_rendus))):
                     if s.ak_rendus[i].state == "DONE":
                         s.ak_rendus.remove(i)
+                        if _now.get("scene") == s.session_uid and i < _now["i"]:        # celui qui se rend a remonté
+                            _now["i"] -= 1
         elif q is None or q.state == "RUN":
             return {"CANCELLED"}
         elif self.do == "REMOVE":
-            if _now.get("scene") == s.name and self.i < _now["i"]:
+            if _now.get("scene") == s.session_uid and self.i < _now["i"]:
                 _now["i"] -= 1
             s.ak_rendus.remove(self.i)
         elif self.do == "AGAIN":
@@ -366,6 +385,7 @@ class AK_OT_render(bpy.types.Operator):
 def _loaded(*_a):
     _now.clear()
     _held.clear()
+    _last["state"] = ""                                 # le rendu en cours est parti avec l'autre projet
     restore()
     for _s, _i, q in every():
         if q.state == "RUN":                            # projet enregistré pendant un rendu

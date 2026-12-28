@@ -12,6 +12,7 @@ Thumbs.db
 *.blend
 *.blend[0-9]*
 !nemo_kit/after.blend
+!tests/vieux_087.blend
 
 # Personal button bars and settings
 *.kbar

@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_brule, fx_dedans, fx_edge, fx_lut, fx_motifs, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
+from . import curves, fx_brule, fx_dedans, fx_edge, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
@@ -261,7 +261,10 @@ def build(o):
             n = chained(net("ShaderNodeMix", {0: q["Alpha"], 6: src, 7: (0, 0, 0, 1)}, data_type="RGBA"), 6)
             out = chained(net("ShaderNodeMix", {0: 1.0, 6: n.outputs[2], 7: q["Color"]}, data_type="RGBA", blend_type="ADD"), 6).outputs[2]
             holes.append(net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=text_noeuds.A).outputs["Fac"])
-        for i, kind, _on, home in fx:
+        fine = fx_flou_image.wanted(fx, o) if img and img.id_data == nt else 0      # ces effets-là passent dans la lecture fine de l'image
+        for rank, (i, kind, _on, home) in enumerate(fx):
+            if rank < fine and (kind in fx_edge.KEYED | COLORS or kind in fx_flou_image.KINDS and fx_flou.fine(o, i, home)):
+                continue
             if home is None and aim(o, i, kind) == 2:   # réservé au contour
                 continue
             holes.append(alpha_step(net, kind, i, out, bool(img), home, size, home or o))
@@ -286,7 +289,10 @@ def build(o):
         out = touched(net, moved, out, True)
         nt.links.new(out, e)
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie
-            far = net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
+            smooth = any(kind in ("blur", "mask") and fx_flou.fine(o, i, home) for i, kind, _on, home in fx)
+            if smooth:
+                fx_flou.seated(net)
+            far = fx_flou.veil(net) if smooth else net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
             holes.append(net("ShaderNodeClamp", {0: far}).outputs[0] if plume_masque.used(o) else far)
         holes += leftover(net, {s[1] for s in fx if s[1] == "echo" or s[1] == "tile" and not img} | moved)
         from .mattes_image import shade
@@ -303,4 +309,6 @@ def build(o):
         for i, kind, _on, _home in fx:                  # en dernier : il remplace l'image à la source, pour tous les effets d'avant
             if kind == "shift" and img and img.id_data == nt:
                 fx_shift.shader(net, img, i, o)
+        if fine:
+            fx_flou_image.shader(net, img, o, fx[:fine], size, color_step, COLORS)
         apply_mode(m)

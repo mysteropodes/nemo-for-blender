@@ -1,6 +1,6 @@
 # Every file
 
-The 729 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 734 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -80,6 +80,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `rive_moteur.py` | Le moteur officiel de Rive, appelé depuis Python : ouvrir un .riv, savoir ce qu'il contient, le faire avancer, en tirer des images |
 | `roto_sam2.py` | Détoure un sujet avec SAM 2, lancé par le Python que l'utilisateur a choisi dans les préférences : Blender et le kit ne contiennent ni PyTorch, ni le modèle |
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
+| `shapes_motif.py` | Un motif d'un document vectoriel : son dessin répété dans une forme |
 | `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
 | `souligne_table.py` | L'effet Soulignement : un trait sous les mots, qui s'écarte des jambages |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
@@ -168,6 +169,7 @@ The comp, its layers, the effects, the render.
 | `decor_objets.py` | Les objets d'une scène 3D dans la timeline de la compo qui la montre : sous le calque de la scène, chacun a sa ligne, ses propriétés et ses clés |
 | `decor_pose.py` | La place d'une scène 3D dans une compo : ce n'est pas la caméra de la compo qui va dans la scène, c'est la scène qui vient devant elle |
 | `decor_veille.py` | Garde une compo d'accord avec la scène 3D qu'elle montre (decor.py) : un objet ou une lumière ajoutés, une autre caméra, un autre format |
+| `dessins_curseur.py` | « Dessin au curseur » suit ses dessins quand ils changent d'image, d'où que vienne le déplacement (appelé par anim2d) |
 | `dims.py` | Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe |
 | `dims_lues.py` | Dimensions séparées : lesquelles, et leur chronomètre |
 | `documents.py` | Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After |
@@ -194,6 +196,7 @@ The comp, its layers, the effects, the render.
 | `expose_variantes.py` | Les variantes d'une compo : des séries de réglages qui portent un nom (une langue, une couleur, un client), rangées dans l'original et posées d'un clic sur n'importe quel exemplaire |
 | `expr.py` | Les deux expressions qu'on tape tous les jours dans After : wiggle et loopOut, posées sur les courbes de la propriété |
 | `expr_commandes.py` | Écrire, couper, figer une expression |
+| `expr_empreinte.py` | L'empreinte des clés qu'une expression a lues : si elle change, l'expression se recalcule |
 | `expr_notes.py` | Les expressions rangées sur un calque, et leurs derniers résultats |
 | `expr_reflet.py` | Les expressions des calques d'une compo posée |
 | `expr_valeurs.py` | Les valeurs que lisent et écrivent les expressions : clés, unités, courbes calculées |
@@ -238,6 +241,8 @@ The comp, its layers, the effects, the render.
 | `fx_double.py` | Cmd+D avec un effet choisi : son double juste après lui, avec ses réglages, ses clés, ses expressions et son nom |
 | `fx_echelle.py` | Combien de pixels de l'image pour un pixel de la compo : au rendu, la définition choisie ; dans la vue, son zoom |
 | `fx_edge.py` | Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit |
+| `fx_flou.py` | Le flou fin d'une forme ou d'un texte : une vraie cloche, calculée sur une grille serrée, au lieu d'un dégradé selon la distance au bord, qui laissait des marches et des arêtes |
+| `fx_flou_image.py` | Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard |
 | `fx_forme.py` | Forme réglable : rectangle, ellipse, polygone ou étoile dont la taille, les branches et les arrondis restent des réglages, avec des clés |
 | `fx_geo.py` | Effets de forme : contour, ombre, lueur, flou des bords et déformations, en nœuds de géométrie |
 | `fx_grains.py` | L'effet Particules, assemblé : qui est né, d'où, à quelle vitesse, où il en est, ses enfants, puis le dessin |

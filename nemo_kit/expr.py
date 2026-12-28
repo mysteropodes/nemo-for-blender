@@ -2,7 +2,7 @@
 import random
 import bpy
 from bpy.props import EnumProperty, FloatProperty, StringProperty
-from . import anchor, ancre
+from . import anchor, ancre, expr_notes
 from .expr_notes import MINE
 from .reperes import OPA, ROT, T, is_3d
 
@@ -62,7 +62,12 @@ class AK_OT_expression(bpy.types.Operator):
             T().redraw()
             return {"FINISHED"}
         fps, done = context.scene.render.fps / context.scene.render.fps_base, 0
+        from . import liens_lus
         for o in context.selected_objects:
+            if self.kind != "WIGGLE" and not any(len(fc.keyframe_points) > 1 for fc in curves(o, self.path)):
+                continue
+            if expr_notes.rec(o, self.path) or liens_lus.drivers(o, self.path):       # l'ancienne commanderait encore
+                liens_lus.remove(o, self.path)
             try:
                 fcs = curves(o, self.path, self.kind == "WIGGLE")
             except (TypeError, RuntimeError):

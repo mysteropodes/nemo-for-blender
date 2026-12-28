@@ -164,7 +164,10 @@ class AK_OT_track_do(bpy.types.Operator):
         P = chosen(src)
         if self.do == "ADD":
             n = len(points(src))
-            t = add(src, s, (.5 + .06 * (n % 4) * (-1 if n % 2 else 1), .5))
+            try:
+                t = add(src, s, (.5 + .06 * (n % 4) * (-1 if n % 2 else 1), .5))
+            except ValueError as e:
+                bad, t = str(e), None
             for q in points(src):
                 q.select = q == t
         elif self.do == "SELECT":

@@ -224,11 +224,14 @@ def put(o, f, src, card, linked=True):
     parts = None
     if src != o or not card.frames:                     # d'un calque à l'autre, Blender ne sait pas partager un dessin : c'est une copie
         drs = at(src.data, card.frames[0]) if card.frames else at(shelf(src), card.aside)
-        parts = [q for q in map(anim2d.pack, drs) if q and q["sizes"]]
+        parts = [anim2d.pack(dr) for lay, dr in zip(src.data.layers, drs) if src == o or not lay.hide]      # un sous-calque masqué n'est pas sur la carte
+        if src != o or len(drs) > len(o.data.layers):   # chez lui, chaque sous-calque retrouve le sien
+            parts = [q for q in parts if q and q["sizes"]]
         anim2d.blank(o, f)
         L = at(o.data, f)
-        for dr, part in zip(L, [*parts[:len(L) - 1], gather(parts[len(L) - 1:])]):
-            anim2d.unpack(dr, part)
+        for dr, part in zip(L, [*parts[:len(L) - 1], gather([q for q in parts[len(L) - 1:] if q])]):
+            if part and part["sizes"]:
+                anim2d.unpack(dr, part)
         entitle(o.data, L, card.name)
     elif linked:
         liens.put(o, card.frames[0], f)

@@ -204,21 +204,33 @@ def splits(o, p):
     return p not in (trace.PATH, remap.PATH, sound.PATH, source_text.PATH, index.PATH, anchor.PATH, drawings.PATH) and not p.startswith(('["fx', multiparent.HEAD, expose.HEAD)) and not (units.ae(o, p) and len(units.comps(o, p)) < 2) and tl_data.splits(o, p)
 
 
+def key_apart(context, o, p, i, f=None):
+    """Dans un dossier remappé : la clé va à l'heure du dossier, ou à l'image f du calque. None : ce calque est à l'heure de la compo"""
+    s = context.scene
+    if not isinstance(o, bpy.types.Object) or not temps_lecture.chain(s, o):
+        return None
+    if f is None:
+        f = temps_lecture.case(temps_lecture.clock(s, s.frame_current)(o))
+        if f == s.frame_current:
+            return None
+    old = T().curves_for(o, p)
+    if not old and not autokey.every(s):
+        return False
+    for q in sorted({c.array_index for c in old}) if i is None and old and p in T().split_of(o) else [i]:
+        o.keyframe_insert(p, frame=f) if q is None or units.ae(o, p) and p not in T().split_of(o) else o.keyframe_insert(p, index=q, frame=f)
+    fx.hold(o, p, f)
+    return True
+
+
 def key_if_animated(context, o, p, i):
     """After pose une clé sur toute la propriété, sauf si ses dimensions sont séparées."""
     if p == drawings.PATH:
         return False
     if decor_marques.ailleurs(o):                       # un objet 3D suit l'image de la compo, et ses axes se tiennent
         return bool(T().curves_for(o, p) or autokey.every(context.scene)) and tl_data.add_key(o, p, None, context.scene.frame_current)
-    f = temps_lecture.case(temps_lecture.clock(context.scene, context.scene.frame_current)(o))
-    if f != context.scene.frame_current and isinstance(o, bpy.types.Object):        # dans un dossier remappé : la clé va à l'heure du dossier
-        old = T().curves_for(o, p)
-        if not old and not autokey.every(context.scene):
-            return False
-        for q in sorted({c.array_index for c in old}) if i is None and old and p in T().split_of(o) else [i]:
-            o.keyframe_insert(p, frame=f) if q is None or units.ae(o, p) and p not in T().split_of(o) else o.keyframe_insert(p, index=q, frame=f)
-        fx.hold(o, p, f)
-        return True
+    r = key_apart(context, o, p, i)
+    if r is not None:
+        return r
     if units.in_comp() and not autokey.every(context.scene) and not any(fc.data_path == p for fc in T().curves_of(o)):
         return False                                    # ni chronomètre, ni « Tout animer »
     if units.ae(o, p) and p in T().split_of(o) and not autokey.every(context.scene):      # chaque axe a son chronomètre

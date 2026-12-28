@@ -3,7 +3,7 @@ Chaque morceau est un vrai calque, exactement à sa place, avec son point d'ancr
 import bpy
 from bpy.props import BoolProperty, EnumProperty
 from mathutils import Matrix, Vector
-from . import anchor, ancre, bench, boite_pose, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, lettres, lettres_pieces, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
+from . import anchor, ancre, bench, boite_pose, dossiers_lus, expr_notes, folders, follow, fx, fx_pile, liens_lus, lettres, lettres_pieces, parents_lus, parents_passages, pen_points, pivot_place, presets, reperes, trace
 from .empile import sync_stack
 from .formes_coupe import _bare, cut
 from .reperes import T
@@ -41,7 +41,7 @@ def _strip(n):
     n.animation_data_clear()
     if n.data:
         n.data.animation_data_clear()
-    for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
+    for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", trace.TIENT, "ak_ancre", "ak_texte", "ak_traj"):
         if k in n:
             del n[k]
     fx.save(n, [q for q in fx_pile.stack(n) if q[1] not in {"texte", "chemin", "vertical", "follow"}])
@@ -49,7 +49,7 @@ def _strip(n):
 
 def _moves(o):
     """Le calque bouge-t-il dans le temps ?"""
-    return ancre.on(o) or parents_lus.on(o) or any(fc.data_path in {"location", "scale", reperes.ROT} for fc in T().curves_of(o)) or any(expr_notes.on(o, p) for p in ("location", "scale", reperes.ROT)) or fx and follow.spec(o) is not None
+    return ancre.on(o) or parents_lus.on(o) or any(fc.data_path in {"location", "scale", reperes.ROT} for fc in T().curves_of(o)) or any(expr_notes.on(o, p) or liens_lus.drivers(o, p) for p in ("location", "scale", reperes.ROT)) or fx and follow.spec(o) is not None
 
 
 def place(context, src, n, d):

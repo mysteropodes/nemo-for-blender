@@ -8,6 +8,9 @@ KEEP = "ak_pinceau_fond"                                # sur la compo : {"trait
 FIRST = (90, 100, .96, .62, .32)                        # le fond, la première fois
 
 
+_deja = {}                                              # la même chose par compo : annuler vide la compo, mais laisse le pinceau tel qu'il est
+
+
 def under(context):
     return context.scene.tool_settings.use_gpencil_draw_onback
 
@@ -27,13 +30,13 @@ def held(context):
 def swap(context):
     """Passe du trait au fond, ou du fond au trait"""
     s, was = context.scene, under(context)
-    k = s[KEEP].to_dict() if KEEP in s else {}
+    k = {**(s[KEEP].to_dict() if KEEP in s else {}), **_deja.get(s.name, {})}
     k["fond" if was else "trait"] = [float(v) for v in held(context)]
     size, force, *color = k.get("trait" if was else "fond", FIRST)
     b = context.window_manager.ak_brosse
     b.taille, b.force, paints(context).color = round(size), round(force), color
     s.tool_settings.use_gpencil_draw_onback = not was
-    s[KEEP] = k
+    s[KEEP] = _deja[s.name] = k
 
 
 class AK_OT_pinceau_fond(bpy.types.Operator):
@@ -58,9 +61,16 @@ def button(r, context):
 FIND = [("Pinceau de remplissage : peindre sous le trait", "Fill brush, paint behind, brush behind, fond, colorier, sous le trait", "nemo_kit.pinceau_fond", {}, 0)]
 
 
+@bpy.app.handlers.persistent
+def _autre(*_a):
+    _deja.clear()
+
+
 def register():
     bpy.utils.register_class(AK_OT_pinceau_fond)
+    bpy.app.handlers.load_post.append(_autre)
 
 
 def unregister():
+    bpy.app.handlers.load_post.remove(_autre)
     bpy.utils.unregister_class(AK_OT_pinceau_fond)

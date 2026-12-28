@@ -27,6 +27,11 @@ def icon(n, v):
     return _pics[n].icon_id
 
 
+def vu(n):
+    """Son petit dessin est-il déjà fait ?"""
+    return _pics is not None and n in _seen
+
+
 def ready(context):
     return in_comp(context.scene) and anim2d.drawn(context.object) and context.mode == "PAINT_GREASE_PENCIL"
 

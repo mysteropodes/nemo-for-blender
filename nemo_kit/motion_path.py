@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import graph_edit, traj, traj_cles
+from . import courbes, graph_edit, traj, traj_cles
 from .gfx import Pen
 from .reperes import T, in_comp
 from .style import rgb
@@ -153,6 +153,14 @@ class AK_OT_path(bpy.types.Operator):
             self.done(context, C)
             return {"FINISHED"}
         elif event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS":
+            for i, fc in list(C.items()) if self.old is None else ():      # la courbure a pu ajouter des clés, ou tout un axe
+                keep = {round(r[0], 3) for r in self.rows.get(i, ())}
+                for k in reversed(range(len(fc.keyframe_points))):
+                    if keep and round(fc.keyframe_points[k].co.x, 3) not in keep:
+                        fc.keyframe_points.remove(fc.keyframe_points[k], fast=True)
+                if not keep:
+                    courbes._drop(o, "location", i)
+            C = curves(o)
             for i, R in self.rows.items():
                 graph_edit.write(C[i], R, list(range(len(R))))
                 for k, r in zip(C[i].keyframe_points, R):

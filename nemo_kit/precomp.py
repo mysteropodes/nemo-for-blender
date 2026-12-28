@@ -3,7 +3,7 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, parents_lus, parents_passages, tl_data
+from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, nul_suit, parents_lus, parents_passages, tl_data
 from .attache import attach
 from .cadres import tour as box
 from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
@@ -112,6 +112,8 @@ def settle(scene):
         bpy.context.view_layer.update()
         for o, p in turn:
             attach(o, p)
+            if nul_suit.WHICH in o:
+                nul_suit.wire(o)
         bpy.context.view_layer.update()
     def above(x):
         """Les dossiers dont il reçoit opacité et effets : jusqu'à la prochaine compo filmée, dont l'image les reçoit à sa place"""
@@ -230,6 +232,15 @@ def clone(nodes, home):
                         t.id = twin[t.id]
         for l in (n.ak_tl_in, n.ak_tl_out, *n.ak_mattes):
             l.obj, l.coll = twin.get(l.obj, l.obj), twin.get(l.coll, l.coll)
+        for p in [p for p in n.keys() if p.startswith("fx")]:      # un effet visait un calque copié avec lui
+            if isinstance(n[p], (bpy.types.Object, bpy.types.Collection)) and n[p] in twin:
+                n[p] = twin[n[p]]
+        for m in n.modifiers:                           # un nul tirait un de ses points
+            if m.type == "HOOK" and m.object in twin:
+                m.object = twin[m.object]
+        c = n.constraints.get(nul_suit.ON)              # un nul suivait un de ses points
+        if c and c.target in twin:
+            c.target = twin[c.target]
         n.ak_masque_choisi = twin.get(o.ak_masque_choisi)
         if "ak_fxs" in n:
             n["ak_fxs"] = "?"                           # à refaire : ses dossiers ont changé

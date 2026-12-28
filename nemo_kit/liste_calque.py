@@ -42,11 +42,16 @@ def switch(L, k, x, cy, size, on, hue, over, grey=False):
 
 
 # ---------------------------------------------------------------- les colonnes de droite, pareilles pour un calque et un dossier
+def forms(o):
+    """Ses modificateurs, sans l'encre ni le cache, qui ne sont pas des effets"""
+    return [m for m in o.modifiers if m.name not in ("Encre", mattes_image.MOD)]
+
+
 def effects(L, o, ty):
     """« fx » : allumé si un effet du calque l'est"""
     if "fx" in L.c:
         st = fx.stack(o)
-        mods = [m for m in o.modifiers if m.name not in ("Encre", mattes_image.MOD)]
+        mods = forms(o)
         if st or mods:
             live = any(q[2] for q in st) if st else any(m.show_viewport for m in mods)
             L.say(L.c["fx"], ty, "fx", L.s, L.white if live else L.faint, center=True)
