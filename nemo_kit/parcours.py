@@ -531,7 +531,7 @@ def _menu(n):
     return type(f"AK_MT_parcours_{n}", (bpy.types.Menu,), {"bl_label": "Parcours guidés", "bl_idname": f"AK_MT_parcours_{n}", "draw": draw})
 
 
-_menus = [_menu(n) for n in range(6)]
+_menus = [_menu(n) for n in range(7)]                    # un par thème de parcours_lecons.py
 classes = (AK_OT_parcours, AK_OT_parcours_ear, AK_OT_parcours_reset, *_menus, AK_MT_parcours)
 
 
