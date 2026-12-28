@@ -19,4 +19,15 @@ ok("relu par un autre script : les siennes seulement ; en regarder une ne la pos
 N.add_layer(kind="RECT", color=(1, 0, 0)); q = C.object
 r = joue('var l=app.project.activeItem.selectedLayers[0],e=l.Effects.addProperty("ADBE Glo2");e.property("Glow Radius").setValue(33);e.property("Glow Threshold").setValue(20);e.property("Glow Intensity").setValue(2);$.writeln("fini "+e.property("Rien du tout"))')
 i = next(i for i, k, _n in fx_pile.stack(q) if k == "glow"); ok("Lueur sur une forme : le seuil est noté, le script continue", not r.err and r.log[-1:] == ["fini null"] and q[fx_pile.prop(i, "rayon")] == 33 and q[fx_pile.prop(i, "seuil")] == 60, (r.err, r.log, dict(q)))
+# ----- la taille d'un script est celle du corps, comme dans After ; la police se trouve même si rien ne l'a encore chargée
+from bl_ext.user_default.nemo_kit import sysfonts; from bl_ext.user_default.nemo_kit.comp import PX
+L = [sysfonts.sfnt(os.path.join(d, f))[3] for r_ in sysfonts.ROOTS for d, _s, F_ in os.walk(os.path.expanduser(r_)) for f in F_ if f in ("Arial.ttf", "arial.ttf", "LiberationSans-Regular.ttf")][:1]
+if not L: print("A PART la taille en Arial | ni Arial ni Liberation Sans sur cette machine", flush=True)
+else:
+    [bpy.data.fonts.remove(f) for f in list(bpy.data.fonts) if f.users == 0]
+    r = joue('var l=app.project.activeItem.layers.addText("H"),p=l.property("Source Text"),t=p.value;t.fontSize=100;t.font="%s";t.tracking=100;p.setValue(t);var q=p.value;$.writeln(q.font+" "+Math.round(q.fontSize)+" "+Math.round(q.tracking));l.name="Corps";' % L[0])
+    q = bpy.data.objects["Corps"]; C.view_layer.update(); haut = q.dimensions.y * PX
+    ok("la police se charge toute seule", sysfonts.key(sysfonts.sfnt(bpy.path.abspath(q.data.font.filepath))[3]) == sysfonts.key(L[0]) and r.log[-1:] == [L[0] + " 100 100"], (q.data.font.filepath, r.log, r.err)); ok("100 points : une capitale de 69 à 72 pixels", 68 < haut < 73, haut)
+    q.data.body = "HH"; C.view_layer.update(); a = q.dimensions.x; q.data.space_character = 1; C.view_layer.update(); ok("une approche de 100 : un dixième du corps", abs((a - q.dimensions.x) * PX - 10) < .3, (a - q.dimensions.x) * PX)
+    avant = q.data.size; r = joue('var l=app.project.activeItem.layer("Corps"),p=l.property("Source Text"),t=p.value;t.text="autre";p.setValue(t);t=p.value;t.font="PoliceQuiNexistePas";p.setValue(t);'); ok("une police absente se note, le texte garde la sienne et sa taille", not r.err and abs(q.data.size - avant) < 1e-5 and "PoliceQuiNexistePas" in str(vars(r)), (r.err, q.data.size, avant))
 print("FIN")
