@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lit_compo
 import moteur
 import refus
+import tranches_3d
 
 ATTENTE = 3                                             # images dessinées d'avance, au plus
 
@@ -40,6 +41,7 @@ def film(scene, bibliotheque, vers):
         m.fond(*compo.fond)
         for f in compo.formes:
             m.forme(*f)
+        decor = tranches_3d.Tranches(compo, 16) if compo.decor else None
         p = subprocess.Popen(ordre, stdin=subprocess.PIPE)
         pleines, vides, rate = queue.Queue(), queue.Queue(), []
         for _i in range(ATTENTE):
@@ -49,13 +51,18 @@ def film(scene, bibliotheque, vers):
         try:
             for f in images:
                 scene.frame_set(f)
+                calques = compo.image()
+                if decor:
+                    calques = decor.image(m, calques, compo.hauteurs)
                 m.sortie = vides.get()                  # une image libre, que le film a fini de lire
-                pleines.put(m.image(compo.image()))
+                pleines.put(m.image(calques))
         finally:
             pleines.put(None)
             fil.join()
             p.stdin.close()
             code = p.wait()
+            if decor:
+                decor.ferme()
     if code or rate:
         raise moteur.Erreur(f"le film n'est pas écrit : ffmpeg {code} {' '.join(rate)}")
     return time.perf_counter() - debut, len(images)

@@ -854,10 +854,10 @@ const PREMULTIPLIED_ALPHA: u32 = 1u;
 fn maybe_premul_alpha(pixel: vec4f, alpha_type: u32) -> vec4f {
     switch alpha_type {
         case PREMULTIPLIED_ALPHA: {
-            return pixel;
+            return vec4(nemo_dec(pixel.rgb), pixel.a); // NEMO : multipliées en linéaire, puis codées, comme Blender les rend
         }
         case ALPHA, default: {
-            return premul_alpha(pixel);
+            return nemo_lineaire(premul_alpha(pixel)); // NEMO
         }
     }
 }

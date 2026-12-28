@@ -102,6 +102,8 @@ class Compo:
         refus.compo(scene)
         objets = [o for o in ordre.drawn(scene, lambda o: True) if o.type != "EMPTY" or o.instance_type != "NONE"]
         refus.pile(scene, objets)
+        self.decor = refus.kit("decor_marques").du(scene)        # le calque qui montre une scène 3D (tranches_3d.py)
+        objets = [o for o in objets if o != self.decor]
         objets.sort(key=ordre.level)
         self.largeur, self.hauteur = r.resolution_x, r.resolution_y
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
@@ -121,8 +123,8 @@ class Compo:
             self._opacite(i)
             self._couleur(i)
         self._places()
-        self._cadre(scene.camera.matrix_world)
-        self._camera_fixe = not self._remue(scene.camera)
+        self._cadre(self._oeil())
+        self._camera_fixe = self.decor is None and not self._remue(scene.camera)
 
     def _ajoute(self, o, fixes, deja, modes, mode):
         cle = o.data.session_uid                        # des calques qui partagent la même forme ne l'envoient qu'une fois
@@ -163,13 +165,22 @@ class Compo:
         self._matrices = np.empty(self._combien * 16, np.float32)
         self._caches, self._voiles = np.empty(self._combien, bool), np.empty(self._combien, bool)
 
+    def _oeil(self):
+        """La place de la caméra, prise au calcul de Blender : l'objet garde parfois l'ancienne quand la compo vient d'arriver à l'écran"""
+        return self.scene.camera.evaluated_get(bpy.context.view_layer.depsgraph).matrix_world
+
     def _cadre(self, camera):
-        """Du monde de Blender aux pixels de l'image, y vers le bas"""
-        c = self.scene.camera.data
-        k = max(self.largeur, self.hauteur) / c.ortho_scale
-        vue = np.array(camera.inverted(), np.float64)
-        ecran = np.array([[k, 0, 0, self.largeur / 2], [0, -k, 0, self.hauteur / 2], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64)
-        self._ecran = ecran @ vue
+        """Du monde de Blender aux pixels de l'image, y vers le bas. Une caméra en perspective suit celle de la scène 3D : Blender donne son objectif"""
+        c = self.scene.camera
+        self._vue = np.array(camera.inverted(), np.float64)
+        l, h = self.largeur, self.hauteur
+        if c.data.type == "ORTHO" and self.decor is None:
+            k = max(l, h) / c.data.ortho_scale
+            self._objectif = np.array([[k, 0, 0, l / 2], [0, -k, 0, h / 2], [0, 0, 0, 1]], np.float64)
+            return
+        dg = bpy.context.view_layer.depsgraph
+        P = np.array(c.evaluated_get(dg).calc_matrix_camera(dg, x=l, y=h), np.float64)[[0, 1, 3]]
+        self._objectif = np.array([[l / 2, 0, l / 2], [0, -h / 2, h / 2], [0, 0, 1]], np.float64) @ P
 
     def _opacite(self, i):
         self.tout["opacite"][i] = min(1.0, max(0.0, self._lit[i][0]()))
@@ -186,7 +197,7 @@ class Compo:
         O.foreach_get("hide_render", self._caches)
         O.foreach_get("hide_viewport", self._voiles)
         if not self._camera_fixe:
-            self._cadre(self.scene.camera.matrix_world)
+            self._cadre(self._oeil())
         M = self._matrices.reshape(-1, 4, 4)[self._rangs].transpose(0, 2, 1).astype(np.float64)      # Blender range par colonnes
         cache, voile = self._caches[self._rangs], self._voiles[self._rangs]
         for i in np.flatnonzero(voile & ~cache):        # masqué dans la vue seulement : Blender n'a pas recalculé sa place
@@ -195,16 +206,20 @@ class Compo:
             self._opacite(i)
         for i in self._bouge_c:
             self._couleur(i)
-        V = self._ecran @ M
+        V = self._vue @ M
         vu = ~cache & (self.tout["opacite"] > 0)
         if (np.abs(V[vu, 2, :2]) > 1e-5).any():
             raise refus.Refus("un calque penche : il n'est plus à plat")
         z = V[vu, 2, 3] + V[vu, 2, 2] * self._z[vu]
         if (np.diff(z) < 1e-6).any():
             raise refus.Refus("deux calques sont à la même hauteur, ou ont changé d'ordre")
-        T = self.tout["matrice"]
-        T[:, 0], T[:, 1], T[:, 2], T[:, 3] = V[:, 0, 0], V[:, 1, 0], V[:, 0, 1], V[:, 1, 1]
-        T[:, 4], T[:, 5] = V[:, 0, 3] + V[:, 0, 2] * self._z, V[:, 1, 3] + V[:, 1, 2] * self._z
+        self.hauteurs = M[vu, 2, 3] + M[vu, 2, 2] * self._z[vu]
+        V[:, :, 3] += V[:, :, 2] * self._z[:, None]     # le plan du calque
+        E = self._objectif @ V[:, :, [0, 1, 3]]         # bien en face, l'éloignement est le même partout sur un calque
+        if (E[vu, 2, 2] <= 0).any():
+            raise refus.Refus("un calque est derrière la caméra")
+        E = E[:, :2] / np.where(E[:, 2:, 2:] > 0, E[:, 2:, 2:], 1.0)
+        self.tout["matrice"] = E.transpose(0, 2, 1).reshape(-1, 6)
         n = int(vu.sum())
         np.compress(vu, self.tout, out=self.calques[:n])
         return self.calques[:n]

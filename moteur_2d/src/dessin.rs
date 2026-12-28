@@ -6,7 +6,7 @@ use crate::retour::Retour;
 use std::collections::HashMap;
 use std::time::Instant;
 use vello::kurbo::{Affine, BezPath, Rect, Shape};
-use vello::peniko::{BlendMode, Color, Compose, Fill, Mix};
+use vello::peniko::{Blob, BlendMode, Brush, Color, Compose, Fill, ImageAlphaType, ImageBrush, ImageData, ImageFormat, ImageQuality, Mix};
 use vello::{wgpu, AaConfig, AaSupport, RenderParams, Renderer, RendererOptions, Scene};
 
 /// 48 octets, l'ordre du contrat
@@ -22,6 +22,8 @@ pub struct Calque {
 
 /// Les modes de fusion_modes.ORDER
 const MODES: u32 = 32;
+/// Le plus grand côté d'une image : au-delà, Vello la laisserait de côté sans le dire
+const PLAQUE: u32 = 8192;
 /// STENCIL_ALPHA et STENCIL_LUMA
 const DEHORS: [u32; 2] = [28, 29];
 
@@ -29,6 +31,8 @@ struct Forme {
     trace: BezPath,
     boite: Rect,
     regle: Fill,
+    /// une image à la place de la couleur unie du calque
+    image: Option<ImageBrush>,
 }
 
 pub struct Moteur {
@@ -144,7 +148,18 @@ impl Moteur {
         }
         let boite = trace.bounding_box();
         let regle = if regle == 1 { Fill::EvenOdd } else { Fill::NonZero };
-        self.formes.insert(numero, Forme { trace, boite, regle });
+        self.formes.insert(numero, Forme { trace, boite, regle, image: None });
+        Ok(())
+    }
+
+    /// Un calque fait de pixels : couleurs multipliées par l'opacité en linéaire puis codées en sRGB, première ligne en haut
+    pub fn plaque(&mut self, numero: u32, largeur: u32, hauteur: u32, pixels: Vec<u8>) -> Result<(), String> {
+        if largeur == 0 || hauteur == 0 || largeur > PLAQUE || hauteur > PLAQUE {
+            return Err(format!("image {numero} : taille impossible, {largeur} × {hauteur}"));
+        }
+        let boite = Rect::new(0.0, 0.0, f64::from(largeur), f64::from(hauteur));
+        let image = ImageData { data: Blob::from(pixels), format: ImageFormat::Rgba8, alpha_type: ImageAlphaType::AlphaPremultiplied, width: largeur, height: hauteur };
+        self.formes.insert(numero, Forme { trace: boite.to_path(0.1), boite, regle: Fill::NonZero, image: Some(ImageBrush::new(image)) });
         Ok(())
     }
 
@@ -161,22 +176,27 @@ impl Moteur {
             }
             let place = Affine::new(c.matrice.map(f64::from));
             let [r, v, b] = c.couleur.map(ecran);
-            let couleur = Color::from_rgb8(r, v, b);
+            // une image posée pixel sur pixel se relit telle quelle ; tournée ou agrandie, elle se lisse
+            let droite = c.matrice[..4] == [1.0, 0.0, 0.0, 1.0] && c.matrice[4].fract() == 0.0 && c.matrice[5].fract() == 0.0;
+            let couleur: Brush = match &f.image {
+                Some(i) => i.clone().with_quality(if droite { ImageQuality::Low } else { ImageQuality::Medium }).into(),
+                None => Color::from_rgb8(r, v, b).into(),
+            };
             if c.mode == 0 && c.opacite >= 1.0 {
-                self.scene.fill(f.regle, place, couleur, None, &f.trace);
+                self.scene.fill(f.regle, place, &couleur, None, &f.trace);
                 continue;
             }
             // « Alpha métrique » et « Luminance métrique » effacent aussi ce qui est hors du calque : toute l'image est concernée
             if DEHORS.contains(&c.mode) {
                 self.scene.push_layer(Fill::NonZero, melange(c.mode), c.opacite.clamp(0.0, 1.0), Affine::IDENTITY, &partout);
-                self.scene.fill(f.regle, place, couleur, None, &f.trace);
+                self.scene.fill(f.regle, place, &couleur, None, &f.trace);
                 self.scene.pop_layer();
                 continue;
             }
             // la forme découpe un aplat un peu plus grand qu'elle : ses bords ne comptent qu'une fois
-            let l = (f.boite.width() + f.boite.height()).max(1e-3);
+            let l = if f.image.is_some() { 0.0 } else { 1.0 } * (f.boite.width() + f.boite.height()).max(1e-3);
             self.scene.push_layer(f.regle, melange(c.mode), c.opacite.clamp(0.0, 1.0), place, &f.trace);
-            self.scene.fill(Fill::NonZero, place, couleur, None, &f.boite.inflate(l, l));
+            self.scene.fill(Fill::NonZero, place, &couleur, None, &f.boite.inflate(l, l));
             self.scene.pop_layer();
         }
         Ok(())

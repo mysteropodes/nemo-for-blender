@@ -11,7 +11,7 @@ os.makedirs(D, exist_ok=True)
 for n in S.split(","):
     s = bpy.data.scenes[n]
     bpy.context.window_manager.windows[0].scene = s
-    s.eevee.use_shadows, s.eevee.taa_render_samples = False, int(ECH)
+    s.eevee.use_shadows, s.eevee.taa_render_samples = "ak_decor" in s, int(ECH)          # une scène 3D garde ses ombres
     im = s.render.image_settings
     im.media_type, im.file_format, im.color_mode, im.color_depth = "IMAGE", "PNG", "RGB", "8"
     for i in map(int, I.split(",")):

@@ -51,19 +51,25 @@ def compo(s):
     if cam is None or cam.type != "CAMERA":
         non("la compo n'a pas de caméra")
     c = cam.data
-    if c.type != "ORTHO" or kit("fusion_ordre").straight(cam.matrix_world) != 1:
+    decor = kit("decor_marques").du(s)                  # une scène 3D : la compo se voit par sa caméra, toujours bien en face
+    if c.type != "ORTHO" and decor is None or kit("fusion_ordre").straight(cam.matrix_world) != 1:
         non("la compo est en 3D : sa caméra ne la regarde pas à plat et bien en face")
-    if c.sensor_fit != "AUTO" or c.shift_x or c.shift_y or r.pixel_aspect_x != r.pixel_aspect_y or r.use_border or r.resolution_percentage != 100:
+    if decor is not None:
+        if c.dof.use_dof:
+            non("la caméra de la scène 3D a un flou de profondeur, qui toucherait aussi les calques")
+        if r.use_motion_blur:
+            non("la scène 3D a un flou de mouvement")
+    elif c.sensor_fit != "AUTO" or c.shift_x or c.shift_y or r.pixel_aspect_x != r.pixel_aspect_y or r.use_border or r.resolution_percentage != 100:
         non("cadrage particulier (décalage, pixels non carrés, zone de rendu ou taille réduite)")
-    if courbes(c):
+    elif courbes(c):
         non("les réglages de la caméra sont animés")
     if v.view_transform != "Standard" or v.look not in {"None", ""} or v.exposure or v.gamma != 1 or v.use_curve_mapping or s.display_settings.display_device != "sRGB":
         non("réglages de couleur autres que ceux d'une compo")
     if s.compositing_node_group is not None and r.use_compositing:
         non("un effet s'applique à toute la compo")
-    if not kit("fusion_ordre").plain(s) or kit("decor_marques").MARQUE in s:
+    if decor is None and not kit("fusion_ordre").plain(s):
         non("le fond n'est pas une couleur unie")
-    if s.world is not None and (courbes(s.world) or courbes(s.world.node_tree)):
+    if decor is None and s.world is not None and (courbes(s.world) or courbes(s.world.node_tree)):
         non("la couleur du fond est animée")
     if r.use_freestyle:
         non("un tracé Freestyle est allumé")

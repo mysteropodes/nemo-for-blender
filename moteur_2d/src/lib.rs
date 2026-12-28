@@ -98,6 +98,19 @@ pub unsafe extern "C" fn nm2_forme(m: *mut Moteur, numero: u32, contours: u32, t
 }
 
 /// # Safety
+/// `pixels` tient largeur × hauteur × 4 octets.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_plaque(m: *mut Moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *const u8) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        if pixels.is_null() {
+            return Err("image sans pixels".into());
+        }
+        m.plaque(numero, largeur, hauteur, from_raw_parts(pixels, largeur as usize * hauteur as usize * 4).to_vec())
+    })
+}
+
+/// # Safety
 /// `calques` tient `nombre` calques ; `sortie` largeur × hauteur × 4 octets, ou nul ; `temps` 4 nombres, ou nul.
 #[no_mangle]
 pub unsafe extern "C" fn nm2_image(m: *mut Moteur, nombre: u32, calques: *const Calque, sortie: *mut u8, temps: *mut f64) -> i32 {

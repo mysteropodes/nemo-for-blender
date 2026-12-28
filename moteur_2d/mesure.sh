@@ -21,5 +21,10 @@ done
 "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images_4k" 1_,5_ 25 2 2>&1 | note                      # la même chose en 4K
 "$BL" --factory-startup -P "$ICI/pont/essai_retour.py" -- vue 2>&1 | note                                      # montrer l'image dans la vue de Blender
 "$BL" -b "$P" --python "$ICI/pont/reference.py" -- "$S/kit" 16 1_simple,5_modes_de_fusion "$VUES" 2>&1 | note  # les images du kit, à comparer
+"$BL" -b --python "$ICI/pont/banc_3d.py" -- "$S/3d.blend" >/dev/null 2>&1                                       # une scène 3D et des calques : Blender calcule la 3D, le moteur le reste
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_3d.py" -- "$L" 2>&1 | note
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 7_,8_,9_ 1,50 2>&1 | note
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 7_,8_,9_ 2>&1 | note
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 7_scene_3d,8_3d_et_fusion 1,50 2>&1 | note
 python3 -c "import numpy, PIL" 2>/dev/null && python3 "$ICI/compare.py" "$S/images" "$S/kit" | tee -a "$R"
 echo "BANC fini $(date '+%H:%M:%S') : $R" | note
