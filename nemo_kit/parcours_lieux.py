@@ -369,7 +369,7 @@ def pane(tab, ident=""):
 def montre_tout(since):
     """Au début d'une étape, une fois : fait remonter la partie encadrée que le bas du volet coupe. Sur un petit écran, le réglage demandé pouvait être dessous. Vrai si c'est fait"""
     q, _coupe[0] = _coupe[0], None
-    if q is None or not .25 < time.time() - since < 1.5 or q[3] < 4:
+    if q is None or not .25 < time.time() - since < 4 or q[3] < 4:
         return False
     with bpy.context.temp_override(window=q[0], area=q[1], region=q[2]):
         if not bpy.ops.view2d.scroll_down.poll():
