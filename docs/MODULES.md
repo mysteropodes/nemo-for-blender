@@ -1,6 +1,6 @@
 # Every file
 
-The 769 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 771 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -163,6 +163,7 @@ The comp, its layers, the effects, the render.
 | `comp_lu.py` | Quelle compo montre un dossier, et lesquelles s'emboîtent |
 | `comp_retour.py` | Revenir dans une compo par le sélecteur de scène de Blender : ses compos posées s'accordent aussitôt, comme par la navigation du kit |
 | `convert.py` | Formats que Blender ne sait pas lire : convertis par sips (Mac) ou par ffmpeg s'ils sont sur la machine |
+| `correction.py` | Reporter une correction d'un dessin sur les autres : on corrige un dessin avec n'importe quel outil, et ce qui a changé passe aux traits qui lui répondent ailleurs |
 | `couleur.py` | Calque de couleur : le pot peint sur un calque à part, juste sous le trait, pour toute la suite de dessins, intermédiaires compris |
 | `couleurs_dessin.py` | Le fond et le contour du dessin image par image : les mêmes carrés que pour les calques |
 | `courbes.py` | Les courbes d'animation d'un objet, vues sans rien d'autre du kit |
@@ -529,6 +530,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copie_image.py` | Copier l'image affichée : elle se colle telle quelle dans un message, un document ou un logiciel de dessin |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
+| `correction_ui.py` | « Corriger plusieurs dessins » : on choisit des cases, on corrige un seul dessin avec ses outils habituels, puis un clic reporte la correction sur les autres |
 | `couleurs_choix.py` | Choisir le fond ou le contour du dessin image par image, puis dessiner aussitôt |
 | `decor_duree_ui.py` | Tirer la barre d'un objet de la scène 3D dans la timeline : ses bouts pour couper, son milieu pour déplacer avec ses clés |
 | `decor_liste.py` | Les lignes des objets d'une scène 3D dans la timeline : leur dessin, le survol, les clics et le clic droit |

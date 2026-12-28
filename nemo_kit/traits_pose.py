@@ -43,13 +43,18 @@ def add(dr, src):
                 if i:
                     dr.set_types(type=word, indices=i)
             continue
-        a = dr.attributes.get(name) or dr.attributes.new(name, kind, domain)
+        a = dr.attributes.get(name)
+        neuf = a is None
+        a = a or dr.attributes.new(name, kind, domain)
         if a.data_type != kind or a.domain != domain:
             continue
         f, w, typ = anim2d.FIELD[kind]
         whole = np.empty(len(a.data) * w, typ)
         a.data.foreach_get(f, whole)
-        whole[(p if domain == "POINT" else n) * w:] = v.ravel()
+        here = (p if domain == "POINT" else n) * w
+        if neuf:                                        # Blender crée une couleur en blanc : les traits d'avant blanchiraient
+            whole[:here] = "opacity" in name
+        whole[here:] = v.ravel()
         a.data.foreach_set(f, whole)
     dr.tag_positions_changed()
     return range(n, n + k)

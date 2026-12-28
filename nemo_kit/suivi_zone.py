@@ -71,13 +71,15 @@ def _va(A, B, P):
         d *= 2 if n < len(A) - 1 else 1
         x, y = p[:, :1] + ox, p[:, 1:] + oy
         T = lit(a, x, y)
+        T, fort = T - T.mean(1, keepdims=True), T.std(1, keepdims=True)
         gx, gy = (lit(a, x + 1, y) - lit(a, x - 1, y)) / 2, (lit(a, x, y + 1) - lit(a, x, y - 1)) / 2
         xx, xy, yy = (gx * gx).sum(1), (gx * gy).sum(1), (gy * gy).sum(1)
         det = xx * yy - xy * xy
         plat = det < 1e-9
         det = np.where(plat, 1, det)
         for _k in range(12):
-            e = T - lit(b, x + d[:, :1], y + d[:, 1:])
+            V = lit(b, x + d[:, :1], y + d[:, 1:])      # la lumière peut avoir changé : on compare le dessin, pas la clarté
+            e = T - (V - V.mean(1, keepdims=True)) * np.clip(fort / (V.std(1, keepdims=True) + 1e-4), .4, 2.5)
             ex, ey = (e * gx).sum(1), (e * gy).sum(1)
             s = np.stack([(yy * ex - xy * ey) / det, (xx * ey - xy * ex) / det], 1)
             s[plat] = 0
@@ -85,7 +87,7 @@ def _va(A, B, P):
             if abs(s).max(initial=0) < .01:
                 break
         if n == 0:
-            ok = ~plat & (abs(e).mean(1) < .12)
+            ok = ~plat & (abs(e).mean(1) < np.maximum(.6 * fort[:, 0], .02))
     h, w = A[0].shape
     q = P + d
     return q, ok & (q[:, 0] > 1) & (q[:, 1] > 1) & (q[:, 0] < w - 1) & (q[:, 1] < h - 1)

@@ -669,6 +669,8 @@ f camera_vue
 f roto_auto
 f retouche_ecran
 p t_suivi_zone
+l t_correction
+f correction_ecran
 p t_decor image,ciel,calques
 p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin

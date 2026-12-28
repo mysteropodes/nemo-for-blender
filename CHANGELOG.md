@@ -15,6 +15,8 @@
 - **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
 - **Keep working while it renders**: exports and the render queue now run in a second Blender, without a window, on a copy of your project. What you change afterwards does not go into the file. The progress shows above the comp and in the *Render* tab, with the time left and a button to stop. Start another export meanwhile: it waits for its turn. Closing Blender does not stop a render that has started.
   Good to know: it takes its share of memory and graphics card, so a heavy project slows both down. Turn off *Render in the background* in the *Render* tab to go back to the previous way. The GIF export and the versions sent to Kitsu still render in the open Blender.
+- **Correct several drawings at once**: select cells in 2D Animation, *Correct Together*, then fix one drawing with your usual tools: eraser, points, sculpting, color, new strokes. *Apply to N Drawings* carries it over to the matching strokes of the others, turned and scaled with each pose. It can fade with distance, and inbetweens follow.
+  Good to know: a color poured with the bucket is not carried over; the bucket has its own command for that.
 
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
@@ -22,6 +24,7 @@
 - A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.
 - A .jsx script finds an installed font by its name (such as ArialMT) even if no layer uses it yet.
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
+- Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
 
 ## [0.8.7] - 2026-12-28, for Mac, Windows and Linux
 

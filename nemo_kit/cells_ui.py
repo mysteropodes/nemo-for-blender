@@ -1,6 +1,6 @@
 """La barre au-dessus des cases, et leurs menus"""
 import bpy
-from . import keybar, pelure_calage, pelure_volet
+from . import correction_ui, keybar, pelure_calage, pelure_volet
 
 
 # ---------------------------------------------------------------- menus et barre
@@ -68,6 +68,7 @@ class AK_MT_cells(bpy.types.Menu):
         l.menu("AK_MT_pingpong")
         _f(l, "Rendre indépendant", "FREE")
         l.menu("AK_MT_tween")
+        l.operator("nemo_kit.correction", text="Corriger plusieurs dessins").do = "START"
         l.operator("nemo_kit.pace", text="Poser des cases vides selon un rythme…")
         _f(l, "Convertir en images clés", "CONVERT")
         _f(l, "Inverser l'ordre des dessins", "REVERSE")
@@ -116,6 +117,7 @@ def head(self, context):
     r.menu("AK_MT_step", text="Tenir")
     r.popover("AK_PT_tween_pop", text="Intervalles")
     ease_strip.button(r, context)
+    correction_ui.barre(l, context)
     l.separator_spacer()
     r = l.row(align=True)
     r.prop(s, "ak_onion", text="Pelure d'oignon", icon="ONIONSKIN_ON" if s.ak_onion else "ONIONSKIN_OFF", toggle=True)
