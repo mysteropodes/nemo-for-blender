@@ -1,0 +1,4 @@
+{
+"Coller les clés à la tête de lecture, sur les calques choisis. Celles de plusieurs calques s'y rangent dans l'ordre de la liste, de haut en bas": "Paste the keyframes at the playhead, on the selected layers. Keyframes from several layers go to them in the order of the list, from top to bottom",
+"{0} calque{1} copié{2} sans place : choisir autant de calques que de calques copiés": "{0} copied layer{1} left out: select as many layers as you copied"
+}

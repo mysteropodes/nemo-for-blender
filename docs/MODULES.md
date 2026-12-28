@@ -1,6 +1,6 @@
 # Every file
 
-The 746 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 748 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -146,6 +146,7 @@ The comp, its layers, the effects, the render.
 | `cases_groupe.py` | Œil, solo et cadenas : la case d'un calque choisi vaut pour tous les calques et dossiers choisis, comme dans After |
 | `cells.py` | La timeline de cases du mode Animation 2D, dessinée et manipulée comme celle de Nemo |
 | `chrono.py` | Le chronomètre d'une propriété : une première clé, ou plus aucune |
+| `cles_vers.py` | Sur quels calques vont les clés collées |
 | `cloneur_espace.py` | Duplicateur animé en 3D : la profondeur de chaque copie, la sphère, l'hélice, un tracé ou un volume suivis pour de bon, l'ensemble qui tourne |
 | `cloneur_pose.py` | Pose les réglages du Duplicateur animé sur un calque, à la mesure de son dessin : des copies qui ne se couvrent pas dès le premier clic |
 | `coins.py` | Les coins arrondis d'une forme |
@@ -643,6 +644,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_2d.py` | Les leçons des parcours guidés, fin : les cycles et la couleur d'Animation 2D |
 | `parcours_lecons_3d.py` | Les leçons des parcours guidés, suite : animer et habiller un objet de la scène 3D depuis la compo |
 | `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
+| `parcours_lecons_copie.py` | Les leçons des parcours guidés, suite : les clés de deux calques, copiées sur deux autres |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lecons_texte.py` | Les leçons des parcours guidés, suite : souligner des mots |
 | `parcours_lecons_vite.py` | Les leçons des parcours guidés, suite : les gestes rapides sur les calques et sur les effets |

@@ -1,0 +1,12 @@
+{
+"Copier un mouvement": "Copy a Movement",
+"Choisis leurs clés": "Select their keys",
+"Tire un rectangle autour des clés du soleil et de la lune, dans la timeline.": "Drag a rectangle around the keys of the sun and the moon, in the timeline.",
+"Copie-les": "Copy them",
+"‹Cmd+C› copie les clés choisies.": "‹Cmd+C› copies the selected keys.",
+"Choisis les deux autres": "Select the other two",
+"Colle": "Paste",
+"‹Cmd+V› colle à la tête de lecture : le premier copié va sur le premier choisi, l'autre sur le deuxième.": "‹Cmd+V› pastes at the playhead: the first copied goes to the first selected, the other to the second.",
+"Les clés d'un seul calque se collent sur tous les calques choisis.": "Keys from a single layer paste onto all the selected layers.",
+"Coller les clés de deux calques sur deux autres": "Paste the keys of two layers onto two others"
+}

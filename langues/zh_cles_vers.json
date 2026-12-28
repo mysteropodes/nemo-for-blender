@@ -1,0 +1,4 @@
+{
+"Coller les clés à la tête de lecture, sur les calques choisis. Celles de plusieurs calques s'y rangent dans l'ordre de la liste, de haut en bas": "在播放头处将关键帧粘贴到所选图层。来自多个图层的关键帧按列表顺序从上到下依次对应",
+"{0} calque{1} copié{2} sans place : choisir autant de calques que de calques copiés": "有 {0} 个已复制的图层没有对应目标：请选择与复制数量相同的图层"
+}
