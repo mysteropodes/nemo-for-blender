@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, temps_contenu, tl_data, tl_keys, traj
+from . import attache, caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, temps_contenu, tl_data, tl_keys, traj
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -90,6 +90,7 @@ def erase_layers(self, context):
         if not L:
             return {"CANCELLED"}
         n = len(L)
+        attache.orphans(scene, L)
         for o in L:
             bpy.data.objects.remove(o, do_unlink=True)
         folders.settle(scene)

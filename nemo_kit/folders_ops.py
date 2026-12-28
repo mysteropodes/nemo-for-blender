@@ -1,7 +1,7 @@
 """Les dossiers de la timeline : commandes, menus, et le glisser des lignes"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import decor_marques, marques_calque, nommer, tl_appui, tl_defile
+from . import attache, decor_marques, dossier, marques_calque, nommer, tl_appui, tl_defile
 from .dossiers_lus import branch, chosen, inner, parents, picked, tree
 from .folders import focus, locks, new, put, settle
 from .reperes import T, in_comp, is_3d
@@ -48,6 +48,7 @@ def delete(self, context):
         return r
     rest = [o for o in t.picked_layers(context) if not inner(o)]
     gone = {o for c in dirs for o in c.all_objects}
+    attache.orphans(scene, {o for o in {*rest, *gone} if not dossier.is_ctl(o)})
     for o in [o for o in rest if o not in gone]:
         bpy.data.objects.remove(o, do_unlink=True)
     for c in [c for c in dirs if not any(c in d.children_recursive for d in dirs)]:

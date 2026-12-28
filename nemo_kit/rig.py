@@ -431,7 +431,8 @@ def tidy():
         s = bpy.context.scene
         for c in [c for c in bpy.data.objects if (c.get(AT) or c.get("ak_pin")) and c.parent is None]:
             bpy.data.objects.remove(c)                  # son calque n'est plus là
-        for o in [o for o in bpy.data.objects if WHO in o or any(c.get(AT) for c in o.children)] if in_comp(s) or dirty else ():
+        held = {c.parent for c in bpy.data.objects if c.get(AT)}      # o.children relit tout le projet à chaque fois
+        for o in [o for o in bpy.data.objects if WHO in o or o in held] if in_comp(s) or dirty else ():
             if not o.users_collection:
                 continue
             names = [c.name for c in pins(o)]

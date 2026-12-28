@@ -1,7 +1,9 @@
 """Changer le parent d'un calque sans rien changer à l'image ni aux clés"""
 from mathutils import Matrix, Vector
-from . import ancre, nul_suit, traj_cles
+from . import ancre, caches, dossier, nul_suit, traj_cles
+from .parents_lus import MARK
 from .reperes import T
+from .rig_shape import AT
 
 
 def _identity(m):
@@ -94,6 +96,15 @@ def attach(o, p):
         o.matrix_parent_inverse = p.matrix_world.inverted_safe() @ base
         return
     leave(o, base, ancre.mat(o))
+
+
+def orphans(scene, gone):
+    """Ces calques vont disparaître : ceux qui les avaient pour parent restent où ils sont"""
+    gone = set(gone)
+    held = {q for p in gone for q in caches.forms(p)}   # ses masques partent avec lui
+    for o in [o for o in scene.objects if o and o not in gone and o not in held and o.parent in gone]:
+        if not dossier.inner(o) and not any(k in o for k in ("ak_pin", AT, dossier.LOW, MARK)):
+            T().attach(o, None)
 
 
 def leave(o, base, w):
