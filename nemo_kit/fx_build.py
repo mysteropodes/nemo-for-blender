@@ -106,6 +106,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         color = color_step(net, k, n, color, home, size, home or o)
         if hole is not None:
             al = net.math("MULTIPLY", al, hole)
+    if "fin" in extra:
+        fx_flou.seated(net)
     from .fx_color import touched
     color = touched(net, extra, color)
     if kind == "grains":

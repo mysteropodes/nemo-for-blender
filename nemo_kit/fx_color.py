@@ -290,6 +290,8 @@ def build(o):
         nt.links.new(out, e)
         if any(s[1] in ("blur", "mask") for s in fx) and not img:         # les bords du flou viennent de la géométrie
             smooth = any(kind in ("blur", "mask") and fx_flou.fine(o, i, home) for i, kind, _on, home in fx)
+            if smooth:
+                fx_flou.seated(net)
             far = fx_flou.veil(net) if smooth else net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
             holes.append(net("ShaderNodeClamp", {0: far}).outputs[0] if plume_masque.used(o) else far)
         holes += leftover(net, {s[1] for s in fx if s[1] == "echo" or s[1] == "tile" and not img} | moved)
