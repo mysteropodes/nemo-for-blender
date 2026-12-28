@@ -148,6 +148,11 @@ def _moves(x):
     return bool(ad and (ad.action or any("frame" in d.driver.expression for d in ad.drivers)))
 
 
+def animated(x):
+    ad = getattr(x, "animation_data", None)
+    return bool(ad and ad.action)
+
+
 def _apart(o, x):
     """Le même dessin ou la même matière sert aussi hors du dossier : chacun son temps, donc chacun la sienne"""
     n = x.copy()

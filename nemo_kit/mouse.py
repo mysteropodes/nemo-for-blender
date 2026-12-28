@@ -1,7 +1,7 @@
 """Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import (caches, canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
+from . import (caches, canvas, dims, dims_lues, dossier, dossier_ouvert, drawings, ease_strip, encres, expr_field, expr_saisie, folders, fx_clip, fx_pile, graph, graph_edit, links, liste_calque, marqueurs, masques, masques_ui, mattes_image, panes, parents_commandes, parents_lus,
                precomp, reperes, skin, source_text, tl_appui, tl_data, tl_defile, tl_gestes, tl_keys, tl_places, tlinks, trace)
 from .chrono import stopwatch
 from .reperes import T, comp_view, in_comp, in_timeline
@@ -228,8 +228,8 @@ class AK_OT_tl_click(bpy.types.Operator):
             if fx_pile.stack(o):
                 bpy.ops.nemo_kit.fx_edit(do="ALL")
                 return True
-            on = any(m.show_viewport for m in o.modifiers)
-            for m in o.modifiers:
+            on = any(m.show_viewport for m in liste_calque.forms(o))
+            for m in liste_calque.forms(o):
                 m.show_viewport = m.show_render = not on
         elif event.value == "DOUBLE_CLICK":
             self.pick(context, o, t)

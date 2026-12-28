@@ -1,7 +1,7 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, physique_notes, precomp, remap, sound, temps_lecture
+from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, physique_notes, precomp, remap, sound, temps_lecture, tempo
 from .reperes import T, in_comp
 
 
@@ -27,10 +27,10 @@ def again(s):
                     expr_commandes.put(o, p, r["t"])
 
 
-def trim(context):
-    """La compo ne garde que la zone de travail, qui commence alors à sa première image"""
+def trim(context, span=None):
+    """La compo ne garde que la zone de travail, ou les images span, et commence alors à sa première image"""
     s, t = context.scene, T()
-    a, b = t.work_span(s)
+    a, b = span or t.work_span(s)
     d, now = s.frame_start - a, s.frame_current
     if (a, b) == (s.frame_start, s.frame_end):
         return False
@@ -52,6 +52,10 @@ def trim(context):
                 t.set_span(o, o.ak_entree + d, o.ak_sortie + d)
         for m in s.timeline_markers:
             m.frame += d
+        if s.ak_tempo_on:                               # les temps restent sur la musique
+            s.ak_tempo_shift += d / tempo.rate(s)[1]
+        if tempo.LAID in s:
+            s[tempo.LAID] = {n: f + d for n, f in dict(s[tempo.LAID]).items()}
     s.frame_end, s.use_preview_range = b + d, False
     s.frame_set(min(max(now + d, s.frame_start), s.frame_end))
     again(s)

@@ -3610,6 +3610,7 @@
 "La compo commence et finit avec ses calques": "The comp starts and ends with its layers",
 "La compo d'exemple disparaît, et ton projet revient comme avant.": "The example comp goes away, and your project is back as it was.",
 "La compo entière, avec sa taille, sa durée et celles qui y sont posées": "The whole comp, with its size, its duration and the comps placed in it",
+"La compo ne montre jamais cette image : sa clé se change dans la compo d'origine": "The comp never shows this frame: change its key in the original comp",
 "La compo passe en 3D pour que la caméra puisse bouger": "The comp switches to 3D so that the camera can move",
 "La compo passe en 3D, avec une caméra": "The composition is now 3D, with a camera",
 "La compo passe en 3D. Alt + glisser tourne autour du dessin": "The comp is now 3D. Alt + drag orbits the drawing",

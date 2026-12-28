@@ -60,8 +60,12 @@ def relate(scene):
 
 def here(context, o, p=None):
     """La tête de lecture, au temps du calque"""
-    relate(context.scene)
-    return context.scene.frame_current - late(o, p)
+    s = context.scene
+    relate(s)
+    f, d = s.frame_current, late(o, p)
+    if d or not temps_lecture.used(s) or s.ak_2d:
+        return f - d
+    return temps_lecture.case(temps_lecture.clock(s, f)(caches.owner(o)))      # vitesse changée, sens inversé : l'image que son dossier est en train de lire
 
 
 def frames_per_pixel(region):

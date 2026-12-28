@@ -2,7 +2,7 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import bench, caches, cadres, comp, comp_lu, film_marques, folder_time, fx, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche
+from . import bench, caches, cadres, comp, comp_lu, film_marques, folder_time, fx, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche, workarea
 from mathutils import Matrix
 from .cadence import set_fps
 from .comp import PX
@@ -179,23 +179,14 @@ class AK_OT_comps(bench.Op, bpy.types.Operator):
             resize(home, w + w % 2, h + h % 2)          # nombres pairs : la vidéo H.264 l'exige
             self.report({"INFO"}, f"{w + w % 2} × {h + h % 2} px")
         else:
-            L = [T().span_of(o, home) for o in home.objects if drawn(o) and o.ak_duree]
-            full = any(drawn(o) and not o.ak_duree for o in home.objects)
+            near = temps_lecture.sources(home)          # ce que contient un dossier remappé ou une compo posée a son propre temps : seule sa barre compte
+            Q = [o for o in home.objects if o not in near and (temps_lecture.on_(o) or drawn(o))]
+            L = [T().span_of(o, home) for o in Q if o.ak_duree]
+            full = any(not o.ak_duree for o in Q)
             if full or not L:
                 return self.no("Un calque dure toute la compo : il n'y a rien à rogner" if full else "Aucun calque dans cette compo")
             a, b = min(x for x, _y in L), max(y for _x, y in L)
-            d = home.frame_start - a
-            if d:
-                fixe = temps_lecture.sealed(home)         # le contenu d'un dossier remappé reste à son heure
-                K = [o for o in home.objects if o.type not in {"LIGHT"} and "ak_dessous" not in o and o not in fixe]
-                T().move_keys(K, d)                    # emmène aussi vidéos, sons et dessins
-                for o in K:
-                    if o.ak_duree:
-                        T().set_span(o, o.ak_entree + d, o.ak_sortie + d)
-                for m in home.timeline_markers:
-                    m.frame += d
-            home.frame_end = b + d
-            home.use_preview_range = False
+            workarea.trim(context, (a, b))              # emmène aussi vidéos, sons, dessins et compos posées
             self.report({"INFO"}, f"{b - a + 1} images")
         bench.redraw()
         return {"FINISHED"}

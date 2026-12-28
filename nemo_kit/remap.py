@@ -198,7 +198,7 @@ class AK_OT_time(bpy.types.Operator):
                 a, b = t.span_of(o, sc)
                 if o in films and "ak_remap" not in o:
                     c = round(o["ak_start"])            # la barre peut dépasser la vidéo : on ne retourne que ce qui se lit
-                    on(o, sc, [(a, now(o, sc, a)), (min(b, c + length(o, sc)), now(o, sc, min(b, c + length(o, sc))))])
+                    on(o, sc, [(max(a, c), now(o, sc, max(a, c))), (min(b, c + length(o, sc)), now(o, sc, min(b, c + length(o, sc))))])
                 if o in homes and "ak_remap" not in o:
                     folder_time.on(o, sc)
                 mirror(t.curves_for(o), a, b)

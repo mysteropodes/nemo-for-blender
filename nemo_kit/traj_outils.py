@@ -8,7 +8,7 @@ from .traj_modele import Model
 
 
 def chosen(o, C):
-    return [k.co.x for k in (C.get(0) or C.get(1)).keyframe_points if any((q := key_at(fc, k.co.x)) and q.select_control_point for fc in C.values())]
+    return [k.co.x for k in (C.get(0) or C.get(1) or next(iter(C.values()))).keyframe_points if any((q := key_at(fc, k.co.x)) and q.select_control_point for fc in C.values())]
 
 
 def outline(c):
@@ -147,9 +147,10 @@ class AK_OT_follow(bpy.types.Operator):
         if not act or not movers:
             self.report({"INFO"}, "Sélectionner une forme dessinée à la plume et le calque qui doit la suivre")
             return {"CANCELLED"}
-        path, f0 = outline(act), context.scene.frame_current
+        path, now = outline(act), context.scene.frame_current
         fps = context.scene.render.fps / context.scene.render.fps_base
         for o in movers:
+            f0 = T().here(context, o, "location")       # au temps du calque
             follow(o, path, f0, f0 + max(1, round(self.seconds * fps)), self.constant)
             if self.ease:
                 C = curves(o)
@@ -164,7 +165,7 @@ class AK_OT_follow(bpy.types.Operator):
                 settle(o, True)
             o.ak_orient = self.orient
         T().pick(context, movers)
-        context.scene.frame_set(f0)
+        context.scene.frame_set(now)
         T().redraw()
         return {"FINISHED"}
 

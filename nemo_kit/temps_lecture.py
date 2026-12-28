@@ -92,6 +92,42 @@ def clock(scene, f):
     return lambda o: out.get(o, f)
 
 
+def chain(scene, o):
+    """Dossiers remappés qui contiennent ce calque, du plus loin au plus proche"""
+    if FLAG not in scene:
+        return []
+    free = _open(scene)
+
+    def walk(c, ks):
+        if o.name in c.objects and c.objects[o.name] == o:
+            return ks
+        for q in c.children:
+            x = dossier.ctl(q)
+            if (r := walk(q, [*ks, x] if on_(x) and q not in free else ks)) is not None:
+                return r
+    return walk(scene.collection, []) or []
+
+
+def when(scene, o, f):
+    """Image de la compo, parfois entre deux, où ce calque est à son image f. None : il n'y passe jamais"""
+    ks, last = chain(scene, o), None
+
+    def own(g):
+        for k in ks:
+            g = image(k, g, scene)
+        return g
+    if not ks:
+        return f
+    for g in range(scene.frame_start, scene.frame_end + 1):
+        v = own(g)
+        if abs(v - f) < .01:
+            return g
+        if last is not None and (last - f) * (v - f) < 0:
+            return g - 1 + (f - last) / (v - last)
+        last = v
+    return None
+
+
 def case(x):
     """La case qui contient cette image : 12,7 est encore dans la 12"""
     return math.floor(x + .002)

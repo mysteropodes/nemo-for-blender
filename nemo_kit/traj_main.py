@@ -78,8 +78,12 @@ def write(o, f0, P, far, shake):
     alone = all(f0 - .5 < k.co.x < f1 + .5 for fc in C.values() for k in fc.keyframe_points)
     if alone and traj_cles.on(o):
         traj.forget(o)
-    if not C:
-        o.keyframe_insert("location", frame=f0)
+    if 0 not in C or 1 not in C:                        # X et Y ensemble : le geste va dans les deux sens
+        for i in (range(3) if not C else {0, 1} - set(C)):
+            o.keyframe_insert("location", index=i, frame=f0)
+            if (F := [k.co.x for fc in C.values() for k in fc.keyframe_points]) and not alone:      # hors du geste, l'axe neuf garde sa valeur
+                for f in (min(F), max(F)):
+                    o.keyframe_insert("location", index=i, frame=f)
         C = traj_cles.curves(o)
     rows = {}
     for i, fc in C.items():

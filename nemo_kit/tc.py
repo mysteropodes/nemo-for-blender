@@ -83,6 +83,11 @@ def parse(s, v):
 def read_time(s, v, now, length=False):
     """Un temps tapé, en images depuis le début de la compo, comme dans After : 0:00:02:10, 2:10 ou 210 = 2 s 10 images ; +15 et -15 avancent et reculent. length : une durée, sans le timecode de départ"""
     v, first = v.strip(), 0 if length else s.ak_tc_start
+    if v == show(s, now + s.frame_start - (s.ak_tc_start if length else 0)):       # le temps affiché, validé sans y toucher : « -0005 » n'est pas « reculer de 5 »
+        return now
+    if v[:1] == "-" and ":" in v:
+        n = read_time(s, v[1:], now, True)
+        return None if n is None else -n - first
     try:
         if s.ak_frames and v.isdigit():
             f = int(v) - first

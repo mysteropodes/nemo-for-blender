@@ -130,7 +130,11 @@ class AK_OT_tempo_tap(_Un, bpy.types.Operator):
         bpm = calc.tapped(self.hits)
         if bpm:
             s.ak_tempo_on, s.ak_tempo = True, round(bpm, 1)
-            s.ak_tempo_shift = max(0, self.at[-1] - (len(self.hits) - 1) * 60 / bpm)      # la première frappe est le premier temps
+            beat, (a, b) = 60 / bpm, T().work_span(s)
+            first = self.at[-1] - (len(self.hits) - 1) * beat      # la première frappe est le premier temps
+            while first < -beat / 2:                    # la lecture est repartie du début entre-temps
+                first += (b - a + 1) / tempo.rate(s)[1]
+            s.ak_tempo_shift = first
 
     def modal(self, context, event):
         if event.value == "PRESS" and event.type in {"RET", "NUMPAD_ENTER"}:

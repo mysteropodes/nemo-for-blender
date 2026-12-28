@@ -3637,6 +3637,7 @@
 "La compo commence et finit avec ses calques": "合成的起止与其图层一致",
 "La compo d'exemple disparaît, et ton projet revient comme avant.": "示例合成会消失，您的项目恢复原样。",
 "La compo entière, avec sa taille, sa durée et celles qui y sont posées": "整个合成，包括其大小、时长以及其中放置的合成",
+"La compo ne montre jamais cette image : sa clé se change dans la compo d'origine": "该合成从不显示这一帧：请在原始合成中修改它的关键帧",
 "La compo passe en 3D pour que la caméra puisse bouger": "合成切换为 3D，以便摄像机可以移动",
 "La compo passe en 3D, avec une caméra": "合成切换为 3D，并带有摄像机",
 "La compo passe en 3D. Alt + glisser tourne autour du dessin": "合成现在是 3D。Alt + 拖动围绕图形旋转",
