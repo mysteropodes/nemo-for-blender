@@ -51,6 +51,13 @@ def fin(): ok("un clic de plus garde l'objet choisi", Q.pris(S()) == [O("Bras")]
 a = [rien] * 5
 prend = lambda dx, dy: geste(lambda: tire(*V["d"], dx, dy))
 def plat(): V["q"] = O("Caisse").location.copy(); V["d"] = ecran((3, -.5, .5 + V["q"].z - .5)); return tire(*V["d"], -60, 30, shift=True)
-def pose_plat(): p, q = V["q"], O("Caisse").location; ok("Maj : à la même hauteur", q.x < p.x - .3 and q.y > p.y + .3 and abs(q.z - p.z) < 1e-4, (tuple(p), tuple(q)))
-def deux(): x, y = ecran((0, -.25, 2.3)); [ev(x, y, "LEFTMOUSE", v) for v in ("PRESS", "RELEASE", "PRESS", "RELEASE")]
-deroule([esc, monte, rien, ajoute, *a, *a, ouvre, *a, ouvert, *a, deplie, *a, nomme, *a, cache, *a, chrono, *a, anime, *a, image, *a, prend(80, 30), *a, bouge, recule, *a, annule, *a, prend(60, 40), *a, intact, esc, *a, choisit, *a, axe, *a, prend(0, 50), *a, droit, *a, geste(plat), *a, pose_plat, *a, deux, *a, descend, *a, fin])
+def pose_plat():
+    p, q = V["q"], O("Caisse").location; a = ecran(Vector((3, -.5, p.z)) + q - p); d = max(abs(a[0] - V["d"][0] + 60), abs(a[1] - V["d"][1] - 30))
+    ok("Maj : à la même hauteur", q.y > p.y + .3 and abs(q.z - p.z) < 1e-4, (tuple(p), tuple(q))); ok("et le point pris reste sous la souris", d < 3, round(d, 2))
+def pointe(): ev(*ecran((0, -.25, 2.3)))
+def deux():
+    """Blender ne fabrique pas de double-clic simulé : la touche est vérifiée, puis sa commande lancée"""
+    ok("le double-clic est inscrit", [k.value for _m, k in decor_vise._touches if k.properties.cran] == ["DOUBLE_CLICK"] * 3)
+    with vue(): N.decor_prise("INVOKE_DEFAULT", cran=True)
+    ev(*ecran((0, -.25, 2.3)), "LEFTMOUSE", "RELEASE")
+deroule([esc, monte, rien, ajoute, *a, *a, ouvre, *a, ouvert, *a, deplie, *a, nomme, *a, cache, *a, chrono, *a, anime, *a, image, *a, prend(80, 30), *a, bouge, recule, *a, annule, *a, prend(60, 40), *a, intact, esc, *a, choisit, *a, axe, *a, prend(0, 50), *a, droit, *a, geste(plat), *a, pose_plat, *a, lambda: clic(*ecran((0, -.25, 2.3))), *a, pointe, rien, deux, *a, descend, *a, fin])
