@@ -34,7 +34,7 @@ class Lesson:
         self.course, self.win = course, w.as_pointer()
         self.i, self.phase, self.base, self.done_at, self.since = -1, "OPEN", None, 0, time.time()
         self.order, self.hot, self.then, self.save = "", "", "", ""
-        self.remonte = -1                               # la dernière étape dont on a fait défiler le volet
+        self.remonte = 0, 0                             # combien de fois cette étape a fait défiler le volet, et quand
         self.away = None                                # l'élément ne se voit pas : (phrase, bouton, ce que fait le bouton)
         self.rects, self.was, self.at, self.on, self.still = [], [], 0, self.win, True        # cadres visés, cadres de départ, début du trajet, fenêtre
         self.bubble, self.bubble0, self.drag, self.buttons = None, None, None, {}
@@ -114,7 +114,7 @@ class Lesson:
 
     def go(self, i):
         self.i = max(0, min(i, len(self.course.steps)))
-        self.base, self.done_at, self.since, self.drag, self.lay_key = None, 0, time.time(), None, None
+        self.base, self.done_at, self.since, self.drag, self.lay_key, self.remonte = None, 0, time.time(), None, None, (0, 0)
         self.was, self.bubble0, self.at, self.still = self.now(), self.bubble_now(), time.time(), False
         if self.step and self.step.before:              # ce que l'étape demande déjà fait : on a pu passer la précédente
             w = by(self.win)
@@ -153,8 +153,8 @@ class Lesson:
             return .01
         self.listen()
         self.look_at(t)
-        if self.remonte != self.i and not reperes.gesture() and parcours_lieux.montre_tout(self.since):
-            self.remonte = self.i
+        if self.remonte[0] < 3 and t - self.remonte[1] > .5 and not reperes.gesture() and parcours_lieux.montre_tout(self.since):
+            self.remonte = self.remonte[0] + 1, t
         step = self.step
         if step and (self.base is not None or not self.away) and not reperes.gesture() and t - self.since > .2:
             with over(w):

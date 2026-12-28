@@ -367,7 +367,7 @@ def pane(tab, ident=""):
 
 
 def montre_tout(since):
-    """Au début d'une étape, une fois : fait remonter la partie encadrée que le bas du volet coupe. Sur un petit écran, le réglage demandé pouvait être dessous. Vrai si c'est fait"""
+    """Au début d'une étape : fait remonter la partie encadrée que le bas du volet coupe, et recommence si elle s'allonge. Sur un petit écran, le réglage demandé pouvait être dessous. Vrai si c'est fait"""
     q, _coupe[0] = _coupe[0], None
     if q is None or not .25 < time.time() - since < 4 or q[3] < 4:
         return False
@@ -441,7 +441,7 @@ def footer(k):
     """Un réglage de la barre sous la compo"""
     from . import vue_tournee
     x0, x1 = FOOT[k]
-    n, l = 0, region(area("VIEW_3D", "Composition", "VIEW")[1], "TOOL_HEADER").width / bpy.context.preferences.system.ui_scale
+    n, l = 0, region(area("VIEW_3D", "Composition", "VIEW")[1], "TOOL_HEADER").width / (bpy.context.preferences.system.ui_scale or 1)
     if x0 >= 212:                                       # après la résolution : le menu des vues, puis la rotation quand elle y est
         if l < 680:                                     # à l'étroit, le reste est derrière les trois points (viewer.bar)
             x0, x1 = 302, 324
@@ -459,7 +459,7 @@ def choice():
         raise Away("Ces boutons ne sont là que si un calque est choisi.", "", None)
     if docking.on_top():
         return whole(w, region(a, "HEADER"), 2)
-    u = bpy.context.preferences.system.ui_scale
+    u = bpy.context.preferences.system.ui_scale or 1
     x = gfx.width(f"Composition : {w.scene.name}", 11 * u) / u
     return strip("VIEW_3D", "Composition", "VIEW", "HEADER", x + 8, x + 190)
 
