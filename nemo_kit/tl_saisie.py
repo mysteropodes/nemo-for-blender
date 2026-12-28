@@ -1,7 +1,7 @@
 """Changer une valeur dans la timeline : la tirer à la souris, ou cliquer et la taper"""
 import bpy
 from bpy.props import FloatProperty, IntProperty, StringProperty
-from . import tl_appui, tl_data
+from . import decor_objets, tl_appui, tl_data
 from .tl_ops_base import UNDO
 from .units import T
 from .valeurs_choisies import Lot
@@ -20,7 +20,7 @@ class AK_OT_tl_value(bpy.types.Operator):
 
     @tl_appui.follows
     def invoke(self, context, event):
-        o = context.scene.objects.get(self.name)
+        o = decor_objets.trouve(context.scene, self.name)
         if o is None:
             return {"CANCELLED"}
         self.o, self.i = o, None if self.index < 0 else self.index
@@ -60,7 +60,7 @@ class AK_OT_tl_value(bpy.types.Operator):
             self.lot = Lot(context, o, p, i)
             context.window.cursor_modal_set("SCROLL_X")
         fast = 10 if event.shift else .1 if event.ctrl or event.oskey else 1
-        self.v += (x - self.last) * t.drag_step(p) * fast          # pas à pas : changer de touche en route ne fait rien sauter
+        self.v += (x - self.last) * t.drag_step(p, o) * fast          # pas à pas : changer de touche en route ne fait rien sauter
         self.last = x
         t.write_value(o, p, i, self.v)
         self.lot.shift(self.v - self.was)
@@ -105,7 +105,7 @@ class AK_OT_value_type(bpy.types.Operator):
     value: FloatProperty(name="Valeur", precision=3)
 
     def invoke(self, context, event):
-        o = context.scene.objects.get(self.name)
+        o = decor_objets.trouve(context.scene, self.name)
         if o is None:
             return {"CANCELLED"}
         self.value = T().read_value(o, self.path, None if self.index < 0 else self.index)
@@ -118,7 +118,7 @@ class AK_OT_value_type(bpy.types.Operator):
         c.prop(self, "value", text="")
 
     def execute(self, context):
-        t, o, i = T(), context.scene.objects.get(self.name), None if self.index < 0 else self.index
+        t, o, i = T(), decor_objets.trouve(context.scene, self.name), None if self.index < 0 else self.index
         if o is None:
             return {"CANCELLED"}
         lot = Lot(context, o, self.path, i)

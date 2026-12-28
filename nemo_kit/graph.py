@@ -6,7 +6,7 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty
 from gpu_extras.batch import batch_for_shader
-from . import ancre, encres, fx_pile, index, keylabels, reperes, sound, source_text, temps_video, trace, traj, traj_cles, valeurs
+from . import ancre, decor_marques, decor_objets, encres, fx_pile, index, keylabels, reperes, sound, source_text, temps_video, trace, traj, traj_cles, valeurs
 from .caches import family, owner
 from .gfx import clip, width
 from .reperes import T
@@ -66,7 +66,8 @@ class Line:
         self.o, self.p, self.parts, self.color, self.name = o, p, parts, color, name        # parts : [(courbe, a, b)]
         self.key = o.name, p, parts[0][0].array_index
         self.all = all_                                 # toutes les composantes que le temps lie
-        self.unit, self.off, self.mul = UNITS.get(p, ""), 0.0, 1.0
+        self.vraie = self.unit = "" if p == "location" and decor_marques.ailleurs(o) else UNITS.get(p, "")      # l'unité dite, même quand le graphe normalise. Un objet 3D se place en unités de sa scène
+        self.off, self.mul = 0.0, 1.0
         self.path = p == "location" and traj_cles.on(o)      # chemin courbe : la vitesse se compte le long de la trajectoire
         self.fresh()
 
@@ -99,7 +100,7 @@ def shown(context, o):
 
 def lines(context):
     t, sc, out, n = T(), context.scene, [], 0
-    objs = [o for o in family(t.picked_layers(context)) if not o.hide_select]
+    objs = [o for o in family(decor_objets.choisis(context)) if not o.hide_select]
     speed = sc.ak_graph_kind == "SPEED"
     for o in objs:
         for p, ci in shown(context, o):
@@ -249,7 +250,7 @@ def samples(l, sc, f0, f1, step):
 def late(context):
     """Les courbes d'une compo posée plus tard s'écrivent au temps de la timeline. Des calques décalés différemment restent au leur"""
     t = T()
-    D = {t.late(o, p) for o in family(t.picked_layers(context)) if not o.hide_select for p, _ci in shown(context, o)}
+    D = {t.late(o, p) for o in family(decor_objets.choisis(context)) if not o.hide_select for p, _ci in shown(context, o)}
     return D.pop() if len(D) == 1 else 0
 
 
@@ -349,7 +350,7 @@ def draw(context, p, X, y_top, words):
     p.rect(0, v.y0, w, v.y1, rgb(PANEL2, .55))
     if not L and not R:
         p.flush()
-        some = [o for o in t.picked_layers(context)]
+        some = decor_objets.choisis(context)
         say = "Cliquer sur une propriété animée, dans la liste de gauche" if some and any(t.animated(o) for o in some) else "Ce calque n'a pas d'images clés : cliquer sur un chronomètre pour en poser" if some else "Choisir un calque animé pour voir ses courbes"
         words.append((w / 2 - width(say, u(12)) / 2, (v.y0 + v.y1) / 2, say, u(12), rgb(DIM)))
         return
@@ -397,7 +398,7 @@ def draw(context, p, X, y_top, words):
             if v.lo < y < v.hi:
                 p.dot(v.X(now), v.Y(y), u(3), col)
                 real = y / l.mul + l.off
-                tags.append([v.Y(y), number(real, UNITS.get(l.p, "") + ("/s" if speed else "")), col])
+                tags.append([v.Y(y), number(real, l.vraie + ("/s" if speed else "")), col])
         p.flush()
     tags.sort(key=lambda q: q[0])
     for i, q in enumerate(tags):                        # valeurs à la tête de lecture, sans se chevaucher
@@ -428,7 +429,7 @@ def toggled(s, context):
     span.pop(s.name, None)
     t = T()
     if s.ak_graph and t and context.window:             # les propriétés animées doivent se voir dans la liste
-        for o in t.picked_layers(context):
+        for o in decor_objets.choisis(context):
             A = [p for p in t.animated(o) if p not in (trace.PATH, source_text.PATH, index.PATH, encres.PATH)]
             if A and not any(p in A for p in t.shown(o)):
                 t.show(o, set(t.shown(o)) | set(A))

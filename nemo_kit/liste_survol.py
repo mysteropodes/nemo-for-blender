@@ -1,6 +1,6 @@
 """Survol de la liste de la timeline : la ligne et l'icône sous la souris s'éclairent, le curseur dit ce qui se tire. Rien ne se dessine tant que la souris reste sur la même case"""
 import bpy
-from . import caches, caches_lecture, col_bords, columns, drawings, ease_strip, expr_saisie, masques_ui, precomp, skin, source_text, tl_colonnes, tl_places, tl_survol, units
+from . import caches, caches_lecture, col_bords, columns, decor_liste, decor_marques, decor_objets, drawings, ease_strip, expr_saisie, masques_ui, precomp, skin, source_text, tl_colonnes, tl_places, tl_survol, units
 from .units import T, in_timeline
 
 rests = []                                              # f(contexte, calque ou dossier survolé, ou None), une fois la case allumée
@@ -57,7 +57,7 @@ def _prop(c, u, mx, o, p, ci):
         S += [(k, u(getattr(tl_places, k)), u(7)) for k in ("K_PREV", "K_KEY", "K_NEXT")]
     if p == "scale" and ci is None and units.ae(o, p):
         S.append(("LINK", u(tl_places.LINK), u(7)))
-    if p != drawings.PATH:
+    if p != drawings.PATH and not decor_marques.ailleurs(o):
         S.append(("WHIP", c["whip"], u(8)))
     return _box(mx, S) or next((("TEXT" if p == source_text.PATH else "VALUE", a - u(3), b + u(3)) for _i, _s, a, b in t.value_boxes(o, p, ci) if a - u(3) <= mx <= b + u(3)), None)
 
@@ -77,6 +77,8 @@ def under(context, region, mx, my):
     if p == t.ROW_FOLDER:
         s = _left(u, mx) or _mask(context, c, u, mx, o) or _right(c, u, mx, precomp.ctl(o))
         return (o, p, ci), _free(s, o.ak_lock)
+    if p.startswith(decor_objets.LIGNE):
+        return (o, p, ci), decor_liste.cases(mx, u)
     if p == ease_strip.CV or p.startswith(expr_saisie.EX):
         return (o, p, ci), None
     fold = lambda x: _box(mx, [("TWIRL", u(tl_places.WATCH - x), u(8))])

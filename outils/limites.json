@@ -420,6 +420,7 @@
    "decor",
    "decor_lumiere",
    "decor_marques",
+   "decor_objets",
    "decor_pose",
    "decor_veille"
   ],
@@ -699,6 +700,8 @@
    "zones",
    "jeu_ui",
    "masques_ui",
+   "decor_liste",
+   "decor_vise",
    "decor_ui"
   ]
  },

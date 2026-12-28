@@ -1,6 +1,6 @@
 """Courbes et images clés : les lire, les décaler, changer leur forme, les copier."""
 import bpy
-from . import physique_notes, tl_data
+from . import decor_marques, decor_objets, physique_notes, tl_data
 from .caches import face, family, forms, owner
 from .reperes import T, gesture
 from .tl_data import OPACITY, ROW_BONE, ROW_BONES
@@ -23,7 +23,9 @@ def curves_of(block):
 
 
 def blocks(o):
-    """Le calque et ce qui le peint : l'objet, ses données, ses matières et leurs nœuds"""
+    """Le calque et ce qui le peint : l'objet, ses données, ses matières et leurs nœuds. D'un objet 3D, la timeline ne montre ni les formes ni les matières"""
+    if decor_marques.ailleurs(o):
+        return [o] + [o.data] * (o.type in decor_objets.SIENNES)
     out = [o]
     if o.data is not None:
         out.append(o.data)
@@ -43,7 +45,7 @@ def all_curves(objs):
             if getattr(b, "animation_data", None) is None or b.as_pointer() in seen:
                 continue
             seen.add(b.as_pointer())
-            for fc in curves_of(b):
+            for fc in curves_of(b) if not decor_marques.ailleurs(o) else decor_objets.vues(o):
                 k = fc.as_pointer()
                 if k not in seen:
                     seen.add(k)
@@ -59,7 +61,8 @@ def curves_for(o, p=None, ci=None):
     if p.startswith(ROW_BONE):
         name = p[len(ROW_BONE):]
         return [fc for fc in curves_of(o) if (tl_data.bone_of(fc.data_path) or ("",))[0] == name]
-    return [fc for fc in curves_of(o) if fc.data_path == p and ci in (None, fc.array_index)]
+    b, q = decor_objets.porte(o, p)
+    return [fc for fc in curves_of(b) if fc.data_path == q and ci in (None, fc.array_index)]
 
 
 def drop_curve(block, fc):
@@ -132,7 +135,7 @@ def is_key_picked(o, f, p=None, ci=None):
 def picked_keys_by_layer(context):
     """[(calque, courbe, clé)], toujours dans le même ordre : la copie, les étiquettes et les tangentes se répondent par leur place"""
     seen, out = set(), []
-    for o in (x for o in T().layers(context) for x in (*forms(o), o)):      # la clé d'un masque est à lui, pas à son calque
+    for o in (x for o in decor_objets.porteurs(context) for x in (*forms(o), o)):      # la clé d'un masque est à lui, pas à son calque
         for fc in T().all_curves([o]):
             if fc.as_pointer() not in seen:
                 seen.add(fc.as_pointer())
@@ -149,7 +152,7 @@ def pick_key(k, on=True):
 
 
 def drop_keys(context):
-    for fc in T().all_curves(T().layers(context)):
+    for fc in T().all_curves(decor_objets.porteurs(context)):
         for k in fc.keyframe_points:
             if k.select_control_point or k.select_left_handle or k.select_right_handle:
                 pick_key(k, False)
@@ -164,7 +167,7 @@ def aimed(context, objs):
 
 def owners(context):
     """Calques visés par une commande de clés : ceux des clés choisies, même s'ils ne sont pas choisis eux-mêmes"""
-    return list(dict.fromkeys(o for o, _fc, _k in picked_keys_by_layer(context))) or T().picked_layers(context)
+    return list(dict.fromkeys(o for o, _fc, _k in picked_keys_by_layer(context))) or decor_objets.choisis(context)
 
 
 def update(fcs):
@@ -327,13 +330,13 @@ def _curve(block, path, index, frame):
 def paste(context):
     """Colle à la tête de lecture ; rend le nombre de clés posées. Les clés d'un seul calque vont sur les calques choisis"""
     t, sc = T(), context.scene
-    clip, picked, done = t.key_clipboard, t.picked_layers(context), {}
+    clip, picked, done = t.key_clipboard, decor_objets.choisis(context), {}
     alone = len({c["obj"] for c in clip}) == 1 and picked
     n = 0
     t.drop_keys(context)
     fresh = []
     for c in clip:
-        q = sc.objects.get(c["obj"])
+        q = decor_objets.trouve(sc, c["obj"])
         L = picked if alone else [q] if q else []
         for o in L if q is None or q == owner(q) else [face(o) for o in L if face(o)]:         # les clés d'un masque vont sur le masque choisi
             if c["path"] == OPACITY and OPACITY[2:-2] not in o:

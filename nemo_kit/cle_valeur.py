@@ -1,7 +1,7 @@
 """Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture"""
 import bpy
 from bpy.props import FloatVectorProperty, IntProperty, StringProperty
-from . import drawings, fx, source_text, tl_data, tl_keys
+from . import decor_objets, drawings, fx, source_text, tl_data, tl_keys
 from .tl_ops_base import UNDO
 from .units import T
 
@@ -30,7 +30,7 @@ class AK_OT_key_value(bpy.types.Operator):
     value: FloatVectorProperty(name="Valeur", size=4, precision=2)
 
     def setup(self, context):
-        self.o, self.ci = context.scene.objects.get(self.name), None if self.index < 0 else self.index
+        self.o, self.ci = decor_objets.trouve(context.scene, self.name), None if self.index < 0 else self.index
         self.cells = cells(self.o, self.path, self.ci) if self.o else []
         return bool(self.cells) and not self.o.hide_select
 

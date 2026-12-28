@@ -1,7 +1,7 @@
 """Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe. Clic droit sur une propriété, dans la timeline ou dans Propriétés"""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import anchor, ancre, expr_notes, reperes, traj, traj_cles, units, valeurs
+from . import anchor, ancre, decor_marques, decor_objets, expr_notes, reperes, traj, traj_cles, units, valeurs
 from .dims_lues import PARTS, can, divided, stopwatch
 from .reperes import OPA, T, in_comp
 
@@ -99,7 +99,7 @@ class AK_OT_prop(bpy.types.Operator):
         return bool(T()) and in_comp(context.scene)
 
     def execute(self, context):
-        o = context.scene.objects.get(self.name) or context.object
+        o = decor_objets.trouve(context.scene, self.name) or context.object
         if o is None:
             return {"CANCELLED"}
         t, p, i = T(), self.path, None if self.ci < 0 else self.ci
@@ -155,7 +155,8 @@ def items(l, o, p, ci=None):
     if p in PARTS or p in (OPA, ancre.PATH):
         b("RESET", "Réinitialiser cette propriété", "LOOP_BACK")
     from . import fx_clip
-    if fx_clip.able(o, p):
+    loin = decor_marques.ailleurs(o)                    # un objet 3D vit dans sa scène : ni expression, ni copie d'une propriété entière
+    if fx_clip.able(o, p) and not loin:
         for do, text in (("COPY", "Copier"), ("LINK", "Copier avec les liens de propriété"), ("PASTE", "Coller")):
             b(do, text)
         l.separator()
@@ -163,6 +164,8 @@ def items(l, o, p, ci=None):
     b("WATCH", "Retirer toutes les clés" if keyed else "Animer à partir d'ici", "PREVIEW_RANGE")
     if keyed:
         b("KEYS", "Choisir toutes les clés", "KEYFRAME_HLT")
+    if loin:
+        return
     l.separator()
     q = l.operator("nemo_kit.expr_open", text="Expression…", icon="DRIVER")
     q.path = p
@@ -176,7 +179,7 @@ class AK_MT_prop(bpy.types.Menu):
     bl_label = "Propriété"
 
     def draw(self, context):
-        o = context.scene.objects.get(_at[0])
+        o = decor_objets.trouve(context.scene, _at[0])
         if o:
             self.layout.operator_context = "INVOKE_DEFAULT"
             items(self.layout, o, _at[1], None if _at[2] < 0 else _at[2])

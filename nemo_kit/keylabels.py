@@ -4,7 +4,7 @@ elle suit donc la clé quand on la déplace, la duplique, annule ou enregistre."
 import random
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import fichiers
+from . import decor_objets, fichiers
 from .courbes import REST, STEP
 from .reperes import T
 
@@ -42,9 +42,9 @@ def on_line(t, o, path, ci=None):
 def pasted(context):
     from . import traj_cles
     t, f0 = T(), context.scene.frame_current
-    srcs, picked = {c["obj"] for c in t.key_clipboard}, t.picked_layers(context)
+    srcs, picked = {c["obj"] for c in t.key_clipboard}, decor_objets.choisis(context)
     for c in t.key_clipboard:
-        o = context.scene.objects.get(c["obj"])
+        o = decor_objets.trouve(context.scene, c["obj"])
         for o in picked if len(srcs) == 1 and picked else [o] if o else []:
             for fc in t.curves_for(o, c["path"]):
                 for k in fc.keyframe_points if fc.array_index == c["index"] else ():
@@ -111,7 +111,7 @@ class AK_OT_key_pick(bpy.types.Operator):
             return {"CANCELLED"}
         if self.do == "LABEL":
             want = {get(k) for _o, _fc, k in keys}
-            for fc in t.all_curves(t.picked_layers(context)):
+            for fc in t.all_curves(decor_objets.choisis(context)):
                 for k in fc.keyframe_points:
                     k.select_control_point = k.select_control_point or get(k) in want
         else:                                           # par instant, pour garder X et Y ensemble

@@ -2,7 +2,7 @@
 Et les gestes repris de Nemo : boîte de clés, boîte de calques, influence, TimeOffset."""
 import math
 import bpy
-from . import cage, expr_field, folders, gestes_dessin, precomp, skin, tl_appui, tl_bords, tl_defile, tl_durees, tl_gestes, tl_keys, tlinks
+from . import cage, decor_objets, expr_field, folders, gestes_dessin, precomp, skin, tl_appui, tl_bords, tl_defile, tl_durees, tl_gestes, tl_keys, tlinks
 from .gestes_cles import chosen, finish, put, set_influence, store, time_offset
 from .gestes_tenue import Tenue
 from .gestes_zones import hit, on_label
@@ -95,7 +95,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
                 t.pick(context, [o], extend=event.shift)
             for _f, k in mine:
                 tl_keys.pick_key(k)
-            self.keys = chosen(t.all_curves(t.layers(context)))
+            self.keys = chosen(t.all_curves(decor_objets.porteurs(context)))
             fr = [k.co.x for _f, k in self.keys]
             if event.alt and max(fr) - min(fr) >= 1:
                 fr = [x + d for x, d in zip(fr, self.lates())]
@@ -110,10 +110,10 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             for _f, k in mine:
                 tl_keys.pick_key(k)
             t.pick(context, [o], extend=event.shift)
-            self.obj, self.lead, self.grab, self.keys = o, t.late(o, p), a, chosen(t.all_curves(t.layers(context)))
+            self.obj, self.lead, self.grab, self.keys = o, t.late(o, p), a, chosen(t.all_curves(decor_objets.porteurs(context)))
         elif self.kind == "EASE":
             self.side, self.v = d
-            self.keys = chosen(t.all_curves(t.layers(context)))
+            self.keys = chosen(t.all_curves(decor_objets.porteurs(context)))
             self.all = [(fc, k, k.handle_left.copy(), k.handle_right.copy(), k.handle_left_type, k.handle_right_type, k.interpolation)
                         for fc in {f.as_pointer(): f for f, _k in self.keys}.values() for k in fc.keyframe_points]
         elif self.kind.startswith("K_"):
@@ -137,7 +137,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
                     t.drop_keys(context)
                 t.pick(context, [o], extend=more)
                 tl_bords.put(o, self.side)
-            self.keys = chosen(t.all_curves(t.layers(context)))
+            self.keys = chosen(t.all_curves(decor_objets.porteurs(context)))
             t.redraw()
         elif self.kind.startswith("F_"):               # la barre d'un dossier emporte son contenu
             more, k = event.shift or self.cmd, precomp.make(sc, d)
@@ -166,7 +166,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
     def lates(self):
         """Pour chaque clé tenue, ce qui sépare son temps de celui de la timeline. Une clé partagée par plusieurs utilisations d'une compo compte pour celle qu'on tire"""
         t, own, first = T(), {}, getattr(self, "obj", None)
-        for o in dict.fromkeys(([first] if isinstance(first, bpy.types.Object) else []) + list(t.layers(bpy.context))):
+        for o in dict.fromkeys(([first] if isinstance(first, bpy.types.Object) else []) + decor_objets.porteurs(bpy.context)):
             for fc in t.all_curves([o]):
                 own.setdefault(fc.as_pointer(), t.late(o, fc.data_path))
         return [own.get(fc.as_pointer(), 0) for fc, _k in self.keys]

@@ -1,6 +1,6 @@
 """Où l'on en est : la timeline du kit, son espace de travail, la compo, et comment After écrit une valeur"""
 import bpy
-from . import expr_notes, langue
+from . import decor_marques, expr_notes, langue
 
 _T = []                                                 # la timeline du kit : elle s'inscrit ici d'elle-même, voir timeline.py
 
@@ -73,7 +73,7 @@ def in_comp(scene=None):
 
 
 def is_3d(o):
-    return bool(o.get("ak_3d") or o.get("ak_volume")) or o.type in {"CAMERA", "LIGHT", "ARMATURE"}
+    return bool(o.get("ak_3d") or o.get("ak_volume")) or o.type in {"CAMERA", "LIGHT", "ARMATURE"} or decor_marques.ailleurs(o)
 
 
 RANG = 2                                                # valeur de « ak_3d » d'un calque passé en 3D sans quitter son rang ; les projets d'avant la 0.8.5 ont True, et gardent leur image
@@ -103,7 +103,7 @@ def comps(o, p):
 
 def bow(o, p, i):
     """Écart ajouté à la Position par une trajectoire courbe (voir traj.py). Le rang d'un calque 3D ne compte pas : son Z reste celui qu'on a réglé"""
-    if i == 2 and range_3d(o):
+    if i == 2 and range_3d(o) or decor_marques.ailleurs(o):
         return 0.0
     return o.delta_location[i] if p == "location" and (i < 2 or is_3d(o)) else 0.0
 
