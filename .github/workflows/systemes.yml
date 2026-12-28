@@ -1,202 +1,61 @@
-# Compile le moteur JavaScript pour Windows et Linux, fabrique le .zip, puis rejoue les essais dans le vrai Blender de chaque système.
+# Branche d'essai, à ne pas fusionner : passe les paquets publiés et le paquet en cours sous Windows Defender.
 name: Windows et Linux
 on:
   workflow_dispatch:
     inputs:
-      genre: {description: "lot, ecran ou tout", default: tout}
-      seul: {description: "noms d'essais séparés par des virgules (vide : tous)", default: ""}
-      systemes: {description: "machines", default: '["ubuntu-latest", "windows-latest"]'}
-      lent: {description: "ralentit les gestes simulés", default: "4"}
-      temps: {description: "secondes accordées à chaque série", default: "1800"}
-      fois: {description: "rejoue chaque essai autant de fois", default: "1"}
-      langue: {description: "fr, en ou zh", default: "fr"}
-      blender: {description: "version de Blender", default: "5.3.1"}
-      tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
-      maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}
-      moteurs_de: {description: "version publique dont le .zip reprend les moteurs JavaScript tels quels, si leur source n'a pas changé (0.8.5) ; vide : ceux qu'on vient de compiler", default: ""}
-      lecteur_mac: {description: "oui : fabrique seulement le lecteur de .riv du Mac", default: "non"}
-  push:
-    branches: [main]
+      run: {description: "passage dont on prend le paquet en cours", default: ""}
 permissions:
   contents: read
-concurrency:
-  group: ${{ github.event_name == 'push' && github.ref || github.run_id }}
-  cancel-in-progress: true
-env:
-  BLENDER: ${{ inputs.blender || '5.3.1' }}
-  RIVE: 3b0a06b6661af0a1d5cf729e194a1210f2d6cfb4        # le rive-runtime dont on tire le lecteur
-
+  actions: read
 jobs:
-  moteur:
+  defender:
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - {nom: linux-x64, os: ubuntu-latest, conteneur: "quay.io/pypa/manylinux_2_28_x86_64"}
-          - {nom: windows-x64, os: windows-latest}
-          - {nom: windows-arm64, os: windows-11-arm}
+      matrix: {os: [windows-latest, windows-2022]}
     runs-on: ${{ matrix.os }}
-    container: ${{ matrix.conteneur }}
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - if: runner.os == 'Linux'
-        run: /opt/python/cp312-cp312/bin/python moteur/fabrique.py roues
-      - if: runner.os == 'Windows'
-        shell: cmd
-        run: |
-          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VS=%%i
-          if "%PROCESSOR_ARCHITECTURE%"=="ARM64" (call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" arm64) else (call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x64)
-          python moteur\fabrique.py roues
-      - uses: actions/upload-artifact@v4
-        with: {name: "roue-${{ matrix.nom }}", path: roues, if-no-files-found: error}
-
-  lecteur:                                            # le lecteur de .riv (moteur_rive/) ; une version déjà construite se reprend telle quelle
-    strategy:
-      fail-fast: false
-      matrix:
-        # celui du Mac se fabrique sur un Mac (moteur_rive/construire.sh) et reste dans le dépôt : les machines macOS se font attendre
-        include: ${{ fromJSON(inputs.lecteur_mac == 'oui' && '[{"nom":"macos-arm64","os":"macos-26","fichier":"macos_arm64.dylib"}]' || '[{"nom":"linux-x64","os":"ubuntu-latest","fichier":"linux_x64.so","conteneur":"quay.io/pypa/manylinux_2_28_x86_64"},{"nom":"windows-x64","os":"windows-2022","fichier":"windows_x64.dll"}]') }}
-    runs-on: ${{ matrix.os }}
-    container: ${{ matrix.conteneur }}
-    timeout-minutes: 120
-    defaults: {run: {shell: bash}}
-    steps:
-      - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
-      - id: fait
-        uses: actions/cache/restore@v4
-        with: {path: "nemo_kit/moteurs/lecteur_rive_${{ matrix.fichier }}", key: "lecteur-${{ matrix.nom }}-${{ hashFiles('moteur_rive/*') }}-${{ env.RIVE }}"}
-      - id: rive
-        if: steps.fait.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with: {path: rive-runtime, key: "rive-${{ matrix.nom }}-${{ env.RIVE }}-1"}
-      - if: steps.fait.outputs.cache-hit != 'true' && runner.os == 'Linux'
-        run: dnf install -y -q clang lld ninja-build python3 python3-pip libuuid-devel || dnf install -y -q --enablerepo=powertools clang lld ninja-build python3 python3-pip libuuid-devel
-      - if: steps.fait.outputs.cache-hit != 'true' && runner.os != 'Linux'
-        run: command -v ninja || python3 -m pip install --break-system-packages ninja || python -m pip install ninja
-      - if: steps.fait.outputs.cache-hit != 'true' && steps.rive.outputs.cache-hit != 'true'
-        run: bash moteur_rive/moteur.sh
-      - if: steps.fait.outputs.cache-hit != 'true' && steps.rive.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with: {path: rive-runtime, key: "rive-${{ matrix.nom }}-${{ env.RIVE }}-1"}
-      - if: steps.fait.outputs.cache-hit != 'true'
-        run: RIVE_RT="$PWD/rive-runtime" bash moteur_rive/construire.sh
-      - if: runner.os == 'macOS'                          # Linux et Windows : dans Blender, avec les autres essais
-        run: python3 tests/lecteur_seul.py
-      - if: steps.fait.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with: {path: "nemo_kit/moteurs/lecteur_rive_${{ matrix.fichier }}", key: "lecteur-${{ matrix.nom }}-${{ hashFiles('moteur_rive/*') }}-${{ env.RIVE }}"}
-      - uses: actions/upload-artifact@v4
-        with: {name: "lecteur-${{ matrix.nom }}", path: "nemo_kit/moteurs/lecteur_rive_${{ matrix.fichier }}", if-no-files-found: error}
-
-  zip:
-    needs: [moteur, lecteur]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {pattern: roue-*, path: nemo_kit/wheels, merge-multiple: true}
-      - uses: actions/download-artifact@v4
-        with: {pattern: lecteur-*, path: nemo_kit/moteurs, merge-multiple: true}
-      - if: inputs.moteurs_de                             # le même fichier d'une version à l'autre : un antivirus se méfie d'un fichier qu'il n'a jamais vu
-        env: {V: "${{ inputs.moteurs_de }}"}
-        run: |
-          git fetch -q --depth 1 origin "refs/tags/v$V:refs/tags/v$V"
-          git diff --exit-code --stat "v$V" HEAD -- moteur/quickjs moteur/nemo_js.c moteur/fabrique.py
-          curl -fsSL --retry 6 -o "$RUNNER_TEMP/publie.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/nemo_kit-$V.zip"
-          rm nemo_kit/wheels/*.whl; unzip -q "$RUNNER_TEMP/publie.zip" 'wheels/nemo_js*' -d nemo_kit; sha256sum nemo_kit/wheels/* nemo_kit/moteurs/*
-      - run: |
-          ls -l nemo_kit/wheels nemo_kit/moteurs; python3 moteur/liste_roues.py; tail -8 nemo_kit/blender_manifest.toml
-          mkdir -p dist; cd nemo_kit; zip -qr ../dist/nemo_kit.zip . -x '*__pycache__*'
-      - uses: actions/upload-artifact@v4
-        with: {name: nemo_kit, path: dist, if-no-files-found: error}
-
-  essais:
-    needs: zip
-    if: ${{ !cancelled() && needs.zip.result == 'success' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(inputs.systemes || '["ubuntu-latest", "windows-latest"]') }}
-        tranche: ${{ fromJSON(inputs.tranches || '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]') }}   # rendu calculé par le processeur : à 3 tranches, la fin des listes ne passait jamais
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
-    steps:
-      - run: git config --global core.autocrlf false       # sinon Windows change des octets dans fixe.ppm, pris pour du texte
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: nemo_kit, path: dist}
-      - uses: actions/cache/restore@v4                  # Blender et Mesa : téléchargés une fois, pas à chaque passage
-        id: reserve
-        with: {path: "${{ runner.temp }}/blender", key: "blender-${{ env.BLENDER }}-${{ runner.os }}-1"}
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb ffmpeg libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgomp1 fonts-dejavu fonts-liberation xdg-utils > /dev/null
-          if [ ! -x "$RUNNER_TEMP/blender/blender" ]; then
-            curl -fsSL --retry 6 --retry-delay 25 --retry-all-errors -o "$RUNNER_TEMP/b.tar.xz" "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-linux-x64.tar.xz"
-            mkdir -p "$RUNNER_TEMP/blender"; tar -xJf "$RUNNER_TEMP/b.tar.xz" -C "$RUNNER_TEMP/blender" --strip-components=1
-          fi
-      - if: runner.os == 'Windows'
+      - uses: actions/cache/restore@v4
+        with: {path: "${{ runner.temp }}/blender", key: "blender-5.3.1-Windows-1"}
+      - name: Defender
         shell: pwsh
+        env: {GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}"}
         run: |
-          # la fenêtre d'essai fait 1800 × 1100 ; l'écran de ces machines, 1024 × 768 au départ
-          foreach ($t in @(@(1920,1200), @(2560,1440), @(2560,1600), @(1920,1080))) { try { Set-DisplayResolution -Width $t[0] -Height $t[1] -Force -ErrorAction Stop } catch { "refusé : $t" }; Add-Type -AssemblyName System.Windows.Forms; $e = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "écran : $e"; if ($e.Width -ge 1900) { break } }
-          $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue"; $B = $env:BLENDER; $M = $B.Substring(0, $B.LastIndexOf("."))
-          if (-not (Test-Path "$env:RUNNER_TEMP\blender\blender.exe")) {
-            Invoke-WebRequest "https://download.blender.org/release/Blender$M/blender-$B-windows-x64.zip" -OutFile "$env:RUNNER_TEMP\b.zip" -MaximumRetryCount 6 -RetryIntervalSec 25
-            7z x "$env:RUNNER_TEMP\b.zip" "-o$env:RUNNER_TEMP" -y | Out-Null; New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\blender" | Out-Null; Move-Item "$env:RUNNER_TEMP\blender-$B-windows-x64\*" "$env:RUNNER_TEMP\blender"
-            # ces machines n'ont pas de carte graphique : Mesa la remplace par du calcul
-            Invoke-WebRequest "https://github.com/pal1000/mesa-dist-win/releases/download/25.2.6/mesa3d-25.2.6-release-msvc.7z" -OutFile "$env:RUNNER_TEMP\m.7z"
-            7z x "$env:RUNNER_TEMP\m.7z" "-o$env:RUNNER_TEMP\mesa" -y | Out-Null; Copy-Item "$env:RUNNER_TEMP\mesa\x64\*.dll" "$env:RUNNER_TEMP\blender"
+          $ErrorActionPreference = "Continue"; $ProgressPreference = "SilentlyContinue"
+          $T = $env:RUNNER_TEMP; $R = "mysteropodes/nemo-for-blender"
+          Get-Service WinDefend, WdNisSvc | Format-Table Name, Status, StartType
+          Set-Service WinDefend -StartupType Automatic; Start-Service WinDefend
+          foreach ($k in "ExclusionPath", "ExclusionProcess", "ExclusionExtension") { $v = (Get-MpPreference).$k; if ($v) { $a = @{$k = $v}; Remove-MpPreference @a } }
+          # aucun fichier n'est envoyé à Microsoft : seulement les questions habituelles sur les empreintes
+          Set-MpPreference -SubmitSamplesConsent NeverSend
+          Set-MpPreference -MAPSReporting Advanced -DisableBlockAtFirstSeen $false -DisableArchiveScanning $false -DisableScriptScanning $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -CloudBlockLevel High -CloudExtendedTimeout 50 -PUAProtection Enabled
+          $M = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName; if (-not $M) { $M = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          $M; & $M -SignatureUpdate; & $M -ValidateMapsConnection
+          Set-MpPreference -DisableRealtimeMonitoring $false; Start-Sleep 5
+          Get-MpComputerStatus | Format-List AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, IoavProtectionEnabled, AMProductVersion, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          Get-MpPreference | Format-List MAPSReporting, SubmitSamplesConsent, CloudBlockLevel, DisableRealtimeMonitoring, ExclusionPath
+          function Passe($nom, $p) { "=== $nom"; & $M -Scan -ScanType 3 -File $p -DisableRemediation | Out-String | Write-Output; "code $LASTEXITCODE" }
+          # témoin : le fichier d'essai officiel des antivirus doit être vu, sinon les résultats ne valent rien
+          New-Item -ItemType Directory -Force "$T\z", "$T\d", "$T\t" | Out-Null
+          Set-MpPreference -DisableRealtimeMonitoring $true
+          [IO.File]::WriteAllText("$T\t\temoin.txt", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'); Passe "temoin" "$T\t\temoin.txt"
+          Set-MpPreference -DisableRealtimeMonitoring $false
+          foreach ($v in "0.8.1", "0.8.2", "0.8.4", "0.8.5", "0.8.6") { gh release download "v$v" -R $R -p "nemo_kit-$v.zip" -D "$T\z" }
+          if ($env:RUN) { gh run download $env:RUN -R $R -n nemo_kit -D "$T\z\encours" }
+          Get-ChildItem "$T\z" -Recurse -File | ForEach-Object {
+            Set-Content -Path $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"          # comme un fichier venu d'internet
+            "$((Get-FileHash $_.FullName).Hash) $($_.Name)"; Passe $_.Name $_.FullName
+            $d = "$T\d\$($_.BaseName)"; Expand-Archive $_.FullName $d; Get-ChildItem "$d\wheels\*.whl" -ErrorAction SilentlyContinue | ForEach-Object { $w = "$d\roue_$($_.BaseName)"; Copy-Item $_ "$w.zip"; Expand-Archive "$w.zip" $w; Remove-Item "$w.zip" }
+            Passe "$($_.BaseName) ouvert" $d
           }
-          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress | Out-Null }
-      - if: runner.os == 'macOS'
-        run: |
-          sw_vers; sysctl hw.model hw.ncpu machdep.cpu.brand_string; system_profiler SPDisplaysDataType || true
-          if [ ! -d "$RUNNER_TEMP/blender/Blender.app" ]; then
-            curl -fsSL --retry 6 --retry-delay 25 --retry-all-errors -o "$RUNNER_TEMP/b.dmg" "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-macos-arm64.dmg"
-            mkdir -p "$RUNNER_TEMP/blender" "$RUNNER_TEMP/dmg"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$RUNNER_TEMP/b.dmg"
-            cp -R "$RUNNER_TEMP/dmg/Blender.app" "$RUNNER_TEMP/blender/"; hdiutil detach -quiet "$RUNNER_TEMP/dmg"
-          fi
-          command -v ffmpeg > /dev/null || brew install --quiet ffmpeg > /dev/null
-      - if: steps.reserve.outputs.cache-hit != 'true'      # tout de suite : à la fin, un essai raté empêcherait de garder le téléchargement
-        uses: actions/cache/save@v4
-        continue-on-error: true
-        with: {path: "${{ runner.temp }}/blender", key: "blender-${{ env.BLENDER }}-${{ runner.os }}-1"}
-      - name: Essais
-        shell: bash
-        env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}
-        run: |
-          # écran Linux haut de 1100, comme la fenêtre : posée en bas d'un écran plus haut, elle sortait décalée de 100 points sur les captures
-          X=; P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
-          [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
-          eval $X $P tests/partout.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/essais"' --ech essais_fichiers --genre '"${{ inputs.genre || 'tout' }}"' --seul '"${{ inputs.seul }}"' --tranche ${{ matrix.tranche }} --lent ${{ inputs.lent || '4' }} --jobs 2 --temps ${{ inputs.temps || '1800' }} --fois ${{ inputs.fois || '1' }} --langue ${{ inputs.langue || 'fr' }}
-      - name: L'habillage revient-il comme il était
-        if: ${{ !cancelled() && startsWith(matrix.tranche, '1/') }}
-        shell: bash
-        env: {GALLIUM_DRIVER: llvmpipe, LIBGL_ALWAYS_SOFTWARE: "1"}
-        run: |
-          X=; P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a -s "-screen 0 1920x1100x24 -dpi 96 +extension GLX"' && E="$RUNNER_TEMP/blender/blender"
-          [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
-          eval $X $P tests/habillage.py --blender '"$E"' --zip dist/nemo_kit.zip --out '"$RUNNER_TEMP/habillage"'
-      - name: Mise à jour par-dessus la version publique
-        if: ${{ !cancelled() && inputs.maj == 'oui' && startsWith(matrix.tranche, '1/') }}
-        shell: bash
-        run: |
-          P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && E="$RUNNER_TEMP/blender/blender"
-          [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
-          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.5/nemo_kit-0.8.5.zip
-          $P tests/maj_dessus.py --blender "$E" --avant dist/avant.zip --apres dist/nemo_kit.zip --out "$RUNNER_TEMP/maj"
-      - if: always()
-        shell: bash
-        id: n
-        run: echo "n=${{ runner.os }}-$(echo ${{ matrix.tranche }} | tr / -)" >> "$GITHUB_OUTPUT"
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: journaux-${{ steps.n.outputs.n }}
-          path: |
-            ${{ runner.temp }}/essais/journaux
-            ${{ runner.temp }}/essais/depart.png
-            ${{ runner.temp }}/essais/out/**/*.png
+          # installé dans Blender : les fichiers que le kit écrit au premier lancement comptent aussi
+          $B = "$T\blender\blender.exe"; "Blender : $(Test-Path $B)"
+          if (Test-Path $B) {
+            foreach ($z in Get-ChildItem "$T\z" -Recurse -Filter *.zip | Where-Object { $_.Name -in "nemo_kit-0.8.5.zip", "nemo_kit-0.8.6.zip", "nemo_kit.zip" }) {
+              & $B --command extension install-file -r user_default -e $z.FullName 2>&1 | Select-Object -Last 3
+              foreach ($l in "en_US", "fr_FR") { & $B -b --python-expr "import bpy; bpy.context.preferences.view.language='$l'; bpy.ops.wm.save_userpref()" 2>&1 | Select-Object -Last 1; & $B -b --python-expr "import bpy; print('actif', [k for k in bpy.context.preferences.addons.keys() if 'nemo' in k])" 2>&1 | Select-String actif }
+              $u = "$env:APPDATA\Blender Foundation"; "fichiers : $((Get-ChildItem $u -Recurse -File).Count), .bin : $((Get-ChildItem $u -Recurse -File -Filter *.bin).Count)"; Passe "installe $($z.Name)" $u
+            }
+          }
+          "=== tout ce que Defender a vu"; Get-MpThreatDetection | Format-List InitialDetectionTime, ThreatID, Resources, ProcessName; Get-MpThreat | Format-List ThreatName, SeverityID, Resources
+          exit 0
