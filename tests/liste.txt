@@ -665,3 +665,5 @@ l t_relu_projet
 l t_relu_gestes
 l t_relu_rendu
 f t_partage_ecran
+l t_polices_google
+f polices_google_ecran

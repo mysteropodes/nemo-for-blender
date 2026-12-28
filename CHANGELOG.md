@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.7] - not released yet, for Mac, Windows and Linux
+
+**New**
+- **Google Fonts, without installing anything**: *Google Fonts…*, under the font in the *Text* panel, lists more than 1,900 families. Search by name, filter by kind, click a name and the selected texts take it right away in the view; pick a style, then *Keep*, or *Cancel* to go back. It also works on several texts at once and on the letters you are editing. The font is stored in the project: it opens and renders on any computer, without Nemo Kit and offline.
+  Good to know: a font is downloaded from Google the first time you click it, then kept on your computer. This needs *Allow Online Access* in Blender's preferences; without it, the fonts already downloaded still work. Fonts newer than the list shipped with this version do not show.
+
+**Changed**
+- **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
+
 ## [0.8.6] - not released yet, for Mac, Windows and Linux
 
 **New**
