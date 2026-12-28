@@ -119,6 +119,28 @@
 <h3 id="font-and-color">Font and color <a class="anchor" href="#font-and-color" aria-label="Link to this section">#</a></h3>
 <p>Font, <b class="ui">Size</b>, <b class="ui">Leading</b>, <b class="ui">Tracking</b> and alignment are in <b class="ui">Properties</b>. <b class="ui">Fill</b> and <b class="ui">Stroke</b> set the color there, like the <a href="#the-two-color-squares">two squares</a> in the toolbar. They apply to the whole layer; for a few letters, see <a href="#several-styles-in-one-text">several styles</a>.</p>
 <p>The stopwatch next to the text changes the words over time. Those keyframes always hold.</p>
+<h3 id="google-fonts">Google Fonts <a class="anchor" href="#google-fonts" aria-label="Link to this section">#</a></h3>
+<p>More than 1,900 font families, with nothing to install.</p>
+<ol>
+<li>Select one or more texts, or some letters while you type.</li>
+<li>In <b class="ui">Properties</b>, under the font, click <b class="ui">Google Fonts…</b></li>
+<li>Search for a name, press <kbd>Enter</kbd>, then click it: the text takes it right away in the view. The <b class="ui">Style</b> menu gives bold, light and italic.</li>
+<li><b class="ui">Keep</b>, or <b class="ui">Cancel</b> to get the previous font back.</li>
+</ol>
+<ul>
+<li>The font is stored in the project: it opens and renders on another computer, without a network and even without the kit.</li>
+<li>The first time, it is downloaded: check <b class="ui">Allow Online Access</b> in <b class="ui">Preferences</b>, <b class="ui">System</b>. After that, <b class="ui">On This Computer</b> shows the ones that work without a network.</li>
+<li>With selected letters, the change shows when the window closes.</li>
+</ul>
+<h3 id="text-with-the-keyboard">Adjust a text with the keyboard <a class="anchor" href="#text-with-the-keyboard" aria-label="Link to this section">#</a></h3>
+<p>While you type, these keys act on the selected letters, or on the whole text if none is selected:</p>
+<ul>
+<li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> and <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>↓</kbd>: the size, by one pixel. By ten with <kbd>Alt</kbd>.</li>
+<li><kbd>Alt</kbd>+<kbd>←</kbd> and <kbd>Alt</kbd>+<kbd>→</kbd>: the tracking of the whole text. More with <kbd>Cmd</kbd>.</li>
+<li><kbd>Alt</kbd>+<kbd>↑</kbd> and <kbd>Alt</kbd>+<kbd>↓</kbd>: the leading of the whole text. More with <kbd>Cmd</kbd>.</li>
+<li><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>, <kbd>C</kbd> or <kbd>R</kbd>: align left, center or right.</li>
+</ul>
+<p>Without opening the text, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd> and <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> change the size of the selected text layers.</p>
 <!-- several-styles-in-one-text-DEBUT -->
 <h3 id="several-styles-in-one-text">Several styles in one text <a class="anchor" href="#several-styles-in-one-text" aria-label="Link to this section">#</a></h3>
 <ol>
@@ -177,6 +199,21 @@
 <p>A text can have several boxes. They follow it on a path too, and when its letters are animated.</p>
 <p class="note">Effects that bend or blur the layer act on the text, not on its box. The SVG export turns the box into a picture; the Lottie and Rive exports do not include it yet.</p>
 <!-- a-box-behind-a-text-FIN -->
+<!-- underline-a-text-DEBUT -->
+<h3 id="underline-a-text">Underline a text <a class="anchor" href="#underline-a-text" aria-label="Link to this section">#</a></h3>
+<p>A stroke under a text, or under a few words. It keeps clear of the letters that go below the line (g, j, p, q, y) and follows the text: change a word, the font or the size, and it adjusts.</p>
+<ol>
+<li>Select the text layer.</li>
+<li>In the <b class="ui">Text</b> tab, under <b class="ui">Box</b>, click <b class="ui">Underline this text</b>.</li>
+<li>In the <b class="ui">Effects</b> tab, the <b class="ui">Look</b> menu changes the stroke: thin, solid, thick, dots, dashes, wave, or a band behind the text with <b class="ui">Highlighted</b>.</li>
+</ol>
+<figure><a class="shot" href="img/text-underline.png"><img src="img/text-underline.png" width="1800" height="760" alt="Four underlined words: solid, thick, dots and wave" loading="lazy"></a><figcaption>Solid, thick, dots and wave.</figcaption></figure>
+<p><b>Underline a few words.</b> Double-click the text, select the words, then click <b class="ui">Underline the selected letters</b>. Or type numbers or words in <b class="ui">Which ones</b>: <code>2, 4-5</code>, <code>-1</code> for the last one, <code>hello</code>. One text can have several underlines.</p>
+<p><b>Draw the stroke.</b> Place the playhead, then click <b class="ui">Draw it</b>. <b class="ui">Erase it</b> makes it leave in the same direction. With several lines, <b class="ui">Drawing order</b> draws them one after another or together.</p>
+<p><b>Around the descenders.</b> <b class="ui">Margin around them</b> sets the room left for the letters, and <b class="ui">Smallest piece</b> removes bits that are too short. Under a word made mostly of descenders, such as “jpg”, the stroke goes lower. <b class="ui">Where they pass</b> can also send it under or behind the letters.</p>
+<p>Sizes are a percentage of the text size: a larger text keeps the same stroke.</p>
+<p class="note">The stroke does not follow a text on a path or a vertical text. SVG export turns it into an image; Lottie and Rive exports do not include it yet.</p>
+<!-- underline-a-text-FIN -->
 <h3 id="text-on-a-path">Text on a path <a class="anchor" href="#text-on-a-path" aria-label="Link to this section">#</a></h3>
 <p>Add the <b class="ui">Text on a Path</b> effect to the text, then choose the shape to follow. To move the text, move its path. Only the first path of the shape is used.</p>
 <!-- vertical-text-DEBUT -->
@@ -202,6 +239,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

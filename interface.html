@@ -49,6 +49,7 @@
 <li><b class="ui">Select</b>: one click. <kbd>Shift</kbd> selects up to a row, <kbd>Cmd</kbd> adds or removes.</li>
 <li><b class="ui">Open</b>: double-click. A comp opens, a folder unfolds, media is added to the open comp.</li>
 <li><b class="ui">Place</b>: drag an item to the timeline or the view. The <b class="ui">+</b> that shows at the end of the row does the same.</li>
+<li><strong>Swap</strong>: hold <kbd>Alt</kbd> and drag an item onto a layer. The layer takes this footage and keeps its size, its keyframes and its effects. Image sequences cannot do this yet.</li>
 <li><b class="ui">File</b>: drag an item onto a folder. The button at the bottom makes a folder around the selection.</li>
 <li><b class="ui">View</b>: as a list or a grid, with the buttons at the bottom. The slider sets the size of the thumbnails. In the grid, a folder shows what it holds.</li>
 <li><b class="ui">Filter</b>: the row of icons shows only comps, images, videos, sounds, what the open comp uses, or what nothing uses. Hover an icon to read its name.</li>
@@ -57,6 +58,7 @@
 </ul>
 <p>The colored edge on the left is the label. Click it to change it: layers placed afterwards take it.</p>
 <p>Right-click an item: where it is used, select the layers using it, replace or reload the file, show it on disk, remove it. <kbd>Delete</kbd> removes too; an item still in use stays.</p>
+<p>The other way round, <b class="ui">Layer <span aria-hidden="true">›</span> Reveal in Project</b> finds the footage or the comp of the selected layer in this panel, and opens the folders that hold it.</p>
 <!-- the-project-panel-FIN -->
 <h3 id="source-viewer">Watch a media before placing it <a class="anchor" href="#source-viewer" aria-label="Link to this section">#</a></h3>
 <p>Click the large thumbnail at the top of the panel: the video, the image sequence or the picture opens over the comp.</p>
@@ -90,6 +92,9 @@
 </ul>
 <p>The bar under the comp sets the display: zoom, resolution, view rotation, fast previews, transparency, guides, region of interest, channels, exposure and snapshot. None of it changes the render.</p>
 <!-- playback-frame-rate-DEBUT -->
+<h3 id="layer-underneath">Reach a layer underneath <a class="anchor" href="#layer-underneath" aria-label="Link to this section">#</a></h3>
+<p>When several layers overlap, right-click in the comp: <b class="ui">Select a Layer Here</b> lists the ones under the mouse, from top to bottom.</p>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Transform <span aria-hidden="true">›</span> Flip Horizontal</b> or <b class="ui">Flip Vertical</b> turns the layer around its anchor point. Its scale keyframes follow, so the motion is mirrored too.</p>
 <h3 id="playback-frame-rate">Frame rate during playback <a class="anchor" href="#playback-frame-rate" aria-label="Link to this section">#</a></h3>
 <p>While the comp plays, its top left corner shows the frames per second. Green: playback keeps up. Red: it does not, and the number of dropped frames appears. You can turn this off in the kit's preferences.</p>
 <!-- playback-frame-rate-FIN -->
@@ -109,7 +114,9 @@
 <figure><a class="shot" href="img/timeline.png"><img src="img/timeline.png" width="1800" height="260" alt="The timeline columns, with the Position rows open under two layers" loading="lazy"></a><figcaption>Columns on the left, bars and keyframes on the right.</figcaption></figure>
 <ul>
 <li><strong>Along the top.</strong> Open comps as tabs, <kbd>+</kbd> for a new comp, the time, playback, the keyframe buttons, search and help.</li>
+<li><strong>Tabs.</strong> Right-click the tab of a comp to close it, close the others, those to its right, or all of them. The comp stays in the project; opening it brings its tab back. When there are too many tabs, a button such as <b class="ui">+14</b> lists the rest.</li>
 <li><strong>Eye, solo, lock.</strong> Click, or drag across several rows at once.</li>
+<li><strong>Together.</strong> On a selected layer, the eye, solo and lock act on all the selected ones. <kbd>Alt</kbd> and click on solo shows only this layer.</li>
 <li><strong>Number.</strong> On the numeric keypad, type a layer's number to select it.</li>
 <li><strong>Switches.</strong> Shy, effects, motion blur, 3D.</li>
 <li><strong><b class="ui">Mode</b>, <b class="ui">Matte</b>, <b class="ui">Parent &amp; link</b>.</strong> See <a href="mattes-blending.html">Masks, mattes and blending modes</a> and <a href="controls.html#parenting">Parenting</a>.</li>
@@ -130,6 +137,7 @@
 <h3 id="gestures-on-the-bars">Gestures on the bars <a class="anchor" href="#gestures-on-the-bars" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>Drag a bar to move it, its edge to change the in or out point.</li>
+<li><kbd>Alt</kbd>+<kbd>Page Up</kbd> and <kbd>Alt</kbd>+<kbd>Page Down</kbd> slide the selected layers by one frame, by ten with <kbd>Shift</kbd>. <kbd>Alt</kbd>+<kbd>Home</kbd> and <kbd>Alt</kbd>+<kbd>End</kbd> take them to the start or the end of the comp. Their keyframes follow.</li>
 <li>On a trimmed video or sound, drag the pale part that sticks out of the bar: the content slides, the in and out points stay. The <kbd>Y</kbd> tool does the same when you drag the bar. Placed comps cannot do this yet.</li>
 <li>Drag a keyframe to move it. Add <kbd>Shift</kbd> to snap, <kbd>Alt</kbd> to <a href="keyframes.html#stretch-keyframes">stretch the selected keyframes</a>.</li>
 <li>Double-click a keyframe to type its value.</li>
@@ -241,6 +249,7 @@
 <li>To keep your own: <b class="ui">Window <span aria-hidden="true">›</span> Layout <span aria-hidden="true">›</span> Save as…</b> To update it: <b class="ui">Save Changes</b>.</li>
 <li>To undo what you moved: <b class="ui">Reset to Saved Layout</b>. To get a kit layout back as it first was: <b class="ui">Restore the Original</b>.</li>
 <li>The same menu swaps the two columns and puts the toolbar on the left, at the top or on the right.</li>
+<li>To see all the tabs of a column at a glance: <b class="ui">Window <span aria-hidden="true">›</span> Layout <span aria-hidden="true">›</span> Tabs as Icons</b> turns their text into icons. Rest the mouse on an icon to read its name; the same line brings the text back. It is a Blender setting: the sidebars of the other editors change too, and a tab without an icon shows its first letters.</li>
 </ul>
 <h2 id="what-changes-in-blender">What Nemo Kit changes in Blender <a class="anchor" href="#what-changes-in-blender" aria-label="Link to this section">#</a></h2>
 <p>Installing it changes none of your settings. The window that opens when you click <b class="ui">Create the Motion workspace</b> says what will change, and you can untick each part.</p>
@@ -255,6 +264,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-project-panel">The Project panel</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#several-viewers">Several viewers</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#comments">Comments</a></li><li><a href="#work-together">Work together</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li><li><a href="#what-changes-in-blender">What Nemo Kit changes in Blender</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

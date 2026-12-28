@@ -36,6 +36,7 @@
 <ul>
 <li>In the timeline, <kbd>E</kbd> shows the layer's effects.</li>
 <li><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> adds the last effect you used.</li>
+<li>Or drag an effect from the list onto a layer, in the comp or in the timeline: the layer under the mouse lights up. On a selected layer, all the selected ones get the effect. <kbd>Esc</kbd> cancels, and so does dropping it in an empty place. A preset drags the same way.</li>
 <li>The search finds an effect by its After Effects name: see the <a href="after-effects.html#effects">name table</a>.</li>
 <li>If the shape has a stroke, <b class="ui">Applies To</b> chooses: <b class="ui">Fill and Stroke</b>, <b class="ui">Fill Only</b> or <b class="ui">Stroke Only</b>.</li>
 </ul>
@@ -58,6 +59,7 @@
 <li>The arrow folds the card. With <kbd>Cmd</kbd>, they all fold.</li>
 <li>The eye turns the effect off without removing it.</li>
 <li>Drag a card by its title to put the effect above or below the others: a blue line shows where it goes, and <kbd>Esc</kbd> cancels. The effects apply from top to bottom. Click one then <kbd>Shift</kbd>+click others to move them together.</li>
+<li><kbd>Cmd</kbd>+<kbd>D</kbd> duplicates the selected effect, right after it, with its settings, its keyframes and its expressions.</li>
 <li><b class="ui">⋯</b> opens its menu: copy, move up, move down, reset, rename, delete.</li>
 <li>A folded card shows a small key if the effect is animated.</li>
 </ul>
@@ -115,6 +117,13 @@
 <tr id="fx-rblur"><td><b class="ui">Zoom and Spin Blur</b></td><td>Blur from a center, zooming or spinning.</td><td>images, adjustment layer</td></tr>
 <tr id="fx-sharp"><td><b class="ui">Sharpen</b></td><td>Sharpens everything below.</td><td>adjustment layer</td></tr>
 </tbody></table></div>
+<p>With <b class="ui">Quality</b> on <b class="ui">Fine</b>, these blurs have no steps and no grain: <b class="ui">Blur</b>, <b class="ui">Motion Streak</b>, <b class="ui">Zoom and Spin Blur</b>, and the soft edges of <b class="ui">Glow</b>, <b class="ui">Shadow</b> and <b class="ui">Mask</b> (0.8.7).</p>
+<ul>
+<li>An effect you add starts on <b class="ui">Fine</b>. In a project made before 0.8.7, effects stay on <b class="ui">Previous</b>: nothing changes until you choose <b class="ui">Fine</b> on their card.</li>
+<li><b class="ui">Fine</b> takes longer to render, above all on a full-frame image.</li>
+<li>On an image, put the blur last. Followed by raised edges, an inside shadow, <b class="ui">Pixelate</b>, tiles or a distortion, it keeps its grain.</li>
+<li>On an adjustment layer there is no <b class="ui">Quality</b> setting: the blur is always fine.</li>
+</ul>
 <h3 id="color-correction">Color Correction <a class="anchor" href="#color-correction" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
@@ -270,6 +279,7 @@
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-boite"><td><b class="ui">Box</b> (0.8.2)</td><td>A box behind the text, its lines, words or letters. <a href="shapes-text.html#a-box-behind-a-text">Learn more</a></td><td>text</td></tr>
+<tr id="fx-souligne"><td><b class="ui">Underline</b> (0.8.7)</td><td>A stroke under the text or a few words, keeping clear of the letters. <a href="shapes-text.html#underline-a-text">Learn more</a></td><td>text</td></tr>
 <tr id="fx-texte"><td><b class="ui">Letter Animation</b></td><td>Animates letters, words or lines.</td><td>shapes, text</td></tr>
 <tr id="fx-vertical"><td><b class="ui">Vertical Text</b></td><td>Writes the text from top to bottom, one column per line. <a href="shapes-text.html#vertical-text">Learn more</a></td><td>text</td></tr>
 <tr id="fx-chemin"><td><b class="ui">Text on a Path</b></td><td>Sets the text along a shape.</td><td>shapes, text</td></tr>
@@ -292,6 +302,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#the-effect-list">The effect list</a></li><li><a href="#effect-cards">Effect cards</a></li><li><a href="#animated-duplicator">Animated Duplicator</a></li><li><a href="#effects-that-need-something">Effects that need something</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

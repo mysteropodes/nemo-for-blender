@@ -49,6 +49,7 @@
 <li><b class="ui">Choisir</b> : un clic. <kbd>Maj</kbd> choisit jusqu'à une ligne, <kbd>Cmd</kbd> ajoute ou retire.</li>
 <li><b class="ui">Ouvrir</b> : double-clic. Une compo s'ouvre, un dossier se déplie, un média s'ajoute à la compo ouverte.</li>
 <li><b class="ui">Poser</b> : tire un élément dans la timeline ou dans la vue. Le <b class="ui">+</b> qui apparaît au bout de la ligne fait pareil.</li>
+<li><strong>Échanger</strong> : tiens <kbd>Alt</kbd> et tire un élément sur un calque. Le calque prend ce média et garde sa taille, ses clés et ses effets. Les suites d'images ne le font pas encore.</li>
 <li><b class="ui">Ranger</b> : tire un élément sur un dossier. Le bouton du bas crée un dossier autour de ce qui est choisi.</li>
 <li><b class="ui">Voir</b> : en liste ou en grille, avec les boutons du bas. Le curseur règle la taille des vignettes. En grille, un dossier montre ce qu'il contient.</li>
 <li><b class="ui">Filtrer</b> : la rangée d'icônes montre seulement les compos, les images, les vidéos, les sons, ce qui sert dans la compo ouverte, ou ce qui ne sert pas. Pose la souris dessus pour lire son nom.</li>
@@ -57,6 +58,7 @@
 </ul>
 <p>Le liseré de couleur à gauche est l'étiquette. Clique dessus pour la changer : les calques posés ensuite la prennent.</p>
 <p>Clic droit sur un élément : où il sert, choisir les calques qui s'en servent, remplacer ou recharger le fichier, le montrer sur le disque, le retirer. <kbd>Suppr</kbd> retire aussi ; un élément encore utilisé reste.</p>
+<p>Dans l'autre sens, <b class="ui">Calque <span aria-hidden="true">›</span> Montrer dans le projet</b> retrouve dans ce volet le média ou la compo du calque choisi, et ouvre les dossiers qui le contiennent.</p>
 <!-- the-project-panel-FIN -->
 <h3 id="source-viewer">Regarder un média avant de le poser <a class="anchor" href="#source-viewer" aria-label="Lien vers cette section">#</a></h3>
 <p>Clique sur la grande vignette, en haut du volet : la vidéo, la suite d'images ou l'image s'ouvre par-dessus la compo.</p>
@@ -90,6 +92,9 @@
 </ul>
 <p>La barre sous la compo règle l'affichage : zoom, résolution, rotation de la vue, aperçus rapides, transparence, repères, zone cible, couches, exposition et instantané. Rien de tout cela ne change le rendu.</p>
 <!-- playback-frame-rate-DEBUT -->
+<h3 id="layer-underneath">Atteindre un calque caché dessous <a class="anchor" href="#layer-underneath" aria-label="Lien vers cette section">#</a></h3>
+<p>Quand plusieurs calques se recouvrent, fais un clic droit dans la compo : <b class="ui">Choisir un calque ici</b> donne la liste de ceux qui sont sous la souris, de haut en bas.</p>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Géométrie <span aria-hidden="true">›</span> Retourner horizontalement</b> ou <b class="ui">Retourner verticalement</b> retourne le calque autour de son point d'ancrage. Ses clés d'échelle suivent : le mouvement aussi est en miroir.</p>
 <h3 id="playback-frame-rate">La cadence pendant la lecture <a class="anchor" href="#playback-frame-rate" aria-label="Lien vers cette section">#</a></h3>
 <p>Pendant la lecture, le coin en haut à gauche de la compo montre les images par seconde. Vert : la lecture tient la cadence. Rouge : elle en perd, et le nombre d'images sautées s'affiche. Ça se coupe dans les préférences du kit.</p>
 <!-- playback-frame-rate-FIN -->
@@ -109,7 +114,9 @@
 <figure><a class="shot" href="../img/timeline.png"><img src="../img/timeline.png" width="1800" height="260" alt="Les colonnes de la timeline, avec les lignes Position ouvertes sous deux calques" loading="lazy"></a><figcaption>À gauche les colonnes, à droite les barres et les clés.</figcaption></figure>
 <ul>
 <li><strong>Au-dessus.</strong> Les compos ouvertes en onglets, le <kbd>+</kbd> pour une nouvelle compo, le temps, la lecture, les boutons des clés, la recherche et l'aide.</li>
+<li><strong>Onglets.</strong> Clic droit sur l'onglet d'une compo pour le fermer, fermer les autres, ceux de droite, ou tous. La compo reste dans le projet ; l'ouvrir remet son onglet. Quand il y a trop d'onglets, un bouton comme <b class="ui">+14</b> liste le reste.</li>
 <li><strong>Œil, solo, cadenas.</strong> Clique, ou glisse sur plusieurs lignes à la fois.</li>
+<li><strong>Ensemble.</strong> Sur un calque choisi, l'œil, le solo et le cadenas agissent sur tous ceux qui sont choisis. <kbd>Alt</kbd> et clic sur le solo ne montre que ce calque.</li>
 <li><strong>Numéro.</strong> Avec le pavé numérique, tape le numéro d'un calque pour le choisir.</li>
 <li><strong>Interrupteurs.</strong> Timide, effets, flou de mouvement, 3D.</li>
 <li><strong><b class="ui">Mode</b>, <b class="ui">Cache</b>, <b class="ui">Parent et lien</b>.</strong> Voir <a href="mattes-blending.html">Masques, caches et modes de fusion</a> et <a href="controls.html#parenting">Parents</a>.</li>
@@ -130,6 +137,7 @@
 <h3 id="gestures-on-the-bars">Les gestes sur les barres <a class="anchor" href="#gestures-on-the-bars" aria-label="Lien vers cette section">#</a></h3>
 <ul>
 <li>Glisse une barre pour la déplacer, son bord pour changer l'entrée ou la sortie.</li>
+<li><kbd>Alt</kbd>+<kbd>Page préc.</kbd> et <kbd>Alt</kbd>+<kbd>Page suiv.</kbd> glissent les calques choisis d'une image, de dix avec <kbd>Maj</kbd>. <kbd>Alt</kbd>+<kbd>Début</kbd> et <kbd>Alt</kbd>+<kbd>Fin</kbd> les amènent au début ou à la fin de la compo. Leurs clés suivent.</li>
 <li>Sur une vidéo ou un son coupé, tire la partie pâle qui dépasse de la barre : le contenu glisse, l'entrée et la sortie ne bougent pas. L'outil <kbd>Y</kbd> fait pareil en tirant la barre. Les compos posées ne le font pas encore.</li>
 <li>Glisse une clé pour la déplacer. Ajoute <kbd>Maj</kbd> pour l'aimanter, <kbd>Alt</kbd> pour <a href="keyframes.html#stretch-keyframes">étirer les clés choisies</a>.</li>
 <li>Double-clique sur une clé pour taper sa valeur.</li>
@@ -241,6 +249,7 @@
 <li>Pour garder la tienne : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition <span aria-hidden="true">›</span> Enregistrer sous…</b> Pour la mettre à jour : <b class="ui">Enregistrer les changements</b>.</li>
 <li>Pour annuler ce que tu as déplacé : <b class="ui">Revenir à la disposition enregistrée</b>. Pour retrouver une disposition du kit comme au premier jour : <b class="ui">Remettre celle d&#x27;origine</b>.</li>
 <li>Le même menu échange les deux colonnes et met la barre d'outils à gauche, en haut ou à droite.</li>
+<li>Pour voir d'un coup d'œil tous les onglets d'une colonne : <b class="ui">Fenêtre <span aria-hidden="true">›</span> Disposition <span aria-hidden="true">›</span> Onglets en icônes</b> remplace leur texte par des icônes. Laisse la souris sur une icône pour lire son nom ; la même ligne remet le texte. C'est un réglage de Blender : les volets latéraux des autres éditeurs changent aussi, et un onglet sans icône y montre ses premières lettres.</li>
 </ul>
 <h2 id="what-changes-in-blender">Ce que Nemo Kit change dans Blender <a class="anchor" href="#what-changes-in-blender" aria-label="Lien vers cette section">#</a></h2>
 <p>L'installer ne change aucun de tes réglages. La fenêtre qui s'ouvre quand tu cliques <b class="ui">Créer l'espace Motion</b> dit ce qui va changer, et tu peux décocher chaque partie.</p>
@@ -255,6 +264,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-project-panel">Le panneau Projet</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#several-viewers">Plusieurs viewers</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#comments">Commentaires</a></li><li><a href="#work-together">Travailler à plusieurs</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li><li><a href="#what-changes-in-blender">Ce que Nemo Kit change dans Blender</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

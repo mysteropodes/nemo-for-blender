@@ -40,6 +40,7 @@
 <ul>
 <li>Tu peux coller un SVG copié depuis Figma avec <kbd>Cmd</kbd>+<kbd>V</kbd>.</li>
 <li>Les images liées à un SVG doivent rester à côté du fichier.</li>
+<li>Dans un SVG ou un PDF, un groupe transparent dont les formes se recouvrent arrive dans un dossier <b class="ui">D'un bloc</b> : il s'efface en entier.</li>
 <li>Pour changer un fichier : <b class="ui">Calque <span aria-hidden="true">›</span> Remplacer le média…</b> S'il a changé sur le disque : <b class="ui">Calque <span aria-hidden="true">›</span> Recharger le métrage</b>.</li>
 </ul>
 <!-- import-from-figma-DEBUT -->
@@ -106,6 +107,13 @@
 <!-- from-another-project-FIN -->
 <h3 id="sound">Son <a class="anchor" href="#sound" aria-label="Lien vers cette section">#</a></h3>
 <p><kbd>L</kbd> montre le niveau audio du calque. <b class="ui">Animation <span aria-hidden="true">›</span> Convertir l&#x27;audio en images clés</b> en tire des clés.</p>
+<p>Pour faire monter ou descendre un son, choisis son calque : deux points apparaissent en haut de sa barre, dans la timeline. Tire-les vers l'intérieur, la forme d'onde montre le fondu.</p>
+<ul>
+<li><b class="ui">Fondus</b>, sous le niveau dans <b class="ui">Propriétés</b>, prend les deux longueurs au clavier, en images.</li>
+<li>Clic droit sur le calque, <b class="ui">Fondu du son <span aria-hidden="true">›</span> Fondu enchaîné</b> : chaque son choisi passe au suivant, là où ils se recouvrent. S'ils se touchent seulement, ils sont prolongés.</li>
+<li>Le fondu suit le calque quand tu le déplaces, le raccourcis ou le scindes. <b class="ui">Retirer les fondus</b> l'enlève.</li>
+<li>Une vidéo qui a du son se règle de la même façon.</li>
+</ul>
 <h2 id="export-a-video">Exporter une vidéo <a class="anchor" href="#export-a-video" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Fichier <span aria-hidden="true">›</span> Exporter</b>, puis le format. <b class="ui">Durée</b> prend <b class="ui">Compo entière</b> ou <b class="ui">Zone de travail</b>.</p>
 <div class="table"><table class="c2">
@@ -168,6 +176,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#import">Importer</a></li><li><a href="#import-from-figma">Importer de Figma</a></li><li><a href="#play-a-riv-file">Lire un fichier .riv</a></li><li><a href="#vectorize-an-image">Vectoriser une image</a></li><li><a href="#from-another-project">Reprendre des calques d'un autre projet</a></li><li><a href="#export-a-video">Exporter une vidéo</a></li><li><a href="#export-an-svg">Exporter en SVG</a></li><li><a href="#gif-and-lottie">GIF et Lottie</a></li><li><a href="#kitsu">Kitsu</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

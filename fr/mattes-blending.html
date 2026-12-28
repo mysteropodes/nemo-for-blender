@@ -52,6 +52,7 @@
 <li>Sous la liste, le masque choisi a ses réglages : <b class="ui">Tracé</b>, <b class="ui">Bord doux</b>, <b class="ui">Opacité</b> et <b class="ui">Extension</b>, qui l'élargit ou le resserre. Chacun a son chronomètre.</li>
 <li>Pour retoucher un tracé, clique sur le nom du masque : la plume est prête. Double-clique sur son nom dans la timeline pour le renommer.</li>
 <li>Clic droit sur sa ligne dans la timeline : dupliquer, monter, descendre ou supprimer.</li>
+<li>Quand sa ligne est choisie, <kbd>Cmd</kbd>+<kbd>D</kbd> duplique le masque et <kbd>Suppr</kbd> l'enlève. Le calque reste.</li>
 </ul>
 <p class="note">Sur une compo posée, un bord doux peut laisser voir un calque de dessous là où deux calques se recouvrent. Coche alors <b class="ui">Découper la compo comme une image</b>, sous la liste.</p>
 <!-- several-masks-FIN -->
@@ -99,6 +100,9 @@
 <p>La liste ouverte, passe la souris sur un mode : la compo le montre aussitôt. Les flèches et la molette marchent aussi. Rien ne change dans le projet tant que tu n'as pas cliqué : sors de la liste ou appuie sur <kbd>Échap</kbd>, et la compo revient comme avant. Un clic garde le mode, et s'annule en une fois. Avec plusieurs calques sélectionnés, ils changent tous ensemble.</p>
 <figure><video class="clip" src="../media/help/modes.mp4" poster="../media/help/modes.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="La compo change quand la souris passe sur la liste des modes"></video><figcaption>La liste ouverte, la souris va d'un mode à l'autre : la compo suit.</figcaption></figure>
 <p class="note">Cet aperçu se voit dans la vue principale, pas dans les viewers ajoutés. La vue montre les modes de fusion à partir de Blender 5.3. Dans Blender 5.2, ils se voient au rendu seulement.</p>
+<h3 id="preserve-transparency">Rester sur ce qui est dessous <a class="anchor" href="#preserve-transparency" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Garder la transparence du dessous</b> ne montre le calque que là où il y a déjà une image sous lui : une ombre ou une texture reste sur le personnage et ne déborde pas sur le fond. La case est aussi dans <b class="ui">Propriétés</b>, et un <b class="ui">T</b> à côté du mode le montre dans la timeline. Cela marche avec tous les modes de fusion, sur un calque ou sur un dossier.</p>
+<p class="note">Tout ce qui est dessous compte : au-dessus d'un solide qui remplit la compo, rien n'est coupé. Mets alors le calque et ce qu'il doit suivre dans un dossier <a href="folders-comps.html#as-one-image">D'un bloc</a>. Les exports SVG et Rive laissent ce réglage de côté, et te le disent.</p>
 <h2 id="adjustment-layer">Calque d'effets <a class="anchor" href="#adjustment-layer" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Calque <span aria-hidden="true">›</span> Nouveau <span aria-hidden="true">›</span> Calque d&#x27;effets</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) : ses effets touchent tout ce qui est dessous. Dans un dossier, il ne touche que le contenu de ce dossier.</p>
 <figure><video class="clip" src="../media/help/adjustment-layer.mp4" poster="../media/help/adjustment-layer.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Du grain ajouté à tous les calques du dessous"></video><figcaption>Du grain sur le calque d'effets : toute l'étiquette le reçoit.</figcaption></figure>
@@ -106,6 +110,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#mask-an-image">Masquer une image</a></li><li><a href="#several-masks">Plusieurs masques sur un calque</a></li><li><a href="#track-mattes">Caches</a></li><li><a href="#cut-out-a-subject">Détourer un sujet</a></li><li><a href="#blending-modes">Modes de fusion</a></li><li><a href="#adjustment-layer">Calque d'effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

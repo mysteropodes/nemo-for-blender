@@ -36,6 +36,7 @@
 <ul>
 <li>Dans la timeline, <kbd>E</kbd> montre les effets du calque.</li>
 <li><kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>Maj</kbd>+<kbd>E</kbd> pose le dernier effet utilisé.</li>
+<li>Ou tire un effet de la liste sur un calque, dans la compo ou dans la timeline : le calque sous la souris s'allume. Sur un calque choisi, tous ceux qui sont choisis reçoivent l'effet. <kbd>Échap</kbd> abandonne, comme lâcher dans le vide. Un préréglage se tire pareil.</li>
 <li>La recherche trouve un effet par son nom d'After Effects : voir la <a href="after-effects.html#effects">correspondance</a>.</li>
 <li>Si la forme a un contour, <b class="ui">Agit sur</b> choisit : <b class="ui">Fond et contour</b>, <b class="ui">Fond seul</b> ou <b class="ui">Contour seul</b>.</li>
 </ul>
@@ -58,6 +59,7 @@
 <li>La flèche replie la carte. Avec <kbd>Cmd</kbd>, elles se replient toutes.</li>
 <li>L'œil éteint l'effet sans l'enlever.</li>
 <li>Tirer une carte par son titre range l'effet au-dessus ou au-dessous des autres : un trait bleu montre où il ira, <kbd>Échap</kbd> abandonne. Les effets s'appliquent de haut en bas. Cliquer sur un effet puis <kbd>Maj</kbd>+clic sur d'autres : ils se déplacent ensemble.</li>
+<li><kbd>Cmd</kbd>+<kbd>D</kbd> duplique l'effet choisi, juste après lui, avec ses réglages, ses clés et ses expressions.</li>
 <li><b class="ui">⋯</b> ouvre son menu : copier, monter, descendre, réinitialiser, renommer, supprimer.</li>
 <li>Une carte repliée porte une petite clé si l'effet est animé.</li>
 </ul>
@@ -115,6 +117,13 @@
 <tr id="fx-rblur"><td><b class="ui">Flou zoom et rotation</b></td><td>Flou qui part d'un centre, en zoom ou en tournant.</td><td>images, calque d'effets</td></tr>
 <tr id="fx-sharp"><td><b class="ui">Netteté</b></td><td>Accentue les détails de tout ce qui est dessous.</td><td>calque d'effets</td></tr>
 </tbody></table></div>
+<p>Avec <b class="ui">Qualité</b> sur <b class="ui">Fine</b>, ces flous n'ont ni marches ni grain : <b class="ui">Flou</b>, <b class="ui">Flou filé</b>, <b class="ui">Flou zoom et rotation</b>, et les bords doux de <b class="ui">Lueur</b>, <b class="ui">Ombre</b> et <b class="ui">Masque</b> (0.8.7).</p>
+<ul>
+<li>Un effet que tu ajoutes part sur <b class="ui">Fine</b>. Dans un projet d'avant la 0.8.7, les effets restent sur <b class="ui">Ancienne</b> : rien ne change tant que tu ne choisis pas <b class="ui">Fine</b> sur leur carte.</li>
+<li><b class="ui">Fine</b> demande plus de temps au rendu, surtout sur une image plein cadre.</li>
+<li>Sur une image, mets le flou en dernier. Suivi d'un relief, d'une ombre intérieure, de <b class="ui">Pixelliser</b>, de tuiles ou d'une déformation, il garde son grain.</li>
+<li>Sur un calque d'effets, il n'y a pas de réglage <b class="ui">Qualité</b> : le flou y est toujours fin.</li>
+</ul>
 <h3 id="color-correction">Correction colorimétrique <a class="anchor" href="#color-correction" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
@@ -270,6 +279,7 @@
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-boite"><td><b class="ui">Boîte</b> (0.8.2)</td><td>Une boîte derrière le texte, ses lignes, ses mots ou ses lettres. <a href="shapes-text.html#a-box-behind-a-text">En savoir plus</a></td><td>texte</td></tr>
+<tr id="fx-souligne"><td><b class="ui">Soulignement</b> (0.8.7)</td><td>Un trait sous le texte ou quelques mots, qui s'écarte des lettres. <a href="shapes-text.html#underline-a-text">En savoir plus</a></td><td>texte</td></tr>
 <tr id="fx-texte"><td><b class="ui">Animation par lettre</b></td><td>Anime les lettres, les mots ou les lignes.</td><td>formes, texte</td></tr>
 <tr id="fx-vertical"><td><b class="ui">Texte vertical</b></td><td>Écrit le texte de haut en bas, une colonne par ligne. <a href="shapes-text.html#vertical-text">En savoir plus</a></td><td>texte</td></tr>
 <tr id="fx-chemin"><td><b class="ui">Texte sur un tracé</b></td><td>Pose le texte le long d'une forme.</td><td>formes, texte</td></tr>
@@ -292,6 +302,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#the-effect-list">La liste d'effets</a></li><li><a href="#effect-cards">Les cartes d'effet</a></li><li><a href="#animated-duplicator">Duplicateur animé</a></li><li><a href="#effects-that-need-something">Effets qui demandent quelque chose</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

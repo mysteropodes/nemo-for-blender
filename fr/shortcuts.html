@@ -25,7 +25,7 @@
 <main id="main">
 <h1>Raccourcis</h1>
 <p class="lead">Tous les raccourcis clavier de Nemo Kit, par sujet.</p>
-<p class="note">Sur Windows et Linux, lis Ctrl à la place de Cmd. Une touche va au volet qui est sous la souris : mets-la sur la compo ou sur la timeline. Les raccourcis marchent aussi depuis <b class="ui">Projet</b>, <b class="ui">Propriétés</b> et <b class="ui">Effets</b>.</p>
+<p class="note">Sur Windows et Linux, lis Ctrl à la place de Cmd. Une touche va au volet qui est sous la souris : mets-la sur la compo ou sur la timeline. Les raccourcis marchent aussi depuis <b class="ui">Projet</b>, <b class="ui">Propriétés</b> et <b class="ui">Effets</b>, même quand la souris est sur un champ ou un bouton.</p>
 <p>Dans la timeline, <kbd>F1</kbd> montre ces touches à l'écran. Les menus les affichent aussi. <kbd>Ctrl</kbd>+<kbd>Espace</kbd> cherche une commande par son nom.</p>
 <p>Sur un clavier français, c'est le signe tapé qui compte, pour <kbd>/</kbd>, <kbd>.</kbd>, <kbd>&#x27;</kbd>, <kbd>[</kbd> et <kbd>]</kbd>.</p>
 <h2 id="tools">Outils <a class="anchor" href="#tools" aria-label="Lien vers cette section">#</a></h2>
@@ -99,7 +99,9 @@
 <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Amène l'entrée ou la sortie à la tête de lecture</td></tr>
 <tr><td><kbd>Maj</kbd>+<kbd>I</kbd> / <kbd>Maj</kbd>+<kbd>O</kbd></td><td>Pareil, sur un clavier AZERTY</td></tr>
 <tr><td><kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>Alt</kbd>+<kbd>]</kbd></td><td>Coupe ici, ou <kbd>Alt</kbd>+<kbd>I</kbd> / <kbd>Alt</kbd>+<kbd>O</kbd></td></tr>
-<tr><td><kbd>Cmd</kbd>+<kbd>D</kbd></td><td>Dupliquer</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>D</kbd></td><td>Dupliquer le calque, ou l'effet ou le masque choisi</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Page préc.</kbd> / <kbd>Alt</kbd>+<kbd>Page suiv.</kbd></td><td>Glisse le calque d'une image, de dix avec <kbd>Maj</kbd></td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Début</kbd> / <kbd>Alt</kbd>+<kbd>Fin</kbd></td><td>Amène le calque au début ou à la fin de la compo</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>D</kbd></td><td>Scinder</td></tr>
 <tr><td><kbd>Entrée</kbd></td><td>Renommer</td></tr>
 <tr><td><kbd>Cmd</kbd>+<kbd>G</kbd> / <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>G</kbd></td><td>Dossier, dégrouper</td></tr>
@@ -163,6 +165,15 @@
 </tbody></table></div>
 <p>Le reste est dans <a href="mattes-blending.html#mask-feather">Adoucir le bord par endroits</a>.</p>
 <!-- mask-feather-FIN -->
+<h2 id="text">Texte <a class="anchor" href="#text" aria-label="Lien vers cette section">#</a></h2>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>,</kbd> / <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>.</kbd></td><td>Taille du texte choisi, de dix pixels avec <kbd>Alt</kbd></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>↑</kbd> / <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>↓</kbd></td><td>En écrivant : taille des lettres</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd></td><td>En écrivant : écartement des lettres</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd></td><td>En écrivant : interligne</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>L</kbd> <kbd>C</kbd> <kbd>R</kbd></td><td>En écrivant : aligner à gauche, au centre, à droite</td></tr>
+</tbody></table></div>
 <h2 id="copy">Copier <a class="anchor" href="#copy" aria-label="Lien vers cette section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead><tbody>
@@ -192,6 +203,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#tools">Outils</a></li><li><a href="#show-properties">Afficher les propriétés</a></li><li><a href="#keyframes">Clés</a></li><li><a href="#time">Temps</a></li><li><a href="#layers">Calques</a></li><li><a href="#create">Créer</a></li><li><a href="#in-the-comp">Dans la compo</a></li><li><a href="#mask-feather">Plume de contour progressif</a></li><li><a href="#copy">Copier</a></li><li><a href="#panels-effects-and-rendering">Volets, effets et rendu</a></li><li><a href="#2d-animation">Animation 2D</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

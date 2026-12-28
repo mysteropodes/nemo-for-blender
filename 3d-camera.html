@@ -79,6 +79,37 @@
 <li>The scene and the comp share the same frame number.</li>
 <li>When the 3D camera has depth of field, blending modes show in the render, not in the viewer.</li>
 </ul>
+<h3 id="objects-3d">Animate the objects of the 3D scene <a class="anchor" href="#objects-3d" aria-label="Link to this section">#</a></h3>
+<p>Each object of your 3D scene is animated from the comp, like a layer. No need to leave the timeline.</p>
+<ol>
+<li>Click the triangle of the 3D scene, in the timeline. Its objects appear below: children under their parent, collections as folders.</li>
+<li>Click the triangle of an object: <b class="ui">Position</b>, <b class="ui">Rotation</b> and <b class="ui">Scale</b>. A light also has its intensity, a camera its focal length.</li>
+<li>Start a stopwatch, move the playhead, change the value. Keyframes, easing and the graph work as on a layer.</li>
+</ol>
+<p>Once the 3D scene is unfolded, you can also work in the picture:</p>
+<ul>
+<li>A click takes the whole group. A double-click goes one step down, to one of its parts. <kbd>Cmd</kbd>+click (<kbd>Ctrl</kbd> on Windows and Linux) takes the exact object.</li>
+<li>Drag a selected object to move it. With <kbd>Shift</kbd>, it stays at the same height. The colored arrows, or the <kbd>X</kbd>, <kbd>Y</kbd> and <kbd>Z</kbd> keys while you drag, follow one axis.</li>
+<li>An object that is not selected never moves by accident.</li>
+</ul>
+<p>Right-click an object to open it in the 3D scene, show what is animated, or fold everything back. The search field of the timeline finds objects too.</p>
+<!-- objects-3d-FIN -->
+<h3 id="materials-3d">Material, opacity and effects of a 3D object <a class="anchor" href="#materials-3d" aria-label="Link to this section">#</a></h3>
+<p>Select an object of the 3D scene. <b class="ui">Properties</b> shows its opacity and twelve looks as pictures.</p>
+<figure><a class="shot" href="img/materials-3d.png"><img src="img/materials-3d.png" width="1068" height="376" alt="The twelve looks on the same red object" loading="lazy"></a><figcaption>Matte, Satin, Plastic, Metal, Chrome, Gold, then Glass, Frosted Glass, Neon, Iridescent, Flat and Cartoon.</figcaption></figure>
+<ol>
+<li>Click a picture. The object takes this look; on a group, everything it holds takes it.</li>
+<li>Adjust the settings below: color, shine, metal, transparency, light.</li>
+<li>Click the stopwatch next to <b class="ui">Material</b>, move the playhead, then click another picture: one look glides into the other.</li>
+</ol>
+<p>The material you made in the 3D scene is never touched. <b class="ui">Back to Its Original Material</b> brings it back.</p>
+<ul>
+<li><b>A material made in Blender</b>: choose it in <b class="ui">Project Materials</b>, under the pictures. The button next to it opens its nodes in a separate window, and the comp follows.</li>
+<li><b>Opacity</b>: animated like the one of a layer. A group passes it on to what it holds.</li>
+<li><b>Start and end</b>: in the timeline, drag the ends of the object's bar, or the bar itself.</li>
+<li><b>Effects</b>: <b class="ui">Rim Light</b>, <b class="ui">Dissolve</b>, <b class="ui">Twist</b>, <b class="ui">Swirl</b> and <b class="ui">Burst</b>, plus the color effects of the layers.</li>
+</ul>
+<p>A blur, a glow or a shadow works on the whole picture: put it on the 3D scene's layer.</p>
 <h2 id="solids">Solids <a class="anchor" href="#solids" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>The cube in the toolbar draws <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b> and <b class="ui">3D cone</b>.</li>
@@ -92,11 +123,12 @@
 <li>One camera per comp.</li>
 <li>One 3D scene per comp. It cannot be copied, split or put in a folder.</li>
 <li>A 3D comp placed inside another shows as a flat picture, <a href="folders-comps.html#through-its-camera">through its camera</a>.</li>
+<li>The positions of 3D objects are in the units of the 3D scene, not in pixels. An object takes no blending mode and no expression. A look put over a material made in Blender keeps only its color, its image and its relief.</li>
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions-scripts.html"><small>Previous</small>Expressions and scripts</a><a rel="next" href="2d-animation.html"><small>Next</small>2D animation</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#scene-in-comp">Your 3D scene in the comp</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

@@ -35,10 +35,24 @@
 <ul>
 <li>Hold <kbd>Shift</kbd> to add a property to those already shown.</li>
 <li><kbd>U</kbd> shows the animated properties. <kbd>U</kbd> twice shows the ones you modified.</li>
+<li>The diamond adds or removes the keyframe at the playhead. Press it and drag over the diamonds of other properties: they all do the same.</li>
 <li><kbd>J</kbd> and <kbd>K</kbd> jump to the previous and next keyframe.</li>
 <li>Click a property's name to select all its keyframes. <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> selects every visible keyframe.</li>
+<li>Right-click a keyframe, then <b class="ui">Select More Keys</b>: the previous ones, the following ones, or those with the same value.</li>
 <li>Double-click a keyframe to type its value.</li>
 <li>Right-click a property to split its dimensions, reset it, copy or paste.</li>
+</ul>
+<h3 id="paste-on-layers">Copy keyframes to other layers <a class="anchor" href="#paste-on-layers" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Select the keyframes in the timeline, on one or several layers, then <kbd>Cmd</kbd>+<kbd>C</kbd>.</li>
+<li>Select the layers that will receive them, and place the playhead.</li>
+<li><kbd>Cmd</kbd>+<kbd>V</kbd>. The gaps between the keyframes are kept.</li>
+</ol>
+<ul>
+<li><strong>From one layer</strong>: every selected layer receives the keyframes.</li>
+<li><strong>From several layers</strong>: the first copied layer goes to the first selected one, the second to the second, from top to bottom in the timeline.</li>
+<li>More layers selected than copied: it starts over from the first. Fewer: the last copied ones are left out.</li>
+<li>With only the original layers selected, or none, the keyframes return to them.</li>
 </ul>
 <h3 id="stretch-keyframes">Stretch keyframes <a class="anchor" href="#stretch-keyframes" aria-label="Link to this section">#</a></h3>
 <ol>
@@ -132,6 +146,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#music-tempo">Music tempo</a></li><li><a href="#video-and-time">Video and time</a></li><li><a href="#smooth-slow-motion">Slow a video down without stutter</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

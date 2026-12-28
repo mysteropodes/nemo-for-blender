@@ -79,6 +79,37 @@
 <li>La scène et la compo sont toujours à la même image.</li>
 <li>Quand la caméra 3D a un flou de profondeur, les modes de fusion se voient au rendu, pas dans la vue.</li>
 </ul>
+<h3 id="objects-3d">Animer les objets de la scène 3D <a class="anchor" href="#objects-3d" aria-label="Lien vers cette section">#</a></h3>
+<p>Chaque objet de la scène 3D s'anime depuis la compo, comme un calque, sans quitter la timeline.</p>
+<ol>
+<li>Cliquer sur le triangle de la scène 3D, dans la timeline. Ses objets apparaissent dessous : les enfants sous leur parent, les collections en dossiers.</li>
+<li>Cliquer sur le triangle d'un objet : <b class="ui">Position</b>, <b class="ui">Rotation</b> et <b class="ui">Échelle</b>. Une lumière a aussi son intensité, une caméra sa focale.</li>
+<li>Lancer un chronomètre, déplacer la tête de lecture, changer la valeur. Les clés, les lissages et le graphe marchent comme sur un calque.</li>
+</ol>
+<p>Quand la scène 3D est dépliée, tout se fait aussi dans l'image :</p>
+<ul>
+<li>Un clic prend le groupe entier. Un double-clic descend d'un cran, vers une de ses parties. <kbd>Cmd</kbd>+clic (<kbd>Ctrl</kbd> sur Windows et Linux) prend l'objet exact.</li>
+<li>Tirer un objet choisi pour le déplacer. Avec <kbd>Maj</kbd>, il reste à la même hauteur. Les flèches de couleur, ou les touches <kbd>X</kbd>, <kbd>Y</kbd> et <kbd>Z</kbd> en tirant, suivent un seul axe.</li>
+<li>Un objet qui n'est pas choisi ne bouge jamais par accident.</li>
+</ul>
+<p>Un clic droit sur un objet l'ouvre dans la scène 3D, montre ce qui est animé, ou replie tout. Le champ de recherche de la timeline trouve aussi les objets.</p>
+<!-- objects-3d-FIN -->
+<h3 id="materials-3d">Matière, opacité et effets d'un objet 3D <a class="anchor" href="#materials-3d" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisir un objet de la scène 3D. <b class="ui">Propriétés</b> montre son opacité et douze aspects en images.</p>
+<figure><a class="shot" href="../img/materials-3d.png"><img src="../img/materials-3d.png" width="1068" height="376" alt="Les douze aspects sur le même objet rouge" loading="lazy"></a><figcaption>Mat, Satiné, Plastique, Métal, Chrome, Or, puis Verre, Verre dépoli, Néon, Irisé, Aplat et Cartoon.</figcaption></figure>
+<ol>
+<li>Cliquer sur une image. L'objet prend cet aspect ; dans un groupe, tout ce qu'il porte le prend.</li>
+<li>Régler ce qu'il y a dessous : couleur, brillance, métal, transparence, lumière.</li>
+<li>Cliquer sur le chronomètre à côté de <b class="ui">Matière</b>, déplacer la tête de lecture, puis cliquer sur une autre image : un aspect glisse vers l'autre.</li>
+</ol>
+<p>La matière faite dans la scène 3D n'est jamais modifiée. <b class="ui">Reprendre sa matière d'origine</b> la fait revenir.</p>
+<ul>
+<li><b>Une matière faite dans Blender</b> : la choisir dans <b class="ui">Matières du projet</b>, sous les images. Le bouton à côté ouvre ses nœuds dans une fenêtre à part, et la compo suit.</li>
+<li><b>Opacité</b> : elle s'anime comme celle d'un calque. Un groupe la donne à ce qu'il porte.</li>
+<li><b>Début et fin</b> : dans la timeline, tirer les bouts de la barre de l'objet, ou la barre elle-même.</li>
+<li><b>Effets</b> : <b class="ui">Contour lumineux</b>, <b class="ui">Dissolution</b>, <b class="ui">Torsion</b>, <b class="ui">Remous</b> et <b class="ui">Éclatement</b>, plus les effets de couleur des calques.</li>
+</ul>
+<p>Un flou, une lueur ou une ombre agit sur toute l'image : le poser sur le calque de la scène 3D.</p>
 <h2 id="solids">Volumes <a class="anchor" href="#solids" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Le cube de la barre d'outils dessine <b class="ui">Cube 3D</b>, <b class="ui">Sphère 3D</b>, <b class="ui">Cylindre 3D</b> et <b class="ui">Cône 3D</b>.</li>
@@ -92,11 +123,12 @@
 <li>Une seule caméra par compo.</li>
 <li>Une seule scène 3D par compo. Elle ne se copie pas, ne se coupe pas en deux et ne se range pas dans un dossier.</li>
 <li>Une compo 3D posée dans une autre se montre à plat, <a href="folders-comps.html#through-its-camera">par sa caméra</a>.</li>
+<li>Les positions des objets 3D sont dans les unités de la scène 3D, pas en pixels. Un objet ne prend ni mode de fusion ni expression. Un aspect posé sur une matière faite dans Blender n'en garde que la couleur, l'image et le relief.</li>
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="expressions-scripts.html"><small>Précédent</small>Expressions et scripts</a><a rel="next" href="2d-animation.html"><small>Suivant</small>Animation 2D</a></nav>
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#scene-in-comp">Votre scène 3D dans la compo</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

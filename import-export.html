@@ -40,6 +40,7 @@
 <ul>
 <li>You can paste an SVG copied from Figma with <kbd>Cmd</kbd>+<kbd>V</kbd>.</li>
 <li>Images linked to an SVG must stay next to the file.</li>
+<li>In an SVG or a PDF, a transparent group whose shapes overlap comes in as a folder set to <b class="ui">As One Image</b>: it fades as a whole.</li>
 <li>To swap a file: <b class="ui">Layer <span aria-hidden="true">›</span> Replace footage…</b> If it changed on disk: <b class="ui">Layer <span aria-hidden="true">›</span> Reload Footage</b>.</li>
 </ul>
 <!-- import-from-figma-DEBUT -->
@@ -106,6 +107,13 @@
 <!-- from-another-project-FIN -->
 <h3 id="sound">Sound <a class="anchor" href="#sound" aria-label="Link to this section">#</a></h3>
 <p><kbd>L</kbd> shows the layer's audio level. <b class="ui">Animation <span aria-hidden="true">›</span> Convert audio to keyframes</b> makes keyframes from it.</p>
+<p>To fade a sound in or out, select its layer: two dots appear at the top of its bar, in the timeline. Drag them inwards, and the waveform shows the fade.</p>
+<ul>
+<li><b class="ui">Fades</b>, under the level in <b class="ui">Properties</b>, takes the two lengths from the keyboard, in frames.</li>
+<li>Right-click the layer, <b class="ui">Sound Fade <span aria-hidden="true">›</span> Crossfade</b>: each selected sound goes into the next one, where they overlap. If they only touch, they are extended.</li>
+<li>The fade follows the layer when you move, trim or split it. <b class="ui">Remove Fades</b> takes it away.</li>
+<li>A video with sound works the same way.</li>
+</ul>
 <h2 id="export-a-video">Export a video <a class="anchor" href="#export-a-video" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">File <span aria-hidden="true">›</span> Export</b>, then the format. <b class="ui">Duration</b> takes <b class="ui">Whole comp</b> or <b class="ui">Work area</b>.</p>
 <div class="table"><table class="c2">
@@ -168,6 +176,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#import-from-figma">Import from Figma</a></li><li><a href="#play-a-riv-file">Play a .riv file</a></li><li><a href="#vectorize-an-image">Vectorize an image</a></li><li><a href="#from-another-project">Bring in layers from another project</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li><li><a href="#kitsu">Kitsu</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.6. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

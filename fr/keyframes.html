@@ -35,10 +35,24 @@
 <ul>
 <li>Tiens <kbd>Maj</kbd> pour ajouter une propriété à celles déjà affichées.</li>
 <li><kbd>U</kbd> montre les propriétés animées. <kbd>U</kbd> deux fois montre celles que tu as modifiées.</li>
+<li>Le losange pose ou enlève la clé à la tête de lecture. Appuie dessus et glisse sur les losanges des autres propriétés : elles font toutes pareil.</li>
 <li><kbd>J</kbd> et <kbd>K</kbd> sautent à la clé d'avant et d'après.</li>
 <li>Clique sur le nom d'une propriété pour choisir toutes ses clés. <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> choisit toutes les clés visibles.</li>
+<li>Clic droit sur une clé, puis <b class="ui">Choisir d&#x27;autres clés</b> : celles d'avant, celles d'après, ou celles de même valeur.</li>
 <li>Double-clique sur une clé pour taper sa valeur.</li>
 <li>Clic droit sur une propriété pour séparer ses dimensions, la réinitialiser, copier ou coller.</li>
+</ul>
+<h3 id="paste-on-layers">Copier des clés sur d'autres calques <a class="anchor" href="#paste-on-layers" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Choisis les clés dans la timeline, sur un ou plusieurs calques, puis <kbd>Cmd</kbd>+<kbd>C</kbd>.</li>
+<li>Choisis les calques qui doivent les recevoir, et place la tête de lecture.</li>
+<li><kbd>Cmd</kbd>+<kbd>V</kbd>. Les écarts entre les clés sont gardés.</li>
+</ol>
+<ul>
+<li><strong>D'un seul calque</strong> : tous les calques choisis reçoivent les clés.</li>
+<li><strong>De plusieurs calques</strong> : le premier calque copié va sur le premier choisi, le deuxième sur le deuxième, de haut en bas dans la timeline.</li>
+<li>Plus de calques choisis que de calques copiés : on recommence au premier. Moins : les derniers copiés sont laissés de côté.</li>
+<li>Si seuls les calques d'origine sont choisis, ou aucun, les clés reviennent sur eux.</li>
 </ul>
 <h3 id="stretch-keyframes">Étirer des clés <a class="anchor" href="#stretch-keyframes" aria-label="Lien vers cette section">#</a></h3>
 <ol>
@@ -132,6 +146,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#set-keyframes">Poser des clés</a></li><li><a href="#easing">Adoucir</a></li><li><a href="#the-graph-editor">L'éditeur de graphes</a></li><li><a href="#the-motion-path-in-the-comp">La trajectoire dans la compo</a></li><li><a href="#keyframe-helpers">Aides de clés</a></li><li><a href="#music-tempo">Le tempo de la musique</a></li><li><a href="#video-and-time">Vidéo et temps</a></li><li><a href="#smooth-slow-motion">Ralentir une vidéo sans saccade</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

@@ -119,6 +119,28 @@
 <h3 id="font-and-color">Police et couleur <a class="anchor" href="#font-and-color" aria-label="Lien vers cette section">#</a></h3>
 <p>Police, <b class="ui">Taille</b>, <b class="ui">Interligne</b>, <b class="ui">Approche</b> et alignement sont dans <b class="ui">Propriétés</b>. <b class="ui">Fond</b> et <b class="ui">Contour</b> y donnent la couleur, comme les <a href="#the-two-color-squares">deux carrés</a> de la barre d'outils. Elles valent pour tout le calque ; pour quelques lettres, voir <a href="#several-styles-in-one-text">plusieurs styles</a>.</p>
 <p>Le chronomètre à côté du texte change les mots dans le temps. Ces clés sont toujours maintenues.</p>
+<h3 id="google-fonts">Google Fonts <a class="anchor" href="#google-fonts" aria-label="Lien vers cette section">#</a></h3>
+<p>Plus de 1 900 familles de polices, sans rien installer.</p>
+<ol>
+<li>Choisis un ou plusieurs textes, ou des lettres pendant que tu écris.</li>
+<li>Dans <b class="ui">Propriétés</b>, sous la police, clique sur <b class="ui">Google Fonts…</b></li>
+<li>Cherche un nom, fais <kbd>Entrée</kbd>, puis clique dessus : le texte le prend tout de suite dans la vue. Le menu <b class="ui">Style</b> donne le gras, le léger et l'italique.</li>
+<li><b class="ui">Garder</b>, ou <b class="ui">Annuler</b> pour retrouver la police d'avant.</li>
+</ol>
+<ul>
+<li>La police est mise dans le projet : il s'ouvre et se rend sur une autre machine, sans réseau et même sans le kit.</li>
+<li>La première fois, elle se télécharge : coche <b class="ui">Autoriser l'accès en ligne</b> dans <b class="ui">Préférences</b>, <b class="ui">Système</b>. Ensuite, <b class="ui">Déjà sur cette machine</b> montre celles qui servent sans réseau.</li>
+<li>Quand ce sont des lettres choisies, elles changent à la fermeture de la fenêtre.</li>
+</ul>
+<h3 id="text-with-the-keyboard">Régler un texte au clavier <a class="anchor" href="#text-with-the-keyboard" aria-label="Lien vers cette section">#</a></h3>
+<p>Pendant que tu écris, ces touches agissent sur les lettres choisies, ou sur tout le texte si aucune ne l'est :</p>
+<ul>
+<li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>↑</kbd> et <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>↓</kbd> : la taille, d'un pixel. De dix avec <kbd>Alt</kbd>.</li>
+<li><kbd>Alt</kbd>+<kbd>←</kbd> et <kbd>Alt</kbd>+<kbd>→</kbd> : l'écartement des lettres, pour tout le texte. Plus vite avec <kbd>Cmd</kbd>.</li>
+<li><kbd>Alt</kbd>+<kbd>↑</kbd> et <kbd>Alt</kbd>+<kbd>↓</kbd> : l'interligne, pour tout le texte. Plus vite avec <kbd>Cmd</kbd>.</li>
+<li><kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>L</kbd>, <kbd>C</kbd> ou <kbd>R</kbd> : aligner à gauche, au centre ou à droite.</li>
+</ul>
+<p>Sans ouvrir le texte, <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>,</kbd> et <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>.</kbd> changent la taille des calques de texte choisis.</p>
 <!-- several-styles-in-one-text-DEBUT -->
 <h3 id="several-styles-in-one-text">Plusieurs styles dans un texte <a class="anchor" href="#several-styles-in-one-text" aria-label="Lien vers cette section">#</a></h3>
 <ol>
@@ -177,6 +199,21 @@
 <p>Un texte peut porter plusieurs boîtes. Elles le suivent aussi sur un tracé, et quand ses lettres s'animent.</p>
 <p class="note">Les effets qui déforment ou floutent le calque agissent sur le texte, pas sur sa boîte. L'export SVG en fait une image ; les exports Lottie et Rive ne la reprennent pas encore.</p>
 <!-- a-box-behind-a-text-FIN -->
+<!-- underline-a-text-DEBUT -->
+<h3 id="underline-a-text">Souligner un texte <a class="anchor" href="#underline-a-text" aria-label="Lien vers cette section">#</a></h3>
+<p>Un trait sous un texte, ou sous quelques mots. Il s'écarte des lettres qui descendent (g, j, p, q, y) et suit le texte : change un mot, la police ou la taille, il se recale.</p>
+<ol>
+<li>Choisis le calque texte.</li>
+<li>Dans l'onglet <b class="ui">Texte</b>, sous <b class="ui">Boîte</b>, clique sur <b class="ui">Souligner</b>.</li>
+<li>Dans l'onglet <b class="ui">Effets</b>, le menu <b class="ui">Allure</b> change le trait : mince, plein, épais, points, tirets, vague, ou une bande derrière le texte avec <b class="ui">Surligné</b>.</li>
+</ol>
+<figure><a class="shot" href="../img/text-underline.png"><img src="../img/text-underline.png" width="1800" height="760" alt="Quatre mots soulignés : plein, épais, points et vague" loading="lazy"></a><figcaption>Plein, épais, points et vague.</figcaption></figure>
+<p><b>Souligner quelques mots.</b> Double-clique sur le texte, sélectionne les mots, puis clique sur <b class="ui">Souligner les lettres choisies</b>. Ou écris dans <b class="ui">Lesquels</b> des numéros ou des mots : <code>2, 4-5</code>, <code>-1</code> pour le dernier, <code>bonjour</code>. Plusieurs soulignements peuvent se poser sur le même texte.</p>
+<p><b>Dessiner le trait.</b> Place la tête de lecture, puis clique sur <b class="ui">Le dessiner</b>. <b class="ui">L'effacer</b> le fait partir dans le même sens. Avec plusieurs lignes, <b class="ui">Se dessinent</b> les fait passer l'une après l'autre ou ensemble.</p>
+<p><b>Autour des jambages.</b> <b class="ui">Marge autour</b> règle la place laissée aux lettres, et <b class="ui">Plus petit morceau</b> enlève les bouts trop courts. Sous un mot fait surtout de jambages, comme « jpg », le trait passe plus bas. <b class="ui">À leur passage</b> permet aussi de passer dessous ou derrière.</p>
+<p>Les mesures sont en pour cent de la taille du texte : un texte agrandi garde le même trait.</p>
+<p class="note">Le trait ne suit ni un texte sur un tracé ni un texte vertical. L'export SVG en fait une image ; les exports Lottie et Rive ne le reprennent pas encore.</p>
+<!-- underline-a-text-FIN -->
 <h3 id="text-on-a-path">Texte sur un tracé <a class="anchor" href="#text-on-a-path" aria-label="Lien vers cette section">#</a></h3>
 <p>Ajoute l'effet <b class="ui">Texte sur un tracé</b> au texte, puis choisis la forme à suivre. Pour déplacer le texte, déplace son tracé. Seul le premier tracé de la forme sert.</p>
 <!-- vertical-text-DEBUT -->
@@ -202,6 +239,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.6. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>
