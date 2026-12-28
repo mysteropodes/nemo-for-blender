@@ -6,6 +6,7 @@
 - **Animate each object of your 3D scene from the comp**: unfold the 3D scene in the timeline, and its objects are there, each on its own row. Position, Rotation, Scale, the intensity of a light, the focal length of a camera: same stopwatch, same keys, same graph and same shortcuts as a layer. The row edits the object of the 3D scene itself, so the keys it already had show too.
 - Children sit under their parent and collections stay folders, everything folded at first. The search field finds an object wherever it is, and U on the 3D scene shows only what moves.
 - **Select and move an object in the picture**: a click takes the whole group, a double-click goes one step down, Cmd or Ctrl+click takes the exact object. Drag what is selected, or pull its red, green or blue arrow to follow one axis; hold Shift to slide it at the same height, on the ground. A set you have not selected stays put.
+- **A guided lesson** in the Help menu, 24 in all: animate a 3D object.
 - Good to know: positions are in the units of the 3D scene, an object has no in and out points, opacity, effect or expression of its own in the timeline, and its materials are still edited in the 3D scene.
 
 ## [0.8.6] - 2026-12-28, for Mac, Windows and Linux

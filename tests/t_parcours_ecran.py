@@ -66,6 +66,7 @@ JEU = {
                [geste(lambda: tire(*coin_du(True, 8), 90, r().rects[0][3] - r().rects[0][1] - 16))], cl(fx=.04, fy=.08)],
     "masque": [cl(), cl(), cl(fx=.62), gl(160, -160, fx=.42, fy=.62), cl(fx=.25)],
     "fusion": [cl(), mode("MULTIPLY"), gl(-40), mode("NORMAL")],
+    "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
 }
 

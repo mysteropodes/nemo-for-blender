@@ -459,6 +459,7 @@ g precomp
 g points
 g masque
 g fusion
+g objets3d
 g cycle
 g couleur
 f parcours_bords_ecran 1
