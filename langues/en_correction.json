@@ -1,0 +1,17 @@
+{
+"Corriger plusieurs dessins": "Correct Several Drawings",
+"De moins en moins loin": "Fade with Distance",
+"Les dessins proches reçoivent presque toute la correction, les plus éloignés presque rien. Un trait ajouté ou gommé l'est partout": "Nearby drawings get almost all of the correction, the farthest ones almost none. A stroke you add or erase is added or erased everywhere",
+"Corrige ce dessin comme d'habitude (gomme, points, sculpture, couleur, traits en plus), puis reporte tout d'un clic sur les cases choisies. Sans cases choisies : sur tout le calque": "Correct this drawing as usual (eraser, points, sculpting, color, extra strokes), then carry it all over to the selected cells in one click. With no cells selected: to the whole layer",
+"Ce qui a changé sur ce dessin passe aux traits qui lui répondent dans les autres. Chacun garde sa pose": "What changed in this drawing goes to the matching strokes of the others. Each one keeps its pose",
+"Garder la correction sur ce dessin seulement": "Keep the correction on this drawing only",
+"Choisis un dessin clé : un intervalle se recalcule tout seul": "Pick a key drawing: inbetweens are recalculated on their own",
+"Ce calque n'a pas d'autre dessin clé": "This layer has no other key drawing",
+"Corrige ce dessin, puis reporte la correction depuis la barre au-dessus des cases": "Correct this drawing, then carry the correction over from the bar above the cells",
+"Aucune correction en cours": "No correction in progress",
+"Rien n'a encore changé sur ce dessin": "Nothing has changed in this drawing yet",
+"Correction reportée sur {0} dessins": "Correction carried over to {0} drawings",
+". {0} traits n'ont pas trouvé leur pendant": ". {0} strokes had no match",
+"Reporter sur {0} dessins": "Apply to {0} Drawings",
+"Corriger ensemble": "Correct Together"
+}
