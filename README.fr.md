@@ -7,6 +7,7 @@
 **[▶ Voir la bande-annonce, avec le son (47 s)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Aide](https://mysteropodes.github.io/nemo-for-blender/fr/)**
 
 [![Rejoins-nous sur Discord](https://img.shields.io/badge/Discord-Rejoins--nous-5865F2?logo=discord&logoColor=white)](https://discord.gg/r28KY7h8a)
+[![Téléchargements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmysteropodes%2Fnemo-for-blender%2Fcompteur%2Fcompteur.json&label=t%C3%A9l%C3%A9chargements)](../../releases/latest)
 
 **Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
