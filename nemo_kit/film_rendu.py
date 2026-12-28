@@ -11,6 +11,7 @@ from .film_marques import SHEET
 from .fusion_ordre import TEMP
 from .net import Net
 from .reperes import SHOT
+from .temps_lecture import REEL
 
 UV = "ak_repere"                                        # les coordonnées de la feuille, en deux morceaux pour rester précises
 
@@ -60,6 +61,7 @@ def _fit(k, t, scene):
 def take(k, scene, n):
     """Pour un rendu : la scène qui filme, et la part de son image que tient le cadre"""
     t = roll(k, f"{TEMP}prise {n}")
+    t[REEL] = scene
     t.use_fake_user = True                              # les tranches la montrent en décor, ce que Blender ne compte pas : sans cela, elle manquerait dans le projet enregistré
     part = _fit(k, t, scene) if t.camera is not None else (1.0, 1.0)
     t.frame_current, t.frame_subframe = scene.frame_current, scene.frame_subframe
@@ -73,6 +75,7 @@ def develop(k, scene):
     t = roll(k, TEMP + "développe")
     if t.camera is None:
         return throw(t)
+    t[REEL] = scene
     t.frame_set(scene.frame_current)
     im = t.render.image_settings
     im.media_type, im.file_format, im.color_mode, im.color_depth = "IMAGE", "OPEN_EXR", "RGBA", "32"

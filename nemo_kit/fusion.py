@@ -6,7 +6,7 @@ Un calque d'effets coupe la pile de la même façon : ses effets passent sur ce 
 Sans calque fondu ni calque d'effets sous un autre, rien de tout cela n'existe : ni écran, ni calcul."""
 import threading
 import bpy
-from . import decor_marques as decor, fusion_modes as modes, fx_calques, fx_comp, index
+from . import decor_marques as decor, fusion_modes as modes, fx_calques, fx_comp, index, temps_lecture
 from .comp import drop_scene, get_background
 from .fusion_ordre import EXACT, FAR, LIVE, MUTE, OPA, TEMP, _eye, drawn, flat, kinds, level, plain, program, straight, tranchable, wanted, world
 from .film_marques import BARE, films
@@ -72,6 +72,7 @@ def _pass_scene(scene, n, lo, hi, objs, clear, kept=False, coupe=None):
     s = scene.copy()
     s.name = f"{TEMP}{n}"
     s[EXACT] = s[BARE] = 1.0
+    s[temps_lecture.REEL] = scene
     if "ak_compo" in s:
         del s["ak_compo"]                               # ce n'est pas une compo : les réglages image par image se font une fois, dans la vraie
     s.render.film_transparent, s.compositing_node_group = clear, None

@@ -4,7 +4,7 @@ import bpy
 from .reperes import T, gesture
 
 KEY, PATH = "ak_textes", '["ak_texte"]'                 # les textes, et le numéro animé de celui qui s'affiche
-_seen = {}                                              # les clés de chaque calque, telles qu'on les a vues la dernière fois
+_seen = {}                                              # {calque: (ses clés, la compo et son image, l'instant lu)}, tels qu'on les a vus la dernière fois
 
 
 def texts(o):
@@ -38,7 +38,7 @@ def key(o, f, body=None):
         for k in fc.keyframe_points:
             k.interpolation = "CONSTANT"
     apply(o)
-    _seen[o.name] = keys(o)
+    _seen[o.name] = keys(o), *_when(o)
 
 
 def clear(o):
@@ -67,6 +67,12 @@ def here(o):
     return case(clock(s, s.frame_current)(o))
 
 
+def _when(o):
+    """(la compo et son image, l'instant que le texte y lit)"""
+    s = bpy.context.scene
+    return (s.name, s.frame_current), here(o)
+
+
 def apply(o, f=None):
     if o.type != "FONT":
         return
@@ -78,10 +84,11 @@ def apply(o, f=None):
 def edited(o):
     """Après une retouche du texte à la main : nouvelle clé si le texte est animé"""
     from . import expr_notes
-    f = here(o)
+    now, f = _when(o)
     K = keys(o)
     if K:
-        moved = _seen.get(o.name, K) != K               # ce sont les clés qui ont bougé, pas le texte : c'est lui qui les suit
+        K_, now_, f_ = _seen.get(o.name, (K, now, f))
+        moved = K_ != K or now_ == now and f_ != f      # ce sont les clés qui ont bougé, ou le temps d'un dossier, pas le texte : c'est lui qui les suit
         if moved:
             apply(o)
         elif at(o, f) != o.data.body:
@@ -89,7 +96,7 @@ def edited(o):
                 return
             key(o, f)
             K = keys(o)
-        _seen[o.name] = K
+        _seen[o.name] = K, now, f
     elif expr_notes.rec(o, expr_notes.TEXT) and body(o, f) != o.data.body:
         R = expr_notes.recs(o)
         R[expr_notes.TEXT]["base"] = o.data.body
