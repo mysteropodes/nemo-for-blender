@@ -30,6 +30,12 @@ def place(n):
 def chrono():
     """Le chronomètre du jeu : au début de la ligne sous les vignettes"""
     r = region(); q = peek.panel(r, "AK_PT_jeu"); u = 20 * C.preferences.system.ui_scale; return r.x + q[1] + u, r.y + q[5] - .5 * u - sum(h for h, _L in U._state["rows"]) * u - .65 * u
+def voir():
+    """Sur un écran de 1080 points, la ligne du chronomètre passe sous le bord du volet : on le fait défiler, comme à la main"""
+    r = region(); x, y = chrono()
+    R["tours"] = R.get("tours", 0) + 1
+    if y > r.y + 20 or R["tours"] > 20: return None
+    ev(x, r.y + r.height / 2); ev(x, r.y + r.height / 2, "WHEELDOWNMOUSE", "PRESS"); return ATTENDS
 def pose():
     """Un autre calque choisi change la hauteur du volet d'au-dessus : celui du jeu glisse, et sans carte graphique il met du temps à s'arrêter"""
     t, R["ou"] = R.get("ou"), chrono(); return t == R["ou"]
@@ -66,7 +72,7 @@ LL = [esc, rien, monte, rien, rien, lambda: panes.show(C, "Propriétés", "R"), 
  lambda: ok("le dossier est un jeu de cinq dessins", jeu.lu(K()) and len(jeu.noms(K())) == 5 and vus() == du(1), jeu.lu(K()) and (jeu.noms(K()), vus())), lambda: ok("cinq vignettes peintes, toutes différentes", len({k for k in U._state["keys"] if k in U._pics}) == 5, len(U._state["keys"])),
  lambda: ok("le volet est à l'écran", region() and U._state["rows"], U._state["rows"]), *[rien] * 4, shot("jeu"),
  *clique(3), bon(3, "un clic sur une vignette montre ce dessin"), lambda: ok("sans clé : le chronomètre est éteint", not T.curves_for(K(), jeu.chemin(K()))), shot("jeu3"),
- *va(0), lambda: T.pick(C, [O("Stop")]), rien, *calme, quand(pose, 6, 60), geste(lambda: presse(*chrono())), rien, *calme, lambda: ok("un dessin choisi : le volet et le chronomètre restent ceux du jeu", len(T.curves_for(K(), jeu.chemin(K()))) == 1 and not T.curves_of(O("Stop")), ([c.data_path for c in T.curves_of(O("Stop"))], "cliqué", R["ou"], "maintenant", chrono(), peek.panel(region(), "AK_PT_jeu"), region().height)), *va(12), *clique(5), *va(24), *clique(2), lambda: ok("chronomètre allumé : une clé franche par clic", [(p.co.x, p.co.y, p.interpolation) for p in T.curves_for(K(), jeu.chemin(K()))[0].keyframe_points] == [(0, 3, "CONSTANT"), (12, 5, "CONSTANT"), (24, 2, "CONSTANT")], [(tuple(p.co), p.interpolation) for p in T.curves_for(K(), jeu.chemin(K()))[0].keyframe_points]),
+ *va(0), lambda: T.pick(C, [O("Stop")]), rien, *calme, quand(pose, 6, 60), voir, quand(pose, 6, 60), geste(lambda: presse(*chrono())), rien, *calme, lambda: ok("un dessin choisi : le volet et le chronomètre restent ceux du jeu", len(T.curves_for(K(), jeu.chemin(K()))) == 1 and not T.curves_of(O("Stop")), ([c.data_path for c in T.curves_of(O("Stop"))], "cliqué", R["ou"], "maintenant", chrono(), peek.panel(region(), "AK_PT_jeu"), region().height)), *va(12), *clique(5), *va(24), *clique(2), lambda: ok("chronomètre allumé : une clé franche par clic", [(p.co.x, p.co.y, p.interpolation) for p in T.curves_for(K(), jeu.chemin(K()))[0].keyframe_points] == [(0, 3, "CONSTANT"), (12, 5, "CONSTANT"), (24, 2, "CONSTANT")], [(tuple(p.co), p.interpolation) for p in T.curves_for(K(), jeu.chemin(K()))[0].keyframe_points]),
  lambda: T.pick(C, [K()]), rien, *va(6), bon(3, "image 6"), *va(18), bon(5, "image 18"), *va(30), bon(2, "image 30"), lambda: T.show(K(), [jeu.chemin(K())]), *[rien] * 4, shot("cles"),
  os_, rien, *calme, op("jeu_suivre", "EXEC_DEFAULT", True), lambda: None, *[rien] * 2]
 LL[-3] = lambda: op("jeu_suivre", "EXEC_DEFAULT", True, cible=R["cle"])()

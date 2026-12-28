@@ -330,6 +330,7 @@ def tool(k):
 
 # ---------------------------------------------------------------- volets
 _asked = {}                                             # onglet demandé : jusqu'à quand insister
+_coupe = [None]                                         # (fenêtre, zone, région, points à remonter) : le bas de la partie encadrée est sous le bord du volet
 
 
 def bring(tab, side):
@@ -355,12 +356,27 @@ def pane(tab, ident=""):
         P = [q for q in peek.panels(r) if not ident or q[0].startswith(ident)]
         if P:
             x0, y0, x1, y1 = min(q[1] for q in P), min(q[2] for q in P), max(q[3] for q in P), max(q[4] for q in P)
+            if ident:
+                _coupe[0] = w, a, r, min(8 - y0, r.height - 4 - y1)
             if y1 > 20 and y0 < r.height - 20:
                 return place(w, r, x0 + 1, y0, x1 - 1, y1)
         return place(w, r, 4, 4, r.width - strip, r.height - 4)
     if seen and _asked.get(tab, 0) > time.time():
         panes.show(bpy.context, tab)
     raise Away(f"Le volet {tab} est derrière un autre." if seen else f"Le volet {tab} est fermé.", "Ouvrir", lambda: bring(tab, side))
+
+
+def montre_tout(since):
+    """Au début d'une étape, une fois : fait remonter la partie encadrée que le bas du volet coupe. Sur un petit écran, le réglage demandé pouvait être dessous. Vrai si c'est fait"""
+    q, _coupe[0] = _coupe[0], None
+    if q is None or not .25 < time.time() - since < 1.5 or q[3] < 4:
+        return False
+    with bpy.context.temp_override(window=q[0], area=q[1], region=q[2]):
+        if not bpy.ops.view2d.scroll_down.poll():
+            return False
+        bpy.ops.view2d.scroll_down("EXEC_DEFAULT", deltay=-int(q[3]))
+    q[2].tag_redraw()
+    return True
 
 
 # ---------------------------------------------------------------- barres

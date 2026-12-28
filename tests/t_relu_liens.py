@@ -1,7 +1,7 @@
 """Défauts trouvés en relisant la 0.8.5, partie 4 : liens entre propriétés, expressions, scripts, parents et nuls d'un tracé"""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
-import tempfile
+import random, tempfile
 from mathutils import Vector
 from bl_ext.user_default.nemo_kit import anchor, ancre, attache, dossier, expr_commandes as EC, expr_notes, expr_saisie, exprs, liens_lus, links, nul_suit, nuls_points as N, pen, pen_points as pp, rig_volet, scripts, trace, units
 T = units.T(); A = bpy.ops.nemo_kit; D = bpy.data; C = bpy.context
@@ -25,7 +25,7 @@ links.put(a, "location", 0, "valeur", b, "location", 0); links.put(a, "location"
 ok("relier Y à un autre calque garde le lien de X", pilotes(a) == [("location", 0), ("location", 1)] and pres(a.matrix_world.translation, (1, 2)), (pilotes(a), a.matrix_world.translation[:]))
 ok("la ligne nomme les deux calques, la saisie aussi", "B" in links.shown(a, "location") and "C" in links.shown(a, "location") and expr_saisie.source(a, "location") == '[thisComp.layer("B").transform.position[0], thisComp.layer("C").transform.position[1]]', expr_saisie.source(a, "location"))
 links.put(a, "location", 0, "valeur", c, "location", 1); ok("relier X de nouveau remplace le sien seulement", pilotes(a) == [("location", 0), ("location", 1)] and len(liens_lus.notes(a)["location"]["autres"]) == 1, liens_lus.notes(a))
-EC.put(b, "scale", "[50, 50]"); links.put(c, "scale", None, "valeur", b, "scale"); seul(b, c); A.expression("EXEC_DEFAULT", kind="WIGGLE", path="scale", freq=2, amp=30); S = []
+EC.put(b, "scale", "[50, 50]"); links.put(c, "scale", None, "valeur", b, "scale"); seul(b, c); random.seed(7); A.expression("EXEC_DEFAULT", kind="WIGGLE", path="scale", freq=2, amp=30); S = []      # un tirage fixe : au hasard, deux images sur trois avaient parfois la même valeur
 for f in (0, 5, 9): a_l_image(f); S.append([round(o.matrix_world.to_scale()[0], 3) for o in (b, c)])
 ok("wiggle choisi au menu remplace l'expression ou le lien", expr_notes.rec(b, "scale") is None and all(len({s[i] for s in S}) == 3 for i in (0, 1)), S)
 EC.put(b, "location", "[10, 10]"); seul(b); r = A.expression("EXEC_DEFAULT", kind="CYCLE", path="location"); ok("loopOut refusé faute de clés laisse l'expression en place", r == {"CANCELLED"} and expr_notes.on(b, "location"))
