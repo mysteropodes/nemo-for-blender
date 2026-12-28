@@ -3,7 +3,7 @@ Dans une compo, elle s'ouvre dans la console (console.py) ; ailleurs, dans la li
 import json
 import re
 import bpy
-from . import calques_temps, expr_seule, garde_ui, projet_montre, polices_google_ui, texte_touches, cles_voisines, retourner, voir_vue, vues3d_ui, pelure_calage, pinceau_fond, ralenti_menage, ralenti_ui, unprecomp_ui, traits_calque, agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, figma_ui, columns, dock_menus, ease_strip, espace_ui, expose_choisir, expose_tableau, flybar, fx_table_085, fx_table_plus, groupes_3d, index_ui, jeu_ui, kitsu_ui, langue, masques_ui, modeles_ui, partage_option, remarques_ui, multiparent, nuls_points_ui, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
+from . import fx_table_3d, calques_temps, expr_seule, garde_ui, projet_montre, polices_google_ui, texte_touches, cles_voisines, retourner, voir_vue, vues3d_ui, pelure_calage, pinceau_fond, ralenti_menage, ralenti_ui, unprecomp_ui, traits_calque, agrandit, autre_projet_ops, bouches_ui, brosses_ui, camera_vue, canvas, cells_ui, figma_ui, columns, dock_menus, ease_strip, espace_ui, expose_choisir, expose_tableau, flybar, fx_table_085, fx_table_plus, groupes_3d, index_ui, jeu_ui, kitsu_ui, langue, masques_ui, modeles_ui, partage_option, remarques_ui, multiparent, nuls_points_ui, pelure_volet, precomp_choix, reperes, roto_auto, rythme, snap, text_vertical_ui, tremble_ui, vecto_ops, workshop
 from .cherche import CMDS
 from .keylabels import COLORS
 from .fx import FX, OLD
@@ -108,7 +108,7 @@ CMDS += [("Exécuter un fichier de script…", "Run Script File, jsx, extension"
 CMDS += [("Paires de traits", "Corriger les intermédiaires, réapparier, lier deux traits, match strokes, inbetween, tween", "nemo_kit.pairs", {}, 0)]
 CMDS += texte_touches.FIND + expr_seule.FIND + projet_montre.FIND + garde_ui.FIND + retourner.FIND + calques_temps.FIND + cles_voisines.FIND + workshop.FIND + unprecomp_ui.FIND + vues3d_ui.FIND + voir_vue.FIND + figma_ui.FIND + polices_google_ui.FIND + nuls_points_ui.FIND + pinceau_fond.FIND + traits_calque.FIND + pelure_calage.FIND + index_ui.FIND + snap.FIND + columns.FIND + ease_strip.FIND + canvas.FIND + dock_menus.FIND + agrandit.FIND + multiparent.FIND + groupes_3d.FIND + text_vertical_ui.FIND + flybar.FIND + vecto_ops.FIND + autre_projet_ops.FIND + tremble_ui.FIND + cells_ui.FIND + pelure_volet.FIND + masques_ui.FIND + precomp_choix.FIND + jeu_ui.FIND + rythme.FIND + bouches_ui.FIND + brosses_ui.FIND + espace_ui.FIND + expose_choisir.FIND + expose_tableau.FIND + modeles_ui.FIND + remarques_ui.FIND + partage_option.FIND + kitsu_ui.FIND
 CMDS += [("Exporter en SVG…", "Illustrator, Figma, Inkscape, vectoriel, vector, tracés, suite d'images", "nemo_kit.svg", {"to": "FILE"}, 0), ("Copier en SVG", "Copy as SVG, Illustrator, Figma, presse-papiers, clipboard, vectoriel", "nemo_kit.svg", {"to": "CLIP"}, 0)]
-EN |= fx_table_plus.FIND | fx_table_085.FIND
+EN |= fx_table_plus.FIND | fx_table_085.FIND | fx_table_3d.FIND
 CMDS += [("Exporter en Rive…", "Export animé vers Rive, artboard, timeline, .riv, .rml, Rive CLI, web, vectoriel", "nemo_kit.rive", {}, 0)]
 CMDS += [(f"Effet : {v[0]}", ", ".join(dict.fromkeys(filter(None, (OLD.get(k, "").replace(",", ""), *EN[k].split(", "), langue.anglais(v[0]), *langue.anglais(EN[k]).split(", "))))), "nemo_kit.fx_add", {"kind": k}, 0) for k, v in FX.items()]
 

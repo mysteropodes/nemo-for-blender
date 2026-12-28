@@ -1,7 +1,8 @@
 """Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte. La liste des effets à poser est dans fx_vitrine.py."""
 import bpy
-from . import boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui, souligne_ui
+from . import fx_table_3d as table_3d, decor_objets, boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui, souligne_ui
 from . import cloneur_ui, fx, fx_cartes as cartes, fx_degrade_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops
+from .decor_marques import ailleurs
 from .fx import CATS, CHOICE, FX, J, L, S
 from .fx_table_plus import G
 from .fx_unites import name
@@ -175,14 +176,15 @@ class AK_PT_controls(bpy.types.Panel):
         return in_comp(context.scene) and docking.here(cls, context)
 
     def draw(self, context):
-        o, l, t = context.object, self.layout, T()
-        if o is None or not o.select_get():
+        o, l, t = decor_objets.vise(context), self.layout, T()
+        loin = o is not None and ailleurs(o)            # un objet de la scène 3D
+        if o is None or not loin and not o.select_get():
             c = l.column(align=True)
             c.enabled = False
             c.label(text="Sélectionner un calque")
             c.label(text="pour voir ses effets.")
             return
-        menu = "AK_MT_effects" if where(o) else MENUS["Contrôles"] if fits(o, "slider") else ""
+        menu = "AK_MT_fx_3d" if loin and where(o) else "AK_MT_effects" if where(o) else MENUS["Contrôles"] if fits(o, "slider") else ""
         st = cartes.montres(o)
         cartes.head(l, o, st, menu)
         for i, kind, on in st:
@@ -232,6 +234,19 @@ class AK_MT_effects(bpy.types.Menu):
             l.menu(MENUS[c], icon=ICONS.get(c, "SHADERFX"))
 
 
+class AK_MT_fx_3d(bpy.types.Menu):
+    "Les effets qui vont à un objet de la scène 3D : ceux qui sont faits pour lui, puis ceux de couleur"
+    bl_label = "Effet d'un objet 3D"
+
+    def draw(self, context):
+        for siens in (True, False):
+            for k, v in sorted(FX.items(), key=lambda x: x[1][0]):
+                if table_3d.SUR in v[2] and (k in table_3d.FX) == siens:
+                    self.layout.operator("nemo_kit.fx_add", text=v[0]).kind = k
+            if siens:
+                self.layout.separator()
+
+
 def _menu(n, cat):
     def draw(self, context):
         for k, v in sorted(FX.items(), key=lambda x: x[1][0]):
@@ -262,7 +277,7 @@ class AK_OT_show_text(bpy.types.Operator):
         return {"FINISHED"}
 
 
-classes = (AK_PT_controls, AK_MT_attach, AK_MT_effects, *_menus, AK_OT_show_effects, AK_OT_show_text)
+classes = (AK_PT_controls, AK_MT_attach, AK_MT_effects, AK_MT_fx_3d, *_menus, AK_OT_show_effects, AK_OT_show_text)
 
 
 def register():

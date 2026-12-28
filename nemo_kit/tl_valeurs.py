@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, caches, decor_marques, decor_objets, drawings, expose, folders, fx, fx_table_plus, index, masques, multiparent, pivot_place, precomp, precomp_opacite, remap, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, autokey, caches, decor_marques, decor_objets, drawings, expose, folders, fx, fx_table_plus, index, masques, matiere3d, multiparent, pivot_place, precomp, precomp_opacite, remap, reperes, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -29,6 +29,10 @@ def span_of(o, scene):
 
 def prepare_opacity(o):
     """Celle d'un dossier se transmet à ses calques : pas de matière sur son contrôle"""
+    if decor_marques.ailleurs(o):                       # ses matières ne sont pas à nous : on les habille
+        neuf = reperes.OPA[2:-2] not in o
+        T().ensure_opacity(o)
+        return matiere3d.refait(o) if neuf else None
     return T().ensure_opacity(o) if precomp.is_ctl(o) else tl_data.prepare_opacity(o)
 
 
@@ -123,7 +127,7 @@ def value_cells(o, p):
         return [(i, units.fr(v)) for i, v in zip(units.comps(o, p), anchor.now(o))]
     if p.startswith(multiparent.HEAD):
         return [(None, units.fr(multiparent.value(o, multiparent.number(p)), 0) + " %")]
-    if decor_marques.ailleurs(o):
+    if decor_marques.ailleurs(o) and not p.startswith('["'):
         return [(i, decor_objets.mesure(p, read_value(o, p, i))) for i in units.comps(o, p)] if units.ae(o, p) else tl_data.value_cells(o, p)
     s = fx.spec(o, p)
     if s:

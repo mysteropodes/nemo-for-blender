@@ -2,7 +2,7 @@
 import json
 import math
 import bpy
-from . import fx_table_085, fx_table_plus, parents_lus
+from . import decor_marques, fx_table_085, fx_table_plus, parents_lus
 from .fx_groupes import TABLES
 from .fx_noeuds import image_node
 from .fx_table import C, CHOICE, CONTROL, F, FINE, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
@@ -87,7 +87,7 @@ def rename(o, i, name):
     if name.strip() and name.strip() != FX[kind][0]:
         d[str(i)] = name.strip()
     o["ak_fxn"] = d
-    o.update_tag()
+    decor_marques.rafraichit(o)
 
 
 def unique(o, i, kind):
@@ -149,6 +149,8 @@ def where(o):
         return "I"
     if "ak_ctl" in o:
         return "D"
+    if decor_marques.ailleurs(o):                       # un objet de la scène 3D : il a ses effets à lui
+        return "3"
     if not o.get("ak_calque"):
         return ""
     return "F" if o.type in {"CURVE", "FONT", "GREASEPENCIL"} else "I"
@@ -157,6 +159,8 @@ def where(o):
 def fits(o, kind):
     """Cet effet va-t-il sur ce calque ou ce dossier ?"""
     w = where(o)
+    if w == "3":
+        return w in FX[kind][2]
     if kind in {"texte", "chemin", "vertical", "boite", "souligne"} and o.type != "FONT":
         return False
     if kind in {"rope", "forme", "camembert"}:

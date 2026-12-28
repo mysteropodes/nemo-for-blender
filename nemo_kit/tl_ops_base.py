@@ -1,6 +1,6 @@
 """Ce que partagent les commandes de la timeline : les réglages, d'où vient l'appel, les calques qu'on a le droit de toucher"""
 import bpy
-from . import dossier, tl_data
+from . import decor_marques, dossier, matiere3d, tl_data
 from .reperes import T
 
 UNDO = {"REGISTER", "UNDO"}
@@ -54,4 +54,6 @@ def tops(context, objs):
 
 def opaque(o):
     """Ce calque a-t-il une opacité à montrer ?"""
+    if decor_marques.ailleurs(o):                       # un objet 3D : lui, ou ce qu'il porte, se voit-il ?
+        return bool(matiere3d.corps(o))
     return dossier.is_ctl(o) or o.type in tl_data.SOLID or tl_data.KEY in o

@@ -3,7 +3,7 @@ Blender ne dit pas où il a posé chaque carte : chacune porte une poignée d'un
 import time
 import bpy
 from bpy.props import IntProperty
-from . import fx, fx_cartes, fx_clip, fx_ordre, fx_pile, fx_poignee, peek, reperes
+from . import decor_objets, fx, fx_cartes, fx_clip, fx_ordre, fx_pile, fx_poignee, peek, reperes
 from .gfx import Pen, text, width
 from .style import ACCENT, PANEL, TEXT, rgb
 
@@ -70,7 +70,7 @@ class AK_OT_fx_place(bpy.types.Operator):
     avant: IntProperty(options={"HIDDEN"})              # l'effet qui le suivra ; 0 : tout en bas
 
     def execute(self, context):
-        o = context.object
+        o = decor_objets.vise(context)
         st = fx_pile.stack(o) if o else []
         neuf = fx_ordre.place(st, _ensemble(o, self.i), self.avant) if st else st
         if neuf == st:
@@ -93,7 +93,7 @@ class AK_OT_fx_hover(bpy.types.Operator):
     bl_options = {"INTERNAL"}
 
     def invoke(self, context, event):
-        r, o = context.region, context.object
+        r, o = context.region, decor_objets.vise(context)
         if r is None or r.type != "UI" or o is None or AK_OT_fx_tire.ici or len(fx_cartes.montres(o)) < 2 or peek.panel(r, VOLET) is None:
             return {"PASS_THROUGH"}
         k, _vu["passage"] = r.as_pointer(), time.monotonic()
@@ -115,14 +115,14 @@ class AK_OT_fx_tire(bpy.types.Operator):
     ici = False                                         # un seul à la fois
 
     def invoke(self, context, event):
-        self.zone, self.region, self.o = context.area, context.region, context.object.name
+        self.zone, self.region, self.o = context.area, context.region, decor_objets.vise(context).name
         self.appui, self.tire, self.horloge = None, False, None
         AK_OT_fx_tire.ici = True
         context.window_manager.modal_handler_add(self)
         return {"RUNNING_MODAL"}
 
     def modal(self, context, event):
-        r, o = self._vivante(context), context.object
+        r, o = self._vivante(context), decor_objets.vise(context)
         if r is None or o is None or o.name != self.o or event.type == "WINDOW_DEACTIVATE":
             return self._fini(context, {"CANCELLED", "PASS_THROUGH"})
         x, y, u = event.mouse_x - r.x, event.mouse_y - r.y, context.preferences.system.ui_scale

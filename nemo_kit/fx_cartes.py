@@ -3,7 +3,7 @@ Une ligne : le chronomètre, le nom, la valeur dans son unité ; et les flèches
 import re
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import dims, expr_notes, fx, fx_clip, fx_pile, fx_poignee, fx_table, tl_data, tl_gestes, valeurs_choisies
+from . import decor_objets, dims, expr_notes, fx, fx_clip, fx_pile, fx_poignee, fx_table, tl_data, tl_gestes, valeurs_choisies
 from .fx import C, CHOICE, FX, I, STILL
 from .fx_pile import path, stack
 from .fx_unites import FAMILY, SLIDERS, field, name
@@ -168,7 +168,7 @@ class AK_OT_fx_fold(bpy.types.Operator):
     i: IntProperty()
 
     def invoke(self, context, event):
-        o = context.object
+        o = decor_objets.vise(context)
         if o:
             L = [q[0] for q in stack(o)] if event.oskey or event.ctrl else [self.i]
             tl_data.plie(o, [f"V{i}" for i in L], not shut(o, self.i))
@@ -182,7 +182,7 @@ class AK_OT_fx_more(bpy.types.Operator):
     i: IntProperty()
 
     def execute(self, context):
-        o = context.object
+        o = decor_objets.vise(context)
         if o is None:
             return {"CANCELLED"}
         fx_clip.pick_fx(o, self.i)                      # copier et supprimer portent sur l'effet choisi
@@ -206,10 +206,10 @@ class AK_OT_fx_cle(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.object is not None and bool(T())
+        return decor_objets.vise(context) is not None and bool(T())
 
     def execute(self, context):
-        o, t, P = context.object, T(), self.paths.split("\n")
+        o, t, P = decor_objets.vise(context), T(), self.paths.split("\n")
         if self.do == "WATCH":
             on = any(t.curves_for(o, p) for p in P)
             for p in P:
@@ -248,7 +248,7 @@ def aimed(o, ident):
 
 
 def _right(self, context):
-    o, l = context.object, self.layout
+    o, l = decor_objets.vise(context), self.layout
     if o is None or not in_comp(context.scene):
         return
     b, q = getattr(context, "button_operator", None), getattr(context, "button_prop", None)

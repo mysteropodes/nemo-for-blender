@@ -3,7 +3,7 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
+from . import decor_objets, curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -365,7 +365,7 @@ class AK_OT_fx_pick(bpy.types.Operator):
     i: IntProperty(options={"HIDDEN"})
 
     def invoke(self, context, event):
-        o = context.object
+        o = decor_objets.vise(context)
         if o is None:
             return {"CANCELLED"}
         now, me = time.monotonic(), (o.name, self.i)
@@ -385,7 +385,7 @@ class AK_OT_fx_pick(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def execute(self, context):
-        pick_fx(context.object, self.i)
+        pick_fx(decor_objets.vise(context), self.i)
         return {"FINISHED"}
 
     def modal(self, context, event):
@@ -447,7 +447,7 @@ class AK_OT_fx_rename(bpy.types.Operator):
     name: bpy.props.StringProperty(name="Nom")
 
     def invoke(self, context, event):
-        o = context.object
+        o = decor_objets.vise(context)
         self.name = next((fx_pile.title(o, n, k) for n, k, _on in fx_pile.stack(o) if n == self.i), "")
         return context.window_manager.invoke_props_dialog(self, width=280)
 
@@ -456,7 +456,7 @@ class AK_OT_fx_rename(bpy.types.Operator):
         self.layout.prop(self, "name", text="")
 
     def execute(self, context):
-        fx_pile.rename(context.object, self.i, self.name)
+        fx_pile.rename(decor_objets.vise(context), self.i, self.name)
         return {"FINISHED"}
 
 
