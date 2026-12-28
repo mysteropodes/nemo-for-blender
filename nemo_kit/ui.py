@@ -115,7 +115,7 @@ class AK_PT_selected(_P):
         for x in blended(context, [o]):
             v = panes.line(c, "Mode")
             v.operator("nemo_kit.mode_liste", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name, icon="DOWNARROW_HLT")
-            garde_ui.ligne(panes.line(c, ""), context, [x])
+            garde_ui.ligne(c.row(), context, [x])
             if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
                 k = precomp.ctl(x)
                 if comp_lu.comp_of(k):
