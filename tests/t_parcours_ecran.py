@@ -10,6 +10,38 @@ def ligne(d):
     x0, _y0, x1, y1 = r().rects[0]; return (x0 + x1) / 2 + 20, y1 - d * bpy.context.preferences.system.ui_scale
 
 
+def coin_du(bas=False, marge=26):
+    """Un coin du calque encadré, sans la marge du cadre : en haut à droite, ou en bas à gauche"""
+    x0, y0, x1, y1 = r().rects[0]; return (x0 + marge, y0 + marge) if bas else (x1 - marge, y1 - marge)
+def survole(p, **m): return [lambda: ev(*p(), **m), rien, lambda: ev(p()[0] + 1, p()[1], **m), rien]
+def double():
+    """Blender ne sait pas simuler un double-clic : sa commande, sur le calque que le premier clic a choisi"""
+    with vue(): bpy.ops.nemo_kit.edit_text("INVOKE_DEFAULT")
+def precompose():
+    """La ligne du menu, puis OK dans la fenêtre qu'elle ouvre : un premier appui finit la saisie du nom, le suivant valide, et le bouton OK est sous la souris"""
+    ev(900, 700)
+    with vue(): bpy.ops.nemo_kit.comp("INVOKE_DEFAULT", do="NEW")
+def mode(k):
+    """Ouvre la liste des modes et clique sur celui-là, là où le menu dit qu'il est"""
+    from bl_ext.user_default.nemo_kit import modes_survol as MS
+    la = []
+    def vise():
+        if not MS._m.get("rect"): ok("la liste des modes dit où elle est", False, MS._m); return
+        x, y, w, h = MS._m["rect"]; m = MS.mesures(); L = [j for j in range(y, y + h) if (MS.ligne(MS._m["rect"], MS._m["cols"], x + w * .3, j, m) or ("",))[0] == k]
+        la[:] = [x + w * .3, L[len(L) // 2]]; ev(la[0], la[1] - 1)
+    return [*cl(), rien, rien, rien, vise, lambda: la and ev(*la), rien, rien, shot(f"{N}_liste_{k}"), lambda: la and clic(*la)]
+def range_effets():
+    """Tire l'effet du bas au-dessus de l'autre, par son titre : la place des titres se lit au dessin suivant, quand la souris est dans le volet"""
+    from bl_ext.user_default.nemo_kit import fx_pile, fx_tire as D, panes
+    pan = lambda: next(q for a in W().screen.areas if panes.side_of(a) == "L" for q in a.regions if q.type == "UI")
+    entre = lambda d: lambda: ev(pan().x + pan().width // 2 + d, pan().y + pan().height // 2)
+    def tirer():
+        u, q, L = bpy.context.preferences.system.ui_scale, pan(), D._vu["cartes"]; b, a = [e[0] for e in fx_pile.stack(at.obj("Soleil"))]
+        x, y, z = q.x + 70 * u, q.y + L[a][1], q.y + L[b][1] + 9 * u
+        return [lambda: ev(x - 2, y), rien, lambda: ev(x, y), rien, lambda: ev(x, y, "LEFTMOUSE", "PRESS"), *[(lambda k=k: ev(x + 4 * k, y + (z - y) * k / 5)) for k in range(1, 6)], rien, rien, lambda: ev(x + 20, z, "LEFTMOUSE", "RELEASE")]
+    return [entre(0), rien, entre(3), rien, rien, geste(tirer)]
+
+
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
@@ -24,11 +56,16 @@ JEU = {
     "formes": [cl(), gl(200, -160, fx=.2, fy=.7), gl(200, -160, fx=.6, fy=.7, shift=True), [lambda: clic(1000, 600, "Q")], cl(fx=.05, fy=.186)],
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
     "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(95), 40, 0))]],     # la Taille est à 95 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
-    "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.225), cl(fx=.18, fy=.41), t("E"), cl(fx=.166)],
+    "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.225), cl(fx=.18, fy=.41), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
     "intervalles": [cl(), t("T"), t("K"), t("RET")],
     "couleur": [cl(), cl(fx=.065, fy=.583), ou(300, 500), t("RET")],
+    "precomp": [[*cl(0), rien, *cl(1, shift=True)], [precompose, rien, rien, rien, shot("precomp_fenetre"), lambda: touche("RET"), rien, rien, lambda: ev(880, 700), rien, rien, lambda: ev(882, 700), rien, rien, lambda: r().i == 1 and clic(882, 700)], gl(100, -40, fx=.25), t("G", shift=True, **CLE)],
+    "points": [[*cl(), rien, double], [*survole(coin_du), geste(lambda: tire(*coin_du(), 60, 40))], [*survole(lambda: coin_du(True), alt=True), lambda: clic(*coin_du(True), alt=True)],
+               [geste(lambda: tire(*coin_du(True, 8), 90, r().rects[0][3] - r().rects[0][1] - 16))], cl(fx=.04, fy=.08)],
+    "masque": [cl(), cl(), cl(fx=.62), gl(160, -160, fx=.42, fy=.62), cl(fx=.25)],
+    "fusion": [cl(), mode("MULTIPLY"), gl(-40), mode("NORMAL")],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
 }
 

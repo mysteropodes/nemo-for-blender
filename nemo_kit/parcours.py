@@ -1,12 +1,12 @@
 """Parcours guidés, dans le menu Aide : une leçon assombrit l'interface, encadre le vrai élément et explique un geste dans une bulle.
 L'étape n'avance que si le geste est vraiment fait : on mesure ce qui a changé depuis son début, jamais un état. Les clics et les touches passent toujours à l'interface.
 La leçon se joue dans une compo d'exemple, et la fin de la leçon revient en arrière jusqu'à l'instant d'avant : le projet n'a pas bougé.
-Les leçons sont dans parcours_lecons.py et parcours_lecons_outils.py, les lieux de l'interface dans parcours_lieux.py, le dessin dans parcours_bulle.py, la vue et le ménage dans parcours_etat.py. Hors d'une leçon, rien ne tourne et rien ne se dessine."""
+Les leçons sont dans parcours_lecons.py, parcours_lecons_outils.py, parcours_lecons_calques.py et parcours_lecons_2d.py, les lieux de l'interface dans parcours_lieux.py, le dessin dans parcours_bulle.py, la vue et le ménage dans parcours_etat.py. Hors d'une leçon, rien ne tourne et rien ne se dessine."""
 import time
 import traceback
 import bpy
 from bpy.props import StringProperty
-from . import parcours_lieux, pen, reperes, tools
+from . import parcours_lieux, pen, points_souris, reperes, tools
 from .parcours_bulle import PAD, WIDTH, crossed, paint, pole, spot, wrap
 from .parcours_etat import MARK, by, finished, keep_look, lessons, over, purge, put_look, redraw, tick, windows
 from .reperes import T
@@ -409,7 +409,7 @@ class AK_OT_parcours_ear(bpy.types.Operator):
             return {"RUNNING_MODAL"} if inside else {"PASS_THROUGH"}
         if inside and event.type in {"RIGHTMOUSE", "MIDDLEMOUSE"}:
             return {"RUNNING_MODAL"}
-        if event.type == "ESC" and event.value == "PRESS" and context.mode == "OBJECT" and not pen.active(context):      # en plein texte ou en plein tracé, Échap finit d'abord ce travail
+        if event.type == "ESC" and event.value == "PRESS" and context.mode == "OBJECT" and not pen.active(context) and not points_souris.active(context):      # en plein texte, en plein tracé ou dans les points d'une forme, Échap finit d'abord ce travail
             r.order = "QUIT"
             return {"RUNNING_MODAL"}
         return {"PASS_THROUGH"}

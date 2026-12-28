@@ -216,7 +216,22 @@ effect = Course("effet", "Ajouter et régler un effet", big_disc, [
          lambda: at.line("Soleil"), lambda: shows("Soleil", radius()), yes, lambda: blurred(rows=False)),
     Step("Replie l'effet", "Le triangle devant son nom cache ses réglages.",
          lambda: at.effect("Soleil"), closed_fx, yes, lambda: every(blurred(rows=True), unfold())),
-], end="Le volet Propriétés et le menu Effet donnent les mêmes effets.", tip="Poser, régler, éteindre et replier")
+    Step("Change l'ordre", "Tire un effet par son titre, au-dessus ou au-dessous de l'autre. Ils s'appliquent dans l'ordre de la liste.",
+         lambda: at.pane("Effets", "AK_PT_controls"), lambda: [q[0] for q in effects()], lambda was, now: now != was and sorted(now) == sorted(was), lambda: two_effects()),
+], end="Le volet Propriétés et le menu Effet donnent les mêmes effets.", tip="Poser, régler, éteindre, replier et ranger")
+
+
+def two_effects():
+    """Le flou allumé et une ombre : l'ordre change l'image"""
+    from . import fx
+    o, done = obj("Soleil"), blurred()
+    if len(effects()) == 1:
+        fx.add(bpy.context, o, "shadow")
+        done = True
+    if not all(q[2] for q in effects()):
+        fx.save(o, [[*q[:2], True] for q in effects()])
+        done = True
+    return done
 
 
 def unfold():
