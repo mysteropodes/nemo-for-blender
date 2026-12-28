@@ -6,14 +6,14 @@ import bpy
 import blf
 import gpu
 from bpy.props import EnumProperty, StringProperty
-from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, gfx, voir, voir_barre, voir_image, vues3d
+from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, exprs, floating, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
 from .dispositions import ferme, ou
 from .fusion_ordre import NAME
 from .reperes import gesture
 from .style import BG, DIM, rgb
 
 REPOS, PART = .5, .3                                    # sans geste depuis ce temps, l'image se lisse ; et la part du temps que les viewers ont le droit de prendre
-_vie = {"occupe": False, "bouge": 0.0, "tire": 0.0, "libre": 0.0, "marche": False, "compte": 0}
+_vie = {"occupe": False, "bouge": 0.0, "tire": 0.0, "libre": 0.0, "marche": False, "compte": 0, "barre": 0}
 _poignee, _keys = None, []
 
 
@@ -41,12 +41,15 @@ def _un(k, r, ici):
     n = apercu_garde.pleine(s) if juste else min(apercu_garde.premiers(s), 4)
     if not gesture() and comp_layer.owed(s):
         comp_layer.settle(s)
+    exprs.chez(s)
+    s.view_layers[0].update()                           # avant de dessiner : là, plus rien de ce qui change n'est écouté
     lieu = voir_image.hote()
     if lieu is None:
         return False
     apercu_image.reveille(lieu)
     v.vieux = False                                     # avant : ce qui change pendant qu'on dessine redemandera une image
-    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None], voir.regard(v, s, r), v.vide())
+    tex = voir_image.prend(s, lieu, f, su[2], n, [c for c in map(voir.compo, voir.etat) if c is not None], voir.regard(v, s, r), v.vide(), n >= apercu_garde.pleine(s),
+                           None if v.vue == "CAMERA" else lambda s: setattr(v, "calques", vues3d_calques.releve(s)))
     if tex is None:
         v.vieux = True
         return True
@@ -66,6 +69,7 @@ def _barres(w, a):
         if h.width > 1 and h.alignment != {"HEADER": "TOP", "TOOL_HEADER": "BOTTOM"}.get(h.type, h.alignment):
             with bpy.context.temp_override(window=w, screen=w.screen, area=a, region=h):
                 bpy.ops.screen.region_flip()
+            _vie["barre"] = 3                           # Blender dessine d'abord ses textes à la hauteur d'avant : on les redemande
 
 
 def _menage():
@@ -96,6 +100,10 @@ def _tour():
     try:
         for k, w, a, r in list(voir.zones()):
             _barres(w, a)
+            if _vie["barre"]:
+                for h in a.regions:
+                    if h.type != "WINDOW":
+                        h.tag_redraw()
             reste |= _un(k, r, ici)
     except ReferenceError:                              # une fenêtre ou une compo vient de disparaître
         reste = True
@@ -104,20 +112,19 @@ def _tour():
         return 2.0
     finally:
         _vie["occupe"] = False
+    _vie["barre"] = max(0, _vie["barre"] - 1)
     d = time.perf_counter() - t
     _vie["libre"] = t + d + (min(1.0, d / (PART if t - _vie["tire"] > .3 else .7)) if d > .01 else 0)      # qui tourne la vue de ce viewer la regarde : elle passe avant
     return .05 if reste else .12
 
 
-@bpy.app.handlers.persistent
-def _watch(scene, dg=None):
-    if _vie["occupe"] or not voir.etat or dg is None or not hasattr(scene, "objects") or voir.backstage(scene):
-        return
-    U = [u.id for u in dg.updates if (u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading) and not u.id.name.startswith(NAME)]      # l'écran des modes de fusion : c'est nous
-    if not U:
-        return
-    _vie["bouge"] = time.perf_counter()
-    partage = any(not isinstance(i, (bpy.types.Object, bpy.types.Collection, bpy.types.Scene)) for i in U)      # une image, une matière : d'autres compos s'en servent peut-être
+def _cles(i):
+    """Une clé posée ou déplacée : Blender signale l'animation, sans dire que le calque a bougé"""
+    return isinstance(i, bpy.types.Action) or getattr(i, "animation_data", None) is not None
+
+
+def _perime(scene, partage=False):
+    """Cette compo a changé : les viewers qui en dépendent se refont"""
     for k, v in voir.etat.items():
         s = voir.compo(k)
         if s is not None and (partage or voir_image.liees(s, scene)):
@@ -125,8 +132,21 @@ def _watch(scene, dg=None):
 
 
 @bpy.app.handlers.persistent
+def _watch(scene, dg=None):
+    if _vie["occupe"] or not voir.etat or dg is None or not hasattr(scene, "objects") or voir.backstage(scene):
+        return
+    U = [u.id for u in dg.updates if (u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading or _cles(u.id)) and not u.id.name.startswith(NAME)]      # l'écran des modes de fusion : c'est nous
+    if not U:
+        return
+    _vie["bouge"] = time.perf_counter()
+    _perime(scene, any(not isinstance(i, (bpy.types.Object, bpy.types.Collection, bpy.types.Scene)) for i in U))      # une image, une matière : d'autres compos s'en servent peut-être
+
+
+@bpy.app.handlers.persistent
 def _frame(scene, *_a):
     _vie["bouge"] = time.perf_counter()
+    if not _vie["occupe"] and gesture():                # tirer une clé sur sa trajectoire recalcule l'image où l'on est : Blender n'annonce rien d'autre
+        _perime(scene)
 
 
 @bpy.app.handlers.persistent
@@ -177,6 +197,14 @@ def _op(l, do, k, **q):
     return o
 
 
+def detache(l, context, k):
+    """Mettre ce viewer dans sa propre fenêtre, ou l'en faire revenir. Le mot s'écrit quand la barre a la place"""
+    dehors = floating.floating(k) is not None
+    large = context.area.width > 520 * context.preferences.system.ui_scale
+    o = l.operator("nemo_kit.pane", text=("Rattacher" if dehors else "Détacher") if large else "", icon="FULLSCREEN_EXIT" if dehors else "WINDOW")
+    o.pane, o.do = k, "DOCK" if dehors else "FLOAT"
+
+
 def tete(self, context):
     """La barre du haut : le cadenas et la compo"""
     k, l = voir.nom_de(context.area), self.layout
@@ -189,6 +217,7 @@ def tete(self, context):
     r = l.row(align=True)
     if s is not None and s != voir.ouverte():
         _op(r, "OPEN", k, text="", icon="GREASEPENCIL")
+    detache(r, context, k)
     _op(r, "CLOSE", k, text="", icon="X")
 
 
@@ -249,6 +278,8 @@ class AK_OT_voir(bpy.types.Operator):
         elif s is not None and s != voir.ouverte():
             with context.temp_override(window=context.window_manager.windows[0]):
                 comp_ui.go(bpy.context, s)
+                if v.fait and v.fait[0] == s.session_uid and v.fait[1] != s.frame_current:
+                    s.frame_set(v.fait[1])              # on ouvre ce qu'on voyait
         redessine()
         return {"FINISHED"}
 
@@ -259,8 +290,8 @@ class AK_OT_voir(bpy.types.Operator):
         if k is None:
             self.report({"INFO"}, f"Déjà {voir.MAX} viewers ouverts : en fermer un d'abord")
             return {"CANCELLED"}
-        ici = [q for q in ouverts if q in dispo_arbre.feuilles(d["arbre"])]
-        d["arbre"] = dispo_arbre.pose(d["arbre"], k, ici[-1:] or ["VIEW"], "bas" if ici else "droite", None, d["boite"])
+        s = voir.ouverte().render
+        d["arbre"] = voir_place.ajoute(d["arbre"], k, [q for q in ouverts if q in dispo_arbre.feuilles(d["arbre"])], d["boite"], s.resolution_x / s.resolution_y)
         voir.etat.pop(k, None)
         voir.tient(k, voir.ouverte())
         docking.commit(d)

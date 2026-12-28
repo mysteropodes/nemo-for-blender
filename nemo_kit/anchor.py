@@ -4,7 +4,7 @@ Avec, la valeur vit dans une propriété du calque et trois contraintes natives 
 Ce qui est attaché au calque suit donc tout seul, et le rendu marche sans Nemo Kit."""
 import bpy
 from mathutils import Vector
-from . import ancre, reperes, tl_data, units
+from . import ancre, physique_notes, reperes, tl_data, units
 from .ancre import HOME, KEY, NAME, PATH, SIDE, on, point
 from .comp import PX
 from .pivot_place import _offset, shift
@@ -145,6 +145,7 @@ def place(o, p, still=True):
             o.location[i] += d[i]
     else:
         pivot_place._offset(o, d)
+        physique_notes.revise(o, by=d, turn=o.rotation_euler.z)
 
 
 def keyed(context, o):
@@ -219,6 +220,7 @@ def move(o, p):
     d = o.matrix_basis.to_3x3() @ Vector((p.x, p.y, 0))
     shift(o, p)
     _offset(o, d)
+    physique_notes.revise(o, by=d, turn=o.rotation_euler.z)
 
 
 def register():

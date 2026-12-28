@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.environ["R"] + "/tests")
 from ecran import *
 from bl_ext.user_default.nemo_kit import dispositions, dock_onglets, docking, etapes, zones
-Q = []; pas = lambda *F: Q.extend(F); DANS = lambda: [t[0] for t in docking._now["G"]["R"]]
+Q = []; pas = lambda *F: Q.extend(F); DANS = lambda: [t[0] for t in docking._now["G"]["R"] if not all(getattr(docking._class.get(k), "eteint", bool)() for k in t[1])]      # Kitsu ne se montre qu'une fois allumé
 def region(): a = zones.zones(W().screen)["R"]; return a, next(r for r in a.regions if r.type == "UI")
 def montres():
     """Les onglets tels que Blender les montre, de haut en bas : il les nomme dans cet ordre quand on lui en demande un qui n'existe pas"""

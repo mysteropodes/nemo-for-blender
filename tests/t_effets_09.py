@@ -94,7 +94,9 @@ def _():                                                 # par la commande du pa
     compo(W_, H_); o = image("photo"); i = pose(o, "lut"); r = A.lut("EXEC_DEFAULT", filepath=OUT + "/b.cube", i=i); ok("table posée par son bouton", r == {"FINISHED"} and o.get(fx.prop(i, "table")) is not None, r)
     r = A.lut("EXEC_DEFAULT", clear=True, i=i); ok("table retirée par sa croix", r == {"FINISHED"} and not o.get(fx.prop(i, "table")), r)
     import glob, re
-    L = {m for f in glob.glob(os.path.dirname(fx.__file__) + "/*.py") for m in re.findall(r"bl_idname = [\"']nemo_kit\.(\w+)", open(f).read())}; absents = sorted(m for m in L if not hasattr(bpy.types, "NEMO_KIT_OT_" + m)); ok("toutes les commandes écrites sont enregistrées", len(L) > 100 and not absents, (len(L), absents))
+    L = {m for f in glob.glob(os.path.dirname(fx.__file__) + "/*.py") for m in re.findall(r"bl_idname = [\"']nemo_kit\.(\w+)", open(f).read())}; manque = lambda: sorted(m for m in L if not hasattr(bpy.types, "NEMO_KIT_OT_" + m))
+    from bl_ext.user_default.nemo_kit import remarques_ui; p = remarques_ui.prefs(); eteint = manque(); p.partage = True      # le travail à plusieurs, en option : ses commandes n'arrivent qu'une fois allumé
+    absents = manque(); p.partage = False; ok("toutes les commandes écrites sont enregistrées", len(L) > 100 and not absents, (len(L), absents)); ok("éteint, seules celles du travail à plusieurs manquent", eteint == manque() and all(m.startswith("partage") for m in eteint), eteint)
 @essai("shatter")
 def _():
     Z = {"depart": 100}                                 # pas encore parti : rien ne doit changer

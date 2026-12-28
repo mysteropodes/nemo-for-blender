@@ -45,3 +45,7 @@ ok("effacé, il n'est plus montré", r["id"] not in [x["id"] for _n, x in V.nume
 from bl_ext.user_default.nemo_kit import dispositions as D
 d = D.tidy({}); ok("le panneau est caché au départ", "AK_PT_commentaires" in d["hidden"] and D.find(d, "AK_PT_commentaires") is None, d["hidden"])
 D.ramene(d, "AK_PT_commentaires"); d = D.tidy(d); ok("demandé, il vient et reste", D.find(d, "AK_PT_commentaires") is not None and "AK_PT_commentaires" not in D.tidy(d)["hidden"])
+# une compo renommée, ou une neuve qui reprend un nom : chacune ses commentaires
+s = bpy.context.scene; C.pose(s, R.neuf("avant", 1, "Ana")); bpy.ops.ed.undo_push(message="a"); s.name = "Renommée"; bpy.ops.ed.undo_push(message="nom"); C.pose(s, R.neuf("après", 1, "Ana")); bpy.ops.ed.undo_push(message="c"); bpy.ops.ed.undo(); bpy.ops.ed.undo(); s = bpy.context.scene
+T = [r["texte"] for r in C.de(s) if not r["efface"]]; ok("renommer puis annuler garde les commentaires", {"avant", "après"} <= set(T), T)
+k = bpy.data.scenes.new("Jumelle"); C.pose(k, R.neuf("ancienne", 1, "Ana")); bpy.data.scenes.remove(k); k = bpy.data.scenes.new("Jumelle"); C._annule(); ok("une compo neuve du même nom n'en reçoit pas", not C.de(k), C.de(k))

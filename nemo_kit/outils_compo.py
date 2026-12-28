@@ -4,8 +4,7 @@ import bpy
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import canvas, loupe_zone, puppet
-from .blending import image_node
+from . import canvas, loupe_zone, pen_choix, puppet
 from .comp import comp_camera, place_camera
 from .outil_actif import focus
 from .outils_familles import CAMERA, SHAPES, SOLIDS
@@ -46,8 +45,7 @@ class AK_OT_canvas(bpy.types.Operator):
         elif k == "PUPPET":
             return self.pin(context)
         else:
-            img = context.object
-            self.src = img if k in SHAPES and img and img.select_get() and len(context.selected_objects) == 1 and image_node(img) else None
+            self.src = pen_choix.decoupe(context) if k in SHAPES else None
             self.o = new_shape(context, k) if k in SHAPES else new_solid(context, k)
             self.o.location.xy = self.p.xy
         context.window_manager.modal_handler_add(self)
@@ -106,6 +104,8 @@ class AK_OT_canvas(bpy.types.Operator):
                 self.size(4.0, 4.0)
             if getattr(self, "src", None):
                 self.mask(context)
+            elif k in SHAPES:
+                pen_choix.neuve()
         return {"FINISHED"}
 
     def size(self, w, h):

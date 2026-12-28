@@ -1,6 +1,6 @@
 # Every file
 
-The 658 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 695 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -47,6 +47,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fusion_modes.py` | Les modes de fusion d'After |
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |
+| `fx_ordre.py` | Changer l'ordre des effets d'un calque : la pile après un déplacement, l'endroit visé par la souris, et les poignées des cartes retrouvées dans l'image du volet |
 | `geste_champ.py` | Un nombre vient de changer dans un champ de Blender : l'a-t-on tiré à la souris, ou tapé ? Blender ne le dit pas, le système si |
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
@@ -61,6 +62,10 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
 | `maille_trace.py` | Contour automatique d'une image détourée : sa transparence devient un polygone de peu de sommets, autour de l'image et jamais dedans |
 | `pairing.py` | Quel trait devient lequel, d'un dessin à l'autre |
+| `partage_box.py` | Demander à la box Internet d'ouvrir un passage vers cette machine, le temps d'un partage |
+| `partage_code.py` | L'invitation à travailler à plusieurs : un code à copier, qui dit où joindre la machine et porte le secret qui ouvre et chiffre la liaison |
+| `partage_entree.py` | Travailler à plusieurs : la porte |
+| `partage_fil.py` | La liaison directe entre les machines qui travaillent ensemble : des messages, avec ou sans fichier, chiffrés d'un bout à l'autre |
 | `pdf.py` | Lecteur de PDF, le format que Illustrator range dans ses fichiers .ai : objets, table des références, flux compressés |
 | `pelure.py` | Les poses clés : ce que comptent la pelure d'oignon, J et K, F et Feuilleter |
 | `planche_traits.py` | Les vignettes de la planche : un petit dessin fait de traits et d'aplats, calculé sans carte graphique et sans toucher à la compo |
@@ -90,6 +95,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `tl_survol.py` | Ce que la souris survole dans la liste de la timeline |
 | `track_math.py` | Les calculs du suivi : similitudes (déplacement, rotation, échelle) entre deux nuages de points, lissage, recadrage |
 | `traits_compares.py` | Comparer deux traits : place, forme, sens |
+| `voir_place.py` | Où ouvrir un viewer de plus : là où le plus petit de tous reste le plus grand |
 | `voix.py` | Quelle bouche pour quel son ? On écoute la voix par petits bouts : le niveau, le souffle, puis l'équilibre entre grave, médium et aigu, qui dit si la bouche est ouverte et si les lèvres avancent |
 | `vues3d.py` | Les vues 3D d'une compo, comme dans le menu d'After : la caméra, les six faces, et trois vues libres qu'on tourne |
 
@@ -185,6 +191,7 @@ The comp, its layers, the effects, the render.
 | `expr.py` | Les deux expressions qu'on tape tous les jours dans After : wiggle et loopOut, posées sur les courbes de la propriété |
 | `expr_commandes.py` | Écrire, couper, figer une expression |
 | `expr_notes.py` | Les expressions rangées sur un calque, et leurs derniers résultats |
+| `expr_reflet.py` | Les expressions des calques d'une compo posée |
 | `expr_valeurs.py` | Les valeurs que lisent et écrivent les expressions : clés, unités, courbes calculées |
 | `exprs.py` | Expressions d'After, en JavaScript, sur n'importe quelle propriété |
 | `fichiers.py` | Les petits fichiers de réglages du kit : lire, et garder |
@@ -316,9 +323,21 @@ The comp, its layers, the effects, the render.
 | `parents_matrices.py` | Multi Parent : les matrices des parents, à n'importe quelle image |
 | `parents_passages.py` | Multi Parent : passer d'un parent à l'autre sans saut, recevoir les copies et les réglages venus d'ailleurs |
 | `parents_pose.py` | Multi Parent : bâtir les contraintes et les nuls qui font suivre les parents, et les enlever |
+| `partage_avis.py` | Travailler à plusieurs : les commentaires entre les machines |
+| `partage_bilan.py` | Travailler à plusieurs : au calme, l'hôte dit où en est chaque compo, et chacun vérifie qu'il a la même |
+| `partage_colis.py` | Travailler à plusieurs : mettre des calques dans un colis, et les sortir d'un colis reçu pour qu'ils prennent la place des leurs ici |
+| `partage_empreinte.py` | Travailler à plusieurs : l'empreinte de ce qu'on dessine et règle, pour savoir ce qui vient de changer, et ce qui est déjà le même des deux côtés |
+| `partage_etat.py` | Travailler à plusieurs : ce que chacun sait du projet commun |
+| `partage_medias.py` | Travailler à plusieurs : les images, vidéos, sons et polices que cite le projet |
+| `partage_messages.py` | Travailler à plusieurs : ce que se disent les machines, et ce qu'on fait de chaque message |
+| `partage_pas.py` | Travailler à plusieurs : annuler sans danger |
+| `partage_session.py` | Travailler à plusieurs : la session |
+| `partage_sur.py` | Travailler à plusieurs : rendre sans danger ce qui arrive d'une autre machine |
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
+| `physique_cles.py` | Les clés qu'un calque avait avant une simulation : rangées avec lui, coupées là où la chute commence, remises quand on enlève la physique |
+| `physique_notes.py` | Ce qu'un calque était avant une simulation, noté sur lui : la note suit ses changements de temps et d'ancrage |
 | `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot_place.py` | Déplacer le pivot d'un calque sans que son dessin bouge |
 | `pixels.py` | Écrire des PNG, connaître la taille d'une image sans l'ouvrir, et ranger les images tirées d'un document (SVG, .ai, PSD) |
@@ -352,8 +371,10 @@ The comp, its layers, the effects, the render.
 | `rive_calque.py` | Un .riv comme calque : il joue calé sur la timeline, ses entrées et son ViewModel sont des contrôles du calque, avec leurs clés |
 | `rive_options.py` | Comment un calque Rive se joue : sa taille, le cadrage de l'artboard dedans, son fond, la boucle d'une animation, l'instance du ViewModel, la souris |
 | `sans_kit.py` | Les modes de fusion dans la vue d'un Blender sans Nemo Kit |
+| `script_accord.py` | L'accord demandé avant qu'un script n'écrive un fichier, ne lance une commande ou n'enregistre : la question est posée, dessinée et reçue par le kit |
 | `script_calques.py` | Les calques, tels qu'un script d'After les lit, les règle et les crée |
 | `script_cles.py` | Les valeurs, les clés et les vitesses, telles qu'un script d'After les lit et les écrit |
+| `script_fichiers.py` | Les fichiers qu'un script d'After lit, écrit, copie, déplace ou jette |
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
@@ -407,13 +428,16 @@ The comp, its layers, the effects, the render.
 | `tween_coupe.py` | Couper un intervalle : un intermédiaire devient un dessin clé, et chaque moitié garde ses réglages et son bout de trajectoire |
 | `tween_lu.py` | Les intervalles d'un dessin : ce qui en est rangé sur le calque, et comment le relire |
 | `units.py` | Valeurs affichées comme dans After : position en pixels depuis le coin haut gauche, échelle en %, rotation en tours + degrés |
+| `unprecomp.py` | Défaire la précomposition : les calques d'une compo posée reviennent dans la compo qui la contient, à sa place dans la pile et au même moment |
 | `valeurs.py` | Valeurs affichées comme dans After : position en pixels depuis le coin haut gauche, échelle en %, rotation en degrés |
 | `vecto.py` | D'une image à des tracés : quelques couleurs, des zones nettes, puis le contour de chacune, suivi par l'outil de Blender (Grease Pencil) |
 | `video_branche.py` | Brancher la vidéo d'un calque et ses copies sur le temps |
 | `voir.py` | Les viewers en plus : ce que chacun montre |
 | `voir_image.py` | Les viewers en plus : l'image d'une compo qui n'est pas celle qu'on a ouverte, effets et modes de fusion compris |
+| `voir_suivi.py` | Pendant qu'on déplace un calque, les compos où il se montre le voient bouger tout de suite |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
+| `web_temps.py` | Le temps d'un export Lottie : ce que lit chaque calque à chaque image de la compo, et quand il se voit |
 
 ## Interface
 
@@ -429,6 +453,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `apercu_barre.py` | L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, la tête de lecture qui avance, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage |
 | `apercu_lecture.py` | L'aperçu en mémoire : lire la compo |
 | `apercu_peint.py` | L'aperçu en mémoire : remontrer dans la vue une image gardée de la compo, où que la vue soit : agrandie, tirée, tournée, en miroir, une couche seule, exposée ou sur le damier |
+| `apercu_tire.py` | L'aperçu en mémoire : tirer la tête de lecture |
 | `arrange.py` | Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo |
 | `autre_projet_ops.py` | « Reprendre des calques d'un autre projet » : choisir le fichier, puis la compo et les calques |
 | `boite_ui.py` | L'effet Boîte : le bouton du volet Texte, la grille des modèles en images, les arrivées et les départs, et ses groupes de réglages |
@@ -493,6 +518,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `expr_ui.py` | Le grand éditeur d'expression : une fenêtre de texte, appliquée pendant qu'on écrit, avec le menu du langage d'After |
 | `extras.py` | Petites commandes d'After : calque voisin, réglages de solide, caméra, image arrêtée |
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
+| `fenetre_rendu.py` | La fenêtre qui montre le rendu suit la compo ouverte |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
 | `figma_ui.py` | « Importer de Figma » : coller un lien, choisir les cadres, et les retrouver en calques |
 | `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
@@ -513,7 +539,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fx_lut_ui.py` | Choisir le fichier d'une table de couleurs |
 | `fx_maille_ui.py` | Le maillage dans la vue : ses points, ses lignes, les points choisis, et sa ligne dans les options d'effet |
 | `fx_ops.py` | Les boutons et les champs du panneau des effets : poser, viser, ranger, choisir, écrire une valeur |
+| `fx_poignee.py` | La poignée au bout du titre de chaque effet, dans Options d'effet : la montrer, et retrouver dans l'image du volet où Blender l'a posée |
 | `fx_points.py` | Les points d'effet dans la vue : quatre coins, centre d'un tourbillon ou d'un renflement, contrôle Point |
+| `fx_tire.py` | Tirer un effet au-dessus ou au-dessous des autres, par le titre de sa carte, dans Options d'effet |
 | `fx_ui.py` | Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte |
 | `fx_vitrine.py` | Le volet « Liste d'effets » : les effets en vignettes, chacune une vraie image de l'effet ; favoris, récents, familles et recherche |
 | `gestes_dessin.py` | Ce que les gestes montrent par-dessus la timeline : boîtes, cases d'influence, repère d'aimantation et TimeOffset |
@@ -551,6 +579,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
 | `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
+| `modes_survol.py` | La liste des modes de fusion : le mode sous la souris se voit tout de suite dans la compo, comme dans les logiciels d'image |
 | `modes_ui.py` | Choisir un mode de fusion, poser un cache |
 | `motion_path.py` | La trajectoire de la Position sur la compo, comme dans After : un point par image, un carré par clé, à attraper à la souris |
 | `mouse.py` | Clics, défilement et clic droit dans la timeline et la compo, avec les gestes d'After |
@@ -578,6 +607,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
+| `partage_option.py` | Travailler à plusieurs est une option, éteinte à l'installation |
+| `partage_ui.py` | Le panneau « À plusieurs » : ouvrir le projet aux autres, copier une invitation, rejoindre, voir qui est là et le suivre |
+| `partage_vue.py` | Travailler à plusieurs : voir les autres dans la compo |
 | `pastilles.py` | Les deux carrés de couleur de la barre d'outils, Fond et Contour, l'un sur l'autre comme dans After : clic pour choisir la couleur, double flèche pour les échanger, pastille barrée pour « aucune », et la pipette |
 | `peek.py` | Où sont les volets à l'écran : Blender ne le dit pas à Python |
 | `pelure_calage.py` | Caler la pelure : déplacer ou tourner les dessins voisins, à l'écran seulement, pour les poser sous celui qu'on fait |
@@ -585,11 +617,15 @@ Timeline, panels, menus, gestures, shortcuts.
 | `pelure_traits.py` | La pelure en contour seul : les dessins voisins en lignes fines, sans épaisseur ni aplat, pour voir où passe le trait |
 | `pelure_volet.py` | Le volet « Pelure d'oignon » : une barre par dessin voisin, les précédents à gauche, les suivants à droite |
 | `pen.py` | La plume, comme dans After |
+| `pen_choix.py` | Ce que la plume et les outils de forme dessinent quand un calque est choisi : un masque sur ce calque, ou une forme sur le sien |
+| `pen_choix_ui.py` | Les deux boutons Forme et Masque, en haut de la compo, tant que la plume ou un outil de forme est en main et qu'un calque est choisi |
 | `pen_plume.py` | La plume de contour progressif : on tire le bord d'un masque ou d'une forme, à l'endroit voulu, pour y adoucir plus ou moins le fondu |
 | `petites_touches.py` | Les petites commandes d'After qui n'ont qu'une touche : toutes les clés, clé d'ancrage, compos voisines, et les signes que Blender ne reconnaît pas sur un clavier français |
 | `pinceau_fond.py` | Pinceau de remplissage : peindre large SOUS le trait, sans l'abîmer |
 | `pivot.py` | Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After |
 | `planche_vue.py` | Le volet « Planche » : une vignette par dessin clé du calque choisi, ou de la compo posée |
+| `points_souris.py` | Double-clic sur un calque de forme : les points de son tracé apparaissent et se modifient à la souris, sans prendre la plume |
+| `points_trace.py` | Les points du tracé qu'on modifie à la souris : lesquels sont choisis, où ils sont à l'écran, et ce qu'il y a sous le curseur |
 | `preferences.py` | Les préférences de l'extension : raccourcis, alignement, influence des lissages, lecteur des modes de fusion, habillage |
 | `presets_ops.py` | Les commandes des préréglages : garder, reposer, ranger, donner |
 | `presets_vitrine.py` | Le volet « Préréglages » : les miens dans leurs dossiers, puis ceux qui sont livrés, chacun avec sa petite animation |
@@ -667,6 +703,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `tremble_ui.py` | Le volet « Trait qui tremble » d'un calque de dessin : le poser, le régler, l'enlever |
 | `tween_ui.py` | Les intervalles : leurs réglages dans un volet |
 | `ui.py` | Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N) |
+| `unprecomp_ui.py` | La commande « Défaire la précomposition » ; ce qu'elle fait est dans unprecomp.py |
 | `updates.py` | Mises à jour : une fois par jour, demande au dépôt s'il existe une version plus récente, et l'installe d'un clic, ou toute seule si on l'a choisi |
 | `valeurs_choisies.py` | Une valeur changée sur un calque choisi change sur tous les calques choisis : tirée, chacun garde son écart ; tapée, tous prennent la même |
 | `vecto_ops.py` | « Vectoriser une image » : l'image du calque choisi, ou un fichier, devient des calques de forme à retoucher à la plume |

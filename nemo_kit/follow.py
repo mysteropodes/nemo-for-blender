@@ -9,6 +9,7 @@ from .reperes import T
 
 ON, FLAT, GAP, SEAM = "AK Suivre", "AK Suivre · rang", "AK Suivre · écart", "ak_couture"
 BACK = "ak_envers"
+ENDS = "ak_bouts"                                       # sur les points d'un tracé : ses bouts sont tenus par ends(). Un tracé suivi avant la 0.8.6 ne l'a pas, ou l'a à 0, et garde son image
 
 
 def spec(o):
@@ -129,12 +130,37 @@ def seam(x):
     return turned
 
 
+def ends(x):
+    """Au bout d'un tracé ouvert, une poignée posée sur son point ne dit pas à Blender vers où va le tracé, et le calque s'y présente par la tranche : elle s'avance d'un millième du segment, ce qui ne se voit pas"""
+    for sp in x.data.splines if x.data.get(ENDS) else ():
+        P = sp.bezier_points
+        if sp.type != "BEZIER" or sp.use_cyclic_u or len(P) < 2:
+            continue
+        for p, q, side in ((P[0], P[1], "handle_right"), (P[-1], P[-2], "handle_left")):
+            if (getattr(p, side) - p.co).length < 1e-6 < (q.co - p.co).length:
+                if p.handle_left_type != "FREE" or p.handle_right_type != "FREE":
+                    p.handle_left_type = p.handle_right_type = "FREE"
+                setattr(p, side, p.co.lerp(q.co, 1e-3))
+
+
+def fresh(x):
+    """Personne ne suit encore ce tracé : ses bouts peuvent être tenus sans changer une image déjà faite"""
+    return not any(c.target and c.target.data == x.data for c in (o.constraints.get(ON) for o in bpy.data.objects) if c)
+
+
+def led(s):
+    """Les tracés que des calques suivent"""
+    return {c.target for c in (o.constraints.get(ON) for o in s.objects) if c and c.target}
+
+
 def settle(s):
     todo = set()
     for o in s.objects:
         c = o.constraints.get(ON)
         if c:
             flat(o)
+            if c.target and c.target.type == "CURVE":
+                ends(c.target)                          # retouché depuis, à la plume ou par ses clés
             if c.target and seam(c.target):
                 todo.add(c.target)
     for o in s.objects if todo else ():                 # le tracé s'est retourné : ses calques changent d'axe
@@ -143,14 +169,18 @@ def settle(s):
 
 
 def build(o):
-    ad = o.animation_data
+    ad, q = o.animation_data, spec(o)
+    c = o.constraints.get(ON)
+    if c and c.target and ENDS not in c.target.data:    # déjà suivi : on le note, car la contrainte s'en va quand l'effet s'éteint
+        c.target.data[ENDS] = 0
+    if q and ENDS not in q[1].data and fresh(q[1]):
+        q[1].data[ENDS] = 1
     for p in [d.data_path for d in ad.drivers if d.data_path.startswith(f'constraints["{ON}')] if ad else ():
         o.driver_remove(p)
     for n in (GAP, ON, FLAT):
         c = o.constraints.get(n)
         if c:
             o.constraints.remove(c)
-    q = spec(o)
     if q is None:
         return
     i, x = q
@@ -159,6 +189,7 @@ def build(o):
     seam(x)
     g = o.constraints.new("TRANSFORM")                  # l'écart : une avance fixe, avant d'être porté par le tracé
     g.name, g.target, g.owner_space, g.target_space, g.map_to, g.mix_mode = GAP, x, "LOCAL", "LOCAL", "LOCATION", "ADD"
+    ends(x)
     c = o.constraints.new("FOLLOW_PATH")
     c.name, c.target, c.use_fixed_location, c.use_curve_follow = ON, x, True, turned
     c.forward_axis, c.up_axis = "TRACK_NEGATIVE_X" if (where == 0) != bool(x.get(BACK)) else "FORWARD_X", "UP_Z"

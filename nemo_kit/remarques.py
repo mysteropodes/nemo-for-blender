@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 
 TEXTE, NOM, REPONSES, TRAITS, POINTS, TOUS = 4000, 60, 200, 200, 4000, 5000      # au-delà, on coupe : une liste reçue ne peut pas remplir la mémoire
+NEUVES, UN, PLACE, RESTE = 500, 2 ** 18, 2 ** 20, 50              # d'une personne qui ne fait que commenter, pendant un partage : ses remarques, octets d'un commentaire avec ses réponses, octets en tout, réponses qu'elle laisse aux autres sous une remarque qui n'est pas la sienne
 TEINTE = re.compile(r"[0-9A-Fa-f]{6}\Z")
 TOURS = 10 ** 9
 
@@ -122,25 +123,35 @@ def repond(r, auteur, texte):
     return propre({**r, "reponses": [*r["reponses"], {"id": numero(), "auteur": auteur, "texte": texte, "date": maintenant()}]})
 
 
-def admet(ici, r, siennes, nom, tous=500, place=5 * 10 ** 6):
-    """Ce qu'une personne qui ne fait que commenter peut changer : ses propres remarques, la coche « fait », et répondre. ici : la version connue, ou None ; siennes : {numéro: octets}, ce qu'elle a déjà écrit pendant ce partage → le commentaire à prendre, ou None"""
-    poids = len(json.dumps(r))
-    if r["id"] in siennes or ici is None:
-        if ici is None and len(siennes) >= tous or sum(siennes.values()) - siennes.get(r["id"], 0) + poids > place:
-            return None
-        siennes[r["id"]] = poids
-        base = {**r, "auteur": nom, "source": "equipe", "tour": min(r["tour"], ici["tour"] + 1 if ici else 0)}
-    elif ici["source"] != "equipe":
+def octets(r):
+    return len(json.dumps(r, ensure_ascii=False).encode())
+
+
+def admet(ici, r, siennes, nom, place=PLACE, compo="", fois=1):
+    """fois : ses retouches réunies en une. Ce qu'une personne qui ne fait que commenter peut changer : ses propres remarques, la coche « fait », et répondre. ici : la version connue, ou None ;
+    siennes : {(compo, numéro): octets ajoutés}, ce qu'elle a déjà écrit pendant ce partage ; un numéro ne vaut que dans sa compo. Le compte ne redescend jamais : alléger une remarque n'efface pas les réponses déjà rangées → le commentaire à prendre (celui d'ici s'il n'y a rien de neuf), ou None"""
+    a_elle = ici is None or (compo, r["id"]) in siennes
+    if ici is None and len(siennes) >= NEUVES or ici is not None and ici["source"] != "equipe":
         return None
+    if a_elle:
+        base = {**r, "auteur": nom, "source": "equipe", "tour": min(r["tour"], ici["tour"] + fois if ici else fois - 1)}
     else:
-        base = {**ici, "fait": r["fait"], "tour": ici["tour"] + (r["fait"] != ici["fait"])}
-    la = {q["id"] for q in ici["reponses"]} if ici else set()
-    neuves = [{**q, "auteur": nom} for q in r["reponses"] if q["id"] not in la][:20]
-    if r["id"] not in siennes and neuves:
-        siennes[r["id"] + "/" + neuves[0]["id"]] = len(json.dumps(neuves))
-        if len(siennes) > tous or sum(siennes.values()) > place:
-            return None
-    return {**base, "reponses": [*(ici["reponses"] if ici else ()), *neuves]}
+        base = {**ici, "fait": r["fait"], "tour": max(ici["tour"] + (r["fait"] != ici["fait"]), min(r["tour"], ici["tour"] + fois))}
+    dites = ici["reponses"] if ici else []
+    la = {q["id"] for q in dites}
+    libre = REPONSES - len(dites) - (0 if a_elle else RESTE)      # au-delà, elles pousseraient dehors celles des autres
+    neuves = [{**q, "auteur": nom} for q in r["reponses"] if q["id"] not in la][:max(0, min(20, libre))]
+    out = {**base, "reponses": [*dites, *neuves]}
+    if out == ici:
+        return ici
+    poids = octets(out)
+    plus = max(0, poids - (octets(ici) if ici else 0))
+    if plus and (poids > UN or sum(siennes.values()) + plus > place):
+        return None
+    k = (compo, r["id"]) if a_elle else (compo, r["id"], 1)
+    if a_elle or plus:
+        siennes[k] = siennes.get(k, 0) + plus
+    return out
 
 
 def visibles(L, faits=True):

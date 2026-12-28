@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import caches, columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import apercu_lecture, caches, columns, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -175,7 +175,7 @@ def draw_bars():
         drops(p, w, u, False)
     draw_bands(ctx, p, w, X, px, xs, xe, flat)
     m0 = t.marker_band(region)[0]
-    x = X(sc.frame_current)
+    x = X(apercu_lecture.tete(sc))
     p.rect(round(x) - u(1) / 2, 0, round(x) + u(1) / 2 + .5, y_top, rgb(ACCENT))
     if t.frame_box:
         p.rect(*t.frame_box, rgb(ACCENT, .14), u(2), rgb(ACCENT_HI, .9), 1)
@@ -215,7 +215,7 @@ def draw_list():
         for _i, q in caches.plain(o):
             masks[mattes_image.target(q)] = o
     L = SimpleNamespace(ctx=ctx, t=t, sc=sc, u=u, w=w, p=p, c=cols(region), say=lambda *a, **k: words.append((a, k)), s=u(11), white=rgb(TEXT), dim=rgb(DIM), faint=rgb(FAINT),
-                        act=act, clock=temps_lecture.clock(sc, sc.frame_current), hid=folders.marked(sc, "ak_hide"), dirs=folders.picked(ctx), masks=masks,
+                        act=act, clock=temps_lecture.clock(sc, apercu_lecture.tete(sc)), hid=folders.marked(sc, "ak_hide"), dirs=folders.picked(ctx), masks=masks,
                         hues=graph.tints(graph.lines(ctx)) if graph.on(ctx) else {}, bone=act.data.bones.active.name if act and act.type == "ARMATURE" and act.data.bones.active else None)
     for i, o, y0, y1 in rows:
         if seen(y0, y1):

@@ -8,12 +8,12 @@ import random
 import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import ancre, comp_lu, expr_notes, expr_sur, js, parents_lus, parents_matrices, valeurs
+from . import ancre, comp_lu, expr_notes, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
 from .comp import PX, pixels
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
 from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
 from .langue import ailleurs
-from .reperes import OPA, ROT, T, in_comp
+from .reperes import OPA, ROT, T, backstage, in_comp
 
 KEYS = {"TEXT": (TEXT, None), "ROT": (ROT, 2), "ROTX": (ROT, 0), "ROTY": (ROT, 1), "OPA": (OPA, None), "POSX": ("location", 0), "POSY": ("location", 1), "POSZ": ("location", 2), "ANCHOR": (ancre.PATH, None)}
 _engine = None
@@ -131,6 +131,9 @@ def _dep_sig(d):
             v = attr(o, d[2]) if o else None
         elif k == "C":
             v = _comp(d[1], d[2])
+        elif k == "L":
+            v = [bpy.data.objects.get(q) for q in d[1:]]
+            v = expr_reflet.frere(*v).name if None not in v else None
         elif k == "O":
             v = tuple(o.name for o in _order())
         elif k == "M":
@@ -240,8 +243,12 @@ def _host(op, *a):
         _note("O")
         L = _order()
         if isinstance(n, (int, float)):
-            return L[int(n) - 1].name if 1 <= n <= len(L) else None
+            n = L[int(n) - 1].name if 1 <= n <= len(L) else ""
         o = s.objects.get(str(n)) or comp_lu.within(s, name, str(n))
+        moi = bpy.data.objects.get(_open[-1][0]) if _open else None
+        if o and moi:
+            _note("L", moi.name, o.name)
+            o = expr_reflet.frere(moi, o)
         return o.name if o else None
     if op == "comp":
         _note("C", *a)
@@ -371,10 +378,10 @@ def engine():
     return _engine
 
 
-def ensure(o, p):
-    """Calcule l'expression si ce n'est pas fait, ou si ce qu'elle lit a changé"""
+def ensure(o, p, ici=False):
+    """Calcule l'expression si ce n'est pas fait, ou si ce qu'elle lit a changé. ici : sans demander à son calque d'origine"""
     k = (o.name, p)
-    if any(q[:2] == k for q in _open):
+    if any(q[:2] == k for q in _open) or not ici and expr_reflet.suit(o, p):
         return
     if k in _deps and _sig.get(k) == [_dep_sig(d) for d in _deps[k]]:
         return
@@ -496,6 +503,7 @@ def settle(s=None):
     _busy[0] = True
     try:
         _memo.clear()
+        expr_reflet.oublie()
         for o in list(s.objects):
             if KEY in o:
                 for p in recs(o):
@@ -505,13 +513,34 @@ def settle(s=None):
         _busy[0] = False
 
 
+def chez(s):
+    """Les expressions de cette compo, qu'elle soit ouverte ou non : elles se lisent depuis la compo du contexte"""
+    if s == bpy.context.scene or not _busy[0] and in_comp(s) and not backstage(s) and any(KEY in o for o in s.objects):
+        with expr_reflet.chez(s):
+            settle(s)
+
+
 @bpy.app.handlers.persistent
 def _watch(scene, *_a):
+    """Une compo peut changer sans être ouverte : son calque d'origine a bougé et un viewer la montre. Blender ne le signale qu'une fois ; sans calcul ici,
+    l'expression garderait son ancienne valeur, jusque dans le rendu"""
     try:
-        if hasattr(scene, "objects") and scene == bpy.context.scene:
-            settle(scene)
+        if hasattr(scene, "objects") and (scene == bpy.context.scene or not bpy.app.is_job_running("RENDER")):
+            chez(scene)
     except ReferenceError:
         pass
+
+
+@bpy.app.handlers.persistent
+def _ouvert(*_a):
+    if bpy.context.scene is not None:
+        chez(bpy.context.scene)
+
+
+@bpy.app.handlers.persistent
+def _rendu(scene, *_a):
+    if hasattr(scene, "objects"):
+        chez(scene)
 
 
 @bpy.app.handlers.persistent
@@ -522,7 +551,7 @@ def _loaded(*_a):
         D.clear()
 
 
-HOOKS = (("depsgraph_update_post", _watch), ("load_post", _loaded), ("load_post", _watch), ("undo_post", _loaded), ("redo_post", _loaded))
+HOOKS = (("depsgraph_update_post", _watch), ("load_post", _loaded), ("load_post", _ouvert), ("render_init", _rendu), ("undo_post", _loaded), ("redo_post", _loaded))
 
 
 def register():

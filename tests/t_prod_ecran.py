@@ -21,7 +21,12 @@ def file():
 def go():
     with vue(): bpy.ops.nemo_kit.queue(do="RUN")
 def fini(): ok("deux rendus l'un après l'autre", sorted(os.listdir(D)) == ["a.mp4", "b.mov"] and [q.state for q in S().ak_rendus] == ["DONE", "DONE"], (sorted(os.listdir(D)), [q.state for q in S().ak_rendus])); ok("réglages d'affichage remis", bpy.context.preferences.view.render_display_type != "NONE" and not renders._now)
+LANCE = []
 def script():
-    p = D + "/../rq.jsx"; open(p, "w").write('var c = app.project.activeItem; var r = app.project.renderQueue.items.add(c); r.outputModule(1).file = new File("%s/c.mov"); app.project.renderQueue.render();' % D); scripts.keep("scripts_autorisations.json", {**scripts.store("scripts_autorisations.json", {})[1], p: ["write"], os.path.normpath(p): ["write"]}); scripts.launch(os.path.normpath(p))
-Q = [pose, rien, rien, clic_flou, rien, rien, lambda: ok("un clic allume le flou du calque et de la compo", O("Haut").ak_flou and not O("Bas").ak_flou and S().render.use_motion_blur, (O("Haut").ak_flou, O("Bas").ak_flou)), montre, rien, rien, shot("pre"), file, rien, rien, shot("file"), go, quand(lambda: all(q.state not in ("WAIT", "RUN") for q in S().ak_rendus) and not bpy.app.is_job_running("RENDER"), 5, 1500), fini, shot("fini"), script, quand(lambda: os.path.exists(D + "/c.mov") and not bpy.app.is_job_running("RENDER"), 10, 1500), lambda: ok("rendu lancé par un script", os.path.exists(D + "/c.mov"), os.listdir(D)), shot("script")]
+    p = D + "/../rq.jsx"; open(p, "w").write('var c = app.project.activeItem; var r = app.project.renderQueue.items.add(c); r.outputModule(1).file = new File("%s/c.mov"); app.project.renderQueue.render();' % D); LANCE.append(scripts.launch(os.path.normpath(p)))
+def accorde():                                         # la question du kit, une fois posée : « Autoriser cette fois »
+    r = LANCE[0]; L = list(r.ui); T = []
+    while L: n = L.pop(0); T.append(n); L += n.get("c", ())
+    B = [n["id"] for n in T if n["t"] == "button"]; ok("un rendu vers un fichier se demande", len(B) == 3 and not os.path.exists(D + "/c.mov") and any("c.mov" in n["s"] for n in T), [n["s"] for n in T]); scripts.answer(r, B[1], "click")
+Q = [pose, rien, rien, clic_flou, rien, rien, lambda: ok("un clic allume le flou du calque et de la compo", O("Haut").ak_flou and not O("Bas").ak_flou and S().render.use_motion_blur, (O("Haut").ak_flou, O("Bas").ak_flou)), montre, rien, rien, shot("pre"), file, rien, rien, shot("file"), go, quand(lambda: all(q.state not in ("WAIT", "RUN") for q in S().ak_rendus) and not bpy.app.is_job_running("RENDER"), 5, 1500), fini, shot("fini"), script, quand(lambda: LANCE[0].wait and time.monotonic() - LANCE[0].since > 1, 5, 200), accorde, quand(lambda: os.path.exists(D + "/c.mov") and not bpy.app.is_job_running("RENDER"), 10, 1500), lambda: ok("rendu lancé par un script", os.path.exists(D + "/c.mov"), os.listdir(D)), shot("script")]
 deroule(Q)

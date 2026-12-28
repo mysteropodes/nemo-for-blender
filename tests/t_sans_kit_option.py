@@ -31,6 +31,11 @@ def orphelins():
             if isinstance(g, types.FunctionType) and g.__globals__ is ns: lit(g.__code__)
     return sorted(out)
 ok("le lecteur se suffit à lui-même", not orphelins(), orphelins())
+def doubles():
+    """Les noms que deux morceaux du lecteur définissent : mis bout à bout, le second prend la place du premier. Seul _drop le fait exprès"""
+    import ast, collections; n = collections.Counter(q.name for q in ast.parse(sans_kit.source()).body if isinstance(q, (ast.FunctionDef, ast.ClassDef)))
+    return sorted(k for k, v in n.items() if v > 1 and k != "_drop")
+ok("aucun morceau du lecteur n'en écrase un autre", not doubles(), doubles())
 ok("cochée au départ", P.reader is True and sans_kit.wished())
 try:
     for cas in ("modes", "modes_et_effets_haut"):

@@ -148,6 +148,7 @@ def in_menu(l, context, c):
     """Dans le menu d'un dossier"""
     if comp_lu.shown(c):
         l.operator("nemo_kit.comp", text="Ouvrir la compo").do = "OPEN"
+        l.operator("nemo_kit.unprecompose", text="Défaire la précomposition")
         l.operator("nemo_kit.comp", text="Convertir en dossier").do = "PLAIN"
     else:
         l.operator("nemo_kit.comp", text="Convertir en compo").do = "MAKE"

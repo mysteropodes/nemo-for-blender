@@ -5,11 +5,10 @@ import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
-from . import groupes_3d, masques, mattes
-from .caches import DRAWN, owner
+from . import groupes_3d, masques, mattes, pen_choix
+from .caches import DRAWN
 from .gfx import Pen
-from .outil_actif import current
-from .pen_points import insert, new_layer, read, segments, write
+from .pen_points import drawn, insert, new_layer, read, segments, write
 from .reperes import T, in_comp
 from .style import ACCENT_HI, rgb
 
@@ -24,7 +23,7 @@ def shape(context):
     o = context.object
     if o is None or not o.select_get() or o.hide_select or context.mode != "OBJECT":
         return None
-    form, roto = o.type == "CURVE" and o.get("ak_calque"), current(context) == "ROTO"
+    form, roto = o.type == "CURVE" and o.get("ak_calque"), pen_choix.fait(context) == pen_choix.MASQUE
     if form and (not roto or "ak_roto" in o or DRAWN in o):
         return o
     q = masques.chosen(o)[1]
@@ -55,7 +54,7 @@ def hit(context, mx, my):
     if sel["o"] == o.name and sel["s"] < len(paths) and 0 <= sel["i"] < len(paths[sel["s"]]["pts"]):
         co, hl, hr, _s = paths[sel["s"]]["pts"][sel["i"]]
         for k, h in (("HR", hr), ("HL", hl)):
-            if (h - co).length > 1e-5 and (at(h) - m).length < 8 * u:
+            if drawn(paths[sel["s"]], sel["i"], h) and (at(h) - m).length < 8 * u:
                 return k, sel["s"], sel["i"], None
     best = None
     for s, q in enumerate(paths):
@@ -201,7 +200,7 @@ class AK_OT_pen(bpy.types.Operator):
                 cur.update(o=self.o.name, s=self.s)
             if event.alt:
                 pt = q["pts"][self.i]
-                if (pt[1] - pt[0]).length + (pt[2] - pt[0]).length > 1e-5:
+                if drawn(q, self.i, pt[1]) or drawn(q, self.i, pt[2]):
                     pt[1], pt[2], pt[3] = pt[0].copy(), pt[0].copy(), False
                 else:
                     smooth(q, self.i)
@@ -216,16 +215,14 @@ class AK_OT_pen(bpy.types.Operator):
 
     def start(self, context):
         """Nouveau point hors de tout tracé : sur la forme choisie, en masque sur le calque choisi, ou sur un nouveau calque"""
-        from .fx_noeuds import image_node
         if self.o is None:
-            a = owner(context.object)
-            want = masques.able(a) and (current(context) == "ROTO" or image_node(a) is not None or masques.chosen(a)[1] is not None)       # sans masque choisi, la plume simple dessine un calque neuf, sauf sur une image
-            src = a if want and context.object.select_get() and len(context.selected_objects) == 1 and not a.hide_select else None
+            src = pen_choix.decoupe(context)
             self.o, self.fresh = new_layer(context, src), True
             self.o["ak_neuve"] = True
             if src is None:
                 from .fond_contour import dress
                 dress(self.o)
+                pen_choix.neuve()
             self.o.location.z = 0
             if src:
                 groupes_3d.attache(self.o, src)
@@ -419,7 +416,7 @@ def _draw():
             if sel["o"] == o.name and sel["s"] < len(paths) and 0 <= sel["i"] < len(paths[sel["s"]]["pts"]):
                 co, hl, hr, _s = paths[sel["s"]]["pts"][sel["i"]]
                 for h in (hl, hr):
-                    if (h - co).length > 1e-5:
+                    if drawn(paths[sel["s"]], sel["i"], h):
                         p.line([at(co), at(h)], white[:3] + (.8,), u(1))
                         p.dot(*at(h), u(3.6), white, dark, u(1))
             for s, q in enumerate(paths):

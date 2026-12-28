@@ -72,7 +72,7 @@ def shift(o, p):
             for sh in ps.values():
                 for _c, *P in sh:
                     for q in P:
-                        q[1:] = [round(v - (p.x, p.y)[i % 2], 5) for i, v in enumerate(q[1:])]
+                        q[1:7] = [round(v - (p.x, p.y)[i % 2], 5) for i, v in enumerate(q[1:7])]     # le huitième nombre est l'adoucissement du point, pas une place
             o["ak_poses"] = json.dumps(ps)
         o.data.update_tag()
     L = rig.pins(o)

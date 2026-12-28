@@ -2,7 +2,7 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import bench, caches, cadres, comp, comp_lu, folder_time, fx, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche
+from . import bench, caches, cadres, comp, comp_lu, film_marques, folder_time, fx, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche
 from mathutils import Matrix
 from .cadence import set_fps
 from .comp import PX
@@ -30,6 +30,8 @@ def grow(s, k):
     """Agrandit tout le contenu autour du centre de la compo"""
     from .copies import nudge
     for o in s.objects:
+        if comp_lu.OF in o:                                  # dans une compo posée : c'est elle qui grandit, son contenu reste celui de la compo d'origine
+            continue
         parents_passages.world(o, Matrix.Diagonal((k, k, 1, 1)))
         if o.parent or o.type in {"CAMERA", "LIGHT"} or "ak_dessous" in o:
             continue
@@ -71,11 +73,13 @@ def extent(context, s, steps=24):
     now, n = s.frame_current, s.frame_end - s.frame_start
     F = sorted({s.frame_start + round(n * i / steps) for i in range(steps + 1)} | {round(k.co.x) for o in s.objects if drawn(o) for fc in T().curves_of(o) for k in fc.keyframe_points if s.frame_start <= k.co.x <= s.frame_end})
     F = F if len(F) < 200 else F[::math.ceil(len(F) / 200)]
-    R = [1e9, 1e9, -1e9, -1e9]
+    R, film = [1e9, 1e9, -1e9, -1e9], film_marques.shots(s)       # une compo posée par sa caméra occupe sa feuille, son contenu est ailleurs
+    sheet = {p: k for k in film_marques.films(s) for p in [k.get(film_marques.SHEET)] if p is not None and k not in film}
     for f in F:
         s.frame_set(f)
         for o in s.objects:
-            a, b = T().span_of(o, s) if drawn(o) else (1, 0)
+            k = sheet.get(o, o)
+            a, b = T().span_of(k, s) if o in sheet and k.ak_visible or o not in film and drawn(o) else (1, 0)
             if a <= f <= b:
                 for c in cadres.box(o):
                     p = o.matrix_world @ c
@@ -168,7 +172,7 @@ class AK_OT_comps(bench.Op, bpy.types.Operator):
                 return self.no("La caméra est animée : le cadre changerait en cours de route")
             w, h = (max(16, math.ceil((R[i + 2] - R[i]) * PX - .01) + 2 * q.margin) for i in (0, 1))
             c = (R[0] + R[2]) / 2, (R[1] + R[3]) / 2
-            for o in home.objects:
+            for o in [o for o in home.objects if comp_lu.OF not in o]:
                 if not o.parent and o.type not in {"CAMERA", "LIGHT"} and "ak_dessous" not in o:
                     bench.shift(o, (-c[0], -c[1]))
                 parents_passages.world(o, Matrix.Translation((-c[0], -c[1], 0)))

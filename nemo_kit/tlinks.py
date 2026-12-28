@@ -91,6 +91,28 @@ def link(scene, child, src, mode, edge=""):
     return True
 
 
+def rings(scene, todo):
+    """{calque: numéro} : deux calques du même numéro dépendent l'un de l'autre"""
+    num, low, out, pile = {}, {}, {}, []
+
+    def visit(o):
+        num[o] = low[o] = len(num)
+        pile.append(o)
+        for q in set(sources(o, scene)):
+            if q not in num:
+                visit(q)
+                low[o] = min(low[o], low[q])
+            elif q not in out:
+                low[o] = min(low[o], num[q])
+        if low[o] == num[o]:
+            while o not in out:
+                out[pile.pop()] = num[o]
+    for o in todo:
+        if o not in num:
+            visit(o)
+    return out
+
+
 def sync(scene, slide=None, held=None):
     """Fait suivre les calques liés. Un calque suivi qui a bougé entraîne l'autre ; un calque lié bougé à la main garde son nouvel écart.
     Pendant un geste : slide(calque, images) déplace un calque dont il tient les clés, ou rend False s'il ne le tient pas ;
@@ -113,9 +135,10 @@ def sync(scene, slide=None, held=None):
             order.append(o)
     for o in todo:
         visit(o)
+    ring = rings(scene, todo)
     for o in order:
         for side, l in todo[o]:
-            v = edge_at(l, side, scene)
+            v = None if any(ring.get(q) == ring[o] for q in ([l.obj] if l.obj else l.coll.all_objects)) else edge_at(l, side, scene)       # rangé dans le dossier qu'il suivait, ou suivi par ce qu'il suit : il se pousserait lui-même
             if v is None:
                 continue
             a, b = t.span_of(o, scene)

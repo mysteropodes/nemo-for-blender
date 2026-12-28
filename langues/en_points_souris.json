@@ -1,0 +1,14 @@
+{
+"Double-clic sur un texte : le modifier. Sur une forme : ses points. Échap pour sortir": "Double-click a text: edit it. A shape: its points. Esc to leave",
+"Montrer les points du tracé et les modifier à la souris": "Show the points of the path and edit them with the mouse",
+"Modifier les points du tracé": "Edit Path Points",
+"Points du tracé : tirer un point, une poignée ou un bord. Clic à côté ou Échap pour finir": "Path points: drag a point, a handle or an edge. Click outside or Esc to finish",
+"Tirer un point, une poignée ou un bord du tracé. Maj+clic ou un rectangle : plusieurs points. Alt+clic : angle ou courbe": "Drag a point, a handle or an edge of the path. Shift+click or a box: several points. Alt+click: corner or curve",
+"Montre ce que prendra le clic": "Shows what the click will take",
+"Points du tracé : survol": "Path Points: Hover",
+"Points du tracé : supprimer, tout choisir, déplacer au pixel ou finir": "Path points: delete, select all, move by a pixel or finish",
+"Points du tracé : touche": "Path Points: Key",
+"Choisir d'abord des points à supprimer": "Select points to delete first",
+"Points du tracé": "Path Points",
+"Modifier à la souris les points de la forme double-cliquée": "Edit the points of the double-clicked shape with the mouse"
+}

@@ -36,6 +36,13 @@ def segments(q):
     return [(i, (i + 1) % n) for i in range(n if q["closed"] and n > 1 else n - 1)]
 
 
+def drawn(q, i, h):
+    """Cette poignée du point i se voit-elle ? follow.ends en avance d'un millième du segment, que personne n'a tirées"""
+    P = q["pts"]
+    near = [(P[j % len(P)][0] - P[i][0]).length for j in (i - 1, i + 1) if q["closed"] or 0 <= j < len(P)]
+    return (h - P[i][0]).length > max(1e-5, max(near, default=0) * 1.1e-3)
+
+
 def insert(q, a, t):
     """Ajoute un point sur le tracé sans changer sa forme"""
     b = (a + 1) % len(q["pts"])
@@ -44,7 +51,8 @@ def insert(q, a, t):
     W = q.get("plume")
     if W:
         W.insert(a + 1, W[a] + (W[b] - W[a]) * t)
-    if (p1 - p0).length < 1e-6 and (p2 - p3).length < 1e-6:                # segment droit : point d'angle
+    tiny = max(1e-6, (p3 - p0).length * 1.1e-3)                            # follow.ends avance d'un millième celles des bouts
+    if (p1 - p0).length < tiny and (p2 - p3).length < tiny:                # segment droit : point d'angle
         c = p0.lerp(p3, t)
         q["pts"].insert(a + 1, [c, c.copy(), c.copy(), False])
         return a + 1

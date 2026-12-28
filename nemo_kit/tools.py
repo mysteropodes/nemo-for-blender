@@ -30,7 +30,7 @@ TOOLS = {
     "RECT": ("Rectangle (Q)", "", "CROSSHAIR"), "ROUND": ("Rectangle arrondi (Q)", "", "CROSSHAIR"), "ELLIPSE": ("Ellipse (Q)", "", "CROSSHAIR"),
     "POLYGON": ("Polygone (Q)", "", "CROSSHAIR"), "STAR": ("Étoile (Q)", "", "CROSSHAIR"),
     "CUBE": ("Cube 3D", "", "CROSSHAIR"), "SPHERE": ("Sphère 3D", "", "CROSSHAIR"), "CYLINDER": ("Cylindre 3D", "", "CROSSHAIR"), "CONE": ("Cône 3D", "", "CROSSHAIR"),
-    "PEN": ("Plume (G)", "Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Sur une image choisie : masque", None), "TEXT": ("Texte (Cmd+T)", "Cliquer dans la compo, puis taper. Glisser : dessiner le cadre du texte. Échap pour finir", "TEXT"),
+    "PEN": ("Plume (G)", "Clic : angle. Glisser : courbe. Premier point : fermer. Sur le tracé : ajouter un point. Alt+clic : angle ou courbe. Cmd+clic : supprimer. Avec un calque choisi : forme ou masque, au choix en haut de la compo", None), "TEXT": ("Texte (Cmd+T)", "Cliquer dans la compo, puis taper. Glisser : dessiner le cadre du texte. Échap pour finir", "TEXT"),
     "BRUSH": ("Pinceau (Cmd+B)", "Peindre à main levée sur un calque Peinture. V pour finir", None),
     "STAMP": ("Tampon de duplication (Cmd+B)", "Sur une image : Alt+clic pour choisir la source, puis peindre. Le fichier d'origine n'est pas touché", None),
     "ERASER": ("Gomme (Cmd+B)", "Efface les traits du pinceau, ou les pixels d'une image choisie", None),
@@ -45,7 +45,7 @@ TOOLS = {
 CYCLES = {"H": VIEWS, "Q": SHAPES, "C": CAMERA, "G": ("PEN", "POINTS", "FEATHER"), "B": (*PAINT, "ROTO"), "P": ("PUPPET", "SHAPPER")}
 CYCLES_2D = {"H": VIEWS, "G": ("PEN", "POINTS"), "Q": DRAWN, "C": ("SELECT",), "B": ("BRUSH", "BUCKET", "ERASER"), "P": ("PUPPET", "SHAPPER")}
 PICTURE = {"G_LINE": "g_line", "G_BOX": "rect", "G_CIRCLE": "ellipse"}
-HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Image choisie : pose un masque"),
+HELP = {**dict.fromkeys(SHAPES, "Glisser pour dessiner, clic pour la taille par défaut. Maj : proportions égales, Alt : depuis le centre, Espace : la déplacer. Double-clic sur l'outil : aux mesures de la compo. Calque choisi : forme ou masque, au choix en haut de la compo"),
         **dict.fromkeys(SOLIDS, "Glisser pour dessiner l'objet à sa taille, clic pour la taille par défaut")}
 OWN = {"ANCHOR": "nemo_kit.anchor_drag", "TEXT": "nemo_kit.text_draw"}      # leur geste a son opérateur
 _icons = None
@@ -211,6 +211,14 @@ def leave(op, context):
         tight([o])
 
 
+@bpy.app.handlers.persistent
+def _saving(*_a):
+    """Les retouches faites sans changer d'outil partent avec le projet"""
+    for i in bpy.data.images:
+        if i.get("ak_retouche") and i.is_dirty:
+            i.pack()
+
+
 class AK_OT_tool(bpy.types.Operator):
     "Choisir un outil"
     bl_idname = "nemo_kit.tool"
@@ -358,10 +366,13 @@ def register():
     W.ak_solid = EnumProperty(items=[(k, TOOLS[k][0], "") for k in SOLIDS])
     for c in classes:
         bpy.utils.register_class(c)
+    bpy.app.handlers.save_pre.append(_saving)
 
 
 def unregister():
     global _icons
+    if _saving in bpy.app.handlers.save_pre:
+        bpy.app.handlers.save_pre.remove(_saving)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     del bpy.types.WindowManager.ak_shape, bpy.types.WindowManager.ak_solid

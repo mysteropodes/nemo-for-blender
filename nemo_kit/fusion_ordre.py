@@ -78,9 +78,13 @@ def cuts(scene):
     return out
 
 
-def special(x):
-    """Le mode de fusion d'un calque ou d'un dossier, None s'il est normal"""
+def special(x, essai=None):
+    """Le mode de fusion d'un calque ou d'un dossier, None s'il est normal. essai : {matière ou dossier, par son numéro : mode à montrer à la place du sien}"""
     for m in (x,) if isinstance(x, bpy.types.Collection) else (s.material for s in x.material_slots):
+        if essai and m and m.session_uid in essai:
+            if essai[m.session_uid] != "NORMAL":
+                return essai[m.session_uid]
+            continue
         if m and KEY in m and m.ak_mode != "NORMAL":
             return m.ak_mode
     return None
@@ -115,7 +119,7 @@ def drawn(scene, on):
     return [o for o in scene.objects if o is not None and o not in away and o.type not in MUTE and SCREEN not in o and "ak_adjust" not in o and on(o)]
 
 
-def program(scene, objs, way=1, open_top=False):
+def program(scene, objs, way=1, open_top=False, essai=None):
     """La pile, du bas vers le haut ; open_top : une dernière tranche, même vide, pour un calque ajouté plus tard au-dessus de tout : (bas, haut, mode ou None). "(" ouvre un dossier composé d'un bloc, (")", mode) le referme, après ("dim", contrôles) s'il a une opacité à lui. ("fx", calque, sur le fond aussi) : ses effets, sur ce qui est dessous"""
     z = {o: level(o) * way for o in objs}
     every, fx, partout = sorted(z.values()), cuts(scene), decor.du(scene) in z       # partout : les objets d'une scène 3D peuvent être entre deux calques, ou devant tous
@@ -125,12 +129,12 @@ def program(scene, objs, way=1, open_top=False):
         for n in nodes:
             own = []
             if n[0] == "OBJ" and n[1] in z:
-                h, m = z[n[1]], special(n[1])
+                h, m = z[n[1]], special(n[1], essai)
                 own = [h]
                 if m:
                     out.append((h - E, h + E, m, None, None))
             elif n[0] == "COLL":
-                m, k, x = special(n[1]), solid(n[1]), n[1].get("ak_ctl")
+                m, k, x = special(n[1], essai), solid(n[1]), n[1].get("ak_ctl")
                 L = (x, *up) if x else up
                 p = x.get(SHEET) if x and FILM in x else None
                 kids, own = ([], []) if x and FILM in x and p not in z else ([(z[p] - E, z[p] + E, ("film", x), None, None)], [z[p]]) if p in z else walk(n[2], () if k else L)

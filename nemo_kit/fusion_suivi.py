@@ -1,7 +1,7 @@
 """Quand les modes de fusion agissent : la vue suit le projet, l'enregistrement emporte le montage de chaque compo, le rendu se prépare puis se range"""
 import traceback
 import bpy
-from . import fx_calques, fx_comp
+from . import autre_projet, fx_calques, fx_comp
 from .fusion import _armed, arm, clean, disarm
 from .fusion_ecran import _drop
 from .fusion_ordre import ASIDE, LIVE, PACKED, SCREEN, TEMP, TURN
@@ -12,7 +12,7 @@ from .reperes import in_comp
 
 @bpy.app.handlers.persistent
 def _loaded(*_a):
-    _unpack()
+    unpack()
     clean()                                             # projet enregistré pendant un rendu
     for s in bpy.data.scenes:
         if ASIDE in s:
@@ -37,7 +37,7 @@ def _saving(*_a):
 
 @bpy.app.handlers.persistent
 def _saved(*_a):
-    _unpack()
+    unpack()
     if _view:
         _view["stale"] = True
         _later(_prepare)
@@ -59,8 +59,8 @@ def _pack():
     sans_kit.lay(done)
 
 
-def _unpack():
-    """Remet les compos comme avant l'enregistrement"""
+def unpack():
+    """Remet les compos comme avant l'enregistrement : après lui, à l'ouverture, et quand une compo est reprise d'un autre projet"""
     from . import sans_kit
     sans_kit.lift()
     packed = [s for s in bpy.data.scenes if PACKED in s]
@@ -69,6 +69,8 @@ def _unpack():
         s.compositing_node_group, s.render.use_compositing = q.get("arbre"), bool(q["actif"])
         for l in s.view_layers:
             l.use = l.use or l.name in q.get("vues", "").split("\n")
+        if not any(l.use for l in s.view_layers):       # reprise puis enregistrée avec une version qui ne la remettait pas : elle ne rendait plus rien
+            s.view_layers[0].use = True
         del s[PACKED]
         if not LIVE and s.get(fx_calques.CUT):
             fx_comp.build(s)
@@ -102,12 +104,14 @@ def register():
     global _handle
     for h, f in HOOKS:
         getattr(bpy.app.handlers, h).append(f)
+    autre_projet.apres.append(unpack)
     if not bpy.app.background:
         _handle = bpy.types.SpaceView3D.draw_handler_add(_seen, (), "WINDOW", "POST_PIXEL")
 
 
 def unregister():
     global _handle
+    autre_projet.apres.clear()
     for h, f in HOOKS:
         q = getattr(bpy.app.handlers, h)
         if f in q:

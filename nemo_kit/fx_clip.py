@@ -3,7 +3,7 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_pile, fx_table, liens_lus, links, presets
+from . import curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -100,12 +100,16 @@ def read_fx(o, i, start, fps):
     for k in o.keys():
         if k.startswith(f"fx{i}_"):
             v = o[k]
-            raw[k[len(f"fx{i}_"):]] = ("O", v.name) if isinstance(v, bpy.types.Object) else ("V", expr_valeurs.flat(v))
+            if isinstance(v, bpy.types.Object):         # par son nom : après une annulation ou un autre projet, l'objet Blender n'existe plus
+                raw[k[len(f"fx{i}_"):]] = ("O", v.name)
+            elif not isinstance(v, bpy.types.ID):       # la table de couleurs se retrouve par son fichier et sa marque
+                raw[k[len(f"fx{i}_"):]] = ("V", expr_valeurs.flat(v))
+    lut = fx_lut.table(o, i) if kind == "lut" else None
     P = [(fx_pile.path(i, q[0]), q[0]) for q in fx_table.FX[kind][3] if q[2] not in fx_table.FREE]
     for p, k in P:                                      # une expression a pu écrire dans la valeur : c'est celle d'avant qu'on garde
         if k in raw and expr_notes.rec(o, p):
             raw[k] = ("V", _value(o, p))
-    return {"kind": kind, "on": on, "nom": o.get("ak_fxn", {}).get(str(i), ""), "raw": raw, "of": o.name, "i": i, "shape": curves.points(o, i) if kind == "curves" else fx_grains_vie.read(o, i) if kind == "grains" else None,
+    return {"kind": kind, "on": on, "nom": o.get("ak_fxn", {}).get(str(i), ""), "raw": raw, "of": o.name, "i": i, "lut": lut["ak_lut"] if lut else None, "shape": curves.points(o, i) if kind == "curves" else fx_grains_vie.read(o, i) if kind == "grains" else None,
             "keys": {k: [{**c, "r": 0.0, "mode": "SET"} for c in presets._keys(o, p, start, fps)] for p, k in P if T().curves_for(o, p)},
             "drive": {k: d for p, k in P for d in [_drive(o, p)] if d}}
 
@@ -210,6 +214,8 @@ def paste_fx(context, o, d, frame, fps):
         del o[fx_pile.prop(i, "groupe")]
     if d["shape"]:
         fx_grains_vie.write(fx_grains_vie.tree(o, i), d["shape"]) if kind == "grains" else curves.points(o, i, d["shape"])
+    if d["lut"] and not fx_lut.find(o, i, d["lut"]):
+        lost.append(f"{here['fichier'][1]} : {d['raw']['fichier'][1]}")
     if d["nom"] and d["nom"] not in {fx_pile.title(o, n, x) for n, x, _on in fx_pile.stack(o) if n != i}:
         fx_pile.rename(o, i, d["nom"])
     fx.save(o, [[n, x, on if n != i else d["on"]] for n, x, on in fx_pile.stack(o)])      # reconstruit l'effet avec ses vrais réglages
@@ -349,7 +355,7 @@ def cut(context):
 
 # ---------------------------------------------------------------- le nom d'un effet dans le volet Effets
 class AK_OT_fx_pick(bpy.types.Operator):
-    """Choisir cet effet : Cmd+C le copie, Suppr l'enlève. Maj : en choisir plusieurs. Double-clic : renommer"""
+    """Choisir cet effet : Cmd+C le copie, Suppr l'enlève. Glisser : le ranger au-dessus ou au-dessous des autres. Maj : en choisir plusieurs. Double-clic : renommer"""
     bl_idname = "nemo_kit.fx_pick"
     bl_label = "Choisir l'effet"
     i: IntProperty(options={"HIDDEN"})

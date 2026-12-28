@@ -31,6 +31,8 @@ class Viewer:
     def regles(self):
         """Ce qui n'est pas comme au départ, pour l'écrire dans le projet"""
         d = {k: getattr(self, k) for k, v in DEPART.items() if getattr(self, k) != v}
+        if self.zoom:
+            d["zoom"] = [round(x, 5) for x in (self.zoom, *self.centre)]
         if self.reperes:
             d["reperes"] = sorted(self.reperes)
         if self.tours:
@@ -43,12 +45,15 @@ class Viewer:
                 setattr(self, k, d.get(k, v))
         if self.vue not in vues3d.NOMS:
             self.vue = "CAMERA"
+        z = d.get("zoom")
+        if isinstance(z, list) and len(z) == 3 and z[0] > 0:
+            self.zoom, self.centre = max(ZOOMS[0], min(ZOOMS[1], z[0])), (z[1], z[2])
         self.reperes = set(d.get("reperes", ()))
         self.tours = {k: Quaternion(q) for k, q in d.get("tours", {}).items() if vues3d.libre(k) and len(q) == 4}
 
     def oublie(self):
         self.tex, self.fait, self.fin = None, None, False      # l'image, ce qu'elle montre, et si elle est lissée
-        self.vieux = True
+        self.vieux, self.calques = True, []            # calques : leurs contours, au moment de l'image
 
 
 DEPART = {"vue": "CAMERA", "res": "AUTO", "couche": "RGB", "expo": 0.0, "damier": False}

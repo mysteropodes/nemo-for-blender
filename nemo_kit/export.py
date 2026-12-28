@@ -221,10 +221,17 @@ class AK_OT_export(Options, bpy.types.Operator):
         if self.kind == "SOUND" and not audible(s):
             self.report({"INFO"}, "Aucun son dans cette compo")
             return {"CANCELLED"}
+        if self.kind == "PNG" and os.path.isdir(path) and any(f.lower().endswith(".png") for f in os.listdir(path)):
+            path = wanted = os.path.join(path, bpy.path.clean_name(s.name))      # un dossier où il y a déjà des images : la suite prend le nom de la compo
+            path = stem(renders.free(path, "PNG", (), self))
+        else:
+            wanted, path = path, stem(renders.free(path, self.kind, (), self)) if self.kind != "PNG" or not os.path.isdir(path) else path
         if not renders.once(context, self, path):
             self.report({"WARNING"}, "Le rendu n'a pas pu se faire")
             return {"CANCELLED"}
-        if self.kind == "SOUND":
+        if path != wanted:
+            self.report({"INFO"}, f"Ce fichier existait déjà : enregistré sous « {os.path.basename(path)}{ending(self.kind, self)} »")
+        elif self.kind == "SOUND":
             self.report({"INFO"}, f"Son enregistré : {os.path.basename(path)}{ending(self.kind, self)}")
         return {"FINISHED"}
 

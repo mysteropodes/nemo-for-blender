@@ -2,9 +2,9 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, nuls_points_ui, switches, units, vecto_ops, workshop
+from . import actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
-from .fusion_modes import NAMES, ORDER, TABLE
+from .fusion_modes import NAMES, ORDER
 from .panes import show
 from .tl_data import LABELS
 from .units import T, in_comp
@@ -53,15 +53,20 @@ class AK_MT_mode(_M, bpy.types.Menu):
     bl_label = "Mode de fusion"
 
     def draw(self, context):
-        now, l = next((x.ak_mode for x in blended(context)), ""), self.layout
-        for q in TABLE:
-            if q is None:
-                l.separator()
-            else:
-                l.operator("nemo_kit.set_mode", text=q[1], icon="CHECKMARK" if now == q[0] else "BLANK1").mode = q[0]
-        l.separator()
-        l.operator("nemo_kit.mode_step", text="Mode suivant").d = 1
-        l.operator("nemo_kit.mode_step", text="Mode précédent").d = -1
+        L = blended(context)
+        now, l = next((x.ak_mode for x in L), ""), self.layout
+        cols = modes_survol.colonnes(context)           # le mode sous la souris se voit dans la compo
+        modes_survol.montre(context, L, cols)
+        lay = l.split(factor=.5) if len(cols) > 1 else l
+        for col in cols:
+            c = lay.column(align=True) if len(cols) > 1 else l
+            for q in col:
+                if q is None:
+                    c.separator()
+                elif q in modes_survol.PAS:
+                    c.operator("nemo_kit.mode_step", text=q[1]).d = q[0]
+                else:
+                    c.operator("nemo_kit.set_mode", text=q[1], icon="CHECKMARK" if now == q[0] else "BLANK1").mode = q[0]
 
 
 class AK_OT_set_mode(bpy.types.Operator):
@@ -71,7 +76,13 @@ class AK_OT_set_mode(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
     mode: bpy.props.EnumProperty(items=ITEMS)
 
+    @classmethod
+    def description(cls, context, p):
+        modes_survol.dit(p.mode)                        # la bulle d'aide : Blender dit lui-même quel mode est choisi
+        return cls.__doc__
+
     def execute(self, context):
+        modes_survol.fini()
         for x in blended(context):
             x.ak_mode = self.mode
         if T():
@@ -91,6 +102,7 @@ class AK_OT_mode_step(bpy.types.Operator):
         return in_comp(context.scene) and bool(blended(context))
 
     def execute(self, context):
+        modes_survol.fini()
         for x in blended(context):
             x.ak_mode = ORDER[(ORDER.index(x.ak_mode) + self.d) % len(ORDER)]
             self.report({"INFO"}, NAMES[x.ak_mode])
@@ -139,7 +151,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
             l.operator("nemo_kit.decor", text="Ouvrir la scène 3D").do = "OPEN"
         vecto_ops.in_menu(l, "NONE")
         nuls_points_ui.in_menu(l, context)
-        l.menu("AK_MT_mode")
+        l.operator("nemo_kit.mode_liste", text="Mode de fusion…")      # une liste à part : en sous-menu, elle défile, et rien ne dit alors quel mode est sous la souris
         l.menu("AK_MT_label")
         l.menu("AK_MT_transform")
         l.operator("nemo_kit.layer_3d", text="Calque 3D")

@@ -59,9 +59,10 @@ def la_note():
 def annuler():
     return [op(pose), op(bouge), fait("FAIT"), *at, op(lambda: bpy.ops.ed.undo()), *at, lambda: ok("Annuler après une coche ne défait pas le geste d'avant sur un calque", X() == 1.5 and L()[0]["fait"], (X(), etat())),
             op(lambda: bpy.ops.ed.undo()), *at, lambda: ok("un second Annuler le défait, la coche reste", X() != 1.5 and L()[0]["fait"], (X(), etat())), fait("FAIT"), *at]
+oui = op(lambda: bpy.ops.nemo_kit.remarque_fait("EXEC_DEFAULT", but=L()[0]["id"], do="EFFACE"))      # ce que fait le bouton Effacer
 def corbeille():
     return [lambda: ev(900, 550), rien, fait("EFFACE"), *at, lambda: ok("la corbeille demande avant d'effacer", len(L()) == 2, etat()), shot("remarque_corbeille"), esc, *at, lambda: ok("Échap garde le commentaire", len(L()) == 2, etat()),
-            lambda: ev(900, 550), rien, fait("EFFACE"), *at, entree, *at, lambda: ok("un oui l'efface", len(L()) == 1, etat())]
+            lambda: ev(900, 550), rien, fait("EFFACE"), *at, entree, *at, lambda: ok("Entrée le garde aussi : c'est définitif, le oui se clique", len(L()) == 2, etat()), oui, *at, lambda: ok("un oui l'efface", len(L()) == 1, etat())]
 Q = [esc, rien, op(debut), *at, *at, lambda: ok("le panneau s'ouvre", docking.en_vue("AK_PT_commentaires")), va(10), op(outil), *at, lambda: clic(*ou(.7, .25)), *at, shot("remarque_ecrire"), ecrit("trop vite"), rien, entree, rien, entree, *at,
      lambda: ok("un clic pose la remarque à sa place", len(L()) == 1 and L()[0]["image"] == 10 and L()[0]["place"] and abs(L()[0]["place"][0] - .7) < .01 and abs(L()[0]["place"][1] - .25) < .01, etat()),
      lambda: ok("avec son texte", L() and L()[0]["texte"].replace("a", " ") == "trop vite".replace("a", " "), etat()), shot("remarque_posee"),

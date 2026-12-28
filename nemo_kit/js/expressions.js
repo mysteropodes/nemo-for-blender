@@ -265,7 +265,7 @@ function __code(src) {
   return __codes[src];
 }
 function __eval(__s, __c) { with (__s) { return eval(__c); } }
-function __bake(src, id, key, dims, t0, dt, n, seed, fd) {
+function __compute(src, id, key, dims, t0, dt, n, seed, fd) {
   __series = {}; __made = {}; __keys = {}; __rnd = {seed: 0, still: false, n: 0};
   var out = [], prop, code;
   __run = {t0: t0, dt: dt, n: n, fd: fd, seed: seed, time: t0};
@@ -283,9 +283,29 @@ function __bake(src, id, key, dims, t0, dt, n, seed, fd) {
         v = v.map(__num); while (v.length < dims) v.push(prop.valueAtTime(__run.time)[v.length]);
         v = v.slice(0, dims);
       } else { v = __num(typeof v === "boolean" ? +v : v); }
-      if (dims !== "text" && (Array.isArray(v) ? v.some(isNaN) : isNaN(v))) throw Error("le résultat n'est pas un nombre");
+      if (dims !== "text" && (Array.isArray(v) ? !v.every(isFinite) : !isFinite(v))) throw Error("le résultat n'est pas un nombre");
       out.push(v);
     } catch (e) { var m = String(e.message || e); if (typeof __said == "function" && e && e.stack) m = __said(m, e.stack, code); return JSON.stringify({err: m, line: e.line <= src.split("\n").length ? e.line : 0, at: __run.time}); }
   }
   return JSON.stringify({v: out});
+}
+
+// ---------------------------------------------------------------- chaque expression repart d'un langage intact
+var __all = Function("return this")();
+var __names = Object.getOwnPropertyNames, __is = Object.is, __call = Function.prototype.call, __apply = Function.prototype.apply;       // gardés à part : une expression peut les réécrire aussi
+var __own = __call.bind(Object.prototype.hasOwnProperty), __cut = __call.bind(String.prototype.slice), __do = __call.bind(__apply);
+function __globals() { var q = {__proto__: null}, L = __names(__all); for (var i = 0; i < L.length; i++) if (__cut(L[i], 0, 2) !== "__") q[L[i]] = __all[L[i]]; return q; }
+function __put(q) {                                    // « random = 5 » sans « var » remplaçait la fonction pour tous les calques
+  var L = __names(__all), i, n;
+  for (i = 0; i < L.length; i++) if (__cut(L[i], 0, 2) !== "__" && !__own(q, L[i])) delete __all[L[i]];
+  for (n in q) if (!__is(__all[n], q[n])) __all[n] = q[n];
+}
+var __clean = __globals();
+function __bake() {
+  var run = __run, series = __series, made = __made, keys = __keys, rnd = __rnd, was = __globals(), r;      // une expression peut en demander une autre au milieu de son calcul
+  __put(__clean);
+  r = __do(__compute, null, arguments);
+  __put(was);
+  __run = run; __series = series; __made = made; __keys = keys; __rnd = rnd;
+  return r;
 }

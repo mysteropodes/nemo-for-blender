@@ -245,7 +245,7 @@ def first(X0, Y, starts, tied):
             q = settle(X, got, st, back, cost, 5 if big else 11)
             if q and (best is None or q[0] + far < best[0] - 1e-6):
                 best = (q[0] + far, *q[1:])
-    if n + m < 160 and n > 1 and m > 1:
+    if best[1] and n + m < 160 and n > 1 and m > 1:     # aucun trait apparié : rien à polir
         best = polish((best[0] + Bonds(best[6], Y)(best[1]), *best[1:]))
     return best
 

@@ -1,6 +1,51 @@
 # Changelog
 
-## [0.8.5] - in progress
+## [0.8.6] - not released yet, for Mac, Windows and Linux
+
+**New**
+- **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
+- **Off when you install it, with its risks told first**: turn it on in the *Together* panel or in the add-on's preferences. Until then nothing of it is loaded and nothing listens. An invitation is not enough to come in: you see the person's name and a four-digit number, which must match the one on their screen, then you let them in or refuse. Refusing or sending someone away makes the old invitation useless.
+  Good to know: everyone needs the same version of Blender and Nemo Kit. It works on the same network, and over the Internet when your router allows it; it has been tried on Mac, Windows and Linux, but not yet between two homes over the Internet. Scripts, code and paths to other files are removed from what arrives, but no program can promise that a trapped file will never use a flaw in Blender itself. Only invite, and only join, people you trust: everyone you let in receives a copy of the whole project. Files over 1 GB, Rive sources and changes made inside a 3D scene do not travel.
+- **Drive Nemo Kit from a terminal, or with an AI**: a [guide](docs/PILOTER.md) and a small tool, `outils/nemo.py`, to read a project, run a script and render without opening a window, or to let an AI work in your open Blender through an MCP server made for Blender.
+- **Shape or Mask, with the Pen and the shape tools**: with a layer selected, two buttons at the top of the comp say what you draw, a shape on its own layer or a mask on the selected layer. It works on shapes, solids, text, images and folders. Until you choose, the tools do what they did before: a mask on an image, a shape elsewhere. Changing your mind in the middle of a path finishes that path. Double-clicking a shape tool puts a mask at the size of the layer.
+- **Edit a path with the mouse**: double-click a shape in the comp, with the Selection tool, and the points of its path appear. Drag a point, a handle or an edge; Shift+click or a box selects several points, Alt+click turns a corner into a curve and back, Delete removes the selected points, the arrow keys move them by a pixel. If the path is animated, a key is set. Click outside the shape, or press Esc or V, to go back to the layer. Double-clicking used to switch to the Pen, where a click beside the path added a point.
+- **Undo Pre-compose**: right-click a comp placed in another one, and its layers come back into the open comp, in the same place, at the same time and with the same picture. Also in the search, and with Cmd+Shift+G. The original comp stays in the project.
+  - If the nested comp moves, turns in 3D or has a parent, a null takes over and the layers follow it.
+  - If it has effects, an opacity, a matte, a blend mode or another speed, its layers stay in a folder that keeps them, and the kit says why. Ungroup that folder to take them out without it.
+  - Layers are no longer cut by the frame of the nested comp.
+- **Blending modes show in the comp while you go through the list**: open the Mode list, and the mode under the mouse shows right away in the view, with the mouse, the arrow keys or the wheel. Nothing is written until you click. Leave the list or press Esc, and the comp is as before. It works from the Mode column, the Mode field of the properties and the Layer menu, on one or several layers and on folders.
+  Known limits: Blender 5.3 or later only, in the main view, not in the extra viewers; a layer whose mode was set before version 0.8 changes on click, as before.
+- **Reorder effects by dragging**: in the effects panel, take an effect by its title and drop it above or below the others. A blue line shows where it goes, the panel scrolls at its edges, Esc cancels. With several effects selected (Shift+click), they move together. *Move Up* and *Move Down* are still in the menu of each effect.
+
+**Changed**
+- **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
+  Known limit: while you drag over the kept frames, a viewer that shows another comp, or this one in a 3D view or with its transparency, catches up when you let go.
+- The time shown above the timeline and under the comp now runs while the preview plays.
+- **An extra viewer goes in its own window in one click**: the *Detach* button at the top right of the viewer. *Attach back*, in the same place, returns it to the main window. In a narrow viewer, only the icon shows.
+- In the Layer menu, *Blending Mode…* opens the list on its own instead of a submenu.
+
+**Fixed**
+- **Export and render**: a movie or an image sequence of the same name is no longer overwritten without a word. The settings of the comp come back after a render, even if you save or undo meanwhile. A folder that cannot be written is said, and the render counts as failed.
+- **Collect files**: two sequences with the same file names no longer erase each other, retouched pictures and the images of Rive layers come along.
+- **Lottie export**: reversed folders, drawings used several times, solo layers, placed comps and folders opened on their own play at the right time.
+- **Physics**: adding a fall keeps the keys from before it, and removing it gives back all the keys and modifiers.
+- **Layers on a path**: a layer you put on an open path with straight segments now faces you right up to the two ends, instead of disappearing there. Layers already on a path keep their picture.
+- **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
+- **Multi Parent in a placed comp**: a layer with several parents, or one that follows its parent only in part, now stays in place when you scale, move or turn the comp it is in. Comps already placed keep their picture: change that layer, or place the comp again, to get it right.
+- **After an export**, the selection frame and its handles no longer stay beside the layer when you open another comp.
+- **Stroke with a blur**: on a blurred layer, the stroke came and went from one picture to the next, in the view as in the render. It now always stays sharp on top. In an existing project, turn one of the effects of the layer off and on to get the fix.
+- **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
+- **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
+- A color table pasted after an undo or in another project no longer risks closing Blender. Two layers that follow each other no longer run away. Opening a project no longer moves its layers into the folder left open. Mouse controls keep their keys when you change the language.
+- Without a window, the first `.jsx` script no longer stops with an error.
+
+**Security**
+- Before a script writes a file, runs a command, opens an application or saves the project, the permission question is now asked by Nemo Kit itself. All earlier versions are concerned.
+- A script that renders to a file, or that starts a menu command reaching outside the open comp, now asks too. Scripts can no longer write in the folders of Blender and of Nemo Kit.
+- Outside the Motion workspace, a message now says that a script waits for an answer, and where.
+- Permissions given with *Always for this script* start from zero: Nemo Kit asks you once more for each script. If the script changes, it asks again.
+
+## [0.8.5] - 2026-12-27, for Mac, Windows and Linux
 
 **New**
 - **Your 3D scene inside the comp**: click + next to a 3D scene in the Project panel, or *View in Motion* in the 3D view. The scene shows in the Motion viewer through its own camera, with its lights, sky, depth of field and colors, and the picture is the one the scene renders on its own. Its objects hide the layers placed behind them: text goes behind a character with no matte. One number, *Layer Depth*, moves the layers in front of or behind things; *Just Behind the Subject* finds it for you.
@@ -43,8 +88,8 @@
 - **Stroke and fill in one gesture**: with a Fill color on, the shape you draw is filled while you draw it, under the stroke of the brush you hold. The crossed-out square turns off the fill or the stroke, never both. Picking a stroke picks its fill with it, and the fill follows when you move or reshape the stroke, each symmetric copy has its own, and the paint bucket paints over it. The Fill starts off: brushes draw as before until you pick one.
 - **Shifted onion skin**: drag the neighboring drawings in the view to line them up under the current one. On screen only.
 - **Send strokes to another layer**: the selected strokes, all lines or all fills, on one drawing or all of them, without moving on screen.
-- **Several viewers**: the button at the top right of the comp opens another viewer, up to six. Close its padlock and it stays on its comp while you work in another one: change the logo on one side, see it in the film on the other. Viewers move, detach and close like any panel, and are saved with the project.
-- **An options bar under each viewer**: zoom, resolution, 3D view, transparency, grids and guides, channels, exposure and time. Each viewer has its own settings, and none of them changes the comp or the render.
+- **Several viewers**: the button at the top right of the comp opens another viewer, up to six. Close its padlock and it stays on its comp while you work in another one: change the logo on one side, see it in the film on the other. The layer you drag moves in every viewer at once, with or without keys, and each comp keeps its own current frame. Viewers move, detach and close like any panel, share the space evenly as you open more, and are saved with the project, zoom included.
+- **An options bar under each viewer**: zoom, resolution, 3D view, transparency, grids and guides, channels, exposure and time. Each viewer has its own settings, and none of them changes the comp or the render. When a viewer gets narrow, the options move into a menu, so that nothing is cut.
 - **3D views**: active camera, front, left, top, back, right, bottom and three custom views, from a menu under the comp and under each viewer. `Alt`+drag turns around the comp. Every layer shows its outline there, so a flat layer can be seen from the side, and so does what the camera sees.
 
 **Changed**
@@ -63,6 +108,7 @@
 - The Import and Replace windows show every file Nemo Kit can open again: `.svg`, `.ai`, `.psd`, `.riv`, `.wav`, `.mp3` and others were hidden there. Dropping them on the comp already worked.
 - A layer switched to 3D keeps its place in the picture. It used to fall behind the flat layers. At the same depth, the timeline order now decides. Layers already in 3D in your projects stay exactly where they are; to get the new behavior on one of them, turn its cube off and on.
 - Turning a position expression into keyframes no longer stops with an error.
+- A layer that follows another one through an expression now stays right when its comp is placed in another comp: in the viewers, in the render, and after reopening the project. Such a layer used to stay in the center there, and expressions on time or *wiggle* followed the wrong comp. An older project that does this will therefore render differently, and correctly. Projects without expressions in a placed comp render as before.
 - On Windows, a font that is not on the computer is now reported when you import a file that asks for it. It used to turn into Arial without a word.
 - A project keeps the size, opacity and color of its drawing brushes. After a restart of Blender they were back to a small pale green brush.
 - One French word is gone from the English interface, in the range of **Follow a bone**.
@@ -73,10 +119,12 @@
 - Drawing in space: the plane follows its handles while you drag them. The grid used to stay frozen until you let go. The angle or distance shows next to the mouse, `Shift` turns by steps of 15°, `Esc` cancels.
 - Drawing in space: the plane is held like a sheet. Pull one of its four edges to tilt it, the corner arrow to push it. When the plane you pick is seen edge-on, the view turns toward it, so a stroke is never refused. The cursor lies flat on the plane, and `Alt` + drag orbits from the camera view too.
 - Floating bar: its menu stays open while the mouse heads to it, even across the next button.
+- A whole comp taken from another project no longer renders empty when it holds blend modes. Projects where this happened are repaired when you open them.
 - With blend modes, the picture now turns with the view. It used to stay upright inside a rotated or mirrored frame.
 
 **Known limits**
-- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline.
+- In the extra viewers, layers cannot be dragged: double-click opens the comp to edit it. During playback only the open comp plays, the other viewers catch up when it stops. In a 3D view other than the camera, blend modes and adjustment layers do not show, and flat layers at the same depth may cover each other in another order than the timeline. Blend modes take a lot of memory in each extra viewer that shows another comp (several GB with three of them): close the ones you do not need. While you drag a layer, what follows it through an exposed control may only catch up in the other viewers when you let go.
+- **Import from Figma** has been tested with a stand-in and files already downloaded, not yet with Figma's own site. If you try it, tell us how it goes.
 - *Split Colors* on an image with a transparent background stays inside its outline. On an adjustment layer the colors go past it.
 - *Stretched Pixels*, *Ribbed Glass* and *Split Colors* work on images and adjustment layers, not directly on a shape or a text. *Video Tape* works on an adjustment layer only.
 - On a layer that holds one of these pencils, a half-transparent plain stroke lets the strokes under it show, and gets darker where it crosses itself.

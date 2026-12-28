@@ -1,4 +1,5 @@
 """La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre. Chaque compo garde ses éléments dans le projet."""
+import json
 import os
 import time
 import bpy
@@ -10,6 +11,7 @@ from .viewer import before_render
 
 STATES = {"WAIT": ("En attente", "TIME"), "RUN": ("En cours", "RENDER_ANIMATION"), "DONE": ("Terminé", "CHECKMARK"), "STOP": ("Arrêté", "CANCEL"), "FAIL": ("Échec", "ERROR")}
 _last = {"state": ""}                                   # comment s'est fini le dernier rendu
+KEPT, _held = "ak_rendu", set()                         # sur la compo : ses réglages pendant qu'un rendu les change ; les compos dont le rendu est en cours
 _now = {}                                               # le rendu en cours : compo, numéro, réglages à remettre
 
 
@@ -74,7 +76,24 @@ def _keep(s):
             "scene": [("frame_start", s.frame_start), ("frame_end", s.frame_end), ("frame_current", s.frame_current)]}
 
 
+def hold(s, d):
+    """Un rendu change les réglages de la compo : les siens restent notés dans le projet, qui les retrouve s'il est enregistré ou annulé pendant ce temps"""
+    s[KEPT] = json.dumps(d)
+    _held.add(s.session_uid)
+
+
+def restore():
+    """Aucun rendu en cours pour cette compo, et des réglages de rendu y sont restés : elle reprend les siens"""
+    for s in bpy.data.scenes:
+        if s.session_uid not in _held:
+            export.regrow(s)
+            if KEPT in s:
+                _back(s, json.loads(s[KEPT]))
+
+
 def _back(s, d):
+    s.pop(KEPT, None)
+    _held.discard(s.session_uid)
     r = s.render
     for x, k in ((r.image_settings, "image"), (r.ffmpeg, "ffmpeg"), (r, "render"), (s, "scene")):
         for n, v in d[k]:
@@ -94,16 +113,30 @@ def begin():
     if w.scene != s:
         w.scene = s
     _now.update(scene=s.name, i=i, t=time.time(), keep=_keep(s), seen=False)
+
+    def out():
+        q.path = free(q.path, q.kind, (), q)
+        os.makedirs(os.path.dirname(q.path), exist_ok=True)
+        q.state = "RUN"
+        return export.stem(q.path) if q.kind != "PNG" else q.path
+    _ready(s, w, q, out)
+
+
+def _ready(s, w, q, out):
+    """La compo prend les réglages du rendu, puis il part. Un dossier où l'on ne peut pas écrire est un rendu raté : la compo reprend les siens"""
     a, b = span(s, q)
-    q.path = free(q.path, q.kind, (), q)
-    os.makedirs(os.path.dirname(q.path), exist_ok=True)
-    out = export.stem(q.path) if q.kind != "PNG" else q.path
-    configure(s, q.kind, out, q)
-    s.frame_start, s.frame_end = a, b
-    before_render(s)
-    export.shrink(s, q)
-    q.state = "RUN"
-    _start(s, w, q, out)
+    hold(s, _now["keep"])
+    try:
+        path = out()
+        configure(s, q.kind, path, q)
+        s.frame_start, s.frame_end = a, b
+        before_render(s)
+        export.shrink(s, q)
+    except (OSError, RuntimeError) as e:
+        print("Nemo Kit, rendu :", e)
+        done("FAIL")
+        return
+    _start(s, w, q, path)
 
 
 def _start(s, w, q, out):
@@ -130,12 +163,7 @@ def once(context, q, path):
     """L'export direct : comme un élément de la file, sans y entrer. Les réglages de la compo reviennent à la fin"""
     s, w = context.scene, context.window_manager.windows[0] if bpy.app.background else context.window
     _now.update(scene=s.name, once=True, t=time.time(), keep=_keep(s), seen=False)
-    a, b = span(s, q)
-    configure(s, q.kind, path, q)
-    s.frame_start, s.frame_end = a, b
-    before_render(s)
-    export.shrink(s, q)
-    _start(s, w, q, path)
+    _ready(s, w, q, lambda: path)
     return _last["state"] != "FAIL" if not _now else True
 
 
@@ -337,15 +365,20 @@ class AK_OT_render(bpy.types.Operator):
 @bpy.app.handlers.persistent
 def _loaded(*_a):
     _now.clear()
-    for s in bpy.data.scenes:
-        export.regrow(s)
+    _held.clear()
+    restore()
     for _s, _i, q in every():
         if q.state == "RUN":                            # projet enregistré pendant un rendu
             q.state = "WAIT"
 
 
+@bpy.app.handlers.persistent
+def _undone(*_a):
+    restore()                                           # l'étape retrouvée date peut-être du milieu d'un rendu
+
+
 classes = (AK_Render, AK_OT_queue, AK_OT_render, AK_PT_queue)
-HOOKS = (("render_complete", _end), ("render_cancel", _cancel), ("load_post", _loaded))
+HOOKS = (("render_complete", _end), ("render_cancel", _cancel), ("load_post", _loaded), ("undo_post", _undone), ("redo_post", _undone))
 
 
 def register():

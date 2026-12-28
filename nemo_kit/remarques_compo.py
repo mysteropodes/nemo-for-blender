@@ -5,7 +5,7 @@ from . import remarques
 
 KEY = "ak_remarques"                                    # sur la compo : la liste, en texte
 _lues = {}                                              # {texte: liste} : la même n'est pas relue à chaque dessin
-_tenues = {}                                            # {compo: texte} : ce que l'annulation ne doit pas reprendre
+_tenues = {}                                            # {compo (son numéro dans Blender, qu'une annulation garde): texte} : ce que l'annulation ne doit pas reprendre
 CHANGE = []                                             # appelés avec (compo, [commentaires changés]) quand on écrit ici ; le partage s'y inscrit
 
 
@@ -24,8 +24,10 @@ def de(s):
 def ecrit(s, L, dit=True):
     """Range la liste dans la compo. dit : le faire savoir à ceux avec qui l'on travaille"""
     old = {r["id"]: r for r in de(s)}
-    s[KEY] = remarques.ecrit(L)
-    _tenues[s.name] = s[KEY]
+    s[KEY] = t = remarques.ecrit(L)
+    if len(t) > 2 ** 20:                                # une grosse liste ne reste pas en plusieurs versions
+        _lues.clear()
+    _tenues[s.session_uid] = s[KEY]
     if dit:
         new = [r for r in de(s) if old.get(r["id"]) != r]
         for f in CHANGE if new else ():
@@ -59,9 +61,16 @@ def redessine():
 def _annule(*_a):
     """Annuler un geste remet toute la compo comme avant, commentaires compris : on leur rend ce qu'ils disaient"""
     for s in bpy.data.scenes:
-        t = _tenues.get(s.name)
+        t = _tenues.get(s.session_uid)
         if t is not None and s.get(KEY) != t:
             s[KEY] = t
+
+
+def reprend(s, numeros):
+    """Cette compo vient d'être refaite : elle retrouve les commentaires de celle qu'elle remplace"""
+    for k in numeros:
+        if k in _tenues:
+            s[KEY] = _tenues[s.session_uid] = _tenues[k]
 
 
 @persistent
