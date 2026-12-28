@@ -1,6 +1,6 @@
 # Every file
 
-The 765 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 767 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -72,6 +72,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `planche_traits.py` | Les vignettes de la planche : un petit dessin fait de traits et d'aplats, calculé sans carte graphique et sans toucher à la compo |
 | `polices_google.py` | Les polices de Google Fonts : la liste, livrée avec le kit, et le fichier d'une police, demandé à Google une seule fois puis gardé sur la machine |
 | `projet_zones.py` | Où est chaque chose dans le panneau Projet |
+| `prores_couleurs.py` | Un ProRes dit ses couleurs à deux endroits : une fois pour le fichier, une fois dans chaque image |
 | `psd_lu.py` | Lire les octets d'un fichier Photoshop : compressions, descripteurs, couleurs |
 | `relations.py` | Ce que les traits d'un dessin sont les uns pour les autres : qui touche qui, à quel endroit et de quel côté |
 | `remarques.py` | Les commentaires à l'image : leur forme, et comment deux listes se réunissent sans rien perdre |
@@ -408,6 +409,7 @@ The comp, its layers, the effects, the render.
 | `script_fichiers.py` | Les fichiers qu'un script d'After lit, écrit, copie, déplace ou jette |
 | `script_formes.py` | Les formes, les tracés et les masques, tels qu'un script d'After les lit et les écrit |
 | `script_host.py` | Ce que les scripts d'After demandent, fait sur les compositions de Blender |
+| `script_police.py` | La police et la mise en page d'un texte, dites par un script comme dans After : la taille est celle du corps |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
 | `son_fondu.py` | Les fondus d'un son : il monte à son début, descend à sa fin |
 | `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |

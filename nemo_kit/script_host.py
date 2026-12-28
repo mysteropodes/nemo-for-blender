@@ -2,7 +2,7 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, source_text, text_lu, text_prets, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, script_police, source_text, text_lu, text_prets, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
 from .langue import ailleurs
@@ -56,7 +56,7 @@ def _un(o, op, *a):
     if op in EFFETS:
         return _effet(o, op, *a)
     if op in TEXTE:
-        return _texte(o, op, *a)
+        return script_police.texte(o, op, *a)
     return _calque(o, op, *a)
 
 
@@ -249,33 +249,6 @@ def _effet(o, op, *a):
         L = order(home(o))
         return fx.set_param(o, z[0], z[2], L[a[2] - 1] if 1 <= a[2] <= len(L) else None)
     return props(o, op, *a[1:])
-
-
-def _texte(o, op, *a):
-    """La police et la mise en page d'un texte"""
-    if op == "font":
-        d = o.data
-        from .aplats import flat_color
-        return {"fontSize": d.size * PX, "font": d.font.name if d.font else "", "fillColor": [round(c, 5) for c in flat_color(o)[:3]], "tracking": (d.space_character - 1) * 1000, "leading": d.space_line * d.size * PX, "justification": d.align_x}
-    if op == "setfont":
-        d, n, v = o.data, a[1], a[2]
-        if n == "fontSize":
-            d.size = float(v) / PX
-        elif n == "fillColor":
-            paint(o, v)
-        elif n == "tracking":
-            d.space_character = 1 + float(v) / 1000
-        elif n == "leading":
-            d.space_line = float(v) / PX / d.size
-        elif n == "justification":
-            d.align_x = v
-        elif n == "font":
-            f = next((f for f in bpy.data.fonts if f.name == v), None)
-            if f:
-                d.font = f
-            else:
-                note(f"police {v}")
-        return None
 
 
 def props(o, op, k, *a):
