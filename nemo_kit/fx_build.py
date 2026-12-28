@@ -237,7 +237,7 @@ class Pile:
             def inside(net, geo, I, f=body, w=from_home(how)):
                 w.home, w.frame = I["Dossier"], (*size, x, y)
                 return f(net, geo, I, w)
-            body, name = inside, name + " (dossier)" + (" {:g}×{:g}".format(*size) if kind == "pin" or h.get(BOX) else "") + (" {:g} {:g}".format(x, y) if h.get(BOX) else "")
+            body, name = inside, name + " (dossier) {:g}×{:g}".format(*size) + (" {:g} {:g}".format(x, y) if h.get(BOX) else "")
         elif how is not deform:
             body = lambda net, geo, I, f=body, w=how: f(net, geo, I, w)
         elif kind == "boole":

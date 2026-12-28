@@ -667,4 +667,5 @@ l t_relu_rendu
 l t_relu_liens
 l t_relu_temps
 l t_relu_calques
+l t_relu_effets
 f t_partage_ecran

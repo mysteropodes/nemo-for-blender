@@ -218,7 +218,9 @@ def read_ase(data):
 def read_text(text):
     """Toutes les couleurs écrites en hexadécimal dans un texte : une liste, une adresse coolors, du CSS…"""
     seen, out = set(), []
-    for h in re.findall(r"(?<![0-9A-Za-z])#?([0-9a-fA-F]{6})(?![0-9A-Za-z])", text) or re.findall(r"#([0-9a-fA-F]{3})(?![0-9A-Za-z])", text):
+    text = re.sub(r"""url\(\s*["']?#[^)]*\)|href\s*=\s*["']#[^"']*["']|&#[0-9a-zA-Z]+;|#[\w-]+(?=[^;{}"'\n]*\{)""", " ", text)      # des noms de dégradés ou de règles, pas des couleurs
+    L = [h[:6] if len(h) > 4 else h[:3] for h in re.findall(r"(?<![0-9A-Za-z&])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9A-Za-z])", text)]
+    for h in L or ([] if "<svg" in text else re.findall(r"(?<![0-9A-Za-z.])([0-9a-fA-F]{6})(?![0-9A-Za-z])", text)):      # sans dièse, comme dans une adresse coolors ; un dessin a trop de nombres pour ça
         if h.upper() not in seen:
             seen.add(h.upper())
             out.append(("", from_hex(h)))

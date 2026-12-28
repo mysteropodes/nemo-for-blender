@@ -127,6 +127,15 @@ def add(context, o, kind, most=SLOTS):
     if kind == "texte":
         from .text_range import start
         start(o, i)
+    begin(o, i, kind)
+    save(o, st + [[i, kind, True]])
+    if kind in CONTROL:
+        unique(o, i, kind)
+    return i
+
+
+def begin(o, i, kind):
+    """Les réglages de départ que l'effet prend sur son calque : ses couleurs, sa taille, son milieu"""
     if kind == "turn":
         from .fx_turn import start
         start(o, i)
@@ -149,10 +158,21 @@ def add(context, o, kind, most=SLOTS):
         fx_degrade.start(o, i, *scenes(o)[:1])
     from .fx_plus import start
     start(o, i, kind)
-    save(o, st + [[i, kind, True]])
-    if kind in CONTROL:
-        unique(o, i, kind)
-    return i
+
+
+def reset(o, i, kind):
+    """Les réglages tels qu'à la pose de l'effet"""
+    for q in sorted(FX[kind][3], key=lambda q: q[2] != S):      # la liste des éléments avant le choix, qui s'y limite
+        set_param(o, i, q, q[3])
+    if kind == "curves":
+        for c in range(4):
+            curves.shape(o, i, [(0, 0), (1, 1)], c)
+    if kind == "grains":
+        fx_grains_vie.write(fx_grains_vie.tree(o, i), fx_grains_vie.START)
+    if kind == "boite":                                 # son modèle repart des couleurs du calque
+        o.pop(prop(i, "modele"), None)
+    begin(o, i, kind)
+    save(o, stack(o))
 
 
 def tones(o, i, kind):
@@ -200,6 +220,9 @@ def drop(o, i):
         if o.animation_data and o.animation_data.action:
             _drop(o, f'["{k}"]')
         del o[k]
+    links = json.loads(o.get("ak_teintes", "{}"))       # ses liens avec la palette partent aussi : l'effet qui prendra ce numéro n'en hérite pas
+    if any(k.startswith(f"fx{i}_") for k in links):
+        o["ak_teintes"] = json.dumps({k: v for k, v in links.items() if not k.startswith(f"fx{i}_")})
     curves.drop(o, i)
     fx_grains_vie.drop(o, i)
     fx_grains_trace.forget(o, i)
