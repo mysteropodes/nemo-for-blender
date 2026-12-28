@@ -38,33 +38,32 @@ def lente(q):
     return g
 def part(f): return lambda: ok(f"gros projet : la tête part tout de suite à l'image {f}, sans rien calculer", AL.tete(S()) == f and AL._lit.get("tire") and not N, (AL.tete(S()), S().frame_current, N))
 def lue(): return AL._lit.get("tex") is not None
-def releve_temps():
-    """Ce que coûte la relecture de cette petite compo : entière, puis seulement ce que Blender ne suit pas"""
-    q = []
-    for tout in (True, False, True, False): AC._etat.update(tout=tout); AC.ombre(); t = time.perf_counter(); AG.plan(S()); q.append(round((time.perf_counter() - t) * 1000, 1))
-    print("ECHEC DIAG provisoire relire, en ms : tout, ombre, tout, ombre", q, len(AC._fiches), "fiches", flush=True)
 def dit_fiches(): print("INFO fiches relues", C["fiches"], flush=True); zero()
-LENTE = [lente(True), zero, va(8), prend(8), part(8), va(15), rien, part(15), quand(lue, 1, 60), va(8), rien, montre(8, ", gros projet"), va(25), rien, montre(25, ", gros projet"), dit_fiches, va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, ", gros projet, après un trou"), va(24), rien, montre(24, ", gros projet, encore"), echap(24), rien, rien, fini(12, "Échap, gros projet"), lache(24), rien, lente(False), rien, releve_temps, rien]
+LENTE = [lente(True), zero, va(8), prend(8), part(8), va(15), rien, part(15), quand(lue, 1, 60), va(8), rien, montre(8, ", gros projet"), va(25), rien, montre(25, ", gros projet"), dit_fiches, va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, ", gros projet, après un trou"), va(24), rien, montre(24, ", gros projet, encore"), echap(24), rien, rien, fini(12, "Échap, gros projet"), lache(24), rien, lente(False), rien, rien]
 # ---------- un viewer en plus sur la même compo
 from bl_ext.user_default.nemo_kit import voir, voir_barre as VB, voir_vue as VV
 PEINT = VB.peint
 def _peint(v, s, r): C.setdefault("peint", []).append(AL.tete(s)); return PEINT(v, s, r)
 VB.peint = _peint
+PREND = VV.voir_image.prend
+def _prend(*a, **q): C.setdefault("calculs", []).append("pendant" if AL._lit.get("tire") else "avant"); return PREND(*a, **q)
+VV.voir_image.prend = _prend
 def peint(f): return quand(lambda: C.get("peint", [None])[-1] == f, 1, 60)       # la fenêtre dessine quand elle peut : la photo attend que le viewer soit repeint avec cette tête de lecture
 def ouvre(): bpy.ops.nemo_kit.voir("INVOKE_DEFAULT", do="NEW")
+# relire une photo charge une image : le viewer se refait, on attend qu'il ait fini avant de compter ses calculs
 def pret(): return voir.etat and all(v.tex is not None and v.fin and not v.vieux for v in voir.etat.values()) and voir.etat["V1"].fait[1] == S().frame_current
 def carre():
     """Où est le carré orange dans le viewer, en part de sa largeur"""
     r = next(r for k, _w, _a, r in voir.zones() if k == "V1"); photo("viewer"); a = lu("viewer"); k = a.shape[1] / W().width; z = a[int(r.y * k):int((r.y + r.height) * k), int(r.x * k):int((r.x + r.width) * k)]
     m = (z[..., 0] > .8) & (z[..., 2] < .5) & (z[..., 1] > .4) & (z[..., 1] < .75); return round(float(np.nonzero(m)[1].mean() / z.shape[1]), 3) if m.sum() > 20 else None
 def note_(q):
-    """Sur Mac, la photo lit une des trois images que la fenêtre fait tourner : il en faut quatre pour que toutes soient neuves"""
-    return lambda: (dessine(2), C.__setitem__(q + "_2", carre()), dessine(4), C.__setitem__(q, carre()))
-def suit(): v = voir.etat["V1"]; print("INFO viewer en plus : peint avec la tête à", C["peint"][-6:], "image tirée", AL._lit.get("f"), "compo", S().frame_current, "gardée ici", VB.gardee(v, S()) is not None, "gardées", len(AG.RESERVE.partis) if hasattr(AG.RESERVE, "partis") else None, flush=True); ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"])); print("ECHEC DIAG provisoire", {q: C.get(q) for q in ("v5_2", "v5", "v30_2", "v30")}, "peint", C["peint"][-8:], "tirée", AL._lit.get("f"), flush=True)
+    """Sur Mac, la photo lit une des trois images que la fenêtre fait tourner : après deux dessins, elle montrait parfois encore celle d'avant (4 fois sur 16, le 28/12). Six dessins les refont toutes"""
+    return lambda: (dessine(6), C.__setitem__(q, carre()))
+def suit(): v = voir.etat["V1"]; print("INFO viewer en plus : peint avec la tête à", C["peint"][-6:], "image tirée", AL._lit.get("f"), "compo", S().frame_current, "gardée ici", VB.gardee(v, S()) is not None, "gardées", len(AG.RESERVE.partis) if hasattr(AG.RESERVE, "partis") else None, flush=True); ok("le viewer en plus suit pendant le geste, sans rien calculer", None not in (C["v5"], C["v30"]) and C["v30"] - C["v5"] > .1 and v.fait[1] == 5 and VV._vie["compte"] == C["n"], (C["v5"], C["v30"], v.fait[1], VV._vie["compte"], C["n"], C["calculs"][-3:]))
 def damier(q): return lambda: setattr(voir.etat["V1"], "damier", q)
 def sien(): ok("avec sa transparence, il garde son image", VB.gardee(voir.etat["V1"], S()) is None)
 def rattrape(): ok("relâchée, il finit à la même place", None not in (C["v30"], C["fin"]) and abs(C["fin"] - C["v30"]) < .01 and voir.etat["V1"].fait[1] == 30, (C["v30"], C["fin"], voir.etat["V1"].fait[1]))
-V_ = [lambda: S().frame_set(5), rien, ouvre, *[rien] * 5, quand(pret, 1, 200), remplis, rien, quand(pret, 3, 200), note_("v5"), lambda: C.__setitem__("n", VV._vie["compte"]), va(6), prend(6), rien, va(30), rien, rien, peint(30), note_("v30"), suit, damier(True), sien, damier(False), lache(30), rien, rien, quand(pret, 1, 200), note_("fin"), rattrape]
+V_ = [lambda: S().frame_set(5), rien, ouvre, *[rien] * 5, quand(pret, 1, 200), remplis, rien, quand(pret, 3, 200), note_("v5"), rien, quand(pret, 3, 200), lambda: C.__setitem__("n", VV._vie["compte"]), va(6), prend(6), rien, va(30), rien, rien, peint(30), note_("v30"), suit, damier(True), sien, damier(False), lache(30), rien, rien, quand(pret, 1, 200), note_("fin"), rattrape]
 lance([monte, *[rien] * 5, remplis, rien, rien, zero, va(5), prend(5), rien, montre(5), va(12), rien, montre(12), va(30), rien, montre(30), heure, pas_lecture, fige("tiree"), lache(30), rien, rien, rien, fini(30, "lâchée, la compo est à l'image choisie"), fige("vraie"), pareil,
        annule, rien, rien, fini(0, "un seul Annuler pour le geste"), remplis, rien, zero, va(8), prend(8), rien, va(25), rien, montre(25), echap(25), rien, rien, fini(0, "Échap rend l'image d'avant"), lache(25), rien,
        trou, va(18), prend(18), rien, montre(18), va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, " après un trou"), echap(22), rien, rien, fini(0, "Échap après un calcul rend aussi l'image d'avant"), lache(22), rien, vitesse,
