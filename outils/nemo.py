@@ -51,6 +51,12 @@ def calque(o, s):
     if o.type == "FONT":
         d["texte"] = o.data.body
     d["effets"] = [{"numero": i, "sorte": k, "nom": f.FX[k][0], "actif": bool(on)} for i, k, on in pile.stack(o) if k in f.FX]
+    c, source = (kit("dossier").folder(o, s), kit("comp_lu").comp_of(o)) if kit("dossier").is_ctl(o) else (None, None)
+    porte = c or o.active_material
+    d["mode"] = getattr(porte, "ak_mode", "NORMAL") if porte else "NORMAL"
+    d["masques"] = [q.nom for _i, q in kit("caches").drawn(o)]
+    if source:
+        d["compo_posee"] = source.name
     d["cles"] = {}
     for c in t.curves_of(o):
         d["cles"].setdefault(c.data_path, set()).update(round(q.co.x, 2) for q in c.keyframe_points)
@@ -85,6 +91,22 @@ def catalogue(a):
 
 
 # ---------------------------------------------------------------- faire
+def masque(o, points):
+    """Pour du code Python : découpe le calque o par ce polygone, points en pixels depuis le coin haut gauche → la forme du masque. À la souris, c'est la plume qui le fait"""
+    from mathutils import Vector
+    plume, points_plume, s, dit_ = kit("pen"), kit("pen_points"), bpy.context.scene, []
+    x = points_plume.new_layer(bpy.context, o)
+    kit("groupes_3d").attache(x, o)
+    w, h, sur = s.render.resolution_x, s.render.resolution_y, o.matrix_world.inverted()
+    P = [sur @ Vector(((a - w / 2) / 100, (h / 2 - b) / 100, 0)) for a, b in points]
+    points_plume.write(x.data, [{"closed": True, "pts": [[p, p, p, False] for p in P]}])
+    plume.cut(type("Note", (), {"report": lambda _s, _genre, mot: dit_.append(mot)})(), bpy.context, o, x)
+    kit("mattes").settle(s)
+    if x not in [q.obj for _i, q in kit("caches").drawn(o)]:
+        raise SystemExit("Ce calque ne prend pas de masque : " + " ".join(dit_))
+    return x
+
+
 def script(a):
     """Lance un .jsx. Un script qui se trompe sort en erreur, et rien n'est enregistré"""
     if not kit("js").available():                       # charge aussi le moteur avant le fil du script
@@ -118,6 +140,8 @@ def image(a):
 
 def rendre(a):
     s, f = choisie(a.compo), os.path.abspath(a.fichier)
+    if a.format != "PNG":
+        f = kit("renders").free(f, a.format)                # le nom est pris : le film s'écrit à côté, et la réponse dit où
     if bpy.ops.nemo_kit.export(filepath=f, kind=a.format, size=a.taille, span=a.duree) != {"FINISHED"}:
         raise SystemExit("Le rendu n'a pas pu se faire")
     dit({"fichier": f, "compo": s.name, "format": a.format})

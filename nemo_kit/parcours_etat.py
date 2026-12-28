@@ -1,9 +1,10 @@
 """Parcours guidés : ce qui entoure une leçon. Les leçons finies, les fenêtres, la vue à remettre comme avant, et le ménage de la compo d'exemple"""
 import bpy
-from . import comp, fichiers
+from . import comp, fichiers, pen_choix
 
 FILE = "parcours.json"                                  # les leçons finies
 MARK = "ak_parcours"                                    # marque la compo d'exemple ; sa valeur : la compo d'où l'on vient
+CHILD = "ak_parcours_dedans"                            # marque une compo que la leçon a fait précomposer
 
 
 # ---------------------------------------------------------------- leçons finies
@@ -47,7 +48,7 @@ LOOKS = ("show_overlays", "show_floor", "show_ortho_grid", "show_axis_x", "show_
 
 
 def keep_look(w):
-    out = {"views": {}, "tabs": {}, "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search") if hasattr(bpy.context.window_manager, k)}}
+    out = {"views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search") if hasattr(bpy.context.window_manager, k)}}
     for q in windows():
         for a in q.screen.areas:
             if a.type == "VIEW_3D":
@@ -69,6 +70,8 @@ def keep_look(w):
 
 
 def put_look(d):
+    pen_choix._dit.clear()
+    pen_choix._dit.update(d["plume"])                   # Forme ou Masque
     wm = bpy.context.window_manager
     for k, v in d["wm"].items():
         if getattr(wm, k) != v:
@@ -127,11 +130,13 @@ def purge():
     if not gone:
         return
     kinds = [getattr(bpy.data, k) for k in ("objects", "collections", "worlds", "curves", "meshes", "cameras", "lights", "grease_pencils", "materials", "node_groups", "actions", "images") if hasattr(bpy.data, k)]
+    back = next((s[MARK] for s in gone if s[MARK] in bpy.data.scenes), "")
+    gone += [s for s in bpy.data.scenes if CHILD in s and MARK not in s]
     idle = {q.as_pointer() for K in kinds for q in K if not q.users}      # déjà sans usage avant nous : à laisser
-    stay = [s for s in bpy.data.scenes if MARK not in s]
+    stay = [s for s in bpy.data.scenes if s not in gone]
     if not stay:
         stay = [bpy.data.scenes.new("Compo 1")]
-    back = next((bpy.data.scenes.get(s[MARK]) for s in gone if bpy.data.scenes.get(s[MARK]) in stay), None) or stay[0]
+    back = next((s for s in stay if s.name == back), stay[0])
     for w in windows():
         if w.scene in gone:
             w.scene = back
