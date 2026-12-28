@@ -18,7 +18,7 @@ No experience with Blender needed. Do the steps in order.
 
 | File | Where |
 |---|---|
-| `nemo_kit-0.8.7.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.8.7-windows-x64-mac-linux.zip` | the [Releases page](../../../releases) of this repository |
 | `nemo_kit-0.8.7-windows-arm.zip`, only for Windows PCs with an ARM processor | the same page |
 | Kease for Blender (optional) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
@@ -32,7 +32,7 @@ The other PCs do not need this part, so the main file does not have it. If you s
 
 ## 3. Install Nemo Kit
 
-1. Open Blender, and drag `nemo_kit-0.8.7.zip` from the Finder (or your file manager) onto the Blender window.
+1. Open Blender, and drag `nemo_kit-0.8.7-windows-x64-mac-linux.zip` from the Finder (or your file manager) onto the Blender window.
 2. A small window opens. Keep **User Default** and **Enable Add-on** as they are, and click **OK**.
 
 ![Dropping the zip on Blender](media/install-02-drop-zip.png)

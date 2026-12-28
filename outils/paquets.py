@@ -1,6 +1,6 @@
 """Tire du .zip complet les deux paquets d'une sortie, et l'index.json que lisent les mises à jour.
     python3 outils/paquets.py <zip complet> <dossier de sortie>
-nemo_kit-<version>.zip : Mac, Windows et Linux, sans le moteur JavaScript de Windows ARM, qu'un antivirus prend parfois à tort pour un virus.
+nemo_kit-<version>-windows-x64-mac-linux.zip : Mac, Windows et Linux, sans le moteur JavaScript de Windows ARM, qu'un antivirus prend parfois à tort pour un virus.
 nemo_kit-<version>-windows-arm.zip : le paquet complet, tel quel. Un PC ARM fait souvent tourner le Blender classique : il lui faut les deux moteurs de Windows."""
 import hashlib
 import json
@@ -12,6 +12,7 @@ import tomllib
 import zipfile
 
 FICHE, ARM = "blender_manifest.toml", "windows-arm64"
+PRINCIPAL, POUR_ARM = "-windows-x64-mac-linux.zip", "-windows-arm.zip"          # la fin des deux noms ; le kit les lit dans l'index, il n'en suppose aucun
 CHAMPS = "schema_version", "id", "name", "tagline", "version", "type", "maintainer", "license", "blender_version_min", "permissions", "tags"
 
 
@@ -51,9 +52,9 @@ def main(source, vers):
         sys.exit("ce .zip n'est pas le paquet complet : il lui manque Windows ARM")
     os.makedirs(vers, exist_ok=True)
     autres, nom = [q for q in M["platforms"] if q != ARM], os.path.join(vers, f"nemo_kit-{M['version']}")
-    allege(source, nom + ".zip", fiche(s, autres))
-    shutil.copyfile(source, f"{nom}-windows-arm.zip")
-    L = [ligne(M, nom + ".zip", autres), ligne(M, f"{nom}-windows-arm.zip", [ARM])]
+    allege(source, nom + PRINCIPAL, fiche(s, autres))
+    shutil.copyfile(source, nom + POUR_ARM)
+    L = [ligne(M, nom + PRINCIPAL, autres), ligne(M, nom + POUR_ARM, [ARM])]
     with open(os.path.join(vers, "index.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"version": "v1", "blocklist": [], "assetlib_auth_method": "PER_LIBRARY", "data": L}, f, indent=2, ensure_ascii=False)
 
