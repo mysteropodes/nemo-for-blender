@@ -1,0 +1,14 @@
+{
+"Bon voyage": "Happy playing",
+"Souligner des mots": "Underline words",
+"Souligne le texte": "Underline the text",
+"Dans le volet Texte, clique sur Souligner. Le trait s'écarte du y et du g.": "In the Text panel, click Underline this text. The stroke keeps clear of the y, p and g.",
+"Choisis le mot": "Pick the word",
+"Dans Mots soulignés, écris 2 à Lesquels : seul le deuxième mot garde son trait.": "In Underlined words, type 2 in Which ones: only the second word keeps its stroke.",
+"Change l'allure": "Change the look",
+"Le menu Allure donne un trait épais, des points, des tirets, une vague ou un surligneur.": "The Look menu has a thick stroke, dots, dashes, a wave or a highlighter.",
+"Fais-le se dessiner": "Make it draw itself",
+"Clique sur Le dessiner : deux clés se posent à partir de la tête de lecture.": "Click Draw it: two keys are set from the playhead.",
+"Change le texte, sa police ou sa taille : le trait suit.": "Change the text, its font or its size: the stroke follows.",
+"Le trait qui s'écarte des lettres et se dessine": "A stroke that keeps clear of the letters and draws itself"
+}

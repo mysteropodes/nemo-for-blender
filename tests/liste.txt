@@ -451,6 +451,7 @@ g selection
 g formes
 g plume
 g texte
+g souligner
 g effet
 g effet_cles
 g dessin
@@ -610,8 +611,11 @@ p t_boite decoupage,cache,dehors
 p t_boite modeles
 p t_boite arrivees
 p t_boite reste
+l t_souligne
 f boite_ecran
+f souligne_ecran
 p t_sans_kit boite
+p t_sans_kit souligne
 f groupes_3d
 f volets_pleins
 p t_masques image

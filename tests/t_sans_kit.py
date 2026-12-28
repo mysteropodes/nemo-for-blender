@@ -35,6 +35,11 @@ def boite():      # l'effet Boîte : par mot, découpe, tracé rond, ombre, et u
     for n, (y, k, v) in enumerate(((1.5, "bulle", {}), (.4, "troue", {}), (-.7, "mots", {"cache": 3}), (-1.7, "surligneur", {"oopa": 60}))):
         o = lay("TEXT", f"b{n}", (1, 1, 1), y=y, s=.6); o.data.body = "Un mot en boite"; i = fx.add(C, o, "boite"); boite_ui.model(o, i, k); [o.__setitem__(fx.prop(i, q), float(z)) for q, z in v.items()]; fx.rebuild(o); sc.frame_set(1); boite_anim.arrive(C, o, i, "0" if n else "REBOND")
 @essai
+def souligne():   # l'effet Soulignement : trois allures, un mot choisi, et le trait qui se dessine
+    from bl_ext.user_default.nemo_kit import souligne_anim, souligne_pose
+    for y, k, mots in ((1.2, "simple", ""), (0, "points", "2"), (-1.2, "vague", "")):
+        o = lay("TEXT", k, (1, 1, 1), y=y, s=.8); o.data.body = "Un joyeux voyage"; i = fx.add(C, o, "souligne"); souligne_pose.dress(o, i, k); o[fx.prop(i, "lesquels")] = mots; fx.rebuild(o); sc.frame_set(1); souligne_anim.trace(C, o, i)
+@essai
 def effets_08():      # un rang de formes et une image, un ou deux effets de la 0.8 chacun, dont un animé
     for n, K in enumerate((("warp", "bw"), ("mirror", "vib"), ("bend", "rramp"), ("polar",), ("kaleido",), ("iris", "sweep"), ("blocks", "flare"), ("hatch", "transfo"))):
         o = lay("RECT", f"f{n}", (1, .4, 0), x=-3 + n * .85, s=.12); I = [fx.add(C, o, k) for k in K]

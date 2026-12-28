@@ -61,6 +61,12 @@ def titre():
     from bl_ext.user_default.nemo_kit import fx_clip, fx_pile
     o = at.obj("Soleil"); fx_clip.pick_fx(o, fx_pile.stack(o)[-1][0])
 
+def menu(fx, fy, d):
+    """Ouvre un menu du volet encadré et choisit la ligne à d pixels sous son bouton"""
+    la = lambda y=0: (milieu(0, fx, fy)[0], milieu(0, fx, fy)[1] - y)
+    return [*cl(fx=fx, fy=fy), rien, rien, rien, lambda: ev(*la(d - 2)), rien, lambda: ev(*la(d)), rien, shot(f"{N}_menu"), lambda: clic(*la(d))]
+
+
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
@@ -75,6 +81,7 @@ JEU = {
     "formes": [cl(), gl(200, -160, fx=.2, fy=.7), gl(200, -160, fx=.6, fy=.7, shift=True), [lambda: clic(1000, 600, "Q")], cl(fx=.05, fy=.186)],
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
     "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(122), 40, 0))], [geste(lambda: presse(*ligne(95))), *police()]],     # la Taille est à 122 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
+    "souligner": [cl(fy=.24), [*cl(fx=.73, fy=.69), rien, rien, *tape("2"), rien, rien, lambda: touche("RET")], menu(.73, .83, 80), cl(fx=.3, fy=.8), cl()],
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.225), cl(fx=.18, fy=.41), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],

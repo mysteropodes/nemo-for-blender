@@ -7,6 +7,7 @@ from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choos
 from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_calques import blending, masking, nesting, points
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
+from .parcours_lecons_texte import underlining
 from .parcours_lieux import obj, shape, words
 from .comp import frame
 from .reperes import T
@@ -330,7 +331,7 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 THEMES = [("Premiers pas", [tour]),
           ("Timeline", [first_keys, letters, edges, family, boxes, nesting, fast.layers, curve]),
           ("Composition", [seeing, display, blending]),
-          ("Outils", [choosing, drawing, pen, points, masking, typing]),
+          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys]),
           ("Animation 2D", [frames2d, between, cycle, color])]
 COURSES = {}

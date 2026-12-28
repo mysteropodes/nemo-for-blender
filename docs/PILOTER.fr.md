@@ -195,6 +195,7 @@ o.name = "Carte"
 | changer un texte | `o.data.body = "Bonjour"` |
 | changer sa police | `O.google_font(police="Playfair Display", forme="Bold Italic")`, à partir de la 0.8.7 : une police de Google Fonts, mise dans le projet |
 | animer un texte | `O.animate_text(style="UP", by="0", out="IN")` |
+| souligner un texte | `O.underline()`, puis `o["fx1_lesquels"] = "2-3"; o.update_tag()` pour deux mots seulement ; `O.underline_look(i=1, look="vague")` change le trait, `O.underline_trace(i=1)` le dessine à partir de la tête de lecture |
 | poser un effet | `O.fx_add(kind="glow")` |
 | régler un effet | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animer ce réglage | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
@@ -214,6 +215,8 @@ o.name = "Carte"
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
+
+Les allures d'un soulignement : `fin`, `simple`, `epais`, `points`, `tirets`, `vague`, `surligne`.
 
 Les modes : `NORMAL`, `MULTIPLY`, `SCREEN`, `OVERLAY`, `ADD`… `catalogue commandes set_mode` donne les 32.
 

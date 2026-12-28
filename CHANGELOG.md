@@ -5,7 +5,8 @@
 **New**
 - **Google Fonts, without installing anything**: *Google Fonts…*, under the font in the *Text* panel, lists more than 1,900 families. Search by name, filter by kind, click a name and the selected texts take it right away in the view; pick a style, then *Keep*, or *Cancel* to go back. It also works on several texts at once and on the letters you are editing. The font is stored in the project: it opens and renders on any computer, without Nemo Kit and offline.
   Good to know: a font is downloaded from Google the first time you click it, then kept on your computer. This needs *Allow Online Access* in Blender's preferences; without it, the fonts already downloaded still work. Fonts newer than the list shipped with this version do not show. From a script or an AI, one command does the same: see the [guide](docs/PILOTER.md). The guided lesson on texts has a step for it.
-- **Underline a text**: *Underline this text*, in the *Text* panel, draws a stroke that steps around the descenders and follows the words as you type. Solid, thick, dots, dashes, wave or highlight; it can draw itself line after line, and take only the words you choose. Text on a path and vertical text are not covered yet.
+- **Underline a text**: in the *Text* tab, *Underline this text*. The stroke keeps clear of the letters that go below the line (g, j, p, q, y), follows the text when you change it, and draws itself in one click. Seven looks: thin, solid, thick, dots, dashes, wave, highlighter. While typing, it goes under the selected words only.
+  Good to know: it does not follow a text on a path or a vertical text; SVG export makes it an image; Lottie and Rive exports leave it out.
 - **Drag an effect or a preset onto a layer**, in the comp or in the timeline: the aimed layer lights up. Dropped on a selected layer, it goes to all the selected ones; dropped in the void, nothing happens, and Esc cancels. A plain click does what it did before.
 - **Alt+drag footage from the Project panel onto a layer** replaces its footage and keeps its size, its keyframes and its effects. Image sequences are not covered yet.
 - **Duplicate an effect or a mask**: with an effect or a mask selected, Cmd+D duplicates it alone, right after the original, with its settings, keyframes and expressions. Delete removes the selected mask, not its layer.
@@ -18,7 +19,7 @@
 - **Adjust a text with the keyboard, while you type it**: Cmd+Shift+Up and Down for the size, by ten pixels with Alt, on the selected letters or on the whole text; Alt+arrows for tracking and leading; Cmd+Shift+L, C and R to align. Cmd+Shift+comma and period change the size of a selected text layer.
 - **Copy Expression Only**, by right-clicking a property or in the expression field: pasted elsewhere, it leaves the value and the keyframes of the layer.
 - **Reveal in Project**, in the Layer menu: selects the footage or the comp of the layer in the Project panel, opening its folders.
-- Two guided lessons, *Quick Moves* and *Effects: Quick Moves*, and one more step in the blending modes lesson.
+- Three guided lessons, *Underline words*, *Quick Moves* and *Effects: Quick Moves*, and one more step in the lessons on texts and on blending modes.
 
 **Changed**
 - **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
