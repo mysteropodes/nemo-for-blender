@@ -143,7 +143,7 @@ def rendre(a):
     s, f = choisie(a.compo), os.path.abspath(a.fichier)
     if a.format != "PNG":
         f = kit("renders").free(f, a.format)                # le nom est pris : le film s'écrit à côté, et la réponse dit où
-    if bpy.ops.nemo_kit.export(filepath=f, kind=a.format, image=a.images, size=a.taille, span=a.duree) != {"FINISHED"}:
+    if bpy.ops.nemo_kit.export(filepath=f, kind=a.format, image=a.images, size=a.taille, span=a.duree, finesse=a.bords) != {"FINISHED"}:
         raise SystemExit("Le rendu n'a pas pu se faire")
     dit({"fichier": f, "compo": s.name, "format": a.format})
 
@@ -171,6 +171,7 @@ def lire(args):
     c.add_argument("--format", default="MP4", choices=("MP4", "H265", "PRORES", "WEBM", "PNG", "SOUND"))
     c.add_argument("--images", default="PNG8", choices=("PNG8", "PNG16", "EXR16", "EXR32", "TIFF16", "JPEG"), help="avec --format PNG : la sorte d'images")
     c.add_argument("--taille", default="100", choices=("25", "50", "75", "100", "200"))
+    c.add_argument("--bords", default="AUTO", choices=("AUTO", "VITE", "FIN"))
     c.add_argument("--duree", default="COMP", choices=("COMP", "WORK"), help="toute la compo, ou la zone de travail")
     c.add_argument("--compo")
     c.set_defaults(fait=rendre)

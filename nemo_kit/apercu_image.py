@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cadre, apercu_cles, fusion_tranches, fusion_vue
+from . import anim2d, apercu_cadre, apercu_cles, fusion_tranches, fusion_vue, ombres
 from .comp import frame
 from .filmed import films
 from .units import in_comp
@@ -247,7 +247,7 @@ def _dessine(scene, at, n, taille, vue, proj, ou, vide=False):
     avant = e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size
     try:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = n, False, "1"        # la toile a déjà la taille voulue
-        with ou:
+        with ou, ombres.sans(scene, e):
             toile.draw_view3d(scene, w.view_layer, sp, r, vue, proj, do_color_management=True, draw_background=not (vide or _vide(scene)))
     finally:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = avant

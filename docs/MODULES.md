@@ -216,6 +216,7 @@ The comp, its layers, the effects, the render.
 | `film_rendu.py` | Le rendu d'une compo montrée par sa caméra (filmed.py) : le compositeur calcule la scène qui la filme, puis pose son image à la place de la feuille |
 | `film_vue.py` | La vue d'une compo montrée par sa caméra (filmed.py) : la carte graphique dessine la scène qui la filme dans l'image de sa feuille, vite pendant un geste, finement au repos |
 | `filmed.py` | Une compo posée « par sa caméra » : Blender la filme pour de bon, avec sa caméra, ses lumières, son décor et son moteur, et l'image obtenue se pose ici sur un plan, sa « feuille » |
+| `finesse.py` | Combien de fois Blender calcule chaque image pour lisser les bords |
 | `folder_time.py` | Le temps d'un dossier, comme le remappage temporel d'une précomp : une propriété animée dit quelle image du dossier on lit |
 | `folders.py` | Dossiers de calques (Cmd+G) |
 | `follow.py` | Suivre un tracé : un calque attaché au début, à la fin ou à une position d'une forme, orienté dans le sens du chemin |
@@ -343,6 +344,7 @@ The comp, its layers, the effects, the render.
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |
 | `nul_suit.py` | Où est le point d'un tracé qu'un nul suit, à une image donnée : pour les expressions et les calculs de position |
 | `nuls_points.py` | Des nuls sur les points d'un tracé, tous ou ceux qu'on a choisis : ils les tirent, ou ils les suivent |
+| `ombres.py` | Les ombres de Blender coûtent la moitié du calcul d'une image, même sans rien pour en porter : une compo sans lampe s'en passe, à l'image près |
 | `outil_actif.py` | L'outil en cours dans la vue, et le calque sur lequel il travaille |
 | `paint.py` | Calque de peinture : des traits de Grease Pencil, convertis à la volée en vraie matière de calque |
 | `pair_span.py` | Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne |

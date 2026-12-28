@@ -16,6 +16,10 @@
 - **Correct several drawings at once**: select cells in 2D Animation, *Correct Together*, then fix one drawing with your usual tools: eraser, points, sculpting, color, new strokes. *Apply to N Drawings* carries it over to the matching strokes of the others, turned and scaled with each pose. It can fade with distance, and inbetweens follow.
   Good to know: a color poured with the bucket is not carried over; the bucket has its own command for that.
 
+**Changed**
+- **Renders much faster**: a comp without lights no longer computes 3D shadows nobody sees. The picture is the same to the last bit, in renders and in the preview, and old projects benefit too.
+- **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
+
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.

@@ -1,0 +1,8 @@
+{
+"Bords": "边缘",
+"Rapide pour une compo à plat ; soignée avec un flou de mouvement ou une scène 3D. Un projet plus ancien se rend comme avant": "平面合成使用快速；有运动模糊或 3D 场景时使用精细。旧项目的渲染结果不变",
+"Rapide": "快速",
+"16 calculs par image. Un flou de mouvement peut montrer des marches": "每帧 16 次采样。运动模糊可能出现阶梯",
+"Soignée": "精细",
+"64 calculs par image": "每帧 64 次采样"
+}

@@ -320,6 +320,8 @@
    "noms_texte",
    "nul_suit",
    "nuls_points",
+   "finesse",
+   "ombres",
    "outil_actif",
    "paint",
    "pair_span",

@@ -6,7 +6,7 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import apercu_lecture, blur, canvas, fx_echelle, reperes, sound, units, vues3d
+from . import apercu_lecture, blur, canvas, fx_echelle, ombres, reperes, sound, units, vues3d
 from .comp import PX, comp_camera, frame, size_units
 from .units import T, in_comp
 from .vue_prise import adapte, grandeur, milieu, scaled
@@ -455,6 +455,7 @@ def before_render(s):
     blur.arm(s, True)                                   # ici plutôt que dans le fil du rendu
     s["ak_avant"] = [bool(s.render.use_border), bool(s.ak_alpha or s.ak_channel == "A")]
     s.render.use_border = False
+    ombres.coupe(s)                                     # « renders » a gardé ce réglage, et le remet
 
 
 @bpy.app.handlers.persistent

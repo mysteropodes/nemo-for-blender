@@ -2,7 +2,7 @@
 import bpy
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import decor_marques, reperes, tc
+from . import decor_marques, finesse, reperes, tc
 
 PX = 100.0                 # pixels par unité Blender
 ORTHO_Z = 50.0
@@ -170,6 +170,8 @@ def setup(scene, w, h, fps, seconds, color, mode, start=0):
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100
     tc.apply(scene, fps)
     scene.frame_start, scene.frame_end = start, start + max(1, round(seconds * r.fps / r.fps_base)) - 1    # After compte à partir de 0
+    if "ak_compo" not in scene:
+        scene[finesse.MARQUE] = 1
     scene["ak_compo"] = True
     scene["ak_flou_vu"] = 1
     set_background(scene, color)
