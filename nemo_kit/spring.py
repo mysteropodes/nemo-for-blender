@@ -199,11 +199,30 @@ def lighten(fc, p, tol, span=None):
     V = np.array([fc.evaluate(x) for x in f])
     e = tol * unit(p)
     K = bench.fit(f, V, e, bench.breaks(V, e))
+    outside = span and any(not a - .01 <= x <= b + .01 for x in X)
+    if outside:                                         # des clés avant ou après la sélection : les deux bords restent, avec leur côté extérieur
+        if len(K) == 1:
+            K = [K[0], (f[-1], float(V[-1]), 0.0, 0.0, f[-1] - f[0], 1.0)]
+            K[0] = (*K[0][:5], f[-1] - f[0])
+        near = lambda x: min(fc.keyframe_points, key=lambda k: abs(k.co.x - x))
+        side = lambda k: (k.interpolation, k.easing, k.back, k.amplitude, k.period, tuple(k.handle_left), tuple(k.handle_right), k.handle_left_type, k.handle_right_type)
+        A, B = side(near(a)), side(near(b))
+        around = [(k.co.x, tuple(k.handle_left), tuple(k.handle_right)) for k in fc.keyframe_points if not a - .01 <= k.co.x <= b + .01]
+        K[0], K[-1] = (a, fc.evaluate(a), *K[0][2:]), (b, fc.evaluate(b), *K[-1][2:])
     if len(K) >= n:
         return n, n
     if len(K) == 1:
         K = [K[0]]
     bench.put(fc, K, (a, b))
+    if outside:
+        near(a).handle_left = A[5]
+        k = near(b)
+        k.interpolation, k.easing, k.back, k.amplitude, k.period = B[:5]
+        k.handle_right = B[6]
+        for x, hl, hr in around:                        # Blender les retouche en insérant une clé
+            k = near(x)
+            k.handle_left, k.handle_right = hl, hr
+        fc.update()
     return n, len(K)
 
 

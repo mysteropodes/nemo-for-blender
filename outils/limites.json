@@ -181,6 +181,7 @@
    "expose_variantes",
    "expr",
    "expr_commandes",
+   "expr_empreinte",
    "expr_notes",
    "expr_valeurs",
    "expr_reflet",

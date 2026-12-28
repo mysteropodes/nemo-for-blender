@@ -1,4 +1,5 @@
 """Lire et écrire les points d'un tracé, en ajouter un"""
+import itertools
 import json
 import bpy
 from mathutils import Vector
@@ -6,14 +7,72 @@ from .aplats import flat_material
 from .empile import add_layer
 
 
+MOVED = []                                              # prévenus quand des points changent de numéro : nuls_points.py s'inscrit ici
+_who, _next = {}, itertools.count(1)                    # {courbe: qui est chacun de ses points}, le temps d'un geste
+
+
+# [point, poignée gauche, poignée droite, lisse], qui se reconnaît d'une lecture à l'écriture : des nuls peuvent le tirer ou le suivre
+class Pt(list):
+    who = None
+
+
 # ---------------------------------------------------------------- lire et écrire un tracé
+def _sizes(cu):
+    return [len(sp.bezier_points) for sp in cu.splines if sp.type == "BEZIER"]
+
+
+def _known(cu):
+    L = _who.get(cu.name_full)
+    if L is None or [len(q) for q in L] != _sizes(cu):
+        L = _who[cu.name_full] = [[next(_next) for _k in range(n)] for n in _sizes(cu)]
+        while len(_who) > 40:
+            _who.pop(next(iter(_who)))
+    return L
+
+
 def read(cu):
     """[{"closed", "pts": [[point, poignée gauche, poignée droite, lisse], …], "plume": largeurs du contour progressif}, …]"""
-    return [{"closed": sp.use_cyclic_u, "plume": [p.tilt for p in sp.bezier_points], "pts": [[p.co.copy(), p.handle_left.copy(), p.handle_right.copy(), p.handle_left_type == "ALIGNED"] for p in sp.bezier_points]}
-            for sp in cu.splines if sp.type == "BEZIER"]
+    out = [{"closed": sp.use_cyclic_u, "plume": [p.tilt for p in sp.bezier_points], "pts": [Pt((p.co.copy(), p.handle_left.copy(), p.handle_right.copy(), p.handle_left_type == "ALIGNED")) for p in sp.bezier_points]}
+           for sp in cu.splines if sp.type == "BEZIER"]
+    for q, L in zip(out, _known(cu)):
+        for p, w in zip(q["pts"], L):
+            p.who = w
+    return out
+
+
+def _again(p, L):
+    p, w = Pt(L), getattr(p, "who", None)
+    p.who = w
+    return p
+
+
+def copy(paths):
+    """Les mêmes tracés, à part : à remettre si le geste est annulé"""
+    return [{**q, "pts": [_again(p, (*(v.copy() for v in p[:3]), p[3])) for p in q["pts"]], **({"plume": list(q["plume"])} if q.get("plume") else {})} for q in paths]
+
+
+def flip(q):
+    """Le même tracé, parcouru dans l'autre sens"""
+    q["pts"] = [_again(p, (p[0], p[2], p[1], p[3])) for p in reversed(q["pts"])]
+    if q.get("plume"):
+        q["plume"] = q["plume"][::-1]
+
+
+def _follow(cu, paths):
+    """Points ajoutés, enlevés ou retournés : ce qui les tenait par leur numéro suit"""
+    old, new = _known(cu), [[getattr(p, "who", None) for p in q["pts"]] for q in paths]
+    if new == old or not any(w for q in new for w in q):
+        return
+    if [len(q) for q in new] == [len(q) for q in old] and any(w is None for q in new for w in q):       # refaits un par un, à la même place
+        return
+    at = {w: (s, i) for s, q in enumerate(new) for i, w in enumerate(q) if w}
+    for f in MOVED:
+        f(cu, [[at.get(w) for w in q] for q in old], [len(q) for q in new])
+    _who[cu.name_full] = [[w or next(_next) for w in q] for q in new]
 
 
 def write(cu, paths):
+    _follow(cu, paths)
     same = [len(sp.bezier_points) for sp in cu.splines] == [len(q["pts"]) for q in paths]
     if not same:
         cu.splines.clear()

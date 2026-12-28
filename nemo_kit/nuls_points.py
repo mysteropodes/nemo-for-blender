@@ -3,7 +3,7 @@ Tirer passe par une attache native par point ; suivre, par une contrainte et ses
 import bpy
 from . import pen_points, reperes, rig, trace
 from .empile import sync_stack
-from .nul_suit import ON, WHICH
+from .nul_suit import ON, WHICH, wire
 
 MOST = 60
 
@@ -33,6 +33,35 @@ def why_not(o, how, pts):
     if trace.animated(o):
         return "Cette forme a un tracé animé : enlever ses clés de Tracé d'abord, ou choisir des nuls qui suivent"
     return None
+
+
+def _renumber(cu, to, sizes):
+    """Le tracé a gagné, perdu ou retourné des points : chaque nul garde le sien. to : [[(tracé, rang) d'arrivée ou None]] pour chaque point d'avant"""
+    first = [sum(sizes[:s]) for s in range(len(sizes))]
+    flat = [q for L in to for q in L]
+    for o in [o for o in bpy.data.objects if o.data == cu]:
+        H = {m: int(m.name[6:]) - 1 for m in pen_points.hooked(o) if m.name[6:].isdigit()}
+        H = {m.name: k for m, k in H.items()}
+        for name in H:
+            o.modifiers[name].name = "~" + name             # deux passes : les numéros peuvent s'échanger
+        for name, k in H.items():
+            m, q = o.modifiers["~" + name], flat[k] if k < len(flat) else None
+            if q is None:
+                o.modifiers.remove(m)
+                continue
+            n = first[q[0]] + q[1]
+            m.name = f"Point {n + 1}"
+            m.vertex_indices_set([n * 3, n * 3 + 1, n * 3 + 2])
+        for e in [e for e in bpy.data.objects if WHICH in e and e.constraints.get(ON) and e.constraints[ON].target == o]:
+            s, i = e[WHICH]
+            L = to[s] if s < len(to) else []
+            near = sorted((abs(j - i), q) for j, q in enumerate(L) if q)
+            if near and near[0][1] != (s, i):               # le point est parti : son plus proche voisin
+                e[WHICH] = near[0][1]
+                wire(e)
+
+
+pen_points.MOVED[:] = [_renumber]
 
 
 def _null(o, name, at):
@@ -81,17 +110,8 @@ def follow(context, o, pts, turn=False):
 
 
 def _tie(e, o, s, i):
-    """La place du point dans la compo, lue par des pilotes simples : la matrice du calque fois le point, donc juste même en miroir, penché ou en 3D"""
+    """La place du point dans la compo, lue par des pilotes simples"""
     c = e.constraints.new("TRANSFORM")
     c.name, c.target, c.map_to, c.mix_mode = ON, o, "LOCATION", "ADD"
     e[WHICH] = [s, i]
-    for n, axis in enumerate("xyz" if o.get("ak_3d") else "xy"):
-        for end in ("to_min_", "to_max_"):
-            d = c.driver_add(end + axis).driver
-            d.type = "SCRIPTED"
-            at = f"data.splines[{s}].bezier_points[{i}].co"
-            for v, path in (("a", f"matrix_world[0][{n}]"), ("b", f"matrix_world[1][{n}]"), ("c", f"matrix_world[3][{n}]"), ("x", at + "[0]"), ("y", at + "[1]")):
-                q = d.variables.new()
-                q.name = v
-                q.targets[0].id, q.targets[0].data_path = o, path
-            d.expression = "a*x+b*y+c"
+    wire(e)

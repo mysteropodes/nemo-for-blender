@@ -82,6 +82,7 @@ class AK_OT_keys_time(bpy.types.Operator):
                         fc.keyframe_points.insert(f, fc.evaluate(f)).select_control_point = True
                 fc.update()
             else:
+                how = [(k.interpolation, k.easing) for k in ks]
                 for i, k in enumerate(ks):
                     old = k.co.x, k.handle_left.x, k.handle_right.x
                     if m == "SPREAD":
@@ -91,6 +92,9 @@ class AK_OT_keys_time(bpy.types.Operator):
                         k.handle_left_type = k.handle_right_type = "FREE"
                         k.co.x = n
                         k.handle_left, k.handle_right = (n - (hr.x - old[0]), hr.y), (n + (old[0] - hl.x), hl.y)
+                        if len(set(how)) > 1 or how[0][0] not in {"BEZIER", "LINEAR", "CONSTANT"}:      # le palier d'un tronçon est écrit sur sa clé de gauche : à l'envers, c'est l'autre
+                            k.interpolation = how[i - 1][0]
+                            k.easing = {"EASE_IN": "EASE_OUT", "EASE_OUT": "EASE_IN"}.get(how[i - 1][1], how[i - 1][1])
                         if k.amplitude > 512:           # tangentes du chemin (voir traj.py)
                             k.amplitude, k.period = k.period, k.amplitude
                 done += [(fc, k) for k in ks]

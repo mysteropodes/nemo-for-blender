@@ -107,7 +107,8 @@ class AK_OT_nudge(bpy.types.Operator):
     def execute(self, context):
         if not (comp_view(context) or in_timeline(context)):
             return {"PASS_THROUGH"}
-        for o in context.selected_objects:
+        from . import snap
+        for o in snap.tops(list(context.selected_objects)):      # un enfant suit déjà son parent
             o.location.x += self.x / 100
             o.location.y -= self.y / 100
             if T():

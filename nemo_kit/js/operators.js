@@ -23,6 +23,7 @@ function __bin(f, s) {
 }
 var __add = __bin(function (a, b) { return a + b; }, "+"), __sub = __bin(function (a, b) { return a - b; }, "-"),
     __mul = __bin(function (a, b) { return a * b; }, "*"), __div = __bin(function (a, b) { return a / b; }, "/");
+function __upd(o, k, f, v) { return o[k] = f(o[k], v); }          // « a[i++] += x » : l'indice ne se calcule qu'une fois
 function __neg(a) { a = __U(a); return Array.isArray(a) ? a.map(function (x) { return -x; }) : -a; }
 
 function __text(n) { return n.type === "Literal" && typeof n.value === "string" || n.type === "BinaryExpression" && n.operator === "+" && (__text(n.left) || __text(n.right)); }
@@ -58,6 +59,10 @@ function __rewrite(src, loose) {
       del(g, g + 1, ",");
       put(n.end, ")", true);
     } else if (n.type === "AssignmentExpression" && __ops[n.operator[0]] && n.operator.length === 2 && !(loose && (n.left.type !== "Identifier" || n.right.type === "Literal" || __text(n.right)))) {
+      if (n.left.computed && /\+\+|--|=|\(/.test(__plain(src, n.left.property))) {
+        put(n.start, "__upd("); del(n.left.object.end, n.left.property.start, ","); del(n.left.property.end, n.right.start, "," + __ops[n.operator[0]] + ","); put(n.end, ")", true);
+        walk(n.left.object); walk(n.left.property); walk(n.right); return;
+      }
       var h = gap(n.left.end, n.right.start, n.operator);
       del(h, h + 2, "=" + __ops[n.operator[0]] + "(" + __plain(src, n.left) + ",");
       put(n.end, ")", true);
@@ -67,11 +72,14 @@ function __rewrite(src, loose) {
     }
     for (var k in n) if (k !== "type" && k !== "start" && k !== "end" && k !== "loc") walk(n[k]);
   }
+  if (!loose) tree.body.forEach(function (n) {      // « function position(t) {…} » : sinon, la propriété du même nom passerait devant
+    if (n.type === "FunctionDeclaration" && typeof __base === "object" && n.id.name in __base) { put(n.start, "var " + n.id.name + " = "); put(n.end, ";", true); }
+  });
   walk(tree);
   // au même endroit : d'abord ce qui se ferme (le plus intérieur en premier), puis ce qui s'ouvre (le plus extérieur en premier)
   cuts.sort(function (a, b) { return a[0] - b[0] || (b[1] === 1) - (a[1] === 1) || (a[1] === 1 ? b[2] - a[2] : a[2] - b[2]); });
   var out = "", at = 0;
-  cuts.forEach(function (c) { if (c[0] > at) { out += src.slice(at, c[0]); at = c[0]; } out += c[3]; if (c[1] === 2) at = c[4]; });
+  cuts.forEach(function (c) { if (c[0] > at) { out += src.slice(at, c[0]); at = c[0]; } out += (/[\w$]$/.test(out) && /^[\w$]/.test(c[3]) ? " " : "") + c[3]; if (c[1] === 2) at = c[4]; });
   return out + src.slice(at);
 }
 function __plain(src, n) { return src.slice(n.start, n.end); }

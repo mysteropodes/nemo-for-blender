@@ -3,7 +3,7 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, parents_lus, parents_passages, tl_data
+from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, nul_suit, parents_lus, parents_passages, tl_data
 from .attache import attach
 from .cadres import tour as box
 from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
@@ -112,6 +112,8 @@ def settle(scene):
         bpy.context.view_layer.update()
         for o, p in turn:
             attach(o, p)
+            if nul_suit.WHICH in o:
+                nul_suit.wire(o)
         bpy.context.view_layer.update()
     def above(x):
         """Les dossiers dont il reçoit opacité et effets : jusqu'à la prochaine compo filmée, dont l'image les reçoit à sa place"""
