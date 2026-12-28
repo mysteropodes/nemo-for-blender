@@ -32,6 +32,7 @@
 - **Layers on a path**: a layer you put on an open path with straight segments now faces you right up to the two ends, instead of disappearing there. Layers already on a path keep their picture.
 - **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
 - **Multi Parent in a placed comp**: a layer with several parents, or one that follows its parent only in part, now stays in place when you scale, move or turn the comp it is in. Comps already placed keep their picture: change that layer, or place the comp again, to get it right.
+- **After an export**, the selection frame and its handles no longer stay beside the layer when you open another comp.
 - **Stroke with a blur**: on a blurred layer, the stroke came and went from one picture to the next, in the view as in the render. It now always stays sharp on top. In an existing project, turn one of the effects of the layer off and on to get the fix.
 - **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
 - **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
