@@ -19,7 +19,15 @@ import shutil; shutil.copy(%r, bpy.app.tempdir + "/n.zip"); u._put(bpy.app.tempd
 ''' % AP
 pose = lambda z: ("--offline-mode", "--command", "extension", "install-file", "-r", "user_default", "-e", z)
 voir = ("--background", "--python", script("voir", VOIR))
-for d, etapes in (("a", [("commande, sans rien lancer entre les deux", pose(AP))]), ("b", [("lance une fois", ("--background",)), ("commande après un lancement", pose(AP))]), ("c", [("mise à jour par le kit", ("--background", "--python", script("kit", KIT)))])):
-    go(d + " installe 0.8.5", d, *pose(AV))
-    for n, a in etapes: go(f"{d} {n}", d, *a)
-    go(d + " voir", d, *voir); go(d + " voir encore", d, *voir)
+src = open("tests/maj_dessus.py", encoding="utf-8").read(); ns = {}; exec(src[src.index("TETE = "):src.index("def blender(")], ns)
+os.environ["O"] = O.replace("\\", "/")
+TOUT = ns["AVANT"]; LIGNES = TOUT.splitlines()
+sans = lambda mot: "\n".join(l for l in LIGNES if mot not in l)
+def etat(d):
+    r = f"{O}/{d}/extensions"
+    for a, _b, F in os.walk(r):
+        if a.count(os.sep) + a.count("/") - r.count("/") - r.count(os.sep) < 3: print("  ", a[len(r):], len(F), [f for f in F if "manifest" in f or "blender_ext" in a][:6])
+for d, t in (("d", TOUT), ("e", sans("theme()")), ("f", sans("save_userpref"))):
+    go(d + " installe 0.8.5", d, *pose(AV)); go(d + " projet", d, "--background", "--python", script("avant_" + d, t)); etat(d)
+    if os.name == "nt": print(subprocess.run(["tasklist"], capture_output=True, text=True).stdout.count("blender.exe"), "blender encore ouverts")
+    go(d + " pose 0.8.6", d, *pose(AP)); etat(d); go(d + " voir", d, *voir); go(d + " voir encore", d, *voir)
