@@ -1,7 +1,7 @@
 """Ranger les volets par les menus : le menu Fenêtre, les dispositions, tout ce qu'on peut faire d'un volet, et leurs lignes dans la recherche."""
 import bpy
 from bpy.props import EnumProperty, StringProperty
-from . import dispo_arbre as arbre, dispo_fournies as fournies, dispo_gestes, docking, floating, kease, units, voir
+from . import dispo_arbre as arbre, dispo_fournies as fournies, dispo_gestes, docking, floating, kease, onglets_icones, units, voir
 from .dispositions import cache, find, groupe, label, ou, ouvre, put, rend, tabs
 
 _now, _saved = docking._now, docking._saved
@@ -271,6 +271,8 @@ class AK_MT_layout(bpy.types.Menu):
         l.menu("AK_MT_pane_move", icon="BLANK1")
         for k, t in (("LEFT", "Barre d'outils à gauche"), ("TOP", "Barre d'outils en haut"), ("RIGHT", "Barre d'outils à droite")):
             line("BAR", k, t, "CHECKMARK" if _now["bar"] == k else "BLANK1")
+        l.separator()
+        l.operator("nemo_kit.tabs_icons", icon="CHECKMARK" if onglets_icones.actif() else "BLANK1")
 
 
 def barre(l, context):
@@ -331,6 +333,7 @@ FIND = [(n, "Workspace, disposition, panneaux, volets, ranger, colonnes, " + e, 
     ("BAR", "TOP", "Barre d'outils en haut", "toolbar top"), ("BAR", "LEFT", "Barre d'outils à gauche", "toolbar left"), ("BAR", "RIGHT", "Barre d'outils à droite", "toolbar right"))]
 FIND += [(f"Disposition : {t}", "workspace, layout, espace de travail, " + e, "nemo_kit.layout", {"do": "LOAD", "name": k}, 0) for (k, (t, _f)), e in zip(fournies.FOURNIES.items(), ("default, essentials", "timeline, easing", "text, typography", "paint, draw, dessin", "small screen, laptop, portable"))]
 FIND.append(("Enregistrer la disposition sous…", "save as new workspace, save layout, panneaux, volets", "nemo_kit.layout_save", {}, 0))
+FIND += onglets_icones.FIND
 
 
 classes = (AK_OT_pane, AK_OT_arrange_pane, AK_OT_layout, AK_OT_layout_save, AK_MT_pane, AK_MT_pane_into, AK_MT_pane_move, AK_MT_layout, AK_MT_detach)

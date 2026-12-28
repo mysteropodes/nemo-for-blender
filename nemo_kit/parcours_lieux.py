@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
+from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, onglets_icones, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
 from .parcours_etat import by
 from .reperes import T
 
@@ -352,7 +352,7 @@ def pane(tab, ident=""):
         seen = True
         if getattr(r, "active_panel_category", name) != name:
             continue
-        strip = 22 * bpy.context.preferences.system.ui_scale
+        strip = (onglets_icones.bande() + 2) * bpy.context.preferences.system.ui_scale
         P = [q for q in peek.panels(r) if not ident or q[0].startswith(ident)]
         if P:
             x0, y0, x1, y1 = min(q[1] for q in P), min(q[2] for q in P), max(q[3] for q in P), max(q[4] for q in P)
