@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import apercu_lecture, cells_ui, comp_ui, dock_menus, feedback, graph, kbar, keybar, onglets_compo, pen_choix_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
+from . import apercu_lecture, cells_ui, comp_ui, dock_menus, feedback, filtre_animes, graph, kbar, keybar, onglets_compo, pen_choix_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline
 from .reperes import in_comp
 from .skin import timecode
 
@@ -49,6 +49,7 @@ def head_timeline(self, context):
         graph.head(l, s)
     keybar.keys(l, context)
     r = l.row(align=True)
+    filtre_animes.bouton(r, s)
     r.prop(s, "ak_key_all", text="", icon="RECORD_ON" if s.ak_key_all else "RECORD_OFF")
     r.prop(s, "ak_shy_on", text="", icon="GHOST_DISABLED" if s.ak_shy_on else "GHOST_ENABLED")
     r.prop(s.render, "use_motion_blur", text="", icon="ONIONSKIN_ON")

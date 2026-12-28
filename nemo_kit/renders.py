@@ -4,7 +4,7 @@ import os
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, fusion, machine
+from . import export, export_images, fusion, machine
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
@@ -66,7 +66,7 @@ def span(s, q):
 
 # ---------------------------------------------------------------- un rendu après l'autre
 SAVED = ("filepath", "film_transparent", "use_file_extension")
-IMAGE = ("media_type", "file_format", "color_mode", "color_depth")
+IMAGE = ("media_type", "file_format", "color_mode", "color_depth", *export_images.GARDE)
 FILM = ("format", "codec", "audio_codec", "audio_bitrate", "ffmpeg_prores_profile", "constant_rate_factor", "video_bitrate", "minrate", "maxrate", "buffersize")
 
 
@@ -258,9 +258,11 @@ def script(pairs):
     """La file de rendu demandée par un script d'After : [(compo, fichier ou None)]"""
     for s, f in pairs:
         e = os.path.splitext(f or "")[1].lower()
-        q = add(s, f or "", "PRORES" if e in {".mov", ".avi"} else "PNG" if e in {".png", ".tif", ".psd"} else "WEBM" if e == ".webm" else "SOUND" if e in {".wav", ".aif", ".mp3", ".aac"} else "MP4", "WORK")
+        q = add(s, f or "", "PRORES" if e in {".mov", ".avi"} else "PNG" if e in {*export_images.FINS, ".psd"} else "WEBM" if e == ".webm" else "SOUND" if e in {".wav", ".aif", ".mp3", ".aac"} else "MP4", "WORK")
         if e in {".mp3", ".aac"}:
             q.codec = e[1:].upper()
+        elif q.kind == "PNG":
+            q.image = export_images.d_apres(e)
     return run(bpy.context)
 
 

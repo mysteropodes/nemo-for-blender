@@ -4,7 +4,7 @@ import bpy
 from bpy.props import EnumProperty, FloatProperty, StringProperty
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import bench
+from . import bench, poses_os
 from .gfx import Pen
 from .poses_faites import FREE, HAND, KIND, SIDE, build, chosen, release, ties
 from .reperes import T, in_comp
@@ -129,7 +129,7 @@ def hit(context, mx, my):
     return best[1] if best else None
 
 
-class AK_OT_poses_drag(bpy.types.Operator):
+class AK_OT_poses_drag(bench.Op, bpy.types.Operator):
     "Tirer la manette. Maj : un seul axe. Double-clic : retour au centre"
     bl_idname = "nemo_kit.poses_drag"
     bl_label = "Tirer la manette"
@@ -140,6 +140,8 @@ class AK_OT_poses_drag(bpy.types.Operator):
         if h is None:
             return {"PASS_THROUGH"}
         T().pick(context, [h])
+        if poses_os.suit(h):
+            return self.no("Ce curseur suit un os : tourner l'os, ou ne plus le suivre")
         self.hand, self.was = h.name, spot(h)
         if event.value == "DOUBLE_CLICK":
             h.location.xy = (0, 0) if h[KIND] == "JOY" else (-SIDE, 0)
@@ -283,9 +285,12 @@ class Pane(bench.Pane):
                 r.label(text=h.parent.name if h.parent else h.name, icon="EMPTY_ARROWS", translate=False)
                 r.label(text=f"{len(F)} calque{'s' if len(F) > 1 else ''}" if F else "Libre")
                 c.use_property_split = True
-                c.prop(h, "ak_manche_x", text="Manche X" if h[KIND] == "JOY" else "Curseur")
+                q = c.column()
+                q.enabled = not poses_os.suit(h)
+                q.prop(h, "ak_manche_x", text="Manche X" if h[KIND] == "JOY" else "Curseur")
                 if h[KIND] == "JOY":
                     c.prop(h, "ak_manche_y", text="Y")
+                poses_os.volet(l, h)
                 b = l.operator("nemo_kit.poses", text="Associer aux clés choisies", icon="LINKED")
                 b.kind, b.hand = "LINK", h.name
                 if not F:
@@ -306,13 +311,14 @@ class Pane(bench.Pane):
         r.scale_y = 1.25
         r.operator("nemo_kit.poses", text="Manette").kind = "JOY"
         r.operator("nemo_kit.poses", text="Curseur").kind = "SLIDER"
+        l.operator("nemo_kit.poses_os", icon="BONE_DATA")
         elsewhere(l, context)
 
 
 FIND = [("Nouvelle manette", "New Joystick, manette vide, contrôleur", "nemo_kit.add_layer", {"kind": "JOY"}, 0), ("Nouveau curseur", "New Slider, curseur vide, contrôleur", "nemo_kit.add_layer", {"kind": "SLIDER"}, 0), ("Associer la manette aux clés choisies", "Bind joystick, link, map to selected keyframes, lier", "nemo_kit.poses", {"kind": "LINK"}, 0),
         ("Manette de poses", "Joystick, contrôleur de visage, face rig", "nemo_kit.poses", {"kind": "JOY"}, 0), ("Curseur de poses", "Slider control, sélecteur de poses, morph", "nemo_kit.poses", {"kind": "SLIDER"}, 0),
-        ("Manette : retrouver les poses", "Unbind joystick", "nemo_kit.poses_free", {"do": "KEYS"}, 0), ("Manette : convertir en clés", "Bake joystick", "nemo_kit.poses_free", {"do": "BAKE"}, 0)]
-classes = (AK_OT_poses, AK_OT_poses_free, AK_OT_poses_drag, AK_GT_poses, AK_GGT_poses)
+        ("Manette : retrouver les poses", "Unbind joystick", "nemo_kit.poses_free", {"do": "KEYS"}, 0), ("Manette : convertir en clés", "Bake joystick", "nemo_kit.poses_free", {"do": "BAKE"}, 0), *poses_os.FIND]
+classes = (AK_OT_poses, AK_OT_poses_free, AK_OT_poses_drag, AK_GT_poses, AK_GGT_poses, *poses_os.classes)
 
 
 def register():

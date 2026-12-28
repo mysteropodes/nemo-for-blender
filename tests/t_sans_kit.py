@@ -81,6 +81,14 @@ def reglage_085():
 def reglage_085b():
     lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); [fx.add(C, q, k) for k in ("palette", "stars", "speed", "trame")]; q = lay("ADJUST", "g"); i = fx.add(C, q, "ascii"); cles_id(q, fx.prop(i, "taille"), (0, 16.0), (30, 40.0))
 @essai
+def gestes_088():      # la 0.8.8 : le noir enlevé, et la butée d'un os que ses clés dépassent
+    from mathutils import Vector
+    from bl_ext.user_default.nemo_kit import footage, maille_butee, maille_calque, maille_outil
+    for n, k in enumerate(("RECT", "ELLIPSE")): o = lay(k, k, (.6, .1, .05), x=-1.2 + n * .7, s=.15); i = fx.add(C, o, "sansnoir"); cles_id(o, fx.prop(i, "total"), (0, 0.0), (30, 100.0))
+    footage.add_image(C, os.environ["AK_TESTS"] + "/maille/cactus.png"); o = C.object; A.maille(do="TRACE"); maille_outil.typed(C, "CHAIN"); C.view_layer.update(); lo, hi = Vector(o.bound_box[0]), Vector(o.bound_box[6])
+    for y in (.05, .5, .9): maille_outil.add(C, o, Vector(((lo.x + hi.x) / 2, lo.y + (hi.y - lo.y) * y, 0)))
+    x = maille_calque.armature(o); p = x.pose.bones[1]; maille_butee.met(x, p); cles(p, "rotation_euler", (0, (0, 0, 0)), (30, (0, 0, 2)))
+@essai
 def decalage_09():      # une vidéo lue à plusieurs moments
     import subprocess
     from bl_ext.user_default.nemo_kit import footage

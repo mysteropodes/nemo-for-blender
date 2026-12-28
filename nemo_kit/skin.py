@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import apercu_lecture, caches, columns, decor_liste, decor_objets, drawings, ease_strip, expr_dessin, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, son_fondu_barre, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import apercu_lecture, caches, columns, decor_liste, decor_objets, drawings, ease_strip, expr_dessin, filtre_animes, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, son_fondu_barre, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -103,6 +103,8 @@ def vide(ctx, rows, subs):
             return "Aucun calque de ce nom"
         if ctx.scene.ak_shy_on:
             return "Les calques timides sont masqués"
+        if filtre_animes.allume(ctx.scene):
+            return "Aucun calque animé"
     return "Compo vide : menu Calque › Nouveau, ou glisser un fichier ici"
 
 

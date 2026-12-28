@@ -1,6 +1,6 @@
 """La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent."""
 from . import boite_table, cloneur_table, fx_grains_table, souligne_table
-from . import fx_table_085, fx_table_3d, fx_table_plus
+from . import fx_table_085, fx_table_088, fx_table_3d, fx_table_plus
 
 C, F, L = "couleur", "nombre", "calque"
 I, S, J = "int", "txt", "js"                            # nombre entier ; texte ; tableau, objet ou matrice écrits en JavaScript
@@ -163,9 +163,9 @@ TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Con
           "spectrum": ("Audio Spectrum", "Spectre audio", "ADBE AudSpect"), "scope": ("Audio Waveform", "Forme d'onde audio", "ADBE AudWave"), "shift": ("Time Displacement", "ADBE Time Displacement"),
           "shatter": ("Shatter", "Fragmenter", "Card Dance", "Pixel Polly", "ADBE Shatter"), "grains": ("Particle Playground", "CC Particle World", "CC Particle Systems II", "Particle Systems II", "ADBE Playgnd"), "particles": ("Simple Particles",),
           "lut": ("Apply Color LUT", "Appliquer la LUT de couleur", "ADBE Apply Color LUT2"), "choke": ("Simple Choker", "Matte Choker", "Refine Soft Matte", "Réduire le cache", "ADBE Simple Choker", "ADBE Matte Choker"), "bezier": ("Bezier Warp", "Bezier Mesh", "Déformation de Bézier", "ADBE BEZMESH")}
-FX.update(fx_table_plus.FX | fx_table_085.FX | fx_table_3d.FX)
+FX.update(fx_table_plus.FX | fx_table_085.FX | fx_table_088.FX | fx_table_3d.FX)
 FX.update({k: (*FX[k][:2], FX[k][2] + fx_table_3d.SUR, FX[k][3]) for k in (*fx_table_3d.COULEURS, "wipe")})
-TITLES.update(fx_table_plus.TITLES | fx_table_085.TITLES)
+TITLES.update(fx_table_plus.TITLES | fx_table_085.TITLES | fx_table_088.TITLES)
 # nos noms d'avant la 0.7.0 : les expressions, les scripts et la recherche les comprennent toujours
 OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre portée", "trim": "Réduire les tracés", "boole": "Fusionner les tracés", "corner": "Arrondir les angles", "offset": "Décaler les tracés", "pucker": "Contraction et dilatation", "zigzag": "Zigzag",
        "fill": "Remplir", "ramp": "Dégradé de couleurs", "hue": "Teinte/Saturation", "bright": "Luminosité et contraste", "tint": "Teinte", "tri": "Trois tons", "invert": "Inverser", "turb": "Déplacement turbulent", "wave": "Onde",
@@ -195,7 +195,7 @@ CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum",
            ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
 CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_3d.CHOICE
-WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS
+WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS | fx_table_088.WORDS
 CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()}
 FINE = ("blur", "dblur", "rblur", "glow", "shadow", "mask")      # leur réglage Qualité : 0 dans un projet d'avant, qui se rend comme avant ; 1 sur un effet tout neuf
 CHOICE |= {(k, "qualite"): ("Ancienne", "Fine") for k in FINE}

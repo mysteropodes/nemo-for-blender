@@ -116,6 +116,21 @@ class AK_OT_camera(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def photo(scene, path, alpha):
+    """L'image affichée, rendue à la taille de la compo dans ce fichier PNG. Les réglages de rendu ne bougent pas"""
+    r, im = scene.render, scene.render.image_settings
+    old = r.filepath, im.media_type, im.file_format, im.color_mode, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension, im.color_depth
+    try:
+        im.media_type = "IMAGE"
+        im.file_format, im.color_mode = "PNG", "RGBA" if alpha else "RGB"
+        r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = path, alpha, 100, False, True
+        bpy.ops.render.render(write_still=True)
+    finally:
+        im.media_type = old[1]
+        im.file_format, im.color_mode, im.color_depth = old[2], old[3], old[8]
+        r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = old[0], *old[4:8]
+
+
 class AK_OT_still(bpy.types.Operator):
     "Enregistrer l'image affichée dans un fichier PNG, à la taille de la compo"
     bl_idname = "nemo_kit.still"
@@ -135,19 +150,8 @@ class AK_OT_still(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def execute(self, context):
-        s, r = context.scene, context.scene.render
-        im = r.image_settings
-        old = r.filepath, im.media_type, im.file_format, im.color_mode, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension, im.color_depth
         path = os.path.splitext(self.filepath)[0] + ".png"
-        try:
-            im.media_type = "IMAGE"
-            im.file_format, im.color_mode = "PNG", "RGBA" if self.alpha else "RGB"
-            r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = path, self.alpha, 100, False, True
-            bpy.ops.render.render(write_still=True)
-        finally:
-            im.media_type = old[1]
-            im.file_format, im.color_mode, im.color_depth = old[2], old[3], old[8]
-            r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = old[0], *old[4:8]
+        photo(context.scene, path, self.alpha)
         self.report({"INFO"}, f"Image enregistrée : {os.path.basename(path)}")
         return {"FINISHED"}
 

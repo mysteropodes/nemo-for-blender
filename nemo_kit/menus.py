@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop
+from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop
 from .blending import ITEMS
 from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
@@ -204,6 +204,7 @@ class AK_MT_comp(_M, bpy.types.Menu):
         l.operator("nemo_kit.queue", text="Ajouter à la file de rendu").do = "ADD"
         l.operator("nemo_kit.queue", text="File d'attente de rendu").do = "SHOW"
         l.operator("nemo_kit.still", text="Enregistrer l'image…")
+        l.operator("nemo_kit.copy_frame")
 
 
 class AK_MT_anim(_M, bpy.types.Menu):
@@ -262,6 +263,7 @@ class AK_MT_display(bpy.types.Menu):
         from . import snap
         l.operator("nemo_kit.snap", icon="CHECKMARK" if snap.prefs() and snap.prefs().snapping else "BLANK1")
         l.prop(context.scene, "ak_paths")
+        filtre_animes.dans_menu(l, context.scene)
         keylabels.button(l)
         from .rulers import menu
         menu(l, context.scene)

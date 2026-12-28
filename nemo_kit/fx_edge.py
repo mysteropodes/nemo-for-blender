@@ -6,7 +6,7 @@ from .fx_plus import N
 from .reperes import scenes
 
 TAPS = 16                                               # points lus sur le cercle, puis la moitié à mi-rayon : un trait fin n'y échappe pas
-KEYED = {"key", "luma"}                                 # effets qui creusent l'image avant celui-ci
+KEYED = {"key", "luma", "sansnoir"}                                 # effets qui creusent l'image avant celui-ci
 
 
 def tap(net, o, node, at):

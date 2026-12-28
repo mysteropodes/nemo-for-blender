@@ -714,3 +714,13 @@ f t_onglets_compos_ecran
 f t_onglets_icones_ecran
 f t_vignettes_compos_ecran
 f t_cles_aussitot_ecran
+l t_suites
+l t_noir
+l t_copie_image
+l t_polices_projet
+f filtre_animes_ecran
+l t_butee
+p t_sans_kit gestes_088
+f butee_ecran
+l t_scripts_texte
+l t_poses_os

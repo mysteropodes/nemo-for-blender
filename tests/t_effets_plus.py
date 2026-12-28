@@ -30,7 +30,7 @@ def essai(nom):
         try: f()
         except Exception: traceback.print_exc(); ok(nom, False, "exception")
     return d
-NUL = {"transfo": {}, "warp": {"force": 0}, "bend": {"force": 0}, "polar": {"part": 0}, "gwipe": {"fin": 0}, "iris": {"rayon": 0}, "blocks": {"fin": 0}, "cards": {"fin": 0}, "vib": {"vib": 0}, "luma": {"noir": 0, "blanc": 255}, "sweep": {"force": 0}, "flare": {"force": 0}, "bolt": {"force": 0}, "rramp": {"melange": 100}, "edges": {"melange": 100}, "rays": {"force": 0}}
+NUL = {"transfo": {}, "warp": {"force": 0}, "bend": {"force": 0}, "polar": {"part": 0}, "gwipe": {"fin": 0}, "iris": {"rayon": 0}, "blocks": {"fin": 0}, "cards": {"fin": 0}, "vib": {"vib": 0}, "luma": {"noir": 0, "blanc": 255}, "sansnoir": {"total": 0}, "sweep": {"force": 0}, "flare": {"force": 0}, "bolt": {"force": 0}, "rramp": {"melange": 100}, "edges": {"melange": 100}, "rays": {"force": 0}}
 @essai("neutres")
 def _():
     for sorte in ("photo", "TEXT", "ADJ"):

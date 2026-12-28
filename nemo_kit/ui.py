@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import matiere3d_ui, decor_objets, polices_google_ui, garde_ui, align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, son_fondu_ui, sound, source_text, text_vertical_ui, tous_ensemble, units
+from . import matiere3d_ui, decor_objets, polices_google_ui, polices_projet_ui, garde_ui, align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, son_fondu_ui, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -189,6 +189,7 @@ class AK_PT_text(_P):
             if in_comp(context.scene) and o.select_get():
                 lettres_ui.draw(l, context)
             l.template_ID(d, "font", open="font.open", unlink="font.unlink")
+            polices_projet_ui.alerte(l, d.font)
             polices_google_ui.bouton(l.row())
             c = l.column(align=True)
             for q, n in (("size", "Taille"), ("space_line", "Interligne"), ("space_character", "Approche")):

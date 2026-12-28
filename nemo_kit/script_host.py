@@ -2,7 +2,7 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, source_text, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, source_text, text_lu, text_prets, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
 from .langue import ailleurs
@@ -15,7 +15,15 @@ from .script_reperes import _known, f2t, fps, here, home, layer, note, order, pa
 
 # ---------------------------------------------------------------- effets
 def effects(o):
-    return [[i, k, bool(on), fx_pile.title(o, i, k), fx_table.TITLES.get(k, (fx_table.FX[k][0],))[-1], [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ()), *ailleurs(q[1])], q[2]] for q in fx_pile.params(k, o, i) if q[2] not in {fx_table.S, fx_table.J}]] for i, k, on in fx_pile.stack(o) if k in fx_table.FX]
+    """[rang, sorte, allumé, nom, nom de script, réglages, réglages que ce calque ne montre pas]"""
+    return [[i, k, bool(on), fx_pile.title(o, i, k), fx_table.TITLES.get(k, (fx_table.FX[k][0],))[-1], [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ()), *ailleurs(q[1])], q[2]] for q in fx_pile.params(k, o, i) if q[2] not in {fx_table.S, fx_table.J}], caches(o, i, k)] for i, k, on in fx_pile.stack(o) if k in fx_table.FX]
+
+
+
+def caches(o, i, k):
+    """Les réglages qu'un calque ne montre pas : [clé, nom, autres noms, genre, s'écrit quand même ?, valeur]"""
+    vus = {q[0] for q in fx_pile.params(k, o, i)}
+    return [] if k == "texte" else [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ())], q[2], k in fx_pile.TABLES, q[3]] for q in fx_table.FX[k][3] if q[0] not in vus and q[2] in {fx_table.F, fx_table.C}]
 
 
 def find_fx(name):
@@ -222,6 +230,9 @@ def _effet(o, op, *a):
             return fx.save(o, [[i, k, bool(a[3]) if i == a[1] else on] for i, k, on in st])
         if a[2] == "items":
             return fx.put_text(o, a[1], fx_table.FX["menu"][3][1], "\n".join(str(t).replace("\n", " ") for t in a[3]))
+        if a[2] == "use":                               # la propriété d'un animateur de texte : sans elle dans sa liste, ses clés ne font rien
+            text_prets.set_use(o, a[1], [*text_lu.used(o, a[1]), *a[3]])
+            return fx.save(o, st)
         if a[2] == "remove":
             fx.drop(o, a[1])
             return fx.save(o, [x for x in st if x[0] != a[1]])

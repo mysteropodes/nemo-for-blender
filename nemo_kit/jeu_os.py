@@ -38,18 +38,12 @@ def _axe(x, nom):
 
 
 # ---------------------------------------------------------------- suivre, lâcher
-def suivre(o, cle):
-    """Le numéro du jeu suit cet os, ou la rotation de ce calque. Les clés du numéro restent dessous : elles reviennent si on ne suit plus"""
+def branche(o, p, cle):
+    """Le réglage p de cet objet lit, en degrés, l'angle de cet os, de ces deux pins ou de ce calque. Faux si l'os a disparu"""
     genre, nom, plus = cle.split("\n")
     x = bpy.data.objects.get(nom)
     if x is None:
         return False
-    for k, v in zip((DE, A), DEPART):
-        if k not in o:
-            o[k] = v
-            o.id_properties_ui(k).update(min=-360.0, max=360.0, soft_min=-180.0, soft_max=180.0, precision=0, description="Angle où commence le premier dessin" if k == DE else "Angle où finit le dernier dessin")
-    o[jeu.ANGLE] = 0.0
-    p = f'["{jeu.ANGLE}"]'
     jeu.lache(o, p)
     if genre == "OS":
         j, s = _axe(x, plus)
@@ -65,6 +59,19 @@ def suivre(o, cle):
         jeu.pilote(o, p, f"{rest:.4f}-degrees(atan2(d-b,c-a))", [("a", x, "location[0]"), ("b", x, "location[1]"), ("c", y, "location[0]"), ("d", y, "location[1]")])
     else:
         jeu.pilote(o, p, "-degrees(r)", [("r", x, "rotation_euler[2]")])       # positif : dans le sens des aiguilles d'une montre, comme dans la timeline
+    return True
+
+
+def suivre(o, cle):
+    """Le numéro du jeu suit cet os, ou la rotation de ce calque. Les clés du numéro restent dessous : elles reviennent si on ne suit plus"""
+    if bpy.data.objects.get(cle.split("\n")[1]) is None:
+        return False
+    for k, v in zip((DE, A), DEPART):
+        if k not in o:
+            o[k] = v
+            o.id_properties_ui(k).update(min=-360.0, max=360.0, soft_min=-180.0, soft_max=180.0, precision=0, description="Angle où commence le premier dessin" if k == DE else "Angle où finit le dernier dessin")
+    o[jeu.ANGLE] = 0.0
+    branche(o, f'["{jeu.ANGLE}"]', cle)
     range_(o)
     return True
 
@@ -94,18 +101,21 @@ def range_(o):
     o.update_tag()
 
 
+def qui(o, p):
+    """Le nom de ce que lit ce réglage branché, ou None s'il a disparu"""
+    fc = next((d for d in o.animation_data.drivers if d.data_path == p), None) if o.animation_data else None
+    V = [(v.targets[0].id, v.targets[0].bone_target) for v in fc.driver.variables] if fc else []
+    if not V or any(i is None for i, _b in V):
+        return None
+    i, bone = V[0]
+    return f"{bone} · {(i.parent or i).name}" if bone and bone in i.pose.bones else None if bone else f"{V[0][0].name.split(' – ')[0]} → {V[2][0].name.split(' – ')[0]} · {i.parent.name if i.parent else ''}" if len(V) == 4 else f"Rotation · {i.name}"
+
+
 def lu(o):
     """(ce qu'on suit, ou None s'il a disparu ; l'angle ramené près de la plage ; son début ; sa fin)"""
-    fc = next((d for d in o.animation_data.drivers if d.data_path == f'["{jeu.ANGLE}"]'), None) if o.animation_data else None
-    V = [(v.targets[0].id, v.targets[0].bone_target) for v in fc.driver.variables] if fc else []
     a, b = o[DE], o[A]
     x = o[jeu.ANGLE]
-    x -= 360 * math.floor((x - (a + b) / 2 + 180) / 360)
-    nom = None
-    if V and all(i is not None for i, _b in V):
-        i, bone = V[0]
-        nom = f"{bone} · {(i.parent or i).name}" if bone and bone in i.pose.bones else None if bone else f"{V[0][0].name.split(' – ')[0]} → {V[2][0].name.split(' – ')[0]} · {i.parent.name if i.parent else ''}" if len(V) == 4 else f"Rotation · {i.name}"
-    return nom, x, a, b
+    return qui(o, f'["{jeu.ANGLE}"]'), x - 360 * math.floor((x - (a + b) / 2 + 180) / 360), a, b
 
 
 def register():

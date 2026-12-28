@@ -2,7 +2,7 @@
 import math
 import bpy
 from mathutils import Vector
-from . import maille_calque as mc, pen, rig_choix
+from . import maille_butee, maille_calque as mc, pen, rig_choix
 from .comp import PX
 from .gfx import Pen
 from .reperes import T, in_comp
@@ -12,6 +12,7 @@ from .style import rgb
 from .tirer import Pull
 
 state = {"start": None, "next": False}                  # départ d'une chaîne (unités du calque) ; le prochain clic prolonge l'os choisi
+dessous = []                                            # f(contexte, armature, os choisi, pinceau, couleur) : dessinés avant les os
 _handle = None
 
 
@@ -157,7 +158,7 @@ class AK_OT_maille_os(Pull, bpy.types.Operator):
         a = (self.angle(context, x, y) - self.from_ + math.pi) % math.tau - math.pi
         if event.shift:
             a = round(a / math.radians(15)) * math.radians(15)
-        self.p.rotation_euler.z = self.old + a
+        self.p.rotation_euler.z = maille_butee.tient(self.p, self.old + a)
         state["next"] = False
 
     def drop(self, context):
@@ -177,6 +178,8 @@ def _draw():
         return
     x, p, u, blue, white, dark = mc.armature(o), Pen(), unit, rgb("4F8CFF"), rgb("FFFFFF"), rgb("10141C")
     now = chosen(x)
+    for f in dessous if now else ():
+        f(c, x, now, p, blue)
     for q in x.pose.bones if x else ():
         a, b = ends(c, x, q)
         d, col = b - a, white if q == now else blue

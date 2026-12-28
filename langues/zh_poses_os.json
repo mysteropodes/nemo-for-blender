@@ -1,0 +1,13 @@
+{
+"Ce curseur suit un os : tourner l'os, ou ne plus le suivre": "此滑块正在跟随骨骼：请旋转骨骼，或停止跟随",
+"Angle de l'os à la première pose": "第一个姿势时的骨骼角度",
+"Angle de l'os à la dernière pose": "最后一个姿势时的骨骼角度",
+"Les poses suivent un os : les clés choisies deviennent des poses, et l'angle de l'os passe de l'une à l'autre": "姿势跟随骨骼：所选关键帧变为姿势，骨骼角度在它们之间切换",
+"Poses qui suivent un os": "跟随骨骼的姿势",
+"Poser d'abord deux clés ou plus sur le calque à corriger : une par pose, aux images où l'os a l'angle qui va avec": "请先在要修正的图层上设置两个或更多关键帧：每个姿势一个，放在骨骼处于对应角度的帧上",
+"{0} suit {1}, de {2}° à {3}°": "{0} 跟随 {1}，从 {2}° 到 {3}°",
+"Ne plus suivre l'os : le curseur se tire de nouveau à la main": "停止跟随骨骼：滑块恢复为手动拖动",
+"Ne plus suivre l'os": "停止跟随骨骼",
+"L'os suivi a disparu": "所跟随的骨骼已不存在",
+"Suivre un os…": "跟随骨骼…"
+}

@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.8] - in progress
+
+**New**
+- **Export an image sequence in more formats**: 8 or 16-bit PNG, 16 or 32-bit EXR, 16-bit TIFF and JPEG, in *Export as Image Sequence*. EXR keeps what is brighter than white, in linear colors, for grading and compositing.
+- **Remove Black**, a new effect: smoke, fire, sparks or lens flares filmed on black become transparent, without a dark fringe. One setting for the strength, one for how much of the darkest tones goes away.
+- **Copy the displayed frame**: in the same menu as *Save Frame…*, with or without the background, to paste it in a message or another program.
+- **Project Fonts**, in the *Text* panel and the project menu: the fonts of the whole project and the missing ones, a search among the fonts of your computer, and one font replaced by another everywhere at once.
+- **Animated Layers Only**, in the View menu: the timeline keeps the layers that have keyframes or an expression, and the folders that hold them. A lit diamond next to the playback buttons switches it off.
+- **Bone limits** in Shapper: choose a bone, *Limit of Bone 2*, two angles. The fan around the bone shows how far it goes, and it stops there with the mouse as with keyframes.
+
+**Fixed**
+- A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
+- A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
+
 ## [0.8.7] - not released yet, for Mac, Windows and Linux
 
 **New**
