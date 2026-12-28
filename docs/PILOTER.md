@@ -41,7 +41,7 @@ blender -b [project.blend] --python-exit-code 1 --python outils/nemo.py -- <orde
 | `catalogue commandes ease` | the same for the commands of the kit |
 | `script film.jsx --vers project.blend` | runs a `.jsx` script, then saves the project there |
 | `image test.png --image 25 --taille 50` | a single frame, to check: frame 25, at 50 % |
-| `rendre film.mp4 --format MP4` | the whole comp. Formats: `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND` |
+| `rendre film.mp4 --format MP4` | the whole comp. Formats: `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND`. With `PNG`, `--images EXR16` changes the kind of images |
 
 `image` and `rendre` also take `--compo <name>`. Without it, they use the comp that is open in the project. `rendre` takes `--taille 25`, `50`, `75`, `100` or `200` (size in %), and `--duree WORK` for the work area only.
 
@@ -227,6 +227,13 @@ o.name = "Card"
 | choose when it shows | playhead on the frame, `O.decor_duree(do="TRIM_IN")` or `"TRIM_OUT"`; `"TOUT"` gives back the whole duration |
 | add an effect to it | `O.fx_add(kind="lisere")`: also `dissout`, `torsion`, `remous`, `eclat` and the color effects |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
+| export an image sequence | `O.export(filepath="/path/shot", kind="PNG", image="EXR16")`: `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` or `JPEG`, from 0.8.8 on |
+| copy the displayed frame | `O.copy_frame()`, or `alpha=True` without the background: it needs a window |
+| make the black of an image transparent | `O.fx_add(kind="sansnoir")`: `total` is the strength, `noir` how much of the dark tones goes away |
+| replace a font everywhere | `O.font_swap(old="Bfont", filepath="/path/New.ttf")`; `O.fonts_found()` looks on this computer for the missing ones |
+| show only the animated layers in the timeline | `O.only_animated()`: a second time shows them all |
+| limit a bone | select the image, choose the bone (`x.data.bones.active = x.data.bones["Os 2"]`, `x` being its armature), `O.bone_limit()`, then `c = x.pose.bones["Os 2"].constraints["NK Butée"]; c.min_z = -.2; c.max_z = 1.5`, in radians |
+| make poses follow a bone | two keyframes or more on the layer to correct, one per pose, at the frames where the bone has the matching angle, then `O.poses_os(cible="OS\nArmature name\nOs 2")`. `"ROT\nLayer name\n"` follows the rotation of a layer |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
 

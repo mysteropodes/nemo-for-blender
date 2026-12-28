@@ -9,6 +9,8 @@
 - **Project Fonts**, in the *Text* panel and the project menu: the fonts of the whole project and the missing ones, a search among the fonts of your computer, and one font replaced by another everywhere at once.
 - **Animated Layers Only**, in the View menu: the timeline keeps the layers that have keyframes or an expression, and the folders that hold them. A lit diamond next to the playback buttons switches it off.
 - **Bone limits** in Shapper: choose a bone, *Limit of Bone 2*, two angles. The fan around the bone shows how far it goes, and it stops there with the mouse as with keyframes.
+- **Poses that follow a bone**: a layer gets its corrections by itself when a joint bends. One keyframe per pose on the layer to correct, then *Poses That Follow a Bone* and the bone: its angle goes from one pose to the next. Works with Shapper bones and pins, armatures, and the rotation of a layer.
+  Good to know: it corrects layers (path, position, opacity, effects), not the points of a bent image.
 
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.

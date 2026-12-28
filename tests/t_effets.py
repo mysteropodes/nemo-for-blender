@@ -54,7 +54,7 @@ for k in [k for k in ("TEXT", "ELLIPSE", "IMG") if k in PART]:
                 if q[0] in v: fx.set_param(o, 1, q, v[q[0]])
                 if kind == "stroke" and q[0] == "fin" and k == "ELLIPSE": fx.set_param(o, 1, q, 70)
             bpy.context.view_layer.update(); p, t = rendu(f"{k}_{kind}"); noms.append(f"{k}_{kind}")
-            d = float(np.abs(p - ref).mean()); ok(f"{label} sur {k} : rien sans réglage", d < 5e-5, d) if kind in NEUTRES else ok(f"{label} sur {k} : un rond n'a rien à montrer", d < 1e-4, d) if k == "ELLIPSE" and kind in ("twirl", "corner", "angles", "mirror", "kaleido", "forme") else ok(f"{label} sur {k}", d > (.0001 if kind in ('shadow', 'rope') else .0005 if kind == 'grille' else .0008), round(d, 5)); vite(f"{label} sur {k} : rendu en moins de 12 s", t < 12, round(t, 1))
+            d = float(np.abs(p - ref).mean()); ok(f"{label} sur {k} : rien sans réglage", d < 5e-5, d) if kind in NEUTRES else ok(f"{label} sur {k} : un rond n'a rien à montrer", d < 1e-4, d) if k == "ELLIPSE" and kind in ("twirl", "corner", "angles", "mirror", "kaleido", "forme") else ok(f"{label} sur {k} : une couleur vive n'a pas de noir à perdre", d < 5e-4, d) if kind == "sansnoir" and k != "IMG" else ok(f"{label} sur {k}", d > (.0001 if kind in ('shadow', 'rope') else .0005 if kind == 'grille' else .0008), round(d, 5)); vite(f"{label} sur {k} : rendu en moins de 12 s", t < 12, round(t, 1))
             i = fx.stack(o)[0][0]; bpy.ops.nemo_kit.fx_edit(do="REMOVE", i=i)
             if kind in ("shadow", "hue", "blur", "turb", "vignette"):
                 p, _ = rendu("retour"); ok(f"  {label} retire : image d'origine", float(np.abs(p - ref).max()) < .02 or float(np.abs(p - ref).mean()) < 1e-4, float(np.abs(p - ref).mean()))

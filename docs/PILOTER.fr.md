@@ -41,7 +41,7 @@ blender -b [projet.blend] --python-exit-code 1 --python outils/nemo.py -- <ordre
 | `catalogue commandes ease` | pareil pour les commandes du kit |
 | `script film.jsx --vers projet.blend` | lance un script `.jsx`, puis enregistre le projet |
 | `image essai.png --image 25 --taille 50` | une seule image, pour vérifier |
-| `rendre film.mp4 --format MP4` | la compo entière. Formats : `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND` |
+| `rendre film.mp4 --format MP4` | la compo entière. Formats : `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND`. Avec `PNG`, `--images EXR16` change la sorte d'images |
 
 `image` et `rendre` prennent aussi `--compo <nom>`. Sans lui, c'est la compo ouverte dans le projet. `rendre` prend `--taille 25`, `50`, `75`, `100` ou `200`, et `--duree WORK` pour la seule zone de travail.
 
@@ -227,6 +227,13 @@ o.name = "Carte"
 | choisir quand il paraît | la tête de lecture sur l'image, `O.decor_duree(do="TRIM_IN")` ou `"TRIM_OUT"` ; `"TOUT"` lui rend toute la durée |
 | lui ajouter un effet | `O.fx_add(kind="lisere")` : aussi `dissout`, `torsion`, `remous`, `eclat` et les effets de couleur |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
+| exporter une suite d'images | `O.export(filepath="/chemin/plan", kind="PNG", image="EXR16")` : `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` ou `JPEG`, à partir de la 0.8.8 |
+| copier l'image affichée | `O.copy_frame()`, ou `alpha=True` sans le fond : il faut une fenêtre |
+| rendre transparent le noir d'une image | `O.fx_add(kind="sansnoir")` : `total` est la force, `noir` ce qui part des tons sombres |
+| remplacer une police partout | `O.font_swap(old="Bfont", filepath="/chemin/Neuve.ttf")` ; `O.fonts_found()` cherche sur cette machine celles qui manquent |
+| ne montrer dans la timeline que les calques animés | `O.only_animated()` : une seconde fois les remontre tous |
+| donner une butée à un os | choisir l'image, puis l'os (`x.data.bones.active = x.data.bones["Os 2"]`, `x` étant son armature), `O.bone_limit()`, puis `c = x.pose.bones["Os 2"].constraints["NK Butée"]; c.min_z = -.2; c.max_z = 1.5`, en radians |
+| faire suivre un os par des poses | deux clés ou plus sur le calque à corriger, une par pose, aux images où l'os a l'angle qui va avec, puis `O.poses_os(cible="OS\nNom de l'armature\nOs 2")`. `"ROT\nNom du calque\n"` suit la rotation d'un calque |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
 

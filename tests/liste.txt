@@ -724,3 +724,4 @@ p t_sans_kit gestes_088
 f butee_ecran
 l t_scripts_texte
 l t_poses_os
+f poses_os_ecran
