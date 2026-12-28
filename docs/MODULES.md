@@ -1,6 +1,6 @@
 # Every file
 
-The 700 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 702 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -523,6 +523,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `expr_ui.py` | Le grand éditeur d'expression : une fenêtre de texte, appliquée pendant qu'on écrit, avec le menu du langage d'After |
 | `extras.py` | Petites commandes d'After : calque voisin, réglages de solide, caméra, image arrêtée |
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
+| `fenetre_rendu.py` | La fenêtre qui montre le rendu suit la compo ouverte |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
 | `figma_ui.py` | « Importer de Figma » : coller un lien, choisir les cadres, et les retrouver en calques |
 | `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
@@ -608,6 +609,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_gestes.py` | Parcours guidés : de quoi écrire une leçon |
 | `parcours_lecons.py` | Les leçons des parcours guidés : textes, gestes attendus et compo d'exemple |
 | `parcours_lecons_2d.py` | Les leçons des parcours guidés, fin : les cycles et la couleur d'Animation 2D |
+| `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |

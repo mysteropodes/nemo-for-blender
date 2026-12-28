@@ -430,6 +430,19 @@ def footer(k):
     return strip("VIEW_3D", "Composition", "VIEW", "TOOL_HEADER", x0 + n, x1 + n)
 
 
+def choice():
+    """Forme et Masque, en haut de la compo, après son nom. Avec la barre d'outils rangée en haut, leur place dépend d'elle : toute la barre"""
+    from . import gfx
+    w, a = area("VIEW_3D", "Composition", "VIEW")
+    if not any(o.select_get(view_layer=w.view_layer) for o in w.view_layer.objects):
+        raise Away("Ces boutons ne sont là que si un calque est choisi.", "", None)
+    if docking.on_top():
+        return whole(w, region(a, "HEADER"), 2)
+    u = bpy.context.preferences.system.ui_scale
+    x = gfx.width(f"Composition : {w.scene.name}", 11 * u) / u
+    return strip("VIEW_3D", "Composition", "VIEW", "HEADER", x + 8, x + 190)
+
+
 def speed():
     """Valeur et Vitesse. Les outils de clés, à leur droite, ne sont là que si des clés sont choisies"""
     from . import keybar
