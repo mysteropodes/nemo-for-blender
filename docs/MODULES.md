@@ -1,6 +1,6 @@
 # Every file
 
-The 734 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 745 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -164,6 +164,8 @@ The comp, its layers, the effects, the render.
 | `courbes.py` | Les courbes d'animation d'un objet, vues sans rien d'autre du kit |
 | `curves.py` | Effet Courbes : la courbe vit dans un petit groupe de nœuds par effet, branché dans toutes les matières qui la suivent |
 | `decor.py` | Une scène 3D dans une compo, comme un calque : elle s'y voit par sa propre caméra, avec ses lumières et son ciel, et ses objets cachent les calques placés derrière eux |
+| `decor_duree.py` | Le début et la fin d'un objet de la scène 3D : hors de sa barre, l'objet et ce qu'il porte ne se voient pas |
+| `decor_duree_lue.py` | Le début et la fin d'un objet de la scène 3D, tels qu'ils sont écrits sur lui |
 | `decor_lumiere.py` | Les lumières et le ciel d'une scène 3D posée dans une compo |
 | `decor_marques.py` | Les marques d'une scène 3D posée dans une compo (decor.py), et ce qu'elles disent à ceux qui parcourent les calques |
 | `decor_objets.py` | Les objets d'une scène 3D dans la timeline de la compo qui la montre : sous le calque de la scène, chacun a sa ligne, ses propriétés et ses clés |
@@ -273,6 +275,7 @@ The comp, its layers, the effects, the render.
 | `fx_shift.py` | Décalage temporel : chaque endroit d'une vidéo montre un autre moment, selon la lumière d'une carte |
 | `fx_table.py` | La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent |
 | `fx_table_085.py` | La table des effets arrivés avec la 0.8.5, à la suite de fx_table_plus.py : mêmes colonnes |
+| `fx_table_3d.py` | La table des effets d'un objet 3D : sa matière et ce qui le change, à la suite de fx_table_085.py, avec les mêmes colonnes |
 | `fx_table_plus.py` | La table des effets arrivés avec la 0.8.2, à la suite de fx_table.py : mêmes colonnes |
 | `fx_time.py` | Effets de temps : écho et postérisation temporelle |
 | `fx_tons.py` | Couleurs et lumières arrivées avec la 0.8.2 : verre coloré, équilibre des couleurs, ondes en anneaux, reflets d'eau, mélange avec un autre calque |
@@ -314,6 +317,12 @@ The comp, its layers, the effects, the render.
 | `marques_calque.py` | Marqueurs posés sur un calque, comme dans After : une image, un commentaire, une durée, une couleur |
 | `masque_vif.py` | Le masque qu'on vient de choisir : Suppr et Cmd+D sont pour lui |
 | `masques.py` | Les masques dessinés d'un calque |
+| `matiere3d.py` | Habiller un objet de la scène 3D : sa matière et son opacité, réglées depuis la compo |
+| `matiere3d_aspects.py` | Les aspects tout prêts d'un objet 3D : mat, métal, verre, néon… Un aspect n'est qu'un jeu de valeurs de sa matière (fx_table_3d.py) |
+| `matiere3d_effets.py` | Les effets d'un objet 3D qui changent sa surface : sa couleur, un contour lumineux, une dissolution, un volet |
+| `matiere3d_formes.py` | Les effets d'un objet 3D qui déplacent ses points : torsion, remous, éclatement |
+| `matiere3d_noeuds.py` | La matière d'un objet 3D, en nœuds : quelques réglages simples, lus sur l'objet lui-même |
+| `matiere3d_projet.py` | Poser sur un objet 3D une matière faite avec les nœuds de Blender, sans quitter la compo, puis reprendre celle d'avant |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
@@ -510,6 +519,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `couleurs_choix.py` | Choisir le fond ou le contour du dessin image par image, puis dessiner aussitôt |
+| `decor_duree_ui.py` | Tirer la barre d'un objet de la scène 3D dans la timeline : ses bouts pour couper, son milieu pour déplacer avec ses clés |
 | `decor_liste.py` | Les lignes des objets d'une scène 3D dans la timeline : leur dessin, le survol, les clics et le clic droit |
 | `decor_ui.py` | Les gestes d'une scène 3D dans une compo (decor.py) : la montrer, l'ouvrir depuis la 3D dans une compo toute neuve, régler sa profondeur, l'enlever |
 | `decor_vise.py` | Choisir et déplacer un objet de la scène 3D dans l'image de la compo, quand son calque est déplié dans la timeline |
@@ -602,6 +612,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `marqueurs.py` | Marqueurs de la timeline : les colorer, les copier, les supprimer, et le clic droit sur les deux bandes du haut |
 | `marqueurs_numeros.py` | Marqueurs numérotés, comme dans After : Maj + un chiffre en pose un à la tête de lecture, le chiffre seul y retourne |
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
+| `matiere3d_ui.py` | Dans « Propriétés », quand un objet de la scène 3D est choisi : son opacité, douze aspects en images et les quelques réglages de sa matière, chacun avec son chronomètre |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
 | `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
 | `modes_survol.py` | La liste des modes de fusion : le mode sous la souris se voit tout de suite dans la compo, comme dans les logiciels d'image |

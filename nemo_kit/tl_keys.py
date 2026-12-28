@@ -282,7 +282,7 @@ def erase(context, keys):
     for o in owner.values():
         for b in blocks(o):
             drop_empty(b)
-        o.update_tag()
+        decor_marques.rafraichit(o)
     return len(gone)
 
 

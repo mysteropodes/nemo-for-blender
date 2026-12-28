@@ -16,6 +16,11 @@ def ailleurs(o):
     return bool(_loin) and o.session_uid in _loin and MARQUE in bpy.context.scene
 
 
+def rafraichit(o):
+    """Le montrer de nouveau à Blender. Un objet d'une scène posée y perdrait ses liens vers son groupe : on n'y rafraîchit que sa place et sa forme"""
+    o.update_tag(**({"refresh": {"OBJECT", "DATA"} if o.data is not None else {"OBJECT"}} if ailleurs(o) else {}))
+
+
 def est(o):
     """Ce calque est-il une scène 3D ?"""
     return getattr(o, "type", None) == "EMPTY" and MARQUE in o      # un dossier n'a pas de type

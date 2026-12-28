@@ -1,9 +1,9 @@
 """Les objets d'une scène 3D dans la timeline de la compo qui la montre : sous le calque de la scène, chacun a sa ligne, ses propriétés et ses clés.
 Rien n'est copié : la ligne règle l'objet lui-même, dans sa scène. Ceux qu'un parent porte sont rangés sous lui, et un dossier de la scène reste un dossier."""
 import bpy
-from . import decor_marques
+from . import decor_duree_lue as lue, decor_marques, fx_pile
 from .decor_marques import MARQUE, PROF, ailleurs, du
-from .reperes import ROT, T, fr
+from .reperes import OPA, ROT, T, fr
 
 OUVERT, DEPLIES = "ak_decor_ouvert", "ak_decor_deplies"  # sur le calque : montre-t-il ses objets ; ceux dont les enfants se voient, et les dossiers ouverts
 LIGNE = "\x00D3"                                        # une ligne de la timeline sans propriété, comme celles des os
@@ -119,6 +119,17 @@ def choisis(context):
     return T().picked_layers(context) or pris(context.scene)
 
 
+def vises(context):
+    """Ce que visent les effets : les calques choisis, sinon les objets 3D choisis"""
+    return list(context.selected_objects) or pris(context.scene)
+
+
+def vise(context):
+    """Celui dont on montre les réglages : le dernier objet 3D choisi, sinon le calque actif"""
+    L = pris(context.scene)
+    return L[-1] if L else context.object
+
+
 def choisir(c, L, plus=False):
     """Choisit ces objets dans leur scène : ils le sont encore quand on l'ouvre"""
     v = _couche(c)
@@ -151,7 +162,7 @@ def porteurs(context):
 def proprietes(o):
     """Ce que montre le triangle d'un objet 3D"""
     tour, la = T().rotation_of(o), SIENNES.get(o.type)
-    return ["location", tour] + ([la[0]] if la and hasattr(o.data, la[0][5:]) else [] if la else ["scale"])
+    return ["location", tour] + ([la[0]] if la and hasattr(o.data, la[0][5:]) else [] if la else ["scale"]) + ([OPA] if OPA[2:-2] in o else []) + fx_pile.paths(o)
 
 
 def animees(o):
@@ -228,7 +239,8 @@ def mesure(p, v):
 
 # ---------------------------------------------------------------- l'œil
 def eteint(x):
-    return x.hide_render or x.hide_viewport
+    """L'œil fermé. Hors de sa barre, un objet ne se voit pas, mais son œil reste ouvert"""
+    return lue.cache(x) if isinstance(x, bpy.types.Object) and lue.liens(x) else x.hide_render or x.hide_viewport
 
 
 def oeil(c, x):
@@ -236,5 +248,8 @@ def oeil(c, x):
     non = not eteint(x)
     L = [x] if isinstance(x, bpy.types.Collection) or x.type != "EMPTY" else [x, *x.children_recursive]
     for q in L:
-        q.hide_render = q.hide_viewport = non
+        if isinstance(q, bpy.types.Object) and lue.liens(q):
+            lue.cache(q, non)
+        else:
+            q.hide_render = q.hide_viewport = non
 

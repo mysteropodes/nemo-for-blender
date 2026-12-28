@@ -126,6 +126,8 @@ class AK_OT_layer_edge(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, sc, p = T(), context.scene, prefs()
+        if decor_objets.pris(sc):
+            return bpy.ops.nemo_kit.decor_duree(do=self.mode)
         L = tops(context, free(context, t.picked_or_active(context)))
         if not L:
             self.report({"INFO"}, "Choisir d'abord un calque")
@@ -270,7 +272,7 @@ class AK_OT_reveal(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, k = T(), self.prop
-        L = [o for o in decor_objets.choisis(context) or t.layers(context) if k != "T" or opaque(o) and not decor_marques.ailleurs(o)]
+        L = [o for o in decor_objets.choisis(context) or t.layers(context) if k != "T" or opaque(o)]
         decor = k == "U" and any(decor_marques.est(o) for o in L)
         if decor:                                       # la scène 3D : ses objets qui bougent
             decor_objets.revele(context.scene)

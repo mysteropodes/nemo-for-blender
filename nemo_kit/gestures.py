@@ -2,7 +2,7 @@
 Et les gestes repris de Nemo : boîte de clés, boîte de calques, influence, TimeOffset."""
 import math
 import bpy
-from . import cage, decor_objets, expr_field, folders, gestes_dessin, precomp, skin, tl_appui, tl_bords, tl_defile, tl_durees, tl_gestes, tl_keys, tlinks
+from . import cage, decor_duree_ui, decor_objets, expr_field, folders, gestes_dessin, precomp, skin, tl_appui, tl_bords, tl_defile, tl_durees, tl_gestes, tl_keys, tlinks
 from .gestes_cles import chosen, finish, put, set_influence, store, time_offset
 from .gestes_tenue import Tenue
 from .gestes_zones import hit, on_label
@@ -45,6 +45,8 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             if z and not isinstance(z[0], bpy.types.Collection) and not z[0].hide_select:
                 bpy.ops.nemo_kit.time_drag("INVOKE_DEFAULT")
                 return {"FINISHED"}
+        if not event.alt and decor_duree_ui.sous(context, mx, my):
+            return {"FINISHED"} if bpy.ops.nemo_kit.decor_duree("INVOKE_DEFAULT", do="TIRE") else {"CANCELLED"}
         band = tl_gestes.on_band(context, mx, my)
         if band:
             return self.band(context, event, *band)
