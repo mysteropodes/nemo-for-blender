@@ -411,11 +411,13 @@ class Etat:
         if c.auteur_reglages != self.moi and E.reglages(s) != c.reglages:
             range_ = True
             colis.regle(s, c.reglages)
-        faits = {*val, *(u for U in colis_.values() for u in U)}
+        repris = {u for U in colis_.values() for u in U}
+        faits = {*val, *repris}
         self.renumerote([S[u] for u in faits if u in S])
         for u in faits:
-            if u in S:
-                c.fiches[u].socle, c.fiches[u].tout = E.calque(S[u])
+            h = E.calque(S[u]) if u in S else None
+            if h and (u in repris or h[0] == c.fiches[u].socle):        # sinon, sa place seule vient d'un autre : le reste, annulé ici, est à dire à tous
+                c.fiches[u].socle, c.fiches[u].tout = h
         self._calme(c, faits)
         return range_ or bool(faits)
 

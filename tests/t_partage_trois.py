@@ -33,7 +33,7 @@ def detail(o):
     finally: comp_empreinte.hashlib = vrai
     q = [h, *eval(L[0], {"nan": float("nan"), "inf": float("inf")})]
     if isinstance(q[-1], str): q[0] = q[-1] = ""        # le nom d'un dessin partagé n'est pas à comparer : son contenu l'est
-    return q + ([E.lu(o.data)] if o.data is not None else [])
+    return q + ([E.lu(o.data), E._reglages(o.data)] if o.data is not None else [])       # le contenu en clair, pour voir ce qui diffère
 def vu():
     """Tout ce qui doit être pareil partout"""
     out = {}

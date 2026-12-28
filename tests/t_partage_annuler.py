@@ -38,6 +38,9 @@ tourne(1.2); partis.clear(); place(b, 11); o(b).data.extrude = .25; o(b).data.up
 ok("changé pendant que l'autre le tire : dit quand même", any(b in m["noms"] for m in dits()), dits())
 for i in range(5): partis.clear(); place(b, 5 + i); o(b).location.x = 0; bpy.context.view_layer.update(); tourne(1.2)
 ok("remis cinq fois à la même place : dit à chaque fois", any(b in m["val"] and m["val"][b]["m"]["location"][0] == 0 for m in dits()), dits())
+# je change son épaisseur, Ben le déplace, j'annule : mon épaisseur se défait chez tous, sa place reste
+tourne(1.2); o(b).data.extrude = .4; o(b).data.update_tag(); bpy.context.view_layer.update(); bpy.ops.ed.undo_push(message="épaisseur"); tourne(1.2); place(b, 13); tourne(1.2); partis.clear(); bpy.ops.ed.undo(); tourne(2.4)
+ok("annuler mon réglage sur un calque que Ben a déplacé depuis : défait ici, dit aux autres, sa place gardée", o(b).data.extrude != .4 and x(b) == 13 and any(b in m["noms"] for m in dits()), (o(b).data.extrude, x(b), [(list(m["noms"]), list(m["val"])) for m in dits()]))
 # un dessin vide
 g = bpy.data.grease_pencils.new("Vide"); q = bpy.data.objects.new("Dessin", g); bpy.context.scene.collection.objects.link(q); g.layers.new("L").frames.new(1); g.layers[0].frames.new(9); g.layers[0].frames[0].drawing.add_strokes([3]); g.layers[0].frames[0].drawing.remove_strokes()
 bpy.context.view_layer.update(); partis.clear(); tourne(1); ok("une image vide n'arrête pas le partage", any("Dessin" in m["noms"].values() for m in dits()) and not ses.echec, ses.dit)
