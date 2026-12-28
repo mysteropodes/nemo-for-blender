@@ -1,5 +1,5 @@
 """La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent."""
-from . import boite_table, cloneur_table, fx_grains_table, souligne_table
+from . import boite_table, cloneur_table, ecrire_table, fx_grains_table, souligne_table
 from . import fx_table_085, fx_table_3d, fx_table_plus
 
 C, F, L = "couleur", "nombre", "calque"
@@ -124,7 +124,7 @@ FX = {
     "shatter": ("Briser en morceaux", "Simulation", "FI", [("motif", "Forme des morceaux", F, 0, 0, 3), ("taille", "Taille des morceaux", F, 60, 2, None), ("irreg", "Irrégularité", F, 70, 0, 100), ("depart", "Départ (secondes)", F, 0, None, None), ("vitesse", "Vitesse", F, 100, 0, None),
                                                   ("x", "Impact X", F, 0, None, None), ("y", "Impact Y", F, 0, None, None), ("force", "Force", F, 300, None, None), ("chance", "Désordre", F, 50, 0, 100), ("gravite", "Gravité", F, 400, None, None), ("rot", "Rotation", F, 180, None, None),
                                                   ("front", "Vitesse de l'onde", F, 0, 0, None), ("fondu", "Disparition", F, 0, 0, None), ("graine", "Hasard des formes", F, 1, 0, None)]),
-    "grains": ("Particules", "Simulation", "FI", fx_grains_table.PARAMS), "boite": ("Boîte", "Texte", "F", boite_table.PARAMS), "souligne": ("Soulignement", "Texte", "F", souligne_table.PARAMS), "cloneur": ("Duplicateur animé", "Génération", "FI", cloneur_table.PARAMS),
+    "grains": ("Particules", "Simulation", "FI", fx_grains_table.PARAMS), "boite": ("Boîte", "Texte", "F", boite_table.PARAMS), "souligne": ("Soulignement", "Texte", "F", souligne_table.PARAMS), "ecrire": ("Écriture", "Texte", "F", ecrire_table.PARAMS), "cloneur": ("Duplicateur animé", "Génération", "FI", cloneur_table.PARAMS),
     "particles": ("Particules simples", "Simulation", "FI", [("source", "Partent de", F, 0, 0, 2), ("dessin", "Dessin", F, 0, 0, 4), ("carte", "Calque à semer", L, None), ("depart", "Départ (secondes)", F, 0, None, None), ("duree", "Durée d'émission", F, 0, 0, None),
                                                      ("debit", "Naissances par seconde", F, 60, 0, 5000), ("vie", "Durée de vie", F, 2, .05, 60), ("angle", "Direction", F, 0, None, None), ("cone", "Ouverture", F, 60, 0, 360), ("elan", "Vitesse de départ", F, 200, None, None),
                                                      ("chance", "Désordre", F, 50, 0, 100), ("gravite", "Gravité", F, 0, None, None), ("frein", "Frein", F, 0, 0, 100), ("turb", "Turbulence", F, 0, 0, None), ("taille", "Taille à la naissance", F, 16, 0, None), ("taille2", "Taille à la fin", F, 4, 0, None),
@@ -196,7 +196,7 @@ CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum",
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
 CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_3d.CHOICE
 WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS
-CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()}
+CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()} | {("ecrire", k): v for k, v in ecrire_table.LISTS.items()}
 FINE = ("blur", "dblur", "rblur", "glow", "shadow", "mask")      # leur réglage Qualité : 0 dans un projet d'avant, qui se rend comme avant ; 1 sur un effet tout neuf
 CHOICE |= {(k, "qualite"): ("Ancienne", "Fine") for k in FINE}
 GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")
@@ -204,7 +204,7 @@ STEP = {("menu", "choix"), ("check", "case")}           # leurs clés ne glissen
 ITEMS = 24                                              # éléments d'une liste, au plus
 bad = {}                                                # (calque, numéro d'effet) → (texte refusé, pourquoi) : la valeur d'avant reste
 PATHS = {"forme", "camembert", "angles", "trim", "boole", "corner", "offset", "pucker", "zigzag"}      # opérations sur les tracés d'une forme ou d'un texte
-STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart"), *(("grains", k) for k in fx_grains_table.FIXED), *(("boite", k) for k in boite_table.LISTS), *(("souligne", k) for k in souligne_table.LISTS)}                              # réglages sans clé : ils changent le montage des courbes, pas une image
+STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart"), *(("grains", k) for k in fx_grains_table.FIXED), *(("boite", k) for k in boite_table.LISTS), *(("souligne", k) for k in souligne_table.LISTS), *(("ecrire", k) for k in ecrire_table.FIXED)}                              # réglages sans clé : ils changent le montage des courbes, pas une image
 GEO = ("boite", "souligne", "forme", "camembert", "rope", "tile", "boole", "corner", "angles", "pucker", "zigzag", "offset", "choke", "mask", "twirl", "bulge", "turb", "wave", "ripple", "boil", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "glitch", "pin", "transfo", "trim", "tube", "stroke", "extrude", "shatter", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
 GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration"}                    # effets qui passent sur l'image entière d'un bloc
 TINT = {"fill", "hue", "bright", "tint", "invert", "levels", "curves", "expo", "seuil", "postcol", "tri", "bw", "vib", "swap", "photo", "balance", "mixer", "palette"}      # sur une compo filmée (filmed.py) : couleurs, que le compositeur refait au rendu

@@ -1,6 +1,6 @@
 # Every file
 
-The 748 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 760 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -34,6 +34,10 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `dispo_gestes.py` | Lâcher quelque chose quelque part : quelle zone de dépôt est visée, et la disposition qui en sort |
 | `dispositions.py` | Une disposition, sous forme de données |
 | `ease_curve.py` | Les points d'une courbe de rythme : ajouter, déplacer, retirer, adoucir |
+| `ecrire_modeles.py` | Comment une main écrit chaque lettre : ses traits, dans l'ordre, chacun dans son sens |
+| `ecrire_ordre.py` | Les traits d'une lettre, dans l'ordre où une main les fait |
+| `ecrire_squelette.py` | Le squelette d'une lettre : la ligne au milieu de ses traits, et l'épaisseur du trait en chaque point |
+| `ecrire_table.py` | L'effet Écriture : un texte s'écrit tout seul, trait après trait, dans l'ordre où la main fait chaque lettre |
 | `export_rive_cles.py` | Les clés de l'export Rive, sans rien de Blender : une courbe de Blender devient des clés de Rive, un réglage relevé image par image aussi, avec le moins de clés possible |
 | `export_rive_rml.py` | L'écriture d'un projet Rive CLI (fichier .rml), sans rien de Blender : éléments, repères, clés, tracés, peintures |
 | `expr_complete.py` | Ce qu'on propose pendant qu'on écrit une expression : le langage d'After, le JavaScript, les calques, les effets et leurs réglages |
@@ -181,6 +185,12 @@ The comp, its layers, the effects, the render.
 | `dossier_ouvert.py` | Ouvrir un dossier : on n'y voit que lui, et il reçoit les calques créés pendant ce temps |
 | `dossiers_lus.py` | L'arbre des dossiers, dans l'ordre de la timeline : le lire, y retrouver un calque |
 | `drawings.py` | « Dessins » : dans l'onglet Motion, les dessins d'un calque 2D sont une propriété à clés, une clé par dessin |
+| `ecrire.py` | L'effet Écriture, en nœuds |
+| `ecrire_anim.py` | Les clés de l'effet Écriture : le texte s'écrit à partir de la tête de lecture |
+| `ecrire_glyphe.py` | Le contour d'un caractère dans une police, tel que Blender le dessine, et sa découpe en mémoire : une lettre déjà vue ne se recalcule pas |
+| `ecrire_maille.py` | La lettre découpée pour s'écrire : une surface à son contour exact, où chaque point sait à quel moment la plume y passe |
+| `ecrire_pose.py` | Ce que l'effet Écriture demande au calque : la partition du texte et ses lettres découpées, rangées dans un maillage caché |
+| `ecrire_reperes.py` | Les repères de l'écriture : une pastille numérotée au départ de chaque trait et une flèche le long de son chemin, comme sur un cahier d'écriture |
 | `empile.py` | Poser un calque dans la compo, et tenir la profondeur de tous dans l'ordre de la timeline |
 | `encres.py` | La couleur des dessins d'un calque, rangée avec eux |
 | `entree_sortie.py` | Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py) |
@@ -336,6 +346,7 @@ The comp, its layers, the effects, the render.
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |
 | `nul_suit.py` | Où est le point d'un tracé qu'un nul suit, à une image donnée : pour les expressions et les calculs de position |
 | `nuls_points.py` | Des nuls sur les points d'un tracé, tous ou ceux qu'on a choisis : ils les tirent, ou ils les suivent |
+| `objet_cache.py` | L'objet caché d'un calque : un maillage hors de la scène, que ses nœuds lisent |
 | `outil_actif.py` | L'outil en cours dans la vue, et le calque sur lequel il travaille |
 | `paint.py` | Calque de peinture : des traits de Grease Pencil, convertis à la volée en vraie matière de calque |
 | `pair_span.py` | Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne |
@@ -533,6 +544,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `dock_onglets.py` | Ce qu'on peut prendre dans une zone pour la déplacer : les points du titre d'un volet, un onglet, le bas de la bande d'onglets pour tout le groupe, l'en-tête de la compo, de la timeline ou de Kease |
 | `docking.py` | La disposition en cours : ses volets sont inscrits à leur place, la fenêtre et les fenêtres détachées la suivent, et ce que l'utilisateur change à la souris y est noté |
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
+| `ecrire_ui.py` | L'effet Écriture : son bouton et sa carte |
 | `espace_cadre.py` | Le cadre du plan de dessin : la distance de ses bords au centre, qui ne saute jamais, et la grille gardée d'un dessin à l'autre |
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |

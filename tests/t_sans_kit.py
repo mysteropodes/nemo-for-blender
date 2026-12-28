@@ -40,6 +40,11 @@ def souligne():   # l'effet Soulignement : trois allures, un mot choisi, et le t
     for y, k, mots in ((1.2, "simple", ""), (0, "points", "2"), (-1.2, "vague", "")):
         o = lay("TEXT", k, (1, 1, 1), y=y, s=.8); o.data.body = "Un joyeux voyage"; i = fx.add(C, o, "souligne"); souligne_pose.dress(o, i, k); o[fx.prop(i, "lesquels")] = mots; fx.rebuild(o); sc.frame_set(1); souligne_anim.trace(C, o, i)
 @essai
+def ecrire():     # l'effet Écriture : un texte qui s'écrit, ses numéros, deux lignes ensemble
+    from bl_ext.user_default.nemo_kit import ecrire_anim
+    for y, mot, v in ((1.2, "Bonjour", {}), (-.4, "Rag", {"reperes": 2, "doux": 0}), (-1.4, "oui\nnon", {"ordre": 2})):
+        o = lay("TEXT", mot[:3], (1, 1, 1), y=y, s=.7); o.data.body = mot; i = fx.add(C, o, "ecrire"); [o.__setitem__(fx.prop(i, k), float(z)) for k, z in v.items()]; o.update_tag(); C.view_layer.update(); sc.frame_set(1); ecrire_anim.write_keys(C, o, i)
+@essai
 def effets_08():      # un rang de formes et une image, un ou deux effets de la 0.8 chacun, dont un animé
     for n, K in enumerate((("warp", "bw"), ("mirror", "vib"), ("bend", "rramp"), ("polar",), ("kaleido",), ("iris", "sweep"), ("blocks", "flare"), ("hatch", "transfo"))):
         o = lay("RECT", f"f{n}", (1, .4, 0), x=-3 + n * .85, s=.12); I = [fx.add(C, o, k) for k in K]

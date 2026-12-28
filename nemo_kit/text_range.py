@@ -1,7 +1,7 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-from . import fx_pile, fx_table, lettres, sous_texte
+from . import ecrire_pose, fx_pile, fx_table, lettres, sous_texte
 from .langue import fr
 from .reperes import T
 from .text_lu import KIND, PROPS, RANGE, SPEC, WIG, get, used
@@ -16,7 +16,7 @@ def animators(o):
 
 def active(o):
     from .text_path import spec
-    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne"} for s in fx_pile.stack(o)) or lettres.on(o) or spec(o) is not None)
+    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne", "ecrire"} for s in fx_pile.stack(o)) or lettres.on(o) or spec(o) is not None)
 
 
 def start(o, i):
@@ -154,6 +154,7 @@ def follow(o):
                 q.value, moved = side, True
     from . import text_vertical
     styled, moved = lettres.follow(o, facts(o)), text_vertical.follow(o, facts(o)) or moved
+    moved = ecrire_pose.follow(o) or moved
     if sous_texte.follow(o) or moved or styled:
         o.update_tag()
     return styled is not None                           # faux : un style ou une police de plus, il faut d'autres nœuds
@@ -196,7 +197,8 @@ def build(o, mat):
     if road:
         text_path.pose(o, add)
     sous_texte.landed(o, add)
-    m, _ids = add(LAST, _tree("Lettres", [("Matière", "Material")], _finish))
+    ecrire_pose.pose(o, add)
+    m, _ids = add(LAST, ecrire_pose.ecrire.tree(True) if ecrire_pose.mine(o) is not None else _tree("Lettres", [("Matière", "Material")], _finish))
     inputs(m)["Matière"].value = mat
     follow(o)
     return True
