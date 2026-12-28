@@ -79,9 +79,10 @@ def inherit(o, chain, size):
             and not (k == "blur" and o.type == "GREASEPENCIL")]
     kinds = [h.get(fx_pile.prop(i % 100, "genre"), 0) for i, k, _on, name in want if k == "rough" for h in chain if h.name == name]      # le type de bord change la matière
     solid = [h.name for h in chain if h.get(BLOC)]
+    fine = [i for i, _k, _on, name in want if bpy.data.objects[name].get(fx_pile.prop(i % 100, "qualite"), 0) > .5]
     read = [(i, bpy.data.objects[name].get(fx_pile.prop(i % 100, q[0]))) for i, k, _on, name in want for q in fx_table.FX[k][3] if q[2] == fx_table.L]
     links = [[i, x.name] for i, x in read if isinstance(x, bpy.types.Object)]
-    sig = json.dumps([want, [h.name for h in chain], size if want else 0] + [kinds] * bool(kinds) + [{"bloc": solid}] * bool(solid) + [{"calques": links}] * bool(links)) if chain else ""
+    sig = json.dumps([want, [h.name for h in chain], size if want else 0] + [kinds] * bool(kinds) + [{"bloc": solid}] * bool(solid) + [{"calques": links}] * bool(links) + [{"fins": fine}] * bool(fine)) if chain else ""
     if o.get("ak_fxs", "") == sig:
         return False
     mine = lambda n: n in ("ak_trans", BACK_BLOC) or n.startswith("fx") and n[2:].partition("_")[0].isdigit() and 100 <= int(n[2:].partition("_")[0]) < 1000
@@ -110,8 +111,8 @@ def inherit(o, chain, size):
 def under(c, k, chain):
     """L'objet posé sous le dossier : ombre, lueur, contour et copies, d'après tout ce qu'il contient"""
     want = [[i, kind, on] for i, kind, on in fx_pile.stack(k) if kind in UNDER and FILM not in k]        # sur une image filmée, le compositeur s'en charge
-    solid = bool(k.get(BLOC))
-    b, sig = k.get(BACK), json.dumps([want, [h.name for h in chain], c.name] + [{"bloc": [h.name for h in (k, *chain) if h.get(BLOC)]}] * any(h.get(BLOC) for h in (k, *chain)))
+    solid, fine = bool(k.get(BLOC)), [i for i, _kind, _on in want if k.get(fx_pile.prop(i, "qualite"), 0) > .5]
+    b, sig = k.get(BACK), json.dumps([want, [h.name for h in chain], c.name] + [{"bloc": [h.name for h in (k, *chain) if h.get(BLOC)]}] * any(h.get(BLOC) for h in (k, *chain)) + [{"fins": fine}] * bool(fine))
     if not any(on for *_q, on in want):
         if b:
             bpy.data.objects.remove(b, do_unlink=True)

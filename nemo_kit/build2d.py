@@ -201,6 +201,7 @@ class Build:
         return self.add(o, coll, q)
 
     def effect(self, o, i, kind, vals):
+        vals = {"qualite": 1.0, **vals} if kind in fx_table.FINE else vals
         for q in fx_table.FX[kind][3]:
             if q[2] != fx_table.L:
                 fx.declare(o, i, q)

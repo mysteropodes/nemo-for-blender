@@ -3,7 +3,7 @@ Une ligne : le chronomètre, le nom, la valeur dans son unité ; et les flèches
 import re
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import dims, expr_notes, fx, fx_clip, fx_pile, fx_poignee, tl_data, tl_gestes, valeurs_choisies
+from . import dims, expr_notes, fx, fx_clip, fx_pile, fx_poignee, fx_table, tl_data, tl_gestes, valeurs_choisies
 from .fx import C, CHOICE, FX, I, STILL
 from .fx_pile import path, stack
 from .fx_unites import FAMILY, SLIDERS, field, name
@@ -218,7 +218,7 @@ class AK_OT_fx_cle(bpy.types.Operator):
         elif self.do == "RESET":
             for p in P:
                 i, kind, q = fx_pile.spec(o, p)
-                fx.set_param(o, i, q, q[3])
+                fx.set_param(o, i, q, fx_table.neuf(kind, q))
                 t.key_if_animated(context, o, p, None)
         elif self.do == "KEY":
             now = t.here(context, o, P[0])

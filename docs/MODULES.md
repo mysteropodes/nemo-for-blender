@@ -1,6 +1,6 @@
 # Every file
 
-The 728 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 730 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -241,6 +241,8 @@ The comp, its layers, the effects, the render.
 | `fx_double.py` | Cmd+D avec un effet choisi : son double juste après lui, avec ses réglages, ses clés, ses expressions et son nom |
 | `fx_echelle.py` | Combien de pixels de l'image pour un pixel de la compo : au rendu, la définition choisie ; dans la vue, son zoom |
 | `fx_edge.py` | Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit |
+| `fx_flou.py` | Le flou fin d'une forme ou d'un texte : une vraie cloche, calculée sur une grille serrée, au lieu d'un dégradé selon la distance au bord, qui laissait des marches et des arêtes |
+| `fx_flou_image.py` | Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard |
 | `fx_forme.py` | Forme réglable : rectangle, ellipse, polygone ou étoile dont la taille, les branches et les arrondis restent des réglages, avec des clés |
 | `fx_geo.py` | Effets de forme : contour, ombre, lueur, flou des bords et déformations, en nœuds de géométrie |
 | `fx_grains.py` | L'effet Particules, assemblé : qui est né, d'où, à quelle vitesse, où il en est, ses enfants, puis le dessin |

@@ -5,7 +5,7 @@ import bpy
 from . import fx_table_085, fx_table_plus, parents_lus
 from .fx_groupes import TABLES
 from .fx_noeuds import image_node
-from .fx_table import C, CHOICE, CONTROL, F, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
+from .fx_table import C, CHOICE, CONTROL, F, FINE, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
 from .langue import ailleurs
 from .reperes import T
 
@@ -44,7 +44,9 @@ def params(kind, o=None, i=0):
     hide = {"seuil"} if o is None or not o.get("ak_adjust") else {"couleur"}
     if kind == "mosaic" and hide == {"couleur"}:        # sur toute la compo, les blocs restent carrés
         return FX[kind][3][:1]
-    return [p for p in FX[kind][3] if kind != "glow" or p[0] not in hide]
+    out = [p for p in FX[kind][3] if kind != "glow" or p[0] not in hide]
+    entier = o is not None and (o.get("ak_adjust") or "ak_filme" in o or kind in GROUPED and o.get("ak_bloc"))      # sur une image entière, le compositeur floute déjà finement
+    return [p for p in out if p[0] != "qualite"] if entier and kind in FINE else out
 
 
 AIM = ("Fond et contour", "Fond seul", "Contour seul")
