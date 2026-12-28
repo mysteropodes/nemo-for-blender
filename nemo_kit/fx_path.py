@@ -434,8 +434,10 @@ def union(net, geo, line, half, loose):
     good = net("FunctionNodeBooleanMath", {0: few, 1: net("FunctionNodeBooleanMath", {0: loose, 1: many}, operation="OR").outputs[0]}, operation="NIMPLY").outputs[0]
     f = net("GeometryNodeFillCurve", {0: either(net, good, None, c)})       # rien à remplir s'il ne servira pas : sur des milliers de morceaux, Blender y passerait des secondes, ou se fermerait
     f.inputs["Fill Rule"].default_value = "Non-Zero"
-    area = lambda g: net("GeometryNodeAttributeStatistic", {0: g, 2: net("GeometryNodeInputMeshFaceArea").outputs[0]}, data_type="FLOAT", domain="FACE").outputs["Sum"]
-    good = net("FunctionNodeBooleanMath", {0: good, 1: greater(net, area(f.outputs[0]), net.math("ADD", net.math("MULTIPLY", area(geo), 1.02), 1e-5))}, operation="NIMPLY").outputs[0]      # la soudure ne peut pas couvrir plus que ses morceaux : sinon Blender a rempli ce que le trait entoure
+    far = lambda g, target, on: net("GeometryNodeAttributeStatistic", {0: g, 2: net("GeometryNodeProximity", {0: target}, target_element="FACES").outputs["Distance"]}, data_type="FLOAT", domain=on).outputs["Max"]
+    laid = either(net, good, None, flatten(net, geo))
+    wrong = greater(net, net.math("MAXIMUM", far(f.outputs[0], laid, "FACE"), far(laid, f.outputs[0], "POINT")), net.math("ADD", net.math("MULTIPLY", half, 1.5), 1e-4))
+    good = net("FunctionNodeBooleanMath", {0: good, 1: wrong}, operation="NIMPLY").outputs[0]      # chaque face soudée reste contre un morceau (les angles débordent d'un rien), chaque morceau est couvert : sinon Blender a rempli ce que le trait entoure (comparer les surfaces totales ne verrait pas une vitre bouchée parmi cent)
     return either(net, good, geo, f.outputs[0]), good
 
 
