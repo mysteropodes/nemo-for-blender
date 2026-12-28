@@ -161,11 +161,21 @@ def _poll():
     return None
 
 
+def _posee():
+    """La version qui est vraiment dans le dossier : sous Windows, un fichier ouvert la fait rester, et Blender finit quand même sans erreur"""
+    S.pop("mine", None)
+    try:
+        return mine()
+    except (OSError, ValueError, KeyError):
+        return ""
+
+
 def _put(path):
     notes(fait=S["found"]["version"])
     try:
         r = bpy.ops.extensions.package_install_files("EXEC_DEFAULT", filepath=path, repo=repo().module, enable_on_install=True, overwrite=True)
-        S["done"], S["say"] = "FINISHED" in r, ""
+        S["done"] = "FINISHED" in r and _posee() == S["found"]["version"]
+        S["say"] = "" if S["done"] else "Mise à jour impossible : Blender n'a pas pu remplacer l'ancienne version"
     except Exception:
         traceback.print_exc()
         S["say"] = "Mise à jour impossible : voir la console"

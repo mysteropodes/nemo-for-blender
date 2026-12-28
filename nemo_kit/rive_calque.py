@@ -6,6 +6,7 @@ import math
 import os
 import re
 import shutil
+import sys
 import time
 import uuid
 import bpy
@@ -451,6 +452,8 @@ HOOKS = (("depsgraph_update_post", _watch), ("undo_post", _watch), ("redo_post",
 
 
 def register():
+    if sys.platform == "win32":
+        rive_moteur.a_ouvrir[0] = lambda p: rangement.copie_de("moteur", p)
     for h, f in HOOKS:
         getattr(bpy.app.handlers, h).append(f)
     bpy.app.timers.register(_guette, first_interval=2, persistent=True)

@@ -3,6 +3,7 @@ Elles reviennent aussi quand on désactive ou désinstalle le kit. Blender prév
 import json
 import os
 import bpy
+from . import rangement
 from .style import ACCENT, ACCENT_HI, BG, DIM, FONT, GUTTER, KEY, PANEL, PANEL2, PANEL3, TEXT, VIOLET
 
 SPACES = ("view_3d", "graph_editor", "file_browser", "nla_editor", "dopesheet_editor", "image_editor", "sequence_editor",
@@ -46,7 +47,8 @@ VALUES.update({
     "common.anim.channels": PANEL2 + "FF", "common.anim.channels_sub": PANEL2 + "FF", "common.anim.channel": PANEL + "FF", "common.anim.channel_selected": "3F6BF544",
     "regions.scrubbing.back": PANEL2 + "FF", "regions.scrubbing.text": DIM, "regions.channels.back": BG, "regions.channels.text": TEXT, "regions.channels.text_selected": "FFFFFF",
     "regions.sidebars.back": PANEL2 + "FF", "regions.sidebars.tab_back": PANEL2 + "FF"})
-PREFS = {"view.font_path_ui": FONT, "view.border_width": 4}
+POLICE = "view.font_path_ui"                            # une copie : Blender garde ce fichier ouvert
+PREFS = {POLICE: FONT, "view.border_width": 4}
 AVANT = {"system.use_region_overlap": False, "view.use_translate_interface": True, "view.use_translate_tooltips": True, "view.use_translate_reports": True, "view.show_splash": False}      # réglés par l'habillage jusqu'à la 0.8.3 : on ne sait plus que les remettre
 
 
@@ -88,6 +90,8 @@ def apply():
             o, k = _resolve(root, path)
             if o is None:
                 continue
+            if path == POLICE:
+                new = rangement.copie_de("police", new)
             old = getattr(o, k)
             before[tag + path] = old if isinstance(old, (int, float, str)) else tuple(old)
             setattr(o, k, _value(old, new))
@@ -98,8 +102,8 @@ def apply():
 
 def _du_kit(path, ici):
     """Cette valeur est-elle encore celle de l'habillage ? Sinon, l'utilisateur l'a changée depuis"""
-    if path == "@view.font_path_ui":                    # le fichier part avec le kit : son dossier a pu changer de nom, pas le sien
-        return os.path.basename(ici) == os.path.basename(FONT)
+    if path == "@" + POLICE:
+        return ici.endswith(os.path.basename(FONT))     # celle du dossier du kit, ou sa copie
     new = {**PREFS, **AVANT}.get(path[1:]) if path[0] == "@" else VALUES.get(path)
     if new is None:
         return False

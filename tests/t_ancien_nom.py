@@ -23,4 +23,6 @@ if not os.path.exists(old):
     json.dump({"b": [{"op": "after_kit.find"}]}, open(old + "/barres.json", "w")); open(old + "/prereglages/x.json", "w").write("{}")
     A._files(); ok("réglages repris", json.load(open(p + "/barres.json")) == {"b": [{"op": "nemo_kit.find"}]} and os.path.isfile(p + "/prereglages/x.json")); ok("anciens laissés en place", os.path.isfile(old + "/barres.json"))
     shutil.rmtree(p); shutil.rmtree(old); os.rename(side, p)
+v = bpy.context.preferences.view; garde = v.font_path_ui; F = os.path.join(os.path.dirname(A.__file__), "fonts", "Manrope-Regular.ttf"); v.font_path_ui = F; A._font(); q = v.font_path_ui
+ok("la police quitte le dossier du kit : ouverte, elle empêcherait sa mise à jour sous Windows", q != F and "nemo_kit" in q and open(q, "rb").read() == open(F, "rb").read(), q); A._font(); ok("… une fois pour toutes", v.font_path_ui == q); v.font_path_ui = garde
 print("FIN")

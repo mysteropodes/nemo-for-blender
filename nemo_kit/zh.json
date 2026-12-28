@@ -4441,6 +4441,7 @@
 "Mise au point": "对焦",
 "Mise à jour de Nemo Kit": "更新 Nemo Kit",
 "Mise à jour impossible : ": "更新失败： ",
+"Mise à jour impossible : Blender n'a pas pu remplacer l'ancienne version": "更新失败：Blender 无法替换旧版本",
 "Mise à jour impossible : voir la console": "更新失败：查看控制台",
 "Mises à jour : autoriser l'accès en ligne dans Préférences › Système": "更新：允许在“偏好设置 › 系统”中在线访问",
 "Mises à jour : par la page Extensions de Blender": "更新：来自 Blender 的扩展页面",

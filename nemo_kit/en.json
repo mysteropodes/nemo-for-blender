@@ -4413,6 +4413,7 @@
 "Mise au point": "Focus in",
 "Mise à jour de Nemo Kit": "Update Nemo Kit",
 "Mise à jour impossible : ": "Update failed: ",
+"Mise à jour impossible : Blender n'a pas pu remplacer l'ancienne version": "Update failed: Blender could not replace the previous version",
 "Mise à jour impossible : voir la console": "Update failed: see the console",
 "Mises à jour : autoriser l'accès en ligne dans Préférences › Système": "Updates: allow online access in Preferences › System",
 "Mises à jour : par la page Extensions de Blender": "Updates: from Blender's Extensions page",

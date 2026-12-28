@@ -45,6 +45,8 @@
 
 **Fixed**
 - **The play buttons no longer disappear when many comps are open**: the tabs keep to their own space, the open comp always shows its tab, and a *+14* button lists the ones that do not fit.
+- **Updating on Windows** failed when the Nemo Kit look was on: Blender kept the font of the kit open, so the old version stayed while the kit said the new one was installed. The font and the engines are now read from a copy, and the kit checks the version that is really there.
+  Going from 0.8.6 or older to 0.8.7 on Windows still goes through the old code: first click *Previous appearance* in the preferences of Nemo Kit, update, then put the look back.
 - **Memory with many comps**: the small picture of each comp in the *Project* panel kept everything Blender needs to draw a whole view. With nine comps, that was more than 7 GB for nothing.
 - **Exporting the sound only** ignored the keyframes of the sound level: the whole file came out at one single level. It now follows them, as the preview and the video exports already did. An old project with an animated level therefore gives a different sound file, the one you hear in the comp.
 - **Expressions and scripts**: linking Y to a layer no longer removes the link of X. Choosing wiggle or loopOut in the menu works on a property that already has an expression or a link. `comp("B")` reads comp B, `timeToTimecode` follows the rate it is given, compact code such as `return-x` and curly quotes inside a text are read correctly. Scripts that create, duplicate, pre-compose, rename or unparent act on the right comp and leave the layers in place.

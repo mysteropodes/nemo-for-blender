@@ -104,7 +104,7 @@ jobs:
         run: |
           git fetch -q --depth 1 origin "refs/tags/v$V:refs/tags/v$V"
           git diff --exit-code --stat "v$V" HEAD -- moteur/quickjs moteur/nemo_js.c moteur/fabrique.py
-          curl -fsSL --retry 6 -o "$RUNNER_TEMP/publie.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/nemo_kit-$V.zip"
+          curl -fsSL --retry 6 -o "$RUNNER_TEMP/publie.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/nemo_kit-$V-windows-arm.zip"       # le seul paquet qui a tous les moteurs
           rm nemo_kit/wheels/*.whl; unzip -q "$RUNNER_TEMP/publie.zip" 'wheels/nemo_js*' -d nemo_kit; sha256sum nemo_kit/wheels/* nemo_kit/moteurs/*
       - run: |
           ls -l nemo_kit/wheels nemo_kit/moteurs; python3 moteur/liste_roues.py; tail -8 nemo_kit/blender_manifest.toml
@@ -186,7 +186,7 @@ jobs:
         run: |
           P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && E="$RUNNER_TEMP/blender/blender"
           [ "$RUNNER_OS" = macOS ] && P=python3 && E="$RUNNER_TEMP/blender/Blender.app/Contents/MacOS/Blender"
-          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.6/nemo_kit-0.8.6.zip
+          curl -fsSL --retry 6 -o dist/avant.zip https://github.com/mysteropodes/nemo-for-blender/releases/download/v0.8.6/nemo_kit-0.8.6-windows-arm.zip      # le paquet complet, pour tous les systèmes
           $P tests/maj_dessus.py --blender "$E" --avant dist/avant.zip --apres dist/nemo_kit.zip --out "$RUNNER_TEMP/maj"
       - if: always()
         shell: bash

@@ -56,11 +56,11 @@ def _files():
 
 
 def _font():
-    """La police de l'interface était dans le dossier de l'ancienne extension"""
+    """La police de l'interface était dans le dossier de l'extension : sous Windows, Blender ne pouvait plus mettre le kit à jour"""
     from .style import FONT
     v = bpy.context.preferences.view
-    if v.font_path_ui != FONT and v.font_path_ui.endswith(os.path.join("fonts", "Manrope-Regular.ttf")):
-        v.font_path_ui = FONT
+    if v.font_path_ui.endswith(os.path.join("fonts", os.path.basename(FONT))):
+        v.font_path_ui = rangement.copie_de("police", FONT)
 
 
 def _late():

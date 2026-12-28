@@ -35,7 +35,7 @@ def fenetre(L, ici, place, debut=0):
 
 def montres(context, area, dedans=()):
     """Les onglets à dessiner dans cette timeline : ([(compo, nom écrit, largeur en points)], combien n'ont pas la place). dedans : les noms des dossiers ouverts, écrits après la compo"""
-    s, u = context.scene, context.preferences.system.ui_scale
+    s, u = context.scene, context.preferences.system.ui_scale or 1      # 0 sans fenêtre
     mesure = lambda t: gfx.width(t, 11 * u) / u + MARGE
     Q = [(c, c.name, mesure(c.name)) for c in ouverts(s)]
     ici = next((i for i, q in enumerate(Q) if q[0] == s), 0)
