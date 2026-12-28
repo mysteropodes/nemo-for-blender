@@ -10,7 +10,7 @@ from .decor_marques import ailleurs
 from .fx_noeuds import attr
 from .matiere3d_noeuds import surface
 from .net import Net
-from .reperes import OPA as CHEMIN, T
+from .reperes import OPA as CHEMIN, T, in_comp
 
 OPA = CHEMIN[2:-2]
 DE, RECETTE = "ak_matiere_de", "ak_recette"             # sur une jumelle : la matière d'origine, et ce qu'on y a ajouté
@@ -342,4 +342,7 @@ def menage():
 
 def a_nous(o):
     """Ce calque est-il en fait un objet de la scène 3D ?"""
-    return ailleurs(o) or bool(pile(o)) or LIENS in o
+    if ailleurs(o) or LIENS in o:
+        return True
+    calque = any(q in o for q in ("ak_calque", "ak_ctl", "ak_adjust")) or any(in_comp(s) for s in o.users_scene)      # certains effets vont aux deux : un calque les garde à plat
+    return not calque and bool(pile(o))

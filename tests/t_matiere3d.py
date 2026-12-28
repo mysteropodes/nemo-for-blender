@@ -98,6 +98,12 @@ def projet():
     e.inputs["Emission Color"].default_value = (0, 0, 1, 1); ok("retouchée dans ses nœuds, l'image suit", M.accorde(s) and image(c)[2][2] > .3 and not M.accorde(s), image(c)[2]); ok("et l'ancienne jumelle est partie", len([m for m in D.materials if M.RECETTE in m]) == 1)
     t["ak_opacite"] = 100.0; M.accorde(s); N.matiere(do="ORIGINE"); ok("reprise : sa matière et son lien d'avant, sous l'opacité", P.portees(t) == [rouge] and t[M.LIENS] == "D" and not P.posee(t) and not [k for k in t.keys() if k.startswith(P.AVANT)], (P.portees(t), t.get(M.LIENS)))
     R.choisir(c, [g]); N.matiere(do="PROJET", cle="Verte"); ok("sur un groupe, chaque objet la prend", all(o.material_slots[0].material == v for o in (a, b))); N.matiere(do="ORIGINE"); ok("et chacun reprend la sienne", a.material_slots[0].link == "DATA" and [o.material_slots[0].material.name for o in (a, b)] == ["Rouge", "Bleu"])
+def calque():
+    """Certains effets de couleur vont aux deux : un calque les garde à plat"""
+    monde(); N.add_layer(kind="RECT", color=(1, 1, 1)); o = C.object
+    for k in ("fill", "seuil"): fx.add(C, o, k)
+    ok("un calque avec un effet de couleur reste un calque", not M.a_nous(o) and M.LIENS not in o and M.pile(o), (M.a_nous(o), M.LIENS in o))
+    ok("ses effets se calculent dans sa matière", any(n.name.startswith("AK_fx") for m in o.material_slots for n in m.material.node_tree.nodes))
 seul = os.environ.get("PARTIE", "")
-for f in (habiller, groupe, pixels, cles, sans, effets, nu, duree, projet):
+for f in (habiller, groupe, pixels, cles, sans, effets, nu, duree, projet, calque):
     if not seul or f.__name__ in seul.split(","): print("==", f.__name__); f()
