@@ -27,7 +27,11 @@ def etat(d):
     r = f"{O}/{d}/extensions"
     for a, _b, F in os.walk(r):
         if a.count(os.sep) + a.count("/") - r.count("/") - r.count(os.sep) < 3: print("  ", a[len(r):], len(F), [f for f in F if "manifest" in f or "blender_ext" in a][:6])
-for d, t in (("d", TOUT), ("e", sans("theme()")), ("f", sans("save_userpref"))):
-    go(d + " installe 0.8.5", d, *pose(AV)); go(d + " projet", d, "--background", "--python", script("avant_" + d, t)); etat(d)
-    if os.name == "nt": print(subprocess.run(["tasklist"], capture_output=True, text=True).stdout.count("blender.exe"), "blender encore ouverts")
-    go(d + " pose 0.8.6", d, *pose(AP)); etat(d); go(d + " voir", d, *voir); go(d + " voir encore", d, *voir)
+RETIRE = """import bpy
+bpy.ops.nemo_kit.theme(restore=True); bpy.ops.wm.save_userpref(); print("RESULTAT police", bpy.context.preferences.view.font_path_ui)
+"""
+KIT2 = "import bpy; print('RESULTAT police', bpy.context.preferences.view.font_path_ui)\n" + KIT
+for d, etapes in (("g", [("mise à jour par le kit, habillage gardé", script("kit2", KIT2))]), ("h", [("retire l'habillage", script("retire", RETIRE)), ("mise à jour par le kit", script("kit3", KIT2))])):
+    go(d + " installe", d, *pose(AV)); go(d + " projet", d, "--background", "--python", script("avant_" + d, TOUT))
+    for n, f in etapes: go(f"{d} {n}", d, "--background", "--python", f)
+    go(d + " voir", d, *voir)

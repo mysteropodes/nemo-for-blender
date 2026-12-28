@@ -24,10 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, b: linux-x64, apres: nemo_kit-0.8.6.zip}
           - {os: windows-latest, b: windows-x64, apres: nemo_kit-0.8.6.zip}
-          - {os: windows-11-arm, b: windows-arm64, apres: nemo_kit-0.8.6-windows-arm.zip}
-          - {os: windows-11-arm, b: windows-x64, apres: nemo_kit-0.8.6-windows-arm.zip}
     name: "${{ matrix.os }}, Blender ${{ matrix.b }}"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
