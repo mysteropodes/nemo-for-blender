@@ -13,6 +13,7 @@ on:
       blender: {description: "version de Blender", default: "5.3.1"}
       tranches: {description: "découpage de la liste ; [\"1/1\"] pour un seul essai", default: '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]'}
       maj: {description: "oui : essaie aussi la mise à jour par-dessus la version publique", default: "non"}
+      moteurs_de: {description: "version publique dont le .zip reprend les moteurs JavaScript tels quels, si leur source n'a pas changé (0.8.5) ; vide : ceux qu'on vient de compiler", default: ""}
       lecteur_mac: {description: "oui : fabrique seulement le lecteur de .riv du Mac", default: "non"}
   push:
     branches: [main]
@@ -98,6 +99,13 @@ jobs:
         with: {pattern: roue-*, path: nemo_kit/wheels, merge-multiple: true}
       - uses: actions/download-artifact@v4
         with: {pattern: lecteur-*, path: nemo_kit/moteurs, merge-multiple: true}
+      - if: inputs.moteurs_de                             # le même fichier d'une version à l'autre : un antivirus se méfie d'un fichier qu'il n'a jamais vu
+        env: {V: "${{ inputs.moteurs_de }}"}
+        run: |
+          git fetch -q --depth 1 origin "refs/tags/v$V:refs/tags/v$V"
+          git diff --exit-code --stat "v$V" HEAD -- moteur/quickjs moteur/nemo_js.c moteur/fabrique.py
+          curl -fsSL --retry 6 -o "$RUNNER_TEMP/publie.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/nemo_kit-$V.zip"
+          rm nemo_kit/wheels/*.whl; unzip -q "$RUNNER_TEMP/publie.zip" 'wheels/nemo_js*' -d nemo_kit; sha256sum nemo_kit/wheels/* nemo_kit/moteurs/*
       - run: |
           ls -l nemo_kit/wheels nemo_kit/moteurs; python3 moteur/liste_roues.py; tail -8 nemo_kit/blender_manifest.toml
           mkdir -p dist; cd nemo_kit; zip -qr ../dist/nemo_kit.zip . -x '*__pycache__*'
