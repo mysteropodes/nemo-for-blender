@@ -6,7 +6,8 @@ import math
 import re
 import numpy as np
 from .fla_lu import inside, matrix, num, rgb
-from .shapes2d import IDENT, Grad, Group, Path, Picture, Shape, Words, det, moved, mul, repeat, transform
+from .shapes2d import IDENT, Grad, Group, Path, Picture, Shape, Words, det, moved, mul, transform
+from .shapes_motif import repeat
 
 ONE = 20 * 256                                          # un pixel, dans l'unité des points
 SPAN = 819.2                                            # un dégradé est dessiné dans un carré de 1 638,4 pixels, que sa matrice met en place
