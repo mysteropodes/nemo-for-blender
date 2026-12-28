@@ -1,0 +1,16 @@
+{
+"Bateau": "Boat", "La mer": "The sea", "Eau": "Water", "Coque": "Hull", "Voile": "Sail", "OCÉAN": "OCEAN",
+"Animer un objet 3D": "Animate a 3D object",
+"Déplie la scène 3D": "Unfold the 3D scene",
+"Ce calque montre une scène 3D. Clique sur son triangle : ses objets apparaissent dessous.": "This layer shows a 3D scene. Click its triangle: its objects appear below.",
+"Choisis le bateau": "Select the boat",
+"Clique dessus, dans l'image. Un groupe se prend d'un seul clic.": "Click it in the picture. One click takes a whole group.",
+"Déplace-le": "Move it",
+"Tire-le. Avec ‹Maj›, il reste à la même hauteur, posé sur l'eau.": "Drag it. With ‹Shift›, it stays at the same height, on the water.",
+"Lance le chronomètre": "Start the stopwatch",
+"Clique sur celui de sa Position : une clé se pose, comme pour un calque.": "Click the one of its Position: a keyframe is set, as for a layer.",
+"Plus loin dans le temps": "Further in time",
+"La tête de lecture a avancé de 2 secondes. Tire encore le bateau : la deuxième clé se pose.": "The playhead moved 2 seconds on. Drag the boat again: the second keyframe is set.",
+"Double-clique sur un groupe pour en prendre une partie. Les flèches de couleur suivent un seul axe.": "Double-click a group to take one part of it. The colored arrows follow a single axis.",
+"Déplacer et animer un objet de ta scène 3D, sans quitter la compo": "Move and animate an object of your 3D scene without leaving the comp"
+}

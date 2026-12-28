@@ -133,6 +133,17 @@ def letters_size():
     return tuple(sorted((round(o.data.size, 3), *(round(v, 3) for v in o.scale)) for o in S().objects if o.type == "FONT"))
 
 
+def letters_font():
+    """Les polices des textes, et si la fenêtre des polices est encore ouverte : tant qu'elle l'est, on ne fait qu'essayer"""
+    from . import polices_google_ui as U
+    return tuple(sorted((o.name, o.data.font.name if o.data.font else "") for o in S().objects if o.type == "FONT")), bool(U.S)
+
+
+def font_words():
+    from . import polices_google_ui as U
+    return "Clique sur Google Fonts…, choisis un nom pour l'essayer, puis Garder." if U.en_ligne() or U.G.gardees(U.dossier()) else "Google Fonts… demande l'accès en ligne, dans Préférences › Système. Sans lui, clique sur Passer."
+
+
 typing = Course("texte", "Écrire un texte", nothing, [
     Step("Prends l'outil Texte", "Clique ici, ou fais ‹Cmd+T›.",
          lambda: at.tool("TEXT"), hold, lambda was, now: now == "TEXT" != was, lambda: take("SELECT")),
@@ -142,7 +153,9 @@ typing = Course("texte", "Écrire un texte", nothing, [
          lambda: at.tool("SELECT"), lambda: (bpy.context.mode, hold()), lambda was, now: now == ("OBJECT", "SELECT") != was, lambda: False),
     Step("Règle le texte", "Police, taille, espacement : tout est dans Propriétés. Change la taille.",
          lambda: at.pane("Propriétés", "AK_PT_text"), letters_size, None, a_text),
-], end="Double-clique sur un texte pour le corriger. Le volet Texte l'anime lettre par lettre.", tip="Écrire, terminer et régler un texte")
+    Step("Change la police", font_words,
+         lambda: at.pane("Propriétés", "AK_PT_text") + at.framed(), letters_font, lambda was, now: now[0] != was[0] and not now[1], a_text),
+], end="Double-clique sur un texte pour le corriger. En écrivant, ‹Cmd+Maj+haut› agrandit les lettres, ‹Alt+droite› les écarte.", tip="Écrire, terminer et régler un texte")
 
 
 # ================================================================ Effets et propriétés
@@ -216,7 +229,22 @@ effect = Course("effet", "Ajouter et régler un effet", big_disc, [
          lambda: at.line("Soleil"), lambda: shows("Soleil", radius()), yes, lambda: blurred(rows=False)),
     Step("Replie l'effet", "Le triangle devant son nom cache ses réglages.",
          lambda: at.effect("Soleil"), closed_fx, yes, lambda: every(blurred(rows=True), unfold())),
-], end="Le volet Propriétés et le menu Effet donnent les mêmes effets.", tip="Poser, régler, éteindre et replier")
+    Step("Change l'ordre", "Tire un effet par son titre, au-dessus ou au-dessous de l'autre. Ils s'appliquent dans l'ordre de la liste.",
+         lambda: at.pane("Effets", "AK_PT_controls"), lambda: [q[0] for q in effects()], lambda was, now: now != was and sorted(now) == sorted(was), lambda: two_effects()),
+], end="Le volet Propriétés et le menu Effet donnent les mêmes effets.", tip="Poser, régler, éteindre, replier et ranger")
+
+
+def two_effects():
+    """Le flou allumé et une ombre : l'ordre change l'image"""
+    from . import fx
+    o, done = obj("Soleil"), blurred()
+    if len(effects()) == 1:
+        fx.add(bpy.context, o, "shadow")
+        done = True
+    if not all(q[2] for q in effects()):
+        fx.save(o, [[*q[:2], True] for q in effects()])
+        done = True
+    return done
 
 
 def unfold():

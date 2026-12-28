@@ -215,16 +215,20 @@ def strip(o, k, go, out):
 
 def blend(o, c):
     """Le mode de fusion passe à la compo posée. La matière est d'abord à lui seul : un autre calque peut s'en servir"""
+    from .garde_dessous import change, on
     from .fusion_ordre import special
     mode = special(o) or next((s.material.ak_mode for s in o.material_slots if s.material and s.material.ak_mode != "NORMAL"), None)
     if mode is None:
         return
     for s in o.material_slots:
-        if s.material and s.material.ak_mode != "NORMAL":
+        if s.material and (s.material.ak_mode != "NORMAL" or on(s.material)):
             m, s.link = s.material.copy(), "OBJECT"
             s.material = m
+            change(m, False)
             m.ak_mode = "NORMAL"
-    c.ak_mode = mode
+    c.ak_mode = mode.removesuffix("+")
+    if mode.endswith("+"):
+        change(c, True)
 
 
 # ---------------------------------------------------------------- ceux qui visaient le calque

@@ -107,3 +107,19 @@ def faite(i):
     ok(f"{N} {i + 1} avance une fois le geste fait", bien, "" if bien else (r() and (r().i, r().base, picked_now())))
     if not bien and r(): r().obey("SKIP")
 def picked_now(): return [o.name for o in S().objects if o.select_get()], bpy.context.mode, tools.current(bpy.context) if False else ""
+
+
+# ---------------------------------------------------------------- une police de Google, sans réseau
+def faux_google():
+    """La fenêtre des polices marche comme en ligne ; ce qu'elle télécharge est une police de cette machine"""
+    import shutil, tempfile
+    from bl_ext.user_default.nemo_kit import polices_google as G, polices_google_ui as U, sysfonts
+    d = tempfile.mkdtemp(); U.en_ligne, U.dossier = lambda: True, lambda: d
+    def prend(dossier, nom, s, travail=None): return shutil.copy(sysfonts.find("dejavusans")[0], os.path.join(dossier, G.fichier(nom, s)))
+    G.prend = prend
+def police():
+    """Dans la fenêtre des polices : Entrée quitte la recherche, un clic essaie la première de la liste, Entrée la garde"""
+    from bl_ext.user_default.nemo_kit import polices_google_ui as U
+    def premier(): c = U.S["cadre"]; clic(c.x + c.width * .35, c.y + c.height * .74)
+    return [quand(lambda: "cadre" in U.S, 2, 30), rien, lambda: touche("RET"), rien, rien, premier, quand(lambda: U.S.get("police") and not U.S.get("travail"), 2, 40), rien, shot(f"{N}_police"),
+            lambda: ok(f"{N} essayer une police ne finit pas l'étape", r().i == 4 and not r().done_at, r().i), lambda: ev(900, 700), rien, lambda: touche("RET")]

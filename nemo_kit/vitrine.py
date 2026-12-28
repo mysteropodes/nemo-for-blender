@@ -3,7 +3,7 @@ Blender n'a pas de bouton-image : le volet réserve la place, on dessine dedans 
 fx_vitrine.py s'en sert pour les effets, presets_vitrine.py pour les préréglages, brosses_vitrine.py pour les brosses."""
 import math
 import bpy
-from . import peek, projet_vignettes as pics, reperes, vitrine_images as images
+from . import peek, projet_vignettes as pics, reperes, vitrine_images as images, tire_calque
 from .gfx import Pen, fit, text, width
 from .project import room
 from .style import ACCENT, DIM, FAINT, PANEL3, TEXT, rgb
@@ -73,8 +73,16 @@ class Vitrine:
     def movable(self, _key):
         return False
 
+    def posable(self, _key, _is_dir):
+        """Se tire jusqu'à un calque ?"""
+        return False
+
+    def partout(self, _key):
+        """Se pose aussi où il n'y a pas de calque : il apporte les siens"""
+        return False
+
     def tap(self, op, context, key, is_dir):
-        """Un clic, au relâcher"""
+        """Un clic, au relâcher ; ou lâché sur un calque, qui vient d'être choisi"""
 
     def drop(self, op, key, is_dir, to):
         """Lâché sur ce dossier"""
@@ -303,7 +311,7 @@ class AK_OT_vitrine_click(bpy.types.Operator):
 
 
 class AK_OT_vitrine_hold(bpy.types.Operator):
-    "Clic : s'en servir. Glisser sur un dossier : ranger"
+    "Clic : s'en servir. Glisser sur un calque : le lui donner. Glisser sur un dossier : ranger"
     bl_idname = "nemo_kit.vitrine_hold"
     bl_label = "Tenir une vignette"
     bl_options = {"INTERNAL"}
@@ -319,11 +327,14 @@ class AK_OT_vitrine_hold(bpy.types.Operator):
     def modal(self, context, event):
         v = ALL[self.which]
         if event.type == "MOUSEMOVE":
-            if not self.moved and v.movable(self.key) and max(abs(event.mouse_x - self.x), abs(event.mouse_y - self.y)) > 4 * context.preferences.system.ui_scale:
+            if not self.moved and (v.movable(self.key) or v.posable(self.key, self.is_dir)) and max(abs(event.mouse_x - self.x), abs(event.mouse_y - self.y)) > 4 * context.preferences.system.ui_scale:
                 self.moved = True
                 context.window.cursor_modal_set("HAND")
+                tire_calque.commence()
             if self.moved:
-                v.drag.update(key=self.key, over=v.aimed(event, self.key, self.is_dir))
+                v.drag.update(key=self.key, over=v.aimed(event, self.key, self.is_dir) if v.movable(self.key) else None)
+                if v.posable(self.key, self.is_dir):
+                    tire_calque.suit(context, event, v.name(self.key), v.partout(self.key))
                 redraw()
             return {"RUNNING_MODAL"}
         give_up = event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS"
@@ -335,7 +346,7 @@ class AK_OT_vitrine_hold(bpy.types.Operator):
             return {"CANCELLED"}
         if self.moved and to is not None:
             v.drop(self, self.key, self.is_dir, to)
-        elif not self.moved:
+        elif not self.moved or v.posable(self.key, self.is_dir) and tire_calque.choisit(context, event, v.partout(self.key)):
             v.tap(self, context, self.key, self.is_dir)
         redraw()
         return {"FINISHED"}
@@ -343,6 +354,8 @@ class AK_OT_vitrine_hold(bpy.types.Operator):
     def cancel(self, context):
         ALL[self.which].drag.update(key="", over=None)
         if self.moved:
+            tire_calque.finit()
+            context.workspace.status_text_set(None)
             context.window.cursor_modal_restore()
         redraw()
 

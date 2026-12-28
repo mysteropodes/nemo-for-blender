@@ -1,6 +1,47 @@
 # Changelog
 
-## [0.8.6] - not released yet, for Mac, Windows and Linux
+## [0.8.7] - not released yet, for Mac, Windows and Linux
+
+**New**
+- **Animate each object of your 3D scene from the comp**: unfold the 3D scene in the timeline, and its objects are there, each on its own row. Position, Rotation, Scale, the intensity of a light, the focal length of a camera: same stopwatch, same keys, same graph and same shortcuts as a layer. The row edits the object of the 3D scene itself, so the keys it already had show too.
+- Children sit under their parent and collections stay folders, everything folded at first. The search field finds an object wherever it is, and U on the 3D scene shows only what moves.
+- **Select and move an object in the picture**: a click takes the whole group, a double-click goes one step down, Cmd or Ctrl+click takes the exact object. Drag what is selected, or pull its red, green or blue arrow to follow one axis; hold Shift to slide it at the same height, on the ground. A set you have not selected stays put.
+  Good to know: positions are in the units of the 3D scene, an object has no in and out points, opacity, effect or expression of its own in the timeline, and its materials are still edited in the 3D scene.
+- **Google Fonts, without installing anything**: *Google Fonts…*, under the font in the *Text* panel, lists more than 1,900 families. Search by name, filter by kind, click a name and the selected texts take it right away in the view; pick a style, then *Keep*, or *Cancel* to go back. It also works on several texts at once and on the letters you are editing. The font is stored in the project: it opens and renders on any computer, without Nemo Kit and offline.
+  Good to know: a font is downloaded from Google the first time you click it, then kept on your computer. This needs *Allow Online Access* in Blender's preferences; without it, the fonts already downloaded still work. Fonts newer than the list shipped with this version do not show. From a script or an AI, one command does the same: see the [guide](docs/PILOTER.md). The guided lesson on texts has a step for it.
+- **Underline a text**: in the *Text* tab, *Underline this text*. The stroke keeps clear of the letters that go below the line (g, j, p, q, y), follows the text when you change it, and draws itself in one click. Seven looks: thin, solid, thick, dots, dashes, wave, highlighter. While typing, it goes under the selected words only.
+  Good to know: it does not follow a text on a path or a vertical text; SVG export makes it an image; Lottie and Rive exports leave it out.
+- **Drag an effect or a preset onto a layer**, in the comp or in the timeline: the aimed layer lights up. Dropped on a selected layer, it goes to all the selected ones; dropped in the void, nothing happens, and Esc cancels. A plain click does what it did before.
+- **Alt+drag footage from the Project panel onto a layer** replaces its footage and keeps its size, its keyframes and its effects. Image sequences are not covered yet.
+- **Duplicate an effect or a mask**: with an effect or a mask selected, Cmd+D duplicates it alone, right after the original, with its settings, keyframes and expressions. Delete removes the selected mask, not its layer.
+- **Eye, solo and lock on several layers at once**: one click acts on all the selected layers. Alt+click solo shows this layer alone.
+- **Flip horizontally or vertically**, in the Transform menu: the keyframes follow, so the motion is mirrored too.
+- **Select a layer under another one**: right-click in the comp, *Select a Layer Here* lists what is under the mouse. The next right-click on it acts on the layer you chose, not on the one that covers it.
+- **Slide layers in time with the keyboard**: Alt+Page Up and Page Down, by ten frames with Shift; Alt+Home and Alt+End bring them to the start or the end of the comp.
+- **Select more keyframes**: the previous ones, the following ones, or those with the same value, by right-clicking a keyframe.
+- **Preserve underlying transparency**: the layer only shows where there is already a picture under it, with any blending mode, on a layer or a folder. In the Layer menu and in the properties; the Mode column then shows *T*. SVG and Rive exports ignore it and say so.
+- **Adjust a text with the keyboard, while you type it**: Cmd+Shift+Up and Down for the size, by ten pixels with Alt, on the selected letters or on the whole text; Alt+arrows for tracking and leading; Cmd+Shift+L, C and R to align. Cmd+Shift+comma and period change the size of a selected text layer.
+- **Copy Expression Only**, by right-clicking a property or in the expression field: pasted elsewhere, it leaves the value and the keyframes of the layer.
+- **Reveal in Project**, in the Layer menu: selects the footage or the comp of the layer in the Project panel, opening its folders.
+- Four guided lessons, *Underline words*, *Quick Moves*, *Effects: Quick Moves* and the one on animating a 3D object, and one more step in the lessons on texts and on blending modes.
+
+**Changed**
+- **Editable SVG export** now also names a font that is stored in the project when its file is not on the computer.
+
+**Fixed**
+- **Expressions and scripts**: linking Y to a layer no longer removes the link of X. Choosing wiggle or loopOut in the menu works on a property that already has an expression or a link. `comp("B")` reads comp B, `timeToTimecode` follows the rate it is given, compact code such as `return-x` and curly quotes inside a text are read correctly. Scripts that create, duplicate, pre-compose, rename or unparent act on the right comp and leave the layers in place.
+- **Parents, nulls and paths**: removing or deleting a parent no longer makes its children jump. Nulls keep their own points when you add or remove some, and move only once with their folder. Arrow keys push a layer once when its parent is also selected.
+- **Time**: typing the value of a keyframe, setting a keyframe and separating dimensions happen at the right time in a stretched, shifted or reversed comp. *Trim Comp* takes placed comps into account. Layers brought from a project at another frame rate keep their speed. Esc fully undoes a gesture on a motion path.
+- **Layers and comps**: *Composition Settings* keeps the render engine and the colors. In a duplicated folder, effects and nulls aim at the copies. *Fit* and *Center* hold on an animated layer. Erasing a duplicated image leaves the original alone. The interface no longer slows down with a thousand objects.
+- **Effects and presets**: a preset keeps the curves, the *Acts on* setting and the chosen item of a list. *Reset* gives back the real starting settings. A new effect no longer takes the palette link of the one you deleted. Setting each corner on its own keeps the animated rounding.
+- **2D animation and rig**: a dot made with a tapered brush is visible, a new brush no longer replaces one of the same name, drawing out of the camera view no longer empties the held drawing, and inserting frames keeps *Drawing from Slider* right. Renaming a rigged layer keeps its nulls. Points of an image mesh retouched by hand stay when you change *Expand*. *Clear Inbetweens* clears all of them.
+- **SVG and PDF import**: a transparent group whose shapes overlap comes in as a folder that fades as a whole. Symbols show only where they are used, small PDF images no longer swap their content, gradient stencils and patterns with gradient strokes come in, and large files open much faster.
+- **Images and tracking**: the first picture of a sequence can also be imported alone, and *Image Sequence* on a file without a number imports it as an image. A tracking point no longer slows the view on a long video. A missing video is said in words.
+- **Render queue**: clearing finished items or renaming the comp during a render no longer blocks the next ones, and an export asked while Blender is rendering is refused instead of being marked as done. *Save Image* keeps the color depth.
+- **And also**: both ends of a stroke can be deleted, a line between layers follows an animated anchor point, a panel in its own tab keeps its name, Esc puts everything back with the camera and puppet tools, and layer names no longer appear in the recorded actions of a bug report.
+  Good to know: two of these can change the picture of an older project. A mask or shape path whose keyframes do not have the same number of outlines now keeps the extra one between the two keyframes; before, it vanished. And an expression that used `comp("…")`, `timeToTimecode` or curly quotes now gives the right value.
+
+## [0.8.6] - 2026-12-28, for Mac, Windows and Linux
 
 **New**
 - **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
@@ -16,6 +57,7 @@
 - **Blending modes show in the comp while you go through the list**: open the Mode list, and the mode under the mouse shows right away in the view, with the mouse, the arrow keys or the wheel. Nothing is written until you click. Leave the list or press Esc, and the comp is as before. It works from the Mode column, the Mode field of the properties and the Layer menu, on one or several layers and on folders.
   Known limits: Blender 5.3 or later only, in the main view, not in the extra viewers; a layer whose mode was set before version 0.8 changes on click, as before.
 - **Reorder effects by dragging**: in the effects panel, take an effect by its title and drop it above or below the others. A blue line shows where it goes, the panel scrolls at its edges, Esc cancels. With several effects selected (Shift+click), they move together. *Move Up* and *Move Down* are still in the menu of each effect.
+- **Four new guided lessons**, in the Help menu: a comp inside a comp, editing a path, shape or mask, blending modes. The lesson on effects also shows how to reorder them. During a lesson, Esc first closes the path you are editing instead of quitting the lesson.
 
 **Changed**
 - **Dragging the playhead uses the playback preview.** Over the frames under the green bar, the view shows the kept picture at once instead of computing it again. A green playhead with its time follows the mouse, the blue one marks where you started, and Esc goes back there. The extra viewers that show the open comp through its camera follow along. Frames that are not kept yet are computed as before. With Blender's *Audio Scrubbing* on, or the onion skin showing, the drag stays Blender's own.
@@ -32,7 +74,8 @@
 - **Layers on a path**: a layer you put on an open path with straight segments now faces you right up to the two ends, instead of disappearing there. Layers already on a path keep their picture.
 - **2D drawing**: leaving the strokes of one drawing alone, or sending them to another layer, no longer touches the linked drawings.
 - **Multi Parent in a placed comp**: a layer with several parents, or one that follows its parent only in part, now stays in place when you scale, move or turn the comp it is in. Comps already placed keep their picture: change that layer, or place the comp again, to get it right.
-- **Stroke with a blur**: on a blurred layer, the stroke came and went from one picture to the next, in the view as in the render. It now always stays sharp on top. In an existing project, turn one of the effects of the layer off and on to get the fix.
+- **After an export**, the selection frame and its handles no longer stay beside the layer when you open another comp.
+- **Stroke with a blur**: on a blurred layer, the stroke came and went from one picture to the next, in the view as in the render. It now always stays sharp on top. In an existing project, turn one of the effects of the layer off and on to get the fix; the comps this one is placed in follow.
 - **Comps**: changing the length, the frame or the frame rate of a comp keeps the comps, cameras and drawings it holds in place.
 - **Expressions**: a layer that redefines a name of the language no longer breaks the expressions of the others, and an infinite value is refused with a message. Converting an expression on the rotation of a 3D layer keeps the keys of the two other axes.
 - A color table pasted after an undo or in another project no longer risks closing Blender. Two layers that follow each other no longer run away. Opening a project no longer moves its layers into the folder left open. Mouse controls keep their keys when you change the language.

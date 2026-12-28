@@ -227,6 +227,9 @@ class Svg(Look, Shape, Shot):
 
     def blend(self, x):
         m = special(x)
+        if m and m.endswith("+"):
+            m = m[:-1]
+            self.miss(x, "transparence du dessous gardée")
         if m in (None, "NORMAL"):
             return None
         if m in BLEND:

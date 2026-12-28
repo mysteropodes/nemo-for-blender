@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
+from . import decor_objets, polices_google_ui, garde_ui, align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -37,6 +37,11 @@ class AK_PT_selected(_P):
         if o is None or not o.select_get():
             c = lay.column()
             c.enabled = False
+            P = decor_objets.pris(context.scene) if T() and in_comp(context.scene) else []
+            if P:                                       # un objet de la scène 3D : ses valeurs sont sous son nom, dans la timeline
+                c.label(text=P[-1].name, icon="OBJECT_DATA", translate=False)
+                c.label(text="Objet 3D : ses réglages sont dans la timeline")
+                return
             c.label(text="Aucun calque sélectionné")
             from .outil_actif import current
             from .outils_familles import SHAPES
@@ -115,6 +120,7 @@ class AK_PT_selected(_P):
         for x in blended(context, [o]):
             v = panes.line(c, "Mode")
             v.operator("nemo_kit.mode_liste", text=x.bl_rna.properties["ak_mode"].enum_items[x.ak_mode].name, icon="DOWNARROW_HLT")
+            garde_ui.ligne(c.row(), context, [x])
             if isinstance(x, bpy.types.Collection) and precomp.ctl(x):
                 k = precomp.ctl(x)
                 if comp_lu.comp_of(k):
@@ -183,6 +189,7 @@ class AK_PT_text(_P):
             if in_comp(context.scene) and o.select_get():
                 lettres_ui.draw(l, context)
             l.template_ID(d, "font", open="font.open", unlink="font.unlink")
+            polices_google_ui.bouton(l.row())
             c = l.column(align=True)
             for q, n in (("size", "Taille"), ("space_line", "Interligne"), ("space_character", "Approche")):
                 panes.line(c, n).prop(d, q, text="")

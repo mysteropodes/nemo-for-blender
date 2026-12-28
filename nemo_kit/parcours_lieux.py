@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import aplats, cadres, comp, docking, empile, floating, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
+from . import aplats, cadres, comp, decor_objets, docking, empile, floating, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
 from .parcours_etat import by
 from .reperes import T
 
@@ -60,7 +60,8 @@ def put(o, x, y):
 def obj(name):
     """Un calque de la leçon, par son nom : après une annulation, l'objet d'avant n'existe plus"""
     s = bpy.context.scene
-    return next((o for o in s.objects if o.name == name or o.name.rpartition(".")[0] == name and o.name[-3:].isdigit()), None)
+    d = decor_objets.scene3d(s)                         # les objets de la scène 3D qu'elle montre comptent aussi
+    return next((o for q in (s, d) if q for o in q.objects if o.name == name or o.name.rpartition(".")[0] == name and o.name[-3:].isdigit()), None)
 
 
 def need(name):
@@ -132,6 +133,7 @@ def row(name, prop=None):
     if prop is None:
         c = next((q for q in subs if q[1] == T().ROW_FOLDER and q[0].name == name), None)
         q = c[2:4] if c else next(((y0, y1) for _i, o, y0, y1 in main if o == need(name)), None)
+        q = q or next((q[2:4] for q in subs if q[0] == need(name) and q[1].startswith(decor_objets.OBJ)), None)
     else:
         o = need(name)
         q = next((q[2:4] for q in subs if q[0] == o and q[1] == prop), None)
@@ -428,6 +430,19 @@ def footer(k):
     elif l < 1000 and k == "res":
         x1 = 142
     return strip("VIEW_3D", "Composition", "VIEW", "TOOL_HEADER", x0 + n, x1 + n)
+
+
+def choice():
+    """Forme et Masque, en haut de la compo, après son nom. Avec la barre d'outils rangée en haut, leur place dépend d'elle : toute la barre"""
+    from . import gfx
+    w, a = area("VIEW_3D", "Composition", "VIEW")
+    if not any(o.select_get(view_layer=w.view_layer) for o in w.view_layer.objects):
+        raise Away("Ces boutons ne sont là que si un calque est choisi.", "", None)
+    if docking.on_top():
+        return whole(w, region(a, "HEADER"), 2)
+    u = bpy.context.preferences.system.ui_scale
+    x = gfx.width(f"Composition : {w.scene.name}", 11 * u) / u
+    return strip("VIEW_3D", "Composition", "VIEW", "HEADER", x + 8, x + 190)
 
 
 def speed():

@@ -37,13 +37,16 @@ FUNCS = [("float", "lum", "vec3 c", "dot(c,vec3(0.3,0.59,0.11))"), ("float", "lo
 STEPS = [("vec3", "b", "min(max(enc(A/max(a,0.00001)),0.0),1.0)"), ("vec3", "s", "min(max(enc(S/max(c,0.00001)),0.0),1.0)"), ("float", "k", "c")]
 MIX = [("vec3", "f", "{}"), ("float", "o", "a+k-a*k"),
        ("vec3", "R", "mix(A,dec((mix(s,f,a)*k+b*((1.0-k)*a))/max(o,0.00001))*o,step(0.00001,k))"), ("float", "O", "o")]
+# un mode suivi d'un « + » : le calque ne se voit que là où il y a déjà une image, dont la transparence ne change pas
+KEEP = [("vec3", "f", "{}"), ("vec3", "R", "mix(A,dec(mix(b,f,k))*a,step(0.00001,k))"), ("float", "O", "a")]
 CUT = [("float", "f", "{}"), ("vec3", "R", "A*f"), ("float", "O", "a*f")]
 
 
 def steps(mode):
     """La suite d'étapes d'un mode → [(sorte, nom, formule)], jusqu'à R (couleur) et O (opacité)"""
+    mode, keep = mode.removesuffix("+"), mode.endswith("+")
     out = STEPS[:2] + [("float", "k", "step(hash(fract(vec3(p.r,p.g,p.r)*0.1031))*0.997+0.002,c)")] if mode == "DISSOLVE" else list(STEPS)
-    return out + [(t, n, e.replace("{}", FORMULAS[mode])) for t, n, e in (CUT if mode.startswith(("STENCIL", "SILHOUETTE")) else MIX)]
+    return out + [(t, n, e.replace("{}", FORMULAS[mode])) for t, n, e in (CUT if mode.startswith(("STENCIL", "SILHOUETTE")) else KEEP if keep else MIX)]
 
 
 def glsl(mode):

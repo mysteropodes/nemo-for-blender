@@ -1,6 +1,6 @@
 """Survol de la zone des barres : la zone qui s'allume, le curseur, et la case d'influence"""
 import bpy
-from . import gestes_dessin, precomp, tl_bords, tl_gestes, tlinks
+from . import decor_objets, gestes_dessin, precomp, tl_bords, tl_gestes, tlinks
 from .gestes_cles import chosen, set_influence
 from .gestes_zones import ease_tabs, hit
 from .units import T, in_timeline
@@ -18,7 +18,7 @@ class AK_OT_influence(bpy.types.Operator):
         return context.window_manager.invoke_props_dialog(self, title="Influence entrante" if self.side == "IN" else "Influence sortante")
 
     def execute(self, context):
-        set_influence(chosen(T().all_curves(T().layers(context))), self.side, self.value)
+        set_influence(chosen(T().all_curves(decor_objets.porteurs(context))), self.side, self.value)
         T().redraw()
         return {"FINISHED"}
 

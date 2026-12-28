@@ -10,6 +10,7 @@ PLAN = "ak_ecran_plan"                                  # sur la matière de l'�
 KEY, SCREEN, NAME, TEMP, VIEW, ASIDE, TURN, PACKED = "ak_fusion", "ak_ecran", "Nemo Kit – fusion", "Nemo Kit – tranche ", "ak_vue", "ak_effets", "ak_tour", "ak_montage"
 E, UNDER, FAR = .0045, .0065, 1e4                       # demi-épaisseur d'un calque dans la pile (pas de .01) ; l'ombre d'un dossier est à .005 sous lui
 BLOC, EXACT, OPA = "ak_bloc", "ak_exact", "ak_opacite"  # sur le contrôle d'un dossier ou d'une compo posée : composé d'un bloc ; sur la compo : 1 pendant qu'une tranche se dessine
+GARDE = "ak_garde"                                      # sur la matière ou le dossier : il garde la transparence de ce qui est dessous. Son mode se lit alors suivi d'un « + »
 GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration"}                   # effets qu'un bloc reçoit sur son image entière
 MUTE = {"CAMERA", "LIGHT", "ARMATURE", "LATTICE", "SPEAKER", "LIGHT_PROBE"}
 
@@ -82,11 +83,11 @@ def special(x, essai=None):
     """Le mode de fusion d'un calque ou d'un dossier, None s'il est normal. essai : {matière ou dossier, par son numéro : mode à montrer à la place du sien}"""
     for m in (x,) if isinstance(x, bpy.types.Collection) else (s.material for s in x.material_slots):
         if essai and m and m.session_uid in essai:
-            if essai[m.session_uid] != "NORMAL":
-                return essai[m.session_uid]
+            if essai[m.session_uid] != "NORMAL" or GARDE in m:
+                return essai[m.session_uid] + "+" * (GARDE in m)
             continue
-        if m and KEY in m and m.ak_mode != "NORMAL":
-            return m.ak_mode
+        if m and KEY in m and (m.ak_mode != "NORMAL" or GARDE in m):
+            return m.ak_mode + "+" * (GARDE in m)
     return None
 
 

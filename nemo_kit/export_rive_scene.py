@@ -144,6 +144,9 @@ class Scene(Masks):
         if not body:
             return
         mode = special(o)
+        if mode and mode.endswith("+"):
+            mode = mode[:-1]
+            self.miss(o, "transparence du dessous gardée")
         if mode not in (None, "NORMAL"):
             if mode in BLEND:
                 for q in (q for k in body for q in k.walk() if q.tag in ("Shape", "Image")):

@@ -1,7 +1,7 @@
 """Commandes de la timeline : les images clés. Lisser, changer de forme, copier, décaler, aligner, aller de l'une à l'autre"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
+from . import decor_objets, drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
 from .reperes import T
 from .tl_ops_base import UNDO, _Keyed, free, influence, opaque
 
@@ -165,7 +165,7 @@ class AK_OT_keys_jump(_Keyed, bpy.types.Operator):
     def execute(self, context):
         t, sc = T(), context.scene
         f = sc.frame_current
-        X = [x for x in stops(context, t.picked_layers(context) or t.layers(context)) if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
+        X = [x for x in stops(context, decor_objets.choisis(context) or t.layers(context)) if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
         if not X:
             return {"CANCELLED"}
         sc.frame_set(round(min(X) if self.next else max(X)))
@@ -192,7 +192,7 @@ class AK_OT_key_here(_Keyed, bpy.types.Operator):
 
     def execute(self, context):
         t, done = T(), False
-        for o in free(context, t.picked_or_active(context)):
+        for o in free(context, decor_objets.pris(context.scene) or t.picked_or_active(context)):
             if self.prop == "T" and not opaque(o):
                 continue
             if self.prop == "T":

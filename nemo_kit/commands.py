@@ -117,17 +117,23 @@ class AK_OT_nudge(bpy.types.Operator):
 
 
 class AK_OT_duplicate(bpy.types.Operator):
-    "Dupliquer le calque juste au-dessus, avec ses clés et ses propres couleurs"
+    "Dupliquer le calque juste au-dessus, avec ses clés et ses propres couleurs. Si un effet ou un masque est choisi : lui seul"
     bl_idname = "nemo_kit.duplicate"
     bl_label = "Dupliquer"
     bl_options = {"REGISTER", "UNDO"}
+    calque: bpy.props.BoolProperty(options={"HIDDEN", "SKIP_SAVE"}, description="Le calque, même si un de ses effets est choisi")
 
     @classmethod
     def poll(cls, context):
         return bool(T()) and context.mode == "OBJECT" and bool(context.selected_objects)
 
     def execute(self, context):
-        from . import caches, dossiers_lus, precomp
+        from . import caches, dossiers_lus, fx_double, masque_vif, precomp
+        lost = None if self.calque else fx_double.double(context)                    # un effet, ou un masque, est choisi : c'est lui qu'on double
+        if lost is not None or not self.calque and masque_vif.double(context):
+            if lost:
+                self.report({"WARNING"}, " ; ".join(lost))
+            return {"FINISHED"}
         if dossiers_lus.picked(context):                     # un dossier se copie avec tout ce qu'il contient
             copy_whole(context)
             return {"FINISHED"}

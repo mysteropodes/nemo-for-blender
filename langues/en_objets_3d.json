@@ -1,0 +1,19 @@
+{
+ "X, Y ou Z : le long d'un axe. Maj : à la même hauteur. Échap : annuler": "X, Y or Z: along an axis. Shift: at the same height. Esc: cancel",
+ "Les objets de la scène 3D, dans la timeline": "The objects of the 3D scene, in the timeline",
+ "Objets de la scène 3D": "3D scene objects",
+ "Montrer les objets": "Show the objects",
+ "Déplie la scène 3D : chaque objet a sa ligne, ses propriétés et ses clés": "Unfolds the 3D scene: each object gets its row, its properties and its keys",
+ "Montrer ce qui est animé": "Show what is animated",
+ "Déplie les objets qui ont des clés, et rien d'autre": "Unfolds the objects that have keys, and nothing else",
+ "Replier tous les objets": "Fold all the objects",
+ "Garde les lignes des objets, sans leurs propriétés": "Keeps the rows of the objects, without their properties",
+ "Ouvrir dans la scène 3D": "Open in the 3D scene",
+ "Passe dans la scène 3D, cet objet choisi, pour le modeler ou le peindre. La compo suit": "Goes to the 3D scene with this object selected, to model or paint it. The comp follows",
+ "Aucun objet de cette scène n'a de clés": "No object of this scene has keys",
+ "Objet 3D": "3D object",
+ "Focale": "Focal length",
+ "Objet 3D : ses réglages sont dans la timeline": "3D object: its settings are in the timeline",
+ "Choisir un objet de la scène 3D, ou tirer celui qui est choisi. X, Y ou Z : le long d'un axe. Maj : à la même hauteur": "Select an object of the 3D scene, or drag the selected one. X, Y or Z: along an axis. Shift: at the same height",
+ "Déplacer un objet 3D": "Move a 3D object"
+}

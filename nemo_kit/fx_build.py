@@ -1,9 +1,9 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, boite_pose, caches, fx_bend, fx_brule, fx_dedans, fx_lentille, fx_plus, fx_remue, plume_masque      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_lentille, fx_plus, fx_remue, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
-from .fx_pile import aim, carte, full, prop
+from .fx_pile import aim, carte, full, prop, stack
 from .fx_reste import leftover, repeat
 from .fx_table import F, FX, GEO
 from .langue import fr
@@ -83,6 +83,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         al, color = fx_dedans.paint(net, kind, i, o, al, color)
     if kind == "boite":
         al, color = boite.paint(net, i, al)
+    if kind == "souligne":
+        al = souligne.paint(net, i, al)
     if kind in PARTED - {"grains"}:
         color = net("ShaderNodeMix", {0: read(AGE), 6: color, 7: attr(net, prop(i, "couleur2"), True)}, data_type="RGBA").outputs[2]
     if kind == "stroke":                                # dégradé : « ak_gr » va de 0 à 1 dans la géométrie du trait
@@ -155,7 +157,7 @@ def ordered(o, on, homes, letters, img):
         order = [q for q in order if q[1] != "rope"]
     if letters:                                         # la boîte coupe le texte une fois ses contours posés
         at = 1 + max((n for n, q in enumerate(order) if q[1] in GEO[:GEO.index("shatter") + 1]), default=-1)
-        order[at:at] = [(i, "coupe") for i in boite_pose.cuts(o)]
+        order[at:at] = [(i, "coupe") for i in sous_texte.cuts(o)]
     if o.type in {"CURVE", "FONT"} and not letters:     # les tracés arrivent nus : les remplir avant de les copier, ou à la fin
         todo, order, bare = order, [], True
         for q in todo:
@@ -191,8 +193,8 @@ class Pile:
         """→ (corps, nom du groupe, autre calque lu, réglages à la place des siens, liens de plus)"""
         from . import fx_grains, fx_grains_trace, fx_path, fx_rough
         o, body, far, qs, more = self.o, BODY.get(kind), None, None, {}
-        if kind in boite_pose.SOCKETS:
-            body, name, more = boite_pose.recipe(o, i, kind)
+        if kind in sous_texte.SOCKETS:
+            body, name, more = sous_texte.recipe(o, i, kind)
             return body, name, None, None, more
         if kind == "rough":
             body, name, ins, more = fx_rough.recipe(o, self.order, i, aim(o, i, kind) if self.homes.get(i) is None else 0)
@@ -274,9 +276,9 @@ class Pile:
         from .comp import size_units
         o, own, h = self.o, self.own, self.homes.get(i)
         paint = lambda *a: material(kind, i, own or (o if tints_of(o, i) else None), self.letters, *a)
-        if kind in boite_pose.SOCKETS:
+        if kind in sous_texte.SOCKETS:
             tints = tints_of(o, i)
-            return boite_pose.given(o, i, kind, lambda: material("boite", i, own or (o if tints else None), False, self.extra, tints, size_units(self.scene)), [bpy.data.materials.get(n) for n in self.strokes.values()])
+            return sous_texte.given(o, i, kind, lambda k: material(k, i, own or (o if tints else None), False, self.extra, tints, size_units(self.scene)), [bpy.data.materials.get(n) for n in self.strokes.values()])
         out = {"Matière 2": paint(self.extra, tints_of(o, i), size_units(self.scene))} if kind in {"stroke", "tube", "extrude"} else {"Matière 2": material(kind, i, o, self.letters, self.extra, tints_of(o, i), size_units(self.scene))} if kind in fx_dedans.BODY else {"Dossier": h or far} if h or far else {}
         if kind == "shatter":                           # les deux premiers contours, ou les deux tons d'un relief
             out.update(zip(("Matière 2", "Matière 3"), [bpy.data.materials.get(n) for n in self.strokes.values()]))
@@ -309,7 +311,7 @@ class Pile:
         o, h, qs = self.o, self.homes.get(i), FX[kind][3] if kind in FX else []
         body, name, far, other, more = self.recipe(i, kind, maker, fr(FX[kind][0]) if kind in FX else "Fond" if kind == "fond" else "Fond à part")
         qs = qs if other is None else other
-        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()), body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else boite_pose.SOCKETS.get(kind, kind == "particles"))
+        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()), body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else sous_texte.SOCKETS.get(kind, kind == "particles"))
         link = {fr(q[1]): prop(i, q[0]) for q in qs if q[2] == F} | more
         if kind == "rough" and o.type == "GREASEPENCIL" and "Encre" in o.modifiers:      # sur les traits, avant qu'ils deviennent des surfaces
             o.modifiers.move(len(o.modifiers) - 1, o.modifiers.find("Encre"))
@@ -354,10 +356,23 @@ class Pile:
                 kind = "feather"
             seen.add((i, kind))
             m = self.o.modifiers.new(f"{MOD}{FX[kind][0] if kind in FX else 'Fond' if kind == 'fond' else 'Fond à part' if kind == 'part' else 'Découpe' if kind == 'coupe' else 'Contour progressif'} {i}", "NODES")
-            m.show_in_editmode = kind not in boite_pose.SOCKETS or not int(self.o.get(prop(i, "par"), 0))
+            m.show_in_editmode = kind not in sous_texte.SOCKETS or not int(self.o.get(prop(i, "par"), 0))
             maker = next((m_ for m_ in (fx_pieces, fx_audio, fx_reseau, fx_grains, fx_maille) if kind in m_.MORE), None)      # effets qui lisent l'heure
-            link, fixed = self.made(m, i, kind, maker) if kind in BODY or maker or kind in boite_pose.SOCKETS else self.soft(m, i, kind)
+            link, fixed = self.made(m, i, kind, maker) if kind in BODY or maker or kind in sous_texte.SOCKETS else self.soft(m, i, kind)
             self.wire(m, i, kind, maker, link, fixed)
+
+
+def _net(o):
+    """Le contour net par-dessus le flou date de la 0.8.6. Un vieux calque refait le note : sans cette marque, ses reflets dans les autres compos ne verraient rien de changé.
+    Un reflet ne note rien lui-même, il reçoit la marque de son origine"""
+    from .comp_lu import OF
+    on = {k for _i, k, act in stack(o) if act}
+    want = "stroke" in on and bool(on & {"blur", "feather"})
+    if want != ("ak_net" in o) and OF not in o:
+        if want:
+            o["ak_net"] = 1
+        else:
+            del o["ak_net"]
 
 
 def build(o):
@@ -365,6 +380,7 @@ def build(o):
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
+    _net(o)
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
     own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières

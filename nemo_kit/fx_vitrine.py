@@ -129,11 +129,17 @@ class Effects(vitrine.Vitrine):
             fx_choisis.star(key)
             redraw()
             return {"CANCELLED"}                        # rien à annuler
+        return self.hold(key, False)
+
+    def posable(self, _key, _is_dir):
+        return True
+
+    def tap(self, op, context, key, is_dir):
         add = fx_ops.AK_OT_fx_add
         if not add.poll(context):
             op.report({"INFO"}, "Ouvrir une compo, en mode Objet")
-            return {"CANCELLED"}
-        return add.execute(SimpleNamespace(kind=key, report=op.report), context)        # ses messages passent par nous
+        elif add.execute(SimpleNamespace(kind=key, report=op.report), context) == {"FINISHED"}:       # ses messages passent par nous
+            bpy.ops.ed.undo_push(message="Appliquer un effet")
 
 
 shelf = Effects()

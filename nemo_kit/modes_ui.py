@@ -2,11 +2,12 @@
 import bpy
 from .blending import ITEMS, KEY, _find, apply_mode
 from .comp import PX
+from .fusion_ordre import GARDE
 from .fx_noeuds import image_node
 
 
 def _mark(x):
-    if x.ak_mode == "NORMAL":
+    if x.ak_mode == "NORMAL" and GARDE not in x:
         x.pop(KEY, None)
     else:
         x[KEY] = 1
