@@ -203,6 +203,7 @@ o.name = "Card"
 | give only the expression to another layer | `O.expr_copy()`, select the other layer, `O.press(do="PASTE")`: its value and keyframes stay |
 | change the blending mode | `O.set_mode(mode="MULTIPLY")` |
 | show a layer only on what is below | `O.keep_alpha()`; a second time removes it |
+| change the quality of a blur | `O.fx_choice(i=1, key="qualite", v=1)`: 1 for *Fine*, 0 for *Previous*. For Blur, Motion Streak, Zoom and Spin Blur, Glow, Shadow and Mask. An effect you add starts at 1. Writing `fx1_qualite` directly does not redraw the effect |
 | put an effect above another | `O.fx_place(i=3, avant=1)`: effect 3 goes right before effect 1; `avant=0`, to the bottom |
 | duplicate an effect | `O.fx_pick(i=1)`, then `O.duplicate()`: the copy goes right after it. Without `fx_pick`, the layer is duplicated |
 | flip a layer | `O.layer_flip(axe="X")`: left becomes right; `"Y"`, top becomes bottom |
