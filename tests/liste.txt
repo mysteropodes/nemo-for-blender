@@ -682,3 +682,5 @@ l t_garde_dessous
 l t_guide_gestes
 l t_texte_touches
 f t_garde_vue_ecran
+l t_polices_google
+f polices_google_ecran

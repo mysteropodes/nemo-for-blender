@@ -1,4 +1,5 @@
 """Retrouver sur la machine la police qu'un document demande, d'après la table des noms des fichiers de police."""
+import io
 import os
 import struct
 from . import machine
@@ -12,8 +13,8 @@ _index = None
 
 
 def sfnt(path):
-    """(famille, style, cadre / cadratin) de la première police du fichier"""
-    with open(path, "rb") as f:
+    """(famille, style, cadre / cadratin) de la première police du fichier, ou de ses octets quand elle est rangée dans le projet"""
+    with io.BytesIO(path) if isinstance(path, bytes) else open(path, "rb") as f:
         head = f.read(12)
         base = 0
         if head[:4] == b"ttcf":
