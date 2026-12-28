@@ -343,9 +343,10 @@ def soft(net, solid, blur, mode, letters=False):
     return letter(net, grid, solid, 16) if letters else grid
 
 
-def halo(net, geo, I, letters=False, under=False):
+def halo(net, geo, I, letters=False, under=False, soften=None):
     """Ombre, lueur ou flou. « Sorte » : 0 = derrière le calque, 1 = remplace le calque.
-    under : le flou passe un rien sous le contour. À la même profondeur, Blender dessinait l'un ou l'autre en dernier, au hasard."""
+    under : le flou passe un rien sous le contour. À la même profondeur, Blender dessinait l'un ou l'autre en dernier, au hasard.
+    soften(silhouette, rayon, calque entier) : le flou fin de fx_flou.py, à la place de celui d'ici."""
     main, solid, _c, halos = split(net, geo, I["Matière"])
     alone = net("FunctionNodeCompare", {0: I["Sorte"], 1: .5}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
     # le flou remplace le remplissage ; un contour garde sa couleur et reste net par-dessus
@@ -355,7 +356,8 @@ def halo(net, geo, I, letters=False, under=False):
     blur = px(net, I["Rayon"])
     plain = net("GeometryNodeStoreNamedAttribute", {0: solid, "Name": "ak_a", "Value": 1.0}, data_type="FLOAT", domain="POINT").outputs[0]
     is_soft = net("FunctionNodeCompare", {0: blur, 1: .005}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
-    shape = net("GeometryNodeSwitch", {0: is_soft, 1: plain, 2: soft(net, solid, net.math("MAXIMUM", blur, .005), I["Large"], letters)}, input_type="GEOMETRY").outputs[0]
+    wide = net.math("MAXIMUM", blur, .005)
+    shape = net("GeometryNodeSwitch", {0: is_soft, 1: plain, 2: soften(solid, wide, whole) if soften else soft(net, solid, wide, I["Large"], letters)}, input_type="GEOMETRY").outputs[0]
     t = net.math("RADIANS", I["Direction"])
     d = px(net, I["Distance"])
     off = net.xyz(net.math("MULTIPLY", net.math("SINE", t), d), net.math("MULTIPLY", net.math("COSINE", t), d), net.math("SUBTRACT", net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003), UNDER) if under else net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003))

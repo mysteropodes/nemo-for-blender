@@ -61,7 +61,7 @@ def level(net, o, i):
 
 def shader(net, node, i, o):
     """La couleur et la transparence du calque deviennent celles d'autres moments"""
-    from .fx_noeuds import attr, chained, lookup
+    from .fx_noeuds import attr, instead, lookup
     if not able(o):
         return
     f = level(net, o, i).least(0).most(1)
@@ -79,17 +79,7 @@ def shader(net, node, i, o):
         color = [a + N(net, b) * w for a, b in zip(color, c)]
         alpha = alpha + N(net, t.outputs["Alpha"]) * w
     new = net("ShaderNodeCombineColor", dict(enumerate(v.v for v in color))).outputs[0]
-    for s, v in ((node.outputs["Color"], new), (node.outputs["Alpha"], alpha.v)):
-        to = [l.to_socket for l in s.links]
-        if s.name == "Color":
-            m = chained(net("ShaderNodeMix", {0: 1.0, 6: s, 7: v}, data_type="RGBA"), 6)
-            out = m.outputs[2]
-        else:
-            m = chained(net("ShaderNodeMix", {0: 1.0, 2: s, 3: v}, data_type="FLOAT"), 2)
-            out = m.outputs[0]
-        m["ak_rend"] = 1
-        for q in to:
-            nt.links.new(out, q)
+    instead(net, node, new, alpha.v)
     s = bpy.context.scene if o.name in bpy.context.scene.objects else next(iter(reperes.scenes(o)), bpy.context.scene)
     wire(o, s)
 

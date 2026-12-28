@@ -214,6 +214,8 @@ def paste_fx(context, o, d, frame, fps):
             o[fx_pile.prop(i, k)] = fx_pile.cast(here[k], v) if k in here else v
     if kind in fx_table.GROUP and "groupe" not in d["raw"]:   # copié d'un projet d'avant : ses expressions lisent X par effect("Point")(1)
         del o[fx_pile.prop(i, "groupe")]
+    if kind in fx_table.FINE and "qualite" not in d["raw"]:   # copié d'un projet d'avant : son flou reste le même
+        o[fx_pile.prop(i, "qualite")] = 0.0
     if d["shape"]:
         fx_grains_vie.write(fx_grains_vie.tree(o, i), d["shape"]) if kind == "grains" else curves.points(o, i, d["shape"])
     if d["lut"] and not fx_lut.find(o, i, d["lut"]):

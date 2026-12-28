@@ -8,10 +8,10 @@ FREE = {L, S, J}                                        # réglages sans clé ni
 W, K = (1, 1, 1, 1), (0, 0, 0, 1)
 # sur : F = forme ou texte, I = image, vidéo ou solide, A = calque d'effets (toute la compo)
 FX = {
-    "blur": ("Flou", "Flou et netteté", "FIA", [("rayon", "Rayon", F, 20, 0, 500)]),
-    "glow": ("Lueur", "Style", "FIA", [("rayon", "Rayon", F, 60, 1, 500), ("force", "Intensité", F, 100, 0, 1000), ("seuil", "Seuil", F, 60, 0, 100), ("couleur", "Couleur", C, W)]),
+    "blur": ("Flou", "Flou et netteté", "FIA", [("rayon", "Rayon", F, 20, 0, 500), ("qualite", "Qualité", F, 0, 0, 1)]),
+    "glow": ("Lueur", "Style", "FIA", [("rayon", "Rayon", F, 60, 1, 500), ("force", "Intensité", F, 100, 0, 1000), ("seuil", "Seuil", F, 60, 0, 100), ("couleur", "Couleur", C, W), ("qualite", "Qualité", F, 0, 0, 1)]),
     "shadow": ("Ombre", "Perspective", "FI", [("couleur", "Couleur", C, K), ("opacite", "Opacité", F, 50, 0, 100), ("direction", "Direction", F, 135, None, None),
-                                                       ("distance", "Distance", F, 15, 0, None), ("lissage", "Lissage", F, 20, 0, 500)]),
+                                                       ("distance", "Distance", F, 15, 0, None), ("lissage", "Lissage", F, 20, 0, 500), ("qualite", "Qualité", F, 0, 0, 1)]),
     "stroke": ("Contour", "Génération", "FI", [("couleur", "Couleur", C, W), ("largeur", "Largeur", F, 8, 0, 500), ("debut", "Début", F, 0, 0, 100), ("fin", "Fin", F, 100, 0, 100), ("fond", "Garder le fond", F, 100, 0, 100),
                                                 ("tiret", "Tirets", F, 0, 0, None), ("vide", "Intervalle", F, 0, 0, None), ("tdecal", "Décalage des tirets", F, 0, None, None), ("effd", "Effilé au début", F, 0, 0, 100), ("efff", "Effilé à la fin", F, 0, 0, 100), ("bout", "Extrémités", F, 0, 0, 2), ("joint", "Angles", F, 0, 0, 2),
                ("place", "Placement", F, 0, 0, 2), ("grad", "Dégradé", F, 0, 0, 2), ("couleur2", "Deuxième couleur", C, (.24, .42, 1, 1)), ("gangle", "Angle du dégradé", F, 90, None, None),
@@ -43,8 +43,8 @@ FX = {
     "radial": ("Volet en éventail", "Transition", "FI", [("fin", "Achèvement de la transition", F, 0, 0, 100), ("angle", "Angle de départ", F, 0, None, None), ("doux", "Contour progressif", F, 0, 0, 100)]),
     "key": ("Effacer une couleur", "Masquage par transparence", "I", [("couleur", "Couleur du fond", C, (.05, .6, .08, 1)), ("tol", "Tolérance", F, 25, 0, 100), ("doux", "Douceur", F, 15, 0, 100), ("bord", "Supprimer le débord", F, 100, 0, 100)]),
     "mosaic": ("Pixelliser", "Style", "IA", [("h", "Blocs horizontaux", F, 40, 1, 4000), ("v", "Blocs verticaux", F, 22, 1, 4000)]),
-    "dblur": ("Flou filé", "Flou et netteté", "IA", [("angle", "Direction", F, 0, None, None), ("rayon", "Longueur du flou", F, 40, 0, 1000)]),
-    "rblur": ("Flou zoom et rotation", "Flou et netteté", "IA", [("zoom", "Zoom", F, 20, 0, 200), ("rot", "Rotation", F, 0, -180, 180), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None)]),
+    "dblur": ("Flou filé", "Flou et netteté", "IA", [("angle", "Direction", F, 0, None, None), ("rayon", "Longueur du flou", F, 40, 0, 1000), ("qualite", "Qualité", F, 0, 0, 1)]),
+    "rblur": ("Flou zoom et rotation", "Flou et netteté", "IA", [("zoom", "Zoom", F, 20, 0, 200), ("rot", "Rotation", F, 0, -180, 180), ("x", "Centre X", F, 0, None, None), ("y", "Centre Y", F, 0, None, None), ("qualite", "Qualité", F, 0, 0, 1)]),
     "sharp": ("Netteté", "Flou et netteté", "A", [("total", "Gain", F, 50, 0, 100)]),
     "expo": ("Exposition", "Correction colorimétrique", "FIA", [("expo", "Exposition", F, 0, -10, 10), ("decal", "Décalage", F, 0, -1, 1), ("gamma", "Correction gamma", F, 1, .1, 10)]),
     "rough": ("Bords rugueux", "Style", "FI", [("genre", "Type de bord", F, 0, 0, 3), ("bord", "Bordure", F, 8, 0, 500), ("net", "Netteté du bord", F, 1, .01, 10), ("taille", "Échelle", F, 100, 5, None),
@@ -73,7 +73,7 @@ FX = {
     "rope": ("Gravité sur un trait", "Simulation", "F", [("fixe", "Accroché", F, 2, 0, 4), ("depart", "Au départ", F, 0, 0, 1), ("gravite", "Gravité", F, 100, -1000, 1000), ("mou", "Longueur", F, 120, 5, 1000), ("raideur", "Raideur", F, 15, 0, 100), ("amorti", "Amortissement", F, 35, 0, 100),
                                                          ("vent", "Vent", F, 0, -1000, 1000), ("rafales", "Rafales", F, 50, 0, 200), ("reaction", "Réaction au mouvement", F, 100, 0, 200), ("lache", "Lâcher la fin", F, 0, 0, 100)]),
     "extrude": ("Extrusion et biseau", "Perspective", "F", [("profondeur", "Profondeur", F, 60, 0, 5000), ("direction", "Direction", F, 135, None, None), ("biseau", "Biseau", F, 0, 0, 500), ("couleur", "Côtés éclairés", C, (.8, .15, .03, 1)), ("ombre", "Côtés à l'ombre", C, (.25, .02, .06, 1)), ("lumiere", "Direction de la lumière", F, -45, None, None)]),
-    "mask": ("Masque", "Canal", "F", [("doux", "Contour progressif", F, 0, 0, 500), ("ext", "Extension", F, 0, -1000, 1000), ("opacite", "Opacité du masque", F, 100, 0, 100), ("inverse", "Inverser", F, 0, 0, 100)]),
+    "mask": ("Masque", "Canal", "F", [("doux", "Contour progressif", F, 0, 0, 500), ("ext", "Extension", F, 0, -1000, 1000), ("opacite", "Opacité du masque", F, 100, 0, 100), ("inverse", "Inverser", F, 0, 0, 100), ("qualite", "Qualité", F, 0, 0, 1)]),
     "texte": ("Animation par lettre", "Texte", "F", [("t_debut", "Début", F, 0, 0, 100), ("t_fin", "Fin", F, 100, 0, 100), ("t_decalage", "Décalage", F, 0, -100, 100), ("t_quantite", "Quantité", F, 100, -100, 100), ("t_haut", "Lissage haut", F, 0, -100, 100),
                                                    ("t_bas", "Lissage bas", F, 0, -100, 100), ("t_vitesse", "Tremblements par seconde", F, 2, 0, None), ("t_correl", "Corrélation", F, 50, 0, 100), ("t_x", "Position X", F, 0, None, None),
                                                    ("t_y", "Position Y", F, 0, None, None), ("t_ech", "Échelle", F, 100, 0, None), ("t_rot", "Rotation", F, 0, None, None), ("t_opacite", "Opacité", F, 100, 0, 100), ("t_approche", "Approche", F, 0, None, None), ("t_couleur", "Couleur", C, (1, .35, .05, 1))]),
@@ -196,6 +196,8 @@ CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques")
 CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE
 WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS
 CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()}
+FINE = ("blur", "dblur", "rblur", "glow", "shadow", "mask")      # leur réglage Qualité : 0 dans un projet d'avant, qui se rend comme avant ; 1 sur un effet tout neuf
+CHOICE |= {(k, "qualite"): ("Ancienne", "Fine") for k in FINE}
 GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")
 STEP = {("menu", "choix"), ("check", "case")}           # leurs clés ne glissent pas de l'une à l'autre
 ITEMS = 24                                              # éléments d'une liste, au plus
@@ -210,3 +212,8 @@ WIDE = 60                                               # contrôles d'un calque
 SLOTS, FIELDS = 12, max(len(t.PARAMS) for t in (fx_grains_table, boite_table, cloneur_table))                                  # effets par calque, réglages par effet
 GRID = 5                                                # une matrice plus grande se lit en texte seulement
 editing = [None, 0]                                     # (calque, numéro) de la liste dont le volet montre les éléments
+
+
+def neuf(kind, q):
+    """La valeur de ce réglage sur un effet qu'on vient de poser"""
+    return 1.0 if kind in FINE and q[0] == "qualite" else q[3]

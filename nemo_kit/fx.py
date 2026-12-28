@@ -4,7 +4,7 @@ import json
 import bpy
 from . import curves, fx_grains_trace, fx_grains_vie, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, swatch, title, unique, where
-from .fx_table import C, CATS, CHOICE, CONTROL, F, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing
+from .fx_table import C, CATS, CHOICE, CONTROL, F, FINE, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing, neuf
 from .reperes import T, scenes
 
 
@@ -118,6 +118,8 @@ def add(context, o, kind, most=SLOTS):
     for q in FX[kind][3]:
         if q[2] != L:
             declare(o, i, q)
+    if kind in FINE:
+        o[prop(i, "qualite")] = 1.0
     if kind in GROUP:                                   # effect("Point")(1) est le point entier ; dans un projet d'avant la 0.8, c'était X seul
         o[prop(i, "groupe")] = 1
     if kind == "curves":
@@ -163,7 +165,7 @@ def begin(o, i, kind):
 def reset(o, i, kind):
     """Les réglages tels qu'à la pose de l'effet"""
     for q in sorted(FX[kind][3], key=lambda q: q[2] != S):      # la liste des éléments avant le choix, qui s'y limite
-        set_param(o, i, q, q[3])
+        set_param(o, i, q, neuf(kind, q))
     if kind == "curves":
         for c in range(4):
             curves.shape(o, i, [(0, 0), (1, 1)], c)
