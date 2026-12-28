@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.7] - not released yet, for Mac, Windows and Linux
+## [0.8.7] - 2026-12-28, for Mac, Windows and Linux
 
 **New**
 - **Animate each object of your 3D scene from the comp**: unfold the 3D scene in the timeline, and its objects are there, each on its own row. Position, Rotation, Scale, the intensity of a light, the focal length of a camera: same stopwatch, same keys, same graph and same shortcuts as a layer. The row edits the object of the 3D scene itself, so the keys it already had show too.
