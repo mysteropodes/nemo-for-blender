@@ -249,4 +249,6 @@ Le 27 décembre 2026, sous Linux et sur un Mac, avec Blender 5.3.1 et Nemo Kit 0
 
 Le 28 décembre 2026, sous Linux avec Nemo Kit 0.8.6 : `etat`, `image`, `rendre` sur un nom déjà pris, `nemo.masque`, les modes de fusion, l'ordre des effets, un point de tracé, précomposer et défaire.
 
+Le même jour, sur la 0.8.7 en préparation : dupliquer un effet, retourner un calque, le glisser dans le temps, régler un texte, copier seulement une expression, garder la transparence du dessous, et `etat` qui le dit.
+
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265, WebM et son seul.

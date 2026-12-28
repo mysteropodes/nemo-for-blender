@@ -249,4 +249,6 @@ On 27 December 2026, on Linux and on a Mac, with Blender 5.3.1 and Nemo Kit 0.8.
 
 On December 28, 2026, on Linux with Nemo Kit 0.8.6: `etat`, `image`, `rendre` on a name already taken, `nemo.masque`, blending modes, effect order, a path point, pre-composing and undoing it.
 
+The same day, on 0.8.7 in preparation: duplicating an effect, flipping a layer, sliding it in time, adjusting a text, copying only an expression, preserving underlying transparency, and `etat` reporting it.
+
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265, WebM and sound only.
