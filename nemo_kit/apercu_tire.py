@@ -1,12 +1,12 @@
 """L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
 import bpy
-from . import apercu_cadre, apercu_garde, apercu_lecture, voir
+from . import apercu_cadre, apercu_cles, apercu_garde, apercu_lecture, voir
 from .tempo import holds
 from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
 
 FIN = {"RELEASE": {"LEFTMOUSE", "MIDDLEMOUSE"}, "PRESS": {"ESC", "RIGHTMOUSE", "RET"}}       # lâcher garde l'image choisie, Échap et le clic droit rendent celle d'avant
-BUDGET = .02                                            # secondes pour savoir ce qui est gardé : au-delà, la main n'attend pas
+BUDGET, APPUI = .02, .5                                 # secondes pour savoir ce qui est gardé : à chaque mouvement, et une seule fois à l'appui. Sur un gros projet, tout relire prend plus qu'un mouvement, et bien moins que de calculer chaque image du geste
 
 
 def possible(context):
@@ -16,7 +16,7 @@ def possible(context):
         return False
     if s.use_audio_scrub or s.tool_settings.use_snap_playhead or s.show_subframe or s.ak_2d and (s.ak_onion or context.mode != "OBJECT"):
         return False
-    return bool(apercu_garde.pretes(s) and apercu_garde.plan(s, BUDGET))
+    return bool(apercu_garde.pretes(s) and apercu_garde.plan(s, APPUI))
 
 
 def redessine(s):
@@ -41,6 +41,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
             return {"CANCELLED"}
         s = context.scene
         self.depart = self.f = s.frame_current
+        self.su = apercu_garde.plan(s, BUDGET)
         apercu_lecture._lit.update(scene=s.session_uid, tire=True, tex=None, f=None, region=0)
         context.window_manager.modal_handler_add(self)
         self.va(context, self.vise(context, event))
@@ -55,10 +56,17 @@ class AK_OT_head_apercu(bpy.types.Operator):
             f = round(context.region.view2d.region_to_view(event.mouse_region_x, 0)[0])
         return f if context.preferences.edit.use_negative_frames else max(0, f)
 
+    def plan(self, s):
+        """Ce qui est gardé. Une image calculée en route fait tout relire : tant que ce n'est pas fini, ce qu'on savait à l'appui reste vrai, le geste ne change pas la compo"""
+        p = apercu_garde.plan(s, BUDGET)
+        if p or not apercu_cles.en_cours():
+            self.su = p
+        return self.su
+
     def va(self, context, f):
         """Montre l'image f : gardée, elle s'affiche aussitôt ; sinon la compo y va"""
         s, L, self.f = context.scene, apercu_lecture._lit, f
-        p = apercu_garde.plan(s, BUDGET)
+        p = self.plan(s)
         k = p and p[1].get(f)
         if k in apercu_garde.RESERVE:
             apercu_garde._vie["lit"] = True

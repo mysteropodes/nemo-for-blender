@@ -28,6 +28,8 @@ def gardee(v, s):
     f = apercu_lecture.tete(s)
     if v.fait[1] == f or v.vue != "CAMERA" or v.vide() or s != voir.ouverte():
         return None
+    if apercu_lecture.image() is not None:              # la vue la montre déjà : la même
+        return apercu_lecture._lit["tex"]
     k = (apercu_cles.derniere(s) or {}).get(f)
     return apercu_garde.RESERVE.prend(k) if k in apercu_garde.RESERVE else None
 
