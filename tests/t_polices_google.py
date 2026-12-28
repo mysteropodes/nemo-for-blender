@@ -67,6 +67,17 @@ ok("deux clics de suite : la dernière gagne", "Pacifico" in o.data.font.filepat
 U.veut("Anton", "4"); U.S["fermee"] = True; attends(); ok("fenêtre fermée avant l'arrivée : elle se pose quand même", "Anton" in o.data.font.filepath and not U.S, o.data.font.filepath)
 ok("il ne reste que la police gardée", len([f for f in bpy.data.fonts if f.filepath != "<builtin>"]) == 1, [f.filepath for f in bpy.data.fonts])
 
+# ---------- depuis un script : une seule commande, sans fenêtre
+Z["mode"] = ""
+def refuse_op(police, forme="Regular"):
+    try: bpy.ops.nemo_kit.google_font(police=police, forme=forme); return ""
+    except RuntimeError as e: return str(e)
+def refuse_net(): U.en_ligne = lambda: False; Z["vus"].clear(); e = refuse_op("Roboto"); U.en_ligne = lambda: True; return e
+ok("script : la police demandée est posée et mise dans le projet", not refuse_op("playfair display", "bold italic") and "PlayfairDisplay-BoldItalic" in o.data.font.filepath and o.data.font.packed_file and not U.S, o.data.font.filepath)
+ok("script : la même encore ne l'ajoute pas deux fois", not refuse_op("Playfair Display", "Bold Italic") and len([f for f in bpy.data.fonts if "Playfair" in f.filepath]) == 1)
+garde = o.data.font; e = refuse_op("Police Inventée"), refuse_op("Lobster", "Bold"), refuse_net()
+ok("script : nom, style ou réseau qui manquent, la raison est dite et rien ne change", "Google Fonts" in e[0] and "Regular" in e[1] and "accès à Internet" in e[2] and not Z["vus"] and o.data.font == garde, e)
+
 # ---------- animé lettre par lettre, puis rouvert sans le fichier
 Z["mode"] = ""; bpy.ops.nemo_kit.animate_text(style=next(iter(text_prets.PRESETS)))
 ouvre(); U.veut("Lobster", "4"); attends(); U._fini(); bpy.context.view_layer.update()

@@ -9,6 +9,7 @@ from .reperes import T
 
 FIND = [("Google Fonts…", "police, typo, typographie, font, typeface, web font, télécharger une police", "nemo_kit.google_font", {}, 0)]
 S = {}                                                  # la fenêtre ouverte, ou la police qu'on attend encore après l'avoir fermée
+HORS_LIGNE = "Blender n'a pas accès à Internet : l'autoriser dans Préférences › Système › Accès en ligne"
 _styles = {"nom": None, "L": [("4", "Regular", "")]}    # Blender relit ces textes : on les garde
 
 
@@ -72,7 +73,7 @@ def veut(nom, s):
     if f is not None:
         return _pose(f)
     if not en_ligne():
-        S["dit"] = "Blender n'a pas accès à Internet : l'autoriser dans Préférences › Système › Accès en ligne"
+        S["dit"] = HORS_LIGNE
         return
     t = S.get("travail")
     if t is None or not t.occupe:
@@ -119,6 +120,29 @@ def _pose(f):
     if S.get("fermee"):
         _fini()
         bpy.ops.ed.undo_push(message="Google Fonts")
+
+
+def tout_de_suite(L, nom, style):
+    """Sans fenêtre, depuis un script : cette police sur ces textes. Lève G.Refus, avec la raison"""
+    vrai = next((n for n in G.liste() if n.lower() == nom.strip().lower()), None)
+    if vrai is None:
+        raise G.Refus(f"Cette police n'est pas dans Google Fonts : {nom}")
+    s = next((s for s in G.liste()[vrai][1] if G.nom_style(s).lower() == style.strip().lower()), None)
+    if s is None:
+        raise G.Refus(f"Styles de cette police : {', '.join(map(G.nom_style, G.liste()[vrai][1]))}")
+    f = dans_le_projet(vrai, s)
+    if f is None:
+        if not en_ligne() and s not in G.gardees(dossier()).get(vrai, ()):
+            raise G.Refus(HORS_LIGNE)
+        p = G.prend(dossier(), vrai, s)
+        try:
+            f = charge(p)
+        except RuntimeError:
+            os.remove(p)
+            raise G.Refus("Cette police est illisible : la choisir à nouveau") from None
+        S.clear()
+    for o in L:
+        o.data.font = f
 
 
 def _aux_lettres(f):
@@ -220,6 +244,9 @@ class AK_OT_google_font(bpy.types.Operator):
     rang: IntProperty(name="Police", description="Cliquer pour l'essayer dans la vue", default=-1, update=_choisi, options={"SKIP_SAVE", "HIDDEN"})
     style: EnumProperty(name="Style", items=_liste_styles, update=_style, translation_context="Styles de Google Fonts", options={"SKIP_SAVE"})
 
+    police: StringProperty(name="Nom de la police", description="Pour un script : sans fenêtre, la met tout de suite sur les textes choisis", options={"SKIP_SAVE", "HIDDEN"})
+    forme: StringProperty(name="Nom du style", description="Pour un script : Regular, Bold, Light Italic…", default="Regular", options={"SKIP_SAVE", "HIDDEN"})
+
     @classmethod
     def poll(cls, context):
         if context.object is None or context.object.type != "FONT":
@@ -264,7 +291,14 @@ class AK_OT_google_font(bpy.types.Operator):
         else:
             l.label(text="La police sera mise dans le projet", icon="CHECKMARK")
 
-    def execute(self, _context):
+    def execute(self, context):
+        if self.police:
+            try:
+                tout_de_suite(textes(context), self.police, self.forme)
+            except G.Refus as e:
+                self.report({"ERROR"}, str(e))
+                return {"CANCELLED"}
+            return {"FINISHED"}
         if not S.get("voulu") or S.get("dit"):
             mal = S.get("dit")
             _remet()

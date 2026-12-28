@@ -24,5 +24,14 @@
 "Les lettres choisies la prendront à la fermeture": "The selected letters will take it when you close",
 "La police sera mise dans le projet": "The font will be stored in the project",
 "Téléchargement de la police : elle se pose dès qu'elle arrive": "Downloading the font: it is applied as soon as it arrives",
-"Cliquer pour l'essayer dans la vue": "Click to try it in the view"
+"Cliquer pour l'essayer dans la vue": "Click to try it in the view",
+"Clique sur Google Fonts…, choisis un nom pour l'essayer, puis Garder.": "Click Google Fonts…, pick a name to try it, then Keep.",
+"Google Fonts… demande l'accès en ligne, dans Préférences › Système. Sans lui, clique sur Passer.": "Google Fonts… needs online access, in Preferences › System. Without it, click Skip.",
+"Change la police": "Change the font",
+"Cette police n'est pas dans Google Fonts : {0}": "This font is not in Google Fonts: {0}",
+"Styles de cette police : {0}": "Styles of this font: {0}",
+"Nom de la police": "Font name",
+"Pour un script : sans fenêtre, la met tout de suite sur les textes choisis": "For a script: no window, applies it to the selected texts right away",
+"Nom du style": "Style name",
+"Pour un script : Regular, Bold, Light Italic…": "For a script: Regular, Bold, Light Italic…"
 }
