@@ -1,5 +1,5 @@
 """La souris sur Projet, Propriétés ou Kease : les raccourcis d'After agissent sur la compo et la timeline. Dans un champ, on écrit ; dans un autre espace de Blender, rien ne change"""
-import importlib.util, os, sys; sys.path.insert(0, os.path.dirname(__file__))
+import importlib.util, os, sys, types; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from bl_ext.user_default.nemo_kit import tools, touches_volets, units
 at, CMD, R = [rien] * 3, {"oskey": True} if sys.platform == "darwin" else {"ctrl": True}, {}
@@ -31,6 +31,32 @@ for nom in ("Projet", "Propriétés", *(["Kease"] if importlib.util.find_spec("b
     Q += [lambda: (S().frame_set(30), T.pick(bpy.context, [O("A")])), rien, sur(nom, "K"), *at, v("K va à la clé suivante", lambda: S().frame_current == 50, etat), sur(nom, "J"), *at, v("J à la précédente", lambda: S().frame_current == 10, lambda: S().frame_current), lambda: T.hide_all(bpy.context) if hasattr(T, "hide_all") else O("A").__setitem__("ak_vu", ""), rien,
           sur(nom, "P"), *at, v("P montre la position", lambda: "location" in T.shown(O("A")), lambda: T.shown(O("A"))), sur(nom, "P"), *at, sur(nom, "W"), *at, v("W : l'outil Rotation", lambda: outil() == "ROTATE", outil), sur(nom, "V"), *at, v("V : l'outil Sélection", lambda: outil() == "SELECT", outil),
           lambda: R.update(n=n()), sur(nom, "D", **CMD), *at, v("Cmd+D duplique", lambda: n() == R["n"] + 1, lambda: (R["n"], n())), sur(nom, "Z", **CMD), *at, *at, v("Cmd+Z l'annule", lambda: n() == R["n"], lambda: (R["n"], n())), lambda: T.pick(bpy.context, [O("A")]), lambda: R.update(end=(S().frame_start, S().frame_end)), sur(nom, "END", **CMD), *at, sur(nom, "HOME", **CMD), *at, v("Cmd+Fin et Cmd+Début ne changent pas la durée de la compo", lambda: (S().frame_start, S().frame_end) == R["end"], lambda: (R["end"], S().frame_start, S().frame_end)), sur(nom, "DEL"), *at, v("Suppr n'efface pas le calque", lambda: n() == R["n"], n), esc, rien]
+def champ():
+    """Le champ Opacité de Propriétés : place relevée sur une capture de 1800 x 1100"""
+    q = W().width / 1800; return 1676 * q, W().height - 222 * q
+def sur_champ(k, part, **m):
+    """La touche, souris sur un champ ; part : elle vient de le quitter pour le bas du volet"""
+    def f():
+        x, y = champ(); ev(x - 6, y); ev(x, y)
+        if part: a = volets()["Propriétés"]; x, y = a.x + a.width * .5, a.y + 60; ev(x, y)
+        ev(x, y, k, "PRESS", **m); ev(x, y, k, "RELEASE", **m)
+        for q in ("OSKEY", "LEFT_CTRL", "LEFT_ALT"): ev(x, y, q, "RELEASE")
+    return f
+def sous():
+    """Le réglage que Blender voit sous la souris"""
+    a = volets()["Propriétés"]
+    for r in a.regions:
+        with bpy.context.temp_override(window=W(), area=a, region=r):
+            if bpy.context.property: return bpy.context.property[1]
+pilotes = lambda: sum(len(o.animation_data.drivers) for o in S().objects if o.animation_data)
+prend = lambda *p: touches_volets.cle_de_blender(types.SimpleNamespace(property=p or None))
+Q += [lambda: ev(*champ()), *at, lambda: ok("la souris est sur le champ Opacité", "opacity" in (sous() or ""), sous())]
+for quoi, part in (("souris sur un champ", False), ("souris qui vient de le quitter", True)):
+    v = lambda t, c, i=lambda: "", quoi=quoi: lambda: ok(f"{quoi} : {t}", c(), i())
+    Q += [lambda: (S().frame_set(30), T.pick(bpy.context, [O("A")]), R.update(n=n(), p=pilotes(), s=T.span_of(O("A"), S()))), rien, rien, sur_champ("K", part), *at, v("K va à la clé suivante", lambda: S().frame_current == 50 and not len(S().keying_sets), etat),
+          sur_champ("I", part), *at, v("I va au début du calque", lambda: S().frame_current == R["s"][0], lambda: (S().frame_current, R["s"])), lambda: S().frame_set(20), rien, sur_champ("I", part, alt=True), *at, v("Alt+I coupe ici", lambda: T.span_of(O("A"), S()) == (20, R["s"][1]), lambda: (R["s"], T.span_of(O("A"), S()))), sur("Propriétés", "Z", **CMD), *at, *at,
+          sur_champ("D", part, **CMD), *at, v("Cmd+D duplique, sans poser de pilote", lambda: (n(), pilotes()) == (R["n"] + 1, R["p"]), lambda: (R["n"], n(), R["p"], pilotes())), sur("Propriétés", "Z", **CMD), *at, *at, esc, rien]
+Q += [lambda: ok("I pose encore la clé d'un réglage que Blender sait animer", [prend(), prend(O("A"), "ak_opacity", 0), prend(O("A"), "location", 0), prend(O("A"), '["ak_fx"]', 0), prend(bpy.context.window_manager, "name", 0)] == [False, False, True, True, False])]
 def ailleurs():
     """Un autre espace de travail, avec un éditeur NLA de Blender sur la même compo"""
     R["ws"] = W().workspace; W().workspace = next(w for w in bpy.data.workspaces if not units.at_space(w) and w != W().workspace)
