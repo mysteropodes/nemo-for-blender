@@ -10,7 +10,7 @@ BLEU = (.0, .23, 1, 1)
 # (clé du groupe, titre, ouvert au départ, [(réglage, nom, genre, départ, mini, maxi)])
 GROUPS = (
     ("smots", "Mots soulignés", True, [
-        ("par", "Souligner", F, 0, 0, 2), ("lesquels", "Lesquels", S, "", None, None), ("mesure", "Largeur prise sur", F, 0, 0, 1)]),
+        ("par", "À souligner", F, 0, 0, 2), ("lesquels", "Lesquels", S, "", None, None), ("mesure", "Largeur prise sur", F, 0, 0, 1)]),
     ("strait", "Trait du soulignement", True, [
         ("style", "Style", F, PLEIN, 0, 3), ("couleur", "Couleur", C, BLEU), ("opacite", "Opacité", F, 100, 0, 100), ("epais", "Épaisseur", F, 9, .1, 300), ("ecart", "Écart avec le texte", F, 10, -200, 200),
         ("rond", "Bouts arrondis", F, 100, 0, 100), ("debord", "Dépasse de chaque côté", F, 0, -100, 200), ("tiret", "Longueur des tirets", F, 28, 1, 500), ("vide", "Intervalle", F, 11, .5, 500),
