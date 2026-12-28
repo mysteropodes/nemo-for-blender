@@ -13,6 +13,8 @@
   Good to know: it corrects layers (path, position, opacity, effects), not the points of a bent image.
 - **A drawn mask follows the video**: *Follow the Video*, under the list of masks. The path gets one keyframe per frame, with position, rotation and scale. Correct it with the pen where it drifts, then run it again from there: what comes before does not move.
 - **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
+- **Keep working while it renders**: exports and the render queue now run in a second Blender, without a window, on a copy of your project. What you change afterwards does not go into the file. The progress shows above the comp and in the *Render* tab, with the time left and a button to stop. Start another export meanwhile: it waits for its turn. Closing Blender does not stop a render that has started.
+  Good to know: it takes its share of memory and graphics card, so a heavy project slows both down. Turn off *Render in the background* in the *Render* tab to go back to the previous way. The GIF export and the versions sent to Kitsu still render in the open Blender.
 
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.

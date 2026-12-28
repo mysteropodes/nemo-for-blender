@@ -49,6 +49,8 @@ blender -b [projet.blend] --python-exit-code 1 --python outils/nemo.py -- <ordre
 
 **Ton projet n'est pas réécrit** : seul `script --vers` enregistre, là où tu le dis. `image` remplace un fichier du même nom sans demander. `rendre` n'écrase pas un film : si le nom est pris, il écrit à côté, sous `film 2.mp4`, et la réponse dit où.
 
+**Dans un Blender ouvert**, `bpy.ops.nemo_kit.export(...)` et la file de rendu rendent la main tout de suite : le film se fait dans un second Blender, d'après le projet tel qu'il est à cet instant. Pour savoir s'il est fini, regarde `rendu_fond.LOTS` (vide quand tout est rendu) et `rendu_fond.FIN` (`etat`, `fichier`). Pour attendre le film dans le même Blender, décoche *Rendre en arrière-plan* dans les préférences du kit. Depuis un terminal, rien ne change : `rendre` répond une fois le film écrit.
+
 ### Du début à la fin
 
 [`exemples/annonce.jsx`](exemples/annonce.jsx) fait une compo avec une carte floue qui glisse et un titre qui tremble :

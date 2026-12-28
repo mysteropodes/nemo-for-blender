@@ -215,6 +215,9 @@ class AK_OT_export(Options, bpy.types.Operator):
         l = self.layout
         l.use_property_split, l.use_property_decorate = True, False
         draw(l, self, context.scene)
+        from . import renders
+        for f in renders.VOLET[1:]:
+            f(l)
 
     def execute(self, context):
         s, path = context.scene, stem(bpy.path.abspath(self.filepath))
@@ -228,16 +231,20 @@ class AK_OT_export(Options, bpy.types.Operator):
         if self.kind == "SOUND" and not audible(s):
             self.report({"INFO"}, "Aucun son dans cette compo")
             return {"CANCELLED"}
+        pris = renders.pris()
         if self.kind == "PNG" and os.path.isdir(path) and any(os.path.splitext(f)[1].lower() in export_images.FINS for f in os.listdir(path)):
             path = wanted = os.path.join(path, bpy.path.clean_name(s.name))      # un dossier où il y a déjà des images : la suite prend le nom de la compo
-            path = stem(renders.free(path, "PNG", (), self))
+            path = stem(renders.free(path, "PNG", pris, self))
         else:
-            wanted, path = path, stem(renders.free(path, self.kind, (), self)) if self.kind != "PNG" or not os.path.isdir(path) else path
-        if not renders.once(context, self, path):
+            wanted, path = path, stem(renders.free(path, self.kind, pris, self)) if self.kind != "PNG" or not os.path.isdir(path) else path
+        fond = renders.a_part() if self.kind != "SOUND" else None
+        if not (fond.exporte(context, self, path) if fond else renders.once(context, self, path)):
             self.report({"WARNING"}, "Le rendu n'a pas pu se faire")
             return {"CANCELLED"}
         if path != wanted:
             self.report({"INFO"}, f"Ce fichier existait déjà : enregistré sous « {os.path.basename(path)}{ending(self.kind, self)} »")
+        elif fond:
+            self.report({"INFO"}, "Le rendu se fait en arrière-plan : tu peux continuer à travailler")
         elif self.kind == "SOUND":
             self.report({"INFO"}, f"Son enregistré : {os.path.basename(path)}{ending(self.kind, self)}")
         return {"FINISHED"}

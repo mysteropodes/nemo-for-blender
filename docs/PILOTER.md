@@ -49,6 +49,8 @@ blender -b [project.blend] --python-exit-code 1 --python outils/nemo.py -- <orde
 
 **Your project is not overwritten**: only `script --vers` saves, where you say. `image` replaces a file of the same name without asking. `rendre` does not overwrite a movie: if the name is taken, it writes next to it, as `film 2.mp4`, and the answer says where.
 
+**In an open Blender**, `bpy.ops.nemo_kit.export(...)` and the render queue return at once: the movie is made in a second Blender, from the project as it is at that moment. To know when it is done, read `rendu_fond.LOTS` (empty once everything is rendered) and `rendu_fond.FIN` (`etat`, `fichier`). To wait for the movie in the same Blender, turn off *Render in the background* in the kit's preferences. From a terminal nothing changes: `rendre` answers once the movie is written.
+
 ### From start to finish
 
 [`exemples/annonce.jsx`](exemples/annonce.jsx) makes a comp with a blurred card that slides and a title that wiggles:
