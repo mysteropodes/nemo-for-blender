@@ -16,7 +16,7 @@
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
 
-## [0.8.7] - not released yet, for Mac, Windows and Linux
+## [0.8.7] - 2026-12-28, for Mac, Windows and Linux
 
 **New**
 - **Animate each object of your 3D scene from the comp**: unfold the 3D scene in the timeline, and its objects are there, each on its own row. Position, Rotation, Scale, the intensity of a light, the focal length of a camera: same stopwatch, same keys, same graph and same shortcuts as a layer. The row edits the object of the 3D scene itself, so the keys it already had show too.
