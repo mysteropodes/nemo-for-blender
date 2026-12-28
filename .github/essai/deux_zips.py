@@ -1,7 +1,7 @@
 """Tire de l'ancien zip public le zip principal, sans la roue Windows ARM, et l'index à deux entrées. deux_zips.py <ancien.zip> <index.json> <dossier>"""
 import hashlib, json, os, re, shutil, sys, zipfile
 old, index, out = sys.argv[1:]
-V = "0.8.6"; A, B = f"nemo_kit-{V}.zip", f"nemo_kit-{V}-windows-arm.zip"
+V = "0.8.6"; A, B = f"nemo_kit-{V}-windows-x64-mac-linux.zip", f"nemo_kit-{V}-windows-arm.zip"
 os.makedirs(out, exist_ok=True); shutil.copy(old, f"{out}/{B}")
 with zipfile.ZipFile(old) as z, zipfile.ZipFile(f"{out}/{A}", "w", zipfile.ZIP_DEFLATED) as w:
     for i in z.infolist():
