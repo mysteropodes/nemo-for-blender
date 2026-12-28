@@ -1,7 +1,7 @@
 """Garde une compo d'accord avec la scène 3D qu'elle montre (decor.py) : un objet ou une lumière ajoutés, une autre caméra, un autre format.
 Bouger, animer ou repeindre un objet ne demande rien : le calque montre l'objet lui-même."""
 import bpy
-from . import decor
+from . import decor, decor_duree, matiere3d
 from .decor_marques import MARQUE, du, est
 from .reperes import T, at_space, backstage, gesture
 
@@ -52,6 +52,11 @@ def _du(c):
     return e is True or isinstance(e, tuple) and e[0] != e[1]
 
 
+def _montrees(W):
+    """Les scènes 3D que montrent les fenêtres"""
+    return {s for s in (w.scene.get(MARQUE) for w in W) if isinstance(s, bpy.types.Scene)}
+
+
 def _later():
     x = bpy.context
     if gesture() or x.mode != "OBJECT" or bpy.app.is_job_running("RENDER") or x.screen and x.screen.is_animation_playing:
@@ -62,7 +67,8 @@ def _later():
         for q in x.window_manager.windows:
             _contours(q)
         L = [c for c in {q.scene for q in x.window_manager.windows} if MARQUE in c and _du(c)]
-        if any([decor.accorder(c) for c in L]) or _dette[0]:
+        L = [decor.accorder(c) for c in L] + [f(s) for s in _montrees(x.window_manager.windows) for f in (matiere3d.accorde, decor_duree.accorde)]
+        if any(L) or _dette[0]:
             _dette[0] = False
             decor.menage()
             bpy.ops.ed.undo_push(message="Scène 3D")    # un changement sans étape à lui ferait tomber Blender à l'annulation
@@ -111,7 +117,7 @@ def _undone(*_a):
 def _before(*_a):
     """Avant un rendu ou un enregistrement : tout est d'accord"""
     if bpy.context.mode == "OBJECT":
-        if any([decor.accorder(c) for c in compos()]) and not bpy.app.background:
+        if any([decor.accorder(c) for c in compos()] + [f(c[MARQUE]) for f in (matiere3d.accorde, decor_duree.accorde) for c in compos() if isinstance(c[MARQUE], bpy.types.Scene)]) and not bpy.app.background:
             _dette[0] = True
             _watch(None)
 

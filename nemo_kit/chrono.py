@@ -1,5 +1,5 @@
 """Le chronomètre d'une propriété : une première clé, ou plus aucune"""
-from . import anchor, ancre, expr_notes, expr_valeurs, fx_pile, index, reperes, source_text, trace, traj, traj_cles
+from . import anchor, ancre, decor_marques, expr_notes, expr_valeurs, fx_pile, index, reperes, source_text, trace, traj, traj_cles
 from .courbes import _drop
 from .decor_objets import porte
 from .reperes import T
@@ -32,7 +32,7 @@ def stopwatch(context, o, p):
                 else:
                     R[p]["base"] = w
                 expr_notes._save(o, R)
-            o.update_tag()
+            decor_marques.rafraichit(o)
             return
         v = o.path_resolve(p)
         v = v.copy() if hasattr(v, "copy") else v
@@ -45,7 +45,7 @@ def stopwatch(context, o, p):
             setattr(*porte(o, p), v)
         except (AttributeError, TypeError):
             o[p[2:-2]] = v
-            o.update_tag()
+            decor_marques.rafraichit(o)
         return
     if p == reperes.OPA:
         t.prepare_opacity(o)

@@ -1,7 +1,7 @@
 """Les lignes des objets d'une scène 3D dans la timeline : leur dessin, le survol, les clics et le clic droit. Ce qu'elles montrent est dit dans decor_objets.py"""
 import bpy
 from bpy.props import EnumProperty
-from . import decor_objets as objets, tl_places
+from . import decor_duree, decor_objets as objets, tl_places
 from .decor_marques import MARQUE, ailleurs, du
 from .gfx import fit, icon
 from .liste_calque import INDENT, glow, switch, type_icon
@@ -52,11 +52,11 @@ def ligne(L, x, path, y0, y1, d):
 
 
 def barre(p, sc, x, path, y0, y1, px, u):
-    """Dans la zone des barres : l'objet dure autant que la scène 3D"""
+    """Dans la zone des barres : l'objet dure autant que la scène 3D, tant qu'on n'a pas tiré les bouts de sa barre"""
     k = du(sc)
     if k is None or path.startswith(objets.COL):
         return
-    a, b = T().span_of(k, sc)
+    a, b = decor_duree.montree(sc, x)
     p.rect(px(a), y0 + u(6), px(b + 1), y1 - u(6), T().tint_of(x) + (.12 if objets.eteint(x) else .32,), u(4))
 
 
@@ -156,6 +156,9 @@ class AK_MT_decor_objet(bpy.types.Menu):
     def draw(self, context):
         for do, nom, i in (("OPEN", "Ouvrir dans la scène 3D", "SCENE_DATA"), ("ANIM", "Montrer ce qui est animé", "KEYFRAME_HLT"), ("SHUT", "Replier tous les objets", "TRIA_RIGHT")):
             self.layout.operator("nemo_kit.decor_objet", text=nom, icon=i).do = do
+        if any(decor_duree.duree(o) for o in objets.pris(context.scene)):
+            self.layout.separator()
+            self.layout.operator("nemo_kit.decor_duree", text="Durer autant que la scène 3D", icon="ARROW_LEFTRIGHT").do = "TOUT"
 
 
 classes = (AK_OT_decor_objet, AK_MT_decor_objet)

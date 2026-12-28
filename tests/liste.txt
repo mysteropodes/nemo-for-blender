@@ -653,8 +653,10 @@ p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
 p t_decor ailleurs
 p t_decor_objets
+p t_matiere3d
 f decor_ecran
 f decor_objets_ecran
+f matiere3d_ecran
 f decor_coupe_ecran
 l t_kitsu
 f ralenti

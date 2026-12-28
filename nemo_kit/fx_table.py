@@ -1,6 +1,6 @@
 """La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent."""
 from . import boite_table, cloneur_table, fx_grains_table
-from . import fx_table_085, fx_table_plus
+from . import fx_table_085, fx_table_3d, fx_table_plus
 
 C, F, L = "couleur", "nombre", "calque"
 I, S, J = "int", "txt", "js"                            # nombre entier ; texte ; tableau, objet ou matrice écrits en JavaScript
@@ -143,7 +143,7 @@ FX = {
                                                           ("bdx", "Bas droite X", F, 0, None, None), ("bdy", "Bas droite Y", F, 0, None, None), ("b2x", "Bas, poignée droite X", F, 0, None, None), ("b2y", "Bas, poignée droite Y", F, 0, None, None), ("b1x", "Bas, poignée gauche X", F, 0, None, None), ("b1y", "Bas, poignée gauche Y", F, 0, None, None),
                                                           ("bgx", "Bas gauche X", F, 0, None, None), ("bgy", "Bas gauche Y", F, 0, None, None), ("g2x", "Gauche, poignée basse X", F, 0, None, None), ("g2y", "Gauche, poignée basse Y", F, 0, None, None), ("g1x", "Gauche, poignée haute X", F, 0, None, None), ("g1y", "Gauche, poignée haute Y", F, 0, None, None)]),
 }
-CATS = ("Flou et netteté", "Correction colorimétrique", "Canal", "Génération", "Style", "Perspective", "Déformation", "Bruit et grain", "Simulation", "Temps", "Transition", "Masquage par transparence", "Texte", "Formes", "Contrôles")
+CATS = ("Flou et netteté", "Correction colorimétrique", "Canal", "Génération", "Style", "Perspective", "Déformation", "Bruit et grain", "Simulation", "Temps", "Transition", "Masquage par transparence", "Texte", "Formes", "Objets 3D", "Contrôles")
 CONTROL = {"slider", "angle", "color", "check", "point", "layer", "point3", "menu", "integer", "string", "array", "object", "matrix"}      # ne changent rien à l'image : des réglages pour les expressions
 # noms anglais d'After, pour effect("Slider Control")("Slider")
 TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Control"), "angle": ("Angle Control", "Paramètre angle", "ADBE Angle Control"), "color": ("Color Control", "Paramètre couleur", "ADBE Color Control"),
@@ -163,7 +163,8 @@ TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Con
           "spectrum": ("Audio Spectrum", "Spectre audio", "ADBE AudSpect"), "scope": ("Audio Waveform", "Forme d'onde audio", "ADBE AudWave"), "shift": ("Time Displacement", "ADBE Time Displacement"),
           "shatter": ("Shatter", "Fragmenter", "Card Dance", "Pixel Polly", "ADBE Shatter"), "grains": ("Particle Playground", "CC Particle World", "CC Particle Systems II", "Particle Systems II", "ADBE Playgnd"), "particles": ("Simple Particles",),
           "lut": ("Apply Color LUT", "Appliquer la LUT de couleur", "ADBE Apply Color LUT2"), "choke": ("Simple Choker", "Matte Choker", "Refine Soft Matte", "Réduire le cache", "ADBE Simple Choker", "ADBE Matte Choker"), "bezier": ("Bezier Warp", "Bezier Mesh", "Déformation de Bézier", "ADBE BEZMESH")}
-FX.update(fx_table_plus.FX | fx_table_085.FX)
+FX.update(fx_table_plus.FX | fx_table_085.FX | fx_table_3d.FX)
+FX.update({k: (*FX[k][:2], FX[k][2] + fx_table_3d.SUR, FX[k][3]) for k in (*fx_table_3d.COULEURS, "wipe")})
 TITLES.update(fx_table_plus.TITLES | fx_table_085.TITLES)
 # nos noms d'avant la 0.7.0 : les expressions, les scripts et la recherche les comprennent toujours
 OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre portée", "trim": "Réduire les tracés", "boole": "Fusionner les tracés", "corner": "Arrondir les angles", "offset": "Décaler les tracés", "pucker": "Contraction et dilatation", "zigzag": "Zigzag",
@@ -193,7 +194,7 @@ CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "join
 CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum", "scope")}, **{(k, "ligne"): ("Entre deux points", "Le tracé du calque") for k in ("spectrum", "scope")}, ("spectrum", "cote"): ("Des deux côtés", "Au-dessus", "En dessous"),
            ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
-CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE
+CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_3d.CHOICE
 WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS
 CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()}
 GROUP = {"point": ("Point", ("px", "py"), "ADBE Point Control-0001"), "point3": ("Point 3D", ("px", "py", "pz"), "3D Point", "ADBE Point3D Control-0001")}      # réglages lus ensemble, en tableau : effect("Point")("Point")

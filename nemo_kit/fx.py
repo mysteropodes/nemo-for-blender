@@ -2,7 +2,7 @@
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
 import bpy
-from . import curves, fx_grains_trace, fx_grains_vie, fx_pile
+from . import curves, decor_marques, fx_grains_trace, fx_grains_vie, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, swatch, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing
 from .reperes import T, scenes
@@ -27,7 +27,7 @@ def put_text(o, i, q, v):
     o[prop(i, q[0])] = v
     if q[0] == "elements" and not expr_notes.on(o, path(i, "choix")):
         o[prop(i, "choix")] = min(o.get(prop(i, "choix"), 1), len(items(o, i)))
-    o.update_tag()
+    decor_marques.rafraichit(o)
     return None
 
 
@@ -40,7 +40,7 @@ def set_param(o, i, q, v):
             o.pop(prop(i, q[0]), None)
         else:
             o[prop(i, q[0])] = v
-        o.update_tag()
+        decor_marques.rafraichit(o)
         if q[0] != "calque":                            # une carte se branche dans la matière ou la géométrie
             rebuild(o)
         return
@@ -56,7 +56,7 @@ def set_param(o, i, q, v):
         if o.get(prop(i, "tour")) == a:
             o[prop(i, "tour")] = b
     o[prop(i, q[0])] = v
-    o.update_tag()
+    decor_marques.rafraichit(o)
     if any((k, q[0]) in CHOICE for n, k, _on in stack(o) if n == i):
         rebuild(o)
 
@@ -80,22 +80,25 @@ def save(o, st):
 
 def rebuild(o):
     """Reconstruit tout ce que la pile du calque demande : matière, géométrie, ou composite de la compo."""
-    from . import dossier, follow, fx_build, fx_color, fx_comp, fx_shift, fx_turn
+    from . import dossier, follow, fx_build, fx_color, fx_comp, fx_shift, fx_turn, matiere3d
     complete(o)
+    if matiere3d.a_nous(o):
+        matiere3d.refait(o)
+        return
     follow.build(o)
     fx_turn.build(o)
     if dossier.is_ctl(o):
         fx_pile.REFAIRE[0](o)
         return
     if o.get("ak_adjust"):
-        o.update_tag()                                  # sinon les réglages tout neufs se lisent à zéro
+        decor_marques.rafraichit(o)                                  # sinon les réglages tout neufs se lisent à zéro
         for s in scenes(o):
             fx_comp.build(s)
         return
     fx_build.build(o)
     fx_color.build(o)
     fx_shift.sweep()
-    o.update_tag()
+    decor_marques.rafraichit(o)
 
 
 def declare(o, i, q):

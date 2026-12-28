@@ -5,7 +5,7 @@ import time
 import traceback
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import comp_layer, dossier, expr, expr_commandes, expr_notes, expr_saisie, expr_valeurs, fx_pile, liens_lus, reperes, tl_appui, tl_defile, tl_rows
+from . import comp_layer, decor_objets, dossier, expr, expr_commandes, expr_notes, expr_saisie, expr_valeurs, fx_pile, liens_lus, reperes, tl_appui, tl_defile, tl_rows
 from .expr_dessin import ICONS, active
 from .expr_saisie import EX, Edit, Zone, _scroll, clip_set, close, fold, folds, has, height, is_open, line_h, path_in, source
 from .machine import CMD
@@ -475,6 +475,9 @@ class AK_OT_expr_open(bpy.types.Operator):
         return bool(T()) and context.object is not None
 
     def execute(self, context):
+        if decor_objets.pris(context.scene):
+            self.report({"INFO"}, "Un objet 3D ne prend pas d'expression : lui donner des clés, ou le ranger sous un parent")
+            return {"CANCELLED"}
         p = self.path or context.window_manager.ak_expr_path or "location"
         if not edit(context, context.object, p):        # pas de timeline à l'écran, ou calque caché : la petite fenêtre
             bpy.ops.nemo_kit.expr_text("INVOKE_DEFAULT", path=p, ci=self.ci)

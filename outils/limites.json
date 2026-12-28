@@ -255,6 +255,7 @@
    "fx_shift",
    "fx_table",
    "fx_table_085",
+   "fx_table_3d",
    "fx_table_plus",
    "fx_time",
    "fx_tons",
@@ -422,7 +423,15 @@
    "decor_marques",
    "decor_objets",
    "decor_pose",
-   "decor_veille"
+   "decor_veille",
+   "decor_duree",
+   "decor_duree_lue",
+   "matiere3d",
+   "matiere3d_projet",
+   "matiere3d_aspects",
+   "matiere3d_effets",
+   "matiere3d_formes",
+   "matiere3d_noeuds"
   ],
   "interface": [
    "actions",
@@ -704,7 +713,9 @@
    "masques_ui",
    "decor_liste",
    "decor_vise",
-   "decor_ui"
+   "decor_ui",
+   "decor_duree_ui",
+   "matiere3d_ui"
   ]
  },
  "en_rond": 18,
