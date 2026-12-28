@@ -199,6 +199,7 @@ o.name = "Carte"
 | animer ce réglage | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | écrire une expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
 | changer le mode de fusion | `O.set_mode(mode="MULTIPLY")` |
+| changer la qualité d'un flou | `O.fx_choice(i=1, key="qualite", v=1)` : 1 pour « Fine », 0 pour « Ancienne ». Pour Flou, Flou filé, Flou zoom et rotation, Lueur, Ombre et Masque. Un effet ajouté part à 1. Écrire directement dans `fx1_qualite` ne refait pas l'effet |
 | ranger un effet au-dessus d'un autre | `O.fx_place(i=3, avant=1)` : l'effet 3 passe juste avant l'effet 1 ; `avant=0`, tout en bas |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |

@@ -199,6 +199,7 @@ o.name = "Card"
 | animate that setting | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
 | write an expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
 | change the blending mode | `O.set_mode(mode="MULTIPLY")` |
+| change the quality of a blur | `O.fx_choice(i=1, key="qualite", v=1)`: 1 for *Fine*, 0 for *Previous*. For Blur, Motion Streak, Zoom and Spin Blur, Glow, Shadow and Mask. An effect you add starts at 1. Writing `fx1_qualite` directly does not redraw the effect |
 | put an effect above another | `O.fx_place(i=3, avant=1)`: effect 3 goes right before effect 1; `avant=0`, to the bottom |
 | move a point of a path | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()`: 1 is 100 pixels, Y goes up |
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
