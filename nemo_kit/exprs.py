@@ -120,7 +120,7 @@ def _dep_sig(d):
             o = bpy.data.objects.get(d[1])
             v = attr(o, d[2]) if o else None
         elif k == "C":
-            v = _comp(d[1], d[2])
+            v = _comp(d[1], d[2]) if _scene(d[1]) else None      # une compo supprimée : son expression le dit, les autres se calculent
         elif k == "L":
             v = [bpy.data.objects.get(q) for q in d[1:]]
             v = expr_reflet.frere(*v).name if None not in v else None
@@ -227,16 +227,17 @@ def _read(o, key, f, own):
 
 
 def _host(op, *a):
-    s = bpy.context.scene
+    s, vieux = bpy.context.scene, _open and _open[-1][4]      # écrite avant la 0.8.7 : « comp("B") » y compte et y cherche encore dans la compo ouverte
     fps = s.render.fps / s.render.fps_base
     frame = lambda t: t * fps + s.frame_start
     if op == "layer":
         name, n = a
-        _note(*(("O", name) if name else ("O",)))
-        L = _order(name)
+        ici = None if vieux else name
+        _note(*(("O", ici) if ici else ("O",)))
+        L = _order(ici)
         if isinstance(n, (int, float)):
             n = L[int(n) - 1].name if 1 <= n <= len(L) else ""
-        o = (_scene(name) or s).objects.get(str(n)) or s.objects.get(str(n)) or comp_lu.within(s, name, str(n))
+        o = (_scene(ici) or s).objects.get(str(n)) or s.objects.get(str(n)) or comp_lu.within(s, name, str(n))
         moi = bpy.data.objects.get(_open[-1][0]) if _open else None
         if o and moi:
             _note("L", moi.name, o.name)
@@ -244,7 +245,9 @@ def _host(op, *a):
         return o.name if o else None
     if op == "comp":
         _note("C", *a)
-        return _comp(*a)
+        if vieux and a[1] == "numLayers":
+            _note("O")
+        return len(_order()) if vieux and a[1] == "numLayers" and _scene(a[0]) else _comp(*a)
     if op == "marks":
         _note("M", a[0])
         return marks(a[0])
@@ -275,6 +278,9 @@ def _host(op, *a):
                 _note("P", o.name, p, False)
             q = parents_lus.main(o, frame(a[2]))
             return q is not None if a[1] == "hasParent" else q and q.name
+        if vieux and a[1] == "index":
+            _note("O")
+            return _order().index(o) + 1 if o in _order() else 0
         return attr(o, a[1])
     if op == "rect":
         _note("R", o.name)
@@ -388,11 +394,11 @@ def bake(o, p):
     fps, (f0, n) = s.render.fps / s.render.fps_base, span(s)
     seed = r.get("seed", 0) + sum(ord(c) * (i + 3) for i, c in enumerate(o.name)) % 9973
     _now.append({("C", None, "duration"), ("C", None, "frameDuration"), ("C", None, "width"), ("C", None, "height")})
-    _open.append((*k, f0, n))
+    _open.append((*k, f0, n, not r.get("v")))
     S = shape(o, p)
     try:
         engine().limit(min(6, 1.5 + n * .002))          # une longue compo sur un ordinateur lent : il lui faut plus de temps, ce n'est pas une boucle sans fin
-        q = json.loads(engine().call("__bake", r["t"], o.name, "ROT" if p == ROT else "OPA" if p == OPA else "TEXT" if p == TEXT else p, "text" if p == TEXT else len(S) if S else 0, 0, 1 / fps, n, seed, 1 / fps))
+        q = json.loads(engine().call("__bake", r["t"], o.name, "ROT" if p == ROT else "OPA" if p == OPA else "TEXT" if p == TEXT else p, "text" if p == TEXT else len(S) if S else 0, 0, 1 / fps, n, seed, 1 / fps, not r.get("v")))
     except js.Error as e:
         q = {"err": str(e), "line": e.line}
     finally:

@@ -10,8 +10,9 @@ from .reperes import OPA, ROT, T
 
 
 # ---------------------------------------------------------------- commandes
-def put(o, p, text, hold=False):
-    """Écrit l'expression. Rend le message d'erreur, ou rien. hold : on est en train de taper, une faute ne fait pas sauter l'image"""
+def put(o, p, text, hold=False, comme=None):
+    """Écrit l'expression. Rend le message d'erreur, ou rien. hold : on est en train de taper, une faute ne fait pas sauter l'image.
+    comme : l'expression qu'on recopie ou qu'on recalcule. Écrite avant la 0.8.7, elle n'a pas de marque « v » et garde les calculs d'alors"""
     from . import liens_lus
     if not js.available():
         return "Le moteur JavaScript manque à cette installation : seules les expressions simples marchent"
@@ -26,6 +27,11 @@ def put(o, p, text, hold=False):
         if p == ancre.PATH:
             anchor.ensure(o)
         R[p] = {"seed": random.randrange(9973), "base": None if p == "location" else base(o, p)}
+    was = R[p] if comme is None else comme
+    if was.get("v") or comme is None and (text != was.get("t") or was.get("err")):
+        R[p]["v"] = 1
+    else:
+        R[p].pop("v", None)
     R[p] |= {"t": text, "on": True}
     R[p].pop("err", None)
     _save(o, R)

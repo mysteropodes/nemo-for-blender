@@ -233,10 +233,10 @@ function __spread(one) {
 var random = __spread(__r), gaussRandom = __spread(function () { return .5 + Math.sqrt(-2 * Math.log(1 - __r())) * Math.cos(2 * Math.PI * __r()) * .2; });
 function hexToRgb(h) { h = String(h).replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }).concat(h.length > 6 ? parseInt(h.substr(6, 2), 16) / 255 : 1); }
 function rgbToHsl(c) { c = __U(c); var r = c[0], g = c[1], b = c[2], M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l, c[3] === undefined ? 1 : c[3]]; }
-function hslToRgb(c) { c = __U(c); var h = (c[0] - Math.min(0, Math.floor(c[0]))) * 6, C = (1 - Math.abs(2 * c[2] - 1)) * c[1], x = C * (1 - Math.abs(h % 2 - 1)), m = c[2] - C / 2, q = [[C, x, 0], [x, C, 0], [0, C, x], [0, x, C], [x, 0, C], [C, 0, x]][Math.floor(h) % 6]; return q.map(function (v) { return v + m; }).concat(c[3] === undefined ? 1 : c[3]); }
+function hslToRgb(c) { c = __U(c); var h = (c[0] - (__vieux ? 0 : Math.min(0, Math.floor(c[0])))) * 6, C = (1 - Math.abs(2 * c[2] - 1)) * c[1], x = C * (1 - Math.abs(h % 2 - 1)), m = c[2] - C / 2, q = [[C, x, 0], [x, C, 0], [0, C, x], [0, x, C], [x, 0, C], [C, 0, x]][Math.floor(h) % 6]; return q.map(function (v) { return v + m; }).concat(c[3] === undefined ? 1 : c[3]); }
 function timeToFrames(t, fps) { return Math.floor((t === undefined ? __run.time : __num(t)) * (fps || 1 / __run.fd) + 1e-6); }
 function framesToTime(f, fps) { return __num(f) / (fps || 1 / __run.fd); }
-function timeToTimecode(t, fps) { var f = timeToFrames(t, fps); fps = Math.round(fps || 1 / __run.fd); var p = function (x) { return (x < 10 ? "0" : "") + x; }; return p(Math.floor(f / fps / 3600)) + ":" + p(Math.floor(f / fps / 60) % 60) + ":" + p(Math.floor(f / fps) % 60) + ":" + p(f % fps); }
+function timeToTimecode(t, fps) { var f = timeToFrames(t, __vieux ? undefined : fps); fps = Math.round(fps || 1 / __run.fd); var p = function (x) { return (x < 10 ? "0" : "") + x; }; return p(Math.floor(f / fps / 3600)) + ":" + p(Math.floor(f / fps / 60) % 60) + ":" + p(Math.floor(f / fps) % 60) + ":" + p(f % fps); }
 var timeToCurrentFormat = timeToTimecode;
 function comp(n) { return new Comp(String(n)); }
 
@@ -258,17 +258,19 @@ __def("layer", function () { var c = new Comp(null); return function (a, b) { re
 function __quotes(s) {
   if (!/[\u2018\u2019\u201c\u201d]/.test(s)) return s;
   var t = s.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|[\u201c\u201d]((?:\\.|[^\u201c\u201d\\\n])*)[\u201c\u201d]|[\u2018\u2019]((?:\\.|[^\u2018\u2019\\\n])*)[\u2018\u2019]/g, function (m, keep, d, q) { return keep ? m : '"' + (d === undefined ? q : d).replace(/"/g, '\\"') + '"'; });
-  try { __rewrite(t); return t; } catch (e) { return s.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'"); }
+  try { if (!__vieux) { __rewrite(t); return t; } } catch (e) {}
+  return s.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'");
 }
 var __codes = {};
 function __code(src) {
-  if (__codes[src] === undefined) {
+  var k = (__vieux ? "-" : "+") + src;
+  if (__codes[k] === undefined) {
     if (Object.keys(__codes).length > 300) __codes = {};
     var s = __quotes(src.replace(/\r\n?/g, "\n"));
     try { s = __rewrite(s); } catch (e) { try { new Function(s); } catch (_) { throw e; } }      // plus récent que notre lecteur, mais le moteur le comprend : tel quel, sans calcul sur les tableaux
-    __codes[src] = s;
+    __codes[k] = s;
   }
-  return __codes[src];
+  return __codes[k];
 }
 function __eval(__s, __c) { with (__s) { return eval(__c); } }
 function __compute(src, id, key, dims, t0, dt, n, seed, fd) {
@@ -307,11 +309,11 @@ function __put(q) {                                    // « random = 5 » sans 
   for (n in q) if (!__is(__all[n], q[n])) __all[n] = q[n];
 }
 var __clean = __globals();
-function __bake() {
-  var run = __run, series = __series, made = __made, keys = __keys, rnd = __rnd, was = __globals(), r;      // une expression peut en demander une autre au milieu de son calcul
-  __put(__clean);
+function __bake() {                                    // les arguments de __compute, puis : écrite avant la 0.8.7 ?
+  var old = __vieux, run = __run, series = __series, made = __made, keys = __keys, rnd = __rnd, was = __globals(), r;      // une expression peut en demander une autre au milieu de son calcul
+  __put(__clean); __vieux = !!arguments[9];
   r = __do(__compute, null, arguments);
-  __put(was);
+  __put(was); __vieux = old;
   __run = run; __series = series; __made = made; __keys = keys; __rnd = rnd;
   return r;
 }

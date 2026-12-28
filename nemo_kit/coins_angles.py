@@ -28,7 +28,7 @@ def draw(l, o):
 def passe(o, i, k):
     """Les clés et l'expression d'un rayon, pour le suivant"""
     p = fx_pile.path(i, k)
-    return list(presets._keys(o, p, 0, 1)), (expr_notes.rec(o, p) or {}).get("t")
+    return list(presets._keys(o, p, 0, 1)), expr_notes.rec(o, p)
 
 
 def rend(o, i, k, kept):
@@ -36,7 +36,7 @@ def rend(o, i, k, kept):
     for c in kept[0] if kept else ():
         presets._write(o, {**c, "mode": "SET"}, p, 0, 1)
     if kept and kept[1]:
-        expr_commandes.put(o, p, kept[1])
+        expr_commandes.put(o, p, kept[1]["t"], comme=kept[1])
 
 
 def button(r):

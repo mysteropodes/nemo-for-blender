@@ -17,7 +17,7 @@ def follow(names, objs, call="layer"):
             t = cite(r["t"], names, call)
             if t != r["t"]:
                 on = r.get("on", True)
-                expr_commandes.put(o, p, t)
+                expr_commandes.put(o, p, t, comme=r)
                 if not on:
                     expr_commandes.switch(o, p, False)
                 n += 1

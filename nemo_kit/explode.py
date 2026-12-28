@@ -41,7 +41,7 @@ def _strip(n):
     n.animation_data_clear()
     if n.data:
         n.data.animation_data_clear()
-    for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", "ak_ancre", "ak_texte", "ak_traj"):
+    for k in (expr_notes.KEY, trace.PATH[2:-2], "ak_poses", trace.TIENT, "ak_ancre", "ak_texte", "ak_traj"):
         if k in n:
             del n[k]
     fx.save(n, [q for q in fx_pile.stack(n) if q[1] not in {"texte", "chemin", "vertical", "follow"}])

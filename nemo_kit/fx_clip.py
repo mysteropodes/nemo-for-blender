@@ -73,7 +73,7 @@ def _drive(o, p):
     """L'expression, ou le lien fait au pickwhip"""
     r, n = expr_notes.rec(o, p), liens_lus.notes(o).get(p)
     if r:
-        return {"js": r["t"], "on": r["on"]}
+        return {"js": r["t"], "on": r["on"], "v": r.get("v")}
     if n and liens_lus.drivers(o, p):
         x = links.source(o, p)
         return {"text": n["text"], "src": x.name if x else "", "sp": n.get("src"), "ci": n.get("ci"), "sci": n.get("sci")}
@@ -138,7 +138,7 @@ def copy(context, link=False):
 def _redrive(o, p, d, of, move=None):
     """Repose l'expression ou le lien. move : le calque copié et le numéro de l'effet, avant et après"""
     if "js" in d:
-        e = expr_commandes.put(o, p, d["js"])
+        e = expr_commandes.put(o, p, d["js"], comme=d)
         if not d["on"]:
             expr_commandes.switch(o, p, False)
         return e

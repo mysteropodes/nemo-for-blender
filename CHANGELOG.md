@@ -39,7 +39,7 @@
 - **Images and tracking**: the first picture of a sequence can also be imported alone, and *Image Sequence* on a file without a number imports it as an image. A tracking point no longer slows the view on a long video. A missing video is said in words.
 - **Render queue**: clearing finished items or renaming the comp during a render no longer blocks the next ones, and an export asked while Blender is rendering is refused instead of being marked as done. *Save Image* keeps the color depth.
 - **And also**: both ends of a stroke can be deleted, a line between layers follows an animated anchor point, a panel in its own tab keeps its name, Esc puts everything back with the camera and puppet tools, and layer names no longer appear in the recorded actions of a bug report.
-  Good to know: two of these can change the picture of an older project. A mask or shape path whose keyframes do not have the same number of outlines now keeps the extra one between the two keyframes; before, it vanished. And an expression that used `comp("…")`, `timeToTimecode` or curly quotes now gives the right value.
+  Good to know: an older project keeps its picture. Expressions written before this version, and path keyframes set before it, are still computed the way they were; the corrected results apply as soon as you edit the expression or set the keyframe again.
 
 ## [0.8.6] - 2026-12-28, for Mac, Windows and Linux
 

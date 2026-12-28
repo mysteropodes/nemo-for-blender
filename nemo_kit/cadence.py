@@ -72,4 +72,4 @@ def set_fps(s, fps):
         if expr_notes.KEY in o and "ak_cp_de" not in o:
             for p, r in expr_notes.recs(o).items():
                 if r.get("on"):
-                    expr_commandes.put(o, p, r["t"])
+                    expr_commandes.put(o, p, r["t"], comme=r)

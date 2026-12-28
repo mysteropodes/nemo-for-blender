@@ -1,4 +1,5 @@
 // After autorise [10, 20] + [5, 5] et value * 2 sur un tableau : on réécrit les opérateurs en appels, grâce à l'arbre d'Acorn (MIT).
+var __vieux = false;                                  // une expression écrite avant la 0.8.7 se calcule comme avant : un vieux projet garde son image (voir expr_commandes.put)
 var __ops = {"+": "__add", "-": "__sub", "*": "__mul", "/": "__div"};
 function __U(x) { return x && x.__prop ? x.value : x; }
 function __zip(a, b, f) {
@@ -59,7 +60,7 @@ function __rewrite(src, loose) {
       del(g, g + 1, ",");
       put(n.end, ")", true);
     } else if (n.type === "AssignmentExpression" && __ops[n.operator[0]] && n.operator.length === 2 && !(loose && (n.left.type !== "Identifier" || n.right.type === "Literal" || __text(n.right)))) {
-      if (n.left.computed && /\+\+|--|=|\(/.test(__plain(src, n.left.property))) {
+      if (!__vieux && n.left.computed && /\+\+|--|=|\(/.test(__plain(src, n.left.property))) {
         put(n.start, "__upd("); del(n.left.object.end, n.left.property.start, ","); del(n.left.property.end, n.right.start, "," + __ops[n.operator[0]] + ","); put(n.end, ")", true);
         walk(n.left.object); walk(n.left.property); walk(n.right); return;
       }
@@ -72,14 +73,14 @@ function __rewrite(src, loose) {
     }
     for (var k in n) if (k !== "type" && k !== "start" && k !== "end" && k !== "loc") walk(n[k]);
   }
-  if (!loose) tree.body.forEach(function (n) {      // « function position(t) {…} » : sinon, la propriété du même nom passerait devant
+  if (!loose && !__vieux) tree.body.forEach(function (n) {      // « function position(t) {…} » : sinon, la propriété du même nom passerait devant
     if (n.type === "FunctionDeclaration" && typeof __base === "object" && n.id.name in __base) { put(n.start, "var " + n.id.name + " = "); put(n.end, ";", true); }
   });
   walk(tree);
   // au même endroit : d'abord ce qui se ferme (le plus intérieur en premier), puis ce qui s'ouvre (le plus extérieur en premier)
   cuts.sort(function (a, b) { return a[0] - b[0] || (b[1] === 1) - (a[1] === 1) || (a[1] === 1 ? b[2] - a[2] : a[2] - b[2]); });
   var out = "", at = 0;
-  cuts.forEach(function (c) { if (c[0] > at) { out += src.slice(at, c[0]); at = c[0]; } out += (/[\w$]$/.test(out) && /^[\w$]/.test(c[3]) ? " " : "") + c[3]; if (c[1] === 2) at = c[4]; });
+  cuts.forEach(function (c) { if (c[0] > at) { out += src.slice(at, c[0]); at = c[0]; } out += (!__vieux && /[\w$]$/.test(out) && /^[\w$]/.test(c[3]) ? " " : "") + c[3]; if (c[1] === 2) at = c[4]; });
   return out + src.slice(at);
 }
 function __plain(src, n) { return src.slice(n.start, n.end); }
