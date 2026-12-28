@@ -1,68 +1,69 @@
-# Branche d'essai, à ne pas fusionner : passe les paquets publiés et le paquet en cours sous Windows Defender.
+# Branche d'essai, à ne pas fusionner : sépare le moteur Windows ARM de la 0.8.6 et essaie les deux zips.
 name: Windows et Linux
 on:
   workflow_dispatch:
-    inputs:
-      run: {description: "passage dont on prend le paquet en cours", default: ""}
 permissions:
   contents: read
-  actions: read
 jobs:
-  defender:
+  zips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          U=https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.6
+          curl -fsSL -o a.zip $U/nemo_kit-0.8.6.zip; curl -fsSL -o i.json $U/index.json
+          echo "eb007ee3c33d098f2f814105d2919f0d0afe211618e128ed38c5ad7371a6548b  a.zip" | sha256sum -c
+          python3 .github/essai/deux_zips.py a.zip i.json sortie; ls -l sortie; sha256sum sortie/*
+      - uses: actions/upload-artifact@v4
+        with: {name: sortie, path: sortie}
+  essai:
+    needs: zips
     strategy:
       fail-fast: false
-      matrix: {os: [windows-latest, windows-2022]}
+      matrix:
+        include:
+          - {os: ubuntu-latest, b: linux-x64, apres: nemo_kit-0.8.6.zip}
+          - {os: windows-latest, b: windows-x64, apres: nemo_kit-0.8.6.zip}
+          - {os: windows-11-arm, b: windows-arm64, apres: nemo_kit-0.8.6-windows-arm.zip}
+          - {os: windows-11-arm, b: windows-x64, apres: nemo_kit-0.8.6-windows-arm.zip}
+    name: "${{ matrix.os }}, Blender ${{ matrix.b }}"
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1"}
     steps:
-      - uses: actions/cache/restore@v4
-        with: {path: "${{ runner.temp }}/blender", key: "blender-5.3.1-Windows-1"}
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: sortie, path: sortie}
       - name: Defender
+        if: runner.os == 'Windows'
         shell: pwsh
-        env: {GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}"}
         run: |
-          $ErrorActionPreference = "Continue"; $ProgressPreference = "SilentlyContinue"
-          $T = $env:RUNNER_TEMP; $R = "mysteropodes/nemo-for-blender"
-          Get-Service WinDefend, WdNisSvc | Format-Table Name, Status, StartType
-          Set-Service WinDefend -StartupType Automatic; Start-Service WinDefend
-          foreach ($k in "ExclusionPath", "ExclusionProcess", "ExclusionExtension") { $v = (Get-MpPreference).$k; if ($v) { $a = @{$k = $v}; Remove-MpPreference @a } }
-          # aucun fichier n'est envoyé à Microsoft : seulement les questions habituelles sur les empreintes
-          Set-MpPreference -SubmitSamplesConsent NeverSend
-          Set-MpPreference -MAPSReporting Advanced -DisableBlockAtFirstSeen $false -DisableArchiveScanning $false -DisableScriptScanning $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -CloudBlockLevel High -CloudExtendedTimeout 50 -PUAProtection Enabled
+          $ErrorActionPreference = "Continue"; $T = $env:RUNNER_TEMP
+          Start-Service WinDefend; foreach ($k in "ExclusionPath", "ExclusionProcess", "ExclusionExtension") { $v = (Get-MpPreference).$k; if ($v) { $a = @{$k = $v}; Remove-MpPreference @a } }
+          Set-MpPreference -SubmitSamplesConsent NeverSend; Set-MpPreference -MAPSReporting Advanced -DisableArchiveScanning $false -CloudBlockLevel High
           $M = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName; if (-not $M) { $M = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
-          $M; & $M -SignatureUpdate; & $M -ValidateMapsConnection
-          Set-MpPreference -DisableRealtimeMonitoring $false; Start-Sleep 5
-          Get-MpComputerStatus | Format-List AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, IoavProtectionEnabled, AMProductVersion, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
-          Get-MpPreference | Format-List MAPSReporting, SubmitSamplesConsent, CloudBlockLevel, DisableRealtimeMonitoring, ExclusionPath
-          function Passe($nom, $p) { "=== $nom"; & $M -Scan -ScanType 3 -File $p -DisableRemediation | Out-String | Write-Output; "code $LASTEXITCODE" }
-          # témoin : le fichier d'essai officiel des antivirus doit être vu, sinon les résultats ne valent rien
-          New-Item -ItemType Directory -Force "$T\z", "$T\d", "$T\t" | Out-Null
-          Set-MpPreference -DisableRealtimeMonitoring $true
-          [IO.File]::WriteAllText("$T\t\temoin.txt", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'); Passe "temoin" "$T\t\temoin.txt"
-          Set-MpPreference -DisableRealtimeMonitoring $false
-          # ce qu'un utilisateur peut avoir pris ailleurs que dans la sortie : codes source, vieilles versions, aide, application
-          $U = [ordered]@{}
-          foreach ($v in "0.7.0", "0.8.0") { gh release download "v$v" -R $R -p "nemo_kit-*.zip" -D "$T\z" }
-          foreach ($v in "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.4", "v0.8.5", "v0.8.6") { $U["source-kit-$v"] = "https://github.com/$R/archive/refs/tags/$v.zip" }
-          $U["source-kit-main"] = "https://github.com/$R/archive/refs/heads/main.zip"
-          $U["aide-kit"] = "https://github.com/$R/archive/refs/heads/gh-pages.zip"
-          $U["source-app-main"] = "https://github.com/mysteropodes/nemo/archive/refs/heads/main.zip"
-          foreach ($v in "0.8.5", "0.8.6") { $U["direct-$v"] = "https://github.com/$R/releases/download/v$v/nemo_kit-$v.zip" }
-          foreach ($k in $U.Keys) { try { Invoke-WebRequest $U[$k] -OutFile "$T\z\$k.zip" } catch { "refusé $k : $_" } }
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          Get-ChildItem "$T\z" -File | ForEach-Object {
-            Set-Content -Path $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://github.com/"
-            Passe $_.Name $_.FullName
-            $d = "$T\d\$($_.BaseName)"; try { [IO.Compression.ZipFile]::ExtractToDirectory($_.FullName, $d) } catch { "ouverture $($_)" }
-            "fichiers : $((Get-ChildItem $d -Recurse -File).Count)"; Passe "$($_.BaseName) ouvert" $d
-          }
-          # lancé pour de bon, protection en temps réel allumée : installation, réglages, une compo, une expression
-          $B = "$T\blender\blender.exe"
-          foreach ($v in "0.8.5", "0.8.6") {
-            & $B --command extension install-file -r user_default -e "$T\z\direct-$v.zip" 2>&1 | Select-Object -Last 2
-            $p = Start-Process $B -ArgumentList "--factory-startup --addons bl_ext.user_default.nemo_kit" -PassThru; Start-Sleep 60; "fenêtre $v encore ouverte : $(-not $p.HasExited)"; if (-not $p.HasExited) { $p.Kill() }
-            Passe "lance $v" "$env:APPDATA\Blender Foundation"; Passe "temporaires $v" $env:TEMP
-          }
-          "temps réel : $((Get-MpComputerStatus).RealTimeProtectionEnabled)"
-          "=== tout ce que Defender a vu"; Get-MpThreatDetection | Format-List InitialDetectionTime, ThreatID, Resources, ProcessName; Get-MpThreat | Format-List ThreatName, SeverityID, Resources
-          exit 0
+          & $M -SignatureUpdate | Select-Object -Last 3
+          "=== avant tout, dossier temporaire de la machine"; & $M -Scan -ScanType 3 -File $env:TEMP -DisableRemediation
+          Set-MpPreference -DisableRealtimeMonitoring $true; [IO.File]::WriteAllText("$T\temoin.txt", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
+          foreach ($f in "$T\temoin.txt", "$PWD\sortie\nemo_kit-0.8.6.zip", "$PWD\sortie\nemo_kit-0.8.6-windows-arm.zip") { & $M -Scan -ScanType 3 -File $f -DisableRemediation }
+          Remove-Item "$T\temoin.txt"; exit 0
+      - name: Blender
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"; b=blender-5.3.1-${{ matrix.b }}; mkdir -p blender
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq; sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgomp1 > /dev/null
+            curl -fsSL --retry 5 -o b.tar.xz https://download.blender.org/release/Blender5.3/$b.tar.xz; tar -xJf b.tar.xz -C blender --strip-components=1
+          else curl -fsSL --retry 5 -o b.zip https://download.blender.org/release/Blender5.3/$b.zip; 7z x b.zip -y > /dev/null; mv $b/* blender/; fi
+          curl -fsSL -o avant.zip https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.5/nemo_kit-0.8.5.zip
+      - name: Installations
+        shell: bash
+        run: |
+          P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && P=python3 && E="$RUNNER_TEMP/blender/blender"
+          $P .github/essai/essai.py "$E" sortie "$RUNNER_TEMP/o"
+      - name: Mise à jour depuis la 0.8.5
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          P=python; E="$RUNNER_TEMP/blender/blender.exe"; [ "$RUNNER_OS" = Linux ] && P=python3 && E="$RUNNER_TEMP/blender/blender"
+          $P tests/maj_dessus.py --blender "$E" --avant "$RUNNER_TEMP/avant.zip" --apres "sortie/${{ matrix.apres }}" --out "$RUNNER_TEMP/maj"
