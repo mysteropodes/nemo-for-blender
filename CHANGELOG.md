@@ -13,6 +13,8 @@
   Good to know: it corrects layers (path, position, opacity, effects), not the points of a bent image.
 - **A drawn mask follows the video**: *Follow the Video*, under the list of masks. The path gets one keyframe per frame, with position, rotation and scale. Correct it with the pen where it drifts, then run it again from there: what comes before does not move.
 - **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
+- **Snap keyframes to the current time**: a new button above the timeline, next to the other keyframe tools. Select keyframes on one or more layers and click: the first one of each layer comes to the playhead, the others follow. Click again and each property snaps too. With Shift the last keyframe lands there instead; with Alt everything moves as one block.
+- **Reverse the motion**: the button beside it plays the selected keyframes backwards, easing included, so an entrance becomes an exit and the layer that came last leaves first. With Alt, each layer is reversed in place. Both are also in *Arrange Keyframes*, by right-clicking a keyframe, where *Reverse the order in time* is now called *Reverse Each Property Separately*.
 
 **Fixed**
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.

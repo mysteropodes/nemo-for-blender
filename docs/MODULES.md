@@ -1,6 +1,6 @@
 # Every file
 
-The 763 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 764 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -511,6 +511,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `cells_ui.py` | La barre au-dessus des cases, et leurs menus |
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
 | `cles_glisse.py` | Les losanges de la liste : un clic pose ou retire la clé à la tête de lecture, et le glissé fait pareil sur chaque losange survolé |
+| `cles_instant.py` | Deux outils de la barre des clés : caler les clés choisies sur l'instant courant, et les jouer à l'envers |
 | `cles_voisines.py` | Choisir d'autres clés à partir de celles qu'on tient : toutes celles d'avant, d'après, ou de la même valeur, sur les mêmes propriétés |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |

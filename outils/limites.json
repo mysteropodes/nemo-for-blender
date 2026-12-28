@@ -754,6 +754,7 @@
    "retourner",
    "calques_temps",
    "cles_voisines",
+   "cles_instant",
    "calques_dessous",
    "tire_calque",
    "projet_remplace",

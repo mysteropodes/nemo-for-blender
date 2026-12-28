@@ -62,6 +62,22 @@ def put(k, orig, x, fac=1.0):
     k.handle_left.x, k.handle_right.x = x + (orig[1] - orig[0]) * fac, x + (orig[2] - orig[0]) * fac
 
 
+def renverse(ks, somme):
+    """Joue ces clés d'une même courbe à l'envers : l'image x devient somme - x, et chaque côté prend le lissage de l'autre. ks : dans l'ordre du temps"""
+    how = [(k.interpolation, k.easing) for k in ks]
+    for i, k in enumerate(ks):
+        old, hl, hr = k.co.x, k.handle_left.copy(), k.handle_right.copy()
+        n = somme - old
+        k.handle_left_type = k.handle_right_type = "FREE"
+        k.co.x = n
+        k.handle_left, k.handle_right = (n - (hr.x - old), hr.y), (n + (old - hl.x), hl.y)
+        if len(set(how)) > 1 or how[0][0] not in {"BEZIER", "LINEAR", "CONSTANT"}:      # le palier d'un tronçon est écrit sur sa clé de gauche : à l'envers, c'est l'autre
+            k.interpolation = how[i - 1][0]
+            k.easing = {"EASE_IN": "EASE_OUT", "EASE_OUT": "EASE_IN"}.get(how[i - 1][1], how[i - 1][1])
+        if k.amplitude > 512:                           # tangentes du chemin (voir traj.py)
+            k.amplitude, k.period = k.period, k.amplitude
+
+
 def finish(keys):
     """Trie, puis retire les clés écrasées par une clé déplacée au même endroit"""
     for fc in {fc.as_pointer(): fc for fc, _k in keys}.values():

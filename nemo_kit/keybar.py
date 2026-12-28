@@ -3,10 +3,12 @@ En bas ne reste que la réglette de zoom, tenue par ses deux ronds."""
 import sys
 import bpy
 from .reperes import T, a_blender, in_comp
-from . import apercu_lecture, decor_objets
+from . import apercu_lecture, cles_instant, decor_objets
 
 TOOLS = (("ALIGN_LEFT", "k_left", "Aligner les clés choisies sur la première"), ("ALIGN_CENTER", "k_center", "Aligner les clés choisies au milieu"),
          ("ALIGN_RIGHT", "k_right", "Aligner les clés choisies sur la dernière"), None,
+         ("HERE", "k_here", "Caler les clés choisies sur l'instant courant, calque par calque. Recliquer : propriété par propriété. Maj : la dernière clé s'y cale. Alt : tout d'un bloc"),
+         ("FLIP", "k_flip", "Inverser le mouvement : les clés choisies se jouent à l'envers. Alt : chaque calque à sa place"), None,
          ("HOLD", "k_hold", "Maintien : la valeur saute d'une clé à l'autre"), ("LINEAR", "k_linear", "Linéaire"), ("AUTO", "k_auto", "Bézier automatique"), None,
          ("EASE", "k_ease", "Lissage à l'entrée et à la sortie (F9)"), ("IN", "k_in", "Lissage à l'entrée (Maj+F9)"), ("OUT", "k_out", "Lissage à la sortie (Cmd+Maj+F9)"), None,
          ("SPLIT", "k_split", "Séparer les dimensions"))
@@ -23,8 +25,12 @@ class AK_OT_key_tool(bpy.types.Operator):
     def description(cls, context, p):
         return TIPS.get(p.kind, "")
 
+    def invoke(self, context, event):
+        return {"FINISHED"} if cles_instant.depuis_la_barre(context, self.kind, event) else self.execute(context)
+
     def execute(self, context):
-        T().run_tool(context, self.kind)
+        if not cles_instant.depuis_la_barre(context, self.kind, None):
+            T().run_tool(context, self.kind)
         return {"FINISHED"}
 
 
