@@ -40,22 +40,29 @@ jobs:
           Set-MpPreference -DisableRealtimeMonitoring $true
           [IO.File]::WriteAllText("$T\t\temoin.txt", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'); Passe "temoin" "$T\t\temoin.txt"
           Set-MpPreference -DisableRealtimeMonitoring $false
-          foreach ($v in "0.8.1", "0.8.2", "0.8.4", "0.8.5", "0.8.6") { gh release download "v$v" -R $R -p "nemo_kit-$v.zip" -D "$T\z" }
-          if ($env:RUN) { gh run download $env:RUN -R $R -n nemo_kit -D "$T\z\encours" }
-          Get-ChildItem "$T\z" -Recurse -File | ForEach-Object {
-            Set-Content -Path $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"          # comme un fichier venu d'internet
-            "$((Get-FileHash $_.FullName).Hash) $($_.Name)"; Passe $_.Name $_.FullName
-            $d = "$T\d\$($_.BaseName)"; Expand-Archive $_.FullName $d; Get-ChildItem "$d\wheels\*.whl" -ErrorAction SilentlyContinue | ForEach-Object { $w = "$d\roue_$($_.BaseName)"; Copy-Item $_ "$w.zip"; Expand-Archive "$w.zip" $w; Remove-Item "$w.zip" }
-            Passe "$($_.BaseName) ouvert" $d
+          # ce qu'un utilisateur peut avoir pris ailleurs que dans la sortie : codes source, vieilles versions, aide, application
+          $U = [ordered]@{}
+          foreach ($v in "0.7.0", "0.8.0") { gh release download "v$v" -R $R -p "nemo_kit-*.zip" -D "$T\z" }
+          foreach ($v in "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.4", "v0.8.5", "v0.8.6") { $U["source-kit-$v"] = "https://github.com/$R/archive/refs/tags/$v.zip" }
+          $U["source-kit-main"] = "https://github.com/$R/archive/refs/heads/main.zip"
+          $U["aide-kit"] = "https://github.com/$R/archive/refs/heads/gh-pages.zip"
+          $U["source-app-main"] = "https://github.com/mysteropodes/nemo/archive/refs/heads/main.zip"
+          foreach ($v in "0.8.5", "0.8.6") { $U["direct-$v"] = "https://github.com/$R/releases/download/v$v/nemo_kit-$v.zip" }
+          foreach ($k in $U.Keys) { try { Invoke-WebRequest $U[$k] -OutFile "$T\z\$k.zip" } catch { "refusé $k : $_" } }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          Get-ChildItem "$T\z" -File | ForEach-Object {
+            Set-Content -Path $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://github.com/"
+            Passe $_.Name $_.FullName
+            $d = "$T\d\$($_.BaseName)"; try { [IO.Compression.ZipFile]::ExtractToDirectory($_.FullName, $d) } catch { "ouverture $($_)" }
+            "fichiers : $((Get-ChildItem $d -Recurse -File).Count)"; Passe "$($_.BaseName) ouvert" $d
           }
-          # installé dans Blender : les fichiers que le kit écrit au premier lancement comptent aussi
-          $B = "$T\blender\blender.exe"; "Blender : $(Test-Path $B)"
-          if (Test-Path $B) {
-            foreach ($z in Get-ChildItem "$T\z" -Recurse -Filter *.zip | Where-Object { $_.Name -in "nemo_kit-0.8.5.zip", "nemo_kit-0.8.6.zip", "nemo_kit.zip" }) {
-              & $B --command extension install-file -r user_default -e $z.FullName 2>&1 | Select-Object -Last 3
-              foreach ($l in "en_US", "fr_FR") { & $B -b --python-expr "import bpy; bpy.context.preferences.view.language='$l'; bpy.ops.wm.save_userpref()" 2>&1 | Select-Object -Last 1; & $B -b --python-expr "import bpy; print('actif', [k for k in bpy.context.preferences.addons.keys() if 'nemo' in k])" 2>&1 | Select-String actif }
-              $u = "$env:APPDATA\Blender Foundation"; "fichiers : $((Get-ChildItem $u -Recurse -File).Count), .bin : $((Get-ChildItem $u -Recurse -File -Filter *.bin).Count)"; Passe "installe $($z.Name)" $u
-            }
+          # lancé pour de bon, protection en temps réel allumée : installation, réglages, une compo, une expression
+          $B = "$T\blender\blender.exe"
+          foreach ($v in "0.8.5", "0.8.6") {
+            & $B --command extension install-file -r user_default -e "$T\z\direct-$v.zip" 2>&1 | Select-Object -Last 2
+            $p = Start-Process $B -ArgumentList "--factory-startup --addons bl_ext.user_default.nemo_kit" -PassThru; Start-Sleep 60; "fenêtre $v encore ouverte : $(-not $p.HasExited)"; if (-not $p.HasExited) { $p.Kill() }
+            Passe "lance $v" "$env:APPDATA\Blender Foundation"; Passe "temporaires $v" $env:TEMP
           }
+          "temps réel : $((Get-MpComputerStatus).RealTimeProtectionEnabled)"
           "=== tout ce que Defender a vu"; Get-MpThreatDetection | Format-List InitialDetectionTime, ThreatID, Resources, ProcessName; Get-MpThreat | Format-List ThreatName, SeverityID, Resources
           exit 0
