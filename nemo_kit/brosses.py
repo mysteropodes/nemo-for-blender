@@ -175,6 +175,7 @@ def clean(v):
 
 def load():
     d, b = fichiers.store(FILE, None)[1], held()
+    _etat["lu"] = b is not None
     if b is None or not isinstance(d, dict):
         return
     _etat["mes"] = {str(n): clean(v) for n, v in d.get("mes", {}).items()} if isinstance(d.get("mes"), dict) else {}
@@ -336,6 +337,13 @@ class AK_Brosse(bpy.types.PropertyGroup):
 
 
 @bpy.app.handlers.persistent
+def _quitte(*_):
+    """Avant d'ouvrir un autre fichier : les réglages changés depuis que la brosse est prise"""
+    if _etat["lu"] and changed():
+        keep()
+
+
+@bpy.app.handlers.persistent
 def _loaded(*_):
     load()
 
@@ -348,6 +356,7 @@ def register():
     bpy.utils.register_class(AK_Brosse)
     bpy.types.WindowManager.ak_brosse = PointerProperty(type=AK_Brosse)
     bpy.app.handlers.load_post.append(_loaded)
+    bpy.app.handlers.load_pre.append(_quitte)
     if bpy.app.background:
         return
     bpy.app.timers.register(_first, first_interval=.1)
@@ -358,5 +367,7 @@ def unregister():
         bpy.app.timers.unregister(_first)
     if _loaded in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_loaded)
+    if _quitte in bpy.app.handlers.load_pre:
+        bpy.app.handlers.load_pre.remove(_quitte)
     del bpy.types.WindowManager.ak_brosse
     bpy.utils.unregister_class(AK_Brosse)
