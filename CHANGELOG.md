@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.6] - not released yet, for Mac, Windows and Linux
+## [0.8.6] - 2026-12-28, for Mac, Windows and Linux
 
 **New**
 - **Working together, as an option**: the *Together* panel, also in the Window menu, opens your project to people you invite. Copy an invitation *to edit* or *to comment* and send it; the project opens on their side. You see each other's mouse and selection, changes arrive as they are made, and undo only undoes your own. If two people change the same layer at once, both versions are kept. Nothing goes through a server: the computers talk to each other directly, encrypted, and nothing starts before you click.
