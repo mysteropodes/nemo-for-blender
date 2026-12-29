@@ -4,7 +4,12 @@ from flottante import *
 W_, H_ = 1920, 1080
 def mets(**k): return lambda: [setattr(F(), a, v) for a, v in k.items()]
 def eteint(): [setattr(F(), a, False) for a in ("persp", "sym", "curve", "predict", "multi", "shadow")]
-def vide(): d = dr(); d.remove_strokes(indices=list(range(len(d.strokes)))) if d and len(d.strokes) else None; anim2d.touch(bpy.context.object)
+def vide():
+    """Un bouton manqué laisse la forme à l'outil de Blender, qui reste ouvert : lui ôter ses traits le ferait planter. Le contrôle suivant dira ce qui manque"""
+    if any(o.bl_idname.startswith("GREASE_PENCIL_OT_primitive") for o in bpy.context.window.modal_operators): return
+    d = dr()
+    if d and len(d.strokes): d.remove_strokes(indices=list(range(len(d.strokes))))
+    anim2d.touch(bpy.context.object)
 onde = [(300 + 40 * i, 400 + 90 * math.sin(i / 1.6)) for i in range(12)]
 rond = [(1300 + 180 * math.cos(t), 500 + 150 * math.sin(t)) for t in (i * math.pi / 9 for i in range(19))]
 def image(k): return lambda: S().frame_set(k)
