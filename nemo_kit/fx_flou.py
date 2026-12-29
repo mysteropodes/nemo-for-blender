@@ -18,12 +18,12 @@ def fine(o, i, home=None):
     return x.get(prop(rank(x, i, "qualite"), "qualite"), 0) > .5
 
 
-def grid(net, solid, room, cell):
+def grid(net, solid, room, cell, most=MOST):
     """Une grille qui couvre la silhouette et ce qui l'entoure → (grille, taille de ses mailles)"""
     box = net("GeometryNodeBoundBox", {0: solid}).outputs
     lo, hi = net.vec("SUBTRACT", box["Min"], net.xyz(room.v, room.v)), net.vec("ADD", box["Max"], net.xyz(room.v, room.v))
     w, h = (N(net, s) for s in tuple(net("ShaderNodeSeparateXYZ", {0: net.vec("SUBTRACT", hi, lo)}).outputs)[:2])
-    most = N(net, net("GeometryNodeSwitch", {0: net("GeometryNodeIsViewport").outputs[0], 1: float(MOST[0]), 2: float(MOST[1])}, input_type="FLOAT").outputs[0])
+    most = N(net, net("GeometryNodeSwitch", {0: net("GeometryNodeIsViewport").outputs[0], 1: float(most[0]), 2: float(most[1])}, input_type="FLOAT").outputs[0])
     cell = cell.least((w * h / most).root())
     count = lambda s: N(net, net.math("CEIL", (s / cell).v)) + 1
     nx, ny = count(w).least(2), count(h).least(2)
@@ -48,12 +48,12 @@ def store(net, geo, name, v):
     return net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": name, "Value": v.v}, data_type="FLOAT", domain="POINT").outputs[0]
 
 
-def soft(net, solid, blur, large, loose, letters=False):
+def soft(net, solid, blur, large, loose, letters=False, most=MOST):
     """La grille et ses transparences. large : une lueur, pleine sous le calque et qui s'éteint au dehors ; loose : des bords passent à l'intérieur de la silhouette, seule compte la distance du dehors"""
     blur = N(net, blur)
     large, loose = N(net, large).over(.5), N(net, loose).over(.5)
     pick = lambda k, a, b: a + (b - a) * k
-    g, cell = grid(net, solid, blur * pick(large, N(net, 1.5), N(net, 1.2)), blur * pick(large, N(net, CELL), N(net, .085)))
+    g, cell = grid(net, solid, blur * pick(large, N(net, 1.5), N(net, 1.2)), blur * pick(large, N(net, CELL), N(net, .085)), most)
     out = N(net, net("GeometryNodeProximity", {0: solid}, target_element="FACES").outputs["Distance"])
     edges = net("GeometryNodeSeparateGeometry", {0: solid, 1: border(net)}, domain="EDGE").outputs[0]
     inn = N(net, net("GeometryNodeProximity", {0: edges}, target_element="EDGES").outputs["Distance"])
@@ -97,7 +97,7 @@ def veil(net):
     return (a + (v - a) * k.over(.5)).v
 
 
-def pose(letters, under):
+def pose(letters, under, place=None):
     """Le groupe d'une ombre, d'une lueur ou d'un flou fins"""
-    name = "Halo fin" + " (lettres)" * bool(letters) + " (sous le contour)" * under
-    return group(name, INPUTS, lambda net, geo, I: halo(net, geo, I, letters, under, lambda s, blur, whole: seat(net, soft(net, s, blur, I["Large"], I["Bords mêlés"], letters), whole)))
+    name = "Halo fin" + " (lettres)" * bool(letters) + " (sous le contour)" * under + " (penché)" * bool(place)
+    return group(name, INPUTS, lambda net, geo, I: halo(net, geo, I, letters, under, lambda s, blur, whole: seat(net, soft(net, s, blur, I["Large"], I["Bords mêlés"], letters), whole), place))

@@ -41,13 +41,15 @@ blender -b [projet.blend] --python-exit-code 1 --python outils/nemo.py -- <ordre
 | `catalogue commandes ease` | pareil pour les commandes du kit |
 | `script film.jsx --vers projet.blend` | lance un script `.jsx`, puis enregistre le projet |
 | `image essai.png --image 25 --taille 50` | une seule image, pour vérifier |
-| `rendre film.mp4 --format MP4` | la compo entière. Formats : `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND` |
+| `rendre film.mp4 --format MP4` | la compo entière. Formats : `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND`. Avec `PNG`, `--images EXR16` change la sorte d'images |
 
-`image` et `rendre` prennent aussi `--compo <nom>`. Sans lui, c'est la compo ouverte dans le projet. `rendre` prend `--taille 25`, `50`, `75`, `100` ou `200`, et `--duree WORK` pour la seule zone de travail.
+`image` et `rendre` prennent aussi `--compo <nom>`. Sans lui, c'est la compo ouverte dans le projet. `rendre` prend `--taille 25`, `50`, `75`, `100` ou `200`, et `--duree WORK` pour la seule zone de travail. `--bords VITE` accélère le rendu d'un ancien projet, `--bords FIN` lisse au mieux ; sans lui, le kit choisit.
 
 **La réponse** est une ligne qui commence par `NEMO`, suivie de JSON. Blender écrit autour ses propres messages. En cas d'erreur, le programme sort avec un code différent de 0, à condition d'avoir mis `--python-exit-code 1`.
 
 **Ton projet n'est pas réécrit** : seul `script --vers` enregistre, là où tu le dis. `image` remplace un fichier du même nom sans demander. `rendre` n'écrase pas un film : si le nom est pris, il écrit à côté, sous `film 2.mp4`, et la réponse dit où.
+
+**Dans un Blender ouvert**, `bpy.ops.nemo_kit.export(...)` et la file de rendu rendent la main tout de suite : le film se fait dans un second Blender, d'après le projet tel qu'il est à cet instant. Pour savoir s'il est fini, regarde `rendu_fond.LOTS` (vide quand tout est rendu) et `rendu_fond.FIN` (`etat`, `fichier`). Pour attendre le film dans le même Blender, décoche *Rendre en arrière-plan* dans les préférences du kit. Depuis un terminal, rien ne change : `rendre` répond une fois le film écrit.
 
 ### Du début à la fin
 
@@ -214,6 +216,8 @@ o.name = "Carte"
 | régler un texte | `O.text_touch(do="SIZE", by=10)` : dix pixels de plus. Aussi `"TRACK"` (en %), `"LEAD"` (en pixels), et `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
+| importer un fichier | `O.import_footage(filepath="/chemin/logo.svg")` : ses calques, dans un dossier de la compo ouverte |
+| importer un `.fla` | la même commande : chaque scène et chaque symbole devient une compo, et `bpy.context.window.scene` est la première scène |
 | montrer les onglets des volets en icônes | `O.tabs_icons()` : une deuxième fois remet le texte |
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
 | fermer des onglets de compos | `O.comp_tabs(do="OTHERS", name="Plan 3")` : `"CLOSE"`, `"OTHERS"`, `"RIGHT"` ou `"ALL"`. Aucune compo n'est effacée ; `O.open_comp(name="Plan 5")` remet son onglet |
@@ -227,6 +231,26 @@ o.name = "Carte"
 | choisir quand il paraît | la tête de lecture sur l'image, `O.decor_duree(do="TRIM_IN")` ou `"TRIM_OUT"` ; `"TOUT"` lui rend toute la durée |
 | lui ajouter un effet | `O.fx_add(kind="lisere")` : aussi `dissout`, `torsion`, `remous`, `eclat` et les effets de couleur |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
+| exporter une suite d'images | `O.export(filepath="/chemin/plan", kind="PNG", image="EXR16")` : `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` ou `JPEG`, à partir de la 0.8.8 |
+| copier l'image affichée | `O.copy_frame()`, ou `alpha=True` sans le fond : il faut une fenêtre |
+| rendre transparent le noir d'une image | `O.fx_add(kind="sansnoir")` : `total` est la force, `noir` ce qui part des tons sombres |
+| remplacer une police partout | `O.font_swap(old="Bfont", filepath="/chemin/Neuve.ttf")` ; `O.fonts_found()` cherche sur cette machine celles qui manquent |
+| caler des clés sur la tête de lecture, les inverser | les clés choisies (`k.select_control_point = True` sur les calques choisis), puis `O.keys_here(mode="FIRST")` : `LAST` y amène la dernière, `BLOCK` déplace tout d'un bloc. `O.keys_flip(mode="ALL")` joue le tout à l'envers, `LAYER` chaque calque à sa place |
+| faire la sortie à partir de l'entrée, étaler des clés, coller une accélération | les clés choisies, puis `O.keys_exit(mode="ALL")` à la tête de lecture (`LAYER` : le premier arrivé part en premier ; `finish_here=True` : elle y finit). `O.keys_cascade(step=3, order="CENTER", curve=0)` : `TOP`, `BOTTOM`, `EDGES`, `RANDOM` avec `seed`. `O.keys_copy()`, choisir d'autres clés, puis `O.keys_paste_part(do="EASE")` ou `VALUE` |
+| ne montrer dans la timeline que les calques animés | `O.only_animated()` : une seconde fois les remontre tous |
+| donner une butée à un os | choisir l'image, puis l'os (`x.data.bones.active = x.data.bones["Os 2"]`, `x` étant son armature), `O.bone_limit()`, puis `c = x.pose.bones["Os 2"].constraints["NK Butée"]; c.min_z = -.2; c.max_z = 1.5`, en radians |
+| faire suivre un os par des poses | deux clés ou plus sur le calque à corriger, une par pose, aux images où l'os a l'angle qui va avec, puis `O.poses_os(cible="OS\nNom de l'armature\nOs 2")`. `"ROT\nNom du calque\n"` suit la rotation d'un calque |
+| faire suivre la vidéo à un masque dessiné, retoucher un détourage | seulement dans la fenêtre : le calque choisi, `bpy.ops.nemo_kit.masque_suit("INVOKE_DEFAULT", sens="A")` (`A` vers la fin, `R` vers le début, `AR` les deux) écrit une clé de tracé par image une fois le calcul fini. `roto_retouche` se peint à la souris |
+| animer la graisse d'une police | `bpy.ops.nemo_kit.axe(do="ADD", tag="wght")` sur un texte dont la police est variable (ou vient de Google Fonts avec plusieurs graisses), puis des clés sur `o["ak_axe_wght"]` ; `wdth` pour la largeur. Lettre par lettre : `bpy.ops.nemo_kit.animate_text(style="WEIGHT")` |
+| éclairer des calques 3D | les choisir, puis `bpy.ops.nemo_kit.lumiere(genre="SPOT")` (`POINT`, `SUN`). `o["ak_intensite"]` sur la lampe et `o["ak_ambiance"]` sur un calque, en %, prennent des clés. `bpy.ops.nemo_kit.eclaire(do="LIT")` éclaire ou non les calques choisis ; `do="SHADOW"` dit s'ils portent une ombre |
+| flouter ce qui est loin du point | `bpy.ops.nemo_kit.profondeur(do="HERE")` garde net le calque actif ; `do="ON"`, `do="OFF"`. Force : `camera.data.ak_flou`, en % de la largeur de la compo. Après `do="FREE"`, `camera["ak_nette"]`, en pixels, prend des clés |
+| alléger les vidéos lourdes pendant le travail | dans une fenêtre : `bpy.ops.nemo_kit.legeres(do="HEAVY")` ; une copie plus petite se fabrique à côté et la remplace dans la vue. Le projet enregistré et l'export gardent la vraie. `do="CLEAR"` les supprime |
+| faire s'écrire un texte, trait après trait | tête de lecture là où il commence, puis `O.write_text()` : deux clés sur « Écrit jusqu'à ». `o["fx1_reperes"] = 2.0; o.update_tag()` dessine aussi les flèches numérotées, à partir de la 0.8.8 |
+| faire tourner les lettres d'un texte en 3D, les flouter, les tirer au hasard | `O.animate_text(style="FLIP")` : aussi `DOOR`, `DEEP`, `SOFTIN`, `DECODE` et `COIN`, à partir de la 0.8.8 |
+| donner à des textes le style d'un autre | le modèle choisi, `O.texte_style(do="COPY")` ; puis les autres choisis, `O.texte_style(do="PASTE")` |
+| corriger les couleurs ou les bords sombres d'un média | `O.media_lu(espace="sRGB", alpha="NOIR")` sur le calque actif : `DIRECTE`, `NOIR` (fondu dans du noir), `INVERSE` ou `SANS`. Tous les calques qui montrent ce fichier changent |
+| couper une vidéo à chaque changement de plan, lui ajouter un flou de mouvement | seulement dans la fenêtre, le calque choisi : `O.coupe_plans("INVOKE_DEFAULT")`, ou `O.ralenti("EXEC_DEFAULT", v=100, flou=180)`. Le calcul continue après la commande ; relis `etat` quand il est fini |
+| corriger un dessin et reporter la correction sur d'autres | en mode Animation 2D, l'image du dessin à corriger affichée : `bpy.ops.nemo_kit.correction(do="START")`, modifier les traits de ce dessin, puis `do="APPLY"` (`fondu=True` : de moins en moins loin) ou `do="STOP"`. Sans cases choisies, tous les dessins clés du calque la reçoivent |
 
 Dans `fx1_rayon`, `1` est le numéro de l'effet sur ce calque et `rayon` la clé du réglage. `etat` donne les numéros, `catalogue effets` donne les clés. Ces noms sont français dans toutes les langues de l'interface, et ne changent pas d'une version à l'autre.
 

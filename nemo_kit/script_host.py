@@ -2,7 +2,7 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, source_text, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, legeres, marques, marques_calque, mattes, parents_passages, reperes, script_police, source_text, text_lu, text_prets, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
 from .langue import ailleurs
@@ -15,7 +15,15 @@ from .script_reperes import _known, f2t, fps, here, home, layer, note, order, pa
 
 # ---------------------------------------------------------------- effets
 def effects(o):
-    return [[i, k, bool(on), fx_pile.title(o, i, k), fx_table.TITLES.get(k, (fx_table.FX[k][0],))[-1], [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ()), *ailleurs(q[1])], q[2]] for q in fx_pile.params(k, o, i) if q[2] not in {fx_table.S, fx_table.J}]] for i, k, on in fx_pile.stack(o) if k in fx_table.FX]
+    """[rang, sorte, allumé, nom, nom de script, réglages, réglages que ce calque ne montre pas]"""
+    return [[i, k, bool(on), fx_pile.title(o, i, k), fx_table.TITLES.get(k, (fx_table.FX[k][0],))[-1], [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ()), *ailleurs(q[1])], q[2]] for q in fx_pile.params(k, o, i) if q[2] not in {fx_table.S, fx_table.J}], caches(o, i, k)] for i, k, on in fx_pile.stack(o) if k in fx_table.FX]
+
+
+
+def caches(o, i, k):
+    """Les réglages qu'un calque ne montre pas : [clé, nom, autres noms, genre, s'écrit quand même ?, valeur]"""
+    vus = {q[0] for q in fx_pile.params(k, o, i)}
+    return [] if k == "texte" else [[q[0], q[1], [*fx_table.WORDS.get((k, q[0]), ())], q[2], k in fx_pile.TABLES, q[3]] for q in fx_table.FX[k][3] if q[0] not in vus and q[2] in {fx_table.F, fx_table.C}]
 
 
 def find_fx(name):
@@ -48,7 +56,7 @@ def _un(o, op, *a):
     if op in EFFETS:
         return _effet(o, op, *a)
     if op in TEXTE:
-        return _texte(o, op, *a)
+        return script_police.texte(o, op, *a)
     return _calque(o, op, *a)
 
 
@@ -60,7 +68,7 @@ def _compo(op, *a):
     if op == "active":
         return s0.session_uid if reperes.in_comp(s0) else None
     if op == "medias":
-        return [[i.session_uid, i.name, bpy.path.abspath(i.filepath), i.size[0], i.size[1], i.source == "MOVIE", i.frame_duration if i.source == "MOVIE" else 0] for i in bpy.data.images if i.filepath and i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.type != "RENDER_RESULT"]
+        return [[i.session_uid, i.name, bpy.path.abspath(legeres.chemin(i)), *legeres.taille(i), i.source == "MOVIE", i.frame_duration if i.source == "MOVIE" else 0] for i in bpy.data.images if i.filepath and i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.type != "RENDER_RESULT"]
     if op == "newcomp":
         from . import comp
         n, w, h, dur, f = a
@@ -222,6 +230,9 @@ def _effet(o, op, *a):
             return fx.save(o, [[i, k, bool(a[3]) if i == a[1] else on] for i, k, on in st])
         if a[2] == "items":
             return fx.put_text(o, a[1], fx_table.FX["menu"][3][1], "\n".join(str(t).replace("\n", " ") for t in a[3]))
+        if a[2] == "use":                               # la propriété d'un animateur de texte : sans elle dans sa liste, ses clés ne font rien
+            text_prets.set_use(o, a[1], [*text_lu.used(o, a[1]), *a[3]])
+            return fx.save(o, st)
         if a[2] == "remove":
             fx.drop(o, a[1])
             return fx.save(o, [x for x in st if x[0] != a[1]])
@@ -238,33 +249,6 @@ def _effet(o, op, *a):
         L = order(home(o))
         return fx.set_param(o, z[0], z[2], L[a[2] - 1] if 1 <= a[2] <= len(L) else None)
     return props(o, op, *a[1:])
-
-
-def _texte(o, op, *a):
-    """La police et la mise en page d'un texte"""
-    if op == "font":
-        d = o.data
-        from .aplats import flat_color
-        return {"fontSize": d.size * PX, "font": d.font.name if d.font else "", "fillColor": [round(c, 5) for c in flat_color(o)[:3]], "tracking": (d.space_character - 1) * 1000, "leading": d.space_line * d.size * PX, "justification": d.align_x}
-    if op == "setfont":
-        d, n, v = o.data, a[1], a[2]
-        if n == "fontSize":
-            d.size = float(v) / PX
-        elif n == "fillColor":
-            paint(o, v)
-        elif n == "tracking":
-            d.space_character = 1 + float(v) / 1000
-        elif n == "leading":
-            d.space_line = float(v) / PX / d.size
-        elif n == "justification":
-            d.align_x = v
-        elif n == "font":
-            f = next((f for f in bpy.data.fonts if f.name == v), None)
-            if f:
-                d.font = f
-            else:
-                note(f"police {v}")
-        return None
 
 
 def props(o, op, k, *a):

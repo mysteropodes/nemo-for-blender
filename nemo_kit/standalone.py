@@ -1,7 +1,7 @@
 """Un fichier enregistré se lit aussi sans Nemo Kit. Blender ne sait pas animer un texte : juste avant l'enregistrement, chaque texte qui change
 reçoit une bascule native entre ses textes, retirée juste après. À l'écran, avec le kit, rien ne change et rien ne coûte."""
 import bpy
-from . import blur, expr_notes, expr_valeurs, lettres, source_text, text_noeuds, text_range
+from . import axes_pose, blur, expr_notes, expr_valeurs, lettres, source_text, text_noeuds, text_range
 from .net import Net
 
 MOD, WHICH = "AK Sans kit", "ak_texte_n"
@@ -39,6 +39,8 @@ def _number(g):
 def _strings(o, L):
     """Lettres animées, ou à plusieurs styles : elles partent déjà d'une chaîne, qui devient la bonne chaîne du moment"""
     out = [_swap(o.modifiers[text_range.FIRST], {"Texte": L})]
+    if axes_pose.NOM in o.modifiers:                    # ses lettres sont redessinées d'après la même chaîne
+        out.append(_swap(o.modifiers[axes_pose.NOM], {"Texte": L}))
     if lettres.on(o) and lettres.MOD in o.modifiers:    # et la suite de leurs styles avec elle
         out.append(_swap(o.modifiers[lettres.MOD], {"Texte": L, "Lettres": lettres.table(o, L)[3]}))
     return out

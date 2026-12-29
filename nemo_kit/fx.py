@@ -2,7 +2,7 @@
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
 import bpy
-from . import curves, decor_marques, fx_grains_trace, fx_grains_vie, fx_pile
+from . import curves, decor_marques, fx_grains_trace, fx_grains_vie, fx_juste, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, swatch, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FINE, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing, neuf
 from .reperes import T, scenes
@@ -123,6 +123,7 @@ def add(context, o, kind, most=SLOTS):
             declare(o, i, q)
     if kind in FINE:
         o[prop(i, "qualite")] = 1.0
+    fx_juste.marque(o, i, kind)
     if kind in GROUP:                                   # effect("Point")(1) est le point entier ; dans un projet d'avant la 0.8, c'était X seul
         o[prop(i, "groupe")] = 1
     if kind == "curves":

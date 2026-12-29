@@ -1,5 +1,70 @@
 # Changelog
 
+## [0.8.8] - in progress
+
+**New**
+- **Export an image sequence in more formats**: 8 or 16-bit PNG, 16 or 32-bit EXR, 16-bit TIFF and JPEG, in *Export as Image Sequence*. EXR keeps what is brighter than white, in linear colors, for grading and compositing.
+- **Remove Black**, a new effect: smoke, fire, sparks or lens flares filmed on black become transparent, without a dark fringe. One setting for the strength, one for how much of the darkest tones goes away.
+- **Copy the displayed frame**: in the same menu as *Save Frame…*, with or without the background, to paste it in a message or another program.
+- **Project Fonts**, in the *Text* panel and the project menu: the fonts of the whole project and the missing ones, a search among the fonts of your computer, and one font replaced by another everywhere at once.
+- **Animated Layers Only**, in the View menu: the timeline keeps the layers that have keyframes or an expression, and the folders that hold them. A lit diamond next to the playback buttons switches it off.
+- **Bone limits** in Shapper: choose a bone, *Limit of Bone 2*, two angles. The fan around the bone shows how far it goes, and it stops there with the mouse as with keyframes.
+- **Poses that follow a bone**: a layer gets its corrections by itself when a joint bends. One keyframe per pose on the layer to correct, then *Poses That Follow a Bone* and the bone: its angle goes from one pose to the next. Works with Shapper bones and pins, armatures, and the rotation of a layer.
+  Good to know: it corrects layers (path, position, opacity, effects), not the points of a bent image.
+- **A drawn mask follows the video**: *Follow the Video*, under the list of masks. The path gets one keyframe per frame, with position, rotation and scale. Correct it with the pen where it drifts, then run it again from there: what comes before does not move.
+- **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
+- **Keep working while it renders**: exports and the render queue now run in a second Blender, without a window, on a copy of your project. What you change afterwards does not go into the file. The progress shows above the comp and in the *Render* tab, with the time left and a button to stop. Start another export meanwhile: it waits for its turn. Closing Blender does not stop a render that has started.
+  Good to know: it takes its share of memory and graphics card, so a heavy project slows both down. Turn off *Render in the background* in the *Render* tab to go back to the previous way. The GIF export and the versions sent to Kitsu still render in the open Blender.
+- **Correct several drawings at once**: select cells in 2D Animation, *Correct Together*, then fix one drawing with your usual tools: eraser, points, sculpting, color, new strokes. *Apply to N Drawings* carries it over to the matching strokes of the others, turned and scaled with each pose. It can fade with distance, and inbetweens follow.
+  Good to know: a color poured with the bucket is not carried over; the bucket has its own command for that.
+- **Video proxies**: *Video Proxies › Create for All Heavy Videos*, in the Layer menu and the project menu. A lighter copy is made in the background and stands in for the video while you work, so scrubbing 4K footage stays smooth. Saved projects and exports always use the original.
+- **Lights and shadows between 3D layers**: New › *Light* adds a spot, a bulb or a sun. The selected layers, or every 3D layer, are lit and cast shadows on each other, in the shape of the layer: text, cut-out image, drawing. At 100%, a layer facing the light shows its exact color, and *Ambient* says what stays visible in the shadows. *Intensity* and *Ambient* can be animated. The other layers keep their flat color.
+- **Depth blur between 3D layers**: select the camera, *Depth Blur*. The layer in focus stays perfectly sharp, those in front and behind blur with distance, shadows and transparent edges included. *Focus on This Layer* follows a layer even when it moves; *Focus Distance* can be animated.
+  Good to know: the view shows the blur as soon as you stop moving things. In a comp that uses blending modes or effect layers, the view stays sharp and the blur appears in the export. Pencil drawings and placed comps are not lit.
+- **Variable fonts**: the *Variable Font* panel, in the *Text* tab, adjusts the axes of a text's font: weight, width, slant, optical size and any other the font has. Each axis is a slider with its stopwatch. A text animator can now carry *Weight* and *Width* too, so letters thicken one after the other while their neighbors make room; *Weight Wave* sets it up in one click. Works with a variable `.ttf` file, and with Google Fonts families that have several weights.
+  Good to know: with Google Fonts, only the weight is adjustable. Fonts in the `.otf` variable format are not read yet. A text in a box keeps its line breaks while its letters widen.
+- **A text that writes itself**: *Write the text*, in the *Text* tab. Each letter appears stroke by stroke, in the order a hand makes it, whatever the font. Two keyframes set the speed; letters, words or lines can overlap, and numbered arrows can show the stroke order. Change the text or its font and the writing follows.
+  Good to know: for Chinese and Japanese the stroke order is approximate. The SVG export turns it into an image; the Lottie and Rive exports do not include it yet.
+- **Letters in 3D, blurred or drawn at random**: a text animator can now carry *Rotation X*, *Rotation Y*, *Position Z*, *Blur* and *Random Letters*, letter by letter, word by word or line by line, with keyframes and expressions like the others. Six ready-made animations use them: *Flip Up*, *Swing Open*, *From the Depths*, *Focus In*, *Decode* and *Coin Spin*.
+  Good to know: the letters turn in perspective inside their layer; a 3D camera that moves around the text sees a flat text. An outline added to the layer stays sharp around blurred letters.
+- **Motion blur added to footage**: *Add Motion Blur to Footage*, in the time menu of the layer. The kit finds what moves in the picture and blurs only that, as if the shutter had stayed open longer: 180° like in cinema, 360° for more. Also available in *Smooth Slow Motion*. The original footage comes back with *Frames: From the video*.
+  Good to know: the frames are written next to the project, like those of a slow motion.
+- **Footage color and transparency**: *Footage Color and Transparency…*, in the Layer menu. Choose the color space the file was saved in, and how its transparency reads: straight, matted with black (dark edges go away), inverted, or none. Every layer that shows the file changes, effects included.
+- **Split at every shot change**: one command, in the Layer menu, finds the cuts of an edited video and splits the layer at each of them. A dissolve or a fade is not a cut: nothing is split there.
+- **Copy and paste a text's style**: in the Edit menu, font, size, spacing, variable font settings, color and outline go from one text to the others. Their words, alignment and animation stay.
+- **Snap keyframes to the current time**: a new button above the timeline, next to the other keyframe tools. Select keyframes on one or more layers and click: the first one of each layer comes to the playhead, the others follow. Click again and each property snaps too. With Shift the last keyframe lands there instead; with Alt everything moves as one block.
+- **Reverse the motion**: the button beside it plays the selected keyframes backwards, easing included, so an entrance becomes an exit and the layer that came last leaves first. With Alt, each layer is reversed in place. Both are also in *Arrange Keyframes*, by right-clicking a keyframe, where *Reverse the order in time* is now called *Reverse Each Property Separately*.
+- **An exit from the entrance**: select the keyframes of an entrance and click the new button: they are copied backwards from the playhead, easing included, and the entrance stays as it is. The last layer in is the first out; with Alt, the first in leaves first. With Shift the exit ends at the playhead. If the playhead is still inside the entrance, the exit is placed at the end of the layers.
+- **Stagger keyframes with the mouse**: click the button, move the mouse and each layer starts a little after the previous one. O changes the order (top to bottom, bottom to top, from the center, from the edges, random), the wheel bends the spacing, a click keeps it and Esc puts everything back. With a single layer, its properties are staggered.
+- **Paste only the easing, or only the values**: copy keyframes, select others and click. They take the same acceleration, scaled to their own length and distance, even on another property; with Alt they take the values and keep their easing. All three are also in the right-click menu of a keyframe.
+- **Import a `.fla`**: File › *Import*, or drop the file on the comp. Each scene becomes a comp, and so does each symbol in use, placed wherever it was, with its position, scale, rotation, opacity and timing. They are all put in one folder of the Project panel, and the first scene opens.
+  - Tweens become ordinary keys, with their eases, their turns and their motion guides. A looping symbol, one that plays once or one that holds a frame does the same here.
+  - A layer with a single drawing becomes shapes you can edit with the Pen. A layer drawn frame by frame becomes a drawing layer, one drawing per keyframe; shape tweens are filled in.
+  - Masks, folders, hidden layers, blending modes, blurs, drop shadows, gradients, images and text come along. Guide layers are there too: you see them in the comp, never in the render.
+  - A shot made of a single frame is held for five seconds, so you can animate it.
+  Left out, and said so: sounds, scripts, embedded videos, symbol tints, glows and bevels. Art brushes and patterned strokes become plain strokes. A motion tween with an editable path keeps its first pose. Files saved before 2010 must first be saved again by their own application.
+
+**Changed**
+- **Renders much faster**: a comp without lights no longer computes 3D shadows nobody sees. The picture is the same to the last bit, in renders and in the preview, and old projects benefit too.
+- **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
+
+**Fixed**
+- The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
+- A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
+- A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
+- A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.
+- A text made by a .jsx script now sits with its first line on the layer's position, as the script expects: it came out half a capital letter too low.
+- A .jsx script finds an installed font by its name (such as ArialMT) even if no layer uses it yet.
+- Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
+- In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
+- Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
+- **Brightness and Contrast** on an effects layer now does what it does on a layer: it counted a hundred times too little.
+- The shadow of a layer turned in 3D stays behind it: depending on the angle, it covered the layer.
+  In your existing projects, these two effects keep their picture as it was. To get the right one, remove the effect and add it again.
+- **Stroke without a fill in a placed comp**: the stroke took the color of the layer instead of its own. In an existing project, turn the stroke off and on in the original comp.
+- **Stroke made of small crossing paths**: some small drawings, such as the bars of a window, were filled in completely.
+- **Import of dense drawings** (`.svg`, `.ai`): a shape made of thousands of points could come in with its inside and outside swapped.
+
 ## [0.8.7] - 2026-12-28, for Mac, Windows and Linux
 
 **New**

@@ -1,6 +1,7 @@
 """Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After."""
 import os
 import bpy
+from . import legeres
 from .formats import LAYERED, OLD
 from .pixels import relit
 from .shapes2d import tidy
@@ -173,7 +174,7 @@ class AK_OT_reload(bpy.types.Operator):
                             self.report({"WARNING"}, bad)
                     continue
                 for i in images(o):
-                    if i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.filepath and os.path.isfile(bpy.path.abspath(i.filepath)):
+                    if i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.filepath and os.path.isfile(bpy.path.abspath(legeres.chemin(i))):
                         relit(i)
                         n += 1
             except (ValueError, RuntimeError, OSError) as e:

@@ -3,7 +3,7 @@ import os
 import bpy
 import numpy as np
 from contextlib import contextmanager
-from . import temps_video
+from . import legeres, temps_video
 from .fx_noeuds import image_node
 
 AUTO, WAS = "AK auto", "ak_stab"
@@ -16,7 +16,7 @@ def video(o):
 
 def first_file(src):
     """Le fichier à ouvrir : la vidéo, ou la première image de la suite"""
-    img, p = image_node(src).image, bpy.path.abspath(image_node(src).image.filepath)
+    img, p = image_node(src).image, bpy.path.abspath(legeres.chemin(image_node(src).image))
     if img.source == "SEQUENCE":
         d, (stem, ext) = os.path.dirname(p), os.path.splitext(os.path.basename(p))
         base = stem.rstrip("0123456789")

@@ -1,9 +1,10 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
 import bpy
-from . import dossier, plume_masque, tl_durees
+from . import dossier, legeres, plume_masque, tl_durees
 from .caches import DRAWN, every, groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
+from .media_noeuds import lue
 from .net import Net
 from .reperes import T, scenes
 
@@ -145,7 +146,7 @@ def image_at(net, x):
     """L'image d'un autre calque, lue à la place où elle est dans la compo, au bon moment si c'est une vidéo"""
     t0 = image_node(x)
     p = net("ShaderNodeTexCoord", object=x).outputs["Object"]
-    w, h = t0.image.size
+    w, h = legeres.taille(t0.image)
     t = net("ShaderNodeTexImage", {0: net.vec("ADD", net.vec("MULTIPLY", p, (PX / (w or 1), PX / (h or 1), 0)), (.5, .5, 0))})
     t.name = "AK_fx_cache"                              # jamais pris pour l'image du calque lui-même
     t.image, t.extension = t0.image, "CLIP"
@@ -156,7 +157,7 @@ def image_at(net, x):
         s = bpy.context.scene if x.name in bpy.context.scene.objects else next(iter(scenes(x)), bpy.context.scene)
         temps_video.adopt(x, s)
         temps_video.wire(s, x, t)
-    return t
+    return lue(net, t)
 
 
 def read_image(net, q):

@@ -1,7 +1,7 @@
 """Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard. Leur moyenne ne laisse presque plus de grain.
 Les effets de couleur posés avant le flou sont calculés à chaque endroit lu : une découpe par la couleur fond avec le reste."""
 import math
-from . import fx_dedans, fx_edge, fx_plus
+from . import fx_dedans, fx_edge, fx_plus, legeres
 from .fx_alpha import alpha_step
 from .fx_flou import fine
 from .fx_noeuds import attr, instead, lookup
@@ -48,7 +48,7 @@ def shader(net, node, o, fx, size, step, colors):
     if node.extension == "REPEAT":
         node.extension = "EXTEND"
     at = lookup(net, node)
-    wh = [float(v or n) for v, n in zip(node.image.size if node.image else (0, 0), (1920, 1080))]
+    wh = [float(v or n) for v, n in zip(legeres.taille(node.image) if node.image else (0, 0), (1920, 1080))]
     window = net("ShaderNodeTexCoord").outputs["Window"]
     start, end = net("GeometryNodeRepeatInput", {"Iterations": TAPS}), net("GeometryNodeRepeatOutput")
     start.pair_with_output(end)

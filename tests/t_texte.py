@@ -25,7 +25,9 @@ o = neuf("Ligne une\nDeux", .8); o.data.align_x = "CENTER"; bpy.context.view_lay
 diff = max(abs(p - q) for x in range(0, 480, 3) for y in range(0, 270, 3) for p, q in zip(nu(x, y)[:3], an(x, y)[:3])); ok("animateur neutre : meme image", diff < 40, diff)
 # mot, ligne
 def poids(style, by, body="MMM MMM", **kw):
-    o = neuf(body, .8); bpy.ops.nemo_kit.animate_text(style=style, by=by, out=kw.get("out", "IN")); i = tr.animators(o)[-1][0]; k = t.curves_for(o, fx.path(i, "t_decalage")) or t.curves_for(o, fx.path(i, "t_debut")); return o, i, (min(int(k[0].keyframe_points[1].co.x), sc.frame_end) if k else 30)
+    o = neuf(body, .8)
+    if style == "WEIGHT": o.data.body, o.data.font = "TOITOI", bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "police_variable.ttf"))      # elle n'anime qu'une police variable ; une autre, voir t_axes
+    bpy.ops.nemo_kit.animate_text(style=style, by=by, out=kw.get("out", "IN")); i = tr.animators(o)[-1][0]; k = t.curves_for(o, fx.path(i, "t_decalage")) or t.curves_for(o, fx.path(i, "t_debut")); return o, i, (min(int(k[0].keyframe_points[1].co.x), sc.frame_end) if k else 30)
 o, i, e = poids("FADE", "1"); f = rendu("mot", 1 + round((e - 1) * .3)); h = rendu("mot_fin", e); ok("par mot : le premier avant le second", g(f)[0] > 1.5 * g(f)[1] and g(h)[1] > 10, (g(f), g(h)))
 o, i, e = poids("FADE", "1", out="OUT"); f, h = rendu("sortie0", 1), rendu("sortie1", e); ok("disparition", sum(g(f)) > 20 > 2 > sum(g(h)), (g(f), g(h)))
 for st in text_prets.PRESETS:

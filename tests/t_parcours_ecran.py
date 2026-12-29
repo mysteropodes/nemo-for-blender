@@ -53,6 +53,12 @@ def entoure():
         (a, _b, c, d), (e, f, g, _h) = r().rects[:2]; c = max(c, g); bas, haut = min(f, r().rects[0][1]), max(d, r().rects[1][3])
         return tire(c + 60, haut - 4, min(a, e) - 6 - c - 60, bas + 4 - haut)
     return [geste(tirer)]
+def entoure_dessous():
+    """Le même rectangle, tiré depuis le vide sous la dernière ligne : à droite, la bulle prend la place"""
+    def tirer():
+        R = r().rects; a, bas, c, haut = min(q[0] for q in R), min(q[1] for q in R), max(q[2] for q in R), max(q[3] for q in R)
+        return tire(c + 2, bas - 24, a - 4 - c, haut - bas + 20)
+    return [geste(tirer)]
 def garde():
     with vue(): bpy.ops.nemo_kit.keep_alpha()
 def dessous_():
@@ -60,6 +66,9 @@ def dessous_():
     with vue(): bpy.ops.nemo_kit.layer_under(name=at.obj("Bonjour").name)
 def retourne():
     with vue(): bpy.ops.nemo_kit.layer_flip()
+def eclaire_():
+    """La ligne du menu « Nouveau », sous-menu Lumière"""
+    with vue(): bpy.ops.nemo_kit.lumiere("EXEC_DEFAULT", genre="SPOT")
 def tire_flou(k):
     """De la case de l'effet, dans la liste, jusqu'au deuxième élément encadré"""
     from bl_ext.user_default.nemo_kit import fx_vitrine as X, panes
@@ -84,6 +93,8 @@ JEU = {
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
     "touches": [t("P"), t("S"), t("R", shift=True), t("T"), t("U"), vers(0, 1), t("U")],
     "copier_cles": [entoure(), t("C", 0, **CLE), [*cl(0), rien, *cl(1, shift=True)], t("V", 0, **CLE)],
+    "sortie": [entoure_dessous(), [*cl(), rien, rien, lambda: ev(milieu()[0] + 40, 600), rien, lambda: ev(milieu()[0] + 100, 600), rien, shot(f"{N}_cascade"), lambda: clic(milieu()[0] + 100, 600)], cl(), cl(), cl()],
+    "lumiere": [[lambda: clic(420, 860, "RIGHTMOUSE"), rien, rien, rien, shot("lumiere_menu"), lambda: touche("ESC"), rien, eclaire_], [geste(lambda: tire(*a_(177, 61), -60, 0))], [geste(lambda: tire(*a_(177, 162), 60, 0))], cl(), [geste(lambda: tire(*a_(177, 60), 40, 0))], clic_a(121, 80)],
     "bornes": [gl(-300), gl(120), t("I", shift=True), t("O", alt=True), t("D", shift=True, **CLE)],
     "parents": [vers(0, 1), gl(150, -40), gl(60), [*cl(fx=.7), rien, rien, rien, lambda: touche("RET")]],
     "dossiers": [[*cl(0), rien, *cl(1, shift=True)], t("G", **CLE), cl(), gl(100, -40, fx=.25), [deux], cl()],
@@ -94,7 +105,8 @@ JEU = {
     "formes": [cl(), gl(200, -160, fx=.2, fy=.7), gl(200, -160, fx=.6, fy=.7, shift=True), [lambda: clic(1000, 600, "Q")], cl(fx=.05, fy=.242)],
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
     "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(122), 40, 0))], [geste(lambda: presse(*ligne(95))), *police()]],     # la Taille est à 122 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
-    "souligner": [cl(fy=.24), [*cl(fx=.73, fy=.69), rien, rien, *tape("2"), rien, rien, lambda: touche("RET")], menu(.73, .83, 80), cl(fx=.3, fy=.8), cl()],
+    "ecrire": [cl(fy=.19), menu(.73, .115, 40), gl(60, fx=.72, fy=.36), cl()],
+    "souligner": [cl(fy=.4), [*cl(fx=.73, fy=.69), rien, rien, *tape("2"), rien, rien, lambda: touche("RET")], menu(.73, .83, 80), cl(fx=.3, fy=.8), cl()],
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.317), cl(fx=.18, fy=.482), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
@@ -109,6 +121,7 @@ JEU = {
                t("PAGE_DOWN", alt=True), t("HOME", alt=True), cl(alt=True)],
     "effets_vite": [tire_flou(1), [titre, rien, rien, *t("D", **CLE)], [titre, rien, rien, *t("DEL")], tire_flou(1)],
     "matiere3d": [cl(), clic_a(165, 194), clic_a(12, 105), clic_a(102, 278), [geste(lambda: tire(*a_(198, 72), -60, 0))]],
+    "rendu": [clic_a(120, 40), clic_a(120, 40), [*clic_a(60, 136), rien, rien, rien, lambda: ev(a_(60, 178)[0], a_(60, 178)[1]), rien, lambda: ev(*a_(60, 181)), rien, shot(f"{N}_menu"), lambda: clic(*a_(60, 181))], clic_a(20, 96)],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
 }

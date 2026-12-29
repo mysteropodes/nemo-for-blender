@@ -130,7 +130,7 @@ def grid(k, scene, n):
         u.collection.objects.link(u.camera)
     r = u.render
     r.engine, r.film_transparent, r.use_motion_blur, r.filter_size, r.use_compositing, r.use_freestyle = "BLENDER_EEVEE", True, False, 0.0, False, False
-    u.eevee.taa_render_samples = 1
+    u.eevee.taa_render_samples, u.eevee.use_shadows = 1, False      # elle n'écrit que des coordonnées
     for l in list(u.view_layers)[1:]:
         u.view_layers.remove(l)
     l = u.view_layers[0]

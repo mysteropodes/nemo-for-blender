@@ -1,6 +1,6 @@
 """Où tombe chaque chose dans la timeline : échelle, temps, bandes du haut, lignes des calques et de leurs propriétés."""
 import bpy
-from . import ancre, caches, decor_marques, decor_objets, dossier, dossiers_lus, film_marques, fx_groupes, fx_pile, masques, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
+from . import ancre, caches, decor_marques, decor_objets, dossier, dossiers_lus, film_marques, filtre_animes, fx_groupes, fx_pile, masques, parents_lus, precomp, reperes, temps_lecture, temps_video, tl_data
 from .reperes import T
 from .tl_data import ROW_BONE, ROW_BONES, ROW_FOLDER
 
@@ -94,6 +94,7 @@ def tree_rows(context):
     if inn is not None:
         nodes = dossiers_lus.branch(nodes, inn) or []
     told = lambda x: not find or find in x.name.lower() or decor_marques.est(x) and bool(decor_objets.lignes(scene, find))
+    moves = filtre_animes.garde(scene)
 
     def walk(L, d, up, quiet, found):
         """up : tous les dossiers au-dessus sont dépliés ; quiet : timide ; found : un dossier au-dessus porte le mot cherché"""
@@ -102,11 +103,11 @@ def tree_rows(context):
             x, hush = n[1], quiet or shy and n[1].ak_shy
             if n[0] == "OBJ":
                 if x in listed:
-                    out.append(("OBJ", x, d, up and not hush and (found or told(x))))
+                    out.append(("OBJ", x, d, up and not hush and (found or told(x)) and moves(x)))
                 continue
             here = found or told(x)
             kids = walk(n[2], d + 1, up and x.ak_ouvert and film_marques.FILM not in (precomp.ctl(x) or ()), hush, here and bool(find))
-            some = here or any(k[3] for k in kids) or not x.ak_ouvert and _any(n[2], told, listed)
+            some = here and moves(x) or any(k[3] for k in kids) or not x.ak_ouvert and _any(n[2], lambda q: (here or told(q)) and moves(q), listed)
             if not hush and some:
                 out.append(("COLL", x, d, up))
             out += kids

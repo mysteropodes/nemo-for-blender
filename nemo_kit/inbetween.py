@@ -370,8 +370,8 @@ def plan(A, B):
     return L, [(back(r), *z) for r, *z in alone] + extra, coats
 
 
-def pair_up(A, B, G=None):
-    """Les traits qui se répondent, et ceux qui restent seuls. G : mouvement d'ensemble déjà connu"""
+def pair_up(A, B, G=None, seuls=True):
+    """Les traits qui se répondent, et ceux qui restent seuls (seuls=False : on ne cherche pas ce qu'ils deviennent). G : mouvement d'ensemble déjà connu"""
     P, info = pairs(A, B)
     cut = [(*q, False) for q in split(A, B, P, info)]
     if info and max(len(A), len(B)) <= MANY:            # dans l'autre sens : deux traits qui se rejoignent
@@ -408,6 +408,8 @@ def pair_up(A, B, G=None):
     def host(q, end):
         c = q["xy"].mean(0)
         return min(L, key=lambda r: np.linalg.norm((r.Q if end else r.P) - c, axis=1).min(), default=None)
+    if not seuls:
+        return L, []
     alone = [(i, A[i], False) for i in range(len(A)) if i not in done_a] + [(rank_b[j] + .5, B[j], True) for j in range(len(B)) if j not in done_b]
     if alone:
         ends = [np.concatenate([getattr(q, k) for q in L]) if L else np.zeros((0, 3)) for k in "PQ"]

@@ -464,11 +464,24 @@ def choice():
     return strip("VIEW_3D", "Composition", "VIEW", "HEADER", x + 8, x + 190)
 
 
+KEYS_X = -458                                           # le bord gauche des outils de clés, depuis la droite de la barre
+
+
 def speed():
     """Valeur et Vitesse. Les outils de clés, à leur droite, ne sont là que si des clés sont choisies"""
     from . import keybar
-    d = 0 if keybar.chosen(bpy.context) else 218
-    return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", d - 580, d - 447)
+    d = 0 if keybar.chosen(bpy.context) else 323
+    return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", d - 685, d - 552)
+
+
+def key_tool(kind):
+    """Un des outils de clés, au bout de la barre de la timeline. Ils n'y sont que si des clés sont choisies"""
+    from . import keybar
+    if not keybar.chosen(bpy.context):
+        raise Away("Ces boutons ne sont là que si des clés sont choisies.", "", None)
+    i = next(i for i, q in enumerate(keybar.TOOLS) if q and q[0] == kind)
+    x = KEYS_X + 20 * i - 17 * keybar.TOOLS[:i].count(None)
+    return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", x, x + 20)
 
 
 def cell_bar(k):

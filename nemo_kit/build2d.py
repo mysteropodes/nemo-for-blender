@@ -5,7 +5,7 @@ import os
 import time
 from collections import Counter
 import bpy
-from . import fx, fx_pile, fx_table, mattes, mattes_image, precomp, sysfonts
+from . import fx, fx_juste, fx_pile, fx_table, mattes, mattes_image, precomp, sysfonts
 from .aplats import flat_material
 from .comp import PX, drop_scene, setup
 from .dossier_effets import BLOC
@@ -102,12 +102,15 @@ class Build:
         return o
 
     # -------- formes
+    def sort(self, s):
+        return even(s.subs, s.rule)
+
     def shape(self, s, coll):
         fill, line = s.fill, s.line if s.width > 0 else None
         if len(self.order) > MOST:
             self.notes["calques au-delà de la limite, laissés de côté"] += 1
             return None
-        full, cross, area = even(s.subs, s.rule) if fill is not None else ([], False, 0.0)
+        full, cross, area = self.sort(s) if fill is not None else ([], False, 0.0)
         if fill is not None and not full:
             fill = None
         if fill is None and line is None:
@@ -202,6 +205,7 @@ class Build:
 
     def effect(self, o, i, kind, vals):
         vals = {"qualite": 1.0, **vals} if kind in fx_table.FINE else vals
+        fx_juste.marque(o, i, kind)
         for q in fx_table.FX[kind][3]:
             if q[2] != fx_table.L:
                 fx.declare(o, i, q)

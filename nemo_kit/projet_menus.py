@@ -61,6 +61,8 @@ def actions(l, L):
         l.operator("nemo_kit.project_replace", text="Remplacer le fichier…")
         l.operator("nemo_kit.project", text="Recharger le fichier").do = "RELOAD"
         l.operator("nemo_kit.project", text="Montrer le fichier").do = "REVEAL"
+        if "MOVIE" in kinds:
+            l.operator("nemo_kit.legeres", text="Créer une version légère").do = "MEDIA"
     l.separator()
     l.operator("nemo_kit.project_delete", icon="TRASH")
 
@@ -79,8 +81,10 @@ class AK_MT_project(bpy.types.Menu):
         l.operator("nemo_kit.project", text="Tout replier").do = "CLOSE"
         l.separator()
         l.operator("nemo_kit.project_find", text="Retrouver les fichiers…")
+        l.operator("nemo_kit.project_fonts", text="Polices du projet…")
         l.operator("nemo_kit.project_collect", text="Rassembler les fichiers…")
         l.operator("nemo_kit.project_unused", text="Retirer les médias inutilisés…")
+        l.menu("AK_MT_legeres")
         l.operator("nemo_kit.ralenti_menage", text="Supprimer les ralentis inutilisés…")
 
 

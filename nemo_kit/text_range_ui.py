@@ -1,9 +1,9 @@
 """Les animateurs de texte : commandes, menus et volet"""
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import fx, fx_pile
+from . import axes_ui, fx, fx_pile
 from .reperes import T, in_comp
-from .text_lu import KIND, PROPS, SPEC, get, shown, used
+from .text_lu import AXES, KIND, PROPS, SPEC, get, shown, used
 from .text_prets import GROUPS, PRESETS, animate, set_use
 from .text_range import SHAPES, animators
 from .text_suivi import BY
@@ -32,11 +32,23 @@ class AK_OT_animate_text(bpy.types.Operator):
             bpy.ops.nemo_kit.add_layer(kind="TEXT")
             objs = [context.object]
         by, out = int(wm.ak_txt_by if self.by == "AUTO" else self.by), (wm.ak_txt_out if self.out == "AUTO" else self.out) == "OUT"
+        axes = [k for k in AXES if len(PRESETS[self.style]) > 2 and k in PRESETS[self.style][2]]
         for o in objs:
-            if animate(context, o, self.style, by, out) is None:
+            if any(not axes_ui.possible(o.data.font, AXES[k]) for k in axes):       # rien ne bougerait : on le dit, et le texte reste comme il était
+                self.report({"WARNING"}, f"{o.name} : cette animation demande une police variable, ou une police de Google Fonts qui a plusieurs graisses")
+            elif animate(context, o, self.style, by, out) is None:
                 self.report({"WARNING"}, f"{o.name} : plus assez de place pour cette animation, un calque a {fx.SLOTS} effets au plus")
+            else:
+                self.axe(o, *axes)
         show(context)
         return {"FINISHED"}
+
+    def axe(self, o, *cles):
+        """Une propriété qui demande une police variable : son axe se règle aussitôt, si la police l'a"""
+        for k in cles:
+            dit = axes_ui.demande(o, AXES[k])
+            if dit:
+                self.report({"WARNING"}, f"{o.name} : {dit}")
 
 
 class AK_OT_animator(bpy.types.Operator):
@@ -83,6 +95,8 @@ class AK_OT_animator(bpy.types.Operator):
             k = {"BY": "by", "SHAPE": "shape", "SEL": "sel", "RAND": "rand"}[self.do]
             o[f"fx{i}_{k}"] = self.n
         fx.save(o, fx_pile.stack(o))
+        if self.do in ("NEW", "PROP") and self.key in AXES:
+            AK_OT_animate_text.axe(self, o, self.key)
         if t:
             if self.do in ("NEW", "PROP") and self.key:
                 t.show(o, set(t.shown(o)) | {fx_pile.path(i, self.key)})
@@ -106,7 +120,7 @@ def _menus():
 
         def props(self, context):
             for k in PROPS:
-                if context.object and k not in used(context.object, i):
+                if context.object and k not in used(context.object, i) and (k not in AXES or axes_ui.possible(context.object.data.font, AXES[k])):
                     b = self.layout.operator("nemo_kit.animator", text=SPEC[k][1])
                     b.do, b.i, b.key = "PROP", i, k
         return [type(f"AK_MT_txt_{w}{i}", (bpy.types.Menu,), {"bl_idname": f"AK_MT_txt_{w}{i}", "bl_label": label, "draw": f}) for w, label, f in (("shape", "Forme", forms), ("prop", "Propriété", props))]

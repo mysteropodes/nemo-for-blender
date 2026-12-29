@@ -5,8 +5,8 @@ from .fx_table import CHOICE, F, FX
 # famille → (genre de Blender, bornes du curseur). « p » : de 0 à 100 % ; « s » : des deux côtés de zéro ; « q » : un pourcentage qui peut dépasser 100, « d » : le même des deux côtés de zéro ; « a » : un angle ; « x » : des pixels
 FAMILIES = {"p": ("PERCENTAGE", (0, 100)), "s": ("PERCENTAGE", (-100, 100)), "q": ("PERCENTAGE", (0, 200)), "d": ("PERCENTAGE", (-200, 200)), "a": ("ANGLE", None), "x": ("PIXEL", None)}
 SLIDERS = {"p", "s", "q", "d"}
-ANGLES = set("angle direction degres lumiere rot gangle ondep phase evolution treme t_rot saxe skew cone tourne orbite teinte voltige".split())
-PIXELS = set("""rayon largeur hauteur distance lissage x y dx dy fx fy px py pz ax ay bx by ex ey sx sy t_x t_y t_approche taille taille2 epais ep fil bord doux tiret vide tdecal ondel tremt trem
+ANGLES = set("angle direction degres lumiere rot gangle ondep phase evolution treme t_rot t_rx t_ry saxe skew cone tourne orbite teinte voltige".split())
+PIXELS = set("""rayon largeur hauteur distance lissage x y dx dy fx fy px py pz ax ay bx by ex ey sx sy t_x t_y t_z t_flou t_approche taille taille2 epais ep fil bord doux tiret vide tdecal ondel tremt trem
  ecart portee lien agit cassure tremble pas_y large haut prof sol sr turbt profondeur biseau marge bave tour c_debut c_fin ext l h quantite hgx hgy hdx hdy bgx bgy bdx bdy
  h1x h1y h2x h2y d1x d1y d2x d2y b1x b1y b2x b2y g1x g1y g2x g2y""".split())
 # les exceptions : (effet, réglage) → famille, ou "" pour un simple nombre
@@ -20,7 +20,7 @@ OWN = {("ondes", "fin"): "x", ("trim", "decal"): "a", ("bend", "force"): "a", ("
        ("etire", "longueur"): "x", ("speed", "dedans"): "x", ("speed", "n"): "", ("vhs", "ondule"): "x", ("rvb", "tremble"): "p", **{(k, "taille"): "x" for k in ("trame", "tramage", "ascii")}, ("ripple", "hauteur"): "x",
        ("haze", "vitesse"): "q", ("ondes", "vitesse"): "q", ("reseau", "vitesse"): "q", ("caustic", "vitesse"): "q", ("grains", "herite"): "d", ("grains", "etire"): "q", ("grains", "tempo"): "q", ("grains", "etaille"): "q", ("grains", "eelan"): "q",
        ("spectrum", "ligne"): "", ("mosaic", "h"): "", ("mosaic", "v"): "", ("bright", "lum"): "", ("bright", "con"): "", **{("bw", k): "d" for k in "rjvcbm"},
-       **{("boite", k): "x" for k in "mx my lmin rond pointe hpos trait tlong tecart ox oy oflou tremb trembt".split()}, ("boite", "hrot"): "a", ("boite", "incline"): "a", ("boite", "couvre"): "q", ("boite", "depasse"): "q", **{("souligne", k): "q" for k in "epais ecart debord tiret vide haut onde marge mini".split()}}
+       ("ecrire", "suite"): "p", **{("boite", k): "x" for k in "mx my lmin rond pointe hpos trait tlong tecart ox oy oflou tremb trembt".split()}, ("boite", "hrot"): "a", ("boite", "incline"): "a", ("boite", "couvre"): "q", ("boite", "depasse"): "q", **{("souligne", k): "q" for k in "epais ecart debord tiret vide haut onde marge mini".split()}, ("ecrire", "pause"): "q", ("ecrire", "doux"): "p"}
 # noms raccourcis : le titre de la carte dit déjà de quoi on parle
 SHORT = {("tint", "noir"): "Noirs", ("tint", "blanc"): "Blancs", ("tint", "total"): "Niveau", ("disp", "x"): "Horizontal", ("disp", "y"): "Vertical", ("warp", "dh"): "Horizontale", ("warp", "dv"): "Verticale",
          **{(k, "fin"): "Avancement" for k in ("wipe", "radial", "stores", "gwipe", "blocks", "cards", "brule")}, **{(k, "doux"): "Bord doux" for k in ("wipe", "radial", "stores", "gwipe", "blocks")},

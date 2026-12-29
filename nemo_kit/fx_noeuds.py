@@ -1,4 +1,5 @@
 """Les nœuds d'une matière que tous les effets partagent : lire un réglage, retrouver l'image et la couleur d'origine, défaire"""
+from .media_noeuds import sorties
 
 
 def image_node(o):
@@ -73,9 +74,9 @@ def lookup(net, node):
 
 def instead(net, node, color, alpha):
     """Tout ce qui lisait l'image du calque lit désormais cette couleur et cette transparence ; clean() sait revenir en arrière"""
-    for s, v in ((node.outputs["Color"], color), (node.outputs["Alpha"], alpha)):
+    for i, (s, v) in enumerate(zip(sorties(node), (color, alpha))):
         to = [l.to_socket for l in s.links]
-        if s.name == "Color":
+        if i == 0:
             m = chained(net("ShaderNodeMix", {0: 1.0, 6: s, 7: v}, data_type="RGBA"), 6)
             out = m.outputs[2]
         else:

@@ -1,22 +1,22 @@
 """Effets arrivés avec la 0.8. Les formules s'écrivent une fois : elles servent à la matière d'un calque, à sa géométrie et au composite d'un calque d'effets.
 Partout ici, une place se compte en pixels depuis le centre du calque, y vers le bas, comme dans After."""
 import math
-from . import reperes
+from . import legeres, reperes
 from .comp import PX
 from .fx_noeuds import visible
 from .reperes import scenes
 
 TAU = 2 * math.pi
-TONE = {"bw", "vib", "swap", "photo", "balance", "mixer", "palette"}                            # une couleur en devient une autre
+TONE = {"bw", "vib", "swap", "photo", "balance", "mixer", "palette", "sansnoir"}                            # une couleur en devient une autre
 LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic", "trame", "tramage", "ascii", "crt", "cannele", "cells", "speed", "stars", "fluide", "brule"}             # une couleur qui dépend de la place
-CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo", "brule"}      # ce qu'on ne voit plus
+CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo", "brule", "sansnoir"}      # ce qu'on ne voit plus
 BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", "glitch", "ripple", "boil")             # la forme bouge
 FOLD = ("mirror", "kaleido")                            # sur une forme : des copies dont chacune ne montre qu'un morceau
 UV = {"polar", "mirror", "kaleido", "cards", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele", "tramage", "ascii"}            # sur une image : chaque pixel va lire ailleurs
 MOVED = {"transfo", "mirror", "kaleido", "polar", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele"}       # sur un calque d'effets : déplacent l'image, transparence comprise
 ONLY = {"edges", "cartoon", "rays", "minmax", "aqua", "rvb", "vhs"}                     # calque d'effets seulement
 MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes", "ripple", "etire", "speed", "stars", "fluide"}      # leur centre se pose au milieu du calque
-TONES, LIGHTS, CUTS, SOURCES, WHOLE = {}, {}, {}, {}, {}           # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier, fx_trames…) : sorte → fonction
+TONES, LIGHTS, CUTS, KEYS, SOURCES, WHOLE = {}, {}, {}, {}, {}, {}         # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier, fx_trames…) : sorte → fonction
 
 
 class N:
@@ -209,6 +209,8 @@ def cut(net, kind, i, src, home, owner, a, size=(1, 1)):
     soft = lambda: (v("doux") * .01).least(.001)
     if kind == "transfo":
         return (v("opacite") * .01).v
+    if kind in KEYS:                                    # d'après la couleur, pas la place
+        return KEYS[kind](net, src, v).v
     if kind == "luma":
         y, inv = lum(net, src) * 255, v("inverse")
         k = y.span(v("noir") - v("dn").least(.5), v("noir"), True) * (1 - y.span(v("blanc"), v("blanc") + v("db").least(.5), True))
@@ -339,7 +341,7 @@ def unfold(net, node, i, kind, o):
     from .fx_pile import prop
     from .fx_noeuds import attr, chained, lookup
     old = lookup(net, node)
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     w, h = float(w or 1920), float(h or 1080)
     g = net("ShaderNodeSeparateXYZ", {0: chained(net("ShaderNodeVectorMath", {0: old, 1: (.5, .5, 0)}, operation="SUBTRACT"), 0).outputs[0]}).outputs
     x, y, ok = source(net, kind, lambda k: N(net, attr(net, prop(i, k))), N(net, g[0]) * w, N(net, g[1]) * -h, w, h, choices(o, i, kind))

@@ -6,7 +6,7 @@ import os
 import re
 import time
 import bpy
-from . import comp_lu, decor_marques, reperes
+from . import comp_lu, decor_marques, legeres, reperes
 from .temps_video import FABRIQUE
 
 STORE, RANG, ETIQ = ".ak_projet", "ak_rang", "ak_etiq"
@@ -76,7 +76,7 @@ def media(tout=False):
         out[p].ids.append(x)
     for i in bpy.data.images:
         if i.source in SOURCE and i.filepath:
-            add(SOURCE[i.source], full(i.filepath, i.library), i)
+            add(SOURCE[i.source], full(legeres.chemin(i), i.library), i)
     for s in bpy.data.sounds:
         if s.filepath:
             add("SOUND", full(s.filepath, s.library), s)           # le son d'une vidéo va avec elle

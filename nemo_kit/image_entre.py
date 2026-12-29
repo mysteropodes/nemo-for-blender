@@ -202,6 +202,16 @@ class Entre:
         if self.fondu:
             return self.a * (1 - t) + self.b * t
         H, W = self.a.shape[:2]
+        d, e, part = self.cartes(t)
+        g = lambda v: taille(v, W, H)
+        y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+        kx, ky, part = W / self.w, H / self.h, g(part)[..., None]
+        A = lit(self.a, x - g(d[0]) * kx * t, y - g(d[1]) * ky * t)
+        B = lit(self.b, x - g(e[0]) * kx * (1 - t), y - g(e[1]) * ky * (1 - t))
+        return A * (1 - part) + B * part
+
+    def cartes(self, t):
+        """À l'instant t, en petit : le mouvement vu depuis la première image, vu depuis la seconde, et la part de la seconde, de 0 à 1"""
         y, x = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
         d, e = pousse(self.f, self.pf, t), pousse(self.r, self.pr, 1 - t)
         ka = lit(self.pf, x - d[0] * t, y - d[1] * t)   # ce que montre la première est-il encore là dans la seconde ?
@@ -209,10 +219,4 @@ class Entre:
         dedans = lambda X, Y: ((X > -.5) & (X < self.w - .5) & (Y > -.5) & (Y < self.h - .5)) * .999 + .001
         # un même endroit, vu par les deux : d'accord, on mélange ; sinon celle qui le voit vraiment l'emporte
         pa, pb = (1 - t) * (.03 + ka) * dedans(x - d[0] * t, y - d[1] * t), t * (.03 + kb) * dedans(x - e[0] * (1 - t), y - e[1] * (1 - t))
-        part = boite(pb / (pa + pb), 1)
-        g = lambda v: taille(v, W, H)
-        y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-        kx, ky, part = W / self.w, H / self.h, g(part)[..., None]
-        A = lit(self.a, x - g(d[0]) * kx * t, y - g(d[1]) * ky * t)
-        B = lit(self.b, x - g(e[0]) * kx * (1 - t), y - g(e[1]) * ky * (1 - t))
-        return A * (1 - part) + B * part
+        return d, e, boite(pb / (pa + pb), 1)

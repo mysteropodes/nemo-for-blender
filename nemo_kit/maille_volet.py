@@ -1,7 +1,7 @@
 """Maillage d'une image dans le volet Shapper : le contour, les points à l'intérieur, l'élargissement, les poids"""
 import bpy
 from bpy.props import FloatProperty, IntProperty, PointerProperty, StringProperty
-from . import maille_calque as mc, maille_outil
+from . import maille_butee_ui, maille_calque as mc, maille_outil
 
 
 def _tranquille(o, f):
@@ -107,6 +107,7 @@ def draw(lay, context):
         rig(r, "KEYS", "Clé partout")
         c = lay.column(align=True)
         c.prop(q, "souple", slider=True)
+        maille_butee_ui.volet(lay, context)
     lay.separator()
     c = lay.column(align=True)
     c.label(text=f"Maillage, {len(o.data.vertices)} points")

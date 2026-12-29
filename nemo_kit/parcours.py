@@ -2,6 +2,7 @@
 L'étape n'avance que si le geste est vraiment fait : on mesure ce qui a changé depuis son début, jamais un état. Les clics et les touches passent toujours à l'interface.
 La leçon se joue dans une compo d'exemple, et la fin de la leçon revient en arrière jusqu'à l'instant d'avant : le projet n'a pas bougé.
 Les leçons sont dans parcours_lecons.py, parcours_lecons_outils.py, parcours_lecons_calques.py, parcours_lecons_texte.py, parcours_lecons_2d.py et parcours_lecons_3d.py, les lieux de l'interface dans parcours_lieux.py, le dessin dans parcours_bulle.py, la vue et le ménage dans parcours_etat.py. Hors d'une leçon, rien ne tourne et rien ne se dessine."""
+import os
 import time
 import traceback
 import bpy
@@ -9,6 +10,7 @@ from bpy.props import StringProperty
 from . import parcours_lieux, pen, points_souris, reperes, tools
 from .parcours_bulle import PAD, WIDTH, crossed, paint, pole, spot, wrap
 from .parcours_etat import MARK, by, finished, keep_look, lessons, over, purge, put_look, redraw, tick, windows
+from .rendu_fond_fils import COPIE
 from .reperes import T
 
 MOVE, DONE = .32, .7                                    # durées : d'un élément à l'autre, et la coche avant l'étape suivante
@@ -467,7 +469,7 @@ def _loading(*_a):
 def _saved(*a):
     """Enregistré pendant une leçon : elle s'arrête, puis le même fichier s'enregistre de nouveau, sans la compo d'exemple"""
     r = now_on
-    if r and r.phase == "STEP" and a and isinstance(a[0], str) and a[0]:
+    if r and r.phase == "STEP" and a and isinstance(a[0], str) and a[0] and os.path.basename(a[0]) != COPIE:      # la copie d'un rendu n'est pas un enregistrement
         r.save = a[0]
         r.end()
 

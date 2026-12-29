@@ -7,8 +7,8 @@ SEUL = RIEN.split(",") if RIEN else []
 N = 12
 Z = lambda *k: {q: 0 for q in k}
 # effet → départ des réglages ; ils vont de là à leur valeur dans CAS, puis reviennent
-VA = {"boite": dict(ouvre=0), "souligne": dict(fin=0), "cloneur": dict(venue=0), "camembert": dict(ouvre=0), "angles": Z("hg", "hd", "bd", "bg"), "vertical": dict(v_ecart=0, v_colonne=0), "blur": Z("rayon"), "dblur": Z("rayon"), "rblur": Z("zoom"), "sharp": Z("total"), "bright": Z("lum", "con"), "tint": Z("total"), "levels": dict(ib=0, iw=255), "curves": Z("total"), "expo": dict(expo=-1.3), "tri": dict(melange=100), "bw": dict(r=-60, j=-20),
-      "vib": dict(vib=-100, sat=-40), "swap": Z("tol", "doux"), "lut": Z("total"), "photo": Z("densite"), "balance": dict(sb=-80, mr=50, mb=-50, cr=-60), "grain": Z("quantite"), "invert": Z("total"), "mask": Z("doux"), "luma": dict(noir=10), "choke": dict(quantite=20),
+VA = {"boite": dict(ouvre=0), "souligne": dict(fin=0), "ecrire": dict(fin=0), "cloneur": dict(venue=0), "camembert": dict(ouvre=0), "angles": Z("hg", "hd", "bd", "bg"), "vertical": dict(v_ecart=0, v_colonne=0), "blur": Z("rayon"), "dblur": Z("rayon"), "rblur": Z("zoom"), "sharp": Z("total"), "bright": Z("lum", "con"), "tint": Z("total"), "levels": dict(ib=0, iw=255), "curves": Z("total"), "expo": dict(expo=-1.3), "tri": dict(melange=100), "bw": dict(r=-60, j=-20),
+      "vib": dict(vib=-100, sat=-40), "swap": Z("tol", "doux"), "lut": Z("total"), "photo": Z("densite"), "balance": dict(sb=-80, mr=50, mb=-50, cr=-60), "grain": Z("quantite"), "invert": Z("total"), "mask": Z("doux"), "luma": dict(noir=10), "sansnoir": Z("total"), "choke": dict(quantite=20),
       "couche": Z("opacite"), "twirl": dict(angle=-190), "bulge": Z("hauteur"), "aberration": Z("quantite"), "pin": Z("hgx", "hgy", "bgx", "bgy", "hdx", "hdy", "bdx"), "disp": Z("x", "y"), "transfo": dict(sx=100, sy=100, rot=0, skew=0), "warp": dict(force=-60),
       "mirror": dict(y=-110), "bend": dict(force=-70), "polar": Z("part"), "lens": Z("force"), "bezier": Z("h1y", "h2y", "b1y", "b2y", "g1x", "d2x"), "trim": dict(debut=0, fin=2), "corner": Z("rayon"), "offset": dict(quantite=-16), "pucker": dict(quantite=-45),
       "zigzag": Z("taille"), "forme": dict(creux=0, rot=-72), "stroke": Z("largeur"), "fill": Z("opacite"), "quatre": Z("opacite"), "grille": dict(largeur=150, hauteur=150), "damier": dict(largeur=170, hauteur=170), "repeat": dict(x=0, rot=0), "effector": dict(x=-330),
@@ -16,7 +16,7 @@ VA = {"boite": dict(ouvre=0), "souligne": dict(fin=0), "cloneur": dict(venue=0),
       "mosaic": dict(h=110, v=62), "seuil": dict(niveau=70), "postcol": dict(niveaux=14), "tile": dict(l=100, h=100), "hatch": Z("fin"), "edges": Z("force"), "cartoon": Z("trait"), "inner": Z("distance", "lissage"), "minmax": Z("rayon"), "tube": dict(tour=0),
       "wipe": Z("fin"), "radial": Z("fin"), "stores": Z("fin"), "gwipe": Z("fin"), "iris": Z("rayon"), "blocks": Z("fin"), "cards": Z("fin"), "chemin": dict(c_debut=0)}
 VA |= {"mixer": dict(rr=100, rb=0, bb=100, br=0), "trame": dict(taille=3), "tramage": dict(taille=1), "ascii": dict(taille=9), "rvb": Z("quantite"), "etire": Z("longueur"), "cannele": Z("force", "relief"), "brule": Z("fin")}
-JUSQUE = {"brule": 100, "wipe": 100, "radial": 100, "stores": 100, "gwipe": 100, "blocks": 100, "cards": 100}                 # une transition va au bout
+JUSQUE = {"ecrire": 100, "brule": 100, "wipe": 100, "radial": 100, "stores": 100, "gwipe": 100, "blocks": 100, "cards": 100}                 # une transition va au bout
 # effet → réglage qui fait un tour complet : la boucle se referme
 TOUR = {"hue": ("teinte", 360), "ramp": ("angle", 360), "wave": ("phase", 360), "kaleido": ("rot", 90), "relief": ("direction", 360), "palette": ("phase", 360), "cells": ("evolution", 360), "stars": ("evolution", 360), "fluide": ("evolution", 360), "ripple": ("evolution", 360)}
 # effets qui vivent avec le temps : première image, pas

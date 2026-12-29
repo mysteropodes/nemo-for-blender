@@ -9,7 +9,7 @@
 [![Rejoins-nous sur Discord](https://img.shields.io/badge/Discord-Rejoins--nous-5865F2?logo=discord&logoColor=white)](https://discord.gg/r28KY7h8a)
 [![Téléchargements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmysteropodes%2Fnemo-for-blender%2Fcompteur%2Fcompteur.json&label=t%C3%A9l%C3%A9chargements)](../../releases/latest)
 
-**Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
+**La puissance de Blender, la simplicité d'un logiciel de motion design.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
 Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.7).
 
@@ -37,11 +37,11 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce App
 - **Animation** : timeline de calques avec sa ligne d'expression, compos dans des compos, dossiers qui servent de précomps et dont le temps se remappe, plusieurs parents par calque, éditeur de graphes, trajectoires, dimensions séparées, `P` `S` `R` `T` `U` et la plupart des raccourcis que tu connais.
 - **Graphisme** : formes et plume, plusieurs masques par calque, caches par calque, un duplicateur animé, plus de cent effets, animateurs de texte, particules, calques 3D et caméra. Ta propre scène 3D se joue dans la compo, et ses objets passent devant tes calques.
 - **Dessin 2D** : image par image, avec des crayons et des encres d'animation, des brosses réglables, pelure d'oignon réglée dessin par dessin, jeux de dessins à échanger, intervalles automatiques, couleur sur son propre calque, synchro des lèvres, dessin dans l'espace 3D, et un rig d'épingles nommé Shapper.
-- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, images, vidéos et sons, un cadre Figma par son lien. Suivi de mouvement, ralenti fluide. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu, en SVG et vers Rive. Un fichier `.riv` se joue comme un calque, sur les trois systèmes.
+- **Fichiers** : `.ai`, `.svg` et `.psd` avec leurs calques, `.fla` avec ses scènes et ses symboles, images, vidéos et sons, un cadre Figma par son lien. Suivi de mouvement, ralenti fluide. Export en MP4, ProRes, PNG et GIF, un par un ou dans une file de rendu, en SVG et vers Rive. Un fichier `.riv` se joue comme un calque, sur les trois systèmes.
 - **Un panneau Projet** qui range tes médias dans des dossiers, avec étiquettes de couleur, vignettes et recherche, et qui retrouve les fichiers déplacés.
 - **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.
 
-**Des parcours guidés** dans Blender t'apprennent tout ça : 29 leçons courtes, dans le menu **Aide** d'une compo.
+**Des parcours guidés** dans Blender t'apprennent tout ça : 30 leçons courtes, dans le menu **Aide** d'une compo.
 
 **Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
 

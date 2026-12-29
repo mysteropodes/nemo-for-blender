@@ -41,13 +41,15 @@ blender -b [project.blend] --python-exit-code 1 --python outils/nemo.py -- <orde
 | `catalogue commandes ease` | the same for the commands of the kit |
 | `script film.jsx --vers project.blend` | runs a `.jsx` script, then saves the project there |
 | `image test.png --image 25 --taille 50` | a single frame, to check: frame 25, at 50 % |
-| `rendre film.mp4 --format MP4` | the whole comp. Formats: `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND` |
+| `rendre film.mp4 --format MP4` | the whole comp. Formats: `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND`. With `PNG`, `--images EXR16` changes the kind of images |
 
-`image` and `rendre` also take `--compo <name>`. Without it, they use the comp that is open in the project. `rendre` takes `--taille 25`, `50`, `75`, `100` or `200` (size in %), and `--duree WORK` for the work area only.
+`image` and `rendre` also take `--compo <name>`. Without it, they use the comp that is open in the project. `rendre` takes `--taille 25`, `50`, `75`, `100` or `200` (size in %), and `--duree WORK` for the work area only. `--bords VITE` speeds up the render of an older project, `--bords FIN` gives the smoothest edges; without it, the kit chooses.
 
 **The answer** is one line that starts with `NEMO`, followed by JSON. Blender prints its own messages around it. On an error, the program exits with a code other than 0, provided you wrote `--python-exit-code 1`.
 
 **Your project is not overwritten**: only `script --vers` saves, where you say. `image` replaces a file of the same name without asking. `rendre` does not overwrite a movie: if the name is taken, it writes next to it, as `film 2.mp4`, and the answer says where.
+
+**In an open Blender**, `bpy.ops.nemo_kit.export(...)` and the render queue return at once: the movie is made in a second Blender, from the project as it is at that moment. To know when it is done, read `rendu_fond.LOTS` (empty once everything is rendered) and `rendu_fond.FIN` (`etat`, `fichier`). To wait for the movie in the same Blender, turn off *Render in the background* in the kit's preferences. From a terminal nothing changes: `rendre` answers once the movie is written.
 
 ### From start to finish
 
@@ -214,6 +216,8 @@ o.name = "Card"
 | adjust a text | `O.text_touch(do="SIZE", by=10)`: ten pixels bigger. Also `"TRACK"` (in %), `"LEAD"` (in pixels), and `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | move a point of a path | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()`: 1 is 100 pixels, Y goes up |
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
+| import a file | `O.import_footage(filepath="/path/logo.svg")`: its layers, in a folder of the open comp |
+| import a `.fla` | the same command: each scene and each symbol becomes a comp, and `bpy.context.window.scene` is the first scene |
 | show the panel tabs as icons | `O.tabs_icons()`: a second time brings the text back |
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |
@@ -227,6 +231,26 @@ o.name = "Card"
 | choose when it shows | playhead on the frame, `O.decor_duree(do="TRIM_IN")` or `"TRIM_OUT"`; `"TOUT"` gives back the whole duration |
 | add an effect to it | `O.fx_add(kind="lisere")`: also `dissout`, `torsion`, `remous`, `eclat` and the color effects |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
+| export an image sequence | `O.export(filepath="/path/shot", kind="PNG", image="EXR16")`: `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` or `JPEG`, from 0.8.8 on |
+| copy the displayed frame | `O.copy_frame()`, or `alpha=True` without the background: it needs a window |
+| make the black of an image transparent | `O.fx_add(kind="sansnoir")`: `total` is the strength, `noir` how much of the dark tones goes away |
+| replace a font everywhere | `O.font_swap(old="Bfont", filepath="/path/New.ttf")`; `O.fonts_found()` looks on this computer for the missing ones |
+| snap keyframes to the playhead, reverse them | the selected keyframes (`k.select_control_point = True` on the selected layers), then `O.keys_here(mode="FIRST")`: `LAST` brings the last one there, `BLOCK` moves everything together. `O.keys_flip(mode="ALL")` plays it all backwards, `LAYER` each layer in place |
+| make an exit from the entrance, stagger keyframes, paste an easing | the selected keyframes, then `O.keys_exit(mode="ALL")` at the playhead (`LAYER`: first in, first out; `finish_here=True`: it ends there). `O.keys_cascade(step=3, order="CENTER", curve=0)`: `TOP`, `BOTTOM`, `EDGES`, `RANDOM` with `seed`. `O.keys_copy()`, select other keyframes, then `O.keys_paste_part(do="EASE")` or `VALUE` |
+| show only the animated layers in the timeline | `O.only_animated()`: a second time shows them all |
+| limit a bone | select the image, choose the bone (`x.data.bones.active = x.data.bones["Os 2"]`, `x` being its armature), `O.bone_limit()`, then `c = x.pose.bones["Os 2"].constraints["NK Butée"]; c.min_z = -.2; c.max_z = 1.5`, in radians |
+| make poses follow a bone | two keyframes or more on the layer to correct, one per pose, at the frames where the bone has the matching angle, then `O.poses_os(cible="OS\nArmature name\nOs 2")`. `"ROT\nLayer name\n"` follows the rotation of a layer |
+| make a drawn mask follow the video, touch up a cutout | in the window only: with the layer selected, `bpy.ops.nemo_kit.masque_suit("INVOKE_DEFAULT", sens="A")` (`A` to the end, `R` to the start, `AR` both) writes one path keyframe per frame once it is done. `roto_retouche` is painted with the mouse |
+| animate the weight of a font | `bpy.ops.nemo_kit.axe(do="ADD", tag="wght")` on a text whose font is variable (or comes from Google Fonts with several weights), then keyframe `o["ak_axe_wght"]`; `wdth` for the width. Letter by letter: `bpy.ops.nemo_kit.animate_text(style="WEIGHT")` |
+| light 3D layers | select them, then `bpy.ops.nemo_kit.lumiere(genre="SPOT")` (`POINT`, `SUN`). `o["ak_intensite"]` on the light and `o["ak_ambiance"]` on a layer, in %, take keyframes. `bpy.ops.nemo_kit.eclaire(do="LIT")` lights the selected layers or not; `do="SHADOW"` says whether they cast a shadow |
+| blur what is far from the focus | `bpy.ops.nemo_kit.profondeur(do="HERE")` keeps the active layer sharp; `do="ON"`, `do="OFF"`. Strength: `camera.data.ak_flou`, in % of the comp's width. After `do="FREE"`, `camera["ak_nette"]`, in pixels, takes keyframes |
+| use light proxies for heavy videos while working | with a window: `bpy.ops.nemo_kit.legeres(do="HEAVY")`; a smaller copy is made in the background and stands in for the video in the view. The saved project and exports keep the original. `do="CLEAR"` deletes them |
+| make a text write itself, stroke by stroke | put the playhead where it starts, then `O.write_text()`: two keyframes on *Written up to*. `o["fx1_reperes"] = 2.0; o.update_tag()` also draws the numbered arrows, from 0.8.8 on |
+| turn the letters of a text in 3D, blur them, draw them at random | `O.animate_text(style="FLIP")`: also `DOOR`, `DEEP`, `SOFTIN`, `DECODE` and `COIN`, from 0.8.8 on |
+| give texts the style of another one | with the model selected, `O.texte_style(do="COPY")`; then with the others selected, `O.texte_style(do="PASTE")` |
+| fix the colors or dark edges of a media | `O.media_lu(espace="sRGB", alpha="NOIR")` on the active layer: `DIRECTE` (straight), `NOIR` (matted with black), `INVERSE` or `SANS` (none). Every layer that shows the file changes |
+| split a video at every shot change, add motion blur to it | only in the window, with the layer selected: `O.coupe_plans("INVOKE_DEFAULT")`, or `O.ralenti("EXEC_DEFAULT", v=100, flou=180)`. The work goes on after the command; read `etat` again once it is done |
+| correct a drawing and carry the correction over to others | in 2D Animation mode, with the drawing to correct on screen: `bpy.ops.nemo_kit.correction(do="START")`, edit the strokes of that drawing, then `do="APPLY"` (`fondu=True`: fades with distance) or `do="STOP"`. With no cells selected, every key drawing of the layer gets it |
 
 In `fx1_rayon`, `1` is the number of the effect on this layer and `rayon` the key of the setting. `etat` gives the numbers, `catalogue effets` gives the keys (`cle`). These names are French in every interface language, and do not change from one version to the next.
 

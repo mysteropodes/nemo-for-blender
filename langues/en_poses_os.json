@@ -1,0 +1,13 @@
+{
+"Ce curseur suit un os : tourner l'os, ou ne plus le suivre": "This slider follows a bone: rotate the bone, or stop following it",
+"Angle de l'os à la première pose": "Angle of the bone at the first pose",
+"Angle de l'os à la dernière pose": "Angle of the bone at the last pose",
+"Les poses suivent un os : les clés choisies deviennent des poses, et l'angle de l'os passe de l'une à l'autre": "Poses follow a bone: the selected keyframes become poses, and the angle of the bone moves from one to the next",
+"Poses qui suivent un os": "Poses That Follow a Bone",
+"Poser d'abord deux clés ou plus sur le calque à corriger : une par pose, aux images où l'os a l'angle qui va avec": "First set two or more keyframes on the layer to correct: one per pose, at the frames where the bone has the matching angle",
+"{0} suit {1}, de {2}° à {3}°": "{0} follows {1}, from {2}° to {3}°",
+"Ne plus suivre l'os : le curseur se tire de nouveau à la main": "Stop following the bone: the slider is dragged by hand again",
+"Ne plus suivre l'os": "Stop Following the Bone",
+"L'os suivi a disparu": "The followed bone is gone",
+"Suivre un os…": "Follow a Bone…"
+}

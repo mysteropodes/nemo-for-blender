@@ -1,5 +1,6 @@
 """La matière unie d'un calque : la faire, lire sa couleur"""
 import bpy
+from .media_noeuds import image
 
 
 def flat_material(name, color=(1, 1, 1)):
@@ -29,7 +30,7 @@ def color_source(o):
             if b and b.inputs["Emission Color"].is_linked:
                 from .fx_noeuds import base
                 s = base(b.inputs["Emission Color"].links[0].from_socket)
-                return s.node if s else None
+                return image(s.node) if s else None
     return None
 
 

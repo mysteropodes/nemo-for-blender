@@ -1,0 +1,19 @@
+{
+"Inverser chaque propriété à part": "Reverse Each Property Separately",
+"Caler sur l'instant courant": "Snap to the Current Time",
+"La première clé choisie de chaque calque vient à la tête de lecture, les autres suivent. Si elles y sont déjà, chaque propriété s'y cale à son tour": "The first selected keyframe of each layer moves to the playhead, the others follow. If they are already there, each property snaps to it in turn",
+"Finir à l'instant courant": "End at the Current Time",
+"La dernière clé choisie de chaque calque vient à la tête de lecture, les autres suivent": "The last selected keyframe of each layer moves to the playhead, the others follow",
+"Amener le tout à l'instant courant": "Bring Everything to the Current Time",
+"Toutes les clés choisies se déplacent ensemble : les décalages entre calques restent": "All the selected keyframes move together: the offsets between layers stay",
+"Inverser le mouvement": "Reverse the Motion",
+"Toutes les clés choisies se jouent à l'envers, d'un bloc : le calque parti en dernier part en premier": "All the selected keyframes play backwards, as one block: the layer that started last starts first",
+"Inverser calque par calque": "Reverse Layer by Layer",
+"Chaque calque se joue à l'envers à sa place : l'ordre des départs reste": "Each layer plays backwards in place: the order in which they start stays",
+"Caler les clés choisies sur la tête de lecture": "Snap the selected keyframes to the playhead",
+"Jouer à l'envers les clés choisies": "Play the selected keyframes backwards",
+"Align keyframes to playhead, snap to current time, aligner les clés, tête de lecture": "Align keyframes to playhead, snap to current time, move keys to the current time indicator",
+"Time-Reverse Keyframes, à l'envers, retourner les clés, miroir": "Time-Reverse Keyframes, backwards, flip keyframes, mirror",
+"Caler les clés choisies sur l'instant courant, calque par calque. Recliquer : propriété par propriété. Maj : la dernière clé s'y cale. Alt : tout d'un bloc": "Snap the selected keyframes to the current time, layer by layer. Click again: property by property. Shift: the last keyframe snaps to it. Alt: everything as one block",
+"Inverser le mouvement : les clés choisies se jouent à l'envers. Alt : chaque calque à sa place": "Reverse the motion: the selected keyframes play backwards. Alt: each layer in place"
+}

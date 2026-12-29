@@ -4,10 +4,13 @@ import bpy
 from . import parcours_lecons_copie as copie, parcours_lecons_vite as fast, parcours_lieux as at, viewer
 from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choose, every, fewer, folder, head, is_picked, key, keys, more, number, off, pick, picked, playing, pose, show, shows, spans, take,
                               yes, zoom)
+from .parcours_lecons_088 import leaving, lighting
 from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_calques import blending, masking, nesting, points
 from .parcours_lecons_3d import material3d, objects3d
+from .parcours_lecons_ecrire import writing
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
+from .parcours_lecons_rendu import rendering
 from .parcours_lecons_texte import underlining
 from .parcours_lieux import obj, shape, words
 from .comp import frame
@@ -341,12 +344,12 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 
 # ================================================================
 THEMES = [("Premiers pas", [tour]),
-          ("Timeline", [first_keys, letters, copie.copying, edges, family, boxes, nesting, fast.layers, curve]),
-          ("Composition", [seeing, display, blending]),
-          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining]),
+          ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve]),
+          ("Composition", [seeing, display, blending, rendering]),
+          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining, writing]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys]),
           ("Animation 2D", [frames2d, between, cycle, color]),
-          ("3D", [objects3d, material3d])]
+          ("3D", [lighting, objects3d, material3d])]
 COURSES = {}
 
 

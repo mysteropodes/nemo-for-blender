@@ -1,5 +1,6 @@
 """Choisir un mode de fusion, poser un cache"""
 import bpy
+from . import legeres
 from .blending import ITEMS, KEY, _find, apply_mode
 from .comp import PX
 from .fusion_ordre import GARDE
@@ -59,7 +60,7 @@ class AK_OT_matte(bpy.types.Operator):
         tc = node("ShaderNodeTexCoord", "coord", -1300)
         tc.object = src                     # l'image garde sa place, son échelle et ses clés
         mp = node("ShaderNodeMapping", "cadre", -1100)
-        w, h = t0.image.size
+        w, h = legeres.taille(t0.image)
         if not w or not h:                      # une suite d'images pas encore lue ne connaît pas sa taille : le calque, si
             w, h = (PX * (max(v.co[i] for v in src.data.vertices) - min(v.co[i] for v in src.data.vertices)) for i in (0, 1))
         mp.inputs["Scale"].default_value = (PX / w, PX / h, 1)

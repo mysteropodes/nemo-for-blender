@@ -5,7 +5,9 @@ from . import fx_table
 KIND = "texte"
 RANGE = ("t_debut", "t_fin", "t_decalage", "t_quantite", "t_haut", "t_bas")
 WIG = ("t_vitesse", "t_correl")
-PROPS = ("t_x", "t_y", "t_ech", "t_rot", "t_opacite", "t_approche", "t_couleur")
+PROPS = ("t_x", "t_y", "t_ech", "t_rot", "t_opacite", "t_approche", "t_couleur", "t_graisse", "t_chasse", "t_rx", "t_ry", "t_z", "t_flou", "t_hasard")
+AXES = {"t_graisse": "wght", "t_chasse": "wdth"}         # celles qui demandent une police variable
+A_PART = {*AXES, "t_rx", "t_ry", "t_z", "t_flou", "t_hasard"}      # celles qui ont leurs propres nœuds : ceux de l'animateur, rangés dans les vieux projets, ne changent pas
 SPEC = {q[0]: q for q in fx_table.FX[KIND][3]}
 
 

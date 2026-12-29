@@ -14,6 +14,10 @@ l t_rive_lecteur
 l t_rive_options
 l t_relit
 l t_script_premier
+l t_ombres
+l t_effets_justes
+l t_finesse
+l t_premiere_passe
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
@@ -196,6 +200,7 @@ l t_web
 l t_svg
 l t_ai
 l t_psd
+l t_fla
 l t_figma
 l t_formats
 l t_import
@@ -236,7 +241,12 @@ p t_effets IMG
 p t_effets piles
 p t_exports films
 p t_exports reste
+p t_prores_couleurs
 f exports_ecran
+f rendu_fond_ecran travail
+f rendu_fond_ecran file
+f rendu_fond_ecran reprise
+f rendu_fond_ecran peinte
 l t_expr_champ
 f expr_champ_ecran
 l t_fond
@@ -280,6 +290,7 @@ f remap_ecran
 l t_rogner
 l t_sans_kit_poids
 l t_sans_kit_option
+p t_sans_kit police_variable
 f simulation_ecran
 f son_ecran
 l t_svg_dessin
@@ -451,6 +462,7 @@ g dossiers
 g graphe
 g vue
 g affichage
+g rendu
 g selection
 g formes
 g plume
@@ -466,6 +478,9 @@ g masque
 g fusion
 g gestes
 g copier_cles
+g sortie
+g lumiere
+g ecrire
 g effets_vite
 g objets3d
 g matiere3d
@@ -611,6 +626,7 @@ l t_traj_main
 f traj_main_ecran
 l t_lettres
 l t_lettres_choisies
+l t_lettres_3d
 l t_lettres_ailleurs
 f lettres_ecran
 l t_anglais_nouveautes
@@ -621,10 +637,12 @@ p t_boite modeles
 p t_boite arrivees
 p t_boite reste
 l t_souligne
+l t_ecrire
 f boite_ecran
 f souligne_ecran
 p t_sans_kit boite
 p t_sans_kit souligne
+p t_sans_kit ecrire
 f groupes_3d
 f volets_pleins
 p t_masques image
@@ -661,6 +679,16 @@ l t_console_tri
 l t_camera
 f camera_vue
 f roto_auto
+f retouche_ecran
+p t_suivi_zone
+p t_retard
+l t_correction
+f correction_ecran
+f legeres_ecran
+l t_lumieres
+l t_axes
+l t_profondeur
+f profondeur_ecran
 p t_decor image,ciel,calques
 p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin
@@ -674,6 +702,11 @@ f matiere3d_ecran
 f decor_coupe_ecran
 l t_kitsu
 f ralenti
+l t_flou_film
+f flou_film_ecran
+l t_media_lu
+l t_texte_style
+f coupe_plans_ecran
 l t_remarques
 l t_partage_box
 l t_partage_ouvre
@@ -701,6 +734,10 @@ f t_partage_ecran
 l t_petits_gestes
 l t_petits_gestes_temps
 l t_cles_calques
+l t_cles_instant
+l t_cles_sortie
+f t_cles_instant_ecran
+f t_cles_sortie_ecran
 f t_petits_gestes_ecran
 f t_tire_calque_ecran
 l t_garde_dessous
@@ -714,3 +751,16 @@ f t_onglets_compos_ecran
 f t_onglets_icones_ecran
 f t_vignettes_compos_ecran
 f t_cles_aussitot_ecran
+l t_suites
+l t_noir
+l t_copie_image
+l t_polices_projet
+f filtre_animes_ecran
+l t_butee
+p t_sans_kit gestes_088
+p t_sans_kit lettres_3d
+p t_sans_kit media_lu
+f butee_ecran
+l t_scripts_texte
+l t_poses_os
+f poses_os_ecran

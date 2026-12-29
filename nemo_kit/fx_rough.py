@@ -1,9 +1,11 @@
 """Contours bruts : ronge les bords du calque, comme une encre sèche, un papier déchiré ou de la rouille.
 La géométrie range sur chaque point sa profondeur, la distance au bord en pixels ; la matière la compare à un bruit et ne garde que ce qui dépasse.
 Tout se calcule donc au pixel, à n'importe quel zoom, et rien ne dépend de l'horloge : seule Évolution fait bouger le bord."""
+from . import legeres
 from .comp import PX
 from .fx_path import DEEP, ZERO, keep_depth
 from .fx_pile import prop
+from .media_noeuds import lue
 
 TYPES = ("Rugueux", "Couper", "Pointes", "Rouille")
 GRAIN = 22.0                            # taille des creux, en pixels, à l'échelle 100
@@ -80,7 +82,7 @@ def image(net, node, i, home, owner):
     """Image : la profondeur se lit dans sa transparence, à la ronde ; sans transparence (ou sur une vidéo), c'est la distance au cadre"""
     from .fx_noeuds import attr, lookup
     pic, uv = node.image, lookup(net, node)
-    w, h = (float(v or n) for v, n in zip(pic.size if pic else (0, 0), (1920, 1080)))
+    w, h = (float(v or n) for v, n in zip(legeres.taille(pic) if pic else (0, 0), (1920, 1080)))
     edge = net.math("MAXIMUM", attr(net, prop(i, "bord")), .001)
     if pic is None or pic.source not in {"FILE", "GENERATED"} or pic.channels < 4 or pic.depth not in {32, 64, 128}:
         g = net("ShaderNodeSeparateXYZ", {0: uv}).outputs
@@ -92,7 +94,7 @@ def image(net, node, i, home, owner):
         r, t = ((n + .5) / TAPS) ** .5, n * 2.399963
         from math import cos, sin
         off = net.vec("MULTIPLY", (r * cos(t) / w, r * sin(t) / h, 0.0), net.xyz(edge, edge, 0.0))
-        tap = net("ShaderNodeTexImage", {0: net.vec("ADD", uv, off)}, image=pic, extension="CLIP", interpolation=node.interpolation).outputs["Alpha"]
+        tap = lue(net, net("ShaderNodeTexImage", {0: net.vec("ADD", uv, off)}, image=pic, extension="CLIP", interpolation=node.interpolation)).outputs["Alpha"]
         total = tap if total is None else net.math("ADD", total, tap)
     x = net.math("SUBTRACT", net.math("MULTIPLY", total, 2.0 / TAPS), 1.0)      # -1 dehors, 0 au bord, 1 dedans
     x = net.math("MULTIPLY", x, net.math("ADD", .79, net.math("MULTIPLY", net.math("MULTIPLY", x, x), .21)))

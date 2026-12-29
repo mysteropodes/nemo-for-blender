@@ -1,17 +1,19 @@
 """La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre. Chaque compo garde ses éléments dans le projet."""
 import json
 import os
+import struct
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, fusion, machine
+from . import export, export_images, finesse, fusion, machine, prores_couleurs, profondeur, retard, legeres
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
 
-STATES = {"WAIT": ("En attente", "TIME"), "RUN": ("En cours", "RENDER_ANIMATION"), "DONE": ("Terminé", "CHECKMARK"), "STOP": ("Arrêté", "CANCEL"), "FAIL": ("Échec", "ERROR")}
+STATES = {"WAIT": ("En attente", "TIME"), "RUN": ("En cours", "RENDER_ANIMATION"), "DONE": ("Terminé", "CHECKMARK"), "STOP": ("Arrêté", "CANCEL"), "FAIL": ("Échec", "ERROR"), "NEXT": ("À suivre", "TIME")}
 _last = {"state": ""}                                   # comment s'est fini le dernier rendu
 KEPT, _held = "ak_rendu", set()                         # sur la compo : ses réglages pendant qu'un rendu les change ; les compos dont le rendu est en cours
+FOND, VOLET = [], []                                    # rempli par rendu_fond_ui : le rendu dans un second Blender, et ce qu'il montre dans la file
 _now = {}                                               # le rendu en cours : compo, numéro, réglages à remettre
 
 
@@ -66,7 +68,7 @@ def span(s, q):
 
 # ---------------------------------------------------------------- un rendu après l'autre
 SAVED = ("filepath", "film_transparent", "use_file_extension")
-IMAGE = ("media_type", "file_format", "color_mode", "color_depth")
+IMAGE = ("media_type", "file_format", "color_mode", "color_depth", *export_images.GARDE)
 FILM = ("format", "codec", "audio_codec", "audio_bitrate", "ffmpeg_prores_profile", "constant_rate_factor", "video_bitrate", "minrate", "maxrate", "buffersize")
 
 
@@ -83,7 +85,7 @@ def busy():
 def _keep(s):
     r = s.render
     return {"render": [(k, getattr(r, k)) for k in SAVED], "image": [(k, getattr(r.image_settings, k)) for k in IMAGE], "ffmpeg": [(k, getattr(r.ffmpeg, k)) for k in FILM],
-            "scene": [("frame_start", s.frame_start), ("frame_end", s.frame_end), ("frame_current", s.frame_current)]}
+            "scene": [("frame_start", s.frame_start), ("frame_end", s.frame_end), ("frame_current", s.frame_current)], "eevee": [(k, getattr(s.eevee, k)) for k in ("use_shadows", "taa_render_samples")]}
 
 
 def hold(s, d):
@@ -105,8 +107,8 @@ def _back(s, d):
     s.pop(KEPT, None)
     _held.discard(s.session_uid)
     r = s.render
-    for x, k in ((r.image_settings, "image"), (r.ffmpeg, "ffmpeg"), (r, "render"), (s, "scene")):
-        for n, v in d[k]:
+    for x, k in ((r.image_settings, "image"), (r.ffmpeg, "ffmpeg"), (r, "render"), (s, "scene"), (s.eevee, "eevee")):
+        for n, v in d.get(k, ()):                       # un projet enregistré pendant un rendu, avant la 0.8.8, n'a pas le dernier
             try:
                 setattr(x, n, v)
             except TypeError:                           # ce réglage n'existe pas dans ce format
@@ -144,6 +146,8 @@ def _ready(s, w, q, out):
         configure(s, q.kind, path, q)
         s.frame_start, s.frame_end = a, b
         before_render(s)
+        finesse.regle(s, export.pick(q, "finesse"))
+        profondeur.regle(s, export.pick(q, "finesse"))
         export.shrink(s, q)
     except (OSError, RuntimeError) as e:
         print("Nemo Kit, rendu :", e)
@@ -165,12 +169,24 @@ def _start(s, w, q, out):
             done("DONE")
         else:
             fusion.arm(s)                               # ici plutôt que dans le fil du rendu
+            retard.pose()
+            legeres.vraies()
             with bpy.context.temp_override(window=w):
                 if "CANCELLED" in bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name):
                     raise RuntimeError("Blender ne l'a pas lancé")
     except RuntimeError as e:
         print("Nemo Kit, rendu :", e)
+        retard.leve()
         done("FAIL")
+
+
+def a_part():
+    """Le rendu dans un second Blender, si l'utilisateur le veut ainsi ; sinon None"""
+    return FOND[0] if FOND and FOND[0].voulu() else None
+
+
+def pris():
+    return FOND[0].pris() if FOND else set()
 
 
 def once(context, q, path):
@@ -188,6 +204,11 @@ def done(state):
     _last["state"] = state
     s = _of("scene")
     if s is not None:
+        if state == "DONE" and s.render.image_settings.file_format == "FFMPEG" and s.render.ffmpeg.codec == "PRORES":
+            try:
+                prores_couleurs.annonce(bpy.path.abspath(s.render.filepath))
+            except (OSError, ValueError, struct.error) as e:                # le film est bon sans cela
+                print("Nemo Kit, couleurs du ProRes :", e)
         export.regrow(s)
     if _now.get("once"):
         if s is not None:
@@ -245,6 +266,8 @@ def _soon(state, scene):
 
 
 def run(context):
+    if a_part():
+        return a_part().file(context)
     if busy() or not any(q.on and q.state == "WAIT" for _s, _i, q in every()):
         return False
     v = context.preferences.view
@@ -258,9 +281,11 @@ def script(pairs):
     """La file de rendu demandée par un script d'After : [(compo, fichier ou None)]"""
     for s, f in pairs:
         e = os.path.splitext(f or "")[1].lower()
-        q = add(s, f or "", "PRORES" if e in {".mov", ".avi"} else "PNG" if e in {".png", ".tif", ".psd"} else "WEBM" if e == ".webm" else "SOUND" if e in {".wav", ".aif", ".mp3", ".aac"} else "MP4", "WORK")
+        q = add(s, f or "", "PRORES" if e in {".mov", ".avi"} else "PNG" if e in {*export_images.FINS, ".psd"} else "WEBM" if e == ".webm" else "SOUND" if e in {".wav", ".aif", ".mp3", ".aac"} else "MP4", "WORK")
         if e in {".mp3", ".aac"}:
             q.codec = e[1:].upper()
+        elif q.kind == "PNG":
+            q.image = export_images.d_apres(e)
     return run(bpy.context)
 
 
@@ -289,7 +314,7 @@ class AK_OT_queue(bpy.types.Operator):
             panes.show(context, "Rendu", "R")
         elif self.do == "RUN":
             if not run(context):
-                self.report({"INFO"}, "Un rendu est déjà en cours" if busy() else "Rien en attente dans la file")
+                self.report({"INFO"}, "Un rendu est déjà en cours" if busy() else "Le rendu n'a pas pu se faire" if any(q.on and q.state == "WAIT" for _s, _i, q in every()) else "Rien en attente dans la file")
         elif self.do == "STOP":
             _now["halt"] = True
         elif self.do == "CLEAN":
@@ -299,7 +324,7 @@ class AK_OT_queue(bpy.types.Operator):
                         s.ak_rendus.remove(i)
                         if _now.get("scene") == s.session_uid and i < _now["i"]:        # celui qui se rend a remonté
                             _now["i"] -= 1
-        elif q is None or q.state == "RUN":
+        elif q is None or q.state in {"RUN", "NEXT"}:
             return {"CANCELLED"}
         elif self.do == "REMOVE":
             if _now.get("scene") == s.session_uid and self.i < _now["i"]:
@@ -328,6 +353,8 @@ class AK_PT_queue(bpy.types.Panel):
         r.operator("nemo_kit.queue", text="Ajouter la compo", icon="ADD").do = "ADD"
         if any(q.state == "DONE" for _s, _i, q in L):
             r.operator("nemo_kit.queue", text="", icon="TRASH").do = "CLEAN"
+        for f in VOLET:                                 # ce qui se rend à part, puis le choix de rendre à part
+            f(l)
         for s, i, q in L:
             b = l.box().column(align=True)
             r = b.row(align=True)
@@ -342,12 +369,12 @@ class AK_PT_queue(bpy.types.Panel):
                 op("OPEN", "FILE_FOLDER")
             if q.state in {"DONE", "STOP", "FAIL"}:
                 op("AGAIN", "FILE_REFRESH")
-            if q.state != "RUN":
+            if q.state not in {"RUN", "NEXT"}:
                 op("REMOVE", "X")
             took = f", {q.took // 60} min {q.took % 60:02d}" if q.took >= 60 else f", {q.took} s"
             b.label(text=word + took * (q.state == "DONE"), icon=icon)
             c = b.column(align=True)
-            c.enabled = q.state != "RUN"
+            c.enabled = q.state not in {"RUN", "NEXT"}
             if q.state != "DONE":
                 r = c.row(align=True)
                 r.prop(q, "kind", text="")
@@ -377,6 +404,8 @@ class AK_OT_render(bpy.types.Operator):
 
     def execute(self, context):
         fusion.arm(context.scene)
+        retard.pose()
+        legeres.vraies()
         bpy.ops.render.render("INVOKE_DEFAULT", animation=self.animation, use_viewport=not self.animation)
         return {"FINISHED"}
 
@@ -388,7 +417,7 @@ def _loaded(*_a):
     _last["state"] = ""                                 # le rendu en cours est parti avec l'autre projet
     restore()
     for _s, _i, q in every():
-        if q.state == "RUN":                            # projet enregistré pendant un rendu
+        if q.state in {"RUN", "NEXT"}:                  # projet enregistré pendant un rendu
             q.state = "WAIT"
 
 

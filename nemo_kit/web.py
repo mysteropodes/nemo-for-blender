@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, lettres, index, machine, palette, parents_lus, pen_points, renders, source_text, trace
+from . import bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, lettres, index, machine, palette, parents_lus, pen_points, renders, source_text, trace, retard, legeres
 from .aplats import color_source
 from .comp import PX
 from .fx_noeuds import image_node
@@ -62,6 +62,8 @@ def gif(context, path):
         for h, f in ((bpy.app.handlers.render_complete, _done), (bpy.app.handlers.render_cancel, _stop)):
             h.append(f)
         fusion.arm(s)
+        retard.pose()
+        legeres.vraies()
         bpy.ops.render.render("INVOKE_DEFAULT", animation=True, scene=s.name)
 
 

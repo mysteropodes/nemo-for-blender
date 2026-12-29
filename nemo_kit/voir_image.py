@@ -3,7 +3,7 @@ la compo se dessine donc à part, avec les réglages de la vue de la compo ouver
 import contextlib
 import types
 import bpy
-from . import anim2d, apercu_cadre, apercu_cles, apercu_image, comp_lu, fusion_ordre, fusion_vue, temps_lecture, voir_suivi
+from . import anim2d, apercu_cadre, apercu_cles, apercu_image, comp_lu, fusion_ordre, fusion_vue, profondeur, temps_lecture, voir_suivi
 
 
 # ---------------------------------------------------------------- où et quand
@@ -115,7 +115,7 @@ def _fond(s, at, taille, n, face=True):
     lieu = fusion_vue.place(s) if face else None
     taille = fusion_vue._size(s, lieu) if lieu else taille
     vl, o = at[0].view_layer, fusion_vue._find(s)
-    plan = fusion_vue._plan(s, at) if face and fusion_ordre.wanted(s) and not s.camera.data.dof.use_dof else None
+    plan = fusion_vue._plan(s, at) if face and fusion_ordre.wanted(s) and not profondeur.etranger(s) else None
     if not plan:
         if o is not None and not o.hide_viewport:
             o.hide_viewport = True

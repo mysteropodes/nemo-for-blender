@@ -1,13 +1,13 @@
 """Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo."""
 import bpy
 from bpy.props import EnumProperty
-from . import drawings, tlinks
-from .gestes_cles import chosen, finish, put
+from . import cles_instant, cles_sortie, drawings, tlinks
+from .gestes_cles import chosen, finish, put, renverse
 from .reperes import T
 
 LAYERS = [("LEFT", "Aligner les débuts", ""), ("CENTER", "Aligner les milieux", ""), ("RIGHT", "Aligner les fins", ""), ("SPREAD", "Distribuer", "Débuts à intervalles réguliers entre le premier et le dernier"),
           ("REVERSE", "Inverser l'ordre", ""), ("FULL", "Pleine durée", ""), ("HALF", "Sélectionner un sur deux", ""), ("INVERT", "Inverser la sélection", "")]
-KEYS = [("SPREAD", "Distribuer régulièrement", ""), ("REVERSE", "Inverser l'ordre dans le temps", ""), ("SPLIT", "Ajouter une clé au milieu", ""),
+KEYS = [("SPREAD", "Distribuer régulièrement", ""), ("REVERSE", "Inverser chaque propriété à part", ""), ("SPLIT", "Ajouter une clé au milieu", ""),
         ("HALF", "Sélectionner une sur deux", ""), ("INVERT", "Inverser la sélection", "")]
 
 
@@ -82,21 +82,11 @@ class AK_OT_keys_time(bpy.types.Operator):
                         fc.keyframe_points.insert(f, fc.evaluate(f)).select_control_point = True
                 fc.update()
             else:
-                how = [(k.interpolation, k.easing) for k in ks]
-                for i, k in enumerate(ks):
-                    old = k.co.x, k.handle_left.x, k.handle_right.x
-                    if m == "SPREAD":
-                        put(k, old, round(x[0] + (x[-1] - x[0]) * i / max(1, len(x) - 1)))
-                    else:                              # retournée : chaque côté prend le lissage de l'autre
-                        n, hl, hr = x[0] + x[-1] - x[i], k.handle_left.copy(), k.handle_right.copy()
-                        k.handle_left_type = k.handle_right_type = "FREE"
-                        k.co.x = n
-                        k.handle_left, k.handle_right = (n - (hr.x - old[0]), hr.y), (n + (old[0] - hl.x), hl.y)
-                        if len(set(how)) > 1 or how[0][0] not in {"BEZIER", "LINEAR", "CONSTANT"}:      # le palier d'un tronçon est écrit sur sa clé de gauche : à l'envers, c'est l'autre
-                            k.interpolation = how[i - 1][0]
-                            k.easing = {"EASE_IN": "EASE_OUT", "EASE_OUT": "EASE_IN"}.get(how[i - 1][1], how[i - 1][1])
-                        if k.amplitude > 512:           # tangentes du chemin (voir traj.py)
-                            k.amplitude, k.period = k.period, k.amplitude
+                if m == "REVERSE":
+                    renverse(ks, x[0] + x[-1])
+                else:
+                    for i, k in enumerate(ks):
+                        put(k, (k.co.x, k.handle_left.x, k.handle_right.x), round(x[0] + (x[-1] - x[0]) * i / max(1, len(x) - 1)))
                 done += [(fc, k) for k in ks]
         if done:
             finish(done)
@@ -106,6 +96,11 @@ class AK_OT_keys_time(bpy.types.Operator):
 
 def _menu(op, items, label, idname):
     def draw(self, context):
+        if items is KEYS:
+            cles_instant.in_menu(self.layout)
+            cles_sortie.in_menu(self.layout)
+            self.layout.menu("AK_MT_keys_cascade")
+            self.layout.separator()
         for k, name, _d in items:
             if k in ("HALF", "FULL", "REVERSE") and items is LAYERS and k != "REVERSE" or k == "HALF":
                 self.layout.separator()

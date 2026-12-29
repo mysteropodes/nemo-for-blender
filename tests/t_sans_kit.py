@@ -40,6 +40,11 @@ def souligne():   # l'effet Soulignement : trois allures, un mot choisi, et le t
     for y, k, mots in ((1.2, "simple", ""), (0, "points", "2"), (-1.2, "vague", "")):
         o = lay("TEXT", k, (1, 1, 1), y=y, s=.8); o.data.body = "Un joyeux voyage"; i = fx.add(C, o, "souligne"); souligne_pose.dress(o, i, k); o[fx.prop(i, "lesquels")] = mots; fx.rebuild(o); sc.frame_set(1); souligne_anim.trace(C, o, i)
 @essai
+def ecrire():     # l'effet Écriture : un texte qui s'écrit, ses numéros, deux lignes ensemble
+    from bl_ext.user_default.nemo_kit import ecrire_anim
+    for y, mot, v in ((1.2, "Bonjour", {}), (-.4, "Rag", {"reperes": 2, "doux": 0}), (-1.4, "oui\nnon", {"ordre": 2})):
+        o = lay("TEXT", mot[:3], (1, 1, 1), y=y, s=.7); o.data.body = mot; i = fx.add(C, o, "ecrire"); [o.__setitem__(fx.prop(i, k), float(z)) for k, z in v.items()]; o.update_tag(); C.view_layer.update(); sc.frame_set(1); ecrire_anim.write_keys(C, o, i)
+@essai
 def effets_08():      # un rang de formes et une image, un ou deux effets de la 0.8 chacun, dont un animé
     for n, K in enumerate((("warp", "bw"), ("mirror", "vib"), ("bend", "rramp"), ("polar",), ("kaleido",), ("iris", "sweep"), ("blocks", "flare"), ("hatch", "transfo"))):
         o = lay("RECT", f"f{n}", (1, .4, 0), x=-3 + n * .85, s=.12); I = [fx.add(C, o, k) for k in K]
@@ -80,6 +85,14 @@ def reglage_085():
 @essai
 def reglage_085b():
     lay("RECT", "a", (1, .4, 0), s=.3); q = lay("ADJUST", "e"); [fx.add(C, q, k) for k in ("palette", "stars", "speed", "trame")]; q = lay("ADJUST", "g"); i = fx.add(C, q, "ascii"); cles_id(q, fx.prop(i, "taille"), (0, 16.0), (30, 40.0))
+@essai
+def gestes_088():      # la 0.8.8 : le noir enlevé, et la butée d'un os que ses clés dépassent
+    from mathutils import Vector
+    from bl_ext.user_default.nemo_kit import footage, maille_butee, maille_calque, maille_outil
+    for n, k in enumerate(("RECT", "ELLIPSE")): o = lay(k, k, (.6, .1, .05), x=-1.2 + n * .7, s=.15); i = fx.add(C, o, "sansnoir"); cles_id(o, fx.prop(i, "total"), (0, 0.0), (30, 100.0))
+    footage.add_image(C, os.environ["AK_TESTS"] + "/maille/cactus.png"); o = C.object; A.maille(do="TRACE"); maille_outil.typed(C, "CHAIN"); C.view_layer.update(); lo, hi = Vector(o.bound_box[0]), Vector(o.bound_box[6])
+    for y in (.05, .5, .9): maille_outil.add(C, o, Vector(((lo.x + hi.x) / 2, lo.y + (hi.y - lo.y) * y, 0)))
+    x = maille_calque.armature(o); p = x.pose.bones[1]; maille_butee.met(x, p); cles(p, "rotation_euler", (0, (0, 0, 0)), (30, (0, 0, 2)))
 @essai
 def decalage_09():      # une vidéo lue à plusieurs moments
     import subprocess
@@ -128,6 +141,28 @@ def texte_styles():
     for n, (y, F) in enumerate(((.45, None), (-.45, bpy.data.fonts.load(os.path.join(bpy.utils.system_resource("DATAFILES"), "fonts", "DejaVuSansMono.woff2"), check_existing=True)))):
         o = lay("TEXT", f"t{n}", y=y, s=.8); source_text.key(o, 0, "UN DEUX"); source_text.key(o, 12, "Trois mots ici"); source_text.key(o, 30, "Fin"); sc.frame_set(0); C.view_layer.update()
         lettres.dress(o, (0, 1), color=(1, .1, .1), size=150); lettres.dress(o, (3,), color=(.1, 1, .2), face=F or 0); fx.rebuild(o); C.view_layer.update(); sc.frame_set(12); C.view_layer.update(); lettres.dress(o, (0, 5), color=(.2, .4, 1), size=70); fx.rebuild(o); C.view_layer.update()
+@essai
+def police_variable():      # la graisse du calque animée, une vague lettre par lettre, et un texte source à clés
+    from bl_ext.user_default.nemo_kit import axes, text_prets
+    F = bpy.data.fonts.load(os.path.join(os.environ["AK_TESTS"], "police_variable.ttf"))
+    for y, mots in ((.8, "TOI ITO"), (-.6, "OTITO")):
+        o = lay("TEXT", mots, (1, .8, .3), y=y, s=.7); o.data.body, o.data.font = mots, F; axes.regle(o, ["wght", "wdth"]); fx.rebuild(o); cles_id(o, "ak_axe_wdth", (0, 60.0), (30, 180.0))
+        if y > 0: text_prets.animate(C, o, "WEIGHT")
+        else: source_text.key(o, 0, "TOI"); source_text.key(o, 12, "OTI TI"); source_text.key(o, 30, "I")
+@essai
+def lettres_3d():
+    from bl_ext.user_default.nemo_kit import text_prets
+    for y, t, V in ((.9, "Bascule", {"t_rx": 50, "t_ry": 70, "t_z": 500}), (0, "Flou", {"t_flou": 25}), (-.9, "Hasard", {"t_hasard": 100})):
+        o = lay("TEXT", t, s=.6, y=y); o.data.body = t; i = fx.add(C, o, "texte"); text_prets.set_use(o, i, V)
+        for k, v in V.items(): o[fx.prop(i, k)] = float(v)
+        fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
+@essai
+def media_lu():        # une image et une vidéo fondues dans du noir, corrigées, sous des effets qui les relisent
+    import subprocess
+    from bl_ext.user_default.nemo_kit import footage, media_lu as M
+    for n, (f, x, a, e) in enumerate((("m.png", -.8, "NOIR", "blur"), ("m.mov", .8, "INVERSE", "shift"))):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=240x135:r=25:d=2,format=argb,geq=r='r(X,Y)*X/W':g='g(X,Y)*X/W':b='b(X,Y)*X/W':a='255*X/W'", *(("-frames:v", "1") if n == 0 else ("-c:v", "qtrle")), D + "/" + f], check=True)
+        footage.add_image(C, D + "/" + f); o = C.object; o.location.x = x; o.scale = (2.5, 2.5, 1); M.regle(M.media(o), "sRGB", a); fx.add(C, o, e); fx.rebuild(o)
 @essai
 def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
 @essai

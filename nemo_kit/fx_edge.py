@@ -1,12 +1,14 @@
 """Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit.
 Une image lit sa transparence tout autour de chaque point ; un calque d'effets mesure la distance au bord ; un tracé se décale (fx_path.py)."""
 import math
+from . import legeres
 from .fx_pile import prop
 from .fx_plus import N
+from .media_noeuds import lue
 from .reperes import scenes
 
 TAPS = 16                                               # points lus sur le cercle, puis la moitié à mi-rayon : un trait fin n'y échappe pas
-KEYED = {"key", "luma"}                                 # effets qui creusent l'image avant celui-ci
+KEYED = {"key", "luma", "sansnoir"}                                 # effets qui creusent l'image avant celui-ci
 
 
 def tap(net, o, node, at):
@@ -21,7 +23,7 @@ def tap(net, o, node, at):
             setattr(n.image_user, k, getattr(node.image_user, k))
         temps_video.adopt(o, s)
         temps_video.wire(s, o, n)
-    return n
+    return lue(net, n)
 
 
 def image(net, node, i, o, before):
@@ -31,7 +33,7 @@ def image(net, node, i, o, before):
     if node.image is None:
         return None
     old = lookup(net, node)
-    w, h = (float(v or n) for v, n in zip(node.image.size, (1920, 1080)))
+    w, h = (float(v or n) for v, n in zip(legeres.taille(node.image), (1920, 1080)))
     a = lambda k: N(net, attr(net, prop(i, k)))
     noise = N(net, net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (4787.0, 9029.0, 1.0))}, noise_dimensions="3D").outputs["Value"])
     r = a("quantite") + (noise - .5) * a("doux")        # chaque échantillon a son rayon : leur moyenne fait le bord doux

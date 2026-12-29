@@ -1,10 +1,11 @@
 """Mouvements arrivés avec la 0.8.5 : bandes brouillées, ronds dans l'eau, dessin qui tremble, pixels étirés, verre cannelé, couleurs décalées.
 Chaque fonction dit où un pixel d'une image va lire ; les trois premières déplacent aussi les points d'une forme."""
-from . import fx_dedans, fx_plus
+from . import fx_dedans, fx_plus, legeres
 from .comp import PX
 from .fx_bend import BODY, box, deform
 from .fx_plus import N, dist, turned, u, xy
 from .fx_tons import clock
+from .media_noeuds import sorties
 
 
 def rand(net, a, b=0.0, c=0.0):
@@ -111,13 +112,13 @@ def rvb_image(net, node, i, owner, o, src, v):
     from .fx_edge import tap
     from .fx_noeuds import chained, lookup
     old = lookup(net, node)
-    w, h = (float(q or n) for q, n in zip(node.image.size, (1920, 1080)))
+    w, h = (float(q or n) for q, n in zip(legeres.taille(node.image), (1920, 1080)))
     dx, dy = apart(net, v)
     move, far = net.xyz((dx / w).v, (dy / h * -1).v), []
     for how in ("SUBTRACT", "ADD"):
         t = tap(net, o, node, net.vec(how, old, move))
         t.extension = "EXTEND"
-        far.append(net.vec("SUBTRACT", t.outputs["Color"], node.outputs["Color"]))      # ce qui change : les effets d'avant restent
+        far.append(net.vec("SUBTRACT", t.outputs["Color"], sorties(node)[0]))      # ce qui change : les effets d'avant restent
     n = chained(net("ShaderNodeMix", data_type="RGBA", blend_type="ADD"), 6)
     gap = net.vec("ADD", net.vec("MULTIPLY", far[0], (1, 0, 0)), net.vec("MULTIPLY", far[1], (0, 0, 1)))
     for s, q in ((0, 1.0), (6, src), (7, gap)):

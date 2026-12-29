@@ -4,6 +4,7 @@ from ecran import *
 from bl_ext.user_default.nemo_kit import panes, renders
 D = os.environ["S"] + "/out/exp_file"; shutil.rmtree(D, ignore_errors=True); os.makedirs(D); P = {"t": 0}
 def pose():
+    bpy.context.preferences.addons[renders.__package__].preferences.rendu_fond = False      # ici, le rendu dans ce Blender ; l'autre est dans t_rendu_fond_ecran
     v = bpy.context.preferences.view; v.filebrowser_display_type = "SCREEN"; v.render_display_type = "NONE"
     with vue(): bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind="RECT")
     S().frame_end = 6

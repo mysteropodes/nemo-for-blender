@@ -3,12 +3,12 @@ import os
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import fx_echelle, machine, son_fondu, sound
+from . import export_images, finesse, fx_echelle, machine, son_fondu, sound
 
 # Le numéro de chaque format est écrit dans les projets : ne jamais le changer
 KINDS = [("MP4", "MP4 H.264", "Avec le fond de la compo", 0), ("H265", "MP4 H.265", "Avec le fond de la compo ; deux fois plus léger que le H.264, moins lu partout", 4),
          ("PRORES", "ProRes", "Pour le montage et le compositing ; fond transparent en 4444", 1), ("WEBM", "WebM VP9 + alpha", "Pour le web, avec transparence", 3),
-         ("PNG", "PNG + alpha", "Une image par fichier, fond transparent", 2), ("SOUND", "Son seul", "WAV, MP3 ou AAC", 5)]
+         ("PNG", "Suite d'images", "Une image par fichier : PNG, EXR, TIFF ou JPEG", 2), ("SOUND", "Son seul", "WAV, MP3 ou AAC", 5)]
 ENDS = {"MP4": ".mp4", "H265": ".mp4", "PRORES": ".mov", "WEBM": ".webm", "PNG": ""}
 SOUNDS = {"WAV": (".wav", "WAV", "PCM"), "MP3": (".mp3", "MP3", "MP3"), "AAC": (".aac", "AAC", "AAC")}
 SPANS = [("COMP", "Compo entière", ""), ("WORK", "Zone de travail", "")]
@@ -18,17 +18,19 @@ class Options:
     """Les choix communs à l'export direct et à la file de rendu"""
     profile: EnumProperty(name="ProRes", default="4444", items=[("422_PROXY", "ProRes 422 Proxy", "Le plus léger"), ("422_LT", "ProRes 422 LT", ""), ("422_STD", "ProRes 422", ""), ("422_HQ", "ProRes 422 HQ", ""),
                                                                 ("4444", "ProRes 4444 + alpha", "Garde la transparence"), ("4444_XQ", "ProRes 4444 XQ + alpha", "Garde la transparence ; très lourd")])
+    image: EnumProperty(name="Images", default="PNG8", items=export_images.CHOIX)
     quality: EnumProperty(name="Qualité", default="HIGH", items=[("PERC_LOSSLESS", "Presque sans perte", ""), ("HIGH", "Haute", ""), ("MEDIUM", "Moyenne", ""), ("LOW", "Basse", ""), ("RATE", "Débit au choix", "Débit moyen en mégabits par seconde")])
     rate: FloatProperty(name="Débit (Mbit/s)", default=10, min=.1, max=400, soft_max=100, precision=1, step=100)
     codec: EnumProperty(name="Son", default="WAV", items=[("WAV", "WAV 16 bits", "Sans perte"), ("MP3", "MP3", ""), ("AAC", "AAC", "")])
     kbits: IntProperty(name="Débit du son (kbit/s)", default=256, min=32, max=320)
     size: EnumProperty(name="Taille", default="100", items=[("100", "100 %", "Taille de la compo"), ("75", "75 %", ""), ("50", "50 %", ""), ("25", "25 %", ""), ("200", "200 %", ""), ("CUSTOM", "Largeur au choix", "La hauteur suit")])
+    finesse: EnumProperty(name="Bords", default="AUTO", items=finesse.CHOIX)
     width: IntProperty(name="Largeur", default=1280, min=16, max=16384, subtype="PIXEL")
 
 
 def pick(o, k):
     """Un choix, ou sa valeur d'origine"""
-    return getattr(o, k, None) if o is not None and hasattr(o, k) else {"profile": "4444", "quality": "HIGH", "rate": 10.0, "codec": "WAV", "kbits": 256, "size": "100", "width": 1280}[k]
+    return getattr(o, k, None) if o is not None and hasattr(o, k) else {"profile": "4444", "image": "PNG8", "quality": "HIGH", "rate": 10.0, "codec": "WAV", "kbits": 256, "size": "100", "width": 1280, "finesse": "AUTO"}[k]
 
 
 def ending(kind, opt=None):
@@ -38,12 +40,12 @@ def ending(kind, opt=None):
 def stem(path):
     """Le chemin sans son extension ; « film_v1.2 » garde son nom entier"""
     a, e = os.path.splitext(path)
-    return a if e.lower() in {*ENDS.values(), ".mkv", ".png", *(q[0] for q in SOUNDS.values())} else path
+    return a if e.lower() in {*ENDS.values(), ".mkv", *export_images.FINS, *(q[0] for q in SOUNDS.values())} else path
 
 
 def clear(kind, opt=None):
     """Ce fichier garde-t-il la transparence ?"""
-    return kind in {"PNG", "WEBM"} or kind == "PRORES" and pick(opt, "profile").startswith("4444")
+    return kind == "WEBM" or kind == "PNG" and export_images.transparent(pick(opt, "image")) or kind == "PRORES" and pick(opt, "profile").startswith("4444")
 
 
 def target(s, opt=None):
@@ -63,8 +65,7 @@ def configure(scene, kind, path, opt=None):
     if kind == "SOUND":
         return
     if kind == "PNG":
-        im.media_type = "IMAGE"
-        im.file_format, im.color_mode, im.color_depth = "PNG", "RGBA", "8"
+        export_images.regle(im, pick(opt, "image"))
         r.filepath = os.path.join(path, "") if os.path.isdir(path) else path + "_"
         return
     im.media_type = "VIDEO"
@@ -178,7 +179,9 @@ def draw(l, q, s, both=True):
         if not audible(s):
             l.label(text="Aucun son dans cette compo", icon="INFO")
         return
-    elif q.kind != "PNG":
+    elif q.kind == "PNG":
+        l.prop(q, "image", text="Images" if both else "")
+    else:
         r = l.row(align=True) if not both else l
         r.prop(q, "quality", text="Qualité" if both else "")
         if q.quality == "RATE":
@@ -187,6 +190,7 @@ def draw(l, q, s, both=True):
     r.prop(q, "size", text="Taille" if both else "")
     if q.size == "CUSTOM":
         r.prop(q, "width", text="Largeur" if both else "")
+    r.prop(q, "finesse", text="Bords" if both else "")
     w, h = target(s, q)
     if q.size != "100":
         l.label(text=f"{w} × {h} px")
@@ -213,6 +217,9 @@ class AK_OT_export(Options, bpy.types.Operator):
         l = self.layout
         l.use_property_split, l.use_property_decorate = True, False
         draw(l, self, context.scene)
+        from . import renders
+        for f in renders.VOLET[1:]:
+            f(l)
 
     def execute(self, context):
         s, path = context.scene, stem(bpy.path.abspath(self.filepath))
@@ -226,16 +233,20 @@ class AK_OT_export(Options, bpy.types.Operator):
         if self.kind == "SOUND" and not audible(s):
             self.report({"INFO"}, "Aucun son dans cette compo")
             return {"CANCELLED"}
-        if self.kind == "PNG" and os.path.isdir(path) and any(f.lower().endswith(".png") for f in os.listdir(path)):
+        pris = renders.pris()
+        if self.kind == "PNG" and os.path.isdir(path) and any(os.path.splitext(f)[1].lower() in export_images.FINS for f in os.listdir(path)):
             path = wanted = os.path.join(path, bpy.path.clean_name(s.name))      # un dossier où il y a déjà des images : la suite prend le nom de la compo
-            path = stem(renders.free(path, "PNG", (), self))
+            path = stem(renders.free(path, "PNG", pris, self))
         else:
-            wanted, path = path, stem(renders.free(path, self.kind, (), self)) if self.kind != "PNG" or not os.path.isdir(path) else path
-        if not renders.once(context, self, path):
+            wanted, path = path, stem(renders.free(path, self.kind, pris, self)) if self.kind != "PNG" or not os.path.isdir(path) else path
+        fond = renders.a_part() if self.kind != "SOUND" else None
+        if not (fond.exporte(context, self, path) if fond else renders.once(context, self, path)):
             self.report({"WARNING"}, "Le rendu n'a pas pu se faire")
             return {"CANCELLED"}
         if path != wanted:
             self.report({"INFO"}, f"Ce fichier existait déjà : enregistré sous « {os.path.basename(path)}{ending(self.kind, self)} »")
+        elif fond:
+            self.report({"INFO"}, "Le rendu se fait en arrière-plan : tu peux continuer à travailler")
         elif self.kind == "SOUND":
             self.report({"INFO"}, f"Son enregistré : {os.path.basename(path)}{ending(self.kind, self)}")
         return {"FINISHED"}

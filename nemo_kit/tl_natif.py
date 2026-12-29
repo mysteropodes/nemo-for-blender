@@ -13,7 +13,7 @@ FLAGS, ACTS = ("hide_render", "hide_viewport"), '["ak_vis"]'      # ce qui cache
 _picked = []
 
 
-def _bounds(scene, src):
+def cadre(scene, src):
     """{calque: {horloge: (première, dernière image)}} que lui imposent les dossiers qui le contiennent. Horloge : un contrôle remappé, ou None pour la compo"""
     out = {}
     for c in scene.collection.children_recursive:
@@ -29,13 +29,13 @@ def _narrow(H, clock, a, b):
     H[clock] = max(a, x), min(b, y)
 
 
-def _busy(o, path):
+def busy(o, path):
     """Quelqu'un d'autre commande-t-il déjà cette propriété ?"""
     ad = o.animation_data
     return ad is not None and (any(d.data_path == path for d in ad.drivers) or ad.action is not None and any(c.data_path == path for c in T().curves_of(o)))
 
 
-def _drive(o, path, own, held):
+def pilote(o, path, own, held):
     """Pilote simple, sans Python. Une demi-image de marge : le flou de mouvement regarde un peu avant et un peu après"""
     d, when, say = o.driver_add(path).driver, {None: "frame"}, []
     d.type = "SCRIPTED"
@@ -58,23 +58,29 @@ def _drive(o, path, own, held):
     d.expression = f"1.0 if {on} else 0.0" if path == ACTS else f"0.0 if {on} else 1.0"
 
 
+def bornes(o, say, src, B):
+    """(montré, son horloge à lui s'il a une durée, ce que lui imposent les dossiers)"""
+    on, span = say(o)
+    hour, held = src.get(o), B.get(o, {})
+    own = (hour,) if o.ak_duree and dossier.LOW not in o else None
+    if dossier.LOW in o:                                # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
+        _narrow(held, None, *span)
+    elif (hour or "ak_cp_bornes" in o) and not own:     # l'heure du dossier peut sortir de la compo
+        _narrow(held, hour, *span)
+    return on, own, held
+
+
 def lay():
     """Écrit les pilotes, toutes scènes ; celle qu'on a sous les yeux l'emporte pour un calque présent dans plusieurs"""
     now, done = bpy.context.scene, set()
     for scene in sorted((s for s in bpy.data.scenes if s.library is None and not backstage(s)), key=lambda s: s != now):
         say, src = tl_vue.judge(scene), sources(scene)
-        B = _bounds(scene, src)
+        B = cadre(scene, src)
         for o in scene.objects:
             if o is None or o in done or o.library or o.override_library or dossier.is_ctl(o) and dossier.LOW not in o:
                 continue
             done.add(o)
-            on, span = say(o)
-            hour, held = src.get(o), B.get(o, {})
-            own = (hour,) if o.ak_duree and dossier.LOW not in o else None
-            if dossier.LOW in o:                        # l'ombre d'un dossier n'a pas de durée à elle : celle du dossier, à l'heure de la compo
-                _narrow(held, None, *span)
-            elif (hour or "ak_cp_bornes" in o) and not own:                      # l'heure du dossier peut sortir de la compo
-                _narrow(held, hour, *span)
+            on, own, held = bornes(o, say, src, B)
             acts, only = bool(o.get("ak_adjust")), o in say.guides       # guide : dans la vue seulement ; un calque d'effets n'a pas ce choix, il s'éteint
             on = on and not (acts and only)
             if not acts:
@@ -83,12 +89,12 @@ def lay():
                 P, acts = [f'["{k}"]' for k in (jeu.VIEW, jeu.PRINT)], False
                 jeu.libre(o)
             else:
-                P = [p for p in ((ACTS,) if acts else FLAGS) if not _busy(o, p) and (acts or not getattr(o, p))]
+                P = [p for p in ((ACTS,) if acts else FLAGS) if not busy(o, p) and (acts or not getattr(o, p))]
             for p in P:
                 if only and p in ("hide_render", f'["{jeu.PRINT}"]'):
                     jeu.regle(o, p, True)
                 elif on and (own or held):
-                    _drive(o, p, own, held)
+                    pilote(o, p, own, held)
                 elif acts:
                     o["ak_vis"] = float(on)
                 elif not on:

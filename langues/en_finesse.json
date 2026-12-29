@@ -1,0 +1,8 @@
+{
+"Bords": "Edges",
+"Rapide pour une compo à plat ; soignée avec un flou de mouvement ou une scène 3D. Un projet plus ancien se rend comme avant": "Fast for a flat comp; fine with motion blur or a 3D scene. An older project renders as before",
+"Rapide": "Fast",
+"16 calculs par image. Un flou de mouvement peut montrer des marches": "16 samples per frame. Motion blur may show steps",
+"Soignée": "Fine",
+"64 calculs par image": "64 samples per frame"
+}

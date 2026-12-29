@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop
+from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop, texte_style
 from .blending import ITEMS
 from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
@@ -35,10 +35,11 @@ class AK_MT_new(_M, bpy.types.Menu):
             l.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
         l.operator("nemo_kit.espace", text="Dessin dans l'espace", icon="GREASEPENCIL").do = "NEW"
         l.operator("nemo_kit.camera", text="Caméra", icon="CAMERA_DATA")
+        l.menu("AK_MT_lumiere", icon="LIGHT")
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
         l.menu("AK_MT_comps", icon="SEQUENCE")
         l.separator()
-        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
 
 
@@ -140,6 +141,8 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.solid", text="Réglages de solide…")
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
+        l.operator("nemo_kit.media_lu", text="Couleurs et transparence du média…")
+        l.menu("AK_MT_legeres")
         l.operator("nemo_kit.reload")
         l.operator("nemo_kit.layer_source")
         if decor_marques.est(context.object) and context.object.select_get():
@@ -158,6 +161,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.masque", text="Dessiner un masque").do = "NEW"
         l.menu("AK_MT_matte_layer")
         l.operator("nemo_kit.roto_auto")
+        l.operator("nemo_kit.roto_retouche")
         b = l.operator("nemo_kit.folder", text="Précomposer")
         b.do, b.name = "NEW", "Précomp"
         l.operator("nemo_kit.comp", text="Précomposer dans une compo à part…").do = "NEW"
@@ -179,6 +183,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
             l.menu("AK_MT_traits_calque")
         l.operator("nemo_kit.duplicate", text="Dupliquer")
         cmd(l, "nemo_kit.layer_split", "Scinder le calque", tl=True)
+        l.operator("nemo_kit.coupe_plans", text="Couper à chaque changement de plan")
         cmd(l, "nemo_kit.erase", "Supprimer", tl=True)
 
 
@@ -204,6 +209,7 @@ class AK_MT_comp(_M, bpy.types.Menu):
         l.operator("nemo_kit.queue", text="Ajouter à la file de rendu").do = "ADD"
         l.operator("nemo_kit.queue", text="File d'attente de rendu").do = "SHOW"
         l.operator("nemo_kit.still", text="Enregistrer l'image…")
+        l.operator("nemo_kit.copy_frame")
 
 
 class AK_MT_anim(_M, bpy.types.Menu):
@@ -262,6 +268,7 @@ class AK_MT_display(bpy.types.Menu):
         from . import snap
         l.operator("nemo_kit.snap", icon="CHECKMARK" if snap.prefs() and snap.prefs().snapping else "BLANK1")
         l.prop(context.scene, "ak_paths")
+        filtre_animes.dans_menu(l, context.scene)
         keylabels.button(l)
         from .rulers import menu
         menu(l, context.scene)
@@ -313,7 +320,7 @@ class AK_MT_file(bpy.types.Menu):
         if context.blend_data.is_saved:
             l.operator("wm.save_mainfile", text="Incrémenter et enregistrer").incremental = True
         l.separator()
-        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, image, vidéo, son)…", icon="IMPORT")
+        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
         vecto_ops.in_menu(l)
         autre_projet_ops.in_menu(l)
@@ -337,6 +344,7 @@ class AK_MT_edit(bpy.types.Menu):
         l.separator()
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("LINK", "Copier avec les liens de propriété"), ("PASTE", "Coller"), ("PASTE_HEAD", "Coller à la tête de lecture")):
             l.operator("nemo_kit.press", text=text).do = do
+        texte_style.in_menu(l)
         l.operator("nemo_kit.duplicate", text="Dupliquer")
         cmd(l, "nemo_kit.layer_split", "Scinder le calque", tl=True)
         cmd(l, "nemo_kit.erase", "Effacer", tl=True)

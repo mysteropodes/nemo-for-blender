@@ -8,9 +8,9 @@ def neuf(body="MOTION"):
     for o in [o for o in sc.objects if o.type == "FONT"]: bpy.data.objects.remove(o)
     sc.frame_set(1); bpy.ops.nemo_kit.add_layer(kind="TEXT", color=(1, 1, 1)); o = C.object; o.data.body = body; o.data.size = 1; C.view_layer.update(); return o
 def lettres(o, f):
-    """Une ligne par lettre : milieu x et y, hauteur, opacité, part de couleur"""
+    """Une ligne par lettre : milieu x et y, hauteur, opacité, part de couleur, largeur"""
     sc.frame_set(f); C.view_layer.update(); e = o.evaluated_get(C.evaluated_depsgraph_get()); me = e.to_mesh(); lu = lambda n: np.array([d.value for d in me.attributes[n].data]); co = np.array([v.co[:2] for v in me.vertices]); w, op, te = lu("ak_l0"), lu("ak_lettre"), np.array([d.color[3] for d in me.attributes["ak_lcoul"].data]); out = []
-    for i in sorted(set(w)): q = co[w == i]; lo, hi = q.min(0), q.max(0); out.append([*(lo + hi) / 2, hi[1] - lo[1], op[w == i].mean(), te[w == i].mean()])
+    for i in sorted(set(w)): q = co[w == i]; lo, hi = q.min(0), q.max(0); out.append([*(lo + hi) / 2, hi[1] - lo[1], op[w == i].mean(), te[w == i].mean(), hi[0] - lo[0]])
     e.to_mesh_clear(); return np.array(out)
 def pose(style, by="0", out="IN", body="MOTION"):
     o = neuf(body); assert bpy.ops.nemo_kit.animate_text(style=style, by=by, out=out) == {"FINISHED"}; K = [k.co.x for fc in T.curves_of(o) for k in fc.keyframe_points]
@@ -23,7 +23,7 @@ ok("chaque recette a son bouton, son rayon et un nom à elle", set(R.RECIPES) <=
 for k, (nom, rayon, _d, pistes) in R.RECIPES.items():
     o, fin = pose(k); n = len(fx_pile.stack(o)); a, z = lettres(o, 1), lettres(o, fin); M = [lettres(o, f) for f in range(2, fin, 3)]; bouge = max(np.abs(m - NU).max() for m in M)
     if rayon == R.LOOP: ok("%s : bouge sans fin" % k, n == len(pistes) and bouge > .1 and np.abs(lettres(o, 60) - lettres(o, 70)).max() > .02, bouge); continue
-    ok("%s : finit sur le texte d'origine" % k, n == len(pistes) and bouge > .1 and (egal(z) if k != "KARAOKE" else z[:, 4].min() > .99 and egal(z * (1, 1, 1, 1, 0))), (bouge, np.abs(z - NU).max()))
+    ok("%s : finit sur le texte d'origine" % k, n == len(pistes) and bouge > .1 and (egal(z) if k != "KARAOKE" else z[:, 4].min() > .99 and egal(z * (1, 1, 1, 1, 0, 1))), (bouge, np.abs(z - NU).max()))
     if rayon in R.ACTS: continue
     ok("%s : cachée au départ" % k, vu(a) < .03, vu(a)); o, fin = pose(k, out="OUT"); a, z = lettres(o, 1), lettres(o, fin); ok("%s : part du texte et disparaît" % k, egal(a) and vu(z) < .03, (np.abs(a - NU).max(), vu(z)))
 # les rebonds dépassent leur place, puis y reviennent

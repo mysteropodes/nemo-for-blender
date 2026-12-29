@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_flou, fx_lentille, fx_plus, fx_remue, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_flou, fx_juste, fx_lentille, fx_noir, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop, stack
@@ -51,6 +51,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     from .fx_color import color_step
     from .fx_alpha import alpha_step
     from .fx_noeuds import attr
+    from . import eclairage
     m = m or bpy.data.materials.new(name)               # celle d'un projet d'avant les blocs est refaite sur place
     m["ak_interne"] = m["ak_bloc"] = True
     m.surface_render_method = "BLENDED"
@@ -116,6 +117,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     elif kind == "glow":                                # la lueur s'ajoute à ce qu'il y a derrière
         k = net.math("MULTIPLY", al, net.math("MULTIPLY", attr(net, prop(i, "force")), .01))
         sh = net("ShaderNodeAddShader", {0: net("ShaderNodeEmission", {0: color, 1: k}).outputs[0], 1: clear}).outputs[0]
+    elif eclairage.SUR in extra and kind != "shadow":
+        sh = eclairage.nuance(net, color, (al, clear))
     else:
         sh = net("ShaderNodeMixShader", {0: al, 1: clear, 2: net("ShaderNodeEmission", {0: color, 1: 1.0}).outputs[0]}).outputs[0]
     net("ShaderNodeOutputMaterial", {0: sh})
@@ -183,9 +186,9 @@ class Pile:
     """La pile d'un calque pendant qu'elle se monte : ce que chaque effet doit savoir des autres"""
 
     def __init__(self, o, homes, letters, own, img, order, aims):
-        from . import fx_rough
+        from . import eclairage, fx_rough
         self.o, self.homes, self.letters, self.own, self.img, self.aims = o, homes, letters, own, img, aims
-        self.extra = {k if k not in MARKED else f"{k}{i}" for i, k in order if k in {"echo", *MARKED} or k == "tile" and not img}
+        self.extra = {k if k not in MARKED else f"{k}{i}" for i, k in order if k in {"echo", *MARKED} or k == "tile" and not img} | ({eclairage.SUR} if eclairage.est(o) else set())
         self.has_stroke = any(k == "stroke" for _i, k in order)
         self.mat, self.strokes = o.active_material, {}
         self.scene = next(iter(scenes(o)), bpy.context.scene)
@@ -208,7 +211,7 @@ class Pile:
         elif kind == "disp":
             far = carte(o, i)
             pic = image_node(far).image
-            body, name = displace(pic), f"{name} · {pic.name} {pic.size[0]}×{pic.size[1]}"
+            body, name = displace(pic), f"{name} · {pic.name} {'×'.join(map(str, legeres.taille(pic)))}"
         elif kind == "echo":
             from .fx_time import holder
             far = holder(o)
@@ -323,9 +326,10 @@ class Pile:
         """Ombre, lueur, flou ou contour progressif : le même groupe pour tous"""
         order, letters = self.order, self.letters
         under = self.has_stroke and kind in ("blur", "feather")          # un groupe à part : les flous sans contour, et ceux des vieux projets, gardent le leur
-        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under
+        place = fx_juste.pose if kind == "shadow" and fx_juste.est(self.o, i, self.homes.get(i)) else None
+        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under + " (penché)" * bool(place)
         fine = fx_flou.fine(self.o, i, self.homes.get(i))
-        m.node_group = fx_flou.pose(letters, under) if fine else group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under))
+        m.node_group = fx_flou.pose(letters, under, place) if fine else group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under, place=place))
         if kind == "feather" and plume_masque.used(self.o):
             m.node_group = group("Contour progressif (plume)", HALO, plume_masque.melt)
         link, over = {"Rayon": prop(i, {"shadow": "lissage", "feather": "doux"}.get(kind, "rayon"))}, kind in ("blur", "feather")
@@ -379,7 +383,7 @@ def _net(o):
 
 
 def build(o):
-    from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, mattes_image, text_range
+    from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, lettres_flou, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
@@ -391,6 +395,8 @@ def build(o):
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))
     p.build()
+    if letters:
+        lettres_flou.fin(o, o.active_material)
     if o.type in {"CURVE", "FONT"} and "ak_roto" not in o:      # rempli par Blender, le tracé d'origine serait perdu pour les effets
         want = "NONE" if p.order and not letters or "Remplissage" in o.modifiers else "BOTH"
         if o.data.fill_mode != want:
