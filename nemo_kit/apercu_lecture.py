@@ -2,7 +2,7 @@
 joue() lance ou arrête : c'est la seule fonction dont les raccourcis ont besoin."""
 import time
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_son
+from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_son, au_calme
 from .apercu_memoire import ordre
 from .units import T, in_comp
 
@@ -50,7 +50,7 @@ def coupe():
     L = dict(_lit)
     _lit.clear()
     apercu_cadre.DESSOUS.rend()
-    apercu_garde._vie["lit"] = False
+    apercu_garde._vie["lit"] = au_calme.apercu[0] = False
     if L.get("horloge"):
         L["horloge"].stop()
     if L.get("part"):
@@ -96,7 +96,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
         a, b = self.portee(s, p)
         f = s.frame_current if a <= s.frame_current <= b else a
         _lit.update(scene=s.session_uid, a=a, b=b, f=f, depart=s.frame_current, tex=None, horloge=None, fin=None, sue=time.perf_counter(), montrees=0, sautees=0, calculees=0, region=p[0][2].as_pointer())
-        apercu_garde._vie["lit"] = True
+        apercu_garde._vie["lit"] = au_calme.apercu[0] = True
         self.minuteur = context.window_manager.event_timer_add(1 / 120, window=context.window)
         context.window_manager.modal_handler_add(self)
         return {"RUNNING_MODAL"}
@@ -196,7 +196,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
             bilan["horloge"].stop()
         _lit.clear()
         apercu_cadre.DESSOUS.rend()
-        apercu_garde._vie["lit"] = False
+        apercu_garde._vie["lit"] = au_calme.apercu[0] = False
         context.window_manager.event_timer_remove(self.minuteur)
         if ici and f is not None and s.session_uid == bilan.get("scene") and s.frame_current != f:
             s.frame_set(f)
