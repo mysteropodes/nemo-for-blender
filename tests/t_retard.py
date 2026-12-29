@@ -47,6 +47,18 @@ ok("au rendu, chaque opacité est celle de son image", A["images"] >= 300 and A[
 V = A["vus"]; ok("un calque ne se rend que dans sa barre", all(V[f][0] == (20 <= f <= 40) and V[f][1] == (f == 30) for f in V), V)
 ok("ce qui est caché le reste, le reste se voit", all(V[f][2:] == (False, False, True) for f in V), V[1])
 ok("après le rendu, le projet est comme avant", etat() == av and not any(retard.MARK in o for o in L), [x for x in zip(av, etat()) if x[0] != x[1]][:3])
+H = bpy.app.handlers.frame_change_post
+
+
+def vue(tours):
+    """Dans la vue : combien d'opacités ne sont pas celles de leur image"""
+    n = 0
+    for f in list(range(1, 101)) * tours:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); n += sum(abs(o.evaluated_get(dg)["ak_opacite"] - v.evaluate(f)) > 1e-3 for o, v in zip(L, VAL))
+    return n
+
+
+H.remove(regarde); ok("dans la vue aussi, chaque opacité est celle de son image", (n := vue(6)) == 0, n); H.remove(retard._image); print("DANS LA VUE, SANS LA PARADE", vue(6)); H.append(retard._image); H.append(regarde); sc.frame_set(25)
 hs = bpy.app.handlers.render_init; hs.remove(retard._avant); B = rend(12); print("SANS LA PARADE", B["images"], B["faux"]); ok("la visibilité est la même que sans la parade", B["vus"] == V)
 hs.insert(0, retard._avant); retard.pose(); ok("posé deux fois, un seul pilote", (retard.pose(), sum(d.data_path == "hide_render" for d in e.animation_data.drivers))[1] == 1); p = os.environ["AK_OUT"] + "/retard.blend"
 bpy.ops.wm.save_as_mainfile(filepath=p, copy=True); bpy.ops.wm.open_mainfile(filepath=p); ok("enregistré pendant un rendu, le projet se rouvre propre", not any(retard.MARK in o or o.animation_data and any(d.data_path == "hide_render" for d in o.animation_data.drivers) for o in bpy.data.objects))

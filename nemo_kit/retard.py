@@ -80,7 +80,50 @@ def _ouvert(*_a):
     leve()
 
 
-HOOKS = (("render_init", _avant), ("render_complete", _apres), ("render_cancel", _apres), ("load_post", _ouvert))
+@bpy.app.handlers.persistent
+def _image(scene, dg=None):
+    """Dans la vue, il n'y a pas de rendu à préparer : on compare, et le calque resté à l'image d'avant se recalcule. Blender refait un tour après nous si on le lui demande"""
+    if dg is None or dg.mode != "VIEWPORT" or bpy.app.is_job_running("RENDER"):
+        return
+    f = scene.frame_current_final
+    for o in scene.objects:
+        ad = o.animation_data
+        if ad is None or o.library or not len(ad.drivers):
+            continue
+        e, tard = None, False
+        for d in ad.drivers:
+            p = d.data_path
+            if p[:2] != '["' or p[-2:] != '"]' or d.mute:
+                continue
+            k, i = p[2:-2], d.array_index
+            e = e or o.evaluated_get(dg)
+            a, b = _nombre(o.get(k), i), _nombre(e.get(k), i)
+            if a is None or b is None:
+                continue
+            v = d.evaluate(f) if d.driver.type == "SCRIPTED" and d.driver.expression == "frame" and len(d.keyframe_points) else a        # une expression du kit : sa valeur à chaque image est dans la courbe
+            if abs(v - a) > 1e-4 * max(1, abs(v)):      # même l'original a gardé l'ancienne : écrite d'avance, une copie en retard ne se voit plus
+                _ecrit(o, k, i, v)
+                tard = True
+            tard |= abs(v - b) > 1e-4 * max(1, abs(v))
+        if tard:
+            o.update_tag()
+
+
+def _nombre(x, i):
+    if hasattr(x, "__len__") and not isinstance(x, str):
+        x = x[i] if i < len(x) else None
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def _ecrit(o, k, i, v):
+    x = o[k]
+    if hasattr(x, "__len__"):
+        x[i] = type(x[i])(v)
+    else:
+        o[k] = type(x)(v)
+
+
+HOOKS = (("render_init", _avant), ("render_complete", _apres), ("render_cancel", _apres), ("load_post", _ouvert), ("frame_change_post", _image))
 
 
 def register():

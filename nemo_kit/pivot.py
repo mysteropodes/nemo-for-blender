@@ -1,7 +1,7 @@
 """Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import anchor, ancre, dossier, expr_notes, reperes, tous_ensemble, units, valeurs
+from . import anchor, ancre, au_calme, dossier, expr_notes, reperes, tous_ensemble, units, valeurs
 from .anchor import move
 from .pivot_place import _home, able, bare, shift, spot
 from .reperes import OPA, T
@@ -82,7 +82,7 @@ class AK_OT_reset_transform(bpy.types.Operator):
 def grid(l, context, o):
     """Neuf points, celui de l'ancrage allumé"""
     from .tools import icon
-    on = nearest(o)
+    on = au_calme.montre(("grille", o.session_uid), lambda: nearest(o))
     c = l.column(align=True)
     c.scale_x = 1.05
     c.scale_y = 1.06

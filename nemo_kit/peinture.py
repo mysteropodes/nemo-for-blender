@@ -4,7 +4,7 @@ import re
 from collections import namedtuple
 import bpy
 from bpy.props import BoolProperty, FloatProperty, FloatVectorProperty, StringProperty
-from . import bench, couleurs_dessin, fond_contour, lettres_choisies, teintes
+from . import au_calme, bench, couleurs_dessin, fond_contour, lettres_choisies, teintes
 from .couleurs import from_hex, hexa
 
 FILL, LINE = "FILL", "LINE"
@@ -42,6 +42,11 @@ def base(o):
 
 def read(context, what):
     """Ce que montre la pastille"""
+    o = context.view_layer.objects.active if context.scene else None
+    return au_calme.montre((what, context.scene and context.scene.session_uid, o and o.session_uid), lambda: _lit(context, what))
+
+
+def _lit(context, what):
     o = lettres_choisies.editing(context) if what == FILL else None
     if o and (c := lettres_choisies.reading(o)[0]):     # on écrit : la couleur de la lettre sous le curseur
         return State(tuple(c), False, 1)

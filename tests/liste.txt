@@ -531,6 +531,7 @@ f apercu_lecture
 f apercu_rouvre simple
 f apercu_rouvre lourd
 f apercu_rouvre formes
+f apercu_rouvre film
 f apercu_gestes
 f apercu_tire
 f apercu_zoom simple
