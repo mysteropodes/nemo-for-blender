@@ -18,6 +18,7 @@ COULEURS = "fill", "hue", "bright", "tint", "tri", "invert", "expo", "postcol", 
 FORMES = "torsion", "remous", "eclat"                   # ceux qui déplacent ses points
 FIND = {"matiere": "Material, dégradé, gradient, matière, matériau, shader, métal, verre, or, chrome, néon, plastique, dessin animé, objet 3D", "lisere": "Rim Light, fresnel, liseré, contre-jour, aura, objet 3D",
         "dissout": "Dissolve, dissolution, brûler, disparaître, désintégrer, objet 3D", "torsion": "Twist, tordre, torsion, vriller, objet 3D", "remous": "Displace, bruit, déformer, turbulence, onde, objet 3D", "eclat": "Explode, éclater, exploser, morceaux, facettes, objet 3D"}
+TITLES = {"remous": ("Swirl", "漩涡", "Remous")}         # son nom anglais et chinois jusqu'à la 0.8.7 : une expression peut encore l'appeler ainsi
 CHOICE = {("torsion", "axe"): ("X", "Y", "Z"), ("matiere", "rendu"): ("En volume", "Cartoon"), ("matiere", "sens"): ("De haut en bas", "De gauche à droite", "D'avant en arrière", "Vers les bords")}
 GLISSE = {"couleur2", "sens", "milieu", "etendue"}         # ne servent qu'avec un dégradé
 GRIS = (.62, .65, .7, 1)

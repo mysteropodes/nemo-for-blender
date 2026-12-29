@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_brule, fx_dedans, fx_edge, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_noir, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, legeres, lettres_etirees, lettres_flou, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
+from . import curves, fx_brule, fx_dedans, fx_edge, fx_encre, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_noir, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, legeres, lettres_etirees, lettres_flou, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
@@ -271,6 +271,10 @@ def build(o):
             if rank < fine and (kind in fx_edge.KEYED | COLORS or kind in fx_flou_image.KINDS and fx_flou.fine(o, i, home)):
                 continue
             if home is None and aim(o, i, kind) == 2:   # réservé au contour
+                continue
+            if kind in fx_encre.KINDS:
+                out, left = fx_encre.surface(net, img if img and img.id_data == nt else None, kind, i, home, o, out)
+                holes.append(left)
                 continue
             holes.append(alpha_step(net, kind, i, out, bool(img), home, size, home or o))
             if kind == "rough" and img and img.id_data == nt:

@@ -95,6 +95,7 @@ def relief(net, geo, I, letters=False):
 
 
 BODY = {"inner": inner, "relief": relief}
+PAINT = {}                                              # la matière d'un voile rangée ailleurs (fx_encre.py) : sorte → fonction
 
 
 def within(net):
@@ -115,6 +116,8 @@ def lit(net, i, k, sens):
 def paint(net, kind, i, o, al, color):
     """Matière du voile → (opacité, couleur)"""
     from .fx_noeuds import attr
+    if kind in PAINT:
+        return PAINT[kind](net, i, o, al)
     al = N(net, al) * within(net)
     if kind == "inner":
         return (al * N(net, attr(net, prop(i, "opacite"))) * .01).v, color

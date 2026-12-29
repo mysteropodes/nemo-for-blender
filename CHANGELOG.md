@@ -6,6 +6,7 @@
 - **Export an image sequence in more formats**: 8 or 16-bit PNG, 16 or 32-bit EXR, 16-bit TIFF and JPEG, in *Export as Image Sequence*. EXR keeps what is brighter than white, in linear colors, for grading and compositing.
 - **See which keyframes you hold**: in the timeline, the line between two selected keyframes turns blue and thicker, then orange while you drag them.
 - **Remove Black**, a new effect: smoke, fire, sparks or lens flares filmed on black become transparent, without a dark fringe. One setting for the strength, one for how much of the darkest tones goes away.
+- **Cross Hatching** and **Chalk**, two new effects that redraw a layer by hand: an image, a video, a shape, a text, or everything below an effects layer. *Cross Hatching* lays fine wavy pen lines that cross as the tone darkens and bend with the shading. *Chalk* rubs pigment at an angle and lets the grain of the paper show. Both draw the outline and have their own ink and paper colors, angle, contrast and size. Set *Frames per Drawing* to 2 or 3 and the drawing is redone every so many frames, like hand-made animation; at 0 it holds still.
 - **Copy the displayed frame**: in the same menu as *Save Frame…*, with or without the background, to paste it in a message or another program.
 - **Project Fonts**, in the *Text* panel and the project menu: the fonts of the whole project and the missing ones, a search among the fonts of your computer, and one font replaced by another everywhere at once.
 - **Animated Layers Only**, in the View menu: the timeline keeps the layers that have keyframes or an expression, and the folders that hold them. A lit diamond next to the playback buttons switches it off.
@@ -73,6 +74,7 @@
 - The memory of the preview is now chosen from your machine instead of 1 GB; type a number to set it yourself.
 - Playing text layers while they are selected is faster: the panels measured the text eleven times per frame.
 - The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
+- Two effects were both called Swirl in English: the one for 3D objects is now Eddies. Expressions that call it Swirl still work.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
 - A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.

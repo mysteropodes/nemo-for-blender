@@ -264,6 +264,8 @@
    "fx_degrade",
    "fx_echelle",
    "fx_edge",
+   "fx_encre",
+   "fx_encre_dessin",
    "fx_flou",
    "fx_juste",
    "fx_flou_image",

@@ -71,7 +71,7 @@ def _measure(o, scene, k, c):
 
     def one():
         bpy.context.view_layer.update()
-        x, y = pivot_place._bare(o)
+        x, y = pivot_place.bare(o)
         draw.extend(((min(x), min(y)), (max(x), max(y))))
         seen.extend(_seen(o))
     from .tl_durees import quiet
