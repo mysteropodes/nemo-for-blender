@@ -174,7 +174,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
         _lit["sue"] = time.perf_counter()
         if p[1][f] not in R:
             if "part" not in _lit:
-                _lit["part"] = apercu_image.ailleurs(s, p[0])
+                _lit["part"] = apercu_image.ailleurs(s, p[0], pour="lit")
                 _lit["part"].__enter__()
             R.allege(R.rangs(p[1], ordre(f, a, b)), apercu_garde.octets(s, p[0]))
             if not apercu_garde.fait(s, p[0], f, p[1][f], apercu_garde.premiers(s)):

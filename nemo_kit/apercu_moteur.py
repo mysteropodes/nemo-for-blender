@@ -6,16 +6,16 @@ import threading
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_envoi, finesse, fusion_vue, rangement, refus_2d, tl_vue
+from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, finesse, fusion_vue, rangement, refus_2d, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
 NOM = "moteur 2D 1"                                     # dans la clé de chaque image : à changer si ses images changent
-LEGER, LONG = .06, 1.0                                  # secondes : ouvrir sans que cela se sente ; au plus, d'affilée, quand personne ne se sert de Blender
+LEGER, SUITE, LONG = .06, .2, 1.0                       # secondes : ouvrir sans que cela se sente ; au moins, puis au plus, d'affilée, quand personne ne se sert de Blender
 _moteurs = {}                                           # {(largeur, hauteur): le moteur, ou None pendant qu'il s'ouvre}
 _couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo
 _refus = {}                                             # {compo: (l'état refusé, la raison)}
 _passage = [None]                                      # la texture où l'image arrive avant d'être réduite
-_la = {"compo": None, "scene": None, "long": False, "panne": None, "neuf": True, "temoin": ""}
+_la = {"compo": None, "scene": None, "long": False, "serie": "", "lance": False, "panne": None, "neuf": True, "temoin": ""}
 
 
 def permis(scene):
@@ -75,6 +75,7 @@ def rallume():
     for p in _perdus():
         _range(p)
     _refus.clear()
+    apercu_course.oublie()
     _la["panne"] = False
 
 
@@ -111,9 +112,9 @@ def _moteur(scene):
 
 
 # ---------------------------------------------------------------- une série d'images
-def seance(scene, longue):
-    """Une série commence. longue : personne n'attend, ou la compo se lit ; on peut prendre le temps d'ouvrir une compo lourde"""
-    _la.update(scene=scene.session_uid, long=longue)
+def seance(scene, longue, pour=""):
+    """Une série commence. longue : personne n'attend ; on peut prendre le temps d'ouvrir une compo lourde. pour : « remplit » la réserve au repos, ou « lit » et garde la compo ouverte jusqu'à l'arrêt ; le plus rapide des deux s'en charge. Sinon le moteur, s'il sait"""
+    _la.update(scene=scene.session_uid, long=longue, serie=pour)
 
 
 def ferme():
@@ -131,9 +132,10 @@ def ferme():
 
 
 def duree(court):
-    """Combien de temps d'affilée calculer : ouvrir une compo lourde ne vaut le coup que pour beaucoup d'images"""
-    cout = _la["cout"] if _la["compo"] is not None else 0
-    return court if cout < LEGER else max(min(LONG, 3 * cout), 1.5 * cout)
+    """Combien de temps d'affilée calculer : ouvrir une compo, et rendre la main à la vue, ne valent le coup que pour beaucoup d'images"""
+    if _la["compo"] is None or not _la["long"]:
+        return court
+    return max(SUITE, min(LONG, 6 * _la["cout"]), 1.5 * _la["cout"])
 
 
 def _compo(scene):
@@ -158,6 +160,16 @@ def _compo(scene):
     return c
 
 
+def _perd(scene):
+    """Blender va-t-il plus vite ici ? Tant qu'on ne le sait pas, il fait les premières images, le temps de comparer"""
+    k = scene.session_uid
+    if not _la["serie"]:
+        return False
+    if _la["compo"] is None and apercu_course.temps(k, False) is None:
+        return True
+    return apercu_course.lent(k)
+
+
 def _comme_la_vue(c):
     """Ce que montre la vue est-il ce que montre le rendu ? Un calque choisi hors de sa durée n'y est qu'en fil de fer"""
     return all(o.hide_render == o.hide_viewport or o.display_type == "WIRE" for o in c.calques_kit)
@@ -172,10 +184,15 @@ def prend(scene, at, f, texture):
         return None
     from . import lit_instants, lit_video
     try:
+        if _perd(scene):
+            ferme()
+            return None
         t, neuve = time.perf_counter(), _la["compo"] is None
         c = _compo(scene)
         if c is None:
             return None
+        apercu_course.commence(scene.session_uid, True, _la["lance"])
+        _la["lance"] = True
         m = _moteurs[c.largeur, c.hauteur]
         points = lit_instants.dessine(c, m, f)
         if neuve and lit_video.ouvertes():              # chaque ouverture recharge les films
@@ -214,5 +231,6 @@ def oublie():
     _couts.clear()
     _refus.clear()
     _passage[0] = None
-    _la.update(scene=None, long=False)
+    _la.update(scene=None, long=False, serie="")
+    apercu_course.oublie()
     apercu_envoi.oublie()

@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cadre, apercu_cles, apercu_moteur, apercu_objectif, fusion_tranches, fusion_vue, ombres
+from . import anim2d, apercu_cadre, apercu_cles, apercu_course, apercu_moteur, apercu_objectif, fusion_tranches, fusion_vue, ombres
 from .comp import frame
 from .filmed import films
 from .units import in_comp
@@ -278,6 +278,7 @@ def prend(scene, at, f, n):
     tex = apercu_moteur.prend(scene, at, f, _texture)
     if tex is not None:
         return tex, tex.width * tex.height * 4, max(n, scene.eevee.taa_samples or 16)
+    apercu_course.blender(scene.session_uid, n)
     if not _va(scene, at, f, n):
         return None
     q, dg = apercu_cadre.mesure(scene, at), at[0].view_layer.depsgraph
@@ -308,13 +309,13 @@ def cadrage(scene, at):
 
 
 @contextlib.contextmanager
-def ailleurs(scene, at, longue=True):
-    """Le temps de prendre des images ailleurs : la compo revient ensuite où elle était, et la vue n'a rien vu passer. longue : voir apercu_moteur.seance"""
+def ailleurs(scene, at, longue=True, pour=""):
+    """Le temps de prendre des images ailleurs : la compo revient ensuite où elle était, et la vue n'a rien vu passer. longue, pour : voir apercu_moteur.seance"""
     ici, sous = scene.frame_current, scene.frame_subframe
     _chez_soi()
     with apercu_cles.muet(), anim2d.comme_lu(scene, at[0].view_layer), _a_part():
         try:
-            apercu_moteur.seance(scene, longue)
+            apercu_moteur.seance(scene, longue, pour)
             yield
         finally:
             apercu_moteur.ferme()

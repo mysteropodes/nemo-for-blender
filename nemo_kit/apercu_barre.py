@@ -2,7 +2,7 @@
 import traceback
 import bpy
 from bpy.props import BoolProperty, IntProperty
-from . import apercu_cles, apercu_garde, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, preferences, tc
+from . import apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, preferences, tc
 from .apercu_memoire import suites
 from .gfx import Pen, text, width
 from .units import T, in_comp
@@ -150,10 +150,19 @@ def dessins():
     _poignees.append((D, D.draw_handler_add(_regle, (), "WINDOW", "POST_PIXEL"), "WINDOW"))
 
 
+@bpy.app.handlers.persistent
+def _quitte(*_a):
+    """Avant que Blender se ferme, tout ce qui tient à la carte graphique est rendu : gardé jusqu'à la fin de Python, cela le fait tomber. En premier : la lecture coupée rend ses toiles à fusion_vue, qui se vide ensuite"""
+    apercu_lecture.coupe()
+    apercu_garde.vide()
+    apercu_image.oublie()
+
+
 def register():
     for c in classes:
         bpy.utils.register_class(c)
     bpy.app.handlers.load_pre.append(_ferme)
+    bpy.app.handlers.exit_pre.insert(0, _quitte)
     for m in MENUS:
         getattr(bpy.types, m).append(_menu)
     dessins()
@@ -176,5 +185,7 @@ def unregister():
         getattr(bpy.types, m).remove(_menu)
     if _ferme in bpy.app.handlers.load_pre:
         bpy.app.handlers.load_pre.remove(_ferme)
+    if _quitte in bpy.app.handlers.exit_pre:
+        bpy.app.handlers.exit_pre.remove(_quitte)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

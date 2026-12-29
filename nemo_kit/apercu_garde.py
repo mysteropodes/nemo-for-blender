@@ -2,12 +2,12 @@
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_image, apercu_moteur, apercu_range
+from . import apercu_cadre, apercu_cles, apercu_course, apercu_image, apercu_moteur, apercu_range
 from .apercu_memoire import Reserve, ordre
 from .units import T, gesture, in_comp
 
 RESERVE = Reserve(1 << 30)
-REPOS, SOIN, TOUR = .6, 2.5, .04                        # secondes sans geste avant de remplir, puis avant d'affiner ; durée d'un passage : au-delà, la main revient à Blender
+REPOS, SOIN, TOUR, TOT = .6, 2.5, .04, 1.2                        # secondes sans geste avant de remplir, puis avant d'affiner ; avant d'ouvrir une compo lourde au moteur 2D : TOT ; durée d'un passage : au-delà, la main revient à Blender
 VITE = ((.06, None), (.12, 4), (9e9, 1))                # une image qui prend plus que ça se fait d'abord en moins d'échantillons : 1, c'est la qualité de la lecture de Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
 _vie = {"geste": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0, "tete": (None, None, None)}
@@ -132,6 +132,7 @@ def suivante(scene, p, soigne, tete):
 def geste():
     """La souris ou le clavier vient de servir"""
     _vie["geste"], _vie["couvre"] = time.perf_counter(), None
+    apercu_course.coupe()
     if not _vie["lit"]:                                 # pendant la lecture, un clic l'arrête ; la souris qui passe ne change rien
         apercu_cles.ombre()
 
@@ -182,7 +183,7 @@ def _tour():
                 _vie["ronde"] = time.perf_counter()
                 apercu_cles.ombre()
             return .01 if apercu_range.une_de_plus(RESERVE, s, p) else .4        # rien d'autre à faire : ce qui est calculé se range sur le disque
-        return _remplit(s, p, *q, soigne)
+        return _remplit(s, p, *q, soigne, depuis > TOT)
     except Exception:                                   # une panne d'aperçu ne doit pas revenir en boucle
         _vie["faute"] += 1
         _vie["couvre"] = None
@@ -190,10 +191,10 @@ def _tour():
         return 5.0 if _vie["faute"] < 5 else None
 
 
-def _remplit(s, p, f, n, soigne):
+def _remplit(s, p, f, n, soigne, longue):
     at, cles, t, tete = p[0], p[1], time.perf_counter(), s.frame_current
     ici, vue = cles.get(tete), apercu_image.cadrage(s, at)
-    with apercu_image.ailleurs(s, at, soigne):
+    with apercu_image.ailleurs(s, at, longue, "remplit"):
         while True:
             if not fait(s, at, f, cles[f], n):
                 apercu_image.reveille(at)

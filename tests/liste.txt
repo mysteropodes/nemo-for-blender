@@ -527,6 +527,7 @@ f menus_touches
 f touches_volets
 f touches_after
 l t_apercu_memoire
+l t_apercu_course
 l t_apercu_disque
 l t_apercu_son
 l t_son_fondu
@@ -565,6 +566,7 @@ f modes_survol dossier
 f voir expr
 f apercu_moteur simple
 f fusion_quitte
+f fusion_quitte lecture
 f apercu_moteur lourd
 f apercu_moteur formes
 f apercu_medias

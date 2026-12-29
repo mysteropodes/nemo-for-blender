@@ -1,6 +1,6 @@
 # Every file
 
-The 868 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 869 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -135,6 +135,7 @@ The comp, its layers, the effects, the render.
 | `anim2d.py` | Mode Animation 2D, comme dans Nemo : la même compo et les mêmes calques, mais une timeline de cases pour dessiner image par image |
 | `apercu_cadre.py` | L'aperçu en mémoire : la compo prise en entier, quels que soient le zoom, la place et l'angle de la vue |
 | `apercu_cles.py` | L'aperçu en mémoire : la clé de chaque image |
+| `apercu_course.py` | Qui calcule l'aperçu d'une compo le plus vite, sur cette machine : le moteur 2D ou Blender ? Le temps qui sépare deux images le dit : tout y est, dessin de la carte graphique, ouvertures de la compo, retours à la vue |
 | `apercu_durable.py` | L'aperçu sur le disque : le nom d'une image qui vaut encore à la prochaine ouverture du projet |
 | `apercu_envoi.py` | Donner à Blender une image du moteur 2D : RGBA 8 bits, première ligne en haut, opacité non multipliée |
 | `apercu_fiche.py` | L'aperçu en mémoire : la fiche d'un élément du projet (calque, matière, arbre de nœuds, compo) |
