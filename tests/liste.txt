@@ -147,6 +147,7 @@ l t_trajectoire
 l t_lueur
 l t_traj
 l t_expr
+l t_expr_actif
 l t_expr_sur
 l t_expr_effets
 p t_effets2 rendus

@@ -1,6 +1,6 @@
 # Every file
 
-The 828 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 829 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -226,6 +226,7 @@ The comp, its layers, the effects, the render.
 | `expose_propose.py` | Ce que le kit propose d'exposer tout seul : les textes, les couleurs que plusieurs calques partagent, les images fixes |
 | `expose_variantes.py` | Les variantes d'une compo : des séries de réglages qui portent un nom (une langue, une couleur, un client), rangées dans l'original et posées d'un clic sur n'importe quel exemplaire |
 | `expr.py` | Les deux expressions qu'on tape tous les jours dans After : wiggle et loopOut, posées sur les courbes de la propriété |
+| `expr_actif.py` | Ce qu'une expression sait d'un calque montré ou non, et d'une compo qui n'existe pas |
 | `expr_commandes.py` | Écrire, couper, figer une expression |
 | `expr_empreinte.py` | L'empreinte des clés qu'une expression a lues : si elle change, l'expression se recalcule |
 | `expr_notes.py` | Les expressions rangées sur un calque, et leurs derniers résultats |

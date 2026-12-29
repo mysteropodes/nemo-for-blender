@@ -8,7 +8,7 @@ import random
 import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import ancre, comp_lu, expr_notes, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
+from . import ancre, comp_lu, expr_actif, expr_notes, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
 from .comp import PX, pixels
 from .expr_empreinte import courbes
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
@@ -142,7 +142,7 @@ def _dep_sig(d):
     return _memo[d]
 
 
-def attr(o, n):
+def attr(o, n, vieux=False):
     s, t = bpy.context.scene, T()
     fps = s.render.fps / s.render.fps_base
     if n in {"inPoint", "outPoint", "startTime"}:
@@ -150,14 +150,14 @@ def attr(o, n):
         return ((r[1] + 1 if n == "outPoint" else r[0]) - s.frame_start) / fps
     if n == "index":
         L = _order()
-        if o not in L and o.users_scene:                # le calque d'une autre compo
+        if o not in L and o.users_scene and not vieux:                # le calque d'une autre compo
             L = _order(o.users_scene[0].name)
         return L.index(o) + 1 if o in L else 0
     if n in {"width", "height"}:
         a, b, c, d = rect(o)
         return round(c if n == "width" else d, 3)
     seen = not (o.hide_viewport if o.ak_guide else o.hide_render)
-    return {"name": o.name, "hasParent": o.parent is not None, "parent": repr([p.name for p in parents_lus.ups(o)]) if parents_lus.on(o) else o.parent.name if o.parent else None, "active": seen, "enabled": seen,
+    return {"name": o.name, "hasParent": o.parent is not None, "parent": repr([p.name for p in parents_lus.ups(o)]) if parents_lus.on(o) else o.parent.name if o.parent else None, "active": seen, "enabled": seen, "oeil": expr_actif.oeil(o) if n == "oeil" else None,
             "hasVideo": o.type != "SPEAKER", "hasAudio": o.type == "SPEAKER", "sampleImageOk": False}.get(n)
 
 
@@ -170,10 +170,8 @@ def _comp(name, n):
     if s is None:
         raise ValueError(f"composition introuvable : {name}")
     fps = s.render.fps / s.render.fps_base
-    if n == "bgColor":
-        return [0, 0, 0, 1]
     w, h = pixels(s)
-    return {"name": s.name, "width": w, "height": h, "duration": (s.frame_end - s.frame_start + 1) / fps, "frameDuration": 1 / fps,
+    return {"name": s.name, "bgColor": [0, 0, 0, 1], "width": w, "height": h, "duration": (s.frame_end - s.frame_start + 1) / fps, "frameDuration": 1 / fps,
             "numLayers": len(_order(name)), "pixelAspect": 1, "displayStartTime": s.ak_tc_start / fps, "camera": s.camera.name if s.camera else None}.get(n)
 
 
@@ -227,11 +225,13 @@ def _read(o, key, f, own):
 
 
 def _host(op, *a):
-    s, vieux = bpy.context.scene, _open and _open[-1][4]      # écrite avant la 0.8.7 : « comp("B") » y compte et y cherche encore dans la compo ouverte
+    s, age = bpy.context.scene, _open[-1][4] if _open else expr_actif.NEUF
+    vieux = not age                                     # écrite avant la 0.8.7 : « comp("B") » y compte et y cherche encore dans la compo ouverte
     fps = s.render.fps / s.render.fps_base
     frame = lambda t: t * fps + s.frame_start
     if op == "layer":
         name, n = a
+        expr_actif.connue(name, age, _scene(name), _note)
         ici = None if vieux else name
         _note(*(("O", ici) if ici else ("O",)))
         L = _order(ici)
@@ -278,10 +278,11 @@ def _host(op, *a):
                 _note("P", o.name, p, False)
             q = parents_lus.main(o, frame(a[2]))
             return q is not None if a[1] == "hasParent" else q and q.name
+        if a[1] in expr_actif.MOTS and age >= expr_actif.NEUF:
+            return expr_actif.lit(o, a[1], frame(a[2]), _note, s)
         if vieux and a[1] == "index":
             _note("O")
-            return _order().index(o) + 1 if o in _order() else 0
-        return attr(o, a[1])
+        return attr(o, a[1], vieux)
     if op == "rect":
         _note("R", o.name)
         x, y, w, h = rect(o)
@@ -297,9 +298,7 @@ def _host(op, *a):
         k = Matrix(((PX, 0, 0, x), (0, -PX, 0, y), (0, 0, -PX, 0), (0, 0, 0, 1))) @ matrix(o, frame(a[1])) @ Matrix.Diagonal((1 / PX, -1 / PX, -1 / PX, 1))
         if ancre.on(o):
             k = k @ Matrix.Translation([a - b for a, b in zip(ancre.zero(o), o[ancre.HOME])])
-        if a[2]:
-            k = k.inverted_safe()
-        return [list(r) for r in k[:3]]
+        return [list(r) for r in (k.inverted_safe() if a[2] else k)[:3]]
     if op == "fx":
         _note("F", o.name)
         return _effect(o, a[1])
@@ -394,7 +393,7 @@ def bake(o, p):
     fps, (f0, n) = s.render.fps / s.render.fps_base, span(s)
     seed = r.get("seed", 0) + sum(ord(c) * (i + 3) for i, c in enumerate(o.name)) % 9973
     _now.append({("C", None, "duration"), ("C", None, "frameDuration"), ("C", None, "width"), ("C", None, "height")})
-    _open.append((*k, f0, n, not r.get("v")))
+    _open.append((*k, f0, n, r.get("v", 0)))
     S = shape(o, p)
     try:
         engine().limit(min(6, 1.5 + n * .002))          # une longue compo sur un ordinateur lent : il lui faut plus de temps, ce n'est pas une boucle sans fin

@@ -202,6 +202,7 @@
    "expose_propose",
    "expose_variantes",
    "expr",
+   "expr_actif",
    "expr_commandes",
    "expr_empreinte",
    "expr_notes",
