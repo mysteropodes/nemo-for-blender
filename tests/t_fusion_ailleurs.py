@@ -16,6 +16,9 @@ def exporte(nom, moteur):
     a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); return par, a.reshape(h, w, 4)[h // 2, w // 2] * 255
 
 
+compo(); sc.frame_start, sc.frame_end = 1, 3; calque("rond", 0); b = calque("fondu", 1.4); b.active_material.ak_mode = "SCREEN"
+for f in (0, 2):
+    sc.frame_set(f); x = exporte(f"tete{f}", "BLENDER")[1]; ok(f"tête de lecture à l'image {f}, un mode de fusion : l'image n'est pas vide", x[3] > 250, x)
 if moteur_2d.bibliotheque() is None:
     print("INFO pas de bibliothèque ici : rien à comparer")
 else:

@@ -11,8 +11,9 @@ from .film_marques import SHEET
 
 # ---------------------------------------------------------------- l'empreinte d'un calque
 PROPS = ("ak_duree", "ak_entree", "ak_sortie", "ak_teinte", "ak_teinte_choisie", "ak_visible", "ak_scale_free", "ak_flou", "ak_shy", "ak_guide", "ak_orient", "ak_masse")
+RETARD = "ak_retard"                                    # retard.MARK : le temps d'un rendu, un pilote de passage tient la visibilité
 OWN = {"ak_trans", dossier_effets.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", dossier.BACK, dossier.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele", "ak_part", "ak_part_bloc",
-       PLAN, KNOWN, FRAME, CROP, TITLE, SHEET, jeu.VIEW, jeu.PRINT, *LINKS}                       # ce qui appartient à chaque reflet, ou que le kit recalcule
+       RETARD, PLAN, KNOWN, FRAME, CROP, TITLE, SHEET, jeu.VIEW, jeu.PRINT, *LINKS}                       # ce qui appartient à chaque reflet, ou que le kit recalcule
 _fields = {}
 
 
@@ -73,6 +74,8 @@ def _drivers(x):
     for d in x.animation_data.drivers if getattr(x, "animation_data", None) else ():
         p = d.data_path
         if temps_lecture.ghost(d) or jeu.mien(d) or p in ('["ak_trans"]', f'["{dossier_effets.BACK_BLOC}"]', f'["{temps_lecture.NOW}"]', f'["{temps_lecture.CASE}"]') or p.startswith('["fx') and _received(p[2:-2]):
+            continue
+        if p in {"hide_render", f'["{jeu.PRINT}"]'} and RETARD in x:      # sinon chaque rendu ferait recopier le calque de l'autre côté, et depuis le fil du rendu
             continue
         V = [(v.name, [(_plain(t.id), t.data_path) for t in v.targets]) for v in d.driver.variables if not (v.name == "frame" and v.targets[0].data_path.startswith('["ak_'))]
         out.append((p, d.array_index, d.driver.expression, V))

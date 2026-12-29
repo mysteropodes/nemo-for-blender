@@ -733,7 +733,7 @@
    "projet_ops",
    "projet_souris",
    "visionneuse",
-   "rendu_2d", "film_2d", "renders",
+   "avant_rendu", "rendu_2d", "film_2d", "renders",
    "rendu_fond_fils",
    "legeres_ui",
    "rendu_fond",

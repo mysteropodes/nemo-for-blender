@@ -2,7 +2,7 @@
 La compo est dessinée une fois en images, rangées à côté du projet, et l'objet les porte dans une matière de Blender : tout se rend sans Nemo Kit. Quand la compo change, on refait ses images."""
 import os
 import bpy
-from . import comp_lu, matiere3d, matiere3d_projet as projet
+from . import comp_lu, matiere3d, matiere3d_projet as projet, pixels
 from .decor_marques import scenes3d
 from .matiere3d_noeuds import renvoi
 from .matiere3d_projet import MONTRE
@@ -85,7 +85,7 @@ def range_(c, fond, d, scene):
         img[MONTRE], img[DEDANS], img[FABRIQUE], img[CADENCE] = c, fond, True, _cadence(c, scene)
     else:
         img.filepath = chemin
-        img.reload()
+        pixels.relit(img)
     avant, img[MESURES], img["ak_n"] = list(img.get(MESURES, ())), _mesures(c), len(heures(c, scene))
     L = [m for m in bpy.data.materials if MONTRE in m and _tient(m, img)]
     for m in L:                                         # la durée a pu changer

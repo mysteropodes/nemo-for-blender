@@ -1,6 +1,6 @@
 # Every file
 
-The 889 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 890 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -580,6 +580,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `apercu_tire.py` | L'aperçu en mémoire : tirer la tête de lecture |
 | `arrange.py` | Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo |
 | `autre_projet_ops.py` | « Reprendre des calques d'un autre projet » : choisir le fichier, puis la compo et les calques |
+| `avant_rendu.py` | Juste avant de lancer un rendu dans la fenêtre : tout ce que le kit accorde au départ d'un rendu l'est ici, dans le fil principal |
 | `axes_ui.py` | Le volet « Police variable » : choisir les axes d'un texte, les régler, les animer |
 | `boite_ui.py` | L'effet Boîte : le bouton du volet Texte, la grille des modèles en images, les arrivées et les départs, et ses groupes de réglages |
 | `bouches_ui.py` | Le volet « Synchro labiale », sous la planche : une case par bouche, la voix à suivre, et la proposition |

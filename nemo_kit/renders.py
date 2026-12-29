@@ -5,7 +5,7 @@ import struct
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, export_images, finesse, fusion, machine, prores_couleurs, profondeur, rendu_2d, retard, legeres
+from . import avant_rendu, export, export_images, finesse, fusion, machine, prores_couleurs, profondeur, rendu_2d, retard, legeres
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
@@ -169,6 +169,7 @@ def _start(s, w, q, out):
                 bpy.ops.render.render(animation=True, scene=s.name)
             done("DONE")
         else:
+            avant_rendu.accorde(s)
             fusion.arm(s)                               # ici plutôt que dans le fil du rendu
             retard.pose()
             legeres.vraies()
@@ -404,6 +405,7 @@ class AK_OT_render(bpy.types.Operator):
         return in_comp(context.scene) and not bpy.app.is_job_running("RENDER")
 
     def execute(self, context):
+        avant_rendu.accorde(context.scene)
         fusion.arm(context.scene)
         retard.pose()
         legeres.vraies()

@@ -4,7 +4,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import json
 bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "vieux_087.blend"))
-from bl_ext.user_default.nemo_kit import explode, expr_commandes as EC, expr_notes, exprs, pen_points as pp, renommer, trace, units, workarea
+from bl_ext.user_default.nemo_kit import explode, expr_actif, expr_commandes as EC, expr_notes, exprs, pen_points as pp, renommer, trace, units, workarea
 T = units.T(); C = bpy.context; O = bpy.data.objects; sc = C.scene; TXT = expr_notes.TEXT
 VU = {int(f): d for f, d in json.loads(bpy.data.texts["attendu"].as_string()).items()}
 def a_l_image(f): sc.frame_set(f); C.view_layer.update()
@@ -30,7 +30,7 @@ F = bpy.data.filepath; G = OUT + "/vieux.blend"; bpy.ops.wm.save_as_mainfile(fil
 
 # ---- écrite de nouveau, l'expression prend les calculs corrigés ; les autres ne bougent pas
 a_l_image(1); neuves = {"nombre": [3, 0], "indice": [11, 201], "retour": [-3, -4], "fonction": [7, 7], "teinte": [50, 0]}
-for n, v in neuves.items(): ecrit(n); ok("modifiée, elle compte juste : " + n, place(n) == v and expr_notes.rec(O[n], "location")["v"] == 1, place(n))
+for n, v in neuves.items(): ecrit(n); ok("modifiée, elle compte juste : " + n, place(n) == v and expr_notes.rec(O[n], "location")["v"] == expr_actif.NEUF, place(n))
 ecrit("rang"); ecrit("calque"); ok("modifiées, elles lisent la compo nommée", "err" not in expr_notes.rec(O["calque"], "location") and place("rang") == [10, 0], (expr_notes.rec(O["calque"], "location"), place("rang")))
 for n, t in (("code", "00:00:01:01"), ("guillemets", "l’été “de” 1990"), ("apostrophe", "l’été")): ecrit(n, TXT); a_l_image(1); ok("modifié, le texte est juste : " + n, O[n].data.body == t, O[n].data.body)
 touches = {*neuves, "rang", "calque", "code", "guillemets", "apostrophe"}; ok("le reste n'a pas bougé", not ecarts(touches), ecarts(touches)[:4])
