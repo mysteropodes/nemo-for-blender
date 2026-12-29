@@ -70,5 +70,9 @@
 "Bibliothèque": "Library",
 "Les palettes communes à tous les projets": "The palettes shared by all projects",
 "Un nom de palette, de dossier ou de teinte": "The name of a palette, a folder or a swatch",
-"Garder « {0} »…": "Keep “{0}”…"
+"Garder « {0} »…": "Keep “{0}”…",
+"Une palette avec toutes les couleurs des calques sélectionnés, ou de toute la compo, dessins et compos posées compris ; chaque calque y est aussitôt relié. Une autre fois, la même palette reçoit les nouvelles couleurs": "A palette with all the colors of the selected layers, or of the whole comp, drawings and placed comps included; each layer is linked to it right away. Next time, the same palette receives the new colors",
+"{0} teintes, {1} couleurs reliées ; {2} couleurs moins utilisées laissées de côté": "{0} swatches, {1} colors linked; {2} less-used colors left out",
+"« {0} » : teintes ajoutées {1}, couleurs reliées {2}": "“{0}”: swatches added {1}, colors linked {2}",
+"« {0} » est à jour": "“{0}” is up to date"
 }
