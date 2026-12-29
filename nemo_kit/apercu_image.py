@@ -160,6 +160,12 @@ def _texture(taille):
     return gpu.types.GPUTexture(taille, format="RGBA8")
 
 
+def depuis(points):
+    """Une image pour la carte graphique, d'après ses points de 0 à 1 (hauteur, largeur, 4)"""
+    h, w, _n = points.shape
+    return gpu.types.GPUTexture((w, h), format="RGBA8", data=gpu.types.Buffer("FLOAT", points.shape, points))
+
+
 def oublie():
     """Kit éteint, ou autre projet"""
     _libres.clear()

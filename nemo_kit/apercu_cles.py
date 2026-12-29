@@ -171,9 +171,28 @@ def visibles(scene, a, b, vl):
     return out
 
 
-def _calcule(scene, vl, a, b, vue):
+def fiche(k):
+    return _fiches.get(k)
+
+
+def doute(k):
+    return _doutes.get(k, 0)
+
+
+def relus():
+    """Combien de fois on a demandé de relire des fichiers"""
+    return apercu_fiche.relus()
+
+
+def _mot(k, lent):
+    """Ce qu'un élément met dans la clé"""
+    return k, _fiches[k].fixe, _doutes.get(k, 0), _fiches[k].entier if lent else 0
+
+
+def calcule(scene, vl, a, b, vue, mot=_mot, rang=int):
+    """rang : le nom d'un élément, qui dit aussi son ordre. mot rend None : ces images-là n'ont pas de clé"""
     objs = visibles(scene, a, b, vl)
-    L = sorted(objs, key=lambda o: o.session_uid)
+    L = sorted(objs, key=lambda o: rang(o.session_uid))
     M = np.stack([objs[o] for o in L]) if L else np.zeros((0, b - a + 1), bool)
     suites, out = {o: _suite(o.session_uid) for o in L}, {}
     base, z = _suite(scene.session_uid), a - _etat["plage"][0]
@@ -181,13 +200,16 @@ def _calcule(scene, vl, a, b, vue):
     for i in range(b - a + 1):
         groupes.setdefault(M[:, i].tobytes(), []).append(i)
     for I in groupes.values():
-        ids, vus = set(base), [o.session_uid for o, on in zip(L, M[:, I[0]]) if on]
+        ids, vus = set(base), [rang(o.session_uid) for o, on in zip(L, M[:, I[0]]) if on]
         for o, on in zip(L, M[:, I[0]]):
             if on:
                 ids |= suites[o]
-        ids = sorted(ids)
+        ids = sorted(ids, key=rang)
         lents = set().union(*(_suite(k) for k in ids if _fiches[k].temps))      # ce qui se calcule d'après l'heure peut lire ailleurs que sur l'image : toutes ses clés comptent
-        tete = bref(vue, vus, [(k, _fiches[k].fixe, _doutes.get(k, 0), _fiches[k].entier if k in lents else 0) for k in ids])
+        mots = [mot(k, k in lents) for k in ids]
+        if None in mots:
+            continue
+        tete = bref(vue, vus, mots)
         tables = [_fiches[k].table for k in ids if _fiches[k].table is not None]
         lignes = np.concatenate([t[z:] for t in tables], 1)[I] if tables else None
         for n, i in enumerate(I):
@@ -203,11 +225,16 @@ def carte(scene, vl, a, b, vue, budget=None):
     plage = min(a, scene.frame_start), max(b, scene.frame_end)
     if not _a_jour(scene, vl, plage, budget and time.perf_counter() + budget):
         return None
-    cles = {} if any(f.histoire for f in _fiches.values()) else _calcule(scene, vl, a, b, vue)
+    cles = {} if any(f.histoire for f in _fiches.values()) else calcule(scene, vl, a, b, vue)
     if cles != _carte.get("cles"):
         _etat["version"] += 1
     _carte.update(quoi=(*quoi, _etat["version"]), cles=cles)
     return cles
+
+
+def connue():
+    """(de quoi elle dépend, {image: clé}) : la dernière carte faite, ou None"""
+    return (_carte["quoi"], _carte["cles"]) if _carte.get("cles") else None
 
 
 def derniere(scene):

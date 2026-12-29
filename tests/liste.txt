@@ -525,6 +525,7 @@ f menus_touches
 f touches_volets
 f touches_after
 l t_apercu_memoire
+l t_apercu_disque
 l t_apercu_son
 l t_son_fondu
 f t_son_fondu_ecran
@@ -535,6 +536,9 @@ f apercu formes
 f apercu_2d 1/2
 f apercu_2d 2/2
 f apercu_lecture
+f apercu_rouvre simple
+f apercu_rouvre lourd
+f apercu_rouvre formes
 f apercu_gestes
 f apercu_tire
 f apercu_zoom simple

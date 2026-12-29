@@ -3,6 +3,7 @@ from ecran import *
 import numpy as np, gpu, time
 from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_peint as AP, apercu_son as SON, canvas, fusion_vue
 C = {}
+AG.reglages().apercu_disque = False                  # chaque essai part de rien ; le disque a les siens : t_apercu_disque.py et t_apercu_rouvre.py
 def recadre():
     with vue(): canvas.fit(bpy.context)
 def lu(n):

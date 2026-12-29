@@ -10,14 +10,14 @@ def able(o):
     return o is not None and (o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} or dossier.is_ctl(o))
 
 
-def spot(o, k):
-    """Un des neuf points du cadre, dans le repère du calque"""
-    x, y = _bare(o)
+def spot(o, k, B=None):
+    """Un des neuf points du cadre, dans le repère du calque. B : bare(o), pour en demander plusieurs sans le mesurer à chaque fois"""
+    x, y = B or bare(o)
     f = {"L": 0, "C": .5, "R": 1, "T": 1, "M": .5, "B": 0}
     return Vector((min(x) + (max(x) - min(x)) * f[k[1]], min(y) + (max(y) - min(y)) * f[k[0]], 0))
 
 
-def _bare(o):
+def bare(o):
     """Le cadre du dessin seul : un contour ou une ombre l'agrandit, l'ancrage n'en tient pas compte"""
     if o.type in {"MESH", "CURVE", "FONT"} and o.modifiers and "ak_ctl" not in o:
         me = o.data if o.type == "MESH" else o.to_mesh()
