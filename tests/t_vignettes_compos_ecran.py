@@ -3,7 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import comp, projet_vignettes as V
+from bl_ext.user_default.nemo_kit import apercu_cles as AC, comp, projet_vignettes as V
 
 D, N = bpy.data, 8
 V.REST = .05
@@ -68,9 +68,18 @@ def change():
     peint(2, (0, 1, 0)); V._comp["stale"].add(cles[1])
 
 
+def lue(n):
+    """La carte de l'aperçu de la compo ouverte est à jour ; combien de fois elle a changé"""
+    def f(): AC.carte(S(), bpy.context.view_layer, 1, 4, "v"); MEM_A[n] = AC.version()
+    return f
+
+
+MEM_A = {}
 note = lambda n: lambda: MEM.__setitem__(n, memoire())
-lance([esc, cree, rien, rien, demande(cles[:2]), rien, note("deux"), demande(cles), rien, note("toutes"), regarde,
+lance([esc, cree, rien, rien, demande(cles[:2]), rien, note("deux"), lue("avant"), rien, lue("avant"), lambda: MEM_A.update(lues=len(AC._fiches)), demande(cles), rien, note("toutes"), lambda: MEM_A.update(apres=AC.version()), regarde,
+       lambda: ok("calculer les vignettes des autres compos ne dérange pas l'aperçu de celle qui est ouverte", MEM_A["lues"] > 1 and MEM_A["apres"] == MEM_A["avant"], MEM_A),
        lambda: ok("chaque compo a sa vignette", all(bonne(k, teinte(i)) for i, k in enumerate(cles, 1)), VUES),
        lambda: ok("Blender ne garde de quoi dessiner une vue que pour une vignette", len(V._comp["off"]) == 1, len(V._comp["off"])),
        lambda: ok("la mémoire ne monte pas avec le nombre de compos", MEM["toutes"] - MEM["deux"] < 100 * (N - 2), {k: round(v) for k, v in MEM.items()}),
-       change, demande(cles), regarde, lambda: ok("une compo qui change refait la sienne, les autres restent", bonne(cles[1], (0, 1, 0)) and bonne(cles[2], teinte(3)) and bonne(cles[4], teinte(5)), VUES), shot("projet")])
+       lue("avant"), change, demande(cles), rien, lambda: MEM_A.update(apres=AC.version()),
+       lambda: ok("ni refaire celle d'une compo qui a changé", MEM_A["apres"] == MEM_A["avant"], MEM_A), regarde, lambda: ok("une compo qui change refait la sienne, les autres restent", bonne(cles[1], (0, 1, 0)) and bonne(cles[2], teinte(3)) and bonne(cles[4], teinte(5)), VUES), shot("projet")])

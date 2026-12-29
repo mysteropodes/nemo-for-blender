@@ -9,7 +9,7 @@ import numpy as np
 from gpu_extras.batch import batch_for_shader
 from gpu_extras.presets import draw_texture_2d
 from mathutils import Matrix
-from . import reperes, sound
+from . import apercu_cles, reperes, sound
 from .comp import comp_camera
 
 WIDE, KEEP, REST = 320, 400, 1.2                        # largeur d'une vignette de compo ; combien on en garde ; secondes de calme avant d'en reprendre une
@@ -200,7 +200,8 @@ def _tick():
         return .4
     s = bpy.data.scenes.get(todo[0][2:])
     if s is not None and comp_camera(s) is not None and s.view_layers:
-        s.view_layers[0].update()
+        with apercu_cles.muet():                        # Blender signale ce qu'il refait pour elle. La compo ouverte n'a pas bougé, et ce qu'elles partagent lui est signalé à part
+            s.view_layers[0].update()
         _comp["ready"] = todo[0]
         for a in reperes.partout(bpy.context):
             if a.type == "VIEW_3D":
