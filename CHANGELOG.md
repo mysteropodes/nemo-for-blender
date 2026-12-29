@@ -47,6 +47,7 @@
 - **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
 
 **Fixed**
+- The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
 - A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.

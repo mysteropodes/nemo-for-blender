@@ -17,6 +17,7 @@ l t_script_premier
 l t_ombres
 l t_effets_justes
 l t_finesse
+l t_premiere_passe
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
