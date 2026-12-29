@@ -3,14 +3,14 @@ Une teinte peut habiller un fond, un contour, un dégradé ou la couleur d'un ef
 import json
 import os
 import random
-import re
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
 from . import bench, fond_contour, fx, fx_pile
 from .aplats import color_source
-from .couleurs import from_hex, hexa, linear, srgb
+from .couleurs import from_hex, hexa, linear, srgb      # noqa: F401
 from .fx_noeuds import image_node
+from .palette_fichiers import read_text
 from .reperes import T
 from .teintes import close, get, put, slots
 
@@ -68,6 +68,8 @@ class AK_Swatch(bpy.types.PropertyGroup):
 
 class AK_Palette(bpy.types.PropertyGroup):
     swatches: CollectionProperty(type=AK_Swatch)
+    dossier: StringProperty(name="Dossier", description="Là où la palette est rangée ; « Client/Affiche » fait un dossier dans un dossier")
+    biblio: StringProperty()                            # sa place dans la bibliothèque, si elle en vient ou si elle y est gardée
 
 
 def store(make=False):
@@ -94,13 +96,13 @@ def current(make=False):
     return t.ak_palettes[min(t.ak_palette_i, len(t.ak_palettes) - 1)]
 
 
-def new(name, colors=()):
+def new(name, colors=(), dossier=""):
     t = store(True)
-    names, n, k = {p.name for p in t.ak_palettes}, name, 2
+    names, n, k = {p.name for p in t.ak_palettes if p.dossier == dossier}, name, 2
     while n in names:
         n, k = f"{name} {k}", k + 1
     p = t.ak_palettes.add()
-    p.name = n
+    p.name, p.dossier = n, dossier
     t.ak_palette_i = len(t.ak_palettes) - 1
     for c in colors:
         swatch(p, *(c if isinstance(c[0], str) else ("", c)))
@@ -189,45 +191,6 @@ def dominant(img, n=6):
         C = np.array([lab[near == k].mean(0) if (near == k).any() else C[k] for k in range(len(C))])
     count = np.bincount(near, minlength=len(C))
     return [tuple(linear(float(v)) for v in C[k]) for k in np.argsort(-count) if count[k]]
-
-
-def read_ase(data):
-    """Échantillons d'Adobe (.ase) : rouge vert bleu, gris, quadrichromie"""
-    import struct
-    if data[:4] != b"ASEF":
-        raise ValueError("Ce fichier n'est pas un .ase")
-    n, p, out = struct.unpack(">I", data[8:12])[0], 12, []
-    for _b in range(n):
-        kind, ln = struct.unpack(">HI", data[p:p + 6])
-        q, p = data[p + 6:p + 6 + ln], p + 6 + ln
-        if kind != 1:
-            continue
-        c = struct.unpack(">H", q[:2])[0]
-        name, r = q[2:2 + c * 2].decode("utf-16-be").rstrip("\0"), 2 + c * 2
-        model, r = q[r:r + 4].decode().strip(), r + 4
-        v = struct.unpack(f">{ {'RGB': 3, 'CMYK': 4, 'LAB': 3}.get(model, 1)}f", q[r:r + 4 * {"RGB": 3, "CMYK": 4, "LAB": 3}.get(model, 1)])
-        if model == "RGB":
-            out.append((name, tuple(linear(x) for x in v)))
-        elif model.upper() == "GRAY":
-            out.append((name, (linear(v[0]),) * 3))
-        elif model == "CMYK":
-            out.append((name, tuple(linear((1 - x) * (1 - v[3])) for x in v[:3])))
-    return out
-
-
-def read_text(text):
-    """Toutes les couleurs écrites en hexadécimal dans un texte : une liste, une adresse coolors, du CSS…"""
-    seen, out = set(), []
-    text = re.sub(r"""url\(\s*["']?#[^)]*\)|href\s*=\s*["']#[^"']*["']|&#[0-9a-zA-Z]+;|#[\w-]+(?=[^;{}"'\n]*\{)""", " ", text)      # des noms de dégradés ou de règles, pas des couleurs
-    code, nu = r"(?<![0-9A-Za-z&])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9A-Za-z])", r"([0-9a-fA-F]{6})(?![0-9A-Za-z])"
-    before = r"(?<=[-/])" if re.search(code, text) else r"(?<![0-9A-Za-z.])"      # sans dièse : comme dans une adresse coolors, ou partout s'il n'y a aucun dièse
-    for m in re.finditer(code if "<svg" in text else f"{code}|{before}{nu}", text):      # un dessin a trop de nombres pour ça
-        h = next(g for g in m.groups() if g)
-        h = h[:6] if len(h) > 4 else h[:3]
-        if h.upper() not in seen:
-            seen.add(h.upper())
-            out.append(("", from_hex(h)))
-    return out
 
 
 # ---------------------------------------------------------------- commandes
@@ -381,33 +344,6 @@ class AK_OT_swatch_edit(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AK_OT_palette_open(bpy.types.Operator):
-    "Lire une palette .ase ou un fichier de codes couleur (.txt, .css, .json, .hex)"
-    bl_idname = "nemo_kit.palette_open"
-    bl_label = "Ouvrir une palette"
-    bl_options = {"REGISTER", "UNDO"}
-    filepath: StringProperty(subtype="FILE_PATH")
-    filter_glob: StringProperty(default="*.ase;*.txt;*.css;*.json;*.hex;*.svg", options={"HIDDEN"})
-
-    def invoke(self, context, _e):
-        context.window_manager.fileselect_add(self)
-        return {"RUNNING_MODAL"}
-
-    def execute(self, context):
-        try:
-            with open(self.filepath, "rb") as f:
-                d = f.read()
-            C = read_ase(d) if self.filepath.lower().endswith(".ase") else read_text(d.decode("utf-8", "replace"))
-        except Exception as e:
-            self.report({"WARNING"}, f"Palette illisible : {e}")
-            return {"CANCELLED"}
-        if not C:
-            self.report({"WARNING"}, "Aucune couleur dans ce fichier")
-            return {"CANCELLED"}
-        new(os.path.splitext(os.path.basename(self.filepath))[0], C[:128])
-        return {"FINISHED"}
-
-
 class AK_OT_palette_show(bpy.types.Operator):
     "Montrer cette palette"
     bl_idname = "nemo_kit.palette_show"
@@ -420,24 +356,6 @@ class AK_OT_palette_show(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AK_MT_palettes(bpy.types.Menu):
-    bl_label = "Palettes"
-
-    def draw(self, _c):
-        l, p = self.layout, current()
-        for i, q in enumerate(every()):
-            l.operator("nemo_kit.palette_show", text=q.name, translate=False, icon="CHECKMARK" if q == p else "BLANK1").i = i
-        l.separator()
-        for do, icon in (("NEW", "ADD"), ("COMP", "EYEDROPPER"), ("IMAGE", "IMAGE_DATA"), ("PASTE", "PASTEDOWN")):
-            _do(l, do, icon)
-        l.operator_context = "INVOKE_DEFAULT"
-        l.operator("nemo_kit.palette_open", text="Ouvrir une palette (.ase, .txt, .css)…", icon="FILE_FOLDER")
-        if p:
-            l.separator()
-            for do, icon in (("COPY", "COPYDOWN"), ("SWAP", "FILE_REFRESH"), ("DELETE", "TRASH")):
-                _do(l, do, icon)
-
-
 def _do(l, do, icon="NONE", text=None):
     l.operator("nemo_kit.palette", text=text if text is not None else next(d[1] for d in DO if d[0] == do), icon=icon).do = do
 
@@ -448,8 +366,6 @@ def chip(c):
         return 0
     h = hexa(c)
     if h not in _pics:
-        if len(_pics) > 512:
-            _pics.clear()
         q, n = _pics.new(h), 32
         q.icon_size = (n, n)
         r = tuple(srgb(v) for v in c[:3])
@@ -457,7 +373,13 @@ def chip(c):
     return _pics[h].icon_id
 
 
-class Pane(bench.Pane):
+def menage():
+    """Vide les pastilles quand il y en a trop. Au début d'un dessin seulement : au milieu, celles déjà posées s'éteindraient"""
+    if _pics is not None and len(_pics) > 2048:
+        _pics.clear()
+
+
+class Pane(bench.Pane):                                 # la palette ouverte ; palette_volet.py met autour l'arbre des palettes et la bibliothèque
     bl_label = "Palette"
 
     def draw(self, context):
@@ -507,9 +429,9 @@ class Pane(bench.Pane):
 
 
 FIND = [("Relever les couleurs de la compo", "Palette, Ray Dynamic Color, couleurs, swatches, thème", "nemo_kit.palette", {"do": "COMP"}, 0), ("Nouvelle palette", "Color palette, swatches, nuancier", "nemo_kit.palette", {"do": "NEW"}, 0),
-        ("Relever les couleurs de l'image", "Extract palette from image, couleurs dominantes", "nemo_kit.palette", {"do": "IMAGE"}, 0), ("Ouvrir une palette…", "Adobe Swatch Exchange, ase, nuancier", "nemo_kit.palette_open", {}, 0),
+        ("Relever les couleurs de l'image", "Extract palette from image, couleurs dominantes", "nemo_kit.palette", {"do": "IMAGE"}, 0),
         ("Répartir les couleurs de la palette", "Randomize colors, couleurs au hasard", "nemo_kit.palette", {"do": "RANDOM"}, 0)]
-classes = (AK_Swatch, AK_Palette, AK_OT_swatch, AK_OT_palette, AK_OT_swatch_edit, AK_OT_palette_open, AK_OT_palette_show, AK_MT_palettes)
+classes = (AK_Swatch, AK_Palette, AK_OT_swatch, AK_OT_palette, AK_OT_swatch_edit, AK_OT_palette_show)
 
 
 def register():

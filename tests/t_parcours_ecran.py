@@ -106,6 +106,7 @@ JEU = {
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
     "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(122), 40, 0))], [geste(lambda: presse(*ligne(95))), *police()]],     # la Taille est à 122 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
     "ecrire": [cl(fy=.19), menu(.73, .115, 40), gl(60, fx=.72, fy=.36), cl()],
+    "palette": [clic_a(130, 75), clic_a(96, 127), [*clic_a(20, 100), rien, rien, rien, shot("palette_roue"), geste(lambda: presse(*a_(60, 200))), rien, lambda: ev(700, 900), rien], [*clic_a(16, 75), rien, rien, rien, lambda: ev(*a_(60, 200)), rien, lambda: ev(*a_(60, 203)), rien, shot("palette_menu"), lambda: clic(*a_(60, 203)), rien, rien, rien, *tape("Film"), rien, shot("palette_dossier"), lambda: touche("RET"), rien, rien, lambda: touche("RET")]],
     "souligner": [cl(fy=.4), [*cl(fx=.73, fy=.69), rien, rien, *tape("2"), rien, rien, lambda: touche("RET")], menu(.73, .83, 80), cl(fx=.3, fy=.8), cl()],
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.317), cl(fx=.18, fy=.482), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],

@@ -1,6 +1,7 @@
 {
  "etages": {
   "calcul": [
+   "palette_fichiers",
    "accord",
    "cles_forme",
    "ai_couleurs",
@@ -103,6 +104,7 @@
    "vues3d"
   ],
   "calques": [
+   "palette_biblio",
    "media_noeuds",
    "polices_projet",
    "ai_images",
@@ -490,6 +492,7 @@
    "media_lu",
    "parcours_lecons_088",
    "parcours_lecons_ecrire",
+   "parcours_lecons_palette",
    "coupe_plans",
    "texte_style",
    "actions",
@@ -649,6 +652,8 @@
    "pair_view",
    "pairs_tool",
    "palette",
+   "palette_ops",
+   "palette_volet",
    "panes",
    "parcours",
    "parcours_bulle",
