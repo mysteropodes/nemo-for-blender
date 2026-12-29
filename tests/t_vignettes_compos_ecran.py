@@ -74,6 +74,20 @@ def lue(n):
     return f
 
 
+GENE = []
+
+
+def suivi(nom):
+    """Pendant qu'une vignette se calcule ou se dessine, l'aperçu doit croire que rien ne change. Ce que Blender signale le reste du temps ne la concerne pas"""
+    vrai = getattr(V, nom)
+
+    def f(*a, **k):
+        v = AC.version(); q = vrai(*a, **k)
+        GENE.extend([nom] * (AC.version() - v))
+        return q
+    setattr(V, nom, f)
+
+
 def bouge_et_vignette():
     """Un calque bouge, et la vignette de cette compo-là se calcule avant que Blender ait rien signalé"""
     S().collection.objects[-1].location.x += .5
@@ -83,12 +97,13 @@ def bouge_et_vignette():
 
 MEM_A = {}
 note = lambda n: lambda: MEM.__setitem__(n, memoire())
+suivi("_tick"); suivi("pris")
 lance([esc, cree, rien, rien, demande(cles[:2]), rien, note("deux"), lue("avant"), rien, lue("avant"), lambda: MEM_A.update(lues=len(AC._fiches)), demande(cles), rien, note("toutes"), lue("apres"), regarde,
-       lambda: ok("calculer les vignettes des autres compos ne dérange pas l'aperçu de celle qui est ouverte", MEM_A["lues"] > 1 and MEM_A["avant"] and MEM_A["apres"] == MEM_A["avant"], MEM_A),
+       lambda: ok("calculer les vignettes des autres compos ne dérange pas l'aperçu de celle qui est ouverte", MEM_A["lues"] > 1 and MEM_A["avant"] and MEM_A["apres"] == MEM_A["avant"] and not GENE, (GENE, MEM_A)),
        lambda: ok("chaque compo a sa vignette", all(bonne(k, teinte(i)) for i, k in enumerate(cles, 1)), VUES),
        lambda: ok("Blender ne garde de quoi dessiner une vue que pour une vignette", len(V._comp["off"]) == 1, len(V._comp["off"])),
        lambda: ok("la mémoire ne monte pas avec le nombre de compos", MEM["toutes"] - MEM["deux"] < 100 * (N - 2), {k: round(v) for k, v in MEM.items()}),
        lue("avant"), change, demande(cles), rien, lue("apres"),
-       lambda: ok("ni refaire celle d'une compo qui a changé", MEM_A["avant"] and MEM_A["apres"] == MEM_A["avant"], MEM_A), regarde, lambda: ok("une compo qui change refait la sienne, les autres restent", bonne(cles[1], (0, 1, 0)) and bonne(cles[2], teinte(3)) and bonne(cles[4], teinte(5)), VUES),
+       lambda: ok("ni refaire celle d'une compo qui a changé", MEM_A["avant"] and MEM_A["apres"] == MEM_A["avant"] and not GENE, (GENE, MEM_A)), regarde, lambda: ok("une compo qui change refait la sienne, les autres restent", bonne(cles[1], (0, 1, 0)) and bonne(cles[2], teinte(3)) and bonne(cles[4], teinte(5)), VUES),
        lue("avant"), bouge_et_vignette, lue("apres"),
        lambda: ok("un calque déplacé se voit, même si la vignette de sa compo se calcule juste après", MEM_A["avant"] and not set(MEM_A["avant"].values()) & set(MEM_A["apres"].values()), MEM_A), shot("projet")])
