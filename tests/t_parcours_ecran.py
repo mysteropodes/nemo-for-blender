@@ -53,6 +53,12 @@ def entoure():
         (a, _b, c, d), (e, f, g, _h) = r().rects[:2]; c = max(c, g); bas, haut = min(f, r().rects[0][1]), max(d, r().rects[1][3])
         return tire(c + 60, haut - 4, min(a, e) - 6 - c - 60, bas + 4 - haut)
     return [geste(tirer)]
+def entoure_dessous():
+    """Le même rectangle, tiré depuis le vide sous la dernière ligne : à droite, la bulle prend la place"""
+    def tirer():
+        R = r().rects; a, bas, c, haut = min(q[0] for q in R), min(q[1] for q in R), max(q[2] for q in R), max(q[3] for q in R)
+        return tire(c + 2, bas - 24, a - 4 - c, haut - bas + 20)
+    return [geste(tirer)]
 def garde():
     with vue(): bpy.ops.nemo_kit.keep_alpha()
 def dessous_():
@@ -87,8 +93,8 @@ JEU = {
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
     "touches": [t("P"), t("S"), t("R", shift=True), t("T"), t("U"), vers(0, 1), t("U")],
     "copier_cles": [entoure(), t("C", 0, **CLE), [*cl(0), rien, *cl(1, shift=True)], t("V", 0, **CLE)],
-    "sortie": [entoure(), [*cl(), rien, rien, lambda: ev(milieu()[0] + 40, 600), rien, lambda: ev(milieu()[0] + 100, 600), rien, shot(f"{N}_cascade"), lambda: clic(milieu()[0] + 100, 600)], cl(), cl(), cl()],
-    "lumiere": [[lambda: clic(420, 860, "RIGHTMOUSE"), rien, rien, rien, shot("lumiere_menu"), lambda: touche("ESC"), rien, eclaire_], *[[]] * 5],
+    "sortie": [entoure_dessous(), [*cl(), rien, rien, lambda: ev(milieu()[0] + 40, 600), rien, lambda: ev(milieu()[0] + 100, 600), rien, shot(f"{N}_cascade"), lambda: clic(milieu()[0] + 100, 600)], cl(), cl(), cl()],
+    "lumiere": [[lambda: clic(420, 860, "RIGHTMOUSE"), rien, rien, rien, shot("lumiere_menu"), lambda: touche("ESC"), rien, eclaire_], [geste(lambda: tire(*a_(177, 61), -60, 0))], [geste(lambda: tire(*a_(177, 162), 60, 0))], cl(), [geste(lambda: tire(*a_(177, 60), 40, 0))], clic_a(121, 80)],
     "bornes": [gl(-300), gl(120), t("I", shift=True), t("O", alt=True), t("D", shift=True, **CLE)],
     "parents": [vers(0, 1), gl(150, -40), gl(60), [*cl(fx=.7), rien, rien, rien, lambda: touche("RET")]],
     "dossiers": [[*cl(0), rien, *cl(1, shift=True)], t("G", **CLE), cl(), gl(100, -40, fx=.25), [deux], cl()],

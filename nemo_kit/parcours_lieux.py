@@ -464,7 +464,7 @@ def choice():
     return strip("VIEW_3D", "Composition", "VIEW", "HEADER", x + 8, x + 190)
 
 
-KEYS_X = -500                                           # le bord gauche des outils de clés, depuis la droite de la barre
+KEYS_X = -458                                           # le bord gauche des outils de clés, depuis la droite de la barre
 
 
 def speed():
@@ -480,7 +480,7 @@ def key_tool(kind):
     if not keybar.chosen(bpy.context):
         raise Away("Ces boutons ne sont là que si des clés sont choisies.", "", None)
     i = next(i for i, q in enumerate(keybar.TOOLS) if q and q[0] == kind)
-    x = KEYS_X + 20 * i - 8 * keybar.TOOLS[:i].count(None)
+    x = KEYS_X + 20 * i - 17 * keybar.TOOLS[:i].count(None)
     return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", x, x + 20)
 
 
