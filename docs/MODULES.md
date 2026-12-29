@@ -1,6 +1,6 @@
 # Every file
 
-The 794 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 799 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -25,6 +25,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `camera_math.py` | Les calculs du suivi de caméra 3D, sans Blender : trier ce qui bouge de ce qui est fixe, reconnaître un trépied, choisir deux images de départ, trouver le plan sous un clic |
 | `cff.py` | Lettres d'une police CFF (Type 2), incluses dans un PDF ou un .ai |
 | `cherche.py` | La liste des commandes que la recherche propose |
+| `cles_forme.py` | La forme d'une accélération, sans son temps ni sa valeur : chaque poignée est comptée en part de l'intervalle voisin |
 | `cloneur_table.py` | L'effet Duplicateur animé : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `col_places.py` | Colonnes de droite de la timeline : leur place, leur largeur, leur ordre |
 | `console_tri.py` | Le tri de la console, sans Blender : quelles commandes répondent à ce qu'on tape, et dans quel ordre |
@@ -533,7 +534,11 @@ Timeline, panels, menus, gestures, shortcuts.
 | `canvas.py` | Tourner et retourner la vue de la compo, comme la rotation du canvas de Nemo : Alt+glisser, l'outil « Tourner la vue », ou l'angle affiché sous la compo |
 | `cells_ui.py` | La barre au-dessus des cases, et leurs menus |
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
+| `cles_cascade.py` | Étaler les clés choisies à la souris : chaque calque part un peu après le précédent, dans l'ordre qu'on veut, avec une courbe |
+| `cles_colle.py` | Coller une partie seulement des clés copiées, sur les clés choisies : l'accélération, ou les valeurs |
 | `cles_glisse.py` | Les losanges de la liste : un clic pose ou retire la clé à la tête de lecture, et le glissé fait pareil sur chaque losange survolé |
+| `cles_instant.py` | Deux outils de la barre des clés : caler les clés choisies sur l'instant courant, et les jouer à l'envers |
+| `cles_sortie.py` | Une sortie toute prête à partir de l'entrée : les clés choisies sont recopiées à l'envers plus loin, l'entrée ne change pas |
 | `cles_voisines.py` | Choisir d'autres clés à partir de celles qu'on tient : toutes celles d'avant, d'après, ou de la même valeur, sur les mêmes propriétés |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |

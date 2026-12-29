@@ -23,7 +23,7 @@ def _liste(context):
     return out + [x for x, _p, _d in decor_objets.lignes(context.scene)]
 
 
-def _ranges(context, objs):
+def ranges(context, objs):
     """Ces calques, sans double, de haut en bas"""
     rang = {o: i for i, o in reversed(list(enumerate(_liste(context)))) if o is not None}
     return sorted(dict.fromkeys(owner(o) for o in objs), key=lambda o: rang.get(o, len(rang)))
@@ -32,7 +32,7 @@ def _ranges(context, objs):
 def note(context, objs):
     """À la copie. objs : ce dont on vient de copier des clés, calques et formes de masques"""
     objs = list(dict.fromkeys(objs))
-    L, masques = _ranges(context, objs), {}
+    L, masques = ranges(context, objs), {}
     for o in objs:
         if owner(o) != o:
             masques.setdefault(owner(o), []).append(o)
@@ -47,7 +47,7 @@ def _choisis(context):
     if len(_copie["calques"]) < 2:
         return L
     noms = {owner(o).name for o in L}
-    return [] if noms <= set(_copie["calques"]) or noms == _copie["choix"] else _ranges(context, L)
+    return [] if noms <= set(_copie["calques"]) or noms == _copie["choix"] else ranges(context, L)
 
 
 def _masque(o, nom, place, plusieurs):

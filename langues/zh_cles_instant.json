@@ -1,0 +1,19 @@
+{
+"Inverser chaque propriété à part": "分别反转每个属性",
+"Caler sur l'instant courant": "对齐到当前时间",
+"La première clé choisie de chaque calque vient à la tête de lecture, les autres suivent. Si elles y sont déjà, chaque propriété s'y cale à son tour": "每个图层的第一个所选关键帧移到播放头，其余跟随。若已在那里，则各属性依次对齐",
+"Finir à l'instant courant": "在当前时间结束",
+"La dernière clé choisie de chaque calque vient à la tête de lecture, les autres suivent": "每个图层的最后一个所选关键帧移到播放头，其余跟随",
+"Amener le tout à l'instant courant": "全部移到当前时间",
+"Toutes les clés choisies se déplacent ensemble : les décalages entre calques restent": "所有选中的关键帧一起移动：图层之间的错位保持不变",
+"Inverser le mouvement": "反转运动",
+"Toutes les clés choisies se jouent à l'envers, d'un bloc : le calque parti en dernier part en premier": "所有选中的关键帧作为整体倒放：最后开始的图层变为最先开始",
+"Inverser calque par calque": "逐图层反转",
+"Chaque calque se joue à l'envers à sa place : l'ordre des départs reste": "每个图层原地倒放：开始的先后顺序不变",
+"Caler les clés choisies sur la tête de lecture": "将选中的关键帧对齐到播放头",
+"Jouer à l'envers les clés choisies": "倒放选中的关键帧",
+"Align keyframes to playhead, snap to current time, aligner les clés, tête de lecture": "Align keyframes to playhead, snap to current time, 对齐关键帧, 播放头",
+"Time-Reverse Keyframes, à l'envers, retourner les clés, miroir": "Time-Reverse Keyframes, 倒放, 反转关键帧, 镜像",
+"Caler les clés choisies sur l'instant courant, calque par calque. Recliquer : propriété par propriété. Maj : la dernière clé s'y cale. Alt : tout d'un bloc": "将选中的关键帧逐图层对齐到当前时间。再次点击：逐属性对齐。Shift：最后一个关键帧对齐。Alt：整体移动",
+"Inverser le mouvement : les clés choisies se jouent à l'envers. Alt : chaque calque à sa place": "反转运动：选中的关键帧倒放。Alt：每个图层原地反转"
+}

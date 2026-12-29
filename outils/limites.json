@@ -2,6 +2,7 @@
  "etages": {
   "calcul": [
    "accord",
+   "cles_forme",
    "ai_couleurs",
    "apercu_memoire",
    "bow",
@@ -784,6 +785,10 @@
    "retourner",
    "calques_temps",
    "cles_voisines",
+   "cles_instant",
+   "cles_sortie",
+   "cles_cascade",
+   "cles_colle",
    "calques_dessous",
    "tire_calque",
    "projet_remplace",
