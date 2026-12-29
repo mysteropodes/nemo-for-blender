@@ -3,11 +3,19 @@ import sys, os, shutil; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 from bl_ext.user_default.nemo_kit import lettres, polices_projet as P, sysfonts
 A = bpy.ops.nemo_kit
-trois, vues = [], set()                                 # trois familles différentes de la machine
+trois, vues = [], set()                                 # trois familles différentes de la machine, que Blender sait lire (pas celles des emojis en couleurs)
+
+
+def lisible(p):
+    try: bpy.data.fonts.remove(bpy.data.fonts.load(p))
+    except RuntimeError: return False
+    return True
+
+
 for L in sysfonts.index().values():
     for _s, p, _c in L:
         q = sysfonts.sfnt(p) if p.lower().endswith((".ttf", ".otf")) else None
-        if q and q[0].split()[0] not in vues and len(trois) < 3: vues.add(q[0].split()[0]); trois.append(p)
+        if q and q[0].split()[0] not in vues and len(trois) < 3 and lisible(p): vues.add(q[0].split()[0]); trois.append(p)
 copies = [os.path.join(OUT, f"essai_police_{n}{os.path.splitext(p)[1]}") for n, p in enumerate(trois)]
 for p, q in zip(trois, copies): shutil.copy(p, q)
 compo(320, 180); F = [bpy.data.fonts.load(p) for p in copies]; noms = [f.name for f in F]
