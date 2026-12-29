@@ -214,6 +214,8 @@ def _dossiers_et_cases(kc, view, dope, chan, after):
         for do, k, m in FLAT + (FLAT_TL if name in ("Dopesheet", "Animation Channels", "Markers", "Animation") else []):
             _add(km, "nemo_kit.frames", k, m, {"do": do})
         _add(km, "nemo_kit.flip", "F")
+        if name in ("Object Mode", "Grease Pencil Draw Mode", "Grease Pencil Edit Mode"):
+            _add(km, "nemo_kit.lasso_touche", "L", props={"do": "PRENDRE"})
 
 
 def _muettes(kc, view, dope, chan, after):

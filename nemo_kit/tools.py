@@ -7,7 +7,7 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import fond_contour, masques, paint, pen, pinceau_garde, reperes, temps_contenu
+from . import fond_contour, lasso_main, masques, paint, pen, pinceau_garde, reperes, temps_contenu
 from .aplats import flat_material
 from .cadres import box
 from .comp import comp_camera, place_camera
@@ -36,6 +36,7 @@ TOOLS = {
     "ERASER": ("Gomme (Cmd+B)", "Efface les traits du pinceau, ou les pixels d'une image choisie", None),
     "ROTO": ("Roto à la main (Alt+W)", "Dessiner un masque sur le calque choisi : fermer le tracé pour découper, en commencer un autre pour un masque de plus", None),
     "STROKES": ("Choisir des traits (A)", "Cliquer sur un trait du dessin pour le choisir et le déplacer. Maj pour en ajouter, Suppr pour l'effacer", None),
+    "LASSO": ("Lasso (L)", "Entourer un bout du dessin, à main levée ou clic par clic : traits et aplats se coupent au bord du lasso. Puis le tirer, le tourner, l'agrandir, le copier ou l'effacer", None),
     "BUCKET": ("Pot de peinture (Cmd+B)", "Cliquer dans une zone pour la remplir, glisser pour diriger le dégradé, Alt+glisser pour fermer un trou d'un trait invisible. Réglages dans Propriétés", None), "G_LINE": ("Ligne (Q)", "Glisser pour tracer, clic du milieu ou Entrée pour valider", None),
     "G_BOX": ("Rectangle dessiné (Q)", "Glisser pour tracer, Entrée pour valider", None), "G_CIRCLE": ("Ellipse dessinée (Q)", "Glisser pour tracer, Entrée pour valider", None),
     "PUPPET": ("Coin de marionnette (Cmd+P)", "Cliquer sur un calque pour poser un coin, puis tirer un coin pour déformer", "CROSS"),
@@ -285,7 +286,7 @@ class AK_OT_tool(bpy.types.Operator):
         elif k in {"PEN", "ROTO"}:
             pen.mouse = None
             use("ak." + k.lower())
-        elif k in {"POINTS", "FEATHER"}:
+        elif k in {"POINTS", "FEATHER", "LASSO"}:
             use("ak." + k.lower())
         elif k == "SHAPPER":
             use("ak.shapper")
@@ -295,6 +296,7 @@ class AK_OT_tool(bpy.types.Operator):
             if not (o and o.type == "GREASEPENCIL"):
                 self.report({"INFO"}, "Choisir d'abord un calque de dessin")
                 return {"CANCELLED"}
+            lasso_main.choisis(context)
             bpy.ops.object.mode_set(mode="EDIT")
             ts.gpencil_selectmode_edit = "STROKE"
             use("builtin.select")

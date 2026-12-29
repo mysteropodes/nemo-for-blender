@@ -1,6 +1,6 @@
 """Une leçon des parcours guidés, jouée du début à la fin avec de vrais gestes, au centre des cadres qu'elle montre : si le cadre est mal placé, le geste rate et l'étape n'avance pas.
 PART=<nom de la leçon>. Pour chaque étape : elle n'avance pas seule, l'élément est encadré, la bulle est dans la fenêtre et ne le couvre pas. À la fin : le projet est comme avant."""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.environ["AK_TESTS"])
 from parcours_aide import *
 
@@ -20,6 +20,14 @@ def coin_du(bas=False, marge=26):
     """Un coin du calque encadré, sans la marge du cadre : en haut à droite, ou en bas à gauche"""
     x0, y0, x1, y1 = r().rects[0]; return (x0 + marge, y0 + marge) if bas else (x1 - marge, y1 - marge)
 def survole(p, **m): return [lambda: ev(*p(), **m), rien, lambda: ev(p()[0] + 1, p()[1], **m), rien]
+def rond_lasso(part="TOURNE"):
+    """Une poignée du lasso, ou le milieu de ce qu'il tient"""
+    from bl_ext.user_default.nemo_kit import lasso_main as lm, lasso_vue as lv
+    g = G("VIEW_3D", "WINDOW")
+    with vue(): S = lv.ecran(bpy.context, lm.cible(bpy.context), lm.tenue(bpy.context).cadre)
+    p = S.mean(0) if part is None else lv.poignees(S)[part]
+    return g.x + p[0], g.y + p[1]
+def milieu_lasso(): return rond_lasso(None)
 def double():
     """Blender ne sait pas simuler un double-clic : sa commande, sur le calque que le premier clic a choisi"""
     with vue(): bpy.ops.nemo_kit.edit_text("INVOKE_DEFAULT")
@@ -110,6 +118,7 @@ JEU = {
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.317), cl(fx=.18, fy=.482), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
+    "lasso": [t("L"), trait([(830 + 150 * math.cos(q), 210 + 140 * math.sin(q)) for q in [i / 3 for i in range(19)]]), trait([(830, 220), (880, 260), (930, 300)]), [geste(lambda: tire(*rond_lasso(), 90, -30))], [geste(lambda: tire(*milieu_lasso(), 0, -160, alt=True))]],
     "intervalles": [cl(), t("T"), t("K"), t("RET")],
     "couleur": [cl(), cl(fx=.065, fy=.583), ou(300, 500), t("RET")],
     "precomp": [[*cl(0), rien, *cl(1, shift=True)], [precompose, rien, rien, rien, shot("precomp_fenetre"), lambda: touche("RET"), rien, rien, lambda: ev(880, 700), rien, rien, lambda: ev(882, 700), rien, rien, lambda: r().i == 1 and clic(882, 700)], gl(100, -40, fx=.25), t("G", shift=True, **CLE)],

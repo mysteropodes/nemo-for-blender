@@ -333,7 +333,8 @@ def _pour(context, o, at, line):
     G = groups(dr)
     under = next((g for g in reversed(list(G)) if fill2d.inside(at, outline(dr, G[g]))), None)
     W = walls(context, o, f, s.lines)
-    if not W and under is None and trait_rempli.dessous(dr, at) is None:
+    libre = trait_rempli.seul(dr, at, raw(dr, SEED))
+    if not W and under is None and not libre and trait_rempli.dessous(dr, at) is None:
         return False, "Aucun trait à remplir sur cette image"
     L, links = find(W, at, s.gap / PX, s.grow / PX) if W else ([], [])
     fond = trait_rempli.dessous(dr, at)
@@ -343,8 +344,8 @@ def _pour(context, o, at, line):
             return trait_rempli.repeint(dr, fond, style(context, at, [trait_rempli.points(dr, fond)], line), (COL2, D0, D1), put) and (anim2d.touch(o) or True), ""
     else:
         fond = None
-    if not L and under is None:
-        return False, opened(W, at)
+    if not L and under is None:                         # un morceau coupé au lasso n'a plus de trait autour : il change seulement de couleur
+        return all([trait_rempli.repeint(dr, i, style(context, at, outline(dr, libre), line), (COL2, D0, D1), put) for i in libre]) and (anim2d.touch(o) or True) if libre else False, "" if libre else opened(W, at)
     shape = L or outline(dr, G[under])
     look = style(context, at, shape, line)
     where = None if fond is None else fond + 1          # juste au-dessus de lui, sous son trait
