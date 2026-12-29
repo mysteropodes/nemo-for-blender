@@ -27,7 +27,7 @@ done
 "$BL" -b --python "$ICI/pont/banc_effets.py" -- "$S/effets.blend" >/dev/null 2>&1                               # images, dégradés, masques, effets de couleur, contours
 "$BL" -b "$S/effets.blend" --python "$ICI/pont/essai_effets.py" -- "$L" 2>&1 | note
 "$BL" -b "$S/effets.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" "" 50 2>&1 | note
-"$BL" -b "$S/effets.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 a_halos,b_images,c_degrades,d_masques,e_couleurs,f_contours 50 2>&1 | note
+"$BL" -b "$S/effets.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 a_halos,b_images,c_degrades,d_masques,e_couleurs,f_contours,g_photos_floues 50 2>&1 | note
 "$BL" -b --python "$ICI/pont/banc_3d.py" -- "$S/3d.blend" >/dev/null 2>&1                                       # une scène 3D et des calques : Blender calcule la 3D, le moteur le reste
 "$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_3d.py" -- "$L" 2>&1 | note
 "$BL" -b "$S/3d.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 7_,8_,9_ 1,50 2>&1 | note

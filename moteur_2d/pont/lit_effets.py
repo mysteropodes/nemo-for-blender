@@ -1,10 +1,11 @@
 """Un calque en lignes pour le moteur : sa forme, ses matières, et sous elle ses ombres et ses lueurs. Une ligne dit quoi dessiner ; ce qui bouge est une fonction, relue à chaque image."""
 import math
 try:
-    from . import refus
+    from . import lit_flou_image, refus
     from .lit_matieres import PX, Habit
     from .moteur import FERME, FLOU, GARDE, LUEUR, LUMIERE, OUVRE, PLEIN
 except ImportError:                                     # lancé par un script, hors d'un paquet
+    import lit_flou_image
     import refus
     from lit_matieres import PX, Habit
     from moteur import FERME, FLOU, GARDE, LUEUR, LUMIERE, OUVRE, PLEIN
@@ -40,8 +41,9 @@ def reglage(o, i, nom):
 def halos(o):
     """[(numéro, sorte, module de l'effet)] que le moteur dessine lui-même"""
     fine, out = refus.kit("fx_flou").fine, []
+    photo = lit_flou_image.image(o) and lit_flou_image.flous(o)      # ces flous-là sont dans sa matière
     for i, k, actif, chez in refus.kit("fx_pile").full(o):
-        if actif and k in HALOS:
+        if actif and k in HALOS and not (photo and i in photo):
             if not fine(o, i, chez):
                 refus.non(f"effet {k} d'un ancien projet (qualité d'avant la 0.8.7)", o)
             m = next((m for m in o.modifiers if m.name.endswith(f" {i}") and m.type == "NODES" and m.node_group and "Halo fin" in m.node_group.name), None)

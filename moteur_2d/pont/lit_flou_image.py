@@ -1,0 +1,73 @@
+"""Le flou d'une image, calculé d'un coup. Le kit la lit en 32 endroits tirés en cloche autour de chaque point ; ici, une vraie cloche, dont ces lectures sont l'approche."""
+import numpy as np
+try:
+    from . import refus
+except ImportError:                                     # lancé par un script, hors d'un paquet
+    import refus
+
+ETENDUE = 3.5                                           # où s'arrête la cloche, en écarts
+ELARGI = 1.22                                           # mesuré : la carte lit ces endroits dispersés dans une version réduite de l'image, ce qui l'adoucit un peu plus
+
+
+def image(o):
+    """Le calque montre-t-il une image ?"""
+    m = getattr(o, "active_material", None)
+    return bool(m and m.node_tree and any(n.type == "TEX_IMAGE" and not n.name.startswith("AK_") for n in m.node_tree.nodes))
+
+
+def flous(o):
+    """Les numéros des flous que le kit calcule en lisant l'image ; refusé s'il en est d'une autre sorte"""
+    F = [f for f in refus.kit("fx_pile").full(o) if f[2]]
+    sortes = refus.kit("fx_flou_image").KINDS
+    if not any(k in sortes for _i, k, _on, _chez in F):
+        return []
+    n = refus.kit("fx_flou_image").wanted(F, o)
+    L = [f for f in F if f[1] in sortes]
+    if not n or any(k != "blur" or not refus.kit("fx_flou").fine(o, i, chez) for i, k, _on, chez in L):
+        refus.non("image floue autrement que par un flou simple", o)
+    return [f[0] for f in L]
+
+
+def ecart(o, L):
+    """L'écart de la cloche, en pixels de l'image : plusieurs flous se suivent comme un seul"""
+    return sum(float(o[refus.kit("fx_pile").prop(i, "rayon")]) ** 2 for i in L) ** .5 / 2 * ELARGI
+
+
+def reglages(o, arbre, sauf):
+    """Ce dont dépend l'image nette : les réglages que lit la matière, sans la force du flou ; None si la matière elle-même bouge"""
+    if refus.courbes(arbre):
+        return None
+    noms = {n.attribute_name for n in arbre.nodes if n.type == "ATTRIBUTE" and n.attribute_type == "OBJECT"} - set(sauf)
+    lu = {n: o.get(n, o.data.get(n) if o.data else None) for n in sorted(noms)}
+    return tuple((n, tuple(v) if hasattr(v, "__len__") else v) for n, v in lu.items())
+
+
+def cloche(p, ecart, tendu):
+    """p (h, w, 4), adouci dans les deux sens. ecart : en pixels ; tendu : les bords de l'image se prolongent, sinon elle est vide au-dehors"""
+    if ecart < .05:
+        return p
+    pas = max(1, int(ecart / 4))                        # un grand flou se calcule sur une image réduite : rien n'y reste assez fin pour se perdre
+    h, w = p.shape[:2]
+    marge = int(np.ceil(ecart * ETENDUE / pas) + 1) * pas
+    p = np.pad(p, ((marge, marge + -h % pas), (marge, marge + -w % pas), (0, 0)), "edge" if tendu else "constant")
+    if pas > 1:
+        p = p.reshape(p.shape[0] // pas, pas, p.shape[1] // pas, pas, 4).mean((1, 3))
+        ecart = max(1e-3, ecart ** 2 - (pas ** 2 - 1) / 12 - pas ** 2 / 6) ** .5 / pas      # réduire puis agrandir adoucit déjà un peu
+    r = int(np.ceil(ecart * ETENDUE))
+    k = np.exp(-.5 * (np.arange(-r, r + 1) / ecart) ** 2)
+    k = (k / k.sum()).astype(np.float32)
+    for axe in (0, 1):
+        p = np.moveaxis(p, axe, 0)
+        q = np.zeros_like(p)
+        for d, v in zip(range(-r, r + 1), k):
+            a, b = max(0, d), max(0, -d)
+            q[a:len(p) - b] += v * p[b:len(p) - a]
+        p = np.moveaxis(q, 0, axe)
+    if pas == 1:
+        return p[marge:marge + h, marge:marge + w]
+    for axe, n in ((0, h), (1, w)):
+        x = (np.arange(n) + marge + .5) / pas - .5
+        a = np.floor(x).astype(int)
+        f = (x - a).astype(np.float32).reshape((-1, 1, 1) if axe == 0 else (1, -1, 1))
+        p = np.take(p, a, axe) * (1 - f) + np.take(p, a + 1, axe) * f
+    return p

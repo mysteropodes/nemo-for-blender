@@ -4,7 +4,7 @@ Dessiner les compos à plat de Nemo Kit sans le moteur 3D de Blender. Blender ga
 
 - `src/` : la bibliothèque, en Rust (`dessin.rs` la pile, `halos` les flous, `peintures.rs` les images). Elle s'appuie sur Vello, comme le moteur de Nemo dont vient la mise en place.
 - `vello_shaders/` : la copie de Vello dont le dernier nuanceur change ([NEMO.md](vello_shaders/NEMO.md)).
-- `pont/` : le côté Blender. `lit_compo.py` lit la compo ; `lit_formes.py` ses contours, `lit_matieres.py` et `noeuds.py` ses couleurs et ses images, `lit_effets.py` ses flous, ombres et lueurs, `lit_masques.py` ses masques et ses caches. `refus.py` dit ce que l'essai ne sait pas dessiner, `moteur.py` appelle la bibliothèque, `tranches_3d.py` fait calculer la scène 3D par Blender, `montre.py` pose l'image dans la vue.
+- `pont/` : le côté Blender. `lit_compo.py` lit la compo ; `lit_formes.py` ses contours, `lit_matieres.py`, `noeuds.py` et `lit_flou_image.py` ses couleurs et ses images, `lit_effets.py` ses flous, ombres et lueurs, `lit_masques.py` ses masques et ses caches. `refus.py` dit ce que l'essai ne sait pas dessiner, `moteur.py` appelle la bibliothèque, `tranches_3d.py` fait calculer la scène 3D par Blender, `montre.py` pose l'image dans la vue.
 - `CONTRAT.md` : ce que les deux côtés s'envoient.
 
 ```sh
@@ -12,7 +12,7 @@ cargo build --release
 python3 essai_modes.py target/release/libnemo_2d.so             # les 32 modes contre les formules du kit
 blender -b projet.blend --python pont/essai.py -- <bibliothèque> <dossier> [scènes] [images] [échelle] [finesse 3D]
 blender -b --python pont/banc_3d.py -- <projet à écrire>         # trois compos avec une scène 3D
-blender -b --python pont/banc_effets.py -- <projet à écrire>     # six compos : halos, images, dégradés, masques, effets de couleur, contours
+blender -b --python pont/banc_effets.py -- <projet à écrire>     # sept compos : halos, images, dégradés, masques, effets de couleur, contours, photos floues
 blender -b <ce projet> --python pont/essai_effets.py -- <bibliothèque>
 ./mesure.sh <dossier de travail du banc>                        # tout, sur une vraie carte graphique
 ```

@@ -184,7 +184,17 @@ def contours():
     effet(o, "blur", rayon=30 * U)
 
 
-for f in (halos, images, degrades, masques, couleurs, contours):
+def photos_floues():
+    compo("g_photos_floues")
+    effet(image(-.9, .4, .8), "blur", rayon=[0, 40])
+    effet(image(.6, .4, .8, tourne=.3), "blur", rayon=12)
+    o = image(-.7, -.5, .7)
+    effet(o, "tint")
+    effet(o, "blur", rayon=20)
+    effet(image(.7, -.5, .7, mode="SCREEN"), "blur", rayon=60)
+
+
+for f in (halos, images, degrades, masques, couleurs, contours, photos_floues):
     try:
         f()
     except Exception as e:

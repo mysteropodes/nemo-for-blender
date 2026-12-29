@@ -3,8 +3,9 @@ Un seul nombre quand rien ne dépend de l'endroit ; sinon une valeur par point. 
 import bpy
 import numpy as np
 try:
-    from . import refus
+    from . import lit_flou_image, refus
 except ImportError:                                     # lancé par un script, hors d'un paquet
+    import lit_flou_image
     import refus
 
 POIDS = np.array((.2126, .7152, .0722))
@@ -52,7 +53,7 @@ def _aller_retour(a, b):
 MATHS = {"ADD": np.add, "SUBTRACT": np.subtract, "MULTIPLY": np.multiply, "DIVIDE": _divise, "MAXIMUM": np.maximum, "MINIMUM": np.minimum, "POWER": _puissance,
          "GREATER_THAN": lambda a, b: (a > b) * 1.0, "LESS_THAN": lambda a, b: (a < b) * 1.0, "FLOORED_MODULO": _reste, "PINGPONG": _aller_retour, "ARCTAN2": np.arctan2,
          "SINE": np.sin, "COSINE": np.cos, "ABSOLUTE": np.abs, "SQRT": lambda a: np.sqrt(np.maximum(a, 0)), "FLOOR": np.floor, "CEIL": np.ceil, "FRACT": lambda a: a - np.floor(a),
-         "ROUND": lambda a: np.floor(a + .5), "RADIANS": np.radians, "DEGREES": np.degrees, "SIGN": np.sign, "EXPONENT": np.exp,
+         "ROUND": lambda a: np.floor(a + .5), "RADIANS": np.radians, "DEGREES": np.degrees, "SIGN": np.sign, "EXPONENT": np.exp, "LOGARITHM": lambda a, b: _divise(np.log(np.maximum(a, 1e-30)), np.log(np.maximum(b, 1e-30))),
          "COMPARE": lambda a, b, c: (np.abs(a - b) <= np.maximum(c, 1e-5)) * 1.0, "MULTIPLY_ADD": lambda a, b, c: a * b + c}
 COMBIEN = {**dict.fromkeys(("SINE", "COSINE", "ABSOLUTE", "SQRT", "FLOOR", "CEIL", "FRACT", "ROUND", "RADIANS", "DEGREES", "SIGN", "EXPONENT"), 1), "COMPARE": 3, "MULTIPLY_ADD": 3}
 VECTEURS = {k: MATHS[k] for k in ("ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "MAXIMUM", "MINIMUM", "ABSOLUTE", "FLOOR", "CEIL")} | {"FRACTION": MATHS["FRACT"]}
@@ -79,6 +80,8 @@ class Lecture:
 
     def __init__(self, o, marques=None, tenues=None):
         self.o, self.marques, self.tenues, self.points, self._vu = o, marques or {}, tenues or {}, None, {}
+        self._nette = None                              # l'image d'avant son flou, gardée tant que seule la force du flou bouge
+        self._sans_flou = None                          # pendant la lecture d'une image floue : les réglages lus comme nuls, pour l'avoir nette
 
     def nombre(self, prise, points=None):
         return self._depart(prise, points, "VALUE")
@@ -87,7 +90,7 @@ class Lecture:
         return self._depart(prise, points, "RGBA")
 
     def _depart(self, prise, points, sorte):
-        self.points, self._vu = points, {}
+        self.points, self._vu, self._sans_flou = points, {}, None
         with np.errstate(all="ignore"):
             return self.lit(prise, sorte)
 
@@ -132,7 +135,7 @@ class Lecture:
         nom = n.attribute_name
         if n.attribute_type in {"OBJECT", "VIEW_LAYER"}:
             chez = (self.o, self.o.data) if n.attribute_type == "OBJECT" else (bpy.context.view_layer, bpy.context.scene)
-            v = next((x[nom] for x in chez if x is not None and nom in x), 0.0)      # absent, Blender lit zéro
+            v = 0.0 if self._sans_flou and nom in self._sans_flou else next((x[nom] for x in chez if x is not None and nom in x), 0.0)      # absent, Blender lit zéro
             v = np.array(v, float) if hasattr(v, "__len__") else float(v)
         elif n.attribute_type == "GEOMETRY":
             if nom == "ak_lieu" and self.tenues:        # la place dans le cadre du calque, notée par le flou fin
@@ -198,6 +201,38 @@ class Lecture:
                 for k, kk in ((0, 1 - u), (1, u)):
                     r = r + p[tour(b + j, h).astype(int), tour(a + k, l).astype(int)] * (kj * kk)[..., None]
         return r[..., :3], np.where(dehors, 0, r[..., 3])
+
+    def n_repeat_output(self, n, q):
+        """Le flou fin d'une image : la somme de ses lectures → (couleur × opacité, opacité), adoucies par une vraie cloche"""
+        flous = lit_flou_image.flous(self.o)
+        debut = next((x for x in n.id_data.nodes if x.type == "REPEAT_INPUT" and x.paired_output == n), None)
+        t = next((x for x in n.id_data.nodes if x.type == "TEX_IMAGE" and x.inputs[0].is_linked and x.name.startswith("AK_")), None)
+        if not flous or debut is None or t is None or self._sans_flou:
+            refus.non("boucle que l'essai ne lit pas", self.o)
+        self._varie("uv")
+        cle = n.name, "adouci"
+        if cle not in self._vu:
+            force = {refus.kit("fx_pile").prop(i, "rayon") for i in flous}
+            lu = lit_flou_image.reglages(self.o, n.id_data, force)
+            if self._nette is None or lu is None or self._nette[0] != (lu, tuple(t.image.size)):
+                self._sans_flou = force
+                c, a = self.lit(n.inputs["Couleur"], "RGBA"), self.lit(n.inputs["Transparence"], "VALUE")
+                self._sans_flou = None
+                w, h = t.image.size
+                if a.shape != (h, w):
+                    refus.non("image floue tordue par un effet", self.o)
+                self._nette = (lu, (w, h)), np.concatenate([np.broadcast_to(c, (h, w, 3)), a[..., None]], -1).astype(np.float32)
+            self._vu[cle] = lit_flou_image.cloche(self._nette[1], lit_flou_image.ecart(self.o, flous), t.extension != "CLIP") * float(debut.inputs[0].default_value)
+        p = self._vu[cle]
+        return p[..., 3] if q.name == "Transparence" else p[..., :3]
+
+    def n_repeat_input(self, n, q):
+        return 0.0 if q.type != "VECTOR" else np.zeros(3)
+
+    def n_tex_white_noise(self, n, q):
+        if not self._sans_flou:
+            refus.non(f"sa matière emploie un nœud que l'essai ne lit pas ({n.name}, {n.type})", self.o)
+        return np.full(3, .5)
 
     # ---------------------------------------------------------------- ce qu'on en fait
     def n_math(self, n, q):
