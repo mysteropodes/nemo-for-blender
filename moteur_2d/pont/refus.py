@@ -91,6 +91,11 @@ def pile(s, objets):
 
 
 # ---------------------------------------------------------------- un calque
+def suivie(chemin):
+    """Cette propriété animée est-elle relue d'une image à l'autre ? Les réglages d'effets le sont, ou changent la forme que Blender recalcule"""
+    return chemin in SUIVIES or chemin.startswith(('["fx', 'modifiers["AK '))
+
+
 def calque(s, o):
     d = o.data
     if o.type not in PLATS:
@@ -99,22 +104,15 @@ def calque(s, o):
         non("calque lié à un autre projet", o)
     if o.get("ak_3d") or o.get("ak_volume"):
         non("calque 3D", o)
-    faits = [k for _i, k, actif, *_ in kit("fx_pile").full(o) if actif]
-    if faits:
-        non(f"effet {', '.join(map(str, faits))}", o)
-    if kit("caches").live(o):
-        non("masque ou cache", o)
     if s.render.use_motion_blur and o.ak_flou:
         non("flou de mouvement", o)
-    if any(m.show_render or m.show_viewport for m in o.modifiers) or o.particle_systems:
+    if any(not m.name.startswith("AK ") for m in o.modifiers) or o.particle_systems:
         non(f"modificateur {', '.join(m.name for m in o.modifiers)}", o)
     if o.instance_type != "NONE" or not o.visible_camera or o.is_holdout:
         non("copies, ou calque invisible pour la caméra", o)
-    autres = courbes(o) - SUIVIES
+    autres = {c for c in courbes(o) if not suivie(c)}
     if autres:
         non(f"animation que l'essai ne suit pas ({', '.join(sorted(autres))})", o)
-    if courbes(d) or getattr(d, "shape_keys", None):
-        non("sa forme est animée", o)
     if o.type == "FONT" and kit("source_text").body(o, s.frame_current) is not None:
         non("son texte change dans le temps", o)
     if o.type != "MESH" and (d.extrude or d.bevel_depth or d.bevel_object):
@@ -125,7 +123,7 @@ def calque(s, o):
 
 # ---------------------------------------------------------------- sa matière
 def matiere(o, m):
-    """Une couleur unie et une opacité → (la prise de couleur, la prise d'opacité ou un nombre)"""
+    """La matière d'un calque → (la prise de couleur, la prise d'opacité)"""
     if m is None or m.node_tree is None:
         non("sans matière", o)
     if m.surface_render_method != "BLENDED":
@@ -146,23 +144,40 @@ def matiere(o, m):
         if e.is_linked or v != juste:
             non(f"matière particulière ({n})", o)
     e = b.inputs["Emission Color"]
-    if e.is_linked and e.links[0].from_node.type != "RGB":
-        non(f"sa couleur n'est pas unie (dégradé, image ou effet : {e.links[0].from_node.name})", o)
-    return (e.links[0].from_socket if e.is_linked else e), b.inputs["Alpha"]
+    return e, b.inputs["Alpha"]
 
 
 CALCULS = {"MULTIPLY": lambda a, b: a * b, "SUBTRACT": lambda a, b: a - b, "ADD": lambda a, b: a + b, "DIVIDE": lambda a, b: a / b if b else 0.0}
 
 
-def opacite(o, prise):
-    """Une fonction qui relit l'opacité de ce calque, en suivant les nœuds que le kit pose dans la matière"""
+def opacite(o, prise, lecture):
+    """Une fonction qui relit cette valeur : au plus court pour les nœuds d'opacité que pose le kit, sinon nœud par nœud (noeuds.py)"""
+    f = _courte(o, prise, lecture)
+    if f is None:
+        return lambda: lecture.nombre(prise)
+    return f if callable(f) else lambda: f
+
+
+def _courte(o, prise, lecture):
+    """Un nombre si cette valeur ne peut pas changer, une fonction si l'on sait la relire vite, sinon None"""
     if not prise.is_linked:
-        return lambda: prise.default_value
+        if prise.type != "VALUE":
+            return None
+        return float(prise.default_value) if not courbes(prise.id_data) else lambda: prise.default_value
     n = prise.links[0].from_node
-    if n.type == "ATTRIBUTE" and n.attribute_type == "OBJECT" and n.attribute_name in o:
+    if n.type == "ATTRIBUTE":
         k = n.attribute_name
-        return lambda: float(o[k])
+        if n.attribute_type == "GEOMETRY" or n.attribute_type == "VIEW_LAYER" or k not in o and k not in (o.data or ()):
+            return float(lecture.nombre(prise))
+        return (lambda: float(o[k])) if k in o and not hasattr(o[k], "__len__") else None
+    if n.type in {"MATH", "CLAMP", "MIX"}:
+        L = [_courte(o, s, lecture) for s in n.inputs if s.enabled]
+        if all(x is not None and not callable(x) for x in L):
+            return float(lecture.nombre(prise))
     if n.type == "MATH" and n.operation in CALCULS:
-        f, a, b = CALCULS[n.operation], opacite(o, n.inputs[0]), opacite(o, n.inputs[1])
+        f, a, b = CALCULS[n.operation], _courte(o, n.inputs[0], lecture), _courte(o, n.inputs[1], lecture)
+        if a is None or b is None:
+            return None
+        a, b = (x if callable(x) else (lambda x=x: x) for x in (a, b))
         return (lambda: min(1.0, max(0.0, f(a(), b())))) if n.use_clamp else lambda: f(a(), b())
-    return non(f"opacité faite par un nœud inconnu ({n.name})", o)
+    return None

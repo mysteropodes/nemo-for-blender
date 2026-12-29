@@ -1,0 +1,167 @@
+"""L'habit d'une forme : la couleur, l'opacité et, si elles changent d'un point à l'autre, l'image qui les remplace (dégradé, calque image, volet, effet de couleur)."""
+import numpy as np
+try:
+    from . import refus
+    from .noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
+except ImportError:                                     # lancé par un script, hors d'un paquet
+    import refus
+    from noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
+
+PX = 100.0                                              # pixels de la compo pour une unité (comp.py)
+GRAND, DOUX = 1024, 192                                 # points de côté, au plus, d'une image calculée ici ; bien moins quand rien n'y est net
+NETS = {"FLOOR", "ROUND", "CEIL", "FRACT", "GREATER_THAN", "LESS_THAN", "FLOORED_MODULO", "PINGPONG", "COMPARE"}
+
+
+def _contient(prise, test, vu=None):
+    """Un nœud de cette sorte se trouve-t-il en amont ?"""
+    vu = set() if vu is None else vu
+    for l in prise.links:
+        n = l.from_node
+        if n.name not in vu:
+            vu.add(n.name)
+            if test(n) or any(_contient(s, test, vu) for s in n.inputs):
+                return True
+    return False
+
+
+def _net(n):
+    """Ce nœud peut-il faire un bord net ?"""
+    if n.type == "VALTORGB":
+        P = [e.position for e in n.color_ramp.elements]
+        return n.color_ramp.interpolation == "CONSTANT" or any(b - a < .05 for a, b in zip(P, P[1:]))
+    return n.type == "MAP_RANGE" or n.type == "MATH" and n.operation in NETS
+
+
+def _facteurs(o, prise):
+    """Une opacité faite d'une suite de produits → ses facteurs ; ceux des caches, que le moteur dessine, n'y sont pas"""
+    S, out = {x for q in refus.kit("caches").live(o) for x in refus.kit("mattes_image").sources(q)}, []
+
+    def cache(n):
+        return n.type == "ATTRIBUTE" and n.attribute_name.startswith("ak_m") and n.attribute_name[4:].isdigit() or n.type == "TEX_COORD" and n.object in S
+    while prise.is_linked and (n := prise.links[0].from_node).type == "MATH" and n.operation == "MULTIPLY" and not n.use_clamp:
+        if not (S and _contient(n.inputs[1], cache)):
+            out.append(n.inputs[1])
+        prise = n.inputs[0]
+    return [*out, prise]
+
+
+class Habit:
+    """Ce que dit une matière pour un morceau d'un calque. flou : le moteur adoucit lui-même son bord"""
+
+    def __init__(self, o, morceau, matiere=None, flou=False):
+        self.o, self.morceau, self.m = o, morceau, matiere or morceau.matiere
+        self.lecture = Lecture(o, morceau.marques, FLOU_FAIT if flou else None)
+        self.couleur, alpha, self.ajoute = _prises(o, self.m)
+        self.fixes, self.varies = [], []
+        for f in _facteurs(o, alpha):
+            try:
+                self.lecture.nombre(f)
+                self.fixes.append(refus.opacite(o, f, self.lecture))
+            except Varie:
+                self.varies.append(f)
+        try:
+            self.lecture.couleur(self.couleur)
+            self.uni = True
+        except Varie:
+            self.uni = False
+        self.anime = bool(refus.courbes(self.m) | refus.courbes(self.m.node_tree))
+
+    @property
+    def peint(self):
+        """Faut-il une image pour cette matière ?"""
+        return bool(self.varies) or not self.uni
+
+    def force(self):
+        """L'opacité telle quelle : une lueur peut dépasser 100 %"""
+        v = 1.0
+        for f in self.fixes:
+            v *= float(f())
+        return max(0.0, v)
+
+    def opacite(self):
+        return min(1.0, self.force())
+
+    def teinte(self):
+        """La couleur unie ; blanc quand une image la remplace"""
+        return self.lecture.couleur(self.couleur) if self.uni else (1.0, 1.0, 1.0)
+
+    def lus(self):
+        """Les réglages du calque dont dépend l'image"""
+        noms = set()
+
+        def note(n):
+            if n.type == "ATTRIBUTE" and n.attribute_type == "OBJECT":
+                noms.add(f'["{n.attribute_name}"]')
+            return False
+        for s in (self.couleur, *self.varies):
+            _contient(s, note)
+        return noms
+
+    # ---------------------------------------------------------------- l'image
+    def _grille(self):
+        """→ (points, largeur, hauteur, matrice de l'image au calque). Un calque image se lit sur ses propres pixels"""
+        from mathutils import Matrix
+        x0, y0, x1, y1 = self.morceau.cadre
+        images = []
+        for s in (self.couleur, *self.varies):
+            _contient(s, lambda n: n.type == "TEX_IMAGE" and not images.append(n) and False)
+        uv = self.morceau.uv
+        if images and images[0].image is not None and uv is not None and images[0].image.size[0]:
+            w, h = images[0].image.size
+            inverse = Matrix(((*uv[0][:2],), (*uv[1][:2],))).inverted_safe()
+            I = np.array(inverse) @ np.diag((1 / w, 1 / h))
+            t = np.array(inverse) @ -uv[:, 2]
+        else:
+            l, k = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
+            most = GRAND if any(_contient(s, _net) for s in (self.couleur, *self.varies)) else DOUX
+            w, h = (int(min(most, max(16, np.ceil(v * PX)))) for v in (l, k))
+            I, t = np.diag((l / w, k / h)), np.array((x0, y0))
+        j, i = np.meshgrid(np.arange(w) + .5, np.arange(h)[::-1] + .5)      # première ligne en haut
+        ou = np.stack([j, i], -1) @ I.T + t
+        M = (*I[:, 0], *-I[:, 1], *(t + I[:, 1] * h))
+        z = np.zeros((h, w, 1))
+        P = Points(np.concatenate([ou, z], -1), None if uv is None else np.concatenate([ou @ uv[:, :2].T + uv[:, 2], z], -1),
+                   np.concatenate([(ou - (x0, y0)) / (max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)), z], -1))
+        if images and uv is not None:                   # exactement au milieu de chaque pixel
+            P.uv = np.concatenate([np.stack([j / w, i / h], -1), z], -1)
+        return P, w, h, M, bool(images)
+
+    def image(self, clarte=False):
+        """→ (pixels, matrice, réduite). clarte : pour un cache, l'opacité seule, multipliée par la luminance"""
+        P, w, h, M, photo = self._grille()
+        if P.uv is None and _contient(self.couleur, lambda n: n.type == "TEX_COORD" and any(q.name == "UV" and q.is_linked for q in n.outputs)):
+            refus.non("image pliée ou déformée", self.o)
+        c = np.broadcast_to(self.lecture.couleur(self.couleur, P), (h, w, 3))
+        a = np.ones((h, w))
+        for f in self.varies:
+            a = a * self.lecture.nombre(f, P)
+        if clarte:
+            a = a * np.power(np.maximum(c @ POIDS, 0), 1 / 2.2)
+            c = np.ones_like(c)
+        q = np.empty((h, w, 4), np.uint8)
+        q[..., :3], q[..., 3] = np.round(ecran(c) * 255), np.round(np.clip(a, 0, 1) * 255)
+        return q, M, photo
+
+
+# ---------------------------------------------------------------- les matières du kit
+def _prises(o, m):
+    """→ (prise de couleur, prise d'opacité, s'ajoute à ce qui est dessous)"""
+    if m is None or m.node_tree is None:
+        refus.non("sans matière", o)
+    if m.surface_render_method != "BLENDED":
+        refus.non("matière qui n'est pas en fondu", o)
+    s = next((n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    b = s.inputs["Surface"].links[0].from_node if s and s.inputs["Surface"].is_linked else None
+    if b is None or s.inputs["Displacement"].is_linked or s.inputs["Volume"].is_linked:
+        refus.non("matière particulière", o)
+    if b.type == "BSDF_PRINCIPLED":
+        return *refus.matiere(o, m), False
+    amont = [q.links[0].from_node if q.is_linked else None for q in b.inputs if q.type == "SHADER"]
+    e, clair = next((n for n in amont if n and n.type == "EMISSION"), None), next((n for n in amont if n and n.type == "BSDF_TRANSPARENT"), None)
+    if e is None or clair is None or clair.inputs[0].is_linked or tuple(clair.inputs[0].default_value)[:3] != (1, 1, 1):
+        refus.non("matière particulière", o)
+    if b.type == "MIX_SHADER" and amont[1] == e and not e.inputs[1].is_linked and e.inputs[1].default_value == 1:
+        return e.inputs[0], b.inputs[0], False
+    if b.type == "ADD_SHADER":
+        return e.inputs[0], e.inputs[1], True
+    return refus.non("matière particulière", o)

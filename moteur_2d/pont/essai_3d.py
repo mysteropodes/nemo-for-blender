@@ -27,8 +27,7 @@ c = lit_compo.ouvre(s)
 T = tranches_3d.Tranches(c, 2)
 with moteur.Moteur(sys.argv[-1], c.largeur, c.hauteur) as m:
     m.fond(*c.fond)
-    for q in c.formes:
-        m.forme(*q)
+    c.envoie(m)
     a, n = prend(c, T, m, 1)
     ok("deux passages : derrière et devant", n == 2, n)
     b, n = prend(c, T, m, 40)
@@ -51,6 +50,7 @@ with moteur.Moteur(sys.argv[-1], c.largeur, c.hauteur) as m:
     d, n = prend(c, T, m, 42)
     ok("remontrée, elle revient comme avant", np.abs(d.astype(int) - b).max() <= 2, int(np.abs(d.astype(int) - b).max()))
 T.ferme()
+c.ferme()
 ok("rien ne reste dans le projet", avant == [len(getattr(bpy.data, n)) for n in ("scenes", "objects", "cameras", "worlds", "collections")])
 print("RESULTAT", "ok" if all(bon) else "ECHEC", flush=True)
 sys.exit(not all(bon))

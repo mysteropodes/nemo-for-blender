@@ -5,7 +5,11 @@ import numpy as np
 
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm2_ouvre", P, (U, U)), ("nm2_erreur", U, (P, U)), ("nm2_carte", U, (P, P, U)), ("nm2_fond", None, (P, F, F, F, F)),
-          ("nm2_forme", C.c_int32, (P, U, U, P, P, U)), ("nm2_plaque", C.c_int32, (P, U, U, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_ferme", None, (P,)))
+          ("nm2_forme", C.c_int32, (P, U, U, P, P, U)), ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_ferme", None, (P,)))
+CALQUE = np.dtype([("forme", "<u4"), ("mode", "<u4"), ("opacite", "<f4"), ("couleur", "<f4", 3), ("matrice", "<f4", 6), ("genre", "<u4"), ("rayon", "<f4"), ("peinture", "<u4"), ("vide", "<u4")])
+assert CALQUE.itemsize == 64
+PLEIN, FLOU, LUEUR, OUVRE, FERME = range(5)                # les genres d'un calque
+LUMIERE, GARDE, PERCE, PLUS_GRAND, UN_SEUL = range(32, 37)      # les modes du moteur, après ceux du kit
 TEMPS = ("preparation", "dessin", "retour", "total")
 
 
@@ -56,14 +60,15 @@ class Moteur:
             raise ValueError("le nombre de points ne va pas avec les tailles")
         self._verifie(self._b.nm2_forme(self._ouvert(), numero, len(tailles), tailles.ctypes.data, points.ctypes.data, regle))
 
-    def plaque(self, numero, pixels):
-        """Un calque fait de pixels (hauteur, largeur, 4) : couleurs multipliées par l'opacité en linéaire puis codées en sRGB, première ligne en haut"""
-        pixels = np.ascontiguousarray(pixels, np.uint8)
-        self._verifie(self._b.nm2_plaque(self._ouvert(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data))
+    def peinture(self, numero, pixels, matrice, droite=False, reduit=False):
+        """Une image (hauteur, largeur, 4) pour remplir des formes, première ligne en haut ; matrice : d'un de ses pixels au repère de la forme.
+        droite : couleurs non multipliées par l'opacité ; sinon multipliées en linéaire puis codées en sRGB. reduit : elle pourra être montrée bien plus petite"""
+        pixels, matrice = np.ascontiguousarray(pixels, np.uint8), np.array(matrice, np.float32)
+        self._verifie(self._b.nm2_peinture(self._ouvert(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit, matrice.ctypes.data))
 
     def image(self, calques, rapporte=True):
         """Dessine. → l'image (hauteur, largeur, 4), le même tableau à chaque fois, ou None ; les durées sont dans temps"""
-        if calques.dtype.itemsize != 48 or not calques.flags.c_contiguous:
+        if calques.dtype.itemsize != CALQUE.itemsize or not calques.flags.c_contiguous:
             raise ValueError("tableau de calques qui ne suit pas le contrat")
         self._verifie(self._b.nm2_image(self._ouvert(), len(calques), calques.ctypes.data, self.sortie.ctypes.data if rapporte else None, self.temps.ctypes.data))
         return self.sortie if rapporte else None

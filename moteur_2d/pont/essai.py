@@ -37,6 +37,8 @@ def tour(compo, m, images, mesure=None, montre=None, echelle=1, decor=None):
         s.frame_set(f)
         b = h()
         calques = compo.image()
+        if m:
+            compo.envoie(m)
         if echelle != 1:
             calques = calques.copy()
             calques["matrice"] *= echelle
@@ -59,11 +61,10 @@ def passe(nom, chemin, dossier, choix, echelle=1, finesse=16):
     m = moteur.Moteur(chemin, compo.largeur * echelle, compo.hauteur * echelle) if chemin else None
     decor = tranches_3d.Tranches(compo, finesse, echelle, SERRES) if m and compo.decor else None
     try:
-        t = time.perf_counter()
+        t, formes = time.perf_counter(), 0
         if m:
             m.fond(*compo.fond)
-            for numero, tailles, points in compo.formes:
-                m.forme(numero, tailles, points)
+            formes = compo.envoie(m)
         envoi = time.perf_counter() - t
         toutes, mesure = range(s.frame_start, s.frame_end + 1, PAS), []
         tour(compo, m, toutes, None, None, echelle, decor)                          # à blanc
@@ -77,11 +78,12 @@ def passe(nom, chemin, dossier, choix, echelle=1, finesse=16):
         if decor:
             d["3d_passages"] = round(d["3d_passages"] / 1000, 3)
         d["image_pire"] = round(max(x[7] for x in mesure) * 1000, 3)
-        return {"logiciel": "moteur 2d" if m else "blender seul", "scene": nom, "carte": m.carte() if m else None, "echelle": echelle, "images": len(toutes), "calques": len(compo.objets), "formes": len(compo.formes),
-                "points": sum(len(p) for _n, _t, p in compo.formes), "ouverture_ms": round(ouverture * 1000, 1), "envoi_formes_ms": round(envoi * 1000, 2), "ms": d}
+        return {"logiciel": "moteur 2d" if m else "blender seul", "scene": nom, "carte": m.carte() if m else None, "echelle": echelle, "images": len(toutes), "calques": len(compo.objets), "envois": formes,
+                "points": compo.points(), "lignes": len(compo.tout), "ouverture_ms": round(ouverture * 1000, 1), "envoi_formes_ms": round(envoi * 1000, 2), "ms": d}
     finally:
         if decor:
             decor.ferme()
+        compo.ferme()
         if m:
             m.ferme()
 

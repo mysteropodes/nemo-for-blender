@@ -39,8 +39,7 @@ def film(scene, bibliotheque, vers):
              "-vf", "scale=out_color_matrix=bt709", "-c:v", "prores_ks", "-profile:v", "2", "-pix_fmt", "yuv422p10le", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", vers]
     with moteur.Moteur(bibliotheque, compo.largeur, compo.hauteur) as m:
         m.fond(*compo.fond)
-        for f in compo.formes:
-            m.forme(*f)
+        compo.envoie(m)
         decor = tranches_3d.Tranches(compo, 16) if compo.decor else None
         p = subprocess.Popen(ordre, stdin=subprocess.PIPE)
         pleines, vides, rate = queue.Queue(), queue.Queue(), []
@@ -52,6 +51,7 @@ def film(scene, bibliotheque, vers):
             for f in images:
                 scene.frame_set(f)
                 calques = compo.image()
+                compo.envoie(m)
                 if decor:
                     calques = decor.image(m, calques, compo.hauteurs)
                 m.sortie = vides.get()                  # une image libre, que le film a fini de lire
@@ -63,6 +63,7 @@ def film(scene, bibliotheque, vers):
             code = p.wait()
             if decor:
                 decor.ferme()
+            compo.ferme()
     if code or rate:
         raise moteur.Erreur(f"le film n'est pas écrit : ffmpeg {code} {' '.join(rate)}")
     return time.perf_counter() - debut, len(images)

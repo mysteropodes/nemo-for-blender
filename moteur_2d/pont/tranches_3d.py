@@ -56,7 +56,7 @@ class Tranches:
             setattr(s.eevee, OMBRE, True)               # les ombres douces du rendu, pas celles, plus dures, de la vue
         self.toile = gpu.types.GPUOffScreen(*self.taille, format="RGBA8")
         self.faites, self._change = {}, True            # {rang de l'image: ses coupes} : ce que le moteur a déjà
-        self.temps = {}
+        self.temps, self.cadre = {}, False
         bpy.app.handlers.frame_change_post.append(self._note)
         s.view_layers[0].update()
 
@@ -73,7 +73,7 @@ class Tranches:
         loin = max(1e-3, oeil - float(z[0]))
         out, bas = [(0, float(z[0]))], float(z[0])
         for i in range(1, len(z)):
-            if not self.serres or z[i] - bas > loin / self.serres:
+            if z[i] > bas and (not self.serres or z[i] - bas > loin / self.serres):
                 out.append((i, float(z[i])))
                 bas = float(z[i])
         return out
@@ -148,11 +148,15 @@ class Tranches:
                 self.faites[n] = cle
                 q = self._dessine(haut, bas, self.clair or n > 0)
                 t = time.perf_counter()
-                m.plaque(PREMIER + n, q)
+                if not self.cadre:
+                    self.cadre = True
+                    w, h = self.taille
+                    m.forme(PREMIER, [4], np.array([(0, 0), (w, 0), (w, h), (0, h)], np.float32))
+                m.peinture(PREMIER + n, q, (1, 0, 0, 1, 0, 0))
                 self.temps["envoi"] += time.perf_counter() - t
                 self.temps["passages"] += 1
             p = np.zeros(1, calques.dtype)
-            p["forme"], p["opacite"], p["matrice"] = PREMIER + n, 1.0, (1, 0, 0, 1, 0, 0)
+            p["forme"], p["peinture"], p["opacite"], p["matrice"] = PREMIER, PREMIER + n, 1.0, (1, 0, 0, 1, 0, 0)
             out.append(p)
         return np.concatenate(out) if out else calques
 

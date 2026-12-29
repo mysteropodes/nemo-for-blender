@@ -15,12 +15,19 @@ L=$(ls "$ICI"/target/release/libnemo_2d.dylib "$ICI"/target/release/libnemo_2d.s
 echo "BANC debut $(date '+%H:%M:%S') charge $(uptime | sed 's/.*averages*: //')" | note
 "$BL" -b --python "$ICI/essai_modes.py" -- "$L" 2>&1 | note                                                    # les 32 modes, sur cette carte
 for i in 1 2 3; do
-  "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 1_,2_,5_,6_ "$VUES" 2>&1 | note              # envoi, dessin, retour, image par image
-  "$BL" -b "$P" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 1_,2_,5_,6_ 2>&1 | note                  # le film entier, comme l'export du kit
+  "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 1_,2_,3_,4_,5_,6_ "$VUES" 2>&1 | note              # envoi, dessin, retour, image par image
+  "$BL" -b "$P" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 1_,2_,3_,4_,5_,6_ 2>&1 | note                  # le film entier, comme l'export du kit
 done
 "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images_4k" 1_,5_ 25 2 2>&1 | note                      # la même chose en 4K
+"$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 9_ 25 2>&1 | note                              # flous, ombres et lueurs dans une compo en 4K
+"$BL" -b "$P" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 9_ 2>&1 | note
 "$BL" --factory-startup -P "$ICI/pont/essai_retour.py" -- vue 2>&1 | note                                      # montrer l'image dans la vue de Blender
 "$BL" -b "$P" --python "$ICI/pont/reference.py" -- "$S/kit" 16 1_simple,5_modes_de_fusion "$VUES" 2>&1 | note  # les images du kit, à comparer
+"$BL" -b "$P" --python "$ICI/pont/reference.py" -- "$S/kit" 16 3_textes,4_effets 25 2>&1 | note
+"$BL" -b --python "$ICI/pont/banc_effets.py" -- "$S/effets.blend" >/dev/null 2>&1                               # images, dégradés, masques, effets de couleur, contours
+"$BL" -b "$S/effets.blend" --python "$ICI/pont/essai_effets.py" -- "$L" 2>&1 | note
+"$BL" -b "$S/effets.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" "" 50 2>&1 | note
+"$BL" -b "$S/effets.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 a_halos,b_images,c_degrades,d_masques,e_couleurs,f_contours 50 2>&1 | note
 "$BL" -b --python "$ICI/pont/banc_3d.py" -- "$S/3d.blend" >/dev/null 2>&1                                       # une scène 3D et des calques : Blender calcule la 3D, le moteur le reste
 "$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_3d.py" -- "$L" 2>&1 | note
 "$BL" -b "$S/3d.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 7_,8_,9_ 1,50 2>&1 | note

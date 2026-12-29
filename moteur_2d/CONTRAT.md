@@ -7,11 +7,25 @@ Une bibliothèque partagée, `libnemo_2d.so` / `.dylib` / `.dll`, appelée par `
 - `nm2_carte(moteur, tampon: *u8, taille: u32) -> u32` : le nom de la carte graphique.
 - `nm2_fond(moteur, r, v, b, a: f32)` : couleur linéaire du fond de la compo, posée dessous à la fin (les modes ne se fondent pas avec elle).
 - `nm2_forme(moteur, numero: u32, contours: u32, tailles: *u32, points: *f32, regle: u32) -> i32` : une forme, envoyée une seule fois. Les contours fermés se suivent dans `points` (x, y, dans le repère du calque) ; `tailles` compte les points de chacun ; `regle` 0 = non nul, 1 = pair-impair. Le même numéro remplace la forme.
-- `nm2_plaque(moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *u8) -> i32` : un calque fait de pixels, rangé avec les formes et placé comme elles. 4 octets par pixel, première ligne en haut ; les couleurs sont multipliées par l'opacité en linéaire puis codées en sRGB, comme Blender les rend. Le même numéro remplace l'image. 8 192 pixels de côté au plus, pour l'ensemble des images rangées côte à côte. La couleur du calque ne compte pas.
+- `nm2_peinture(moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *u8, sorte: u32, matrice: *f32) -> i32` : une image qui remplit des formes. 4 octets par pixel, première ligne en haut. `sorte`, bit 0 : couleurs non multipliées par l'opacité (sinon multipliées en linéaire puis codées en sRGB, comme Blender les rend) ; bit 1 : préparer des versions réduites, pour une photo montrée bien plus petite. `matrice`, 6 nombres : d'un de ses pixels au repère de la forme. Le numéro 0 est interdit, le même numéro remplace l'image.
 - `nm2_image(moteur, nombre: u32, calques: *Calque, sortie: *u8, temps: *f64) -> i32` : dessine une image, du bas de la pile vers le haut. `sortie` reçoit largeur × hauteur × 4 octets, sRGB, opacité non multipliée, première ligne en haut ; nul = dessiner sans rapporter. `temps` reçoit 4 durées en secondes : préparation, dessin, retour, total. 0 = réussi.
 - `nm2_ferme(moteur)`.
 
-`Calque`, 48 octets, ordre du C : `forme: u32`, `mode: u32` (rang dans `fusion_modes.ORDER`, 0 = Normal), `opacite: f32` de 0 à 1, `couleur: f32 × 3` linéaire, `matrice: f32 × 6` (a, b, c, d, e, f : x' = a·x + c·y + e, y' = b·x + d·y + f, en pixels de l'image, y vers le bas).
+`Calque`, 64 octets, ordre du C :
+
+| champ | sorte | sens |
+|---|---|---|
+| `forme` | u32 | numéro de la forme |
+| `mode` | u32 | rang dans `fusion_modes.ORDER` (0 = Normal), ou un mode du moteur |
+| `opacite` | f32 | de 0 à 1 ; une lueur peut dépasser 1 |
+| `couleur` | f32 × 3 | linéaire |
+| `matrice` | f32 × 6 | a, b, c, d, e, f : x' = a·x + c·y + e, y' = b·x + d·y + f, en pixels de l'image, y vers le bas |
+| `genre` | u32 | 0 forme pleine, 1 flou ou ombre, 2 lueur, 3 ouvre un groupe, 4 le referme |
+| `rayon` | f32 | d'un flou ou d'une lueur, dans le repère du calque |
+| `peinture` | u32 | l'image qui remplit la forme, 0 = la couleur |
+| `vide` | u32 | 0 |
+
+Un groupe se compose à part, puis se pose avec son mode et son opacité. Les modes du moteur suivent les 32 du kit : 32 lumière ajoutée, 33 garder ce qui est dedans, 34 enlever, 35 la plus grande opacité, 36 l'un mais pas l'autre. Une ombre est un flou décalé, dessous ; un masque est un groupe qui ne contient que des opacités, posé avec le mode 33.
 
 ## Ce que l'essai a fixé
 
@@ -19,7 +33,12 @@ Une bibliothèque partagée, `libnemo_2d.so` / `.dylib` / `.dll`, appelée par `
 - **Bords** : la part exacte du pixel couverte par chaque calque. Blender lisse un peu plus large (filtre de 1,5 pixel) : les bords ne sont donc pas identiques, ils sont un peu plus nets.
 - **Tramage** : aucun. Blender ajoute un grain d'une nuance.
 - **Retour d'erreur** : 0 réussi, 1 refusé, 2 panique rattrapée ; le message vaut jusqu'à l'erreur suivante.
-- **Pas encore là** : le « + » (garder la transparence du dessous), dossiers composés d'un bloc, masques, dégradés, calques image, films, effets, flou de mouvement, calques 3D ou penchés. `pont/refus.py` les refuse avec leur raison.
+- **Flous, ombres, lueurs** : ceux de qualité fine, avec les réglages de `nemo_kit/fx_flou.py`. Un petit calcul sur la carte mesure la forme au bord puis l'adoucit ; il ne se refait que si la forme ou le rayon change. Ceux d'un projet d'avant se refusent.
+- **Dégradés, images, volets, effets de couleur** : `noeuds.py` calcule la matière du kit point par point et en fait une image, une fois. Si un réglage est animé, elle se refait à chaque image : c'est lent pour une photo dont une couleur est animée.
+- **Autres effets** (contour, tracé partiel, vague, texte lettre par lettre…) : Blender calcule la forme, le moteur la dessine. Ils passent s'ils donnent une surface à plat. Un effet que la lecture ne reconnaît pas se refuse.
+- **Pendant l'essai** : les effets que le moteur remplace sont éteints dans la vue ; `ferme()` les rallume.
+- **Écarts connus** : une couleur plus claire que le blanc (exposition, luminosité) est ramenée au blanc avant d'être mélangée ; cela se voit seulement sur ses bords transparents. Dans un effet à seuil, les limites sont un peu plus nettes que dans le kit. Une image répétée en carreaux perd le liseré d'un pixel que Blender laisse aux raccords.
+- **Pas encore là** : vidéos et suites d'images, flou sur une image, image tordue par un effet, grain et nuages, masque au contour progressif ou dont le tracé est animé, cache lui-même découpé, le « + » (garder la transparence du dessous), dossiers composés d'un bloc, calques d'effets, flou de mouvement, calques 3D ou penchés. `pont/refus.py` et les lectures les refusent avec leur raison.
 - **À vérifier** : le grain de « Dissoudre » compte ses pixels depuis le haut ; le compositeur de Blender peut les compter depuis le bas.
 - **Relevé en route** : dans Blender 5.2.6, une opacité tenue par une expression garde parfois la valeur de l'image d'à côté (environ une lecture sur 5 000, jamais la même). L'objet évalué l'a déjà : le moteur n'y est pour rien.
 
