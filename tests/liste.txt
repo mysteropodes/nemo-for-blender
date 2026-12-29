@@ -737,6 +737,7 @@ l t_cles_calques
 l t_cles_instant
 l t_cles_sortie
 f t_cles_instant_ecran
+f t_trait_cles_ecran
 f t_cles_sortie_ecran
 f t_petits_gestes_ecran
 f t_tire_calque_ecran

@@ -291,7 +291,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
             far = max(abs(event.mouse_region_x - self.x), abs(event.mouse_region_y - self.y) if self.kind == "VOID" else 0)
             if not self.moved and far < T().px(3):
                 return {"RUNNING_MODAL"}
-            self.moved = True
+            self.moved, gestes_dessin.tire = True, self.kind in CARRY or self.kind == "STRETCH" or self.kind.startswith("K_")
             context.area.header_text_set(self.apply(context, event))
             cage.follow(context)
             context.area.tag_redraw()
@@ -299,7 +299,7 @@ class AK_OT_tl_gesture(Tenue, bpy.types.Operator):
         done = event.type == "LEFTMOUSE" and event.value == "RELEASE"
         if not done and event.type not in {"RIGHTMOUSE", "ESC"}:
             return {"RUNNING_MODAL"}
-        turn, gestes_dessin.offset, gestes_dessin.guide = gestes_dessin.offset, None, None
+        turn, gestes_dessin.offset, gestes_dessin.guide, gestes_dessin.tire = gestes_dessin.offset, None, None, False
         rect, T().frame_box = T().frame_box, None
         context.area.header_text_set(None)
         context.area.tag_redraw()
