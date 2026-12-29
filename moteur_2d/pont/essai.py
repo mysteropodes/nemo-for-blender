@@ -39,7 +39,7 @@ def tour(compo, m, images, mesure=None, montre=None, echelle=1, decor=None):
             sortie = lit_instants.dessine(compo, m, f)
             d = h()
             if mesure is not None:
-                mesure.append((0, 0, d - a, *m.temps, d - a))
+                mesure.append((0, 0, d - a, *m.temps, d - a, *(decor.temps.values() if decor else ())))     # ceux de la 3D : la dernière prise
             if montre:
                 montre(f, sortie)
             continue

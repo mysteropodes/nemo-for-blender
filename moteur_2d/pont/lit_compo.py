@@ -43,6 +43,7 @@ class Compo:
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
         self.objets, self._morceaux, self._numeros, self._attente, self._images, self._blocs = [], {}, {}, {}, [], {}
         self.pile = None                                # les dossiers d'un bloc et les calques d'effets, s'il y en a (lit_pile.py)
+        self._habits = {}                               # ceux d'une couleur unie, déjà lus
         self._plumes = set()                            # les masques dont la largeur du bord se calcule ici
         self._reglee, self.peints, self._vus, self.pres = {}, {}, {}, 0.0   # {image: (habit, clarté)} ; ce que montre déjà chaque chose préparée pour un calque penché ; le plan le plus proche que voit la caméra
         self._eteint, self._leve, self._sales, self._note = lit_formes.Eteint(), lit_formes.Montre(()), set(), None
@@ -100,6 +101,9 @@ class Compo:
             self._morceaux[o] = self._morceaux[cle]
             return
         L, avant = lit_formes.morceaux(o, self._eteint.touche(o)), self._morceaux.get(cle, [])
+        if L is avant:                                  # la même surface que la fois d'avant
+            self._morceaux[o] = L
+            return
         for n, q in enumerate(L):
             q.numero = self._numero(("forme", cle, n))
             if n >= len(avant) or not np.array_equal(q.points, avant[n].points) or not np.array_equal(q.tailles, avant[n].tailles):
@@ -112,6 +116,19 @@ class Compo:
     def points(self):
         """Combien de points dessinent la compo"""
         return sum(len(q.points) for L in {id(L): L for L in self._morceaux.values()}.values() for q in L)
+
+    def habit(self, o, q, adouci):
+        """L'habit d'un morceau. Une couleur unie se relit telle quelle tant que ses marques ne changent pas : un texte animé redonne les mêmes à chaque image"""
+        cle = o, q.matiere, lit_formes.signe(q.marques), adouci
+        h = self._habits.get(cle)
+        if h is None:
+            h = lit_matieres.Habit(o, q, None, adouci)
+            if not h.peint:
+                if len(self._habits) > 2000:
+                    self._habits.clear()
+                self._habits[cle] = h
+        h.morceau = q
+        return h
 
     def silhouette(self, o):
         """Toutes les matières d'un calque en une seule forme : d'elle partent les ombres"""
@@ -211,12 +228,12 @@ class Compo:
             return
         allure = lambda o: [(q.matiere, q.z, q.uv is None, lit_formes.signe(q.marques)) for q in self._morceaux[o]]
         habille = lambda o: o in self._plumes or any(q.habille for q in self._morceaux[o])
-        avant = {o: (allure(o), habille(o)) for o in self._sales}
+        avant = {o: (allure(o), habille(o), self._morceaux[o]) for o in self._sales}
         with lit_formes.Montre(self._sales & set(self._vivants_caches)):
             for o in self._sales:
                 self._releve(o)
         self._sales.clear()
-        change = {o for o, (L, peint) in avant.items() if peint or allure(o) != L or len(L) > 1}
+        change = {o for o, (L, peint, M) in avant.items() if peint or self._morceaux[o] is not M and (allure(o) != L or len(L) > 1)}
         change = {o for x in change for o in (x, *self._decoupe.get(x, ())) if o in self._blocs}
         if change:
             self._monte(change)
@@ -459,6 +476,7 @@ def ouvre(scene):
     refus.kit("empile").sync_stack(scene)               # la hauteur de chacun, comme avant un rendu
     scene.frame_set(scene.frame_current)
     lit_matieres.oublie()
+    lit_formes._dernieres.clear()
     c = Compo(scene)
     try:
         c.image()                                       # un calque penché ou deux calques confondus se disent dès l'ouverture

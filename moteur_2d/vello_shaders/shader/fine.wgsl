@@ -1414,7 +1414,8 @@ fn main(
             // Max with a small epsilon to avoid NaNs
             let a_inv = 1.0 / max(fg.a, 1e-6);
             let rgba_sep = vec4(nemo_enc(fg.rgb * a_inv), fg.a);
-            textureStore(output, vec2<i32>(coords), rgba_sep);
+            // NEMO : une opacité qui s'arrondit à zéro n'a pas de couleur ; diviser par elle donnerait un hasard, autre à chaque fois
+            textureStore(output, vec2<i32>(coords), select(rgba_sep, vec4(0.0), fg.a < 0.5 / 255.0));
         }
     } 
 }

@@ -25,19 +25,61 @@ class Morceau:
 _ordres = {}                                            # surface déjà suivie → l'ordre de ses points : d'une image à l'autre, ils ne font souvent que bouger
 
 
-def contours(xy, bouts, debut, taille, garde):
-    """Les arêtes qui ne touchent qu'une face, mises bout à bout. garde : les faces voulues → (tailles, points)"""
+def _aretes(xy, bouts, debut, taille):
+    """Ce qui sert à suivre les contours de toute matière de cette surface"""
     suite = np.arange(1, len(bouts) + 1)
     suite[debut + taille - 1] = debut                   # le dernier coin d'une face revient au premier
     a, b = bouts, bouts[suite]
-    envers = np.add.reduceat(xy[a, 0] * xy[b, 1] - xy[b, 0] * xy[a, 1], debut) < 0
-    cle = bouts.tobytes(), taille.tobytes(), garde.tobytes(), envers.tobytes()
+    (x, y), k = xy.T.copy(), debut.astype(np.intp)
+    xa, ya = x[a], y[a]
+    envers = np.add.reduceat(xa * ya[suite] - xa[suite] * ya, k) < 0
+    cle = bouts.tobytes(), taille.tobytes(), envers.tobytes()
     if cle not in _ordres:
         if len(_ordres) > 200:
             _ordres.clear()
-        _ordres[cle] = _suit(a.astype(np.int64), b.astype(np.int64), np.repeat(garde, taille), np.repeat(envers, taille))
-    tailles, ordre = _ordres[cle]
+        _ordres[cle] = {}, _iles(bouts, debut, taille)
+    return a, b, taille, envers, *_ordres[cle]
+
+
+def contours(xy, aretes, garde):
+    """Les arêtes qui ne touchent qu'une face, mises bout à bout. garde : les faces voulues → (tailles, points)"""
+    a, b, taille, envers, vus, (ile_face, ile_point) = aretes
+    ici = garde.tobytes()
+    if ici in vus:
+        tailles, ordre = vus[ici]
+        return tailles, xy[ordre].astype(np.float32)
+    suit = lambda g: _suit(a.astype(np.int64), b.astype(np.int64), np.repeat(g, taille), np.repeat(envers, taille))
+    iles = np.zeros(ile_face.max() + 1, bool)
+    iles[ile_face[garde]] = True
+    if not garde.all() and (iles[ile_face] == garde).all():
+        # des lettres entières : leurs contours sont ceux de toute la surface, triés. Les suivre un par un coûterait à chaque lettre qui change d'opacité
+        if None not in vus:
+            tailles, ordre = suit(np.ones(len(garde), bool))
+            vus[None] = tailles, ordre, ile_point[ordre[np.cumsum(tailles) - tailles]] if len(tailles) else tailles
+        tailles, ordre, de = vus[None]
+        ici = iles[de]
+        return tailles[ici], xy[ordre[np.repeat(ici, tailles)]].astype(np.float32)
+    if len(vus) > 50:
+        vus.clear()
+    tailles, ordre = vus[ici] = suit(garde)
     return tailles, xy[ordre].astype(np.float32)
+
+
+def _iles(bouts, debut, taille):
+    """Les morceaux d'une surface qui ne se touchent par aucun point → (celui de chaque face, celui de chaque point)"""
+    v = np.arange(bouts.max() + 1)
+    while True:
+        f = np.minimum.reduceat(v[bouts], debut)
+        w = v.copy()
+        np.minimum.at(w, bouts, np.repeat(f, taille))
+        w = w[w]
+        if (w == v).all():
+            break
+        v = w
+    n, rang = np.unique(f, return_inverse=True)
+    ou = np.zeros(len(v), np.intp)
+    ou[n] = np.arange(len(n))
+    return rang.ravel(), ou[v]
 
 
 def _suit(a, b, garde, envers):
@@ -98,16 +140,35 @@ def _bloc(m, nom, champ, n, large=1, t=np.float32):
 PARTS = 400                                             # une lettre qui a sa propre opacité fait sa propre forme ; au-delà de ce nombre, ce n'est plus du texte
 
 
+class _Lu:
+    """Une surface de Blender, dont chaque liste ne se lit qu'une fois"""
+
+    def __init__(self, m):
+        self.m, self.nl, self.nf, self._vus = m, len(m.loops), len(m.polygons), {}
+        self.xyz = _bloc(m, "position", "vector", len(m.vertices), 3)
+        self.bouts, self.debut = _bloc(m, ".corner_vert", "value", self.nl, t=np.int32), _releve(m, m.polygons, "loop_start", self.nf, t=np.int32)
+        self.rangs = _bloc(m, "material_index", "value", self.nf, t=np.int32)
+
+    def attribut(self, nom):
+        """(tout ce qu'il contient, son domaine) ; (None, "") s'il n'existe pas"""
+        if nom not in self._vus:
+            a = self.m.attributes.get(nom)
+            self._vus[nom] = (None, "") if a is None else (valeurs(a), a.domain)
+        return self._vus[nom]
+
+
 def _attribut(m, nom, bouts, debut, face):
     """La valeur de cet attribut sur chaque face (faces, 1 à 4), None si elle varie dans une face, ou s'il est d'une autre sorte ; 0 s'il n'existe pas"""
-    a = m.attributes.get(nom)
-    if a is None:
+    v, sorte = m.attribut(nom)
+    if not sorte:
         return np.zeros((len(debut), 1), np.float32)
-    v = valeurs(a) if a.domain in {"FACE", "CORNER", "POINT"} else None
-    if v is None or a.domain == "FACE":
+    if v is None or sorte not in {"FACE", "CORNER", "POINT"}:
+        return None
+    if sorte == "FACE":
         return v
-    v = v[bouts] if a.domain == "POINT" else v
-    return v[debut] if np.abs(v - v[debut][face]).max() < 2e-3 else None
+    v = v[bouts] if sorte == "POINT" else v
+    un, ici = v[debut], debut[face]
+    return un if all(np.abs(q - q[ici]).max() < 2e-3 for q in v.T.copy()) else None
 
 
 def _valeurs(m, mat, garde, *surface):
@@ -158,29 +219,32 @@ def _images(mat):
     return bool(mat and mat.node_tree and any(n.type == "TEX_IMAGE" or n.type == "TEX_COORD" and n.outputs["UV"].is_linked for n in mat.node_tree.nodes))
 
 
-def _maillage(o, m, place, sortie, copie=None):
+def _maillage(o, m, place, sortie, copie=None, lu=None):
     """Ajoute les morceaux d'une surface. place : sa matrice dans le calque ; copie : ce que valent les attributs de la copie qu'elle est"""
-    nl, nf = len(m.loops), len(m.polygons)
+    lu = lu or _Lu(m)
+    nl, nf = lu.nl, lu.nf
     if not nl or not nf:
         return
-    xyz = _bloc(m, "position", "vector", len(m.vertices), 3).astype(float)
+    xyz = lu.xyz.astype(float)
     if place is not None:
         P = np.array(place)
         xyz = xyz @ P[:3, :3].T + P[:3, 3]
-    bouts, debut = _bloc(m, ".corner_vert", "value", nl, t=np.int32), _releve(m, m.polygons, "loop_start", nf, t=np.int32)
-    taille, rangs = np.diff(debut, append=nl), _bloc(m, "material_index", "value", nf, t=np.int32)
+    bouts, debut, rangs = lu.bouts, lu.debut, lu.rangs
+    taille = np.diff(debut, append=nl)
     face = np.repeat(np.arange(nf), taille)
+    aretes = _aretes(xyz[:, :2], bouts, debut, taille)
+    plat = np.ptp(xyz[:, 2]) == 0                       # le cas d'un texte : la hauteur d'un seul point suffit
     s = o.material_slots
     for r in np.unique(rangs).tolist():
         mat = s[r].material if r < len(s) and (s[r].link == "OBJECT" or r >= len(m.materials) or m.materials[r] is None) else m.materials[r] if r < len(m.materials) else None
         mat = mat.original if mat else None
         propres = {COPIE + n: (copie or {}).get(n, o.get(n, 0.0)) for n in _lus(mat, "INSTANCER")}
-        for garde, vu in _valeurs(m, mat, rangs == r, bouts, debut, face):
+        for garde, vu in _valeurs(lu, mat, rangs == r, bouts, debut, face):
             coins = np.flatnonzero(garde[face])
-            z = xyz[bouts[coins], 2]
-            if np.ptp(z) > refus.EPAISSEUR:
+            z = xyz[:1, 2] if plat else xyz[bouts[coins], 2]
+            if not plat and np.ptp(z) > refus.EPAISSEUR:
                 raise refus.Refus("forme qui n'est pas à plat")
-            tailles, points = _sans_miettes(*contours(xyz[:, :2], bouts, debut, taille, garde))
+            tailles, points = _sans_miettes(*contours(xyz[:, :2], aretes, garde))
             if len(tailles):
                 images, L = _images(mat), [n for n, v in vu.items() if v is None]
                 uv = _uv(m, xyz[:, :2], coins, bouts) if images else None
@@ -188,13 +252,27 @@ def _maillage(o, m, place, sortie, copie=None):
                 sortie.append((mat, tailles, points, float(z.mean()), uv, vu | propres, surface))
             elif np.ptp(xyz[bouts[coins], :2], axis=0).max() > MIETTE:
                 raise refus.Refus("forme en volume, sans bord")
-    sortie.cadres.append((xyz[bouts, :2].min(0), xyz[bouts, :2].max(0)))
+    x, y = xyz[bouts, 0], xyz[bouts, 1]
+    sortie.cadres.append((np.array((x.min(), y.min())), np.array((x.max(), y.max()))))
 
 
 class _Sortie(list):
     def __init__(self):
         super().__init__()
         self.cadres = []
+
+
+_dernieres = {}                                         # calque → (sa surface telle qu'il l'avait, ses morceaux) : un texte animé redit souvent la même
+
+
+def _empreinte(o, m, lu):
+    """Tout ce dont dépendent les morceaux de cette surface ; None s'ils tiennent aussi à autre chose"""
+    mats = [(s.link, s.material) for s in o.material_slots] + [("", x) for x in m.materials]
+    if any(x and (_images(x.original) or _lus(x.original, "INSTANCER")) for _l, x in mats):
+        return None
+    lus = sorted(set().union(*(_lus(x.original) for _l, x in mats if x)))
+    v = [lu.attribut(n)[0] for n in lus]
+    return ([(l, x and x.session_uid) for l, x in mats], lus, [None if q is None else q.tobytes() for q in v], *(q.tobytes() for q in (lu.xyz, lu.bouts, lu.debut, lu.rangs)))
 
 
 def _copies(o, g, place, sortie, copie=None):
@@ -244,10 +322,18 @@ def morceaux(o, remplit=False):
     try:
         if remplit and m is not None and not len(m.polygons) and len(m.edges):
             return _nu(o, m)
+        g = e.evaluated_geometry() if o.modifiers else None
+        n = g.instances_pointcloud() if g else None
+        lu = _Lu(m) if m is not None and len(m.polygons) else None
+        trace = _empreinte(o, m, lu) if lu and (n is None or not len(n.points)) else None
+        avant = _dernieres.pop(o.session_uid, None)
+        if trace and avant and avant[0] == trace:
+            _dernieres[o.session_uid] = avant
+            return avant[1]
         if m is not None:
-            _maillage(o, m, None, sortie)
-        if o.modifiers:
-            _copies(o, e.evaluated_geometry(), Matrix(), sortie)
+            _maillage(o, m, None, sortie, lu=lu)
+        if g:
+            _copies(o, g, Matrix(), sortie)
     except refus.Refus as x:
         refus.non(str(x), o)
     finally:
@@ -263,6 +349,10 @@ def morceaux(o, remplit=False):
         uv = L[0][2] if L[0][2] is not None and all(u[2] is not None and np.allclose(u[2], L[0][2], atol=1e-4) for u in L) else None
         out.append(Morceau(mat, np.concatenate([q[0] for q in L]), np.concatenate([q[1] for q in L]), z, cadre, uv, L[0][3]))
         out[-1].surface = Surface.ensemble([q[4] for q in L])
+    if trace:
+        if len(_dernieres) > 500:
+            _dernieres.clear()
+        _dernieres[o.session_uid] = trace, out
     return out
 
 

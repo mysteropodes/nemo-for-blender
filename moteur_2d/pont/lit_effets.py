@@ -95,7 +95,7 @@ def lignes(compo, o, morceaux, silhouette):
     traits = {i for i, k, actif in traits if actif and k in {"stroke", "tube"}}
     for n, q in enumerate(morceaux):
         adouci = flou is not None and not (traits and n)          # un contour reste net par-dessus le flou
-        habit = Habit(o, q, None, adouci)
+        habit = compo.habit(o, q, adouci)
         if habit.ajoute:
             refus.non("matière qui s'ajoute à ce qui est dessous", o)
         p = compo.peins(o, q, habit) if habit.peint else 0
