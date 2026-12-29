@@ -43,7 +43,7 @@ blender -b [project.blend] --python-exit-code 1 --python outils/nemo.py -- <orde
 | `image test.png --image 25 --taille 50` | a single frame, to check: frame 25, at 50 % |
 | `rendre film.mp4 --format MP4` | the whole comp. Formats: `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND`. With `PNG`, `--images EXR16` changes the kind of images |
 
-`image` and `rendre` also take `--compo <name>`. Without it, they use the comp that is open in the project. `rendre` takes `--taille 25`, `50`, `75`, `100` or `200` (size in %), and `--duree WORK` for the work area only. `--bords VITE` speeds up the render of an older project, `--bords FIN` gives the smoothest edges; without it, the kit chooses.
+`image` and `rendre` also take `--compo <name>`. Without it, they use the comp that is open in the project. `rendre` takes `--taille 25`, `50`, `75`, `100` or `200` (size in %), and `--duree WORK` for the work area only. `--bords VITE` speeds up the render of an older project, `--bords FIN` gives the smoothest edges; without it, the kit chooses. `--moteur RAPIDE` uses the 2D engine for an older project too, `--moteur BLENDER` does without it; without it, the kit chooses.
 
 **The answer** is one line that starts with `NEMO`, followed by JSON. Blender prints its own messages around it. On an error, the program exits with a code other than 0, provided you wrote `--python-exit-code 1`.
 

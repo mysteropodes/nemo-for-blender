@@ -2,7 +2,7 @@
 import traceback
 import bpy
 from bpy.props import BoolProperty, IntProperty
-from . import apercu_cles, apercu_garde, apercu_lecture, apercu_peint, apercu_range, apercu_range_ui, preferences, tc
+from . import apercu_cles, apercu_garde, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, preferences, tc
 from .apercu_memoire import suites
 from .gfx import Pen, text, width
 from .units import T, in_comp
@@ -96,7 +96,13 @@ def _change(self, context):
     T().redraw()
 
 
-REGLAGES = {"apercu": BoolProperty(name="Aperçu en mémoire", default=False, update=_change, description="Garder les images de la compo sur la carte graphique : la lecture va à la vraie vitesse, avec le son, et la barre verte montre ce qui est prêt"),
+def _change_moteur(self, context):
+    apercu_moteur.rallume()
+    _change(self, context)
+
+
+REGLAGES = {"apercu_moteur": BoolProperty(name="Calculer avec le moteur 2D", default=True, update=_change_moteur, description="Les compos en 2D se calculent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender"),
+            "apercu": BoolProperty(name="Aperçu en mémoire", default=False, update=_change, description="Garder les images de la compo sur la carte graphique : la lecture va à la vraie vitesse, avec le son, et la barre verte montre ce qui est prêt"),
             "apercu_memoire": IntProperty(name="Mémoire de l'aperçu (Mo)", default=0, min=0, max=32768, soft_max=8192, step=128, update=_change, description="0 : réglée d'après cette machine. Au-delà, les images les plus loin de la tête de lecture partent d'abord"),
             **apercu_range_ui.REGLAGES}
 
@@ -112,6 +118,7 @@ def reglages(l):
         q = l.column()
         q.active = r.apercu
         q.prop(r, "apercu_memoire")
+        q.prop(r, "apercu_moteur")
         apercu_range_ui.reglages(q, r)
 
 

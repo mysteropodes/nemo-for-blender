@@ -1,6 +1,6 @@
-"""Montrer dans Blender une image du moteur 2D : RGBA 8 bits, première ligne en haut, opacité non multipliée.
+"""Donner à Blender une image du moteur 2D : RGBA 8 bits, première ligne en haut, opacité non multipliée.
 Blender n'accepte que des nombres flottants pour remplir une texture. On lui donne donc les quatre octets de chaque point tels quels, comme s'ils formaient un flottant : rien n'est converti ni recopié
-par Python, et un petit nuanceur les sépare sur la carte. pose() rend une texture RGBA8 ordinaire, première ligne en bas comme toutes celles de Blender, que dessine() ou un autre nuanceur sait lire.
+par Python, et un petit nuanceur les sépare sur la carte. pose() rend une texture RGBA8 ordinaire, première ligne en bas comme toutes celles de Blender.
 À n'appeler que si Blender a une fenêtre : sans carte graphique, il refuse ou il tombe."""
 import numpy as np
 import gpu
@@ -82,29 +82,41 @@ def pose(pixels, tex=None):
     return separe(envoie(np.ascontiguousarray(pixels), f), f, tex)
 
 
-def dessine(tex, x, y, largeur, hauteur, opaque=True):
-    """Dans un dessin POST_PIXEL de la vue : l'image à cette place, en pixels de la région"""
-    if "ecran" not in _garde:
-        i, s = gpu.types.GPUShaderCreateInfo(), gpu.types.GPUStageInterfaceInfo("nemo_2d_ecran")
-        s.smooth("VEC2", "ou")
-        i.push_constant("MAT4", "ModelViewProjectionMatrix")
-        i.push_constant("FLOAT", "plein")
+def reduit(tex, vers):
+    """La même image, plus petite, dans la texture « vers » : chaque point est la moyenne de ceux qu'il recouvre, en lumière linéaire comme le lissage de Blender"""
+    if "reduit" not in _garde:
+        i = gpu.types.GPUShaderCreateInfo()
+        i.push_constant("VEC2", "pas")
         i.sampler(0, "FLOAT_2D", "img")
         i.vertex_in(0, "VEC2", "pos")
-        i.vertex_in(1, "VEC2", "tex")
-        i.vertex_out(s)
         i.fragment_out(0, "VEC4", "c")
-        i.vertex_source("void main() { ou = tex; gl_Position = ModelViewProjectionMatrix * vec4(pos, 0.0, 1.0); }")
-        # Blender passe encore la surcouche de la vue en gamma 2,2 : on l'enlève d'avance, comme apercu_image.py
-        i.fragment_source("void main() { vec4 k = texture(img, ou); c = vec4(pow(max(k.rgb, vec3(0.0)), vec3(2.2)), max(k.a, plein)); }")
-        _garde["ecran"] = gpu.shader.create_from_info(i)
-    sh, fondu = _garde["ecran"], gpu.state.blend_get()
-    gpu.state.blend_set("NONE" if opaque else "ALPHA")
-    sh.bind()
-    sh.uniform_float("plein", float(opaque))
-    sh.uniform_sampler("img", tex)
-    x1, y1 = x + largeur, y + hauteur
-    batch_for_shader(sh, "TRI_FAN", {"pos": [(x, y), (x1, y), (x1, y1), (x, y1)], "tex": [(0, 0), (1, 0), (1, 1), (0, 1)]}).draw(sh)
+        i.vertex_source("void main() { gl_Position = vec4(pos, 0.0, 1.0); }")
+        i.fragment_source("""
+vec3 dec(vec3 k) { return mix(k / 12.92, pow((k + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), k)); }
+vec3 enc(vec3 k) { return mix(k * 12.92, 1.055 * pow(max(k, vec3(1e-9)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), k)); }
+void main() {
+  vec2 a = floor(gl_FragCoord.xy) * pas, b = a + pas;
+  vec4 s = vec4(0.0);
+  float n = 0.0;
+  for (int y = int(a.y); y < int(ceil(b.y - 1e-3)); y++) for (int x = int(a.x); x < int(ceil(b.x - 1e-3)); x++) {
+    vec2 p = vec2(x, y), q = min(p + 1.0, b) - max(p, a);
+    float k = max(q.x, 0.0) * max(q.y, 0.0);
+    vec4 t = texelFetch(img, min(ivec2(x, y), textureSize(img, 0) - 1), 0);
+    s += k * vec4(dec(t.rgb), t.a);
+    n += k;
+  }
+  c = vec4(enc(s.rgb / n), s.a / n);
+}""")
+        sh = gpu.shader.create_from_info(i)
+        _garde["reduit"] = sh, batch_for_shader(sh, "TRIS", {"pos": [(-1, -1), (3, -1), (-1, 3)]})
+    sh, tri = _garde["reduit"]
+    fondu = gpu.state.blend_get()
+    with gpu.types.GPUFrameBuffer(color_slots=[vers]).bind():
+        gpu.state.blend_set("NONE")
+        sh.bind()
+        sh.uniform_float("pas", (tex.width / vers.width, tex.height / vers.height))
+        sh.uniform_sampler("img", tex)
+        tri.draw(sh)
     gpu.state.blend_set(fondu)
 
 

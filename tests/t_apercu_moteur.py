@@ -1,0 +1,34 @@
+"""L'aperçu calculé par le moteur 2D : ses images sont celles de la vue, rien ne reste changé dans le projet, et une compo qu'il refuse va à Blender. PARTIE : simple, lourd, formes"""
+import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
+from apercu_projets import *
+from apercu_aide import *
+from bl_ext.user_default.nemo_kit import apercu_moteur as AM, finesse, moteur_2d
+PART = os.environ.get("PARTIE") or "simple"; F = {"simple": [0, 30, 60], "lourd": [0, 40], "formes": [0, 30, 60]}[PART]
+def etat():
+    """Tout ce que lire une compo pourrait laisser derrière soi"""
+    s = S(); return s.frame_current, s.camera and s.camera.name, [(o.name, o.hide_viewport, o.hide_render, o.hide_get(), o.data.name if o.data else "", [(m.name, m.show_viewport, m.show_render) for m in o.modifiers]) for o in s.objects], len(bpy.data.objects), len(bpy.data.meshes)
+def monte():
+    AG.reglages().apercu = True; AG.REPOS = 1e9; {"simple": simple, "lourd": lourd, "formes": formes}[PART](); C["la"] = moteur_2d.bibliotheque() is not None
+    print("INFO moteur", moteur_2d.bibliotheque(), flush=True); recadre()
+def neuf():
+    s = S(); ok("une compo neuve est au moteur, s'il existe ici", AM.permis(s) == C["la"], (AM.raison(s), finesse.MARQUE in s))
+    if C["la"]: AM.seance(s, True); AM._compo(s); AM.ferme()
+def ouvert(): return not C["la"] or any(m is not None for m in AM._moteurs.values()) or AM._la["panne"]
+def compte(): f = AM.prend; C["par"] = []; AM.prend = lambda *a: (lambda t: (C["par"].append(t is not None), t)[1])(f(*a))
+def remplit():
+    a = etat(); v = AC.version(); k = carte(); t = time.perf_counter(); n = remplis(F=F); t = time.perf_counter() - t; b = etat(); print("INFO TEMPS", PART, round(t * 1000 / max(1, len(C["par"]))), "ms par image, ouverture", {k: round(q * 1000) for k, q in AM._couts.items()}, flush=True)
+    ok("toutes les images viennent du moteur", not C["la"] or C["par"] and all(C["par"]), (AM.raison(S()), C["par"], AM._la["panne"])); ok("le projet est comme avant", a == b, [q for q in zip(a[2], b[2]) if q[0] != q[1]][:3] if a[2:3] != b[2:3] else (a[0], b[0], a[3:], b[3:]))
+    ok("les images gardées restent bonnes", bonnes(AG.plan(S())) == n and carte() == k, (bonnes(AG.plan(S())), n, v, AC.version())); ok("le témoin est rangé", not os.path.exists(AM._temoin()))
+def coupe():
+    k = carte(); AG.reglages().apercu_moteur = False; C["par"] = []; q = carte(); ok("éteint, les images changent de nom", not C["la"] or not set(k.values()) & set(q.values())); b = prises(F[:1], ech()); ok("éteint, Blender dessine", b and not any(C["par"]), C["par"])
+def rallume():
+    AG.reglages().apercu_moteur = True; C["par"] = []; prises(F[:1]); ok("rallumé, le moteur reprend", not C["la"] or C["par"] == [True], C["par"])
+def tombe():
+    if not C["la"]: return
+    open(AM._temoin(), "w", encoding="utf-8").write(AM._version()); AM._la["panne"] = None; ok("un moteur qui a fait tomber Blender ne se rouvre pas", not AM.permis(S())); AG.reglages().apercu_moteur = True; ok("sauf si on le redemande", AM.permis(S()) and not os.path.exists(AM._temoin()))
+def refuse():
+    s = S(); s.camera.data.dof.use_dof = True; ok("un flou de profondeur reste à Blender", AM.nom(s) == ""); s.camera.data.dof.use_dof = False
+    m = s.pop(finesse.MARQUE); ok("un projet plus ancien reste à Blender", AM.nom(s) == ""); s[finesse.MARQUE] = m
+def vieille(): AG.vide(); calme()
+fin = [rien] * 2
+lance([monte, *fin, neuf, quand(ouvert, 1, 40), compte, calme, remplit, *[e for f in F for e in comparaison(f, "moteur " + PART)], coupe, *fin, rallume, tombe, refuse, *fin], .15)

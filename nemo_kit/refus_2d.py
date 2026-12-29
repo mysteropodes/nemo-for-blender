@@ -1,7 +1,7 @@
 """Ce que l'essai ne sait pas dessiner. Tout ce qui n'est pas reconnu est refusé, avec sa raison : jamais une image fausse."""
 import importlib
 import bpy
-from . import couleurs_vue
+from . import couleurs_vue, decor_marques
 
 
 class Refus(Exception):
@@ -42,6 +42,14 @@ def courbes(x):
 
 
 # ---------------------------------------------------------------- la compo
+def reste(s):
+    """Ce que le moteur sait dessiner, mais pas encore tout à fait comme Blender : ces compos-là lui restent. → la raison, ou None"""
+    c = s.camera
+    if decor_marques.du(s) is not None or c is not None and c.type == "CAMERA" and c.data.dof.use_dof:
+        return "une scène 3D, ou un flou de profondeur"
+    return "un réglage de sortie particulier" if s.display_settings.display_device != "sRGB" else None
+
+
 def compo(s):
     r, cam = s.render, s.camera
     if not s.get("ak_compo"):

@@ -1,6 +1,6 @@
 """Mesure : que coûte le retour d'une image du moteur 2D vers Blender, dans la vue puis dans un film ?
-    blender --factory-startup -P essai_retour.py                 (tout, moins d'une minute)
-    blender --factory-startup -P essai_retour.py -- vue          (la vue seulement ; « film » : les films seulement)
+    blender -P essai_retour.py                 (tout, moins d'une minute)
+    blender -P essai_retour.py -- vue          (la vue seulement ; « film » : les films seulement)
 Une ligne « BANC {json} » par mesure, puis Blender se ferme. Il lui faut une fenêtre.
 Les durées sont en millisecondes par image, la médiane de plusieurs. « processeur » : ce que fait Python avant d'appeler la carte ; « envoi » : l'appel qui crée la texture ;
 « carte » : dessiner et attendre que ce soit fait. Le premier se compare d'une machine à l'autre, les deux autres dépendent de la carte."""
@@ -20,6 +20,7 @@ import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import du_kit  # noqa: E402, F401 — avant les modules du moteur
 import montre  # noqa: E402
 
 TAILLES = (1920, 1080), (3840, 2160)
@@ -36,6 +37,35 @@ def dit(**q):
 
 def ms(t):
     return round(t * 1000, 2)
+
+
+_ecran = {}
+
+
+def dessine(tex, x, y, largeur, hauteur, opaque=True):
+    """Dans un dessin POST_PIXEL de la vue : l'image à cette place, en pixels de la région"""
+    if "ecran" not in _ecran:
+        i, s = gpu.types.GPUShaderCreateInfo(), gpu.types.GPUStageInterfaceInfo("nemo_2d_ecran")
+        s.smooth("VEC2", "ou")
+        i.push_constant("MAT4", "ModelViewProjectionMatrix")
+        i.push_constant("FLOAT", "plein")
+        i.sampler(0, "FLOAT_2D", "img")
+        i.vertex_in(0, "VEC2", "pos")
+        i.vertex_in(1, "VEC2", "tex")
+        i.vertex_out(s)
+        i.fragment_out(0, "VEC4", "c")
+        i.vertex_source("void main() { ou = tex; gl_Position = ModelViewProjectionMatrix * vec4(pos, 0.0, 1.0); }")
+        # Blender passe encore la surcouche de la vue en gamma 2,2 : on l'enlève d'avance, comme apercu_image.py
+        i.fragment_source("void main() { vec4 k = texture(img, ou); c = vec4(pow(max(k.rgb, vec3(0.0)), vec3(2.2)), max(k.a, plein)); }")
+        _ecran["ecran"] = gpu.shader.create_from_info(i)
+    sh, fondu = _ecran["ecran"], gpu.state.blend_get()
+    gpu.state.blend_set("NONE" if opaque else "ALPHA")
+    sh.bind()
+    sh.uniform_float("plein", float(opaque))
+    sh.uniform_sampler("img", tex)
+    x1, y1 = x + largeur, y + hauteur
+    batch_for_shader(sh, "TRI_FAN", {"pos": [(x, y), (x1, y), (x1, y1), (x, y1)], "tex": [(0, 0), (1, 0), (1, 1), (0, 1)]}).draw(sh)
+    gpu.state.blend_set(fondu)
 
 
 # ---------------------------------------------------------------- les images
@@ -216,7 +246,7 @@ def a_l_ecran():
 
     def peint():
         t = time.perf_counter()
-        montre.dessine(tex, 0, 0, 1920, 1080)
+        dessine(tex, 0, 0, 1920, 1080)
         vu.append(time.perf_counter() - t)
     poignee = bpy.types.SpaceView3D.draw_handler_add(peint, (), "WINDOW", "POST_PIXEL")
     dossier = tempfile.mkdtemp()

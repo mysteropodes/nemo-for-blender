@@ -22,10 +22,10 @@ def disque(n, cotes=0, tour=0.0, allonge=1.0):
 class Instants:
     """À ouvrir avant de lire la compo ; ferme() rend ses courbes au kit"""
 
-    def __init__(self, scene):
+    def __init__(self, scene, flou=True):
         r = self.scene, self.render = scene, scene.render
         blur = refus.kit("blur")
-        self.bouge = r[1].use_motion_blur and (refus.kit("decor_marques").du(scene) is not None or any(o.ak_flou for o in scene.objects))
+        self.bouge = flou and r[1].use_motion_blur and (refus.kit("decor_marques").du(scene) is not None or any(o.ak_flou for o in scene.objects))
         self.large = scene.camera.data.dof.use_dof
         self.actif, self.ecart = self.bouge or self.large, (0.0, 0.0)          # ecart : où se tient l'œil dans l'objectif, pour la prise en cours
         if not self.bouge:

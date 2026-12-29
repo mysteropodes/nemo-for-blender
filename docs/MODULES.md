@@ -1,6 +1,6 @@
 # Every file
 
-The 865 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 867 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -136,9 +136,11 @@ The comp, its layers, the effects, the render.
 | `apercu_cadre.py` | L'aperçu en mémoire : la compo prise en entier, quels que soient le zoom, la place et l'angle de la vue |
 | `apercu_cles.py` | L'aperçu en mémoire : la clé de chaque image |
 | `apercu_durable.py` | L'aperçu sur le disque : le nom d'une image qui vaut encore à la prochaine ouverture du projet |
+| `apercu_envoi.py` | Donner à Blender une image du moteur 2D : RGBA 8 bits, première ligne en haut, opacité non multipliée |
 | `apercu_fiche.py` | L'aperçu en mémoire : la fiche d'un élément du projet (calque, matière, arbre de nœuds, compo) |
 | `apercu_garde.py` | L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit |
 | `apercu_image.py` | L'aperçu en mémoire : prendre la compo à une image donnée, la garder sur la carte graphique, la remontrer |
+| `apercu_moteur.py` | L'aperçu en mémoire, calculé par le moteur 2D quand il sait dessiner la compo : la même image que l'export, plusieurs fois plus vite |
 | `apercu_objectif.py` | L'aperçu en mémoire d'une compo qui a un flou de profondeur |
 | `apercu_range.py` | L'aperçu : ce qui passe de la mémoire au disque, et retour |
 | `apercu_son.py` | L'aperçu en mémoire : le son de la zone lue, monté d'après les bandes de la compo et leurs niveaux, puis rejoué en boucle |

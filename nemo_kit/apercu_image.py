@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cadre, apercu_cles, apercu_objectif, fusion_tranches, fusion_vue, ombres
+from . import anim2d, apercu_cadre, apercu_cles, apercu_moteur, apercu_objectif, fusion_tranches, fusion_vue, ombres
 from .comp import frame
 from .filmed import films
 from .units import in_comp
@@ -54,7 +54,8 @@ def regard(scene, at):
     if apercu_cadre.mesure(scene, at) is None or scene.ak_see_shot or scene.render.use_border or bpy.context.window_manager.ak_native:
         return None                                     # l'instantané se montre à la place de la compo ; la zone cible n'en calcule qu'un morceau
     montre = [(k, getattr(sp, k)) for k in dir(sp) if k.startswith("show_object_viewport_")]
-    return repr((_vide(scene), [q for q in _lit(sp.shading) if q[0] != "use_compositor"], apercu_cadre.DESSOUS.reglage(sp), montre, sp.local_view is not None, sp.use_local_collections, sp.use_render_border, sp.clip_start, sp.clip_end,
+    dit = apercu_moteur.nom(scene)
+    return dit + repr((_vide(scene), [q for q in _lit(sp.shading) if q[0] != "use_compositor"], apercu_cadre.DESSOUS.reglage(sp), montre, sp.local_view is not None, sp.use_local_collections, sp.use_render_border, sp.clip_start, sp.clip_end,
                  bpy.context.preferences.system.anisotropic_filter))
 
 
@@ -171,6 +172,7 @@ def oublie():
     _libres.clear()
     _gpu.clear()
     apercu_objectif.oublie()
+    apercu_moteur.oublie()
     _vues[0] = None
 
 
@@ -270,8 +272,13 @@ def _une(scene, at, n, taille, vue, proj, vide):
 
 
 def prend(scene, at, f, n):
-    """(image, octets) de toute la compo à l'image f, en n échantillons. La compo reste à l'image f : à l'appelant de revenir. None : pas possible maintenant"""
-    if not possible() or not _va(scene, at, f, n):
+    """(image, octets, échantillons) de toute la compo à l'image f, en n échantillons ; le moteur 2D, lui, la finit tout de suite. La compo reste à l'image f : à l'appelant de revenir. None : pas possible maintenant"""
+    if not possible():
+        return None
+    tex = apercu_moteur.prend(scene, at, f, _texture)
+    if tex is not None:
+        return tex, tex.width * tex.height * 4, max(n, scene.eevee.taa_samples or 16)
+    if not _va(scene, at, f, n):
         return None
     q, dg = apercu_cadre.mesure(scene, at), at[0].view_layer.depsgraph
     if q is None:
@@ -280,7 +287,7 @@ def prend(scene, at, f, n):
     toile = _dessine(scene, at, n, q[2], cam.matrix_world.normalized().inverted(), apercu_cadre.projection(scene, dg, *q[:2]), apercu_cadre.seul(scene, at))
     tex = _texture(q[2])
     _copie(toile.texture_color, (0, 0), q[2], tex)
-    return tex, q[2][0] * q[2][1] * 4
+    return tex, q[2][0] * q[2][1] * 4, n
 
 
 def prend_vue(scene, at, f, n):
@@ -301,14 +308,16 @@ def cadrage(scene, at):
 
 
 @contextlib.contextmanager
-def ailleurs(scene, at):
-    """Le temps de prendre des images ailleurs : la compo revient ensuite où elle était, et la vue n'a rien vu passer"""
+def ailleurs(scene, at, longue=True):
+    """Le temps de prendre des images ailleurs : la compo revient ensuite où elle était, et la vue n'a rien vu passer. longue : voir apercu_moteur.seance"""
     ici, sous = scene.frame_current, scene.frame_subframe
     _chez_soi()
     with apercu_cles.muet(), anim2d.comme_lu(scene, at[0].view_layer), _a_part():
         try:
+            apercu_moteur.seance(scene, longue)
             yield
         finally:
+            apercu_moteur.ferme()
             if (scene.frame_current, scene.frame_subframe) != (ici, sous):
                 scene.frame_set(ici, subframe=sous)
                 at[3].region_3d.update()

@@ -1,6 +1,6 @@
 """L'export par le moteur 2D. Il dessine la compo, et Blender écrit le fichier comme d'habitude : mêmes formats, même son, même avancement.
 Au premier refus, au premier défaut, rien n'est perdu : Blender rend tout le film lui-même."""
-from . import decor_marques, finesse
+from . import finesse, refus_2d
 from .moteur_2d import SOI, bibliotheque
 
 CHOIX = [("AUTO", "Automatique", "Le moteur 2D, bien plus rapide, quand il sait dessiner la compo ; sinon Blender. Un projet plus ancien se rend comme avant"),
@@ -29,10 +29,10 @@ def voulu(s, genre, choix, image, taille):
         return "le moteur 2D dessine en 8 bits"
     if s.render.resolution_percentage != 100 or taille != "100":
         return "une autre taille que celle de la compo"
-    if s.display_settings.display_device != "sRGB" or s.render.use_multiview or s.render.use_border or s.frame_step != 1:
+    if s.render.use_multiview or s.render.use_border or s.frame_step != 1:
         return "un réglage de sortie particulier"
-    if decor_marques.du(s) is not None or s.camera is not None and s.camera.type == "CAMERA" and s.camera.data.dof.use_dof:
-        return "une scène 3D, ou un flou de profondeur"  # le moteur sait les dessiner, mais pas encore tout à fait comme Blender
+    if refus_2d.reste(s):
+        return refus_2d.reste(s)
     return None if bibliotheque() else "pas de moteur 2D pour cet ordinateur"
 
 

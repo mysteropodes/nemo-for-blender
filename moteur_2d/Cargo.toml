@@ -15,10 +15,7 @@ vello = "=0.9.0"
 vello_encoding = "=0.9.0"
 pollster = "0.4.0"
 
-# Vello ne demande que Vulkan : sous Windows, une carte sans pilote Vulkan passe par DirectX 12
-[target.'cfg(windows)'.dependencies]
-wgpu = { version = "=29.0.4", default-features = false, features = ["dx12"] }
-
+# pas de DirectX 12 : son compilateur (FXC) refuse le dernier nuanceur. Sous Windows, une carte sans pilote Vulkan laisse la compo à Blender
 [patch.crates-io]
 # Vello 0.9.0, dont seul le dernier nuanceur change : voir vello_shaders/NEMO.md
 vello_shaders = { path = "vello_shaders" }

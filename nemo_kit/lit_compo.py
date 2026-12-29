@@ -11,7 +11,7 @@ NET = .3 / 100                                          # un flou plus court que
 class Compo:
     """Une compo prête à être dessinée ; fond : (r, v, b, a) linéaire. À fermer, ou à employer avec « with » : les effets que le moteur remplace sont éteints dans la vue en attendant"""
 
-    def __init__(self, scene):
+    def __init__(self, scene, flou=True):
         self.scene, r = scene, scene.render
         ordre = self._ordre = refus.kit("fusion_ordre")
         refus.compo(scene)
@@ -35,7 +35,7 @@ class Compo:
         self._plumes = set()                            # les masques dont la largeur du bord se calcule ici
         self._reglee, self.peints, self._vus, self.pres = {}, {}, {}, 0.0   # {image: (habit, clarté)} ; ce que montre déjà chaque chose préparée pour un calque penché ; le plan le plus proche que voit la caméra
         self._eteint, self._leve, self._sales, self._note = lit_formes.Eteint(), lit_formes.Montre(()), set(), None
-        self.instants = lit_instants.Instants(scene)
+        self.instants = lit_instants.Instants(scene, flou)
         try:
             tous = {*self.calques_kit, *caches}
             for o in tous:
@@ -461,8 +461,8 @@ class Compo:
         return n
 
 
-def ouvre(scene):
-    """Prépare une compo. Lève Refus, avec sa raison, si l'essai ne sait pas la dessiner"""
+def ouvre(scene, flou=True):
+    """Prépare une compo. flou : avec son flou de mouvement ; la vue, elle, le montre net. Lève Refus, avec sa raison, si l'essai ne sait pas la dessiner"""
     w = bpy.context.window_manager.windows[0]
     if w.scene != scene:
         w.scene = scene
@@ -470,7 +470,7 @@ def ouvre(scene):
     scene.frame_set(scene.frame_current)
     lit_matieres.oublie()
     lit_formes._dernieres.clear()
-    c = Compo(scene)
+    c = Compo(scene, flou)
     try:
         c.image()                                       # un calque penché ou deux calques confondus se disent dès l'ouverture
     except BaseException:

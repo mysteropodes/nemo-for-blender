@@ -43,7 +43,7 @@ blender -b [projet.blend] --python-exit-code 1 --python outils/nemo.py -- <ordre
 | `image essai.png --image 25 --taille 50` | une seule image, pour vérifier |
 | `rendre film.mp4 --format MP4` | la compo entière. Formats : `MP4`, `H265`, `PRORES`, `WEBM`, `PNG`, `SOUND`. Avec `PNG`, `--images EXR16` change la sorte d'images |
 
-`image` et `rendre` prennent aussi `--compo <nom>`. Sans lui, c'est la compo ouverte dans le projet. `rendre` prend `--taille 25`, `50`, `75`, `100` ou `200`, et `--duree WORK` pour la seule zone de travail. `--bords VITE` accélère le rendu d'un ancien projet, `--bords FIN` lisse au mieux ; sans lui, le kit choisit.
+`image` et `rendre` prennent aussi `--compo <nom>`. Sans lui, c'est la compo ouverte dans le projet. `rendre` prend `--taille 25`, `50`, `75`, `100` ou `200`, et `--duree WORK` pour la seule zone de travail. `--bords VITE` accélère le rendu d'un ancien projet, `--bords FIN` lisse au mieux ; sans lui, le kit choisit. `--moteur RAPIDE` calcule aussi un ancien projet avec le moteur 2D, `--moteur BLENDER` s'en passe ; sans lui, le kit choisit.
 
 **La réponse** est une ligne qui commence par `NEMO`, suivie de JSON. Blender écrit autour ses propres messages. En cas d'erreur, le programme sort avec un code différent de 0, à condition d'avoir mis `--python-exit-code 1`.
 

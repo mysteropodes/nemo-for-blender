@@ -1,0 +1,203 @@
+"""L'aperçu en mémoire, calculé par le moteur 2D quand il sait dessiner la compo : la même image que l'export, plusieurs fois plus vite. Au premier refus, Blender la dessine comme avant.
+Lire une compo prend du temps, et peut éteindre dans la vue ce que le moteur dessine lui-même : elle s'ouvre pour une série d'images et se referme avant que Blender reprenne la main (seance)."""
+import os
+import threading
+import time
+import traceback
+import bpy
+from . import apercu_cadre, apercu_cles, apercu_envoi, finesse, rangement, refus_2d, tl_vue
+from .moteur_2d import Moteur, bibliotheque
+
+NOM = "moteur 2D 1"                                     # dans la clé de chaque image : à changer si ses images changent
+LEGER, LONG = .06, .6                                   # secondes : ouvrir sans que cela se sente ; au plus, d'affilée, quand personne ne se sert de Blender
+_moteurs = {}                                           # {(largeur, hauteur): le moteur, ou None pendant qu'il s'ouvre}
+_couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo
+_refus = {}                                             # {compo: (l'état refusé, la raison)}
+_passage = [None]                                      # la texture où l'image arrive avant d'être réduite
+_la = {"compo": None, "scene": None, "long": False, "panne": None, "neuf": True, "temoin": ""}
+
+
+def permis(scene):
+    """Ses images viennent-elles du moteur, s'il ne refuse pas ?"""
+    return _voulu() and finesse.MARQUE in scene and not scene.render.film_transparent and refus_2d.reste(scene) is None and bibliotheque() is not None
+
+
+def nom(scene):
+    return NOM if permis(scene) else ""
+
+
+def raison(scene):
+    """Pourquoi Blender dessine cette compo, ou rien"""
+    return _refus.get(scene.session_uid, (None, ""))[1]
+
+
+# ---------------------------------------------------------------- le moteur
+def _temoin():
+    """Posé le temps d'ouvrir le moteur et de faire sa première image. S'il est encore là au démarrage, la carte graphique a emporté Blender : le moteur ne se rouvre plus tout seul"""
+    return os.path.join(rangement.dossier("moteur_2d"), "ouverture")
+
+
+def _version():
+    q = os.stat(bibliotheque())
+    return f"{bpy.app.version_string} {q.st_size} {int(q.st_mtime)}"
+
+
+def _tombe():
+    """La dernière ouverture, avec ce Blender et cette bibliothèque, n'est pas allée au bout"""
+    try:
+        with open(_temoin(), encoding="utf-8") as h:
+            return h.read() == _version()
+    except OSError:
+        return False
+
+
+def _voulu():
+    x = bpy.context.preferences.addons.get(__package__)
+    if _la["panne"] is None and bibliotheque() is not None:
+        _la["panne"] = _tombe()
+        if _la["panne"]:
+            print("Nemo Kit : le moteur 2D a arrêté Blender la dernière fois, l'aperçu s'en passe. Les préférences du kit peuvent le rallumer.")
+    return not _la["panne"] and (x is None or x.preferences.apercu_moteur)
+
+
+def rallume():
+    """Le réglage vient de changer : on lui redonne sa chance"""
+    ferme()
+    _range()
+    _refus.clear()
+    _la["panne"] = False
+
+
+def _range():
+    try:
+        os.remove(_la["temoin"] or _temoin())
+    except OSError:
+        pass
+
+
+def _ouvre(taille):
+    try:
+        _moteurs[taille] = Moteur(bibliotheque(), *taille)
+    except Exception as e:                              # pas de carte qui convienne : Blender garde l'aperçu
+        print("Nemo Kit, aperçu :", e)
+        _la["panne"] = True
+        _range()
+
+
+def _moteur(scene):
+    """Celui de cette taille. Le premier s'ouvre à côté, en une demi-seconde : None d'ici là"""
+    r = scene.render
+    taille = r.resolution_x, r.resolution_y
+    if taille not in _moteurs:
+        for k in [k for k, m in _moteurs.items() if m is not None]:
+            _moteurs.pop(k).ferme()
+        _moteurs[taille] = None
+        if _la["neuf"]:
+            _la["temoin"] = _temoin()
+            with open(_la["temoin"], "w", encoding="utf-8") as h:
+                h.write(_version())
+        threading.Thread(target=_ouvre, args=(taille,), daemon=True).start()
+    return _moteurs[taille]
+
+
+# ---------------------------------------------------------------- une série d'images
+def seance(scene, longue):
+    """Une série commence. longue : personne n'attend, ou la compo se lit ; on peut prendre le temps d'ouvrir une compo lourde"""
+    _la.update(scene=scene.session_uid, long=longue)
+
+
+def ferme():
+    """La série est finie : la vue retrouve tout ce que la compo ouverte lui avait pris"""
+    c, _la["compo"] = _la["compo"], None
+    if c is not None:
+        t = time.perf_counter()
+        try:
+            c.ferme()
+        except (ReferenceError, RuntimeError) as e:     # le projet a changé pendant la lecture
+            print("Nemo Kit, aperçu :", e)
+        bpy.context.view_layer.update()
+        _couts[_la["scene"]] = _la["cout"] + time.perf_counter() - t
+
+
+def duree(court):
+    """Combien de temps d'affilée calculer : ouvrir une compo lourde ne vaut le coup que pour beaucoup d'images"""
+    cout = _la["cout"] if _la["compo"] is not None else 0
+    return court if cout < LEGER else min(LONG, cout) + cout
+
+
+def _compo(scene):
+    """La compo ouverte, avec tout ce qui ne change pas déjà envoyé. None : pas cette fois"""
+    if _la["compo"] is not None:
+        return _la["compo"]
+    if _couts.get(scene.session_uid, LONG) > LEGER and not _la["long"]:
+        return None
+    m = _moteur(scene)
+    if m is None:
+        return None
+    from . import lit_compo                             # chargé à la première image seulement
+    t = time.perf_counter()
+    if any(o.hide_get() and not o.hide_viewport for o in scene.objects) or tl_vue.guides(scene):
+        raise refus_2d.Refus("un calque ne se voit que dans la vue, ou qu'au rendu")
+    c = lit_compo.ouvre(scene, False)
+    _la.update(compo=c, cout=0)
+    m.fond(*c.fond)
+    c.envoie(m)
+    _la["cout"] = _couts[scene.session_uid] = time.perf_counter() - t
+    return c
+
+
+def _comme_la_vue(c):
+    """Ce que montre la vue est-il ce que montre le rendu ? Un calque choisi hors de sa durée n'y est qu'en fil de fer"""
+    return all(o.hide_render == o.hide_viewport or o.display_type == "WIRE" for o in c.calques_kit)
+
+
+def prend(scene, at, f, texture):
+    """L'image f de la compo, à la taille que garde l'aperçu, ou None : à Blender. texture : de quoi en avoir une de cette taille"""
+    if _la["scene"] != scene.session_uid or not permis(scene) or bpy.context.mode != "OBJECT":
+        return None
+    etat = apercu_cles.version()
+    if _refus.get(scene.session_uid, (None,))[0] == etat:
+        return None
+    from . import lit_instants
+    try:
+        c = _compo(scene)
+        if c is None:
+            return None
+        m = _moteurs[c.largeur, c.hauteur]
+        points = lit_instants.dessine(c, m, f)
+        if not _comme_la_vue(c):
+            raise refus_2d.Refus("un calque ne se voit que dans la vue, ou qu'au rendu")
+        at[3].region_3d.update()
+        q = apercu_cadre.mesure(scene, at)
+        if q is None:
+            return None
+        tex = texture(q[2])
+        if q[2] == (c.largeur, c.hauteur):
+            apercu_envoi.pose(points, tex)
+        else:
+            _passage[0] = apercu_envoi.pose(points, _passage[0])
+            apercu_envoi.reduit(_passage[0], tex)
+        if _la["neuf"]:                                 # la première est passée : la carte s'en sort
+            _la["neuf"] = False
+            _range()
+        return tex
+    except refus_2d.Refus as e:
+        _refus[scene.session_uid] = etat, str(e)
+    except Exception:                                   # un défaut du moteur : plus d'essai jusqu'à la prochaine ouverture de Blender
+        traceback.print_exc()
+        _la["panne"] = True
+        _range()
+    ferme()
+    return None
+
+
+def oublie():
+    """Kit éteint, ou autre projet"""
+    ferme()
+    for k in [k for k, m in _moteurs.items() if m is not None]:
+        _moteurs.pop(k).ferme()
+    _couts.clear()
+    _refus.clear()
+    _passage[0] = None
+    _la.update(scene=None, long=False)
+    apercu_envoi.oublie()

@@ -112,7 +112,7 @@ jobs:
         run: |
           rustup toolchain install "$RUST" --profile minimal --no-self-update
           [ "$RUNNER_OS" = Windows ] && export RUSTFLAGS="-C target-feature=+crt-static"          # sans dépendre des bibliothèques de Visual C++
-          cd moteur_2d; cargo "+$RUST" test --release --locked $([ "$RUNNER_OS" = Linux ] && echo lineaire);          # le conteneur de Linux n'a pas de carte graphique, même simulée
+          cd moteur_2d; cargo "+$RUST" test --release --locked $([ "$RUNNER_OS" = macOS ] || echo lineaire);          # seules les machines macOS ont une carte graphique ; ailleurs, c'est t_rendu_2d qui dessine, avec une carte simulée
           cargo "+$RUST" build --release --locked
           cp "target/release/${{ matrix.sort }}" "../nemo_kit/moteurs/nemo_2d_${{ matrix.fichier }}"
       - if: steps.fait.outputs.cache-hit != 'true'
@@ -184,6 +184,11 @@ jobs:
             Invoke-WebRequest "https://github.com/pal1000/mesa-dist-win/releases/download/25.2.6/mesa3d-25.2.6-release-msvc.7z" -OutFile "$env:RUNNER_TEMP\m.7z"
             7z x "$env:RUNNER_TEMP\m.7z" "-o$env:RUNNER_TEMP\mesa" -y | Out-Null; Copy-Item "$env:RUNNER_TEMP\mesa\x64\*.dll" "$env:RUNNER_TEMP\blender"
           }
+          # le moteur 2D ne connaît que Vulkan : celui de Mesa, déclaré comme un pilote, et l'aiguilleur que Chrome apporte
+          $c = Get-ChildItem "$env:ProgramFiles\Google\Chrome\Application\*\vulkan-1.dll", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\*\vulkan-1.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+          "Vulkan : $c"; if ($c) { Copy-Item $c "$env:RUNNER_TEMP\blender" }
+          @{file_format_version = "1.0.0"; ICD = @{library_path = "$env:RUNNER_TEMP\blender\vulkan_lvp.dll"; api_version = "1.3.0"}} | ConvertTo-Json | Set-Content -Encoding ascii "$env:RUNNER_TEMP\lvp.json"
+          New-Item -Force "HKLM:\SOFTWARE\Khronos\Vulkan\Drivers" | Out-Null; New-ItemProperty -Force "HKLM:\SOFTWARE\Khronos\Vulkan\Drivers" -Name "$env:RUNNER_TEMP\lvp.json" -Value 0 -PropertyType DWord | Out-Null
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress | Out-Null }
       - if: runner.os == 'macOS'
         run: |

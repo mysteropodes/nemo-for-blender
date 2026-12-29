@@ -2,7 +2,7 @@
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_image, apercu_range
+from . import apercu_cadre, apercu_cles, apercu_image, apercu_moteur, apercu_range
 from .apercu_memoire import Reserve, ordre
 from .units import T, gesture, in_comp
 
@@ -63,7 +63,7 @@ def fait(scene, at, f, cle, n):
     q = apercu_image.prend(scene, at, f, n)
     if q is None:
         return False
-    tex, octets = q
+    tex, octets, n = q
     RESERVE.pose(cle, tex, octets, n)
     apercu_image.rends(RESERVE.partis)
     if _vie["chaud"]:                                   # la première paie la mise en route de la carte graphique : elle ne dit rien des suivantes
@@ -193,12 +193,12 @@ def _tour():
 def _remplit(s, p, f, n, soigne):
     at, cles, t, tete = p[0], p[1], time.perf_counter(), s.frame_current
     ici, vue = cles.get(tete), apercu_image.cadrage(s, at)
-    with apercu_image.ailleurs(s, at):
+    with apercu_image.ailleurs(s, at, soigne):
         while True:
             if not fait(s, at, f, cles[f], n):
                 apercu_image.reveille(at)
                 return .5
-            q = suivante(s, p, soigne, tete) if time.perf_counter() - t < TOUR else None
+            q = suivante(s, p, soigne, tete) if time.perf_counter() - t < apercu_moteur.duree(TOUR) else None
             if q is None:
                 break
             f, n = q

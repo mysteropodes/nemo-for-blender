@@ -29,7 +29,7 @@ done
 "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images_4k" 1_,5_ 25 2 2>&1 | note                      # la même chose en 4K
 "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 9_ 25 2>&1 | note                              # flous, ombres et lueurs dans une compo en 4K
 "$BL" -b "$P" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 9_ 2>&1 | note
-"$BL" --factory-startup -P "$ICI/pont/essai_retour.py" -- vue 2>&1 | note                                      # montrer l'image dans la vue de Blender
+"$BL" -P "$ICI/pont/essai_retour.py" -- vue 2>&1 | note                                      # montrer l'image dans la vue de Blender
 "$BL" -b "$P" --python "$ICI/pont/reference.py" -- "$S/kit" 16 1_simple,5_modes_de_fusion "$VUES" 2>&1 | note  # les images du kit, à comparer
 "$BL" -b "$P" --python "$ICI/pont/reference.py" -- "$S/kit" 16 3_textes,4_effets,7_flou_de_mouvement,8_video 25 2>&1 | note
 "$BL" -b --python "$ICI/pont/banc_effets.py" -- "$S/effets.blend" >/dev/null 2>&1                               # images, dégradés, masques, effets de couleur, contours, bords doux, mouvement, vidéos
