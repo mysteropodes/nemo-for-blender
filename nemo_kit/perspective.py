@@ -15,12 +15,13 @@ CROQUIS = {"ROOM": ("2", ((-1500, -40), (1900, -40), (0, 1100)), ((-6, -1.5, -6)
 
 
 class Decor:
-    """Tout ce qui fait un décor : sorte, nombre de fuites, leurs places, la profondeur (une seule fuite), la boîte, la hauteur de l'œil, la taille de la compo"""
-    __slots__ = ("sorte", "n", "V", "f", "bas", "haut", "oeil", "w", "h")
+    """Tout ce qui fait un décor : sorte, nombre de fuites, leurs places, la profondeur (une seule fuite), la boîte, la hauteur de l'œil, la taille de la compo, et (une seule fuite) la plongée et le penché"""
+    __slots__ = ("sorte", "n", "V", "f", "bas", "haut", "oeil", "w", "h", "pose")
 
-    def __init__(self, sorte, n, V, f, bas, haut, oeil, w, h):
+    def __init__(self, sorte, n, V, f, bas, haut, oeil, w, h, pose=(0, 0)):
         self.sorte, self.n, self.f, self.oeil, self.w, self.h = sorte, int(n), float(f), float(oeil), w, h
         self.V, self.bas, self.haut = np.array(V, float), np.array(bas, float), np.array(haut, float)
+        self.pose = np.array(pose, float)
 
     def copie(self):
         return copy.deepcopy(self)
@@ -89,11 +90,23 @@ def norme(v):
     return v / np.linalg.norm(v)
 
 
+def tourne(plongee, tour, penche, face=False):
+    """Les trois directions vues par un œil qui regarde ainsi, en degrés. face : le mur du fond est en face (une seule fuite)"""
+    p, t, r = (math.radians(q) for q in (plongee, tour, penche))
+    A = np.array(((-math.sin(t), -math.sin(p) * math.cos(t), math.cos(p) * math.cos(t)), (0, math.cos(p), math.sin(p)), (math.cos(t), -math.sin(p) * math.sin(t), math.cos(p) * math.sin(t))))
+    if face:
+        A[:, 0] *= -1
+    return np.c_[A[:, 0] * math.cos(r) - A[:, 1] * math.sin(r), A[:, 0] * math.sin(r) + A[:, 1] * math.cos(r), A[:, 2]]
+
+
 def camera(D):
     """(centre, distance, les trois directions en lignes), ou rien si aucune caméra ne voit ces points de fuite"""
     a, b, c = D.V
     if D.n == 1:
-        return a, D.f, np.eye(3)
+        if not D.pose.any():
+            return a, D.f, np.eye(3)
+        A = tourne(D.pose[0], 90, D.pose[1], True)
+        return a - D.f * A[2, :2] / A[2, 2], D.f, A
     d = b - a
     L = float(np.linalg.norm(d))
     if d[0] < 200 * D.u:
@@ -167,7 +180,7 @@ def fuites(C):
 # ---------------------------------------------------------------- les faces
 def faces(D):
     """Les faces quadrillées"""
-    return (SOL, GAUCHE, DROITE, FOND) if D.n == 1 else (SOL, GAUCHE, AVANT) if D.dehors else (SOL, DROITE, FOND)
+    return (SOL, GAUCHE, DROITE, FOND) if D.n == 1 else (SOL, GAUCHE, AVANT, *([PLAFOND] if D.bas[1] > 0 else [])) if D.dehors else (SOL, DROITE, FOND)
 
 
 def face(D, C, s):
@@ -179,7 +192,7 @@ def faces_sous(D, C, S):
     """La face sous chacun de ces points"""
     S = np.atleast_2d(np.asarray(S, float))
     best, out = np.full(len(S), np.inf), np.zeros(len(S), int)
-    for n in (*faces(D), *([PLAFOND] if D.sorte == "ROOM" else [])):
+    for n in (*faces(D), *([PLAFOND] if D.sorte == "ROOM" and D.bas[1] < 0 else [])):
         k, haut = PLAN[n]
         X = touches(C, S, k, D.cote(k, haut))
         with np.errstate(invalid="ignore"):
@@ -286,17 +299,25 @@ def coins(D):
 def tire(D, i, s):
     """Le coin i va sous la main, en s → le nouveau décor, ou None si ce n'est pas possible"""
     N, C, b = D.copie(), camera(D), D.haut
-    if D.n == 1:                                        # le fond est un rectangle à l'écran : les deux autres bords ne bougent pas
+    if D.n == 1:                                        # le bord d'en face ne bouge pas
         Q = [lieu(C, x) for x in coins(D)]
-        x, y = [Q[0][0], Q[1][0]], [Q[2][1], Q[0][1]]
-        x[i % 2], y[1 if i < 2 else 0] = s
+        q, j = Q[i ^ 1], i % 2
+        x, y = [q[0], s[0]] if j else [s[0], q[0]], [s[1], Q[i ^ 2][1]] if i > 1 else [Q[i ^ 2][1], s[1]]
         if x[1] - x[0] < 40 * D.u or y[1] - y[0] < 40 * D.u:
             return None
-        p = touche(C, (x[0], y[1]), 1, b[1])
-        if p is None or not 1.5 < p[2] < 90:
+        if i < 2:                                       # au sol : la profondeur suit, le plafond et l'autre mur restent où ils sont à l'écran
+            p = touche(C, s, 1, b[1])
+            if p is None or not 1.5 < p[2] < 90:
+                return None
+            t, o = touche(C, Q[i ^ 2], 2, p[2]), touche(C, q, 2, p[2])
+            t = None if t is None else t[1]
+        else:
+            p, o = touche(C, s, 2, b[2]), coins(D)[i ^ 1]
+            t = None if p is None else p[1]
+        if t is None or o is None or t > b[1] - .3:
             return None
-        r, t = touche(C, (x[1], y[1]), 2, p[2]), touche(C, (x[0], y[0]), 2, p[2])
-        N.bas, N.haut = np.array((p[0], t[1], p[2] - (b[2] - D.bas[2]))), np.array((r[0], b[1], p[2]))
+        z = p[2]
+        N.bas, N.haut = np.array((min(p[0], o[0]), t, z - (b[2] - D.bas[2]))), np.array((max(p[0], o[0]), b[1], z))
         return N
     r, sens, loin = D.attache(), 1 if D.dehors else -1, N.haut if D.dehors else N.bas
     if i == 0:
@@ -313,7 +334,7 @@ def tire(D, i, s):
     if p is None:
         return None
     if i == 1:
-        if p[1] > -.2:
+        if p[1] > b[1] - .3:
             return None
         N.bas[1] = max(p[1], -60)
         return N
@@ -325,7 +346,7 @@ def tire(D, i, s):
 
 def horizon(D):
     """(un point, une direction)"""
-    return D.V[0], np.array((1., 0.)) if D.n == 1 else norme(D.V[1] - D.V[0])
+    return D.V[0], np.array((math.cos(math.radians(D.pose[1])), math.sin(math.radians(D.pose[1])))) if D.n == 1 else norme(D.V[1] - D.V[0])
 
 
 # ---------------------------------------------------------------- caler sur une image

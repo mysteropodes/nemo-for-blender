@@ -65,6 +65,15 @@ def decor(k):
     return True
 
 
+def droit():
+    """Le décor à hauteur d'œil, s'il est vu d'ailleurs"""
+    r = S().ak_regard
+    if not r.plongee:
+        return False
+    r.plongee = 0
+    return True
+
+
 def mur():
     """Un premier trait sur le mur, si l'étape a été passée"""
     from . import bucket, strokes2d
@@ -93,6 +102,8 @@ backdrop = Course("decor", "Un décor en perspective", feuille, [
          at.framed, strokes, bigger, lambda: every(pret(), decor("ROOM"))),
     Step("Bouge le coin", "Tire le coin de la pièce : ton trait reste sur son mur.",
          lambda: poignee("d0"), lambda: place("d0"), moved, lambda: every(pret(), decor("ROOM"), mur())),
+    Step("Change de point de vue", "Repasse sur Perspective, puis clique sur Contre-plongée : ton dessin se voit d'en bas.",
+         lambda: flot("persp", "do", "O_CONTRE"), lambda: S().ak_regard.plongee, lambda was, now: now < 0 and now != was, lambda: every(pret(), decor("ROOM"), droit())),
     Step("Ajoute un personnage", "Repasse sur Perspective, puis clique sur Ajouter un personnage : il donne l'échelle.",
          lambda: flot("persp", "do", "D_MAN"), gens, bigger, lambda: every(pret(), decor("ROOM"))),
 ], end="‹Maj› garde le trait à main levée. « Caler sur une image » accorde le décor à une photo posée dessous.", tip="Une pièce, une rue ou un immeuble pour dessiner dedans")

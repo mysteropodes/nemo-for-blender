@@ -785,6 +785,8 @@ l t_scripts_texte
 l t_poses_os
 f poses_os_ecran
 l t_decor2d
+l t_decor_vue
 f decor2d_ecran
+f decor_vue_ecran
 l t_cadrage
 f cadrage_ecran

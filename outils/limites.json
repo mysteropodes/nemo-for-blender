@@ -3,6 +3,7 @@
   "calcul": [
    "palette_fichiers",
    "perspective",
+   "perspective_vue",
    "accord",
    "cles_forme",
    "ai_couleurs",
@@ -502,6 +503,7 @@
   ],
   "interface": [
    "guides_decor",
+   "guides_vue",
    "cadrage_ui",
    "media_lu",
    "parcours_lecons_088",
