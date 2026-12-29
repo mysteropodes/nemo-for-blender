@@ -4,7 +4,7 @@ Pinceau d'ombre : des traits de couleur qui séparent les zones pour le pot, vis
 import time
 import bpy
 import numpy as np
-from . import anim2d, brosse_trait, brosses, bucket, canvas, cases, couleurs_dessin, guides2d, liens, paint, trait_rempli
+from . import anim2d, brosse_trait, brosses, bucket, canvas, cases, couleurs_dessin, guides2d, guides_decor, liens, paint, trait_rempli
 from .comp import PX, frame
 from .reperes import T, in_comp
 from .traits_pose import add, flat, mene, plane, rewrite, take
@@ -85,6 +85,7 @@ def finish(context, o, n, straight=False):
             rows = list(range(k + len(new)))
         else:
             rows += new
+    guides_decor.tient(s, o, dr, rows, k)
     done = 0
     if f.multi:
         src = take(dr, rows)
@@ -354,7 +355,9 @@ class AK_OT_stroke(Geste, bpy.types.Operator):
 
     def invoke(self, context, event):
         o, s, f = context.object, context.scene, context.scene.ak_flot
-        lay = o.data.layers.active
+        lay, libre = o.data.layers.active, event.shift and tool(context) == "BRUSH"
+        if libre and not guides_decor.allume(s):         # Maj lisse les traits, comme dans Blender ; dans un décor, elle dessine à main levée
+            return {"PASS_THROUGH"}
         if lay.lock or lay.hide:
             self.report({"WARNING"}, "Ce sous-calque est verrouillé ou masqué")
             return {"CANCELLED"}
@@ -380,7 +383,7 @@ class AK_OT_stroke(Geste, bpy.types.Operator):
             d, i, q = guides2d.touch(R, closed, p)
             if d * self.k < 16 * (T().px(1) if T() else 1):
                 self.rule, self.rank, self.P[0] = (R, closed), i, q
-        self.axes = guides2d.axes(f, p) if f.persp and self.kind in {"BRUSH", "G_LINE"} and self.rule is None else []
+        self.axes = guides2d.axes(f, p) if f.persp and self.kind in {"BRUSH", "G_LINE"} and self.rule is None and not libre else []
         self.home = plane(o, s)[1]
         live.update(o=o.name, n=n, on=True)
         dr = bucket.shown(lay, self.fr)
@@ -478,8 +481,8 @@ def register():
     kc = bpy.context.window_manager.keyconfigs.addon
     if kc:
         km = kc.keymaps.new(name="Grease Pencil Draw Mode", space_type="EMPTY")
-        for n in ("nemo_kit.stroke", "nemo_kit.stroke_guided"):
-            keys.append((km, km.keymap_items.new(n, "LEFTMOUSE", "PRESS")))
+        for n, shift in (("nemo_kit.stroke", False), ("nemo_kit.stroke", True), ("nemo_kit.stroke_guided", False)):
+            keys.append((km, km.keymap_items.new(n, "LEFTMOUSE", "PRESS", shift=shift)))
         for n in LINES:
             km = kc.keymaps.new(name=n, space_type="VIEW_3D", region_type="WINDOW")
             for shift in (False, True):
