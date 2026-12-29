@@ -26,6 +26,8 @@ def _ecrit(dr, name, v):
 
 def bouts(dr):
     """Où commence chaque trait dans la liste des points, et où finit le dernier"""
+    if not len(dr.strokes):                             # un dessin vide : Blender annonce un début, et n'en donne pas
+        return np.zeros(1, np.int32)
     v = np.empty(len(dr.curve_offsets), np.int32)
     dr.curve_offsets.foreach_get("value", v)
     return v

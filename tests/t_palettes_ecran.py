@@ -27,4 +27,12 @@ pas(lambda: B.garder("", "Encore", NUIT), onglet("BIBLIO"), *att, lambda: (setat
 def prend():
     with vue(): X.palette_prendre(chemin="Clients/Café Lune/Réseaux.ase")
 pas(prend, *att, lambda: ok("prise : montrée dans le projet", wm.ak_pal_lieu == "PROJET" and P.current().dossier == "Clients/Café Lune"), shot("pa_6_prise"), op("palette_ecrire"), *att, *att, shot("pa_7_fichier"))
+# un nouveau dossier se voit dès qu'il est créé, sans rien toucher d'autre
+from bl_ext.user_default.nemo_kit import palette_volet as PV
+VU = []; arbre = PV.arbre
+def note(L, dossiers=()): VU.append(tuple(dossiers)); return arbre(L, dossiers)
+def tape():
+    for c in "Neuf": W().event_simulate("A", "PRESS", unicode=c); W().event_simulate("A", "RELEASE")
+pas(esc, *att, onglet("BIBLIO"), *att, lambda: setattr(PV, "arbre", note), op("palette_biblio", do="NEW"), *att, tape, lambda: touche("RET"), lambda: touche("RET"), *att, shot("pa_8_dossier"),
+    lambda: ok("un nouveau dossier se voit tout de suite", "Neuf" in B.dossiers() and VU and "Neuf" in VU[-1], (B.dossiers(), VU[-1:])))
 deroule(Q)

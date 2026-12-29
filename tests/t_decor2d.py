@@ -48,6 +48,7 @@ C0, C1 = pp.camera(D0), pp.camera(D1); n = F[0].value
 att = lambda D0, D1, Q, n: pp.repose(D1, pp.releve(D0, np.array(Q, float), [n] * len(Q)), [n] * len(Q))
 ok("pendant le geste : le dessin visible suit", near(lu(dr, 0), att(D0, D1, mur, n), .1) and near(lu(dr, 1), att(D0, D1, sol, 1), .1), lu(dr, 0)[0]); ok("le trait libre ne bouge pas", near(lu(dr, 2), [(100, 100), (200, 200)]))
 d9 = lay.frames[1].drawing; ok("l'autre dessin attend", near(lu(d9, 0), mur)); g.lache(f, old, False); ok("au relâcher : lui aussi", near(lu(d9, 0), att(D0, D1, mur, n), .1))
+vide = o.data.layers.new("vide"); o.data.layers.active = lay; [vide.frames.new(k) for k in (1, 9)]; ok("un dessin vide ne tient à rien", ps.tient(vide.frames[0].drawing) is None and list(ps.bouts(vide.frames[0].drawing)) == [0])      # un calque de peinture commence souvent ainsi
 old = g.prise(f); g.rend(f, old); g.move(f, "d0", -120, 40); ok("le coin emmène le dessin", not near(lu(dr, 0), att(D0, D1, mur, n), 5) and near(P()["d0"], (770 - 120, 790 + 40), .3), P()["d0"]); g.lache(f, old, True)
 ok("abandon : tout revient", near(lu(dr, 0), att(D0, D1, mur, n), .1) and near(gd.lit(s).bas, D1.bas, 1e-4))
 for k in range(6): old = g.prise(f); g.rend(f, old); g.move(f, "horizon", 0, -10); g.lache(f, old, False)
