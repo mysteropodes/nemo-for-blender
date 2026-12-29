@@ -359,7 +359,8 @@ class Compo:
         if (np.diff(z[rang]) < 1e-6).any():
             raise refus.Refus("deux calques sont à la même hauteur")
         if not droit:
-            lit_perspective.verifie(self.objets)
+            q = {self._maitres[i] for i, _d in self._decale} if self.decor is None else ()
+            lit_perspective.verifie(self.objets, [self.objets[j] for j in q if vu[j] and penche[j]])
         self._niveaux = M[:n, 2, 3] + M[:n, 2, 2] * self._z[:n]
         V[:, :, 3] += V[:, :, 2] * self._z[:, None]     # le plan du calque
         V[n:, 2] = V[self._dessus[n:], 2]

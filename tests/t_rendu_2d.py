@@ -43,4 +43,6 @@ def casse(compo, m, f, *k):
     return vrai(compo, m, f, *k)
 film_2d.lit_instants.dessine = casse; exporte("panne"); film_2d.lit_instants.dessine = vrai
 ok("une panne au milieu du film : Blender le refait en entier", par() == "Blender" and "en route" in rendu_2d.dernier["raison"] and repris == [1], rendu_2d.dernier); ok("et c'est bien son image", *pareil("panne", "blender", .01)); ok("rien ne reste après la panne", compte() == avant, (avant, compte()))
+q = r; C.view_layer.objects.active = q; q.select_set(True); O.fx_add("EXEC_DEFAULT", kind="shadow"); exporte("ombre"); ok("une ombre, calque bien en face : le moteur", par() == "moteur 2D", rendu_2d.dernier)
+q.rotation_euler.x = .6; exporte("penchee"); ok("l'ombre d'un calque penché, que le kit fait passer devant : Blender", par() == "Blender" and rendu_2d.dernier["raison"], rendu_2d.dernier); q.rotation_euler.x = 0
 del sc[finesse.MARQUE]; exporte("vieux"); ok("un ancien projet : Blender, comme avant", par() == "Blender", rendu_2d.dernier); exporte("vieux2", moteur="RAPIDE"); ok("un ancien projet, moteur demandé", par() == "moteur 2D", rendu_2d.dernier)

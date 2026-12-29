@@ -172,8 +172,10 @@ def plan_du_cache(O, X):
     return O[:, [0, 1, 3]] @ np.linalg.inv(A)
 
 
-def verifie(objets):
-    """Ce qu'une compo en 3D ne permet pas encore"""
+def verifie(objets, ombres):
+    """Ce qu'une compo en 3D ne permet pas encore. ombres : les calques penchés qui ont une ombre"""
+    for o in ombres:                                    # le kit la fait passer devant son calque quand il penche : la même image que Blender, ou rien
+        refus.non("ombre d'un calque penché", o)
     special = refus.kit("fusion_ordre").special
     for o in objets:
         if special(o):
