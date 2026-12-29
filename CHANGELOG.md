@@ -50,6 +50,7 @@
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
 - A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.
+- A text made by a .jsx script now sits with its first line on the layer's position, as the script expects: it came out half a capital letter too low.
 - A .jsx script finds an installed font by its name (such as ArialMT) even if no layer uses it yet.
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
 - In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.

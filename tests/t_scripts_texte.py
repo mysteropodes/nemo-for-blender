@@ -30,6 +30,8 @@ else:
     r = joue('var l=app.project.activeItem.layers.addText("H"),p=l.property("Source Text"),t=p.value;t.fontSize=100;t.font="%s";t.tracking=100;p.setValue(t);var q=p.value;$.writeln(q.font+" "+Math.round(q.fontSize)+" "+Math.round(q.tracking));l.name="Corps";' % L[0])
     q = bpy.data.objects["Corps"]; C.view_layer.update(); haut = q.dimensions.y * PX
     ok("la police se charge toute seule", sysfonts.key(sysfonts.sfnt(bpy.path.abspath(q.data.font.filepath))[3]) == sysfonts.key(L[0]) and r.log[-1:] == [L[0] + " 100 100"], (q.data.font.filepath, r.log, r.err)); ok("100 points : une capitale de 69 à 72 pixels", 68 < haut < 73, haut)
+    z = lambda: [v[1] * PX for v in q.bound_box]; ok("la position du calque est sur la ligne d'écriture", abs(min(z())) < 1 and max(z()) > 60, (min(z()), max(z())))
+    q.data.body = "H\nH"; C.view_layer.update(); ok("à deux lignes, sur la première", 60 < max(z()) < 75 and min(z()) < -60, (min(z()), max(z())))
     q.data.body = "HH"; C.view_layer.update(); a = q.dimensions.x; q.data.space_character = 1; C.view_layer.update(); ok("une approche de 100 : un dixième du corps", abs((a - q.dimensions.x) * PX - 10) < .3, (a - q.dimensions.x) * PX)
     avant = q.data.size; r = joue('var l=app.project.activeItem.layer("Corps"),p=l.property("Source Text"),t=p.value;t.text="autre";p.setValue(t);t=p.value;t.font="PoliceQuiNexistePas";p.setValue(t);'); ok("une police absente se note, le texte garde la sienne et sa taille", not r.err and abs(q.data.size - avant) < 1e-5 and "PoliceQuiNexistePas" in str(vars(r)), (r.err, q.data.size, avant))
 print("FIN")

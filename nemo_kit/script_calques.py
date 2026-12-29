@@ -196,6 +196,7 @@ def add(s, what, a):
             o["ak_trace"] = 0.0
         if what == "TEXT":
             o.data.body = a.get("text", "")
+            o.data.align_y = "TOP_BASELINE"             # comme dans After : la position du calque est sur la première ligne d'écriture, pas au milieu des lettres
         if a.get("name"):
             o.name = a["name"]
         T().give_span(o, s)
