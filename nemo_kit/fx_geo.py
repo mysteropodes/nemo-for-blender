@@ -344,10 +344,11 @@ def soft(net, solid, blur, mode, letters=False):
     return letter(net, grid, solid, 16) if letters else grid
 
 
-def halo(net, geo, I, letters=False, under=False, soften=None):
+def halo(net, geo, I, letters=False, under=False, soften=None, place=None):
     """Ombre, lueur ou flou. « Sorte » : 0 = derrière le calque, 1 = remplace le calque.
     under : le flou passe un rien sous le contour. À la même profondeur, Blender dessinait l'un ou l'autre en dernier, au hasard.
-    soften(silhouette, rayon, calque entier) : le flou fin de fx_flou.py, à la place de celui d'ici."""
+    soften(silhouette, rayon, calque entier) : le flou fin de fx_flou.py, à la place de celui d'ici.
+    place(net, dessin, décalage) : le décalage de fx_juste.py, qui garde l'ombre derrière un calque penché."""
     main, solid, _c, halos = split(net, geo, I["Matière"])
     alone = net("FunctionNodeCompare", {0: I["Sorte"], 1: .5}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
     # le flou remplace le remplissage ; un contour garde sa couleur et reste net par-dessus
@@ -363,6 +364,8 @@ def halo(net, geo, I, letters=False, under=False, soften=None):
     d = px(net, I["Distance"])
     off = net.xyz(net.math("MULTIPLY", net.math("SINE", t), d), net.math("MULTIPLY", net.math("COSINE", t), d), net.math("SUBTRACT", net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003), UNDER) if under else net.math("MULTIPLY", net.math("SUBTRACT", I["Sorte"], 1.0), .003))
     shape = net("GeometryNodeSetMaterial", {"Geometry": shape, "Material": I["Matière 2"]}).outputs[0]
+    if place:
+        shape, off = place(net, shape, off)
     # en instance : le cadre du calque ne compte pas l'ombre, et Blender la trie derrière lui
     shape = net("GeometryNodeTranslateInstances", {0: net("GeometryNodeGeometryToInstance", {0: shape}).outputs[0], "Translation": off, "Local Space": False}).outputs[0]
     shape = net("GeometryNodeStoreNamedAttribute", {0: shape, "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]

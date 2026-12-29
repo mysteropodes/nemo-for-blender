@@ -5,7 +5,7 @@ import os
 import time
 from collections import Counter
 import bpy
-from . import fx, fx_pile, fx_table, mattes, mattes_image, precomp, sysfonts
+from . import fx, fx_juste, fx_pile, fx_table, mattes, mattes_image, precomp, sysfonts
 from .aplats import flat_material
 from .comp import PX, drop_scene, setup
 from .dossier_effets import BLOC
@@ -205,6 +205,7 @@ class Build:
 
     def effect(self, o, i, kind, vals):
         vals = {"qualite": 1.0, **vals} if kind in fx_table.FINE else vals
+        fx_juste.marque(o, i, kind)
         for q in fx_table.FX[kind][3]:
             if q[2] != fx_table.L:
                 fx.declare(o, i, q)

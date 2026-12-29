@@ -54,6 +54,9 @@
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
 - In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
 - Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
+- **Brightness and Contrast** on an effects layer now does what it does on a layer: it counted a hundred times too little.
+- The shadow of a layer turned in 3D stays behind it: depending on the angle, it covered the layer.
+  In your existing projects, these two effects keep their picture as it was. To get the right one, remove the effect and add it again.
 - **Stroke without a fill in a placed comp**: the stroke took the color of the layer instead of its own. In an existing project, turn the stroke off and on in the original comp.
 - **Stroke made of small crossing paths**: some small drawings, such as the bars of a window, were filled in completely.
 - **Import of dense drawings** (`.svg`, `.ai`): a shape made of thousands of points could come in with its inside and outside swapped.

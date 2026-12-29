@@ -15,6 +15,7 @@ l t_rive_options
 l t_relit
 l t_script_premier
 l t_ombres
+l t_effets_justes
 l t_finesse
 f nommer_ecran 1
 f nommer_ecran 2

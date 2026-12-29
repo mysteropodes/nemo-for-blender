@@ -3,7 +3,7 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import decor_objets, curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
+from . import decor_objets, curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_juste, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
@@ -216,6 +216,7 @@ def paste_fx(context, o, d, frame, fps):
         del o[fx_pile.prop(i, "groupe")]
     if kind in fx_table.FINE and "qualite" not in d["raw"]:   # copié d'un projet d'avant : son flou reste le même
         o[fx_pile.prop(i, "qualite")] = 0.0
+    fx_juste.ancien(o, i, d["raw"])
     if d["shape"]:
         fx_grains_vie.write(fx_grains_vie.tree(o, i), d["shape"]) if kind == "grains" else curves.points(o, i, d["shape"])
     if d["lut"] and not fx_lut.find(o, i, d["lut"]):

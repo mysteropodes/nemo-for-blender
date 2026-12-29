@@ -97,7 +97,7 @@ def veil(net):
     return (a + (v - a) * k.over(.5)).v
 
 
-def pose(letters, under):
+def pose(letters, under, place=None):
     """Le groupe d'une ombre, d'une lueur ou d'un flou fins"""
-    name = "Halo fin" + " (lettres)" * bool(letters) + " (sous le contour)" * under
-    return group(name, INPUTS, lambda net, geo, I: halo(net, geo, I, letters, under, lambda s, blur, whole: seat(net, soft(net, s, blur, I["Large"], I["Bords mêlés"], letters), whole)))
+    name = "Halo fin" + " (lettres)" * bool(letters) + " (sous le contour)" * under + " (penché)" * bool(place)
+    return group(name, INPUTS, lambda net, geo, I: halo(net, geo, I, letters, under, lambda s, blur, whole: seat(net, soft(net, s, blur, I["Large"], I["Bords mêlés"], letters), whole), place))

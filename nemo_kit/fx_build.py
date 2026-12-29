@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_flou, fx_lentille, fx_noir, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_flou, fx_juste, fx_lentille, fx_noir, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop, stack
@@ -326,9 +326,10 @@ class Pile:
         """Ombre, lueur, flou ou contour progressif : le même groupe pour tous"""
         order, letters = self.order, self.letters
         under = self.has_stroke and kind in ("blur", "feather")          # un groupe à part : les flous sans contour, et ceux des vieux projets, gardent le leur
-        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under
+        place = fx_juste.pose if kind == "shadow" and fx_juste.est(self.o, i, self.homes.get(i)) else None
+        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under + " (penché)" * bool(place)
         fine = fx_flou.fine(self.o, i, self.homes.get(i))
-        m.node_group = fx_flou.pose(letters, under) if fine else group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under))
+        m.node_group = fx_flou.pose(letters, under, place) if fine else group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under, place=place))
         if kind == "feather" and plume_masque.used(self.o):
             m.node_group = group("Contour progressif (plume)", HALO, plume_masque.melt)
         link, over = {"Rayon": prop(i, {"shadow": "lissage", "feather": "doux"}.get(kind, "rayon"))}, kind in ("blur", "feather")

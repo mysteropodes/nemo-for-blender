@@ -1,6 +1,6 @@
 # Every file
 
-The 808 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 809 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -272,6 +272,7 @@ The comp, its layers, the effects, the render.
 | `fx_grains_trace.py` | La trace d'un effet Particules : un maillage caché, un point par image, qui dit combien de grains sont nés, où était l'émetteur et ce que valaient les réglages à cet instant |
 | `fx_grains_vie.py` | La vie d'un grain : sa taille, son opacité et sa couleur de la naissance à la fin |
 | `fx_grains_vol.py` | Où est un grain à un âge donné : une formule, sans mémoire |
+| `fx_juste.py` | Deux effets rendus faux avant la 0.8.8, justes sur un effet ajouté depuis |
 | `fx_lentille.py` | Courbure d'objectif et brume de chaleur : où chaque pixel d'une image va lire, et où va chaque point d'une forme |
 | `fx_lut.py` | Table de couleurs (.cube) : l'étalonnage d'un film, posé sur un calque ou sur toute la compo |
 | `fx_maille.py` | Maillage souple : une grille de points posée sur le calque |

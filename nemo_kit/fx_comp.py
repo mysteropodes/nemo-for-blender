@@ -2,7 +2,7 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import fx_brule, fx_cassette, fx_dedans, fx_echelle, fx_lentille, fx_motifs, fx_palette, fx_papier, fx_plus, fx_remue, fx_tons, fx_trames, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
+from . import fx_brule, fx_cassette, fx_dedans, fx_echelle, fx_juste, fx_lentille, fx_motifs, fx_palette, fx_papier, fx_plus, fx_remue, fx_tons, fx_trames, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
 from .fx_calques import CUT, NAME, adjusts, ours
 from .fx_pile import prop, stack
 from .net import Net
@@ -109,6 +109,8 @@ def step(net, o, i, kind, img, scene, px=None):
         return net("CompositorNodeAlphaOver", {"Background": img, "Foreground": n.outputs[0]}).outputs[0]     # au bord du cadre, le flou va chercher du vide
     if kind == "hue":
         return net("CompositorNodeHueSat", {"Image": img, "Hue": net.math("FRACT", v("teinte", 1 / 360, .5)), "Saturation": v("sat", .01, 1.0), "Value": v("lum", .01, 1.0)}).outputs[0]
+    if kind == "bright" and fx_juste.est(o, i):
+        return fx_juste.contraste(net, img, v("lum", .01), v("con", .01))
     if kind == "bright":
         return net("CompositorNodeBrightContrast", {"Image": img, "Brightness": v("lum", .01), "Contrast": v("con", .01)}).outputs[0]
     if kind == "tint":
@@ -139,7 +141,7 @@ def layer(net, o, fx, img, scene, apart=False, px=None):
     if px is None and any(k in SPREAD for _i, k, _on in fx):
         px = fx_echelle.pixels(net, img, scene)
     for i, kind, _on in fx:
-        if apart and kind not in SPREAD:
+        if (apart or kind == "bright" and fx_juste.est(o, i)) and kind not in SPREAD:
             a = net("CompositorNodeSeparateColor", {0: img}).outputs["Alpha"]
             full = net("CompositorNodeSetAlpha", {"Image": net("CompositorNodePremulKey", {"Image": img, "Type": "To Straight"}).outputs[0], "Alpha": 1.0, "Type": "Replace Alpha"}).outputs[0]
             img = net("CompositorNodeSetAlpha", {"Image": step(net, o, i, kind, full, scene, px), "Alpha": a, "Type": "Apply Mask"}).outputs[0]
