@@ -2,14 +2,16 @@
 //! La mise en place de la carte et du rendu vient de `native-engine/src/compositor.rs` de Nemo (même licence).
 //! Là-bas chaque calque fondu a sa propre texture ; ici le dernier nuanceur connaît les modes du kit, donc un seul passage suffit.
 
+use crate::halos::{self, Halos, Pret};
+use crate::peintures::Peinture;
 use crate::retour::Retour;
 use std::collections::HashMap;
 use std::time::Instant;
 use vello::kurbo::{Affine, BezPath, Rect, Shape};
-use vello::peniko::{Blob, BlendMode, Brush, Color, Compose, Fill, ImageAlphaType, ImageBrush, ImageData, ImageFormat, ImageQuality, Mix};
+use vello::peniko::{BlendMode, Brush, Color, Compose, Fill, ImageBrush, Mix};
 use vello::{wgpu, AaConfig, AaSupport, RenderParams, Renderer, RendererOptions, Scene};
 
-/// 48 octets, l'ordre du contrat
+/// 64 octets, l'ordre du contrat
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Calque {
@@ -18,21 +20,26 @@ pub struct Calque {
     opacite: f32,
     couleur: [f32; 3],
     matrice: [f32; 6],
+    genre: u32,
+    rayon: f32,
+    peinture: u32,
+    vide: u32,
 }
 
-/// Les modes de fusion_modes.ORDER
-const MODES: u32 = 32;
-/// Le plus grand côté d'une image : au-delà, Vello la laisserait de côté sans le dire
-const PLAQUE: u32 = 8192;
-/// STENCIL_ALPHA et STENCIL_LUMA
-const DEHORS: [u32; 2] = [28, 29];
+/// Les genres au-delà des formes et des halos
+const OUVRE: u32 = 3;
+const FERME: u32 = 4;
+
+/// Les modes de fusion_modes.ORDER, puis ceux du moteur (fabrique_modes.PLUS)
+const MODES: u32 = 37;
+const LUMIERE: u32 = 32;
+/// STENCIL_ALPHA, STENCIL_LUMA et GARDE : ils effacent aussi ce qui est hors du calque
+const DEHORS: [u32; 3] = [28, 29, 33];
 
 struct Forme {
     trace: BezPath,
     boite: Rect,
     regle: Fill,
-    /// une image à la place de la couleur unie du calque
-    image: Option<ImageBrush>,
 }
 
 pub struct Moteur {
@@ -45,6 +52,10 @@ pub struct Moteur {
     rendu: Renderer,
     scene: Scene,
     formes: HashMap<u32, Forme>,
+    peintures: HashMap<u32, Peinture>,
+    halos: Halos,
+    /// l'image où sont rangés tous les halos
+    grande: Option<ImageBrush>,
     texture: wgpu::Texture,
     vue: wgpu::TextureView,
     retour: Retour,
@@ -116,7 +127,8 @@ impl Moteur {
         });
         let vue = texture.create_view(&Default::default());
         let retour = Retour::nouveau(&carte, largeur, hauteur);
-        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), texture, vue, retour })
+        let halos = Halos::nouveau(&carte);
+        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, grande: None, texture, vue, retour })
     }
 
     pub fn carte(&self) -> String {
@@ -148,56 +160,125 @@ impl Moteur {
         }
         let boite = trace.bounding_box();
         let regle = if regle == 1 { Fill::EvenOdd } else { Fill::NonZero };
-        self.formes.insert(numero, Forme { trace, boite, regle, image: None });
+        self.formes.insert(numero, Forme { trace, boite, regle });
+        self.halos.forme(numero, tailles, points);
         Ok(())
     }
 
-    /// Un calque fait de pixels : couleurs multipliées par l'opacité en linéaire puis codées en sRGB, première ligne en haut
-    pub fn plaque(&mut self, numero: u32, largeur: u32, hauteur: u32, pixels: Vec<u8>) -> Result<(), String> {
-        if largeur == 0 || hauteur == 0 || largeur > PLAQUE || hauteur > PLAQUE {
-            return Err(format!("image {numero} : taille impossible, {largeur} × {hauteur}"));
-        }
-        let boite = Rect::new(0.0, 0.0, f64::from(largeur), f64::from(hauteur));
-        let image = ImageData { data: Blob::from(pixels), format: ImageFormat::Rgba8, alpha_type: ImageAlphaType::AlphaPremultiplied, width: largeur, height: hauteur };
-        self.formes.insert(numero, Forme { trace: boite.to_path(0.1), boite, regle: Fill::NonZero, image: Some(ImageBrush::new(image)) });
-        Ok(())
+    pub fn peinture(&mut self, numero: u32, p: Peinture) {
+        self.peintures.insert(numero, p);
     }
 
     fn empile(&mut self, calques: &[Calque]) -> Result<(), String> {
+        let mut prets = self.halos(calques)?.into_iter();
         self.scene.reset();
-        let partout = Rect::new(0.0, 0.0, f64::from(self.largeur), f64::from(self.hauteur));
+        let mut ouverts = 0u32;
         for c in calques {
-            let f = self.formes.get(&c.forme).ok_or_else(|| format!("forme {} jamais envoyée", c.forme))?;
             if c.mode >= MODES {
                 return Err(format!("mode de fusion {} inconnu", c.mode));
             }
             if !c.matrice.iter().all(|v| v.is_finite()) {
                 return Err("position impossible".into());
             }
-            let place = Affine::new(c.matrice.map(f64::from));
-            let [r, v, b] = c.couleur.map(ecran);
-            // une image posée pixel sur pixel se relit telle quelle ; tournée ou agrandie, elle se lisse
-            let droite = c.matrice[..4] == [1.0, 0.0, 0.0, 1.0] && c.matrice[4].fract() == 0.0 && c.matrice[5].fract() == 0.0;
-            let couleur: Brush = match &f.image {
-                Some(i) => i.clone().with_quality(if droite { ImageQuality::Low } else { ImageQuality::Medium }).into(),
-                None => Color::from_rgb8(r, v, b).into(),
-            };
-            if c.mode == 0 && c.opacite >= 1.0 {
-                self.scene.fill(f.regle, place, &couleur, None, &f.trace);
-                continue;
+            match c.genre {
+                OUVRE => {
+                    self.scene.push_layer(Fill::NonZero, melange(c.mode), c.opacite.clamp(0.0, 1.0), Affine::IDENTITY, &self.partout());
+                    ouverts += 1;
+                }
+                FERME if ouverts > 0 => {
+                    self.scene.pop_layer();
+                    ouverts -= 1;
+                }
+                halos::FLOU | halos::LUEUR => self.halo(c, &prets.next().ok_or("halo perdu")?)?,
+                0 => self.plein(c)?,
+                g => return Err(format!("calque de genre {g} inattendu")),
             }
-            // « Alpha métrique » et « Luminance métrique » effacent aussi ce qui est hors du calque : toute l'image est concernée
-            if DEHORS.contains(&c.mode) {
-                self.scene.push_layer(Fill::NonZero, melange(c.mode), c.opacite.clamp(0.0, 1.0), Affine::IDENTITY, &partout);
-                self.scene.fill(f.regle, place, &couleur, None, &f.trace);
-                self.scene.pop_layer();
-                continue;
+        }
+        if ouverts > 0 { Err("un groupe n'est pas refermé".into()) } else { Ok(()) }
+    }
+
+    fn partout(&self) -> Rect {
+        Rect::new(0.0, 0.0, f64::from(self.largeur), f64::from(self.hauteur))
+    }
+
+    /// Une forme remplie d'une couleur ou d'une image
+    fn plein(&mut self, c: &Calque) -> Result<(), String> {
+        let f = self.formes.get(&c.forme).ok_or_else(|| format!("forme {} jamais envoyée", c.forme))?;
+        let place = Affine::new(c.matrice.map(f64::from));
+        let [r, v, b] = c.couleur.map(ecran);
+        let direct = c.mode == 0 && (c.opacite >= 1.0 || c.peinture != 0);
+        let opacite = c.opacite.clamp(0.0, 1.0);
+        let (pinceau, dedans): (Brush, _) = match c.peinture {
+            0 => (Color::from_rgb8(r, v, b).into(), None),
+            n => {
+                let p = self.peintures.get(&n).ok_or_else(|| format!("image {n} jamais envoyée"))?;
+                let (p, k) = p.pinceau(place, if direct { opacite } else { 1.0 });
+                (p.into(), Some(k))
             }
+        };
+        if direct {
+            self.scene.fill(f.regle, place, &pinceau, dedans, &f.trace);
+            return Ok(());
+        }
+        if DEHORS.contains(&c.mode) {
+            let partout = self.partout();
+            self.scene.push_layer(Fill::NonZero, melange(c.mode), opacite, Affine::IDENTITY, &partout);
+            self.scene.fill(f.regle, place, &pinceau, dedans, &f.trace);
+        } else {
             // la forme découpe un aplat un peu plus grand qu'elle : ses bords ne comptent qu'une fois
-            let l = if f.image.is_some() { 0.0 } else { 1.0 } * (f.boite.width() + f.boite.height()).max(1e-3);
-            self.scene.push_layer(f.regle, melange(c.mode), c.opacite.clamp(0.0, 1.0), place, &f.trace);
-            self.scene.fill(Fill::NonZero, place, &couleur, None, &f.boite.inflate(l, l));
-            self.scene.pop_layer();
+            let l = (f.boite.width() + f.boite.height()).max(1e-3);
+            self.scene.push_layer(f.regle, melange(c.mode), opacite, place, &f.trace);
+            self.scene.fill(Fill::NonZero, place, &pinceau, dedans, &f.boite.inflate(l, l));
+        }
+        self.scene.pop_layer();
+        Ok(())
+    }
+
+    /// Demande tous les halos de l'image d'avance : ils se calculent ensemble, avant le dessin
+    fn halos(&mut self, calques: &[Calque]) -> Result<Vec<Pret>, String> {
+        self.halos.commence();
+        let mut prets = vec![];
+        for c in calques.iter().filter(|c| [halos::FLOU, halos::LUEUR].contains(&c.genre)) {
+            let f = self.formes.get(&c.forme).ok_or_else(|| format!("forme {} jamais envoyée", c.forme))?;
+            if !c.rayon.is_finite() || c.rayon <= 0.0 {
+                return Err("halo sans rayon".into());
+            }
+            let m = c.matrice;
+            let echelle = m[0].hypot(m[1]).max(m[2].hypot(m[3])).clamp(1e-6, 1e6);
+            let [r, v, b] = c.couleur.map(|v| f32::from(ecran(v)) / 255.0);
+            prets.push(self.halos.demande(c.forme, f.boite, f.regle == Fill::EvenOdd, c.genre, c.rayon, echelle, [r, v, b, 1.0])?);
+        }
+        if let Some((texture, neuve)) = self.halos.calcule(&self.carte, &self.file) {
+            if neuve || self.grande.is_none() {
+                if let Some(g) = self.grande.take() {
+                    self.rendu.unregister_texture(g.image);
+                }
+                self.grande = Some(self.rendu.register_texture(texture.clone()).into());
+            } else if let Some(g) = &self.grande {
+                self.rendu.mark_override_image_dirty(&g.image);
+            }
+        }
+        Ok(prets)
+    }
+
+    /// Une forme floue, son ombre ou sa lueur : une case de la grande image, déjà de la couleur du calque
+    fn halo(&mut self, c: &Calque, p: &Pret) -> Result<(), String> {
+        let grande = self.grande.as_ref().ok_or("halos perdus")?;
+        let place = Affine::new(c.matrice.map(f64::from));
+        let dedans = Affine::new([p.pas, 0.0, 0.0, p.pas, p.origine[0], p.origine[1]]) * Affine::translate((-p.case.x0, -p.case.y0));
+        let trace = p.case.inset(-1.0);
+        // une lueur peut dépasser 100 % : elle s'ajoute alors plusieurs fois
+        let fois = if c.mode == LUMIERE { c.opacite.ceil().clamp(1.0, 16.0) } else { 1.0 };
+        let opacite = (c.opacite / fois).clamp(0.0, 1.0);
+        for _ in 0..fois as u32 {
+            if c.mode != 0 {
+                self.scene.push_layer(Fill::NonZero, melange(c.mode), 1.0, Affine::IDENTITY, &self.partout());
+            }
+            let pinceau: Brush = grande.clone().with_alpha(opacite).into();
+            self.scene.fill(Fill::NonZero, place * dedans, &pinceau, None, &trace);
+            if c.mode != 0 {
+                self.scene.pop_layer();
+            }
         }
         Ok(())
     }

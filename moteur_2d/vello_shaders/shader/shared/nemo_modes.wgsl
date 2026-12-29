@@ -5272,6 +5272,11 @@ fn nemo_fond(A: vec4<f32>, S: vec4<f32>, mode: u32, p: vec2<f32>) -> vec4<f32> {
         case 29u: { return nemo_mode_29(A, S, p); }
         case 30u: { return nemo_mode_30(A, S, p); }
         case 31u: { return nemo_mode_31(A, S, p); }
+        case 32u: { return vec4(A.rgb + S.rgb, A.a); } // LUMIERE
+        case 33u: { return A * S.a; } // GARDE
+        case 34u: { return A * (1.0 - S.a); } // PERCE
+        case 35u: { return max(A, S); } // PLUS_GRAND
+        case 36u: { return A * (1.0 - S.a) + S * (1.0 - A.a); } // UN_SEUL
         default: { return A * (1.0 - S.a) + S; }
     }
 }

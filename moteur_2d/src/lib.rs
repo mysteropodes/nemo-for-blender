@@ -2,12 +2,16 @@
 //! Rien ne traverse cette porte par une panique : elle devient un code et un message.
 
 mod dessin;
+mod halos;
+mod peintures;
 mod retour;
 
 use dessin::{Calque, Moteur};
+use peintures::Peinture;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::slice::from_raw_parts;
 use std::sync::Mutex;
+use vello::kurbo::Affine;
 
 static MESSAGE: Mutex<String> = Mutex::new(String::new());
 
@@ -98,15 +102,18 @@ pub unsafe extern "C" fn nm2_forme(m: *mut Moteur, numero: u32, contours: u32, t
 }
 
 /// # Safety
-/// `pixels` tient largeur × hauteur × 4 octets.
+/// `pixels` tient largeur × hauteur × 4 octets, `matrice` 6 nombres.
 #[no_mangle]
-pub unsafe extern "C" fn nm2_plaque(m: *mut Moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *const u8) -> i32 {
+pub unsafe extern "C" fn nm2_peinture(m: *mut Moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *const u8, sorte: u32, matrice: *const f32) -> i32 {
     garde(|| {
         let m = a_moi(m)?;
-        if pixels.is_null() {
-            return Err("image sans pixels".into());
+        if pixels.is_null() || matrice.is_null() || numero == 0 {
+            return Err("image sans pixels, sans place ou de numéro nul".into());
         }
-        m.plaque(numero, largeur, hauteur, from_raw_parts(pixels, largeur as usize * hauteur as usize * 4).to_vec())
+        let place = Affine::new(std::array::from_fn(|i| f64::from(*matrice.add(i))));
+        let pixels = from_raw_parts(pixels, largeur as usize * hauteur as usize * 4).to_vec();
+        m.peinture(numero, Peinture::nouvelle(largeur, hauteur, pixels, sorte & 1 != 0, sorte & 2 != 0, place)?);
+        Ok(())
     })
 }
 

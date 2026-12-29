@@ -10,7 +10,7 @@ import fabrique_modes
 import moteur
 
 L, H = 64, 48
-T = np.dtype([("forme", "<u4"), ("mode", "<u4"), ("opacite", "<f4"), ("couleur", "<f4", 3), ("matrice", "<f4", 6)])
+T = moteur.CALQUE
 dec = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 enc = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 
@@ -49,7 +49,7 @@ def lance(chemin):
                 calques = [(C[0], [1, .6][tour // 2], (8, 8, 40, 32)), (C[1], [1, .75][tour // 2], (24, 16, 56, 40))]
                 q = np.zeros(2, T)
                 for i, (c, o, (x0, y0, x1, y1)) in enumerate(calques):
-                    q[i] = (1, rang if i else 0, o, c, (x1 - x0, 0, 0, y1 - y0, x0, y0))
+                    q[i] = (1, rang if i else 0, o, c, (x1 - x0, 0, 0, y1 - y0, x0, y0), 0, 0, 0, 0)
                 m.fond(*map(float, fond))
                 a, b = attendu(M, mode, calques, fond), m.image(q).astype(float)
                 vu = a[:, :, 3] > 1                      # une couleur sans opacité ne veut rien dire

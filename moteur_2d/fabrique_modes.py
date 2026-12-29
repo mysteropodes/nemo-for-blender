@@ -10,6 +10,9 @@ VERS = os.path.join(ICI, "vello_shaders", "shader", "shared", "nemo_modes.wgsl")
 DEUX = {"ADD": "{} + {}", "SUBTRACT": "{} - {}", "MULTIPLY": "{} * {}", "DIVIDE": "{} / {}", "MINIMUM": "min({}, {})", "MAXIMUM": "max({}, {})", "POWER": "pow({}, {})",
         "LESS_THAN": "select(0.0, 1.0, {} < {})", "ABSOLUTE": "abs({})", "SQRT": "sqrt(max({}, 0.0))", "FRACT": "fract({})"}
 
+# les modes du moteur, après ceux du kit : ce qu'il faut pour une lueur et pour composer des masques
+PLUS = (("LUMIERE", "vec4(A.rgb + S.rgb, A.a)"), ("GARDE", "A * S.a"), ("PERCE", "A * (1.0 - S.a)"), ("PLUS_GRAND", "max(A, S)"), ("UN_SEUL", "A * (1.0 - S.a) + S * (1.0 - A.a)"))
+
 
 def modes():
     s = importlib.util.spec_from_file_location("fusion_modes", os.path.join(ICI, "..", "nemo_kit", "fusion_modes.py"))
@@ -47,6 +50,7 @@ def texte():
     T += [fonction(M, i, m) for i, m in enumerate(M.ORDER) if i]
     T.append("fn nemo_fond(A: vec4<f32>, S: vec4<f32>, mode: u32, p: vec2<f32>) -> vec4<f32> {\n    switch mode {")
     T += [f"        case {i}u: {{ return nemo_mode_{i}(A, S, p); }}" for i, _m in enumerate(M.ORDER) if i]
+    T += [f"        case {len(M.ORDER) + i}u: {{ return {e}; }} // {nom}" for i, (nom, e) in enumerate(PLUS)]
     T.append("        default: { return A * (1.0 - S.a) + S; }\n    }\n}\n")
     return "\n".join(T)
 
