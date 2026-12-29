@@ -8,7 +8,6 @@ from .fusion_ordre import ASIDE, LIVE, PACKED, SCREEN, TEMP, TURN
 from .fusion_tranches import _pool, _shaders, _view
 from .fusion_vue import _frame, _later, _prepare, _seen, _undone, _watch
 from .reperes import in_comp
-from .tl_vue import refresh_visibility
 
 
 @bpy.app.handlers.persistent
@@ -97,13 +96,6 @@ def _after(scene, *_a):
 
 
 @bpy.app.handlers.persistent
-def _image(scene, *_a):
-    """Avant chaque image d'un film rendu par tranches : Blender n'avance que les scènes de passage, un calque caché au départ resterait absent du film"""
-    if _armed.get("scene") == scene.name:
-        refresh_visibility(scene)
-
-
-@bpy.app.handlers.persistent
 def _adieu(*_a):
     """Rend toutes les toiles tant que Blender tient debout : gardées jusqu'à la fin de Python, elles le font tomber quand il se ferme. Un lissage interrompu rend les siennes à la réserve en s'arrêtant : elle se vide donc en dernier"""
     _view.clear()
@@ -111,7 +103,7 @@ def _adieu(*_a):
     _pool.clear()
 
 
-HOOKS = (("depsgraph_update_post", _watch), ("render_pre", _image), ("frame_change_post", _frame), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded),
+HOOKS = (("depsgraph_update_post", _watch), ("frame_change_post", _frame), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded),
          ("save_pre", _saving), ("save_post", _saved), ("save_post_fail", _saved), ("render_init", _before), ("render_complete", _after), ("render_cancel", _after),
          ("exit_pre", _adieu))
 _handle = None
