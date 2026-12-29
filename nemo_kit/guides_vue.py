@@ -98,7 +98,9 @@ class AK_OT_point_de_vue(bpy.types.Operator):
         return {"FINISHED"}
 
 
-FIND = [("Décor en perspective : " + n[0].lower() + n[1:], m, "nemo_kit.point_de_vue", {"do": k}, 0) for (k, (_a, n)), m in zip(PRETS.items(), ("Eye level, camera angle, storyboard", "Low angle shot, camera angle, storyboard", "High angle shot, camera angle, storyboard", "Bird's eye view, top shot, camera angle, storyboard"))]
+FIND = [(n, m, "nemo_kit.point_de_vue", {"do": k}, 0) for k, n, m in (("O_OEIL", "Décor en perspective : à hauteur d'œil", "Eye level, camera angle, storyboard"),
+        ("O_CONTRE", "Décor en perspective : contre-plongée", "Low angle shot, camera angle, storyboard"), ("O_PLONGEE", "Décor en perspective : plongée", "High angle shot, camera angle, storyboard"),
+        ("O_DESSUS", "Décor en perspective : vue d'en haut", "Bird's eye view, top shot, camera angle, storyboard"))]
 
 
 def register():
