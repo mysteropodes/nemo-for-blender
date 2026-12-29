@@ -18,6 +18,10 @@ for ici in (0, 6):
         i = bpy.data.images.load(os.path.join(OUT, f"d{ici}_{f:04d}.png"), check_existing=False); w, h = i.size; a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)[h // 2, :, 3]
         vu = tuple(bool(a[int(w / 2 + x * 100)] > .5) for x in (-1.5, 0, 1.5)); ok(f"tête de lecture à {ici}, image {f} : les bons calques", vu == attendu, vu)
 
+sc.frame_start = 1; sc.frame_set(0); C.view_layer.update(); O.export("EXEC_DEFAULT", filepath=os.path.join(OUT, "h"), kind="PNG", image="PNG8", moteur="BLENDER")      # la tête de lecture avant le début de la compo : tout y est caché
+i = bpy.data.images.load(os.path.join(OUT, "h_0001.png"), check_existing=False); w, h = i.size; a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)[h // 2, :, 3]
+vu = tuple(bool(a[int(w / 2 + x * 100)] > .5) for x in (-1.5, 0, 1.5)); ok("tête de lecture hors de la compo : les bons calques", vu == (False, True, True), vu); sc.frame_start = 0
+
 # un dossier qui commence en route, et un jeu de dessins dont un calque a une durée : le montage du film les suit aussi
 from bl_ext.user_default.nemo_kit import folders, jeu, jeu_dessin, precomp, timeline as T
 a, b, z = calque("a", -.75, 0, 6), calque("b", .75, 0, 6), calque("z", 2.1, 0, 6); a.ak_duree = b.ak_duree = z.ak_duree = False

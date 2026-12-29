@@ -55,10 +55,10 @@ def pose():
                 continue
             if own or held:
                 tl_natif.pilote(o, _chemin(o), own, held)
-            elif not concerne(o):                       # là d'un bout à l'autre
+            elif not concerne(o) and not (o.get(jeu.PRINT) if jeu.VIEW in o else o.hide_render):       # là d'un bout à l'autre ; caché quand même si la tête de lecture est hors de la compo
                 continue
             else:
-                d = o.driver_add(PATH).driver
+                d = o.driver_add(_chemin(o)).driver
                 d.type, d.expression = "SCRIPTED", "0.0"
             o[MARK] = 1
 
