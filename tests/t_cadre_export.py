@@ -10,6 +10,7 @@ def neuve(nom):
     with vue(): bpy.ops.nemo_kit.comp_new(preset="16_9", fps=25, seconds=2, comp_name=nom, color=(0, 0, 0))
     s = S(); s.render.resolution_percentage = 10; s.eevee.taa_render_samples = 1; return s
 def cree():
+    bpy.context.preferences.addons[renders.__package__].preferences.rendu_fond = False      # ici, le rendu dans ce Blender ; l'autre est dans t_rendu_fond_ecran
     C.preferences.view.render_display_type = "WINDOW"; D["a"] = neuve("Dedans")
     with vue(): bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind="ELLIPSE")
     o = C.object; o.name = N; o.scale = (.25, .25, 1)

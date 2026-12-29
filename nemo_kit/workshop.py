@@ -1,12 +1,12 @@
 """L'onglet « Outils » de la colonne de droite : les modules qui le composent, leurs commandes dans la recherche, leurs lignes dans le menu Fenêtre."""
 import bpy
 from bpy.props import BoolProperty, StringProperty
-from . import bench, comps, connect, copies, docking, explode, floating, names, palette, physics, poses, spring, units, web
+from . import bench, comps, connect, copies, docking, explode, floating, names, palette, palette_ops, palette_volet, physics, poses, spring, units, web
 from .units import in_comp
 
-MODULES = (bench, palette, explode, copies, connect, poses, spring, names, comps, physics, web)
+MODULES = (bench, palette, palette_ops, palette_volet, explode, copies, connect, poses, spring, names, comps, physics, web)
 FIND = [q for m in MODULES for q in getattr(m, "FIND", ())]             # (nom, autres mots, opérateur, réglages, à lancer dans la timeline)
-TOOLS = {m.__name__.rpartition(".")[2]: m.Pane for m in MODULES[1:]}
+TOOLS = {m.__name__.rpartition(".")[2]: m.Pane for m in MODULES[1:] if m not in {palette_ops, palette_volet}} | {"palette": palette_volet.Pane}
 
 
 class AK_PT_tools(bpy.types.Panel):

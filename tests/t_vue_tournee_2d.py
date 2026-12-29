@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as P2
-from bl_ext.user_default.nemo_kit import anim2d, bucket, canvas, floating, tools, viewer
+from bl_ext.user_default.nemo_kit import anim2d, brosses, bucket, canvas, floating, tools, viewer
 def r3(): return A("VIEW_3D").spaces.active.region_3d
 def deg(): return round(math.degrees(canvas.angle(r3())), 2)
 def pt(x, y): r = G("VIEW_3D", "WINDOW"); q = P2(r, r3(), Vector((x, y, 0))); return r.x + q.x, r.y + q.y
@@ -14,6 +14,7 @@ def outil(k):
         if k in ("BRUSH", "BUCKET") and b: b.color = (1, .25, .1); b.strength = 1
     return f
 def debut():
+    brosses.pick(brosses.PLAIN)     # un essai d'avant peut avoir laissé une autre brosse en main : son rectangle n'attend pas Entrée, qui lancerait la lecture
     with vue(): bpy.ops.nemo_kit.mode2d(on=True)
 def calque():
     with vue(): bpy.ops.nemo_kit.frames(do="LAYER")
