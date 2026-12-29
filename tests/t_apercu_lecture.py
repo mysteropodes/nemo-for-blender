@@ -2,7 +2,7 @@
 import os, sys, time, wave, struct, math; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
-from bl_ext.user_default.nemo_kit import footage, comps
+from bl_ext.user_default.nemo_kit import footage, comps, au_calme
 def bip():
     p = OUT + "/bip.wav"
     with wave.open(p, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(i * .05) * (1 if i % 24000 < 4800 else 0))) for i in range(48000 * 5)))
@@ -36,9 +36,9 @@ def change(): S().objects["Carré"].location.y = 1; S().objects["Fond"].scale.x 
 def compo2():
     C["un"] = S().name
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT")
-def rien_ne_reste(q): return lambda: (ok("plus rien ne se lit, " + q, not AL.en_lecture() and not AG._vie["lit"]), etat(q)())
+def rien_ne_reste(q): return lambda: (ok("plus rien ne se lit, " + q, not AL.en_lecture() and not AG._vie["lit"] and not au_calme.lecture()), etat(q)())
 S_ = lambda n: [suis] * n
-lance([monte, *[rien] * 5, remplis, joue, *S_(30), etat("sans son"), stop, rien, rien, reste, aucune, juste("sans son"), va(7), rien, joue, *S_(8), lambda: touche_("ESC"), rien, rien, rien, lambda: ok("Échap revient", S().frame_current == 7 and not AL.en_lecture(), S().frame_current),
+lance([monte, *[rien] * 5, remplis, joue, *S_(3), lambda: ok("les panneaux savent que ça lit", AL.en_lecture() and au_calme.lecture()), *S_(27), etat("sans son"), stop, rien, rien, reste, aucune, juste("sans son"), va(7), rien, joue, *S_(8), lambda: touche_("ESC"), rien, rien, rien, lambda: ok("Échap revient", S().frame_current == 7 and not AL.en_lecture(), S().frame_current),
        joue, *S_(5), lambda: touche_("SPACE"), rien, rien, rien, lambda: ok("Espace arrête ici", S().frame_current != 7 and not AL.en_lecture(), S().frame_current), joue, *[g for _ in range(12) for g in (souris, suis)], stop, rien, rien, aucune, juste("souris qui bouge"),
        son, rien, rien, va(0), remplis, joue, *S_(30), etat("avec son"), stop, rien, rien, reste, aucune, juste("avec son", True),
        vide_, va(0), joue, *S_(25), etat("en calculant"), stop, rien, rien, lambda: vite("tout s'est calculé en passant", AL.dernier["calculees"] > 20 and AL.dernier["sautees"] == 0, AL.dernier), 

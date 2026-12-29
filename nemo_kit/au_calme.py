@@ -4,13 +4,14 @@ import bpy
 from . import anim2d
 
 PAS = .25                                               # secondes
+apercu = [False]                                        # l'aperçu lit la compo : apercu_lecture.py le dit
 _vus = {}                                               # {de quoi il s'agit: (quand, réponse)}
 
 
 def lecture():
     """La compo se lit : par Blender, ou par l'aperçu"""
     wm = bpy.context.window_manager
-    return anim2d.reading() or wm is not None and any(w.screen.is_animation_playing for w in wm.windows)
+    return apercu[0] or anim2d.reading() or wm is not None and any(w.screen.is_animation_playing for w in wm.windows)
 
 
 def montre(cle, mesure):
