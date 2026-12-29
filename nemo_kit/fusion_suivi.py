@@ -8,6 +8,7 @@ from .fusion_ordre import ASIDE, LIVE, PACKED, SCREEN, TEMP, TURN
 from .fusion_tranches import _pool, _shaders, _view
 from .fusion_vue import _frame, _later, _prepare, _seen, _undone, _watch
 from .reperes import in_comp
+from .tl_vue import refresh_visibility
 
 
 @bpy.app.handlers.persistent
@@ -95,7 +96,14 @@ def _after(scene, *_a):
         disarm() if bpy.app.background else bpy.app.timers.register(lambda: disarm() or _saved(), first_interval=.1)       # hors du fil du rendu
 
 
-HOOKS = (("depsgraph_update_post", _watch), ("frame_change_post", _frame), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded),
+@bpy.app.handlers.persistent
+def _image(scene, *_a):
+    """Avant chaque image d'un film rendu par tranches : Blender n'avance que les scènes de passage, un calque caché au départ resterait absent du film"""
+    if _armed.get("scene") == scene.name:
+        refresh_visibility(scene)
+
+
+HOOKS = (("depsgraph_update_post", _watch), ("render_pre", _image), ("frame_change_post", _frame), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded),
          ("save_pre", _saving), ("save_post", _saved), ("save_post_fail", _saved), ("render_init", _before), ("render_complete", _after), ("render_cancel", _after))
 _handle = None
 

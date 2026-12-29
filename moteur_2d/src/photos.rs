@@ -12,6 +12,23 @@ const FINESSE: f64 = 4.0;
 /// Ce qui dépasse de l'image de chaque côté : son bord se lit juste, même tourné
 const MARGE: u32 = 2;
 
+/// Les deux cloches qui, à parts égales, imitent le flou d'image du kit. Il lit l'image en 32 endroits, et la carte
+/// prend une version d'autant plus réduite que l'endroit est loin : le milieu reste plus net qu'une cloche, les bords
+/// vont plus loin, surtout quand le flou est fort. `ecart` : la moitié du rayon, en pixels de l'image. Mesuré de 4 à 160 pixels.
+pub fn lectures(ecart: f64) -> (f64, f64) {
+    (0.7 * ecart, (1.5 + 0.2 * (ecart / 10.0).max(1.0).log2()).min(2.3) * ecart)
+}
+
+/// Un écart, sur une image réduite de `pas` : réduire puis agrandir adoucit déjà un peu
+pub fn reduit(ecart: f64, pas: f64) -> f32 {
+    let r = ((ecart * ecart - (pas * pas - 1.0) / 4.0).max(0.0).sqrt() / pas) as f32;
+    if r < 0.05 {
+        0.0
+    } else {
+        r
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq)]
 struct Reglage {
@@ -20,7 +37,7 @@ struct Reglage {
     marge: u32,
     cloche: f32,
     tendu: u32,
-    vide: u32,
+    large: f32,
 }
 
 struct Photo {
@@ -88,10 +105,9 @@ impl Photos {
         let niveau = p.niveau(ecran).max((ecart / FINESSE).max(1.0).log2().floor() as usize).min(p.niveaux() - 1);
         let (pixels, w, h) = p.pixels(niveau);
         let pas = f64::from(1u32 << niveau);
-        // réduire puis agrandir adoucit déjà un peu
-        let deja = (pas * pas - 1.0) / 4.0;
-        let cloche = ((ecart * ecart - deja).max(0.0).sqrt() / pas) as f32;
-        let r = Reglage { sortie: [w + 2 * MARGE, h + 2 * MARGE], source: [w, h], marge: MARGE, cloche: if cloche < 0.05 { 0.0 } else { cloche }, tendu: tendu.into(), vide: 0 };
+        let (fine, large) = lectures(ecart);
+        let cloche = reduit(fine, pas);
+        let r = Reglage { sortie: [w + 2 * MARGE, h + 2 * MARGE], source: [w, h], marge: MARGE, cloche, tendu: tendu.into(), large: if cloche > 0.0 { reduit(large, pas) } else { 0.0 } };
         if self.pretes.get(&cle).is_none_or(|q| q.fait.source != r.source) {
             if let Some(q) = self.pretes.remove(&cle) {
                 rendu.unregister_texture(q.pinceau.image);

@@ -199,7 +199,7 @@ pub unsafe extern "C" fn nm2_calcul(m: *mut Moteur, numero: u32, d: *const Deman
 /// `m` vient de `nm2_ouvre`.
 #[no_mangle]
 pub unsafe extern "C" fn nm2_floute(m: *mut Moteur, vers: u32, de: u32, ecart: f32, tendu: u32) -> i32 {
-    garde(|| a_moi(m)?.floute(vers, de, ecart, tendu != 0))
+    garde(|| a_moi(m)?.floute(vers, de, ecart, tendu & 1 != 0, tendu & 2 != 0))
 }
 
 /// # Safety

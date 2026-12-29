@@ -114,9 +114,9 @@ class Moteur:
         """Des calques dessinés à part, sur rien, dans une image que lira une matière"""
         self._verifie(self._b.nm2_a_part(self._change(), numero, *taille, len(calques), calques.ctypes.data))
 
-    def floute(self, vers, de, ecart, tendu):
-        """Une image calculée, adoucie en cloche dans une autre. ecart : en points"""
-        self._verifie(self._b.nm2_floute(self._change(), vers, de, ecart, tendu))
+    def floute(self, vers, de, ecart, tendu, lue=False):
+        """Une image calculée, adoucie en cloche dans une autre. ecart : en points ; lue : comme une image que le kit adoucit (lit_flou_image.py)"""
+        self._verifie(self._b.nm2_floute(self._change(), vers, de, ecart, bool(tendu) | 2 * lue))
 
     def image(self, calques, rapporte=True):
         """Dessine. → l'image (hauteur, largeur, 4), le même tableau à chaque fois, ou None ; les durées sont dans temps.

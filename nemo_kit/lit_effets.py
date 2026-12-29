@@ -38,6 +38,8 @@ def halos(o):
     """[(numéro, sorte, module de l'effet)] que le moteur dessine lui-même"""
     fine, out = refus.kit("fx_flou").fine, []
     photo = lit_flou_image.image(o) and (([i for i, _k in lit_flou_image.suite(o)] or lit_flou_image.flous(o)))      # ces flous-là sont dans sa matière
+    if photo:
+        lit_flou_image.sans_trous(o)
     for i, k, actif, chez in refus.kit("fx_pile").full(o):
         if actif and k in HALOS and not (photo and i in photo):
             if not fine(o, i, chez):

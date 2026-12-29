@@ -110,7 +110,7 @@ class Calcul:
             L, tendu = r.flou
             ecart = lit_flou_image.ecart(self.o, L)
             cle.append(ecart)
-            out.append(("floute", floue, nette, ecart, tendu))
+            out.append(("floute", floue, nette, ecart, tendu, True))
             rangs["avant"] = floue
         out.append(self._calcul(n, r, rangs, cle, vue))
         return (vues, cle), out

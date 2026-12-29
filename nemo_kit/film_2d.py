@@ -2,7 +2,7 @@
 Pour Blender, le moteur est un moteur de rendu de plus : une scène de passage, vide, demande chaque image, et c'est la compo dessinée par la carte graphique qui arrive."""
 import numpy as np
 import bpy
-from . import blur, comp, fusion_suivi, lit_compo, lit_instants, retard, tl_vue, tranches_3d
+from . import blur, comp, fusion, fusion_suivi, lit_compo, lit_instants, retard, tl_vue, tranches_3d
 from .moteur_2d import SOI, Moteur, bibliotheque
 
 NOM = "NEMO_KIT_2D"
@@ -24,6 +24,11 @@ def _rend(scene):
     retard.leve()
 
 
+def _assombri(scene):
+    """Sur un fond transparent, une compo que le kit rend par tranches (un mode de fusion, un bloc…) sort avec ses couleurs multipliées deux fois par leur transparence : ses bords sont un peu plus sombres. Le moteur donne la même image"""
+    return scene.render.film_transparent and (fusion.wanted(scene) or bool(fusion.films(scene)))
+
+
 class Film:
     """Les images d'une compo, dans l'ordre, une à la fois ; la suivante se prépare pendant que la carte finit"""
 
@@ -37,6 +42,7 @@ class Film:
             self.moteur = m = Moteur(bibliotheque(), self.compo.largeur, self.compo.hauteur)
             self.octets, self.nombres = m.sortie.copy(), np.empty(m.sortie.size, np.float32)
             m.fond(*self.compo.fond)
+            self.assombri = _assombri(scene)
             self.compo.envoie(m)
             self.decor = tranches_3d.Tranches(self.compo, m, 16) if self.compo.decor else None
         except BaseException:
@@ -51,6 +57,9 @@ class Film:
             m.part()
             self.suivante += 1
         m.lineaire(m.arrive(self.octets), self.nombres)
+        if self.assombri:
+            n = self.nombres.reshape(-1, 4)
+            n[:, :3] *= n[:, 3:]
 
     def ferme(self):
         for q in (self.decor, self.moteur, self.compo):

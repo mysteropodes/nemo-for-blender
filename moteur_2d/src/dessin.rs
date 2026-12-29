@@ -205,8 +205,8 @@ impl Moteur {
     }
 
     /// Une image calculée, adoucie dans une autre
-    pub fn floute(&mut self, vers: u32, de: u32, ecart: f32, tendu: bool) -> Result<(), String> {
-        self.recettes.floute(&self.carte, &self.file, &mut self.rendu, [vers, de], ecart, tendu)
+    pub fn floute(&mut self, vers: u32, de: u32, ecart: f32, tendu: bool, lue: bool) -> Result<(), String> {
+        self.recettes.floute(&self.carte, &self.file, &mut self.rendu, [vers, de], ecart, tendu, lue)
     }
 
     /// Combien va le bord progressif de chaque point d'une forme déjà envoyée

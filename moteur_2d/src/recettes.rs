@@ -1,6 +1,7 @@
 //! Les matières du kit, calculées par la carte : un effet de couleur, un grain ou des nuages se refont à chaque image sans repasser par Blender.
 //! Le côté Blender écrit le calcul (nemo_kit/recettes_2d.py) ; ici il devient un nuanceur, gardé tant que ses nombres seuls changent.
 
+use crate::photos;
 use std::collections::HashMap;
 use vello::kurbo::Affine;
 use vello::peniko::{ImageAlphaType, ImageBrush, ImageQuality};
@@ -320,8 +321,8 @@ impl Recettes {
         Ok(())
     }
 
-    /// Adoucit une matière en cloche. `ecart` : en points de la matière ; `tendu` : ses bords se prolongent
-    pub fn floute(&mut self, carte: &wgpu::Device, file: &wgpu::Queue, rendu: &mut Renderer, [vers, de]: [u32; 2], ecart: f32, tendu: bool) -> Result<(), String> {
+    /// Adoucit une matière en cloche. `ecart` : en points de la matière ; `tendu` : ses bords se prolongent ; `lue` : comme une image que le kit adoucit
+    pub fn floute(&mut self, carte: &wgpu::Device, file: &wgpu::Queue, rendu: &mut Renderer, [vers, de]: [u32; 2], ecart: f32, tendu: bool, lue: bool) -> Result<(), String> {
         let ecart = f64::from(ecart);
         if !ecart.is_finite() || ecart < 0.0 || vers == de {
             return Err("flou de matière impossible".into());
@@ -331,8 +332,9 @@ impl Recettes {
         let n = ((ecart / FINESSE).max(1.0).log2().floor() as u32).min(plus);
         self.reduit(carte, de, n)?;
         let pas = f64::from(1u32 << n);
-        // réduire puis agrandir adoucit déjà un peu
-        let cloche = ((ecart * ecart - (pas * pas - 1.0) / 4.0).max(0.0).sqrt() / pas) as f32;
+        let (fine, large) = if lue { photos::lectures(ecart) } else { (ecart, 0.0) };
+        let cloche = photos::reduit(fine, pas);
+        let large = if cloche > 0.0 { photos::reduit(large, pas) } else { 0.0 };
         let petite = taille.map(|t| (t >> n).max(1));
         let place = place * Affine::scale_non_uniform(f64::from(taille[0]) / f64::from(petite[0]), f64::from(taille[1]) / f64::from(petite[1]));
         self.place(carte, rendu, vers, petite, place);
@@ -340,8 +342,8 @@ impl Recettes {
         let entre = texture(carte, petite, 1, LIN, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT).create_view(&Default::default());
         let (a, b) = (niveau(&self.calculees[&de].lin, n), niveau(&self.calculees[&vers].lin, 0));
         for (lue, ecrite, sens) in [(&a, &entre, [1.0, 0.0]), (&entre, &b, [0.0, 1.0])] {
-            let v = [sens[0], sens[1], if cloche < 0.05 { 0.0 } else { cloche }, u32::from(tendu) as f32];
-            let t = carte.create_buffer(&wgpu::BufferDescriptor { label: None, size: 16, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+            let v = [sens[0], sens[1], cloche, u32::from(tendu) as f32, large, 0.0, 0.0, 0.0];
+            let t = carte.create_buffer(&wgpu::BufferDescriptor { label: None, size: 32, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
             file.write_buffer(&t, 0, octets(&v));
             let e = [wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(lue) }, wgpu::BindGroupEntry { binding: 1, resource: t.as_entire_binding() }];
             let liens = carte.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: &self.cloche, entries: &e });
