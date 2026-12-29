@@ -87,6 +87,10 @@ def menu(fx, fy, d):
     la = lambda y=0: (milieu(0, fx, fy)[0], milieu(0, fx, fy)[1] - y)
     return [*cl(fx=fx, fy=fy), rien, rien, rien, lambda: ev(*la(d - 2)), rien, lambda: ev(*la(d)), rien, shot(f"{N}_menu"), lambda: clic(*la(d))]
 
+def flotte():
+    """Passe sur le bouton de la barre flottante : ses réglages s'ouvrent, le cadre va sur celui qu'on attend, et on y clique"""
+    return [lambda: ev(milieu()[0] - 2, milieu()[1]), rien, lambda: ev(*milieu()), rien, rien, rien, rien, shot(f"{N}_menu"), lambda: ev(*milieu()), rien, lambda: clic(*milieu())]
+
 
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
@@ -125,6 +129,8 @@ JEU = {
     "rendu": [clic_a(120, 40), clic_a(120, 40), [*clic_a(60, 136), rien, rien, rien, lambda: ev(a_(60, 178)[0], a_(60, 178)[1]), rien, lambda: ev(*a_(60, 181)), rien, shot(f"{N}_menu"), lambda: clic(*a_(60, 181))], clic_a(20, 96)],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
+    "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte()],
+    "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
 }
 
 

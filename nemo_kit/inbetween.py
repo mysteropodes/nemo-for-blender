@@ -327,7 +327,7 @@ def write(dr, L):
     names = {}
     for q in L:
         for name, (kind, domain, _v) in q["at"].items():
-            if not name.startswith(("handle_", "nurbs_", "ak_")):
+            if name == "ak_face" or not name.startswith(("handle_", "nurbs_", "ak_")):      # ak_face : le mur du décor en perspective
                 names.setdefault(name, (kind, domain))
     attrs = []
     for name, (kind, domain) in names.items():

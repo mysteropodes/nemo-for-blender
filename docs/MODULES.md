@@ -1,6 +1,6 @@
 # Every file
 
-The 829 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 835 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -81,6 +81,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `partage_fil.py` | La liaison directe entre les machines qui travaillent ensemble : des messages, avec ou sans fichier, chiffrés d'un bout à l'autre |
 | `pdf.py` | Lecteur de PDF, le format que Illustrator range dans ses fichiers .ai : objets, table des références, flux compressés |
 | `pelure.py` | Les poses clés : ce que comptent la pelure d'oignon, J et K, F et Feuilleter |
+| `perspective.py` | Le décor en perspective, en nombres : une pièce, une rue ou un immeuble, posés sur des points de fuite |
 | `planche_traits.py` | Les vignettes de la planche : un petit dessin fait de traits et d'aplats, calculé sans carte graphique et sans toucher à la compo |
 | `police_variable.py` | Lire une police variable (TrueType) : ses axes, et, pour ceux qu'on veut régler, les polices fixes dont le mélange redonne tous les états |
 | `polices_google.py` | Les polices de Google Fonts : la liste, livrée avec le kit, et le fichier d'une police, demandé à Google une seule fois puis gardé sur la machine |
@@ -161,6 +162,7 @@ The comp, its layers, the effects, the render.
 | `caches.py` | Les caches d'un calque, les siens et ceux de ses dossiers |
 | `caches_lecture.py` | Qui sert de cache à qui, prêt à montrer |
 | `cadence.py` | Changer la cadence d'une compo sans changer sa vitesse |
+| `cadrage.py` | Un plan filmé dans une feuille plus grande que l'image : la compo dessinée est posée dans une autre, et deux clés de position et d'échelle l'y font glisser d'un cadre à l'autre |
 | `cadres.py` | Le cadre d'un calque ou d'un dossier, dans son propre repère |
 | `cases.py` | Les cases choisies dans la grille des dessins, et les images qu'elles visent |
 | `cases_groupe.py` | Œil, solo et cadenas : la case d'un calque choisi vaut pour tous les calques et dossiers choisis, comme dans After |
@@ -402,6 +404,7 @@ The comp, its layers, the effects, the render.
 | `partage_sur.py` | Travailler à plusieurs : rendre sans danger ce qui arrive d'une autre machine |
 | `peinture.py` | Le fond et le contour de la sélection : ce que montrent et changent les pastilles de la barre d'outils, le volet Caractère et la pipette |
 | `pen_points.py` | Lire et écrire les points d'un tracé, en ajouter un |
+| `perspective_suit.py` | Les traits posés sur un décor en perspective le suivent quand il change : chacun se souvient seulement de sa face, le sol ou un mur |
 | `physics.py` | Physique 2D : les calques choisis tombent, roulent, se cognent et s'empilent |
 | `physique_cles.py` | Les clés qu'un calque avait avant une simulation : rangées avec lui, coupées là où la chute commence, remises quand on enlève la physique |
 | `physique_notes.py` | Ce qu'un calque était avant une simulation, noté sur lui : la note suit ses changements de temps et d'ancrage |
@@ -544,6 +547,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `brosses_vitrine.py` | Le volet « Brosses » : toutes les brosses avec un vrai trait de chacune, dans leurs dossiers |
 | `bulle.py` | La bulle de la liste : la souris s'arrête sur une icône, et ce qu'elle cache s'ouvre à côté de la ligne, sans la couvrir |
 | `caches_bulle.py` | Les bulles des caches : sur le badge d'un calque qui sert de cache, ceux qui s'en servent ; sur l'icône Cache d'un calque qui en a plusieurs, ses caches |
+| `cadrage_ui.py` | Les cadres de caméra sur la compo : une feuille plus grande que l'image, un cadre de début, un cadre de fin, et la compo qui les filme |
 | `cadre_tourne.py` | Tourner un calque par les coins de son cadre : la souris juste à l'extérieur d'un coin, une flèche courbe s'affiche, et on tire |
 | `cage.py` | Cadre de sélection des calques de dessin |
 | `calques_dessous.py` | Le clic droit dans la compo, quand plusieurs calques se superposent sous la souris : en choisir un par son nom |
@@ -650,6 +654,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `graph.py` | Éditeur de graphes dans la timeline : la liste de calques et de propriétés reste à gauche, les barres laissent la place aux courbes |
 | `graph_edit.py` | Gestes dans l'éditeur de graphes : clés, poignées, courbes, boîte de transformation, sélection, déplacement de la vue |
 | `guides2d.py` | Les guides du dessin image par image, comme dans la fenêtre flottante de Nemo : perspective, symétrie, règle courbe, trait prédictif |
+| `guides_decor.py` | Le décor en perspective dans la vue : une pièce, une rue ou un immeuble quadrillés, qu'on règle en tirant leurs coins, l'horizon et les points de fuite |
 | `headers.py` | En-têtes et barre d'outils d'After dans une compo |
 | `index_ui.py` | Animer l'ordre des calques : le menu et les commandes de la propriété « Index » |
 | `ips.py` | Les images par seconde pendant la lecture, en haut à gauche de la compo, comme dans Resolve : un point vert tant que la lecture tient la cadence, rouge dès qu'elle en perd |
@@ -714,6 +719,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_3d.py` | Les leçons des parcours guidés, suite : animer et habiller un objet de la scène 3D depuis la compo |
 | `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
 | `parcours_lecons_copie.py` | Les leçons des parcours guidés, suite : les clés de deux calques, copiées sur deux autres |
+| `parcours_lecons_decor.py` | Les leçons des parcours guidés, fin : le décor en perspective et les cadres de caméra d'Animation 2D |
 | `parcours_lecons_ecrire.py` | Les leçons des parcours guidés, suite : un texte qui s'écrit comme à la main |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lecons_palette.py` | Les leçons des parcours guidés, suite : une palette relevée, reliée aux calques, rangée dans un dossier |

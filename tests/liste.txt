@@ -490,6 +490,8 @@ g objets3d
 g matiere3d
 g cycle
 g couleur
+g decor
+g cadres
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
@@ -647,6 +649,7 @@ f souligne_ecran
 p t_sans_kit boite
 p t_sans_kit souligne
 p t_sans_kit ecrire
+p t_sans_kit decor
 f groupes_3d
 f volets_pleins
 p t_masques image
@@ -769,3 +772,7 @@ f butee_ecran
 l t_scripts_texte
 l t_poses_os
 f poses_os_ecran
+l t_decor2d
+f decor2d_ecran
+l t_cadrage
+f cadrage_ecran

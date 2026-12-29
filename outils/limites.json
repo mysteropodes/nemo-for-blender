@@ -2,6 +2,7 @@
  "etages": {
   "calcul": [
    "palette_fichiers",
+   "perspective",
    "accord",
    "cles_forme",
    "ai_couleurs",
@@ -105,6 +106,8 @@
   ],
   "calques": [
    "palette_biblio",
+   "perspective_suit",
+   "cadrage",
    "media_noeuds",
    "polices_projet",
    "ai_images",
@@ -490,6 +493,8 @@
    "matiere3d_noeuds"
   ],
   "interface": [
+   "guides_decor",
+   "cadrage_ui",
    "media_lu",
    "parcours_lecons_088",
    "parcours_lecons_ecrire",
@@ -662,6 +667,7 @@
    "parcours_gestes",
    "parcours_lecons",
    "parcours_lecons_2d",
+   "parcours_lecons_decor",
    "parcours_lecons_3d",
    "parcours_lecons_calques",
    "parcours_lecons_outils",
