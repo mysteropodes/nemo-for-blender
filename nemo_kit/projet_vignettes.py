@@ -2,6 +2,7 @@
 Celles des fichiers se lisent une à la fois, pendant un temps mort. Celles des compos se prennent pendant un dessin de la vue, une à la fois, quand rien ne bouge."""
 import os
 import time
+from contextlib import nullcontext
 import bpy
 import bpy.utils.previews
 import gpu
@@ -200,7 +201,8 @@ def _tick():
         return .4
     s = bpy.data.scenes.get(todo[0][2:])
     if s is not None and comp_camera(s) is not None and s.view_layers:
-        with apercu_cles.muet():                        # Blender signale ce qu'il refait pour elle. La compo ouverte n'a pas bougé, et ce qu'elles partagent lui est signalé à part
+        ouverte = any(w.scene == s for w in bpy.context.window_manager.windows)
+        with nullcontext() if ouverte else apercu_cles.muet():      # Blender signale ce qu'il refait pour elle. La compo ouverte n'a pas bougé, et ce qu'elles partagent lui est signalé à part. Mais si c'est elle, ce qu'on vient d'y changer doit se savoir
             s.view_layers[0].update()
         _comp["ready"] = todo[0]
         for a in reperes.partout(bpy.context):

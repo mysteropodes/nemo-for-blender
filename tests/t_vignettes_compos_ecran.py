@@ -69,17 +69,26 @@ def change():
 
 
 def lue(n):
-    """La carte de l'aperçu de la compo ouverte est à jour ; combien de fois elle a changé"""
-    def f(): AC.carte(S(), bpy.context.view_layer, 1, 4, "v"); MEM_A[n] = AC.version()
+    """Les clés de l'aperçu de la compo ouverte : la même clé, c'est la même image, rien n'est à refaire"""
+    def f(): MEM_A[n] = AC.carte(S(), bpy.context.view_layer, 1, 4, "v")
     return f
+
+
+def bouge_et_vignette():
+    """Un calque bouge, et la vignette de cette compo-là se calcule avant que Blender ait rien signalé"""
+    S().collection.objects[-1].location.x += .5
+    V._comp["stale"].add(cles[0]); V._comp["want"].add(cles[0]); V._comp["moved"] = 0; V._tick()
+    ok("la vignette de la compo ouverte s'est calculée", V._comp["ready"] == cles[0], V._comp["ready"])
 
 
 MEM_A = {}
 note = lambda n: lambda: MEM.__setitem__(n, memoire())
-lance([esc, cree, rien, rien, demande(cles[:2]), rien, note("deux"), lue("avant"), rien, lue("avant"), lambda: MEM_A.update(lues=len(AC._fiches)), demande(cles), rien, note("toutes"), lambda: MEM_A.update(apres=AC.version()), regarde,
-       lambda: ok("calculer les vignettes des autres compos ne dérange pas l'aperçu de celle qui est ouverte", MEM_A["lues"] > 1 and MEM_A["apres"] == MEM_A["avant"], MEM_A),
+lance([esc, cree, rien, rien, demande(cles[:2]), rien, note("deux"), lue("avant"), rien, lue("avant"), lambda: MEM_A.update(lues=len(AC._fiches)), demande(cles), rien, note("toutes"), lue("apres"), regarde,
+       lambda: ok("calculer les vignettes des autres compos ne dérange pas l'aperçu de celle qui est ouverte", MEM_A["lues"] > 1 and MEM_A["avant"] and MEM_A["apres"] == MEM_A["avant"], MEM_A),
        lambda: ok("chaque compo a sa vignette", all(bonne(k, teinte(i)) for i, k in enumerate(cles, 1)), VUES),
        lambda: ok("Blender ne garde de quoi dessiner une vue que pour une vignette", len(V._comp["off"]) == 1, len(V._comp["off"])),
        lambda: ok("la mémoire ne monte pas avec le nombre de compos", MEM["toutes"] - MEM["deux"] < 100 * (N - 2), {k: round(v) for k, v in MEM.items()}),
-       lue("avant"), change, demande(cles), rien, lambda: MEM_A.update(apres=AC.version()),
-       lambda: ok("ni refaire celle d'une compo qui a changé", MEM_A["apres"] == MEM_A["avant"], MEM_A), regarde, lambda: ok("une compo qui change refait la sienne, les autres restent", bonne(cles[1], (0, 1, 0)) and bonne(cles[2], teinte(3)) and bonne(cles[4], teinte(5)), VUES), shot("projet")])
+       lue("avant"), change, demande(cles), rien, lue("apres"),
+       lambda: ok("ni refaire celle d'une compo qui a changé", MEM_A["avant"] and MEM_A["apres"] == MEM_A["avant"], MEM_A), regarde, lambda: ok("une compo qui change refait la sienne, les autres restent", bonne(cles[1], (0, 1, 0)) and bonne(cles[2], teinte(3)) and bonne(cles[4], teinte(5)), VUES),
+       lue("avant"), bouge_et_vignette, lue("apres"),
+       lambda: ok("un calque déplacé se voit, même si la vignette de sa compo se calcule juste après", MEM_A["avant"] and not set(MEM_A["avant"].values()) & set(MEM_A["apres"].values()), MEM_A), shot("projet")])
