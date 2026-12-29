@@ -16,6 +16,7 @@ def neuf():
 def ouvert(): return not C["la"] or any(m is not None for m in AM._moteurs.values()) or AM._la["panne"]
 def compte(): f = AM.prend; C["par"] = []; AM.prend = lambda *a: (lambda t: (C["par"].append(t is not None), t)[1])(f(*a))
 def remplit():
+    prises(F[:1]); C["par"] = []                        # la première image finit ce que le kit avait remis à plus tard
     a = etat(); v = AC.version(); k = carte(); t = time.perf_counter(); n = remplis(F=F); t = time.perf_counter() - t; b = etat(); print("INFO TEMPS", PART, round(t * 1000 / max(1, len(C["par"]))), "ms par image, ouverture", {k: round(q * 1000) for k, q in AM._couts.items()}, flush=True)
     ok("toutes les images viennent du moteur", not C["la"] or C["par"] and all(C["par"]), (AM.raison(S()), C["par"], AM._la["panne"])); ok("le projet est comme avant", a == b, [q for q in zip(a[2], b[2]) if q[0] != q[1]][:3] if a[2:3] != b[2:3] else (a[0], b[0], a[3:], b[3:]))
     ok("les images gardées restent bonnes", bonnes(AG.plan(S())) == n and carte() == k, (bonnes(AG.plan(S())), n, v, AC.version())); ok("le témoin est rangé", not os.path.exists(AM._temoin()))
@@ -25,7 +26,8 @@ def rallume():
     AG.reglages().apercu_moteur = True; C["par"] = []; prises(F[:1]); ok("rallumé, le moteur reprend", not C["la"] or C["par"] == [True], C["par"])
 def tombe():
     if not C["la"]: return
-    open(AM._temoin(), "w", encoding="utf-8").write(AM._version()); AM._la["panne"] = None; ok("un moteur qui a fait tomber Blender ne se rouvre pas", not AM.permis(S())); AG.reglages().apercu_moteur = True; ok("sauf si on le redemande", AM.permis(S()) and not os.path.exists(AM._temoin()))
+    open(AM._temoin(), "w", encoding="utf-8").write(AM._version()); AM._la["panne"] = None; ok("un autre Blender qui ouvre le sien ne dit rien", AM.permis(S())); os.remove(AM._temoin())
+    p = AM._temoin(2 ** 22 + 7); open(p, "w", encoding="utf-8").write(AM._version()); AM._la["panne"] = None; ok("un moteur qui a fait tomber Blender ne se rouvre pas", not AM.permis(S())); AG.reglages().apercu_moteur = True; ok("sauf si on le redemande", AM.permis(S()) and not os.path.exists(p))
 def refuse():
     s = S(); s.camera.data.dof.use_dof = True; ok("un flou de profondeur reste à Blender", AM.nom(s) == ""); s.camera.data.dof.use_dof = False
     m = s.pop(finesse.MARQUE); ok("un projet plus ancien reste à Blender", AM.nom(s) == ""); s[finesse.MARQUE] = m

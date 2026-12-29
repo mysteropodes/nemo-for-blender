@@ -6,12 +6,12 @@ import math
 import os
 import shutil
 import subprocess
-import sys
 import time
 import uuid
 import bpy
 import gpu
 from . import export, machine, rangement, renders
+from .rangement import vivant
 from .rendu_fond_fils import COPIE, ETAT, LISTE, STOP, TRAVAIL, lit, note
 
 LOTS = []                                               # les travaux, du plus ancien au plus récent
@@ -23,29 +23,6 @@ def voulu():
     """Faut-il rendre à part ? Sans fenêtre, le rendu est déjà à part"""
     a = bpy.context.preferences.addons.get(__package__)
     return not bpy.app.background and bool(bpy.app.binary_path) and a is not None and a.preferences.rendu_fond
-
-
-def vivant(pid):
-    """Ce programme tourne-t-il encore ?"""
-    if not pid:
-        return False
-    if sys.platform == "win32":
-        import ctypes as C
-        k, code = C.windll.kernel32, C.c_ulong()
-        k.OpenProcess.restype = C.c_void_p
-        h = k.OpenProcess(0x1000, False, pid)
-        if not h:
-            return False
-        k.GetExitCodeProcess(C.c_void_p(h), C.byref(code))
-        k.CloseHandle(C.c_void_p(h))
-        return code.value == 259
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
 
 
 class Lot:

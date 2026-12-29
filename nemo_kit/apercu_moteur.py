@@ -1,5 +1,6 @@
 """L'aperçu en mémoire, calculé par le moteur 2D quand il sait dessiner la compo : la même image que l'export, plusieurs fois plus vite. Au premier refus, Blender la dessine comme avant.
 Lire une compo prend du temps, et peut éteindre dans la vue ce que le moteur dessine lui-même : elle s'ouvre pour une série d'images et se referme avant que Blender reprenne la main (seance)."""
+import glob
 import os
 import threading
 import time
@@ -32,9 +33,9 @@ def raison(scene):
 
 
 # ---------------------------------------------------------------- le moteur
-def _temoin():
+def _temoin(pid=0):
     """Posé le temps d'ouvrir le moteur et de faire sa première image. S'il est encore là au démarrage, la carte graphique a emporté Blender : le moteur ne se rouvre plus tout seul"""
-    return os.path.join(rangement.dossier("moteur_2d"), "ouverture")
+    return os.path.join(rangement.dossier("moteur_2d"), f"ouverture-{pid or os.getpid()}")
 
 
 def _version():
@@ -44,11 +45,19 @@ def _version():
 
 def _tombe():
     """La dernière ouverture, avec ce Blender et cette bibliothèque, n'est pas allée au bout"""
-    try:
-        with open(_temoin(), encoding="utf-8") as h:
-            return h.read() == _version()
-    except OSError:
-        return False
+    for p in _perdus():
+        try:
+            with open(p, encoding="utf-8") as h:
+                if h.read() == _version():
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def _perdus():
+    """Les témoins des Blender qui ne tournent plus"""
+    return [p for p in glob.glob(_temoin("*")) if not rangement.vivant(int(p.rsplit("-", 1)[1]))]
 
 
 def _voulu():
@@ -63,14 +72,15 @@ def _voulu():
 def rallume():
     """Le réglage vient de changer : on lui redonne sa chance"""
     ferme()
-    _range()
+    for p in _perdus():
+        _range(p)
     _refus.clear()
     _la["panne"] = False
 
 
-def _range():
+def _range(p=None):
     try:
-        os.remove(_la["temoin"] or _temoin())
+        os.remove(p or _la["temoin"] or _temoin())
     except OSError:
         pass
 
