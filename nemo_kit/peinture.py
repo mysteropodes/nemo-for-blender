@@ -15,7 +15,7 @@ State = namedtuple("State", "color mixed layers")       # color None : aucune
 
 
 def takes(o, what):
-    return fond_contour.able(o) if what == LINE else "fond" in teintes.slots(o)
+    return fond_contour.able(o) if what == LINE else teintes.unie(o)
 
 
 def picked(context, what=None):

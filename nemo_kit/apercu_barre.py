@@ -2,7 +2,7 @@
 import traceback
 import bpy
 from bpy.props import BoolProperty, IntProperty
-from . import apercu_cles, apercu_garde, apercu_lecture, apercu_peint, preferences, tc
+from . import apercu_cles, apercu_garde, apercu_lecture, apercu_peint, apercu_range, apercu_range_ui, preferences, tc
 from .apercu_memoire import suites
 from .gfx import Pen, text, width
 from .units import T, in_comp
@@ -79,6 +79,7 @@ class AK_OT_apercu_vide(bpy.types.Operator):
 
     def execute(self, context):
         n = len(apercu_garde.RESERVE)
+        apercu_range.jette()
         apercu_garde.vide()
         apercu_cles.oublie()
         T().redraw()
@@ -96,7 +97,8 @@ def _change(self, context):
 
 
 REGLAGES = {"apercu": BoolProperty(name="Aperçu en mémoire", default=False, update=_change, description="Garder les images de la compo sur la carte graphique : la lecture va à la vraie vitesse, avec le son, et la barre verte montre ce qui est prêt"),
-            "apercu_memoire": IntProperty(name="Mémoire de l'aperçu (Mo)", default=1024, min=128, max=32768, soft_max=8192, step=128, update=_change, description="Au-delà, les images les plus loin de la tête de lecture partent d'abord")}
+            "apercu_memoire": IntProperty(name="Mémoire de l'aperçu (Mo)", default=0, min=0, max=32768, soft_max=8192, step=128, update=_change, description="0 : réglée d'après cette machine. Au-delà, les images les plus loin de la tête de lecture partent d'abord"),
+            **apercu_range_ui.REGLAGES}
 
 
 preferences.AK_Preferences.__annotations__.update(REGLAGES)              # rangés avec les autres préférences du kit, avant que Blender ne les lise
@@ -110,6 +112,7 @@ def reglages(l):
         q = l.column()
         q.active = r.apercu
         q.prop(r, "apercu_memoire")
+        apercu_range_ui.reglages(q, r)
 
 
 def _menu(self, context):
@@ -126,11 +129,12 @@ def _ferme(*_a):
     apercu_lecture.coupe()
     apercu_garde.vide()
     apercu_cles.oublie()
+    apercu_range.ferme_projet()
 
 
 _touches = []
 MENUS = ("AK_MT_preview", "AK_MT_display")              # à côté du bouton de lecture, et dans Affichage
-classes = (AK_OT_apercu_guet, AK_OT_apercu_vide, *apercu_lecture.classes)
+classes = (AK_OT_apercu_guet, AK_OT_apercu_vide, *apercu_lecture.classes, *apercu_range_ui.classes)
 
 
 def dessins():
