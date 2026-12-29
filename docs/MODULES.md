@@ -1,6 +1,6 @@
 # Every file
 
-The 799 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 802 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -331,7 +331,10 @@ The comp, its layers, the effects, the render.
 | `legeres.py` | Les versions légères des vidéos lourdes : une copie plus petite, dont chaque image se lit seule, prend la place de la vidéo tant qu'on travaille |
 | `legeres_fils.py` | Fabriquer une version légère, dans un second Blender sans fenêtre ni kit : la vidéo se réduit image par image, dans un fichier où chacune se lit seule |
 | `lettres.py` | Plusieurs styles dans un même texte : la couleur, la taille et la police de quelques lettres |
+| `lettres_3d.py` | Les lettres d'un texte qui basculent et avancent en profondeur |
 | `lettres_choisies.py` | Pendant qu'on écrit : quelles lettres sont choisies, et leur donner un style |
+| `lettres_flou.py` | Le flou de chaque lettre, donné par les animateurs de texte |
+| `lettres_hasard.py` | Des lettres tirées au hasard à la place des vraies : elles défilent, puis chacune s'arrête sur la bonne |
 | `lettres_noeuds.py` | Plusieurs styles dans un texte : les nœuds |
 | `lettres_pieces.py` | Un texte à plusieurs styles, coupé en morceaux : la place vraie de chaque lettre, et le style que chaque morceau emporte |
 | `liens_lus.py` | Les liens et les expressions simples d'un calque : les lire, les retirer |

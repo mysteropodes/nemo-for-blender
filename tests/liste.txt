@@ -621,6 +621,7 @@ l t_traj_main
 f traj_main_ecran
 l t_lettres
 l t_lettres_choisies
+l t_lettres_3d
 l t_lettres_ailleurs
 f lettres_ecran
 l t_anglais_nouveautes
@@ -745,6 +746,7 @@ l t_polices_projet
 f filtre_animes_ecran
 l t_butee
 p t_sans_kit gestes_088
+p t_sans_kit lettres_3d
 f butee_ecran
 l t_scripts_texte
 l t_poses_os

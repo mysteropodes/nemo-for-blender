@@ -382,7 +382,7 @@ def _net(o):
 
 
 def build(o):
-    from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, mattes_image, text_range
+    from . import comp_lu, fx_more, fx_parts, fx_path, fx_rope, fx_rough, lettres_flou, mattes_image, text_range
     if o.type not in {"MESH", "CURVE", "FONT", "GREASEPENCIL"}:
         return
     clear(o)
@@ -394,6 +394,8 @@ def build(o):
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))
     p.build()
+    if letters:
+        lettres_flou.fin(o, o.active_material)
     if o.type in {"CURVE", "FONT"} and "ak_roto" not in o:      # rempli par Blender, le tracé d'origine serait perdu pour les effets
         want = "NONE" if p.order and not letters or "Remplissage" in o.modifiers else "BOTH"
         if o.data.fill_mode != want:

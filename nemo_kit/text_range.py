@@ -1,10 +1,10 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-from . import axes, axes_pose, fx_pile, fx_table, lettres, sous_texte
+from . import axes, axes_pose, fx_pile, fx_table, lettres, lettres_3d, lettres_flou, lettres_hasard, sous_texte
 from .langue import fr
 from .reperes import T
-from .text_lu import AXES, KIND, PROPS, RANGE, SPEC, WIG, get, used
+from .text_lu import A_PART, KIND, PROPS, RANGE, SPEC, WIG, get, used
 from .text_poids import poids
 from .text_noeuds import A, COL, PIV, _cut, _named, _source, _store, _tree, inputs
 
@@ -45,7 +45,7 @@ def _finish(net, geo, I, plein=False):
     return net("GeometryNodeRealizeInstances", {0: f}).outputs[0]
 
 
-ANIM = [(fr(SPEC[k][1]), "Color" if SPEC[k][2] == fx_table.C else "Float") for k in RANGE + WIG + PROPS if k not in AXES] + [("Selon", "Int"), ("Forme", "Int"), ("Trembler", "Bool"), ("Mélanger", "Bool"), ("Graine", "Int"), ("Colorer", "Bool"), ("Ancrage", "Float")]
+ANIM = [(fr(SPEC[k][1]), "Color" if SPEC[k][2] == fx_table.C else "Float") for k in RANGE + WIG + PROPS if k not in A_PART] + [("Selon", "Int"), ("Forme", "Int"), ("Trembler", "Bool"), ("Mélanger", "Bool"), ("Graine", "Int"), ("Colorer", "Bool"), ("Ancrage", "Float")]
 
 
 def _along(net, geo, I):
@@ -128,6 +128,7 @@ def follow(o):
                 q.value, moved = side, True
     from . import text_vertical
     moved = axes_pose.suit(o, facts(o)) or moved
+    moved = lettres_hasard.suit(o, facts(o)) or moved
     styled, moved = lettres.follow(o, facts(o)), text_vertical.follow(o, facts(o)) or moved
     if sous_texte.follow(o) or moved or styled:
         o.update_tag()
@@ -149,7 +150,9 @@ def build(o, mat):
     add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
     axes_pose.pose(o, add, animators(o))
     lettres.build(o, add, text_path.source if road else None, TEXT)
+    lettres_hasard.pose(o, add, animators(o), facts(o))
     text_vertical.pose(o, add)
+    lettres_3d.avant(o, add, animators(o))
     if sous_texte.boxes(o):
         sous_texte.landmarks(add)
     for i, _k, on in animators(o):
@@ -157,7 +160,7 @@ def build(o, mat):
             continue
         m, ids = add(f"AK Animateur {i}", _tree("Animateur sur tracé", ANIM, _along) if road else _tree("Animateur", ANIM, _animator))
         I, use = inputs(m), used(o, i)
-        for k in (k for k in RANGE + WIG + PROPS if k not in AXES):
+        for k in (k for k in RANGE + WIG + PROPS if k not in A_PART):
             q = SPEC[k]
             if k in PROPS and k not in use:             # propriété absente : sa valeur neutre
                 if q[2] != fx_table.C:
@@ -169,10 +172,13 @@ def build(o, mat):
                 drive(o, m, ids[fr(q[1])], fx_pile.prop(i, k))
         for n, v in (("Selon", int(get(o, i, "by"))), ("Forme", int(get(o, i, "shape"))), ("Trembler", bool(get(o, i, "sel"))), ("Mélanger", bool(get(o, i, "rand"))), ("Graine", int(get(o, i, "seed", 1))), ("Colorer", "t_couleur" in use)):
             I[n].value = v
+        lettres_3d.apres(o, add, i)
+        lettres_flou.apres(o, add, i)
     if road:
         text_path.pose(o, add)
     sous_texte.landed(o, add)
     m, _ids = add(LAST, _tree("Lettres pleines", [("Matière", "Material")], _pleines) if axes.choix(o) else _tree("Lettres", [("Matière", "Material")], _finish))
     inputs(m)["Matière"].value = mat
+    lettres_3d.fin(o, add, animators(o))
     follow(o)
     return True

@@ -145,6 +145,13 @@ def police_variable():      # la graisse du calque animée, une vague lettre par
         if y > 0: text_prets.animate(C, o, "WEIGHT")
         else: source_text.key(o, 0, "TOI"); source_text.key(o, 12, "OTI TI"); source_text.key(o, 30, "I")
 @essai
+def lettres_3d():
+    from bl_ext.user_default.nemo_kit import text_prets
+    for y, t, V in ((.9, "Bascule", {"t_rx": 50, "t_ry": 70, "t_z": 500}), (0, "Flou", {"t_flou": 25}), (-.9, "Hasard", {"t_hasard": 100})):
+        o = lay("TEXT", t, s=.6, y=y); o.data.body = t; i = fx.add(C, o, "texte"); text_prets.set_use(o, i, V)
+        for k, v in V.items(): o[fx.prop(i, k)] = float(v)
+        fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
+@essai
 def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
 @essai
 def fusion(): lay("SOLID", "f", (.2, .4, .8)); [setattr(lay("ELLIPSE", "e" + m, (1, .5, .1), x=x, s=.25).active_material, "ak_mode", m) for m, x in (("MULTIPLY", -1.2), ("SCREEN", 0), ("ADD", 1.2))]
