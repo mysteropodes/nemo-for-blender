@@ -41,4 +41,5 @@ except V.Refus: bon = True
 ok("des lettres faites autrement : refusé", bon)
 o = texte("I"); o.data.font = q; fx.rebuild(o); T.pick(C, [o]); avant = dict(o.items()); N.animate_text(style="WEIGHT"); ok("la vague de graisse sur une police qui n'a pas d'axe : le texte reste comme il était", not fx.stack(o) and dict(o.items()).keys() == avant.keys() and not o.modifiers, list(fx.stack(o)))
 o.data.font = F; fx.rebuild(o); N.animate_text(style="WEIGHT"); ok("sur une police variable, un clic suffit", axes.choix(o) == ["wght"] and len(fx.stack(o)) == 1 and axes_pose.NOM in o.modifiers)
+N.add_layer(kind="NULL"); ok("un objet nul a ses propriétés, sans axe", axes.choix(C.object) == [] and T.base_props(C.object))
 print("FIN")

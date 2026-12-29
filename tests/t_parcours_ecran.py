@@ -60,6 +60,9 @@ def dessous_():
     with vue(): bpy.ops.nemo_kit.layer_under(name=at.obj("Bonjour").name)
 def retourne():
     with vue(): bpy.ops.nemo_kit.layer_flip()
+def eclaire_():
+    """La ligne du menu « Nouveau », sous-menu Lumière"""
+    with vue(): bpy.ops.nemo_kit.lumiere("EXEC_DEFAULT", genre="SPOT")
 def tire_flou(k):
     """De la case de l'effet, dans la liste, jusqu'au deuxième élément encadré"""
     from bl_ext.user_default.nemo_kit import fx_vitrine as X, panes
@@ -84,6 +87,8 @@ JEU = {
     "cles": [cl(), t("P"), cl(), cl(), gl(420), cl(), t("F9"), cl()],
     "touches": [t("P"), t("S"), t("R", shift=True), t("T"), t("U"), vers(0, 1), t("U")],
     "copier_cles": [entoure(), t("C", 0, **CLE), [*cl(0), rien, *cl(1, shift=True)], t("V", 0, **CLE)],
+    "sortie": [entoure(), [*cl(), rien, rien, lambda: ev(milieu()[0] + 40, 600), rien, lambda: ev(milieu()[0] + 100, 600), rien, shot(f"{N}_cascade"), lambda: clic(milieu()[0] + 100, 600)], cl(), cl(), cl()],
+    "lumiere": [[lambda: clic(420, 860, "RIGHTMOUSE"), rien, rien, rien, shot("lumiere_menu"), lambda: touche("ESC"), rien, eclaire_], *[[]] * 5],
     "bornes": [gl(-300), gl(120), t("I", shift=True), t("O", alt=True), t("D", shift=True, **CLE)],
     "parents": [vers(0, 1), gl(150, -40), gl(60), [*cl(fx=.7), rien, rien, rien, lambda: touche("RET")]],
     "dossiers": [[*cl(0), rien, *cl(1, shift=True)], t("G", **CLE), cl(), gl(100, -40, fx=.25), [deux], cl()],

@@ -35,8 +35,10 @@ def lus(f):
 
 def choix(o):
     """Les axes réglés sur ce calque, tant qu'il écrit avec la même police"""
+    if o.type != "FONT" or CLE not in o:                # un objet nul n'a pas de données
+        return []
     try:
-        police, L = json.loads(o.get(CLE, "")) if o.type == "FONT" else ("", [])
+        police, L = json.loads(o[CLE])
     except ValueError:
         return []
     return L if o.data.font and o.data.font.name == police else []

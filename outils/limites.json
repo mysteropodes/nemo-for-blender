@@ -487,6 +487,7 @@
   ],
   "interface": [
    "media_lu",
+   "parcours_lecons_088",
    "coupe_plans",
    "texte_style",
    "actions",
