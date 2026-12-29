@@ -179,7 +179,7 @@ def widget(context, p, words, Z, item, x, y, h, u):
                 p.line([(c, mid - u(3)), (c, mid + u(3))], col, u(1.2))
             Z.append((m0, y, m1, y + h, act))
         v = get(context, k)
-        words.append(((a + x + W) / 2, ty, f"{v:g}{item[6]}", TEXT, True))
+        words.append(((a + x + W) / 2, ty, f"{round(v, 2):g}{item[6]}", TEXT, True))
         Z.append((a + u(18), y, x + W - u(18), y + h, ("slide", item)))
     elif kind == "pick":
         now = next((n for n, _w in BRUSHES if brush(context) and brush(context).name.split(".")[0] == n), "") if k == "brush" else get(context, k)
