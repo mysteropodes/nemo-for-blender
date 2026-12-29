@@ -18,6 +18,11 @@ def ajoute():
 def choisit(): Q.ouvre(decor_marques.du(S()), True); Q.lignes(S()); S().view_layers[0].objects.active = None; [o.select_set(False) for o in S().objects]; Q.choisir(S(), [O("Plaque")]); T.redraw(); pas("choix")
 def ouvre():
     with vue(): N.compo_objet("INVOKE_DEFAULT")
+def dure(n):
+    """Une machine rapide dessine douze images avant qu'on touche Échap : la compo qu'on arrête est longue"""
+    def f():
+        e = D.scenes["Écran"]; e.frame_end = e.frame_start + n - 1
+    return f
 def lance(**k):
     def f():
         with vue(): V["r"] = N.compo_objet("EXEC_DEFAULT", True, compo="Écran", place="FACE", fond=True, **k)
@@ -29,5 +34,5 @@ def annule():
     with vue(): bpy.ops.ed.undo()
 def reprise(): ok("une annulation la retire, ses images restent sur le disque", K.portee(O("Plaque")) is None and len(dossiers()) == 1, dossiers())
 a = (rien, rien, rien)
-deroule([esc, monte, rien, ajoute, *a, choisit, *a, shot("compo_objet_volet"), ouvre, *a, shot("compo_objet_fenetre"), esc, *a, lance(), quand(lambda: U._etat.get("part", 0) > .1, 1, 600), en_route, shot("compo_objet_barre"), esc, quand(lambda: not U._etat, 2, 600), *a, arretee,
-         lance(), rien, quand(lambda: not U._etat and not U._fini, 4, 3000), *a, posee, shot("compo_objet_pose"), annule, *a, reprise])
+deroule([esc, monte, rien, ajoute, *a, choisit, *a, shot("compo_objet_volet"), ouvre, *a, shot("compo_objet_fenetre"), esc, *a, dure(600), rien, lance(), quand(lambda: U._etat.get("part", 0) > 0, 1, 600), en_route, esc, quand(lambda: not U._etat, 2, 600), *a, arretee,
+         dure(12), rien, lance(), rien, quand(lambda: not U._etat and not U._fini, 4, 3000), *a, posee, shot("compo_objet_pose"), annule, *a, reprise])
