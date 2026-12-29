@@ -60,7 +60,7 @@
 - **A background in perspective to draw in**: in 2D Animation, *Perspective* in the floating bar now offers a room, a street or a building. Drag its corners, the horizon or the vanishing points. Your strokes run toward the vanishing points and stay on their wall: change the background and the drawing follows, filled colors and inbetweens included. *Point of View* gives a low angle, a high angle, a view from above or a tilted frame in one click, and the round white handle on the left turns around the scene; the drawing follows there too. *Add a Figure* gives the scale, and *Match a Picture* fits the background to a photo placed below.
   Good to know: hold Shift to draw freehand. The background is a guide: it is not in the export. Strokes drawn before the background, on a locked layer, or away from its walls stay where they are.
 - **Camera frames for boards and layouts**: the *Camera Frames* button of the floating bar makes the sheet larger than the picture (margin, pan, vertical move) and shows a start frame and an end frame, with safe zones and thirds. *Create the Shot* opens a comp where the camera goes from one to the other, with ordinary keyframes you can edit.
-- Two guided lessons for them, in the Help menu.
+- **Eight new guided lessons**, in the Help menu: *An Entrance, Then Its Exit*, *Light Your Layers*, *A Text That Writes Itself*, *Type a text on screen*, *One Palette for the Whole Film*, *A Perspective Background*, *Framing a Large Drawing* and *Cut and move with the lasso*.
 
 **Changed**
 - **Renders much faster**: a comp without lights no longer computes 3D shadows nobody sees. The picture is the same to the last bit, in renders and in the preview, and old projects benefit too.
