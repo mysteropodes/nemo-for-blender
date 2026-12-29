@@ -3,7 +3,7 @@ import time
 import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lu, decor, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque
+from . import comp_layer as cl, comp_lu, decor, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque, legeres
 from .reperes import T, a_blender, in_comp
 from .shortcuts import prefs
 from .sous_souris import under
@@ -275,7 +275,7 @@ def size(x):
         r = x.ids[0].render
         return f"{r.resolution_x}×{r.resolution_y}"
     i = next((i for i in x.ids if isinstance(i, bpy.types.Image)), None)
-    return f"{i.size[0]}×{i.size[1]}" if i and i.has_data and i.size[0] else ""
+    return "{}×{}".format(*legeres.taille(i)) if i and i.has_data and i.size[0] else ""
 
 
 classes = (AK_OT_project_row,)

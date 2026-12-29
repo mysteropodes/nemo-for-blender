@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_brule, fx_dedans, fx_edge, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_noir, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
+from . import curves, fx_brule, fx_dedans, fx_edge, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_noir, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, legeres, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
@@ -156,7 +156,7 @@ def blocks(net, node, i):
 def smear(net, node, i):
     """Flou directionnel : chaque échantillon lit l'image un peu plus loin sur une ligne"""
     old = lookup(net, node)
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     u = net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (6353.0, 7477.0, 1.0))}, noise_dimensions="3D").outputs["Value"]
     r = net.math("MULTIPLY", net.math("SUBTRACT", u, .5), net.math("MULTIPLY", attr(net, prop(i, "rayon")), 2.0))
     t = net.math("RADIANS", attr(net, prop(i, "angle")))
@@ -168,7 +168,7 @@ def tiles(net, node, i):
     """Mosaïque de mouvement : le rectangle a la taille de la sortie, l'image s'y répète"""
     a, old = (lambda k: attr(net, prop(i, k))), lookup(net, node)
     m, d, s = (lambda x, y: net.math("MULTIPLY", x, y)), (lambda x, y: net.math("DIVIDE", x, y)), (lambda x, y: net.math("SUBTRACT", x, y))
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     first = chained(net("ShaderNodeVectorMath", {0: old, 1: (.5, .5, 0)}, operation="SUBTRACT"), 0)
     g = net("ShaderNodeSeparateXYZ", {0: first.outputs[0]}).outputs
     x = d(s(m(g[0], pct(net, prop(i, "sl"))), d(a("x"), float(w or 1920))), net.math("MAXIMUM", pct(net, prop(i, "l")), .01))
@@ -191,7 +191,7 @@ def pushed(net, node, i, far):
     """Déplacement par carte : le rouge pousse en largeur, le vert en hauteur, le gris moyen ne bouge rien"""
     from .mattes_image import image_at
     old = lookup(net, node)
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     t = image_at(net, far)
     c = net("ShaderNodeSeparateColor", {0: visible(net, t.outputs["Color"])}).outputs
     one = lambda v, k, n: net.math("MULTIPLY", net.math("MULTIPLY", net.math("SUBTRACT", v, .5), t.outputs["Alpha"]), net.math("MULTIPLY", attr(net, prop(i, k)), n))
@@ -202,7 +202,7 @@ def pushed(net, node, i, far):
 def spin(net, node, i):
     """Flou radial : chaque échantillon lit l'image un peu plus loin du centre, ou un peu tourné autour"""
     old, a = lookup(net, node), lambda k: attr(net, prop(i, k))
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     w, h = float(w or 1920), float(h or 1080)
     u = net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (5381.0, 8219.0, 1.0))}, noise_dimensions="3D").outputs["Value"]
     r = net.math("SUBTRACT", u, .5)
@@ -220,7 +220,7 @@ def spin(net, node, i):
 def jitter(net, node, i):
     """Flou d'image : chaque échantillon lit l'image un peu à côté, selon une cloche ; la moyenne fait le flou."""
     old = node.inputs[0].links[0].from_socket if node.inputs[0].is_linked else net("ShaderNodeTexCoord").outputs["UV"]
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     noise = net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (7919.0, 6271.0, 1.0))}, noise_dimensions="3D")
     u = net("ShaderNodeSeparateColor", {0: noise.outputs["Color"]}).outputs
     r = net.math("SQRT", net.math("MULTIPLY", net.math("LOGARITHM", net.math("MAXIMUM", u[0], 1e-5), 2.718281828), -2.0))

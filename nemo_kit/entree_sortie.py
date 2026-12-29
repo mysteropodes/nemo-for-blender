@@ -1,14 +1,14 @@
 """Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py).
 Ils sont écrits sur les images du fichier : le projet les garde, et tout calque posé ensuite les respecte."""
 import bpy
-from . import footage, projet_lu as P, remap, sound
+from . import footage, legeres, projet_lu as P, remap, sound
 from .reperes import T
 
 ENTREE, SORTIE = "ak_in", "ak_out"                      # la première et la dernière image à garder, comptées à partir de 1
 
 
 def images(chemin):
-    return [i for i in bpy.data.images if i.source in {"MOVIE", "SEQUENCE"} and i.filepath and P.full(i.filepath, i.library) == P.full(chemin)]
+    return [i for i in bpy.data.images if i.source in {"MOVIE", "SEQUENCE"} and i.filepath and P.full(legeres.chemin(i), i.library) == P.full(chemin)]
 
 
 def etendue(img):

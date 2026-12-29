@@ -1,7 +1,7 @@
 """Importer images, vidéos, séquences et sons comme des calques (fichier ou glisser-déposer)."""
 import os
 import bpy
-from . import convert, formats, sound
+from . import convert, formats, legeres, sound
 from .aplats import flat_material
 from .comp import PX
 from .empile import add_layer
@@ -129,7 +129,7 @@ def swap(o, path, scene):
             img, path = load(path)
         except RuntimeError as e:
             return str(e)
-        (w, h), (w0, h0), old = img.size, n.image.size, n.image.filepath
+        (w, h), (w0, h0), old = img.size, legeres.taille(n.image), legeres.chemin(n.image)
         start = src.get("ak_start", src.ak_entree if src.ak_duree else scene.frame_start)
         for s in src.material_slots:                    # la matière d'une copie n'est pas touchée
             if s.material and s.material.node_tree == n.id_data and s.material.users > 1:

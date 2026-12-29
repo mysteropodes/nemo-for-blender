@@ -1,5 +1,6 @@
 """Effets de forme : contour, ombre, lueur, flou des bords et déformations, en nœuds de géométrie."""
 import bpy
+from . import legeres
 from .comp import PX
 from .fx_pile import full
 from .net import Net
@@ -256,7 +257,7 @@ def tile(net, geo, I):
 
 def displace(img):
     """Forme ou texte : les points bougent selon le rouge et le vert de la carte ; le gris moyen ne bouge rien"""
-    w, h = img.size
+    w, h = legeres.taille(img)
 
     def body(net, geo, I, how=deform):
         info = net("GeometryNodeObjectInfo", {0: I["Dossier"]}, transform_space="RELATIVE").outputs["Transform"]

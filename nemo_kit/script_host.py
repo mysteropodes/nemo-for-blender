@@ -2,7 +2,7 @@
 import os
 import bpy
 from mathutils import Matrix, Vector
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, marques, marques_calque, mattes, parents_passages, reperes, script_police, source_text, text_lu, text_prets, traj, traj_cles
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, expr_valeurs, exprs, folders, fx, fx_pile, fx_table, langue, legeres, marques, marques_calque, mattes, parents_passages, reperes, script_police, source_text, text_lu, text_prets, traj, traj_cles
 from .cherche import CMDS
 from .comp import PX, drop_scene
 from .langue import ailleurs
@@ -68,7 +68,7 @@ def _compo(op, *a):
     if op == "active":
         return s0.session_uid if reperes.in_comp(s0) else None
     if op == "medias":
-        return [[i.session_uid, i.name, bpy.path.abspath(i.filepath), i.size[0], i.size[1], i.source == "MOVIE", i.frame_duration if i.source == "MOVIE" else 0] for i in bpy.data.images if i.filepath and i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.type != "RENDER_RESULT"]
+        return [[i.session_uid, i.name, bpy.path.abspath(legeres.chemin(i)), *legeres.taille(i), i.source == "MOVIE", i.frame_duration if i.source == "MOVIE" else 0] for i in bpy.data.images if i.filepath and i.source in {"FILE", "MOVIE", "SEQUENCE"} and i.type != "RENDER_RESULT"]
     if op == "newcomp":
         from . import comp
         n, w, h, dur, f = a

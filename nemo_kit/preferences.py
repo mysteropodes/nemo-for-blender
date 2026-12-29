@@ -1,5 +1,6 @@
 """Les préférences de l'extension : raccourcis, alignement, influence des lissages, lecteur des modes de fusion, habillage"""
 import bpy
+from . import legeres
 
 
 def keys():
@@ -23,6 +24,7 @@ class AK_Preferences(bpy.types.AddonPreferences):
     reader: bpy.props.BoolProperty(name="Modes de fusion exacts sans Nemo Kit", default=True,
                                    description="Un projet qui a des modes de fusion emporte un petit lecteur : sur un Blender sans Nemo Kit, un avertissement propose de l'autoriser, et la vue montre alors les modes exacts. Sans l'option, pas d'avertissement et des modes approchés dans la vue. Le rendu est juste dans les deux cas")
 
+    legeres: bpy.props.BoolProperty(name="Versions légères des vidéos", default=True, update=lambda _s, _c: legeres.accorde(), description="Pendant le travail, les vidéos qui ont une version légère montrent celle-ci : la lecture est plus fluide. L'export se sert toujours des vraies")
     rendu_fond: bpy.props.BoolProperty(name="Rendre en arrière-plan", default=True, description="Le rendu se fait dans un second Blender, sans fenêtre, sur une copie du projet : tu continues à travailler, et ce que tu changes ensuite n'y va pas. Il lui faut sa part de mémoire et de carte graphique. Sans l'option, le rendu se fait dans ce Blender")
     roto_python: bpy.props.StringProperty(name="Python de SAM 2", subtype="FILE_PATH", description="Facultatif. Le programme python où SAM 2 et PyTorch sont installés : « Détourer le sujet » s'en sert alors à la place du modèle de macOS")
     roto_modele: bpy.props.StringProperty(name="Modèle SAM 2 (.pt)", subtype="FILE_PATH", description="Le fichier de modèle, sous son nom d'origine : sam2.1_hiera_small.pt par exemple")
@@ -40,6 +42,7 @@ class AK_Preferences(bpy.types.AddonPreferences):
         self.layout.prop(self, "tl_influence")
         self.layout.prop(self, "reader")
         self.layout.prop(self, "rendu_fond")
+        self.layout.prop(self, "legeres")
         c = self.layout.column(align=True)
         c.prop(self, "roto_python")
         c.prop(self, "roto_modele")

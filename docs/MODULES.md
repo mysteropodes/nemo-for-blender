@@ -1,6 +1,6 @@
 # Every file
 
-The 780 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 783 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -320,6 +320,8 @@ The comp, its layers, the effects, the render.
 | `langue.py` | Interface en français, en anglais ou en chinois, selon la langue de Blender |
 | `layers.py` | Créer et ranger des calques |
 | `lecteur.py` | La partie « Blender sans Nemo Kit » de la vue : sans_kit.py la met bout à bout avec les formules de fusion_modes.py et la vue de fusion.py, et range le tout en clair dans le projet |
+| `legeres.py` | Les versions légères des vidéos lourdes : une copie plus petite, dont chaque image se lit seule, prend la place de la vidéo tant qu'on travaille |
+| `legeres_fils.py` | Fabriquer une version légère, dans un second Blender sans fenêtre ni kit : la vidéo se réduit image par image, dans un fichier où chacune se lit seule |
 | `lettres.py` | Plusieurs styles dans un même texte : la couleur, la taille et la police de quelques lettres |
 | `lettres_choisies.py` | Pendant qu'on écrit : quelles lettres sont choisies, et leur donner un style |
 | `lettres_noeuds.py` | Plusieurs styles dans un texte : les nœuds |
@@ -621,6 +623,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `kitsu_ui.py` | Le volet Kitsu : se connecter à son serveur, ouvrir un plan en compo, envoyer une version, lire les retours |
 | `largeurs.py` | La largeur d'un volet dans sa zone, et la place des bords entre zones |
 | `lecture_media.py` | La cadence d'une vidéo ou d'une suite d'images, et le nombre de fois qu'elle se lit de suite |
+| `legeres_ui.py` | Les versions légères des vidéos, à l'écran : les créer dans un second Blender pendant qu'on travaille, les montrer ou non, les jeter |
 | `lettres_ui.py` | Plusieurs styles dans un texte : la partie du volet Texte qui apparaît pendant qu'on écrit |
 | `lignes_prises.py` | Les lignes d'un calque : les trouver, les choisir, les pousser |
 | `liste_calque.py` | La liste de la timeline : la ligne d'un calque et celle d'un dossier, avec leurs colonnes de droite |

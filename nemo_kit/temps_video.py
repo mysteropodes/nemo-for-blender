@@ -1,6 +1,6 @@
 """Le temps lu dans une vidéo ou un son : sa propriété, et sa valeur à une image"""
 import bpy
-from . import temps_lecture
+from . import legeres, temps_lecture
 from .fx_noeuds import image_node
 from .reperes import T
 
@@ -44,7 +44,7 @@ def source(o):
 
 def _clip_fps(img):
     try:
-        c = bpy.data.movieclips.load(bpy.path.abspath(img.filepath))
+        c = bpy.data.movieclips.load(bpy.path.abspath(legeres.chemin(img)))
         v = c.fps
         bpy.data.movieclips.remove(c)
         return v

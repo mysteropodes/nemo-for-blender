@@ -140,6 +140,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.solid", text="Réglages de solide…")
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
+        l.menu("AK_MT_legeres")
         l.operator("nemo_kit.reload")
         l.operator("nemo_kit.layer_source")
         if decor_marques.est(context.object) and context.object.select_get():

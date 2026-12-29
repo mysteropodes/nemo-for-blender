@@ -1,7 +1,7 @@
 """Effets arrivés avec la 0.8. Les formules s'écrivent une fois : elles servent à la matière d'un calque, à sa géométrie et au composite d'un calque d'effets.
 Partout ici, une place se compte en pixels depuis le centre du calque, y vers le bas, comme dans After."""
 import math
-from . import reperes
+from . import legeres, reperes
 from .comp import PX
 from .fx_noeuds import visible
 from .reperes import scenes
@@ -341,7 +341,7 @@ def unfold(net, node, i, kind, o):
     from .fx_pile import prop
     from .fx_noeuds import attr, chained, lookup
     old = lookup(net, node)
-    w, h = node.image.size if node.image else (0, 0)
+    w, h = legeres.taille(node.image) if node.image else (0, 0)
     w, h = float(w or 1920), float(h or 1080)
     g = net("ShaderNodeSeparateXYZ", {0: chained(net("ShaderNodeVectorMath", {0: old, 1: (.5, .5, 0)}, operation="SUBTRACT"), 0).outputs[0]}).outputs
     x, y, ok = source(net, kind, lambda k: N(net, attr(net, prop(i, k))), N(net, g[0]) * w, N(net, g[1]) * -h, w, h, choices(o, i, kind))

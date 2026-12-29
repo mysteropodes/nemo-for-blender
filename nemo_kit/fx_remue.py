@@ -1,6 +1,6 @@
 """Mouvements arrivés avec la 0.8.5 : bandes brouillées, ronds dans l'eau, dessin qui tremble, pixels étirés, verre cannelé, couleurs décalées.
 Chaque fonction dit où un pixel d'une image va lire ; les trois premières déplacent aussi les points d'une forme."""
-from . import fx_dedans, fx_plus
+from . import fx_dedans, fx_plus, legeres
 from .comp import PX
 from .fx_bend import BODY, box, deform
 from .fx_plus import N, dist, turned, u, xy
@@ -111,7 +111,7 @@ def rvb_image(net, node, i, owner, o, src, v):
     from .fx_edge import tap
     from .fx_noeuds import chained, lookup
     old = lookup(net, node)
-    w, h = (float(q or n) for q, n in zip(node.image.size, (1920, 1080)))
+    w, h = (float(q or n) for q, n in zip(legeres.taille(node.image), (1920, 1080)))
     dx, dy = apart(net, v)
     move, far = net.xyz((dx / w).v, (dy / h * -1).v), []
     for how in ("SUBTRACT", "ADD"):

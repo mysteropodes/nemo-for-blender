@@ -1,6 +1,7 @@
 """Lire les images d'une vidéo une par une, sans toucher à la compo. Demande une fenêtre : Blender ne sait pas le faire en arrière-plan"""
 import bpy
 import numpy as np
+from . import legeres
 
 
 class Echec(Exception):
@@ -11,7 +12,7 @@ class Film:
     """Les images d'une vidéo, d'une suite ou d'une image fixe, une par une, réduites. Ouvert à part : la compo ne voit rien bouger"""
 
     def __init__(self, img, cote, premier=1):
-        self.x = bpy.data.images.load(bpy.path.abspath(img.filepath, library=img.library), check_existing=False) if img.packed_file is None else img.copy()
+        self.x = bpy.data.images.load(bpy.path.abspath(legeres.chemin(img), library=img.library), check_existing=False) if img.packed_file is None else img.copy()
         self.w, self.h = self.x.size                    # avant la ligne suivante : une suite n'a plus de taille tant qu'on n'en lit rien
         self.x.source, self.fixe, self.premier = img.source, img.source == "FILE", premier
         if not self.w or not self.h:

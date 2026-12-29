@@ -1,7 +1,7 @@
 """Les calques, tels qu'un script d'After les lit, les règle et les crée"""
 import bpy
 from mathutils import Matrix
-from . import ancre, attache, expr_valeurs, exprs, parents_lus, parents_pose, reperes
+from . import ancre, attache, expr_valeurs, exprs, legeres, parents_lus, parents_pose, reperes
 from .comp import PX
 from .dossier import folder, is_ctl
 from .fusion_modes import ORDER
@@ -40,7 +40,7 @@ def read(o, n):
     if n == "file":
         from .fx_noeuds import image_node
         q = image_node(o)
-        return bpy.path.abspath(q.image.filepath) if q and q.image else o.get("ak_son") or None
+        return bpy.path.abspath(legeres.chemin(q.image)) if q and q.image else o.get("ak_son") or None
     return {"name": lambda: o.name, "selected": lambda: o.select_get() if s == bpy.context.scene else False, "locked": lambda: o.hide_select, "enabled": lambda: bool(o.ak_visible), "shy": lambda: bool(getattr(o, "ak_shy", False)),
             "threeDLayer": lambda: reperes.is_3d(o), "nullLayer": lambda: o.type == "EMPTY", "adjustmentLayer": lambda: bool(o.get("ak_adjust")), "label": lambda: int(o.get("ak_label", 0) or 0),
             "comment": lambda: o.get("ak_note", ""), "autoOrient": lambda: bool(getattr(o, "ak_orient", False)), "hasAudio": lambda: o.type == "SPEAKER" or bool(o.get("ak_son")), "hasVideo": lambda: o.type != "SPEAKER",

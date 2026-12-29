@@ -1,7 +1,7 @@
 """Ce qui se lit près du bord d'un calque, vers l'intérieur : ombre intérieure et bords en relief. Et ce qui s'étend d'un pixel à ses voisins : le clair ou le sombre.
 Une forme ou un texte reçoit un voile fin par-dessus, dont chaque point connaît sa distance au bord ; une image lit sa propre transparence tout autour."""
 import math
-from . import fx_plus
+from . import fx_plus, legeres
 from .comp import PX
 from .fx_pile import prop
 from .fx_plus import N, u
@@ -129,7 +129,7 @@ def around(net, o, node, i, radius, shift=None):
     from .fx_edge import tap
     from .fx_noeuds import lookup
     old = lookup(net, node)
-    w, h = (float(v or n) for v, n in zip(node.image.size, (1920, 1080)))
+    w, h = (float(v or n) for v, n in zip(legeres.taille(node.image), (1920, 1080)))
     if shift:
         old = net.vec("ADD", old, net.xyz((shift[0] / w).v, (shift[1] / h).v))
     q = net("ShaderNodeSeparateColor", {0: net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (4391.0 + i, 8087.0, 1.0))}, noise_dimensions="3D").outputs["Color"]}).outputs
@@ -179,7 +179,7 @@ def spread(net, node, i, owner, o, src, v):
     from .fx_noeuds import chained, lookup
     opt = fx_plus.opts(owner, i, "minmax")
     old, r = lookup(net, node), v("rayon")
-    w, h = (float(q or n) for q, n in zip(node.image.size, (1920, 1080)))
+    w, h = (float(q or n) for q, n in zip(legeres.taille(node.image), (1920, 1080)))
     best, how = src, "MINIMUM" if opt["sens"] else "MAXIMUM"
     for count, k in ((16, 1.0), (10, .66), (6, .33)):
         for n in range(count):

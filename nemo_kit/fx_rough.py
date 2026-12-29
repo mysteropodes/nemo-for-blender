@@ -1,6 +1,7 @@
 """Contours bruts : ronge les bords du calque, comme une encre sèche, un papier déchiré ou de la rouille.
 La géométrie range sur chaque point sa profondeur, la distance au bord en pixels ; la matière la compare à un bruit et ne garde que ce qui dépasse.
 Tout se calcule donc au pixel, à n'importe quel zoom, et rien ne dépend de l'horloge : seule Évolution fait bouger le bord."""
+from . import legeres
 from .comp import PX
 from .fx_path import DEEP, ZERO, keep_depth
 from .fx_pile import prop
@@ -80,7 +81,7 @@ def image(net, node, i, home, owner):
     """Image : la profondeur se lit dans sa transparence, à la ronde ; sans transparence (ou sur une vidéo), c'est la distance au cadre"""
     from .fx_noeuds import attr, lookup
     pic, uv = node.image, lookup(net, node)
-    w, h = (float(v or n) for v, n in zip(pic.size if pic else (0, 0), (1920, 1080)))
+    w, h = (float(v or n) for v, n in zip(legeres.taille(pic) if pic else (0, 0), (1920, 1080)))
     edge = net.math("MAXIMUM", attr(net, prop(i, "bord")), .001)
     if pic is None or pic.source not in {"FILE", "GENERATED"} or pic.channels < 4 or pic.depth not in {32, 64, 128}:
         g = net("ShaderNodeSeparateXYZ", {0: uv}).outputs

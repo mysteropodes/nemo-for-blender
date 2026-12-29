@@ -3,7 +3,7 @@ import os
 import shutil
 import time
 import bpy
-from . import projet_lu as P, sound
+from . import legeres, projet_lu as P, sound
 from .pixels import relit
 
 LIMIT = 20.0                                            # secondes : un disque entier choisi par erreur ne bloque pas Blender plus longtemps
@@ -17,6 +17,8 @@ def point(x, path):
             o["ak_son"] = path
     for i in x.ids:
         if i.library is None and isinstance(i, (bpy.types.Image, bpy.types.Sound)):
+            if isinstance(i, bpy.types.Image):
+                legeres.rend(i)
             i.filepath = path
             if isinstance(i, bpy.types.Image):
                 relit(i)
@@ -175,7 +177,9 @@ class elsewhere:
         self.moved, self.was = moved, []
 
     def __enter__(self):
+        legeres.vraies()                                # les chemins à changer sont ceux des vraies vidéos
         COPY.append(self)
+        legeres.ATTEND.append(self)
         for i in bpy.data.images:
             to = self.moved.get(P.full(i.filepath, i.library)) if i.filepath and i.library is None else None
             if to:
@@ -200,4 +204,6 @@ class elsewhere:
                 x[k] = v
             else:
                 setattr(x, k, v)
+        legeres.ATTEND.remove(self)
+        legeres.accorde()
         return False
