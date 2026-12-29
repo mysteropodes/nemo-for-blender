@@ -1,7 +1,7 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-from . import axes, axes_pose, ecrire_pose, fx_pile, fx_table, lettres, lettres_3d, lettres_flou, lettres_hasard, sous_texte
+from . import axes, axes_pose, curseur_frappe, ecrire_pose, fx_pile, fx_table, lettres, lettres_3d, lettres_etirees, lettres_flou, lettres_hasard, sous_texte
 from .langue import fr
 from .reperes import T
 from .text_lu import A_PART, KIND, PROPS, RANGE, SPEC, WIG, get, used
@@ -17,7 +17,7 @@ def animators(o):
 
 def active(o):
     from .text_path import spec
-    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne", "ecrire"} for s in fx_pile.stack(o)) or lettres.on(o) or bool(axes.choix(o)) or spec(o) is not None)
+    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne", "ecrire", "frappe"} for s in fx_pile.stack(o)) or lettres.on(o) or bool(axes.choix(o)) or spec(o) is not None)
 
 
 def start(o, i):
@@ -131,6 +131,7 @@ def follow(o):
     moved = lettres_hasard.suit(o, facts(o)) or moved
     styled, moved = lettres.follow(o, facts(o)), text_vertical.follow(o, facts(o)) or moved
     moved = ecrire_pose.follow(o) or moved
+    moved = curseur_frappe.follow(o) or moved
     if sous_texte.follow(o) or moved or styled:
         o.update_tag()
     return styled is not None and not axes_pose.perdu(o)                           # faux : un style ou une police de plus, il faut d'autres nœuds
@@ -152,6 +153,7 @@ def build(o, mat):
     axes_pose.pose(o, add, animators(o))
     lettres.build(o, add, text_path.source if road else None, TEXT)
     lettres_hasard.pose(o, add, animators(o), facts(o))
+    curseur_frappe.avant(o, add)
     text_vertical.pose(o, add)
     lettres_3d.avant(o, add, animators(o))
     if sous_texte.boxes(o):
@@ -175,10 +177,13 @@ def build(o, mat):
             I[n].value = v
         lettres_3d.apres(o, add, i)
         lettres_flou.apres(o, add, i)
+        lettres_etirees.apres(o, add, i)
     if road:
         text_path.pose(o, add)
     sous_texte.landed(o, add)
     ecrire_pose.pose(o, add)
+    curseur_frappe.pose(o, add)
+    lettres_etirees.avant_remplir(o, add, bool(axes.choix(o)))
     m, _ids = add(LAST, ecrire_pose.ecrire.tree(True) if ecrire_pose.mine(o) is not None else _tree("Lettres pleines", [("Matière", "Material")], _pleines) if axes.choix(o) else _tree("Lettres", [("Matière", "Material")], _finish))
     inputs(m)["Matière"].value = mat
     lettres_3d.fin(o, add, animators(o))

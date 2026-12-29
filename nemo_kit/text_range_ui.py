@@ -3,7 +3,7 @@ import bpy
 from bpy.props import EnumProperty, IntProperty
 from . import axes_ui, fx, fx_pile
 from .reperes import T, in_comp
-from .text_lu import AXES, KIND, PROPS, SPEC, get, shown, used
+from .text_lu import AXES, KIND, PROPS, RANGE, SPEC, SUITE, WIG, get, shown, used
 from .text_prets import GROUPS, PRESETS, animate, set_use
 from .text_range import SHAPES, animators
 from .text_suivi import BY
@@ -87,7 +87,8 @@ class AK_OT_animator(bpy.types.Operator):
         elif self.do == "UNPROP":
             from .courbes import _drop
             if o.animation_data and o.animation_data.action:
-                _drop(o, fx_pile.path(i, self.key))
+                for k in (self.key, *SUITE.get(self.key, ())):
+                    _drop(o, fx_pile.path(i, k))
             set_use(o, i, [k for k in used(o, i) if k != self.key])
         elif self.do == "SEED":
             o[f"fx{i}_seed"] = int(get(o, i, "seed", 1)) + 1
@@ -210,11 +211,13 @@ class AK_PT_animators(_Text):
                 b = r.operator("nemo_kit.animator", text="", icon="FILE_REFRESH")
                 b.do, b.i = "SEED", i
             for q in shown(o, i):
-                if q[0] not in PROPS:
+                if q[0] in RANGE + WIG:
                     slider(c, o, i, q, t)
             c.separator()
             for k in used(o, i):
                 slider(c, o, i, SPEC[k], t, True)
+                for q in SUITE.get(k, ()):
+                    slider(c, o, i, SPEC[q], t)
             if len(used(o, i)) < len(PROPS):
                 c.menu(f"AK_MT_txt_prop{i}", text="Ajouter une propriété", icon="ADD")
         b = l.operator("nemo_kit.animator", text="Ajouter un animateur", icon="ADD")

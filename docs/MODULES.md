@@ -1,6 +1,6 @@
 # Every file
 
-The 822 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 828 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -178,11 +178,13 @@ The comp, its layers, the effects, the render.
 | `comp_lien.py` | Compo posée dans une autre : ses marques, et ce qu'elles disent |
 | `comp_lu.py` | Quelle compo montre un dossier, et lesquelles s'emboîtent |
 | `comp_retour.py` | Revenir dans une compo par le sélecteur de scène de Blender : ses compos posées s'accordent aussitôt, comme par la navigation du kit |
+| `compo_objet.py` | Une compo affichée sur un objet 3D : un texte sur une boîte, un écran allumé, un logo qui se reflète |
 | `convert.py` | Formats que Blender ne sait pas lire : convertis par sips (Mac) ou par ffmpeg s'ils sont sur la machine |
 | `correction.py` | Reporter une correction d'un dessin sur les autres : on corrige un dessin avec n'importe quel outil, et ce qui a changé passe aux traits qui lui répondent ailleurs |
 | `couleur.py` | Calque de couleur : le pot peint sur un calque à part, juste sous le trait, pour toute la suite de dessins, intermédiaires compris |
 | `couleurs_dessin.py` | Le fond et le contour du dessin image par image : les mêmes carrés que pour les calques |
 | `courbes.py` | Les courbes d'animation d'un objet, vues sans rien d'autre du kit |
+| `curseur_frappe.py` | L'effet Curseur de frappe : une barre qui clignote juste après la dernière lettre visible du texte |
 | `curves.py` | Effet Courbes : la courbe vit dans un petit groupe de nœuds par effet, branché dans toutes les matières qui la suivent |
 | `decor.py` | Une scène 3D dans une compo, comme un calque : elle s'y voit par sa propre caméra, avec ses lumières et son ciel, et ses objets cachent les calques placés derrière eux |
 | `decor_duree.py` | Le début et la fin d'un objet de la scène 3D : hors de sa barre, l'objet et ce qu'il porte ne se voient pas |
@@ -345,6 +347,7 @@ The comp, its layers, the effects, the render.
 | `lettres.py` | Plusieurs styles dans un même texte : la couleur, la taille et la police de quelques lettres |
 | `lettres_3d.py` | Les lettres d'un texte qui basculent et avancent en profondeur |
 | `lettres_choisies.py` | Pendant qu'on écrit : quelles lettres sont choisies, et leur donner un style |
+| `lettres_etirees.py` | Les lettres d'un texte qui s'étirent : en largeur ou en hauteur, ou dans un seul sens avec une traînée qui s'efface |
 | `lettres_flou.py` | Le flou de chaque lettre, donné par les animateurs de texte |
 | `lettres_hasard.py` | Des lettres tirées au hasard à la place des vraies : elles défilent, puis chacune s'arrête sur la bonne |
 | `lettres_noeuds.py` | Plusieurs styles dans un texte : les nœuds |
@@ -359,6 +362,7 @@ The comp, its layers, the effects, the render.
 | `masques.py` | Les masques dessinés d'un calque |
 | `matiere3d.py` | Habiller un objet de la scène 3D : sa matière et son opacité, réglées depuis la compo |
 | `matiere3d_aspects.py` | Les aspects tout prêts d'un objet 3D : mat, métal, verre, néon… Un aspect n'est qu'un jeu de valeurs de sa matière (fx_table_3d.py) |
+| `matiere3d_degrade.py` | Le dégradé d'un objet 3D : sa matière glisse de sa couleur vers une deuxième, le long de l'objet ou vers ses bords |
 | `matiere3d_effets.py` | Les effets d'un objet 3D qui changent sa surface : sa couleur, un contour lumineux, une dissolution, un volet |
 | `matiere3d_formes.py` | Les effets d'un objet 3D qui déplacent ses points : torsion, remous, éclatement |
 | `matiere3d_noeuds.py` | La matière d'un objet 3D, en nœuds : quelques réglages simples, lus sur l'objet lui-même |
@@ -557,6 +561,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `cles_instant.py` | Deux outils de la barre des clés : caler les clés choisies sur l'instant courant, et les jouer à l'envers |
 | `cles_sortie.py` | Une sortie toute prête à partir de l'entrée : les clés choisies sont recopiées à l'envers plus loin, l'entrée ne change pas |
 | `cles_voisines.py` | Choisir d'autres clés à partir de celles qu'on tient : toutes celles d'avant, d'après, ou de la même valeur, sur les mêmes propriétés |
+| `cles_zoom.py` | Zoom régulier : entre deux clés d'échelle, le calque grandit de la même proportion à chaque image, au lieu de foncer au début et de traîner à la fin |
 | `clic_dossier.py` | Cliquer les cases d'un dossier : œil, solo, cadenas, étiquette, triangle, et son cube 3D |
 | `clics_vue.py` | Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit |
 | `cloneur_ui.py` | Le panneau du Duplicateur animé : les modèles, les groupes repliables, et ce qu'il attend tant qu'il n'a pas de tracé |
@@ -567,6 +572,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `comp_joue_ui.py` | La lecture d'une compo posée, dans les Propriétés : chaque réglage agit tout de suite |
 | `comp_ops.py` | Compo : la créer, la régler |
 | `comp_ui.py` | Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse |
+| `compo_objet_ui.py` | « Afficher une compo sur l'objet… » : la fenêtre où l'on choisit la compo et sa place, ses images qui se dessinent une par une, puis la pose (compo_objet.py) |
 | `comps.py` | Régler plusieurs compos à la fois (taille, cadence, durée, fond), en faire une copie vraiment indépendante, la recadrer sur son contenu |
 | `connect.py` | Relier des calques par un trait qui les suit, et détacher une forme de ce qui tire ses points |
 | `console.py` | La console, comme FX Console dans After : ce que « Rechercher une commande » (finder.py) ouvre dans une compo |

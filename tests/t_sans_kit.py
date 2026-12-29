@@ -157,6 +157,15 @@ def lettres_3d():
         for k, v in V.items(): o[fx.prop(i, k)] = float(v)
         fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
 @essai
+def lettres_etirees():      # des lettres étirées d'un seul côté, avec leur traînée, un curseur, un dégradé granuleux
+    from bl_ext.user_default.nemo_kit import text_prets
+    for y, t, V in ((.9, "Large", {"t_ex": 160, "t_ey": 60}), (0, "File", {"t_tire": 220})):
+        o = lay("TEXT", t, s=.6, y=y); o.data.body = t; i = fx.add(C, o, "texte"); text_prets.set_use(o, i, V)
+        for k, v in V.items(): o[fx.prop(i, k)] = float(v)
+        fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
+    o = lay("TEXT", "Tape", s=.6, y=-.9); o.data.body = "Tape"; T.pick(C, [o]); text_prets.animate(C, o, "CARET")
+    o = lay("RECT", "g", (1, 0, 0), x=1.4, s=.15); i = fx.add(C, o, "degrade"); o[fx.prop(i, "gforce")] = 100.0; fx.rebuild(o)
+@essai
 def media_lu():        # une image et une vidéo fondues dans du noir, corrigées, sous des effets qui les relisent
     import subprocess
     from bl_ext.user_default.nemo_kit import footage, media_lu as M

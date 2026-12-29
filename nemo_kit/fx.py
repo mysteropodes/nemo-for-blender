@@ -32,9 +32,11 @@ def put_text(o, i, q, v):
 
 
 def set_param(o, i, q, v):
-    from . import expr_notes, exprs
+    from . import expr_notes, exprs, matiere3d
     if q[2] in {S, J}:
         return put_text(o, i, q, v)
+    if matiere3d.a_nous(o):                             # un objet 3D réglé par une version d'avant : son dégradé, arrivé depuis, a besoin de tous ses réglages
+        complete(o)
     if q[2] == L:
         if v is None:
             o.pop(prop(i, q[0]), None)

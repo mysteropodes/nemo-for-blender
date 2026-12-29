@@ -124,7 +124,7 @@ def photo(scene, path, alpha):
         im.media_type = "IMAGE"
         im.file_format, im.color_mode = "PNG", "RGBA" if alpha else "RGB"
         r.filepath, r.film_transparent, r.resolution_percentage, r.use_border, r.use_file_extension = path, alpha, 100, False, True
-        bpy.ops.render.render(write_still=True)
+        bpy.ops.render.render(write_still=True, scene=scene.name)
     finally:
         im.media_type = old[1]
         im.file_format, im.color_mode, im.color_depth = old[2], old[3], old[8]

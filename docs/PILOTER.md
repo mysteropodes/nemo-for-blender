@@ -227,6 +227,8 @@ o.name = "Card"
 | choose an object of that scene | `O.decor_objet(do="SHOW")` once: it unfolds the 3D scene, and folds it back the next time. Select no layer in the comp, then `q.select_set(True, view_layer=q.users_scene[0].view_layers[0])` |
 | give it a look | `O.matiere(do="ASPECT", cle="or")`: `mat`, `satin`, `plastique`, `metal`, `chrome`, `or`, `verre`, `givre`, `neon`, `irise`, `aplat`, `dessin` |
 | give it a material made in Blender | `O.matiere(do="PROJET", cle="Rust")`; `do="ORIGINE"` brings back its own |
+| give it a gradient | on its look (effect `matiere`): `degrade` in %, `couleur2`, `sens` (0 top to bottom, 1 left to right, 2 front to back, 3 toward the edges), `milieu` and `etendue`, from 0.8.8 on |
+| show a comp on it, such as a text | `O.compo_objet("EXEC_DEFAULT", compo="Title", place="FACE")`: `TOUR` (wrapped around), `UV`, `REFLET` (as a reflection); `taille` in %, `boucle=True`, `fond=True` keeps the background of the comp, `refaire=True` draws its frames again. With a window, the work goes on after the command |
 | change its opacity | `O.matiere(do="OPACITE")`, then `q["ak_opacite"] = 40.0` |
 | choose when it shows | playhead on the frame, `O.decor_duree(do="TRIM_IN")` or `"TRIM_OUT"`; `"TOUT"` gives back the whole duration |
 | add an effect to it | `O.fx_add(kind="lisere")`: also `dissout`, `torsion`, `remous`, `eclat` and the color effects |
@@ -242,6 +244,10 @@ o.name = "Card"
 | make poses follow a bone | two keyframes or more on the layer to correct, one per pose, at the frames where the bone has the matching angle, then `O.poses_os(cible="OS\nArmature name\nOs 2")`. `"ROT\nLayer name\n"` follows the rotation of a layer |
 | make a drawn mask follow the video, touch up a cutout | in the window only: with the layer selected, `bpy.ops.nemo_kit.masque_suit("INVOKE_DEFAULT", sens="A")` (`A` to the end, `R` to the start, `AR` both) writes one path keyframe per frame once it is done. `roto_retouche` is painted with the mouse |
 | animate the weight of a font | `bpy.ops.nemo_kit.axe(do="ADD", tag="wght")` on a text whose font is variable (or comes from Google Fonts with several weights), then keyframe `o["ak_axe_wght"]`; `wdth` for the width. Letter by letter: `bpy.ops.nemo_kit.animate_text(style="WEIGHT")` |
+| stretch letters one way, with a trail | `O.animate_text(style="STRETCH")`; or, on a text animator, `t_ex` and `t_ey` (width and height of each letter, in %), `t_tire` (pixels), `t_tdir` (degrees) and `t_tfond` (fade of the trail, in %), from 0.8.8 on |
+| type a text with a blinking cursor | `O.animate_text(style="CARET")`; the cursor alone: `O.fx_add(kind="frappe")`, whose `forme` is 0 bar, 1 underline, 2 block, from 0.8.8 on |
+| zoom at a steady speed | the two selected scale keyframes, then `O.keys_zoom()`: the size is multiplied by the same amount on every frame, from 0.8.8 on |
+| give grain to a gradient | on the Gradient effect, `gforce` (0 to 100), `gpoint` (size of the dots, in pixels) and `gtirage` (another draw), from 0.8.8 on |
 | light 3D layers | select them, then `bpy.ops.nemo_kit.lumiere(genre="SPOT")` (`POINT`, `SUN`). `o["ak_intensite"]` on the light and `o["ak_ambiance"]` on a layer, in %, take keyframes. `bpy.ops.nemo_kit.eclaire(do="LIT")` lights the selected layers or not; `do="SHADOW"` says whether they cast a shadow |
 | blur what is far from the focus | `bpy.ops.nemo_kit.profondeur(do="HERE")` keeps the active layer sharp; `do="ON"`, `do="OFF"`. Strength: `camera.data.ak_flou`, in % of the comp's width. After `do="FREE"`, `camera["ak_nette"]`, in pixels, takes keyframes |
 | use light proxies for heavy videos while working | with a window: `bpy.ops.nemo_kit.legeres(do="HEAVY")`; a smaller copy is made in the background and stands in for the video in the view. The saved project and exports keep the original. `do="CLEAR"` deletes them |

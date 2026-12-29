@@ -2,7 +2,7 @@
 Les couleurs se mélangent telles qu'on les voit, comme dans After et dans un navigateur."""
 from . import fx_pile, fx_plus
 from .comp import PX
-from .fx_plus import dist, seen
+from .fx_plus import N, dist, seen
 
 MOST, EDGE = 8, .08
 FIRST = (((.05, .1, 1, 1), 0), ((1, .1, .4, 1), 50), ((1, .75, .15, 1), 100))
@@ -10,11 +10,20 @@ COLORS = [f"c{k}" for k in range(1, MOST + 1)]
 PLACES = [f"p{k}" for k in range(1, MOST + 1)]
 
 
+def scatter(net, v, x, y):
+    """Le grain : chaque point tire sa place au sort le long du dégradé, autour de la sienne. Les couleurs se mêlent alors en pointillé, comme au pulvérisateur"""
+    size = v("gpoint").least(.1)
+    cran = lambda q: net.math("FLOOR", q.v)
+    n = net("ShaderNodeTexWhiteNoise", {"Vector": net.xyz(cran(x / size), cran(y / size), cran(v("gtirage")))}, noise_dimensions="3D").outputs["Value"]
+    return (N(net, n) - .5) * v("gforce") * .01
+
+
 def light(net, src, v, col, x, y, _opt):
     X, Y, ax, ay = x - v("dx"), y - v("dy"), v("fx") - v("dx"), v("fy") - v("dy")
     far = (ax * ax + ay * ay).least(.0001)
     line = (X * ax + Y * ay) / far
     t = line + v("genre").least(0).most(1) * (dist(X, Y) / far.root() - line)
+    t = t + scatter(net, v, x, y)
     c, soft = seen(net, col("c1")), (v("fondu") * .01).least(0).most(1)
     for k in range(1, MOST):                            # une étape après l'autre : passé sa place, chaque couleur recouvre celle d'avant
         a, b = v(PLACES[k - 1]) * .01, v(PLACES[k]) * .01

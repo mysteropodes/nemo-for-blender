@@ -4,6 +4,7 @@ import math
 import bpy
 from . import decor_marques, fx_table_085, fx_table_plus, parents_lus
 from .fx_groupes import TABLES
+from .fx_table_3d import GLISSE
 from .fx_noeuds import image_node
 from .fx_table import C, CHOICE, CONTROL, F, FINE, FREE, FX, GROUPED, HOLES, I, J, L, OLD, PATHS, S, STEP, STILL, TINT, TITLES
 from .langue import ailleurs
@@ -41,6 +42,8 @@ def params(kind, o=None, i=0):
         live = {c.data_path for c in T().curves_of(o)}
         get = lambda k: o.get(prop(i, k), START[kind][k]) or (1 if path(i, k) in live else 0)
         return [q for q in FX[kind][3] if path(i, q[0]) in live or not TABLES[kind].idle(q[0], get)]
+    if kind == "matiere" and o is not None and not o.get(prop(i, "degrade"), 0) and not any(c.data_path == path(i, "degrade") for c in T().curves_of(o)):
+        return [q for q in FX[kind][3] if q[0] not in GLISSE]
     hide = {"seuil"} if o is None or not o.get("ak_adjust") else {"couleur"}
     if kind == "mosaic" and hide == {"couleur"}:        # sur toute la compo, les blocs restent carrés
         return FX[kind][3][:1]
@@ -161,7 +164,7 @@ def fits(o, kind):
     w = where(o)
     if w == "3":
         return w in FX[kind][2]
-    if kind in {"texte", "chemin", "vertical", "boite", "souligne", "ecrire"} and o.type != "FONT":
+    if kind in {"texte", "chemin", "vertical", "boite", "souligne", "ecrire", "frappe"} and o.type != "FONT":
         return False
     if kind in {"rope", "forme", "camembert"}:
         return o.type == "CURVE" and w == "F"

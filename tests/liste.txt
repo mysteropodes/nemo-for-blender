@@ -627,6 +627,8 @@ f traj_main_ecran
 l t_lettres
 l t_lettres_choisies
 l t_lettres_3d
+l t_lettres_etirees
+l t_curseur_frappe
 l t_lettres_ailleurs
 f lettres_ecran
 l t_anglais_nouveautes
@@ -695,7 +697,10 @@ p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
 p t_decor ailleurs
 p t_decor_objets
-p t_matiere3d
+p t_matiere3d habiller,groupe,pixels,degrade,cles
+p t_matiere3d sans,effets,nu
+p t_matiere3d duree,projet,calque
+p t_compo_objet
 f decor_ecran
 f decor_objets_ecran
 f matiere3d_ecran
@@ -736,6 +741,7 @@ l t_petits_gestes_temps
 l t_cles_calques
 l t_cles_instant
 l t_cles_sortie
+l t_cles_zoom
 f t_cles_instant_ecran
 f t_cles_sortie_ecran
 f t_petits_gestes_ecran
@@ -759,6 +765,7 @@ f filtre_animes_ecran
 l t_butee
 p t_sans_kit gestes_088
 p t_sans_kit lettres_3d
+p t_sans_kit lettres_etirees
 p t_sans_kit media_lu
 f butee_ecran
 l t_scripts_texte

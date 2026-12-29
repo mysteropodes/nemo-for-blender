@@ -2,7 +2,7 @@
 La matière d'origine n'est jamais touchée : l'objet en porte une jumelle, qui lit ses réglages sur lui, et la reprend quand on la retire. Ce qui est posé sur un groupe vaut pour tout ce qu'il porte."""
 import hashlib
 import bpy
-from . import fx_pile, fx_table_3d as table, matiere3d_effets as effets, matiere3d_formes as formes
+from . import fx_pile, fx_table_3d as table, matiere3d_degrade as degrade, matiere3d_effets as effets, matiere3d_formes as formes
 from .fx_table import FX
 from .decor_duree_lue import NOM as DUREE
 from .decor_lumiere import noeuds
@@ -70,6 +70,8 @@ def _voulus(o, p):
     for i, kind in pile(p) if p is not None and p is not o else ():
         for q in FX[kind][3]:
             nom = fx_pile.prop(i, q[0])
+            if nom not in p:                            # un réglage arrivé depuis : posé dès qu'on touche à cet effet
+                continue
             out += [(nom, x, [(p, f'["{nom}"]' + ("" if x is None else f"[{x}]"))], "") for x in (range(4) if q[2] == table.C else (None,))]
     L = [q for q in montants(o) if OPA in q][:8]
     if L:
@@ -159,7 +161,12 @@ def recette(o, p):
     if not L and not P:
         return ""
     vide = any(_descend(q, CHEMIN, 100.0) for q in P) or any(k == "wipe" or k == "matiere" and _descend(p, fx_pile.path(i, "verre"), 0.0) for i, k in L)
-    return "o" + "".join(f"+{i}{k}{int(p.get(fx_pile.prop(i, 'rendu'), 0)) if k == 'matiere' else ''}" for i, k in L) + "~" * vide
+    return "o" + "".join(f"+{i}{k}{_variante(p, i) if k == 'matiere' else ''}" for i, k in L) + "~" * vide
+
+
+def _variante(p, i):
+    """Ce qui change les nœuds de la matière : son rendu, et le sens de son dégradé si elle en a un"""
+    return f"{int(p.get(fx_pile.prop(i, 'rendu'), 0))}{f'd{degrade.sens(p, i)}' if _descend(p, fx_pile.path(i, degrade.CLE), 0.0) else ''}"
 
 
 def _signe(m):
@@ -193,7 +200,8 @@ def jumelle(m, p, r):
     i = next((i for i, k in reversed(L) if k == "matiere"), None)       # deux matières : la dernière l'emporte
     couleur, normale = origine(q)
     if i is not None:
-        sh = surface(net, i, effets.teinte(net, L, couleur), normale, int(p.get(fx_pile.prop(i, "rendu"), 0)) == 1)
+        glisse = (lambda c, face: degrade.teinte(net, i, degrade.sens(p, i), c, face)) if _descend(p, fx_pile.path(i, degrade.CLE), 0.0) else None
+        sh = surface(net, i, effets.teinte(net, L, couleur), normale, int(p.get(fx_pile.prop(i, "rendu"), 0)) == 1, glisse)
     else:
         _repeint(net, prise, L)
     M = []

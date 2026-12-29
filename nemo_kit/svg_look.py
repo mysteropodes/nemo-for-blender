@@ -1,7 +1,7 @@
 """Ce que l'export SVG sait dire d'un calque : par quel chemin il passe, son fond, son dégradé, ses contours."""
 import math
 import numpy as np
-from . import caches, dossier, fx_degrade, fx_pile, fx_table, lettres, mattes_image, plume_masque, shapes2d, svg_trace as tr
+from . import caches, dossier, fx_degrade, fx_pile, fx_table, lettres, mattes_image, plume_masque, shapes2d, svg_trace as tr, text_lu
 from .aplats import color_source
 from .couleurs import srgb
 from .comp import PX
@@ -12,6 +12,10 @@ from .svg_read import plane, read_ramp
 
 
 class Look:
+    def fin(self, o, i, k):
+        """Ce que des tracés ne savent pas dire : un dégradé en pointillé, la traînée ou le flou d'une lettre. Le calque passe en image"""
+        return k == "degrade" and self.fxv(o, i, k, "gforce") > .01 or k == "texte" and bool({"t_tire", "t_flou"} & set(text_lu.used(o, i)))
+
     # ------------------------------------------------------------ par quel chemin passe un calque
     def plan(self, o):
         """{how: SOURCE | SHAPE | DRAW | PICTURE | IMAGE, why, line: contours, …}"""
@@ -56,6 +60,8 @@ class Look:
             return said(bad)
         for i, k, h in E:
             if k in {"ramp", "degrade"} and (h is not None or P["tint"]):
+                return said({k})
+            if self.fin(o, i, k):
                 return said({k})
         box = self._local(o)
         if node is None or node.type not in ("RGB", "VALTORGB"):

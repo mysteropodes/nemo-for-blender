@@ -27,6 +27,13 @@
   Good to know: for Chinese and Japanese the stroke order is approximate. The SVG export turns it into an image; the Lottie and Rive exports do not include it yet.
 - **Letters in 3D, blurred or drawn at random**: a text animator can now carry *Rotation X*, *Rotation Y*, *Position Z*, *Blur* and *Random Letters*, letter by letter, word by word or line by line, with keyframes and expressions like the others. Six ready-made animations use them: *Flip Up*, *Swing Open*, *From the Depths*, *Focus In*, *Decode* and *Coin Spin*.
   Good to know: the letters turn in perspective inside their layer; a 3D camera that moves around the text sees a flat text. An outline added to the layer stays sharp around blurred letters.
+- **Letters stretched one way, with a trail**: a text animator can now carry *Scale X*, *Scale Y* and *Stretch*. The first two widen or heighten each letter by itself; the third pulls it in one direction and leaves a trail behind it, which can fade. The ready-made animation *Stretches In* uses them.
+- **Typing Cursor**, a new effect: a bar, an underline or a block follows the end of the text and blinks once the typing stops. *Typewriter with Cursor*, in the text animations, sets both up at once.
+- **Steady Zoom**: select two scale keyframes, then *Steady Zoom* in *Arrange Keyframes* or in the search. The size is multiplied by the same amount on every frame, so a big zoom no longer rushes at the start and crawls at the end. The easing you chose is kept.
+- **Grain in a gradient**: the Gradient effect has a *Grain* setting, which turns the blend into dots, from fine to coarse, denser on one side than on the other. In the SVG export, such a layer becomes an image.
+- **Gradient on a 3D object**: its look can glide from its color to a second one: top to bottom, left to right, front to back or toward the edges. It works with every look, from matte to cartoon, and can be animated.
+- **Show a comp on a 3D object**: *Show a Comp…*, in the *Properties* of the object. A text, a screen or a logo made in a comp appears on the front of the object, wrapped around it, on its UV map or as a reflection, and the look of the object stays.
+  Good to know: the comp is drawn once, as images next to the project. When you change it, tick *Redraw Its Frames* to update the object.
 - **Motion blur added to footage**: *Add Motion Blur to Footage*, in the time menu of the layer. The kit finds what moves in the picture and blurs only that, as if the shutter had stayed open longer: 180° like in cinema, 360° for more. Also available in *Smooth Slow Motion*. The original footage comes back with *Frames: From the video*.
   Good to know: the frames are written next to the project, like those of a slow motion.
 - **Footage color and transparency**: *Footage Color and Transparency…*, in the Layer menu. Choose the color space the file was saved in, and how its transparency reads: straight, matted with black (dark edges go away), inverted, or none. Every layer that shows the file changes, effects included.
@@ -49,6 +56,7 @@
 - **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
 
 **Fixed**
+- In a project saved by an earlier version, the stopwatch of an effect setting added since then now starts its animation: it did nothing.
 - The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.

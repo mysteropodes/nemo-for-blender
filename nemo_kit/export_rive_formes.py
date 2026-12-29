@@ -51,6 +51,11 @@ class Forms(Read):
         off = self.drop.get(o, ())
         return [q for q in super().effects(o) if q[1] not in off]
 
+    def fin(self, o, i, k):
+        if super().fin(o, i, k):                        # Rive n'a pas d'image de secours : le reste de l'effet passe, sans ce détail
+            self.miss(o, f"détail de l'effet {fx_table.FX[k][0]}")
+        return False
+
     def _plan(self, o):
         """Le même tri que pour le SVG, sans les images de secours : un effet que Rive n'a pas est laissé de côté, et signalé"""
         self.drop.pop(o, None)

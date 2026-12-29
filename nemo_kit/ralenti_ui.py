@@ -162,17 +162,20 @@ class AK_OT_ralenti_pose(bpy.types.Operator):
 
 # ---------------------------------------------------------------- à l'écran
 def _draw():
-    c = bpy.context
-    if not _etat or not comp_view(c):
-        return
-    r, px, k, p = c.region, T().px, _etat["part"], Pen()
+    if _etat and comp_view(bpy.context):
+        barre(_etat["part"], "Fabrication des images")
+
+
+def barre(k, titre):
+    """L'avancement d'un travail qui retient la compo, en bas de la vue"""
+    r, px, p = bpy.context.region, T().px, Pen()
     w, h = px(340), px(52)
     x, y = (r.width - w) / 2, px(24)
     p.rect(x, y, x + w, y + h, rgb(BG), px(10), rgb(DIM, .35), 1)
     p.rect(x + px(16), y + px(12), x + w - px(16), y + px(16), rgb(DIM, .3), px(2))
     p.rect(x + px(16), y + px(12), x + px(16) + (w - px(32)) * max(k, .01), y + px(16), rgb(ACCENT), px(2))
     p.flush()
-    text(x + px(16), y + px(28), "Fabrication des images", px(12), encre(TEXT))
+    text(x + px(16), y + px(28), titre, px(12), encre(TEXT))
     text(x + w - px(16), y + px(28), f"{math.floor(k * 100)} %  ·  Échap : arrêter", px(11), encre(DIM), right=True)
 
 

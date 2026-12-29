@@ -15,7 +15,8 @@ def lettres(o, f):
 def pose(style, by="0", out="IN", body="MOTION"):
     o = neuf(body); assert bpy.ops.nemo_kit.animate_text(style=style, by=by, out=out) == {"FINISHED"}; K = [k.co.x for fc in T.curves_of(o) for k in fc.keyframe_points]
     for i, kind, _on in list(fx_pile.stack(o)):
-        if kind != "texte": V = [k.co.y for k in T.curves_for(o, fx_pile.path(i, "rayon"))[0].keyframe_points]; ok(f"{style} {out} : le flou s'en va, ou vient", (V[0] > 40 and V[-1] == 0) == (out == "IN") and (V[-1] > 40 and V[0] == 0) == (out == "OUT"), V); bpy.ops.nemo_kit.fx_edit(do="TOGGLE", i=i)      # le flou passe sur tout le mot d'un bloc : sans lui, on relit les lettres
+        if kind == "blur": V = [k.co.y for k in T.curves_for(o, fx_pile.path(i, "rayon"))[0].keyframe_points]; ok(f"{style} {out} : le flou s'en va, ou vient", (V[0] > 40 and V[-1] == 0) == (out == "IN") and (V[-1] > 40 and V[0] == 0) == (out == "OUT"), V); bpy.ops.nemo_kit.fx_edit(do="TOGGLE", i=i)      # le flou passe sur tout le mot d'un bloc : sans lui, on relit les lettres
+        if kind == "frappe": bpy.ops.nemo_kit.fx_edit(do="TOGGLE", i=i)      # le curseur est une lettre de plus : voir t_curseur_frappe
     return o, round(max(K, default=50))
 def vu(L): return float((L[:, 3] * (L[:, 2] > .02)).max())
 o = neuf(); bpy.ops.nemo_kit.animator(do="NEW", key="t_y"); NU = lettres(o, 1); egal = lambda L, t=.004: L.shape == NU.shape and np.abs(L - NU).max() < t

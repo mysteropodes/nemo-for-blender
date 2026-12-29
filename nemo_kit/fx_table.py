@@ -77,7 +77,8 @@ FX = {
     "texte": ("Animation par lettre", "Texte", "F", [("t_debut", "Début", F, 0, 0, 100), ("t_fin", "Fin", F, 100, 0, 100), ("t_decalage", "Décalage", F, 0, -100, 100), ("t_quantite", "Quantité", F, 100, -100, 100), ("t_haut", "Lissage haut", F, 0, -100, 100),
                                                    ("t_bas", "Lissage bas", F, 0, -100, 100), ("t_vitesse", "Tremblements par seconde", F, 2, 0, None), ("t_correl", "Corrélation", F, 50, 0, 100), ("t_x", "Position X", F, 0, None, None),
                                                    ("t_y", "Position Y", F, 0, None, None), ("t_ech", "Échelle", F, 100, 0, None), ("t_rot", "Rotation", F, 0, None, None), ("t_opacite", "Opacité", F, 100, 0, 100), ("t_approche", "Approche", F, 0, None, None), ("t_couleur", "Couleur", C, (1, .35, .05, 1)), ("t_graisse", "Graisse", F, 700, 1, 1000), ("t_chasse", "Largeur", F, 100, 1, 1000),
-                                                   ("t_rx", "Rotation X", F, 0, None, None), ("t_ry", "Rotation Y", F, 0, None, None), ("t_z", "Position Z", F, 0, None, None), ("t_flou", "Flou", F, 20, 0, None), ("t_hasard", "Lettres au hasard", F, 100, 0, 100)]),
+                                                   ("t_rx", "Rotation X", F, 0, None, None), ("t_ry", "Rotation Y", F, 0, None, None), ("t_z", "Position Z", F, 0, None, None), ("t_flou", "Flou", F, 20, 0, None), ("t_hasard", "Lettres au hasard", F, 100, 0, 100),
+                                                   ("t_ex", "Échelle X", F, 100, 0, None), ("t_ey", "Échelle Y", F, 100, 0, None), ("t_tire", "Étirement", F, 200, None, None), ("t_tdir", "Direction de la traînée", F, 180, None, None), ("t_tfond", "Fondu de la traînée", F, 60, 0, 100)]),
     "chemin": ("Texte sur un tracé", "Texte", "F", [("c_trace", "Tracé", L, None), ("c_debut", "Première marge", F, 0, None, None), ("c_fin", "Dernière marge", F, 0, None, None), ("c_inverse", "Inverser le tracé", F, 0, 0, 1),
                                                   ("c_perp", "Perpendiculaire au tracé", F, 1, 0, 1), ("c_force", "Forcer l'alignement", F, 0, 0, 1)]),
     "slider": ("Curseur", "Contrôles", "FIAD", [("curseur", "Curseur", F, 0, None, None)]),
@@ -195,7 +196,7 @@ CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "join
 CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum", "scope")}, **{(k, "ligne"): ("Entre deux points", "Le tracé du calque") for k in ("spectrum", "scope")}, ("spectrum", "cote"): ("Des deux côtés", "Au-dessus", "En dessous"),
            ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
-CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_3d.CHOICE
+CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_088.CHOICE | fx_table_3d.CHOICE
 WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS | fx_table_088.WORDS
 CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()} | {("ecrire", k): v for k, v in ecrire_table.LISTS.items()}
 FINE = ("blur", "dblur", "rblur", "glow", "shadow", "mask")      # leur réglage Qualité : 0 dans un projet d'avant, qui se rend comme avant ; 1 sur un effet tout neuf
