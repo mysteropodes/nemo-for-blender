@@ -28,6 +28,14 @@ def flous(o):
     return [f[0] for f in L]
 
 
+def suite(o):
+    """[(numéro, sorte)] des flous fins que le kit calcule en lisant l'image, dans l'ordre ; vide s'il s'y prend autrement"""
+    F = [f for f in refus.kit("fx_pile").full(o) if f[2]]
+    sortes = refus.kit("fx_flou_image").KINDS
+    n = refus.kit("fx_flou_image").wanted(F, o)
+    return [(i, k) for i, k, _on, chez in F[:n] if k in sortes and refus.kit("fx_flou").fine(o, i, chez)]
+
+
 def ecart(o, L):
     """L'écart de la cloche, en pixels de l'image : plusieurs flous se suivent comme un seul"""
     return sum(float(o[refus.kit("fx_pile").prop(i, "rayon")]) ** 2 for i in L) ** .5 / 2 * ELARGI

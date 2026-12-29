@@ -17,15 +17,29 @@ class Film:
             import gpu
             gpu.init()
         self.x = bpy.data.images.load(bpy.path.abspath(img.filepath, library=img.library), check_existing=False)
-        self.taille, self.numero, self.pixels = tuple(self.x.size), None, None
+        self.taille, self.numero, self.pixels, self.chargee = tuple(self.x.size), None, None, None
         self.x.source = img.source
+
+    def _charge(self, numero):
+        if numero != self.chargee:
+            if bpy.app.version < (5, 3):
+                self.x.gl_free()                        # sinon Blender 5.2 garde l'image déjà lue
+            self.x.gl_load(frame=numero)
+            self.chargee = numero
+
+    def octets(self, numero):
+        """→ (hauteur, largeur, 4) octets, première ligne en haut. Pris sur la carte : bien plus court que de lire chaque nombre"""
+        import gpu
+        self._charge(numero)
+        t, (l, h) = gpu.texture.from_image(self.x), self.taille
+        if t.format != "SRGB8_A8" or (t.width, t.height) != (l, h):      # une image rare, ou que les préférences de Blender réduisent
+            return (self.lit(numero)[::-1] * 255 + .5).astype(np.uint8)
+        return np.frombuffer(t.read(), np.uint8).reshape(h, l, 4)[::-1]
 
     def lit(self, numero):
         """→ (hauteur, largeur, 4), de bas en haut, couleurs telles qu'écrites dans le fichier"""
         if numero != self.numero:
-            if bpy.app.version < (5, 3):
-                self.x.gl_free()                        # sinon Blender 5.2 garde l'image déjà lue
-            self.x.gl_load(frame=numero)
+            self._charge(numero)
             l, h = self.taille
             c = self.x.channels
             if not l or len(self.x.pixels) != l * h * c or c != 4:
@@ -49,11 +63,11 @@ def film(img, numero=None):
     L = _films[cle]
     if numero is None:
         return L[0]
-    q = next((q for q in L if q.numero in {numero, None}), None) or next((q for q in L if 0 < numero - q.numero < 9), None)
+    q = next((q for q in L if q.chargee in {numero, None}), None) or next((q for q in L if 0 < numero - q.chargee < 9), None)
     if q is None and len(L) < LECTEURS:                 # deux calques qui montrent deux moments du même film : sauter de l'un à l'autre serait lent
         q = Film(img)
         L.append(q)
-    return q or min(L, key=lambda q: abs(numero - q.numero))
+    return q or min(L, key=lambda q: abs(numero - q.chargee))
 
 
 def numero(n):

@@ -6,6 +6,7 @@ use crate::cumul::Cumul;
 use crate::halos::{self, Halos, Pret};
 use crate::peintures::Peinture;
 use crate::photos::Photos;
+use crate::recettes::{Calcul, Recettes};
 use crate::retour::Retour;
 use std::collections::HashMap;
 use std::time::Instant;
@@ -59,6 +60,7 @@ pub struct Moteur {
     peintures: HashMap<u32, Peinture>,
     halos: Halos,
     photos: Photos,
+    recettes: Recettes,
     cumul: Option<Cumul>,
     /// l'image où sont rangés tous les halos
     grande: Option<ImageBrush>,
@@ -132,10 +134,11 @@ impl Moteur {
             view_formats: &[],
         });
         let vue = texture.create_view(&Default::default());
-        let retour = Retour::nouveau(&carte, largeur, hauteur);
+        let retour = Retour::nouveau(largeur, hauteur);
         let halos = Halos::nouveau(&carte);
         let photos = Photos::nouveau(&carte);
-        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, photos, cumul: None, grande: None, texture, vue, retour })
+        let recettes = Recettes::nouveau(&carte);
+        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, photos, recettes, cumul: None, grande: None, texture, vue, retour })
     }
 
     pub fn carte(&self) -> String {
@@ -174,7 +177,23 @@ impl Moteur {
 
     pub fn peinture(&mut self, numero: u32, p: Peinture) {
         self.peintures.insert(numero, p);
+        self.recettes.oublie(&mut self.rendu, numero);
         self.photos.change(numero);
+    }
+
+    /// Une image dont une matière a besoin
+    pub fn source(&mut self, numero: u32, taille: [u32; 2], pixels: &[u8]) -> Result<(), String> {
+        self.recettes.source(&self.carte, &self.file, numero, taille, pixels)
+    }
+
+    /// Une image que la carte calcule elle-même
+    pub fn calcul(&mut self, numero: u32, c: &Calcul) -> Result<(), String> {
+        self.recettes.calcule(&self.carte, &self.file, &mut self.rendu, numero, c)
+    }
+
+    /// Une image calculée, adoucie dans une autre
+    pub fn floute(&mut self, vers: u32, de: u32, ecart: f32, tendu: bool) -> Result<(), String> {
+        self.recettes.floute(&self.carte, &self.file, &mut self.rendu, [vers, de], ecart, tendu)
     }
 
     /// Combien va le bord progressif de chaque point d'une forme déjà envoyée
@@ -204,6 +223,11 @@ impl Moteur {
                     ouverts -= 1;
                 }
                 halos::FLOU | halos::LUEUR | halos::DOUX => self.halo(c, &prets.next().ok_or("halo perdu")?)?,
+                0 if c.peinture != 0 && self.recettes.connait(c.peinture) => {
+                    let place = Affine::new(c.matrice.map(f64::from));
+                    let faite = self.recettes.pinceau(&self.carte, &self.file, &mut self.rendu, c.peinture, place)?;
+                    self.plein(c, Some(faite))?;
+                }
                 0 => self.plein(c, None)?,
                 PHOTO => {
                     let p = self.peintures.get(&c.peinture).ok_or_else(|| format!("image {} jamais envoyée", c.peinture))?;
@@ -223,7 +247,7 @@ impl Moteur {
         Rect::new(0.0, 0.0, f64::from(self.largeur), f64::from(self.hauteur))
     }
 
-    /// Une forme remplie d'une couleur ou d'une image. `floue` : l'image déjà adoucie qui la remplace
+    /// Une forme remplie d'une couleur ou d'une image. `floue` : l'image déjà adoucie ou calculée qui la remplace
     fn plein(&mut self, c: &Calque, floue: Option<(ImageBrush, Affine)>) -> Result<(), String> {
         let f = self.formes.get(&c.forme).ok_or_else(|| format!("forme {} jamais envoyée", c.forme))?;
         let place = Affine::new(c.matrice.map(f64::from));
@@ -306,8 +330,8 @@ impl Moteur {
         Ok(())
     }
 
-    /// → préparation, dessin, retour, total, en secondes. On attend la carte entre deux, pour les séparer
-    pub fn image(&mut self, calques: &[Calque], sortie: Option<&mut [u8]>) -> Result<[f64; 4], String> {
+    /// → préparation, dessin, retour, total, en secondes. `attend` : on attend la carte entre deux, pour les séparer
+    pub fn image(&mut self, calques: &[Calque], sortie: Option<&mut [u8]>, attend: bool) -> Result<[f64; 4], String> {
         let debut = Instant::now();
         self.empile(calques)?;
         let prepare = debut.elapsed().as_secs_f64();
@@ -316,13 +340,25 @@ impl Moteur {
         self.rendu
             .render_to_texture(&self.carte, &self.file, &self.scene, &self.vue, &RenderParams { base_color: fond, width: self.largeur, height: self.hauteur, antialiasing_method: AaConfig::Area })
             .map_err(|e| format!("dessin : {e}"))?;
-        self.carte.poll(wgpu::PollType::wait_indefinitely()).map_err(|e| format!("attente du dessin : {e}"))?;
+        if attend {
+            self.carte.poll(wgpu::PollType::wait_indefinitely()).map_err(|e| format!("attente du dessin : {e}"))?;
+        }
         let dessine = debut.elapsed().as_secs_f64();
         if let Some(s) = sortie {
             self.retour.rapporte(&self.carte, &self.file, &self.texture, s)?;
         }
         let total = debut.elapsed().as_secs_f64();
         Ok([prepare, dessine - prepare, total - dessine, total])
+    }
+
+    /// L'image dessinée part vers la mémoire sans qu'on l'attende
+    pub fn part(&mut self) -> Result<(), String> {
+        self.retour.part(&self.carte, &self.file, &self.texture)
+    }
+
+    /// La plus ancienne des images parties
+    pub fn arrive(&mut self, sortie: &mut [u8]) -> Result<(), String> {
+        self.retour.arrive(&self.carte, sortie)
     }
 
     /// Ajoute à la moyenne l'image qui vient d'être dessinée

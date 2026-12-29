@@ -1,9 +1,11 @@
 """L'habit d'une forme : la couleur, l'opacité et, si elles changent d'un point à l'autre, l'image qui les remplace (dégradé, calque image, volet, effet de couleur)."""
+import os
 import numpy as np
 try:
-    from . import lit_flou_image, lit_video, refus
+    from . import lit_calculs, lit_flou_image, lit_video, refus
     from .noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
 except ImportError:                                     # lancé par un script, hors d'un paquet
+    import lit_calculs
     import lit_flou_image
     import lit_video
     import refus
@@ -11,6 +13,7 @@ except ImportError:                                     # lancé par un script, 
 
 PX = 100.0                                              # pixels de la compo pour une unité (comp.py)
 GRAND, DOUX = 1024, 192                                 # points de côté, au plus, d'une image calculée ici ; bien moins quand rien n'y est net
+CARTE = not os.environ.get("SANS_CARTE")             # pour comparer : les matières calculées par numpy, comme au début
 NETS = {"FLOOR", "ROUND", "CEIL", "FRACT", "GREATER_THAN", "LESS_THAN", "FLOORED_MODULO", "PINGPONG", "COMPARE"}
 
 
@@ -52,24 +55,27 @@ class Habit:
 
     def __init__(self, o, morceau, matiere=None, flou=False):
         self.o, self.morceau, self.m = o, morceau, matiere or morceau.matiere
-        self.lecture = Lecture(o, morceau.marques, FLOU_FAIT if flou else None)
+        self.lecture, self.doux, self._calculs = Lecture(o, morceau.marques, FLOU_FAIT if flou else None), flou, {}
         self.couleur, alpha, self.ajoute = _prises(o, self.m)
         self.fixes, self.varies = [], []
         for f in _facteurs(o, alpha):
             try:
                 self.lecture.nombre(f)
                 self.fixes.append(refus.opacite(o, f, self.lecture))
-            except Varie:
+            except (Varie, refus.Refus):                # ce que l'on ne sait pas lire ici, la carte le calculera peut-être
                 self.varies.append(f)
         try:
             self.lecture.couleur(self.couleur)
             self.uni = True
-        except Varie:
+        except (Varie, refus.Refus):
             self.uni = False
         self._direct = None
         self.anime = bool(refus.courbes(self.m) | refus.courbes(self.m.node_tree))
         boucle = None if self.uni else lit_flou_image.boucle(self.couleur, self.varies)
-        self.flou, self.tendu = (lit_flou_image.flous(o), lit_flou_image.tendu(boucle)) if boucle and not flou else ([], False)
+        try:
+            self.flou, self.tendu = (lit_flou_image.flous(o), lit_flou_image.tendu(boucle)) if boucle and not flou else ([], False)
+        except refus.Refus:                             # un flou d'une autre sorte : la carte seule sait le faire
+            self.flou, self.tendu = [], False
         self.lecture.nette = bool(self.flou)            # l'image reste nette ici : le moteur l'adoucit
 
     @property
@@ -169,8 +175,23 @@ class Habit:
                 self._direct = L[0], plein
         return self._direct
 
+    def calcul(self, clarte=False):
+        """De quoi faire faire cette image par la carte ; None si elle ne sait pas : image() la calcule alors ici"""
+        if clarte not in self._calculs:
+            try:
+                self._calculs[clarte] = lit_calculs.Calcul(self, clarte) if CARTE else None
+            except refus.Refus as e:
+                self.raison = str(e)
+                self._calculs[clarte] = None
+        return self._calculs[clarte]
+
     def image(self, clarte=False):
         """→ (pixels, matrice, réduite). clarte : pour un cache, l'opacité seule, multipliée par la luminance"""
+        if self.calcul(clarte) is None and CARTE:
+            try:
+                return self._calcule(clarte)
+            except refus.Refus as e:
+                raise refus.Refus(f"{e} ; {self.raison}") from None
         direct = None if clarte else self._droite()
         if not direct:
             return self._calcule(clarte)

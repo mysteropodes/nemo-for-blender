@@ -6,12 +6,18 @@ import numpy as np
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm2_ouvre", P, (U, U)), ("nm2_erreur", U, (P, U)), ("nm2_carte", U, (P, P, U)), ("nm2_fond", None, (P, F, F, F, F)),
           ("nm2_forme", C.c_int32, (P, U, U, P, P, U)), ("nm2_largeurs", C.c_int32, (P, U, U, P)), ("nm2_ajoute", C.c_int32, (P, F, U)), ("nm2_moyenne", C.c_int32, (P, P)),
-          ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_ferme", None, (P,)))
+          ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_source", C.c_int32, (P, U, U, U, P)), ("nm2_calcul", C.c_int32, (P, U, P)), ("nm2_floute", C.c_int32, (P, U, U, F, U)), ("nm2_part", C.c_int32, (P,)), ("nm2_arrive", C.c_int32, (P, P)), ("nm2_ferme", None, (P,)))
 CALQUE = np.dtype([("forme", "<u4"), ("mode", "<u4"), ("opacite", "<f4"), ("couleur", "<f4", 3), ("matrice", "<f4", 6), ("genre", "<u4"), ("rayon", "<f4"), ("peinture", "<u4"), ("tendu", "<u4")])
 assert CALQUE.itemsize == 64
 PLEIN, FLOU, LUEUR, OUVRE, FERME, PHOTO, DOUX = range(7)                # les genres d'un calque
 LUMIERE, GARDE, PERCE, PLUS_GRAND, UN_SEUL = range(32, 37)      # les modes du moteur, après ceux du kit
+LARGE = 20                                              # nombres par sommet d'une matière calculée par la carte
 TEMPS = ("preparation", "dessin", "retour", "total")
+
+
+class Demande(C.Structure):
+    _fields_ = [("code", C.c_char_p), ("valeurs", P), ("lues", P), ("sommets", P), ("taille_code", U), ("nombre_valeurs", U), ("nombre_lues", U), ("nombre_sommets", U),
+                ("taille", U * 2), ("finesse", U), ("sorte", U), ("matrice", F * 6)]
 
 
 class Erreur(RuntimeError):
@@ -22,11 +28,14 @@ class Moteur:
     """Une image de sortie d'une taille donnée. À fermer, ou à employer avec « with »"""
 
     def __init__(self, bibliotheque, largeur, hauteur):
+        self.sources = {}                               # ce que montre chaque image déjà envoyée par source()
         self._m, self._b = None, C.CDLL(os.path.abspath(bibliotheque))
         for nom, rend, prend in PORTES:
             f = getattr(self._b, nom)
             f.restype, f.argtypes = rend, prend
         self.largeur, self.hauteur = largeur, hauteur
+        self.en_route = 0                               # images parties, pas encore arrivées
+        self._neuf, self._avant, self._remplie = True, b"", None        # quelque chose a-t-il été envoyé depuis la dernière image ? ses calques ; le tableau qui la montre
         self.sortie, self.temps = np.zeros((hauteur, largeur, 4), np.uint8), np.zeros(4, np.float64)
         self._m = self._b.nm2_ouvre(largeur, hauteur)
         if not self._m:
@@ -48,35 +57,77 @@ class Moteur:
             raise Erreur("moteur fermé")
         return self._m
 
+    def _change(self):
+        self._neuf = True
+        return self._ouvert()
+
     def _verifie(self, code):
         if code:
             raise Erreur(f"{self.erreur() or 'erreur sans message'} ({code})")
 
     def fond(self, r, v, b, a=1.0):
-        self._b.nm2_fond(self._ouvert(), r, v, b, a)
+        self._b.nm2_fond(self._change(), r, v, b, a)
 
     def forme(self, numero, tailles, points, regle=0, largeurs=None):
         """largeurs : celle du bord progressif à chaque point, plus de zéro vers l'extérieur (genre DOUX)"""
         tailles, points = np.ascontiguousarray(tailles, np.uint32), np.ascontiguousarray(points, np.float32)
         if points.size != 2 * int(tailles.sum()):
             raise ValueError("le nombre de points ne va pas avec les tailles")
-        self._verifie(self._b.nm2_forme(self._ouvert(), numero, len(tailles), tailles.ctypes.data, points.ctypes.data, regle))
+        self._verifie(self._b.nm2_forme(self._change(), numero, len(tailles), tailles.ctypes.data, points.ctypes.data, regle))
         if largeurs is not None:
             largeurs = np.ascontiguousarray(largeurs, np.float32)
-            self._verifie(self._b.nm2_largeurs(self._ouvert(), numero, len(largeurs), largeurs.ctypes.data))
+            self._verifie(self._b.nm2_largeurs(self._change(), numero, len(largeurs), largeurs.ctypes.data))
 
     def peinture(self, numero, pixels, matrice, droite=False, reduit=False):
         """Une image (hauteur, largeur, 4) pour remplir des formes, première ligne en haut ; matrice : d'un de ses pixels au repère de la forme.
         droite : couleurs non multipliées par l'opacité ; sinon multipliées en linéaire puis codées en sRGB. reduit : elle pourra être montrée bien plus petite"""
         pixels, matrice = np.ascontiguousarray(pixels, np.uint8), np.array(matrice, np.float32)
-        self._verifie(self._b.nm2_peinture(self._ouvert(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit, matrice.ctypes.data))
+        self._verifie(self._b.nm2_peinture(self._change(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit, matrice.ctypes.data))
+
+    def source(self, numero, pixels):
+        """Une image que liront des matières (hauteur, largeur, 4) : sRGB, opacité non multipliée, première ligne en haut"""
+        pixels = np.ascontiguousarray(pixels, np.uint8)
+        self._verifie(self._b.nm2_source(self._change(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data))
+
+    def calcul(self, numero, taille, matrice, code, valeurs, lues, sommets, finesse=1, fixe=False, bouche=False, vue=False):
+        """Une image que la carte calcule. code : la fonction recette() ; lues : (numéro, 1 si c'est une matière déjà calculée) ; sommets : trois par triangle, LARGE nombres chacun"""
+        code, valeurs, sommets, lues = code.encode(), np.ascontiguousarray(valeurs, np.float32), np.ascontiguousarray(sommets, np.float32), np.array(lues, np.uint32).reshape(-1, 2)
+        d = Demande(code, valeurs.ctypes.data, lues.ctypes.data, sommets.ctypes.data, len(code), valeurs.size, len(lues), len(sommets), (U * 2)(*taille), finesse, fixe + 2 * bouche + 4 * vue, (F * 6)(*matrice))
+        self._verifie(self._b.nm2_calcul(self._change(), numero, C.byref(d)))
+
+    def floute(self, vers, de, ecart, tendu):
+        """Une image calculée, adoucie en cloche dans une autre. ecart : en points"""
+        self._verifie(self._b.nm2_floute(self._change(), vers, de, ecart, tendu))
 
     def image(self, calques, rapporte=True):
-        """Dessine. → l'image (hauteur, largeur, 4), le même tableau à chaque fois, ou None ; les durées sont dans temps"""
+        """Dessine. → l'image (hauteur, largeur, 4), le même tableau à chaque fois, ou None ; les durées sont dans temps.
+        Sans la rapporter, on n'attend pas la carte. Rien n'a changé depuis la dernière : elle resservira telle quelle"""
         if calques.dtype.itemsize != CALQUE.itemsize or not calques.flags.c_contiguous:
             raise ValueError("tableau de calques qui ne suit pas le contrat")
-        self._verifie(self._b.nm2_image(self._ouvert(), len(calques), calques.ctypes.data, self.sortie.ctypes.data if rapporte else None, self.temps.ctypes.data))
+        pile = calques.tobytes()
+        if self._neuf or pile != self._avant:
+            self._neuf, self._avant, self._remplie = True, pile, None
+            self._verifie(self._b.nm2_image(self._ouvert(), len(calques), calques.ctypes.data, self.sortie.ctypes.data if rapporte else None, self.temps.ctypes.data if rapporte else None))
+            self._neuf, self._remplie = False, self.sortie if rapporte else None
+            return self._remplie
+        self.temps[:] = 0
+        if rapporte and self._remplie is not self.sortie:
+            self.part()
+            self._remplie = self.arrive(self.sortie)
         return self.sortie if rapporte else None
+
+    def part(self):
+        """L'image dessinée part vers la mémoire ; on peut préparer la suivante sans l'attendre"""
+        self._verifie(self._b.nm2_part(self._ouvert()))
+        self.en_route += 1
+
+    def arrive(self, sortie):
+        """Attend la plus ancienne des images parties, et la range dans ce tableau"""
+        if sortie.nbytes != self.sortie.nbytes or not sortie.flags.c_contiguous:
+            raise ValueError("tableau de la mauvaise taille")
+        self.en_route -= 1
+        self._verifie(self._b.nm2_arrive(self._ouvert(), sortie.ctypes.data))
+        return sortie
 
     def ajoute(self, poids, neuf):
         """L'image qui vient d'être dessinée compte pour ce poids dans la moyenne. neuf : la moyenne repart de rien"""
@@ -84,6 +135,7 @@ class Moteur:
 
     def moyenne(self, rapporte=True):
         """→ la moyenne des images ajoutées, rangée comme par image()"""
+        self._neuf = True                               # la moyenne a pris la place de l'image
         self._verifie(self._b.nm2_moyenne(self._ouvert(), self.sortie.ctypes.data if rapporte else None))
         return self.sortie if rapporte else None
 

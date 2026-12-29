@@ -6,10 +6,12 @@ mod dessin;
 mod halos;
 mod peintures;
 mod photos;
+mod recettes;
 mod retour;
 
 use dessin::{Calque, Moteur};
 use peintures::Peinture;
+use recettes::{Calcul, Lue, LARGE};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::slice::from_raw_parts;
 use std::sync::Mutex;
@@ -132,6 +134,71 @@ pub unsafe extern "C" fn nm2_peinture(m: *mut Moteur, numero: u32, largeur: u32,
     })
 }
 
+/// Ce qu'il faut pour calculer une matière, dans l'ordre du contrat
+#[repr(C)]
+pub struct Demande {
+    code: *const u8,
+    valeurs: *const f32,
+    lues: *const u32,
+    sommets: *const f32,
+    taille_code: u32,
+    nombre_valeurs: u32,
+    nombre_lues: u32,
+    nombre_sommets: u32,
+    taille: [u32; 2],
+    finesse: u32,
+    /// bit 0 : toutes les lectures d'un point prennent le même point de l'image ; bit 1 : boucher le tour de la forme ;
+    /// bit 2 : là où des faces se recouvrent, garder celle qui se voit
+    sorte: u32,
+    matrice: [f32; 6],
+}
+
+/// # Safety
+/// `pixels` tient largeur × hauteur × 4 octets.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_source(m: *mut Moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *const u8) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        if pixels.is_null() {
+            return Err("image sans pixels".into());
+        }
+        m.source(numero, [largeur, hauteur], from_raw_parts(pixels, largeur as usize * hauteur as usize * 4))
+    })
+}
+
+/// # Safety
+/// Chaque tableau de `d` tient ce qu'annonce son nombre.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_calcul(m: *mut Moteur, numero: u32, d: *const Demande) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        let d = d.as_ref().filter(|d| !d.code.is_null() && !d.sommets.is_null() && numero != 0).ok_or("matière incomplète")?;
+        let nombres = |p: *const f32, n: u32| if p.is_null() || n == 0 { &[][..] } else { from_raw_parts(p, n as usize) };
+        let code = std::str::from_utf8(from_raw_parts(d.code, d.taille_code as usize)).map_err(|_| "matière illisible")?;
+        let lues: &[u32] = if d.lues.is_null() || d.nombre_lues == 0 { &[] } else { from_raw_parts(d.lues, d.nombre_lues as usize * 2) };
+        let lues: Vec<_> = lues.chunks_exact(2).map(|l| Lue { numero: l[0], calculee: l[1] != 0 }).collect();
+        m.calcul(numero, &Calcul {
+            taille: d.taille,
+            place: Affine::new(d.matrice.map(f64::from)),
+            code,
+            valeurs: nombres(d.valeurs, d.nombre_valeurs),
+            lues: &lues,
+            sommets: nombres(d.sommets, d.nombre_sommets * LARGE as u32),
+            finesse: d.finesse,
+            fixe: d.sorte & 1 != 0,
+            bouche: d.sorte & 2 != 0,
+            vue: d.sorte & 4 != 0,
+        })
+    })
+}
+
+/// # Safety
+/// `m` vient de `nm2_ouvre`.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_floute(m: *mut Moteur, vers: u32, de: u32, ecart: f32, tendu: u32) -> i32 {
+    garde(|| a_moi(m)?.floute(vers, de, ecart, tendu != 0))
+}
+
 /// # Safety
 /// `calques` tient `nombre` calques ; `sortie` largeur × hauteur × 4 octets, ou nul ; `temps` 4 nombres, ou nul.
 #[no_mangle]
@@ -143,7 +210,7 @@ pub unsafe extern "C" fn nm2_image(m: *mut Moteur, nombre: u32, calques: *const 
         }
         let calques = if nombre == 0 { &[] } else { from_raw_parts(calques, nombre as usize) };
         let sortie = (!sortie.is_null()).then(|| std::slice::from_raw_parts_mut(sortie, m.octets()));
-        let t = m.image(calques, sortie)?;
+        let t = m.image(calques, sortie, !temps.is_null())?;
         if !temps.is_null() {
             std::ptr::copy_nonoverlapping(t.as_ptr(), temps, 4);
         }
@@ -169,6 +236,27 @@ pub unsafe extern "C" fn nm2_moyenne(m: *mut Moteur, sortie: *mut u8) -> i32 {
         let m = a_moi(m)?;
         let sortie = (!sortie.is_null()).then(|| std::slice::from_raw_parts_mut(sortie, m.octets()));
         m.moyenne(sortie)
+    })
+}
+
+/// # Safety
+/// `m` vient de `nm2_ouvre`.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_part(m: *mut Moteur) -> i32 {
+    garde(|| a_moi(m)?.part())
+}
+
+/// # Safety
+/// `sortie` tient largeur × hauteur × 4 octets.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_arrive(m: *mut Moteur, sortie: *mut u8) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        if sortie.is_null() {
+            return Err("image sans place où aller".into());
+        }
+        let n = m.octets();
+        m.arrive(std::slice::from_raw_parts_mut(sortie, n))
     })
 }
 

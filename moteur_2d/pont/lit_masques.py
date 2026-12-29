@@ -91,8 +91,6 @@ def _part(compo, o, q, mode):
             p = 0
             if dans:
                 h = Habit(x, m)
-                if h.lus() & refus.courbes(x) or h.anime:
-                    refus.non("cache dont un effet est animé", o)
                 p = compo.peins(x, m, h, clair) if h.peint else 0
             opacite = (lambda v=vaut, g=gris: v() * g()) if gris else vaut
             r = _suivi(compo.scene, x, refus.kit("fx_pile").path(flou[0], RAYON[flou[1]]), 0.0) if flou else None

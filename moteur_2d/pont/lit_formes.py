@@ -4,8 +4,10 @@ import numpy as np
 import bpy
 try:
     from . import refus
+    from .lit_surface import Surface, uv_de, valeurs
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import refus
+    from lit_surface import Surface, uv_de, valeurs
 
 MIETTE = 1e-4                                           # les facettes invisibles qui donnent son cadre à un calque flou ne se dessinent pas
 
@@ -13,7 +15,7 @@ MIETTE = 1e-4                                           # les facettes invisible
 class Morceau:
     """Ce qu'une matière remplit dans un calque. cadre : (x0, y0, x1, y1) de tout le calque ; uv : du calque à l'image (2 × 3), ou None ; marques : les attributs de surface que lit la matière"""
 
-    regle, habille = 0, False                           # regle : 0 non nul, 1 pair-impair ; habille : une image le remplit, à refaire si son cadre change
+    surface, regle, habille = None, 0, False                           # regle : 0 non nul, 1 pair-impair ; habille : une image le remplit, à refaire si son cadre change
 
     def __init__(self, matiere, tailles, points, z, cadre, uv, marques):
         self.matiere, self.tailles, self.points, self.z, self.cadre, self.uv, self.marques = matiere, tailles, points, z, cadre, uv, marques
@@ -84,7 +86,7 @@ def _releve(m, sorte, quoi, n, large=1, t=np.float32):
     return v.reshape(-1, large) if large > 1 else v
 
 
-CHAMPS = {"FLOAT": ("value", 1), "INT": ("value", 1), "BOOLEAN": ("value", 1), "FLOAT_VECTOR": ("vector", 3), "FLOAT2": ("vector", 2), "FLOAT_COLOR": ("color", 4), "BYTE_COLOR": ("color", 4)}
+COPIE = "copie "                                        # devant le nom d'un attribut que porte la copie entière, et non sa surface
 PARTS = 400                                             # une lettre qui a sa propre opacité fait sa propre forme ; au-delà de ce nombre, ce n'est plus du texte
 
 
@@ -93,13 +95,8 @@ def _attribut(m, nom, bouts, debut, face):
     a = m.attributes.get(nom)
     if a is None:
         return np.zeros((len(debut), 1), np.float32)
-    champ, large = CHAMPS.get(a.data_type, ("", 0))
-    if not large or a.domain not in {"FACE", "CORNER", "POINT"}:
-        return None
-    v = np.empty(len(a.data) * large, {"BOOLEAN": bool, "INT": np.int32}.get(a.data_type, np.float32))
-    a.data.foreach_get(champ, v)
-    v = v.reshape(-1, large).astype(np.float32)
-    if a.domain == "FACE":
+    v = valeurs(a) if a.domain in {"FACE", "CORNER", "POINT"} else None
+    if v is None or a.domain == "FACE":
         return v
     v = v[bouts] if a.domain == "POINT" else v
     return v[debut] if np.abs(v - v[debut][face]).max() < 2e-3 else None
@@ -132,7 +129,7 @@ def _valeurs(m, mat, garde, *surface):
 
 def _uv(m, xy, coins, bouts):
     """La part d'image que montre chaque point, si elle suit une règle droite"""
-    c = m.uv_layers.active
+    c = uv_de(m)
     if c is None:
         return None
     uv = _releve(m, c.uv, "vector", len(m.loops), 2)[coins].astype(float)
@@ -141,13 +138,17 @@ def _uv(m, xy, coins, bouts):
     return k.T if np.abs(P @ k - uv).max() < 1e-4 else None
 
 
-def _lus(mat):
-    """Les attributs de surface que lit une matière"""
-    return {n.attribute_name for n in mat.node_tree.nodes if n.type == "ATTRIBUTE" and n.attribute_type == "GEOMETRY"} if mat and mat.node_tree else set()
+def _lus(mat, sorte="GEOMETRY"):
+    """Les attributs de surface que lit une matière, ou ceux de la copie (INSTANCER)"""
+    return {n.attribute_name for n in mat.node_tree.nodes if n.type == "ATTRIBUTE" and n.attribute_type == sorte} if mat and mat.node_tree else set()
 
 
-def _maillage(o, m, place, sortie):
-    """Ajoute les morceaux d'une surface. place : sa matrice dans le calque"""
+def _images(mat):
+    return bool(mat and mat.node_tree and any(n.type == "TEX_IMAGE" or n.type == "TEX_COORD" and n.outputs["UV"].is_linked for n in mat.node_tree.nodes))
+
+
+def _maillage(o, m, place, sortie, copie=None):
+    """Ajoute les morceaux d'une surface. place : sa matrice dans le calque ; copie : ce que valent les attributs de la copie qu'elle est"""
     nl, nf = len(m.loops), len(m.polygons)
     if not nl or not nf:
         return
@@ -162,6 +163,7 @@ def _maillage(o, m, place, sortie):
     for r in np.unique(rangs).tolist():
         mat = s[r].material if r < len(s) and (s[r].link == "OBJECT" or r >= len(m.materials) or m.materials[r] is None) else m.materials[r] if r < len(m.materials) else None
         mat = mat.original if mat else None
+        propres = {COPIE + n: (copie or {}).get(n, o.get(n, 0.0)) for n in _lus(mat, "INSTANCER")}
         for garde, vu in _valeurs(m, mat, rangs == r, bouts, debut, face):
             coins = np.flatnonzero(garde[face])
             z = xyz[bouts[coins], 2]
@@ -169,7 +171,9 @@ def _maillage(o, m, place, sortie):
                 raise refus.Refus("forme qui n'est pas à plat")
             tailles, points = _sans_miettes(*contours(xyz[:, :2], bouts, debut, taille, garde))
             if len(tailles):
-                sortie.append((mat, tailles, points, float(z.mean()), _uv(m, xyz[:, :2], coins, bouts), vu))
+                uv, L = _uv(m, xyz[:, :2], coins, bouts), [n for n, v in vu.items() if v is None]
+                surface = Surface.prend(m, xyz[:, :2], garde, L) if L or _images(mat) and (uv is None or place is not None) else None
+                sortie.append((mat, tailles, points, float(z.mean()), uv, vu | propres, surface))
             elif np.ptp(xyz[bouts[coins], :2], axis=0).max() > MIETTE:
                 raise refus.Refus("forme en volume, sans bord")
     sortie.cadres.append((xyz[bouts, :2].min(0), xyz[bouts, :2].max(0)))
@@ -181,7 +185,7 @@ class _Sortie(list):
         self.cadres = []
 
 
-def _copies(o, g, place, sortie):
+def _copies(o, g, place, sortie, copie=None):
     """Les lettres et les copies, posées une par une par un effet"""
     from mathutils import Matrix
     n = g.instances_pointcloud()
@@ -191,15 +195,17 @@ def _copies(o, g, place, sortie):
     qui, M = np.empty(len(n.points), np.int32), np.empty(len(n.points) * 16, np.float32)
     A[".reference_index"].data.foreach_get("value", qui)
     A["instance_transform"].data.foreach_get("value", M)
-    for k, q in zip(qui.tolist(), M.reshape(-1, 4, 4)):
+    porte = {a.name: v for a in A if a.name.startswith("ak") and (v := valeurs(a)) is not None}
+    for i, (k, q) in enumerate(zip(qui.tolist(), M.reshape(-1, 4, 4))):
+        propre = {n: float(v[i, 0]) if v.shape[1] == 1 else v[i].astype(float) for n, v in porte.items()} | (copie or {})
         x, ici = refs[k], place @ Matrix(q.tolist()).transposed()
         if isinstance(x, bpy.types.Object):
             raise refus.Refus("copies d'un autre calque")
         if x.mesh is not None:
-            _maillage(o, x.mesh, ici, sortie)
+            _maillage(o, x.mesh, ici, sortie, propre)
         if x.curves is not None:
             raise refus.Refus("copies de tracés nus")
-        _copies(o, x, ici, sortie)
+        _copies(o, x, ici, sortie, propre)
 
 
 def _nu(o, m):
@@ -238,12 +244,13 @@ def morceaux(o, remplit=False):
         return []
     cadre = (*np.min([c[0] for c in sortie.cadres], 0), *np.max([c[1] for c in sortie.cadres], 0))
     par = {}                                            # les lettres d'une même matière, et de même valeur, font une seule forme
-    for mat, tailles, points, z, uv, vu in sortie:
-        par.setdefault((mat, round(z, 5), signe(vu)), []).append((tailles, points, uv, vu))
+    for mat, tailles, points, z, uv, vu, s in sortie:
+        par.setdefault((mat, round(z, 5), signe(vu)), []).append((tailles, points, uv, vu, s))
     out = []
     for (mat, z, _v), L in sorted(par.items(), key=lambda q: q[0][1]):
         uv = L[0][2] if L[0][2] is not None and all(u[2] is not None and np.allclose(u[2], L[0][2], atol=1e-4) for u in L) else None
         out.append(Morceau(mat, np.concatenate([q[0] for q in L]), np.concatenate([q[1] for q in L]), z, cadre, uv, L[0][3]))
+        out[-1].surface = Surface.ensemble([q[4] for q in L])
     return out
 
 

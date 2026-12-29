@@ -139,6 +139,8 @@ class Lecture:
             chez = (self.o, self.o.data) if n.attribute_type == "OBJECT" else (bpy.context.view_layer, bpy.context.scene)
             v = 0.0 if self._sans_flou and nom in self._sans_flou else next((x[nom] for x in chez if x is not None and nom in x), 0.0)      # absent, Blender lit zéro
             v = np.array(v, float) if hasattr(v, "__len__") else float(v)
+        elif n.attribute_type == "INSTANCER":
+            v = self.marques.get("copie " + nom, 0.0)
         elif n.attribute_type == "GEOMETRY":
             if nom == "ak_lieu" and self.tenues:        # la place dans le cadre du calque, notée par le flou fin
                 c = self._varie("cadre").copy()
@@ -189,6 +191,13 @@ class Lecture:
         i.pixels.foreach_get(p)
         p = p.reshape(h, l, i.channels)
         return p if i.channels == 4 else np.concatenate([p[..., :3] if i.channels > 2 else np.repeat(p[..., :1], 3, -1), np.ones((h, l, 1), np.float32)], -1)
+
+    def octets(self, n):
+        """Les mêmes, en octets, première ligne en haut"""
+        if n.image.source in lit_video.SORTES:
+            f = lit_video.numero(n)
+            return lit_video.film(n.image, f).octets(f)
+        return (self.brute(n)[::-1] * 255 + .5).astype(np.uint8)
 
     def image(self, n):
         """(couleurs linéaires, opacité) de l'image à chaque point"""

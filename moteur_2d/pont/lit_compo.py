@@ -131,9 +131,13 @@ class Compo:
         """Le numéro de l'image qui remplit ce morceau ; refaite à chaque image si ses réglages sont animés"""
         q.habille = True
         n = self._numero(("image", q.numero, o.session_uid, clarte))
-        self._attente[n] = "image", *habit.image(clarte)
-        if habit.lus() & refus.courbes(o) or habit.anime:
-            self._images.append([n, habit, clarte, habit.empreinte()])
+        c = habit.calcul(clarte)
+        if c:
+            avant, self._attente[n] = c.etapes(self, n)
+        else:
+            avant, self._attente[n] = habit.empreinte(), ("image", *habit.image(clarte))
+        if habit.lus() & refus.courbes(o) or habit.anime or habit.flou:
+            self._images.append([n, habit, clarte, avant])
         return n
 
     def place(self, x, o):
@@ -297,6 +301,12 @@ class Compo:
             self._lit(i, x)
         for q in self._images:
             n, habit, clarte, avant = q
+            c = habit.calcul(clarte)
+            if c:
+                q[3], etapes = c.etapes(self, n)
+                if q[3] != avant:
+                    self._attente[n] = etapes
+                continue
             q[3] = habit.empreinte()
             if q[3] is None or q[3] != avant:           # une vidéo plus lente que la compo montre deux fois la même image
                 self._attente[n] = "image", *habit.image(clarte)
@@ -320,10 +330,26 @@ class Compo:
         """Reste-t-il des formes ou des images à envoyer ?"""
         return bool(self._attente)
 
+    def _etape(self, m, sorte, numero, *quoi):
+        """Un ordre de lit_calculs.py. Une image déjà envoyée à ce moteur ne repart pas"""
+        if sorte != "source":
+            getattr(m, sorte)(numero, *quoi)
+            return
+        vue, (_arbre, nom, _image), habit = quoi
+        if m.sources.get(numero) != vue:
+            n = next(n for n in habit.m.node_tree.nodes if n.name == nom)
+            m.source(numero, habit.lecture.octets(n))
+            m.sources[numero] = vue
+
     def envoie(self, m):
         """Donne au moteur les formes et les images qu'il n'a pas encore. → combien"""
         n = len(self._attente)
-        for numero, (sorte, *quoi) in self._attente.items():
+        for numero, quoi in self._attente.items():
+            if isinstance(quoi, list):
+                for e in quoi:
+                    self._etape(m, *e)
+                continue
+            sorte, *quoi = quoi
             if sorte == "forme":
                 m.forme(numero, *quoi)
             else:

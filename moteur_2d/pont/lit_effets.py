@@ -43,7 +43,7 @@ def reglage(o, i, nom):
 def halos(o):
     """[(numéro, sorte, module de l'effet)] que le moteur dessine lui-même"""
     fine, out = refus.kit("fx_flou").fine, []
-    photo = lit_flou_image.image(o) and lit_flou_image.flous(o)      # ces flous-là sont dans sa matière
+    photo = lit_flou_image.image(o) and (([i for i, _k in lit_flou_image.suite(o)] or lit_flou_image.flous(o)))      # ces flous-là sont dans sa matière
     for i, k, actif, chez in refus.kit("fx_pile").full(o):
         if actif and k in HALOS and not (photo and i in photo):
             if not fine(o, i, chez):
@@ -101,7 +101,7 @@ def lignes(compo, o, morceaux, silhouette):
         p = compo.peins(o, q, habit) if habit.peint else 0
         vif = habit.anime or bool(refus.courbes(o))
         base = dict(opacite=habit.opacite, couleur=habit.teinte, vif=vif)
-        if habit.flou:                                  # une photo floue : la carte l'adoucit
+        if habit.flou and not habit.calcul():                                  # une photo floue : la carte l'adoucit
             out.append(Ligne(PHOTO, o, q.numero, peinture=p, rayon=lambda h=habit: lit_flou_image.ecart(o, h.flou), tendu=habit.tendu, **{**base, "vif": True}))
             continue
         if not adouci:

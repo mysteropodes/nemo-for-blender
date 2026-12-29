@@ -17,6 +17,7 @@ import moteur
 import refus
 import tranches_3d
 
+EN_ROUTE = 2                                            # images que la carte finit pendant que Blender prépare la suivante
 ATTENTE = 3                                             # images dessinées d'avance, au plus
 
 
@@ -48,16 +49,22 @@ def film(scene, bibliotheque, vers):
             vides.put(m.sortie.copy())
         fil = threading.Thread(target=ecrit, args=(p.stdin, pleines, vides, rate))
         fil.start()
+
+        def avance(reste):
+            while m.en_route > reste:
+                pleines.put(m.arrive(vides.get()))      # dans une image libre, que le film a fini de lire
         try:
             for f in images:
-                m.sortie = vides.get()                  # une image libre, que le film a fini de lire
-                if not decor:
-                    pleines.put(lit_instants.dessine(compo, m, f))
-                    continue
-                scene.frame_set(f)
-                calques = compo.image()
-                compo.envoie(m)
-                pleines.put(m.image(decor.image(m, calques, compo.hauteurs)))
+                if decor:
+                    scene.frame_set(f)
+                    calques = compo.image()
+                    compo.envoie(m)
+                    m.image(decor.image(m, calques, compo.hauteurs), False)
+                else:
+                    lit_instants.dessine(compo, m, f, False)
+                m.part()                                # la carte finit celle-ci pendant que Blender prépare la suivante
+                avance(EN_ROUTE)
+            avance(0)
         finally:
             pleines.put(None)
             fil.join()

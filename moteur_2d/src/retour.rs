@@ -1,48 +1,68 @@
-//! Ramener l'image de la carte. Un seul tampon, gardé d'une image à l'autre.
+//! Ramener les images de la carte. Plusieurs peuvent être en route : pendant que la carte finit l'une, Blender prépare la suivante.
 //! D'après `compositor_readback.rs` de Nemo, sans son compte de la mémoire.
 
+use std::collections::VecDeque;
 use std::sync::mpsc;
 use vello::wgpu;
 
-pub struct Retour {
+/// Images en route, au plus
+const PLUS: usize = 8;
+
+type Dit = mpsc::Receiver<Result<(), wgpu::BufferAsyncError>>;
+
+struct EnRoute {
     tampon: wgpu::Buffer,
+    envoi: wgpu::SubmissionIndex,
+    dit: Dit,
+}
+
+pub struct Retour {
+    libres: Vec<wgpu::Buffer>,
+    route: VecDeque<EnRoute>,
     ligne: usize,
     pas: u32,
     taille: wgpu::Extent3d,
 }
 
 impl Retour {
-    pub fn nouveau(carte: &wgpu::Device, largeur: u32, hauteur: u32) -> Self {
+    pub fn nouveau(largeur: u32, hauteur: u32) -> Self {
         let ligne = largeur * 4;
         let pas = ligne.next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-        let tampon = carte.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("nemo-2d-retour"),
-            size: u64::from(pas) * u64::from(hauteur),
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-        Self { tampon, ligne: ligne as usize, pas, taille: wgpu::Extent3d { width: largeur, height: hauteur, depth_or_array_layers: 1 } }
+        Self { libres: vec![], route: VecDeque::new(), ligne: ligne as usize, pas, taille: wgpu::Extent3d { width: largeur, height: hauteur, depth_or_array_layers: 1 } }
     }
 
-    pub fn rapporte(&self, carte: &wgpu::Device, file: &wgpu::Queue, texture: &wgpu::Texture, sortie: &mut [u8]) -> Result<(), String> {
-        let mut ordres = carte.create_command_encoder(&Default::default());
-        ordres.copy_texture_to_buffer(
-            texture.as_image_copy(),
-            wgpu::TexelCopyBufferInfo {
-                buffer: &self.tampon,
-                layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(self.pas), rows_per_image: None },
-            },
-            self.taille,
-        );
-        file.submit(Some(ordres.finish()));
-        let (dit, entend) = mpsc::channel();
-        self.tampon.slice(..).map_async(wgpu::MapMode::Read, move |r| {
-            let _ = dit.send(r);
+    /// Demande une copie de l'image telle qu'elle sera une fois dessinée, sans l'attendre
+    pub fn part(&mut self, carte: &wgpu::Device, file: &wgpu::Queue, texture: &wgpu::Texture) -> Result<(), String> {
+        if self.route.len() >= PLUS {
+            return Err("trop d'images en route".into());
+        }
+        let tampon = self.libres.pop().unwrap_or_else(|| {
+            carte.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("nemo-2d-retour"),
+                size: u64::from(self.pas) * u64::from(self.taille.height),
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            })
         });
-        carte.poll(wgpu::PollType::wait_indefinitely()).map_err(|e| format!("attente de l'image : {e}"))?;
-        entend.recv().map_err(|e| format!("image perdue : {e}"))?.map_err(|e| format!("image illisible : {e}"))?;
+        let mut ordres = carte.create_command_encoder(&Default::default());
+        let vers = wgpu::TexelCopyBufferInfo { buffer: &tampon, layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(self.pas), rows_per_image: None } };
+        ordres.copy_texture_to_buffer(texture.as_image_copy(), vers, self.taille);
+        let envoi = file.submit(Some(ordres.finish()));
+        let (dire, dit) = mpsc::channel();
+        tampon.slice(..).map_async(wgpu::MapMode::Read, move |r| {
+            let _ = dire.send(r);
+        });
+        self.route.push_back(EnRoute { tampon, envoi, dit });
+        Ok(())
+    }
+
+    /// Attend la plus ancienne des images en route
+    pub fn arrive(&mut self, carte: &wgpu::Device, sortie: &mut [u8]) -> Result<(), String> {
+        let q = self.route.pop_front().ok_or("aucune image en route")?;
+        carte.poll(wgpu::PollType::Wait { submission_index: Some(q.envoi), timeout: None }).map_err(|e| format!("attente de l'image : {e}"))?;
+        q.dit.recv().map_err(|e| format!("image perdue : {e}"))?.map_err(|e| format!("image illisible : {e}"))?;
         {
-            let lu = self.tampon.slice(..).get_mapped_range();
+            let lu = q.tampon.slice(..).get_mapped_range();
             if self.pas as usize == self.ligne {
                 sortie.copy_from_slice(&lu);
             } else {
@@ -51,7 +71,17 @@ impl Retour {
                 }
             }
         }
-        self.tampon.unmap();
+        q.tampon.unmap();
+        self.libres.push(q.tampon);
         Ok(())
+    }
+
+    /// Une image tout de suite. Refusé s'il en reste en route : l'ordre serait perdu
+    pub fn rapporte(&mut self, carte: &wgpu::Device, file: &wgpu::Queue, texture: &wgpu::Texture, sortie: &mut [u8]) -> Result<(), String> {
+        if !self.route.is_empty() {
+            return Err("des images sont encore en route".into());
+        }
+        self.part(carte, file, texture)?;
+        self.arrive(carte, sortie)
     }
 }
