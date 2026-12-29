@@ -5,7 +5,7 @@ import os
 import time
 import types
 import bpy
-from . import export, renders
+from . import export, pixels, renders
 
 TRAVAIL, ETAT, STOP, COPIE = "travail.json", "etat.json", "stop", "copie.blend"
 LISTE = "liste.json"                                    # les images peintes et pas encore enregistrées : leur nom, leur fichier
@@ -41,7 +41,7 @@ def _remet(d, racine):
             if i.packed_file:
                 i.unpack(method="REMOVE")
             i.source, i.filepath = "FILE", f
-            i.reload()
+            pixels.relit(i)
             i.colorspace_settings.name, i.alpha_mode = espace, alpha
     for x in (*bpy.data.objects, *bpy.data.scenes) if racine else ():
         for k in [k for k in x.keys() if isinstance(x[k], str) and x[k].startswith("//")]:

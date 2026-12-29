@@ -1,6 +1,6 @@
 # Every file
 
-The 827 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 828 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -829,6 +829,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `track.py` | Suivi du mouvement et stabilisation, comme le panneau Suivi d'After |
 | `track_points.py` | Suivi du mouvement : la vidéo, son temps, les points suivis, le calcul |
 | `track_poses.py` | Suivi du mouvement : ce qu'on en fait, attacher, épingler, stabiliser |
+| `trait_cles.py` | Le trait qui relie les clés d'une propriété : violet au repos, bleu et plus épais entre deux clés choisies, orange pendant qu'on les tire |
 | `traits_calque.py` | Envoyer des traits sur un autre calque de dessin, ou sur un nouveau, sans qu'ils bougent à l'écran : trait d'un côté, couleur de l'autre, un bras à part… Le calque qui reçoit garde ses dessins : s'il tenait une image plus ancienne, elle est recopiée ici d'abord, et rien ne change avant |
 | `traj_main_ui.py` | Dessiner la trajectoire à la souris : on lance, on appuie dans la compo et on bouge |
 | `traj_outils.py` | Trajectoire : lisser, tourner, suivre un tracé |

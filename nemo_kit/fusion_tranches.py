@@ -2,8 +2,9 @@
 import gpu
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
-from . import fusion_modes as modes, ombres
+from . import fusion_modes as modes
 from .fusion_ordre import EXACT, level
+from .ombres import sans
 
 
 # ---------------------------------------------------------------- la vue
@@ -93,7 +94,7 @@ def _slice(scene, at, lo, hi, samples, clear, off, cut):
             sp.shading.use_compositor = "DISABLED"
         for e, m in away:
             e.matrix_world = Matrix.Translation((0, 0, -1e6)) @ m
-        with ombres.sans(scene, s):
+        with sans(scene, s):
             off.draw_view3d(scene, w.view_layer, sp, reg, view, proj, do_color_management=False, draw_background=False)
     finally:
         for e, m in away:
