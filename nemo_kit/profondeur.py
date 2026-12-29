@@ -7,7 +7,7 @@ from . import decor_marques
 from .comp import PX, comp_camera, deepen
 from .eclairage import NETTE, tient
 
-MARQUE = "ak_profondeur"                                # sur la compo : le flou est à nous ; celui d'un projet d'avant se rend comme avant
+PROFONDEUR = "ak_profondeur"                            # sur la compo : le flou est à nous ; celui d'un projet d'avant se rend comme avant
 PLUS = 256                                             # calculs par image, au rendu
 
 
@@ -22,7 +22,7 @@ def possible(scene):
 
 def actif(scene):
     c = camera(scene)
-    return MARQUE in scene and c is not None and c.data.type == "PERSP" and c.data.dof.use_dof
+    return PROFONDEUR in scene and c is not None and c.data.type == "PERSP" and c.data.dof.use_dof
 
 
 def _un(d, loin):
@@ -53,7 +53,7 @@ def distance(d, dg=None):
 def etranger(scene):
     """Un flou de profondeur qui n'est pas le nôtre : celui d'une scène 3D ou d'un projet d'avant, que la vue de Blender montre elle-même"""
     c = scene.camera
-    return c.data.dof.use_dof and MARQUE not in scene
+    return c.data.dof.use_dof and PROFONDEUR not in scene
 
 
 def _met(c, d):
@@ -73,8 +73,8 @@ def allume(scene, on, cible=None):
     c, e = camera(scene), scene.eevee
     f = c.data.dof
     if on:
-        if MARQUE not in scene:
-            scene[MARQUE] = 1
+        if PROFONDEUR not in scene:
+            scene[PROFONDEUR] = 1
             bpy.context.view_layer.update()
             _met(c, _plan(c))
             f.use_dof = True
@@ -84,7 +84,7 @@ def allume(scene, on, cible=None):
             v = dose(c.data)
             f.focus_object = cible
             ouvre(c.data, v)
-    elif MARQUE in scene:
+    elif PROFONDEUR in scene:
         e.use_bokeh_jittered, e.bokeh_overblur, e.bokeh_max_size = False, 5.0, 100.0    # les réglages d'origine de Blender
     f.use_dof = on
     return neuve

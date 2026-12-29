@@ -4,6 +4,7 @@
 
 **New**
 - **Export an image sequence in more formats**: 8 or 16-bit PNG, 16 or 32-bit EXR, 16-bit TIFF and JPEG, in *Export as Image Sequence*. EXR keeps what is brighter than white, in linear colors, for grading and compositing.
+- **See which keyframes you hold**: in the timeline, the line between two selected keyframes turns blue and thicker, then orange while you drag them.
 - **Remove Black**, a new effect: smoke, fire, sparks or lens flares filmed on black become transparent, without a dark fringe. One setting for the strength, one for how much of the darkest tones goes away.
 - **Copy the displayed frame**: in the same menu as *Save Frame…*, with or without the background, to paste it in a message or another program.
 - **Project Fonts**, in the *Text* panel and the project menu: the fonts of the whole project and the missing ones, a search among the fonts of your computer, and one font replaced by another everywhere at once.
@@ -23,6 +24,8 @@
   Good to know: the view shows the blur as soon as you stop moving things. In a comp that uses blending modes or effect layers, the view stays sharp and the blur appears in the export. Pencil drawings and placed comps are not lit.
 - **Variable fonts**: the *Variable Font* panel, in the *Text* tab, adjusts the axes of a text's font: weight, width, slant, optical size and any other the font has. Each axis is a slider with its stopwatch. A text animator can now carry *Weight* and *Width* too, so letters thicken one after the other while their neighbors make room; *Weight Wave* sets it up in one click. Works with a variable `.ttf` file, and with Google Fonts families that have several weights.
   Good to know: with Google Fonts, only the weight is adjustable. Fonts in the `.otf` variable format are not read yet. A text in a box keeps its line breaks while its letters widen.
+- **A text that writes itself**: *Write the text*, in the *Text* tab. Each letter appears stroke by stroke, in the order a hand makes it, whatever the font. Two keyframes set the speed; letters, words or lines can overlap, and numbered arrows can show the stroke order. Change the text or its font and the writing follows.
+  Good to know: for Chinese and Japanese the stroke order is approximate. The SVG export turns it into an image; the Lottie and Rive exports do not include it yet.
 - **Letters in 3D, blurred or drawn at random**: a text animator can now carry *Rotation X*, *Rotation Y*, *Position Z*, *Blur* and *Random Letters*, letter by letter, word by word or line by line, with keyframes and expressions like the others. Six ready-made animations use them: *Flip Up*, *Swing Open*, *From the Depths*, *Focus In*, *Decode* and *Coin Spin*.
   Good to know: the letters turn in perspective inside their layer; a 3D camera that moves around the text sees a flat text. An outline added to the layer stays sharp around blurred letters.
 - **Motion blur added to footage**: *Add Motion Blur to Footage*, in the time menu of the layer. The kit finds what moves in the picture and blurs only that, as if the shutter had stayed open longer: 180° like in cinema, 360° for more. Also available in *Smooth Slow Motion*. The original footage comes back with *Frames: From the video*.

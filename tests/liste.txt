@@ -480,6 +480,7 @@ g gestes
 g copier_cles
 g sortie
 g lumiere
+g ecrire
 g effets_vite
 g objets3d
 g matiere3d
@@ -640,10 +641,12 @@ p t_boite modeles
 p t_boite arrivees
 p t_boite reste
 l t_souligne
+l t_ecrire
 f boite_ecran
 f souligne_ecran
 p t_sans_kit boite
 p t_sans_kit souligne
+p t_sans_kit ecrire
 f groupes_3d
 f volets_pleins
 p t_masques image
@@ -738,6 +741,7 @@ l t_cles_calques
 l t_cles_instant
 l t_cles_sortie
 f t_cles_instant_ecran
+f t_trait_cles_ecran
 f t_cles_sortie_ecran
 f t_petits_gestes_ecran
 f t_tire_calque_ecran

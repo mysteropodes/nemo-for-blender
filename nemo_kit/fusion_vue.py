@@ -7,9 +7,9 @@ from mathutils import Matrix
 from . import fx_comp
 from .comp import get_background
 from .fusion_ecran import _aside, _asides, _find, _follow, _picture, _ready, _screen, _set
-from . import profondeur
 from .fusion_ordre import LIVE, NAME, OPA, drawn, plain, program, straight, tranchable, wanted
 from .fusion_tranches import _pass, _pool, _slice, _take, _view
+from .profondeur import etranger
 from .reperes import in_comp
 
 _trash = []
@@ -20,7 +20,7 @@ _busy = False
 def place(scene):
     """(fenêtre, aire, région, vue) où la compo se voit par sa caméra"""
     best = None
-    if profondeur.etranger(scene):                   # l'écran, tout contre la caméra, serait flou
+    if etranger(scene):                   # l'écran, tout contre la caméra, serait flou
         return None
     for w in bpy.context.window_manager.windows:
         if w.scene != scene:

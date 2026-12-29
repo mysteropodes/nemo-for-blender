@@ -1,0 +1,12 @@
+{
+"Un texte qui s'écrit à la main": "A Text That Writes Itself",
+"Écris le texte": "Write the text",
+"Dans le volet Texte, clique sur Écrire le texte. Deux clés se posent à partir de la tête de lecture.": "In the Text tab, click Write the text. Two keyframes are set from the playhead.",
+"Vois l'ordre des traits": "See the stroke order",
+"Dans Numéros, choisis Dans la vue seulement : chaque trait montre son rang et son sens.": "In Numbers, choose In the view only: each stroke shows its number and direction.",
+"Rapproche les lettres": "Bring the letters closer in time",
+"Tire Chevauchement vers la droite : une lettre commence avant la fin de la précédente.": "Drag Overlap to the right: a letter starts before the previous one is done.",
+"Écarte ou rapproche les deux clés pour changer la vitesse. Change le texte ou sa police : l'écriture suit.": "Move the two keyframes apart or closer to change the speed. Change the text or its font: the writing follows.",
+"Chaque lettre se trace dans l'ordre où la main la fait": "Each letter is drawn in the order a hand makes it",
+"Merci !": "Thank you!"
+}

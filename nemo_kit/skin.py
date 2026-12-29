@@ -4,7 +4,7 @@ import traceback
 from types import SimpleNamespace
 import bpy
 import gpu
-from . import apercu_lecture, caches, columns, decor_liste, decor_objets, drawings, ease_strip, expr_dessin, filtre_animes, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, son_fondu_barre, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol
+from . import apercu_lecture, caches, columns, decor_liste, decor_objets, drawings, ease_strip, expr_dessin, filtre_animes, folders, folders_ops, gestes_glisse, graph, keybar, keylabels, liste_calque, liste_lignes, liste_titres, marques, marques_calque, mattes_image, precomp, reperes, son_fondu_barre, sound, tc, tempo_ui, temps_lecture, tl_bords, tl_dessin, tl_places, tl_rows, tl_survol, trait_cles
 from .columns import cols
 from .gfx import Pen, clip, text, width
 from .liste_calque import INDENT
@@ -33,8 +33,7 @@ def draw_keys(p, o, path, ci, cy, XL, px, words):
     """Les clés d'une ligne de propriété : leur forme, leur couleur, leur numéro"""
     t, u = T(), T().px
     kinds, tags = t.key_shapes(o, path, ci), keylabels.on_line(t, o, path, ci)
-    if len(kinds) > 1:
-        p.rect(px(min(kinds)), cy - .75, px(max(kinds)), cy + .75, rgb(VIOLET, .55))
+    trait_cles.draw(p, kinds, cy, px)
     ranks, free = keylabels.rank_of(o, path) if keylabels.numbers else {}, -1e9
     for f, (ks, left, right) in sorted(kinds.items()):
         eased = "EASE" in (left, right) or "AUTO" in (left, right)
