@@ -1,10 +1,10 @@
-"""Le flou d'une image, calculé d'un coup. Le kit la lit en 32 endroits tirés en cloche autour de chaque point ; ici, un calcul exact qui leur ressemble. La carte lit les endroits lointains dans des versions réduites de l'image : le milieu du flou est donc plus net qu'une cloche, et ses bords vont plus loin. Deux cloches à parts égales l'imitent (mesuré de 4 à 160 pixels)."""
+"""Le flou d'une image, calculé d'un coup. Le kit la lit en 32 endroits tirés en cloche autour de chaque point ; ici, un calcul exact qui leur ressemble. La carte lit les endroits lointains dans des versions réduites de l'image : le milieu du flou est donc plus net qu'une cloche, et ses bords vont plus loin. Deux cloches l'imitent ensemble (mesuré de 6 à 90 pixels)."""
 import numpy as np
 from . import refus_2d as refus
 
 ETENDUE = 3                                             # où s'arrête une cloche, en écarts
 FORT = 50                                               # au-delà, l'écart avec le kit commencerait à se voir : Blender s'en charge
-FINE = .7                                               # la cloche étroite, en écarts ; les mêmes nombres sont dans moteur_2d/src/photos.rs
+FINE, LARGE, PART, BORD = .88, 1.62, .2, 1.12                    # la cloche étroite et la large, en écarts, et la part de la large ; les mêmes nombres sont dans moteur_2d/src/photos.rs et photos.wgsl
 
 
 def image(o):
@@ -102,20 +102,21 @@ def cloche(p, ecart, tendu):
     """p (h, w, 4), adouci dans les deux sens. ecart : en pixels ; tendu : les bords de l'image se prolongent, sinon elle est vide au-dehors"""
     if ecart < .05:
         return p
-    large = min(2.3, 1.5 + .2 * np.log2(max(1, ecart / 10))) * ecart
+    teinte = min(1, .79 + .0126 * max(0, ecart - 20))
+    large = LARGE * ecart
     pas = max(1, int(ecart / 4))                        # un grand flou se calcule sur une image réduite : rien n'y reste assez fin pour se perdre
     h, w = p.shape[:2]
-    marge = int(np.ceil(large * ETENDUE / pas) + 1) * pas
+    marge = int(np.ceil(max(large, BORD * ecart) * ETENDUE / pas) + 1) * pas
     p = np.pad(p, ((marge, marge + -h % pas), (marge, marge + -w % pas), (0, 0)), "edge" if tendu else "constant")
     plein = [(np.abs(np.arange(m) - marge - (n - 1) / 2) < n / 2 if not tendu else np.ones(m, bool)).astype(np.float32)[::pas] for n, m in ((h, p.shape[0]), (w, p.shape[1]))]
     if pas > 1:
         p = p.reshape(p.shape[0] // pas, pas, p.shape[1] // pas, pas, 4).mean((1, 3))
     deja = (pas ** 2 - 1) / 12 + pas ** 2 / 6 if pas > 1 else 0         # réduire puis agrandir adoucit déjà un peu
-    fine, large = (max(1e-3, e ** 2 - deja) ** .5 / pas for e in (FINE * ecart, large))
-    r = int(np.ceil(large * ETENDUE))
+    fine, large, coin = (max(1e-3, e ** 2 - deja) ** .5 / pas for e in (FINE * ecart, large, BORD * ecart))
+    r = int(np.ceil(max(large, coin) * ETENDUE))
     x = np.arange(-r, r + 1)
-    k = np.exp(-.5 * (x / fine) ** 2) / fine + np.exp(-.5 * (x / large) ** 2) / large
-    k, kb = ((v / v.sum()).astype(np.float32) for v in (k, np.exp(-.5 * (x / (1.5 * fine)) ** 2)))
+    k = (1 - PART) * np.exp(-.5 * (x / fine) ** 2) / fine + PART * np.exp(-.5 * (x / large) ** 2) / large
+    k, kb = ((v / v.sum()).astype(np.float32) for v in (k, np.exp(-.5 * (x / coin) ** 2)))
     for axe in (0, 1):
         p = np.moveaxis(p, axe, 0)
         q, dedans, bord = np.zeros_like(p), np.zeros(len(p), np.float32), np.zeros(len(p), np.float32)
@@ -124,9 +125,9 @@ def cloche(p, ecart, tendu):
             q[a:len(p) - b] += v * p[b:len(p) - a]
             dedans[a:len(p) - b] += v * plein[axe][b:len(p) - a]
             bord[a:len(p) - b] += vb * plein[axe][b:len(p) - a]
-        # un bord où l'image s'arrête s'adoucit moins loin que le dedans, et sa couleur baisse un peu : la carte y lit déjà du noir
+        # un bord où l'image s'arrête ne s'adoucit pas comme le dedans, et sa couleur baisse un peu : la carte y lit déjà du noir
         q *= (bord / np.maximum(dedans, 1e-6))[:, None, None]
-        q[..., :3] *= (.7 + .3 * bord)[:, None, None]
+        q[..., :3] *= (teinte + (1 - teinte) * bord)[:, None, None]
         p = np.moveaxis(q, 0, axe)
     if pas == 1:
         return p[marge:marge + h, marge:marge + w]

@@ -12,11 +12,17 @@ const FINESSE: f64 = 4.0;
 /// Ce qui dépasse de l'image de chaque côté : son bord se lit juste, même tourné
 const MARGE: u32 = 2;
 
-/// Les deux cloches qui, à parts égales, imitent le flou d'image du kit. Il lit l'image en 32 endroits, et la carte
-/// prend une version d'autant plus réduite que l'endroit est loin : le milieu reste plus net qu'une cloche, les bords
-/// vont plus loin, surtout quand le flou est fort. `ecart` : la moitié du rayon, en pixels de l'image. Mesuré de 4 à 160 pixels.
-pub fn lectures(ecart: f64) -> (f64, f64) {
-    (0.7 * ecart, (1.5 + 0.2 * (ecart / 10.0).max(1.0).log2()).min(2.3) * ecart)
+/// Les deux cloches qui imitent ensemble le flou d'image du kit, et celle de ses bords. Il lit l'image en 32 endroits, et la
+/// carte prend une version d'autant plus réduite que l'endroit est loin : le milieu reste plus net qu'une cloche, les côtés
+/// vont plus loin. `ecart` : la moitié du rayon, en pixels de l'image. Mesuré de 6 à 90 pixels de rayon, sur la carte d'un Mac
+/// et sur la simulation qui donne les mêmes nombres ; les parts (0,8 et 0,2) sont dans photos.wgsl.
+pub fn lectures(ecart: f64) -> (f64, f64, f64) {
+    (0.88 * ecart, 1.62 * ecart, 1.12 * ecart)
+}
+
+/// Ce que garde la couleur, en plus de la transparence, là où l'image s'arrête : les versions réduites y contiennent déjà du noir, moins quand le flou est fort
+pub fn teinte(ecart: f64) -> f32 {
+    (0.79 + 0.0126 * (ecart - 20.0).max(0.0)).min(1.0) as f32
 }
 
 /// Un écart, sur une image réduite de `pas` : réduire puis agrandir adoucit déjà un peu
@@ -38,6 +44,9 @@ struct Reglage {
     cloche: f32,
     tendu: u32,
     large: f32,
+    bord: f32,
+    teinte: f32,
+    vide: [f32; 2],
 }
 
 struct Photo {
@@ -105,9 +114,9 @@ impl Photos {
         let niveau = p.niveau(ecran).max((ecart / FINESSE).max(1.0).log2().floor() as usize).min(p.niveaux() - 1);
         let (pixels, w, h) = p.pixels(niveau);
         let pas = f64::from(1u32 << niveau);
-        let (fine, large) = lectures(ecart);
+        let (fine, large, bord) = lectures(ecart);
         let cloche = reduit(fine, pas);
-        let r = Reglage { sortie: [w + 2 * MARGE, h + 2 * MARGE], source: [w, h], marge: MARGE, cloche, tendu: tendu.into(), large: if cloche > 0.0 { reduit(large, pas) } else { 0.0 } };
+        let r = Reglage { sortie: [w + 2 * MARGE, h + 2 * MARGE], source: [w, h], marge: MARGE, cloche, tendu: tendu.into(), large: if cloche > 0.0 { reduit(large, pas) } else { 0.0 }, bord: reduit(bord, pas), teinte: teinte(ecart), vide: [0.0; 2] };
         if self.pretes.get(&cle).is_none_or(|q| q.fait.source != r.source) {
             if let Some(q) = self.pretes.remove(&cle) {
                 rendu.unregister_texture(q.pinceau.image);

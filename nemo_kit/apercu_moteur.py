@@ -9,7 +9,7 @@ import bpy
 from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, finesse, fusion_vue, rangement, refus_2d, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
-NOM = "moteur 2D 2"                                     # dans la clé de chaque image : à changer si ses images changent
+NOM = "moteur 2D 3"                                     # dans la clé de chaque image : à changer si ses images changent
 LEGER, SUITE, LONG = .06, .2, 1.0                       # secondes : ouvrir sans que cela se sente ; au moins, puis au plus, d'affilée, quand personne ne se sert de Blender
 _moteurs = {}                                           # {(largeur, hauteur): le moteur, ou None pendant qu'il s'ouvre}
 _couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo

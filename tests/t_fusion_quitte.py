@@ -5,13 +5,22 @@ from apercu_aide import *
 from bl_ext.user_default.nemo_kit import fusion_tranches, fusion_vue
 PART = os.environ.get("PARTIE") or "bords"
 def monte():
+    fusion_vue.COUVERTE.clear()
     AG.reglages().apercu = PART == "lecture"; compo(640, 360, n=10); ajoute("GRADIENT", "Fond", color=(.1, .2, .6))
     for i in range(3): o = ajoute("ELLIPSE", f"L{i}", color=(.9, .3 * i, .2), x=i * 2 - 2, s=.4); o.active_material.ak_mode = "SCREEN"
     bouge(o, "location", (0, (-3, 0, 0)), (9, (3, 0, 0))); AG.REPOS = 1e9
     recadre()
+COMPOSE = fusion_vue._compose
+def un_pas(scene, at, n):
+    """Une bonne carte finit de lisser avant que l'essai regarde : le lissage s'arrête ici à son premier pas, la vue est tenue pour couverte"""
+    j = COMPOSE(scene, at, n)
+    if n > 1: p = next(j, True); fusion_vue.COUVERTE[:] = [True]; yield p
+    yield from j
+fusion_vue._compose = un_pas
 def suspendu():
     """Un lissage commencé, pas fini : ses toiles ne sont pas dans la réserve"""
-    j = fusion_vue._view.get("job"); return not fusion_vue.LIVE or bool(getattr(j, "gi_frame", None) and j.gi_frame.f_locals.get("mine"))
+    j = getattr(fusion_vue._view.get("job"), "gi_frame", None); j = j and getattr(j.f_locals.get("j"), "gi_frame", None)
+    return not fusion_vue.LIVE or bool(j and j.f_locals.get("mine"))
 def lit():
     with vue(): AL.joue(bpy.context)
     print("INFO lecture", AL.en_lecture(), flush=True)

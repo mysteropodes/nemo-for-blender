@@ -10,6 +10,11 @@ def etat():
 def monte():
     AG.reglages().apercu = True; AG.REPOS = 1e9; {"simple": simple, "lourd": lourd, "formes": formes}[PART](); C["la"] = moteur_2d.bibliotheque() is not None
     print("INFO moteur", moteur_2d.bibliotheque(), flush=True); recadre()
+def posee():
+    """La fenêtre a-t-elle fini de prendre sa place ? Sous Windows, elle s'agrandit parfois plusieurs secondes après le départ : l'image suivante n'aurait plus la même taille"""
+    r = G("VIEW_3D", "WINDOW"); q = (W().width, W().height, r.width, r.height); pareil = C.get("taille") == q; C["taille"] = q
+    if not pareil: recadre()
+    return pareil
 def neuf():
     s = S(); ok("une compo neuve est au moteur, s'il existe ici", AM.permis(s) == C["la"], (AM.raison(s), finesse.MARQUE in s))
     if C["la"]: AM.seance(s, True); AM._compo(s); AM.ferme()
@@ -37,4 +42,4 @@ def refuse():
     m = s.pop(finesse.MARQUE); ok("un projet plus ancien reste à Blender", AM.nom(s) == ""); s[finesse.MARQUE] = m
 def vieille(): AG.vide(); calme()
 fin = [rien] * 2
-lance([monte, *fin, neuf, quand(ouvert, 1, 40), compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), coupe, *fin, rallume, tombe, refuse, *fin], .15)
+lance([monte, *fin, quand(posee, 25, 200), neuf, quand(ouvert, 1, 40), compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), coupe, *fin, rallume, tombe, refuse, *fin], .15)

@@ -7,6 +7,10 @@ struct Reglage {
     cloche: f32,            // l'écart, en points de la source
     tendu: u32,             // 1 : les bords se prolongent ; 0 : rien au-dehors
     large: f32,             // l'écart de la deuxième cloche ; 0 : une seule
+    bord: f32,              // celui de la cloche d'un bord où l'image s'arrête
+    teinte: f32,            // ce que la couleur y garde
+    vide_a: f32,
+    vide_b: f32,
 }
 
 @group(0) @binding(0) var<uniform> r: Reglage;
@@ -28,25 +32,25 @@ fn poids(i: i32) -> f32 {
     let fine = exp(-0.5 * x * x);
     if r.large <= 0.0 { return fine; }
     let y = f32(i) / r.large;
-    return fine / r.cloche + exp(-0.5 * y * y) / r.large;
+    return 0.8 * fine / r.cloche + 0.2 * exp(-0.5 * y * y) / r.large;
 }
 
 /// Près d'un bord où l'image s'arrête, les versions réduites que lit la carte contiennent déjà du noir : la couleur baisse
 /// un peu, en plus de la transparence. `s` : la somme des points de l'image, `d` leur poids, `b` la part d'une cloche
-/// simple qui tombe dans l'image : le bord s'adoucit moins loin que le dedans. Mesuré
+/// simple qui tombe dans l'image : le bord ne s'adoucit pas comme le dedans. Mesuré
 fn bord(s: vec4<f32>, d: f32, b: f32) -> vec4<f32> {
     if d <= 0.0 { return vec4(0.0); }
-    return s / d * b * vec4(vec3(select(1.0, 0.7 + 0.3 * b, r.large > 0.0)), 1.0);
+    return s / d * b * vec4(vec3(select(1.0, r.teinte + (1.0 - r.teinte) * b, r.large > 0.0)), 1.0);
 }
 
 fn poids_bord(i: i32) -> f32 {
     if r.large <= 0.0 { return poids(i); }
-    let x = f32(i) / (r.cloche * 1.5);
+    let x = f32(i) / r.bord;
     return exp(-0.5 * x * x);
 }
 
 fn bras() -> i32 {
-    return i32(ceil(max(r.cloche * 3.5, r.large * 3.0)));
+    return i32(ceil(max(max(r.cloche * 3.5, r.large * 3.0), r.bord * 3.0)));
 }
 
 /// Le point à lire et s'il compte

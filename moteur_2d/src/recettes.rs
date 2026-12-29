@@ -332,7 +332,7 @@ impl Recettes {
         let n = ((ecart / FINESSE).max(1.0).log2().floor() as u32).min(plus);
         self.reduit(carte, de, n)?;
         let pas = f64::from(1u32 << n);
-        let (fine, large) = if lue { photos::lectures(ecart) } else { (ecart, 0.0) };
+        let (fine, large, bord) = if lue { photos::lectures(ecart) } else { (ecart, 0.0, 0.0) };
         let cloche = photos::reduit(fine, pas);
         let large = if cloche > 0.0 { photos::reduit(large, pas) } else { 0.0 };
         let petite = taille.map(|t| (t >> n).max(1));
@@ -342,7 +342,7 @@ impl Recettes {
         let entre = texture(carte, petite, 1, LIN, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT).create_view(&Default::default());
         let (a, b) = (niveau(&self.calculees[&de].lin, n), niveau(&self.calculees[&vers].lin, 0));
         for (lue, ecrite, sens) in [(&a, &entre, [1.0, 0.0]), (&entre, &b, [0.0, 1.0])] {
-            let v = [sens[0], sens[1], cloche, u32::from(tendu) as f32, large, 0.0, 0.0, 0.0];
+            let v = [sens[0], sens[1], cloche, u32::from(tendu) as f32, large, photos::reduit(bord, pas), photos::teinte(ecart), 0.0];
             let t = carte.create_buffer(&wgpu::BufferDescriptor { label: None, size: 32, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
             file.write_buffer(&t, 0, octets(&v));
             let e = [wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(lue) }, wgpu::BindGroupEntry { binding: 1, resource: t.as_entire_binding() }];
