@@ -1,5 +1,5 @@
 """Sans fenêtre : la matière et l'opacité d'un objet de la scène 3D, réglées depuis la compo. Sa matière d'origine n'est jamais touchée, et tout tient sans l'extension."""
-import os
+import os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 exec(open(os.path.join(os.environ["AK_TESTS"], "commun.py")).read())
 from bl_ext.user_default.nemo_kit import chrono, comp, decor, decor_objets as R, fx, fx_pile, fx_table_3d as table, matiere3d as M, matiere3d_aspects as A, reperes
 C, D, N, O = bpy.context, bpy.data, bpy.ops.nemo_kit, bpy.data.objects
@@ -86,7 +86,7 @@ def nu():
     s, c, g, a, b, t = monde(); A.aspect(C, g, "plastique"); A.aspect(C, t, "or"); fx.add(C, t, "remous"); i = fx.add(C, g, "dissout"); q = table.FX["dissout"][3][0]
     p = fx_pile.path(i, "fin"); fx.set_param(g, i, q, 0.); g.keyframe_insert(p, frame=0); fx.set_param(g, i, q, 100.); g.keyframe_insert(p, frame=20); T().prepare_opacity(t); t["ak_opacite"] = 100.; t.keyframe_insert('["ak_opacite"]', frame=0); t["ak_opacite"] = 0.; t.keyframe_insert('["ak_opacite"]', frame=40); M.accorde(s)
     ici = [image(c, f) for f in (0, 10, 30)]; f, d = os.path.join(bpy.app.tempdir, "nu.blend"), os.path.join(bpy.app.tempdir, "nu_"); bpy.ops.wm.save_as_mainfile(filepath=f, copy=True)
-    r = subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "--gpu-backend", "opengl", f, "-S", c.name, "-o", d + "##", "-F", "PNG", "-f", "0,10,30"], capture_output=True, text=True); seul = []
+    r = subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", *__import__("carte").pareille(), f, "-S", c.name, "-o", d + "##", "-F", "PNG", "-f", "0,10,30"], capture_output=True, text=True); seul = []
     for n in (0, 10, 30):
         j = D.images.load(f"{d}{n:02}.png", check_existing=False); Z = np.array(j.pixels[:]).reshape(j.size[1], j.size[0], 4); D.images.remove(j); seul.append([tuple(round(float(v), 2) for v in Z[20, x, :3]) for x in (20, 60, 100)])
     ok("la même image sans l'extension", all(abs(x - y) < .03 for A_, B_ in zip(ici, seul) for u, w in zip(A_, B_) for x, y in zip(u, w)), (ici, seul)); ok("et elle bouge bien", ici[0] != ici[1] != ici[2])

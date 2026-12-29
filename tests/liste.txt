@@ -812,7 +812,9 @@ f decor2d_ecran
 f decor_vue_ecran
 l t_cadrage
 f cadrage_ecran
-l t_encre
+p t_encre croise
+p t_encre craie
+p t_encre taille,filmee
 p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
 l t_effets_entree

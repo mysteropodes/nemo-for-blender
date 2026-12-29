@@ -1,5 +1,5 @@
 """Sans fenêtre : une compo affichée sur un objet de la scène 3D. Elle est dessinée en images à côté du projet ; l'objet les porte dans une matière de Blender, qui se rend sans Nemo Kit."""
-import os
+import os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 exec(open(os.path.join(os.environ["AK_TESTS"], "commun.py")).read())
 import shutil, subprocess, tempfile, numpy as np
 from mathutils import Matrix
@@ -69,7 +69,7 @@ x1.rotation_euler.z = 3.14159; V = image(v); ok("de face : rien dans son dos", g
 choisit(x1); N.matiere(do="ORIGINE"); ok("on reprend la matière d'origine", K.portee(x1) is None and x1.active_material.name == "Gris"); ok("elle ne se range pas parmi les matières du projet", sorted(q.name for q in P.liste()) == ["Autre", "Gris"], [q.name for q in P.liste()])
 ici = [image(v, f) for f in (0, 4)]; f, z = os.path.join(dos, "nu.blend"), os.path.join(dos, "nu_"); v.render.filepath = z + "##"; bpy.ops.wm.save_as_mainfile(filepath=f, copy=True)
 if bpy.app.binary_path:
-    subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "--gpu-backend", "opengl", f, "-S", v.name, "-o", z + "##", "-F", "PNG", "-f", "0,4"], capture_output=True)
+    subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", *__import__("carte").pareille(), f, "-S", v.name, "-o", z + "##", "-F", "PNG", "-f", "0,4"], capture_output=True)
     def lit(p): i = D.images.load(p); q = np.array(i.pixels[:]).reshape(i.size[1], i.size[0], 4)[..., :3]; D.images.remove(i); return q
     ok("la même image sans l'extension", all(np.abs(lit(f"{z}{n:02d}.png") - q).max() < .02 for n, q in zip((0, 4), ici)))
 shutil.rmtree(dos)

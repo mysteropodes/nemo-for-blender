@@ -27,6 +27,6 @@ k.ak_joue_mode = "1"; tri(); k["ak_joue_essai"] = 1; T.pick(C, [k]); avant = px(
 bpy.ops.nemo_kit.comp_lecture(); ok("lecture ordinaire retrouvée", j.STATE not in k and temps_lecture.neutral(k, A) and T.span_of(k, A) == (1, 20), T.span_of(k, A))
 import subprocess
 code = f"import bpy;s=bpy.context.scene;s.frame_set(47);s.render.filepath={os.path.join(OUT, 'joue_nu.png')!r};bpy.ops.render.render(write_still=True)"
-subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--gpu-backend", "opengl", f, "--python-expr", code], capture_output=True, timeout=200)
+subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", *__import__("carte").pareille(), f, "--python-expr", code], capture_output=True, timeout=200)
 i = D.images.load(os.path.join(OUT, "joue_nu.png")); i.colorspace_settings.name = "Non-Color"; a = np.empty(len(i.pixels), "f4"); i.pixels.foreach_get(a)
 r = ecart(np.round(a.reshape(avant.shape) * 255), avant); ok("sans l'extension : même image", r[1] == 0, r)

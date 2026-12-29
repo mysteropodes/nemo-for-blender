@@ -1,6 +1,6 @@
 # Every file
 
-The 890 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 891 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -129,6 +129,7 @@ The comp, its layers, the effects, the render.
 
 | File | What it does, in its own words |
 |---|---|
+| `a_leur_place.py` | Recalculer une compo sans déranger celle qu'on regarde |
 | `ai_images.py` | Les images, les dégradés et les motifs d'un .ai ou d'un PDF |
 | `anchor.py` | Point d'ancrage animable, comme dans After : chronomètre, clés, expressions, Z en 3D |
 | `ancien_nom.py` | Nemo Kit s'est appelé After Kit jusqu'à la 0.5 : ses projets, ses réglages et ses boutons d'alors restent bons |

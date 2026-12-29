@@ -55,7 +55,7 @@ encre = lambda p: float((p < 128).mean())
 
 def essai(nom):
     def d(f):
-        if part and part != nom: return
+        if part and not {nom, nom.split("_")[-1]} & set(part.split(",")): return      # en trois parts : d'un bloc, une demi-heure sous Windows sans carte graphique
         try: f()
         except Exception: traceback.print_exc(); ok(nom, False, "exception")
     return d

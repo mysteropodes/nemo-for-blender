@@ -47,7 +47,7 @@ tri(); ok("la police s'expose sur un texte composé", not non and e.genre == "PO
 K[1].location.x = 60; C.view_layer.update(); tri(); boucle = image("boucle", 34); K[1].location.x = 0; ok("deuxième tour : la même image que la compo", (np.abs(boucle - seule).max(-1) > 6).mean() < .002, float((np.abs(boucle - seule).max(-1) > 6).mean()))
 eh.give(K[-1], e, D.fonts.load(FONT, check_existing=True)); K[0].location.x -= 30; C.view_layer.update(); tri(); autre = image("police", 34); ok("une copie change de police, l'animation reste", np.abs(autre - seule).max() > 60 and [round(temps_lecture.image(m, 34, A)) for m in K] == [10, 10])
 f = os.path.join(OUT, "reunion.blend"); bpy.ops.wm.save_as_mainfile(filepath=f, copy=True)
-subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--gpu-backend", "opengl", f, "--python-expr", f"import bpy;s=bpy.context.scene;s.frame_set(34);s.render.filepath={os.path.join(OUT, 'nu.png')!r};bpy.ops.render.render(write_still=True)"], capture_output=True, timeout=300)
+subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", *__import__("carte").pareille(), f, "--python-expr", f"import bpy;s=bpy.context.scene;s.frame_set(34);s.render.filepath={os.path.join(OUT, 'nu.png')!r};bpy.ops.render.render(write_still=True)"], capture_output=True, timeout=300)
 nu = lu("nu"); ok("sans l'extension : la même image", (np.abs(nu - autre).max(-1) > 6).mean() < .001, float(np.abs(nu - autre).max()))
 # en 3D par un modèle ou par le cube : le calque garde son rang, ses copies et ses nuls aussi
 compo(480, 270); A = C.scene; bas = pose("RECT", "Fond", e=.9); haut = pose("ELLIPSE", "Bille", e=.1); i = effet(haut, "cloneur", n=2); tri()

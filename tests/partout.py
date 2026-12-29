@@ -174,9 +174,10 @@ def main():
     livre = glob.glob(os.path.join(ISO, "extensions", "user_default", "nemo_kit"))
     if A.langue == "zh" and livre and not os.path.exists(os.path.join(livre[0], "zh.json")):
         print("faux dictionnaire :", subprocess.run([sys.executable, os.path.join(ICI, "..", "langues", "autre.py"), "zh", "faux", livre[0]], capture_output=True, text=True).stdout, flush=True)
+    # use_preferences_save : un Blender qui se ferme réécrivait ses réglages pendant qu'un autre les lisait, et celui-là s'ouvrait sans le kit (vu sous Windows)
     fr = os.path.join(OUT, "francais.py")
     with open(fr, "w", encoding="utf-8") as f:
-        f.write("import bpy\nv = bpy.context.preferences.view\nv.language = '" + {"en": "en_US", "zh": "zh_HANS"}.get(A.langue, "fr_FR") + "'\nv.show_splash = False\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
+        f.write("import bpy\nv = bpy.context.preferences.view\nv.language = '" + {"en": "en_US", "zh": "zh_HANS"}.get(A.langue, "fr_FR") + "'\nv.show_splash = False\nbpy.context.preferences.use_preferences_save = False\nv.use_translate_interface = v.use_translate_tooltips = True\nbpy.ops.wm.save_userpref()\n"
                 "from bl_ext.user_default.nemo_kit import js, machine\nprint('SYSTEME', machine.KIND, '| moteur', js.lib() and js.lib()[1].__name__)\n")
     c, s, _d = blender(["--background", "--python", fr], env, os.path.join(OUT, "journaux", "_langue.txt"), 300)
     print(*[l for l in s.splitlines() if re.search("SYSTEME|Error|Trace", l)], flush=True)

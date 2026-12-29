@@ -95,6 +95,7 @@
   In your existing projects, these two effects keep their picture as it was. To get the right one, remove the effect and add it again.
 - **Stroke without a fill in a placed comp**: the stroke took the color of the layer instead of its own. In an existing project, turn the stroke off and on in the original comp.
 - **Stroke made of small crossing paths**: some small drawings, such as the bars of a window, were filled in completely.
+- **Selection frame**: when a layer is also in another comp, its frame and handles could stay at an old place after you moved in time, until you selected the layer again.
 - **Import of dense drawings** (`.svg`, `.ai`): a shape made of thousands of points could come in with its inside and outside swapped.
 
 ## [0.8.7] - 2026-12-28, for Mac, Windows and Linux

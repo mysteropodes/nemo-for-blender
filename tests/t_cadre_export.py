@@ -37,7 +37,12 @@ def ou():
 def cas(k, mot):
     pas(va(1), *att, choisit(N), *att, va(9), *att, va(20), *att, ou, prend(k), choisit(), *att, prend(k + "0"), choisit(N), *att, prend(k + "1"),
         lambda: ok(mot, 0 <= ecart(k, k + "1") < 12 and ecart(k + "0", k + "1") > 100, ("pixels d'écart, et ce que le cadre en fait", ecart(k, k + "1"), ecart(k + "0", k + "1"))))
-pas(cree, *att, dans("a"), *att); cas("avant", "avant l'export, le cadre suit")
+def vignette():
+    """Celle de l'autre compo se refait quand on ne touche à rien : ici, tout de suite. Elle garde l'ancienne place du calque"""
+    from bl_ext.user_default.nemo_kit import projet_vignettes as V
+    V._comp["want"].clear(); V._comp["want"].add("C:Dehors"); V._comp["stale"].add("C:Dehors"); V._comp["moved"] = 0; V._tick(); o = O(N); a, b = o.matrix_world.translation.x, o.evaluated_get(C.view_layer.depsgraph).matrix_world.translation.x
+    ok("la vignette d'une autre compo laisse le calque à sa place", V._comp["ready"] == "C:Dehors" and abs(a - b) < 1e-4, (V._comp["ready"], a, b))
+pas(cree, *att, dans("a"), *att, va(9), *att, vignette, *att); cas("avant", "avant l'export, le cadre suit")
 uids = lambda: sorted(o.session_uid for o in bpy.data.objects)      # un calque recopié en change
 pas(dans("b"), *att, lambda: D.update(uids=uids()), exporte, rien, quand(lambda: not renders._now, 2, 400), *att, lambda: ok("un export ne fait recopier aucun calque d'une compo à l'autre : ce serait dans le fil du rendu, et Blender tomberait", uids() == D["uids"], (D["uids"], uids())), lambda: ok("le film est écrit", os.path.exists(OUT + "/film.mp4")), dans("a"), *att); pas(lambda: ok("la fenêtre du rendu est là et suit la compo ouverte", [w.scene.name for w in C.window_manager.windows] == ["Dedans"] * 2, [w.scene.name for w in C.window_manager.windows])); cas("apres", "après l'export d'une autre compo, le cadre suit")
 pas(dans("b"), *att, exporte, rien, quand(lambda: not renders._now, 2, 400), *att, lambda: ok("un deuxième export passe", [w.scene.name for w in C.window_manager.windows] == ["Dehors"] * 2 and len([f for f in os.listdir(OUT) if f.endswith(".mp4")]) == 2, os.listdir(OUT)))
