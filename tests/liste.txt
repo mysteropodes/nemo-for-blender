@@ -527,6 +527,7 @@ f touches_volets
 f touches_after
 l t_apercu_memoire
 l t_apercu_disque
+l t_apercu_lus
 l t_apercu_son
 l t_son_fondu
 f t_son_fondu_ecran

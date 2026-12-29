@@ -4,7 +4,7 @@ import itertools
 import time
 import bpy
 import numpy as np
-from . import apercu_fiche, dossier, fusion_ordre, precomp, temps_lecture, tl_vue
+from . import apercu_fiche, apercu_lus, dossier, fusion_ordre, precomp, temps_lecture, tl_vue
 from .apercu_fiche import bref
 from .units import T, backstage, gesture, in_comp
 
@@ -121,6 +121,11 @@ def _a_jour(scene, vl, plage, fin):
             f = _fiches[k] = g
             _sales.discard(k)
         todo.extend(f.refs)
+        if not todo and _etat.get("lus") != apercu_lus.combien():       # un pilote ou une matière lit une propriété de plus : la compo dira si elle l'a
+            _etat["lus"] = apercu_lus.combien()
+            _sales.add(scene.session_uid)
+            vus.discard(scene.session_uid)
+            todo.append(scene)
     for k in [k for k in _fiches if k not in vus]:
         del _fiches[k]
         neuf.add(k)

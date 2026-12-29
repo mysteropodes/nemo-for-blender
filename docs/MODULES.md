@@ -1,6 +1,6 @@
 # Every file
 
-The 860 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 861 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -141,6 +141,7 @@ The comp, its layers, the effects, the render.
 | `apercu_fiche.py` | L'aperçu en mémoire : la fiche d'un élément du projet (calque, matière, arbre de nœuds, compo) |
 | `apercu_garde.py` | L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit |
 | `apercu_image.py` | L'aperçu en mémoire : prendre la compo à une image donnée, la garder sur la carte graphique, la remontrer |
+| `apercu_lus.py` | L'aperçu en mémoire : parmi les propriétés ajoutées à une compo, celles qui comptent pour l'image |
 | `apercu_objectif.py` | L'aperçu en mémoire d'une compo qui a un flou de profondeur |
 | `apercu_range.py` | L'aperçu : ce qui passe de la mémoire au disque, et retour |
 | `apercu_son.py` | L'aperçu en mémoire : le son de la zone lue, monté d'après les bandes de la compo et leurs niveaux, puis rejoué en boucle |
