@@ -50,7 +50,7 @@
 - **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
 
 **Fixed**
-- **The playback preview survives closing the project.** Its frames are also kept on disk: reopen the project and they come back without computing anything. A frame that would look different is never reused: another setting, another file, another version of the kit or of Blender. It cleans up by itself: a tenth of the disk at most (50 GB), the oldest frames leave first, those unused for a month too, and 10 GB always stay free. Size, folder and an off switch are next to *Playback preview*.
+- **The playback preview survives closing the project.** Its frames are also kept on disk: reopen the project and they come back without computing anything. A frame that would look different is never reused: another setting, another file, another version of the kit or of Blender. It cleans up by itself: a tenth of the disk at most (50 GB), the oldest frames leave first, those unused for a month too, and 10 GB always stay free. Size, folder and an off switch are next to *Preview in Memory*.
 - The memory of the preview is now chosen from your machine instead of 1 GB; type a number to set it yourself.
 - Playing text layers while they are selected is faster: the panels measured the text eleven times per frame.
 - The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
