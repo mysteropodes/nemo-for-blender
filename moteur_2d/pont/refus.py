@@ -1,4 +1,5 @@
 """Ce que l'essai ne sait pas dessiner. Tout ce qui n'est pas reconnu est refusé, avec sa raison : jamais une image fausse."""
+import functools
 import importlib
 import bpy
 
@@ -11,13 +12,15 @@ NOM = "bl_ext.user_default.nemo_kit"
 SANS_FORME = {"CAMERA", "LIGHT", "ARMATURE", "LATTICE", "SPEAKER", "LIGHT_PROBE"}
 PLATS = {"MESH", "CURVE", "FONT"}
 # les seules propriétés animées que l'essai relit d'une image à l'autre
-SUIVIES = {"location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale", "delta_location", "delta_rotation_euler", "delta_scale", "hide_render", "hide_viewport",
+PLACES = {"location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale", "delta_location", "delta_rotation_euler", "delta_scale", "hide_render", "hide_viewport"}       # lues d'un coup pour tous les calques
+SUIVIES = {*PLACES,
            '["ak_opacite"]', '["ak_trans"]', '["ak_rendu"]', '["ak_visible"]'}
 # les réglages d'une matière unie : tout autre éclat changerait la couleur
 ETEINTS = ("Metallic", "Subsurface Weight", "Transmission Weight", "Coat Weight", "Sheen Weight", "Specular IOR Level", "Thin Film Thickness")
 EPAISSEUR = 1e-4                                        # au-delà, la forme n'est pas à plat
 
 
+@functools.cache
 def kit(nom):
     """Un module de Nemo Kit, où qu'il soit installé"""
     base = next((k for k in bpy.context.preferences.addons.keys() if k.split(".")[-1] == "nemo_kit"), NOM)
@@ -85,7 +88,12 @@ def suivie(chemin):
     return chemin in SUIVIES or chemin.startswith(('["fx', 'modifiers["AK '))
 
 
-def calque(s, o):
+def ranges():
+    """Les objets rangés dans une collection masquée. Demander les siennes à chaque objet ferait relire tout le projet à chaque fois"""
+    return {o for c in bpy.data.collections if c.hide_render or c.hide_viewport for o in c.objects}
+
+
+def calque(s, o, masques):
     d = o.data
     if o.type not in PLATS:
         non(f"calque de sorte {o.type}", o)
@@ -104,7 +112,7 @@ def calque(s, o):
         non("son texte change dans le temps", o)
     if o.type != "MESH" and (d.extrude or d.bevel_depth or d.bevel_object):
         non("forme en relief", o)
-    if any(c.hide_render or c.hide_viewport for c in o.users_collection):
+    if o in masques:
         non("rangé dans une collection masquée par Blender", o)
 
 

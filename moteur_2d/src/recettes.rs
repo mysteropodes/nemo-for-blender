@@ -199,11 +199,12 @@ impl Recettes {
     }
 
     /// Où dessiner un calque à part, pour qu'une matière le lise ensuite
-    pub fn a_part(&mut self, carte: &wgpu::Device, numero: u32, taille: [u32; 2]) -> wgpu::TextureView {
+    pub fn a_part(&mut self, carte: &wgpu::Device, numero: u32, taille: [u32; 2]) -> (wgpu::Texture, wgpu::TextureView) {
         if self.pixels.get(&numero).is_none_or(|q| q.1 != taille || !q.2) {
-            self.pixels.insert(numero, (texture(carte, taille, 1, CODE, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::STORAGE_BINDING), taille, true));
+            self.pixels.insert(numero, (texture(carte, taille, 1, CODE, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::COPY_DST), taille, true));
         }
-        niveau(&self.pixels[&numero].0, 0)
+        let q = &self.pixels[&numero].0;
+        (q.clone(), niveau(q, 0))
     }
 
     fn lie_une(&self, carte: &wgpu::Device, vue: &wgpu::TextureView) -> wgpu::BindGroup {

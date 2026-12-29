@@ -1071,6 +1071,8 @@ fn main(
     if ptcl[0] == ~0u {
         // An earlier stage has failed, don't try to render.
         // We use ptcl[0] for this so we don't use up a binding for bump.
+        // NEMO : une couleur sans opacité, qu'aucune image ne contient, dit que la place a manqué (src/charge.rs)
+        textureStore(output, vec2<i32>(global_id.xy * vec2(PIXELS_PER_THREAD, 1u)), vec4(1.0, 0.0, 1.0, 0.0));
         return;
     }
     let tile_ix = wg_id.y * config.width_in_tiles + wg_id.x;

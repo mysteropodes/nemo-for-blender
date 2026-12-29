@@ -2,6 +2,7 @@
 //! La mise en place de la carte et du rendu vient de `native-engine/src/compositor.rs` de Nemo (même licence).
 //! Là-bas chaque calque fondu a sa propre texture ; ici le dernier nuanceur connaît les modes du kit, donc un seul passage suffit.
 
+use crate::charge::Charge;
 use crate::cumul::Cumul;
 use crate::halos::{self, Halos, Pret};
 use crate::peintures::Peinture;
@@ -45,6 +46,8 @@ struct Forme {
     trace: BezPath,
     boite: Rect,
     regle: Fill,
+    tour: f64,
+    points: usize,
 }
 
 pub struct Moteur {
@@ -62,11 +65,26 @@ pub struct Moteur {
     photos: Photos,
     recettes: Recettes,
     cumul: Option<Cumul>,
+    charge: Charge,
+    bande: Option<wgpu::Texture>,
     /// l'image où sont rangés tous les halos
     grande: Option<ImageBrush>,
     texture: wgpu::Texture,
     vue: wgpu::TextureView,
     retour: Retour,
+}
+
+fn image(carte: &wgpu::Device, largeur: u32, hauteur: u32) -> wgpu::Texture {
+    carte.create_texture(&wgpu::TextureDescriptor {
+        label: Some("nemo-2d-image"),
+        size: wgpu::Extent3d { width: largeur, height: hauteur, depth_or_array_layers: 1 },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba8Unorm,
+        usage: wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::COPY_DST,
+        view_formats: &[],
+    })
 }
 
 fn ecran(v: f32) -> u8 {
@@ -123,22 +141,14 @@ impl Moteur {
         }))
         .map_err(|e| format!("la carte graphique refuse : {e}"))?;
         let rendu = Renderer::new(&carte, RendererOptions { antialiasing_support: AaSupport::area_only(), ..Default::default() }).map_err(|e| format!("nuanceurs : {e}"))?;
-        let texture = carte.create_texture(&wgpu::TextureDescriptor {
-            label: Some("nemo-2d-image"),
-            size: wgpu::Extent3d { width: largeur, height: hauteur, depth_or_array_layers: 1 },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
-            usage: wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-        });
+        let texture = image(&carte, largeur, hauteur);
         let vue = texture.create_view(&Default::default());
         let retour = Retour::nouveau(largeur, hauteur);
         let halos = Halos::nouveau(&carte);
         let photos = Photos::nouveau(&carte);
         let recettes = Recettes::nouveau(&carte);
-        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, photos, recettes, cumul: None, grande: None, texture, vue, retour })
+        let charge = Charge::nouvelle(&carte);
+        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, photos, recettes, cumul: None, charge, bande: None, grande: None, texture, vue, retour })
     }
 
     pub fn carte(&self) -> String {
@@ -169,8 +179,9 @@ impl Moteur {
             }
         }
         let boite = trace.bounding_box();
+        let tour = trace.segments().map(|s| vello::kurbo::ParamCurveArclen::arclen(&s, 1.0)).sum();
         let regle = if regle == 1 { Fill::EvenOdd } else { Fill::NonZero };
-        self.formes.insert(numero, Forme { trace, boite, regle });
+        self.formes.insert(numero, Forme { trace, boite, regle, tour, points: points.len() / 2 });
         self.halos.forme(numero, tailles, points);
         Ok(())
     }
@@ -205,6 +216,7 @@ impl Moteur {
         let mut emplois: HashMap<u32, u32> = HashMap::new();
         let mut prets = self.halos(calques)?.into_iter();
         self.scene.reset();
+        self.charge.commence([self.largeur, self.hauteur]);
         let mut ouverts = 0u32;
         for c in calques {
             if c.mode >= MODES {
@@ -215,11 +227,12 @@ impl Moteur {
             }
             match c.genre {
                 OUVRE => {
-                    self.scene.push_layer(Fill::NonZero, melange(c.mode), c.opacite.clamp(0.0, 1.0), Affine::IDENTITY, &self.partout());
+                    self.groupe(c.mode, c.opacite.clamp(0.0, 1.0));
                     ouverts += 1;
                 }
                 FERME if ouverts > 0 => {
                     self.scene.pop_layer();
+                    self.charge.ferme();
                     ouverts -= 1;
                 }
                 halos::FLOU | halos::LUEUR | halos::DOUX => self.halo(c, &prets.next().ok_or("halo perdu")?)?,
@@ -243,8 +256,12 @@ impl Moteur {
         if ouverts > 0 { Err("un groupe n'est pas refermé".into()) } else { Ok(()) }
     }
 
-    fn partout(&self) -> Rect {
-        Rect::new(0.0, 0.0, f64::from(self.largeur), f64::from(self.hauteur))
+    /// Ouvre un groupe de la taille de l'image
+    fn groupe(&mut self, mode: u32, opacite: f32) {
+        let partout = Rect::new(0.0, 0.0, f64::from(self.largeur), f64::from(self.hauteur));
+        self.scene.push_layer(Fill::NonZero, melange(mode), opacite, Affine::IDENTITY, &partout);
+        self.charge.rect(Affine::IDENTITY, partout);
+        self.charge.ouvre();
     }
 
     /// Une forme remplie d'une couleur ou d'une image. `floue` : l'image déjà adoucie ou calculée qui la remplace
@@ -263,21 +280,26 @@ impl Moteur {
                 (p.into(), Some(k))
             }
         };
+        let (boite, tour, points) = (f.boite, f.tour, f.points);
+        self.charge.forme(place, boite, tour, points);
         if direct {
             self.scene.fill(f.regle, place, &pinceau, dedans, &f.trace);
             return Ok(());
         }
         if DEHORS.contains(&c.mode) {
-            let partout = self.partout();
-            self.scene.push_layer(Fill::NonZero, melange(c.mode), opacite, Affine::IDENTITY, &partout);
+            self.groupe(c.mode, opacite);
+            let f = &self.formes[&c.forme];
             self.scene.fill(f.regle, place, &pinceau, dedans, &f.trace);
         } else {
             // la forme découpe un aplat un peu plus grand qu'elle : ses bords ne comptent qu'une fois
             let l = (f.boite.width() + f.boite.height()).max(1e-3);
             self.scene.push_layer(f.regle, melange(c.mode), opacite, place, &f.trace);
             self.scene.fill(Fill::NonZero, place, &pinceau, dedans, &f.boite.inflate(l, l));
+            self.charge.rect(place, boite.inflate(l, l));
+            self.charge.ouvre();
         }
         self.scene.pop_layer();
+        self.charge.ferme();
         Ok(())
     }
 
@@ -310,7 +332,7 @@ impl Moteur {
 
     /// Une forme floue, son ombre ou sa lueur : une case de la grande image, déjà de la couleur du calque
     fn halo(&mut self, c: &Calque, p: &Pret) -> Result<(), String> {
-        let grande = self.grande.as_ref().ok_or("halos perdus")?;
+        let grande = self.grande.clone().ok_or("halos perdus")?;
         let place = Affine::new(c.matrice.map(f64::from));
         let dedans = Affine::new([p.pas, 0.0, 0.0, p.pas, p.origine[0], p.origine[1]]) * Affine::translate((-p.case.x0, -p.case.y0));
         let trace = p.case.inset(-1.0);
@@ -319,12 +341,14 @@ impl Moteur {
         let opacite = (c.opacite / fois).clamp(0.0, 1.0);
         for _ in 0..fois as u32 {
             if c.mode != 0 {
-                self.scene.push_layer(Fill::NonZero, melange(c.mode), 1.0, Affine::IDENTITY, &self.partout());
+                self.groupe(c.mode, 1.0);
             }
             let pinceau: Brush = grande.clone().with_alpha(opacite).into();
             self.scene.fill(Fill::NonZero, place * dedans, &pinceau, None, &trace);
+            self.charge.rect(place * dedans, trace);
             if c.mode != 0 {
                 self.scene.pop_layer();
+                self.charge.ferme();
             }
         }
         Ok(())
@@ -338,18 +362,43 @@ impl Moteur {
         let [r, v, b, a] = self.fond;
         let fond = Color::from_rgba8(ecran(r), ecran(v), ecran(b), (a.clamp(0.0, 1.0) * 255.0).round() as u8);
         self.recettes.part(&self.file);
-        self.rendu
-            .render_to_texture(&self.carte, &self.file, &self.scene, &self.vue, &RenderParams { base_color: fond, width: self.largeur, height: self.hauteur, antialiasing_method: AaConfig::Area })
-            .map_err(|e| format!("dessin : {e}"))?;
+        self.rend(&self.texture.clone(), &self.vue.clone(), [self.largeur, self.hauteur], fond)?;
         if attend {
             self.carte.poll(wgpu::PollType::wait_indefinitely()).map_err(|e| format!("attente du dessin : {e}"))?;
         }
         let dessine = debut.elapsed().as_secs_f64();
         if let Some(s) = sortie {
-            self.retour.rapporte(&self.carte, &self.file, &self.texture, s)?;
+            self.retour.rapporte(&self.carte, &self.file, &self.texture, &mut self.charge, s)?;
         }
         let total = debut.elapsed().as_secs_f64();
         Ok([prepare, dessine - prepare, total - dessine, total])
+    }
+
+    /// Dessine la pile dans cette image, par bandes si elle est trop grande ou trop chargée pour un seul passage
+    fn rend(&mut self, texture: &wgpu::Texture, vue: &wgpu::TextureView, [l, h]: [u32; 2], fond: Color) -> Result<(), String> {
+        let haut = self.charge.reserve();
+        let r = RenderParams { base_color: fond, width: l, height: haut, antialiasing_method: AaConfig::Area };
+        if haut >= h {
+            self.rendu.render_to_texture(&self.carte, &self.file, &self.scene, vue, &r).map_err(|e| format!("dessin : {e}"))?;
+            self.charge.temoigne(&self.carte, &self.file, texture);
+            return Ok(());
+        }
+        if self.bande.as_ref().is_none_or(|b| (b.width(), b.height()) != (l, haut)) {
+            self.bande = Some(image(&self.carte, l, haut));
+        }
+        let bande = self.bande.as_ref().ok_or("bande perdue")?;
+        let la = bande.create_view(&Default::default());
+        for y in (0..h).step_by(haut as usize) {
+            let mut part = Scene::new();
+            part.append(&self.scene, Some(Affine::translate((0.0, -f64::from(y)))));
+            self.rendu.render_to_texture(&self.carte, &self.file, &part, &la, &r).map_err(|e| format!("dessin par bandes : {e}"))?;
+            self.charge.temoigne(&self.carte, &self.file, bande);
+            let mut ordres = self.carte.create_command_encoder(&Default::default());
+            let vers = wgpu::TexelCopyTextureInfo { origin: wgpu::Origin3d { x: 0, y, z: 0 }, ..texture.as_image_copy() };
+            ordres.copy_texture_to_texture(bande.as_image_copy(), vers, wgpu::Extent3d { width: l, height: haut.min(h - y), depth_or_array_layers: 1 });
+            self.file.submit(Some(ordres.finish()));
+        }
+        Ok(())
     }
 
     /// Des calques dessinés à part, sur rien, dans une image que liront des matières
@@ -364,19 +413,18 @@ impl Moteur {
         (self.largeur, self.hauteur) = toute;
         pile?;
         self.recettes.part(&self.file);
-        let vue = self.recettes.a_part(&self.carte, numero, taille);
-        let r = RenderParams { base_color: Color::from_rgba8(0, 0, 0, 0), width: taille[0], height: taille[1], antialiasing_method: AaConfig::Area };
-        self.rendu.render_to_texture(&self.carte, &self.file, &self.scene, &vue, &r).map_err(|e| format!("dessin à part : {e}"))
+        let (texture, vue) = self.recettes.a_part(&self.carte, numero, taille);
+        self.rend(&texture, &vue, taille, Color::from_rgba8(0, 0, 0, 0))
     }
 
     /// L'image dessinée part vers la mémoire sans qu'on l'attende
     pub fn part(&mut self) -> Result<(), String> {
-        self.retour.part(&self.carte, &self.file, &self.texture)
+        self.retour.part(&self.carte, &self.file, &self.texture, &mut self.charge)
     }
 
     /// La plus ancienne des images parties
     pub fn arrive(&mut self, sortie: &mut [u8]) -> Result<(), String> {
-        self.retour.arrive(&self.carte, sortie)
+        self.retour.arrive(&self.carte, &mut self.charge, sortie)
     }
 
     /// Ajoute à la moyenne l'image qui vient d'être dessinée
@@ -388,6 +436,30 @@ impl Moteur {
     /// Remplace l'image par la moyenne, et la rapporte
     pub fn moyenne(&mut self, sortie: Option<&mut [u8]>) -> Result<(), String> {
         self.cumul.as_ref().ok_or("aucun instant à mélanger")?.rend(&self.carte, &self.file);
-        sortie.map_or(Ok(()), |s| self.retour.rapporte(&self.carte, &self.file, &self.texture, s))
+        sortie.map_or(Ok(()), |s| self.retour.rapporte(&self.carte, &self.file, &self.texture, &mut self.charge, s))
+    }
+}
+
+#[cfg(test)]
+mod essais {
+    use super::*;
+
+    /// Une réserve trop petite se dit, au lieu de rendre une image noire ou celle d'avant ; et l'image d'après est bonne
+    #[test]
+    fn la_place_qui_manque_se_dit() {
+        let mut m = Moteur::ouvre(640, 640).unwrap();
+        m.fond = [1.0, 1.0, 1.0, 1.0];
+        m.forme(1, &[4], &[0.0, 0.0, 10.0, 0.0, 10.0, 10.0, 0.0, 10.0], 0).unwrap();
+        let calques: Vec<_> = (0..4000).map(|i| Calque { forme: 1, mode: 0, opacite: 1.0, couleur: [1.0, 0.0, 0.0], matrice: [1.0, 0.0, 0.0, 1.0, (i % 63) as f32 * 10.0, (i / 63) as f32 * 10.0], genre: 0, rayon: 0.0, peinture: 0, tendu: 0 }).collect();
+        let mut vue = vec![0; m.octets()];
+        m.charge.etrangle();
+        let e = m.image(&calques, Some(&mut vue), true).unwrap_err();
+        assert!(e.contains("manqué de place"), "{e}");
+        let mut essais = 1;
+        while m.image(&calques, Some(&mut vue), true).is_err() {
+            essais += 1;
+            assert!(essais < 20);
+        }
+        assert_eq!(vue[..4], [255, 0, 0, 255]);
     }
 }

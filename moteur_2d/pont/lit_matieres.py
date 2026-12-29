@@ -118,6 +118,10 @@ class Habit:
         """La couleur unie ; blanc quand une image la remplace"""
         return self.lecture.couleur(self.couleur) if self.uni else (1.0, 1.0, 1.0)
 
+    def change(self):
+        """La couleur ou l'image peuvent-elles changer d'une image de la compo à l'autre ?"""
+        return self.anime or bool((self.lus() | {"nla_tracks"}) & refus.courbes(self.o))
+
     def lus(self):
         """Les réglages du calque dont dépend l'image"""
         noms = set()

@@ -33,8 +33,9 @@ class Compo:
         objets = [o for o in objets if refus.kit("caches").DRAWN not in o]
         self.decor = refus.kit("decor_marques").du(scene)        # le calque qui montre une scène 3D (tranches_3d.py)
         self.calques_kit = sorted((o for o in objets if o != self.decor), key=ordre.level)
+        masques = refus.ranges()
         for o in self.calques_kit:
-            refus.calque(scene, o)
+            refus.calque(scene, o, masques)
             for x in lit_masques.sources(o):
                 lit_masques.verifie(o, x)
         self.largeur, self.hauteur = r.resolution_x, r.resolution_y

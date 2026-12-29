@@ -1,6 +1,7 @@
 //! Le moteur 2D de l'essai, vu du C. L'interface est décrite dans CONTRAT.md ; `ctypes` l'appelle depuis Blender.
 //! Rien ne traverse cette porte par une panique : elle devient un code et un message.
 
+mod charge;
 mod cumul;
 mod dessin;
 mod halos;

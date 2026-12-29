@@ -99,8 +99,8 @@ def lignes(compo, o, morceaux, silhouette):
         if habit.ajoute:
             refus.non("matière qui s'ajoute à ce qui est dessous", o)
         p = compo.peins(o, q, habit) if habit.peint else 0
-        vif = habit.anime or bool(refus.courbes(o))
-        base = dict(opacite=habit.opacite, couleur=habit.teinte, vif=vif)
+        vif = habit.anime or bool(refus.courbes(o) - refus.PLACES)
+        base = dict(opacite=habit.opacite, couleur=habit.teinte if habit.change() else lambda c=habit.teinte(): c, vif=vif)
         if habit.flou and not habit.calcul():                                  # une photo floue : la carte l'adoucit
             out.append(Ligne(PHOTO, o, q.numero, peinture=p, rayon=lambda h=habit: lit_flou_image.ecart(o, h.flou), tendu=habit.tendu, **{**base, "vif": True}))
             continue
