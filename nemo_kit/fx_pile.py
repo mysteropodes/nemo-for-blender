@@ -161,7 +161,7 @@ def fits(o, kind):
     w = where(o)
     if w == "3":
         return w in FX[kind][2]
-    if kind in {"texte", "chemin", "vertical", "boite", "souligne"} and o.type != "FONT":
+    if kind in {"texte", "chemin", "vertical", "boite", "souligne", "ecrire"} and o.type != "FONT":
         return False
     if kind in {"rope", "forme", "camembert"}:
         return o.type == "CURVE" and w == "F"
