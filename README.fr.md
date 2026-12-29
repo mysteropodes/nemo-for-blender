@@ -9,7 +9,7 @@
 [![Rejoins-nous sur Discord](https://img.shields.io/badge/Discord-Rejoins--nous-5865F2?logo=discord&logoColor=white)](https://discord.gg/r28KY7h8a)
 [![Téléchargements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmysteropodes%2Fnemo-for-blender%2Fcompteur%2Fcompteur.json&label=t%C3%A9l%C3%A9chargements)](../../releases/latest)
 
-**Blender qui se manie comme After Effects.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
+**La puissance de Blender, la simplicité d'un logiciel de motion design.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
 Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.7).
 
