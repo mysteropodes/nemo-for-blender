@@ -28,6 +28,7 @@ class Moteur:
     """Une image de sortie d'une taille donnée. À fermer, ou à employer avec « with »"""
 
     def __init__(self, bibliotheque, largeur, hauteur):
+        self.cadres = {}                                # {forme: (x0, y0, x1, y1)}, dans son repère
         self.sources = {}                               # ce que montre chaque image déjà envoyée par source()
         self._m, self._b = None, C.CDLL(os.path.abspath(bibliotheque))
         for nom, rend, prend in PORTES:
@@ -74,6 +75,8 @@ class Moteur:
         if points.size != 2 * int(tailles.sum()):
             raise ValueError("le nombre de points ne va pas avec les tailles")
         self._verifie(self._b.nm2_forme(self._change(), numero, len(tailles), tailles.ctypes.data, points.ctypes.data, regle))
+        q = points.reshape(-1, 2)
+        self.cadres[numero] = (*q.min(0), *q.max(0)) if len(q) else (0, 0, 0, 0)
         if largeurs is not None:
             largeurs = np.ascontiguousarray(largeurs, np.float32)
             self._verifie(self._b.nm2_largeurs(self._change(), numero, len(largeurs), largeurs.ctypes.data))

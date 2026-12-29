@@ -6,13 +6,15 @@ import numpy as np
 import bpy
 import gpu
 try:
-    from . import refus
+    from . import place_3d, refus
 except ImportError:                                     # lancé par un script, hors d'un paquet
+    import place_3d
     import refus
 
 NOM = "NEMO 2D · 3D"
 PREMIER = 1_000_000                                     # numéros des images dans le moteur, loin de ceux des formes
 SERRES = 200                                            # des calques plus proches entre eux que 1/200 de leur distance se coupent d'un seul coup, à la hauteur du plus bas
+GARDEES = 4                                             # images 3D gardées au plus, si la compo n'en demande pas davantage
 OMBRE = "use_shadow_jitter_viewport"
 
 
@@ -55,7 +57,7 @@ class Tranches:
         if hasattr(s.eevee, OMBRE):
             setattr(s.eevee, OMBRE, True)               # les ombres douces du rendu, pas celles, plus dures, de la vue
         self.toile = gpu.types.GPUOffScreen(*self.taille, format="RGBA8")
-        self.faites, self._change = {}, True            # {rang de l'image: ses coupes} : ce que le moteur a déjà
+        self.faites, self._change = {}, True            # {ses coupes: son rang} : ce que le moteur a déjà
         self.temps, self.cadre = {}, False
         bpy.app.handlers.frame_change_post.append(self._note)
         s.view_layers[0].update()
@@ -78,15 +80,21 @@ class Tranches:
                 bas = float(z[i])
         return out
 
-    def _etendues(self):
-        """[(bas, haut)] de chaque objet 3D, vers la caméra"""
-        out = []
-        for q in self.scene.view_layers[0].depsgraph.object_instances:
-            o = q.object
-            if q.is_instance and o.type != "LIGHT" and o.type != "EMPTY":
-                M = np.array(q.matrix_world)
-                b = np.array(o.bound_box) @ M[2, :3] + M[2, 3]
-                out.append((b.min(), b.max()))
+    def _tranches(self, m, calques, z, oeil, pres, loin, projette):
+        """Les images 3D à demander, du fond vers l'avant → [(combien de calques derrière elle, hauteur du bas, hauteur du haut)]
+        Rien entre deux paquets : pas d'image. Ce qui passe devant un paquet sans le toucher à l'écran se dessine avec ce qui est derrière lui"""
+        B, coupes = place_3d.boites(self.scene.view_layers[0].depsgraph), self._coupes(z, oeil)
+        hauteurs = [oeil - loin, *(h for _i, h in coupes), oeil - pres]
+        rangs = [*(i for i, _h in coupes), len(calques)]
+        vus, out = place_3d.des_calques(m, calques) if self.serres else None, []
+        for n, rang in enumerate(rangs):
+            bas, haut = hauteurs[n], hauteurs[n + 1]
+            if haut <= bas or n and not ((B[:, :, 2].min(1) < haut) & (B[:, :, 2].max(1) > bas)).any():
+                continue                                # aucun objet 3D entre ces deux paquets
+            if out and self.serres and not place_3d.se_touchent(vus[out[-1][0]:rang], place_3d.a_l_ecran(B, projette, bas, haut, self.taille)):
+                out[-1] = *out[-1][:2], haut
+            else:
+                out.append((rang, bas, haut))
         return out
 
     # ---------------------------------------------------------------- dessiner
@@ -128,37 +136,44 @@ class Tranches:
         if self._change:
             self.faites.clear()
             self._change = False
-        d, oeil = c.camera.evaluated_get(bpy.context.view_layer.depsgraph).data, self.camera.evaluated_get(s.view_layers[0].depsgraph).matrix_world.translation.z
-        pres, loin, E = d.clip_start, d.clip_end, self._etendues()
+        d, v = c.camera.evaluated_get(bpy.context.view_layer.depsgraph).data, self.camera.evaluated_get(s.view_layers[0].depsgraph)
+        pres, loin, oeil = d.clip_start, d.clip_end, v.matrix_world.translation.z
+        projette = np.array(v.calc_matrix_camera(s.view_layers[0].depsgraph, x=self.taille[0], y=self.taille[1]) @ v.matrix_world.inverted())
+        tranches = self._tranches(m, calques, z, oeil, pres, loin, projette)
         self.temps["place"] = time.perf_counter() - t
-        out, avant, coupes = [], 0, self._coupes(z, oeil)
-        for n in range(len(coupes) + 1):
-            bas = oeil - coupes[n - 1][1] if n else loin
-            haut = oeil - coupes[n][1] if n < len(coupes) else pres
-            fin = coupes[n][0] if n < len(coupes) else len(calques)
-            if n:
-                out.append(calques[avant:fin])
-                avant = fin
-            if haut >= bas or n and not any(oeil - b < bas and oeil - a > haut for a, b in E):
-                continue                                # aucun objet 3D entre ces deux paquets
-            if self.serres and n < len(coupes):
-                haut = max(pres, haut - haut / self.serres)      # deux images voisines se recouvrent un peu : bord à bord, un filet clair suivrait la coupe
-            cle = round(haut, 5), round(bas, 5)
-            if self.faites.get(n) != cle:
-                self.faites[n] = cle
-                q = self._dessine(haut, bas, self.clair or n > 0)
-                t = time.perf_counter()
-                if not self.cadre:
-                    self.cadre = True
-                    w, h = self.taille
-                    m.forme(PREMIER, [4], np.array([(0, 0), (w, 0), (w, h), (0, h)], np.float32))
-                m.peinture(PREMIER + n, q, (1, 0, 0, 1, 0, 0))
-                self.temps["envoi"] += time.perf_counter() - t
-                self.temps["passages"] += 1
+        out, avant, cles = [], 0, []
+        for rang, bas, haut in tranches:
+            devant = oeil - haut
+            if self.serres and haut < oeil - pres:
+                devant = max(pres, devant - devant / self.serres)        # deux images voisines se recouvrent un peu : bord à bord, un filet clair suivrait la coupe
+            cles.append((round(devant, 5), round(oeil - bas, 5), self.clair or bas > oeil - loin))
+        for (rang, _b, _h), cle in zip(tranches, cles):
+            out.append(calques[avant:rang])
+            avant = rang
             p = np.zeros(1, calques.dtype)
-            p["forme"], p["peinture"], p["opacite"], p["matrice"] = PREMIER, PREMIER + n, 1.0, (1, 0, 0, 1, 0, 0)
+            p["forme"], p["peinture"], p["opacite"], p["matrice"] = PREMIER, self._numero(m, cle, cles), 1.0, (1, 0, 0, 1, 0, 0)
             out.append(p)
-        return np.concatenate(out) if out else calques
+        out.append(calques[avant:])
+        return np.concatenate(out)
+
+    def _numero(self, m, cle, cles):
+        """Le numéro, dans le moteur, de l'image coupée ainsi. Elle se dessine si le moteur ne l'a plus ; il en garde quelques-unes d'avance, pour une scène immobile où les calques bougent"""
+        if cle not in self.faites:
+            if len(self.faites) >= max(GARDEES, len(cles)):
+                rang = self.faites.pop(next(k for k in self.faites if k not in cles))
+            else:
+                rang = next(i for i in range(len(self.faites) + 1) if i not in self.faites.values())
+            q = self._dessine(*cle)
+            t = time.perf_counter()
+            if not self.cadre:
+                self.cadre = True
+                w, h = self.taille
+                m.forme(PREMIER, [4], np.array([(0, 0), (w, 0), (w, h), (0, h)], np.float32))
+            m.peinture(PREMIER + rang, q, (1, 0, 0, 1, 0, 0))
+            self.faites[cle] = rang
+            self.temps["envoi"] += time.perf_counter() - t
+            self.temps["passages"] += 1
+        return PREMIER + self.faites[cle]
 
     def ferme(self):
         bpy.app.handlers.frame_change_post.remove(self._note)

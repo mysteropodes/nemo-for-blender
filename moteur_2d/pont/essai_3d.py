@@ -38,6 +38,19 @@ with moteur.Moteur(sys.argv[-1], c.largeur, c.hauteur) as m:
     ok("un objet déplacé à la main se voit", n == 2 and (np.abs(d.astype(int) - b)[..., :3].max(2) > 60).mean() > .02, n)
     o.location.x -= .8
     b, n = prend(c, T, m, 42)
+    q, z = c.image().copy(), np.arange(len(c.hauteurs)) * .15       # des calques étagés dans la scène
+    U = tranches_3d.Tranches(c, 2, serres=0)             # une image entre tous les calques, comme le kit
+    for nom, x, y in (("en haut à gauche, rien ne passe devant eux", .02, .02), ("l'un derrière le poteau", .4, .3), ("sur le sol", .1, .75)):
+        q["matrice"][:, 4:] = [((x + .03 * i) * c.largeur, (y + .04 * i) * c.hauteur) for i in range(len(q))]
+        q["matrice"][:, :4] *= .5 if nom.startswith("en haut") else 1
+        d = m.image(T.image(m, q, z)).copy()
+        n = T.temps["passages"]
+        U.faites.clear()
+        T.faites.clear()
+        e = np.abs(m.image(U.image(m, q, z)).astype(int) - d)[..., :3].max(2)
+        ok(f"moins d'images 3D, le même résultat : {nom}", n < U.temps["passages"] and (e > 24).mean() < .004, (n, U.temps["passages"], round(float((e > 24).mean()), 5)))
+    U.ferme()
+    b, n = prend(c, T, m, 42)
     k = c.decor                                         # sa fin dans la timeline : le kit la pose avec des clés
     for f, v in ((42, False), (43, True)):
         k.hide_render = k.hide_viewport = v

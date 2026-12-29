@@ -59,7 +59,7 @@ Un groupe se compose à part, puis se pose avec son mode et son opacité. Les mo
 
 ## Une scène 3D dans la compo
 
-- **Qui calcule quoi** : Blender dessine la scène 3D hors de l'écran, sans les calques ; le moteur reçoit ses images et les pose dans la pile. Une image pour ce qui est derrière les calques ; une pour ce qui est devant, seulement si un objet y est.
+- **Qui calcule quoi** : Blender dessine la scène 3D hors de l'écran, sans les calques ; le moteur reçoit ses images et les pose dans la pile. Une image pour ce qui est derrière les calques ; une pour ce qui est devant, seulement si un objet y est. Un objet qui passe devant des calques sans les toucher à l'écran se dessine avec ce qui est derrière eux : un passage de moins pour Blender (`pont/place_3d.py`). Les quatre dernières images se gardent : une scène 3D immobile ne se redessine pas quand un calque traverse un objet puis revient.
 - **Où couper** : à la hauteur des calques. Ceux qui se suivent à moins de 1/200 de leur distance se coupent ensemble. Le kit coupe entre tous (`SERRES=0` fait pareil, et donne la même image à 2 nuances sur 255 près hors des bords) : une face 3D presque parallèle aux calques peut donc passer autrement.
 - **Raccord** : deux images voisines se recouvrent un peu. Bord à bord, un filet clair suivait la coupe.
 - **Scène immobile** : Blender dit ce qu'il a recalculé. Rien, et l'image d'avant ressert.
