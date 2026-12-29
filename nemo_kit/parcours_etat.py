@@ -48,7 +48,7 @@ LOOKS = ("show_overlays", "show_floor", "show_ortho_grid", "show_axis_x", "show_
 
 
 def keep_look(w):
-    out = {"views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search") if hasattr(bpy.context.window_manager, k)}}
+    out = {"views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search", "ak_pre_search") if hasattr(bpy.context.window_manager, k)}}
     for q in windows():
         for a in q.screen.areas:
             if a.type == "VIEW_3D":

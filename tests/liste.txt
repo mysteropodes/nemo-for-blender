@@ -486,6 +486,7 @@ g copier_cles
 g sortie
 g lumiere
 g ecrire
+g frappe
 g palette
 g effets_vite
 g objets3d
