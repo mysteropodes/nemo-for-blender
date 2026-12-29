@@ -137,6 +137,14 @@ def texte_styles():
         o = lay("TEXT", f"t{n}", y=y, s=.8); source_text.key(o, 0, "UN DEUX"); source_text.key(o, 12, "Trois mots ici"); source_text.key(o, 30, "Fin"); sc.frame_set(0); C.view_layer.update()
         lettres.dress(o, (0, 1), color=(1, .1, .1), size=150); lettres.dress(o, (3,), color=(.1, 1, .2), face=F or 0); fx.rebuild(o); C.view_layer.update(); sc.frame_set(12); C.view_layer.update(); lettres.dress(o, (0, 5), color=(.2, .4, 1), size=70); fx.rebuild(o); C.view_layer.update()
 @essai
+def police_variable():      # la graisse du calque animée, une vague lettre par lettre, et un texte source à clés
+    from bl_ext.user_default.nemo_kit import axes, text_prets
+    F = bpy.data.fonts.load(os.path.join(os.environ["AK_TESTS"], "police_variable.ttf"))
+    for y, mots in ((.8, "TOI ITO"), (-.6, "OTITO")):
+        o = lay("TEXT", mots, (1, .8, .3), y=y, s=.7); o.data.body, o.data.font = mots, F; axes.regle(o, ["wght", "wdth"]); fx.rebuild(o); cles_id(o, "ak_axe_wdth", (0, 60.0), (30, 180.0))
+        if y > 0: text_prets.animate(C, o, "WEIGHT")
+        else: source_text.key(o, 0, "TOI"); source_text.key(o, 12, "OTI TI"); source_text.key(o, 30, "I")
+@essai
 def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
 @essai
 def fusion(): lay("SOLID", "f", (.2, .4, .8)); [setattr(lay("ELLIPSE", "e" + m, (1, .5, .1), x=x, s=.25).active_material, "ak_mode", m) for m, x in (("MULTIPLY", -1.2), ("SCREEN", 0), ("ADD", 1.2))]

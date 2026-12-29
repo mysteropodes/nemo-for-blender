@@ -1,6 +1,6 @@
 # Every file
 
-The 788 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 794 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -75,6 +75,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `pdf.py` | Lecteur de PDF, le format que Illustrator range dans ses fichiers .ai : objets, table des références, flux compressés |
 | `pelure.py` | Les poses clés : ce que comptent la pelure d'oignon, J et K, F et Feuilleter |
 | `planche_traits.py` | Les vignettes de la planche : un petit dessin fait de traits et d'aplats, calculé sans carte graphique et sans toucher à la compo |
+| `police_variable.py` | Lire une police variable (TrueType) : ses axes, et, pour ceux qu'on veut régler, les polices fixes dont le mélange redonne tous les états |
 | `polices_google.py` | Les polices de Google Fonts : la liste, livrée avec le kit, et le fichier d'une police, demandé à Google une seule fois puis gardé sur la machine |
 | `projet_zones.py` | Où est chaque chose dans le panneau Projet |
 | `prores_couleurs.py` | Un ProRes dit ses couleurs à deux endroits : une fois pour le fichier, une fois dans chaque image |
@@ -133,6 +134,9 @@ The comp, its layers, the effects, the render.
 | `attache.py` | Changer le parent d'un calque sans rien changer à l'image ni aux clés |
 | `autokey.py` | Comme dans After, toucher une propriété déjà animée pose une clé, au clavier, à la souris ou dans un champ ; les autres restent sans clé |
 | `autre_projet.py` | Reprendre des calques, ou une compo entière, d'un autre projet : on regarde ce qu'il contient sans l'ouvrir, puis on en copie ce qu'on a choisi |
+| `axes.py` | Les axes réglables d'un texte écrit avec une police variable : graisse, largeur, inclinaison… Chacun est un réglage du calque, avec sa ligne et ses clés dans la timeline |
+| `axes_noeuds.py` | Les nœuds d'une police variable : le dessin de chaque lettre est mélangé entre la police de départ et une police fixe par zone, puis les lettres suivantes sont poussées d'autant |
+| `axes_pose.py` | Les modificateurs d'une police variable sur un calque texte : la part de chaque animateur, puis le mélange des dessins |
 | `bench.py` | Ce que partagent les outils de l'onglet « Outils » : le volet, les calques choisis, des courbes de Bézier simples tirées de valeurs image par image |
 | `blending.py` | Modes de fusion et caches, directement dans la matière du calque (visibles en direct dans la vue) |
 | `blur.py` | Flou de mouvement calque par calque, comme dans After : un interrupteur sur la compo, un sur chaque calque |
@@ -453,6 +457,7 @@ The comp, its layers, the effects, the render.
 | `text_lu.py` | Les réglages d'un animateur de texte : lesquels, et leur valeur |
 | `text_noeuds.py` | Les nœuds qui découpent un texte en lettres |
 | `text_path.py` | Options de tracé d'un texte, comme dans After : ses lettres se posent le long d'une forme ou d'un masque, après les animateurs |
+| `text_poids.py` | Les nœuds du sélecteur d'un animateur de texte : ce qu'il donne à chaque lettre |
 | `text_prets.py` | Les animations de texte prêtes à l'emploi |
 | `text_range.py` | Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1, et les propriétés de l'animateur s'appliquent selon ce poids |
 | `text_suivi.py` | Un texte animé suit ses réglages et la forme sur laquelle il est posé |
@@ -507,6 +512,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `apercu_tire.py` | L'aperçu en mémoire : tirer la tête de lecture |
 | `arrange.py` | Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo |
 | `autre_projet_ops.py` | « Reprendre des calques d'un autre projet » : choisir le fichier, puis la compo et les calques |
+| `axes_ui.py` | Le volet « Police variable » : choisir les axes d'un texte, les régler, les animer |
 | `boite_ui.py` | L'effet Boîte : le bouton du volet Texte, la grille des modèles en images, les arrivées et les départs, et ses groupes de réglages |
 | `bouches_ui.py` | Le volet « Synchro labiale », sous la planche : une case par bouche, la voix à suivre, et la proposition |
 | `brosses_atelier.py` | L'atelier de brosse : le volet « Brosses » quand on en modifie une |

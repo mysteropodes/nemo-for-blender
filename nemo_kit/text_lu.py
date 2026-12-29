@@ -5,7 +5,8 @@ from . import fx_table
 KIND = "texte"
 RANGE = ("t_debut", "t_fin", "t_decalage", "t_quantite", "t_haut", "t_bas")
 WIG = ("t_vitesse", "t_correl")
-PROPS = ("t_x", "t_y", "t_ech", "t_rot", "t_opacite", "t_approche", "t_couleur")
+PROPS = ("t_x", "t_y", "t_ech", "t_rot", "t_opacite", "t_approche", "t_couleur", "t_graisse", "t_chasse")
+AXES = {"t_graisse": "wght", "t_chasse": "wdth"}         # celles qui demandent une police variable
 SPEC = {q[0]: q for q in fx_table.FX[KIND][3]}
 
 

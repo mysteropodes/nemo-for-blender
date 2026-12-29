@@ -1,10 +1,11 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-from . import fx_pile, fx_table, lettres, sous_texte
+from . import axes, axes_pose, fx_pile, fx_table, lettres, sous_texte
 from .langue import fr
 from .reperes import T
-from .text_lu import KIND, PROPS, RANGE, SPEC, WIG, get, used
+from .text_lu import AXES, KIND, PROPS, RANGE, SPEC, WIG, get, used
+from .text_poids import poids
 from .text_noeuds import A, COL, PIV, _cut, _named, _source, _store, _tree, inputs
 
 SHAPES = ("Carré", "Rampe montante", "Rampe descendante", "Triangle", "Rond", "Lisse")
@@ -16,7 +17,7 @@ def animators(o):
 
 def active(o):
     from .text_path import spec
-    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne"} for s in fx_pile.stack(o)) or lettres.on(o) or spec(o) is not None)
+    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne"} for s in fx_pile.stack(o)) or lettres.on(o) or bool(axes.choix(o)) or spec(o) is not None)
 
 
 def start(o, i):
@@ -29,14 +30,22 @@ TEXT = [("Texte", "String"), ("Police", "Font"), ("Taille", "Float"), ("Aligner 
         ("Cadre L", "Float"), ("Cadre H", "Float"), ("Décalage X", "Float"), ("Décalage Y", "Float")]
 
 
-def _finish(net, geo, I):
+def _pleines(net, geo, I):
+    """Une police variable dessine ses lettres en morceaux qui se recouvrent : ils se remplissent ensemble, sans trou"""
+    return _finish(net, geo, I, True)
+
+
+def _finish(net, geo, I, plein=False):
     """Les lettres se remplissent une par une, puis redeviennent une seule surface : les autres effets du calque travaillent dessus"""
-    f = net("GeometryNodeFillCurve", {0: geo}).outputs[0]
+    f = net("GeometryNodeFillCurve", {0: geo})
+    if plein:
+        f.inputs["Fill Rule"].default_value = "Non-Zero"
+    f = f.outputs[0]
     f = net("GeometryNodeSetMaterial", {"Geometry": f, "Material": I["Matière"]}).outputs[0]
     return net("GeometryNodeRealizeInstances", {0: f}).outputs[0]
 
 
-ANIM = [(fr(SPEC[k][1]), "Color" if SPEC[k][2] == fx_table.C else "Float") for k in RANGE + WIG + PROPS] + [("Selon", "Int"), ("Forme", "Int"), ("Trembler", "Bool"), ("Mélanger", "Bool"), ("Graine", "Int"), ("Colorer", "Bool"), ("Ancrage", "Float")]
+ANIM = [(fr(SPEC[k][1]), "Color" if SPEC[k][2] == fx_table.C else "Float") for k in RANGE + WIG + PROPS if k not in AXES] + [("Selon", "Int"), ("Forme", "Int"), ("Trembler", "Bool"), ("Mélanger", "Bool"), ("Graine", "Int"), ("Colorer", "Bool"), ("Ancrage", "Float")]
 
 
 def _along(net, geo, I):
@@ -47,29 +56,7 @@ def _along(net, geo, I):
 def _animator(net, geo, I, along=False):
     m, clamp = net.math, lambda v: net("ShaderNodeClamp", {0: v}).outputs[0]
     P = lambda k: m("MULTIPLY", I[fr(SPEC[k][1])], .01)
-    pick = lambda i, vals, kind: _switch(net, i, vals, kind)
-    lig = _named(net, "ak_l2", "INT")
-    unit = pick(I["Selon"], [_named(net, "ak_l0", "INT"), _named(net, "ak_l1", "INT"), lig], "INT")
-    count = m("ADD", net("GeometryNodeFieldMinAndMax", {0: unit}, data_type="INT", domain="INSTANCE").outputs["Max"], 1.0)
-    luck = net("FunctionNodeRandomValue", {"ID": unit, "Seed": I["Graine"]}, data_type="FLOAT")
-    at = net("GeometryNodeSwitch", {0: I["Mélanger"], 1: unit, 2: m("MULTIPLY", _out(luck), m("SUBTRACT", count, 1.0))}, input_type="FLOAT").outputs[0]
-    # la plage, en nombre de lettres (formules de Lottie, reprises de Nemo)
-    a, b = (m("MULTIPLY", m("ADD", P(k), P("t_decalage")), count) for k in ("t_debut", "t_fin"))
-    lo, hi = m("MINIMUM", a, b), m("MAXIMUM", a, b)
-    x = clamp(m("DIVIDE", m("SUBTRACT", m("ADD", at, .5), lo), m("MAXIMUM", m("SUBTRACT", hi, lo), 1e-4)))
-    two = m("SUBTRACT", m("MULTIPLY", x, 2.0), 1.0)
-    square = clamp(m("SUBTRACT", m("MINIMUM", m("ADD", at, 1.0), hi), m("MAXIMUM", at, lo)))
-    w = pick(I["Forme"], [square, x, m("SUBTRACT", 1.0, x), m("SUBTRACT", 1.0, m("ABSOLUTE", two)), m("SQRT", m("MAXIMUM", m("SUBTRACT", 1.0, m("MULTIPLY", two, two)), 0.0)),
-                          m("MULTIPLY", m("ADD", 1.0, m("COSINE", m("MULTIPLY", two, 3.14159265))), .5)], "FLOAT")
-    # lissages : la pente à chaque bout de la courbe, 1 au repos, 0 à 100 %
-    d0, d1 = m("SUBTRACT", 1.0, P("t_bas")), m("SUBTRACT", 1.0, P("t_haut"))
-    w2, w3 = m("MULTIPLY", w, w), m("MULTIPLY", m("MULTIPLY", w, w), w)
-    w = m("ADD", m("ADD", m("MULTIPLY", d0, m("ADD", m("SUBTRACT", w3, m("MULTIPLY", w2, 2.0)), w)), m("MULTIPLY", d1, m("SUBTRACT", w3, w2))), m("SUBTRACT", m("MULTIPLY", w2, 3.0), m("MULTIPLY", w3, 2.0)))
-    t = m("MULTIPLY", net("GeometryNodeInputSceneTime").outputs["Seconds"], I[fr(SPEC["t_vitesse"][1])])
-    n = net("ShaderNodeTexNoise", {"Vector": net.xyz(m("MULTIPLY", unit, m("MULTIPLY", m("SUBTRACT", 1.0, P("t_correl")), 1.37)), m("MULTIPLY", I["Graine"], 7.31), .5), "W": t, "Scale": 1.0, "Detail": 0.0}, noise_dimensions="4D").outputs[0]
-    shake = m("MINIMUM", m("MAXIMUM", m("MULTIPLY", m("SUBTRACT", n, .5), 3.2), -1.0), 1.0)
-    w = net("GeometryNodeSwitch", {0: I["Trembler"], 1: w, 2: m("MULTIPLY", w, shake)}, input_type="FLOAT").outputs[0]
-    w = m("MULTIPLY", w, P("t_quantite"))
+    w, unit, lig = poids(net, I)
     # un mot ou une ligne tourne et grandit autour de son propre milieu
     piv = _named(net, PIV, "FLOAT_VECTOR")
     mid = net("GeometryNodeFieldAverage", {0: piv, 1: unit}, data_type="FLOAT_VECTOR", domain="INSTANCE").outputs["Mean"]
@@ -102,19 +89,6 @@ def _animator(net, geo, I, along=False):
     old, new = net("FunctionNodeSeparateColor", {0: _named(net, COL, "FLOAT_COLOR")}).outputs, net("FunctionNodeSeparateColor", {0: I["Couleur"]}).outputs
     mix = lambda u, v: m("ADD", m("MULTIPLY", u, m("SUBTRACT", 1.0, k)), m("MULTIPLY", v, k))
     return _store(net, geo, COL, net("FunctionNodeCombineColor", {0: mix(old[0], new[0]), 1: mix(old[1], new[1]), 2: mix(old[2], new[2]), 3: mix(old[3], 1.0)}).outputs[0], "FLOAT_COLOR")
-
-
-def _out(node):
-    return next(s for s in node.outputs if s.enabled)
-
-
-def _switch(net, i, vals, kind):
-    n = net("GeometryNodeIndexSwitch", data_type=kind)
-    while len(n.index_switch_items) < len(vals):
-        n.index_switch_items.new()
-    for s, v in zip([n.inputs[0], *[q for q in n.inputs if q.name.isdigit()]], [i, *vals]):
-        net.put(s, v)
-    return n.outputs[0]
 
 
 # ---------------------------------------------------------------- pose sur le calque
@@ -153,10 +127,11 @@ def follow(o):
             if abs(q.value - side) > 1e-6:
                 q.value, moved = side, True
     from . import text_vertical
+    moved = axes_pose.suit(o, facts(o)) or moved
     styled, moved = lettres.follow(o, facts(o)), text_vertical.follow(o, facts(o)) or moved
     if sous_texte.follow(o) or moved or styled:
         o.update_tag()
-    return styled is not None                           # faux : un style ou une police de plus, il faut d'autres nœuds
+    return styled is not None and not axes_pose.perdu(o)                           # faux : un style ou une police de plus, il faut d'autres nœuds
 
 
 def build(o, mat):
@@ -172,6 +147,7 @@ def build(o, mat):
         m.node_group, m.show_in_editmode = g, False
         return m, {it.name: it.identifier for it in g.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT"}
     add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
+    axes_pose.pose(o, add, animators(o))
     lettres.build(o, add, text_path.source if road else None, TEXT)
     text_vertical.pose(o, add)
     if sous_texte.boxes(o):
@@ -181,7 +157,7 @@ def build(o, mat):
             continue
         m, ids = add(f"AK Animateur {i}", _tree("Animateur sur tracé", ANIM, _along) if road else _tree("Animateur", ANIM, _animator))
         I, use = inputs(m), used(o, i)
-        for k in RANGE + WIG + PROPS:
+        for k in (k for k in RANGE + WIG + PROPS if k not in AXES):
             q = SPEC[k]
             if k in PROPS and k not in use:             # propriété absente : sa valeur neutre
                 if q[2] != fx_table.C:
@@ -196,7 +172,7 @@ def build(o, mat):
     if road:
         text_path.pose(o, add)
     sous_texte.landed(o, add)
-    m, _ids = add(LAST, _tree("Lettres", [("Matière", "Material")], _finish))
+    m, _ids = add(LAST, _tree("Lettres pleines", [("Matière", "Material")], _pleines) if axes.choix(o) else _tree("Lettres", [("Matière", "Material")], _finish))
     inputs(m)["Matière"].value = mat
     follow(o)
     return True

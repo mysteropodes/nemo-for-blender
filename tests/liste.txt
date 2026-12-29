@@ -288,6 +288,7 @@ f remap_ecran
 l t_rogner
 l t_sans_kit_poids
 l t_sans_kit_option
+p t_sans_kit police_variable
 f simulation_ecran
 f son_ecran
 l t_svg_dessin
@@ -677,6 +678,7 @@ l t_correction
 f correction_ecran
 f legeres_ecran
 l t_lumieres
+l t_axes
 l t_profondeur
 f profondeur_ecran
 p t_decor image,ciel,calques
