@@ -29,7 +29,7 @@ def ecart(nom):
     a, b = exporte(nom, "BLENDER"), exporte(nom, "RAPIDE"); par = rendu_2d.dernier["par"]
     g = lambda x: (x[..., :3] * x[..., 3:] / 255).reshape(H_ // 4, 4, L_ // 4, 4, 3).mean((1, 3))      # le grain de Blender se lisse
     for q, x in (("Blender", a), ("moteur", b)):         # chaque carte lit un peu autrement une image réduite : ces chiffres disent lequel des deux a bougé
-        print("DIAG", nom, q, "en travers", g(x)[60, ::8, 0].round().astype(int).tolist(), "de haut en bas", g(x)[::6, 120, 1].round().astype(int).tolist(), flush=True)
+        print("DIAG", nom, q, "en travers", g(x)[75, ::2, 0].round().astype(int).tolist(), "de haut en bas", g(x)[::2, 120, 1].round().astype(int).tolist(), flush=True)
     e = np.abs(g(a) - g(b)); return par, round(float(e.mean()), 2), round(float(e.max()), 1)
 
 
@@ -38,7 +38,7 @@ if moteur_2d.bibliotheque() is None:
 else:
     compo(w=L_, h=H_); sc.frame_start = sc.frame_end = 1; sc.eevee.taa_render_samples = 32
     o, r = pose("plein")
-    for v in (6, 20, 60):
+    for v in (6, 12, 20, 40, 60, 90):
         o[r] = float(v); o.update_tag(); par, moyen, pire = ecart(f"flou_{v}")
         ok(f"flou de {v} pixels : la même image que Blender, bords compris", par != "Blender" and moyen < 4 and pire < 26, (par, moyen, pire))
     O.add_layer("EXEC_DEFAULT", kind="RECT"); q = C.object; q.scale = (.1, .1, 1); q.location.z += .5; q.active_material.ak_mode = "SCREEN"; o[r] = 20.0; o.update_tag(); C.view_layer.update()
