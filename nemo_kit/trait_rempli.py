@@ -135,6 +135,18 @@ def dessous(dr, at):
     return next((i for i, _L in sorted(paires(dr), reverse=True) if len(dr.strokes[i].points) > 2 and fill2d.inside(at, [points(dr, i)])), None)
 
 
+def seul(dr, at, graines):
+    """Les contours de l'aplat libre le plus haut qui contient ce point : ni fait par le pot, ni lié à un trait. graines : les départs du pot, s'il y en a"""
+    libre = (_lit(dr, "material_index")[:, 0] == paint.FILL) & (_lit(dr, LIEN)[:, 0] == 0) & (graines is None or graines[:, 2] == 0)
+    num, done = _lit(dr, "fill_id")[:, 0], set()
+    for i in np.flatnonzero(libre)[::-1].tolist():
+        rows = np.flatnonzero(libre & (num == num[i])).tolist() if num[i] else [i]
+        if rows[0] not in done and sum(len(dr.strokes[r].points) > 2 and bool(fill2d.inside(at, [points(dr, r)])) for r in rows) % 2:
+            return rows
+        done.add(rows[0])
+    return []
+
+
 def repeint(dr, i, look, names, put):
     """Le pot, dans une forme ouverte : son remplissage prend la couleur"""
     s = dr.strokes[i]

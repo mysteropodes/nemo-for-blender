@@ -76,7 +76,7 @@ def compose(context, o, style, by, out):
                         q.interpolation = "CONSTANT"
                 if p.get("loop"):
                     fc.modifiers.new("CYCLES")
-        shown |= {fx_pile.path(i, k) for k in p["keys"] or ["t_quantite"]}
+        shown |= {fx_pile.path(i, k) for k in p["keys"] or ([] if "effect" in p else ["t_quantite"])}
     fx.save(o, fx_pile.stack(o))
     t.show(o, shown | set(t.shown(o)))
     t.redraw()

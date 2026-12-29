@@ -5,7 +5,7 @@ import os
 import re
 import bpy
 import numpy as np
-from . import fusion_ordre, jeu, tl_vue
+from . import apercu_lus, fusion_ordre, jeu, tl_vue
 from .paint import MOD as ENCRE
 from .units import T
 
@@ -161,6 +161,7 @@ class _Lecture:
         mots = [d.data_path, d.array_index, d.mute, D.type, D.expression, D.use_self]
         for v in D.variables:
             for t in v.targets:
+                apercu_lus.note(t.data_path)
                 mots += [v.name, v.type, self.lien(t.id) if t.id else 0, t.data_path, t.bone_target, t.transform_type, t.transform_space, t.rotation_mode, t.context_property if v.type == "CONTEXT_PROP" else ""]
                 if t.id:
                     self.refs.add(t.id)
@@ -171,6 +172,7 @@ class _Lecture:
         mots += [entier(d), [(m.type, repr(_simple(m))) for m in d.modifiers]]
         self.mots.append(mots)
         if D.type == "SCRIPTED":
+            apercu_lus.note(D.expression)
             self.temps |= "frame" in D.expression or not D.is_simple_expression
 
     def ecarte(self, x, chemin, i):
@@ -260,6 +262,8 @@ class _Lecture:
             if isinstance(v, bpy.types.ID):
                 self.renvoi(n, v)
                 continue
+            if isinstance(x, bpy.types.Scene) and not apercu_lus.compte(n):       # une note rangée là : personne ne la lit
+                continue
             v = v.to_dict() if hasattr(v, "to_dict") else tuple(v) if hasattr(v, "__len__") and not isinstance(v, (str, bytes)) else v
             q = self.libre(p, f'["{n}"]', v)
             self.mots.append((n, q if isinstance(q, (int, float, str, bytes, bool, tuple, type(None))) else repr(q)))
@@ -270,6 +274,8 @@ class _Lecture:
             self.mots.append((x.from_node.name, x.from_socket.identifier, x.to_node.name, x.to_socket.identifier))
         elif isinstance(x, t.Node):
             self.temps |= x.type in TEMPS or "SceneTime" in x.bl_idname or "NodeTime" in x.bl_idname
+            if x.bl_idname == "ShaderNodeAttribute" and x.attribute_type == "VIEW_LAYER":
+                apercu_lus.note_nom(x.attribute_name)
             self.histoire |= "Simulation" in x.bl_idname or x.type == "R_LAYERS" and x.scene not in {None, bpy.context.scene}
         elif isinstance(x, t.Modifier):
             self.temps |= x.type in HEURE

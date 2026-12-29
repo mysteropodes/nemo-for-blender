@@ -29,7 +29,8 @@ FX = {
                                               ("rond", "Arrondi des pointes", F, 0, None, None), ("rondi", "Arrondi des creux", F, 0, None, None), ("rot", "Rotation", F, 0, None, None)]),
     "degrade": ("Dégradé à étapes", "Génération", "FIA", [("genre", "Forme du dégradé", F, 0, 0, 1), ("n", "Nombre de couleurs", F, 3, 2, 8), ("dx", "Début X", F, 0, None, None), ("dy", "Début Y", F, 0, None, None), ("fx", "Fin X", F, 200, None, None), ("fy", "Fin Y", F, 0, None, None),
                                                           ("fondu", "Fondu", F, 100, 0, 100), ("opacite", "Opacité", F, 100, 0, 100),
-                                                          *((f"c{k}", f"Couleur {k}", C, W) for k in range(1, 9)), *((f"p{k}", f"Place {k}", F, 100, 0, 100) for k in range(1, 9))]),
+                                                          *((f"c{k}", f"Couleur {k}", C, W) for k in range(1, 9)), *((f"p{k}", f"Place {k}", F, 100, 0, 100) for k in range(1, 9)),
+                                                          ("gforce", "Grain", F, 0, 0, 100), ("gpoint", "Taille des points", F, 2, .5, 100), ("gtirage", "Tirage du grain", F, 0, None, None)]),
     "vertical": ("Texte vertical", "Texte", "F", [("v_ecart", "Écart des lettres", F, 100, 0, None), ("v_colonne", "Écart des colonnes", F, 130, 0, None), ("v_sens", "Ordre des colonnes", F, 0, 0, 1)]),
     "couche": ("Mélanger un autre calque", "Canal", "FI", [("carte", "Calque à mélanger", L, None), ("mode", "Mode", F, 0, 0, 11), ("opacite", "Opacité", F, 100, 0, 100)]),
 }

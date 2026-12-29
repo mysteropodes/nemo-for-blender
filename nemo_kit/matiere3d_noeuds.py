@@ -25,13 +25,18 @@ def plus(net, *S):
     return out
 
 
-def studio(net, mat, normale):
-    """Ce que refléterait l'objet dans un studio photo : une grande lampe au-dessus, une bande à gauche, un sol sombre. Il suit la caméra, et se voit donc pareil dans la scène 3D et dans la compo"""
+def renvoi(net, normale):
+    """Vers où l'œil est renvoyé par la surface, dans le repère de la caméra : -1 à gauche et en bas de l'image, 1 à droite et en haut"""
     n = net("ShaderNodeVectorTransform", {0: normale}, vector_type="NORMAL", convert_from="WORLD", convert_to="CAMERA").outputs[0]
     o = net("ShaderNodeVectorTransform", {0: net("ShaderNodeNewGeometry").outputs["Incoming"]}, vector_type="VECTOR", convert_from="WORLD", convert_to="CAMERA").outputs[0]
     r = net("ShaderNodeSeparateXYZ", {0: net.vec("NORMALIZE", net.vec("REFLECT", o, n))}).outputs
+    return net.math("MULTIPLY", r[0], -1.0), net.math("MULTIPLY", r[1], -1.0)
+
+
+def studio(net, mat, normale):
+    """Ce que refléterait l'objet dans un studio photo : une grande lampe au-dessus, une bande à gauche, un sol sombre. Il suit la caméra, et se voit donc pareil dans la scène 3D et dans la compo"""
+    x, y = renvoi(net, normale)
     flou = entre(net, mat, .04, .6)                     # un objet mat étale ses reflets
-    x, y = net.math("MULTIPLY", r[0], -1.0), net.math("MULTIPLY", r[1], -1.0)
     bord = lambda v, c, s=1.0: net("ShaderNodeMapRange", {0: v, 1: net.math("SUBTRACT", c, net.math("MULTIPLY", flou, s)), 2: net.math("ADD", c, net.math("MULTIPLY", flou, s))}, interpolation_type="SMOOTHSTEP").outputs[0]
     haut = net.math("MULTIPLY", bord(y, .42), net.math("SUBTRACT", 1.0, bord(y, .93)))
     bande = net.math("MULTIPLY", net.math("MULTIPLY", bord(x, -.86), net.math("SUBTRACT", 1.0, bord(x, -.62))), bord(y, -.5))
@@ -46,14 +51,19 @@ def arc(net, face, k):
     return net("ShaderNodeCombineColor", {0: net.math("FRACT", t), 1: net.math("MULTIPLY", k, .75), 2: 1.0}, mode="HSV").outputs[0]
 
 
-def surface(net, i, sienne, normale, dessin=False):
-    """→ la surface. sienne : la couleur, ou l'image, que l'objet avait avant"""
+def surface(net, i, sienne, normale, dessin=False, degrade=None, dessus=None):
+    """→ la surface. sienne : la couleur, ou l'image, que l'objet avait avant ; degrade : ce qui la fait glisser vers une autre (matiere3d_degrade.py) ; dessus : là où une compo la couvre"""
     lit = lambda k: pour_cent(net, f"fx{i}_{k}")
     brille, metal, verre, lueur, reflets, irise = (lit(k) for k in ("brillance", "metal", "verre", "lueur", "studio", "irise"))
     c = net.mix(lit("colore"), sienne, attr(net, f"fx{i}_couleur", True))
     if normale is None:
         normale = net("ShaderNodeNewGeometry").outputs["Normal"]
     face = net("ShaderNodeLayerWeight", {0: .5, 1: normale}).outputs["Facing"]
+    colore = lit("colore")
+    if degrade is not None:
+        c, colore = degrade(c, face), net.math("MAXIMUM", colore, lit("degrade"))
+    if dessus is not None:
+        c = net.mix(dessus, c, sienne)
     if dessin:
         lum = net("ShaderNodeShaderToRGB", {0: net("ShaderNodeBsdfDiffuse", {0: (1, 1, 1, 1), 2: normale}).outputs[0]}).outputs[0]
         v = net("ShaderNodeRGBToBW", {0: lum}).outputs[0]
@@ -80,7 +90,7 @@ def surface(net, i, sienne, normale, dessin=False):
     chaud = net.math("MULTIPLY", doux(net, lueur, .5, 1.0), net.math("MULTIPLY", net.math("POWER", net.math("SUBTRACT", 1.0, face), 2.5), .28))      # le cœur d'un néon tire vers le blanc
     propre = net("ShaderNodeEmission", {0: net.mix(chaud, c, (1, 1, 1, 1)), 1: net.math("ADD", net.math("MINIMUM", net.math("MULTIPLY", lueur, 2.0), 1.0), net.math("MULTIPLY", doux(net, lueur, .5, 1.0), 1.2))}).outputs[0]
     # Un vrai verre dévie la lumière, mais il cacherait alors les calques de la compo placés derrière lui : le nôtre se laisse voir au travers, teinté, et garde ses reflets
-    teinte = net("ShaderNodeBsdfTransparent", {0: net.mix(lit("colore"), (1, 1, 1, 1), c)}).outputs[0]
+    teinte = net("ShaderNodeBsdfTransparent", {0: net.mix(colore, (1, 1, 1, 1), c)}).outputs[0]
     voit = net.math("MULTIPLY", verre, net.math("SUBTRACT", 1.0, net.math("MULTIPLY", net.math("POWER", face, 3.0), .6)))
     clair = net.math("MULTIPLY", voit, net.math("SUBTRACT", 1.0, net.math("MINIMUM", eclaire, .95)))      # là où il reflète, on voit moins au travers
     corps = net("ShaderNodeMixShader", {0: clair, 1: p.outputs[0], 2: teinte}).outputs[0]

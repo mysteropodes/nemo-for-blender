@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, brosses, bucket, cadrage_ui, canvas, espace, espace_ui, espace_vue, fichiers, flybar_bulle, flybar_vise, guides2d, guides_decor, pelure, rulers, strokes2d, viewer, vue_tournee
+from . import anim2d, brosses, bucket, cadrage_ui, canvas, espace, espace_ui, espace_vue, fichiers, flybar_bulle, flybar_vise, guides2d, guides_vue, pelure, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .flybar_icones import glyph
 from .gfx import Pen, text, width
@@ -16,7 +16,7 @@ rgb = rulers.rgb                                        # pour les formes ; les 
 NAMES = {"brush": "Pinceau", "shadow": "Pinceau d'ombre", "sym": "Symétrie", "persp": "Perspective", "curve": "Règle courbe", "predict": "Trait prédictif", "multi": "Dessiner sur plusieurs images",
          "grid": "Grille", "look": "Filtre de vue", "flip": "Feuilleter", "mirror": "Vue en miroir", "pot": "Pot de peinture", "marks": "Traits d'ombre", "trim": "Couper aux croisements",
          "box": "Choisir au rectangle", "lasso": "Choisir au lasso", "cadre": "Cadres de caméra", **espace_ui.NAMES}
-AILLEURS = {"E_": "espace", "D_": "decor2d", "C_": "cadrage"}      # les boutons qui ont leur propre commande
+AILLEURS = {"E_": "espace", "D_": "decor2d", "C_": "cadrage", "O_": "point_de_vue"}      # les boutons qui ont leur propre commande
 END = ("cadre", "grid", "look")
 SETS = {"BRUSH": ("brush", "shadow", "sym", "persp", "curve", "predict", "multi", *END), "BUCKET": ("pot", "marks", *END), "ERASER": ("brush", "trim", *END), "G_LINE": ("brush", "sym", "persp", "multi", *END),
         "G_BOX": ("brush", "sym", "multi", *END), "G_CIRCLE": ("brush", "sym", "multi", *END), "STROKES": ("box", "lasso", *END)}
@@ -82,7 +82,7 @@ def get(context, k):
     if k in bar:
         return bar[k]
     a, n = k.split(".")
-    return getattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace, "d": s.ak_perspective, "c": s.ak_cadrage}[a], n)
+    return getattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace, "d": s.ak_perspective, "o": s.ak_regard, "c": s.ak_cadrage}[a], n)
 
 
 def put(context, k, v):
@@ -104,7 +104,7 @@ def put(context, k, v):
         bar[k] = v
     else:
         a, n = k.split(".")
-        setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace, "d": s.ak_perspective, "c": s.ak_cadrage}[a], n, v)
+        setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace, "d": s.ak_perspective, "o": s.ak_regard, "c": s.ak_cadrage}[a], n, v)
         if k == "e.kind":
             espace_vue.show(context)                    # un plan qui se verrait par la tranche : la vue se tourne vers lui
 
@@ -134,7 +134,7 @@ def rows(context, k):
     if k == "sym":
         return [[("pick", "f.smode", picks("smode")), ("step", "f.sectors", "Secteurs", 2, 24, 1, "") if f.smode == "RADIAL" else ("bool", "f.extend", "Prolonger"), ("do", "R_sym", "Réinitialiser")]]
     if k == "persp":
-        return [[("pick", "f.pmode", picks("pmode")), ("step", "f.force", "Force", 5, 100, 5, " %"), ("bool", "f.rays", "Rayons"), ("bool", "f.lock", "Verrou"), ("do", "R_persp", "Réinitialiser")], *guides_decor.rangees(context.scene)]
+        return [[("pick", "f.pmode", picks("pmode")), ("step", "f.force", "Force", 5, 100, 5, " %"), ("bool", "f.rays", "Rayons"), ("bool", "f.lock", "Verrou"), ("do", "R_persp", "Réinitialiser")], *guides_vue.rangees(context.scene)]
     if k == "curve":
         return [[("pick", "f.ckind", picks("ckind")), ("do", "R_curve", "Réinitialiser")]]
     if k in ("multi", "cadre"):
@@ -179,7 +179,7 @@ def widget(context, p, words, Z, item, x, y, h, u):
                 p.line([(c, mid - u(3)), (c, mid + u(3))], col, u(1.2))
             Z.append((m0, y, m1, y + h, act))
         v = get(context, k)
-        words.append(((a + x + W) / 2, ty, f"{v:g}{item[6]}", TEXT, True))
+        words.append(((a + x + W) / 2, ty, f"{round(v, 2):g}{item[6]}", TEXT, True))
         Z.append((a + u(18), y, x + W - u(18), y + h, ("slide", item)))
     elif kind == "pick":
         now = next((n for n, _w in BRUSHES if brush(context) and brush(context).name.split(".")[0] == n), "") if k == "brush" else get(context, k)
@@ -286,13 +286,13 @@ def place(context):
 
 
 def spots(context, at, u):
-    """[(nom, x, y, couleur, dans la vue)] : une fuite hors de la vue garde sa poignée au bord, un cadre aussi quand son coin est sous la barre d'outils ou l'étagère des brosses"""
+    """[(nom, x, y, couleur, dans la vue)] : une fuite hors de la vue garde sa poignée au bord, un cadre et l'œil aussi quand ils sont sous la barre d'outils ou l'étagère des brosses"""
     x0, y0, x1, y1 = rulers.inner(context)
     m, out, r = u(14), [], context.region
     for n, q, col in guides2d.handles(context.scene.ak_flot, tiles(context)):
         x, y = at(q)
         a, b = max(x0 + m, min(x1 - m, x)), max(y0 + m, min(y1 - m, y))
-        if (a, b) == (x, y) or n[0] == "v" or n[0] == "k" and -m < x < r.width + m and -m < y < r.height + m:
+        if (a, b) == (x, y) or n[0] == "v" or n[0] in "ko" and -m < x < r.width + m and -m < y < r.height + m:
             out.append((n, a, b, col, (a, b) == (x, y)))
     _zones["points"] = {n: (x, y) for n, x, y, _c, _in in out}
     return out
@@ -329,7 +329,7 @@ def _draw():
         for m, t in guides2d.copies(f):
             p.line([at(q) for q in P @ m.T + t], col, max(1, w * k), closed)
     for n, x, y, col, there in spots(c, at, u):
-        hot, big = over["hot"] == ("handle", n), n[0] == "v"
+        hot, big = over["hot"] == ("handle", n), n[0] in "vo"
         r = u(8 if big else 5)
         if big:
             solid = f.lock
@@ -501,11 +501,10 @@ class AK_OT_flybar(bpy.types.Operator):
             v = (math.floor(v / step + 1e-6) + 1) * step if h[2] > 0 else (math.ceil(v / step - 1e-6) - 1) * step
             put(context, k, max(lo, min(hi, v)))
             return self.end(context, "." in k)
+        self.old = guides2d.prise(s.ak_flot) if kind in ("slide", "handle") else None      # le dessin tenu au décor suit pendant le geste, et tout entier au relâcher
         if kind == "slide":
             self.v = get(context, h[1][1])
             context.window.cursor_modal_set("SCROLL_X")
-        elif kind == "handle":
-            self.old = guides2d.prise(s.ak_flot)
         elif kind == "grip":
             z = next(q for q in _zones[context.region.as_pointer()] if q[4] == ("grip",))
             self.off = self.x - z[0], self.y - z[3]
@@ -574,6 +573,7 @@ class AK_OT_flybar(bpy.types.Operator):
             context.window.cursor_modal_restore()
             if stop:
                 put(context, self.h[1][1], self.v)
+            guides2d.lache(s.ak_flot, self.old, stop and self.h[1][1][:2] in ("d.", "o."))
             if self.h[1][1] in bar:
                 keep()
             return {"FINISHED"} if "." in self.h[1][1] and not stop else {"CANCELLED"}

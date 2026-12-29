@@ -174,8 +174,9 @@ def plan_du_cache(O, X):
 
 def verifie(objets, ombres):
     """Ce qu'une compo en 3D ne permet pas encore. ombres : les calques penchés qui ont une ombre"""
-    for o in ombres:                                    # le kit la fait passer devant son calque quand il penche : la même image que Blender, ou rien
-        refus.non("ombre d'un calque penché", o)
+    for o in ombres:                                    # celle d'un ancien projet passe devant son calque quand il penche (fx_juste.py) : la même image que Blender, ou rien
+        if any(k == "shadow" and actif and not refus.kit("fx_juste").est(o, i, chez) for i, k, actif, chez in refus.kit("fx_pile").full(o)):
+            refus.non("ombre d'un calque penché, d'un ancien projet", o)
     special = refus.kit("fusion_ordre").special
     for o in objets:
         if special(o):

@@ -94,6 +94,15 @@ def gestes_088():      # la 0.8.8 : le noir enlevé, et la butée d'un os que se
     for y in (.05, .5, .9): maille_outil.add(C, o, Vector(((lo.x + hi.x) / 2, lo.y + (hi.y - lo.y) * y, 0)))
     x = maille_calque.armature(o); p = x.pose.bones[1]; maille_butee.met(x, p); cles(p, "rotation_euler", (0, (0, 0, 0)), (30, (0, 0, 2)))
 @essai
+def encre_088():      # hachures et craie : un dessin fixe, un dessin qui se retrace, une forme, un texte, une image, un calque d'effets
+    from bl_ext.user_default.nemo_kit import footage
+    y, x = np.mgrid[0:90, 0:160]; m = bpy.data.images.new("m", 160, 90, alpha=True); m.pixels.foreach_set(np.dstack([x / 160, y / 90, x * 0 + .4, (x > 20) * 1.]).astype(np.float32).ravel()); m.filepath_raw = D + "/decoupe.png"; m.file_format = "PNG"; m.save(); bpy.data.images.remove(m)
+    for n, k in enumerate(("croise", "craie")): o = lay("ELLIPSE", k, (.3, .3, .3), x=-1.3 + n * .9, y=.5, s=.25); i = fx.add(C, o, k); o[fx.prop(i, "tenue")] = 3.0 * n; cles_id(o, fx.prop(i, "angle"), (0, 0.0), (30, 90.0))
+    o = lay("TEXT", "t", (.1, .1, .1), x=.9, y=.5, s=.6); fx.add(C, o, "craie"); footage.add_image(C, D + "/decoupe.png"); o = C.object; o.location = (-.6, -.6, o.location.z); i = fx.add(C, o, "croise"); o[fx.prop(i, "tenue")] = 2.0
+@essai
+def encre_reglage_088():
+    lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "craie"); q[fx.prop(i, "tenue")] = 4.0; fx.add(C, q, "croise"); cles_id(q, fx.prop(i, "contraste"), (0, 0.0), (30, 80.0))
+@essai
 def decalage_09():      # une vidéo lue à plusieurs moments
     import subprocess
     from bl_ext.user_default.nemo_kit import footage
@@ -157,6 +166,15 @@ def lettres_3d():
         for k, v in V.items(): o[fx.prop(i, k)] = float(v)
         fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
 @essai
+def lettres_etirees():      # des lettres étirées d'un seul côté, avec leur traînée, un curseur, un dégradé granuleux
+    from bl_ext.user_default.nemo_kit import text_prets
+    for y, t, V in ((.9, "Large", {"t_ex": 160, "t_ey": 60}), (0, "File", {"t_tire": 220})):
+        o = lay("TEXT", t, s=.6, y=y); o.data.body = t; i = fx.add(C, o, "texte"); text_prets.set_use(o, i, V)
+        for k, v in V.items(): o[fx.prop(i, k)] = float(v)
+        fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
+    o = lay("TEXT", "Tape", s=.6, y=-.9); o.data.body = "Tape"; T.pick(C, [o]); text_prets.animate(C, o, "CARET")
+    o = lay("RECT", "g", (1, 0, 0), x=1.4, s=.15); i = fx.add(C, o, "degrade"); o[fx.prop(i, "gforce")] = 100.0; fx.rebuild(o)
+@essai
 def media_lu():        # une image et une vidéo fondues dans du noir, corrigées, sous des effets qui les relisent
     import subprocess
     from bl_ext.user_default.nemo_kit import footage, media_lu as M
@@ -218,7 +236,7 @@ def decor():      # une pièce en perspective, un dessin tenu à son mur, l'hori
         d.add_strokes([len(Q)]); d.set_types(type="POLY", indices=[i]); gd_ = home(np.array(Q, float))
         for p, xy in zip(d.strokes[i].points, gd_): p.position, p.radius, p.opacity = (*xy, 0), .03, 1
         gd.tient(sc, o, d, [i], 1)
-    f = sc.ak_flot; vieux = guides2d.prise(f); guides2d.rend(f, vieux); guides2d.move(f, "horizon", 0, 12); guides2d.lache(f, vieux, False); f.cadre = True; anim2d.touch(o); print("FACES", [a.value for a in d.attributes["ak_face"].data])
+    f = sc.ak_flot; vieux = guides2d.prise(f); guides2d.rend(f, vieux); guides2d.move(f, "horizon", 0, 12); guides2d.lache(f, vieux, False); sc.ak_regard.plongee = -12; sc.ak_regard.penche = 8; f.cadre = True; anim2d.touch(o); print("FACES", [a.value for a in d.attributes["ak_face"].data])
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k

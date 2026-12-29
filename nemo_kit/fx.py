@@ -32,9 +32,12 @@ def put_text(o, i, q, v):
 
 
 def set_param(o, i, q, v):
-    from . import expr_notes, exprs
+    from . import expr_notes, exprs, matiere3d
     if q[2] in {S, J}:
         return put_text(o, i, q, v)
+    neuf = q[2] != L and prop(i, q[0]) not in o         # un réglage arrivé après l'effet, dans un projet d'avant : ni ses voisins ni ses nœuds n'y sont
+    if neuf or matiere3d.a_nous(o):
+        complete(o)
     if q[2] == L:
         if v is None:
             o.pop(prop(i, q[0]), None)
@@ -57,7 +60,7 @@ def set_param(o, i, q, v):
             o[prop(i, "tour")] = b
     o[prop(i, q[0])] = v
     decor_marques.rafraichit(o)
-    if any((k, q[0]) in CHOICE for n, k, _on in stack(o) if n == i):
+    if neuf or any((k, q[0]) in CHOICE for n, k, _on in stack(o) if n == i):
         rebuild(o)
 
 

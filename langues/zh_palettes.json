@@ -70,5 +70,9 @@
 "Bibliothèque": "库",
 "Les palettes communes à tous les projets": "所有项目共用的调色板",
 "Un nom de palette, de dossier ou de teinte": "调色板、文件夹或颜色的名称",
-"Garder « {0} »…": "保存“{0}”…"
+"Garder « {0} »…": "保存“{0}”…",
+"Une palette avec toutes les couleurs des calques sélectionnés, ou de toute la compo, dessins et compos posées compris ; chaque calque y est aussitôt relié. Une autre fois, la même palette reçoit les nouvelles couleurs": "包含所选图层或整个合成全部颜色的调色板，包括绘图和嵌入的合成；每个图层会立即与其关联。再次拾取时，新颜色会加入同一调色板",
+"{0} teintes, {1} couleurs reliées ; {2} couleurs moins utilisées laissées de côté": "{0} 个色板，已关联 {1} 种颜色；{2} 种较少使用的颜色未加入",
+"« {0} » : teintes ajoutées {1}, couleurs reliées {2}": "“{0}”：新增色板 {1}，已关联颜色 {2}",
+"« {0} » est à jour": "“{0}”已是最新"
 }

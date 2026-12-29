@@ -47,7 +47,7 @@ def corners(o):
     """Les quatre coins du calque avant ses effets"""
     if o.type in {"EMPTY", "LIGHT", "SPEAKER", "CAMERA"} and "ak_ctl" not in o:
         return [Vector()]
-    x, y = pivot_place._bare(o)
+    x, y = pivot_place.bare(o)
     return [Vector((a, b, 0)) for a in (min(x), max(x)) for b in (min(y), max(y))]
 
 

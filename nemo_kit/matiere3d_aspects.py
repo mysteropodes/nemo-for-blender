@@ -39,8 +39,9 @@ def porte(o):
 
 
 def muets(o, i):
-    """Les réglages qui n'agissent pas en dessin animé"""
-    return {"metal", "verre", "irise"} if o.get(fx_pile.prop(i, "rendu")) == 1 else ()
+    """Les réglages qui n'agissent pas en dessin animé, et ceux du dégradé tant qu'il n'y en a pas"""
+    utiles = {q[0] for q in fx_pile.params("matiere", o, i)}
+    return {q[0] for q in table.FX["matiere"][3]} - utiles | ({"metal", "verre", "irise"} if o.get(fx_pile.prop(i, "rendu")) == 1 else set())
 
 
 def retire(o):

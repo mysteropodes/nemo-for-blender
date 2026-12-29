@@ -313,7 +313,9 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `guides2d.py` | Guides for frame-by-frame drawing: perspective, symmetry, curved ruler, predictive strokes. |
 | `strokes2d.py` | What the guides do to a finished stroke: mirror it, correct it, copy it to other drawings. |
 | `perspective.py` | The arithmetic of a background in perspective: a box and the camera that sees it, from its vanishing points. |
+| `perspective_vue.py` | The point of view on a perspective background, in numbers: the eye turns around the scene, for low and high angles and tilted frames. |
 | `perspective_suit.py` | Strokes that stay on their wall: the face each one was drawn on, and the way back when the background changes. |
+| `guides_vue.py` | Changing the point of view on a perspective background: the ready angles, the three settings and the eye handle. |
 | `guides_decor.py` | The background in the view and in the floating bar: room, street, building, handles, figures, matching a picture. |
 | `cadrage.py` | A sheet larger than the picture, its start and end frames, and the comp that films them. |
 | `cadrage_ui.py` | The two frames in the view and in the floating bar. |

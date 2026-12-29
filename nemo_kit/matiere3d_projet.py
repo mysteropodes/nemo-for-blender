@@ -2,13 +2,14 @@
 import bpy
 from . import matiere3d, matiere3d_aspects as aspects
 
+MONTRE = "ak_affiche"                                    # sur une matière faite par compo_objet.py : la compo qu'elle affiche
 AVANT = "ak_avant3d"                                    # sur l'objet : à qui étaient ses matières, une lettre par emplacement ; celles qu'il portait lui-même suivent, numérotées
 
 
 def liste():
     """Les matières du projet qui vont à un objet 3D : ni les nôtres, ni celles des calques"""
     prises = {m for o in bpy.data.objects if "ak_calque" in o or "ak_ctl" in o for s in o.material_slots if (m := s.material)}
-    return sorted((m for m in bpy.data.materials if not m.is_grease_pencil and matiere3d.RECETTE not in m and m not in prises and not m.name.startswith((".", "AK "))), key=lambda m: m.name.lower())
+    return sorted((m for m in bpy.data.materials if not m.is_grease_pencil and matiere3d.RECETTE not in m and m not in prises and MONTRE not in m and not m.name.startswith((".", "AK "))), key=lambda m: m.name.lower())
 
 
 def vraie(s):
@@ -27,22 +28,32 @@ def pose(o, m):
     for q in (o, *o.children_recursive):
         if aspects.numero(q) is not None:
             aspects.retire(q)
-    L = matiere3d.corps(o)
-    for q in L:
-        matiere3d.deshabille(q)
-        if not q.material_slots:
-            if q.data.library is not None:
-                continue
-            q.data.materials.append(None)
-        if AVANT not in q:
-            q[AVANT] = "".join(s.link[0] for s in q.material_slots)
-            for n, s in enumerate(q.material_slots):
-                if s.link == "OBJECT" and s.material is not None:
-                    q[f"{AVANT}{n}"] = s.material
-        for s in q.material_slots:
-            s.link = "OBJECT"
-            s.material = m
+    met(o, lambda _q, _avant: m)
+
+
+def met(o, donne):
+    """À chaque corps q que commande cet objet, donne(q, m) remplace chacune de ses matières m. Ses aspects restent, par-dessus"""
+    for q in matiere3d.corps(o):
+        echange(q, donne)
     matiere3d.refait(o)
+
+
+def echange(q, donne):
+    matiere3d.deshabille(q)
+    if not q.material_slots:
+        if q.data.library is not None:
+            return
+        q.data.materials.append(None)
+    if AVANT not in q:
+        q[AVANT] = "".join(s.link[0] for s in q.material_slots)
+        for n, s in enumerate(q.material_slots):
+            if s.link == "OBJECT" and s.material is not None:
+                q[f"{AVANT}{n}"] = s.material
+    L = [s.material for s in q.material_slots]
+    faites = {m: donne(q, m) for m in dict.fromkeys(L)}
+    for s, m in zip(q.material_slots, L):
+        s.link = "OBJECT"
+        s.material = faites[m]
 
 
 def posee(o):

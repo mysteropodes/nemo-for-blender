@@ -77,7 +77,8 @@ FX = {
     "texte": ("Animation par lettre", "Texte", "F", [("t_debut", "Début", F, 0, 0, 100), ("t_fin", "Fin", F, 100, 0, 100), ("t_decalage", "Décalage", F, 0, -100, 100), ("t_quantite", "Quantité", F, 100, -100, 100), ("t_haut", "Lissage haut", F, 0, -100, 100),
                                                    ("t_bas", "Lissage bas", F, 0, -100, 100), ("t_vitesse", "Tremblements par seconde", F, 2, 0, None), ("t_correl", "Corrélation", F, 50, 0, 100), ("t_x", "Position X", F, 0, None, None),
                                                    ("t_y", "Position Y", F, 0, None, None), ("t_ech", "Échelle", F, 100, 0, None), ("t_rot", "Rotation", F, 0, None, None), ("t_opacite", "Opacité", F, 100, 0, 100), ("t_approche", "Approche", F, 0, None, None), ("t_couleur", "Couleur", C, (1, .35, .05, 1)), ("t_graisse", "Graisse", F, 700, 1, 1000), ("t_chasse", "Largeur", F, 100, 1, 1000),
-                                                   ("t_rx", "Rotation X", F, 0, None, None), ("t_ry", "Rotation Y", F, 0, None, None), ("t_z", "Position Z", F, 0, None, None), ("t_flou", "Flou", F, 20, 0, None), ("t_hasard", "Lettres au hasard", F, 100, 0, 100)]),
+                                                   ("t_rx", "Rotation X", F, 0, None, None), ("t_ry", "Rotation Y", F, 0, None, None), ("t_z", "Position Z", F, 0, None, None), ("t_flou", "Flou", F, 20, 0, None), ("t_hasard", "Lettres au hasard", F, 100, 0, 100),
+                                                   ("t_ex", "Échelle X", F, 100, 0, None), ("t_ey", "Échelle Y", F, 100, 0, None), ("t_tire", "Étirement", F, 200, None, None), ("t_tdir", "Direction de la traînée", F, 180, None, None), ("t_tfond", "Fondu de la traînée", F, 60, 0, 100)]),
     "chemin": ("Texte sur un tracé", "Texte", "F", [("c_trace", "Tracé", L, None), ("c_debut", "Première marge", F, 0, None, None), ("c_fin", "Dernière marge", F, 0, None, None), ("c_inverse", "Inverser le tracé", F, 0, 0, 1),
                                                   ("c_perp", "Perpendiculaire au tracé", F, 1, 0, 1), ("c_force", "Forcer l'alignement", F, 0, 0, 1)]),
     "slider": ("Curseur", "Contrôles", "FIAD", [("curseur", "Curseur", F, 0, None, None)]),
@@ -166,7 +167,7 @@ TITLES = {"slider": ("Slider Control", "Paramètre glissière", "ADBE Slider Con
           "lut": ("Apply Color LUT", "Appliquer la LUT de couleur", "ADBE Apply Color LUT2"), "choke": ("Simple Choker", "Matte Choker", "Refine Soft Matte", "Réduire le cache", "ADBE Simple Choker", "ADBE Matte Choker"), "bezier": ("Bezier Warp", "Bezier Mesh", "Déformation de Bézier", "ADBE BEZMESH")}
 FX.update(fx_table_plus.FX | fx_table_085.FX | fx_table_088.FX | fx_table_3d.FX)
 FX.update({k: (*FX[k][:2], FX[k][2] + fx_table_3d.SUR, FX[k][3]) for k in (*fx_table_3d.COULEURS, "wipe")})
-TITLES.update(fx_table_plus.TITLES | fx_table_085.TITLES | fx_table_088.TITLES)
+TITLES.update(fx_table_plus.TITLES | fx_table_085.TITLES | fx_table_088.TITLES | fx_table_3d.TITLES)
 # nos noms d'avant la 0.7.0 : les expressions, les scripts et la recherche les comprennent toujours
 OLD = {"blur": "Flou gaussien", "glow": "Lueur diffuse", "shadow": "Ombre portée", "trim": "Réduire les tracés", "boole": "Fusionner les tracés", "corner": "Arrondir les angles", "offset": "Décaler les tracés", "pucker": "Contraction et dilatation", "zigzag": "Zigzag",
        "fill": "Remplir", "ramp": "Dégradé de couleurs", "hue": "Teinte/Saturation", "bright": "Luminosité et contraste", "tint": "Teinte", "tri": "Trois tons", "invert": "Inverser", "turb": "Déplacement turbulent", "wave": "Onde",
@@ -195,7 +196,7 @@ CHOICE = {("stroke", "bout"): ("Rondes", "Plates", "Carrées"), ("stroke", "join
 CHOICE |= {**{(k, "dessin"): ("Barres", "Points", "Ligne") for k in ("spectrum", "scope")}, **{(k, "ligne"): ("Entre deux points", "Le tracé du calque") for k in ("spectrum", "scope")}, ("spectrum", "cote"): ("Des deux côtés", "Au-dessus", "En dessous"),
            ("shift", "inverse"): ("Clair : plus tard", "Clair : plus tôt"), ("shift", "paliers"): ("8 moments", "16 moments", "Le plus possible")}
 CHOICE |= {("shatter", "motif"): ("Éclats", "Triangles", "Carreaux", "Briques"), ("particles", "source"): ("Toute la surface", "Le contour", "Le centre"), ("particles", "dessin"): ("Ronds", "Carrés", "Étoiles", "Traits", "Un calque")}
-CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_3d.CHOICE
+CHOICE |= fx_table_plus.CHOICE | fx_table_085.CHOICE | fx_table_088.CHOICE | fx_table_3d.CHOICE
 WORDS |= fx_table_plus.WORDS | fx_table_085.WORDS | fx_table_088.WORDS
 CHOICE |= {("grains", k): v for k, v in fx_grains_table.LISTS.items()} | {("boite", k): v for k, v in boite_table.LISTS.items()} | {("cloneur", k): v for k, v in cloneur_table.LISTS.items()} | {("souligne", k): v for k, v in souligne_table.LISTS.items()} | {("ecrire", k): v for k, v in ecrire_table.LISTS.items()}
 FINE = ("blur", "dblur", "rblur", "glow", "shadow", "mask")      # leur réglage Qualité : 0 dans un projet d'avant, qui se rend comme avant ; 1 sur un effet tout neuf
@@ -207,7 +208,7 @@ bad = {}                                                # (calque, numéro d'eff
 PATHS = {"forme", "camembert", "angles", "trim", "boole", "corner", "offset", "pucker", "zigzag"}      # opérations sur les tracés d'une forme ou d'un texte
 STILL = {("poster", "ips"), ("particles", "debit"), ("particles", "vie"), ("particles", "duree"), ("spectrum", "bandes"), ("scope", "points"), ("particles", "depart"), ("shatter", "depart"), *(("grains", k) for k in fx_grains_table.FIXED), *(("boite", k) for k in boite_table.LISTS), *(("souligne", k) for k in souligne_table.LISTS), *(("ecrire", k) for k in ecrire_table.FIXED)}                              # réglages sans clé : ils changent le montage des courbes, pas une image
 GEO = ("boite", "souligne", "forme", "camembert", "rope", "tile", "boole", "corner", "angles", "pucker", "zigzag", "offset", "choke", "mask", "twirl", "bulge", "turb", "wave", "ripple", "boil", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "glitch", "pin", "transfo", "trim", "tube", "stroke", "extrude", "shatter", "glow", "shadow", "rough")      # dans cet ordre, quel que soit celui de la pile
-GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration"}                    # effets qui passent sur l'image entière d'un bloc
+GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration", "croise", "craie"}                    # effets qui passent sur l'image entière d'un bloc
 TINT = {"fill", "hue", "bright", "tint", "invert", "levels", "curves", "expo", "seuil", "postcol", "tri", "bw", "vib", "swap", "photo", "balance", "mixer", "palette"}      # sur une compo filmée (filmed.py) : couleurs, que le compositeur refait au rendu
 HOLES = {"wipe", "radial", "gwipe", "iris", "blocks"}   # et découpes, que porte la feuille elle-même
 WIDE = 60                                               # contrôles d'un calque Rive : un fichier peut en avoir bien plus de douze

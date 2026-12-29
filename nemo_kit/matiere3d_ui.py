@@ -4,7 +4,7 @@ import os
 import bpy
 import bpy.utils.previews
 from bpy.props import EnumProperty, StringProperty
-from . import decor_objets, fx, fx_cartes as cartes, fx_pile, fx_table_3d as table, matiere3d, matiere3d_aspects as aspects, matiere3d_projet as projet
+from . import compo_objet_ui, decor_objets, fx, fx_cartes as cartes, fx_pile, fx_table_3d as table, matiere3d, matiere3d_aspects as aspects, matiere3d_projet as projet
 from .reperes import OPA, T
 
 DOSSIER = os.path.join(os.path.dirname(__file__), "icons", "matieres")
@@ -137,6 +137,7 @@ def dessine(l, context, P):
         cartes.tail(r, o, P, on, t)
     _galerie(l, context, aspects.porte(o))
     _projet(l, o, i is None)
+    compo_objet_ui.ligne(l, o)
     if i is None:
         c = l.column()
         c.active = False
@@ -144,11 +145,13 @@ def dessine(l, context, P):
         if projet.posee(o):
             l.operator("nemo_kit.matiere", text="Reprendre sa matière d'origine", icon="LOOP_BACK").do = "ORIGINE"
         return
-    c = l.column(align=True)
+    c, muets = l.column(align=True), aspects.muets(o, i)
     for n, q in enumerate(table.FX["matiere"][3]):
-        if q[0] == "rendu":
+        if q[0] in muets:
+            continue
+        if q[0] in {"rendu", "sens"}:
             cartes.choice(c, o, i, "matiere", q)
-        elif q[0] not in aspects.muets(o, i):
+        else:
             cartes.line(c, o, i, "matiere", q, n, t)
     b = l.operator("nemo_kit.matiere", text="Reprendre sa matière d'origine", icon="LOOP_BACK")
     b.do = "ORIGINE"

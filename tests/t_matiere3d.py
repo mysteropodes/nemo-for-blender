@@ -43,6 +43,19 @@ def pixels():
     s, c, g, a, b, t = monde(); A.aspect(C, g, "aplat"); A.aspect(C, t, "aplat"); V = image(c); ok("un aplat : la couleur franche de chaque objet", V[0][0] > .85 and V[0][2] < .05 and V[1][2] > .85 and V[1][0] < .05 and V[2] == V[0], V)
     T().prepare_opacity(g); g["ak_opacite"] = 50.0; g.update_tag(); M.accorde(s); W = image(c); ok("l'opacité du groupe", all(.4 < W[i][k] / V[i][k] < .85 for i, k in ((0, 0), (1, 2))) and W[2] == V[2], (V, W)); T().prepare_opacity(a); a["ak_opacite"] = 0.0; M.accorde(s); X = image(c); ok("celle de l'objet s'y multiplie", max(X[0]) < .02 and X[1] == W[1], X)
     a["ak_opacite"] = 100.0; c.frame_set(0); g["ak_opacite"] = 0.0; g.keyframe_insert('["ak_opacite"]', frame=0); g["ak_opacite"] = 100.0; g.keyframe_insert('["ak_opacite"]', frame=20); M.accorde(s); Y, Z = image(c, 0), image(c, 20); ok("elle s'anime", max(Y[0]) < .02 and abs(Z[0][0] - V[0][0]) < .03, (Y, Z))
+def degrade():
+    """La matière glisse vers une deuxième couleur : le long de l'objet ou vers ses bords. Sans dégradé, ses nœuds restent ceux d'avant"""
+    s, c, g, a, b, t = monde(); q = {x[0]: x for x in table.FX["matiere"][3]}; i = A.aspect(C, t, "aplat"); r = t.material_slots[0].material[M.RECETTE]; V = image(c)
+    ok("sans dégradé, la recette d'avant", r == "o+1matiere0" and not [n for n in t.material_slots[0].material.node_tree.nodes if n.type == "ATTRIBUTE" and "couleur2" in n.attribute_name], r); ok("ses réglages se taisent", A.muets(t, i) == table.GLISSE and fx_pile.path(i, "couleur2") not in T().base_props(t), A.muets(t, i))
+    regle = lambda **k: [fx.set_param(t, i, q[x], v) for x, v in k.items()]; regle(colore=100, couleur=(1, 0, 0, 1), couleur2=(0, 0, 1, 1), degrade=100, sens=1); M.accorde(s); ok("un dégradé change la matière", t.material_slots[0].material[M.RECETTE] == "o+1matiere0d1" and not A.muets(t, i))
+    def bande(sens, **k):
+        """Les couleurs du troisième carré : au bord gauche, au milieu, à droite ; puis en haut, en bas"""
+        import numpy as np
+        regle(sens=sens, **k); M.accorde(s); image(c); p = D.images.load(os.path.join(bpy.app.tempdir, "m3.png"), check_existing=False); P = np.array(p.pixels[:]).reshape(p.size[1], p.size[0], 4); D.images.remove(p); return [tuple(round(float(v), 2) for v in P[y, x, :3]) for y, x in ((20, 84), (20, 100), (20, 116), (36, 100), (4, 100))]
+    G = bande(1); ok("de gauche à droite", G[0][0] > .9 > .4 > G[0][2] and G[2][2] > .9 > .4 > G[2][0] and all(abs(x[0] - x[2]) < .05 for x in (G[1], G[3], G[4])), G); H = bande(0); ok("de haut en bas", H[3][0] > .9 > .4 > H[3][2] and H[4][2] > .9 > .4 > H[4][0] and all(abs(x[0] - x[2]) < .05 for x in H[:3]), H); N_ = bande(1, etendue=0, milieu=25); ok("sans étendue, une limite franche là où on la met", N_[0][0] > .95 and N_[0][2] < .05 and N_[1][2] > .95 and N_[1][0] < .05, N_)
+    ok("les autres objets n'ont pas bougé", image(c)[:2] == V[:2]); regle(degrade=0); M.accorde(s); ok("remis à zéro : la recette d'avant", t.material_slots[0].material[M.RECETTE] == r)
+    for k in ("degrade", "couleur2", "sens", "milieu", "etendue"): del t[f"fx{i}_{k}"]
+    ok("un objet habillé par une version d'avant ne bouge pas", not M.accorde(s) and A.porte(t) is not False); t.parent = g; A.retire(t); A.aspect(C, g, "aplat"); [g.pop(f"fx1_{k}") for k in ("degrade", "couleur2", "sens", "milieu", "etendue")]; A.retire(g); i = A.aspect(C, g, "aplat"); del g["fx1_couleur2"]; M._refait(a); ok("ni un groupe d'avant", "fx1_brillance" in a and "fx1_couleur2" not in a); fx.set_param(g, 1, q["degrade"], 50); M.accorde(s); ok("dès qu'on y touche, tout y est", "fx1_couleur2" in a)
 def cles():
     s, c, g, a, b, t = monde(); c.frame_set(0); i = A.aspect(C, t, "mat"); p = fx_pile.path(i, "brillance"); ok("les réglages sont dans la timeline", p in T().base_props(t) and fx_pile.path(i, "couleur") in T().base_props(t), T().base_props(t)); ok("en toutes lettres", T().name_of(p) == "Brillance" and T().value_cells(t, p)[0][1].startswith("5"), T().value_cells(t, p))
     for q in fx_pile.paths(t): chrono.stopwatch(C, t, q)
@@ -105,5 +118,5 @@ def calque():
     ok("un calque avec un effet de couleur reste un calque", not M.a_nous(o) and M.LIENS not in o and M.pile(o), (M.a_nous(o), M.LIENS in o))
     ok("ses effets se calculent dans sa matière", any(n.name.startswith("AK_fx") for m in o.material_slots for n in m.material.node_tree.nodes))
 seul = os.environ.get("PARTIE", "")
-for f in (habiller, groupe, pixels, cles, sans, effets, nu, duree, projet, calque):
+for f in (habiller, groupe, pixels, degrade, cles, sans, effets, nu, duree, projet, calque):
     if not seul or f.__name__ in seul.split(","): print("==", f.__name__); f()

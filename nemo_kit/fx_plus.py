@@ -14,9 +14,10 @@ BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", 
 FOLD = ("mirror", "kaleido")                            # sur une forme : des copies dont chacune ne montre qu'un morceau
 UV = {"polar", "mirror", "kaleido", "cards", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele", "tramage", "ascii"}            # sur une image : chaque pixel va lire ailleurs
 MOVED = {"transfo", "mirror", "kaleido", "polar", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele"}       # sur un calque d'effets : déplacent l'image, transparence comprise
-ONLY = {"edges", "cartoon", "rays", "minmax", "aqua", "rvb", "vhs"}                     # calque d'effets seulement
+ONLY = {"edges", "cartoon", "rays", "minmax", "aqua", "rvb", "vhs", "croise", "craie"}                     # calque d'effets seulement
 MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes", "ripple", "etire", "speed", "stars", "fluide"}      # leur centre se pose au milieu du calque
 TONES, LIGHTS, CUTS, KEYS, SOURCES, WHOLE = {}, {}, {}, {}, {}, {}         # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier, fx_trames…) : sorte → fonction
+POSES = {}                                              # réglages de départ rangés de même (fx_encre) : sorte → fonction
 
 
 class N:
@@ -419,6 +420,8 @@ def start(o, i, kind):
     from .fx_cadre import frame
     if o.type not in {"MESH", "CURVE", "FONT"} and "ak_ctl" not in o:
         return
+    if kind in POSES:
+        return POSES[kind](o, i)
     x0, y0, x1, y1 = (v * PX for v in frame(o))
     put = lambda k, v: o.__setitem__(prop(i, k), round(float(v), 1))
     cx, cy = (x0 + x1) / 2, -(y0 + y1) / 2

@@ -11,7 +11,8 @@ from .comp import PX
 from .reperes import T, in_comp
 
 SEED, COL2, D0, D1, SHUT, ZONE = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture", "pot_zone"
-KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT"}
+TEINTES = "teinte_fond", "teinte_fin"                   # la teinte de palette de l'aplat, et celle du bout de son dégradé (teintes_dessin.py)
+KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT", **dict.fromkeys(TEINTES, "INT")}
 TYPES = ("FLAT", "LINEAR", "RADIAL")
 drag = {"o": "", "line": None, "path": [], "links": [], "miss": None}      # ce que la vue montre pendant et après le geste
 apart = []                                              # le calque de couleur s'annonce ici : (est-ce pour lui ?, son clic, ses commandes) — voir couleur.py
@@ -148,7 +149,7 @@ def lay_down(dr, L, look, place="BACK", at=None):
         s.cyclic, s.material_index, s.fill_id, s.fill_opacity, s.fill_color = True, paint.FILL, gid, look["alpha"], look["color"]
         s.hide_stroke = True                            # sans quoi la vue borde l'aplat d'un filet noir
     dr.set_types(type="POLY", indices=list(rows))
-    for name in (SEED, COL2, D0, D1):
+    for name in (SEED, COL2, D0, D1, *(n for n in TEINTES if look.get(n))):
         put(dr, name, rows, look[name])
     if at is None:
         at = n if place == "FRONT" else next((i for i, m in enumerate(mats) if m != paint.FILL), n)
@@ -162,7 +163,7 @@ def look_of(dr, i):
     """L'apparence d'un aplat posé, pour le refaire ailleurs à l'identique"""
     s = dr.strokes[i]
     get = lambda n: tuple(float(v) for v in raw(dr, n)[i])
-    return {"color": tuple(s.fill_color), "alpha": s.fill_opacity, SEED: get(SEED), COL2: get(COL2), D0: get(D0), D1: get(D1)}
+    return {"color": tuple(s.fill_color), "alpha": s.fill_opacity, SEED: get(SEED), COL2: get(COL2), D0: get(D0), D1: get(D1), **{n: int(column(dr, n)[i]) for n in TEINTES}}
 
 
 def moved(look, old, new):
@@ -333,7 +334,8 @@ def _pour(context, o, at, line):
     G = groups(dr)
     under = next((g for g in reversed(list(G)) if fill2d.inside(at, outline(dr, G[g]))), None)
     W = walls(context, o, f, s.lines)
-    if not W and under is None and trait_rempli.dessous(dr, at) is None:
+    libre = trait_rempli.seul(dr, at, raw(dr, SEED))
+    if not W and under is None and not libre and trait_rempli.dessous(dr, at) is None:
         return False, "Aucun trait à remplir sur cette image"
     L, links = find(W, at, s.gap / PX, s.grow / PX) if W else ([], [])
     fond = trait_rempli.dessous(dr, at)
@@ -343,8 +345,8 @@ def _pour(context, o, at, line):
             return trait_rempli.repeint(dr, fond, style(context, at, [trait_rempli.points(dr, fond)], line), (COL2, D0, D1), put) and (anim2d.touch(o) or True), ""
     else:
         fond = None
-    if not L and under is None:
-        return False, opened(W, at)
+    if not L and under is None:                         # un morceau coupé au lasso n'a plus de trait autour : il change seulement de couleur
+        return all([trait_rempli.repeint(dr, i, style(context, at, outline(dr, libre), line), (COL2, D0, D1), put) for i in libre]) and (anim2d.touch(o) or True) if libre else False, "" if libre else opened(W, at)
     shape = L or outline(dr, G[under])
     look = style(context, at, shape, line)
     where = None if fond is None else fond + 1          # juste au-dessus de lui, sous son trait

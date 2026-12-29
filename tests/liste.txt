@@ -195,6 +195,7 @@ l t_ancien_nom
 l t_maj
 l t_palette
 l t_palettes
+l t_palettes_compo
 f palettes_ecran
 l t_eclate
 l t_copies
@@ -398,6 +399,7 @@ p t_export_svg masques
 p t_export_svg dossiers
 p t_export_svg trois_d
 p t_export_svg dessin
+g lasso
 p t_export_svg retour
 p t_export_svg options
 p t_export_svg restes
@@ -489,6 +491,7 @@ g copier_cles
 g sortie
 g lumiere
 g ecrire
+g frappe
 g palette
 g effets_vite
 g objets3d
@@ -530,6 +533,7 @@ f touches_after
 l t_apercu_memoire
 l t_apercu_course
 l t_apercu_disque
+l t_apercu_lus
 l t_apercu_son
 l t_son_fondu
 f t_son_fondu_ecran
@@ -610,10 +614,12 @@ l t_brosses_animation
 l t_pinceau_garde
 l t_trait_fige
 l t_trait_rempli
+l t_lasso
 l t_trait_choisi
 l t_couleurs_dessin
 f couleurs_dessin_ecran
 f trait_rempli_ecran
+f lasso_ecran
 l t_dessin_espace
 f dessin_espace_ecran
 f brosses_ecran
@@ -649,6 +655,8 @@ f traj_main_ecran
 l t_lettres
 l t_lettres_choisies
 l t_lettres_3d
+l t_lettres_etirees
+l t_curseur_frappe
 l t_lettres_ailleurs
 f lettres_ecran
 l t_anglais_nouveautes
@@ -718,7 +726,11 @@ p t_decor retour,gestes,soin
 p t_decor calque,boites,fichier
 p t_decor ailleurs
 p t_decor_objets
-p t_matiere3d
+p t_matiere3d habiller,groupe,pixels,degrade,cles
+p t_matiere3d sans,effets,nu
+p t_matiere3d duree,projet,calque
+p t_compo_objet
+f compo_objet_ecran
 f decor_ecran
 f decor_objets_ecran
 f matiere3d_ecran
@@ -759,6 +771,7 @@ l t_petits_gestes_temps
 l t_cles_calques
 l t_cles_instant
 l t_cles_sortie
+l t_cles_zoom
 f t_cles_instant_ecran
 f t_trait_cles_ecran
 f t_cles_sortie_ecran
@@ -783,12 +796,18 @@ f filtre_animes_ecran
 l t_butee
 p t_sans_kit gestes_088
 p t_sans_kit lettres_3d
+p t_sans_kit lettres_etirees
 p t_sans_kit media_lu
 f butee_ecran
 l t_scripts_texte
 l t_poses_os
 f poses_os_ecran
 l t_decor2d
+l t_decor_vue
 f decor2d_ecran
+f decor_vue_ecran
 l t_cadrage
 f cadrage_ecran
+l t_encre
+p t_sans_kit encre_088
+p t_sans_kit encre_reglage_088

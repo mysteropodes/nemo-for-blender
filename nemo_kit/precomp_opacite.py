@@ -1,7 +1,7 @@
 """Le dossier est une précomp : l'opacité et les effets que son contenu en reçoit, et l'ombre posée dessous. Le reste est dans precomp.py"""
 import json
 import bpy
-from . import fx, fx_pile, fx_table
+from . import fx, fx_juste, fx_pile, fx_table
 from .dossier import BACK, LOW
 from .dossier_effets import BACK_BLOC, BLOC, SPREAD, UNDER, held
 from .net import Net
@@ -112,7 +112,8 @@ def under(c, k, chain):
     """L'objet posé sous le dossier : ombre, lueur, contour et copies, d'après tout ce qu'il contient"""
     want = [[i, kind, on] for i, kind, on in fx_pile.stack(k) if kind in UNDER and FILM not in k]        # sur une image filmée, le compositeur s'en charge
     solid, fine = bool(k.get(BLOC)), [i for i, _kind, _on in want if k.get(fx_pile.prop(i, "qualite"), 0) > .5]
-    b, sig = k.get(BACK), json.dumps([want, [h.name for h in chain], c.name] + [{"bloc": [h.name for h in (k, *chain) if h.get(BLOC)]}] * any(h.get(BLOC) for h in (k, *chain)) + [{"fins": fine}] * bool(fine))
+    just = [i for i, kind, _on in want if kind == "shadow" and fx_juste.est(k, i)]
+    b, sig = k.get(BACK), json.dumps([want, [h.name for h in chain], c.name] + [{"bloc": [h.name for h in (k, *chain) if h.get(BLOC)]}] * any(h.get(BLOC) for h in (k, *chain)) + [{"fins": fine}] * bool(fine) + [{"justes": just}] * bool(just))
     if not any(on for *_q, on in want):
         if b:
             bpy.data.objects.remove(b, do_unlink=True)

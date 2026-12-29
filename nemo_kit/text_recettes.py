@@ -29,6 +29,11 @@ def edge(props, key, a, b, start=0, end=100):
     return {"props": props, "shape": SQUARE, "smooth": THROUGH, "keys": {key: [(0, a), (1, b)]}, "start": start, "end": end}
 
 
+def last_first(props, part, smooth, until=1):
+    """Une arrivée qui commence par la dernière lettre ; until : la part du temps où elle est finie"""
+    return {"props": props, "shape": DOWN, "smooth": smooth, "end": part, "keys": {"t_decalage": [(0, 100), (until, -part)]}}
+
+
 def shaken(props, speed, link, seed=1, keys=None, step=False):
     return {"props": props, "shape": SQUARE, "smooth": THROUGH, "sel": 1, "speed": speed, "link": link, "seed": seed, "keys": keys or {}, "step": step}
 
@@ -54,6 +59,8 @@ RECIPES = {
     "DEEP": ("Vient du fond", IN, "x1.2", sweep(({"t_z": 3000, "t_rx": -60, "t_opacite": 0}, 50, LAND))),
     "SOFTIN": ("Se met au net", IN, "x1.3", sweep(({"t_flou": 32, "t_x": 24, "t_opacite": 0}, 55, LAND))),
     "DECODE": ("Se déchiffre", IN, "x1.8", [*sweep((HIDE, 6, THROUGH)), {**sweep(({"t_hasard": 100}, 70, THROUGH))[0], "rand": 1}]),
+    "STRETCH": ("S'étire", IN, "x1.4", [last_first({"t_tire": 600}, 70, LAND), last_first(HIDE, 15, THROUGH, .62)]),
+    "CARET": ("Machine à écrire avec curseur", IN, "x2", [edge(HIDE, "t_debut", 0, 100), {"effect": "frappe", "keys": {"rythme": [(0, 0), (1, 1)]}, "step": True}]),
     "BOUNCE": ("Rebondit", SPRINGS, "x1.7", sweep(({"t_y": -260, "t_opacite": 0}, 40, FALL), ({"t_y": -70}, 36, ARC), ({"t_y": -22}, 22, ARC))),
     "SPRING": ("Ressort", SPRINGS, "x1.5", sweep(({"t_y": 130, "t_opacite": 0}, 30, THROUGH), ({"t_y": -38}, 30, LAST), ({"t_y": 13}, 30, LAST))),
     "ELASTIC": ("Élastique", SPRINGS, "x1.5", sweep(({"t_ech": 0}, 28, THROUGH), ({"t_ech": 134}, 30, LAST), ({"t_ech": 88}, 28, LAST), ({"t_ech": 104}, 26, LAST))),

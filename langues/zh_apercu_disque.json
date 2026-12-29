@@ -1,0 +1,13 @@
+{
+"0 : réglée d'après cette machine. Au-delà, les images les plus loin de la tête de lecture partent d'abord": "0：根据本机自动设置。超出后，先清除离播放头最远的帧",
+"0 : un dixième du disque, 50 Go au plus": "0：磁盘的十分之一，最多 50 GB",
+"Aperçu effacé du disque : %s Go": "已从磁盘删除预览：%s GB",
+"Effacer du disque les images de l'aperçu, de tous les projets": "从磁盘删除所有项目的预览帧",
+"Garder aussi sur le disque": "同时保存到磁盘",
+"Les images déjà calculées reviennent à la réouverture du projet. Le ménage se fait tout seul : les plus anciennes partent d'abord, et 10 Go restent toujours libres": "重新打开项目时，已计算的帧会恢复。清理会自动进行：先删除最旧的帧，并始终保留 10 GB 可用空间",
+"Mémoire choisie : %s Go": "已选内存：%s GB",
+"Place sur le disque (Go)": "磁盘空间 (GB)",
+"Sur le disque : %s Go sur %s": "磁盘占用：%s GB，共 %s",
+"Vide : le dossier du système pour ce qui peut se refaire": "留空：使用系统缓存文件夹",
+"Vider le disque": "清空磁盘"
+}

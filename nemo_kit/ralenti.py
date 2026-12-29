@@ -81,12 +81,12 @@ def combien(o, plan, flou=0):
     return len(x) if flou else int(((abs(x - x.round()) > .001) & (x < n - 1)).sum())
 
 
-def _dossier(o):
-    """Où ranger la suite : à côté du projet, sinon avec les réglages du kit"""
+def dossier(nom):
+    """Un dossier neuf de ce nom où ranger des images : à côté du projet, sinon avec les réglages du kit"""
     repli = rangement.dossier("ralentis")
     for base in (os.path.dirname(bpy.data.filepath) or repli, repli):
         for i in range(1, 1000):
-            d = os.path.join(base, f"{safe(o.name, 'video')} - ralenti" + (f" {i}" if i > 1 else ""))
+            d = os.path.join(base, nom + (f" {i}" if i > 1 else ""))
             try:
                 os.makedirs(d)
                 return d
@@ -142,7 +142,7 @@ class Fabrique:
         self.film = Film(self.img, 10 ** 6, int(self.un))
         coeurs = max(1, min((os.cpu_count() or 2) - 1, 8, int(2e7 / (self.film.w * self.film.h)) or 1))      # une image 4K tient beaucoup de place en mémoire
         self.coeurs, self.equipe = coeurs, ThreadPoolExecutor(coeurs)
-        self.d = _dossier(o)
+        self.d = dossier(f"{safe(o.name, 'video')} - ralenti")
 
     def chemin(self, j):
         return os.path.join(self.d, f"r_{j + 1:06d}" + (".png" if self.alpha else ".jpg"))

@@ -50,6 +50,15 @@ try:
     pose(o, huit, genre=0, dx=-200, fx=200); a = image("huit"); ok("huit couleurs", all(np.abs(a[135, min(437, 40 + round(400 * k / 7) + (2 if k == 0 else 0))] - np.array(__import__("colorsys").hsv_to_rgb(k / 8, 1, 1))).max() < .06 for k in range(8)))
     pose(o, [(0, R), (100, B)], opacite=0); a = image("vide"); ok("opacité à zéro : la couleur du calque", np.ptp(a[135, 50:430], axis=0).max() < .01); pose(o, None, opacite=100)
     A.degrade_edit(i=i, do="FLIP"); a = image("tourne"); ok("retourné", pres(a, 42, 135, B) and pres(a, 437, 135, R))
+    # le grain : les deux couleurs se mêlent en points francs, plus serrés d'un côté que de l'autre
+    pose(o, [(0, R), (100, B)], gforce=0); lisse = image("lisse"); pose(o, None, gpoint=9, gtirage=3); ok("sans grain, ses réglages ne changent rien", np.abs(image("lisse2") - lisse).max() < .005)
+    pose(o, None, gforce=100, gpoint=12, gtirage=0); a = image("gros"); m = a[100:170, 60:420]; franc = np.minimum(m[..., 0], m[..., 2]); ok("grain à fond : des points francs", (franc < .2).mean() > .8, float((franc < .2).mean())); pose(o, None, gpoint=2); a = image("grain"); ok("et le même dégradé, de loin", a[100:170, 60:120, 0].mean() > .75 and a[100:170, 360:420, 0].mean() < .35 and .3 < a[100:170, 225:255, 0].mean() < .75, [float(a[100:170, x:x + 40, 0].mean()) for x in (60, 220, 380)])
+    pose(o, None, gtirage=5); ok("un autre tirage change les points", np.abs(image("tirage") - a).mean() > .05); pose(o, None, gforce=0, gpoint=2, gtirage=0)
+    # un projet d'avant le grain : ni les réglages ni les nœuds n'y sont, et le curseur marche quand même
+    from bl_ext.user_default.nemo_kit import chrono, fx, fx_degrade as FD, fx_pile
+    i, garde = next(n for n, k, _on in fx_pile.stack(o) if k == "degrade"), FD.scatter; FD.scatter = lambda *a: lambda f: f; fx.rebuild(o); FD.scatter = garde
+    for k in ("gforce", "gpoint", "gtirage"): del o[fx_pile.prop(i, k)]
+    lisse = image("vieux"); q = {q[0]: q for q in fx.FX["degrade"][3]}; fx.set_param(o, i, q["gforce"], 100); ok("projet d'avant : le grain marche dès le premier geste", np.abs(image("vieux2") - lisse).max() > .3 and o[fx_pile.prop(i, "gpoint")] == q["gpoint"][3]); fx.set_param(o, i, q["gforce"], 0)
     # clés : une couleur et une place
     p = fx_pile.path(i, "p2"); pose(o, [(0, R), (20, V), (100, B)]); o.keyframe_insert(p, frame=1); o[p[2:-2]] = 80.0; o.keyframe_insert(p, frame=21)
     x = lambda a: 40 + 4 * int(np.argmax(a[135, 40:440:4, 1])); m = (x(image("k1", 1)), x(image("k2", 21))); ok("place animée", abs(m[0] - 120) < 8 and abs(m[1] - 360) < 8, m)
@@ -74,6 +83,7 @@ try:
     # export
     f = OUT + "/degrade.svg"; pose(o, [(0, R), (50, V), (100, B)], dx=-200, fx=200); A.svg("EXEC_DEFAULT", True, filepath=f, suite=False, link=False); t = open(f).read()
     ok("export : un vrai dégradé à trois repères", t.count("<linearGradient") == 1 and t.count("<stop") == 3 and "<image" not in t and 'stop-color="#00ff00"' in t.lower(), t[:700])
+    pose(o, None, gforce=100); A.svg("EXEC_DEFAULT", True, filepath=f, suite=False, link=False); t = open(f).read(); ok("export : un dégradé en pointillé part en image", "<image" in t and "<linearGradient" not in t, t[:300]); pose(o, None, gforce=0)
     pose(o, None, genre=1, dx=0, fx=80); A.svg("EXEC_DEFAULT", True, filepath=f, suite=False, link=False); t = open(f).read(); ok("export : rond", "<radialGradient" in t and 'r="80"' in t, t[:500])
 except Exception:
     traceback.print_exc(); ok("sans erreur", False)

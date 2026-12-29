@@ -89,7 +89,7 @@ def draw(l, o, i, lines):
     b = r.operator("nemo_kit.degrade_edit", text="", icon="ARROW_LEFTRIGHT")
     b.do, b.i = "FLIP", i
     n = len(D.read(o, i))
-    lines([P[k] for n in range(n) for k in (D.COLORS[n], D.PLACES[n])] + [P[k] for k in ("fondu", "opacite", "dx", "dy", "fx", "fy")])
+    lines([P[k] for n in range(n) for k in (D.COLORS[n], D.PLACES[n])] + [P[k] for k in ("fondu", "opacite", "gforce")] + [P[k] for k in ("gpoint", "gtirage") if o.get(fx_pile.prop(i, "gforce"), 0) > 0 or T().curves_for(o, fx_pile.path(i, "gforce"))] + [P[k] for k in ("dx", "dy", "fx", "fy")])
 
 
 def of(o, part):

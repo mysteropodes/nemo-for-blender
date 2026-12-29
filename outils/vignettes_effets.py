@@ -67,7 +67,7 @@ SQ, EL, TX, ST, IM = "RECT", "ELLIPSE", "TEXT", "star", "img"
 J4 = dict(a=(1, .2, .12, 1), b=(1, .7, .1, 1), c=(.1, .3, 1, 1), d=(.6, .1, .8, 1))
 # effet → (ce qu'on pose, réglages, fond)
 CAS = {
-    "boite": (TX, {}), "souligne": (TX, dict(epais=11, ecart=13)), "ecrire": (TX, dict(fin=64, reperes=2)), "vertical": (TX, {}),
+    "boite": (TX, {}), "souligne": (TX, dict(epais=11, ecart=13)), "ecrire": (TX, dict(fin=64, reperes=2)), "frappe": (TX, dict(couleur=(1, .23, .12, 1), part=100, epais=10, rythme=.9)), "vertical": (TX, {}),
     "blur": (IM, dict(rayon=26)), "dblur": (IM, dict(rayon=110, angle=90)), "rblur": (IM, dict(zoom=45, x=130, y=20)), "sharp": (IM, dict(total=100)),
     "hue": (IM, dict(teinte=150)), "bright": (IM, dict(lum=25, con=70)), "tint": (IM, dict(noir=(.02, .03, .2, 1), blanc=(1, .75, .45, 1))), "levels": (IM, dict(ib=70, iw=190)), "curves": (IM, {}), "expo": (IM, dict(expo=1.3)),
     "tri": (IM, dict(clair=(1, .9, .6, 1), moyen=(.9, .15, .25, 1), fonce=(.03, .05, .25, 1))), "bw": (IM, {}), "vib": (IM, dict(vib=100, sat=40)), "swap": (IM, dict(c1=(1, .5, .3, 1), c2=(.1, .75, .7, 1), tol=45, doux=30)),
@@ -86,7 +86,7 @@ CAS = {
     "degrade": (SQ, dict(c1=J4["c"], c2=J4["a"], c3=J4["b"], p2=50)), "key": (IM, dict(couleur=(1, .52, .33, 1), tol=40, doux=20), MENTHE), "shadow": (ST, dict(opacite=75, distance=44, lissage=30), CLAIR), "extrude": (TX, dict(profondeur=60, ombre=(.3, .03, .02, 1))),
     "rope": (EL, dict(mou=150)), "shatter": (IM, dict(depart=-.55, taille=90, force=420)), "particles": (EL, dict(depart=-2, debit=70, taille=34, taille2=8, elan=260, cone=360, fond=0, couleur=J4["b"], couleur2=J4["a"])), "grains": (EL, {}),
     "glow": (ST, dict(rayon=130, force=190, seuil=0, couleur=(1, .45, .2, 1))), "vignette": (IM, dict(quantite=100, taille=34)), "mosaic": (IM, dict(h=24, v=13)), "rough": (ST, dict(bord=44, taille=34)), "seuil": (IM, dict(niveau=140)), "postcol": (IM, dict(niveaux=4)),
-    "tile": (IM, dict(l=34, h=34, sl=100, sh=100)), "kaleido": (IM, dict(branches=8, x=100)), "hatch": (ST, dict(ecart=26, largeur=12)), "edges": (IM, dict(force=180, epais=3)), "cartoon": (IM, dict(niveaux=5, epais=4, seuil=8)), "inner": (SQ, dict(opacite=95, distance=34, lissage=46)),
+    "tile": (IM, dict(l=34, h=34, sl=100, sh=100)), "kaleido": (IM, dict(branches=8, x=100)), "croise": (IM, dict(taille=15, contour=4, lum=22, contraste=40)), "craie": (IM, dict(taille=4, contour=10, lum=20, contraste=40)), "hatch": (ST, dict(ecart=26, largeur=12)), "edges": (IM, dict(force=180, epais=3)), "cartoon": (IM, dict(niveaux=5, epais=4, seuil=8)), "inner": (SQ, dict(opacite=95, distance=34, lissage=46)),
     "relief": (TX, dict(epais=14, force=130)), "minmax": (IM, dict(rayon=26)), "aqua": (IM, {}), "echo": (EL, dict(n=6, delai=3, decl=72)), "poster": (EL, dict(ips=6)), "turn": (SQ, {}), "shift": (IM, dict(maxi=2)), "texte": (TX, dict(t_fin=60, t_haut=100, t_bas=100, t_y=-150, t_rot=30)), "chemin": (TX, {}),
     "wipe": (IM, dict(fin=48, angle=115, doux=14)), "radial": (IM, dict(fin=38)), "stores": (IM, dict(fin=50, largeur=90, angle=25)), "gwipe": (IM, dict(fin=52, doux=14)), "iris": (IM, dict(rayon=300, x=110, sens=1)), "blocks": (IM, dict(fin=50, largeur=60, hauteur=60)), "cards": (IM, dict(fin=45, cols=8, rangs=4))}
 CAS |= {                                                # arrivés avec la 0.8.5
@@ -118,9 +118,9 @@ def cas(kind):
         return
     if kind in {"spectrum", "scope"}:
         bpy.ops.nemo_kit.place(path=OUT + "/son.wav"); s = C.object; o = pose("RECT"); bpy.ops.nemo_kit.fx_add(kind=kind); regle(o, kind, dict(V, carte=s)); return
-    o = pose(base, *((1, 1, 1), "Nemo") if kind == "boite" else ((1, 1, 1), "page") if kind == "souligne" else ((1, 1, 1), "Hello") if kind == "ecrire" else (CORAIL, "abcde" if kind == "texte" else None))
+    o = pose(base, *((1, 1, 1), "Nemo") if kind == "boite" else ((1, 1, 1), "page") if kind == "souligne" else ((1, 1, 1), "Hello") if kind in {"ecrire", "frappe"} else (CORAIL, "abcde" if kind == "texte" else None))
     if base in {SQ, EL}: taille(o, 350)
-    if base == TX: taille(o, 640 if kind == "texte" else 420 if kind == "boite" else 560 if kind in {"souligne", "ecrire"} else 480)
+    if base == TX: taille(o, 640 if kind == "texte" else 420 if kind == "boite" else 560 if kind in {"souligne", "ecrire", "frappe"} else 480)
     if kind == "trim": bpy.ops.nemo_kit.fx_add(kind="stroke"); regle(o, "stroke", dict(largeur=34, couleur=(1, .23, .12, 1), fond=0))
     if kind == "echo" or kind == "poster":
         taille(o, 190); o.location.x = -3; o.keyframe_insert("location", frame=0); o.location.x = 3; o.location.y = .6; o.keyframe_insert("location", frame=22); S.frame_set(17)

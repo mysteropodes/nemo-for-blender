@@ -1,5 +1,5 @@
 """Le flou de chaque lettre, donné par les animateurs de texte. Les lettres le portent jusqu'au bout de la pile ; là, chaque lettre floue devient une petite grille à la vraie cloche (fx_flou)"""
-from . import fx_flou, fx_pile
+from . import fx_flou, fx_pile, lettres_etirees
 from .fx_geo import join, split
 from .fx_noeuds import drive
 from .fx_plus import N
@@ -18,7 +18,11 @@ def _part(net, geo, I):
     return _store(net, geo, RAYON, net.math("ADD", _named(net, RAYON, "FLOAT"), r), "FLOAT")
 
 
-def _fond(net, geo, I):
+def _fond_etire(net, geo, I):
+    return _fond(net, geo, I, True)
+
+
+def _fond(net, geo, I, etire=False):
     """Les lettres nettes telles quelles ; les floues, une par une, chacune sur sa grille"""
     lit = lambda n, k: net("GeometryNodeInputNamedAttribute", {"Name": n}, data_type=k).outputs["Attribute"]
     pose = lambda g, n, v, k="FLOAT": net("GeometryNodeStoreNamedAttribute", {0: g, "Name": n, "Value": v}, data_type=k, domain="POINT").outputs[0]
@@ -40,6 +44,10 @@ def _fond(net, geo, I):
     sien = lambda n, k: net("GeometryNodeSampleIndex", {0: une, 1: lit(n, k), 2: 0}, data_type=k, domain="POINT").outputs[0]
     g = fx_flou.soft(net, une, sien(RAYON, "FLOAT"), 0.0, 0.0, most=MOST)
     g = pose(pose(g, A, sien(A, "FLOAT")), COL, sien(COL, "FLOAT_COLOR"), "FLOAT_COLOR")
+    if etire:                                              # la traînée s'efface aussi dans le flou
+        ou = net("GeometryNodeInputPosition").outputs[0]
+        voile = net("GeometryNodeSampleNearestSurface", {"Mesh": une, "Value": lit(lettres_etirees.RESTE, "FLOAT"), "Sample Position": ou}, data_type="FLOAT").outputs[0]
+        g = pose(g, lettres_etirees.RESTE, voile)
     g = pose(g, "ak_l0", zone.outputs["Index"], "INT")
     g = net("GeometryNodeSetMaterial", {"Geometry": g, "Material": I["Matière"]}).outputs[0]
     g = net("GeometryNodeSwitch", {0: net.math("GREATER_THAN", net("GeometryNodeAttributeDomainSize", {0: une}).outputs["Face Count"], 0), 2: g}, input_type="GEOMETRY").outputs[0]            # une lettre nette ou une espace
@@ -64,5 +72,5 @@ def fin(o, mat):
     """Tout au bout de la pile"""
     if on(o):
         m = o.modifiers.new(NOM, "NODES")
-        m.node_group, m.show_in_editmode = _tree("Flou des lettres", [("Matière", "Material")], _fond), False
+        m.node_group, m.show_in_editmode = _tree("Flou des lettres étirées", [("Matière", "Material")], _fond_etire) if lettres_etirees.on(o) else _tree("Flou des lettres", [("Matière", "Material")], _fond), False
         inputs(m)["Matière"].value = mat
