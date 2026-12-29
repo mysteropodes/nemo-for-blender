@@ -6,11 +6,11 @@ import threading
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_envoi, finesse, rangement, refus_2d, tl_vue
+from . import apercu_cadre, apercu_cles, apercu_envoi, finesse, fusion_vue, rangement, refus_2d, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
 NOM = "moteur 2D 1"                                     # dans la clé de chaque image : à changer si ses images changent
-LEGER, LONG = .06, .6                                   # secondes : ouvrir sans que cela se sente ; au plus, d'affilée, quand personne ne se sert de Blender
+LEGER, LONG = .06, 1.0                                  # secondes : ouvrir sans que cela se sente ; au plus, d'affilée, quand personne ne se sert de Blender
 _moteurs = {}                                           # {(largeur, hauteur): le moteur, ou None pendant qu'il s'ouvre}
 _couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo
 _refus = {}                                             # {compo: (l'état refusé, la raison)}
@@ -119,6 +119,7 @@ def seance(scene, longue):
 def ferme():
     """La série est finie : la vue retrouve tout ce que la compo ouverte lui avait pris"""
     c, _la["compo"] = _la["compo"], None
+    fusion_vue.COUVERTE[:] = []
     if c is not None:
         t = time.perf_counter()
         try:
@@ -132,7 +133,7 @@ def ferme():
 def duree(court):
     """Combien de temps d'affilée calculer : ouvrir une compo lourde ne vaut le coup que pour beaucoup d'images"""
     cout = _la["cout"] if _la["compo"] is not None else 0
-    return court if cout < LEGER else min(LONG, cout) + cout
+    return court if cout < LEGER else max(min(LONG, 3 * cout), 1.5 * cout)
 
 
 def _compo(scene):
@@ -148,6 +149,7 @@ def _compo(scene):
     t = time.perf_counter()
     if any(o.hide_get() and not o.hide_viewport for o in scene.objects) or tl_vue.guides(scene):
         raise refus_2d.Refus("un calque ne se voit que dans la vue, ou qu'au rendu")
+    fusion_vue.COUVERTE[:] = [True]
     c = lit_compo.ouvre(scene, False)
     _la.update(compo=c, cout=0)
     m.fond(*c.fond)
@@ -168,13 +170,16 @@ def prend(scene, at, f, texture):
     etat = apercu_cles.version()
     if _refus.get(scene.session_uid, (None,))[0] == etat:
         return None
-    from . import lit_instants
+    from . import lit_instants, lit_video
     try:
+        t, neuve = time.perf_counter(), _la["compo"] is None
         c = _compo(scene)
         if c is None:
             return None
         m = _moteurs[c.largeur, c.hauteur]
         points = lit_instants.dessine(c, m, f)
+        if neuve and lit_video.ouvertes():              # chaque ouverture recharge les films
+            _la["cout"] = _couts[scene.session_uid] = time.perf_counter() - t
         if not _comme_la_vue(c):
             raise refus_2d.Refus("un calque ne se voit que dans la vue, ou qu'au rendu")
         at[3].region_3d.update()

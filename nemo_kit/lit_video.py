@@ -77,6 +77,10 @@ def numero(n):
     return min(max(f, 1), n.image.frame_duration) if n.image.source == "MOVIE" else f
 
 
+def ouvertes():
+    return bool(_films)
+
+
 def ferme():
     for q in (q for L in _films.values() for q in L):
         bpy.data.images.remove(q.x)

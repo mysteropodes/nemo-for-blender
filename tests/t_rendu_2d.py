@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import film_2d, finesse, fx, rendu_2d
+from bl_ext.user_default.nemo_kit import film_2d, finesse, fx, lit_formes, rendu_2d
 from bl_ext.user_default.nemo_kit.moteur_2d import bibliotheque
 C, O = bpy.context, bpy.ops.nemo_kit
 def calque(kind, nom, x=0, e=.3, **k): O.add_layer("EXEC_DEFAULT", kind=kind, **k); o = C.object; o.name = nom; o.location.x, o.scale = x, (e, e, 1); return o
@@ -22,6 +22,10 @@ g = calque("RECT", "Repère", 0, 1); g.ak_guide = True; C.view_layer.update(); s
 exporte("blender", moteur="BLENDER"); ok("Blender choisi : Blender", par() == "Blender")
 if not bibliotheque():
     exporte("auto"); ok("sans moteur pour cet ordinateur : Blender, et le film est là", par() == "Blender" and pareil("auto", "blender", .01)[0], rendu_2d.dernier); print("FIN", flush=True); sys.exit()
+xy = np.array([(0, 0), (4, 0), (4, 4), (0, 4), (2, 1e-9)], float); debut, taille = np.array([0, 4]), np.array([4, 3])      # un éclat presque plat, sur le bord de sa voisine
+aires = lambda t, p: [float(np.sum(q[:, 0] * np.roll(q[:, 1], -1) - q[:, 1] * np.roll(q[:, 0], -1)) / 2) for q in np.split(p, np.cumsum(t)[:-1])]
+for nom, B in (("un éclat dehors", np.array([0, 1, 2, 3, 0, 4, 1])), ("un éclat dedans", np.array([0, 1, 2, 3, 0, 1, 4]))):
+    t, p = lit_formes.contours(xy, lit_formes._aretes(xy, B, debut, taille), np.ones(2, bool)); ok("un contour qui ne se referme pas se dessine face par face, " + nom, abs(sum(aires(t, p)) - 16) < 1e-3, (t.tolist(), aires(t, p)))
 avant, reglages = compte(), (sc.render.engine, sc.render.filepath, sc.view_settings.view_transform, sc.frame_current)
 exporte("auto"); ok("une compo neuve : le moteur 2D", par() == "moteur 2D", rendu_2d.dernier); ok("la même image, sans le repère", *pareil("auto", "blender"))
 ok("rien ne reste", compte() == avant, (avant, compte())); ok("la compo garde ses réglages", (sc.render.engine, sc.render.filepath, sc.view_settings.view_transform, sc.frame_current) == reglages)

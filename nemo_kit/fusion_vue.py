@@ -15,6 +15,7 @@ from .reperes import in_comp
 _trash = []
 ESSAI = {}                                              # {matière ou dossier, par son numéro : mode} : ce que la grande vue montre pendant le choix d'un mode (modes_survol.py). Le projet, lui, ne change pas
 _busy = False
+COUVERTE = []                                           # rempli pendant que l'aperçu tient une compo ouverte (apercu_moteur.py) : son image cache la vue, la recomposer serait perdu
 
 
 def place(scene):
@@ -224,7 +225,7 @@ def _seen():
     global _busy
     c = bpy.context
     scene = c.scene
-    if not LIVE or _busy or not in_comp(scene) or not scene.camera or not (_view or wanted(scene)) or bpy.app.is_job_running("RENDER"):
+    if COUVERTE or not LIVE or _busy or not in_comp(scene) or not scene.camera or not (_view or wanted(scene)) or bpy.app.is_job_running("RENDER"):
         return
     _trash.clear()
     at, o = place(scene), _find(scene)

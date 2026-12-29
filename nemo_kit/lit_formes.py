@@ -44,7 +44,7 @@ def contours(xy, aretes, garde):
     if ici in vus:
         tailles, ordre = vus[ici]
         return tailles, xy[ordre].astype(np.float32)
-    suit = lambda g: _suit(a.astype(np.int64), b.astype(np.int64), np.repeat(g, taille), np.repeat(envers, taille))
+    suit = lambda g: _suit(a.astype(np.int64), b.astype(np.int64), np.repeat(g, taille), np.repeat(envers, taille)) or _faces(a, taille, g, envers)
     iles = np.zeros(ile_face.max() + 1, bool)
     iles[ile_face[garde]] = True
     if not garde.all() and (iles[ile_face] == garde).all():
@@ -80,7 +80,8 @@ def _iles(bouts, debut, taille):
 
 def _suit(a, b, garde, envers):
     """Toutes les faces tournent dans le même sens : deux faces l'une sur l'autre ne se retirent pas.
-    Un point où deux contours se touchent peut les échanger : le remplissage non nul n'en change pas"""
+    Un point où deux contours se touchent peut les échanger : le remplissage non nul n'en change pas.
+    None : un contour ne se referme pas. Une face presque plate dit mal dans quel sens elle tourne"""
     a, b = np.where(envers, b, a), np.where(envers, a, b)
     la = garde & (a != b)
     a, b = a[la], b[la]
@@ -98,7 +99,7 @@ def _suit(a, b, garde, envers):
             ordre.append(p)
             L = vers.get(p)
             if not L:
-                raise refus.Refus("un contour n'est pas fermé")
+                return None
             q = L.pop()
             if not L:
                 del vers[p]
@@ -107,6 +108,14 @@ def _suit(a, b, garde, envers):
                 break
         tailles.append(len(ordre) - avant)
     return np.array(tailles, np.uint32), np.array(ordre, np.intp)
+
+
+def _faces(bouts, taille, garde, envers):
+    """Chaque face pour elle-même, toutes dans le même sens : plus long à dessiner, mais leurs bords communs s'annulent et l'image est la même"""
+    fin = np.cumsum(taille)
+    n = np.arange(len(bouts))
+    n = np.where(np.repeat(envers, taille), np.repeat(2 * fin - taille - 1, taille) - n, n)
+    return taille[garde].astype(np.uint32), bouts[n[np.repeat(garde, taille)]].astype(np.intp)
 
 
 def _sans_miettes(tailles, points):
