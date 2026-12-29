@@ -65,7 +65,7 @@ class AK_OT_compo_objet(bpy.types.Operator):
             self.place, self.boucle = K.PLACES[int(place)][0], bool(boucle)
             if m[MONTRE] is not None and m[MONTRE].name in L:
                 self.compo = m[MONTRE].name
-                self.fond = K.images(m[MONTRE], False) is None
+                self.fond = K.avec_fond(m)
         return context.window_manager.invoke_props_dialog(self, width=320, confirm_text="Afficher")
 
     def draw(self, context):
@@ -76,16 +76,17 @@ class AK_OT_compo_objet(bpy.types.Operator):
         c = bpy.data.scenes.get(self.compo)
         if self.place == "UV" and not all(map(K.deplies, decor_objets.pris(context.scene))):
             l.label(text="Un objet choisi n'est pas déplié : elle y sera de face")
-        if c is not None and K.images(c, self.fond) is not None:
+        if c is not None and K.images(c, self.fond, decor_objets.pris(context.scene)[-1].users_scene[0]) is not None:
             l.prop(self, "refaire")
 
     def execute(self, context):
         c, L = bpy.data.scenes.get(self.compo), decor_objets.pris(context.scene)
+        _fini.clear()
         if c is None or c not in K.possibles(L[-1].users_scene[0]):
             self.report({"WARNING"}, "Cette compo ne peut pas se montrer ici")
             return {"CANCELLED"}
         r = dict(compo=c.name, objets=[o.name for o in L], place=[q[0] for q in K.PLACES].index(self.place), taille=self.taille, boucle=self.boucle, fond=self.fond, d=None)
-        if K.images(c, self.fond) is not None and not self.refaire:
+        if K.images(c, self.fond, L[-1].users_scene[0]) is not None and not self.refaire:
             _fini.update(r)
             return bpy.ops.nemo_kit.compo_objet_pose("EXEC_DEFAULT", True)
         try:
@@ -154,7 +155,8 @@ def _pose(fenetre):
             if bpy.ops.nemo_kit.compo_objet_pose.poll():
                 bpy.ops.nemo_kit.compo_objet_pose("EXEC_DEFAULT", True)
     if _fini:
-        shutil.rmtree(_fini["d"], ignore_errors=True)
+        if _fini["d"]:
+            shutil.rmtree(_fini["d"], ignore_errors=True)
         _fini.clear()
 
 
@@ -173,7 +175,11 @@ class AK_OT_compo_objet_pose(bpy.types.Operator):
         _fini.clear()
         c, L = bpy.data.scenes[r["compo"]], [o for o in map(bpy.data.objects.get, r["objets"]) if o is not None]
         s = L[-1].users_scene[0]
-        img = K.range_(c, r["fond"], r["d"], len(K.heures(c, s))) if r["d"] else K.images(c, r["fond"])
+        try:
+            img = K.range_(c, r["fond"], r["d"], s) if r["d"] else K.images(c, r["fond"], s)
+        except RuntimeError as e:                       # le dossier a disparu entre-temps
+            self.report({"WARNING"}, str(e))
+            return {"CANCELLED"}
         for o in L:
             K.pose(o, c, img, s, r["place"], r["taille"], r["boucle"])
         T().redraw()

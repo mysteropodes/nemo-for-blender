@@ -30,8 +30,8 @@ def choisit(*L): R.choisir(v, list(L))
 def affiche(**k): return N.compo_objet("EXEC_DEFAULT", True, compo="Écran", **{"taille": 100, "fond": False, **k})
 avant = image(v); ok("trois plaques grises", all(gris(at(avant, x)) for x in (20, 60, 100)), [at(avant, x) for x in (20, 60, 100)])
 ok("la compo se propose, pas celle qui montre déjà la scène", K.possibles(s) == [e], [c.name for c in K.possibles(s)])
-choisit(a); ok("elle s'affiche", affiche(place="FACE") == {"FINISHED"}); m = K.portee(a); im = K.images(e, False); d = os.path.dirname(bpy.path.abspath(im.filepath))
-ok("ses images sont à côté du projet, une par image", os.path.dirname(d) == dos and sorted(os.listdir(d)) == [f"{i + 1:05d}.png" for i in range(5)], (d, os.listdir(d)))
+choisit(a); ok("elle s'affiche", affiche(place="FACE") == {"FINISHED"}); m = K.portee(a); im = K.images(e, False, s); d = os.path.dirname(bpy.path.abspath(im.filepath))
+ok("ses images sont à côté du projet, une par image", os.path.dirname(d) == dos and sorted(os.listdir(d)) == [f"compo_{i + 1:05d}.png" for i in range(5)], (d, os.listdir(d)))
 V = image(v); ok("à gauche la compo, là où elle est vide la couleur de l'objet", rouge(at(V, 12)) and gris(at(V, 28)), (at(V, 12), at(V, 28))); ok("les autres plaques n'ont pas bougé", np.abs(V[:, 45:] - avant[:, 45:]).max() < .01)
 ok("la matière d'origine n'est pas touchée", a.data.materials[0].name == "Gris" and len([n for n in a.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE"]) == 0)
 A.aspect(C, a, "aplat"); M.accorde(s); V = image(v); ok("un aspect se pose par-dessus, sans la retirer", rouge(at(V, 12)) and not rouge(at(V, 28)) and K.portee(a) == m, (at(V, 12), at(V, 28))); A.retire(a); ok("et s'en va sans elle", K.portee(a) == m and rouge(at(image(v), 12)))
@@ -40,10 +40,21 @@ choisit(u); affiche(place="UV"); V = image(v); ok("selon son dépliage", rouge(a
 # le temps : la compo change en route, et ses images avec elle quand on les refait
 r.location.x = -.1; r.keyframe_insert("location", frame=e.frame_start + 2); r.location.x = .1; r.keyframe_insert("location", frame=e.frame_start + 3); [setattr(k, "interpolation", "CONSTANT") for f in reperes.T().curves_of(r) for k in f.keyframe_points]
 choisit(a); W = image(v, 4); affiche(place="FACE"); ok("tant qu'on ne les refait pas, ses images restent", np.abs(image(v, 4) - W).max() < .01); affiche(place="FACE", refaire=True); V, W = image(v, 0), image(v, 4)
-ok("refaites, elles bougent avec la compo", rouge(at(V, 12)) and gris(at(V, 28)) and gris(at(W, 12)) and rouge(at(W, 28)), [at(q, x) for q in (V, W) for x in (12, 28)]); ok("tous les objets qui la montrent suivent, sans dossier de plus", rouge(at(W, 110 - 45)) and len(os.listdir(dos)) == n, (at(W, 65), os.listdir(dos))); ok("la compo est rendue comme elle était", e.frame_current == e.frame_start and not e.render.film_transparent, (e.frame_current, e.render.film_transparent))
-affiche(place="FACE", fond=True); V = image(v); ok("avec son fond", rouge(at(V, 12)) and at(V, 28)[2] > .8 and at(V, 28)[0] < .1, at(V, 28)); ok("une autre suite, à part", K.images(e, True) != K.images(e, False))
+ok("refaites, elles bougent avec la compo", rouge(at(V, 12)) and gris(at(V, 28)) and gris(at(W, 12)) and rouge(at(W, 28)), [at(q, x) for q in (V, W) for x in (12, 28)]); ok("tous les objets qui la montrent suivent ; les vieilles images restent pour une annulation", rouge(at(W, 110 - 45)) and len(os.listdir(dos)) == n + 1 and len(os.listdir(d)) == 5, (at(W, 65), os.listdir(dos))); ok("la compo est rendue comme elle était", e.frame_current == e.frame_start and not e.render.film_transparent, (e.frame_current, e.render.film_transparent))
+affiche(place="FACE", fond=True); V = image(v); ok("avec son fond", rouge(at(V, 12)) and at(V, 28)[2] > .8 and at(V, 28)[0] < .1, at(V, 28)); ok("une autre suite, à part", K.images(e, True, s) != K.images(e, False, s))
 # une autre cadence : une image de la scène 3D pour deux de la compo
-e.render.fps = 50; ok("une compo deux fois plus rapide en donne deux fois moins", [q[0] - e.frame_start for q in K.heures(e, s)] == [0, 2], K.heures(e, s)); e.render.fps = 25
+ok("rangées à partir du projet", K.images(e, False, s).filepath.startswith("//"), K.images(e, False, s).filepath); e.render.fps = 50; ok("faites pour une autre cadence, elles ne resservent pas", K.images(e, False, s) is None); ok("une compo deux fois plus rapide en donne deux fois moins", [q[0] - e.frame_start for q in K.heures(e, s)] == [0, 2], K.heures(e, s)); e.render.fps = 25
+# le dossier perdu : on refait, sans rien casser
+import glob
+q = os.path.dirname(bpy.path.abspath(K.images(e, False, s).filepath)); shutil.rmtree(q); ok("dossier perdu : elles ne servent plus", K.images(e, False, s) is None); choisit(a); ok("et se refont", affiche(place="FACE") == {"FINISHED"} and K.images(e, False, s) is not None and rouge(at(image(v, 0), 12)))
+# la compo change de forme : elle se replace sur tous les objets
+e.render.resolution_x = 80; choisit(b); affiche(place="FACE", taille=100); choisit(a); W = image(v, 0); m0 = K.portee(a); ok("refaite plus large : elle ne se déforme pas", K.images(e, False, s) is not None and gris(at(W, 20, 32)) and gris(at(W, 20, 8)) and rouge(at(W, 18, 20)), [at(W, 18, y) for y in (4, 8, 20, 32)]); e.render.resolution_x = 40; affiche(place="FACE", refaire=True)
+# deux matières : chacune reste sous la compo
+k = D.materials.new("Autre"); k.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 1, 1); k.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0; g = D.materials["Gris"]
+c2 = forme("Deux", [(-.9, 0, -.9), (.9, 0, -.9), (.9, 0, 0), (-.9, 0, 0), (.9, 0, .9), (-.9, 0, .9)], [(0, 1, 2, 3), (3, 2, 4, 5)], g, 2); c2.data.materials.append(k); c2.data.polygons[1].material_index = 1; u.hide_render = True; R.lignes(v); choisit(c2); affiche(place="FACE")
+W = image(v, 0); ok("deux matières : les deux restent sous la compo", rouge(at(W, 92, 10)) and rouge(at(W, 92, 30)) and gris(at(W, 108, 10)) and at(W, 108, 30)[2] > .5 and at(W, 108, 30)[0] < .1, [at(W, x, y) for x in (92, 108) for y in (10, 30)]); N.matiere(do="ORIGINE"); ok("et reviennent", [q.material.name for q in c2.material_slots] == ["Gris", "Autre"]); c2.hide_render = True
+from bl_ext.user_default.nemo_kit import ralenti_menage as G
+bpy.ops.wm.save_mainfile(); ok("les suites abandonnées se proposent au ménage, pas celles qui servent", len(G.inutiles()) >= 1 and not any(G._memes(os.path.dirname(bpy.path.abspath(i.filepath)), q[0]) for i in D.images if i.get("ak_affiche") and i.users for q in G.inutiles()), G.inutiles())
 # en volume : tout autour, de face sans son dos, en reflet
 import bmesh
 def boule(nom, x):
@@ -55,7 +66,7 @@ R_ = lambda c: c[0] > 3 * max(c[2], .02)
 ok("de face, puis en reflet : la gauche à gauche", R_(at(V, 12)) and bleu(at(V, 28)) and R_(at(V, 92)) and bleu(at(V, 108)), [at(V, x) for x in (12, 28, 92, 108)]); ok("tout autour : le milieu devant, et elle se répète", R_(at(V, 57)) and bleu(at(V, 63)) and bleu(at(V, 43)) and R_(at(V, 77)), [at(V, x) for x in (43, 57, 63, 77)])
 x1.rotation_euler.z = 3.14159; V = image(v); ok("de face : rien dans son dos", gris(tuple(round(q / max(at(V, 12)[0], .01) * .7, 2) for q in at(V, 12))), at(V, 12)); x1.rotation_euler.z = 0
 # annuler, reprendre, et sans l'extension
-choisit(x1); N.matiere(do="ORIGINE"); ok("on reprend la matière d'origine", K.portee(x1) is None and x1.active_material.name == "Gris"); ok("elle ne se range pas parmi les matières du projet", [q.name for q in P.liste()] == ["Gris"], [q.name for q in P.liste()])
+choisit(x1); N.matiere(do="ORIGINE"); ok("on reprend la matière d'origine", K.portee(x1) is None and x1.active_material.name == "Gris"); ok("elle ne se range pas parmi les matières du projet", sorted(q.name for q in P.liste()) == ["Autre", "Gris"], [q.name for q in P.liste()])
 ici = [image(v, f) for f in (0, 4)]; f, z = os.path.join(dos, "nu.blend"), os.path.join(dos, "nu_"); v.render.filepath = z + "##"; bpy.ops.wm.save_as_mainfile(filepath=f, copy=True)
 if bpy.app.binary_path:
     subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "--gpu-backend", "opengl", f, "-S", v.name, "-o", z + "##", "-F", "PNG", "-f", "0,4"], capture_output=True)

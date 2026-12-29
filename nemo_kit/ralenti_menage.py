@@ -6,7 +6,7 @@ import bpy
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, StringProperty
 from . import projet_lu, rangement
 
-NOM, IMAGE = re.compile(r".+ - ralenti( \d+)?"), re.compile(r"r_\d{6}\.(jpg|png)")
+NOM, IMAGE = re.compile(r".+ - (ralenti|images)( \d+)?"), re.compile(r"r_\d{6}\.(jpg|png)|compo_\d{5}\.png")        # et les compos affichées sur un objet 3D (compo_objet.py)
 VUS = 14                                                # lignes au plus dans la fenêtre
 
 
@@ -15,7 +15,7 @@ def _memes(a, b):
 
 
 def poids(d):
-    """Place prise par une suite, en octets, ou None si ce dossier contient autre chose que les images d'un ralenti : on n'y touche pas"""
+    """Place prise par une suite, en octets, ou None si ce dossier contient autre chose que nos images : on n'y touche pas"""
     vus, n = set(), 0
     try:
         for f in os.listdir(d):
@@ -75,7 +75,7 @@ class AK_RalentiDossier(bpy.types.PropertyGroup):
 
 
 class AK_OT_ralenti_menage(bpy.types.Operator):
-    "Effacer du disque les images des ralentis que ce projet ne lit plus. La place gagnée s'affiche, et rien ne part sans accord"
+    "Effacer du disque les images des ralentis, et des compos affichées sur un objet 3D, que ce projet ne lit plus. La place gagnée s'affiche, et rien ne part sans accord"
     bl_idname = "nemo_kit.ralenti_menage"
     bl_label = "Supprimer les ralentis inutilisés"
     bl_options = {"REGISTER"}                           # des fichiers effacés ne reviennent pas avec une annulation
@@ -117,7 +117,7 @@ class AK_OT_ralenti_menage(bpy.types.Operator):
         return {"FINISHED"} if faits else {"CANCELLED"}
 
 
-FIND = [("Supprimer les ralentis inutilisés…", "place disque, nettoyer, purge, effacer les images du ralenti, disk space, clean up", "nemo_kit.ralenti_menage", {}, 0)]
+FIND = [("Supprimer les ralentis inutilisés…", "place disque, nettoyer, images d'une compo sur un objet 3D, purge, effacer les images du ralenti, disk space, clean up", "nemo_kit.ralenti_menage", {}, 0)]
 
 
 def register():

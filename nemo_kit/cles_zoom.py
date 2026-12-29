@@ -29,6 +29,17 @@ def libre(a, b):
 
 def points(fc, a, b):
     """[(image, valeur, pente)], des deux clés comprises : la part du chemin faite à chaque image reste la même, mais elle multiplie"""
+    coupes = [q for q in fc.modifiers if not q.mute]     # un bruit posé sur la courbe reste par-dessus : il ne s'écrit pas dans les clés
+    for q in coupes:
+        q.mute = True
+    try:
+        return _points(fc, a, b)
+    finally:
+        for q in coupes:
+            q.mute = False
+
+
+def _points(fc, a, b):
     x0, y0, x1, y1 = a.co.x, a.co.y, b.co.x, b.co.y
     r, long_ = math.log(y1 / y0), x1 - x0
     val = lambda x: y0 * math.exp(r * (fc.evaluate(x) - y0) / (y1 - y0))

@@ -32,9 +32,12 @@ def choix():
     o = lay("B"); cles(o, (0, 1), (20, 3), p="location"); prend(o); a = V(o, 0, 20, "location"); ok("une position ne change pas", A.keys_zoom() == {"CANCELLED"} and np.allclose(a, V(o, 0, 20, "location")))
     o = lay("C"); cles(o, (0, 0), (20, 3)); prend(o); ok("depuis zéro : refusé, rien ne bouge", A.keys_zoom() == {"CANCELLED"} and len(T.curves_for(o, "scale")[0].keyframe_points) == 2)
     o = lay("D"); cles(o, (0, 2), (20, 2)); prend(o); ok("deux tailles pareilles : rien à faire", A.keys_zoom() == {"CANCELLED"})
+def bruit():
+    o = lay(); cles(o, (0, 1), (30, 20)); fc = T.curves_for(o, "scale")[0]; q = fc.modifiers.new("NOISE"); q.strength = 5; prend(o); A.keys_zoom(); L = [k.co.y for k in fc.keyframe_points]; X = [k.co.x for k in fc.keyframe_points]
+    ok("un bruit posé sur la courbe ne s'écrit pas dans les clés, et reste allumé", not q.mute and np.allclose(L, 20 ** (np.array(X) / 30), rtol=.005), L)
 def effet():
     o = lay(); i = fx.add(C, o, "transfo"); p = f'["{fx.prop(i, "sx")}"]'
     for f, v in ((0, 100.0), (30, 2000.0)): o[fx.prop(i, "sx")] = v; o.keyframe_insert(p, frame=f)
     for k in T.curves_for(o, p)[0].keyframe_points: k.interpolation = "LINEAR"
     prend(o); A.keys_zoom(); v = V(o, 0, 30, p); r = v[1:] / v[:-1]; ok("l'échelle d'un effet aussi", np.ptp(r) < .004, (r.min(), r.max()))
-for f in (droit, arriere, doux, choix, effet): essai(f)
+for f in (droit, arriere, doux, choix, bruit, effet): essai(f)

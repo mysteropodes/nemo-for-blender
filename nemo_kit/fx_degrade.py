@@ -11,11 +11,12 @@ PLACES = [f"p{k}" for k in range(1, MOST + 1)]
 
 
 def scatter(net, v, x, y):
-    """Le grain : chaque point tire sa place au sort le long du dégradé, autour de la sienne. Les couleurs se mêlent alors en pointillé, comme au pulvérisateur"""
+    """Le grain → f(part) : chaque point tire au sort s'il est déjà de la couleur suivante, d'après la part qu'elle a à cette place. À fond, il n'y a que des points francs, comme au pulvérisateur ; de loin, c'est le même dégradé"""
     size = v("gpoint").least(.1)
     cran = lambda q: net.math("FLOOR", q.v)
     n = net("ShaderNodeTexWhiteNoise", {"Vector": net.xyz(cran(x / size), cran(y / size), cran(v("gtirage")))}, noise_dimensions="3D").outputs["Value"]
-    return (N(net, n) - .5) * v("gforce") * .01
+    g = (v("gforce") * .01).least(0).most(.999)
+    return lambda f: ((f - N(net, n) * g) / ((g - 1) * -1)).least(0).most(1)
 
 
 def light(net, src, v, col, x, y, _opt):
@@ -23,12 +24,12 @@ def light(net, src, v, col, x, y, _opt):
     far = (ax * ax + ay * ay).least(.0001)
     line = (X * ax + Y * ay) / far
     t = line + v("genre").least(0).most(1) * (dist(X, Y) / far.root() - line)
-    t = t + scatter(net, v, x, y)
+    grain = scatter(net, v, x, y)
     c, soft = seen(net, col("c1")), (v("fondu") * .01).least(0).most(1)
     for k in range(1, MOST):                            # une étape après l'autre : passé sa place, chaque couleur recouvre celle d'avant
         a, b = v(PLACES[k - 1]) * .01, v(PLACES[k]) * .01
         b = b.least(a + .0001)
-        f = t.span(b - (b - a) * soft - .00005, b) * v("n").over(k + .5)
+        f = grain(t.span(b - (b - a) * soft - .00005, b)) * v("n").over(k + .5)
         c = net.mix(f.v, c, seen(net, col(COLORS[k])))
     return net.mix((v("opacite") * .01).v, src, seen(net, c, True))
 

@@ -1,8 +1,6 @@
 """Une compo affichée sur un objet 3D : un texte sur une boîte, un écran allumé, un logo qui se reflète.
 La compo est dessinée une fois en images, rangées à côté du projet, et l'objet les porte dans une matière de Blender : tout se rend sans Nemo Kit. Quand la compo change, on refait ses images."""
 import os
-import re
-import shutil
 import bpy
 from . import comp_lu, matiere3d, matiere3d_projet as projet
 from .decor_marques import scenes3d
@@ -20,6 +18,7 @@ PLACES = (("FACE", "De face", "Entière, sur la face avant de l'objet"), ("TOUR"
 CHOIX = "ak_affiche_choix"                               # sur la matière : place, taille en %, en boucle
 SOUS = "ak_affiche_sous"                                 # sur la matière : celle qui était dessous
 DEDANS = "ak_affiche_fond"                               # sur l'image : le fond de la compo y est-il ?
+CADENCE, MESURES = "ak_affiche_cadence", "ak_affiche_mesures"        # sur l'image : combien d'images de la compo par image de la scène, et sa largeur et sa hauteur
 
 
 # ---------------------------------------------------------------- quelles compos
@@ -34,16 +33,32 @@ def portee(o):
 
 
 # ---------------------------------------------------------------- ses images
-def images(c, fond):
-    """La suite d'images déjà faite de cette compo, avec ou sans son fond"""
-    return next((i for i in bpy.data.images if i.get(MONTRE) == c and bool(i.get(DEDANS)) == fond and os.path.exists(bpy.path.abspath(i.filepath))), None)
-
-
 def heures(c, scene):
     """[(image de la compo, fraction)] : une par image de la scène 3D, qui peut tourner à une autre cadence"""
     k = (c.render.fps / c.render.fps_base) / (scene.render.fps / scene.render.fps_base)
     n = max(1, round((c.frame_end + 1 - c.frame_start) / k))
     return [(c.frame_start + int(j * k + 1e-6), max(0.0, j * k + 1e-6 - int(j * k + 1e-6)) if k % 1 else 0.0) for j in range(n)]
+
+
+def _cadence(c, scene):
+    """Images de la compo par image de la scène 3D"""
+    return round(c.render.fps * scene.render.fps_base / (c.render.fps_base * scene.render.fps), 4)
+
+
+def _suite(c, fond, scene):
+    """La suite de cette compo faite pour cette cadence, avec ou sans son fond, même perdue ou plus à jour"""
+    return next((i for i in bpy.data.images if i.library is None and i.get(MONTRE) == c and bool(i.get(DEDANS)) == fond and i.get(CADENCE) == _cadence(c, scene)), None)
+
+
+def images(c, fond, scene):
+    """La suite d'images qui sert encore telle quelle : ses fichiers sont là, la durée et les mesures de la compo n'ont pas changé"""
+    i = _suite(c, fond, scene)
+    bon = i is not None and i["ak_n"] == len(heures(c, scene)) and list(i[MESURES]) == _mesures(c) and os.path.exists(bpy.path.abspath(i.filepath))
+    return i if bon else None
+
+
+def _mesures(c):
+    return [c.render.resolution_x, c.render.resolution_y]
 
 
 def chantier(c):
@@ -52,31 +67,58 @@ def chantier(c):
 
 
 def fichier(d, j):
-    return os.path.join(d, f"{j + 1:05d}.png")
+    return os.path.join(d, f"compo_{j + 1:05d}.png")
 
 
-def range_(c, fond, d, n):
-    """La suite de n images dessinées dans d devient celle de cette compo. Elle remplace la précédente là où elle est : tous les objets qui la montrent suivent"""
-    img = images(c, fond)
+def range_(c, fond, d, scene):
+    """Les images dessinées dans d deviennent celles de cette compo : tous les objets qui la montrent suivent.
+    Les anciennes restent sur le disque : une annulation ou une copie du projet peut encore les lire. « Supprimer les ralentis inutilisés » les propose"""
+    img, chemin = _suite(c, fond, scene), fichier(d, 0)
+    if bpy.data.filepath:                               # le projet et ses images se déplacent ensemble
+        try:
+            chemin = bpy.path.relpath(chemin)
+        except ValueError:                              # sur un autre disque, sous Windows
+            pass
     if img is None:
-        img = bpy.data.images.load(fichier(d, 0), check_existing=False)
+        img = bpy.data.images.load(chemin, check_existing=False)
         img.source, img.name = "SEQUENCE", c.name
-        img[MONTRE], img[DEDANS], img[FABRIQUE] = c, fond, True
+        img[MONTRE], img[DEDANS], img[FABRIQUE], img[CADENCE] = c, fond, True, _cadence(c, scene)
     else:
-        la = os.path.dirname(bpy.path.abspath(img.filepath))
-        for f in os.listdir(la):
-            if re.fullmatch(r"\d{5}\.png", f):          # les nôtres, et rien d'autre
-                os.remove(os.path.join(la, f))
-        for j in range(n):
-            shutil.move(fichier(d, j), fichier(la, j))
-        os.rmdir(d)
+        img.filepath = chemin
         img.reload()
-    img["ak_n"] = n
-    for m in bpy.data.materials:                        # la durée a pu changer
-        for t in m.node_tree.nodes if m.node_tree else ():
+    avant, img[MESURES], img["ak_n"] = list(img.get(MESURES, ())), _mesures(c), len(heures(c, scene))
+    L = [m for m in bpy.data.materials if MONTRE in m and _tient(m, img)]
+    for m in L:                                         # la durée a pu changer
+        for t in m.node_tree.nodes:
             if t.type == "TEX_IMAGE" and t.image == img:
-                t.image_user.frame_duration = n
+                t.image_user.frame_duration = img["ak_n"]
+    if avant and avant != _mesures(c):
+        _remesure(c, img, L)
     return img
+
+
+def _tient(m, img):
+    return any(t.type == "TEX_IMAGE" and t.image == img for t in m.node_tree.nodes)
+
+
+def _remesure(c, img, L):
+    """La compo a changé de forme : elle se replace sur chaque objet qui la montre"""
+    for o in bpy.data.objects:
+        if o.library is None and o.users_scene and any(projet.vraie(s) in L for s in o.material_slots):
+            projet.echange(o, lambda q, m: matiere(q, m, c, img, q.users_scene[0], *m[CHOIX]) if m in L else m)
+            matiere3d.refait(o)
+    _jette(L)
+
+
+def avec_fond(m):
+    """La compo que montre cette matière y a-t-elle son fond ?"""
+    return any(t.image.get(DEDANS) for t in m.node_tree.nodes if t.type == "TEX_IMAGE" and t.image is not None and MONTRE in t.image)
+
+
+def _jette(L):
+    for m in L:
+        if not m.users:
+            bpy.data.materials.remove(m)
 
 
 # ---------------------------------------------------------------- où elle se pose
@@ -125,15 +167,10 @@ def _image(net, img, u, v, taille, boucle, debut):
     return t.outputs
 
 
-def dessous(o):
-    """Sa matière, sans la compo qu'elle montre déjà"""
-    m = next((projet.vraie(s) for s in o.material_slots), None)
-    return m.get(SOUS) if m is not None and MONTRE in m else m
-
-
-def matiere(o, c, img, scene, place, taille, boucle):
-    """La matière de cet objet, avec la compo par-dessus sa couleur. Tout le reste de sa matière ne change pas"""
-    sous = dessous(o)
+def matiere(o, sous, c, img, scene, place, taille, boucle):
+    """Cette matière de l'objet, avec la compo par-dessus sa couleur. Tout le reste de la matière ne change pas"""
+    if sous is not None and MONTRE in sous:             # elle en montre déjà une
+        sous = sous.get(SOUS)
     m = sous.copy() if sous is not None else bpy.data.materials.new("Compo")
     m.name = f"{c.name} sur {o.name}"
     m[MONTRE], m[CHOIX], m[SOUS] = c, [place, taille, int(boucle)], sous
@@ -148,7 +185,7 @@ def matiere(o, c, img, scene, place, taille, boucle):
         nt.links.new(p.outputs[0], out.inputs["Surface"])
     n = p.inputs["Normal"]
     u, v, vue = _coin(net, o, place, c.render.resolution_x / c.render.resolution_y, n.links[0].from_socket if n.is_linked else net("ShaderNodeNewGeometry").outputs["Normal"])
-    t = _image(net, img, u, v, taille, boucle, scene.frame_start)
+    t = _image(net, img, u, v, taille, bool(boucle), scene.frame_start)
     q = p.inputs["Base Color"]
     nt.links.new(net.mix(t[1] if vue is None else net.math("MULTIPLY", t[1], vue), q.links[0].from_socket if q.is_linked else tuple(q.default_value), t[0]), q)
     return m
@@ -157,10 +194,8 @@ def matiere(o, c, img, scene, place, taille, boucle):
 def pose(o, c, img, scene, place, taille=100.0, boucle=False):
     """L'objet, ou chaque objet que porte ce groupe, montre cette compo. Son aspect reste : un chrome garde ses reflets"""
     vieilles = {m for m in projet.portees(o) if MONTRE in m}
-    projet.met(o, lambda q: matiere(q, c, img, scene, UV if place == UV and _deplie(q) else FACE if place == UV else place, taille, boucle))
-    for m in vieilles:
-        if not m.users:
-            bpy.data.materials.remove(m)
+    projet.met(o, lambda q, m: matiere(q, m, c, img, scene, UV if place == UV and _deplie(q) else FACE if place == UV else place, taille, boucle))
+    _jette(vieilles)
 
 
 def _deplie(o):

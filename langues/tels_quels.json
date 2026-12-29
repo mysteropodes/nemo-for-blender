@@ -1056,5 +1056,6 @@
 "Étiquette de couleur d'une collection → sa couleur dans le thème de Blender",
 "é, t, k",
 "ABES3IJKMHOPCTYXABEZHIKMNOPTYXaecoopyxsijvoij",
-"AK Écriture · "
+"AK Écriture · ",
+".+ - (ralenti|images)( \\d+)?"
 ]

@@ -49,8 +49,8 @@ def stopwatch(context, o, p):
         return
     if p == reperes.OPA:
         t.prepare_opacity(o)
-    if p.startswith('["fx') and p[2:-2] not in o:       # un réglage arrivé après l'effet, dans un projet d'avant : il n'est pas encore écrit
-        fx.complete(o)
+    if p.startswith('["fx') and p[2:-2] not in o:       # un réglage arrivé après l'effet, dans un projet d'avant : ni lui ni ses nœuds n'y sont encore
+        fx.rebuild(o)
     f = now
     v = expr_valeurs.raw(o, p, f) if expr_notes.on(o, p) and p != "location" else None
     b, q = porte(o, p)

@@ -28,28 +28,32 @@ def pose(o, m):
     for q in (o, *o.children_recursive):
         if aspects.numero(q) is not None:
             aspects.retire(q)
-    met(o, lambda _q: m)
+    met(o, lambda _q, _avant: m)
 
 
 def met(o, donne):
-    """À chaque corps q que commande cet objet, la matière donne(q). Ses aspects restent, par-dessus"""
-    L = matiere3d.corps(o)
-    for q in L:
-        matiere3d.deshabille(q)
-        if not q.material_slots:
-            if q.data.library is not None:
-                continue
-            q.data.materials.append(None)
-        if AVANT not in q:
-            q[AVANT] = "".join(s.link[0] for s in q.material_slots)
-            for n, s in enumerate(q.material_slots):
-                if s.link == "OBJECT" and s.material is not None:
-                    q[f"{AVANT}{n}"] = s.material
-        m = donne(q)
-        for s in q.material_slots:
-            s.link = "OBJECT"
-            s.material = m
+    """À chaque corps q que commande cet objet, donne(q, m) remplace chacune de ses matières m. Ses aspects restent, par-dessus"""
+    for q in matiere3d.corps(o):
+        echange(q, donne)
     matiere3d.refait(o)
+
+
+def echange(q, donne):
+    matiere3d.deshabille(q)
+    if not q.material_slots:
+        if q.data.library is not None:
+            return
+        q.data.materials.append(None)
+    if AVANT not in q:
+        q[AVANT] = "".join(s.link[0] for s in q.material_slots)
+        for n, s in enumerate(q.material_slots):
+            if s.link == "OBJECT" and s.material is not None:
+                q[f"{AVANT}{n}"] = s.material
+    L = [s.material for s in q.material_slots]
+    faites = {m: donne(q, m) for m in dict.fromkeys(L)}
+    for s, m in zip(q.material_slots, L):
+        s.link = "OBJECT"
+        s.material = faites[m]
 
 
 def posee(o):
