@@ -312,6 +312,11 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `fx_plus.py` | The effects added in 0.8. |
 | `guides2d.py` | Guides for frame-by-frame drawing: perspective, symmetry, curved ruler, predictive strokes. |
 | `strokes2d.py` | What the guides do to a finished stroke: mirror it, correct it, copy it to other drawings. |
+| `perspective.py` | The arithmetic of a background in perspective: a box and the camera that sees it, from its vanishing points. |
+| `perspective_suit.py` | Strokes that stay on their wall: the face each one was drawn on, and the way back when the background changes. |
+| `guides_decor.py` | The background in the view and in the floating bar: room, street, building, handles, figures, matching a picture. |
+| `cadrage.py` | A sheet larger than the picture, its start and end frames, and the comp that films them. |
+| `cadrage_ui.py` | The two frames in the view and in the floating bar. |
 | `relations.py` | What the strokes of a drawing are to each other: which one touches which, where, and on which side. |
 | `tint.py` | Colour follows the line: between two drawings, a fill stays attached to the strokes around it. |
 | `sans_kit.py` | Blending modes in the view of a Blender without Nemo Kit, written into the project when you save. |

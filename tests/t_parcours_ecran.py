@@ -1,6 +1,6 @@
 """Une leçon des parcours guidés, jouée du début à la fin avec de vrais gestes, au centre des cadres qu'elle montre : si le cadre est mal placé, le geste rate et l'étape n'avance pas.
 PART=<nom de la leçon>. Pour chaque étape : elle n'avance pas seule, l'élément est encadré, la bulle est dans la fenêtre et ne le couvre pas. À la fin : le projet est comme avant."""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.environ["AK_TESTS"])
 from parcours_aide import *
 
@@ -20,6 +20,14 @@ def coin_du(bas=False, marge=26):
     """Un coin du calque encadré, sans la marge du cadre : en haut à droite, ou en bas à gauche"""
     x0, y0, x1, y1 = r().rects[0]; return (x0 + marge, y0 + marge) if bas else (x1 - marge, y1 - marge)
 def survole(p, **m): return [lambda: ev(*p(), **m), rien, lambda: ev(p()[0] + 1, p()[1], **m), rien]
+def rond_lasso(part="TOURNE"):
+    """Une poignée du lasso, ou le milieu de ce qu'il tient"""
+    from bl_ext.user_default.nemo_kit import lasso_main as lm, lasso_vue as lv
+    g = G("VIEW_3D", "WINDOW")
+    with vue(): S = lv.ecran(bpy.context, lm.cible(bpy.context), lm.tenue(bpy.context).cadre)
+    p = S.mean(0) if part is None else lv.poignees(S)[part]
+    return g.x + p[0], g.y + p[1]
+def milieu_lasso(): return rond_lasso(None)
 def double():
     """Blender ne sait pas simuler un double-clic : sa commande, sur le calque que le premier clic a choisi"""
     with vue(): bpy.ops.nemo_kit.edit_text("INVOKE_DEFAULT")
@@ -87,6 +95,10 @@ def menu(fx, fy, d):
     la = lambda y=0: (milieu(0, fx, fy)[0], milieu(0, fx, fy)[1] - y)
     return [*cl(fx=fx, fy=fy), rien, rien, rien, lambda: ev(*la(d - 2)), rien, lambda: ev(*la(d)), rien, shot(f"{N}_menu"), lambda: clic(*la(d))]
 
+def flotte():
+    """Passe sur le bouton de la barre flottante : ses réglages s'ouvrent, le cadre va sur celui qu'on attend, et on y clique"""
+    return [lambda: ev(milieu()[0] - 2, milieu()[1]), rien, lambda: ev(*milieu()), rien, rien, rien, rien, shot(f"{N}_menu"), lambda: ev(*milieu()), rien, lambda: clic(*milieu())]
+
 
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
@@ -106,10 +118,12 @@ JEU = {
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
     "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(122), 40, 0))], [geste(lambda: presse(*ligne(95))), *police()]],     # la Taille est à 122 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
     "ecrire": [cl(fy=.19), menu(.73, .115, 40), gl(60, fx=.72, fy=.36), cl()],
+    "palette": [clic_a(130, 75), clic_a(96, 127), [*clic_a(20, 100), rien, rien, rien, shot("palette_roue"), geste(lambda: presse(*a_(60, 200))), rien, lambda: ev(700, 900), rien], [*clic_a(16, 75), rien, rien, rien, lambda: ev(*a_(60, 200)), rien, lambda: ev(*a_(60, 203)), rien, shot("palette_menu"), lambda: clic(*a_(60, 203)), rien, rien, rien, *tape("Film"), rien, shot("palette_dossier"), lambda: touche("RET"), rien, rien, lambda: touche("RET")]],
     "souligner": [cl(fy=.4), [*cl(fx=.73, fy=.69), rien, rien, *tape("2"), rien, rien, lambda: touche("RET")], menu(.73, .83, 80), cl(fx=.3, fy=.8), cl()],
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.317), cl(fx=.18, fy=.482), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
+    "lasso": [t("L"), trait([(830 + 150 * math.cos(q), 210 + 140 * math.sin(q)) for q in [i / 3 for i in range(19)]]), trait([(830, 220), (880, 260), (930, 300)]), [geste(lambda: tire(*rond_lasso(), 90, -30))], [geste(lambda: tire(*milieu_lasso(), 0, -160, alt=True))]],
     "intervalles": [cl(), t("T"), t("K"), t("RET")],
     "couleur": [cl(), cl(fx=.065, fy=.583), ou(300, 500), t("RET")],
     "precomp": [[*cl(0), rien, *cl(1, shift=True)], [precompose, rien, rien, rien, shot("precomp_fenetre"), lambda: touche("RET"), rien, rien, lambda: ev(880, 700), rien, rien, lambda: ev(882, 700), rien, rien, lambda: r().i == 1 and clic(882, 700)], gl(100, -40, fx=.25), t("G", shift=True, **CLE)],
@@ -124,6 +138,8 @@ JEU = {
     "rendu": [clic_a(120, 40), clic_a(120, 40), [*clic_a(60, 136), rien, rien, rien, lambda: ev(a_(60, 178)[0], a_(60, 178)[1]), rien, lambda: ev(*a_(60, 181)), rien, shot(f"{N}_menu"), lambda: clic(*a_(60, 181))], clic_a(20, 96)],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
+    "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte()],
+    "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
 }
 
 

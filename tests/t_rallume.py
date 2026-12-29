@@ -14,7 +14,7 @@ if os.environ.get("ETAPE") == "1":
 elif os.environ.get("ETAPE") == "2":
     import bl_ext.user_default.nemo_kit
     ok("Blender relancé : moteur", moteur()); js = sys.modules[K + ".js"]; M = glob.glob(os.path.join(bpy.utils.extension_path_user(K, path="moteur", create=True), "*"))
-    ok("une seule copie du moteur, rien à moitié écrit", js.lib()[1] is js.Mac or len(M) == 1, M)
+    ok("une seule copie du moteur, rien à moitié écrit", js.lib()[1] is js.Mac or len({os.path.basename(m).partition("-")[2] for m in M}) == len(M) >= 1 and not any(m.endswith("~") or ".tmp" in m for m in M), M)      # sous Windows, le lecteur de .riv se range au même endroit
 else:
     if os.path.isdir(P): shutil.rmtree(P)
     shutil.copytree(os.environ["BLENDER_USER_RESOURCES"], P, ignore=shutil.ignore_patterns("__pycache__")); vus = 0

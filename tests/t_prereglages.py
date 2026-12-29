@@ -85,6 +85,8 @@ ok("les livrés : quatre rayons, 31 préréglages au moins", len(R.ours()) == 4 
 o = calque("RECT", "Fondu", 0, 0, .3); T().pick(C, [o]); S3.frame_set(0); ops.preset_apply(name="@0/0"); S3.frame_set(25); ok("un fondu arrive à 100 %", abs(o["ak_opacite"] - 100) < .1, o["ak_opacite"]); S3.frame_set(0)
 for g, (name, Q) in R.ours().items():
     for key in Q:
-        o = calque("TEXT" if g == R.TEXT else "RECT", "Essai", 0, 0, .3); T().pick(C, [o]); r = ops.preset_apply(name=key)
+        o = calque("TEXT" if g == R.TEXT else "RECT", "Essai", 0, 0, .3); T().pick(C, [o])
+        if key.endswith("/WEIGHT"): o.data.body, o.data.font = "TOITOI", bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "police_variable.ttf"))      # la graisse ne bouge que sur une police variable, et Blender râle pour une lettre que la police n'a pas
+        r = ops.preset_apply(name=key)
         if r != {"FINISHED"} or not (T().curves_of(o) or fx_pile.stack(o) or o.get("ak_expr") or any("expr" in q for q in o.keys())): bad.append((key, r, list(o.keys())))
 ok("chaque livré se pose", not bad, bad[:4])

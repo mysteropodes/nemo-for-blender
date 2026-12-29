@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import EnumProperty
-from . import anim2d, brosses, bucket, canvas, espace, espace_ui, espace_vue, fichiers, flybar_bulle, flybar_vise, guides2d, pelure, rulers, strokes2d, viewer, vue_tournee
+from . import anim2d, brosses, bucket, cadrage_ui, canvas, espace, espace_ui, espace_vue, fichiers, flybar_bulle, flybar_vise, guides2d, guides_decor, pelure, rulers, strokes2d, viewer, vue_tournee
 from .comp import frame
 from .flybar_icones import glyph
 from .gfx import Pen, text, width
@@ -15,8 +15,9 @@ FILE = "barre_flottante.json"
 rgb = rulers.rgb                                        # pour les formes ; les mots et le curseur, eux, gardent la couleur telle quelle (flat)
 NAMES = {"brush": "Pinceau", "shadow": "Pinceau d'ombre", "sym": "Symétrie", "persp": "Perspective", "curve": "Règle courbe", "predict": "Trait prédictif", "multi": "Dessiner sur plusieurs images",
          "grid": "Grille", "look": "Filtre de vue", "flip": "Feuilleter", "mirror": "Vue en miroir", "pot": "Pot de peinture", "marks": "Traits d'ombre", "trim": "Couper aux croisements",
-         "box": "Choisir au rectangle", "lasso": "Choisir au lasso", **espace_ui.NAMES}
-END = ("grid", "look")
+         "box": "Choisir au rectangle", "lasso": "Choisir au lasso", "cadre": "Cadres de caméra", **espace_ui.NAMES}
+AILLEURS = {"E_": "espace", "D_": "decor2d", "C_": "cadrage"}      # les boutons qui ont leur propre commande
+END = ("cadre", "grid", "look")
 SETS = {"BRUSH": ("brush", "shadow", "sym", "persp", "curve", "predict", "multi", *END), "BUCKET": ("pot", "marks", *END), "ERASER": ("brush", "trim", *END), "G_LINE": ("brush", "sym", "persp", "multi", *END),
         "G_BOX": ("brush", "sym", "multi", *END), "G_CIRCLE": ("brush", "sym", "multi", *END), "STROKES": ("box", "lasso", *END)}
 ALWAYS = ("flip", "mirror") if vue_tournee.READY else ("flip",)      # vue en miroir : à partir de Blender 5.3
@@ -81,7 +82,7 @@ def get(context, k):
     if k in bar:
         return bar[k]
     a, n = k.split(".")
-    return getattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace}[a], n)
+    return getattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace, "d": s.ak_perspective, "c": s.ak_cadrage}[a], n)
 
 
 def put(context, k, v):
@@ -103,7 +104,7 @@ def put(context, k, v):
         bar[k] = v
     else:
         a, n = k.split(".")
-        setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace}[a], n, v)
+        setattr({"f": s.ak_flot, "pot": s.ak_pot, "b": b, "e": s.ak_espace, "d": s.ak_perspective, "c": s.ak_cadrage}[a], n, v)
         if k == "e.kind":
             espace_vue.show(context)                    # un plan qui se verrait par la tranche : la vue se tourne vers lui
 
@@ -133,11 +134,11 @@ def rows(context, k):
     if k == "sym":
         return [[("pick", "f.smode", picks("smode")), ("step", "f.sectors", "Secteurs", 2, 24, 1, "") if f.smode == "RADIAL" else ("bool", "f.extend", "Prolonger"), ("do", "R_sym", "Réinitialiser")]]
     if k == "persp":
-        return [[("pick", "f.pmode", picks("pmode")), ("step", "f.force", "Force", 5, 100, 5, " %"), ("bool", "f.rays", "Rayons"), ("bool", "f.lock", "Verrou"), ("do", "R_persp", "Réinitialiser")]]
+        return [[("pick", "f.pmode", picks("pmode")), ("step", "f.force", "Force", 5, 100, 5, " %"), ("bool", "f.rays", "Rayons"), ("bool", "f.lock", "Verrou"), ("do", "R_persp", "Réinitialiser")], *guides_decor.rangees(context.scene)]
     if k == "curve":
         return [[("pick", "f.ckind", picks("ckind")), ("do", "R_curve", "Réinitialiser")]]
-    if k == "multi":
-        return [[("pick", "f.scope", picks("scope"))]]
+    if k in ("multi", "cadre"):
+        return [[("pick", "f.scope", picks("scope"))]] if k == "multi" else cadrage_ui.rangees(context.scene)
     if k == "grid":
         return [[("step", "f.step", "Pas", 4, 500, 10, " px")]]
     if k == "look":
@@ -285,14 +286,15 @@ def place(context):
 
 
 def spots(context, at, u):
-    """[(nom, x, y, couleur, dans la vue)] : une fuite hors de la vue garde sa poignée au bord"""
+    """[(nom, x, y, couleur, dans la vue)] : une fuite hors de la vue garde sa poignée au bord, un cadre aussi quand son coin est sous la barre d'outils ou l'étagère des brosses"""
     x0, y0, x1, y1 = rulers.inner(context)
-    m, out = u(14), []
+    m, out, r = u(14), [], context.region
     for n, q, col in guides2d.handles(context.scene.ak_flot, tiles(context)):
         x, y = at(q)
         a, b = max(x0 + m, min(x1 - m, x)), max(y0 + m, min(y1 - m, y))
-        if (a, b) == (x, y) or n[0] == "v":
+        if (a, b) == (x, y) or n[0] == "v" or n[0] == "k" and -m < x < r.width + m and -m < y < r.height + m:
             out.append((n, a, b, col, (a, b) == (x, y)))
+    _zones["points"] = {n: (x, y) for n, x, y, _c, _in in out}
     return out
 
 
@@ -355,8 +357,8 @@ def _cross(_a, pos):
     a = np.array(((x - g[0]) / k, (g[3] - y) / k))
     p, L = Pen(), 46 / k
     at = lambda q: (lambda e: (e[0] + r.x, e[1] + r.y))(t.screen(g[0] + q[0] * k, g[3] - q[1] * k))
-    for i, d in enumerate(guides2d.axes(f, a)):
-        col = flat(guides2d.RING if i < int(f.pmode) else guides2d.PERSP, .85)
+    for d, c in guides2d.branches(f, a):
+        col = flat(c, .85)
         for e in (d, -d):
             guides2d.dash(p, at(a + e * L * .18), at(a + e * L * T().ui_scale()), col, u(1.1), u(5), u(3))
     p.flush()
@@ -381,7 +383,7 @@ def hit(context, x, y):
         if a <= x <= c and b <= y <= d:
             return act
     u, f = (lambda v: v * T().ui_scale()), context.scene.ak_flot
-    if (f.persp or f.sym or f.curve) and not espace.active(context):
+    if (f.persp or f.sym or f.curve or f.cadre) and not espace.active(context):
         at, _k = place(context)
         for n, a, b, _c, _in in reversed(spots(context, at, u)) if at else ():
             if math.hypot(a - x, b - y) < u(10) and not (f.lock and (n[0] == "v" or n == "horizon")):
@@ -490,7 +492,7 @@ class AK_OT_flybar(bpy.types.Operator):
             return self.end(context, True)
         if kind == "flag":
             put(context, h[1], not get(context, h[1]))
-            return self.end(context, h[1][0] in "fe")
+            return self.end(context, h[1][0] in "fedc")
         if kind == "do":
             return self.run(context, h[1])
         if kind == "add":
@@ -503,7 +505,7 @@ class AK_OT_flybar(bpy.types.Operator):
             self.v = get(context, h[1][1])
             context.window.cursor_modal_set("SCROLL_X")
         elif kind == "handle":
-            self.old = [(k, tuple(getattr(s.ak_flot, k))) for k in ("v1", "v2", "v3", "s0", "s1", "c0", "c1", "c2", "c3")]
+            self.old = guides2d.prise(s.ak_flot)
         elif kind == "grip":
             z = next(q for q in _zones[context.region.as_pointer()] if q[4] == ("grip",))
             self.off = self.x - z[0], self.y - z[3]
@@ -524,8 +526,8 @@ class AK_OT_flybar(bpy.types.Operator):
             guides2d.reset(context.scene.ak_flot, context.scene, k[2:])
         elif k == "LOOK":
             return bpy.ops.nemo_kit.brosses_open("INVOKE_DEFAULT")
-        elif k[:2] == "E_":
-            return bpy.ops.nemo_kit.espace(do=k)
+        elif k[:2] in AILLEURS:
+            return getattr(bpy.ops.nemo_kit, AILLEURS[k[:2]])(do=k)
         elif k == "CLEAR":
             return bpy.ops.nemo_kit.shades_clear()
         else:
@@ -576,8 +578,7 @@ class AK_OT_flybar(bpy.types.Operator):
                 keep()
             return {"FINISHED"} if "." in self.h[1][1] and not stop else {"CANCELLED"}
         if kind == "handle":
-            for k, v in self.old if stop else ():
-                setattr(s.ak_flot, k, v)
+            guides2d.lache(s.ak_flot, self.old, stop)
             return {"CANCELLED"} if stop else {"FINISHED"}
         keep()
         return {"CANCELLED"}
@@ -589,12 +590,11 @@ class AK_OT_flybar(bpy.types.Operator):
             put(context, k, max(lo, min(hi, self.v + round((x - self.x) / (4 * T().ui_scale())) * step)))
         elif kind == "handle":
             f, g = context.scene.ak_flot, frame(context)
-            for k, v in self.old:
-                setattr(f, k, v)
+            guides2d.rend(f, self.old)
             t = canvas.of(context, f=g)
             (a, b), (c, d) = t.flat(self.x, self.y), t.flat(x, y)
             z = (g[2] - g[0]) / context.scene.render.resolution_x
-            guides2d.move(f, self.h[1], (c - a) / z, (b - d) / z)
+            guides2d.move(f, self.h[1], (c - a) / z, (b - d) / z, event.shift)
         else:
             u = lambda v: v * T().ui_scale()
             z = next((q for q in _zones.get(context.region.as_pointer(), ()) if q[4] == ("none",) and abs(q[3] - q[1] - u(32)) < 2), None)

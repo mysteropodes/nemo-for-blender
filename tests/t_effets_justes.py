@@ -2,7 +2,7 @@
 import os, sys, math; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import fx, fx_clip, fx_juste, fx_pile
+from bl_ext.user_default.nemo_kit import folders, fx, fx_clip, fx_juste, fx_pile, precomp
 C, N = bpy.context, bpy.ops.nemo_kit
 def image(nom, trous=False):
     sc.render.film_transparent = trous; im = sc.render.image_settings; im.media_type, im.file_format, im.color_mode, im.color_depth = "IMAGE", "OPEN_EXR", "RGBA", "32"
@@ -28,6 +28,17 @@ for q, nom in ((1.0, "fine"), (0.0, "ancienne")):
         fx.save(o, [[i, "shadow", False]]); seul = image("sans"); fx.save(o, [[i, "shadow", True]]); s, v, w = n(seul), n(neuve), n(vieux)
         ok(f"{nom} : penché de {ang}, tout le calque se voit devant son ombre", v > .99 * s and s > 1000, (s, v)); avant(o, i)
         if ang < 0: ok(f"{nom} : un projet d'avant garde son image", w < .5 * s and ecart(image("encore"), vieux) < 1e-4, (w, s))
+
+# ---- l'ombre d'un dossier entier, ses deux calques écartés de son milieu
+rouge = lambda a: int(((a[..., 0] > .5) & (a[..., 1] < .2)).sum())
+for neuve in (True, False):
+    compo(480, 270, (1, 1, 1)); L = [neuf("RECT", (1, 0, 0), .3, .5) for _ in range(2)]; L[0].location.x, L[1].location.x = -1.2, 1.2; k = precomp.ctl(folders.new(C, L, "Boite"))
+    i = ajoute(k, "shadow", direction=90.0, distance=60.0, lissage=8.0, opacite=100.0, couleur=(0, 0, 1, 1))
+    if not neuve: avant(k, i)
+    for ang in (0, 50, -50):
+        k.rotation_euler = (0, math.radians(ang), 0); a = image(f"dossier{ang}"); fx.save(k, [[i, "shadow", False]]); s, v = rouge(image("sans")), rouge(a); fx.save(k, [[i, "shadow", True]])
+        if neuve: ok(f"dossier penché de {ang} : ses calques se voient devant son ombre", v > .99 * s > 1000 and ((a[..., 2] > .5) & (a[..., 0] < .2)).sum() > 1000, (s, v))
+        elif ang: ok(f"dossier d'un projet d'avant, penché de {ang} : son image d'alors", v < .8 * s, (s, v))
 
 # ---- luminosité et contraste, sur le calque puis par un calque d'effets
 def paire(lum, con, trous=False, op=100.0):

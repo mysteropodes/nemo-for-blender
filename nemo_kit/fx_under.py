@@ -1,7 +1,7 @@
 """Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit."""
 import bpy
 from .comp_lu import frames
-from . import fx_flou
+from . import fx_flou, fx_juste
 from .fx_geo import border, join, px, soft
 from .fx_build import material
 from .fx_pile import prop
@@ -64,7 +64,10 @@ def build(b, c, want):
             if kind == "shadow":
                 t, d = net.math("RADIANS", v("direction")), px(net, v("distance"))
                 x, y = net.math("MULTIPLY", net.math("SINE", t), d), net.math("MULTIPLY", net.math("COSINE", t), d)
-            lay(s, x, y, rank * .0005)
+            if kind == "shadow" and fx_juste.est(b.parent or b, i):
+                out.append(fx_juste.dessous(net, s, inst, net.xyz(x, y, rank * .0005)))
+            else:
+                lay(s, x, y, rank * .0005)
         elif kind == "stroke":
             half = net.math("MULTIPLY", v("largeur"), .005)
             edge = net("GeometryNodeMeshToCurve", {0: solid, 1: border(net)}).outputs[0]

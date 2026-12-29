@@ -37,3 +37,19 @@ def pose(net, shape, off):
     q = net("ShaderNodeSeparateXYZ", {0: off}).outputs
     shape = net("GeometryNodeSetPosition", {0: shape, "Offset": net.xyz(q[0], q[1], 0.0)}).outputs[0]
     return shape, net.xyz(0.0, 0.0, q[2])
+
+
+def dessous(net, shape, inst, off):
+    """L'ombre d'un dossier entier, décalée dans son dessin. Son origine se met sur celle du calque le plus loin de la caméra, un rien plus bas : elle passe derrière tous"""
+    cam = net("GeometryNodeObjectInfo", {0: net("GeometryNodeInputActiveCamera").outputs[0]}, transform_space="RELATIVE").outputs["Rotation"]
+    vue = net("FunctionNodeRotateVector", {0: (0.0, 0.0, -1.0), 1: cam}).outputs[0]
+    ici = net("GeometryNodeInputPosition").outputs[0]
+    loin = net("ShaderNodeVectorMath", {0: ici, 1: vue}, operation="DOT_PRODUCT").outputs["Value"]
+    tri = net("GeometryNodeSortElements", {0: inst, "Sort Weight": loin}, domain="INSTANCE").outputs[0]
+    n = net.math("SUBTRACT", net("GeometryNodeAttributeDomainSize", {0: inst}, component="INSTANCES").outputs["Instance Count"], 1.0)
+    bout = net("GeometryNodeSampleIndex", {0: tri, "Value": ici, "Index": n}, data_type="FLOAT_VECTOR", domain="INSTANCE").outputs[0]
+    q = net("ShaderNodeSeparateXYZ", {0: bout}).outputs
+    d = net("ShaderNodeSeparateXYZ", {0: off}).outputs
+    ou = net.xyz(q[0], q[1], d[2])
+    shape = net("GeometryNodeSetPosition", {0: shape, "Offset": net("ShaderNodeVectorMath", {0: off, 1: ou}, operation="SUBTRACT").outputs[0]}).outputs[0]
+    return net("GeometryNodeTranslateInstances", {0: net("GeometryNodeGeometryToInstance", {0: shape}).outputs[0], "Translation": ou, "Local Space": False}).outputs[0]

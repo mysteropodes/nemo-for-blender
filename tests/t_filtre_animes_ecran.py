@@ -14,7 +14,7 @@ def cree():
         for n in ("Fixe", "Bouge", "Calcule", "Dedans", "Cache"): N.add_layer("EXEC_DEFAULT", kind="RECT"); C.object.name = n; C.object.scale = (.2, .2, 1)
         c = folders.new(C, [O("Dedans"), O("Cache")], "Lot"); c.ak_ouvert = True; D["c"] = c.name
         for n in ("Bouge", "Dedans"): O(n).keyframe_insert("location", frame=1)
-        O("Calcule")[expr_notes.KEY] = json.dumps({"location": {"src": "value", "on": True}}); T.pick(C, [])
+        O("Calcule")[expr_notes.KEY] = json.dumps({"location": {"t": "value", "on": True}}); T.pick(C, [])
 pas(cree, *att, lambda: ok("au départ, tout est là", {"Fixe", "Bouge", "Calcule", "Dedans", "Cache"} <= liste(), liste()))
 pas(lambda: ok("la commande allume le filtre", N.only_animated() == {"FINISHED"} and S().ak_anim_only), *att, shot("fa_1"), lambda: ok("seuls restent les calques animés, et le dossier qui en contient un", arbre() == {"Bouge", "Calcule", "Dedans", D["c"]} and liste() == {"Bouge", "Calcule", "Dedans"}, (arbre(), liste())))
 pas(lambda: setattr(K(), "ak_ouvert", False), *att, lambda: ok("dossier replié : il reste", D["c"] in arbre() and "Dedans" not in arbre(), arbre()), lambda: setattr(K(), "ak_ouvert", True))

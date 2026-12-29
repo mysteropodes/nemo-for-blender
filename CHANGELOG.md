@@ -4,6 +4,7 @@
 
 **New**
 - **Export an image sequence in more formats**: 8 or 16-bit PNG, 16 or 32-bit EXR, 16-bit TIFF and JPEG, in *Export as Image Sequence*. EXR keeps what is brighter than white, in linear colors, for grading and compositing.
+- **See which keyframes you hold**: in the timeline, the line between two selected keyframes turns blue and thicker, then orange while you drag them.
 - **Remove Black**, a new effect: smoke, fire, sparks or lens flares filmed on black become transparent, without a dark fringe. One setting for the strength, one for how much of the darkest tones goes away.
 - **Copy the displayed frame**: in the same menu as *Save Frame…*, with or without the background, to paste it in a message or another program.
 - **Project Fonts**, in the *Text* panel and the project menu: the fonts of the whole project and the missing ones, a search among the fonts of your computer, and one font replaced by another everywhere at once.
@@ -15,6 +16,8 @@
 - **Touch up a cutout over several frames**: *Touch Up the Cutout*, in the Layer menu. Paint to keep, Alt to remove; the touch-up follows the subject on the frames around it. The old masks stay on disk, undo brings them back.
 - **Keep working while it renders**: exports and the render queue now run in a second Blender, without a window, on a copy of your project. What you change afterwards does not go into the file. The progress shows above the comp and in the *Render* tab, with the time left and a button to stop. Start another export meanwhile: it waits for its turn. Closing Blender does not stop a render that has started.
   Good to know: it takes its share of memory and graphics card, so a heavy project slows both down. Turn off *Render in the background* in the *Render* tab to go back to the previous way. The GIF export and the versions sent to Kitsu still render in the open Blender.
+- **Lasso** in 2D Animation, in the toolbar or with L: surround part of a drawing, freehand or click by click, and only that part is taken. Strokes and fills are cut right at the edge of the lasso, the rest stays where it was. Drag it, rotate it, scale it, drag with Alt for a copy, press Delete to erase it; right-click for flipping, order, colors or a new layer. Shift adds to the selection. In the properties: strokes and fills together, or only one of them.
+  Good to know: it works on the displayed drawing of one layer at a time, and nothing is cut until you do something with the selection.
 - **Correct several drawings at once**: select cells in 2D Animation, *Correct Together*, then fix one drawing with your usual tools: eraser, points, sculpting, color, new strokes. *Apply to N Drawings* carries it over to the matching strokes of the others, turned and scaled with each pose. It can fade with distance, and inbetweens follow.
   Good to know: a color poured with the bucket is not carried over; the bucket has its own command for that.
 - **Video proxies**: *Video Proxies › Create for All Heavy Videos*, in the Layer menu and the project menu. A lighter copy is made in the background and stands in for the video while you work, so scrubbing 4K footage stays smooth. Saved projects and exports always use the original.
@@ -39,6 +42,10 @@
 - **Footage color and transparency**: *Footage Color and Transparency…*, in the Layer menu. Choose the color space the file was saved in, and how its transparency reads: straight, matted with black (dark edges go away), inverted, or none. Every layer that shows the file changes, effects included.
 - **Split at every shot change**: one command, in the Layer menu, finds the cuts of an edited video and splits the layer at each of them. A dissolve or a fade is not a cut: nothing is split there.
 - **Copy and paste a text's style**: in the Edit menu, font, size, spacing, variable font settings, color and outline go from one text to the others. Their words, alignment and animation stay.
+- **Palettes in folders, and a library for every project**: in the *Palette* panel, put your palettes in folders, and folders in folders. The new *Library* tab keeps the ones you want in all your projects: one click copies a palette into the open project, and *Update from Library* brings its new colors to the linked layers. *Save to a File…* writes `.ase`, `.gpl`, `.css` or `.txt`, one palette or all of them; an `.ase` with several groups opens as several palettes.
+  Good to know: a project keeps its own copy of its palettes, so it stays whole on a computer without the library. The library is made of ordinary folders and `.ase` files you can copy or share.
+- **Pick Up Comp Colors sees everything**: it now also reads the colors of your 2D drawings (lines, fills, both ends of a gradient) and links them: change a swatch and every drawing of the layer follows, inbetweens included. Select a placed comp or a folder to pick up only what it holds. Pick up again, with the round arrow next to the palette's name, and the same palette receives the new colors instead of a second one being made.
+  Good to know: a stroke painted with several colors is left out, and a stroke drawn later is linked the next time you pick up.
 - **Snap keyframes to the current time**: a new button above the timeline, next to the other keyframe tools. Select keyframes on one or more layers and click: the first one of each layer comes to the playhead, the others follow. Click again and each property snaps too. With Shift the last keyframe lands there instead; with Alt everything moves as one block.
 - **Reverse the motion**: the button beside it plays the selected keyframes backwards, easing included, so an entrance becomes an exit and the layer that came last leaves first. With Alt, each layer is reversed in place. Both are also in *Arrange Keyframes*, by right-clicking a keyframe, where *Reverse the order in time* is now called *Reverse Each Property Separately*.
 - **An exit from the entrance**: select the keyframes of an entrance and click the new button: they are copied backwards from the playhead, easing included, and the entrance stays as it is. The last layer in is the first out; with Alt, the first in leaves first. With Shift the exit ends at the playhead. If the playhead is still inside the entrance, the exit is placed at the end of the layers.
@@ -50,6 +57,10 @@
   - Masks, folders, hidden layers, blending modes, blurs, drop shadows, gradients, images and text come along. Guide layers are there too: you see them in the comp, never in the render.
   - A shot made of a single frame is held for five seconds, so you can animate it.
   Left out, and said so: sounds, scripts, embedded videos, symbol tints, glows and bevels. Art brushes and patterned strokes become plain strokes. A motion tween with an editable path keeps its first pose. Files saved before 2010 must first be saved again by their own application.
+- **A background in perspective to draw in**: in 2D Animation, *Perspective* in the floating bar now offers a room, a street or a building. Drag its corners, the horizon or the vanishing points. Your strokes run toward the vanishing points and stay on their wall: change the background and the drawing follows, filled colors and inbetweens included. *Add a Figure* gives the scale, and *Match a Picture* fits the background to a photo placed below.
+  Good to know: hold Shift to draw freehand. The background is a guide: it is not in the export. Strokes drawn before the background, on a locked layer, or away from its walls stay where they are.
+- **Camera frames for boards and layouts**: the *Camera Frames* button of the floating bar makes the sheet larger than the picture (margin, pan, vertical move) and shows a start frame and an end frame, with safe zones and thirds. *Create the Shot* opens a comp where the camera goes from one to the other, with ordinary keyframes you can edit.
+- Two guided lessons for them, in the Help menu.
 
 **Changed**
 - **Renders much faster**: a comp without lights no longer computes 3D shadows nobody sees. The picture is the same to the last bit, in renders and in the preview, and old projects benefit too.
@@ -57,6 +68,7 @@
 
 **Fixed**
 - In a project saved by an earlier version, an effect setting added since then now works right away, and so does its stopwatch.
+- In a new expression, a layer's `active` follows its duration at each frame, whatever the playhead position, and a comp name that does not exist is reported instead of reading a layer of the open comp. Expressions already in your projects keep their result.
 - The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
@@ -67,7 +79,7 @@
 - In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
 - Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
 - **Brightness and Contrast** on an effects layer now does what it does on a layer: it counted a hundred times too little.
-- The shadow of a layer turned in 3D stays behind it: depending on the angle, it covered the layer.
+- The shadow of a layer or a folder turned in 3D stays behind it: depending on the angle, it covered the layers.
   In your existing projects, these two effects keep their picture as it was. To get the right one, remove the effect and add it again.
 - **Stroke without a fill in a placed comp**: the stroke took the color of the layer instead of its own. In an existing project, turn the stroke off and on in the original comp.
 - **Stroke made of small crossing paths**: some small drawings, such as the bars of a window, were filled in completely.

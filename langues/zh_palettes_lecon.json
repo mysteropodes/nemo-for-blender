@@ -1,0 +1,14 @@
+{
+"Colline": "山丘",
+"Une palette pour tout le film": "整部影片共用一个调色板",
+"Relève les couleurs": "提取颜色",
+"Clique sur « Relever les couleurs de la compo ». Le menu à gauche du nom l'a aussi.": "点击“拾取合成颜色”。名称左侧的菜单中也有此命令。",
+"Donne une teinte au soleil": "给太阳换一种颜色",
+"Il est choisi : clique sur une autre pastille, il en prend la couleur.": "它已被选中：点击别的色块，它就会变成那种颜色。",
+"Change la teinte": "更改颜色",
+"Clique sur la première couleur et prends-en une autre : les calques reliés suivent.": "点击第一个颜色并选择另一种：已链接的图层会跟随变化。",
+"Range la palette": "整理调色板",
+"Ouvre le menu à gauche du nom, puis Ranger dans un dossier. Écris un nom de dossier et valide.": "打开名称左侧的菜单，选择“放入文件夹”。输入文件夹名称并确认。",
+"L'onglet Bibliothèque garde une palette pour tous tes projets. Le même menu l'enregistre dans un fichier à envoyer.": "“库”标签页可为所有项目保存调色板。同一菜单还能将它保存为可发送的文件。",
+"Relever des couleurs, les relier aux calques, ranger la palette": "提取颜色、链接到图层、整理调色板"
+}

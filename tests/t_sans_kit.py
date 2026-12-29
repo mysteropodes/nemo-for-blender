@@ -219,6 +219,15 @@ def brosses_textures():   # une matière, un motif, des tampons et une mine de c
         d = bucket.shown(o.data.layers[0], 1); g = types.SimpleNamespace(P=list(np.c_[np.linspace(30, 290, 60), 26 + 42 * i + 8 * np.sin(np.linspace(0, 6, 60))]), F=[1.0] * 60, H=list(np.arange(60) * .01), r=14 / tp.PX, wide=tp.PX, home=home, kind="BRUSH", closed=False)
         t = br.start(types.SimpleNamespace(color=(1, .5, .1), strength=.9)); t.b = {**bt.DE_BASE, **k}; t.write(d, len(d.strokes), g, True)
     anim2d.touch(o); br.pick(br.PLAIN); print("ENCRE", o.modifiers[paint.MOD].node_group.name)
+@essai
+def decor():      # une pièce en perspective, un dessin tenu à son mur, l'horizon bougé, les cadres de caméra : rien d'autre que le dessin ne se rend
+    from bl_ext.user_default.nemo_kit import anim2d, bucket, guides2d, guides_decor as gd, paint, traits_pose as tp
+    o = paint.new_layer(C); C.view_layer.update(); _go, home = tp.plane(o, sc); sc.frame_set(1); sc.ak_perspective.kind = "ROOM"; d = bucket.shown(o.data.layers[0], 1)
+    for i, Q in enumerate(([(170, 60), (290, 50), (290, 120), (170, 112), (170, 60)], [(120, 160), (160, 172), (200, 160)])):
+        d.add_strokes([len(Q)]); d.set_types(type="POLY", indices=[i]); gd_ = home(np.array(Q, float))
+        for p, xy in zip(d.strokes[i].points, gd_): p.position, p.radius, p.opacity = (*xy, 0), .03, 1
+        gd.tient(sc, o, d, [i], 1)
+    f = sc.ak_flot; vieux = guides2d.prise(f); guides2d.rend(f, vieux); guides2d.move(f, "horizon", 0, 12); guides2d.lache(f, vieux, False); f.cadre = True; anim2d.touch(o); print("FACES", [a.value for a in d.attributes["ak_face"].data])
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k
