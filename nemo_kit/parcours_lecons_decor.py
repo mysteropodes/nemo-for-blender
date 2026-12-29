@@ -28,11 +28,10 @@ def flot(k, *act):
 
 def poignee(n):
     """Une poignée posée sur la compo"""
-    w, a, r = at.view()
-    p = next((q for k, q, _c in guides2d.handles(S().ak_flot) if k == n), None)
-    if p is None:
+    w, _a, r = at.view()
+    if n not in flybar._zones.get("points", ()):
         return at.framed()
-    (x, y), m = at.point(*p), 18 * T().ui_scale()
+    (x, y), m = flybar._zones["points"][n], 18 * T().ui_scale()
     return at.place(w, r, x - m, y - m, x + m, y + m)
 
 

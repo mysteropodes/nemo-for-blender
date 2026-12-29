@@ -355,7 +355,7 @@ class AK_OT_stroke(Geste, bpy.types.Operator):
 
     def invoke(self, context, event):
         o, s, f = context.object, context.scene, context.scene.ak_flot
-        lay, libre = o.data.layers.active, event.shift and tool(context) == "BRUSH"
+        lay, libre = o.data.layers.active, getattr(event, "shift", False) and tool(context) == "BRUSH"
         if libre and not guides_decor.allume(s):         # Maj lisse les traits, comme dans Blender ; dans un décor, elle dessine à main levée
             return {"PASS_THROUGH"}
         if lay.lock or lay.hide:

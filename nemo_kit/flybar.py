@@ -286,14 +286,15 @@ def place(context):
 
 
 def spots(context, at, u):
-    """[(nom, x, y, couleur, dans la vue)] : une fuite hors de la vue garde sa poignée au bord"""
+    """[(nom, x, y, couleur, dans la vue)] : une fuite hors de la vue garde sa poignée au bord, un cadre aussi quand son coin est sous la barre d'outils"""
     x0, y0, x1, y1 = rulers.inner(context)
     m, out = u(14), []
     for n, q, col in guides2d.handles(context.scene.ak_flot, tiles(context)):
         x, y = at(q)
         a, b = max(x0 + m, min(x1 - m, x)), max(y0 + m, min(y1 - m, y))
-        if (a, b) == (x, y) or n[0] == "v":
+        if (a, b) == (x, y) or n[0] == "v" or n[0] == "k" and math.hypot(a - x, b - y) < u(70):
             out.append((n, a, b, col, (a, b) == (x, y)))
+    _zones["points"] = {n: (x, y) for n, x, y, _c, _in in out}
     return out
 
 
