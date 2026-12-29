@@ -60,6 +60,7 @@
 
 **Fixed**
 - **Blend modes in a render or an export**: a layer that was off at the playhead when the render started, because it begins later or was already over, stayed missing from the whole film.
+- **Blender could crash when quitting** after showing or playing a comp with blend modes. The pictures kept for the view are now given back before it closes.
 - **The playback preview survives closing the project.** Its frames are also kept on disk: reopen the project and they come back without computing anything. A frame that would look different is never reused: another setting, another file, another version of the kit or of Blender. It cleans up by itself: a tenth of the disk at most (50 GB), the oldest frames leave first, those unused for a month too, and 10 GB always stay free. Size, folder and an off switch are next to *Preview in Memory*.
 - The memory of the preview is now chosen from your machine instead of 1 GB; type a number to set it yourself.
 - Playing text layers while they are selected is faster: the panels measured the text eleven times per frame.

@@ -103,8 +103,17 @@ def _image(scene, *_a):
         refresh_visibility(scene)
 
 
+@bpy.app.handlers.persistent
+def _adieu(*_a):
+    """Rend toutes les toiles tant que Blender tient debout : gardées jusqu'à la fin de Python, elles le font tomber quand il se ferme. Un lissage interrompu rend les siennes à la réserve en s'arrêtant : elle se vide donc en dernier"""
+    _view.clear()
+    _shaders.clear()
+    _pool.clear()
+
+
 HOOKS = (("depsgraph_update_post", _watch), ("render_pre", _image), ("frame_change_post", _frame), ("undo_post", _undone), ("redo_post", _undone), ("load_post", _loaded),
-         ("save_pre", _saving), ("save_post", _saved), ("save_post_fail", _saved), ("render_init", _before), ("render_complete", _after), ("render_cancel", _after))
+         ("save_pre", _saving), ("save_post", _saved), ("save_post_fail", _saved), ("render_init", _before), ("render_complete", _after), ("render_cancel", _after),
+         ("exit_pre", _adieu))
 _handle = None
 
 
@@ -127,6 +136,4 @@ def unregister():
     if _handle:
         bpy.types.SpaceView3D.draw_handler_remove(_handle, "WINDOW")
         _handle = None
-    _shaders.clear()
-    _pool.clear()
-    _view.clear()
+    _adieu()

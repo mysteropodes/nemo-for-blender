@@ -564,6 +564,7 @@ f modes_survol calque
 f modes_survol dossier
 f voir expr
 f apercu_moteur simple
+f fusion_quitte
 f apercu_moteur lourd
 f apercu_moteur formes
 f apercu_medias
