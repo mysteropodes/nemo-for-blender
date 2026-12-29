@@ -61,6 +61,12 @@ if G:
     lit = lambda: (lu(dr, next(iter(bucket.groups(dr).values()))[0]), lu(dr, [q for q in range(len(dr.strokes)) if len(dr.strokes[q].points) == 7][0])); a0, b0 = lit()
     g.move(f, "horizon", 0, 70); a1, b1 = lit(); ok("l'aplat suit ses traits", not near(b0, b1, 8) and ecart(a1, b1) < ecart(a0, b0) + 2, (ecart(a0, b0), ecart(a1, b0), ecart(a1, b1)))
     g.move(f, "horizon", 0, -70)
+# les intermédiaires d'un intervalle suivent comme les poses clés
+from bl_ext.user_default.nemo_kit import inbetween
+g2_ = bpy.data.grease_pencils.new("i"); o2 = bpy.data.objects.new("i", g2_); s.collection.objects.link(o2); bpy.context.view_layer.update(); l2 = g2_.layers.new("a"); oo, hh, gg = o, home, go; o = o2; go, home = st.plane(o2, s)
+for k, dx in ((1, 0), (9, 80)): trait(l2.frames.new(k).drawing, [(x + dx, y) for x, y in ((900, 400), (1000, 420), (1050, 520), (1000, 600))])
+inbetween.fill(o2, 1, 9); dm = lambda: next(k.drawing for k in l2.frames if k.frame_number == 5); a = lu(dm(), 0); D = gd.lit(s); ok("un intermédiaire garde la face", ps.tient(dm()) is not None)
+g.move(f, "horizon", 0, 60); ok("l'intermédiaire suit", near(lu(dm(), 0), att(D, gd.lit(s), a, 3), .2), (a[0], lu(dm(), 0)[0])); g.move(f, "horizon", 0, -60); o, home, go = oo, hh, gg
 # personnages, calage, profondeur
 bpy.ops.nemo_kit.decor2d(do="D_MAN"); ok("un personnage", len(d.gens) == 1 and "g0" in P(), P().get("g0"))
 q = P()["g0"]; g.move(f, "g0", 60, -30); ok("il se promène sur le sol", near(P()["g0"], q + (60, -30), .1)); a = pp.debout(gd.lit(s), pp.camera(gd.lit(s)), *d.gens[0].at)

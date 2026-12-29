@@ -484,6 +484,8 @@ g objets3d
 g matiere3d
 g cycle
 g couleur
+g decor
+g cadres
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3

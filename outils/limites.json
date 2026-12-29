@@ -660,6 +660,7 @@
    "parcours_gestes",
    "parcours_lecons",
    "parcours_lecons_2d",
+   "parcours_lecons_decor",
    "parcours_lecons_3d",
    "parcours_lecons_calques",
    "parcours_lecons_outils",
