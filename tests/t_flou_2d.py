@@ -54,7 +54,7 @@ else:
         loin = np.abs(b - VRAIE[v]); ok(f"flou de {v} pixels : la même image qu'une vraie carte", par != "Blender" and loin.max() < 8, (par, round(float(loin.mean()), 2), round(float(loin.max()), 1)))
         if SIMULE and np.abs(a - VRAIE[v]).max() > 5:
             print("INFO", v, "pixels : la simulation de cette machine étale plus le flou de Blender qu'une vraie carte ; écart avec elle", (moyen, pire)); continue
-        ok(f"flou de {v} pixels : la même image que Blender, bords compris", moyen < 2 and pire < 26, (moyen, pire))
+        ok(f"flou de {v} pixels : la même image que Blender, bords compris", moyen < 2 and pire < (26 if SIMULE else 16), (moyen, pire))
     O.add_layer("EXEC_DEFAULT", kind="RECT"); q = C.object; q.scale = (.1, .1, 1); q.location.z += .5; q.active_material.ak_mode = "SCREEN"; o[r] = 20.0; o.update_tag(); C.view_layer.update()
     par, moyen, pire = ecart("fusion")[:3]; ok("fond transparent et mode de fusion : les bords s'assombrissent comme dans Blender", par != "Blender" and moyen < 2.5 and pire < 26, (par, moyen, pire))
     o[r] = 150.0; o.update_tag(); exporte("fort", "RAPIDE"); ok("un flou très fort : Blender", rendu_2d.dernier["par"] == "Blender", rendu_2d.dernier)
