@@ -40,8 +40,8 @@ def _etire(tex, b):
     gpu.state.blend_set("NONE")
     sh.bind()
     sh.uniform_float("pas", (r[0] / tex.width, r[1] / tex.height))
+    sh.uniform_sampler("img", tex)                      # avant l'entier : en 5.3, poser une texture l'efface
     sh.uniform_int("n", max(1, min(6, round(max(r) + .25))))
-    sh.uniform_sampler("img", tex)
     batch_for_shader(sh, "TRI_FAN", {"pos": [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "tex": [(0, 0), (1, 0), (1, 1), (0, 1)]}).draw(sh)
 
 

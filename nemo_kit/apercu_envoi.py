@@ -18,12 +18,12 @@ _garde = {}                                             # nuanceurs, et la faço
 def _nuanceur(facon):
     if facon not in _garde:
         i = gpu.types.GPUShaderCreateInfo()
-        i.push_constant("INT", "haut")
+        i.push_constant("FLOAT", "haut")                 # pas un entier : en 5.3, Blender l'oublie quand une texture se pose après lui
         i.sampler(0, FACONS[facon][1], "img")
         i.vertex_in(0, "VEC2", "pos")
         i.fragment_out(0, "VEC4", "c")
         i.vertex_source("void main() { gl_Position = vec4(pos, 0.0, 1.0); }")
-        i.fragment_source("void main() { ivec2 p = ivec2(gl_FragCoord.xy); p.y = haut - 1 - p.y; " + FACONS[facon][2]
+        i.fragment_source("void main() { ivec2 p = ivec2(gl_FragCoord.xy); p.y = int(haut) - 1 - p.y; " + FACONS[facon][2]
                           + " c = vec4(float(u & 255u), float((u >> 8) & 255u), float((u >> 16) & 255u), float(u >> 24)) / 255.0; }")
         sh = gpu.shader.create_from_info(i)
         _garde[facon] = sh, batch_for_shader(sh, "TRIS", {"pos": [(-1, -1), (3, -1), (-1, 3)]})
@@ -49,7 +49,7 @@ def separe(passage, facon, tex=None):
     with gpu.types.GPUFrameBuffer(color_slots=[tex]).bind():
         gpu.state.blend_set("NONE")
         sh.bind()
-        sh.uniform_int("haut", taille[1])
+        sh.uniform_float("haut", float(taille[1]))
         sh.uniform_sampler("img", passage)
         tri.draw(sh)
     gpu.state.blend_set(fondu)
@@ -70,7 +70,9 @@ def juste(facon):
 def facon():
     """La façon la plus rapide qui soit juste sur cette carte ; essayée une fois"""
     if "facon" not in _garde:
-        _garde["facon"] = next((f for f in ("R32F", "R32UI") if juste(f)), "RG32F")
+        _garde["facon"] = next((f for f in FACONS if juste(f)), None)
+    if _garde["facon"] is None:
+        raise RuntimeError("cette carte graphique ne rend pas les images qu'on lui donne")
     return _garde["facon"]
 
 

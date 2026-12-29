@@ -194,8 +194,8 @@ class Tranches:
         with q.bind():
             gpu.state.blend_set("NONE")
             self.nuanceur.bind()
+            self.nuanceur.uniform_sampler("vue", toile.texture_color)      # avant les entiers : en 5.3, poser une texture les efface
             self.nuanceur.uniform_int("coin", (x, y))
-            self.nuanceur.uniform_sampler("vue", toile.texture_color)
             self.plaque.draw(self.nuanceur)
         return q
 
