@@ -129,7 +129,7 @@ JEU = {
     "rendu": [clic_a(120, 40), clic_a(120, 40), [*clic_a(60, 136), rien, rien, rien, lambda: ev(a_(60, 178)[0], a_(60, 178)[1]), rien, lambda: ev(*a_(60, 181)), rien, shot(f"{N}_menu"), lambda: clic(*a_(60, 181))], clic_a(20, 96)],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
-    "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte()],
+    "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte(), flotte()],
     "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
 }
 

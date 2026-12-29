@@ -36,5 +36,21 @@
 "Décor en perspective : immeuble": "Perspective background: building",
 "Décor en perspective : caler sur une image": "Perspective background: match a picture",
 "Décor en perspective : ajouter un personnage": "Perspective background: add a figure",
-"Retirer le décor en perspective": "Remove the perspective background"
+"Retirer le décor en perspective": "Remove the perspective background",
+"Point de vue": "Point of view",
+"À hauteur d'œil": "Eye level",
+"Contre-plongée": "Low angle",
+"Plongée": "High angle",
+"Vue d'en haut": "From above",
+"Pencher": "Tilt",
+"Vers le bas ; en dessous de zéro, contre-plongée": "Looking down; below zero, a low angle",
+"Voir le décor en perspective d'un autre point de vue : le dessin suit": "See the perspective background from another point of view: the drawing follows",
+"Point de vue sur le décor": "Point of view on the background",
+"Ce décor ne peut pas être vu ainsi": "This background cannot be seen that way",
+"Décor en perspective : à hauteur d'œil": "Perspective background: eye level",
+"Décor en perspective : contre-plongée": "Perspective background: low angle",
+"Décor en perspective : plongée": "Perspective background: high angle",
+"Décor en perspective : vue d'en haut": "Perspective background: from above",
+"Change de point de vue": "Change the point of view",
+"Repasse sur Perspective, puis clique sur Contre-plongée : ton dessin se voit d'en bas.": "Go back to Perspective, then click Low angle: your drawing is seen from below."
 }

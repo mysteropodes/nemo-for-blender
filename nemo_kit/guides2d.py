@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import cadrage_ui, guides_decor
+from . import cadrage_ui, guides_decor, guides_vue
 
 PERSP, RING, SYM, CURVE = "FFC850", "FF9664", "E65AC8", "3FD0B4"      # les couleurs de Nemo
 CONE = 30                                               # au-delà de cet angle, le trait ignore l'axe
@@ -78,7 +78,7 @@ def handles(f, able=ALL):
     """[(nom, place, couleur)] des poignées visibles. able : les guides que l'outil en cours connaît"""
     out = cadrage_ui.poignees(f.id_data) if f.cadre else []
     if f.persp and "persp" in able and guides_decor.allume(f.id_data):
-        out += guides_decor.poignees(f.id_data)
+        out += guides_decor.poignees(f.id_data) + guides_vue.poignees(f.id_data)
     elif f.persp and "persp" in able:
         V = vanish(f)
         out += [(f"v{i + 1}", tuple(v), RING) for i, v in enumerate(V)]
@@ -120,6 +120,9 @@ def move(f, name, dx, dy, libre=False):
     """Déplace une poignée, et ce qui tient à elle"""
     if name[0] == "k":
         cadrage_ui.bouge(f.id_data, name, dx, dy)
+        return
+    if name == "oeil":
+        guides_vue.bouge(f.id_data, dx, dy)
         return
     if guides_decor.allume(f.id_data) and (name[0] in "vdgf" or name == "horizon"):
         guides_decor.bouge(f.id_data, name, dx, dy, libre)

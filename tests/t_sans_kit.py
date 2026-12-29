@@ -218,7 +218,7 @@ def decor():      # une pièce en perspective, un dessin tenu à son mur, l'hori
         d.add_strokes([len(Q)]); d.set_types(type="POLY", indices=[i]); gd_ = home(np.array(Q, float))
         for p, xy in zip(d.strokes[i].points, gd_): p.position, p.radius, p.opacity = (*xy, 0), .03, 1
         gd.tient(sc, o, d, [i], 1)
-    f = sc.ak_flot; vieux = guides2d.prise(f); guides2d.rend(f, vieux); guides2d.move(f, "horizon", 0, 12); guides2d.lache(f, vieux, False); f.cadre = True; anim2d.touch(o); print("FACES", [a.value for a in d.attributes["ak_face"].data])
+    f = sc.ak_flot; vieux = guides2d.prise(f); guides2d.rend(f, vieux); guides2d.move(f, "horizon", 0, 12); guides2d.lache(f, vieux, False); sc.ak_regard.plongee = -12; sc.ak_regard.penche = 8; f.cadre = True; anim2d.touch(o); print("FACES", [a.value for a in d.attributes["ak_face"].data])
 def LET(o):
     from bl_ext.user_default.nemo_kit import text_range as tr
     fx.add(C, o, "texte"); i, k, _o = fx.stack(o)[-1]; q = fx.prop(i, "t_debut"); cles_id(o, q, (0, 0.0), (30, 100.0)); return k

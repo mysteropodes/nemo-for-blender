@@ -36,5 +36,22 @@
 "Décor en perspective : immeuble": "透视场景：楼房",
 "Décor en perspective : caler sur une image": "透视场景：对齐图片",
 "Décor en perspective : ajouter un personnage": "透视场景：添加人物",
-"Retirer le décor en perspective": "移除透视场景"
+"Retirer le décor en perspective": "移除透视场景",
+"Point de vue": "视角",
+"À hauteur d'œil": "平视",
+"Contre-plongée": "仰视",
+"Plongée": "俯视",
+"Vue d'en haut": "鸟瞰",
+"Tourner": "旋转",
+"Pencher": "倾斜",
+"Vers le bas ; en dessous de zéro, contre-plongée": "向下看；小于零为仰视",
+"Voir le décor en perspective d'un autre point de vue : le dessin suit": "从另一个视角查看透视场景：绘画会跟随",
+"Point de vue sur le décor": "场景视角",
+"Ce décor ne peut pas être vu ainsi": "无法从该视角查看此场景",
+"Décor en perspective : à hauteur d'œil": "透视场景：平视",
+"Décor en perspective : contre-plongée": "透视场景：仰视",
+"Décor en perspective : plongée": "透视场景：俯视",
+"Décor en perspective : vue d'en haut": "透视场景：鸟瞰",
+"Change de point de vue": "更换视角",
+"Repasse sur Perspective, puis clique sur Contre-plongée : ton dessin se voit d'en bas.": "再次移到“透视”，然后点击“仰视”：从下方看你的绘画。"
 }

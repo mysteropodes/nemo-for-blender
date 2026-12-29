@@ -12,7 +12,7 @@ from .perspective_suit import Suite, marque
 VERS = ("E0702B", "13917A", "2F7FE0")                   # la couleur de chaque direction : vers la gauche, debout, vers la droite ou le fond
 HORIZON, COIN, GENS = "FFC850", "3F6BF5", "8F7FA6"
 SORTES = (("OFF", "Sans décor"), ("ROOM", "Pièce"), ("STREET", "Rue"), ("BUILD", "Immeuble"))
-CHAMPS = ("kind", "bas", "haut", "f", "f0", "eye", "cale", "L", "taille")
+CHAMPS = ("kind", "bas", "haut", "f", "f0", "eye", "cale", "L", "taille", "pose", "pivot")
 remet = []                                              # guides2d y met ce qui donne leur place de départ aux autres guides
 geste = {"suite": None, "bon": None, "depart": None}
 _muet = [False]                                         # le kit écrit lui-même : les réglages ne répondent pas
@@ -72,6 +72,8 @@ class Decor2d(bpy.types.PropertyGroup):
     cale: BoolProperty(name="Caler sur une image", update=_caler)
     L: FloatVectorProperty(size=16)
     taille: IntVectorProperty(size=2)                   # la compo pour laquelle il est réglé : agrandie, le décor reste au milieu avec le dessin
+    pose: FloatVectorProperty(size=2)                   # plongée et penché, quand il n'y a qu'une fuite ; sinon les fuites les disent
+    pivot: FloatVectorProperty(size=11)                 # autour de quoi l'œil tourne (perspective_vue.pivot)
     gens: CollectionProperty(type=Perso)
 
 
@@ -91,7 +93,7 @@ def allume(s):
 def lit(s):
     """Le décor de cette compo, ou rien"""
     d, f = s.ak_perspective, s.ak_flot
-    return calcul.Decor(d.kind, f.pmode, np.array((f.v1, f.v2, f.v3)) + marge(s), d.f, d.bas, d.haut, d.eye, s.render.resolution_x, s.render.resolution_y) if d.kind != "OFF" else None
+    return calcul.Decor(d.kind, f.pmode, np.array((f.v1, f.v2, f.v3)) + marge(s), d.f, d.bas, d.haut, d.eye, s.render.resolution_x, s.render.resolution_y, d.pose) if d.kind != "OFF" else None
 
 
 def marge(s):
@@ -111,7 +113,7 @@ def ecrit(s, D):
         d.L = bouts(s).ravel().tolist()
         d.taille = D.w, D.h
         d.kind, f.pmode, d.bas, d.haut, d.f = D.sorte, str(D.n), D.bas, D.haut, round(D.f)
-        d.f0 = d.f
+        d.f0, d.eye, d.pose = d.f, D.oeil, D.pose
         f.v1, f.v2, f.v3 = D.V
 
 
@@ -175,7 +177,7 @@ def prise(s):
     """Ce qu'il faut pour revenir en arrière"""
     d = s.ak_perspective
     geste.update(suite=None, bon=None, depart=lit(s) if allume(s) else None)
-    return [(k, tuple(v) if hasattr(v := getattr(d, k), "__len__") and not isinstance(v, str) else v) for k in CHAMPS], [tuple(g.at) for g in d.gens]
+    return [(k, tuple(v) if hasattr(v := getattr(d, k), "__len__") and not isinstance(v, str) else v) for k in CHAMPS], [tuple(g.at) for g in d.gens], s.ak_flot.pmode
 
 
 def rend(s, avant):
@@ -183,6 +185,7 @@ def rend(s, avant):
     with muet():
         for k, v in avant[0]:
             setattr(d, k, v)
+        s.ak_flot.pmode = avant[2]                      # un regard qui plonge ajoute le troisième point de fuite
         for g, at in zip(d.gens, avant[1]):
             g.at = at
 
@@ -274,7 +277,7 @@ def tient(s, o, dr, rows, k):
 # ---------------------------------------------------------------- dans la vue
 def _calcule(D, grille):
     """Tout ce qui se dessine, en pixels de la compo ; gardé tant que rien ne change"""
-    cle = (D.sorte, D.n, D.V.tobytes(), D.f, D.bas.tobytes(), D.haut.tobytes(), D.oeil, D.w, D.h, grille)
+    cle = (D.sorte, D.n, D.V.tobytes(), D.f, D.bas.tobytes(), D.haut.tobytes(), D.oeil, D.w, D.h, D.pose.tobytes(), grille)
     if cle not in _vu:
         _vu.clear()
         C = calcul.camera(D)
