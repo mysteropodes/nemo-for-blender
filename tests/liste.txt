@@ -17,6 +17,7 @@ l t_script_premier
 l t_ombres
 l t_effets_justes
 l t_finesse
+l t_premiere_passe
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
@@ -479,6 +480,7 @@ g gestes
 g copier_cles
 g sortie
 g lumiere
+g ecrire
 g effets_vite
 g objets3d
 g matiere3d
@@ -637,10 +639,12 @@ p t_boite modeles
 p t_boite arrivees
 p t_boite reste
 l t_souligne
+l t_ecrire
 f boite_ecran
 f souligne_ecran
 p t_sans_kit boite
 p t_sans_kit souligne
+p t_sans_kit ecrire
 f groupes_3d
 f volets_pleins
 p t_masques image

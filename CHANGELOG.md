@@ -23,6 +23,8 @@
   Good to know: the view shows the blur as soon as you stop moving things. In a comp that uses blending modes or effect layers, the view stays sharp and the blur appears in the export. Pencil drawings and placed comps are not lit.
 - **Variable fonts**: the *Variable Font* panel, in the *Text* tab, adjusts the axes of a text's font: weight, width, slant, optical size and any other the font has. Each axis is a slider with its stopwatch. A text animator can now carry *Weight* and *Width* too, so letters thicken one after the other while their neighbors make room; *Weight Wave* sets it up in one click. Works with a variable `.ttf` file, and with Google Fonts families that have several weights.
   Good to know: with Google Fonts, only the weight is adjustable. Fonts in the `.otf` variable format are not read yet. A text in a box keeps its line breaks while its letters widen.
+- **A text that writes itself**: *Write the text*, in the *Text* tab. Each letter appears stroke by stroke, in the order a hand makes it, whatever the font. Two keyframes set the speed; letters, words or lines can overlap, and numbered arrows can show the stroke order. Change the text or its font and the writing follows.
+  Good to know: for Chinese and Japanese the stroke order is approximate. The SVG export turns it into an image; the Lottie and Rive exports do not include it yet.
 - **Letters in 3D, blurred or drawn at random**: a text animator can now carry *Rotation X*, *Rotation Y*, *Position Z*, *Blur* and *Random Letters*, letter by letter, word by word or line by line, with keyframes and expressions like the others. Six ready-made animations use them: *Flip Up*, *Swing Open*, *From the Depths*, *Focus In*, *Decode* and *Coin Spin*.
   Good to know: the letters turn in perspective inside their layer; a 3D camera that moves around the text sees a flat text. An outline added to the layer stays sharp around blurred letters.
 - **Motion blur added to footage**: *Add Motion Blur to Footage*, in the time menu of the layer. The kit finds what moves in the picture and blurs only that, as if the shutter had stayed open longer: 180° like in cinema, 360° for more. Also available in *Smooth Slow Motion*. The original footage comes back with *Frames: From the video*.
@@ -51,6 +53,7 @@
 - **Edges: Automatic, Fast or Fine**, in the export options and the render queue. In new comps, *Automatic* computes a flat picture 16 times instead of 64 to smooth its edges, and keeps 64 with motion blur, depth of field, lights or 3D objects. Older projects render as before; choose *Fast* to speed them up.
 
 **Fixed**
+- The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
 - A text made by a .jsx script now has the size and tracking the script asks for, whatever the font: Arial came out about 25% too small. Texts already in your projects do not move.

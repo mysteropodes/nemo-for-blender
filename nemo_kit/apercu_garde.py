@@ -65,7 +65,7 @@ def fait(scene, at, f, cle, n):
     RESERVE.pose(cle, tex, octets, n)
     apercu_image.rends(RESERVE.partis)
     if _vie["chaud"]:                                   # la première paie la mise en route de la carte graphique : elle ne dit rien des suivantes
-        _vie["duree"][n] = time.perf_counter() - t
+        _vie["duree"][scene.session_uid, n] = time.perf_counter() - t
     _vie["chaud"] = True
     return True
 
@@ -90,10 +90,15 @@ def finesse(cle, taille):
     return n if not n or RESERVE.images[cle][0].width >= taille[0] - 1 else .5
 
 
+def duree(scene):
+    """Ce que coûte une image finie de cette compo-ci, en secondes ; 0 tant qu'aucune n'est faite : celle d'une autre compo n'en dit rien"""
+    return _vie["duree"].get((scene.session_uid, pleine(scene)), 0)
+
+
 def premiers(scene):
     """Les échantillons d'une première passe, d'après ce que coûte une image finie"""
     n = pleine(scene)
-    d = _vie["duree"].get(n, 0)
+    d = duree(scene)
     q = next(q for t, q in VITE if d < t)
     return min(q or n, n)
 
@@ -165,7 +170,7 @@ def _tour():
         if p is None or apercu_cles.en_attente(s):
             _vie["couvre"] = None
             return .02 if apercu_cles.en_cours() else .5
-        soigne = depuis > SOIN * (2 if _vie["duree"].get(pleine(s), 0) > .12 else 1)     # une image longue à affiner retarderait le prochain geste : on attend d'être sûr
+        soigne = depuis > SOIN * (2 if duree(s) > .12 else 1)     # une image longue à affiner retarderait le prochain geste : on attend d'être sûr
         q = suivante(s, p, soigne, s.frame_current)
         if q is None:
             if _vie["couvre"]:                          # le dernier morceau de barre
