@@ -7,6 +7,7 @@ import numpy as np
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lit_compo
+import lit_instants
 import moteur
 import refus
 
@@ -21,10 +22,7 @@ def ok(nom, vrai, dit=""):
 
 
 def dessine(c, m, f):
-    c.scene.frame_set(f)
-    q = c.image()
-    c.envoie(m)
-    return m.image(q).astype(int)
+    return lit_instants.dessine(c, m, f).astype(int)
 
 
 def ouvre(s):
@@ -99,5 +97,15 @@ fx.add(bpy.context, x, "wave")
 x["fx1_hauteur"] = 10.0
 x.keyframe_insert('["fx1_hauteur"]', frame=1)
 refuse(s, "un cache dont l'effet est animé se refuse", "animé")
+s = bpy.data.scenes["i_mouvement"]
+bpy.context.window_manager.windows[0].scene = s
+v = suite(s, "le flou de mouvement ne dépend pas du chemin", (5, 12))
+s.render.use_motion_blur = False
+ok("il se voit, et s'éteint avec le réglage de la compo", np.abs(seule(s, 5) - v[5]).max() > 60)
+s = bpy.data.scenes["j_videos"]
+bpy.context.window_manager.windows[0].scene = s
+film = len(bpy.data.images)
+v = suite(s, "la vidéo avance avec la compo", (5, 6, 40))
+ok("elle bouge, et l'essai ne laisse aucune image dans le projet", np.abs(v[6] - v[5]).max() > 60 and len(bpy.data.images) == film)
 print("RESULTAT", "ok" if all(bon) else "ECHEC", flush=True)
 sys.exit(not all(bon))

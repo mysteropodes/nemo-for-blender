@@ -3,12 +3,15 @@ ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit 
 import numpy as np
 import bpy
 try:
-    from . import lit_effets, lit_formes, lit_masques, refus
+    from . import lit_effets, lit_formes, lit_instants, lit_masques, lit_plume, lit_video, refus
     from .moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import lit_effets
     import lit_formes
+    import lit_instants
     import lit_masques
+    import lit_plume
+    import lit_video
     import refus
     from moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 
@@ -36,6 +39,7 @@ class Compo:
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
         self.objets, self._morceaux, self._numeros, self._attente, self._images, self._blocs = [], {}, {}, {}, [], {}
         self._eteint, self._sales, self._note = lit_formes.Eteint(), set(), None
+        self.instants = lit_instants.Instants(scene)
         try:
             tous = {*self.calques_kit, *caches}
             for o in tous:
@@ -60,6 +64,8 @@ class Compo:
 
     def ferme(self):
         self._eteint.rend()
+        self.instants.ferme()
+        lit_video.ferme()
         if self._note:
             bpy.app.handlers.frame_change_post.remove(self._note)
             self._note = None
@@ -107,6 +113,12 @@ class Compo:
         self._attente[n] = "forme", [4], [(0, 0), (l, 0), (l, h), (0, h)]
         return n
 
+    def plume(self, o, q):
+        """La même forme, avec la largeur de son bord progressif à chaque point"""
+        n = self._numero(("plume", q.numero))
+        self._attente[n] = "forme", *lit_plume.garnit(o, q)
+        return n
+
     def aplat(self, q):
         """Un rectangle bien plus grand que ce morceau : un flou y découpe sa couleur"""
         x0, y0, x1, y1 = q.cadre
@@ -121,7 +133,7 @@ class Compo:
         n = self._numero(("image", q.numero, o.session_uid, clarte))
         self._attente[n] = "image", *habit.image(clarte)
         if habit.lus() & refus.courbes(o) or habit.anime:
-            self._images.append((n, habit, clarte))
+            self._images.append([n, habit, clarte, habit.empreinte()])
         return n
 
     def place(self, x, o):
@@ -192,7 +204,7 @@ class Compo:
         self.tout, self.calques = np.zeros(n, CALQUE), np.zeros(n, CALQUE)
         self._decale, self._vifs = [], []
         for i, x in enumerate(L):
-            self.tout[i]["forme"], self.tout[i]["mode"], self.tout[i]["genre"], self.tout[i]["peinture"] = x.forme, x.mode, x.genre, x.peinture
+            self.tout[i]["forme"], self.tout[i]["mode"], self.tout[i]["genre"], self.tout[i]["peinture"], self.tout[i]["tendu"] = x.forme, x.mode, x.genre, x.peinture, x.tendu
             self._lit(i, x)
             if x.vif:
                 self._vifs.append((i, x))
@@ -264,7 +276,7 @@ class Compo:
         for i in np.flatnonzero(voile & ~cache):        # masqué dans la vue seulement
             M[i] = np.array(self._monde(self._sujets[i]))
         vide = np.ones(n, bool)
-        vide[self._maitres[(self.tout["opacite"] > 0) & (self.tout["genre"] < OUVRE)]] = False
+        vide[self._maitres[(self.tout["opacite"] > 0) & ~np.isin(self.tout["genre"], (OUVRE, FERME))]] = False
         V, vu = self._vue @ M, ~cache
         vu[:n] &= ~vide
         vu[n:] &= vu[self._dessus[n:]]
@@ -283,8 +295,11 @@ class Compo:
         self._rafraichit()
         for i, x in self._vifs:
             self._lit(i, x)
-        for n, habit, clarte in self._images:
-            self._attente[n] = "image", *habit.image(clarte)
+        for q in self._images:
+            n, habit, clarte, avant = q
+            q[3] = habit.empreinte()
+            if q[3] is None or q[3] != avant:           # une vidéo plus lente que la compo montre deux fois la même image
+                self._attente[n] = "image", *habit.image(clarte)
         V, vu = self._poses()
         E = self._objectif @ V[:, :, [0, 1, 3]]         # bien en face, l'éloignement est le même partout sur un calque
         if (E[vu, 2, 2] <= 0).any():
@@ -300,6 +315,10 @@ class Compo:
         n = int(garde.sum())
         np.compress(garde, self.tout, out=self.calques[:n])
         return self.calques[:n]
+
+    def attend(self):
+        """Reste-t-il des formes ou des images à envoyer ?"""
+        return bool(self._attente)
 
     def envoie(self, m):
         """Donne au moteur les formes et les images qu'il n'a pas encore. → combien"""

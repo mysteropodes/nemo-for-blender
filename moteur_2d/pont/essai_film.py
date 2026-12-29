@@ -12,6 +12,7 @@ import time
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lit_compo
+import lit_instants
 import moteur
 import refus
 import tranches_3d
@@ -49,13 +50,14 @@ def film(scene, bibliotheque, vers):
         fil.start()
         try:
             for f in images:
+                m.sortie = vides.get()                  # une image libre, que le film a fini de lire
+                if not decor:
+                    pleines.put(lit_instants.dessine(compo, m, f))
+                    continue
                 scene.frame_set(f)
                 calques = compo.image()
                 compo.envoie(m)
-                if decor:
-                    calques = decor.image(m, calques, compo.hauteurs)
-                m.sortie = vides.get()                  # une image libre, que le film a fini de lire
-                pleines.put(m.image(calques))
+                pleines.put(m.image(decor.image(m, calques, compo.hauteurs)))
         finally:
             pleines.put(None)
             fil.join()

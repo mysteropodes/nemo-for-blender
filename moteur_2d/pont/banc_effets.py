@@ -1,9 +1,12 @@
 """Fabrique les compos d'essai des images, dégradés, masques et effets : blender -b --python banc_effets.py -- <projet.blend à écrire> [largeur]
 Une compo par sujet, dessinée par le kit puis par le moteur, et comparée (compare.py)."""
 import importlib
+import os
 import sys
 import numpy as np
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import banc_suite
 KIT = next(k for k in bpy.context.preferences.addons.keys() if k.split(".")[-1] == "nemo_kit")
 comp, fx, mattes, footage, layers = (importlib.import_module(f"{KIT}.{n}") for n in ("comp", "fx", "mattes", "footage", "layers"))
 C, D, N = bpy.context, bpy.data, bpy.ops.nemo_kit
@@ -194,9 +197,9 @@ def photos_floues():
     effet(image(.7, -.5, .7, mode="SCREEN"), "blur", rayon=60)
 
 
-for f in (halos, images, degrades, masques, couleurs, contours, photos_floues):
+for f in (halos, images, degrades, masques, couleurs, contours, photos_floues, *banc_suite.TOUTES):
     try:
-        f()
+        f(*[sys.modules[__name__]] * (f in banc_suite.TOUTES))
     except Exception as e:
         import traceback
         traceback.print_exc()

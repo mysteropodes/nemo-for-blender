@@ -10,15 +10,23 @@ struct Case {
     couleur: vec4<f32>,     // telle qu'à l'écran
     debut: u32,             // ses côtés
     nombre: u32,
-    genre: u32,             // 1 flou ou ombre, 2 lueur
+    genre: u32,             // 1 flou ou ombre, 2 lueur, 3 bord progressif
     regle: u32,             // 1 : pair-impair
     cloche: f32,            // l'écart de la cloche, en points de la case
     large: u32,             // largeur de la grande image
     vide: vec2<u32>,
 }
 
+struct Cote {
+    bouts: vec4<f32>,
+    larges: vec2<f32>,      // la largeur de son bord progressif, à chaque bout
+    vide: vec2<f32>,
+}
+
+const LISERE = 0.012;
+
 @group(0) @binding(0) var<uniform> c: Case;
-@group(0) @binding(1) var<storage, read> cotes: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read> cotes: array<Cote>;
 @group(0) @binding(2) var<storage, read_write> un: array<f32>;
 @group(0) @binding(3) var<storage, read_write> deux: array<f32>;
 @group(0) @binding(4) var sortie: texture_storage_2d<rgba8unorm, write>;
@@ -38,13 +46,17 @@ fn silhouette(@builtin(global_invocation_id) id: vec3<u32>) {
     let p = c.origine + vec2<f32>(id.xy) * c.pas;
     var loin = 1e30;
     var tours = 0;
+    var large = 0.0;
     for (var i = c.debut; i < c.debut + c.nombre; i += 1u) {
-        let s = cotes[i];
+        let s = cotes[i].bouts;
         let d = s.zw - s.xy;
         let v = p - s.xy;
         let t = clamp(dot(v, d) / max(dot(d, d), 1e-20), 0.0, 1.0);
         let e = v - d * t;
-        loin = min(loin, dot(e, e));
+        if dot(e, e) < loin {
+            loin = dot(e, e);
+            large = mix(cotes[i].larges.x, cotes[i].larges.y, t);
+        }
         let bas = s.y <= p.y;
         if bas != (s.w <= p.y) {                // ce côté coupe la ligne du point
             let cote = d.x * v.y - v.x * d.y;
@@ -57,6 +69,10 @@ fn silhouette(@builtin(global_invocation_id) id: vec3<u32>) {
     var v: f32;
     if c.genre == 2u {
         v = select(pow(lisse(1.0 - d / c.rayon), 2.6), 1.0, dedans);
+    } else if c.genre == 3u {                   // plus de zéro : vers l'extérieur
+        let a = c.rayon + max(large, 0.0) + LISERE;
+        let b = c.rayon + max(-large, 0.0) + LISERE;
+        v = lisse((select(-d, d, dedans) + a) / (a + b));
     } else {
         v = clamp(select(-d, d, dedans) / c.pas + 0.5, 0.0, 1.0);
     }
@@ -64,6 +80,7 @@ fn silhouette(@builtin(global_invocation_id) id: vec3<u32>) {
 }
 
 fn poids(i: i32) -> f32 {
+    if c.cloche <= 0.0 { return 1.0; }
     let x = f32(i) / c.cloche;
     return exp(-0.5 * x * x);
 }

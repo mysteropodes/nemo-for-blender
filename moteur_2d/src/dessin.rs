@@ -2,8 +2,10 @@
 //! La mise en place de la carte et du rendu vient de `native-engine/src/compositor.rs` de Nemo (même licence).
 //! Là-bas chaque calque fondu a sa propre texture ; ici le dernier nuanceur connaît les modes du kit, donc un seul passage suffit.
 
+use crate::cumul::Cumul;
 use crate::halos::{self, Halos, Pret};
 use crate::peintures::Peinture;
+use crate::photos::Photos;
 use crate::retour::Retour;
 use std::collections::HashMap;
 use std::time::Instant;
@@ -23,12 +25,14 @@ pub struct Calque {
     genre: u32,
     rayon: f32,
     peinture: u32,
-    vide: u32,
+    /// pour une photo floue : 1 si ses bords se prolongent
+    tendu: u32,
 }
 
 /// Les genres au-delà des formes et des halos
 const OUVRE: u32 = 3;
 const FERME: u32 = 4;
+const PHOTO: u32 = 5;
 
 /// Les modes de fusion_modes.ORDER, puis ceux du moteur (fabrique_modes.PLUS)
 const MODES: u32 = 37;
@@ -54,6 +58,8 @@ pub struct Moteur {
     formes: HashMap<u32, Forme>,
     peintures: HashMap<u32, Peinture>,
     halos: Halos,
+    photos: Photos,
+    cumul: Option<Cumul>,
     /// l'image où sont rangés tous les halos
     grande: Option<ImageBrush>,
     texture: wgpu::Texture,
@@ -128,7 +134,8 @@ impl Moteur {
         let vue = texture.create_view(&Default::default());
         let retour = Retour::nouveau(&carte, largeur, hauteur);
         let halos = Halos::nouveau(&carte);
-        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, grande: None, texture, vue, retour })
+        let photos = Photos::nouveau(&carte);
+        Ok(Self { fond: [0.0; 4], largeur, hauteur, adaptateur, carte, file, rendu, scene: Scene::new(), formes: HashMap::new(), peintures: HashMap::new(), halos, photos, cumul: None, grande: None, texture, vue, retour })
     }
 
     pub fn carte(&self) -> String {
@@ -167,9 +174,16 @@ impl Moteur {
 
     pub fn peinture(&mut self, numero: u32, p: Peinture) {
         self.peintures.insert(numero, p);
+        self.photos.change(numero);
+    }
+
+    /// Combien va le bord progressif de chaque point d'une forme déjà envoyée
+    pub fn largeurs(&mut self, numero: u32, valeurs: &[f32]) -> Result<(), String> {
+        self.halos.largeurs(numero, valeurs)
     }
 
     fn empile(&mut self, calques: &[Calque]) -> Result<(), String> {
+        let mut emplois: HashMap<u32, u32> = HashMap::new();
         let mut prets = self.halos(calques)?.into_iter();
         self.scene.reset();
         let mut ouverts = 0u32;
@@ -189,8 +203,16 @@ impl Moteur {
                     self.scene.pop_layer();
                     ouverts -= 1;
                 }
-                halos::FLOU | halos::LUEUR => self.halo(c, &prets.next().ok_or("halo perdu")?)?,
-                0 => self.plein(c)?,
+                halos::FLOU | halos::LUEUR | halos::DOUX => self.halo(c, &prets.next().ok_or("halo perdu")?)?,
+                0 => self.plein(c, None)?,
+                PHOTO => {
+                    let p = self.peintures.get(&c.peinture).ok_or_else(|| format!("image {} jamais envoyée", c.peinture))?;
+                    let n = emplois.entry(c.peinture).or_insert(0);
+                    *n += 1;
+                    let place = Affine::new(c.matrice.map(f64::from));
+                    let floue = self.photos.floue(&self.carte, &self.file, &mut self.rendu, (c.peinture, *n), p, c.rayon, c.tendu == 1, place)?;
+                    self.plein(c, Some(floue))?;
+                }
                 g => return Err(format!("calque de genre {g} inattendu")),
             }
         }
@@ -201,16 +223,17 @@ impl Moteur {
         Rect::new(0.0, 0.0, f64::from(self.largeur), f64::from(self.hauteur))
     }
 
-    /// Une forme remplie d'une couleur ou d'une image
-    fn plein(&mut self, c: &Calque) -> Result<(), String> {
+    /// Une forme remplie d'une couleur ou d'une image. `floue` : l'image déjà adoucie qui la remplace
+    fn plein(&mut self, c: &Calque, floue: Option<(ImageBrush, Affine)>) -> Result<(), String> {
         let f = self.formes.get(&c.forme).ok_or_else(|| format!("forme {} jamais envoyée", c.forme))?;
         let place = Affine::new(c.matrice.map(f64::from));
         let [r, v, b] = c.couleur.map(ecran);
         let direct = c.mode == 0 && (c.opacite >= 1.0 || c.peinture != 0);
         let opacite = c.opacite.clamp(0.0, 1.0);
-        let (pinceau, dedans): (Brush, _) = match c.peinture {
-            0 => (Color::from_rgb8(r, v, b).into(), None),
-            n => {
+        let (pinceau, dedans): (Brush, _) = match (c.peinture, floue) {
+            (_, Some((p, k))) => (p.with_alpha(if direct { opacite } else { 1.0 }).into(), Some(k)),
+            (0, _) => (Color::from_rgb8(r, v, b).into(), None),
+            (n, _) => {
                 let p = self.peintures.get(&n).ok_or_else(|| format!("image {n} jamais envoyée"))?;
                 let (p, k) = p.pinceau(place, if direct { opacite } else { 1.0 });
                 (p.into(), Some(k))
@@ -238,9 +261,9 @@ impl Moteur {
     fn halos(&mut self, calques: &[Calque]) -> Result<Vec<Pret>, String> {
         self.halos.commence();
         let mut prets = vec![];
-        for c in calques.iter().filter(|c| [halos::FLOU, halos::LUEUR].contains(&c.genre)) {
+        for c in calques.iter().filter(|c| [halos::FLOU, halos::LUEUR, halos::DOUX].contains(&c.genre)) {
             let f = self.formes.get(&c.forme).ok_or_else(|| format!("forme {} jamais envoyée", c.forme))?;
-            if !c.rayon.is_finite() || c.rayon <= 0.0 {
+            if !c.rayon.is_finite() || c.rayon < 0.0 || c.rayon == 0.0 && c.genre != halos::DOUX {
                 return Err("halo sans rayon".into());
             }
             let m = c.matrice;
@@ -300,5 +323,17 @@ impl Moteur {
         }
         let total = debut.elapsed().as_secs_f64();
         Ok([prepare, dessine - prepare, total - dessine, total])
+    }
+
+    /// Ajoute à la moyenne l'image qui vient d'être dessinée
+    pub fn ajoute(&mut self, poids: f32, neuf: bool) {
+        let c = self.cumul.get_or_insert_with(|| Cumul::nouveau(&self.carte, &self.vue, self.largeur, self.hauteur));
+        c.ajoute(&self.carte, &self.file, poids, neuf);
+    }
+
+    /// Remplace l'image par la moyenne, et la rapporte
+    pub fn moyenne(&mut self, sortie: Option<&mut [u8]>) -> Result<(), String> {
+        self.cumul.as_ref().ok_or("aucun instant à mélanger")?.rend(&self.carte, &self.file);
+        sortie.map_or(Ok(()), |s| self.retour.rapporte(&self.carte, &self.file, &self.texture, s))
     }
 }

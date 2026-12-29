@@ -1,9 +1,11 @@
 //! Le moteur 2D de l'essai, vu du C. L'interface est décrite dans CONTRAT.md ; `ctypes` l'appelle depuis Blender.
 //! Rien ne traverse cette porte par une panique : elle devient un code et un message.
 
+mod cumul;
 mod dessin;
 mod halos;
 mod peintures;
+mod photos;
 mod retour;
 
 use dessin::{Calque, Moteur};
@@ -102,6 +104,19 @@ pub unsafe extern "C" fn nm2_forme(m: *mut Moteur, numero: u32, contours: u32, t
 }
 
 /// # Safety
+/// `valeurs` tient `nombre` nombres.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_largeurs(m: *mut Moteur, numero: u32, nombre: u32, valeurs: *const f32) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        if valeurs.is_null() {
+            return Err("largeurs absentes".into());
+        }
+        m.largeurs(numero, from_raw_parts(valeurs, nombre as usize))
+    })
+}
+
+/// # Safety
 /// `pixels` tient largeur × hauteur × 4 octets, `matrice` 6 nombres.
 #[no_mangle]
 pub unsafe extern "C" fn nm2_peinture(m: *mut Moteur, numero: u32, largeur: u32, hauteur: u32, pixels: *const u8, sorte: u32, matrice: *const f32) -> i32 {
@@ -133,6 +148,27 @@ pub unsafe extern "C" fn nm2_image(m: *mut Moteur, nombre: u32, calques: *const 
             std::ptr::copy_nonoverlapping(t.as_ptr(), temps, 4);
         }
         Ok(())
+    })
+}
+
+/// # Safety
+/// `m` vient de `nm2_ouvre`.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_ajoute(m: *mut Moteur, poids: f32, neuf: u32) -> i32 {
+    garde(|| {
+        a_moi(m)?.ajoute(poids, neuf != 0);
+        Ok(())
+    })
+}
+
+/// # Safety
+/// `sortie` tient largeur × hauteur × 4 octets, ou nul.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_moyenne(m: *mut Moteur, sortie: *mut u8) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        let sortie = (!sortie.is_null()).then(|| std::slice::from_raw_parts_mut(sortie, m.octets()));
+        m.moyenne(sortie)
     })
 }
 

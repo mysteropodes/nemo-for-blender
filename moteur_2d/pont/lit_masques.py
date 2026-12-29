@@ -2,14 +2,14 @@
 import numpy as np
 try:
     from . import refus
-    from .lit_effets import Ligne, halos, ferme, ouvre, reglage
+    from .lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
     from .lit_matieres import PX, Habit
-    from .moteur import FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
+    from .moteur import DOUX, FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import refus
-    from lit_effets import Ligne, halos, ferme, ouvre, reglage
+    from lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
     from lit_matieres import PX, Habit
-    from moteur import FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
+    from moteur import DOUX, FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
 
 CACHE = "AK Cache"                                      # le modificateur du kit, que le moteur remplace
 
@@ -27,9 +27,9 @@ def verifie(o, x):
         refus.non(f"cache de sorte {x.type}", o)
     if c.live(x):
         refus.non("cache lui-même découpé", o)
-    if refus.kit("plume_masque").used(x):
-        refus.non("masque au contour progressif", o)
-    if any(c.startswith('["fx') for c in refus.courbes(x)) and any(k != "blur" for _i, k, actif, *_ in refus.kit("fx_pile").full(x) if actif):
+    doux = bord(halos(x))
+    suivi = {refus.kit("fx_pile").path(doux[0], RAYON[doux[1]])} if doux else set()      # la largeur du bord est relue à chaque image
+    if any(c.startswith('["fx') for c in refus.courbes(x) - suivi):
         refus.non("cache dont un effet est animé", o)
     if refus.courbes(x.data) or getattr(x.data, "shape_keys", None):
         refus.non("masque ou cache dont la forme est animée", o)
@@ -86,7 +86,7 @@ def _part(compo, o, q, mode):
         vaut, clair = _valeur(compo.scene, x, coffre), q.mode == "LUMA"
         dans = M.in_shader(q)
         gris = _gris(o, x) if clair and not dans else None
-        flou = next((i for i, k, _m in halos(x) if k == "blur"), None)
+        flou = bord(halos(x))
         for m in compo.formes_de(x):
             p = 0
             if dans:
@@ -95,8 +95,9 @@ def _part(compo, o, q, mode):
                     refus.non("cache dont un effet est animé", o)
                 p = compo.peins(x, m, h, clair) if h.peint else 0
             opacite = (lambda v=vaut, g=gris: v() * g()) if gris else vaut
-            r = reglage(x, flou, "rayon") if flou is not None else None
-            out.append(Ligne(FLOU if r else PLEIN, cle, m.numero, mode, opacite, rayon=(lambda r=r: r() / PX) if r else None, peinture=p, vif=True))
+            r = _suivi(compo.scene, x, refus.kit("fx_pile").path(flou[0], RAYON[flou[1]]), 0.0) if flou else None
+            genre, forme = (PLEIN, m.numero) if not flou else (FLOU, m.numero) if flou[1] != "plume" else (DOUX, compo.plume(x, m))
+            out.append(Ligne(genre, cle, forme, mode, opacite, rayon=(lambda r=r: max(0.0, r()) / PX) if r else None, peinture=p, vif=True))
     if not out:                                         # un cache sans surface ne montre rien
         out.append(Ligne(PLEIN, None, compo.ecran(), mode, lambda: 0.0))
     return out

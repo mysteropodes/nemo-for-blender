@@ -10,6 +10,7 @@ import numpy as np
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lit_compo
+import lit_instants
 import moteur
 import refus
 import tranches_3d
@@ -34,6 +35,14 @@ def tour(compo, m, images, mesure=None, montre=None, echelle=1, decor=None):
     s, h = compo.scene, time.perf_counter
     for f in images:
         a = h()
+        if m and compo.instants.actif and echelle == 1:             # plusieurs instants par image : tout compte dans « appel »
+            sortie = lit_instants.dessine(compo, m, f)
+            d = h()
+            if mesure is not None:
+                mesure.append((0, 0, d - a, *m.temps, d - a))
+            if montre:
+                montre(f, sortie)
+            continue
         s.frame_set(f)
         b = h()
         calques = compo.image()

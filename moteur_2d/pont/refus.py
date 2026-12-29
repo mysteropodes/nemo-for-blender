@@ -104,8 +104,6 @@ def calque(s, o):
         non("calque lié à un autre projet", o)
     if o.get("ak_3d") or o.get("ak_volume"):
         non("calque 3D", o)
-    if s.render.use_motion_blur and o.ak_flou:
-        non("flou de mouvement", o)
     if any(not m.name.startswith("AK ") for m in o.modifiers) or o.particle_systems:
         non(f"modificateur {', '.join(m.name for m in o.modifiers)}", o)
     if o.instance_type != "NONE" or not o.visible_camera or o.is_holdout:

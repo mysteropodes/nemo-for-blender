@@ -7,6 +7,12 @@ use vello::wgpu;
 
 pub const FLOU: u32 = 1;
 pub const LUEUR: u32 = 2;
+/// Le bord progressif d'un masque : une rampe, sans cloche. Dans le contrat, puis dans le nuanceur
+pub const DOUX: u32 = 6;
+const RAMPE: u32 = 3;
+/// Le fondu d'un bord sans largeur, comme dans `nemo_kit/plume_masque.py`, et combien de points tiennent dans un fondu
+const LISERE: f32 = 0.012;
+const MARCHES: f32 = 12.0;
 /// L'écart de la cloche pour un rayon de 1, et jusqu'où va le halo
 const REGLES: [(f32, f32); 2] = [(0.447, 1.5), (0.125, 1.2)];
 /// Une cloche tient au moins sur ce nombre de points
@@ -49,13 +55,22 @@ struct Place {
 pub struct Halos {
     passes: Vec<wgpu::ComputePipeline>,
     forme: wgpu::BindGroupLayout,
-    formes: HashMap<u32, Vec<[f32; 4]>>,
-    cotes: Vec<[f32; 4]>,
+    formes: HashMap<u32, Vec<Cote>>,
+    cotes: Vec<Cote>,
     ou: HashMap<u32, (u32, u32)>,
     envoyes: Option<wgpu::Buffer>,
     place: Option<Place>,
     faites: Vec<Case>,
     demandes: Vec<Case>,
+}
+
+/// Un côté d'une forme, et la largeur de son bord progressif aux deux bouts
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Cote {
+    bouts: [f32; 4],
+    larges: [f32; 2],
+    vide: [f32; 2],
 }
 
 /// Un halo prêt : sa case dans la grande image, en points, puis du point au calque
@@ -117,10 +132,32 @@ impl Halos {
             let p: Vec<_> = ici.chunks_exact(2).collect();
             for (i, a) in p.iter().enumerate() {
                 let b = p[(i + 1) % p.len()];
-                cotes.push([a[0], a[1], b[0], b[1]]);
+                cotes.push(Cote { bouts: [a[0], a[1], b[0], b[1]], larges: [0.0; 2], vide: [0.0; 2] });
             }
         }
         self.formes.insert(numero, cotes);
+        self.oublie(numero);
+    }
+
+    /// Une largeur par point, dans l'ordre des points de la forme. Chaque contour se referme sur son premier point
+    pub fn largeurs(&mut self, numero: u32, valeurs: &[f32]) -> Result<(), String> {
+        let c = self.formes.get_mut(&numero).ok_or_else(|| format!("forme {numero} jamais envoyée"))?;
+        if c.len() != valeurs.len() || valeurs.iter().any(|v| !v.is_finite()) {
+            return Err(format!("forme {numero} : il faut une largeur par point"));
+        }
+        let mut debut = 0;
+        for i in 0..c.len() {
+            let fin = i + 1 == c.len() || c[i].bouts[2..] != c[i + 1].bouts[..2];
+            c[i].larges = [valeurs[i], valeurs[if fin { debut } else { i + 1 }]];
+            if fin {
+                debut = i + 1;
+            }
+        }
+        self.oublie(numero);
+        Ok(())
+    }
+
+    fn oublie(&mut self, numero: u32) {
         if self.ou.contains_key(&numero) {
             self.ou.clear();
             self.cotes.clear();
@@ -147,19 +184,25 @@ impl Halos {
 
     /// Réserve un halo. `echelle` : combien de pixels fait une unité du calque
     pub fn demande(&mut self, numero: u32, boite: Rect, pair: bool, genre: u32, rayon: f32, echelle: f32, couleur: [f32; 4]) -> Result<Pret, String> {
-        let &(ecart, jeu) = REGLES.get(genre as usize - 1).ok_or("sorte de halo inconnue")?;
         let (debut, nombre) = self.cotes_de(numero).ok_or_else(|| format!("forme {numero} jamais envoyée"))?;
         // la taille des points ne change que par paliers : un calque qui grandit ne fait pas trembler son halo
         let fin = (echelle.max(1e-6).log2() * 4.0).ceil() / 4.0;
-        let plus = (FINESSE / (ecart * rayon).max(1e-6)).min(fin.exp2());
-        let jeu = f64::from(jeu * rayon);
+        let (plus, jeu, cloche) = if genre == DOUX {
+            let larges = || self.cotes[debut as usize..(debut + nombre) as usize].iter().map(|c| c.larges[0].abs());
+            let (mince, large) = larges().fold((f32::MAX, 0.0f32), |(a, b), w| (a.min(w), b.max(w)));
+            (MARCHES / (2.0 * (rayon + LISERE) + mince), rayon + large + LISERE, 0.0)
+        } else {
+            let &(ecart, jeu) = REGLES.get(genre as usize - 1).ok_or("sorte de halo inconnue")?;
+            (FINESSE / (ecart * rayon).max(1e-6), jeu * rayon, ecart * rayon)
+        };
+        let (plus, jeu) = (plus.min(fin.exp2()), f64::from(jeu));
         let (w, h) = (boite.width() + 2.0 * jeu, boite.height() + 2.0 * jeu);
         let mut pas = 1.0 / plus;
         let grand = (w.max(h) / f64::from(COTE - 8)) as f32;
         pas = pas.max(grand);
         let taille = [(w / f64::from(pas)).ceil() as u32 + 3, (h / f64::from(pas)).ceil() as u32 + 3];
         let origine = [(boite.x0 - jeu) as f32 - pas, (boite.y0 - jeu) as f32 - pas];
-        self.demandes.push(Case { coin: [0; 2], taille, origine, pas, rayon, couleur, debut, nombre, genre, regle: pair.into(), cloche: ecart * rayon / pas, large: 0, vide: [0; 2] });
+        self.demandes.push(Case { coin: [0; 2], taille, origine, pas, rayon, couleur, debut, nombre, genre: if genre == DOUX { RAMPE } else { genre }, regle: pair.into(), cloche: cloche / pas, large: 0, vide: [0; 2] });
         self.range()?;
         let c = self.demandes.last().unwrap();
         let p = f64::from(pas);
@@ -202,7 +245,7 @@ impl Halos {
         let neuve = self.place.as_ref().is_none_or(|p| p.taille[0] < faut[0] || p.taille[1] < faut[1] || p.combien < combien);
         let refaite = self.envoyes.is_none() || neuve;
         if refaite {
-            let b = carte.create_buffer(&wgpu::BufferDescriptor { label: Some("cotes"), size: (self.cotes.len().max(1) * 16) as u64, usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+            let b = carte.create_buffer(&wgpu::BufferDescriptor { label: Some("cotes"), size: (self.cotes.len().max(1) * std::mem::size_of::<Cote>()) as u64, usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
             file.write_buffer(&b, 0, octets(&self.cotes));
             self.envoyes = Some(b);
             let avant = self.place.as_ref().map_or([0, 0], |p| p.taille);

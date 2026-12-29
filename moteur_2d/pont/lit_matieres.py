@@ -1,9 +1,11 @@
 """L'habit d'une forme : la couleur, l'opacité et, si elles changent d'un point à l'autre, l'image qui les remplace (dégradé, calque image, volet, effet de couleur)."""
 import numpy as np
 try:
-    from . import refus
+    from . import lit_flou_image, lit_video, refus
     from .noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
 except ImportError:                                     # lancé par un script, hors d'un paquet
+    import lit_flou_image
+    import lit_video
     import refus
     from noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
 
@@ -38,7 +40,7 @@ def _facteurs(o, prise):
 
     def cache(n):
         return n.type == "ATTRIBUTE" and n.attribute_name.startswith("ak_m") and n.attribute_name[4:].isdigit() or n.type == "TEX_COORD" and n.object in S
-    while prise.is_linked and (n := prise.links[0].from_node).type == "MATH" and n.operation == "MULTIPLY" and not n.use_clamp:
+    while prise.is_linked and (n := prise.links[0].from_node).type == "MATH" and n.operation == "MULTIPLY" and (not n.use_clamp or n.name.startswith("AK_Opacite")):      # celle du calque est déjà entre 0 et 1
         if not (S and _contient(n.inputs[1], cache)):
             out.append(n.inputs[1])
         prise = n.inputs[0]
@@ -64,7 +66,11 @@ class Habit:
             self.uni = True
         except Varie:
             self.uni = False
+        self._direct = None
         self.anime = bool(refus.courbes(self.m) | refus.courbes(self.m.node_tree))
+        boucle = None if self.uni else lit_flou_image.boucle(self.couleur, self.varies)
+        self.flou, self.tendu = (lit_flou_image.flous(o), lit_flou_image.tendu(boucle)) if boucle and not flou else ([], False)
+        self.lecture.nette = bool(self.flou)            # l'image reste nette ici : le moteur l'adoucit
 
     @property
     def peint(self):
@@ -95,19 +101,19 @@ class Habit:
             return False
         for s in (self.couleur, *self.varies):
             _contient(s, note)
-        return noms
+        return noms - {f'["{refus.kit("fx_pile").prop(i, "rayon")}"]' for i in self.flou}
 
     # ---------------------------------------------------------------- l'image
-    def _grille(self):
-        """→ (points, largeur, hauteur, matrice de l'image au calque). Un calque image se lit sur ses propres pixels"""
+    def _cadre(self):
+        """→ (images lues, largeur, hauteur, I et t : de ses pixels au calque, la même chose en six nombres). Un calque image se lit sur ses propres pixels"""
         from mathutils import Matrix
         x0, y0, x1, y1 = self.morceau.cadre
         images = []
         for s in (self.couleur, *self.varies):
             _contient(s, lambda n: n.type == "TEX_IMAGE" and not images.append(n) and False)
         uv = self.morceau.uv
-        if images and images[0].image is not None and uv is not None and images[0].image.size[0]:
-            w, h = images[0].image.size
+        if images and uv is not None:
+            w, h = self.lecture.taille(images[0])
             inverse = Matrix(((*uv[0][:2],), (*uv[1][:2],))).inverted_safe()
             I = np.array(inverse) @ np.diag((1 / w, 1 / h))
             t = np.array(inverse) @ -uv[:, 2]
@@ -116,9 +122,14 @@ class Habit:
             most = GRAND if any(_contient(s, _net) for s in (self.couleur, *self.varies)) else DOUX
             w, h = (int(min(most, max(16, np.ceil(v * PX)))) for v in (l, k))
             I, t = np.diag((l / w, k / h)), np.array((x0, y0))
+        return images, w, h, I, t, (*I[:, 0], *-I[:, 1], *(t + I[:, 1] * h))
+
+    def _grille(self):
+        """→ (points, largeur, hauteur, matrice de l'image au calque, photo ?)"""
+        (x0, y0, x1, y1), uv = self.morceau.cadre, self.morceau.uv
+        images, w, h, I, t, M = self._cadre()
         j, i = np.meshgrid(np.arange(w) + .5, np.arange(h)[::-1] + .5)      # première ligne en haut
         ou = np.stack([j, i], -1) @ I.T + t
-        M = (*I[:, 0], *-I[:, 1], *(t + I[:, 1] * h))
         z = np.zeros((h, w, 1))
         P = Points(np.concatenate([ou, z], -1), None if uv is None else np.concatenate([ou @ uv[:, :2].T + uv[:, 2], z], -1),
                    np.concatenate([(ou - (x0, y0)) / (max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)), z], -1))
@@ -126,8 +137,50 @@ class Habit:
             P.uv = np.concatenate([np.stack([j / w, i / h], -1), z], -1)
         return P, w, h, M, bool(images)
 
+    def empreinte(self):
+        """Ce qui décide de l'image : tant que cela ne change pas, elle non plus. None si on ne sait pas le dire"""
+        films, autres = [], refus.courbes(self.m)
+        for n in self.m.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image is not None and n.image.source in lit_video.SORTES:
+                films.append(n)
+        autres |= refus.courbes(self.m.node_tree) - {f'nodes["{n.name}"].image_user.frame_offset' for n in films}
+        if autres:
+            return None
+        v = [self.o.get(k[2:-2]) for k in sorted(self.lus())]
+        return [lit_video.numero(n) for n in films], [tuple(x) if hasattr(x, "__len__") else x for x in v]
+
+    def _droite(self):
+        """Le nœud de la vidéo, si le calque la montre sans rien changer à ses couleurs. Essayé une fois, avec du bruit à la place de la vidéo"""
+        if self._direct is None:
+            self._direct, L = False, []
+            for s in (self.couleur, *self.varies):
+                _contient(s, lambda n: n.type == "TEX_IMAGE" and not L.append(n) and False)
+            noms = {n.name for n in L}
+            if self.morceau.uv is None or len({n.image for n in L}) != 1 or self.lus() or L[0].image.source not in lit_video.SORTES or self.empreinte() is None:
+                return False
+            l, h = self.lecture.taille(L[0])
+            bruit = np.random.default_rng(1).integers(60, 256, (h, l, 4)).astype(np.float32) / 255
+            self.lecture.brute = lambda n: bruit if n.name in noms else refus.non("image inconnue", self.o)
+            q = self._calcule()[0].astype(int)
+            del self.lecture.brute
+            attendu = np.round(bruit[::-1] * 255)
+            plein = bool((q[..., 3] == 255).all())      # la vidéo n'a pas de transparence, ou le calque n'en tient pas compte
+            if np.abs(q[..., :3] - attendu[..., :3]).max() <= 1 and (plein or np.abs(q[..., 3] - attendu[..., 3]).max() <= 1):
+                self._direct = L[0], plein
+        return self._direct
+
     def image(self, clarte=False):
         """→ (pixels, matrice, réduite). clarte : pour un cache, l'opacité seule, multipliée par la luminance"""
+        direct = None if clarte else self._droite()
+        if not direct:
+            return self._calcule(clarte)
+        n, plein = direct
+        q = (self.lecture.brute(n)[::-1] * 255 + .5).astype(np.uint8)
+        if plein:
+            q[..., 3] = 255
+        return q, self._cadre()[5], True
+
+    def _calcule(self, clarte=False):
         P, w, h, M, photo = self._grille()
         if P.uv is None and _contient(self.couleur, lambda n: n.type == "TEX_COORD" and any(q.name == "UV" and q.is_linked for q in n.outputs)):
             refus.non("image pliée ou déformée", self.o)

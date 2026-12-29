@@ -3,9 +3,10 @@ Un seul nombre quand rien ne dépend de l'endroit ; sinon une valeur par point. 
 import bpy
 import numpy as np
 try:
-    from . import lit_flou_image, refus
+    from . import lit_flou_image, lit_video, refus
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import lit_flou_image
+    import lit_video
     import refus
 
 POIDS = np.array((.2126, .7152, .0722))
@@ -80,6 +81,7 @@ class Lecture:
 
     def __init__(self, o, marques=None, tenues=None):
         self.o, self.marques, self.tenues, self.points, self._vu = o, marques or {}, tenues or {}, None, {}
+        self.nette = False                              # vrai : rendre l'image d'avant son flou
         self._nette = None                              # l'image d'avant son flou, gardée tant que seule la force du flou bouge
         self._sans_flou = None                          # pendant la lecture d'une image floue : les réglages lus comme nuls, pour l'avoir nette
 
@@ -168,22 +170,36 @@ class Lecture:
         c, a = self.image(n)
         return a if q.name == "Alpha" else c
 
+    def taille(self, n):
+        """(largeur, hauteur) de l'image de ce nœud"""
+        i = n.image
+        if i is not None and i.source in lit_video.SORTES:
+            return lit_video.film(i).taille
+        if i is None or i.source not in {"FILE", "GENERATED", "PACKED"} or not i.size[0]:
+            refus.non("image absente", self.o)
+        return tuple(i.size)
+
+    def brute(self, n):
+        """Ses pixels tels qu'écrits dans le fichier (hauteur, largeur, 4), de bas en haut. À ne pas changer sur place"""
+        i, (l, h) = n.image, self.taille(n)
+        if i.source in lit_video.SORTES:
+            f = lit_video.numero(n)
+            return lit_video.film(i, f).lit(f)
+        p = np.empty(l * h * i.channels, np.float32)
+        i.pixels.foreach_get(p)
+        p = p.reshape(h, l, i.channels)
+        return p if i.channels == 4 else np.concatenate([p[..., :3] if i.channels > 2 else np.repeat(p[..., :1], 3, -1), np.ones((h, l, 1), np.float32)], -1)
+
     def image(self, n):
         """(couleurs linéaires, opacité) de l'image à chaque point"""
-        i = n.image
-        if i is None or i.source not in {"FILE", "GENERATED", "PACKED"} or not i.size[0]:
-            refus.non("vidéo, suite d'images ou image absente", self.o)
+        i, (l, h) = n.image, self.taille(n)
         if i.colorspace_settings.name not in {"sRGB", "Linear Rec.709"}:
             refus.non(f"image dans un espace de couleur particulier ({i.colorspace_settings.name})", self.o)
         uv = self.lit(n.inputs[0], "VECTOR") if n.inputs[0].is_linked else self._varie("uv")
         if uv is None:
             refus.non("image tordue par un effet", self.o)
-        l, h = i.size
         if (n.name, l, h) not in self._vu:
-            p = np.empty(l * h * i.channels, np.float32)
-            i.pixels.foreach_get(p)
-            p = p.reshape(h, l, i.channels)
-            p = np.concatenate([p[..., :3] if i.channels > 2 else np.repeat(p[..., :1], 3, -1), p[..., 3:] if i.channels == 4 else np.ones((h, l, 1), np.float32)], -1)
+            p = self.brute(n).copy()
             if not i.is_float and i.colorspace_settings.name == "sRGB":
                 p[..., :3] = lineaire(p[..., :3])
             self._vu[n.name, l, h] = p
@@ -206,7 +222,7 @@ class Lecture:
         """Le flou fin d'une image : la somme de ses lectures → (couleur × opacité, opacité), adoucies par une vraie cloche"""
         flous = lit_flou_image.flous(self.o)
         debut = next((x for x in n.id_data.nodes if x.type == "REPEAT_INPUT" and x.paired_output == n), None)
-        t = next((x for x in n.id_data.nodes if x.type == "TEX_IMAGE" and x.inputs[0].is_linked and x.name.startswith("AK_")), None)
+        t = lit_flou_image.lue(n)
         if not flous or debut is None or t is None or self._sans_flou:
             refus.non("boucle que l'essai ne lit pas", self.o)
         self._varie("uv")
@@ -214,15 +230,16 @@ class Lecture:
         if cle not in self._vu:
             force = {refus.kit("fx_pile").prop(i, "rayon") for i in flous}
             lu = lit_flou_image.reglages(self.o, n.id_data, force)
-            if self._nette is None or lu is None or self._nette[0] != (lu, tuple(t.image.size)):
+            if self._nette is None or lu is None or self._nette[0][0] is None or self._nette[0] != (lu, self.taille(t)):
                 self._sans_flou = force
                 c, a = self.lit(n.inputs["Couleur"], "RGBA"), self.lit(n.inputs["Transparence"], "VALUE")
                 self._sans_flou = None
-                w, h = t.image.size
+                w, h = self.taille(t)
                 if a.shape != (h, w):
                     refus.non("image floue tordue par un effet", self.o)
-                self._nette = (lu, (w, h)), np.concatenate([np.broadcast_to(c, (h, w, 3)), a[..., None]], -1).astype(np.float32)
-            self._vu[cle] = lit_flou_image.cloche(self._nette[1], lit_flou_image.ecart(self.o, flous), t.extension != "CLIP") * float(debut.inputs[0].default_value)
+                self._nette = (None if t.image.source in lit_video.SORTES else lu, (w, h)), np.concatenate([np.broadcast_to(c, (h, w, 3)), a[..., None]], -1).astype(np.float32)
+            p = self._nette[1] if self.nette else lit_flou_image.cloche(self._nette[1], lit_flou_image.ecart(self.o, flous), t.extension != "CLIP")
+            self._vu[cle] = p * float(debut.inputs[0].default_value)
         p = self._vu[cle]
         return p[..., 3] if q.name == "Transparence" else p[..., :3]
 

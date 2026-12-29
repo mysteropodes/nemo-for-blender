@@ -67,15 +67,34 @@ impl Peinture {
         Ok(Self { images, place })
     }
 
+    pub fn niveaux(&self) -> usize {
+        self.images.len()
+    }
+
+    /// La réduction qui convient à cette place à l'écran
+    pub fn niveau(&self, ecran: Affine) -> usize {
+        let m = (ecran * self.place).as_coeffs();
+        let taille = m[0].hypot(m[1]).max(m[2].hypot(m[3]));       // pixels de l'écran par pixel de l'image
+        ((1.0 / taille.max(1e-6)).log2().round().max(0.0) as usize).min(self.images.len() - 1)
+    }
+
+    /// D'un pixel de cette réduction au repère de la forme
+    pub fn place(&self, niveau: usize) -> Affine {
+        let (une, i) = (&self.images[0].image, &self.images[niveau].image);
+        self.place * Affine::scale_non_uniform(f64::from(une.width) / f64::from(i.width), f64::from(une.height) / f64::from(i.height))
+    }
+
+    pub fn pixels(&self, niveau: usize) -> (&[u8], u32, u32) {
+        let i = &self.images[niveau].image;
+        (i.data.data(), i.width, i.height)
+    }
+
     /// L'image à prendre pour cette place à l'écran, et où la mettre dans la forme
     pub fn pinceau(&self, ecran: Affine, opacite: f32) -> (ImageBrush, Affine) {
         let m = (ecran * self.place).as_coeffs();
         let droite = m[..4] == [1.0, 0.0, 0.0, 1.0] && m[4].fract() == 0.0 && m[5].fract() == 0.0;
-        let taille = m[0].hypot(m[1]).max(m[2].hypot(m[3]));       // pixels de l'écran par pixel de l'image
-        let n = ((1.0 / taille.max(1e-6)).log2().round().max(0.0) as usize).min(self.images.len() - 1);
-        let (une, i) = (&self.images[0].image, &self.images[n]);
-        let k = Affine::scale_non_uniform(f64::from(une.width) / f64::from(i.image.width), f64::from(une.height) / f64::from(i.image.height));
+        let n = self.niveau(ecran);
         let q = if droite { ImageQuality::Low } else { ImageQuality::Medium };       // pixel sur pixel, elle se relit telle quelle
-        (i.clone().with_quality(q).with_alpha(opacite), self.place * k)
+        (self.images[n].clone().with_quality(q).with_alpha(opacite), self.place(n))
     }
 }

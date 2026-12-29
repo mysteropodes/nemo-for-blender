@@ -42,6 +42,39 @@ def reglages(o, arbre, sauf):
     return tuple((n, tuple(v) if hasattr(v, "__len__") else v) for n, v in lu.items())
 
 
+def _avant(prise, sorte, operation):
+    """Le nœud qui calcule cette prise, s'il est de cette sorte, en passant les mélanges qui n'en gardent que le second"""
+    while prise.is_linked:
+        n = prise.links[0].from_node
+        if n.type == "MIX" and not n.inputs[0].is_linked and n.inputs[0].default_value == 1 and (n.data_type == "FLOAT" or n.blend_type == "MIX" and not n.clamp_result):
+            prise = n.inputs[3 if n.data_type == "FLOAT" else 7]
+            continue
+        return n if n.type == sorte and n.operation == operation else None
+    return None
+
+
+def boucle(couleur, varies):
+    """Le nœud qui adoucit l'image, si rien ne touche plus à ses couleurs ensuite : le moteur peut alors s'en charger"""
+    if len(varies) != 1:
+        return None
+    c, a = _avant(couleur, "VECT_MATH", "DIVIDE"), _avant(varies[0], "MATH", "DIVIDE")
+    if c is None or a is None or not c.inputs[0].is_linked or not a.inputs[0].is_linked:
+        return None
+    x, y = c.inputs[0].links[0].from_node, a.inputs[0].links[0].from_node
+    return x if x == y and x.type == "REPEAT_OUTPUT" else None
+
+
+def lue(n):
+    """Le nœud d'image que lit cette boucle"""
+    return next((x for x in n.id_data.nodes if x.type == "TEX_IMAGE" and x.inputs[0].is_linked and x.name.startswith("AK_")), None)
+
+
+def tendu(n):
+    """Les bords de l'image se prolongent-ils sous le flou ?"""
+    t = lue(n)
+    return t is not None and t.extension != "CLIP"
+
+
 def cloche(p, ecart, tendu):
     """p (h, w, 4), adouci dans les deux sens. ecart : en pixels ; tendu : les bords de l'image se prolongent, sinon elle est vide au-dehors"""
     if ecart < .05:
