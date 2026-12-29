@@ -2,7 +2,7 @@
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_image
+from . import apercu_cadre, apercu_cles, apercu_image, apercu_range
 from .apercu_memoire import Reserve, ordre
 from .units import T, gesture, in_comp
 
@@ -25,7 +25,7 @@ def actif():
 
 def limite():
     r = reglages()
-    RESERVE.limite = (r.apercu_memoire if r else 1024) << 20
+    RESERVE.limite = r.apercu_memoire << 20 if r and r.apercu_memoire else apercu_range.memoire()
     return RESERVE.limite
 
 
@@ -56,7 +56,9 @@ def pleine(scene):
 
 
 def fait(scene, at, f, cle, n):
-    """Calcule l'image f et la garde. La compo reste à l'image f"""
+    """Calcule l'image f et la garde, ou la reprend sur le disque si elle y est. La compo ne revient pas où elle était : à l'appelant de le faire"""
+    if apercu_range.relit(RESERVE, scene, at, f, cle):
+        return True
     t = time.perf_counter()
     q = apercu_image.prend(scene, at, f, n)
     if q is None:
@@ -179,7 +181,7 @@ def _tour():
             if time.perf_counter() - _vie["ronde"] > 3:         # un raccourci, un script : rien ne l'a dit
                 _vie["ronde"] = time.perf_counter()
                 apercu_cles.ombre()
-            return .4
+            return .01 if apercu_range.une_de_plus(RESERVE, s, p) else .4        # rien d'autre à faire : ce qui est calculé se range sur le disque
         return _remplit(s, p, *q, soigne)
     except Exception:                                   # une panne d'aperçu ne doit pas revenir en boucle
         _vie["faute"] += 1
@@ -254,5 +256,6 @@ def unregister():
     if bpy.app.timers.is_registered(_tour):
         bpy.app.timers.unregister(_tour)
     vide()
+    apercu_range.ferme()
     apercu_cles.branche(False)
     apercu_image.oublie()

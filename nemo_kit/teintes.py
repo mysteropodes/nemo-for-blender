@@ -11,6 +11,12 @@ def close(a, b, e=.006):
     return all(abs(srgb(x) - srgb(y)) < e for x, y in zip(a[:3], b[:3]))
 
 
+def unie(o):
+    """Le fond du calque est-il d'une seule couleur ? Ce que dirait « fond » dans slots(o), sans lire ses effets"""
+    n = color_source(o) if o.get("ak_calque") else None
+    return bool(n) and n.type == "RGB"
+
+
 def slots(o):
     """{endroit: nom affiché} : fond, bouts d'un dégradé, puis chaque couleur des effets"""
     out, n = {}, color_source(o) if o.get("ak_calque") else None

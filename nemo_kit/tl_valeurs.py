@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, autokey, axes, caches, decor_marques, decor_objets, drawings, eclairage, expose, folders, fx, fx_table_plus, index, masques, matiere3d, multiparent, pivot_place, precomp, precomp_opacite, remap, reperes, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import anchor, au_calme, autokey, axes, caches, decor_marques, decor_objets, drawings, eclairage, expose, folders, fx, fx_table_plus, index, masques, matiere3d, multiparent, pivot_place, precomp, precomp_opacite, remap, reperes, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -124,7 +124,7 @@ def value_cells(o, p):
     if p == index.PATH:
         return [(None, str(index.get(o)))]
     if p == anchor.PATH:
-        return [(i, units.fr(v)) for i, v in zip(units.comps(o, p), anchor.now(o))]
+        return [(i, units.fr(v)) for i, v in zip(units.comps(o, p), au_calme.montre(("ancre", o.session_uid), lambda: anchor.now(o)))]
     if p.startswith(multiparent.HEAD):
         return [(None, units.fr(multiparent.value(o, multiparent.number(p)), 0) + " %")]
     if decor_marques.ailleurs(o) and not p.startswith('["'):

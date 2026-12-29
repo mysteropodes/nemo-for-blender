@@ -1,9 +1,9 @@
 """Point d'ancrage : la grille de neuf points du panneau Propriétés, et « Réinitialiser » le groupe Transformer, comme dans After."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import anchor, ancre, dossier, expr_notes, reperes, tous_ensemble, units, valeurs
+from . import anchor, ancre, au_calme, dossier, expr_notes, reperes, tous_ensemble, units, valeurs
 from .anchor import move
-from .pivot_place import _home, able, shift, spot
+from .pivot_place import _home, able, bare, shift, spot
 from .reperes import OPA, T
 
 SPOTS = ("TL", "TC", "TR", "ML", "MC", "MR", "BL", "BC", "BR")
@@ -12,9 +12,10 @@ NAMES = ("En haut à gauche", "En haut au centre", "En haut à droite", "Au mili
 
 def nearest(o):
     """Le point de la grille où se trouve l'ancrage, s'il y en a un"""
-    tl, br, a = spot(o, "TL"), spot(o, "BR"), ancre.point(o)
+    B = bare(o)                                         # pour un texte, le transformer en maillage : une fois suffit
+    tl, br, a = spot(o, "TL", B), spot(o, "BR", B), ancre.point(o)
     e = max(.004, .004 * max(br.x - tl.x, tl.y - br.y))
-    return next((k for k in SPOTS if (p := spot(o, k) - a) is not None and abs(p.x) < e and abs(p.y) < e), None) if br.x - tl.x > 1e-4 or tl.y - br.y > 1e-4 else None
+    return next((k for k in SPOTS if (p := spot(o, k, B) - a) is not None and abs(p.x) < e and abs(p.y) < e), None) if br.x - tl.x > 1e-4 or tl.y - br.y > 1e-4 else None
 
 
 class AK_OT_anchor(bpy.types.Operator):
@@ -81,7 +82,7 @@ class AK_OT_reset_transform(bpy.types.Operator):
 def grid(l, context, o):
     """Neuf points, celui de l'ancrage allumé"""
     from .tools import icon
-    on = nearest(o)
+    on = au_calme.montre(("grille", o.session_uid), lambda: nearest(o))
     c = l.column(align=True)
     c.scale_x = 1.05
     c.scale_y = 1.06

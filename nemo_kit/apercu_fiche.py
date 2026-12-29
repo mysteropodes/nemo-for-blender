@@ -2,6 +2,7 @@
 ses réglages fixes, réduits à une empreinte ; ce qu'il utilise ; la valeur de ses courbes à chaque image ; et s'il change avec le temps par un autre chemin que ses courbes."""
 import hashlib
 import os
+import re
 import bpy
 import numpy as np
 from . import fusion_ordre, jeu, tl_vue
@@ -9,7 +10,7 @@ from .paint import MOD as ENCRE
 from .units import T
 
 # ce que Blender ou le kit y écrit en passant, et qui ne dit rien de l'image : ce qui dépend de l'image affichée y rendrait l'empreinte changeante
-TOUS = {"rna_type", "name_full", "session_uid", "tag", "preview", "asset_data", "original", "library", "library_weak_reference", "override_library", "animation_data", "use_fake_user", "use_extra_user", "users"}
+TOUS = {"rna_type", "is_runtime_data", "name_full", "session_uid", "tag", "preview", "asset_data", "original", "library", "library_weak_reference", "override_library", "animation_data", "use_fake_user", "use_extra_user", "users"}
 SAUF = {
     "Object": {"name", "matrix_world", "matrix_local", "matrix_basis", "dimensions", "bound_box", "hide_viewport", "hide_render", "hide_select", "display_type", "motion_path", "active_material", "active_material_index", "active_shape_key",
                "active_shape_key_index", "use_mesh_mirror_x", "show_name", "show_axis", "show_bounds", "show_in_front", "show_texture_space", "children", "users_collection", "users_scene", "mode",
@@ -42,6 +43,7 @@ JEU = jeu.VIEW, jeu.PRINT                               # ce que la timeline dit
 SOUS = {"ak_courbes", "ak_marques", "ak_marques_calque", "ak_tempo_poses", tl_vue.HID, tl_vue.LOOK, *JEU, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_fondu_a", "ak_fondu_z", "ak_fondu_debut", "ak_fondu_fin", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
 LOURDS = {"Mesh": {"vertices", "edges", "loops", "polygons", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "attributes", "color_attributes", "uv_layers", "vertex_colors", "uv_layer_clone", "uv_layer_stencil", "vertex_layers_float"},
           "GreasePencilLayer": {"frames"}, "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
+CHEMINS = {"filepath", "filepath_raw"}
 TEMPS = {"SIMULATION_INPUT", "SCENE_TIME", "INPUT_SCENE_TIME", "TIME", "MOVIECLIP"}       # nœuds qui lisent l'heure
 HISTOIRE = {"CLOTH", "FLUID", "SOFT_BODY", "PARTICLE_SYSTEM", "DYNAMIC_PAINT", "COLLISION", "EXPLODE", "PARTICLE_INSTANCE"}      # leur image dépend des précédentes : on ne la calcule pas dans le désordre
 HEURE = {"OCEAN", "BUILD", "WAVE", "MESH_CACHE", "MESH_SEQUENCE_CACHE", "GREASE_PENCIL_TIME", "GREASE_PENCIL_BUILD", "GREASE_PENCIL_NOISE", "GREASE_PENCIL_DASH"}
@@ -51,7 +53,16 @@ _props = {}                                             # sorte de chose → ses
 
 
 class Fiche:
-    __slots__ = ("fixe", "refs", "table", "entier", "temps", "histoire", "greffes", "mots")
+    __slots__ = ("fixe", "refs", "table", "entier", "temps", "histoire", "greffes", "mots", "dure", "liens", "film")
+
+
+# un nombre qui ne vaut que pour cette séance (le numéro d'un élément) : écrit entre deux signes qu'aucun texte lu ne contient, il s'enlève de l'empreinte durable
+class Lien(int):
+    def __repr__(self):
+        return "\1%d\1" % self
+
+
+PASSAGER = re.compile(b"\1\\d+\1")
 
 
 def bref(*L):
@@ -117,7 +128,12 @@ class _Lecture:
 
     def __init__(self, x):
         self.x, self.mots, self.refs, self.vus, self.temps, self.histoire, self.greffes = x, [], set(), set(), False, False, set()
-        self.vifs, self.courbes, self.cases = set(), [], []
+        self.vifs, self.courbes, self.cases, self.liens = set(), [], [], []
+
+    def lien(self, x):
+        """Le numéro d'un autre élément, noté dans l'ordre : son nom prendra sa place dans l'empreinte durable (apercu_durable.py)"""
+        self.liens.append(x.session_uid)
+        return Lien(x.session_uid)
 
     # ------------------------------------------------ ce qui bouge
     def anime(self, x):
@@ -145,7 +161,7 @@ class _Lecture:
         mots = [d.data_path, d.array_index, d.mute, D.type, D.expression, D.use_self]
         for v in D.variables:
             for t in v.targets:
-                mots += [v.name, v.type, t.id.session_uid if t.id else 0, t.data_path, t.bone_target, t.transform_type, t.transform_space, t.rotation_mode, t.context_property if v.type == "CONTEXT_PROP" else ""]
+                mots += [v.name, v.type, self.lien(t.id) if t.id else 0, t.data_path, t.bone_target, t.transform_type, t.transform_space, t.rotation_mode, t.context_property if v.type == "CONTEXT_PROP" else ""]
                 if t.id:
                     self.refs.add(t.id)
                     self.temps |= isinstance(t.id, bpy.types.Scene) and "frame" in t.data_path
@@ -196,6 +212,9 @@ class _Lecture:
                 self.liste(nom, v, fond)
             else:
                 v = _plat(v) if tableau else tuple(sorted(v)) if isinstance(v, set) else v
+                if nom in CHEMINS and v[:1] != "<":     # enregistrer le projet, ou le déplacer, récrit les chemins : c'est le même fichier
+                    q = bpy.path.abspath(v, library=x.id_data.library)
+                    v = os.path.realpath(q) if os.path.isabs(q) else v
                 mots.append((nom, self.libre(p, nom, v)))
         if not _change(k):
             self.propres(x, p)
@@ -218,7 +237,7 @@ class _Lecture:
                 del self.mots[n:]
 
     def renvoi(self, nom, v):
-        self.mots.append((nom, v.session_uid))
+        self.mots.append((nom, self.lien(v)))
         self.refs.add(v)
 
     def liste(self, nom, v, fond):
@@ -370,6 +389,10 @@ def recharge():
     _relus["vues"] = L
 
 
+def relus():
+    return _relus["n"]
+
+
 def _contenu(x):
     """Ce que montre une image, au-delà de ses réglages. Ses pixels ne sont lus que si elle a été peinte, ou si son fichier a changé depuis"""
     date = None
@@ -381,10 +404,10 @@ def _contenu(x):
             pass
     peinte = x.is_dirty or _medias.setdefault(x.session_uid, date) != date
     if not peinte or x.source in {"MOVIE", "SEQUENCE"} or not len(x.pixels):
-        return _relus["n"]
+        return Lien(_relus["n"])
     a = np.empty(len(x.pixels), np.float32)
     x.pixels.foreach_get(a)
-    return _relus["n"], bref(a.tobytes())
+    return Lien(_relus["n"]), bref(a.tobytes())
 
 
 def _montres(F, a, b):
@@ -412,9 +435,12 @@ def fiche(x, a, b, mots=False):
         L.mots.append(_contenu(x))
     f = Fiche()
     C = [(fc.data_path, fc.array_index, *suit(fc, a, b)) for fc in L.courbes]
-    f.fixe, f.entier = bref(L.mots, [c[:2] for c in C]), bref([c[2] for c in C], L.cases)
+    lu = repr((L.mots, [c[:2] for c in C])).encode()
+    f.fixe, f.dure, f.liens = bref(lu), bref(PASSAGER.sub(b"", lu)), L.liens
+    f.entier = bref([c[2] for c in C], L.cases)
     T_ = [*(c[3].view(np.uint32)[:, None] for c in C), *(_montres(F, a, b) for F in L.cases)]
     f.table = np.concatenate(T_, 1) if T_ else None
     f.refs = {r for r in L.refs if r is not None and r != x and not (r.name.startswith(fusion_ordre.NAME))}
     f.temps, f.histoire, f.greffes, f.mots = L.temps, L.histoire, L.greffes, L.mots if mots else None
+    f.film = isinstance(x, bpy.types.Image) and x.source in {"MOVIE", "SEQUENCE"}
     return f

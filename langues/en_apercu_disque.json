@@ -1,0 +1,14 @@
+{
+"Garder aussi sur le disque": "Keep on Disk Too",
+"Les images déjà calculées reviennent à la réouverture du projet. Le ménage se fait tout seul : les plus anciennes partent d'abord, et 10 Go restent toujours libres": "Frames already computed come back when the project is reopened. It cleans itself up: the oldest leave first, and 10 GB always stay free",
+"Place sur le disque (Go)": "Disk Space (GB)",
+"0 : un dixième du disque, 50 Go au plus": "0: a tenth of the disk, 50 GB at most",
+"Dossier": "Folder",
+"Vide : le dossier du système pour ce qui peut se refaire": "Empty: the system folder for files that can be made again",
+"Effacer du disque les images de l'aperçu, de tous les projets": "Delete the preview frames of every project from the disk",
+"Vider le disque": "Clear Disk",
+"Aperçu effacé du disque : %s Go": "Preview deleted from disk: %s GB",
+"Mémoire choisie : %s Go": "Memory chosen: %s GB",
+"Sur le disque : %s Go sur %s": "On disk: %s GB of %s",
+"0 : réglée d'après cette machine. Au-delà, les images les plus loin de la tête de lecture partent d'abord": "0: set from this machine. Beyond it, the frames farthest from the playhead leave first"
+}

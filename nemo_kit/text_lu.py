@@ -19,7 +19,8 @@ def get(o, i, name, default=0):
 
 def used(o, i):
     try:
-        return [p for p in PROPS if p in json.loads(get(o, i, "use", "[]"))]
+        L = json.loads(get(o, i, "use", "[]"))          # une fois, pas une par propriété : les panneaux le demandent à chaque image
+        return [p for p in PROPS if p in L]
     except (TypeError, ValueError):
         return []
 

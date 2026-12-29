@@ -69,6 +69,9 @@
 **Fixed**
 - In a project saved by an earlier version, an effect setting added since then now works right away, and so does its stopwatch.
 - In a new expression, a layer's `active` follows its duration at each frame, whatever the playhead position, and a comp name that does not exist is reported instead of reading a layer of the open comp. Expressions already in your projects keep their result.
+- **The playback preview survives closing the project.** Its frames are also kept on disk: reopen the project and they come back without computing anything. A frame that would look different is never reused: another setting, another file, another version of the kit or of Blender. It cleans up by itself: a tenth of the disk at most (50 GB), the oldest frames leave first, those unused for a month too, and 10 GB always stay free. Size, folder and an off switch are next to *Preview in Memory*.
+- The memory of the preview is now chosen from your machine instead of 1 GB; type a number to set it yourself.
+- Playing text layers while they are selected is faster: the panels measured the text eleven times per frame.
 - The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
@@ -77,6 +80,7 @@
 - A .jsx script finds an installed font by its name (such as ArialMT) even if no layer uses it yet.
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
 - In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
+- The same goes for the view and its preview: a value driven by an expression is always the one of its frame.
 - Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
 - **Brightness and Contrast** on an effects layer now does what it does on a layer: it counted a hundred times too little.
 - The shadow of a layer or a folder turned in 3D stays behind it: depending on the angle, it covered the layers.
