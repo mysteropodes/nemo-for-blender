@@ -10,8 +10,8 @@ def pixel(f, n=0):
 def images(f): return int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", f], capture_output=True, text=True).stdout.strip().strip(",") or 0)
 def rouge(c): return bool(c) and c[0] > 150 and c[1] < 90
 def bleu(c): return bool(c) and c[2] > 150 and c[0] < 90
-def export(nom, **k):
-    with vue(): return bpy.ops.nemo_kit.export("EXEC_DEFAULT", filepath=f"{D}/{nom}", **{"kind": "MP4", **k})
+def export(nom, **k):                                  # par Blender : le moteur 2D (partie « chute ») aurait fini avant le geste suivant
+    with vue(): return bpy.ops.nemo_kit.export("EXEC_DEFAULT", filepath=f"{D}/{nom}", **{"kind": "MP4", "moteur": "BLENDER", **k})
 def pose():
     bpy.context.preferences.view.render_display_type = "NONE"; S().render.resolution_x, S().render.resolution_y = 320, 180; S().frame_end = 11; S().eevee.taa_render_samples = 4
     with vue(): bpy.ops.nemo_kit.add_layer("EXEC_DEFAULT", kind="RECT", color=(1, 0, 0))
@@ -34,9 +34,9 @@ def bilan():
     ok("le premier garde le projet du départ, le second a le changement", rouge(pixel(a, 9)) and bleu(pixel(b, 9)), (pixel(a, 9), pixel(b, 9)))
     ok("fini : dossier de passage parti, bouton « Rendu terminé »", F.FIN.get("etat") == "DONE" and not any(map(os.path.exists, P["d"])), (F.FIN, P["d"]))
 def pareil():
-    S().frame_end = 2; export("fond", kind="PNG", moteur="BLENDER")
+    S().frame_end = 2; export("fond", kind="PNG")
 def pareil2():
-    bpy.context.preferences.addons[F.__package__].preferences.rendu_fond = False; export("ici", kind="PNG", moteur="BLENDER")
+    bpy.context.preferences.addons[F.__package__].preferences.rendu_fond = False; export("ici", kind="PNG")
 def compare():
     bpy.context.preferences.addons[F.__package__].preferences.rendu_fond = True
     L = sorted(f for f in os.listdir(D) if f.endswith(".png")); lu = lambda f: open(D + "/" + f, "rb").read()

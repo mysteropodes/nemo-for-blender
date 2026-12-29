@@ -580,6 +580,7 @@ dependencies = [
  "pollster",
  "vello",
  "vello_encoding",
+ "wgpu",
 ]
 
 [[package]]

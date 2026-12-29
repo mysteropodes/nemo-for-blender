@@ -112,7 +112,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST" --profile minimal --no-self-update
           [ "$RUNNER_OS" = Windows ] && export RUSTFLAGS="-C target-feature=+crt-static"          # sans dépendre des bibliothèques de Visual C++
-          cd moteur_2d; cargo "+$RUST" test --release --locked; cargo "+$RUST" build --release --locked
+          cd moteur_2d; cargo "+$RUST" test --release --locked $([ "$RUNNER_OS" = Linux ] && echo lineaire);          # le conteneur de Linux n'a pas de carte graphique, même simulée
+          cargo "+$RUST" build --release --locked
           cp "target/release/${{ matrix.sort }}" "../nemo_kit/moteurs/nemo_2d_${{ matrix.fichier }}"
       - if: steps.fait.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
