@@ -19,6 +19,7 @@ NOM = "NEMO 2D · 3D"
 PREMIER = 1_000_000                                     # numéros des images dans le moteur, loin de ceux des formes
 SERRES = 200                                            # des calques plus proches entre eux que 1/200 de leur distance se coupent d'un seul coup, à la hauteur du plus bas
 GARDEES = 4                                             # images 3D gardées au plus, si la compo n'en demande pas davantage
+TOILES = 8                                              # toiles de tailles différentes gardées au plus
 TUILE = 64                                              # points : le côté du motif de grain que Blender répète
 OMBRE = "use_shadow_jitter_viewport"
 
@@ -71,8 +72,7 @@ class Tranches:
         s.eevee.taa_samples = finesse
         if hasattr(s.eevee, OMBRE):
             setattr(s.eevee, OMBRE, True)               # les ombres douces du rendu, pas celles, plus dures, de la vue
-        self.grande = [v + TUILE for v in self.taille]  # de quoi décaler l'image : le grain des ombres, fixé à la toile, change alors de place d'une prise à l'autre
-        self.toiles = {}
+        self.toiles, self.nuanceur = {}, None
         self.vue = None if couleurs_vue.simple(c) else couleurs_vue.table(s)      # la table des couleurs ; les images 3D arrivent alors linéaires et sans plafond
         self.faites, self._change, self._ici = {}, True, set()          # {ses coupes: son rang} : ce que le moteur a déjà ; ce que demande l'image courante
         self.temps, self.cadre, self.quand = {}, False, None
@@ -120,14 +120,15 @@ class Tranches:
             bas, haut = hauteurs[n], hauteurs[n + 1]
             if haut <= bas or (n or not fond) and not ((B[:, :, 2].min(1) < haut) & (B[:, :, 2].max(1) > bas)).any():
                 continue                                # aucun objet 3D entre ces deux paquets
-            if out and self.serres and not place_3d.se_touchent(vus[out[-1][0]:rang], place_3d.a_l_ecran(B, self.projette, bas, haut, taille)):
+            if out and self.serres and not place_3d.se_touchent(vus[out[-1][0]:rang], place_3d.un_par_un(B, self.projette, bas, haut, taille)):
                 out[-1] = *out[-1][:2], haut
             else:
                 out.append((rang, bas, haut))
         return out
 
     # ---------------------------------------------------------------- dessiner
-    def _dessine(self, pres, loin, clair):
+    def _dessine(self, pres, loin, clair, ou):
+        """ou : le morceau de l'image à calculer (x, y, largeur, hauteur), depuis le bas"""
         s, v = self.scene, self.camera
         l = s.view_layers[0]
         espace, region = _vue()
@@ -139,24 +140,24 @@ class Tranches:
         l.update()
         o, e = espace.overlay, espace.shading
         avant = o.show_overlays, e.type, e.use_compositor
-        (w, h), (x, y) = self.taille, (0, 0)
+        (w, h), (x, y) = ou[2:], (0, 0)
         try:
             o.show_overlays, e.type = False, "RENDERED"
             e.use_scene_lights_render = e.use_scene_world_render = True
             e.use_compositor = "DISABLED"
             t = time.perf_counter()
             vue, P = self._vue_de(l.depsgraph)
-            grand = self.grande if self.legere else self.taille
-            if self.legere:
+            grand, d = (w, h), (0, 0)
+            if self.legere:                             # de quoi décaler l'image : le grain des ombres, fixé à la toile, change alors de place d'une prise à l'autre
+                grand = w + TUILE, h + TUILE
                 x, y = (self.compo.prise * 37 % TUILE, self.compo.prise * 23 % TUILE)
-                f = [self.compo.prise * a % 1 - .5 for a in (.7548776662, .5698402910)]        # et un peu moins d'un point : les bords s'adoucissent
-                P = _agrandit(P, self.taille, grand, x + f[0], y + f[1])
-            toile = self.toiles.get(self.legere > 0)
-            if toile is None:
-                toile = self.toiles[self.legere > 0] = gpu.types.GPUOffScreen(*grand, format="RGBA8" if self.vue is None else "RGBA16F")
+                d = [self.compo.prise * a % 1 - .5 for a in (.7548776662, .5698402910)]        # et un peu moins d'un point : les bords s'adoucissent
+            if grand != self.taille:
+                P = _agrandit(P, self.taille, grand, x + d[0] - ou[0], y + d[1] - ou[1])
+            toile = self._toile(grand)
             toile.draw_view3d(s, l, espace, region, vue, P, do_color_management=self.vue is None, draw_background=not clair)
             if self.vue is not None:
-                toile, x, y, w = self._range(toile, x, y), 0, 0, 2 * w
+                toile, x, y, w = self._range(toile, x, y, w, h), 0, 0, 2 * w
             with toile.bind():                          # lire attend la carte : le calcul se compte donc ici aussi
                 q = gpu.state.active_framebuffer_get().read_color(0, 0, 1, 1, 4, 0, "UBYTE")
                 u = time.perf_counter()
@@ -168,10 +169,18 @@ class Tranches:
         self.temps["retour"] += time.perf_counter() - u
         return q
 
-    def _range(self, toile, x, y):
+    def _toile(self, taille, sorte=None):
+        """Une toile de cette taille : celles qui ont déjà servi se reprennent"""
+        cle = taille, sorte or ("RGBA8" if self.vue is None else "RGBA16F")
+        q = self.toiles.pop(cle, None) or gpu.types.GPUOffScreen(*taille, format=cle[1])
+        self.toiles[cle] = q                            # la dernière employée passe à la fin
+        while len(self.toiles) > TOILES:
+            self.toiles.pop(next(iter(self.toiles))).free()
+        return q
+
+    def _range(self, toile, x, y, w, h):
         """Le même morceau d'image, en nombres courts : chaque point en occupe deux, de quatre octets chacun"""
-        w, h = self.taille
-        if "range" not in self.toiles:
+        if self.nuanceur is None:
             i = gpu.types.GPUShaderCreateInfo()
             i.vertex_in(0, "VEC2", "pos")
             i.push_constant("IVEC2", "coin")
@@ -186,8 +195,7 @@ class Tranches:
 }""")
             self.nuanceur = gpu.shader.create_from_info(i)
             self.plaque = batch_for_shader(self.nuanceur, "TRI_STRIP", {"pos": [(-1, -1), (1, -1), (-1, 1), (1, 1)]})
-            self.toiles["range"] = gpu.types.GPUOffScreen(2 * w, h, format="RGBA8")
-        q = self.toiles["range"]
+        q = self._toile((2 * w, h), "RGBA8")
         with q.bind():
             gpu.state.blend_set("NONE")
             self.nuanceur.bind()
@@ -235,7 +243,7 @@ class Tranches:
         d = c.camera.evaluated_get(bpy.context.view_layer.depsgraph).data
         self.pres, self.loin, self.oeil = d.clip_start, d.clip_end, self.camera.evaluated_get(dg).matrix_world.translation.z
         V, P = self._vue_de(dg)
-        self.projette, self.boites = np.array(P @ V), place_3d.boites(dg)
+        self.projette, self.boites, self.tenues = np.array(P @ V), place_3d.boites(dg), place_3d.tenues(dg)
         self.temps["place"] = time.perf_counter() - t
 
     def mele(self, calques, z, bas=-np.inf, haut=np.inf):
@@ -245,16 +253,21 @@ class Tranches:
         tranches = self._tranches(calques, z, bas, haut)
         self.temps["place"] += time.perf_counter() - t
         out, avant, cles = [], 0, []
-        for _rang, b, h in tranches:
+        for rang, b, h in tranches:
             devant = oeil - h
             if self.serres and h < oeil - self.pres:
                 devant = max(self.pres, devant - devant / self.serres)   # deux images voisines se recouvrent un peu : bord à bord, un filet clair suivrait la coupe
-            cles.append((round(devant, 5), round(oeil - b, 5), self.clair or b > oeil - self.loin))
-        self._ici.update(cles)
-        for (rang, _b, _h), cle in zip(tranches, cles):
+            clair, ou = self.clair or b > oeil - self.loin, (0, 0, *self.taille)
+            if clair and self.serres and self.tenues:   # rien d'autre à montrer que ces objets : Blender ne calcule que leur morceau d'image
+                ou = place_3d.cadrage(place_3d.a_l_ecran(self.boites, self.projette, b, oeil - devant, self.taille), self.taille, TUILE)
+            if ou:
+                cles.append((rang, (round(devant, 5), round(oeil - b, 5), clair, ou)))
+        self._ici.update(cle for _rang, cle in cles)
+        for rang, cle in cles:
             out.append(calques[avant:rang])
             avant = rang
-            out.append(self._plein(self._numero(cle), calques.dtype))
+            n = self._numero(cle)
+            out.append(self._plein(n, calques.dtype, n + 1))
         out.append(calques[avant:])
         return np.concatenate(out)
 
@@ -273,9 +286,9 @@ class Tranches:
         self._cadre()
         return np.concatenate([calques, self._plein(PREMIER - 1, calques.dtype)])
 
-    def _plein(self, peinture, sorte):
+    def _plein(self, peinture, sorte, forme=PREMIER):
         p = np.zeros(1, sorte)
-        p["forme"], p["peinture"], p["opacite"], p["matrice"] = PREMIER, peinture, 1.0, (1 / self.echelle, 0, 0, 1 / self.echelle, 0, 0)
+        p["forme"], p["peinture"], p["opacite"], p["matrice"] = forme, peinture, 1.0, (1 / self.echelle, 0, 0, 1 / self.echelle, 0, 0)
         return p
 
     def _numero(self, cle):
@@ -287,8 +300,10 @@ class Tranches:
                 rang = next(i for i in range(len(self.faites) + 1) if i not in self.faites.values())
             q = self._dessine(*cle)
             t = time.perf_counter()
-            self._cadre()
-            self.m.peinture(PREMIER + rang, q, (1 if self.vue is None else .5, 0, 0, 1, 0, 0), large=self.vue is not None)
+            x, y, w, h = cle[-1]
+            y = self.taille[1] - y - h                  # compté depuis le haut
+            self.m.forme(PREMIER + 1 + rang, [4], np.array([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], np.float32))
+            self.m.peinture(PREMIER + rang, q, (1 if self.vue is None else .5, 0, 0, 1, x, y), large=self.vue is not None)
             self.faites[cle] = rang
             self.temps["envoi"] += time.perf_counter() - t
             self.temps["passages"] += 1

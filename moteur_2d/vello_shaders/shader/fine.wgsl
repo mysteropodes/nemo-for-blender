@@ -1035,7 +1035,8 @@ fn fill_path(fill: CmdFill, xy: vec2<f32>, result: ptr<function, array<f32, PIXE
                 let b = min(xmax, 1.0);
                 let c = max(b, 0.0);
                 let d = max(xmin, 0.0);
-                let a = (b + 0.5 * (d * d - c * c) - xmin) / (xmax - xmin);
+                // NEMO : un bord presque vertical divise deux nombres minuscules, et l'arrondi colorait à tort jusqu'à 4 % du pixel voisin
+                let a = select((b + 0.5 * (d * d - c * c) - xmin) / (xmax - xmin), 1.0 - clamp(0.5 * (xmin0 + xmax0) - i_f, 0.0, 1.0), xmax0 - xmin0 < 1.0e-3);
                 area[i] += a * dy;
             }
         }

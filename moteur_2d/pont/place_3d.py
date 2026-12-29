@@ -24,6 +24,28 @@ def boites(depsgraph):
     return np.array(out).reshape(-1, 8, 3)
 
 
+def tenues(depsgraph):
+    """Chaque objet 3D reste-t-il dans sa boîte ? Une matière qui déplace la surface, des poils, des grains ou de la brume en débordent"""
+    M = set()
+    for q in depsgraph.object_instances:
+        o = q.object
+        if q.is_instance and o.type not in ("LIGHT", "EMPTY") and o.visible_camera:
+            if o.type not in ("MESH", "FONT", "SURFACE", "META") or len(o.particle_systems):
+                return False
+            M.update(x.material for x in o.material_slots if x.material)
+    return not any(n.bl_idname == "ShaderNodeOutputMaterial" and (n.inputs["Displacement"].is_linked or n.inputs["Volume"].is_linked) for m in M if m.node_tree for n in m.node_tree.nodes)
+
+
+def cadrage(r, taille, pas):
+    """Le morceau de l'image à calculer pour ce rectangle, compté depuis le bas et par carreaux entiers : le grain de Blender garde sa place → (x, y, largeur, hauteur), ou None s'il est hors de l'image"""
+    (w, h), (x0, y0, x1, y1) = taille, r
+    x0, x1, y0, y1 = max(x0, 0), min(x1, w), max(h - y1, 0), min(h - y0, h)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    x, y = int(x0) // pas * pas, int(y0) // pas * pas
+    return x, y, min(-int(-x1 // pas) * pas, w) - x, min(-int(-y1 // pas) * pas, h) - y
+
+
 def a_l_ecran(boites, projette, bas, haut, taille):
     """Le rectangle (x0, y0, x1, y1), en points et depuis le haut, de ce que montrent ces objets entre deux hauteurs"""
     pris = [np.zeros((0, 3))]
@@ -44,6 +66,12 @@ def a_l_ecran(boites, projette, bas, haut, taille):
     return np.array([x.min() - MARGE, y.min() - MARGE, x.max() + MARGE, y.max() + MARGE])
 
 
+def un_par_un(boites, projette, bas, haut, taille):
+    """Le même rectangle pour chacun de ces objets : deux objets écartés laissent libre ce qui est entre eux → (objets, 4)"""
+    ici = boites[(boites[:, :, 2].min(1) <= haut) & (boites[:, :, 2].max(1) >= bas)]
+    return np.array([a_l_ecran(b[None], projette, bas, haut, taille) for b in ici]).reshape(-1, 4)
+
+
 def des_calques(cadre, calques):
     """Le rectangle à l'écran de chaque calque donné au moteur → (calques, 4). cadre(forme) → le sien, dans son repère, ou None"""
     M = calques["matrice"].astype(np.float64)
@@ -60,5 +88,6 @@ def des_calques(cadre, calques):
 
 
 def se_touchent(a, b):
-    """Un de ces rectangles touche-t-il l'autre ?"""
-    return bool(((a[..., 0] < b[2]) & (a[..., 2] > b[0]) & (a[..., 1] < b[3]) & (a[..., 3] > b[1])).any())
+    """Un des premiers rectangles touche-t-il un des seconds ?"""
+    a, b = a[:, None], b[None]
+    return bool(((a[..., 0] < b[..., 2]) & (a[..., 2] > b[..., 0]) & (a[..., 1] < b[..., 3]) & (a[..., 3] > b[..., 1])).any())

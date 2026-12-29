@@ -3,12 +3,13 @@ ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit 
 import numpy as np
 import bpy
 try:
-    from . import lit_effets, lit_formes, lit_instants, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus
+    from . import lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus
     from .moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import lit_effets
     import lit_formes
     import lit_instants
+    import lit_lettres
     import lit_masques
     import lit_matieres
     import lit_perspective
@@ -43,6 +44,7 @@ class Compo:
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
         self.objets, self._morceaux, self._numeros, self._attente, self._images, self._blocs = [], {}, {}, {}, [], {}
         self.pile = None                                # les dossiers d'un bloc et les calques d'effets, s'il y en a (lit_pile.py)
+        self._textes = {}                               # les textes animés dont le moteur bouge lui-même les lettres (lit_lettres.py)
         self._habits = {}                               # ceux d'une couleur unie, déjà lus
         self._plumes = set()                            # les masques dont la largeur du bord se calcule ici
         self._reglee, self.peints, self._vus, self.pres = {}, {}, {}, 0.0   # {image: (habit, clarté)} ; ce que montre déjà chaque chose préparée pour un calque penché ; le plan le plus proche que voit la caméra
@@ -59,6 +61,8 @@ class Compo:
             with lit_formes.Montre(tous):
                 for o in tous:
                     self._releve(o)
+                if self.decor is None:                  # une scène 3D a besoin des vraies lettres : elles y font de l'ombre
+                    self._textes = lit_lettres.prends([o for o in self.calques_kit if o not in caches])
             self._vivants = [o for o in self.calques_kit if refus.courbes(o.data) or any(m.show_viewport for m in o.modifiers)]
             self._dormaient = set()
             self._monte()
@@ -77,6 +81,9 @@ class Compo:
         self.ferme()
 
     def ferme(self):
+        for x in self._textes.values():
+            x.ferme()
+        self._textes = {}
         self._eteint.rend()
         self._leve.rend()
         if self.pile:
@@ -100,7 +107,7 @@ class Compo:
         if not seul and not nus and cle in self._morceaux:
             self._morceaux[o] = self._morceaux[cle]
             return
-        L, avant = lit_formes.morceaux(o, self._eteint.touche(o)), self._morceaux.get(cle, [])
+        L, avant = self._textes[o].morceaux() if o in self._textes else lit_formes.morceaux(o, self._eteint.touche(o)), self._morceaux.get(cle, [])
         if L is avant:                                  # la même surface que la fois d'avant
             self._morceaux[o] = L
             return
@@ -223,7 +230,7 @@ class Compo:
         self._sales |= self._dormaient - dort
         self._sales -= dort
         self._dormaient = dort
-        self._sales.update(self._vivants_caches)
+        self._sales.update(self._vivants_caches, (o for o in self._textes if not o.hide_viewport))
         if not self._sales:
             return
         allure = lambda o: [(q.matiere, q.z, q.uv is None, lit_formes.signe(q.marques)) for q in self._morceaux[o]]

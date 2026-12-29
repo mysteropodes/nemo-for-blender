@@ -15,6 +15,7 @@ L=$(ls "$ICI"/target/release/libnemo_2d.dylib "$ICI"/target/release/libnemo_2d.s
 echo "BANC debut $(date '+%H:%M:%S') charge $(uptime | sed 's/.*averages*: //')" | note
 "$BL" -b --python "$ICI/essai_modes.py" -- "$L" 2>&1 | note                                                    # les 32 modes, sur cette carte
 "$BL" -b "$P" --python "$ICI/pont/essai_bascule.py" -- "$L" "$S/bascule" 2>&1 | note                                # une compo refusée passe à Blender
+"$BL" -b "$P" --python "$ICI/pont/essai_lettres.py" -- "$L" 2>&1 | note                                            # les lettres bougées par le moteur : la même image que par Blender
 "$BL" -b --python "$ICI/essai_tailles.py" -- "$L" 2>&1 | note                                                  # 4K, 8K, milliers de calques
 for i in $(seq 1 "${PASSAGES:-3}"); do
   "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 1_,2_,3_,4_,5_,6_,7_,8_ "$VUES" 2>&1 | note              # envoi, dessin, retour, image par image
