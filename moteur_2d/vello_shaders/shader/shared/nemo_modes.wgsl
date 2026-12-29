@@ -1,8 +1,216 @@
 // Fait par fabrique_modes.py depuis nemo_kit/fusion_modes.py. Ne pas corriger ici.
 // A : ce qui est déjà fondu, S : le calque ; tous deux linéaires et multipliés par leur opacité. p : le pixel de la compo.
+// garde : la transparence de ce qui est dessous ne change pas (dans le kit, un mode suivi d'un « + »).
+
+// NORMAL
+fn nemo_mode_0(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
+    let t0 = max(A.a, 1e-05);
+    let t1 = A.r / t0;
+    let t2 = A.g / t0;
+    let t3 = A.b / t0;
+    let t4 = t1 * 12.92;
+    let t5 = t2 * 12.92;
+    let t6 = t3 * 12.92;
+    let t7 = max(t1, 1e-06);
+    let t8 = max(t2, 1e-06);
+    let t9 = max(t3, 1e-06);
+    let t10 = pow(t7, 0.4166667);
+    let t11 = pow(t8, 0.4166667);
+    let t12 = pow(t9, 0.4166667);
+    let t13 = 1.055 * t10;
+    let t14 = 1.055 * t11;
+    let t15 = 1.055 * t12;
+    let t16 = t13 - 0.055;
+    let t17 = t14 - 0.055;
+    let t18 = t15 - 0.055;
+    let t19 = select(0.0, 1.0, t1 < 0.0031308);
+    let t20 = select(0.0, 1.0, t2 < 0.0031308);
+    let t21 = select(0.0, 1.0, t3 < 0.0031308);
+    let t22 = 1.0 - t19;
+    let t23 = 1.0 - t20;
+    let t24 = 1.0 - t21;
+    let t25 = t16 - t4;
+    let t26 = t17 - t5;
+    let t27 = t18 - t6;
+    let t28 = t25 * t22;
+    let t29 = t26 * t23;
+    let t30 = t27 * t24;
+    let t31 = t4 + t28;
+    let t32 = t5 + t29;
+    let t33 = t6 + t30;
+    let t34 = max(t31, 0.0);
+    let t35 = max(t32, 0.0);
+    let t36 = max(t33, 0.0);
+    let t37 = min(t34, 1.0);
+    let t38 = min(t35, 1.0);
+    let t39 = min(t36, 1.0);
+    let t40 = max(S.a, 1e-05);
+    let t41 = S.r / t40;
+    let t42 = S.g / t40;
+    let t43 = S.b / t40;
+    let t44 = t41 * 12.92;
+    let t45 = t42 * 12.92;
+    let t46 = t43 * 12.92;
+    let t47 = max(t41, 1e-06);
+    let t48 = max(t42, 1e-06);
+    let t49 = max(t43, 1e-06);
+    let t50 = pow(t47, 0.4166667);
+    let t51 = pow(t48, 0.4166667);
+    let t52 = pow(t49, 0.4166667);
+    let t53 = 1.055 * t50;
+    let t54 = 1.055 * t51;
+    let t55 = 1.055 * t52;
+    let t56 = t53 - 0.055;
+    let t57 = t54 - 0.055;
+    let t58 = t55 - 0.055;
+    let t59 = select(0.0, 1.0, t41 < 0.0031308);
+    let t60 = select(0.0, 1.0, t42 < 0.0031308);
+    let t61 = select(0.0, 1.0, t43 < 0.0031308);
+    let t62 = 1.0 - t59;
+    let t63 = 1.0 - t60;
+    let t64 = 1.0 - t61;
+    let t65 = t56 - t44;
+    let t66 = t57 - t45;
+    let t67 = t58 - t46;
+    let t68 = t65 * t62;
+    let t69 = t66 * t63;
+    let t70 = t67 * t64;
+    let t71 = t44 + t68;
+    let t72 = t45 + t69;
+    let t73 = t46 + t70;
+    let t74 = max(t71, 0.0);
+    let t75 = max(t72, 0.0);
+    let t76 = max(t73, 0.0);
+    let t77 = min(t74, 1.0);
+    let t78 = min(t75, 1.0);
+    let t79 = min(t76, 1.0);
+    let t80 = A.a + S.a;
+    let t81 = A.a * S.a;
+    let t82 = t80 - t81;
+    let t83 = t77 - t77;
+    let t84 = t78 - t78;
+    let t85 = t79 - t79;
+    let t86 = t83 * A.a;
+    let t87 = t84 * A.a;
+    let t88 = t85 * A.a;
+    let t89 = t77 + t86;
+    let t90 = t78 + t87;
+    let t91 = t79 + t88;
+    let t92 = t89 * S.a;
+    let t93 = t90 * S.a;
+    let t94 = t91 * S.a;
+    let t95 = 1.0 - S.a;
+    let t96 = t95 * A.a;
+    let t97 = t37 * t96;
+    let t98 = t38 * t96;
+    let t99 = t39 * t96;
+    let t100 = t92 + t97;
+    let t101 = t93 + t98;
+    let t102 = t94 + t99;
+    let t103 = max(t82, 1e-05);
+    let t104 = t100 / t103;
+    let t105 = t101 / t103;
+    let t106 = t102 / t103;
+    let t107 = t104 / 12.92;
+    let t108 = t105 / 12.92;
+    let t109 = t106 / 12.92;
+    let t110 = max(t104, 0.0);
+    let t111 = max(t105, 0.0);
+    let t112 = max(t106, 0.0);
+    let t113 = t110 + 0.055;
+    let t114 = t111 + 0.055;
+    let t115 = t112 + 0.055;
+    let t116 = t113 / 1.055;
+    let t117 = t114 / 1.055;
+    let t118 = t115 / 1.055;
+    let t119 = pow(t116, 2.4);
+    let t120 = pow(t117, 2.4);
+    let t121 = pow(t118, 2.4);
+    let t122 = select(0.0, 1.0, t104 < 0.04045);
+    let t123 = select(0.0, 1.0, t105 < 0.04045);
+    let t124 = select(0.0, 1.0, t106 < 0.04045);
+    let t125 = 1.0 - t122;
+    let t126 = 1.0 - t123;
+    let t127 = 1.0 - t124;
+    let t128 = t119 - t107;
+    let t129 = t120 - t108;
+    let t130 = t121 - t109;
+    let t131 = t128 * t125;
+    let t132 = t129 * t126;
+    let t133 = t130 * t127;
+    let t134 = t107 + t131;
+    let t135 = t108 + t132;
+    let t136 = t109 + t133;
+    let t137 = t134 * t82;
+    let t138 = t135 * t82;
+    let t139 = t136 * t82;
+    let t140 = select(0.0, 1.0, S.a < 1e-05);
+    let t141 = 1.0 - t140;
+    let t142 = t137 - A.r;
+    let t143 = t138 - A.g;
+    let t144 = t139 - A.b;
+    let t145 = t142 * t141;
+    let t146 = t143 * t141;
+    let t147 = t144 * t141;
+    let t148 = A.r + t145;
+    let t149 = A.g + t146;
+    let t150 = A.b + t147;
+    let t151 = t77 - t37;
+    let t152 = t78 - t38;
+    let t153 = t79 - t39;
+    let t154 = t151 * S.a;
+    let t155 = t152 * S.a;
+    let t156 = t153 * S.a;
+    let t157 = t37 + t154;
+    let t158 = t38 + t155;
+    let t159 = t39 + t156;
+    let t160 = t157 / 12.92;
+    let t161 = t158 / 12.92;
+    let t162 = t159 / 12.92;
+    let t163 = max(t157, 0.0);
+    let t164 = max(t158, 0.0);
+    let t165 = max(t159, 0.0);
+    let t166 = t163 + 0.055;
+    let t167 = t164 + 0.055;
+    let t168 = t165 + 0.055;
+    let t169 = t166 / 1.055;
+    let t170 = t167 / 1.055;
+    let t171 = t168 / 1.055;
+    let t172 = pow(t169, 2.4);
+    let t173 = pow(t170, 2.4);
+    let t174 = pow(t171, 2.4);
+    let t175 = select(0.0, 1.0, t157 < 0.04045);
+    let t176 = select(0.0, 1.0, t158 < 0.04045);
+    let t177 = select(0.0, 1.0, t159 < 0.04045);
+    let t178 = 1.0 - t175;
+    let t179 = 1.0 - t176;
+    let t180 = 1.0 - t177;
+    let t181 = t172 - t160;
+    let t182 = t173 - t161;
+    let t183 = t174 - t162;
+    let t184 = t181 * t178;
+    let t185 = t182 * t179;
+    let t186 = t183 * t180;
+    let t187 = t160 + t184;
+    let t188 = t161 + t185;
+    let t189 = t162 + t186;
+    let t190 = t187 * A.a;
+    let t191 = t188 * A.a;
+    let t192 = t189 * A.a;
+    let t193 = t190 - A.r;
+    let t194 = t191 - A.g;
+    let t195 = t192 - A.b;
+    let t196 = t193 * t141;
+    let t197 = t194 * t141;
+    let t198 = t195 * t141;
+    let t199 = A.r + t196;
+    let t200 = A.g + t197;
+    let t201 = A.b + t198;
+    return select(vec4(t148, t149, t150, t82), vec4(t199, t200, t201, A.a), garde);
+}
 
 // DISSOLVE
-fn nemo_mode_1(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_1(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -175,11 +383,62 @@ fn nemo_mode_1(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t169 = A.r + t166;
     let t170 = A.g + t167;
     let t171 = A.b + t168;
-    return vec4(t169, t170, t171, t103);
+    let t172 = t77 - t37;
+    let t173 = t78 - t38;
+    let t174 = t79 - t39;
+    let t175 = t172 * t100;
+    let t176 = t173 * t100;
+    let t177 = t174 * t100;
+    let t178 = t37 + t175;
+    let t179 = t38 + t176;
+    let t180 = t39 + t177;
+    let t181 = t178 / 12.92;
+    let t182 = t179 / 12.92;
+    let t183 = t180 / 12.92;
+    let t184 = max(t178, 0.0);
+    let t185 = max(t179, 0.0);
+    let t186 = max(t180, 0.0);
+    let t187 = t184 + 0.055;
+    let t188 = t185 + 0.055;
+    let t189 = t186 + 0.055;
+    let t190 = t187 / 1.055;
+    let t191 = t188 / 1.055;
+    let t192 = t189 / 1.055;
+    let t193 = pow(t190, 2.4);
+    let t194 = pow(t191, 2.4);
+    let t195 = pow(t192, 2.4);
+    let t196 = select(0.0, 1.0, t178 < 0.04045);
+    let t197 = select(0.0, 1.0, t179 < 0.04045);
+    let t198 = select(0.0, 1.0, t180 < 0.04045);
+    let t199 = 1.0 - t196;
+    let t200 = 1.0 - t197;
+    let t201 = 1.0 - t198;
+    let t202 = t193 - t181;
+    let t203 = t194 - t182;
+    let t204 = t195 - t183;
+    let t205 = t202 * t199;
+    let t206 = t203 * t200;
+    let t207 = t204 * t201;
+    let t208 = t181 + t205;
+    let t209 = t182 + t206;
+    let t210 = t183 + t207;
+    let t211 = t208 * A.a;
+    let t212 = t209 * A.a;
+    let t213 = t210 * A.a;
+    let t214 = t211 - A.r;
+    let t215 = t212 - A.g;
+    let t216 = t213 - A.b;
+    let t217 = t214 * t162;
+    let t218 = t215 * t162;
+    let t219 = t216 * t162;
+    let t220 = A.r + t217;
+    let t221 = A.g + t218;
+    let t222 = A.b + t219;
+    return select(vec4(t169, t170, t171, t103), vec4(t220, t221, t222, A.a), garde);
 }
 
 // DARKEN
-fn nemo_mode_2(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_2(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -334,11 +593,62 @@ fn nemo_mode_2(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t151 = A.r + t148;
     let t152 = A.g + t149;
     let t153 = A.b + t150;
-    return vec4(t151, t152, t153, t85);
+    let t154 = t80 - t37;
+    let t155 = t81 - t38;
+    let t156 = t82 - t39;
+    let t157 = t154 * S.a;
+    let t158 = t155 * S.a;
+    let t159 = t156 * S.a;
+    let t160 = t37 + t157;
+    let t161 = t38 + t158;
+    let t162 = t39 + t159;
+    let t163 = t160 / 12.92;
+    let t164 = t161 / 12.92;
+    let t165 = t162 / 12.92;
+    let t166 = max(t160, 0.0);
+    let t167 = max(t161, 0.0);
+    let t168 = max(t162, 0.0);
+    let t169 = t166 + 0.055;
+    let t170 = t167 + 0.055;
+    let t171 = t168 + 0.055;
+    let t172 = t169 / 1.055;
+    let t173 = t170 / 1.055;
+    let t174 = t171 / 1.055;
+    let t175 = pow(t172, 2.4);
+    let t176 = pow(t173, 2.4);
+    let t177 = pow(t174, 2.4);
+    let t178 = select(0.0, 1.0, t160 < 0.04045);
+    let t179 = select(0.0, 1.0, t161 < 0.04045);
+    let t180 = select(0.0, 1.0, t162 < 0.04045);
+    let t181 = 1.0 - t178;
+    let t182 = 1.0 - t179;
+    let t183 = 1.0 - t180;
+    let t184 = t175 - t163;
+    let t185 = t176 - t164;
+    let t186 = t177 - t165;
+    let t187 = t184 * t181;
+    let t188 = t185 * t182;
+    let t189 = t186 * t183;
+    let t190 = t163 + t187;
+    let t191 = t164 + t188;
+    let t192 = t165 + t189;
+    let t193 = t190 * A.a;
+    let t194 = t191 * A.a;
+    let t195 = t192 * A.a;
+    let t196 = t193 - A.r;
+    let t197 = t194 - A.g;
+    let t198 = t195 - A.b;
+    let t199 = t196 * t144;
+    let t200 = t197 * t144;
+    let t201 = t198 * t144;
+    let t202 = A.r + t199;
+    let t203 = A.g + t200;
+    let t204 = A.b + t201;
+    return select(vec4(t151, t152, t153, t85), vec4(t202, t203, t204, A.a), garde);
 }
 
 // MULTIPLY
-fn nemo_mode_3(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_3(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -493,11 +803,62 @@ fn nemo_mode_3(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t151 = A.r + t148;
     let t152 = A.g + t149;
     let t153 = A.b + t150;
-    return vec4(t151, t152, t153, t85);
+    let t154 = t80 - t37;
+    let t155 = t81 - t38;
+    let t156 = t82 - t39;
+    let t157 = t154 * S.a;
+    let t158 = t155 * S.a;
+    let t159 = t156 * S.a;
+    let t160 = t37 + t157;
+    let t161 = t38 + t158;
+    let t162 = t39 + t159;
+    let t163 = t160 / 12.92;
+    let t164 = t161 / 12.92;
+    let t165 = t162 / 12.92;
+    let t166 = max(t160, 0.0);
+    let t167 = max(t161, 0.0);
+    let t168 = max(t162, 0.0);
+    let t169 = t166 + 0.055;
+    let t170 = t167 + 0.055;
+    let t171 = t168 + 0.055;
+    let t172 = t169 / 1.055;
+    let t173 = t170 / 1.055;
+    let t174 = t171 / 1.055;
+    let t175 = pow(t172, 2.4);
+    let t176 = pow(t173, 2.4);
+    let t177 = pow(t174, 2.4);
+    let t178 = select(0.0, 1.0, t160 < 0.04045);
+    let t179 = select(0.0, 1.0, t161 < 0.04045);
+    let t180 = select(0.0, 1.0, t162 < 0.04045);
+    let t181 = 1.0 - t178;
+    let t182 = 1.0 - t179;
+    let t183 = 1.0 - t180;
+    let t184 = t175 - t163;
+    let t185 = t176 - t164;
+    let t186 = t177 - t165;
+    let t187 = t184 * t181;
+    let t188 = t185 * t182;
+    let t189 = t186 * t183;
+    let t190 = t163 + t187;
+    let t191 = t164 + t188;
+    let t192 = t165 + t189;
+    let t193 = t190 * A.a;
+    let t194 = t191 * A.a;
+    let t195 = t192 * A.a;
+    let t196 = t193 - A.r;
+    let t197 = t194 - A.g;
+    let t198 = t195 - A.b;
+    let t199 = t196 * t144;
+    let t200 = t197 * t144;
+    let t201 = t198 * t144;
+    let t202 = A.r + t199;
+    let t203 = A.g + t200;
+    let t204 = A.b + t201;
+    return select(vec4(t151, t152, t153, t85), vec4(t202, t203, t204, A.a), garde);
 }
 
 // COLOR_BURN
-fn nemo_mode_4(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_4(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -664,11 +1025,62 @@ fn nemo_mode_4(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t163 = A.r + t160;
     let t164 = A.g + t161;
     let t165 = A.b + t162;
-    return vec4(t163, t164, t165, t97);
+    let t166 = t92 - t37;
+    let t167 = t93 - t38;
+    let t168 = t94 - t39;
+    let t169 = t166 * S.a;
+    let t170 = t167 * S.a;
+    let t171 = t168 * S.a;
+    let t172 = t37 + t169;
+    let t173 = t38 + t170;
+    let t174 = t39 + t171;
+    let t175 = t172 / 12.92;
+    let t176 = t173 / 12.92;
+    let t177 = t174 / 12.92;
+    let t178 = max(t172, 0.0);
+    let t179 = max(t173, 0.0);
+    let t180 = max(t174, 0.0);
+    let t181 = t178 + 0.055;
+    let t182 = t179 + 0.055;
+    let t183 = t180 + 0.055;
+    let t184 = t181 / 1.055;
+    let t185 = t182 / 1.055;
+    let t186 = t183 / 1.055;
+    let t187 = pow(t184, 2.4);
+    let t188 = pow(t185, 2.4);
+    let t189 = pow(t186, 2.4);
+    let t190 = select(0.0, 1.0, t172 < 0.04045);
+    let t191 = select(0.0, 1.0, t173 < 0.04045);
+    let t192 = select(0.0, 1.0, t174 < 0.04045);
+    let t193 = 1.0 - t190;
+    let t194 = 1.0 - t191;
+    let t195 = 1.0 - t192;
+    let t196 = t187 - t175;
+    let t197 = t188 - t176;
+    let t198 = t189 - t177;
+    let t199 = t196 * t193;
+    let t200 = t197 * t194;
+    let t201 = t198 * t195;
+    let t202 = t175 + t199;
+    let t203 = t176 + t200;
+    let t204 = t177 + t201;
+    let t205 = t202 * A.a;
+    let t206 = t203 * A.a;
+    let t207 = t204 * A.a;
+    let t208 = t205 - A.r;
+    let t209 = t206 - A.g;
+    let t210 = t207 - A.b;
+    let t211 = t208 * t156;
+    let t212 = t209 * t156;
+    let t213 = t210 * t156;
+    let t214 = A.r + t211;
+    let t215 = A.g + t212;
+    let t216 = A.b + t213;
+    return select(vec4(t163, t164, t165, t97), vec4(t214, t215, t216, A.a), garde);
 }
 
 // LINEAR_BURN
-fn nemo_mode_5(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_5(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -829,11 +1241,62 @@ fn nemo_mode_5(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t157 = A.r + t154;
     let t158 = A.g + t155;
     let t159 = A.b + t156;
-    return vec4(t157, t158, t159, t91);
+    let t160 = t86 - t37;
+    let t161 = t87 - t38;
+    let t162 = t88 - t39;
+    let t163 = t160 * S.a;
+    let t164 = t161 * S.a;
+    let t165 = t162 * S.a;
+    let t166 = t37 + t163;
+    let t167 = t38 + t164;
+    let t168 = t39 + t165;
+    let t169 = t166 / 12.92;
+    let t170 = t167 / 12.92;
+    let t171 = t168 / 12.92;
+    let t172 = max(t166, 0.0);
+    let t173 = max(t167, 0.0);
+    let t174 = max(t168, 0.0);
+    let t175 = t172 + 0.055;
+    let t176 = t173 + 0.055;
+    let t177 = t174 + 0.055;
+    let t178 = t175 / 1.055;
+    let t179 = t176 / 1.055;
+    let t180 = t177 / 1.055;
+    let t181 = pow(t178, 2.4);
+    let t182 = pow(t179, 2.4);
+    let t183 = pow(t180, 2.4);
+    let t184 = select(0.0, 1.0, t166 < 0.04045);
+    let t185 = select(0.0, 1.0, t167 < 0.04045);
+    let t186 = select(0.0, 1.0, t168 < 0.04045);
+    let t187 = 1.0 - t184;
+    let t188 = 1.0 - t185;
+    let t189 = 1.0 - t186;
+    let t190 = t181 - t169;
+    let t191 = t182 - t170;
+    let t192 = t183 - t171;
+    let t193 = t190 * t187;
+    let t194 = t191 * t188;
+    let t195 = t192 * t189;
+    let t196 = t169 + t193;
+    let t197 = t170 + t194;
+    let t198 = t171 + t195;
+    let t199 = t196 * A.a;
+    let t200 = t197 * A.a;
+    let t201 = t198 * A.a;
+    let t202 = t199 - A.r;
+    let t203 = t200 - A.g;
+    let t204 = t201 - A.b;
+    let t205 = t202 * t150;
+    let t206 = t203 * t150;
+    let t207 = t204 * t150;
+    let t208 = A.r + t205;
+    let t209 = A.g + t206;
+    let t210 = A.b + t207;
+    return select(vec4(t157, t158, t159, t91), vec4(t208, t209, t210, A.a), garde);
 }
 
 // DARKER_COLOR
-fn nemo_mode_6(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_6(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1006,11 +1469,62 @@ fn nemo_mode_6(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t169 = A.r + t166;
     let t170 = A.g + t167;
     let t171 = A.b + t168;
-    return vec4(t169, t170, t171, t103);
+    let t172 = t98 - t37;
+    let t173 = t99 - t38;
+    let t174 = t100 - t39;
+    let t175 = t172 * S.a;
+    let t176 = t173 * S.a;
+    let t177 = t174 * S.a;
+    let t178 = t37 + t175;
+    let t179 = t38 + t176;
+    let t180 = t39 + t177;
+    let t181 = t178 / 12.92;
+    let t182 = t179 / 12.92;
+    let t183 = t180 / 12.92;
+    let t184 = max(t178, 0.0);
+    let t185 = max(t179, 0.0);
+    let t186 = max(t180, 0.0);
+    let t187 = t184 + 0.055;
+    let t188 = t185 + 0.055;
+    let t189 = t186 + 0.055;
+    let t190 = t187 / 1.055;
+    let t191 = t188 / 1.055;
+    let t192 = t189 / 1.055;
+    let t193 = pow(t190, 2.4);
+    let t194 = pow(t191, 2.4);
+    let t195 = pow(t192, 2.4);
+    let t196 = select(0.0, 1.0, t178 < 0.04045);
+    let t197 = select(0.0, 1.0, t179 < 0.04045);
+    let t198 = select(0.0, 1.0, t180 < 0.04045);
+    let t199 = 1.0 - t196;
+    let t200 = 1.0 - t197;
+    let t201 = 1.0 - t198;
+    let t202 = t193 - t181;
+    let t203 = t194 - t182;
+    let t204 = t195 - t183;
+    let t205 = t202 * t199;
+    let t206 = t203 * t200;
+    let t207 = t204 * t201;
+    let t208 = t181 + t205;
+    let t209 = t182 + t206;
+    let t210 = t183 + t207;
+    let t211 = t208 * A.a;
+    let t212 = t209 * A.a;
+    let t213 = t210 * A.a;
+    let t214 = t211 - A.r;
+    let t215 = t212 - A.g;
+    let t216 = t213 - A.b;
+    let t217 = t214 * t162;
+    let t218 = t215 * t162;
+    let t219 = t216 * t162;
+    let t220 = A.r + t217;
+    let t221 = A.g + t218;
+    let t222 = A.b + t219;
+    return select(vec4(t169, t170, t171, t103), vec4(t220, t221, t222, A.a), garde);
 }
 
 // ADD
-fn nemo_mode_7(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_7(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1168,11 +1682,62 @@ fn nemo_mode_7(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t154 = A.r + t151;
     let t155 = A.g + t152;
     let t156 = A.b + t153;
-    return vec4(t154, t155, t156, t88);
+    let t157 = t83 - t37;
+    let t158 = t84 - t38;
+    let t159 = t85 - t39;
+    let t160 = t157 * S.a;
+    let t161 = t158 * S.a;
+    let t162 = t159 * S.a;
+    let t163 = t37 + t160;
+    let t164 = t38 + t161;
+    let t165 = t39 + t162;
+    let t166 = t163 / 12.92;
+    let t167 = t164 / 12.92;
+    let t168 = t165 / 12.92;
+    let t169 = max(t163, 0.0);
+    let t170 = max(t164, 0.0);
+    let t171 = max(t165, 0.0);
+    let t172 = t169 + 0.055;
+    let t173 = t170 + 0.055;
+    let t174 = t171 + 0.055;
+    let t175 = t172 / 1.055;
+    let t176 = t173 / 1.055;
+    let t177 = t174 / 1.055;
+    let t178 = pow(t175, 2.4);
+    let t179 = pow(t176, 2.4);
+    let t180 = pow(t177, 2.4);
+    let t181 = select(0.0, 1.0, t163 < 0.04045);
+    let t182 = select(0.0, 1.0, t164 < 0.04045);
+    let t183 = select(0.0, 1.0, t165 < 0.04045);
+    let t184 = 1.0 - t181;
+    let t185 = 1.0 - t182;
+    let t186 = 1.0 - t183;
+    let t187 = t178 - t166;
+    let t188 = t179 - t167;
+    let t189 = t180 - t168;
+    let t190 = t187 * t184;
+    let t191 = t188 * t185;
+    let t192 = t189 * t186;
+    let t193 = t166 + t190;
+    let t194 = t167 + t191;
+    let t195 = t168 + t192;
+    let t196 = t193 * A.a;
+    let t197 = t194 * A.a;
+    let t198 = t195 * A.a;
+    let t199 = t196 - A.r;
+    let t200 = t197 - A.g;
+    let t201 = t198 - A.b;
+    let t202 = t199 * t147;
+    let t203 = t200 * t147;
+    let t204 = t201 * t147;
+    let t205 = A.r + t202;
+    let t206 = A.g + t203;
+    let t207 = A.b + t204;
+    return select(vec4(t154, t155, t156, t88), vec4(t205, t206, t207, A.a), garde);
 }
 
 // LIGHTEN
-fn nemo_mode_8(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_8(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1327,11 +1892,62 @@ fn nemo_mode_8(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t151 = A.r + t148;
     let t152 = A.g + t149;
     let t153 = A.b + t150;
-    return vec4(t151, t152, t153, t85);
+    let t154 = t80 - t37;
+    let t155 = t81 - t38;
+    let t156 = t82 - t39;
+    let t157 = t154 * S.a;
+    let t158 = t155 * S.a;
+    let t159 = t156 * S.a;
+    let t160 = t37 + t157;
+    let t161 = t38 + t158;
+    let t162 = t39 + t159;
+    let t163 = t160 / 12.92;
+    let t164 = t161 / 12.92;
+    let t165 = t162 / 12.92;
+    let t166 = max(t160, 0.0);
+    let t167 = max(t161, 0.0);
+    let t168 = max(t162, 0.0);
+    let t169 = t166 + 0.055;
+    let t170 = t167 + 0.055;
+    let t171 = t168 + 0.055;
+    let t172 = t169 / 1.055;
+    let t173 = t170 / 1.055;
+    let t174 = t171 / 1.055;
+    let t175 = pow(t172, 2.4);
+    let t176 = pow(t173, 2.4);
+    let t177 = pow(t174, 2.4);
+    let t178 = select(0.0, 1.0, t160 < 0.04045);
+    let t179 = select(0.0, 1.0, t161 < 0.04045);
+    let t180 = select(0.0, 1.0, t162 < 0.04045);
+    let t181 = 1.0 - t178;
+    let t182 = 1.0 - t179;
+    let t183 = 1.0 - t180;
+    let t184 = t175 - t163;
+    let t185 = t176 - t164;
+    let t186 = t177 - t165;
+    let t187 = t184 * t181;
+    let t188 = t185 * t182;
+    let t189 = t186 * t183;
+    let t190 = t163 + t187;
+    let t191 = t164 + t188;
+    let t192 = t165 + t189;
+    let t193 = t190 * A.a;
+    let t194 = t191 * A.a;
+    let t195 = t192 * A.a;
+    let t196 = t193 - A.r;
+    let t197 = t194 - A.g;
+    let t198 = t195 - A.b;
+    let t199 = t196 * t144;
+    let t200 = t197 * t144;
+    let t201 = t198 * t144;
+    let t202 = A.r + t199;
+    let t203 = A.g + t200;
+    let t204 = A.b + t201;
+    return select(vec4(t151, t152, t153, t85), vec4(t202, t203, t204, A.a), garde);
 }
 
 // SCREEN
-fn nemo_mode_9(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_9(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1492,11 +2108,62 @@ fn nemo_mode_9(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t157 = A.r + t154;
     let t158 = A.g + t155;
     let t159 = A.b + t156;
-    return vec4(t157, t158, t159, t91);
+    let t160 = t86 - t37;
+    let t161 = t87 - t38;
+    let t162 = t88 - t39;
+    let t163 = t160 * S.a;
+    let t164 = t161 * S.a;
+    let t165 = t162 * S.a;
+    let t166 = t37 + t163;
+    let t167 = t38 + t164;
+    let t168 = t39 + t165;
+    let t169 = t166 / 12.92;
+    let t170 = t167 / 12.92;
+    let t171 = t168 / 12.92;
+    let t172 = max(t166, 0.0);
+    let t173 = max(t167, 0.0);
+    let t174 = max(t168, 0.0);
+    let t175 = t172 + 0.055;
+    let t176 = t173 + 0.055;
+    let t177 = t174 + 0.055;
+    let t178 = t175 / 1.055;
+    let t179 = t176 / 1.055;
+    let t180 = t177 / 1.055;
+    let t181 = pow(t178, 2.4);
+    let t182 = pow(t179, 2.4);
+    let t183 = pow(t180, 2.4);
+    let t184 = select(0.0, 1.0, t166 < 0.04045);
+    let t185 = select(0.0, 1.0, t167 < 0.04045);
+    let t186 = select(0.0, 1.0, t168 < 0.04045);
+    let t187 = 1.0 - t184;
+    let t188 = 1.0 - t185;
+    let t189 = 1.0 - t186;
+    let t190 = t181 - t169;
+    let t191 = t182 - t170;
+    let t192 = t183 - t171;
+    let t193 = t190 * t187;
+    let t194 = t191 * t188;
+    let t195 = t192 * t189;
+    let t196 = t169 + t193;
+    let t197 = t170 + t194;
+    let t198 = t171 + t195;
+    let t199 = t196 * A.a;
+    let t200 = t197 * A.a;
+    let t201 = t198 * A.a;
+    let t202 = t199 - A.r;
+    let t203 = t200 - A.g;
+    let t204 = t201 - A.b;
+    let t205 = t202 * t150;
+    let t206 = t203 * t150;
+    let t207 = t204 * t150;
+    let t208 = A.r + t205;
+    let t209 = A.g + t206;
+    let t210 = A.b + t207;
+    return select(vec4(t157, t158, t159, t91), vec4(t208, t209, t210, A.a), garde);
 }
 
 // COLOR_DODGE
-fn nemo_mode_10(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_10(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1660,11 +2327,62 @@ fn nemo_mode_10(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t160 = A.r + t157;
     let t161 = A.g + t158;
     let t162 = A.b + t159;
-    return vec4(t160, t161, t162, t94);
+    let t163 = t89 - t37;
+    let t164 = t90 - t38;
+    let t165 = t91 - t39;
+    let t166 = t163 * S.a;
+    let t167 = t164 * S.a;
+    let t168 = t165 * S.a;
+    let t169 = t37 + t166;
+    let t170 = t38 + t167;
+    let t171 = t39 + t168;
+    let t172 = t169 / 12.92;
+    let t173 = t170 / 12.92;
+    let t174 = t171 / 12.92;
+    let t175 = max(t169, 0.0);
+    let t176 = max(t170, 0.0);
+    let t177 = max(t171, 0.0);
+    let t178 = t175 + 0.055;
+    let t179 = t176 + 0.055;
+    let t180 = t177 + 0.055;
+    let t181 = t178 / 1.055;
+    let t182 = t179 / 1.055;
+    let t183 = t180 / 1.055;
+    let t184 = pow(t181, 2.4);
+    let t185 = pow(t182, 2.4);
+    let t186 = pow(t183, 2.4);
+    let t187 = select(0.0, 1.0, t169 < 0.04045);
+    let t188 = select(0.0, 1.0, t170 < 0.04045);
+    let t189 = select(0.0, 1.0, t171 < 0.04045);
+    let t190 = 1.0 - t187;
+    let t191 = 1.0 - t188;
+    let t192 = 1.0 - t189;
+    let t193 = t184 - t172;
+    let t194 = t185 - t173;
+    let t195 = t186 - t174;
+    let t196 = t193 * t190;
+    let t197 = t194 * t191;
+    let t198 = t195 * t192;
+    let t199 = t172 + t196;
+    let t200 = t173 + t197;
+    let t201 = t174 + t198;
+    let t202 = t199 * A.a;
+    let t203 = t200 * A.a;
+    let t204 = t201 * A.a;
+    let t205 = t202 - A.r;
+    let t206 = t203 - A.g;
+    let t207 = t204 - A.b;
+    let t208 = t205 * t153;
+    let t209 = t206 * t153;
+    let t210 = t207 * t153;
+    let t211 = A.r + t208;
+    let t212 = A.g + t209;
+    let t213 = A.b + t210;
+    return select(vec4(t160, t161, t162, t94), vec4(t211, t212, t213, A.a), garde);
 }
 
 // LINEAR_DODGE
-fn nemo_mode_11(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_11(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1822,11 +2540,62 @@ fn nemo_mode_11(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t154 = A.r + t151;
     let t155 = A.g + t152;
     let t156 = A.b + t153;
-    return vec4(t154, t155, t156, t88);
+    let t157 = t83 - t37;
+    let t158 = t84 - t38;
+    let t159 = t85 - t39;
+    let t160 = t157 * S.a;
+    let t161 = t158 * S.a;
+    let t162 = t159 * S.a;
+    let t163 = t37 + t160;
+    let t164 = t38 + t161;
+    let t165 = t39 + t162;
+    let t166 = t163 / 12.92;
+    let t167 = t164 / 12.92;
+    let t168 = t165 / 12.92;
+    let t169 = max(t163, 0.0);
+    let t170 = max(t164, 0.0);
+    let t171 = max(t165, 0.0);
+    let t172 = t169 + 0.055;
+    let t173 = t170 + 0.055;
+    let t174 = t171 + 0.055;
+    let t175 = t172 / 1.055;
+    let t176 = t173 / 1.055;
+    let t177 = t174 / 1.055;
+    let t178 = pow(t175, 2.4);
+    let t179 = pow(t176, 2.4);
+    let t180 = pow(t177, 2.4);
+    let t181 = select(0.0, 1.0, t163 < 0.04045);
+    let t182 = select(0.0, 1.0, t164 < 0.04045);
+    let t183 = select(0.0, 1.0, t165 < 0.04045);
+    let t184 = 1.0 - t181;
+    let t185 = 1.0 - t182;
+    let t186 = 1.0 - t183;
+    let t187 = t178 - t166;
+    let t188 = t179 - t167;
+    let t189 = t180 - t168;
+    let t190 = t187 * t184;
+    let t191 = t188 * t185;
+    let t192 = t189 * t186;
+    let t193 = t166 + t190;
+    let t194 = t167 + t191;
+    let t195 = t168 + t192;
+    let t196 = t193 * A.a;
+    let t197 = t194 * A.a;
+    let t198 = t195 * A.a;
+    let t199 = t196 - A.r;
+    let t200 = t197 - A.g;
+    let t201 = t198 - A.b;
+    let t202 = t199 * t147;
+    let t203 = t200 * t147;
+    let t204 = t201 * t147;
+    let t205 = A.r + t202;
+    let t206 = A.g + t203;
+    let t207 = A.b + t204;
+    return select(vec4(t154, t155, t156, t88), vec4(t205, t206, t207, A.a), garde);
 }
 
 // LIGHTER_COLOR
-fn nemo_mode_12(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_12(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -1999,11 +2768,62 @@ fn nemo_mode_12(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t169 = A.r + t166;
     let t170 = A.g + t167;
     let t171 = A.b + t168;
-    return vec4(t169, t170, t171, t103);
+    let t172 = t98 - t37;
+    let t173 = t99 - t38;
+    let t174 = t100 - t39;
+    let t175 = t172 * S.a;
+    let t176 = t173 * S.a;
+    let t177 = t174 * S.a;
+    let t178 = t37 + t175;
+    let t179 = t38 + t176;
+    let t180 = t39 + t177;
+    let t181 = t178 / 12.92;
+    let t182 = t179 / 12.92;
+    let t183 = t180 / 12.92;
+    let t184 = max(t178, 0.0);
+    let t185 = max(t179, 0.0);
+    let t186 = max(t180, 0.0);
+    let t187 = t184 + 0.055;
+    let t188 = t185 + 0.055;
+    let t189 = t186 + 0.055;
+    let t190 = t187 / 1.055;
+    let t191 = t188 / 1.055;
+    let t192 = t189 / 1.055;
+    let t193 = pow(t190, 2.4);
+    let t194 = pow(t191, 2.4);
+    let t195 = pow(t192, 2.4);
+    let t196 = select(0.0, 1.0, t178 < 0.04045);
+    let t197 = select(0.0, 1.0, t179 < 0.04045);
+    let t198 = select(0.0, 1.0, t180 < 0.04045);
+    let t199 = 1.0 - t196;
+    let t200 = 1.0 - t197;
+    let t201 = 1.0 - t198;
+    let t202 = t193 - t181;
+    let t203 = t194 - t182;
+    let t204 = t195 - t183;
+    let t205 = t202 * t199;
+    let t206 = t203 * t200;
+    let t207 = t204 * t201;
+    let t208 = t181 + t205;
+    let t209 = t182 + t206;
+    let t210 = t183 + t207;
+    let t211 = t208 * A.a;
+    let t212 = t209 * A.a;
+    let t213 = t210 * A.a;
+    let t214 = t211 - A.r;
+    let t215 = t212 - A.g;
+    let t216 = t213 - A.b;
+    let t217 = t214 * t162;
+    let t218 = t215 * t162;
+    let t219 = t216 * t162;
+    let t220 = A.r + t217;
+    let t221 = A.g + t218;
+    let t222 = A.b + t219;
+    return select(vec4(t169, t170, t171, t103), vec4(t220, t221, t222, A.a), garde);
 }
 
 // OVERLAY
-fn nemo_mode_13(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_13(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -2191,11 +3011,62 @@ fn nemo_mode_13(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t184 = A.r + t181;
     let t185 = A.g + t182;
     let t186 = A.b + t183;
-    return vec4(t184, t185, t186, t118);
+    let t187 = t113 - t37;
+    let t188 = t114 - t38;
+    let t189 = t115 - t39;
+    let t190 = t187 * S.a;
+    let t191 = t188 * S.a;
+    let t192 = t189 * S.a;
+    let t193 = t37 + t190;
+    let t194 = t38 + t191;
+    let t195 = t39 + t192;
+    let t196 = t193 / 12.92;
+    let t197 = t194 / 12.92;
+    let t198 = t195 / 12.92;
+    let t199 = max(t193, 0.0);
+    let t200 = max(t194, 0.0);
+    let t201 = max(t195, 0.0);
+    let t202 = t199 + 0.055;
+    let t203 = t200 + 0.055;
+    let t204 = t201 + 0.055;
+    let t205 = t202 / 1.055;
+    let t206 = t203 / 1.055;
+    let t207 = t204 / 1.055;
+    let t208 = pow(t205, 2.4);
+    let t209 = pow(t206, 2.4);
+    let t210 = pow(t207, 2.4);
+    let t211 = select(0.0, 1.0, t193 < 0.04045);
+    let t212 = select(0.0, 1.0, t194 < 0.04045);
+    let t213 = select(0.0, 1.0, t195 < 0.04045);
+    let t214 = 1.0 - t211;
+    let t215 = 1.0 - t212;
+    let t216 = 1.0 - t213;
+    let t217 = t208 - t196;
+    let t218 = t209 - t197;
+    let t219 = t210 - t198;
+    let t220 = t217 * t214;
+    let t221 = t218 * t215;
+    let t222 = t219 * t216;
+    let t223 = t196 + t220;
+    let t224 = t197 + t221;
+    let t225 = t198 + t222;
+    let t226 = t223 * A.a;
+    let t227 = t224 * A.a;
+    let t228 = t225 * A.a;
+    let t229 = t226 - A.r;
+    let t230 = t227 - A.g;
+    let t231 = t228 - A.b;
+    let t232 = t229 * t177;
+    let t233 = t230 * t177;
+    let t234 = t231 * t177;
+    let t235 = A.r + t232;
+    let t236 = A.g + t233;
+    let t237 = A.b + t234;
+    return select(vec4(t184, t185, t186, t118), vec4(t235, t236, t237, A.a), garde);
 }
 
 // SOFT_LIGHT
-fn nemo_mode_14(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_14(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -2425,11 +3296,62 @@ fn nemo_mode_14(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t226 = A.r + t223;
     let t227 = A.g + t224;
     let t228 = A.b + t225;
-    return vec4(t226, t227, t228, t160);
+    let t229 = t155 - t37;
+    let t230 = t156 - t38;
+    let t231 = t157 - t39;
+    let t232 = t229 * S.a;
+    let t233 = t230 * S.a;
+    let t234 = t231 * S.a;
+    let t235 = t37 + t232;
+    let t236 = t38 + t233;
+    let t237 = t39 + t234;
+    let t238 = t235 / 12.92;
+    let t239 = t236 / 12.92;
+    let t240 = t237 / 12.92;
+    let t241 = max(t235, 0.0);
+    let t242 = max(t236, 0.0);
+    let t243 = max(t237, 0.0);
+    let t244 = t241 + 0.055;
+    let t245 = t242 + 0.055;
+    let t246 = t243 + 0.055;
+    let t247 = t244 / 1.055;
+    let t248 = t245 / 1.055;
+    let t249 = t246 / 1.055;
+    let t250 = pow(t247, 2.4);
+    let t251 = pow(t248, 2.4);
+    let t252 = pow(t249, 2.4);
+    let t253 = select(0.0, 1.0, t235 < 0.04045);
+    let t254 = select(0.0, 1.0, t236 < 0.04045);
+    let t255 = select(0.0, 1.0, t237 < 0.04045);
+    let t256 = 1.0 - t253;
+    let t257 = 1.0 - t254;
+    let t258 = 1.0 - t255;
+    let t259 = t250 - t238;
+    let t260 = t251 - t239;
+    let t261 = t252 - t240;
+    let t262 = t259 * t256;
+    let t263 = t260 * t257;
+    let t264 = t261 * t258;
+    let t265 = t238 + t262;
+    let t266 = t239 + t263;
+    let t267 = t240 + t264;
+    let t268 = t265 * A.a;
+    let t269 = t266 * A.a;
+    let t270 = t267 * A.a;
+    let t271 = t268 - A.r;
+    let t272 = t269 - A.g;
+    let t273 = t270 - A.b;
+    let t274 = t271 * t219;
+    let t275 = t272 * t219;
+    let t276 = t273 * t219;
+    let t277 = A.r + t274;
+    let t278 = A.g + t275;
+    let t279 = A.b + t276;
+    return select(vec4(t226, t227, t228, t160), vec4(t277, t278, t279, A.a), garde);
 }
 
 // HARD_LIGHT
-fn nemo_mode_15(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_15(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -2617,11 +3539,62 @@ fn nemo_mode_15(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t184 = A.r + t181;
     let t185 = A.g + t182;
     let t186 = A.b + t183;
-    return vec4(t184, t185, t186, t118);
+    let t187 = t113 - t37;
+    let t188 = t114 - t38;
+    let t189 = t115 - t39;
+    let t190 = t187 * S.a;
+    let t191 = t188 * S.a;
+    let t192 = t189 * S.a;
+    let t193 = t37 + t190;
+    let t194 = t38 + t191;
+    let t195 = t39 + t192;
+    let t196 = t193 / 12.92;
+    let t197 = t194 / 12.92;
+    let t198 = t195 / 12.92;
+    let t199 = max(t193, 0.0);
+    let t200 = max(t194, 0.0);
+    let t201 = max(t195, 0.0);
+    let t202 = t199 + 0.055;
+    let t203 = t200 + 0.055;
+    let t204 = t201 + 0.055;
+    let t205 = t202 / 1.055;
+    let t206 = t203 / 1.055;
+    let t207 = t204 / 1.055;
+    let t208 = pow(t205, 2.4);
+    let t209 = pow(t206, 2.4);
+    let t210 = pow(t207, 2.4);
+    let t211 = select(0.0, 1.0, t193 < 0.04045);
+    let t212 = select(0.0, 1.0, t194 < 0.04045);
+    let t213 = select(0.0, 1.0, t195 < 0.04045);
+    let t214 = 1.0 - t211;
+    let t215 = 1.0 - t212;
+    let t216 = 1.0 - t213;
+    let t217 = t208 - t196;
+    let t218 = t209 - t197;
+    let t219 = t210 - t198;
+    let t220 = t217 * t214;
+    let t221 = t218 * t215;
+    let t222 = t219 * t216;
+    let t223 = t196 + t220;
+    let t224 = t197 + t221;
+    let t225 = t198 + t222;
+    let t226 = t223 * A.a;
+    let t227 = t224 * A.a;
+    let t228 = t225 * A.a;
+    let t229 = t226 - A.r;
+    let t230 = t227 - A.g;
+    let t231 = t228 - A.b;
+    let t232 = t229 * t177;
+    let t233 = t230 * t177;
+    let t234 = t231 * t177;
+    let t235 = A.r + t232;
+    let t236 = A.g + t233;
+    let t237 = A.b + t234;
+    return select(vec4(t184, t185, t186, t118), vec4(t235, t236, t237, A.a), garde);
 }
 
 // LINEAR_LIGHT
-fn nemo_mode_16(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_16(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -2788,11 +3761,62 @@ fn nemo_mode_16(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t163 = A.r + t160;
     let t164 = A.g + t161;
     let t165 = A.b + t162;
-    return vec4(t163, t164, t165, t97);
+    let t166 = t92 - t37;
+    let t167 = t93 - t38;
+    let t168 = t94 - t39;
+    let t169 = t166 * S.a;
+    let t170 = t167 * S.a;
+    let t171 = t168 * S.a;
+    let t172 = t37 + t169;
+    let t173 = t38 + t170;
+    let t174 = t39 + t171;
+    let t175 = t172 / 12.92;
+    let t176 = t173 / 12.92;
+    let t177 = t174 / 12.92;
+    let t178 = max(t172, 0.0);
+    let t179 = max(t173, 0.0);
+    let t180 = max(t174, 0.0);
+    let t181 = t178 + 0.055;
+    let t182 = t179 + 0.055;
+    let t183 = t180 + 0.055;
+    let t184 = t181 / 1.055;
+    let t185 = t182 / 1.055;
+    let t186 = t183 / 1.055;
+    let t187 = pow(t184, 2.4);
+    let t188 = pow(t185, 2.4);
+    let t189 = pow(t186, 2.4);
+    let t190 = select(0.0, 1.0, t172 < 0.04045);
+    let t191 = select(0.0, 1.0, t173 < 0.04045);
+    let t192 = select(0.0, 1.0, t174 < 0.04045);
+    let t193 = 1.0 - t190;
+    let t194 = 1.0 - t191;
+    let t195 = 1.0 - t192;
+    let t196 = t187 - t175;
+    let t197 = t188 - t176;
+    let t198 = t189 - t177;
+    let t199 = t196 * t193;
+    let t200 = t197 * t194;
+    let t201 = t198 * t195;
+    let t202 = t175 + t199;
+    let t203 = t176 + t200;
+    let t204 = t177 + t201;
+    let t205 = t202 * A.a;
+    let t206 = t203 * A.a;
+    let t207 = t204 * A.a;
+    let t208 = t205 - A.r;
+    let t209 = t206 - A.g;
+    let t210 = t207 - A.b;
+    let t211 = t208 * t156;
+    let t212 = t209 * t156;
+    let t213 = t210 * t156;
+    let t214 = A.r + t211;
+    let t215 = A.g + t212;
+    let t216 = A.b + t213;
+    return select(vec4(t163, t164, t165, t97), vec4(t214, t215, t216, A.a), garde);
 }
 
 // VIVID_LIGHT
-fn nemo_mode_17(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_17(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -2989,11 +4013,62 @@ fn nemo_mode_17(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t193 = A.r + t190;
     let t194 = A.g + t191;
     let t195 = A.b + t192;
-    return vec4(t193, t194, t195, t127);
+    let t196 = t122 - t37;
+    let t197 = t123 - t38;
+    let t198 = t124 - t39;
+    let t199 = t196 * S.a;
+    let t200 = t197 * S.a;
+    let t201 = t198 * S.a;
+    let t202 = t37 + t199;
+    let t203 = t38 + t200;
+    let t204 = t39 + t201;
+    let t205 = t202 / 12.92;
+    let t206 = t203 / 12.92;
+    let t207 = t204 / 12.92;
+    let t208 = max(t202, 0.0);
+    let t209 = max(t203, 0.0);
+    let t210 = max(t204, 0.0);
+    let t211 = t208 + 0.055;
+    let t212 = t209 + 0.055;
+    let t213 = t210 + 0.055;
+    let t214 = t211 / 1.055;
+    let t215 = t212 / 1.055;
+    let t216 = t213 / 1.055;
+    let t217 = pow(t214, 2.4);
+    let t218 = pow(t215, 2.4);
+    let t219 = pow(t216, 2.4);
+    let t220 = select(0.0, 1.0, t202 < 0.04045);
+    let t221 = select(0.0, 1.0, t203 < 0.04045);
+    let t222 = select(0.0, 1.0, t204 < 0.04045);
+    let t223 = 1.0 - t220;
+    let t224 = 1.0 - t221;
+    let t225 = 1.0 - t222;
+    let t226 = t217 - t205;
+    let t227 = t218 - t206;
+    let t228 = t219 - t207;
+    let t229 = t226 * t223;
+    let t230 = t227 * t224;
+    let t231 = t228 * t225;
+    let t232 = t205 + t229;
+    let t233 = t206 + t230;
+    let t234 = t207 + t231;
+    let t235 = t232 * A.a;
+    let t236 = t233 * A.a;
+    let t237 = t234 * A.a;
+    let t238 = t235 - A.r;
+    let t239 = t236 - A.g;
+    let t240 = t237 - A.b;
+    let t241 = t238 * t186;
+    let t242 = t239 * t186;
+    let t243 = t240 * t186;
+    let t244 = A.r + t241;
+    let t245 = A.g + t242;
+    let t246 = A.b + t243;
+    return select(vec4(t193, t194, t195, t127), vec4(t244, t245, t246, A.a), garde);
 }
 
 // PIN_LIGHT
-fn nemo_mode_18(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_18(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -3172,11 +4247,62 @@ fn nemo_mode_18(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t175 = A.r + t172;
     let t176 = A.g + t173;
     let t177 = A.b + t174;
-    return vec4(t175, t176, t177, t109);
+    let t178 = t104 - t37;
+    let t179 = t105 - t38;
+    let t180 = t106 - t39;
+    let t181 = t178 * S.a;
+    let t182 = t179 * S.a;
+    let t183 = t180 * S.a;
+    let t184 = t37 + t181;
+    let t185 = t38 + t182;
+    let t186 = t39 + t183;
+    let t187 = t184 / 12.92;
+    let t188 = t185 / 12.92;
+    let t189 = t186 / 12.92;
+    let t190 = max(t184, 0.0);
+    let t191 = max(t185, 0.0);
+    let t192 = max(t186, 0.0);
+    let t193 = t190 + 0.055;
+    let t194 = t191 + 0.055;
+    let t195 = t192 + 0.055;
+    let t196 = t193 / 1.055;
+    let t197 = t194 / 1.055;
+    let t198 = t195 / 1.055;
+    let t199 = pow(t196, 2.4);
+    let t200 = pow(t197, 2.4);
+    let t201 = pow(t198, 2.4);
+    let t202 = select(0.0, 1.0, t184 < 0.04045);
+    let t203 = select(0.0, 1.0, t185 < 0.04045);
+    let t204 = select(0.0, 1.0, t186 < 0.04045);
+    let t205 = 1.0 - t202;
+    let t206 = 1.0 - t203;
+    let t207 = 1.0 - t204;
+    let t208 = t199 - t187;
+    let t209 = t200 - t188;
+    let t210 = t201 - t189;
+    let t211 = t208 * t205;
+    let t212 = t209 * t206;
+    let t213 = t210 * t207;
+    let t214 = t187 + t211;
+    let t215 = t188 + t212;
+    let t216 = t189 + t213;
+    let t217 = t214 * A.a;
+    let t218 = t215 * A.a;
+    let t219 = t216 * A.a;
+    let t220 = t217 - A.r;
+    let t221 = t218 - A.g;
+    let t222 = t219 - A.b;
+    let t223 = t220 * t168;
+    let t224 = t221 * t168;
+    let t225 = t222 * t168;
+    let t226 = A.r + t223;
+    let t227 = A.g + t224;
+    let t228 = A.b + t225;
+    return select(vec4(t175, t176, t177, t109), vec4(t226, t227, t228, A.a), garde);
 }
 
 // HARD_MIX
-fn nemo_mode_19(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_19(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -3337,11 +4463,62 @@ fn nemo_mode_19(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t157 = A.r + t154;
     let t158 = A.g + t155;
     let t159 = A.b + t156;
-    return vec4(t157, t158, t159, t91);
+    let t160 = t86 - t37;
+    let t161 = t87 - t38;
+    let t162 = t88 - t39;
+    let t163 = t160 * S.a;
+    let t164 = t161 * S.a;
+    let t165 = t162 * S.a;
+    let t166 = t37 + t163;
+    let t167 = t38 + t164;
+    let t168 = t39 + t165;
+    let t169 = t166 / 12.92;
+    let t170 = t167 / 12.92;
+    let t171 = t168 / 12.92;
+    let t172 = max(t166, 0.0);
+    let t173 = max(t167, 0.0);
+    let t174 = max(t168, 0.0);
+    let t175 = t172 + 0.055;
+    let t176 = t173 + 0.055;
+    let t177 = t174 + 0.055;
+    let t178 = t175 / 1.055;
+    let t179 = t176 / 1.055;
+    let t180 = t177 / 1.055;
+    let t181 = pow(t178, 2.4);
+    let t182 = pow(t179, 2.4);
+    let t183 = pow(t180, 2.4);
+    let t184 = select(0.0, 1.0, t166 < 0.04045);
+    let t185 = select(0.0, 1.0, t167 < 0.04045);
+    let t186 = select(0.0, 1.0, t168 < 0.04045);
+    let t187 = 1.0 - t184;
+    let t188 = 1.0 - t185;
+    let t189 = 1.0 - t186;
+    let t190 = t181 - t169;
+    let t191 = t182 - t170;
+    let t192 = t183 - t171;
+    let t193 = t190 * t187;
+    let t194 = t191 * t188;
+    let t195 = t192 * t189;
+    let t196 = t169 + t193;
+    let t197 = t170 + t194;
+    let t198 = t171 + t195;
+    let t199 = t196 * A.a;
+    let t200 = t197 * A.a;
+    let t201 = t198 * A.a;
+    let t202 = t199 - A.r;
+    let t203 = t200 - A.g;
+    let t204 = t201 - A.b;
+    let t205 = t202 * t150;
+    let t206 = t203 * t150;
+    let t207 = t204 * t150;
+    let t208 = A.r + t205;
+    let t209 = A.g + t206;
+    let t210 = A.b + t207;
+    return select(vec4(t157, t158, t159, t91), vec4(t208, t209, t210, A.a), garde);
 }
 
 // DIFFERENCE
-fn nemo_mode_20(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_20(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -3499,11 +4676,62 @@ fn nemo_mode_20(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t154 = A.r + t151;
     let t155 = A.g + t152;
     let t156 = A.b + t153;
-    return vec4(t154, t155, t156, t88);
+    let t157 = t83 - t37;
+    let t158 = t84 - t38;
+    let t159 = t85 - t39;
+    let t160 = t157 * S.a;
+    let t161 = t158 * S.a;
+    let t162 = t159 * S.a;
+    let t163 = t37 + t160;
+    let t164 = t38 + t161;
+    let t165 = t39 + t162;
+    let t166 = t163 / 12.92;
+    let t167 = t164 / 12.92;
+    let t168 = t165 / 12.92;
+    let t169 = max(t163, 0.0);
+    let t170 = max(t164, 0.0);
+    let t171 = max(t165, 0.0);
+    let t172 = t169 + 0.055;
+    let t173 = t170 + 0.055;
+    let t174 = t171 + 0.055;
+    let t175 = t172 / 1.055;
+    let t176 = t173 / 1.055;
+    let t177 = t174 / 1.055;
+    let t178 = pow(t175, 2.4);
+    let t179 = pow(t176, 2.4);
+    let t180 = pow(t177, 2.4);
+    let t181 = select(0.0, 1.0, t163 < 0.04045);
+    let t182 = select(0.0, 1.0, t164 < 0.04045);
+    let t183 = select(0.0, 1.0, t165 < 0.04045);
+    let t184 = 1.0 - t181;
+    let t185 = 1.0 - t182;
+    let t186 = 1.0 - t183;
+    let t187 = t178 - t166;
+    let t188 = t179 - t167;
+    let t189 = t180 - t168;
+    let t190 = t187 * t184;
+    let t191 = t188 * t185;
+    let t192 = t189 * t186;
+    let t193 = t166 + t190;
+    let t194 = t167 + t191;
+    let t195 = t168 + t192;
+    let t196 = t193 * A.a;
+    let t197 = t194 * A.a;
+    let t198 = t195 * A.a;
+    let t199 = t196 - A.r;
+    let t200 = t197 - A.g;
+    let t201 = t198 - A.b;
+    let t202 = t199 * t147;
+    let t203 = t200 * t147;
+    let t204 = t201 * t147;
+    let t205 = A.r + t202;
+    let t206 = A.g + t203;
+    let t207 = A.b + t204;
+    return select(vec4(t154, t155, t156, t88), vec4(t205, t206, t207, A.a), garde);
 }
 
 // EXCLUSION
-fn nemo_mode_21(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_21(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -3667,11 +4895,62 @@ fn nemo_mode_21(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t160 = A.r + t157;
     let t161 = A.g + t158;
     let t162 = A.b + t159;
-    return vec4(t160, t161, t162, t94);
+    let t163 = t89 - t37;
+    let t164 = t90 - t38;
+    let t165 = t91 - t39;
+    let t166 = t163 * S.a;
+    let t167 = t164 * S.a;
+    let t168 = t165 * S.a;
+    let t169 = t37 + t166;
+    let t170 = t38 + t167;
+    let t171 = t39 + t168;
+    let t172 = t169 / 12.92;
+    let t173 = t170 / 12.92;
+    let t174 = t171 / 12.92;
+    let t175 = max(t169, 0.0);
+    let t176 = max(t170, 0.0);
+    let t177 = max(t171, 0.0);
+    let t178 = t175 + 0.055;
+    let t179 = t176 + 0.055;
+    let t180 = t177 + 0.055;
+    let t181 = t178 / 1.055;
+    let t182 = t179 / 1.055;
+    let t183 = t180 / 1.055;
+    let t184 = pow(t181, 2.4);
+    let t185 = pow(t182, 2.4);
+    let t186 = pow(t183, 2.4);
+    let t187 = select(0.0, 1.0, t169 < 0.04045);
+    let t188 = select(0.0, 1.0, t170 < 0.04045);
+    let t189 = select(0.0, 1.0, t171 < 0.04045);
+    let t190 = 1.0 - t187;
+    let t191 = 1.0 - t188;
+    let t192 = 1.0 - t189;
+    let t193 = t184 - t172;
+    let t194 = t185 - t173;
+    let t195 = t186 - t174;
+    let t196 = t193 * t190;
+    let t197 = t194 * t191;
+    let t198 = t195 * t192;
+    let t199 = t172 + t196;
+    let t200 = t173 + t197;
+    let t201 = t174 + t198;
+    let t202 = t199 * A.a;
+    let t203 = t200 * A.a;
+    let t204 = t201 * A.a;
+    let t205 = t202 - A.r;
+    let t206 = t203 - A.g;
+    let t207 = t204 - A.b;
+    let t208 = t205 * t153;
+    let t209 = t206 * t153;
+    let t210 = t207 * t153;
+    let t211 = A.r + t208;
+    let t212 = A.g + t209;
+    let t213 = A.b + t210;
+    return select(vec4(t160, t161, t162, t94), vec4(t211, t212, t213, A.a), garde);
 }
 
 // SUBTRACT
-fn nemo_mode_22(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_22(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -3829,11 +5108,62 @@ fn nemo_mode_22(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t154 = A.r + t151;
     let t155 = A.g + t152;
     let t156 = A.b + t153;
-    return vec4(t154, t155, t156, t88);
+    let t157 = t83 - t37;
+    let t158 = t84 - t38;
+    let t159 = t85 - t39;
+    let t160 = t157 * S.a;
+    let t161 = t158 * S.a;
+    let t162 = t159 * S.a;
+    let t163 = t37 + t160;
+    let t164 = t38 + t161;
+    let t165 = t39 + t162;
+    let t166 = t163 / 12.92;
+    let t167 = t164 / 12.92;
+    let t168 = t165 / 12.92;
+    let t169 = max(t163, 0.0);
+    let t170 = max(t164, 0.0);
+    let t171 = max(t165, 0.0);
+    let t172 = t169 + 0.055;
+    let t173 = t170 + 0.055;
+    let t174 = t171 + 0.055;
+    let t175 = t172 / 1.055;
+    let t176 = t173 / 1.055;
+    let t177 = t174 / 1.055;
+    let t178 = pow(t175, 2.4);
+    let t179 = pow(t176, 2.4);
+    let t180 = pow(t177, 2.4);
+    let t181 = select(0.0, 1.0, t163 < 0.04045);
+    let t182 = select(0.0, 1.0, t164 < 0.04045);
+    let t183 = select(0.0, 1.0, t165 < 0.04045);
+    let t184 = 1.0 - t181;
+    let t185 = 1.0 - t182;
+    let t186 = 1.0 - t183;
+    let t187 = t178 - t166;
+    let t188 = t179 - t167;
+    let t189 = t180 - t168;
+    let t190 = t187 * t184;
+    let t191 = t188 * t185;
+    let t192 = t189 * t186;
+    let t193 = t166 + t190;
+    let t194 = t167 + t191;
+    let t195 = t168 + t192;
+    let t196 = t193 * A.a;
+    let t197 = t194 * A.a;
+    let t198 = t195 * A.a;
+    let t199 = t196 - A.r;
+    let t200 = t197 - A.g;
+    let t201 = t198 - A.b;
+    let t202 = t199 * t147;
+    let t203 = t200 * t147;
+    let t204 = t201 * t147;
+    let t205 = A.r + t202;
+    let t206 = A.g + t203;
+    let t207 = A.b + t204;
+    return select(vec4(t154, t155, t156, t88), vec4(t205, t206, t207, A.a), garde);
 }
 
 // DIVIDE
-fn nemo_mode_23(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_23(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -3994,11 +5324,62 @@ fn nemo_mode_23(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t157 = A.r + t154;
     let t158 = A.g + t155;
     let t159 = A.b + t156;
-    return vec4(t157, t158, t159, t91);
+    let t160 = t86 - t37;
+    let t161 = t87 - t38;
+    let t162 = t88 - t39;
+    let t163 = t160 * S.a;
+    let t164 = t161 * S.a;
+    let t165 = t162 * S.a;
+    let t166 = t37 + t163;
+    let t167 = t38 + t164;
+    let t168 = t39 + t165;
+    let t169 = t166 / 12.92;
+    let t170 = t167 / 12.92;
+    let t171 = t168 / 12.92;
+    let t172 = max(t166, 0.0);
+    let t173 = max(t167, 0.0);
+    let t174 = max(t168, 0.0);
+    let t175 = t172 + 0.055;
+    let t176 = t173 + 0.055;
+    let t177 = t174 + 0.055;
+    let t178 = t175 / 1.055;
+    let t179 = t176 / 1.055;
+    let t180 = t177 / 1.055;
+    let t181 = pow(t178, 2.4);
+    let t182 = pow(t179, 2.4);
+    let t183 = pow(t180, 2.4);
+    let t184 = select(0.0, 1.0, t166 < 0.04045);
+    let t185 = select(0.0, 1.0, t167 < 0.04045);
+    let t186 = select(0.0, 1.0, t168 < 0.04045);
+    let t187 = 1.0 - t184;
+    let t188 = 1.0 - t185;
+    let t189 = 1.0 - t186;
+    let t190 = t181 - t169;
+    let t191 = t182 - t170;
+    let t192 = t183 - t171;
+    let t193 = t190 * t187;
+    let t194 = t191 * t188;
+    let t195 = t192 * t189;
+    let t196 = t169 + t193;
+    let t197 = t170 + t194;
+    let t198 = t171 + t195;
+    let t199 = t196 * A.a;
+    let t200 = t197 * A.a;
+    let t201 = t198 * A.a;
+    let t202 = t199 - A.r;
+    let t203 = t200 - A.g;
+    let t204 = t201 - A.b;
+    let t205 = t202 * t150;
+    let t206 = t203 * t150;
+    let t207 = t204 * t150;
+    let t208 = A.r + t205;
+    let t209 = A.g + t206;
+    let t210 = A.b + t207;
+    return select(vec4(t157, t158, t159, t91), vec4(t208, t209, t210, A.a), garde);
 }
 
 // HUE
-fn nemo_mode_24(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_24(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -4221,11 +5602,62 @@ fn nemo_mode_24(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t219 = A.r + t216;
     let t220 = A.g + t217;
     let t221 = A.b + t218;
-    return vec4(t219, t220, t221, t153);
+    let t222 = t148 - t37;
+    let t223 = t149 - t38;
+    let t224 = t150 - t39;
+    let t225 = t222 * S.a;
+    let t226 = t223 * S.a;
+    let t227 = t224 * S.a;
+    let t228 = t37 + t225;
+    let t229 = t38 + t226;
+    let t230 = t39 + t227;
+    let t231 = t228 / 12.92;
+    let t232 = t229 / 12.92;
+    let t233 = t230 / 12.92;
+    let t234 = max(t228, 0.0);
+    let t235 = max(t229, 0.0);
+    let t236 = max(t230, 0.0);
+    let t237 = t234 + 0.055;
+    let t238 = t235 + 0.055;
+    let t239 = t236 + 0.055;
+    let t240 = t237 / 1.055;
+    let t241 = t238 / 1.055;
+    let t242 = t239 / 1.055;
+    let t243 = pow(t240, 2.4);
+    let t244 = pow(t241, 2.4);
+    let t245 = pow(t242, 2.4);
+    let t246 = select(0.0, 1.0, t228 < 0.04045);
+    let t247 = select(0.0, 1.0, t229 < 0.04045);
+    let t248 = select(0.0, 1.0, t230 < 0.04045);
+    let t249 = 1.0 - t246;
+    let t250 = 1.0 - t247;
+    let t251 = 1.0 - t248;
+    let t252 = t243 - t231;
+    let t253 = t244 - t232;
+    let t254 = t245 - t233;
+    let t255 = t252 * t249;
+    let t256 = t253 * t250;
+    let t257 = t254 * t251;
+    let t258 = t231 + t255;
+    let t259 = t232 + t256;
+    let t260 = t233 + t257;
+    let t261 = t258 * A.a;
+    let t262 = t259 * A.a;
+    let t263 = t260 * A.a;
+    let t264 = t261 - A.r;
+    let t265 = t262 - A.g;
+    let t266 = t263 - A.b;
+    let t267 = t264 * t212;
+    let t268 = t265 * t212;
+    let t269 = t266 * t212;
+    let t270 = A.r + t267;
+    let t271 = A.g + t268;
+    let t272 = A.b + t269;
+    return select(vec4(t219, t220, t221, t153), vec4(t270, t271, t272, A.a), garde);
 }
 
 // SATURATION
-fn nemo_mode_25(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_25(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -4448,11 +5880,62 @@ fn nemo_mode_25(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t219 = A.r + t216;
     let t220 = A.g + t217;
     let t221 = A.b + t218;
-    return vec4(t219, t220, t221, t153);
+    let t222 = t148 - t37;
+    let t223 = t149 - t38;
+    let t224 = t150 - t39;
+    let t225 = t222 * S.a;
+    let t226 = t223 * S.a;
+    let t227 = t224 * S.a;
+    let t228 = t37 + t225;
+    let t229 = t38 + t226;
+    let t230 = t39 + t227;
+    let t231 = t228 / 12.92;
+    let t232 = t229 / 12.92;
+    let t233 = t230 / 12.92;
+    let t234 = max(t228, 0.0);
+    let t235 = max(t229, 0.0);
+    let t236 = max(t230, 0.0);
+    let t237 = t234 + 0.055;
+    let t238 = t235 + 0.055;
+    let t239 = t236 + 0.055;
+    let t240 = t237 / 1.055;
+    let t241 = t238 / 1.055;
+    let t242 = t239 / 1.055;
+    let t243 = pow(t240, 2.4);
+    let t244 = pow(t241, 2.4);
+    let t245 = pow(t242, 2.4);
+    let t246 = select(0.0, 1.0, t228 < 0.04045);
+    let t247 = select(0.0, 1.0, t229 < 0.04045);
+    let t248 = select(0.0, 1.0, t230 < 0.04045);
+    let t249 = 1.0 - t246;
+    let t250 = 1.0 - t247;
+    let t251 = 1.0 - t248;
+    let t252 = t243 - t231;
+    let t253 = t244 - t232;
+    let t254 = t245 - t233;
+    let t255 = t252 * t249;
+    let t256 = t253 * t250;
+    let t257 = t254 * t251;
+    let t258 = t231 + t255;
+    let t259 = t232 + t256;
+    let t260 = t233 + t257;
+    let t261 = t258 * A.a;
+    let t262 = t259 * A.a;
+    let t263 = t260 * A.a;
+    let t264 = t261 - A.r;
+    let t265 = t262 - A.g;
+    let t266 = t263 - A.b;
+    let t267 = t264 * t212;
+    let t268 = t265 * t212;
+    let t269 = t266 * t212;
+    let t270 = A.r + t267;
+    let t271 = A.g + t268;
+    let t272 = A.b + t269;
+    return select(vec4(t219, t220, t221, t153), vec4(t270, t271, t272, A.a), garde);
 }
 
 // COLOR
-fn nemo_mode_26(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_26(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -4657,11 +6140,62 @@ fn nemo_mode_26(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t201 = A.r + t198;
     let t202 = A.g + t199;
     let t203 = A.b + t200;
-    return vec4(t201, t202, t203, t135);
+    let t204 = t130 - t37;
+    let t205 = t131 - t38;
+    let t206 = t132 - t39;
+    let t207 = t204 * S.a;
+    let t208 = t205 * S.a;
+    let t209 = t206 * S.a;
+    let t210 = t37 + t207;
+    let t211 = t38 + t208;
+    let t212 = t39 + t209;
+    let t213 = t210 / 12.92;
+    let t214 = t211 / 12.92;
+    let t215 = t212 / 12.92;
+    let t216 = max(t210, 0.0);
+    let t217 = max(t211, 0.0);
+    let t218 = max(t212, 0.0);
+    let t219 = t216 + 0.055;
+    let t220 = t217 + 0.055;
+    let t221 = t218 + 0.055;
+    let t222 = t219 / 1.055;
+    let t223 = t220 / 1.055;
+    let t224 = t221 / 1.055;
+    let t225 = pow(t222, 2.4);
+    let t226 = pow(t223, 2.4);
+    let t227 = pow(t224, 2.4);
+    let t228 = select(0.0, 1.0, t210 < 0.04045);
+    let t229 = select(0.0, 1.0, t211 < 0.04045);
+    let t230 = select(0.0, 1.0, t212 < 0.04045);
+    let t231 = 1.0 - t228;
+    let t232 = 1.0 - t229;
+    let t233 = 1.0 - t230;
+    let t234 = t225 - t213;
+    let t235 = t226 - t214;
+    let t236 = t227 - t215;
+    let t237 = t234 * t231;
+    let t238 = t235 * t232;
+    let t239 = t236 * t233;
+    let t240 = t213 + t237;
+    let t241 = t214 + t238;
+    let t242 = t215 + t239;
+    let t243 = t240 * A.a;
+    let t244 = t241 * A.a;
+    let t245 = t242 * A.a;
+    let t246 = t243 - A.r;
+    let t247 = t244 - A.g;
+    let t248 = t245 - A.b;
+    let t249 = t246 * t194;
+    let t250 = t247 * t194;
+    let t251 = t248 * t194;
+    let t252 = A.r + t249;
+    let t253 = A.g + t250;
+    let t254 = A.b + t251;
+    return select(vec4(t201, t202, t203, t135), vec4(t252, t253, t254, A.a), garde);
 }
 
 // LUMINOSITY
-fn nemo_mode_27(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_27(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -4866,11 +6400,62 @@ fn nemo_mode_27(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t201 = A.r + t198;
     let t202 = A.g + t199;
     let t203 = A.b + t200;
-    return vec4(t201, t202, t203, t135);
+    let t204 = t130 - t37;
+    let t205 = t131 - t38;
+    let t206 = t132 - t39;
+    let t207 = t204 * S.a;
+    let t208 = t205 * S.a;
+    let t209 = t206 * S.a;
+    let t210 = t37 + t207;
+    let t211 = t38 + t208;
+    let t212 = t39 + t209;
+    let t213 = t210 / 12.92;
+    let t214 = t211 / 12.92;
+    let t215 = t212 / 12.92;
+    let t216 = max(t210, 0.0);
+    let t217 = max(t211, 0.0);
+    let t218 = max(t212, 0.0);
+    let t219 = t216 + 0.055;
+    let t220 = t217 + 0.055;
+    let t221 = t218 + 0.055;
+    let t222 = t219 / 1.055;
+    let t223 = t220 / 1.055;
+    let t224 = t221 / 1.055;
+    let t225 = pow(t222, 2.4);
+    let t226 = pow(t223, 2.4);
+    let t227 = pow(t224, 2.4);
+    let t228 = select(0.0, 1.0, t210 < 0.04045);
+    let t229 = select(0.0, 1.0, t211 < 0.04045);
+    let t230 = select(0.0, 1.0, t212 < 0.04045);
+    let t231 = 1.0 - t228;
+    let t232 = 1.0 - t229;
+    let t233 = 1.0 - t230;
+    let t234 = t225 - t213;
+    let t235 = t226 - t214;
+    let t236 = t227 - t215;
+    let t237 = t234 * t231;
+    let t238 = t235 * t232;
+    let t239 = t236 * t233;
+    let t240 = t213 + t237;
+    let t241 = t214 + t238;
+    let t242 = t215 + t239;
+    let t243 = t240 * A.a;
+    let t244 = t241 * A.a;
+    let t245 = t242 * A.a;
+    let t246 = t243 - A.r;
+    let t247 = t244 - A.g;
+    let t248 = t245 - A.b;
+    let t249 = t246 * t194;
+    let t250 = t247 * t194;
+    let t251 = t248 * t194;
+    let t252 = A.r + t249;
+    let t253 = A.g + t250;
+    let t254 = A.b + t251;
+    return select(vec4(t201, t202, t203, t135), vec4(t252, t253, t254, A.a), garde);
 }
 
 // STENCIL_ALPHA
-fn nemo_mode_28(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_28(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -4955,11 +6540,11 @@ fn nemo_mode_28(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t81 = A.g * S.a;
     let t82 = A.b * S.a;
     let t83 = A.a * S.a;
-    return vec4(t80, t81, t82, t83);
+    return select(vec4(t80, t81, t82, t83), vec4(t80, t81, t82, t83), garde);
 }
 
 // STENCIL_LUMA
-fn nemo_mode_29(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_29(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -5050,11 +6635,11 @@ fn nemo_mode_29(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t87 = A.g * t85;
     let t88 = A.b * t85;
     let t89 = A.a * t85;
-    return vec4(t86, t87, t88, t89);
+    return select(vec4(t86, t87, t88, t89), vec4(t86, t87, t88, t89), garde);
 }
 
 // SILHOUETTE_ALPHA
-fn nemo_mode_30(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_30(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -5140,11 +6725,11 @@ fn nemo_mode_30(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t82 = A.g * t80;
     let t83 = A.b * t80;
     let t84 = A.a * t80;
-    return vec4(t81, t82, t83, t84);
+    return select(vec4(t81, t82, t83, t84), vec4(t81, t82, t83, t84), garde);
 }
 
 // SILHOUETTE_LUMA
-fn nemo_mode_31(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+fn nemo_mode_31(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>, garde: bool) -> vec4<f32> {
     let t0 = max(A.a, 1e-05);
     let t1 = A.r / t0;
     let t2 = A.g / t0;
@@ -5236,42 +6821,43 @@ fn nemo_mode_31(A: vec4<f32>, S: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
     let t88 = A.g * t86;
     let t89 = A.b * t86;
     let t90 = A.a * t86;
-    return vec4(t87, t88, t89, t90);
+    return select(vec4(t87, t88, t89, t90), vec4(t87, t88, t89, t90), garde);
 }
 
-fn nemo_fond(A: vec4<f32>, S: vec4<f32>, mode: u32, p: vec2<f32>) -> vec4<f32> {
+fn nemo_fond(A: vec4<f32>, S: vec4<f32>, mode: u32, p: vec2<f32>, garde: bool) -> vec4<f32> {
+    if mode == 0u && garde { return nemo_mode_0(A, S, p, true); }
     switch mode {
-        case 1u: { return nemo_mode_1(A, S, p); }
-        case 2u: { return nemo_mode_2(A, S, p); }
-        case 3u: { return nemo_mode_3(A, S, p); }
-        case 4u: { return nemo_mode_4(A, S, p); }
-        case 5u: { return nemo_mode_5(A, S, p); }
-        case 6u: { return nemo_mode_6(A, S, p); }
-        case 7u: { return nemo_mode_7(A, S, p); }
-        case 8u: { return nemo_mode_8(A, S, p); }
-        case 9u: { return nemo_mode_9(A, S, p); }
-        case 10u: { return nemo_mode_10(A, S, p); }
-        case 11u: { return nemo_mode_11(A, S, p); }
-        case 12u: { return nemo_mode_12(A, S, p); }
-        case 13u: { return nemo_mode_13(A, S, p); }
-        case 14u: { return nemo_mode_14(A, S, p); }
-        case 15u: { return nemo_mode_15(A, S, p); }
-        case 16u: { return nemo_mode_16(A, S, p); }
-        case 17u: { return nemo_mode_17(A, S, p); }
-        case 18u: { return nemo_mode_18(A, S, p); }
-        case 19u: { return nemo_mode_19(A, S, p); }
-        case 20u: { return nemo_mode_20(A, S, p); }
-        case 21u: { return nemo_mode_21(A, S, p); }
-        case 22u: { return nemo_mode_22(A, S, p); }
-        case 23u: { return nemo_mode_23(A, S, p); }
-        case 24u: { return nemo_mode_24(A, S, p); }
-        case 25u: { return nemo_mode_25(A, S, p); }
-        case 26u: { return nemo_mode_26(A, S, p); }
-        case 27u: { return nemo_mode_27(A, S, p); }
-        case 28u: { return nemo_mode_28(A, S, p); }
-        case 29u: { return nemo_mode_29(A, S, p); }
-        case 30u: { return nemo_mode_30(A, S, p); }
-        case 31u: { return nemo_mode_31(A, S, p); }
+        case 1u: { return nemo_mode_1(A, S, p, garde); }
+        case 2u: { return nemo_mode_2(A, S, p, garde); }
+        case 3u: { return nemo_mode_3(A, S, p, garde); }
+        case 4u: { return nemo_mode_4(A, S, p, garde); }
+        case 5u: { return nemo_mode_5(A, S, p, garde); }
+        case 6u: { return nemo_mode_6(A, S, p, garde); }
+        case 7u: { return nemo_mode_7(A, S, p, garde); }
+        case 8u: { return nemo_mode_8(A, S, p, garde); }
+        case 9u: { return nemo_mode_9(A, S, p, garde); }
+        case 10u: { return nemo_mode_10(A, S, p, garde); }
+        case 11u: { return nemo_mode_11(A, S, p, garde); }
+        case 12u: { return nemo_mode_12(A, S, p, garde); }
+        case 13u: { return nemo_mode_13(A, S, p, garde); }
+        case 14u: { return nemo_mode_14(A, S, p, garde); }
+        case 15u: { return nemo_mode_15(A, S, p, garde); }
+        case 16u: { return nemo_mode_16(A, S, p, garde); }
+        case 17u: { return nemo_mode_17(A, S, p, garde); }
+        case 18u: { return nemo_mode_18(A, S, p, garde); }
+        case 19u: { return nemo_mode_19(A, S, p, garde); }
+        case 20u: { return nemo_mode_20(A, S, p, garde); }
+        case 21u: { return nemo_mode_21(A, S, p, garde); }
+        case 22u: { return nemo_mode_22(A, S, p, garde); }
+        case 23u: { return nemo_mode_23(A, S, p, garde); }
+        case 24u: { return nemo_mode_24(A, S, p, garde); }
+        case 25u: { return nemo_mode_25(A, S, p, garde); }
+        case 26u: { return nemo_mode_26(A, S, p, garde); }
+        case 27u: { return nemo_mode_27(A, S, p, garde); }
+        case 28u: { return nemo_mode_28(A, S, p, garde); }
+        case 29u: { return nemo_mode_29(A, S, p, garde); }
+        case 30u: { return nemo_mode_30(A, S, p, garde); }
+        case 31u: { return nemo_mode_31(A, S, p, garde); }
         case 32u: { return vec4(A.rgb + S.rgb, A.a); } // LUMIERE
         case 33u: { return A * S.a; } // GARDE
         case 34u: { return A * (1.0 - S.a); } // PERCE

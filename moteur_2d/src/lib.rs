@@ -11,7 +11,7 @@ mod recettes;
 mod retour;
 
 use dessin::{Calque, Moteur};
-use peintures::Peinture;
+use peintures::{Peinture, Sorte};
 use recettes::{Calcul, Lue, LARGE};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::slice::from_raw_parts;
@@ -130,7 +130,8 @@ pub unsafe extern "C" fn nm2_peinture(m: *mut Moteur, numero: u32, largeur: u32,
         }
         let place = Affine::new(std::array::from_fn(|i| f64::from(*matrice.add(i))));
         let pixels = from_raw_parts(pixels, largeur as usize * hauteur as usize * 4).to_vec();
-        m.peinture(numero, Peinture::nouvelle(largeur, hauteur, pixels, sorte & 1 != 0, sorte & 2 != 0, place)?);
+        let quoi = [Sorte::Multipliee, Sorte::Droite, Sorte::Large, Sorte::Vue][if sorte >= 4 { (sorte >> 2).min(2) as usize + 1 } else { (sorte & 1) as usize }];
+        m.peinture(numero, Peinture::nouvelle(largeur, hauteur, pixels, quoi, sorte & 2 != 0, place)?);
         Ok(())
     })
 }

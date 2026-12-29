@@ -1165,7 +1165,7 @@ fn main(
                         let luminance = clamp(svg_lum(unpremultiply(fg)) * fg.a, 0.0, 1.0);
                         rgba[i] = bg * luminance;
                     } else {
-                        rgba[i] = nemo_fond(bg, fg, nemo_mode(end_clip.blend), vec2(xy.x + f32(i), xy.y));
+                        rgba[i] = nemo_fond(bg, fg, nemo_mode(end_clip.blend) % 56u, vec2(xy.x + f32(i), xy.y), nemo_mode(end_clip.blend) >= 56u);
                     }
                 }
                 cmd_ix += 3u;
@@ -1320,6 +1320,25 @@ fn main(
                 let atlas_max = image.atlas_offset + image.extents - vec2(1.0);
                 switch image.quality {
                     case IMAGE_QUALITY_LOW: {
+                        // NEMO : deux sortes d'images à part, que src/peintures.rs marque par leur façon de se répéter
+                        if image.x_extend_mode == 2u {
+                            for (var i = 0u; i < PIXELS_PER_THREAD; i += 1u) {
+                                if area[i] != 0.0 {
+                                    let p = vec2(xy.x + f32(i) + 0.5, xy.y + 0.5);
+                                    rgba[i] = nemo_large(rgba[i], image, image.matrx.xy * p.x + image.matrx.zw * p.y + image.xlat, area[i]);
+                                }
+                            }
+                            cmd_ix += 2u;
+                            continue;
+                        }
+                        if image.y_extend_mode == 2u {
+                            for (var i = 0u; i < PIXELS_PER_THREAD; i += 1u) {
+                                let v = rgba[i] + base_color * (1.0 - rgba[i].a);
+                                rgba[i] = vec4(nemo_vue(v.rgb / max(v.a, 1e-6), image.atlas_offset) * v.a, v.a);
+                            }
+                            cmd_ix += 2u;
+                            continue;
+                        }
                         for (var i = 0u; i < PIXELS_PER_THREAD; i += 1u) {
                             // We only need to load from the textures if the value will be used.
                             if area[i] != 0.0 {
@@ -1418,7 +1437,32 @@ fn nemo_ecran(c: vec4<f32>) -> vec4<f32> {
     return vec4(nemo_enc(c.rgb / max(c.a, 1e-6)) * c.a, c.a);
 }
 
-// Le rang du mode dans la table du kit, rangé dans les deux octets du mode de Vello (src/dessin.rs)
+// Une image en lumière linéaire, sans plafond : quatre nombres courts par point, rangés dans deux points voisins
+fn nemo_large(dessous: vec4<f32>, image: CmdImage, uv: vec2<f32>, part: f32) -> vec4<f32> {
+    let p = clamp(vec2<i32>(floor(vec2(uv.x * 0.5, uv.y))), vec2(0), vec2<i32>(vec2(image.extents.x * 0.5, image.extents.y)) - vec2(1));
+    let o = vec2<i32>(image.atlas_offset) + vec2(p.x * 2, p.y);
+    let rv = unpack2x16float(pack4x8unorm(textureLoad(image_atlas, o, 0)));
+    let ba = unpack2x16float(pack4x8unorm(textureLoad(image_atlas, o + vec2(1, 0), 0)));
+    let c = vec4(rv, ba) * part * image.alpha;
+    return dessous * (1.0 - c.a) + c;
+}
+
+// La vue choisie dans Blender (AgX, exposition, courbes…), rangée dans une table de 64 couleurs de côté (pont/couleurs_vue.py)
+fn nemo_vue(c: vec3<f32>, o: vec2<f32>) -> vec3<f32> {
+    let t = clamp((log2(max(c, vec3(0.0)) + 0.0009765625) + 10.0) / 18.0, vec3(0.0), vec3(1.0)) * 63.0;
+    let a = min(floor(t), vec3(62.0));
+    let f = t - a;
+    var v = vec3(0.0);
+    for (var i = 0u; i < 8u; i += 1u) {
+        let k = vec3(f32(i & 1u), f32((i >> 1u) & 1u), f32(i >> 2u));
+        let w = mix(1.0 - f, f, k);
+        let q = a + k;
+        v += w.x * w.y * w.z * textureLoad(image_atlas, vec2<i32>(o + vec2(q.x + 64.0 * q.z, q.y)), 0).rgb;
+    }
+    return nemo_dec(v);
+}
+
+// Le rang du mode dans la table du kit, plus 56 s'il garde la transparence du dessous, rangé dans les deux octets du mode de Vello (src/dessin.rs)
 fn nemo_mode(b: u32) -> u32 {
     let m = (b >> 8u) & 0x7fu;
     if m == 0u { return 0u; }

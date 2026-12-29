@@ -42,7 +42,7 @@ def lance(chemin):
     M, pire, rng = fabrique_modes.modes(), 0, np.random.default_rng(7)
     with moteur.Moteur(chemin, L, H) as m:
         m.forme(1, [4], np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float32))
-        for rang, mode in enumerate(M.ORDER):
+        for rang, mode in [*enumerate(M.ORDER), *((i + 56, k + "+") for i, k in enumerate(M.ORDER))]:       # puis les mêmes, qui gardent la transparence du dessous
             for tour in range(4):
                 fond = (0, 0, 0, 0) if tour % 2 else (*dec(np.round(rng.random(3) * 255) / 255), 1)
                 C = dec(np.round(rng.random((2, 3)) * 255) / 255)

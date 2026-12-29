@@ -176,10 +176,8 @@ def plan_du_cache(O, X):
     return O[:, [0, 1, 3]] @ np.linalg.inv(A)
 
 
-def verifie(s, objets):
+def verifie(objets):
     """Ce qu'une compo en 3D ne permet pas encore"""
-    if s.camera.data.dof.use_dof:
-        refus.non("la caméra a un flou de profondeur")
     special = refus.kit("fusion_ordre").special
     for o in objets:
         if special(o):

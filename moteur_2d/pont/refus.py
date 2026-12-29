@@ -2,6 +2,10 @@
 import functools
 import importlib
 import bpy
+try:
+    from . import couleurs_vue
+except ImportError:                                     # lancé par un script, hors d'un paquet
+    import couleurs_vue
 
 
 class Refus(Exception):
@@ -46,7 +50,7 @@ def courbes(x):
 
 # ---------------------------------------------------------------- la compo
 def compo(s):
-    r, v, cam = s.render, s.view_settings, s.camera
+    r, cam = s.render, s.camera
     if not s.get("ak_compo"):
         non("ce n'est pas une compo de Nemo Kit")
     if r.engine != "BLENDER_EEVEE":
@@ -57,19 +61,16 @@ def compo(s):
     decor = kit("decor_marques").du(s)                  # une scène 3D : la compo se voit par sa caméra, toujours bien en face
     if decor is not None and kit("fusion_ordre").straight(cam.matrix_world) != 1:
         non("la caméra d'une compo qui montre une scène 3D ne la regarde pas bien en face")
-    if c.type not in {"ORTHO", "PERSP"} or c.dof.use_dof:
-        non("la caméra déforme l'image, ou a un flou de profondeur")
-    if decor is not None:
-        if c.dof.use_dof:
-            non("la caméra de la scène 3D a un flou de profondeur, qui toucherait aussi les calques")
-        if r.use_motion_blur:
-            non("la scène 3D a un flou de mouvement")
-    elif c.sensor_fit != "AUTO" or c.shift_x or c.shift_y or r.pixel_aspect_x != r.pixel_aspect_y or r.use_border or r.resolution_percentage != 100:
+    if c.type not in {"ORTHO", "PERSP"} or c.dof.use_dof and c.type != "PERSP":
+        non("la caméra déforme l'image, ou a un flou de profondeur sans perspective")
+    if decor is None and (c.sensor_fit != "AUTO" or c.shift_x or c.shift_y or r.pixel_aspect_x != r.pixel_aspect_y or r.use_border or r.resolution_percentage != 100):
         non("cadrage particulier (décalage, pixels non carrés, zone de rendu ou taille réduite)")
-    elif courbes(c) - ({"lens", "sensor_width"} if c.type == "PERSP" else set()):
+    if decor is None and courbes(c) - ({"lens", "sensor_width"} if c.type == "PERSP" else set()):
         non("les réglages de la caméra sont animés")
-    if v.view_transform != "Standard" or v.look not in {"None", ""} or v.exposure or v.gamma != 1 or v.use_curve_mapping or s.display_settings.display_device != "sRGB":
-        non("réglages de couleur autres que ceux d'une compo")
+    if s.display_settings.display_device != "sRGB":
+        non("un autre écran que sRGB est choisi")
+    if not couleurs_vue.simple(s) and (decor is None or c.dof.use_dof or r.use_motion_blur):
+        non("réglages de couleur autres que ceux d'une compo, sans scène 3D ou avec des flous de caméra")
     if s.compositing_node_group is not None and r.use_compositing and not kit("fx_calques").ours(s):
         non("un effet s'applique à toute la compo")
     if decor is None and not kit("fusion_ordre").plain(s):
@@ -83,6 +84,11 @@ def compo(s):
 
 
 # ---------------------------------------------------------------- un calque
+def mode(nom):
+    """Le numéro, dans le moteur, d'un mode du kit ; suivi d'un « + », il garde la transparence du dessous"""
+    return kit("fusion_modes").ORDER.index((nom or "NORMAL").removesuffix("+")) + 56 * (nom or "").endswith("+")
+
+
 def suivie(chemin):
     """Cette propriété animée est-elle relue d'une image à l'autre ? Les réglages d'effets le sont, ou changent la forme que Blender recalcule"""
     return chemin in SUIVIES or chemin.startswith(('["fx', 'modifiers["AK '))

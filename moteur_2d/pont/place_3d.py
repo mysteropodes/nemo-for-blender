@@ -13,11 +13,11 @@ TOUT = -RIEN
 
 
 def boites(depsgraph):
-    """Les huit coins, dans la scène, de chaque objet 3D qui se voit → (objets, 8, 3)"""
+    """Les huit coins, dans la scène, de chaque objet 3D que voit la caméra → (objets, 8, 3). Les calques du kit, qui ne sont là que pour leur ombre, n'en sont pas"""
     out = []
     for q in depsgraph.object_instances:
         o = q.object
-        if q.is_instance and o.type not in ("LIGHT", "EMPTY"):
+        if q.is_instance and o.type not in ("LIGHT", "EMPTY") and o.visible_camera:
             b, M = np.array(o.bound_box), np.array(q.matrix_world)
             b = b.min(0) + COINS * np.ptp(b, 0)
             out.append(b @ M[:3, :3].T + M[:3, 3])
@@ -44,10 +44,10 @@ def a_l_ecran(boites, projette, bas, haut, taille):
     return np.array([x.min() - MARGE, y.min() - MARGE, x.max() + MARGE, y.max() + MARGE])
 
 
-def des_calques(m, calques):
-    """Le rectangle à l'écran de chaque calque donné au moteur → (calques, 4)"""
+def des_calques(cadre, calques):
+    """Le rectangle à l'écran de chaque calque donné au moteur → (calques, 4). cadre(forme) → le sien, dans son repère, ou None"""
     M = calques["matrice"].astype(np.float64)
-    b = np.array([m.cadres.get(n, TOUT) for n in calques["forme"].tolist()], np.float64).reshape(-1, 4)
+    b = np.array([cadre(n) or TOUT for n in calques["forme"].tolist()], np.float64).reshape(-1, 4)
     r = np.where((calques["genre"] != moteur.PHOTO) & (calques["genre"] != moteur.PLEIN), calques["rayon"], 0).astype(np.float64)
     sur = np.isfinite(b).all(1) & (calques["genre"] != moteur.PHOTO)               # une photo floue déborde de sa forme d'un écart compté en points de la photo
     b = np.where(sur[:, None], b, 0) + r[:, None] * (-4, -4, 4, 4)

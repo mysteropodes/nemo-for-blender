@@ -32,6 +32,7 @@ class Compo:
         caches = {x for o in objets for x in lit_masques.sources(o)}
         objets = [o for o in objets if refus.kit("caches").DRAWN not in o]
         self.decor = refus.kit("decor_marques").du(scene)        # le calque qui montre une scène 3D (tranches_3d.py)
+        self.tranches, self.prise = None, 0             # qui dessine cette scène 3D, une fois le moteur ouvert ; le rang de la prise, dans une image qui en a plusieurs
         self.calques_kit = sorted((o for o in objets if o != self.decor), key=ordre.level)
         masques = refus.ranges()
         for o in self.calques_kit:
@@ -128,6 +129,14 @@ class Compo:
         self.attends(n, (l, h), ("forme", [4], [(0, 0), (l, 0), (l, h), (0, h)]))
         return n
 
+    def cadre(self, m, numero):
+        """Le rectangle d'une forme, dans son repère, qu'elle soit déjà partie au moteur ou non. None si on ne sait pas"""
+        q = self._attente.get(numero)
+        if q is None:
+            return m.cadres.get(numero)
+        p = np.asarray(q[2], np.float32).reshape(-1, 2)
+        return (*p.min(0), *p.max(0)) if len(p) else (0, 0, 0, 0)
+
     def attends(self, n, cle, quoi):
         """Met ceci dans ce qui part au moteur, sauf s'il l'a déjà. cle : de quoi le reconnaître ; None s'il faut le refaire"""
         if cle is None or self._vus.get(n) != cle:
@@ -219,7 +228,7 @@ class Compo:
         q = lit_effets.lignes(self, o, self._morceaux[o], lambda: self.silhouette(o))
         for x in q:
             x.qui = self.place(o, o) if x.qui is o else x.qui
-        mode = refus.kit("fusion_modes").ORDER.index(self._ordre.special(o) or "NORMAL")
+        mode = refus.mode(self._ordre.special(o))
         if refus.kit("caches").live(o):
             q = lit_masques.enveloppe(self, o, q)
             q[0].mode = mode
@@ -262,7 +271,7 @@ class Compo:
         self._matrices = np.empty(self._combien * 16, np.float32)
         self._caches, self._voiles = np.empty(self._combien, bool), np.empty(self._combien, bool)
         self._cadre(self._oeil())
-        self._camera_fixe = self.decor is None and not self._remue(self.scene.camera) and not refus.courbes(self.scene.camera.data)
+        self._camera_fixe = self.decor is None and not self.instants.large and not self._remue(self.scene.camera) and not refus.courbes(self.scene.camera.data)
 
     def _lit(self, i, x):
         t = self.tout
@@ -291,15 +300,16 @@ class Compo:
     def _cadre(self, camera):
         """Du monde de Blender aux pixels de l'image, y vers le bas. Une caméra en perspective suit celle de la scène 3D : Blender donne son objectif"""
         c = self.scene.camera
-        self._vue = np.array(camera.inverted(), np.float64)
+        dg = bpy.context.view_layer.depsgraph
+        e = c.evaluated_get(dg)
+        self._vue = lit_instants.ecarte(np.array(camera.inverted(), np.float64), *self.instants.objectif(e))
         l, h = self.largeur, self.hauteur
         if c.data.type == "ORTHO" and self.decor is None:
             k = max(l, h) / c.data.ortho_scale
             self._objectif, self.pres = np.array([[k, 0, 0, l / 2], [0, -k, 0, h / 2], [0, 0, 0, 1]], np.float64), 1e-6
             return
         self.pres = c.data.clip_start
-        dg = bpy.context.view_layer.depsgraph
-        P = np.array(c.evaluated_get(dg).calc_matrix_camera(dg, x=l, y=h), np.float64)[[0, 1, 3]]
+        P = np.array(e.calc_matrix_camera(dg, x=l, y=h), np.float64)[[0, 1, 3]]
         self._objectif = np.array([[l / 2, 0, l / 2], [0, -h / 2, h / 2], [0, 0, 1]], np.float64) @ P
 
     def _monde(self, x):
@@ -337,7 +347,7 @@ class Compo:
         if (np.diff(z[rang]) < 1e-6).any():
             raise refus.Refus("deux calques sont à la même hauteur")
         if not droit:
-            lit_perspective.verifie(self.scene, self.objets)
+            lit_perspective.verifie(self.objets)
         self._niveaux = M[:n, 2, 3] + M[:n, 2, 2] * self._z[:n]
         V[:, :, 3] += V[:, :, 2] * self._z[:, None]     # le plan du calque
         V[n:, 2] = V[self._dessus[n:], 2]
@@ -349,7 +359,16 @@ class Compo:
         return self._objectif @ np.concatenate([K, np.broadcast_to([[[0.0, 0.0, 1.0]]], (len(K), 1, 3))], 1), K, vu, rang
 
     def image(self):
-        """Les calques de l'image courante, du bas vers le haut. Le tableau rendu resservira à l'image suivante"""
+        """Ce que le moteur dessine pour l'image courante, du bas vers le haut. Le tableau rendu resservira à l'image suivante"""
+        if self.tranches:
+            self.tranches.avance()
+        q = self._calques()
+        if self.tranches:
+            q = self.tranches.couleurs(q if self.pile else self.tranches.mele(q, self.hauteurs))
+        return q
+
+    def _calques(self):
+        """Les calques, sans la scène 3D quand rien ne se compose d'un bloc"""
         self._rafraichit()
         for i, x in self._vifs:
             self._lit(i, x)
@@ -388,22 +407,20 @@ class Compo:
 
     def _par_blocs(self, rang, fuit, H, K):
         """L'image d'une compo qui a des dossiers d'un bloc ou des calques d'effets"""
-        if (np.diff(rang) < 0).any():
-            refus.non("des calques penchés passent l'un devant l'autre, avec un dossier d'un bloc ou un calque d'effets")
         debut = np.searchsorted(self._maitres, np.arange(len(self.objets) + 1))
-        rangs = {self.objets[j]: j for j in rang.tolist()}
+        rangs = {self.objets[j]: (n, j) for n, j in enumerate(rang.tolist())}
 
         def lignes(o):
-            j = rangs.get(o)
+            n, j = rangs.get(o, (-1, None))
             if j is None:
-                return self.calques[:0]
+                return self.calques[:0], 0.0, n
             q = np.arange(debut[j], debut[j + 1])
-            return lit_perspective.penche(self, o, q, H, K) if fuit[j] else self.tout[q]
+            return lit_perspective.penche(self, o, q, H, K) if fuit[j] else self.tout[q], self._niveaux[j], n
         return self.pile.monte(lignes)
 
     def attend(self):
         """Reste-t-il des formes ou des images à envoyer ?"""
-        return bool(self._attente)
+        return bool(self._attente) or self.tranches is not None and self.tranches.temps["passages"] > 0
 
     def _etape(self, m, sorte, numero, *quoi):
         """Un ordre de lit_calculs.py. Une image déjà envoyée à ce moteur ne repart pas"""

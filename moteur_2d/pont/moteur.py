@@ -81,11 +81,12 @@ class Moteur:
             largeurs = np.ascontiguousarray(largeurs, np.float32)
             self._verifie(self._b.nm2_largeurs(self._change(), numero, len(largeurs), largeurs.ctypes.data))
 
-    def peinture(self, numero, pixels, matrice, droite=False, reduit=False):
+    def peinture(self, numero, pixels, matrice, droite=False, reduit=False, large=False, vue=False):
         """Une image (hauteur, largeur, 4) pour remplir des formes, première ligne en haut ; matrice : d'un de ses pixels au repère de la forme.
-        droite : couleurs non multipliées par l'opacité ; sinon multipliées en linéaire puis codées en sRGB. reduit : elle pourra être montrée bien plus petite"""
+        droite : couleurs non multipliées par l'opacité ; sinon multipliées en linéaire puis codées en sRGB. reduit : elle pourra être montrée bien plus petite.
+        large : linéaire et sans plafond, chaque point rangé dans deux (tranches_3d.py). vue : la table des couleurs d'une vue (couleurs_vue.py)"""
         pixels, matrice = np.ascontiguousarray(pixels, np.uint8), np.array(matrice, np.float32)
-        self._verifie(self._b.nm2_peinture(self._change(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit, matrice.ctypes.data))
+        self._verifie(self._b.nm2_peinture(self._change(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit + 4 * large + 8 * vue, matrice.ctypes.data))
 
     def source(self, numero, pixels):
         """Une image que liront des matières (hauteur, largeur, 4) : sRGB, opacité non multipliée, première ligne en haut"""

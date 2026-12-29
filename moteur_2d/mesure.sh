@@ -14,6 +14,7 @@ note() { grep -E "BANC|RESULTAT|ECHEC|REF|Error|Traceback" | tee -a "$R"; }
 L=$(ls "$ICI"/target/release/libnemo_2d.dylib "$ICI"/target/release/libnemo_2d.so 2>/dev/null | head -1)
 echo "BANC debut $(date '+%H:%M:%S') charge $(uptime | sed 's/.*averages*: //')" | note
 "$BL" -b --python "$ICI/essai_modes.py" -- "$L" 2>&1 | note                                                    # les 32 modes, sur cette carte
+"$BL" -b "$P" --python "$ICI/pont/essai_bascule.py" -- "$L" "$S/bascule" 2>&1 | note                                # une compo refusée passe à Blender
 "$BL" -b --python "$ICI/essai_tailles.py" -- "$L" 2>&1 | note                                                  # 4K, 8K, milliers de calques
 for i in $(seq 1 "${PASSAGES:-3}"); do
   "$BL" -b "$P" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 1_,2_,3_,4_,5_,6_,7_,8_ "$VUES" 2>&1 | note              # envoi, dessin, retour, image par image
@@ -28,14 +29,14 @@ done
 "$BL" -b --python "$ICI/pont/banc_effets.py" -- "$S/effets.blend" >/dev/null 2>&1                               # images, dégradés, masques, effets de couleur, contours, bords doux, mouvement, vidéos
 "$BL" -b "$S/effets.blend" --python "$ICI/pont/essai_effets.py" -- "$L" 2>&1 | note
 "$BL" -b "$S/effets.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" "" 50 2>&1 | note
-"$BL" -b "$S/effets.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 a_halos,b_images,c_degrades,d_masques,e_couleurs,f_contours,g_photos_floues,h_bords_doux,i_mouvement,j_videos,k_espace,l_bruits,m_tordus,n_caches,o_blocs,p_reglages 50 2>&1 | note
+"$BL" -b "$S/effets.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 a_halos,b_images,c_degrades,d_masques,e_couleurs,f_contours,g_photos_floues,h_bords_doux,i_mouvement,j_videos,k_espace,l_bruits,m_tordus,n_caches,o_blocs,p_reglages,r_croises,s_gardes 50 2>&1 | note
 "$BL" -b --python "$ICI/pont/banc_charge.py" -- "$S/charge.blend" >/dev/null 2>&1                               # 300, 1000 et 3000 calques qui bougent tous
 "$BL" -b "$S/charge.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" "" 50 2>&1 | note
 "$BL" -b "$S/charge.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images_8k" charge_300,charge_3000 50 4 2>&1 | note
 "$BL" -b --python "$ICI/pont/banc_3d.py" -- "$S/3d.blend" >/dev/null 2>&1                                       # une scène 3D et des calques : Blender calcule la 3D, le moteur le reste
 "$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_3d.py" -- "$L" 2>&1 | note
-"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 7_,8_,9_ 1,50 2>&1 | note
-"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 7_,8_,9_ 2>&1 | note
-"$BL" -b "$S/3d.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 7_scene_3d,8_3d_et_fusion 1,50 2>&1 | note
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai.py" -- "$L" "$S/images" 7_,8_,9_,10_,11_,12_,13_ 1,50 2>&1 | note
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/essai_film.py" -- "$L" "$S/films" 7_,8_,9_,10_,13_ 2>&1 | note
+"$BL" -b "$S/3d.blend" --python "$ICI/pont/reference.py" -- "$S/kit" 16 7_scene_3d,8_3d_et_fusion,10_3d_dossiers,11_3d_bouge,12_3d_profondeur,13_3d_couleurs 1,50 2>&1 | note
 python3 -c "import numpy, PIL" 2>/dev/null && python3 "$ICI/compare.py" "$S/images" "$S/kit" | tee -a "$R"
 echo "BANC fini $(date '+%H:%M:%S') : $R" | note

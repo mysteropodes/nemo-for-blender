@@ -116,32 +116,33 @@ def _choisis(b, L):
     b.C.view_layer.objects.active = L[0]
 
 
+def _range(b, L, mode="NORMAL", opacite=100.0, bloc=False):
+    avant = set(b.D.collections)
+    _choisis(b, L)
+    b.N.folder(do="NEW")
+    c = next(c for c in b.D.collections if c not in avant)
+    k = _kit(b, "precomp").ctl(c)
+    k["ak_opacite"] = 100.0 if isinstance(opacite, list) else opacite
+    if isinstance(opacite, list):
+        b.cles(k, '["ak_opacite"]', *opacite)
+    if bloc:
+        k["ak_bloc"] = 1
+    if mode != "NORMAL":
+        _choisis(b, [k])
+        b.N.set_mode(mode=mode)
+    return c
+
+
 def blocs(b):
     """Dossiers qui se fondent d'un bloc, l'un dans l'autre, avec leur propre opacité"""
     s = b.compo("o_blocs", (.25, .3, .35))
     b.calque("RECT", (.8, .5, .2), 0, 0, 1.4)
-
-    def range_(L, mode="NORMAL", opacite=100.0, bloc=False):
-        avant = set(b.D.collections)
-        _choisis(b, L)
-        b.N.folder(do="NEW")
-        c = next(c for c in b.D.collections if c not in avant)
-        k = _kit(b, "precomp").ctl(c)
-        k["ak_opacite"] = 100.0 if isinstance(opacite, list) else opacite
-        if isinstance(opacite, list):
-            b.cles(k, '["ak_opacite"]', *opacite)
-        if bloc:
-            k["ak_bloc"] = 1
-        if mode != "NORMAL":
-            _choisis(b, [k])
-            b.N.set_mode(mode=mode)
-        return c
     a, d = b.calque("ELLIPSE", (.9, .2, .2), -1.0, .3, .7), b.calque("RECT", (.2, .3, .9), -.7, .1, .6)
-    range_([a, d], "MULTIPLY")
+    _range(b, [a, d], "MULTIPLY")
     a, d = b.calque("ELLIPSE", (.2, .9, .3), .2, .3, .7), b.calque("RECT", (.9, .9, .2), .5, .1, .6, mode="SCREEN")
-    range_([a, d], opacite=[100.0, 20.0], bloc=True)
+    _range(b, [a, d], opacite=[100.0, 20.0], bloc=True)
     a, d = b.calque("TEXT", (1, 1, 1), 1.1, -.5, .8), b.image(-.6, -.5, .6)
-    range_([a, d], "OVERLAY", opacite=70.0, bloc=True)
+    _range(b, [a, d], "OVERLAY", opacite=70.0, bloc=True)
 
 
 def reglages(b):
@@ -159,4 +160,31 @@ def reglages(b):
     b.effet(b.C.object, "vignette")
 
 
-TOUTES = espace, bruits, tordus, caches, blocs, reglages
+def croises(b):
+    """Deux calques penchés d'un dossier d'un bloc échangent leur profondeur en route, et un troisième passe devant le dossier"""
+    s, k = b.compo("r_croises", (.06, .07, .1)), b.H / 200
+    b.calque("RECT", (.16, .2, .3), 0, 0, 5)
+    a = _penche(b, b.calque("RECT", (.9, .3, .1), 0, 0, .9), -.7, .1, -.3, (.4, .3), (.1, .2))
+    d = _penche(b, b.calque("ELLIPSE", (.2, .7, .9), 0, 0, .9), -.3, .1, .3, (-.3, .2), (.1, -.2))
+    b.cles(a, "location", (-.7 * k, .1 * k, .2 * k), (-.4 * k, 0, 1.1 * k))
+    b.cles(d, "location", (-.3 * k, .1 * k, 1.1 * k), (-.4 * k, .2 * k, .2 * k))
+    _range(b, [a, d], opacite=60.0, bloc=True)
+    o = _penche(b, b.calque("TEXT", (1, .95, .8), 0, 0, 1.2), .1, -.1, .4, (0, -.4), (0, .5))
+    b.cles(o, "location", (.1 * k, -.1 * k, 1.6 * k), (-.2 * k, 0, 1.6 * k))
+    z = s.camera.location.z
+    b.cles(s.camera, "location", (-.4 * b.U, 0, z), (.6 * b.U, .2 * b.U, z * .9))
+
+
+def gardes(b):
+    """Des modes qui gardent la transparence du dessous, sur un fond transparent : le calque ne se voit que là où il y a déjà une image"""
+    b.compo("s_gardes", (.1, .1, .1)).render.film_transparent = True
+    for i, mode in enumerate(("NORMAL", "MULTIPLY", "SCREEN", "OVERLAY")):
+        b.calque("ELLIPSE", (.9, .5, .2), -1.2 + .8 * i, .1, .7)
+        b.calque("RECT", (.3, .6, .9), -1.0 + .8 * i, -.1, .6, bout=(-1.3 + .8 * i, 0))
+        _choisis(b, [b.C.object])
+        if mode != "NORMAL":
+            b.N.set_mode(mode=mode)
+        _kit(b, "garde_dessous").change(b.C.object.active_material, True)
+
+
+TOUTES = espace, bruits, tordus, caches, blocs, reglages, croises, gardes

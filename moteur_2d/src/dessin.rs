@@ -38,6 +38,8 @@ const PHOTO: u32 = 5;
 
 /// Les modes de fusion_modes.ORDER, puis ceux du moteur (fabrique_modes.PLUS)
 const MODES: u32 = 37;
+/// Ajouté à un mode : la transparence de ce qui est dessous ne change pas
+const GARDE: u32 = 56;
 const LUMIERE: u32 = 32;
 /// STENCIL_ALPHA, STENCIL_LUMA et GARDE : ils effacent aussi ce qui est hors du calque
 const DEHORS: [u32; 3] = [28, 29, 33];
@@ -95,7 +97,7 @@ fn ecran(v: f32) -> u8 {
 
 /// Le rang du mode voyage dans les deux octets du mode de Vello ; `nemo_mode` le relit dans fine.wgsl
 fn melange(mode: u32) -> BlendMode {
-    const HAUT: [Mix; 4] = [Mix::Multiply, Mix::Screen, Mix::Overlay, Mix::Darken];
+    const HAUT: [Mix; 8] = [Mix::Multiply, Mix::Screen, Mix::Overlay, Mix::Darken, Mix::Lighten, Mix::ColorDodge, Mix::ColorBurn, Mix::HardLight];
     const BAS: [Compose; 14] = [
         Compose::Clear,
         Compose::Copy,
@@ -219,7 +221,7 @@ impl Moteur {
         self.charge.commence([self.largeur, self.hauteur]);
         let mut ouverts = 0u32;
         for c in calques {
-            if c.mode >= MODES {
+            if c.mode % GARDE >= MODES || c.mode >= 2 * GARDE {
                 return Err(format!("mode de fusion {} inconnu", c.mode));
             }
             if !c.matrice.iter().all(|v| v.is_finite()) {
@@ -286,7 +288,7 @@ impl Moteur {
             self.scene.fill(f.regle, place, &pinceau, dedans, &f.trace);
             return Ok(());
         }
-        if DEHORS.contains(&c.mode) {
+        if DEHORS.contains(&(c.mode % GARDE)) {
             self.groupe(c.mode, opacite);
             let f = &self.formes[&c.forme];
             self.scene.fill(f.regle, place, &pinceau, dedans, &f.trace);

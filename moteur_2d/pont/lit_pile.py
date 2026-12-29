@@ -3,12 +3,13 @@ La pile du kit (fusion_ordre.program) devient une suite de repères entre les ca
 import numpy as np
 import bpy
 try:
-    from . import refus
+    from . import couleurs_vue, refus
     from .lit_calculs import carre
     from .lit_etages import Etages
     from .moteur import CALQUE, FERME, OUVRE, PLEIN
     from .noeuds_ecran import RecetteEcran, vaut
 except ImportError:                                     # lancé par un script, hors d'un paquet
+    import couleurs_vue
     import refus
     from lit_calculs import carre
     from lit_etages import Etages
@@ -25,33 +26,36 @@ def repere(genre, mode=0, opacite=1.0):
 
 
 def plan(compo, objets):
-    """→ [calque, "(", ("dim", contrôles), (")", mode), ("fx", calque d'effets, tout en bas ?), …] du bas vers le haut, ou None s'il n'y a que des calques posés un par un"""
+    """→ ["(", ("dim", contrôles), (")", mode), ("fx", calque d'effets, tout en bas ?), ["suite", bas, haut, calques], …] du bas vers le haut, ou None s'il n'y a que des calques posés un par un"""
     s, F, C = compo.scene, refus.kit("fusion_ordre"), refus.kit("fx_calques")
-    z, ordre, out, simple = {o: F.level(o) for o in objets}, refus.kit("fusion_modes").ORDER, [], True
+    z, out, simple = {o: F.level(o) for o in objets}, [], True
+    suite = None                                        # ce qui se suit au même endroit : ses calques peuvent passer l'un devant l'autre, et une scène 3D entre eux
     for op in F.program(s, objets) or [(-F.FAR, F.FAR, None)]:
         if op != "(" and len(op) == 3 and op[0] != "fx":
             if isinstance(op[2], tuple):
                 refus.non("une compo posée est filmée par sa propre caméra")
-            if op[2] and op[2].endswith("+"):
-                refus.non(f"mode {op[2][:-1]} qui garde la transparence du dessous")
-            L = sorted((o for o in objets if op[0] <= z[o] < op[1]), key=z.get)
+            L = sorted((o for o in objets if op[0] <= z[o] < op[1] and o != compo.decor), key=z.get)
             if op[2] and any(F.special(o) != op[2] for o in L):     # le mode est celui de leur dossier
-                L, simple = ["(", *L, (")", ordre.index(op[2]))], False
-            out += L
+                L, simple = ["(", ["suite", *op[:2], L], (")", refus.mode(op[2]))], False
+                out, suite = out + L, None
+            elif suite:
+                suite[2], suite[3] = op[1], suite[3] + L
+            else:
+                suite = ["suite", *op[:2], L]
+                out.append(suite)
             continue
-        simple = False
+        simple, suite = False, None
         if op[0] == ")":
-            if op[1] and op[1].endswith("+"):
-                refus.non(f"mode {op[1][:-1]} qui garde la transparence du dessous")
-            op = ")", ordre.index(op[1] or "NORMAL")
+            op = ")", refus.mode(op[1])
         out.append(op)
     loin = F.cuts(s)
     haut = [o for o in C.adjusts(s) if o not in loin and any(q[2] for q in refus.kit("fx_pile").stack(o))]
     if simple and not haut:
         return None
-    if compo.decor or refus.kit("decor_marques").du(s):
-        refus.non("dossier d'un bloc ou calque d'effets, avec une scène 3D dans la compo")
-    return out + [("fx", o, True) for o in haut]
+    out += [("fx", o, True) for o in haut]
+    if not couleurs_vue.simple(s) and any(q[0] == "fx" for q in out if isinstance(q, tuple)):
+        refus.non("un calque d'effets, avec d'autres réglages de couleur que ceux d'une compo")
+    return out
 
 
 class Pile:
@@ -73,11 +77,15 @@ class Pile:
             e.ferme()
 
     def monte(self, lignes):
-        """lignes(calque) → les siennes, aucune s'il ne se voit pas. → celles de l'image entière"""
+        """lignes(calque) → (les siennes, aucune s'il ne se voit pas ; sa hauteur ; son rang, du plus loin au plus près). → celles de l'image entière"""
         pile, ici = [], []
         for op in self.plan:
-            if not isinstance(op, (str, tuple)):
-                q = lignes(op)
+            if isinstance(op, list):
+                L = [q for q in sorted(map(lignes, op[3]), key=lambda q: q[2]) if len(q[0])]
+                q, z = [x for x, _z, _r in L], [z for x, z, _r in L for _x in x]
+                q = np.concatenate(q) if q else np.zeros(0, CALQUE)
+                if self.compo.tranches:
+                    q = self.compo.tranches.mele(q, np.array(z), op[1], op[2])
                 ici += [q] if len(q) else []
             elif op == "(":
                 pile.append(ici)

@@ -1,7 +1,7 @@
 //! Les images qui remplissent une forme : une photo, un dégradé, une scène 3D.
 
 use vello::kurbo::Affine;
-use vello::peniko::{Blob, ImageAlphaType, ImageBrush, ImageData, ImageFormat, ImageQuality};
+use vello::peniko::{Blob, Extend, ImageAlphaType, ImageBrush, ImageData, ImageFormat, ImageQuality};
 
 /// Au-delà, Vello laisserait l'image de côté sans le dire
 const PLUS: u32 = 8192;
@@ -11,6 +11,21 @@ pub struct Peinture {
     images: Vec<ImageBrush>,
     /// d'un pixel de l'image au repère de la forme
     place: Affine,
+    /// lue telle quelle par fine.wgsl : une image linéaire sans plafond, ou la table d'une vue
+    brute: bool,
+}
+
+/// Ce que contiennent les pixels
+#[derive(Clone, Copy, PartialEq)]
+pub enum Sorte {
+    /// couleurs d'écran, multipliées par l'opacité en linéaire
+    Multipliee,
+    /// couleurs d'écran, sans l'opacité
+    Droite,
+    /// linéaire et sans plafond, multipliée : deux points pour un, en nombres courts
+    Large,
+    /// la table d'une vue de Blender
+    Vue,
 }
 
 fn lineaire(v: u8) -> f32 {
@@ -42,13 +57,13 @@ fn moitie(p: &[u8], w: usize, h: usize, dec: &[f32; 256]) -> (Vec<u8>, usize, us
 }
 
 impl Peinture {
-    /// `droite` : les couleurs ne sont pas multipliées par l'opacité (une photo). `reduit` : préparer les réductions
-    pub fn nouvelle(largeur: u32, hauteur: u32, mut pixels: Vec<u8>, droite: bool, reduit: bool, place: Affine) -> Result<Self, String> {
+    /// `reduit` : préparer les réductions
+    pub fn nouvelle(largeur: u32, hauteur: u32, mut pixels: Vec<u8>, sorte: Sorte, reduit: bool, place: Affine) -> Result<Self, String> {
         if largeur == 0 || hauteur == 0 || largeur > PLUS || hauteur > PLUS {
             return Err(format!("image de taille impossible : {largeur} × {hauteur}"));
         }
         let dec: [f32; 256] = std::array::from_fn(|i| lineaire(i as u8));
-        if droite {
+        if sorte == Sorte::Droite {
             for q in pixels.chunks_exact_mut(4).filter(|q| q[3] != 255) {
                 let a = f32::from(q[3]) / 255.0;
                 for i in 0..3 {
@@ -60,11 +75,16 @@ impl Peinture {
         let mut images = vec![];
         loop {
             let suite = (reduit && w.max(h) > 16).then(|| moitie(&pixels, w, h, &dec));
-            images.push(ImageBrush::new(ImageData { data: Blob::from(pixels), format: ImageFormat::Rgba8, alpha_type: ImageAlphaType::AlphaPremultiplied, width: w as u32, height: h as u32 }));
+            let q = ImageBrush::new(ImageData { data: Blob::from(pixels), format: ImageFormat::Rgba8, alpha_type: ImageAlphaType::AlphaPremultiplied, width: w as u32, height: h as u32 });
+            images.push(match sorte {
+                Sorte::Large => q.with_x_extend(Extend::Reflect),
+                Sorte::Vue => q.with_y_extend(Extend::Reflect),
+                _ => q,
+            });
             let Some(q) = suite else { break };
             (pixels, w, h) = q;
         }
-        Ok(Self { images, place })
+        Ok(Self { images, place, brute: matches!(sorte, Sorte::Large | Sorte::Vue) })
     }
 
     pub fn niveaux(&self) -> usize {
@@ -94,7 +114,7 @@ impl Peinture {
         let m = (ecran * self.place).as_coeffs();
         let droite = m[..4] == [1.0, 0.0, 0.0, 1.0] && m[4].fract() == 0.0 && m[5].fract() == 0.0;
         let n = self.niveau(ecran);
-        let q = if droite { ImageQuality::Low } else { ImageQuality::Medium };       // pixel sur pixel, elle se relit telle quelle
+        let q = if droite || self.brute { ImageQuality::Low } else { ImageQuality::Medium };       // pixel sur pixel, elle se relit telle quelle
         (self.images[n].clone().with_quality(q).with_alpha(opacite), self.place(n))
     }
 }

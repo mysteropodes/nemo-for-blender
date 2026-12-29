@@ -1,4 +1,4 @@
-"""Fabrique les compos d'essai des images, dégradés, masques et effets : blender -b --python banc_effets.py -- <projet.blend à écrire> [largeur]
+"""Fabrique les compos d'essai des images, dégradés, masques et effets : blender -b --python banc_effets.py -- <projet.blend à écrire> [largeur] [compo,compo]
 Une compo par sujet, dessinée par le kit puis par le moteur, et comparée (compare.py)."""
 import importlib
 import os
@@ -199,7 +199,10 @@ def photos_floues():
 
 
 SUITE = *banc_suite.TOUTES, *banc_limites.TOUTES
+VOULUES = ARGS[2].split(",") if len(ARGS) > 2 else ()
 for f in (halos, images, degrades, masques, couleurs, contours, photos_floues, *SUITE):
+    if VOULUES and f.__name__ not in VOULUES:
+        continue
     try:
         f(*[sys.modules[__name__]] * (f in SUITE))
     except Exception as e:

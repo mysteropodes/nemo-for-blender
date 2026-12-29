@@ -7,7 +7,9 @@ from PIL import Image
 
 
 def lit(p):
-    return np.asarray(Image.open(p).convert("RGB")).astype(np.int16)
+    """Une image à fond transparent se compare posée sur du noir, comme le kit l'enregistre sans transparence"""
+    a = np.asarray(Image.open(p).convert("RGBA")).astype(np.float32)
+    return np.rint(a[..., :3] * a[..., 3:] / 255).astype(np.int16)
 
 
 def bords(a):

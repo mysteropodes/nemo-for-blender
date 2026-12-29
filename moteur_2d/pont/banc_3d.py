@@ -9,6 +9,7 @@ KIT = next(k for k in bpy.context.preferences.addons.keys() if k.split(".")[-1] 
 comp, decor = (importlib.import_module(f"{KIT}.{n}") for n in ("comp", "decor"))
 C, D, N = bpy.context, bpy.data, bpy.ops.nemo_kit
 IMAGES = 100
+PLATS = {"MESH", "CURVE", "FONT"}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 L = int(ARGS[1]) if len(ARGS) > 1 else 1920
 H = L * 9 // 16
@@ -92,4 +93,58 @@ def compo(nom, s, fondus):
 
 for nom, bouge, fondus in (("7_scene_3d", True, False), ("8_3d_et_fusion", True, True), ("9_3d_fixe", False, True)):
     compo(nom, plateau("Plateau " + nom, bouge), fondus)
+
+
+def choisis(c, L):
+    for x in c.objects:
+        x.select_set(x in L)
+    C.view_layer.objects.active = L[0]
+
+
+def dossiers(nom):
+    """Une scène 3D, un dossier d'un bloc à demi opaque, un calque d'effets entre deux calques et un sur toute la compo"""
+    c = compo(nom, plateau("Plateau " + nom, True), False)
+    pile, precomp = (importlib.import_module(f"{KIT}.{n}") for n in ("fx", "precomp"))
+    L = [o for o in c.objects if o.type in PLATS]
+    avant = set(D.collections)
+    choisis(c, L[1:3])
+    N.folder(do="NEW")
+    k = precomp.ctl(next(q for q in D.collections if q not in avant))
+    k["ak_opacite"], k["ak_bloc"] = 60.0, 1
+    choisis(c, [k])
+    N.set_mode(mode="MULTIPLY")
+    for sorte, regle, v, sous in (("hue", "teinte", 90, True), ("blur", "rayon", L_BLUR, False)):
+        N.add_layer(kind="ADJUST")
+        o = C.object
+        pile.add(C, o, sorte)
+        o[f"fx{pile.stack(o)[-1][0]}_{regle}"] = float(v)
+        o.update_tag()
+        if sous:
+            calque(c, "RECT", (.95, .95, .95), (.9, .5), (.3, .3), "NORMAL", (.2, .5))
+    c.frame_start, c.frame_end = 1, IMAGES
+
+
+def flous(nom, bouge, large, couleurs=None):
+    """La caméra de la scène 3D va vite, ou n'est nette que sur les calques du milieu ; ou la scène a d'autres couleurs"""
+    s = plateau("Plateau " + nom, bouge)
+    if bouge:
+        cles(s.camera, "location", (-6, -6, 1.2), (6, -5.6, 1.3))
+    if large:
+        d = s.camera.data.dof
+        d.use_dof, d.focus_distance, d.aperture_fstop = True, 9.5, .12
+    if couleurs:
+        s.view_settings.view_transform = couleurs
+    c = compo(nom, s, False)
+    if bouge:
+        c.render.use_motion_blur = True
+        for o in c.objects:
+            o.ak_flou = o.type in PLATS
+    return c
+
+
+L_BLUR = 6 * L / 1920
+dossiers("10_3d_dossiers")
+flous("11_3d_bouge", True, False)
+flous("12_3d_profondeur", False, True)
+flous("13_3d_couleurs", False, False, "AgX")
 bpy.ops.wm.save_as_mainfile(filepath=ARGS[0])
