@@ -226,6 +226,8 @@ class Compo:
             for o in self._sales:
                 self._releve(o)
         self._sales.clear()
+        if any(bool(M) != bool(self._morceaux[o]) for o, (_L, _p, M) in avant.items()):      # un tracé vide qui se remplit, ou qui se vide : la pile n'est plus la même
+            return self._monte()
         change = {o for o, (L, peint, M) in avant.items() if peint or self._morceaux[o] is not M and (allure(o) != L or len(L) > 1)}
         change = {o for x in change for o in (x, *self._decoupe.get(x, ())) if o in self._blocs}
         if change:

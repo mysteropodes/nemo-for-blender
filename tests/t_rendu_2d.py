@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import numpy as np
-from bl_ext.user_default.nemo_kit import film_2d, finesse, rendu_2d
+from bl_ext.user_default.nemo_kit import film_2d, finesse, fx, rendu_2d
 from bl_ext.user_default.nemo_kit.moteur_2d import bibliotheque
 C, O = bpy.context, bpy.ops.nemo_kit
 def calque(kind, nom, x=0, e=.3, **k): O.add_layer("EXEC_DEFAULT", kind=kind, **k); o = C.object; o.name = nom; o.location.x, o.scale = x, (e, e, 1); return o
@@ -17,6 +17,7 @@ def pareil(a, b, combien=.6): x, y = lit(a, 2), lit(b, 2); e = np.abs(x - y) if 
 par = lambda: rendu_2d.dernier.get("par")
 compo(w=320, h=180, color=(.02, .05, .1)); sc.frame_start, sc.frame_end = 1, 3
 r = calque("ELLIPSE", "Rond", -1); r.keyframe_insert("location", frame=1); r.location.x = 1; r.keyframe_insert("location", frame=3); calque("RECT", "Carré", 1); calque("TEXT", "Mot", 0)
+v = calque("ELLIPSE", "Tracé", -1.4, .07); v.location.y = .7; q = fx.prop(fx.add(C, v, "trim"), "fin"); v[q] = 0.0; v.keyframe_insert(f'["{q}"]', frame=1); v[q] = 100.0; v.keyframe_insert(f'["{q}"]', frame=2)      # vide à la première image, plein à la deuxième
 g = calque("RECT", "Repère", 0, 1); g.ak_guide = True; C.view_layer.update(); sc.frame_set(2)
 exporte("blender", moteur="BLENDER"); ok("Blender choisi : Blender", par() == "Blender")
 if not bibliotheque():

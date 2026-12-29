@@ -21,7 +21,11 @@ def remplit():
     ok("toutes les images viennent du moteur", not C["la"] or C["par"] and all(C["par"]), (AM.raison(S()), C["par"], AM._la["panne"])); ok("le projet est comme avant", a == b, [q for q in zip(a[2], b[2]) if q[0] != q[1]][:3] if a[2:3] != b[2:3] else (a[0], b[0], a[3:], b[3:]))
     ok("les images gardées restent bonnes", bonnes(AG.plan(S())) == n and carte() == k, (bonnes(AG.plan(S())), n, v, AC.version())); ok("le témoin est rangé", not os.path.exists(AM._temoin()))
 def coupe():
-    k = carte(); AG.reglages().apercu_moteur = False; C["par"] = []; q = carte(); ok("éteint, les images changent de nom", not C["la"] or not set(k.values()) & set(q.values())); b = prises(F[:1], ech()); ok("éteint, Blender dessine", b and not any(C["par"]), C["par"])
+    """Les mêmes images par Blender : à un bord près, les mêmes points"""
+    k = carte(); g = {f: pixels(AG.RESERVE.prend(k[f])) for f in F}; AG.reglages().apercu_moteur = False; C["par"] = []; q = carte(); ok("éteint, les images changent de nom", not C["la"] or not set(k.values()) & set(q.values()))
+    b = prises(F, 4 if logiciel() else 16); ok("éteint, Blender dessine", b and not any(C["par"]), C["par"])
+    for f in F:
+        d = np.abs(g[f] - b[f]).max(2); net = float(np.abs(flou((g[f] - b[f]) / 255)).max() * 255); garde_image(f"moteur_{f}", g[f]); garde_image(f"blender_{f}", b[f]); ok(f"image {f} : celle de Blender", g[f].shape == b[f].shape and d.mean() < 3 and net < (32 if logiciel() else 24), ("moyen", round(float(d.mean()), 2), "max", int(d.max()), "lissé", round(net, 1)))
 def rallume():
     AG.reglages().apercu_moteur = True; C["par"] = []; prises(F[:1]); ok("rallumé, le moteur reprend", not C["la"] or C["par"] == [True], C["par"])
 def tombe():
@@ -33,4 +37,4 @@ def refuse():
     m = s.pop(finesse.MARQUE); ok("un projet plus ancien reste à Blender", AM.nom(s) == ""); s[finesse.MARQUE] = m
 def vieille(): AG.vide(); calme()
 fin = [rien] * 2
-lance([monte, *fin, neuf, quand(ouvert, 1, 40), compte, calme, remplit, *[e for f in F for e in comparaison(f, "moteur " + PART)], coupe, *fin, rallume, tombe, refuse, *fin], .15)
+lance([monte, *fin, neuf, quand(ouvert, 1, 40), compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), coupe, *fin, rallume, tombe, refuse, *fin], .15)
