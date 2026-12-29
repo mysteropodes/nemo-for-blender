@@ -1,7 +1,7 @@
 """À l'écran : le rendu part dans un second Blender, et l'on change le projet pendant ce temps. Fichier rendu d'après le projet du départ, attente, annulation, arrêt, reprise après une fermeture, image peinte, droit de calculer"""
 import json, os, shutil, subprocess, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
-from bl_ext.user_default.nemo_kit import rendu_fond as F, renders
+from bl_ext.user_default.nemo_kit import rendu_fond as F, renders, moteur_2d
 D = os.environ["AK_OUT"] + "/fond"; shutil.rmtree(D, ignore_errors=True); os.makedirs(D); P = {}
 def pixel(f, n=0):
     """La couleur au milieu de l'image n d'un fichier"""
@@ -103,4 +103,5 @@ Q = {"travail": [pose, rien, rien, part, rien, second, quand(avance_, max=900), 
      "reprise": [pose, rien, rien, long, quand(avance_, max=900), garde, rouvre, quand(avance_, max=900), arret2, quand(fini, max=600), balaye],
      "chute": [pose, rien, rien, deux, quand(lambda: F.LOTS and F.LOTS[0].e["rang"] == 1 and F.LOTS[0].e["moteur_2d"] and F.LOTS[0].e["faites"] > 2, max=900), coupe, quand(repris, max=900), suite, quand(libre, max=300), deux_fois],
      "peinte": [pose, rien, rien, peinte, quand(libre, max=900), peinte2, droit, rien, rien, rien, droit2]}[os.environ.get("PARTIE") or "travail"]
+if os.environ.get("PARTIE") == "chute" and moteur_2d.bibliotheque() is None: Q = [lambda: print("INFO pas de moteur 2D sur cette machine : rien ne peut y tomber")]
 deroule(Q)
