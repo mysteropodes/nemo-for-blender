@@ -1,6 +1,6 @@
 """Les ombres de Blender coûtent la moitié du calcul d'une image, même sans rien pour en porter : une compo sans lampe s'en passe, à l'image près."""
 import bpy
-from . import decor_marques
+from .decor_marques import MARQUE
 
 
 def instances(scene):
@@ -21,7 +21,7 @@ def _uni(w):
 
 def inutiles(scene):
     """Aucune lampe, ni soleil dans le fond : personne ne porte d'ombre. Au moindre doute, les ombres restent"""
-    if scene.background_set or decor_marques.MARQUE in scene or not _uni(scene.world):
+    if scene.background_set or MARQUE in scene or not _uni(scene.world):
         return False
     L = {o for o in bpy.data.objects if o.type == "LIGHT"}
     return not L or not any(o in L for o in scene.objects) and not any(o in L for o in instances(scene))

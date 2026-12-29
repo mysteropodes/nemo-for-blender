@@ -67,8 +67,8 @@ def deux():
     with vue(): bpy.ops.nemo_kit.queue(do="RUN")
 def coupe():
     """Le programme meurt pendant que le moteur 2D dessine, comme avec un pilote de carte graphique en défaut"""
-    l = F.LOTS[0]; P["l"], P["pid"], P["a"] = l, l.t["pid"], os.path.getmtime(D + "/chute_a.mp4"); l.p.kill(); l.p.wait(20)
-def repris(): l = F.LOTS and F.LOTS[0]; return not l or l.t["pid"] != P["pid"] and l.e["rang"] == 1 and l.e["faites"] > 1
+    l = F.LOTS[0]; P["l"], P["debut"], P["a"] = l, l.e["debut"], os.path.getmtime(D + "/chute_a.mp4"); l.p.kill(); l.p.wait(20)
+def repris(): l = F.LOTS and F.LOTS[0]; return not l or l.e["debut"] != P["debut"] and l.e["rang"] == 1 and l.e["faites"] > 1
 def suite():
     l = P["l"]; ok("tombé dans le moteur 2D : un autre Blender reprend sans lui", bool(F.LOTS) and l.t.get("sans_2d") and l.tourne() and "fait tomber Blender" in open(l.d + "/journal.txt", encoding="utf-8").read(), l.t)
     ok("ce qui était fini ne se refait pas, le film coupé reprend sous le même nom", l.e["etats"] == ["DONE", "RUN"] and os.path.getmtime(D + "/chute_a.mp4") == P["a"] and l.e["fichiers"][1] == D + "/chute_b.mp4", l.e)

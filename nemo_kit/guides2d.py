@@ -4,17 +4,20 @@ import math
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, PointerProperty
+from . import cadrage_ui, guides_decor
 
 PERSP, RING, SYM, CURVE = "FFC850", "FF9664", "E65AC8", "3FD0B4"      # les couleurs de Nemo
 CONE = 30                                               # au-delà de cet angle, le trait ignore l'axe
 SNAP = 6                                                # l'outil Ligne s'accroche en deçà
 ALL = ("persp", "sym", "curve")
+PLACES = ("v1", "v2", "v3", "s0", "s1", "c0", "c1", "c2", "c3")
 P2 = lambda: FloatVectorProperty(size=2)
 
 
 class Flot(bpy.types.PropertyGroup):
     done: BoolProperty()                                # les poignées ont une place
     persp: BoolProperty(name="Perspective")
+    cadre: BoolProperty(name="Cadres de caméra", update=lambda f, _c: cadrage_ui.prepare(f.id_data))
     pmode: EnumProperty(name="Points de fuite", items=[("1", "1 point", ""), ("2", "2 points", ""), ("3", "3 points", "")], update=lambda f, c: reset(f, c.scene, "persp"))
     force: IntProperty(name="Force", default=55, min=5, max=100)
     lock: BoolProperty(name="Verrou")
@@ -54,7 +57,7 @@ def reset(f, s, what=""):
     """Remet les poignées d'un guide à leur place de départ"""
     w, h = size(s)
     x, y = w / 2, h / 2
-    if what in ("", "persp"):
+    if what in ("", "persp") and not guides_decor.remis(s):
         f.v1, f.v2, f.v3 = {"1": ((x, y),) * 3, "2": ((x - .65 * w, y), (x + .65 * w, y), (x, y)), "3": ((x - .6 * w, y - .15 * h), (x + .6 * w, y - .15 * h), (x, y + 1.3 * h))}[f.pmode]
     if what in ("", "sym"):
         f.s0, f.s1 = (x, y), (x + .2 * h, y - .3 * h)
@@ -73,8 +76,10 @@ def vanish(f):
 
 def handles(f, able=ALL):
     """[(nom, place, couleur)] des poignées visibles. able : les guides que l'outil en cours connaît"""
-    out = []
-    if f.persp and "persp" in able:
+    out = cadrage_ui.poignees(f.id_data) if f.cadre else []
+    if f.persp and "persp" in able and guides_decor.allume(f.id_data):
+        out += guides_decor.poignees(f.id_data)
+    elif f.persp and "persp" in able:
         V = vanish(f)
         out += [(f"v{i + 1}", tuple(v), RING) for i, v in enumerate(V)]
         if len(V) > 1:
@@ -91,9 +96,35 @@ def handles(f, able=ALL):
     return out
 
 
-def move(f, name, dx, dy):
+def prise(f):
+    """La main prend une poignée : de quoi tout remettre comme avant"""
+    return [(k, tuple(getattr(f, k))) for k in PLACES], guides_decor.prise(f.id_data), cadrage_ui.prise(f.id_data)
+
+
+def rend(f, old):
+    for k, v in old[0]:
+        setattr(f, k, v)
+    guides_decor.rend(f.id_data, old[1])
+    cadrage_ui.rend(f.id_data, old[2])
+
+
+def lache(f, old, stop):
+    """La main lâche la poignée. stop : le geste est abandonné"""
+    guides_decor.lache(f.id_data, old[1], stop)
+    if stop:
+        rend(f, old)
+        cadrage_ui.suit(f.id_data)
+
+
+def move(f, name, dx, dy, libre=False):
     """Déplace une poignée, et ce qui tient à elle"""
-    old = {k: np.array(getattr(f, k)) for k in ("v1", "v2", "v3", "s0", "s1", "c0", "c1", "c2", "c3")}
+    if name[0] == "k":
+        cadrage_ui.bouge(f.id_data, name, dx, dy)
+        return
+    if guides_decor.allume(f.id_data) and (name[0] in "vdgf" or name == "horizon"):
+        guides_decor.bouge(f.id_data, name, dx, dy, libre)
+        return
+    old = {k: np.array(getattr(f, k)) for k in PLACES}
     d = np.array((dx, dy))
     group = {"horizon": ("v1", "v2", "v3"), "s0": ("s0", "s1"), "curve": ("c0", "c1", "c2", "c3")}.get(name, (name,))
     if name == "c0" and f.ckind == "ELLIPSE":
@@ -113,9 +144,16 @@ def move(f, name, dx, dy):
 # ---------------------------------------------------------------- perspective
 def axes(f, a):
     """Les directions possibles depuis un point : vers chaque point de fuite, et les parallèles au tableau"""
+    if guides_decor.allume(f.id_data):
+        return [q for q, _c in guides_decor.branches(f.id_data, a)]
     out = [v - a for v in vanish(f)]
     out += {"1": [np.array((0., 1.)), np.array((1., 0.))], "2": [np.array((0., 1.))]}.get(f.pmode, [])
     return [q / np.linalg.norm(q) for q in out if np.linalg.norm(q) > 1e-6]
+
+
+def branches(f, a):
+    """Les mêmes, chacune avec sa couleur"""
+    return guides_decor.branches(f.id_data, a) if guides_decor.allume(f.id_data) else [(d, RING if i < int(f.pmode) else PERSP) for i, d in enumerate(axes(f, a))]
 
 
 def nearest(A, d):
@@ -299,7 +337,9 @@ def draw(p, f, at, box, u, rgb, able=ALL):
 
     def through(o, d, col, w, dots=False):
         seg(o - d * 2e4, o + d * 2e4, col, w, dots)
-    if f.persp and "persp" in able:
+    if f.persp and "persp" in able and guides_decor.allume(f.id_data):
+        guides_decor.dessine(p, f.id_data, at, box, u, rgb, within, dash)
+    elif f.persp and "persp" in able:
         V, amber = vanish(f), rgb(PERSP)[:3]
         hz = V[1] - V[0] if len(V) > 1 else np.array((1., 0.))
         through(V[0], hz / max(np.linalg.norm(hz), 1e-6), amber + (.55,), u(1))
@@ -326,9 +366,12 @@ def draw(p, f, at, box, u, rgb, able=ALL):
     if f.curve and "curve" in able:
         R, closed = ruler(f)
         p.line([at(q) for q in R], rgb(CURVE)[:3] + (.85,), u(1.5), closed)
+    if f.cadre:
+        cadrage_ui.dessine(p, f.id_data, at, u, rgb, dash)
 
 
 def register():
+    guides_decor.remet[:] = [reset]
     bpy.utils.register_class(Flot)
     bpy.types.Scene.ak_flot = PointerProperty(type=Flot)
 

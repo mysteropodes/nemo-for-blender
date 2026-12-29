@@ -148,6 +148,7 @@ l t_trajectoire
 l t_lueur
 l t_traj
 l t_expr
+l t_expr_actif
 l t_expr_sur
 l t_expr_effets
 p t_effets2 rendus
@@ -190,6 +191,8 @@ l t_reglages
 l t_ancien_nom
 l t_maj
 l t_palette
+l t_palettes
+f palettes_ecran
 l t_eclate
 l t_copies
 l t_nuls_points
@@ -483,11 +486,14 @@ g copier_cles
 g sortie
 g lumiere
 g ecrire
+g palette
 g effets_vite
 g objets3d
 g matiere3d
 g cycle
 g couleur
+g decor
+g cadres
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
@@ -645,6 +651,7 @@ f souligne_ecran
 p t_sans_kit boite
 p t_sans_kit souligne
 p t_sans_kit ecrire
+p t_sans_kit decor
 f groupes_3d
 f volets_pleins
 p t_masques image
@@ -739,6 +746,7 @@ l t_cles_calques
 l t_cles_instant
 l t_cles_sortie
 f t_cles_instant_ecran
+f t_trait_cles_ecran
 f t_cles_sortie_ecran
 f t_petits_gestes_ecran
 f t_tire_calque_ecran
@@ -766,3 +774,7 @@ f butee_ecran
 l t_scripts_texte
 l t_poses_os
 f poses_os_ecran
+l t_decor2d
+f decor2d_ecran
+l t_cadrage
+f cadrage_ecran

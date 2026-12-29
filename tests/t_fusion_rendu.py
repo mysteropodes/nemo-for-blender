@@ -4,6 +4,7 @@ from fusion_vue import *
 from bl_ext.user_default.nemo_kit import renders
 def lit(p): i = bpy.data.images.load(p, check_existing=False); i.colorspace_settings.name = "Non-Color"; w, h = i.size; q = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(q); bpy.data.images.remove(i); return q.reshape(h, w, 4)[..., :3]
 def pret():
+    bpy.context.preferences.addons[renders.__package__].preferences.rendu_fond = False      # ici, le rendu dans ce Blender ; l'autre est dans t_rendu_fond_ecran
     C["B"].active_material.ak_mode = "DIFFERENCE"; b = C["B"]; b.location.x = -1; b.keyframe_insert("location", frame=0); b.location.x = 1; b.keyframe_insert("location", frame=4); S().frame_start, S().frame_end = 0, 4; S().frame_set(2); C["ref"] = rendu("ref")[0]; C["tree"] = S().compositing_node_group
     C["B"].active_material.ak_mode = "NORMAL"; C["sans"] = rendu("sans")[0]; C["B"].active_material.ak_mode = "DIFFERENCE"; ok("l'essai distingue les deux", np.abs(C["ref"] - C["sans"]).max() > .2)
 def seul():

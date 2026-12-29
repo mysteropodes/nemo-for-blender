@@ -60,7 +60,7 @@ P1 = [(300, 500), (330, 380), (400, 300), (480, 260), (560, 280)]
 # ---------------------------------------------------------------- empreinte du projet
 def nombre(v):
     try: return [round(float(q), 4) for q in v]
-    except TypeError: return round(v, 4) if isinstance(v, float) else str(v)
+    except (TypeError, ValueError): return round(v, 4) if isinstance(v, float) else str(v)
 def empreinte():
     """Tout ce qu'une leçon pourrait déranger : données, valeurs, choix, temps, vue, onglets"""
     B = bpy.data                                         # par attribut : les essais en anglais traduisent les chaînes, « images » compris

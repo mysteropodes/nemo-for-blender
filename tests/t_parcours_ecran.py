@@ -87,6 +87,10 @@ def menu(fx, fy, d):
     la = lambda y=0: (milieu(0, fx, fy)[0], milieu(0, fx, fy)[1] - y)
     return [*cl(fx=fx, fy=fy), rien, rien, rien, lambda: ev(*la(d - 2)), rien, lambda: ev(*la(d)), rien, shot(f"{N}_menu"), lambda: clic(*la(d))]
 
+def flotte():
+    """Passe sur le bouton de la barre flottante : ses réglages s'ouvrent, le cadre va sur celui qu'on attend, et on y clique"""
+    return [lambda: ev(milieu()[0] - 2, milieu()[1]), rien, lambda: ev(*milieu()), rien, rien, rien, rien, shot(f"{N}_menu"), lambda: ev(*milieu()), rien, lambda: clic(*milieu())]
+
 
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
@@ -106,6 +110,7 @@ JEU = {
     "plume": [cl(), [*ou(400, 500), rien, *ou(700, 200), rien, *ou(900, 520)], ou(400, 500), cl()],
     "texte": [cl(), [*ou(500, 360), rien, *tape("Salut")], cl(), [geste(lambda: tire(*ligne(122), 40, 0))], [geste(lambda: presse(*ligne(95))), *police()]],     # la Taille est à 122 points du haut du volet ; son milieu dépend de ce qui tient dans la fenêtre
     "ecrire": [cl(fy=.19), menu(.73, .115, 40), gl(60, fx=.72, fy=.36), cl()],
+    "palette": [clic_a(130, 75), clic_a(96, 127), [*clic_a(20, 100), rien, rien, rien, shot("palette_roue"), geste(lambda: presse(*a_(60, 200))), rien, lambda: ev(700, 900), rien], [*clic_a(16, 75), rien, rien, rien, lambda: ev(*a_(60, 200)), rien, lambda: ev(*a_(60, 203)), rien, shot("palette_menu"), lambda: clic(*a_(60, 203)), rien, rien, rien, *tape("Film"), rien, shot("palette_dossier"), lambda: touche("RET"), rien, rien, lambda: touche("RET")]],
     "souligner": [cl(fy=.4), [*cl(fx=.73, fy=.69), rien, rien, *tape("2"), rien, rien, lambda: touche("RET")], menu(.73, .83, 80), cl(fx=.3, fy=.8), cl()],
     "effet": [cl(fx=.25, fy=.46), gl(40, fx=.72, fy=.317), cl(fx=.18, fy=.482), t("E"), cl(fx=.166), range_effets()],
     "effet_cles": [t("E"), cl(), gl(60), cl()],
@@ -124,6 +129,8 @@ JEU = {
     "rendu": [clic_a(120, 40), clic_a(120, 40), [*clic_a(60, 136), rien, rien, rien, lambda: ev(a_(60, 178)[0], a_(60, 178)[1]), rien, lambda: ev(*a_(60, 181)), rien, shot(f"{N}_menu"), lambda: clic(*a_(60, 181))], clic_a(20, 96)],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
+    "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte()],
+    "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
 }
 
 

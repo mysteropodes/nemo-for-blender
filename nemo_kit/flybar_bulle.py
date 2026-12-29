@@ -8,7 +8,7 @@ DIT = {"brush": "La brosse, sa taille et son opacité", "shadow": "Trace la limi
        "persp": "Les traits se redressent vers les points de fuite", "curve": "Le trait suit une ligne, une ellipse ou une courbe", "predict": "Une ligne, une ellipse ou un rectangle tracés à la main deviennent nets",
        "multi": "Le trait se pose aussi sur les autres dessins", "grid": "Une grille sur la compo, absente du rendu", "look": "Voir en gris ou en contraste, sans changer le rendu", "flip": "Rester appuyé : les dessins voisins défilent",
        "mirror": "Retourne la vue pour contrôler le dessin", "pot": "Les réglages du remplissage", "marks": "Montrer ou cacher les traits d'ombre", "trim": "Entourer un bout de trait : il s'arrête aux croisements",
-       "box": "Glisser un rectangle sur les traits", "lasso": "Entourer les traits", "plan": "Où se pose le dessin dans l'espace", "pose": "Cliquer sur un objet, un volume ou un trait : le plan s'y pose",
+       "box": "Glisser un rectangle sur les traits", "lasso": "Entourer les traits", "cadre": "Une feuille plus grande que l'image, et le trajet de la caméra dessus", "plan": "Où se pose le dessin dans l'espace", "pose": "Cliquer sur un objet, un volume ou un trait : le plan s'y pose",
        "forms": "Des volumes simples sur lesquels dessiner", "orbit": "Alt + glisser pour tourner ; un clic ici revient à la caméra"}
 
 

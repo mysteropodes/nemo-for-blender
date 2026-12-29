@@ -1,6 +1,8 @@
 {
  "etages": {
   "calcul": [
+   "palette_fichiers",
+   "perspective",
    "accord",
    "cles_forme",
    "ai_couleurs",
@@ -103,6 +105,9 @@
    "vues3d"
   ],
   "calques": [
+   "palette_biblio",
+   "perspective_suit",
+   "cadrage",
    "media_noeuds",
    "polices_projet",
    "ai_images",
@@ -200,6 +205,7 @@
    "expose_propose",
    "expose_variantes",
    "expr",
+   "expr_actif",
    "expr_commandes",
    "expr_empreinte",
    "expr_notes",
@@ -487,9 +493,12 @@
    "matiere3d_noeuds"
   ],
   "interface": [
+   "guides_decor",
+   "cadrage_ui",
    "media_lu",
    "parcours_lecons_088",
    "parcours_lecons_ecrire",
+   "parcours_lecons_palette",
    "coupe_plans",
    "texte_style",
    "actions",
@@ -649,6 +658,8 @@
    "pair_view",
    "pairs_tool",
    "palette",
+   "palette_ops",
+   "palette_volet",
    "panes",
    "parcours",
    "parcours_bulle",
@@ -656,6 +667,7 @@
    "parcours_gestes",
    "parcours_lecons",
    "parcours_lecons_2d",
+   "parcours_lecons_decor",
    "parcours_lecons_3d",
    "parcours_lecons_calques",
    "parcours_lecons_outils",
@@ -718,6 +730,7 @@
    "shape_look",
    "shortcuts",
    "skin",
+   "trait_cles",
    "snap",
    "strokes2d",
    "switches",
