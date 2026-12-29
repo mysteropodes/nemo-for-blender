@@ -10,7 +10,7 @@ from .fx_plus import N
 
 TAPS = 32                                               # endroits lus par échantillon : une puissance de deux
 KINDS = ("blur", "dblur", "rblur")
-ELSEWHERE = {"mosaic", "tile", "disp", "choke", "rough", "shift"} | fx_plus.UV | fx_dedans.IMAGE      # lisent l'image ailleurs, ou ce qui l'entoure : placés après un flou, ils doivent voir ses échantillons un par un
+ELSEWHERE = {"mosaic", "tile", "disp", "choke", "rough", "shift", "croise", "craie"} | fx_plus.UV | fx_dedans.IMAGE      # lisent l'image ailleurs, ou ce qui l'entoure : placés après un flou, ils doivent voir ses échantillons un par un
 GOLD = math.pi * (3 - 5 ** .5)
 
 
