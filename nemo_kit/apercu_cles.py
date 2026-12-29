@@ -124,7 +124,7 @@ def _a_jour(scene, vl, plage, fin):
         if not todo and _etat.get("lus") != apercu_lus.combien():       # un pilote ou une matière lit une propriété de plus : la compo dira si elle l'a
             _etat["lus"] = apercu_lus.combien()
             _sales.add(scene.session_uid)
-            vus.discard(scene.session_uid)
+            vus.pop(scene.session_uid, None)
             todo.append(scene)
     for k in [k for k in _fiches if k not in vus]:
         del _fiches[k]
