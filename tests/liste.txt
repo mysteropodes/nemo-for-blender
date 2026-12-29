@@ -189,6 +189,8 @@ l t_reglages
 l t_ancien_nom
 l t_maj
 l t_palette
+l t_palettes
+f palettes_ecran
 l t_eclate
 l t_copies
 l t_nuls_points
@@ -481,6 +483,7 @@ g copier_cles
 g sortie
 g lumiere
 g ecrire
+g palette
 g effets_vite
 g objets3d
 g matiere3d

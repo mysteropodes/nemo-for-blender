@@ -1,6 +1,6 @@
 # Every file
 
-The 822 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 827 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -74,6 +74,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
 | `maille_trace.py` | Contour automatique d'une image détourée : sa transparence devient un polygone de peu de sommets, autour de l'image et jamais dedans |
 | `pairing.py` | Quel trait devient lequel, d'un dessin à l'autre |
+| `palette_fichiers.py` | Les palettes dans des fichiers : .ase, que lisent la plupart des logiciels de dessin, .gpl (Krita, GIMP, Inkscape), .css et .txt |
 | `partage_box.py` | Demander à la box Internet d'ouvrir un passage vers cette machine, le temps d'un partage |
 | `partage_code.py` | L'invitation à travailler à plusieurs : un code à copier, qui dit où joindre la machine et porte le secret qui ouvre et chiffre la liaison |
 | `partage_entree.py` | Travailler à plusieurs : la porte |
@@ -381,6 +382,7 @@ The comp, its layers, the effects, the render.
 | `outil_actif.py` | L'outil en cours dans la vue, et le calque sur lequel il travaille |
 | `paint.py` | Calque de peinture : des traits de Grease Pencil, convertis à la volée en vraie matière de calque |
 | `pair_span.py` | Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne |
+| `palette_biblio.py` | La bibliothèque de palettes : celles qu'on retrouve dans tous les projets |
 | `parents_commandes.py` | Multi Parent : ajouter, enlever, passer la main, choisir ce qui suit |
 | `parents_lecture.py` | De qui un calque dépend, prêt à montrer : ses parents, la part de chacun à l'image affichée, celui qui commande, et la chaîne au-dessus |
 | `parents_lus.py` | Multi Parent : lire les parents d'un calque, leur influence, et ce que chacun donne |
@@ -698,6 +700,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `pair_view.py` | Le dessin de « Paires de traits » : le départ, l'arrivée et le résultat côte à côte, et ce qui se trouve sous la souris |
 | `pairs_tool.py` | « Paires de traits » : voir quel trait devient lequel, le corriger en tirant de l'un à l'autre, et juger tout de suite du mouvement |
 | `palette.py` | Palettes de couleurs reliées aux calques : changer une teinte change tous les calques qui la portent, dans toutes les compos du fichier |
+| `palette_ops.py` | Ranger les palettes : dans des dossiers du projet, dans la bibliothèque commune à tous les projets, dans un fichier à envoyer |
+| `palette_volet.py` | Le volet « Palette » : la palette ouverte et l'arbre de celles du projet ; à côté, la bibliothèque commune à tous les projets |
 | `panes.py` | Les colonnes de gauche et de droite de l'onglet Motion : des éditeurs NLA dont on ne garde que le volet |
 | `parcours.py` | Parcours guidés, dans le menu Aide : une leçon assombrit l'interface, encadre le vrai élément et explique un geste dans une bulle |
 | `parcours_bulle.py` | Parcours guidés : le dessin d'une leçon |
@@ -711,6 +715,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_copie.py` | Les leçons des parcours guidés, suite : les clés de deux calques, copiées sur deux autres |
 | `parcours_lecons_ecrire.py` | Les leçons des parcours guidés, suite : un texte qui s'écrit comme à la main |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
+| `parcours_lecons_palette.py` | Les leçons des parcours guidés, suite : une palette relevée, reliée aux calques, rangée dans un dossier |
 | `parcours_lecons_rendu.py` | Les leçons des parcours guidés, suite : la file de rendu, et le rendu pendant lequel on continue à travailler |
 | `parcours_lecons_texte.py` | Les leçons des parcours guidés, suite : souligner des mots |
 | `parcours_lecons_vite.py` | Les leçons des parcours guidés, suite : les gestes rapides sur les calques et sur les effets |
