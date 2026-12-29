@@ -5,7 +5,7 @@ import os
 import time
 import types
 import bpy
-from . import export, pixels, renders
+from . import export, pixels, rendu_2d, renders
 
 TRAVAIL, ETAT, STOP, COPIE = "travail.json", "etat.json", "stop", "copie.blend"
 LISTE = "liste.json"                                    # les images peintes et pas encore enregistrées : leur nom, leur fichier
@@ -53,14 +53,14 @@ class Suivi:
 
     def __init__(self, d, L):
         self.d, self.scene, self.vu = d, None, 0
-        self.e = {"rang": 0, "etats": ["NEXT"] * len(L), "fichiers": [q["fichier"] for q in L], "durees": [0] * len(L), "faites": 0, "images": 0, "debut": 0, "fini": False}
+        self.e = {"rang": 0, "etats": ["NEXT"] * len(L), "fichiers": [q["fichier"] for q in L], "durees": [0] * len(L), "faites": 0, "images": 0, "debut": 0, "fini": False, "moteur_2d": False}
 
     def ecrit(self):
         note(os.path.join(self.d, ETAT), self.e)
 
     def image(self, scene, *_a):
         """Blender vient d'écrire une image. Un rendu dans le rendu (une vidéo, un modèle) n'en est pas une"""
-        if self.scene != scene.session_uid:
+        if self.scene != rendu_2d.pour(scene):
             return
         self.e["faites"] += 1
         if os.path.exists(os.path.join(self.d, STOP)):
@@ -69,6 +69,16 @@ class Suivi:
         if time.time() - self.vu > .2:
             self.vu = time.time()
             self.ecrit()
+
+    def essai(self, oui):
+        """Le moteur 2D dessine : si ce Blender tombe maintenant, celui de l'utilisateur en relance un qui s'en passe"""
+        self.e["moteur_2d"] = oui
+        self.ecrit()
+
+    def reprend(self):
+        """Le film recommence à sa première image"""
+        self.e.update(faites=0, debut=time.time())
+        self.ecrit()
 
 
 def _un(q, i, suivi):
@@ -90,6 +100,17 @@ def _un(q, i, suivi):
     return "DONE" if renders.once(bpy.context, o, export.stem(f) if o.kind != "PNG" else f) else "FAIL"
 
 
+def _garde(suivi, avant):
+    """Relancé après une chute : ce qui était fini le reste, et le film coupé en route s'en va"""
+    e, i = suivi.e, avant["rang"]
+    for k in "etats", "fichiers", "durees":
+        e[k][:i] = avant[k][:i]
+    f = avant["fichiers"][i]
+    if avant["etats"][i] == "RUN" and avant["choix"] not in {"PNG", "SOUND"} and os.path.isfile(f):
+        os.remove(f)
+    return i
+
+
 def fait(d):
     """Le travail du dossier d, du début à la fin"""
     if hasattr(os, "nice"):
@@ -98,7 +119,13 @@ def fait(d):
     _remet(d, t["racine"])
     suivi = Suivi(d, t["liste"])
     bpy.app.handlers.render_write.append(suivi.image)
-    for i, q in enumerate(t["liste"]):
+    rendu_2d.REPRISE.append(suivi.reprend)
+    rendu_2d.ESSAI.append(suivi.essai)
+    avant, depuis = lit(os.path.join(d, ETAT)) if t.get("sans_2d") else None, 0
+    if avant:
+        rendu_2d.COUPE.append(True)
+        depuis = _garde(suivi, {**avant, "choix": t["liste"][avant["rang"]]["choix"]["kind"]})
+    for i, q in list(enumerate(t["liste"]))[depuis:]:
         t0 = time.time()
         try:
             r = _un(q, i, suivi)

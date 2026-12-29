@@ -1,10 +1,7 @@
 """Les images d'une vidéo ou d'une suite, lues une par une par Blender dans une copie à part : la compo ne voit rien bouger. Même façon de faire que film.py du kit."""
 import bpy
 import numpy as np
-try:
-    from . import refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
+from . import refus_2d as refus
 
 SORTES = {"MOVIE", "SEQUENCE"}
 LECTEURS = 4                                            # lectures d'un même fichier ouvertes à la fois

@@ -2,12 +2,7 @@
 Un seul nombre quand rien ne dépend de l'endroit ; sinon une valeur par point. Un nœud inconnu est refusé, jamais deviné."""
 import bpy
 import numpy as np
-try:
-    from . import lit_flou_image, lit_video, refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_flou_image
-    import lit_video
-    import refus
+from . import lit_flou_image, lit_video, refus_2d as refus
 
 POIDS = np.array((.2126, .7152, .0722))
 FLOU_FAIT = {"ak_a": 1.0, "ak_doux": 1.0, "ak_fini": 0.0}       # le moteur dessine lui-même ce que ces marques du flou fin adoucissent

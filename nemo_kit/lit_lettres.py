@@ -4,11 +4,7 @@ Les calculs sont ceux des nœuds « Animateur » du kit (nemo_kit/text_range.py)
 import re
 import numpy as np
 import bpy
-try:
-    from . import lit_formes, refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_formes
-    import refus
+from . import lit_formes, refus_2d as refus
 
 TEXTES, ANIMATEUR, FIN = {"Nemo Kit – Texte t2", "Nemo Kit – Texte coupé t2"}, "Nemo Kit – Animateur t2", "Nemo Kit – Lettres t2"
 OPACITE, TEINTE = "ak_lettre", "ak_lcoul"

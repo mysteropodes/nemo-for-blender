@@ -1,15 +1,8 @@
 """Ce que la carte calcule à la place de Blender pour habiller un morceau : la taille de l'image, ses sommets, ses nombres, et les étapes dans l'ordre."""
 import math
 import numpy as np
-try:
-    from . import lit_flou_image, lit_video, recettes, refus
-    from .moteur import LARGE
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_flou_image
-    import lit_video
-    import recettes
-    import refus
-    from moteur import LARGE
+from . import lit_flou_image, lit_video, recettes_2d as recettes, refus_2d as refus
+from .moteur_2d import LARGE
 
 PX = 100.0                                              # pixels de la compo pour une unité (comp.py)
 PLUS, DOUX = 2048, 256                                  # points de côté, au plus, d'une matière sans image ; bien moins quand rien n'y est fin

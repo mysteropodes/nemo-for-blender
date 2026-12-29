@@ -2,19 +2,11 @@
 La pile du kit (fusion_ordre.program) devient une suite de repères entre les calques ; sans eux, elle reste une simple liste et rien ici ne sert."""
 import numpy as np
 import bpy
-try:
-    from . import couleurs_vue, refus
-    from .lit_calculs import carre
-    from .lit_etages import Etages
-    from .moteur import CALQUE, FERME, OUVRE, PLEIN
-    from .noeuds_ecran import RecetteEcran, vaut
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import couleurs_vue
-    import refus
-    from lit_calculs import carre
-    from lit_etages import Etages
-    from moteur import CALQUE, FERME, OUVRE, PLEIN
-    from noeuds_ecran import RecetteEcran, vaut
+from . import couleurs_vue, refus_2d as refus
+from .lit_calculs import carre
+from .lit_etages import Etages
+from .moteur_2d import CALQUE, FERME, OUVRE, PLEIN
+from .noeuds_ecran_2d import RecetteEcran, vaut
 
 DROITE = 1, 0, 0, 1, 0, 0
 

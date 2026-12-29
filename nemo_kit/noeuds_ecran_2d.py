@@ -2,14 +2,9 @@
 L'image lue porte toujours le numéro 0 ; une autre, le numéro 1, ne sert qu'au mélange de la fin (lit_pile.py)."""
 import numpy as np
 import bpy
-try:
-    from . import refus
-    from .noeuds import Lecture
-    from .recettes import Recette
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
-    from noeuds import Lecture
-    from recettes import Recette
+from . import refus_2d as refus
+from .noeuds_2d import Lecture
+from .recettes_2d import Recette
 
 PAS = 64                                                # lectures le long d'un flou directionnel, en rotation ou en zoom
 VUE = """fn vue(k: u32, uv: vec3<f32>, bord: u32) -> vec4<f32> {

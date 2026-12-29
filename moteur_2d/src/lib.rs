@@ -5,6 +5,7 @@ mod charge;
 mod cumul;
 mod dessin;
 mod halos;
+mod lineaire;
 mod peintures;
 mod photos;
 mod recettes;
@@ -272,6 +273,21 @@ pub unsafe extern "C" fn nm2_arrive(m: *mut Moteur, sortie: *mut u8) -> i32 {
         }
         let n = m.octets();
         m.arrive(std::slice::from_raw_parts_mut(sortie, n))
+    })
+}
+
+/// Une image rapportée, prête pour un film de Blender (`lineaire.rs`).
+/// # Safety
+/// `octets` : `largeur` × `hauteur` × 4 octets ; `sortie` : autant de f32.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_lineaire(octets: *const u8, largeur: u32, hauteur: u32, sortie: *mut f32) -> i32 {
+    garde(|| {
+        let n = largeur as usize * hauteur as usize * 4;
+        if octets.is_null() || sortie.is_null() || n == 0 {
+            return Err("image sans place où aller".into());
+        }
+        lineaire::lineaire(std::slice::from_raw_parts(octets, n), largeur as usize, std::slice::from_raw_parts_mut(sortie, n));
+        Ok(())
     })
 }
 

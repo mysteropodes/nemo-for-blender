@@ -2,12 +2,8 @@
 Une forme nette se projette point par point ; sa matière se calcule directement à sa place à l'écran. Un calque plus compliqué (flou, ombre, masque) se dessine d'abord à plat, dans son plan, puis l'image se pose de biais."""
 import math
 import numpy as np
-try:
-    from . import refus
-    from .moteur import LARGE, PLEIN
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
-    from moteur import LARGE, PLEIN
+from . import refus_2d as refus
+from .moteur_2d import LARGE, PLEIN
 
 DROIT = 1e-6                                            # ce que l'éloignement peut varier, d'un point à l'autre, sans que cela se voie
 GRAND = 4096                                            # côté, au plus, d'un calque dessiné à plat

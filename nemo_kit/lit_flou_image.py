@@ -1,9 +1,6 @@
 """Le flou d'une image, calculé d'un coup. Le kit la lit en 32 endroits tirés en cloche autour de chaque point ; ici, une vraie cloche, dont ces lectures sont l'approche."""
 import numpy as np
-try:
-    from . import refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
+from . import refus_2d as refus
 
 ETENDUE = 3.5                                           # où s'arrête la cloche, en écarts
 ELARGI = 1.22                                           # mesuré : la carte lit ces endroits dispersés dans une version réduite de l'image, ce qui l'adoucit un peu plus

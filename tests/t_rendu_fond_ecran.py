@@ -34,9 +34,9 @@ def bilan():
     ok("le premier garde le projet du départ, le second a le changement", rouge(pixel(a, 9)) and bleu(pixel(b, 9)), (pixel(a, 9), pixel(b, 9)))
     ok("fini : dossier de passage parti, bouton « Rendu terminé »", F.FIN.get("etat") == "DONE" and not any(map(os.path.exists, P["d"])), (F.FIN, P["d"]))
 def pareil():
-    S().frame_end = 2; export("fond", kind="PNG")
+    S().frame_end = 2; export("fond", kind="PNG", moteur="BLENDER")
 def pareil2():
-    bpy.context.preferences.addons[F.__package__].preferences.rendu_fond = False; export("ici", kind="PNG")
+    bpy.context.preferences.addons[F.__package__].preferences.rendu_fond = False; export("ici", kind="PNG", moteur="BLENDER")
 def compare():
     bpy.context.preferences.addons[F.__package__].preferences.rendu_fond = True
     L = sorted(f for f in os.listdir(D) if f.endswith(".png")); lu = lambda f: open(D + "/" + f, "rb").read()
@@ -45,6 +45,7 @@ def compare():
 def file():
     S().frame_end = 8
     for k in ("fa", "fb"): renders.add(S(), f"{D}/{k}", "MP4")
+    for q in S().ak_rendus: q.moteur = "BLENDER"         # le moteur 2D finirait avant l'annulation
     bpy.ops.ed.undo_push(message="file"); P["o"].location.x = .1; bpy.ops.ed.undo_push(message="bouge")
     with vue(): bpy.ops.nemo_kit.queue(do="RUN")
     ok("la file part en une fois", len(F.LOTS) == 1 and [q.state for q in S().ak_rendus] == ["NEXT", "NEXT"], [q.state for q in S().ak_rendus])
@@ -61,6 +62,18 @@ avance_ = lambda: F.LOTS and F.LOTS[0].e["faites"] > 2
 def arret():
     l = F.LOTS[0]; pid = l.t["pid"]; vu = os.path.isfile(D + "/long.mp4"); bpy.ops.nemo_kit.rendu_fond(do="STOP", lot=l.d)
     ok("arrêter : programme fermé, film commencé effacé, le reste en attente", vu and not F.vivant(pid) and not F.LOTS and not os.path.exists(D + "/long.mp4") and [q.state for q in S().ak_rendus] == ["STOP", "WAIT"], (vu, F.vivant(pid), [q.state for q in S().ak_rendus]))
+def deux():
+    S().frame_end = 11; renders.add(S(), D + "/chute_a", "MP4"); S().frame_end = 600; renders.add(S(), D + "/chute_b", "MP4")
+    with vue(): bpy.ops.nemo_kit.queue(do="RUN")
+def coupe():
+    """Le programme meurt pendant que le moteur 2D dessine, comme avec un pilote de carte graphique en défaut"""
+    l = F.LOTS[0]; P["l"], P["pid"], P["a"] = l, l.t["pid"], os.path.getmtime(D + "/chute_a.mp4"); l.p.kill(); l.p.wait(20)
+def repris(): l = F.LOTS and F.LOTS[0]; return not l or l.t["pid"] != P["pid"] and l.e["rang"] == 1 and l.e["faites"] > 1
+def suite():
+    l = P["l"]; ok("tombé dans le moteur 2D : un autre Blender reprend sans lui", bool(F.LOTS) and l.t.get("sans_2d") and l.tourne() and "fait tomber Blender" in open(l.d + "/journal.txt", encoding="utf-8").read(), l.t)
+    ok("ce qui était fini ne se refait pas, le film coupé reprend sous le même nom", l.e["etats"] == ["DONE", "RUN"] and os.path.getmtime(D + "/chute_a.mp4") == P["a"] and l.e["fichiers"][1] == D + "/chute_b.mp4", l.e)
+    l.p.kill(); l.p.wait(20)
+def deux_fois(): ok("tombé une seconde fois : le rendu a échoué, sans recommencer", not F.LOTS and F.FIN.get("etat") == "FAIL", F.FIN)
 def garde(): P["l"] = F.LOTS[0]
 def rouvre():
     """Comme si Blender s'était fermé puis rouvert : le maître n'est plus là, son rendu continue"""
@@ -88,5 +101,6 @@ def droit2():
 Q = {"travail": [pose, rien, rien, part, rien, second, quand(avance_, max=900), shot("pendant"), quand(libre, max=2000), rien, shot("fini"), bilan, pareil, quand(libre, max=900), pareil2, quand(lambda: not renders._now, n=5, max=900), compare],
      "file": [pose, rien, rien, file, *[rien] * 5, annule, quand(avance_, max=900), rien, rien, shot("file"), quand(libre, max=2000), file2, long, quand(avance_, max=900), arret],
      "reprise": [pose, rien, rien, long, quand(avance_, max=900), garde, rouvre, quand(avance_, max=900), arret2, quand(fini, max=600), balaye],
+     "chute": [pose, rien, rien, deux, quand(lambda: F.LOTS and F.LOTS[0].e["rang"] == 1 and F.LOTS[0].e["moteur_2d"] and F.LOTS[0].e["faites"] > 2, max=900), coupe, quand(repris, max=900), suite, quand(libre, max=300), deux_fois],
      "peinte": [pose, rien, rien, peinte, quand(libre, max=900), peinte2, droit, rien, rien, rien, droit2]}[os.environ.get("PARTIE") or "travail"]
 deroule(Q)

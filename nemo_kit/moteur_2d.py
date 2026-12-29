@@ -1,18 +1,29 @@
 """Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md)."""
 import ctypes as C
 import os
+import platform
+import sys
 import numpy as np
 
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm2_ouvre", P, (U, U)), ("nm2_erreur", U, (P, U)), ("nm2_carte", U, (P, P, U)), ("nm2_fond", None, (P, F, F, F, F)),
           ("nm2_forme", C.c_int32, (P, U, U, P, P, U)), ("nm2_largeurs", C.c_int32, (P, U, U, P)), ("nm2_ajoute", C.c_int32, (P, F, U)), ("nm2_moyenne", C.c_int32, (P, P)),
-          ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_source", C.c_int32, (P, U, U, U, P)), ("nm2_calcul", C.c_int32, (P, U, P)), ("nm2_floute", C.c_int32, (P, U, U, F, U)), ("nm2_a_part", C.c_int32, (P, U, U, U, U, P)), ("nm2_part", C.c_int32, (P,)), ("nm2_arrive", C.c_int32, (P, P)), ("nm2_ferme", None, (P,)))
+          ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_source", C.c_int32, (P, U, U, U, P)), ("nm2_calcul", C.c_int32, (P, U, P)), ("nm2_floute", C.c_int32, (P, U, U, F, U)), ("nm2_a_part", C.c_int32, (P, U, U, U, U, P)), ("nm2_part", C.c_int32, (P,)), ("nm2_arrive", C.c_int32, (P, P)), ("nm2_lineaire", C.c_int32, (P, U, U, P)), ("nm2_ferme", None, (P,)))
 CALQUE = np.dtype([("forme", "<u4"), ("mode", "<u4"), ("opacite", "<f4"), ("couleur", "<f4", 3), ("matrice", "<f4", 6), ("genre", "<u4"), ("rayon", "<f4"), ("peinture", "<u4"), ("tendu", "<u4")])
 assert CALQUE.itemsize == 64
 PLEIN, FLOU, LUEUR, OUVRE, FERME, PHOTO, DOUX = range(7)                # les genres d'un calque
 LUMIERE, GARDE, PERCE, PLUS_GRAND, UN_SEUL = range(32, 37)      # les modes du moteur, après ceux du kit
 LARGE = 22                                              # nombres par sommet d'une matière calculée par la carte
+SOI = "ak_rendu_de"                                     # sur la scène de passage d'un export : la compo qu'elle rend (film_2d.py)
 TEMPS = ("preparation", "dessin", "retour", "total")
+
+
+def bibliotheque():
+    """Le fichier du moteur pour cette machine, ou None"""
+    arm = platform.machine().lower() in {"arm64", "aarch64"}
+    nom = {"darwin": "macos_arm64.dylib" if arm else "", "win32": "" if arm else "windows_x64.dll"}.get(sys.platform, "" if arm else "linux_x64.so")
+    f = os.path.join(os.path.dirname(__file__), "moteurs", "nemo_2d_" + nom)
+    return f if nom and os.path.isfile(f) else None
 
 
 class Demande(C.Structure):
@@ -136,6 +147,13 @@ class Moteur:
         self.en_route -= 1
         self._verifie(self._b.nm2_arrive(self._ouvert(), sortie.ctypes.data))
         return sortie
+
+    def lineaire(self, octets, nombres):
+        """Cette image rapportée, comme Blender l'écrit dans un film : linéaire, multipliée par l'opacité, première ligne en bas"""
+        if octets.nbytes != self.sortie.nbytes or nombres.dtype != np.float32 or nombres.size != octets.size:
+            raise ValueError("tableau de la mauvaise taille")
+        self._verifie(self._b.nm2_lineaire(octets.ctypes.data, self.largeur, self.hauteur, nombres.ctypes.data))
+        return nombres
 
     def ajoute(self, poids, neuf):
         """L'image qui vient d'être dessinée compte pour ce poids dans la moyenne. neuf : la moyenne repart de rien"""

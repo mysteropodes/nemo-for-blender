@@ -1,4 +1,4 @@
-// Une matière du kit, calculée par la carte. Le côté Blender écrit la fonction recette() (pont/recettes.py) ; ici, ce dont elle se sert.
+// Une matière du kit, calculée par la carte. Le côté Blender écrit la fonction recette() (nemo_kit/recettes_2d.py) ; ici, ce dont elle se sert.
 // Le hasard, les nuages et les cellules suivent ceux de Blender (gpu_shader_common_hash, material_noise, material_voronoi ; GPL-2.0-or-later, Blender Authors ; cellules : MIT, Inigo Quilez).
 
 struct Source {

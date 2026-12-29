@@ -340,6 +340,9 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `rive_vignettes.py` | The artboards of a `.riv` as thumbnails, on import and from the panel. |
 | `rive_calque.py`, `rive_volet.py` | The Rive layer and its panel: every input and ViewModel value is a control with keyframes, one line each, in groups. |
 | `rive_moteur.py`, `rive_atelier.py` | Calls the player library (`moteur_rive/`, C++, built by the `systemes.yml` workflow for Mac, Linux and Windows) and computes the images in the background. `tests/lecteur_seul.py` tries it without Blender. |
+| `rendu_2d.py`, `film_2d.py` | The export by the 2D engine (`moteur_2d/`, Rust, built by the `systemes.yml` workflow). A render engine registered for the time of the film draws an empty copy of the scene, so Blender still writes the file: same formats, sound and progress. Any refusal or failure, even mid-film, hands the whole film back to Blender. Comps without the mark `ak_finesse` stay on Blender. |
+| `lit_*.py`, `noeuds_2d.py`, `noeuds_ecran_2d.py`, `recettes_2d.py` | Read a comp for the engine: shapes once, then 64 bytes per layer and per frame. `refus_2d.py` says what the engine cannot draw; whatever is not recognized is refused. |
+| `place_3d.py`, `tranches_3d.py` | A 3D scene in a comp: Blender draws it, cut in depth between the layers. Used by the trials only: the export leaves these comps to Blender. |
 | `brosses_animation.py` | The settings of the animation pencils and inking pens. |
 | `brosse_mines.py` | Pencil lead and rough ink textures, computed: they fade towards the edges of the stroke. Also cuts a stroke where the hand turns back. |
 | `brosse_motifs.py` | The kit's own brush textures, computed: papers, chalk, bristles, chevrons, rope, chain… |

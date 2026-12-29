@@ -8,12 +8,7 @@ import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
-try:
-    from . import couleurs_vue, place_3d, refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import couleurs_vue
-    import place_3d
-    import refus
+from . import couleurs_vue, place_3d, refus_2d as refus
 
 NOM = "NEMO 2D · 3D"
 PREMIER = 1_000_000                                     # numéros des images dans le moteur, loin de ceux des formes

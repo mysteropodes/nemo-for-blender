@@ -8,6 +8,7 @@ import sys
 import time
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import du_kit  # noqa: F401 — avant les modules du moteur
 import moteur
 import refus
 from film import film

@@ -1,18 +1,13 @@
 """Ce que l'essai ne sait pas dessiner. Tout ce qui n'est pas reconnu est refusé, avec sa raison : jamais une image fausse."""
-import functools
 import importlib
 import bpy
-try:
-    from . import couleurs_vue
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import couleurs_vue
+from . import couleurs_vue
 
 
 class Refus(Exception):
     """La compo demande quelque chose que l'essai ne sait pas faire"""
 
 
-NOM = "bl_ext.user_default.nemo_kit"
 SANS_FORME = {"CAMERA", "LIGHT", "ARMATURE", "LATTICE", "SPEAKER", "LIGHT_PROBE"}
 PLATS = {"MESH", "CURVE", "FONT"}
 # les seules propriétés animées que l'essai relit d'une image à l'autre
@@ -24,11 +19,9 @@ ETEINTS = ("Metallic", "Subsurface Weight", "Transmission Weight", "Coat Weight"
 EPAISSEUR = 1e-4                                        # au-delà, la forme n'est pas à plat
 
 
-@functools.cache
 def kit(nom):
-    """Un module de Nemo Kit, où qu'il soit installé"""
-    base = next((k for k in bpy.context.preferences.addons.keys() if k.split(".")[-1] == "nemo_kit"), NOM)
-    return importlib.import_module(f"{base}.{nom}")
+    """Un module de Nemo Kit"""
+    return importlib.import_module("." + nom, __package__)
 
 
 def non(quoi, qui=None):

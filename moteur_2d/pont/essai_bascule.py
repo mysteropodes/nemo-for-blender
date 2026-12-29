@@ -4,6 +4,7 @@ import sys
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bascule
+import du_kit  # noqa: F401 — avant les modules du moteur
 import lit_instants
 import refus
 

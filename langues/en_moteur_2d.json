@@ -1,0 +1,16 @@
+{
+ "Calcul": "Renderer",
+ "Le moteur 2D, bien plus rapide, quand il sait dessiner la compo ; sinon Blender. Un projet plus ancien se rend comme avant": "The 2D engine, much faster, when it can draw the comp; otherwise Blender. An older project renders as before",
+ "Moteur 2D": "2D engine",
+ "Le moteur 2D même pour un projet plus ancien ; Blender prend le relais s'il ne sait pas le dessiner": "The 2D engine even for an older project; Blender takes over if it can't draw it",
+ "Toujours Blender": "Always Blender",
+ "Blender est choisi": "Blender is chosen",
+ "le moteur 2D dessine en 8 bits": "the 2D engine draws in 8 bits",
+ "une autre taille que celle de la compo": "a size other than the comp's",
+ "un réglage de sortie particulier": "a special output setting",
+ "pas de moteur 2D pour cet ordinateur": "no 2D engine for this computer",
+ "Nemo Kit, rendu par": "Nemo Kit, rendered by",
+ "projet plus ancien": "older project",
+ "le moteur 2D a fait tomber Blender": "the 2D engine crashed Blender",
+ "une scène 3D, ou un flou de profondeur": "a 3D scene, or depth blur"
+}

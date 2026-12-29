@@ -2,14 +2,8 @@
 Ce qui ne dépend pas de l'endroit reste lu par noeuds.py et part en nombres (V) ; seul le reste devient du code. Un nœud inconnu est refusé, jamais deviné."""
 import math
 import numpy as np
-try:
-    from . import lit_flou_image, lit_video, refus
-    from .noeuds import COMBIEN, FLOU_FAIT, Lecture, Varie
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_flou_image
-    import lit_video
-    import refus
-    from noeuds import COMBIEN, FLOU_FAIT, Lecture, Varie
+from . import lit_flou_image, lit_video, refus_2d as refus
+from .noeuds_2d import COMBIEN, FLOU_FAIT, Lecture, Varie
 
 SOURCES, PLACES = 4, 12                                 # images lues, et nombres par point de la surface, au plus
 TOURS = {1: 96, 2: 24, 3: 8}                            # lectures d'un flou directionnel, selon combien se suivent

@@ -1,6 +1,6 @@
 # Every file
 
-The 822 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 847 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -182,6 +182,7 @@ The comp, its layers, the effects, the render.
 | `correction.py` | Reporter une correction d'un dessin sur les autres : on corrige un dessin avec n'importe quel outil, et ce qui a changé passe aux traits qui lui répondent ailleurs |
 | `couleur.py` | Calque de couleur : le pot peint sur un calque à part, juste sous le trait, pour toute la suite de dessins, intermédiaires compris |
 | `couleurs_dessin.py` | Le fond et le contour du dessin image par image : les mêmes carrés que pour les calques |
+| `couleurs_vue.py` | Les réglages de couleur de Blender (AgX, exposition, contraste, courbes…), mis dans une table que lit le moteur : l'image se mélange en lumière linéaire, puis passe une fois par la table |
 | `courbes.py` | Les courbes d'animation d'un objet, vues sans rien d'autre du kit |
 | `curves.py` | Effet Courbes : la courbe vit dans un petit groupe de nœuds par effet, branché dans toutes les matières qui la suivent |
 | `decor.py` | Une scène 3D dans une compo, comme un calque : elle s'y voit par sa propre caméra, avec ses lumières et son ciel, et ses objets cachent les calques placés derrière eux |
@@ -351,6 +352,21 @@ The comp, its layers, the effects, the render.
 | `lettres_pieces.py` | Un texte à plusieurs styles, coupé en morceaux : la place vraie de chaque lettre, et le style que chaque morceau emporte |
 | `liens_lus.py` | Les liens et les expressions simples d'un calque : les lire, les retirer |
 | `links.py` | Pickwhip entre propriétés et expressions tapées, écrites comme dans After (pixels, %, degrés) et posées en pilotes Blender |
+| `lit_calculs.py` | Ce que la carte calcule à la place de Blender pour habiller un morceau : la taille de l'image, ses sommets, ses nombres, et les étapes dans l'ordre |
+| `lit_compo.py` | Lire une compo de Nemo Kit et la dire dans les mots du contrat (CONTRAT.md) |
+| `lit_effets.py` | Un calque en lignes pour le moteur : sa forme, ses matières, et sous elle ses ombres et ses lueurs |
+| `lit_etages.py` | Les effets d'un calque d'effets qui passent par des images plus petites : la lueur, faite d'images de moins en moins fines puis remises ensemble, et la mosaïque |
+| `lit_flou_image.py` | Le flou d'une image, calculé d'un coup |
+| `lit_formes.py` | Les formes d'un calque : sa surface évaluée par Blender, dont il ne reste que les contours, une forme par matière |
+| `lit_instants.py` | Ce qui se dessine en plusieurs prises, puis se moyenne : le flou de mouvement (le temps que l'obturateur reste ouvert) et le flou de profondeur (la largeur de l'objectif) |
+| `lit_lettres.py` | Un texte animé lettre par lettre : Blender écrit ses lettres une fois, puis elles bougent ici |
+| `lit_masques.py` | Les masques et les caches d'un calque : un groupe d'images d'opacité, qui ne garde du calque que ce qu'il montre |
+| `lit_matieres.py` | L'habit d'une forme : la couleur, l'opacité et, si elles changent d'un point à l'autre, l'image qui les remplace (dégradé, calque image, volet, effet de couleur) |
+| `lit_perspective.py` | Un calque penché, ou vu de biais par une caméra en perspective |
+| `lit_pile.py` | Ce qui se compose d'un bloc : les dossiers qui ont leur propre mode ou leur propre opacité, et les calques d'effets, qui agissent sur l'image de ce qui est dessous |
+| `lit_plume.py` | Le contour progressif à largeur variable d'un masque : ce que vaut la largeur à chaque point de son bord |
+| `lit_surface.py` | La surface d'un morceau, en triangles : gardée seulement quand sa matière y lit ce qu'une règle droite ne dit pas (une image tordue, une valeur qui change d'un point à l'autre) |
+| `lit_video.py` | Les images d'une vidéo ou d'une suite, lues une par une par Blender dans une copie à part : la compo ne voit rien bouger |
 | `maille_butee.py` | La butée d'un os posé sur une image : jusqu'où il plie |
 | `maille_calque.py` | Rive Mesh pour Blender : un calque image posé sur un maillage léger qui suit son contour, plié par de vrais os Blender |
 | `marques.py` | Couleur et nom des marqueurs |
@@ -369,9 +385,12 @@ The comp, its layers, the effects, the render.
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
+| `moteur_2d.py` | Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md) |
 | `multiparent.py` | Multi Parent : un calque suit plusieurs parents, chacun avec une influence de 0 à 100 % qui s'anime, et passe de l'un à l'autre sans sauter |
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |
 | `net_nid.py` | Des groupes de nœuds dans un groupe |
+| `noeuds_2d.py` | Lire ce que vaut une prise d'une matière, sans carte graphique : les nœuds que le kit pose, calculés par numpy |
+| `noeuds_ecran_2d.py` | Les effets d'un calque d'effets, écrits dans le langage de la carte |
 | `nommer.py` | Donner un nom à un calque, un dossier ou une compo posée ; les expressions qui le citent suivent |
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |
 | `nul_suit.py` | Où est le point d'un tracé qu'un nul suit, à une image donnée : pour les expressions et les calculs de position |
@@ -405,6 +424,7 @@ The comp, its layers, the effects, the render.
 | `pinceau_garde.py` | Le projet garde la taille, l'opacité et la couleur de ses pinceaux de dessin |
 | `pivot_place.py` | Déplacer le pivot d'un calque sans que son dessin bouge |
 | `pixels.py` | Écrire des PNG, connaître la taille d'une image sans l'ouvrir, et ranger les images tirées d'un document (SVG, .ai, PSD) |
+| `place_3d.py` | Où sont, à l'écran, les objets d'une scène 3D et les calques d'une compo, pour couper la scène en moins d'images (tranches_3d.py) |
 | `planche.py` | La planche : les dessins clés d'un calque, ou d'une compo posée, vus comme un jeu de cartes |
 | `plume_masque.py` | Le contour progressif à largeur variable : la largeur se règle point par point, elle passe de l'une à l'autre le long du tracé |
 | `polices_projet.py` | Les polices dont le projet se sert : qui les emploie, celles dont le fichier manque sur cette machine, et l'échange d'une police contre une autre partout |
@@ -427,6 +447,8 @@ The comp, its layers, the effects, the render.
 | `puppet.py` | Marionnette : des coins posés sur un calque le déforment sans l'écraser, comme les coins de marionnette d'After |
 | `ralenti.py` | Ralentir une vidéo sans saccade : les images qui manquent sont fabriquées entre les vraies (image_entre.py) et rangées dans une suite, à côté du projet |
 | `rangement.py` | Le dossier où le kit range ses réglages, à part de tous les projets |
+| `recettes_2d.py` | Une matière du kit, écrite dans le langage de la carte : elle se recalcule à chaque image sans que ses pixels passent par Blender |
+| `refus_2d.py` | Ce que l'essai ne sait pas dessiner |
 | `remap.py` | Le temps des vidéos et des suites d'images, comme dans After : le métrage suit son calque quand on le déplace, garde sa vraie vitesse quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers |
 | `remarques_compo.py` | Les commentaires d'une compo, rangés dans le projet : les lire, les écrire, et ne pas les perdre quand on annule un geste |
 | `renommer.py` | Renommer un calque, et le faire suivre dans les expressions qui le citent |
@@ -497,6 +519,7 @@ The comp, its layers, the effects, the render.
 | `traj_cles.py` | Trajectoire : les clés de position et leurs tangentes, lues et écrites |
 | `traj_main.py` | Un geste de la main, enregistré à son rythme, devient des clés de position : le moins possible, et le chemin reste à moins de l'écart demandé |
 | `traj_modele.py` | Trajectoire : où en est le calque à chaque instant, à partir des clés |
+| `tranches_3d.py` | La scène 3D d'une compo, calculée par Blender puis donnée au moteur comme des images |
 | `tremble.py` | Le trait qui tremble : un dessin tenu reste vivant, sans rien redessiner |
 | `tween.py` | Intervalles automatiques, comme dans Nemo : entre deux dessins clés, les intermédiaires se calculent, et se refont tout seuls dès qu'on retouche, déplace ou remplace un des deux |
 | `tween_coupe.py` | Couper un intervalle : un intermédiaire devient un dessin clé, et chaque moitié garde ses réglages et son bout de trajectoire |
@@ -613,6 +636,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fenetre_rendu.py` | La fenêtre qui montre le rendu suit la compo ouverte |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
 | `figma_ui.py` | « Importer de Figma » : coller un lien, choisir les cadres, et les retrouver en calques |
+| `film_2d.py` | Un film dessiné par le moteur 2D et écrit par Blender (rendu_2d.py) |
 | `filtre_animes.py` | « Calques animés seulement » : la timeline ne montre plus que les calques qui ont des clés ou une expression |
 | `finder.py` | Recherche de commandes par leur nom dans After, en français ou en anglais (Ctrl+Espace, comme FX Console) |
 | `floating.py` | Les fenêtres détachées et ce qu'elles montrent |
@@ -757,6 +781,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `remarques_ui.py` | Commenter une image : le panneau « Commentaires », poser une remarque sur l'image, y dessiner, répondre, cocher ce qui est fait |
 | `remarques_vue.py` | Les commentaires montrés sur l'image et dans la timeline : la pastille numérotée à sa place, la note dessinée, et une marque à l'image du commentaire |
 | `renders.py` | La file d'attente de rendu : plusieurs compos, plusieurs formats, rendus l'un après l'autre |
+| `rendu_2d.py` | L'export par le moteur 2D |
 | `rendu_fond.py` | Le rendu en arrière-plan : une copie du projet part dans un second Blender, sans fenêtre, et l'on continue à travailler dans le premier |
 | `rendu_fond_fils.py` | Le rendu en arrière-plan, côté second Blender : il ouvre la copie du projet, rend ce qu'on lui a confié et note où il en est |
 | `rendu_fond_ui.py` | Le rendu en arrière-plan, à l'écran : l'avancement dans la file de rendu et au-dessus de la compo, le bouton qui l'arrête, et le choix de rendre à part |

@@ -69,6 +69,18 @@ class Lot:
     def lit(self):
         self.e = lit(os.path.join(self.d, ETAT)) or self.e
 
+    def repart(self):
+        """Tombé pendant que le moteur 2D dessinait (un pilote de carte graphique…) : un autre Blender reprend sans lui, là où on en était. Une fois seulement"""
+        self.lit()
+        if self.e["fini"] or not self.e.get("moteur_2d") or self.t.get("sans_2d"):
+            return False
+        self.t["sans_2d"] = True
+        try:
+            self.part()
+        except OSError:
+            return False
+        return True
+
     def parti(self):
         return bool(self.t.get("pid"))
 
@@ -244,7 +256,7 @@ def avance():
     for l in [l for l in LOTS if l.parti()]:
         if l.tourne():
             l.lit()
-        else:
+        elif not l.repart():
             _finit(l)
     if LOTS and not any(l.parti() for l in LOTS):
         try:

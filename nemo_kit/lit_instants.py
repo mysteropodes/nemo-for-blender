@@ -2,10 +2,7 @@
 Le kit garde nets les calques sans flou en arrondissant leur temps (blur.py) : ses réglages sont allumés tant que la compo est ouverte, il n'y a donc rien à trier ici."""
 import math
 import numpy as np
-try:
-    from . import refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
+from . import refus_2d as refus
 
 DEBUT = {"START": 0.0, "CENTER": -.5, "END": -1.0}
 LARGE = 64                                              # prises pour un flou de profondeur : une marche de 4 nuances sur 255 au plus, au bord d'un calque flou

@@ -1,15 +1,9 @@
 """Les masques et les caches d'un calque : un groupe d'images d'opacité, qui ne garde du calque que ce qu'il montre. Mêmes règles que `caches.py` et `mattes_image.py` du kit."""
 import numpy as np
-try:
-    from . import refus
-    from .lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
-    from .lit_matieres import PX, Habit
-    from .moteur import DOUX, FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
-    from lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
-    from lit_matieres import PX, Habit
-    from moteur import DOUX, FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
+from . import refus_2d as refus
+from .lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
+from .lit_matieres import PX, Habit
+from .moteur_2d import DOUX, FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
 
 CACHE = "AK Cache"                                      # le modificateur du kit, que le moteur remplace
 

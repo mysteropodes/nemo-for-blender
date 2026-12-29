@@ -2,14 +2,9 @@
 Mêmes calculs que les nœuds Glare (Bloom) et Pixelate du compositeur de Blender (GPL-2.0-or-later, Blender Authors)."""
 import math
 import numpy as np
-try:
-    from . import refus
-    from .lit_calculs import carre
-    from .noeuds_ecran import VUE
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
-    from lit_calculs import carre
-    from noeuds_ecran import VUE
+from . import refus_2d as refus
+from .lit_calculs import carre
+from .noeuds_ecran_2d import VUE
 
 DROITE = 1, 0, 0, 1, 0, 0
 BASE = VUE + "fn pres(k: u32, uv: vec2<f32>) -> vec3<f32> { let c = lis1(k, uv, 1u, false); return select(c.rgb * c.a, c.rgb, r.sources[k].faite > 0.5); }\n"

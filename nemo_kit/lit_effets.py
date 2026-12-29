@@ -1,14 +1,8 @@
 """Un calque en lignes pour le moteur : sa forme, ses matières, et sous elle ses ombres et ses lueurs. Une ligne dit quoi dessiner ; ce qui bouge est une fonction, relue à chaque image."""
 import math
-try:
-    from . import lit_flou_image, refus
-    from .lit_matieres import PX, Habit
-    from .moteur import DOUX, FERME, FLOU, GARDE, LUEUR, LUMIERE, OUVRE, PHOTO, PLEIN
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_flou_image
-    import refus
-    from lit_matieres import PX, Habit
-    from moteur import DOUX, FERME, FLOU, GARDE, LUEUR, LUMIERE, OUVRE, PHOTO, PLEIN
+from . import lit_flou_image, refus_2d as refus
+from .lit_matieres import PX, Habit
+from .moteur_2d import DOUX, FERME, FLOU, GARDE, LUEUR, LUMIERE, OUVRE, PHOTO, PLEIN
 
 HALOS = ("shadow", "glow", "blur")                      # dessinés par le moteur ; tout autre effet passe par la forme ou la matière que Blender en tire
 RAYON = {"shadow": "lissage", "glow": "rayon", "blur": "rayon", "doux": "doux", "plume": "doux"}

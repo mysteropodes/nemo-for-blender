@@ -1,5 +1,5 @@
 //! Les matières du kit, calculées par la carte : un effet de couleur, un grain ou des nuages se refont à chaque image sans repasser par Blender.
-//! Le côté Blender écrit le calcul (pont/recettes.py) ; ici il devient un nuanceur, gardé tant que ses nombres seuls changent.
+//! Le côté Blender écrit le calcul (nemo_kit/recettes_2d.py) ; ici il devient un nuanceur, gardé tant que ses nombres seuls changent.
 
 use std::collections::HashMap;
 use vello::kurbo::Affine;

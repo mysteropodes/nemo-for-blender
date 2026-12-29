@@ -1,9 +1,6 @@
 """Où sont, à l'écran, les objets d'une scène 3D et les calques d'une compo, pour couper la scène en moins d'images (tranches_3d.py)."""
 import numpy as np
-try:
-    from . import moteur
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import moteur
+from . import moteur_2d as moteur
 
 ARETES = np.array([(a, a | b) for b in (1, 2, 4) for a in range(8) if not a & b])
 COINS = np.array([(i & 1, i >> 1 & 1, i >> 2 & 1) for i in range(8)], np.float64)

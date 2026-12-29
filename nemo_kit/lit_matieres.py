@@ -1,15 +1,8 @@
 """L'habit d'une forme : la couleur, l'opacité et, si elles changent d'un point à l'autre, l'image qui les remplace (dégradé, calque image, volet, effet de couleur)."""
 import os
 import numpy as np
-try:
-    from . import lit_calculs, lit_flou_image, lit_video, refus
-    from .noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_calculs
-    import lit_flou_image
-    import lit_video
-    import refus
-    from noeuds import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
+from . import lit_calculs, lit_flou_image, lit_video, refus_2d as refus
+from .noeuds_2d import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
 
 PX = 100.0                                              # pixels de la compo pour une unité (comp.py)
 GRAND, DOUX = 1024, 192                                 # points de côté, au plus, d'une image calculée ici ; bien moins quand rien n'y est net

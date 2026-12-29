@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import threading
 import time
+import du_kit  # noqa: F401 — avant les modules du moteur
 import lit_compo
 import lit_instants
 import moteur

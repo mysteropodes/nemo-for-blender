@@ -112,6 +112,7 @@ l t_comps_parents
 p t_unprecomp simple,decalee,coupee,fixe,cadre,animee
 p t_unprecomp garde,niveaux,dossiers,plusieurs,masques,annule,fichier
 l t_rendu_fil
+l t_rendu_2d
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
@@ -247,6 +248,7 @@ f rendu_fond_ecran travail
 f rendu_fond_ecran file
 f rendu_fond_ecran reprise
 f rendu_fond_ecran peinte
+f rendu_fond_ecran chute
 l t_expr_champ
 f expr_champ_ecran
 l t_fond

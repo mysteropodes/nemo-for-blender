@@ -7,6 +7,7 @@ sys.dont_write_bytecode = True
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ICI, os.path.join(ICI, "pont")]
 import fabrique_modes
+import du_kit  # noqa: F401 — avant les modules du moteur
 import moteur
 
 L, H = 64, 48

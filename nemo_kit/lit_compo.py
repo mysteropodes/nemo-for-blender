@@ -2,22 +2,8 @@
 ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit ensuite que ce qui bouge. Ce qu'il faut envoyer au moteur (formes, images) attend dans envoie()."""
 import numpy as np
 import bpy
-try:
-    from . import lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus
-    from .moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import lit_effets
-    import lit_formes
-    import lit_instants
-    import lit_lettres
-    import lit_masques
-    import lit_matieres
-    import lit_perspective
-    import lit_pile
-    import lit_plume
-    import lit_video
-    import refus
-    from moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
+from . import lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus_2d as refus
+from .moteur_2d import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 
 NET = .3 / 100                                          # un flou plus court que ce tiers de pixel ne se voit pas : la forme nette suffit
 

@@ -1,9 +1,6 @@
 """Le contour progressif à largeur variable d'un masque : ce que vaut la largeur à chaque point de son bord. Mêmes règles que `plume_masque.py` du kit."""
 import numpy as np
-try:
-    from . import refus
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
+from . import refus_2d as refus
 
 SERRE, DOUCEUR = 512, 12                                # points le long du tracé, et passes d'adoucissement de la largeur
 COTES = 96                                              # un côté long se coupe : la largeur change en chemin

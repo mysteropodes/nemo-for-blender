@@ -3,7 +3,7 @@ import os
 import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import export_images, finesse, fx_echelle, machine, son_fondu, sound
+from . import export_images, finesse, fx_echelle, machine, rendu_2d, son_fondu, sound
 
 # Le numéro de chaque format est écrit dans les projets : ne jamais le changer
 KINDS = [("MP4", "MP4 H.264", "Avec le fond de la compo", 0), ("H265", "MP4 H.265", "Avec le fond de la compo ; deux fois plus léger que le H.264, moins lu partout", 4),
@@ -25,12 +25,13 @@ class Options:
     kbits: IntProperty(name="Débit du son (kbit/s)", default=256, min=32, max=320)
     size: EnumProperty(name="Taille", default="100", items=[("100", "100 %", "Taille de la compo"), ("75", "75 %", ""), ("50", "50 %", ""), ("25", "25 %", ""), ("200", "200 %", ""), ("CUSTOM", "Largeur au choix", "La hauteur suit")])
     finesse: EnumProperty(name="Bords", default="AUTO", items=finesse.CHOIX)
+    moteur: EnumProperty(name="Calcul", default="AUTO", items=rendu_2d.CHOIX)
     width: IntProperty(name="Largeur", default=1280, min=16, max=16384, subtype="PIXEL")
 
 
 def pick(o, k):
     """Un choix, ou sa valeur d'origine"""
-    return getattr(o, k, None) if o is not None and hasattr(o, k) else {"profile": "4444", "image": "PNG8", "quality": "HIGH", "rate": 10.0, "codec": "WAV", "kbits": 256, "size": "100", "width": 1280, "finesse": "AUTO"}[k]
+    return getattr(o, k, None) if o is not None and hasattr(o, k) else {"profile": "4444", "image": "PNG8", "quality": "HIGH", "rate": 10.0, "codec": "WAV", "kbits": 256, "size": "100", "width": 1280, "finesse": "AUTO", "moteur": "AUTO"}[k]
 
 
 def ending(kind, opt=None):
@@ -191,6 +192,7 @@ def draw(l, q, s, both=True):
     if q.size == "CUSTOM":
         r.prop(q, "width", text="Largeur" if both else "")
     r.prop(q, "finesse", text="Bords" if both else "")
+    r.prop(q, "moteur", text="Calcul" if both else "")
     w, h = target(s, q)
     if q.size != "100":
         l.label(text=f"{w} × {h} px")

@@ -4,6 +4,7 @@ import os
 import sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "pont"))
+import du_kit  # noqa: F401 — avant les modules du moteur
 import moteur
 
 bon = True

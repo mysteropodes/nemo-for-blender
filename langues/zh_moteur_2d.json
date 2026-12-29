@@ -1,0 +1,16 @@
+{
+ "Calcul": "渲染方式",
+ "Le moteur 2D, bien plus rapide, quand il sait dessiner la compo ; sinon Blender. Un projet plus ancien se rend comme avant": "能绘制该合成时使用快得多的 2D 引擎，否则使用 Blender。旧项目的渲染方式不变",
+ "Moteur 2D": "2D 引擎",
+ "Le moteur 2D même pour un projet plus ancien ; Blender prend le relais s'il ne sait pas le dessiner": "旧项目也使用 2D 引擎；如果无法绘制，由 Blender 接手",
+ "Toujours Blender": "始终使用 Blender",
+ "Blender est choisi": "已选择 Blender",
+ "le moteur 2D dessine en 8 bits": "2D 引擎以 8 位绘制",
+ "une autre taille que celle de la compo": "尺寸与合成不同",
+ "un réglage de sortie particulier": "特殊的输出设置",
+ "pas de moteur 2D pour cet ordinateur": "没有适用于此电脑的 2D 引擎",
+ "Nemo Kit, rendu par": "Nemo Kit，渲染者",
+ "projet plus ancien": "旧项目",
+ "le moteur 2D a fait tomber Blender": "2D 引擎导致 Blender 崩溃",
+ "une scène 3D, ou un flou de profondeur": "3D 场景或景深模糊"
+}

@@ -2,12 +2,8 @@
 Les effets que le moteur dessine lui-même (flou, ombre, lueur, cache) sont éteints le temps de l'essai : seule compte la forme nette."""
 import numpy as np
 import bpy
-try:
-    from . import refus
-    from .lit_surface import Surface, uv_de, valeurs
-except ImportError:                                     # lancé par un script, hors d'un paquet
-    import refus
-    from lit_surface import Surface, uv_de, valeurs
+from . import refus_2d as refus
+from .lit_surface import Surface, uv_de, valeurs
 
 MIETTE = 1e-4                                           # les facettes invisibles qui donnent son cadre à un calque flou ne se dessinent pas
 
