@@ -5,8 +5,8 @@ LETTRES, MOTS, LIGNES, ENSEMBLE = range(4)
 SANS, VUE, RENDU = range(3)
 
 GROUPS = (("ecrit", "Écriture", True, [
-    ("fin", "Écrit jusqu'à", F, 100, 0, 100), ("ordre", "S'écrivent", F, LETTRES, 0, 3), ("suite", "Chevauchement des lettres", F, 0, 0, 95), ("pause", "Temps entre deux traits", F, 12, 0, 300), ("doux", "Douceur de l'encre", F, 5, 0, 100),
-    ("reperes", "Numéros et flèches", F, SANS, 0, 2)]),)
+    ("fin", "Écrit jusqu'à", F, 100, 0, 100), ("ordre", "S'écrivent", F, LETTRES, 0, 3), ("suite", "Chevauchement", F, 0, 0, 95), ("pause", "Pause", F, 12, 0, 300), ("doux", "Douceur", F, 5, 0, 100),
+    ("reperes", "Numéros", F, SANS, 0, 2)]),)
 PARAMS = GROUPS[0][3]
 START = {q[0]: q[3] for q in PARAMS}
 LISTS = {"ordre": ("Une lettre après l'autre", "Tous les mots ensemble", "Toutes les lignes ensemble", "Toutes les lettres ensemble"), "reperes": ("Cachés", "Dans la vue seulement", "Dans la vue et au rendu")}

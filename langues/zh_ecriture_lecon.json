@@ -3,9 +3,9 @@
 "Écris le texte": "书写文本",
 "Dans le volet Texte, clique sur Écrire le texte. Deux clés se posent à partir de la tête de lecture.": "在“文本”选项卡中点击“书写文本”。从播放头开始设置两个关键帧。",
 "Vois l'ordre des traits": "查看笔顺",
-"Dans Numéros et flèches, choisis Dans la vue seulement : chaque trait montre son rang et son sens.": "在“编号和箭头”中选择“仅在视图中”：每一笔都会显示编号和方向。",
+"Dans Numéros, choisis Dans la vue seulement : chaque trait montre son rang et son sens.": "在“编号”中选择“仅在视图中”：每一笔都会显示编号和方向。",
 "Rapproche les lettres": "让字母衔接更紧",
-"Tire Chevauchement des lettres vers la droite : une lettre commence avant la fin de la précédente.": "向右拖动“字母重叠”：前一个字母写完之前，下一个就开始。",
+"Tire Chevauchement vers la droite : une lettre commence avant la fin de la précédente.": "向右拖动“重叠”：前一个字母写完之前，下一个就开始。",
 "Écarte ou rapproche les deux clés pour changer la vitesse. Change le texte ou sa police : l'écriture suit.": "拉开或靠近两个关键帧即可改变速度。更改文本或字体，书写会随之更新。",
 "Chaque lettre se trace dans l'ordre où la main la fait": "每个字母按手写的顺序描绘",
 "Merci !": "谢谢！"

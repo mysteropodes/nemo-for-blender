@@ -66,9 +66,9 @@ def card():
 writing = Course("ecrire", "Un texte qui s'écrit à la main", wish, [
     Step("Écris le texte", "Dans le volet Texte, clique sur Écrire le texte. Deux clés se posent à partir de la tête de lecture.",
          lambda: at.pane(TEXT, "AK_PT_boite"), keyed, yes, before),
-    Step("Vois l'ordre des traits", "Dans Numéros et flèches, choisis Dans la vue seulement : chaque trait montre son rang et son sens.",
+    Step("Vois l'ordre des traits", "Dans Numéros, choisis Dans la vue seulement : chaque trait montre son rang et son sens.",
          card, lambda: now("reperes"), None, halfway),
-    Step("Rapproche les lettres", "Tire Chevauchement des lettres vers la droite : une lettre commence avant la fin de la précédente.",
+    Step("Rapproche les lettres", "Tire Chevauchement vers la droite : une lettre commence avant la fin de la précédente.",
          card, lambda: now("suite"), None, written),
     Step("Regarde", "Lance la lecture.",
          lambda: at.play(), playing, yes, plain),
