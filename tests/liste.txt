@@ -106,7 +106,10 @@ l t_manques_lot
 l t_dossier_ops
 p t_comps base,partout,niveaux,cadre,ensemble,gestes,origine
 p t_comps convertir,reglages,fichier,annule
-p t_comps nouveau08,bords,effets08
+p t_comps nouveau08,bords
+p t_comps effets08a
+p t_comps effets08b
+p t_comps effets08c
 l t_comps_annule
 l t_comps_parents
 p t_unprecomp simple,decalee,coupee,fixe,cadre,animee

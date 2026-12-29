@@ -166,10 +166,13 @@ def bords():
     tri(); ref = px("bords0", 5); va(A); k = cl.place(C, B); tri(); p = px("bords", 5); r = ecart(p[71:199, 121:359], ref[1:-1, 1:-1]); q = p.copy(); q[69:201, 119:361] = 0
     ok("contour, ombre, lueur : rien hors du cadre", q[..., :3].max() <= 1, q[..., :3].max()); ok("et la même image dedans, au lissage du bord près", r[1] == 0, r)
     i = fx.add(C, k, "shadow"); [fx.set_param(k, i, next(p for p in fx.FX["shadow"][3] if p[0] == n), v) for n, v in (("distance", 40), ("direction", 90), ("couleur", (1, 1, 1, 1)), ("opacite", 100))]; tri(); p = px("bords_ombre", 5); ok("l'ombre de la compo elle-même, elle, en sort", p[70:200, 362:400, :3].max() > 100, p[70:200, 362:400, :3].max())
-def effets08():
-    """Les effets arrivés avec la 0.8 : même image, posés ou non"""
+def effets08a(): effets08(0, 3)
+def effets08b(): effets08(1, 3)
+def effets08c(): effets08(2, 3)
+def effets08(m=0, n=1):
+    """Les effets arrivés avec la 0.8 : même image, posés ou non. Par tiers : d'un bloc, plus d'une demi-heure sous Windows sans carte graphique"""
     from bl_ext.user_default.nemo_kit import fx_plus
-    neufs = sorted(q for q in {*fx_plus.TONE, *fx_plus.LIGHT, *fx_plus.CUT, *fx_plus.BEND, *fx_plus.FOLD, *fx_plus.UV} - fx_plus.ONLY if q in fx.FX); neufs = neufs[int(os.environ.get("AK_M", 0))::int(os.environ.get("AK_N", 1))]
+    neufs = sorted(q for q in {*fx_plus.TONE, *fx_plus.LIGHT, *fx_plus.CUT, *fx_plus.BEND, *fx_plus.FOLD, *fx_plus.UV} - fx_plus.ONLY if q in fx.FX); neufs = neufs[m::n]
     faux, muets = {}, []
     for q in neufs:
         A = vide(); B = logo(); O["Rond"].scale = (.3, .2, 1); nu = px("e8_nu", 20); C.view_layer.objects.active = O["Rond"]
