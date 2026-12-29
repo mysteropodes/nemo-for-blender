@@ -10,9 +10,9 @@ DISC, SKY, HILL, TAB = "Soleil", "Ciel", "Colline", workshop.AK_PT_tools.bl_cate
 
 def scene_two(s):
     """Un ciel, un soleil, une colline"""
-    shape(SKY, "RECT", 1500, (640, 360), (.02, .16, .24))
-    shape(DISC, "ELLIPSE", 260, (640, 380), (.95, .45, .1))
-    shape(HILL, "ELLIPSE", 900, (640, 1000), (.9, .8, .62))
+    shape(SKY, "RECT", 2600, (640, 360), (.02, .16, .24))
+    shape(DISC, "ELLIPSE", 360, (640, 300), (.95, .45, .1))
+    shape(HILL, "ELLIPSE", 1800, (640, 960), (.9, .8, .62))
     bpy.context.window_manager.ak_pal_lieu = "PROJET"
 
 
