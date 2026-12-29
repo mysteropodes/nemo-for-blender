@@ -51,8 +51,8 @@ def arc(net, face, k):
     return net("ShaderNodeCombineColor", {0: net.math("FRACT", t), 1: net.math("MULTIPLY", k, .75), 2: 1.0}, mode="HSV").outputs[0]
 
 
-def surface(net, i, sienne, normale, dessin=False, degrade=None):
-    """→ la surface. sienne : la couleur, ou l'image, que l'objet avait avant ; degrade : ce qui la fait glisser vers une autre (matiere3d_degrade.py)"""
+def surface(net, i, sienne, normale, dessin=False, degrade=None, dessus=None):
+    """→ la surface. sienne : la couleur, ou l'image, que l'objet avait avant ; degrade : ce qui la fait glisser vers une autre (matiere3d_degrade.py) ; dessus : là où une compo la couvre"""
     lit = lambda k: pour_cent(net, f"fx{i}_{k}")
     brille, metal, verre, lueur, reflets, irise = (lit(k) for k in ("brillance", "metal", "verre", "lueur", "studio", "irise"))
     c = net.mix(lit("colore"), sienne, attr(net, f"fx{i}_couleur", True))
@@ -62,6 +62,8 @@ def surface(net, i, sienne, normale, dessin=False, degrade=None):
     colore = lit("colore")
     if degrade is not None:
         c, colore = degrade(c, face), net.math("MAXIMUM", colore, lit("degrade"))
+    if dessus is not None:
+        c = net.mix(dessus, c, sienne)
     if dessin:
         lum = net("ShaderNodeShaderToRGB", {0: net("ShaderNodeBsdfDiffuse", {0: (1, 1, 1, 1), 2: normale}).outputs[0]}).outputs[0]
         v = net("ShaderNodeRGBToBW", {0: lum}).outputs[0]

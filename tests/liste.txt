@@ -701,6 +701,7 @@ p t_matiere3d habiller,groupe,pixels,degrade,cles
 p t_matiere3d sans,effets,nu
 p t_matiere3d duree,projet,calque
 p t_compo_objet
+f compo_objet_ecran
 f decor_ecran
 f decor_objets_ecran
 f matiere3d_ecran

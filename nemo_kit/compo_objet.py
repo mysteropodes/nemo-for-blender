@@ -187,7 +187,9 @@ def matiere(o, sous, c, img, scene, place, taille, boucle):
     u, v, vue = _coin(net, o, place, c.render.resolution_x / c.render.resolution_y, n.links[0].from_socket if n.is_linked else net("ShaderNodeNewGeometry").outputs["Normal"])
     t = _image(net, img, u, v, taille, bool(boucle), scene.frame_start)
     q = p.inputs["Base Color"]
-    nt.links.new(net.mix(t[1] if vue is None else net.math("MULTIPLY", t[1], vue), q.links[0].from_socket if q.is_linked else tuple(q.default_value), t[0]), q)
+    la = net.math("MULTIPLY", t[1], 1.0 if vue is None else vue)
+    la.node.name = matiere3d.DESSUS
+    nt.links.new(net.mix(la, q.links[0].from_socket if q.is_linked else tuple(q.default_value), t[0]), q)
     return m
 
 

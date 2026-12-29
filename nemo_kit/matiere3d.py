@@ -18,6 +18,7 @@ LIENS = "ak_liens3d"                                    # sur l'objet habillé :
 VOILE = "ak_voile"                                      # sur l'objet : ce que lui enlève l'opacité de ses parents, de 0 à 1
 FIL = "ak_h"                                            # la variable de nos pilotes : elle les distingue d'une expression
 SIGNE = "ak_signe"                                      # sur la jumelle : les nœuds de l'originale quand elle a été faite
+DESSUS = "AK_compo_dessus"                             # le nœud qui dit où une compo couvre la matière
 CORPS = {"MESH", "CURVE", "FONT", "SURFACE", "META"}
 
 
@@ -121,6 +122,12 @@ def _lue(n, nom):
     return None if q is None else q.links[0].from_socket if q.is_linked else tuple(q.default_value) if hasattr(q.default_value, "__len__") else q.default_value
 
 
+def par_dessus(m):
+    """Là où une compo affichée (compo_objet.py) couvre cette matière, ou None : ni la couleur ni le dégradé de l'objet ne la cachent"""
+    n = m.node_tree.nodes.get(DESSUS)
+    return n and n.outputs[0]
+
+
 def origine(m):
     """→ (la couleur ou l'image de cette matière, son relief)"""
     out = m.node_tree and m.node_tree.get_output_node("EEVEE")
@@ -201,7 +208,7 @@ def jumelle(m, p, r):
     couleur, normale = origine(q)
     if i is not None:
         glisse = (lambda c, face: degrade.teinte(net, i, degrade.sens(p, i), c, face)) if _descend(p, fx_pile.path(i, degrade.CLE), 0.0) else None
-        sh = surface(net, i, effets.teinte(net, L, couleur), normale, int(p.get(fx_pile.prop(i, "rendu"), 0)) == 1, glisse)
+        sh = surface(net, i, effets.teinte(net, L, couleur), normale, int(p.get(fx_pile.prop(i, "rendu"), 0)) == 1, glisse, par_dessus(q))
     else:
         _repeint(net, prise, L)
     M = []
