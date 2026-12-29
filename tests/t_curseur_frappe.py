@@ -28,6 +28,7 @@ ok("les lettres n'ont pas bougé", all(abs(a - b) < 1e-5 for k in range(3) for a
 j = anime(o, t_opacite=0); X = []
 for d in (0, 34, 67, 100): fx.set_param(o, j, SPEC["t_debut"], d); X.append(boites(o)[3][0])
 ok("il avance d'une lettre à la fois, et attend devant la première", X == sorted(X) and proche(X[0], B[0][0], .12) and B[0][1] < X[1] < B[1][0] + .06 and B[1][1] < X[2] < B[2][0] + .06 and proche(X[3], c[0]), (X, B))
+fx.set_param(o, j, SPEC["t_debut"], 100 * 1.3 / 3); x = boites(o)[3][0]; ok("une lettre qui commence à paraître est déjà derrière lui", B[1][1] < x < B[2][0] + .06, x)
 o, i = neuf("A B"); j = anime(o, t_opacite=0); a = [boites((fx.set_param(o, j, SPEC["t_debut"], d), o)[1])[3][0] for d in (34, 67)]; ok("une espace le fait avancer aussi", a[1] - a[0] > .15, a)
 o, i = neuf("AB\nCD"); B = boites(o); ok("à la ligne : au bout de la dernière", B[max(B)][3] < B[0][2] + .3 and B[max(B)][0] > B[4][1], B); o.data.body = "AB\nCDEFG"; C.view_layer.update(); D = boites(o); ok("texte retapé : il suit", D[max(D)][0] > B[max(B)][0] + 1)
 o.data.size = 2; fx_pile.stack(o); C.view_layer.update(); tr.follow(o); D = boites(o); d = D[max(D)]; ok("texte agrandi : il grandit", proche(d[3] - d[2], 2) and proche(d[1] - d[0], .14), d)

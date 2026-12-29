@@ -29,7 +29,7 @@ def _curseur(net, geo, I):
     m = net.math
     part = lambda n: m("MULTIPLY", m("MULTIPLY", I[n], .01), I["Taille"])
     rang = net("GeometryNodeInputIndex").outputs[0]
-    vu = m("GREATER_THAN", _named(net, A, "FLOAT"), .5)
+    vu = m("GREATER_THAN", _named(net, A, "FLOAT"), .1)                                # dès qu'elle commence à paraître : la barre reste devant elle
     fin = net("GeometryNodeFieldMinAndMax", {0: m("SUBTRACT", m("MULTIPLY", vu, m("ADD", rang, 1.0)), 1.0)}, data_type="FLOAT", domain="INSTANCE").outputs["Max"]
     lire = lambda v, kind, i: net("GeometryNodeSampleIndex", {0: geo, 1: v, 2: i}, data_type=kind, domain="INSTANCE").outputs[0]
     fin = lire(fin, "FLOAT", 0)                          # -1 : rien n'est encore tapé, il attend devant la première lettre
