@@ -7708,6 +7708,7 @@
 "{0} - détourage": "{0} - cutout",
 "{0} - éléments": "{0} - assets",
 "{0} : aucun": "{0}: none",
+"{0} : cette animation demande une police variable, ou une police de Google Fonts qui a plusieurs graisses": "{0}: this animation needs a variable font, or a Google Fonts font with several weights",
 "{0} : converti, car Blender ne lit pas ce format": "{0}: converted, because Blender cannot read this format",
 "{0} : expression": "{0}: expression",
 "{0} : importé, ses compos sont dans le panneau Projet": "{0}: imported, its comps are in the Project panel",

@@ -7762,6 +7762,7 @@
 "{0} - détourage": "{0} - 抠图",
 "{0} - éléments": "{0}-素材",
 "{0} : aucun": "{0}：无",
+"{0} : cette animation demande une police variable, ou une police de Google Fonts qui a plusieurs graisses": "{0}：此动画需要可变字体，或具有多种字重的 Google Fonts 字体",
 "{0} : converti, car Blender ne lit pas ce format": "{0}：已转换，因为 Blender 无法读取该格式",
 "{0} : expression": "{0}：表达式",
 "{0} : importé, ses compos sont dans le panneau Projet": "{0}：已导入，其合成位于项目面板中",

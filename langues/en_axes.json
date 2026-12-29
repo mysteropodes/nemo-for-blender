@@ -26,5 +26,6 @@
 "Cette police n'est pas variable, ou son format n'est pas lu": "This font is not variable, or its format cannot be read",
 "Cette police est abîmée": "This font is damaged",
 "Trop d'axes à la fois pour cette police : en régler moins": "Too many axes at once for this font: adjust fewer",
-"Vague de graisse": "Weight Wave"
+"Vague de graisse": "Weight Wave",
+"{0} : cette animation demande une police variable, ou une police de Google Fonts qui a plusieurs graisses": "{0}: this animation needs a variable font, or a Google Fonts font with several weights"
 }

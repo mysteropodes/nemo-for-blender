@@ -32,14 +32,16 @@ class AK_OT_animate_text(bpy.types.Operator):
             bpy.ops.nemo_kit.add_layer(kind="TEXT")
             objs = [context.object]
         by, out = int(wm.ak_txt_by if self.by == "AUTO" else self.by), (wm.ak_txt_out if self.out == "AUTO" else self.out) == "OUT"
+        axes = [k for k in AXES if len(PRESETS[self.style]) > 2 and k in PRESETS[self.style][2]]
         for o in objs:
-            if animate(context, o, self.style, by, out) is None:
+            if any(not axes_ui.possible(o.data.font, AXES[k]) for k in axes):       # rien ne bougerait : on le dit, et le texte reste comme il était
+                self.report({"WARNING"}, f"{o.name} : cette animation demande une police variable, ou une police de Google Fonts qui a plusieurs graisses")
+            elif animate(context, o, self.style, by, out) is None:
                 self.report({"WARNING"}, f"{o.name} : plus assez de place pour cette animation, un calque a {fx.SLOTS} effets au plus")
             else:
-                self.axe(o, *[k for k in AXES if len(PRESETS[self.style]) > 2 and k in PRESETS[self.style][2]])
+                self.axe(o, *axes)
         show(context)
         return {"FINISHED"}
-
 
     def axe(self, o, *cles):
         """Une propriété qui demande une police variable : son axe se règle aussitôt, si la police l'a"""

@@ -14,6 +14,11 @@ for g, (name, D) in R.ours().items():
         ops.comp_new(preset="16_9", fps=25, seconds=4, comp_name=key, color=(.0065, .0075, .0145)); S = C.scene; S.render.resolution_x, S.render.resolution_y = 960, 540; comp.place_camera(S, "2D")
         if g == R.TEXT:
             ops.add_layer(kind="TEXT", color=COUL[g]); o = C.object; o.data.body = "Nemo"; o.data.size = 2.4
+            if key == "@T/WEIGHT":                      # une police qui a plusieurs graisses, prête avant de poser la vague
+                import time
+                from bl_ext.user_default.nemo_kit import axes_ui
+                bpy.context.preferences.system.use_online_access = True; ops.google_font(police="Montserrat", forme="Regular"); axes_ui.demande(o, "wght")
+                while axes_ui.S and axes_ui._attend() is not None: time.sleep(.1)
         else:
             ops.add_layer(kind="ELLIPSE", color=COUL[g]); o = C.object; sp = o.data.splines[0]; sp.bezier_points.add(6)
             for n, p in enumerate(sp.bezier_points):

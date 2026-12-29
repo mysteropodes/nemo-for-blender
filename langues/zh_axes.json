@@ -27,5 +27,6 @@
 "Cette police est abîmée": "此字体已损坏",
 "Trop d'axes à la fois pour cette police : en régler moins": "此字体同时调整的轴过多：请减少",
 "Vague de graisse": "字重波浪",
-"Sorte": "类型"
+"Sorte": "类型",
+"{0} : cette animation demande une police variable, ou une police de Google Fonts qui a plusieurs graisses": "{0}：此动画需要可变字体，或具有多种字重的 Google Fonts 字体"
 }
