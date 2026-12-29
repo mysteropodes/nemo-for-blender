@@ -30,7 +30,7 @@ for kind, fin in (("MP4", ".mp4"), ("PRORES", ".mov"), ("WEBM", ".webm")):
 exporte("jpg", image="JPEG"); ok("JPEG", par() == "moteur 2D" and any(n.startswith("jpg") for n in os.listdir(OUT)), rendu_2d.dernier)
 exporte("seize", image="PNG16"); ok("16 bits : Blender", par() == "Blender" and "8 bits" in rendu_2d.dernier["raison"], rendu_2d.dernier)
 exporte("moitie", size="50"); ok("une autre taille : Blender", par() == "Blender", rendu_2d.dernier)
-cam = sc.camera.data; cam.dof.use_dof = True; exporte("profondeur"); ok("un flou de profondeur : Blender", par() == "Blender" and "profondeur" in rendu_2d.dernier["raison"], rendu_2d.dernier); cam.dof.use_dof = False
+cam = sc.camera.data; cam.dof.use_dof = True; exporte("profondeur"); ok("un flou de profondeur : Blender", par() == "Blender" and any(m in rendu_2d.dernier["raison"] for m in ("profondeur", "depth", "景深")), rendu_2d.dernier); cam.dof.use_dof = False
 sc.compositing_node_group = n = bpy.data.node_groups.new("à moi", "CompositorNodeTree"); exporte("refus"); ok("ce que le moteur ne sait pas : Blender, avec la raison", par() == "Blender" and rendu_2d.dernier["raison"], rendu_2d.dernier); sc.compositing_node_group = None; bpy.data.node_groups.remove(n)
 vrai, repris = film_2d.lit_instants.dessine, []; rendu_2d.REPRISE.append(lambda: repris.append(1))
 def casse(compo, m, f, *k):
