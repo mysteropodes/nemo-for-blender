@@ -225,7 +225,7 @@ impl Moteur {
                 halos::FLOU | halos::LUEUR | halos::DOUX => self.halo(c, &prets.next().ok_or("halo perdu")?)?,
                 0 if c.peinture != 0 && self.recettes.connait(c.peinture) => {
                     let place = Affine::new(c.matrice.map(f64::from));
-                    let faite = self.recettes.pinceau(&self.carte, &self.file, &mut self.rendu, c.peinture, place)?;
+                    let faite = self.recettes.pinceau(&self.carte, &mut self.rendu, c.peinture, place)?;
                     self.plein(c, Some(faite))?;
                 }
                 0 => self.plein(c, None)?,
@@ -337,6 +337,7 @@ impl Moteur {
         let prepare = debut.elapsed().as_secs_f64();
         let [r, v, b, a] = self.fond;
         let fond = Color::from_rgba8(ecran(r), ecran(v), ecran(b), (a.clamp(0.0, 1.0) * 255.0).round() as u8);
+        self.recettes.part(&self.file);
         self.rendu
             .render_to_texture(&self.carte, &self.file, &self.scene, &self.vue, &RenderParams { base_color: fond, width: self.largeur, height: self.hauteur, antialiasing_method: AaConfig::Area })
             .map_err(|e| format!("dessin : {e}"))?;
@@ -349,6 +350,23 @@ impl Moteur {
         }
         let total = debut.elapsed().as_secs_f64();
         Ok([prepare, dessine - prepare, total - dessine, total])
+    }
+
+    /// Des calques dessinés à part, sur rien, dans une image que liront des matières
+    pub fn a_part(&mut self, numero: u32, taille: [u32; 2], calques: &[Calque]) -> Result<(), String> {
+        let plus = self.adaptateur.limits().max_texture_dimension_2d;
+        if taille.iter().any(|t| *t == 0 || *t > plus) {
+            return Err("calque à part de taille impossible".into());
+        }
+        let toute = (self.largeur, self.hauteur);
+        (self.largeur, self.hauteur) = (taille[0], taille[1]);
+        let pile = self.empile(calques);
+        (self.largeur, self.hauteur) = toute;
+        pile?;
+        self.recettes.part(&self.file);
+        let vue = self.recettes.a_part(&self.carte, numero, taille);
+        let r = RenderParams { base_color: Color::from_rgba8(0, 0, 0, 0), width: taille[0], height: taille[1], antialiasing_method: AaConfig::Area };
+        self.rendu.render_to_texture(&self.carte, &self.file, &self.scene, &vue, &r).map_err(|e| format!("dessin à part : {e}"))
     }
 
     /// L'image dessinée part vers la mémoire sans qu'on l'attende

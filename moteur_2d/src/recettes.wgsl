@@ -5,7 +5,7 @@ struct Source {
     taille: vec2<f32>,      // en points
     zoom: vec2<f32>,        // de 0 à 1 sur l'image : × zoom + place donne des points
     place: vec2<f32>,
-    codee: f32,             // 1 : couleurs codées en sRGB
+    codee: f32,             // 1 : couleurs codées en sRGB ; 2 : aussi, et à multiplier par l'opacité avant d'en mêler deux points
     faite: f32,             // 1 : couleurs multipliées par l'opacité
 }
 
@@ -34,7 +34,7 @@ struct Endroit {
 @group(0) @binding(5) var s2: texture_2d<f32>;
 @group(0) @binding(6) var s3: texture_2d<f32>;
 
-const LARGE = 20u;          // nombres par sommet : place, uv, cadre, où, puis trois fois quatre valeurs de la surface
+const LARGE = 22u;          // nombres par sommet : place, uv, cadre, où, trois fois quatre valeurs de la surface, puis l'éloignement (qui multiplie la place) et ce qui dépasse le plan le plus proche
 
 struct Bout {
     @builtin(position) place: vec4<f32>,
@@ -50,7 +50,8 @@ fn sommet(@builtin(vertex_index) n: u32) -> Bout {
     let i = n * LARGE;
     let p = vec2(sommets[i], sommets[i + 1u]) / r.taille;
     var q: Bout;
-    q.place = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
+    let w = sommets[i + 20u];
+    q.place = vec4(p.x * 2.0 - w, w - p.y * 2.0, sommets[i + 21u], w);
     q.un = vec4(sommets[i + 2u], sommets[i + 3u], sommets[i + 4u], sommets[i + 5u]);
     q.deux = vec4(sommets[i + 6u], sommets[i + 7u], 0.0, 0.0);
     q.a = vec4(sommets[i + 8u], sommets[i + 9u], sommets[i + 10u], sommets[i + 11u]);
@@ -59,16 +60,15 @@ fn sommet(@builtin(vertex_index) n: u32) -> Bout {
     return q;
 }
 
-@fragment
-fn point(q: Bout) -> @location(0) vec4<f32> {
+/// Ce que vaut une part carrée d'un point. coin : où elle commence ; part : son côté ; n : lectures par côté
+fn moyenne(q: Bout, coin: vec2<f32>, part: f32, n: i32) -> vec4<f32> {
     let x1 = dpdx(q.un); let y1 = dpdy(q.un);
     let x2 = dpdx(q.deux); let y2 = dpdy(q.deux);
     let xa = dpdx(q.a); let ya = dpdy(q.a);
-    let n = i32(r.finesse);
     var s = vec4(0.0);
     for (var j = 0; j < n; j += 1) {
         for (var i = 0; i < n; i += 1) {
-            let d = (vec2(f32(i), f32(j)) + 0.5) / r.finesse - 0.5;
+            let d = coin + (vec2(f32(i), f32(j)) + 0.5) * part / f32(n) - 0.5;
             let un = q.un + x1 * d.x + y1 * d.y;
             let deux = q.deux + x2 * d.x + y2 * d.y;
             let uv = select(un.xy, q.un.xy, r.fixe > 0.5);
@@ -77,7 +77,18 @@ fn point(q: Bout) -> @location(0) vec4<f32> {
             s += vec4(clamp(c.rgb, vec3(0.0), vec3(1.0)) * a, a);
         }
     }
-    return s / (r.finesse * r.finesse);
+    return s / f32(n * n);
+}
+
+@fragment
+fn point(q: Bout) -> @location(0) vec4<f32> {
+    return moyenne(q, vec2(0.0), 1.0, i32(r.finesse));
+}
+
+/// Des faces qui se recouvrent se départagent quart de point par quart de point : bord à bord, elles ne laissent pas de fil
+@fragment
+fn quart(q: Bout, @builtin(sample_index) e: u32) -> @location(0) vec4<f32> {
+    return moyenne(q, vec2(f32(e & 1u), f32(e >> 1u)) * 0.5, 0.5, max(1, i32(r.finesse) / 2));
 }
 
 // ---------------------------------------------------------------- les images
@@ -96,6 +107,7 @@ fn cru(k: u32, p: vec2<i32>) -> vec4<f32> {
         default: { c = textureLoad(s3, q, 0); }
     }
     if i.codee > 0.5 { c = vec4(dec(c.rgb), c.a); }
+    if i.codee > 1.5 { c = vec4(c.rgb * c.a, c.a); }
     return c;
 }
 
@@ -132,6 +144,7 @@ fn lis1(k: u32, uv: vec2<f32>, bord: u32, net: bool) -> vec4<f32> {
             c = mix(mix(cru(k, b), cru(k, b + vec2(1, 0)), f.x), mix(cru(k, b + vec2(0, 1)), cru(k, b + vec2(1, 1)), f.x), f.y);
         }
     }
+    if i.codee > 1.5 { c = vec4(divise3(c.rgb, vec3(c.a)), c.a); }
     if dehors { c.a = 0.0; if i.faite > 0.5 { c = vec4(0.0); } }
     return c;
 }

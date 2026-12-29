@@ -91,7 +91,7 @@ def _part(compo, o, q, mode):
             p = 0
             if dans:
                 h = Habit(x, m)
-                p = compo.peins(x, m, h, clair) if h.peint else 0
+                p = compo.peins(x, m, h, clair, cle) if h.peint else 0
             opacite = (lambda v=vaut, g=gris: v() * g()) if gris else vaut
             r = _suivi(compo.scene, x, refus.kit("fx_pile").path(flou[0], RAYON[flou[1]]), 0.0) if flou else None
             genre, forme = (PLEIN, m.numero) if not flou else (FLOU, m.numero) if flou[1] != "plume" else (DOUX, compo.plume(x, m))

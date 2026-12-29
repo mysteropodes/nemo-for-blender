@@ -240,6 +240,19 @@ pub unsafe extern "C" fn nm2_moyenne(m: *mut Moteur, sortie: *mut u8) -> i32 {
 }
 
 /// # Safety
+/// `calques` tient `nombre` calques.
+#[no_mangle]
+pub unsafe extern "C" fn nm2_a_part(m: *mut Moteur, numero: u32, largeur: u32, hauteur: u32, nombre: u32, calques: *const Calque) -> i32 {
+    garde(|| {
+        let m = a_moi(m)?;
+        if calques.is_null() || nombre == 0 {
+            return Err("calques absents".into());
+        }
+        m.a_part(numero, [largeur, hauteur], from_raw_parts(calques, nombre as usize))
+    })
+}
+
+/// # Safety
 /// `m` vient de `nm2_ouvre`.
 #[no_mangle]
 pub unsafe extern "C" fn nm2_part(m: *mut Moteur) -> i32 {

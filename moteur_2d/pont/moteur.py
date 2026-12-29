@@ -6,12 +6,12 @@ import numpy as np
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm2_ouvre", P, (U, U)), ("nm2_erreur", U, (P, U)), ("nm2_carte", U, (P, P, U)), ("nm2_fond", None, (P, F, F, F, F)),
           ("nm2_forme", C.c_int32, (P, U, U, P, P, U)), ("nm2_largeurs", C.c_int32, (P, U, U, P)), ("nm2_ajoute", C.c_int32, (P, F, U)), ("nm2_moyenne", C.c_int32, (P, P)),
-          ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_source", C.c_int32, (P, U, U, U, P)), ("nm2_calcul", C.c_int32, (P, U, P)), ("nm2_floute", C.c_int32, (P, U, U, F, U)), ("nm2_part", C.c_int32, (P,)), ("nm2_arrive", C.c_int32, (P, P)), ("nm2_ferme", None, (P,)))
+          ("nm2_peinture", C.c_int32, (P, U, U, U, P, U, P)), ("nm2_image", C.c_int32, (P, U, P, P, P)), ("nm2_source", C.c_int32, (P, U, U, U, P)), ("nm2_calcul", C.c_int32, (P, U, P)), ("nm2_floute", C.c_int32, (P, U, U, F, U)), ("nm2_a_part", C.c_int32, (P, U, U, U, U, P)), ("nm2_part", C.c_int32, (P,)), ("nm2_arrive", C.c_int32, (P, P)), ("nm2_ferme", None, (P,)))
 CALQUE = np.dtype([("forme", "<u4"), ("mode", "<u4"), ("opacite", "<f4"), ("couleur", "<f4", 3), ("matrice", "<f4", 6), ("genre", "<u4"), ("rayon", "<f4"), ("peinture", "<u4"), ("tendu", "<u4")])
 assert CALQUE.itemsize == 64
 PLEIN, FLOU, LUEUR, OUVRE, FERME, PHOTO, DOUX = range(7)                # les genres d'un calque
 LUMIERE, GARDE, PERCE, PLUS_GRAND, UN_SEUL = range(32, 37)      # les modes du moteur, après ceux du kit
-LARGE = 20                                              # nombres par sommet d'une matière calculée par la carte
+LARGE = 22                                              # nombres par sommet d'une matière calculée par la carte
 TEMPS = ("preparation", "dessin", "retour", "total")
 
 
@@ -94,6 +94,10 @@ class Moteur:
         code, valeurs, sommets, lues = code.encode(), np.ascontiguousarray(valeurs, np.float32), np.ascontiguousarray(sommets, np.float32), np.array(lues, np.uint32).reshape(-1, 2)
         d = Demande(code, valeurs.ctypes.data, lues.ctypes.data, sommets.ctypes.data, len(code), valeurs.size, len(lues), len(sommets), (U * 2)(*taille), finesse, fixe + 2 * bouche + 4 * vue, (F * 6)(*matrice))
         self._verifie(self._b.nm2_calcul(self._change(), numero, C.byref(d)))
+
+    def a_part(self, numero, taille, calques):
+        """Des calques dessinés à part, sur rien, dans une image que lira une matière"""
+        self._verifie(self._b.nm2_a_part(self._change(), numero, *taille, len(calques), calques.ctypes.data))
 
     def floute(self, vers, de, ecart, tendu):
         """Une image calculée, adoucie en cloche dans une autre. ecart : en points"""

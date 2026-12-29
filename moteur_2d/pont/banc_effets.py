@@ -6,6 +6,7 @@ import sys
 import numpy as np
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import banc_limites
 import banc_suite
 KIT = next(k for k in bpy.context.preferences.addons.keys() if k.split(".")[-1] == "nemo_kit")
 comp, fx, mattes, footage, layers = (importlib.import_module(f"{KIT}.{n}") for n in ("comp", "fx", "mattes", "footage", "layers"))
@@ -197,9 +198,10 @@ def photos_floues():
     effet(image(.7, -.5, .7, mode="SCREEN"), "blur", rayon=60)
 
 
-for f in (halos, images, degrades, masques, couleurs, contours, photos_floues, *banc_suite.TOUTES):
+SUITE = *banc_suite.TOUTES, *banc_limites.TOUTES
+for f in (halos, images, degrades, masques, couleurs, contours, photos_floues, *SUITE):
     try:
-        f(*[sys.modules[__name__]] * (f in banc_suite.TOUTES))
+        f(*[sys.modules[__name__]] * (f in SUITE))
     except Exception as e:
         import traceback
         traceback.print_exc()

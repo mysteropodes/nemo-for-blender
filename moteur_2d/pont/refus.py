@@ -52,8 +52,10 @@ def compo(s):
         non("la compo n'a pas de caméra")
     c = cam.data
     decor = kit("decor_marques").du(s)                  # une scène 3D : la compo se voit par sa caméra, toujours bien en face
-    if c.type != "ORTHO" and decor is None or kit("fusion_ordre").straight(cam.matrix_world) != 1:
-        non("la compo est en 3D : sa caméra ne la regarde pas à plat et bien en face")
+    if decor is not None and kit("fusion_ordre").straight(cam.matrix_world) != 1:
+        non("la caméra d'une compo qui montre une scène 3D ne la regarde pas bien en face")
+    if c.type not in {"ORTHO", "PERSP"} or c.dof.use_dof:
+        non("la caméra déforme l'image, ou a un flou de profondeur")
     if decor is not None:
         if c.dof.use_dof:
             non("la caméra de la scène 3D a un flou de profondeur, qui toucherait aussi les calques")
@@ -61,7 +63,7 @@ def compo(s):
             non("la scène 3D a un flou de mouvement")
     elif c.sensor_fit != "AUTO" or c.shift_x or c.shift_y or r.pixel_aspect_x != r.pixel_aspect_y or r.use_border or r.resolution_percentage != 100:
         non("cadrage particulier (décalage, pixels non carrés, zone de rendu ou taille réduite)")
-    elif courbes(c):
+    elif courbes(c) - ({"lens", "sensor_width"} if c.type == "PERSP" else set()):
         non("les réglages de la caméra sont animés")
     if v.view_transform != "Standard" or v.look not in {"None", ""} or v.exposure or v.gamma != 1 or v.use_curve_mapping or s.display_settings.display_device != "sRGB":
         non("réglages de couleur autres que ceux d'une compo")
@@ -102,8 +104,8 @@ def calque(s, o):
         non(f"calque de sorte {o.type}", o)
     if o.library or o.override_library:
         non("calque lié à un autre projet", o)
-    if o.get("ak_3d") or o.get("ak_volume"):
-        non("calque 3D", o)
+    if o.get("ak_volume") or o.get("ak_3d") and s.get(kit("decor_marques").MARQUE):
+        non("calque en volume, ou placé parmi les objets d'une scène 3D", o)
     if any(not m.name.startswith("AK ") for m in o.modifiers) or o.particle_systems:
         non(f"modificateur {', '.join(m.name for m in o.modifiers)}", o)
     if o.instance_type != "NONE" or not o.visible_camera or o.is_holdout:

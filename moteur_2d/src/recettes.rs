@@ -11,7 +11,7 @@ const CODE: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 /// Images lues par une matière, au plus
 pub const SOURCES: usize = 4;
 /// Nombres par sommet : LARGE dans recettes.wgsl
-pub const LARGE: usize = 20;
+pub const LARGE: usize = 22;
 /// Une cloche tient au moins sur ce nombre de points
 const FINESSE: f64 = 4.0;
 
@@ -57,15 +57,20 @@ pub struct Calcul<'a> {
 pub struct Recettes {
     commun: wgpu::BindGroupLayout,
     une: wgpu::BindGroupLayout,
+    quatre: wgpu::BindGroupLayout,
     cloche: wgpu::BindGroupLayout,
     faites: HashMap<(String, bool), wgpu::RenderPipeline>,
     bouche: wgpu::RenderPipeline,
+    rassemble: wgpu::RenderPipeline,
     moitie: wgpu::RenderPipeline,
     code: wgpu::RenderPipeline,
     floue: wgpu::RenderPipeline,
-    pixels: HashMap<u32, (wgpu::Texture, [u32; 2])>,
+    /// image, taille, et si c'est un calque que le moteur a dessiné à part
+    pixels: HashMap<u32, (wgpu::Texture, [u32; 2], bool)>,
     calculees: HashMap<u32, Calculee>,
     rien: wgpu::TextureView,
+    /// ce qui reste à confier à la carte : tout part d'un coup, juste avant de dessiner
+    ordres: Option<wgpu::CommandEncoder>,
 }
 
 fn entree(binding: u32, ty: wgpu::BindingType) -> wgpu::BindGroupLayoutEntry {
@@ -77,6 +82,7 @@ fn tampon(ty: wgpu::BufferBindingType) -> wgpu::BindingType {
 }
 
 const LUE: wgpu::BindingType = wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: false }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false };
+const QUARTS: wgpu::BindingType = wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: false }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: true };
 
 fn octets(v: &[f32]) -> &[u8] {
     // SAFETY: des nombres de quatre octets côte à côte
@@ -84,11 +90,16 @@ fn octets(v: &[f32]) -> &[u8] {
 }
 
 fn texture(carte: &wgpu::Device, taille: [u32; 2], niveaux: u32, format: wgpu::TextureFormat, usage: wgpu::TextureUsages) -> wgpu::Texture {
+    taillee(carte, taille, [niveaux, 1], format, usage)
+}
+
+/// Sa taille, ses réductions, et combien de valeurs garde chaque point
+fn taillee(carte: &wgpu::Device, taille: [u32; 2], [niveaux, parts]: [u32; 2], format: wgpu::TextureFormat, usage: wgpu::TextureUsages) -> wgpu::Texture {
     carte.create_texture(&wgpu::TextureDescriptor {
         label: Some("nemo-2d-matiere"),
         size: wgpu::Extent3d { width: taille[0].max(1), height: taille[1].max(1), depth_or_array_layers: 1 },
         mip_level_count: niveaux,
-        sample_count: 1,
+        sample_count: parts,
         dimension: wgpu::TextureDimension::D2,
         format,
         usage,
@@ -111,7 +122,7 @@ fn passe(carte: &wgpu::Device, plans: &[&wgpu::BindGroupLayout], texte: &wgpu::S
         vertex: wgpu::VertexState { module: texte, entry_point: Some(sommet), compilation_options: Default::default(), buffers: &[] },
         primitive: Default::default(),
         depth_stencil: None,
-        multisample: Default::default(),
+        multisample: wgpu::MultisampleState { count: if vue { 4 } else { 1 }, ..Default::default() },
         fragment: Some(wgpu::FragmentState { module: texte, entry_point: Some(point), compilation_options: Default::default(), targets: &[Some(cible)] }),
         multiview_mask: None,
         cache: None,
@@ -137,24 +148,39 @@ impl Recettes {
         let lus = wgpu::BufferBindingType::Storage { read_only: true };
         let mut e = vec![entree(0, tampon(wgpu::BufferBindingType::Uniform)), entree(1, tampon(lus)), entree(2, tampon(lus))];
         e.extend((0..SOURCES as u32).map(|i| entree(3 + i, LUE)));
-        let (commun, une) = (forme(&e), forme(&[entree(0, LUE)]));
+        let (commun, une, quatre) = (forme(&e), forme(&[entree(0, LUE)]), forme(&[entree(0, QUARTS)]));
         let cloche = forme(&[entree(0, LUE), entree(1, tampon(wgpu::BufferBindingType::Uniform))]);
         let module = |nom, t: &str| carte.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(nom), source: wgpu::ShaderSource::Wgsl(t.to_owned().into()) });
+        let q = module("quarts", include_str!("recettes_quarts.wgsl"));
         let (m, f) = (module("passes", include_str!("recettes_passes.wgsl")), module("cloche", include_str!("recettes_cloche.wgsl")));
         let rien = texture(carte, [1, 1], 1, LIN, wgpu::TextureUsages::TEXTURE_BINDING);
         Self {
             bouche: passe(carte, &[&une], &m, ["partout", "bouche"], LIN, false),
+            rassemble: passe(carte, &[&quatre], &q, ["partout", "rassemble"], LIN, false),
             moitie: passe(carte, &[&une], &m, ["partout", "moitie"], LIN, false),
             code: passe(carte, &[&une], &m, ["partout", "code"], CODE, false),
             floue: passe(carte, &[&cloche], &f, ["partout", "cloche"], LIN, false),
             commun,
             une,
+            quatre,
             cloche,
             faites: HashMap::new(),
             pixels: HashMap::new(),
             calculees: HashMap::new(),
             rien: rien.create_view(&Default::default()),
+            ordres: None,
         }
+    }
+
+    /// Confie à la carte tout ce qui attend
+    pub fn part(&mut self, file: &wgpu::Queue) {
+        if let Some(o) = self.ordres.take() {
+            file.submit(Some(o.finish()));
+        }
+    }
+
+    fn prend(&mut self, carte: &wgpu::Device) -> wgpu::CommandEncoder {
+        self.ordres.take().unwrap_or_else(|| carte.create_command_encoder(&Default::default()))
     }
 
     /// Une image dont une matière a besoin : sRGB, opacité non multipliée, première ligne en haut
@@ -163,16 +189,29 @@ impl Recettes {
         if taille.contains(&0) || taille.iter().any(|t| *t > plus) {
             return Err(format!("image de taille impossible : {} × {}", taille[0], taille[1]));
         }
-        if self.pixels.get(&numero).is_none_or(|q| q.1 != taille) {
-            self.pixels.insert(numero, (texture(carte, taille, 1, CODE, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST), taille));
+        if self.pixels.get(&numero).is_none_or(|q| q.1 != taille || q.2) {
+            self.pixels.insert(numero, (texture(carte, taille, 1, CODE, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST), taille, false));
         }
+        self.part(file);                                    // ce qui attend lisait peut-être l'ancienne
         let t = &self.pixels[&numero].0;
         file.write_texture(t.as_image_copy(), pixels, wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(taille[0] * 4), rows_per_image: None }, t.size());
         Ok(())
     }
 
+    /// Où dessiner un calque à part, pour qu'une matière le lise ensuite
+    pub fn a_part(&mut self, carte: &wgpu::Device, numero: u32, taille: [u32; 2]) -> wgpu::TextureView {
+        if self.pixels.get(&numero).is_none_or(|q| q.1 != taille || !q.2) {
+            self.pixels.insert(numero, (texture(carte, taille, 1, CODE, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::STORAGE_BINDING), taille, true));
+        }
+        niveau(&self.pixels[&numero].0, 0)
+    }
+
     fn lie_une(&self, carte: &wgpu::Device, vue: &wgpu::TextureView) -> wgpu::BindGroup {
-        carte.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: &self.une, entries: &[wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(vue) }] })
+        self.lie(carte, &self.une, vue)
+    }
+
+    fn lie(&self, carte: &wgpu::Device, plan: &wgpu::BindGroupLayout, vue: &wgpu::TextureView) -> wgpu::BindGroup {
+        carte.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: plan, entries: &[wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(vue) }] })
     }
 
     fn faite(&mut self, carte: &wgpu::Device, cle: &(String, bool)) -> Result<(), String> {
@@ -183,7 +222,7 @@ impl Recettes {
         let garde = carte.push_error_scope(wgpu::ErrorFilter::Validation);
         let texte = format!("{}{code}", include_str!("recettes.wgsl"));
         let m = carte.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("recette"), source: wgpu::ShaderSource::Wgsl(texte.into()) });
-        let p = passe(carte, &[&self.commun], &m, ["sommet", "point"], LIN, *vue);
+        let p = passe(carte, &[&self.commun], &m, ["sommet", if *vue { "quart" } else { "point" }], LIN, *vue);
         if let Some(e) = pollster::block_on(garde.pop()) {
             return Err(format!("matière que la carte refuse : {e}"));
         }
@@ -228,9 +267,9 @@ impl Recettes {
                 r.extend([w, h, w, h, 0.0, 0.0, 0.0, 1.0]);
                 vues.push(niveau(&q.lin, 0));
             } else {
-                let (t, taille) = self.pixels.get(&l.numero).ok_or("image lue avant d'être envoyée")?;
+                let (t, taille, a_part) = self.pixels.get(&l.numero).ok_or("image lue avant d'être envoyée")?;
                 let [w, h] = taille.map(|v| v as f32);
-                r.extend([w, h, w, h, 0.0, 0.0, 1.0, 0.0]);
+                r.extend([w, h, w, h, 0.0, 0.0, if *a_part { 2.0 } else { 1.0 }, 0.0]);
                 vues.push(niveau(t, 0));
             }
         }
@@ -246,30 +285,34 @@ impl Recettes {
         let e: Vec<_> = e.into_iter().enumerate().map(|(i, resource)| wgpu::BindGroupEntry { binding: i as u32, resource }).collect();
         let liens = carte.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: &self.commun, entries: &e });
         let vers = niveau(&self.calculees[&numero].lin, 0);
-        let mut ordres = carte.create_command_encoder(&Default::default());
+        let mut ordres = self.prend(carte);
         let n = (c.sommets.len() / LARGE) as u32;
-        if c.bouche {
+        if c.bouche || c.vue {
             let t: [_; 2] = std::array::from_fn(|_| texture(carte, c.taille, 1, LIN, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT).create_view(&Default::default()));
-            dessine(&mut ordres, &self.faites[&cle], &liens, &t[0], n);
+            if c.vue {
+                let q = taillee(carte, c.taille, [1, 4], LIN, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT).create_view(&Default::default());
+                dessine(&mut ordres, &self.faites[&cle], &liens, &q, n);
+                dessine(&mut ordres, &self.rassemble, &self.lie(carte, &self.quatre, &q), &t[0], 3);
+            } else {
+                dessine(&mut ordres, &self.faites[&cle], &liens, &t[0], n);
+            }
             dessine(&mut ordres, &self.bouche, &self.lie_une(carte, &t[0]), &t[1], 3);
             dessine(&mut ordres, &self.bouche, &self.lie_une(carte, &t[1]), &vers, 3);
         } else {
             dessine(&mut ordres, &self.faites[&cle], &liens, &vers, n);
         }
-        file.submit(Some(ordres.finish()));
+        self.ordres = Some(ordres);
         Ok(())
     }
 
     /// Refait les réductions d'une matière jusqu'à celle-là
-    fn reduit(&mut self, carte: &wgpu::Device, file: &wgpu::Queue, numero: u32, jusque: u32) -> Result<(), String> {
-        let q = self.calculees.get(&numero).ok_or("matière jamais calculée")?;
-        let mut ordres = carte.create_command_encoder(&Default::default());
+    fn reduit(&mut self, carte: &wgpu::Device, numero: u32, jusque: u32) -> Result<(), String> {
+        let mut ordres = self.prend(carte);
+        let Some(q) = self.calculees.get(&numero) else { return Err("matière jamais calculée".into()) };
         for n in q.reduite..jusque {
             dessine(&mut ordres, &self.moitie, &self.lie_une(carte, &niveau(&q.lin, n)), &niveau(&q.lin, n + 1), 3);
         }
-        if q.reduite < jusque {
-            file.submit(Some(ordres.finish()));
-        }
+        self.ordres = Some(ordres);
         if let Some(q) = self.calculees.get_mut(&numero) {
             q.reduite = q.reduite.max(jusque);
         }
@@ -285,14 +328,14 @@ impl Recettes {
         let q = self.calculees.get(&de).ok_or("matière jamais calculée")?;
         let (taille, place, plus) = (q.taille, q.place, q.lin.mip_level_count() - 1);
         let n = ((ecart / FINESSE).max(1.0).log2().floor() as u32).min(plus);
-        self.reduit(carte, file, de, n)?;
+        self.reduit(carte, de, n)?;
         let pas = f64::from(1u32 << n);
         // réduire puis agrandir adoucit déjà un peu
         let cloche = ((ecart * ecart - (pas * pas - 1.0) / 4.0).max(0.0).sqrt() / pas) as f32;
         let petite = taille.map(|t| (t >> n).max(1));
         let place = place * Affine::scale_non_uniform(f64::from(taille[0]) / f64::from(petite[0]), f64::from(taille[1]) / f64::from(petite[1]));
         self.place(carte, rendu, vers, petite, place);
-        let mut ordres = carte.create_command_encoder(&Default::default());
+        let mut ordres = self.prend(carte);
         let entre = texture(carte, petite, 1, LIN, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT).create_view(&Default::default());
         let (a, b) = (niveau(&self.calculees[&de].lin, n), niveau(&self.calculees[&vers].lin, 0));
         for (lue, ecrite, sens) in [(&a, &entre, [1.0, 0.0]), (&entre, &b, [0.0, 1.0])] {
@@ -303,7 +346,7 @@ impl Recettes {
             let liens = carte.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: &self.cloche, entries: &e });
             dessine(&mut ordres, &self.floue, &liens, ecrite, 3);
         }
-        file.submit(Some(ordres.finish()));
+        self.ordres = Some(ordres);
         Ok(())
     }
 
@@ -312,18 +355,19 @@ impl Recettes {
     }
 
     /// L'image à prendre pour cette place à l'écran, et où la mettre dans la forme
-    pub fn pinceau(&mut self, carte: &wgpu::Device, file: &wgpu::Queue, rendu: &mut Renderer, numero: u32, ecran: Affine) -> Result<(ImageBrush, Affine), String> {
+    pub fn pinceau(&mut self, carte: &wgpu::Device, rendu: &mut Renderer, numero: u32, ecran: Affine) -> Result<(ImageBrush, Affine), String> {
         let q = self.calculees.get(&numero).ok_or("matière jamais calculée")?;
         let m = (ecran * q.place).as_coeffs();
         let points = m[0].hypot(m[1]).max(m[2].hypot(m[3]));       // points de l'écran par point de la matière
         let droite = m[..4] == [1.0, 0.0, 0.0, 1.0] && m[4].fract() == 0.0 && m[5].fract() == 0.0;
         let n = ((1.0 / points.max(1e-6)).log2().round().max(0.0) as u32).min(q.lin.mip_level_count() - 1);
-        self.reduit(carte, file, numero, n)?;
+        self.reduit(carte, numero, n)?;
         let q = self.calculees.get(&numero).ok_or("matière jamais calculée")?;
         let petite = q.taille.map(|t| (t >> n).max(1));
         let place = q.place * Affine::scale_non_uniform(f64::from(q.taille[0]) / f64::from(petite[0]), f64::from(q.taille[1]) / f64::from(petite[1]));
         if q.rendues.get(&n).is_none_or(|r| !r.propre) {
             let lien = self.lie_une(carte, &niveau(&q.lin, n));
+            let mut ordres = self.prend(carte);
             let q = self.calculees.get_mut(&numero).ok_or("matière jamais calculée")?;
             let r = q.rendues.entry(n).or_insert_with(|| {
                 let texture = texture(carte, petite, 1, CODE, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC);
@@ -332,9 +376,8 @@ impl Recettes {
                 Rendue { texture, pinceau: image.into(), propre: false }
             });
             r.propre = true;
-            let mut ordres = carte.create_command_encoder(&Default::default());
             dessine(&mut ordres, &self.code, &lien, &r.texture.create_view(&Default::default()), 3);
-            file.submit(Some(ordres.finish()));
+            self.ordres = Some(ordres);
             rendu.mark_override_image_dirty(&r.pinceau.image);
         }
         let r = &self.calculees[&numero].rendues[&n];

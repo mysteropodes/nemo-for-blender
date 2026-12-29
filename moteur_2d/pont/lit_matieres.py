@@ -17,16 +17,37 @@ CARTE = not os.environ.get("SANS_CARTE")             # pour comparer : les mati�
 NETS = {"FLOOR", "ROUND", "CEIL", "FRACT", "GREATER_THAN", "LESS_THAN", "FLOORED_MODULO", "PINGPONG", "COMPARE"}
 
 
-def _contient(prise, test, vu=None):
+_AMONTS = {}                                            # entrée → les nœuds en amont ; vidé à l'ouverture d'une compo
+
+
+def oublie():
+    """Une autre compo s'ouvre : ses matières ont pu changer"""
+    _AMONTS.clear()
+
+
+def _amonts(prise):
+    """Tous les nœuds en amont, dans l'ordre où on les rencontre. Blender relit tous ses fils à chaque question : une seule fois suffit"""
+    cle = prise.id_data.as_pointer(), prise.as_pointer()
+    if cle not in _AMONTS:
+        L, vu, pile = [], set(), [prise]
+        while pile:
+            s = pile.pop()
+            if isinstance(s, tuple):
+                n = s[0]
+                if n.name in vu:
+                    continue
+                vu.add(n.name)
+                L.append(n)
+                pile += list(n.inputs)[::-1]
+            else:
+                pile += [(l.from_node,) for l in s.links][::-1]
+        _AMONTS[cle] = L
+    return _AMONTS[cle]
+
+
+def _contient(prise, test):
     """Un nœud de cette sorte se trouve-t-il en amont ?"""
-    vu = set() if vu is None else vu
-    for l in prise.links:
-        n = l.from_node
-        if n.name not in vu:
-            vu.add(n.name)
-            if test(n) or any(_contient(s, test, vu) for s in n.inputs):
-                return True
-    return False
+    return any(test(n) for n in _amonts(prise))
 
 
 def _net(n):

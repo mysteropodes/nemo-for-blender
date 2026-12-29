@@ -81,6 +81,7 @@ class Lecture:
 
     def __init__(self, o, marques=None, tenues=None):
         self.o, self.marques, self.tenues, self.points, self._vu = o, marques or {}, tenues or {}, None, {}
+        self._amont = {}                                # entrée → la sortie qui l'alimente : Blender relit tous ses fils à chaque question
         self.nette = False                              # vrai : rendre l'image d'avant son flou
         self._nette = None                              # l'image d'avant son flou, gardée tant que seule la force du flou bouge
         self._sans_flou = None                          # pendant la lecture d'une image floue : les réglages lus comme nuls, pour l'avoir nette
@@ -99,12 +100,15 @@ class Lecture:
     def lit(self, prise, sorte=None):
         """La valeur qui arrive à cette entrée, convertie comme le fait Blender"""
         sorte = sorte or prise.type
-        if not prise.is_linked:
+        qui = prise.as_pointer()
+        if qui not in self._amont:
+            q = prise.links[0].from_socket if prise.is_linked else None
+            self._amont[qui] = q and (q, (q.node.name, q.identifier))
+        if self._amont[qui] is None:
             v, avant = prise.default_value, prise.type
             v = np.array(v, float) if hasattr(v, "__len__") else float(v)
         else:
-            q = prise.links[0].from_socket
-            cle = q.node.name, q.identifier
+            q, cle = self._amont[qui]
             if cle not in self._vu:
                 f = getattr(self, "n_" + q.node.type.lower(), None)
                 if f is None:

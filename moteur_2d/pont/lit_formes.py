@@ -87,6 +87,14 @@ def _releve(m, sorte, quoi, n, large=1, t=np.float32):
 
 
 COPIE = "copie "                                        # devant le nom d'un attribut que porte la copie entière, et non sa surface
+def _bloc(m, nom, champ, n, large=1, t=np.float32):
+    """Un attribut que Blender range d'un bloc : bien plus court que de passer ses points un par un. Absent, il vaut zéro"""
+    a, v = m.attributes.get(nom), np.zeros(n * large, t)
+    if a is not None:
+        a.data.foreach_get(champ, v)
+    return v.reshape(-1, large) if large > 1 else v
+
+
 PARTS = 400                                             # une lettre qui a sa propre opacité fait sa propre forme ; au-delà de ce nombre, ce n'est plus du texte
 
 
@@ -110,12 +118,15 @@ def _valeurs(m, mat, garde, *surface):
     if not lus:
         return [(garde, rien)]
     tout = np.concatenate(list(lus.values()), 1)
-    if (np.ptp(tout[garde], axis=0) == 0).all():
-        rangs, combien = np.zeros(int(garde.sum()), int), 1
+    tout = tout[garde]
+    neuf = np.r_[True, (tout[1:] != tout[:-1]).any(1)]  # les faces d'une même lettre se suivent : une seule suffit à la ranger
+    tete = tout[neuf]
+    if len(tete) == 1:
+        rangs, combien = np.zeros(len(tout), int), 1
     else:
-        _u, rangs = np.unique(tout[garde], axis=0, return_inverse=True)
-        rangs = rangs.ravel()
+        _u, rangs = np.unique(tete, axis=0, return_inverse=True)
         combien = rangs.max() + 1
+        rangs = rangs.ravel()[np.cumsum(neuf) - 1]
     if combien > PARTS:
         return [(garde, dict.fromkeys(_lus(mat)))]
     ou, out = np.flatnonzero(garde), []
@@ -152,12 +163,12 @@ def _maillage(o, m, place, sortie, copie=None):
     nl, nf = len(m.loops), len(m.polygons)
     if not nl or not nf:
         return
-    xyz = _releve(m, m.vertices, "co", len(m.vertices), 3).astype(float)
+    xyz = _bloc(m, "position", "vector", len(m.vertices), 3).astype(float)
     if place is not None:
         P = np.array(place)
         xyz = xyz @ P[:3, :3].T + P[:3, 3]
-    bouts, debut, taille = _releve(m, m.loops, "vertex_index", nl, t=np.int32), _releve(m, m.polygons, "loop_start", nf, t=np.int32), _releve(m, m.polygons, "loop_total", nf, t=np.int32)
-    rangs = _releve(m, m.polygons, "material_index", nf, t=np.int32)
+    bouts, debut = _bloc(m, ".corner_vert", "value", nl, t=np.int32), _releve(m, m.polygons, "loop_start", nf, t=np.int32)
+    taille, rangs = np.diff(debut, append=nl), _bloc(m, "material_index", "value", nf, t=np.int32)
     face = np.repeat(np.arange(nf), taille)
     s = o.material_slots
     for r in np.unique(rangs).tolist():
@@ -171,8 +182,9 @@ def _maillage(o, m, place, sortie, copie=None):
                 raise refus.Refus("forme qui n'est pas à plat")
             tailles, points = _sans_miettes(*contours(xyz[:, :2], bouts, debut, taille, garde))
             if len(tailles):
-                uv, L = _uv(m, xyz[:, :2], coins, bouts), [n for n, v in vu.items() if v is None]
-                surface = Surface.prend(m, xyz[:, :2], garde, L) if L or _images(mat) and (uv is None or place is not None) else None
+                images, L = _images(mat), [n for n, v in vu.items() if v is None]
+                uv = _uv(m, xyz[:, :2], coins, bouts) if images else None
+                surface = Surface.prend(m, xyz[:, :2], garde, L) if L or images and (uv is None or place is not None) else None
                 sortie.append((mat, tailles, points, float(z.mean()), uv, vu | propres, surface))
             elif np.ptp(xyz[bouts[coins], :2], axis=0).max() > MIETTE:
                 raise refus.Refus("forme en volume, sans bord")

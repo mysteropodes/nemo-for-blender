@@ -3,13 +3,15 @@ ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit 
 import numpy as np
 import bpy
 try:
-    from . import lit_effets, lit_formes, lit_instants, lit_masques, lit_plume, lit_video, refus
+    from . import lit_effets, lit_formes, lit_instants, lit_masques, lit_matieres, lit_perspective, lit_plume, lit_video, refus
     from .moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import lit_effets
     import lit_formes
     import lit_instants
     import lit_masques
+    import lit_matieres
+    import lit_perspective
     import lit_plume
     import lit_video
     import refus
@@ -38,6 +40,7 @@ class Compo:
         self.largeur, self.hauteur = r.resolution_x, r.resolution_y
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
         self.objets, self._morceaux, self._numeros, self._attente, self._images, self._blocs = [], {}, {}, {}, [], {}
+        self._reglee, self.peints, self._vus, self.pres = {}, {}, {}, 0.0   # {image: (habit, clarté)} ; ce que montre déjà chaque chose préparée pour un calque penché ; le plan le plus proche que voit la caméra
         self._eteint, self._sales, self._note = lit_formes.Eteint(), set(), None
         self.instants = lit_instants.Instants(scene)
         try:
@@ -113,6 +116,11 @@ class Compo:
         self._attente[n] = "forme", [4], [(0, 0), (l, 0), (l, h), (0, h)]
         return n
 
+    def attends(self, n, cle, quoi):
+        """Met ceci dans ce qui part au moteur, sauf s'il l'a déjà. cle : de quoi le reconnaître ; None s'il faut le refaire"""
+        if cle is None or self._vus.get(n) != cle:
+            self._vus[n], self._attente[n] = cle, quoi
+
     def plume(self, o, q):
         """La même forme, avec la largeur de son bord progressif à chaque point"""
         n = self._numero(("plume", q.numero))
@@ -127,18 +135,36 @@ class Compo:
         self._attente[n] = "forme", [4], [(x0 - l, y0 - l), (x1 + l, y0 - l), (x1 + l, y1 + l), (x0 - l, y1 + l)]
         return n
 
-    def peins(self, o, q, habit, clarte=False):
+    def peins(self, o, q, habit, clarte=False, qui=None):
         """Le numéro de l'image qui remplit ce morceau ; refaite à chaque image si ses réglages sont animés"""
         q.habille = True
         n = self._numero(("image", q.numero, o.session_uid, clarte))
+        self.peints[n] = habit, clarte
+        vif = bool(habit.lus() & refus.courbes(o) or habit.anime or habit.flou)
+        if habit.calcul(clarte):                        # la carte s'en charge, une fois connue sa taille à l'écran
+            self._images.append([n, habit, clarte, None, vif, self.place(o, o) if qui is None else qui, self._pour])
+            return n
+        avant, self._attente[n] = habit.empreinte(), ("image", *habit.image(clarte))
+        if vif:
+            self._images.append([n, habit, clarte, avant, vif, None, self._pour])
+        return n
+
+    def images_de(self, numeros):
+        return [q for q in self._images if q[0] in numeros]
+
+    def prepare(self, q, points):
+        """Fait calculer cette image si elle n'est plus la bonne. points : de l'écran, pour une unité du calque"""
+        n, habit, clarte, avant, vif, _qui, _pour = q
         c = habit.calcul(clarte)
         if c:
-            avant, self._attente[n] = c.etapes(self, n)
-        else:
-            avant, self._attente[n] = habit.empreinte(), ("image", *habit.image(clarte))
-        if habit.lus() & refus.courbes(o) or habit.anime or habit.flou:
-            self._images.append([n, habit, clarte, avant])
-        return n
+            if c.regle(points) or vif or avant is None:
+                q[3], etapes = c.etapes(self, n)
+                if q[3] != avant or avant is None or self._reglee.get(n) != c.palier:
+                    self._attente[n], self._reglee[n] = etapes, c.palier
+            return
+        q[3] = habit.empreinte()
+        if q[3] is None or q[3] != avant:               # une vidéo plus lente que la compo montre deux fois la même image
+            self._attente[n] = "image", *habit.image(clarte)
 
     def place(self, x, o):
         """Le rang de la place d'un cache, lu à la hauteur du calque qu'il découpe"""
@@ -161,18 +187,19 @@ class Compo:
         if not self._sales:
             return
         allure = lambda o: [(q.matiere, q.z, q.uv is None, lit_formes.signe(q.marques)) for q in self._morceaux[o]]
-        avant = {o: allure(o) for o in self._sales}
+        habille = lambda o: any(q.habille for q in self._morceaux[o])
+        avant = {o: (allure(o), habille(o)) for o in self._sales}
         for o in self._sales:
             self._releve(o)
         self._sales.clear()
-        change = {o for o, L in avant.items() if allure(o) != L or len(L) > 1 or any(q.habille for q in self._morceaux[o])}
+        change = {o for o, (L, peint) in avant.items() if peint or allure(o) != L or len(L) > 1}
         if change:
             self._monte(change)
 
     # ---------------------------------------------------------------- les lignes
     def _bloc(self, o):
         """Les lignes d'un calque, avec son mode de fusion, ses masques et ses caches"""
-        self._images = [i for i in self._images if i[1].o not in {o, *lit_masques.sources(o)}]
+        self._pour, self._images = o, [i for i in self._images if i[6] is not o]      # un même cache peut servir à plusieurs calques
         q = lit_effets.lignes(self, o, self._morceaux[o], lambda: self.silhouette(o))
         for x in q:
             x.qui = self.place(o, o) if x.qui is o else x.qui
@@ -219,7 +246,7 @@ class Compo:
         self._matrices = np.empty(self._combien * 16, np.float32)
         self._caches, self._voiles = np.empty(self._combien, bool), np.empty(self._combien, bool)
         self._cadre(self._oeil())
-        self._camera_fixe = self.decor is None and not self._remue(self.scene.camera)
+        self._camera_fixe = self.decor is None and not self._remue(self.scene.camera) and not refus.courbes(self.scene.camera.data)
 
     def _lit(self, i, x):
         t = self.tout
@@ -252,8 +279,9 @@ class Compo:
         l, h = self.largeur, self.hauteur
         if c.data.type == "ORTHO" and self.decor is None:
             k = max(l, h) / c.data.ortho_scale
-            self._objectif = np.array([[k, 0, 0, l / 2], [0, -k, 0, h / 2], [0, 0, 0, 1]], np.float64)
+            self._objectif, self.pres = np.array([[k, 0, 0, l / 2], [0, -k, 0, h / 2], [0, 0, 0, 1]], np.float64), 1e-6
             return
+        self.pres = c.data.clip_start
         dg = bpy.context.view_layer.depsgraph
         P = np.array(c.evaluated_get(dg).calc_matrix_camera(dg, x=l, y=h), np.float64)[[0, 1, 3]]
         self._objectif = np.array([[l / 2, 0, l / 2], [0, -h / 2, h / 2], [0, 0, 1]], np.float64) @ P
@@ -264,7 +292,7 @@ class Compo:
 
     # ---------------------------------------------------------------- une image
     def _poses(self):
-        """→ (matrices des places dans l'œil, visibles). Lève Refus si la pile n'est plus à plat"""
+        """→ (du plan de chaque place à l'écran, et au monde ; visibles ; calques visibles, du plus loin au plus près). Lève Refus si deux se confondent"""
         O = self.scene.objects
         if len(O) != self._combien:
             raise refus.Refus("la compo a changé : l'ouvrir de nouveau")
@@ -284,47 +312,61 @@ class Compo:
         V, vu = self._vue @ M, ~cache
         vu[:n] &= ~vide
         vu[n:] &= vu[self._dessus[n:]]
-        if (np.abs(V[vu, 2, :2]) > 1e-5).any():
-            raise refus.Refus("un calque penche : il n'est plus à plat")
-        z = (V[:, 2, 3] + V[:, 2, 2] * self._z)[:n][vu[:n]]
-        if (np.diff(z) < 1e-6).any():
-            raise refus.Refus("deux calques sont à la même hauteur, ou ont changé d'ordre")
+        V[np.abs(V[:, 2, :2]).max(1) < 1e-5, 2, :2] = 0
+        penche = V[:, 2, :2].any(1)
+        droit = not penche[vu].any()
+        z = (V[:, 2, 3] + V[:, 2, 2] * self._z if droit else V[:, 2, 3])[:n]
+        rang = np.flatnonzero(vu[:n])
+        rang = rang[np.argsort(z[rang], kind="stable")]
+        if (np.diff(z[rang]) < 1e-6).any():
+            raise refus.Refus("deux calques sont à la même hauteur")
+        if not droit:
+            lit_perspective.verifie(self.scene, self.objets)
         self._niveaux = M[:n, 2, 3] + M[:n, 2, 2] * self._z[:n]
         V[:, :, 3] += V[:, :, 2] * self._z[:, None]     # le plan du calque
         V[n:, 2] = V[self._dessus[n:], 2]
-        return V, vu
+        K = V[:, :3][:, :, [0, 1, 3]]
+        for i in np.flatnonzero(vu[n:] & (penche[n:] | penche[self._dessus[n:]])) + n:
+            O = V[self._dessus[i]]
+            X = self._vue @ M[i]
+            K[i] = lit_perspective.plan_du_cache(O, X)[:3]
+        return self._objectif @ np.concatenate([K, np.broadcast_to([[[0.0, 0.0, 1.0]]], (len(K), 1, 3))], 1), K, vu, rang
 
     def image(self):
         """Les calques de l'image courante, du bas vers le haut. Le tableau rendu resservira à l'image suivante"""
         self._rafraichit()
         for i, x in self._vifs:
             self._lit(i, x)
-        for q in self._images:
-            n, habit, clarte, avant = q
-            c = habit.calcul(clarte)
-            if c:
-                q[3], etapes = c.etapes(self, n)
-                if q[3] != avant:
-                    self._attente[n] = etapes
-                continue
-            q[3] = habit.empreinte()
-            if q[3] is None or q[3] != avant:           # une vidéo plus lente que la compo montre deux fois la même image
-                self._attente[n] = "image", *habit.image(clarte)
-        V, vu = self._poses()
-        E = self._objectif @ V[:, :, [0, 1, 3]]         # bien en face, l'éloignement est le même partout sur un calque
-        if (E[vu, 2, 2] <= 0).any():
-            raise refus.Refus("un calque est derrière la caméra")
-        E = E[:, :2] / np.where(E[:, 2:, 2:] > 0, E[:, 2:, 2:], 1.0)
+        E, K, vu, rang = self._poses()
+        n = len(self.objets)
+        H, fuit = E, lit_perspective.biais(E) & vu
+        rang = rang[fuit[rang] | (E[rang, 2, 2] > self.pres)]    # le reste est derrière la caméra
+        E = E[:, :2] / np.where(E[:, 2:, 2:] > 0, E[:, 2:, 2:], 1.0)      # bien en face, l'éloignement est le même partout sur un calque
         E = np.concatenate([E, np.eye(2, 3)[None]])     # la dernière place : l'image elle-même
+        points = np.linalg.norm(E[:, :, :2], axis=1).max(1)
+        for q in self._images:
+            if q[5] is None or vu[q[5]] and not (fuit[q[5]] or fuit[self._dessus[q[5]]]):      # un calque caché attend, un calque penché s'y prend autrement
+                self.prepare(q, points[q[5]] if q[5] is not None else 0)
         A = E[self._qui]
         for i, d in self._decale:
             A[i, :, 2] += A[i, :, :2] @ d()
         self.tout["matrice"] = A.transpose(0, 2, 1).reshape(-1, 6)
-        garde = vu[:len(self.objets)][self._maitres]
-        self.hauteurs = self._niveaux[self._maitres[garde]]
-        n = int(garde.sum())
-        np.compress(garde, self.tout, out=self.calques[:n])
-        return self.calques[:n]
+        if fuit[:n].any():
+            debut = np.searchsorted(self._maitres, np.arange(n + 1))
+            L = [(j, np.arange(debut[j], debut[j + 1])) for j in rang.tolist()]
+            L = [(j, lit_perspective.penche(self, self.objets[j], q, H, K) if fuit[j] else self.tout[q]) for j, q in L]
+            self.hauteurs = np.repeat(self._niveaux[[j for j, _q in L]], [len(q) for _j, q in L])
+            return np.concatenate([q for _j, q in L]) if L else self.calques[:0]
+        if len(rang) == n and (np.diff(rang) > 0).all():
+            ordre = slice(None)
+        else:
+            place = np.full(n, n)
+            place[rang] = np.arange(len(rang))
+            ordre = np.argsort(place[self._maitres], kind="stable")[:int((place[self._maitres] < n).sum())]
+        self.hauteurs = self._niveaux[self._maitres[ordre]]
+        q = self.tout[ordre]
+        self.calques[:len(q)] = q
+        return self.calques[:len(q)]
 
     def attend(self):
         """Reste-t-il des formes ou des images à envoyer ?"""
@@ -366,6 +408,7 @@ def ouvre(scene):
         w.scene = scene
     refus.kit("empile").sync_stack(scene)               # la hauteur de chacun, comme avant un rendu
     scene.frame_set(scene.frame_current)
+    lit_matieres.oublie()
     c = Compo(scene)
     try:
         c.image()                                       # un calque penché ou deux calques confondus se disent dès l'ouverture
