@@ -8,6 +8,7 @@ from .units import T
 hover = None                                           # zone sous la souris, pour l'allumer au dessin
 guide = None                                           # image aimantée pendant un geste
 offset = None                                          # TimeOffset en cours : (image, écart)
+tire = False                                           # des clés choisies sont en train d'être tirées
 
 
 def draw(context, p, X, rows, subs, y_top, words):
