@@ -10,7 +10,7 @@ from .paint import MOD as ENCRE
 from .units import T
 
 # ce que Blender ou le kit y écrit en passant, et qui ne dit rien de l'image : ce qui dépend de l'image affichée y rendrait l'empreinte changeante
-TOUS = {"rna_type", "name_full", "session_uid", "tag", "preview", "asset_data", "original", "library", "library_weak_reference", "override_library", "animation_data", "use_fake_user", "use_extra_user", "users"}
+TOUS = {"rna_type", "is_runtime_data", "name_full", "session_uid", "tag", "preview", "asset_data", "original", "library", "library_weak_reference", "override_library", "animation_data", "use_fake_user", "use_extra_user", "users"}
 SAUF = {
     "Object": {"name", "matrix_world", "matrix_local", "matrix_basis", "dimensions", "bound_box", "hide_viewport", "hide_render", "hide_select", "display_type", "motion_path", "active_material", "active_material_index", "active_shape_key",
                "active_shape_key_index", "use_mesh_mirror_x", "show_name", "show_axis", "show_bounds", "show_in_front", "show_texture_space", "children", "users_collection", "users_scene", "mode",
@@ -53,7 +53,7 @@ _props = {}                                             # sorte de chose → ses
 
 
 class Fiche:
-    __slots__ = ("fixe", "refs", "table", "entier", "temps", "histoire", "greffes", "mots", "dure", "liens")
+    __slots__ = ("fixe", "refs", "table", "entier", "temps", "histoire", "greffes", "mots", "dure", "liens", "film")
 
 
 # un nombre qui ne vaut que pour cette séance (le numéro d'un élément) : écrit entre deux signes qu'aucun texte lu ne contient, il s'enlève de l'empreinte durable
@@ -212,8 +212,9 @@ class _Lecture:
                 self.liste(nom, v, fond)
             else:
                 v = _plat(v) if tableau else tuple(sorted(v)) if isinstance(v, set) else v
-                if nom in CHEMINS and v.startswith("//"):       # enregistrer le projet récrit les chemins : c'est le même fichier
-                    v = bpy.path.abspath(v, library=x.id_data.library)
+                if nom in CHEMINS and v[:1] != "<":     # enregistrer le projet, ou le déplacer, récrit les chemins : c'est le même fichier
+                    q = bpy.path.abspath(v, library=x.id_data.library)
+                    v = os.path.realpath(q) if os.path.isabs(q) else v
                 mots.append((nom, self.libre(p, nom, v)))
         if not _change(k):
             self.propres(x, p)
@@ -441,4 +442,5 @@ def fiche(x, a, b, mots=False):
     f.table = np.concatenate(T_, 1) if T_ else None
     f.refs = {r for r in L.refs if r is not None and r != x and not (r.name.startswith(fusion_ordre.NAME))}
     f.temps, f.histoire, f.greffes, f.mots = L.temps, L.histoire, L.greffes, L.mots if mots else None
+    f.film = isinstance(x, bpy.types.Image) and x.source in {"MOVIE", "SEQUENCE"}
     return f

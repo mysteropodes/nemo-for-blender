@@ -4,7 +4,7 @@ Avec, la valeur vit dans une propriété du calque et trois contraintes natives 
 Ce qui est attaché au calque suit donc tout seul, et le rendu marche sans Nemo Kit."""
 import bpy
 from mathutils import Vector
-from . import ancre, cles_vers, physique_notes, reperes, tl_data, units
+from . import ancre, au_calme, cles_vers, physique_notes, reperes, tl_data, units
 from .ancre import HOME, KEY, NAME, PATH, SIDE, on, point
 from .comp import PX
 from .pivot_place import _offset, shift
@@ -196,7 +196,7 @@ def watch(context, o):
 def field(i):
     """Champs du panneau Propriétés"""
     def get(o):
-        return now(o)[i]
+        return au_calme.montre(("ancre", o.session_uid), lambda: now(o))[i]
 
     def write(o, v):
         from .pivot_place import able

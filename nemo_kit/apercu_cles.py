@@ -1,5 +1,6 @@
 """L'aperçu en mémoire : la clé de chaque image. Deux images de même clé sont la même image ; un changement ne change que les clés des images qu'il touche, et l'annuler les rend.
 Dans le doute (Blender signale un changement que les fiches ne voient pas), la clé change : une image fausse est pire qu'une image à refaire."""
+import itertools
 import time
 import bpy
 import numpy as np
@@ -7,16 +8,19 @@ from . import apercu_fiche, dossier, fusion_ordre, precomp, temps_lecture, tl_vu
 from .apercu_fiche import bref
 from .units import T, backstage, gesture, in_comp
 
-_fiches, _sales, _leves, _doutes = {}, set(), set(), {}
-_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "yeux": None}
+_fiches, _sales, _leves, _doutes = {}, set(), {}, {}
+_passagers = {}                                         # {élément: ce dont on doutait avant} : un calque animé déplacé sans clé. Changer d'image le remet en place, et le doute s'en va
+_numeros = itertools.count(1)                           # un doute n'a jamais le numéro d'un autre : ses images ne servent qu'à lui
+_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "yeux": None, "sauve": 0.0}
+FORME, PLACE, TEINTE = 1, 2, 4                          # ce que Blender dit avoir refait d'un élément
 _carte = {}                                             # la dernière rendue : {"quoi": de quoi elle dépend, "cles": {image: clé}}
 
 
 def oublie():
     """Autre projet, ou kit éteint : rien ne reste"""
-    for x in (_fiches, _sales, _leves, _doutes, _carte):
+    for x in (_fiches, _sales, _leves, _doutes, _passagers, _carte):
         x.clear()
-    _etat.update(version=_etat["version"] + 1, tout=True, image=None, muet=0)       # un calcul coupé en plein milieu laisserait tout muet : plus aucun changement ne se verrait
+    _etat.update(version=_etat["version"] + 1, tout=True, image=None, muet=0, sauve=0.0)       # un calcul coupé en plein milieu laisserait tout muet : plus aucun changement ne se verrait
 
 
 class muet:
@@ -38,7 +42,7 @@ def _change(scene, dg=None):
     if _etat["muet"] or dg is None or not _fiches or not in_comp(scene) or backstage(scene):
         return
     yeux, sur = [scene.render.preview_pixel_size, scene.ak_channel, scene.ak_exposure, scene.ak_see_shot, scene.ak_flot.look, *(o.hide_viewport for o in scene.objects)], False
-    doute = yeux == _etat["yeux"]                       # montrer ou cacher un calque, régler la barre sous la compo, fait tout recalculer à Blender : une raison connue
+    doute = yeux == _etat["yeux"] and time.perf_counter() > _etat["sauve"]       # montrer ou cacher un calque, régler la barre sous la compo, fait tout recalculer à Blender : une raison connue
     _etat["yeux"] = yeux
     seule = len(dg.updates) == 1                        # une scène est signalée avec chacun de ses calques : le doute, s'il y en a un, porte sur eux
     for u in dg.updates:
@@ -55,7 +59,7 @@ def _change(scene, dg=None):
             # une scène ou un calque sans rien de recalculé : une sélection, un œil, un réglage d'interface. Sa fiche se relit, et décidera seule
             if u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading and not isinstance(x, bpy.types.Object):
                 if doute and (seule or not isinstance(x, bpy.types.Scene)) and not isinstance(x, bpy.types.GreasePencil) and getattr(x, "type", "") != "GREASEPENCIL":      # un dessin se lit en entier : rien n'y échappe
-                    _leves.add(x.session_uid)
+                    _leves[x.session_uid] = _leves.get(x.session_uid, 0) | FORME * u.is_updated_geometry | PLACE * u.is_updated_transform | TEINTE * u.is_updated_shading
             elif isinstance(x, (bpy.types.Object, bpy.types.Scene)):
                 continue
         sur = True
@@ -66,10 +70,16 @@ def _change(scene, dg=None):
 @bpy.app.handlers.persistent
 def _annule(*_a):
     """Après une annulation tout est relu : ce qui n'a pas changé retrouve ses images. Ce dont on doutait reste douteux"""
-    for k in _doutes:
-        _doutes[k] += 1
+    for L in (_doutes, _passagers):
+        L.update({k: next(_numeros) for k, n in L.items() if n})
     _leves.clear()
     _etat.update(version=_etat["version"] + 1, tout=True)
+
+
+@bpy.app.handlers.persistent
+def _enregistre(*_a):
+    """Enregistrer fait tout recalculer à Blender, un peu après aussi : une raison connue. Tout est relu, et ce qui n'a pas changé garde ses images"""
+    _etat.update(version=_etat["version"] + 1, tout=True, sauve=time.perf_counter() + 2)
 
 
 def ombre():
@@ -93,13 +103,14 @@ def _a_jour(scene, vl, plage, fin):
         _sales.update(_fiches)
         _etat.update(plage=plage, tout=False)
         _etat["change"] = True
-    neuf, vus, todo = _etat.setdefault("neuf", set()), set(), [scene, *scene.objects]
+    _rassure(scene)
+    neuf, vus, todo = _etat.setdefault("neuf", set()), {}, [scene, *scene.objects]
     while todo:
         x = todo.pop()
         k = x.session_uid
         if k in vus or isinstance(x, bpy.types.Scene) and x != scene or x.name.startswith(fusion_ordre.NAME):
             continue
-        vus.add(k)
+        vus[k] = x
         f = _fiches.get(k)
         if f is None or k in _sales:
             if fin is not None and time.perf_counter() > fin:
@@ -114,8 +125,14 @@ def _a_jour(scene, vl, plage, fin):
         del _fiches[k]
         neuf.add(k)
     if _leves and not neuf and not _etat.pop("change", False) and _etat["image"] == scene.frame_current:
-        for k in _leves & vus:                          # Blender a refait quelque chose, et rien de ce qu'on sait lire n'a changé
-            _doutes[k] = _doutes.get(k, 0) + 1
+        L = [k for k in _leves.keys() & vus.keys() if not _filme(vus[k], _leves[k])]      # Blender a refait quelque chose, et rien de ce qu'on sait lire n'a changé
+        passe = all(_leves[k] & PLACE and not _leves[k] & TEINTE for k in L) and any(_decale(scene, vus[k]) for k in L)
+        for k in L:
+            if passe:
+                _passagers.setdefault(k, _doutes.get(k, 0))
+            else:
+                _passagers.pop(k, None)
+            _doutes[k] = next(_numeros)
     if neuf:
         _etat["version"] += 1
     _etat.pop("change", None)
@@ -124,6 +141,26 @@ def _a_jour(scene, vl, plage, fin):
     _sales.clear()
     neuf.clear()
     return True
+
+
+def _filme(x, refait):
+    """Une matière qui montre une vidéo : Blender la dit refaite à tout propos (vue recentrée, calque choisi). Sa fiche la lit en entier, et fait foi"""
+    if isinstance(x, bpy.types.Object):
+        M, su = [s.material for s in x.material_slots], not refait & PLACE
+    else:
+        M, su = [x] if isinstance(x, bpy.types.Material) else getattr(x, "materials", ()), refait == TEINTE
+    return su and any(_fiches[k].film for m in M if m for k in _suite(m.session_uid))
+
+
+def _rassure(scene):
+    """L'image a changé : ce qui avait été déplacé sans clé est revenu à sa place"""
+    if _passagers and _etat["image"] != scene.frame_current:
+        for k, n in _passagers.items():
+            _doutes.pop(k, None)
+            if n:
+                _doutes[k] = n
+        _passagers.clear()
+        _etat["version"] += 1
 
 
 def _suite(k):
@@ -220,6 +257,7 @@ def calcule(scene, vl, a, b, vue, mot=_mot, rang=int):
 def carte(scene, vl, a, b, vue, budget=None):
     """{image: clé} de a à b, vues ainsi. None : pas encore prêt (budget, en secondes, dépassé). {} : cette compo ne se garde pas"""
     quoi = scene.session_uid, vl.name, a, b, vue
+    _rassure(scene)
     if _carte.get("quoi") == (*quoi, _etat["version"]) and not _sales and not _etat["ombre"]:
         return _carte["cles"]
     plage = min(a, scene.frame_start), max(b, scene.frame_end)
@@ -260,7 +298,6 @@ def en_attente(scene):
     """Un réglage animé a-t-il été changé sans poser de clé ? Changer d'image le perdrait"""
     if _etat["plage"] is None or scene.frame_subframe:
         return True
-    i = scene.frame_current - _etat["plage"][0]
     todo, vus = [scene, *scene.objects], set()
     while todo:
         x = todo.pop()
@@ -269,24 +306,32 @@ def en_attente(scene):
             continue
         vus.add(x.session_uid)
         todo.extend(f.refs)
-        if f.table is None or not 0 <= i < len(f.table) or f.temps and temps_lecture.used(scene):
-            continue
-        pilotes = {(d.data_path, d.array_index) for d in x.animation_data.drivers} if x.animation_data else set()
-        for y in [x, *([x.node_tree] if getattr(x, "node_tree", None) else [])]:
-            for fc in T().curves_of(y):
-                if fc.mute or (fc.data_path, fc.array_index) in pilotes:
-                    continue
-                try:
-                    v = y.path_resolve(fc.data_path)
-                    v = v[fc.array_index] if hasattr(v, "__len__") and not isinstance(v, str) else v
-                except (ValueError, IndexError, TypeError):
-                    continue
-                if isinstance(v, float) and abs(v - fc.evaluate(scene.frame_current)) > 1e-3 * max(1, abs(v)):
-                    return True
+        if _decale(scene, x):
+            return True
     return False
 
 
-HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post", _annule))
+def _decale(scene, x):
+    """Un réglage animé de cet élément n'a pas la valeur de sa courbe"""
+    f, i = _fiches.get(x.session_uid), scene.frame_current - _etat["plage"][0]
+    if f is None or f.table is None or not 0 <= i < len(f.table) or f.temps and temps_lecture.used(scene):
+        return False
+    pilotes = {(d.data_path, d.array_index) for d in x.animation_data.drivers} if x.animation_data else set()
+    for y in [x, *([x.node_tree] if getattr(x, "node_tree", None) else [])]:
+        for fc in T().curves_of(y):
+            if fc.mute or (fc.data_path, fc.array_index) in pilotes:
+                continue
+            try:
+                v = y.path_resolve(fc.data_path)
+                v = v[fc.array_index] if hasattr(v, "__len__") and not isinstance(v, str) else v
+            except (ValueError, IndexError, TypeError):
+                continue
+            if isinstance(v, float) and abs(v - fc.evaluate(scene.frame_current)) > 1e-3 * max(1, abs(v)):
+                return True
+    return False
+
+
+HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post", _annule), ("save_pre", _enregistre), ("save_post", _enregistre), ("save_post_fail", _enregistre))
 
 
 def branche(on):

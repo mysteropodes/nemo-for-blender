@@ -71,6 +71,7 @@
 - A .jsx script finds an installed font by its name (such as ArialMT) even if no layer uses it yet.
 - Every frame of an exported ProRes now says its colors (Rec. 709), not only the file: some players showed wrong tints.
 - In a render, the opacity or an effect setting driven by an expression no longer shows, now and then, the value of the frame before when an expression also moves the layer.
+- The same goes for the view and its preview: a value driven by an expression is always the one of its frame.
 - Sending colored strokes to a drawing that had no stroke color no longer turns its other strokes white.
 - **Brightness and Contrast** on an effects layer now does what it does on a layer: it counted a hundred times too little.
 - The shadow of a layer turned in 3D stays behind it: depending on the angle, it covered the layer.
