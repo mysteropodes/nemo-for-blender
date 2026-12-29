@@ -26,7 +26,10 @@ def _rend(scene):
 
 def _assombri(scene):
     """Sur un fond transparent, une compo que le kit rend par tranches (un mode de fusion, un bloc…) sort avec ses couleurs multipliées deux fois par leur transparence : ses bords sont un peu plus sombres. Le moteur donne la même image"""
-    return scene.render.film_transparent and (fusion.wanted(scene) or bool(fusion.films(scene)))
+    if not scene.render.film_transparent or not (fusion.wanted(scene) or fusion.films(scene)):
+        return False
+    objs = fusion.drawn(scene, lambda o: True)          # « wanted » regarde tout le fichier : une autre compo a peut-être un mode de fusion, pas celle-ci
+    return bool(objs and fusion.program(scene, objs, fusion.straight(scene.camera.matrix_world) or 1))
 
 
 class Film:
@@ -37,12 +40,12 @@ class Film:
         self.ici = scene.frame_current
         _pret(scene)
         self.compo = self.moteur = self.decor = None
+        self.assombri = _assombri(scene)                # avant que la compo s'ouvre, comme le kit avant un rendu
         try:
             self.compo = lit_compo.ouvre(scene)
             self.moteur = m = Moteur(bibliotheque(), self.compo.largeur, self.compo.hauteur)
             self.octets, self.nombres = m.sortie.copy(), np.empty(m.sortie.size, np.float32)
             m.fond(*self.compo.fond)
-            self.assombri = _assombri(scene)
             self.compo.envoie(m)
             self.decor = tranches_3d.Tranches(self.compo, m, 16) if self.compo.decor else None
         except BaseException:

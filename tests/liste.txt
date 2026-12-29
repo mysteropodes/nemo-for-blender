@@ -115,6 +115,7 @@ l t_rendu_fil
 l t_rendu_2d
 l t_flou_2d
 l t_fusion_duree
+l t_fusion_ailleurs
 l t_diag_scenes
 l t_comps_etape
 l t_comps_dessin
