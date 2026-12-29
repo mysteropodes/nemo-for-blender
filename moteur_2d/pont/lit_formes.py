@@ -278,14 +278,21 @@ class Montre:
     def __init__(self, objets):
         self.caches = [o for o in objets if o.hide_viewport]
 
-    def __enter__(self):
+    def leve(self):
         for o in self.caches:
             o.hide_viewport = False
-        bpy.context.view_layer.update()
+        if self.caches:
+            bpy.context.view_layer.update()
 
-    def __exit__(self, *_a):
+    def rend(self):
         for o in self.caches:
             o.hide_viewport = True
+
+    def __enter__(self):
+        self.leve()
+
+    def __exit__(self, *_a):
+        self.rend()
 
 
 class Eteint:

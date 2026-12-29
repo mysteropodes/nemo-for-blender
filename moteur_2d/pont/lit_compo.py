@@ -3,7 +3,7 @@ ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit 
 import numpy as np
 import bpy
 try:
-    from . import lit_effets, lit_formes, lit_instants, lit_masques, lit_matieres, lit_perspective, lit_plume, lit_video, refus
+    from . import lit_effets, lit_formes, lit_instants, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus
     from .moteur import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 except ImportError:                                     # lancé par un script, hors d'un paquet
     import lit_effets
@@ -12,6 +12,7 @@ except ImportError:                                     # lancé par un script, 
     import lit_masques
     import lit_matieres
     import lit_perspective
+    import lit_pile
     import lit_plume
     import lit_video
     import refus
@@ -30,7 +31,6 @@ class Compo:
         objets = [o for o in ordre.drawn(scene, lambda o: True) if o.type != "EMPTY" or o.instance_type != "NONE"]
         caches = {x for o in objets for x in lit_masques.sources(o)}
         objets = [o for o in objets if refus.kit("caches").DRAWN not in o]
-        refus.pile(scene, objets)
         self.decor = refus.kit("decor_marques").du(scene)        # le calque qui montre une scène 3D (tranches_3d.py)
         self.calques_kit = sorted((o for o in objets if o != self.decor), key=ordre.level)
         for o in self.calques_kit:
@@ -40,19 +40,27 @@ class Compo:
         self.largeur, self.hauteur = r.resolution_x, r.resolution_y
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
         self.objets, self._morceaux, self._numeros, self._attente, self._images, self._blocs = [], {}, {}, {}, [], {}
+        self.pile = None                                # les dossiers d'un bloc et les calques d'effets, s'il y en a (lit_pile.py)
+        self._plumes = set()                            # les masques dont la largeur du bord se calcule ici
         self._reglee, self.peints, self._vus, self.pres = {}, {}, {}, 0.0   # {image: (habit, clarté)} ; ce que montre déjà chaque chose préparée pour un calque penché ; le plan le plus proche que voit la caméra
-        self._eteint, self._sales, self._note = lit_formes.Eteint(), set(), None
+        self._eteint, self._leve, self._sales, self._note = lit_formes.Eteint(), lit_formes.Montre(()), set(), None
         self.instants = lit_instants.Instants(scene)
         try:
             tous = {*self.calques_kit, *caches}
             for o in tous:
                 self._eteint.prend(o, {lit_masques.CACHE, *(m.name for _i, _k, m in lit_effets.halos(o))})
+            self._decoupe = {x: {o for o in self.calques_kit if x in lit_masques.sources(o)} for x in caches}
+            self._vivants_caches = [x for x in caches if lit_masques.vif(x)]
+            self._leve = lit_formes.Montre([x for x in self._vivants_caches if "hide_viewport" not in refus.courbes(x)])
+            self._leve.leve()
             with lit_formes.Montre(tous):
                 for o in tous:
                     self._releve(o)
             self._vivants = [o for o in self.calques_kit if refus.courbes(o.data) or any(m.show_viewport for m in o.modifiers)]
             self._dormaient = set()
             self._monte()
+            plan = lit_pile.plan(self, objets)
+            self.pile = lit_pile.Pile(self, plan) if plan else None
             bpy.app.handlers.frame_change_post.append(self._ecoute)
             self._note = self._ecoute
         except BaseException:
@@ -67,6 +75,9 @@ class Compo:
 
     def ferme(self):
         self._eteint.rend()
+        self._leve.rend()
+        if self.pile:
+            self.pile.ferme()
         self.instants.ferme()
         lit_video.ferme()
         if self._note:
@@ -113,7 +124,7 @@ class Compo:
         """Un rectangle qui couvre l'image"""
         n = self._numero("écran")
         l, h = self.largeur, self.hauteur
-        self._attente[n] = "forme", [4], [(0, 0), (l, 0), (l, h), (0, h)]
+        self.attends(n, (l, h), ("forme", [4], [(0, 0), (l, 0), (l, h), (0, h)]))
         return n
 
     def attends(self, n, cle, quoi):
@@ -123,6 +134,7 @@ class Compo:
 
     def plume(self, o, q):
         """La même forme, avec la largeur de son bord progressif à chaque point"""
+        self._plumes.add(o)
         n = self._numero(("plume", q.numero))
         self._attente[n] = "forme", *lit_plume.garnit(o, q)
         return n
@@ -184,15 +196,18 @@ class Compo:
         self._sales |= self._dormaient - dort
         self._sales -= dort
         self._dormaient = dort
+        self._sales.update(self._vivants_caches)
         if not self._sales:
             return
         allure = lambda o: [(q.matiere, q.z, q.uv is None, lit_formes.signe(q.marques)) for q in self._morceaux[o]]
-        habille = lambda o: any(q.habille for q in self._morceaux[o])
+        habille = lambda o: o in self._plumes or any(q.habille for q in self._morceaux[o])
         avant = {o: (allure(o), habille(o)) for o in self._sales}
-        for o in self._sales:
-            self._releve(o)
+        with lit_formes.Montre(self._sales & set(self._vivants_caches)):
+            for o in self._sales:
+                self._releve(o)
         self._sales.clear()
         change = {o for o, (L, peint) in avant.items() if peint or allure(o) != L or len(L) > 1}
+        change = {o for x in change for o in (x, *self._decoupe.get(x, ())) if o in self._blocs}
         if change:
             self._monte(change)
 
@@ -351,6 +366,8 @@ class Compo:
         for i, d in self._decale:
             A[i, :, 2] += A[i, :, :2] @ d()
         self.tout["matrice"] = A.transpose(0, 2, 1).reshape(-1, 6)
+        if self.pile:
+            return self._par_blocs(rang, fuit, H, K)
         if fuit[:n].any():
             debut = np.searchsorted(self._maitres, np.arange(n + 1))
             L = [(j, np.arange(debut[j], debut[j + 1])) for j in rang.tolist()]
@@ -367,6 +384,21 @@ class Compo:
         q = self.tout[ordre]
         self.calques[:len(q)] = q
         return self.calques[:len(q)]
+
+    def _par_blocs(self, rang, fuit, H, K):
+        """L'image d'une compo qui a des dossiers d'un bloc ou des calques d'effets"""
+        if (np.diff(rang) < 0).any():
+            refus.non("des calques penchés passent l'un devant l'autre, avec un dossier d'un bloc ou un calque d'effets")
+        debut = np.searchsorted(self._maitres, np.arange(len(self.objets) + 1))
+        rangs = {self.objets[j]: j for j in rang.tolist()}
+
+        def lignes(o):
+            j = rangs.get(o)
+            if j is None:
+                return self.calques[:0]
+            q = np.arange(debut[j], debut[j + 1])
+            return lit_perspective.penche(self, o, q, H, K) if fuit[j] else self.tout[q]
+        return self.pile.monte(lignes)
 
     def attend(self):
         """Reste-t-il des formes ou des images à envoyer ?"""

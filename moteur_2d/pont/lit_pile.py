@@ -1,0 +1,197 @@
+"""Ce qui se compose d'un bloc : les dossiers qui ont leur propre mode ou leur propre opacité, et les calques d'effets, qui agissent sur l'image de ce qui est dessous.
+La pile du kit (fusion_ordre.program) devient une suite de repères entre les calques ; sans eux, elle reste une simple liste et rien ici ne sert."""
+import numpy as np
+import bpy
+try:
+    from . import refus
+    from .lit_calculs import carre
+    from .lit_etages import Etages
+    from .moteur import CALQUE, FERME, OUVRE, PLEIN
+    from .noeuds_ecran import RecetteEcran, vaut
+except ImportError:                                     # lancé par un script, hors d'un paquet
+    import refus
+    from lit_calculs import carre
+    from lit_etages import Etages
+    from moteur import CALQUE, FERME, OUVRE, PLEIN
+    from noeuds_ecran import RecetteEcran, vaut
+
+DROITE = 1, 0, 0, 1, 0, 0
+
+
+def repere(genre, mode=0, opacite=1.0):
+    r = np.zeros(1, CALQUE)
+    r["genre"], r["mode"], r["opacite"] = genre, mode, opacite
+    return r
+
+
+def plan(compo, objets):
+    """→ [calque, "(", ("dim", contrôles), (")", mode), ("fx", calque d'effets, tout en bas ?), …] du bas vers le haut, ou None s'il n'y a que des calques posés un par un"""
+    s, F, C = compo.scene, refus.kit("fusion_ordre"), refus.kit("fx_calques")
+    z, ordre, out, simple = {o: F.level(o) for o in objets}, refus.kit("fusion_modes").ORDER, [], True
+    for op in F.program(s, objets) or [(-F.FAR, F.FAR, None)]:
+        if op != "(" and len(op) == 3 and op[0] != "fx":
+            if isinstance(op[2], tuple):
+                refus.non("une compo posée est filmée par sa propre caméra")
+            if op[2] and op[2].endswith("+"):
+                refus.non(f"mode {op[2][:-1]} qui garde la transparence du dessous")
+            L = sorted((o for o in objets if op[0] <= z[o] < op[1]), key=z.get)
+            if op[2] and any(F.special(o) != op[2] for o in L):     # le mode est celui de leur dossier
+                L, simple = ["(", *L, (")", ordre.index(op[2]))], False
+            out += L
+            continue
+        simple = False
+        if op[0] == ")":
+            if op[1] and op[1].endswith("+"):
+                refus.non(f"mode {op[1][:-1]} qui garde la transparence du dessous")
+            op = ")", ordre.index(op[1] or "NORMAL")
+        out.append(op)
+    loin = F.cuts(s)
+    haut = [o for o in C.adjusts(s) if o not in loin and any(q[2] for q in refus.kit("fx_pile").stack(o))]
+    if simple and not haut:
+        return None
+    if compo.decor or refus.kit("decor_marques").du(s):
+        refus.non("dossier d'un bloc ou calque d'effets, avec une scène 3D dans la compo")
+    return out + [("fx", o, True) for o in haut]
+
+
+class Pile:
+    """Le plan d'une compo et ses calques d'effets, prêts à servir à chaque image"""
+
+    def __init__(self, compo, plan):
+        self.compo, self.plan = compo, plan
+        self.effets = {}
+        try:
+            for op in plan:
+                if isinstance(op, tuple) and op[0] == "fx":
+                    self.effets[op[1]] = Effets(compo, op[1], op[2])
+        except Exception:
+            self.ferme()
+            raise
+
+    def ferme(self):
+        for e in self.effets.values():
+            e.ferme()
+
+    def monte(self, lignes):
+        """lignes(calque) → les siennes, aucune s'il ne se voit pas. → celles de l'image entière"""
+        pile, ici = [], []
+        for op in self.plan:
+            if not isinstance(op, (str, tuple)):
+                q = lignes(op)
+                ici += [q] if len(q) else []
+            elif op == "(":
+                pile.append(ici)
+                ici = []
+            elif op[0] == "dim" and ici:
+                v = 1.0
+                for k in op[1]:
+                    v *= min(1.0, max(0.0, float(k["ak_opacite"]) / 100))
+                ici = [repere(OUVRE, 0, v), *ici, repere(FERME)] if v < 1 else ici
+            elif op[0] == ")":
+                dedans, ici = ici, pile.pop()
+                ici += [repere(OUVRE, op[1]), *dedans, repere(FERME)] if dedans else []
+            elif op[0] == "fx" and (ici or op[2]):
+                ici = self.effets[op[1]].passe(ici, op[2])
+        return np.concatenate(ici) if ici else np.zeros(0, CALQUE)
+
+
+class Effets:
+    """Les effets d'un calque d'effets, l'un après l'autre. Le kit pose ses nœuds dans un groupe à part, effacé à la fermeture : ils ne servent qu'à être lus"""
+
+    def __init__(self, compo, o, racine):
+        self.compo, self.o, self.part = compo, o, vaut(o)
+        self.apart = not racine or compo.fond[3] < 1    # l'image a des trous : une couleur ne doit pas les remplir
+        self.entier = "ak_ctl" in o                     # un dossier : son opacité vient après
+        bacs = bpy.data.node_groups, bpy.data.images
+        self.neufs, avant = [], [set(b) for b in bacs]
+        self.sommets = carre((compo.largeur, compo.hauteur))
+        self.sommets[:, 4:6] = self.sommets[:, 2:4]
+        try:
+            self.etapes = self._etapes()
+        except Exception:
+            self._note(bacs, avant)
+            self.ferme()
+            raise
+        self._note(bacs, avant)
+
+    def _note(self, bacs, avant):
+        self.neufs = [(b, x) for b, a in zip(bacs, avant) for x in b if x not in a]
+
+    def ferme(self):
+        for b, x in self.neufs:
+            b.remove(x)
+        self.neufs = []
+
+    def _etapes(self):
+        """Ce qui déplace ou étale des pixels relit une image finie ; les couleurs qui suivent se calculent avec"""
+        P, C = refus.kit("fx_pile"), refus.kit("fx_comp")
+        F = [q for q in P.stack(self.o) if q[2]]
+        paquets = []
+        for i, sorte, _on in F:
+            if sorte == "blur":
+                paquets.append(("flou", i))
+            elif sorte in {"glow", "mosaic"}:
+                paquets.append(("étages", (i, sorte)))
+            elif sorte in C.SPREAD or sorte in {"tramage", "ascii", "crt", "edges", "cartoon"} or not paquets or paquets[-1][0] != "couleurs":
+                paquets.append(("couleurs" if sorte not in C.SPREAD else "lit", [(i, sorte)]))
+            else:
+                paquets[-1][1].append((i, sorte))
+        if paquets[0][0] == "flou":                     # un flou part d'une image que la carte a calculée
+            paquets.insert(0, ("couleurs", []))
+        if len(paquets) > 1 and paquets[-1][0] == "flou" and not self.entier:
+            paquets.append(("couleurs", []))
+        out = []
+        for n, (g, q) in enumerate(paquets):
+            fin = n == len(paquets) - 1
+            if g == "étages":
+                q = Etages(self.compo, self.o, *q, self.part if fin and not self.entier else None)
+            out.append((g, q if g in {"flou", "étages"} else self._recette(g, q, fin, len(paquets) == 1)))
+        return out
+
+    def _recette(self, genre, F, dernier, seul):
+        C, s = refus.kit("fx_comp"), self.compo.scene
+        g = bpy.data.node_groups.new("NK essai", "CompositorNodeTree")
+        g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        net = refus.kit("net").Net(g)
+        net.apart, taille = self.apart, self.compo.largeur / s.render.resolution_x
+        prise = net("CompositorNodeImage").outputs[0]
+        for i, sorte in F:
+            prise = C.step(net, self.o, i, sorte, prise, s, None if taille == 1 else taille)
+        fin = net("NodeGroupOutput", {0: prise}).inputs[0]
+        r = RecetteEcran(self.o, fin, droite=self.apart and genre == "couleurs", part=None if self.entier or not dernier else self.part, avant=0 if seul else 1)
+        return r
+
+    def passe(self, dessous, racine):
+        """dessous : ce qui est déjà dessiné → la seule ligne qui le remplace, une image qui couvre tout"""
+        c, o = self.compo, self.o
+        if not self.entier and self.part() <= 0:
+            return dessous
+        if racine and c.fond[3] >= 1:
+            fond = repere(PLEIN)
+            fond["forme"], fond["couleur"], fond["matrice"] = c.ecran(), c.fond[:3], DROITE
+            dessous = [fond, *dessous]
+        R, taille = np.concatenate(dessous), (c.largeur, c.hauteur)
+        plat = c._numero(("dessous", o.session_uid))
+        out, cle, ici, calcule = [("a_part", plat, taille, R)], [R.tobytes()], plat, 0
+        for n, (genre, q) in enumerate(self.etapes):
+            vers = c._numero(("effets", o.session_uid, n))
+            if genre == "étages":
+                vers, ordres = q.ordres(lambda j, n=n: c._numero(("effets", o.session_uid, n, j)), ici, calcule, plat)
+                out += ordres
+                cle += [x for d in ordres for x in (d[2], d[5].tobytes())]
+            elif genre == "flou":
+                ecart = c.largeur / c.scene.render.resolution_x * max(0.0, float(o[refus.kit("fx_pile").prop(q, "rayon")])) * CLOCHE_ECRAN
+                out.append(("floute", vers, ici, ecart, True))
+                cle.append(ecart)
+            else:
+                V = q.valeurs()
+                cle.append(V.tobytes())
+                out.append(("calcul", vers, taille, DROITE, q.code, V, [(ici, calcule), (plat, 0)], self.sommets, 1, False, False, False))
+            ici, calcule = vers, 1
+        c.attends(ici, None if c._attente else tuple(cle), out)
+        r = repere(PLEIN)
+        r["forme"], r["peinture"], r["couleur"], r["matrice"] = c.ecran(), ici, 1, DROITE
+        return [r]
+
+
+CLOCHE_ECRAN = 1 / 3                                    # le compositeur va jusqu'à trois écarts types

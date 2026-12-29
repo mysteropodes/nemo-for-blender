@@ -12,7 +12,7 @@ SANS_FORME = {"CAMERA", "LIGHT", "ARMATURE", "LATTICE", "SPEAKER", "LIGHT_PROBE"
 PLATS = {"MESH", "CURVE", "FONT"}
 # les seules propriétés animées que l'essai relit d'une image à l'autre
 SUIVIES = {"location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale", "delta_location", "delta_rotation_euler", "delta_scale", "hide_render", "hide_viewport",
-           '["ak_opacite"]', '["ak_trans"]', '["ak_visible"]'}
+           '["ak_opacite"]', '["ak_trans"]', '["ak_rendu"]', '["ak_visible"]'}
 # les réglages d'une matière unie : tout autre éclat changerait la couleur
 ETEINTS = ("Metallic", "Subsurface Weight", "Transmission Weight", "Coat Weight", "Sheen Weight", "Specular IOR Level", "Thin Film Thickness")
 EPAISSEUR = 1e-4                                        # au-delà, la forme n'est pas à plat
@@ -67,7 +67,7 @@ def compo(s):
         non("les réglages de la caméra sont animés")
     if v.view_transform != "Standard" or v.look not in {"None", ""} or v.exposure or v.gamma != 1 or v.use_curve_mapping or s.display_settings.display_device != "sRGB":
         non("réglages de couleur autres que ceux d'une compo")
-    if s.compositing_node_group is not None and r.use_compositing:
+    if s.compositing_node_group is not None and r.use_compositing and not kit("fx_calques").ours(s):
         non("un effet s'applique à toute la compo")
     if decor is None and not kit("fusion_ordre").plain(s):
         non("le fond n'est pas une couleur unie")
@@ -77,19 +77,6 @@ def compo(s):
         non("un tracé Freestyle est allumé")
     if kit("index").moving(s):
         non("l'ordre des calques change en route")
-
-
-def pile(s, objets):
-    """Le programme du kit : rien d'autre que des calques posés un par un"""
-    for op in kit("fusion_ordre").program(s, objets):
-        if op == "(" or len(op) < 3:
-            non("un dossier est composé d'un bloc ou a son propre mode de fusion")
-        if op[0] == "fx":
-            non("calque d'effets", op[1])
-        if isinstance(op[2], tuple):
-            non("une compo posée est filmée par sa propre caméra")
-        if op[2] and op[2].endswith("+"):
-            non(f"mode {op[2][:-1]} qui garde la transparence du dessous")
 
 
 # ---------------------------------------------------------------- un calque

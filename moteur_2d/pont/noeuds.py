@@ -105,7 +105,7 @@ class Lecture:
             q = prise.links[0].from_socket if prise.is_linked else None
             self._amont[qui] = q and (q, (q.node.name, q.identifier))
         if self._amont[qui] is None:
-            v, avant = prise.default_value, prise.type
+            v, avant = self.propre(prise), prise.type
             v = np.array(v, float) if hasattr(v, "__len__") else float(v)
         else:
             q, cle = self._amont[qui]
@@ -125,6 +125,10 @@ class Lecture:
             return np.repeat(v[..., None], 3, -1)
         return v
 
+    def propre(self, prise):
+        """Ce que vaut une entrée que rien n'alimente"""
+        return prise.default_value
+
     def _varie(self, champ):
         if self.points is None:
             raise Varie
@@ -135,13 +139,13 @@ class Lecture:
         return np.array(q.default_value)[:3]
 
     def n_value(self, n, q):
-        return q.default_value
+        return self.propre(q)
 
     def n_attribute(self, n, q):
         nom = n.attribute_name
         if n.attribute_type in {"OBJECT", "VIEW_LAYER"}:
             chez = (self.o, self.o.data) if n.attribute_type == "OBJECT" else (bpy.context.view_layer, bpy.context.scene)
-            v = 0.0 if self._sans_flou and nom in self._sans_flou else next((x[nom] for x in chez if x is not None and nom in x), 0.0)      # absent, Blender lit zéro
+            v = 1.0 if nom == "ak_exact" else 0.0 if self._sans_flou and nom in self._sans_flou else next((x[nom] for x in chez if x is not None and nom in x), 0.0)      # absent, Blender lit zéro. ak_exact : l'opacité d'un bloc attend son image entière (lit_pile.py)
             v = np.array(v, float) if hasattr(v, "__len__") else float(v)
         elif n.attribute_type == "INSTANCER":
             v = self.marques.get("copie " + nom, 0.0)
@@ -314,9 +318,9 @@ class Lecture:
         return np.where(c > 0, np.power(np.maximum(c, 1e-30), g), c)
 
     def n_hue_sat(self, n, q):
-        c = self.lit(n.inputs["Color"], "RGBA")
+        c = self.lit(next(p for p in n.inputs if p.type == "RGBA"), "RGBA")
         t, s, v = _vers_teinte(c)
-        h, sat, val, k = (self.lit(n.inputs[x], "VALUE") for x in ("Hue", "Saturation", "Value", "Fac"))
+        h, sat, val, k = (self.lit(p, "VALUE") for nom in ("Hue", "Saturation", "Value", "Fac") for p in n.inputs if p.name.startswith(nom))
         t = t + h + .5
         out = np.maximum(_de_teinte(t - np.floor(t), np.clip(s * sat, 0, 1), v * val), 0)
         return c + (out - c) * np.asarray(k)[..., None]

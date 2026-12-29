@@ -65,25 +65,32 @@ def mouvement(b):
     _kit(b, "blur").settle(s)
 
 
-def videos(b):
-    """Une vidéo telle quelle, floue, teintée au ralenti, et une suite d'images"""
+def mire(b):
+    """→ une vidéo et une suite d'images d'essai, à côté du projet"""
     dossier = os.path.join(os.path.dirname(os.path.abspath(b.ARGS[0])), "medias")
     os.makedirs(dossier, exist_ok=True)
     film, suite = os.path.join(dossier, "mire.mp4"), os.path.join(dossier, "mire_%04d.png")
     for taille, sortie in (("1920x1080", ["-pix_fmt", "yuv420p", film]), ("960x540", ["-frames:v", "40", suite])):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s={taille}:r=25:d=4", *sortie], check=True, stdin=subprocess.DEVNULL)
-    s = b.compo("j_videos", (.05, .06, .1))
+    return film, suite % 1
 
-    def pose(chemin, en_suite, *place):
-        avant = set(s.objects)
-        b.footage.add_image(b.C, chemin, en_suite)
-        return b.pose(next(o for o in s.objects if o not in avant), *place)
-    pose(film, False, -.8, .4, .45)
-    b.effet(pose(film, False, .8, .4, .4, .2), "blur", rayon=[0, 60])
-    o = pose(film, False, -.8, -.5, .4)
+
+def filme(b, chemin, en_suite, *place):
+    avant = set(b.C.scene.objects)
+    b.footage.add_image(b.C, chemin, en_suite)
+    return b.pose(next(o for o in b.C.scene.objects if o not in avant), *place)
+
+
+def videos(b):
+    """Une vidéo telle quelle, floue, teintée au ralenti, et une suite d'images"""
+    film, suite = mire(b)
+    b.compo("j_videos", (.05, .06, .1))
+    filme(b, film, False, -.8, .4, .45)
+    b.effet(filme(b, film, False, .8, .4, .4, .2), "blur", rayon=[0, 60])
+    o = filme(b, film, False, -.8, -.5, .4)
     o["ak_stretch"] = 200.0
     b.effet(o, "hue", teinte=90)
-    pose(suite % 1, True, .8, -.5, .4)
+    filme(b, suite, True, .8, -.5, .4)
 
 
 TOUTES = bords_doux, mouvement, videos

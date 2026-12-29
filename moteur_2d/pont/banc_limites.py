@@ -67,4 +67,96 @@ def tordus(b):
     b.effet(b.image(1.2, -.45, .18), "cloneur")
 
 
-TOUTES = espace, bruits, tordus
+def caches(b):
+    """Masques dont le tracé, le bord ou un effet bouge, vidéos comme cache, cache découpé à son tour, opacité tenue par une expression"""
+    s, trace, k = b.compo("n_caches", (.1, .12, .15)), _kit(b, "trace"), b.H / 200
+    film = b.banc_suite.mire(b)[0]
+    b.calque("RECT", (.3, .3, .35), 0, 0, 3)
+
+    def masque(o, sorte, *place, dessin=True, **q):
+        x = b.calque(sorte, (1, 1, 1), *place) if isinstance(sorte, str) else sorte
+        dit = b.mattes.give(b.C, o, x, dessin=dessin, **q)
+        if dit:
+            raise RuntimeError(dit)
+        return x
+
+    def tracer(x, d):
+        """Le tracé passe d'une forme à une autre"""
+        trace.key(x, 1)
+        for i, p in enumerate(x.data.splines[0].bezier_points):
+            v = d[i % len(d)] * k / x.scale.x if x.scale.x else 0
+            for h in (p.co, p.handle_left, p.handle_right):
+                h.x, h.y = h.x + v, h.y - v / 2
+        trace.key(x, b.IMAGES)
+    tracer(masque(b.calque("RECT", (.9, .3, .2), -1.25, .5, .7), "ELLIPSE", -1.25, .5, .5), (.2, 0, -.15, .05))
+    x = masque(b.image(-.4, .5, .8), "RECT", -.4, .5, .4)
+    i = next(r[0] for r in _kit(b, "fx_pile").full(x) if r[1] == "mask")
+    x[f"fx{i}_doux"] = 40 * b.U
+    b.cles(x, f'["fx{i}_ext"]', 0.0, 40 * b.U)
+    tracer(x, (.1, -.05, .05, .15))
+    _kit(b, "fx_build").build(x)
+    x = b.calque("RECT", (1, 1, 1), .45, .5, .5)
+    b.effet(x, "wave", hauteur=[0, 60 * b.U])
+    masque(b.calque("RECT", (.2, .7, .4), .45, .5, .8), x, dessin=False)
+    x = b.calque("ELLIPSE", (1, 1, 1), 1.3, .5, .6)
+    masque(x, "RECT", 1.45, .5, .4, op="SUB")
+    masque(b.calque("RECT", (.9, .8, .2), 1.3, .5, .8), x, dessin=False)
+    for n, (mode, inverse) in enumerate((("ALPHA", False), ("LUMA", False), ("LUMA", True))):
+        masque(b.calque("RECT", (.4, .8, .9), -1.1 + n * .75, -.45, .8), b.banc_suite.filme(b, film, False, -1.1 + n * .75, -.45, .3), dessin=False, mode=mode, invert=inverse)
+    x = b.calque("ELLIPSE", (1, 1, 1), 1.3, -.45, .6)
+    x["ak_opacite"] = 100.0
+    x.driver_add('["ak_opacite"]').driver.expression = "frame"
+    masque(b.calque("RECT", (.8, .4, .9), 1.3, -.45, .8), x, dessin=False)
+    b.mattes.settle(s)
+
+
+def _choisis(b, L):
+    for x in b.C.scene.objects:
+        x.select_set(x in L)
+    b.C.view_layer.objects.active = L[0]
+
+
+def blocs(b):
+    """Dossiers qui se fondent d'un bloc, l'un dans l'autre, avec leur propre opacité"""
+    s = b.compo("o_blocs", (.25, .3, .35))
+    b.calque("RECT", (.8, .5, .2), 0, 0, 1.4)
+
+    def range_(L, mode="NORMAL", opacite=100.0, bloc=False):
+        avant = set(b.D.collections)
+        _choisis(b, L)
+        b.N.folder(do="NEW")
+        c = next(c for c in b.D.collections if c not in avant)
+        k = _kit(b, "precomp").ctl(c)
+        k["ak_opacite"] = 100.0 if isinstance(opacite, list) else opacite
+        if isinstance(opacite, list):
+            b.cles(k, '["ak_opacite"]', *opacite)
+        if bloc:
+            k["ak_bloc"] = 1
+        if mode != "NORMAL":
+            _choisis(b, [k])
+            b.N.set_mode(mode=mode)
+        return c
+    a, d = b.calque("ELLIPSE", (.9, .2, .2), -1.0, .3, .7), b.calque("RECT", (.2, .3, .9), -.7, .1, .6)
+    range_([a, d], "MULTIPLY")
+    a, d = b.calque("ELLIPSE", (.2, .9, .3), .2, .3, .7), b.calque("RECT", (.9, .9, .2), .5, .1, .6, mode="SCREEN")
+    range_([a, d], opacite=[100.0, 20.0], bloc=True)
+    a, d = b.calque("TEXT", (1, 1, 1), 1.1, -.5, .8), b.image(-.6, -.5, .6)
+    range_([a, d], "OVERLAY", opacite=70.0, bloc=True)
+
+
+def reglages(b):
+    """Des calques d'effets : un entre deux calques, à demi opaque, et un qui passe sur toute la compo"""
+    b.compo("p_reglages", (.05, .06, .1))
+    b.image(-.8, .2, .9)
+    b.calque("RECT", (.9, .4, .2), .3, .3, .8)
+    b.N.add_layer(kind="ADJUST")
+    b.effet(b.C.object, "hue", teinte=[0, 180])
+    b.effet(b.C.object, "levels", ib=30, iw=200, gamma=1.4)
+    b.C.object["ak_opacite"] = 70.0
+    b.calque("TEXT", (1, 1, 1), .2, -.4, 1.2)
+    b.N.add_layer(kind="ADJUST")
+    b.effet(b.C.object, "blur", rayon=[0, 20 * b.U])
+    b.effet(b.C.object, "vignette")
+
+
+TOUTES = espace, bruits, tordus, caches, blocs, reglages

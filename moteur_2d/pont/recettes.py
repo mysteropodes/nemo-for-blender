@@ -28,17 +28,23 @@ class Recette:
     """couleur et opacites : les prises à calculer. Après la construction : code, images (à envoyer), places (les attributs que porte chaque sommet), avant (la matière à calculer d'abord, pour un flou)"""
 
     def __init__(self, o, marques, couleur, opacites, sortie="couleur", doux=False, sans=None):
-        self.o, self.marques, self.sans, self._doux = o, marques, sans, doux
-        self.images, self.places, self.avant, self.flou, self.fonctions = [], [], None, None, []
-        self.nette, self.bruite = False, False          # un bord net, ou un tirage par échantillon : plusieurs lectures par point
-        self._prises, self._lignes, self._vu, self._lectures, self._sources = [], [], {}, {}, {}
+        self._vide(o, marques, doux, sans)
         c = self.lit(couleur, "RGBA", ())
         a = " * ".join([self.lit(p, "VALUE", ()) for p in opacites] or ["1.0"])
         if sortie == "clarte":                          # pour un cache : l'opacité seule, multipliée par la luminance
             c, a = "vec3(1.0)", f"({a}) * pow(max(dot({c}, POIDS), 0.0), 1.0 / 2.2)"
         if sortie == "brute":                           # la carte multiplie par l'opacité, or cette couleur l'est déjà
             c = f"divise3({c}, vec3({a}))"
-        self.code = "\n".join([*self.fonctions, "fn recette(e: Endroit) -> vec4<f32> {", *("    " + x for x in self._lignes), f"    return vec4({c}, {a});", "}", ""])
+        self._ecrit(f"vec4({c}, {a})")
+
+    def _vide(self, o, marques=None, doux=False, sans=None):
+        self.o, self.marques, self.sans, self._doux = o, marques, sans, doux
+        self.images, self.places, self.avant, self.flou, self.fonctions = [], [], None, None, []
+        self.nette, self.bruite = False, False          # un bord net, ou un tirage par échantillon : plusieurs lectures par point
+        self._prises, self._lignes, self._vu, self._lectures, self._sources = [], [], {}, {}, {}
+
+    def _ecrit(self, rend):
+        self.code = "\n".join([*self.fonctions, "fn recette(e: Endroit) -> vec4<f32> {", *("    " + x for x in self._lignes), f"    return {rend};", "}", ""])
 
     # ---------------------------------------------------------------- les nombres
     def _lecture(self, pile):

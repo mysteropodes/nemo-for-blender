@@ -15,32 +15,41 @@ CACHE = "AK Cache"                                      # le modificateur du kit
 
 
 def sources(o):
-    """Les calques qui servent de cache à celui-ci"""
-    S = refus.kit("mattes_image").sources
-    return [x for q in refus.kit("caches").live(o) for x in S(q)]
+    """Les calques qui servent de cache à celui-ci, et ceux qui découpent ces caches"""
+    S, out = refus.kit("mattes_image").sources, []
+    for x in (x for q in refus.kit("caches").live(o) for x in S(q)):
+        out += [x, *sources(x)]
+    return out
+
+
+def vif(x):
+    """La forme de ce cache change-t-elle dans le temps ? Masqué, il faut alors le montrer à Blender pour qu'il la calcule"""
+    doux = bord(halos(x))
+    suivi = {refus.kit("fx_pile").path(doux[0], RAYON[doux[1]])} if doux else set()      # la largeur du bord est relue à chaque image
+    return bool(refus.kit("trace").animated(x) or refus.courbes(x.data) or getattr(x.data, "shape_keys", None) or _tenu(x, '["ak_opacite"]')
+                or any(c.startswith('["fx') for c in refus.courbes(x) - suivi))
+
+
+def _tenu(x, chemin):
+    """Une expression tient-elle ce réglage ?"""
+    ad = x.animation_data
+    return bool(ad and any(d.data_path == chemin for d in ad.drivers))
 
 
 def verifie(o, x):
     """Ce cache est-il à la portée de l'essai ?"""
-    c = refus.kit("caches")
     if x.type not in refus.PLATS:
         refus.non(f"cache de sorte {x.type}", o)
-    if c.live(x):
-        refus.non("cache lui-même découpé", o)
-    doux = bord(halos(x))
-    suivi = {refus.kit("fx_pile").path(doux[0], RAYON[doux[1]])} if doux else set()      # la largeur du bord est relue à chaque image
-    if any(c.startswith('["fx') for c in refus.courbes(x) - suivi):
-        refus.non("cache dont un effet est animé", o)
-    if refus.courbes(x.data) or getattr(x.data, "shape_keys", None):
-        refus.non("masque ou cache dont la forme est animée", o)
+    if getattr(x.data, "shape_keys", None) and (bord(halos(x)) or "")[1:2] == ("plume",):
+        refus.non("masque à contour progressif, déformé par des clés de forme de Blender", o)
 
 
 def _suivi(scene, x, chemin, defaut):
     """Une fonction qui donne la valeur de ce réglage à l'image courante. Blender ne recalcule pas un calque masqué : ses clés se lisent directement"""
     nom = chemin[2:-2]
     ad = x.animation_data
-    if ad and any(d.data_path == chemin for d in ad.drivers):
-        refus.non(f"cache dont l'opacité est tenue par une expression ({nom})", x)
+    if _tenu(x, chemin):                                # Blender le calcule : ce cache lui est montré (vif)
+        return lambda: float(x.get(nom, defaut))
     if ad and ad.action:
         for l in ad.action.layers:
             for s in l.strips:
@@ -75,18 +84,19 @@ def _gris(o, x):
     return lambda: float(max(0.0, np.dot(tuple(n.outputs[0].default_value)[:3], (.2126, .7152, .0722)))) ** (1 / 2.2)
 
 
-def _part(compo, o, q, mode):
-    """Les lignes qui posent ce que montre un cache, avec ce mode (0 : par-dessus, à la façon de l'opacité)"""
+def _part(compo, o, q, mode, plan):
+    """plan : le calque dans le plan duquel tout se lit. Les lignes qui posent ce que montre un cache, avec ce mode (0 : par-dessus, à la façon de l'opacité)"""
     M = refus.kit("mattes_image")
     S = M.sources(q)
     coffre = refus.kit("dossier").ctl(q.coll) if q.coll else None
     out = []
     for x in S:
-        cle = compo.place(x, o)                         # ce cache est lu dans le plan du calque qu'il découpe
+        cle = compo.place(x, plan)                         # ce cache est lu dans le plan du calque qu'il découpe
         vaut, clair = _valeur(compo.scene, x, coffre), q.mode == "LUMA"
         dans = M.in_shader(q)
         gris = _gris(o, x) if clair and not dans else None
         flou = bord(halos(x))
+        L = []
         for m in compo.formes_de(x):
             p = 0
             if dans:
@@ -95,37 +105,43 @@ def _part(compo, o, q, mode):
             opacite = (lambda v=vaut, g=gris: v() * g()) if gris else vaut
             r = _suivi(compo.scene, x, refus.kit("fx_pile").path(flou[0], RAYON[flou[1]]), 0.0) if flou else None
             genre, forme = (PLEIN, m.numero) if not flou else (FLOU, m.numero) if flou[1] != "plume" else (DOUX, compo.plume(x, m))
-            out.append(Ligne(genre, cle, forme, mode, opacite, rayon=(lambda r=r: max(0.0, r()) / PX) if r else None, peinture=p, vif=True))
+            L.append(Ligne(genre, cle, forme, mode, opacite, rayon=(lambda r=r: max(0.0, r()) / PX) if r else None, peinture=p, vif=True))
+        if L and refus.kit("caches").live(x):           # un cache lui-même découpé
+            for y in L:
+                y.mode = 0
+            L = enveloppe(compo, x, L, plan)
+            L[0].mode = mode
+        out += L
     if not out:                                         # un cache sans surface ne montre rien
         out.append(Ligne(PLEIN, None, compo.ecran(), mode, lambda: 0.0))
     return out
 
 
-def _entier(compo, o, q, mode, inverse):
+def _entier(compo, o, q, mode, inverse, plan):
     """Un cache comme une seule image, inversée ou non, posée d'un coup"""
-    L = _part(compo, o, q, 0)
+    L = _part(compo, o, q, 0, plan)
     if len(L) == 1 and not inverse:
         L[0].mode = mode
         return L
     if inverse:
-        return [ouvre(mode), Ligne(PLEIN, None, compo.ecran()), *_part(compo, o, q, PERCE), ferme()]
+        return [ouvre(mode), Ligne(PLEIN, None, compo.ecran()), *_part(compo, o, q, PERCE, plan), ferme()]
     return [ouvre(mode), *L, ferme()]
 
 
-def enveloppe(compo, o, lignes):
+def enveloppe(compo, o, lignes, plan=None):
     """Ces lignes, réduites à ce que montrent les masques et les caches du calque"""
-    G = refus.kit("caches").groups(o)
+    G, plan = refus.kit("caches").groups(o), plan or o
     out = [ouvre(), *lignes]
     for g in G:
         out.append(ouvre(GARDE))
         for n, q in enumerate(g):
             retire = q.op == "SUB"
             if n == 0:
-                out += _entier(compo, o, q, 0, bool(q.invert) != retire)
+                out += _entier(compo, o, q, 0, bool(q.invert) != retire, plan)
             elif retire:
-                out += _entier(compo, o, q, GARDE, True) if not q.invert else _entier(compo, o, q, GARDE, False)
+                out += _entier(compo, o, q, GARDE, True, plan) if not q.invert else _entier(compo, o, q, GARDE, False, plan)
             else:
                 mode = {"DIFF": UN_SEUL, "ADD": 0 if q.dessin else PLUS_GRAND}.get(q.op, GARDE)
-                out += _entier(compo, o, q, mode, bool(q.invert))
+                out += _entier(compo, o, q, mode, bool(q.invert), plan)
         out.append(ferme())
     return [*out, ferme()]
