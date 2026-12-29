@@ -812,3 +812,4 @@ f cadrage_ecran
 l t_encre
 p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
+l t_effets_entree

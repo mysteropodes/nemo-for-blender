@@ -2,7 +2,7 @@
 import math
 import threading
 import bpy
-from . import decor_marques, dossier, dossiers_lus, jeu, precomp, tl_data
+from . import decor_marques, dossier, dossiers_lus, finesse, jeu, precomp, tl_data
 from .fx_comp import visibility
 from .reperes import backstage
 
@@ -159,6 +159,8 @@ def refresh_visibility(scene, only=None):
         if jeu.VIEW in o:
             _drawing(o, on, o in say.guides and (_render[0] or not o.get("ak_adjust")), aside, vl)
         elif o.get("ak_adjust"):
+            if finesse.MARQUE in scene and o.ak_duree and at(o) == f and o not in out:
+                on = say(o)[0]                          # ses nœuds suivent déjà son entrée et sa sortie (fx_comp.present) ; écrites ici pendant un export, elles arrivent une image trop tard
             visibility(o, on and not (_render[0] and o in say.guides))
         elif aside:
             _printed(o, on and o not in say.guides)

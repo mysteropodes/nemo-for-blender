@@ -79,6 +79,7 @@
 - The memory of the preview is now chosen from your machine instead of 1 GB; type a number to set it yourself.
 - Playing text layers while they are selected is faster: the panels measured the text eleven times per frame.
 - The first playback of a heavy comp no longer follows the speed of the comp played before it: it goes fast from its first frames.
+- In an export, an effects layer that starts or ends during the film now acts exactly from its first to its last frame; it was one frame late. Comps made before this version keep their picture.
 - Two effects were both called Swirl in English: the one for 3D objects is now Eddies. Expressions that call it Swirl still work.
 - A text animator added by a .jsx script now moves the letters: its properties were written, but not switched on.
 - A .jsx script that writes a setting the layer does not show, such as the threshold of a glow on a shape, no longer stops: the setting is listed in the script's notes.
