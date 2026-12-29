@@ -254,6 +254,7 @@ def menu(self, context):
         l.operator("nemo_kit.time", text="Couper le remappage temporel" if k == "REMAP" and o and "ak_remap" in o else n).do = k
     l.operator("nemo_kit.stretch", text="Étirement temporel…")
     l.operator("nemo_kit.ralenti", text="Ralenti fluide…")
+    l.operator("nemo_kit.ralenti", text="Flou de mouvement d'une vidéo…").flou = 180
 
 
 classes = (AK_OT_time, AK_OT_stretch, AK_MT_remap)

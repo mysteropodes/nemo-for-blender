@@ -35,6 +35,7 @@ class AK_OT_ralenti(bpy.types.Operator):
 
     v: FloatProperty(name="Vitesse", description="50 % : deux fois plus lent, donc deux fois plus long", default=50, min=1, max=400, soft_min=5, soft_max=100, subtype="PERCENTAGE", precision=1)
     images: EnumProperty(name="Images", description="Ce qu'on voit entre deux vraies images", items=IMAGES)
+    flou: FloatProperty(name="Flou de mouvement", description="Ajouter à la vidéo le flou d'un obturateur ouvert plus longtemps, d'après ce qui bouge dans l'image. 0 : aucun ; 180° : celui du cinéma ; 360° : ouvert tout le temps", default=0, min=0, max=720, soft_max=360, precision=0, options={"SKIP_SAVE"})
     son: EnumProperty(name="Son", description="Ce que devient le son de la vidéo", items=SONS)
 
     @classmethod
@@ -45,9 +46,11 @@ class AK_OT_ralenti(bpy.types.Operator):
         src = source(context.object)
         adopt(src, context.scene)
         v = ralenti.vitesse(src)
-        self.v = 50 if abs(v - 100) < .01 else v
+        depuis_flou = self.flou > 0                     # ouverte par « Flou de mouvement d'une vidéo » : la vitesse ne change pas
+        self.v = 50 if abs(v - 100) < .01 and not depuis_flou else v
+        self.flou = src.get(ralenti.FLOU, self.flou)
         self.son = {0: "MUET", 2: "BANDE"}.get(src.get(son_ralenti.SUIT), "VOIX")
-        return context.window_manager.invoke_props_dialog(self, width=320, confirm_text="Ralentir")
+        return context.window_manager.invoke_props_dialog(self, width=320, **({"title": "Flou de mouvement d'une vidéo", "confirm_text": "Ajouter"} if depuis_flou else {"confirm_text": "Ralentir"}))
 
     def draw(self, context):
         l, src = self.layout, source(context.object)
@@ -59,22 +62,30 @@ class AK_OT_ralenti(bpy.types.Operator):
         else:
             l.prop(self, "v")
         l.prop(self, "images")
+        if self.images == "FLUIDE":
+            l.prop(self, "flou", text="Flou de mouvement (°)")
         if src.get("ak_son"):
             l.prop(self, "son")
-        plan = ralenti.prevoit(src, context.scene, self.v) if self.images != "AUCUNE" else None
+        plan = self.plan(src, context.scene)
         if plan:
-            l.label(text=f"{ralenti.combien(src, plan)} images à fabriquer")
+            l.label(text=f"{ralenti.combien(src, plan, self.ajoute())} images à fabriquer")
+
+    def ajoute(self):
+        return self.flou if self.images == "FLUIDE" else 0
+
+    def plan(self, src, scene):
+        return ralenti.prevoit(src, scene, self.v, self.ajoute()) if self.images != "AUCUNE" else None
 
     def execute(self, context):
         src, s = source(context.object), context.scene
-        r = dict(scene=s.name, o=context.object.name, v=self.v, son={"VOIX": 1, "BANDE": 2, "MUET": 0}[self.son], q=None)
+        r = dict(scene=s.name, o=context.object.name, v=self.v, son={"VOIX": 1, "BANDE": 2, "MUET": 0}[self.son], q=None, flou=self.ajoute())
         try:
-            plan = ralenti.prevoit(src, s, self.v) if self.images != "AUCUNE" else None
+            plan = self.plan(src, s)
             if plan is None:                            # rien à fabriquer : à cette vitesse, chaque image de la compo tombe sur une vraie
                 _trouve.update(r)
                 bpy.app.timers.register(partial(_pose, context.window), first_interval=.01)
                 return {"FINISHED"}
-            self.f = ralenti.Fabrique(src, s, plan, self.images == "MELANGE")
+            self.f = ralenti.Fabrique(src, s, plan, self.images == "MELANGE", self.ajoute(), self.v)
         except (Echec, OSError, RuntimeError) as e:
             self.report({"WARNING"}, str(e))
             return {"CANCELLED"}
@@ -144,7 +155,7 @@ class AK_OT_ralenti_pose(bpy.types.Operator):
     def execute(self, context):
         q = dict(_trouve)
         _trouve.clear()
-        ralenti.applique(context, context.scene.objects[q["o"]], q["v"], q["son"], q["q"])
+        ralenti.applique(context, context.scene.objects[q["o"]], q["v"], q["son"], q["q"], q["flou"])
         _redessine()
         return {"FINISHED"}
 
@@ -165,7 +176,8 @@ def _draw():
     text(x + w - px(16), y + px(28), f"{math.floor(k * 100)} %  ·  Échap : arrêter", px(11), encre(DIM), right=True)
 
 
-FIND = [("Ralenti fluide…", "slow motion, ralentir une vidéo, frame blending, pixel motion, interpolation d'images, flux optique, vitesse, time warp", "nemo_kit.ralenti", {}, 0)]
+FIND = [("Ralenti fluide…", "slow motion, ralentir une vidéo, frame blending, pixel motion, interpolation d'images, flux optique, vitesse, time warp", "nemo_kit.ralenti", {}, 0),
+        ("Flou de mouvement d'une vidéo…", "pixel motion blur, force motion blur, motion blur vidéo filmée, traînée, obturateur, shutter", "nemo_kit.ralenti", {"flou": 180.0}, 0)]
 
 
 def register():

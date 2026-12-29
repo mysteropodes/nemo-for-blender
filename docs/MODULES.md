@@ -1,6 +1,6 @@
 # Every file
 
-The 802 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 803 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -49,6 +49,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fla_lu.py` | Un .fla ouvert : son archive, ses scènes, ses symboles, ses calques et ses images clés, tels qu'ils sont écrits |
 | `fla_page.py` | Un .fla lu → ce qu'il faut poser : les calques de chaque scène et de chaque symbole, rangés comme build2d les attend, et le cadre de chaque symbole |
 | `fla_temps.py` | Le mouvement dans un .fla : ce que devient chaque symbole, image ou texte d'une image clé à l'autre |
+| `flou_film.py` | Le flou de mouvement d'une image filmée : la moyenne de ce qui se passe pendant que l'obturateur est ouvert, d'après le mouvement trouvé entre les images (image_entre.py) |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
 | `fusion_modes.py` | Les modes de fusion d'After |

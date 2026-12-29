@@ -5,7 +5,7 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor
 import bpy
 import numpy as np
-from . import fx, image_entre, rangement, remap, son_ralenti, sound, temps_lecture
+from . import flou_film, fx, image_entre, rangement, remap, son_ralenti, sound, temps_lecture
 from .film import Echec, Film
 from .fx_noeuds import image_node
 from .pixels import png, safe
@@ -14,6 +14,7 @@ from .temps_video import BAS, DU_FICHIER, FABRIQUE, HAUT, RALENTI, TOURS, adopt,
 from .video_branche import bind, own
 
 VRAI, VRAI_TEMPS = RALENTI[2:]
+FLOU = "ak_flou_film"                                   # l'obturateur du flou de mouvement ajouté à ces images, en degrés
 MARGE = .5                                              # secondes de vidéo fabriquées en plus à chaque bout, pour pouvoir reprendre la coupe
 PLUS = 16                                               # images fabriquées pour une vraie, au plus
 FIGE = .02                                              # une vitesse plus lente que cela est un arrêt : elle ne demande pas plus d'images
@@ -33,24 +34,30 @@ def vitesse(o):
     return 100 * 100 / max(1, o.get("ak_stretch", 100))
 
 
-def prevoit(o, scene, v):
-    """Les images à fabriquer pour lire cette vidéo à v % → (cadence de la suite, première image utile, dernière, numéros lus dans la suite), ou None si les siennes suffisent.
+def pas_lu(o, scene, v):
+    """Images de la vidéo par image de la compo, là où elle passe le plus lentement"""
+    par = scene.render.fps / scene.render.fps_base
+    if "ak_remap" not in o:
+        return v / 100 * vraie(o)[3] / par
+    a, b = T().span_of(o, scene)
+    d = np.abs(np.diff([now(o, scene, f) for f in range(a, b + 1)])) * par
+    d = d[d > FIGE]
+    return (float(d.min()) if len(d) else 1.0) * vraie(o)[3] / par
+
+
+def prevoit(o, scene, v, flou=0):
+    """Les images à fabriquer pour lire cette vidéo à v %, avec un flou de mouvement ou non → (cadence de la suite, première image utile, dernière, numéros lus dans la suite), ou None si les siennes suffisent.
     Remappée, elle va à la vitesse de ses clés, et seuls les numéros lus demandent une image neuve ; sinon tous (None)"""
     _img, _un, n, ips = vraie(o)
     a, b = T().span_of(o, scene)
     par = scene.render.fps / scene.render.fps_base
     tout = o.get(TOURS, 1) > 1 or temps_lecture.used(scene) and o in temps_lecture.sources(scene)      # en boucle, ou au temps d'un dossier : tout peut servir
     t = np.array([now(o, scene, f) for f in range(a, b + 1)] or [0.0])
-    if "ak_remap" in o:
-        d = np.abs(np.diff(t)) * par
-        d = d[d > FIGE]
-        lent = float(d.min()) if len(d) else 1.0
-    else:
-        lent = v / 100
-    pas = lent * ips / par                              # images de la vidéo par image de la compo
-    if abs(pas - round(pas)) < .005 and round(pas) >= 1:
+    pas = pas_lu(o, scene, v)
+    juste = abs(pas - round(pas)) < .005 and round(pas) >= 1
+    if juste and not flou:
         return None
-    cadence = min(par / lent, ips * PLUS) if pas < 1 else ips * 2
+    cadence = ips if juste else min(ips / pas, ips * PLUS) if pas < 1 else ips * 2
     if tout:
         return cadence, 0, int(n) - 1, None
     lus = set(np.floor(t * cadence + .001).astype(int).tolist()) if "ak_remap" in o else None
@@ -65,13 +72,13 @@ def _bornes(n, ips, plan):
     return bas, max(haut, round(n * k) - 1) if hi == n - 1 else haut      # la dernière image reste à l'écran tout son temps
 
 
-def combien(o, plan):
-    """Nombre d'images qui ne sont pas dans la vidéo"""
+def combien(o, plan, flou=0):
+    """Nombre d'images qui ne sont pas dans la vidéo ; avec un flou, toutes"""
     _img, _un, n, ips = vraie(o)
     bas, haut = _bornes(n, ips, plan)
     j = np.arange(bas, haut + 1)
     x = (j if plan[3] is None else j[np.isin(j, list(plan[3]))]) * ips / plan[0]
-    return int(((abs(x - x.round()) > .001) & (x < n - 1)).sum())
+    return len(x) if flou else int(((abs(x - x.round()) > .001) & (x < n - 1)).sum())
 
 
 def _dossier(o):
@@ -124,9 +131,10 @@ def _clair(a):
 class Fabrique:
     """La suite en cours. Blender lit les vraies images une à une ; celles d'entre deux se calculent à côté, sur plusieurs cœurs"""
 
-    def __init__(self, o, scene, plan, melange=False):
+    def __init__(self, o, scene, plan, melange=False, flou=0, v=100):
         self.img, self.un, self.n, self.ips = vraie(o)
         self.cadence, self.lo, self.hi, self.lus = plan
+        self.flou, self.ouvert = flou, flou_film.ouvert(flou, pas_lu(o, scene, v))
         self.melange, self.rang = melange, self.cadence / self.ips
         self.film, self.d, self.faits, self.ecarts, self.alpha = None, None, 0, {}, None
         self.bas, self.haut = _bornes(self.n, self.ips, plan)
@@ -177,10 +185,34 @@ class Fabrique:
                     if e.coupe and self.agite(i, P):
                         e.emporte()
                 q = e.a_l_instant(t)
-            if self.alpha:
-                q = np.concatenate([q[..., :3] * 255 / np.maximum(q[..., 3:], 1), q[..., 3:]], -1)
-            _ecrit(self.chemin(j), q)
+            self.range(j, q)
         return len(L)
+
+    def floues(self, V, L, i, P):
+        """Comme entre, avec un flou de mouvement. V : les images i - 1 à i + 2, quand elles existent"""
+        E = {}
+
+        def entre(k):
+            if k not in E:
+                E[k] = image_entre.Entre(V[k], V[k + 1]) if k in V and k + 1 in V else None
+                if E[k] and E[k].coupe:
+                    self.ecarts[k] = True, E[k].reste
+                    if self.agite(k, P):
+                        E[k].emporte()
+            return E[k]
+        d = -1
+        for j, t in L:
+            if d >= 0 and self.lus is not None and j not in self.lus:
+                _pareil(self.chemin(d), self.chemin(j))
+                continue
+            d, q = j, flou_film.moyenne(entre, i + t, self.ouvert)
+            self.range(j, V[i] if q is None else q)
+        return len(L)
+
+    def range(self, j, q):
+        if self.alpha:
+            q = np.concatenate([q[..., :3] * 255 / np.maximum(q[..., 3:], 1), q[..., 3:]], -1)
+        _ecrit(self.chemin(j), q)
 
     def etapes(self):
         """Avance d'un pas à chaque tour ; rend la part déjà faite, de 0 à 1"""
@@ -193,12 +225,12 @@ class Fabrique:
         for i in range(self.lo, self.hi + 1):
             if i not in L:
                 continue
-            for k in range(i, min(i + (1 if self.melange else 3), self.hi) + 1):
+            for k in range(max(0, i - 1) if self.flou else i, min(i + (1 if self.melange else 3), self.hi) + 1):
                 if k not in V:
                     V[k] = self.lit(k)
                     P[k] = None if self.melange else image_entre.petite(V[k])
-            V, P = {k: v for k, v in V.items() if k >= i}, {k: v for k, v in P.items() if k >= i - 2}
-            F.append(self.equipe.submit(self.entre, V[i], V.get(i + 1), L[i], i, P))
+            V, P = {k: v for k, v in V.items() if k >= i - (self.flou > 0)}, {k: v for k, v in P.items() if k >= i - 2}
+            F.append(self.equipe.submit(self.floues, V, L[i], i, P) if self.flou else self.equipe.submit(self.entre, V[i], V.get(i + 1), L[i], i, P))
             yield self.faits / self.total
             while len(F) > self.coeurs or F and F[0].done():      # pas trop d'images d'avance : la mémoire se remplirait
                 if F[0].done():
@@ -231,7 +263,7 @@ def rend(o, scene):
         o[DU_FICHIER] = round(o[DU_FICHIER] / o[VRAI_TEMPS][2], 9)
     image_node(o).image = img
     o["ak_first"], o["ak_n"], o["ak_fps"] = int(un), int(n), float(ips)
-    for k in RALENTI:
+    for k in (*RALENTI, FLOU):
         if k in o:
             del o[k]
     bind(o, scene)
@@ -259,7 +291,7 @@ def branche(o, scene, q):
         fx.rebuild(o)
 
 
-def applique(context, o, v, son, q=None):
+def applique(context, o, v, son, q=None, flou=0):
     """Tout ce qui change dans la compo : la vitesse, les images, le son. son : 0 se tait, 1 garde la hauteur, 2 comme une bande"""
     s, src = context.scene, source(o)
     adopt(src, s)
@@ -269,6 +301,8 @@ def applique(context, o, v, son, q=None):
         remap.stretch(context, [o], vitesse(src) / v)
     if q:
         branche(src, s, q)
+        if flou:
+            src[FLOU] = float(flou)
     else:
         rend(src, s)
     sound.settle(s)

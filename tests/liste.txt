@@ -695,6 +695,8 @@ f matiere3d_ecran
 f decor_coupe_ecran
 l t_kitsu
 f ralenti
+l t_flou_film
+f flou_film_ecran
 l t_remarques
 l t_partage_box
 l t_partage_ouvre
