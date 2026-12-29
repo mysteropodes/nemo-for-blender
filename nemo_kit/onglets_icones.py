@@ -6,7 +6,7 @@ TETES = {"AK_PT_project": "FILE_FOLDER", "AK_PT_controls": "SHADERFX", "AK_PT_to
          "AK_PT_queue": "RENDER_ANIMATION", "AK_PT_kbar": "VIEW_ORTHO", "AK_PT_selected": "OPTIONS", "AK_PT_prereglages": "SOLO_ON", "AK_PT_modeles": "ASSET_MANAGER", "AK_PT_scripts": "CONSOLE", "AK_PT_text_presets": "FONT_DATA",
          "AK_PT_commentaires": "GREASEPENCIL", "AK_PT_kitsu": "SEQUENCE", "AK_PT_partage": "COMMUNITY"}                # le volet qui donne son nom à un onglet d'origine
 SEULS = {"AK_PT_pelure": "GHOST_ENABLED", "AK_PT_bouches": "OUTLINER_OB_SPEAKER", "AK_PT_jeu": "RENDERLAYERS", "AK_PT_masques": "MOD_MASK", "AK_PT_expose": "PROPERTIES", "AK_PT_tween": "IPO_EASE_IN_OUT", "AK_PT_tremble": "FORCE_TURBULENCE",
-         "AK_PT_align": "ALIGN_CENTER", "AK_PT_text": "OUTLINER_OB_FONT", "AK_PT_presets": "SHADERFX", "AK_PT_layers": "ADD", "AK_PT_comp": "FILE_MOVIE", "AK_PT_decor": "SCENE_DATA",
+         "AK_PT_align": "ALIGN_CENTER", "AK_PT_text": "OUTLINER_OB_FONT", "AK_PT_presets": "SHADERFX", "AK_PT_layers": "ADD", "AK_PT_comp": "FILE_MOVIE", "AK_PT_decor": "SCENE_DATA", "AK_PT_lumiere": "LIGHT",
          "AK_PT_text_path": "CURVE_DATA", "AK_PT_boite": "MOD_WIREFRAME", "AK_PT_animators": "ANIM_DATA", "AK_PT_scripts_open": "TEXT"}        # les autres, quand on les met seuls dans un onglet
 TEXTE, ICONE = 20, 28                                   # largeur de la bande d'onglets, en points d'interface
 _reglages = lambda: bpy.context.preferences.system

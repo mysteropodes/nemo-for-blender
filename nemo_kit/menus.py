@@ -35,6 +35,7 @@ class AK_MT_new(_M, bpy.types.Menu):
             l.operator("nemo_kit.add_layer", text=t, icon=i).kind = k
         l.operator("nemo_kit.espace", text="Dessin dans l'espace", icon="GREASEPENCIL").do = "NEW"
         l.operator("nemo_kit.camera", text="Caméra", icon="CAMERA_DATA")
+        l.menu("AK_MT_lumiere", icon="LIGHT")
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
         l.menu("AK_MT_comps", icon="SEQUENCE")
         l.separator()

@@ -1,6 +1,6 @@
 # Every file
 
-The 783 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 788 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -127,6 +127,7 @@ The comp, its layers, the effects, the render.
 | `apercu_fiche.py` | L'aperçu en mémoire : la fiche d'un élément du projet (calque, matière, arbre de nœuds, compo) |
 | `apercu_garde.py` | L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit |
 | `apercu_image.py` | L'aperçu en mémoire : prendre la compo à une image donnée, la garder sur la carte graphique, la remontrer |
+| `apercu_objectif.py` | L'aperçu en mémoire d'une compo qui a un flou de profondeur |
 | `apercu_son.py` | L'aperçu en mémoire : le son de la zone lue, monté d'après les bandes de la compo et leurs niveaux, puis rejoué en boucle |
 | `aplats.py` | La matière unie d'un calque : la faire, lire sa couleur |
 | `attache.py` | Changer le parent d'un calque sans rien changer à l'image ni aux clés |
@@ -190,6 +191,7 @@ The comp, its layers, the effects, the render.
 | `dossier_ouvert.py` | Ouvrir un dossier : on n'y voit que lui, et il reçoit les calques créés pendant ce temps |
 | `dossiers_lus.py` | L'arbre des dossiers, dans l'ordre de la timeline : le lire, y retrouver un calque |
 | `drawings.py` | « Dessins » : dans l'onglet Motion, les dessins d'un calque 2D sont une propriété à clés, une clé par dessin |
+| `eclairage.py` | Des lumières qui éclairent les calques, et des calques qui se font de l'ombre |
 | `empile.py` | Poser un calque dans la compo, et tenir la profondeur de tous dans l'ordre de la timeline |
 | `encres.py` | La couleur des dessins d'un calque, rangée avec eux |
 | `entree_sortie.py` | Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py) |
@@ -317,6 +319,7 @@ The comp, its layers, the effects, the render.
 | `kease_appel.py` | Demander à Kease d'appliquer sa courbe |
 | `keylabels.py` | Étiquettes de couleur sur les images clés, comme dans Nemo |
 | `kitsu_plan.py` | Un plan de Kitsu dans une compo : la créer à sa taille et se souvenir de quel plan il s'agit |
+| `lampes.py` | Les lampes d'une compo : les ajouter bien réglées, les tourner vers un calque, et dire quels calques elles éclairent (la matière est dans eclairage.py) |
 | `langue.py` | Interface en français, en anglais ou en chinois, selon la langue de Blender |
 | `layers.py` | Créer et ranger des calques |
 | `lecteur.py` | La partie « Blender sans Nemo Kit » de la vue : sans_kit.py la met bout à bout avec les formules de fusion_modes.py et la vue de fusion.py, et range le tout en clair dans le projet |
@@ -394,6 +397,7 @@ The comp, its layers, the effects, the render.
 | `presets_film.py` | La vignette animée d'un préréglage : douze petites images rendues d'une compo, réunies dans une planche de quatre sur trois |
 | `presets_garde.py` | Garder et reposer un préréglage : des clés, des effets, l'animation d'un calque, des calques entiers ou toute une compo |
 | `presets_rayon.py` | Le rayon des préréglages : les miens, rangés dans de vrais dossiers du disque, et ceux qui sont livrés |
+| `profondeur.py` | Le flou de profondeur entre les calques 3D : net là où l'on fait le point, de plus en plus flou devant et derrière |
 | `projet_liens.py` | Les liens du projet vers ses fichiers : retrouver ceux qui manquent, rassembler tout dans un dossier, retirer ce qui ne sert pas |
 | `projet_lu.py` | Le projet : ses compos, ses médias, ses dossiers, et à quoi chacun sert |
 | `projet_range.py` | Ranger le projet : dossiers, étiquettes, et le rangement automatique |
@@ -555,6 +559,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `dock_onglets.py` | Ce qu'on peut prendre dans une zone pour la déplacer : les points du titre d'un volet, un onglet, le bas de la bande d'onglets pour tout le groupe, l'en-tête de la compo, de la timeline ou de Kease |
 | `docking.py` | La disposition en cours : ses volets sont inscrits à leur place, la fenêtre et les fenêtres détachées la suivent, et ce que l'utilisateur change à la souris y est noté |
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
+| `eclairage_ui.py` | Le volet « Lumière et profondeur » : éclairer des calques, régler une lampe, flouter ce qui est loin du point |
 | `espace_cadre.py` | Le cadre du plan de dessin : la distance de ses bords au centre, qui ne saute jamais, et la grille gardée d'un dessin à l'autre |
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |

@@ -238,6 +238,7 @@ def build(o):
     from .fx_rough import image as rough
     from .fx_reste import leftover
     from .fx_pile import carte
+    from . import eclairage
     fx, size = [s for s in full(o) if s[2]], size_units(next(iter(scenes(o)), bpy.context.scene))
     img = image_node(o)
     for slot in getattr(o, "material_slots", ()):
@@ -312,3 +313,4 @@ def build(o):
         if fine:
             fx_flou_image.shader(net, img, o, fx[:fine], size, color_step, COLORS)
         apply_mode(m)
+    eclairage.branche(o)

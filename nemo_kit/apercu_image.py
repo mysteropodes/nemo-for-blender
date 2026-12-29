@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cadre, apercu_cles, fusion_tranches, fusion_vue, ombres
+from . import anim2d, apercu_cadre, apercu_cles, apercu_objectif, fusion_tranches, fusion_vue, ombres
 from .comp import frame
 from .filmed import films
 from .units import in_comp
@@ -164,6 +164,7 @@ def oublie():
     """Kit éteint, ou autre projet"""
     _libres.clear()
     _gpu.clear()
+    apercu_objectif.oublie()
     _vues[0] = None
 
 
@@ -237,6 +238,14 @@ def _va(scene, at, f, n):
 
 
 def _dessine(scene, at, n, taille, vue, proj, ou, vide=False):
+    """La vue dessinée à part ; avec un flou de profondeur, depuis tout l'objectif"""
+    with ou:
+        if apercu_objectif.voulu(scene):
+            return apercu_objectif.moyenne(scene, at[0].view_layer.depsgraph, n, taille, vue, proj, lambda v, p, k: _une(scene, at, k, taille, v, p, vide))
+        return _une(scene, at, n, taille, vue, proj, vide)
+
+
+def _une(scene, at, n, taille, vue, proj, vide):
     """La vue dessinée à part, en n échantillons, sans ses tracés. vide : le fond reste transparent. Rend la toile : elle resservira"""
     w, _a, r, sp = at
     toile, e = _gpu.get("toile"), scene.evaluated_get(w.view_layer.depsgraph)
@@ -247,7 +256,7 @@ def _dessine(scene, at, n, taille, vue, proj, ou, vide=False):
     avant = e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size
     try:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = n, False, "1"        # la toile a déjà la taille voulue
-        with ou, ombres.sans(scene, e):
+        with ombres.sans(scene, e):
             toile.draw_view3d(scene, w.view_layer, sp, r, vue, proj, do_color_management=True, draw_background=not (vide or _vide(scene)))
     finally:
         e.eevee.taa_samples, sp.overlay.show_overlays, e.render.preview_pixel_size = avant

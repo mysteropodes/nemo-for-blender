@@ -3,7 +3,7 @@ import traceback
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import apercu_cadre, apercu_garde, apercu_image, canvas, viewer
+from . import apercu_cadre, apercu_garde, apercu_image, apercu_objectif, canvas, viewer
 from .units import in_comp
 
 _nuanceur, _poignee = [], None
@@ -90,6 +90,10 @@ def _dessous():
             t = apercu_garde.couverture()
             if t and not reglee(c.scene):
                 couvre(t, c.scene, ici(c))
+            elif apercu_objectif.voulu(c.scene) and not reglee(c.scene):       # au repos, la vue de Blender est nette partout : l'image gardée a le flou
+                t = apercu_garde.gardee(c.scene)
+                if t:
+                    montre(t, c.scene, ici(c))
     except Exception:
         apercu_garde._vie["couvre"] = None
         traceback.print_exc()

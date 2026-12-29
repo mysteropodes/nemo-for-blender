@@ -51,6 +51,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     from .fx_color import color_step
     from .fx_alpha import alpha_step
     from .fx_noeuds import attr
+    from . import eclairage
     m = m or bpy.data.materials.new(name)               # celle d'un projet d'avant les blocs est refaite sur place
     m["ak_interne"] = m["ak_bloc"] = True
     m.surface_render_method = "BLENDED"
@@ -116,6 +117,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     elif kind == "glow":                                # la lueur s'ajoute à ce qu'il y a derrière
         k = net.math("MULTIPLY", al, net.math("MULTIPLY", attr(net, prop(i, "force")), .01))
         sh = net("ShaderNodeAddShader", {0: net("ShaderNodeEmission", {0: color, 1: k}).outputs[0], 1: clear}).outputs[0]
+    elif eclairage.SUR in extra and kind != "shadow":
+        sh = eclairage.nuance(net, color, (al, clear))
     else:
         sh = net("ShaderNodeMixShader", {0: al, 1: clear, 2: net("ShaderNodeEmission", {0: color, 1: 1.0}).outputs[0]}).outputs[0]
     net("ShaderNodeOutputMaterial", {0: sh})
@@ -183,9 +186,9 @@ class Pile:
     """La pile d'un calque pendant qu'elle se monte : ce que chaque effet doit savoir des autres"""
 
     def __init__(self, o, homes, letters, own, img, order, aims):
-        from . import fx_rough
+        from . import eclairage, fx_rough
         self.o, self.homes, self.letters, self.own, self.img, self.aims = o, homes, letters, own, img, aims
-        self.extra = {k if k not in MARKED else f"{k}{i}" for i, k in order if k in {"echo", *MARKED} or k == "tile" and not img}
+        self.extra = {k if k not in MARKED else f"{k}{i}" for i, k in order if k in {"echo", *MARKED} or k == "tile" and not img} | ({eclairage.SUR} if eclairage.est(o) else set())
         self.has_stroke = any(k == "stroke" for _i, k in order)
         self.mat, self.strokes = o.active_material, {}
         self.scene = next(iter(scenes(o)), bpy.context.scene)

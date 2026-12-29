@@ -15,8 +15,8 @@ def instances(scene):
 
 
 def _uni(w):
-    """Le fond uni du kit : une image ou un ciel branchés dessus peuvent, eux, contenir un soleil"""
-    return w is None or bool(w.get("ak_fond")) and not any(i.is_linked for n in w.node_tree.nodes if n.type == "BACKGROUND" for i in n.inputs)
+    """Le fond uni du kit : une image ou un ciel branchés dessus peuvent, eux, contenir un soleil. Le nœud d'eclairage.py, qui l'empêche d'éclairer, ne compte pas"""
+    return w is None or bool(w.get("ak_fond")) and not any(q.from_node.type != "LIGHT_PATH" for n in w.node_tree.nodes if n.type == "BACKGROUND" for i in n.inputs for q in i.links)
 
 
 def inutiles(scene):

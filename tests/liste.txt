@@ -676,6 +676,9 @@ p t_retard
 l t_correction
 f correction_ecran
 f legeres_ecran
+l t_lumieres
+l t_profondeur
+f profondeur_ecran
 p t_decor image,ciel,calques
 p t_decor objectifs,suit,couleurs
 p t_decor retour,gestes,soin

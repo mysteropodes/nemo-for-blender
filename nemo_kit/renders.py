@@ -5,7 +5,7 @@ import struct
 import time
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import export, export_images, finesse, fusion, machine, prores_couleurs, retard, legeres
+from . import export, export_images, finesse, fusion, machine, prores_couleurs, profondeur, retard, legeres
 from .export import KINDS, SPANS, configure
 from .reperes import in_comp
 from .viewer import before_render
@@ -147,6 +147,7 @@ def _ready(s, w, q, out):
         s.frame_start, s.frame_end = a, b
         before_render(s)
         finesse.regle(s, export.pick(q, "finesse"))
+        profondeur.regle(s, export.pick(q, "finesse"))
         export.shrink(s, q)
     except (OSError, RuntimeError) as e:
         print("Nemo Kit, rendu :", e)

@@ -221,6 +221,13 @@ def couverture():
     return q[0]
 
 
+def gardee(scene):
+    """L'image gardée de l'instant où l'on est, si rien n'a changé depuis, ou None"""
+    d = None if _vie["lit"] or gesture() else apercu_cles.derniere(scene)
+    k = d.get(scene.frame_current) if d else None
+    return RESERVE.images[k][0] if k in RESERVE else None
+
+
 def vide():
     """Libère toutes les images"""
     RESERVE.vide()
