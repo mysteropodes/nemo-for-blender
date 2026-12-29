@@ -10,6 +10,7 @@ from .parcours_lecons_calques import blending, masking, nesting, points
 from .parcours_lecons_3d import material3d, objects3d
 from .parcours_lecons_decor import backdrop, framing
 from .parcours_lecons_ecrire import writing
+from .parcours_lecons_frappe import keying
 from .parcours_lecons_lasso import cutting
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lecons_palette import swatches
@@ -349,7 +350,7 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 THEMES = [("Premiers pas", [tour]),
           ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve]),
           ("Composition", [seeing, display, blending, rendering]),
-          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining, writing, swatches]),
+          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining, writing, keying, swatches]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys]),
           ("Animation 2D", [frames2d, cutting, between, cycle, color, backdrop, framing]),
           ("3D", [lighting, objects3d, material3d])]

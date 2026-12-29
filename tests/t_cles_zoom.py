@@ -4,7 +4,7 @@ import numpy as np
 from commun import *
 from bl_ext.user_default.nemo_kit import fx, units
 C, A, T = bpy.context, bpy.ops.nemo_kit, units.T()
-def lay(nom="A"): A.add_layer(kind="RECT", color=(1, .4, 0)); o = C.object; o.name = nom; return o
+def lay(nom="A", genre="RECT"): A.add_layer(kind=genre, color=(1, .4, 0)); o = C.object; o.name = nom; return o
 def cles(o, *V, p="scale", mode="LINEAR"):
     for f, v in V: setattr(o, p, (v,) * 3); o.keyframe_insert(p, frame=f)
     for fc in T.curves_for(o, p):
@@ -40,4 +40,8 @@ def effet():
     for f, v in ((0, 100.0), (30, 2000.0)): o[fx.prop(i, "sx")] = v; o.keyframe_insert(p, frame=f)
     for k in T.curves_for(o, p)[0].keyframe_points: k.interpolation = "LINEAR"
     prend(o); A.keys_zoom(); v = V(o, 0, 30, p); r = v[1:] / v[:-1]; ok("l'échelle d'un effet aussi", np.ptp(r) < .004, (r.min(), r.max()))
-for f in (droit, arriere, doux, choix, bruit, effet): essai(f)
+def facettes():
+    o = lay("O", "TEXT"); cles(o, (0, .1), (30, 90)); prend(o); n = o.data.resolution_u; A.keys_zoom(); r = 90 * 100 / 2 * .7; q = o.data.resolution_u
+    ok("un texte très agrandi reçoit assez de points pour rester rond", n < q <= 200 and r * (1 - np.cos(np.pi / 4 / q)) < .3, (n, q))
+    o = lay("P", "TEXT"); cles(o, (0, .9), (20, 1)); prend(o); n = o.data.resolution_u; A.keys_zoom(); ok("un petit zoom ne perd aucun point", o.data.resolution_u >= n, (n, o.data.resolution_u))
+for f in (droit, arriere, doux, choix, bruit, effet, facettes): essai(f)

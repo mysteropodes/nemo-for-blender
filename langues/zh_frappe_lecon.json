@@ -1,0 +1,13 @@
+{
+"Bonjour à tous": "大家好",
+"Un texte tapé au clavier": "逐字打出的文本",
+"Tape le texte": "打出文本",
+"Dans les préréglages, clique sur Machine à écrire avec curseur. Les lettres arrivent une à une à partir de la tête de lecture.": "在预设中点击“带光标的打字机”。字母从播放头开始逐个出现。",
+"Change le curseur": "更改光标",
+"Dans Forme du curseur, choisis Bloc ou Trait du dessous.": "在“光标形状”中选择“方块”或“下划线”。",
+"Lance la lecture. Le curseur reste allumé pendant la frappe, puis il clignote.": "开始播放。打字时光标常亮，之后开始闪烁。",
+"Les lettres arrivent une à une, suivies d'un curseur qui clignote": "字母逐个出现，后面跟着闪烁的光标",
+"Tape plus vite": "打得更快",
+"Toutes les clés sont choisies. En tenant ‹Alt›, tire la dernière vers la gauche : elles se resserrent.": "所有关键帧都已选中。按住 ‹Alt› 并将最后一个向左拖动，它们会靠得更近。",
+"Change le texte : le curseur suit la dernière lettre.": "更改文本后，光标会跟随最后一个字母。"
+}

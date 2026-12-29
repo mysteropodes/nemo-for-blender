@@ -122,7 +122,8 @@ def charge(s, n=None):
     d = s.ak_perspective
     w, h = s.render.resolution_x, s.render.resolution_y
     D = calcul.croquis(calcul.accorde(d.kind, n) if n else d.kind, w, h, n)
-    D.oeil = d.eye
+    D.oeil = d.pivot[2] * d.eye / d.haut[1] if d.pivot[3] > 0 else d.eye      # vu d'ailleurs, l'œil a bougé : reprendre sa hauteur d'avant
+    d.pivot = (0,) * 11
     ecrit(s, D)
     with muet():
         d.cale = False

@@ -1,0 +1,13 @@
+{
+"Bonjour à tous": "Hello everyone",
+"Un texte tapé au clavier": "Type a text on screen",
+"Tape le texte": "Type the text",
+"Dans les préréglages, clique sur Machine à écrire avec curseur. Les lettres arrivent une à une à partir de la tête de lecture.": "In the presets, click Typewriter with Cursor. The letters appear one by one from the playhead.",
+"Change le curseur": "Change the cursor",
+"Dans Forme du curseur, choisis Bloc ou Trait du dessous.": "In Cursor Shape, choose Block or Underline.",
+"Lance la lecture. Le curseur reste allumé pendant la frappe, puis il clignote.": "Start playback. The cursor stays on while typing, then it blinks.",
+"Les lettres arrivent une à une, suivies d'un curseur qui clignote": "The letters appear one by one, followed by a blinking cursor",
+"Tape plus vite": "Type faster",
+"Toutes les clés sont choisies. En tenant ‹Alt›, tire la dernière vers la gauche : elles se resserrent.": "All the keyframes are selected. Hold ‹Alt› and drag the last one to the left: they move closer together.",
+"Change le texte : le curseur suit la dernière lettre.": "Change the text: the cursor follows the last letter."
+}

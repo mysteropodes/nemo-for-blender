@@ -12,7 +12,7 @@ def forme(nom, V, F, m, x, uv=False):
     return o
 def monde():
     """Trois plaques grises face à la caméra, une compo dont la moitié gauche est rouge puis verte, la droite vide"""
-    s = D.scenes[0]; [D.objects.remove(o) for o in list(D.objects)]; [D.materials.remove(m) for m in list(D.materials)]; s.name = "Vitrine"; s.world = None; s.frame_start, s.frame_end, s.render.fps = 0, 4, 25; s.view_settings.view_transform = "Standard"
+    s = D.scenes[0]; [D.objects.remove(o) for o in list(D.objects)]; [D.materials.remove(m) for m in list(D.materials)]; s.name = "Vitrine"; [s.__delitem__(k) for k in list(s.keys())]; s.world = None; s.frame_start, s.frame_end, s.render.fps = 0, 4, 25; s.view_settings.view_transform = "Standard"
     g = D.materials.new("Gris"); p = next(n for n in g.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); p.inputs["Base Color"].default_value = (.5, .5, .5, 1); p.inputs["Specular IOR Level"].default_value = 0
     V, F = [(-.9, 0, -.9), (.9, 0, -.9), (.9, 0, .9), (-.9, 0, .9)], [(0, 1, 2, 3)]; a, b, u = forme("A", V, F, g, -2), forme("B", V, F, g, 0), forme("U", V, F, g, 2, True)
     l = O.new("Soleil", D.lights.new("Soleil", "SUN")); l.rotation_euler, l.data.energy = (1.5708, 0, 0), 3.14159; s.collection.objects.link(l)
@@ -50,7 +50,7 @@ q = os.path.dirname(bpy.path.abspath(K.images(e, False, s).filepath)); shutil.rm
 # la compo change de forme : elle se replace sur tous les objets
 e.render.resolution_x = 80; choisit(b); affiche(place="FACE", taille=100); choisit(a); W = image(v, 0); m0 = K.portee(a); ok("refaite plus large : elle ne se déforme pas", K.images(e, False, s) is not None and gris(at(W, 20, 32)) and gris(at(W, 20, 8)) and rouge(at(W, 18, 20)), [at(W, 18, y) for y in (4, 8, 20, 32)]); e.render.resolution_x = 40; affiche(place="FACE", refaire=True)
 # deux matières : chacune reste sous la compo
-k = D.materials.new("Autre"); k.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 1, 1); k.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0; g = D.materials["Gris"]
+k = D.materials.new("Autre"); pbr = next(n for n in k.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); pbr.inputs["Base Color"].default_value = (0, 0, 1, 1); pbr.inputs["Specular IOR Level"].default_value = 0; g = D.materials["Gris"]
 c2 = forme("Deux", [(-.9, 0, -.9), (.9, 0, -.9), (.9, 0, 0), (-.9, 0, 0), (.9, 0, .9), (-.9, 0, .9)], [(0, 1, 2, 3), (3, 2, 4, 5)], g, 2); c2.data.materials.append(k); c2.data.polygons[1].material_index = 1; u.hide_render = True; R.lignes(v); choisit(c2); affiche(place="FACE")
 W = image(v, 0); ok("deux matières : les deux restent sous la compo", rouge(at(W, 92, 10)) and rouge(at(W, 92, 30)) and gris(at(W, 108, 10)) and at(W, 108, 30)[2] > .5 and at(W, 108, 30)[0] < .1, [at(W, x, y) for x in (92, 108) for y in (10, 30)]); N.matiere(do="ORIGINE"); ok("et reviennent", [q.material.name for q in c2.material_slots] == ["Gris", "Autre"]); c2.hide_render = True
 from bl_ext.user_default.nemo_kit import ralenti_menage as G

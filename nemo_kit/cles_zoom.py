@@ -3,6 +3,7 @@ Des clés s'ajoutent entre les deux ; l'accélération choisie est gardée"""
 import math
 import bpy
 from .cles_instant import tenues
+from .comp import PX
 from .gestes_cles import finish
 from .reperes import T
 from .tl_ops_base import UNDO, _Keyed
@@ -10,6 +11,8 @@ from .tl_ops_base import UNDO, _Keyed
 TAILLES = {"scale", "sx", "sy", "ech", "t_ech", "t_ex", "t_ey", "zoom"}      # ce qui se multiplie, au lieu de s'ajouter
 PROCHE = .01                                            # moins d'un pour cent d'écart entre les deux clés : rien à régler
 CRAN = .35                                              # une clé au moins chaque fois que la taille est multipliée par e puissance CRAN, soit 1,4
+
+FIN = 200                                               # au-delà de 200 points par arrondi, rien ne se voit plus
 
 
 def taille(fc):
@@ -71,12 +74,27 @@ def regle(fc, P):
     return ks
 
 
+def arrondis(o, fc, plus_grand):
+    """Un texte ou un tracé très agrandi montre les facettes de ses courbes : assez de points pour que l'écart reste sous un quart de pixel. Jamais moins qu'avant"""
+    d = o.data
+    if o.type not in {"FONT", "CURVE"} or fc.data_path.split(".")[-1].strip('[]"') != "scale" or d.library:
+        return
+    haut = d.size if o.type == "FONT" else max((max(abs(v) for v in c[:2]) for c in o.bound_box), default=0) * 2
+    n = min(FIN, math.ceil(math.sqrt(.3 * haut / 2 * PX * plus_grand / .25)))
+    for q in [d, *(d.splines if o.type == "CURVE" else ())]:
+        if q.resolution_u < n:
+            q.resolution_u = n
+    if 0 < d.render_resolution_u < n:
+        d.render_resolution_u = n
+
+
 class AK_OT_keys_zoom(_Keyed, bpy.types.Operator):
     "Entre deux clés d'échelle choisies, le calque grandit de la même proportion à chaque image : un grand zoom avance à vitesse régulière. L'accélération choisie est gardée"
     bl_idname, bl_label, bl_options = "nemo_kit.keys_zoom", "Zoom régulier", UNDO
 
     def execute(self, context):
-        C = {fc.as_pointer(): fc for _o, fc, _k, _x in tenues(context) if taille(fc)}.values()
+        O = {fc.as_pointer(): (o, fc) for o, fc, _k, _x in tenues(context) if taille(fc)}
+        C = [fc for _o, fc in O.values()]
         L = [(fc, a, b) for fc in C for a, b in paires(sorted(fc.keyframe_points, key=lambda k: k.co.x))]
         if not L:
             self.report({"WARNING"}, "Choisir deux clés d'échelle qui se suivent")
@@ -86,6 +104,10 @@ class AK_OT_keys_zoom(_Keyed, bpy.types.Operator):
             self.report({"WARNING"}, "Rien à régler : il faut deux tailles différentes, plus grandes que zéro")
             return {"CANCELLED"}
         done = [(fc, k) for fc, P in bons for k in regle(fc, P)]
+        for o, fc in O.values():
+            for g, P in bons:
+                if g == fc and isinstance(o, bpy.types.Object):
+                    arrondis(o, fc, max(p[1] for p in P))
         finish(done)
         T().redraw()
         return {"FINISHED"}
