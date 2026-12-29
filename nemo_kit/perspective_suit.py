@@ -37,7 +37,8 @@ def marque(s, D, o, dr, rows, k):
     if C is None or not len(rows):
         return
     at, P = bouts(dr), _lit(dr, "position")
-    N = np.repeat(perspective.faces_sous(D, C, plane(o, s)[0](P[at[list(rows)[::k]]])), k)
+    go = plane(o, s)[0]
+    N = np.repeat([perspective.tenue(D, C, go(P[at[i]:at[i + 1]])) for i in list(rows)[::k]], k)
     if a is None:
         if not N.any():
             return

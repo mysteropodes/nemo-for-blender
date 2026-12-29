@@ -8,6 +8,7 @@ SOL, GAUCHE, DROITE, FOND, AVANT, PLAFOND = 1, 2, 3, 4, 5, 6      # écrits sur 
 PLAN = {SOL: (1, 1), GAUCHE: (0, 0), DROITE: (0, 1), FOND: (2, 1), AVANT: (2, 0), PLAFOND: (1, 0)}      # numéro → (direction, bas ou haut de la boîte)
 SOL_Y = 1.6                                             # le sol sous l'œil, dans l'unité du décor
 PRES, LOIN = .12, 260
+BORD = 12                                               # à moins de tant de pixels, un trait commence sur l'arête
 CROQUIS = {"ROOM": ("2", ((-1500, -40), (1900, -40), (0, 1100)), ((-6, -1.5, -6), (3.1, SOL_Y, 2.9)), (-190, 250), -330),
            "STREET": ("1", ((140, 40), (140, 40), (140, 40)), ((-3.2, -4, 2), (3.2, SOL_Y, 17)), None, None),
            "BUILD": ("3", ((-1900, 330), (1700, 330), (60, -3400)), ((2, -9, 2), (9, SOL_Y, 9)), (-150, 485), None)}
@@ -190,17 +191,31 @@ def faces_sous(D, C, S):
     return out
 
 
+def autour(D, C, s):
+    """Les faces à portée de main de ce point : une seule, ou celles qui se touchent là quand il est sur une arête"""
+    t = np.linspace(0, 2 * math.pi, 9)[:-1, None]
+    return set(faces_sous(D, C, np.r_[np.atleast_2d(s), s + BORD * D.u * np.c_[np.cos(t), np.sin(t)]]).tolist()) - {0} if face(D, C, s) else set()
+
+
+def tenue(D, C, P):
+    """La face d'un trait : celle où il commence. Commencé sur une arête, celle où il va"""
+    n = face(D, C, P[0])
+    F = autour(D, C, P[0])
+    m = face(D, C, P[len(P) // 2] if len(P) > 2 else (P[0] + P[-1]) / 2) if len(F) > 1 else n
+    return m if m in F else n
+
+
 def axes(D, s):
-    """[(direction à l'écran, laquelle des trois)] qu'un trait parti de s peut suivre : celles de la face où il commence, ou les trois"""
+    """[(direction à l'écran, laquelle des trois)] qu'un trait parti de s peut suivre : celles de la face où il commence, ou les trois ; sur une arête, celles de ses deux faces"""
     C = camera(D)
     if C is None:
         return []
-    n = face(D, C, s)
+    F = autour(D, C, s)
     out = []
     for k, (fuit, v) in enumerate(fuites(C)):
         d = v - s if fuit else v
         L = np.linalg.norm(d)
-        if L > 1e-6 and not (n and PLAN[n][0] == k):
+        if L > 1e-6 and (not F or any(PLAN[n][0] != k for n in F)):
             out.append((d / L, k))
     return out
 

@@ -76,7 +76,7 @@ def mur():
     dr.add_strokes([2])
     home = strokes2d.plane(o, s)[1]
     for q, p in zip(dr.strokes[-1].points, home(np.array(MUR, float))):
-        q.position, q.radius, q.opacity = p, .03, 1
+        q.position, q.radius, q.opacity = (*p, 0), .03, 1
     guides_decor.tient(s, o, dr, [len(dr.strokes) - 1], 1)
     o.update_tag()
     return True

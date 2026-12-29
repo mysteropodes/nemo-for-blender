@@ -66,7 +66,12 @@ from bl_ext.user_default.nemo_kit import inbetween
 g2_ = bpy.data.grease_pencils.new("i"); o2 = bpy.data.objects.new("i", g2_); s.collection.objects.link(o2); bpy.context.view_layer.update(); l2 = g2_.layers.new("a"); oo, hh, gg = o, home, go; o = o2; go, home = st.plane(o2, s)
 for k, dx in ((1, 0), (9, 80)): trait(l2.frames.new(k).drawing, [(x + dx, y) for x, y in ((900, 400), (1000, 420), (1050, 520), (1000, 600))])
 inbetween.fill(o2, 1, 9); dm = lambda: next(k.drawing for k in l2.frames if k.frame_number == 5); a = lu(dm(), 0); D = gd.lit(s); ok("un intermédiaire garde la face", ps.tient(dm()) is not None)
-g.move(f, "horizon", 0, 60); ok("l'intermédiaire suit", near(lu(dm(), 0), att(D, gd.lit(s), a, 3), .2), (a[0], lu(dm(), 0)[0])); g.move(f, "horizon", 0, -60); o, home, go = oo, hh, gg
+g.move(f, "horizon", 0, 60); ok("l'intermédiaire suit", near(lu(dm(), 0), att(D, gd.lit(s), a, ps.tient(dm())[0]), .2), (a[0], lu(dm(), 0)[0])); g.move(f, "horizon", 0, -60); o, home, go = oo, hh, gg
+# un trait parti de l'arête entre le mur et le sol : il monte, et tient au mur
+D = gd.lit(s); K = pp.camera(D); C0 = pp.coins(D)[0]; pied, haut_ = (np.array(pp.lieu(K, C0 + np.array(q))) for q in ((-2, 0, 0), (-2, -2, 0)))
+for dy in (-6, 0, 6):
+    A = g.axes(f, pied + (0, dy)); ok(f"parti de l'arête, à {dy} px : il peut monter", any(abs(a[1]) > .99 for a in A), A)
+    n_ = trait(dr, [pied + (0, dy), haut_]); ok("et il tient au mur", ps.tient(dr)[n_] == pp.FOND, ps.tient(dr)[n_])
 # personnages, calage, profondeur
 bpy.ops.nemo_kit.decor2d(do="D_MAN"); ok("un personnage", len(d.gens) == 1 and "g0" in P(), P().get("g0"))
 q = P()["g0"]; g.move(f, "g0", 60, -30); ok("il se promène sur le sol", near(P()["g0"], q + (60, -30), .1)); a = pp.debout(gd.lit(s), pp.camera(gd.lit(s)), *d.gens[0].at)
