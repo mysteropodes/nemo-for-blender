@@ -1,5 +1,6 @@
 """Hachures croisées et craie : mesurées sur une image, une découpe, une forme, un texte et un calque d'effets"""
 import sys, os, traceback; sys.path.insert(0, os.path.dirname(__file__))
+import commun
 from commun import *
 import numpy as np
 from bl_ext.user_default.nemo_kit import fx
@@ -105,6 +106,20 @@ for k_ in ("croise", "craie"):
 @essai("taille")
 def _():
     compo(W_, H_); o = image("en_grand"); o.scale = (.5, .5, 1); C.view_layer.update(); i = fx.add(C, o, "croise"); ok("un calque réduit de moitié reçoit des traits deux fois plus larges", abs(o[f"fx{i}_taille"] - 22) < .2, o[f"fx{i}_taille"])
+
+
+@essai("filmee")
+def _():      # une compo posée, filmée par sa caméra : l'effet passe sur son image entière
+    from bl_ext.user_default.nemo_kit import comp_layer, folders, layers
+    from bl_ext.user_default.nemo_kit.comp import setup
+    compo(W_, H_, (.6, .1, .1)); fille = commun.sc; fille.name = "Fille"; forme("RECT", (.2, .2, .2))
+    mere = bpy.data.scenes.new("Mere"); setup(mere, W_, H_, 25, 2, (.9, .9, .9), "2D", 1); mere.eevee.taa_render_samples = 8; C.window.scene = commun.sc = mere; k = comp_layer.place(C, fille)
+    k.ak_par_camera = True
+
+    def vue(nom): folders.settle(mere); layers.sync_stack(mere); comp_layer.settle(mere); C.view_layer.update(); return tout(nom)
+    ref = vue("en16")
+    for kind in ("croise", "craie"):
+        i = fx.add(C, k, kind); C.view_layer.update(); p = vue(f"en17_{kind}"); ok(f"{kind} sur une compo filmée : elle est redessinée", ecart(p, ref) > 5, ecart(p, ref)); fx.drop(k, i); fx.save(k, [])
 
 
 print("FIN DU SCRIPT", flush=True)
