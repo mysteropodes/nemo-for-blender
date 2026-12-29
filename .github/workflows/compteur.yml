@@ -1,10 +1,10 @@
-# Une fois par jour, additionne les téléchargements des .zip de toutes les versions et range le total dans la branche « compteur », que lit le badge des README.
+# Quatre fois par jour (GitHub saute parfois un passage), additionne les téléchargements des .zip de toutes les versions et range le total dans la branche « compteur », que lit le badge des README.
 # index.json n'est pas compté : le kit le lit pour savoir si une mise à jour existe, ce n'est pas un téléchargement.
 name: Compteur de téléchargements
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "23 1,7,13,19 * * *"
 permissions:
   contents: write
 jobs:
