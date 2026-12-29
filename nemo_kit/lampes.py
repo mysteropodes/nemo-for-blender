@@ -57,6 +57,8 @@ def regle(o, loin):
 
 def change(o, genre):
     """Une autre sorte de lampe, aussi forte là où elle regarde"""
+    if o.type != "LIGHT":
+        return
     big = max(size_units(bpy.context.scene))
     o.data.type = genre
     regle(o, max(1.0, o.matrix_world.translation.length))
