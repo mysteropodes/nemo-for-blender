@@ -479,6 +479,7 @@ g gestes
 g copier_cles
 g sortie
 g lumiere
+g ecrire
 g effets_vite
 g objets3d
 g matiere3d

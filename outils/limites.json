@@ -489,6 +489,7 @@
   "interface": [
    "media_lu",
    "parcours_lecons_088",
+   "parcours_lecons_ecrire",
    "coupe_plans",
    "texte_style",
    "actions",
