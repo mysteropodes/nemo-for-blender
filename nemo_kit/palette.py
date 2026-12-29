@@ -12,11 +12,12 @@ from .couleurs import from_hex, hexa, linear, srgb      # noqa: F401
 from .fx_noeuds import image_node
 from .palette_fichiers import read_text
 from .reperes import T
-from .teintes import close, get, put, slots
+from .teintes import close, get, put, slots              # noqa: F401
 
-STORE, KEY = ".AK Palettes", "ak_teintes"
+STORE, KEY, RELEVE = ".AK Palettes", "ak_teintes", "ak_releve"
 _busy = [False]
 _pics = None
+releveurs = []                                          # palette_releve.py s'annonce ici
 
 
 # ---------------------------------------------------------------- couleurs
@@ -40,7 +41,7 @@ def link(o, s, uid):
 
 
 # ---------------------------------------------------------------- les palettes du projet
-def _uid():
+def identite():
     return f"{random.getrandbits(40):010x}"
 
 
@@ -69,6 +70,7 @@ class AK_Swatch(bpy.types.PropertyGroup):
 class AK_Palette(bpy.types.PropertyGroup):
     swatches: CollectionProperty(type=AK_Swatch)
     dossier: StringProperty(name="Dossier", description="Là où la palette est rangée ; « Client/Affiche » fait un dossier dans un dossier")
+    uid: StringProperty()                               # la compo dont elle tient les couleurs la retrouve par là (palette_releve.py)
     biblio: StringProperty()                            # sa place dans la bibliothèque, si elle en vient ou si elle y est gardée
 
 
@@ -112,7 +114,7 @@ def new(name, colors=(), dossier=""):
 def swatch(p, name, c):
     w = p.swatches.add()
     w.color = c[:3]                                     # avant l'identité : rien à prévenir
-    w.uid, w.name = _uid(), name
+    w.uid, w.name = identite(), name
     return w
 
 
@@ -154,18 +156,6 @@ def dress(context, o, w, where, keep):
     put(o, s, w.color)
     link(o, s, w.uid if keep else None)
     return True
-
-
-def gather(objs):
-    """Les couleurs différentes de ces calques, de la plus à la moins utilisée : [(couleur, [(calque, endroit)])]"""
-    out = []
-    for o in objs:
-        for s in slots(o):
-            c = get(o, s)
-            if c:
-                q = next((q for q in out if close(q[0], c)), None)
-                q[1].append((o, s)) if q else out.append((c[:3], [(o, s)]))
-    return sorted(out, key=lambda q: -len(q[1]))
 
 
 def dominant(img, n=6):
@@ -217,7 +207,7 @@ class AK_OT_swatch(bench.Op, bpy.types.Operator):
         return {"FINISHED"}
 
 
-DO = [("NEW", "Nouvelle palette", "Palette vide"), ("ADD", "Ajouter une teinte", "Ajoute la couleur du calque sélectionné, ou un gris"), ("COMP", "Relever les couleurs de la compo", "Une palette avec toutes les couleurs des calques sélectionnés, ou de toute la compo ; chaque calque y est aussitôt relié"),
+DO = [("NEW", "Nouvelle palette", "Palette vide"), ("ADD", "Ajouter une teinte", "Ajoute la couleur du calque sélectionné, ou un gris"), ("COMP", "Relever les couleurs de la compo", "Une palette avec toutes les couleurs des calques sélectionnés, ou de toute la compo, dessins et compos posées compris ; chaque calque y est aussitôt relié. Une autre fois, la même palette reçoit les nouvelles couleurs"),
       ("IMAGE", "Relever les couleurs de l'image", "Les six couleurs principales de l'image sélectionnée"), ("PASTE", "Coller des codes couleur", "Lit tous les codes hexadécimaux du presse-papiers : liste, CSS, adresse coolors.co"),
       ("COPY", "Copier les codes couleur", "Met les codes hexadécimaux de la palette dans le presse-papiers"), ("SPREAD", "Répartir dans l'ordre", "Une teinte par calque sélectionné, dans l'ordre de la palette"),
       ("RANDOM", "Répartir au hasard", "Une teinte au hasard par calque sélectionné, jamais deux fois la même de suite"), ("SWAP", "Remplacer par cette palette", "Les calques qui portaient une autre palette prennent celle-ci, teinte pour teinte"),
@@ -244,15 +234,10 @@ class AK_OT_palette(bench.Op, bpy.types.Operator):
             c = get(L[0], s) if s else (.8, .8, .8)
             swatch(p, "", c)
         elif do == "COMP":
-            C = gather(L or [o for o in context.scene.objects if o and "ak_dessous" not in o])
-            if not C:
+            fait = releveurs[0](context, L)
+            if fait is None:
                 return self.no("Aucune couleur à relever dans ces calques")
-            p = new(context.scene.name)
-            for c, U in C[:64]:
-                w = swatch(p, "", c)
-                for o, s in U:
-                    link(o, s, w.uid)
-            self.report({"INFO"}, f"{len(p.swatches)} teintes, {sum(len(q[1]) for q in C[:64])} couleurs reliées")
+            self.report({"INFO"}, fait)
         elif do == "IMAGE":
             n = next((n for n in map(image_node, L) if n and n.image), None)
             C = dominant(n.image) if n else []
@@ -391,6 +376,8 @@ class Pane(bench.Pane):                                 # la palette ouverte ; p
         r = l.row(align=True)
         r.menu("AK_MT_palettes", text="", icon="COLOR")
         r.prop(p, "name", text="")
+        if p.uid and context.scene.get(RELEVE) == p.uid:
+            _do(r, "COMP", "FILE_REFRESH", "")
         r.prop(wm, "ak_pal_edit", text="", icon="PREFERENCES")
         if wm.ak_pal_edit:
             c = l.column(align=True)

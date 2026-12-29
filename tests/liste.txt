@@ -191,6 +191,7 @@ l t_ancien_nom
 l t_maj
 l t_palette
 l t_palettes
+l t_palettes_compo
 f palettes_ecran
 l t_eclate
 l t_copies

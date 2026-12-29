@@ -1,6 +1,6 @@
 """Les endroits d'un calque qui portent une couleur : les lire, les changer"""
 import bpy
-from . import autokey, fx, temps_lecture
+from . import autokey, fx, temps_lecture, teintes_dessin
 from .couleurs import srgb
 from .layers import color_source
 from .units import T
@@ -26,6 +26,8 @@ def slots(o):
 
 
 def get(o, s):
+    if s.startswith("t"):                               # une encre d'un calque de dessin
+        return teintes_dessin.get(o, s)
     if s.startswith("fx"):
         return tuple(o[s]) if s in o else None
     n = color_source(o)
@@ -33,6 +35,21 @@ def get(o, s):
         return tuple(n.outputs[0].default_value) if n and n.type == "RGB" else None
     E = n.color_ramp.elements if n and n.type == "VALTORGB" else []
     return tuple(E[int(s[1:])].color) if s[1:].isdigit() and int(s[1:]) < len(E) else None
+
+
+def animee(o, s):
+    """Cette couleur a-t-elle des clés ? Elle n'est alors pas la même à chaque image"""
+    if s.startswith("t"):
+        return False
+    if s.startswith("fx"):
+        i, _, key = s[2:].partition("_")
+        p = fx.path(int(i), key)
+        return any(fc.data_path == p for fc in T().curves_of(o))
+    n = color_source(o)
+    if n is None:
+        return False
+    p = n.path_from_id() + (".outputs" if s == "fond" else f".color_ramp.elements[{s[1:]}]")
+    return any(fc.data_path.startswith(p) for fc in T().curves_of(n.id_data))
 
 
 def rekey(o, n):
@@ -44,6 +61,8 @@ def rekey(o, n):
 
 def put(o, s, c):
     """Change la couleur à cet endroit, sans toucher à la transparence"""
+    if s.startswith("t"):
+        return teintes_dessin.put(o, s, c)
     old = get(o, s)
     if old is None:
         return False

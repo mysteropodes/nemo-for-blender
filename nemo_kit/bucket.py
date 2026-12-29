@@ -11,7 +11,8 @@ from .comp import PX
 from .reperes import T, in_comp
 
 SEED, COL2, D0, D1, SHUT, ZONE = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture", "pot_zone"
-KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT"}
+TEINTES = "teinte_fond", "teinte_fin"                   # la teinte de palette de l'aplat, et celle du bout de son dégradé (teintes_dessin.py)
+KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT", **dict.fromkeys(TEINTES, "INT")}
 TYPES = ("FLAT", "LINEAR", "RADIAL")
 drag = {"o": "", "line": None, "path": [], "links": [], "miss": None}      # ce que la vue montre pendant et après le geste
 apart = []                                              # le calque de couleur s'annonce ici : (est-ce pour lui ?, son clic, ses commandes) — voir couleur.py
@@ -148,7 +149,7 @@ def lay_down(dr, L, look, place="BACK", at=None):
         s.cyclic, s.material_index, s.fill_id, s.fill_opacity, s.fill_color = True, paint.FILL, gid, look["alpha"], look["color"]
         s.hide_stroke = True                            # sans quoi la vue borde l'aplat d'un filet noir
     dr.set_types(type="POLY", indices=list(rows))
-    for name in (SEED, COL2, D0, D1):
+    for name in (SEED, COL2, D0, D1, *(n for n in TEINTES if look.get(n))):
         put(dr, name, rows, look[name])
     if at is None:
         at = n if place == "FRONT" else next((i for i, m in enumerate(mats) if m != paint.FILL), n)
@@ -162,7 +163,7 @@ def look_of(dr, i):
     """L'apparence d'un aplat posé, pour le refaire ailleurs à l'identique"""
     s = dr.strokes[i]
     get = lambda n: tuple(float(v) for v in raw(dr, n)[i])
-    return {"color": tuple(s.fill_color), "alpha": s.fill_opacity, SEED: get(SEED), COL2: get(COL2), D0: get(D0), D1: get(D1)}
+    return {"color": tuple(s.fill_color), "alpha": s.fill_opacity, SEED: get(SEED), COL2: get(COL2), D0: get(D0), D1: get(D1), **{n: int(column(dr, n)[i]) for n in TEINTES}}
 
 
 def moved(look, old, new):

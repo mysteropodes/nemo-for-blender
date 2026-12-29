@@ -1,6 +1,6 @@
 # Every file
 
-The 835 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 837 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -473,6 +473,7 @@ The comp, its layers, the effects, the render.
 | `tc.py` | Cadences et timecode : 23,976, 29,97 et 59,94 exacts (24000/1001…), drop frame, timecode de départ |
 | `teinte_dossier.py` | La couleur d'un dossier dans la timeline : son étiquette de Blender, ou une couleur choisie comme pour un calque |
 | `teintes.py` | Les endroits d'un calque qui portent une couleur : les lire, les changer |
+| `teintes_dessin.py` | Les couleurs d'un calque de dessin : les lire dans tous ses dessins, les relier à une teinte de palette, les changer |
 | `tempo.py` | Le tempo de la compo : ses réglages, ses temps en images, l'accroche, les marqueurs posés à chaque mesure, et le tempo lu dans un calque son |
 | `temps_contenu.py` | Le temps d'un dossier : ce que son contenu en reçoit |
 | `temps_lecture.py` | Le temps d'un dossier : lire quelle image de son contenu il montre |
@@ -707,6 +708,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `pairs_tool.py` | « Paires de traits » : voir quel trait devient lequel, le corriger en tirant de l'un à l'autre, et juger tout de suite du mouvement |
 | `palette.py` | Palettes de couleurs reliées aux calques : changer une teinte change tous les calques qui la portent, dans toutes les compos du fichier |
 | `palette_ops.py` | Ranger les palettes : dans des dossiers du projet, dans la bibliothèque commune à tous les projets, dans un fichier à envoyer |
+| `palette_releve.py` | Relever les couleurs d'une compo : tous ses calques, ses dessins, et ce que contiennent les dossiers et les compos posées |
 | `palette_volet.py` | Le volet « Palette » : la palette ouverte et l'arbre de celles du projet ; à côté, la bibliothèque commune à tous les projets |
 | `panes.py` | Les colonnes de gauche et de droite de l'onglet Motion : des éditeurs NLA dont on ne garde que le volet |
 | `parcours.py` | Parcours guidés, dans le menu Aide : une leçon assombrit l'interface, encadre le vrai élément et explique un geste dans une bulle |
