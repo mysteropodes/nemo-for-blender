@@ -1,7 +1,7 @@
 """Importer images, vidéos, séquences et sons comme des calques (fichier ou glisser-déposer)."""
 import os
 import bpy
-from . import convert, formats, legeres, sound
+from . import convert, formats, legeres, media_noeuds, sound
 from .aplats import flat_material
 from .comp import PX
 from .empile import add_layer
@@ -23,6 +23,7 @@ def image_material(name, img):
     t.image, t.extension, t.location = img, "CLIP", (-700, 200)
     nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
     nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    media_noeuds.pose(nt, t, img)
     return m, t
 
 
@@ -50,6 +51,8 @@ def load(path, sequence=False):
                 img.colorspace_settings.name = "sRGB"   # Blender le croit linéaire : trop clair
             if img.source == "FILE" and img.packed_file is None and path.startswith(bpy.app.tempdir):
                 img.pack()                              # convertie, dans un projet pas encore enregistré
+            if not sequence:
+                media_noeuds.comme(img)
             return img, path
         if not img.users:
             bpy.data.images.remove(img)
@@ -137,6 +140,7 @@ def swap(o, path, scene):
         n = image_node(src)
         n.image_user.driver_remove("frame_offset")
         n.image = img
+        media_noeuds.pose(n.id_data, n, img)
         for k in ("ak_start", "ak_first", "ak_n", "ak_fps", temps_video.TOURS, temps_video.DU_FICHIER, "ak_stretch", "ak_remap", "ak_son", "ak_sid", *temps_video.RALENTI, "ak_flou_film"):
             if k in src:
                 del src[k]

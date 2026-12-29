@@ -4,6 +4,7 @@ from . import dossier, legeres, plume_masque, tl_durees
 from .caches import DRAWN, every, groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
+from .media_noeuds import lue
 from .net import Net
 from .reperes import T, scenes
 
@@ -156,7 +157,7 @@ def image_at(net, x):
         s = bpy.context.scene if x.name in bpy.context.scene.objects else next(iter(scenes(x)), bpy.context.scene)
         temps_video.adopt(x, s)
         temps_video.wire(s, x, t)
-    return t
+    return lue(net, t)
 
 
 def read_image(net, q):

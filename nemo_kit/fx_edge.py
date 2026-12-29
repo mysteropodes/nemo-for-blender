@@ -4,6 +4,7 @@ import math
 from . import legeres
 from .fx_pile import prop
 from .fx_plus import N
+from .media_noeuds import lue
 from .reperes import scenes
 
 TAPS = 16                                               # points lus sur le cercle, puis la moitié à mi-rayon : un trait fin n'y échappe pas
@@ -22,7 +23,7 @@ def tap(net, o, node, at):
             setattr(n.image_user, k, getattr(node.image_user, k))
         temps_video.adopt(o, s)
         temps_video.wire(s, o, n)
-    return n
+    return lue(net, n)
 
 
 def image(net, node, i, o, before):

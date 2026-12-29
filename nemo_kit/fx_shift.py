@@ -5,6 +5,7 @@ import bpy
 from .fx_noeuds import able
 from .fx_pile import prop
 from .fx_plus import N, xy
+from .media_noeuds import lue
 from . import reperes
 
 KEY, NODE = "ak_decale", "AK_fx_cache_moment"
@@ -74,7 +75,7 @@ def shader(net, node, i, o):
         t[KEY] = [i, j, count]
         for k in ("frame_duration", "frame_start", "frame_offset", "use_auto_refresh", "use_cyclic"):
             setattr(t.image_user, k, getattr(node.image_user, k))
-        w = (1 - abs(f - j)).least(0)
+        w, t = (1 - abs(f - j)).least(0), lue(net, t)
         c = net("ShaderNodeSeparateColor", {0: t.outputs["Color"]}).outputs
         color = [a + N(net, b) * w for a, b in zip(color, c)]
         alpha = alpha + N(net, t.outputs["Alpha"]) * w

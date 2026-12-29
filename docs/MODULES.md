@@ -1,6 +1,6 @@
 # Every file
 
-The 803 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 807 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -354,6 +354,7 @@ The comp, its layers, the effects, the render.
 | `matiere3d_projet.py` | Poser sur un objet 3D une matière faite avec les nœuds de Blender, sans quitter la compo, puis reprendre celle d'avant |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
+| `media_noeuds.py` | La transparence d'un média, corrigée par quelques nœuds juste après son image, avant tous les effets |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
@@ -561,6 +562,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `copies.py` | Copies en grille, en ligne, en cercle ou le long d'un tracé, avec un décalage progressif de rotation, d'échelle, d'opacité et de temps |
 | `correction_ui.py` | « Corriger plusieurs dessins » : on choisit des cases, on corrige un seul dessin avec ses outils habituels, puis un clic reporte la correction sur les autres |
 | `couleurs_choix.py` | Choisir le fond ou le contour du dessin image par image, puis dessiner aussitôt |
+| `coupe_plans.py` | Couper une vidéo à chaque changement de plan : ses images sont comparées une à une (image_entre.py), et le calque se scinde là où tout change d'un coup |
 | `decor_duree_ui.py` | Tirer la barre d'un objet de la scène 3D dans la timeline : ses bouts pour couper, son milieu pour déplacer avec ses clés |
 | `decor_liste.py` | Les lignes des objets d'une scène 3D dans la timeline : leur dessin, le survol, les clics et le clic droit |
 | `decor_ui.py` | Les gestes d'une scène 3D dans une compo (decor.py) : la montrer, l'ouvrir depuis la 3D dans une compo toute neuve, régler sa profondeur, l'enlever |
@@ -660,6 +662,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `masque_suit.py` | Un masque dessiné suit la vidéo de son calque : les détails qu'il contient donnent son mouvement, et son tracé reçoit une clé par image |
 | `masques_ui.py` | La liste des masques d'un calque : dans ses Propriétés, et sous sa ligne dans la timeline |
 | `matiere3d_ui.py` | Dans « Propriétés », quand un objet de la scène 3D est choisi : son opacité, douze aspects en images et les quelques réglages de sa matière, chacun avec son chronomètre |
+| `media_lu.py` | Comment se lit un média : son espace de couleur, et ce que vaut sa transparence |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
 | `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
 | `modes_survol.py` | La liste des modes de fusion : le mode sous la souris se voit tout de suite dans la compo, comme dans les logiciels d'image |
@@ -775,6 +778,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `text_vertical_ui.py` | Texte vertical : la commande, et son bouton dans le volet Texte |
 | `texte_cadre.py` | L'outil Texte à la souris, comme dans After : cliquer écrit à partir de ce point, tirer dessine un cadre où le texte passe à la ligne |
 | `texte_poignees.py` | Retailler le cadre d'un texte pendant qu'on l'écrit, comme dans After : le texte repasse à la ligne, les lettres gardent leur taille |
+| `texte_style.py` | Copier le style d'un texte et le donner à d'autres : police, taille, espacements, couleur, contour |
 | `texte_touches.py` | Régler un texte au clavier : la taille des lettres, leur écartement, l'interligne et l'alignement, pendant l'écriture ou calque choisi |
 | `theme.py` | Habillage de Blender aux couleurs de Nemo, avec sa police : les couleurs du thème, la police et la largeur des bordures, rien d'autre |
 | `timeline.py` | Point d'entrée de la timeline : tout ce que le reste du kit lui demande passe par ici, sous un seul nom (units.T()) |

@@ -103,6 +103,7 @@
    "vues3d"
   ],
   "calques": [
+   "media_noeuds",
    "polices_projet",
    "ai_images",
    "anchor",
@@ -485,6 +486,9 @@
    "matiere3d_noeuds"
   ],
   "interface": [
+   "media_lu",
+   "coupe_plans",
+   "texte_style",
    "actions",
    "agrandit",
    "align",

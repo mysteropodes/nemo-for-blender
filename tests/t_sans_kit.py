@@ -152,6 +152,13 @@ def lettres_3d():
         for k, v in V.items(): o[fx.prop(i, k)] = float(v)
         fx.rebuild(o); cles_id(o, fx.prop(i, "t_debut"), (0, 0.0), (30, 60.0))
 @essai
+def media_lu():        # une image et une vidéo fondues dans du noir, corrigées, sous des effets qui les relisent
+    import subprocess
+    from bl_ext.user_default.nemo_kit import footage, media_lu as M
+    for n, (f, x, a, e) in enumerate((("m.png", -.8, "NOIR", "blur"), ("m.mov", .8, "INVERSE", "shift"))):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=240x135:r=25:d=2,format=argb,geq=r='r(X,Y)*X/W':g='g(X,Y)*X/W':b='b(X,Y)*X/W':a='255*X/W'", *(("-frames:v", "1") if n == 0 else ("-c:v", "qtrle")), D + "/" + f], check=True)
+        footage.add_image(C, D + "/" + f); o = C.object; o.location.x = x; o.scale = (2.5, 2.5, 1); M.regle(M.media(o), "sRGB", a); fx.add(C, o, e); fx.rebuild(o)
+@essai
 def texte_lettres(): o = lay("TEXT", "t", s=.8); print("LETTRES", LET(o))
 @essai
 def fusion(): lay("SOLID", "f", (.2, .4, .8)); [setattr(lay("ELLIPSE", "e" + m, (1, .5, .1), x=x, s=.25).active_material, "ak_mode", m) for m, x in (("MULTIPLY", -1.2), ("SCREEN", 0), ("ADD", 1.2))]

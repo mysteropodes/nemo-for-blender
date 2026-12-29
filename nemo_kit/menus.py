@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop
+from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop, texte_style
 from .blending import ITEMS
 from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
@@ -141,6 +141,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.operator("nemo_kit.solid", text="Réglages de solide…")
         l.operator("nemo_kit.replace", text="Remplacer le média…")
         l.operator("nemo_kit.lecture_media", text="Cadence et boucle…")
+        l.operator("nemo_kit.media_lu", text="Couleurs et transparence du média…")
         l.menu("AK_MT_legeres")
         l.operator("nemo_kit.reload")
         l.operator("nemo_kit.layer_source")
@@ -182,6 +183,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
             l.menu("AK_MT_traits_calque")
         l.operator("nemo_kit.duplicate", text="Dupliquer")
         cmd(l, "nemo_kit.layer_split", "Scinder le calque", tl=True)
+        l.operator("nemo_kit.coupe_plans", text="Couper à chaque changement de plan")
         cmd(l, "nemo_kit.erase", "Supprimer", tl=True)
 
 
@@ -342,6 +344,7 @@ class AK_MT_edit(bpy.types.Menu):
         l.separator()
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("LINK", "Copier avec les liens de propriété"), ("PASTE", "Coller"), ("PASTE_HEAD", "Coller à la tête de lecture")):
             l.operator("nemo_kit.press", text=text).do = do
+        texte_style.in_menu(l)
         l.operator("nemo_kit.duplicate", text="Dupliquer")
         cmd(l, "nemo_kit.layer_split", "Scinder le calque", tl=True)
         cmd(l, "nemo_kit.erase", "Effacer", tl=True)

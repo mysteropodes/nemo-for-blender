@@ -697,6 +697,9 @@ l t_kitsu
 f ralenti
 l t_flou_film
 f flou_film_ecran
+l t_media_lu
+l t_texte_style
+f coupe_plans_ecran
 l t_remarques
 l t_partage_box
 l t_partage_ouvre
@@ -749,6 +752,7 @@ f filtre_animes_ecran
 l t_butee
 p t_sans_kit gestes_088
 p t_sans_kit lettres_3d
+p t_sans_kit media_lu
 f butee_ecran
 l t_scripts_texte
 l t_poses_os

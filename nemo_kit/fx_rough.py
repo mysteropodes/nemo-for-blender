@@ -5,6 +5,7 @@ from . import legeres
 from .comp import PX
 from .fx_path import DEEP, ZERO, keep_depth
 from .fx_pile import prop
+from .media_noeuds import lue
 
 TYPES = ("Rugueux", "Couper", "Pointes", "Rouille")
 GRAIN = 22.0                            # taille des creux, en pixels, à l'échelle 100
@@ -93,7 +94,7 @@ def image(net, node, i, home, owner):
         r, t = ((n + .5) / TAPS) ** .5, n * 2.399963
         from math import cos, sin
         off = net.vec("MULTIPLY", (r * cos(t) / w, r * sin(t) / h, 0.0), net.xyz(edge, edge, 0.0))
-        tap = net("ShaderNodeTexImage", {0: net.vec("ADD", uv, off)}, image=pic, extension="CLIP", interpolation=node.interpolation).outputs["Alpha"]
+        tap = lue(net, net("ShaderNodeTexImage", {0: net.vec("ADD", uv, off)}, image=pic, extension="CLIP", interpolation=node.interpolation)).outputs["Alpha"]
         total = tap if total is None else net.math("ADD", total, tap)
     x = net.math("SUBTRACT", net.math("MULTIPLY", total, 2.0 / TAPS), 1.0)      # -1 dehors, 0 au bord, 1 dedans
     x = net.math("MULTIPLY", x, net.math("ADD", .79, net.math("MULTIPLY", net.math("MULTIPLY", x, x), .21)))
