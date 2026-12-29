@@ -28,6 +28,8 @@ def exporte(nom, moteur):
 def ecart(nom):
     a, b = exporte(nom, "BLENDER"), exporte(nom, "RAPIDE"); par = rendu_2d.dernier["par"]
     g = lambda x: (x[..., :3] * x[..., 3:] / 255).reshape(H_ // 4, 4, L_ // 4, 4, 3).mean((1, 3))      # le grain de Blender se lisse
+    for q, x in (("Blender", a), ("moteur", b)):         # chaque carte lit un peu autrement une image réduite : ces chiffres disent lequel des deux a bougé
+        print("INFO", nom, q, "en travers", g(x)[60, ::8, 0].round().astype(int).tolist(), "de haut en bas", g(x)[::6, 120, 1].round().astype(int).tolist(), flush=True)
     e = np.abs(g(a) - g(b)); return par, round(float(e.mean()), 2), round(float(e.max()), 1)
 
 
