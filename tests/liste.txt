@@ -645,6 +645,7 @@ f souligne_ecran
 p t_sans_kit boite
 p t_sans_kit souligne
 p t_sans_kit ecrire
+p t_sans_kit decor
 f groupes_3d
 f volets_pleins
 p t_masques image
@@ -739,6 +740,7 @@ l t_cles_calques
 l t_cles_instant
 l t_cles_sortie
 f t_cles_instant_ecran
+f t_trait_cles_ecran
 f t_cles_sortie_ecran
 f t_petits_gestes_ecran
 f t_tire_calque_ecran

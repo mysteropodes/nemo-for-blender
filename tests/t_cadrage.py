@@ -31,6 +31,18 @@ def cadre(p, k):
 pose = lambda z, c: z and near(z[:2], (239.5, 134.5), 1) and abs(z[2] - c) < 4
 a, b = rend("debut", q.frame_start), rend("fin", q.frame_end); c = round(.4 * PX)
 ok("début : le carré rouge au milieu, à sa taille", pose(cadre(a, 0), c) and cadre(a, 2) is None, cadre(a, 0)); ok("fin : le bleu au milieu, deux fois plus grand", pose(cadre(b, 2), 2 * c) and cadre(b, 0) is None, cadre(b, 2))
+# le même projet, enregistré puis ouvert dans un Blender sans le kit
+import subprocess
+F, V = os.path.join(OUT, "filme.blend"), os.path.join(OUT, "vide"); os.makedirs(V, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=F, copy=True)
+nu = f"""import bpy
+bpy.ops.wm.open_mainfile(filepath={F!r}, use_scripts=False); s = bpy.data.scenes[{q.name!r}]; bpy.context.window.scene = s
+for x, n in (({q.frame_start}, "debut"), ({q.frame_end}, "fin")): s.frame_set(x); s.render.filepath = {OUT!r} + "/nu_" + n + ".png"; bpy.ops.render.render(write_still=True, scene=s.name)
+"""
+open(os.path.join(OUT, "nu.py"), "w").write(nu); env = {k: v for k, v in os.environ.items() if not k.startswith(("AK_", "BLENDER_USER"))}; env["BLENDER_USER_RESOURCES"] = V
+subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python", os.path.join(OUT, "nu.py")], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=240)
+def ecart(n):
+    i = bpy.data.images.load(os.path.join(OUT, "nu_" + n + ".png")); i.colorspace_settings.name = "Non-Color"; return float(abs(np.array(i.pixels[:]).reshape(270, 480, -1)[:, :, :3] - {"debut": a, "fin": b}[n]).max(2).mean() * 255)
+E = [round(ecart(n), 2) for n in ("debut", "fin")]; ok("ouvert sans le kit : le plan filmé rend les mêmes images", max(E) < .5, E)
 C.window.scene = s; cour = lambda: [k for fc in ca.T().curves_of(o) for k in fc.keyframe_points]; ech = lambda: next([k.co.y for k in fc.keyframe_points] for fc in ca.T().curves_of(o) if fc.data_path == "scale" and fc.array_index == 0); n = len(cour()); f.cadre = True; T0 = sorted(k.co.x for k in cour())
 g.move(f, "kb", 0, -20); d.a = (-200, 0, 400); g.move(f, "ka", 0, 0); ok("bouger un cadre change les clés, sans en ajouter", len(cour()) == n and sorted(k.co.x for k in cour()) == T0 and near(ech(), (1.2, 2)), (n, len(cour()), ech()))
 bpy.ops.nemo_kit.cadrage(do="C_FILM"); ok("le même plan s'ouvre encore", C.scene == q and len(ca.plans(s)) == 1); C.window.scene = s; bpy.ops.nemo_kit.cadrage(do="C_PAREIL"); ok("Fin = Début", near(d.a, d.b))
