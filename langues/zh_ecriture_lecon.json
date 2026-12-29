@@ -7,5 +7,6 @@
 "Rapproche les lettres": "让字母衔接更紧",
 "Tire Chevauchement des lettres vers la droite : une lettre commence avant la fin de la précédente.": "向右拖动“字母重叠”：前一个字母写完之前，下一个就开始。",
 "Écarte ou rapproche les deux clés pour changer la vitesse. Change le texte ou sa police : l'écriture suit.": "拉开或靠近两个关键帧即可改变速度。更改文本或字体，书写会随之更新。",
-"Chaque lettre se trace dans l'ordre où la main la fait": "每个字母按手写的顺序描绘"
+"Chaque lettre se trace dans l'ordre où la main la fait": "每个字母按手写的顺序描绘",
+"Merci !": "谢谢！"
 }
