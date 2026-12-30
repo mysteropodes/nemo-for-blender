@@ -157,7 +157,7 @@ JEU = {
     "dessin": [cl(), trait(P1), [*t("F5"), rien, *t("F5"), rien, *t("F5")], t("F7"), cl(fx=.3), trait([(x + 160, y) for x, y in P1])],
     "lasso": [t("L"), trait([(830 + 150 * math.cos(q), 210 + 140 * math.sin(q)) for q in [i / 3 for i in range(19)]]), trait([(830, 220), (880, 260), (930, 300)]), [geste(lambda: tire(*rond_lasso(), 90, -30))], [geste(lambda: tire(*milieu_lasso(), 0, -160, alt=True))]],
     "intervalles": [cl(), t("T"), t("K"), t("RET")],
-    "couleur": [cl(), cl(fx=.065, fy=.583), ou(300, 500), t("RET")],
+    "couleur": [cl(), clic_a(18, 200), ou(300, 500), t("RET")],
     "coloriage": [ou(131, 396), clic_a(130, 363), clic_a(130, 385), ou(931, 290)],
     "precomp": [[*cl(0), rien, *cl(1, shift=True)], [precompose, rien, rien, rien, shot("precomp_fenetre"), lambda: touche("RET"), rien, rien, lambda: ev(880, 700), rien, rien, lambda: ev(882, 700), rien, rien, lambda: r().i == 1 and clic(882, 700)], gl(100, -40, fx=.25), t("G", shift=True, **CLE)],
     "points": [[*cl(), rien, double], [*survole(coin_du), geste(lambda: tire(*coin_du(), 60, 40))], [*survole(lambda: coin_du(True), alt=True), lambda: clic(*coin_du(True), alt=True)],
