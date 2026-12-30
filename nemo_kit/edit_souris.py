@@ -114,6 +114,9 @@ def commence(context, x, y, event):
         g = O.prend(context, q, b, event)
         if g is not O.PASSE:
             return g
+    c = M.montage(q[1]).clip(q[2]) if q[0] == "clip" else None
+    if c and POSE not in c.k and O.fixe(q[1], c):
+        return F.dis(O.fixe(q[1], c))
     if E["outil"] == "C" and q[0] == "clip":
         m, L = M.montage(q[1]), M.place(p, q[1])
         F.couper(q[1], q[2], S.aimante(q[1], L, m, L.t(x), 0, m.clip(q[2]), True, False))
