@@ -1,7 +1,7 @@
 """Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard. Leur moyenne ne laisse presque plus de grain.
 Les effets de couleur posés avant le flou sont calculés à chaque endroit lu : une découpe par la couleur fond avec le reste."""
 import math
-from . import fx_dedans, fx_dosage, fx_dosage_images, fx_edge, fx_plus, fx_table_090, legeres
+from . import fx_dedans, fx_dosage, fx_dosage_images, fx_edge, fx_pluie, fx_plus, fx_table_090, legeres
 from .fx_alpha import alpha_step
 from .fx_flou import fine
 from .fx_noeuds import attr, instead, lookup
@@ -14,9 +14,14 @@ ELSEWHERE = {"mosaic", "tile", "disp", "choke", "rough", "shift", "croise", "cra
 GOLD = math.pi * (3 - 5 ** .5)
 
 
+def soft(o, i, kind, home):
+    """Un flou en qualité fine"""
+    return kind in KINDS and fine(o, i, home)
+
+
 def wanted(fx, o):
     """fx : les effets actifs. → combien d'entre eux passent dans la lecture fine, jusqu'au dernier flou fin ; 0 : aucun flou fin ici"""
-    good = [n for n, (i, kind, _on, home) in enumerate(fx) if kind in KINDS and fine(o, i, home)]
+    good = [n for n, (i, kind, _on, home) in enumerate(fx) if kind == fx_pluie.KIND or soft(o, i, kind, home)]
     if not good or any(s[1] in ELSEWHERE for s in fx[good[0]:]) or any(s[1] == "shift" for s in fx):
         return 0
     return good[-1] + 1
@@ -62,11 +67,15 @@ def shader(net, lues, o, fx, size, step, colors):
     left = None
     if len(lues.L) > 1:
         at, left = lues.tire((k * .6180339887 + some[2]).fract())
-    good = [s for s in fx if s[1] in KINDS and fine(o, s[0], s[3])]
+    good = [s for s in fx if s[1] == fx_pluie.KIND or soft(o, s[0], s[1], s[3])]
     for n, (i, kind, _on, home) in enumerate(good):
         xi = net("ShaderNodeSeparateColor", {0: net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", window, (7919.0 - 838 * n, 6271.0 + 948 * n, 1.0))}, noise_dimensions="3D").outputs["Color"]}).outputs
         rank = k * (1, 11, 19, 27)[n % 4] % TAPS if n else k      # deux flous ne lisent pas dans le même ordre, sinon ils avanceraient ensemble
-        far = reach(net, kind, i, at, rank, (N(net, xi[0]), N(net, xi[1])), wh)
+        xi = N(net, xi[0]), N(net, xi[1])
+        if kind == fx_pluie.KIND:
+            far = fx_pluie.ailleurs(net, node, i, home, at, ((rank + xi[0]) / TAPS, (rank * GOLD / fx_plus.TAU + xi[1]).fract()))
+        else:
+            far = reach(net, kind, i, at, rank, xi, wh)
         at = fx_dosage_images.fin(net, o, i, home, k, some[n % 2], at, far) if some else far
     t = fx_edge.tap(net, o, node, at)
     color, alpha = t.outputs["Color"], N(net, t.outputs["Alpha"])

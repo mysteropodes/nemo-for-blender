@@ -947,3 +947,6 @@ p t_sans_kit effets_090_0,reglage_090_0
 p t_sans_kit effets_090_1,reglage_090_1
 p t_sans_kit effets_090_2,reglage_090_2
 p t_sans_kit effets_090_3,reglage_090_3
+l t_pluie
+p t_sans_kit pluie_090
+p t_sans_kit pluie_reglage_090

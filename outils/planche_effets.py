@@ -27,7 +27,7 @@ D = {**avant, "colonnes": COLS, "rangees": rows, "effets": L}
 print(len(L), "effets", p.size, os.path.getsize(ici + "/effets.jpg") // 1024, "ko")
 
 if ajoute or sys.argv[2:] == ["anime"]:                 # une petite planche de douze images par effet, lue au survol
-    TOUR = set("pellicule volutes fuites secousse holo niveaux sphere frappe hue ramp wave kaleido relief grains particles shatter haze caustic ondes reseau spectrum scope echo poster rope fractal turb bolt rough aqua palette cells stars fluide ripple crt vhs glitch boil speed".split())      # tournent en boucle ; les autres vont et viennent
+    TOUR = set("pellicule volutes fuites secousse holo niveaux sphere frappe pluie hue ramp wave kaleido relief grains particles shatter haze caustic ondes reseau spectrum scope echo poster rope fractal turb bolt rough aqua palette cells stars fluide ripple crt vhs glitch boil speed".split())      # tournent en boucle ; les autres vont et viennent
     out, K = ici + "/effets", sorted({f[:-7] for f in os.listdir(src + "/anime") if f.endswith("_11.png")}); os.makedirs(out, exist_ok=True)
     for k in K:
         p = Image.new("RGB", (4 * 160, 3 * 90))

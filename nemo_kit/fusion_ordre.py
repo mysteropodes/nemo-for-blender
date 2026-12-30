@@ -11,7 +11,7 @@ KEY, SCREEN, NAME, TEMP, VIEW, ASIDE, TURN, PACKED = "ak_fusion", "ak_ecran", "N
 E, UNDER, FAR = .0045, .0065, 1e4                       # demi-épaisseur d'un calque dans la pile (pas de .01) ; l'ombre d'un dossier est à .005 sous lui
 BLOC, EXACT, OPA = "ak_bloc", "ak_exact", "ak_opacite"  # sur le contrôle d'un dossier ou d'une compo posée : composé d'un bloc ; sur la compo : 1 pendant qu'une tranche se dessine
 GARDE = "ak_garde"                                      # sur la matière ou le dossier : il garde la transparence de ce qui est dessous. Son mode se lit alors suivi d'un « + »
-GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration", "croise", "craie"} | fx_table_090.ENTIERS                   # effets qu'un bloc reçoit sur son image entière
+GROUPED = {"blur", "dblur", "mosaic", "sharp", "aberration", "croise", "craie", "pluie"} | fx_table_090.ENTIERS                   # effets qu'un bloc reçoit sur son image entière
 MUTE = {"CAMERA", "LIGHT", "ARMATURE", "LATTICE", "SPEAKER", "LIGHT_PROBE"}
 
 

@@ -34,6 +34,7 @@
   - *Transitions*: *Page Turn*, *Ink Spread*, *Turn to Dust*.
   Good to know: *Liquid Merge*, *Liquid Glass*, *Magnifier* and *Ball* act on what is below when you put them on an adjustment layer. *Oil Paint*, *Paper Cutout*, *Turn to Dust* and *Ink Swirls* take longer to compute than the others.
 - **A guided lesson**, *Discs That Merge*, in the Help menu.
+- **Rain on Glass**, a new effect for an image, a video, or everything below an effects layer: standing drops that show the scene upside down, trickles that stop, start again and break into beads, a sheet of water, fog with wipe marks, and a blurred background. It follows the angle of the glass: upright like a side window, tilted like a windshield, pushed by the wind or by the speed of the car, or seen from the side. *Wiper Sweeps per Minute* adds a wiper that clears the drops.
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
