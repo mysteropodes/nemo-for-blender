@@ -49,7 +49,7 @@ def change(context, o, entier=(), **new):
     which, was = chosen(o)
     L = lettres.styles(o)
     if which and len(which) == len(was) and (set(new) == {"color"} and new["color"] or set(new) <= set(entier)):
-        L, M = L if entier else [(None, z, f) for _c, z, f in L], was
+        L, M = L if entier else [(None, *q[1:]) for q in L], was
         done = "ALL"
     else:
         done, M = "", list(was)
@@ -68,7 +68,7 @@ def change(context, o, entier=(), **new):
         sweep()
         return done
     j = was[which[0]] if which else o.active_material_index if o.active_material_index <= len(L) else 0
-    q = lettres.changed(L[j - 1] if j else (None, 100.0, None), **new) if new else (None, 100.0, None)
+    q = lettres.changed(L[j - 1] if j else lettres.NU, **new) if new else lettres.NU
     if j and which and sum(k == j for k in was) == len(which) and lettres.found(list(L), q) > len(L):
         L[j - 1], k = q, j                              # ce style ne sert qu'à elles : il change sur place
     else:
@@ -93,9 +93,9 @@ def _renew(o):
 
 
 def reading(o):
-    """(couleur, taille en %, police) de la lettre sous le curseur"""
+    """(couleur, taille en %, police, (hauteur, écart, petites majuscules)) de la lettre sous le curseur"""
     L, k = lettres.styles(o), o.active_material_index
-    return L[k - 1] if 0 < k <= len(L) else (None, 100.0, None)
+    return L[k - 1] if 0 < k <= len(L) else lettres.NU
 
 
 # ---------------------------------------------------------------- à l'écran

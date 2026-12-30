@@ -1,4 +1,4 @@
-"""Plusieurs styles dans un même texte : la couleur, la taille et la police de quelques lettres.
+"""Plusieurs styles dans un même texte : la couleur, la taille, la police, la hauteur et l'écart de quelques lettres.
 Chaque lettre porte le numéro de son style dans sa mise en forme (là où Blender range sa matière) : il la suit quand on écrit avant, après ou au milieu.
 Style 0 : celui du calque. Les autres sont rangés avec le texte : deux calques qui le partagent les partagent aussi."""
 import json
@@ -6,7 +6,9 @@ import bpy
 from . import lettres_noeuds, source_text
 
 KEY, FACE, MOD, MOST = "ak_styles", "ak_style_police_", "AK Styles", 60
-NONE = {"c": None, "z": 100.0}
+FIN = (0.0, 0.0, 0)                                     # la hauteur (en % de la taille du calque), l'écart avec la lettre d'après (en millièmes de cette taille), les petites majuscules
+NU = (None, 100.0, None, FIN)                           # le style du calque
+PETITES = .75                                           # une minuscule écrite en petite majuscule
 
 
 # ---------------------------------------------------------------- ce que porte le calque
@@ -22,8 +24,8 @@ def on(o):
 
 
 def styles(o):
-    """[(couleur ou None, taille en %, police ou None)] des styles 1, 2, 3…"""
-    return [(tuple(q["c"]) if q.get("c") else None, float(q.get("z", 100)), o.data.get(f"{FACE}{n}")) for n, q in enumerate(_read(o).get("s", ()), 1)]
+    """[(couleur ou None, taille en %, police ou None, (hauteur, écart, petites majuscules))] des styles 1, 2, 3…"""
+    return [(tuple(q["c"]) if q.get("c") else None, float(q.get("z", 100)), o.data.get(f"{FACE}{n}"), (float(q.get("y", 0)), float(q.get("k", 0)), int(q.get("m", 0)))) for n, q in enumerate(_read(o).get("s", ()), 1)]
 
 
 def marks(o):
@@ -37,7 +39,7 @@ def _write(o, L, M=None):
     for n in range(len(L) + 1, MOST + 2):
         if f"{FACE}{n}" in o.data:
             del o.data[f"{FACE}{n}"]
-    for n, (_c, _z, face) in enumerate(L, 1):
+    for n, (_c, _z, face, _x) in enumerate(L, 1):
         if face is not None:
             o.data[f"{FACE}{n}"] = face
         elif f"{FACE}{n}" in o.data:
@@ -49,7 +51,7 @@ def _write(o, L, M=None):
     else:
         old, held = _read(o).get("par", {}), set(source_text.texts(o))
         par = {b: v for b, v in old.items() if b in held} | {o.data.body: M}
-        o.data[KEY] = json.dumps({"s": [{"c": c and [round(v, 5) for v in c], "z": z} for c, z, _f in L], "par": par, "de": o.data.body}, ensure_ascii=False)
+        o.data[KEY] = json.dumps({"s": [{"c": c and [round(v, 5) for v in c], "z": z, **{k: v for k, v in zip("ykm", x) if v}} for c, z, _f, x in L], "par": par, "de": o.data.body}, ensure_ascii=False)
     slots(o, len(L))
 
 
@@ -122,9 +124,9 @@ def put(o, M):
 # ---------------------------------------------------------------- changer
 def found(L, q):
     """Le numéro du style q dans la liste L, ajouté s'il n'y est pas"""
-    if q[0] is None and abs(q[1] - 100) < .01 and q[2] is None:
+    if q[0] is None and abs(q[1] - 100) < .01 and q[2] is None and not any(q[3]):
         return 0
-    same = lambda a, b: a[2] == b[2] and abs(a[1] - b[1]) < .01 and (a[0] is None) == (b[0] is None) and (a[0] is None or max(abs(x - y) for x, y in zip(a[0], b[0])) < 1e-4)
+    same = lambda a, b: a[2] == b[2] and max(abs(x - y) for x, y in zip(a[3], b[3])) < .01 and abs(a[1] - b[1]) < .01 and (a[0] is None) == (b[0] is None) and (a[0] is None or max(abs(x - y) for x, y in zip(a[0], b[0])) < 1e-4)
     n = next((i for i, v in enumerate(L, 1) if same(v, q)), 0)
     if not n:
         L.append(q)
@@ -132,10 +134,11 @@ def found(L, q):
     return n
 
 
-def changed(q, color=0, size=None, face=0):
-    """Le style q avec une nouvelle couleur, taille ou police ; None pour la couleur ou la police : celle du calque"""
-    c, z, f = q
-    return (tuple(color[:3]) if color else None) if color != 0 else c, z if size is None else float(size), f if face == 0 else face
+def changed(q, color=0, size=None, face=0, up=None, gap=None, caps=None):
+    """Le style q avec une nouvelle couleur, taille, police, hauteur ou un nouvel écart ; None pour la couleur ou la police : celle du calque"""
+    c, z, f, (y, k, m) = q
+    fin = y if up is None else float(up), k if gap is None else float(gap), m if caps is None else int(caps)
+    return (tuple(color[:3]) if color else None) if color != 0 else c, z if size is None else float(size), f if face == 0 else face, fin
 
 
 def tidy(L, M):
@@ -150,7 +153,7 @@ def dress(o, which, **new):
     L, M = styles(o), marks(o) if on(o) else [0] * len(o.data.body)
     for i in which:
         if 0 <= i < len(M):
-            M[i] = found(L, changed(L[M[i] - 1] if M[i] else (None, 100.0, None), **new)) if new else 0
+            M[i] = found(L, changed(L[M[i] - 1] if M[i] else NU, **new)) if new else 0
     return replace(o, L, M)
 
 
@@ -169,24 +172,42 @@ def replace(o, L, M):
     return True
 
 
+def petite(L, k, c):
+    """Cette lettre s'écrit-elle en petite majuscule ? Une lettre dont la majuscule en fait deux (ß) reste telle quelle"""
+    return bool(0 < k <= len(L) and L[k - 1][3][2]) and c.islower() and len(c.upper()) == 1
+
+
+def montre(o, body=None):
+    """Le texte tel qu'il s'écrit : ses petites majuscules en sont vraiment"""
+    body = o.data.body if body is None else body
+    if not on(o) or not any(q[3][2] for q in styles(o)):
+        return body
+    L, D = styles(o), _read(o)
+    M = marks(o) if body == o.data.body else D.get("par", {}).get(body) or carried(D.get("de", ""), marks_known(o), body)
+    return "".join(c.upper() if petite(L, k, c) else c for c, k in zip(body, [*M, *[0] * (len(body) - len(M))]))
+
+
 # ---------------------------------------------------------------- pose sur le calque
 def table(o, texts=()):
     """(chiffres du style de chaque lettre, styles, polices en plus), puis les chiffres de ces autres textes. Le gras et l'italique de Blender comptent comme des polices"""
     d, T, faces = o.data, [], []
 
     def rank(q):
-        c, z, face = q
+        c, z, face, x = q
         face = None if face == d.font else face
         if face is not None and face not in faces:
             faces.append(face)
-        return min(found(T, (c, z, face)), 99)
-    L = [(None, 100.0, None), *styles(o)]
+        return min(found(T, (c, z, face, (*x[:2], 0))), 99)
+    L = [NU, *styles(o)]
+    bas = lambda q: (q[0], q[1] * PETITES, *q[2:])      # le même style, pour ses petites majuscules
     K, code, D = [rank(q) for q in L], [], _read(o)     # tous les styles, même ceux que ce texte-ci ne porte pas : un texte animé garde les mêmes nœuds
-    for f, k in zip(d.body_format, marks(o)):
+    P = [rank(bas(q)) if q[3][2] else 0 for q in L]
+    for f, k, c in zip(d.body_format, marks(o), d.body):
         bold = d.font_bold_italic if f.use_bold and f.use_italic else d.font_bold if f.use_bold else d.font_italic if f.use_italic else None
-        code.append(rank((*L[k][:2], bold)) if bold and L[k][2] is None else K[k])
+        q, low = L[k], petite(L[1:], k, c)
+        code.append(rank((*(bas(q) if low else q)[:2], bold, q[3])) if bold and q[2] is None else P[k] if low else K[k])
     line, known = lambda M: "".join(f"{k:02d}" for k in M), D.get("par", {})
-    more = [line(code) if v == d.body else line([K[k] if k < len(K) else 0 for k in known.get(v) or carried(D.get("de", ""), marks_known(o), v)]) for v in texts]
+    more = [line(code) if v == d.body else line([(P[k] if petite(L[1:], k, c) else K[k]) if k < len(K) else 0 for c, k in zip(v, known.get(v) or carried(D.get("de", ""), marks_known(o), v))]) for v in texts]
     return (line(code), T, faces, more) if texts else (line(code), T, faces)
 
 
@@ -194,7 +215,12 @@ def build(o, add, road, base):
     """Le modificateur des styles, juste après les lettres ; add vient de text_range.build"""
     if on(o):
         _code, L, faces = table(o)
-        add(MOD, lettres_noeuds.tree(len(L), len(faces), road, base))
+        add(MOD, lettres_noeuds.tree(len(L), len(faces), road, base, fin(L)))
+
+
+def fin(L):
+    """L'un de ces styles monte-t-il, ou s'écarte-t-il ? Il faut alors d'autres nœuds"""
+    return any(q[3][0] or q[3][1] for q in L)
 
 
 def follow(o, facts):
@@ -205,11 +231,11 @@ def follow(o, facts):
         return None if on(o) else False
     code, L, faces = table(o)
     I = inputs(m)
-    if f"Couleur {len(L)}" not in I and L or f"Couleur {len(L) + 1}" in I or f"Autre police {len(faces)}" not in I and faces or f"Autre police {len(faces) + 1}" in I:
+    if f"Couleur {len(L)}" not in I and L or f"Couleur {len(L) + 1}" in I or f"Autre police {len(faces)}" not in I and faces or f"Autre police {len(faces) + 1}" in I or fin(L) != ("Montée 1" in I):
         return None
     new = {**facts, "Lettres": code, "Ancrage": {"CENTER": .5, "RIGHT": 1.0}.get(o.data.align_x, 0.0)}
-    for n, (c, z, face) in enumerate(L, 1):
-        new |= {f"Couleur {n}": (*c, 1.0) if c else (0.0,) * 4, f"Grandeur {n}": z / 100, f"Fonte {n}": faces.index(face) + 1 if face else 0}
+    for n, (c, z, face, x) in enumerate(L, 1):
+        new |= {f"Couleur {n}": (*c, 1.0) if c else (0.0,) * 4, f"Grandeur {n}": z / 100, f"Fonte {n}": faces.index(face) + 1 if face else 0, f"Montée {n}": x[0] / 100 * o.data.size, f"Écart {n}": x[1] / 1000 * o.data.size}
     new |= {f"Autre police {n}": v for n, v in enumerate(faces, 1)}
     moved = False
     for k, v in ((k, v) for k, v in new.items() if k in I):

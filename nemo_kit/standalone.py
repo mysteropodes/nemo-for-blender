@@ -38,11 +38,12 @@ def _number(g):
 
 def _strings(o, L):
     """Lettres animées, ou à plusieurs styles : elles partent déjà d'une chaîne, qui devient la bonne chaîne du moment"""
-    out = [_swap(o.modifiers[text_range.FIRST], {"Texte": L})]
+    vus = [lettres.montre(o, v) for v in L]             # ses petites majuscules en sont
+    out = [_swap(o.modifiers[text_range.FIRST], {"Texte": vus})]
     if axes_pose.NOM in o.modifiers:                    # ses lettres sont redessinées d'après la même chaîne
-        out.append(_swap(o.modifiers[axes_pose.NOM], {"Texte": L}))
+        out.append(_swap(o.modifiers[axes_pose.NOM], {"Texte": vus}))
     if lettres.on(o) and lettres.MOD in o.modifiers:    # et la suite de leurs styles avec elle
-        out.append(_swap(o.modifiers[lettres.MOD], {"Texte": L, "Lettres": lettres.table(o, L)[3]}))
+        out.append(_swap(o.modifiers[lettres.MOD], {"Texte": vus, "Lettres": lettres.table(o, L)[3]}))
     return out
 
 

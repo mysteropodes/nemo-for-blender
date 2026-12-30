@@ -1,7 +1,8 @@
-"""Les commandes des réglages exposés : exposer, ranger, revenir à l'original, lui envoyer une valeur, remplacer une image, garder et poser une variante."""
+"""Les commandes des réglages exposés : exposer, ranger, revenir à l'original, lui envoyer une valeur, remplacer une image ou une vidéo, garder et poser une variante."""
 import json
+import os
 import bpy
-from bpy.props import EnumProperty, IntProperty, StringProperty
+from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from . import dims, expose, expose_habit as habit, expose_propose, expose_variantes as variantes, footage, valeurs_choisies
 from .comp_layer import settle
 from .comp_lu import comp_of
@@ -180,13 +181,14 @@ class AK_OT_expose_edit(bpy.types.Operator):
 
 
 class AK_OT_expose_image(bpy.types.Operator):
-    "Choisir l'image de cet exemplaire. Elle prend la place de l'ancienne, sans se déformer"
+    "Choisir l'image ou la vidéo de cet exemplaire. Elle prend la place de l'ancienne, sans se déformer, et commence au même moment"
     bl_idname = "nemo_kit.expose_image"
-    bl_label = "Remplacer l'image"
+    bl_label = "Remplacer le média"
     bl_options = UNDO
     num: IntProperty(options={"HIDDEN"})
     filepath: StringProperty(subtype="FILE_PATH", options={"SKIP_SAVE"})
-    filter_glob: StringProperty(default=";".join("*" + e for e in footage.IMG), options={"HIDDEN"})
+    filter_glob: StringProperty(default=";".join("*" + e for e in footage.IMG + footage.MOV), options={"HIDDEN"})
+    sequence: BoolProperty(name="Séquence d'images", description="Lire les fichiers numérotés à la suite", default=False, options={"SKIP_SAVE"})
 
     def invoke(self, context, event):
         context.window_manager.fileselect_add(self)
@@ -197,11 +199,14 @@ class AK_OT_expose_image(bpy.types.Operator):
         e = next((e for e in comp_of(K[0]).ak_expose if e.num == self.num), None) if K else None
         if e is None:
             return {"CANCELLED"}
-        if not self.filepath.lower().endswith(footage.IMG):
-            self.report({"WARNING"}, "Choisir une image fixe")
+        if not self.filepath.lower().endswith(footage.IMG + footage.MOV):
+            self.report({"WARNING"}, "Choisir une image ou une vidéo")
             return {"CANCELLED"}
         try:
-            img, _path = footage.load(self.filepath)
+            suite = self.sequence and self.filepath.lower().endswith(footage.IMG) and os.path.splitext(self.filepath)[0][-1:].isdigit()
+            img, _path = footage.load(self.filepath, suite)
+            if suite:
+                img.source = "SEQUENCE"
         except RuntimeError as x:
             self.report({"WARNING"}, str(x))
             return {"CANCELLED"}

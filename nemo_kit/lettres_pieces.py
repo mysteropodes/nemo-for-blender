@@ -36,7 +36,10 @@ def corners(context, o):
 def as_drawn(context, o, data, i):
     """Le style de la lettre i, posé sur un texte qui n'écrit qu'elle"""
     k = lettres.marks(o)[i]
-    _c, z, face = lettres.styles(o)[k - 1] if k else (None, 100.0, None)
+    L = lettres.styles(o)
+    _c, z, face, _x = L[k - 1] if k else lettres.NU
+    if lettres.petite(L, k, o.data.body[i]):
+        z, data.body = z * lettres.PETITES, o.data.body[i].upper()
     if face is not None:
         data.font = face
     data.size *= z / 100
@@ -55,7 +58,7 @@ def give(o, n, ranks):
     if n.type != "FONT":
         k = max(M, key=M.count)
         return _tint(n, L[k - 1][0] if k else None)
-    if len(set(M)) > 1:
+    if len(set(M)) > 1 or one and any(one[3]):
         lettres.replace(n, L, M)
         return None
     lettres.replace(n, [], [0] * len(M))

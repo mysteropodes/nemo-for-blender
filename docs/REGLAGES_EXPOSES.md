@@ -16,6 +16,7 @@ Une seule règle à retenir : *ce qui est exposé se règle exemplaire par exemp
 | Choisir à la souris | Volet **Réglages exposés** › **Choisir dans l'image** : on survole, on clique un calque, on coche. Échap pour finir |
 | Aller plus vite | Volet **Réglages exposés** › **Proposés** : un clic sur `+` |
 | Régler un exemplaire | Le choisir : ses réglages sont dans Propriétés. Ou taper directement dans le texte, dans la vue |
+| Changer son image ou sa vidéo | Le dossier au bout de la ligne. Une vidéo commence au même moment que celle de l'original, à sa propre cadence, avec son propre son ; le temps remappé et les effets s'appliquent à elle. Plus courte, elle tient sur sa dernière image |
 | L'animer | Le chronomètre de la ligne. Les clés sont sur l'exemplaire, à l'heure de la compo qui le contient |
 | Revenir à l'original | La flèche ronde, au bout de la ligne modifiée |
 | Changer l'original d'après l'exemplaire | Clic droit ou menu de la ligne › **Envoyer vers l'original** |
@@ -46,7 +47,7 @@ Les propositions se montrent aussi depuis la compo qui contient l'exemplaire : p
 - **Un réglage commandé par une expression** : elle repasserait par-dessus. Exposer plutôt ce qu'elle lit.
 - **Une position qui suit une trajectoire courbe** : le chemin et la valeur se contrediraient.
 - **Un tracé, un masque, un dessin** : ce n'est pas une valeur. Une variante de dessin est une autre compo.
-- **Une vidéo ou une suite d'images à remplacer** : sa durée et sa cadence appartiennent au calque. À faire plus tard.
+- **Une vidéo passée au ralenti fluide** : ses images ont été calculées pour elle seule. Retirer le ralenti d'abord.
 - **Un réglage d'effet qui reconstruit l'effet** (nombre de colonnes, genre de grille…) : trop lourd à refaire pour chaque exemplaire.
 - **Envoyer vers l'original un réglage animé là-bas** : il faudrait choisir quelle clé changer. On ouvre l'original.
 

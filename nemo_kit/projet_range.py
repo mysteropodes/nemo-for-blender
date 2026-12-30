@@ -5,7 +5,7 @@ import bpy
 from . import langue, projet_lu as P
 from .tl_data import LABELS, tint
 
-NAMES = {"COMP": "Compos", "PRE": "Précompos", "SCENE": "Scènes 3D", "IMAGE": "Images", "SEQUENCE": "Séquences", "MOVIE": "Vidéos", "SOUND": "Sons"}
+NAMES = {"COMP": "Compos", "PRE": "Précompos", "SCENE": "Scènes 3D", "IMAGE": "Images", "SEQUENCE": "Séquences", "MOVIE": "Vidéos", "SOUND": "Sons", "DATA": "Données"}
 ORDER = list(NAMES)
 AUTO = "ak_auto"                                        # sur STORE : ce qui arrive se range tout seul
 

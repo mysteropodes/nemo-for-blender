@@ -1,8 +1,7 @@
 """Règles et repères de la compo (Cmd+R) : tirer un repère depuis une règle, le glisser, le rapporter sur la règle pour l'enlever."""
-import json
 import math
 import bpy
-from . import canvas
+from . import canvas, reperes_compo as R
 from .comp import frame
 from .gfx import Pen, text
 from .reperes import T, in_comp
@@ -12,20 +11,17 @@ from .vue_prise import libre
 
 W = 16                                                  # largeur des règles
 rgb = lambda h, a=1: tuple(((v + .055) / 1.055) ** 2.4 if v > .04045 else v / 12.92 for v in _rgb(h)[:3]) + (a,)      # la vue réencode les couleurs
-drag = None                                             # (axe, valeur) du repère qu'on tient
+drag = None                                             # le repère qu'on tient
 _handle = None
 
 
 def guides(s):
     """[["x" ou "y", pixels], …]"""
-    try:
-        return [q for q in json.loads(s.get("ak_guides", "[]")) if q[0] in "xy"]
-    except (TypeError, ValueError):
-        return []
+    return [[q["axe"], q["px"]] for q in R.tous(s)]
 
 
 def save(s, L):
-    s["ak_guides"] = json.dumps(L)
+    R.garde(s, [R.neuf(*q[:2]) for q in L])
 
 
 def inner(context):
@@ -97,8 +93,8 @@ class AK_OT_guide(bpy.types.Operator):
         h = hit(context, event.mouse_region_x, event.mouse_region_y)
         if not h:
             return {"PASS_THROUGH"}
-        L = guides(context.scene)
-        self.axis = h[1] if h[0] == "RULE" else L[h[1]][0]
+        L = R.tous(context.scene)
+        self.axis = h[1] if h[0] == "RULE" else L[h[1]]["axe"]
         self.old = None if h[0] == "RULE" else L.pop(h[1])
         self.rest = L
         context.scene.ak_show_guides = True
@@ -112,8 +108,8 @@ class AK_OT_guide(bpy.types.Operator):
         f = frame(context)
         x, y = canvas.of(context, f=f).flat(event.mouse_region_x, event.mouse_region_y)
         v = to_comp(context, f, self.axis, x if self.axis == "x" else y) if f else 0
-        drag = self.axis, round(v / 10) * 10 if event.shift else round(v)
-        save(context.scene, self.rest + [list(drag)])
+        drag = R.bouge(context.scene, self.old or R.neuf(self.axis, 0), v, event.shift)
+        R.garde(context.scene, self.rest + [drag])
         context.area.tag_redraw()
 
     def modal(self, context, event):
@@ -130,8 +126,8 @@ class AK_OT_guide(bpy.types.Operator):
         x, y = t.flat(event.mouse_region_x, event.mouse_region_y)
         w = T().px(W) if T() else W
         out = x < x0 + w if self.axis == "x" else y > y1 - w
-        keep = [self.old] if stop and self.old else [] if stop or out else [list(drag)]
-        save(context.scene, self.rest + keep)
+        keep = [self.old] if stop and self.old else [] if stop or out else [drag]
+        R.garde(context.scene, self.rest + keep)
         drag = None
         context.window.cursor_modal_restore()
         context.area.tag_redraw()
@@ -154,7 +150,7 @@ class AK_OT_rulers(bpy.types.Operator):
         elif self.do == "LOCK":
             s.ak_lock_guides = not s.ak_lock_guides
         else:
-            save(s, [])
+            R.garde(s, [])
         a = window(context)[0]
         if a:
             a.tag_redraw()
@@ -224,9 +220,10 @@ def _lines(c, s, f, t):
     x0, y0, x1, y1 = field(c, f, t)
     if s.ak_show_guides:
         far = c.region.width + c.region.height if t.on else 0      # un repère traverse toute la vue
-        for a, v in guides(s):
-            q, on = round(to_screen(c, f, a, v)), drag == (a, v)
-            col = rgb("19B5FE")[:3] + (1 if on else .8,)
+        for g in R.tous(s):
+            a, on = g["axe"], drag == g
+            q = round(to_screen(c, f, a, g["px"]))
+            col = rgb(g["couleur"])[:3] + (1 if on else .8,)
             t.bar(p, *((q, y0 - far, q + 1, y1 + far) if a == "x" else (x0 - far, q, x1 + far, q + 1)), col)
     if s.ak_rulers:
         w, bg, line = u(W), rgb("17171B"), rgb("FFFFFF")[:3] + (.12,)
@@ -244,8 +241,8 @@ def _lines(c, s, f, t):
                 t.bar(p, *((q, y1 - w, q + 1, y1 - w + h) if a == "x" else (x0 + w - h, q, x0 + w, q + 1)), line)
         p.rect(x0, y1 - w, x0 + w, y1, bg)
         if drag:
-            q = round(to_screen(c, f, *drag))
-            p.rect(*((q - u(1), y1 - w, q + u(1), y1) if drag[0] == "x" else (x0, q - u(1), x0 + w, q + u(1))), rgb("19B5FE"))
+            q = round(to_screen(c, f, drag["axe"], drag["px"]))
+            p.rect(*((q - u(1), y1 - w, q + u(1), y1) if drag["axe"] == "x" else (x0, q - u(1), x0 + w, q + u(1))), rgb(drag["couleur"]))
     p.flush()
 
 
@@ -268,9 +265,8 @@ def _numbers(c, s, f, t):
 def _value(c, f, t):
     p, u = Pen(), T().px if T() else (lambda v: v)
     x0, _y0, _x1, y1 = field(c, f, t)
-    q = to_screen(c, f, *drag)
-    word = f"{'X' if drag[0] == 'x' else 'Y'} : {drag[1]} px"
-    x, y = t.screen(*((q + u(8), y1 - u(W + 18)) if drag[0] == "x" else (x0 + u(W + 8), q + u(6))))
+    q, word = to_screen(c, f, drag["axe"], drag["px"]), R.dit(drag)
+    x, y = t.screen(*((q + u(8), y1 - u(W + 18)) if drag["axe"] == "x" else (x0 + u(W + 8), q + u(6))))
     p.rect(x - u(4), y - u(4), x + u(66), y + u(11), rgb("17171B"), u(3))
     p.flush()
     text(x, y, word, u(9), rgb("FFFFFF"))
@@ -279,6 +275,9 @@ def _value(c, f, t):
 def menu(l, s):
     for k, n, on in (("RULERS", "Règles", s.ak_rulers), ("GUIDES", "Repères", s.ak_show_guides), ("LOCK", "Verrouiller les repères", s.ak_lock_guides)):
         l.operator("nemo_kit.rulers", text=n, icon="CHECKBOX_HLT" if on else "CHECKBOX_DEHLT").do = k
+    r = l.row()
+    r.operator_context = "INVOKE_DEFAULT"
+    r.operator("nemo_kit.guide_edit", text="Nouveau repère…", icon="BLANK1").index = -1
     l.operator("nemo_kit.rulers", text="Effacer les repères", icon="BLANK1").do = "CLEAR"
 
 

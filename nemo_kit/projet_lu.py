@@ -6,12 +6,12 @@ import os
 import re
 import time
 import bpy
-from . import comp_lu, decor_marques, legeres, reperes
+from . import comp_lu, decor_marques, donnees, legeres, reperes
 from .temps_video import FABRIQUE
 
 STORE, RANG, ETIQ = ".ak_projet", "ak_rang", "ak_etiq"
-KINDS = ("FOLDER", "COMP", "SCENE", "IMAGE", "MOVIE", "SEQUENCE", "SOUND")
-TINTS = {"FOLDER": 1, "COMP": 14, "SCENE": 5, "IMAGE": 4, "MOVIE": 2, "SEQUENCE": 2, "SOUND": 6}      # étiquette de départ, comme dans After
+KINDS = ("FOLDER", "COMP", "SCENE", "IMAGE", "MOVIE", "SEQUENCE", "SOUND", "DATA")
+TINTS = {"FOLDER": 1, "COMP": 14, "SCENE": 5, "IMAGE": 4, "MOVIE": 2, "SEQUENCE": 2, "SOUND": 6, "DATA": 3}      # étiquette de départ, comme dans After
 MEDIA = KINDS[3:]
 SOURCE = {"FILE": "IMAGE", "MOVIE": "MOVIE", "SEQUENCE": "SEQUENCE"}
 
@@ -84,6 +84,8 @@ def media(tout=False):
         p = o.get("ak_son")
         if p and full(p) not in out:
             add("SOUND", full(p), o)
+    for t in donnees.tous():
+        add("DATA", donnees.chemin(t), t)
     return [x.read() for x in out.values() if tout or not fabrique(x) or not present(x) and any(i.users for i in x.ids)]
 
 
@@ -160,6 +162,8 @@ def look():
         for i in x.ids:
             if isinstance(i, bpy.types.Image):
                 climb(i, up, out)
+        if x.kind == "DATA":
+            out = {(s.name, o.name) for o in donnees.citent(x.name) if "ak_cp_de" not in o for s in reperes.scenes(o)}
         uses[x.key] = sorted(out)
     for c in comps():
         for k in comp_lu.uses(c.ids[0]):
@@ -173,7 +177,7 @@ def look():
 
 
 def present(x):
-    return bool(os.path.exists(x.path) or any(getattr(i, "packed_file", None) for i in x.ids))
+    return bool(os.path.exists(x.path) or x.kind == "DATA" or any(getattr(i, "packed_file", None) for i in x.ids))
 
 
 def stale(*_a):

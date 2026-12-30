@@ -4,6 +4,11 @@
 
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Swap a video in a template**: an exposed image can now also be a video or an image sequence. Each placed copy plays its own file, at its own frame rate, starting at the same moment as the original, with its own sound. The time remapping, effects and keyframes of the template apply to it. A shorter video holds its last frame.
+- **Kerning, superscript, subscript, small caps and paragraph indents** for texts, in the *Text* panel. Two letters can be brought closer or pushed apart on their own; a whole text or a few selected letters take a superscript in one click. A paragraph gets a first-line indent, left and right indents, and space before the next one.
+- **Data tables in expressions**: import a JSON or CSV file, then read it with `footage("prices.csv").dataValue([0, 1])` or `footage("prices.json").sourceData`. The table is kept inside the project, and a renamed file is followed.
+- **Files changed on disk reload by themselves**: an image, a video, a sound, an Illustrator, Photoshop or PDF document, or a data table saved in another program updates in the comp. It can be turned off in the preferences.
+- **Guides in color and as a percentage**: right-click a guide to give it an exact place, in pixels or as a percentage of the comp, and its own color. A guide placed as a percentage keeps its place when the comp changes size.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.

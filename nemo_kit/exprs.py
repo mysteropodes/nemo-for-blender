@@ -8,11 +8,11 @@ import random
 import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import ancre, comp_lu, expr_actif, expr_notes, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
+from . import ancre, comp_lu, donnees, expr_actif, expr_notes, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
 from .comp import PX, pixels
 from .expr_empreinte import courbes
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
-from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
+from .expr_valeurs import WRONG, _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
 from .langue import ailleurs
 from .reperes import OPA, ROT, T, backstage, in_comp
 
@@ -133,11 +133,12 @@ def _dep_sig(d):
             # dict : le groupe que rend Blender est neuf à chaque lecture, et deux ne sont jamais égaux
             v = (o.get("ak_fx"), dict(o.get("ak_fxn", {})), tuple(o[n].name for n in o.keys() if n.startswith("fx") and isinstance(o[n], bpy.types.Object))) if o else None
         elif k == "D":
-            o = bpy.data.objects.get(d[1])
-            v = o.get(d[2][2:-2]) if o else None
+            v = (bpy.data.objects.get(d[1]) or {}).get(d[2][2:-2])
         elif k == "R":
             o = bpy.data.objects.get(d[1])
             v = tuple(rect(o)) if o else None
+        elif k == "T":
+            v = donnees.empreinte(d[1])
         _memo[d] = v
     return _memo[d]
 
@@ -169,8 +170,7 @@ def _comp(name, n):
     s = _scene(name)
     if s is None:
         raise ValueError(f"composition introuvable : {name}")
-    fps = s.render.fps / s.render.fps_base
-    w, h = pixels(s)
+    fps, (w, h) = s.render.fps / s.render.fps_base, pixels(s)
     return {"name": s.name, "bgColor": [0, 0, 0, 1], "width": w, "height": h, "duration": (s.frame_end - s.frame_start + 1) / fps, "frameDuration": 1 / fps,
             "numLayers": len(_order(name)), "pixelAspect": 1, "displayStartTime": s.ak_tc_start / fps, "camera": s.camera.name if s.camera else None}.get(n)
 
@@ -244,10 +244,13 @@ def _host(op, *a):
             o = expr_reflet.frere(moi, o)
         return o.name if o else None
     if op == "comp":
+        tous = vieux and a[1] == "numLayers"
         _note("C", *a)
-        if vieux and a[1] == "numLayers":
+        if tous:
             _note("O")
-        return len(_order()) if vieux and a[1] == "numLayers" and _scene(a[0]) else _comp(*a)
+        return len(_order()) if tous and _scene(a[0]) else _comp(*a)
+    if op == "table":
+        return donnees.lu(*a, _note)
     if op == "marks":
         _note("M", a[0])
         return marks(a[0])
@@ -332,10 +335,6 @@ def settings(o, i, kind):
     return out
 
 
-WRONG = {"tableau": "Il faut un tableau entre crochets, par exemple [1, 2, 3]", "objet": "Il faut un objet entre accolades, par exemple {x: 0, y: 0}", "matrice": "Il faut des lignes de nombres, par exemple [[1, 0], [0, 1]]",
-         "lignes": "Toutes les lignes de la matrice doivent avoir le même nombre de valeurs", "valeur": "Seulement des nombres, des textes, true, false, null, des tableaux et des objets, sans calcul", "vide": "Il manque une valeur entre deux virgules"}
-
-
 def wrong(kind, text):
     """Pourquoi ce tableau, cet objet ou cette matrice ne va pas, ou rien. Le texte est lu, jamais exécuté"""
     if not js.available():
@@ -371,7 +370,7 @@ def data(text):
 def engine():
     global _engine
     if _engine is None:
-        _engine = js.Engine(_host, "acorn.js", "operators.js", "expressions.js", limit=1.5)
+        _engine = js.Engine(_host, "acorn.js", "operators.js", "donnees.js", "expressions.js", limit=1.5)
     return _engine
 
 

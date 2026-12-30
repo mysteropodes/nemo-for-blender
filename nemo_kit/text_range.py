@@ -1,7 +1,7 @@
 """Animateurs de texte à la manière d'After et de Nemo : un sélecteur donne à chaque lettre, mot ou ligne un poids de 0 à 1,
 et les propriétés de l'animateur s'appliquent selon ce poids. Le texte reste le calque d'origine : on peut le retaper sans rien casser.
 Chaque animateur est un effet « texte » de la pile du calque : ses réglages ont donc leurs lignes et leurs clés dans la timeline."""
-from . import axes, axes_pose, curseur_frappe, ecrire_pose, fx_pile, fx_table, lettres, lettres_3d, lettres_etirees, lettres_flou, lettres_hasard, sous_texte
+from . import axes, axes_pose, curseur_frappe, ecrire_pose, fx_pile, fx_table, lettres, lettres_3d, lettres_etirees, lettres_flou, lettres_hasard, paragraphes, sous_texte
 from .langue import fr
 from .reperes import T
 from .text_lu import A_PART, KIND, PROPS, RANGE, SPEC, WIG, get, used
@@ -17,7 +17,7 @@ def animators(o):
 
 def active(o):
     from .text_path import spec
-    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne", "ecrire", "frappe"} for s in fx_pile.stack(o)) or lettres.on(o) or bool(axes.choix(o)) or spec(o) is not None)
+    return o.type == "FONT" and (any(s[2] and s[1] in {KIND, "vertical", "boite", "souligne", "ecrire", "frappe"} for s in fx_pile.stack(o)) or lettres.on(o) or paragraphes.on(o) or bool(axes.choix(o)) or spec(o) is not None)
 
 
 def start(o, i):
@@ -103,9 +103,9 @@ def facts(o):
     b = d.text_boxes[0] if len(d.text_boxes) else None
     from .text_path import spec
     if spec(o):                                         # sur un tracé : une seule ligne de base, jamais de cadre
-        return {"Texte": d.body, "Police": d.font, "Taille": d.size, "Aligner X": {"CENTER": "Center", "RIGHT": "Right"}.get(d.align_x, "Left"), "Aligner Y": "Top Baseline", "Approche": d.space_character, "Mots": d.space_word,
+        return {"Texte": lettres.montre(o), "Police": d.font, "Taille": d.size, "Aligner X": {"CENTER": "Center", "RIGHT": "Right"}.get(d.align_x, "Left"), "Aligner Y": "Top Baseline", "Approche": d.space_character, "Mots": d.space_word,
                 "Interligne": d.space_line, "Cadre L": 0.0, "Cadre H": 0.0, "Décalage X": 0.0, "Décalage Y": 0.0}
-    return {"Texte": d.body, "Police": d.font, "Taille": d.size, "Aligner X": ALIGN.get(d.align_x, "Left"), "Aligner Y": ALIGN_Y.get(d.align_y, "Top Baseline"), "Approche": d.space_character, "Mots": d.space_word, "Interligne": d.space_line,
+    return {"Texte": lettres.montre(o), "Police": d.font, "Taille": d.size, "Aligner X": ALIGN.get(d.align_x, "Left"), "Aligner Y": ALIGN_Y.get(d.align_y, "Top Baseline"), "Approche": d.space_character, "Mots": d.space_word, "Interligne": d.space_line,
             "Cadre L": b.width if b else 0.0, "Cadre H": b.height if b else 0.0, "Décalage X": d.offset_x + (b.x if b else 0), "Décalage Y": d.offset_y + (b.y if b else 0)}
 
 
@@ -115,7 +115,9 @@ def follow(o):
     if not m or not m.node_group:
         return True
     I, moved = inputs(m), False
-    for k, v in facts(o).items():
+    if paragraphes.on(o) != ("Avant" in I):
+        return False
+    for k, v in paragraphes.faits(o, facts(o)).items():
         old = I[k].value
         if (abs(old - v) > 1e-6) if isinstance(v, float) else old != v:
             I[k].value = v
@@ -149,7 +151,7 @@ def build(o, mat):
         m = o.modifiers.new(name, "NODES")
         m.node_group, m.show_in_editmode = g, False
         return m, {it.name: it.identifier for it in g.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT"}
-    add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
+    add(FIRST, _tree("Texte sur tracé", TEXT, text_path.source) if road else paragraphes.arbre(TEXT, o.data.overflow == "TRUNCATE") if paragraphes.on(o) else _tree("Texte coupé", TEXT, _cut) if o.data.overflow == "TRUNCATE" else _tree("Texte", TEXT, _source))
     axes_pose.pose(o, add, animators(o))
     lettres.build(o, add, text_path.source if road else None, TEXT)
     lettres_hasard.pose(o, add, animators(o), facts(o))

@@ -36,5 +36,8 @@
 "\"tirets : \"": "\"dashes: \"",
 "\"graphiques essentiels\"": "\"Essential Graphics\"",
 "Un script ne peut pas fermer le projet": "A script cannot close the project",
-"\"ExternalObject « \" + n + \" » n'existe pas dans Blender\"": "\"ExternalObject “\" + n + \"” does not exist in Blender\""
+"\"ExternalObject « \" + n + \" » n'existe pas dans Blender\"": "\"ExternalObject “\" + n + \"” does not exist in Blender\"",
+"tableau de données introuvable : ": "data table not found: ",
+"ce fichier JSON est mal écrit : ": "this JSON file is badly written: ",
+"rien à cette place dans ": "nothing at this place in "
 }

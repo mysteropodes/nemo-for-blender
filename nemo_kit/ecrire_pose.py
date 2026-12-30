@@ -26,11 +26,11 @@ def faces(o):
     if not lettres.on(o):
         return [(d.font, 1.0)] * len(d.body)
     code, L, more = lettres.table(o)
-    K = [(None, 100.0, None), *L]
+    K = [lettres.NU, *L]
     out = []
     for n in range(len(d.body)):
         k = int(code[2 * n:2 * n + 2] or 0)
-        _c, z, f = K[k] if k < len(K) else K[0]
+        _c, z, f, _x = K[k] if k < len(K) else K[0]
         out.append((f or d.font, z / 100))
     return out
 
@@ -63,7 +63,7 @@ def score(o, i, long_):
 # ---------------------------------------------------------------- le maillage caché
 def sign(o, i):
     d = o.data
-    return json.dumps([2, d.body, known_as(d.font), [(known_as(f), z) for f, z in faces(o)] if lettres.on(o) else 0, [value(o, i, k) for k in t.FIXED], len(source_text.texts(o))], ensure_ascii=False)
+    return json.dumps([2, lettres.montre(o), known_as(d.font), [(known_as(f), z) for f, z in faces(o)] if lettres.on(o) else 0, [value(o, i, k) for k in t.FIXED], len(source_text.texts(o))], ensure_ascii=False)
 
 
 def fill(o, i):
@@ -71,7 +71,7 @@ def fill(o, i):
     h, s = objet_cache.holder(o, KEY, TAG), sign(o, i)
     if h.get(SIG) == s and len(h.data.vertices):
         return h, int(h.get("ak_nb", 0)), False
-    F, body = faces(o), o.data.body
+    F, body = faces(o), lettres.montre(o)
     want = {(known_as(f), c): (f, c) for (f, _z), c in zip(F, body) if not c.isspace()}
     for more in source_text.texts(o):                   # un texte à clés : toutes ses lettres sont là d'avance
         want.update({(known_as(o.data.font), c): (o.data.font, c) for c in more if not c.isspace()})

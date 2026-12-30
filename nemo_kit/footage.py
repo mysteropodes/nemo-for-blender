@@ -11,7 +11,8 @@ from .layers import plane_mesh
 IMG = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".exr", ".webp", ".tga", ".bmp", ".hdr", ".dpx", ".cin", ".jp2", ".j2c") + convert.STILL
 MOV = (".mov", ".mp4", ".m4v", ".webm", ".mkv", ".avi", ".gif", ".mxf", ".mpg", ".mpeg", ".m2v", ".ts", ".mts", ".m2ts", ".wmv", ".flv", ".ogv", ".dv", ".vob") + convert.FILM
 SND = (".wav", ".mp3", ".aif", ".aiff", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma", ".ac3", ".caf", ".mp2", ".oga")
-ALL = IMG + MOV + SND + formats.DOCS + formats.TIMED + formats.PLAYED
+ALL = IMG + MOV + SND + formats.DOCS + formats.TIMED + formats.PLAYED + formats.DATA
+numbers = formats.numbers
 
 
 def image_material(name, img):
@@ -72,14 +73,6 @@ def keep(path, sequence=False):
             x.source = "SEQUENCE"
     x.use_fake_user = True
     return x
-
-
-def numbers(path):
-    """Les numéros des images de cette suite, dans l'ordre"""
-    base, ext = os.path.splitext(os.path.basename(path))
-    base, ext = base.rstrip("0123456789"), ext.lower()
-    return sorted(int(f[len(base):-len(ext)]) for f in os.listdir(os.path.dirname(path))
-                  if f.startswith(base) and f.lower().endswith(ext) and f[len(base):-len(ext)].isdigit())
 
 
 def add_image(context, path, sequence=False):

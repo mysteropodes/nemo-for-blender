@@ -276,7 +276,7 @@ function __eval(__s, __c) { with (__s) { return eval(__c); } }
 function __compute(src, id, key, dims, t0, dt, n, seed, fd) {
   __series = {}; __made = {}; __keys = {}; __rnd = {seed: 0, still: false, n: 0};
   var out = [], prop, code;
-  __run = {t0: t0, dt: dt, n: n, fd: fd, seed: seed, time: t0};
+  __run = {t0: t0, dt: dt, n: n, fd: fd, seed: seed, time: t0, src: src};
   __run.prop = prop = new Property(id, key, key, true); __run.layer = new Layer(id);
   try { code = __code(src); } catch (e) { return JSON.stringify({err: String(e.message).replace(/ \(\d+:\d+\)$/, ""), line: e.loc ? e.loc.line : 0}); }
   for (var i = 0; i < n; i++) {
