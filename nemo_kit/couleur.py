@@ -12,6 +12,8 @@ from .empile import sync_stack
 from .reperes import T
 
 FLAG, BOOK = "ak_couleur", "ak_couleur_vu"             # sur le calque ; sur ses dessins : {image clé: dessin de trait colorié}
+recolorie = []                                          # coloriage.py s'annonce ici : il refait lui-même les dessins qu'il a coloriés
+VENU = 2                                                # pot_auto d'un aplat arrivé d'un autre dessin : coloriage.py peut le refaire, pas ceux qu'on a versés ici
 AWAY = -600_000                                         # rangement provisoire des dessins, loin avant les autres
 
 
@@ -173,9 +175,13 @@ class Page:                                             # un dessin de trait à 
         return bucket.refit(self.walls, look, old, tries(), self.s.grow / PX, sheets=self.sheets)
 
 
-def lay(dr, L, look, z, at=None):
+def lay(dr, L, look, z, at=None, auto=0):
+    """auto : 0, posé à la main ; sinon ce qu'en dit coloriage.py"""
     gid = bucket.lay_down(dr, L, look, "FRONT", at)
-    bucket.put(dr, bucket.ZONE, bucket.groups(dr)[gid], z)
+    rows = bucket.groups(dr)[gid]
+    bucket.put(dr, bucket.ZONE, rows, z)
+    if auto:
+        bucket.put(dr, bucket.AUTO, rows, auto)
 
 
 def bring(page, frame, c, near, only=None):
@@ -188,7 +194,7 @@ def bring(page, frame, c, near, only=None):
                 continue
             got = page.fit(src, rows, k)
             if got and not any(tint.common(got[0], bucket.outline(frame, r)) > .8 for r in here.values()):
-                lay(frame, *got, z)
+                lay(frame, *got, z, auto=VENU)
                 here = zones(frame)
                 lost.pop(z, None)
             else:
@@ -211,6 +217,8 @@ def one(context, o, c, f, S, B, only=None):
     dr = bucket.shown(q, f)
     if only is not None and only in zones(dr):
         return set()
+    if only is None and context.scene.ak_pot.follow and any(do(context, o, c, f, S, B) for do in recolorie):
+        return set()
     page = Page(context, o, f)
     for z in zones(dr) if only is None and context.scene.ak_pot.follow else ():
         rows = zones(dr)[z]
@@ -221,8 +229,9 @@ def one(context, o, c, f, S, B, only=None):
                 got = page.fit(src, zones(src)[z], k)
                 break
         if got:
+            auto = int(bucket.column(dr, bucket.AUTO)[rows[0]])
             dr.remove_strokes(indices=rows)
-            lay(dr, *got, z, rows[0])
+            lay(dr, *got, z, rows[0], auto)
     return bring(page, dr, c, near, only)
 
 
@@ -285,14 +294,15 @@ def spread(context, o, c, f, S, z, room=1.0):
 def repaint(c, f, z, look, all_):
     """Change la couleur d'une zone déjà posée, ici ou partout → combien de dessins"""
     n, q = 0, c.data.layers[0]
-    here = zones(bucket.shown(q, f)).get(z)
-    home = bucket.outline(bucket.shown(q, f), here)
+    ici = bucket.shown(q, f)
+    home = bucket.outline(ici, zones(ici)[z])
     for x in liens.once(q.frames if all_ else [x for x in q.frames if x.frame_number == f]):
         rows = zones(x.drawing).get(z)
         if rows:
+            auto = 0 if x.drawing == ici else int(bucket.column(x.drawing, bucket.AUTO)[rows[0]])      # posée à la main ici, pas ailleurs
             old, seed = bucket.outline(x.drawing, rows), bucket.look_of(x.drawing, rows[0])[bucket.SEED]
             x.drawing.remove_strokes(indices=rows)
-            lay(x.drawing, old, {**bucket.moved(look, home, old), bucket.SEED: seed}, z, rows[0])
+            lay(x.drawing, old, {**bucket.moved(look, home, old), bucket.SEED: seed}, z, rows[0], auto)
             n += 1
     return n
 

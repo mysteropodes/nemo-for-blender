@@ -1,6 +1,6 @@
 # Every file
 
-The 924 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 929 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -126,6 +126,8 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `voir_place.py` | Où ouvrir un viewer de plus : là où le plus petit de tous reste le plus grand |
 | `voix.py` | Quelle bouche pour quel son ? On écoute la voix par petits bouts : le niveau, le souffle, puis l'équilibre entre grave, médium et aigu, qui dit si la bouche est ouverte et si les lèvres avancent |
 | `vues3d.py` | Les vues 3D d'une compo, comme dans le menu d'After : la caméra, les six faces, et trois vues libres qu'on tourne |
+| `zones_feuille.py` | Toutes les zones fermées d'un dessin, d'un seul coup : là où le pot de peinture en cherche une autour d'un clic, on numérote ici la feuille entière |
+| `zones_paires.py` | Reconnaître les zones d'un dessin sur un autre : la tête reste la tête, le bras gauche le bras gauche, même si le personnage a bougé, tourné ou changé de taille |
 
 ## Layers
 
@@ -188,6 +190,7 @@ The comp, its layers, the effects, the render.
 | `cloneur_espace.py` | Duplicateur animé en 3D : la profondeur de chaque copie, la sphère, l'hélice, un tracé ou un volume suivis pour de bon, l'ensemble qui tourne |
 | `cloneur_pose.py` | Pose les réglages du Duplicateur animé sur un calque, à la mesure de son dessin : des copies qui ne se couvrent pas dès le premier clic |
 | `coins.py` | Les coins arrondis d'une forme |
+| `coloriage.py` | Colorier toute une suite d'après un modèle : un dessin déjà colorié (ou la fiche couleur d'un personnage, sur un autre calque) donne ses couleurs à tous les autres |
 | `comp.py` | La compo : vue de dessus, 100 px = 1 unité, X/Y comme dans After (Y vers le haut) |
 | `comp_cadre.py` | Compo posée dans une autre : son cadre, qui la coupe à la taille de sa compo d'origine, ses durées et sa cadence |
 | `comp_copie.py` | Compo posée dans une autre : copier ses calques vers l'origine, ou de l'origine vers le reflet |
@@ -634,6 +637,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `cloneur_ui.py` | Le panneau du Duplicateur animé : les modèles, les groupes repliables, et ce qu'il attend tant qu'il n'a pas de tracé |
 | `coins_angles.py` | Dans les Propriétés, un rayon par angle : l'effet « Coins un par un » (fx_parts.py), qui prend la suite de l'arrondi unique, et l'inverse |
 | `col_bords.py` | Titres des colonnes de la timeline, à la souris, comme dans After : tirer un bord change la largeur, le double-clic l'ajuste au plus long contenu, tirer un titre déplace la colonne |
+| `coloriage_ui.py` | « Colorier la suite » : colorier un dessin avec le pot, puis un clic colorie les autres |
 | `columns.py` | Les colonnes de la timeline, comme dans After : clic droit sur leurs titres pour les afficher ou les masquer, F4 pour alterner Options et Modes |
 | `commands.py` | Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume |
 | `comp_correction.py` | Corriger une compo faite avec une version plus ancienne |
@@ -797,6 +801,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_cache.py` | Les leçons des parcours guidés, suite : un calque qui ne se voit que dans un autre, et un effet sur tout ce qui est dessous |
 | `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
 | `parcours_lecons_cherche.py` | Les leçons des parcours guidés, suite : la console, qui trouve un effet, un calque ou une commande par son nom |
+| `parcours_lecons_coloriage.py` | Les leçons des parcours guidés, suite : un dessin colorié, puis tous les autres |
 | `parcours_lecons_copie.py` | Les leçons des parcours guidés, suite : les clés de deux calques, copiées sur deux autres |
 | `parcours_lecons_copies.py` | Les leçons des parcours guidés, suite : un dessin répété par le Duplicateur, un dégradé, et des compos posées qui ont chacune leur texte |
 | `parcours_lecons_decor.py` | Les leçons des parcours guidés, fin : le décor en perspective et les cadres de caméra d'Animation 2D |

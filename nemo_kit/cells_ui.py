@@ -1,6 +1,6 @@
 """La barre au-dessus des cases, et leurs menus"""
 import bpy
-from . import correction_ui, keybar, pelure_calage, pelure_volet
+from . import coloriage_ui, correction_ui, keybar, pelure_calage, pelure_volet
 
 
 # ---------------------------------------------------------------- menus et barre
@@ -118,6 +118,7 @@ def head(self, context):
     r.popover("AK_PT_tween_pop", text="Intervalles")
     ease_strip.button(r, context)
     correction_ui.barre(l, context)
+    coloriage_ui.barre(l, context)
     l.separator_spacer()
     l.operator("nemo_kit.feuille", text="Feuille d'expo", icon="SPREADSHEET").do = "OUVRE"
     r = l.row(align=True)

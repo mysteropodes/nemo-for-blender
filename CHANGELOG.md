@@ -15,6 +15,7 @@
 - **Data tables in expressions**: import a JSON or CSV file, then read it with `footage("prices.csv").dataValue([0, 1])` or `footage("prices.json").sourceData`. The table is kept inside the project, and a renamed file is followed.
 - **Files changed on disk reload by themselves**: an image, a video, a sound, an Illustrator, Photoshop or PDF document, or a data table saved in another program updates in the comp. It can be turned off in the preferences.
 - **Guides in color and as a percentage**: right-click a guide to give it an exact place, in pixels or as a percentage of the comp, and its own color. A guide placed as a percentage keeps its place when the comp changes size.
+- **Color the rest from one drawing**: in 2D Animation, color one drawing with the paint bucket, then click *From This Drawing* in Properties. All the others take its colors, even redrawn by hand, moved, turned or made of other strokes. A color model sheet on another layer works too, in one or several poses. The areas it is not sure of get an orange mark, and two arrows take you from one to the next. What you colored yourself is never touched. A new guided lesson shows it: *Color From One Drawing*.
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
