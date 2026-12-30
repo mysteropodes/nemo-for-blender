@@ -12,8 +12,8 @@ from .net import Net
 IMAGE, VUE = "ak_ambiance_image", "ak_ambiance_vue"     # sur le calque : son image ; se montre-t-elle derrière les calques ?
 TAG = "AK_ambiance"                                     # nos nœuds dans le fond de la compo
 FAITE = "ak_ambiance_de"                                # sur le fond : ce dont nos nœuds ont été faits
-PRETES = [("interior", "Intérieur", "Une pièce claire, éclairée par ses fenêtres"), ("studio", "Studio", "Des projecteurs dans une pièce sombre : des reflets nets, beaucoup de contraste"), ("city", "Ville", "Une rue, le jour"), ("courtyard", "Cour", "Une cour, à l'ombre des murs"),
-          ("forest", "Forêt", "Un sous-bois"), ("sunrise", "Aube", "Un soleil bas et doré"), ("sunset", "Couchant", "Un ciel orangé"), ("night", "Nuit", "Une rue, la nuit")]
+PRETES = [("interior", "Intérieur", "Une pièce claire, éclairée par ses fenêtres"), ("studio", "Studio", "Des projecteurs dans une pièce sombre : des reflets nets, beaucoup de contraste"), ("city", "Ville", "Des immeubles sous un ciel blanc"), ("courtyard", "Cour", "Une cour, à l'ombre d'un toit"),
+          ("forest", "Forêt", "Un chemin entre les arbres"), ("sunrise", "Aube", "Un soleil bas et doré"), ("sunset", "Couchant", "Un bord de mer, le soleil tout juste couché"), ("night", "Nuit", "Un pré, la nuit, avec les lueurs d'une ville au loin")]
 NOMS = {k: n for k, n, _d in PRETES}
 
 
