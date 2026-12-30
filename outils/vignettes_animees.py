@@ -16,11 +16,13 @@ VA = {"boite": dict(ouvre=0), "souligne": dict(fin=0), "ecrire": dict(fin=0), "c
       "mosaic": dict(h=110, v=62), "seuil": dict(niveau=70), "postcol": dict(niveaux=14), "tile": dict(l=100, h=100), "croise": dict(epais=0, contour=0), "craie": dict(lum=100, contour=0), "hatch": Z("fin"), "edges": Z("force"), "cartoon": Z("trait"), "inner": Z("distance", "lissage"), "minmax": Z("rayon"), "tube": dict(tour=0),
       "wipe": Z("fin"), "radial": Z("fin"), "stores": Z("fin"), "gwipe": Z("fin"), "iris": Z("rayon"), "blocks": Z("fin"), "cards": Z("fin"), "chemin": dict(c_debut=0)}
 VA |= {"mixer": dict(rr=100, rb=0, bb=100, br=0), "trame": dict(taille=3), "tramage": dict(taille=1), "ascii": dict(taille=9), "rvb": Z("quantite"), "etire": Z("longueur"), "cannele": Z("force", "relief"), "brule": Z("fin")}
-JUSQUE = {"ecrire": 100, "brule": 100, "wipe": 100, "radial": 100, "stores": 100, "gwipe": 100, "blocks": 100, "cards": 100}                 # une transition va au bout
+VA |= {"lueur": Z("force"), "verre": dict(x=-260), "objectif": Z("rayon"), "progressif": Z("rayon"), "liquide": dict(seuil=88), "neon": Z("force"), "eclaire": dict(x=170), "papier": Z("marge", "distance"), "bord": Z("force"), "page": Z("fin"), "encre": Z("fin"), "metal": dict(melange=100), "huile": dict(taille=3), "garde": Z("total"),
+       "loupe": dict(x=-240), "froisse": Z("quantite"), "trie": Z("longueur"), "poussiere": Z("fin")}
+JUSQUE = {"page": 100, "encre": 100, "poussiere": 100, "ecrire": 100, "brule": 100, "wipe": 100, "radial": 100, "stores": 100, "gwipe": 100, "blocks": 100, "cards": 100}                 # une transition va au bout
 # effet → réglage qui fait un tour complet : la boucle se referme
-TOUR = {"hue": ("teinte", 360), "ramp": ("angle", 360), "wave": ("phase", 360), "kaleido": ("rot", 90), "relief": ("direction", 360), "palette": ("phase", 360), "cells": ("evolution", 360), "stars": ("evolution", 360), "fluide": ("evolution", 360), "ripple": ("evolution", 360)}
+TOUR = {"sphere": ("evolution", 360), "hue": ("teinte", 360), "ramp": ("angle", 360), "wave": ("phase", 360), "kaleido": ("rot", 90), "relief": ("direction", 360), "palette": ("phase", 360), "cells": ("evolution", 360), "stars": ("evolution", 360), "fluide": ("evolution", 360), "ripple": ("evolution", 360)}
 # effets qui vivent avec le temps : première image, pas
-TEMPS = {"frappe": (0, 2.3), "crt": (5, 1), "vhs": (5, 1), "glitch": (5, 1), "boil": (5, 1), "speed": (5, 1), "grains": (6, 2.4), "particles": (30, 1), "shatter": (1, 2), "haze": (5, 1), "caustic": (5, 1), "ondes": (5, 1), "reseau": (5, 2), "spectrum": (4, 1), "scope": (4, 1), "echo": (6, 1.5), "poster": (2, 2), "rope": (2, 2), "texte": (0, 2)}
+TEMPS = {"frappe": (0, 2.3), "pellicule": (5, 2), "volutes": (5, 6), "fuites": (5, 6), "secousse": (5, 2), "holo": (5, 1), "niveaux": (5, 5), "crt": (5, 1), "vhs": (5, 1), "glitch": (5, 1), "boil": (5, 1), "speed": (5, 1), "grains": (6, 2.4), "particles": (30, 1), "shatter": (1, 2), "haze": (5, 1), "caustic": (5, 1), "ondes": (5, 1), "reseau": (5, 2), "spectrum": (4, 1), "scope": (4, 1), "echo": (6, 1.5), "poster": (2, 2), "rope": (2, 2), "texte": (0, 2)}
 EVOLUE = {"fractal": 25, "turb": 14, "bolt": 60, "rough": 30, "aqua": 20}      # évolution par image
 
 

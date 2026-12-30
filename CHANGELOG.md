@@ -3,6 +3,14 @@
 ## [Unreleased]
 
 **New**
+- **Twenty-five new effects**, on images, videos and adjustment layers, most of them on shapes and text too:
+  - *Style*: *Rich Glow*, *Liquid Glass*, *Film Look*, *Liquid Merge*, *Neon*, *Lamp on a Drawing*, *Paper Cutout*, *Liquid Metal*, *Oil Paint*, *Hologram*, *Crumpled Paper*, *Pixel Sorting*.
+  - *Blur and distortion*: *Lens Blur*, *Progressive Blur*, *Camera Shake*, *Magnifier*, *Ball*.
+  - *Backgrounds*: *Ink Swirls*, *Light Leaks*, *Contour Lines*.
+  - *Color and compositing*: *Leave One Color*, *Blend into Background*.
+  - *Transitions*: *Page Turn*, *Ink Spread*, *Turn to Dust*.
+  Good to know: *Liquid Merge*, *Liquid Glass*, *Magnifier* and *Ball* act on what is below when you put them on an adjustment layer. *Oil Paint*, *Paper Cutout*, *Turn to Dust* and *Ink Swirls* take longer to compute than the others.
+- **A guided lesson**, *Discs That Merge*, in the Help menu.
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
 
 **Fixed**

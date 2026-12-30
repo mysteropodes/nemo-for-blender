@@ -1,6 +1,6 @@
 # Every file
 
-The 910 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 911 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -794,6 +794,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_expr.py` | Les leçons des parcours guidés, suite : une expression, et un chemin dessiné à la souris |
 | `parcours_lecons_frappe.py` | Les leçons des parcours guidés, suite : un texte tapé lettre après lettre, avec son curseur |
 | `parcours_lecons_lasso.py` | Les leçons des parcours guidés, suite : couper et déplacer un bout de dessin au lasso |
+| `parcours_lecons_liquide.py` | Les leçons des parcours guidés, suite : deux ronds qui fusionnent comme des gouttes, avec l'effet Fusion liquide |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lecons_palette.py` | Les leçons des parcours guidés, suite : une palette relevée, reliée aux calques, rangée dans un dossier |
 | `parcours_lecons_rendu.py` | Les leçons des parcours guidés, suite : la file de rendu, et le rendu pendant lequel on continue à travailler |

@@ -94,6 +94,12 @@ CAS |= {                                                # arrivés avec la 0.8.5
     "glitch": (IM, dict(quantite=110)), "rvb": (IM, dict(quantite=24)), "ripple": (IM, dict(x=110, y=10, hauteur=24, ecart=90)), "boil": (ST, dict(quantite=14, taille=50)), "etire": (IM, dict(x=60, longueur=260)), "cannele": (IM, dict(largeur=48, force=110)),
     "cells": (IM, dict(look=1, taille=80, bord=6)), "speed": (IM, dict(dedans=190, couleur=(1, 1, 1, 1))), "stars": (IM, dict(ecart=80, taille=11, force=260)), "fluide": (IM, dict(taille=420)), "brule": (IM, dict(fin=42, taille=230), NUIT)}
 
+CAS |= {                                                # arrivés avec la 0.9
+    "lueur": (IM, dict(rayon=190, seuil=60, force=150)), "verre": (IM, dict(largeur=330, hauteur=170, rond=85, epais=46, force=130, x=70, y=20)), "objectif": (IM, dict(rayon=34, lames=6)), "progressif": (IM, dict(rayon=60, largeur=70, fondu=140, y=30)), "pellicule": (IM, dict(grain=110, taille=3, vignette=90, poussiere=80, teinte=90)),
+    "liquide": ("gouttes", dict(rayon=46, seuil=42)), "neon": (TX, dict(epais=9, rayon=110, couleur=(1, .08, .3, 1), coeur=(1, .85, .9, 1))), "volutes": (IM, dict(taille=330)), "eclaire": (ST, dict(x=-120, y=-110, haut=110, rayon=60, relief=160)), "papier": (ST, dict(marge=26, dechire=80, ombre=70), BLEU), "bord": (TX, dict(rayon=34, force=130, couleur=(1, .75, .4, 1)), BLEU),
+    "page": (IM, dict(fin=50, rayon=46)), "encre": (IM, dict(fin=46, portee=520, taille=130, x=60)), "fuites": (IM, dict(force=130, taille=420)), "secousse": (IM, dict(quantite=70, rot=3, flou=130)), "metal": (TX, dict(taille=130)), "huile": (IM, dict(taille=22, relief=90)), "garde": (IM, dict(couleur=(1, .8, .5, 1), tol=30, lum=-15)),
+    "holo": (TX, dict(ecart=11, decal=9, brouille=36)), "loupe": (IM, dict(x=120, y=20, rayon=120, zoom=190)), "sphere": (IM, dict(rayon=190)), "froisse": (IM, dict(quantite=140, taille=170)), "trie": (IM, dict(longueur=260, seuil=50, epais=5)), "poussiere": (IM, dict(fin=44, distance=200)), "niveaux": (IM, {})}
+
 
 def seul(o): o.select_set(True); C.view_layer.objects.active = o
 
@@ -116,6 +122,9 @@ def cas(kind):
         if kind == "chemin": taille(o, 560)
         b.hide_render = True
         return
+    if CAS[kind][0] == "gouttes":                       # quatre ronds, et l'effet au-dessus d'eux tous
+        for x, y, px in ((-1.25, .15, 190), (.1, -.35, 230), (1.35, .3, 170), (.35, 1.05, 130)): o = pose(EL); taille(o, px); o.location = (x, y, 0)
+        o = pose("ADJUST"); seul(o); bpy.ops.nemo_kit.fx_add(kind=kind); regle(o, kind, V); return
     if kind in {"spectrum", "scope"}:
         bpy.ops.nemo_kit.place(path=OUT + "/son.wav"); s = C.object; o = pose("RECT"); bpy.ops.nemo_kit.fx_add(kind=kind); regle(o, kind, dict(V, carte=s)); return
     o = pose(base, *((1, 1, 1), "Nemo") if kind == "boite" else ((1, 1, 1), "page") if kind == "souligne" else ((1, 1, 1), "Hello") if kind in {"ecrire", "frappe"} else (CORAIL, "abcde" if kind == "texte" else None))

@@ -515,6 +515,7 @@ g texte_anime
 g degrade
 g duplicateur
 g calque_effets
+g gouttes
 g prereglages
 g camera
 f parcours_bords_ecran 1
