@@ -2,6 +2,7 @@
 import json, os, sys; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 from bl_ext.user_default.nemo_kit import autre_projet, donnees, expr_complete, exprs, js, projet_liens, projet_lu as P
+GARDE = "Bonjour"; DIT = {"mal écrit": ("badly written", "格式有误"), "introuvable : rien.csv": ("not found: rien.csv", "找不到数据表格：rien.csv"), "rien à cette place": ("nothing at this place", "此位置没有内容")}
 D = os.path.join(OUT, "donnees"); os.makedirs(D, exist_ok=True)
 
 
