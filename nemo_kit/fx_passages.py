@@ -37,7 +37,7 @@ def page(L):
     out = pave(X, Y, N(net, L.w * .5), N(net, L.h * .5), 0.0).least(0)      # à quelle distance du bord de la page retournée
     porte = 1 - (1 - (1 - out.span(0, R * .75, True)) ** 1.6 * .5) * (1 - (1 - out.span(0, 5, True)) * .28)
     front, b = times(net, front, 1 - ((porte * flatpart) + (1 - flatpart) * (.42 + q.least(0) * .4)) * dark), b * roll
-    shade = ((1 - d.span(R * .4, R * 3.6, True)) ** 1.5 * .5 + (1 - d.span(R * .85, R * 1.35, True)) * .3) * (1 - flatpart) * dark * v("fin").over(.01)
+    shade = ((1 - d.span(R * .4, R * 3.6, True)) ** 1.5 * .72 + (1 - d.span(R * .85, R * 1.35, True)) * .3) * (1 - flatpart) * dark * v("fin").over(.01)
     c, w = over(L, (0, 0, 0), shade * L.a, times(net, front, roll), b)
     c, w = over(L, c, w, times(net, back, roll), a)
     on = v("fin").over(.01)

@@ -22,9 +22,9 @@ def lueur(L):
 
     def f(L, c, a):
         k = L.clarte(c).span(low - .2, (low + .2).least(.02), True)
-        return times(net, c, k * (1 + k ** 3 * 1.4)), a * k      # un point brûlé sur la photo était, en vrai, bien plus clair que blanc
+        return times(net, c, k * (1 + k ** 3 * .5)), a * k      # un point brûlé sur la photo était, en vrai, bien plus clair que blanc
     c, _a = L.halo(v("rayon").least(.1), f, lambda t: net.xyz(1.0, (1.06 - t * .34).v, (1.12 - t * .62).v))
-    glow = times(net, net.vec("MULTIPLY", c, L.col("couleur")), v("force") * .06)
+    glow = times(net, net.vec("MULTIPLY", c, L.col("couleur")), v("force") * .12)
     glow = times(net, glow, 1 / (1 + peak(net, glow) * .4))
     base = times(net, L.src, L.a)
     out, a = net.vec("ADD", base, times(net, glow, 1 - peak(net, base).most(1) * .55)), L.a.least(peak(net, glow).most(1))
@@ -104,7 +104,7 @@ def behind(net, o, i, col, r):
         return col("couleur"), N(net, 1.0)
     from .comp import PX
     import math
-    q = net("ShaderNodeSeparateColor", {0: net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (5927.0, 7481.0, 1.0))}, noise_dimensions="3D").outputs["Color"]}).outputs
+    q = net("ShaderNodeSeparateColor", {0: net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Object"], (59270.0, 74810.0, 1.0))}, noise_dimensions="3D").outputs["Color"]}).outputs
     a, b, c, w = N(net, q[0]), N(net, q[1]), None, None
     for k in range(8):
         t = image_at(net, x)
@@ -148,12 +148,12 @@ def fuites(net, src, v, col, x, y, _opt):
     wx, wy, _w = fx_plus.rgb(net, noise(net, x * .7, y * .4, s * 1.1, t * .7 + 9.1, 1.0)["Color"])
     X, Y = x + (wx - .5) * s * .9, y + (wy - .5) * s * .7
     one = lambda z, k, p: N(net, noise(net, X * .95 * k + Y * p, Y * .3 * k, s, t + z, 1.5, .4)["Fac"])
-    a, b = one(1.7, 1.0, .22).span(.4, .84), one(31.3, 1.5, -.3).span(.44, .86)
+    a, b = one(1.7, 1.0, .22).span(.36, .72), one(31.3, 1.5, -.3).span(.4, .84)
     side = 1 - v("bords") * .01 * (1 - (dist(x, y * .6) / (s * 1.3)).span(.12, 1, True))
     a, b = a * side, b * side
-    light = add(net, times(net, col("b"), (b ** 1.3) * 1.3), col("a"), (a ** 1.2) * 1.9)
-    light = add(net, light, col("c"), (a ** 2.3) * 2.8 + a * b * 1.5)
-    light = add(net, light, (1.0, .9, .72), (a ** 4) * 6)
+    light = add(net, times(net, col("b"), (b ** 1.15) * 1.1), col("a"), (a ** 1.15) * 1.45)
+    light = add(net, light, col("c"), (a ** 2.6) * 2.2 + a * b * .9)
+    light = add(net, light, (1.0, .82, .45), (a ** 5) * 3)
     light = times(net, light, v("force") * .01)
     keep = net.vec("SUBTRACT", (1, 1, 1), net.vec("MINIMUM", light, (1, 1, 1)))      # en écran : rien ne brûle d'un coup
     return net.vec("ADD", net.vec("MULTIPLY", src, keep), light)

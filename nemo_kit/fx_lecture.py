@@ -71,9 +71,9 @@ class Image(Lecteur):
         return times(net, c, a), a
 
     def xi(self, seed=0):
-        """Deux hasards par échantillon du rendu : leur moyenne ne laisse presque plus de grain"""
+        """Deux hasards par échantillon du rendu : leur moyenne ne laisse presque plus de grain. Ils viennent de la place dans le calque, qui bouge un peu d'un échantillon à l'autre ; celle dans l'écran reste la même, et le grain avec elle"""
         net = self.net
-        q = net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", net("ShaderNodeTexCoord").outputs["Window"], (7331.0 + seed, 6113.0 - seed, 1.0))}, noise_dimensions="3D").outputs["Color"]
+        q = net("ShaderNodeTexWhiteNoise", {0: net.xyz((self.x * 917).v, (self.y * 853).v, float(seed))}, noise_dimensions="3D").outputs["Color"]
         a, b, _c = fx_plus.rgb(net, q)
         return a, b * .08 if self.calme else b
 
@@ -114,7 +114,7 @@ class Image(Lecteur):
 
     def halo(self, r, f=None, teinte=None):
         """Une lueur : serrée au centre, longue au loin. teinte(rang de 0 à 1) → ce que devient sa couleur en s'éloignant"""
-        return self.mean(lambda t: (t ** 2.4) * self.n(r) * 1.2, f, taps=BOKEH, seed=57, part=.25, teinte=teinte)     # un quart de tour : moins de grain dans les ombres, sans dessin visible
+        return self.mean(lambda t: (t ** 2.4) * self.n(r) * 1.2, f, taps=BOKEH, seed=57, teinte=teinte)
 
     def disque(self, r, cotes, tour, f):
         """Le flou d'un objectif : un disque plein, ou un polygone. cotes sous 3 : un cercle"""

@@ -70,7 +70,7 @@ def pellicule(L):
     if not L.forme:                                     # la lumière traverse la pellicule et revient : orange contre les clairs, puis rouge, visible seulement du côté sombre
         teinte = lambda t: net.xyz(1.0, ((1 - t) ** 2 * .5 + .035).v, ((1 - t) ** 4 * .16 + .006).v)
         halo, _a = L.halo(58.0, lambda L, c, a: (times(net, c, L.clarte(c).span(.62, .97, True)), a), teinte)
-        c = add(net, c, halo, v("halo") * .034 * alpha * (1 - L.clarte(c).most(1) * .8))
+        c = add(net, c, halo, v("halo") * .085 * alpha * (1 - L.clarte(c).most(1) * .8))
         c = flat(net, c, alpha)
     old = v("teinte") * .01
     warm = net.vec("ADD", net.vec("MULTIPLY", c, (1.09, .97, .78)), (.010, .015, .022))
