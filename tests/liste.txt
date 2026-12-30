@@ -825,6 +825,7 @@ f polices_google_ecran
 l t_heure_tranches
 f t_onglets_compos_ecran
 f t_onglets_icones_ecran
+f t_onglets_cote_ecran
 f t_vignettes_compos_ecran
 f t_cles_aussitot_ecran
 l t_suites

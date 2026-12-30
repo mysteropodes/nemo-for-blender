@@ -4,6 +4,7 @@
 
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Tabs on the left of the panels**: *Window › Layout › Tabs on the Left* moves the tabs of the Nemo Kit panels to their left side, like Blender's Properties editor, with text or with icons. It applies to every project and to detached windows. The right side stays the default.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, onglets_icones, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
+from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, onglets_cote, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
 from .parcours_etat import by
 from .reperes import T
 
@@ -354,7 +354,7 @@ def pane(tab, ident=""):
         seen = True
         if getattr(r, "active_panel_category", name) != name:
             continue
-        strip = (onglets_icones.bande() + 2) * bpy.context.preferences.system.ui_scale
+        b0, b1 = onglets_cote.bande(r)
         P = [q for q in peek.panels(r) if not ident or q[0].startswith(ident)]
         if P:
             x0, y0, x1, y1 = min(q[1] for q in P), min(q[2] for q in P), max(q[3] for q in P), max(q[4] for q in P)
@@ -362,7 +362,7 @@ def pane(tab, ident=""):
                 _coupe[0] = w, a, r, min(8 - y0, r.height - 4 - y1)
             if y1 > 20 and y0 < r.height - 20:
                 return place(w, r, x0 + 1, y0, x1 - 1, y1)
-        return place(w, r, 4, 4, r.width - strip, r.height - 4)
+        return place(w, r, *((b1 + 2, 4, r.width - 4) if b0 == 0 else (4, 4, b0 - 2)), r.height - 4)
     if seen and _asked.get(tab, 0) > time.time():
         panes.show(bpy.context, tab)
     raise Away(f"Le volet {tab} est derrière un autre." if seen else f"Le volet {tab} est fermé.", "Ouvrir", lambda: bring(tab, side))

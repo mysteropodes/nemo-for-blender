@@ -1,7 +1,7 @@
 """Réarranger les fenêtres à la souris. On prend un volet par les points de son titre, un onglet, tout un groupe par le bas de sa bande d'onglets, la compo, la timeline ou Kease par le vide de leur en-tête ;
 ce qui va se passer se voit en bleu avant de lâcher (dock_dessin). Échap annule."""
 import bpy
-from . import dispo_gestes, dock_bord, dock_dessin, dock_menus, dock_onglets, docking, etapes, fenetres_os, floating, panes, peek, zones
+from . import dispo_gestes, dock_bord, dock_dessin, dock_menus, dock_onglets, docking, etapes, fenetres_os, floating, onglets_cote, panes, peek, zones
 from .dispositions import base, find, groupe, label
 
 BORD = 14                                               # au bord de la fenêtre, en points d'interface
@@ -23,9 +23,10 @@ def _entre(d, quoi, g, a, x, y, u):
     rx, ry = x - r.x, y - r.y
     with bpy.context.temp_override(window=vise["fen"], area=a, region=r):
         T = dock_onglets.onglets(g, r, bpy.context)
-        if T and rx > r.width - (dock_onglets.bande() + 3) * u and quoi[0] != "zone":
+        b0, b1 = onglets_cote.bande(r)
+        if T and b0 - 3 * u < rx < b1 + 3 * u and quoi[0] != "zone":
             i, h = dock_onglets.rang(g, r, ry, bpy.context)
-            return {"do": "ONGLET", "zone": g, "rang": len(d["G"][g]) if i is None else i}, (r.x + r.width - dock_onglets.bande() * u, r.y + h, r.x + r.width, r.y + h)
+            return {"do": "ONGLET", "zone": g, "rang": len(d["G"][g]) if i is None else i}, (r.x + b0, r.y + h, r.x + b1, r.y + h)
     L = [(q, n) for q in peek.panels(r) if (n := docking.name(q[0]))]
     if quoi[0] != "volet" or not L:
         return None
