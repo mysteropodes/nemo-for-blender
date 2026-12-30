@@ -52,7 +52,7 @@ def lire(l):
         return l.decode("cp1252", "replace")
 
 
-_ecrans = itertools.count(150)
+_ecrans = itertools.count(int(os.environ.get("AK_ECRAN", 150)))     # deux séries à la fois : un autre départ pour la deuxième
 
 
 @contextlib.contextmanager
@@ -204,12 +204,13 @@ def main():
             court = nom.removeprefix("t_")
             if not os.path.isfile(os.path.join(ICI, "t_" + court + ".py")):
                 absents.add(court); continue
-            vus.add(court)
+            precis = f"{court}_{q[1] if q[0] in 'akg' else q[2]}"        # --seul parcours_ecran_dosage : une seule partie
+            vus |= {court, precis}
             if A.genre == "lot" and q[0] in "fakg" or A.genre == "ecran" and q[0] not in "fakg":
                 continue
             if not A.seul and "diag" in nom:
                 continue
-            if A.seul and court not in SEUL:
+            if A.seul and not {court, precis} & SEUL:
                 continue
             if court in SANS:
                 part.append((court, SANS[court])); continue

@@ -1,0 +1,16 @@
+{
+"Affiche": "海报",
+"Un effet, juste ici": "只在这里的效果",
+"Ouvre le dosage": "打开强度与区域",
+"Négatif change toute l'affiche. Dans le titre de sa carte, clique sur les deux carrés superposés.": "“负片”改变了整张海报。在它的卡片标题里，点击两个重叠的方块。",
+"Choisis une zone": "选择区域",
+"Clique sur la ligne Zone, puis sur Ellipse. L'effet n'agit plus que dans ce rond.": "点击“区域”一行，再点“椭圆”。效果只在这个圆里起作用。",
+"Élargis la zone": "扩大区域",
+"Augmente la Largeur. Dans la compo, les poignées du rond font pareil.": "增大“宽度”。在合成里，拖动圆的手柄也一样。",
+"Baisse la force": "降低力度",
+"Glisse la Force vers la gauche : l'effet s'efface peu à peu.": "把“力度”向左拖：效果会一点点消失。",
+"Retourne la zone": "反转区域",
+"Clique sur les deux flèches, à droite d'Ellipse. L'effet agit maintenant tout autour.": "点击“椭圆”右边的两个箭头。现在效果作用在圆的外面。",
+"La force et la zone ont leur chronomètre : un effet peut arriver peu à peu, ou suivre un visage.": "强度和区域都有秒表：效果可以慢慢出现，或者跟着一张脸移动。",
+"Un effet plus ou moins fort, et seulement là où tu veux": "效果的强弱和位置都由你决定"
+}

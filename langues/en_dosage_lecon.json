@@ -1,0 +1,16 @@
+{
+"Affiche": "Poster",
+"Un effet, juste ici": "An Effect, Just Here",
+"Ouvre le dosage": "Open strength and zone",
+"Négatif change toute l'affiche. Dans le titre de sa carte, clique sur les deux carrés superposés.": "Negative changes the whole poster. In the title of its card, click the two overlapping squares.",
+"Choisis une zone": "Choose a zone",
+"Clique sur la ligne Zone, puis sur Ellipse. L'effet n'agit plus que dans ce rond.": "Click the Zone row, then Ellipse. The effect now works only inside that circle.",
+"Élargis la zone": "Widen the zone",
+"Augmente la Largeur. Dans la compo, les poignées du rond font pareil.": "Raise the Width. In the comp, the handles of the circle do the same.",
+"Baisse la force": "Lower the strength",
+"Glisse la Force vers la gauche : l'effet s'efface peu à peu.": "Drag Strength to the left: the effect fades away little by little.",
+"Retourne la zone": "Invert the zone",
+"Clique sur les deux flèches, à droite d'Ellipse. L'effet agit maintenant tout autour.": "Click the two arrows, to the right of Ellipse. The effect now works all around it.",
+"La force et la zone ont leur chronomètre : un effet peut arriver peu à peu, ou suivre un visage.": "Strength and zone have their own stopwatch: an effect can come in gradually, or follow a face.",
+"Un effet plus ou moins fort, et seulement là où tu veux": "An effect as strong as you like, only where you want it"
+}

@@ -531,6 +531,7 @@ g texte_anime
 g degrade
 g duplicateur
 g calque_effets
+g dosage
 g gouttes
 g prereglages
 g camera
