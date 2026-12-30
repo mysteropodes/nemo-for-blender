@@ -4,9 +4,6 @@ f cadre
 f cadre_tourne
 f inter
 f gestes
-f anim2d 1
-f anim2d 2
-f anim2d 3
 f chemin
 f outils
 f pastilles_ecran 1
