@@ -94,12 +94,12 @@ class Image(Lecteur):
         """Un flou dont le rayon va de 0 à r selon la place"""
         return self.soft(part * r)
 
-    def mean(self, reach, f=None, at=None, taps=TAPS, seed=0):
-        """La moyenne sur des points tirés autour. reach(rang de 0 à 1) → rayon"""
+    def mean(self, reach, f=None, at=None, taps=TAPS, seed=0, part=1.0):
+        """La moyenne sur des points tirés autour. reach(rang de 0 à 1) → rayon ; part : la part de tour laissée au hasard"""
         net, (a, b), (X, Y) = self.net, self.xi(seed), at or (self.x, self.y)
 
         def one(k, s):
-            r, t = reach((k + a) / taps), k * GOLD + b * fx_plus.TAU
+            r, t = reach((k + a) / taps), k * GOLD + b * part * fx_plus.TAU
             c, q = self.at(X + r * t.cos(), Y + r * t.sin())
             c, q = f(self, c, q) if f else (c, q)
             return {"Couleur": add(net, s["Couleur"], c), "Transparence": s["Transparence"] + q}
@@ -113,7 +113,7 @@ class Image(Lecteur):
 
     def halo(self, r, f=None):
         """Une lueur : serrée au centre, longue au loin"""
-        return self.mean(lambda t: (t ** 2.4) * self.n(r) * 1.2, f, taps=FIN, seed=57)
+        return self.mean(lambda t: (t ** 2.4) * self.n(r) * 1.2, f, taps=BOKEH, seed=57, part=.25)     # un quart de tour : moins de grain dans les ombres, sans dessin visible
 
     def disque(self, r, cotes, tour, f):
         """Le flou d'un objectif : un disque plein, ou un polygone. cotes sous 3 : un cercle"""
