@@ -80,6 +80,8 @@ def lignes(compo, o, morceaux, silhouette):
     """Les lignes d'un calque, du bas vers le haut, sans son mode de fusion ni ses caches. silhouette : le numéro de sa forme entière"""
     H, out = halos(o), []
     flou = bord(H)
+    if flou and refus.kit("fx_dosage_lu").on(o, flou[0]):
+        refus.non("bord dont le flou est dosé", o)
     for i, k, m in sorted((h for h in H if h[1] not in BORDS), key=lambda h: h[1] != "shadow"):
         habit = Habit(o, morceaux[0], _matiere(m), True)
         if habit.peint:

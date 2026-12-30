@@ -101,6 +101,8 @@ def ranges():
 
 
 def calque(s, o, masques):
+    if kit("fx_dosage_lu").dessinees(o):                # le moteur éteint la découpe des caches, qui range aussi ces zones-là
+        non("effet limité à un masque dessiné", o)
     d = o.data
     if o.type not in PLATS:
         non(f"calque de sorte {o.type}", o)

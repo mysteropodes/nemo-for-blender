@@ -3,6 +3,7 @@ import bpy
 from . import dossier, legeres, mattes_boite, mattes_halos, mattes_lettres, mattes_texte, plume_masque, tl_durees
 from .caches import DRAWN, every, groups, live, target
 from .comp import PX
+from .fx_dosage_lu import dessinees
 from .fx_noeuds import image_node
 from .media_noeuds import lue
 from .net import Net
@@ -294,6 +295,14 @@ def pose(net, geo, low):
     return net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]
 
 
+def subdivise(net, new, plumes):
+    """Assez de points pour un cache flou, sans en ajouter à une surface qui en a déjà"""
+    f = net("GeometryNodeAttributeDomainSize", {0: new}, component="MESH").outputs["Face Count"]
+    few = lambda n: net("FunctionNodeCompare", {0: f, 1: n}, data_type="INT", operation="LESS_THAN").outputs[0]
+    lv = net("GeometryNodeSwitch", {0: few(400), 1: 0 if plumes else 2, 2: net("GeometryNodeSwitch", {0: few(24), 1: 4, 2: 6}, input_type="INT").outputs[0]}, input_type="INT").outputs[0]
+    return net("GeometryNodeSubdivideMesh", {0: net("GeometryNodeTriangulate", {0: new}).outputs[0], 1: lv}).outputs[0]
+
+
 def build(o, strokes=()):
     """Le découpage en nœuds de géométrie, un groupe par calque"""
     from .fx_geo import join, position, split
@@ -301,6 +310,8 @@ def build(o, strokes=()):
     if old:
         bpy.data.node_groups.remove(old)
     Q = [(n, q) for n, q in enumerate(live(o)) if not in_shader(q)]
+    cuts = len(Q)
+    Q += [(f"z{i}", q) for i, q in dessinees(o)]      # les zones d'effets dosés : lues par leur effet, elles ne découpent rien
     if not Q:
         return
     g = bpy.data.node_groups.new(TREE + o.name, "GeometryNodeTree")
@@ -357,10 +368,7 @@ def build(o, strokes=()):
         mid = net("GeometryNodeFieldOnDomain", {0: position(net)}, data_type="FLOAT_VECTOR", domain="FACE").outputs[0]
         new = net("GeometryNodeSeparateGeometry", {0: fill, 1: inside(net, surf, mid)}, domain="FACE").outputs[0]
         if any_soft:                                    # un cache flou se lit à chaque point : il en faut assez
-            f = net("GeometryNodeAttributeDomainSize", {0: new}, component="MESH").outputs["Face Count"]
-            few = lambda n: net("FunctionNodeCompare", {0: f, 1: n}, data_type="INT", operation="LESS_THAN").outputs[0]
-            lv = net("GeometryNodeSwitch", {0: few(400), 1: 0 if plumes else 2, 2: net("GeometryNodeSwitch", {0: few(24), 1: 4, 2: 6}, input_type="INT").outputs[0]}, input_type="INT").outputs[0]
-            new = net("GeometryNodeSubdivideMesh", {0: net("GeometryNodeTriangulate", {0: new}).outputs[0], 1: lv}).outputs[0]
+            new = subdivise(net, new, bool(plumes))
         for name, kind, socket, dom in (("UVMap", "FLOAT_VECTOR", "FLOAT2", "CORNER"), ("ak_a", "FLOAT", "FLOAT", "POINT")):
             if name == "UVMap" and o.type != "MESH":
                 continue
@@ -375,7 +383,7 @@ def build(o, strokes=()):
         fin, new = mattes_texte.fines(net, new, fine, inside) if fine else (None, new)
         new = marks(new, "POINT" if any_soft else "FACE", True)
         new = join(net, new, marks(fin, "CORNER")) if fine else new
-        if len(Q) == len(live(o)) and not any_soft:     # rien ne sert de garder ce qu'aucun cache ne montre
+        if cuts and cuts == len(live(o)) and not any_soft:     # rien ne sert de garder ce qu'aucun cache ne montre
             acc = total(net, o, lambda n, _q: net("GeometryNodeInputNamedAttribute", {"Name": f"ak_m{n}"}, data_type="FLOAT").outputs["Attribute"])
             new = net("GeometryNodeSeparateGeometry", {0: new, 1: net.math("GREATER_THAN", acc, 0.0)}, domain="FACE").outputs[0]
         return net("GeometryNodeSetPosition", {0: new, "Offset": (0, 0, z)}).outputs[0]

@@ -123,7 +123,7 @@ def rvb_image(net, node, i, owner, o, src, v):
     gap = net.vec("ADD", net.vec("MULTIPLY", far[0], (1, 0, 0)), net.vec("MULTIPLY", far[1], (0, 0, 1)))
     for s, q in ((0, 1.0), (6, src), (7, gap)):
         net.put(n.inputs[s], q)
-    return net.vec("MAXIMUM", n.outputs[2], (0, 0, 0))
+    return chained(net("ShaderNodeVectorMath", {0: n.outputs[2], 1: (0, 0, 0)}, operation="MAXIMUM"), 0).outputs[0]
 
 
 # ---------------------------------------------------------------- formes et textes

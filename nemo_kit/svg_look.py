@@ -1,7 +1,7 @@
 """Ce que l'export SVG sait dire d'un calque : par quel chemin il passe, son fond, son dégradé, ses contours."""
 import math
 import numpy as np
-from . import caches, dossier, fx_degrade, fx_pile, fx_table, lettres, mattes_image, plume_masque, shapes2d, svg_trace as tr, text_lu
+from . import caches, dossier, fx_degrade, fx_dosage_lu, fx_pile, fx_table, lettres, mattes_image, plume_masque, shapes2d, svg_trace as tr, text_lu
 from .aplats import color_source
 from .couleurs import srgb
 from .comp import PX
@@ -9,6 +9,9 @@ from .fx_noeuds import image_node
 from .shapes2d import bounds
 from .svg_bits import FLAT, S255, SHAPE, STILL, nth, num
 from .svg_read import plane, read_ramp
+
+
+DOSE = "effet {0} dosé"
 
 
 class Look:
@@ -37,6 +40,8 @@ class Look:
         rest = K - {"shadow", "glow"}
         if dossier.LOW in o:
             return image("effets d'un dossier")
+        if dosed := {k for i, k, _h in E if fx_dosage_lu.on(o, i)}:       # un tracé montre un effet en entier, ou pas du tout
+            return image(" et ".join(sorted(DOSE.format(fx_table.FX[k][0]) for k in dosed)))
         if o.type == "GREASEPENCIL":
             return said(rest) if rest else {**P, "how": "DRAW"}
         n, node = image_node(o), color_source(o)

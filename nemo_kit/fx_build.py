@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_encre, fx_flou, fx_juste, fx_lentille, fx_noir, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_bend, fx_brule, fx_dedans, fx_dosage, fx_dosage_lu, fx_encre, fx_flou, fx_juste, fx_lentille, fx_noir, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop, stack
@@ -101,10 +101,17 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         color = net("ShaderNodeMix", {0: k, 6: attr(net, prop(i, "ombre"), True), 7: color}, data_type="RGBA").outputs[2]
         if shine is not None:
             color = net("ShaderNodeMix", {0: net.math("MULTIPLY", shine, net.math("MULTIPLY", attr(net, prop(i, "reflet")), .01)), 6: color, 7: (1, 1, 1, 1)}, data_type="RGBA").outputs[2]
+    dose = fx_dosage.lue(extra)
+    if dose:                                            # un effet dosé : ce qu'il ajoute au calque se voit d'autant moins
+        al = net.math("MULTIPLY", al, fx_dosage.matiere(net, i, dose).v)
     clear = net("ShaderNodeBsdfTransparent", {0: (1, 1, 1, 1)}).outputs[0]
     for n, k, home in tints:
+        part, old = fx_dosage.du_calque(net, o, n, home), color
         hole = alpha_step(net, k, n, color, False, home, size, home or o) if k in HOLES else None
         color = color_step(net, k, n, color, home, size, home or o)
+        if part is not None:
+            color, hole = fx_dosage.melange(net, part, old, color, [hole])
+            hole = next(iter(hole), None)
         if hole is not None:
             al = net.math("MULTIPLY", al, hole)
     if "fin" in extra:
@@ -225,9 +232,15 @@ class Pile:
             if kind == "grains":                        # les réglages relevés à la naissance passent par la trace
                 far, qs = fx_grains_trace.holder(o, i), fx_grains.SOLO
         body, name, far = self.fitted(i, kind, body, name, far)
+        if self.dosed(i, kind):
+            name, more = f"{name} ({', '.join(fx_dosage.marque(o, i))})", more | {n: prop(i, k) for k, n in fx_dosage.ENTREES}
         if i in self.aims and kind != "part":
             body, name = fx_path.only(body, self.aims[i]), name + (" (fond seul)" if self.aims[i] == 1 else " (contour seul)")
         return body, name, far, qs, more
+
+    def dosed(self, i, kind):
+        """Une déformation dosée se règle dans sa géométrie ; le reste, dans les matières"""
+        return kind in BEND and fx_dosage.on(self.o, i)
 
     def fitted(self, i, kind, body, name, far):
         """Le même effet, selon ce qu'est le calque (lettres, tracés, dossier) et ce que disent ses listes"""
@@ -238,6 +251,8 @@ class Pile:
         o, letters, order, how, h = self.o, self.letters, self.order, deform, self.homes.get(i)
         if kind in BEND and o.type not in {"MESH", "GREASEPENCIL"}:
             how, name = (by_letter, name + " (lettres)") if letters else (outline_bare, name + " (contour)")
+        if self.dosed(i, kind):
+            body = fx_dosage.moins(body, fx_dosage.sorte(o, i), deform)      # chaque point ne fait qu'une partie du chemin
         if kind in BEND and h:
             x, y, *size = h[BOX][4:] if h.get(BOX) else (0, 0, *size_units(self.scene))
 
@@ -279,16 +294,16 @@ class Pile:
     def given(self, i, kind, far):
         """Les matières et les calques que lit le groupe"""
         from .comp import size_units
-        o, own, h = self.o, self.own, self.homes.get(i)
+        o, own, h, extra = self.o, self.own, self.homes.get(i), self.extra | fx_dosage.marque(self.o, i)
         paint = lambda *a: material(kind, i, own or (o if tints_of(o, i) else None), self.letters, *a)
         if kind in sous_texte.SOCKETS:
             tints = tints_of(o, i)
-            return sous_texte.given(o, i, kind, lambda k: material(k, i, own or (o if tints else None), False, self.extra, tints, size_units(self.scene)), [bpy.data.materials.get(n) for n in self.strokes.values()])
-        out = {"Matière 2": paint(self.extra, tints_of(o, i), size_units(self.scene))} if kind in {"stroke", "tube", "extrude"} else {"Matière 2": material(kind, i, o, self.letters, self.extra, tints_of(o, i), size_units(self.scene))} if kind in fx_dedans.BODY else {"Dossier": h or far} if h or far else {}
+            return sous_texte.given(o, i, kind, lambda k: material(k, i, own or (o if tints else None), False, extra, tints, size_units(self.scene)), [bpy.data.materials.get(n) for n in self.strokes.values()])
+        out = {"Matière 2": paint(extra, tints_of(o, i), size_units(self.scene))} if kind in {"stroke", "tube", "extrude"} else {"Matière 2": material(kind, i, o, self.letters, extra, tints_of(o, i), size_units(self.scene))} if kind in fx_dedans.BODY else {"Dossier": h or far} if h or far else {}
         if kind == "shatter":                           # les deux premiers contours, ou les deux tons d'un relief
             out.update(zip(("Matière 2", "Matière 3"), [bpy.data.materials.get(n) for n in self.strokes.values()]))
         if kind in PARTED:
-            out["Matière 2"] = material(kind, i, own, False, self.extra | self.grain(i, kind))
+            out["Matière 2"] = material(kind, i, own, False, extra | self.grain(i, kind))
             x = o.get(prop(i, "carte")) if kind == "particles" else None
             out["Calque"] = x if isinstance(x, bpy.types.Object) and x != o else None
         if kind == "grains":
@@ -301,7 +316,7 @@ class Pile:
         if kind in {"stroke", "tube", "extrude"}:
             self.strokes[i] = out["Matière 2"].name
             if kind == "extrude":                       # le biseau se dessine après la forme, les flancs avant : il lui faut sa matière
-                out["Matière 3"] = paint(self.extra | {"biseau"}, tints_of(o, i))
+                out["Matière 3"] = paint(extra | {"biseau"}, tints_of(o, i))
                 self.strokes[-i] = out["Matière 3"].name
         return out
 
@@ -316,7 +331,7 @@ class Pile:
         o, h, qs = self.o, self.homes.get(i), FX[kind][3] if kind in FX else []
         body, name, far, other, more = self.recipe(i, kind, maker, fr(FX[kind][0]) if kind in FX else "Fond" if kind == "fond" else "Fond à part")
         qs = qs if other is None else other
-        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()), body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else sous_texte.SOCKETS.get(kind, kind == "particles"))
+        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()) + [n for _k, n in fx_dosage.ENTREES if self.dosed(i, kind)], body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else sous_texte.SOCKETS.get(kind, kind == "particles"))
         link = {fr(q[1]): prop(i, q[0]) for q in qs if q[2] == F} | more
         if kind == "rough" and o.type == "GREASEPENCIL" and "Encre" in o.modifiers:      # sur les traits, avant qu'ils deviennent des surfaces
             o.modifiers.move(len(o.modifiers) - 1, o.modifiers.find("Encre"))
@@ -324,7 +339,7 @@ class Pile:
 
     def soft(self, m, i, kind):
         """Ombre, lueur, flou ou contour progressif : le même groupe pour tous"""
-        order, letters = self.order, self.letters
+        order, letters, extra = self.order, self.letters, self.extra | fx_dosage.marque(self.o, i)
         under = self.has_stroke and kind in ("blur", "feather")          # un groupe à part : les flous sans contour, et ceux des vieux projets, gardent le leur
         place = fx_juste.pose if kind == "shadow" and fx_juste.est(self.o, i, self.homes.get(i)) else None
         if kind == "shadow":
@@ -336,7 +351,7 @@ class Pile:
             m.node_group = group("Contour progressif (plume)", HALO, plume_masque.melt)
         link, over = {"Rayon": prop(i, {"shadow": "lissage", "feather": "doux"}.get(kind, "rayon"))}, kind in ("blur", "feather")
         wide = kind == "glow" or self.has_stroke or any(k == "blur" for _i, k in order) and kind != "blur"
-        fixed = {"Sorte": 1.0 if over else 0.0, "Large": float(kind == "glow" if fine else wide), "Bords mêlés": float(wide), "Matière 2": self.mat if over else material(kind, i, self.own, letters, {*self.extra, "fin"} if fine else self.extra)}
+        fixed = {"Sorte": 1.0 if over else 0.0, "Large": float(kind == "glow" if fine else wide), "Bords mêlés": float(wide), "Matière 2": self.mat if over else material(kind, i, self.own, letters, {*extra, "fin"} if fine else extra)}
         fixed["Matière 3"] = next((bpy.data.materials.get(self.strokes[n]) for n, k in order if k == "stroke" and n in self.strokes), None)
         if kind == "shadow":
             link.update({"Direction": prop(i, "direction"), "Distance": prop(i, "distance")})
@@ -392,7 +407,7 @@ def build(o):
     _net(o)
     on, homes = [(i, k) for i, k, act, _h in full(o) if act], {i: h for i, _k, _on, h in full(o)}
     letters = text_range.build(o, o.active_material)
-    own = o if caches.live(o) or comp_lu.frames(o) else None               # avec des caches, ses propres matières
+    own = o if caches.live(o) or comp_lu.frames(o) or fx_dosage_lu.dessinees(o) else None               # avec des caches, ses propres matières
     BODY.update(fx_path.BODY, **fx_parts.BODY, **fx_bend.BODY, **fx_dedans.BODY, forme=None, cloneur=None, rope=fx_rope.body, tube=fx_more.tube("tube"), extrude=fx_more.extrude, effector=fx_more.effector, stroke=fx_path.stroke, fond=fx_path.fond, part=fx_path.part, rough=fx_rough.fond())
     img = image_node(o)
     p = Pile(o, homes, letters, own, img, *ordered(o, on, homes, letters, img))

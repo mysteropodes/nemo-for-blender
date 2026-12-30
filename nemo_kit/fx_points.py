@@ -3,7 +3,7 @@ import math
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d, region_2d_to_origin_3d, region_2d_to_vector_3d
 from mathutils import Vector
-from . import coins, courbes, fx, fx_bend, fx_maille, fx_maille_ui, fx_ops, fx_pile
+from . import coins, courbes, fx, fx_bend, fx_maille, fx_maille_ui, fx_ops, fx_pile, fx_zone_vue
 from .comp import PX, size_units
 from .fx_cadre import frame
 from .gfx import Pen
@@ -38,6 +38,7 @@ def points(o):
         elif k == "point":
             w, h = size_units(bpy.context.scene)
             out.append((i, "px", "py", Vector((g("px") / PX - w / 2, h / 2 - g("py") / PX, 0)), "compo"))
+    out += fx_zone_vue.points(o)
     s = coins.corner(o) if o.type in {"CURVE", "FONT"} else None
     if s and s[2] or not s and o.type == "CURVE" and coins.angular(o):      # arrondi : la poignée glisse vers le centre
         x0, y0, x1, y1 = frame(o)
@@ -136,7 +137,7 @@ class AK_OT_fx_point(bpy.types.Operator):
             if event.shift:
                 return {"FINISHED"}
             self.start, self.soft = fx_maille.pose(o, q[0]), False
-        self.was = [0.0, 0.0] if self.mesh else [coins.round_get(o)] * 2 if self.coin else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
+        self.was = [0.0, 0.0] if self.mesh else [coins.round_get(o)] * 2 if self.coin else fx_zone_vue.depart(o, *q[:2]) if q[4] == fx_zone_vue.VUE else [o.get(fx_pile.prop(self.i, n), 0.0) for n in self.names]
         self.keys = {(fc.data_path, fc.array_index): {round(k.co.x, 3) for k in fc.keyframe_points} for fc in T().curves_of(o)}
         self.fx = {n for n, _k, _on in fx_pile.stack(o)}
         self.z = place(o, q)
@@ -162,8 +163,11 @@ class AK_OT_fx_point(bpy.types.Operator):
         if self.mesh:
             fx_maille_ui.move(o, self.i, self.start, *v, self.soft)
             return
+        if self.names[0] in fx_zone_vue.TAILLES:
+            fx_zone_vue.tire(o, self.i, self.names[0], v)
+            return
         for n, x in zip(self.names, v):
-            q = next(q for k, kind, _on in fx_pile.stack(o) if k == self.i for q in fx.FX[kind][3] if q[0] == n)
+            q = fx_pile.spec(o, fx_pile.path(self.i, n))[2]
             fx.set_param(o, self.i, q, x)
             fx_ops._key(o, fx_pile.path(self.i, n))
 
@@ -252,6 +256,8 @@ def _draw():
         o, P = shown(c)
         p, u, white, dark, blue = Pen(), T().px, rgb("FFFFFF"), rgb("10141C"), rgb("3D6BFF")
         rings(c, p, u, dark, blue)
+        if o:
+            fx_zone_vue.draw(c, p, o, u, dark, blue)
         S = [(q, on_screen(c, o, q)) for q in P]
         for i in {q[0] for q in P if q[4] == "pin"}:
             L = [s for q, s in S if q[0] == i and s]

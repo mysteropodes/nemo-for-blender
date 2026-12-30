@@ -1,0 +1,21 @@
+{
+ "Force de l'effet": "Effect Strength",
+ "Zone, centre X": "Zone Center X",
+ "Zone, centre Y": "Zone Center Y",
+ "Zone, largeur": "Zone Width",
+ "Zone, hauteur": "Zone Height",
+ "Zone, angle": "Zone Angle",
+ "Zone, bord doux": "Zone Feather",
+ "Le dosage ne va pas sur ce calque": "Strength and zone do not work on this layer",
+ "Le masque de la zone est resté sur l'autre calque": "The zone's mask stayed on the other layer",
+ "Doser cet effet, ou le limiter à une zone du calque": "Set the strength of this effect, or limit it to a zone of the layer",
+ "Doser l'effet": "Set Strength and Zone",
+ "Enlever le dosage : l'effet agit de nouveau en entier, partout": "Remove strength and zone: the effect acts fully again, everywhere",
+ "Où l'effet agit": "Where the effect acts",
+ "Retourner la zone : l'effet agit au dehors": "Invert the zone: the effect acts outside it",
+ "L'effet n'agit que dans ce masque, qui cesse de découper le calque : son œil le rend": "The effect only acts inside this mask, which stops cutting the layer: its eye brings it back",
+ "Zone de l'effet": "Effect Zone",
+ "Enlever le dosage": "Remove Strength and Zone",
+ "Dosage": "Strength and Zone",
+ "effet {0} dosé": "partial {0} effect"
+}

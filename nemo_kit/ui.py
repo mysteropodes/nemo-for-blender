@@ -22,6 +22,25 @@ class _P:
         return (context.area.type == "VIEW_3D" or docking.here(cls, context)) and cls.shown(context)
 
 
+def _pinceau(lay, context, o):
+    """Les réglages du pinceau ou du pot de peinture tenu en main"""
+    ts = context.scene.tool_settings
+    b = ts.gpencil_paint.brush if o.mode == "PAINT_GREASE_PENCIL" and ts.gpencil_paint else ts.image_paint.brush if o.mode == "TEXTURE_PAINT" else None
+    if b and bucket.ready(context):
+        bucket.options(lay, context)
+        coloriage_ui.options(lay, context)
+    elif b:
+        c = lay.column(align=True)
+        gp = o.mode == "PAINT_GREASE_PENCIL"
+        c.prop(context.window_manager.ak_brosse if gp else b, "taille" if gp else "size", text="Taille du pinceau", slider=True)
+        c.prop(b, "strength", text="Force", slider=True)
+        if gp:
+            c.prop(b, "color", text="")
+            if in_comp(context.scene):
+                brosses_ui.options(lay, context)
+                pinceau_fond.button(lay, context)
+
+
 class AK_PT_selected(_P):
     bl_label = "Propriétés"
     bl_order = 0
@@ -54,21 +73,7 @@ class AK_PT_selected(_P):
         if in_comp(context.scene) and not sound.pure(o):   # réinitialise tout, tout en haut, sans prendre de ligne
             r.separator(factor=.4)
             r.operator("nemo_kit.reset_transform", text="", icon="LOOP_BACK", emboss=False)
-        ts = context.scene.tool_settings
-        b = ts.gpencil_paint.brush if o.mode == "PAINT_GREASE_PENCIL" and ts.gpencil_paint else ts.image_paint.brush if o.mode == "TEXTURE_PAINT" else None
-        if b and bucket.ready(context):
-            bucket.options(lay, context)
-            coloriage_ui.options(lay, context)
-        elif b:
-            c = lay.column(align=True)
-            gp = o.mode == "PAINT_GREASE_PENCIL"
-            c.prop(context.window_manager.ak_brosse if gp else b, "taille" if gp else "size", text="Taille du pinceau", slider=True)
-            c.prop(b, "strength", text="Force", slider=True)
-            if gp:
-                c.prop(b, "color", text="")
-                if in_comp(context.scene):
-                    brosses_ui.options(lay, context)
-                    pinceau_fond.button(lay, context)
+        _pinceau(lay, context, o)
         t = T()
         c = lay.column(align=True)
 

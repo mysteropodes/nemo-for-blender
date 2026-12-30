@@ -2,7 +2,7 @@
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
 import bpy
-from . import curves, decor_marques, fx_grains_trace, fx_grains_vie, fx_juste, fx_pile
+from . import curves, decor_marques, fx_dosage_lu, fx_grains_trace, fx_grains_vie, fx_juste, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, swatch, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FINE, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing, neuf
 from .reperes import T, scenes
@@ -178,6 +178,7 @@ def reset(o, i, kind):
             curves.shape(o, i, [(0, 0), (1, 1)], c)
     if kind == "grains":
         fx_grains_vie.write(fx_grains_vie.tree(o, i), fx_grains_vie.START)
+    forget(o, i, fx_dosage_lu.TOUT)
     if kind == "boite":                                 # son modèle repart des couleurs du calque
         o.pop(prop(i, "modele"), None)
     begin(o, i, kind)
@@ -214,21 +215,27 @@ def zone(context, L, i_of):
             set_param(o, i_of[o], FX["effector"][3][0], z)
 
 
-def drop(o, i):
+def forget(o, i, only=()):
+    """Retire du calque les réglages de cet effet, ou seulement ceux-là, avec leurs expressions et leurs clés"""
     from . import expr_notes, exprs
     from .courbes import _drop
-    from .tl_data import plie
-    for p in [p for p in expr_notes.recs(o) if p.startswith(f'["fx{i}_')]:
+    mine = lambda k: k.startswith(f"fx{i}_") and (not only or k.partition("_")[2] in only)
+    for p in [p for p in expr_notes.recs(o) if mine(p[2:-2])]:
         exprs.remove(o, p)
+    for k in [k for k in o.keys() if mine(k)]:
+        if o.animation_data and o.animation_data.action:
+            _drop(o, f'["{k}"]')
+        del o[k]
+
+
+def drop(o, i):
+    from .tl_data import plie
     if str(i) in o.get("ak_fxn", {}):
         rename(o, i, "") if any(n == i for n, _k, _on in stack(o)) else o["ak_fxn"].pop(str(i))
     bad.pop((o.name, i), None)
     if o.ak_plis:                                       # le prochain effet qui prendra ce numéro s'ouvre
         plie(o, [f"FX{i}", f"V{i}"], False)
-    for k in [k for k in o.keys() if k.startswith(f"fx{i}_")]:
-        if o.animation_data and o.animation_data.action:
-            _drop(o, f'["{k}"]')
-        del o[k]
+    forget(o, i)
     links = json.loads(o.get("ak_teintes", "{}"))       # ses liens avec la palette partent aussi : l'effet qui prendra ce numéro n'en hérite pas
     if any(k.startswith(f"fx{i}_") for k in links):
         o["ak_teintes"] = json.dumps({k: v for k, v in links.items() if not k.startswith(f"fx{i}_")})

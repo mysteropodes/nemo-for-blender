@@ -24,6 +24,8 @@ def base(socket):
     """La prise d'origine, avant nos effets"""
     while socket and socket.node.name.startswith(TAG):
         i = socket.node.get("ak_src")
+        if i is None and socket.node.type == "VECT_MATH" and socket.node.operation == "MAXIMUM":        # « Couleurs décalées » ne le notait pas avant la 0.9 : l'image était perdue au changement suivant
+            i = 0
         s = socket.node.inputs[i] if i is not None else None
         socket = s.links[0].from_socket if s and s.is_linked else None
     return socket

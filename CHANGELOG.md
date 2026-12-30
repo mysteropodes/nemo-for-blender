@@ -24,10 +24,12 @@
   Good to know: it is made for voices. On music, a held note can be taken for noise: turn the noise setting down.
 - **Adjust a sound**: *Adjust the Sound…*, in the same places. A four-band equalizer, softer "s" sounds, a compressor and a reverb (room, hall, cathedral), with ready-made styles: clear voice, radio, telephone, on a stage, far away. *Listen* plays six seconds before you decide.
   Good to know: these settings are computed into a new sound file next to the project, so they have no keyframes. The project plays the same without the extension.
-- **One more guided lesson**, *A Cleaner Voice*, 51 in all.
+- **Strength and zone on every effect**: a new button in the header of each effect sets how strongly it acts, from 0 to 100 %, and where: an ellipse, a rectangle or one of the layer's drawn masks, with a soft edge, inverted or not. No need to duplicate the layer anymore. The zone is moved, stretched and turned with handles in the view, and everything can be keyframed. It works on images, videos, shapes, texts, adjustment layers and, for most effects, folders.
+  Good to know: the button is absent where a partial effect has no meaning: path operators, repeaters, text animators and layers of the 3D scene. A drawn mask chosen as a zone stops cutting the layer; its eye brings the cut back. An effect that bends a shape takes an ellipse or a rectangle, not a drawn mask.
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
+- **Split Colors on an image**: the image turned white as soon as another effect was added or removed on the same layer.
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.
 - **The shadow or the glow of a layer used as a matte** is now followed exactly: until now the matte took the whole rectangle around it.
   Good to know: this applies to the mattes you add from now on. Choose the same matte again in the menu to bring an older one up to date.

@@ -2,7 +2,7 @@
 import json
 import math
 import bpy
-from . import decor_marques, fx_table_085, fx_table_plus, parents_lus
+from . import decor_marques, fx_dosage_lu, fx_table_085, fx_table_plus, parents_lus
 from .fx_groupes import TABLES
 from .fx_table_3d import GLISSE
 from .fx_noeuds import image_node
@@ -34,6 +34,11 @@ def full(o):
 
 
 def params(kind, o=None, i=0):
+    """Les réglages que montre un effet, puis ceux de son dosage"""
+    return own(kind, o, i) + (fx_dosage_lu.siens(o, i) if o is not None else [])
+
+
+def own(kind, o=None, i=0):
     """Le seuil de lueur ne sert que sur toute la compo, sa couleur que sur un calque."""
     if kind == "texte" and o is not None:
         from .text_lu import shown
@@ -117,7 +122,7 @@ def spec(o, p):
     n, _, key = p[4:-2].partition("_")
     for i, kind, _on in stack(o):
         if str(i) == n:
-            return next(((i, kind, q) for q in FX[kind][3] if q[0] == key), None)
+            return next(((i, kind, q) for q in FX[kind][3] if q[0] == key), None) or ((i, kind, fx_dosage_lu.SPEC[key]) if key in fx_dosage_lu.SPEC and fx_dosage_lu.on(o, i) else None)
     return None
 
 

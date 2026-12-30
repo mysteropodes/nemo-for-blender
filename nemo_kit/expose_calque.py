@@ -1,5 +1,5 @@
 """Ce qu'un calque peut laisser régler : son texte, sa police, ses couleurs, son image, sa place, et les réglages de ses effets. Pour les montrer d'un clic dans l'image (expose_choisir.py). Ne change rien au projet."""
-from . import expose, expose_propose as propose, fx_pile, fx_table
+from . import expose, expose_propose as propose, fx_dosage_lu, fx_pile, fx_table
 from .expose import COL, IMG, OPA, POL, TXT
 from .reperes import ROT
 
@@ -38,7 +38,7 @@ def effets(o):
     for i, kind, _on in fx_pile.stack(o):
         if kind in SAUF or kind not in fx_table.FX:
             continue
-        L = [(fx_pile.path(i, q[0]), q) for q in fx_table.FX[kind][3]]
+        L = [(fx_pile.path(i, q[0]), q) for q in fx_dosage_lu.tous(kind, o, i)]
         L = [(expose.shape(o, p)[0], fx_pile.label(o, p), [(o, p, None)]) for p, q in L if expose.raw(o, p) is not None and not expose.why_not(o, p)]
         if L:
             out.append((fx_pile.title(o, i, kind), L))

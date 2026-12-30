@@ -6,6 +6,7 @@ import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
 from . import dossier, mattes_halos, mattes_lettres
 from .caches import DRAWN, groups, live, plain, target
+from .fx_dosage_lu import dessinees
 from .fx_noeuds import image_node
 from .mattes_image import MODE, OP, OPS, can, gradient, is_soft, loops, sources, users
 from .reperes import T, scenes
@@ -30,6 +31,8 @@ def sign(o):
             out[-1].append(["halos", halos])
     if mattes_lettres.on(o):                            # un texte animé caché par une version d'avant la 0.8.9 était invisible : il se refait à l'ouverture
         out.append("lettres")
+    if zones := dessinees(o):                           # les masques qui servent de zone à un effet dosé
+        out.append({"zones": [[i, q.invert, q.obj.name] for i, q in zones]})
     return json.dumps(out)
 
 
@@ -48,7 +51,7 @@ def settle(scene):
                 o.ak_mattes.remove(i)
         if dossier.is_ctl(o):                           # c'est chacun de ses calques qui est découpé
             continue
-        s = sign(o) if live(o) else ""
+        s = sign(o) if live(o) or dessinees(o) else ""
         if o.get("ak_mats", "") != s:
             if s:
                 o["ak_mats"] = s

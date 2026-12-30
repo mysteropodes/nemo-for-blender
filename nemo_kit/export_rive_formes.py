@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 import bpy
 import numpy as np
-from . import dossier, export_rive_cles as cles, fx_pile, fx_table, pixels, svg_trace as tr, trace
+from . import dossier, export_rive_cles as cles, fx_dosage_lu, fx_pile, fx_table, pixels, svg_trace as tr, trace
 from .aplats import color_source
 from .comp import PX
 from .couleurs import srgb
@@ -14,6 +14,7 @@ from .export_rive_lu import Read
 from .export_rive_rml import E, moving, oval, paint, points, simple
 from .shapes2d import bounds
 from .svg_bits import FLAT, SHAPE
+from .svg_look import DOSE
 
 CAP, JOIN, SIDE = ("round", "butt", "square"), ("round", "miter", "bevel"), ("center", "inside", "outside")
 OURS, STATES = FLAT | SHAPE | {"stroke", "trim", "ramp", "degrade", "shadow", "glow"}, 240
@@ -49,7 +50,7 @@ class Forms(Read):
     # ------------------------------------------------------------ par quel chemin
     def effects(self, o):
         off = self.drop.get(o, ())
-        return [q for q in super().effects(o) if q[1] not in off]
+        return [q for q in super().effects(o) if q[1] not in off and not fx_dosage_lu.on(o, q[0])]
 
     def fin(self, o, i, k):
         if super().fin(o, i, k):                        # Rive n'a pas d'image de secours : le reste de l'effet passe, sans ce détail
@@ -60,7 +61,9 @@ class Forms(Read):
         """Le même tri que pour le SVG, sans les images de secours : un effet que Rive n'a pas est laissé de côté, et signalé"""
         self.drop.pop(o, None)
         P = super()._plan(o)
-        K = {k for _i, k, _h in super().effects(o)}
+        K = {k for i, k, _h in super().effects(o) if not fx_dosage_lu.on(o, i)}
+        for k in sorted({k for i, k, _h in super().effects(o) if fx_dosage_lu.on(o, i)}):     # montré en entier, il tromperait
+            self.miss(o, DOSE.format(fx_table.FX[k][0]))
         for off in (K - OURS, K - OURS | FLAT & K, K - OURS | FLAT & K | {"ramp", "degrade"}, K):
             if P["how"] != "IMAGE" or not off or dossier.LOW in o:
                 break

@@ -3,13 +3,14 @@ Une ligne : le chronomètre, le nom, la valeur dans son unité ; et les flèches
 import re
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import decor_objets, dims, expr_notes, fx, fx_clip, fx_pile, fx_poignee, fx_table, tl_data, tl_gestes, valeurs_choisies
+from . import decor_objets, dims, expr_notes, fx, fx_clip, fx_dosage_lu, fx_pile, fx_poignee, fx_table, tl_data, tl_gestes, valeurs_choisies
 from .fx import C, CHOICE, FX, I, STILL
 from .fx_pile import path, stack
 from .fx_unites import FAMILY, SLIDERS, field, name
 from .reperes import T, in_comp
 
 ailleurs = []                                           # fonctions : les contrôles d'un calque qui se montrent autrement qu'en cartes (calque Rive)
+titres = []                                             # fonctions(ligne, calque, numéro, sorte) : des boutons de plus dans le titre d'une carte
 NAME = .44                                              # part du nom sur la ligne ; le reste est au champ
 
 
@@ -60,6 +61,8 @@ def card(l, o, i, kind, on, t, range_=False):
         r.label(text="", icon="DECORATE_KEYFRAME")      # repliée, elle dit encore qu'elle est animée
     if range_:
         fx_poignee.montre(r, i)
+    for f in titres:
+        f(r, o, i, kind)
     r.operator("nemo_kit.fx_more", text="", icon="THREE_DOTS", emboss=False).i = i
     if off:
         return None
@@ -243,7 +246,7 @@ def aimed(o, ident):
     q = m and next((q for q in stack(o) if q[0] == int(m[2])), None)
     if not q or m[1] in "ntme":
         return None
-    L, n = FX[q[1]][3], int(m[3] or 0)
+    L, n = fx_dosage_lu.REGLAGES if m[1] == "w" and fx_dosage_lu.on(o, q[0]) else FX[q[1]][3], int(m[3] or 0)
     return path(q[0], L[n][0]) if n < len(L) else None
 
 

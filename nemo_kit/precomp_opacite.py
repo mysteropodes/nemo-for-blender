@@ -1,7 +1,7 @@
 """Le dossier est une précomp : l'opacité et les effets que son contenu en reçoit, et l'ombre posée dessous. Le reste est dans precomp.py"""
 import json
 import bpy
-from . import fx, fx_juste, fx_pile, fx_table
+from . import fx, fx_dosage_lu, fx_juste, fx_pile, fx_table
 from .dossier import BACK, LOW
 from .dossier_effets import BACK_BLOC, BLOC, SPREAD, UNDER, held
 from .net import Net
@@ -72,6 +72,14 @@ def whole(k, kind):
     return kind in fx_table.GROUPED and (FILM in k or bool(k.get(BLOC)) and bpy.app.version >= (5, 3))
 
 
+def _doses(o, i, k, n):
+    """Le dosage de l'effet n du dossier, repris sur son reflet i : ce qui s'anime suit par un pilote, le reste se recopie"""
+    if fx_dosage_lu.on(k, n):
+        o[fx_pile.prop(i, fx_dosage_lu.FORCE)] = 100.0
+        for key, v in fx_dosage_lu.valeurs(k, n).items():
+            o[fx_pile.prop(i, key)] = v
+
+
 def inherit(o, chain, size):
     """Recopie sur le calque les effets de ses dossiers : numéros 101… pour le plus proche, 201… pour le suivant"""
     kind = fx_pile.where(o)
@@ -82,7 +90,8 @@ def inherit(o, chain, size):
     fine = [i for i, _k, _on, name in want if bpy.data.objects[name].get(fx_pile.prop(i % 100, "qualite"), 0) > .5]
     read = [(i, bpy.data.objects[name].get(fx_pile.prop(i % 100, q[0]))) for i, k, _on, name in want for q in fx_table.FX[k][3] if q[2] == fx_table.L]
     links = [[i, x.name] for i, x in read if isinstance(x, bpy.types.Object)]
-    sig = json.dumps([want, [h.name for h in chain], size if want else 0] + [kinds] * bool(kinds) + [{"bloc": solid}] * bool(solid) + [{"calques": links}] * bool(links) + [{"fins": fine}] * bool(fine)) if chain else ""
+    doses = [[i, *fx_dosage_lu.sorte(bpy.data.objects[name], i % 100)] for i, _k, _on, name in want if fx_dosage_lu.on(bpy.data.objects[name], i % 100)]
+    sig = json.dumps([want, [h.name for h in chain], size if want else 0] + [kinds] * bool(kinds) + [{"bloc": solid}] * bool(solid) + [{"calques": links}] * bool(links) + [{"fins": fine}] * bool(fine) + [{"doses": doses}] * bool(doses)) if chain else ""
     if o.get("ak_fxs", "") == sig:
         return False
     mine = lambda n: n in ("ak_trans", BACK_BLOC) or n.startswith("fx") and n[2:].partition("_")[0].isdigit() and 100 <= int(n[2:].partition("_")[0]) < 1000
@@ -96,7 +105,8 @@ def inherit(o, chain, size):
     if kind in {"F", "I"}:
         veil(o, chain)
         for i, k, _on, name in want:
-            for q in fx_table.FX[k][3]:
+            _doses(o, i, bpy.data.objects[name], i % 100)
+            for q in fx_dosage_lu.tous(k, o, i):
                 if q[2] == fx_table.L:                  # un calque choisi se lit sur le dossier (fx_plus.cut) ; la signature dit quand il change
                     continue
                 p = fx_pile.prop(i, q[0])
@@ -113,7 +123,8 @@ def under(c, k, chain):
     want = [[i, kind, on] for i, kind, on in fx_pile.stack(k) if kind in UNDER and FILM not in k]        # sur une image filmée, le compositeur s'en charge
     solid, fine = bool(k.get(BLOC)), [i for i, _kind, _on in want if k.get(fx_pile.prop(i, "qualite"), 0) > .5]
     just = [i for i, kind, _on in want if kind == "shadow" and fx_juste.est(k, i)]
-    b, sig = k.get(BACK), json.dumps([want, [h.name for h in chain], c.name] + [{"bloc": [h.name for h in (k, *chain) if h.get(BLOC)]}] * any(h.get(BLOC) for h in (k, *chain)) + [{"fins": fine}] * bool(fine) + [{"justes": just}] * bool(just))
+    doses = [[i, *fx_dosage_lu.sorte(k, i)] for i, _kind, _on in want if fx_dosage_lu.on(k, i)]
+    b, sig = k.get(BACK), json.dumps([want, [h.name for h in chain], c.name] + [{"bloc": [h.name for h in (k, *chain) if h.get(BLOC)]}] * any(h.get(BLOC) for h in (k, *chain)) + [{"fins": fine}] * bool(fine) + [{"justes": just}] * bool(just) + [{"doses": doses}] * bool(doses))
     if not any(on for *_q, on in want):
         if b:
             bpy.data.objects.remove(b, do_unlink=True)
@@ -132,7 +143,8 @@ def under(c, k, chain):
         _drive(b, "ak_opacite", "", (k, "ak_opacite"))
     veil(b, [k, *chain] if solid else chain)            # dans l'image du bloc, l'ombre laisse elle aussi son opacité à l'ensemble
     for i, kind, _on in want:
-        for q in fx_table.FX[kind][3]:
+        _doses(b, i, k, i)
+        for q in fx_dosage_lu.tous(kind, b, i):
             p = fx_pile.prop(i, q[0])
             b[p] = float(q[3]) if q[2] == fx_table.F else tuple(float(v) for v in q[3])
             _drive(b, p, "", (k, p))
