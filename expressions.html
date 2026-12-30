@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressions: vocabulary and examples – Help Nemo Kit</title>
+<meta name="description" content="Vocabulary of Nemo Kit expressions: names of layers, effects and settings, functions and examples to copy.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/expressions.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/expressions.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html" aria-current="page">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<main id="main">
+<h1>Expressions: vocabulary and examples</h1>
+<p class="lead">The words specific to Nemo Kit, the name of every effect and setting, and examples to copy.</p>
+<p>To open the expression line, see <a href="expressions-scripts.html#write-an-expression">Write an expression</a>. The pick whip of that line writes all these names for you: drag it to a setting.</p>
+<h2 id="names">Write a name <a class="anchor" href="#names" aria-label="Link to this section">#</a></h2>
+<pre class="copy"><code>thisComp.layer("Title")<wbr>.effect("Blur")<wbr>("Radius")</code></pre>
+<ul>
+<li>The layer: its exact name, capitals included, or its number in the timeline. Two rectangles never share a name: the second one is “Rectangle.001”. Renaming a layer fixes the expressions that mention it.</li>
+<li>The effect and the setting: their English or French name, whatever the language of Blender, capitals or not. Their number works too: <code>effect(1)(1)</code>.</li>
+<li>A renamed effect only answers to its new name. A second slider on the same layer is called “Slider 2”: that exact name, too.</li>
+<li>Without <code>thisComp.layer(…)</code>, the expression is about its own layer: <code>effect("Blur")("Radius")</code>.</li>
+<li>After Effects names of effects and controls are understood: <code>effect("Slider Control")("Slider")</code>.</li>
+</ul>
+<h2 id="kit-layers">Layers the kit creates <a class="anchor" href="#kit-layers" aria-label="Link to this section">#</a></h2>
+<p>Their first name, until you rename them. It follows the language of Blender when you create the layer.</p>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Layer</th><th scope="col">In an English Blender</th><th scope="col">In a French Blender</th></tr></thead><tbody>
+<tr><td>Simple layers</td><td><code>Null</code>, <code>Solid</code>, <code>Text</code>, <code>Rectangle</code>, <code>Ellipse</code>, <code>Gradient</code></td><td><code>Nul</code>, <code>Solide</code>, <code>Texte</code>, <code>Rectangle</code>, <code>Ellipse</code>, <code>Dégradé</code></td></tr>
+<tr><td>Adjustment layer</td><td><code>Adjustment layer</code></td><td><code>Calque d'effets</code></td></tr>
+<tr><td>Control of a folder</td><td><code>Precomp – control</code></td><td><code>Précomp – contrôle</code></td></tr>
+<tr><td>Joystick</td><td><code>Joystick 1 · stick</code></td><td><code>Manette 1 · manche</code></td></tr>
+<tr><td>Slider in the picture</td><td><code>Slider 1 · stick</code></td><td><code>Curseur 1 · manche</code></td></tr>
+<tr><td>Sound converted to keyframes</td><td><code>Audio amplitude</code></td><td><code>Amplitude audio</code></td></tr>
+<tr><td>Lights</td><td><code>Spot Light</code>, <code>Bulb</code>, <code>Sun</code></td><td><code>Projecteur</code>, <code>Ampoule</code>, <code>Soleil</code></td></tr>
+<tr><td>Camera</td><td><code>Comp Camera</code></td><td><code>Caméra compo</code></td></tr>
+</tbody></table></div>
+<p>The control of a folder has the folder's name, followed by “– control”. Its position, scale, rotation and opacity are those of the whole folder. To write “·” or “–” without looking for them, use the pick whip.</p>
+<h2 id="properties">Layer properties <a class="anchor" href="#properties" aria-label="Link to this section">#</a></h2>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Property</th><th scope="col">Write</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td><b class="ui">Anchor Point</b></td><td><code>transform.anchorPoint</code></td><td>[x, y], measured from the layer's center</td></tr>
+<tr><td><b class="ui">Position</b></td><td><code>transform.position</code></td><td>[x, y] in pixels, [x, y, z] on a 3D layer</td></tr>
+<tr><td><b class="ui">Scale</b></td><td><code>transform.scale</code></td><td>[width, height], 100 = normal size</td></tr>
+<tr><td><b class="ui">Rotation</b></td><td><code>transform.rotation</code></td><td>in degrees. 3D layer: <code>xRotation</code>, <code>yRotation</code>, <code>zRotation</code></td></tr>
+<tr><td><b class="ui">Opacity</b></td><td><code>transform.opacity</code></td><td>from 0 to 100</td></tr>
+<tr><td><b class="ui">Source Text</b></td><td><code>text.sourceText</code></td><td>text, in quotes</td></tr>
+</tbody></table></div>
+<p>Position <code>[0, 0]</code> is the top left corner of the comp, and y goes down. On a position or a scale, the expression returns two values in brackets: <code>[960, 540]</code>.</p>
+<h2 id="controls">Controls <a class="anchor" href="#controls" aria-label="Link to this section">#</a></h2>
+<p>In <b class="ui">Effect <span aria-hidden="true">›</span> Controls</b>. Put them on a null, then read them from any layer.</p>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Control</th><th scope="col">Write</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td><b class="ui">Slider</b><br><small>Curseur</small></td><td><code>effect("Slider")("Slider")</code></td><td>A number</td></tr>
+<tr><td><b class="ui">Angle</b><br><small>Angle</small></td><td><code>effect("Angle")("Angle")</code></td><td>Degrees</td></tr>
+<tr><td><b class="ui">Integer</b><br><small>Nombre entier</small></td><td><code>effect("Integer")("Integer")</code></td><td>A whole number</td></tr>
+<tr><td><b class="ui">Checkbox</b><br><small>Case à cocher</small></td><td><code>effect("Checkbox")("Checkbox")</code></td><td>1 when checked, 0 otherwise</td></tr>
+<tr><td><b class="ui">Dropdown Menu</b><br><small>Liste déroulante</small></td><td><code>effect("Dropdown Menu")("Menu")</code></td><td>The number of the choice, starting at 1</td></tr>
+<tr><td><b class="ui">Color</b><br><small>Couleur</small></td><td><code>effect("Color")("Color")</code></td><td>[red, green, blue, opacity], from 0 to 1</td></tr>
+<tr><td><b class="ui">Dot</b><br><small>Point</small></td><td><code>effect("Dot")("Dot")</code></td><td>[x, y]</td></tr>
+<tr><td><b class="ui">3D Point</b><br><small>Point 3D</small></td><td><code>effect("3D Point")("3D Point")</code></td><td>[x, y, z]</td></tr>
+<tr><td><b class="ui">Layer</b><br><small>Calque</small></td><td><code>effect("Layer")("Layer")</code></td><td>A layer: add <code>.position</code>, <code>.effect(…)</code>…</td></tr>
+<tr><td><b class="ui">Text</b><br><small>Texte</small></td><td><code>effect("Text")("Text")</code></td><td>Text</td></tr>
+<tr><td><b class="ui">Array</b><br><small>Tableau</small></td><td><code>effect("Array")("Array")</code></td><td>A list: <code>[0]</code> gives the first item</td></tr>
+<tr><td><b class="ui">JS Object</b><br><small>Objet JS</small></td><td><code>effect("JS Object")("JS Object")</code></td><td>Named values: <code>.name</code> gives one</td></tr>
+<tr><td><b class="ui">Matrix</b><br><small>Matrice</small></td><td><code>effect("Matrix")("Matrix")</code></td><td>Rows of numbers: <code>[0][1]</code></td></tr>
+</tbody></table></div>
+<p>A point can also be read in parts: <code>effect("Dot")("Point X")</code>. Careful: the first choice of a <b class="ui">Dropdown Menu</b> is 1, while the first choice of an effect setting is 0.</p>
+<h2 id="joystick">The joystick and the slider in the picture <a class="anchor" href="#joystick" aria-label="Link to this section">#</a></h2>
+<p>Read the position of the stick, not of the frame. See also <a href="controls.html#joystick">Joystick</a>.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td><code>thisComp.layer("Joystick 1 · stick").position[0]</code></td><td>-100 on the left, 0 in the middle, 100 on the right</td></tr>
+<tr><td><code>thisComp.layer("Joystick 1 · stick").position[1]</code></td><td>-100 at the top, 100 at the bottom</td></tr>
+<tr><td><code>thisComp.layer("Slider 1 · stick").position[0]</code></td><td>-100 on the left, 100 on the right</td></tr>
+</tbody></table></div>
+<h2 id="sound">Sound <a class="anchor" href="#sound" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Animation <span aria-hidden="true">›</span> Convert audio to keyframes</b> creates the “Audio amplitude” layer. It holds six sliders, from 0 to 100.</p>
+<pre class="copy"><code>thisComp.layer("Audio amplitude")<wbr>.effect("Bass")<wbr>("Slider")</code></pre>
+<p><code>Left channel</code>, <code>Right channel</code>, <code>Both channels</code>, <code>Bass</code>, <code>Mids</code>, <code>Treble</code>. These sliders are renamed: write their name as it is shown.</p>
+<h2 id="words">Words and functions <a class="anchor" href="#words" aria-label="Link to this section">#</a></h2>
+<h3 id="words-time">Time <a class="anchor" href="#words-time" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>time</code></td><td>The time, in seconds</td></tr>
+<tr><td><code>timeToFrames(time)</code></td><td>The frame number</td></tr>
+<tr><td><code>framesToTime(12)</code></td><td>12 frames, in seconds</td></tr>
+<tr><td><code>timeToTimecode(time)</code></td><td>The timecode, as text</td></tr>
+<tr><td><code>posterizeTime(12)</code></td><td>Computes 12 times per second</td></tr>
+<tr><td><code>inPoint</code>, <code>outPoint</code></td><td>Start and end of the layer, in seconds</td></tr>
+<tr><td><code>thisComp.duration</code></td><td>Length of the comp, in seconds</td></tr>
+<tr><td><code>thisComp.marker.key("start").time</code></td><td>Time of a marker, by name or number</td></tr>
+</tbody></table></div>
+<h3 id="words-value">The value and its keyframes <a class="anchor" href="#words-value" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>value</code></td><td>The value without the expression</td></tr>
+<tr><td><code>valueAtTime(time - .5)</code></td><td>The value half a second earlier</td></tr>
+<tr><td><code>speed</code></td><td>The speed, in units per second</td></tr>
+<tr><td><code>velocity</code></td><td>The speed and its direction</td></tr>
+<tr><td><code>numKeys</code></td><td>The number of keyframes</td></tr>
+<tr><td><code>key(1).time</code></td><td>Time of the first keyframe</td></tr>
+<tr><td><code>nearestKey(time).index</code></td><td>Number of the nearest keyframe</td></tr>
+<tr><td><code>loopOut("cycle")</code></td><td>Repeats the keyframes. Also <code>pingpong</code>, <code>offset</code>, <code>continue</code></td></tr>
+<tr><td><code>loopIn("cycle")</code></td><td>The same, before the first keyframe</td></tr>
+<tr><td><code>smooth(.2, 5)</code></td><td>Smooths the keyframed motion</td></tr>
+</tbody></table></div>
+<h3 id="words-random">Shake and random <a class="anchor" href="#words-random" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>wiggle(2, 30)</code></td><td>Shakes twice per second, by 30 at most</td></tr>
+<tr><td><code>random(0, 100)</code></td><td>A random number on each frame</td></tr>
+<tr><td><code>seedRandom(1, true)</code></td><td>Write it first: the same random on every frame</td></tr>
+<tr><td><code>gaussRandom(0, 100)</code></td><td>Random, mostly near the middle</td></tr>
+<tr><td><code>noise(time)</code></td><td>A random that glides, from -1 to 1</td></tr>
+</tbody></table></div>
+<h3 id="words-ranges">Go from one value to another <a class="anchor" href="#words-ranges" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>linear(time, 0, 1, 0, 100)</code></td><td>From 0 to 100 during the first second</td></tr>
+<tr><td><code>ease(time, 0, 1, 0, 100)</code></td><td>The same, with a soft start and end</td></tr>
+<tr><td><code>easeIn(time, 0, 1, 0, 100)</code></td><td>Soft start</td></tr>
+<tr><td><code>easeOut(time, 0, 1, 0, 100)</code></td><td>Soft end</td></tr>
+<tr><td><code>clamp(value, 0, 100)</code></td><td>Stays between 0 and 100</td></tr>
+<tr><td><code>length(position, [960, 540])</code></td><td>Distance between two points</td></tr>
+</tbody></table></div>
+<h3 id="words-layer">A layer <a class="anchor" href="#words-layer" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>index</code></td><td>Its number in the timeline, 1 at the top</td></tr>
+<tr><td><code>name</code></td><td>Its name</td></tr>
+<tr><td><code>thisComp.layer(index - 1)</code></td><td>The layer just above</td></tr>
+<tr><td><code>width</code>, <code>height</code></td><td>Its size in the picture, in pixels</td></tr>
+<tr><td><code>sourceRectAtTime()</code></td><td>Its box: <code>.left</code>, <code>.top</code>, <code>.width</code>, <code>.height</code>, measured from its anchor point</td></tr>
+<tr><td><code>toComp([0, 0])</code></td><td>Where a point of the layer lands in the comp. <code>fromComp</code> does the opposite</td></tr>
+<tr><td><code>hasParent</code>, <code>parent</code></td><td>Whether it has a parent, and which one</td></tr>
+<tr><td><code>text.sourceText</code></td><td>The text itself</td></tr>
+</tbody></table></div>
+<h3 id="words-comp">The comp <a class="anchor" href="#words-comp" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>thisComp.width</code>, <code>thisComp.height</code></td><td>Its size, in pixels</td></tr>
+<tr><td><code>thisComp.numLayers</code></td><td>The number of layers</td></tr>
+<tr><td><code>thisComp.activeCamera.position</code></td><td>Position of the camera, in a 3D comp</td></tr>
+<tr><td><code>comp("My comp").layer("Title")</code></td><td>A layer of another comp</td></tr>
+</tbody></table></div>
+<h3 id="words-colors">Colors <a class="anchor" href="#words-colors" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">Write</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><td><code>hexToRgb("#ff5500")</code></td><td>A color from its code</td></tr>
+<tr><td><code>rgbToHsl([1, .3, 0, 1])</code></td><td>Hue, saturation, lightness, from 0 to 1</td></tr>
+<tr><td><code>hslToRgb([.1, 1, .5, 1])</code></td><td>The other way round</td></tr>
+</tbody></table></div>
+<p>The rest of JavaScript works: <code>Math.sin</code>, <code>if</code>, <code>for</code>, arrays, functions. For ready-made motion, see <a href="expressions-scripts.html#ready-made-expressions">Ready-made expressions</a>.</p>
+<h2 id="examples">Examples to copy <a class="anchor" href="#examples" aria-label="Link to this section">#</a></h2>
+<p>Paste each example on the property shown, then change the names and numbers.</p>
+<h3 id="ex-curseur">A scale set by a slider <a class="anchor" href="#ex-curseur" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Scale</b>. A null named “Settings” with the Slider control.</p>
+<pre class="copy"><code>s = thisComp.layer("Settings")<wbr>.effect("Slider")<wbr>("Slider");
+[s, s]</code></pre>
+<h3 id="ex-case">Show or hide with a checkbox <a class="anchor" href="#ex-case" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Opacity</b>. A null named “Settings” with the Checkbox control.</p>
+<pre class="copy"><code>thisComp.layer("Settings")<wbr>.effect("Checkbox")<wbr>("Checkbox") == 1 ? value : 0</code></pre>
+<h3 id="ex-liste">Pick a text from a list <a class="anchor" href="#ex-liste" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Source Text</b>. A null named “Settings” with the Dropdown Menu control. The first choice is 1, hence the “- 1”.</p>
+<pre class="copy"><code>words = ["Bonjour", "Hello", "Hola"];
+words[thisComp.layer("Settings")<wbr>.effect("Dropdown Menu")<wbr>("Menu") - 1]</code></pre>
+<h3 id="ex-couleur">One color for every layer <a class="anchor" href="#ex-couleur" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Flat Color › Color</b>. A null named “Settings” with the Color control, and the Flat Color effect on each layer.</p>
+<pre class="copy"><code>thisComp.layer("Settings")<wbr>.effect("Color")<wbr>("Color")</code></pre>
+<h3 id="ex-manette">Eyes that follow the joystick <a class="anchor" href="#ex-manette" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Position</b>. A joystick. Read its stick, from -100 to 100 both ways.</p>
+<pre class="copy"><code>m = thisComp.layer("Joystick 1 · stick")<wbr>.position;
+value + [m[0] * .3, m[1] * .3]</code></pre>
+<h3 id="ex-glissiere">A rotation set by the slider in the picture <a class="anchor" href="#ex-glissiere" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Rotation</b>. A slider placed in the picture. Its stick goes from -100 to 100.</p>
+<pre class="copy"><code>c = thisComp.layer("Slider 1 · stick")<wbr>.position[0];
+linear(c, -100, 100, 0, 90)</code></pre>
+<h3 id="ex-son">A shape that beats with the bass <a class="anchor" href="#ex-son" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Scale</b>. A sound converted to keyframes, which creates the “Audio amplitude” layer.</p>
+<pre class="copy"><code>g = thisComp.layer("Audio amplitude")<wbr>.effect("Bass")<wbr>("Slider");
+s = linear(g, 0, 100, 100, 140);
+[s, s]</code></pre>
+<h3 id="ex-flou">A blur that follows the speed <a class="anchor" href="#ex-flou" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Blur › Radius</b>. The Blur effect on a layer whose position has keyframes.</p>
+<pre class="copy"><code>clamp(transform.position.speed / 40, 0, 50)</code></pre>
+<h3 id="ex-lueur">A glow that breathes <a class="anchor" href="#ex-lueur" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Glow › Intensity</b>. The Glow effect.</p>
+<pre class="copy"><code>value + Math.sin(time * 2 * Math.PI / 2) * 40</code></pre>
+<h3 id="ex-trace">A stroke that draws itself in one second <a class="anchor" href="#ex-trace" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Partial Path › End</b>. The Partial Path effect on a shape.</p>
+<pre class="copy"><code>ease(time, inPoint, inPoint + 1, 0, 100)</code></pre>
+<h3 id="ex-nuages">Clouds that move without keyframes <a class="anchor" href="#ex-nuages" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Clouds › Evolution</b>. The Clouds effect.</p>
+<pre class="copy"><code>time * 60</code></pre>
+<h3 id="ex-ailleurs">Reuse another layer's setting <a class="anchor" href="#ex-ailleurs" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Shadow › Distance</b>. The Shadow effect on two layers, one of them named “Title”.</p>
+<pre class="copy"><code>thisComp.layer("Title")<wbr>.effect("Shadow")<wbr>("Distance")</code></pre>
+<h3 id="ex-fond-taille">A box as big as a text <a class="anchor" href="#ex-fond-taille" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Scale</b>. A rectangle behind a text layer named “Title”. Add the next expression on its position.</p>
+<pre class="copy"><code>margin = 40;
+t = thisComp.layer("Title")<wbr>.sourceRectAtTime();
+r = sourceRectAtTime();
+[(t.width + 2 * margin) / r.width * 100, (t.height + 2 * margin) / r.height * 100]</code></pre>
+<h3 id="ex-fond-place">The same box, in the right place <a class="anchor" href="#ex-fond-place" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Position</b>. The rectangle from the previous example.</p>
+<pre class="copy"><code>t = thisComp.layer("Title");
+r = t.sourceRectAtTime();
+t.toComp([r.left + r.width / 2, r.top + r.height / 2])</code></pre>
+<h3 id="ex-marqueur">Start at a marker <a class="anchor" href="#ex-marqueur" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Opacity</b>. A composition marker named “start”.</p>
+<pre class="copy"><code>t = thisComp.marker.key("start")<wbr>.time;
+linear(time, t, t + .5, 0, 100)</code></pre>
+<h3 id="ex-affiche">Write a slider's value <a class="anchor" href="#ex-affiche" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Source Text</b>. A null named “Settings” with a slider renamed “Speed”.</p>
+<pre class="copy"><code>thisComp.layer("Settings")<wbr>.effect("Speed")<wbr>("Slider")<wbr>.value.toFixed(0) + " km/h"</code></pre>
+<h3 id="ex-image">Write the frame number <a class="anchor" href="#ex-image" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Source Text</b>. Nothing. The word “frame” does not exist, this function replaces it.</p>
+<pre class="copy"><code>timeToFrames(time)</code></pre>
+<h3 id="ex-deux-couleurs">Go from one color to another <a class="anchor" href="#ex-deux-couleurs" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Flat Color › Color</b>. The Flat Color effect.</p>
+<pre class="copy"><code>linear(time, 0, 2, hexToRgb("#ff5500"), hexToRgb("#0055ff"))</code></pre>
+<h2 id="differences">Differences from After Effects <a class="anchor" href="#differences" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><code>wiggle</code> and <code>random</code> may not give the same values.</li>
+<li>The word <code>frame</code> does not exist: write <code>timeToFrames(time)</code>.</li>
+<li><code>position.x</code> does not exist: write <code>position[0]</code>, then <code>position[1]</code> for y.</li>
+<li><code>thisComp.bgColor</code> always gives black.</li>
+<li>An anchor point you haven't touched is <code>[0, 0]</code>, at the center of the layer.</li>
+</ul>
+<h3 id="not-available">What doesn't work <a class="anchor" href="#not-available" aria-label="Link to this section">#</a></h3>
+<p>These words stop with an error:</p>
+<ul>
+<li>Pictures and files: <code>sampleImage</code>, <code>footage</code>, <code>thisProject</code>.</li>
+<li>Paths, masks and shape contents: <code>createPath</code>, <code>mask</code>, <code>content</code>.</li>
+<li>Text style: <code>setFontSize</code>, <code>style</code>.</li>
+<li>Time remapping, volume and camera zoom: <code>timeRemap</code>, <code>audioLevels</code>, <code>zoom</code>.</li>
+<li>Script commands, such as <code>$</code>.</li>
+</ul>
+<h2 id="every-effect">Every effect and its settings <a class="anchor" href="#every-effect" aria-label="Link to this section">#</a></h2>
+<p>138 effects, 1,061 settings. Open an effect to see its settings. The English and French names both work.</p>
+<p>A color is <code>[red, green, blue, opacity]</code>, from 0 to 1. A setting with choices gives the number of the choice. To know what an effect does, see <a href="effects.html">Effects</a>.</p>
+<div class="sift" hidden><label for="sift">Filter effects and settings</label><input id="sift" type="search" autocomplete="off" placeholder="Blur, Radius, Opacité…"><p role="status" data-none="No effect or setting has this name."></p></div>
+<section class="lot">
+<h3 id="all-blur-sharpen">Blur &amp; Sharpen <a class="anchor" href="#all-blur-sharpen" aria-label="Link to this section">#</a></h3>
+<details id="e-blur"><summary><b>Blur</b> <span lang="fr">Flou</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Radius</td><td>Rayon</td><td>0 to 500</td></tr>
+<tr><td>Quality</td><td>Qualité</td><td>0 Previous, 1 Fine</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-dblur"><summary><b>Motion Streak</b> <span lang="fr">Flou filé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Blur length</td><td>Longueur du flou</td><td>0 to 1000</td></tr>
+<tr><td>Quality</td><td>Qualité</td><td>0 Previous, 1 Fine</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-rblur"><summary><b>Zoom and Spin Blur</b> <span lang="fr">Flou zoom et rotation</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Zoom</td><td>Zoom</td><td>0 to 200</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>-180 to 180</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Quality</td><td>Qualité</td><td>0 Previous, 1 Fine</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-sharp"><summary><b>Sharpen</b> <span lang="fr">Netteté</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Gain</td><td>Gain</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-style">Style <a class="anchor" href="#all-style" aria-label="Link to this section">#</a></h3>
+<details id="e-glow"><summary><b>Glow</b> <span lang="fr">Lueur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Radius</td><td>Rayon</td><td>1 to 500</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+<tr><td>Threshold</td><td>Seuil</td><td>0 to 100</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Quality</td><td>Qualité</td><td>0 Previous, 1 Fine</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-vignette"><summary><b>Vignette</b> <span lang="fr">Vignettage</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 to 100</td></tr>
+<tr><td>Size</td><td>Taille</td><td>5 to 200</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-mosaic"><summary><b>Pixelate</b> <span lang="fr">Pixelliser</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Horizontal blocks</td><td>Blocs horizontaux</td><td>1 to 4000</td></tr>
+<tr><td>Vertical blocks</td><td>Blocs verticaux</td><td>1 to 4000</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-rough"><summary><b>Rough Edges</b> <span lang="fr">Bords rugueux</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Edge Type</td><td>Type de bord</td><td>0 Roughen, 1 Cut, 2 Spiky, 3 Rusty</td></tr>
+<tr><td>Border</td><td>Bordure</td><td>0 to 500</td></tr>
+<tr><td>Edge Sharpness</td><td>Netteté du bord</td><td>0.01 to 10</td></tr>
+<tr><td>Scale</td><td>Échelle</td><td>5 or more</td></tr>
+<tr><td>Complexity</td><td>Complexité</td><td>1 to 10</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>Seed</td><td>Graine</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-seuil"><summary><b>Threshold</b> <span lang="fr">Seuil</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Level</td><td>Niveau</td><td>0 to 255</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-postcol"><summary><b>Color Steps</b> <span lang="fr">Aplats de couleur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Levels</td><td>Niveaux</td><td>2 to 255</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-tile"><summary><b>Tiling</b> <span lang="fr">Carrelage</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Tile width</td><td>Largeur de la mosaïque</td><td>1 to 1000</td></tr>
+<tr><td>Tile height</td><td>Hauteur de la mosaïque</td><td>1 to 1000</td></tr>
+<tr><td>Output width</td><td>Largeur de sortie</td><td>1 to 3000</td></tr>
+<tr><td>Output height</td><td>Hauteur de sortie</td><td>1 to 3000</td></tr>
+<tr><td>Mirror edges</td><td>Bords miroir</td><td>0 to 100</td></tr>
+<tr><td>Phase</td><td>Phase</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-kaleido"><summary><b>Kaleidoscope</b> <span lang="fr">Kaléidoscope</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Branches</td><td>Branches</td><td>1 to 64</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Scale</td><td>Échelle</td><td>1 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-hatch"><summary><b>Hatching</b> <span lang="fr">Hachures</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Line spacing</td><td>Écart des lignes</td><td>1 or more</td></tr>
+<tr><td>Line thickness</td><td>Épaisseur du trait</td><td>0.1 or more</td></tr>
+<tr><td>Wobble</td><td>Tremblé</td><td>0 or more</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>End</td><td>Fin</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-edges"><summary><b>Outline Drawing</b> <span lang="fr">Lignes de contour</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0.1 to 50</td></tr>
+<tr><td>On background</td><td>Sur fond</td><td>0 White, 1 Black</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-cartoon"><summary><b>Cartoon Look</b> <span lang="fr">Rendu dessin animé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Softness</td><td>Lissage</td><td>0 to 40</td></tr>
+<tr><td>Levels</td><td>Niveaux</td><td>2 to 255</td></tr>
+<tr><td>Line strength</td><td>Force du trait</td><td>0 to 100</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0.1 to 50</td></tr>
+<tr><td>Threshold</td><td>Seuil</td><td>0 to 100</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-inner"><summary><b>Inside shadow</b> <span lang="fr">Ombre intérieure</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Distance</td><td>Distance</td><td>0 or more</td></tr>
+<tr><td>Softness</td><td>Lissage</td><td>0 to 500</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-relief"><summary><b>Raised edges</b> <span lang="fr">Bords en relief</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Relief width</td><td>Largeur du relief</td><td>0.5 to 500</td></tr>
+<tr><td>Light direction</td><td>Direction de la lumière</td><td>a number</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 200</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+<tr><td>Lit color</td><td>Couleur claire</td><td>color</td></tr>
+<tr><td>Shaded color</td><td>Couleur sombre</td><td>color</td></tr>
+<tr><td>Relief side</td><td>Sens du relief</td><td>0 Raised, 1 Sunken</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-minmax"><summary><b>Spread light or dark</b> <span lang="fr">Étendre le clair ou le sombre</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>What spreads</td><td>Ce qui s'étend</td><td>0 Light, 1 Dark</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>0 to 60</td></tr>
+<tr><td>Shape</td><td>Forme</td><td>0 Round, 1 Square</td></tr>
+<tr><td>Mix with original</td><td>Mélanger à l'original</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-aqua"><summary><b>Watercolor wash</b> <span lang="fr">Aquarelle</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Brush size</td><td>Taille des touches</td><td>0 to 60</td></tr>
+<tr><td>Bleed</td><td>Bavure</td><td>0 to 200</td></tr>
+<tr><td>Edge pigment</td><td>Pigment au bord</td><td>0 to 200</td></tr>
+<tr><td>Water blooms</td><td>Taches d'eau</td><td>0 to 200</td></tr>
+<tr><td>Paper grain</td><td>Grain du papier</td><td>0 to 200</td></tr>
+<tr><td>Paper color</td><td>Couleur du papier</td><td>color</td></tr>
+<tr><td>Paper margin</td><td>Marge de papier</td><td>0 to 1000</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-trame"><summary><b>Print Dots</b> <span lang="fr">Trame d'impression</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Inks</td><td>Encres</td><td>0 One ink on paper, 1 Image colors, 2 Four inks (CMYK)</td></tr>
+<tr><td>Dot shape</td><td>Forme des points</td><td>0 Circles, 1 Lines, 2 Squares</td></tr>
+<tr><td>Size</td><td>Taille</td><td>2 or more</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Contrast</td><td>Contraste</td><td>-100 to 100</td></tr>
+<tr><td>Ink color</td><td>Couleur de l'encre</td><td>color</td></tr>
+<tr><td>Paper color</td><td>Couleur du papier</td><td>color</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-tramage"><summary><b>Dithered Pixels</b> <span lang="fr">Pixels tramés</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Colors</td><td>Couleurs</td><td>0 Two colors, 1 Image colors</td></tr>
+<tr><td>Pixel size</td><td>Taille des pixels</td><td>1 or more</td></tr>
+<tr><td>Levels</td><td>Niveaux</td><td>2 to 16</td></tr>
+<tr><td>Lightness</td><td>Luminosité</td><td>-100 to 100</td></tr>
+<tr><td>Lit color</td><td>Couleur claire</td><td>color</td></tr>
+<tr><td>Shaded color</td><td>Couleur sombre</td><td>color</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-ascii"><summary><b>Picture in Characters</b> <span lang="fr">Image en caractères</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Characters</td><td>Caractères</td><td>0 Symbols, 1 Digits</td></tr>
+<tr><td>Colors</td><td>Couleurs</td><td>0 Image colors, 1 One single color</td></tr>
+<tr><td>Character height</td><td>Hauteur des caractères</td><td>8 or more</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Key color</td><td>Couleur du fond</td><td>color</td></tr>
+<tr><td>Dense characters</td><td>Où sont les pleins</td><td>0 In light areas, 1 In dark areas</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-crt"><summary><b>Old TV Screen</b> <span lang="fr">Écran cathodique</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Line spacing</td><td>Écart des lignes</td><td>2 or more</td></tr>
+<tr><td>Line strength</td><td>Force des lignes</td><td>0 to 100</td></tr>
+<tr><td>Color dots</td><td>Points de couleur</td><td>0 to 100</td></tr>
+<tr><td>Rolling band</td><td>Bande qui défile</td><td>0 to 100</td></tr>
+<tr><td>Twinkle</td><td>Scintillement</td><td>0 to 100</td></tr>
+<tr><td>Light</td><td>Lumière</td><td>0 to 400</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-vhs"><summary><b>Video Tape</b> <span lang="fr">Cassette vidéo</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color bleed</td><td>Bavure des couleurs</td><td>0 to 200</td></tr>
+<tr><td>Wavy lines</td><td>Lignes qui ondulent</td><td>0 to 200</td></tr>
+<tr><td>Snow bands</td><td>Bandes de neige</td><td>0 to 100</td></tr>
+<tr><td>Torn bottom edge</td><td>Bas de l'image arraché</td><td>0 to 100</td></tr>
+<tr><td>Grain</td><td>Grain</td><td>0 to 100</td></tr>
+<tr><td>Faded colors</td><td>Couleurs passées</td><td>0 to 100</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-cannele"><summary><b>Ribbed Glass</b> <span lang="fr">Verre cannelé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Rib width</td><td>Largeur des cannelures</td><td>2 or more</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Distort</td><td>Déformation</td><td>0 to 400</td></tr>
+<tr><td>Shade and shine</td><td>Ombre et reflet</td><td>0 to 100</td></tr>
+<tr><td>Offset</td><td>Décalage</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-croise"><summary><b>Cross Hatching</b> <span lang="fr">Hachures croisées</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Ink color</td><td>Couleur de l'encre</td><td>color</td></tr>
+<tr><td>Paper color</td><td>Couleur du papier</td><td>color</td></tr>
+<tr><td>Paper Opacity</td><td>Opacité du papier</td><td>0 to 100</td></tr>
+<tr><td>Line Spacing</td><td>Écart des traits</td><td>2 or more</td></tr>
+<tr><td>Line Thickness</td><td>Épaisseur des traits</td><td>0 to 300</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Contrast</td><td>Contraste</td><td>-100 to 200</td></tr>
+<tr><td>Lightness</td><td>Luminosité</td><td>-100 to 100</td></tr>
+<tr><td>Line Waviness</td><td>Vagues des traits</td><td>0 to 400</td></tr>
+<tr><td>Follow Shading</td><td>Suivre le relief</td><td>0 to 300</td></tr>
+<tr><td>Stroke width</td><td>Épaisseur du contour</td><td>0 to 100</td></tr>
+<tr><td>Outline Detail</td><td>Détails du contour</td><td>0 to 100</td></tr>
+<tr><td>Frames per drawing</td><td>Images par dessin</td><td>0 to 100</td></tr>
+<tr><td>Drawing Seed</td><td>Hasard du dessin</td><td>0 or more</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-craie"><summary><b>Chalk</b> <span lang="fr">Craie</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Chalk Color</td><td>Couleur de la craie</td><td>color</td></tr>
+<tr><td>Paper color</td><td>Couleur du papier</td><td>color</td></tr>
+<tr><td>Paper Opacity</td><td>Opacité du papier</td><td>0 to 100</td></tr>
+<tr><td>Grain Size</td><td>Taille du grain</td><td>0.5 or more</td></tr>
+<tr><td>Chalk Strokes</td><td>Passages de la craie</td><td>0 to 300</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Contrast</td><td>Contraste</td><td>-100 to 200</td></tr>
+<tr><td>Lightness</td><td>Luminosité</td><td>-100 to 100</td></tr>
+<tr><td>Stroke width</td><td>Épaisseur du contour</td><td>0 to 100</td></tr>
+<tr><td>Outline Detail</td><td>Détails du contour</td><td>0 to 100</td></tr>
+<tr><td>Frames per drawing</td><td>Images par dessin</td><td>0 to 100</td></tr>
+<tr><td>Drawing Seed</td><td>Hasard du dessin</td><td>0 or more</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-perspective">Perspective <a class="anchor" href="#all-perspective" aria-label="Link to this section">#</a></h3>
+<details id="e-shadow"><summary><b>Shadow</b> <span lang="fr">Ombre</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Distance</td><td>Distance</td><td>0 or more</td></tr>
+<tr><td>Softness</td><td>Lissage</td><td>0 to 500</td></tr>
+<tr><td>Quality</td><td>Qualité</td><td>0 Previous, 1 Fine</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-extrude"><summary><b>Extrude and Bevel</b> <span lang="fr">Extrusion et biseau</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Depth</td><td>Profondeur</td><td>0 to 5000</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Bevel</td><td>Biseau</td><td>0 to 500</td></tr>
+<tr><td>Lit sides</td><td>Côtés éclairés</td><td>color</td></tr>
+<tr><td>Sides in shadow</td><td>Côtés à l'ombre</td><td>color</td></tr>
+<tr><td>Light direction</td><td>Direction de la lumière</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-generate">Generate <a class="anchor" href="#all-generate" aria-label="Link to this section">#</a></h3>
+<details id="e-stroke"><summary><b>Stroke</b> <span lang="fr">Contour</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>0 to 500</td></tr>
+<tr><td>Start</td><td>Début</td><td>0 to 100</td></tr>
+<tr><td>End</td><td>Fin</td><td>0 to 100</td></tr>
+<tr><td>Keep the fill</td><td>Garder le fond</td><td>0 to 100</td></tr>
+<tr><td>Dashes</td><td>Tirets</td><td>0 or more</td></tr>
+<tr><td>Gap</td><td>Intervalle</td><td>0 or more</td></tr>
+<tr><td>Dash offset</td><td>Décalage des tirets</td><td>a number</td></tr>
+<tr><td>Taper at the start</td><td>Effilé au début</td><td>0 to 100</td></tr>
+<tr><td>Taper at the end</td><td>Effilé à la fin</td><td>0 to 100</td></tr>
+<tr><td>Caps</td><td>Extrémités</td><td>0 Round, 1 Flat, 2 Projecting</td></tr>
+<tr><td>Line Join</td><td>Angles</td><td>0 Round, 1 Miter, 2 Bevel</td></tr>
+<tr><td>Alignment</td><td>Placement</td><td>0 Center, 1 Inside, 2 Outside</td></tr>
+<tr><td>Gradient</td><td>Dégradé</td><td>0 None, 1 Linear, 2 Along Stroke</td></tr>
+<tr><td>Second Color</td><td>Deuxième couleur</td><td>color</td></tr>
+<tr><td>Gradient Angle</td><td>Angle du dégradé</td><td>a number</td></tr>
+<tr><td>Width Wave</td><td>Onde d'épaisseur</td><td>0 to 100</td></tr>
+<tr><td>Wavelength</td><td>Longueur d'onde</td><td>2 or more</td></tr>
+<tr><td>Wave Phase</td><td>Phase de l'onde</td><td>a number</td></tr>
+<tr><td>Wobble</td><td>Tremblé</td><td>0 or more</td></tr>
+<tr><td>Wobble Size</td><td>Taille du tremblé</td><td>2 or more</td></tr>
+<tr><td>Wobble Evolution</td><td>Évolution du tremblé</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-fill"><summary><b>Flat Color</b> <span lang="fr">Couleur unie</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-ramp"><summary><b>Gradient</b> <span lang="fr">Dégradé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Start color</td><td>Couleur de début</td><td>color</td></tr>
+<tr><td>End color</td><td>Couleur de fin</td><td>color</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-quatre"><summary><b>Four Corner Gradient</b> <span lang="fr">Dégradé aux quatre coins</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Top left</td><td>Haut gauche</td><td>color</td></tr>
+<tr><td>Top right</td><td>Haut droite</td><td>color</td></tr>
+<tr><td>Bottom left</td><td>Bas gauche</td><td>color</td></tr>
+<tr><td>Bottom right</td><td>Bas droite</td><td>color</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-grille"><summary><b>Grid</b> <span lang="fr">Grille</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Cell width</td><td>Largeur de case</td><td>2 or more</td></tr>
+<tr><td>Cell height</td><td>Hauteur de case</td><td>2 or more</td></tr>
+<tr><td>Line thickness</td><td>Épaisseur du trait</td><td>0 or more</td></tr>
+<tr><td>Offset X</td><td>Décalage X</td><td>a number</td></tr>
+<tr><td>Offset Y</td><td>Décalage Y</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-damier"><summary><b>Checkerboard</b> <span lang="fr">Damier</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Cell width</td><td>Largeur de case</td><td>2 or more</td></tr>
+<tr><td>Cell height</td><td>Hauteur de case</td><td>2 or more</td></tr>
+<tr><td>Offset X</td><td>Décalage X</td><td>a number</td></tr>
+<tr><td>Offset Y</td><td>Décalage Y</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-repeat"><summary><b>Duplicator</b> <span lang="fr">Duplicateur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Copies</td><td>Copies</td><td>1 to 500</td></tr>
+<tr><td>Position X</td><td>Position X</td><td>a number</td></tr>
+<tr><td>Position Y</td><td>Position Y</td><td>a number</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Scale</td><td>Échelle</td><td>0 or more</td></tr>
+<tr><td>Rows</td><td>Rangées</td><td>1 to 200</td></tr>
+<tr><td>Row spacing</td><td>Écart des rangées</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-effector"><summary><b>Copies Effector</b> <span lang="fr">Effecteur de copies</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Zone</td><td>Zone</td><td>a layer</td></tr>
+<tr><td>Zone shape</td><td>Forme de la zone</td><td>0 Circle, 1 Strip</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>1 or more</td></tr>
+<tr><td>Soft edge</td><td>Bord doux</td><td>0 to 100</td></tr>
+<tr><td>Scale</td><td>Échelle</td><td>0 or more</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Position X</td><td>Position X</td><td>a number</td></tr>
+<tr><td>Position Y</td><td>Position Y</td><td>a number</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Color amount</td><td>Quantité de couleur</td><td>0 to 100</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Affects</td><td>Agit</td><td>0 Inside the zone, 1 Outside</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-tube"><summary><b>Tube, Rope, Spring</b> <span lang="fr">Tube, corde, ressort</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Look</td><td>Aspect</td><td>0 Tube, 1 Rope, 2 Braid, 3 Spring</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Shadow color</td><td>Couleur de l'ombre</td><td>color</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>0 to 1000</td></tr>
+<tr><td>Length of one turn</td><td>Longueur d'un tour</td><td>4 or more</td></tr>
+<tr><td>Strands</td><td>Brins</td><td>1 to 8</td></tr>
+<tr><td>Wire thickness</td><td>Épaisseur du fil</td><td>0.5 or more</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Light direction</td><td>Direction de la lumière</td><td>a number</td></tr>
+<tr><td>Highlight</td><td>Reflet</td><td>0 to 100</td></tr>
+<tr><td>Shading</td><td>Ombrage</td><td>0 Soft, 1 Fills</td></tr>
+<tr><td>Keep the fill</td><td>Garder le fond</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-rramp"><summary><b>Radial gradient</b> <span lang="fr">Dégradé radial</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center color</td><td>Couleur du centre</td><td>color</td></tr>
+<tr><td>Edge color</td><td>Couleur du bord</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>0.1 or more</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-sweep"><summary><b>Passing Shine</b> <span lang="fr">Reflet qui passe</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>0 or more</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-flare"><summary><b>Lens Reflection</b> <span lang="fr">Reflet d'objectif</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Size</td><td>Taille</td><td>1 or more</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bolt"><summary><b>Lightning Bolt</b> <span lang="fr">Éclair</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Halo color</td><td>Couleur du halo</td><td>color</td></tr>
+<tr><td>Core color</td><td>Couleur du cœur</td><td>color</td></tr>
+<tr><td>Start X</td><td>Début X</td><td>a number</td></tr>
+<tr><td>Start Y</td><td>Début Y</td><td>a number</td></tr>
+<tr><td>End X</td><td>Fin X</td><td>a number</td></tr>
+<tr><td>End Y</td><td>Fin Y</td><td>a number</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>0.1 or more</td></tr>
+<tr><td>Jitter</td><td>Agitation</td><td>0 or more</td></tr>
+<tr><td>Break size</td><td>Taille des cassures</td><td>2 or more</td></tr>
+<tr><td>Branches</td><td>Branches</td><td>0 to 4</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-rays"><summary><b>Rays of Light</b> <span lang="fr">Rayons de lumière</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Length</td><td>Longueur</td><td>0 to 100</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+<tr><td>Threshold</td><td>Seuil</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-cloneur"><summary><b>Animated Duplicator</b> <span lang="fr">Duplicateur animé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Copy layout</td><td>Disposition des copies</td><td>0 Line, 1 Grid, 2 Circle, 3 Swirl, 4 Sunflower, 5 Along a path, 6 Inside a shape, 7 Sphere, 8 Helix</td></tr>
+<tr><td>Layer to follow or fill</td><td>Calque à suivre ou à remplir</td><td>a layer</td></tr>
+<tr><td>Copies</td><td>Copies</td><td>1 to 4000</td></tr>
+<tr><td>Rows</td><td>Rangées</td><td>1 to 500</td></tr>
+<tr><td>Copy size</td><td>Taille des copies</td><td>0 or more</td></tr>
+<tr><td>Spacing X</td><td>Écart X</td><td>a number</td></tr>
+<tr><td>Spacing Y</td><td>Écart Y</td><td>a number</td></tr>
+<tr><td>Row spacing</td><td>Écart des rangées</td><td>a number</td></tr>
+<tr><td>Staggered rows</td><td>Rangées en quinconce</td><td>0 to 100</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>a number</td></tr>
+<tr><td>Circles</td><td>Cercles</td><td>1 to 100</td></tr>
+<tr><td>Circle spacing</td><td>Écart des cercles</td><td>a number</td></tr>
+<tr><td>Turns</td><td>Tours</td><td>a number</td></tr>
+<tr><td>Turn the whole set</td><td>Tourner l'ensemble</td><td>a number</td></tr>
+<tr><td>Arc</td><td>Arc</td><td>a number</td></tr>
+<tr><td>Start</td><td>Début</td><td>0 to 100</td></tr>
+<tr><td>End</td><td>Fin</td><td>0 to 100</td></tr>
+<tr><td>Move along the path</td><td>Avancer le long du tracé</td><td>a number</td></tr>
+<tr><td>Orient the copies</td><td>Orienter les copies</td><td>0 No, 1 Yes, 2 Towards the camera</td></tr>
+<tr><td>Copies start</td><td>Départ des copies</td><td>0 Centered on the layer, 1 Starting at the layer</td></tr>
+<tr><td>Bring to Front</td><td>Au premier plan</td><td>0 The first ones, 1 The last ones</td></tr>
+<tr><td>Copies in 3D</td><td>Copies en 3D</td><td>0 No, 1 Yes</td></tr>
+<tr><td>Depth layers</td><td>Épaisseurs</td><td>1 to 100</td></tr>
+<tr><td>Depth spacing</td><td>Écart en profondeur</td><td>a number</td></tr>
+<tr><td>Strands</td><td>Brins</td><td>1 to 24</td></tr>
+<tr><td>Helix height</td><td>Hauteur de l'hélice</td><td>a number</td></tr>
+<tr><td>Turn the whole set in X</td><td>Tourner l'ensemble en X</td><td>a number</td></tr>
+<tr><td>Turn the whole set in Y</td><td>Tourner l'ensemble en Y</td><td>a number</td></tr>
+<tr><td>Turn the whole set in Z</td><td>Tourner l'ensemble en Z</td><td>a number</td></tr>
+<tr><td>Whole set, turns per second</td><td>Tours par seconde de l'ensemble</td><td>a number</td></tr>
+<tr><td>X rotation of each copy</td><td>Rotation X de chaque copie</td><td>a number</td></tr>
+<tr><td>Y rotation of each copy</td><td>Rotation Y de chaque copie</td><td>a number</td></tr>
+<tr><td>Fade with distance</td><td>Estomper au loin</td><td>0 to 100</td></tr>
+<tr><td>Rotation of the last copy</td><td>Rotation de la dernière</td><td>a number</td></tr>
+<tr><td>X rotation of the last copy</td><td>Rotation X de la dernière</td><td>a number</td></tr>
+<tr><td>Y rotation of the last copy</td><td>Rotation Y de la dernière</td><td>a number</td></tr>
+<tr><td>Scale of the last copy</td><td>Échelle de la dernière</td><td>0 or more</td></tr>
+<tr><td>Opacity of the last copy</td><td>Opacité de la dernière</td><td>0 to 100</td></tr>
+<tr><td>Copy colors</td><td>Couleurs des copies</td><td>0 The layer's own, 1 From first to last, 2 From the center outwards, 3 Random</td></tr>
+<tr><td>Color of the first</td><td>Couleur de départ</td><td>color</td></tr>
+<tr><td>Color of the last</td><td>Couleur d'arrivée</td><td>color</td></tr>
+<tr><td>Color amount</td><td>Quantité de couleur</td><td>0 to 100</td></tr>
+<tr><td>Random position</td><td>Place au hasard</td><td>0 or more</td></tr>
+<tr><td>Random depth</td><td>Profondeur au hasard</td><td>0 or more</td></tr>
+<tr><td>Random rotation</td><td>Rotation au hasard</td><td>a number</td></tr>
+<tr><td>Random 3D rotation</td><td>Rotation 3D au hasard</td><td>a number</td></tr>
+<tr><td>Random scale</td><td>Échelle au hasard</td><td>0 to 100</td></tr>
+<tr><td>Random opacity</td><td>Opacité au hasard</td><td>0 to 100</td></tr>
+<tr><td>Draw</td><td>Tirage</td><td>0 or more</td></tr>
+<tr><td>Second drawing</td><td>Deuxième dessin</td><td>a layer</td></tr>
+<tr><td>Third drawing</td><td>Troisième dessin</td><td>a layer</td></tr>
+<tr><td>Fourth drawing</td><td>Quatrième dessin</td><td>a layer</td></tr>
+<tr><td>Distribution</td><td>Répartition</td><td>0 In turn, 1 Random</td></tr>
+<tr><td>Completion</td><td>Avancement</td><td>0 to 100</td></tr>
+<tr><td>Arrival order</td><td>Ordre d'arrivée</td><td>0 From first to last, 1 From last to first, 2 From the center outwards, 3 From the edges inwards, 4 Left to Right, 5 Top to bottom, 6 Random, 7 From front to back</td></tr>
+<tr><td>Spread over time</td><td>Étalement</td><td>0 to 98</td></tr>
+<tr><td>Bounce</td><td>Rebond</td><td>0 to 100</td></tr>
+<tr><td>Scale before</td><td>Échelle avant</td><td>0 or more</td></tr>
+<tr><td>Rotation before</td><td>Rotation avant</td><td>a number</td></tr>
+<tr><td>Position X before</td><td>Position X avant</td><td>a number</td></tr>
+<tr><td>Position Y before</td><td>Position Y avant</td><td>a number</td></tr>
+<tr><td>Position Z before</td><td>Position Z avant</td><td>a number</td></tr>
+<tr><td>X rotation before</td><td>Rotation X avant</td><td>a number</td></tr>
+<tr><td>Y rotation before</td><td>Rotation Y avant</td><td>a number</td></tr>
+<tr><td>Opacity before</td><td>Opacité avant</td><td>0 to 100</td></tr>
+<tr><td>Start from the center</td><td>Partir du centre</td><td>0 to 100</td></tr>
+<tr><td>Wave height</td><td>Hauteur de la vague</td><td>a number</td></tr>
+<tr><td>Wave scale</td><td>Échelle dans la vague</td><td>0 to 100</td></tr>
+<tr><td>Wave rotation</td><td>Rotation dans la vague</td><td>a number</td></tr>
+<tr><td>Wave depth</td><td>Profondeur dans la vague</td><td>a number</td></tr>
+<tr><td>Wave Y rotation</td><td>Rotation Y dans la vague</td><td>a number</td></tr>
+<tr><td>Wave length</td><td>Longueur de la vague</td><td>10 or more</td></tr>
+<tr><td>Waves per second</td><td>Vagues par seconde</td><td>a number</td></tr>
+<tr><td>Wave direction</td><td>Sens de la vague</td><td>0 Left to Right, 1 From the center outwards</td></tr>
+<tr><td>Copies follow it</td><td>Les copies le font</td><td>0 All together, 1 One after another</td></tr>
+<tr><td>Delay in frames</td><td>Retard en images</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-spectrum"><summary><b>Sound Spectrum</b> <span lang="fr">Spectre du son</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Sound layer</td><td>Calque de son</td><td>a layer</td></tr>
+<tr><td>Drawing</td><td>Dessin</td><td>0 Bars, 1 Dots, 2 Line</td></tr>
+<tr><td>Sides</td><td>Côtés</td><td>0 Both sides, 1 Above, 2 Below</td></tr>
+<tr><td>Along</td><td>Le long de</td><td>0 Between two points, 1 The layer's path</td></tr>
+<tr><td>Start X</td><td>Début X</td><td>a number</td></tr>
+<tr><td>Start Y</td><td>Début Y</td><td>a number</td></tr>
+<tr><td>End X</td><td>Fin X</td><td>a number</td></tr>
+<tr><td>End Y</td><td>Fin Y</td><td>a number</td></tr>
+<tr><td>Bands</td><td>Bandes</td><td>2 to 512 · can't be animated</td></tr>
+<tr><td>Low frequency</td><td>Fréquence basse</td><td>10 to 20000</td></tr>
+<tr><td>High frequency</td><td>Fréquence haute</td><td>20 to 22000</td></tr>
+<tr><td>Height</td><td>Hauteur</td><td>0 or more</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0.1 or more</td></tr>
+<tr><td>Falloff time</td><td>Retombée</td><td>0 to 60</td></tr>
+<tr><td>Color at the start</td><td>Couleur au début</td><td>color</td></tr>
+<tr><td>Color at the end</td><td>Couleur au bout</td><td>color</td></tr>
+<tr><td>Keep the layer</td><td>Garder le calque</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-scope"><summary><b>Sound Wave</b> <span lang="fr">Onde du son</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Sound layer</td><td>Calque de son</td><td>a layer</td></tr>
+<tr><td>Drawing</td><td>Dessin</td><td>0 Bars, 1 Dots, 2 Line</td></tr>
+<tr><td>Along</td><td>Le long de</td><td>0 Between two points, 1 The layer's path</td></tr>
+<tr><td>Start X</td><td>Début X</td><td>a number</td></tr>
+<tr><td>Start Y</td><td>Début Y</td><td>a number</td></tr>
+<tr><td>End X</td><td>Fin X</td><td>a number</td></tr>
+<tr><td>End Y</td><td>Fin Y</td><td>a number</td></tr>
+<tr><td>Dots</td><td>Points</td><td>2 to 4000 · can't be animated</td></tr>
+<tr><td>Time shown (ms)</td><td>Durée montrée</td><td>1 to 10000</td></tr>
+<tr><td>Height</td><td>Hauteur</td><td>0 or more</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0.1 or more</td></tr>
+<tr><td>Color at the start</td><td>Couleur au début</td><td>color</td></tr>
+<tr><td>Color at the end</td><td>Couleur au bout</td><td>color</td></tr>
+<tr><td>Keep the layer</td><td>Garder le calque</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-ondes"><summary><b>Ring waves</b> <span lang="fr">Ondes en anneaux</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Wave shape</td><td>Forme des ondes</td><td>0 Circles, 1 Polygons</td></tr>
+<tr><td>Sides</td><td>Côtés</td><td>3 to 24</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Wave spacing</td><td>Écart des ondes</td><td>2 or more</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0.1 or more</td></tr>
+<tr><td>Thickness far away</td><td>Épaisseur au loin</td><td>0 or more</td></tr>
+<tr><td>Reach</td><td>Portée</td><td>1 or more</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-reseau"><summary><b>Point network</b> <span lang="fr">Réseau de points</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Point color</td><td>Couleur des points</td><td>color</td></tr>
+<tr><td>Link color</td><td>Couleur des liens</td><td>color</td></tr>
+<tr><td>Place the points</td><td>Placer les points</td><td>0 Inside the shape, 1 Across the frame</td></tr>
+<tr><td>Dots</td><td>Points</td><td>2 to 300</td></tr>
+<tr><td>Link length</td><td>Longueur des liens</td><td>0 or more</td></tr>
+<tr><td>Point size</td><td>Taille des points</td><td>0 or more</td></tr>
+<tr><td>Link thickness</td><td>Épaisseur des liens</td><td>0 or more</td></tr>
+<tr><td>Jitter</td><td>Agitation</td><td>0 or more</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>Keep the layer</td><td>Garder le calque</td><td>0 to 100</td></tr>
+<tr><td>Point random seed</td><td>Hasard des points</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-caustic"><summary><b>Water light</b> <span lang="fr">Reflets d'eau</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Size</td><td>Taille</td><td>4 or more</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+<tr><td>Precision</td><td>Finesse</td><td>0 to 100</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-degrade"><summary><b>Multi-Color Gradient</b> <span lang="fr">Dégradé à étapes</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Gradient Shape</td><td>Forme du dégradé</td><td>0 Linear, 1 Round</td></tr>
+<tr><td>Number of Colors</td><td>Nombre de couleurs</td><td>2 to 8</td></tr>
+<tr><td>Start X</td><td>Début X</td><td>a number</td></tr>
+<tr><td>Start Y</td><td>Début Y</td><td>a number</td></tr>
+<tr><td>End X</td><td>Fin X</td><td>a number</td></tr>
+<tr><td>End Y</td><td>Fin Y</td><td>a number</td></tr>
+<tr><td>Fade</td><td>Fondu</td><td>0 to 100</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Color 1</td><td>Couleur 1</td><td>color</td></tr>
+<tr><td>Color 2</td><td>Couleur 2</td><td>color</td></tr>
+<tr><td>Color 3</td><td>Couleur 3</td><td>color</td></tr>
+<tr><td>Color 4</td><td>Couleur 4</td><td>color</td></tr>
+<tr><td>Color 5</td><td>Couleur 5</td><td>color</td></tr>
+<tr><td>Color 6</td><td>Couleur 6</td><td>color</td></tr>
+<tr><td>Color 7</td><td>Couleur 7</td><td>color</td></tr>
+<tr><td>Color 8</td><td>Couleur 8</td><td>color</td></tr>
+<tr><td>Location 1</td><td>Place 1</td><td>0 to 100</td></tr>
+<tr><td>Location 2</td><td>Place 2</td><td>0 to 100</td></tr>
+<tr><td>Location 3</td><td>Place 3</td><td>0 to 100</td></tr>
+<tr><td>Location 4</td><td>Place 4</td><td>0 to 100</td></tr>
+<tr><td>Location 5</td><td>Place 5</td><td>0 to 100</td></tr>
+<tr><td>Location 6</td><td>Place 6</td><td>0 to 100</td></tr>
+<tr><td>Location 7</td><td>Place 7</td><td>0 to 100</td></tr>
+<tr><td>Location 8</td><td>Place 8</td><td>0 to 100</td></tr>
+<tr><td>Grain</td><td>Grain</td><td>0 to 100</td></tr>
+<tr><td>Point size</td><td>Taille des points</td><td>0.5 to 100</td></tr>
+<tr><td>Grain Seed</td><td>Tirage du grain</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-cells"><summary><b>Cells</b> <span lang="fr">Cellules</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Look</td><td>Aspect</td><td>0 Bubbles, 1 Plates, 2 Edges only</td></tr>
+<tr><td>Cell color</td><td>Couleur des cellules</td><td>color</td></tr>
+<tr><td>Edge color</td><td>Couleur des bords</td><td>color</td></tr>
+<tr><td>Size</td><td>Taille</td><td>4 or more</td></tr>
+<tr><td>Disorder</td><td>Désordre</td><td>0 to 100</td></tr>
+<tr><td>Edge thickness</td><td>Épaisseur des bords</td><td>0 or more</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-speed"><summary><b>Action Lines</b> <span lang="fr">Lignes de vitesse</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Number of lines</td><td>Nombre de lignes</td><td>3 to 400</td></tr>
+<tr><td>Inner radius</td><td>Rayon intérieur</td><td>0 or more</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0 to 100</td></tr>
+<tr><td>Disorder</td><td>Désordre</td><td>0 to 100</td></tr>
+<tr><td>Drawings per second</td><td>Dessins par seconde</td><td>0 to 60</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-stars"><summary><b>Flying Stars</b> <span lang="fr">Champ d'étoiles</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Star spacing</td><td>Écart des étoiles</td><td>8 or more</td></tr>
+<tr><td>Star size</td><td>Taille des étoiles</td><td>0.2 or more</td></tr>
+<tr><td>Intensity</td><td>Intensité</td><td>0 to 1000</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-fluide"><summary><b>Liquid Gradient</b> <span lang="fr">Dégradé fluide</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color 1</td><td>Couleur 1</td><td>color</td></tr>
+<tr><td>Color 2</td><td>Couleur 2</td><td>color</td></tr>
+<tr><td>Color 3</td><td>Couleur 3</td><td>color</td></tr>
+<tr><td>Color 4</td><td>Couleur 4</td><td>color</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Size</td><td>Taille</td><td>10 or more</td></tr>
+<tr><td>Eddies</td><td>Remous</td><td>0 to 200</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-shapes">Shapes <a class="anchor" href="#all-shapes" aria-label="Link to this section">#</a></h3>
+<details id="e-trim"><summary><b>Partial Path</b> <span lang="fr">Tracé partiel</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Start</td><td>Début</td><td>0 to 100</td></tr>
+<tr><td>End</td><td>Fin</td><td>0 to 100</td></tr>
+<tr><td>Offset</td><td>Décalage</td><td>a number</td></tr>
+<tr><td>Multiple paths</td><td>Plusieurs tracés</td><td>0 All together, 1 One after the other</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-boole"><summary><b>Combined Shapes</b> <span lang="fr">Formes combinées</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Operation</td><td>Opération</td><td>0 Add, 1 Subtract, 2 Intersection, 3 Exclude intersection</td></tr>
+<tr><td>With the layer</td><td>Avec le calque</td><td>a layer</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-corner"><summary><b>Rounded Corners</b> <span lang="fr">Coins arrondis</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Radius</td><td>Rayon</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-offset"><summary><b>Expand Path</b> <span lang="fr">Élargir le tracé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-pucker"><summary><b>Pinch and Puff</b> <span lang="fr">Pincer, gonfler</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>-200 to 200</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-zigzag"><summary><b>Sawtooth</b> <span lang="fr">Dents de scie</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Size</td><td>Taille</td><td>a number</td></tr>
+<tr><td>Ridges per segment</td><td>Crêtes par segment</td><td>0 to 200</td></tr>
+<tr><td>Smooth points</td><td>Points lisses</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-follow"><summary><b>Follow a path</b> <span lang="fr">Suivre un tracé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Path</td><td>Tracé</td><td>a layer</td></tr>
+<tr><td>Attached</td><td>Attaché</td><td>0 At the start, 1 At the end, 2 At a position</td></tr>
+<tr><td>Position</td><td>Position</td><td>0 to 100</td></tr>
+<tr><td>Spacing</td><td>Écart</td><td>a number</td></tr>
+<tr><td>Orient</td><td>Orienter</td><td>0 No, 1 Along the path</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-camembert"><summary><b>Pie</b> <span lang="fr">Camembert</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Start</td><td>Début</td><td>a number</td></tr>
+<tr><td>Share of the circle</td><td>Part du tour</td><td>0 to 100</td></tr>
+<tr><td>Hole</td><td>Trou</td><td>0 to 100</td></tr>
+<tr><td>Roundness</td><td>Arrondi</td><td>0 or more</td></tr>
+<tr><td>Slices</td><td>Parts</td><td>1 to 200</td></tr>
+<tr><td>Gap between slices</td><td>Écart entre les parts</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-angles"><summary><b>Corners one by one</b> <span lang="fr">Coins un par un</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Top left</td><td>Haut gauche</td><td>0 or more</td></tr>
+<tr><td>Top right</td><td>Haut droite</td><td>0 or more</td></tr>
+<tr><td>Bottom right</td><td>Bas droite</td><td>0 or more</td></tr>
+<tr><td>Bottom left</td><td>Bas gauche</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-forme"><summary><b>Adjustable Shape</b> <span lang="fr">Forme réglable</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Shape</td><td>Forme</td><td>0 Rectangle, 1 Ellipse, 2 Polygon, 3 Star</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>0 or more</td></tr>
+<tr><td>Height</td><td>Hauteur</td><td>0 or more</td></tr>
+<tr><td>Branches</td><td>Branches</td><td>3 to 100</td></tr>
+<tr><td>Inner radius</td><td>Rayon intérieur</td><td>0 to 500</td></tr>
+<tr><td>Tip Roundness</td><td>Arrondi des pointes</td><td>a number</td></tr>
+<tr><td>Notch Roundness</td><td>Arrondi des creux</td><td>a number</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-color-correction">Color Correction <a class="anchor" href="#all-color-correction" aria-label="Link to this section">#</a></h3>
+<details id="e-hue"><summary><b>Hue, Saturation, Lightness</b> <span lang="fr">Teinte, saturation, lumière</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Hue</td><td>Teinte</td><td>a number</td></tr>
+<tr><td>Saturation</td><td>Saturation</td><td>-100 to 100</td></tr>
+<tr><td>Lightness</td><td>Luminosité</td><td>-100 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bright"><summary><b>Light and Contrast</b> <span lang="fr">Lumière et contraste</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Lightness</td><td>Luminosité</td><td>-150 to 150</td></tr>
+<tr><td>Contrast</td><td>Contraste</td><td>-100 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-tint"><summary><b>Two Tones</b> <span lang="fr">Deux tons</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Map black to</td><td>Faire correspondre les noirs</td><td>color</td></tr>
+<tr><td>Map white to</td><td>Faire correspondre les blancs</td><td>color</td></tr>
+<tr><td>Amount to tint</td><td>Niveau de teinte</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-levels"><summary><b>Levels</b> <span lang="fr">Niveaux</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Input black</td><td>Noir d'entrée</td><td>0 to 255</td></tr>
+<tr><td>Input white</td><td>Blanc d'entrée</td><td>0 to 255</td></tr>
+<tr><td>Gamma</td><td>Gamma</td><td>0.05 to 10</td></tr>
+<tr><td>Output black</td><td>Noir de sortie</td><td>0 to 255</td></tr>
+<tr><td>Output white</td><td>Blanc de sortie</td><td>0 to 255</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-curves"><summary><b>Curves</b> <span lang="fr">Courbes</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-expo"><summary><b>Exposure</b> <span lang="fr">Exposition</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Exposure</td><td>Exposition</td><td>-10 to 10</td></tr>
+<tr><td>Offset</td><td>Décalage</td><td>-1 to 1</td></tr>
+<tr><td>Gamma correction</td><td>Correction gamma</td><td>0.1 to 10</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-tri"><summary><b>Three Colors</b> <span lang="fr">Trois couleurs</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Highlights</td><td>Tons clairs</td><td>color</td></tr>
+<tr><td>Midtones</td><td>Tons moyens</td><td>color</td></tr>
+<tr><td>Shadows</td><td>Tons foncés</td><td>color</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bw"><summary><b>Black and White</b> <span lang="fr">Noir et blanc</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Reds</td><td>Rouges</td><td>-200 to 300</td></tr>
+<tr><td>Yellows</td><td>Jaunes</td><td>-200 to 300</td></tr>
+<tr><td>Greens</td><td>Verts</td><td>-200 to 300</td></tr>
+<tr><td>Cyans</td><td>Cyans</td><td>-200 to 300</td></tr>
+<tr><td>Blues</td><td>Bleus</td><td>-200 to 300</td></tr>
+<tr><td>Magentas</td><td>Magentas</td><td>-200 to 300</td></tr>
+<tr><td>Toning amount</td><td>Quantité de teinte</td><td>0 to 100</td></tr>
+<tr><td>Toning color</td><td>Couleur de la teinte</td><td>color</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-vib"><summary><b>Vibrance</b> <span lang="fr">Vibrance</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Vibrance</td><td>Vibrance</td><td>-100 to 100</td></tr>
+<tr><td>Saturation</td><td>Saturation</td><td>-100 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-swap"><summary><b>Replace a Color</b> <span lang="fr">Remplacer une couleur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color to replace</td><td>Couleur à remplacer</td><td>color</td></tr>
+<tr><td>New color</td><td>Nouvelle couleur</td><td>color</td></tr>
+<tr><td>Tolerance</td><td>Tolérance</td><td>0 to 100</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+<tr><td>Keep the light</td><td>Garder la lumière</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-lut"><summary><b>Color Lookup Table</b> <span lang="fr">Table de couleurs</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>File</td><td>Fichier</td><td>text</td></tr>
+<tr><td>Amount</td><td>Quantité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-photo"><summary><b>Tinted glass</b> <span lang="fr">Verre coloré</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Glass color</td><td>Couleur du verre</td><td>color</td></tr>
+<tr><td>Density</td><td>Densité</td><td>0 to 100</td></tr>
+<tr><td>Keep the light</td><td>Garder la lumière</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-balance"><summary><b>Color shift by tone</b> <span lang="fr">Équilibre des couleurs</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Shadow red</td><td>Rouge des ombres</td><td>-100 to 100</td></tr>
+<tr><td>Shadow green</td><td>Vert des ombres</td><td>-100 to 100</td></tr>
+<tr><td>Shadow blue</td><td>Bleu des ombres</td><td>-100 to 100</td></tr>
+<tr><td>Midtone red</td><td>Rouge des tons moyens</td><td>-100 to 100</td></tr>
+<tr><td>Midtone green</td><td>Vert des tons moyens</td><td>-100 to 100</td></tr>
+<tr><td>Midtone blue</td><td>Bleu des tons moyens</td><td>-100 to 100</td></tr>
+<tr><td>Highlight red</td><td>Rouge des lumières</td><td>-100 to 100</td></tr>
+<tr><td>Highlight green</td><td>Vert des lumières</td><td>-100 to 100</td></tr>
+<tr><td>Highlight blue</td><td>Bleu des lumières</td><td>-100 to 100</td></tr>
+<tr><td>Keep the light</td><td>Garder la lumière</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-palette"><summary><b>Color Cycle</b> <span lang="fr">Couleurs en cycle</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color 1</td><td>Couleur 1</td><td>color</td></tr>
+<tr><td>Color 2</td><td>Couleur 2</td><td>color</td></tr>
+<tr><td>Color 3</td><td>Couleur 3</td><td>color</td></tr>
+<tr><td>Color 4</td><td>Couleur 4</td><td>color</td></tr>
+<tr><td>Color 5</td><td>Couleur 5</td><td>color</td></tr>
+<tr><td>Repeats</td><td>Répétitions</td><td>0.1 to 20</td></tr>
+<tr><td>Cycle offset</td><td>Décalage du cycle</td><td>a number</td></tr>
+<tr><td>Blend between colors</td><td>Fondu entre les couleurs</td><td>0 to 100</td></tr>
+<tr><td>Blend with original</td><td>Mélange d'origine</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-channel">Channel <a class="anchor" href="#all-channel" aria-label="Link to this section">#</a></h3>
+<details id="e-invert"><summary><b>Negative</b> <span lang="fr">Négatif</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Level</td><td>Niveau</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-mask"><summary><b>Mask</b> <span lang="fr">Masque</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Feather Edges</td><td>Contour progressif</td><td>0 to 500</td></tr>
+<tr><td>Expansion</td><td>Extension</td><td>-1000 to 1000</td></tr>
+<tr><td>Mask opacity</td><td>Opacité du masque</td><td>0 to 100</td></tr>
+<tr><td>Invert</td><td>Inverser</td><td>0 to 100</td></tr>
+<tr><td>Quality</td><td>Qualité</td><td>0 Previous, 1 Fine</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-luma"><summary><b>Transparency from Light</b> <span lang="fr">Transparence selon la lumière</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Black point</td><td>Point noir</td><td>0 to 255</td></tr>
+<tr><td>White point</td><td>Point blanc</td><td>0 to 255</td></tr>
+<tr><td>Black softness</td><td>Douceur des noirs</td><td>0 to 255</td></tr>
+<tr><td>White softness</td><td>Douceur des blancs</td><td>0 to 255</td></tr>
+<tr><td>What stays</td><td>Ce qui reste</td><td>0 Between the two points, 1 Outside</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-choke"><summary><b>Shrink or Expand</b> <span lang="fr">Rétrécir ou élargir</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Shrink amount</td><td>Rétrécissement</td><td>-200 to 200</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 200</td></tr>
+<tr><td>Edge merging</td><td>Fusion des bords</td><td>0 to 200</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-couche"><summary><b>Mix another layer</b> <span lang="fr">Mélanger un autre calque</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Layer to mix</td><td>Calque à mélanger</td><td>a layer</td></tr>
+<tr><td>Mode</td><td>Mode</td><td>0 Normal, 1 Multiply, 2 Screen, 3 Add, 4 Overlay, 5 Soft Light, 6 Darken, 7 Lighten, 8 Difference, 9 Exclusion, 10 Hue, 11 Color</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-mixer"><summary><b>Channel Blender</b> <span lang="fr">Mélangeur de couches</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Red: from red</td><td>Rouge : part du rouge</td><td>-200 to 200</td></tr>
+<tr><td>Red: from green</td><td>Rouge : part du vert</td><td>-200 to 200</td></tr>
+<tr><td>Red: from blue</td><td>Rouge : part du bleu</td><td>-200 to 200</td></tr>
+<tr><td>Green: from red</td><td>Vert : part du rouge</td><td>-200 to 200</td></tr>
+<tr><td>Green: from green</td><td>Vert : part du vert</td><td>-200 to 200</td></tr>
+<tr><td>Green: from blue</td><td>Vert : part du bleu</td><td>-200 to 200</td></tr>
+<tr><td>Blue: from red</td><td>Bleu : part du rouge</td><td>-200 to 200</td></tr>
+<tr><td>Blue: from green</td><td>Bleu : part du vert</td><td>-200 to 200</td></tr>
+<tr><td>Blue: from blue</td><td>Bleu : part du bleu</td><td>-200 to 200</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-rvb"><summary><b>Split Colors</b> <span lang="fr">Couleurs décalées</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>a number</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Wiggle</td><td>Tremblement</td><td>0 to 100</td></tr>
+<tr><td>Changes per second</td><td>Changements par seconde</td><td>0 to 60</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-distort">Distort <a class="anchor" href="#all-distort" aria-label="Link to this section">#</a></h3>
+<details id="e-turb"><summary><b>Turbulence</b> <span lang="fr">Turbulence</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>a number</td></tr>
+<tr><td>Size</td><td>Taille</td><td>2 or more</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-wave"><summary><b>Wave</b> <span lang="fr">Vague</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Height</td><td>Hauteur</td><td>a number</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>2 or more</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Phase</td><td>Phase</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-twirl"><summary><b>Swirl</b> <span lang="fr">Spirale</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>1 or more</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bulge"><summary><b>Swelling</b> <span lang="fr">Gonflement</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Height</td><td>Hauteur</td><td>-100 to 300</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>1 or more</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-aberration"><summary><b>Chromatic Aberration</b> <span lang="fr">Aberration chromatique</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-pin"><summary><b>Corner Perspective</b> <span lang="fr">Perspective par les coins</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Top left X</td><td>Haut gauche X</td><td>a number</td></tr>
+<tr><td>Top left Y</td><td>Haut gauche Y</td><td>a number</td></tr>
+<tr><td>Top right X</td><td>Haut droite X</td><td>a number</td></tr>
+<tr><td>Top right Y</td><td>Haut droite Y</td><td>a number</td></tr>
+<tr><td>Bottom left X</td><td>Bas gauche X</td><td>a number</td></tr>
+<tr><td>Bottom left Y</td><td>Bas gauche Y</td><td>a number</td></tr>
+<tr><td>Bottom right X</td><td>Bas droite X</td><td>a number</td></tr>
+<tr><td>Bottom right Y</td><td>Bas droite Y</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-disp"><summary><b>Image Warp</b> <span lang="fr">Déformer par une image</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Map layer</td><td>Calque de la carte</td><td>a layer</td></tr>
+<tr><td>Horizontal displacement</td><td>Déplacement horizontal</td><td>a number</td></tr>
+<tr><td>Vertical displacement</td><td>Déplacement vertical</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-transfo"><summary><b>Transform</b> <span lang="fr">Transformer</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Anchor X</td><td>Ancre X</td><td>a number</td></tr>
+<tr><td>Anchor Y</td><td>Ancre Y</td><td>a number</td></tr>
+<tr><td>Position X</td><td>Position X</td><td>a number</td></tr>
+<tr><td>Position Y</td><td>Position Y</td><td>a number</td></tr>
+<tr><td>Width scale</td><td>Échelle en largeur</td><td>a number</td></tr>
+<tr><td>Height scale</td><td>Échelle en hauteur</td><td>a number</td></tr>
+<tr><td>Skew</td><td>Inclinaison</td><td>-85 to 85</td></tr>
+<tr><td>Skew axis</td><td>Axe d'inclinaison</td><td>a number</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-warp"><summary><b>Shape Warp</b> <span lang="fr">Déformer</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Style</td><td>Style</td><td>0 Arc, 1 Lower arc, 2 Upper arc, 3 Arch, 4 Bulge, 5 Lower shell, 6 Upper shell, 7 Flag, 8 Wave, 9 Fish, 10 Rise, 11 Fisheye, 12 Inflated, 13 Squeezed, 14 Twist</td></tr>
+<tr><td>Axis</td><td>Axe</td><td>0 Horizontal, 1 Vertical</td></tr>
+<tr><td>Bend amount</td><td>Inflexion</td><td>-100 to 100</td></tr>
+<tr><td>Horizontal distortion</td><td>Distorsion horizontale</td><td>-100 to 100</td></tr>
+<tr><td>Vertical distortion</td><td>Distorsion verticale</td><td>-100 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-mirror"><summary><b>Mirror</b> <span lang="fr">Miroir</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bend"><summary><b>Bend</b> <span lang="fr">Courber</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Curvature</td><td>Courbure</td><td>-720 to 720</td></tr>
+<tr><td>Start X</td><td>Début X</td><td>a number</td></tr>
+<tr><td>Start Y</td><td>Début Y</td><td>a number</td></tr>
+<tr><td>End X</td><td>Fin X</td><td>a number</td></tr>
+<tr><td>End Y</td><td>Fin Y</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-polar"><summary><b>Wrap into a Circle</b> <span lang="fr">Enrouler en cercle</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Wrap</td><td>Enroulement</td><td>0 to 100</td></tr>
+<tr><td>Conversion</td><td>Conversion</td><td>0 Strip to circle, 1 Circle to strip</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bezier"><summary><b>Bezier Edge Warp</b> <span lang="fr">Déformer par les bords</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Top left X</td><td>Haut gauche X</td><td>a number</td></tr>
+<tr><td>Top left Y</td><td>Haut gauche Y</td><td>a number</td></tr>
+<tr><td>Top, left handle X</td><td>Haut, poignée gauche X</td><td>a number</td></tr>
+<tr><td>Top, left handle Y</td><td>Haut, poignée gauche Y</td><td>a number</td></tr>
+<tr><td>Top, right handle X</td><td>Haut, poignée droite X</td><td>a number</td></tr>
+<tr><td>Top, right handle Y</td><td>Haut, poignée droite Y</td><td>a number</td></tr>
+<tr><td>Top right X</td><td>Haut droite X</td><td>a number</td></tr>
+<tr><td>Top right Y</td><td>Haut droite Y</td><td>a number</td></tr>
+<tr><td>Right, top handle X</td><td>Droite, poignée haute X</td><td>a number</td></tr>
+<tr><td>Right, top handle Y</td><td>Droite, poignée haute Y</td><td>a number</td></tr>
+<tr><td>Right, bottom handle X</td><td>Droite, poignée basse X</td><td>a number</td></tr>
+<tr><td>Right, bottom handle Y</td><td>Droite, poignée basse Y</td><td>a number</td></tr>
+<tr><td>Bottom right X</td><td>Bas droite X</td><td>a number</td></tr>
+<tr><td>Bottom right Y</td><td>Bas droite Y</td><td>a number</td></tr>
+<tr><td>Bottom, right handle X</td><td>Bas, poignée droite X</td><td>a number</td></tr>
+<tr><td>Bottom, right handle Y</td><td>Bas, poignée droite Y</td><td>a number</td></tr>
+<tr><td>Bottom, left handle X</td><td>Bas, poignée gauche X</td><td>a number</td></tr>
+<tr><td>Bottom, left handle Y</td><td>Bas, poignée gauche Y</td><td>a number</td></tr>
+<tr><td>Bottom left X</td><td>Bas gauche X</td><td>a number</td></tr>
+<tr><td>Bottom left Y</td><td>Bas gauche Y</td><td>a number</td></tr>
+<tr><td>Left, bottom handle X</td><td>Gauche, poignée basse X</td><td>a number</td></tr>
+<tr><td>Left, bottom handle Y</td><td>Gauche, poignée basse Y</td><td>a number</td></tr>
+<tr><td>Left, top handle X</td><td>Gauche, poignée haute X</td><td>a number</td></tr>
+<tr><td>Left, top handle Y</td><td>Gauche, poignée haute Y</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-lens"><summary><b>Lens curvature</b> <span lang="fr">Courbure d'objectif</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Curvature</td><td>Courbure</td><td>-100 to 100</td></tr>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Fill the frame</td><td>Remplir le cadre</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-haze"><summary><b>Heat shimmer</b> <span lang="fr">Brume de chaleur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 to 500</td></tr>
+<tr><td>Size</td><td>Taille</td><td>4 or more</td></tr>
+<tr><td>Stronger at the bottom</td><td>Plus fort en bas</td><td>0 to 100</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-maille"><summary><b>Soft mesh</b> <span lang="fr">Maillage souple</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Columns</td><td>Colonnes</td><td>0 2, 1 3, 2 4, 3 5, 4 6</td></tr>
+<tr><td>Rows</td><td>Rangées</td><td>0 2, 1 3, 2 4, 3 5, 4 6</td></tr>
+<tr><td>Mesh points</td><td>Points du maillage</td><td>the grid's numbers</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-glitch"><summary><b>Broken Signal</b> <span lang="fr">Image brouillée</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 or more</td></tr>
+<tr><td>Band height</td><td>Hauteur des bandes</td><td>2 or more</td></tr>
+<tr><td>Bands affected</td><td>Bandes touchées</td><td>0 to 100</td></tr>
+<tr><td>Changes per second</td><td>Changements par seconde</td><td>0 to 60</td></tr>
+<tr><td>Band random seed</td><td>Hasard des bandes</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-ripple"><summary><b>Water Rings</b> <span lang="fr">Ronds dans l'eau</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Height</td><td>Hauteur</td><td>a number</td></tr>
+<tr><td>Wave spacing</td><td>Écart des ondes</td><td>4 or more</td></tr>
+<tr><td>Reach</td><td>Portée</td><td>1 or more</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>a number</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-boil"><summary><b>Boiling Line</b> <span lang="fr">Dessin qui tremble</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 or more</td></tr>
+<tr><td>Size</td><td>Taille</td><td>4 or more</td></tr>
+<tr><td>Drawings per second</td><td>Dessins par seconde</td><td>0 to 60</td></tr>
+<tr><td>Different drawings</td><td>Dessins différents</td><td>1 to 60</td></tr>
+<tr><td>Line random seed</td><td>Hasard du trait</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-etire"><summary><b>Stretched Pixels</b> <span lang="fr">Pixels étirés</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Length</td><td>Longueur</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-noise-grain">Noise &amp; Grain <a class="anchor" href="#all-noise-grain" aria-label="Link to this section">#</a></h3>
+<details id="e-fractal"><summary><b>Clouds</b> <span lang="fr">Nuages</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Contrast</td><td>Contraste</td><td>0 or more</td></tr>
+<tr><td>Lightness</td><td>Luminosité</td><td>-200 to 200</td></tr>
+<tr><td>Scale</td><td>Échelle</td><td>1 or more</td></tr>
+<tr><td>Complexity</td><td>Complexité</td><td>1 to 15</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-grain"><summary><b>Grain</b> <span lang="fr">Grain</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-transition">Transition <a class="anchor" href="#all-transition" aria-label="Link to this section">#</a></h3>
+<details id="e-wipe"><summary><b>Straight Wipe</b> <span lang="fr">Volet droit</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Wipe angle</td><td>Angle de balayage</td><td>a number</td></tr>
+<tr><td>Feather Edges</td><td>Contour progressif</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-radial"><summary><b>Clock Wipe</b> <span lang="fr">Volet en éventail</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Start angle</td><td>Angle de départ</td><td>a number</td></tr>
+<tr><td>Feather Edges</td><td>Contour progressif</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-stores"><summary><b>Slats</b> <span lang="fr">Lamelles</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>2 or more</td></tr>
+<tr><td>Feather Edges</td><td>Contour progressif</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-gwipe"><summary><b>Wipe Along a Gradient</b> <span lang="fr">Volet selon un dégradé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Feather Edges</td><td>Contour progressif</td><td>0 to 100</td></tr>
+<tr><td>Gradient layer</td><td>Calque du dégradé</td><td>a layer</td></tr>
+<tr><td>Starts with</td><td>Commence par</td><td>0 Dark areas, 1 Light areas</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-iris"><summary><b>Iris Shutter</b> <span lang="fr">Volet en iris</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Center X</td><td>Centre X</td><td>a number</td></tr>
+<tr><td>Center Y</td><td>Centre Y</td><td>a number</td></tr>
+<tr><td>Radius</td><td>Rayon</td><td>0 or more</td></tr>
+<tr><td>Spiky</td><td>Pointes</td><td>3 to 64</td></tr>
+<tr><td>Inner radius</td><td>Rayon intérieur</td><td>1 to 200</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Soft edge</td><td>Bord doux</td><td>0 or more</td></tr>
+<tr><td>What disappears</td><td>Ce qui disparaît</td><td>0 The inside, 1 The outside</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-blocks"><summary><b>Tile Dissolve</b> <span lang="fr">Fondu en pavés</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Cell width</td><td>Largeur de case</td><td>1 or more</td></tr>
+<tr><td>Cell height</td><td>Hauteur de case</td><td>1 or more</td></tr>
+<tr><td>Feather Edges</td><td>Contour progressif</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-cards"><summary><b>Flipping Cards</b> <span lang="fr">Volet en cartes</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Columns</td><td>Colonnes</td><td>1 to 200</td></tr>
+<tr><td>Rows</td><td>Rangées</td><td>1 to 200</td></tr>
+<tr><td>Cards turn</td><td>Les cartes tournent</td><td>0 Around the vertical, 1 Around the horizontal</td></tr>
+<tr><td>Order</td><td>Ordre</td><td>0 Left to Right, 1 Right to left, 2 Top to bottom, 3 Bottom to Top, 4 Random, 5 All together</td></tr>
+<tr><td>Spread over time</td><td>Étalement</td><td>0 to 99</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-brule"><summary><b>Burning Paper</b> <span lang="fr">Papier brûlé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Transition completion</td><td>Achèvement de la transition</td><td>0 to 100</td></tr>
+<tr><td>Patch size</td><td>Taille des taches</td><td>4 or more</td></tr>
+<tr><td>Burn width</td><td>Largeur de la brûlure</td><td>1 to 100</td></tr>
+<tr><td>Fire color</td><td>Couleur du feu</td><td>color</td></tr>
+<tr><td>Fire intensity</td><td>Intensité du feu</td><td>0 to 1000</td></tr>
+<tr><td>Char color</td><td>Couleur du charbon</td><td>color</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-keying">Keying <a class="anchor" href="#all-keying" aria-label="Link to this section">#</a></h3>
+<details id="e-key"><summary><b>Remove a Color</b> <span lang="fr">Effacer une couleur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Key color</td><td>Couleur du fond</td><td>color</td></tr>
+<tr><td>Tolerance</td><td>Tolérance</td><td>0 to 100</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+<tr><td>Spill suppressor</td><td>Supprimer le débord</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-sansnoir"><summary><b>Remove Black</b> <span lang="fr">Enlever le noir</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Strength</td><td>Force</td><td>0 to 100</td></tr>
+<tr><td>Black Removed</td><td>Noir retiré</td><td>0 to 60</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-time">Time <a class="anchor" href="#all-time" aria-label="Link to this section">#</a></h3>
+<details id="e-echo"><summary><b>Trail</b> <span lang="fr">Traînée</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Number of echoes</td><td>Nombre d'échos</td><td>1 to 200</td></tr>
+<tr><td>Gap in frames</td><td>Écart en images</td><td>a number</td></tr>
+<tr><td>Starting intensity</td><td>Intensité de départ</td><td>0 to 100</td></tr>
+<tr><td>Decay</td><td>Affaiblissement</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-poster"><summary><b>Lower Frame Rate</b> <span lang="fr">Cadence réduite</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Frames per second</td><td>Images par seconde</td><td>0.1 to 120 · can't be animated</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-turn"><summary><b>Drawing Slider</b> <span lang="fr">Dessin au curseur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Position</td><td>Position</td><td>a number</td></tr>
+<tr><td>First frame</td><td>Première image</td><td>a number</td></tr>
+<tr><td>Last frame</td><td>Dernière image</td><td>a number</td></tr>
+<tr><td>Beyond 100%</td><td>Au-delà de 100 %</td><td>0 Hold last drawing, 1 Loop</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-shift"><summary><b>Time Offset by Map</b> <span lang="fr">Décalage temporel</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Map layer</td><td>Calque de la carte</td><td>a layer</td></tr>
+<tr><td>Maximum offset (seconds)</td><td>Décalage maximum (secondes)</td><td>0 to 60</td></tr>
+<tr><td>Map direction</td><td>Sens de lecture de la carte</td><td>0 Light: later, 1 Light: earlier</td></tr>
+<tr><td>Precision</td><td>Finesse</td><td>0 8 moments, 1 16 moments, 2 As many as possible</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-simulation">Simulation <a class="anchor" href="#all-simulation" aria-label="Link to this section">#</a></h3>
+<details id="e-rope"><summary><b>Line Gravity</b> <span lang="fr">Gravité sur un trait</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Pinned</td><td>Accroché</td><td>0 At the start, 1 At the end, 2 At both ends, 3 At every point, 4 Nowhere</td></tr>
+<tr><td>At start</td><td>Au départ</td><td>0 Falls from the drawing, 1 Already hanging</td></tr>
+<tr><td>Gravity</td><td>Gravité</td><td>-1000 to 1000</td></tr>
+<tr><td>Length</td><td>Longueur</td><td>5 to 1000</td></tr>
+<tr><td>Stiffness</td><td>Raideur</td><td>0 to 100</td></tr>
+<tr><td>Damping</td><td>Amortissement</td><td>0 to 100</td></tr>
+<tr><td>Wind</td><td>Vent</td><td>-1000 to 1000</td></tr>
+<tr><td>Gusts</td><td>Rafales</td><td>0 to 200</td></tr>
+<tr><td>Reaction to motion</td><td>Réaction au mouvement</td><td>0 to 200</td></tr>
+<tr><td>Release the end</td><td>Lâcher la fin</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-shatter"><summary><b>Break into Pieces</b> <span lang="fr">Briser en morceaux</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Piece shape</td><td>Forme des morceaux</td><td>0 Shards, 1 Triangles, 2 Tiles, 3 Bricks</td></tr>
+<tr><td>Piece size</td><td>Taille des morceaux</td><td>2 or more</td></tr>
+<tr><td>Irregularity</td><td>Irrégularité</td><td>0 to 100</td></tr>
+<tr><td>Start time (seconds)</td><td>Départ (secondes)</td><td>a number · can't be animated</td></tr>
+<tr><td>Speed</td><td>Vitesse</td><td>0 or more</td></tr>
+<tr><td>Impact X</td><td>Impact X</td><td>a number</td></tr>
+<tr><td>Impact Y</td><td>Impact Y</td><td>a number</td></tr>
+<tr><td>Strength</td><td>Force</td><td>a number</td></tr>
+<tr><td>Disorder</td><td>Désordre</td><td>0 to 100</td></tr>
+<tr><td>Gravity</td><td>Gravité</td><td>a number</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Shockwave speed</td><td>Vitesse de l'onde</td><td>0 or more</td></tr>
+<tr><td>Disappear</td><td>Disparition</td><td>0 or more</td></tr>
+<tr><td>Piece random seed</td><td>Hasard des formes</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-grains"><summary><b>Particles</b> <span lang="fr">Particules</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Emission</td><td>Émission</td><td>0 Continuous, 1 All at once, 2 Always there</td></tr>
+<tr><td>Grains per second</td><td>Grains par seconde</td><td>0 to 20000</td></tr>
+<tr><td>Grains per burst</td><td>Grains par salve</td><td>0 to 20000</td></tr>
+<tr><td>Repeat burst (seconds)</td><td>Répéter la salve (secondes)</td><td>0 or more</td></tr>
+<tr><td>Start time (seconds)</td><td>Départ (secondes)</td><td>a number · can't be animated</td></tr>
+<tr><td>Emission duration (seconds)</td><td>Durée d'émission (secondes)</td><td>0 or more · can't be animated</td></tr>
+<tr><td>Emitter shape</td><td>Forme de l'émetteur</td><td>0 A point, 1 A box, 2 A disc, 3 A ring, 4 The layer's surface, 5 The layer's outline</td></tr>
+<tr><td>Emit from layer</td><td>Émettre depuis</td><td>a layer</td></tr>
+<tr><td>Emitter X</td><td>Émetteur X</td><td>a number</td></tr>
+<tr><td>Emitter Y</td><td>Émetteur Y</td><td>a number</td></tr>
+<tr><td>Emitter width</td><td>Largeur de l'émetteur</td><td>0 or more</td></tr>
+<tr><td>Emitter height</td><td>Hauteur de l'émetteur</td><td>0 or more</td></tr>
+<tr><td>Emitter depth</td><td>Profondeur de l'émetteur</td><td>0 or more</td></tr>
+<tr><td>Launch direction</td><td>Sens des départs</td><td>0 In a fan, 1 In every direction, 2 Outward, 3 Toward the center</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Spread angle</td><td>Ouverture</td><td>0 to 360</td></tr>
+<tr><td>Launch in depth</td><td>Départs en profondeur</td><td>0 to 100</td></tr>
+<tr><td>Initial speed</td><td>Vitesse de départ</td><td>a number</td></tr>
+<tr><td>Speed randomness</td><td>Hasard de la vitesse</td><td>0 to 100</td></tr>
+<tr><td>Emitter momentum</td><td>Élan de l'émetteur</td><td>-200 to 200</td></tr>
+<tr><td>Keep the layer</td><td>Garder le calque</td><td>0 No, 1 Yes</td></tr>
+<tr><td>Random</td><td>Hasard</td><td>0 or more</td></tr>
+<tr><td>Grain look</td><td>Dessin du grain</td><td>0 Round, 1 Glowing ball, 2 Cloud, 3 Star, 4 Square, 5 Line, 6 A layer, 7 Bubble</td></tr>
+<tr><td>Layer to scatter</td><td>Calque à semer</td><td>a layer</td></tr>
+<tr><td>Lifetime (seconds)</td><td>Durée de vie (secondes)</td><td>0.04 to 60</td></tr>
+<tr><td>Lifetime randomness</td><td>Hasard de la durée de vie</td><td>0 to 100 · can't be animated</td></tr>
+<tr><td>Size</td><td>Taille</td><td>0 or more</td></tr>
+<tr><td>Size randomness</td><td>Hasard de la taille</td><td>0 to 100</td></tr>
+<tr><td>Soft edge</td><td>Bord doux</td><td>0 to 100</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Opacity randomness</td><td>Hasard de l'opacité</td><td>0 to 100</td></tr>
+<tr><td>Colors</td><td>Couleurs</td><td>0 One color, 1 Random between two, 2 Over lifetime, 3 Random from the gradient, 4 The layer's own</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Second Color</td><td>Deuxième couleur</td><td>color</td></tr>
+<tr><td>Start angle</td><td>Angle de départ</td><td>a number</td></tr>
+<tr><td>Angle randomness</td><td>Hasard de l'angle</td><td>0 to 100</td></tr>
+<tr><td>Rotation per second</td><td>Rotation par seconde</td><td>a number</td></tr>
+<tr><td>Rotation randomness</td><td>Hasard de la rotation</td><td>0 to 100</td></tr>
+<tr><td>Tumble per second</td><td>Voltige par seconde</td><td>a number</td></tr>
+<tr><td>Facing</td><td>Orientation</td><td>0 Free, 1 Along the motion</td></tr>
+<tr><td>Stretch with speed</td><td>Étirer avec la vitesse</td><td>0 to 1000</td></tr>
+<tr><td>Twinkle</td><td>Scintillement</td><td>0 to 100</td></tr>
+<tr><td>Twinkles per second</td><td>Éclats par seconde</td><td>0 or more</td></tr>
+<tr><td>Gravity</td><td>Gravité</td><td>a number</td></tr>
+<tr><td>Air drag</td><td>Frein de l'air</td><td>0 to 100</td></tr>
+<tr><td>Wind X</td><td>Vent X</td><td>a number</td></tr>
+<tr><td>Wind Y</td><td>Vent Y</td><td>a number</td></tr>
+<tr><td>On contact</td><td>Au contact</td><td>0 Nothing, 1 Bounce, 2 Slide, 3 Stick, 4 Vanish</td></tr>
+<tr><td>Layer to hit</td><td>Calque à toucher</td><td>a layer</td></tr>
+<tr><td>Floor height</td><td>Hauteur du sol</td><td>a number</td></tr>
+<tr><td>Bounce</td><td>Rebond</td><td>0 to 100</td></tr>
+<tr><td>Friction</td><td>Frottement</td><td>0 to 100</td></tr>
+<tr><td>Swirl strength</td><td>Force des tourbillons</td><td>0 or more</td></tr>
+<tr><td>Swirl size</td><td>Taille des tourbillons</td><td>1 or more</td></tr>
+<tr><td>Swirl evolution</td><td>Évolution des tourbillons</td><td>0 or more</td></tr>
+<tr><td>Swirl fade-in (seconds)</td><td>Arrivée des tourbillons (secondes)</td><td>0 or more</td></tr>
+<tr><td>Orbit around emitter</td><td>Tourner autour de l'émetteur</td><td>a number</td></tr>
+<tr><td>Sphere strength</td><td>Force de la sphère</td><td>-100 to 100</td></tr>
+<tr><td>Sphere X</td><td>Sphère X</td><td>a number</td></tr>
+<tr><td>Sphere Y</td><td>Sphère Y</td><td>a number</td></tr>
+<tr><td>Sphere radius</td><td>Rayon de la sphère</td><td>1 or more</td></tr>
+<tr><td>Born</td><td>Naissent</td><td>0 None, 1 As a trail, 2 On contact, 3 At end of life</td></tr>
+<tr><td>Children per grain</td><td>Enfants par grain</td><td>0 to 500</td></tr>
+<tr><td>Child lifetime (seconds)</td><td>Vie des enfants (secondes)</td><td>0.04 to 60</td></tr>
+<tr><td>Child size</td><td>Taille des enfants</td><td>0 to 1000</td></tr>
+<tr><td>Child speed</td><td>Vitesse des enfants</td><td>0 or more</td></tr>
+<tr><td>Child gravity</td><td>Gravité des enfants</td><td>a number</td></tr>
+<tr><td>Child color</td><td>Couleur des enfants</td><td>0 The parent's, 1 Another</td></tr>
+<tr><td>Other color</td><td>Autre couleur</td><td>color</td></tr>
+<tr><td>Time speed</td><td>Vitesse du temps</td><td>0 to 1000</td></tr>
+<tr><td>Pre-run (seconds)</td><td>Avance (secondes)</td><td>0 to 60 · can't be animated</td></tr>
+<tr><td>Grain blending</td><td>Mélange des grains</td><td>0 Normal, 1 Add, 2 Screen</td></tr>
+<tr><td>Order</td><td>Ordre</td><td>0 Youngest in front, 1 Oldest in front, 2 By depth</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-particles"><summary><b>Simple Particles</b> <span lang="fr">Particules simples</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Emit from</td><td>Partent de</td><td>0 The whole surface, 1 The outline, 2 The center</td></tr>
+<tr><td>Drawing</td><td>Dessin</td><td>0 Circles, 1 Squares, 2 Stars, 3 Lines, 4 A layer</td></tr>
+<tr><td>Layer to scatter</td><td>Calque à semer</td><td>a layer</td></tr>
+<tr><td>Start time (seconds)</td><td>Départ (secondes)</td><td>a number · can't be animated</td></tr>
+<tr><td>Emission duration</td><td>Durée d'émission</td><td>0 or more · can't be animated</td></tr>
+<tr><td>Births per second</td><td>Naissances par seconde</td><td>0 to 5000 · can't be animated</td></tr>
+<tr><td>Lifespan</td><td>Durée de vie</td><td>0.05 to 60 · can't be animated</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>a number</td></tr>
+<tr><td>Spread angle</td><td>Ouverture</td><td>0 to 360</td></tr>
+<tr><td>Initial speed</td><td>Vitesse de départ</td><td>a number</td></tr>
+<tr><td>Disorder</td><td>Désordre</td><td>0 to 100</td></tr>
+<tr><td>Gravity</td><td>Gravité</td><td>a number</td></tr>
+<tr><td>Drag</td><td>Frein</td><td>0 to 100</td></tr>
+<tr><td>Turbulence</td><td>Turbulence</td><td>0 or more</td></tr>
+<tr><td>Size at birth</td><td>Taille à la naissance</td><td>0 or more</td></tr>
+<tr><td>Size at death</td><td>Taille à la fin</td><td>0 or more</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Color at birth</td><td>Couleur à la naissance</td><td>color</td></tr>
+<tr><td>Color at death</td><td>Couleur en fin de vie</td><td>color</td></tr>
+<tr><td>Fade out at death</td><td>Fondu de fin</td><td>0 to 100</td></tr>
+<tr><td>Keep the layer</td><td>Garder le calque</td><td>0 to 100</td></tr>
+<tr><td>Follow the layer</td><td>Suivre le calque</td><td>0 to 100</td></tr>
+<tr><td>Particle random seed</td><td>Hasard des grains</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-text">Text <a class="anchor" href="#all-text" aria-label="Link to this section">#</a></h3>
+<details id="e-texte"><summary><b>Letter Animation</b> <span lang="fr">Animation par lettre</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Start</td><td>Début</td><td>0 to 100</td></tr>
+<tr><td>End</td><td>Fin</td><td>0 to 100</td></tr>
+<tr><td>Offset</td><td>Décalage</td><td>-100 to 100</td></tr>
+<tr><td>Amount</td><td>Quantité</td><td>-100 to 100</td></tr>
+<tr><td>Ease high</td><td>Lissage haut</td><td>-100 to 100</td></tr>
+<tr><td>Ease low</td><td>Lissage bas</td><td>-100 to 100</td></tr>
+<tr><td>Wiggles per second</td><td>Tremblements par seconde</td><td>0 or more</td></tr>
+<tr><td>Correlation</td><td>Corrélation</td><td>0 to 100</td></tr>
+<tr><td>Position X</td><td>Position X</td><td>a number</td></tr>
+<tr><td>Position Y</td><td>Position Y</td><td>a number</td></tr>
+<tr><td>Scale</td><td>Échelle</td><td>0 or more</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Tracking</td><td>Approche</td><td>a number</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Weight</td><td>Graisse</td><td>1 to 1000</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>1 to 1000</td></tr>
+<tr><td>Rotation X</td><td>Rotation X</td><td>a number</td></tr>
+<tr><td>Rotation Y</td><td>Rotation Y</td><td>a number</td></tr>
+<tr><td>Position Z</td><td>Position Z</td><td>a number</td></tr>
+<tr><td>Blur</td><td>Flou</td><td>0 or more</td></tr>
+<tr><td>Random Letters</td><td>Lettres au hasard</td><td>0 to 100</td></tr>
+<tr><td>Scale X</td><td>Échelle X</td><td>0 or more</td></tr>
+<tr><td>Scale Y</td><td>Échelle Y</td><td>0 or more</td></tr>
+<tr><td>Stretch</td><td>Étirement</td><td>a number</td></tr>
+<tr><td>Trail Direction</td><td>Direction de la traînée</td><td>a number</td></tr>
+<tr><td>Trail Fade</td><td>Fondu de la traînée</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-chemin"><summary><b>Text on a Path</b> <span lang="fr">Texte sur un tracé</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Path</td><td>Tracé</td><td>a layer</td></tr>
+<tr><td>First Margin</td><td>Première marge</td><td>a number</td></tr>
+<tr><td>Last Margin</td><td>Dernière marge</td><td>a number</td></tr>
+<tr><td>Reverse Path</td><td>Inverser le tracé</td><td>0 No, 1 Yes</td></tr>
+<tr><td>Perpendicular To Path</td><td>Perpendiculaire au tracé</td><td>0 No, 1 Yes</td></tr>
+<tr><td>Force Alignment</td><td>Forcer l'alignement</td><td>0 No, 1 Yes</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-boite"><summary><b>Box</b> <span lang="fr">Boîte</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>A box</td><td>Une boîte</td><td>0 For the whole text, 1 Per line, 2 Per word, 3 Per letter · can't be animated</td></tr>
+<tr><td>Which ones</td><td>Lesquels</td><td>text</td></tr>
+<tr><td>Join neighbors</td><td>Réunir les voisins</td><td>0 No, 1 Yes · can't be animated</td></tr>
+<tr><td>Padding X</td><td>Marge X</td><td>a number</td></tr>
+<tr><td>Padding Y</td><td>Marge Y</td><td>a number</td></tr>
+<tr><td>Offset X</td><td>Décalage X</td><td>a number</td></tr>
+<tr><td>Offset Y</td><td>Décalage Y</td><td>a number</td></tr>
+<tr><td>Height from</td><td>Hauteur prise sur</td><td>0 Capitals, 1 Lowercase, 2 The whole font, 3 The actual letters · can't be animated</td></tr>
+<tr><td>Width from</td><td>Largeur prise sur</td><td>0 The text at rest, 1 The visible letters, 2 The moving letters · can't be animated</td></tr>
+<tr><td>Covered height</td><td>Hauteur couverte</td><td>0 to 200</td></tr>
+<tr><td>Cover from</td><td>Couvrir depuis</td><td>0 The bottom, 1 The middle, 2 The top · can't be animated</td></tr>
+<tr><td>Minimum width</td><td>Largeur minimale</td><td>0 or more</td></tr>
+<tr><td>All the same width</td><td>Toutes de même largeur</td><td>0 No, 1 Yes · can't be animated</td></tr>
+<tr><td>Shape</td><td>Forme</td><td>0 Rectangle, 1 Pill, 2 Ellipse, 3 Round, 4 Cut corners, 5 Scooped corners, 6 Label, 7 Arrow, 8 Ribbon, 9 Bubble, 10 Brush stroke, 11 Burst, 12 Cloud · can't be animated</td></tr>
+<tr><td>Roundness</td><td>Arrondi</td><td>0 or more</td></tr>
+<tr><td>Which corners</td><td>Coins concernés</td><td>0 All, 1 Top ones, 2 Bottom ones, 3 Left ones, 4 Right ones, 5 Every other one · can't be animated</td></tr>
+<tr><td>Tip size</td><td>Taille de la pointe</td><td>0 or more</td></tr>
+<tr><td>Tip side</td><td>Côté de la pointe</td><td>0 Top, 1 Right, 2 Bottom, 3 Left · can't be animated</td></tr>
+<tr><td>Tip position</td><td>Place de la pointe</td><td>0 to 100</td></tr>
+<tr><td>Skew</td><td>Inclinaison</td><td>-80 to 80</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Random rotation</td><td>Rotation au hasard</td><td>0 to 180</td></tr>
+<tr><td>Random position</td><td>Place au hasard</td><td>0 or more</td></tr>
+<tr><td>Key color</td><td>Couleur du fond</td><td>color</td></tr>
+<tr><td>Fill opacity</td><td>Opacité du fond</td><td>0 to 100</td></tr>
+<tr><td>Two colors</td><td>Deux couleurs</td><td>0 No, 1 Gradient inside the box, 2 From box to box, 3 Every other box, 4 Random · can't be animated</td></tr>
+<tr><td>Second Color</td><td>Deuxième couleur</td><td>color</td></tr>
+<tr><td>Gradient Angle</td><td>Angle du dégradé</td><td>a number</td></tr>
+<tr><td>Line thickness</td><td>Épaisseur du trait</td><td>0 to 500</td></tr>
+<tr><td>Stroke color</td><td>Couleur du trait</td><td>color</td></tr>
+<tr><td>Stroke opacity</td><td>Opacité du trait</td><td>0 to 100</td></tr>
+<tr><td>Where to draw it</td><td>Où le tracer</td><td>0 All around, 1 Below, 2 Above, 3 Above and below, 4 Left, 5 Left and right, 6 The four corners, 7 As brackets · can't be animated</td></tr>
+<tr><td>End length</td><td>Longueur des bouts</td><td>0 or more</td></tr>
+<tr><td>Gap from the box</td><td>Écart avec la boîte</td><td>a number</td></tr>
+<tr><td>Stroke start</td><td>Début du trait</td><td>0 to 100</td></tr>
+<tr><td>Stroke end</td><td>Fin du trait</td><td>0 to 100</td></tr>
+<tr><td>Ends and corners</td><td>Bouts et angles</td><td>0 Circles, 1 Straight · can't be animated</td></tr>
+<tr><td>Dashes</td><td>Tirets</td><td>0 or more</td></tr>
+<tr><td>Gap</td><td>Intervalle</td><td>0 or more</td></tr>
+<tr><td>Dash offset</td><td>Décalage des tirets</td><td>a number</td></tr>
+<tr><td>Shadow opacity</td><td>Opacité de l'ombre</td><td>0 to 100</td></tr>
+<tr><td>Shadow color</td><td>Couleur de l'ombre</td><td>color</td></tr>
+<tr><td>Shadow X</td><td>Ombre X</td><td>a number</td></tr>
+<tr><td>Shadow Y</td><td>Ombre Y</td><td>a number</td></tr>
+<tr><td>Shadow blur</td><td>Flou de l'ombre</td><td>0 to 500</td></tr>
+<tr><td>Hand-drawn</td><td>Dessinée à la main</td><td>0 No, 1 Yes · can't be animated</td></tr>
+<tr><td>Wobble</td><td>Tremblé</td><td>0 or more</td></tr>
+<tr><td>Wobble Size</td><td>Taille du tremblé</td><td>2 or more</td></tr>
+<tr><td>Drawings per second</td><td>Dessins par seconde</td><td>0 to 60</td></tr>
+<tr><td>Open</td><td>S'ouvre</td><td>0 to 100</td></tr>
+<tr><td>Way in</td><td>Façon d'arriver</td><td>0 Left to Right, 1 Right to left, 2 From the middle, 3 Bottom to Top, 4 Top to bottom, 5 Height, from the middle, 6 Grows, 7 Fades in, 8 Draws the stroke, 9 Grows and turns, 10 Slides up · can't be animated</td></tr>
+<tr><td>Close</td><td>Se ferme</td><td>0 to 100</td></tr>
+<tr><td>Way out</td><td>Façon de partir</td><td>0 Left to Right, 1 Right to left, 2 From the middle, 3 Bottom to Top, 4 Top to bottom, 5 Height, from the middle, 6 Grows, 7 Fades in, 8 Draws the stroke, 9 Grows and turns, 10 Slides up · can't be animated</td></tr>
+<tr><td>One after another</td><td>L'une après l'autre</td><td>0 to 100</td></tr>
+<tr><td>Order</td><td>Ordre</td><td>0 From the start, 1 From the end, 2 From the middle, 3 From the edges, 4 Random · can't be animated</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+<tr><td>Overshoot</td><td>Dépassement</td><td>0 to 200</td></tr>
+<tr><td>The text</td><td>Le texte</td><td>0 Stays whole, 1 Only shows inside the box, 2 Cuts through the box, 3 Changes color inside, 4 Is revealed as it passes · can't be animated</td></tr>
+<tr><td>Color inside the box</td><td>Couleur dans la boîte</td><td>color</td></tr>
+<tr><td>The box goes</td><td>La boîte passe</td><td>0 Behind the text, 1 In front of the text · can't be animated</td></tr>
+<tr><td>Random</td><td>Hasard</td><td>0 or more</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-souligne"><summary><b>Underline</b> <span lang="fr">Soulignement</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>What to underline</td><td>À souligner</td><td>0 From the first word to the last, 1 Each word on its own, 2 Letters · can't be animated</td></tr>
+<tr><td>Which ones</td><td>Lesquels</td><td>text</td></tr>
+<tr><td>Width from</td><td>Largeur prise sur</td><td>0 The text at rest, 1 The visible letters · can't be animated</td></tr>
+<tr><td>Style</td><td>Style</td><td>0 Solid, 1 Dots, 2 Dashes, 3 Wave · can't be animated</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0.1 to 300</td></tr>
+<tr><td>Gap below the text</td><td>Écart avec le texte</td><td>-200 to 200</td></tr>
+<tr><td>Round ends</td><td>Bouts arrondis</td><td>0 to 100</td></tr>
+<tr><td>Extends each side</td><td>Dépasse de chaque côté</td><td>-100 to 200</td></tr>
+<tr><td>Dash length</td><td>Longueur des tirets</td><td>1 to 500</td></tr>
+<tr><td>Gap</td><td>Intervalle</td><td>0.5 to 500</td></tr>
+<tr><td>Wave amplitude</td><td>Creux des vagues</td><td>0 to 200</td></tr>
+<tr><td>Wave width</td><td>Largeur des vagues</td><td>5 to 500</td></tr>
+<tr><td>The stroke goes</td><td>Le trait passe</td><td>0 Behind the text, 1 In front of the text · can't be animated</td></tr>
+<tr><td>Where they pass</td><td>À leur passage</td><td>0 Keeps clear of the letters, 1 Goes under them, 2 Goes behind them · can't be animated</td></tr>
+<tr><td>Margin around them</td><td>Marge autour</td><td>0 to 100</td></tr>
+<tr><td>Smallest piece</td><td>Plus petit morceau</td><td>0 to 200</td></tr>
+<tr><td>Drawn up to</td><td>Tracé jusqu'à</td><td>0 to 100</td></tr>
+<tr><td>Erased up to</td><td>Effacé jusqu'à</td><td>0 to 100</td></tr>
+<tr><td>Drawing order</td><td>Se dessinent</td><td>0 One line after another, 1 All lines together, 2 All pieces together · can't be animated</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-ecrire"><summary><b>Handwriting</b> <span lang="fr">Écriture</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Written up to</td><td>Écrit jusqu'à</td><td>0 to 100</td></tr>
+<tr><td>Writing order</td><td>S'écrivent</td><td>0 One letter after another, 1 All words together, 2 All lines together, 3 All letters together · can't be animated</td></tr>
+<tr><td>Overlap</td><td>Chevauchement</td><td>0 to 95 · can't be animated</td></tr>
+<tr><td>Pause</td><td>Pause</td><td>0 to 300 · can't be animated</td></tr>
+<tr><td>Feather</td><td>Douceur</td><td>0 to 100</td></tr>
+<tr><td>Numbers</td><td>Numéros</td><td>0 Hidden, 1 In the view only, 2 In the view and the render · can't be animated</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-vertical"><summary><b>Vertical Text</b> <span lang="fr">Texte vertical</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Letter Spacing</td><td>Écart des lettres</td><td>0 or more</td></tr>
+<tr><td>Column Spacing</td><td>Écart des colonnes</td><td>0 or more</td></tr>
+<tr><td>Column Order</td><td>Ordre des colonnes</td><td>0 Right to left, 1 Left to Right</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-frappe"><summary><b>Typing Cursor</b> <span lang="fr">Curseur de frappe</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Cursor Shape</td><td>Forme du curseur</td><td>0 Bar, 1 Underline, 2 Block</td></tr>
+<tr><td>Thickness</td><td>Épaisseur</td><td>0 to 100</td></tr>
+<tr><td>Height</td><td>Hauteur</td><td>0 to 300</td></tr>
+<tr><td>Gap below the text</td><td>Écart avec le texte</td><td>a number</td></tr>
+<tr><td>Blinks per Second</td><td>Clignotements par seconde</td><td>0 to 12</td></tr>
+<tr><td>Opacity</td><td>Opacité</td><td>0 to 100</td></tr>
+<tr><td>Amount of Its Color</td><td>Part de sa couleur</td><td>0 to 100</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="lot">
+<h3 id="all-3d-objects">3D objects <a class="anchor" href="#all-3d-objects" aria-label="Link to this section">#</a></h3>
+<details id="e-matiere"><summary><b>Material</b> <span lang="fr">Matière</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Render</td><td>Rendu</td><td>0 Shaded, 1 Cartoon</td></tr>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Color</td><td>Colorer</td><td>0 to 100</td></tr>
+<tr><td>Shine</td><td>Brillance</td><td>0 to 100</td></tr>
+<tr><td>Metal</td><td>Métal</td><td>0 to 100</td></tr>
+<tr><td>Transparency</td><td>Transparence</td><td>0 to 100</td></tr>
+<tr><td>Own Light</td><td>Lumière propre</td><td>0 to 100</td></tr>
+<tr><td>Studio Reflections</td><td>Reflets de studio</td><td>0 to 100</td></tr>
+<tr><td>Iridescence</td><td>Irisation</td><td>0 to 100</td></tr>
+<tr><td>Gradient</td><td>Dégradé</td><td>0 to 100</td></tr>
+<tr><td>Second Color</td><td>Deuxième couleur</td><td>color</td></tr>
+<tr><td>Gradient Direction</td><td>Sens du dégradé</td><td>0 Top to bottom, 1 Left to Right, 2 Front to Back, 3 Toward the Edges</td></tr>
+<tr><td>Gradient Midpoint</td><td>Milieu du dégradé</td><td>0 to 100</td></tr>
+<tr><td>Gradient Spread</td><td>Étendue du dégradé</td><td>0 to 100</td></tr>
+</tbody></table></div>
+<p>Two settings are called <b class="ui">Color</b> in English. To read the second one, write its French name, <code>Colorer</code>.</p>
+</details>
+<details id="e-lisere"><summary><b>Rim Light</b> <span lang="fr">Contour lumineux</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Color</td><td>Couleur</td><td>color</td></tr>
+<tr><td>Strength</td><td>Force</td><td>0 to 400</td></tr>
+<tr><td>Width</td><td>Largeur</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-dissout"><summary><b>Dissolve</b> <span lang="fr">Dissolution</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Completion</td><td>Achèvement</td><td>0 to 100</td></tr>
+<tr><td>Patch size</td><td>Taille des taches</td><td>1 to 200</td></tr>
+<tr><td>Edge Width</td><td>Largeur du bord</td><td>0 to 100</td></tr>
+<tr><td>Edge color</td><td>Couleur du bord</td><td>color</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-torsion"><summary><b>Twist</b> <span lang="fr">Torsion</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Axis</td><td>Axe</td><td>0 X, 1 Y, 2 Z</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-remous"><summary><b>Eddies</b> <span lang="fr">Remous</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>a number</td></tr>
+<tr><td>Size</td><td>Taille</td><td>1 or more</td></tr>
+<tr><td>Evolution</td><td>Évolution</td><td>a number</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-eclat"><summary><b>Burst</b> <span lang="fr">Éclatement</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Setting</th><th scope="col">In French</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Amount</td><td>Quantité</td><td>a number</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>a number</td></tr>
+<tr><td>Shrink</td><td>Réduction</td><td>0 to 100</td></tr>
+<tr><td>Random</td><td>Hasard</td><td>0 to 100</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions-scripts.html"><small>Previous</small>Expressions and scripts</a><a rel="next" href="3d-camera.html"><small>Next</small>3D and camera</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#names">Write a name</a></li><li><a href="#kit-layers">Layers the kit creates</a></li><li><a href="#properties">Layer properties</a></li><li><a href="#controls">Controls</a></li><li><a href="#joystick">The joystick and the slider in the picture</a></li><li><a href="#sound">Sound</a></li><li><a href="#words">Words and functions</a></li><li><a href="#examples">Examples to copy</a></li><li><a href="#differences">Differences from After Effects</a></li><li><a href="#every-effect">Every effect and its settings</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

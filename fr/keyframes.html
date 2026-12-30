@@ -21,7 +21,7 @@
 <a class="lang" href="../keyframes.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html" aria-current="page">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html" aria-current="page">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Clés, easing et graphe</h1>
 <p class="lead">Poser des clés, adoucir un mouvement, régler sa vitesse dans l'éditeur de graphes et corriger une trajectoire.</p>
@@ -54,6 +54,15 @@
 <li>Plus de calques choisis que de calques copiés : on recommence au premier. Moins : les derniers copiés sont laissés de côté.</li>
 <li>Si seuls les calques d'origine sont choisis, ou aucun, les clés reviennent sur eux.</li>
 </ul>
+<!-- paste-part-of-keyframes-DEBUT -->
+<h3 id="paste-part-of-keyframes">Coller seulement l'accélération, ou les valeurs <a class="anchor" href="#paste-part-of-keyframes" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Copie les clés qui servent de modèle.</li>
+<li>Choisis les clés à changer, sur n'importe quelle propriété.</li>
+<li>Clique sur <b class="ui">Coller l'accélération</b>, au-dessus de la timeline. Avec <kbd>Alt</kbd>, seules les valeurs sont collées.</li>
+</ol>
+<p>L'accélération s'adapte à la durée et à la distance des clés qui la reçoivent. Les valeurs ne vont que sur la même propriété.</p>
+<!-- paste-part-of-keyframes-FIN -->
 <h3 id="stretch-keyframes">Étirer des clés <a class="anchor" href="#stretch-keyframes" aria-label="Lien vers cette section">#</a></h3>
 <ol>
 <li>Choisis les clés dans la timeline, sur un ou plusieurs calques.</li>
@@ -80,6 +89,7 @@
 <ul>
 <li><b class="ui">Valeur</b> montre la valeur dans le temps, <b class="ui">Vitesse</b> montre la vitesse.</li>
 <li>Tire une clé, ou une poignée pour changer la courbe.</li>
+<li>Le trait entre deux clés choisies devient bleu, puis orange pendant que tu les tires.</li>
 <li>La boîte autour des clés choisies les déplace et les étire ensemble.</li>
 </ul>
 <p>Pour les courbes de Blender lui-même : <b class="ui">Animation <span aria-hidden="true">›</span> Éditeur de graphes de Blender</b>.</p>
@@ -113,6 +123,27 @@
 <li><b class="ui">Alléger les clés</b> : le moins de clés possible pour le même mouvement.</li>
 </ul>
 <p>Pour faire partir plusieurs calques l'un après l'autre : <b class="ui">Animation <span aria-hidden="true">›</span> Décaler les calques en cascade…</b></p>
+<!-- steady-zoom-DEBUT -->
+<h3 id="steady-zoom">Un grand zoom à vitesse régulière <a class="anchor" href="#steady-zoom" aria-label="Lien vers cette section">#</a></h3>
+<p>Entre 100 % et 5000 %, un zoom fonce au début et traîne à la fin. <b class="ui">Zoom régulier</b> fait grandir le calque de la même proportion à chaque image.</p>
+<ol>
+<li>Choisis deux clés d'échelle qui se suivent.</li>
+<li>Clique droit sur l'une d'elles et choisis <b class="ui">Zoom régulier</b>, dans <b class="ui">Ranger les clés</b>. La recherche le trouve aussi.</li>
+</ol>
+<p>Quelques clés s'ajoutent entre les deux. Ton accélération est gardée.</p>
+<!-- steady-zoom-FIN -->
+<!-- keyframe-tools-DEBUT -->
+<h2 id="keyframe-tools">Caler, inverser, étaler des clés <a class="anchor" href="#keyframe-tools" aria-label="Lien vers cette section">#</a></h2>
+<p>Quatre boutons au-dessus de la timeline agissent sur les clés choisies, d'un ou de plusieurs calques. Ils sont aussi au clic droit sur une clé.</p>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Bouton</th><th scope="col">Ce qu'il fait</th><th scope="col">Avec une touche</th></tr></thead><tbody>
+<tr><td><b class="ui">Caler sur l'instant courant</b></td><td>La première clé de chaque calque vient à la tête de lecture. Reclique : chaque propriété aussi.</td><td><kbd>Maj</kbd> : c'est la dernière clé qui s'y cale. <kbd>Alt</kbd> : tout se déplace d'un bloc.</td></tr>
+<tr><td><b class="ui">Inverser le mouvement</b></td><td>Les clés se jouent à l'envers, accélérations comprises.</td><td><kbd>Alt</kbd> : chaque calque à sa place.</td></tr>
+<tr><td><b class="ui">Créer la sortie</b></td><td>Recopie une entrée à l'envers à partir de la tête de lecture. L'entrée ne change pas, et le dernier arrivé part en premier.</td><td><kbd>Maj</kbd> : la sortie finit à la tête de lecture. <kbd>Alt</kbd> : le premier arrivé part en premier.</td></tr>
+<tr><td><b class="ui">Décaler les clés en cascade</b></td><td>Bouge la souris : chaque calque part un peu après le précédent. Clique pour garder, <kbd>Échap</kbd> pour annuler.</td><td><kbd>O</kbd> : l'ordre. Molette : les écarts se resserrent ou s'élargissent en route.</td></tr>
+</tbody></table></div>
+<p>Avec un seul calque, <b class="ui">Décaler les clés en cascade</b> étale ses propriétés.</p>
+<!-- keyframe-tools-FIN -->
 <!-- music-tempo-DEBUT -->
 <h2 id="music-tempo">Le tempo de la musique <a class="anchor" href="#music-tempo" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Composition <span aria-hidden="true">›</span> Tempo de la musique…</b> dessine les temps et les mesures dans la timeline.</p>
@@ -131,6 +162,21 @@
 <li><b class="ui">Calque <span aria-hidden="true">›</span> Cadence et boucle…</b> : la vraie cadence d'une vidéo ou d'une suite d'images, et combien de fois elle se lit de suite. Des dessins faits à 12 images par seconde se lisent à 12, quelle que soit la compo.</li>
 <li><b class="ui">Figer l&#x27;image</b> : garde l'image affichée pendant toute la durée.</li>
 </ul>
+<!-- video-proxies-DEBUT -->
+<h3 id="video-proxies">Travailler avec des vidéos plus légères <a class="anchor" href="#video-proxies" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Versions légères des vidéos <span aria-hidden="true">›</span> Créer pour toutes les vidéos lourdes</b> fabrique une copie plus petite de chaque grande vidéo, en arrière-plan. Elle prend sa place pendant le travail : une vidéo 4K se lit mieux.</p>
+<ul>
+<li>Le projet enregistré et l'export se servent toujours de la vraie.</li>
+<li><b class="ui">Montrer les versions légères</b> passe de l'une à l'autre.</li>
+<li><b class="ui">Supprimer celles de ce projet</b> libère le disque.</li>
+<li>Les commandes sont aussi dans le panneau Projet, au clic droit sur une vidéo. Les suites d'images n'ont pas de version légère.</li>
+</ul>
+<!-- video-proxies-FIN -->
+<!-- split-at-shot-changes-DEBUT -->
+<h3 id="split-at-shot-changes">Couper une vidéo à chaque changement de plan <a class="anchor" href="#split-at-shot-changes" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis une vidéo déjà montée, puis <b class="ui">Calque <span aria-hidden="true">›</span> Couper à chaque changement de plan</b>. Le calque est scindé à chaque coupe, et tous les morceaux sont choisis. Une seule annulation le remet d'un morceau.</p>
+<p>Un fondu n'est pas une coupe : rien n'y est coupé.</p>
+<!-- split-at-shot-changes-FIN -->
 <h2 id="smooth-slow-motion">Ralentir une vidéo sans saccade <a class="anchor" href="#smooth-slow-motion" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Calque <span aria-hidden="true">›</span> Temps <span aria-hidden="true">›</span> Ralenti fluide…</b> ralentit une vidéo avec son son. Une vidéo ralentie répète ses images et saccade. Ici, celles qui manquent sont fabriquées entre les vraies.</p>
 <ul>
@@ -140,12 +186,21 @@
 </ul>
 <p>Les images s'écrivent dans un dossier à côté du projet, nommé comme la vidéo. Garde ce dossier avec ton projet : le rendu le lit, même sans Nemo Kit. <b class="ui">Rassembler les fichiers…</b> l'emporte aussi.</p>
 <p>Un geste très rapide et déjà flou peut laisser une trace légère. Un détourage ou un suivi 2D reste calé sur la vidéo d'origine : ralentis d'abord.</p>
+<!-- footage-motion-blur-DEBUT -->
+<h3 id="footage-motion-blur">Ajouter un flou de mouvement à une vidéo <a class="anchor" href="#footage-motion-blur" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Calque <span aria-hidden="true">›</span> Temps <span aria-hidden="true">›</span> Flou de mouvement d'une vidéo…</b> cherche ce qui bouge dans l'image et ne floute que ça, comme si l'obturateur était resté ouvert plus longtemps.</p>
+<ul>
+<li><b class="ui">Flou de mouvement (°)</b> : 180° donne l'allure du cinéma, 360° est le plus fort. 0 l'enlève.</li>
+<li>Le même réglage est dans <b class="ui">Ralenti fluide…</b>, pour les deux à la fois.</li>
+<li>Les images s'écrivent à côté du projet, comme celles d'un ralenti. Pour retrouver la vidéo d'origine, mets <b class="ui">Images</b> sur <b class="ui">Celles de la vidéo</b>.</li>
+</ul>
+<!-- footage-motion-blur-FIN -->
 <h3 id="unused-slow-motions">Libérer la place des anciens ralentis <a class="anchor" href="#unused-slow-motions" aria-label="Lien vers cette section">#</a></h3>
 <p>Chaque nouveau réglage écrit un nouveau dossier, et l'ancien reste sur le disque. Dans le menu du panneau Projet, <b class="ui">Supprimer les ralentis inutilisés…</b> montre ceux que ce projet ne lit plus, avec leur taille. Coche ceux à effacer. Vérifie avant qu'une copie du projet ou un autre projet ne s'en sert pas : annuler ne rend pas ces images.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="interface.html"><small>Précédent</small>Interface et timeline</a><a rel="next" href="shapes-text.html"><small>Suivant</small>Formes, plume et texte</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#set-keyframes">Poser des clés</a></li><li><a href="#easing">Adoucir</a></li><li><a href="#the-graph-editor">L'éditeur de graphes</a></li><li><a href="#the-motion-path-in-the-comp">La trajectoire dans la compo</a></li><li><a href="#keyframe-helpers">Aides de clés</a></li><li><a href="#music-tempo">Le tempo de la musique</a></li><li><a href="#video-and-time">Vidéo et temps</a></li><li><a href="#smooth-slow-motion">Ralentir une vidéo sans saccade</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#set-keyframes">Poser des clés</a></li><li><a href="#easing">Adoucir</a></li><li><a href="#the-graph-editor">L'éditeur de graphes</a></li><li><a href="#the-motion-path-in-the-comp">La trajectoire dans la compo</a></li><li><a href="#keyframe-helpers">Aides de clés</a></li><li><a href="#keyframe-tools">Caler, inverser, étaler des clés</a></li><li><a href="#music-tempo">Le tempo de la musique</a></li><li><a href="#video-and-time">Vidéo et temps</a></li><li><a href="#smooth-slow-motion">Ralentir une vidéo sans saccade</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

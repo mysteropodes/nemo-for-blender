@@ -21,7 +21,7 @@
 <a class="lang" href="../effects.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html" aria-current="page">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html" aria-current="page">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Effets</h1>
 <p class="lead">Poser un effet, le régler, et la liste complète par famille avec ce que fait chacun.</p>
@@ -91,6 +91,24 @@
 <li>Les copies restent plates : de profil, on ne voit que leur tranche.</li>
 <li>Dans une forme, le nombre de copies est approximatif.</li>
 </ul>
+<!-- redraw-by-hand-DEBUT -->
+<h2 id="redraw-by-hand">Redessiner un calque à la plume ou à la craie <a class="anchor" href="#redraw-by-hand" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Hachures croisées</b> trace de fins traits de plume, qui se croisent quand l'image fonce. <b class="ui">Craie</b> frotte du pigment en biais et laisse voir le papier.</p>
+<ol>
+<li>Choisis une image, une vidéo, une forme ou un texte. Pour redessiner tout ce qui est dessous, ajoute un calque d'effets et choisis-le.</li>
+<li>Dans les effets de <b class="ui">Style</b>, clique sur <b class="ui">Hachures croisées</b> ou <b class="ui">Craie</b>.</li>
+<li>Règle les couleurs de l'encre et du papier, puis <b class="ui">Écart des traits</b> ou <b class="ui">Taille du grain</b>.</li>
+</ol>
+<figure><a class="shot" href="../img/hand-drawn.jpg"><img src="../img/hand-drawn.jpg" width="1800" height="576" alt="Un rocher redessiné à la plume, et le même à la craie" loading="lazy"></a><figcaption>La même image avec chaque effet, à ses réglages de départ.</figcaption></figure>
+<ul>
+<li><b class="ui">Luminosité</b> et <b class="ui">Contraste</b> disent combien il y a d'encre.</li>
+<li><b class="ui">Images par dessin</b> : à 2 ou 3, le dessin est refait toutes les 2 ou 3 images, comme une animation faite à la main. À 0, il ne bouge pas.</li>
+<li><b class="ui">Opacité du papier</b> à 0 ne laisse que l'encre, sur ce qui est dessous.</li>
+<li><b class="ui">Suivre le relief</b> courbe les traits de plume avec la lumière de l'image.</li>
+<li><b class="ui">Détails du contour</b> : à 0, seule la silhouette est tracée ; plus haut, les bords de l'intérieur aussi.</li>
+</ul>
+<p>Sur une compo posée, coche d'abord <b class="ui">Par sa caméra</b>, ou mets un calque d'effets à l'intérieur.</p>
+<!-- redraw-by-hand-FIN -->
 <h2 id="effects-that-need-something">Effets qui demandent quelque chose <a class="anchor" href="#effects-that-need-something" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li><strong><b class="ui">Table de couleurs</b></strong> : clique sur <b class="ui">Choisir un fichier .cube…</b>, puis dose avec <b class="ui">Quantité</b>. La table est rangée dans le projet : tu peux ensuite déplacer le fichier.</li>
@@ -159,7 +177,7 @@
 <tr id="fx-stroke"><td><b class="ui">Contour</b></td><td>Contour avec tirets, effilé, dégradé, onde et tremblé.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-fill"><td><b class="ui">Couleur unie</b></td><td>Recouvre le calque d'une couleur.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-damier"><td><b class="ui">Damier</b></td><td>Cases d'une couleur, une sur deux.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-degrade"><td><b class="ui">Dégradé à étapes</b> (0.8.2)</td><td>Dégradé droit ou rond, de deux à huit couleurs, avec une clé possible sur chacune.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
+<tr id="fx-degrade"><td><b class="ui">Dégradé à étapes</b> (0.8.2)</td><td>Dégradé droit ou rond, de deux à huit couleurs, avec une clé possible sur chacune. <i>Grain</i> change le mélange en pointillé (0.8.8).</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-ramp"><td><b class="ui">Dégradé</b></td><td>Dégradé entre deux couleurs, avec un angle.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-quatre"><td><b class="ui">Dégradé aux quatre coins</b></td><td>Dégradé entre quatre couleurs, une par coin.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-rramp"><td><b class="ui">Dégradé radial</b></td><td>Dégradé qui part d'un centre.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
@@ -189,6 +207,8 @@
 <tr id="fx-rough"><td><b class="ui">Bords rugueux</b></td><td>Bords irréguliers, animables avec Évolution.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-tile"><td><b class="ui">Carrelage</b></td><td>Répète l'image en carreaux, bords en miroir au choix.</td><td>formes, texte, images</td></tr>
 <tr id="fx-hatch"><td><b class="ui">Hachures</b></td><td>Remplit la forme de traits, comme au stylo.</td><td>formes, texte, images, dossiers</td></tr>
+<tr id="fx-croise"><td><b class="ui">Hachures croisées</b> (0.8.8)</td><td>Redessine le calque en traits de plume croisés. <a href="#redraw-by-hand">En savoir plus</a></td><td>formes, texte, images, calque d'effets</td></tr>
+<tr id="fx-craie"><td><b class="ui">Craie</b> (0.8.8)</td><td>Redessine le calque à la craie sur du papier. <a href="#redraw-by-hand">En savoir plus</a></td><td>formes, texte, images, calque d'effets</td></tr>
 <tr id="fx-kaleido"><td><b class="ui">Kaléidoscope</b></td><td>Répète une part de l'image autour d'un centre.</td><td>formes, texte, images, calque d'effets</td></tr>
 <tr id="fx-edges"><td><b class="ui">Lignes de contour</b></td><td>Ne garde que les contours de l'image.</td><td>calque d'effets</td></tr>
 <tr id="fx-glow"><td><b class="ui">Lueur</b></td><td>Un halo de lumière autour du calque.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
@@ -274,12 +294,15 @@
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-key"><td><b class="ui">Effacer une couleur</b></td><td>Enlève un fond vert ou bleu.</td><td>images</td></tr>
+<tr id="fx-sansnoir"><td><b class="ui">Enlever le noir</b> (0.8.8)</td><td>Une fumée, un feu, des étincelles filmés sur du noir deviennent transparents, sans liseré sombre.</td><td>formes, texte, images</td></tr>
 </tbody></table></div>
 <h3 id="text">Texte <a class="anchor" href="#text" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-boite"><td><b class="ui">Boîte</b> (0.8.2)</td><td>Une boîte derrière le texte, ses lignes, ses mots ou ses lettres. <a href="shapes-text.html#a-box-behind-a-text">En savoir plus</a></td><td>texte</td></tr>
 <tr id="fx-souligne"><td><b class="ui">Soulignement</b> (0.8.7)</td><td>Un trait sous le texte ou quelques mots, qui s'écarte des lettres. <a href="shapes-text.html#underline-a-text">En savoir plus</a></td><td>texte</td></tr>
+<tr id="fx-ecrire"><td><b class="ui">Écriture</b> (0.8.8)</td><td>Le texte s'écrit tout seul, trait après trait. <a href="shapes-text.html#handwriting">En savoir plus</a></td><td>texte</td></tr>
+<tr id="fx-frappe"><td><b class="ui">Curseur de frappe</b> (0.8.8)</td><td>Un curseur suit la fin du texte et clignote. <a href="shapes-text.html#stretched-letters">En savoir plus</a></td><td>texte</td></tr>
 <tr id="fx-texte"><td><b class="ui">Animation par lettre</b></td><td>Anime les lettres, les mots ou les lignes.</td><td>formes, texte</td></tr>
 <tr id="fx-vertical"><td><b class="ui">Texte vertical</b></td><td>Écrit le texte de haut en bas, une colonne par ligne. <a href="shapes-text.html#vertical-text">En savoir plus</a></td><td>texte</td></tr>
 <tr id="fx-chemin"><td><b class="ui">Texte sur un tracé</b></td><td>Pose le texte le long d'une forme.</td><td>formes, texte</td></tr>
@@ -300,8 +323,8 @@
 </tbody></table></div>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="folders-comps.html"><small>Précédent</small>Dossiers et compos</a><a rel="next" href="presets.html"><small>Suivant</small>Préréglages</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#the-effect-list">La liste d'effets</a></li><li><a href="#effect-cards">Les cartes d'effet</a></li><li><a href="#animated-duplicator">Duplicateur animé</a></li><li><a href="#effects-that-need-something">Effets qui demandent quelque chose</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#the-effect-list">La liste d'effets</a></li><li><a href="#effect-cards">Les cartes d'effet</a></li><li><a href="#animated-duplicator">Duplicateur animé</a></li><li><a href="#redraw-by-hand">Redessiner un calque à la plume ou à la craie</a></li><li><a href="#effects-that-need-something">Effets qui demandent quelque chose</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

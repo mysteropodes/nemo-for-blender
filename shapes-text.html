@@ -21,7 +21,7 @@
 <a class="lang" href="fr/shapes-text.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html" aria-current="page">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html" aria-current="page">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Shapes, pen and text</h1>
 <p class="lead">Draw shapes, use the pen, set fill and stroke, animate text and bend a layer.</p>
@@ -132,6 +132,32 @@
 <li>The first time, it is downloaded: check <b class="ui">Allow Online Access</b> in <b class="ui">Preferences</b>, <b class="ui">System</b>. After that, <b class="ui">On This Computer</b> shows the ones that work without a network.</li>
 <li>With selected letters, the change shows when the window closes.</li>
 </ul>
+<!-- project-fonts-DEBUT -->
+<h3 id="project-fonts">Fonts of the project <a class="anchor" href="#project-fonts" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Project Fonts…</b>, in the menu of the Project panel, lists every font in use, the missing ones first.</p>
+<ul>
+<li><b class="ui">Search This Computer</b> finds the missing fonts among those installed.</li>
+<li><b class="ui">Replace…</b> sets every text that uses a font in another one, in the whole project.</li>
+<li><b class="ui">Select These Layers</b> shows where a font is used.</li>
+</ul>
+<!-- project-fonts-FIN -->
+<!-- text-style-DEBUT -->
+<h3 id="text-style">Give a text the style of another <a class="anchor" href="#text-style" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Select the text that has the right look, then <b class="ui">Edit <span aria-hidden="true">›</span> Copy Text Style</b>.</li>
+<li>Select the others, then <b class="ui">Edit <span aria-hidden="true">›</span> Paste Text Style</b>.</li>
+</ol>
+<p>Font, size, spacing, color and outline are copied. The words, the alignment and the animation of each text stay.</p>
+<!-- text-style-FIN -->
+<!-- variable-fonts-DEBUT -->
+<h3 id="variable-fonts">Variable fonts <a class="anchor" href="#variable-fonts" aria-label="Link to this section">#</a></h3>
+<p>In the <b class="ui">Text</b> tab, the <b class="ui">Variable Font</b> panel adjusts the axes of the font: weight, width, slant and any other it has. Each axis is a slider with its stopwatch.</p>
+<ul>
+<li><b class="ui">Weight Wave</b>, in the ready-made animations, thickens the letters one after the other while their neighbors make room. A text animator also has <b class="ui">Weight</b> and <b class="ui">Width</b>.</li>
+<li>It works with a variable <code>.ttf</code> file, and with Google Fonts families that have several weights. With those, only the weight is adjustable.</li>
+<li>Variable <code>.otf</code> files are not read yet. A text in a box keeps its line breaks while its letters widen.</li>
+</ul>
+<!-- variable-fonts-FIN -->
 <h3 id="text-with-the-keyboard">Adjust a text with the keyboard <a class="anchor" href="#text-with-the-keyboard" aria-label="Link to this section">#</a></h3>
 <p>While you type, these keys act on the selected letters, or on the whole text if none is selected:</p>
 <ul>
@@ -172,6 +198,24 @@
 </tbody></table></div>
 <p><b class="ui">Disappear</b> plays the entrances and the bounces backwards. Passing and endless movements leave the text in place, so this choice changes nothing for them. One animation can add several animators: to slow it down, stretch all its keyframes together.</p>
 <p>Below the animations, <b class="ui">Animators</b> sets the details: by letter, word or line, start, end, offset, range shape, and the properties to animate. <b class="ui">Add an animator</b> stacks another one.</p>
+<!-- letters-in-3d-DEBUT -->
+<h3 id="letters-in-3d">Letters in 3D, blurred or drawn at random <a class="anchor" href="#letters-in-3d" aria-label="Link to this section">#</a></h3>
+<p>In <b class="ui">Animators</b>, a text can also be animated with <b class="ui">Rotation X</b>, <b class="ui">Rotation Y</b>, <b class="ui">Position Z</b>, <b class="ui">Blur</b> and <b class="ui">Random Letters</b>. They work by letter, word or line, with keyframes and expressions like the others.</p>
+<p>Six ready-made animations use them: <b class="ui">Flip Up</b>, <b class="ui">Swing Open</b>, <b class="ui">From the Depths</b>, <b class="ui">Focus In</b>, <b class="ui">Decode</b> and <b class="ui">Coin Spin</b>.</p>
+<ul>
+<li>The letters turn in perspective inside their layer. A 3D camera that moves around the text sees a flat text.</li>
+<li>An outline added to the layer stays sharp around blurred letters.</li>
+</ul>
+<!-- letters-in-3d-FIN -->
+<!-- stretched-letters-DEBUT -->
+<h3 id="stretched-letters">Letters that stretch, and a typing cursor <a class="anchor" href="#stretched-letters" aria-label="Link to this section">#</a></h3>
+<p>In <b class="ui">Animators</b>, <b class="ui">Scale X</b> and <b class="ui">Scale Y</b> widen or heighten each letter by itself. <b class="ui">Stretch</b> pulls the letters in one direction and leaves a trail behind them; <b class="ui">Trail Direction</b> and <b class="ui">Trail Fade</b> shape it. The ready-made animation <b class="ui">Stretches In</b> uses them.</p>
+<p>The <b class="ui">Typing Cursor</b> effect adds a bar, an underline or a block after the last visible letter. It follows the text when you retype, move or resize it, and blinks as fast as you like. <b class="ui">Typewriter with Cursor</b>, in the ready-made animations, types the text with the cursor lit, then lets it blink.</p>
+<ul>
+<li>The stretch does nothing on a text that also has the <b class="ui">Handwriting</b> effect.</li>
+<li>With <b class="ui">Vertical Text</b>, the cursor lies under the letter.</li>
+</ul>
+<!-- stretched-letters-FIN -->
 <!-- a-box-behind-a-text-DEBUT -->
 <h3 id="a-box-behind-a-text">A box behind a text <a class="anchor" href="#a-box-behind-a-text" aria-label="Link to this section">#</a></h3>
 <p>A colored background, a highlight, a speech bubble or a ribbon behind a text. The box follows the text: change a word and it fits again.</p>
@@ -214,6 +258,23 @@
 <p>Sizes are a percentage of the text size: a larger text keeps the same stroke.</p>
 <p class="note">The stroke does not follow a text on a path or a vertical text. SVG export turns it into an image; Lottie and Rive exports do not include it yet.</p>
 <!-- underline-a-text-FIN -->
+<!-- handwriting-DEBUT -->
+<h3 id="handwriting">A text that writes itself <a class="anchor" href="#handwriting" aria-label="Link to this section">#</a></h3>
+<p>Each letter appears stroke by stroke, in the order a hand makes it. It works with any font.</p>
+<ol>
+<li>Put the playhead where the writing starts, and select the text.</li>
+<li>In the <b class="ui">Text</b> tab, click <b class="ui">Write the text</b>. Two keyframes are set.</li>
+<li>Move them apart or closer to change the speed.</li>
+</ol>
+<figure><a class="shot" href="img/handwriting.png"><img src="img/handwriting.png" width="1800" height="760" alt="The word Hello being written, with numbered arrows on each stroke" loading="lazy"></a><figcaption>Halfway through, with <b class="ui">Numbers</b> shown.</figcaption></figure>
+<ul>
+<li><b class="ui">Writing order</b>: one letter after another, or all the words, lines or letters together.</li>
+<li><b class="ui">Overlap</b>: a letter starts before the previous one is done. <b class="ui">Pause</b>: the time the pen is lifted.</li>
+<li><b class="ui">Feather</b>: the edge of the stroke being drawn is softer.</li>
+<li><b class="ui">Numbers</b>: shows the order and direction of each stroke, in the view only or in the render too.</li>
+</ul>
+<p>Change the text, its font or its size: the writing follows. For Chinese and Japanese, the stroke order is approximate. The SVG export turns it into an image; the Lottie and Rive exports do not include it yet.</p>
+<!-- handwriting-FIN -->
 <h3 id="text-on-a-path">Text on a path <a class="anchor" href="#text-on-a-path" aria-label="Link to this section">#</a></h3>
 <p>Add the <b class="ui">Text on a Path</b> effect to the text, then choose the shape to follow. To move the text, move its path. Only the first path of the shape is used.</p>
 <!-- vertical-text-DEBUT -->
@@ -229,6 +290,43 @@
 <!-- vertical-text-FIN -->
 <h3 id="break-up-a-text-or-a-shape">Break up a text or a shape <a class="anchor" href="#break-up-a-text-or-a-shape" aria-label="Link to this section">#</a></h3>
 <p>In <b class="ui">Tools</b>, <b class="ui">Break Up</b> turns a text into letters, words or lines, and a shape into one layer per outline. <b class="ui">Merge</b> does the reverse for shapes.</p>
+<!-- palettes-DEBUT -->
+<h2 id="palettes">Color palettes <a class="anchor" href="#palettes" aria-label="Link to this section">#</a></h2>
+<p>A palette is a set of colors linked to your layers: change a swatch, and every layer that wears it follows, in all the comps of the project. It is in the <b class="ui">Palette</b> panel of the <b class="ui">Tools</b> tab.</p>
+<ol>
+<li>Click <b class="ui">Pick Up Comp Colors</b>: the colors of your layers become a palette, already linked.</li>
+<li>To dress a layer, select it and click a swatch. <b class="ui">Fill</b>, <b class="ui">Stroke</b> or <b class="ui">Effect</b> says where the color goes.</li>
+<li>To change a swatch, click the gear, then the color.</li>
+</ol>
+<p>Your 2D drawings are read too: lines, fills and gradients. The swatch then changes every drawing of the layer, inbetweens included (0.8.8). A stroke painted with several colors is left out.</p>
+<p>Select layers, a folder or a placed comp first to pick up only their colors. After adding layers or drawing something new, click the round arrow next to the palette's name: the same palette receives the new colors (0.8.8).</p>
+<!-- palettes-FIN -->
+<!-- palette-folders-DEBUT -->
+<h3 id="palette-folders">Put palettes in folders (0.8.8) <a class="anchor" href="#palette-folders" aria-label="Link to this section">#</a></h3>
+<p>Open the menu to the left of the palette's name, then <b class="ui">Move to a Folder…</b>. Type a new name to create the folder. <code>Client/Poster</code> makes a folder inside another.</p>
+<!-- palette-folders-FIN -->
+<!-- palette-library-DEBUT -->
+<h3 id="palette-library">Find your palettes in every project (0.8.8) <a class="anchor" href="#palette-library" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Open the palette to keep, then the <b class="ui">Library</b> tab of the panel.</li>
+<li>Click <b class="ui">Keep…</b>, choose a folder and confirm.</li>
+<li>In another project, click the palette's name in the library: it is copied into the project.</li>
+</ol>
+<figure><a class="shot" href="img/palettes-en.png"><img src="img/palettes-en.png" width="1284" height="756" alt="The Palette panel: on the left the palettes of the project, on the right the library" loading="lazy"></a><figcaption>On the left, the project's palettes. On the right, the library.</figcaption></figure>
+<p>The project keeps its own copy: it stays whole on a computer that does not have your library. If you change the palette in the library, <b class="ui">Update from Library</b>, in the project's menu, brings the new colors to the linked layers.</p>
+<p>The folder button opens the library on your disk. It is made of ordinary folders and <code>.ase</code> files: copy them to share them, or drop yours there.</p>
+<!-- palette-library-FIN -->
+<!-- palette-files-DEBUT -->
+<h3 id="palette-files">Send or open a palette (0.8.8) <a class="anchor" href="#palette-files" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Save to a File…</b>, in the same menu, writes the palette, or all those of the project.</p>
+<ul>
+<li><code>.ase</code>: for most design programs. Keeps names and folders.</li>
+<li><code>.gpl</code>: for Krita, GIMP and Inkscape.</li>
+<li><code>.css</code>: color variables for a website.</li>
+<li><code>.txt</code>: one color code per line.</li>
+</ul>
+<p><b class="ui">Open a Palette</b> reads these files. An <code>.ase</code> with several groups gives several palettes.</p>
+<!-- palette-files-FIN -->
 <h2 id="bend-a-layer">Bend a layer <a class="anchor" href="#bend-a-layer" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong><b class="ui">Shapper</b></strong> (<kbd>Cmd</kbd>+<kbd>P</kbd> twice). Place pins in a chain on a layer, then pull them: it bends like an arm. The <b class="ui">Shapper</b> tab sets the influence, a spring and wind.</li>
@@ -237,8 +335,8 @@
 <p>Each pin is a null layer: it has its own position keyframes.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="keyframes.html"><small>Previous</small>Keyframes, easing and graph</a><a rel="next" href="mattes-blending.html"><small>Next</small>Masks, mattes, blending</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#shapes">Shapes</a></li><li><a href="#pen">Pen</a></li><li><a href="#text">Text</a></li><li><a href="#palettes">Color palettes</a></li><li><a href="#bend-a-layer">Bend a layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

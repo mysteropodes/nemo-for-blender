@@ -21,7 +21,7 @@
 <a class="lang" href="fr/mattes-blending.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html" aria-current="page">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html" aria-current="page">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Masks, mattes and blending modes</h1>
 <p class="lead">Mask an image with a shape, use a layer as a matte, choose a blending mode.</p>
@@ -74,6 +74,15 @@
 <p>These widths belong to the path: they animate with it. If the path has keyframes, your gesture sets one at the playhead. <b class="ui">Soft edge</b> adds to them, all around the outline.</p>
 <p>The tool also works on a closed shape, with no image underneath. It adds the <b class="ui">Mask</b> effect to it.</p>
 <!-- mask-feather-FIN -->
+<!-- mask-follows-video-DEBUT -->
+<h2 id="mask-follows-video">A mask that follows the video <a class="anchor" href="#mask-follows-video" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Draw a mask on the video, around what you want to follow.</li>
+<li>Under the list of masks, click <b class="ui">Follow the Video</b>, or one of the arrows beside it to go only one way.</li>
+<li>If it drifts, fix the path with the Pen on that frame, then run it again from there.</li>
+</ol>
+<p>The path gets one keyframe per frame, with position, rotation and scale. A mask that is too small, or a very blurred movement, loses the area: a message says at which frame.</p>
+<!-- mask-follows-video-FIN -->
 <h2 id="track-mattes">Track mattes <a class="anchor" href="#track-mattes" aria-label="Link to this section">#</a></h2>
 <p>The <b class="ui">Matte</b> column of the timeline cuts a layer with another one, wherever it sits in the stack.</p>
 <figure><video class="clip" src="media/help/track-mattes.mp4" poster="media/help/track-mattes.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="An image cut by the letters of a word"></video><figcaption>The pick whip dropped on the text: the image only shows inside its letters.</figcaption></figure>
@@ -95,6 +104,14 @@
 <li>The SAM 2 part has only been tested with a stand-in, never with the real model.</li>
 </ul>
 <!-- capture à faire sur Mac : un sujet détouré, avant et après -->
+<!-- touch-up-a-cutout-DEBUT -->
+<h3 id="touch-up-a-cutout">Touch up a cutout <a class="anchor" href="#touch-up-a-cutout" aria-label="Link to this section">#</a></h3>
+<p>Go to a frame that has a cutout, then <b class="ui">Layer <span aria-hidden="true">›</span> Touch Up the Cutout</b>. Paint to keep, hold <kbd>Alt</kbd> to remove. The touch-up follows the subject on the frames around it.</p>
+<ul>
+<li><kbd>↑</kbd> <kbd>↓</kbd>: on how many frames. <kbd>+</kbd> <kbd>−</kbd>: size of the brush. <kbd>←</kbd> <kbd>→</kbd>: change frame.</li>
+<li><kbd>Enter</kbd> confirms, <kbd>Esc</kbd> cancels. The old masks stay on disk: undo brings them back.</li>
+</ul>
+<!-- touch-up-a-cutout-FIN -->
 <h2 id="blending-modes">Blending modes <a class="anchor" href="#blending-modes" aria-label="Link to this section">#</a></h2>
 <p>Choose the mode in the <b class="ui">Mode</b> column, in <b class="ui">Properties</b>, or with <b class="ui">Layer <span aria-hidden="true">›</span> Blending Mode…</b>. <kbd>Shift</kbd>+<kbd>=</kbd> and <kbd>Shift</kbd>+<kbd>-</kbd> go to the next and previous mode. A folder can have a mode too: see <a href="folders-comps.html#as-one-image">As one image</a>.</p>
 <p>With the list open, move the mouse over a mode: the comp shows it right away. The arrow keys and the wheel work too. Nothing changes in the project until you click: leave the list or press <kbd>Esc</kbd>, and the comp is as before. A click keeps the mode, and undoes in one step. With several layers selected, they all change together.</p>
@@ -108,8 +125,8 @@
 <figure><video class="clip" src="media/help/adjustment-layer.mp4" poster="media/help/adjustment-layer.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Grain added to every layer below"></video><figcaption>Grain on the adjustment layer: the whole label gets it.</figcaption></figure>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="shapes-text.html"><small>Previous</small>Shapes, pen and text</a><a rel="next" href="folders-comps.html"><small>Next</small>Folders and comps</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#several-masks">Several masks on one layer</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#cut-out-a-subject">Cut out a subject</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#mask-an-image">Mask an image</a></li><li><a href="#several-masks">Several masks on one layer</a></li><li><a href="#mask-follows-video">A mask that follows the video</a></li><li><a href="#track-mattes">Track mattes</a></li><li><a href="#cut-out-a-subject">Cut out a subject</a></li><li><a href="#blending-modes">Blending modes</a></li><li><a href="#adjustment-layer">Adjustment layer</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

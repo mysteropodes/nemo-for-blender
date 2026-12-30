@@ -21,7 +21,7 @@
 <a class="lang" href="fr/image-bones.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html" aria-current="page">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html" aria-current="page">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Bend an image with bones</h1>
 <p class="lead">A cut-out PNG or PSD layer gets its mesh automatically, then bends with bones.</p>
@@ -41,6 +41,18 @@
 <li><b class="ui">Delete the bone</b> removes the selected bone. The rest of the chain stays.</li>
 <li>Duplicating the layer copies its bones too: both images animate separately.</li>
 </ul>
+<!-- bone-limit-DEBUT -->
+<h3 id="bone-limit">Keep a joint from bending too far <a class="anchor" href="#bone-limit" aria-label="Link to this section">#</a></h3>
+<p>Choose a bone, then <b class="ui">Limit of</b> followed by its name, and set two angles. The fan around the bone shows how far it goes. It stops there with the mouse as with keyframes.</p>
+<!-- bone-limit-FIN -->
+<!-- poses-follow-a-bone-DEBUT -->
+<h3 id="poses-follow-a-bone">Correct a layer when a joint bends <a class="anchor" href="#poses-follow-a-bone" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>On the layer to correct, set one keyframe per pose, at the frames where the bone has the matching angle.</li>
+<li>Select these keyframes, then <b class="ui">Poses That Follow a Bone</b> and choose the bone.</li>
+</ol>
+<p>The angle of the bone then goes from one pose to the next by itself. It works with bones, pins, and the rotation of a layer. It corrects position, path, opacity and effects, not the points of a bent image. <b class="ui">Stop Following the Bone</b> gives you the slider back.</p>
+<!-- poses-follow-a-bone-FIN -->
 <h2 id="mesh">Tune the cut-out <a class="anchor" href="#mesh" aria-label="Link to this section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
@@ -60,6 +72,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#start">Place the bones</a></li><li><a href="#bend">Animate</a></li><li><a href="#mesh">Tune the cut-out</a></li><li><a href="#limits">Good to know</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

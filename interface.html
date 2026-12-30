@@ -21,7 +21,7 @@
 <a class="lang" href="fr/interface.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html" aria-current="page">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html" aria-current="page">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Interface and timeline</h1>
 <p class="lead">The areas of the screen, the bar under the comp, the timeline columns and how to arrange the panels.</p>
@@ -146,6 +146,10 @@
 <li>Wheel to scroll the layers. <kbd>Alt</kbd> or <kbd>Cmd</kbd> and wheel to zoom in time.</li>
 <li>Double-click the work area to take the whole comp again.</li>
 </ul>
+<!-- animated-layers-only-DEBUT -->
+<h3 id="animated-layers-only">Show only the animated layers <a class="anchor" href="#animated-layers-only" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">View <span aria-hidden="true">›</span> Animated Layers Only</b> keeps in the timeline the layers that have keyframes or an expression, and the folders that hold them. A lit diamond next to the playback buttons switches it off.</p>
+<!-- animated-layers-only-FIN -->
 <h3 id="markers">Markers <a class="anchor" href="#markers" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>Double-click the marker strip to add or name a marker. <kbd>Cmd</kbd> and click to remove it.</li>
@@ -174,8 +178,11 @@
 <li>Play, or drag the playhead: over the green part, the pictures show at once.</li>
 </ol>
 <ul>
-<li><b class="ui">Preview memory (MB)</b> sets how much room to take. If the work area does not fit, only part of it is kept.</li>
-<li><b class="ui">Purge Preview</b> frees it.</li>
+<li><b class="ui">Preview memory (MB)</b>: at 0, the kit chooses from your machine. Any other number sets the space to use. If the work area does not fit, only a part is kept.</li>
+<li><b class="ui">Keep on Disk Too</b>: close the project, open it again, and the frames already computed come back. A frame that would no longer look the same is computed again.</li>
+<li><b class="ui">Compute with the 2D engine</b>: 2D comps get ready several times faster. Those it cannot draw stay with Blender.</li>
+<li>Nothing to purge by hand. The oldest frames leave first, those older than a month too, and 10 GB always stay free. <b class="ui">Disk Space (GB)</b> sets the limit; at 0, it is a tenth of the disk, 50 GB at most.</li>
+<li><b class="ui">Purge Preview</b> forgets the frames of the open comp. <b class="ui">Clear Disk</b> deletes those of every project.</li>
 <li>While you drag, a green playhead with its time follows the mouse. The blue one stays where you started: <kbd>Esc</kbd> goes back there. Outside the green part, the pictures are computed as usual. With Blender's audio scrubbing, or the onion skin on, the preview steps aside.</li>
 <li>It also works in 2D animation. Change a key: only the frames it touches are computed again.</li>
 <li>Zoom, pan, rotate or mirror the view: the frames that are ready stay ready, even during playback. A single channel or the exposure do not erase them either.</li>
@@ -264,6 +271,6 @@
 </main>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-areas">The areas</a></li><li><a href="#the-project-panel">The Project panel</a></li><li><a href="#the-composition">The composition</a></li><li><a href="#several-viewers">Several viewers</a></li><li><a href="#the-timeline">The timeline</a></li><li><a href="#preview-in-memory">Preview in memory</a></li><li><a href="#comments">Comments</a></li><li><a href="#work-together">Work together</a></li><li><a href="#arrange-the-panels">Arrange the panels</a></li><li><a href="#what-changes-in-blender">What Nemo Kit changes in Blender</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

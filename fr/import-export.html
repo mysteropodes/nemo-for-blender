@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Import et export – Aide Nemo Kit</title>
-<meta name="description" content="Importer des images, vidéos, sons, SVG, AI et PSD ; exporter une vidéo, un GIF, un Lottie ou un SVG.">
+<meta name="description" content="Importer des images, vidéos, sons, SVG, AI, PSD et FLA ; exporter une vidéo, un GIF, un Lottie ou un SVG.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="en" href="../import-export.html">
@@ -21,7 +21,7 @@
 <a class="lang" href="../import-export.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html" aria-current="page">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html" aria-current="page">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Import et export</h1>
 <p class="lead">Importer des images, vidéos, sons, SVG, AI et PSD ; exporter une vidéo, un GIF, un Lottie ou un SVG.</p>
@@ -34,6 +34,7 @@
 <tr><td><code>.svg</code></td><td>Les formes, en calques</td></tr>
 <tr><td><code>.ai</code></td><td>Les formes, si le fichier a été enregistré compatible PDF</td></tr>
 <tr><td><code>.psd</code>, <code>.psb</code></td><td>Calques, groupes, masques, opacité, modes de fusion</td></tr>
+<tr><td><code>.fla</code></td><td>Scènes, symboles, clés et dessins, <a href="#import-a-fla">en nouvelles compos</a></td></tr>
 <tr><td><code>.pdf</code></td><td>La première page</td></tr>
 </tbody></table></div>
 <p><b class="ui">Importer sous</b> choisit le résultat : <b class="ui">Composition</b> garde les calques, <b class="ui">Métrage</b> fait un seul calque, <b class="ui">Dessin 2D</b> donne des traits à reprendre au pinceau.</p>
@@ -43,6 +44,35 @@
 <li>Dans un SVG ou un PDF, un groupe transparent dont les formes se recouvrent arrive dans un dossier <b class="ui">D'un bloc</b> : il s'efface en entier.</li>
 <li>Pour changer un fichier : <b class="ui">Calque <span aria-hidden="true">›</span> Remplacer le média…</b> S'il a changé sur le disque : <b class="ui">Calque <span aria-hidden="true">›</span> Recharger le métrage</b>.</li>
 </ul>
+<!-- footage-color-DEBUT -->
+<h3 id="footage-color">Couleurs et transparence d'un média <a class="anchor" href="#footage-color" aria-label="Lien vers cette section">#</a></h3>
+<p>Si une vidéo ou une image arrive trop claire, trop terne ou avec des bords sombres : <b class="ui">Calque <span aria-hidden="true">›</span> Couleurs et transparence du média…</b></p>
+<ul>
+<li><b class="ui">Couleurs</b> : l'espace de couleur dans lequel le fichier a été enregistré.</li>
+<li><b class="ui">Transparence</b> : <b class="ui">Directe</b> est le cas courant. <b class="ui">Mélangée à du noir</b> enlève les bords sombres d'une fumée, d'une ombre ou d'un contour doux. <b class="ui">Inversée</b> et <b class="ui">Aucune</b> corrigent un fichier qui dit le contraire, ou qui devrait être plein.</li>
+</ul>
+<p>Tous les calques qui montrent ce fichier changent, avec leurs effets.</p>
+<!-- footage-color-FIN -->
+<!-- import-a-fla-DEBUT -->
+<h2 id="import-a-fla">Importer un .fla <a class="anchor" href="#import-a-fla" aria-label="Lien vers cette section">#</a></h2>
+<p>Fais <kbd>Cmd</kbd>+<kbd>I</kbd> et choisis le <code>.fla</code>, ou glisse-le sur la compo. Chaque scène devient une compo, et chaque symbole utilisé aussi. Elles vont dans un dossier du panneau <b class="ui">Projet</b>, et la première scène s'ouvre.</p>
+<ul>
+<li>Un symbole est une compo posée dans la scène : change sa compo, toutes ses copies suivent. Les boucles, les lectures uniques et les images tenues sont gardées.</li>
+<li>Les interpolations deviennent des clés ordinaires, avec leurs accélérations et leurs guides de mouvement.</li>
+<li>Un calque d'un seul dessin devient des formes : double-clique sur l'une d'elles pour retoucher son tracé. Un calque dessiné image par image devient un calque de dessin.</li>
+<li>Les calques guides se voient dans la compo, jamais au rendu. Les calques cachés restent cachés.</li>
+<li>Une scène d'une seule image dure cinq secondes.</li>
+</ul>
+<h3 id="fla-differences">Ce qui diffère de l'original <a class="anchor" href="#fla-differences" aria-label="Lien vers cette section">#</a></h3>
+<ul>
+<li>Les sons, les scripts, les vidéos incluses, les teintes de symboles, les lueurs et les biseaux sont laissés de côté. Le kit le dit à la fin.</li>
+<li>Les traits au pinceau, à motif ou de largeur variable deviennent des traits simples.</li>
+<li>Une interpolation de mouvement à trajectoire modifiable garde sa première pose. Les interpolations classiques et de forme arrivent entières.</li>
+<li>Les dessins très denses arrivent en surfaces, que la plume ne retouche pas.</li>
+<li>Un long fichier peut demander une ou deux minutes.</li>
+<li>Un <code>.fla</code> enregistré avant 2010 ne se lit pas : ouvre-le dans son logiciel et enregistre-le à nouveau.</li>
+</ul>
+<!-- import-a-fla-FIN -->
 <!-- import-from-figma-DEBUT -->
 <h2 id="import-from-figma">Importer de Figma <a class="anchor" href="#import-from-figma" aria-label="Lien vers cette section">#</a></h2>
 <p>Colle le lien d'un cadre Figma : ses formes, ses textes, ses images, ses masques et ses ombres arrivent en calques, prêts à animer.</p>
@@ -121,13 +151,36 @@
 <tr><td><b class="ui">MP4 H.264</b>, <b class="ui">MP4 H.265</b></td><td>Non</td></tr>
 <tr><td><b class="ui">ProRes</b></td><td>Oui, en 4444</td></tr>
 <tr><td><b class="ui">WebM VP9 + alpha</b></td><td>Oui</td></tr>
-<tr><td><b class="ui">PNG + alpha</b>, une image par fichier</td><td>Oui</td></tr>
+<tr><td><b class="ui">Suite d'images</b>, un fichier par image : PNG 8 ou 16 bits, EXR 16 ou 32 bits, TIFF 16 bits</td><td>Oui</td></tr>
+<tr><td><b class="ui">Suite d'images</b> en JPEG</td><td>Non</td></tr>
 <tr><td><b class="ui">Son seul</b> : WAV, MP3 ou AAC</td><td>Pas d'image</td></tr>
 </tbody></table></div>
-<p><b class="ui">Composition <span aria-hidden="true">›</span> Enregistrer l&#x27;image…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) garde l'image affichée.</p>
+<p><b class="ui">Bords</b> règle la finesse des bords :</p>
+<ul>
+<li><b class="ui">Automatique</b> : rapide pour une compo à plat, soigné dès qu'il y a un flou de mouvement, une profondeur de champ, une lampe ou un objet 3D. Un projet d'avant la 0.8.8 se rend comme avant.</li>
+<li><b class="ui">Rapide</b> : environ trois fois plus vite. Un flou de mouvement peut montrer des marches.</li>
+<li><b class="ui">Soignée</b> : les bords les plus lisses, et le rendu le plus long.</li>
+</ul>
+<p><b class="ui">Calcul</b> dit qui dessine les images :</p>
+<ul>
+<li><b class="ui">Automatique</b> : le moteur 2D, bien plus rapide, pour une compo en 2D. Blender prend le relais dès que la compo contient ce que le moteur ne sait pas dessiner, une scène 3D ou un flou de profondeur par exemple. Un projet fait avant la 0.8.8 se rend comme avant.</li>
+<li><b class="ui">Moteur 2D</b> : le même, pour un ancien projet aussi.</li>
+<li><b class="ui">Blender</b> : toujours Blender.</li>
+</ul>
+<p>Le moteur 2D dessine en 8 bits et à la taille de la compo : une autre taille, ou des images en 16 ou 32 bits, passent par Blender. Il lui faut un Mac à puce Apple, ou un PC en 64 bits avec une carte graphique à jour. Ailleurs, Blender fait tout, et rien ne change à l'écran.</p>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Enregistrer l&#x27;image…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) garde l'image affichée. <b class="ui">Copier l'image affichée</b>, dans le même menu, la met dans le presse-papiers pour la coller dans un message ou un autre logiciel, avec ou sans le fond. L'EXR garde ce qui dépasse le blanc, pour l'étalonnage et le compositing.</p>
 <h3 id="render-queue">File d'attente <a class="anchor" href="#render-queue" aria-label="Lien vers cette section">#</a></h3>
 <p><b class="ui">Composition <span aria-hidden="true">›</span> Ajouter à la file de rendu</b>, ou <b class="ui">Ajouter la compo</b> dans l'onglet <b class="ui">Rendu</b>. Chaque ligne a son format, sa durée et son fichier. Puis <b class="ui">Lancer le rendu</b>.</p>
 <figure><video class="clip" src="../media/help/render-queue.mp4" poster="../media/help/render-queue.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="La même compo mise trois fois en file, dans des formats différents"></video><figcaption>Trois lignes pour la même compo, chacune avec son format.</figcaption></figure>
+<h3 id="background-render">Continuer à travailler pendant le rendu <a class="anchor" href="#background-render" aria-label="Lien vers cette section">#</a></h3>
+<p>Le rendu se fait dans un second Blender, sans fenêtre, sur une copie du projet. Ce que tu changes après l'avoir lancé n'y va pas.</p>
+<ul>
+<li>L'avancement s'affiche au-dessus de la compo, et dans l'onglet <b class="ui">Rendu</b> avec le temps qui reste.</li>
+<li>Un autre export lancé entre-temps attend son tour.</li>
+<li>La croix arrête un rendu tout de suite. Un film commencé est effacé, les images déjà écrites restent.</li>
+<li>Fermer Blender n'arrête pas un rendu parti : le kit le retrouve quand tu reviens.</li>
+</ul>
+<p>Le second Blender prend sa part de mémoire et de carte graphique. Pour un projet lourd, décoche <b class="ui">Rendre en arrière-plan</b> dans l'onglet <b class="ui">Rendu</b> : le rendu se fait alors dans le Blender ouvert. Les GIF et les versions envoyées à Kitsu se rendent toujours ainsi.</p>
 <h2 id="export-an-svg">Exporter en SVG <a class="anchor" href="#export-an-svg" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Fichier <span aria-hidden="true">›</span> Exporter <span aria-hidden="true">›</span> SVG, image courante…</b> enregistre l'image affichée, en vecteurs.</p>
 <ul>
@@ -174,8 +227,8 @@
 <!-- kitsu-FIN -->
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="controls.html"><small>Précédent</small>Contrôles et parents</a><a rel="next" href="export-rive.html"><small>Suivant</small>Export Rive</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#import">Importer</a></li><li><a href="#import-from-figma">Importer de Figma</a></li><li><a href="#play-a-riv-file">Lire un fichier .riv</a></li><li><a href="#vectorize-an-image">Vectoriser une image</a></li><li><a href="#from-another-project">Reprendre des calques d'un autre projet</a></li><li><a href="#export-a-video">Exporter une vidéo</a></li><li><a href="#export-an-svg">Exporter en SVG</a></li><li><a href="#gif-and-lottie">GIF et Lottie</a></li><li><a href="#kitsu">Kitsu</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#import">Importer</a></li><li><a href="#import-a-fla">Importer un .fla</a></li><li><a href="#import-from-figma">Importer de Figma</a></li><li><a href="#play-a-riv-file">Lire un fichier .riv</a></li><li><a href="#vectorize-an-image">Vectoriser une image</a></li><li><a href="#from-another-project">Reprendre des calques d'un autre projet</a></li><li><a href="#export-a-video">Exporter une vidéo</a></li><li><a href="#export-an-svg">Exporter en SVG</a></li><li><a href="#gif-and-lottie">GIF et Lottie</a></li><li><a href="#kitsu">Kitsu, le suivi de production</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

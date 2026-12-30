@@ -40,6 +40,38 @@
     }, { threshold: 0.5 }).observe(v);
   });
 
+  // lexique des expressions : copier un exemple, filtrer les effets
+  document.querySelectorAll("pre.copy").forEach(function (p) {
+    var box = document.createElement("div"), b = document.createElement("button"), said = french ? ["Copier", "Copié"] : ["Copy", "Copied"], wait;
+    box.className = "snip"; b.type = "button"; b.textContent = said[0]; b.setAttribute("aria-live", "polite");
+    p.parentNode.insertBefore(box, p); box.appendChild(p); box.appendChild(b);
+    b.addEventListener("click", function () {
+      var done = function () { b.textContent = said[1]; clearTimeout(wait); wait = setTimeout(function () { b.textContent = said[0]; }, 1600); };
+      var pick = function () { var r = document.createRange(), s = getSelection(); r.selectNodeContents(p); s.removeAllRanges(); s.addRange(r); if (document.execCommand("copy")) done(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(p.textContent).then(done, pick); else pick();
+    });
+  });
+  var sift = $("#sift");
+  if (sift) {
+    var plain = function (s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }, told = sift.parentNode.querySelector("p");
+    var lots = Array.from(document.querySelectorAll(".lot"), function (l) {
+      return { e: l, d: Array.from(l.querySelectorAll("details"), function (d) { return { e: d, t: plain(d.querySelector("summary").textContent), r: Array.from(d.querySelectorAll("tbody tr"), function (r) { return { e: r, t: plain(r.cells[0].textContent + " " + r.cells[1].textContent) }; }) }; }) };
+    });
+    sift.parentNode.hidden = false;
+    sift.addEventListener("input", function () {
+      var w = plain(sift.value).split(/\s+/).filter(Boolean), n = 0;
+      lots.forEach(function (l) {
+        var any = false;
+        l.d.forEach(function (d) {
+          var rows = 0, title = w.every(function (x) { return d.t.includes(x); });
+          d.r.forEach(function (r) { var hit = w.every(function (x) { return r.t.includes(x) || d.t.includes(x); }); r.e.hidden = !!w.length && !title && !hit; rows += hit; });
+          d.e.hidden = !!w.length && !rows && !title; d.e.open = !!w.length && !d.e.hidden; any = any || !d.e.hidden; n += !d.e.hidden;
+        });
+        l.e.hidden = !any;
+      });
+      told.textContent = n ? "" : told.dataset.none;
+    });
+  }
   if (!window.AIDE) return;
   find.hidden = false;
   // sans accents ni majuscules, à longueur égale : une position trouvée ici vaut aussi dans le vrai texte

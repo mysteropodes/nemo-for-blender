@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Import and export – Help Nemo Kit</title>
-<meta name="description" content="Import images, videos, sounds, SVG, AI and PSD; export a video, a GIF, a Lottie or an SVG.">
+<meta name="description" content="Import images, videos, sounds, SVG, AI, PSD and FLA; export a video, a GIF, a Lottie or an SVG.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="fr" href="fr/import-export.html">
@@ -21,10 +21,10 @@
 <a class="lang" href="fr/import-export.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html" aria-current="page">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html" aria-current="page">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Import and export</h1>
-<p class="lead">Import images, videos, sounds, SVG, AI and PSD; export a video, a GIF, a Lottie or an SVG.</p>
+<p class="lead">Import images, videos, sounds, SVG, AI, PSD and FLA; export a video, a GIF, a Lottie or an SVG.</p>
 <h2 id="import">Import <a class="anchor" href="#import" aria-label="Link to this section">#</a></h2>
 <p>Press <kbd>Cmd</kbd>+<kbd>I</kbd>, or drag the files into the window.</p>
 <figure><video class="clip" src="media/help/import.mp4" poster="media/help/import.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="A video picked in the import window lands in the comp"></video><figcaption>Pick the file: it lands in the comp, as a layer.</figcaption></figure>
@@ -34,6 +34,7 @@
 <tr><td><code>.svg</code></td><td>The shapes, as layers</td></tr>
 <tr><td><code>.ai</code></td><td>The shapes, if the file was saved with PDF compatibility</td></tr>
 <tr><td><code>.psd</code>, <code>.psb</code></td><td>Layers, groups, masks, opacity, blending modes</td></tr>
+<tr><td><code>.fla</code></td><td>Scenes, symbols, keys and drawings, <a href="#import-a-fla">as new comps</a></td></tr>
 <tr><td><code>.pdf</code></td><td>The first page</td></tr>
 </tbody></table></div>
 <p><b class="ui">Import As</b> chooses the result: <b class="ui">Composition</b> keeps the layers, <b class="ui">Footage</b> makes a single layer, <b class="ui">2D Drawing</b> gives strokes you can rework with the brush.</p>
@@ -43,6 +44,35 @@
 <li>In an SVG or a PDF, a transparent group whose shapes overlap comes in as a folder set to <b class="ui">As One Image</b>: it fades as a whole.</li>
 <li>To swap a file: <b class="ui">Layer <span aria-hidden="true">›</span> Replace footage…</b> If it changed on disk: <b class="ui">Layer <span aria-hidden="true">›</span> Reload Footage</b>.</li>
 </ul>
+<!-- footage-color-DEBUT -->
+<h3 id="footage-color">Color and transparency of a media <a class="anchor" href="#footage-color" aria-label="Link to this section">#</a></h3>
+<p>If a video or an image comes in too bright, too dull or with dark edges: <b class="ui">Layer <span aria-hidden="true">›</span> Footage Color and Transparency…</b></p>
+<ul>
+<li><b class="ui">Colors</b>: the color space the file was saved in.</li>
+<li><b class="ui">Transparency</b>: <b class="ui">Straight</b> is the usual case. <b class="ui">Matted with Black</b> removes the dark edges of smoke, shadows or soft edges. <b class="ui">Inverted</b> and <b class="ui">None</b> fix a file that says the opposite, or that should be opaque.</li>
+</ul>
+<p>Every layer that shows this file changes, with its effects.</p>
+<!-- footage-color-FIN -->
+<!-- import-a-fla-DEBUT -->
+<h2 id="import-a-fla">Import a .fla <a class="anchor" href="#import-a-fla" aria-label="Link to this section">#</a></h2>
+<p>Press <kbd>Cmd</kbd>+<kbd>I</kbd> and pick the <code>.fla</code>, or drop it on the comp. Each scene becomes a comp, and so does each symbol in use. They go into a folder of the <b class="ui">Project</b> panel, and the first scene opens.</p>
+<ul>
+<li>A symbol is a comp placed in the scene: change its comp, and every copy follows. Loops, single plays and held frames are kept.</li>
+<li>Tweens become ordinary keys, with their eases and their motion guides.</li>
+<li>A layer with a single drawing becomes shapes: double-click one to edit its path. A layer drawn frame by frame becomes a drawing layer.</li>
+<li>Guide layers show in the comp, never in the render. Hidden layers stay hidden.</li>
+<li>A scene with a single frame lasts five seconds.</li>
+</ul>
+<h3 id="fla-differences">What differs from the original <a class="anchor" href="#fla-differences" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Sounds, scripts, embedded videos, symbol tints, glows and bevels are left out. The kit says so at the end.</li>
+<li>Art brushes, patterned and variable width strokes become plain strokes.</li>
+<li>A motion tween with an editable path keeps its first pose. Classic tweens and shape tweens come in whole.</li>
+<li>Very dense drawings come in as surfaces, which the Pen cannot edit.</li>
+<li>A long file can take one or two minutes.</li>
+<li>A <code>.fla</code> saved before 2010 cannot be read: open it in its own application and save it again.</li>
+</ul>
+<!-- import-a-fla-FIN -->
 <!-- import-from-figma-DEBUT -->
 <h2 id="import-from-figma">Import from Figma <a class="anchor" href="#import-from-figma" aria-label="Link to this section">#</a></h2>
 <p>Paste the link of a Figma frame: its shapes, texts, images, masks and shadows arrive as layers, ready to animate.</p>
@@ -121,13 +151,36 @@
 <tr><td><b class="ui">MP4 H.264</b>, <b class="ui">MP4 H.265</b></td><td>No</td></tr>
 <tr><td><b class="ui">ProRes</b></td><td>Yes, in 4444</td></tr>
 <tr><td><b class="ui">WebM VP9 + alpha</b></td><td>Yes</td></tr>
-<tr><td><b class="ui">PNG + alpha</b>, one image per file</td><td>Yes</td></tr>
+<tr><td><b class="ui">Image sequence</b>, one file per frame: PNG or EXR 16-bit, PNG 8-bit, EXR 32-bit, TIFF 16-bit</td><td>Yes</td></tr>
+<tr><td><b class="ui">Image sequence</b> in JPEG</td><td>No</td></tr>
 <tr><td><b class="ui">Audio Only</b>: WAV, MP3 or AAC</td><td>No picture</td></tr>
 </tbody></table></div>
-<p><b class="ui">Composition <span aria-hidden="true">›</span> Save frame…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) saves the current frame.</p>
+<p><b class="ui">Edges</b> sets how smooth the edges are:</p>
+<ul>
+<li><b class="ui">Automatic</b>: fast for a flat comp, fine as soon as there is motion blur, depth of field, a light or a 3D object. A project made before 0.8.8 renders as before.</li>
+<li><b class="ui">Fast</b>: about three times faster. Motion blur may show steps.</li>
+<li><b class="ui">Fine</b>: the smoothest edges, and the longest to render.</li>
+</ul>
+<p><b class="ui">Renderer</b> says who draws the frames:</p>
+<ul>
+<li><b class="ui">Automatic</b>: the 2D engine, much faster, for a 2D comp. Blender takes over as soon as the comp holds something the engine cannot draw, such as a 3D scene or depth of field. A project made before 0.8.8 renders as before.</li>
+<li><b class="ui">2D engine</b>: the same, for an older project too.</li>
+<li><b class="ui">Blender</b>: always Blender.</li>
+</ul>
+<p>The 2D engine draws in 8 bits and at the size of the comp: another size, or 16 and 32-bit images, go through Blender. It needs a Mac with an Apple chip, or a 64-bit PC with an up-to-date graphics card. Elsewhere, Blender does everything, and nothing changes on screen.</p>
+<p><b class="ui">Composition <span aria-hidden="true">›</span> Save frame…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) saves the current frame. <b class="ui">Copy the Displayed Frame</b>, in the same menu, puts it on the clipboard to paste it in a message or another program, with or without the background. EXR keeps what is brighter than white, for grading and compositing.</p>
 <h3 id="render-queue">Render queue <a class="anchor" href="#render-queue" aria-label="Link to this section">#</a></h3>
 <p><b class="ui">Composition <span aria-hidden="true">›</span> Add to the render queue</b>, or <b class="ui">Add the comp</b> in the <b class="ui">Render</b> tab. Each row has its format, its duration and its file. Then <b class="ui">Start rendering</b>.</p>
 <figure><video class="clip" src="media/help/render-queue.mp4" poster="media/help/render-queue.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="The same comp queued three times, in different formats"></video><figcaption>Three rows for the same comp, each with its format.</figcaption></figure>
+<h3 id="background-render">Keep working while it renders <a class="anchor" href="#background-render" aria-label="Link to this section">#</a></h3>
+<p>The render runs in a second Blender, without a window, on a copy of the project. What you change after starting it does not go into the file.</p>
+<ul>
+<li>The progress shows above the comp, and in the <b class="ui">Render</b> tab with the time left.</li>
+<li>Another export started meanwhile waits for its turn.</li>
+<li>The cross stops a render right away. An unfinished movie is deleted, the images already written stay.</li>
+<li>Closing Blender does not stop a render that has started: the kit finds it when you come back.</li>
+</ul>
+<p>The second Blender takes its share of memory and graphics card. For a heavy project, turn off <b class="ui">Render in the background</b> in the <b class="ui">Render</b> tab: the open Blender then does the render. GIFs and the versions sent to Kitsu always render that way.</p>
 <h2 id="export-an-svg">Export an SVG <a class="anchor" href="#export-an-svg" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">File <span aria-hidden="true">›</span> Export <span aria-hidden="true">›</span> SVG, Current Frame…</b> saves the current frame, as vectors.</p>
 <ul>
@@ -174,8 +227,8 @@
 <!-- kitsu-FIN -->
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="controls.html"><small>Previous</small>Controls and parenting</a><a rel="next" href="export-rive.html"><small>Next</small>Rive export</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#import-from-figma">Import from Figma</a></li><li><a href="#play-a-riv-file">Play a .riv file</a></li><li><a href="#vectorize-an-image">Vectorize an image</a></li><li><a href="#from-another-project">Bring in layers from another project</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li><li><a href="#kitsu">Kitsu</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#import">Import</a></li><li><a href="#import-a-fla">Import a .fla</a></li><li><a href="#import-from-figma">Import from Figma</a></li><li><a href="#play-a-riv-file">Play a .riv file</a></li><li><a href="#vectorize-an-image">Vectorize an image</a></li><li><a href="#from-another-project">Bring in layers from another project</a></li><li><a href="#export-a-video">Export a video</a></li><li><a href="#export-an-svg">Export an SVG</a></li><li><a href="#gif-and-lottie">GIF and Lottie</a></li><li><a href="#kitsu">Kitsu, production tracking</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

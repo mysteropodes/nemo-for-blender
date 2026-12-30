@@ -21,7 +21,7 @@
 <a class="lang" href="../image-bones.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html" aria-current="page">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html" aria-current="page">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Plier une image avec des os</h1>
 <p class="lead">Un PNG ou un calque PSD détouré se découpe tout seul, puis se plie avec des os.</p>
@@ -41,6 +41,18 @@
 <li><b class="ui">Supprimer l'os</b> enlève l'os choisi. La suite de la chaîne reste.</li>
 <li>Dupliquer le calque copie aussi ses os : les deux images s'animent séparément.</li>
 </ul>
+<!-- bone-limit-DEBUT -->
+<h3 id="bone-limit">Empêcher une articulation de trop plier <a class="anchor" href="#bone-limit" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis un os, puis <b class="ui">Butée de</b> suivi de son nom, et règle deux angles. L'éventail autour de l'os montre jusqu'où il va. Il s'y arrête à la souris comme avec des clés.</p>
+<!-- bone-limit-FIN -->
+<!-- poses-follow-a-bone-DEBUT -->
+<h3 id="poses-follow-a-bone">Corriger un calque quand une articulation plie <a class="anchor" href="#poses-follow-a-bone" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Sur le calque à corriger, pose une clé par pose, aux images où l'os a l'angle qui va avec.</li>
+<li>Choisis ces clés, puis <b class="ui">Poses qui suivent un os</b> et l'os.</li>
+</ol>
+<p>L'angle de l'os passe ensuite tout seul d'une pose à l'autre. Ça marche avec des os, des épingles et la rotation d'un calque. Ça corrige la position, le tracé, l'opacité et les effets, pas les points d'une image pliée. <b class="ui">Ne plus suivre l'os</b> te rend le curseur.</p>
+<!-- poses-follow-a-bone-FIN -->
 <h2 id="mesh">Régler la découpe <a class="anchor" href="#mesh" aria-label="Lien vers cette section">#</a></h2>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">Réglage</th><th scope="col">Ce qu'il fait</th></tr></thead><tbody>
@@ -60,6 +72,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#start">Poser les os</a></li><li><a href="#bend">Animer</a></li><li><a href="#mesh">Régler la découpe</a></li><li><a href="#limits">Ce qu'il faut savoir</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

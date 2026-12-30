@@ -21,7 +21,7 @@
 <a class="lang" href="fr/effects.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html" aria-current="page">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html" aria-current="page">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Effects</h1>
 <p class="lead">Add an effect, adjust it, and the full list by family with what each one does.</p>
@@ -91,6 +91,24 @@
 <li>The copies stay flat: from the side, you only see their edge.</li>
 <li>Inside a shape, the number of copies is approximate.</li>
 </ul>
+<!-- redraw-by-hand-DEBUT -->
+<h2 id="redraw-by-hand">Redraw a layer with a pen or with chalk <a class="anchor" href="#redraw-by-hand" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Cross Hatching</b> draws fine pen lines that cross as the picture darkens. <b class="ui">Chalk</b> rubs pigment at an angle and lets the paper show.</p>
+<ol>
+<li>Select an image, a video, a shape or a text. To redraw everything below, add an adjustment layer and select it.</li>
+<li>In the <b class="ui">Style</b> effects, click <b class="ui">Cross Hatching</b> or <b class="ui">Chalk</b>.</li>
+<li>Set the ink and paper colors, then <b class="ui">Line Spacing</b> or <b class="ui">Grain Size</b>.</li>
+</ol>
+<figure><a class="shot" href="img/hand-drawn.jpg"><img src="img/hand-drawn.jpg" width="1800" height="576" alt="A rock redrawn with pen lines, and the same rock in chalk" loading="lazy"></a><figcaption>The same picture with each effect, at its starting settings.</figcaption></figure>
+<ul>
+<li><b class="ui">Lightness</b> and <b class="ui">Contrast</b> say how much ink there is.</li>
+<li><b class="ui">Frames per drawing</b>: at 2 or 3, the drawing is redone every 2 or 3 frames, like an animation made by hand. At 0, it holds still.</li>
+<li><b class="ui">Paper Opacity</b> at 0 leaves the ink alone, on top of what is below.</li>
+<li><b class="ui">Follow Shading</b> bends the pen lines with the light of the picture.</li>
+<li><b class="ui">Outline Detail</b>: at 0, only the silhouette is outlined; higher, the inner edges too.</li>
+</ul>
+<p>On a placed comp, turn on <b class="ui">Through Its Camera</b> first, or put an adjustment layer inside it.</p>
+<!-- redraw-by-hand-FIN -->
 <h2 id="effects-that-need-something">Effects that need something <a class="anchor" href="#effects-that-need-something" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong><b class="ui">Color Lookup Table</b></strong>: click <b class="ui">Choose a .cube file…</b>, then adjust with <b class="ui">Amount</b>. The table is stored in the project, so you can move the file afterwards.</li>
@@ -159,7 +177,7 @@
 <tr id="fx-stroke"><td><b class="ui">Stroke</b></td><td>Stroke with dashes, taper, gradient, wave and wobble.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-fill"><td><b class="ui">Flat Color</b></td><td>Covers the layer with one color.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-damier"><td><b class="ui">Checkerboard</b></td><td>Squares of a color, every other one.</td><td>shapes, text, images, folders</td></tr>
-<tr id="fx-degrade"><td><b class="ui">Multi-Color Gradient</b> (0.8.2)</td><td>Linear or round gradient, two to eight colors, each with its own keyframes.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-degrade"><td><b class="ui">Multi-Color Gradient</b> (0.8.2)</td><td>Linear or round gradient, two to eight colors, each with its own keyframes. <i>Grain</i> turns the blend into dots (0.8.8).</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-ramp"><td><b class="ui">Gradient</b></td><td>Gradient between two colors, with an angle.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-quatre"><td><b class="ui">Four Corner Gradient</b></td><td>Gradient between four colors, one per corner.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-rramp"><td><b class="ui">Radial gradient</b></td><td>Gradient from a center.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
@@ -189,6 +207,8 @@
 <tr id="fx-rough"><td><b class="ui">Rough Edges</b></td><td>Uneven edges you can animate over time.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-tile"><td><b class="ui">Tiling</b></td><td>Repeats the picture as tiles, with mirrored edges if you like.</td><td>shapes, text, images</td></tr>
 <tr id="fx-hatch"><td><b class="ui">Hatching</b></td><td>Fills the shape with pen-like lines.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-croise"><td><b class="ui">Cross Hatching</b> (0.8.8)</td><td>Redraws the layer with crossed pen lines. <a href="#redraw-by-hand">Learn more</a></td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-craie"><td><b class="ui">Chalk</b> (0.8.8)</td><td>Redraws the layer with chalk on paper. <a href="#redraw-by-hand">Learn more</a></td><td>shapes, text, images, adjustment layer</td></tr>
 <tr id="fx-kaleido"><td><b class="ui">Kaleidoscope</b></td><td>Repeats a slice of the picture around a center.</td><td>shapes, text, images, adjustment layer</td></tr>
 <tr id="fx-edges"><td><b class="ui">Outline Drawing</b></td><td>Keeps only the outlines of the picture.</td><td>adjustment layer</td></tr>
 <tr id="fx-glow"><td><b class="ui">Glow</b></td><td>A halo of light around the layer.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
@@ -274,12 +294,15 @@
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-key"><td><b class="ui">Remove a Color</b></td><td>Removes a green or blue background.</td><td>images</td></tr>
+<tr id="fx-sansnoir"><td><b class="ui">Remove Black</b> (0.8.8)</td><td>Smoke, fire, sparks or flares filmed on black become transparent, without a dark fringe.</td><td>shapes, text, images</td></tr>
 </tbody></table></div>
 <h3 id="text">Text <a class="anchor" href="#text" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-boite"><td><b class="ui">Box</b> (0.8.2)</td><td>A box behind the text, its lines, words or letters. <a href="shapes-text.html#a-box-behind-a-text">Learn more</a></td><td>text</td></tr>
 <tr id="fx-souligne"><td><b class="ui">Underline</b> (0.8.7)</td><td>A stroke under the text or a few words, keeping clear of the letters. <a href="shapes-text.html#underline-a-text">Learn more</a></td><td>text</td></tr>
+<tr id="fx-ecrire"><td><b class="ui">Handwriting</b> (0.8.8)</td><td>The text writes itself, stroke by stroke. <a href="shapes-text.html#handwriting">Learn more</a></td><td>text</td></tr>
+<tr id="fx-frappe"><td><b class="ui">Typing Cursor</b> (0.8.8)</td><td>A cursor follows the end of the text and blinks. <a href="shapes-text.html#stretched-letters">Learn more</a></td><td>text</td></tr>
 <tr id="fx-texte"><td><b class="ui">Letter Animation</b></td><td>Animates letters, words or lines.</td><td>shapes, text</td></tr>
 <tr id="fx-vertical"><td><b class="ui">Vertical Text</b></td><td>Writes the text from top to bottom, one column per line. <a href="shapes-text.html#vertical-text">Learn more</a></td><td>text</td></tr>
 <tr id="fx-chemin"><td><b class="ui">Text on a Path</b></td><td>Sets the text along a shape.</td><td>shapes, text</td></tr>
@@ -300,8 +323,8 @@
 </tbody></table></div>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="folders-comps.html"><small>Previous</small>Folders and comps</a><a rel="next" href="presets.html"><small>Next</small>Presets</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#the-effect-list">The effect list</a></li><li><a href="#effect-cards">Effect cards</a></li><li><a href="#animated-duplicator">Animated Duplicator</a></li><li><a href="#effects-that-need-something">Effects that need something</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#the-effect-list">The effect list</a></li><li><a href="#effect-cards">Effect cards</a></li><li><a href="#animated-duplicator">Animated Duplicator</a></li><li><a href="#redraw-by-hand">Redraw a layer with a pen or with chalk</a></li><li><a href="#effects-that-need-something">Effects that need something</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

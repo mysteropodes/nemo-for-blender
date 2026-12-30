@@ -21,7 +21,7 @@
 <a class="lang" href="fr/2d-animation.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>2D animation</h1>
 <p class="lead">Draw frame by frame, compute in-betweens, fill with the paint bucket and use the guides.</p>
@@ -45,6 +45,7 @@
 <tr><td><kbd>D</kbd></td><td>Duplicate the drawing</td></tr>
 <tr><td><kbd>T</kbd></td><td>Compute the in-betweens</td></tr>
 <tr><td><kbd>O</kbd></td><td>Onion skin</td></tr>
+<tr><td><kbd>L</kbd></td><td><a href="#lasso">Lasso</a></td></tr>
 <tr><td><kbd>J</kbd> and <kbd>K</kbd></td><td>Previous drawing, next drawing</td></tr>
 <tr><td><kbd>,</kbd> and <kbd>.</kbd></td><td>One frame back, one frame forward</td></tr>
 <tr><td><kbd>Enter</kbd></td><td>Play</td></tr>
@@ -102,6 +103,19 @@
 <li>With a stroke selected, two handles appear in the result. Drag one to bend its path. A double-click gives it back its original path.</li>
 <li><kbd>←</kbd> and <kbd>→</kbd> go to the previous and next interval.</li>
 </ul>
+<!-- correct-several-drawings-DEBUT -->
+<h2 id="correct-several-drawings">Correct several drawings at once <a class="anchor" href="#correct-several-drawings" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Select the cells of the drawings to correct, then click <b class="ui">Correct Together</b> above them.</li>
+<li>Fix one drawing with your usual tools: eraser, points, sculpting, color, new strokes.</li>
+<li><b class="ui">Apply to N Drawings</b> carries the correction over to the matching strokes of the others, turned and scaled with each pose.</li>
+</ol>
+<ul>
+<li><b class="ui">Fade with Distance</b> gives almost all of it to the nearest drawings and almost nothing to the farthest.</li>
+<li>In-betweens follow on their own.</li>
+<li>A color poured with the bucket is not carried over.</li>
+</ul>
+<!-- correct-several-drawings-FIN -->
 <h2 id="paint-bucket">Paint bucket <a class="anchor" href="#paint-bucket" aria-label="Link to this section">#</a></h2>
 <p>Pick the bucket in the toolbar, then click inside an area.</p>
 <figure><video class="clip" src="media/help/paint-bucket.mp4" poster="media/help/paint-bucket.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="A cat filled with orange, area by area"></video><figcaption>One click per area.</figcaption></figure>
@@ -114,6 +128,24 @@
 <!-- color-layer-DEBUT -->
 <h2 id="fill-brush">Fill Brush <a class="anchor" href="#fill-brush" aria-label="Link to this section">#</a></h2>
 <p>The button under <b class="ui">Brush</b>, in <b class="ui">Properties</b>, switches to a wide brush that paints under the line. It keeps its own size and its own color. Click again to go back to the line.</p>
+<h2 id="lasso">Lasso <a class="anchor" href="#lasso" aria-label="Link to this section">#</a></h2>
+<p>Take a piece of a drawing, wherever you want: the lasso cuts strokes and fills right at its edge.</p>
+<ol>
+<li>Press <kbd>L</kbd>, or pick the lasso in the toolbar.</li>
+<li>Hold the button and go around the part you want. It closes when you let go. For straight edges, click point by point, then double-click or press <kbd>Enter</kbd>.</li>
+<li>Drag inside the box. The dot above it rotates, the squares scale.</li>
+</ol>
+<figure><video class="clip" src="media/help/lasso.mp4" poster="media/help/lasso.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="A cat cut in two with the lasso, then its head tilted"></video><figcaption>Only what is inside the lasso moves.</figcaption></figure>
+<table><thead><tr><th>Gesture</th><th>Result</th></tr></thead><tbody>
+<tr><td><kbd>Shift</kbd> and surround</td><td>Adds to what is already selected</td></tr>
+<tr><td><kbd>Alt</kbd> and drag</td><td>Moves a copy, the original stays</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Erases the selected part</td></tr>
+<tr><td>Arrows</td><td>Move by one pixel, ten with <kbd>Shift</kbd></td></tr>
+<tr><td><kbd>Cmd+C</kbd>, <kbd>Cmd+X</kbd>, <kbd>Cmd+V</kbd></td><td>Copy, cut, paste, on another drawing too</td></tr>
+<tr><td>Right-click</td><td>Flip, bring to front or send to back, color, new layer</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Lets go of the selection</td></tr>
+</tbody></table>
+<p>In the properties, choose <b class="ui">Strokes</b> to take only the outline, or <b class="ui">Fills</b> to take only the color. Nothing is cut until you do something with the selection.</p>
 <h2 id="strokes-to-another-layer">Send strokes to another layer <a class="anchor" href="#strokes-to-another-layer" aria-label="Link to this section">#</a></h2>
 <p>In the layer menu, <b class="ui">Send to Another Layer</b> moves the selected strokes, or the whole drawing if nothing is selected. Nothing moves on screen. In the settings box at the bottom of the view, choose all lines or all fills, one drawing or all of them, move or copy.</p>
 <h2 id="color-layer">Color on its own layer <a class="anchor" href="#color-layer" aria-label="Link to this section">#</a></h2>
@@ -124,11 +156,44 @@
 <p>The floating drawing bar holds the brush size and opacity, the line smoothing and the guides.</p>
 <ul>
 <li><b class="ui">Symmetry</b>: <b class="ui">Vertical</b>, <b class="ui">Horizontal</b>, <b class="ui">Free</b> or <b class="ui">Mandala</b>.</li>
-<li><b class="ui">Perspective</b>: one, two or three vanishing points.</li>
+<li><b class="ui">Perspective</b>: one, two or three vanishing points, or a whole <a href="#perspective-background">background</a>.</li>
 <li><b class="ui">French curve</b>: the line follows a straight edge, an ellipse or a French curve.</li>
 <li><b class="ui">Predictive stroke</b> replaces a shaky stroke with a clean shape.</li>
 </ul>
 <figure><a class="shot" href="img/mandala.png"><img src="img/mandala.png" width="1174" height="560" alt="A rosette drawn with Mandala symmetry and the floating bar" loading="lazy"></a><figcaption>Three strokes, repeated twelve times around the center.</figcaption></figure>
+<!-- perspective-background-DEBUT -->
+<h2 id="perspective-background">Perspective background <a class="anchor" href="#perspective-background" aria-label="Link to this section">#</a></h2>
+<p>A room, a street or a building to draw in. It is a guide: it does not show in the export.</p>
+<ol>
+<li>With the Brush, move the mouse over <b class="ui">Perspective</b> in the floating bar, then choose <b class="ui">Room</b>, <b class="ui">Street</b> or <b class="ui">Building</b>.</li>
+<li>Drag its corners, the horizon or the vanishing points.</li>
+<li>Draw on a wall or on the floor: the stroke runs straight to its vanishing point.</li>
+</ol>
+<figure><a class="shot" href="img/perspective-background.png"><img src="img/perspective-background.png" width="1800" height="1100" alt="Strokes on the walls of a room in perspective, with its corners, horizon and vanishing points" loading="lazy"></a><figcaption>The strokes follow when the corner moves.</figcaption></figure>
+<ul>
+<li>Change the background: the strokes stay on their wall, with their filled colors and their in-betweens. <b class="ui">Drawing follows</b> turns this off.</li>
+<li>Hold <kbd>Shift</kbd> to draw freehand; the stroke still belongs to its wall. Hold it on a vanishing point to tilt the horizon.</li>
+<li><b class="ui">Point of view</b> shows the background from elsewhere: <b class="ui">Low angle</b>, <b class="ui">High angle</b>, <b class="ui">From above</b> or <b class="ui">Eye level</b>. Set the angle to the degree just below, tilt the frame with <b class="ui">Tilt</b>, or drag the round white handle on the left of the picture. The drawing follows.</li>
+<li><b class="ui">Add a figure</b> gives the scale. Drag it by its feet.</li>
+<li><b class="ui">Match a picture</b> shows lines to place along the edges of a photo below: the background takes its perspective.</li>
+</ul>
+<p>Strokes drawn before the background, or on a locked layer, stay where they are. With one vanishing point, the view does not turn sideways.</p>
+<!-- perspective-background-FIN -->
+<!-- camera-frames-DEBUT -->
+<h2 id="camera-frames">Camera frames <a class="anchor" href="#camera-frames" aria-label="Link to this section">#</a></h2>
+<p>For a board or a layout: draw on a sheet larger than the picture, and choose what the camera sees at the start and at the end.</p>
+<ol>
+<li>Click <b class="ui">Camera frames</b> in the floating bar.</li>
+<li>Move the mouse over the same button and choose a sheet: <b class="ui">25% margin</b>, <b class="ui">Pan</b> or <b class="ui">Vertical move</b>.</li>
+<li>Drag the blue frame (start) and the purple one (end) by the point on their edge, or by a corner to zoom.</li>
+<li>Click <b class="ui">Create the shot</b>: a comp the size of the picture opens, and the camera goes from one frame to the other.</li>
+</ol>
+<figure><a class="shot" href="img/camera-frames.png"><img src="img/camera-frames.png" width="1800" height="1100" alt="A wide sheet with a blue start frame and a purple end frame" loading="lazy"></a><figcaption>The camera will go from the blue frame to the purple one.</figcaption></figure>
+<ul>
+<li>The move is made of ordinary keyframes, easing included. Moving a frame updates them.</li>
+<li><b class="ui">Safe zones</b> and <b class="ui">Thirds</b> show in both frames. <b class="ui">End = Start</b> gives a still shot.</li>
+</ul>
+<!-- camera-frames-FIN -->
 <!-- drawing-sheet-DEBUT -->
 <h2 id="drawing-sheet">The drawings panel <a class="anchor" href="#drawing-sheet" aria-label="Link to this section">#</a></h2>
 <p>The <b class="ui">Drawings</b> panel shows a thumbnail for each key drawing of the selected layer. It also works with a placed comp: you pick its frame there.</p>
@@ -187,8 +252,8 @@
 <p>A drawing is a layer: in the <b class="ui">Motion</b> tab it has its position, scale, parents and expressions. <b class="ui">Shapper</b> can bend it: see <a href="shapes-text.html#bend-a-layer">Bend a layer</a>.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="brushes-space.html"><small>Next</small>Brushes and drawing in space</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#fill-brush">Fill Brush</a></li><li><a href="#strokes-to-another-layer">Send strokes to another layer</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#drawing-set">Drawing set</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#correct-several-drawings">Correct several drawings at once</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#fill-brush">Fill Brush</a></li><li><a href="#lasso">Lasso</a></li><li><a href="#strokes-to-another-layer">Send strokes to another layer</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#perspective-background">Perspective background</a></li><li><a href="#camera-frames">Camera frames</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#drawing-set">Drawing set</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

@@ -21,7 +21,7 @@
 <a class="lang" href="../2d-animation.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html" aria-current="page">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html" aria-current="page">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Animation 2D</h1>
 <p class="lead">Dessiner image par image, calculer les intervalles, peindre au pot et se servir des guides.</p>
@@ -45,6 +45,7 @@
 <tr><td><kbd>D</kbd></td><td>Dupliquer le dessin</td></tr>
 <tr><td><kbd>T</kbd></td><td>Calculer les intervalles</td></tr>
 <tr><td><kbd>O</kbd></td><td>Pelure d'oignon</td></tr>
+<tr><td><kbd>L</kbd></td><td><a href="#lasso">Lasso</a></td></tr>
 <tr><td><kbd>J</kbd> et <kbd>K</kbd></td><td>Dessin précédent, dessin suivant</td></tr>
 <tr><td><kbd>,</kbd> et <kbd>.</kbd></td><td>Une image avant, une image après</td></tr>
 <tr><td><kbd>Entrée</kbd></td><td>Lire</td></tr>
@@ -102,6 +103,19 @@
 <li>Avec un trait choisi, deux poignées apparaissent dans le résultat. Tires-en une pour courber son trajet. Un double-clic lui rend son trajet d'origine.</li>
 <li><kbd>←</kbd> et <kbd>→</kbd> passent à l'intervalle d'avant et d'après.</li>
 </ul>
+<!-- correct-several-drawings-DEBUT -->
+<h2 id="correct-several-drawings">Corriger plusieurs dessins d'un coup <a class="anchor" href="#correct-several-drawings" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Choisis les cases des dessins à corriger, puis clique sur <b class="ui">Corriger ensemble</b>, au-dessus.</li>
+<li>Corrige un dessin avec tes outils habituels : gomme, points, sculpture, couleur, traits en plus.</li>
+<li><b class="ui">Reporter sur N dessins</b> passe la correction aux traits qui lui répondent dans les autres, tournée et mise à l'échelle avec chaque pose.</li>
+</ol>
+<ul>
+<li><b class="ui">De moins en moins loin</b> en donne presque tout aux dessins proches et presque rien aux plus éloignés.</li>
+<li>Les intervalles suivent tout seuls.</li>
+<li>Une couleur versée au pot n'est pas reportée.</li>
+</ul>
+<!-- correct-several-drawings-FIN -->
 <h2 id="paint-bucket">Pot de peinture <a class="anchor" href="#paint-bucket" aria-label="Lien vers cette section">#</a></h2>
 <p>Choisis le pot dans la barre d'outils, puis clique dans une zone.</p>
 <figure><video class="clip" src="../media/help/paint-bucket.mp4" poster="../media/help/paint-bucket.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Un chat rempli d&#x27;orange, zone par zone"></video><figcaption>Un clic par zone.</figcaption></figure>
@@ -114,6 +128,24 @@
 <!-- color-layer-DEBUT -->
 <h2 id="fill-brush">Pinceau de remplissage <a class="anchor" href="#fill-brush" aria-label="Lien vers cette section">#</a></h2>
 <p>Le bouton sous <b class="ui">Brosse</b>, dans <b class="ui">Propriétés</b>, passe à un pinceau large qui peint sous le trait. Il garde sa propre taille et sa propre couleur. Un nouveau clic revient au trait.</p>
+<h2 id="lasso">Lasso <a class="anchor" href="#lasso" aria-label="Lien vers cette section">#</a></h2>
+<p>Prends un bout de dessin, où tu veux : le lasso coupe les traits et les aplats juste à son bord.</p>
+<ol>
+<li>Appuie sur <kbd>L</kbd>, ou prends le lasso dans la barre d'outils.</li>
+<li>Tiens le bouton et fais le tour de ce que tu veux prendre. Il se ferme quand tu lâches. Pour des bords droits, clique point par point, puis double-clique ou fais <kbd>Entrée</kbd>.</li>
+<li>Tire à l'intérieur du cadre. Le rond au-dessus tourne, les carrés agrandissent.</li>
+</ol>
+<figure><video class="clip" src="../media/help/lasso.mp4" poster="../media/help/lasso.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="Un chat coupé en deux au lasso, puis sa tête penchée"></video><figcaption>Seul ce qui est dans le lasso bouge.</figcaption></figure>
+<table><thead><tr><th>Geste</th><th>Résultat</th></tr></thead><tbody>
+<tr><td><kbd>Maj</kbd> et entourer</td><td>Ajoute à ce qui est déjà pris</td></tr>
+<tr><td><kbd>Alt</kbd> et tirer</td><td>Une copie part, l'original reste</td></tr>
+<tr><td><kbd>Suppr</kbd></td><td>Efface ce qui est pris</td></tr>
+<tr><td>Flèches</td><td>Bougent d'un pixel, de dix avec <kbd>Maj</kbd></td></tr>
+<tr><td><kbd>Cmd+C</kbd>, <kbd>Cmd+X</kbd>, <kbd>Cmd+V</kbd></td><td>Copier, couper, coller, sur un autre dessin aussi</td></tr>
+<tr><td>Clic droit</td><td>Retourner, mettre devant ou derrière, couleur, nouveau calque</td></tr>
+<tr><td><kbd>Échap</kbd></td><td>Lâche ce qui est pris</td></tr>
+</tbody></table>
+<p>Dans Propriétés, choisis <b class="ui">Traits</b> pour ne prendre que le contour, ou <b class="ui">Aplats</b> pour ne prendre que la couleur. Rien n'est coupé tant que tu ne fais rien de ce qui est pris.</p>
 <h2 id="strokes-to-another-layer">Envoyer des traits sur un autre calque <a class="anchor" href="#strokes-to-another-layer" aria-label="Lien vers cette section">#</a></h2>
 <p>Dans le menu du calque, <b class="ui">Envoyer sur un autre calque</b> déplace les traits choisis, ou tout le dessin si rien n'est choisi. Rien ne bouge à l'écran. Dans la fenêtre des réglages, en bas de la vue, choisis tous les traits ou tous les aplats, un seul dessin ou tous, déplacer ou copier.</p>
 <h2 id="color-layer">La couleur sur son calque <a class="anchor" href="#color-layer" aria-label="Lien vers cette section">#</a></h2>
@@ -124,11 +156,44 @@
 <p>La barre flottante du dessin réunit la taille et l'opacité du pinceau, le lissage du trait et les guides.</p>
 <ul>
 <li><b class="ui">Symétrie</b> : <b class="ui">Vertical</b>, <b class="ui">Horizontal</b>, <b class="ui">Libre</b> ou <b class="ui">Mandala</b>.</li>
-<li><b class="ui">Perspective</b> : un, deux ou trois points de fuite.</li>
+<li><b class="ui">Perspective</b> : un, deux ou trois points de fuite, ou un <a href="#perspective-background">décor</a> entier.</li>
 <li><b class="ui">Règle courbe</b> : le trait suit une ligne, une ellipse ou un pistolet.</li>
 <li><b class="ui">Trait prédictif</b> remplace un trait hésitant par une forme nette.</li>
 </ul>
 <figure><a class="shot" href="../img/mandala.png"><img src="../img/mandala.png" width="1174" height="560" alt="Une rosace dessinée avec la symétrie Mandala et la barre flottante" loading="lazy"></a><figcaption>Trois traits, répétés douze fois autour du centre.</figcaption></figure>
+<!-- perspective-background-DEBUT -->
+<h2 id="perspective-background">Décor en perspective <a class="anchor" href="#perspective-background" aria-label="Lien vers cette section">#</a></h2>
+<p>Une pièce, une rue ou un immeuble pour dessiner dedans. C'est un guide : il n'est pas dans l'export.</p>
+<ol>
+<li>Le Pinceau en main, passe la souris sur <b class="ui">Perspective</b> dans la barre flottante, puis choisis <b class="ui">Pièce</b>, <b class="ui">Rue</b> ou <b class="ui">Immeuble</b>.</li>
+<li>Tire ses coins, l'horizon ou les points de fuite.</li>
+<li>Dessine sur un mur ou sur le sol : le trait file tout droit vers son point de fuite.</li>
+</ol>
+<figure><a class="shot" href="../img/perspective-background.png"><img src="../img/perspective-background.png" width="1800" height="1100" alt="Des traits sur les murs d'une pièce en perspective, avec ses coins, son horizon et ses points de fuite" loading="lazy"></a><figcaption>Les traits suivent quand le coin bouge.</figcaption></figure>
+<ul>
+<li>Change le décor : les traits restent sur leur mur, avec leurs couleurs remplies et leurs intervalles. <b class="ui">Le dessin suit</b> coupe ce suivi.</li>
+<li>Tiens <kbd>Maj</kbd> pour dessiner à main levée ; le trait tient quand même à son mur. Sur un point de fuite, <kbd>Maj</kbd> penche l'horizon.</li>
+<li><b class="ui">Point de vue</b> montre le décor d'ailleurs : <b class="ui">Contre-plongée</b>, <b class="ui">Plongée</b>, <b class="ui">Vue d'en haut</b> ou <b class="ui">À hauteur d'œil</b>. Règle l'angle au degré près juste en dessous, penche le cadre avec <b class="ui">Pencher</b>, ou tire la poignée ronde et blanche à gauche de l'image. Le dessin suit.</li>
+<li><b class="ui">Ajouter un personnage</b> donne l'échelle. Tire-le par les pieds.</li>
+<li><b class="ui">Caler sur une image</b> montre des lignes à poser le long des arêtes d'une photo placée dessous : le décor en prend la perspective.</li>
+</ul>
+<p>Les traits dessinés avant le décor, ou sur un calque verrouillé, restent où ils sont. Avec un seul point de fuite, la vue ne tourne pas de côté.</p>
+<!-- perspective-background-FIN -->
+<!-- camera-frames-DEBUT -->
+<h2 id="camera-frames">Cadres de caméra <a class="anchor" href="#camera-frames" aria-label="Lien vers cette section">#</a></h2>
+<p>Pour un board ou un layout : dessine sur une feuille plus grande que l'image, et choisis ce que la caméra voit au début et à la fin.</p>
+<ol>
+<li>Clique sur <b class="ui">Cadres de caméra</b> dans la barre flottante.</li>
+<li>Passe la souris sur ce même bouton et choisis une feuille : <b class="ui">Marge de 25 %</b>, <b class="ui">Panoramique</b> ou <b class="ui">Travelling vertical</b>.</li>
+<li>Tire le cadre bleu (début) et le violet (fin) par le point de leur bord, ou par un coin pour zoomer.</li>
+<li>Clique sur <b class="ui">Créer le plan filmé</b> : une compo à la taille de l'image s'ouvre, et la caméra va d'un cadre à l'autre.</li>
+</ol>
+<figure><a class="shot" href="../img/camera-frames.png"><img src="../img/camera-frames.png" width="1800" height="1100" alt="Une feuille large, avec un cadre bleu de début et un cadre violet de fin" loading="lazy"></a><figcaption>La caméra ira du cadre bleu au cadre violet.</figcaption></figure>
+<ul>
+<li>Le mouvement est fait de clés ordinaires, accélération comprise. Bouger un cadre les met à jour.</li>
+<li><b class="ui">Zones sûres</b> et <b class="ui">Tiers</b> se voient dans les deux cadres. <b class="ui">Fin = Début</b> donne un plan fixe.</li>
+</ul>
+<!-- camera-frames-FIN -->
 <!-- drawing-sheet-DEBUT -->
 <h2 id="drawing-sheet">La planche de dessins <a class="anchor" href="#drawing-sheet" aria-label="Lien vers cette section">#</a></h2>
 <p>Le volet <b class="ui">Planche</b> montre une vignette par dessin clé du calque choisi. Il marche aussi avec une compo posée : tu y choisis son image.</p>
@@ -187,8 +252,8 @@
 <p>Un dessin est un calque : dans l'onglet <b class="ui">Motion</b>, il a sa position, son échelle, ses parents et ses expressions. <b class="ui">Shapper</b> peut le plier : voir <a href="shapes-text.html#bend-a-layer">Plier un calque</a>.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="3d-camera.html"><small>Précédent</small>3D et caméra</a><a rel="next" href="brushes-space.html"><small>Suivant</small>Brosses et dessin dans l'espace</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#fill-brush">Pinceau de remplissage</a></li><li><a href="#strokes-to-another-layer">Envoyer des traits sur un autre calque</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#drawing-set">Jeu de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#draw">Dessiner</a></li><li><a href="#automatic-in-betweens">Intervalles automatiques</a></li><li><a href="#correct-several-drawings">Corriger plusieurs dessins d'un coup</a></li><li><a href="#paint-bucket">Pot de peinture</a></li><li><a href="#fill-brush">Pinceau de remplissage</a></li><li><a href="#lasso">Lasso</a></li><li><a href="#strokes-to-another-layer">Envoyer des traits sur un autre calque</a></li><li><a href="#color-layer">La couleur sur son calque</a></li><li><a href="#floating-bar-and-guides">Barre flottante et guides</a></li><li><a href="#perspective-background">Décor en perspective</a></li><li><a href="#camera-frames">Cadres de caméra</a></li><li><a href="#drawing-sheet">La planche de dessins</a></li><li><a href="#drawing-set">Jeu de dessins</a></li><li><a href="#linked-drawings">Dessins liés</a></li><li><a href="#shaky-line">Trait qui tremble</a></li><li><a href="#lip-sync">Synchro labiale</a></li><li><a href="#back-to-motion">Retour au motion</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

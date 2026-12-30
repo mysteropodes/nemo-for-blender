@@ -21,7 +21,7 @@
 <a class="lang" href="fr/3d-camera.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html" aria-current="page">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html" aria-current="page">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>3D and camera</h1>
 <p class="lead">Make a layer 3D, add a camera, orbit the scene, give volume.</p>
@@ -107,9 +107,46 @@
 <li><b>A material made in Blender</b>: choose it in <b class="ui">Project Materials</b>, under the pictures. The button next to it opens its nodes in a separate window, and the comp follows.</li>
 <li><b>Opacity</b>: animated like the one of a layer. A group passes it on to what it holds.</li>
 <li><b>Start and end</b>: in the timeline, drag the ends of the object's bar, or the bar itself.</li>
-<li><b>Effects</b>: <b class="ui">Rim Light</b>, <b class="ui">Dissolve</b>, <b class="ui">Twist</b>, <b class="ui">Swirl</b> and <b class="ui">Burst</b>, plus the color effects of the layers.</li>
+<li><b>Effects</b>: <b class="ui">Rim Light</b>, <b class="ui">Dissolve</b>, <b class="ui">Twist</b>, <b class="ui">Eddies</b> and <b class="ui">Burst</b>, plus the color effects of the layers.</li>
+<li><b>Gradient</b> (0.8.8): raise <b class="ui">Gradient</b>, choose a second color and its direction. It works with every look, and is animated like the rest.</li>
 </ul>
 <p>A blur, a glow or a shadow works on the whole picture: put it on the 3D scene's layer.</p>
+<!-- comp-on-3d-object-DEBUT -->
+<h3 id="comp-on-3d-object">Show a comp on a 3D object <a class="anchor" href="#comp-on-3d-object" aria-label="Link to this section">#</a></h3>
+<p>A title on a box, a lit phone screen, a logo reflected in chrome: a comp can be shown on an object of the 3D scene.</p>
+<ol>
+<li>Make the comp to show: a text, an animation, a video.</li>
+<li>Go back to the comp of the 3D scene and select the object. In its <b class="ui">Properties</b>, click <b class="ui">Show a Comp…</b></li>
+<li>Choose the comp, its place and its size, then click <b class="ui">Show</b>. Its frames are drawn once. <kbd>Esc</kbd> stops.</li>
+</ol>
+<ul>
+<li><b>Place</b>: <b class="ui">From the Front</b>, <b class="ui">All around</b> like a label, <b class="ui">From Its UV Map</b> for an object unwrapped in Blender, or <b class="ui">As a Reflection</b>.</li>
+<li>The object keeps its look: where the comp is empty, its own material shows.</li>
+<li>When you change the comp, open the same window and tick <b class="ui">Redraw Its Frames</b>. Every object that shows it follows.</li>
+<li>The frames are images next to the project: keep them together.</li>
+</ul>
+<!-- comp-on-3d-object-FIN -->
+<!-- lights-DEBUT -->
+<h2 id="lights">Lights and shadows <a class="anchor" href="#lights" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">New <span aria-hidden="true">›</span> Light</b> adds a <b class="ui">Spot Light</b>, a <b class="ui">Bulb</b> or a <b class="ui">Sun</b>. It lights the selected layers, or every 3D layer. The others keep their flat color.</p>
+<ul>
+<li><b class="ui">Intensity</b>: at 100%, a layer facing the light shows its exact color.</li>
+<li><b class="ui">Ambient</b>: what stays visible in the shadows.</li>
+<li><b class="ui">Shadow Softness</b>: from a sharp shadow to a very soft one.</li>
+<li>On a layer, <b class="ui">Lit by the Lights</b> and <b class="ui">Casts a Shadow</b> choose what it receives and what it blocks. The shadow has the shape of the layer: text, cut-out image, drawing.</li>
+<li><b class="ui">Aim at the Selected Layer</b> turns the light toward it.</li>
+</ul>
+<p>Pencil drawings and placed comps are not lit.</p>
+<!-- lights-FIN -->
+<!-- depth-blur-DEBUT -->
+<h2 id="depth-blur">Depth blur <a class="anchor" href="#depth-blur" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Select the camera and turn on <b class="ui">Depth Blur</b>, in <b class="ui">Properties</b>.</li>
+<li>Select the layer to keep sharp, then <b class="ui">Focus on This Layer</b>. It stays sharp even when it moves.</li>
+<li>To shift the focus over time, choose <b class="ui">Free Distance</b> and animate <b class="ui">Focus Distance</b>.</li>
+</ol>
+<p>The view shows the blur as soon as you stop moving things. In a comp that uses blending modes or adjustment layers, it only appears in the export.</p>
+<!-- depth-blur-FIN -->
 <h2 id="solids">Solids <a class="anchor" href="#solids" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>The cube in the toolbar draws <b class="ui">3D cube</b>, <b class="ui">3D sphere</b>, <b class="ui">3D cylinder</b> and <b class="ui">3D cone</b>.</li>
@@ -125,10 +162,10 @@
 <li>A 3D comp placed inside another shows as a flat picture, <a href="folders-comps.html#through-its-camera">through its camera</a>.</li>
 <li>The positions of 3D objects are in the units of the 3D scene, not in pixels. An object takes no blending mode and no expression. A look put over a material made in Blender keeps only its color, its image and its relief.</li>
 </ul>
-<nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions-scripts.html"><small>Previous</small>Expressions and scripts</a><a rel="next" href="2d-animation.html"><small>Next</small>2D animation</a></nav>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions.html"><small>Previous</small>Expressions: vocabulary and examples</a><a rel="next" href="2d-animation.html"><small>Next</small>2D animation</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#scene-in-comp">Your 3D scene in the comp</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#scene-in-comp">Your 3D scene in the comp</a></li><li><a href="#lights">Lights and shadows</a></li><li><a href="#depth-blur">Depth blur</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

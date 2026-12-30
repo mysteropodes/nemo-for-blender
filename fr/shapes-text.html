@@ -21,7 +21,7 @@
 <a class="lang" href="../shapes-text.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html" aria-current="page">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html" aria-current="page">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Formes, plume et texte</h1>
 <p class="lead">Dessiner des formes, tracer à la plume, régler fond et contour, animer un texte et plier un calque.</p>
@@ -132,6 +132,32 @@
 <li>La première fois, elle se télécharge : coche <b class="ui">Autoriser l'accès en ligne</b> dans <b class="ui">Préférences</b>, <b class="ui">Système</b>. Ensuite, <b class="ui">Déjà sur cette machine</b> montre celles qui servent sans réseau.</li>
 <li>Quand ce sont des lettres choisies, elles changent à la fermeture de la fenêtre.</li>
 </ul>
+<!-- project-fonts-DEBUT -->
+<h3 id="project-fonts">Polices du projet <a class="anchor" href="#project-fonts" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Polices du projet…</b>, dans le menu du panneau Projet, montre toutes les polices employées, celles qui manquent en tête.</p>
+<ul>
+<li><b class="ui">Chercher sur cette machine</b> retrouve les polices manquantes parmi celles qui sont installées.</li>
+<li><b class="ui">Remplacer…</b> écrit avec une autre police tous les textes qui se servent de celle-ci, dans tout le projet.</li>
+<li><b class="ui">Sélectionner ces calques</b> montre où une police sert.</li>
+</ul>
+<!-- project-fonts-FIN -->
+<!-- text-style-DEBUT -->
+<h3 id="text-style">Donner à un texte le style d'un autre <a class="anchor" href="#text-style" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Choisis le texte qui a la bonne allure, puis <b class="ui">Édition <span aria-hidden="true">›</span> Copier le style du texte</b>.</li>
+<li>Choisis les autres, puis <b class="ui">Édition <span aria-hidden="true">›</span> Coller le style du texte</b>.</li>
+</ol>
+<p>La police, la taille, les espacements, la couleur et le contour sont copiés. Les mots, l'alignement et l'animation de chaque texte restent.</p>
+<!-- text-style-FIN -->
+<!-- variable-fonts-DEBUT -->
+<h3 id="variable-fonts">Polices variables <a class="anchor" href="#variable-fonts" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans l'onglet <b class="ui">Texte</b>, le panneau <b class="ui">Police variable</b> règle les axes de la police : graisse, largeur, inclinaison et tous ceux qu'elle a. Chaque axe est un curseur avec son chronomètre.</p>
+<ul>
+<li><b class="ui">Vague de graisse</b>, dans les animations toutes prêtes, épaissit les lettres l'une après l'autre pendant que leurs voisines se poussent. Un animateur de texte a aussi <b class="ui">Graisse</b> et <b class="ui">Largeur</b>.</li>
+<li>Ça marche avec un fichier <code>.ttf</code> variable, et avec les familles de Google Fonts qui ont plusieurs graisses. Pour celles-ci, seule la graisse se règle.</li>
+<li>Les fichiers <code>.otf</code> variables ne sont pas encore lus. Un texte dans une boîte garde ses retours à la ligne quand ses lettres s'élargissent.</li>
+</ul>
+<!-- variable-fonts-FIN -->
 <h3 id="text-with-the-keyboard">Régler un texte au clavier <a class="anchor" href="#text-with-the-keyboard" aria-label="Lien vers cette section">#</a></h3>
 <p>Pendant que tu écris, ces touches agissent sur les lettres choisies, ou sur tout le texte si aucune ne l'est :</p>
 <ul>
@@ -172,6 +198,24 @@
 </tbody></table></div>
 <p><b class="ui">Disparition</b> joue les arrivées et les rebonds à l'envers. Les passages et les mouvements sans fin laissent le texte en place : ce choix n'y change rien. Une animation peut poser plusieurs animateurs : pour la ralentir, étire toutes ses clés ensemble.</p>
 <p>Sous les animations, <b class="ui">Animateurs</b> règle le détail : par lettre, mot ou ligne, début, fin, décalage, forme de la plage, et les propriétés à animer. <b class="ui">Ajouter un animateur</b> en empile un autre.</p>
+<!-- letters-in-3d-DEBUT -->
+<h3 id="letters-in-3d">Lettres en 3D, floues ou tirées au hasard <a class="anchor" href="#letters-in-3d" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans <b class="ui">Animateurs</b>, un texte s'anime aussi avec <b class="ui">Rotation X</b>, <b class="ui">Rotation Y</b>, <b class="ui">Position Z</b>, <b class="ui">Flou</b> et <b class="ui">Lettres au hasard</b>. Ces propriétés marchent par lettre, par mot ou par ligne, avec des clés et des expressions comme les autres.</p>
+<p>Six animations toutes prêtes s'en servent : <b class="ui">Se relève</b>, <b class="ui">S'ouvre comme une porte</b>, <b class="ui">Vient du fond</b>, <b class="ui">Se met au net</b>, <b class="ui">Se déchiffre</b> et <b class="ui">Pièce qui tourne</b>.</p>
+<ul>
+<li>Les lettres tournent en perspective dans leur calque. Une caméra 3D qui tourne autour du texte voit un texte plat.</li>
+<li>Un contour ajouté au calque reste net autour des lettres floues.</li>
+</ul>
+<!-- letters-in-3d-FIN -->
+<!-- stretched-letters-DEBUT -->
+<h3 id="stretched-letters">Des lettres qui s'étirent, et un curseur de frappe <a class="anchor" href="#stretched-letters" aria-label="Lien vers cette section">#</a></h3>
+<p>Dans <b class="ui">Animateurs</b>, <b class="ui">Échelle X</b> et <b class="ui">Échelle Y</b> élargissent ou grandissent chaque lettre toute seule. <b class="ui">Étirement</b> tire les lettres dans un sens et laisse une traînée derrière elles ; <b class="ui">Direction de la traînée</b> et <b class="ui">Fondu de la traînée</b> la règlent. L'animation prête <b class="ui">S'étire</b> s'en sert.</p>
+<p>L'effet <b class="ui">Curseur de frappe</b> ajoute une barre, un trait du dessous ou un bloc après la dernière lettre visible. Il suit le texte quand tu le retapes, le déplaces ou l'agrandis, et clignote à la vitesse que tu veux. <b class="ui">Machine à écrire avec curseur</b>, dans les animations prêtes, tape le texte avec le curseur allumé, puis le laisse clignoter.</p>
+<ul>
+<li>L'étirement ne fait rien sur un texte qui a aussi l'effet <b class="ui">Écriture</b>.</li>
+<li>Avec <b class="ui">Texte vertical</b>, le curseur se couche sous la lettre.</li>
+</ul>
+<!-- stretched-letters-FIN -->
 <!-- a-box-behind-a-text-DEBUT -->
 <h3 id="a-box-behind-a-text">Une boîte derrière un texte <a class="anchor" href="#a-box-behind-a-text" aria-label="Lien vers cette section">#</a></h3>
 <p>Un fond coloré, un surlignage, une bulle ou un ruban derrière un texte. La boîte suit le texte : change un mot, elle se recale.</p>
@@ -214,6 +258,23 @@
 <p>Les mesures sont en pour cent de la taille du texte : un texte agrandi garde le même trait.</p>
 <p class="note">Le trait ne suit ni un texte sur un tracé ni un texte vertical. L'export SVG en fait une image ; les exports Lottie et Rive ne le reprennent pas encore.</p>
 <!-- underline-a-text-FIN -->
+<!-- handwriting-DEBUT -->
+<h3 id="handwriting">Un texte qui s'écrit tout seul <a class="anchor" href="#handwriting" aria-label="Lien vers cette section">#</a></h3>
+<p>Chaque lettre apparaît trait après trait, dans l'ordre où la main la fait. Toutes les polices conviennent.</p>
+<ol>
+<li>Place la tête de lecture là où l'écriture commence, et choisis le texte.</li>
+<li>Dans l'onglet <b class="ui">Texte</b>, clique sur <b class="ui">Écrire le texte</b>. Deux clés se posent.</li>
+<li>Écarte-les ou rapproche-les pour changer la vitesse.</li>
+</ol>
+<figure><a class="shot" href="../img/handwriting.png"><img src="../img/handwriting.png" width="1800" height="760" alt="Le mot Hello en train de s'écrire, avec des flèches numérotées sur chaque trait" loading="lazy"></a><figcaption>À mi-chemin, <b class="ui">Numéros</b> affichés.</figcaption></figure>
+<ul>
+<li><b class="ui">S'écrivent</b> : une lettre après l'autre, ou tous les mots, toutes les lignes ou toutes les lettres ensemble.</li>
+<li><b class="ui">Chevauchement</b> : une lettre commence avant la fin de la précédente. <b class="ui">Pause</b> : le temps où la plume est levée.</li>
+<li><b class="ui">Douceur</b> : le bord du trait en cours est plus doux.</li>
+<li><b class="ui">Numéros</b> : montre l'ordre et le sens de chaque trait, dans la vue seulement ou aussi au rendu.</li>
+</ul>
+<p>Change le texte, sa police ou sa taille : l'écriture suit. En chinois et en japonais, l'ordre des traits est approché. L'export SVG en fait une image ; les exports Lottie et Rive ne le reprennent pas encore.</p>
+<!-- handwriting-FIN -->
 <h3 id="text-on-a-path">Texte sur un tracé <a class="anchor" href="#text-on-a-path" aria-label="Lien vers cette section">#</a></h3>
 <p>Ajoute l'effet <b class="ui">Texte sur un tracé</b> au texte, puis choisis la forme à suivre. Pour déplacer le texte, déplace son tracé. Seul le premier tracé de la forme sert.</p>
 <!-- vertical-text-DEBUT -->
@@ -229,6 +290,43 @@
 <!-- vertical-text-FIN -->
 <h3 id="break-up-a-text-or-a-shape">Séparer un texte ou une forme <a class="anchor" href="#break-up-a-text-or-a-shape" aria-label="Lien vers cette section">#</a></h3>
 <p>Dans <b class="ui">Outils</b>, <b class="ui">Décomposer</b> change un texte en lettres, mots ou lignes, et une forme en un calque par contour. <b class="ui">Réunir</b> fait l'inverse pour les formes.</p>
+<!-- palettes-DEBUT -->
+<h2 id="palettes">Palettes de couleurs <a class="anchor" href="#palettes" aria-label="Lien vers cette section">#</a></h2>
+<p>Une palette est un jeu de couleurs relié à tes calques : change une teinte, et tous les calques qui la portent suivent, dans toutes les compos du projet. Elle est dans le volet <b class="ui">Palette</b> de l'onglet <b class="ui">Outils</b>.</p>
+<ol>
+<li>Clique sur <b class="ui">Relever les couleurs de la compo</b> : les couleurs de tes calques deviennent une palette, déjà reliée.</li>
+<li>Pour habiller un calque, choisis-le et clique sur une teinte. <b class="ui">Remplir</b>, <b class="ui">Contour</b> ou <b class="ui">Effet</b> dit où va la couleur.</li>
+<li>Pour changer une teinte, clique sur l'engrenage, puis sur la couleur.</li>
+</ol>
+<p>Tes dessins 2D sont lus aussi : traits, aplats et dégradés. La teinte change alors tous les dessins du calque, intermédiaires compris (0.8.8). Un trait peint de plusieurs couleurs est laissé de côté.</p>
+<p>Choisis d'abord des calques, un dossier ou une compo posée pour ne relever que leurs couleurs. Après avoir ajouté des calques ou dessiné du neuf, clique sur la flèche ronde à côté du nom de la palette : la même palette reçoit les nouvelles couleurs (0.8.8).</p>
+<!-- palettes-FIN -->
+<!-- palette-folders-DEBUT -->
+<h3 id="palette-folders">Ranger ses palettes dans des dossiers (0.8.8) <a class="anchor" href="#palette-folders" aria-label="Lien vers cette section">#</a></h3>
+<p>Ouvre le menu à gauche du nom de la palette, puis <b class="ui">Ranger dans un dossier…</b>. Écris un nouveau nom pour créer le dossier. <code>Client/Affiche</code> fait un dossier dans un autre.</p>
+<!-- palette-folders-FIN -->
+<!-- palette-library-DEBUT -->
+<h3 id="palette-library">Retrouver ses palettes dans tous les projets (0.8.8) <a class="anchor" href="#palette-library" aria-label="Lien vers cette section">#</a></h3>
+<ol>
+<li>Ouvre la palette à garder, puis l'onglet <b class="ui">Bibliothèque</b> du volet.</li>
+<li>Clique sur <b class="ui">Garder…</b>, choisis un dossier et valide.</li>
+<li>Dans un autre projet, clique sur le nom de la palette dans la bibliothèque : elle est copiée dans le projet.</li>
+</ol>
+<figure><a class="shot" href="../img/palettes-fr.png"><img src="../img/palettes-fr.png" width="1284" height="756" alt="Le volet Palette : à gauche les palettes du projet, à droite la bibliothèque" loading="lazy"></a><figcaption>À gauche, les palettes du projet. À droite, la bibliothèque.</figcaption></figure>
+<p>Le projet garde sa propre copie : il reste entier sur un ordinateur qui n'a pas ta bibliothèque. Si tu changes la palette dans la bibliothèque, <b class="ui">Reprendre les couleurs de la bibliothèque</b>, dans le menu du projet, donne les nouvelles couleurs aux calques reliés.</p>
+<p>Le bouton en forme de dossier ouvre la bibliothèque sur ton disque. Ce sont des dossiers ordinaires et des fichiers <code>.ase</code> : copie-les pour les partager, ou déposes-y les tiens.</p>
+<!-- palette-library-FIN -->
+<!-- palette-files-DEBUT -->
+<h3 id="palette-files">Envoyer ou ouvrir une palette (0.8.8) <a class="anchor" href="#palette-files" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Enregistrer dans un fichier…</b>, dans le même menu, écrit la palette, ou toutes celles du projet.</p>
+<ul>
+<li><code>.ase</code> : pour la plupart des logiciels de dessin. Garde les noms et les dossiers.</li>
+<li><code>.gpl</code> : pour Krita, GIMP et Inkscape.</li>
+<li><code>.css</code> : des variables de couleur, pour un site.</li>
+<li><code>.txt</code> : un code couleur par ligne.</li>
+</ul>
+<p><b class="ui">Ouvrir une palette</b> lit ces fichiers. Un <code>.ase</code> à plusieurs groupes donne plusieurs palettes.</p>
+<!-- palette-files-FIN -->
 <h2 id="bend-a-layer">Plier un calque <a class="anchor" href="#bend-a-layer" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li><strong><b class="ui">Shapper</b></strong> (<kbd>Cmd</kbd>+<kbd>P</kbd> deux fois). Pose des pins en chaîne sur un calque, puis tire-les : il plie comme un bras. L'onglet <b class="ui">Shapper</b> règle l'influence, un ressort et le vent.</li>
@@ -237,8 +335,8 @@
 <p>Chaque pin est un calque nul : il a ses propres clés de position.</p>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="keyframes.html"><small>Précédent</small>Clés, easing et graphe</a><a rel="next" href="mattes-blending.html"><small>Suivant</small>Masques, caches, fusion</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#shapes">Formes</a></li><li><a href="#pen">Plume</a></li><li><a href="#text">Texte</a></li><li><a href="#palettes">Palettes de couleurs</a></li><li><a href="#bend-a-layer">Plier un calque</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

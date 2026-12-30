@@ -21,7 +21,7 @@
 <a class="lang" href="../3d-camera.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html" aria-current="page">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html" aria-current="page">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>3D et caméra</h1>
 <p class="lead">Passer un calque en 3D, poser une caméra, tourner autour de la scène, donner du volume.</p>
@@ -108,8 +108,45 @@
 <li><b>Opacité</b> : elle s'anime comme celle d'un calque. Un groupe la donne à ce qu'il porte.</li>
 <li><b>Début et fin</b> : dans la timeline, tirer les bouts de la barre de l'objet, ou la barre elle-même.</li>
 <li><b>Effets</b> : <b class="ui">Contour lumineux</b>, <b class="ui">Dissolution</b>, <b class="ui">Torsion</b>, <b class="ui">Remous</b> et <b class="ui">Éclatement</b>, plus les effets de couleur des calques.</li>
+<li><b>Dégradé</b> (0.8.8) : monte <b class="ui">Dégradé</b>, choisis une deuxième couleur et son sens. Il va avec tous les aspects, et s'anime comme le reste.</li>
 </ul>
 <p>Un flou, une lueur ou une ombre agit sur toute l'image : le poser sur le calque de la scène 3D.</p>
+<!-- comp-on-3d-object-DEBUT -->
+<h3 id="comp-on-3d-object">Afficher une compo sur un objet 3D <a class="anchor" href="#comp-on-3d-object" aria-label="Lien vers cette section">#</a></h3>
+<p>Un titre sur une boîte, un écran de téléphone allumé, un logo reflété dans du chrome : une compo peut s'afficher sur un objet de la scène 3D.</p>
+<ol>
+<li>Fais la compo à montrer : un texte, une animation, une vidéo.</li>
+<li>Reviens dans la compo de la scène 3D et choisis l'objet. Dans ses <b class="ui">Propriétés</b>, clique sur <b class="ui">Afficher une compo…</b></li>
+<li>Choisis la compo, sa place et sa taille, puis clique sur <b class="ui">Afficher</b>. Ses images se dessinent une fois. <kbd>Échap</kbd> arrête.</li>
+</ol>
+<ul>
+<li><b>Place</b> : <b class="ui">De face</b>, <b class="ui">Tout autour</b> comme une étiquette, <b class="ui">Selon son dépliage</b> pour un objet déplié dans Blender, ou <b class="ui">En reflet</b>.</li>
+<li>L'objet garde son aspect : là où la compo est vide, sa matière se voit.</li>
+<li>Quand tu changes la compo, ouvre la même fenêtre et coche <b class="ui">Redessiner ses images</b>. Tous les objets qui la montrent suivent.</li>
+<li>Ses images sont rangées à côté du projet : garde-les ensemble.</li>
+</ul>
+<!-- comp-on-3d-object-FIN -->
+<!-- lights-DEBUT -->
+<h2 id="lights">Lumières et ombres <a class="anchor" href="#lights" aria-label="Lien vers cette section">#</a></h2>
+<p><b class="ui">Nouveau <span aria-hidden="true">›</span> Lumière</b> ajoute un <b class="ui">Projecteur</b>, une <b class="ui">Ampoule</b> ou un <b class="ui">Soleil</b>. Il éclaire les calques choisis, sinon tous les calques 3D. Les autres gardent leur couleur unie.</p>
+<ul>
+<li><b class="ui">Intensité</b> : à 100 %, un calque en face de la lumière montre sa couleur exacte.</li>
+<li><b class="ui">Ambiance</b> : ce qui reste visible au fond des ombres.</li>
+<li><b class="ui">Ombres floues</b> : d'une ombre nette à une ombre très douce.</li>
+<li>Sur un calque, <b class="ui">Éclairé par les lumières</b> et <b class="ui">Porte une ombre</b> choisissent ce qu'il reçoit et ce qu'il arrête. L'ombre a la forme du calque : texte, image détourée, dessin.</li>
+<li><b class="ui">Viser le calque choisi</b> tourne la lumière vers lui.</li>
+</ul>
+<p>Les dessins au crayon et les compos posées ne sont pas éclairés.</p>
+<!-- lights-FIN -->
+<!-- depth-blur-DEBUT -->
+<h2 id="depth-blur">Flou de profondeur <a class="anchor" href="#depth-blur" aria-label="Lien vers cette section">#</a></h2>
+<ol>
+<li>Choisis la caméra et allume <b class="ui">Flou de profondeur</b>, dans <b class="ui">Propriétés</b>.</li>
+<li>Choisis le calque à garder net, puis <b class="ui">Faire le point sur ce calque</b>. Il reste net même quand il bouge.</li>
+<li>Pour déplacer le point dans le temps, prends <b class="ui">Distance libre</b> et anime <b class="ui">Distance nette</b>.</li>
+</ol>
+<p>La vue montre le flou dès que tu arrêtes de bouger les choses. Dans une compo qui a des modes de fusion ou des calques d'effets, il n'apparaît qu'à l'export.</p>
+<!-- depth-blur-FIN -->
 <h2 id="solids">Volumes <a class="anchor" href="#solids" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li>Le cube de la barre d'outils dessine <b class="ui">Cube 3D</b>, <b class="ui">Sphère 3D</b>, <b class="ui">Cylindre 3D</b> et <b class="ui">Cône 3D</b>.</li>
@@ -125,10 +162,10 @@
 <li>Une compo 3D posée dans une autre se montre à plat, <a href="folders-comps.html#through-its-camera">par sa caméra</a>.</li>
 <li>Les positions des objets 3D sont dans les unités de la scène 3D, pas en pixels. Un objet ne prend ni mode de fusion ni expression. Un aspect posé sur une matière faite dans Blender n'en garde que la couleur, l'image et le relief.</li>
 </ul>
-<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="expressions-scripts.html"><small>Précédent</small>Expressions et scripts</a><a rel="next" href="2d-animation.html"><small>Suivant</small>Animation 2D</a></nav>
+<nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="expressions.html"><small>Précédent</small>Expressions : lexique et exemples</a><a rel="next" href="2d-animation.html"><small>Suivant</small>Animation 2D</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#scene-in-comp">Votre scène 3D dans la compo</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#scene-in-comp">Votre scène 3D dans la compo</a></li><li><a href="#lights">Lumières et ombres</a></li><li><a href="#depth-blur">Flou de profondeur</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

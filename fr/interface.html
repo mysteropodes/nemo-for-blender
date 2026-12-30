@@ -21,7 +21,7 @@
 <a class="lang" href="../interface.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html" aria-current="page">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html" aria-current="page">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Interface et timeline</h1>
 <p class="lead">Les zones de l'écran, la barre sous la compo, les colonnes de la timeline et comment ranger les volets.</p>
@@ -146,6 +146,10 @@
 <li>Molette pour monter et descendre dans les calques. <kbd>Alt</kbd> ou <kbd>Cmd</kbd> et molette pour zoomer dans le temps.</li>
 <li>Double-clique sur la zone de travail pour reprendre toute la compo.</li>
 </ul>
+<!-- animated-layers-only-DEBUT -->
+<h3 id="animated-layers-only">Ne voir que les calques animés <a class="anchor" href="#animated-layers-only" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Affichage <span aria-hidden="true">›</span> Calques animés seulement</b> ne garde dans la timeline que les calques qui ont des clés ou une expression, et les dossiers qui les contiennent. Un losange allumé près des boutons de lecture l'éteint.</p>
+<!-- animated-layers-only-FIN -->
 <h3 id="markers">Marqueurs <a class="anchor" href="#markers" aria-label="Lien vers cette section">#</a></h3>
 <ul>
 <li>Double-clique dans la bande des marqueurs pour en ajouter un ou le nommer. <kbd>Cmd</kbd> et clic pour le retirer.</li>
@@ -174,8 +178,11 @@
 <li>Lance la lecture, ou tire la tête de lecture : sur la partie verte, les images s'affichent tout de suite.</li>
 </ol>
 <ul>
-<li><b class="ui">Mémoire de l&#x27;aperçu (Mo)</b> fixe la place à prendre. Si la zone de travail n'y tient pas, seule une partie est gardée.</li>
-<li><b class="ui">Vider l&#x27;aperçu</b> rend cette place.</li>
+<li><b class="ui">Mémoire de l&#x27;aperçu (Mo)</b> : à 0, le kit choisit d'après ta machine. Un autre nombre fixe la place à prendre. Si la zone de travail n'y tient pas, seule une partie est gardée.</li>
+<li><b class="ui">Garder aussi sur le disque</b> : ferme le projet, rouvre-le, les images déjà calculées reviennent. Une image qui ne serait plus la même se recalcule.</li>
+<li><b class="ui">Calculer avec le moteur 2D</b> : les compos en 2D se préparent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender.</li>
+<li>Rien à purger à la main. Les images les plus anciennes partent d'abord, celles d'il y a plus d'un mois aussi, et 10 Go restent toujours libres. <b class="ui">Place sur le disque (Go)</b> fixe la limite ; à 0, c'est un dixième du disque, 50 Go au plus.</li>
+<li><b class="ui">Vider l&#x27;aperçu</b> oublie les images de la compo ouverte. <b class="ui">Vider le disque</b> efface celles de tous les projets.</li>
 <li>Pendant que tu tires, une tête verte avec son temps suit la souris. La bleue reste à ton point de départ : <kbd>Échap</kbd> y revient. Hors de la partie verte, les images se calculent comme d'habitude. Avec le son joué en tirant (réglage de Blender) ou la pelure d'oignon, l'aperçu se met de côté.</li>
 <li>Il marche aussi en animation 2D. Change une clé : seules les images concernées se recalculent.</li>
 <li>Zoome, déplace, tourne ou retourne la vue : les images prêtes le restent, même pendant la lecture. Une seule couche et l'exposition ne les effacent pas non plus.</li>
@@ -264,6 +271,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#the-areas">Les zones</a></li><li><a href="#the-project-panel">Le panneau Projet</a></li><li><a href="#the-composition">La composition</a></li><li><a href="#several-viewers">Plusieurs viewers</a></li><li><a href="#the-timeline">La timeline</a></li><li><a href="#preview-in-memory">Aperçu en mémoire</a></li><li><a href="#comments">Commentaires</a></li><li><a href="#work-together">Travailler à plusieurs</a></li><li><a href="#arrange-the-panels">Ranger les volets</a></li><li><a href="#what-changes-in-blender">Ce que Nemo Kit change dans Blender</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.7. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.8. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

@@ -21,7 +21,7 @@
 <a class="lang" href="fr/keyframes.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html" aria-current="page">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html" aria-current="page">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Keyframes, easing and graph</h1>
 <p class="lead">Set keyframes, ease a movement, shape its speed in the graph editor and fix a motion path.</p>
@@ -54,6 +54,15 @@
 <li>More layers selected than copied: it starts over from the first. Fewer: the last copied ones are left out.</li>
 <li>With only the original layers selected, or none, the keyframes return to them.</li>
 </ul>
+<!-- paste-part-of-keyframes-DEBUT -->
+<h3 id="paste-part-of-keyframes">Paste only the easing, or only the values <a class="anchor" href="#paste-part-of-keyframes" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Copy the keyframes to use as a model.</li>
+<li>Select the keyframes to change, on any property.</li>
+<li>Click <b class="ui">Paste Easing</b> above the timeline. With <kbd>Alt</kbd>, only the values are pasted.</li>
+</ol>
+<p>The easing is scaled to the length and distance of the keyframes that receive it. Values only go to the same property.</p>
+<!-- paste-part-of-keyframes-FIN -->
 <h3 id="stretch-keyframes">Stretch keyframes <a class="anchor" href="#stretch-keyframes" aria-label="Link to this section">#</a></h3>
 <ol>
 <li>Select the keyframes in the timeline, on one or several layers.</li>
@@ -80,6 +89,7 @@
 <ul>
 <li><b class="ui">Value</b> shows the value over time, <b class="ui">Speed</b> shows the speed.</li>
 <li>Drag a keyframe, or a handle to change the curve.</li>
+<li>The line between two selected keyframes turns blue, then orange while you drag them.</li>
 <li>The box around the selected keyframes moves and stretches them together.</li>
 </ul>
 <p>For Blender's own curves: <b class="ui">Animation <span aria-hidden="true">›</span> Blender&#x27;s graph editor</b>.</p>
@@ -113,6 +123,27 @@
 <li><b class="ui">Reduce Keyframes</b>: as few keyframes as possible for the same movement.</li>
 </ul>
 <p>To make several layers start one after another: <b class="ui">Animation <span aria-hidden="true">›</span> Stagger the layers…</b></p>
+<!-- steady-zoom-DEBUT -->
+<h3 id="steady-zoom">A big zoom at a steady speed <a class="anchor" href="#steady-zoom" aria-label="Link to this section">#</a></h3>
+<p>Between 100% and 5000%, a zoom rushes at the start and crawls at the end. <b class="ui">Steady Zoom</b> makes the layer grow by the same proportion on every frame.</p>
+<ol>
+<li>Select two scale keyframes in a row.</li>
+<li>Right-click one of them and choose <b class="ui">Steady Zoom</b>, in <b class="ui">Arrange keys</b>. The search finds it too.</li>
+</ol>
+<p>A few keyframes are added between the two. Your easing is kept.</p>
+<!-- steady-zoom-FIN -->
+<!-- keyframe-tools-DEBUT -->
+<h2 id="keyframe-tools">Snap, reverse and stagger keyframes <a class="anchor" href="#keyframe-tools" aria-label="Link to this section">#</a></h2>
+<p>Four buttons above the timeline work on the selected keyframes, on one or several layers. They are also in the right-click menu of a keyframe.</p>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Button</th><th scope="col">What it does</th><th scope="col">With a key held</th></tr></thead><tbody>
+<tr><td><b class="ui">Snap to the Current Time</b></td><td>The first keyframe of each layer comes to the playhead. Click again: each property too.</td><td><kbd>Shift</kbd>: the last keyframe lands there. <kbd>Alt</kbd>: everything moves as one block.</td></tr>
+<tr><td><b class="ui">Reverse the Motion</b></td><td>The keyframes play backwards, easing included.</td><td><kbd>Alt</kbd>: each layer is reversed in place.</td></tr>
+<tr><td><b class="ui">Create the Exit</b></td><td>Copies an entrance backwards from the playhead. The entrance stays as it is, and the last layer in is the first out.</td><td><kbd>Shift</kbd>: the exit ends at the playhead. <kbd>Alt</kbd>: the first in leaves first.</td></tr>
+<tr><td><b class="ui">Stagger Keyframes</b></td><td>Move the mouse: each layer starts a little after the previous one. Click to keep, <kbd>Esc</kbd> to cancel.</td><td><kbd>O</kbd>: the order. Wheel: the spacing gets tighter or wider along the way.</td></tr>
+</tbody></table></div>
+<p>With a single layer, <b class="ui">Stagger Keyframes</b> spreads its properties.</p>
+<!-- keyframe-tools-FIN -->
 <!-- music-tempo-DEBUT -->
 <h2 id="music-tempo">Music tempo <a class="anchor" href="#music-tempo" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">Composition <span aria-hidden="true">›</span> Music tempo…</b> draws the beats and bars in the timeline.</p>
@@ -131,6 +162,21 @@
 <li><b class="ui">Freeze frame</b>: keeps the current frame for the whole duration.</li>
 <li><b class="ui">Layer <span aria-hidden="true">›</span> Frame Rate and Loop…</b>: the real frame rate of a video or an image sequence, and how many times it plays in a row. Drawings made at 12 frames per second play at 12, whatever the comp.</li>
 </ul>
+<!-- video-proxies-DEBUT -->
+<h3 id="video-proxies">Work with light copies of heavy videos <a class="anchor" href="#video-proxies" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Video Proxies <span aria-hidden="true">›</span> Create for All Heavy Videos</b> makes a smaller copy of each large video, in the background. It stands in for the video while you work, so 4K footage plays more smoothly.</p>
+<ul>
+<li>Saved projects and exports always use the original.</li>
+<li><b class="ui">Show Proxies</b> goes from one to the other.</li>
+<li><b class="ui">Delete Those of This Project</b> frees the disk space.</li>
+<li>The commands are also in the Project panel, by right-clicking a video. Image sequences have no proxy.</li>
+</ul>
+<!-- video-proxies-FIN -->
+<!-- split-at-shot-changes-DEBUT -->
+<h3 id="split-at-shot-changes">Split a video at every shot change <a class="anchor" href="#split-at-shot-changes" aria-label="Link to this section">#</a></h3>
+<p>Select an edited video, then <b class="ui">Layer <span aria-hidden="true">›</span> Split at Every Shot Change</b>. The layer is split at each cut, and all the pieces are selected. One undo puts it back together.</p>
+<p>A dissolve or a fade is not a cut: nothing is split there.</p>
+<!-- split-at-shot-changes-FIN -->
 <h2 id="smooth-slow-motion">Slow a video down without stutter <a class="anchor" href="#smooth-slow-motion" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">Layer <span aria-hidden="true">›</span> Time <span aria-hidden="true">›</span> Smooth Slow Motion…</b> slows a video down, sound included. A slowed video repeats its frames and stutters. Here, the missing ones are created between the real ones.</p>
 <ul>
@@ -140,12 +186,21 @@
 </ul>
 <p>The frames are written to a folder next to the project, named after the video. Keep that folder with your project: rendering reads it, even without Nemo Kit. <b class="ui">Collect Files…</b> takes it along too.</p>
 <p>A very fast gesture that is already blurred can leave a slight trace. A cut-out or a 2D track stays tied to the original video: slow down first.</p>
+<!-- footage-motion-blur-DEBUT -->
+<h3 id="footage-motion-blur">Add motion blur to footage <a class="anchor" href="#footage-motion-blur" aria-label="Link to this section">#</a></h3>
+<p><b class="ui">Layer <span aria-hidden="true">›</span> Time <span aria-hidden="true">›</span> Add Motion Blur to Footage…</b> finds what moves in the picture and blurs only that, as if the shutter had stayed open longer.</p>
+<ul>
+<li><b class="ui">Motion Blur (°)</b>: 180° is the look of cinema, 360° is the strongest. 0 removes it.</li>
+<li>The same setting is in <b class="ui">Smooth Slow Motion…</b>, for both at once.</li>
+<li>The frames are written next to the project, like those of a slow motion. To get the original footage back, set <b class="ui">Frames</b> to <b class="ui">From the video</b>.</li>
+</ul>
+<!-- footage-motion-blur-FIN -->
 <h3 id="unused-slow-motions">Free the space of old slow motions <a class="anchor" href="#unused-slow-motions" aria-label="Link to this section">#</a></h3>
 <p>Each new setting writes a new folder, and the old one stays on the disk. In the Project panel menu, <b class="ui">Delete Unused Slow Motions…</b> shows the ones this project no longer reads, with their size. Tick the ones to erase. First check that a copy of the project or another project does not use them: undo does not bring these frames back.</p>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="interface.html"><small>Previous</small>Interface and timeline</a><a rel="next" href="shapes-text.html"><small>Next</small>Shapes, pen and text</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#music-tempo">Music tempo</a></li><li><a href="#video-and-time">Video and time</a></li><li><a href="#smooth-slow-motion">Slow a video down without stutter</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-keyframes">Set keyframes</a></li><li><a href="#easing">Easing</a></li><li><a href="#the-graph-editor">The graph editor</a></li><li><a href="#the-motion-path-in-the-comp">The motion path in the comp</a></li><li><a href="#keyframe-helpers">Keyframe helpers</a></li><li><a href="#keyframe-tools">Snap, reverse and stagger keyframes</a></li><li><a href="#music-tempo">Music tempo</a></li><li><a href="#video-and-time">Video and time</a></li><li><a href="#smooth-slow-motion">Slow a video down without stutter</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.7. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.8.8. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>
