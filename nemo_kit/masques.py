@@ -114,7 +114,7 @@ def drop(o, i):
 
 def _dit(q):
     """Les réglages d'un cache, à écrire tels quels sur un autre : rien ne se recalcule entre deux"""
-    return {"mode": [m[0] for m in MODE].index(q.mode), "op": OPS[q.op], "invert": q.invert, "vu": q.vu, "dessin": q.dessin, "nom": q.nom}
+    return {"mode": [m[0] for m in MODE].index(q.mode), "op": OPS[q.op], "invert": q.invert, "vu": q.vu, "dessin": q.dessin, "exact": q.exact, "nom": q.nom}
 
 
 def cede(x, o, k):

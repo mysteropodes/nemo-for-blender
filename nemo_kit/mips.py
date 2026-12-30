@@ -44,4 +44,4 @@ def fill(tex, src, kept):
             batch_for_shader(sh, "TRI_STRIP", {"pos": [(-1, -1), (1, -1), (-1, 1), (1, 1)]}).draw(sh)
         src = off.texture_color
         with gpu.types.GPUFrameBuffer(color_slots=[{"texture": tex, "mip": n}]).bind():
-            _pass("SHOW", src, src, (0.0, 0.0, 1.0), (0, 0, 0, 0))
+            _pass("TEL", src, src, (0.0, 0.0, 1.0))

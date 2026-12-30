@@ -108,6 +108,9 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `precomp.py` | The folder as a precomp: transform, duration, effects. |
 | `mattes.py` | Track mattes, from layers or folders. |
 | `mattes_image.py` | What a matte is worth at each point, and how several combine: Add, Subtract, Intersect, Difference, None. |
+| `mattes_lettres.py` | Animated texts under a matte: what each letter keeps (opacity, color, blur) once the matte has cut it again. |
+| `mattes_texte.py` | An animated text used as a matte: how visible each of its letters is at each point. |
+| `mattes_boite.py` | The box and the underline of a text, cut at the edge of the matte like its letters. |
 | `caches.py` | Reads the matte list of a layer. Drawn masks and mattes from other layers share it, as two groups multiplied together. |
 | `masques.py` | Masks drawn on a layer. Each one is a matte whose shape belongs to that layer: hidden, parented to it, copied and deleted with it. |
 | `masques_ui.py` | Masks: the list in Properties, their rows in the timeline, the outlines in the view. |

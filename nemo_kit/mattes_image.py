@@ -1,6 +1,6 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
 import bpy
-from . import dossier, legeres, mattes_lettres, plume_masque, tl_durees
+from . import dossier, legeres, mattes_boite, mattes_lettres, mattes_texte, plume_masque, tl_durees
 from .caches import DRAWN, every, groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
@@ -101,8 +101,8 @@ def value(net, x, eye=False, home=None):
     return n.outputs[0]
 
 
-def grey(net, x):
-    """Luminance d'un calque de couleur unie, telle qu'on la voit"""
+def grey(net, x, teinte=None):
+    """Luminance d'un calque de couleur unie, telle qu'on la voit. teinte : la couleur que porte la lettre par-dessus, déjà multipliée par sa part"""
     from .aplats import color_source
     n = color_source(x)
     if n is None or n.type != "RGB":
@@ -117,6 +117,8 @@ def grey(net, x):
         k.targets[0].id_type, k.targets[0].id = "MATERIAL", owner
         k.targets[0].data_path = f'node_tree.nodes["{n.name}"].outputs[0].default_value[{j}]'
         c.append(v.outputs[0])
+    if teinte:
+        c = [net.math("ADD", net.math("MULTIPLY", v, net.math("SUBTRACT", 1.0, teinte[3])), t) for v, t in zip(c, teinte)]
     return luma(net, c)
 
 
@@ -201,6 +203,22 @@ def total(net, o, read):
     return out
 
 
+def entier(o):
+    """Un groupe de passage : la matière d'un calque lit ce que vaut chaque cache ; sans sa découpe, elle le croirait caché partout. Ici, tous le montrent en entier"""
+    g = bpy.data.node_groups.new("AK Cache", "GeometryNodeTree")
+    for way in ("INPUT", "OUTPUT"):
+        g.interface.new_socket("Géométrie", in_out=way, socket_type="NodeSocketGeometry")
+    net, n = Net(g), 0
+    geo = net("NodeGroupInput").outputs[0]
+    for L in groups(o):
+        for k, q in enumerate(L):
+            montre = not (k and q.op == "DIFF")         # « Différence » garde ce qu'un seul des deux montre
+            geo = net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": f"ak_m{n}", "Value": float(montre != (q.invert != (q.op == "SUB")))}, data_type="FLOAT", domain="POINT").outputs[0]
+            n += 1
+    net("NodeGroupOutput", {0: geo})
+    return g
+
+
 # ---------------------------------------------------------------- la découpe
 def parts(net, geo):
     """→ (toute la surface réelle, ses bords en tracés)"""
@@ -218,6 +236,21 @@ def inside(net, mesh, at):
     # entre de longues facettes très fines, Blender mesure parfois un écart qui n'existe pas : un rayon tiré d'en haut tranche
     hit = net("GeometryNodeRaycast", {"Target Geometry": mesh, "Source Position": net.vec("ADD", at, (0.0, 0.0, 10.0)), "Ray Direction": (0.0, 0.0, -1.0), "Ray Length": 20.0}).outputs["Is Hit"]
     return net("FunctionNodeBooleanMath", {0: close, 1: hit}, operation="OR").outputs[0]
+
+
+def read(net, Q):
+    """Ce que montrent les calques de ces caches → {(calque, cache exact ?) : (surface, tracés, valeur, doux ?)}"""
+    src = {}
+    for _n, q in Q:
+        for x in sources(q):
+            if (x, q.exact) not in src:
+                there = net("GeometryNodeObjectInfo", {0: x}, transform_space="RELATIVE").outputs["Geometry"]
+                mesh, lines = parts(net, there)
+                if plume_masque.used(x) and is_soft(x):
+                    lines = plume_masque.lines(net, there)
+                v = value(net, x, q.obj is None, dossier.ctl(q.coll))
+                src[x, q.exact] = flat(net, mattes_texte.vues(net, mesh) if q.exact and mattes_lettres.on(x) else mesh), lines, v, is_soft(x)
+    return src
 
 
 def flat(net, geo):
@@ -241,6 +274,12 @@ def inked(net, mat, was, new):
     return new
 
 
+def pose(net, geo, low):
+    """En instance, comme les ombres. Leur profondeur est celle de l'instance : sinon l'ombre passerait devant son calque"""
+    geo = net("GeometryNodeTranslateInstances", {0: net("GeometryNodeGeometryToInstance", {0: geo}).outputs[0], "Translation": net.xyz(0.0, 0.0, low), "Local Space": False}).outputs[0]
+    return net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]
+
+
 def build(o, strokes=()):
     """Le découpage en nœuds de géométrie, un groupe par calque"""
     from .fx_geo import join, position, split
@@ -259,44 +298,39 @@ def build(o, strokes=()):
     mat = o.active_material
     main, _solid, _c, halos = split(net, geo, mat)
     whole = net("GeometryNodeRealizeInstances", {0: main}).outputs[0]
-    src = {}                                            # calque du cache → (surface, valeur, doux ?)
-    for _n, q in Q:
-        for x in sources(q):
-            if x not in src:
-                there = net("GeometryNodeObjectInfo", {0: x}, transform_space="RELATIVE").outputs["Geometry"]
-                mesh, lines = parts(net, there)
-                if plume_masque.used(x) and is_soft(x):
-                    lines = plume_masque.lines(net, there)
-                v = value(net, x, q.obj is None, dossier.ctl(q.coll))
-                src[x] = flat(net, mesh), lines, v, is_soft(x)
-    plumes = {x for x in src if src[x][3] and plume_masque.used(x)}
+    src = read(net, Q)
+    plumes = {x for x in src if src[x][3] and plume_masque.used(x[0])}
     any_soft = any(s[3] for s in src.values())
     masked = any(q.dessin for _n, q in Q)               # un projet d'avant, sans masque dessiné, garde sa découpe telle quelle
 
     def marks(target_geo, usual, trimmed=False):
         """Range sur chaque facette (ou chaque point) ce que vaut chaque cache à cet endroit. trimmed : la surface vient d'être coupée le long des caches"""
         for n, q in Q:
-            left, domain = 1.0, "FACE" if trimmed and masked and not any(src[x][3] for x in sources(q)) else usual      # lu à ses points, un bord net baverait sur la facette d'à côté
+            left, domain = 1.0, "FACE" if trimmed and masked and not any(src[x, q.exact][3] for x in sources(q)) else usual      # lu à ses points, un bord net baverait sur la facette d'à côté
             for x in sources(q):
-                mesh, _l, v, soft = src[x]
-                at = position(net) if domain == "POINT" else net("GeometryNodeFieldOnDomain", {0: position(net)}, data_type="FLOAT_VECTOR", domain="FACE").outputs[0]
+                mesh, _l, v, soft = src[x, q.exact]
+                at = position(net) if domain == "POINT" else mattes_texte.dedans(net) if domain == "CORNER" else net("GeometryNodeFieldOnDomain", {0: position(net)}, data_type="FLOAT_VECTOR", domain="FACE").outputs[0]
                 at = net.vec("MULTIPLY", at, (1.0, 1.0, 0.0))
                 hit = net("GeometryNodeSwitch", {0: inside(net, mesh, at), 1: 0.0, 2: 1.0}, input_type="FLOAT").outputs[0]
                 if soft:
                     a = net("GeometryNodeInputNamedAttribute", {"Name": "ak_a"}, data_type="FLOAT").outputs
                     a = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: a["Attribute"]}, input_type="FLOAT").outputs[0]
                     hit = net.math("MULTIPLY", hit, net("GeometryNodeSampleNearestSurface", {"Mesh": mesh, "Value": a, "Sample Position": at}, data_type="FLOAT").outputs[0])
-                    if x in plumes:
+                    if (x, q.exact) in plumes:
                         hit = net("ShaderNodeClamp", {0: hit}).outputs[0]
+                teinte = None
+                if q.exact and mattes_lettres.on(x):
+                    part, teinte = mattes_texte.lues(net, x, mesh, at, q.mode == "LUMA")
+                    hit = net.math("MULTIPLY", hit, part)
                 k = net.math("MULTIPLY", hit, v)
                 if q.mode == "LUMA":
-                    k = net.math("MULTIPLY", k, grey(net, x))
+                    k = net.math("MULTIPLY", k, grey(net, x, teinte))
                 left = net.math("MULTIPLY", left, net.math("SUBTRACT", 1.0, k))
             target_geo = net("GeometryNodeStoreNamedAttribute", {0: target_geo, "Name": f"ak_m{n}", "Value": net.math("SUBTRACT", 1.0, left)}, data_type="FLOAT", domain=domain).outputs[0]
         return target_geo
 
-    def cut(part, z):
-        """Redécoupe une surface le long de ses bords et de ceux des caches, puis lui rend ses attributs"""
+    def cut(part, z, habit=None):
+        """Redécoupe une surface le long de ses bords et de ceux des caches, puis lui rend ses attributs. habit : ce qui rend les siens à une boîte"""
         surf = flat(net, part)
         from .fx_geo import border
         edge = net("GeometryNodeMeshToCurve", {0: surf, 1: border(net)}).outputs[0]
@@ -320,8 +354,11 @@ def build(o, strokes=()):
                 v = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: v}, input_type="FLOAT").outputs[0]
             v = net("GeometryNodeSampleNearestSurface", {"Mesh": surf, "Value": v, "Sample Position": position(net)}, data_type=kind).outputs[0]
             new = net("GeometryNodeStoreNamedAttribute", {0: new, "Name": name, "Value": v}, data_type=socket, domain=dom).outputs[0]
-        new = inked(net, mat, part, new) if o.type == "GREASEPENCIL" else mattes_lettres.teinte(net, mat, part, new) if mattes_lettres.on(o) else new
+        new = habit(net, part, new) if habit else inked(net, mat, part, new) if o.type == "GREASEPENCIL" else mattes_lettres.teinte(net, mat, part, new) if mattes_lettres.on(o) else new
+        fine = [s[0] for (x, exact), s in src.items() if exact and mattes_texte.change(x)]
+        fin, new = mattes_texte.fines(net, new, fine, inside) if fine else (None, new)
         new = marks(new, "POINT" if any_soft else "FACE", True)
+        new = join(net, new, marks(fin, "CORNER")) if fine else new
         if len(Q) == len(live(o)) and not any_soft:     # rien ne sert de garder ce qu'aucun cache ne montre
             acc = total(net, o, lambda n, _q: net("GeometryNodeInputNamedAttribute", {"Name": f"ak_m{n}"}, data_type="FLOAT").outputs["Attribute"])
             new = net("GeometryNodeSeparateGeometry", {0: new, 1: net.math("GREATER_THAN", acc, 0.0)}, domain="FACE").outputs[0]
@@ -333,13 +370,13 @@ def build(o, strokes=()):
         out.append(net("GeometryNodeSetMaterial", {"Geometry": cut(line, .003), "Material": m}).outputs[0])
     out.insert(0, net("GeometryNodeSetMaterial", {"Geometry": cut(rest, 0.0), "Material": mat}).outputs[0])
     # ombre, lueur, flou : des grilles fines, déjà douces ; chaque point lit les caches
-    real = marks(net("GeometryNodeRealizeInstances", {0: halos}).outputs[0], "POINT")
+    real = net("GeometryNodeRealizeInstances", {0: halos}).outputs[0]
+    real, boites = mattes_boite.coupe(net, o, real, cut, marks, pose) if any(q.exact for _n, q in Q) else (real, [])
+    real = marks(real, "POINT")
     low = net("ShaderNodeSeparateXYZ", {0: net("GeometryNodeBoundBox", {0: real}).outputs["Min"]}).outputs[2]
-    real = net("GeometryNodeSetPosition", {0: real, "Offset": net.xyz(0.0, 0.0, net.math("MULTIPLY", low, -1.0))}).outputs[0]
-    real = net("GeometryNodeTranslateInstances", {0: net("GeometryNodeGeometryToInstance", {0: real}).outputs[0], "Translation": net.xyz(0.0, 0.0, low), "Local Space": False}).outputs[0]       # leur profondeur est celle de l'instance : sinon l'ombre passerait devant son calque
-    real = net("GeometryNodeStoreNamedAttribute", {0: real, "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]
+    real = pose(net, net("GeometryNodeSetPosition", {0: real, "Offset": net.xyz(0.0, 0.0, net.math("MULTIPLY", low, -1.0))}).outputs[0], low)
     box = net("GeometryNodeBoundBox", {0: whole}).outputs       # le cadre du calque reste celui d'avant la découpe
     dot = net("GeometryNodeMeshCircle", {0: 3, 1: 1e-5}, fill_type="NGON").outputs[0]
     frame = [net("GeometryNodeSetPosition", {0: dot, "Offset": box[k]}).outputs[0] for k in ("Min", "Max")]
-    net("NodeGroupOutput", {0: join(net, real, *frame, *out)})
+    net("NodeGroupOutput", {0: join(net, real, *boites, *frame, *out)})
     o.modifiers.new(MOD, "NODES").node_group = g

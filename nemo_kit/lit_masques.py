@@ -2,6 +2,7 @@
 import numpy as np
 from . import refus_2d as refus
 from .lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
+from .lit_lettres import OPACITE
 from .lit_matieres import PX, Habit
 from .moteur_2d import DOUX, FLOU, GARDE, PERCE, PLEIN, PLUS_GRAND, UN_SEUL
 
@@ -75,7 +76,11 @@ def _gris(o, x):
     n = refus.kit("aplats").color_source(x)
     if n is None or n.type != "RGB":
         return lambda: 1.0
-    return lambda: float(max(0.0, np.dot(tuple(n.outputs[0].default_value)[:3], (.2126, .7152, .0722)))) ** (1 / 2.2)
+    return lambda: _clarte(n.outputs[0].default_value)
+
+
+def _clarte(c):
+    return float(max(0.0, np.dot(tuple(c)[:3], (.2126, .7152, .0722)))) ** (1 / 2.2)
 
 
 def _part(compo, o, q, mode, plan):
@@ -92,11 +97,15 @@ def _part(compo, o, q, mode, plan):
         flou = bord(halos(x))
         L = []
         for m in compo.formes_de(x):
-            p = 0
-            if dans:
+            p, opacite, lettre = 0, vaut, q.exact and OPACITE in m.marques
+            if dans or lettre:                              # une lettre animée ne montre qu'à la mesure de son opacité
                 h = Habit(x, m)
                 p = compo.peins(x, m, h, clair, cle) if h.peint else 0
-            opacite = (lambda v=vaut, g=gris: v() * g()) if gris else vaut
+            if lettre:
+                part = m.marques[OPACITE]                   # None : elle change à l'intérieur de la lettre, l'image la porte déjà
+                opacite = lambda v=vaut, h=h, k=1.0 if part is None else float(np.ravel(part)[0]), c=clair and not p: v() * k * (_clarte(h.teinte()) if c else 1.0)
+            elif gris:
+                opacite = lambda v=vaut, g=gris: v() * g()
             r = _suivi(compo.scene, x, refus.kit("fx_pile").path(flou[0], RAYON[flou[1]]), 0.0) if flou else None
             genre, forme = (PLEIN, m.numero) if not flou else (FLOU, m.numero) if flou[1] != "plume" else (DOUX, compo.plume(x, m))
             L.append(Ligne(genre, cle, forme, mode, opacite, rayon=(lambda r=r: max(0.0, r()) / PX) if r else None, peinture=p, vif=True))

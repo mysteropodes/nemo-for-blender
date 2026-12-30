@@ -1,6 +1,6 @@
 # Every file
 
-The 894 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 897 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -256,6 +256,7 @@ The comp, its layers, the effects, the render.
 | `figma_texte.py` | Un texte de Figma → un vrai texte de Blender : cadre, interligne, alignements, un deuxième style et des couleurs dans la même phrase |
 | `figma_web.py` | Demander un fichier à Figma, avec la clé d'accès de la personne |
 | `film.py` | Lire les images d'une vidéo une par une, sans toucher à la compo |
+| `film_effets.py` | Les calques d'effets d'une compo filmée, dans la vue : la scène qui la filme (filmed.py) porte leur compositeur, et film_vue.py la dessine à travers lui |
 | `film_marques.py` | Les marques d'une compo posée « par sa caméra » (filmed.py), et ce qu'elles disent à ceux qui parcourent les calques |
 | `film_rendu.py` | Le rendu d'une compo montrée par sa caméra (filmed.py) : le compositeur calcule la scène qui la filme, puis pose son image à la place de la feuille |
 | `film_vue.py` | La vue d'une compo montrée par sa caméra (filmed.py) : la carte graphique dessine la scène qui la filme dans l'image de sa feuille, vite pendant un geste, finement au repos |
@@ -406,8 +407,10 @@ The comp, its layers, the effects, the render.
 | `matiere3d_noeuds.py` | La matière d'un objet 3D, en nœuds : quelques réglages simples, lus sur l'objet lui-même |
 | `matiere3d_projet.py` | Poser sur un objet 3D une matière faite avec les nœuds de Blender, sans quitter la compo, puis reprendre celle d'avant |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
+| `mattes_boite.py` | La boîte et le soulignement d'un texte sous un cache exact (posé depuis la 0.8.9) : coupés net le long du cache, comme les lettres |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
 | `mattes_lettres.py` | Un texte animé lettre par lettre sous un cache : redécoupées le long du cache, ses lettres gardent leur opacité, leur couleur et leur flou |
+| `mattes_texte.py` | Un texte animé lettre par lettre qui sert de cache : il montre à la mesure de l'opacité de chaque lettre, de son flou et de ce qui reste de sa traînée |
 | `media_noeuds.py` | La transparence d'un média, corrigée par quelques nœuds juste après son image, avant tous les effets |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
