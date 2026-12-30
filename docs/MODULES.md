@@ -1,6 +1,6 @@
 # Every file
 
-The 901 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 903 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -406,6 +406,7 @@ The comp, its layers, the effects, the render.
 | `matiere3d_projet.py` | Poser sur un objet 3D une matière faite avec les nœuds de Blender, sans quitter la compo, puis reprendre celle d'avant |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_boite.py` | La boîte et le soulignement d'un texte sous un cache exact (posé depuis la 0.8.9) : coupés net le long du cache, comme les lettres |
+| `mattes_halos.py` | Une forme ou un texte qui sert de cache avec une ombre ou une lueur : ce halo ne montre qu'à la mesure de ce qu'on en voit, au lieu de compter comme un rectangle plein |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
 | `mattes_lettres.py` | Un texte animé lettre par lettre sous un cache : redécoupées le long du cache, ses lettres gardent leur opacité, leur couleur et leur flou |
 | `mattes_texte.py` | Un texte animé lettre par lettre qui sert de cache : il montre à la mesure de l'opacité de chaque lettre, de son flou et de ce qui reste de sa traînée |
@@ -419,6 +420,7 @@ The comp, its layers, the effects, the render.
 | `net_nid.py` | Des groupes de nœuds dans un groupe |
 | `noeuds_2d.py` | Lire ce que vaut une prise d'une matière, sans carte graphique : les nœuds que le kit pose, calculés par numpy |
 | `noeuds_ecran_2d.py` | Les effets d'un calque d'effets, écrits dans le langage de la carte |
+| `nombres.py` | Écrire un calcul de nœuds comme une formule |
 | `nommer.py` | Donner un nom à un calque, un dossier ou une compo posée ; les expressions qui le citent suivent |
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |
 | `nul_suit.py` | Où est le point d'un tracé qu'un nul suit, à une image donnée : pour les expressions et les calculs de position |

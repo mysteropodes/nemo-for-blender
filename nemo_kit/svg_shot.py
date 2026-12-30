@@ -6,7 +6,7 @@ import re
 import tempfile
 import bpy
 import numpy as np
-from . import caches, comp, dossiers_lus, mattes_image, mattes_lettres, pixels, svg_trace as tr
+from . import caches, comp, dossiers_lus, mattes_halos, mattes_image, mattes_lettres, pixels, svg_trace as tr
 from .net import Net
 from .svg_bits import FLAT, disp, group, lin, luma, nth, num
 
@@ -243,6 +243,8 @@ class Shot:
         for x in X:
             P, A = self.plan(x), self.grid(x)
             if q.exact and mattes_lettres.on(x):        # des lettres plus ou moins transparentes : une découpe ne sait dire que tout ou rien
+                return None
+            if mattes_halos.porte(q, x):                # son ombre ne cache qu'à moitié
                 return None
             if A is None or P["how"] not in ("SOURCE", "SHAPE") or self.own(x) * P["alpha"] < .9995 or caches.live(x) or "grad" in P and min(P["grad"]["f"](t / 8)[3] for t in range(9)) < .999 or x.ak_duree and not x.ak_entree <= self.s.frame_current <= x.ak_sortie:
                 return None

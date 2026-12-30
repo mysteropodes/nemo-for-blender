@@ -425,6 +425,7 @@ class Build:
             else:
                 q.obj = x
             q["mode"], q.exact = [m[0] for m in mattes_image.MODE].index(how), True
+            q.halos = True
             if not seen:
                 mattes.hide(x)
         sync_stack(s)

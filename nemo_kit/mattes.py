@@ -4,7 +4,7 @@ vraiment la surface du calque, le long de leur contour : le bord reste net à to
 import json
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import dossier, mattes_lettres
+from . import dossier, mattes_halos, mattes_lettres
 from .caches import DRAWN, groups, live, plain, target
 from .fx_noeuds import image_node
 from .mattes_image import MODE, OP, OPS, can, gradient, is_soft, loops, sources, users
@@ -25,6 +25,9 @@ def sign(o):
             out[-1].append("masque")
         if q.exact:
             out[-1].append(["exact", [mattes_lettres.on(x) for x in S]])
+        halos = [[x.name, *e[:2], e[3]] for x in S if q.halos for e in mattes_halos.effets(x)]
+        if halos:
+            out[-1].append(["halos", halos])
     if mattes_lettres.on(o):                            # un texte animé caché par une version d'avant la 0.8.9 était invisible : il se refait à l'ouverture
         out.append("lettres")
     return json.dumps(out)
@@ -64,8 +67,8 @@ def hide(x, on=True):
         x.ak_visible = not on
 
 
-def give(context, o, x, mode="ALPHA", invert=False, op="INTER", dessin=False, exact=True):
-    """Ajoute x aux caches de o → un message si ce n'est pas possible. dessin : x est une forme tracée pour ce calque, elle devient un de ses masques. exact : False pour remettre un cache d'avant la 0.8.9"""
+def give(context, o, x, mode="ALPHA", invert=False, op="INTER", dessin=False, exact=True, halos=True):
+    """Ajoute x aux caches de o → un message si ce n'est pas possible. dessin : x est une forme tracée pour ce calque, elle devient un de ses masques. exact : False pour remettre un cache d'avant la 0.8.9 ; halos : d'avant la 0.9.0"""
     if isinstance(x, bpy.types.Object) and dossier.is_ctl(x):
         x = dossier.folder(x)
     if isinstance(x, bpy.types.Collection) and any(FILM in k for k in (dossier.ctl(c) for c in (x, *x.children_recursive)) if k):
@@ -81,7 +84,7 @@ def give(context, o, x, mode="ALPHA", invert=False, op="INTER", dessin=False, ex
     q = next((q for q in o.ak_mattes if target(q) == x), None)
     if q is None:
         q = o.ak_mattes.add()
-        q.exact = exact
+        q.exact, q.halos = exact, halos
     if isinstance(x, bpy.types.Collection):
         q.coll, q.obj = x, None
     else:
@@ -117,6 +120,7 @@ class AK_Matte(bpy.types.PropertyGroup):
     op: EnumProperty(name="Mode", description="Comment ce masque se combine avec ceux du dessus", items=OP, default="INTER", update=_changed)
     dessin: BoolProperty()                              # une forme tracée sur ce calque, rangée dans ses masques
     exact: BoolProperty()                               # posé depuis la 0.8.9 : il suit l'opacité des lettres d'un texte animé, et coupe net la boîte d'un texte. Un cache d'avant garde son image
+    halos: BoolProperty()                               # posé depuis la 0.9.0 : l'ombre et la lueur de ce qui sert de cache comptent pour ce qu'on en voit, et non pour leur rectangle
     nom: StringProperty(name="Nom du masque", update=_named)
     vu: BoolProperty(name="Montrer ce masque", description="Éteint, le masque garde son tracé et ne découpe plus rien", default=True, update=_changed)
 
@@ -173,7 +177,7 @@ class AK_OT_track_matte(bpy.types.Operator):
                 if o == x:
                     continue
                 rows = [n for n, _q in plain(o)]        # ses masques dessinés ne bougent pas
-                old = [(target(q), q.mode, q.invert, q.op, False, q.exact) for _n, q in plain(o)]
+                old = [(target(q), q.mode, q.invert, q.op, False, q.exact, q.halos) for _n, q in plain(o)]
                 bad = ""
                 if self.do == "SWAP" and self.i in rows:
                     new = [((x,) + q[1:4]) if n == self.i else q for n, q in zip(rows, old)]

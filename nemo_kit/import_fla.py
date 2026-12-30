@@ -321,6 +321,7 @@ class Stage(build2d.Build):
                 q = o.ak_mattes.add()
                 setattr(q, "coll" if isinstance(x, bpy.types.Collection) else "obj", x)
                 q["mode"], q.exact = [m[0] for m in build2d.mattes_image.MODE].index("ALPHA"), True
+                q.halos = True
                 build2d.mattes.hide(x)
         if self.late:
             from . import tween

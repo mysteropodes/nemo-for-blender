@@ -90,6 +90,8 @@ def _part(compo, o, q, mode, plan):
     coffre = refus.kit("dossier").ctl(q.coll) if q.coll else None
     out = []
     for x in S:
+        if refus.kit("mattes_halos").porte(q, x):
+            refus.non("cache avec une ombre ou une lueur", o)
         cle = compo.place(x, plan)                         # ce cache est lu dans le plan du calque qu'il découpe
         vaut, clair = _valeur(compo.scene, x, coffre), q.mode == "LUMA"
         dans = M.in_shader(q)

@@ -1,6 +1,6 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
 import bpy
-from . import dossier, legeres, mattes_boite, mattes_lettres, mattes_texte, plume_masque, tl_durees
+from . import dossier, legeres, mattes_boite, mattes_halos, mattes_lettres, mattes_texte, plume_masque, tl_durees
 from .caches import DRAWN, every, groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
@@ -238,18 +238,32 @@ def inside(net, mesh, at):
     return net("FunctionNodeBooleanMath", {0: close, 1: hit}, operation="OR").outputs[0]
 
 
+def quoi(x, q):
+    """Un calque qui sert à deux caches ne se lit qu'une fois, sauf s'ils ne le lisent pas de la même façon"""
+    return x, q.exact, mattes_halos.porte(q, x)
+
+
+def attr_total(net, x):
+    """Ce que les caches de x laissent voir de lui, lu sur sa surface"""
+    return total(net, x, lambda n, q: 1.0 if in_shader(q) else net("GeometryNodeInputNamedAttribute", {"Name": f"ak_m{n}"}, data_type="FLOAT").outputs["Attribute"]) if live(x) else 1.0
+
+
 def read(net, Q):
-    """Ce que montrent les calques de ces caches → {(calque, cache exact ?) : (surface, tracés, valeur, doux ?)}"""
+    """Ce que montrent les calques de ces caches → {quoi(calque, cache) : (surface, tracés, valeur, doux ?, ses halos)}"""
+    from .fx_geo import join
     src = {}
     for _n, q in Q:
         for x in sources(q):
-            if (x, q.exact) not in src:
+            if quoi(x, q) not in src:
                 there = net("GeometryNodeObjectInfo", {0: x}, transform_space="RELATIVE").outputs["Geometry"]
                 mesh, lines = parts(net, there)
                 if plume_masque.used(x) and is_soft(x):
                     lines = plume_masque.lines(net, there)
-                v = value(net, x, q.obj is None, dossier.ctl(q.coll))
-                src[x, q.exact] = flat(net, mattes_texte.vues(net, mesh) if q.exact and mattes_lettres.on(x) else mesh), lines, v, is_soft(x)
+                v, H = value(net, x, q.obj is None, dossier.ctl(q.coll)), []
+                if mattes_halos.porte(q, x):
+                    mesh, H = mattes_halos.separe(net, x, mesh)
+                    lines = join(net, lines, mattes_halos.cases(net, H))
+                src[quoi(x, q)] = flat(net, mattes_texte.vues(net, mesh) if q.exact and mattes_lettres.on(x) else mesh), lines, v, is_soft(x), H
     return src
 
 
@@ -306,25 +320,27 @@ def build(o, strokes=()):
     def marks(target_geo, usual, trimmed=False):
         """Range sur chaque facette (ou chaque point) ce que vaut chaque cache à cet endroit. trimmed : la surface vient d'être coupée le long des caches"""
         for n, q in Q:
-            left, domain = 1.0, "FACE" if trimmed and masked and not any(src[x, q.exact][3] for x in sources(q)) else usual      # lu à ses points, un bord net baverait sur la facette d'à côté
+            left, domain = 1.0, "FACE" if trimmed and masked and not any(src[quoi(x, q)][3] or src[quoi(x, q)][4] and usual == "CORNER" for x in sources(q)) else usual      # lu à ses points, un bord net baverait sur la facette d'à côté
             for x in sources(q):
-                mesh, _l, v, soft = src[x, q.exact]
+                mesh, _l, v, soft, H = src[quoi(x, q)]
                 at = position(net) if domain == "POINT" else mattes_texte.dedans(net) if domain == "CORNER" else net("GeometryNodeFieldOnDomain", {0: position(net)}, data_type="FLOAT_VECTOR", domain="FACE").outputs[0]
                 at = net.vec("MULTIPLY", at, (1.0, 1.0, 0.0))
-                hit = net("GeometryNodeSwitch", {0: inside(net, mesh, at), 1: 0.0, 2: 1.0}, input_type="FLOAT").outputs[0]
+                hit = net("GeometryNodeSwitch", {0: inside(net, mesh, mattes_halos.milieu(net, H, at, domain == "CORNER" and not soft and not (q.exact and mattes_texte.change(x)))), 1: 0.0, 2: 1.0}, input_type="FLOAT").outputs[0]
                 if soft:
                     a = net("GeometryNodeInputNamedAttribute", {"Name": "ak_a"}, data_type="FLOAT").outputs
                     a = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: a["Attribute"]}, input_type="FLOAT").outputs[0]
                     hit = net.math("MULTIPLY", hit, net("GeometryNodeSampleNearestSurface", {"Mesh": mesh, "Value": a, "Sample Position": at}, data_type="FLOAT").outputs[0])
-                    if (x, q.exact) in plumes:
+                    if quoi(x, q) in plumes:
                         hit = net("ShaderNodeClamp", {0: hit}).outputs[0]
                 teinte = None
                 if q.exact and mattes_lettres.on(x):
                     part, teinte = mattes_texte.lues(net, x, mesh, at, q.mode == "LUMA")
                     hit = net.math("MULTIPLY", hit, part)
-                k = net.math("MULTIPLY", hit, v)
+                k = plein = net.math("MULTIPLY", hit, v)
                 if q.mode == "LUMA":
                     k = net.math("MULTIPLY", k, grey(net, x, teinte))
+                if H:
+                    k = mattes_halos.dessous(net, k, plein, v, mattes_halos.valeur(net, x, H, at, luma if q.mode == "LUMA" else None, attr_total(net, x)))
                 left = net.math("MULTIPLY", left, net.math("SUBTRACT", 1.0, k))
             target_geo = net("GeometryNodeStoreNamedAttribute", {0: target_geo, "Name": f"ak_m{n}", "Value": net.math("SUBTRACT", 1.0, left)}, data_type="FLOAT", domain=domain).outputs[0]
         return target_geo
@@ -355,7 +371,7 @@ def build(o, strokes=()):
             v = net("GeometryNodeSampleNearestSurface", {"Mesh": surf, "Value": v, "Sample Position": position(net)}, data_type=kind).outputs[0]
             new = net("GeometryNodeStoreNamedAttribute", {0: new, "Name": name, "Value": v}, data_type=socket, domain=dom).outputs[0]
         new = habit(net, part, new) if habit else inked(net, mat, part, new) if o.type == "GREASEPENCIL" else mattes_lettres.teinte(net, mat, part, new) if mattes_lettres.on(o) else new
-        fine = [s[0] for (x, exact), s in src.items() if exact and mattes_texte.change(x)]
+        fine = [m for (x, exact, _h), s in src.items() for m in [s[0]] * (exact and mattes_texte.change(x)) + [flat(net, h) for _e, h in s[4]]]
         fin, new = mattes_texte.fines(net, new, fine, inside) if fine else (None, new)
         new = marks(new, "POINT" if any_soft else "FACE", True)
         new = join(net, new, marks(fin, "CORNER")) if fine else new

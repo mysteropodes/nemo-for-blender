@@ -698,6 +698,10 @@ p t_caches_exacts boites
 p t_caches_exacts boites2
 p t_caches_exacts anciens
 p t_caches_exacts exports
+l caches_halos formes
+l caches_halos textes
+l caches_halos reste
+l caches_halos exports
 f lettres_ecran
 l t_anglais_nouveautes
 l t_premiere_fois
