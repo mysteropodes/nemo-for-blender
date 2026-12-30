@@ -1,6 +1,6 @@
 # Every file
 
-The 910 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 917 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -95,6 +95,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `psd_lu.py` | Lire les octets d'un fichier Photoshop : compressions, descripteurs, couleurs |
 | `relations.py` | Ce que les traits d'un dessin sont les uns pour les autres : qui touche qui, à quel endroit et de quel côté |
 | `remarques.py` | Les commentaires à l'image : leur forme, et comment deux listes se réunissent sans rien perdre |
+| `reperes_compo.py` | Les repères de la compo : leur place, en pixels ou en pourcentage, et leur couleur |
 | `rig_math.py` | Les calculs de Shapper Pins, en pixels de calque : influences, déformation, bras à deux os, ressorts et vent |
 | `rig_zone.py` | Influences qui suivent la forme : la distance entre un point et un pin se mesure dans la matière, sans traverser le vide |
 | `rive_atelier.py` | L'atelier des calques Rive : un seul fil, à part, joue les .riv et écrit leurs images pendant qu'on travaille |
@@ -215,6 +216,7 @@ The comp, its layers, the effects, the render.
 | `dims.py` | Séparer les dimensions : X, Y et Z ont chacun leur ligne, leur chronomètre et leur courbe |
 | `dims_lues.py` | Dimensions séparées : lesquelles, et leur chronomètre |
 | `documents.py` | Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After |
+| `donnees.py` | Les tableaux de données du projet (JSON, CSV, TSV) : une expression les lit avec footage("tableau.csv") |
 | `dossier.py` | Un dossier et son contrôle : lire lequel va avec lequel |
 | `dossier_effets.py` | Les effets et l'opacité qu'un dossier transmet à son contenu : lesquels |
 | `dossier_ouvert.py` | Ouvrir un dossier : on n'y voit que lui, et il reçoit les calques créés pendant ce temps |
@@ -243,6 +245,7 @@ The comp, its layers, the effects, the render.
 | `expose_habit.py` | Un exemplaire porte ses réglages exposés (expose.py) : ses valeurs vont dans les reflets de ses calques, et ne remontent jamais à l'original |
 | `expose_propose.py` | Ce que le kit propose d'exposer tout seul : les textes, les couleurs que plusieurs calques partagent, les images fixes |
 | `expose_variantes.py` | Les variantes d'une compo : des séries de réglages qui portent un nom (une langue, une couleur, un client), rangées dans l'original et posées d'un clic sur n'importe quel exemplaire |
+| `expose_video.py` | Une vidéo échangée sur un exemplaire d'une compo (expose_habit.py) : le reflet lit l'autre fichier, à sa cadence et sur sa longueur, au moment où commence celle du modèle |
 | `expr.py` | Les deux expressions qu'on tape tous les jours dans After : wiggle et loopOut, posées sur les courbes de la propriété |
 | `expr_3d.py` | Les expressions des objets d'une scène 3D montrée dans une compo |
 | `expr_actif.py` | Ce qu'une expression sait d'un calque montré ou non, et d'une compo qui n'existe pas |
@@ -269,7 +272,7 @@ The comp, its layers, the effects, the render.
 | `follow.py` | Suivre un tracé : un calque attaché au début, à la fin ou à une position d'une forme, orienté dans le sens du chemin |
 | `fond_contour.py` | Le fond et le contour d'une forme ou d'un texte |
 | `footage.py` | Importer images, vidéos, séquences et sons comme des calques (fichier ou glisser-déposer) |
-| `formats.py` | Les documents que le kit sait ouvrir, par extension |
+| `formats.py` | Les documents que le kit sait ouvrir, par extension, et ce qu'on apprend d'un fichier sans l'ouvrir dans Blender |
 | `formes_coupe.py` | Couper un calque en ses formes, ses lettres ou ses lignes |
 | `fusion.py` | Les modes de fusion d'After, dans la vue et au rendu |
 | `fusion_ecran.py` | Les modes de fusion d'After, dans la vue : l'écran posé devant la caméra, et la petite scène à part de chaque calque d'effets |
@@ -370,7 +373,7 @@ The comp, its layers, the effects, the render.
 | `lecteur.py` | La partie « Blender sans Nemo Kit » de la vue : sans_kit.py la met bout à bout avec les formules de fusion_modes.py et la vue de fusion.py, et range le tout en clair dans le projet |
 | `legeres.py` | Les versions légères des vidéos lourdes : une copie plus petite, dont chaque image se lit seule, prend la place de la vidéo tant qu'on travaille |
 | `legeres_fils.py` | Fabriquer une version légère, dans un second Blender sans fenêtre ni kit : la vidéo se réduit image par image, dans un fichier où chacune se lit seule |
-| `lettres.py` | Plusieurs styles dans un même texte : la couleur, la taille et la police de quelques lettres |
+| `lettres.py` | Plusieurs styles dans un même texte : la couleur, la taille, la police, la hauteur et l'écart de quelques lettres |
 | `lettres_3d.py` | Les lettres d'un texte qui basculent et avancent en profondeur |
 | `lettres_choisies.py` | Pendant qu'on écrit : quelles lettres sont choisies, et leur donner un style |
 | `lettres_etirees.py` | Les lettres d'un texte qui s'étirent : en largeur ou en hauteur, ou dans un seul sens avec une traînée qui s'efface |
@@ -435,6 +438,7 @@ The comp, its layers, the effects, the render.
 | `paint.py` | Calque de peinture : des traits de Grease Pencil, convertis à la volée en vraie matière de calque |
 | `pair_span.py` | Un intervalle ouvert dans « Paires de traits » : qui va avec qui, ce qu'on impose à la main, et ce que cela donne |
 | `palette_biblio.py` | La bibliothèque de palettes : celles qu'on retrouve dans tous les projets |
+| `paragraphes.py` | Les retraits d'un texte : la première ligne de chaque paragraphe, ses deux bords, et l'espace entre deux paragraphes, en pixels |
 | `parents_commandes.py` | Multi Parent : ajouter, enlever, passer la main, choisir ce qui suit |
 | `parents_lecture.py` | De qui un calque dépend, prêt à montrer : ses parents, la part de chacun à l'image affichée, celui qui commande, et la chaîne au-dessus |
 | `parents_lus.py` | Multi Parent : lire les parents d'un calque, leur influence, et ce que chacun donne |
@@ -666,7 +670,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `explode.py` | Décomposer : un texte en lettres, mots ou lignes ; une forme en un calque par contour |
 | `export.py` | Exports prêts à l'emploi, dont ProRes 4444 avec transparence pour After |
 | `expose_choisir.py` | Choisir dans l'image ce qu'une compo laisse régler : on survole, le calque s'entoure ; on clique, ses réglages se cochent |
-| `expose_ops.py` | Les commandes des réglages exposés : exposer, ranger, revenir à l'original, lui envoyer une valeur, remplacer une image, garder et poser une variante |
+| `expose_ops.py` | Les commandes des réglages exposés : exposer, ranger, revenir à l'original, lui envoyer une valeur, remplacer une image ou une vidéo, garder et poser une variante |
 | `expose_police.py` | La police d'un exemplaire, prise dans un fichier |
 | `expose_tableau.py` | Le tableau des copies : une ligne par copie de la compo, une colonne par réglage exposé, et tout se règle sur place |
 | `expose_ui.py` | Le volet « Réglages exposés » |
@@ -731,6 +735,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `lasso_vue.py` | Ce que le lasso montre dans la vue : le tour en cours, ce qui est pris, son cadre et ses poignées |
 | `lecture_media.py` | La cadence d'une vidéo ou d'une suite d'images, et le nombre de fois qu'elle se lit de suite |
 | `legeres_ui.py` | Les versions légères des vidéos, à l'écran : les créer dans un second Blender pendant qu'on travaille, les montrer ou non, les jeter |
+| `lettres_fines.py` | Le détail d'un texte, dans le volet Texte : l'écart entre deux lettres, les exposants, les indices, les petites majuscules, et les retraits de paragraphe |
 | `lettres_ui.py` | Plusieurs styles dans un texte : la partie du volet Texte qui apparaît pendant qu'on écrit |
 | `lignes_prises.py` | Les lignes d'un calque : les trouver, les choisir, les pousser |
 | `liste_calque.py` | La liste de la timeline : la ligne d'un calque et celle d'un dossier, avec leurs colonnes de droite |
@@ -839,6 +844,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `projet_souris.py` | La souris dans le panneau Projet : ce qu'elle survole, ce qu'un clic fait de chaque chose dessinée par projet_dessin.py |
 | `ralenti_menage.py` | « Supprimer les ralentis inutilisés » : chaque réglage d'un ralenti écrit une nouvelle suite d'images, et l'ancienne reste sur le disque |
 | `ralenti_ui.py` | « Ralenti fluide… » : la fenêtre où on le règle, la barre d'avancement pendant que les images se fabriquent, puis la pose dans la compo (ralenti.py) |
+| `rechargement.py` | Un fichier modifié dans un autre logiciel se recharge tout seul : images, suites d'images, vidéos, sons, documents à calques et tableaux de données |
 | `remarques_pastille.py` | Les pastilles des commentaires passent devant les poignées du calque choisi : un clic dessus les ouvre, et s'arrête là |
 | `remarques_ui.py` | Commenter une image : le panneau « Commentaires », poser une remarque sur l'image, y dessiner, répondre, cocher ce qui est fait |
 | `remarques_vue.py` | Les commentaires montrés sur l'image et dans la timeline : la pastille numérotée à sa place, la note dessinée, et une marque à l'image du commentaire |
@@ -847,6 +853,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `rendu_fond.py` | Le rendu en arrière-plan : une copie du projet part dans un second Blender, sans fenêtre, et l'on continue à travailler dans le premier |
 | `rendu_fond_fils.py` | Le rendu en arrière-plan, côté second Blender : il ouvre la copie du projet, rend ce qu'on lui a confié et note où il en est |
 | `rendu_fond_ui.py` | Le rendu en arrière-plan, à l'écran : l'avancement dans la file de rendu et au-dessus de la compo, le bouton qui l'arrête, et le choix de rendre à part |
+| `reperes_ui.py` | Modifier un repère au clic droit : sa place, en pixels ou en pourcentage, son sens et sa couleur |
 | `reshape.py` | Modifier les lignes, une par une, dans un dessin comme dans un tracé à la plume |
 | `retard.py` | Le temps d'un rendu, une valeur tenue par une expression arrive à l'heure |
 | `retourner.py` | Retourner un calque à l'horizontale ou à la verticale, autour de son point d'ancrage |

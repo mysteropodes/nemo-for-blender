@@ -45,7 +45,9 @@ def actions(l, L):
     """Ce qu'on peut faire des éléments choisis"""
     l.operator_context = "INVOKE_DEFAULT"
     kinds = {x.kind for x in L}
-    if kinds & {"COMP", "SCENE", *P.MEDIA}:
+    if "DATA" in kinds:
+        l.operator("nemo_kit.project", text="Copier pour une expression", icon="COPYDOWN").do = "QUOTE"
+    if kinds & {"COMP", "SCENE", *P.MEDIA} - {"DATA"}:
         l.operator("nemo_kit.project_add", icon="ADD").key = ""
     if len(L) == 1 and P.montrable(L[0]):
         l.operator("nemo_kit.preview_media", icon="PLAY").key = L[0].key

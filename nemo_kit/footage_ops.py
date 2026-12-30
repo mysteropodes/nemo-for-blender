@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import convert, documents, formats, rive_calque, rive_vignettes, rive_volet
+from . import convert, documents, donnees, formats, rive_calque, rive_vignettes, rive_volet
 from .footage import ALL, IMG, MOV, SND, add_image, add_sound, keep, swap
 from .reperes import in_comp
 
@@ -64,7 +64,7 @@ class AK_OT_replace(_Fichiers, bpy.types.Operator):
 
 
 class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
-    "Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, ou une animation .fla. Glisser un fichier depuis son dossier marche aussi"
+    "Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi"
     bl_idname = "nemo_kit.import_footage"
     bl_label = "Importer"
     bl_options = {"REGISTER", "UNDO"}
@@ -181,6 +181,9 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
                     o, reste = rive_calque.ajoute(context, p)
                     rive_volet.dit(self, reste)
                     rive_vignettes.propose(context, o)
+                elif ext in formats.DATA:
+                    t = donnees.garde(p)
+                    self.report({"INFO"}, donnees.mode(donnees.nom(t)))
                 elif self.alone and ext in SND + IMG + MOV:
                     keep(p, self.sequence and ext in IMG)
                 elif ext in SND:

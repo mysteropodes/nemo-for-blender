@@ -3,7 +3,7 @@ import time
 import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lu, decor, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque, legeres
+from . import comp_layer as cl, comp_lu, decor, donnees, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque, legeres
 from .reperes import T, a_blender, in_comp
 from .shortcuts import prefs
 from .sous_souris import under
@@ -99,6 +99,8 @@ def lay(context, x, dest=None, anchor=None, after=False, frame=None, at=None):
         return cl.place(context, x.ids[0], dest, anchor, after, frame, at)
     if x.kind == "SCENE":                               # une scène 3D remplit la compo, vue par sa caméra : l'endroit où on la lâche ne compte pas
         return None if decor.refus(x.ids[0]) else decor.poser(scene, x.ids[0])
+    if x.kind == "DATA":                               # un tableau ne se montre pas : il se lit dans une expression
+        return None
     now = scene.frame_current
     if frame is not None and frame != now:
         scene.frame_set(frame)                          # une vidéo, un son commencent où est la tête de lecture
@@ -128,6 +130,8 @@ def lay_all(op, context, L, **q):
         if o is None:
             if x.kind == "SCENE":
                 op.report({"WARNING"}, decor.refus(x.ids[0]))
+            elif x.kind == "DATA":
+                op.report({"INFO"}, donnees.mode(x.name))
             continue
         projet_range.tint_layer(x, o)
         done.append(o)

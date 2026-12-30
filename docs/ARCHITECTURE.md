@@ -253,6 +253,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | File | Role |
 |---|---|
 | `expressions.js` | The After Effects expression language |
+| `donnees.js` | `footage()` in expressions: data tables read from JSON and CSV |
 | `dom.js` | After Effects as its scripts see it: project, comps, layers, properties, keys |
 | `scriptui.js` | ScriptUI windows and buttons |
 | `files.js` | ExtendScript: `$`, `File`, `Folder`, `system` |

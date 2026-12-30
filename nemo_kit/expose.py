@@ -4,7 +4,7 @@ Ce qu'en fait chaque exemplaire est dans expose_habit.py."""
 import math
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
-from . import aplats, expr_notes, fx_noeuds, fx_pile, fx_table, fx_unites, jeu, liens_lus, parents_lus, rive_options, source_text, temps_lecture, traj_cles
+from . import aplats, expr_notes, fx_noeuds, fx_pile, fx_table, fx_unites, jeu, liens_lus, parents_lus, rive_options, source_text, temps_lecture, temps_video, traj_cles
 from .comp import PX
 from .comp_lien import source
 from .comp_lu import comp_of
@@ -331,8 +331,8 @@ def why_not(o, p):
     if p == "location" and traj_cles.on(o):
         return "Cette position suit une trajectoire courbe : le chemin et la valeur se contrediraient"
     v = raw(o, p)
-    if p == IMG and v is not None and v.source not in {"FILE", "GENERATED"}:
-        return "Une vidéo ou une suite d'images ne s'échange pas encore : sa durée appartient au calque"
+    if p == IMG and v is not None and (temps_video.BAS in o or v.source not in {"FILE", "GENERATED", "MOVIE", "SEQUENCE"}):
+        return "Cette vidéo passe par des images de ralenti calculées pour elle : retirer le ralenti fluide, puis l'exposer"
     return "" if v is not None and shape(o, p) else "Ce réglage ne s'expose pas"
 
 

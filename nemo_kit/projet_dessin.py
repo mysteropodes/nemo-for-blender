@@ -64,7 +64,7 @@ def about(x):
         r = c.render
         return f"{r.resolution_x} × {r.resolution_y}, {r.fps / r.fps_base:g} i/s", f"Durée {tc.length(c, c.frame_end + 1 - c.frame_start)}"
     a = " · ".join(q for q in (V.size(x).replace("×", " × "), length(x)) if q)
-    return a or ("Son" if x.kind == "SOUND" else ""), used      # une suite dont rien n'est encore lu n'a pas de taille
+    return a or {"SOUND": "Son", "DATA": "Données"}.get(x.kind, ""), used      # une suite dont rien n'est encore lu n'a pas de taille
 
 
 # ---------------------------------------------------------------- petites pièces
@@ -96,6 +96,12 @@ def inside(p, x, x0, y0, x1, y1, r, u):
 
 
 def symbol(p, x, cx, cy, u, c):
+    if x.kind == "DATA":                                # un tableau : sa ligne de titres, et ses cases
+        p.rect(cx - u, cy + u * .35, cx + u, cy + u * .8, c, u * .15)
+        for k in (.05, -.35, -.75):
+            for a, b in ((-1, -.2), (0, 1)):
+                p.line([(cx + u * a, cy + u * k), (cx + u * b, cy + u * k)], c, 1.25)
+        return
     icon(p, {"COMP": "COMP", "SCENE": "CUBE", "IMAGE": "IMAGE", "MOVIE": "NEXT", "SEQUENCE": "IMAGE", "SOUND": "SOUND"}.get(x.kind, "IMAGE"), cx, cy, u, c)
 
 
@@ -111,7 +117,7 @@ def picture(p, x, x0, y0, x1, y1, r, fill, u):
         return True
     lost = x.key in P.known()[1]
     base = rgb(RED, .25) if lost else (*get_background(x.ids[0])[:3], 1.0) if x.kind == "COMP" else rgb(BG)
-    t = None if lost or x.kind == "SOUND" else pics.of(x)
+    t = None if lost or x.kind in {"SOUND", "DATA"} else pics.of(x)
     if t is None or not fill:
         p.rect(x0, y0, x1, y1, base if t is None else rgb(BG), r)
     if t:

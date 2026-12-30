@@ -36,7 +36,7 @@ def police(nom):
 
 def image(t, base=""):
     p = os.path.normpath(os.path.join(base, os.path.expanduser(t.strip().strip('"'))))
-    if not os.path.isfile(p) or not p.lower().endswith(footage.IMG):
+    if not os.path.isfile(p) or not p.lower().endswith(footage.IMG + footage.MOV):
         return None
     try:
         return footage.load(p)[0]

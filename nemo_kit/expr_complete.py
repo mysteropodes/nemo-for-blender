@@ -9,18 +9,19 @@ TIME = L("valueAtTime( velocityAtTime( speedAtTime( numKeys key( nearestKey( wig
 TR = L("position scale rotation opacity xPosition yPosition zPosition xRotation yRotation zRotation anchorPoint")
 SPACE = L("toComp( fromComp( toWorld( fromWorld( toCompVec( fromCompVec( toWorldVec( fromWorldVec( fromCompToSurface(")
 LAYER = L("transform effect( text index name width height inPoint outPoint startTime hasParent parent active enabled hasVideo hasAudio marker source sourceRectAtTime( sourceTime(")
-GLOBAL = L("time value thisComp thisLayer thisProperty velocity speed comp( posterizeTime( timeToFrames( framesToTime( timeToTimecode( linear( ease( easeIn( easeOut( clamp( random( gaussRandom( seedRandom( noise( "
+GLOBAL = L("time value thisComp thisLayer thisProperty velocity speed comp( footage( posterizeTime( timeToFrames( framesToTime( timeToTimecode( linear( ease( easeIn( easeOut( clamp( random( gaussRandom( seedRandom( noise( "
            "length( normalize( dot( cross( lookAt( degreesToRadians( radiansToDegrees( add( sub( mul( div( hexToRgb( rgbToHsl( hslToRgb( Math Object Array Number String Set Map JSON parseInt( parseFloat( isNaN( Infinity") + TIME + TR + LAYER + SPACE
 ARRAY = L("length map( filter( reduce( forEach( find( findIndex( findLast( some( every( includes( indexOf( slice( concat( join( flat( flatMap( fill( sort( reverse( toSorted( toReversed( toSpliced( with( at( push( pop( entries( keys( values(")
 STRING = L("length split( replace( replaceAll( padStart( padEnd( toUpperCase( toLowerCase( trim( includes( startsWith( endsWith( indexOf( slice( substring( charAt( charCodeAt( at( repeat( match( matchAll(")
 MEMBERS = {
+    "footage": L("sourceData sourceText dataValue( name"),
     "comp": L("layer( name width height duration frameDuration numLayers marker activeCamera pixelAspect displayStartTime bgColor"),
     "layer": LAYER + TR + SPACE, "transform": TR, "text": ["sourceText"], "prop": ["value", "velocity", "speed", "name"] + TIME, "key": L("time value index"),
     "marks": L("key( nearestKey( numKeys"), "mark": L("time comment duration index name"), "rect": L("left top width height"), "source": L("width height name"), "array": ARRAY, "string": STRING, "number": ["toFixed(", "toString("],
     "Math": L("abs( min( max( round( floor( ceil( trunc( sign( sqrt( cbrt( pow( hypot( sin( cos( tan( asin( acos( atan( atan2( exp( log( log2( log10( random( PI E"),
     "Object": L("keys( values( entries( fromEntries( groupBy( assign("), "Array": L("from( of( isArray("), "Number": L("isFinite( isInteger( parseFloat( MAX_VALUE EPSILON"), "Map": ["groupBy("], "JSON": L("parse( stringify("), "String": ["raw"],
 }
-KINDS = {"comp": "comp", "thisComp": "comp", "layer": "layer", "thisLayer": "layer", "parent": "layer", "activeCamera": "layer", "transform": "transform", "text": "text", "marker": "marks", "sourceRectAtTime": "rect", "source": "source",
+KINDS = {"footage": "footage", "sourceData": "array", "comp": "comp", "thisComp": "comp", "layer": "layer", "thisLayer": "layer", "parent": "layer", "activeCamera": "layer", "transform": "transform", "text": "text", "marker": "marks", "sourceRectAtTime": "rect", "source": "source",
          "thisProperty": "prop", "sourceText": "prop string", "key": "key", "nearestKey": "key", "name": "string", **{q: "prop array" for q in TR}, **{q: q for q in ("Math", "Object", "Array", "Number", "Map", "JSON", "String")},
          **{q: "array" for q in L("map filter slice concat toSorted toReversed toSpliced with sort reverse flat flatMap split keys values entries value valueAtTime velocity velocityAtTime toComp fromComp toWorld fromWorld")},
          **{q: "string" for q in L("replace replaceAll padStart padEnd toUpperCase toLowerCase trim substring charAt repeat join toFixed toString timeToTimecode")}, **{q: "number" for q in L("round floor ceil abs time index random linear ease clamp")}}
@@ -113,6 +114,8 @@ def suggest(text, pos, names, force=False):
             return start, pick(m[3], [(n, n, "Calque") for n in names("layer")])
         if e == "comp":
             return start, pick(m[3], [(n, n, "Compo") for n in names("comp")])
+        if e == "footage":
+            return start, pick(m[3], [(n, n, "Données") for n in names("file")])
         if e == "effect":
             return start, pick(m[3], [(n, n, "Effet") for n in names("effect", layer_of(text, link))])
         if e.startswith("loop"):

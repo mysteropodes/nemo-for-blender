@@ -13,7 +13,7 @@ import zipfile
 from . import langue, rangement
 
 HERE = os.path.join(os.path.dirname(__file__), "js")
-FICHIERS = "acorn.js", "operators.js", "expressions.js"      # ceux du calcul des expressions
+FICHIERS = "acorn.js", "operators.js", "donnees.js", "expressions.js"      # ceux du calcul des expressions
 _lib = None
 _entier = None                                          # les fichiers du calcul sont tous là ?
 _verrou = threading.Lock()                              # un script a son propre fil : il ne doit pas voir le moteur à moitié chargé

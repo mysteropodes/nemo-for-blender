@@ -4,6 +4,7 @@ import os
 import uuid
 import bpy
 from . import son_fondu, son_ralenti
+from .formats import readable  # noqa: F401
 from .reperes import T, in_comp
 
 PATH, LOW, HIGH = '["ak_db"]', -96.0, 24.0
@@ -14,15 +15,6 @@ _peaks, _todo = {}, []
 
 def pure(o):
     return bool(o and o.type == "EMPTY" and o.get("ak_son"))
-
-
-def readable(path):
-    """Ce fichier contient-il du son ?"""
-    import aud
-    try:
-        return aud.Sound(path).specs[1] > 0
-    except Exception:
-        return False
 
 
 def level(o):

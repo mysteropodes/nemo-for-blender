@@ -28,6 +28,9 @@ for fam, L_ in W.MODELS.items():
         e = expr_commandes.put(o, p, code); V = [lire(o, p, f) for f in range(1, 101, 3)]; exprs.remove(o, p); o.parent = None; bouge = len({str(v) for v in V}) > 1
         print("VU", fam, nom, V[0], V[8], V[12], V[20], V[-1]); ok(f"prête : {fam}, {nom}", e is None and len(nom) < 25 and len(dit) < 50 and (bouge or "size" in nom or fam in ("Échelle", "Scale")), (e, dit))
 ok("les réglages sont expliqués", all("//" in W.commented(c) for L_ in W.MODELS.values() for _n, _t, c in L_ if c.split(" = ")[0] in W.SAYS and c.split(" = ")[1][0] in "-.0123456789"))
+for nom, contenu in (("tableau.csv", "Nom,Name,Prix\nThe,Tea,3\nCafe,Coffee,12\n"), ("infos.json", '{"titre": "Bonjour"}')):      # les fichiers que ce vocabulaire nomme
+    with open(os.path.join(OUT, nom), "w", encoding="utf-8") as f_: f_.write(contenu)
+    ops.import_footage(filepath=os.path.join(OUT, nom))
 for k, L_ in W.WORDS.items():
     for code, dit in L_:
         q = code

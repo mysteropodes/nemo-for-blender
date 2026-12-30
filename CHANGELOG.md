@@ -7,6 +7,11 @@
 - **Tabs on the left of the panels**: *Window › Layout › Tabs on the Left* moves the tabs of the Nemo Kit panels to their left side, like Blender's Properties editor, with text or with icons. It applies to every project and to detached windows. The right side stays the default.
 - **Expressions on the objects of a 3D scene**: Alt+click the stopwatch of an object, a light or a camera of the 3D scene shown in your comp, and type. Positions are in meters, rotations are three angles in degrees, scale is in %. `thisComp.layer("Cube")` finds the object from any layer, and `thisComp.layer("Cube").toComp([0, 0, 0])` gives the place where the camera of the scene shows it: a text or a shape can follow it, image after image.
   Good to know: a property that already has a Blender driver is left alone, and `toComp` says so when the object follows a constraint other than *Track To* or *Damped Track*.
+- **Swap a video in a template**: an exposed image can now also be a video or an image sequence. Each placed copy plays its own file, at its own frame rate, starting at the same moment as the original, with its own sound. The time remapping, effects and keyframes of the template apply to it. A shorter video holds its last frame.
+- **Kerning, superscript, subscript, small caps and paragraph indents** for texts, in the *Text* panel. Two letters can be brought closer or pushed apart on their own; a whole text or a few selected letters take a superscript in one click. A paragraph gets a first-line indent, left and right indents, and space before the next one.
+- **Data tables in expressions**: import a JSON or CSV file, then read it with `footage("prices.csv").dataValue([0, 1])` or `footage("prices.json").sourceData`. The table is kept inside the project, and a renamed file is followed.
+- **Files changed on disk reload by themselves**: an image, a video, a sound, an Illustrator, Photoshop or PDF document, or a data table saved in another program updates in the comp. It can be turned off in the preferences.
+- **Guides in color and as a percentage**: right-click a guide to give it an exact place, in pixels or as a percentage of the comp, and its own color. A guide placed as a percentage keeps its place when the comp changes size.
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.

@@ -155,7 +155,7 @@ typing = Course("texte", "Écrire un texte", nothing, [
          lambda: at.pane("Propriétés", "AK_PT_text"), letters_size, None, a_text),
     Step("Change la police", font_words,
          lambda: at.pane("Propriétés", "AK_PT_text") + at.framed(), letters_font, lambda was, now: now[0] != was[0] and not now[1], a_text),
-], end="Double-clique sur un texte pour le corriger. En écrivant, ‹Cmd+Maj+haut› agrandit les lettres, ‹Alt+droite› les écarte.", tip="Écrire, terminer et régler un texte")
+], end="Double-clique sur un texte pour le corriger. En écrivant, ‹Cmd+Maj+haut› agrandit les lettres, ‹Alt+droite› les écarte. L'exposant et l'indice sont dans Propriétés.", tip="Écrire, terminer et régler un texte")
 
 
 # ================================================================ Effets et propriétés

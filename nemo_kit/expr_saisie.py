@@ -6,7 +6,7 @@ import time
 import traceback
 import blf
 import bpy
-from . import comp_layer, expr, expr_commandes, expr_complete, expr_notes, expr_valeurs, exprs, fx, fx_pile, js, liens_lus, links, reperes
+from . import comp_layer, donnees, expr, expr_commandes, expr_complete, expr_notes, expr_valeurs, exprs, fx, fx_pile, js, liens_lus, links, reperes
 from .machine import CMD
 from .reperes import T
 from .text_field import Field
@@ -254,6 +254,8 @@ class Edit:
             return [x.name for x in T().layers(bpy.context)]
         if kind == "comp":
             return [s.name for s in bpy.data.scenes if reperes.in_comp(s)]
+        if kind == "file":
+            return sorted(map(donnees.nom, donnees.tous()))
         st = [q for q in fx_pile.stack(o) if q[1] in fx.FX] if o else []
         if kind == "effect":
             return [fx_pile.title(o, i, k) for i, k, _on in st]

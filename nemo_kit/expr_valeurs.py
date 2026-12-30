@@ -8,6 +8,9 @@ from .decor_marques import ailleurs, rafraichit
 from .expr_notes import TEXT, _res, rec
 from .reperes import OPA, ROT, T
 
+WRONG = {"tableau": "Il faut un tableau entre crochets, par exemple [1, 2, 3]", "objet": "Il faut un objet entre accolades, par exemple {x: 0, y: 0}", "matrice": "Il faut des lignes de nombres, par exemple [[1, 0], [0, 1]]",
+         "lignes": "Toutes les lignes de la matrice doivent avoir le même nombre de valeurs", "valeur": "Seulement des nombres, des textes, true, false, null, des tableaux et des objets, sans calcul", "vide": "Il manque une valeur entre deux virgules"}
+
 
 def flat(v):
     return list(v) if hasattr(v, "__len__") and not isinstance(v, str) else v

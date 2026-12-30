@@ -49,6 +49,7 @@ def _low(G):
 def _restyle(context, o, G, at, fmt):
     """Un texte à plusieurs styles : les contours et la place de chaque lettre sont ceux de son style"""
     real, seen, M = lettres_pieces.corners(context, o), {}, lettres.marks(o)
+    L = lettres.styles(o)
     for i in list(G):
         key = o.data.body[i], M[i], tuple(fmt[i].values())
         if key not in seen:
@@ -59,7 +60,8 @@ def _restyle(context, o, G, at, fmt):
         S = seen[key]
         a = _low(S)
         if i in real:
-            at[i] = v = Vector((real[i].x - a[0], real[i].y - a[1], 0))
+            v = Vector((real[i].x - a[0], real[i].y - a[1], 0))
+            at[i] = Vector((v.x, v.y - (L[M[i] - 1][3][0] / 100 * o.data.size if M[i] else 0), 0))      # sa ligne de base, même si elle monte
             G[i] = [{"closed": q["closed"], "pts": [[p[0] + v, p[1] + v, p[2] + v, p[3]] for p in q["pts"]]} for q in S]
 
 

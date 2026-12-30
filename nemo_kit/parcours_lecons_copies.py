@@ -222,4 +222,4 @@ sharing = Course("exposes", "Une compo, plusieurs textes", two_cards, [
          lambda: at.label(card_row(1)), lambda: held(1), yes, lambda: open_text(0)),
     Step("Donne-lui son mot", "Écris le sien. Une seule compo à dessiner, autant de textes que de copies.",
          exposed, lambda: said(1), None, lambda: open_text(1)),
-], end="Une couleur, une image ou une position s'exposent aussi : clic droit sur le réglage, Exposer ce réglage.", tip="La même compo posée deux fois, avec un texte différent")
+], end="Une couleur, une image, une vidéo ou une position s'exposent aussi : clic droit sur le réglage, Exposer ce réglage.", tip="La même compo posée deux fois, avec un texte différent")

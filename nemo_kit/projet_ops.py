@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import comp_lu, peek, projet_liens, projet_ligne as V, projet_lu as P, projet_range as R, projet_vignettes as pics, reperes
+from . import comp_lu, donnees, exprs, peek, projet_liens, projet_ligne as V, projet_lu as P, projet_range as R, projet_vignettes as pics, reperes
 from .comp import drop_scene
 from .pixels import relit
 from .reperes import T
@@ -28,6 +28,7 @@ class AK_OT_project(bpy.types.Operator):
         ("FOLDER", "Nouveau dossier", "Un dossier, avec dedans les éléments choisis"),
         ("OUT", "Sortir du dossier", "Remonte les éléments choisis à la racine"),
         ("RELOAD", "Recharger le fichier", "Relit le fichier, s'il a changé sur le disque"),
+        ("QUOTE", "Copier pour une expression", "Copie de quoi lire ce tableau de données dans une expression"),
         ("REVEAL", "Montrer le fichier", "Ouvre le dossier où est le fichier"),
         ("USERS", "Choisir les calques qui s'en servent", "Dans la compo ouverte"),
         ("OPEN", "Tout déplier", "Montre le contenu de tous les dossiers"),
@@ -64,6 +65,14 @@ class AK_OT_project(bpy.types.Operator):
                 for i in x.ids:
                     if isinstance(i, bpy.types.Image):
                         relit(i)
+                    elif isinstance(i, bpy.types.Text):
+                        try:
+                            donnees.relit(i)
+                        except (ValueError, OSError) as e:
+                            self.report({"WARNING"}, str(e))
+                        exprs.chez(context.scene)
+        elif self.do == "QUOTE":
+            context.window_manager.clipboard = "\n".join(donnees.cite(x.name) for x in L if x.kind == "DATA")
         elif self.do == "REVEAL":
             x = next((x for x in L if os.path.exists(x.path)), None)
             if x is None:

@@ -1,7 +1,7 @@
 """Reprendre des calques, ou une compo entière, d'un autre projet : on regarde ce qu'il contient sans l'ouvrir, puis on en copie ce qu'on a choisi"""
 import os
 import bpy
-from . import bench, cadence, comp_layer, comp_lu, decor_marques, dossier, dossiers_lus, folders, precomp, renommer, sound
+from . import bench, cadence, comp_layer, comp_lu, decor_marques, donnees, dossier, dossiers_lus, folders, precomp, renommer, sound
 from .comp import drop_scene
 from .comp_cadre import ensure_frame
 from .comp_copie import loose
@@ -90,6 +90,7 @@ class Loan:
             if not old:
                 break
             bpy.data.batch_remove(old)
+        donnees.reprend(self.path, self.new("objects"))
 
 
 def settled():

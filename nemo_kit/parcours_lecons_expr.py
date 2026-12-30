@@ -82,7 +82,7 @@ writing = Course("expression", "Une expression", one_square, [
          field, formula, lambda was, now: now not in ("", was), written),
     Step("Éteins-la", "Clique sur le signe = : l'expression reste écrite, mais ne commande plus.",
          switch, shaking, off, written),
-], end="Le menu du champ range les mots à essayer. ‹Alt›+clic sur le chronomètre enlève l'expression.", tip="Écrire une formule à la place des clés")
+], end="Le menu du champ range les mots à essayer. ‹Alt›+clic sur le chronomètre enlève l'expression. Un tableau CSV ou JSON importé se lit ici aussi.", tip="Écrire une formule à la place des clés")
 
 
 # ================================================================ Un chemin dessiné à la souris

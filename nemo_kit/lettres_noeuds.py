@@ -34,15 +34,15 @@ def _advance(net):
     return net("GeometryNodeSwitch", {0: goes, 1: own, 2: m("SUBTRACT", at(x, "FLOAT"), x)}, input_type="FLOAT").outputs[0]
 
 
-def sockets(k, f, base):
+def sockets(k, f, base, fin=False):
     """Les prises : le texte lui-même, le style de chaque lettre (deux chiffres par lettre), puis les styles et leurs polices"""
     out = [*(base if f else ()), ("Lettres", "String"), ("Ancrage", "Float")]
     for n in range(1, k + 1):
-        out += [(f"Couleur {n}", "Color"), (f"Grandeur {n}", "Float"), (f"Fonte {n}", "Int")]
+        out += [(f"Couleur {n}", "Color"), (f"Grandeur {n}", "Float"), (f"Fonte {n}", "Int"), *([(f"Montée {n}", "Float"), (f"Écart {n}", "Float")] if fin else ())]
     return out + [(f"Autre police {n}", "Font") for n in range(1, f + 1)]
 
 
-def body(k, f, road):
+def body(k, f, road, fin=False):
     """Les nœuds de k styles et f polices en plus de celle du calque ; road : ce qui écrit les lettres d'un texte posé sur un tracé, ou None"""
     def make(net, geo, I):
         m = net.math
@@ -62,6 +62,11 @@ def body(k, f, road):
         old = _advance(net)
         new = _pick(net, face, [old, *[here(g, _advance(net), "FLOAT") for g in others]], "FLOAT") if others else old
         new = m("MULTIPLY", new, size)
+        if fin:                                         # l'écart réglé à la main pousse la suite de la ligne ; après la dernière lettre, il n'y a rien à pousser
+            suite = net("GeometryNodeFieldAtIndex", {"Index": m("ADD", idx, 1.0), "Value": lig}, data_type="INT", domain="INSTANCE").outputs[0]
+            bout = net("GeometryNodeFieldMinAndMax", {0: idx}, data_type="INT", domain="INSTANCE").outputs["Max"]
+            pousse = m("MULTIPLY", m("LESS_THAN", idx, bout), m("COMPARE", suite, lig, .1))
+            new = m("ADD", new, m("MULTIPLY", pousse, _pick(net, code, [0.0, *[I[f"Écart {n}"] for n in range(1, k + 1)]], "FLOAT")))
         run = lambda v, g: net("GeometryNodeAccumulateField", {"Value": v, **({"Group ID": g} if g is not None else {})}, data_type="FLOAT", domain="INSTANCE").outputs
         ends = lambda v: net("GeometryNodeFieldMinAndMax", {0: v, 1: lig}, data_type="FLOAT", domain="INSTANCE").outputs
         before, was = run(new, lig), run(old, lig)
@@ -71,6 +76,8 @@ def body(k, f, road):
         fresh = m("SUBTRACT", 1.0, m("COMPARE", prev(lig, "INT"), lig, .1))
         room = m("MULTIPLY", m("MULTIPLY", fresh, m("SUBTRACT", ends(size)["Max"], 1.0)), m("SUBTRACT", prev(y, "FLOAT"), y))
         to = net.xyz(to, m("SUBTRACT", y, run(room, None)["Leading"]), 0.0)
+        if fin:
+            to = net.vec("ADD", to, net.xyz(0.0, _pick(net, code, [0.0, *[I[f"Montée {n}"] for n in range(1, k + 1)]], "FLOAT"), 0.0))
         # tout est mesuré avant de bouger
         keep = [("ak_sz", size, "FLOAT"), ("ak_sf", face, "INT"), ("ak_sv", to, "FLOAT_VECTOR"), (COL, tint, "FLOAT_COLOR")]
         for name, v, kind in keep:
@@ -97,5 +104,5 @@ def body(k, f, road):
     return make
 
 
-def tree(k, f, road, base):
-    return text_noeuds._tree(f"Styles de lettres {k}-{f}{' sur tracé' if road else ''}", sockets(k, f, base), body(k, f, road))
+def tree(k, f, road, base, fin=False):
+    return text_noeuds._tree(f"Styles de lettres {k}-{f}{' fins' if fin else ''}{' sur tracé' if road else ''}", sockets(k, f, base, fin), body(k, f, road, fin))

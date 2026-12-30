@@ -8,7 +8,7 @@
 "Dans Propriétés, coche Garder la transparence du dessous : le soleil ne dépasse plus du ciel.": "在“属性”中勾选“保留下层透明度”：太阳不再超出天空。",
 "Donne un effet": "添加效果",
 "Donne-le par la timeline": "通过时间轴添加",
-"Double-clique sur un texte pour le corriger. En écrivant, ‹Cmd+Maj+haut› agrandit les lettres, ‹Alt+droite› les écarte.": "双击文本即可修改。输入时，‹Cmd+Shift+Up› 放大字母，‹Alt+Right› 加大字距。",
+"Double-clique sur un texte pour le corriger. En écrivant, ‹Cmd+Maj+haut› agrandit les lettres, ‹Alt+droite› les écarte. L'exposant et l'indice sont dans Propriétés.": "双击文本即可修改。输入时，‹Cmd+Shift+Up› 放大字母，‹Alt+Right› 加大字距。上标和下标位于“属性”中。",
 "Double-le": "复制它",
 "Effets : gestes rapides": "效果：快捷操作",
 "Enlève la copie": "删除副本",

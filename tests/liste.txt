@@ -13,6 +13,8 @@ l t_noms_texte
 l t_rive_lecteur
 l t_rive_options
 l t_relit
+l t_rechargement
+l t_donnees
 l t_script_premier
 l t_ombres
 l t_effets_justes
@@ -24,6 +26,8 @@ f nommer_ecran 1
 f nommer_ecran 2
 f viewer
 f regles
+f reperes_ecran
+l t_reperes
 f plume
 f plume_choix
 f points_souris
@@ -134,6 +138,11 @@ p t_expose anime
 p t_expose niveaux
 p t_expose divers
 p t_expose gestes
+p t_expose_video video
+p t_expose_video fixe
+p t_expose_video geste
+p t_expose_video suite
+p t_expose_video temps
 p t_modeles police
 p t_modeles propose,texte
 p t_modeles lot
@@ -693,6 +702,11 @@ l t_traj_main
 f traj_main_ecran
 l t_lettres
 l t_lettres_choisies
+p t_texte_fin paires
+p t_texte_fin hauteur
+p t_texte_fin majuscules
+p t_texte_fin retraits
+f texte_fin_ecran
 l t_lettres_3d
 l t_lettres_etirees
 l t_curseur_frappe
@@ -868,3 +882,4 @@ l t_effets_entree
 f t_film_effets_ecran
 f t_film_pile_ecran plat
 f t_film_pile_ecran volume
+p t_sans_kit petits_manques

@@ -3,7 +3,7 @@ import os
 import shutil
 import time
 import bpy
-from . import legeres, projet_lu as P, sound
+from . import donnees, legeres, projet_lu as P, sound
 from .pixels import relit
 
 LIMIT = 20.0                                            # secondes : un disque entier choisi par erreur ne bloque pas Blender plus longtemps
@@ -16,7 +16,9 @@ def point(x, path):
         if o.get("ak_son") and P.full(o["ak_son"]) == old:
             o["ak_son"] = path
     for i in x.ids:
-        if i.library is None and isinstance(i, (bpy.types.Image, bpy.types.Sound)):
+        if isinstance(i, bpy.types.Text):
+            donnees.pointe(i, path)
+        elif i.library is None and isinstance(i, (bpy.types.Image, bpy.types.Sound)):
             if isinstance(i, bpy.types.Image):
                 legeres.rend(i)
             i.filepath = path
@@ -69,6 +71,12 @@ def recover(folder):
 def replace(x, path):
     """Un autre fichier partout où celui-ci sert : chaque calque garde sa place, ses clés et ses effets → (calques changés, ce qui n'a pas marché)"""
     from .footage import swap
+    if x.kind == "DATA":
+        try:
+            point(x, path)
+        except (ValueError, OSError) as e:
+            return 0, str(e)
+        return 1, ""
     uses, _lost = P.known(True)
     n, said, home, label = 0, "", x.home, x.label if x.chosen_label else None
     for s, o in uses.get(x.key, ()):
@@ -99,10 +107,12 @@ def remove(x):
             bpy.data.images.remove(i)
         elif isinstance(i, bpy.types.Sound):
             bpy.data.sounds.remove(i)
+        elif isinstance(i, bpy.types.Text):
+            bpy.data.texts.remove(i)
 
 
 def leftovers():
-    return [x for x in P.media() if P.idle(x) and any(isinstance(i, (bpy.types.Image, bpy.types.Sound)) and i.library is None for i in x.ids)]
+    return [x for x in P.media() if P.idle(x) and any(isinstance(i, (bpy.types.Image, bpy.types.Sound, bpy.types.Text)) and i.library is None for i in x.ids)]
 
 
 # ---------------------------------------------------------------- rassembler
@@ -190,6 +200,11 @@ class elsewhere:
             if to:
                 self.was.append((s, "filepath", s.filepath))
                 s.filepath = to
+        for t in donnees.tous():
+            to = self.moved.get(donnees.chemin(t))
+            if to:
+                self.was.append((t, donnees.CLE, t[donnees.CLE]))
+                t[donnees.CLE] = to
         for x in [o for o in bpy.data.objects if o.get("ak_son")] + [q for s in bpy.data.scenes if s.sequence_editor for q in s.sequence_editor.strips_all if q.get("ak_de")]:
             k = "ak_son" if isinstance(x, bpy.types.Object) else "ak_de"
             to = self.moved.get(P.full(x[k]))
@@ -200,7 +215,7 @@ class elsewhere:
     def __exit__(self, *_a):
         COPY.remove(self)
         for x, k, v in reversed(self.was):
-            if k in {"ak_son", "ak_de"}:
+            if k in {"ak_son", "ak_de", donnees.CLE}:
                 x[k] = v
             else:
                 setattr(x, k, v)

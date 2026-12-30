@@ -5,7 +5,7 @@ import json
 import math
 import re
 import bpy
-from . import expose, fx_noeuds, source_text, temps_lecture
+from . import expose, expose_video as video, fx_noeuds, source_text, temps_lecture
 from .comp_empreinte import _moving, _rna, sign
 from .comp_lien import links, scan
 from .comp_lu import HABIT, SEEN, comp_of
@@ -179,7 +179,10 @@ def push(scene, k, e):
             put(x, p, c.axes, expose.from_view(e, x, p, c.axes, v))
         elif v is not None and x in back:
             a, b = back[x].data, x.data                 # la place de l'image, telle qu'on la voit ici
-            fx_noeuds.image_node(x).image = v
+            if video.concerne(x, v):
+                video.envoie(x, v)
+            else:
+                fx_noeuds.image_node(x).image = v
             if a != b and x.type == "MESH":
                 for q, r in zip(a.vertices, b.vertices):
                     r.co = q.co
@@ -263,8 +266,11 @@ def _share(m, x):
 def _fit(m, x, img, cover):
     """L'image prend la place de l'ancienne sans se déformer : entière, ou en la remplissant"""
     old = fx_noeuds.image_node(x).image
-    (w0, h0), (w, h) = old.size, img.size
-    fx_noeuds.image_node(m).image = img
+    (w0, h0), (w, h) = video.taille(old), video.taille(img)
+    if video.concerne(x, img):
+        video.habille(m, x, img)
+    else:
+        fx_noeuds.image_node(m).image = img
     if not (w0 and h0 and w and h) or m.type != "MESH" or abs(w0 * h - w * h0) < 1e-6:
         return
     _share(m, x)
@@ -358,10 +364,12 @@ def _strip(m, x, h, to, now=False):
             deep |= _share(m, x)
             if m.data != x.data:
                 m.data.font = x.data.font if now else bpy.data.fonts.get(was or "") or x.data.font
+        elif p == IMG and video.autre(m, x):
+            deep = video.rend(m, x, now) | _share(m, x) or deep
         elif p == IMG:
             n, img = fx_noeuds.image_node(m), bpy.data.images.get(was or "") if not now else None
             img = img or fx_noeuds.image_node(x).image
-            if n is not None and n.image != img:
+            if n is not None and not video.pareil(n.image, img):
                 n.image = img
                 deep |= _share(m, x)
         else:
@@ -417,9 +425,8 @@ def before(k, link, nodes=()):
             now, e = raw(m, p, axes), E.get(num)
             if e is None or way == DRIVEN or now is None or way == FOLLOW and expose.moving(x, p):
                 continue
-            if p == IMG and now.source not in {"FILE", "GENERATED"}:
-                continue
-            if not same(plain(now), v[0] if p == IMG and isinstance(v, list) else v):
+            v = v[0] if p == IMG and isinstance(v, list) else v
+            if not (video.inchangee(now, v) if p == IMG else same(plain(now), v)):
                 give(k, e, now if p in NUS else expose.to_view(e, x, p, axes, now))
                 done = True
         own = _own_text(h["e"])

@@ -1,6 +1,6 @@
 """Clics d'After dans la compo : le rectangle qui choisit les calques, et le menu du calque au clic droit"""
 import bpy
-from . import calques_dessous, nuls_points_ui
+from . import calques_dessous, nuls_points_ui, reperes_ui
 from .outil_actif import current
 from .tools import under
 from .units import T, comp_view
@@ -39,6 +39,9 @@ class AK_OT_view_menu(bpy.types.Operator):
     def invoke(self, context, event):
         if nuls_points_ui.take(context, event.mouse_region_x, event.mouse_region_y):
             bpy.ops.wm.call_menu(name="AK_MT_nuls_point")
+            return {"FINISHED"}
+        if reperes_ui.take(context, event.mouse_region_x, event.mouse_region_y):
+            bpy.ops.wm.call_menu(name="AK_MT_guide")
             return {"FINISHED"}
         was, at = context.selected_objects, (event.mouse_region_x, event.mouse_region_y)
         active = context.view_layer.objects.active
