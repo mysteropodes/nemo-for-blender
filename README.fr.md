@@ -7,6 +7,7 @@
 **[▶ Voir la bande-annonce, avec le son (47 s)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Aide](https://mysteropodes.github.io/nemo-for-blender/fr/)**
 
 [![Rejoins-nous sur Discord](https://img.shields.io/badge/Discord-Rejoins--nous-5865F2?logo=discord&logoColor=white)](https://discord.gg/r28KY7h8a)
+[![Nos vidéos sur YouTube](https://img.shields.io/badge/YouTube-Nos%20vid%C3%A9os-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@NemoKitBlender)
 [![Téléchargements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmysteropodes%2Fnemo-for-blender%2Fcompteur%2Fcompteur.json&label=t%C3%A9l%C3%A9chargements)](../../releases/latest)
 
 **La puissance de Blender, la simplicité d'un logiciel de motion design.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
