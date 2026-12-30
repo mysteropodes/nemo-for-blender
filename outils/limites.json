@@ -1,6 +1,8 @@
 {
  "etages": {
   "calcul": [
+   "zones_feuille",
+   "zones_paires",
    "palette_fichiers",
    "perspective",
    "perspective_vue",
@@ -319,6 +321,7 @@
    "import_fla",
    "import_psd",
    "import_svg",
+   "coloriage",
    "correction",
    "inbetween",
    "index",
@@ -554,6 +557,7 @@
    "fenetre_rendu",
    "canvas",
    "cells_ui",
+   "coloriage_ui",
    "correction_ui",
    "cle_valeur",
    "clic_dossier",
@@ -694,6 +698,7 @@
    "parcours_gestes",
    "parcours_lecons",
    "parcours_lecons_2d",
+   "parcours_lecons_coloriage",
    "parcours_lecons_decor",
    "parcours_lecons_3d",
    "parcours_lecons_calques",

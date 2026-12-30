@@ -503,6 +503,7 @@ g objets3d
 g matiere3d
 g cycle
 g couleur
+g coloriage
 g decor
 g cadres
 g chercher
@@ -753,6 +754,11 @@ f retouche_ecran
 p t_suivi_zone
 p t_retard
 l t_correction
+l t_coloriage suite
+l t_coloriage cas
+l t_coloriage fiche
+l t_coloriage partout
+f coloriage_ecran
 f correction_ecran
 f legeres_ecran
 l t_lumieres

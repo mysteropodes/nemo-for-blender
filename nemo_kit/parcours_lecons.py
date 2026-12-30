@@ -9,6 +9,7 @@ from .parcours_lecons_2d import color, cycle
 from .parcours_lecons_cache import adjusting, matting
 from .parcours_lecons_calques import blending, masking, nesting, points
 from .parcours_lecons_cherche import finding
+from .parcours_lecons_coloriage import following
 from .parcours_lecons_copies import cloning, shading, sharing
 from .parcours_lecons_3d import material3d, objects3d
 from .parcours_lecons_decor import backdrop, framing
@@ -358,7 +359,7 @@ THEMES = [("Premiers pas", [tour, finding]),
           ("Composition", [seeing, display, blending, matting, sharing, rendering]),
           ("Outils", [choosing, drawing, pen, points, masking, bending, typing, underlining, writing, keying, letters_in, swatches]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, presets]),
-          ("Animation 2D", [frames2d, cutting, between, cycle, color, backdrop, framing]),
+          ("Animation 2D", [frames2d, cutting, between, cycle, color, following, backdrop, framing]),
           ("3D", [lighting, filming, objects3d, material3d])]
 COURSES = {}
 

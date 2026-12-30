@@ -4,6 +4,7 @@
 
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Color the rest from one drawing**: in 2D Animation, color one drawing with the paint bucket, then click *From This Drawing* in Properties. All the others take its colors, even redrawn by hand, moved, turned or made of other strokes. A color model sheet on another layer works too, in one or several poses. The areas it is not sure of get an orange mark, and two arrows take you from one to the next. What you colored yourself is never touched. A new guided lesson shows it: *Color From One Drawing*.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.

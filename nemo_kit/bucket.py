@@ -10,9 +10,9 @@ from . import accord, anim2d, fill2d, inbetween, liens, paint, pairing, tint, tr
 from .comp import PX
 from .reperes import T, in_comp
 
-SEED, COL2, D0, D1, SHUT, ZONE = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture", "pot_zone"
+SEED, COL2, D0, D1, SHUT, ZONE, AUTO = "pot_graine", "pot_couleur2", "pot_debut", "pot_fin", "pot_fermeture", "pot_zone", "pot_auto"      # AUTO : posé tout seul, voir coloriage.py
 TEINTES = "teinte_fond", "teinte_fin"                   # la teinte de palette de l'aplat, et celle du bout de son dégradé (teintes_dessin.py)
-KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT", **dict.fromkeys(TEINTES, "INT")}
+KIND = {SEED: "FLOAT_VECTOR", COL2: "FLOAT_COLOR", D0: "FLOAT_VECTOR", D1: "FLOAT_VECTOR", SHUT: "INT", ZONE: "INT", AUTO: "INT", **dict.fromkeys(TEINTES, "INT")}
 TYPES = ("FLAT", "LINEAR", "RADIAL")
 drag = {"o": "", "line": None, "path": [], "links": [], "miss": None}      # ce que la vue montre pendant et après le geste
 apart = []                                              # le calque de couleur s'annonce ici : (est-ce pour lui ?, son clic, ses commandes) — voir couleur.py
