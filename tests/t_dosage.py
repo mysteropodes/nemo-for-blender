@@ -32,9 +32,9 @@ def visible(p): return np.clip(p, 0, 1) ** (1 / 2.2)
 def ecart(p, q): return float(np.abs(visible(p) - visible(q)).mean() * 255)
 
 
-def calque(quoi):
+def calque(quoi, eevee=False):
     compo(W, H, (.05, .05, .08)); sc.eevee.taa_render_samples = 32
-    if not os.environ.get("EEVEE"): sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.transparent_max_bounces, sc.cycles.use_adaptive_sampling, sc.cycles.pixel_filter_type = "CYCLES", 16, False, 32, False, "BOX"
+    if not (eevee or os.environ.get("EEVEE")): sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.transparent_max_bounces, sc.cycles.use_adaptive_sampling, sc.cycles.pixel_filter_type = "CYCLES", 16, False, 32, False, "BOX"
     sc.render.compositor_device = "CPU"
     from bl_ext.user_default.nemo_kit.footage import add_image
     if quoi in ("image", "effets"): add_image(C, PHOTO)
@@ -53,11 +53,12 @@ FORTS = {"hue": dict(teinte=120), "bright": dict(lum=30), "expo": dict(expo=1), 
 DEPLACE = pose.BORD_FAIT                                # sur une forme, un effet dosé ne fait qu'une partie du chemin : ce n'est pas un mélange d'images
 SANS = {"lut", "couche", "disp", "curves", "minmax_"}   # rien à voir sans un fichier, un autre calque ou une courbe
 REMPLACE = {"grains", "spectrum", "scope"}
+LOURD = {"metal"}                                      # sa matière, une fois dosée, est trop longue pour Cycles : EEVEE, celui du kit
 HASARD = {"grain", "blur", "dblur", "rblur", "inner", "relief", "rough"}
 
 
 def essaie(quoi, sorte):
-    o = calque(quoi)
+    o = calque(quoi, quoi == "image" and sorte in LOURD)
     if not fx_pile.fits(o, sorte) or not pose.peut(o, sorte): return
     if sorte in REMPLACE or (quoi, sorte) == ("forme", "reseau"): o.hide_render = True            # ils remplacent le calque par leur dessin : dosés, c'est ce dessin qui s'efface
     nu = vu("nu"); o.hide_render = False; i = fx.add(C, o, sorte); q = {s[0]: s for s in fx.FX[sorte][3]}
@@ -73,7 +74,7 @@ def essaie(quoi, sorte):
     tol = 2.2 if sorte in HASARD else 1.2
     a, b = ecart(m[0], nu), ecart(m[100], plein); ok(f"{nom} : 0 % rend le calque nu, 100 % l'effet entier", a < tol and b < tol, (round(a, 2), round(b, 2), "effet", round(fort, 1)))
     if not (sorte in DEPLACE and not pose.image_seule(o, sorte) and quoi != "effets"):
-        clair = (np.maximum(plein, nu)[..., :3] < .98).all(-1); e = ecart(m[40][clair], (nu * .6 + plein * .4)[clair])      # une image enregistrée ne va pas au-delà du blanc; ok(f"{nom} : 40 % mêle les deux", e < tol, round(e, 2))
+        clair = (np.maximum(plein, nu)[..., :3] < .98).all(-1); e = ecart(m[40][clair], (nu * .6 + plein * .4)[clair]); ok(f"{nom} : 40 % mêle les deux", e < tol, round(e, 2))      # une image enregistrée ne va pas au-delà du blanc
         a, b = ecart(coupe[dedans], plein[dedans]), ecart(coupe[dehors], nu[dehors]); ok(f"{nom} : la zone s'arrête à l'ellipse", a < tol and b < tol, (round(a, 2), round(b, 2)))
     pose.retourne(o, i); regle(o, i, "effet", 100); e = vu("envers"); os.environ.get("GARDE") and os.replace(f"{OUT}/envers.png", f"{OUT}/{quoi}_{sorte}_envers.png"); pose.retire(o, i); f = vu("retire")
     ok(f"{nom} : dosage enlevé, l'effet est comme avant", ecart(f, plein) < tol and not [k for k in o.keys() if k.startswith(f"fx{i}_z_")], round(ecart(f, plein), 2))
