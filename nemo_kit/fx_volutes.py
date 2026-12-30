@@ -2,7 +2,7 @@
 from . import fx_plus
 from .fx_lecture import range_, silhouette
 from .fx_papier import noise
-from .fx_plus import N, dist, lum, seen, times
+from .fx_plus import N, dist, grey, lum, seen, times
 from .fx_remue import rand, tic, turning
 
 
@@ -64,6 +64,7 @@ def lignes(net, v, x, y):
 
 
 def holo(L):
+    """Fait de lumière : les ombres laissent voir derrière, les clairs brûlent, le contour brille et déborde un peu"""
     net, v = L.net, L.v
     line, sweep, blink = lignes(net, v, L.x, L.y)
     now, k = tic(net, 12), v("brouille")
@@ -75,20 +76,24 @@ def holo(L):
         c, w = L.at(X + d, L.y)
         parts.append((L.clarte(c), w))
     a = parts[1][1]
-    if L.forme:
-        edge = N(net, 0.0)
-    else:
-        s = L.soft(4.0, silhouette)[1]
-        edge = (s * (1 - s) * 4).least(0) ** 1.5
-    r, g, b = (p[0] for p in parts)
-    tone = net.xyz((r * .75 + edge * .5).v, (g * .95 + edge * .5).v, (b * 1.05 + edge * .5).v)
-    c = net.vec("MULTIPLY", tone, net.vec("ADD", times(net, L.col("couleur"), 1.25), (.05, .05, .05)))
-    c = times(net, c, line * blink * (1 + sweep * .8) * v("force") * .01)
-    clear = (.35 + g * .65 + edge * .4).most(1) * (.55 + line * .45)
+    edge, glow = N(net, 0.0), N(net, 0.0)
+    if not L.forme:
+        s = L.soft(7.0, silhouette, (X, L.y))[1]
+        edge = (s * (1 - s) * 4).least(0) ** 1.4
+        glow = L.soft(38.0, silhouette, (X, L.y))[1] * (1 - a) * .42
+    neige = 1 + (rand(net, (L.x / 2).floor(), (L.y / 2).floor(), tic(net, 24))[0] - .5) * v("scintille") * .0055
+    r, g, b = ((p[0] ** 1.5) * 1.25 + .07 for p in parts)
+    tone = net.xyz((r * .8).v, g.v, (b * 1.1).v)
+    tint = L.col("couleur")
+    c = net.vec("MULTIPLY", tone, net.vec("ADD", times(net, tint, 1.35), (.05, .05, .05)))
+    c = net.vec("ADD", c, times(net, net.vec("ADD", times(net, tint, .8), (.12, .12, .12)), edge * .75 + glow * 1.5))
+    c = net.vec("ADD", c, grey(net, (g ** 3) * .28))        # les plus clairs tirent vers le blanc
+    c = times(net, c, line * blink * neige * (1 + sweep * .9) * v("force") * .01)
+    clear = (.16 + g * .8 + edge * .6).most(1) * (.5 + line * .5)
     keep = 1 - v("transparence") * .01 * (1 - clear)
     whole = a.least(parts[0][1]).least(parts[2][1])
     k = v("melange") * .01
-    return net.mix(k.v, c, L.src), whole * keep * (1 - k) + L.a * k
+    return net.mix(k.v, c, L.src), (whole * keep).least(glow * v("force").most(100) * .01) * (1 - k) + L.a * k
 
 
 # ---------------------------------------------------------------- garder une couleur

@@ -1,12 +1,14 @@
-"""Ce qui fait partir, arriver ou bouger un calque, arrivé avec la 0.9 : la page qui tourne, l'encre qui s'étale, la poussière, les pixels triés, la secousse de caméra"""
+"""Ce qui fait partir, arriver ou bouger un calque, arrivé avec la 0.9 : la page qui tourne, l'encre qui s'étale, les pixels triés, la secousse de caméra"""
 import math
 from . import fx_plus
 from .comp import PX
 from .fx_bend import BODY, box, deform
+from .fx_feuille import grain
 from .fx_lecture import flat, range_
 from .fx_papier import noise
-from .fx_plus import N, dist, times, turned, xy
+from .fx_plus import N, dist, grey, times, turned, xy
 from .fx_remue import clock, rand, tic
+from .fx_studio import pave
 from .fx_verre import over
 
 
@@ -22,16 +24,20 @@ def page(L):
     flatpart, roll = d.under(0), d.under(R)
     # ce qu'on voit de dos : le haut du tube, puis la page couchée après avoir fait le demi-tour
     s = flatpart * (math.pi * R - d) + (1 - flatpart) * ((math.pi - th) * R)
-    back, a = L.at(L.x + (s - d) * nx, L.y + (s - d) * ny)
-    k = v("transparence") * .01
-    back = net.vec("ADD", times(net, back, k), times(net, net.vec("MULTIPLY", L.col("dos"), (1, 1, 1)), a * (1 - k)))
-    shine = .66 + d.span(R * -2.2, R * .35, True) * .42 - d.span(R * .45, R, True) * .5
-    back, a = times(net, back, shine), a * roll
+    X, Y = L.x + (s - d) * nx, L.y + (s - d) * ny
+    back, a = L.at(X, Y)
+    k, dark = v("transparence") * .01, v("ombre") * .01
+    back = net.vec("ADD", times(net, back, k), times(net, L.col("dos"), a * (1 - k)))
+    q = (d / R).least(-3).most(1)                       # le papier tourne : il s'éclaire en montant, puis file dans l'ombre
+    rond = (1 - (q * q)).least(0).root()
+    shine = .9 - q.span(-3, -.9, True) * .13 + (1 - abs(q + .1).span(0, .85, True)) * .2 - (1 - rond) * q.over(0) * .58
+    back, a = times(net, back, shine * (1 + grain(net, X, Y) * .8)), a * roll
     # ce qu'on voit de face : la page à plat, puis le pied du tube
     front, b = L.at(L.x + (th * R - d) * nx * (1 - flatpart), L.y + (th * R - d) * ny * (1 - flatpart))
-    dark = v("ombre") * .01
-    front, b = times(net, front, 1 - (d.span(R * -2.4, 0, True) * flatpart * .5 + (1 - flatpart) * .4) * dark), b * roll
-    shade = (1 - d.span(R * .5, R * 3.4, True)) * (1 - flatpart) * dark * .6 * v("fin").over(.01)
+    out = pave(X, Y, N(net, L.w * .5), N(net, L.h * .5), 0.0).least(0)      # à quelle distance du bord de la page retournée
+    porte = 1 - (1 - (1 - out.span(0, R * .75, True)) ** 1.6 * .5) * (1 - (1 - out.span(0, 5, True)) * .28)
+    front, b = times(net, front, 1 - ((porte * flatpart) + (1 - flatpart) * (.42 + q.least(0) * .4)) * dark), b * roll
+    shade = ((1 - d.span(R * .4, R * 3.6, True)) ** 1.5 * .72 + (1 - d.span(R * .85, R * 1.35, True)) * .3) * (1 - flatpart) * dark * v("fin").over(.01)
     c, w = over(L, (0, 0, 0), shade * L.a, times(net, front, roll), b)
     c, w = over(L, c, w, times(net, back, roll), a)
     on = v("fin").over(.01)
@@ -47,55 +53,32 @@ def tache(net, v, x, y, diag):
     for n in range(1, 3):                               # deux autres gouttes tombent un peu plus tard
         a, b, c = rand(net, n, v("graine"), 9.2)
         d = d.most(dist(x - v("x") - (a - .5) * v("portee") * 1.3, y - v("y") - (b - .5) * v("portee") * 1.3) + v("portee") * (.12 + c * .3))
-    q = N(net, noise(net, x, y, s, z, 6.0, .62)["Fac"]) - .5
+    q = N(net, noise(net, x, y, s, z, 3.5, .55)["Fac"]) - .5             # de larges lobes, puis des fibres qui boivent plus loin que les autres
+    turn = (y - v("y")).op("ARCTAN2", x - v("x"))
+    fibre = N(net, noise(net, turn * 24, d / (s * .8), 1.0, z + 3.3, 3.0, .62)["Fac"]) - .47
+    fine = N(net, noise(net, x, y, s * .09, z + 6.1, 4.0, .65)["Fac"]) - .5
     far = v("portee").least(1)
     rest = (dist(v("x"), v("y")) + diag - far).least(0) * v("fin").span(60, 100, True)      # quelle que soit la portée, à 100 % l'encre a tout couvert
-    return d + q * s * 2.4 - rest - (v("fin") * .01 * (far + s * 2.6) - s * 1.25)
+    return d + q * s * 2.1 - fibre.least(0) ** 1.5 * s * 1.15 + fine * s * .3 - rest - (v("fin") * .01 * (far + s * 2.6) - s * 1.25)
 
 
 def encre(L):
+    """Devant, une eau claire à peine teintée ; puis le bord où le pigment s'est amassé ; derrière, un lavis qui s'éclaircit"""
     net, v = L.net, L.v
     d, wet = tache(net, v, L.x, L.y, 1100 if L.forme else math.hypot(L.w, L.h) / 2), v("bave").least(1)
-    inside = 1 - d.span(-6, 7, True)
+    k, ink = v("force") * .01, L.col("couleur")
+    pool = N(net, noise(net, L.x, L.y, v("taille").least(2) * .45, v("graine") + 7.7, 4.0, .6)["Fac"])
+    grain = N(net, noise(net, L.x, L.y, 2.6, 3.9, 3.0, .7)["Fac"]) - .5
+    inside = 1 - (d + grain * 5).span(-1.2, 1.6, True)
     show = 1 - inside if L.opt["sens"] else inside
-    rim = (1 - abs(d).span(0, wet, True)) * v("force") * .01
-    wash = (d.span(wet * -2.6, 0, True) * inside * .4 * v("force") * .01).most(1)
-    c = net.mix(wash.v, L.src, net.vec("MULTIPLY", L.src, net.vec("ADD", L.col("couleur"), (.12, .12, .12))))
-    c = net.mix((rim * inside).most(1).v, c, L.col("couleur"))
-    a = show * L.a
-    if L.opt["sens"]:                                   # il s'efface : le liseré mord sur ce qui reste
-        c = net.mix((rim * (1 - inside)).most(1).v, L.src, L.col("couleur"))
-    return c, a
-
-
-# ---------------------------------------------------------------- poussière
-def poussiere(L):
-    """Le calque part d'un côté : chaque grain garde sa couleur, s'envole et rétrécit"""
-    net, v = L.net, L.v
-    t = v("angle").rad()
-    nx, ny = t.sin(), -t.cos()
-    s, far = v("taille").least(1), v("distance").least(1)
-    half = (abs(nx) * L.w + abs(ny) * L.h) * .5
-    rag = (N(net, noise(net, L.x, L.y, 34.0, v("graine") * 2.9, 3.0)["Fac"]) - .5) * v("dechire") * 1.6
-    front = v("fin") * .01 * (half * 2 + far * 1.5 + v("dechire")) - half - v("dechire") * .5      # il traverse, puis les derniers grains s'éteignent
-    keep = (L.x * nx + L.y * ny + rag - front).span(-1.5, 1.5)
-    c, a = times(net, L.src, L.a * keep), L.a * keep
-    gx, gy = (L.x / s).floor(), (L.y / s).floor()
-    cx, cy = (gx + .5) * s, (gy + .5) * s
-    for k in range(10):
-        p, q, r = rand(net, gx, gy, k * 3.7 + 1.1)
-        go = (k + p) / 10
-        w, _u, _z = fx_plus.rgb(net, noise(net, cx, cy, 80.0, k * .31 + go * 1.2, 2.0)["Color"])
-        side, along = (w - .5) * v("remous") * go * 3.2, far * go
-        X, Y = cx - along * nx * -1 - side * ny, cy - along * ny * -1 + side * nx      # d'où vient ce grain : il a volé contre le sens du front
-        rag = (N(net, noise(net, X, Y, 34.0, v("graine") * 2.9, 3.0)["Fac"]) - .5) * v("dechire") * 1.6
-        age = front - (X * nx + Y * ny + rag)           # depuis combien de pixels le front est passé sur lui
-        on = (1 - abs(age - far * 1.5 * go).span(far * .05, far * (.09 + go * .1), True)) * age.over(0) * q.over(.25 + go * .55)
-        spot = 1 - dist(L.x - cx, L.y - cy).span(s * (.62 - go * .3), s * (.75 - go * .25))
-        g, w = L.at(X, Y)
-        on = on * spot * (1 - go * .45)
-        c, a = over(L, c, a, times(net, g, on), w * on)
-    return flat(net, c, a), a
+    s = d if L.opt["sens"] else d * -1                  # à quelle distance du front, du côté qu'on voit
+    bord = s.span(-1, wet * .06 + .8, True) * (1 - s.span(wet * .1, wet * .6, True)) * (.55 + pool * .7)
+    lavis = (1 - s.span(0, wet * 3.4, True)) * (.24 + pool * .62)
+    tint = ((bord * .85 + lavis * .8) * (1 + grain * 1.1) * k).least(0).most(1)
+    dye = net.vec("POWER", net.vec("ADD", ink, (.02, .02, .02)), grey(net, tint * 1.15))       # l'encre teinte ce qui est dessous sans le cacher
+    c = net.vec("MULTIPLY", L.src, dye)
+    c = net.mix((bord * k * .45).most(1).v, c, ink)
+    return c, show * L.a
 
 
 # ---------------------------------------------------------------- pixels triés
@@ -170,7 +153,6 @@ def secousse_forme(net, geo, I, how=None):
 
 
 range_("page", page, decoupe=True)
-range_("poussiere", poussiere, decoupe=True)
 range_("trie", trie, decoupe=True)
 range_("encre", encre, forme=encre, decoupe=True)
 range_("secousse", secousse, image=False, decoupe=True)

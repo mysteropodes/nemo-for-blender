@@ -3,7 +3,7 @@ Une nappe de petits carreaux couvre le calque ; chaque point sait à quelle dist
 from . import fx_dedans, fx_flou, fx_plus
 from .fx_dedans import within
 from .fx_lumieres import behind, flicker, lampe, peak, tube
-from .fx_matieres import chrome, feuille
+from .fx_matieres import chrome, feuille, tranche
 from .fx_noeuds import attr
 from .fx_pile import prop
 from .fx_plus import N, grey, times, u, xy
@@ -17,7 +17,7 @@ def close(net, geo):
     return net("GeometryNodeStoreNamedAttribute", {0: geo, "Name": "ak_halo", "Value": True}, data_type="BOOLEAN", domain="INSTANCE").outputs[0]
 
 
-def nappe(reach, z, shadow=False, smooth=False):
+def nappe(reach, z, shadow=False, smooth=0.0):
     """Une nappe qui déborde du calque. reach(net, I) : de combien, en unités ; z : au-dessus ou au-dessous"""
     def body(net, geo, I, letters=False):
         from .fx_geo import join, letter, position
@@ -28,7 +28,7 @@ def nappe(reach, z, shadow=False, smooth=False):
         depth = fx_dedans.edge(net, solid)
         d, _p = depth()
         if smooth:                                      # entre deux lettres, la distance fait un pli : il s'adoucit en s'éloignant du bord
-            d = N(net, net("GeometryNodeBlurAttribute", {0: d.v, 1: 60, 2: ((abs(d) - .03) / far * 3).least(0).most(1).v}, data_type="FLOAT").outputs[0])
+            d = N(net, net("GeometryNodeBlurAttribute", {0: d.v, 1: 60, 2: ((d * -1 - smooth) / far * 3).least(0).most(1).v}, data_type="FLOAT").outputs[0])
         some = d.over(far * -1)
         if shadow:
             sx, sy = fx_dedans.way(net, I, "Direction de l'ombre")
@@ -103,22 +103,25 @@ def lueur(net, v, col, _x, _y, _o, _i):
     d, r = (far(net) * -1).least(0), v("rayon").least(1)
     k = .62 / (1 + (d / r * 9) ** 1.35) + .5 / (1 + (d / r * 2.6) ** 2)
     k = k * (1 - (d / (r * 1.5)).most(1)) ** 1.6 * v("force") * .01
-    return col("couleur"), k
+    loin = net.vec("POWER", net.vec("MAXIMUM", col("couleur"), (.001, .001, .001)), grey(net, .5 + (d / r).most(1.2) * 3.2))      # claire au ras du bord, plus chaude au loin
+    return loin, k
 
 
-def neon(net, v, col, _x, _y, _o, _i):
-    return light(net, times(net, tube(net, v, col, abs(far(net)))[0], flicker(net, v)))
+def neon(net, v, col, x, y, _o, _i):
+    return light(net, times(net, tube(net, v, col, abs(far(net)), x, y), flicker(net, v)))
 
 
 def papier(net, v, col, x, y, _o, _i):
-    rel, hand, _now = feuille(net, v, x, y)
+    rel, hand, duvet, _now = feuille(net, v, x, y)
     wide = v("marge").least(0)
-    edge = wide * (1 + hand * .8)
-    sheet = (far(net) + edge).span(-.7, .7) * wide.over(.1)
-    soft = v("lissage").least(.5)
-    shade = (read(net, OMBRE) - 1000 + wide).span(soft * -1, soft * .6, True) * v("ombre") * .01
+    d = far(net) + wide * (1 + hand * .62)
+    sheet = d.span(-.7, .7) * wide.over(.1)
+    soft, dark = v("lissage").least(.5), v("ombre") * .01
+    shade = (read(net, OMBRE) - 1000 + wide).span(soft * -1, soft * .6, True) * dark
+    shade = 1 - (1 - shade) * (1 - d.span(-5, 0, True) * .5 * dark)      # l'ombre serrée, là où la feuille touche
     a = sheet + shade * (1 - sheet)
-    return net.mix((sheet / a.least(1e-3)).v, (0, 0, 0, 1), net.vec("MULTIPLY", col("couleur"), grey(net, rel))), a
+    white = net.vec("MULTIPLY", col("couleur"), grey(net, rel * tranche(net, v, d, wide, duvet)))
+    return net.mix((sheet / a.least(1e-3)).v, (0, 0, 0, 1), white), a
 
 
 def eclaire(net, v, col, x, y, _o, _i):
@@ -133,8 +136,8 @@ def eclaire(net, v, col, x, y, _o, _i):
 
 
 def metal(net, v, col, x, y, _o, _i):
-    nx, ny, h = slopes(net)
-    return chrome(net, v, col, x, y, nx * -.8, ny * -.8, h), within(net) * (1 - v("melange") * .01)
+    nx, ny, _h = slopes(net)
+    return chrome(net, v, col, x, y, nx * 1.25, ny * 1.25), within(net) * (1 - v("melange") * .01)
 
 
 def bord(net, v, col, _x, _y, o, i):
@@ -144,7 +147,7 @@ def bord(net, v, col, _x, _y, o, i):
 
 
 px = lambda label, k: lambda net, I: u(net, I, label) * k
-CORPS = {"lueur": nappe(px("Rayon", 1.5), -.0032, smooth=True), "neon": nappe(px("Portée du halo", 1.6), .0014), "eclaire": voile("eclaire", "Largeur du relief"), "metal": voile("metal", "Bord bombé"), "bord": voile("bord"),
+CORPS = {"lueur": nappe(px("Rayon", 1.5), -.0032, smooth=.03), "neon": nappe(px("Portée du halo", 1.6), .0014, smooth=.1), "eclaire": voile("eclaire", "Largeur du relief"), "metal": voile("metal", "Bord bombé"), "bord": voile("bord"),
          "papier": nappe(lambda net, I: u(net, I, "Marge de papier") * 1.9 + u(net, I, "Lissage de l'ombre") + .05, -.0034, True)}
 fx_dedans.BODY.update(CORPS)
 fx_dedans.PAINT.update({k: matiere(f) for k, f in dict(lueur=lueur, neon=neon, papier=papier, eclaire=eclaire, metal=metal, bord=bord).items()})

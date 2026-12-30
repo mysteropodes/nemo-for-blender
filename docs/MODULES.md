@@ -1,6 +1,6 @@
 # Every file
 
-The 975 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 980 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -320,6 +320,7 @@ The comp, its layers, the effects, the render.
 | `fx_edge.py` | Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit |
 | `fx_encre.py` | Hachures croisées et craie, arrivées avec la 0.8.8 : un calque redessiné à l'encre sur du papier |
 | `fx_encre_dessin.py` | Hachures croisées et craie, arrivées avec la 0.8.8 : comment une clarté devient des traits ou du pigment |
+| `fx_feuille.py` | La matière d'une feuille de papier, arrivée avec la 0.9 : un grain très fin éclairé de côté, des nuages plus denses, quelques fibres |
 | `fx_flou.py` | Le flou fin d'une forme ou d'un texte : une vraie cloche, calculée sur une grille serrée, au lieu d'un dégradé selon la distance au bord, qui laissait des marches et des arêtes |
 | `fx_flou_image.py` | Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard |
 | `fx_forme.py` | Forme réglable : rectangle, ellipse, polygone ou étoile dont la taille, les branches et les arrondis restent des réglages, avec des clés |
@@ -336,7 +337,7 @@ The comp, its layers, the effects, the render.
 | `fx_lumieres.py` | Les lumières arrivées avec la 0.9 : lueur riche, néon, lampe qui éclaire un dessin, bords qui prennent la couleur du fond, fuites de lumière |
 | `fx_lut.py` | Table de couleurs (.cube) : l'étalonnage d'un film, posé sur un calque ou sur toute la compo |
 | `fx_maille.py` | Maillage souple : une grille de points posée sur le calque |
-| `fx_matieres.py` | Un calque pris dans une autre matière, arrivé avec la 0.9 : gouttes qui fusionnent, papier découpé, papier froissé, métal liquide, peinture à l'huile |
+| `fx_matieres.py` | Un calque pris dans une autre matière, arrivé avec la 0.9 : gouttes qui fusionnent, papier découpé, métal liquide |
 | `fx_more.py` | Effecteur de copies, tube et corde, extrusion : trois outils de Blender habillés en effets d'After, en nœuds de géométrie |
 | `fx_motifs.py` | Images faites de rien, arrivées avec la 0.8.5 : cellules, lignes de vitesse, champ d'étoiles |
 | `fx_noeuds.py` | Les nœuds d'une matière que tous les effets partagent : lire un réglage, retrouver l'image et la couleur d'origine, défaire |
@@ -345,13 +346,15 @@ The comp, its layers, the effects, the render.
 | `fx_palette.py` | Couleurs arrivées avec la 0.8.5 : mélangeur de couches, couleurs en cycle, dégradé fluide |
 | `fx_papier.py` | Aquarelle : tout ce qui est dessous devient un lavis sur du papier |
 | `fx_parts.py` | Deux formes à régler : « Camembert » (part, anneau, jauge, morceaux) prend la place du dessin, à sa taille ; « Coins un par un » arrondit chaque angle à son rayon |
-| `fx_passages.py` | Ce qui fait partir, arriver ou bouger un calque, arrivé avec la 0.9 : la page qui tourne, l'encre qui s'étale, la poussière, les pixels triés, la secousse de caméra |
+| `fx_passages.py` | Ce qui fait partir, arriver ou bouger un calque, arrivé avec la 0.9 : la page qui tourne, l'encre qui s'étale, les pixels triés, la secousse de caméra |
 | `fx_path.py` | Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même |
 | `fx_pieces.py` | Briser en morceaux et Particules |
 | `fx_pile.py` | La pile d'effets d'un calque : lire ses effets, leurs réglages, et ce qui leur va |
+| `fx_plis.py` | Papier froissé, arrivé avec la 0.9 : la feuille est faite de petites pyramides plates, grandes puis fines |
 | `fx_pluie.py` | Pluie sur la vitre : une image, une vidéo ou tout ce qui est dessous, vus à travers une vitre mouillée |
 | `fx_pluie_eau.py` | Pluie sur la vitre : l'eau elle-même |
 | `fx_plus.py` | Effets arrivés avec la 0.8 |
+| `fx_poussiere.py` | Partir en poussière, arrivé avec la 0.9 : le bord s'effrite grain par grain, le vent emporte des grains ronds de toutes tailles, et une brume de la même couleur les suit |
 | `fx_remue.py` | Mouvements arrivés avec la 0.8.5 : bandes brouillées, ronds dans l'eau, dessin qui tremble, pixels étirés, verre cannelé, couleurs décalées |
 | `fx_reseau.py` | Réseau de points : des points qui flottent dans la forme, reliés dès qu'ils sont assez près |
 | `fx_reste.py` | Ce que la géométrie laisse à la matière : les morceaux d'une copie qui ne doivent pas se voir |
@@ -359,6 +362,7 @@ The comp, its layers, the effects, the render.
 | `fx_rope_suivi.py` | La ficelle se recalcule quand un réglage, son tracé ou son mouvement change |
 | `fx_rough.py` | Contours bruts : ronge les bords du calque, comme une encre sèche, un papier déchiré ou de la rouille |
 | `fx_shift.py` | Décalage temporel : chaque endroit d'une vidéo montre un autre moment, selon la lumière d'une carte |
+| `fx_studio.py` | Un studio de photo réduit à une formule : ce que renvoie une surface polie selon où elle penche |
 | `fx_table.py` | La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent |
 | `fx_table_085.py` | La table des effets arrivés avec la 0.8.5, à la suite de fx_table_plus.py : mêmes colonnes |
 | `fx_table_088.py` | La table des effets arrivés avec la 0.8.8, à la suite de fx_table_085.py : mêmes colonnes |
@@ -367,6 +371,7 @@ The comp, its layers, the effects, the render.
 | `fx_table_plus.py` | La table des effets arrivés avec la 0.8.2, à la suite de fx_table.py : mêmes colonnes |
 | `fx_time.py` | Effets de temps : écho et postérisation temporelle |
 | `fx_tons.py` | Couleurs et lumières arrivées avec la 0.8.2 : verre coloré, équilibre des couleurs, ondes en anneaux, reflets d'eau, mélange avec un autre calque |
+| `fx_touches.py` | Peinture à l'huile, arrivée avec la 0.9 : de vraies touches posées l'une sur l'autre, des plus larges aux plus fines, chacune avec sa couleur, son sens et ses poils de pinceau |
 | `fx_trames.py` | Trames arrivées avec la 0.8.5 : points d'imprimerie, pixels tramés, image en caractères, écran cathodique |
 | `fx_turn.py` | Dessin au curseur : les dessins d'un calque (une rotation, une bouche, un clignement) défilent avec un réglage animable, plus avec la tête de lecture |
 | `fx_under.py` | Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit |
