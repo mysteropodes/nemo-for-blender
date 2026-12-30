@@ -6,7 +6,8 @@ from .net import Net
 
 SUR, AMB, TAG = "ak_eclaire", "ak_ambiance", "AK_lumiere"
 FORCE, NETTE = "ak_intensite", "ak_nette"               # sur une lampe, en % ; sur la caméra, en pixels. Un pilote les porte dans les réglages de Blender
-NOMS = {f'["{FORCE}"]': "Intensité", f'["{AMB}"]': "Ambiance", f'["{NETTE}"]': "Distance nette"}
+TOUR = "ak_ambiance_tour"                               # sur le calque d'ambiance (ambiance.py) : de combien tourne son image, en degrés
+NOMS = {f'["{FORCE}"]': "Intensité", f'["{AMB}"]': "Ambiance", f'["{NETTE}"]': "Distance nette", f'["{TOUR}"]': "Rotation"}
 
 
 def montres(o):

@@ -1,5 +1,5 @@
 """Changer la cadence d'une compo sans changer sa vitesse"""
-from . import bench, dessins_curseur, encres, expr_commandes, expr_notes, liens, physique_notes, remap, son_fondu, tc
+from . import bench, dessins_curseur, encres, expr_commandes, expr_notes, liens, modele3d_temps, physique_notes, remap, son_fondu, tc
 from .anim2d import FAR
 from .reperes import T
 
@@ -58,6 +58,7 @@ def set_fps(s, fps):
         if "ak_start" in o:
             o["ak_start"] = a + (o["ak_start"] - a) * k
         son_fondu.cadence(o, k)
+    modele3d_temps.cadence(s, a, k)
     for o in {o.data: o for o in s.objects if o.type == "GREASEPENCIL" and "ak_cp_de" not in o}.values():       # les dessins 2D changent d'image
         redraw(o, at, k)
     for m in s.timeline_markers:
@@ -69,6 +70,7 @@ def set_fps(s, fps):
     tc.apply(s, fps)
     s.ak_tc_start = round(s.ak_tc_start * k)
     s.frame_set(now)
+    modele3d_temps.accorde(s)
     for o in s.objects:                                 # les expressions sont écrites image par image
         if expr_notes.KEY in o and "ak_cp_de" not in o:
             for p, r in expr_notes.recs(o).items():

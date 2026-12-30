@@ -5,11 +5,17 @@ import bpy
 import bpy.utils.previews
 from bpy.props import EnumProperty, StringProperty
 from . import compo_objet_ui, decor_objets, fx, fx_cartes as cartes, fx_pile, fx_table_3d as table, matiere3d, matiere3d_aspects as aspects, matiere3d_projet as projet
+from .decor_marques import modele
 from .reperes import OPA, T
 
 DOSSIER = os.path.join(os.path.dirname(__file__), "icons", "matieres")
 _pics = [None]
 PAR_LIGNE = 4
+
+
+def _pris(context):
+    """Les objets de la scène 3D qu'on a choisis, sinon les modèles importés parmi les calques choisis"""
+    return decor_objets.pris(context.scene) or sorted((o for o in context.selected_objects if modele(o)), key=lambda o: o == context.object)
 
 
 class AK_OT_matiere(bpy.types.Operator):
@@ -28,13 +34,13 @@ class AK_OT_matiere(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and bool(decor_objets.pris(context.scene))
+        return context.mode == "OBJECT" and bool(_pris(context))
 
     def execute(self, context):
         if self.do == "NOEUDS":
             return self.noeuds(context)
         m = bpy.data.materials.get(self.cle) if self.do == "PROJET" else None
-        for o in decor_objets.pris(context.scene):
+        for o in _pris(context):
             if self.do == "PROJET":
                 if m is None:
                     return {"CANCELLED"}
@@ -56,7 +62,7 @@ class AK_OT_matiere(bpy.types.Operator):
 
     def noeuds(self, context):
         """Une fenêtre à part, sur les nœuds de cette matière. Elle reste sur elle : le calque qu'on choisit ensuite n'y change rien"""
-        L = projet.portees(decor_objets.pris(context.scene)[-1])
+        L = projet.portees(_pris(context)[-1])
         if not L or bpy.app.background:
             self.report({"INFO"}, "Cet objet n'a pas encore de matière de Blender")
             return {"CANCELLED"}
@@ -118,15 +124,17 @@ def _projet(l, o, nue):
 def dessine(l, context, P):
     """P : les objets 3D choisis. On règle le dernier ; un aspect va à tous"""
     o, t = P[-1], T()
-    l.label(text=o.name if len(P) == 1 else f"{len(P)} objets 3D", icon="OBJECT_DATA", translate=False)
+    if not modele(o):
+        l.label(text=o.name if len(P) == 1 else f"{len(P)} objets 3D", icon="OBJECT_DATA", translate=False)
     if not matiere3d.corps(o):                          # une lumière, une caméra, un vide qui ne porte rien
         c = l.column()
         c.active = False
         c.label(text="Ses réglages sont dans la timeline")
         return
     l.context_pointer_set("object", o)                  # le chronomètre et les flèches règlent cet objet, pas le calque
-    _opacite(l.column(align=True), o, t)
-    l.separator(factor=.5)
+    if not modele(o):                                   # celle d'un calque est déjà au-dessus, avec sa place
+        _opacite(l.column(align=True), o, t)
+        l.separator(factor=.5)
     i, p = aspects.numero(o), matiere3d.porteur(o)
     r = l.row(align=True)
     if i is not None:                                   # un seul chronomètre pour toute la matière : c'est elle qu'on anime, pas neuf réglages
@@ -137,7 +145,8 @@ def dessine(l, context, P):
         cartes.tail(r, o, P, on, t)
     _galerie(l, context, aspects.porte(o))
     _projet(l, o, i is None)
-    compo_objet_ui.ligne(l, o)
+    if not modele(o):
+        compo_objet_ui.ligne(l, o)
     if i is None:
         c = l.column()
         c.active = False

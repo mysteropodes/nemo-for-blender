@@ -16,6 +16,8 @@ def _find(nt, kind):
 
 
 def apply_mode(m):
+    if "ak_modele3d" in m:                              # celle d'un modèle 3D n'est pas faite par le kit : seul le calcul d'After la fond
+        return
     nt = m.node_tree
     b, out = _find(nt, "BSDF_PRINCIPLED"), _find(nt, "OUTPUT_MATERIAL")
     if not b or not out:

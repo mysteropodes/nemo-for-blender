@@ -6,13 +6,15 @@ from mathutils import Matrix
 from . import dossier, dossier_effets, jeu, temps_lecture
 from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, OF, PLAN, TITLE
 from .reperes import T
+from .decor_marques import MODELE
 from .film_marques import SHEET
+from .modele3d_copie import NOM, NUMERO
 
 
 # ---------------------------------------------------------------- l'empreinte d'un calque
 PROPS = ("ak_duree", "ak_entree", "ak_sortie", "ak_teinte", "ak_teinte_choisie", "ak_visible", "ak_scale_free", "ak_flou", "ak_shy", "ak_guide", "ak_orient", "ak_masse")
 RETARD = "ak_retard"                                    # retard.MARK : le temps d'un rendu, un pilote de passage tient la visibilité
-OWN = {"ak_trans", dossier_effets.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", dossier.BACK, dossier.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele", "ak_part", "ak_part_bloc",
+OWN = {"ak_trans", dossier_effets.BACK_BLOC, "ak_fxs", "ak_mats", "ak_vis", dossier.BACK, dossier.KEY, "ak_verrou", "ak_sid", temps_lecture.NOW, temps_lecture.CASE, "ak_eclipse", "ak_aspect", "ak_flou_vu", "ak_web_dit", "ak_natif", "ak_modele", "ak_liens3d", "ak_part", "ak_part_bloc",
        RETARD, PLAN, KNOWN, FRAME, CROP, TITLE, SHEET, jeu.VIEW, jeu.PRINT, *LINKS}                       # ce qui appartient à chaque reflet, ou que le kit recalcule
 _fields = {}
 
@@ -91,6 +93,7 @@ def _paint(m):
     """La matière telle qu'on l'a réglée, sans les nœuds que le kit y ajoute"""
     if m is None:
         return 0
+    m = m.get("ak_matiere_de") or m                     # une jumelle ne dit rien de plus que ses réglages, déjà lus sur le calque
     nt, out = m.node_tree, [m.ak_mode, [(k, _plain(m[k])) for k in m.keys() if k not in {"ak_interne", "ak_part_bloc"}]]
     if nt is None:
         return out
@@ -148,6 +151,11 @@ def _decale(o, live):
     return [0.0 if i in on else _plain(o.delta_location[i]) for i in (0, 1)]
 
 
+def _modele(c):
+    """Un modèle 3D : chaque reflet a sa copie du dossier, à son heure. C'est le même tant qu'il vient du même import"""
+    return c.get(NUMERO, c.name) if c is not None else 0
+
+
 def sign(o, here=False, bones=False):
     """Tout ce qui fait ce calque, sauf ce qui dépend de l'endroit où il sert. here : lu comme un reflet, sans l'ancrage de la compo posée qui le tient. bones : sans ce que _write sait recopier"""
     live = _alive(o)
@@ -162,10 +170,10 @@ def sign(o, here=False, bones=False):
     m = (_base(o).inverted_safe() if here else Matrix()) @ o.matrix_parent_inverse if o.parent else Matrix()
     out.append([round(v, 4) + 0.0 for r in m for v in r])
     out += [_plain(getattr(o, p)) for p in PROPS if p not in live]
-    out.append(sorted((k, 0 if k in light else _tree(o[k]) if k.startswith(("ak_crb", "ak_vie")) else _plain(o[k])) for k in o.keys() if k not in OWN and k not in PROPS and k != "ak_opacity" and f'["{k}"]' not in live and not _received(k)))
+    out.append(sorted((k, 0 if k in light else _tree(o[k]) if k.startswith(("ak_crb", "ak_vie")) else _modele(o[k]) if k == MODELE else _plain(o[k])) for k in o.keys() if k not in OWN and k not in PROPS and k != "ak_opacity" and f'["{k}"]' not in live and not _received(k)))
     out.append([(_plain(q.obj), _plain(q.coll), q.mode, q.invert, q.op, *((q.nom, q.vu) if q.dessin else ()), *(("exact",) if q.exact else ())) for q in o.ak_mattes])
     out.append([(_plain(q.obj), _plain(q.coll), q.edge, q.whole, q.off) for q in (o.ak_tl_in, o.ak_tl_out)])
-    out.append([(m.name, m.type, _rna(m, live, f'modifiers["{m.name}"].')) for m in o.modifiers if not m.name.startswith("AK ") and m.name != temps_lecture.GP])
+    out.append([(m.name, m.type, _rna(m, live, f'modifiers["{m.name}"].')) for m in o.modifiers if not m.name.startswith("AK ") and m.name not in (temps_lecture.GP, NOM)])
     out.append([(c.name, c.type, _rna(c, live, f'constraints["{c.name}"].')) for c in o.constraints])
     out += [_drivers(o), [_paint(s.material) for s in getattr(o, "material_slots", ())], _shape(o.data)]
     return hashlib.md5(repr(out).encode()).hexdigest()[:16]

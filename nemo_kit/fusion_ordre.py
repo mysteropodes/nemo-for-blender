@@ -190,7 +190,7 @@ def tranchable(prog, objs, way):
 
 def plain(scene):
     """Le fond de la compo est une couleur : comme dans After, les calques ne se fondent pas avec elle"""
-    return scene.world is None or bool(scene.world.get("ak_fond"))
+    return scene.world is None or bool(scene.world.get("ak_fond")) and "ak_ambiance_vue" not in scene.world      # une image d'ambiance qu'on montre (ambiance.py)
 
 
 LIVE = bpy.app.version >= (5, 3)                        # en 5.2, changer un réglage dans la copie de travail de la scène (_slice) fait tomber Blender au calcul suivant : la vue reste en Normal, le rendu est juste

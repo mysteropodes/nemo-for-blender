@@ -41,7 +41,7 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 - **A project panel** that sorts your media into folders, with color labels, thumbnails and search, and finds missing files.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.
 
-**Guided tours** inside Blender teach you all this: 50 short lessons, in the **Help** menu of a comp.
+**Guided tours** inside Blender teach you all this: 51 short lessons, in the **Help** menu of a comp.
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
 

@@ -6,7 +6,8 @@ from . import fx_pile, fx_table_3d as table, matiere3d_degrade as degrade, matie
 from .fx_table import FX
 from .decor_duree_lue import NOM as DUREE
 from .decor_lumiere import noeuds
-from .decor_marques import ailleurs
+from .decor_marques import ailleurs, modele
+from .dossier_effets import held
 from .fx_noeuds import attr
 from .matiere3d_noeuds import surface
 from .net import Net
@@ -29,12 +30,20 @@ def pile(o):
 
 
 def montants(o):
-    """Ses parents, du plus proche au plus lointain"""
+    """Ses parents, du plus proche au plus lointain. Un modèle importé est un calque : comme pour les autres, le parent n'y donne que la place"""
     out = []
+    if modele(o):
+        return out
     while o.parent is not None:
         o = o.parent
         out.append(o)
     return out
+
+
+def dossiers_autour(o):
+    """Les contrôles des dossiers de la timeline qui effacent ce modèle importé, d'après son pilote (precomp_opacite.veil)"""
+    ad = o.animation_data if modele(o) else None
+    return [v.targets[0].id for d in (ad.drivers if ad else ()) if d.data_path == '["ak_trans"]' for v in d.driver.variables if v.targets[0].id]
 
 
 def porteur(o):
@@ -44,7 +53,7 @@ def porteur(o):
 
 def corps(o):
     """Les objets visibles que cet objet commande"""
-    return [q for q in (o, *o.children_recursive) if q.type in CORPS and q.library is None]
+    return [q for q in ((o,) if modele(o) else (o, *o.children_recursive)) if q.type in CORPS and q.library is None]
 
 
 # ---------------------------------------------------------------- les réglages d'un groupe, lus par ce qu'il porte
@@ -163,12 +172,12 @@ def _descend(o, chemin, plein):
 
 def recette(o, p):
     """Ce que contient la jumelle : deux objets de même recette et de même origine se la partagent. Vide : l'objet garde la sienne"""
-    P = [q for q in (o, *montants(o)) if OPA in q]
+    P = [q for q in (o, *montants(o), *dossiers_autour(o)) if OPA in q]
     L = [q for q in pile(p) if q[1] not in table.FORMES] if p is not None else []
     if not L and not P:
         return ""
     vide = any(_descend(q, CHEMIN, 100.0) for q in P) or any(k == "wipe" or k == "matiere" and _descend(p, fx_pile.path(i, "verre"), 0.0) for i, k in L)
-    return "o" + "".join(f"+{i}{k}{_variante(p, i) if k == 'matiere' else ''}" for i, k in L) + "~" * vide
+    return ("m" if modele(o) else "o") + "".join(f"+{i}{k}{_variante(p, i) if k == 'matiere' else ''}" for i, k in L) + "~" * vide
 
 
 def _variante(p, i):
@@ -214,7 +223,7 @@ def jumelle(m, p, r):
     M = []
     if sh is not None:
         sh, M = effets.passe(net, L, sh, normale)
-    _efface(net, sh, prise, out, M)
+    _efface(net, sh, prise, out, M, r[0] == "m")
     return q
 
 
@@ -227,12 +236,14 @@ def _repeint(net, prise, L):
                 net.tree.links.new(effets.teinte(net, L, c.links[0].from_socket if c.is_linked else tuple(c.default_value)), c)
 
 
-def _efface(net, sh, prise, out, masques):
+def _efface(net, sh, prise, out, masques, calque=False):
     """L'opacité de l'objet, et celle de ses parents, juste avant la sortie"""
     a, nt = attr(net, OPA), net.tree
     lu = net.math("MULTIPLY", a, .01)
     la = a.node.outputs["Alpha"]                        # 0 quand l'objet n'a pas d'opacité à lui : il est alors plein
     al = net.math("MULTIPLY", net("ShaderNodeMix", {0: la, 2: 1.0, 3: lu}, data_type="FLOAT", clamp_factor=True).outputs[0], net.math("SUBTRACT", 1.0, attr(net, VOILE)))
+    if calque:                                          # et celle des dossiers de la timeline où il est rangé
+        al = net.math("MULTIPLY", al, net.math("SUBTRACT", 1.0, held(net, attr(net, "ak_trans"))))
     for m in masques:
         al = net.math("MULTIPLY", al, m)
     vide = net("ShaderNodeBsdfTransparent", {0: (1, 1, 1, 1)}).outputs[0]
@@ -358,8 +369,8 @@ def menage():
 
 
 def a_nous(o):
-    """Ce calque est-il en fait un objet de la scène 3D ?"""
-    if ailleurs(o) or LIENS in o:
+    """Ce calque est-il en fait un objet de la scène 3D, ou un modèle importé ?"""
+    if ailleurs(o) or modele(o) or LIENS in o:
         return True
     calque = any(q in o for q in ("ak_calque", "ak_ctl", "ak_adjust")) or any(in_comp(s) for s in o.users_scene)      # certains effets vont aux deux : un calque les garde à plat
     return not calque and bool(pile(o))

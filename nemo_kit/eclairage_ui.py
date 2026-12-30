@@ -29,7 +29,7 @@ class AK_OT_lumiere(bpy.types.Operator):
         o, neuve = E.ajoute(context.scene, self.genre, L)
         T().pick(context, [o])
         T().redraw()
-        if not any(eclairage.est(x) for x in context.scene.objects):
+        if not any(eclairage.est(x) or decor_marques.modele(x) for x in context.scene.objects):
             self.report({"INFO"}, "Aucun calque 3D : choisir un calque, puis « Éclairé par les lumières »")
         elif neuve:
             self.report({"INFO"}, "La compo passe en 3D, avec une caméra")
@@ -157,7 +157,7 @@ class AK_PT_lumiere(_P):
     @classmethod
     def shown(cls, context):
         s, o = context.scene, context.object
-        if o is None or not o.select_get() or not in_comp(s) or decor_marques.MARQUE in s:
+        if o is None or not o.select_get() or not in_comp(s) or decor_marques.MARQUE in s or decor_marques.modele(o):
             return False
         return o.type == "LIGHT" or o == P.camera(s) and o.data.type == "PERSP" or E.possible(o) and (eclairage.est(o) or bool(o.get("ak_3d")) or bool(E.lampes(s)))
 

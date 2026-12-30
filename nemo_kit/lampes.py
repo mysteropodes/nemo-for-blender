@@ -16,7 +16,7 @@ def lampes(scene):
 
 def possible(o):
     """Un calque dont la matière est à nous. Un dessin au crayon et une compo posée ont la leur"""
-    return bool(o.get("ak_calque")) and o.type in {"MESH", "CURVE", "FONT"} and not o.get("ak_adjust") and not dossier.is_ctl(o) and not decor_marques.est(o) and "ak_cp_de" not in o
+    return bool(o.get("ak_calque")) and o.type in {"MESH", "CURVE", "FONT"} and not o.get("ak_adjust") and not dossier.is_ctl(o) and not decor_marques.est(o) and "ak_cp_de" not in o and not decor_marques.modele(o)      # un modèle 3D reçoit déjà la lumière
 
 
 def eclaire(L, on):

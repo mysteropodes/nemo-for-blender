@@ -186,7 +186,7 @@ class AK_PT_controls(bpy.types.Panel):
             c.label(text="Sélectionner un calque")
             c.label(text="pour voir ses effets.")
             return
-        menu = "AK_MT_fx_3d" if loin and where(o) else "AK_MT_effects" if where(o) else MENUS["Contrôles"] if fits(o, "slider") else ""
+        menu = "AK_MT_fx_3d" if where(o) == "3" else "AK_MT_effects" if where(o) else MENUS["Contrôles"] if fits(o, "slider") else ""
         st = cartes.montres(o)
         cartes.head(l, o, st, menu)
         for i, kind, on in st:

@@ -17,6 +17,7 @@ from .parcours_lecons_entrees import letters_in, presets
 from .parcours_lecons_expr import tracing, writing as formula
 from .parcours_lecons_frappe import keying
 from .parcours_lecons_lasso import cutting
+from .parcours_lecons_modele import model
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lecons_palette import swatches
 from .parcours_lecons_rendu import rendering
@@ -359,7 +360,7 @@ THEMES = [("Premiers pas", [tour, finding]),
           ("Outils", [choosing, drawing, pen, points, masking, bending, typing, underlining, writing, keying, letters_in, swatches]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, presets]),
           ("Animation 2D", [frames2d, cutting, between, cycle, color, backdrop, framing]),
-          ("3D", [lighting, filming, objects3d, material3d])]
+          ("3D", [lighting, filming, model, objects3d, material3d])]
 COURSES = {}
 
 

@@ -1,7 +1,7 @@
 """Ce que la timeline lit et écrit dans un calque : valeurs dans les unités d'After, noms, clés, durée et parent, dossiers et effets compris.
 Les fonctions de même nom que dans tl_data et tl_keys y ajoutent les dossiers, les effets et les lignes propres au kit"""
 import bpy
-from . import anchor, au_calme, autokey, axes, caches, decor_marques, decor_objets, drawings, eclairage, expose, folders, fx, fx_table_plus, index, masques, matiere3d, multiparent, pivot_place, precomp, precomp_opacite, remap, reperes, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
+from . import ambiance, anchor, au_calme, autokey, axes, caches, decor_marques, decor_objets, drawings, eclairage, expose, folders, fx, fx_table_plus, index, masques, matiere3d, multiparent, pivot_place, precomp, precomp_opacite, remap, reperes, sound, source_text, temps_lecture, tl_data, tl_keys, trace, traj, units
 from .units import T, in_comp
 
 LABELS = {q[0]: q[1] for v in fx.FX.values() for q in v[3]}
@@ -29,7 +29,7 @@ def span_of(o, scene):
 
 def prepare_opacity(o):
     """Celle d'un dossier se transmet à ses calques : pas de matière sur son contrôle"""
-    if decor_marques.ailleurs(o):                       # ses matières ne sont pas à nous : on les habille
+    if decor_marques.ailleurs(o) or decor_marques.modele(o):       # ses matières ne sont pas à nous : on les habille
         neuf = reperes.OPA[2:-2] not in o
         T().ensure_opacity(o)
         return matiere3d.refait(o) if neuf else None
@@ -164,6 +164,8 @@ def animated(o):
 def base_props(o):
     if decor_marques.ailleurs(o):
         return decor_objets.proprietes(o)
+    if ambiance.est(o):                                 # une image tout autour : ni place, ni échelle, ni opacité
+        return eclairage.montres(o) + expose.paths(o) + fx.paths(o)
     return ([drawings.PATH] if drawings.has(o) else []) + ([anchor.PATH] if in_comp() and pivot_place.able(o) else []) + tl_data.base_props(o) + eclairage.montres(o) + axes.montres(o) + ([trace.PATH] if "ak_trace" in o and o.type == "CURVE" else []) + ([remap.PATH] if "ak_remap" in o else []) + ([sound.PATH] if "ak_son" in o else []) + ([source_text.PATH] if o.type == "FONT" and "ak_texte" in o else []) + ([index.PATH] if index.KEY in o else []) + multiparent.paths(o) + expose.paths(o) + fx.paths(o)
 
 

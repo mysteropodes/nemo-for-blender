@@ -250,7 +250,7 @@ def left_out(s):
     from . import fusion_ordre
     cam, away = s.camera, film_marques.shots(s)              # les compos filmées qu'elle contient ont déjà leurs lumières à elles
     moves = cam is not None and (not fusion_ordre.straight(cam.matrix_world) or cam.matrix_world.translation.xy.length > 1e-3 or any(q is not None and q.animation_data and (q.animation_data.action or q.animation_data.drivers) for q in (cam, cam.data)) or cam.constraints)
-    return bool(moves), any(o.type == "LIGHT" and not o.hide_render and o not in away for o in s.objects)
+    return bool(moves), any((o.type == "LIGHT" or "ak_ambiance_image" in o) and not o.hide_render and o not in away for o in s.objects)
 
 
 def loose(o, bake=True):
