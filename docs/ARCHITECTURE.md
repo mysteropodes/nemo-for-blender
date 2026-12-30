@@ -111,6 +111,8 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `mattes_lettres.py` | Animated texts under a matte: what each letter keeps (opacity, color, blur) once the matte has cut it again. |
 | `mattes_texte.py` | An animated text used as a matte: how visible each of its letters is at each point. |
 | `mattes_boite.py` | The box and the underline of a text, cut at the edge of the matte like its letters. |
+| `mattes_halos.py` | The shadow and the glow of a layer used as a matte. |
+| `nombres.py` | Writes a node computation as a formula. |
 | `caches.py` | Reads the matte list of a layer. Drawn masks and mattes from other layers share it, as two groups multiplied together. |
 | `masques.py` | Masks drawn on a layer. Each one is a matte whose shape belongs to that layer: hidden, parented to it, copied and deleted with it. |
 | `masques_ui.py` | Masks: the list in Properties, their rows in the timeline, the outlines in the view. |
@@ -298,6 +300,8 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `ease_curve.py` | The points of that curve, without Blender. |
 | `decor.py` | A 3D scene shown in a comp: the scene is instanced in front of the comp's camera, moved by the inverse of its own camera. `decor_pose.py` has the maths, `decor_lumiere.py` the lights and the sky, `decor_veille.py` keeps them in step. |
 | `decor_objets.py` | The objects of that scene in the comp's timeline: which rows, which properties, where the keys live. The row edits the object itself, nothing is copied. `decor_liste.py` draws the rows and handles their clicks, `decor_vise.py` picks and drags an object in the picture. |
+| `film_pile.py` | The layers of a comp filmed by its camera, cut into slices in the view: effects layers, blend modes and folders act where they do in the render. |
+| `police_unie.py` | Joins the overlapping parts of the letters of a downloaded font. |
 | `fusion.py` | Blending modes and adjustment layers: the stack is cut into slices, blended by the graphics card in the view and by the compositor in the render. |
 | `fusion_modes.py` | The formula of each mode, once for both. |
 
@@ -332,6 +336,8 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | Module | Role |
 |---|---|
 | `expr_sur.py` | The guard for driver expressions read back from a file: only numbers, known names, plain maths and the kit's own functions are computed. Everything else is refused, and a power, factorial, `comb` or `perm` too large for a decimal number stops at once with an error. |
+| `expr_3d.py` | Expressions on the objects of the 3D scene: in which comp each one is computed, where its driver lives, and which properties it must leave alone. |
+| `expr_places.py` | `toComp` and its neighbors: where a point of a layer falls in the comp, or where the camera of the 3D scene shows an object. |
 | `expose.py` | Exposed settings of a comp: what each placed instance can set for itself. The list, the values and their units. Design: `REGLAGES_EXPOSES.md` (in French). |
 | `expose_habit.py` | An instance wears its settings: written into its reflections, taken off before a layer goes back up to the original, put on again afterwards. |
 | `expose_propose.py` | What the kit suggests exposing: texts, colours shared by several layers, still images. |

@@ -60,7 +60,7 @@ def gesture(*but):
 
 def backstage(scene):
     """Scène de travail des modes de fusion (fusion.py) ou d'une compo filmée : ce n'est pas une compo, et ses calques ne sont pas à cacher"""
-    return "ak_effets" in scene or SHOT in scene or scene.name.startswith("Nemo Kit – tranche ")
+    return "ak_effets" in scene or SHOT in scene or TRANCHE in scene or scene.name.startswith("Nemo Kit – tranche ")
 
 
 def scenes(o):
@@ -165,6 +165,7 @@ def dans_la_compo(context, op):
         return getattr(bpy.ops.nemo_kit, op)("INVOKE_DEFAULT")
 
 
+TRANCHE = "ak_film_tranche"                             # sur la scène d'une tranche de sa pile (film_pile.py) : la scène qui filme
 SHOT = "ak_film_de"                                     # sur une scène qui filme une compo posée (filmed.py) : le contrôle de celle-ci
 
 

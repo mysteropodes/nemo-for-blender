@@ -1,7 +1,7 @@
 """Le grand éditeur d'expression : une fenêtre de texte, appliquée pendant qu'on écrit, avec le menu du langage d'After."""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import comp_layer, expr_commandes, expr_notes, exprs, floating, fx_pile, js
+from . import comp_layer, decor_objets, expr_commandes, expr_notes, exprs, floating, fx_pile, js
 from .expr_words import MODELS, WORDS, commented
 from .reperes import T, in_comp
 
@@ -98,13 +98,13 @@ class AK_OT_expr_editor(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.object is not None and bool(T())
+        return decor_objets.vise(context) is not None and bool(T())
 
     def execute(self, context):
         if not js.available():
             self.report({"WARNING"}, "Le moteur des expressions JavaScript manque à cette installation : remettre Nemo Kit depuis son fichier .zip")
             return {"CANCELLED"}
-        o, p = context.object, path_of(context, self.path)
+        o, p = decor_objets.vise(context), path_of(context, self.path)
         if p == expr_notes.TEXT and o.type != "FONT":
             return {"CANCELLED"}
         name, key = o.name, p
@@ -155,7 +155,7 @@ class AK_OT_expr(bpy.types.Operator):
     def execute(self, context):
         from . import expr_field, liens_lus
         t, n = T(), 0
-        objs = list(context.selected_objects) or ([context.object] if context.object else [])
+        objs = decor_objets.vises(context) or ([context.object] if context.object else [])
         if self.do == "REVEAL":
             objs = objs or list(t.layers(context))
         for o in objs:

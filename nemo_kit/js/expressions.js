@@ -170,8 +170,8 @@ function __check(kind, src) {
   } catch (e) { var at = e.at !== undefined ? e.at : e.pos; return JSON.stringify({err: String(e.message).replace(/ \(\d+:\d+\)$/, ""), at: at === undefined ? 0 : Math.max(1, Math.min(at, src.length))}); }
   return JSON.stringify({v: v});
 }
-function __pt(m, p) { p = __U(p); var x = p[0], y = p[1], z = p[2] || 0, o = [0, 1, 2].map(function (i) { return m[i][0] * x + m[i][1] * y + m[i][2] * z + m[i][3]; }); return p.length > 2 ? o : o.slice(0, 2); }
-[["toComp", 0], ["fromComp", 1], ["toWorld", 0], ["fromWorld", 1], ["fromCompToSurface", 1]].forEach(function (q) { L_[q[0]] = function (p, t) { return __pt(__H("mat", this.__id, t === undefined ? __run.time : __num(t), q[1]), p); }; });
+function __pt(m, p) { p = __U(p); var x = p[0], y = p[1], z = p[2] || 0, o = [0, 1, 2].map(function (i) { return m[i][0] * x + m[i][1] * y + m[i][2] * z + m[i][3]; }); if (m[3]) { var w = Math.max(1e-4, m[3][0] * x + m[3][1] * y + m[3][2] * z + m[3][3]); o = o.map(function (v) { return v / w; }); } return p.length > 2 ? o : o.slice(0, 2); }
+[["toComp", 0], ["fromComp", 1], ["toWorld", 0], ["fromWorld", 1], ["fromCompToSurface", 1]].forEach(function (q) { L_[q[0]] = function (p, t) { return __pt(__H("mat", this.__id, t === undefined ? __run.time : __num(t), q[1], q[0]), p); }; });
 ["toCompVec", "fromCompVec", "toWorldVec", "fromWorldVec"].forEach(function (n) { L_[n] = function (p, t) { var f = n.slice(0, -3); return __sub(this[f](p, t), this[f](__mul(p, 0), t)); }; });
 
 // ---------------------------------------------------------------- la compo
@@ -230,7 +230,8 @@ function __spread(one) {
     return a + (b - a) * one();
   };
 }
-var random = __spread(__r), gaussRandom = __spread(function () { return .5 + Math.sqrt(-2 * Math.log(1 - __r())) * Math.cos(2 * Math.PI * __r()) * .2; });
+var __ecart = .304;                                    // neuf tirages sur dix entre les deux bornes, comme After ; .2 pour une expression plus vieille
+var random = __spread(__r), gaussRandom = __spread(function () { return .5 + Math.sqrt(-2 * Math.log(1 - __r())) * Math.cos(2 * Math.PI * __r()) * __ecart; });
 function hexToRgb(h) { h = String(h).replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }).concat(h.length > 6 ? parseInt(h.substr(6, 2), 16) / 255 : 1); }
 function rgbToHsl(c) { c = __U(c); var r = c[0], g = c[1], b = c[2], M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l, c[3] === undefined ? 1 : c[3]]; }
 function hslToRgb(c) { c = __U(c); var h = (c[0] - (__vieux ? 0 : Math.min(0, Math.floor(c[0])))) * 6, C = (1 - Math.abs(2 * c[2] - 1)) * c[1], x = C * (1 - Math.abs(h % 2 - 1)), m = c[2] - C / 2, q = [[C, x, 0], [x, C, 0], [0, C, x], [0, x, C], [x, 0, C], [C, 0, x]][Math.floor(h) % 6]; return q.map(function (v) { return v + m; }).concat(c[3] === undefined ? 1 : c[3]); }
@@ -309,11 +310,11 @@ function __put(q) {                                    // « random = 5 » sans 
   for (n in q) if (!__is(__all[n], q[n])) __all[n] = q[n];
 }
 var __clean = __globals();
-function __bake() {                                    // les arguments de __compute, puis : écrite avant la 0.8.7 ?
-  var old = __vieux, run = __run, series = __series, made = __made, keys = __keys, rnd = __rnd, was = __globals(), r;      // une expression peut en demander une autre au milieu de son calcul
-  __put(__clean); __vieux = !!arguments[9];
+function __bake() {                                    // les arguments de __compute, puis : écrite avant la 0.8.7 ? depuis la correction de gaussRandom ?
+  var old = __vieux, ecart = __ecart, run = __run, series = __series, made = __made, keys = __keys, rnd = __rnd, was = __globals(), r;      // une expression peut en demander une autre au milieu de son calcul
+  __put(__clean); __vieux = !!arguments[9]; __ecart = arguments[10] ? .304 : .2;
   r = __do(__compute, null, arguments);
-  __put(was); __vieux = old;
+  __put(was); __vieux = old; __ecart = ecart;
   __run = run; __series = series; __made = made; __keys = keys; __rnd = rnd;
   return r;
 }

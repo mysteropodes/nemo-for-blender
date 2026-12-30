@@ -31,7 +31,7 @@ lu.ak_visible = False; tete(1); ok("œil fermé : jamais actif", suite() == [0] 
 ecrit('thisComp.layer("Lu").enabled ? [100, 0] : [0, 0]'); ok("enabled : œil fermé", suite() == [0] * 4, suite())
 lu.ak_visible = True; tete(1); ok("enabled ne regarde que l'œil", suite() == [100] * 4, suite())
 c = folders.new(bpy.context, [lu], "Boite"); c.ak_hide = True; tete(2); ok("enabled : dossier masqué", suite() == [0] * 4, suite()); c.ak_hide = False
-r = dict(expr_notes.rec(bouge, P)); ok("marque des expressions d'aujourd'hui", r.get("v") == 2, r.get("v"))
+r = dict(expr_notes.rec(bouge, P)); ok("marque des expressions d'aujourd'hui", r.get("v") == 3, r.get("v"))
 
 S.frame_set(20); e = ecrit(T_, comme={"v": 1, "t": T_})
 ok("une expression de la 0.8.7 garde sa réponse et sa marque", not e and suite() == [0] * 4 and expr_notes.rec(bouge, P)["v"] == 1, (e, suite()))

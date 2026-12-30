@@ -1,5 +1,4 @@
 """Les modes de fusion d'After, dans la vue : quand refaire l'image, et la suite des tranches. Une tranche : fusion_tranches.py ; l'écran : fusion_ecran.py"""
-import math
 import traceback
 import bpy
 import gpu
@@ -8,7 +7,7 @@ from . import fx_comp
 from .comp import get_background
 from .fusion_ecran import _aside, _asides, _find, _follow, _picture, _ready, _screen, _set
 from .fusion_ordre import LIVE, NAME, OPA, drawn, plain, program, straight, tranchable, wanted
-from .fusion_tranches import _pass, _pool, _slice, _take, _view
+from .fusion_tranches import _pass, _pool, _slice, _view, pile
 from .profondeur import etranger
 from .reperes import in_comp
 
@@ -47,82 +46,28 @@ def _compose(scene, at, samples):
     """Dessine et fond, une tranche à chaque étape ; l'écran ne change qu'à la fin"""
     img, cut = _view["img"], _view["cut"]
     size = tuple(img.size)
-    org = 0.0, 0.0, size[0] / scene.render.resolution_x
-    stack, cur, clear = [], None, plain(scene) or scene.render.film_transparent
-    mine = []
-
-    def take():
-        mine.append(_take(size))
-        return mine[-1]
-
-    def give(f):
-        mine.remove(f)
-        _pool.append(f)
-
-    def empty():
-        f = take()
-        with f.bind():
-            gpu.state.active_framebuffer_get().clear(color=(0, 0, 0, 0))
-        return f
-    try:
-        for i, op in enumerate(_view["prog"]):
-            if op == "(":
-                stack.append(cur)
-                cur = None
-                continue
-            if op[0] == "fx":
-                low, new, bg = cur or empty(), take(), op[2] and not scene.render.film_transparent
-                with new.bind():
-                    _pass("BACK", low.texture_color, low.texture_color, org, (*get_background(scene), 1.0 if bg else 0.0))
-                give(low)
-                cur = take()
-                _effect(at, op[1], new, cur, org)
-                give(new)
-                yield False
-                continue
-            if op[0] == "dim":
-                low, new = cur or empty(), take()
-                with new.bind():
-                    _pass("DIM", low.texture_color, low.texture_color, org, (0, 0, 0, math.prod(max(0.0, min(1.0, k.evaluated_get(at[0].view_layer.depsgraph)[OPA] / 100)) for k in op[1])))
-                give(low)
-                cur = new
-                continue
-            if op[0] == ")":
-                top, cur, mode = cur, stack.pop(), op[1]
-            else:
-                top, mode = take(), None if isinstance(op[2], tuple) else op[2]
-                _slice(scene, at, op[0], op[1], samples, clear or i > 0, top, cut)
-            if cur is None and mode is None:
-                cur = top
-            else:
-                cur = cur or empty()
-                new = take()
-                with new.bind():
-                    _pass(mode, cur.texture_color, top.texture_color, org)
-                give(cur)
-                give(top)
-                cur = new
-            yield False
-        tex = gpu.texture.from_image(img)
-        fb = gpu.types.GPUFrameBuffer(color_slots=[tex])
-        with fb.bind():
-            _pass("SHOW", cur.texture_color, cur.texture_color, org, (*get_background(scene), 0.0 if scene.render.film_transparent else 1.0))
-        _view["tex"] = tex
-    finally:
-        _pool.extend(mine)
+    org, clear, dg = (0.0, 0.0, size[0] / scene.render.resolution_x), plain(scene) or scene.render.film_transparent, at[0].view_layer.depsgraph
+    fond = (*get_background(scene), 0.0 if scene.render.film_transparent else 1.0)
+    cur = yield from pile(_view["prog"], size, org, lambda op, i, top: _slice(scene, at, op[0], op[1], samples, clear or i > 0, top, cut),
+                          lambda o, src, dst: _effect(at, o, src, dst, org, _view.setdefault("off", {})), lambda k: k.evaluated_get(dg)[OPA], fond)
+    tex = gpu.texture.from_image(img)
+    fb = gpu.types.GPUFrameBuffer(color_slots=[tex])
+    with fb.bind():
+        _pass("SHOW", cur.texture_color, cur.texture_color, org, fond)
+    _view["tex"] = tex
 
 
 def _where(objs):
     return [tuple(v for row in o.matrix_world for v in row) for o in objs]
 
 
-def _effect(at, o, src, dst, org):
+def _effect(at, o, src, dst, org, toiles):
     """L'image src, passée par les effets de o, dans dst"""
     s, sp = _aside(o), at[3]
     key = s.name
-    off = _view.setdefault("off", {}).get(key)
+    off = toiles.get(key)
     if off is None or (off.width, off.height) != (src.width, src.height):
-        off = _view["off"][key] = gpu.types.GPUOffScreen(src.width, src.height, format="RGBA16F")
+        off = toiles[key] = gpu.types.GPUOffScreen(src.width, src.height, format="RGBA16F")
     fb = gpu.types.GPUFrameBuffer(color_slots=[gpu.texture.from_image(_picture(s.collection.objects[0]))])
     with fb.bind():
         _pass("SHOW", src.texture_color, src.texture_color, org, (0, 0, 0, 0))

@@ -156,7 +156,7 @@ def items(l, o, p, ci=None):
     if p in PARTS or p in (OPA, ancre.PATH):
         b("RESET", "Réinitialiser cette propriété", "LOOP_BACK")
     from . import fx_clip
-    loin = decor_marques.ailleurs(o)                    # un objet 3D vit dans sa scène : ni expression, ni copie d'une propriété entière
+    loin = decor_marques.ailleurs(o)                    # un objet 3D vit dans sa scène : ni lien, ni copie d'une propriété entière
     if fx_clip.able(o, p) and not loin:
         for do, text in (("COPY", "Copier"), ("LINK", "Copier avec les liens de propriété"), ("PASTE", "Coller")):
             b(do, text)
@@ -165,13 +165,13 @@ def items(l, o, p, ci=None):
     b("WATCH", "Retirer toutes les clés" if keyed else "Animer à partir d'ici", "PREVIEW_RANGE")
     if keyed:
         b("KEYS", "Choisir toutes les clés", "KEYFRAME_HLT")
-    if loin:
-        return
     l.separator()
     q = l.operator("nemo_kit.expr_open", text="Expression…", icon="DRIVER")
     q.path = p
     if ci is not None:
         q.ci = ci
+    if loin:
+        return
     for f in plus:
         f(l, o, p, ci)
 

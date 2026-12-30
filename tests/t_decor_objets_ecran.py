@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from mathutils import Vector
 from bpy_extras.view3d_utils import location_3d_to_region_2d as ou
-from bl_ext.user_default.nemo_kit import decor, decor_marques, decor_objets as Q, decor_vise, tl_places
+from bl_ext.user_default.nemo_kit import decor, decor_marques, decor_objets as Q, decor_vise, expr_saisie, tl_places
 D, N, V = bpy.data, bpy.ops.nemo_kit, {}
 def vue():
     a = A("VIEW_3D"); return bpy.context.temp_override(window=W(), area=a, region=next(r for r in a.regions if r.type == "WINDOW"))
@@ -60,4 +60,7 @@ def deux():
     ok("le double-clic est inscrit", [k.value for _m, k in decor_vise._touches if k.properties.cran] == ["DOUBLE_CLICK"] * 3)
     with vue(): N.decor_prise("INVOKE_DEFAULT", cran=True)
     ev(*ecran((0, -.25, 2.3)), "LEFTMOUSE", "RELEASE")
-deroule([esc, monte, rien, ajoute, *a, *a, ouvre, *a, ouvert, *a, deplie, *a, nomme, *a, cache, *a, chrono, *a, anime, *a, image, *a, prend(80, 30), *a, bouge, recule, *a, annule, *a, prend(60, 40), *a, intact, esc, *a, choisit, *a, axe, *a, prend(0, 50), *a, droit, *a, geste(plat), *a, pose_plat, *a, lambda: clic(*ecran((0, -.25, 2.3))), *a, pointe, rien, deux, *a, descend, *a, fin])
+def fiche(): T.show(O("Caisse"), {"location"}); T.redraw()
+def ecrit(): V["q"] = O("Caisse").location.copy(); L = expr_saisie.live; ok("Alt+clic sur le chronomètre d'un objet 3D ouvre le champ", L is not None and (L.name, L.path) == ("Caisse", "location"), L and L.path); L.f.set("[value[0] - 1, value[1], value[2] + 1]")
+def commande(): x = O("Caisse").evaluated_get(bpy.context.evaluated_depsgraph_get()).location; ok("validée : elle commande l'objet", expr_saisie.live is None and abs(x.z - V["q"].z - 1) < 1e-3 and abs(x.x - V["q"].x + 1) < 1e-3, (tuple(x), tuple(V["q"]))); shot("expression")()
+deroule([esc, monte, rien, ajoute, *a, *a, ouvre, *a, ouvert, *a, deplie, *a, nomme, *a, cache, *a, chrono, *a, anime, *a, image, *a, prend(80, 30), *a, bouge, recule, *a, annule, *a, prend(60, 40), *a, intact, esc, *a, choisit, *a, axe, *a, prend(0, 50), *a, droit, *a, geste(plat), *a, pose_plat, *a, lambda: clic(*ecran((0, -.25, 2.3))), *a, pointe, rien, deux, *a, descend, *a, fin, *a, fiche, *a, lambda: col("Caisse", tl_places.WATCH, "location", alt=True), *a, ecrit, *a, lambda: touche("NUMPAD_ENTER", "DOPESHEET_EDITOR"), *a, commande])

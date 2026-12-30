@@ -8,8 +8,9 @@ import random
 import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
-from . import ancre, comp_lu, expr_actif, expr_notes, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
-from .comp import PX, pixels
+from . import ancre, comp_lu, expr_3d, expr_actif, expr_notes, expr_places, expr_reflet, expr_sur, js, parents_lus, parents_matrices, valeurs
+from .comp import get_background, pixels
+from .decor_marques import rafraichit
 from .expr_empreinte import courbes
 from .expr_notes import KEY, TEXT, _deps, _held, _off, _res, _save, _sig, on, rec, recs
 from .expr_valeurs import _own, base, curved, french, marks, out, raw, rect, shape, span, undrive, write
@@ -145,6 +146,9 @@ def _dep_sig(d):
 def attr(o, n, vieux=False):
     s, t = bpy.context.scene, T()
     fps = s.render.fps / s.render.fps_base
+    loin = expr_3d.attr(o, n, s, fps)
+    if loin is not None:
+        return loin
     if n in {"inPoint", "outPoint", "startTime"}:
         r = t.span_of(o, s)
         return ((r[1] + 1 if n == "outPoint" else r[0]) - s.frame_start) / fps
@@ -172,7 +176,7 @@ def _comp(name, n):
     fps = s.render.fps / s.render.fps_base
     w, h = pixels(s)
     return {"name": s.name, "bgColor": [0, 0, 0, 1], "width": w, "height": h, "duration": (s.frame_end - s.frame_start + 1) / fps, "frameDuration": 1 / fps,
-            "numLayers": len(_order(name)), "pixelAspect": 1, "displayStartTime": s.ak_tc_start / fps, "camera": s.camera.name if s.camera else None}.get(n)
+            "numLayers": len(_order(name)), "pixelAspect": 1, "displayStartTime": s.ak_tc_start / fps, "camera": s.camera.name if s.camera else None, "fond": [*get_background(s), 1]}.get(n)
 
 
 def matrix(o, f, depth=0):
@@ -219,9 +223,8 @@ def _read(o, key, f, own):
     if p == ancre.PATH and not ancre.on(o):           # sans chronomètre, l'ancrage est l'origine des autres mesures (toComp, sourceRectAtTime)
         return [0.0, 0.0]
     v = (raw if own else post)(o, p, f)
-    if i is not None and p in {"location", ROT}:
-        return valeurs.to_ae(o, p, i, v[i])
-    return out(o, p, v)
+    v = valeurs.to_ae(o, p, i, v[i]) if i is not None and p in {"location", ROT} else out(o, p, v)
+    return expr_actif.position(o, i, v, _open[-1], _note) if p == "location" and _open else v
 
 
 def _host(op, *a):
@@ -237,13 +240,14 @@ def _host(op, *a):
         L = _order(ici)
         if isinstance(n, (int, float)):
             n = L[int(n) - 1].name if 1 <= n <= len(L) else ""
-        o = (_scene(ici) or s).objects.get(str(n)) or s.objects.get(str(n)) or comp_lu.within(s, name, str(n))
+        o = (_scene(ici) or s).objects.get(str(n)) or s.objects.get(str(n)) or comp_lu.within(s, name, str(n)) or (expr_3d.trouve(_scene(ici) or s, str(n)) if age >= expr_actif.JUSTE else None)
         moi = bpy.data.objects.get(_open[-1][0]) if _open else None
         if o and moi:
             _note("L", moi.name, o.name)
             o = expr_reflet.frere(moi, o)
         return o.name if o else None
     if op == "comp":
+        a = a[0], "fond" if a[1] == "bgColor" and age >= expr_actif.JUSTE else a[1]
         _note("C", *a)
         if vieux and a[1] == "numLayers":
             _note("O")
@@ -291,14 +295,7 @@ def _host(op, *a):
             x, y = (v + a - b for v, a, b in zip((x, y), o[ancre.HOME], ancre.zero(o)))
         return {"left": x, "top": y, "width": w, "height": h}
     if op == "mat":
-        for q in parents_lus.line(o):
-            for p in ("location", ROT, "scale", ancre.PATH, *parents_lus.paths(q)):
-                _note("P", q.name, p, False)
-        x, y = (v / 2 for v in pixels(s))
-        k = Matrix(((PX, 0, 0, x), (0, -PX, 0, y), (0, 0, -PX, 0), (0, 0, 0, 1))) @ matrix(o, frame(a[1])) @ Matrix.Diagonal((1 / PX, -1 / PX, -1 / PX, 1))
-        if ancre.on(o):
-            k = k @ Matrix.Translation([a - b for a, b in zip(ancre.zero(o), o[ancre.HOME])])
-        return [list(r) for r in (k.inverted_safe() if a[2] else k)[:3]]
+        return expr_places.ou(s, o, frame(a[1]), a[2], a[3] if len(a) > 3 else "", _open[-1] if _open else None, _note)
     if op == "fx":
         _note("F", o.name)
         return _effect(o, a[1])
@@ -378,7 +375,7 @@ def engine():
 def ensure(o, p, ici=False):
     """Calcule l'expression si ce n'est pas fait, ou si ce qu'elle lit a changé. ici : sans demander à son calque d'origine"""
     k = (o.name, p)
-    if any(q[:2] == k for q in _open) or not ici and expr_reflet.suit(o, p):
+    if any(q[:2] == k for q in _open) or not ici and expr_reflet.suit(o, p) or expr_3d.suit(o, p):
         return
     if k in _deps and _sig.get(k) == [_dep_sig(d) for d in _deps[k]]:
         return
@@ -397,7 +394,7 @@ def bake(o, p):
     S = shape(o, p)
     try:
         engine().limit(min(6, 1.5 + n * .002))          # une longue compo sur un ordinateur lent : il lui faut plus de temps, ce n'est pas une boucle sans fin
-        q = json.loads(engine().call("__bake", r["t"], o.name, "ROT" if p == ROT else "OPA" if p == OPA else "TEXT" if p == TEXT else p, "text" if p == TEXT else len(S) if S else 0, 0, 1 / fps, n, seed, 1 / fps, not r.get("v")))
+        q = json.loads(engine().call("__bake", r["t"], o.name, "ROT" if p == ROT else "OPA" if p == OPA else "TEXT" if p == TEXT else p, "text" if p == TEXT else len(S) if S else 0, 0, 1 / fps, n, seed, 1 / fps, not r.get("v"), r.get("v", 0) >= expr_actif.JUSTE))
     except js.Error as e:
         q = {"err": str(e), "line": e.line}
     finally:
@@ -470,13 +467,13 @@ def remove(o, p):
         o.data.body = b
         from . import source_text
         source_text.apply(o)
-    o.update_tag()
+    rafraichit(o)
 
 
 def nudge(o, p, i, new):
     """On modifie à la main une propriété commandée : la valeur d'avant l'expression change, comme dans After"""
     r = rec(o, p)
-    if not r or p in {"location", TEXT}:
+    if not r or p == TEXT or r.get("base") is None:
         return new
     R = recs(o)
     b, f = R[p]["base"], bpy.context.scene.frame_current
@@ -506,15 +503,19 @@ def settle(s=None):
                 for p in recs(o):
                     if rec(o, p)["on"]:
                         ensure(o, p)
+        for o, p in expr_3d.porteurs(s):
+            ensure(o, p)
     finally:
         _busy[0] = False
 
 
 def chez(s):
     """Les expressions de cette compo, qu'elle soit ouverte ou non : elles se lisent depuis la compo du contexte"""
-    if s == bpy.context.scene or not _busy[0] and in_comp(s) and not backstage(s) and any(KEY in o for o in s.objects):
-        with expr_reflet.chez(s):
+    if s == bpy.context.scene or not _busy[0] and in_comp(s) and not backstage(s) and (any(KEY in o for o in s.objects) or expr_3d.porteurs(s)):
+        with expr_reflet.chez(s), expr_3d.garde(s):
             settle(s)
+    for c in expr_3d.compos(s) if not _busy[0] and not in_comp(s) else ():      # la scène 3D elle-même est ouverte
+        chez(c)
 
 
 @bpy.app.handlers.persistent

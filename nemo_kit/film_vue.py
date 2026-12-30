@@ -3,7 +3,7 @@ import math
 import traceback
 import bpy
 import gpu
-from . import comp_lu, dossier, filmed, fusion_ordre, fusion_tranches, fusion_vue, mips, units
+from . import comp_lu, dossier, film_pile, filmed, fusion_ordre, fusion_tranches, fusion_vue, mips, units
 from .filmed import films, made, picture, roll, throw
 from .film_marques import SHEET
 from .fusion_ordre import TEMP
@@ -44,7 +44,7 @@ def ready(scene, K, sizes):
     S = shots()
     for k in K:
         t, s, c = S.get(k), comp_lu.comp_of(k), dossier.folder_any(k)
-        if t is None or t[SIGN] != made(k, s, c) or t.camera is None and s.camera is not None or t.frame_current != scene.frame_current or tuple(picture(k[SHEET]).size) != sizes[k]:
+        if t is None or t[SIGN] != made(k, s, c) or t.camera is None and s.camera is not None or t.frame_current != scene.frame_current or tuple(picture(k[SHEET]).size) != sizes[k] or not film_pile.prete(t, sizes[k]):
             return False
     return True
 
@@ -56,11 +56,11 @@ def _prepare():
         return .2 if units.gesture() else None
     K, S = [k for k in films(scene) if k.get(SHEET) is not None], shots()
     for t in [t for t in bpy.data.scenes if SHOT in t and not t.name.startswith(TEMP) and t[SHOT] not in K]:
-        throw(t)
+        _jette(t)
     for k in K:
         t, s, c = S.get(k), comp_lu.comp_of(k), dossier.folder_any(k)
         if t is not None and t[SIGN] != made(k, s, c):
-            throw(t)
+            _jette(t)
             t = None
         if t is None:
             t = roll(k)
@@ -68,7 +68,14 @@ def _prepare():
         if size and tuple(img.size) != size:
             img.scale(*size)
     _wind(scene)
+    for k, t in shots().items():
+        film_pile.prepare(t, tuple(picture(k[SHEET]).size))
     refresh()
+
+
+def _jette(t):
+    film_pile.range_(t)
+    throw(t)
 
 
 def _wind(scene):
@@ -77,32 +84,47 @@ def _wind(scene):
         if t.frame_current != scene.frame_current:
             t.frame_current = scene.frame_current
         t.view_layers[0].update()
+        film_pile.suit(t)
 
 
 def expose(t, img, sp, region, samples):
     """Dessine une prise de vue dans l'image de sa feuille → la texture"""
-    size = tuple(img.size)
-    vl, sh, r = t.view_layers[0], sp.shading, t.render
-    dg = vl.depsgraph
+    size, sh, r = tuple(img.size), sp.shading, t.render
+    dg = t.view_layers[0].depsgraph
     cam = t.camera.evaluated_get(dg)
     view, proj = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
     full = sh.type == "RENDERED"
     want = {(sh, "use_scene_lights_render" if full else "use_scene_lights"): True, (sh, "use_scene_world_render" if full else "use_scene_world"): True, (sh, "use_compositor"): "ALWAYS" if t.compositing_node_group else "DISABLED", (sp.overlay, "show_overlays"): False}
     keep = [(x, n, getattr(x, n)) for x, n in want]
-    e = t.evaluated_get(dg).eevee
-    was = e.taa_samples
     off = _look["tex"].get(size) or gpu.types.GPUOffScreen(*size, format="RGBA16F")
     _look["tex"][size] = off
+
+    def dessine(s, toile, proj):
+        vl = s.view_layers[0]
+        if not fusion_ordre.LIVE:                             # en 5.2, toucher à la copie de travail d'une scène fait tomber Blender, même pour remettre sa valeur
+            return toile.draw_view3d(s, vl, sp, region, view, proj, do_color_management=False, draw_background=False)
+        e = s.evaluated_get(vl.depsgraph).eevee
+        was, e.taa_samples = e.taa_samples, samples
+        try:
+            toile.draw_view3d(s, vl, sp, region, view, proj, do_color_management=False, draw_background=False)
+        finally:
+            e.taa_samples = was
+    p = film_pile.plan(t)
     try:
         for (x, n), v in want.items():
             if getattr(x, n) != v:
                 setattr(x, n, v)
-        if fusion_ordre.LIVE:                                 # en 5.2, toucher à la copie de travail d'une scène fait tomber Blender
-            e.taa_samples = samples
-        off.draw_view3d(t, vl, sp, region, view, proj, do_color_management=False, draw_background=False)
+        if p:
+            def tranche(s, toile, proj):
+                dessine(s, off, proj)                         # une seule toile pour toutes : Blender garde, pour chacune, de quoi calculer les ombres
+                with toile.bind():
+                    fusion_tranches._pass("TEL", off.texture_color, off.texture_color, (0.0, 0.0, 1.0))
+            entier = film_pile.compose(t, p, sp, region, size, proj, tranche)
+            with off.bind():
+                fusion_tranches._pass("TEL", entier.texture_color, entier.texture_color, (0.0, 0.0, 1.0))
+        else:
+            dessine(t, off, proj)
     finally:
-        if fusion_ordre.LIVE:                                 # même remettre sa valeur compte comme y toucher
-            e.taa_samples = was
         for x, n, v in keep:
             if getattr(x, n) != v:
                 setattr(x, n, v)
@@ -206,7 +228,7 @@ def _undone(*_a):
 @bpy.app.handlers.persistent
 def _saving(*_a):
     for t in [t for t in bpy.data.scenes if SHOT in t and not t.name.startswith(TEMP)]:
-        throw(t)                                       # la vue la refait quand elle en a besoin
+        _jette(t)                                      # la vue la refait quand elle en a besoin
     _look.update(stale=True, fine=False)
 
 

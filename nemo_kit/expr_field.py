@@ -5,7 +5,7 @@ import time
 import traceback
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import comp_layer, decor_objets, dossier, expr, expr_commandes, expr_notes, expr_saisie, expr_valeurs, fx_pile, liens_lus, reperes, tl_appui, tl_defile, tl_rows
+from . import comp_layer, decor_marques, decor_objets, dossier, expr, expr_3d, expr_commandes, expr_notes, expr_saisie, expr_valeurs, fx_pile, liens_lus, reperes, tl_appui, tl_defile, tl_rows
 from .expr_dessin import ICONS, active
 from .expr_saisie import EX, Edit, Zone, _scroll, clip_set, close, fold, folds, has, height, is_open, line_h, path_in, source
 from .machine import CMD
@@ -86,7 +86,8 @@ def edit(context, o, p, text=None):
 def pick(context, o):
     if not o.select_get():
         T().pick(context, [o])
-    context.view_layer.objects.active = o
+    if not decor_marques.ailleurs(o):
+        context.view_layer.objects.active = o
 
 
 def insert(context, s, whole=None, all=False):
@@ -454,6 +455,8 @@ def stopwatch(op, context, o, p):
     """Alt + clic sur le chronomètre : crée l'expression et ouvre le champ ; s'il y en a une, l'enlève, comme dans After"""
     pick(context, o)
     context.window_manager.ak_expr_path = p
+    if expr_3d.refuse(op, o, p):
+        return
     if has(o, p):
         liens_lus.remove(o, p)
         fold(o, p, False)
@@ -472,14 +475,13 @@ class AK_OT_expr_open(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.object is not None
+        return bool(T()) and decor_objets.vise(context) is not None
 
     def execute(self, context):
-        if decor_objets.pris(context.scene):
-            self.report({"INFO"}, "Un objet 3D ne prend pas d'expression : lui donner des clés, ou le ranger sous un parent")
+        o, p = decor_objets.vise(context), self.path or context.window_manager.ak_expr_path or "location"
+        if expr_3d.refuse(self, o, p):
             return {"CANCELLED"}
-        p = self.path or context.window_manager.ak_expr_path or "location"
-        if not edit(context, context.object, p):        # pas de timeline à l'écran, ou calque caché : la petite fenêtre
+        if not edit(context, o, p):        # pas de timeline à l'écran, ou calque caché : la petite fenêtre
             bpy.ops.nemo_kit.expr_text("INVOKE_DEFAULT", path=p, ci=self.ci)
         return {"FINISHED"}
 

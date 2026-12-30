@@ -1,7 +1,7 @@
 """Sans fenêtre : les objets d'une scène 3D dans la timeline de la compo. Leurs lignes, leurs propriétés, leurs clés, et ce que la timeline ne doit jamais toucher."""
 import os
 exec(open(os.path.join(os.environ["AK_TESTS"], "commun.py")).read())
-from bl_ext.user_default.nemo_kit import chrono, comp, decor, decor_marques, decor_objets as R, reperes, tl_data, tl_keys, tl_valeurs
+from bl_ext.user_default.nemo_kit import chrono, comp, decor, decor_marques, decor_objets as R, expr_commandes, expr_notes, liens_lus, reperes, tl_data, tl_keys, tl_valeurs
 C, D, N, O = bpy.context, bpy.data, bpy.ops.nemo_kit, bpy.data.objects
 T = reperes.T
 def pose(s, nom, donnee=None, lieu=(0, 0, 0), parent=None, dossier=None):
@@ -43,7 +43,7 @@ def cles():
 def choix():
     s, c, k = monde(); R.lignes(c); R.ouvre(k, True); q, v = O["Caisse"], O["Voiture"]; T().pick(C, [k]); T().pick(C, []); R.choisir(c, [q]); ok("choisi depuis la compo, choisi dans sa scène", q.select_get(view_layer=s.view_layers[0]) and R.pris(c) == [q], R.pris(c)); R.choisir(c, [v], True); ok("Maj en ajoute", set(R.pris(c)) == {q, v}); T().pick(C, [k]); ok("un calque choisi passe avant", R.pris(c) == [] and R.choisis(C) == [k])
     T().pick(C, [q]); ok("choisir un objet lâche les calques", R.choisis(C) == [q], R.choisis(C)); N.reveal(prop="P"); T().pick(C, [k]); T().pick(C, []); ok("un calque choisi puis lâché ne ramène pas un vieux choix", R.pris(c) == [], R.pris(c)); T().pick(C, [q]); ok("la touche P montre sa position", T().shown(q) == ["location"], T().shown(q)); T().pick(C, [O["Lampe"]]); N.reveal(prop="T"); ok("la touche T n'invente pas d'opacité à une lampe", "ak_opacite" not in O["Lampe"] and not D.materials); T().pick(C, [q]); N.reveal(prop="T"); ok("et montre celle d'un objet qui se voit", T().shown(q) == [reperes.OPA] and q["ak_opacite"] == 100, T().shown(q))
-    k.select_set(True); C.view_layer.objects.active = k; N.reveal(prop="U"); ok("U sur la scène 3D : ce qui est animé", T().shown(v) == ["location"] and not T().shown(q), (T().shown(v), T().shown(q))); T().pick(C, [q]); ok("Alt+clic sur son chronomètre : refusé, et le calque de la scène n'en reçoit pas à sa place", N.expr_open(path="location") == {"CANCELLED"} and not any("ak_exprs" in o for o in c.objects))
+    k.select_set(True); C.view_layer.objects.active = k; N.reveal(prop="U"); ok("U sur la scène 3D : ce qui est animé", T().shown(v) == ["location"] and not T().shown(q), (T().shown(v), T().shown(q))); T().pick(C, [q]); expr_commandes.put(q, "location", "value"); ok("Alt+clic sur son chronomètre : son expression à lui, et le calque de la scène n'en reçoit pas à sa place", list(expr_notes.recs(q)) == ["location"] and not any("ak_exprs" in o for o in c.objects)); liens_lus.remove(q, "location"); ok("retirée : l'objet n'a plus de pilote", "ak_exprs" not in q and not any(d.data_path == "location" for d in q.animation_data.drivers))
 def clics():
     """Les clés cachées ne bougent pas, et seules celles qu'on voit s'effacent"""
     s, c, k = monde(); R.lignes(c); v = O["Voiture"]; cle(v, "scale", 0, (1, 1, 1)); cle(v, "scale", 40, (2, 2, 2)); T().pick(C, []); R.ouvre(k, True); T().show(v, ["location"]); P = R.porteurs(C); ok("un objet déplié porte des clés pour la timeline", v in P and O["Caisse"] not in P)

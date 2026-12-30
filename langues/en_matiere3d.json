@@ -50,6 +50,5 @@
  "Cet objet n'a pas encore de matière de Blender": "This object has no Blender material yet",
  "Poser sur l'objet une matière du projet, faite avec les nœuds de Blender": "Put a material of the project on the object, made with Blender's nodes",
  "Matières du projet": "Project Materials",
- "Une matière de Blender": "A Blender material",
- "Un objet 3D ne prend pas d'expression : lui donner des clés, ou le ranger sous un parent": "A 3D object takes no expression: give it keys, or put it under a parent"
+ "Une matière de Blender": "A Blender material"
 }

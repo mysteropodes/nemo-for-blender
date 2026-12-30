@@ -1,4 +1,5 @@
 """Les modes de fusion d'After, dans la vue : dessiner une tranche de la pile, et fondre deux images par la carte graphique"""
+import math
 import gpu
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
@@ -106,3 +107,65 @@ def _slice(scene, at, lo, hi, samples, clear, off, cut):
             sp.overlay.show_overlays = True
         if keep[3] != "DISABLED":
             sp.shading.use_compositor = keep[3]
+
+
+def pile(prog, size, org, coupe, effet, opacite, fond=(0, 0, 0, 0)):
+    """Déroule la pile (fusion_ordre.program), une étape à la fois → la toile de l'image entière, à lire tout de suite.
+    coupe(étape, son rang, toile) dessine une tranche ; effet(calque, toile lue, toile écrite) ; opacite(contrôle) : de 0 à 100 ; fond : ce qu'un calque d'effets à la racine voit derrière tout"""
+    stack, cur, mine = [], None, []
+
+    def take():
+        mine.append(_take(size))
+        return mine[-1]
+
+    def give(f):
+        mine.remove(f)
+        _pool.append(f)
+
+    def empty():
+        f = take()
+        with f.bind():
+            gpu.state.active_framebuffer_get().clear(color=(0, 0, 0, 0))
+        return f
+    try:
+        for i, op in enumerate(prog):
+            if op == "(":
+                stack.append(cur)
+                cur = None
+                continue
+            if op[0] == "fx":
+                low, new = cur or empty(), take()
+                with new.bind():
+                    _pass("BACK", low.texture_color, low.texture_color, org, fond if op[2] else (*fond[:3], 0.0))
+                give(low)
+                cur = take()
+                effet(op[1], new, cur)
+                give(new)
+                yield False
+                continue
+            if op[0] == "dim":
+                low, new = cur or empty(), take()
+                with new.bind():
+                    _pass("DIM", low.texture_color, low.texture_color, org, (0, 0, 0, math.prod(max(0.0, min(1.0, opacite(k) / 100)) for k in op[1])))
+                give(low)
+                cur = new
+                continue
+            if op[0] == ")":
+                top, cur, mode = cur, stack.pop(), op[1]
+            else:
+                top, mode = take(), None if isinstance(op[2], tuple) else op[2]
+                coupe(op, i, top)
+            if cur is None and mode is None:
+                cur = top
+            else:
+                cur = cur or empty()
+                new = take()
+                with new.bind():
+                    _pass(mode, cur.texture_color, top.texture_color, org)
+                give(cur)
+                give(top)
+                cur = new
+            yield False
+        return cur
+    finally:
+        _pool.extend(mine)

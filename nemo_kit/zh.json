@@ -7589,7 +7589,6 @@
 "Un nul suit chaque point": "每个点有一个空对象跟随",
 "Un nul suit chaque point, rotation comprise": "每个点有一个空对象跟随，包括旋转",
 "Un nul sur chaque point de la forme : bouger, animer ou parenter un nul bouge ce point": "形状的每个点上一个空对象：移动空对象、为其制作动画或设置父级都会移动该点",
-"Un objet 3D ne prend pas d'expression : lui donner des clés, ou le ranger sous un parent": "3D 对象不接受表达式：请为它设置关键帧，或把它放到父级之下",
 "Un objet choisi n'est pas déplié : elle y sera de face": "所选物体中有未展开 UV 的：将从正面显示",
 "Un objet en volume n'a pas de cadre à plat": "体积对象没有平面边框",
 "Un ordre tiré au sort": "随机顺序",

@@ -2,8 +2,9 @@
 import math
 import re
 import bpy
-from . import ancre, cadres, marques_calque, reperes, valeurs
+from . import ancre, cadres, expr_3d, marques_calque, reperes, valeurs
 from .comp import PX
+from .decor_marques import ailleurs, rafraichit
 from .expr_notes import TEXT, _res, rec
 from .reperes import OPA, ROT, T
 
@@ -18,10 +19,9 @@ def base(o, p):
     if p == TEXT:
         r = rec(o, p)
         return r["base"] if r and r.get("base") is not None else o.data.body
-    if p != "location":
-        r = rec(o, p)
-        if r and r.get("base") is not None:
-            return r["base"]
+    r = rec(o, p)
+    if r and r.get("base") is not None:                 # la position d'un calque reste la sienne, l'expression s'y ajoute ; celle d'un objet 3D est remplacée
+        return flat(r["base"])
     if p == OPA:
         return o.get("ak_opacite", 100.0)
     try:
@@ -61,9 +61,9 @@ def _own(path):
 
 def shape(o, p):
     """Composantes vues par l'expression : liste d'indices, ou None pour un nombre"""
-    if p == ROT:
+    if p == ROT and not ailleurs(o):
         return None
-    if p in {"location", "scale", ancre.PATH}:
+    if p in {ROT, "location", "scale", ancre.PATH}:
         return reperes.comps(o, p)
     if p in {OPA, TEXT}:
         return None
@@ -73,9 +73,9 @@ def shape(o, p):
 
 def out(o, p, v):
     """Unités Blender → ce que lit l'expression (pixels, %, degrés)"""
-    if p == ROT:
+    if p == ROT and not ailleurs(o):
         return valeurs.to_ae(o, p, 2, v[2])
-    if p in {"location", "scale"}:
+    if p in {"location", ROT, "scale"}:
         return [valeurs.to_ae(o, p, i, v[i]) for i in reperes.comps(o, p)]
     if p == ancre.PATH:
         return [v[i] - ancre.zero(o)[i] for i in reperes.comps(o, p)]
@@ -134,7 +134,7 @@ def write(o, p, r):
         return
     f0, rows = _res[k]
     S = shape(o, p)
-    if p == "location":
+    if p == "location" and expr_3d.CHEZ not in r:
         fcs = {c.array_index: c for c in T().curves_for(o, p)}
         for i in (0, 1, 2):
             if i not in S:
@@ -142,13 +142,14 @@ def write(o, p, r):
             still = o.location[i]
             _curve(o, "delta_location", i, f0, [v[i] - (fcs[i].evaluate(f0 + n) if i in fcs else still) for n, v in enumerate(rows)])
         return
-    for i in ([2] if p == ROT else S or [None]):
+    for i in S or [2 if p == ROT else None]:
         _curve(o, p, i, f0, [v if i is None else v[i] for v in rows])
 
 
 def _curve(o, p, i, f0, Y):
     """Pilote natif « frame » qui porte une valeur par image"""
     import numpy as np
+    calque, (o, p) = o, expr_3d.bloc(o, p)
     ad = o.animation_data
     d = next((d for d in ad.drivers if d.data_path == p and (i is None or d.array_index == i)), None) if ad else None
     if d is not None and (d.driver.expression != "frame" or any(v.name != "frame" for v in d.driver.variables)):
@@ -176,10 +177,18 @@ def _curve(o, p, i, f0, Y):
     P.foreach_set("co", co)
     P.foreach_set("interpolation", [1] * len(X))
     d.update()
-    o.update_tag()
+    rafraichit(calque)
 
 
 def undrive(o, p):
+    r = rec(o, p)
+    if r and expr_3d.CHEZ in r:                         # un objet 3D : le pilote est sur la propriété elle-même, et l'objet reprend sa valeur
+        b, q = expr_3d.bloc(o, p)
+        if any(d.driver.expression == "frame" for d in expr_3d.pilotes(o, p)):
+            b.driver_remove(q)
+            _put(b, q, base(o, p))
+            rafraichit(o)
+        return
     q = "delta_location" if p == "location" else p
     ad = o.animation_data
     if ad and any(d.data_path == q and d.driver.expression == "frame" for d in ad.drivers):

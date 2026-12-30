@@ -341,7 +341,7 @@ class AK_OT_tl_click(bpy.types.Operator):
                 sc.frame_set(round(after[0]) + t.late(o, p))
         elif near(tl_places.K_KEY, 7):      # losange : ajoute ou retire la clé à la tête de lecture, et sur ceux qu'on survole ensuite
             self.paint, self.my = cles_glisse.debut(self, context, o, p, ci), event.mouse_region_y
-        elif near(tl_places.WATCH) and event.alt and not decor_marques.ailleurs(o):            # Alt+clic sur le chronomètre : expression
+        elif near(tl_places.WATCH) and event.alt:            # Alt+clic sur le chronomètre : expression
             expr_field.stopwatch(self, context, o, p)
         elif near(tl_places.WATCH - 13, 5) and expr_saisie.has(o, p):
             expr_field.twirl(o, p)

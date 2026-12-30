@@ -1,0 +1,7 @@
+{
+ "Cet objet vient d'un autre fichier : son expression s'écrit là-bas": "此对象来自另一个文件：请在那里编写它的表达式",
+ "Un pilote de Blender commande déjà cette propriété : l'enlever d'abord, dans la scène 3D": "Blender 驱动器已控制此属性：请先在 3D 场景中将其移除",
+ "{0} ne marche pas sur un objet 3D": "{0} 不能用于 3D 对象",
+ "« {0} » est accroché à un os ou à un point : on ne sait pas le suivre ici": "“{0}” 附着在骨骼或点上：此处无法跟随",
+ "« {0} » suit une contrainte de Blender : on ne sait pas où il sera": "“{0}” 受 Blender 约束控制：无法预知其位置"
+}

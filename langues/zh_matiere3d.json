@@ -50,6 +50,5 @@
  "Cet objet n'a pas encore de matière de Blender": "此对象还没有 Blender 材质",
  "Poser sur l'objet une matière du projet, faite avec les nœuds de Blender": "把项目中用 Blender 节点制作的材质应用到对象上",
  "Matières du projet": "项目材质",
- "Une matière de Blender": "一个 Blender 材质",
- "Un objet 3D ne prend pas d'expression : lui donner des clés, ou le ranger sous un parent": "3D 对象不接受表达式：请为它设置关键帧，或把它放到父级之下"
+ "Une matière de Blender": "一个 Blender 材质"
 }

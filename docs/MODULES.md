@@ -1,6 +1,6 @@
 # Every file
 
-The 905 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 908 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -244,10 +244,12 @@ The comp, its layers, the effects, the render.
 | `expose_propose.py` | Ce que le kit propose d'exposer tout seul : les textes, les couleurs que plusieurs calques partagent, les images fixes |
 | `expose_variantes.py` | Les variantes d'une compo : des séries de réglages qui portent un nom (une langue, une couleur, un client), rangées dans l'original et posées d'un clic sur n'importe quel exemplaire |
 | `expr.py` | Les deux expressions qu'on tape tous les jours dans After : wiggle et loopOut, posées sur les courbes de la propriété |
+| `expr_3d.py` | Les expressions des objets d'une scène 3D montrée dans une compo |
 | `expr_actif.py` | Ce qu'une expression sait d'un calque montré ou non, et d'une compo qui n'existe pas |
 | `expr_commandes.py` | Écrire, couper, figer une expression |
 | `expr_empreinte.py` | L'empreinte des clés qu'une expression a lues : si elle change, l'expression se recalcule |
 | `expr_notes.py` | Les expressions rangées sur un calque, et leurs derniers résultats |
+| `expr_places.py` | toComp et ses voisines : où tombe, dans la compo, un point d'un calque ; et, d'un objet de la scène 3D, où sa caméra le montre |
 | `expr_reflet.py` | Les expressions des calques d'une compo posée |
 | `expr_valeurs.py` | Les valeurs que lisent et écrivent les expressions : clés, unités, courbes calculées |
 | `exprs.py` | Expressions d'After, en JavaScript, sur n'importe quelle propriété |
@@ -257,6 +259,7 @@ The comp, its layers, the effects, the render.
 | `film.py` | Lire les images d'une vidéo une par une, sans toucher à la compo |
 | `film_effets.py` | Les calques d'effets d'une compo filmée, dans la vue : la scène qui la filme (filmed.py) porte leur compositeur, et film_vue.py la dessine à travers lui |
 | `film_marques.py` | Les marques d'une compo posée « par sa caméra » (filmed.py), et ce qu'elles disent à ceux qui parcourent les calques |
+| `film_pile.py` | La pile d'une compo filmée, dans la vue : quand un calque d'effets, un mode de fusion ou un dossier composé d'un bloc s'y trouve entre d'autres calques, elle se dessine par tranches, comme au rendu |
 | `film_rendu.py` | Le rendu d'une compo montrée par sa caméra (filmed.py) : le compositeur calcule la scène qui la filme, puis pose son image à la place de la feuille |
 | `film_vue.py` | La vue d'une compo montrée par sa caméra (filmed.py) : la carte graphique dessine la scène qui la filme dans l'image de sa feuille, vite pendant un geste, finement au repos |
 | `filmed.py` | Une compo posée « par sa caméra » : Blender la filme pour de bon, avec sa caméra, ses lumières, son décor et son moteur, et l'image obtenue se pose ici sur un plan, sa « feuille » |

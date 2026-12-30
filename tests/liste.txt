@@ -157,6 +157,8 @@ l t_lueur
 l t_traj
 l t_expr
 l t_expr_actif
+l t_expr_juste
+l t_expr_3d
 l t_expr_absent
 l t_expr_sur
 l t_expr_effets
@@ -861,3 +863,5 @@ p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
 l t_effets_entree
 f t_film_effets_ecran
+f t_film_pile_ecran plat
+f t_film_pile_ecran volume

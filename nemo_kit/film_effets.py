@@ -1,5 +1,5 @@
 """Les calques d'effets d'une compo filmée, dans la vue : la scène qui la filme (filmed.py) porte leur compositeur, et film_vue.py la dessine à travers lui.
-Au rendu, fusion.py coupe la pile à leur hauteur. La vue ne la coupe pas ici : un calque d'effets y touche aussi ceux qui sont au-dessus de lui, comme dans les compos ordinaires de Blender 5.2."""
+Au rendu, fusion.py coupe la pile à leur hauteur. Dans la vue, c'est film_pile.py."""
 import bpy
 from . import fx_calques, fx_comp
 from .fusion_ecran import _turn

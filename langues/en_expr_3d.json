@@ -1,0 +1,7 @@
+{
+ "Cet objet vient d'un autre fichier : son expression s'écrit là-bas": "This object comes from another file: write its expression there",
+ "Un pilote de Blender commande déjà cette propriété : l'enlever d'abord, dans la scène 3D": "A Blender driver already controls this property: remove it first, in the 3D scene",
+ "{0} ne marche pas sur un objet 3D": "{0} does not work on a 3D object",
+ "« {0} » est accroché à un os ou à un point : on ne sait pas le suivre ici": "“{0}” is attached to a bone or a point: it cannot be followed here",
+ "« {0} » suit une contrainte de Blender : on ne sait pas où il sera": "“{0}” follows a Blender constraint: where it will be is unknown"
+}

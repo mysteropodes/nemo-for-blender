@@ -199,7 +199,6 @@ def roll(k, name=None):
         if "EEVEE" not in r.engine:
             r.engine = "BLENDER_EEVEE"                  # la vue ne sait dessiner à part qu'avec lui
         r.use_motion_blur = False
-        film_effets.habille(t)
     return t
 
 

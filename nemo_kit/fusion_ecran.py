@@ -3,6 +3,7 @@ import bpy
 from . import curves, fx_comp
 from .comp import drop_scene
 from .dossier import LOW
+from .film_marques import shots
 from .fusion_ordre import ASIDE, EXACT, NAME, PLAN, SCREEN, TURN, kinds
 from .net import Net
 
@@ -36,7 +37,8 @@ def _aside(o):
 def _asides(scene, size, fx):
     """Minuteur : une scène d'effets par calque qui coupe la pile, à jour"""
     zoom = size[0] / scene.render.resolution_x
-    for s in [s for s in bpy.data.scenes if ASIDE in s and s[ASIDE] not in fx and (s[ASIDE] is None or s[ASIDE].name in scene.objects)]:
+    away = shots(scene)                                 # une compo filmée a les siennes (film_pile.py)
+    for s in [s for s in bpy.data.scenes if ASIDE in s and s[ASIDE] not in fx and (s[ASIDE] is None or s[ASIDE].name in scene.objects and s[ASIDE] not in away)]:
         _drop(s)
     for o in fx:
         s = _aside(o)

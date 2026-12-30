@@ -5,6 +5,8 @@
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
 - **Tabs on the left of the panels**: *Window › Layout › Tabs on the Left* moves the tabs of the Nemo Kit panels to their left side, like Blender's Properties editor, with text or with icons. It applies to every project and to detached windows. The right side stays the default.
+- **Expressions on the objects of a 3D scene**: Alt+click the stopwatch of an object, a light or a camera of the 3D scene shown in your comp, and type. Positions are in meters, rotations are three angles in degrees, scale is in %. `thisComp.layer("Cube")` finds the object from any layer, and `thisComp.layer("Cube").toComp([0, 0, 0])` gives the place where the camera of the scene shows it: a text or a shape can follow it, image after image.
+  Good to know: a property that already has a Blender driver is left alone, and `toComp` says so when the object follows a constraint other than *Track To* or *Damped Track*.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.
@@ -12,6 +14,9 @@
   Good to know: this applies to the mattes you add from now on. Choose the same matte again in the menu to bring an older one up to date.
 - **No more holes in the letters of some Google Fonts**, such as Outfit, as soon as the text had an effect or was animated letter by letter. The kit now joins the parts of each letter when it downloads the font; the weight can still be set and animated.
   Good to know: a text already in a project keeps the font it has. Choose the font again in *Google Fonts…* to get the corrected one.
+- **A comp filmed by its camera looks the same in the view and in the render**: an adjustment layer no longer acts on the layers above it, and blend modes and folders are now shown. This was a known limit of 0.8.9.
+- **Three answers of expressions corrected**: `thisComp.bgColor` gives the real background, `gaussRandom` spreads as widely as it should, and the position of a layer read in another comp counts from the corner of that comp.
+  Good to know: an expression already in a project keeps its result until you edit it.
 - **A project with expressions still opens when an antivirus has removed a file of the kit**: the values stay as they were, and the kit says what is missing.
 
 ## [0.8.9] - 2026-12-30, for Mac, Windows and Linux
