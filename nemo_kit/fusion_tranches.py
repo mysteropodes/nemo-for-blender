@@ -16,8 +16,9 @@ SHOW = "vec3 R = S + bg.rgb * (bg.a * (1.0 - c)); float O = c + bg.a * (1.0 - c)
 
 
 BACK = "vec3 R = S + bg.rgb * (bg.a * (1.0 - c)); float O = c + bg.a * (1.0 - c);"
+TEL = "vec3 R = S; float O = c;"                        # l'image d'une feuille : la matière divise elle-même la couleur par la transparence
 DIM = "vec3 R = S * bg.a; float O = c * bg.a;"
-ONE = {"SHOW": SHOW, "BACK": BACK, "DIM": DIM}          # ceux qui ne lisent qu'une image
+ONE = {"SHOW": SHOW, "BACK": BACK, "DIM": DIM, "TEL": TEL}          # ceux qui ne lisent qu'une image
 
 
 def _shader(mode):
