@@ -26,6 +26,7 @@ if partie in {"", "1"}:
         r, m1, m2 = ici(-.54), ici(.45), ici(.63); ok(f".{e} : le cube rouge à gauche, l'image à droite et dans le bon sens", r[0] > 2 * r[1] + 20 and m1[0] > 2 * m1[2] and m2[2] > 2 * m2[0], (r, m1, m2))
         ok(f".{e} : les calques à plat et le fond gardent leur couleur", np.abs(a[8:26, 21:39, :3] - seul[8:26, 21:39, :3]).max() <= 1 and proche(ici(1.1, -.6), tuple(seul[127, 230, :3]), 1), ici(1.1, -.6))
         if e != "obj": D.objects.remove(o); V.accorde(sc); V.menage(); ok(f".{e} : effacé, il ne laisse rien", not [c for c in D.collections if decor_marques.MODELE in c] and not [q for q in D.objects if q.type == "MESH" and q != plat], [q.name for q in D.objects])
+    n = len(D.scenes), len(D.collections), len(D.objects); E.deux_scenes(OUT); c, _ips = M.lis(f("deux.glb"), sc); ok("un .glb de deux scènes : la principale seule, sans scène ni dossier de trop", "Cube montré" in c.objects and not [q for q in D.objects if q.name.startswith("Boule")] and (len(D.scenes), len(D.collections) - 1, len(D.objects) - len(c.objects)) == n and not c.children, ([q.name for q in c.objects], n, len(D.scenes), len(D.collections), len(D.objects))); K.jette(list(c.objects)); D.collections.remove(c)
     ok("une ambiance l'éclaire, une seule", len([q for q in sc.objects if A.est(q)]) == 1 and not ombres.inutiles(sc) and fusion_ordre.plain(sc)); amb = A.du(sc)
     # l'ambiance
     amb.hide_render = True; b = pixels("sans"); ok("son œil éteint : le modèle est noir", b[67, 66, :3].max() < 40, b[67, 66]); amb.hide_render = False

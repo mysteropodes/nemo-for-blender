@@ -21,6 +21,12 @@ def objets(d):
     for o in (cam, lum): bpy.context.scene.collection.objects.link(o)
     L = [o for o, _m in L]; exporte(d, "objets", [*L, cam, lum]); _seuls(L); bpy.ops.wm.obj_export(filepath=os.path.join(d, "objets.obj"), export_selected_objects=True, path_mode="ABSOLUTE")
     for o in (*L, cam, lum): D.objects.remove(o)
+def deux_scenes(d):
+    """Un .glb de deux scènes : le cube rouge dans la principale, une boule dans l'autre"""
+    O, D, s = bpy.ops.mesh, bpy.data, bpy.context.scene; O.primitive_cube_add(size=2); o = bpy.context.object; o.name = "Cube montré"; o.data.materials.append(_matiere("Rouge", (.8, .02, .02)))
+    a = D.scenes.new("Autre"); b = D.objects.new("Boule cachée", o.data.copy()); a.collection.objects.link(b)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(d, "deux.glb"), use_active_scene=False)
+    D.objects.remove(o); D.objects.remove(b); D.scenes.remove(a)
 def plie(d):
     """Droit à l'image 0, plié à angle droit à l'image 12, droit à la 24 ; une deuxième animation le fait tourner"""
     C, D = bpy.context, bpy.data

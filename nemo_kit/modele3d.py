@@ -45,6 +45,7 @@ def lis(chemin, scene):
         raise RuntimeError(f"Fichier introuvable : {base}")
     if chemin.lower().endswith((".glb", ".gltf")):
         _marche()
+    avant = {*bpy.data.scenes}, {*bpy.data.collections}
     t = bpy.data.scenes.new("NK import")
     t.render.fps, t.render.fps_base = scene.render.fps, scene.render.fps_base
     try:
@@ -54,7 +55,9 @@ def lis(chemin, scene):
         except RuntimeError as e:
             print(e)
             jette(list(t.objects))
+            _seul(t, avant)
             raise RuntimeError(f"Modèle 3D illisible : {base}") from None
+        _seul(t, avant)
         t.view_layers[0].update()
         L, ips = list(t.objects), t.render.fps / t.render.fps_base
         if not any(o.type == "MESH" and len(o.data.polygons) for o in L):
@@ -63,6 +66,24 @@ def lis(chemin, scene):
         return _range(os.path.splitext(base)[0], L), ips
     finally:
         drop_scene(t)
+
+
+def _seul(t, avant):
+    """Un .glb peut contenir plusieurs scènes : on garde la principale, celle que les autres logiciels montrent. Blender en fait des scènes et des dossiers de plus, à jeter"""
+    vus = {o for d in _allumes(t.view_layers[0].layer_collection) for o in d.objects}
+    jette([o for o in t.objects if o not in vus])
+    for c in [c for c in bpy.data.collections if c not in avant[1]]:
+        for o in c.objects:
+            if o.name not in t.collection.objects:
+                t.collection.objects.link(o)
+        bpy.data.collections.remove(c)
+    for s in [s for s in bpy.data.scenes if s != t and s not in avant[0]]:
+        drop_scene(s)
+
+
+def _allumes(d):
+    """Ce dossier et ceux qu'il contient, sauf les exclus"""
+    return [] if d.exclude else [d.collection, *(q for e in d.children for q in _allumes(e))]
 
 
 def _range(nom, L):
