@@ -10,7 +10,7 @@
 2. Enregistre `nemo_kit-<version>-ipad.zip` dans l'app **Fichiers**. Le fichier pour ordinateur ne convient pas : Blender le refuse sur iPad.
 3. Dans Blender : **Préférences › Add-ons › Installer depuis le disque…**, et choisis ce fichier.
 
-**Rien ne se passe dans -=S=- quand tu choisis le fichier ?** Ce défaut a été signalé dans la bêta 1.04, avec un autre add-on aussi ; l'auteur a changé ce sélecteur dans la 1.06. Installe la dernière bêta. Sinon, dans l'app **Fichiers**, garde le doigt sur le .zip, touche **Partager**, puis choisis -=S=- : il demande confirmation, puis installe.
+**Rien ne se passe dans -=S=- quand tu choisis le fichier ?** Attends deux minutes sans toucher l'écran : il installe lentement les add-ons qui ont beaucoup de fichiers, sans rien afficher. Les fichiers pour iPad faits après celui de la 0.8.9 en ont presque un seul, pour aller plus vite. Prends aussi la dernière bêta de -=S=- : son sélecteur de fichiers a été changé dans la 1.06.
 
 Garde une copie de tes projets avant de les ouvrir sur l'iPad.
 

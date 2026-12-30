@@ -1,5 +1,5 @@
 """Ce qui change sur iPad. Partout : machine.py et natif.py lus à part, en se faisant passer pour un iPad. Dans un faux iPad (faux_ipad.py), le kit entier"""
-import os, sys, tempfile, importlib.util; sys.path.insert(0, os.environ["AK_TESTS"])
+import os, subprocess, sys, tempfile, zipfile, importlib.util; sys.path.insert(0, os.environ["AK_TESTS"])
 from commun import *
 from bl_ext.user_default.nemo_kit import machine as M, ipad, js, natif, rendu_fond, roto_moteur, updates
 KIT = os.path.dirname(M.__file__); garde = dict(os.environ), dict(sys.modules), list(sys.meta_path)
@@ -31,6 +31,14 @@ finally:
     for n in ("natif", "machine"): sys.modules.pop(n, None)
     sys.modules.update(garde[1])
 ok("les commandes qui demandent un programme le disent, ailleurs elles se taisent", bool(ipad.sans_programme("X")) == M.IPAD)
+OUTILS = os.path.join(os.path.dirname(os.path.abspath(os.environ["AK_TESTS"])), "outils"); q = os.path.join(d, "petit.zip")
+with zipfile.ZipFile(q, "w") as z:
+    for n, t in {"blender_manifest.toml": 'version = "1.2.3"\nplatforms = ["windows-x64"]\nlicense = ["x"]\n', "__init__.py": "from .a import V\n", "a.py": "V = 7\n", "moteurs/m.dll": "x"}.items(): z.writestr(n, t)
+subprocess.run([sys.executable if "python" in os.path.basename(sys.executable) else "python3", os.path.join(OUTILS, "paquet_ipad.py"), q, d], check=True)
+with zipfile.ZipFile(os.path.join(d, "nemo_kit-1.2.3-ipad.zip")) as z: L = sorted(z.namelist()); z.extractall(os.path.join(d, "petit_kit"))
+ok("paquet : trois fichiers, car certains Blender pour iPad mettent une minute à en poser mille", L == ["__init__.py", "blender_manifest.toml", "contenu.zip"], L)
+sys.path.insert(0, d); import petit_kit; L = sorted(os.listdir(os.path.join(d, "petit_kit"))); sys.path.remove(d)
+ok("paquet : le premier départ déplie le kit et le lance", petit_kit.V == 7 and "contenu.zip" not in L and "a.py" in L and "moteurs" not in L, L)
 if M.IPAD:
     ok("rendu ici, pas dans un second Blender", not rendu_fond.voulu())
     ok("mise à jour à la main", updates.url() == "" and not updates.allowed() and updates.HERE == "ios-arm64", updates.HERE)
