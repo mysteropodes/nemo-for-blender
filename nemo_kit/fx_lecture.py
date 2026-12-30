@@ -51,7 +51,7 @@ class Forme(Lecteur):
     def soft(self, r, f=None, at=None, taps=0):
         return f(self, self.src, self.a) if f else (self.src, self.a)
 
-    def halo(self, r, f=None):
+    def halo(self, r, f=None, teinte=None):
         return self.soft(r, f)
 
 
@@ -94,7 +94,7 @@ class Image(Lecteur):
         """Un flou dont le rayon va de 0 à r selon la place"""
         return self.soft(part * r)
 
-    def mean(self, reach, f=None, at=None, taps=TAPS, seed=0, part=1.0):
+    def mean(self, reach, f=None, at=None, taps=TAPS, seed=0, part=1.0, teinte=None):
         """La moyenne sur des points tirés autour. reach(rang de 0 à 1) → rayon ; part : la part de tour laissée au hasard"""
         net, (a, b), (X, Y) = self.net, self.xi(seed), at or (self.x, self.y)
 
@@ -102,6 +102,7 @@ class Image(Lecteur):
             r, t = reach((k + a) / taps), k * GOLD + b * part * fx_plus.TAU
             c, q = self.at(X + r * t.cos(), Y + r * t.sin())
             c, q = f(self, c, q) if f else (c, q)
+            c = net.vec("MULTIPLY", c, teinte((k + a) / taps)) if teinte else c
             return {"Couleur": add(net, s["Couleur"], c), "Transparence": s["Transparence"] + q}
         out = self.sums({"Couleur": "VECTOR", "Transparence": "FLOAT"}, one, taps)
         return times(net, out["Couleur"], 1 / taps), out["Transparence"] / taps
@@ -111,9 +112,9 @@ class Image(Lecteur):
         r = self.n(r)
         return self.mean(lambda t: (N(self.net, self.net.math("LOGARITHM", t.least(1e-6).v, math.e)) * -2).root() * r * .5, f, at, taps)
 
-    def halo(self, r, f=None):
-        """Une lueur : serrée au centre, longue au loin"""
-        return self.mean(lambda t: (t ** 2.4) * self.n(r) * 1.2, f, taps=BOKEH, seed=57, part=.25)     # un quart de tour : moins de grain dans les ombres, sans dessin visible
+    def halo(self, r, f=None, teinte=None):
+        """Une lueur : serrée au centre, longue au loin. teinte(rang de 0 à 1) → ce que devient sa couleur en s'éloignant"""
+        return self.mean(lambda t: (t ** 2.4) * self.n(r) * 1.2, f, taps=BOKEH, seed=57, part=.25, teinte=teinte)     # un quart de tour : moins de grain dans les ombres, sans dessin visible
 
     def disque(self, r, cotes, tour, f):
         """Le flou d'un objectif : un disque plein, ou un polygone. cotes sous 3 : un cercle"""
@@ -222,10 +223,11 @@ class Compo(Lecteur):
         c = self.blur(r, f)
         return self.read(*at, c, "CLIP") if at else self.alpha(c)
 
-    def halo(self, r, f=None):
+    def halo(self, r, f=None, teinte=None):
         net, out = self.net, None
         for k, part in ((.04, .3), (.1, .24), (.24, .2), (.5, .15), (1.0, .11)):
             c = net.vec("MULTIPLY", self.blur(self.n(r) * k, f), (part,) * 3)
+            c = net.vec("MULTIPLY", c, teinte(N(net, k ** .42))) if teinte else c
             out = c if out is None else net.vec("ADD", out, c)
         return out, self.lum(out)
 

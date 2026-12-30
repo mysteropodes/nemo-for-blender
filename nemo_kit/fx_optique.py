@@ -49,6 +49,17 @@ def salete(L, now, k):
     return dust.least(line)
 
 
+def grains(L, now, y):
+    """L'image est faite de grains : gros et serrés dans les ombres et les gris, presque absents des blancs. Les trois couches de couleur ne tombent pas pareil"""
+    net, v = L.net, L.v
+    size, much = v("taille").least(.3), v("grain") * .01 * (.1 + (1 - y) ** 1.3 * y.span(0, .16) * 1.15)
+    amas = N(net, noise(net, L.x, L.y, size * 2.3, now * 5.13 + 1.9, 1.0)["Fac"]) - .5
+    one = N(net, noise(net, L.x, L.y, size, now * 7.31, 1.0)["Fac"]) - .5
+    hue = net.vec("SUBTRACT", noise(net, L.x, L.y, size * 1.25, now * 7.31 + 3.3, 0.0)["Color"], (.5, .5, .5))
+    k = (one * 1.25 + amas * .7) * (1 + abs(one) * 1.6)
+    return net.vec("ADD", grey(net, 1 + k * much * 1.55), times(net, hue, much * .75))
+
+
 def pellicule(L):
     net, v = L.net, L.v
     now = tic(net, v("cadence"))
@@ -56,19 +67,15 @@ def pellicule(L):
     k = v("tremble") * .06
     X, Y = L.x + (a - .5) * k, L.y + (b - .5) * k
     c, alpha = L.at(X, Y, "EXTEND")
-    if not L.forme:                                     # la lumière traverse la pellicule et revient en rouge autour des clairs
-        halo, _a = L.halo(46.0, lambda L, c, a: (times(net, c, L.clarte(c).span(.55, .95, True)), a))
-        c = add(net, c, net.vec("MULTIPLY", halo, (1.0, .2, .045)), v("halo") * .022 * alpha)
+    if not L.forme:                                     # la lumière traverse la pellicule et revient : orange contre les clairs, puis rouge, visible seulement du côté sombre
+        teinte = lambda t: net.xyz(1.0, ((1 - t) ** 2 * .5 + .035).v, ((1 - t) ** 4 * .16 + .006).v)
+        halo, _a = L.halo(58.0, lambda L, c, a: (times(net, c, L.clarte(c).span(.62, .97, True)), a), teinte)
+        c = add(net, c, halo, v("halo") * .034 * alpha * (1 - L.clarte(c).most(1) * .8))
         c = flat(net, c, alpha)
     old = v("teinte") * .01
-    warm = net.vec("ADD", net.vec("MULTIPLY", c, (1.1, .97, .76)), (.012, .017, .024))
+    warm = net.vec("ADD", net.vec("MULTIPLY", c, (1.09, .97, .78)), (.010, .015, .022))
     c = net.mix(old.v, c, warm)
-    y = L.clarte(c).most(1)
-    much = v("grain") * .01 * (.12 + y * (1 - y) * 1.1)
-    size = v("taille").least(.3)
-    fuzz = N(net, noise(net, L.x, L.y, size, now * 7.31, 1.0)["Fac"]) - .5
-    hue = net.vec("SUBTRACT", noise(net, L.x, L.y, size * 1.3, now * 7.31 + 3.3, 0.0)["Color"], (.5, .5, .5))
-    c = net.vec("MULTIPLY", c, net.vec("ADD", grey(net, 1 + fuzz * much * 4.4), times(net, hue, much * 1.1)))
+    c = net.vec("MAXIMUM", net.vec("MULTIPLY", c, grains(L, now, L.clarte(c).most(1))), (0, 0, 0))
     if not L.forme:
         d = fx_plus.dist(L.x / L.w, L.y / L.h)
         c = times(net, c, 1 - d.span(.36, .8, True) * v("vignette") * .01)

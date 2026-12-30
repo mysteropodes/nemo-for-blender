@@ -27,7 +27,7 @@ The node setups of these effects were written for Nemo Kit. No code from the pro
 
 ## Ideas studied for the twenty-five effects made after 0.8.9
 
-The node setups of these effects (`nemo_kit/fx_lumieres.py`, `fx_verre.py`, `fx_optique.py`, `fx_matieres.py`, `fx_passages.py`, `fx_volutes.py`, `fx_auras.py`) were written for Nemo Kit. No code from the projects below is included; they showed what each look needs.
+The node setups of these effects (`nemo_kit/fx_lumieres.py`, `fx_verre.py`, `fx_optique.py`, `fx_studio.py`, `fx_matieres.py`, `fx_feuille.py`, `fx_plis.py`, `fx_touches.py`, `fx_passages.py`, `fx_poussiere.py`, `fx_volutes.py`, `fx_auras.py`) were written for Nemo Kit. No code from the projects below is included; they showed what each look needs.
 
 | Project | What it helped with | Licence |
 |---|---|---|

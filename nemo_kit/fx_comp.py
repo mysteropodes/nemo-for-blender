@@ -2,7 +2,7 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import fx_brule, fx_cassette, fx_dedans, fx_echelle, fx_encre, fx_juste, fx_lentille, fx_lumieres, fx_matieres, fx_motifs, fx_optique, fx_palette, fx_papier, fx_passages, fx_plus, fx_remue, fx_table_090, fx_tons, fx_trames, fx_verre, fx_volutes, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
+from . import fx_brule, fx_cassette, fx_dedans, fx_echelle, fx_encre, fx_juste, fx_lentille, fx_lumieres, fx_matieres, fx_motifs, fx_optique, fx_palette, fx_papier, fx_passages, fx_plis, fx_plus, fx_poussiere, fx_remue, fx_table_090, fx_tons, fx_touches, fx_trames, fx_verre, fx_volutes, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
 from .fx_calques import CUT, NAME, adjusts, ours
 from .fx_pile import prop, stack
 from .net import Net
