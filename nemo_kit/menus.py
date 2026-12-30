@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop, texte_style
+from . import comp_correction, garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop, texte_style
 from .blending import ITEMS
 from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
@@ -195,6 +195,7 @@ class AK_MT_comp(_M, bpy.types.Menu):
         l.operator_context = "INVOKE_DEFAULT"
         l.operator("nemo_kit.comp_new", text="Nouvelle composition…")
         l.operator("nemo_kit.comp_settings", text="Réglages de composition…")
+        comp_correction.ligne(l, context.scene)
         l.menu("AK_MT_comps")
         l.menu("AK_MT_decor")
         l.operator("nemo_kit.comp", text="Revenir à la compo parente").do = "BACK"

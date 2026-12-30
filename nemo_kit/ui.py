@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import matiere3d_ui, decor_objets, lasso, lasso_vue, polices_google_ui, polices_projet_ui, garde_ui, align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, son_fondu_ui, sound, source_text, text_vertical_ui, tous_ensemble, units
+from . import comp_correction, matiere3d_ui, decor_objets, lasso, lasso_vue, polices_google_ui, polices_projet_ui, garde_ui, align, boite_ui, brosses_ui, bucket, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, son_fondu_ui, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -245,6 +245,7 @@ class AK_PT_comp(_P):
         row = lay.row(align=True)
         row.operator("nemo_kit.comp_settings", text="Réglages…")
         row.operator("nemo_kit.comp_new", text="Nouvelle…")
+        comp_correction.ligne(lay, s)
         lay.prop(r, "use_motion_blur", text="Flou de mouvement")
         if r.use_motion_blur:
             c = lay.column(align=True)

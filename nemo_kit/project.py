@@ -5,6 +5,7 @@ import bpy
 from bpy.app.handlers import persistent
 from bpy.props import EnumProperty, StringProperty
 from . import floating, peek, projet_dessin as D, projet_ligne as V, projet_lu as P, projet_range, projet_vignettes as pics, projet_zones as Z, reperes
+from .case_bouton import case
 from .shortcuts import prefs
 
 def gather(wm):
@@ -23,7 +24,7 @@ def gather(wm):
 def room(l, h):
     """Un vide de h pixels de haut, où dessiner"""
     r = l.row()
-    r.scale_y = h / (20 * bpy.context.preferences.system.ui_scale)
+    r.scale_y = h / case()
     r.label(text="")
 
 

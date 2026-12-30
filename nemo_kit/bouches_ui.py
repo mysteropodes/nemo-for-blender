@@ -2,6 +2,7 @@
 import bpy
 from bpy.props import EnumProperty, IntProperty, PointerProperty
 from . import anim2d, bouches, cases, docking, planche, planche_vue, reperes
+from .case_bouton import case
 from .reperes import T, in_comp
 from .tl_durees import span_of
 
@@ -53,7 +54,7 @@ class AK_PT_bouches(bpy.types.Panel):
             c = l.column(align=True)
             c.label(text="Va sur le dessin d'une bouche,")
             c.label(text="puis clique sur sa case.")
-        g, unit = l.column(align=True), 20 * context.preferences.system.ui_scale
+        g, unit = l.column(align=True), case()
         tall = (context.region.width / unit - 2.2) / 4
         for i in (0, 4):
             row = g.row(align=True)

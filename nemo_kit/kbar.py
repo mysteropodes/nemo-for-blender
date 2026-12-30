@@ -14,7 +14,7 @@ from urllib.parse import unquote
 import bpy
 import bpy.utils.previews
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from . import anciens_mots, fichiers, fx, panes, rangement, scripts
+from . import anciens_mots, case_bouton, fichiers, fx, panes, rangement, scripts
 from .cherche import CMDS
 
 KINDS = (("CMD", "Commande", "Une commande de la recherche (Ctrl+Espace)"), ("FX", "Effet", "Pose un effet sur les calques choisis"), ("EXPR", "Expression", "Écrit une expression sur les propriétés choisies"),
@@ -586,7 +586,7 @@ class AK_PT_kbar(bpy.types.Panel):
             for q in L[:60]:
                 button(c, q, True)
         else:
-            unit = 20 * context.preferences.system.ui_scale
+            unit = case_bouton.case()
             n = max(3, int(context.region.width / unit / 1.75))
             part = []
             for q in [*B["b"], {"k": "SEP"}]:

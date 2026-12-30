@@ -60,15 +60,15 @@ def _voile(net, fin):
 
 
 def valeur(net, x, H, at, clair, sien):
-    """Ce que montrent ces halos en ce point, celui de dessus d'abord. clair(net, couleur) : leur luminance, ou None ; sien : ce que ce calque laisse voir de lui à cause de ses propres caches"""
+    """Ce que montrent ces halos en ce point, celui de dessus d'abord. La lumière d'une lueur s'ajoute à l'ombre, comme à l'image. clair(net, couleur) : leur luminance, ou None ; sien : ce que ce calque laisse voir de lui à cause de ses propres caches"""
     out, reste = N(net, 0.0), N(net, 1.0)
     for (i, k, _mat, fin), geo in sorted(H, key=lambda h: h[0][1] != "glow"):
         champ = _voile(net, fin) * N(net, _lu(net, A, 1.0)) * sien
         tir = net("GeometryNodeRaycast", {"Target Geometry": geo, "Attribute": champ.v, "Source Position": net.vec("ADD", at, (0.0, 0.0, 10.0)), "Ray Direction": (0.0, 0.0, -1.0), "Ray Length": 20.0}, data_type="FLOAT").outputs
         a = (N(net, net.math("MULTIPLY", tir["Is Hit"], tir["Attribute"])) * _suit(net, x, prop(i, FORCE[k])) * .01).least(0).most(1)
         c = N(net, clair(net, [_suit(net, x, prop(i, "couleur"), j).v for j in range(3)])).most(1) if clair else 1.0
-        out, reste = out + reste * a * c, reste * (1 - a)
-    return out.v
+        out, reste = out + reste * a * c, reste if k == "glow" else reste * (1 - a)
+    return out.most(1).v
 
 
 def milieu(net, H, at, franc):

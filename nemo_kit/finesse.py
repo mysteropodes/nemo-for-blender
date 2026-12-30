@@ -2,9 +2,15 @@
 from . import ombres
 
 MARQUE = "ak_finesse"                                   # sur les compos nées depuis la 0.8.8 : une plus ancienne se rend comme avant tant qu'on ne choisit rien
+JUSTE = 2                                               # sa valeur depuis la version d'après la 0.8.9 : sur un fond transparent, un mode de fusion ne fonce plus les bords. Avant, elle valait 1
 VITE, FIN = 16, 64
 CHOIX = [("AUTO", "Automatique", "Rapide pour une compo à plat ; soignée avec un flou de mouvement ou une scène 3D. Un projet plus ancien se rend comme avant"),
          ("VITE", "Rapide", "16 calculs par image. Un flou de mouvement peut montrer des marches"), ("FIN", "Soignée", "64 calculs par image")]
+
+
+def juste(scene):
+    """Cette compo compte-t-elle sa transparence une seule fois quand elle se rend par tranches ?"""
+    return scene.get(MARQUE, 0) >= JUSTE
 
 
 def _opaque(o):

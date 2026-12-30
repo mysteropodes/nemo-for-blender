@@ -327,7 +327,9 @@ class Pile:
         order, letters = self.order, self.letters
         under = self.has_stroke and kind in ("blur", "feather")          # un groupe à part : les flous sans contour, et ceux des vieux projets, gardent le leur
         place = fx_juste.pose if kind == "shadow" and fx_juste.est(self.o, i, self.homes.get(i)) else None
-        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under + " (penché)" * bool(place)
+        if kind == "shadow":
+            place = fx_juste.etage(order, i, place)
+        name = "Halo" + " (lettres)" * bool(letters) + " (sous le contour)" * under + (place.nom if place else "")
         fine = fx_flou.fine(self.o, i, self.homes.get(i))
         m.node_group = fx_flou.pose(letters, under, place) if fine else group(name, HALO, lambda net, geo, I: halo(net, geo, I, letters, under, place=place))
         if kind == "feather" and plume_masque.used(self.o):

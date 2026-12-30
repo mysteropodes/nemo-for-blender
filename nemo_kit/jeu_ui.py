@@ -6,6 +6,7 @@ import bpy.utils.previews
 import numpy as np
 from bpy.props import EnumProperty, IntProperty
 from . import comp, docking, folders_ops, fx_cartes as cartes, fx_pile, jeu, jeu_dessin, jeu_os, jeu_vignettes as vignettes, peek, planche, planche_traits, planche_vue
+from .case_bouton import case
 from .reperes import T, fr, in_comp
 
 SIZE, WIDE, RULE = planche_vue.SIZE, planche_vue.WIDE, 12        # RULE : au-delà, les parts de la réglette seraient trop fines pour porter leur numéro
@@ -101,7 +102,7 @@ class AK_PT_jeu(bpy.types.Panel):
         l.operator("nemo_kit.jeu", text="Défaire le jeu", icon="X").do = "UNDO"
 
     def pictures(self, context, names, now, keys):
-        unit = 20 * context.preferences.system.ui_scale
+        unit = case()
         n = max(2, round((context.region.width / unit * 20 - 30) / WIDE))
         tall, g = (context.region.width / unit - 2.2) / n, self.layout.column(align=True)
         _state["rows"] = []
@@ -136,7 +137,7 @@ class AK_PT_jeu(bpy.types.Panel):
 
 def under(context, event):
     """Le dessin dont la vignette est sous la souris, ou 0"""
-    r, unit = context.region, 20 * context.preferences.system.ui_scale
+    r, unit = context.region, case()
     P = peek.panel(r, "AK_PT_jeu") if r and r.type == "UI" else None
     if P is None or P[6]:
         return 0

@@ -6,6 +6,7 @@ Un menu ouvert par un bouton de Blender ne se redessine pas, et un sous-menu dé
 l'opérateur mode_liste, pour le champ Mode des propriétés et pour le menu Calque."""
 import bpy
 from . import fusion_vue
+from .case_bouton import case
 from .fusion_modes import TABLE
 from .fusion_ordre import KEY, LIVE
 from .units import in_comp
@@ -21,7 +22,7 @@ _m = {}                                                 # le menu ouvert : scene
 def mesures():
     """(hauteur d'une ligne, d'un trait, marge du haut, marge du bas), comme Blender les compte"""
     p = bpy.context.preferences.system
-    f, u = p.ui_scale, round(18 * p.ui_scale) + 2 * round(p.pixel_size)
+    f, u = p.ui_scale, case()
     pad = int(.2 * u) + 1
     return u, int(7 * f), int(10 * f) + pad, 12 * f + pad
 

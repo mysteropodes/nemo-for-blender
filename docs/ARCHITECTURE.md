@@ -336,6 +336,7 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | Module | Role |
 |---|---|
 | `expr_sur.py` | The guard for driver expressions read back from a file: only numbers, known names, plain maths and the kit's own functions are computed. Everything else is refused, and a power, factorial, `comb` or `perm` too large for a decimal number stops at once with an error. |
+| `comp_correction.py` | The button that brings a comp made with an older version up to date. Without it, the comp keeps its picture. |
 | `expr_3d.py` | Expressions on the objects of the 3D scene: in which comp each one is computed, where its driver lives, and which properties it must leave alone. |
 | `expr_places.py` | `toComp` and its neighbors: where a point of a layer falls in the comp, or where the camera of the 3D scene shows an object. |
 | `expose.py` | Exposed settings of a comp: what each placed instance can set for itself. The list, the values and their units. Design: `REGLAGES_EXPOSES.md` (in French). |

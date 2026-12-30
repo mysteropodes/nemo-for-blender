@@ -9,14 +9,18 @@
   Good to know: a property that already has a Blender driver is left alone, and `toComp` says so when the object follows a constraint other than *Track To* or *Damped Track*.
 
 **Fixed**
+- **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.
 - **The shadow or the glow of a layer used as a matte** is now followed exactly: until now the matte took the whole rectangle around it.
   Good to know: this applies to the mattes you add from now on. Choose the same matte again in the menu to bring an older one up to date.
+- **A shadow and a glow on the same layer** are now always drawn in the same order, the glow on top. Before, Blender put one or the other on top at random, so the same project could look a little different from one launch to the next. The same goes for several shadows: the last one in the list is on top.
 - **No more holes in the letters of some Google Fonts**, such as Outfit, as soon as the text had an effect or was animated letter by letter. The kit now joins the parts of each letter when it downloads the font; the weight can still be set and animated.
   Good to know: a text already in a project keeps the font it has. Choose the font again in *Google Fonts…* to get the corrected one.
 - **A comp filmed by its camera looks the same in the view and in the render**: an adjustment layer no longer acts on the layers above it, and blend modes and folders are now shown. This was a known limit of 0.8.9.
 - **Three answers of expressions corrected**: `thisComp.bgColor` gives the real background, `gaussRandom` spreads as widely as it should, and the position of a layer read in another comp counts from the corner of that comp.
   Good to know: an expression already in a project keeps its result until you edit it.
+- **Transparent exports are no longer darker along the edges** when the comp has a blend mode, and an adjustment layer that changes colors keeps the transparency of the layers below.
+  Good to know: this applies to the comps you create from now on. A comp made with an earlier version keeps the picture it had, until you choose *Fix the Render of This Comp* in its settings; its adjustment layers then also start on the right frame in an export.
 - **A project with expressions still opens when an antivirus has removed a file of the kit**: the values stay as they were, and the kit says what is missing.
 
 ## [0.8.9] - 2026-12-30, for Mac, Windows and Linux

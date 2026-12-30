@@ -1,0 +1,6 @@
+{
+ "Corriger le rendu de cette compo": "修正此合成的渲染",
+ "Cette compo vient d'une version plus ancienne et garde son image d'alors. La corriger : ses calques d'effets agissent à l'image près dans un export, un export transparent ne fonce plus ses bords, et l'export est plus rapide. L'image peut changer un peu": "此合成来自较早的版本，并保持当时的画面。修正后：其调整图层在导出时精确到帧，透明导出不再使边缘变暗，导出也更快。画面可能略有变化",
+ "Compo corrigée. Annuler lui rend son image d'avant": "合成已修正。撤销可恢复之前的画面",
+ "ancien projet, vieille compo, mettre à jour, bords foncés, transparent, calque d'effets en retard, update comp, legacy": "旧项目, 旧合成, 更新合成, 边缘变暗, 透明, 调整图层延迟, update comp, legacy"
+}

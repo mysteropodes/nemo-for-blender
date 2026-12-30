@@ -1,6 +1,6 @@
 # Every file
 
-The 908 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 910 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -612,6 +612,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `camera_solve.py` | Le suivi de caméra 3D : semer des détails sur toute l'image, les suivre, écarter ce qui bouge, puis retrouver la caméra |
 | `camera_vue.py` | Le suivi de caméra 3D à l'écran : « Suivre la caméra » fait tout d'un clic, les points retrouvés s'affichent sur la vidéo, et un clic pose un texte, un solide, un objet nul ou le calque choisi dans le décor |
 | `canvas.py` | Tourner et retourner la vue de la compo, comme la rotation du canvas de Nemo : Alt+glisser, l'outil « Tourner la vue », ou l'angle affiché sous la compo |
+| `case_bouton.py` | La case de Blender : la taille d'un bouton carré, en pixels |
 | `cells_ui.py` | La barre au-dessus des cases, et leurs menus |
 | `cle_valeur.py` | Double-clic sur une clé : sa valeur se tape dans une boîte, sans y amener la tête de lecture |
 | `cles_cascade.py` | Étaler les clés choisies à la souris : chaque calque part un peu après le précédent, dans l'ordre qu'on veut, avec une courbe |
@@ -628,6 +629,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `col_bords.py` | Titres des colonnes de la timeline, à la souris, comme dans After : tirer un bord change la largeur, le double-clic l'ajuste au plus long contenu, tirer un titre déplace la colonne |
 | `columns.py` | Les colonnes de la timeline, comme dans After : clic droit sur leurs titres pour les afficher ou les masquer, F4 pour alterner Options et Modes |
 | `commands.py` | Petites commandes d'After : outils, aller au point d'entrée, pousser au pixel, dupliquer, aligner, plume |
+| `comp_correction.py` | Corriger une compo faite avec une version plus ancienne |
 | `comp_joue_ui.py` | La lecture d'une compo posée, dans les Propriétés : chaque réglage agit tout de suite |
 | `comp_ops.py` | Compo : la créer, la régler |
 | `comp_ui.py` | Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse |

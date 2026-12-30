@@ -6,6 +6,7 @@ import re
 import struct
 import tempfile
 import bpy
+from .case_bouton import case
 
 ACTIVE = 4                                              # le volet est affiché en ce moment
 _map = None                                             # structure : {champ : place}, ou False si la lecture n'est pas sûre
@@ -89,7 +90,7 @@ def panels(region):
     if (_read(ctypes.c_short, g + R["winx"]), _read(ctypes.c_short, g + R["winy"])) != (region.width, region.height):
         return []                                       # ce n'est pas ce qu'on croit : on n'y touche pas
     out, at, v = [], _read(ctypes.c_void_p, g + R["panels"]), region.view2d
-    bar = 1.25 * 20 * bpy.context.preferences.system.ui_scale
+    bar = 1.25 * case()
     for _ in range(4000):
         if not at:
             break

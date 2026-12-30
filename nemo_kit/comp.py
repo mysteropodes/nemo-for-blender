@@ -171,7 +171,7 @@ def setup(scene, w, h, fps, seconds, color, mode, start=0):
     tc.apply(scene, fps)
     scene.frame_start, scene.frame_end = start, start + max(1, round(seconds * r.fps / r.fps_base)) - 1    # After compte à partir de 0
     if "ak_compo" not in scene:
-        scene[finesse.MARQUE] = 1
+        scene[finesse.MARQUE] = finesse.JUSTE
     scene["ak_compo"] = True
     scene["ak_flou_vu"] = 1
     set_background(scene, color)

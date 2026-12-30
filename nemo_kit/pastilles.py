@@ -3,6 +3,7 @@ Blender ne sait pas superposer deux boutons : la mise en page pose des boutons s
 import bpy
 from bpy.props import EnumProperty
 from . import couleurs_dessin, gfx, peinture, toolbar
+from .case_bouton import case
 from .couleurs import srgb
 from .peinture import FILL, LINE
 from .style import DIM, FAINT, PANEL, TEXT, rgb
@@ -48,14 +49,8 @@ def head(l, context):
     r.label(text=t, translate=False)
 
 
-def _unit(context):
-    """La case de Blender, en pixels : un bouton carré"""
-    s = context.preferences.system
-    return int(18 * s.ui_scale + .5) + 2 * s.pixel_size
-
-
 def _wide(context, t):
-    return min(12.0, gfx.width(t, 11 * context.preferences.system.ui_scale) / _unit(context) + .5)
+    return min(12.0, gfx.width(t, 11 * context.preferences.system.ui_scale) / case() + .5)
 
 
 def strip(l, context):
@@ -131,7 +126,7 @@ def _side():
     r = c.region
     if not shown(c) or r.width < 20:
         return
-    u, w, bar = c.preferences.system.ui_scale, _unit(c), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
+    u, w, bar = c.preferences.system.ui_scale, case(), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
     rule = int(int(6 * u * .35) * SCALE)                # les arrondis de Blender, un par un : sinon l'écart grandit avec la taille de l'interface
     y = int(8 * u) + sum(map(len, bar)) * int(w * SCALE) + (len(bar) - 1) * rule + int(5 * u)
     x, k = int((r.width - SIDE * w / 20) / 2), w / 20
@@ -147,7 +142,7 @@ def _top():
     r = c.region
     if not shown(c) or not on_top():
         return
-    u, w, bar = c.preferences.system.ui_scale, _unit(c), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
+    u, w, bar = c.preferences.system.ui_scale, case(), toolbar.BAR_2D if c.scene.ak_2d else toolbar.BAR
     x = (8 + 8) * u + (_wide(c, f"Composition : {c.scene.name}") + sum(map(len, bar)) + .35 * .4 * (len(bar) - 1)) * w
     _pair(r.view2d.view_to_region(x, 0, clip=False)[0] + 3 * u, r.height / 2 + 9.5 * u, 13 * u, (9 * u, 6 * u), u, c)
 

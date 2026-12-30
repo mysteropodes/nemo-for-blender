@@ -1,0 +1,6 @@
+{
+ "Corriger le rendu de cette compo": "Fix the render of this comp",
+ "Cette compo vient d'une version plus ancienne et garde son image d'alors. La corriger : ses calques d'effets agissent à l'image près dans un export, un export transparent ne fonce plus ses bords, et l'export est plus rapide. L'image peut changer un peu": "This comp comes from an older version and keeps the picture it had. Fix it: its adjustment layers act on the exact frames of an export, a transparent export no longer darkens its edges, and the export is faster. The picture may change slightly",
+ "Compo corrigée. Annuler lui rend son image d'avant": "Comp fixed. Undo gives it back its earlier picture",
+ "ancien projet, vieille compo, mettre à jour, bords foncés, transparent, calque d'effets en retard, update comp, legacy": "old project, old comp, update comp, legacy, dark edges, transparent, adjustment layer late"
+}

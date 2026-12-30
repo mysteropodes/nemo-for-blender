@@ -6,6 +6,7 @@ import bpy.utils.previews
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, PointerProperty, StringProperty
 from . import anim2d, comp, docking, peek, planche, planche_traits
+from .case_bouton import case
 from .reperes import T, in_comp
 
 SIZE, KEEP, WIDE = 112, 600, 84                         # côté d'une vignette en pixels ; combien on en garde ; largeur visée à l'écran, en points
@@ -133,7 +134,7 @@ class AK_PT_planche(bpy.types.Panel):
             l.prop(s, "ak_lies")
         if _state["of"] != where(context, o):
             return
-        L, unit = _state["cards"], 20 * context.preferences.system.ui_scale
+        L, unit = _state["cards"], case()
         if not L:
             l.label(text="Pas encore de dessin ici")
             return
@@ -162,7 +163,7 @@ class AK_PT_planche(bpy.types.Panel):
 
 def under(context, event):
     """La carte sous la souris : Blender ne dit pas où sont ses vignettes, mais il dit où est le volet, et la planche en est la fin"""
-    r, unit = context.region, 20 * context.preferences.system.ui_scale
+    r, unit = context.region, case()
     P = peek.panel(r, "AK_PT_planche") if r and r.type == "UI" else None
     if P is None or P[6] or not _state["rows"]:
         return ""

@@ -6,7 +6,7 @@ Un calque d'effets coupe la pile de la même façon : ses effets passent sur ce 
 Sans calque fondu ni calque d'effets sous un autre, rien de tout cela n'existe : ni écran, ni calcul."""
 import threading
 import bpy
-from . import decor_marques as decor, fusion_modes as modes, fx_calques, fx_comp, index, temps_lecture
+from . import decor_marques as decor, finesse, fusion_modes as modes, fx_calques, fx_comp, index, temps_lecture
 from .comp import drop_scene, get_background
 from .fusion_ordre import EXACT, FAR, LIVE, MUTE, OPA, TEMP, _eye, drawn, flat, kinds, level, plain, program, straight, tranchable, wanted, world
 from .film_marques import BARE, films
@@ -235,7 +235,7 @@ def arm(scene, kept=False):
     img, alpha = cur
     if not see:                                         # la couleur de fond de la compo, dessous
         img, alpha = M.put(None, ((*get_background(scene), 1.0), 1.0), cur)
-    img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha}).outputs[0]
+    img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha, "Type": "Replace Alpha" if finesse.juste(scene) else "Apply Mask"}).outputs[0]
     if kept:                                            # la vue ne sait pas montrer d'autres scènes : elle montre la compo, dont le calque de vue ne se rend pas
         rl = net("CompositorNodeRLayers")
         rl.scene = scene

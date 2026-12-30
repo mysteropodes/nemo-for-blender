@@ -6,6 +6,7 @@ import time
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from . import aplats, cadres, comp, decor_objets, docking, empile, floating, onglets_compo, onglets_cote, panes, peek, skin, tl_places, tl_rows, toolbar, tools, valeurs
+from .case_bouton import case
 from .parcours_etat import by
 from .reperes import T
 
@@ -384,9 +385,7 @@ def montre_tout(since):
 # ---------------------------------------------------------------- barres
 def cran():
     """Un vingtième de bouton, en pixels. Blender arrondit la taille de ses boutons : à 129 %, une barre est plus courte que 1,29 fois celle à 100 %"""
-    p = bpy.context.preferences.system
-    u = p.ui_scale or 1                                 # 0 dans un Blender sans fenêtre au profil neuf
-    return (round(18 * u) + 2 * max(1, round(p.pixel_size))) / 20
+    return case() / 20
 
 
 def strip(a_kind, name, key, r_kind, x0=0, x1=None):

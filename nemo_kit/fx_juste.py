@@ -39,6 +39,26 @@ def pose(net, shape, off):
     return shape, net.xyz(0.0, 0.0, q[2])
 
 
+pose.nom = " (penché)"
+PAS = .0002             # moins que l'écart entre deux échos (.0004)
+
+
+def etage(order, i, place=None):
+    """La place d'une ombre dont le calque a aussi une lueur, ou une autre ombre plus loin dans sa liste : un rien plus bas.
+    À la même profondeur, Blender dessinait l'une ou l'autre en dernier, au hasard d'un lancement à l'autre. L'ordre est celui d'un dossier, du moteur 2D et du SVG"""
+    n = [q for q, k in order if k == "shadow"]
+    n = len(n) - 1 - n.index(i) + any(k == "glow" for _q, k in order)
+    if not n:
+        return place
+
+    def plus_bas(net, shape, off):
+        q = net("ShaderNodeSeparateXYZ", {0: off}).outputs
+        off = net.xyz(q[0], q[1], net.math("SUBTRACT", q[2], n * PAS))
+        return place(net, shape, off) if place else (shape, off)
+    plus_bas.nom = (place.nom if place else "") + f" (rang {n})"
+    return plus_bas
+
+
 def dessous(net, shape, inst, off):
     """L'ombre d'un dossier entier, décalée dans son dessin. Son origine se met sur celle du calque le plus loin de la caméra, un rien plus bas : elle passe derrière tous"""
     cam = net("GeometryNodeObjectInfo", {0: net("GeometryNodeInputActiveCamera").outputs[0]}, transform_space="RELATIVE").outputs["Rotation"]

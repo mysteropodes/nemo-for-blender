@@ -2,7 +2,7 @@
 Pour Blender, le moteur est un moteur de rendu de plus : une scène de passage, vide, demande chaque image, et c'est la compo dessinée par la carte graphique qui arrive."""
 import numpy as np
 import bpy
-from . import blur, comp, fusion, fusion_suivi, lit_compo, lit_instants, retard, tl_vue, tranches_3d
+from . import blur, comp, finesse, fusion, fusion_suivi, lit_compo, lit_instants, retard, tl_vue, tranches_3d
 from .moteur_2d import SOI, Moteur, bibliotheque
 
 NOM = "NEMO_KIT_2D"
@@ -25,8 +25,8 @@ def _rend(scene):
 
 
 def _assombri(scene):
-    """Sur un fond transparent, une compo que le kit rend par tranches (un mode de fusion, un bloc…) sort avec ses couleurs multipliées deux fois par leur transparence : ses bords sont un peu plus sombres. Le moteur donne la même image"""
-    if not scene.render.film_transparent or not (fusion.wanted(scene) or fusion.films(scene)):
+    """Sur un fond transparent, une compo que le kit rend par tranches (un mode de fusion, un bloc…) sort avec ses couleurs multipliées deux fois par leur transparence : ses bords sont un peu plus sombres. Le moteur donne la même image, pour les compos d'avant"""
+    if finesse.juste(scene) or not scene.render.film_transparent or not (fusion.wanted(scene) or fusion.films(scene)):
         return False
     objs = fusion.drawn(scene, lambda o: True)          # « wanted » regarde tout le fichier : une autre compo a peut-être un mode de fusion, pas celle-ci
     return bool(objs and fusion.program(scene, objs, fusion.straight(scene.camera.matrix_world) or 1))
