@@ -8,6 +8,9 @@
 - **The box and the underline of a text are cut cleanly by a matte**: they faded out along the edge instead of stopping there.
   Good to know: these two corrections apply to the mattes and masks you add from now on. The ones already in your projects keep the image they had; choose the same matte again in the menu and it is brought up to date.
 - **SVG export**: a text with a box, an underline or a blur was missing from the file when it was under a matte.
+- **A placed comp shows its adjustment layers in the view**: when the comp had a moving camera, lights or 3D, the effects of its adjustment layers only appeared in the render. Its half-transparent layers also looked solid in the view.
+  Good to know: in the view, an adjustment layer of such a comp also acts on the layers above it. The render does not.
+- **Blender 5.2 could crash** when you left a comp that holds one of these placed comps and came back to it.
 
 ## [0.8.8] - 2026-12-30, for Mac, Windows and Linux
 

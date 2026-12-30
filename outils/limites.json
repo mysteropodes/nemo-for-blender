@@ -224,6 +224,7 @@
    "entree_sortie",
    "fichiers",
    "film",
+   "film_effets",
    "film_marques",
    "film_rendu",
    "film_vue",

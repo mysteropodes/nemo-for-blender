@@ -87,7 +87,7 @@ def expose(t, img, sp, region, samples):
     cam = t.camera.evaluated_get(dg)
     view, proj = cam.matrix_world.normalized().inverted(), cam.calc_matrix_camera(dg, x=r.resolution_x, y=r.resolution_y, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y)
     full = sh.type == "RENDERED"
-    want = {(sh, "use_scene_lights_render" if full else "use_scene_lights"): True, (sh, "use_scene_world_render" if full else "use_scene_world"): True, (sh, "use_compositor"): "DISABLED", (sp.overlay, "show_overlays"): False}
+    want = {(sh, "use_scene_lights_render" if full else "use_scene_lights"): True, (sh, "use_scene_world_render" if full else "use_scene_world"): True, (sh, "use_compositor"): "ALWAYS" if t.compositing_node_group else "DISABLED", (sp.overlay, "show_overlays"): False}
     keep = [(x, n, getattr(x, n)) for x, n in want]
     e = t.evaluated_get(dg).eevee
     was = e.taa_samples
@@ -101,13 +101,14 @@ def expose(t, img, sp, region, samples):
             e.taa_samples = samples
         off.draw_view3d(t, vl, sp, region, view, proj, do_color_management=False, draw_background=False)
     finally:
-        e.taa_samples = was
+        if fusion_ordre.LIVE:                                 # même remettre sa valeur compte comme y toucher
+            e.taa_samples = was
         for x, n, v in keep:
             if getattr(x, n) != v:
                 setattr(x, n, v)
     tex = gpu.texture.from_image(img)
     with gpu.types.GPUFrameBuffer(color_slots=[tex]).bind():
-        fusion_tranches._pass("SHOW", off.texture_color, off.texture_color, (0.0, 0.0, 1.0), (0, 0, 0, 0))
+        fusion_tranches._pass("TEL", off.texture_color, off.texture_color, (0.0, 0.0, 1.0))
     mips.fill(tex, off.texture_color, _look["tex"])
     return off
 

@@ -1,6 +1,6 @@
 # Every file
 
-The 894 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 895 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -254,6 +254,7 @@ The comp, its layers, the effects, the render.
 | `figma_texte.py` | Un texte de Figma → un vrai texte de Blender : cadre, interligne, alignements, un deuxième style et des couleurs dans la même phrase |
 | `figma_web.py` | Demander un fichier à Figma, avec la clé d'accès de la personne |
 | `film.py` | Lire les images d'une vidéo une par une, sans toucher à la compo |
+| `film_effets.py` | Les calques d'effets d'une compo filmée, dans la vue : la scène qui la filme (filmed.py) porte leur compositeur, et film_vue.py la dessine à travers lui |
 | `film_marques.py` | Les marques d'une compo posée « par sa caméra » (filmed.py), et ce qu'elles disent à ceux qui parcourent les calques |
 | `film_rendu.py` | Le rendu d'une compo montrée par sa caméra (filmed.py) : le compositeur calcule la scène qui la filme, puis pose son image à la place de la feuille |
 | `film_vue.py` | La vue d'une compo montrée par sa caméra (filmed.py) : la carte graphique dessine la scène qui la filme dans l'image de sa feuille, vite pendant un geste, finement au repos |

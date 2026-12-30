@@ -6,7 +6,7 @@ import json
 import sys
 import bpy
 from mathutils import Matrix
-from . import comp_layer, comp_lien, decor_marques, dossier, film_marques, folders, fusion_ordre, precomp, reperes
+from . import comp_layer, comp_lien, decor_marques, dossier, film_effets, film_marques, folders, fusion_ordre, precomp, reperes
 from .comp import drop_scene, size_units
 from .film_marques import BARE, FILM, SHEET, _S, films, on
 from .fusion_menage import empty
@@ -159,7 +159,7 @@ def nearest(c, k, o):
 def made(k, s, c):
     r, e = s.render, s.eevee
     simple = lambda x: [str(getattr(x, p.identifier)) for p in x.bl_rna.properties if p.type in {"BOOLEAN", "INT", "FLOAT", "ENUM"} and not p.is_readonly and not getattr(p, "is_array", False)]
-    return json.dumps([sorted(o.session_uid for o in c.objects), [q.session_uid for q in c.children], s.name, s.camera.name if s.camera else "", s.world.name if s.world else "", r.engine, r.film_transparent, r.resolution_x, r.resolution_y, simple(e)])
+    return json.dumps([sorted(o.session_uid for o in c.objects), [q.session_uid for q in c.children], s.name, s.camera.name if s.camera else "", s.world.name if s.world else "", r.engine, r.film_transparent, r.resolution_x, r.resolution_y, simple(e), film_effets.signe(c)])
 
 
 def eye(k, s, c):
@@ -199,11 +199,13 @@ def roll(k, name=None):
         if "EEVEE" not in r.engine:
             r.engine = "BLENDER_EEVEE"                  # la vue ne sait dessiner à part qu'avec lui
         r.use_motion_blur = False
+        film_effets.habille(t)
     return t
 
 
 def throw(t):
     if bpy.context.scene != t:
+        film_effets.range_(t)
         drop_scene(t)
 
 
