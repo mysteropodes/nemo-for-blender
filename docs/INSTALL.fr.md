@@ -4,7 +4,7 @@
 
 Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
-> **La version 0.8.7 est pour les Mac à puce Apple, Windows et Linux (Intel ou AMD 64 bits).** Le même fichier va sur les trois. Les PC Windows à processeur ARM (Snapdragon, certaines Surface) ont [le leur](#les-pc-windows-à-processeur-arm).
+> **La version 0.8.8 est pour les Mac à puce Apple, Windows et Linux (Intel ou AMD 64 bits).** Le même fichier va sur les trois. Les PC Windows à processeur ARM (Snapdragon, certaines Surface) ont [le leur](#les-pc-windows-à-processeur-arm).
 
 > **Tu utilises déjà Blender ?** Tes espaces de travail et tes projets restent. Tu peux [revenir en arrière](#désinstaller-et-retrouver-le-blender-davant).
 
@@ -18,8 +18,8 @@ Aucune expérience de Blender n'est nécessaire. Suis les étapes dans l'ordre.
 
 | Fichier | Où |
 |---|---|
-| `nemo_kit-0.8.7-windows-x64-mac-linux.zip` | la [page Releases](../../../releases) de ce dépôt |
-| `nemo_kit-0.8.7-windows-arm.zip`, seulement pour les PC Windows à processeur ARM | la même page |
+| `nemo_kit-0.8.8-windows-x64-mac-linux.zip` | la [page Releases](../../../releases) de ce dépôt |
+| `nemo_kit-0.8.8-windows-arm.zip`, seulement pour les PC Windows à processeur ARM | la même page |
 | Kease pour Blender (facultatif) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Ne décompresse pas** les fichiers des modules. Sur Mac, Safari le fait parfois tout seul : décoche *Safari › Réglages › Général › Ouvrir automatiquement les fichiers « fiables »*, et télécharge de nouveau.
@@ -32,7 +32,7 @@ Les autres PC n'ont pas besoin de ce morceau, le fichier principal ne l'a donc p
 
 ## 3. Installer Nemo Kit
 
-1. Ouvre Blender, et glisse `nemo_kit-0.8.7-windows-x64-mac-linux.zip` depuis le Finder (ou ton gestionnaire de fichiers) sur la fenêtre de Blender.
+1. Ouvre Blender, et glisse `nemo_kit-0.8.8-windows-x64-mac-linux.zip` depuis le Finder (ou ton gestionnaire de fichiers) sur la fenêtre de Blender.
 2. Une petite fenêtre s'ouvre. Laisse **User Default** et la case d'activation comme elles sont, et clique **OK**.
 
 ![Le zip glissé sur Blender](media/install-02-drop-zip.png)

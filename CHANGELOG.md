@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.8] - in progress
+## [0.8.8] - 2026-12-30, for Mac, Windows and Linux
 
 **New**
 - **Export an image sequence in more formats**: 8 or 16-bit PNG, 16 or 32-bit EXR, 16-bit TIFF and JPEG, in *Export as Image Sequence*. EXR keeps what is brighter than white, in linear colors, for grading and compositing.
