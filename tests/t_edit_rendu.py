@@ -56,4 +56,4 @@ def pixels(p):
     x = bpy.data.images.load(p, check_existing=False); x.colorspace_settings.name = "Non-Color"; return list(x.pixels)
 P, Q = (pixels(os.path.join(OUT, q + ".png")) for q in ("t_pousse", "sans"))
 ok("sans l'extension, la même image", len(P) == len(Q) and max(abs(u - v) for u, v in zip(P, Q)) < .02, r.stderr[-300:])
-sys.stdout.flush(); os._exit(0)
+print("FIN"); sys.stdout.flush(); os._exit(0)
