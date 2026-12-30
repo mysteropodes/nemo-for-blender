@@ -1,6 +1,6 @@
 # Every file
 
-The 965 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 974 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -144,6 +144,7 @@ The comp, its layers, the effects, the render.
 |---|---|
 | `a_leur_place.py` | Recalculer une compo sans déranger celle qu'on regarde |
 | `ai_images.py` | Les images, les dégradés et les motifs d'un .ai ou d'un PDF |
+| `ambiance.py` | L'ambiance d'une compo : une image tout autour, qui éclaire les modèles 3D et se reflète dedans |
 | `anchor.py` | Point d'ancrage animable, comme dans After : chronomètre, clés, expressions, Z en 3D |
 | `ancien_nom.py` | Nemo Kit s'est appelé After Kit jusqu'à la 0.5 : ses projets, ses réglages et ses boutons d'alors restent bons |
 | `anciens_mots.py` | Les noms d'avant la 0.7, dans un texte |
@@ -447,6 +448,9 @@ The comp, its layers, the effects, the render.
 | `mattes_texte.py` | Un texte animé lettre par lettre qui sert de cache : il montre à la mesure de l'opacité de chaque lettre, de son flou et de ce qui reste de sa traînée |
 | `media_noeuds.py` | La transparence d'un média, corrigée par quelques nœuds juste après son image, avant tous les effets |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
+| `modele3d.py` | Un modèle 3D (.glb, .gltf, .fbx, .obj) posé dans une compo comme un calque |
+| `modele3d_copie.py` | Le dossier que dessine le calque d'un modèle 3D (modele3d.py) : le trouver, en donner une copie à un calque dont l'animation part à un autre moment, et jeter ceux qui ne servent plus |
+| `modele3d_temps.py` | L'animation d'un modèle 3D : ses clés sont celles du fichier, lues depuis le début de son calque, à la vitesse et en boucle si on le veut |
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
 | `moteur_2d.py` | Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md) |
@@ -616,6 +620,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `actions.py` | Enregistrer ce qu'on fait, pour raconter un problème : commandes, outils, images, réglages déplacés, annulations et erreurs du kit |
 | `agrandit.py` | Agrandir le volet sous la souris à toute la fenêtre, et revenir : la touche au-dessus de Tab, ou un double-clic sur un onglet, un titre ou le vide d'un en-tête |
 | `align.py` | Panneau Aligner : six alignements, six distributions, sur la sélection ou sur la composition, comme dans After |
+| `ambiance_ui.py` | L'ambiance d'une compo : en choisir une toute prête, ou une image à soi, et la régler |
 | `anchor_vue.py` | La cible de l'ancrage dans la vue, et l'anneau de rotation posé sur elle |
 | `anim2d_ops.py` | Mode dessin : passer d'un mode à l'autre, et ce que font les touches F5, F6, F7… |
 | `apercu_barre.py` | L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, la tête de lecture qui avance, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage |
@@ -717,6 +722,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `feuille_dessin.py` | Dessiner la feuille d'exposition dans son volet : les images de haut en bas, le son, une colonne par calque, les notes |
 | `feuille_main.py` | La souris et le clavier sur la feuille d'exposition : choisir, déplacer, tenir, défiler, et taper un numéro de dessin |
 | `feuille_vue.py` | Le volet « Feuille d'expo » : la feuille d'exposition des dessinateurs |
+| `fichiers_choisis.py` | Les fichiers qu'on vient de choisir dans la fenêtre de Blender, ou de lâcher sur la compo |
 | `figma_ui.py` | « Importer de Figma » : coller un lien, choisir les cadres, et les retrouver en calques |
 | `film_2d.py` | Un film dessiné par le moteur 2D et écrit par Blender (rendu_2d.py) |
 | `filtre_animes.py` | « Calques animés seulement » : la timeline ne montre plus que les calques qui ont des clés ou une expression |
@@ -790,6 +796,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `matiere3d_ui.py` | Dans « Propriétés », quand un objet de la scène 3D est choisi : son opacité, douze aspects en images et les quelques réglages de sa matière, chacun avec son chronomètre |
 | `media_lu.py` | Comment se lit un média : son espace de couleur, et ce que vaut sa transparence |
 | `menus.py` | Menus d'After : Composition, Calque et Animation dans la barre du haut, et au clic droit |
+| `modele3d_ui.py` | Importer un modèle 3D, et ses réglages dans « Propriétés » : l'animation qu'il joue, sa vitesse, sa matière, son ombre |
+| `modele3d_veille.py` | Garde une compo d'accord avec ses modèles 3D et son ambiance : un calque effacé, copié, posé dans une autre compo, une opacité qui s'anime |
 | `modeles_ui.py` | Le volet « Mes modèles » : l'étagère des compos gardées d'un projet à l'autre |
 | `modes_survol.py` | La liste des modes de fusion : le mode sous la souris se voit tout de suite dans la compo, comme dans les logiciels d'image |
 | `modes_ui.py` | Choisir un mode de fusion, poser un cache |
@@ -838,6 +846,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_frappe.py` | Les leçons des parcours guidés, suite : un texte tapé lettre après lettre, avec son curseur |
 | `parcours_lecons_lasso.py` | Les leçons des parcours guidés, suite : couper et déplacer un bout de dessin au lasso |
 | `parcours_lecons_liquide.py` | Les leçons des parcours guidés, suite : deux ronds qui fusionnent comme des gouttes, avec l'effet Fusion liquide |
+| `parcours_lecons_modele.py` | La leçon des parcours guidés sur les modèles 3D : une petite fusée, son animation, et l'image qui l'éclaire |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
 | `parcours_lecons_palette.py` | Les leçons des parcours guidés, suite : une palette relevée, reliée aux calques, rangée dans un dossier |
 | `parcours_lecons_rendu.py` | Les leçons des parcours guidés, suite : la file de rendu, et le rendu pendant lequel on continue à travailler |

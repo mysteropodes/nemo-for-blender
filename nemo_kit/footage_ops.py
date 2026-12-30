@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, StringProperty
-from . import convert, documents, donnees, formats, rive_calque, rive_vignettes, rive_volet
+from . import convert, decor_marques, documents, donnees, fichiers_choisis, formats, modele3d, rive_calque, rive_vignettes, rive_volet
 from .footage import ALL, IMG, MOV, SND, add_image, add_sound, keep, swap
 from .reperes import in_comp
 
@@ -32,7 +32,7 @@ class AK_OT_replace(_Fichiers, bpy.types.Operator):
         from . import temps_video
         from .fx_noeuds import image_node
         o = context.object
-        return context.mode == "OBJECT" and bool(o and o.select_get()) and bool(o.get("ak_son") or temps_video.source(o) or image_node(o))
+        return context.mode == "OBJECT" and bool(o and o.select_get()) and bool(o.get("ak_son") or decor_marques.modele(o) or temps_video.source(o) or image_node(o))
 
     def invoke(self, context, event):
         context.window_manager.fileselect_add(self)
@@ -45,6 +45,12 @@ class AK_OT_replace(_Fichiers, bpy.types.Operator):
                 bad = "" if rive_calque.CLE in o else "Seul un calque Rive se remplace par un .riv"
                 if not bad:
                     rive_volet.dit(self, rive_calque.change(context, o, src=self.filepath))
+            elif self.filepath.lower().endswith(formats.MODELS):
+                bad = "" if decor_marques.modele(o) else "Seul un modèle 3D se remplace par un autre modèle 3D"
+                if not bad:
+                    modele3d.change(o, self.filepath, context.scene)
+            elif decor_marques.modele(o):
+                bad = "Choisir un modèle 3D : .glb, .gltf, .fbx ou .obj"
             elif self.filepath.lower().endswith(formats.TIMED):
                 bad = "Un .fla devient des compos : il s'importe, il ne remplace pas un calque"
             elif self.filepath.lower().endswith(formats.DOCS):
@@ -64,7 +70,7 @@ class AK_OT_replace(_Fichiers, bpy.types.Operator):
 
 
 class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
-    "Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi"
+    "Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, un modèle 3D ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi"
     bl_idname = "nemo_kit.import_footage"
     bl_label = "Importer"
     bl_options = {"REGISTER", "UNDO"}
@@ -86,7 +92,7 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
         return context.mode == "OBJECT" or bool(context.scene.get("ak_compo"))      # pinceau, plume ou texte en main : on les pose d'abord
 
     def paths(self):
-        return [os.path.join(self.directory, f.name) for f in self.files if f.name] or ([self.filepath] if self.filepath else [])
+        return fichiers_choisis.chemins(self)
 
     def invoke(self, context, event):
         P = self.paths()
@@ -149,6 +155,13 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
         self.report({"INFO"}, f"{os.path.basename(p)} : importé, ses compos sont dans le panneau Projet")
         self.told(p, said)
 
+    def volume(self, context, p):
+        """Un modèle 3D : un calque, éclairé"""
+        from . import modele3d_ui
+        if self.alone:
+            raise ValueError("Un modèle 3D s'importe dans une compo : l'ouvrir, puis importer")
+        modele3d_ui.pose(self, context, p)
+
     def told(self, p, said):
         if said:
             self.report({"INFO"}, documents.notes(said))
@@ -177,6 +190,8 @@ class AK_OT_import_footage(_Fichiers, bpy.types.Operator):
                     self.document(context, p)
                 elif ext in formats.TIMED:
                     self.animation(context, p)
+                elif ext in formats.MODELS:
+                    self.volume(context, p)
                 elif ext in formats.PLAYED:
                     o, reste = rive_calque.ajoute(context, p)
                     rive_volet.dit(self, reste)

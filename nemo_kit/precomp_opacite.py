@@ -1,7 +1,7 @@
 """Le dossier est une précomp : l'opacité et les effets que son contenu en reçoit, et l'ombre posée dessous. Le reste est dans precomp.py"""
 import json
 import bpy
-from . import fx, fx_dosage_lu, fx_juste, fx_pile, fx_table
+from . import decor_marques, fx, fx_dosage_lu, fx_juste, fx_pile, fx_table
 from .dossier import BACK, LOW
 from .dossier_effets import BACK_BLOC, BLOC, SPREAD, UNDER, held
 from .net import Net
@@ -102,7 +102,7 @@ def inherit(o, chain, size):
         o["ak_fxs"] = sig
     elif "ak_fxs" in o:
         del o["ak_fxs"]
-    if kind in {"F", "I"}:
+    if kind in {"F", "I"} or decor_marques.modele(o):
         veil(o, chain)
         for i, k, _on, name in want:
             _doses(o, i, bpy.data.objects[name], i % 100)

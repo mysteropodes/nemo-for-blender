@@ -10,6 +10,7 @@ from .fx_dosage_lu import dessinees
 from .fx_noeuds import image_node
 from .mattes_image import MODE, OP, OPS, can, gradient, is_soft, loops, sources, users
 from .reperes import T, scenes
+from .decor_marques import modele
 from .film_marques import FILM, SHEET
 
 
@@ -76,6 +77,8 @@ def give(context, o, x, mode="ALPHA", invert=False, op="INTER", dessin=False, ex
         x = dossier.folder(x)
     if isinstance(x, bpy.types.Collection) and any(FILM in k for k in (dossier.ctl(c) for c in (x, *x.children_recursive)) if k):
         return "Une compo montrée par sa caméra ne peut pas servir de cache"
+    if modele(o) or modele(x):
+        return "Un modèle 3D ne reçoit pas de cache et n'en est pas un : le précomposer d'abord, puis donner le cache à sa compo"
     if not can(o):
         return "Ce type de calque ne peut pas recevoir de cache"
     if x == o or isinstance(x, bpy.types.Collection) and o in set(x.all_objects):

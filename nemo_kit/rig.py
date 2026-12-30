@@ -72,7 +72,7 @@ def pins(o):
 
 
 def able(o):
-    return o is not None and o.type in KINDS and bool(o.get("ak_calque")) and not o.get("ak_volume")
+    return o is not None and o.type in KINDS and bool(o.get("ak_calque")) and not o.get("ak_volume") and "ak_modele3d" not in o
 
 
 def of(o):

@@ -237,6 +237,10 @@ The main modules, one line each. [Every file](MODULES.md) has its own page, writ
 | `fla_formes.py` | Its shapes: edges joined into closed outlines, strokes, gradients, text. |
 | `fla_temps.py` | Its time: poses, eases, motion guides, looping symbols. |
 | `fla_images.py` | Its lossless images. |
+| `modele3d.py` | A 3D model (`.glb`, `.gltf`, `.fbx`, `.obj`) as a layer: Blender's importer fills a collection that no scene shows, and the layer draws it through Geometry Nodes. Its materials sit in the layer's own slots, so effects, opacity and blend modes work as on any 3D object. |
+| `modele3d_temps.py` | Its animation: one NLA track per clip, one of them unmuted, set to the layer's start, speed and loop. `modele3d_copie.py` gives a copy its own collection as soon as its time differs. |
+| `modele3d_veille.py` | Keeps models and environment in step after a copy, a deletion or an undo, and before a render or a save. |
+| `ambiance.py` | The environment image: an empty layer holds the settings, native nodes in the comp's world read them. Camera rays keep seeing the background color. |
 | `shapes2d.py` | The vector document read by these modules, before it becomes layers. |
 | `build2d.py` | From that document to layers. |
 | `pdf.py` | PDF reader. |

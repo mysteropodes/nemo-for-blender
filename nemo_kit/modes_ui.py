@@ -17,6 +17,12 @@ def _mark(x):
 def _chosen(x, context):
     """Un mode vient d'être choisi. Les anciens calques de la compo passent avec lui au calcul d'After : les deux ne se mélangent pas"""
     _mark(x)
+    q = x.get("ak_matiere_de")                          # la jumelle d'une matière (matiere3d.py) : l'originale retient son mode, pour la prochaine jumelle
+    if q is not None:
+        q.pop(GARDE, None)
+        if GARDE in x:
+            q[GARDE] = 1
+        q.ak_mode = x.ak_mode
     if isinstance(x, bpy.types.Material):
         apply_mode(x)
     if KEY in x and context and context.scene:

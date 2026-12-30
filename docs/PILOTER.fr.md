@@ -222,6 +222,7 @@ o.name = "Carte"
 | importer un fichier | `O.import_footage(filepath="/chemin/logo.svg")` : ses calques, dans un dossier de la compo ouverte |
 | importer un `.fla` | la même commande : chaque scène et chaque symbole devient une compo, et `bpy.context.window.scene` est la première scène |
 | montrer les onglets à gauche des volets | `O.tabs_left()` : une deuxième fois les remet à droite |
+| importer un modèle 3D | `O.modele3d(filepath="/chemin/robot.glb")` : `.glb`, `.gltf`, `.fbx` ou `.obj`. Le calque est l'objet actif, et une image d'ambiance l'éclaire si la compo n'a aucune lumière. Il se bouge, tourne et prend des clés comme un calque 3D. `o.ak_m3d_anim = "Marche"` (une animation du fichier), `o.ak_m3d_vitesse = 150` (en %), `o.ak_m3d_boucle = False` ; `O.modele3d_regle(do="HERE")` la fait partir de l'image affichée |
 | montrer les onglets des volets en icônes | `O.tabs_icons()` : une deuxième fois remet le texte |
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
 | fermer des onglets de compos | `O.comp_tabs(do="OTHERS", name="Plan 3")` : `"CLOSE"`, `"OTHERS"`, `"RIGHT"` ou `"ALL"`. Aucune compo n'est effacée ; `O.open_comp(name="Plan 5")` remet son onglet |
@@ -258,6 +259,7 @@ o.name = "Carte"
 | zoomer à vitesse régulière | les deux clés d'échelle choisies, puis `O.keys_zoom()` : la taille est multipliée d'autant à chaque image, depuis la 0.8.8 |
 | donner du grain à un dégradé | sur l'effet Dégradé, `gforce` (0 à 100), `gpoint` (taille des points, en pixels) et `gtirage` (un autre tirage), depuis la 0.8.8 |
 | éclairer des calques 3D | les choisir, puis `bpy.ops.nemo_kit.lumiere(genre="SPOT")` (`POINT`, `SUN`). `o["ak_intensite"]` sur la lampe et `o["ak_ambiance"]` sur un calque, en %, prennent des clés. `bpy.ops.nemo_kit.eclaire(do="LIT")` éclaire ou non les calques choisis ; `do="SHADOW"` dit s'ils portent une ombre |
+| éclairer avec une image d'ambiance | `bpy.ops.nemo_kit.ambiance(nom="interior")` (`studio`, `city`, `courtyard`, `forest`, `sunrise`, `sunset`, `night`), ou `filepath="/chemin/ciel.hdr"`. Elle éclaire les modèles 3D, pas les calques à plat. Sur ce calque, `o["ak_intensite"]` (en %) et `o["ak_ambiance_tour"]` (en degrés) prennent des clés ; `o.ak_ambiance_montre = True` montre l'image derrière les calques |
 | flouter ce qui est loin du point | `bpy.ops.nemo_kit.profondeur(do="HERE")` garde net le calque actif ; `do="ON"`, `do="OFF"`. Force : `camera.data.ak_flou`, en % de la largeur de la compo. Après `do="FREE"`, `camera["ak_nette"]`, en pixels, prend des clés |
 | alléger les vidéos lourdes pendant le travail | dans une fenêtre : `bpy.ops.nemo_kit.legeres(do="HEAVY")` ; une copie plus petite se fabrique à côté et la remplace dans la vue. Le projet enregistré et l'export gardent la vraie. `do="CLEAR"` les supprime |
 | faire s'écrire un texte, trait après trait | tête de lecture là où il commence, puis `O.write_text()` : deux clés sur « Écrit jusqu'à ». `o["fx1_reperes"] = 2.0; o.update_tag()` dessine aussi les flèches numérotées, à partir de la 0.8.8 |

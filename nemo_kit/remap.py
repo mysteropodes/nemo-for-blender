@@ -2,7 +2,7 @@
 quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import dossier, folder_time, marques_calque, physique_notes, sound, temps_lecture
+from . import dossier, folder_time, marques_calque, modele3d_temps, physique_notes, sound, temps_lecture
 from .fx_noeuds import image_node
 from .reperes import T
 from .temps_video import PATH, adopt, now, source, whole
@@ -23,6 +23,7 @@ def shift(objs, delta):
     """Un calque se déplace avec ses clés : sa vidéo, son son et ses marqueurs le suivent"""
     objs = list(objs)
     marques_calque.shift(objs, delta)
+    modele3d_temps.decale(objs, delta)
     for s in {film(o) for o in objs} - {None}:
         place(s, (s["ak_start"] if "ak_start" in s else image_node(s).image_user.frame_start) + delta)
 

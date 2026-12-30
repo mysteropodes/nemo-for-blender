@@ -535,6 +535,7 @@ g gouttes
 g prereglages
 g camera
 g voix
+g modele3d
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
@@ -950,3 +951,7 @@ p t_sans_kit effets_090_3,reglage_090_3
 l t_pluie
 p t_sans_kit pluie_090
 p t_sans_kit pluie_reglage_090
+p t_modele3d 1
+p t_modele3d 2
+p t_modele3d 3
+f modele3d_ecran

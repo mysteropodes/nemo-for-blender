@@ -25,7 +25,7 @@ def users(scene, x):
 
 
 def can(o):
-    return dossier.is_ctl(o) or o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} and bool(o.get("ak_calque"))
+    return dossier.is_ctl(o) or o.type in {"MESH", "CURVE", "FONT", "GREASEPENCIL"} and bool(o.get("ak_calque")) and "ak_modele3d" not in o
 
 
 def sources(q):

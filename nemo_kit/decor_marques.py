@@ -5,6 +5,7 @@ MARQUE = "ak_decor"                                     # sur la compo : la scè
 MONDE = "ak_decor_monde"                                # sur la compo : le fond qu'elle avait avant
 NOEUD = "ak_decor_fond"                                 # dans le ciel de la compo : le nœud qui porte sa propre couleur de fond
 PROF = "ak_profondeur"                                  # sur le calque : à quelle distance de la caméra de la scène se tient le plan de la compo
+MODELE = "ak_modele3d"                                  # sur un calque : le dossier des objets de son modèle 3D (modele3d.py)
 FOND = -5e3                                             # rang du calque dans la pile : sous tous les autres. Ce qui passe devant se lit dans la profondeur
 
 
@@ -24,6 +25,11 @@ def rafraichit(o):
 def est(o):
     """Ce calque est-il une scène 3D ?"""
     return getattr(o, "type", None) == "EMPTY" and MARQUE in o      # un dossier n'a pas de type
+
+
+def modele(o):
+    """Ce calque est-il un modèle 3D importé ?"""
+    return isinstance(o, bpy.types.Object) and MODELE in o
 
 
 def du(scene):

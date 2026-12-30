@@ -36,11 +36,13 @@ class AK_MT_new(_M, bpy.types.Menu):
         l.operator("nemo_kit.espace", text="Dessin dans l'espace", icon="GREASEPENCIL").do = "NEW"
         l.operator("nemo_kit.camera", text="Caméra", icon="CAMERA_DATA")
         l.menu("AK_MT_lumiere", icon="LIGHT")
+        l.menu("AK_MT_ambiance", icon="WORLD")
+        l.operator("nemo_kit.modele3d", text="Modèle 3D (GLB, FBX, OBJ)…", icon="MESH_MONKEY")
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
         l.menu("AK_MT_comps", icon="SEQUENCE")
         prise_ui.in_menu(l)
         l.separator()
-        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
+        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, 3D, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
 
 
@@ -323,7 +325,7 @@ class AK_MT_file(bpy.types.Menu):
         if context.blend_data.is_saved:
             l.operator("wm.save_mainfile", text="Incrémenter et enregistrer").incremental = True
         l.separator()
-        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
+        l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, 3D, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
         vecto_ops.in_menu(l)
         autre_projet_ops.in_menu(l)

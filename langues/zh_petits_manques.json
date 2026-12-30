@@ -13,7 +13,7 @@
 "Première colonne, deuxième ligne": "第一列，第二行",
 "Ce que contient un fichier JSON": "JSON 文件的内容",
 "Le texte du fichier": "文件的文本",
-"Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi": "导入图像、视频、声音、带图层的 .ai、.psd 和 SVG 文档、.fla 动画，或数据表格（CSV、JSON）。也可以从文件夹直接拖入文件",
+"Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, un modèle 3D ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi": "导入图像、视频、声音、带图层的 .ai、.psd 和 SVG 文档、.fla 动画、3D 模型或数据表格（CSV、JSON）。也可以从文件夹直接拖入文件",
 "Première ligne": "首行",
 "Retrait de la première ligne de chaque paragraphe, en pixels. Au-dessous de zéro, elle dépasse à gauche": "每个段落首行的缩进，以像素为单位。小于零时向左突出",
 "Bord gauche": "左缩进",

@@ -157,7 +157,7 @@ def where(o):
         return "I"
     if "ak_ctl" in o:
         return "D"
-    if decor_marques.ailleurs(o):                       # un objet de la scène 3D : il a ses effets à lui
+    if decor_marques.ailleurs(o) or decor_marques.modele(o):       # un objet de la scène 3D, ou un modèle importé : il a ses effets à lui
         return "3"
     if not o.get("ak_calque"):
         return ""

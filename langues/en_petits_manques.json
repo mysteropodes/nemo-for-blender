@@ -12,7 +12,7 @@
 "Première colonne, deuxième ligne": "First column, second row",
 "Ce que contient un fichier JSON": "What a JSON file contains",
 "Le texte du fichier": "The text of the file",
-"Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi": "Import images, videos, sounds, .ai, .psd and SVG documents with their layers, a .fla animation, or a data table (CSV, JSON). Dragging a file from its folder works too",
+"Importer des images, vidéos, sons, des documents .ai, .psd et SVG avec leurs calques, une animation .fla, un modèle 3D ou un tableau de données (CSV, JSON). Glisser un fichier depuis son dossier marche aussi": "Import images, videos, sounds, .ai, .psd and SVG documents with their layers, a .fla animation, a 3D model or a data table (CSV, JSON). Dragging a file from its folder works too",
 "Première ligne": "First Line",
 "Retrait de la première ligne de chaque paragraphe, en pixels. Au-dessous de zéro, elle dépasse à gauche": "Indent of the first line of each paragraph, in pixels. Below zero, it sticks out on the left",
 "Bord gauche": "Left Indent",

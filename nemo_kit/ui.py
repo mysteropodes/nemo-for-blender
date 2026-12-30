@@ -1,6 +1,6 @@
 """Panneaux de droite : Propriétés, Aligner, Texte, Liste d'effets, Nouveau calque (touche N)."""
 import bpy
-from . import comp_correction, matiere3d_ui, decor_objets, lasso, lasso_vue, polices_google_ui, polices_projet_ui, garde_ui, align, boite_ui, brosses_ui, bucket, coloriage_ui, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_fines, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, son_fondu_ui, son_net_ui, sound, source_text, text_vertical_ui, tous_ensemble, units
+from . import comp_correction, ambiance, matiere3d_ui, decor_objets, lasso, lasso_vue, polices_google_ui, polices_projet_ui, garde_ui, align, boite_ui, brosses_ui, bucket, coloriage_ui, comp_joue_ui, comp_lu, dims, expose_ui, exprs, film_marques, floating, fond_contour, fusion_ordre, lettres_fines, lettres_ui, masques_ui, multiparent, panes, pinceau_fond, pivot, pivot_place, precomp, reshape, forme_vive, shape_look, son_fondu_ui, son_net_ui, sound, source_text, text_vertical_ui, tous_ensemble, units
 from .fx_vitrine import draw_browser
 from .layers import color_source
 from .menus import blended
@@ -70,7 +70,7 @@ class AK_PT_selected(_P):
             return
         r, many = lay.row(align=True), tous_ensemble.several(context) and in_comp(context.scene)
         tous_ensemble.head(r, context) if many else r.prop(o, "name", text="")
-        if in_comp(context.scene) and not sound.pure(o):   # réinitialise tout, tout en haut, sans prendre de ligne
+        if in_comp(context.scene) and not (sound.pure(o) or ambiance.est(o)):   # réinitialise tout, tout en haut, sans prendre de ligne
             r.separator(factor=.4)
             r.operator("nemo_kit.reset_transform", text="", icon="LOOP_BACK", emboss=False)
         _pinceau(lay, context, o)
@@ -102,7 +102,7 @@ class AK_PT_selected(_P):
             line("Niveau (dB)", sound.PATH, ("ak_niveau",))
             son_fondu_ui.line(c, o)
             son_net_ui.line(c, o)
-        if in_comp(context.scene) and not sound.pure(o):
+        if in_comp(context.scene) and not (sound.pure(o) or ambiance.est(o)):
             if o.mode == "OBJECT" and pivot_place.able(o):
                 pivot.draw(c, context, o)
                 c.separator()
@@ -171,6 +171,10 @@ class AK_PT_expose(_P):
 class AK_PT_align(_P):
     bl_label = "Aligner"
     bl_order = 1
+
+    @classmethod
+    def shown(cls, context):
+        return not ambiance.est(context.object)
 
     def draw(self, context):
         align.draw(self.layout, context)
