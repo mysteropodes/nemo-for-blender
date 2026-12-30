@@ -67,6 +67,8 @@ def _coupes(A, F):
     n, C = len(A), [[] for _ in A]
     lo, hi = F.min(1), F.max(1)
     I, J = np.nonzero(np.triu(((lo[:, None] <= hi[None] + PRES) & (lo[None] <= hi[:, None] + PRES)).all(2), 1))
+    coin = (np.minimum(hi[I], hi[J]) - np.maximum(lo[I], lo[J]) <= 0).all(1) & ((A[I, 2] == A[J, 0]).all(1) | (A[J, 2] == A[I, 0]).all(1))
+    I, J = I[~coin], J[~coin]                           # deux arcs qui se suivent et ne partagent que leur bout ne se croisent pas
     for a in range(0, len(I), 256):                     # par paquets : la mémoire reste petite
         i, j = I[a:a + 256], J[a:a + 256]
         p, q = F[i, :-1, None], F[j, None, :-1]
@@ -102,13 +104,16 @@ def bord(A):
     S, D = F[:, :-1].reshape(-1, 2), (F[:, 1:] - F[:, :-1]).reshape(-1, 2)
     M = []                                              # (arc, de, à, nœud, nœud)
     noeud = lambda p: (round(float(p[0])), round(float(p[1])))
-    for k, C in enumerate(_coupes(A, F)):
-        L = [(0.0, noeud(A[k, 0]))]
-        for t in sorted(C):
-            p = noeud(points(A[k:k + 1], [t])[0, 0])
-            if p not in (L[-1][1], noeud(A[k, 2])) and t > L[-1][0]:
+    C = [sorted(c) for c in _coupes(A, F)]
+    k, t = np.repeat(np.arange(len(A)), [len(c) for c in C]), np.array([t for c in C for t in c], float)[:, None]
+    Q = iter((A[k, 0] * (1 - t) ** 2 + A[k, 1] * 2 * t * (1 - t) + A[k, 2] * t * t).tolist())     # toutes les coupes d'un coup : une par une, une grande police prend vingt secondes
+    for k, c in enumerate(C):
+        L, fin = [(0.0, noeud(A[k, 0]))], noeud(A[k, 2])
+        for t in c:
+            p = noeud(next(Q))
+            if p not in (L[-1][1], fin) and t > L[-1][0]:
                 L.append((t, p))
-        L.append((1.0, noeud(A[k, 2])))
+        L.append((1.0, fin))
         M += [(k, a, b, p, q) for (a, p), (b, q) in zip(L, L[1:]) if p != q or b - a > .5]
     k = np.array([m[0] for m in M])
     mid = np.array([(m[1] + m[2]) / 2 for m in M])[:, None]

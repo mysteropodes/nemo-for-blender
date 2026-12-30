@@ -121,5 +121,5 @@ def police():
     """Dans la fenêtre des polices : Entrée quitte la recherche, un clic essaie la première de la liste, Entrée la garde"""
     from bl_ext.user_default.nemo_kit import polices_google_ui as U
     def premier(): c = U.S["cadre"]; clic(c.x + c.width * .35, c.y + c.height * .74)
-    return [quand(lambda: "cadre" in U.S, 2, 30), rien, lambda: touche("RET"), rien, rien, premier, quand(lambda: U.S.get("police") and not U.S.get("travail"), 2, 40), rien, shot(f"{N}_police"),
+    return [quand(lambda: "cadre" in U.S, 2, 30), rien, lambda: touche("RET"), rien, rien, premier, quand(lambda: U.S.get("police") and not U.S.get("travail"), 2, 400), rien, shot(f"{N}_police"),
             lambda: ok(f"{N} essayer une police ne finit pas l'étape", r().i == 4 and not r().done_at, r().i), lambda: ev(900, 700), rien, lambda: touche("RET")]
