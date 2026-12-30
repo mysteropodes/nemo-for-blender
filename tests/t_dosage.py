@@ -53,7 +53,7 @@ FORTS = {"hue": dict(teinte=120), "bright": dict(lum=30), "expo": dict(expo=1), 
 DEPLACE = pose.BORD_FAIT                                # sur une forme, un effet dosé ne fait qu'une partie du chemin : ce n'est pas un mélange d'images
 SANS = {"lut", "couche", "disp", "curves", "minmax_"}   # rien à voir sans un fichier, un autre calque ou une courbe
 REMPLACE = {"grains", "spectrum", "scope"}
-LOURD = {"metal"}                                      # sa matière, une fois dosée, est trop longue pour Cycles : EEVEE, celui du kit
+LOURD = {"metal", "objectif", "liquide"}                                      # sa matière, une fois dosée, est trop longue pour Cycles : EEVEE, celui du kit
 HASARD = {"grain", "blur", "dblur", "rblur", "inner", "relief", "rough"}
 
 
@@ -74,7 +74,7 @@ def essaie(quoi, sorte):
     tol = 2.2 if sorte in HASARD else 1.2
     a, b = ecart(m[0], nu), ecart(m[100], plein); ok(f"{nom} : 0 % rend le calque nu, 100 % l'effet entier", a < tol and b < tol, (round(a, 2), round(b, 2), "effet", round(fort, 1)))
     if not (sorte in DEPLACE and not pose.image_seule(o, sorte) and quoi != "effets"):
-        clair = (np.maximum(plein, nu)[..., :3] < .98).all(-1); e = ecart(m[40][clair], (nu * .6 + plein * .4)[clair]); ok(f"{nom} : 40 % mêle les deux", e < tol, round(e, 2))      # une image enregistrée ne va pas au-delà du blanc
+        clair = np.maximum(plein, nu)[..., :3] < .98; e = ecart(m[40][..., :3][clair], (nu * .6 + plein * .4)[..., :3][clair]); ok(f"{nom} : 40 % mêle les deux", e < tol, round(e, 2))      # une image enregistrée ne va pas au-delà du plein de chaque couleur
         a, b = ecart(coupe[dedans], plein[dedans]), ecart(coupe[dehors], nu[dehors]); ok(f"{nom} : la zone s'arrête à l'ellipse", a < tol and b < tol, (round(a, 2), round(b, 2)))
     pose.retourne(o, i); regle(o, i, "effet", 100); e = vu("envers"); os.environ.get("GARDE") and os.replace(f"{OUT}/envers.png", f"{OUT}/{quoi}_{sorte}_envers.png"); pose.retire(o, i); f = vu("retire")
     ok(f"{nom} : dosage enlevé, l'effet est comme avant", ecart(f, plein) < tol and not [k for k in o.keys() if k.startswith(f"fx{i}_z_")], round(ecart(f, plein), 2))

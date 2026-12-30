@@ -201,6 +201,7 @@ o.name = "Card"
 | add an effect | `O.fx_add(kind="glow")` |
 | set an effect | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animate that setting | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
+| set how strongly an effect acts, or limit it to a zone | `O.fx_dosage(do="POSE", i=1)`, then `o["fx1_effet"] = 40.0; o.update_tag()`, in %. `O.fx_dosage(do="ZONE", i=1, genre=1)`: 1 for an ellipse, 2 for a rectangle, 0 for no zone; or `masque=0`, the first drawn mask of the layer. `fx1_z_x`, `z_y`, `z_l`, `z_h`, `z_angle` and `z_doux` give its place, width, height, angle and soft edge. `do="ENVERS"` inverts it, `do="RETIRE"` removes it all. From the version after 0.8.9 |
 | write an expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
 | copy keyframes to other layers | select the keyframes, `O.press(do="COPY")`, select the other layers, `s.frame_set(40)`, `O.press(do="PASTE")`: from several layers, the first one goes to the first selected, from top to bottom, from 0.8.7 on |
 | give only the expression to another layer | `O.expr_copy()`, select the other layer, `O.press(do="PASTE")`: its value and keyframes stay |
@@ -227,8 +228,10 @@ o.name = "Card"
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |
 | undo a pre-compose | `O.unprecompose()`, with the placed comp selected |
+| give an older comp the corrected render | `O.comp_correct()`: clean edges in transparent exports, adjustment layers right to the frame. Only works on a comp made before the version after 0.8.9; its picture may change a little |
 | show a 3D scene in the comp | `O.decor(do="PLACE", scene="Set")`: the scene has its own camera |
 | animate an object of that scene | `q = bpy.data.objects["Boat"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, then `O.decor_objet(do="ANIM")` to see its keyframes in the timeline |
+| write an expression on it | `with bpy.context.temp_override(object=q): O.expr_text(path="location", text="[Math.sin(time * 3), 0, 0]")`: in meters; `"rotation_euler"`, three angles in degrees; `"scale"`, in %. A layer follows it in the picture with `thisComp.layer("Boat").toComp([0, 0, 0])`. From the version after 0.8.9 |
 | choose an object of that scene | `O.decor_objet(do="SHOW")` once: it unfolds the 3D scene, and folds it back the next time. Select no layer in the comp, then `q.select_set(True, view_layer=q.users_scene[0].view_layers[0])` |
 | give it a look | `O.matiere(do="ASPECT", cle="or")`: `mat`, `satin`, `plastique`, `metal`, `chrome`, `or`, `verre`, `givre`, `neon`, `irise`, `aplat`, `dessin` |
 | give it a material made in Blender | `O.matiere(do="PROJET", cle="Rust")`; `do="ORIGINE"` brings back its own |
@@ -333,5 +336,7 @@ The same day, on Linux with 0.8.7 in preparation: show a 3D scene, animate one o
 The same day, on Linux with 0.8.7 in preparation: sound fades, crossfade, and exporting the sound only.
 
 On December 30, 2026, on Linux, for the version after 0.8.9: cleaning a voice, shaping its tone, bringing the original back, without a window. Recording from a simulated microphone, with a window.
+
+The same day, on Linux, for the same version: set the strength and the zone of an effect, an expression on a 3D object and a layer that follows it, a CSV table read by a text, correct an older comp, without a window.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265 and WebM.

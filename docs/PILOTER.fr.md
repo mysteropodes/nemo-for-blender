@@ -201,6 +201,7 @@ o.name = "Carte"
 | poser un effet | `O.fx_add(kind="glow")` |
 | régler un effet | `o["fx1_rayon"] = 90.0; o.update_tag()` |
 | animer ce réglage | `o.keyframe_insert('["fx1_rayon"]', frame=0)` |
+| doser un effet, ou le limiter à une zone | `O.fx_dosage(do="POSE", i=1)`, puis `o["fx1_effet"] = 40.0; o.update_tag()`, en %. `O.fx_dosage(do="ZONE", i=1, genre=1)` : 1 une ellipse, 2 un rectangle, 0 pas de zone ; ou `masque=0`, le premier masque dessiné du calque. `fx1_z_x`, `z_y`, `z_l`, `z_h`, `z_angle` et `z_doux` donnent sa place, sa largeur, sa hauteur, son angle et son bord doux. `do="ENVERS"` la retourne, `do="RETIRE"` enlève tout. Pour la version après la 0.8.9 |
 | écrire une expression | `O.expr_text(path="rotation_euler", text="wiggle(2, 10)")` |
 | copier des clés sur d'autres calques | choisir les clés, `O.press(do="COPY")`, choisir les autres calques, `s.frame_set(40)`, `O.press(do="PASTE")` : de plusieurs calques, le premier va sur le premier choisi, de haut en bas, à partir de la 0.8.7 |
 | donner seulement l'expression à un autre calque | `O.expr_copy()`, choisir l'autre calque, `O.press(do="PASTE")` : sa valeur et ses clés restent |
@@ -227,8 +228,10 @@ o.name = "Carte"
 | précomposer | `O.comp(do="NEW", name="Dedans")` : les calques choisis vont dans une compo à part, posée à leur place |
 | fermer des onglets de compos | `O.comp_tabs(do="OTHERS", name="Plan 3")` : `"CLOSE"`, `"OTHERS"`, `"RIGHT"` ou `"ALL"`. Aucune compo n'est effacée ; `O.open_comp(name="Plan 5")` remet son onglet |
 | défaire la précomposition | `O.unprecompose()`, la compo posée étant choisie |
+| donner à une ancienne compo le rendu corrigé | `O.comp_correct()` : bords propres en export transparent, calques d'effets justes à l'image près. Ne marche que sur une compo faite avant la version après la 0.8.9 ; son image peut changer un peu |
 | montrer une scène 3D dans la compo | `O.decor(do="PLACE", scene="Plateau")` : la scène a sa caméra |
 | animer un objet de cette scène | `q = bpy.data.objects["Bateau"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, puis `O.decor_objet(do="ANIM")` pour voir ses clés dans la timeline |
+| lui écrire une expression | `with bpy.context.temp_override(object=q): O.expr_text(path="location", text="[Math.sin(time * 3), 0, 0]")` : en mètres ; `"rotation_euler"`, trois angles en degrés ; `"scale"`, en %. Un calque le suit à l'image avec `thisComp.layer("Bateau").toComp([0, 0, 0])`. Pour la version après la 0.8.9 |
 | choisir un objet de cette scène | `O.decor_objet(do="SHOW")` une fois : la scène 3D se déplie, et se replie la fois d'après. Ne choisir aucun calque dans la compo, puis `q.select_set(True, view_layer=q.users_scene[0].view_layers[0])` |
 | lui donner un aspect | `O.matiere(do="ASPECT", cle="or")` : `mat`, `satin`, `plastique`, `metal`, `chrome`, `or`, `verre`, `givre`, `neon`, `irise`, `aplat`, `dessin` |
 | lui donner une matière faite dans Blender | `O.matiere(do="PROJET", cle="Rouille")` ; `do="ORIGINE"` lui rend la sienne |
@@ -333,5 +336,7 @@ Le même jour, sous Linux avec la 0.8.7 en préparation : montrer une scène 3D,
 Le même jour, sous Linux avec la 0.8.7 en préparation : les fondus du son, le fondu enchaîné, et l'export du son seul.
 
 Le 30 décembre 2026, sous Linux, pour la version après la 0.8.9 : nettoyer une voix, lui donner un timbre, retrouver le son d'origine, sans fenêtre. Enregistrer depuis un micro simulé, avec une fenêtre.
+
+Le même jour, sous Linux, pour la même version : doser un effet et le limiter à une zone, une expression sur un objet 3D et un calque qui le suit, un tableau CSV lu par un texte, corriger une ancienne compo, sans fenêtre.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265 et WebM.
