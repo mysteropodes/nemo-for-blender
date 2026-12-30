@@ -4,6 +4,9 @@ f cadre
 f cadre_tourne
 f inter
 f gestes
+f anim2d 1
+f anim2d 2
+f anim2d 3
 f chemin
 f outils
 f pastilles_ecran 1
@@ -18,6 +21,7 @@ l t_ombres
 l t_effets_justes
 l t_finesse
 l t_premiere_passe
+l t_comp_joue
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer

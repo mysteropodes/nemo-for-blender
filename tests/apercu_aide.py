@@ -1,7 +1,7 @@
 """Ce que les essais de l'aperçu ont en commun : comparer l'image gardée à la vue, au pixel"""
 from ecran import *
 import numpy as np, gpu, time
-from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_peint as AP, apercu_son as SON, canvas, fusion_vue
+from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_moteur, apercu_peint as AP, apercu_son as SON, canvas, fusion_vue
 C = {}
 AG.reglages().apercu_disque = False                  # chaque essai part de rien ; le disque a les siens : t_apercu_disque.py et t_apercu_rouvre.py
 def recadre():
@@ -39,8 +39,8 @@ def flou(m, k=5):
 def ecart(a, b, q, max_=.15, bords=False):
     """Part des points qui diffèrent de plus de 16 niveaux sur 255, en %. bords : une page de texte frémit partout à ses bords d'un lissage à l'autre ; une image fausse, elle, s'écarte franchement quelque part (deux dessins de la même vue diffèrent déjà de .7 en moyenne, et de .3 à .9 % des points)"""
     x, y = zone(lu(a)), zone(lu(b)); print("INFO COULEUR", q, *[(z.mean((0, 1)) * 255).round(1).tolist() for z in (x, y)], x.shape, flush=True)
-    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); net = float(np.abs(flou(x - y)).max() * 255)       # mesuré le 24/12 : 8 à 12 pour deux lissages de la même vue, 47 décalée d'un point, 217 pour une autre image
-    seuil = 40 if logiciel() else min(40, max(16, 1.2 * max(C.get("bruit") or [0])))      # sans carte graphique, 4 échantillons : deux photos de la même vue s'écartent déjà de 20 à 34. Jamais plus de 40 : un point de décalage donne 47 à 58, une autre image 78 et plus
+    d = np.abs(x - y).max(2) * 255; part = float((d > 16).mean() * 100); net = float(np.abs(flou(x - y)).max() * 255)       # mesuré le 24/12 : 8 à 12 pour deux lissages de la même vue, 47 décalée d'un point, 217 pour une autre image. Du moteur 2D à la vue de Blender : 15 à 17 sur une page de texte, d'où 24, comme dans t_apercu_moteur
+    seuil = 40 if logiciel() else min(40, max(24 if apercu_moteur.permis(S()) else 16, 1.2 * max(C.get("bruit") or [0])))      # sans carte graphique, 4 échantillons : deux photos de la même vue s'écartent déjà de 20 à 34. Jamais plus de 40 : un point de décalage donne 47 à 58, une autre image 78 et plus
     print("INFO ÉCART", q, "seuil", round(seuil, 1), "moyen", round(float(d.mean()), 3), "max", round(float(d.max())), "> 2 :", round(float((d > 2).mean() * 100), 3), "% > 16 :", round(part, 3), "% lissé", round(net, 1), flush=True); ok("gardée = vue, " + q, (part <= max_ or part < .5 and d.max() < 40 and d.mean() < 1.6 or bords and d.max() < 48 and d.mean() < 1.6 or net < seuil), (part, "moyen", round(float(d.mean()), 2), "max", round(float(d.max())), "lissé", round(net, 1), *[(z.mean((0, 1)) * 255).round().tolist() for z in (x, y)])); return part
 def comparaison(f, q="", max_=.15):
     """Les étapes : la vue vivante à l'image f, bien lissée, puis l'image gardée pour elle"""

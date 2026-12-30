@@ -26,6 +26,7 @@ def image(c, f=None):
     if f is not None: c.frame_set(f)
     p = os.path.join(bpy.app.tempdir, "m3.png"); c.render.filepath = p; c.render.image_settings.file_format = "PNG"; c.eevee.taa_render_samples = 4; bpy.ops.render.render(write_still=True, scene=c.name)
     i = D.images.load(p, check_existing=False); V = np.array(i.pixels[:]).reshape(i.size[1], i.size[0], 4); D.images.remove(i); return [tuple(round(float(v), 2) for v in V[20, x, :3]) for x in (20, 60, 100)]
+def pareil(A_, B_): return all(abs(x - y) < .011 for p, q in zip(A_, B_) for x, y in zip(p, q))       # au centième, comme on les lit : une couleur sur 255 fait passer de .33 à .34 (Metal)
 fil = lambda o: len(M._fils(o))
 def habiller():
     s, c, g, a, b, t = monde(); m = a.data.materials[0]; n0 = len(m.node_tree.nodes); i = A.aspect(C, t, "or"); ok("un aspect se pose", i == 1 and A.porte(t) == "or", (i, A.porte(t)))
@@ -67,17 +68,17 @@ def sans():
     l = D.materials.new("Autre"); A.aspect(C, t, "metal"); t.material_slots[0].material = l; ok("une matière posée dans la scène 3D est habillée à son tour", M.accorde(s) and t.material_slots[0].material[M.DE] == l)
 def effets():
     """Le bouton d'un effet va à l'objet 3D choisi ; ce qui n'existe que pour toute l'image va à un calque d'effets, et le dit"""
-    s, c, g, a, b, t = monde(); l = O.new("Soleil", D.lights.new("Soleil", "SUN")); l.rotation_euler, l.data.energy = (1.2, 0, 0), 4; s.collection.objects.link(l); m = a.data.materials[0]; [o.select_set(False) for o in c.objects]; R.choisir(c, [t]); V = image(c)
+    s, c, g, a, b, t = monde(); l = O.new("Soleil", D.lights.new("Soleil", "SUN")); l.rotation_euler, l.data.energy = (1.2, 0, 0), 4; s.collection.objects.link(l); m = a.data.materials[0]; [o.select_set(False) for o in c.objects]; R.choisir(c, [t]); V = image(c); print("INFO deux rendus sans rien toucher", V, image(c), flush=True)
     regle = lambda o, i, cle, v: fx.set_param(o, i, next(q for q in fx_pile.FX[next(k for n, k, _ in fx_pile.stack(o) if n == i)][3] if q[0] == cle), v)
     ok("l'objet 3D choisi est celui des effets", R.vise(C) == t and R.vises(C) == [t]); ok("il ne reçoit que ce qui lui va", fx_pile.fits(t, "dissout") and fx_pile.fits(t, "hue") and not fx_pile.fits(t, "corner"))
     for k, cle, v, nul in (("dissout", "fin", 100, 0), ("wipe", "fin", 100, 0)):
         N.fx_add(kind=k); i = fx_pile.stack(t)[-1][0]; regle(t, i, cle, nul); W = image(c); regle(t, i, cle, v); X = image(c)
-        ok(f"{k} : intact au début, disparu au bout, et lui seul", max(abs(x - y) for x, y in zip(W[2], V[2])) < .08 and max(X[2]) < .02 and X[:2] == V[:2], (V, W, X)); N.fx_edit(do="REMOVE", i=i); ok("retiré, il redevient lui-même", not fx_pile.stack(t) and t.material_slots[0].material == m)
+        ok(f"{k} : intact au début, disparu au bout, et lui seul", max(abs(x - y) for x, y in zip(W[2], V[2])) < .08 and max(X[2]) < .02 and pareil(X[:2], V[:2]), (V, W, X)); N.fx_edit(do="REMOVE", i=i); ok("retiré, il redevient lui-même", not fx_pile.stack(t) and t.material_slots[0].material == m)
     N.fx_add(kind="hue"); i = fx_pile.stack(t)[-1][0]; regle(t, i, "teinte", 120); W = image(c)[2]; ok("la teinte tourne : le rouge devient vert", W[1] > W[0] + .1, W); N.fx_edit(do="TOGGLE", i=i); ok("éteint, plus rien", image(c)[2] == V[2]); N.fx_edit(do="CLEAR")
     N.fx_add(kind="lisere"); ok("un contour lumineux habille l'objet", t.material_slots[0].material != m); N.fx_edit(do="CLEAR")
     for k in table.FORMES:
         N.fx_add(kind=k); i = fx_pile.stack(t)[-1][0]; ok(f"{k} : un modificateur de Blender, réglé par des liens natifs", [x.name for x in t.modifiers] == [f"AK 3D {i} {k}"] and all(d.driver.type != "SCRIPTED" for d in t.animation_data.drivers)); N.fx_edit(do="CLEAR"); ok("retiré avec l'effet, et ses liens", not t.modifiers and not [d for d in t.animation_data.drivers if "modifiers" in d.data_path])
-    R.choisir(c, [g]); N.fx_add(kind="eclat"); ok("sur un groupe, chaque pièce le reçoit", len(a.modifiers) == len(b.modifiers) == 1 and not t.modifiers); i = fx_pile.stack(g)[-1][0]; regle(g, i, "quantite", 0); regle(g, i, "tourne", 0); ok("à zéro, rien ne bouge", image(c) == V); N.fx_edit(do="CLEAR")
+    R.choisir(c, [g]); N.fx_add(kind="eclat"); ok("sur un groupe, chaque pièce le reçoit", len(a.modifiers) == len(b.modifiers) == 1 and not t.modifiers); i = fx_pile.stack(g)[-1][0]; regle(g, i, "quantite", 0); regle(g, i, "tourne", 0); X = image(c); ok("à zéro, rien ne bouge", pareil(X, V), (V, X, "sans rien toucher", image(c))); N.fx_edit(do="CLEAR")
     ok("une lueur n'a pas de sens sur un seul objet 3D : refusée", N.fx_add(kind="glow") == {"CANCELLED"} and not fx_pile.stack(g))
     k = next(k for k, v in fx_pile.FX.items() if v[2] == "A"); N.fx_add(kind=k); ok("un effet de toute l'image va à un calque d'effets", not fx_pile.stack(g) and any(k == q[1] for o in c.objects if o.get("ak_adjust") for q in fx_pile.stack(o)), k)
 def nu():
