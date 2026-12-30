@@ -9,8 +9,8 @@ UNDO = {"REGISTER", "UNDO"}
 GENRES = {"SUP": {"size": 58.3, "up": 33.3}, "SUB": {"size": 58.3, "up": -8.3}, "CAPS": {"caps": 1}}
 RIEN = {"SUP": {"size": 100.0, "up": 0.0}, "SUB": {"size": 100.0, "up": 0.0}, "CAPS": {"caps": 0}}
 RETRAITS = (("premier", "Première ligne", "Retrait de la première ligne de chaque paragraphe, en pixels. Au-dessous de zéro, elle dépasse à gauche"),
-            ("gauche", "Retrait gauche", "Écarte le texte de son bord gauche, en pixels"),
-            ("droite", "Retrait droit", "Écarte le texte de son bord droit, en pixels. Dans un cadre, les lignes se coupent plus tôt"),
+            ("gauche", "Bord gauche", "Écarte le texte de son bord gauche, en pixels"),
+            ("droite", "Bord droit", "Écarte le texte de son bord droit, en pixels. Dans un cadre, les lignes se coupent plus tôt"),
             ("avant", "Espace après", "Espace ajouté à chaque retour à la ligne, en pixels"))
 
 
@@ -144,8 +144,8 @@ class AK_OT_paragraph(bpy.types.Operator):
     bl_label = "Retraits de paragraphe"
     bl_options = UNDO
     first: FloatProperty(name="Première ligne", default=0)
-    left: FloatProperty(name="Retrait gauche", default=0)
-    right: FloatProperty(name="Retrait droit", default=0)
+    left: FloatProperty(name="Bord gauche", default=0)
+    right: FloatProperty(name="Bord droit", default=0)
     before: FloatProperty(name="Espace après", default=0)
 
     @classmethod
