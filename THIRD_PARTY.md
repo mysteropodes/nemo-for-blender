@@ -25,6 +25,25 @@ The node setups of these effects were written for Nemo Kit. No code from the pro
 | **Paper Shaders**, <https://github.com/paper-design/shaders> | Ribbed Glass, Liquid Gradient, Dithered Pixels | Apache-2.0 |
 | **PixiJS Filters**, <https://github.com/pixijs/filters> | Broken Signal, Old TV Screen, Split Colors, Water Rings | MIT |
 
+## Ideas studied for the twenty-five effects made after 0.8.9
+
+The node setups of these effects (`nemo_kit/fx_lumieres.py`, `fx_verre.py`, `fx_optique.py`, `fx_matieres.py`, `fx_passages.py`, `fx_volutes.py`, `fx_auras.py`) were written for Nemo Kit. No code from the projects below is included; they showed what each look needs.
+
+| Project | What it helped with | Licence |
+|---|---|---|
+| **postprocessing**, <https://github.com/pmndrs/postprocessing> | Rich Glow | Zlib |
+| **liquid-glass**, <https://github.com/shuding/liquid-glass> | Liquid Glass | MIT |
+| **effectcraft-effects**, <https://github.com/vici0us-code/effectcraft-effects> | Lens Blur, Neon | MIT |
+| **Fixer**, <https://github.com/AllastorV/Fixer> | Film Look | Apache-2.0 |
+| **2DMetaballs**, <https://github.com/CaptainProton42/2DMetaballs> | Liquid Merge | MIT |
+| **Paper Shaders**, <https://github.com/paper-design/shaders> | Liquid Metal, Paper Cutout | Apache-2.0 |
+| **GL Transitions**, <https://github.com/gl-transitions/gl-transitions> | Page Turn, Ink Spread | MIT |
+| **LightLeaksUnity**, <https://github.com/danielzeller/LightLeaksUnity> | Light Leaks | MIT |
+| **kdenlive-camerashake**, <https://github.com/PakeMPC/kdenlive-camerashake> | Camera Shake | GPL-3.0 |
+| **UnityURP_Kuwahara**, <https://github.com/TxN/UnityURP_Kuwahara> | Oil Paint | MIT |
+| **HologramShader**, <https://github.com/andydbc/HologramShader> | Hologram | MIT |
+| **pixelsort**, <https://github.com/satyarth/pixelsort> | Pixel Sorting | MIT |
+
 ## Ideas studied for the animation brushes of 0.8.5
 
 The brushes (`nemo_kit/brosses_animation.py`) and their textures (`nemo_kit/brosse_mines.py`) were written for Nemo Kit. No file, image or code from the projects below is included; they showed which brushes animators reach for and how each one answers to the pen.

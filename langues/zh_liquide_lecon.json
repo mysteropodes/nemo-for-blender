@@ -1,0 +1,14 @@
+{
+"Grand rond": "大圆",
+"Goutte": "水滴",
+"Des ronds qui fusionnent": "融合的圆",
+"Pose l'effet": "添加效果",
+"Un calque d'effets est déjà au-dessus des ronds. Dans la liste des effets, clique sur Fusion liquide.": "圆的上方已有一个调整图层。在效果列表中点击“液态融合”。",
+"Approche la goutte": "让水滴靠近",
+"Tire la Position de Goutte vers la gauche : avant de se toucher, les deux ronds s'étirent l'un vers l'autre.": "向左拖动“水滴”的位置：还没碰到，两个圆就会互相拉伸。",
+"Colle plus fort": "粘得更紧",
+"Augmente le Rayon : les ronds se rejoignent de plus loin.": "增大半径：两个圆在更远处就会相连。",
+"Lance la lecture : la goutte arrive et se fond dans le grand rond.": "开始播放：水滴靠过来，融入大圆。",
+"Tout ce qui est sous le calque d'effets fusionne : des formes, un texte, des copies du duplicateur.": "调整图层下面的一切都会融合：形状、文字、复制器的副本。",
+"Des formes qui se collent comme des gouttes d'eau": "像水滴一样粘在一起的形状"
+}

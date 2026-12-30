@@ -255,6 +255,17 @@ def veiled(net, o, fx):
     return fx_flou.veil(net) if k is None else fx_flou.partial(net, attr(net, prop(i, "rayon")), k, "stroke" in kinds and "tube" not in kinds)
 
 
+def before(net, fx, img, size, o):
+    """Les effets de couleur déjà posés, à refaire sur un autre point de l'image → fonction (couleur, transparence) → les deux"""
+    def redone(c, a):
+        for i, kind, _on, home in fx:
+            if kind in COLORS | fx_edge.KEYED and aim(o, i, kind) != 2:
+                k = alpha_step(net, kind, i, c, img, home, size, home or o)
+                c, a = color_step(net, kind, i, c, home, size, home or o), a if k is None else a * fx_plus.N(net, k)
+        return c, a
+    return redone
+
+
 def build(o):
     from .comp import size_units
     from .fx_rough import image as rough
@@ -298,8 +309,9 @@ def build(o):
                 continue
             k, n = fx_dosage.du_calque(net, o, i, home), len(holes)
             avant, whole = lues.avant(kind, out, k, fx[rank + 1:])
-            if kind in fx_encre.KINDS:
-                out, left = fx_encre.surface(net, pic, kind, i, home, o, out)
+            if kind in fx_plus.SURFACES:
+                net.avant = before(net, fx[:rank], bool(img), size, o)
+                out, left = fx_plus.SURFACES[kind](net, pic, kind, i, home, o, out)
                 holes.append(left)
             else:
                 holes.append(alpha_step(net, kind, i, out, bool(img), home, size, home or o))

@@ -1,0 +1,14 @@
+{
+"Grand rond": "Big disc",
+"Goutte": "Drop",
+"Des ronds qui fusionnent": "Discs That Merge",
+"Pose l'effet": "Add the effect",
+"Un calque d'effets est déjà au-dessus des ronds. Dans la liste des effets, clique sur Fusion liquide.": "An adjustment layer already sits above the discs. In the effect list, click Liquid Merge.",
+"Approche la goutte": "Bring the drop closer",
+"Tire la Position de Goutte vers la gauche : avant de se toucher, les deux ronds s'étirent l'un vers l'autre.": "Drag the Position of Drop to the left: before they touch, the two discs stretch towards each other.",
+"Colle plus fort": "Make it stickier",
+"Augmente le Rayon : les ronds se rejoignent de plus loin.": "Raise the Radius: the discs join from farther away.",
+"Lance la lecture : la goutte arrive et se fond dans le grand rond.": "Start playback: the drop arrives and melts into the big disc.",
+"Tout ce qui est sous le calque d'effets fusionne : des formes, un texte, des copies du duplicateur.": "Everything under the adjustment layer merges: shapes, a text, copies made by the duplicator.",
+"Des formes qui se collent comme des gouttes d'eau": "Shapes that stick together like drops of water"
+}

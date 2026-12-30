@@ -8,16 +8,16 @@ from .nombres import N
 from .reperes import scenes
 
 TAU = 2 * math.pi
-TONE = {"bw", "vib", "swap", "photo", "balance", "mixer", "palette", "sansnoir"}                            # une couleur en devient une autre
-LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic", "trame", "tramage", "ascii", "crt", "cannele", "cells", "speed", "stars", "fluide", "brule"}             # une couleur qui dépend de la place
+TONE = {"bw", "vib", "swap", "photo", "balance", "mixer", "palette", "sansnoir", "garde"}                            # une couleur en devient une autre
+LIGHT = {"degrade", "rramp", "sweep", "flare", "bolt", "ondes", "caustic", "trame", "tramage", "ascii", "crt", "cannele", "cells", "speed", "stars", "fluide", "brule", "fuites", "volutes"}             # une couleur qui dépend de la place
 CUT = {"gwipe", "iris", "luma", "blocks", "hatch", "transfo", "brule", "sansnoir"}      # ce qu'on ne voit plus
-BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", "glitch", "ripple", "boil")             # la forme bouge
+BEND = ("warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", "glitch", "ripple", "boil", "secousse")             # la forme bouge
 FOLD = ("mirror", "kaleido")                            # sur une forme : des copies dont chacune ne montre qu'un morceau
 UV = {"polar", "mirror", "kaleido", "cards", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele", "tramage", "ascii"}            # sur une image : chaque pixel va lire ailleurs
 MOVED = {"transfo", "mirror", "kaleido", "polar", "lens", "haze", "glitch", "ripple", "boil", "etire", "cannele"}       # sur un calque d'effets : déplacent l'image, transparence comprise
 ONLY = {"edges", "cartoon", "rays", "minmax", "aqua", "rvb", "vhs", "croise", "craie"}                     # calque d'effets seulement
-MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes", "ripple", "etire", "speed", "stars", "fluide"}      # leur centre se pose au milieu du calque
-TONES, LIGHTS, CUTS, KEYS, SOURCES, WHOLE = {}, {}, {}, {}, {}, {}         # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier, fx_trames…) : sorte → fonction
+MIDDLE = {"mirror", "kaleido", "iris", "rramp", "sweep", "lens", "ondes", "ripple", "etire", "speed", "stars", "fluide", "verre", "progressif", "encre", "loupe", "sphere"}      # leur centre se pose au milieu du calque
+TONES, LIGHTS, CUTS, KEYS, SOURCES, WHOLE, SURFACES = {}, {}, {}, {}, {}, {}, {}         # calculs rangés dans leurs fichiers (fx_tons, fx_lentille, fx_dedans, fx_papier, fx_trames…) : sorte → fonction
 POSES = {}                                              # réglages de départ rangés de même (fx_encre) : sorte → fonction
 
 

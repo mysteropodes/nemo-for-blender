@@ -26,6 +26,14 @@
   Good to know: these settings are computed into a new sound file next to the project, so they have no keyframes. The project plays the same without the extension.
 - **Strength and zone on every effect**: a new button in the header of each effect sets how strongly it acts, from 0 to 100 %, and where: an ellipse, a rectangle or one of the layer's drawn masks, with a soft edge, inverted or not. No need to duplicate the layer anymore. The zone is moved, stretched and turned with handles in the view, and everything can be keyframed. It works on images, videos, shapes, texts, adjustment layers and, for most effects, folders.
   Good to know: the button is absent where a partial effect has no meaning: path operators, repeaters, text animators and layers of the 3D scene. A drawn mask chosen as a zone stops cutting the layer; its eye brings the cut back. An effect that bends a shape takes an ellipse or a rectangle, not a drawn mask.
+- **Twenty-five new effects**, on images, videos and adjustment layers, most of them on shapes and text too:
+  - *Style*: *Rich Glow*, *Liquid Glass*, *Film Look*, *Liquid Merge*, *Neon*, *Lamp on a Drawing*, *Paper Cutout*, *Liquid Metal*, *Oil Paint*, *Hologram*, *Crumpled Paper*, *Pixel Sorting*.
+  - *Blur and distortion*: *Lens Blur*, *Progressive Blur*, *Camera Shake*, *Magnifier*, *Ball*.
+  - *Backgrounds*: *Ink Swirls*, *Light Leaks*, *Contour Lines*.
+  - *Color and compositing*: *Leave One Color*, *Blend into Background*.
+  - *Transitions*: *Page Turn*, *Ink Spread*, *Turn to Dust*.
+  Good to know: *Liquid Merge*, *Liquid Glass*, *Magnifier* and *Ball* act on what is below when you put them on an adjustment layer. *Oil Paint*, *Paper Cutout*, *Turn to Dust* and *Ink Swirls* take longer to compute than the others.
+- **A guided lesson**, *Discs That Merge*, in the Help menu.
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
