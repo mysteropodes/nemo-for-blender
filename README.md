@@ -7,6 +7,7 @@
 **[▶ Watch the trailer, with sound (47 s)](https://mysteropodes.github.io/nemo-for-blender/film.html)** · **[Help](https://mysteropodes.github.io/nemo-for-blender/)**
 
 [![Join us on Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/r28KY7h8a)
+[![Watch us on YouTube](https://img.shields.io/badge/YouTube-Watch%20us-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@NemoKitBlender)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmysteropodes%2Fnemo-for-blender%2Fcompteur%2Fcompteur.json)](../../releases/latest)
 
 **The power of Blender, the simplicity of a motion design app.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
