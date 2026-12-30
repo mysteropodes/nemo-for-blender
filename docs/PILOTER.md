@@ -218,6 +218,7 @@ o.name = "Card"
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
 | import a file | `O.import_footage(filepath="/path/logo.svg")`: its layers, in a folder of the open comp |
 | import a `.fla` | the same command: each scene and each symbol becomes a comp, and `bpy.context.window.scene` is the first scene |
+| show the tabs on the left of the panels | `O.tabs_left()`: a second time puts them back on the right |
 | show the panel tabs as icons | `O.tabs_icons()`: a second time brings the text back |
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |

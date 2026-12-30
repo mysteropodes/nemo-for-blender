@@ -2,7 +2,7 @@
 Blender ne dit pas où il a dessiné ses onglets : on refait son calcul (interface_panel.cc, panel_category_tabs_draw)."""
 import blf
 import bpy
-from . import docking, onglets_icones, panes, peek, voir, zones
+from . import docking, onglets_cote, onglets_icones, panes, peek, voir, zones
 
 bande = onglets_icones.bande                            # largeur de la bande d'onglets, en points d'interface
 
@@ -60,12 +60,6 @@ def onglets(g, r, context):
     return out
 
 
-def bord(r):
-    """Où finissent les volets et où commence la bande d'onglets"""
-    u = bpy.context.preferences.system.ui_scale
-    return max((q[3] for q in peek.panels(r)), default=r.width - bande() * u)
-
-
 def quoi(context, x, y):
     """Ce qu'on tient en appuyant là, ou None : le reste appartient à Blender"""
     r = region_volets(context)
@@ -77,7 +71,8 @@ def quoi(context, x, y):
     if k:
         return "volet", k
     T = onglets(g, r, context)
-    if x < r.width - bande() * u or not T:
+    x0, x1 = onglets_cote.bande(r)
+    if not x0 <= x <= x1 or not T:
         return None
     n = next((n for n, a, b in T if a <= y <= b), None)
     if n:

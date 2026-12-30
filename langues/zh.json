@@ -4741,7 +4741,7 @@
 "Une clé par pose, dans l'ordre :": "每个姿势一个关键帧，顺序如下：",
 "Une clé sur…": "隔几个选一个关键帧…",
 "Une commande de la recherche (Ctrl+Espace)": "搜索中的命令（Ctrl+Space）",
-"Une commande t'échappe ? ‹Ctrl+Espace› la cherche par son nom. Et les onglets des volets se montrent aussi en icônes : menu Fenêtre, Disposition.": "找不到命令？‹Ctrl+Space›将按名称搜索它。面板标签页也可以显示为图标：窗口菜单 › 布局。",
+"Une commande t'échappe ? ‹Ctrl+Espace› la cherche par son nom. Et les onglets des volets se montrent aussi en icônes, ou à gauche : menu Fenêtre, Disposition.": "找不到命令？‹Ctrl+Space›将按名称搜索它。面板标签页也可以显示为图标，或放在左侧：窗口菜单 › 布局。",
 "Une compo d'un autre projet, chargée le temps d'y prendre des calques": "来自另一个项目的合成，在提取图层时加载",
 "Une compo montrée par sa caméra ne peut pas servir de cache": "通过自身摄像机显示的合成不能用作遮罩",
 "Une copie à soi, à modifier librement": "您自己的副本，可自由编辑",

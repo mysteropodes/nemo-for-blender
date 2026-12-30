@@ -1,6 +1,6 @@
 # Every file
 
-The 904 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 905 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -755,6 +755,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `nouveau_calque.py` | La commande Nouveau calque : solide, texte, forme, nul, dégradé, calque d'effets, manette |
 | `nuls_points_ui.py` | Clic droit sur un point d'un tracé : des nuls sur ce point, sur les points choisis ou sur tout le tracé, et un nul qui voyage le long du tracé |
 | `onglets_compo.py` | Les onglets des compos, au-dessus de la timeline |
+| `onglets_cote.py` | Les onglets des volets à gauche du volet plutôt qu'à droite, au choix, comme dans l'éditeur Propriétés de Blender |
 | `onglets_icones.py` | Les onglets des volets de côté en icônes plutôt qu'en texte, au choix |
 | `outils_clic.py` | Reconnaître le double-clic sur un bouton d'outil : Blender n'envoie à un bouton que des clics simples |
 | `outils_compo.py` | Les outils qui agissent à la souris dans la compo : tracer une forme ou un objet, poser un texte ou un coin, zoomer, bouger la caméra |
