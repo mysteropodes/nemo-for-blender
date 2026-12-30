@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 **New**
+- **Strength and zone on every effect**: a new button in the header of each effect sets how strongly it acts, from 0 to 100 %, and where: an ellipse, a rectangle or one of the layer's drawn masks, with a soft edge, inverted or not. No need to duplicate the layer anymore. The zone is moved, stretched and turned with handles in the view, and everything can be keyframed. It works on images, videos, shapes, texts, adjustment layers and, for most effects, folders.
+  Good to know: the button is absent where a partial effect has no meaning: path operators, repeaters, text animators and layers of the 3D scene. A drawn mask chosen as a zone stops cutting the layer; its eye brings the cut back. An effect that bends a shape takes an ellipse or a rectangle, not a drawn mask.
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
 
 **Fixed**
