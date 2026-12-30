@@ -5,7 +5,7 @@ from .edit_film import POSE
 from .edit_place import colle
 from .reperes import T
 
-GRAND = (("V", "Sélection", "RESTRICT_SELECT_OFF"), ("T", "Ajuster : le bon geste selon l'endroit", "MOD_TIME"), ("A", "Prendre toute la suite", "TRACKING_FORWARDS"), ("B", "Rogner et refermer", "ANCHOR_RIGHT"), ("N", "Déplacer une coupe", "ARROW_LEFTRIGHT"),
+GRAND = (("V", "Sélection", "RESTRICT_SELECT_OFF"), ("T", "Ajuster : le bon geste selon l'endroit", "MOD_TIME"), ("A", "Prendre toute la suite", "TRACKING_FORWARDS"), ("B", "Rogner et refermer", "TRACKING_BACKWARDS"), ("N", "Déplacer une coupe", "ARROW_LEFTRIGHT"),
          ("R", "Étirer la vitesse", "MOD_LENGTH"), ("C", "Couper", "SEQ_SPLITVIEW"), ("Y", "Glisser le contenu", "UV_SYNC_SELECT"), ("U", "Faire coulisser", "SNAP_MIDPOINT"), ("H", "Se promener", "VIEW_PAN"))
 MODES = {"B": rg.SUITE, "N": rg.COUPE, "R": rg.VITESSE, "Y": rg.DEDANS, "U": rg.ENTRE}
 FAITS = {rg.SUITE: "Rogner et refermer", rg.COUPE: "Déplacer une coupe", rg.VITESSE: "Étirer la vitesse", rg.DEDANS: "Glisser le contenu", rg.ENTRE: "Faire coulisser"}
