@@ -156,6 +156,7 @@ def _quitte(*_a):
     apercu_lecture.coupe()
     apercu_garde.vide()
     apercu_image.oublie()
+    apercu_moteur.adieu()
 
 
 def register():

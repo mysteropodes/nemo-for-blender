@@ -19,6 +19,10 @@ def neuf():
     s = S(); ok("une compo neuve est au moteur, s'il existe ici", AM.permis(s) == C["la"], (AM.raison(s), finesse.MARQUE in s))
     if C["la"]: AM.seance(s, True); AM._compo(s); AM.ferme()
 def ouvert(): return not C["la"] or any(m is not None for m in AM._moteurs.values()) or AM._la["panne"]
+def pose(): ok("ouvert, sans encore d'image : fermer Blender ici ne passera pas pour une panne", not os.path.exists(AM._temoin()))
+def quitte():
+    from bl_ext.user_default.nemo_kit import apercu_barre
+    if C["la"]: AM._pose(); apercu_barre._quitte(); ok("Blender fermé pendant que le moteur s'ouvre : ce n'est pas une panne", not os.path.exists(AM._temoin()))
 def compte(): f = AM.prend; C["par"] = []; AM.prend = lambda *a: (lambda t: (C["par"].append(t is not None), t)[1])(f(*a))
 def remplit():
     prises(F[:1]); C["par"] = []                        # la première image finit ce que le kit avait remis à plus tard
@@ -39,7 +43,8 @@ def tombe():
     p = AM._temoin(2 ** 22 + 7); open(p, "w", encoding="utf-8").write(AM._version()); AM._la["panne"] = None; ok("un moteur qui a fait tomber Blender ne se rouvre pas", not AM.permis(S())); AG.reglages().apercu_moteur = True; ok("sauf si on le redemande", AM.permis(S()) and not os.path.exists(p))
 def refuse():
     s = S(); s.camera.data.dof.use_dof = True; ok("un flou de profondeur reste à Blender", AM.nom(s) == ""); s.camera.data.dof.use_dof = False
+    if C["la"]: AM._la["neuf"] = True; t = AM.tl_vue.guides; AM.tl_vue.guides = lambda _s: {0: 0}; prises(F[:1]); AM.tl_vue.guides = t; ok("une compo refusée ne laisse pas de témoin", not os.path.exists(AM._temoin()))
     m = s.pop(finesse.MARQUE); ok("un projet plus ancien reste à Blender", AM.nom(s) == ""); s[finesse.MARQUE] = m
 def vieille(): AG.vide(); calme()
 fin = [rien] * 2
-lance([monte, *fin, quand(posee, 25, 200), neuf, quand(ouvert, 1, 40), compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), coupe, *fin, rallume, tombe, refuse, *fin], .15)
+lance([monte, *fin, quand(posee, 25, 200), neuf, quand(ouvert, 1, 40), pose, compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), coupe, *fin, rallume, tombe, refuse, *fin, quitte], .15)

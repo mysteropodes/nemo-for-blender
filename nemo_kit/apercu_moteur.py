@@ -15,7 +15,7 @@ _moteurs = {}                                           # {(largeur, hauteur): l
 _couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo
 _refus = {}                                             # {compo: (l'état refusé, la raison)}
 _passage = [None]                                      # la texture où l'image arrive avant d'être réduite
-_la = {"compo": None, "scene": None, "long": False, "serie": "", "lance": False, "panne": None, "neuf": True, "temoin": ""}
+_la = {"compo": None, "scene": None, "long": False, "serie": "", "lance": False, "panne": None, "neuf": True, "temoin": "", "essai": False}
 
 
 def permis(scene):
@@ -34,7 +34,7 @@ def raison(scene):
 
 # ---------------------------------------------------------------- le moteur
 def _temoin(pid=0):
-    """Posé le temps d'ouvrir le moteur et de faire sa première image. S'il est encore là au démarrage, la carte graphique a emporté Blender : le moteur ne se rouvre plus tout seul"""
+    """Posé le temps d'ouvrir le moteur, puis de faire sa première image, et jamais entre les deux : fermer Blender à ce moment-là n'est pas une panne. S'il est encore là au démarrage, la carte graphique a emporté Blender : le moteur ne se rouvre plus tout seul"""
     return os.path.join(rangement.dossier("moteur_2d"), f"ouverture-{pid or os.getpid()}")
 
 
@@ -86,9 +86,17 @@ def _range(p=None):
         pass
 
 
+def _pose():
+    _la["temoin"] = _temoin()
+    with open(_la["temoin"], "w", encoding="utf-8") as h:
+        h.write(_version())
+
+
 def _ouvre(taille):
     try:
-        _moteurs[taille] = Moteur(bibliotheque(), *taille)
+        m = Moteur(bibliotheque(), *taille)
+        _range()                                        # avant de le donner : la première image pose le sien
+        _moteurs[taille] = m
     except Exception as e:                              # pas de carte qui convienne : Blender garde l'aperçu
         print("Nemo Kit, aperçu :", e)
         _la["panne"] = True
@@ -104,9 +112,7 @@ def _moteur(scene):
             _moteurs.pop(k).ferme()
         _moteurs[taille] = None
         if _la["neuf"]:
-            _la["temoin"] = _temoin()
-            with open(_la["temoin"], "w", encoding="utf-8") as h:
-                h.write(_version())
+            _pose()
         threading.Thread(target=_ouvre, args=(taille,), daemon=True).start()
     return _moteurs[taille]
 
@@ -151,6 +157,9 @@ def _compo(scene):
     t = time.perf_counter()
     if any(o.hide_get() and not o.hide_viewport for o in scene.objects) or tl_vue.guides(scene):
         raise refus_2d.Refus("un calque ne se voit que dans la vue, ou qu'au rendu")
+    if _la["neuf"]:
+        _la["essai"] = True
+        _pose()
     fusion_vue.COUVERTE[:] = [True]
     c = lit_compo.ouvre(scene, False)
     _la.update(compo=c, cout=0)
@@ -211,16 +220,24 @@ def prend(scene, at, f, texture):
             apercu_envoi.reduit(_passage[0], tex)
         if _la["neuf"]:                                 # la première est passée : la carte s'en sort
             _la["neuf"] = False
-            _range()
         return tex
     except refus_2d.Refus as e:
         _refus[scene.session_uid] = etat, str(e)
     except Exception:                                   # un défaut du moteur : plus d'essai jusqu'à la prochaine ouverture de Blender
         traceback.print_exc()
         _la["panne"] = True
-        _range()
+    finally:
+        if _la["essai"]:                                # faite, refusée ou ratée : Blender est toujours là
+            _la["essai"] = False
+            _range()
     ferme()
     return None
+
+
+def adieu():
+    """Blender se ferme de lui-même, peut-être pendant que le moteur s'ouvre"""
+    if _la["temoin"]:
+        _range()
 
 
 def oublie():
