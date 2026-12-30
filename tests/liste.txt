@@ -868,3 +868,4 @@ p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
 l t_effets_entree
 f t_film_effets_ecran
+p t_sans_kit petits_manques

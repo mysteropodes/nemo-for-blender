@@ -9,9 +9,9 @@ UNDO = {"REGISTER", "UNDO"}
 GENRES = {"SUP": {"size": 58.3, "up": 33.3}, "SUB": {"size": 58.3, "up": -8.3}, "CAPS": {"caps": 1}}
 RIEN = {"SUP": {"size": 100.0, "up": 0.0}, "SUB": {"size": 100.0, "up": 0.0}, "CAPS": {"caps": 0}}
 RETRAITS = (("premier", "Première ligne", "Retrait de la première ligne de chaque paragraphe, en pixels. Au-dessous de zéro, elle dépasse à gauche"),
-            ("gauche", "Retrait à gauche", "Écarte le texte de son bord gauche, en pixels"),
-            ("droite", "Retrait à droite", "Écarte le texte de son bord droit, en pixels. Dans un cadre, les lignes se coupent plus tôt"),
-            ("avant", "Entre les paragraphes", "Espace ajouté à chaque retour à la ligne, en pixels"))
+            ("gauche", "Retrait gauche", "Écarte le texte de son bord gauche, en pixels"),
+            ("droite", "Retrait droit", "Écarte le texte de son bord droit, en pixels. Dans un cadre, les lignes se coupent plus tôt"),
+            ("avant", "Espace après", "Espace ajouté à chaque retour à la ligne, en pixels"))
 
 
 def texte(context):
@@ -144,9 +144,9 @@ class AK_OT_paragraph(bpy.types.Operator):
     bl_label = "Retraits de paragraphe"
     bl_options = UNDO
     first: FloatProperty(name="Première ligne", default=0)
-    left: FloatProperty(name="Retrait à gauche", default=0)
-    right: FloatProperty(name="Retrait à droite", default=0)
-    before: FloatProperty(name="Entre les paragraphes", default=0)
+    left: FloatProperty(name="Retrait gauche", default=0)
+    right: FloatProperty(name="Retrait droit", default=0)
+    before: FloatProperty(name="Espace après", default=0)
 
     @classmethod
     def poll(cls, context):
@@ -218,7 +218,7 @@ def draw(l, context):
     c = l.column(align=True)
     i = paire(context, o) if o.mode == "OBJECT" else None
     if i is not None:
-        v = panes.line(c, "Entre deux lettres")
+        v = panes.line(c, "Entre lettres")
         v.operator("nemo_kit.letters_pair", text="", icon="TRIA_LEFT").step = -1
         b = lettres.montre(o)
         v.label(text=f"{b[i]} | {b[i + 1]}", translate=False)
