@@ -59,10 +59,10 @@ def card(l, o, i, kind, on, t, range_=False):
     r.alignment = "RIGHT"
     if off and t and any(p.startswith(f'["fx{i}_') for p in {q.data_path for q in t.curves_of(o)}):
         r.label(text="", icon="DECORATE_KEYFRAME")      # repliée, elle dit encore qu'elle est animée
+    for f in titres:                                    # avant la poignée, qui se cherche tout au bord droit
+        f(r, o, i, kind)
     if range_:
         fx_poignee.montre(r, i)
-    for f in titres:
-        f(r, o, i, kind)
     r.operator("nemo_kit.fx_more", text="", icon="THREE_DOTS", emboss=False).i = i
     if off:
         return None
