@@ -12,3 +12,4 @@ tags = ["Animation", "User Interface"]
 [permissions]
 files = "Import images, videos and sounds, export renders"
 network = "Updates, Google Fonts, Figma, Kitsu, live work you invite to"
+microphone = "Record your voice into a sound layer"

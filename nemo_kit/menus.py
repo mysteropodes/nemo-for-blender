@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import StringProperty
-from . import comp_correction, garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, retourner, son_fondu_ui, switches, units, vecto_ops, workshop, texte_style
+from . import comp_correction, garde_ui, actions, autre_projet_ops, canvas, decor_marques, dock_menus, figma_ui, filtre_animes, floating, folders_ops, jeu_ui, keylabels, kitsu_ui, langue, modes_survol, nuls_points_ui, prise_ui, retourner, son_fondu_ui, son_net_ui, switches, units, vecto_ops, workshop, texte_style
 from .blending import ITEMS
 from .garde_ui import blended
 from .fusion_modes import NAMES, ORDER
@@ -38,6 +38,7 @@ class AK_MT_new(_M, bpy.types.Menu):
         l.menu("AK_MT_lumiere", icon="LIGHT")
         l.operator("nemo_kit.folder", text="Dossier", icon="FILE_FOLDER").do = "NEW"
         l.menu("AK_MT_comps", icon="SEQUENCE")
+        prise_ui.in_menu(l)
         l.separator()
         l.operator("nemo_kit.import_footage", text="Importer (SVG, AI, PSD, FLA, image, vidéo, son)…", icon="IMPORT")
         figma_ui.in_menu(l)
@@ -175,6 +176,7 @@ class AK_MT_layer(_M, bpy.types.Menu):
         l.menu("AK_MT_time")
         l.menu("AK_MT_layers_time")
         son_fondu_ui.in_menu(l, context)
+        son_net_ui.in_menu(l, context)
         l.operator("nemo_kit.layer_marker")
         for do, text in (("CUT", "Couper"), ("COPY", "Copier"), ("PASTE", "Coller")):
             l.operator("nemo_kit.press", text=text).do = do

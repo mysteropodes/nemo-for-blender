@@ -112,6 +112,13 @@ def deroulant(x, d, y, dx=0):
     ici = lambda k=0: (a_(x, d)[0] + dx, a_(x, d)[1] - k)
     return [*clic_a(x, d), rien, rien, rien, lambda: ev(ici()[0], ici()[1] - y + 2), rien, lambda: ev(*ici(y)), rien, shot(f"{N}_menu"), lambda: clic(*ici(y))]
 def ecrit(x, d, mot): return [*clic_a(x, d), rien, rien, *tape(mot), rien, rien, lambda: touche("RET")]
+def style_radio():
+    """Dans la fenêtre « Régler le son », sous la souris : le menu Style, puis Voix de radio"""
+    u, M, h = bpy.context.preferences.system.ui_scale, {}, 0 if bpy.app.version >= (5, 3, 0) else -95      # Blender 5.2 ouvre cette fenêtre plus bas
+    def ici(x, y): return lambda: (ev(M["x"] + x * u - 1, M["y"] + y * u), ev(M["x"] + x * u, M["y"] + y * u))
+    def la(x, y): return lambda: clic(M["x"] + x * u, M["y"] + y * u)
+    def note_(): M.update(zip("xy", a_(172, 123)))
+    return [note_, ici(-91, 89 + h), rien, la(-91, 89 + h), rien, rien, rien, shot(f"{N}_liste"), ici(-91, 49 + h), rien, shot(f"{N}_vise"), la(-91, 49 + h), rien, rien]
 def formule(mot):
     """Le texte d'une expression remplacé puis validé, au clavier"""
     return [*t("A", **CLE), rien, *tape(mot), rien, *t("RET", **CLE), rien]
@@ -175,6 +182,7 @@ JEU = {
     "exposes": [cl(), clic_a(253, 152), ecrit(168, 41, "Salut"), cl(), ecrit(168, 41, "Merci")],
     "camera": [nouveau("camera"), cl(), gl(80, fx=.85), cl(), gl(150, 30, fx=.3, fy=.6)],
     "shapper": [clic_a(135, 39), [*ou(400, 360), rien, *ou(640, 360), rien, *ou(880, 360)], clic_a(218, 39), cl(), [geste(lambda: tire(*pt(880, 360), -60, 120))], cl()],
+    "voix": [cl(), [*clic_a(172, 103), rien, rien, rien, shot(f"{N}_fenetre"), lambda: touche("RET")], [*clic_a(172, 123), rien, rien, rien, shot(f"{N}_timbre"), *style_radio(), shot(f"{N}_style"), lambda: touche("RET")], cl(), clic_a(227, 123)],
     "chercher": [cherche("flou", "blur"), cherche("lune", "moon"), cherche("nul", "null"), cherche("dupliquer", "duplicate")],
 }
 

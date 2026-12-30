@@ -18,6 +18,13 @@
 - **Color the rest from one drawing**: in 2D Animation, color one drawing with the paint bucket, then click *From This Drawing* in Properties. All the others take its colors, even redrawn by hand, moved, turned or made of other strokes. A color model sheet on another layer works too, in one or several poses. The areas it is not sure of get an orange mark, and two arrows take you from one to the next. What you colored yourself is never touched. A new guided lesson shows it: *Color From One Drawing*.
 - **A render shared between several computers**: when you work together on a project, the others can lend you their computer. In *Together*, they click *Lend My Computer for Renders*; on your side, check *Render with the computers lent* in the *Render* tab or in the export. Each computer renders its own frames, never the same one twice, and the movie is made on yours, with the sound. If someone leaves, the frames they gave stay and the others do the rest.
   Good to know: only the person who shares the project can start one. A project with a simulation, a Rive layer or a file over 1 GB still renders on your computer alone. Two different graphics cards may give slightly different colors.
+- **Record your voice**: New › *Voice From Microphone…*. The comp plays while you talk, after a countdown, and the take becomes a sound layer in the right place. Space keeps it, Esc throws it away. Works with the microphone chosen in your system settings.
+  Good to know: wear headphones if you want to hear the comp's sounds, or the microphone picks them up too. On a Mac, the system asks for permission the first time.
+- **Clean a sound**: *Clean the Sound…*, in the Layer menu and in *Properties*. Removes hiss, fans and hum, takes out the rumble, and brings the voice to the right level for the web (-16 LUFS). The original file is never touched, and one arrow brings it back.
+  Good to know: it is made for voices. On music, a held note can be taken for noise: turn the noise setting down.
+- **Adjust a sound**: *Adjust the Sound…*, in the same places. A four-band equalizer, softer "s" sounds, a compressor and a reverb (room, hall, cathedral), with ready-made styles: clear voice, radio, telephone, on a stage, far away. *Listen* plays six seconds before you decide.
+  Good to know: these settings are computed into a new sound file next to the project, so they have no keyframes. The project plays the same without the extension.
+- **One more guided lesson**, *A Cleaner Voice*, 51 in all.
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.

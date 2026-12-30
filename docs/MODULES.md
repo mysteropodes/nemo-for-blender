@@ -1,6 +1,6 @@
 # Every file
 
-The 937 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 946 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -78,6 +78,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `maille.py` | Maillage léger d'une image : des sommets, un bord, des triangles |
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
 | `maille_trace.py` | Contour automatique d'une image détourée : sa transparence devient un polygone de peu de sommets, autour de l'image et jamais dedans |
+| `micro.py` | Écouter le micro choisi dans les réglages du système, sans rien installer : Windows, macOS et Linux ont chacun leur façon, tout le reste est commun |
 | `pairing.py` | Quel trait devient lequel, d'un dessin à l'autre |
 | `palette_fichiers.py` | Les palettes dans des fichiers : .ase, que lisent la plupart des logiciels de dessin, .gpl (Krita, GIMP, Inkscape), .css et .txt |
 | `partage_box.py` | Demander à la box Internet d'ouvrir un passage vers cette machine, le temps d'un partage |
@@ -107,6 +108,9 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `roto_sam2.py` | Détoure un sujet avec SAM 2, lancé par le Python que l'utilisateur a choisi dans les préférences : Blender et le kit ne contiennent ni PyTorch, ni le modèle |
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
 | `shapes_motif.py` | Un motif d'un document vectoriel : son dessin répété dans une forme |
+| `son_force.py` | La force d'un son telle que l'oreille la mesure (norme BS.1770, en LUFS), et de quoi l'amener au bon niveau : les passages faibles un peu remontés, les cris un peu retenus, et aucune saturation |
+| `son_net.py` | Nettoyer une voix : le bruit qui ne change pas (souffle, ventilateur, ronflement) s'apprend dans les moments les plus calmes de chaque bande de fréquences, puis se retire (gain « log-MMSE » d'Ephraim et Malah) |
+| `son_regle.py` | Régler un son : égaliseur, « s » adoucis, compresseur, réverbération |
 | `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
 | `souligne_table.py` | L'effet Soulignement : un trait sous les mots, qui s'écarte des jambages |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
@@ -518,6 +522,7 @@ The comp, its layers, the effects, the render.
 | `script_police.py` | La police et la mise en page d'un texte, dites par un script comme dans After : la taille est celle du corps |
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
 | `son_fondu.py` | Les fondus d'un son : il monte à son début, descend à sa fin |
+| `son_propre.py` | Le son nettoyé ou réglé d'un calque : un nouveau fichier prend la place du sien, qui reste noté à côté |
 | `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
 | `souligne.py` | L'effet Soulignement, en nœuds : mesurer les mots, faire glisser un point sous chaque ligne pour trouver où un jambage gêne, garder les morceaux libres et les dessiner |
 | `souligne_anim.py` | Les clés de l'effet Soulignement : le trait se dessine, puis s'efface, à partir de la tête de lecture |
@@ -819,6 +824,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_rendu.py` | Les leçons des parcours guidés, suite : la file de rendu, et le rendu pendant lequel on continue à travailler |
 | `parcours_lecons_texte.py` | Les leçons des parcours guidés, suite : souligner des mots |
 | `parcours_lecons_vite.py` | Les leçons des parcours guidés, suite : les gestes rapides sur les calques et sur les effets |
+| `parcours_lecons_voix.py` | Une leçon des parcours guidés : nettoyer une voix, lui donner un timbre, revenir au son d'origine |
 | `parcours_lecons_volume.py` | Les leçons des parcours guidés, suite : une caméra entre des calques en profondeur, et un bras plié avec Shapper |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
@@ -847,6 +853,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `presets_ops.py` | Les commandes des préréglages : garder, reposer, ranger, donner |
 | `presets_vitrine.py` | Le volet « Préréglages » : les miens dans leurs dossiers, puis ceux qui sont livrés, chacun avec sa petite animation |
 | `press.py` | Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre |
+| `prise_ui.py` | « Enregistrer une voix… » : on parle pendant que la compo se lit, et la prise devient un calque de son, calée sur l'image où l'on a commencé |
 | `progres_vue.py` | Le petit panneau en bas de la vue pendant un outil : un titre, une aide, une barre d'avancement |
 | `project.py` | Panneau Projet : compositions, images, vidéos et sons du fichier, rangés dans des dossiers |
 | `projet_dessin.py` | Le dessin du panneau Projet : la fiche de l'élément choisi, les filtres, la liste ou la grille, et la barre du bas |
@@ -897,6 +904,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `snap.py` | Aligner (Snapping), comme dans After : déplacer un calque, tirer une poignée ou l'ancrage accroche aux autres calques, à la compo, aux marges et aux repères |
 | `son_fondu_barre.py` | Les fondus du son dans la barre du calque : leur courbe, et les deux points à tirer |
 | `son_fondu_ui.py` | Les fondus du son à l'écran : les deux points de la barre à tirer, une ligne dans les Propriétés, et les commandes, dont le passage d'un son à l'autre |
+| `son_net_ui.py` | « Nettoyer le son… » : la fenêtre des réglages, l'avancement pendant le calcul, puis la pose sur les calques |
+| `son_regle_ui.py` | « Régler le son… » : l'égaliseur, les « s » adoucis, le compresseur et la réverbération, avec des points de départ tout faits |
 | `souligne_ui.py` | L'effet Soulignement : son bouton, le choix de l'allure, le trait qui se dessine ou s'efface, et ses groupes de réglages |
 | `sous_souris.py` | Quel volet est sous la souris, dans n'importe quelle fenêtre : pour tirer quelque chose d'un volet à l'autre |
 | `strokes2d.py` | Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins |

@@ -23,6 +23,7 @@ from .parcours_lecons_outils import between, choosing, drawing, effect, effect_k
 from .parcours_lecons_palette import swatches
 from .parcours_lecons_rendu import rendering
 from .parcours_lecons_texte import underlining
+from .parcours_lecons_voix import voicing
 from .parcours_lecons_volume import bending, filming
 from .parcours_lieux import obj, shape, words
 from .comp import frame
@@ -357,7 +358,7 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 # ================================================================
 THEMES = [("Premiers pas", [tour, finding]),
           ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve, tracing, formula]),
-          ("Composition", [seeing, display, blending, matting, sharing, rendering]),
+          ("Composition", [seeing, display, blending, matting, sharing, voicing, rendering]),
           ("Outils", [choosing, drawing, pen, points, masking, bending, typing, underlining, writing, keying, letters_in, swatches]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, presets]),
           ("Animation 2D", [frames2d, cutting, between, cycle, exposing, color, following, backdrop, framing]),
