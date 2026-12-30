@@ -4,7 +4,7 @@ import json
 import zlib
 import bpy
 import numpy as np
-from . import anim2d, bucket, couleur, dossier, dossiers_lus, exprs, folder_time, liens, paint, temps_lecture, tween, tween_lu
+from . import anim2d, bucket, couleur, dossier, dossiers_lus, exprs, feuille_numeros, folder_time, liens, paint, temps_lecture, tween, tween_lu
 from .comp_lu import comp_of
 from .reperes import T
 
@@ -99,6 +99,7 @@ def name_of(d, drs):
 
 def entitle(d, drs, name):
     """Écrit ce nom dans les traits du dessin ; vide, il n'en a plus"""
+    feuille_numeros.memo.clear()
     B = names(d)
     k = next((k for k, v in B.items() if v == name), None) or max(B, default=0) + 1 if name else 0
     if name and k not in B:
@@ -156,10 +157,10 @@ def cards(o):
     return list(out.values())
 
 
-def put_aside(o, f):
-    """Met de côté le dessin posé en f, s'il n'est nulle part ailleurs → vrai si c'était à faire"""
+def put_aside(o, f, avec=()):
+    """Met de côté le dessin posé en f, s'il n'est nulle part ailleurs → vrai si c'était à faire. avec : les autres images qui partent en même temps"""
     s = sign(at(o.data, f))
-    if not s or any(q.sign == s and (q.aside is not None or q.frames != [f]) for q in cards(o)):
+    if not s or any(q.sign == s and (q.aside is not None or not {f} <= set(q.frames) <= {f, *avec}) for q in cards(o)):
         return False
     d = shelf(o, True)
     n = max((q.frame_number for lay in d.layers for q in lay.frames), default=-1) + 1

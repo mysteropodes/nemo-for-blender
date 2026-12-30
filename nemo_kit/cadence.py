@@ -1,5 +1,5 @@
 """Changer la cadence d'une compo sans changer sa vitesse"""
-from . import bench, dessins_curseur, encres, expr_commandes, expr_notes, liens, physique_notes, remap, son_fondu, tc
+from . import bench, dessins_curseur, encres, expr_commandes, expr_notes, feuille, feuille_numeros, liens, physique_notes, remap, son_fondu, tc
 from .anim2d import FAR
 from .reperes import T
 
@@ -36,7 +36,7 @@ def redraw(o, at, k):
     gone -= kept                                        # il reste dans un autre sous-calque : ses couleurs et ses réglages aussi
     dessins_curseur.slider(o, {}, at)
     encres.follow(o, {f: at(f) for f in encres.inks(g)}, gone)
-    liens.follow(g, {f: at(f) for f in liens.notes(g)}, gone)
+    liens.follow(g, {f: at(f) for f in (*liens.notes(g), *feuille_numeros.notes(g))}, gone)
 
 
 def set_fps(s, fps):
@@ -62,6 +62,7 @@ def set_fps(s, fps):
         redraw(o, at, k)
     for m in s.timeline_markers:
         m.frame = at(m.frame)
+    feuille.cadence(s, at)
     if s.use_preview_range:
         s.frame_preview_start, s.frame_preview_end = at(s.frame_preview_start), at(s.frame_preview_end + 1) - 1
     now = at(s.frame_current)

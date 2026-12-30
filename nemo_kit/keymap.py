@@ -1,7 +1,7 @@
 """Raccourcis d'After. Ceux de la timeline marchent aussi quand la souris est sur la compo, comme dans After."""
 import json
 import bpy
-from . import shortcuts, touches_after, touches_base, touches_menus, touches_muettes, touches_volets, vue_tournee
+from . import feuille_main, shortcuts, touches_after, touches_base, touches_menus, touches_muettes, touches_volets, vue_tournee
 from .machine import CMD
 
 KEYS = [("nemo_kit.comp_new", "N", (CMD,), {}), ("nemo_kit.comp_new", "N", (CMD, "alt"), {}), ("nemo_kit.comp_settings", "K", (CMD,), {}),
@@ -232,6 +232,7 @@ def _gestes(kc, view, dope, chan, after):
         time = KEYED + LIST + ALL + shortcuts.TL
         touches_menus.put(kc, _items, KEYS + shortcuts.KEYS, time, VIEW)
         touches_volets.put(kc, _items, time, KEYS + shortcuts.KEYS + VIEW)
+    feuille_main.touches(kc, _items, FLAT + FLAT_TL)
 
 
 def register():

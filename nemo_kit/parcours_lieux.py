@@ -500,4 +500,6 @@ def cell_bar(k):
     u = bpy.context.preferences.system.ui_scale or 1      # 0 dans un Blender sans fenêtre au profil neuf
     wide = lambda t: gfx.width(t, 11 * u) / u * 1.1 + 36  # la police des boutons peut être un peu plus large
     x0, x1 = (193, 194 + wide("Nouveau dessin")) if k == "new" else (-167 - wide("Pelure d'oignon"), -139)
+    if k == "feuille":                                    # juste à gauche de la pelure d'oignon
+        x0, x1 = x0 - wide("Feuille d'expo") - 4, x0 - 12
     return strip("DOPESHEET_EDITOR", "Timeline", "TIME", "HEADER", x0, x1)

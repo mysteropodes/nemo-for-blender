@@ -3,6 +3,7 @@ Les réglages d'un intervalle sont rangés dans les traits de son dessin de dép
 les siens sont alors rangés ici, par image clé, sans quoi l'un écraserait ceux de l'autre."""
 import json
 from functools import lru_cache
+from . import feuille_numeros
 
 BOOK = "ak_liens"                                      # sur le calque : {image clé: {"q": réglages, "suit": SAME, BACK ou rien}}
 SAME, BACK = "PAREIL", "RETOUR"                        # l'intervalle reprend celui d'un autre endroit, dans le même sens ou à l'envers
@@ -25,7 +26,8 @@ def note(d, new):
 
 
 def follow(d, move, gone=()):
-    """Les réglages suivent leur image clé (appelé par anim2d)"""
+    """Les réglages et les numéros suivent leur image clé (appelé par anim2d)"""
+    feuille_numeros.follow(d, move, gone)
     C = notes(d)
     if C:
         there = set(move.values())
@@ -34,6 +36,7 @@ def follow(d, move, gone=()):
 
 def copied(d, a, b):
     """Le dessin de a vient d'être copié en b : il emmène ses réglages, sans rien suivre"""
+    feuille_numeros.follow(d, {}, [b])
     C = notes(d)
     if a in C or b in C:
         note(d, {b: {"q": C[a]["q"]} if a in C else None})
@@ -77,6 +80,7 @@ def put(o, a, b):
                 lay.frames.remove(b)
             lay.frames.copy(a, b, instance_drawing=True)
     note(o.data, {b: None})
+    feuille_numeros.follow(o.data, {}, [b])
 
 
 def free(o, frames):
@@ -90,5 +94,6 @@ def free(o, frames):
                 lay.frames.copy(k, APART)
                 lay.frames.remove(k)
                 lay.frames.move(APART, k)
+        feuille_numeros.follow(o.data, {}, [k])         # un dessin à lui : un numéro à lui
         out.append(k)
     return out

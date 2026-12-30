@@ -3,7 +3,10 @@
 ## [Unreleased]
 
 **New**
-- **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Exposure sheet (X-sheet)**, in 2D Animation: the *X-Sheet* button above the cells. Frames go down, each drawing layer has its column, and each cell says which drawing it shows. Type a number and press Enter: that drawing appears there, and the next cell is ready. The same number in several places is the same drawing, so a correction shows everywhere. Select several cells to fill them at once, drag them to move them, drag the end of a line to hold a drawing for longer. X shows nothing, and a number that does not exist yet keeps its cell for the drawing to come. Drawings you replace go to the *Drawings* panel and come back when you type their number again. Next to the frames: the sound, and a column for notes.
+  *Export the Sheet* and *Import a Sheet* exchange it with other animation software as .xdts: the numbers, their timing and the notes, not the drawings themselves.
+  Good to know: the .xdts files follow a public description of the format; they have not been opened in another program yet.
+- **Thirteen new guided lessons**, in the Help menu, 51 in all: *The Exposure Sheet*, *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.

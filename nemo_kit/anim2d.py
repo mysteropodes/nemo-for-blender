@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import brosse_texture, liens, paint, pelure, reperes
+from . import brosse_texture, feuille_numeros, liens, paint, pelure, reperes
 from .reperes import T, in_comp
 
 FAR = 1_000_000                                        # rangement provisoire pendant un déplacement
@@ -103,6 +103,7 @@ def blank(o, f):
             lay.frames.remove(f)
         lay.frames.new(f)
     liens.note(o.data, {f: None})
+    feuille_numeros.follow(o.data, {}, [f])
     touch(o)
 
 

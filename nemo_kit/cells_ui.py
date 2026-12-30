@@ -119,6 +119,7 @@ def head(self, context):
     ease_strip.button(r, context)
     correction_ui.barre(l, context)
     l.separator_spacer()
+    l.operator("nemo_kit.feuille", text="Feuille d'expo", icon="SPREADSHEET").do = "OUVRE"
     r = l.row(align=True)
     r.prop(s, "ak_onion", text="Pelure d'oignon", icon="ONIONSKIN_ON" if s.ak_onion else "ONIONSKIN_OFF", toggle=True)
     r.popover("AK_PT_onion", text="")
