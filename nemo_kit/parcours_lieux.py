@@ -309,22 +309,24 @@ def fit():
 
 # ---------------------------------------------------------------- outils
 def tool(k):
-    """Le bouton d'un outil, ou de sa famille. Blender ne dit pas où il l'a mis : une case fait 31 points, un filet entre deux familles en fait 7"""
+    """Le bouton d'un outil, ou de sa famille. Blender ne dit pas où il l'a mis : une case fait un bouton et demi, arrondie au pixel (31 points à 100 %), un filet entre deux familles en fait 7"""
     w, a = area("VIEW_3D", "Composition", "VIEW")
     if docking.on_top():
         r = region(a, "HEADER")
         return whole(w, r, 2)
     r = region(a, "TOOLS")
-    u, y = bpy.context.preferences.system.ui_scale, 0
+    p = bpy.context.preferences.system
+    u, y = p.ui_scale, 0
+    case = int(30 * cran()) + max(1, round(p.pixel_size))
     for n, part in enumerate(toolbar.BAR_2D if w.scene.ak_2d else toolbar.BAR):
-        y += 3.4 if n else 0
+        y += 3.4 * u if n else 0
         for q in part:
             if q == k:
-                top = r.view2d.view_to_region(0, -(7.5 + y) * u, clip=False)[1]
-                if top < 6 or top - 31 * u > r.height:
+                top = r.view2d.view_to_region(0, -7.5 * u - y, clip=False)[1]
+                if top < 6 or top - case > r.height:
                     raise Away("Ce bouton est plus bas : fais défiler la barre d'outils.", "", None)
-                return place(w, r, 4 * u, top - 31 * u, r.width - 4 * u, top)
-            y += 31
+                return place(w, r, 4 * u, top - case, r.width - 4 * u, top)
+            y += case
     raise Away("Cet outil n'est pas dans la barre.", "", None)
 
 
