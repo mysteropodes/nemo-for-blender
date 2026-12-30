@@ -16,7 +16,7 @@ AIDES = {"ROGNE_A": "Retirer ce qui est avant la tête de lecture, et refermer (
 LISTE = (("Q  W", "Retirer ce qui est avant, ou après, la tête de lecture"), ("↑  ↓", "Aller à la coupe d'avant, ou d'après"), ("I  O", "Entrée, sortie. Maj y va, Alt+X les oublie"), ("E", "Vider entre l'entrée et la sortie. Maj : et refermer"),
          ("J  K  L", "Reculer, arrêter, lire. Plusieurs fois : plus vite"), ("M", "Marqueur. Maj : aller au suivant, Alt : retirer"), ("D", "Choisir le plan sous la tête de lecture"), ("Alt+←  →", "Décaler d'une image. Maj : de dix"), ("Cmd+C  V", "Copier, coller à la tête de lecture"),
          ("Cmd+R", "Vitesse du plan"), ("Maj+F", "Figer l'image"), ("Suppr", "Retirer, ou refermer le trou choisi. Maj : retirer et refermer"), ("Alt", "En lâchant un élément du projet sur un plan : le remplacer"))
-_nav = {"v": 0, "t": 0.0, "vu": 0.0, "f": 0}
+_nav = {"v": 0, "t": 0.0, "rate": 0, "f": 0}
 
 
 # ---------------------------------------------------------------- où l'on est
@@ -242,9 +242,10 @@ def remplace(i, cle, x):
 # ---------------------------------------------------------------- la navette
 def _joue_encore():
     if apercu_lecture.en_lecture() or any(w.screen.is_animation_playing for w in bpy.context.window_manager.windows):
-        _nav["vu"] = time.monotonic()
+        _nav["rate"] = 0
         return .08
-    return .08 if time.monotonic() - _nav["vu"] < .5 else None
+    _nav["rate"] += 1                                   # en tours et non en secondes : une machine chargée saute des tours
+    return .08 if _nav["rate"] < 6 else None
 
 
 def _tourne():
@@ -265,13 +266,12 @@ def navette(sens):
     """L lit, puis va deux fois plus vite à chaque appui ; J recule ; K arrête"""
     def f(context):
         s, v = _ici(context)[1], _nav["v"]
-        lisait = time.monotonic() - _nav["vu"] < .4
+        lisait = bpy.app.timers.is_registered(_joue_encore)      # la touche a pu arrêter la lecture juste avant nous
         arrete()
         if sens == 0:
             return
         if sens > 0 and v <= 0 and not lisait:
             apercu_lecture.joue(context)
-            _nav["vu"] = time.monotonic()
             bpy.app.timers.register(_joue_encore, first_interval=.05)
             return
         w = v * 2 if v * sens > 0 else 2 if lisait and sens > 0 else sens
@@ -282,9 +282,10 @@ def navette(sens):
 
 
 def arrete():
-    _nav.update(v=0, vu=0.0)
-    if bpy.app.timers.is_registered(_tourne):
-        bpy.app.timers.unregister(_tourne)
+    _nav.update(v=0, rate=0)
+    for q in (_tourne, _joue_encore):
+        if bpy.app.timers.is_registered(q):
+            bpy.app.timers.unregister(q)
     if apercu_lecture.en_lecture():
         apercu_lecture.arrete()
 
