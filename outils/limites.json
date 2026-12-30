@@ -342,6 +342,8 @@
    "mattes",
    "mattes_image",
    "mattes_lettres",
+   "mattes_texte",
+   "mattes_boite",
    "mips",
    "kitsu_plan",
    "modeles",

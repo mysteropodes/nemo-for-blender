@@ -6,7 +6,7 @@ import re
 import tempfile
 import bpy
 import numpy as np
-from . import caches, comp, dossiers_lus, mattes_image, pixels, svg_trace as tr
+from . import caches, comp, dossiers_lus, mattes_image, mattes_lettres, pixels, svg_trace as tr
 from .net import Net
 from .svg_bits import FLAT, disp, group, lin, luma, nth, num
 
@@ -61,8 +61,10 @@ class Shot:
         made = [h]
         s.collection.objects.link(h)
         h.hide_render = h.hide_viewport = False
-        for m in [m for m in h.modifiers if m.name == mattes_image.MOD]:
+        trous = [m for m in h.modifiers if m.name == mattes_image.MOD]
+        for m in trous:
             h.modifiers.remove(m)
+        entier = mattes_image.entier(o) if trous else None
         if only:
             for i, k in self.plan(o)["halo"]:
                 m = next((m for m in h.modifiers if re.fullmatch(rf"AK .+ {i}", m.name)), None)
@@ -76,6 +78,8 @@ class Shot:
             mark = net("GeometryNodeInputNamedAttribute", {"Name": "ak_halo"}, data_type="BOOLEAN").outputs["Attribute"]
             net("NodeGroupOutput", {0: net("GeometryNodeSeparateGeometry", {0: sep.outputs["Instances"], 1: mark}, domain="INSTANCE").outputs[0]})
             h.modifiers.new("halo", "NODES").node_group = g
+        if entier:
+            h.modifiers.new("entier", "NODES").node_group = entier
         r, z = s.render, self.scale
         r.resolution_percentage = 100 * z
         r.use_border = r.use_crop_to_border = True
@@ -86,8 +90,8 @@ class Shot:
         finally:
             for q in made:
                 bpy.data.objects.remove(q)
-            if g:
-                bpy.data.node_groups.remove(g)
+            for q in filter(None, (g, entier)):
+                bpy.data.node_groups.remove(q)
         own, c, b = max(self.own(o) * (1 - self.val(o, "ak_trans", 0.0)), .002), a[..., :3], self.bg
         if glow:                                        # l'écran d'un SVG et la lumière ajoutée de Blender tombent d'accord sur le fond de la compo
             b = b if self.iso else np.where(b > .9, 0, b)
@@ -238,6 +242,8 @@ class Shot:
         out = []
         for x in X:
             P, A = self.plan(x), self.grid(x)
+            if q.exact and mattes_lettres.on(x):        # des lettres plus ou moins transparentes : une découpe ne sait dire que tout ou rien
+                return None
             if A is None or P["how"] not in ("SOURCE", "SHAPE") or self.own(x) * P["alpha"] < .9995 or caches.live(x) or "grad" in P and min(P["grad"]["f"](t / 8)[3] for t in range(9)) < .999 or x.ak_duree and not x.ak_entree <= self.s.frame_current <= x.ak_sortie:
                 return None
             if P["how"] == "SOURCE" and not P["K"] - FLAT - {"shadow", "glow", "ramp", "degrade"}:

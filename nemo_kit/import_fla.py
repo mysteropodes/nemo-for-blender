@@ -320,7 +320,7 @@ class Stage(build2d.Build):
             if x is not None and o is not None:
                 q = o.ak_mattes.add()
                 setattr(q, "coll" if isinstance(x, bpy.types.Collection) else "obj", x)
-                q["mode"] = [m[0] for m in build2d.mattes_image.MODE].index("ALPHA")
+                q["mode"], q.exact = [m[0] for m in build2d.mattes_image.MODE].index("ALPHA"), True
                 build2d.mattes.hide(x)
         if self.late:
             from . import tween
