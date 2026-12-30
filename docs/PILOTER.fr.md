@@ -213,6 +213,9 @@ o.name = "Carte"
 | glisser un calque dans le temps | `O.layers_slide(by=10)` : dix images plus tard, avec ses clés ; `to="START"` ou `"END"`, au bord de la compo |
 | faire un fondu du son | `o.ak_fondu_debut = 12; o.ak_fondu_fin = 25` : en images, sur le calque qui a le son ; 0 retire le fondu |
 | passer d'un son à l'autre | choisir les deux, puis `O.sound_fade(do="CROSS")` : sur l'endroit où ils se recouvrent, ou sur `frames=20` s'ils se touchent seulement. Aussi `"IN"`, `"OUT"`, `"NONE"` |
+| nettoyer une voix | `O.son_net("EXEC_DEFAULT", bruit=80, grondement=True, niveau=True)` sur les calques de son choisis : le bruit en %, les grondements, le niveau pour le web. Le résultat va dans un dossier `Voix` à côté du projet ; les trois à zéro rendent le son d'origine |
+| donner un timbre à un son | `O.son_regle("EXEC_DEFAULT", graves=4, bas=-2, presence=3, aigus=1, siffle=50, compresse=70, reverbe=25, lieu="SALLE")` : les quatre premiers en décibels, les trois suivants en %, `lieu` vaut `PIECE`, `SALLE` ou `NEF`. Ou un style : `depart="RADIO"`, `"CLAIR"`, `"TELEPHONE"`, `"SCENE"`, `"LOIN"` |
+| retrouver le son d'origine | `O.son_brut()`. Enregistrer une voix, `O.voix()`, demande une fenêtre et un micro |
 | régler un texte | `O.text_touch(do="SIZE", by=10)` : dix pixels de plus. Aussi `"TRACK"` (en %), `"LEAD"` (en pixels), et `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | déplacer un point d'un tracé | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()` : 1 vaut 100 pixels, Y monte |
 | découper par un masque | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, avec `nemo.py` chargé comme plus haut |
@@ -313,5 +316,7 @@ Le même jour, sous Linux avec la 0.8.7 en préparation : `O.google_font`, sans 
 Le même jour, sous Linux avec la 0.8.7 en préparation : montrer une scène 3D, animer un de ses objets et une lumière, changer sa matière, son opacité et sa durée, voir leurs clés dans la timeline, rendre.
 
 Le même jour, sous Linux avec la 0.8.7 en préparation : les fondus du son, le fondu enchaîné, et l'export du son seul.
+
+Le 30 décembre 2026, sous Linux, pour la version après la 0.8.9 : nettoyer une voix, lui donner un timbre, retrouver le son d'origine, sans fenêtre. Enregistrer depuis un micro simulé, avec une fenêtre.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265 et WebM.

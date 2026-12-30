@@ -213,6 +213,9 @@ o.name = "Card"
 | slide a layer in time | `O.layers_slide(by=10)`: ten frames later, with its keyframes; `to="START"` or `"END"`, to the edge of the comp |
 | fade a sound | `o.ak_fondu_debut = 12; o.ak_fondu_fin = 25`: in frames, on the layer that has the sound; 0 removes the fade |
 | go from one sound to the next | select both, then `O.sound_fade(do="CROSS")`: over their overlap, or over `frames=20` if they only touch. Also `"IN"`, `"OUT"`, `"NONE"` |
+| clean a voice | `O.son_net("EXEC_DEFAULT", bruit=80, grondement=True, niveau=True)` on the selected sound layers: noise in %, rumble, level for the web. The result goes into a `Voix` folder next to the project; all three at zero brings the original back |
+| shape the tone of a sound | `O.son_regle("EXEC_DEFAULT", graves=4, bas=-2, presence=3, aigus=1, siffle=50, compresse=70, reverbe=25, lieu="SALLE")`: the first four in decibels, the next three in %, `lieu` is `PIECE`, `SALLE` or `NEF`. Or a style: `depart="RADIO"`, `"CLAIR"`, `"TELEPHONE"`, `"SCENE"`, `"LOIN"` |
+| bring back the original sound | `O.son_brut()`. Recording a voice, `O.voix()`, needs a window and a microphone |
 | adjust a text | `O.text_touch(do="SIZE", by=10)`: ten pixels bigger. Also `"TRACK"` (in %), `"LEAD"` (in pixels), and `"LEFT"`, `"CENTER"`, `"RIGHT"` |
 | move a point of a path | `o.data.splines[0].bezier_points[0].co.x -= .5; o.data.update_tag()`: 1 is 100 pixels, Y goes up |
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
@@ -313,5 +316,7 @@ The same day, on Linux with 0.8.7 in preparation: `O.google_font`, without a win
 The same day, on Linux with 0.8.7 in preparation: show a 3D scene, animate one of its objects and a light, change its material, its opacity and its duration, see their keyframes in the timeline, render.
 
 The same day, on Linux with 0.8.7 in preparation: sound fades, crossfade, and exporting the sound only.
+
+On December 30, 2026, on Linux, for the version after 0.8.9: cleaning a voice, shaping its tone, bringing the original back, without a window. Recording from a simulated microphone, with a window.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265 and WebM.

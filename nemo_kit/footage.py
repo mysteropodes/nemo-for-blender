@@ -120,6 +120,8 @@ def swap(o, path, scene):
         if ext not in SND + MOV or not sound.readable(path):
             return "Ce fichier ne contient pas de son"
         o["ak_son"] = path
+        for k in {"ak_brut", "ak_net", "ak_regle"} & set(o.keys()):       # le nettoyage de l'ancien (son_propre.py) ne le concerne pas
+            del o[k]
         refresh(o)
     else:
         src = temps_video.source(o) or o
@@ -141,7 +143,7 @@ def swap(o, path, scene):
         n.image_user.driver_remove("frame_offset")
         n.image = img
         media_noeuds.pose(n.id_data, n, img)
-        for k in ("ak_start", "ak_first", "ak_n", "ak_fps", temps_video.TOURS, temps_video.DU_FICHIER, "ak_stretch", "ak_remap", "ak_son", "ak_sid", *temps_video.RALENTI, "ak_flou_film"):
+        for k in ("ak_start", "ak_first", "ak_n", "ak_fps", temps_video.TOURS, temps_video.DU_FICHIER, "ak_stretch", "ak_remap", "ak_son", "ak_sid", "ak_brut", "ak_net", "ak_regle", *temps_video.RALENTI, "ak_flou_film"):
             if k in src:
                 del src[k]
         if src.type == "MESH" and w0 and h0 and (w, h) != (w0, h0):

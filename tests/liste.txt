@@ -517,6 +517,7 @@ g duplicateur
 g calque_effets
 g prereglages
 g camera
+g voix
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
@@ -552,8 +553,11 @@ l t_apercu_course
 l t_apercu_disque
 l t_apercu_lus
 l t_apercu_son
+l t_son_net
+l t_son_regle
 l t_son_fondu
 f t_son_fondu_ecran
+f t_prise_ecran
 l t_epaisseur
 l t_maille
 f apercu simple

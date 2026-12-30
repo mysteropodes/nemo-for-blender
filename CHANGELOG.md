@@ -4,6 +4,13 @@
 
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Record your voice**: New › *Voice From Microphone…*. The comp plays while you talk, after a countdown, and the take becomes a sound layer in the right place. Space keeps it, Esc throws it away. Works with the microphone chosen in your system settings.
+  Good to know: wear headphones if you want to hear the comp's sounds, or the microphone picks them up too. On a Mac, the system asks for permission the first time.
+- **Clean a sound**: *Clean the Sound…*, in the Layer menu and in *Properties*. Removes hiss, fans and hum, takes out the rumble, and brings the voice to the right level for the web (-16 LUFS). The original file is never touched, and one arrow brings it back.
+  Good to know: it is made for voices. On music, a held note can be taken for noise: turn the noise setting down.
+- **Adjust a sound**: *Adjust the Sound…*, in the same places. A four-band equalizer, softer "s" sounds, a compressor and a reverb (room, hall, cathedral), with ready-made styles: clear voice, radio, telephone, on a stage, far away. *Listen* plays six seconds before you decide.
+  Good to know: these settings are computed into a new sound file next to the project, so they have no keyframes. The project plays the same without the extension.
+- **One more guided lesson**, *A Cleaner Voice*, 51 in all.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.
