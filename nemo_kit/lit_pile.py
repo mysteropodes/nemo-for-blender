@@ -132,31 +132,43 @@ class Effets:
                 paquets.append(("flou", i))
             elif sorte in {"glow", "mosaic"}:
                 paquets.append(("étages", (i, sorte)))
+            if sorte in {"blur", "glow", "mosaic"}:     # calculés à part : dosés, ils se mêlent ensuite à l'image d'avant eux
+                paquets += [("dose", i)] if refus.kit("fx_dosage_lu").on(self.o, i) else []
             elif sorte in C.SPREAD or sorte in {"tramage", "ascii", "crt", "edges", "cartoon"} or not paquets or paquets[-1][0] != "couleurs":
                 paquets.append(("couleurs" if sorte not in C.SPREAD else "lit", [(i, sorte)]))
             else:
                 paquets[-1][1].append((i, sorte))
         if paquets[0][0] == "flou":                     # un flou part d'une image que la carte a calculée
             paquets.insert(0, ("couleurs", []))
-        if len(paquets) > 1 and paquets[-1][0] == "flou" and not self.entier:
+        if len(paquets) > 1 and paquets[-1][0] in {"flou", "dose"} and not self.entier:
             paquets.append(("couleurs", []))
         out = []
         for n, (g, q) in enumerate(paquets):
             fin = n == len(paquets) - 1
             if g == "étages":
                 q = Etages(self.compo, self.o, *q, self.part if fin and not self.entier else None)
-            out.append((g, q if g in {"flou", "étages"} else self._recette(g, q, fin, len(paquets) == 1)))
+            out.append((g, q if g in {"flou", "étages"} else self._dose(q) if g == "dose" else self._recette(g, q, fin, len(paquets) == 1)))
         return out
 
-    def _recette(self, genre, F, dernier, seul):
-        C, s = refus.kit("fx_comp"), self.compo.scene
+    def _net(self):
+        """→ (de quoi poser des nœuds dans un groupe à part, l'image qu'ils lisent)"""
         g = bpy.data.node_groups.new("NK essai", "CompositorNodeTree")
         g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
         net = refus.kit("net").Net(g)
-        net.apart, taille = self.apart, self.compo.largeur / s.render.resolution_x
-        prise = net("CompositorNodeImage").outputs[0]
+        net.apart = self.apart
+        return net, net("CompositorNodeImage").outputs[0]
+
+    def _dose(self, i):
+        """Un effet calculé à part, mêlé à l'image d'avant lui"""
+        net, prise = self._net()
+        k = refus.kit("fx_dosage").ecran(net, self.o, i, self.compo.scene, prise, lambda nom: refus.kit("fx_comp").value(net, self.o, nom))
+        return RecetteEcran(self.o, net("NodeGroupOutput", {0: prise}).inputs[0], dose=net("ShaderNodeMath", {0: k}).inputs[0])
+
+    def _recette(self, genre, F, dernier, seul):
+        C, s = refus.kit("fx_comp"), self.compo.scene
+        (net, prise), taille = self._net(), self.compo.largeur / s.render.resolution_x
         for i, sorte in F:
-            prise = C.step(net, self.o, i, sorte, prise, s, None if taille == 1 else taille)
+            prise = refus.kit("fx_dosage").image(net, self.o, i, s, prise, C.step(net, self.o, i, sorte, prise, s, None if taille == 1 else taille), lambda nom: C.value(net, self.o, nom))
         fin = net("NodeGroupOutput", {0: prise}).inputs[0]
         r = RecetteEcran(self.o, fin, droite=self.apart and genre == "couleurs", part=None if self.entier or not dernier else self.part, avant=0 if seul else 1)
         return r
@@ -172,7 +184,7 @@ class Effets:
             dessous = [fond, *dessous]
         R, taille = np.concatenate(dessous), (c.largeur, c.hauteur)
         plat = c._numero(("dessous", o.session_uid))
-        out, cle, ici, calcule = [("a_part", plat, taille, R)], [R.tobytes()], plat, 0
+        out, cle, ici, calcule, avant = [("a_part", plat, taille, R)], [R.tobytes()], plat, 0, (plat, 0)
         for n, (genre, q) in enumerate(self.etapes):
             vers = c._numero(("effets", o.session_uid, n))
             if genre == "étages":
@@ -186,8 +198,8 @@ class Effets:
             else:
                 V = q.valeurs()
                 cle.append(V.tobytes())
-                out.append(("calcul", vers, taille, DROITE, q.code, V, [(ici, calcule), (plat, 0)], self.sommets, 1, False, False, False))
-            ici, calcule = vers, 1
+                out.append(("calcul", vers, taille, DROITE, q.code, V, [(ici, calcule), avant if genre == "dose" else (plat, 0)], self.sommets, 1, False, False, False))
+            avant, ici, calcule = (ici, calcule), vers, 1
         c.attends(ici, None if c._attente else tuple(cle), out)
         r = repere(PLEIN)
         r["forme"], r["peinture"], r["couleur"], r["matrice"] = c.ecran(), ici, 1, DROITE

@@ -11,8 +11,8 @@ TAPS = 16                                               # points lus sur le cerc
 KEYED = {"key", "luma", "sansnoir"}                                 # effets qui creusent l'image avant celui-ci
 
 
-def tap(net, o, node, at):
-    """L'image du calque, lue ailleurs ; une vidéo, au même moment"""
+def noeud(net, o, node, at):
+    """Un nœud de plus sur l'image du calque, qui lit ailleurs ; une vidéo, au même moment"""
     n = net("ShaderNodeTexImage", {0: at}, image=node.image, extension=node.extension, interpolation=node.interpolation)
     n.name = "AK_fx_cache_soi"
     if node.image and node.image.source in {"MOVIE", "SEQUENCE"}:
@@ -23,7 +23,12 @@ def tap(net, o, node, at):
             setattr(n.image_user, k, getattr(node.image_user, k))
         temps_video.adopt(o, s)
         temps_video.wire(s, o, n)
-    return lue(net, n)
+    return n
+
+
+def tap(net, o, node, at):
+    """L'image du calque, lue ailleurs"""
+    return lue(net, noeud(net, o, node, at))
 
 
 def image(net, node, i, o, before):

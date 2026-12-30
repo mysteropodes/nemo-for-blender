@@ -2,7 +2,7 @@
 Tout en haut de la pile, hors dossier, c'est toute l'image : le compositeur de la compo s'en charge, visible en direct dans la vue.
 Plus bas, ou dans un dossier, fusion.py coupe la pile à leur hauteur et applique layer() à l'image de ce qui est dessous."""
 import bpy
-from . import fx_brule, fx_cassette, fx_dedans, fx_echelle, fx_encre, fx_juste, fx_lentille, fx_motifs, fx_palette, fx_papier, fx_plus, fx_remue, fx_tons, fx_trames, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
+from . import fx_brule, fx_cassette, fx_dedans, fx_dosage, fx_echelle, fx_encre, fx_juste, fx_lentille, fx_motifs, fx_palette, fx_papier, fx_plus, fx_remue, fx_tons, fx_trames, tl_durees      # noqa: F401 : chacun range ses calculs dans fx_plus
 from .fx_calques import CUT, NAME, adjusts, ours
 from .fx_pile import prop, stack
 from .net import Net
@@ -141,12 +141,14 @@ def layer(net, o, fx, img, scene, apart=False, px=None):
     if px is None and any(k in SPREAD for _i, k, _on in fx):
         px = fx_echelle.pixels(net, img, scene)
     for i, kind, _on in fx:
+        avant = img
         if (apart or kind == "bright" and fx_juste.est(o, i)) and kind not in SPREAD:
             a = net("CompositorNodeSeparateColor", {0: img}).outputs["Alpha"]
             full = net("CompositorNodeSetAlpha", {"Image": net("CompositorNodePremulKey", {"Image": img, "Type": "To Straight"}).outputs[0], "Alpha": 1.0, "Type": "Replace Alpha"}).outputs[0]
             img = net("CompositorNodeSetAlpha", {"Image": step(net, o, i, kind, full, scene, px), "Alpha": a, "Type": "Apply Mask"}).outputs[0]
         else:
             img = step(net, o, i, kind, img, scene, px)
+        img = fx_dosage.image(net, o, i, scene, avant, img, lambda name: value(net, o, name))
     if "ak_ctl" in o:                                   # un bloc : son opacité vient après, sur l'image entière
         return img
     shown = value(net, o, "ak_vis")

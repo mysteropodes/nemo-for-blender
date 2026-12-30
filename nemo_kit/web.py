@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import avant_rendu, bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, lettres, index, machine, palette, parents_lus, pen_points, renders, source_text, trace, retard, legeres
+from . import avant_rendu, bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_dosage_lu, fx_pile, lettres, index, machine, palette, parents_lus, pen_points, renders, source_text, trace, retard, legeres
 from .aplats import color_source
 from .comp import PX
 from .fx_noeuds import image_node
@@ -292,10 +292,14 @@ class Lottie:
                     todo += [(u, k), (k, v)]
         return [{"ty": "sh", "ks": {"a": 1, "k": [{"t": k, "s": [P[k][j]], "o": {"x": .333, "y": .333}, "i": {"x": .667, "y": .667}} for k in sorted(cuts)]}} for j in range(len(P[0]))]
 
+    def entiers(self, o):
+        """La pile, sans les effets dosés : ce format les montre en entier ou pas du tout"""
+        return [q for q in fx_pile.stack(o) if not fx_dosage_lu.on(o, q[0])]
+
     def paint(self, o, paths):
         """Contours puis fond, chacun dans son groupe"""
         G, n = [], color_source(o)
-        E = {k: i for i, k, on in reversed(fx_pile.stack(o)) if on}
+        E = {k: i for i, k, on in reversed(self.entiers(o)) if on}
         cut = None
         if "trim" in E:
             i = E["trim"]
@@ -303,7 +307,7 @@ class Lottie:
         rd = [{"ty": "rd", "r": self.prop(o, E["corner"], fx.FX["corner"][3][0][0])}] if "corner" in E else []
         end = {"ty": "tr", "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}, "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100}}
         keep = True
-        for i, k, on in fx_pile.stack(o):
+        for i, k, on in self.entiers(o):
             if k != "stroke" or not on:
                 continue
             keep = keep and o.get(fx_pile.prop(i, "fond"), 100) > 0
@@ -371,6 +375,8 @@ class Lottie:
         for i, k, on in fx_pile.stack(o):
             if on and k not in can or on and k == "texte":
                 self.miss(o, f"effet {fx.FX[k][0]}")
+            elif on and fx_dosage_lu.on(o, i):
+                self.miss(o, f"effet {fx.FX[k][0]} dosé")
         if caches.live(o):
             self.miss(o, "cache ou masque")
         m = next((s.material for s in o.material_slots if s.material), None)

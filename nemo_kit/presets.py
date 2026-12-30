@@ -4,7 +4,7 @@ import json
 import os
 import re
 import bpy
-from . import anchor, anciens_mots, ancre, curves, expr_commandes, expr_notes, expr_valeurs, fx, fx_grains_vie, fx_pile, fx_table, rangement
+from . import anchor, anciens_mots, ancre, curves, expr_commandes, expr_notes, expr_valeurs, fx, fx_dosage_lu, fx_dosage_pose, fx_grains_vie, fx_pile, fx_table, rangement
 from .reperes import OPA, ROT, T
 
 ADD = {"location", ROT, "delta_location"}
@@ -49,7 +49,7 @@ def read(o, rest="LAST", what="ANIM"):
     st = [q for q in fx_pile.stack(o) if (q[1] != "texte" or o.type == "FONT") and (not only or q[0] in on_fx)]
     F = [{"n": i, "sorte": k, "actif": on, "nom": o.get("ak_fxn", {}).get(str(i), ""), "vise": int(o.get(f"fx{i}_vise", 0)),
           "courbes": curves.points(o, i) if k == "curves" else fx_grains_vie.read(o, i) if k == "grains" else None,
-          "v": {q[0]: expr_valeurs.flat(o[fx_pile.prop(i, q[0])]) for q in fx_table.FX[k][3] if q[2] != fx_table.L and fx_pile.prop(i, q[0]) in o and fx_pile.path(i, q[0]) not in E}} for i, k, on in st]
+          "v": fx_dosage_lu.valeurs(o, i) | {q[0]: expr_valeurs.flat(o[fx_pile.prop(i, q[0])]) for q in fx_dosage_lu.tous(k, o, i) if q[2] != fx_table.L and fx_pile.prop(i, q[0]) in o and fx_pile.path(i, q[0]) not in E}} for i, k, on in st]
     return {"effets": F, "cles": cles, "expressions": E}
 
 
@@ -112,6 +112,8 @@ def apply(context, o, d, frame):
         for q in sorted(fx_table.FX[k][3], key=lambda q: q[2] != fx_table.S):      # la liste des éléments avant le choix, qui s'y limite
             if q[0] in e["v"]:
                 fx.set_param(o, i, q, e["v"][q[0]])
+        dit = fx_dosage_pose.recopie(o, i, k, e["v"], True)
+        lost += [dit] if dit else []
         if e.get("nom") and e["nom"] not in {fx_pile.title(o, n, x) for n, x, _on in fx_pile.stack(o) if n != i}:
             fx_pile.rename(o, i, e["nom"])
         if not e.get("actif", True):

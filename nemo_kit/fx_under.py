@@ -1,7 +1,7 @@
 """Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit."""
 import bpy
 from .comp_lu import frames
-from . import fx_flou, fx_juste
+from . import fx_dosage, fx_flou, fx_juste
 from .fx_geo import border, join, px, soft
 from .fx_build import material
 from .fx_pile import prop
@@ -59,7 +59,7 @@ def build(b, c, want):
             hazy = net("FunctionNodeCompare", {0: blur, 1: .005}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
             fine, wide, large = fx_flou.fine(b.parent or b, i), net.math("MAXIMUM", blur, .005), float(kind == "glow")
             s = net("GeometryNodeSwitch", {0: hazy, 1: plain, 2: fx_flou.soft(net, solid, wide, large, 0.0) if fine else soft(net, solid, wide, large)}, input_type="GEOMETRY").outputs[0]
-            s = net("GeometryNodeSetMaterial", {"Geometry": s, "Material": material(kind, i, own, extra={"fin"} if fine else ())}).outputs[0]
+            s = net("GeometryNodeSetMaterial", {"Geometry": s, "Material": material(kind, i, own, extra=({"fin"} if fine else set()) | fx_dosage.marque(b, i))}).outputs[0]
             x = y = 0.0
             if kind == "shadow":
                 t, d = net.math("RADIANS", v("direction")), px(net, v("distance"))
@@ -80,7 +80,7 @@ def build(b, c, want):
             s = net("GeometryNodeRealizeInstances", {0: net("GeometryNodeInstanceOnPoints", {0: trim, 2: disc}).outputs[0]}).outputs[0]
             some = net("FunctionNodeCompare", {0: net.math("MULTIPLY", half, net.math("SUBTRACT", v("fin"), v("debut"))), 1: 1e-5}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
             s = net("GeometryNodeSwitch", {0: some, 2: s}, input_type="GEOMETRY").outputs[0]
-            lay(net("GeometryNodeSetMaterial", {"Geometry": s, "Material": material(kind, i, own)}).outputs[0], 0.0, 0.0, rank * .0005)
+            lay(net("GeometryNodeSetMaterial", {"Geometry": s, "Material": material(kind, i, own, extra=fx_dosage.marque(b, i))}).outputs[0], 0.0, 0.0, rank * .0005)
         elif kind == "repeat":
             n = net.math("SUBTRACT", net.math("ROUND", v("n")), 1.0)
             thin = net("GeometryNodeTransform", {0: net("GeometryNodeGeometryToInstance", {0: inst}).outputs[0], "Scale": (1, 1, .002)}).outputs[0]

@@ -97,6 +97,13 @@ def veil(net):
     return (a + (v - a) * k.over(.5)).v
 
 
+def partial(net, blur, k, loose):
+    """Le même flou, qui ne compte que pour k : entre le bord net de la forme et son bord fondu. blur : son rayon en pixels ; loose : le fondu ne se mesure que dehors"""
+    ramp, r = N(net, net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=SHARP).outputs["Fac"]), N(net, blur)
+    crisp = ((ramp - 1) * r + 1 if loose else (ramp - .5) * r * 2 + .5).least(0).most(1)
+    return (crisp + (N(net, veil(net)) - crisp) * k).v
+
+
 def pose(letters, under, place=None):
     """Le groupe d'une ombre, d'une lueur ou d'un flou fins"""
     name = "Halo fin" + " (lettres)" * bool(letters) + " (sous le contour)" * under + " (penché)" * bool(place)

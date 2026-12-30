@@ -1,6 +1,6 @@
 """Effets de couleur et flou d'image : une chaîne de nœuds entre la couleur du calque et sa matière."""
 import bpy
-from . import curves, fx_brule, fx_dedans, fx_edge, fx_encre, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_noir, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, legeres, lettres_etirees, lettres_flou, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
+from . import curves, fx_brule, fx_dedans, fx_dosage, fx_dosage_images, fx_edge, fx_encre, fx_flou, fx_flou_image, fx_lut, fx_motifs, fx_noir, fx_palette, fx_plus, fx_remue, fx_shift, fx_tons, fx_trames, legeres, lettres_etirees, lettres_flou, plume_masque, text_noeuds, text_range      # noqa: F401 : chaque fx_ range ses calculs dans fx_plus
 from .blending import apply_mode
 from .comp import PX
 from .fx_alpha import alpha_step, pct
@@ -233,6 +233,28 @@ def jitter(net, node, i):
         node.extension = "EXTEND"
 
 
+def moves(net, lues, kind, i, home, o, out, k, past, holes):
+    """Un effet qui fait lire l'image ailleurs, ou plusieurs fois → la couleur, si c'est elle qu'il change. lues : les lectures de l'image ; k : la part d'un effet dosé ; past : les effets posés avant lui ; holes : reçoit ce qu'il creuse"""
+    from .fx_pile import carte
+    way = {"mosaic": blocks, "dblur": smear, "tile": tiles, "rblur": spin, "blur": jitter}.get(kind)
+    step = (lambda node: way(net, node, i)) if way else (lambda node: fx_plus.unfold(net, node, i, kind, o)) if kind in fx_plus.UV else None
+    if kind == "choke":
+        step = lambda node: fx_edge.image(net, node, i, o, [(n, q, h) for n, q, _a, h in past if q in fx_edge.KEYED])
+    if kind == "disp" and carte(o, i):
+        step = lambda node: pushed(net, node, i, carte(o, i))
+    if step:
+        holes.append(lues.passe(step, k))
+    return fx_dedans.image(net, lues.node, kind, i, home or o, o, out) if kind in fx_dedans.IMAGE else out
+
+
+def veiled(net, o, fx):
+    """Le flou fin d'une forme, entier ou dosé"""
+    i, home = next(((i, home) for i, kind, _on, home in fx if kind == "blur"), (0, None))
+    k = fx_dosage.du_calque(net, o, i, home) if i and fx_flou.fine(o, i, home) else None
+    kinds = {s[1] for s in fx}
+    return fx_flou.veil(net) if k is None else fx_flou.partial(net, attr(net, prop(i, "rayon")), k, "stroke" in kinds and "tube" not in kinds)
+
+
 def build(o):
     from .comp import size_units
     from .fx_rough import image as rough
@@ -266,34 +288,28 @@ def build(o):
                 holes.append(net("ShaderNodeClamp", {0: net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=lettres_etirees.RESTE).outputs["Fac"]}).outputs[0])
             if lettres_flou.on(o):
                 holes.append(fx_flou.veil(net))
-        fine = fx_flou_image.wanted(fx, o) if img and img.id_data == nt else 0      # ces effets-là passent dans la lecture fine de l'image
+        pic = img if img and img.id_data == nt else None
+        fine = fx_flou_image.wanted(fx, o) if pic else 0      # ces effets-là passent dans la lecture fine de l'image
+        lues = fx_dosage_images.Lectures(net, o, pic)
         for rank, (i, kind, _on, home) in enumerate(fx):
             if rank < fine and (kind in fx_edge.KEYED | COLORS or kind in fx_flou_image.KINDS and fx_flou.fine(o, i, home)):
                 continue
             if home is None and aim(o, i, kind) == 2:   # réservé au contour
                 continue
+            k, n = fx_dosage.du_calque(net, o, i, home), len(holes)
+            avant, whole = lues.avant(kind, out, k, fx[rank + 1:])
             if kind in fx_encre.KINDS:
-                out, left = fx_encre.surface(net, img if img and img.id_data == nt else None, kind, i, home, o, out)
+                out, left = fx_encre.surface(net, pic, kind, i, home, o, out)
                 holes.append(left)
-                continue
-            holes.append(alpha_step(net, kind, i, out, bool(img), home, size, home or o))
-            if kind == "rough" and img and img.id_data == nt:
-                holes.append(rough(net, img, i, home, home or o))
-            out = color_step(net, kind, i, out, home, size, home or o)
-            if kind in ("mosaic", "dblur") and img and img.id_data == nt:
-                (blocks if kind == "mosaic" else smear)(net, img, i)
-            if kind in ("tile", "rblur") and img and img.id_data == nt:
-                (tiles if kind == "tile" else spin)(net, img, i)
-            if kind in fx_plus.UV and img and img.id_data == nt:
-                holes.append(fx_plus.unfold(net, img, i, kind, o))
-            if kind == "choke" and img and img.id_data == nt:
-                holes.append(fx_edge.image(net, img, i, o, [(n, k, h) for n, k, _a, h in fx[:fx.index((i, kind, _on, home))] if k in fx_edge.KEYED]))
-            if kind in fx_dedans.IMAGE and img and img.id_data == nt:
-                out = fx_dedans.image(net, img, kind, i, home or o, o, out)
-            if kind == "disp" and img and img.id_data == nt and carte(o, i):
-                pushed(net, img, i, carte(o, i))
-            if kind == "blur" and img and img.id_data == nt:
-                jitter(net, img, i)
+            else:
+                holes.append(alpha_step(net, kind, i, out, bool(img), home, size, home or o))
+                if kind == "rough" and pic:
+                    holes.append(rough(net, pic, i, home, home or o))
+                out = color_step(net, kind, i, out, home, size, home or o)
+                if pic:
+                    out = moves(net, lues, kind, i, home, o, out, None if whole else k, fx[:rank], holes)
+            if k is not None:
+                out, holes[n:] = fx_dosage.melange(net, k, avant, out, holes[n:], whole)
         moved = {f"{s[1]}{s[0]}" for s in fx if s[1] in ("effector", "cloneur")} | {f"{s[1]}{s[0]}" for s in fx if s[1] in fx_plus.FOLD and not img}
         out = touched(net, moved, out, True)
         nt.links.new(out, e)
@@ -301,7 +317,7 @@ def build(o):
             smooth = any(kind in ("blur", "mask") and fx_flou.fine(o, i, home) for i, kind, _on, home in fx)
             if smooth:
                 fx_flou.seated(net)
-            far = fx_flou.veil(net) if smooth else net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
+            far = veiled(net, o, fx) if smooth else net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_a").outputs["Fac"]
             holes.append(net("ShaderNodeClamp", {0: far}).outputs[0] if plume_masque.used(o) else far)
         holes += leftover(net, {s[1] for s in fx if s[1] == "echo" or s[1] == "tile" and not img} | moved)
         from .mattes_image import shade
@@ -310,6 +326,8 @@ def build(o):
             holes.append(shade(net, o))
         from .comp_lu import holes as frame
         holes += frame(net, o)                          # une compo posée est rognée à son cadre
+        if not fine:
+            lues.pose()
         for soft in (h for h in holes if h is not None):
             al = b.inputs["Alpha"]
             mul = chained(net("ShaderNodeMath", {1: soft}, operation="MULTIPLY"), 0)
@@ -319,6 +337,6 @@ def build(o):
             if kind == "shift" and img and img.id_data == nt:
                 fx_shift.shader(net, img, i, o)
         if fine:
-            fx_flou_image.shader(net, img, o, fx[:fine], size, color_step, COLORS)
+            fx_flou_image.shader(net, lues, o, fx[:fine], size, color_step, COLORS)
         apply_mode(m)
     eclairage.branche(o)

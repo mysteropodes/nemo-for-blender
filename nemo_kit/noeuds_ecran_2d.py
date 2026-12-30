@@ -49,15 +49,18 @@ class LectureEcran(Lecture):
 
 
 class RecetteEcran(Recette):
-    """sortie : la prise qui donne l'image finale. droite : les couleurs se calculent sans leur opacité, remise ensuite. part : ce qu'il faut garder du résultat (une fonction), le reste montrant l'image du numéro 1 (0 si c'est la même)"""
+    """sortie : la prise qui donne l'image finale. droite : les couleurs se calculent sans leur opacité, remise ensuite. part : ce qu'il faut garder du résultat (une fonction), le reste montrant l'image du numéro 1 (0 si c'est la même).
+    dose : l'entrée qui dit, en chaque point, combien compte un effet déjà calculé ; le numéro 1 est alors l'image d'avant lui"""
 
-    def __init__(self, o, sortie, droite=False, part=None, avant=0):
+    def __init__(self, o, sortie, droite=False, part=None, avant=0, dose=None):
         self._vide(o)
         self.droite = droite
         self.fonctions.append(VUE)
         self._lignes.append("let image = vue(0u, e.uv, 1u);")
         c, a = self.lit(sortie, "RGBA", ()), self.alpha(sortie, ())
         z = f"vec4({c} * image.a, image.a)" if droite else f"vec4({c}, {a})"
+        if dose:
+            z = f"mix(vue(1u, e.uv, 1u), {z}, clamp({self.lit(dose, 'VALUE', ())}, 0.0, 1.0))"
         if part:
             z = f"mix(vue({avant}u, e.uv, 1u), {z}, V[{self._nombre(part)}].x)"
         self._lignes.append(f"let fin = {z};")

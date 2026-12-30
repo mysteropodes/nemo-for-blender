@@ -663,6 +663,7 @@ f plume_ecran
 f figma_ecran
 f fx_vitrine_ecran
 f fx_cartes_ecran
+f dosage_ecran
 f fx_tire_ecran
 l t_prereglages
 f prereglages_ecran
@@ -854,3 +855,17 @@ p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
 l t_effets_entree
 f t_film_effets_ecran
+p t_dosage image1
+p t_dosage image2
+p t_dosage image3
+p t_dosage forme1
+p t_dosage forme2
+p t_dosage forme3
+p t_dosage effets1
+p t_dosage effets2
+p t_dosage effets3
+l t_dosage_vie
+p t_dosage_2d image
+p t_dosage_2d forme
+p t_dosage_2d effets
+l t_dosage_sorties

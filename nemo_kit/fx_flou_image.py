@@ -1,7 +1,7 @@
 """Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard. Leur moyenne ne laisse presque plus de grain.
 Les effets de couleur posés avant le flou sont calculés à chaque endroit lu : une découpe par la couleur fond avec le reste."""
 import math
-from . import fx_dedans, fx_edge, fx_plus, legeres
+from . import fx_dedans, fx_dosage, fx_dosage_images, fx_edge, fx_plus, legeres
 from .fx_alpha import alpha_step
 from .fx_flou import fine
 from .fx_noeuds import attr, instead, lookup
@@ -43,8 +43,9 @@ def reach(net, kind, i, at, k, xi, size):
     return net.vec("ADD", net.vec("DIVIDE", net.vec("MULTIPLY", v, net.xyz(s, s, 1.0)), (w, h, 1.0)), mid)
 
 
-def shader(net, node, o, fx, size, step, colors):
-    """Remplace la couleur et la transparence de l'image par leur moyenne tout autour. fx : les effets jusqu'au dernier flou fin ; size, step, colors : la taille de la compo, et de quoi calculer un effet de couleur"""
+def shader(net, lues, o, fx, size, step, colors):
+    """Remplace la couleur et la transparence de l'image par leur moyenne tout autour. lues : les lectures de l'image (fx_dosage_images) ; fx : les effets jusqu'au dernier flou fin ; size, step, colors : la taille de la compo, et de quoi calculer un effet de couleur"""
+    node, some = lues.node, None
     if node.extension == "REPEAT":
         node.extension = "EXTEND"
     at = lookup(net, node)
@@ -56,18 +57,30 @@ def shader(net, node, o, fx, size, step, colors):
     end.repeat_items.new("FLOAT", "Transparence")
     start.inputs["Couleur"].default_value, start.inputs["Transparence"].default_value = (0, 0, 0), 0.0
     k = N(net, start.outputs["Iteration"])
+    if len(lues.L) > 1 or any(fx_dosage.on(o, s[0]) for s in fx):
+        some = [N(net, q) for q in net("ShaderNodeSeparateColor", {0: net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", window, (5231.0, 8513.0, 1.0))}, noise_dimensions="3D").outputs["Color"]}).outputs]
+    left = None
+    if len(lues.L) > 1:
+        at, left = lues.tire((k * .6180339887 + some[2]).fract())
     good = [s for s in fx if s[1] in KINDS and fine(o, s[0], s[3])]
-    for n, (i, kind, _on, _home) in enumerate(good):
+    for n, (i, kind, _on, home) in enumerate(good):
         xi = net("ShaderNodeSeparateColor", {0: net("ShaderNodeTexWhiteNoise", {0: net.vec("MULTIPLY", window, (7919.0 - 838 * n, 6271.0 + 948 * n, 1.0))}, noise_dimensions="3D").outputs["Color"]}).outputs
         rank = k * (1, 11, 19, 27)[n % 4] % TAPS if n else k      # deux flous ne lisent pas dans le même ordre, sinon ils avanceraient ensemble
-        at = reach(net, kind, i, at, rank, (N(net, xi[0]), N(net, xi[1])), wh)
+        far = reach(net, kind, i, at, rank, (N(net, xi[0]), N(net, xi[1])), wh)
+        at = fx_dosage_images.fin(net, o, i, home, k, some[n % 2], at, far) if some else far
     t = fx_edge.tap(net, o, node, at)
     color, alpha = t.outputs["Color"], N(net, t.outputs["Alpha"])
+    alpha = alpha if left is None else alpha * left
     for i, kind, _on, home in fx:
+        part, old, hole = fx_dosage.du_calque(net, o, i, home), color, []
         if kind in fx_edge.KEYED:
-            alpha = alpha * N(net, alpha_step(net, kind, i, color, True, home, size, home or o))
+            hole = [alpha_step(net, kind, i, color, True, home, size, home or o)]
         if kind in colors | fx_edge.KEYED:
             color = step(net, kind, i, color, home, size, home or o)
+        if part is not None and kind in colors | fx_edge.KEYED:
+            color, hole = fx_dosage.melange(net, part, old, color, hole)
+        for h in hole:
+            alpha = alpha * N(net, h)
     net.put(end.inputs["Couleur"], net.vec("ADD", start.outputs["Couleur"], net.vec("MULTIPLY", color, net.xyz(alpha.v, alpha.v, alpha.v))))
     net.put(end.inputs["Transparence"], (N(net, start.outputs["Transparence"]) + alpha).v)
     whole = N(net, end.outputs["Transparence"])

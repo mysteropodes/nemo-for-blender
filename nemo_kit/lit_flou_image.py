@@ -13,6 +13,12 @@ def image(o):
     return bool(m and m.node_tree and any(n.type == "TEX_IMAGE" and not n.name.startswith("AK_") for n in m.node_tree.nodes))
 
 
+def _entier(o, F):
+    """Refuse un flou dosé : ce calcul adoucit toute l'image, et autant partout"""
+    if any(refus.kit("fx_dosage_lu").on(o, i) for i, _k, _on, _chez in F):
+        refus.non("image dont le flou est dosé", o)
+
+
 def flous(o):
     """Les numéros des flous que le kit calcule en lisant l'image ; refusé s'il en est d'une autre sorte"""
     F = [f for f in refus.kit("fx_pile").full(o) if f[2]]
@@ -23,6 +29,7 @@ def flous(o):
     L = [f for f in F if f[1] in sortes]
     if not n or any(k != "blur" or not refus.kit("fx_flou").fine(o, i, chez) for i, k, _on, chez in L):
         refus.non("image floue autrement que par un flou simple", o)
+    _entier(o, F[:n])
     return [f[0] for f in L]
 
 
@@ -45,6 +52,7 @@ def suite(o):
     F = [f for f in refus.kit("fx_pile").full(o) if f[2]]
     sortes = refus.kit("fx_flou_image").KINDS
     n = refus.kit("fx_flou_image").wanted(F, o)
+    _entier(o, F[:n])
     return [(i, k) for i, k, _on, chez in F[:n] if k in sortes and refus.kit("fx_flou").fine(o, i, chez)]
 
 

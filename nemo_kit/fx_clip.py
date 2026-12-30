@@ -3,11 +3,12 @@ L'effet part entier : réglages, clés, expressions, nom. La propriété part av
 import time
 import bpy
 from bpy.props import IntProperty
-from . import decor_objets, curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_grains_vie, fx_juste, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
+from . import decor_objets, curves, dims_lues, expr_commandes, expr_notes, expr_valeurs, exprs, fx, fx_dosage_lu, fx_dosage_pose, fx_grains_vie, fx_juste, fx_lut, fx_pile, fx_table, liens_lus, links, masque_vif, presets
 from .reperes import OPA, ROT, T
 
 picked = []                                             # ("FX", calque, numéro, sorte) ou ("PROP", calque, propriété, composante)
 held = {}
+de_plus = []                                            # fonctions(menu, calque, numéro, sorte) : des lignes de plus dans le menu d'un effet
 _last = [0.0, None]
 LEVEL = '["ak_db"]'
 
@@ -107,7 +108,7 @@ def read_fx(o, i, start, fps):
             elif not isinstance(v, bpy.types.ID):       # la table de couleurs se retrouve par son fichier et sa marque
                 raw[k[len(f"fx{i}_"):]] = ("V", expr_valeurs.flat(v))
     lut = fx_lut.table(o, i) if kind == "lut" else None
-    P = [(fx_pile.path(i, q[0]), q[0]) for q in fx_table.FX[kind][3] if q[2] not in fx_table.FREE]
+    P = [(fx_pile.path(i, q[0]), q[0]) for q in fx_dosage_lu.tous(kind, o, i) if q[2] not in fx_table.FREE]
     for p, k in P:                                      # une expression a pu écrire dans la valeur : c'est celle d'avant qu'on garde
         if k in raw and expr_notes.rec(o, p):
             raw[k] = ("V", _value(o, p))
@@ -125,7 +126,7 @@ def copy(context, link=False):
     held.clear()
     held.update(scene=s.name, link=link)
     if L[0][0] == "FX":
-        start = min((x for q in L for o in [G[q[1]]] for P in [[(fx_pile.path(q[2], z[0]), None) for z in fx_table.FX[q[3]][3] if z[2] != fx_table.L]] if any(T().curves_for(o, p) for p, _c in P) for x in [_first(o, P)]), default=0.0)
+        start = min((x for q in L for o in [G[q[1]]] for P in [[(fx_pile.path(q[2], z[0]), None) for z in fx_dosage_lu.tous(q[3], o, q[2]) if z[2] != fx_table.L]] if any(T().curves_for(o, p) for p, _c in P) for x in [_first(o, P)]), default=0.0)
         held.update(what="FX", L=[read_fx(G[q[1]], q[2], start, fps) for q in L])
         return fx_pile.title(G[L[0][1]], L[0][2], L[0][3]) if len(L) == 1 else f"{len(L)} effets"
     P = [(G[q[1]], q[2], q[3]) for q in L]
@@ -203,7 +204,12 @@ def paste_fx(context, o, d, frame, fps):
     if i is None:
         return None, [f"{o.name} a déjà {fx_table.SLOTS} effets"]
     lost, here = [], {q[0]: q for q in fx_table.FX[kind][3]}
+    dit = fx_dosage_pose.recopie(o, i, kind, {k: v for k, (_t, v) in d["raw"].items()}, o.name != d["of"])
+    lost += [dit] if dit else []
+    here.update({q[0]: q for q in fx_dosage_lu.tous(kind, o, i)})
     for k, (t, v) in d["raw"].items():
+        if k in fx_dosage_lu.TOUT:
+            continue
         if t == "O":
             x = context.scene.objects.get(v)
             if x and fx_pile.able(o, kind, x):
@@ -226,17 +232,19 @@ def paste_fx(context, o, d, frame, fps):
     fx.save(o, [[n, x, on if n != i else d["on"]] for n, x, on in fx_pile.stack(o)])      # reconstruit l'effet avec ses vrais réglages
     P = []
     for k, C in d["keys"].items():
+        if k not in here:
+            continue
         P.append(fx_pile.path(i, k))
         for c in C:
             presets._write(o, c, P[-1], frame, fps)
     if held["link"]:
-        for q in fx_table.FX[kind][3]:
+        for q in here.values():
             if q[2] not in fx_table.FREE and (kind, q[0]) not in fx_table.STILL and (kind, q[0]) not in fx_table.CHOICE:
                 e = _follow(o, fx_pile.path(i, q[0]), d["of"], fx_pile.path(d["i"], q[0]))
                 if e:
                     lost.append(f"{q[1]} : {e}")
     else:
-        for k, r in d["drive"].items():
+        for k, r in ((k, r) for k, r in d["drive"].items() if k in here):
             e = _redrive(o, fx_pile.path(i, k), r, d["of"], (d["i"], i))
             if e:
                 lost.append(f"{here[k][1]} : {e}")
@@ -475,6 +483,8 @@ class AK_MT_fx_row(bpy.types.Menu):
                 b = l.operator("nemo_kit.fx_edit", text=text, icon=icon)
                 b.do, b.i = do, q[2]
             l.operator("nemo_kit.fx_rename", text="Renommer…").i = q[2]
+            for f in de_plus:
+                f(l, context.scene.objects.get(q[1]), q[2], q[3])
         l.operator("nemo_kit.fx_drop", text="Supprimer")
 
 

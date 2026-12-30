@@ -1,6 +1,6 @@
 # Every file
 
-The 901 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 907 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -289,6 +289,10 @@ The comp, its layers, the effects, the render.
 | `fx_comp.py` | Calques d'effets : leurs effets passent sur ce qui est dessous |
 | `fx_dedans.py` | Ce qui se lit près du bord d'un calque, vers l'intérieur : ombre intérieure et bords en relief |
 | `fx_degrade.py` | Dégradé à étapes : jusqu'à huit couleurs, en ligne droite ou en cercle, entre deux points qui se tirent dans la vue |
+| `fx_dosage.py` | Combien un effet dosé compte en chaque point : écrit une fois, pour la matière d'un calque, sa géométrie et le composite d'un calque d'effets |
+| `fx_dosage_images.py` | Doser un effet qui fait lire l'image d'un calque ailleurs (mosaïque, flou, ondulation…) |
+| `fx_dosage_lu.py` | Doser un effet, ou le limiter à une zone : sa force de 0 à 100 %, et une ellipse, un rectangle ou un masque dessiné du calque hors duquel il n'agit pas |
+| `fx_dosage_pose.py` | Poser un dosage sur un effet, l'enlever, choisir sa zone |
 | `fx_double.py` | Cmd+D avec un effet choisi : son double juste après lui, avec ses réglages, ses clés, ses expressions et son nom |
 | `fx_echelle.py` | Combien de pixels de l'image pour un pixel de la compo : au rendu, la définition choisie ; dans la vue, son zoom |
 | `fx_edge.py` | Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit |
@@ -686,6 +690,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fusion_suivi.py` | Quand les modes de fusion agissent : la vue suit le projet, l'enregistrement emporte le montage de chaque compo, le rendu se prépare puis se range |
 | `fx_cartes.py` | Les cartes d'Options d'effet : une par effet, qu'on replie, éteint ou renomme, et une ligne par réglage |
 | `fx_degrade_ui.py` | Le dégradé à étapes dans les volets : la bande de couleurs de Blender, reliée aux réglages du calque, et une ligne par étape pour ses clés |
+| `fx_dosage_ui.py` | Le dosage d'un effet dans sa carte : sa force, la zone où il agit, et de quoi l'enlever |
 | `fx_grains_lisere.py` | Le liseré de sélection de Blender entoure chaque grain et cache ses couleurs : on l'éteint tant qu'un calque à particules est sélectionné |
 | `fx_grains_ui.py` | Le panneau de l'effet Particules : les modèles, les groupes repliables, les courbes de la vie d'un grain |
 | `fx_groupes_ui.py` | Dans le volet Effets : les groupes de réglages des effets longs, avec leur titre à replier |
@@ -697,6 +702,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fx_tire.py` | Tirer un effet au-dessus ou au-dessous des autres, par le titre de sa carte, dans Options d'effet |
 | `fx_ui.py` | Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte |
 | `fx_vitrine.py` | Le volet « Liste d'effets » : les effets en vignettes, chacune une vraie image de l'effet ; favoris, récents, familles et recherche |
+| `fx_zone_vue.py` | La zone d'un effet dosé, dans la vue : son contour, son centre et ses deux tailles, qu'on tire à la souris |
 | `garde_ui.py` | L'interrupteur « Garder la transparence du dessous », dans le menu Calque, au clic droit et dans les Propriétés |
 | `gestes_dessin.py` | Ce que les gestes montrent par-dessus la timeline : boîtes, cases d'influence, repère d'aimantation et TimeOffset |
 | `gestes_glisse.py` | Faire défiler le contenu sous un calque coupé, comme dans After : le début et la fin de la barre restent, la vidéo ou le son glisse dessous |

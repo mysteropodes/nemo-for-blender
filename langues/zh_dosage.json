@@ -1,0 +1,21 @@
+{
+ "Force de l'effet": "效果强度",
+ "Zone, centre X": "区域中心 X",
+ "Zone, centre Y": "区域中心 Y",
+ "Zone, largeur": "区域宽度",
+ "Zone, hauteur": "区域高度",
+ "Zone, angle": "区域角度",
+ "Zone, bord doux": "区域羽化",
+ "Le dosage ne va pas sur ce calque": "此图层不支持强度和区域",
+ "Le masque de la zone est resté sur l'autre calque": "区域的蒙版留在了另一个图层上",
+ "Doser cet effet, ou le limiter à une zone du calque": "设置此效果的强度，或将其限制在图层的某个区域",
+ "Doser l'effet": "设置强度和区域",
+ "Enlever le dosage : l'effet agit de nouveau en entier, partout": "移除强度和区域：效果重新在整个图层上完全生效",
+ "Où l'effet agit": "效果生效的位置",
+ "Retourner la zone : l'effet agit au dehors": "反转区域：效果在区域外生效",
+ "L'effet n'agit que dans ce masque, qui cesse de découper le calque : son œil le rend": "效果仅在此蒙版内生效，蒙版不再裁剪图层：点按其眼睛图标可恢复",
+ "Zone de l'effet": "效果区域",
+ "Enlever le dosage": "移除强度和区域",
+ "Dosage": "强度和区域",
+ "effet {0} dosé": "部分生效的{0}效果"
+}

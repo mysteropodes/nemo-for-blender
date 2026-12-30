@@ -324,8 +324,8 @@ def _effect(o, n):
 
 def settings(o, i, kind):
     """[[propriété, ses noms, 0 : valeur, 1 : calque, 2 : texte, 3 : donnée, 4 : plusieurs réglages en un tableau]] : ce qu'une expression voit d'un effet"""
-    from . import fx_pile, fx_table
-    out = [[fx_pile.path(i, q[0]), [q[1], *ailleurs(q[1]), q[0], *fx_table.WORDS.get((kind, q[0]), ())], {fx_table.L: 1, fx_table.S: 2, fx_table.J: 3}.get(q[2], 0)] for q in fx_table.FX[kind][3] if q[0] != "elements"]
+    from . import fx_dosage_lu, fx_pile, fx_table
+    out = [[fx_pile.path(i, q[0]), [q[1], *ailleurs(q[1]), q[0], *fx_table.WORDS.get((kind, q[0]), ())], {fx_table.L: 1, fx_table.S: 2, fx_table.J: 3}.get(q[2], 0)] for q in fx_dosage_lu.tous(kind, o, i) if q[0] != "elements"]
     if kind in fx_table.GROUP:
         name, keys, *more = fx_table.GROUP[kind]
         out.insert(0 if fx_pile.prop(i, "groupe") in o else len(out), [[fx_pile.path(i, k) for k in keys], [name, *ailleurs(name), *more], 4])
