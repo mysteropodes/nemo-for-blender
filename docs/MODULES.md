@@ -1,6 +1,6 @@
 # Every file
 
-The 903 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 904 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -87,6 +87,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `perspective.py` | Le décor en perspective, en nombres : une pièce, une rue ou un immeuble, posés sur des points de fuite |
 | `perspective_vue.py` | Le point de vue sur un décor en perspective, en nombres : plongée, contre-plongée, trois quarts, cadre penché |
 | `planche_traits.py` | Les vignettes de la planche : un petit dessin fait de traits et d'aplats, calculé sans carte graphique et sans toucher à la compo |
+| `police_unie.py` | Des lettres d'un seul tenant |
 | `police_variable.py` | Lire une police variable (TrueType) : ses axes, et, pour ceux qu'on veut régler, les polices fixes dont le mélange redonne tous les états |
 | `polices_google.py` | Les polices de Google Fonts : la liste, livrée avec le kit, et le fichier d'une police, demandé à Google une seule fois puis gardé sur la machine |
 | `projet_zones.py` | Où est chaque chose dans le panneau Projet |

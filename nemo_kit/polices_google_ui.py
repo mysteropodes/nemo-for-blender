@@ -26,10 +26,15 @@ def _base(p):
     return re.split(r"[/\\]", p)[-1]
 
 
-def dans_le_projet(nom, s):
-    """La même, déjà dans le projet : elle sert même sans réseau, même venue d'une autre machine"""
+def unie(f):
+    """Ses lettres ont-elles été refaites d'un seul tenant ? Celles posées avant la version qui les refait sont restées comme Google les donne"""
+    return re.split(r"[/\\]", f.filepath)[-2:-1] == [G.UNIES]
+
+
+def dans_le_projet(nom, s, brute=False):
+    """La même, déjà dans le projet : elle sert même sans réseau, même venue d'une autre machine. brute : telle que Google la donne"""
     n = G.fichier(nom, s)
-    return next((f for f in bpy.data.fonts if f.packed_file and f.library is None and _base(f.filepath) == n), None)
+    return next((f for f in bpy.data.fonts if f.packed_file and f.library is None and _base(f.filepath) == n and unie(f) != brute), None)
 
 
 def charge(chemin):
@@ -62,19 +67,21 @@ def veut(nom, s):
     S["voulu"], S["dit"] = (nom, s), ""
     f = dans_le_projet(nom, s)
     if f is None:
-        p = os.path.join(dossier(), G.fichier(nom, s))
+        p = os.path.join(dossier(), G.UNIES, G.fichier(nom, s))
         if os.path.isfile(p):
             try:
                 f = charge(p)
-            except RuntimeError:                        # abîmé : le redemander la prochaine fois
-                os.remove(p)
+            except RuntimeError:
+                G.jette(dossier(), nom, s)
                 S["dit"] = "Cette police est illisible : la choisir à nouveau"
                 return
+    if f is None and not en_ligne() and not os.path.isfile(os.path.join(dossier(), G.fichier(nom, s))):
+        f = dans_le_projet(nom, s, brute=True)
+        if f is None:
+            S["dit"] = HORS_LIGNE
+            return
     if f is not None:
         return _pose(f)
-    if not en_ligne():
-        S["dit"] = HORS_LIGNE
-        return
     t = S.get("travail")
     if t is None or not t.occupe:
         S["travail"] = G.Travail(dossier(), nom, s)     # sinon il partira quand celui-là aura fini
@@ -95,7 +102,10 @@ def _attend():
         if S.get("voulu"):
             veut(*S["voulu"])
         return .1 if S.get("travail") else None
-    if t.mal:
+    f = dans_le_projet(*t.voulu, brute=True) if t.mal else None
+    if f is not None:                                   # pas de réseau : celle qui est déjà dans le projet
+        _pose(f)
+    elif t.mal:
         S["dit"] = t.mal
         if S.get("fermee"):
             _dit(t.mal)
@@ -133,12 +143,15 @@ def tout_de_suite(L, nom, style):
     f = dans_le_projet(vrai, s)
     if f is None:
         if not en_ligne() and s not in G.gardees(dossier()).get(vrai, ()):
-            raise G.Refus(HORS_LIGNE)
-        p = G.prend(dossier(), vrai, s)
+            f = dans_le_projet(vrai, s, brute=True)
+            if f is None:
+                raise G.Refus(HORS_LIGNE)
+    if f is None:
+        p = G.unie(dossier(), vrai, s)
         try:
             f = charge(p)
         except RuntimeError:
-            os.remove(p)
+            G.jette(dossier(), vrai, s)
             raise G.Refus("Cette police est illisible : la choisir à nouveau") from None
         S.clear()
     for o in L:

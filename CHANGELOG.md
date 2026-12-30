@@ -7,6 +7,11 @@
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.
+- **The shadow or the glow of a layer used as a matte** is now followed exactly: until now the matte took the whole rectangle around it.
+  Good to know: this applies to the mattes you add from now on. Choose the same matte again in the menu to bring an older one up to date.
+- **No more holes in the letters of some Google Fonts**, such as Outfit, as soon as the text had an effect or was animated letter by letter. The kit now joins the parts of each letter when it downloads the font; the weight can still be set and animated.
+  Good to know: a text already in a project keeps the font it has. Choose the font again in *Google Fonts…* to get the corrected one.
+- **A project with expressions still opens when an antivirus has removed a file of the kit**: the values stay as they were, and the kit says what is missing.
 
 ## [0.8.9] - 2026-12-30, for Mac, Windows and Linux
 

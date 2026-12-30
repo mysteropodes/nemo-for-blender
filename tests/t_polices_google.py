@@ -54,12 +54,12 @@ ok("celles qui sont là", G.gardees(U.dossier()) == {"Playfair Display": ["7i"]}
 compo(); bpy.ops.nemo_kit.add_layer(kind="TEXT", color=(1, 1, 1)); o = bpy.context.object; o.name = "Mot"; o.data.body = "Mot"; avant = o.data.font
 def ouvre(lettres=False): U.S.clear(); U.S.update(avant=[(o.name, o.data.font.name)], lettres=lettres, style="4", dit="")
 def attends():
-    for _ in range(200):
+    for _ in range(3000):
         if not U.S.get("travail"): return
         U._attend(); time.sleep(.02)
 U.en_ligne = lambda: False
 ouvre(); U.veut("Lobster", "4"); ok("sans accès en ligne : rien ne part, c'est dit", len(Z["vus"]) == 2 and "accès à Internet" in U.S["dit"] and o.data.font == avant)
-U.veut("Playfair Display", "7i"); ok("sans accès en ligne : une police gardée sert", o.data.font != avant and o.data.font.packed_file and not U.S["dit"])
+U.veut("Playfair Display", "7i"); attends(); ok("sans accès en ligne : une police gardée sert", o.data.font != avant and o.data.font.packed_file and not U.S["dit"])
 U._remet(); U._fini(); ok("annuler remet celle d'avant et enlève l'essai du projet", o.data.font == avant and len(bpy.data.fonts) == 1, list(bpy.data.fonts))
 U.en_ligne = lambda: True; Z["mode"] = "lente"
 ouvre(); U.veut("Lobster", "4"); U.veut("Pacifico", "4"); attends()

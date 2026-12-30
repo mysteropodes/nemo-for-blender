@@ -6,11 +6,13 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
+from . import police_unie
 
 FEUILLE, FICHIERS = "https://fonts.googleapis.com/css2", "https://fonts.gstatic.com/"
 MAX = 60_000_000                                        # octets : les polices chinoises et japonaises en font une dizaine de millions
 GENRES = {"s": "Sans empattements", "e": "À empattements", "t": "Titres", "m": "Manuscrites", "c": "Chasse fixe"}
 GRAISSES = {"1": "Thin", "2": "ExtraLight", "3": "Light", "4": "Regular", "5": "Medium", "6": "SemiBold", "7": "Bold", "8": "ExtraBold", "9": "Black"}
+UNIES = "unies"                                         # à côté des fichiers de Google : les mêmes, chaque lettre d'un seul tenant
 DEBUTS = b"\0\1\0\0", b"OTTO", b"true"                  # un vrai fichier de police
 _liste = {}
 
@@ -98,8 +100,12 @@ def prend(dossier, nom, s, travail=None):
         raise Refus("Impossible de joindre Google Fonts : vérifier la connexion") from None
     if not venu.startswith(FICHIERS) or b[:4] not in DEBUTS:
         raise Refus("Google Fonts a envoyé une réponse illisible")
+    return _ecrit(p, b)
+
+
+def _ecrit(p, b):
     try:
-        os.makedirs(dossier, exist_ok=True)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
         part = f"{p}.{os.getpid()}.part"
         with open(part, "wb") as f:
             f.write(b)
@@ -109,10 +115,32 @@ def prend(dossier, nom, s, travail=None):
     return p
 
 
+def unie(dossier, nom, s, travail=None):
+    """Le chemin de cette police, chaque lettre d'un seul tenant : c'est elle qu'on pose. Celle de Google reste à côté, pour régler sa graisse"""
+    p = os.path.join(dossier, UNIES, fichier(nom, s))
+    if os.path.isfile(p):
+        return p
+    with open(prend(dossier, nom, s, travail), "rb") as f:
+        b = f.read()
+    stop = lambda: travail is not None and travail.stop
+    b = police_unie.police(b, stop) or b
+    if stop():
+        raise Refus("")
+    return _ecrit(p, b)
+
+
+def jette(dossier, nom, s):
+    """Un fichier abîmé : le redemander la prochaine fois"""
+    for d in (dossier, os.path.join(dossier, UNIES)):
+        p = os.path.join(d, fichier(nom, s))
+        if os.path.isfile(p):
+            os.remove(p)
+
+
 class Travail:
     """Va chercher une police sans bloquer Blender. `chemin` une fois fini, ou `mal` : ce qui a manqué"""
 
-    def __init__(self, dossier, nom, s):
+    def __init__(self, dossier, nom, s, prend=unie):
         self.voulu, self.chemin, self.mal, self.stop = (nom, s), "", "", False
 
         def va():

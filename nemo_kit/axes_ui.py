@@ -41,9 +41,11 @@ def _demande(o, suite=None):
     nom, s, L = google(f)
     if S:
         return "Un téléchargement est déjà en cours"
+    if polices_google_ui.unie(f):                       # ses points ne sont plus ceux de sa famille : on repart du fichier de Google
+        L = [*L, int(s[0])]
     if not polices_google_ui.en_ligne() and any(f"{g}{s[1:]}" not in G.gardees(polices_google_ui.dossier()).get(nom, ()) for g in L):
         return "L'accès au réseau est coupé dans les préférences de Blender"
-    S.update(police=f.name, calques=[o.name], ici=int(s[0]) * 100, suite=suite, travaux={g * 100: G.Travail(polices_google_ui.dossier(), nom, f"{g}{s[1:]}") for g in L}, dit="")
+    S.update(police=f.name, calques=[o.name], ici=int(s[0]) * 100, suite=suite, travaux={g * 100: G.Travail(polices_google_ui.dossier(), nom, f"{g}{s[1:]}", G.prend) for g in L}, dit="")
     bpy.app.timers.register(_attend, first_interval=.1)
     return ""
 
@@ -59,9 +61,14 @@ def _attend():
             with open(t.chemin, "rb") as q:
                 autres[g] = q.read()
         if f is not None:
-            axes.famille(f, S["ici"], autres)
             L = [o for o in (bpy.data.objects.get(n) for n in S["calques"]) if o is not None and o.data.font == f]
+            if autres.pop(S["ici"], None):
+                f = bpy.data.fonts.load(S["travaux"][S["ici"]].chemin, check_existing=True)
+                if not f.packed_file:
+                    f.pack()
+            axes.famille(f, S["ici"], autres)
             for o in L:
+                o.data.font = f
                 if axes.ajoute(o, "wght"):
                     fx.rebuild(o)
                 if S["suite"]:
