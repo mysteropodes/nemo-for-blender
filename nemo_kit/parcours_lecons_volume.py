@@ -50,13 +50,13 @@ def seen():
 filming = Course("camera", "Une caméra et de la profondeur", two_planes, [
     Step("Ajoute une caméra", "Clic droit dans un endroit vide de la compo : Nouveau, puis Caméra.",
          lambda: at.canvas(), lambda: eye() is not None, yes, lambda: every(take("SELECT"), pick())),
-    Step("Passe le soleil en 3D", "Clique sur le cube de la ligne Soleil. Seuls les calques en 3D bougent avec la caméra.",
+    Step("Passe le soleil en 3D", "Clique sur le cube de la ligne Soleil : il pourra s'éloigner, et tourner dans tous les sens.",
          lambda: at.column(SUN, "cube", 20), deep, yes, lambda: every(filmed(), pick())),
     Step("Éloigne-le", "Le troisième nombre de Position est la profondeur. Tire-le vers la droite : le soleil recule.",
          lambda: at.value(SUN, LOC), far, None, lambda: every(filmed(True), show(SUN, LOC))),
     Step("Prends la caméra en main", "Clique sur cet outil. Sa touche : ‹C›, la souris sur la compo.",
          lambda: at.tool("CAMERA"), hold, lambda was, now: now in ("ORBIT", "PAN", "DOLLY") and now != was, lambda: filmed(True)),
-    Step("Tourne autour", "Tire dans la compo : la caméra tourne. La colline est restée à plat, elle ne bouge pas.",
+    Step("Tourne autour", "Tire dans la compo : la caméra tourne. Le soleil, plus loin, se décale par rapport à la colline.",
          lambda: at.framed(), seen, None, lambda: every(filmed(True), take("ORBIT"))),
 ], end="La position de la caméra s'anime comme celle d'un calque. ‹C› passe d'un mouvement à l'autre.", tip="Placer des calques en profondeur et tourner autour")
 
