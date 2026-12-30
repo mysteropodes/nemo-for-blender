@@ -32,7 +32,7 @@ def lit(p):
         return None
 
 
-def _remet(d, racine):
+def remet(d, racine):
     """Ce que la copie n'a pas : les images peintes et pas enregistrées, et le dossier du vrai projet pour les chemins courts que Blender ne connaît pas"""
     for nom, f in lit(os.path.join(d, LISTE)) or ():
         i = bpy.data.images.get(nom)
@@ -116,7 +116,7 @@ def fait(d):
     if hasattr(os, "nice"):
         os.nice(5)                                      # le Blender où l'on travaille passe avant
     t = lit(os.path.join(d, TRAVAIL))
-    _remet(d, t["racine"])
+    remet(d, t["racine"])
     suivi = Suivi(d, t["liste"])
     bpy.app.handlers.render_write.append(suivi.image)
     rendu_2d.REPRISE.append(suivi.reprend)

@@ -156,6 +156,11 @@ def _ready(s, w, q, out):
     _start(s, w, q, path)
 
 
+def _film(s, q):
+    if not rendu_2d.fait(s, q.kind, *(export.pick(q, k) for k in ("moteur", "image", "size"))):
+        bpy.ops.render.render(animation=True, scene=s.name)
+
+
 def _start(s, w, q, out):
     try:
         if q.kind == "SOUND":
@@ -165,8 +170,7 @@ def _start(s, w, q, out):
                 export.mix(s, out, q)
             done("DONE")
         elif bpy.app.background:
-            if not rendu_2d.fait(s, q.kind, *(export.pick(q, k) for k in ("moteur", "image", "size"))):
-                bpy.ops.render.render(animation=True, scene=s.name)
+            _now.get("par", _film)(s, q)
             done("DONE")
         else:
             avant_rendu.accorde(s)
@@ -191,13 +195,13 @@ def pris():
     return FOND[0].pris() if FOND else set()
 
 
-def once(context, q, path):
-    """L'export direct : comme un élément de la file, sans y entrer. Les réglages de la compo reviennent à la fin"""
+def once(context, q, path, par=_film):
+    """L'export direct : comme un élément de la file, sans y entrer. Les réglages de la compo reviennent à la fin. par : ce qui écrit les images, sans fenêtre (rendu_partage_fils.py)"""
     if busy():
         return False
     _last["state"] = ""
     s, w = context.scene, context.window_manager.windows[0] if bpy.app.background else context.window
-    _now.update(scene=s.session_uid, once=True, t=time.time(), keep=_keep(s), seen=False)
+    _now.update(scene=s.session_uid, once=True, par=par, t=time.time(), keep=_keep(s), seen=False)
     _ready(s, w, q, lambda: path)
     return _last["state"] != "FAIL" if not _now else True
 

@@ -96,8 +96,8 @@ def _avant(scene, *_a):
             _film[0].rate = e
 
 
-def _passage(s):
-    """Une scène vide qui a le son, la durée et les réglages de fichier de la compo"""
+def passage(s, moteur=NOM):
+    """Une scène vide qui a le son, la durée et les réglages de fichier de la compo. moteur : celui qui donnera les images"""
     q = s.copy()
     q.name = "NEMO 2D · export"
     q[SOI] = s.session_uid
@@ -110,20 +110,22 @@ def _passage(s):
         q.collection.objects.unlink(o)
     q.collection.objects.link(s.camera)
     r, v = q.render, q.view_settings
-    r.engine = NOM
+    r.engine = moteur
     r.use_compositing = r.use_motion_blur = False
     v.view_transform, v.look, v.exposure, v.gamma, v.use_curve_mapping = "Standard", "None", 0, 1, False      # les couleurs de la compo sont déjà dans l'image
     return q
 
 
-def ecrit(s):
-    """Tout le film de cette compo, dont les réglages de fichier sont déjà en place → None, ou l'erreur qui l'a arrêté"""
-    x, p = Film(s, s.frame_start, s.frame_end), None
+def ecrit(s, plage=None):
+    """Tout le film de cette compo, dont les réglages de fichier sont déjà en place → None, ou l'erreur qui l'a arrêté. plage : ces images seulement (première, dernière)"""
+    a, b = plage or (s.frame_start, s.frame_end)
+    x, p = Film(s, a, b), None
     _film[:] = [x]
     bpy.utils.register_class(AK_Moteur2D)
     bpy.app.handlers.render_pre.append(_avant)
     try:
-        p = _passage(s)
+        p = passage(s)
+        p.frame_start, p.frame_end = a, b
         bpy.ops.render.render(animation=True, scene=p.name)
     except RuntimeError as e:
         return x.rate or e

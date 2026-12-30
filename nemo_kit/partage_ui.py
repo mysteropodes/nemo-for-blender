@@ -4,6 +4,7 @@ from bpy.props import EnumProperty, IntProperty, StringProperty
 from . import decor_marques, partage_code, partage_entree, partage_messages, partage_session as PS, remarques_ui
 from .reperes import partout
 
+VOLETS = []                                             # ce que d'autres fichiers ajoutent sous la liste des personnes : (place, contexte, session)
 ROLES = {"modifier": "Peut modifier", "commenter": "Peut commenter"}
 
 
@@ -133,6 +134,8 @@ def dessine(l, context):
             c.label(text="n'a pas ouvert de passage")
     _attendent(l, s)
     _personnes(l, s)
+    for f in VOLETS:
+        f(l, context, s)
     if s.dit:
         l.label(text=s.dit)
     n = len(s.manque) + (s.cours is not None)

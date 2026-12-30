@@ -13,6 +13,7 @@ from .reperes import gesture
 PAS, CALCUL, VIF, PATIENCE, PRESENTE = .05, .35, .08, 60.0, 15.0        # secondes : entre deux passages, entre deux recherches de changements, entre deux positions envoyées, avant de renoncer quand plus rien ne part, pour se présenter
 MODES = {"OBJECT", "PAINT_GREASE_PENCIL"}
 _session, VOIR = [None], []                             # VOIR : appelés quand l'écran est à redessiner
+VERSION = [""]                                          # le Nemo Kit d'ici, une fois le rendu à plusieurs chargé
 dernier = [""]                                          # ce qu'il reste à dire d'une session finie
 
 
@@ -31,6 +32,7 @@ class Session:
         self.calcul, self.vif, self.vu, self.annulee, self.pose, self.souris, self.cours, self.valeurs = 0.0, 0.0, None, False, False, None, None, {}
         self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
         self.depart, self.depart_a = {}, None           # où étaient les calques choisis au début du geste
+        self.rendu, self.prets = VERSION[0] if hote else "", {}        # rendre à plusieurs (rendu_partage.py) : le Nemo Kit de l'hôte s'il sait le faire ; {qui prête son ordinateur: son Nemo Kit}
         self.souffle = 0.0                              # pas de message lu avant
         self.envois, self.envoye, self.bilan, self.bilans, self.redits, self.redemandes = 0, 0.0, 0.0, 0, set(), {}        # voir partage_bilan.py
         self.a_noter, self.defait, self.dus, self.borne = False, False, 0, 0         # voir partage_pas.py

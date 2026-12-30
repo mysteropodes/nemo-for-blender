@@ -14,6 +14,7 @@ from . import export, machine, rangement, renders
 from .rangement import vivant
 from .rendu_fond_fils import COPIE, ETAT, LISTE, STOP, TRAVAIL, lit, note
 
+A_PLUSIEURS = []                                        # rempli par rendu_partage.py : (dossier, travail) → un travail que d'autres machines partagent, ou None
 LOTS = []                                               # les travaux, du plus ancien au plus récent
 FIN = {}                                                # comment s'est fini le dernier : fichier, état, pourquoi
 VIVANTS = {"RUN", "NEXT"}
@@ -36,10 +37,7 @@ class Lot:
         note(os.path.join(self.d, TRAVAIL), self.t)
 
     def part(self):
-        a = [bpy.app.binary_path, "--background", *_carte(), "--enable-autoexec" if self.t["pilotes"] else "--disable-autoexec", os.path.join(self.d, COPIE), "--python-exit-code", "1", "--python-expr",
-             f"import addon_utils, importlib; addon_utils.enable({__package__!r}); importlib.import_module({__package__ + '.rendu_fond_fils'!r}).fait({self.d!r})"]
-        with open(os.path.join(self.d, "journal.txt"), "wb") as j:
-            self.p = subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=j, stderr=j, **(machine.HUSH or {"start_new_session": True}))
+        self.p = lance(self.d, "rendu_fond_fils", self.t["pilotes"])
         self.t["pid"] = self.p.pid
         self.ecrit()
 
@@ -90,6 +88,14 @@ class Lot:
         if self in LOTS:
             LOTS.remove(self)
         shutil.rmtree(self.d, ignore_errors=True)
+
+
+def lance(d, module, pilotes=False, copie=True):
+    """Un second Blender sans fenêtre, qui fait le travail du dossier d. copie : il ouvre d'abord la copie du projet"""
+    a = [bpy.app.binary_path, "--background", *_carte(), "--enable-autoexec" if pilotes else "--disable-autoexec", *([os.path.join(d, COPIE)] if copie else []), "--python-exit-code", "1", "--python-expr",
+         f"import addon_utils, importlib; addon_utils.enable({__package__!r}); importlib.import_module({__package__ + '.' + module!r}).fait({d!r})"]
+    with open(os.path.join(d, "journal.txt"), "wb") as j:
+        return subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=j, stderr=j, **(machine.HUSH or {"start_new_session": True}))
 
 
 def _carte():
@@ -157,13 +163,13 @@ def _peintes(d):
     note(os.path.join(d, LISTE), L)
 
 
-def _copie(f):
+def copie(f, **k):
     """Sans la vignette du fichier : Blender la dessine à chaque enregistrement, et c'est le plus long"""
     p = bpy.context.preferences
     sale, v = p.is_dirty, p.filepaths.file_preview_type
     p.filepaths.file_preview_type = "NONE"
     try:
-        bpy.ops.wm.save_as_mainfile(filepath=f, copy=True, check_existing=False)
+        bpy.ops.wm.save_as_mainfile(filepath=f, copy=True, check_existing=False, **k)
     finally:
         p.filepaths.file_preview_type, p.is_dirty = v, sale
 
@@ -180,8 +186,8 @@ def confie(context, L):
         t = {"maitre": os.getpid(), "pid": 0, "racine": os.path.dirname(bpy.data.filepath), "pilotes": permis(context.scene), "projet": bpy.data.filepath,
              "liste": [{"scene": s.name, "choix": _choix(q), "fichier": f} for s, q, f in L]}
         _peintes(d)
-        _copie(os.path.join(d, COPIE))
-        lot = Lot(d, t)
+        copie(os.path.join(d, COPIE))
+        lot = next((l for f in A_PLUSIEURS if (l := f(d, t)) is not None), None) or Lot(d, t)
         lot.ecrit()
     except (OSError, RuntimeError) as e:
         shutil.rmtree(d, ignore_errors=True)
@@ -300,7 +306,13 @@ def retrouve():
             continue
         if t and t["maitre"] != os.getpid() and vivant(t["maitre"]):
             continue
-        if t and vivant(t["pid"]) and not os.path.exists(os.path.join(d, STOP)):
+        if t and t.get("partage"):                      # les autres machines ne sont plus là : celle-ci le refait seule. Prêtée, elle n'a plus rien à y faire
+            if t.get("recu") and not vivant(t["pid"]):
+                shutil.rmtree(d, ignore_errors=True)
+            elif not vivant(t["pid"]):
+                LOTS.append(Lot(d, {**t, "partage": False, "maitre": os.getpid(), "pid": 0}))
+                LOTS[-1].ecrit()
+        elif t and vivant(t["pid"]) and not os.path.exists(os.path.join(d, STOP)):
             l = Lot(d, {**t, "maitre": os.getpid()})
             l.ecrit()
             LOTS.append(l)
