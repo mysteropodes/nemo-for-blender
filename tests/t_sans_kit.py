@@ -213,9 +213,9 @@ def compo_exposee():      # réglages exposés : un texte, une couleur et une pl
 def petits_manques():      # écart, exposant, petites majuscules et retraits ; un tableau lu dans une expression ; une vidéo échangée sur un exemplaire
     import subprocess
     from bl_ext.user_default.nemo_kit import expose as ex, expose_habit as eh, footage
-    a = lay("TEXT", "fin", y=.7, s=.14); a.data.body = "12 m2 AVA\nUn alinea"; C.view_layer.update(); T.pick(C, [a]); print("FIN", A.letters_fine(do="SUP", first=5, last=5), A.letters_fine(do="CAPS", first=11, last=19), A.letters_gap(first=7, gap=-200), A.paragraph(first=60, left=20, right=0, before=40))
+    a = lay("TEXT", "fin", y=.52, s=.12); a.data.body = "12 m2 AVA\nUn alinea"; C.view_layer.update(); T.pick(C, [a]); print("FIN", A.letters_fine(do="SUP", first=5, last=5), A.letters_fine(do="CAPS", first=11, last=19), A.letters_gap(first=7, gap=-200), A.paragraph(first=60, left=20, right=0, before=40))
     with open(D + "/prix.csv", "w") as f: f.write("Nom,Prix\nThe,3\nCafe,12\n")
-    print("TABLEAU", A.import_footage(filepath=D + "/prix.csv")); b = lay("TEXT", "prix", y=0, s=.16); print("EXPR", expr_commandes.put(b, exprs.TEXT, 'footage("prix.csv").sourceData[time < .5 ? 0 : 1].Nom + " " + footage("prix.csv").dataValue([1, 1])'))
+    print("TABLEAU", A.import_footage(filepath=D + "/prix.csv")); b = lay("TEXT", "prix", y=-.08, s=.12); print("EXPR", expr_commandes.put(b, exprs.TEXT, 'footage("prix.csv").sourceData[time < .5 ? 0 : 1].Nom + " " + footage("prix.csv").dataValue([1, 1])'))
     for n, c in (("un", "testsrc=s=160x90:r=25:d=2"), ("deux", "testsrc2=s=160x90:r=50:d=2")): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", c, "-c:v", "mjpeg", "-q:v", "2", D + f"/{n}.mov"], check=True)
     P, B, cl = _deux(); C.window.scene = B; sc.frame_set(1); footage.add_image(C, D + "/un.mov"); m = C.object; layers.sync_stack(B); e, non = ex.add(B, [(m, "IMG", None)]); print("EXPOSE", non); C.window.scene = P; k, q = cl.place(C, B, frame=1), cl.place(C, B, frame=1); k.location.x, k.location.y, q.location.x, q.location.y = -.8, -.6, .8, -.6; k.scale = q.scale = (.6, .6, 1); cl.settle(P)
     i, _ = footage.load(D + "/deux.mov", False); eh.give(q, e, i); C.view_layer.update(); cl.settle(P)
