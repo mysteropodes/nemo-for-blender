@@ -3,11 +3,12 @@ import os
 import bpy
 from . import ambiance, ambiance_ui, eclairage, modele3d, modele3d_temps as temps, modele3d_ui, panes, parcours_lieux as at
 from .decor_marques import modele
-from .parcours_gestes import Course, S, Step, is_picked, pick, playing, yes
+from .parcours_gestes import Course, S, Step, every, is_picked, pick, playing, show, yes
 from .parcours_lecons_088 import PROPS
 from .parcours_lieux import obj
 
 FUSEE = "Fusée"
+TOUR = f'["{eclairage.TOUR}"]'                           # la ligne « Rotation » de l'image d'ambiance, dans la timeline
 FICHIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fusee.glb")      # faite par outils/fusee.py
 
 
@@ -58,6 +59,6 @@ model = Course("modele3d", "Un modèle 3D dans la compo", decollage, [
          lambda: at.label(nom()), lambda: bool(ambiance.du(S())) and ambiance.du(S()).select_get(), yes, fusee),
     Step("Change la lumière", "Clique sur Couchant : la fusée est éclairée par ce ciel, et le reflète.",
          lumiere, lambda: eclaire("ak_ambiance_nom"), None, image),
-    Step("Tourne-la", "Tire Rotation : la lumière fait le tour de la fusée.",
-         lumiere, lambda: eclaire(eclairage.TOUR), None, image),
+    Step("Tourne-la", "Tire la valeur de Rotation, dans la timeline : la lumière fait le tour de la fusée.",
+         lambda: at.value(nom(), TOUR), lambda: eclaire(eclairage.TOUR), None, lambda: every(image(), show(nom(), TOUR))),
 ], end="Pour le tien, glisse un fichier .glb, .gltf, .fbx ou .obj dans la compo.", tip="Une fusée animée, sa vitesse, et l'image qui l'éclaire")

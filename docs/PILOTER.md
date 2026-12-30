@@ -218,6 +218,7 @@ o.name = "Card"
 | cut with a mask | `nemo.masque(o, [(800, 400), (1100, 400), (1100, 700)])`, with `nemo.py` loaded as above |
 | import a file | `O.import_footage(filepath="/path/logo.svg")`: its layers, in a folder of the open comp |
 | import a `.fla` | the same command: each scene and each symbol becomes a comp, and `bpy.context.window.scene` is the first scene |
+| import a 3D model | `O.modele3d(filepath="/path/robot.glb")`: `.glb`, `.gltf`, `.fbx` or `.obj`. The layer is the active object, and an environment image lights it if the comp has no light. It moves, turns and takes keyframes like any 3D layer. `o.ak_m3d_anim = "Walk"` (an animation of the file), `o.ak_m3d_vitesse = 150` (in %), `o.ak_m3d_boucle = False`; `O.modele3d_regle(do="HERE")` starts it at the current frame |
 | show the panel tabs as icons | `O.tabs_icons()`: a second time brings the text back |
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |
@@ -250,6 +251,7 @@ o.name = "Card"
 | zoom at a steady speed | the two selected scale keyframes, then `O.keys_zoom()`: the size is multiplied by the same amount on every frame, from 0.8.8 on |
 | give grain to a gradient | on the Gradient effect, `gforce` (0 to 100), `gpoint` (size of the dots, in pixels) and `gtirage` (another draw), from 0.8.8 on |
 | light 3D layers | select them, then `bpy.ops.nemo_kit.lumiere(genre="SPOT")` (`POINT`, `SUN`). `o["ak_intensite"]` on the light and `o["ak_ambiance"]` on a layer, in %, take keyframes. `bpy.ops.nemo_kit.eclaire(do="LIT")` lights the selected layers or not; `do="SHADOW"` says whether they cast a shadow |
+| light with an environment image | `bpy.ops.nemo_kit.ambiance(nom="interior")` (`studio`, `city`, `courtyard`, `forest`, `sunrise`, `sunset`, `night`), or `filepath="/path/sky.hdr"`. It lights 3D models, not flat layers. On that layer, `o["ak_intensite"]` (in %) and `o["ak_ambiance_tour"]` (in degrees) take keyframes; `o.ak_ambiance_montre = True` shows the image behind the layers |
 | blur what is far from the focus | `bpy.ops.nemo_kit.profondeur(do="HERE")` keeps the active layer sharp; `do="ON"`, `do="OFF"`. Strength: `camera.data.ak_flou`, in % of the comp's width. After `do="FREE"`, `camera["ak_nette"]`, in pixels, takes keyframes |
 | use light proxies for heavy videos while working | with a window: `bpy.ops.nemo_kit.legeres(do="HEAVY")`; a smaller copy is made in the background and stands in for the video in the view. The saved project and exports keep the original. `do="CLEAR"` deletes them |
 | make a text write itself, stroke by stroke | put the playhead where it starts, then `O.write_text()`: two keyframes on *Written up to*. `o["fx1_reperes"] = 2.0; o.update_tag()` also draws the numbered arrows, from 0.8.8 on |

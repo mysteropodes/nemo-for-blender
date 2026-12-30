@@ -16,6 +16,9 @@ def a_(x, d):
 def clic_a(x, d): return [lambda: ev(a_(x, d)[0] - 2, a_(x, d)[1]), rien, lambda: clic(*a_(x, d))]
 
 
+def du_bas(x, d):
+    """Comme clic_a, compté depuis le bas : le haut du volet peut avoir défilé"""
+    p = lambda: (r().rects[0][0] + x * bpy.context.preferences.system.ui_scale, r().rects[0][1] + d * bpy.context.preferences.system.ui_scale); return [lambda: ev(p()[0] - 2, p()[1]), rien, lambda: clic(*p())]
 def coin_du(bas=False, marge=26):
     """Un coin du calque encadré, sans la marge du cadre : en haut à droite, ou en bas à gauche"""
     x0, y0, x1, y1 = r().rects[0]; return (x0 + marge, y0 + marge) if bas else (x1 - marge, y1 - marge)
@@ -158,7 +161,7 @@ JEU = {
     "effets_vite": [tire_flou(1), [titre, rien, rien, *t("D", **CLE)], [titre, rien, rien, *t("DEL")], tire_flou(1)],
     "matiere3d": [cl(), clic_a(165, 194), clic_a(12, 105), clic_a(102, 278), [geste(lambda: tire(*a_(198, 72), -60, 0))]],
     "rendu": [clic_a(120, 40), clic_a(120, 40), [*clic_a(60, 136), rien, rien, rien, lambda: ev(a_(60, 178)[0], a_(60, 178)[1]), rien, lambda: ev(*a_(60, 181)), rien, shot(f"{N}_menu"), lambda: clic(*a_(60, 181))], clic_a(20, 96)],
-    "modele3d": [cl(), deroulant(177, 42, 72), [geste(lambda: tire(*a_(177, 62), 40, 0))], cl(), cl(), clic_a(165, 262), [geste(lambda: tire(*a_(177, 62), 60, 0))]],
+    "modele3d": [cl(), deroulant(177, 42, 72), [geste(lambda: tire(*a_(177, 62), 40, 0))], cl(), cl(), du_bas(165, 48), gl(60)],
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
     "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte(), flotte()],

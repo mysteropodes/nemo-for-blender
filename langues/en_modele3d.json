@@ -71,7 +71,7 @@
 "Change la lumière": "Change the light",
 "Clique sur Couchant : la fusée est éclairée par ce ciel, et le reflète.": "Click Sunset: this sky now lights the rocket, and shows in its reflections.",
 "Tourne-la": "Turn it",
-"Tire Rotation : la lumière fait le tour de la fusée.": "Drag Rotation: the light goes around the rocket.",
+"Tire la valeur de Rotation, dans la timeline : la lumière fait le tour de la fusée.": "Drag the value of Rotation, in the timeline: the light goes around the rocket.",
 "Pour le tien, glisse un fichier .glb, .gltf, .fbx ou .obj dans la compo.": "For your own, drag a .glb, .gltf, .fbx or .obj file into the comp.",
 "Une fusée animée, sa vitesse, et l'image qui l'éclaire": "An animated rocket, its speed, and the image that lights it"
 }

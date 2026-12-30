@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 **New**
+- **3D models in a comp**: drop a `.glb`, `.gltf`, `.fbx` or `.obj` file on the comp, or *Import*, *3D Model*. The model becomes a layer: move it, turn it, give it keyframes, an opacity, a blend mode, effects, one of the ready-made looks. If the file has animations, the *3D Model* panel picks one, sets its speed and makes it loop. The project keeps the model: no need to hold on to the file.
+  Good to know: a model cannot take a matte or be one; pre-compose it first, then give the matte to that comp. In a comp that shows a 3D scene, import the model into that scene.
+- **Environment image**: an image all around the comp lights the 3D models and shows in their reflections. Eight are ready to use (interior, studio, city, courtyard, forest, sunrise, sunset, night), or choose your own HDR or EXR. Its strength and rotation take keyframes, and *Show Image* puts it behind the layers. Flat layers keep their colors. A model that arrives in a comp without any light gets one by itself.
+- **A new guided lesson**, *A 3D Model in the Comp*, with a small animated rocket.
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
 
 **Fixed**
