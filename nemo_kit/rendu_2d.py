@@ -36,8 +36,8 @@ def voulu(s, genre, choix, image, taille):
     return None if bibliotheque() else "pas de moteur 2D pour cet ordinateur"
 
 
-def fait(s, *choix):
-    """choix : comme voulu(). Essaie d'écrire tout le film par le moteur 2D → vrai s'il est écrit. Sinon, à Blender de le faire"""
+def fait(s, *choix, plage=None):
+    """choix : comme voulu() ; plage : ces images seulement. Essaie d'écrire tout le film par le moteur 2D → vrai s'il est écrit. Sinon, à Blender de le faire"""
     raison = voulu(s, *choix)
     essai = raison is None
     if essai:
@@ -45,7 +45,7 @@ def fait(s, *choix):
             f(True)
         try:
             from . import film_2d
-            raison = film_2d.ecrit(s)
+            raison = film_2d.ecrit(s, plage)
         except Exception as e:                          # un refus, ou un défaut du moteur : le film se fait quand même
             raison = e
         for f in ESSAI:

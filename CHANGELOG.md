@@ -4,6 +4,8 @@
 
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **A render shared between several computers**: when you work together on a project, the others can lend you their computer. In *Together*, they click *Lend My Computer for Renders*; on your side, check *Render with the computers lent* in the *Render* tab or in the export. Each computer renders its own frames, never the same one twice, and the movie is made on yours, with the sound. If someone leaves, the frames they gave stay and the others do the rest.
+  Good to know: only the person who shares the project can start one. A project with a simulation, a Rive layer or a file over 1 GB still renders on your computer alone. Two different graphics cards may give slightly different colors.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.

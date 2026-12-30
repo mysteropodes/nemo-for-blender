@@ -76,8 +76,8 @@ S.nettoie([s, g], med); ok("une simulation ne garde pas un dossier d'ailleurs", 
 oublis = [f"{k}.{p.identifier}" for k in S.SORTES for t in [bpy.data.bl_rna.properties[k].fixed_type] for p in t.properties if p.type == "POINTER" and p.fixed_type.identifier in ("PointCache", "RigidBodyWorld", "LibraryWeakReference", "SequenceEditor") and p.fixed_type.identifier not in S._menent()]; ok("Blender dit lui-même où sont les chemins", not oublis and len(S._menent()) > 100, oublis)
 bpy.data.node_groups.remove(g); bpy.ops.rigidbody.world_remove()
 # ce que chacun a le droit de dire
-TOUS = {"salut", "porte", "cle", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis", "bilan"}
-ok("l'hôte n'écoute pas ce que seul un hôte dit", not {"bienvenue", "porte", "non", "gens", "ok"} & (P.RECUS[True, "modifier"] | P.RECUS[True, "commenter"])); ok("celui qui commente ne touche pas au projet", P.RECUS[True, "commenter"] == {"salut", "cle", "media", "rem", "ici", "redis"})
+TOUS = {"salut", "porte", "cle", "bienvenue", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici", "redis", "bilan"} | {"prete", "image", "rendu_etat", "rendu", "peinte", "suite", "rendu_fin"}      # la seconde série : un rendu à plusieurs
+ok("l'hôte n'écoute pas ce que seul un hôte dit", not {"bienvenue", "porte", "non", "gens", "ok", "rendu", "peinte", "suite", "rendu_fin"} & (P.RECUS[True, "modifier"] | P.RECUS[True, "commenter"])); ok("celui qui commente ne touche pas au projet", P.RECUS[True, "commenter"] == {"salut", "cle", "media", "rem", "ici", "redis"})
 ok("chaque message est prévu", set().union(*P.RECUS.values()) == TOUS)
 # commentaires : on ne touche qu'aux siens
 from bl_ext.user_default.nemo_kit import remarques as R

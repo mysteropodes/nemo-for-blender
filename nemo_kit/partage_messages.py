@@ -110,7 +110,7 @@ def _accueil(s, n, m, droit):
     s.fil.admet(n, partage_fil.FICHIER if droit == "modifier" else 0)
     s.dit = f"{s.gens[n]['nom']} est arrivé"
     s.prepare = partage_fil.Attente(serre)
-    s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "passe": partage_entree.passe(s, n), "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, s.prepare)
+    s.fil.envoie(n, {"t": "bienvenue", "toi": n, "v": s.etat.versions(), "medias": L, "passe": partage_entree.passe(s, n), "rendu": s.rendu, "nom": os.path.basename(bpy.data.filepath) or "Projet.blend"}, s.prepare)
     dit_gens(s)
 
 
@@ -120,7 +120,7 @@ def _bienvenue(s, _n, m, b):
     p = os.path.join(s.dossier, nom + ".blend")
     q = os.path.join(s.dossier, "arrivee.blend")
     colis.desserre(b, q, COMPO)
-    s.moi = int(m["toi"])
+    s.moi, s.rendu = int(m["toi"]), _mots(m.get("rendu", ""))[:20]
     partage_entree.retient(s, m.get("passe"))
     garde = os.path.join(s.dossier, "Avant de rejoindre.blend") if bpy.data.is_dirty and not bpy.app.background else ""
 
