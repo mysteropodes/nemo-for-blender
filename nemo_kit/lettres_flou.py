@@ -1,9 +1,10 @@
 """Le flou de chaque lettre, donné par les animateurs de texte. Les lettres le portent jusqu'au bout de la pile ; là, chaque lettre floue devient une petite grille à la vraie cloche (fx_flou)"""
-from . import fx_flou, fx_pile, lettres_etirees
+from . import caches, fx_flou, fx_pile, lettres_etirees
 from .fx_geo import join, split
 from .fx_noeuds import drive
 from .fx_plus import N
 from .langue import fr
+from .mattes_lettres import FLOUE
 from .text_lu import KIND, SPEC, used
 from .text_noeuds import A, COL, _named, _store, _tree, inputs
 
@@ -22,7 +23,15 @@ def _fond_etire(net, geo, I):
     return _fond(net, geo, I, True)
 
 
-def _fond(net, geo, I, etire=False):
+def _fond_cache(net, geo, I):
+    return _fond(net, geo, I, False, True)
+
+
+def _fond_etire_cache(net, geo, I):
+    return _fond(net, geo, I, True, True)
+
+
+def _fond(net, geo, I, etire=False, cache=False):
     """Les lettres nettes telles quelles ; les floues, une par une, chacune sur sa grille"""
     lit = lambda n, k: net("GeometryNodeInputNamedAttribute", {"Name": n}, data_type=k).outputs["Attribute"]
     pose = lambda g, n, v, k="FLOAT": net("GeometryNodeStoreNamedAttribute", {0: g, "Name": n, "Value": v}, data_type=k, domain="POINT").outputs[0]
@@ -49,6 +58,8 @@ def _fond(net, geo, I, etire=False):
         voile = net("GeometryNodeSampleNearestSurface", {"Mesh": une, "Value": lit(lettres_etirees.RESTE, "FLOAT"), "Sample Position": ou}, data_type="FLOAT").outputs[0]
         g = pose(g, lettres_etirees.RESTE, voile)
     g = pose(g, "ak_l0", zone.outputs["Index"], "INT")
+    if cache:                                              # sous un cache, la découpe doit reconnaître ces grilles
+        g = pose(g, FLOUE, True, "BOOLEAN")
     g = net("GeometryNodeSetMaterial", {"Geometry": g, "Material": I["Matière"]}).outputs[0]
     g = net("GeometryNodeSwitch", {0: net.math("GREATER_THAN", net("GeometryNodeAttributeDomainSize", {0: une}).outputs["Face Count"], 0), 2: g}, input_type="GEOMETRY").outputs[0]            # une lettre nette ou une espace
     net.tree.links.new(g, [s for s in bout.inputs if s.type == "GEOMETRY"][-1])                   # son nom suit la langue de Blender
@@ -72,5 +83,7 @@ def fin(o, mat):
     """Tout au bout de la pile"""
     if on(o):
         m = o.modifiers.new(NOM, "NODES")
-        m.node_group, m.show_in_editmode = _tree("Flou des lettres étirées", [("Matière", "Material")], _fond_etire) if lettres_etirees.on(o) else _tree("Flou des lettres", [("Matière", "Material")], _fond), False
+        etire, cache = lettres_etirees.on(o), bool(caches.live(o))
+        body = (_fond_etire_cache if cache else _fond_etire) if etire else _fond_cache if cache else _fond
+        m.node_group, m.show_in_editmode = _tree("Flou des lettres" + " étirées" * etire + " sous un cache" * cache, [("Matière", "Material")], body), False
         inputs(m)["Matière"].value = mat

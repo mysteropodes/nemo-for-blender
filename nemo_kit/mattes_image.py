@@ -1,6 +1,6 @@
 """Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe. Les réglages et les menus sont dans mattes.py"""
 import bpy
-from . import dossier, legeres, plume_masque, tl_durees
+from . import dossier, legeres, mattes_lettres, plume_masque, tl_durees
 from .caches import DRAWN, every, groups, live, target
 from .comp import PX
 from .fx_noeuds import image_node
@@ -320,14 +320,14 @@ def build(o, strokes=()):
                 v = net("GeometryNodeSwitch", {0: a["Exists"], 1: 1.0, 2: v}, input_type="FLOAT").outputs[0]
             v = net("GeometryNodeSampleNearestSurface", {"Mesh": surf, "Value": v, "Sample Position": position(net)}, data_type=kind).outputs[0]
             new = net("GeometryNodeStoreNamedAttribute", {0: new, "Name": name, "Value": v}, data_type=socket, domain=dom).outputs[0]
-        if o.type == "GREASEPENCIL":
-            new = inked(net, mat, part, new)
+        new = inked(net, mat, part, new) if o.type == "GREASEPENCIL" else mattes_lettres.teinte(net, mat, part, new) if mattes_lettres.on(o) else new
         new = marks(new, "POINT" if any_soft else "FACE", True)
         if len(Q) == len(live(o)) and not any_soft:     # rien ne sert de garder ce qu'aucun cache ne montre
             acc = total(net, o, lambda n, _q: net("GeometryNodeInputNamedAttribute", {"Name": f"ak_m{n}"}, data_type="FLOAT").outputs["Attribute"])
             new = net("GeometryNodeSeparateGeometry", {0: new, 1: net.math("GREATER_THAN", acc, 0.0)}, domain="FACE").outputs[0]
         return net("GeometryNodeSetPosition", {0: new, "Offset": (0, 0, z)}).outputs[0]
-    out, rest = [], whole
+    veiled, rest = mattes_lettres.floues(net, o, whole)
+    out = [marks(veiled, "POINT")] if veiled else []
     for m in strokes:
         line, rest = net("GeometryNodeSeparateGeometry", {0: rest, 1: net("GeometryNodeMaterialSelection", {0: m}).outputs[0]}, domain="FACE").outputs
         out.append(net("GeometryNodeSetMaterial", {"Geometry": cut(line, .003), "Material": m}).outputs[0])

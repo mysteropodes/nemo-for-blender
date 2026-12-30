@@ -91,10 +91,13 @@ class Piece:
         self.halo, self.tags, self.at = halo and any(m and m.startswith("AK ") for m in names), tags, {}      # une forme masquée arrive aussi en copie, avec sa propre matière
         for k, size, key in (("ak_lettre", 1, "value"), ("ak_lcoul", 4, "color"), ("ak_gr", 1, "value")):
             q = me.attributes.get(k)
-            if q and q.domain == "POINT":
-                x = np.empty(n * size, np.float32)
+            if q and q.domain in ("POINT", "CORNER"):
+                x = np.empty(len(q.data) * size, np.float32)
                 q.data.foreach_get(key, x)
-                self.at[k] = x.reshape(n, size)
+                self.at[k] = x.reshape(-1, size)
+                if q.domain == "CORNER":                # un texte animé sous un cache : chaque point prend la valeur d'un de ses coins
+                    self.at[k] = np.zeros((n, size), np.float32)
+                    self.at[k][v] = x.reshape(-1, size)
 
 
 def pieces(o, dg):

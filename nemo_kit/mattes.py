@@ -4,7 +4,7 @@ vraiment la surface du calque, le long de leur contour : le bord reste net à to
 import json
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import dossier
+from . import dossier, mattes_lettres
 from .caches import DRAWN, groups, live, plain, target
 from .fx_noeuds import image_node
 from .mattes_image import MODE, OP, OPS, can, gradient, is_soft, loops, sources, users
@@ -23,6 +23,8 @@ def sign(o):
         out.append([q.mode, q.invert, q.op, [[x.name, is_soft(x), "bloc" if "ak_rendu" in x else "ak_trans" in x] for x in S], ramp, [img.image.name, *img.image.size] if img and img.image else 0])
         if q.dessin:
             out[-1].append("masque")
+    if mattes_lettres.on(o):                            # un texte animé caché par une version d'avant la 0.8.9 était invisible : il se refait à l'ouverture
+        out.append("lettres")
     return json.dumps(out)
 
 

@@ -1,6 +1,6 @@
 # Every file
 
-The 891 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 892 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -405,6 +405,7 @@ The comp, its layers, the effects, the render.
 | `matiere3d_projet.py` | Poser sur un objet 3D une matière faite avec les nœuds de Blender, sans quitter la compo, puis reprendre celle d'avant |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_image.py` | Caches (« track mattes ») : lire les réglages d'un calque caché, ce que vaut son cache en chaque point, et la découpe |
+| `mattes_lettres.py` | Un texte animé lettre par lettre sous un cache : redécoupées le long du cache, ses lettres gardent leur opacité, leur couleur et leur flou |
 | `media_noeuds.py` | La transparence d'un média, corrigée par quelques nœuds juste après son image, avant tous les effets |
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |

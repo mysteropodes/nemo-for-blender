@@ -679,6 +679,7 @@ l t_lettres_3d
 l t_lettres_etirees
 l t_curseur_frappe
 l t_lettres_ailleurs
+l t_lettres_cache
 f lettres_ecran
 l t_anglais_nouveautes
 l t_premiere_fois
