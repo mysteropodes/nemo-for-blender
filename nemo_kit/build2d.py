@@ -424,7 +424,7 @@ class Build:
                 q.coll = x
             else:
                 q.obj = x
-            q["mode"] = [m[0] for m in mattes_image.MODE].index(how)
+            q["mode"], q.exact = [m[0] for m in mattes_image.MODE].index(how), True
             if not seen:
                 mattes.hide(x)
         sync_stack(s)

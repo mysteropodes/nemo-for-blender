@@ -4,6 +4,10 @@
 
 **Fixed**
 - **An animated text no longer disappears under a matte**: as soon as a text had a letter animator, a track matte or a drawn mask made it invisible in the view. Its letters now keep their opacity, color, blur and movement, and the matte cuts them cleanly. Projects made with an earlier version repair themselves when they are opened.
+- **An animated text used as a matte shows what you see of it**: the opacity, color, blur and stretch of its letters now count, so a text that appears letter by letter reveals the layer below letter by letter. Until now every letter counted as fully visible.
+- **The box and the underline of a text are cut cleanly by a matte**: they faded out along the edge instead of stopping there.
+  Good to know: these two corrections apply to the mattes and masks you add from now on. The ones already in your projects keep the image they had; choose the same matte again in the menu and it is brought up to date.
+- **SVG export**: a text with a box, an underline or a blur was missing from the file when it was under a matte.
 
 ## [0.8.8] - 2026-12-30, for Mac, Windows and Linux
 

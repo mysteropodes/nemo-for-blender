@@ -680,6 +680,11 @@ l t_lettres_etirees
 l t_curseur_frappe
 l t_lettres_ailleurs
 l t_lettres_cache
+p t_caches_exacts texte
+p t_caches_exacts boites
+p t_caches_exacts boites2
+p t_caches_exacts anciens
+p t_caches_exacts exports
 f lettres_ecran
 l t_anglais_nouveautes
 l t_premiere_fois
