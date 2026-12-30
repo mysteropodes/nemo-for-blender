@@ -12,14 +12,15 @@ import traceback
 import urllib.request
 import bpy
 from bpy.props import BoolProperty
-from . import rangement
+from . import machine, rangement
 
 INDEX = "https://github.com/{}/nemo-for-blender/releases/latest/download/index.json"
 OWNER = "mysteropodes"                                              # compte GitHub du dépôt ; vide tant qu'il n'est pas publié
 DAY, MAX = 24 * 3600, 50_000_000
 # le système de ce Blender, pas celui du PC : le Blender classique tourne aussi sur un PC Windows ARM
-_puce = sysconfig.get_platform().split("-")[-1].lower()
-HERE = {"darwin": "macos", "win32": "windows"}.get(sys.platform, "linux") + "-" + {"aarch64": "arm64", "amd64": "x64", "x86_64": "x64"}.get(_puce, _puce)
+# (sur iPad, demander à sysconfig peut échouer : le fichier qu'il lit n'est pas toujours dans l'app)
+_puce = "arm64" if machine.IPAD else sysconfig.get_platform().split("-")[-1].lower()
+HERE = {"darwin": "macos", "win32": "windows", "ios": "ios"}.get("ios" if machine.IPAD else sys.platform, "linux") + "-" + {"aarch64": "arm64", "amd64": "x64", "x86_64": "x64"}.get(_puce, _puce)
 S = {"found": None, "job": None, "out": None, "say": "", "done": False}
 
 
@@ -52,6 +53,8 @@ def notes(**new):
 
 
 def url():
+    if machine.IPAD:                                    # l'index ne connaît pas de paquet pour iPad : il s'installe à la main
+        return ""
     return INDEX.format(OWNER) if OWNER or "{}" not in INDEX else ""
 
 

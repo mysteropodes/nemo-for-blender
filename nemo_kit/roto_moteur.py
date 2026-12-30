@@ -8,7 +8,7 @@ import tempfile
 import time
 import bpy
 import numpy as np
-from . import machine
+from . import ipad, machine
 from .film import Echec
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +25,8 @@ def choisi():
 
 def pret():
     """Pourquoi le détourage ne peut pas marcher ici, ou une chaîne vide"""
+    if machine.IPAD:
+        return ipad.sans_programme("Le détourage")
     if choisi():
         return ""
     if not machine.MAC:

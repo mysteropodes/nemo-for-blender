@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 import bpy
 from bpy.props import BoolProperty, EnumProperty, PointerProperty, StringProperty
-from . import actions, langue, updates
+from . import actions, langue, machine, updates
 
 PAGE = "https://github.com/{}/nemo-for-blender/issues"
 DOCS = "https://{}.github.io/nemo-for-blender/"           # l'aide en ligne : l'anglais à la racine, le français dans fr/
@@ -48,7 +48,7 @@ def versions():
     """Ce qu'on joint pour s'y retrouver : des numéros de version, jamais un nom de fichier, de dossier ou de personne"""
     v = ["Nemo Kit " + updates.mine(), "Blender " + bpy.app.version_string]
     mac = platform.mac_ver()[0]
-    v.append(("macOS " + mac if mac else platform.system() + " " + platform.release()) + " " + platform.machine())
+    v.append(("iPad" if machine.IPAD else "macOS " + mac if mac else platform.system() + " " + platform.release()) + " " + platform.machine())
     return ", ".join(v)
 
 

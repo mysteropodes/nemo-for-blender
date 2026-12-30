@@ -1,7 +1,7 @@
 """Un nombre vient de changer dans un champ de Blender : l'a-t-on tiré à la souris, ou tapé ? Blender ne le dit pas, le système si.
 Tiré, chaque calque garde son écart ; tapé, tous prennent la même valeur."""
-import ctypes as C
 import sys
+from .natif import C
 
 BAS, HAUT, TIRE, TOUCHE = 1, 2, 6, 10                   # évènements du Mac
 ENTREE, TAB = 0x0D, 0x09                                # touches de Windows

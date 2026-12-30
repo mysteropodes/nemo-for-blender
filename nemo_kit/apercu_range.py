@@ -17,7 +17,7 @@ def reglages():
 def memoire():
     """Octets que l'aperçu prend quand on le laisse choisir"""
     if not _vie["memoire"]:
-        _vie["memoire"] = apercu_place.part_memoire(apercu_place.memoire(), machine.MAC and platform.machine() == "arm64")
+        _vie["memoire"] = apercu_place.part_memoire(apercu_place.memoire(), machine.IPAD or machine.MAC and platform.machine() == "arm64")
     return _vie["memoire"]
 
 

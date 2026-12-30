@@ -1,12 +1,15 @@
 """Le moteur officiel de Rive, appelé depuis Python : ouvrir un .riv, savoir ce qu'il contient, le faire avancer, en tirer des images. Rien de Blender ici.
 La bibliothèque vient de moteur_rive/ (sources et construction). Sans elle, un calque Rive garde ses images déjà calculées, mais ne se recalcule pas."""
-import ctypes as C
 import hashlib
 import json
 import os
 import platform
 import sys
 import threading
+try:
+    from .natif import C
+except ImportError:                                     # lu hors du paquet, par un essai ou par langues/anglais.py
+    from natif import C
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 NOMS = {("darwin", "arm64"): "macos_arm64.dylib", ("linux", "x86_64"): "linux_x64.so", ("win32", "AMD64"): "windows_x64.dll"}

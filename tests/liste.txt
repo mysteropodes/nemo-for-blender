@@ -198,6 +198,7 @@ l t_peinture
 l t_reglages
 l t_ancien_nom
 l t_maj
+l t_ipad
 l t_palette
 l t_palettes
 l t_palettes_compo

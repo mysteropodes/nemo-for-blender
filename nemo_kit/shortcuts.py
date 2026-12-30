@@ -4,7 +4,7 @@ import time
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from . import ancre, apercu_lecture, caches, fx_pile, masques, panes, pivot_place, trace
-from .machine import CMD, MAC
+from .machine import APPLE, CMD
 from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
 ALL = (CMD, "alt", "shift")
@@ -26,7 +26,7 @@ TL = [*[("nemo_kit.reveal_more", k, (), {"k": k}) for k in "UEMAF"], ("nemo_kit.
       *[("nemo_kit.layer_order", k + "_ARROW", (CMD, "alt") + m, {"direction": d}) for k, m, d in (("UP", (), "UP"), ("DOWN", (), "DOWN"), ("UP", ("shift",), "TOP"), ("DOWN", ("shift",), "BOTTOM"))],
       # sur un clavier AZERTY, Blender ne reçoit pas les touches des crochets : I et O les remplacent
       *[("nemo_kit.layer_edge", k, (m,), {"mode": ("MOVE_" if m == "shift" else "TRIM_") + d}) for k, d in (("I", "IN"), ("O", "OUT")) for m in ("shift", "alt")]]
-if MAC:
+if APPLE:
     TL.append(("nemo_kit.marker", "EIGHT", ("ctrl",), {}))      # clavier sans pavé numérique
 
 

@@ -1,7 +1,6 @@
-"""Moteur JavaScript, pour les expressions et les scripts d'After. Sur Mac : JavaScriptCore, celui du système. Sous Windows et Linux : QuickJS-ng,
+"""Moteur JavaScript, pour les expressions et les scripts d'After. Sur Mac et iPad : JavaScriptCore, celui du système. Sous Windows et Linux : QuickJS-ng,
 livré avec le kit (dossier wheels, sources dans moteur). NEMO_KIT_JS=<bibliothèque> essaie QuickJS sur n'importe quelle machine ;
 NEMO_KIT_JS=kit prend celui du dossier wheels, même sur Mac."""
-import ctypes as C
 import glob
 import json
 import os
@@ -10,7 +9,8 @@ import sys
 import sysconfig
 import threading
 import zipfile
-from . import langue, rangement
+from . import langue, machine, rangement
+from .natif import C
 
 HERE = os.path.join(os.path.dirname(__file__), "js")
 _lib = None
@@ -183,7 +183,7 @@ def lib():
     global _lib
     with _verrou:
         if _lib is None:
-            kind = Mac if sys.platform == "darwin" and not os.environ.get("NEMO_KIT_JS") else Quick
+            kind = Mac if (sys.platform == "darwin" or machine.IPAD) and not os.environ.get("NEMO_KIT_JS") else Quick
             try:
                 _lib = (kind.load(), kind)
             except (OSError, AttributeError, ImportError, ValueError, StopIteration, zipfile.BadZipFile) as e:

@@ -20,9 +20,9 @@ VIVANTS = {"RUN", "NEXT"}
 
 
 def voulu():
-    """Faut-il rendre à part ? Sans fenêtre, le rendu est déjà à part"""
+    """Faut-il rendre à part ? Sans fenêtre, le rendu est déjà à part ; sur iPad, un seul Blender tourne"""
     a = bpy.context.preferences.addons.get(__package__)
-    return not bpy.app.background and bool(bpy.app.binary_path) and a is not None and a.preferences.rendu_fond
+    return not machine.IPAD and not bpy.app.background and bool(bpy.app.binary_path) and a is not None and a.preferences.rendu_fond
 
 
 class Lot:

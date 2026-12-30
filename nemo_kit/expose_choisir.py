@@ -142,7 +142,7 @@ class AK_OT_expose_choisir(bpy.types.Operator):
             return {"PASS_THROUGH"}
         if event.type == "LEFTMOUSE" and event.value == "PRESS" and o is not None:
             bpy.ops.nemo_kit.expose_calque("INVOKE_DEFAULT", layer=o.name)
-        elif event.type == "Z" and (event.oskey if machine.MAC else event.ctrl):
+        elif event.type == "Z" and (event.oskey if machine.APPLE else event.ctrl):
             return {"PASS_THROUGH"}
         return {"RUNNING_MODAL"}
 

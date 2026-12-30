@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import avant_rendu, bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, lettres, index, machine, palette, parents_lus, pen_points, renders, source_text, trace, retard, legeres
+from . import avant_rendu, bench, caches, comp, dossier, dossiers_lus, export, expr_notes, exprs, formes_coupe, fusion, fx, fx_pile, lettres, index, ipad, machine, palette, parents_lus, pen_points, renders, source_text, trace, retard, legeres
 from .aplats import color_source
 from .comp import PX
 from .fx_noeuds import image_node
@@ -473,7 +473,7 @@ class AK_OT_web(bench.Op, bpy.types.Operator):
         path = os.path.splitext(bpy.path.abspath(self.filepath))[0] + (".gif" if self.kind == "GIF" else ".json")
         if self.kind == "GIF":
             if not machine.ffmpeg():
-                self.report({"WARNING"}, "Le GIF a besoin de ffmpeg, absent de cet ordinateur. Pour l'installer, dans un terminal : " + machine.GET_FFMPEG)
+                self.report({"WARNING"}, ipad.sans_programme("Le GIF") or "Le GIF a besoin de ffmpeg, absent de cet ordinateur. Pour l'installer, dans un terminal : " + machine.GET_FFMPEG)
                 return {"CANCELLED"}
             if _gif or renders._now:
                 return self.no("Un rendu est déjà en cours")

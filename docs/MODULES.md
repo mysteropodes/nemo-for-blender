@@ -1,6 +1,6 @@
 # Every file
 
-The 892 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 894 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -66,6 +66,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
 | `image_entre.py` | Fabriquer l'image qui manque entre deux images d'un film : chercher où va chaque détail, puis faire la moitié du chemin depuis chacune des deux |
+| `ipad.py` | Ce que l'iPad ne permet pas, dit en clair : une app n'y lance pas un autre programme |
 | `kitsu_api.py` | Parler à un serveur Kitsu : se connecter par le navigateur, lire, écrire, envoyer une vidéo |
 | `kitsu_lu.py` | Ce que veulent dire les réponses de Kitsu : la taille et la durée d'un plan, la liste des tâches, les remarques et leurs dessins, chacun à son image |
 | `lasso_coupe.py` | Le lasso, côté calcul : qui est dedans, et où couper |
@@ -76,6 +77,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `maille.py` | Maillage léger d'une image : des sommets, un bord, des triangles |
 | `maille_poids.py` | Poids automatiques d'un maillage : quel os tire quel sommet, et combien |
 | `maille_trace.py` | Contour automatique d'une image détourée : sa transparence devient un polygone de peu de sommets, autour de l'image et jamais dedans |
+| `natif.py` | ctypes, ou de quoi s'en passer |
 | `pairing.py` | Quel trait devient lequel, d'un dessin à l'autre |
 | `palette_fichiers.py` | Les palettes dans des fichiers : .ase, que lisent la plupart des logiciels de dessin, .gpl (Krita, GIMP, Inkscape), .css et .txt |
 | `partage_box.py` | Demander à la box Internet d'ouvrir un passage vers cette machine, le temps d'un partage |

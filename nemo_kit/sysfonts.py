@@ -4,9 +4,9 @@ import os
 import struct
 from . import machine
 
-ROOTS = {"darwin": ("/System/Library/Fonts", "/Library/Fonts", "~/Library/Fonts"), "win32": ("C:/Windows/Fonts", "~/AppData/Local/Microsoft/Windows/Fonts")}.get(machine.KIND, ("/usr/share/fonts", "/usr/local/share/fonts", "/var/lib/flatpak/runtime/org.freedesktop.Platform", "~/.local/share/fonts", "~/.fonts"))
+ROOTS = {"ios": ("/System/Library/Fonts", "~/Documents/Fonts"), "darwin": ("/System/Library/Fonts", "/Library/Fonts", "~/Library/Fonts"), "win32": ("C:/Windows/Fonts", "~/AppData/Local/Microsoft/Windows/Fonts")}.get(machine.KIND, ("/usr/share/fonts", "/usr/local/share/fonts", "/var/lib/flatpak/runtime/org.freedesktop.Platform", "~/.local/share/fonts", "~/.fonts"))
 GENERIC = {"sans-serif": "helvetica", "serif": "times", "monospace": "menlo", "system-ui": "helvetica", "-apple-system": "helvetica", "arial": "arial"}
-if not machine.MAC:                                     # ni Helvetica ni Menlo ailleurs
+if not machine.APPLE:                                     # ni Helvetica ni Menlo ailleurs
     GENERIC.update({"monospace": "consolas" if machine.WIN else "dejavusansmono", "serif": "timesnewroman" if machine.WIN else "liberationserif"})
 WEIGHTS = ("thin", "extralight", "ultralight", "light", "regular", "book", "medium", "semibold", "demibold", "bold", "extrabold", "heavy", "black", "italic", "oblique")
 _index = None

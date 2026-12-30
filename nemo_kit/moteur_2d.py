@@ -1,9 +1,12 @@
 """Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md)."""
-import ctypes as C
 import os
 import platform
 import sys
 import numpy as np
+try:
+    from .natif import C
+except ImportError:                                     # lu hors du paquet, par un essai ou par langues/anglais.py
+    from natif import C
 
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm2_ouvre", P, (U, U)), ("nm2_erreur", U, (P, U)), ("nm2_carte", U, (P, P, U)), ("nm2_fond", None, (P, F, F, F, F)),

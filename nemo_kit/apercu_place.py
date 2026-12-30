@@ -1,8 +1,8 @@
 """Combien l'aperçu peut prendre à cette machine, en mémoire et sur le disque, et où il range ses images. Ne connaît pas Blender"""
-import ctypes
 import os
 import shutil
-from .machine import MAC, WIN
+from .machine import APPLE, IPAD, WIN
+from .natif import C as ctypes
 
 GO = 1 << 30
 SOUS = "nemo-kit-apercu"                                # notre dossier, même dans celui que l'utilisateur a choisi
@@ -24,7 +24,7 @@ def memoire():
 
 def part_memoire(total, partagee):
     """Octets pour les images gardées. partagee : la carte graphique se sert dans la mémoire de la machine (puces Apple) ; ailleurs elle a la sienne, qu'on ne connaît pas : on reste prudent"""
-    return max(GO, min(total // 4, 16 * GO) if partagee else min(total // 8, 2 * GO))
+    return max(GO, min(total // (8 if IPAD else 4), 16 * GO) if partagee else min(total // 8, 2 * GO))
 
 
 def part_disque(total):
@@ -47,7 +47,7 @@ def dossier(choisi=""):
     """Le dossier choisi, ou celui du système pour ce qui peut se refaire : il n'entre pas dans les sauvegardes"""
     if choisi:
         return os.path.join(choisi, SOUS)
-    if MAC:
+    if APPLE:
         d = os.path.expanduser("~/Library/Caches")
     elif WIN:
         d = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")

@@ -1,8 +1,8 @@
 """La largeur d'un volet dans sa zone, et la place des bords entre zones. Blender ne donne aucune commande pour la première et refuse la seconde tant que la souris est au-dessus d'une zone.
 On écrit donc deux champs dans la mémoire de Blender, ceux qu'il écrit lui-même quand on tire un bord à la souris. Leur place vient de peek (la description que Blender range dans ses fichiers), et chaque écriture est d'abord vérifiée : au moindre doute, rien n'est écrit."""
-import ctypes
 import bpy
 from . import peek
+from .natif import C as ctypes
 
 VOLETS = {"NLA_EDITOR": "UI"}                           # éditeur : la région qui doit remplir toute la zone
 BORD = 1                                                # ce qui reste à la région principale : Blender en veut au moins un point

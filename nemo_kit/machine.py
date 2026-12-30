@@ -1,6 +1,5 @@
 """Ce qui change d'un système à l'autre : touche Cmd ou Ctrl, dossiers, corbeille, ouverture d'un fichier, ffmpeg. Le reste du kit passe par ici.
-NEMO_KIT_MACHINE=win32 ou linux fait croire au kit qu'il est ailleurs, pour essayer."""
-import ctypes as C
+NEMO_KIT_MACHINE=win32, linux ou ios fait croire au kit qu'il est ailleurs, pour essayer."""
 import glob
 import ntpath
 import os
@@ -11,18 +10,25 @@ import subprocess
 import sys
 import time
 from urllib.parse import quote
+try:
+    from .natif import C
+except ImportError:                                     # lu hors du paquet, par un essai ou par langues/anglais.py
+    from natif import C
 
-KIND = os.environ.get("NEMO_KIT_MACHINE") or sys.platform
-MAC, WIN = KIND == "darwin", KIND == "win32"
-CMD = "oskey" if MAC else "ctrl"                        # la touche de commande, dans les évènements de Blender
+# le Python des Blender pour iPad se dit « darwin », comme celui du Mac : le nom de l'appareil (iPad13,4) les sépare
+KIND = os.environ.get("NEMO_KIT_MACHINE") or ("ios" if sys.platform == "darwin" and os.uname().machine.startswith(("iPad", "iPhone")) else sys.platform)
+MAC, WIN, IPAD = KIND == "darwin", KIND == "win32", KIND == "ios"
+APPLE = MAC or IPAD                                     # clavier, polices et moteur JavaScript d'Apple
+CMD = "oskey" if APPLE else "ctrl"                        # la touche de commande, dans les évènements de Blender
 HOME = os.path.expanduser("~")
+CORBEILLE = "Corbeille Nemo Kit"                        # sur iPad seulement
 GET_FFMPEG = "brew install ffmpeg" if MAC else "winget install ffmpeg" if WIN else "sudo apt install ffmpeg"
 HUSH = {"creationflags": 0x08000000} if sys.platform == "win32" else {}      # pas de fenêtre noire derrière une commande
 
 
 def words(t):
     """Un texte de l'interface, avec les touches de ce clavier"""
-    if MAC or "Cmd" not in t:
+    if APPLE or "Cmd" not in t:
         return t
     t = re.sub(r"\bCtrl ?\+ ?Cmd\b", "Ctrl", t)
     t = re.sub(r"\b(?:Cmd,? (?:ou|or) Ctrl|Ctrl,? (?:ou|or) Cmd)\b|Cmd ?或 ?Ctrl|Ctrl ?或 ?Cmd", "Ctrl", t)
@@ -89,6 +95,8 @@ def _xdg(name, other):
 
 
 def desktop():
+    if IPAD:                                            # pas de Bureau : le dossier de Blender dans l'app Fichiers
+        return documents()
     p = os.path.join(HOME, "Desktop")
     p = _known("B4BFCC3A-DB2C-424C-B029-7FE99A87C641", p) if WIN else p if MAC else _xdg("DESKTOP", p)
     return p if os.path.isdir(p) else HOME
@@ -96,13 +104,16 @@ def desktop():
 
 def documents():
     p = os.path.join(HOME, "Documents")
-    p = _known("FDD39AD0-238F-46AF-ADB4-6C85480369C7", p) if WIN else p if MAC else _xdg("DOCUMENTS", p)
+    p = _known("FDD39AD0-238F-46AF-ADB4-6C85480369C7", p) if WIN else p if APPLE else _xdg("DOCUMENTS", p)
     return p if os.path.isdir(p) else HOME
 
 
 def places():
     """Les dossiers qu'un script d'After connaît par leur nom"""
     d, m = slashes(desktop()), slashes(documents())
+    if IPAD:                                            # une app n'y voit que son propre dossier
+        lib = HOME + "/Library/Application Support"
+        return {"desktop": d, "myDocuments": m, "userData": lib, "startup": m, "commonFiles": lib, "appData": lib, "system": "/System", "trash": m + "/" + CORBEILLE}
     if MAC:
         return {"desktop": d, "myDocuments": m, "userData": HOME + "/Library/Application Support", "startup": "/Applications", "commonFiles": "/Library/Application Support",
                 "appData": "/Library/Application Support", "system": "/System", "trash": HOME + "/.Trash"}
@@ -134,6 +145,9 @@ def launch(p):
     if WIN:
         os.startfile(os.path.normpath(p) if os.path.exists(p) else p)
         return True
+    if IPAD:                                            # une adresse s'ouvre dans le navigateur ; un fichier, non
+        import webbrowser
+        return "://" in p and not p.startswith("file:") and webbrowser.open(p)
     try:
         return subprocess.run(["open" if MAC else "xdg-open", p]).returncode == 0
     except OSError:                                     # pas de xdg-open sur ce Linux
@@ -161,6 +175,11 @@ def trash(p):
         two = C.create_unicode_buffer(p + "\0")          # la liste finit par deux zéros
         op = Op(None, 3, C.cast(two, C.c_wchar_p), None, 0x40 | 0x10 | 0x4 | 0x400, 0, None, None)      # effacer, avec retour possible, sans rien demander
         return C.windll.shell32.SHFileOperationW(C.byref(op)) == 0 and not op.stopped and not os.path.lexists(p)
+    if IPAD:                                            # la vraie corbeille est fermée aux apps : un dossier à voir dans l'app Fichiers
+        d = os.path.join(documents(), CORBEILLE)
+        os.makedirs(d, exist_ok=True)
+        shutil.move(p, _free(d, os.path.basename(p)))
+        return True
     if MAC:
         os.rename(p, _free(HOME + "/.Trash", os.path.basename(p)))
         return True
@@ -181,8 +200,8 @@ def trash(p):
 
 def ffmpeg():
     """Chemin de ffmpeg, ou None. Lancé d'un clic, Blender ne voit pas toujours les dossiers du terminal"""
-    p = shutil.which("ffmpeg")
-    if p:
+    p = None if IPAD else shutil.which("ffmpeg")
+    if p or IPAD:
         return p
     if WIN:
         e = os.environ.get

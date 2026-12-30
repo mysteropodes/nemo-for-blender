@@ -1,9 +1,9 @@
 """Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place. Demandé directement à macOS ou à Windows.
 Sous Linux, Wayland ne laisse pas un programme décider : l'option « Toujours au-dessus » de la fenêtre sert à ça.
 Une place est [x, y, largeur, hauteur], bords compris, dans les unités du système."""
-import ctypes as C
 import os
 from . import machine
+from .natif import C
 
 _connues = {}                                           # fenêtre de Blender : celle du système, quand on l'a vue s'ouvrir
 

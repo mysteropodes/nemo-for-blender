@@ -3,7 +3,7 @@ import os
 import subprocess
 import bpy
 from bpy.props import EnumProperty
-from . import legeres, legeres_fils, machine, projet_ligne, temps_video
+from . import ipad, legeres, legeres_fils, machine, projet_ligne, temps_video
 from .fx_noeuds import image_node
 from .rendu_fond import redessine
 
@@ -114,6 +114,9 @@ class AK_OT_legeres(bpy.types.Operator):
             for i in L:
                 legeres.efface(i)
             self.report({"INFO"}, f"Versions légères supprimées : {len(L)}")
+        elif machine.IPAD:
+            self.report({"WARNING"}, ipad.sans_programme("Fabriquer une version légère"))
+            return {"CANCELLED"}
         else:
             L = _calques(context) if self.do == "LAYER" else _projet() if self.do == "MEDIA" else [i for i in legeres.videos() if legeres.lourde(i)]
             if not L:

@@ -4,10 +4,11 @@ import os, sys, tempfile, collections; sys.path.insert(0, os.environ["AK_TESTS"]
 from commun import *
 from bl_ext.user_default.nemo_kit import machine as M, js, scripts, keymap, shortcuts, sysfonts, langue
 print("machine :", M.KIND, "| moteur :", js.lib() and js.lib()[1].__name__)
-ok("moteur JavaScript présent", js.available())
+from bl_ext.user_default.nemo_kit import natif
+ok("moteur JavaScript présent", js.available()) if natif.LA else ok("sans ctypes, le moteur se dit absent sans erreur", not js.available())
 import bl_ext.user_default.nemo_kit.reshape as r, bl_ext.user_default.nemo_kit.fx_clip as fc
 textes = [d for c in bpy.types.Operator.__subclasses__() if (c.__module__ or "").startswith("bl_ext.user_default.nemo_kit") for d in (c.__doc__ or "", c.bl_label)]
-n = sum("Cmd" in t for t in textes); c = sum("Ctrl" in t for t in textes); ok("touches dites pour ce clavier", (n > 5) if M.MAC else (n == 0 and c > 5), (n, c))
+n = sum("Cmd" in t for t in textes); c = sum("Ctrl" in t for t in textes); ok("touches dites pour ce clavier", (n > 5) if M.APPLE else (n == 0 and c > 5), (n, c))
 # chaque touche ne fait qu'une chose par jeu de touches
 kc = bpy.context.window_manager.keyconfigs.addon; D = []
 for km in kc.keymaps:
@@ -18,7 +19,7 @@ for km in kc.keymaps:
         if key in seen and seen[key] != what: D.append((km.name, [m for m in ("ctrl", "shift", "alt", "oskey") if getattr(k, m)], k.type, k.value, seen[key], what))
         seen.setdefault(key, what)
 print("DOUBLES", len(D)); [print("  ", *d) for d in D]
-ok("aucune touche Cmd hors du Mac", M.MAC or not [k for km in kc.keymaps for k in km.keymap_items if k.oskey == True and k.idname.startswith("nemo_kit") and not k.any])
+ok("aucune touche Cmd hors du Mac et de l'iPad", M.APPLE or not [k for km in kc.keymaps for k in km.keymap_items if k.oskey == True and k.idname.startswith("nemo_kit") and not k.any])
 # chemins des scripts
 if M.WIN:
     H = M.HOME.replace("\\", "/")

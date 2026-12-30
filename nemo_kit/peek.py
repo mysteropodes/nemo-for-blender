@@ -1,11 +1,11 @@
 """Où sont les volets à l'écran : Blender ne le dit pas à Python. On lit, sans jamais écrire, la liste que la zone garde elle-même.
 La place de chaque champ vient de la description que Blender met dans chacun de ses fichiers : elle est juste quelle que soit la version. Au moindre doute, on ne lit rien."""
-import ctypes
 import os
 import re
 import struct
 import tempfile
 import bpy
+from .natif import C as ctypes, LA
 
 ACTIVE = 4                                              # le volet est affiché en ce moment
 _map = None                                             # structure : {champ : place}, ou False si la lecture n'est pas sûre
@@ -61,6 +61,8 @@ def _dna(names):
 
 def ready():
     global _map
+    if _map is None and not LA:
+        _map = False
     if _map is None:
         try:
             _map = _dna({"ARegion", "Panel", "bScreen"})
