@@ -86,7 +86,7 @@ def _fond(p, k, b, u):
 
 
 class Assets(vitrine.Vitrine):
-    panel, head, etoiles = "AK_PT_assets", 53, False
+    panel, head, etoiles = "AK_PT_assets", 73, False
 
     def __init__(self):
         super().__init__()

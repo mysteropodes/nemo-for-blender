@@ -41,6 +41,12 @@ def ecris(d=None):
         del t[k]
 
 
+def garde():
+    """Avant l'enregistrement : le ménage fait en dessinant n'est encore qu'en mémoire, il passe dans le projet"""
+    if groupe() and lis()["n"] and (propre() or json.dumps(lis(), ensure_ascii=False) != _lu["texte"]):
+        ecris()
+
+
 def oublie():
     _lu.update(texte=None, d=None)
 

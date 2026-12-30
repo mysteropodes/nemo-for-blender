@@ -325,6 +325,11 @@ def _annule(*_a):
 
 
 @persistent
+def _avant(*_a):
+    er.garde()
+
+
+@persistent
 def _ouvert(*_a):
     """Un projet enregistré dans Edit se rouvre sur la timeline"""
     er.oublie()
@@ -336,7 +341,7 @@ def _ouvert(*_a):
         _zones("DOPESHEET_EDITOR", "NODE_EDITOR", ici)
 
 
-HOOKS = (("depsgraph_update_post", _bouge), ("undo_post", _annule), ("redo_post", _annule), ("load_post", _ouvert))
+HOOKS = (("depsgraph_update_post", _bouge), ("undo_post", _annule), ("redo_post", _annule), ("load_post", _ouvert), ("save_pre", _avant))
 
 
 def register():
