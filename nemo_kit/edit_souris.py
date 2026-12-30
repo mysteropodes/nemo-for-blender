@@ -2,13 +2,14 @@
 import math
 import time
 import bpy
-from . import edit_clips as ec, edit_faire as F, edit_fondu, edit_mode as M, edit_range as er, edit_sous as S
+from . import edit_clips as ec, edit_faire as F, edit_fondu, edit_mode as M, edit_outils as O, edit_range as er, edit_sous as S
 from .edit_film import POSE
-from .edit_place import borne
+from .edit_place import GOUTTIERE, borne
 from .edit_plan import trouve
 from .reperes import T
 
 CURSEURS = {"regle": "MOVE_X", "coin": "SCROLL_XY", "port": "CROSSHAIR", "edit": "HAND", "zone": "HAND", "note": "HAND", "carte": "HAND", "clip": "HAND"}
+BORD_OEIL = GOUTTIERE - 40                              # dans l'en-tête d'une piste, l'œil est après, le cadenas juste avant
 _clic = {"t": 0.0, "x": 0, "y": 0}
 
 
@@ -31,7 +32,7 @@ def defile(dx, dy):
 
 def curseur(q, outil):
     if outil != "V":
-        return {"H": "HAND", "C": "KNIFE"}.get(outil, "CROSSHAIR")
+        return {"H": "HAND", "C": "KNIFE"}.get(outil, "DEFAULT" if M.vue.ouvert else "CROSSHAIR")
     if q[0] == "clip" and q[3]:
         return "MOVE_X"
     return "DEFAULT" if q[0] == "edit" and M.vue.ouvert else CURSEURS.get(q[0], "DEFAULT")
@@ -53,10 +54,13 @@ class AK_OT_edit_survol(_Ici, bpy.types.Operator):
     def invoke(self, context, event):
         if M.E["geste"] is None and not M.vue.vise:
             q = S.sous(er.mesure(), *pos(context, event))
-            if q != M.E["survol"]:
+            c, dit = None, M.E["conseil"]
+            if O.grand():
+                c = O.survol(q, *pos(context, event), event)
+            if q != M.E["survol"] or dit != M.E["conseil"]:
                 M.E["survol"] = q
                 context.area.tag_redraw()
-            context.window.cursor_set(curseur(q, M.E["outil"]))
+            context.window.cursor_set(c or curseur(q, M.E["outil"]))
         return {"PASS_THROUGH"}
 
 
@@ -92,6 +96,7 @@ def commence(context, x, y, event):
     b = {"x0": x, "y0": y, "x": x, "y": y, "bouge": False}
     if event.type == "MIDDLEMOUSE" or E["outil"] == "H":
         return {**b, "k": "main", "de": (x, y)}
+    E["trou"] = None
     q, X, Y = S.sous(p, x, y), *v.plan(x, y)
     if not v.ouvert and E["outil"] in "ZMN":
         o, E["outil"] = E["outil"], "V"
@@ -105,6 +110,10 @@ def commence(context, x, y, event):
             F.fini("Note")
             bpy.ops.nemo_kit.edit_nomme("INVOKE_DEFAULT", quoi=i)
         return None
+    if O.grand():
+        g = O.prend(context, q, b, event)
+        if g is not O.PASSE:
+            return g
     if E["outil"] == "C" and q[0] == "clip":
         m, L = M.montage(q[1]), M.place(p, q[1])
         F.couper(q[1], q[2], S.aimante(q[1], L, m, L.t(x), 0, m.clip(q[2]), True, False))
@@ -119,8 +128,10 @@ def _prend(context, p, q, b, event):
     if genre == "agr":
         M.entre(context, i)
     elif genre == "piste":
-        if b["x"] > 80:
+        if b["x"] > BORD_OEIL:
             F.eteint(i, q[2])
+        elif b["x"] > BORD_OEIL - 26:
+            F.verrouille(i, q[2])
     elif genre == "plus":
         if i[0] == "e":
             F.piste(i, q[2])
@@ -199,6 +210,8 @@ def suit(context, g, x, y, event):
         if g["k"] == "bord":
             _rogne_commence(g)
     g["pousse"] = event.ctrl or event.oskey
+    if O.suit(context, g, x, y):
+        return
     {"main": _main, "tete": _tete, "clip": _clip, "bord": _bord, "coin": _coin, "bloc": _bloc, "carte": _bloc}.get(g["k"], lambda *_a: None)(context, g, x, y, dx, dy)
 
 
@@ -261,13 +274,17 @@ def lache(context, g):
     E["geste"] = E["trait"] = None
     if g["k"] == "lien":
         return _relie(g)
+    if g["k"] in {"rogne", "groupe", "son"}:
+        return O.lache(g)
     if not g["bouge"]:
         return None
     k, p = g["k"], er.mesure()
     x, y = min(g["x0"], g["x"]), min(g["y0"], g["y"])
     X, Y = M.vue.plan(x, y)
     w, h = abs(g["x"] - g["x0"]) / M.vue.k, abs(g["y"] - g["y0"]) / M.vue.k
-    if k == "cadre":
+    if k == "cadre" and M.vue.ouvert:
+        O.encadre(g)
+    elif k == "cadre":
         for o in [*p.d["edits"], *p.d["cartes"], *p.d["notes"]]:
             a, b, c, d = p.rect(o)
             if a < X + w and a + c > X and b < Y + h and b + d > Y and (o["id"],) not in M.sel:
@@ -338,7 +355,9 @@ def _remet(g):
 def renonce(g):
     """Échap : tout redevient comme avant"""
     M.E["geste"] = M.E["trait"] = None
-    if g["k"] in {"bloc", "carte"}:
+    if g["k"] in {"rogne", "groupe", "son"}:
+        O.renonce(g)
+    elif g["k"] in {"bloc", "carte"}:
         _remet(g)
     elif g["k"] == "coin":
         g["o"]["w"], g["o"]["h"] = g["w"], g["h"]

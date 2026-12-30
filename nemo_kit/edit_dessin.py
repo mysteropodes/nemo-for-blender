@@ -1,7 +1,7 @@
 """Dessiner le bac à sable : les zones, les cartes, les notes, les flèches et leurs ronds de transition, puis le montage ouvert en grand par-dessus"""
 import math
 import bpy
-from . import edit_dessin_montage as dm, edit_mode as M, edit_range as er, edit_vignettes as vig
+from . import edit_aide, edit_dessin_montage as dm, edit_mode as M, edit_range as er, edit_vignettes as vig
 from .edit_place import Courbe, borne, port
 from .edit_plan import trouve
 from .edit_plume import Plume, seconde
@@ -242,6 +242,7 @@ def dessine():
             q.a = 1.0
     if g:
         _geste(q, p, g)
+    edit_aide.ecran(q, g)
     if M.E["dit"]:
         w = q.large(M.E["dit"], 11.5) + 24
         q.couche()

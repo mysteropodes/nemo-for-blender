@@ -977,6 +977,7 @@
 "Une phrase à montrer telle quelle",
 "Une poignée : zone sensible, sans dessin",
 "Une retouche : sa forme à l'image k, ajoutée ou retirée, et où elle passe sur les autres images",
+"Une retouche en cours. va(d) la montre à d images du départ ; fin() la garde ; renonce() remet tout",
 "Une scène, ou l'intérieur d'un symbole. Le premier calque est celui du dessus",
 "Une version légère en route. Elle s'écrit à côté et ne prend son nom qu'une fois finie",
 "Une zone d'une image, suivie de proche en proche. M : de l'image de départ à l'image en cours",

@@ -9,6 +9,7 @@ from .reperes import T
 from .temps_video import _clip_fps, source, whole
 
 PISTE, PISTES, MONTAGE = "ak_piste", "ak_pistes", "ak_edit_montage"      # sur le calque : sa piste, à partir de 1 ; sur la compo : [pistes d'image, pistes de son] ; la compo est née dans Edit, sa durée suit ses plans
+VERROUS = "ak_edit_verrous"                             # sur la compo : le nom des pistes verrouillées
 PASSAGE, QUEUE = "ak_passage", "ak_queue"               # la transition qui ouvre un plan (edit_fondu.py) ; combien d'images ce plan déborde sous le suivant
 FIXE = 4                                                # secondes que dure une image fixe posée dans un montage
 APERCU = "ak_edit_apercu"                                 # posé le temps d'un survol : pas un plan
@@ -18,7 +19,7 @@ _lus, _longs = {}, {}
 
 class Clip:
     """Un plan : le calque ou le dossier x, et k, l'objet qui porte sa durée"""
-    __slots__ = ("x", "k", "nom", "genre", "a", "b", "s", "d", "piste", "rang", "son", "passage", "de", "teinte", "cache")
+    __slots__ = ("x", "k", "nom", "genre", "a", "b", "s", "d", "piste", "rang", "son", "passage", "de", "teinte", "cache", "z")
 
     def libre(self):
         """La durée peut-elle s'allonger sans fin ?"""
@@ -52,7 +53,24 @@ class Montage:
 
     def nom(self, rang):
         n, son = self.piste(rang)
-        return f"{'A' if son else 'V'}{n}"
+        return nom_piste(son, n)
+
+
+def nom_piste(son, n):
+    return f"{'A' if son else 'V'}{n}"
+
+
+def verrous(scene):
+    """Les pistes que rien ne doit toucher : {« V1 », « A2 »}"""
+    return set(scene.get(VERROUS) or ())
+
+
+def verrouille(scene, nom):
+    V = verrous(scene) ^ {nom}
+    if V:
+        scene[VERROUS] = sorted(V)
+    else:
+        scene.pop(VERROUS, None)
 
 
 # ---------------------------------------------------------------- lire
@@ -102,7 +120,7 @@ def _clip(scene, x, ips):
     e = k or x
     q = (D.span(x, scene) if k is None or not k.ak_duree and x is not k else None) or (T().span_of(k, scene) if k else (scene.frame_start, scene.frame_end))
     c = Clip()
-    c.x, c.k, c.nom = x, k, x.name
+    c.x, c.k, c.nom, c.z = x, k, x.name, 0             # z : ce que le plan avance à l'écran, le temps d'un geste, avant de bouger vraiment
     c.genre, c.de = _genre(x, k)
     c.a, c.b = q[0], q[1] - int(e.get(QUEUE, 0))
     c.s, c.d = (c.a - scene.frame_start) / ips, max(1, c.b - c.a + 1) / ips
@@ -276,8 +294,8 @@ def place_libre(m, son, piste, a, b, sauf=()):
 
 
 def fait_place(context, scene, son, piste, a, b, sauf, pousse=False):
-    """Vide la piste entre a et b : ce qui est dessous est rogné, ou poussé vers la droite. sauf : l'objet du plan qui arrive"""
-    L = [c for c in lis(scene).clips if c.son == son and c.piste == piste and c.k is not sauf]
+    """Vide la piste entre a et b : ce qui est dessous est rogné, ou poussé vers la droite. sauf : les objets des plans qui arrivent"""
+    L = [c for c in lis(scene).clips if c.son == son and c.piste == piste and c.k not in sauf]
     if pousse:
         for c in L:
             if c.a < a <= c.b:
@@ -306,15 +324,21 @@ def fait_place(context, scene, son, piste, a, b, sauf, pousse=False):
     sale(scene)
 
 
-def limites(scene, m, c):
-    """(première, dernière) image que ce plan peut montrer : là où sa vidéo commence et finit, et sans mordre sur ses voisins de piste"""
-    V = [q for q in m.clips if q is not c and q.son == c.son and q.piste == c.piste]
-    a, b = max([scene.frame_start, *(q.b + 1 for q in V if q.b < c.a)]), min([10 ** 6, *(q.a - 1 for q in V if q.a > c.b)])
+def media(scene, m, c):
+    """(première, dernière) image où sa vidéo ou son son existe ; très loin quand rien ne l'arrête"""
     s = source(c.k) or c.k if c.genre in {"MOVIE", "SOUND"} else None
     if s is not None and "ak_start" in s and "ak_remap" not in s:
         z = round(s["ak_start"])
         n = whole(s) * m.ips * s.get("ak_stretch", 100) / 100 if "ak_n" in s else longueur_son(bpy.path.abspath(s["ak_son"])) * m.ips
-        a, b = max(a, z), min(b, z + max(1, round(n)) - 1)
+        return z, z + max(1, round(n)) - 1
+    return -10 ** 6, 10 ** 6
+
+
+def limites(scene, m, c):
+    """(première, dernière) image que ce plan peut montrer : là où sa vidéo commence et finit, et sans mordre sur ses voisins de piste"""
+    V = [q for q in m.clips if q is not c and q.son == c.son and q.piste == c.piste]
+    x, y = media(scene, m, c)
+    a, b = max([scene.frame_start, x, *(q.b + 1 for q in V if q.b < c.a)]), min([10 ** 6, y, *(q.a - 1 for q in V if q.a > c.b)])
     return min(a, c.a), max(b, c.b)
 
 

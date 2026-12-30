@@ -1,6 +1,6 @@
 # Every file
 
-The 921 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 926 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -233,6 +233,7 @@ The comp, its layers, the effects, the render.
 | `edit_film.py` | Le film d'une zone : une vraie compo, dont les calques sont les montages posés, dans l'ordre des flèches |
 | `edit_fondu.py` | Les transitions du mode Edit, justes au rendu : un effet du kit, animé au début du plan qui arrive, pendant que le plan d'avant continue dessous |
 | `edit_range.py` | Le plan du mode Edit, écrit dans le projet : un groupe de nœuds caché porte les places en texte, et un lien vers chaque compo, image ou son |
+| `edit_rogne.py` | Les retouches fines d'un montage : rogner en refermant le trou, déplacer une coupe, faire glisser le contenu d'un plan, le faire coulisser entre ses voisins, changer sa vitesse, extraire un passage |
 | `empile.py` | Poser un calque dans la compo, et tenir la profondeur de tous dans l'ordre de la timeline |
 | `encres.py` | La couleur des dessins d'un calque, rangée avec eux |
 | `entree_sortie.py` | Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py) |
@@ -656,6 +657,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
 | `eclairage_ui.py` | Le volet « Lumière et profondeur » : éclairer des calques, régler une lampe, flouter ce qui est loin du point |
 | `ecrire_ui.py` | L'effet Écriture : son bouton et sa carte |
+| `edit_aide.py` | Ce qui guide la main dans un montage ouvert : la ligne qui dit quoi faire, le chiffre près de la souris, l'entrée et la sortie, les marqueurs, le trou choisi, et là où tomberaient les plans qu'on tire ensemble |
 | `edit_apercu.py` | Voir le résultat avant de lâcher : ce qu'on tient est vraiment posé dans la compo le temps du survol, joué en boucle dans la vue, puis retiré sans laisser de trace |
 | `edit_assets.py` | Le volet Assets du mode Edit : transitions, titres, habillages et mes modèles, à glisser sur un montage |
 | `edit_commandes.py` | Les touches et les boutons du mode Edit, et le petit volet qui renomme |
@@ -665,7 +667,10 @@ Timeline, panels, menus, gestures, shortcuts.
 | `edit_faire.py` | Ce qu'on fait dans le mode Edit : poser, déplacer, couper, relier, enfermer, retirer |
 | `edit_menus.py` | Les menus du clic droit et l'en-tête du mode Edit |
 | `edit_mode.py` | Le mode Edit : un bac à sable infini à la place de la timeline, où l'on étale ses éléments et où l'on ouvre un montage pour le monter |
+| `edit_outils.py` | Les outils d'un montage ouvert en grand : ajuster, rogner et refermer, déplacer une coupe, étirer, glisser le contenu, faire coulisser, prendre la suite, et tirer plusieurs plans ensemble |
 | `edit_plume.py` | Dessiner le mode Edit en points d'interface, y vers le bas, comme il se mesure |
+| `edit_raccourcis.py` | Les commandes du montage ouvert : rogner à la tête de lecture, aller de coupe en coupe, entrée et sortie, marqueurs, copier et coller, navette, figer, vitesse |
+| `edit_son.py` | Un son dans un montage ouvert : sa ligne de volume et ses deux ronds de fondu, à tirer sur le plan |
 | `edit_souris.py` | La souris dans le mode Edit : choisir, tirer, rogner, couper, relier, tracer une zone, se promener |
 | `edit_sous.py` | Ce qu'il y a sous la souris dans le mode Edit, et où tomberait ce qu'elle tient |
 | `edit_vignettes.py` | Les images du mode Edit : une bande de vignettes par vidéo, lue peu à peu quand rien ne bouge, et la vignette des compos et des images |

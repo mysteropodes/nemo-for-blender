@@ -1,6 +1,6 @@
 """Dessiner un montage : ses pistes, ses plans et leurs images, sa règle, sa tête de lecture. Le même dessin sert petit dans le plan et ouvert en grand"""
 import bpy
-from . import edit_mode as M, edit_vignettes as vig, sound
+from . import edit_aide, edit_clips, edit_mode as M, edit_son, edit_vignettes as vig, sound
 from .edit_clips import longueur
 from .edit_place import mix, pas_de_regle, port
 from .edit_plume import seconde
@@ -36,7 +36,7 @@ def onde(q, path, r, t0, pps, c, a=.5):
 def _depart(c, m):
     """À quelle seconde de son média commence ce plan"""
     s = c.k.get("ak_start") if c.k else None
-    return (c.a - s) / m.ips if s is not None else 0.0
+    return (c.a - c.z - s) / m.ips if s is not None else 0.0
 
 
 def _images(q, c, m, b, haut):
@@ -89,6 +89,9 @@ def plans(q, i, m, L, geste):
             q.tri((b[0], y), (b[0] + w, y), (b[0] + w, y - t), ACCENT_HI)
         if on:
             q.rect((b[0] + .5, b[1], b[2] - 1, b[3]), None, 0, 4, "FFFFFF", 1.8)
+        if c.son and L.e > .9:
+            s = M.E["survol"]
+            edit_son.dessine(q, c, b, L, m, on or bool(s and s[0] == "clip" and c.k and s[2] == c.k.name))
         if b[3] >= 20:
             x = max(b[0], bord) + 6
             t = _titre(b)
@@ -115,10 +118,13 @@ def _tetes(q, m, L):
     G = L.g
     a0, q.a = q.a, q.a * L.e
     q.rect((L.x, L.y + L.regle, G, L.h), PANEL2)
+    V = edit_clips.verrous(bpy.data.scenes[m.scene])
     for r in range(len(m.pistes)):
         y, h, off = L.y + L.Y[r], L.A[r], eteinte(m, r)
         q.rect((L.x + 4, y, G - 10, h), PANEL, 1, 4)
         q.mot(m.nom(r), L.x + 14, y + h / 2, 40, DIM if off else TEXT, 12.5)
+        pris = m.nom(r) in V
+        q.icone("LOCK", L.x + G - 51, y + h / 2, 6, OR if pris else "4A4F54")
         q.icone("SOUND" if m.pistes[r] == "a" else "EYE", L.x + G - 26, y + h / 2, 6.5, "5D6267" if off else "C8C8D4")
         if off:
             q.trait([(L.x + G - 33, y + h / 2 + 6), (L.x + G - 19, y + h / 2 - 6)], OR, 1.4)
@@ -215,7 +221,12 @@ def dessine(q, p, o, g, numero=""):
         if not m.clips and L.w > 120:
             q.mot("Glisse un élément ici", L.x + L.g + 10, L.y + L.Y[m.nv - 1] + L.A[m.nv - 1] / 2, L.w - L.g - 20, "A3A2A6", 11)
         tombe(q, i, m, L, g)
+        if e > .5:
+            edit_aide.dessus(q, i, m, L, g)
+            q.couche()
         _regle(q, m, L)
+        if e > .5:
+            edit_aide.sur_la_regle(q, i, m, L)
         q.couche()
         t = M.tete(i)
         if t is not None and L.X(t) >= L.x + L.g - 1:

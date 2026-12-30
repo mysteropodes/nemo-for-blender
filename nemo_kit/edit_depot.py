@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import CollectionProperty, StringProperty
-from . import edit_apercu, edit_faire as F, edit_mode as M, edit_range as er, edit_souris, edit_sous as S, footage, formats, sous_souris
+from . import edit_apercu, edit_faire as F, edit_mode as M, edit_raccourcis as R, edit_range as er, edit_souris, edit_sous as S, footage, formats, sous_souris
 
 
 def zone(context, event):
@@ -32,7 +32,10 @@ def vise(context, event, L):
     if g is None or g.get("media") != L[0].ids[0]:
         g = M.E["geste"] = tient(L[0].ids[0])
     g["x"], g["y"], g["pousse"] = *q, event.ctrl or event.oskey
-    g["vers"] = S.vise(er.mesure(), *q, g) if L[0].kind != "SCENE" else None
+    if event.alt and L[0].kind != "SCENE":              # Alt : l'élément prend la place du média de ce plan
+        g["vers"] = S.vise_effet(er.mesure(), *q, False)
+    else:
+        g["vers"] = S.vise(er.mesure(), *q, g) if L[0].kind != "SCENE" else None
     M.redessine()
     return True
 
@@ -84,6 +87,9 @@ def lache(context, event, L):
     g = M.E["geste"]
     x, y, v, pousse = g["x"], g["y"], g["vers"], g["pousse"]
     oublie()
+    if v and v.get("sur"):
+        R.remplace(v["m"], v["sur"], L[0].ids[0])
+        return True
     etale([q.ids[0] for q in L if q.ids and q.kind != "FOLDER"], x, y, v, pousse)
     return True
 

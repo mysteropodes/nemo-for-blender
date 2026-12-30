@@ -517,6 +517,7 @@
    "matiere3d_noeuds",
    "edit_clips",
    "edit_fondu",
+   "edit_rogne",
    "edit_range",
    "edit_film",
    "edit_catalogue"
@@ -873,6 +874,10 @@
    "decor_duree_ui",
    "matiere3d_ui",
    "edit_mode",
+   "edit_aide",
+   "edit_son",
+   "edit_outils",
+   "edit_raccourcis",
    "edit_vignettes",
    "edit_plume",
    "edit_dessin_montage",

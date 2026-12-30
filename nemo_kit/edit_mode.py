@@ -10,7 +10,7 @@ from .edit_plan import trouve
 ARBRE = "ak_bac"
 vue = Vue()
 sel = []                                                # ce qui est choisi dans le plan ou dans un montage : des numéros, et (« clip », numéro du montage, nom de l'objet)
-E = {"outil": "V", "aimant": True, "survol": None, "geste": None, "trait": None, "dit": "", "dernier": None, "piocher": None, "vu": False}
+E = {"outil": "V", "aimant": True, "survol": None, "geste": None, "trait": None, "dit": "", "dernier": None, "piocher": None, "vu": False, "trou": None, "conseil": None}
 
 
 class AK_BacASable(bpy.types.NodeTree):
@@ -161,7 +161,7 @@ def entre(context, i):
         er.ecris()
         if scene_de(i) is None:
             return
-    E["dit"] = ""
+    E.update(dit="", outil="V", conseil=None, trou=None)
     if vue.ouvert is None:
         vue.avant = vue.x, vue.y, vue.k
     else:
@@ -181,6 +181,7 @@ def sort_du_montage(cadre=None):
         return
     p, i = er.mesure(), vue.ouvert
     o = trouve(p.d, i)
+    E.update(outil="V", conseil=None, trou=None)
 
     def fin():
         vue.ouvert = None

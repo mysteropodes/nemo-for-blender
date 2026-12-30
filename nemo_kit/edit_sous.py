@@ -105,6 +105,8 @@ def vise(p, x, y, g):
         if _boucle(i, g.get("media")) or L.e > .5 and x < L.x + L.g:
             return None
         rang = L.rang(y, "a" if g["son"] else "v")
+        if m.nom(rang) in ec.verrous(M.scene_de(i)):
+            return None
         c = m.clip(g["sauf"]) if g.get("sauf") else None
         s, d = aimante(i, L, m, max(0, L.t(x) - g["prise"]), g["dur"], c), g["dur"]
         a = m.image(s)

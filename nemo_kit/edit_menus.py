@@ -1,8 +1,9 @@
 """Les menus du clic droit et l'en-tête du mode Edit"""
 import bpy
-from . import edit_commandes as K, edit_faire as F, edit_mode as M, edit_range as er, edit_sous, edit_souris, keybar, projet_lu as P, reperes
+from . import edit_commandes as K, edit_faire as F, edit_mode as M, edit_outils as O, edit_raccourcis as R, edit_range as er, edit_sous, edit_souris, keybar, projet_lu as P, reperes
 from .edit_film import POSE
 from .edit_plan import TRANS, trouve
+from .machine import words
 
 ICONES = {"COMP": "RENDER_ANIMATION", "SCENE": "SCENE_DATA", "MOVIE": "FILE_MOVIE", "SEQUENCE": "RENDERLAYERS", "IMAGE": "IMAGE_DATA", "SOUND": "SOUND"}
 
@@ -106,6 +107,20 @@ class AK_MT_edit_vide(bpy.types.Menu):
             _choix(l, x.name, "place" if x.kind == "COMP" else "carte", x.ids[0].name if x.kind == "COMP" else x.key, ICONES.get(x.kind, "NONE"), translate=False)
 
 
+class AK_MT_edit_plan(bpy.types.Menu):
+    bl_label = "Retoucher"
+
+    def draw(self, _context):
+        l = self.layout
+        l.operator_context = "INVOKE_DEFAULT"
+        for q in (("Retirer ce qui est avant la tête de lecture", "ROGNE_A"), ("Retirer ce qui est après la tête de lecture", "ROGNE_B"), None, ("Vitesse…", "VITESSE"), ("Figer l'image à partir d'ici", "FIGE"), ("Recoller au morceau suivant", "RECOLLE"), None,
+                  ("Copier", "COPIE"), ("Couper et garder", "COUPE"), ("Coller à la tête de lecture", "COLLE"), None, ("Refermer tous les trous de la piste", "REFERME")):
+            if q:
+                l.operator("nemo_kit.edit_fait", text=q[0]).do = q[1]
+            else:
+                l.separator()
+
+
 class AK_MT_edit_element(bpy.types.Menu):
     bl_label = "Edit"
 
@@ -115,6 +130,8 @@ class AK_MT_edit_element(bpy.types.Menu):
         f = lambda t, do, i="NONE", n="": [setattr(o, k, v) for o in [l.operator("nemo_kit.edit_fait", text=t, icon=i)] for k, v in (("do", do), ("i", n))]
         if q[0] == "clip" or any(s[0] == "clip" for s in M.sel):
             f("Couper à la tête de lecture", "COUPER", "SEQ_SPLITVIEW")
+            if O.grand():
+                l.menu("AK_MT_edit_plan")
             c = M.montage(q[1]).clip(q[2]) if q[0] == "clip" else None
             if c and POSE not in c.k:
                 l.menu("AK_MT_edit_transition")
@@ -178,6 +195,26 @@ class AK_OT_edit_menu(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class AK_PT_edit_touches(bpy.types.Panel):
+    "Les outils et les touches du montage"
+    bl_label = "Touches du montage"
+    bl_space_type, bl_region_type = "NODE_EDITOR", "HEADER"
+    bl_options = {"INSTANCED"}
+    bl_ui_units_x = 24
+
+    def draw(self, _context):
+        for k, n, i in O.GRAND:
+            self.ligne(k, n, i)
+        self.layout.separator()
+        for k, n in R.LISTE:
+            self.ligne(k, n)
+
+    def ligne(self, k, n, i="BLANK1"):
+        s = self.layout.split(factor=.26)
+        s.label(text=words(k), icon=i)
+        s.label(text=n)
+
+
 # ---------------------------------------------------------------- l'en-tête
 def tete(self, context):
     l, s, v = self.layout, context.scene, M.vue
@@ -196,12 +233,15 @@ def tete(self, context):
     r.prop(s, "ak_timecode", text="")
     keybar.play(l, context)
     r = l.row(align=True)
-    for k, _n, i in K.OUTILS[:3 if grand else 6]:
-        r.operator("nemo_kit.edit_fait", text="", icon=i, depress=M.E["outil"] == k).do = k
+    for k, n, i in (O.GRAND if grand else K.OUTILS):
+        on = M.E["outil"] == k
+        r.operator("nemo_kit.edit_fait", text=n.split(" : ")[0] if on and grand else "", icon=i, depress=on).do = k
     r = l.row(align=True)
     r.operator("nemo_kit.edit_fait", text="", icon="SNAP_ON" if M.E["aimant"] else "SNAP_OFF", depress=M.E["aimant"]).do = "AIMANT"
     if not grand:
         r.operator("nemo_kit.edit_fait", text="", icon="GRID").do = "RANGER"
+    if grand:
+        l.popover("AK_PT_edit_touches", text="", icon="QUESTION")
     l.separator_spacer()
     if grand and v.ouvert[0] == "e":
         l.operator("nemo_kit.edit_fait", text="Piocher dans le plan").do = "PIOCHER"
@@ -212,7 +252,7 @@ def tete(self, context):
         r.operator("nemo_kit.edit_fait", text="", icon=i).do = do
 
 
-CLS = (AK_OT_edit_choix, AK_MT_edit_transition, AK_MT_edit_vide, AK_MT_edit_element, AK_OT_edit_menu)
+CLS = (AK_OT_edit_choix, AK_MT_edit_transition, AK_MT_edit_vide, AK_MT_edit_plan, AK_MT_edit_element, AK_PT_edit_touches, AK_OT_edit_menu)
 
 
 def register():

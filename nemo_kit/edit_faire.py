@@ -1,6 +1,6 @@
 """Ce qu'on fait dans le mode Edit : poser, déplacer, couper, relier, enfermer, retirer. Chaque geste remet tout d'accord, puis fait une étape d'annulation"""
 import bpy
-from . import edit_clips as ec, edit_film, edit_fondu, edit_mode as M, edit_range as er, folders_ops
+from . import edit_clips as ec, edit_film, edit_fondu, edit_mode as M, edit_range as er, edit_rogne, folders_ops
 from .edit_plan import neuf, nom_libre, trouve
 from .reperes import T
 
@@ -47,7 +47,7 @@ def poser(x, v, pousse=False, prise=None):
     a, long = m.image(v["s"]), max(1, round(v["d"] * m.ips))
     try:
         with edit_fondu.geste(bpy.context, s):
-            ec.fait_place(bpy.context, s, son, n, a, a + long - 1, None, pousse)
+            ec.fait_place(bpy.context, s, son, n, a, a + long - 1, (), pousse)
             k = x(bpy.context, a, long) if callable(x) else ec.pose(bpy.context, x, a, n)
             k[ec.PISTE] = n
             if prise:
@@ -101,7 +101,7 @@ def deplacer(i, cle, v, pousse=False):
     a, long = m.image(v["s"]), c.b - c.a
     with edit_fondu.geste(bpy.context, t):
         k = ec.lis(t).clip(cle).k
-        ec.fait_place(bpy.context, t, son, n, a, a + long, k, pousse)
+        ec.fait_place(bpy.context, t, son, n, a, a + long, [k], pousse)
         ec.glisse(t, ec.lis(t).clip(cle), a, n)
     M.sel[:] = [("clip", v["m"], cle)]
     return True
@@ -127,7 +127,8 @@ def couper(i=None, cle=None, t=None):
     if not L:
         i = M.vue.ouvert or next((e["id"] for e in er.lis()["edits"] if M.scene_de(e["id"]) == bpy.context.scene), None)
         m = i and M.montage(i)
-        L = [(i, c.k.name, M.tete(i)) for c in m.clips if c.k] if m else []
+        V = ec.verrous(M.scene_de(i)) if m else ()
+        L = [(i, c.k.name, M.tete(i)) for c in m.clips if c.k and ec.nom_piste(c.son, c.piste) not in V] if m else []
     n = 0
     for i, cle, t in L:
         s = M.scene_de(i)
@@ -169,6 +170,13 @@ def eteint(i, rang):
     T().refresh_visibility(s)
     ec.sale(s)
     fini("Montrer ou cacher une piste")
+
+
+def verrouille(i, rang):
+    """Une piste verrouillée ne bouge plus, quel que soit le geste"""
+    s = M.scene_de(i)
+    ec.verrouille(s, M.montage(i).nom(rang))
+    fini("Verrouiller une piste")
 
 
 # ---------------------------------------------------------------- dans le plan
@@ -242,6 +250,9 @@ def retirer(referme=False):
         if edit_film.POSE in c.k:
             dis("Ce montage est posé par les flèches : retire sa flèche dans le plan.")
             continue
+        if ec.nom_piste(c.son, c.piste) in ec.verrous(M.scene_de(i)):
+            dis("Cette piste est verrouillée.")
+            continue
         par.setdefault(i, []).append(c.k.name)
     for i, L in par.items():
         s = M.montre(bpy.context, i)
@@ -250,10 +261,7 @@ def retirer(referme=False):
             ec.ote(bpy.context, s, C)
             if referme:
                 for c in sorted(C, key=lambda c: -c.a):
-                    for q in ec.lis(s).clips:
-                        if q.son == c.son and q.piste == c.piste and q.a > c.b:
-                            ec.glisse(s, q, q.a - (c.b - c.a + 1), q.piste)
-                    ec.sale(s)
+                    edit_rogne.decale(s, c.b, c.a - c.b - 1)
     for q in list(M.sel):
         o = trouve(p.d, q[0]) if q[0] != "clip" else None
         if o:

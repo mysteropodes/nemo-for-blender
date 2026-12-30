@@ -1,16 +1,17 @@
 """Les touches et les boutons du mode Edit, et le petit volet qui renomme"""
 import time
 import bpy
-from . import apercu_lecture, edit_faire as F, edit_mode as M, edit_range as er, edit_souris, touches_base
+from . import apercu_lecture, edit_faire as F, edit_mode as M, edit_outils as O, edit_raccourcis as R, edit_range as er, edit_souris, touches_base
 from .edit_plan import trouve
 from .machine import CMD
 
-OUTILS = (("V", "Sélection", "RESTRICT_SELECT_OFF"), ("C", "Couper un plan", "SEQ_SPLITVIEW"), ("H", "Main", "VIEW_PAN"), ("M", "Nouveau montage : cliquer dans le plan", "SEQUENCE"),
+OUTILS = (("V", "Sélection", "RESTRICT_SELECT_OFF"), ("C", "Couper un plan", "SEQ_SPLITVIEW"), ("H", "Se promener", "VIEW_PAN"), ("M", "Nouveau montage : cliquer dans le plan", "SEQUENCE"),
           ("Z", "Tracer une zone. Avec des montages dedans, elle fait une compo", "SELECT_SET"), ("N", "Note", "TEXT"))
 TOUCHES = [*((k, k, ()) for k, _n, _i in OUTILS), ("AIMANT", "S", ()), ("TOUT", "F", ()), ("PIOCHER", "TAB", ()), ("RETIRER", "DEL", ()), ("RETIRER", "BACK_SPACE", ()), ("REFERMER", "DEL", ("shift",)),
            ("REFERMER", "BACK_SPACE", ("shift",)), ("ENGLOBER", "G", (CMD,)), ("COUPER", "D", (CMD, "shift")), ("ECHAP", "ESC", ()), ("DEBUT", "HOME", ()), ("PLUS", "NUMPAD_PLUS", ()), ("PLUS", "EQUAL", ()),
            ("MOINS", "NUMPAD_MINUS", ()), ("MOINS", "MINUS", ()), ("AVANT", "LEFT_ARROW", ()), ("APRES", "RIGHT_ARROW", ()), ("AVANT10", "LEFT_ARROW", ("shift",)), ("APRES10", "RIGHT_ARROW", ("shift",))]
-AIDES = {**{k: f"{n} ({k})" for k, n, _i in OUTILS}, "AIMANT": "Aimant : les plans et les éléments s'alignent entre eux (S)", "TOUT": "Tout voir (F)", "ENGLOBER": "Enfermer les éléments choisis dans une zone (Ctrl ou Cmd+G)",
+GRANDES = {(k, tuple(sorted(m))): d for d, k, m in R.TOUCHES}      # ces touches n'existent que dans un montage ouvert ; M et N y changent de rôle
+AIDES = {**{k: f"{n} ({k})" for k, n, _i in (*OUTILS, *O.GRAND)}, **R.AIDES, "AIMANT": "Aimant : les plans et les éléments s'alignent entre eux (S)", "TOUT": "Tout voir (F)", "ENGLOBER": "Enfermer les éléments choisis dans une zone (Ctrl ou Cmd+G)",
          "PIOCHER": "Sortir du montage pour attraper un élément ; tu y reviens dès que tu l'as posé (Tab)", "RANGER": "Ranger les éléments choisis en grille", "PLUS": "Zoomer", "MOINS": "Dézoomer", "SORTIR": "Revenir au bac à sable (Échap)",
          "FILM": "Montrer dans la vue le film entier, ou seulement ce montage"}
 _items = []
@@ -73,14 +74,16 @@ def _pas(context, n):
 
 def _echap(_context):
     if M.E["outil"] != "V":
-        M.E["outil"] = "V"
+        O.change("V")
+    elif M.E.get("trou"):
+        M.E["trou"] = None
     elif M.sel:
         M.sel.clear()
     elif M.vue.ouvert:
         M.sort_du_montage()
 
 
-FAIT = {"AIMANT": lambda c: M.E.update(aimant=not M.E["aimant"]), "TOUT": lambda c: M.tout_voir(), "PIOCHER": piocher, "RETIRER": lambda c: F.retirer(), "REFERMER": lambda c: F.retirer(True), "ENGLOBER": lambda c: F.englober(),
+FAIT = {"AIMANT": lambda c: M.E.update(aimant=not M.E["aimant"]), "TOUT": lambda c: M.tout_voir(), "PIOCHER": piocher, "RETIRER": lambda c: R.trou(c) or F.retirer(), "REFERMER": lambda c: R.trou(c) or F.retirer(True), "ENGLOBER": lambda c: F.englober(),
         "COUPER": lambda c: F.couper(), "ECHAP": _echap, "DEBUT": lambda c: c.scene.frame_set(c.scene.frame_start), "PLUS": lambda c: _zoom(c, 1.35), "MOINS": lambda c: _zoom(c, 1 / 1.35), "RANGER": lambda c: F.ranger(),
         "SORTIR": lambda c: M.sort_du_montage(), "FILM": film, "AVANT": lambda c: _pas(c, -1), "APRES": lambda c: _pas(c, 1), "AVANT10": lambda c: _pas(c, -10), "APRES10": lambda c: _pas(c, 10)}
 
@@ -102,12 +105,20 @@ class AK_OT_edit_fait(bpy.types.Operator):
         return AIDES.get(q.do, "")
 
     def execute(self, context):
-        if self.do == "ENTRER":
+        grand, outils = O.grand(), {o[0] for o in (O.GRAND if O.grand() else OUTILS)}
+        do = "MARQUE" if grand and self.do == "M" else self.do
+        if do not in {"AVANCE", "RECULE", "ARRETE"}:
+            R.arrete()
+        if do == "ENTRER":
             M.entre(context, self.i)
-        elif self.do in FAIT:
-            FAIT[self.do](context)
+        elif do in FAIT:
+            FAIT[do](context)
+        elif grand and do in R.FAIT:
+            R.FAIT[do](context)
+        elif do in outils:
+            O.change(do)
         else:
-            M.E["outil"] = self.do
+            return {"PASS_THROUGH"}
         M.redessine()
         return {"FINISHED"}
 
@@ -133,6 +144,7 @@ class AK_OT_edit_espace(bpy.types.Operator):
         if context.area is None or event.type == "ESC" or event.type == "SPACE" and event.value == "RELEASE":
             context.window.cursor_modal_restore()
             if event.type == "SPACE" and not self.bouge and time.monotonic() - self.t < .4:
+                R.arrete()
                 apercu_lecture.joue(context)
             return {"FINISHED"}
         if event.type == "LEFTMOUSE":
@@ -185,7 +197,7 @@ class AK_OT_edit_nomme(bpy.types.Operator):
 def prise(context, event):
     """Cette touche est-elle à nous, plutôt qu'au relais des volets ?"""
     mods = {n for n in ("ctrl", "alt", "shift", "oskey") if getattr(event, n)}
-    return M.ici(context.area) and any(k == event.type and set(m) == mods for _d, k, m in TOUCHES)
+    return M.ici(context.area) and (any(k == event.type and set(m) == mods for _d, k, m in TOUCHES) or O.grand() is not None and (event.type, tuple(sorted(mods))) in GRANDES)
 
 
 def _touches():
@@ -194,8 +206,11 @@ def _touches():
         return
     km = kc.keymaps.new(name="Node Generic", space_type="NODE_EDITOR")
     a = touches_base.add
-    for do, k, m in TOUCHES:
+    deja = {(k, m) for _d, k, m in TOUCHES}
+    for do, k, m in (*TOUCHES, *(q for q in R.TOUCHES if q[1:] not in deja)):
         a(_items, km, "nemo_kit.edit_fait", k, m, {"do": do})
+        if k.endswith("_ARROW"):                        # Blender lit ces touches avant nous, pour changer d'image
+            a(_items, kc.keymaps.new(name="Frames", space_type="EMPTY"), "nemo_kit.edit_fait", k, m, {"do": do})
     a(_items, km, "nemo_kit.edit_espace", "SPACE")
     for k in ("LEFTMOUSE", "MIDDLEMOUSE"):
         for v in ("PRESS", "DOUBLE_CLICK"):
