@@ -108,7 +108,8 @@
    "lignes_texte",
    "liste_collee",
    "son_vitesse",
-   "vues3d"
+   "vues3d",
+   "feuille_numeros", "feuille_xdts"
   ],
   "calques": [
    "palette_biblio",
@@ -522,7 +523,8 @@
    "matiere3d_aspects",
    "matiere3d_effets",
    "matiere3d_formes",
-   "matiere3d_noeuds"
+   "matiere3d_noeuds",
+   "feuille"
   ],
   "interface": [
    "guides_decor",
@@ -880,7 +882,8 @@
    "decor_liste",
    "decor_vise",
    "decor_duree_ui",
-   "matiere3d_ui"
+   "matiere3d_ui",
+   "feuille_dessin", "feuille_main", "feuille_vue", "parcours_lecons_feuille"
   ]
  },
  "en_rond": 18,

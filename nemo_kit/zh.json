@@ -1674,7 +1674,7 @@
 "Case vide : le dessin affiché devient cette bouche. Case remplie : cette bouche se pose à l'image courante. Alt : changer la bouche de la case": "空格位：显示的绘图成为此嘴型。已填格位：在当前帧放置此嘴型。Alt：更改该格位的嘴型",
 "Case à cocher": "复选框",
 "Cases : cliquer pour aller à l'image, glisser pour en choisir plusieurs, glisser les cases choisies pour les déplacer (Alt : copier)": "单元格：单击跳转到帧，拖动选择多个，拖动选中的单元格移动它们（Alt：复制）",
-"Cases choisies": "选中单元格",
+"Cases choisies": "所选单元格",
 "Cases de dessin": "绘图格",
 "Cassette vidéo": "录像带",
 "Casts Shadows, ombre portée 3D": "Casts Shadows, 3D 投影",

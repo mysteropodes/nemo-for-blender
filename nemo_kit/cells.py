@@ -166,18 +166,15 @@ def hit(context, mx, my):
     return "CELL", o, f
 
 
-class AK_OT_cells(bpy.types.Operator):
-    "Cases : cliquer pour aller à l'image, glisser pour en choisir plusieurs, glisser les cases choisies pour les déplacer (Alt : copier)"
-    bl_idname = "nemo_kit.cells"
-    bl_label = "Cases de dessin"
-    bl_options = {"REGISTER", "UNDO"}
+# Ce que fait la souris sur des cases. La timeline les lit de gauche à droite, la feuille d'exposition de haut en bas : seule la façon de viser change (vise, at, choose)
+class Geste:
     alt: BoolProperty(options={"HIDDEN", "SKIP_SAVE"})
     shift: BoolProperty(options={"HIDDEN", "SKIP_SAVE"})
     cmd: BoolProperty(options={"HIDDEN", "SKIP_SAVE"})
 
     @tl_appui.follows
     def invoke(self, context, event):
-        h = hit(context, event.mouse_region_x, event.mouse_region_y)
+        h = self.vise(context, event)
         if h is None:
             return {"PASS_THROUGH"}
         sc = context.scene
@@ -213,6 +210,10 @@ class AK_OT_cells(bpy.types.Operator):
         context.window_manager.modal_handler_add(self)
         context.area.tag_redraw()
         return {"RUNNING_MODAL"}
+
+    @staticmethod
+    def vise(context, event):
+        return hit(context, event.mouse_region_x, event.mouse_region_y)
 
     @staticmethod
     def at(context, event):
@@ -315,6 +316,13 @@ class AK_OT_cells(bpy.types.Operator):
         for a in reperes.partout(context):
             a.tag_redraw()
         return {"FINISHED"}
+
+
+class AK_OT_cells(Geste, bpy.types.Operator):
+    "Cases : cliquer pour aller à l'image, glisser pour en choisir plusieurs, glisser les cases choisies pour les déplacer (Alt : copier)"
+    bl_idname = "nemo_kit.cells"
+    bl_label = "Cases de dessin"
+    bl_options = {"REGISTER", "UNDO"}
 
 
 def hover(context, event):

@@ -1,6 +1,6 @@
 # Every file
 
-The 917 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 924 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -47,6 +47,8 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `expr_complete.py` | Ce qu'on propose pendant qu'on écrit une expression : le langage d'After, le JavaScript, les calques, les effets et leurs réglages |
 | `expr_sur.py` | Garde-fou des expressions calculées en Python : un pilote natif garde son expression dans le fichier .blend, et Nemo la relit pour donner la valeur à une autre image que celle affichée |
 | `expr_words.py` | Le menu des expressions : ce qu'on écrit le plus souvent, et ce que ça fait, en peu de mots |
+| `feuille_numeros.py` | Les numéros des dessins, comme sur une feuille d'exposition : rangés sur le calque, image clé par image clé, ils suivent leur dessin quand il change d'image |
+| `feuille_xdts.py` | Lire et écrire une feuille d'exposition au format .xdts, que s'échangent les logiciels d'animation dessinée : une ligne de titre, puis du JSON |
 | `fichier_rendu.py` | Lire un gros fichier sans le charger en entier, et le rendre aussitôt lu |
 | `figma_lu.py` | Ce que dit un document Figma, sans rien de Blender : cadres, géométrie, dégradés, images posées dans leur boîte, contours |
 | `fill2d.py` | Le calcul du pot de peinture : trouver la zone fermée autour d'un point, trous compris, et en tirer un contour |
@@ -256,6 +258,7 @@ The comp, its layers, the effects, the render.
 | `expr_reflet.py` | Les expressions des calques d'une compo posée |
 | `expr_valeurs.py` | Les valeurs que lisent et écrivent les expressions : clés, unités, courbes calculées |
 | `exprs.py` | Expressions d'After, en JavaScript, sur n'importe quelle propriété |
+| `feuille.py` | La feuille d'exposition : une colonne par calque de dessin, une ligne par image, et dans chaque case le numéro du dessin montré |
 | `fichiers.py` | Les petits fichiers de réglages du kit : lire, et garder |
 | `figma_texte.py` | Un texte de Figma → un vrai texte de Blender : cadre, interligne, alignements, un deuxième style et des couleurs dans la même phrase |
 | `figma_web.py` | Demander un fichier à Figma, avec la clé d'accès de la personne |
@@ -683,6 +686,9 @@ Timeline, panels, menus, gestures, shortcuts.
 | `feedback.py` | Donner un avis : un petit panneau du menu Aide envoie le message sur la page GitHub de Nemo Kit, sans compte, par le relais du projet |
 | `fenetre_rendu.py` | La fenêtre qui montre le rendu suit la compo ouverte |
 | `fenetres_os.py` | Ce que Blender ne sait pas faire d'une fenêtre détachée : lui donner un nom, la garder au-dessus de la principale, lire et choisir sa place |
+| `feuille_dessin.py` | Dessiner la feuille d'exposition dans son volet : les images de haut en bas, le son, une colonne par calque, les notes |
+| `feuille_main.py` | La souris et le clavier sur la feuille d'exposition : choisir, déplacer, tenir, défiler, et taper un numéro de dessin |
+| `feuille_vue.py` | Le volet « Feuille d'expo » : la feuille d'exposition des dessinateurs |
 | `figma_ui.py` | « Importer de Figma » : coller un lien, choisir les cadres, et les retrouver en calques |
 | `film_2d.py` | Un film dessiné par le moteur 2D et écrit par Blender (rendu_2d.py) |
 | `filtre_animes.py` | « Calques animés seulement » : la timeline ne montre plus que les calques qui ont des clés ou une expression |
@@ -797,6 +803,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_ecrire.py` | Les leçons des parcours guidés, suite : un texte qui s'écrit comme à la main |
 | `parcours_lecons_entrees.py` | Les leçons des parcours guidés, suite : des entrées et des sorties toutes faites, pour les lettres d'un texte puis pour n'importe quel calque |
 | `parcours_lecons_expr.py` | Les leçons des parcours guidés, suite : une expression, et un chemin dessiné à la souris |
+| `parcours_lecons_feuille.py` | Les leçons des parcours guidés, suite : la feuille d'exposition, où un numéro tapé dans une case montre ce dessin |
 | `parcours_lecons_frappe.py` | Les leçons des parcours guidés, suite : un texte tapé lettre après lettre, avec son curseur |
 | `parcours_lecons_lasso.py` | Les leçons des parcours guidés, suite : couper et déplacer un bout de dessin au lasso |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |

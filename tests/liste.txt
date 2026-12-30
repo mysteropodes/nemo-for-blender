@@ -883,3 +883,6 @@ f t_film_effets_ecran
 f t_film_pile_ecran plat
 f t_film_pile_ecran volume
 p t_sans_kit petits_manques
+l t_feuille
+f feuille_ecran
+g feuille
