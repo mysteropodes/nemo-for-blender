@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+**New**
+- **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+
+**Fixed**
+- **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right.
+
 ## [0.8.9] - 2026-12-30, for Mac, Windows and Linux
 
 **Fixed**

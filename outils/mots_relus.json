@@ -245,6 +245,14 @@
  "parcours_lecons_3d": [
   "Propriétés"
  ],
+ "parcours_lecons_cache": [
+  "Propriétés"
+ ],
+ "parcours_lecons_copies": [
+  "Effets",
+  "Horloge",
+  "Propriétés"
+ ],
  "parcours_lecons_outils": [
   "Effets",
   "Propriétés"

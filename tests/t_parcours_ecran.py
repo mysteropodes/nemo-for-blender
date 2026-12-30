@@ -99,6 +99,27 @@ def flotte():
     """Passe sur le bouton de la barre flottante : ses réglages s'ouvrent, le cadre va sur celui qu'on attend, et on y clique"""
     return [lambda: ev(milieu()[0] - 2, milieu()[1]), rien, lambda: ev(*milieu()), rien, rien, rien, rien, shot(f"{N}_menu"), lambda: ev(*milieu()), rien, lambda: clic(*milieu())]
 
+def commande(op, **k):
+    """La ligne d'un menu : le clic droit montre le menu, sa commande part comme elle partirait de là"""
+    def joue():
+        with vue(): getattr(bpy.ops.nemo_kit, op)("INVOKE_DEFAULT", **k)
+    return joue
+def nouveau(op, **k):
+    """Clic droit dans le vide, menu Nouveau"""
+    return [lambda: clic(420, 860, "RIGHTMOUSE"), rien, rien, rien, shot(f"{N}_menu"), lambda: touche("ESC"), rien, commande(op, **k)]
+def deroulant(x, d, y, dx=0):
+    """Ouvre un menu du volet encadré, puis clique sur la ligne à y pixels sous la souris"""
+    ici = lambda k=0: (a_(x, d)[0] + dx, a_(x, d)[1] - k)
+    return [*clic_a(x, d), rien, rien, rien, lambda: ev(ici()[0], ici()[1] - y + 2), rien, lambda: ev(*ici(y)), rien, shot(f"{N}_menu"), lambda: clic(*ici(y))]
+def ecrit(x, d, mot): return [*clic_a(x, d), rien, rien, *tape(mot), rien, rien, lambda: touche("RET")]
+def formule(mot):
+    """Le texte d'une expression remplacé puis validé, au clavier"""
+    return [*t("A", **CLE), rien, *tape(mot), rien, *t("RET", **CLE), rien]
+def cherche(mot, anglais):
+    """La console, ouverte, remplie et validée au clavier. La souris attend hors de sa liste : la ligne survolée serait choisie"""
+    mot = mot if bpy.context.preferences.view.language.startswith("fr") else anglais
+    return [lambda: touche("SPACE", ctrl=True), rien, rien, *tape(mot), rien, shot(f"{N}_{mot}"), lambda: simule(W(), type="RET", value="PRESS", x=900, y=700), lambda: simule(W(), type="RET", value="RELEASE", x=900, y=700)]
+
 
 JEU = {
     "tour": [cl(), gl(40, 0, 0, .55, .46), gl(90, -60), cl(fx=.6), cl(), t("Z", **CLE)],
@@ -141,6 +162,18 @@ JEU = {
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
     "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte(), flotte()],
     "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
+    "cache": [menu(.4, .5, 28), gl(60, fx=.25), menu(.4, .5, 94), menu(.4, .5, -121)],
+    "calque_effets": [nouveau("add_layer", kind="ADJUST"), clic_a(47, 98), [geste(lambda: tire(*milieu(0), 0, -40))], gl(-500), gl(-40)],
+    "texte_anime": [clic_a(74, 120), cl(), [*t("SPACE"), *cl()], clic_a(201, 45), clic_a(74, 142), cl()],
+    "prereglages": [clic_a(51, 124), cl(), clic_a(51, 124), cl(), t("U")],
+    "expression": [[*cl(alt=True), rien, rien, *formule("wiggle(2, 60)")], cl(), [*cl(fx=.6), rien, rien, *formule("wiggle(2, 200)")], cl()],
+    "trajectoire": [[commande("traj_hand"), rien, *trait([(200 + 45 * i, 480 - 160 * math.sin(i / 3)) for i in range(18)])], cl(), [commande("trajectory", do="ROVE")], [commande("trajectory", do="REVERSE")]],
+    "duplicateur": [clic_a(47, 98), deroulant(198, 94, 58), [geste(lambda: tire(*a_(189, 157), 60, 0))], cl()],
+    "degrade": [deroulant(231, 236, 20), clic_a(191, 155), clic_a(238, 155), clic_a(22, 94)],
+    "exposes": [cl(), clic_a(253, 152), ecrit(168, 41, "Salut"), cl(), ecrit(168, 41, "Merci")],
+    "camera": [nouveau("camera"), cl(), gl(80, fx=.85), cl(), gl(150, 30, fx=.3, fy=.6)],
+    "shapper": [clic_a(135, 39), [*ou(400, 360), rien, *ou(640, 360), rien, *ou(880, 360)], clic_a(218, 39), cl(), [geste(lambda: tire(*pt(880, 360), -60, 120))], cl()],
+    "chercher": [cherche("flou", "blur"), cherche("lune", "moon"), cherche("nul", "null"), cherche("dupliquer", "duplicate")],
 }
 
 

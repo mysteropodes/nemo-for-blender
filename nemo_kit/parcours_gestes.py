@@ -141,6 +141,14 @@ def playing():
     return bpy.context.screen.is_animation_playing or apercu_lecture.en_lecture()
 
 
+def quiet():
+    """La lecture arrêtée : l'étape demande de la lancer. Faux : il n'y a rien à retenir pour l'annulation"""
+    if apercu_lecture.en_lecture():
+        apercu_lecture.arrete(True)
+    elif playing():
+        bpy.ops.screen.animation_cancel(restore_frame=False)
+
+
 def take(k):
     """L'outil de l'étape. Faux : il n'y a rien à retenir pour l'annulation"""
     if hold() != k:

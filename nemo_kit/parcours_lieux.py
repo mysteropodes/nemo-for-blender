@@ -380,10 +380,17 @@ def montre_tout(since):
 
 
 # ---------------------------------------------------------------- barres
+def cran():
+    """Un vingtième de bouton, en pixels. Blender arrondit la taille de ses boutons : à 129 %, une barre est plus courte que 1,29 fois celle à 100 %"""
+    p = bpy.context.preferences.system
+    u = p.ui_scale or 1                                 # 0 dans un Blender sans fenêtre au profil neuf
+    return (round(18 * u) + 2 * max(1, round(p.pixel_size))) / 20
+
+
 def strip(a_kind, name, key, r_kind, x0=0, x1=None):
     """Un morceau d'une barre d'en-tête, mesuré depuis la gauche (ou la droite si négatif), en points"""
     w, a = area(a_kind, name, key)
-    r, u = region(a, r_kind), bpy.context.preferences.system.ui_scale
+    r, u = region(a, r_kind), cran()
     x0, x1 = x0 * u + (r.width if x0 < 0 else 0), r.width if x1 is None else x1 * u + (r.width if x1 <= 0 else 0)
     return place(w, r, x0, 2, x1, r.height - 2)
 
@@ -404,13 +411,14 @@ def play():
     x, more = c - 100, 0
     if c / 20 - 11.2 <= 2.7 + sum(q[2] for q in Q) / 20 + (2 if menu else 0):
         x, more = 147 + sum(q[2] for q in Q) + menu, 10
-    return place(w, r, (x - more) * u, 2, (x + 28 + more) * u, r.height - 2)
+    k = cran()
+    return place(w, r, (x - more) * k, 2, (x + 28 + more) * k, r.height - 2)
 
 
 def tab(name):
     """L'onglet d'une compo, au-dessus de la timeline"""
     w, a = area("DOPESHEET_EDITOR", "Timeline", "TIME")
-    r, u = region(a, "HEADER"), bpy.context.preferences.system.ui_scale
+    r, u = region(a, "HEADER"), cran()
     x = 11
     for c, _nom, large in _onglets(w, a)[0]:
         if c.name == name:

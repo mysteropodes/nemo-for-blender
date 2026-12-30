@@ -6,16 +6,22 @@ from .parcours_gestes import (Course, LOC, OPA, ROT, S, SCA, Step, bigger, choos
                               yes, zoom)
 from .parcours_lecons_088 import leaving, lighting
 from .parcours_lecons_2d import color, cycle
+from .parcours_lecons_cache import adjusting, matting
 from .parcours_lecons_calques import blending, masking, nesting, points
+from .parcours_lecons_cherche import finding
+from .parcours_lecons_copies import cloning, shading, sharing
 from .parcours_lecons_3d import material3d, objects3d
 from .parcours_lecons_decor import backdrop, framing
 from .parcours_lecons_ecrire import writing
+from .parcours_lecons_entrees import letters_in, presets
+from .parcours_lecons_expr import tracing, writing as formula
 from .parcours_lecons_frappe import keying
 from .parcours_lecons_lasso import cutting
 from .parcours_lecons_outils import between, choosing, drawing, effect, effect_keys, frames2d, pen, typing
 from .parcours_lecons_palette import swatches
 from .parcours_lecons_rendu import rendering
 from .parcours_lecons_texte import underlining
+from .parcours_lecons_volume import bending, filming
 from .parcours_lieux import obj, shape, words
 from .comp import frame
 from .reperes import T
@@ -347,13 +353,13 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 
 
 # ================================================================
-THEMES = [("Premiers pas", [tour]),
-          ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve]),
-          ("Composition", [seeing, display, blending, rendering]),
-          ("Outils", [choosing, drawing, pen, points, masking, typing, underlining, writing, keying, swatches]),
-          ("Effets et propriétés", [effect, fast.fx_fast, effect_keys]),
+THEMES = [("Premiers pas", [tour, finding]),
+          ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve, tracing, formula]),
+          ("Composition", [seeing, display, blending, matting, sharing, rendering]),
+          ("Outils", [choosing, drawing, pen, points, masking, bending, typing, underlining, writing, keying, letters_in, swatches]),
+          ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, presets]),
           ("Animation 2D", [frames2d, cutting, between, cycle, color, backdrop, framing]),
-          ("3D", [lighting, objects3d, material3d])]
+          ("3D", [lighting, filming, objects3d, material3d])]
 COURSES = {}
 
 

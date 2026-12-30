@@ -133,7 +133,7 @@ def faux():
     """Chaque texte change, sans espace entre les mots chinois : « Flou » → « 译Blur »"""
     (EN, JS), S = anglais(), pluriels()
     EN = {k: "".join(p for p in re.split(r"(\{\d+\})", v) if p not in S.get(k, ())) for k, v in EN.items()}
-    dit = lambda v: ", ".join(re.sub(r"^((?:\{\d+\}|‹[^›]*›|\W)*)(?=[^\W\d])", r"\1译", q) for q in v.split(", "))
+    dit = lambda v: ", ".join(re.sub(r"^((?:\{\d+\}|‹[^›]*›|\W)*+)(?=[^\W\d])", r"\1译", q) for q in v.split(", "))
     return {k: v if CODE.search(k) else dit(v) for k, v in EN.items()}, dict(JS)
 
 

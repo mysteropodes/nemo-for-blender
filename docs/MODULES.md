@@ -1,6 +1,6 @@
 # Every file
 
-The 895 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 901 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -774,10 +774,15 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_088.py` | Les leçons des parcours guidés, suite : une entrée et sa sortie, puis des calques éclairés |
 | `parcours_lecons_2d.py` | Les leçons des parcours guidés, fin : les cycles et la couleur d'Animation 2D |
 | `parcours_lecons_3d.py` | Les leçons des parcours guidés, suite : animer et habiller un objet de la scène 3D depuis la compo |
+| `parcours_lecons_cache.py` | Les leçons des parcours guidés, suite : un calque qui ne se voit que dans un autre, et un effet sur tout ce qui est dessous |
 | `parcours_lecons_calques.py` | Les leçons des parcours guidés, suite : la compo dans une compo, les points d'un tracé, forme ou masque, les modes de fusion |
+| `parcours_lecons_cherche.py` | Les leçons des parcours guidés, suite : la console, qui trouve un effet, un calque ou une commande par son nom |
 | `parcours_lecons_copie.py` | Les leçons des parcours guidés, suite : les clés de deux calques, copiées sur deux autres |
+| `parcours_lecons_copies.py` | Les leçons des parcours guidés, suite : un dessin répété par le Duplicateur, un dégradé, et des compos posées qui ont chacune leur texte |
 | `parcours_lecons_decor.py` | Les leçons des parcours guidés, fin : le décor en perspective et les cadres de caméra d'Animation 2D |
 | `parcours_lecons_ecrire.py` | Les leçons des parcours guidés, suite : un texte qui s'écrit comme à la main |
+| `parcours_lecons_entrees.py` | Les leçons des parcours guidés, suite : des entrées et des sorties toutes faites, pour les lettres d'un texte puis pour n'importe quel calque |
+| `parcours_lecons_expr.py` | Les leçons des parcours guidés, suite : une expression, et un chemin dessiné à la souris |
 | `parcours_lecons_frappe.py` | Les leçons des parcours guidés, suite : un texte tapé lettre après lettre, avec son curseur |
 | `parcours_lecons_lasso.py` | Les leçons des parcours guidés, suite : couper et déplacer un bout de dessin au lasso |
 | `parcours_lecons_outils.py` | Les leçons des parcours guidés, suite : outils, effets et propriétés, animation 2D |
@@ -785,6 +790,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_rendu.py` | Les leçons des parcours guidés, suite : la file de rendu, et le rendu pendant lequel on continue à travailler |
 | `parcours_lecons_texte.py` | Les leçons des parcours guidés, suite : souligner des mots |
 | `parcours_lecons_vite.py` | Les leçons des parcours guidés, suite : les gestes rapides sur les calques et sur les effets |
+| `parcours_lecons_volume.py` | Les leçons des parcours guidés, suite : une caméra entre des calques en profondeur, et un bras plié avec Shapper |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
 | `partage_option.py` | Travailler à plusieurs est une option, éteinte à l'installation |

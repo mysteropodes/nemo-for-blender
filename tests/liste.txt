@@ -505,6 +505,18 @@ g cycle
 g couleur
 g decor
 g cadres
+g chercher
+g trajectoire
+g expression
+g cache
+g exposes
+g shapper
+g texte_anime
+g degrade
+g duplicateur
+g calque_effets
+g prereglages
+g camera
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
