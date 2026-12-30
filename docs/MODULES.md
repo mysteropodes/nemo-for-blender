@@ -1,6 +1,6 @@
 # Every file
 
-The 901 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 904 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -62,6 +62,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |
 | `fx_ordre.py` | Changer l'ordre des effets d'un calque : la pile après un déplacement, l'endroit visé par la souris, et les poignées des cartes retrouvées dans l'image du volet |
+| `fx_pluie_table.py` | La table de la pluie sur la vitre, à la suite de fx_table_088.py : mêmes colonnes |
 | `geste_champ.py` | Un nombre vient de changer dans un champ de Blender : l'a-t-on tiré à la souris, ou tapé ? Blender ne le dit pas, le système si |
 | `glyphs.py` | Dessins des lettres incluses dans un PDF ou un .ai : polices TrueType et CFF (Type 2) |
 | `icc.py` | Couleurs d'un document → sRVB : profils ICC (courbes et matrice, ou tables), CMJN, Lab, niveaux de gris |
@@ -318,6 +319,8 @@ The comp, its layers, the effects, the render.
 | `fx_path.py` | Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même |
 | `fx_pieces.py` | Briser en morceaux et Particules |
 | `fx_pile.py` | La pile d'effets d'un calque : lire ses effets, leurs réglages, et ce qui leur va |
+| `fx_pluie.py` | Pluie sur la vitre : une image, une vidéo ou tout ce qui est dessous, vus à travers une vitre mouillée |
+| `fx_pluie_eau.py` | Pluie sur la vitre : l'eau elle-même |
 | `fx_plus.py` | Effets arrivés avec la 0.8 |
 | `fx_remue.py` | Mouvements arrivés avec la 0.8.5 : bandes brouillées, ronds dans l'eau, dessin qui tremble, pixels étirés, verre cannelé, couleurs décalées |
 | `fx_reseau.py` | Réseau de points : des points qui flottent dans la forme, reliés dès qu'ils sont assez près |

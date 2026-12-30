@@ -4,6 +4,7 @@
 
 **New**
 - **Twelve new guided lessons**, in the Help menu, 50 in all: *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Rain on Glass**, a new effect for an image, a video, or everything below an effects layer: standing drops that show the scene upside down, trickles that stop, start again and break into beads, a sheet of water, fog with wipe marks, and a blurred background. It follows the angle of the glass: upright like a side window, tilted like a windshield, pushed by the wind or by the speed of the car, or seen from the side. *Wiper Sweeps per Minute* adds a wiper that clears the drops.
 
 **Fixed**
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.

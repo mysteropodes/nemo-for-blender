@@ -100,6 +100,14 @@ def encre_088():      # hachures et craie : un dessin fixe, un dessin qui se ret
     for n, k in enumerate(("croise", "craie")): o = lay("ELLIPSE", k, (.3, .3, .3), x=-1.3 + n * .9, y=.5, s=.25); i = fx.add(C, o, k); o[fx.prop(i, "tenue")] = 3.0 * n; cles_id(o, fx.prop(i, "angle"), (0, 0.0), (30, 90.0))
     o = lay("TEXT", "t", (.1, .1, .1), x=.9, y=.5, s=.6); fx.add(C, o, "craie"); footage.add_image(C, D + "/decoupe.png"); o = C.object; o.location = (-.6, -.6, o.location.z); i = fx.add(C, o, "croise"); o[fx.prop(i, "tenue")] = 2.0
 @essai
+def pluie_090():      # la pluie sur une vitre : sur une image, l'angle et le vent animés ; sur un calque d'effets, l'essuie-glace
+    from bl_ext.user_default.nemo_kit import footage
+    y, x = np.mgrid[0:90, 0:160]; m = bpy.data.images.new("m", 160, 90); m.pixels.foreach_set(np.dstack([x / 160, y / 90, x * 0 + .4, x * 0 + 1.]).astype(np.float32).ravel()); m.filepath_raw = D + "/m.png"; m.file_format = "PNG"; m.save()
+    footage.add_image(C, D + "/m.png"); o = C.object; i = fx.add(C, o, "pluie"); cles_id(o, fx.prop(i, "incline"), (0, 90.0), (30, 30.0)); cles_id(o, fx.prop(i, "vent"), (0, 0.0), (30, 120.0))
+@essai
+def pluie_reglage_090():
+    lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "pluie"); q[fx.prop(i, "essuie")] = 40.0; cles_id(q, fx.prop(i, "buee"), (0, 0.0), (30, 80.0))
+@essai
 def encre_reglage_088():
     lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "craie"); q[fx.prop(i, "tenue")] = 4.0; fx.add(C, q, "croise"); cles_id(q, fx.prop(i, "contraste"), (0, 0.0), (30, 80.0))
 @essai

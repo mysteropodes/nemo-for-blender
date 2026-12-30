@@ -20,7 +20,7 @@ JUSQUE = {"ecrire": 100, "brule": 100, "wipe": 100, "radial": 100, "stores": 100
 # effet → réglage qui fait un tour complet : la boucle se referme
 TOUR = {"hue": ("teinte", 360), "ramp": ("angle", 360), "wave": ("phase", 360), "kaleido": ("rot", 90), "relief": ("direction", 360), "palette": ("phase", 360), "cells": ("evolution", 360), "stars": ("evolution", 360), "fluide": ("evolution", 360), "ripple": ("evolution", 360)}
 # effets qui vivent avec le temps : première image, pas
-TEMPS = {"frappe": (0, 2.3), "crt": (5, 1), "vhs": (5, 1), "glitch": (5, 1), "boil": (5, 1), "speed": (5, 1), "grains": (6, 2.4), "particles": (30, 1), "shatter": (1, 2), "haze": (5, 1), "caustic": (5, 1), "ondes": (5, 1), "reseau": (5, 2), "spectrum": (4, 1), "scope": (4, 1), "echo": (6, 1.5), "poster": (2, 2), "rope": (2, 2), "texte": (0, 2)}
+TEMPS = {"frappe": (0, 2.3), "pluie": (5, 2), "crt": (5, 1), "vhs": (5, 1), "glitch": (5, 1), "boil": (5, 1), "speed": (5, 1), "grains": (6, 2.4), "particles": (30, 1), "shatter": (1, 2), "haze": (5, 1), "caustic": (5, 1), "ondes": (5, 1), "reseau": (5, 2), "spectrum": (4, 1), "scope": (4, 1), "echo": (6, 1.5), "poster": (2, 2), "rope": (2, 2), "texte": (0, 2)}
 EVOLUE = {"fractal": 25, "turb": 14, "bolt": 60, "rough": 30, "aqua": 20}      # évolution par image
 
 
