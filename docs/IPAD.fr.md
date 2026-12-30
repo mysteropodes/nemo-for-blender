@@ -2,13 +2,15 @@
 
 [English](IPAD.md) · **Français** · [Retour au README](../README.fr.md)
 
-> **C'est un essai.** Il n'existe pas de Blender officiel pour iPad : la fondation Blender a mis le sien en pause début 2026. Il faut un portage fait par d'autres, comme [-=S=-](https://github.com/arshlevon/-S-), en bêta. Nemo Kit y a été préparé en imitant un iPad sur un ordinateur, pas encore essayé sur un vrai.
+> **C'est un essai.** Il n'existe pas de Blender officiel pour iPad : la fondation Blender a mis le sien en pause début 2026. Il faut un portage fait par d'autres, comme [-=S=-](https://github.com/arshlevon/-S-) ou [3D Modeling Thingy](https://github.com/Shlok-Bhakta/3d-modeling-thingy-ios). Nemo Kit a été préparé en imitant un iPad sur un ordinateur. Un premier utilisateur a pu l'installer dans 3D Modeling Thingy ; le reste n'est pas encore vérifié sur un vrai iPad.
 
 ## Installer
 
 1. Installe un Blender 5.2 ou plus récent pour iPad, en suivant le guide de son auteur.
 2. Enregistre `nemo_kit-<version>-ipad.zip` dans l'app **Fichiers**. Le fichier pour ordinateur ne convient pas : Blender le refuse sur iPad.
 3. Dans Blender : **Préférences › Add-ons › Installer depuis le disque…**, et choisis ce fichier.
+
+**Rien ne se passe dans -=S=- quand tu choisis le fichier ?** Ce défaut a été signalé dans la bêta 1.04, avec un autre add-on aussi ; l'auteur a changé ce sélecteur dans la 1.06. Installe la dernière bêta. Sinon, dans l'app **Fichiers**, garde le doigt sur le .zip, touche **Partager**, puis choisis -=S=- : il demande confirmation, puis installe.
 
 Garde une copie de tes projets avant de les ouvrir sur l'iPad.
 
