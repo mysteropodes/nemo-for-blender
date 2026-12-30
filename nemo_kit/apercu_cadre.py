@@ -28,6 +28,14 @@ def mesure(scene, at):
     return f, b, (max(4, round(w * k)), max(4, round(h * k)))
 
 
+def part(f, b, taille, source):
+    """(pas, coin) d'une image entière de la compo, de taille « source », pour la poser comme projection() cale la caméra : le cadre exact tombe entre deux pixels, l'image gardée sur des pixels entiers. None : elle y est déjà"""
+    pas, coin = (tuple(v) for v in zip(*(((b[i + 2] - b[i]) / taille[i] * source[i] / (f[i + 2] - f[i]), (b[i] - f[i]) * source[i] / (f[i + 2] - f[i])) for i in (0, 1))))
+    if tuple(taille) == tuple(source) and all(abs(c) < .02 and abs(c + p * n - n) < .02 for p, c, n in zip(pas, coin, source)):
+        return None
+    return pas, coin
+
+
 def projection(scene, dg, f, b):
     """Celle de la caméra, calée sur les pixels entiers du cadre"""
     r, w, h = scene.render, b[2] - b[0], b[3] - b[1]

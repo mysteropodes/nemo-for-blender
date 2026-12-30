@@ -9,7 +9,7 @@ import bpy
 from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, finesse, fusion_vue, rangement, refus_2d, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
-NOM = "moteur 2D 3"                                     # dans la clé de chaque image : à changer si ses images changent
+NOM = "moteur 2D 4"                                     # dans la clé de chaque image : à changer si ses images changent
 LEGER, SUITE, LONG = .06, .2, 1.0                       # secondes : ouvrir sans que cela se sente ; au moins, puis au plus, d'affilée, quand personne ne se sert de Blender
 _moteurs = {}                                           # {(largeur, hauteur): le moteur, ou None pendant qu'il s'ouvre}
 _couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo
@@ -213,11 +213,12 @@ def prend(scene, at, f, texture):
         if q is None:
             return None
         tex = texture(q[2])
-        if q[2] == (c.largeur, c.hauteur):
+        part = apercu_cadre.part(*q, (c.largeur, c.hauteur))
+        if part is None:
             apercu_envoi.pose(points, tex)
         else:
             _passage[0] = apercu_envoi.pose(points, _passage[0])
-            apercu_envoi.reduit(_passage[0], tex)
+            apercu_envoi.reduit(_passage[0], tex, *part)
         if _la["neuf"]:                                 # la première est passée : la carte s'en sort
             _la["neuf"] = False
         return tex

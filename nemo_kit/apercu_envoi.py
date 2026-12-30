@@ -84,11 +84,12 @@ def pose(pixels, tex=None):
     return separe(envoie(np.ascontiguousarray(pixels), f), f, tex)
 
 
-def reduit(tex, vers):
-    """La même image, plus petite, dans la texture « vers » : chaque point est la moyenne de ceux qu'il recouvre, en lumière linéaire comme le lissage de Blender"""
+def reduit(tex, vers, pas=None, coin=(0.0, 0.0)):
+    """La même image, plus petite, dans la texture « vers ». pas, coin : combien de ses points en tient un, et où commence le premier (apercu_cadre.part) ; hors de l'image, son bord continue. Chaque point est la moyenne de ceux qu'il recouvre, en lumière linéaire comme le lissage de Blender"""
     if "reduit" not in _garde:
         i = gpu.types.GPUShaderCreateInfo()
         i.push_constant("VEC2", "pas")
+        i.push_constant("VEC2", "coin")
         i.sampler(0, "FLOAT_2D", "img")
         i.vertex_in(0, "VEC2", "pos")
         i.fragment_out(0, "VEC4", "c")
@@ -97,13 +98,13 @@ def reduit(tex, vers):
 vec3 dec(vec3 k) { return mix(k / 12.92, pow((k + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), k)); }
 vec3 enc(vec3 k) { return mix(k * 12.92, 1.055 * pow(max(k, vec3(1e-9)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), k)); }
 void main() {
-  vec2 a = floor(gl_FragCoord.xy) * pas, b = a + pas;
+  vec2 a = floor(gl_FragCoord.xy) * pas + coin, b = a + pas;
   vec4 s = vec4(0.0);
   float n = 0.0;
-  for (int y = int(a.y); y < int(ceil(b.y - 1e-3)); y++) for (int x = int(a.x); x < int(ceil(b.x - 1e-3)); x++) {
+  for (int y = int(floor(a.y)); y < int(ceil(b.y - 1e-3)); y++) for (int x = int(floor(a.x)); x < int(ceil(b.x - 1e-3)); x++) {
     vec2 p = vec2(x, y), q = min(p + 1.0, b) - max(p, a);
     float k = max(q.x, 0.0) * max(q.y, 0.0);
-    vec4 t = texelFetch(img, min(ivec2(x, y), textureSize(img, 0) - 1), 0);
+    vec4 t = texelFetch(img, clamp(ivec2(x, y), ivec2(0), textureSize(img, 0) - 1), 0);
     s += k * vec4(dec(t.rgb), t.a);
     n += k;
   }
@@ -116,7 +117,8 @@ void main() {
     with gpu.types.GPUFrameBuffer(color_slots=[vers]).bind():
         gpu.state.blend_set("NONE")
         sh.bind()
-        sh.uniform_float("pas", (tex.width / vers.width, tex.height / vers.height))
+        sh.uniform_float("pas", pas or (tex.width / vers.width, tex.height / vers.height))
+        sh.uniform_float("coin", coin)
         sh.uniform_sampler("img", tex)
         tri.draw(sh)
     gpu.state.blend_set(fondu)
