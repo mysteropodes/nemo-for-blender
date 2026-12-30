@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.9] - in progress
+## [0.8.9] - 2026-12-30, for Mac, Windows and Linux
 
 **Fixed**
 - **An animated text no longer disappears under a matte**: as soon as a text had a letter animator, a track matte or a drawn mask made it invisible in the view. Its letters now keep their opacity, color, blur and movement, and the matte cuts them cleanly. Projects made with an earlier version repair themselves when they are opened.
