@@ -13,7 +13,9 @@ import zipfile
 from . import langue, rangement
 
 HERE = os.path.join(os.path.dirname(__file__), "js")
+FICHIERS = "acorn.js", "operators.js", "expressions.js"      # ceux du calcul des expressions
 _lib = None
+_entier = None                                          # les fichiers du calcul sont tous là ?
 _verrou = threading.Lock()                              # un script a son propre fil : il ne doit pas voir le moteur à moitié chargé
 
 
@@ -193,7 +195,17 @@ def lib():
 
 
 def available():
-    return bool(lib())
+    """Peut-on calculer des expressions ? Un antivirus peut avoir retiré un de nos fichiers : sans lui, c'est comme sans moteur, les valeurs déjà calculées restent"""
+    global _entier
+    if _entier is None:
+        try:
+            for f in FICHIERS:
+                read(f)
+            _entier = True
+        except OSError as e:
+            _entier = False
+            print("Nemo Kit : moteur JavaScript absent :", type(e).__name__, e)
+    return _entier and bool(lib())
 
 
 def read(name):

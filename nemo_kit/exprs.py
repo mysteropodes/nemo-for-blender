@@ -371,7 +371,7 @@ def data(text):
 def engine():
     global _engine
     if _engine is None:
-        _engine = js.Engine(_host, "acorn.js", "operators.js", "expressions.js", limit=1.5)
+        _engine = js.Engine(_host, *js.FICHIERS, limit=1.5)
     return _engine
 
 
