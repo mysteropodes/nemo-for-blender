@@ -2,7 +2,7 @@
 import json
 import math
 import bpy
-from . import decor_marques, fx_table_085, fx_table_plus, parents_lus
+from . import decor_marques, fx_table_085, fx_table_090, fx_table_plus, parents_lus
 from .fx_groupes import TABLES
 from .fx_table_3d import GLISSE
 from .fx_noeuds import image_node
@@ -54,7 +54,7 @@ def params(kind, o=None, i=0):
 
 AIM = ("Fond et contour", "Fond seul", "Contour seul")
 AIMED = PATHS - {"boole", "forme", "camembert"} | {"lut", "turb", "wave", "twirl", "bulge", "disp", "pin", "wipe", "radial", "stores", "grain", "fill", "invert", "tint", "hue", "bright", "ramp", "curves", "levels", "fractal", "expo", "postcol", "seuil", "tri", "quatre", "grille", "damier", "rough",
-                             "warp", "bezier", "bend", "polar", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt"} | fx_table_plus.AIMED | fx_table_085.AIMED
+                             "warp", "bezier", "bend", "polar", "transfo", "gwipe", "iris", "blocks", "luma", "hatch", "bw", "vib", "swap", "rramp", "sweep", "flare", "bolt"} | fx_table_plus.AIMED | fx_table_085.AIMED | fx_table_090.AIMED
 
 
 def aimed(o, i, kind):

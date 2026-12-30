@@ -1,6 +1,6 @@
 # Every file
 
-The 901 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 910 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -276,6 +276,7 @@ The comp, its layers, the effects, the render.
 | `fx.py` | Effets à la manière d'After : une pile par calque, réglages animables rangés dans le calque lui-même |
 | `fx_alpha.py` | Les effets qui ne changent que la transparence d'une matière |
 | `fx_audio.py` | Spectre du son et Onde du son : un calque de son, dessiné entre deux points ou le long d'un tracé |
+| `fx_auras.py` | Ce que les effets de la 0.9 dessinent autour ou au-dessus d'une forme et d'un texte : lueur riche, néon, papier découpé, lampe, métal liquide, bords accordés au fond |
 | `fx_bend.py` | Déformer, courber, plier : la géométrie des effets arrivés avec la 0.8 |
 | `fx_brule.py` | Papier brûlé, arrivé avec la 0.8.5 : le calque noircit, rougeoie puis disparaît, tache par tache |
 | `fx_build.py` | Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec |
@@ -305,16 +306,21 @@ The comp, its layers, the effects, the render.
 | `fx_grains_vie.py` | La vie d'un grain : sa taille, son opacité et sa couleur de la naissance à la fin |
 | `fx_grains_vol.py` | Où est un grain à un âge donné : une formule, sans mémoire |
 | `fx_juste.py` | Deux effets rendus faux avant la 0.8.8, justes sur un effet ajouté depuis |
+| `fx_lecture.py` | Lire ce qui entoure un point, pour les effets arrivés avec la 0.9 : une même formule sert à l'image d'un calque, à une forme ou un texte, et à un calque d'effets |
 | `fx_lentille.py` | Courbure d'objectif et brume de chaleur : où chaque pixel d'une image va lire, et où va chaque point d'une forme |
+| `fx_lumieres.py` | Les lumières arrivées avec la 0.9 : lueur riche, néon, lampe qui éclaire un dessin, bords qui prennent la couleur du fond, fuites de lumière |
 | `fx_lut.py` | Table de couleurs (.cube) : l'étalonnage d'un film, posé sur un calque ou sur toute la compo |
 | `fx_maille.py` | Maillage souple : une grille de points posée sur le calque |
+| `fx_matieres.py` | Un calque pris dans une autre matière, arrivé avec la 0.9 : gouttes qui fusionnent, papier découpé, papier froissé, métal liquide, peinture à l'huile |
 | `fx_more.py` | Effecteur de copies, tube et corde, extrusion : trois outils de Blender habillés en effets d'After, en nœuds de géométrie |
 | `fx_motifs.py` | Images faites de rien, arrivées avec la 0.8.5 : cellules, lignes de vitesse, champ d'étoiles |
 | `fx_noeuds.py` | Les nœuds d'une matière que tous les effets partagent : lire un réglage, retrouver l'image et la couleur d'origine, défaire |
 | `fx_noir.py` | Enlever le noir, arrivé avec la 0.8.8 : un feu, une fumée ou une étincelle filmés sur du noir deviennent transparents, sans rien perdre de leur lumière |
+| `fx_optique.py` | Ce que fait un objectif ou une pellicule, arrivé avec la 0.9 : le flou d'objectif, le flou progressif, le grain et les halos d'un vieux film |
 | `fx_palette.py` | Couleurs arrivées avec la 0.8.5 : mélangeur de couches, couleurs en cycle, dégradé fluide |
 | `fx_papier.py` | Aquarelle : tout ce qui est dessous devient un lavis sur du papier |
 | `fx_parts.py` | Deux formes à régler : « Camembert » (part, anneau, jauge, morceaux) prend la place du dessin, à sa taille ; « Coins un par un » arrondit chaque angle à son rayon |
+| `fx_passages.py` | Ce qui fait partir, arriver ou bouger un calque, arrivé avec la 0.9 : la page qui tourne, l'encre qui s'étale, la poussière, les pixels triés, la secousse de caméra |
 | `fx_path.py` | Opérations sur les tracés d'une forme ou d'un texte : fusion, angles arrondis, contraction, zigzag, décalage, réduction, et le trait lui-même |
 | `fx_pieces.py` | Briser en morceaux et Particules |
 | `fx_pile.py` | La pile d'effets d'un calque : lire ses effets, leurs réglages, et ce qui leur va |
@@ -329,6 +335,7 @@ The comp, its layers, the effects, the render.
 | `fx_table.py` | La table des effets : pour chacun, son nom, sa famille, les calques qu'il accepte et ses réglages ; et les noms anglais d'After qui y mènent |
 | `fx_table_085.py` | La table des effets arrivés avec la 0.8.5, à la suite de fx_table_plus.py : mêmes colonnes |
 | `fx_table_088.py` | La table des effets arrivés avec la 0.8.8, à la suite de fx_table_085.py : mêmes colonnes |
+| `fx_table_090.py` | La table des effets arrivés avec la 0.9, à la suite de fx_table_088.py : mêmes colonnes |
 | `fx_table_3d.py` | La table des effets d'un objet 3D : sa matière et ce qui le change, à la suite de fx_table_085.py, avec les mêmes colonnes |
 | `fx_table_plus.py` | La table des effets arrivés avec la 0.8.2, à la suite de fx_table.py : mêmes colonnes |
 | `fx_time.py` | Effets de temps : écho et postérisation temporelle |
@@ -337,6 +344,8 @@ The comp, its layers, the effects, the render.
 | `fx_turn.py` | Dessin au curseur : les dessins d'un calque (une rotation, une bouche, un clignement) défilent avec un réglage animable, plus avec la tête de lecture |
 | `fx_under.py` | Ombre, lueur, contour et répétition d'un dossier entier : un objet posé sous ses calques, bâti sur la silhouette de tout ce qu'on y voit |
 | `fx_unites.py` | L'unité de chaque réglage d'effet et son nom dans le volet : des %, des °, des px, et un curseur quand la valeur va d'un bout à l'autre |
+| `fx_verre.py` | Du verre devant l'image, arrivé avec la 0.9 : une plaque de verre liquide, une loupe, une boule |
+| `fx_volutes.py` | Dessins et couleurs arrivés avec la 0.9 : volutes d'encre, courbes de niveau, hologramme, garder une couleur |
 | `garde_dessous.py` | Garder la transparence du dessous : le calque ne se voit que là où il y a déjà une image sous lui |
 | `gestes_cles.py` | Déplacer des images clés sans les perdre : les poser, les trier à la fin du geste, régler leur influence, ajouter ou retirer du temps |
 | `gfx.py` | Dessin 2D lissé (rectangles arrondis, traits, triangles) en un seul envoi à la carte graphique |

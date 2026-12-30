@@ -1,5 +1,6 @@
 """L'unité de chaque réglage d'effet et son nom dans le volet : des %, des °, des px, et un curseur quand la valeur va d'un bout à l'autre.
 Rien ne change dans les fichiers : la valeur rangée reste le même nombre."""
+from . import fx_table_090
 from .fx_table import CHOICE, F, FX
 
 # famille → (genre de Blender, bornes du curseur). « p » : de 0 à 100 % ; « s » : des deux côtés de zéro ; « q » : un pourcentage qui peut dépasser 100, « d » : le même des deux côtés de zéro ; « a » : un angle ; « x » : des pixels
@@ -21,10 +22,10 @@ OWN = {("ondes", "fin"): "x", ("trim", "decal"): "a", ("bend", "force"): "a", ("
        ("haze", "vitesse"): "q", ("ondes", "vitesse"): "q", ("reseau", "vitesse"): "q", ("caustic", "vitesse"): "q", ("grains", "herite"): "d", ("grains", "etire"): "q", ("grains", "tempo"): "q", ("grains", "etaille"): "q", ("grains", "eelan"): "q",
        ("spectrum", "ligne"): "", ("mosaic", "h"): "", ("mosaic", "v"): "", ("bright", "lum"): "", ("bright", "con"): "", **{("bw", k): "d" for k in "rjvcbm"},
        ("croise", "epais"): "q", ("croise", "ondule"): "q", ("croise", "relief"): "q", ("croise", "taille"): "x", ("craie", "taille"): "x", ("craie", "traits"): "q", **{(k, "contour"): "x" for k in ("croise", "craie")}, **{(k, "tenue"): "" for k in ("croise", "craie")},
-       ("ecrire", "suite"): "p", **{("frappe", k): "q" for k in "epais haut ecart".split()}, **{("boite", k): "x" for k in "mx my lmin rond pointe hpos trait tlong tecart ox oy oflou tremb trembt".split()}, ("boite", "hrot"): "a", ("boite", "incline"): "a", ("boite", "couvre"): "q", ("boite", "depasse"): "q", **{("souligne", k): "q" for k in "epais ecart debord tiret vide haut onde marge mini".split()}, ("ecrire", "pause"): "q", ("ecrire", "doux"): "p"}
+       ("ecrire", "suite"): "p", **{("frappe", k): "q" for k in "epais haut ecart".split()}, **{("boite", k): "x" for k in "mx my lmin rond pointe hpos trait tlong tecart ox oy oflou tremb trembt".split()}, ("boite", "hrot"): "a", ("boite", "incline"): "a", ("boite", "couvre"): "q", ("boite", "depasse"): "q", **{("souligne", k): "q" for k in "epais ecart debord tiret vide haut onde marge mini".split()}, ("ecrire", "pause"): "q", ("ecrire", "doux"): "p", **fx_table_090.UNITES}
 # noms raccourcis : le titre de la carte dit déjà de quoi on parle
 SHORT = {("tint", "noir"): "Noirs", ("tint", "blanc"): "Blancs", ("tint", "total"): "Niveau", ("disp", "x"): "Horizontal", ("disp", "y"): "Vertical", ("warp", "dh"): "Horizontale", ("warp", "dv"): "Verticale",
-         **{(k, "fin"): "Avancement" for k in ("wipe", "radial", "stores", "gwipe", "blocks", "cards", "brule")}, **{(k, "doux"): "Bord doux" for k in ("wipe", "radial", "stores", "gwipe", "blocks")},
+         **{(k, "fin"): "Avancement" for k in ("wipe", "radial", "stores", "gwipe", "blocks", "cards", "brule", "page", "encre", "poussiere")}, **{(k, "doux"): "Bord doux" for k in ("wipe", "radial", "stores", "gwipe", "blocks")},
          ("tile", "l"): "Largeur", ("tile", "h"): "Hauteur", ("tile", "sl"): "Sortie, largeur", ("tile", "sh"): "Sortie, hauteur", ("tube", "lumiere"): "Lumière", ("extrude", "lumiere"): "Lumière", ("relief", "direction"): "Lumière",
          ("rope", "reaction"): "Réaction", ("texte", "t_vitesse"): "Par seconde", ("chemin", "c_perp"): "Perpendiculaire", ("bw", "teinte_nb"): "Teinte", ("bw", "teinter"): "Force de la teinte", ("stroke", "tdecal"): "Décalage",
          ("stroke", "ondel"): "Longueur d'onde", ("stroke", "treme"): "Évolution", ("stroke", "tremt"): "Taille", ("hatch", "largeur"): "Épaisseur", ("hatch", "ecart"): "Écart", ("minmax", "melange"): "Image d'origine",

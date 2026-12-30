@@ -203,4 +203,5 @@ def layer(kind):
 
 
 fx_plus.WHOLE.update({k_: layer(k_) for k_ in KINDS})
+fx_plus.SURFACES.update({k_: surface for k_ in KINDS})
 fx_plus.POSES.update({k_: pose for k_ in KINDS})

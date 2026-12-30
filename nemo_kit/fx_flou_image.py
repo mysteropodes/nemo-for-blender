@@ -1,7 +1,7 @@
 """Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard. Leur moyenne ne laisse presque plus de grain.
 Les effets de couleur posés avant le flou sont calculés à chaque endroit lu : une découpe par la couleur fond avec le reste."""
 import math
-from . import fx_dedans, fx_edge, fx_plus, legeres
+from . import fx_dedans, fx_edge, fx_plus, fx_table_090, legeres
 from .fx_alpha import alpha_step
 from .fx_flou import fine
 from .fx_noeuds import attr, instead, lookup
@@ -10,7 +10,7 @@ from .fx_plus import N
 
 TAPS = 32                                               # endroits lus par échantillon : une puissance de deux
 KINDS = ("blur", "dblur", "rblur")
-ELSEWHERE = {"mosaic", "tile", "disp", "choke", "rough", "shift", "croise", "craie"} | fx_plus.UV | fx_dedans.IMAGE      # lisent l'image ailleurs, ou ce qui l'entoure : placés après un flou, ils doivent voir ses échantillons un par un
+ELSEWHERE = {"mosaic", "tile", "disp", "choke", "rough", "shift", "croise", "craie"} | fx_table_090.VOISINS - {"secousse"} | fx_plus.UV | fx_dedans.IMAGE      # lisent l'image ailleurs, ou ce qui l'entoure : placés après un flou, ils doivent voir ses échantillons un par un
 GOLD = math.pi * (3 - 5 ** .5)
 
 

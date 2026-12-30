@@ -233,6 +233,17 @@ def jitter(net, node, i):
         node.extension = "EXTEND"
 
 
+def before(net, fx, img, size, o):
+    """Les effets de couleur déjà posés, à refaire sur un autre point de l'image → fonction (couleur, transparence) → les deux"""
+    def redone(c, a):
+        for i, kind, _on, home in fx:
+            if kind in COLORS | fx_edge.KEYED and aim(o, i, kind) != 2:
+                k = alpha_step(net, kind, i, c, img, home, size, home or o)
+                c, a = color_step(net, kind, i, c, home, size, home or o), a if k is None else a * k
+        return c, a
+    return redone
+
+
 def build(o):
     from .comp import size_units
     from .fx_rough import image as rough
@@ -272,8 +283,9 @@ def build(o):
                 continue
             if home is None and aim(o, i, kind) == 2:   # réservé au contour
                 continue
-            if kind in fx_encre.KINDS:
-                out, left = fx_encre.surface(net, img if img and img.id_data == nt else None, kind, i, home, o, out)
+            if kind in fx_plus.SURFACES:
+                net.avant = before(net, fx[:rank], bool(img), size, o)
+                out, left = fx_plus.SURFACES[kind](net, img if img and img.id_data == nt else None, kind, i, home, o, out)
                 holes.append(left)
                 continue
             holes.append(alpha_step(net, kind, i, out, bool(img), home, size, home or o))

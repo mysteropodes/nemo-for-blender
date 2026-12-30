@@ -108,8 +108,8 @@ def calque(s, o, masques):
         non("calque lié à un autre projet", o)
     if o.get("ak_volume") or o.get("ak_3d") and s.get(kit("decor_marques").MARQUE):
         non("calque en volume, ou placé parmi les objets d'une scène 3D", o)
-    if any(actif and k in kit("fx_encre").KINDS for _i, k, actif, _chez in kit("fx_pile").full(o)):
-        non("hachures croisées ou craie, dont le moteur lisserait moins les traits", o)
+    if any(actif and k in kit("fx_plus").SURFACES for _i, k, actif, _chez in kit("fx_pile").full(o)):
+        non("effet qui redessine le calque en lisant ses voisins (hachures, craie, lueur riche, verre, flou d'objectif…)", o)
     if any(not m.name.startswith("AK ") for m in o.modifiers) or o.particle_systems:
         non(f"modificateur {', '.join(m.name for m in o.modifiers)}", o)
     if o.instance_type != "NONE" or not o.visible_camera or o.is_holdout:
