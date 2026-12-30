@@ -40,6 +40,7 @@
 
 **Fixed**
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
+- **A deleted adjustment layer** could leave a trace in the picture, such as a black band at the top, when the compositor runs on the processor.
 - **Split Colors on an image**: the image turned white as soon as another effect was added or removed on the same layer.
 - **Guided lessons on a large screen**: with an enlarged interface, the frame around the play button was a little too far to the right, and the one around a tool slid down to the next tool.
 - **The shadow or the glow of a layer used as a matte** is now followed exactly: until now the matte took the whole rectangle around it.

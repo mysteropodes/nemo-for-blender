@@ -1,5 +1,5 @@
 """Quand les modes de fusion agissent : la vue suit le projet, l'enregistrement emporte le montage de chaque compo, le rendu se prépare puis se range"""
-import traceback
+import threading, traceback
 import bpy
 from . import autre_projet, fx_calques, fx_comp
 from .fusion import _armed, arm, clean, disarm
@@ -84,6 +84,8 @@ def unpack():
 def _before(scene, *_a):
     if in_comp(scene):
         try:
+            if threading.current_thread() is threading.main_thread() and fx_comp.perdu(scene):
+                fx_comp.build(scene)
             arm(scene)
         except Exception:
             traceback.print_exc()

@@ -897,6 +897,7 @@ p t_encre craie
 p t_encre taille,filmee
 p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
+l t_calque_efface
 l t_effets_entree
 f t_film_effets_ecran
 f t_film_pile_ecran plat

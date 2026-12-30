@@ -8,6 +8,7 @@ from .fx_pile import prop, stack
 from .net import Net
 
 SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rvb", "vhs", "rays", "choke", "minmax", "aqua", "croise", "craie", *fx_table_090.VOISINS, "pluie"}       # ils mélangent des pixels voisins, transparence comprise
+COMBIEN = "ak_calques"                                  # sur l'arbre : de combien de calques d'effets il a été fait
 turn = 0                                                # change à chaque construction : les scènes d'effets de fusion.py savent qu'elles sont périmées
 
 
@@ -160,7 +161,17 @@ def layer(net, o, fx, img, scene, apart=False, px=None):
 def late(scene):
     """Un calque d'effets est-il passé sous un autre, ou remonté, depuis la dernière construction ?"""
     from . import fusion_ordre
-    return scene.get(CUT, "") != "\n".join(o.name for o in fusion_ordre.cuts(scene))
+    return perdu(scene) or scene.get(CUT, "") != "\n".join(o.name for o in fusion_ordre.cuts(scene))
+
+
+def _compte(scene, away):
+    return sum(any(s[2] for s in stack(o)) for o in adjusts(scene) if o.name not in away)
+
+
+def perdu(scene):
+    """Un calque d'effets a-t-il été supprimé depuis ? Ses nœuds ne lisent plus que des zéros, et certains changent alors l'image"""
+    g = scene.compositing_node_group
+    return g is not None and g.get(COMBIEN, 0) > _compte(scene, scene.get(CUT, "").split("\n"))
 
 
 def build(scene, apart=None):
@@ -186,6 +197,7 @@ def build(scene, apart=None):
         g = bpy.data.node_groups.new(NAME, "CompositorNodeTree")
         g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
         scene.compositing_node_group = g
+    g[COMBIEN] = sum(bool(s) for _o, s in layers)
     if g.animation_data:
         g.animation_data_clear()
     g.nodes.clear()
