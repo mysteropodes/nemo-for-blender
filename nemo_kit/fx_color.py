@@ -239,7 +239,7 @@ def before(net, fx, img, size, o):
         for i, kind, _on, home in fx:
             if kind in COLORS | fx_edge.KEYED and aim(o, i, kind) != 2:
                 k = alpha_step(net, kind, i, c, img, home, size, home or o)
-                c, a = color_step(net, kind, i, c, home, size, home or o), a if k is None else a * k
+                c, a = color_step(net, kind, i, c, home, size, home or o), a if k is None else a * fx_plus.N(net, k)
         return c, a
     return redone
 

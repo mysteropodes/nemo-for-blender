@@ -102,6 +102,17 @@ def encre_088():      # hachures et craie : un dessin fixe, un dessin qui se ret
 @essai
 def encre_reglage_088():
     lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "craie"); q[fx.prop(i, "tenue")] = 4.0; fx.add(C, q, "croise"); cles_id(q, fx.prop(i, "contraste"), (0, 0.0), (30, 80.0))
+def effets_090(PART):      # les vingt-cinq effets de la 0.9 sur des formes, un texte et une image découpée, avec des clés sur ce qui les anime
+    from bl_ext.user_default.nemo_kit import footage, fx_table_090 as T
+    y, x = np.mgrid[0:90, 0:160]; m = bpy.data.images.new("m", 160, 90, alpha=True); m.pixels.foreach_set(np.dstack([x / 160, y / 90, x * 0 + .4, ((x - 80) ** 2 + (y - 45) ** 2 < 1600) * 1.]).astype(np.float32).ravel()); m.filepath_raw = D + "/rond.png"; m.file_format = "PNG"; m.save(); bpy.data.images.remove(m)
+    K = [k for k in T.FX if "F" in T.FX[k][2]][PART::4]; J = [k for k in T.FX if "I" in T.FX[k][2]][PART::4]
+    for n, k in enumerate(K): o = lay("TEXT" if n % 3 == 1 else "ELLIPSE", k, (.7, .4, .1), x=-1.7 + n % 4 * 1.1, y=.8 - n // 4 * .7, s=.15); i = fx.add(C, o, k); q = next(q for q in fx.FX[k][3] if q[2] == "nombre" and (k, q[0]) not in fx.CHOICE); cles_id(o, fx.prop(i, q[0]), (0, float(q[3]) * .4), (30, float(q[3])))
+    for n, k in enumerate(J): bpy.ops.object.select_all(action="DESELECT"); footage.add_image(C, D + "/rond.png"); o = C.object; o.scale = (.5,) * 3; o.location = (-2 + n % 5, .9 - n // 5 * .8, o.location.z); i = fx.add(C, o, k); q = next(q for q in fx.FX[k][3] if q[2] == "nombre" and (k, q[0]) not in fx.CHOICE); cles_id(o, fx.prop(i, q[0]), (0, float(q[3]) * .4), (30, float(q[3])))
+def reglage_090(PART):
+    from bl_ext.user_default.nemo_kit import fx_table_090 as T
+    lay("RECT", "a", (1, .4, 0), s=.3); lay("TEXT", "t", (.1, .6, .9), x=-1, s=.4)
+    for k in [k for k in T.FX if "A" in T.FX[k][2]][PART::4]: q = lay("ADJUST", k); fx.add(C, q, k)
+for n_ in range(4): cas[f"effets_090_{n_}"], cas[f"reglage_090_{n_}"] = lambda n_=n_: effets_090(n_), lambda n_=n_: reglage_090(n_)
 @essai
 def decalage_09():      # une vidéo lue à plusieurs moments
     import subprocess

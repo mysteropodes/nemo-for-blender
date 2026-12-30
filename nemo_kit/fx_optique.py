@@ -9,7 +9,7 @@ from .fx_remue import rand, tic
 def objectif(L):
     """Les points très clairs deviennent des disques : leur lumière compte plus que celle du reste"""
     v = L.v
-    much, low = v("lumiere") * .04, v("seuil") * .01
+    much, low = v("lumiere") * .04 * (v("rayon") / 3).least(0).most(1), v("seuil") * .01
 
     def f(L, c, a):
         return times(L.net, c, 1 + L.clarte(c).span(low, (low + .3).least(.01), True) * much), a

@@ -40,7 +40,7 @@ def page(L):
 
 
 # ---------------------------------------------------------------- encre
-def tache(net, v, x, y):
+def tache(net, v, x, y, diag):
     """→ distance au front de l'encre, en pixels : négative là où elle est passée"""
     s, z = v("taille").least(2), v("graine") * 4.1
     d = dist(x - v("x"), y - v("y"))
@@ -49,12 +49,13 @@ def tache(net, v, x, y):
         d = d.most(dist(x - v("x") - (a - .5) * v("portee") * 1.3, y - v("y") - (b - .5) * v("portee") * 1.3) + v("portee") * (.12 + c * .3))
     q = N(net, noise(net, x, y, s, z, 6.0, .62)["Fac"]) - .5
     far = v("portee").least(1)
-    return d + q * s * 2.4 - (v("fin") * .01 * (far + s * 2.6) - s * 1.25)
+    rest = (dist(v("x"), v("y")) + diag - far).least(0) * v("fin").span(60, 100, True)      # quelle que soit la portée, à 100 % l'encre a tout couvert
+    return d + q * s * 2.4 - rest - (v("fin") * .01 * (far + s * 2.6) - s * 1.25)
 
 
 def encre(L):
     net, v = L.net, L.v
-    d, wet = tache(net, v, L.x, L.y), v("bave").least(1)
+    d, wet = tache(net, v, L.x, L.y, 1100 if L.forme else math.hypot(L.w, L.h) / 2), v("bave").least(1)
     inside = 1 - d.span(-6, 7, True)
     show = 1 - inside if L.opt["sens"] else inside
     rim = (1 - abs(d).span(0, wet, True)) * v("force") * .01

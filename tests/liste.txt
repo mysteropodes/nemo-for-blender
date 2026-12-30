@@ -854,3 +854,32 @@ p t_sans_kit encre_088
 p t_sans_kit encre_reglage_088
 l t_effets_entree
 f t_film_effets_ecran
+p t_effets_090 optique
+p t_effets_090 matieres
+p t_effets_090 passages
+p t_effets_090 vie
+p t_effets_090 chaine,pareil
+p t_effets_090 voit_I0
+p t_effets_090 voit_I1
+p t_effets_090 voit_I2
+p t_effets_090 voit_I3
+p t_effets_090 voit_I4
+p t_effets_090 voit_A0
+p t_effets_090 voit_A1
+p t_effets_090 voit_A2
+p t_effets_090 voit_A3
+p t_effets_090 voit_A4
+p t_effets_090 voit_E0
+p t_effets_090 voit_E1
+p t_effets_090 voit_E2
+p t_effets_090 voit_E3
+p t_effets_090 voit_E4
+p t_effets_090 voit_T0
+p t_effets_090 voit_T1
+p t_effets_090 voit_T2
+p t_effets_090 voit_T3
+p t_effets_090 voit_T4
+p t_sans_kit effets_090_0,reglage_090_0
+p t_sans_kit effets_090_1,reglage_090_1
+p t_sans_kit effets_090_2,reglage_090_2
+p t_sans_kit effets_090_3,reglage_090_3
