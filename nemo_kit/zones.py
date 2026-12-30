@@ -3,7 +3,7 @@ Et les passages d'un arbre de zones à un autre (dispo_arbre), en laissant en pl
 import math
 
 import bpy
-from . import dispo_arbre as arbre, kease, largeurs, panes, reperes, voir
+from . import dispo_arbre as arbre, edit_mode, kease, largeurs, panes, reperes, voir
 
 GENRES = {"VIEW_3D": "VIEW", "DOPESHEET_EDITOR": "TIME"}
 POIDS = {"VIEW": 1000, "TIME": 60, "KEASE": 9}          # ce qu'on tient à ne pas refermer : la vue, puis la timeline (défilement, zoom)
@@ -18,6 +18,8 @@ def groupe(k):
 
 def _graphe(screen, a):
     """La timeline passée à l'éditeur de graphes de Blender reste la timeline : elle en reviendra"""
+    if edit_mode.ici(a):                                # la timeline, le temps du mode Edit
+        return "TIME"
     if a.type == "GRAPH_EDITOR" and any(s.type == "DOPESHEET_EDITOR" for s in a.spaces) and not any(q.type == "DOPESHEET_EDITOR" for q in screen.areas):
         return "TIME"
     return ""

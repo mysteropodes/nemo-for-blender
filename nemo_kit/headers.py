@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import apercu_lecture, cells_ui, comp_ui, dock_menus, feedback, filtre_animes, graph, kbar, keybar, onglets_compo, pen_choix_ui, rendu_fond_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline, legeres_ui
+from . import apercu_lecture, cells_ui, comp_ui, dock_menus, edit_menus, edit_mode, feedback, filtre_animes, graph, kbar, keybar, onglets_compo, pen_choix_ui, rendu_fond_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline, legeres_ui
 from .reperes import in_comp
 from .skin import timecode
 
@@ -89,6 +89,10 @@ def pied_viewer(self, context):
     (voir_barre.barre if voir.nom_de(context.area) else _old["IMAGE_HT_tool_header"])(self, context)
 
 
+def head_nodes(self, context):
+    (edit_menus.tete if edit_mode.ici(context.area) else _old["NODE_HT_header"])(self, context)
+
+
 def tools(self, context):
     from . import pastilles, toolbar
     c = self.layout.column(align=True)
@@ -113,10 +117,11 @@ def topbar(self, context):
         r.menu(m)
     l.separator(type="LINE")
     r = l.row(align=True)
-    home, here, flat = reperes.space(), context.workspace, context.scene.ak_2d
+    home, here, flat, edit = reperes.space(), context.workspace, context.scene.ak_2d, edit_mode.on(context)
     if home:
-        r.operator("nemo_kit.open_space", text=reperes.SPACE, translate=False, depress=here == home and not flat).name = home.name
+        r.operator("nemo_kit.open_space", text=reperes.SPACE, translate=False, depress=here == home and not flat and not edit).name = home.name
         r.operator("nemo_kit.mode2d", text="Animation 2D", translate=False, depress=here == home and flat).on = True
+        r.operator("nemo_kit.edit", text="Edit", translate=False, depress=here == home and edit)
     else:
         r.operator("nemo_kit.start", text="Créer l'espace Motion", icon="WORKSPACE")
     vue3d = reperes.space3d()
@@ -126,7 +131,7 @@ def topbar(self, context):
     feedback.button(l)
 
 
-NEW = {"TOPBAR_HT_upper_bar": topbar, "DOPESHEET_HT_header": head_timeline, "VIEW3D_HT_header": head_comp, "IMAGE_HT_header": head_viewer, "IMAGE_HT_tool_header": pied_viewer, "VIEW3D_HT_tool_header": viewer.bar, "VIEW3D_PT_tools_active": tools}
+NEW = {"TOPBAR_HT_upper_bar": topbar, "DOPESHEET_HT_header": head_timeline, "VIEW3D_HT_header": head_comp, "NODE_HT_header": head_nodes, "IMAGE_HT_header": head_viewer, "IMAGE_HT_tool_header": pied_viewer, "VIEW3D_HT_tool_header": viewer.bar, "VIEW3D_PT_tools_active": tools}
 
 
 def _listed(cls, context, mode=None):

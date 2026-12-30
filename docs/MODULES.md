@@ -1,6 +1,6 @@
 # Every file
 
-The 901 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 921 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -41,6 +41,8 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `ecrire_ordre.py` | Les traits d'une lettre, dans l'ordre où une main les fait |
 | `ecrire_squelette.py` | Le squelette d'une lettre : la ligne au milieu de ses traits, et l'épaisseur du trait en chaque point |
 | `ecrire_table.py` | L'effet Écriture : un texte s'écrit tout seul, trait après trait, dans l'ordre où la main fait chaque lettre |
+| `edit_place.py` | Où tombe chaque chose à l'écran dans le mode Edit, dans le plan comme en grand : une seule mesure pour les deux, et le glissement de l'un à l'autre |
+| `edit_plan.py` | Le bac à sable du mode Edit : où est chaque montage, chaque carte, chaque zone, et dans quel ordre les flèches enchaînent les montages |
 | `export_images.py` | Les suites d'images : PNG, EXR, TIFF ou JPEG, avec leur profondeur |
 | `export_rive_cles.py` | Les clés de l'export Rive, sans rien de Blender : une courbe de Blender devient des clés de Rive, un réglage relevé image par image aussi, avec le moins de clés possible |
 | `export_rive_rml.py` | L'écriture d'un projet Rive CLI (fichier .rml), sans rien de Blender : éléments, repères, clés, tracés, peintures |
@@ -226,6 +228,11 @@ The comp, its layers, the effects, the render.
 | `ecrire_maille.py` | La lettre découpée pour s'écrire : une surface à son contour exact, où chaque point sait à quel moment la plume y passe |
 | `ecrire_pose.py` | Ce que l'effet Écriture demande au calque : la partition du texte et ses lettres découpées, rangées dans un maillage caché |
 | `ecrire_reperes.py` | Les repères de l'écriture : une pastille numérotée au départ de chaque trait et une flèche le long de son chemin, comme sur un cahier d'écriture |
+| `edit_catalogue.py` | Les assets du mode Edit qui ne sont pas des fichiers : titres et habillages |
+| `edit_clips.py` | Le montage d'une compo : chaque calque est un plan, posé sur une piste |
+| `edit_film.py` | Le film d'une zone : une vraie compo, dont les calques sont les montages posés, dans l'ordre des flèches |
+| `edit_fondu.py` | Les transitions du mode Edit, justes au rendu : un effet du kit, animé au début du plan qui arrive, pendant que le plan d'avant continue dessous |
+| `edit_range.py` | Le plan du mode Edit, écrit dans le projet : un groupe de nœuds caché porte les places en texte, et un lien vers chaque compo, image ou son |
 | `empile.py` | Poser un calque dans la compo, et tenir la profondeur de tous dans l'ordre de la timeline |
 | `encres.py` | La couleur des dessins d'un calque, rangée avec eux |
 | `entree_sortie.py` | Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py) |
@@ -649,6 +656,19 @@ Timeline, panels, menus, gestures, shortcuts.
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
 | `eclairage_ui.py` | Le volet « Lumière et profondeur » : éclairer des calques, régler une lampe, flouter ce qui est loin du point |
 | `ecrire_ui.py` | L'effet Écriture : son bouton et sa carte |
+| `edit_apercu.py` | Voir le résultat avant de lâcher : ce qu'on tient est vraiment posé dans la compo le temps du survol, joué en boucle dans la vue, puis retiré sans laisser de trace |
+| `edit_assets.py` | Le volet Assets du mode Edit : transitions, titres, habillages et mes modèles, à glisser sur un montage |
+| `edit_commandes.py` | Les touches et les boutons du mode Edit, et le petit volet qui renomme |
+| `edit_depot.py` | Lâcher dans le mode Edit : un élément du panneau Projet, un effet, un préréglage, ou des fichiers venus de l'ordinateur |
+| `edit_dessin.py` | Dessiner le bac à sable : les zones, les cartes, les notes, les flèches et leurs ronds de transition, puis le montage ouvert en grand par-dessus |
+| `edit_dessin_montage.py` | Dessiner un montage : ses pistes, ses plans et leurs images, sa règle, sa tête de lecture |
+| `edit_faire.py` | Ce qu'on fait dans le mode Edit : poser, déplacer, couper, relier, enfermer, retirer |
+| `edit_menus.py` | Les menus du clic droit et l'en-tête du mode Edit |
+| `edit_mode.py` | Le mode Edit : un bac à sable infini à la place de la timeline, où l'on étale ses éléments et où l'on ouvre un montage pour le monter |
+| `edit_plume.py` | Dessiner le mode Edit en points d'interface, y vers le bas, comme il se mesure |
+| `edit_souris.py` | La souris dans le mode Edit : choisir, tirer, rogner, couper, relier, tracer une zone, se promener |
+| `edit_sous.py` | Ce qu'il y a sous la souris dans le mode Edit, et où tomberait ce qu'elle tient |
+| `edit_vignettes.py` | Les images du mode Edit : une bande de vignettes par vidéo, lue peu à peu quand rien ne bouge, et la vignette des compos et des images |
 | `espace_cadre.py` | Le cadre du plan de dessin : la distance de ses bords au centre, qui ne saute jamais, et la grille gardée d'un dessin à l'autre |
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |

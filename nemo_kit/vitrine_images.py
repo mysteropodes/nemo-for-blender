@@ -103,7 +103,7 @@ def place(k, n=None):
     return n % c / c, 1 - (n // c + 1) / r, 1 / c, 1 / r
 
 
-def draw(tex, boxes, r, force):
+def draw(tex, boxes, r, force, lineaire=False):
     """Des vignettes d'une même planche, d'un seul envoi : [((gauche, bas, largeur, hauteur) dans la planche, x0, y0, x1, y1)]"""
     import gpu
     from gpu_extras.batch import batch_for_shader
@@ -124,6 +124,7 @@ def draw(tex, boxes, r, force):
     sh.uniform_float("demi", loc[2])
     sh.uniform_float("rayon", r)
     sh.uniform_float("force", force)
+    sh.uniform_float("lineaire", float(lineaire))
     batch_for_shader(sh, "TRIS", {"pos": pos, "uv": uv, "loc": loc}, indices=tris).draw(sh)
 
 

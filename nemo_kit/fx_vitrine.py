@@ -131,6 +131,9 @@ class Effects(vitrine.Vitrine):
             return {"CANCELLED"}                        # rien à annuler
         return self.hold(key, False)
 
+    def essai(self, key):
+        return key
+
     def posable(self, _key, _is_dir):
         return True
 

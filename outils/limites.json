@@ -106,7 +106,9 @@
    "lignes_texte",
    "liste_collee",
    "son_vitesse",
-   "vues3d"
+   "vues3d",
+   "edit_plan",
+   "edit_place"
   ],
   "calques": [
    "palette_biblio",
@@ -512,7 +514,12 @@
    "matiere3d_aspects",
    "matiere3d_effets",
    "matiere3d_formes",
-   "matiere3d_noeuds"
+   "matiere3d_noeuds",
+   "edit_clips",
+   "edit_fondu",
+   "edit_range",
+   "edit_film",
+   "edit_catalogue"
   ],
   "interface": [
    "guides_decor",
@@ -864,7 +871,20 @@
    "decor_liste",
    "decor_vise",
    "decor_duree_ui",
-   "matiere3d_ui"
+   "matiere3d_ui",
+   "edit_mode",
+   "edit_vignettes",
+   "edit_plume",
+   "edit_dessin_montage",
+   "edit_dessin",
+   "edit_sous",
+   "edit_faire",
+   "edit_souris",
+   "edit_commandes",
+   "edit_menus",
+   "edit_depot",
+   "edit_apercu",
+   "edit_assets"
   ]
  },
  "en_rond": 18,
