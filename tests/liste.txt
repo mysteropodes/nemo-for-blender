@@ -968,5 +968,6 @@ l t_edit_rendu
 f t_edit_menus_ecran
 f t_edit_molette_ecran
 f t_edit_sons_ecran
+f t_edit_lourd_ecran
 f t_edit_rogne
 f t_edit_outils_ecran

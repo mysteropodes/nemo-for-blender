@@ -62,12 +62,12 @@ def sous(p, x, y):
         if courbe(p, l).pres(x, y, 8):
             return "lien", l["id"]
     for z in sorted(d["zones"], key=lambda z: z["w"] * z["h"]):
-        r = v.ecran(p.rect(z))
-        if z["compo"] and r[2] >= 90 and dedans(boite_ouvrir(r), x, y, 2):
+        r, nom = v.ecran(p.rect(z)), v.zone(p, z)
+        if z["compo"] and r[2] >= 90 and dedans(boite_ouvrir(nom), x, y, 2):
             return "agr", z["id"]
         if abs(x - r[0] - r[2]) < 12 and abs(y - r[1] - r[3]) < 12:
             return "coin", z["id"]
-        if dedans(boite_onglet(q, z["n"], r), x, y) or dedans(r, x, y, 4) and not dedans(r, x, y, -5):
+        if dedans(boite_onglet(q, z["n"], nom), x, y) or dedans(r, x, y, 4) and not dedans(r, x, y, -5):
             return "zone", z["id"]
     return ("vide",)
 

@@ -4,6 +4,7 @@ import math
 from .edit_plan import BORD, PISTE_A, PISTE_V, PPS, REGLE, ROUGE
 
 GOUTTIERE, REGLE_G, MINI, MAXI = 128, 26, .12, 8        # en grand : la colonne des pistes, la règle ; l'échelle du plan
+NOM = 22                                                # la hauteur du nom posé sur un montage, et son écart
 
 
 def mix(a, b, e):
@@ -33,6 +34,13 @@ class Vue:
 
     def ecran(self, r):
         return (r[0] - self.x) * self.k, (r[1] - self.y) * self.k, r[2] * self.k, r[3] * self.k
+
+    def zone(self, p, z):
+        """Une zone à l'écran, pour poser son nom : vue de loin, il monte au-dessus des noms des montages qu'elle contient"""
+        r = self.ecran(p.rect(z))
+        haut = [(self.zone(p, o) if o["id"][0] == "z" else self.ecran(p.rect(o)))[1] - NOM for o in p.contenu(z) if o["id"][0] in "ez"]
+        y = min([r[1], *haut])
+        return r[0], y, r[2], r[3] + r[1] - y
 
     def plan(self, x, y):
         return x / self.k + self.x, y / self.k + self.y

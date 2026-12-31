@@ -41,9 +41,10 @@ def _zones(q, p, g):
             q.rect(r, "FFFFFF", .03, 4)
             q.tiret(r, c, 2 if vif else 1.4)
         plus = "Compo, " + seconde(p.film(z)[1]) if z["compo"] else "Rangement"
-        dm.onglet(q, z["n"], r, "2F4FB5" if z["compo"] else "34323A", on, plus)
+        nom = M.vue.zone(p, z)
+        dm.onglet(q, z["n"], nom, "2F4FB5" if z["compo"] else "34323A", on, plus)
         if z["compo"]:
-            dm.ouvrir(q, r, s == ("agr", z["id"]))
+            dm.ouvrir(q, nom, s == ("agr", z["id"]))
         if on or s == ("coin", z["id"]):
             x, y = r[0] + r[2] - 4, r[1] + r[3] - 4
             q.trait([(x, y - 10), (x, y), (x - 10, y)], ACCENT_HI, 2)

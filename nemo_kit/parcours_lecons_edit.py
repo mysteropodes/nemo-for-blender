@@ -101,7 +101,7 @@ def area():
     z = zone()
     if z is None:
         raise at.Away("La zone de l'exemple a été supprimée.", "Recommencer la leçon", at.again)
-    return _place(dm.boite_onglet(Plume(M.vue.W, M.vue.H, unite()), z["n"], _rect(z["id"])))
+    return _place(dm.boite_onglet(Plume(M.vue.W, M.vue.H, unite()), z["n"], M.vue.zone(er.mesure(), z)))
 
 
 # ---------------------------------------------------------------- ce qui se mesure

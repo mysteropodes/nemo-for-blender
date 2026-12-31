@@ -152,6 +152,14 @@ def survole(x, y):
     return k is not None
 
 
+def _attend():
+    """Les dossiers se lisent à part : le panneau se redessine quand c'est fini, même si la souris ne bouge pas"""
+    if B.lit():
+        return .1
+    M.redessine()
+    return None
+
+
 def _passe(q):
     """Écouter au passage : un court arrêt suffit"""
     cle = P["prend"] = q and q["chemin"]
@@ -222,6 +230,8 @@ def _haut(q, L):
     """Le titre et la recherche"""
     s, C = P["survol"] or ("",), P["champ"]
     x, y, w, _h = L.r
+    if B.lit() and not bpy.app.timers.is_registered(_attend):
+        bpy.app.timers.register(_attend, first_interval=.1)
     q.mot("Sons", x + 12, y + TETE / 2, 60, TEXT, 12.5)
     q.mot(str(len(liste())) + (" …" if B.lit() else ""), x + 20 + q.large("Sons", 12.5), y + TETE / 2, 80, GRIS, 10.5)
     q.rect(L.importe, PANEL3 if s[0] == "importe" else PANEL2, 1, 5)
@@ -338,4 +348,6 @@ def register():
 
 
 def unregister():
+    if bpy.app.timers.is_registered(_attend):
+        bpy.app.timers.unregister(_attend)
     P.update(ouvert=False, r=None, saisie="", cle=None, liste=[])

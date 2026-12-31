@@ -61,9 +61,10 @@ def _lit():
         if img is None or not b.reste:
             _todo.pop(0)
             continue
-        f, t = None, time.monotonic()
+        f, t0 = None, time.monotonic()
         try:
             f = film.Film(img, CASE)
+            t = time.monotonic()                        # ouvrir une vidéo peut prendre plus que ce temps : il ne compte qu'une fois ouverte
             while b.reste and time.monotonic() - t < .05:
                 i = b.reste.pop(0)
                 b.range_(i, f.lit(max(1, min(b.images, 1 + round((i + .5) / b.n * b.images)))))
@@ -73,7 +74,7 @@ def _lit():
             if f:
                 f.ferme()
         M.redessine()
-        return .02
+        return max(.02, time.monotonic() - t0)          # une vidéo lourde laisse à la main autant de temps qu'elle en prend
     return None
 
 
