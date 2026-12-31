@@ -87,6 +87,7 @@
    "tempo_calcul",
    "text_anim",
    "text_field",
+   "sons_fournis",
    "text_recettes",
    "ties",
    "tint",
@@ -520,7 +521,8 @@
    "edit_rogne",
    "edit_range",
    "edit_film",
-   "edit_catalogue"
+   "edit_catalogue",
+   "sons_biblio"
   ],
   "interface": [
    "guides_decor",
@@ -889,6 +891,9 @@
    "edit_menus",
    "edit_depot",
    "edit_apercu",
+   "sons_ecoute",
+   "edit_sons",
+   "edit_sons_main",
    "edit_assets"
   ]
  },

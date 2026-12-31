@@ -1,6 +1,6 @@
 """Les menus du clic droit et l'en-tête du mode Edit"""
 import bpy
-from . import edit_commandes as K, edit_faire as F, edit_mode as M, edit_outils as O, edit_raccourcis as R, edit_range as er, edit_sous, edit_souris, keybar, projet_lu as P, reperes
+from . import edit_commandes as K, edit_faire as F, edit_mode as M, edit_outils as O, edit_raccourcis as R, edit_range as er, edit_sons as N, edit_sons_main, edit_sous, edit_souris, keybar, projet_lu as P, reperes
 from .edit_film import POSE
 from .edit_plan import TRANS, trouve
 from .machine import words
@@ -181,6 +181,8 @@ class AK_OT_edit_menu(bpy.types.Operator):
 
     def invoke(self, context, event):
         x, y = M.E["clic"] = edit_souris.pos(context, event)
+        if edit_sons_main.menu(x, y):
+            return {"FINISHED"}
         q = edit_sous.sous(er.mesure(), x, y)
         if q[0] == "vide":
             bpy.ops.wm.call_menu(name="AK_MT_edit_vide")
@@ -242,6 +244,7 @@ def tete(self, context):
         r.operator("nemo_kit.edit_fait", text="", icon="GRID").do = "RANGER"
     if grand:
         l.popover("AK_PT_edit_touches", text="", icon="QUESTION")
+    l.operator("nemo_kit.edit_fait", text="Sons", icon="PLAY_SOUND", depress=N.P["ouvert"]).do = "SONS"
     l.separator_spacer()
     if grand and v.ouvert[0] == "e":
         l.operator("nemo_kit.edit_fait", text="Piocher dans le plan").do = "PIOCHER"

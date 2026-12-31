@@ -14,6 +14,8 @@ Nemo Kit is under GPL-3.0-or-later. It includes, or works with, the following.
 
 The icons are drawn by `icones.py`, in this repository.
 
+The sounds of the Edit library (`nemo_kit/sons/`) are computed by `outils/sons_libres.py`, in this repository, without any recording. They are given to the public domain (CC0): use them in any film.
+
 ## Ideas studied for the effects of 0.8.5
 
 The node setups of these effects were written for Nemo Kit. No code from the projects below is included; they showed what each look needs.

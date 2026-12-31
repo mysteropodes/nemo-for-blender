@@ -2,7 +2,7 @@
 import math
 import time
 import bpy
-from . import edit_clips as ec, edit_faire as F, edit_fondu, edit_mode as M, edit_outils as O, edit_range as er, edit_sous as S
+from . import edit_clips as ec, edit_faire as F, edit_fondu, edit_mode as M, edit_outils as O, edit_range as er, edit_sons as N, edit_sous as S
 from .edit_film import POSE
 from .edit_place import GOUTTIERE, borne
 from .edit_plan import trouve
@@ -53,9 +53,10 @@ class AK_OT_edit_survol(_Ici, bpy.types.Operator):
 
     def invoke(self, context, event):
         if M.E["geste"] is None and not M.vue.vise:
-            q = S.sous(er.mesure(), *pos(context, event))
-            c, dit = None, M.E["conseil"]
-            if O.grand():
+            panneau = N.survole(*pos(context, event))
+            q = ("vide",) if panneau else S.sous(er.mesure(), *pos(context, event))
+            c, dit = "DEFAULT" if panneau else None, M.E["conseil"]
+            if O.grand() and not panneau:
                 c = O.survol(q, *pos(context, event), event)
             if q != M.E["survol"] or dit != M.E["conseil"]:
                 M.E["survol"] = q
@@ -71,7 +72,9 @@ class AK_OT_edit_roue(_Ici, bpy.types.Operator):
 
     def invoke(self, context, event):
         x, y = pos(context, event)
-        if event.type == "TRACKPADPAN" and not (event.ctrl or event.oskey):
+        if N.sous(x, y):
+            N.defile((event.mouse_y - event.mouse_prev_y) / M.u() if event.type.startswith("TRACKPAD") else -N.LIGNE if event.type == "WHEELUPMOUSE" else N.LIGNE, x)
+        elif event.type == "TRACKPADPAN" and not (event.ctrl or event.oskey):
             defile((event.mouse_prev_x - event.mouse_x) / M.u(), (event.mouse_y - event.mouse_prev_y) / M.u())
         elif event.type in {"TRACKPADZOOM", "TRACKPADPAN"}:
             M.zoome(context, math.exp(borne((event.mouse_x - event.mouse_prev_x if event.type == "TRACKPADZOOM" else event.mouse_y - event.mouse_prev_y) * .01, -.4, .4)), x, y)
@@ -395,6 +398,8 @@ class AK_OT_edit_souris(_Ici, bpy.types.Operator):
         if M.vue.vise:
             return {"FINISHED"}
         x, y = pos(context, event)
+        if N.sous(x, y):
+            return bpy.ops.nemo_kit.edit_sons_souris("INVOKE_DEFAULT") if event.type == "LEFTMOUSE" else {"FINISHED"}
         M.E["clic"] = x, y
         t = time.monotonic()
         deux = event.type == "LEFTMOUSE" and (event.value == "DOUBLE_CLICK" or t - _clic["t"] < context.preferences.inputs.mouse_double_click_time / 1000 and math.hypot(x - _clic["x"], y - _clic["y"]) < 8)

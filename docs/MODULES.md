@@ -1,6 +1,6 @@
 # Every file
 
-The 926 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 931 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -104,6 +104,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `shapes2d.py` | Un document vectoriel tel que lu dans un SVG, un .ai ou un PDF, avant d'en faire des calques |
 | `shapes_motif.py` | Un motif d'un document vectoriel : son dessin répété dans une forme |
 | `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
+| `sons_fournis.py` | Les sons fournis avec le kit : leur nom affiché, et d'autres mots pour les trouver |
 | `souligne_table.py` | L'effet Soulignement : un trait sous les mots, qui s'écarte des jambages |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
 | `suivi_zone.py` | Suivre un morceau d'image d'une image à l'autre : des détails francs de la zone, et le mouvement qu'ils ont en commun (déplacement, rotation, échelle) |
@@ -508,6 +509,7 @@ The comp, its layers, the effects, the render.
 | `script_reperes.py` | Ce qu'un script d'After désigne : une compo, un calque, un temps, une propriété |
 | `son_fondu.py` | Les fondus d'un son : il monte à son début, descend à sa fin |
 | `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
+| `sons_biblio.py` | La bibliothèque de sons : ceux du kit, « Mes sons » (de vrais dossiers, dans celui du kit), et les dossiers de l'utilisateur, lus là où ils sont |
 | `souligne.py` | L'effet Soulignement, en nœuds : mesurer les mots, faire glisser un point sous chaque ligne pour trouver où un jambage gêne, garder les morceaux libres et les dessiner |
 | `souligne_anim.py` | Les clés de l'effet Soulignement : le trait se dessine, puis s'efface, à partir de la tête de lecture |
 | `souligne_pose.py` | Ce que l'effet Soulignement demande au calque : quels nœuds poser et quels mots souligner ; ses allures |
@@ -671,6 +673,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `edit_plume.py` | Dessiner le mode Edit en points d'interface, y vers le bas, comme il se mesure |
 | `edit_raccourcis.py` | Les commandes du montage ouvert : rogner à la tête de lecture, aller de coupe en coupe, entrée et sortie, marqueurs, copier et coller, navette, figer, vitesse |
 | `edit_son.py` | Un son dans un montage ouvert : sa ligne de volume et ses deux ronds de fondu, à tirer sur le plan |
+| `edit_sons.py` | Le panneau flottant des sons, posé sur le bac à sable : ce qu'il montre, où est chaque chose, et son dessin |
+| `edit_sons_main.py` | Les gestes du panneau des sons : écouter, chercher, ranger, et glisser un son sur un montage |
 | `edit_souris.py` | La souris dans le mode Edit : choisir, tirer, rogner, couper, relier, tracer une zone, se promener |
 | `edit_sous.py` | Ce qu'il y a sous la souris dans le mode Edit, et où tomberait ce qu'elle tient |
 | `edit_vignettes.py` | Les images du mode Edit : une bande de vignettes par vidéo, lue peu à peu quand rien ne bouge, et la vignette des compos et des images |
@@ -886,6 +890,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `snap.py` | Aligner (Snapping), comme dans After : déplacer un calque, tirer une poignée ou l'ancrage accroche aux autres calques, à la compo, aux marges et aux repères |
 | `son_fondu_barre.py` | Les fondus du son dans la barre du calque : leur courbe, et les deux points à tirer |
 | `son_fondu_ui.py` | Les fondus du son à l'écran : les deux points de la barre à tirer, une ligne dans les Propriétés, et les commandes, dont le passage d'un son à l'autre |
+| `sons_ecoute.py` | Écouter un son de la bibliothèque sans le faire entrer dans le projet, et voir sa forme |
 | `souligne_ui.py` | L'effet Soulignement : son bouton, le choix de l'allure, le trait qui se dessine ou s'efface, et ses groupes de réglages |
 | `sous_souris.py` | Quel volet est sous la souris, dans n'importe quelle fenêtre : pour tirer quelque chose d'un volet à l'autre |
 | `strokes2d.py` | Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins |

@@ -1,17 +1,17 @@
 """Les touches et les boutons du mode Edit, et le petit volet qui renomme"""
 import time
 import bpy
-from . import apercu_lecture, edit_faire as F, edit_mode as M, edit_outils as O, edit_raccourcis as R, edit_range as er, edit_souris, touches_base
+from . import apercu_lecture, edit_faire as F, edit_mode as M, edit_outils as O, edit_raccourcis as R, edit_range as er, edit_sons as N, edit_souris, sons_ecoute, touches_base
 from .edit_plan import trouve
 from .machine import CMD
 
 OUTILS = (("V", "Sélection", "RESTRICT_SELECT_OFF"), ("C", "Couper un plan", "SEQ_SPLITVIEW"), ("H", "Se promener", "VIEW_PAN"), ("M", "Nouveau montage : cliquer dans le plan", "SEQUENCE"),
           ("Z", "Tracer une zone. Avec des montages dedans, elle fait une compo", "SELECT_SET"), ("N", "Note", "TEXT"))
-TOUCHES = [*((k, k, ()) for k, _n, _i in OUTILS), ("AIMANT", "S", ()), ("TOUT", "F", ()), ("PIOCHER", "TAB", ()), ("RETIRER", "DEL", ()), ("RETIRER", "BACK_SPACE", ()), ("REFERMER", "DEL", ("shift",)),
+TOUCHES = [*((k, k, ()) for k, _n, _i in OUTILS), ("AIMANT", "S", ()), ("SONS", "S", ("shift",)), ("TOUT", "F", ()), ("PIOCHER", "TAB", ()), ("RETIRER", "DEL", ()), ("RETIRER", "BACK_SPACE", ()), ("REFERMER", "DEL", ("shift",)),
            ("REFERMER", "BACK_SPACE", ("shift",)), ("ENGLOBER", "G", (CMD,)), ("COUPER", "D", (CMD, "shift")), ("ECHAP", "ESC", ()), ("DEBUT", "HOME", ()), ("PLUS", "NUMPAD_PLUS", ()), ("PLUS", "EQUAL", ()),
            ("MOINS", "NUMPAD_MINUS", ()), ("MOINS", "MINUS", ()), ("AVANT", "LEFT_ARROW", ()), ("APRES", "RIGHT_ARROW", ()), ("AVANT10", "LEFT_ARROW", ("shift",)), ("APRES10", "RIGHT_ARROW", ("shift",))]
 GRANDES = {(k, tuple(sorted(m))): d for d, k, m in R.TOUCHES}      # ces touches n'existent que dans un montage ouvert ; M et N y changent de rôle
-AIDES = {**{k: f"{n} ({k})" for k, n, _i in (*OUTILS, *O.GRAND)}, **R.AIDES, "AIMANT": "Aimant : les plans et les éléments s'alignent entre eux (S)", "TOUT": "Tout voir (F)", "ENGLOBER": "Enfermer les éléments choisis dans une zone (Ctrl ou Cmd+G)",
+AIDES = {**{k: f"{n} ({k})" for k, n, _i in (*OUTILS, *O.GRAND)}, **R.AIDES, "AIMANT": "Aimant : les plans et les éléments s'alignent entre eux (S)", "TOUT": "Tout voir (F)", "SONS": "La bibliothèque de sons : chercher, écouter, glisser sur un montage (Maj S)", "ENGLOBER": "Enfermer les éléments choisis dans une zone (Ctrl ou Cmd+G)",
          "PIOCHER": "Sortir du montage pour attraper un élément ; tu y reviens dès que tu l'as posé (Tab)", "RANGER": "Ranger les éléments choisis en grille", "PLUS": "Zoomer", "MOINS": "Dézoomer", "SORTIR": "Revenir au bac à sable (Échap)",
          "FILM": "Montrer dans la vue le film entier, ou seulement ce montage"}
 _items = []
@@ -83,7 +83,7 @@ def _echap(_context):
         M.sort_du_montage()
 
 
-FAIT = {"AIMANT": lambda c: M.E.update(aimant=not M.E["aimant"]), "TOUT": lambda c: M.tout_voir(), "PIOCHER": piocher, "RETIRER": lambda c: R.trou(c) or F.retirer(), "REFERMER": lambda c: R.trou(c) or F.retirer(True), "ENGLOBER": lambda c: F.englober(),
+FAIT = {"AIMANT": lambda c: M.E.update(aimant=not M.E["aimant"]), "TOUT": lambda c: M.tout_voir(), "SONS": lambda c: N.ouvre(), "PIOCHER": piocher, "RETIRER": lambda c: R.trou(c) or F.retirer(), "REFERMER": lambda c: R.trou(c) or F.retirer(True), "ENGLOBER": lambda c: F.englober(),
         "COUPER": lambda c: F.couper(), "ECHAP": _echap, "DEBUT": lambda c: c.scene.frame_set(c.scene.frame_start), "PLUS": lambda c: _zoom(c, 1.35), "MOINS": lambda c: _zoom(c, 1 / 1.35), "RANGER": lambda c: F.ranger(),
         "SORTIR": lambda c: M.sort_du_montage(), "FILM": film, "AVANT": lambda c: _pas(c, -1), "APRES": lambda c: _pas(c, 1), "AVANT10": lambda c: _pas(c, -10), "APRES10": lambda c: _pas(c, 10)}
 
@@ -145,7 +145,10 @@ class AK_OT_edit_espace(bpy.types.Operator):
             context.window.cursor_modal_restore()
             if event.type == "SPACE" and not self.bouge and time.monotonic() - self.t < .4:
                 R.arrete()
-                apercu_lecture.joue(context)
+                if sons_ecoute.ici()[0]:                # d'abord faire taire le son qu'on écoutait
+                    sons_ecoute.arrete()
+                else:
+                    apercu_lecture.joue(context)
             return {"FINISHED"}
         if event.type == "LEFTMOUSE":
             self.tenu = edit_souris.pos(context, event) if event.value != "RELEASE" else None

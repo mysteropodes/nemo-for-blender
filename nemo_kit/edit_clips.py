@@ -246,6 +246,8 @@ def pose(context, x, a, piste, chemin=None):
         k = footage.add_sound(context, path) if son else footage.add_image(context, path, x.source == "SEQUENCE")
         if not son:
             ajuste(k, scene, *x.size)
+        elif x.packed_file and not x.name.lower().endswith(tuple(footage.SND)):    # un son de la bibliothèque porte un vrai nom, pas celui de son fichier
+            k.name = x.name
         if not son and x.source == "FILE":
             T().give_span(k, scene)
             T().set_span(k, a, a + round(FIXE * scene.render.fps / scene.render.fps_base) - 1)

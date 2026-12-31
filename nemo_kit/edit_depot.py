@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import CollectionProperty, StringProperty
-from . import edit_apercu, edit_faire as F, edit_mode as M, edit_raccourcis as R, edit_range as er, edit_souris, edit_sous as S, footage, formats, sous_souris
+from . import edit_apercu, edit_faire as F, edit_mode as M, edit_raccourcis as R, edit_range as er, edit_sons, edit_souris, edit_sous as S, footage, formats, sous_souris
 
 
 def zone(context, event):
@@ -153,6 +153,9 @@ class AK_OT_edit_importe(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def execute(self, context):
+        if edit_sons.sous(*M.E.get("clic", (-1, -1))):      # lâchés sur le panneau des sons
+            edit_sons.prend(self.chemins())
+            return {"FINISHED"}
         try:
             L = lit(self.chemins())
         except RuntimeError as e:
