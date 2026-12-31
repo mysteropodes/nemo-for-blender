@@ -19,7 +19,7 @@ def _double(o, mats, shapes):
         n.data = shapes.setdefault(o.data, None) or o.data.copy()
         shapes[o.data] = n.data
     curves.own(n)
-    for s in n.material_slots:
+    for s in matieres_copie.cases(n):
         if s.material and not s.material.get("ak_interne"):
             if s.material not in mats:
                 mats[s.material] = s.material.copy()

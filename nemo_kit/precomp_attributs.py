@@ -220,7 +220,7 @@ def blend(o, c):
     mode = special(o) or next((s.material.ak_mode for s in o.material_slots if s.material and s.material.ak_mode != "NORMAL"), None)
     if mode is None:
         return
-    for s in o.material_slots:
+    for s in matieres_copie.cases(o):
         if s.material and (s.material.ak_mode != "NORMAL" or on(s.material)):
             m, s.link = s.material.copy(), "OBJECT"
             avant, s.material = s.material, m
