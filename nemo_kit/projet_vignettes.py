@@ -32,6 +32,7 @@ def _get():
         i.push_constant("VEC2", "demi")
         i.push_constant("FLOAT", "rayon")
         i.push_constant("FLOAT", "force")
+        i.push_constant("FLOAT", "lineaire")            # 1 : dans un éditeur qui réencode les couleurs, comme la vue
         i.sampler(0, "FLOAT_2D", "image")
         i.vertex_in(0, "VEC2", "pos")
         i.vertex_in(1, "VEC2", "uv")
@@ -43,7 +44,8 @@ def _get():
         i.fragment_source("void main(){ vec2 dx=dFdx(v_uv), dy=dFdy(v_uv); vec4 c=vec4(0.0);"
                           " for(int a=0;a<4;a++) for(int b=0;b<4;b++){ vec4 t=texture(image, v_uv+dx*((float(a)+0.5)/4.0-0.5)+dy*((float(b)+0.5)/4.0-0.5)); c+=vec4(t.rgb*t.a,t.a); }"
                           " c/=16.0; if(c.a>0.0) c.rgb/=c.a; vec2 q=abs(v_loc)-demi+rayon; float d=min(max(q.x,q.y),0.0)+length(max(q,vec2(0.0)))-rayon;"
-                          " fragColor=vec4(c.rgb,c.a*force*clamp(0.5-d,0.0,1.0)); }")
+                          " vec3 l=mix(c.rgb/12.92,pow((c.rgb+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c.rgb));"
+                          " fragColor=vec4(mix(c.rgb,l,lineaire),c.a*force*clamp(0.5-d,0.0,1.0)); }")
         _shader = gpu.shader.create_from_info(i)
     return _shader
 
@@ -67,6 +69,7 @@ def draw(t, x0, y0, x1, y1, r=0, fill=False, force=1.0):
     sh.uniform_float("demi", (hx, hy))
     sh.uniform_float("rayon", min(r, hx, hy))
     sh.uniform_float("force", force)
+    sh.uniform_float("lineaire", 0.0)
     batch_for_shader(sh, "TRI_FAN", {"pos": [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "uv": [(a, b), (1 - a, b), (1 - a, 1 - b), (a, 1 - b)],
                                      "loc": [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]}).draw(sh)
     return x0, y0, x1, y1

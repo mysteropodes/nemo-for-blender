@@ -94,6 +94,7 @@
    "tempo_calcul",
    "text_anim",
    "text_field",
+   "sons_fournis",
    "text_recettes",
    "ties",
    "tint",
@@ -118,7 +119,9 @@
    "son_force",
    "micro",
    "vues3d",
-   "feuille_numeros", "feuille_xdts"
+   "feuille_numeros", "feuille_xdts",
+   "edit_plan",
+   "edit_place"
   ],
   "calques": [
    "palette_biblio",
@@ -562,7 +565,14 @@
    "matiere3d_effets",
    "matiere3d_formes",
    "matiere3d_noeuds",
-   "feuille"
+   "feuille",
+   "edit_clips",
+   "edit_fondu",
+   "edit_rogne",
+   "edit_range",
+   "edit_film",
+   "edit_catalogue",
+   "sons_biblio"
   ],
   "interface": [
    "guides_decor",
@@ -941,7 +951,27 @@
    "decor_vise",
    "decor_duree_ui",
    "matiere3d_ui",
-   "feuille_dessin", "feuille_main", "feuille_vue", "parcours_lecons_feuille"
+   "feuille_dessin", "feuille_main", "feuille_vue", "parcours_lecons_feuille",
+   "edit_mode",
+   "edit_aide",
+   "edit_son",
+   "edit_outils",
+   "edit_raccourcis",
+   "edit_vignettes",
+   "edit_plume",
+   "edit_dessin_montage",
+   "edit_dessin",
+   "edit_sous",
+   "edit_faire",
+   "edit_souris",
+   "edit_commandes",
+   "edit_menus",
+   "edit_depot",
+   "edit_apercu",
+   "sons_ecoute",
+   "edit_sons",
+   "edit_sons_main",
+   "edit_assets"
   ]
  },
  "en_rond": 18,

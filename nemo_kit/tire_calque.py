@@ -2,7 +2,7 @@
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
-from . import calques_dessous, cadres, dossier
+from . import calques_dessous, cadres, dossier, edit_depot
 from .gfx import Pen
 from .reperes import T, a_blender, in_comp
 from .sous_souris import under
@@ -13,6 +13,9 @@ _ici = {"nom": "", "vue": None, "liste": None}          # le calque visé, et le
 
 def vise(context, event):
     """(sur la compo ou sa timeline ?, calque sous la souris ou None), dans n'importe quelle fenêtre"""
+    q = edit_depot.calque(context, event)
+    if q:                                               # dans le mode Edit : le plan sous la souris
+        return True, q[0]
     s, q = context.scene, under(context, event.mouse_x, event.mouse_y)
     if q is None or not in_comp(s) or context.mode != "OBJECT":
         return False, None
@@ -66,6 +69,7 @@ def commence():
 
 
 def finit():
+    edit_depot.fini()
     if _ici["vue"]:
         bpy.types.SpaceView3D.draw_handler_remove(_ici["vue"], "WINDOW")
         bpy.types.SpaceDopeSheetEditor.draw_handler_remove(_ici["liste"], "CHANNELS")
@@ -77,10 +81,11 @@ def montre(o):
     _ici["nom"] = o.name if o else ""
 
 
-def suit(context, event, nom, partout):
+def suit(context, event, nom, partout, essai=""):
     """La souris avance. partout : ce qu'on tire n'a pas besoin d'un calque → vrai si on peut le lâcher là"""
     dedans, o = vise(context, event)
     montre(o)
+    edit_depot.essaie(o, essai)
     bon = dedans and (partout or o is not None)
     context.window.cursor_modal_set("CROSSHAIR" if bon else "HAND" if not dedans else "STOP")
     qui = (dossier.folder(o, context.scene) if o and dossier.is_ctl(o) else o)
@@ -94,6 +99,7 @@ def choisit(context, event, partout):
     dedans, o = vise(context, event)
     if o is None or not dedans:
         return dedans and partout
+    edit_depot.amene(o)
     if not o.select_get():
         T().pick(context, [o])
     context.view_layer.objects.active = o

@@ -5,7 +5,7 @@ Un groupe est une zone de volets : « L » et « R » d'origine, puis « G1 », 
 import copy
 from . import dispo_arbre as arbre
 
-START = {"L": [["Projet", ["AK_PT_project"]], ["Effets", ["AK_PT_controls"]]],
+START = {"L": [["Projet", ["AK_PT_project"]], ["Assets", ["AK_PT_assets"]], ["Effets", ["AK_PT_controls"]]],
          "R": [["Outils", ["AK_PT_tools"]], ["Brosses", ["AK_PT_brosses_volet"]], ["Planche", ["AK_PT_pelure", "AK_PT_planche", "AK_PT_bouches"]], ["Shapper", ["AK_PT_rig"]], ["Suivi", ["AK_PT_track"]], ["Rendu", ["AK_PT_queue"]], ["Boutons", ["AK_PT_kbar"]],
                ["Propriétés", ["AK_PT_selected", "AK_PT_jeu", "AK_PT_masques", "AK_PT_expose", "AK_PT_tween", "AK_PT_tremble", "AK_PT_align", "AK_PT_text", "AK_PT_presets", "AK_PT_layers", "AK_PT_comp"]],
                ["Préréglages", ["AK_PT_prereglages"]], ["Modèles", ["AK_PT_modeles"]], ["Scripts", ["AK_PT_scripts_open", "AK_PT_scripts"]], ["Texte", ["AK_PT_text_presets", "AK_PT_boite", "AK_PT_animators"]]]}

@@ -14,6 +14,9 @@ CLE = ("I", ()), ("I", ("alt",))                        # Blender pose ou enlèv
 CHAMPS = ("K", ()), ("D", (CMD,)), ("C", (CMD, "shift")), *CLE      # Blender les prend avant le volet dès qu'un champ ou un bouton est, ou vient d'être, sous la souris : jeu de clés, pilote, chemin de la donnée
 
 
+ailleurs = []                                           # f(contexte, événement) → vrai si cette touche a un autre rôle dans ce volet (le mode Edit)
+
+
 def here(context):
     """Un volet du kit, dans son espace, une compo ouverte"""
     a = context.area
@@ -43,7 +46,7 @@ class AK_OT_from_pane(bpy.types.Operator):
 
     def invoke(self, context, event):
         vue = reperes.voisine(context, "VIEW_3D")         # la compo est peut-être dans une autre fenêtre
-        if vue is None or not here(context) or self.champ and cle_de_blender(context):
+        if vue is None or not here(context) or any(f(context, event) for f in ailleurs) or self.champ and cle_de_blender(context):
             return {"PASS_THROUGH"}
         if not self.op:                                 # touche de Blender sans objet ici
             return {"FINISHED"}

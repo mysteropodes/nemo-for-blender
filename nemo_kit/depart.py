@@ -72,7 +72,7 @@ def _finish(win, home, keep):
         return .1
     old = reperes.space3d()
     if not any(k.endswith(".kease") for k in bpy.context.preferences.addons.keys()):
-        for a in [a for a in win.screen.areas if a.type == "NODE_EDITOR"]:
+        for a in [a for a in win.screen.areas if a.type == "NODE_EDITOR" and a.spaces.active.tree_type != "ak_bac"]:
             with bpy.context.temp_override(window=win, area=a):
                 bpy.ops.screen.area_close()
     if not in_comp(win.scene):

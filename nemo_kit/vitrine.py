@@ -40,6 +40,7 @@ class Vitrine:
     """À compléter : name, able, choice, image, blank, empty, title, click"""
     panel, head = "", 53                                # le volet, et la hauteur de ses boutons au-dessus des images, en points
     sizes = {}                                          # les mesures de layout, si ce ne sont pas celles d'une image 16/9
+    etoiles = True                                      # ses vignettes se mettent en favoris
 
     def __init__(self):
         self.need, self.wide, self.zones = {}, {}, {}
@@ -80,6 +81,10 @@ class Vitrine:
     def partout(self, _key):
         """Se pose aussi où il n'y a pas de calque : il apporte les siens"""
         return False
+
+    def essai(self, _key):
+        """L'effet que le mode Edit montre dans la vue avant qu'on lâche, ou « » quand il n'y en a pas"""
+        return ""
 
     def tap(self, op, context, key, is_dir):
         """Un clic, au relâcher ; ou lâché sur un calque, qui vient d'être choisi"""
@@ -186,7 +191,7 @@ class Vitrine:
                     full = (max(x0, min(x + 1.5 * u, x0 + w - width(name, s) - 3 * u)), y - 11 * u, name, s, rgb(TEXT))
                 area, at = (x, y - NAME * u, x1, y1), (x1 - 9 * u, y1 - 9 * u)
             self.zones[k].append((*area, "TILE", key))
-            if key in d["fav"] or on:
+            if key in d["fav"] or on and self.etoiles:
                 top.append(("*", *at, key in d["fav"], on))
                 self.zones[k].append((at[0] - 10 * u, at[1] - 10 * u, at[0] + 10 * u, at[1] + 10 * u, "STAR", key))
             if (on or now) and not rows:
@@ -334,7 +339,7 @@ class AK_OT_vitrine_hold(bpy.types.Operator):
             if self.moved:
                 v.drag.update(key=self.key, over=v.aimed(event, self.key, self.is_dir) if v.movable(self.key) else None)
                 if v.posable(self.key, self.is_dir):
-                    tire_calque.suit(context, event, v.name(self.key), v.partout(self.key))
+                    tire_calque.suit(context, event, v.name(self.key), v.partout(self.key), v.essai(self.key))
                 redraw()
             return {"RUNNING_MODAL"}
         give_up = event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS"

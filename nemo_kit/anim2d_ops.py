@@ -1,7 +1,7 @@
 """Mode dessin : passer d'un mode à l'autre, et ce que font les touches F5, F6, F7…"""
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
-from . import jumeaux, liens, paint, pelure, repetes, reperes
+from . import edit_mode, jumeaux, liens, paint, pelure, repetes, reperes
 from .anim2d import after, blank, copy_key, drawn, drop, holder, keys, pack, remap, shift, sync, targets, touch, unpack, view, zoom_cells
 from .reperes import T, in_comp
 from .tween import cut_in, soon
@@ -19,6 +19,8 @@ class AK_OT_mode2d(bpy.types.Operator):
 
     def execute(self, context):
         s, ts = context.scene, context.scene.tool_settings
+        if self.on:
+            edit_mode.quitte(context)
         if not in_comp(s):
             w = reperes.space()
             if w:

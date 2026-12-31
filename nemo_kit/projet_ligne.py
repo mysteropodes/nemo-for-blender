@@ -3,7 +3,7 @@ import time
 import bpy
 from bpy.props import BoolProperty, StringProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d
-from . import comp_layer as cl, comp_lu, decor, donnees, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque, legeres
+from . import comp_layer as cl, comp_lu, decor, donnees, edit_depot, filmed, folders, folders_ops, peek, projet_lu as P, projet_range, projet_remplace, projet_zones as Z, reperes, tire_calque, legeres
 from .reperes import T, a_blender, in_comp
 from .shortcuts import prefs
 from .sous_souris import under
@@ -206,6 +206,11 @@ class AK_OT_project_row(bpy.types.Operator):
         home = aimed(context, event.mouse_x, event.mouse_y, P.everything())
         _hold["over"] = home[0] if home else None
         put = [x for x in L if x.kind != "FOLDER"]
+        if edit_depot.vise(context, event, put if home is None else ()):       # au-dessus du mode Edit : il montre lui-même où ça tombe
+            folders_ops.drop = None
+            tire_calque.montre(None)
+            context.window.cursor_modal_set("CROSSHAIR")
+            return None, None, L, put
         if home is None and projet_remplace.voulu(event, put):
             folders_ops.drop = None
             projet_remplace.suit(context, event, put[0])
@@ -246,6 +251,8 @@ class AK_OT_project_row(bpy.types.Operator):
         context.workspace.status_text_set(None)
         if done and not self.moved:
             self.click(context)
+        elif done and home is None and edit_depot.lache(context, event, put):
+            pass
         elif remplace:
             projet_remplace.lache(self, context, event, put[0])
         elif home is not None:
@@ -271,6 +278,7 @@ class AK_OT_project_row(bpy.types.Operator):
 
     def cancel(self, context):
         folders_ops.drop, _hold["key"], _hold["over"] = None, "", None
+        edit_depot.oublie()
         tire_calque.finit()
 
 

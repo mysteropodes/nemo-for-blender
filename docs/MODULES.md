@@ -1,6 +1,6 @@
 # Every file
 
-The 982 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1012 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -41,6 +41,8 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `ecrire_ordre.py` | Les traits d'une lettre, dans l'ordre où une main les fait |
 | `ecrire_squelette.py` | Le squelette d'une lettre : la ligne au milieu de ses traits, et l'épaisseur du trait en chaque point |
 | `ecrire_table.py` | L'effet Écriture : un texte s'écrit tout seul, trait après trait, dans l'ordre où la main fait chaque lettre |
+| `edit_place.py` | Où tombe chaque chose à l'écran dans le mode Edit, dans le plan comme en grand : une seule mesure pour les deux, et le glissement de l'un à l'autre |
+| `edit_plan.py` | Le bac à sable du mode Edit : où est chaque montage, chaque carte, chaque zone, et dans quel ordre les flèches enchaînent les montages |
 | `export_images.py` | Les suites d'images : PNG, EXR, TIFF ou JPEG, avec leur profondeur |
 | `export_rive_cles.py` | Les clés de l'export Rive, sans rien de Blender : une courbe de Blender devient des clés de Rive, un réglage relevé image par image aussi, avec le moins de clés possible |
 | `export_rive_rml.py` | L'écriture d'un projet Rive CLI (fichier .rml), sans rien de Blender : éléments, repères, clés, tracés, peintures |
@@ -113,6 +115,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `son_net.py` | Nettoyer une voix : le bruit qui ne change pas (souffle, ventilateur, ronflement) s'apprend dans les moments les plus calmes de chaque bande de fréquences, puis se retire (gain « log-MMSE » d'Ephraim et Malah) |
 | `son_regle.py` | Régler un son : égaliseur, « s » adoucis, compresseur, réverbération |
 | `son_vitesse.py` | Lire un son à une autre vitesse, qui peut changer en route, s'arrêter ou repartir à l'envers |
+| `sons_fournis.py` | Les sons fournis avec le kit : leur nom affiché, et d'autres mots pour les trouver |
 | `souligne_table.py` | L'effet Soulignement : un trait sous les mots, qui s'écarte des jambages |
 | `style.py` | Les couleurs de l'interface : les mêmes que dans Nemo |
 | `suivi_zone.py` | Suivre un morceau d'image d'une image à l'autre : des détails francs de la zone, et le mouvement qu'ils ont en commun (déplacement, rotation, échelle) |
@@ -242,6 +245,12 @@ The comp, its layers, the effects, the render.
 | `ecrire_maille.py` | La lettre découpée pour s'écrire : une surface à son contour exact, où chaque point sait à quel moment la plume y passe |
 | `ecrire_pose.py` | Ce que l'effet Écriture demande au calque : la partition du texte et ses lettres découpées, rangées dans un maillage caché |
 | `ecrire_reperes.py` | Les repères de l'écriture : une pastille numérotée au départ de chaque trait et une flèche le long de son chemin, comme sur un cahier d'écriture |
+| `edit_catalogue.py` | Les assets du mode Edit qui ne sont pas des fichiers : titres et habillages |
+| `edit_clips.py` | Le montage d'une compo : chaque calque est un plan, posé sur une piste |
+| `edit_film.py` | Le film d'une zone : une vraie compo, dont les calques sont les montages posés, dans l'ordre des flèches |
+| `edit_fondu.py` | Les transitions du mode Edit, justes au rendu : un effet du kit, animé au début du plan qui arrive, pendant que le plan d'avant continue dessous |
+| `edit_range.py` | Le plan du mode Edit, écrit dans le projet : un groupe de nœuds caché porte les places en texte, et un lien vers chaque compo, image ou son |
+| `edit_rogne.py` | Les retouches fines d'un montage : rogner en refermant le trou, déplacer une coupe, faire glisser le contenu d'un plan, le faire coulisser entre ses voisins, changer sa vitesse, extraire un passage |
 | `empile.py` | Poser un calque dans la compo, et tenir la profondeur de tous dans l'ordre de la timeline |
 | `encres.py` | La couleur des dessins d'un calque, rangée avec eux |
 | `entree_sortie.py` | Le point d'entrée et le point de sortie d'une vidéo ou d'une suite d'images, choisis dans la visionneuse (visionneuse.py) |
@@ -551,6 +560,7 @@ The comp, its layers, the effects, the render.
 | `son_fondu.py` | Les fondus d'un son : il monte à son début, descend à sa fin |
 | `son_propre.py` | Le son nettoyé ou réglé d'un calque : un nouveau fichier prend la place du sien, qui reste noté à côté |
 | `son_ralenti.py` | Le son d'un calque dont le temps est modifié : rejoué à cette vitesse dans un nouveau son, rangé dans le projet |
+| `sons_biblio.py` | La bibliothèque de sons : ceux du kit, « Mes sons » (de vrais dossiers, dans celui du kit), et les dossiers de l'utilisateur, lus là où ils sont |
 | `souligne.py` | L'effet Soulignement, en nœuds : mesurer les mots, faire glisser un point sous chaque ligne pour trouver où un jambage gêne, garder les morceaux libres et les dessiner |
 | `souligne_anim.py` | Les clés de l'effet Soulignement : le trait se dessine, puis s'efface, à partir de la tête de lecture |
 | `souligne_pose.py` | Ce que l'effet Soulignement demande au calque : quels nœuds poser et quels mots souligner ; ses allures |
@@ -704,6 +714,25 @@ Timeline, panels, menus, gestures, shortcuts.
 | `ease_strip.py` | Animation 2D : sous la rangée de cases d'un calque, la courbe de lissage de chaque intervalle, alignée sur ses cases, à régler sur place comme dans Nemo |
 | `eclairage_ui.py` | Le volet « Lumière et profondeur » : éclairer des calques, régler une lampe, flouter ce qui est loin du point |
 | `ecrire_ui.py` | L'effet Écriture : son bouton et sa carte |
+| `edit_aide.py` | Ce qui guide la main dans un montage ouvert : la ligne qui dit quoi faire, le chiffre près de la souris, l'entrée et la sortie, les marqueurs, le trou choisi, et là où tomberaient les plans qu'on tire ensemble |
+| `edit_apercu.py` | Voir le résultat avant de lâcher : ce qu'on tient est vraiment posé dans la compo le temps du survol, joué en boucle dans la vue, puis retiré sans laisser de trace |
+| `edit_assets.py` | Le volet Assets du mode Edit : transitions, titres, habillages et mes modèles, à glisser sur un montage |
+| `edit_commandes.py` | Les touches et les boutons du mode Edit, et le petit volet qui renomme |
+| `edit_depot.py` | Lâcher dans le mode Edit : un élément du panneau Projet, un effet, un préréglage, ou des fichiers venus de l'ordinateur |
+| `edit_dessin.py` | Dessiner le bac à sable : les zones, les cartes, les notes, les flèches et leurs ronds de transition, puis le montage ouvert en grand par-dessus |
+| `edit_dessin_montage.py` | Dessiner un montage : ses pistes, ses plans et leurs images, sa règle, sa tête de lecture |
+| `edit_faire.py` | Ce qu'on fait dans le mode Edit : poser, déplacer, couper, relier, enfermer, retirer |
+| `edit_menus.py` | Les menus du clic droit et l'en-tête du mode Edit |
+| `edit_mode.py` | Le mode Edit : un bac à sable infini à la place de la timeline, où l'on étale ses éléments et où l'on ouvre un montage pour le monter |
+| `edit_outils.py` | Les outils d'un montage ouvert en grand : ajuster, rogner et refermer, déplacer une coupe, étirer, glisser le contenu, faire coulisser, prendre la suite, et tirer plusieurs plans ensemble |
+| `edit_plume.py` | Dessiner le mode Edit en points d'interface, y vers le bas, comme il se mesure |
+| `edit_raccourcis.py` | Les commandes du montage ouvert : rogner à la tête de lecture, aller de coupe en coupe, entrée et sortie, marqueurs, copier et coller, navette, figer, vitesse |
+| `edit_son.py` | Un son dans un montage ouvert : sa ligne de volume et ses deux ronds de fondu, à tirer sur le plan |
+| `edit_sons.py` | Le panneau flottant des sons, posé sur le bac à sable : ce qu'il montre, où est chaque chose, et son dessin |
+| `edit_sons_main.py` | Les gestes du panneau des sons : écouter, chercher, ranger, et glisser un son sur un montage |
+| `edit_souris.py` | La souris dans le mode Edit : choisir, tirer, rogner, couper, relier, tracer une zone, se promener |
+| `edit_sous.py` | Ce qu'il y a sous la souris dans le mode Edit, et où tomberait ce qu'elle tient |
+| `edit_vignettes.py` | Les images du mode Edit : une bande de vignettes par vidéo, lue peu à peu quand rien ne bouge, et la vignette des compos et des images |
 | `espace_cadre.py` | Le cadre du plan de dessin : la distance de ses bords au centre, qui ne saute jamais, et la grille gardée d'un dessin à l'autre |
 | `espace_plan.py` | Tirer les poignées du plan de dessin : la grille suit la main en direct, d'un mouvement régulier quel que soit l'angle de vue |
 | `espace_trait.py` | Le geste du dessin dans l'espace : la souris suit le plan de dessin ou la surface des objets, la brosse fait le reste |
@@ -942,6 +971,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `son_fondu_ui.py` | Les fondus du son à l'écran : les deux points de la barre à tirer, une ligne dans les Propriétés, et les commandes, dont le passage d'un son à l'autre |
 | `son_net_ui.py` | « Nettoyer le son… » : la fenêtre des réglages, l'avancement pendant le calcul, puis la pose sur les calques |
 | `son_regle_ui.py` | « Régler le son… » : l'égaliseur, les « s » adoucis, le compresseur et la réverbération, avec des points de départ tout faits |
+| `sons_ecoute.py` | Écouter un son de la bibliothèque sans le faire entrer dans le projet, et voir sa forme |
 | `souligne_ui.py` | L'effet Soulignement : son bouton, le choix de l'allure, le trait qui se dessine ou s'efface, et ses groupes de réglages |
 | `sous_souris.py` | Quel volet est sous la souris, dans n'importe quelle fenêtre : pour tirer quelque chose d'un volet à l'autre |
 | `strokes2d.py` | Ce que les guides font aux traits : le pinceau de Blender reste celui qui dessine, puis le trait fini est copié en miroir, corrigé ou reporté sur d'autres dessins |
