@@ -8,6 +8,7 @@ from .fx_noeuds import attr, chained, lookup
 from .fx_pile import prop
 from .fx_plus import N, times
 from .media_noeuds import sorties
+from .net_boucle import ailleurs, boucle
 
 GOLD = math.pi * (3 - 5 ** .5)
 TAPS, BOKEH, FIN = 32, 128, 96                           # points lus dans une image : pour une moyenne, pour un disque, et là où le moindre grain se verrait
@@ -209,12 +210,11 @@ class Compo(Lecteur):
         return self.alpha(out)
 
     def sums(self, names, step, taps=TAPS):
-        """La même boucle que pour une image, déroulée : le composite n'en a pas"""
-        net = self.net
-        s = {n: (0, 0, 0) if k == "VECTOR" else N(net, 0.0) for n, k in names.items()}
-        for k in range(taps):
-            s = step(N(net, float(k)), s)
-        return s
+        """La même boucle que pour une image"""
+        faits = dict(self.done)
+        out = boucle(self.net, names, step, taps)
+        self.done = faits                               # une image préparée pendant le tour reste dans son groupe
+        return out
 
     def alpha(self, c):
         return c, N(self.net, self.net("CompositorNodeSeparateColor", {0: c}).outputs["Alpha"])
@@ -260,7 +260,7 @@ def range_(kind, calcul, image=True, effets=True, forme=None, decoupe=False):
 def composite(calcul, decoupe):
     def whole(net, img, v, col, x, y, w, h, _read, size, opt):
         L = Compo(net, img, x, y, w, h, size, opt, decoupe)
-        L.v, L.col = v, col
+        L.v, L.col = ailleurs(net, v), ailleurs(net, col)      # les réglages restent dans l'arbre de la compo
         c, a = calcul(L)
         a = a.least(0).most(1)
         out = net("CompositorNodeSetAlpha", {"Image": net.vec("MAXIMUM", c, (0, 0, 0)), "Alpha": a.v, "Type": "Apply Mask"}).outputs[0]

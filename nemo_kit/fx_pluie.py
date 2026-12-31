@@ -4,6 +4,7 @@ import math
 from . import fx_dosage, fx_plus, legeres
 from .fx_plus import N, dist, lum, times
 from .fx_pluie_eau import Vitre, buee, couvre
+from .net_boucle import a_part, ailleurs as dehors
 
 KIND = "pluie"
 VOILE = 26.0                                            # l'écart de lecture dans la buée la plus épaisse, en pixels
@@ -16,7 +17,7 @@ class Regard:
     def __init__(self, net, v, x, y, w, h):
         g = Vitre(net, v, x, y, w, h)
         self.net, self.eau = net, couvre(g)
-        self.buee = buee(g, self.eau)
+        self.buee, = a_part(net, lambda: [buee(g, self.eau)])
         self.flou = v("flou").least(0)
 
     @property
@@ -94,7 +95,7 @@ def pose(o, i):
 
 # ---------------------------------------------------------------- calque d'effets
 def layer(net, img, v, col, x, y, w, h, read, size, _opt):
-    look = Regard(net, v, x, y, w, h)
+    look = Regard(net, dehors(net, v), x, y, w, h)
     X, Y = x + look.eau.dx, y + look.eau.dy
 
     def soft(r):

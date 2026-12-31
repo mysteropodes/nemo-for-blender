@@ -5,6 +5,7 @@ import math
 from .fx_papier import noise
 from .fx_plus import TAU, N, dist, rgb
 from .fx_remue import rand, turning
+from .net_boucle import a_part
 
 PERLES = ((.85, 2.3, .10, .45), (2.1, 5.9, .07, -.7), (4.4, 9.7, .05, .2))       # trois tailles de gouttes posées : la case (en tailles de goutte), le hasard, combien de vies par seconde, de combien la grille est tournée
 COULURES = ((4.6, 3.7, .16, .085), (9.5, 8.1, .13, .13))            # deux largeurs de coulures : la case, le hasard, la grosseur dans sa case, la vitesse
@@ -95,8 +96,8 @@ def essuie(g):
     return since * inside + (1 - inside) * 999, blade
 
 
-def perles(g, eau, cell, seed, rate, turn, dry, since):
-    """Des gouttes posées, une par case. Elle tombe d'un coup, grossit un peu, puis sèche ; une autre tombe ailleurs dans la case. dry : ce qui vient d'être balayé par une coulure"""
+def perles(g, cell, seed, rate, turn, dry, since):
+    """Des gouttes posées, une par case. Elle tombe d'un coup, grossit un peu, puis sèche ; une autre tombe ailleurs dans la case. dry : ce qui vient d'être balayé par une coulure → la goutte à poser"""
     net, v = g.net, g.v
     size = g.s * cell
     c, s = math.cos(turn), math.sin(turn)               # chaque grille penche à sa façon : aucune rangée ne se devine
@@ -118,7 +119,7 @@ def perles(g, eau, cell, seed, rate, turn, dry, since):
     d = dist(A, l)
     edge = .9 / (some * size)
     m = (1 - d.span(1 - edge, 1 + edge)) * (r * size).span(.5, 1.2)
-    eau.pose(m, A, l, .55 + .1 * cell)
+    return m, A, l
 
 
 def coulures(g, cell, seed, big, rate, since):
@@ -152,14 +153,14 @@ def coulures(g, cell, seed, big, rate, since):
     X, Y = x - (a - .5) * R * .7, g.l - (row + .5) * step - (b - .36) * step * .5
     d = dist(X, Y / 1.2) / r
     edge = .9 / r
-    left = (1 - d.span(1 - edge, 1 + edge)) * r.span(.6, 1.3), X / r, Y / (r * 1.2), .6
+    left = (1 - d.span(1 - edge, 1 + edge)) * r.span(.6, 1.3), X / r, Y / (r * 1.2)
     # la goutte
     Y = (R * 1.45 - far) / 1.45
     X = x * (1.05 - (Y / R).least(-1).most(1) * .28)    # plus étroite en haut
     d = dist(X, Y) / R
     edge = .9 / R
     clean = (1 - abs(x).span(R * .55, R * 1.25, True)) * on * far.span(R * .3, R * 1.4) * late
-    return [(line, p, N(net, 0.0), .5), left, ((1 - d.span(1 - edge, 1 + edge)) * on, X / R, Y / R, 1.0)], clean
+    return [(line, p, N(net, 0.0)), left, ((1 - d.span(1 - edge, 1 + edge)) * on, X / R, Y / R)], clean
 
 
 def nappe(g, eau, since):
@@ -178,6 +179,11 @@ def nappe(g, eau, since):
     eau.ombre = 1 + (a2 + b2 * .5) * thick.most(1.5) * g.reflet * .8
 
 
+def plat(drops, clean):
+    """Les trois gouttes d'une coulure et ce qu'elle a nettoyé, en une seule suite de nombres"""
+    return [n for q in drops for n in q] + [clean]
+
+
 def couvre(g):
     """Toute l'eau de la vitre"""
     net = g.net
@@ -186,12 +192,12 @@ def couvre(g):
     nappe(g, eau, since)
     drops = []
     for c in COULURES:
-        some, clean = coulures(g, *c, since)
-        drops += some
+        *some, clean = a_part(net, lambda c=c: plat(*coulures(g, *c, since)))
+        drops += [(*some[i:i + 3], k) for i, k in ((0, .5), (3, .6), (6, 1.0))]
         eau.lave = eau.lave.least(clean)
     dry = eau.lave.span(.12, .3)                        # elles emportent les gouttes posées sur leur chemin
     for c in PERLES:
-        perles(g, eau, *c, dry, since)
+        eau.pose(*a_part(net, lambda c=c: perles(g, *c, dry, since)), .55 + .1 * c[0])
     for q in drops:
         eau.pose(*q)
     eau.loupe(g)

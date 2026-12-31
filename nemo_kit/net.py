@@ -3,11 +3,15 @@ import bpy
 
 
 class Net:
+    dehors = None                                       # dans le tour d'une boucle (net_boucle.py) : ce que devient une prise d'un autre arbre
+
     def __init__(self, tree, tag="", at=(0, 0)):
         self.tree, self.tag, self.x, self.y = tree, tag, *at
 
     def put(self, socket, v):
         if isinstance(v, bpy.types.NodeSocket):
+            if self.dehors and v.id_data != self.tree:
+                v = self.dehors(v)
             self.tree.links.new(v, socket)
         else:
             socket.default_value = v

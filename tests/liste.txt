@@ -946,6 +946,7 @@ p t_effets_090 voit_T1
 p t_effets_090 voit_T2
 p t_effets_090 voit_T3
 p t_effets_090 voit_T4
+p t_effets_noeuds
 p t_sans_kit effets_090_0,reglage_090_0
 p t_sans_kit effets_090_1,reglage_090_1
 p t_sans_kit effets_090_2,reglage_090_2

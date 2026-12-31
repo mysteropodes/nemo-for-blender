@@ -397,6 +397,7 @@
    "modes",
    "multiparent",
    "net",
+   "net_boucle",
    "net_nid",
    "nommer",
    "noms_texte",

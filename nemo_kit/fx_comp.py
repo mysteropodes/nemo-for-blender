@@ -6,6 +6,7 @@ from . import fx_brule, fx_cassette, fx_dedans, fx_dosage, fx_echelle, fx_encre,
 from .fx_calques import CUT, NAME, adjusts, ours
 from .fx_pile import prop, stack
 from .net import Net
+from .net_boucle import menage
 
 SPREAD = {"blur", "glow", "aberration", "rblur", "dblur", "mosaic", "sharp", "shadow", *fx_plus.MOVED, "rvb", "vhs", "rays", "choke", "minmax", "aqua", "croise", "craie", *fx_table_090.VOISINS, "pluie"}       # ils mélangent des pixels voisins, transparence comprise
 COMBIEN = "ak_calques"                                  # sur l'arbre : de combien de calques d'effets il a été fait
@@ -191,6 +192,7 @@ def build(scene, apart=None):
             g = scene.compositing_node_group
             scene.compositing_node_group = None
             bpy.data.node_groups.remove(g)
+            menage()
         return True
     g = scene.compositing_node_group
     if g is None:
@@ -215,6 +217,7 @@ def build(scene, apart=None):
     if not keep:                                        # couleur seule : la transparence d'origine reste intacte
         img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha, "Type": "Replace Alpha" if juste else "Apply Mask"}).outputs[0]
     net("NodeGroupOutput", {0: img})
+    menage()
     scene.render.use_compositing = True
     for w in bpy.context.window_manager.windows:
         for a in w.screen.areas:
