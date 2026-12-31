@@ -852,6 +852,7 @@ l t_relu_dessin
 l t_relu_import
 l t_vieux_projet
 f t_partage_ecran
+f t_partage_bac_ecran
 f t_rendu_partage_ecran
 l t_petits_gestes
 l t_petits_gestes_temps
