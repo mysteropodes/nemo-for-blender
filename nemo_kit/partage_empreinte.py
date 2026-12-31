@@ -21,7 +21,7 @@ CHAMPS = {"BYTE_COLOR": "color_srgb", "FLOAT_COLOR": "color", "FLOAT_VECTOR": "v
 TAILLE = {"FLOAT_VECTOR": 3, "FLOAT2": 2, "BYTE_COLOR": 4, "FLOAT_COLOR": 4, "QUATERNION": 4, "FLOAT4X4": 16, "INT32_2D": 2, "INT16_2D": 2}
 SORTES = {"INT": np.int32, "INT8": np.int32, "BOOLEAN": bool, "INT32_2D": np.int32, "INT16_2D": np.int32}
 _champs = {}
-_menes = set()                                          # (ce qui porte le réglage, le réglage) : une clé ou un pilote lui donne sa valeur, qui change donc toute seule d'une image ou d'une compo à l'autre
+_menes = {}                                             # {(ce qui porte le réglage, le réglage): les places menées} : une clé ou un pilote lui donne sa valeur, qui change donc toute seule d'une image ou d'une compo à l'autre
 
 
 def nom(x):
@@ -55,8 +55,7 @@ def _reglages(x, prof=4):
         _champs[t] = [(p.identifier, p.type, p.is_readonly) for p in x.bl_rna.properties if p.identifier not in SAUTE and not p.is_runtime]
     out = [t]
     for n, sorte, fige in _champs[t]:
-        if _menes and (x.as_pointer(), n) in _menes:
-            continue
+        menes = _menes.get((x.as_pointer(), n)) if _menes else None
         if sorte == "COLLECTION":
             if prof and not n.startswith(("users", "internal_links")):
                 out.append((n, [_reglages(q, prof - 1) if not isinstance(q, bpy.types.ID) else nom(q) for q in getattr(x, n)][:2000]))
@@ -67,6 +66,8 @@ def _reglages(x, prof=4):
         elif isinstance(v, bpy.types.bpy_struct):
             if prof:
                 out.append((n, _reglages(v, prof - 1)))
+        elif menes:                                     # d'une couleur dont seul le rouge est mené, le vert se lit encore
+            out.append((n, [comp_empreinte._plain(q) for i, q in enumerate(v) if i not in menes] if hasattr(v, "__len__") and not isinstance(v, (str, set)) else ""))
         elif not fige:
             out.append((n, sorted(v) if isinstance(v, set) else comp_empreinte._plain(v)))
     return out
@@ -96,11 +97,11 @@ def _mene(x):
     """Note les réglages de x menés par une clé ou un pilote : ils se lisent dans la clé ou le pilote, pas dans leur valeur du moment"""
     ad, L = x.animation_data, []
     if ad is not None:
-        L = [d.data_path for d in ad.drivers] + [c.data_path for l in (ad.action.layers if ad.action else ()) for s in l.strips for b in s.channelbags for c in b.fcurves]
-    for p in L:
+        L = [(d.data_path, d.array_index) for d in ad.drivers] + [(c.data_path, c.array_index) for l in (ad.action.layers if ad.action else ()) for s in l.strips for b in s.channelbags for c in b.fcurves]
+    for p, i in L:
         a, _point, n = p.rpartition(".")
         try:
-            _menes.add((x.path_resolve(a).as_pointer(), n))
+            _menes.setdefault((x.path_resolve(a).as_pointer(), n), set()).add(i)
         except (ValueError, AttributeError):            # le nœud n'est plus là, ou le réglage est posé sur le bloc même
             continue
 

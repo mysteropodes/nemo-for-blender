@@ -69,6 +69,9 @@ if QUI == "ZOE":
     with ef.geste(bpy.context, n): c = next(c for c in ec.lis(n).clips if c.k.name.startswith("BEN2")); ec.borne(n, c, c.a, c.b - 20)
     pas("rogne")
 tourne(6); compare("un plan raccourci", [2, 2, 2]); e = eval(etat()); ok(f"{QUI} : le plan raccourci l'est ici aussi", any(q[0] == "BEN2" and q[2] == 79 for L in e.values() for q in L), e)
+if QUI == "ANA":
+    m = bpy.data.materials.new("Menée"); m.use_nodes = True; k = m.node_tree.nodes.new("ShaderNodeRGB").outputs[0]; k.driver_add("default_value", 0).driver.expression = "frame / 100"; h = [E.lu(m)]
+    k.default_value[0] = .7; h.append(E.lu(m)); k.default_value[1] = .3; h.append(E.lu(m)); ok("ce qu'un pilote mène ne compte pas, le reste de la couleur compte", h[0] == h[1] != h[2], h); bpy.data.materials.remove(m)
 noms = sorted(x.name for x in bpy.data.objects if "version de" in x.name); ok(f"{QUI} : personne n'a de version à part", not noms, noms)
 ensemble("fin ")
 if QUI == "ANA": tourne(1); PS.arrete(); [x.wait(30) for x in autres]
