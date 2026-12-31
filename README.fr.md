@@ -12,9 +12,9 @@
 
 **La puissance de Blender, la simplicité d'un logiciel de motion design.** Compos, calques, clés et effets, avec les noms, les places et les raccourcis que tu connais déjà.
 
-Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.8.9).
+Dans Blender, l'extension s'appelle **Nemo Kit** (identifiant `nemo_kit`, version 0.9.0).
 
-> **La version 0.8.9 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
+> **La version 0.9.0 est sortie pour Mac, Windows et Linux** : [la télécharger](../../releases/latest) · [Ce qui change](CHANGELOG.md) (en anglais)
 
 ## Pour qui
 

@@ -1,11 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.0] - in progress
 
 **New**
 - **The Edit space**, next to Motion and 2D Animation: a sandbox without edges where your edits, images, videos and sounds lie side by side, with your notes. Open an edit full size to cut it, come back out, try another version next to it. Drag an arrow from one edit to the next, enclose them in an area, and the area becomes a film that follows the arrows, with a transition on each of them.
   In an open edit: trim, close the gaps, move a cut, slip, slide, stretch the speed, freeze a frame, in and out points, markers, J K L, volume and fades. Titles, transitions and backgrounds are dragged from the *Assets* panel, and the view shows the result before you drop them.
   Good to know: an edit is an ordinary comp and each clip one of its layers, so everything you do in Motion shows in Edit, and the other way around. A project opened without the kit renders the same film.
+- **Several people in the same sandbox, live**: when you share a project in *Together*, everyone can lay down edits, cards, notes, areas and arrows at the same time. You see each person's mouse with their name, and a frame in their color around what they hold. Undo only undoes your own changes.
+  Good to know: working together is still an option, off when you install the kit. It has been tried between several copies of Blender on one computer, not yet between two homes. An image already packed in the project, or an included sound, does not travel if you place it as a card while sharing.
 - **A sound library** in Edit (*Sounds* button, or Shift+S): search, listen, mark your favorites, and drag a sound onto an edit. Fifty free sounds come with the kit, and you can add your own folders. Those fifty are computed by the kit's own code and given to the public domain: use them in any film.
 - **Exposure sheet (X-sheet)**, in 2D Animation: the *X-Sheet* button above the cells. Frames go down, each drawing layer has its column, and each cell says which drawing it shows. Type a number and press Enter: that drawing appears there, and the next cell is ready. The same number in several places is the same drawing, so a correction shows everywhere. Select several cells to fill them at once, drag them to move them, drag the end of a line to hold a drawing for longer. X shows nothing, and a number that does not exist yet keeps its cell for the drawing to come. Drawings you replace go to the *Drawings* panel and come back when you type their number again. Next to the frames: the sound, and a column for notes.
   *Export the Sheet* and *Import a Sheet* exchange it with other animation software as .xdts: the numbers, their timing and the notes, not the drawings themselves.
