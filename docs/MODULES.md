@@ -461,7 +461,7 @@ The comp, its layers, the effects, the render.
 | `moteur_2d.py` | Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md) |
 | `multiparent.py` | Multi Parent : un calque suit plusieurs parents, chacun avec une influence de 0 à 100 % qui s'anime, et passe de l'un à l'autre sans sauter |
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |
-| `net_boucle.py` | Une boucle dans le composite, qui n'en a pas : le tour est écrit une seule fois, dans un groupe de nœuds, et ce groupe se répète |
+| `net_boucle.py` | Des calculs dans un groupe à eux, et une boucle dans le composite, qui n'en a pas : le tour est écrit une seule fois, dans un groupe de nœuds, et ce groupe se répète |
 | `net_nid.py` | Des groupes de nœuds dans un groupe |
 | `noeuds_2d.py` | Lire ce que vaut une prise d'une matière, sans carte graphique : les nœuds que le kit pose, calculés par numpy |
 | `noeuds_ecran_2d.py` | Les effets d'un calque d'effets, écrits dans le langage de la carte |

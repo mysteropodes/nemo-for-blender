@@ -6,7 +6,7 @@ from .fx_alpha import alpha_step
 from .fx_flou import fine
 from .fx_noeuds import attr, instead, lookup
 from .fx_pile import prop
-from .fx_plus import N
+from .fx_plus import N, rgb
 
 TAPS = 32                                               # endroits lus par échantillon : une puissance de deux
 KINDS = ("blur", "dblur", "rblur")
@@ -46,6 +46,33 @@ def reach(net, kind, i, at, k, xi, size):
     v = net("ShaderNodeVectorRotate", {"Vector": v, "Angle": (r * N(net, net.math("RADIANS", a("rot").v))).v}, rotation_type="Z_AXIS").outputs[0]
     s = (r * a("zoom") * .01 + 1).v
     return net.vec("ADD", net.vec("DIVIDE", net.vec("MULTIPLY", v, net.xyz(s, s, 1.0)), (w, h, 1.0)), mid)
+
+
+def apres(net, o, fx, i, x, y, w, h):
+    """Où regarder l'eau d'une pluie quand un flou ou une mosaïque la suivent : un endroit au hasard dans le flou, un autre à chaque échantillon du rendu ; le centre du bloc pour la mosaïque.
+    x, y : la place dans le calque, en pixels → la nouvelle place, et ce que la mosaïque y a ajouté"""
+    bx = by = N(net, 0.0)
+    uv = lambda a, b: net.xyz((a / w + .5).v, (b / h * -1 + .5).v)
+    for j, kind, _on, home in reversed(fx[next(n for n, s in enumerate(fx) if s[0] == i) + 1:]):      # du dernier effet au premier : l'inverse de l'ordre où ils passent
+        part = fx_dosage.du_calque(net, o, j, home)
+        if kind not in KINDS + ("mosaic",) or kind == "mosaic" and part is not None:
+            continue
+        at = uv(x, y)
+        if kind == "mosaic":
+            many = [N(net, net.math("ROUND", attr(net, prop(j, k)))).least(1).v for k in "hv"]
+            n = net.xyz(*many, 1.0)
+            go = net.vec("DIVIDE", net.vec("ADD", net.vec("FLOOR", net.vec("MULTIPLY", at, n)), (.5, .5, 0)), n)
+        else:
+            a, b, c = rgb(net, net("ShaderNodeTexWhiteNoise", {0: net.xyz((x * 917).v, (y * 853).v, float(j))}, noise_dimensions="3D").outputs["Color"])
+            go = reach(net, kind, j, at, a * TAPS, (N(net, 0.0), b), (w, h))
+        d = net("ShaderNodeSeparateXYZ", {0: net.vec("SUBTRACT", go, at)}).outputs
+        dx, dy = N(net, d[0]) * w, N(net, d[1]) * -h
+        if part is not None:
+            dx, dy = dx * c.under(part), dy * c.under(part)
+        x, y = x + dx, y + dy
+        if kind == "mosaic":
+            bx, by = bx + dx, by + dy
+    return x, y, bx, by
 
 
 def shader(net, lues, o, fx, size, step, colors):

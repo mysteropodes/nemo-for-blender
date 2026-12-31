@@ -64,7 +64,7 @@ class Vitre:
         self.tire = self.tire.most(2)
         self.a, self.l = self.travers(self.x, self.y)
         self.t, self.s = turning(net, v), v("taille").least(2)
-        self.z = v("graine") * 3.17
+        self.z, self.n = v("graine") * 3.17, (v("graine") + .5).floor() * 101      # n : un entier. Un tirage au sort sur un nombre à virgule change d'une carte graphique à l'autre
         self.force = v("refraction") * .01 * POUVOIR * (.45 + self.debout * .55)      # couchée, l'eau s'aplatit : elle déforme moins
         self.reflet = v("reflets") * .01
 
@@ -99,14 +99,14 @@ def essuie(g):
 def perles(g, cell, seed, rate, turn, dry, since):
     """Des gouttes posées, une par case. Elle tombe d'un coup, grossit un peu, puis sèche ; une autre tombe ailleurs dans la case. dry : ce qui vient d'être balayé par une coulure → la goutte à poser"""
     net, v = g.net, g.v
-    size = g.s * cell
+    size, tirage = g.s * cell, round(seed * 10)
     c, s = math.cos(turn), math.sin(turn)               # chaque grille penche à sa façon : aucune rangée ne se devine
     p, q = (g.x * c - g.y * s) / size + seed, (g.x * s + g.y * c) / size + seed * 1.7
     ci, cj = p.floor(), q.floor()
-    first, second, luck = rand(net, ci, cj, g.z + seed)
+    first, second, luck = rand(net, ci, cj, g.n + tirage)
     life = g.t * rate * (.5 + second) + first
     born, age = life.floor(), life.fract()
-    a, b, c = rand(net, ci + born * 17.3, cj, g.z + seed + 4.4)
+    a, b, c = rand(net, ci + born * 173, cj, g.n + tirage + 44)
     n1, n2 = bruit(net, g.x, g.y, size * .3, g.z + seed)
     r = (.09 + c * c * .16) * age.span(0, .012) * (.86 + age.most(.4) * .35) * (1 - age.span(.93, 1))
     r = r * luck.under(v("quantite") * .0125) * (1 + g.couche * .25) * (since - a * 7).span(.1, .5) * (1 - dry)
@@ -125,9 +125,9 @@ def perles(g, cell, seed, rate, turn, dry, since):
 def coulures(g, cell, seed, big, rate, since):
     """Des gouttes qui descendent, une par colonne : elles s'arrêtent, repartent, et laissent un filet qui se défait en perles → les gouttes à poser, et ce qu'elles ont nettoyé"""
     net, v = g.net, g.v
-    W = g.s * cell
+    W, tirage = g.s * cell, round(seed * 10)
     col = (g.a / W + seed * .37).floor()
-    r1, r2, r3 = rand(net, col, seed, g.z + 2.2)
+    r1, r2, r3 = rand(net, col, tirage, g.n + 22)
     run = W * (6 + r1 * 7)                              # d'une goutte à la suivante, le long de la pente
     k = g.t * rate * (.5 + r2) * g.tire.most(1.6) * 1.6 + r1 * 7.7
     k = k + (k * TAU * 3 + r2 * 9).sin() * .043         # elle s'arrête, puis repart
@@ -148,7 +148,7 @@ def coulures(g, cell, seed, big, rate, since):
     # les perles qu'il laisse, de plus en plus petites
     step = R * 1.9
     row = (g.l / step).floor()
-    a, b, c = rand(net, row, col, g.z + seed + 6.6)
+    a, b, c = rand(net, row, col, g.n + tirage + 66)
     r = (R * (.16 + c * .42) * (late * 1.3).most(1) ** .5 * b.under(.72) * on * far.span(R * 2, R * 3)).least(.05)
     X, Y = x - (a - .5) * R * .7, g.l - (row + .5) * step - (b - .36) * step * .5
     d = dist(X, Y / 1.2) / r

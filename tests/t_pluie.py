@@ -133,6 +133,7 @@ moyennes = lambda p: p.reshape(2, H_ // 2, 2, W_ // 2, 3).mean((1, 3))      # la
 def _():
     for kind in ("blur", "mosaic"):
         a, p = suivie(kind); e = float(np.abs(moyennes(p) - moyennes(a)).max()); ok(f"image : suivie de {kind}, chaque quart garde sa couleur", e < 12, e)
+        if kind == "blur": ok("le flou passe aussi sur l'eau : plus un bord de goutte", np.abs(np.diff(p, axis=1)).max() < np.abs(np.diff(a, axis=1)).max() * .7, (float(np.abs(np.diff(p, axis=1)).max()), float(np.abs(np.diff(a, axis=1)).max())))
 
 
 @essai("pile_encre")

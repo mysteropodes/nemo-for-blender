@@ -1,4 +1,4 @@
-"""Une boucle dans le composite, qui n'en a pas : le tour est écrit une seule fois, dans un groupe de nœuds, et ce groupe se répète.
+"""Des calculs dans un groupe à eux, et une boucle dans le composite, qui n'en a pas : le tour est écrit une seule fois, dans un groupe de nœuds, et ce groupe se répète.
 Dérouler tous les tours dans le même arbre figeait Blender : à chaque nœud ajouté, il relit tout l'arbre."""
 import bpy
 from .nombres import N
@@ -30,7 +30,7 @@ def ailleurs(net, f):
 def _groupe(net, entrees, f):
     """Écrit f(prises des entrées) dans un groupe à lui. entrees : [(nom, genre)]. f rend [(genre, valeur)]. Une prise d'un autre arbre lue par f devient une entrée de plus → (groupe, ces prises)"""
     menage()
-    g = bpy.data.node_groups.new(NOM, "CompositorNodeTree")
+    g = bpy.data.node_groups.new(NOM, net.tree.bl_idname)
     g[MARQUE] = True
     entree, lues = g.nodes.new("NodeGroupInput"), {}
 
@@ -57,11 +57,12 @@ def _groupe(net, entrees, f):
 
 
 def a_part(net, f):
-    """f() → des nombres, calculés dans un groupe à eux. Hors du composite, rien ne change"""
-    if net.tree.bl_idname != "CompositorNodeTree":
+    """f() → des nombres, calculés dans un groupe à eux, dans le composite ou dans une matière. Ailleurs, rien ne change"""
+    kind = {"CompositorNodeTree": "CompositorNodeGroup", "ShaderNodeTree": "ShaderNodeGroup"}.get(net.tree.bl_idname)
+    if kind is None:
         return f()
     g, lues = _groupe(net, (), lambda _p: [("VALUE", v) for v in f()])
-    return [N(net, q) for q in net("CompositorNodeGroup", dict(enumerate(lues)), node_tree=g).outputs]
+    return [N(net, q) for q in net(kind, dict(enumerate(lues)), node_tree=g).outputs]
 
 
 def boucle(net, names, step, tours):

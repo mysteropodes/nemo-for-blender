@@ -8,6 +8,7 @@ from .fx_noeuds import BOX, TAG, attr, chained, clean, image_node, lookup, place
 from .fx_pile import aim, full, prop
 from .fx_plus import simple
 from .net import Net
+from .net_boucle import menage
 from .reperes import scenes
 
 
@@ -301,7 +302,7 @@ def build(o):
                 holes.append(fx_flou.veil(net))
         pic = img if img and img.id_data == nt else None
         fine = fx_flou_image.wanted(fx, o) if pic else 0      # ces effets-là passent dans la lecture fine de l'image
-        lues = fx_dosage_images.Lectures(net, o, pic)
+        lues, net.apres = fx_dosage_images.Lectures(net, o, pic), lambda i, *a: fx_flou_image.apres(net, o, fx, i, *a)
         for rank, (i, kind, _on, home) in enumerate(fx):
             if rank < fine and (kind in fx_edge.KEYED | COLORS or fx_flou_image.soft(o, i, kind, home)):
                 continue
@@ -354,4 +355,5 @@ def build(o):
         if fine:
             fx_flou_image.shader(net, lues, o, fx[:fine], size, color_step, COLORS)
         apply_mode(m)
+    menage()
     eclairage.branche(o)

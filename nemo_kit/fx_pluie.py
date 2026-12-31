@@ -18,7 +18,7 @@ class Regard:
         g = Vitre(net, v, x, y, w, h)
         self.net, self.eau = net, couvre(g)
         self.buee, = a_part(net, lambda: [buee(g, self.eau)])
-        self.flou = v("flou").least(0)
+        self.flou, self.bloc = v("flou").least(0), (0.0, 0.0)
 
     @property
     def rayon(self):
@@ -44,7 +44,11 @@ def regard(net, node, i, home):
     known = net.__dict__.setdefault("pluies", {})
     if i not in known:
         w, h = (float(k or n) for k, n in zip(legeres.taille(node.image) if node is not None and node.image else (0, 0), (1920, 1080)))
-        known[i] = Regard(net, lambda k: N(net, attr(net, prop(i, k))), *fx_plus.here(net, home), w, h), w, h
+        x, y = fx_plus.here(net, home)
+        apres = net.__dict__.get("apres")
+        x, y, *bloc = apres(i, x, y, w, h) if apres and node is not None else (x, y, 0.0, 0.0)      # un flou ou une mosaïque posés après passent aussi sur l'eau
+        known[i] = Regard(net, dehors(net, lambda k: N(net, attr(net, prop(i, k)))), x, y, w, h), w, h
+        known[i][0].bloc = bloc
     return known[i]
 
 
@@ -53,7 +57,7 @@ def ailleurs(net, node, i, home, at, xi):
     look, w, h = regard(net, node, i, home)
     far = N(net, net.math("SQRT", net.math("MULTIPLY", net.math("LOGARITHM", xi[0].least(1e-4).v, math.e), -2.0))) * look.rayon * .5
     t = xi[1] * fx_plus.TAU
-    return net.vec("ADD", at, net.xyz(((look.eau.dx + far * t.cos()) / w).v, ((look.eau.dy + far * t.sin()) / -h).v))
+    return net.vec("ADD", at, net.xyz(((look.eau.dx + far * t.cos() + look.bloc[0]) / w).v, ((look.eau.dy + far * t.sin() + look.bloc[1]) / -h).v))
 
 
 def une(net, node, i, home):
