@@ -4,10 +4,11 @@ import json
 import os
 import zlib
 import bpy
-from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, garde_dessous, matieres_copie, partage_bac_sur, partage_empreinte as E, partage_sur, precomp
+from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, expose_habit, folders, garde_dessous, matieres_copie, partage_bac_sur, partage_empreinte as E, partage_sur, precomp
 from .comp import drop_scene, get_background, set_background
 from .comp_cadre import ensure_frame
-from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
+from .comp_lien import links, mine, scan
+from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, NAMED, PLAN, SEEN, comp_of, uses
 from .empile import sync_stack
 from .film_marques import SHEET
 from .reperes import T, backstage
@@ -406,6 +407,19 @@ def _scene_3d(s, a):
     return []
 
 
+def _en_paix(s):
+    """Les compos posées dans celle qui arrive montrent les calques d'ici : personne n'y a rien changé, rien ne remonte vers eux. Leurs reflets se refont d'après ici"""
+    for k in uses(s):
+        c = comp_of(k)
+        if c is None or PLAN not in k:
+            continue
+        A = scan(s, k)
+        for m, x in links(c, A).items():
+            m[NAMED] = [(dossier.folder_any(q) if dossier.is_ctl(q) else q).name for q in (m, x)]
+            m[SEEN] = ["", expose_habit.seen(m, True)]
+        k[PLAN] = mine(A)
+
+
 def ajoute(chemin, medias, u, noms):
     """Une compo neuve arrive"""
     a = Arrivage(chemin, medias, True)
@@ -418,6 +432,7 @@ def ajoute(chemin, medias, u, noms):
         for v, o in E.suivis(L[0]).items():
             if v in noms:
                 _numerote(o, v, noms[v])
+        _en_paix(L[0])
         apres(L[0], {})
         return L[0]
     a.ferme()

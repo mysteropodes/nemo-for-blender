@@ -21,6 +21,7 @@ CHAMPS = {"BYTE_COLOR": "color_srgb", "FLOAT_COLOR": "color", "FLOAT_VECTOR": "v
 TAILLE = {"FLOAT_VECTOR": 3, "FLOAT2": 2, "BYTE_COLOR": 4, "FLOAT_COLOR": 4, "QUATERNION": 4, "FLOAT4X4": 16, "INT32_2D": 2, "INT16_2D": 2}
 SORTES = {"INT": np.int32, "INT8": np.int32, "BOOLEAN": bool, "INT32_2D": np.int32, "INT16_2D": np.int32}
 _champs = {}
+_menes = set()                                          # (ce qui porte le réglage, le réglage) : une clé ou un pilote lui donne sa valeur, qui change donc toute seule d'une image ou d'une compo à l'autre
 
 
 def nom(x):
@@ -54,6 +55,8 @@ def _reglages(x, prof=4):
         _champs[t] = [(p.identifier, p.type, p.is_readonly) for p in x.bl_rna.properties if p.identifier not in SAUTE and not p.is_runtime]
     out = [t]
     for n, sorte, fige in _champs[t]:
+        if _menes and (x.as_pointer(), n) in _menes:
+            continue
         if sorte == "COLLECTION":
             if prof and not n.startswith(("users", "internal_links")):
                 out.append((n, [_reglages(q, prof - 1) if not isinstance(q, bpy.types.ID) else nom(q) for q in getattr(x, n)][:2000]))
@@ -89,7 +92,29 @@ def _dessin(g):
     return out + [nom(m) if m else "" for m in g.materials]
 
 
+def _mene(x):
+    """Note les réglages de x menés par une clé ou un pilote : ils se lisent dans la clé ou le pilote, pas dans leur valeur du moment"""
+    ad, L = x.animation_data, []
+    if ad is not None:
+        L = [d.data_path for d in ad.drivers] + [c.data_path for l in (ad.action.layers if ad.action else ()) for s in l.strips for b in s.channelbags for c in b.fcurves]
+    for p in L:
+        a, _point, n = p.rpartition(".")
+        try:
+            _menes.add((x.path_resolve(a).as_pointer(), n))
+        except (ValueError, AttributeError):            # le nœud n'est plus là, ou le réglage est posé sur le bloc même
+            continue
+
+
 def _noeuds(nt):
+    _menes.clear()
+    _mene(nt)
+    try:
+        return _lit_noeuds(nt)
+    finally:
+        _menes.clear()
+
+
+def _lit_noeuds(nt):
     L = [(l.from_node.name, l.from_socket.identifier, l.to_node.name, l.to_socket.identifier) for l in nt.links]
     return [[*_reglages(n, 3), n.name, n.mute, sorted((k, comp_empreinte._plain(v)) for k, v in n.items())] for n in nt.nodes], sorted(L), [(i.name, i.item_type, getattr(i, "socket_type", "")) for i in nt.interface.items_tree]
 

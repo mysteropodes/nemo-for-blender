@@ -834,6 +834,7 @@ l t_partage_sur
 l t_partage_annuler
 l t_partage_trois
 l t_partage_bac
+l t_partage_bac_film
 l t_rendu_partage_plan
 l rendu_partage film
 l rendu_partage moteur
