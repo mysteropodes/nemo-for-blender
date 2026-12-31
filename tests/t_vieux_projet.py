@@ -30,7 +30,7 @@ F = bpy.data.filepath; G = OUT + "/vieux.blend"; bpy.ops.wm.save_as_mainfile(fil
 
 # ---- écrite de nouveau, l'expression prend les calculs corrigés ; les autres ne bougent pas
 a_l_image(1); neuves = {"nombre": [3, 0], "indice": [11, 201], "retour": [-3, -4], "fonction": [7, 7], "teinte": [50, 0]}
-for n, v in neuves.items(): ecrit(n); ok("modifiée, elle compte juste : " + n, place(n) == v and expr_notes.rec(O[n], "location")["v"] == expr_actif.NEUF, place(n))
+for n, v in neuves.items(): ecrit(n); ok("modifiée, elle compte juste : " + n, place(n) == v and expr_notes.rec(O[n], "location")["v"] == expr_actif.JUSTE, place(n))
 ecrit("rang"); ecrit("calque"); ok("modifiées, elles lisent la compo nommée", "err" not in expr_notes.rec(O["calque"], "location") and place("rang") == [10, 0], (expr_notes.rec(O["calque"], "location"), place("rang")))
 for n, t in (("code", "00:00:01:01"), ("guillemets", "l’été “de” 1990"), ("apostrophe", "l’été")): ecrit(n, TXT); a_l_image(1); ok("modifié, le texte est juste : " + n, O[n].data.body == t, O[n].data.body)
 touches = {*neuves, "rang", "calque", "code", "guillemets", "apostrophe"}; ok("le reste n'a pas bougé", not ecarts(touches), ecarts(touches)[:4])
