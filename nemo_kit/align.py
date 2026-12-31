@@ -137,6 +137,9 @@ def register():
         ("SEL", "Sélection", "Sur le cadre qui entoure les calques choisis"), ("COMP", "Composition", "Sur les bords et le centre de la compo")])
     for c in classes:
         bpy.utils.register_class(c)
+    from . import tools
+    for f in ["al_" + k.lower() for k, _n in SIDES] + ["di_" + k.lower() for k, _n in SPREAD]:      # chargées tout de suite : volet déjà ouvert au démarrage, elles peuvent rester vides (ticket 16)
+        tools.load(f)
 
 
 def unregister():
