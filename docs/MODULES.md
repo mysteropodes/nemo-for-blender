@@ -1,6 +1,6 @@
 # Every file
 
-The 1013 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1021 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -63,6 +63,10 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
 | `fusion_modes.py` | Les modes de fusion d'After |
+| `fx_feu_fluide.py` | Le fluide de l'effet Feu : l'air, la chaleur, la fumée et les braises, avancés pas à pas sur des grilles |
+| `fx_feu_foyer.py` | Ce qui brûle dans l'effet Feu : un foyer posé sur le calque, ou la forme du calque |
+| `fx_feu_image.py` | Les images de l'effet Feu : ce que le fluide a calculé, rangé en trois couches dans un JPEG |
+| `fx_feu_table.py` | L'effet Feu : un vrai fluide, calculé une fois puis rejoué |
 | `fx_grains_table.py` | L'effet Particules : ses réglages, rangés par groupes, ses listes et ses modèles prêts à l'emploi |
 | `fx_groupes.py` | Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline |
 | `fx_ordre.py` | Changer l'ordre des effets d'un calque : la pile après un déplacement, l'endroit visé par la souris, et les poignées des cartes retrouvées dans l'image du volet |
@@ -329,6 +333,9 @@ The comp, its layers, the effects, the render.
 | `fx_edge.py` | Rétrécir ou élargir ce qu'on voit d'un calque : son bord recule ou avance, sa couleur suit |
 | `fx_encre.py` | Hachures croisées et craie, arrivées avec la 0.8.8 : un calque redessiné à l'encre sur du papier |
 | `fx_encre_dessin.py` | Hachures croisées et craie, arrivées avec la 0.8.8 : comment une clarté devient des traits ou du pigment |
+| `fx_feu.py` | L'effet Feu dans un calque : une surface grande comme la compo, qui montre l'image du feu calculé pour ce moment, et les braises |
+| `fx_feu_pose.py` | Calculer un feu et le donner à son calque : le fluide avance à côté pendant qu'on travaille, ses images s'écrivent dans un dossier près du projet, et ses braises dans un maillage caché |
+| `fx_feu_releve.py` | Ce que l'effet Feu lit dans la compo avant de calculer : les réglages et la place du calque à chaque image, sa forme, et l'empreinte qui dit si un feu déjà calculé est encore le bon |
 | `fx_feuille.py` | La matière d'une feuille de papier, arrivée avec la 0.9 : un grain très fin éclairé de côté, des nuages plus denses, quelques fibres |
 | `fx_flou.py` | Le flou fin d'une forme ou d'un texte : une vraie cloche, calculée sur une grille serrée, au lieu d'un dégradé selon la distance au bord, qui laissait des marches et des arêtes |
 | `fx_flou_image.py` | Les flous fins d'une image : chaque échantillon lit l'image en beaucoup d'endroits bien répartis, au lieu d'un seul au hasard |
@@ -775,6 +782,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `fx_cartes.py` | Les cartes d'Options d'effet : une par effet, qu'on replie, éteint ou renomme, et une ligne par réglage |
 | `fx_degrade_ui.py` | Le dégradé à étapes dans les volets : la bande de couleurs de Blender, reliée aux réglages du calque, et une ligne par étape pour ses clés |
 | `fx_dosage_ui.py` | Le dosage d'un effet dans sa carte : sa force, la zone où il agit, et de quoi l'enlever |
+| `fx_feu_ui.py` | L'effet Feu dans le volet Effets : ses groupes de réglages, le bouton qui le calcule, et l'avancement |
 | `fx_grains_lisere.py` | Le liseré de sélection de Blender entoure chaque grain et cache ses couleurs : on l'éteint tant qu'un calque à particules est sélectionné |
 | `fx_grains_ui.py` | Le panneau de l'effet Particules : les modèles, les groupes repliables, les courbes de la vie d'un grain |
 | `fx_groupes_ui.py` | Dans le volet Effets : les groupes de réglages des effets longs, avec leur titre à replier |

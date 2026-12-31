@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, caches, fx_auras, fx_bend, fx_brule, fx_dedans, fx_dosage, fx_dosage_lu, fx_encre, fx_flou, fx_juste, fx_lentille, fx_noir, fx_passages, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_auras, fx_bend, fx_brule, fx_dedans, fx_dosage, fx_dosage_lu, fx_encre, fx_feu, fx_flou, fx_juste, fx_lentille, fx_noir, fx_passages, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop, stack
@@ -71,7 +71,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         al = net.math("MULTIPLY", al, k)
     if letters:
         al = net.math("MULTIPLY", al, net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_lettre").outputs["Fac"])
-    if kind in PARTED - {"grains"}:
+    if kind in PARTED - {"grains", "feu"}:
         from .fx_pieces import AGE, GONE
         read = lambda n: net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=n).outputs["Fac"]
         al = net.math("MULTIPLY", al, net.math("SUBTRACT", 1.0, read(GONE)))
@@ -86,7 +86,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
         al, color = boite.paint(net, i, al)
     if kind == "souligne":
         al = souligne.paint(net, i, al)
-    if kind in PARTED - {"grains"}:
+    if kind in PARTED - {"grains", "feu"}:
         color = net("ShaderNodeMix", {0: read(AGE), 6: color, 7: attr(net, prop(i, "couleur2"), True)}, data_type="RGBA").outputs[2]
     if kind == "stroke":                                # dégradé : « ak_gr » va de 0 à 1 dans la géométrie du trait
         color = net("ShaderNodeMix", {0: net("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="ak_gr").outputs["Fac"], 6: color, 7: attr(net, prop(i, "couleur2"), True)}, data_type="RGBA").outputs[2]
@@ -121,6 +121,8 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
     if kind == "grains":
         from .fx_grains_dessin import shade as grain
         sh = grain(net, i, al, *(int(next(e[1:] for e in extra if e[0] == k and e[1:].isdigit())) for k in "dm"))
+    elif kind == "feu":
+        sh = fx_feu.shade(net, i, al, o)
     elif kind == "glow":                                # la lueur s'ajoute à ce qu'il y a derrière
         k = net.math("MULTIPLY", al, net.math("MULTIPLY", attr(net, prop(i, "force")), .01))
         sh = net("ShaderNodeAddShader", {0: net("ShaderNodeEmission", {0: color, 1: k}).outputs[0], 1: clear}).outputs[0]
@@ -133,7 +135,7 @@ def material(kind, i, o=None, letters=False, extra=(), tints=(), size=(1, 1)):
 
 
 BODY = {"pin": pin, "tile": tile, "disp": None, "echo": echo, "boole": None, "mask": mask, "repeat": repeat, "turb": turb, "wave": wave, "twirl": twirl, "bulge": bulge}
-PARTED = {"particles", "grains", "spectrum", "scope", "reseau"}             # dessinent autre chose que le calque, de leurs deux couleurs
+PARTED = {"particles", "grains", "spectrum", "scope", "reseau", "feu"}             # dessinent autre chose que le calque, de leurs deux couleurs
 BARE = {"forme", "camembert", "angles", "rope", "corner", "pucker", "zigzag", "offset", "trim", "turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND}      # rendent des tracés, pas une surface
 BEND = ("turb", "wave", "twirl", "bulge", "disp", "pin", *fx_plus.BEND)
 COPIES = ("repeat", "cloneur")
@@ -229,6 +231,8 @@ class Pile:
             if kind == "particles":                     # sa trace : un grain reste là où il est né
                 from .fx_time import holder
                 far = holder(o)
+            if kind == "feu":
+                far, qs = fx_feu.garde(o, i), []
             if kind == "grains":                        # les réglages relevés à la naissance passent par la trace
                 far, qs = fx_grains_trace.holder(o, i), fx_grains.SOLO
         body, name, far = self.fitted(i, kind, body, name, far)
@@ -303,13 +307,15 @@ class Pile:
         if kind == "shatter":                           # les deux premiers contours, ou les deux tons d'un relief
             out.update(zip(("Matière 2", "Matière 3"), [bpy.data.materials.get(n) for n in self.strokes.values()]))
         if kind in PARTED:
-            out["Matière 2"] = material(kind, i, own, False, extra | self.grain(i, kind))
+            out["Matière 2"] = material(kind, i, o if kind == "feu" else own, False, extra | self.grain(i, kind))
             x = o.get(prop(i, "carte")) if kind == "particles" else None
             out["Calque"] = x if isinstance(x, bpy.types.Object) and x != o else None
         if kind == "grains":
             from .fx_grains_trace import source, value
             on = lambda k: x if isinstance(x := value(o, i, k), bpy.types.Object) and x != o else None
             out.update({"Calque": on("carte"), "Mur": on("mur"), "Émetteur": source(o, i)})
+        if kind == "feu":
+            out.update(fx_feu.given(o, i))
         if kind == "cloneur":
             from . import fx_cloneur
             out.update({s: fx_cloneur.given(o, i, k) for k, s in fx_cloneur.SOCKETS.items()})
@@ -331,7 +337,7 @@ class Pile:
         o, h, qs = self.o, self.homes.get(i), FX[kind][3] if kind in FX else []
         body, name, far, other, more = self.recipe(i, kind, maker, fr(FX[kind][0]) if kind in FX else "Fond" if kind == "fond" else "Fond à part")
         qs = qs if other is None else other
-        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()) + [n for _k, n in fx_dosage.ENTREES if self.dosed(i, kind)], body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else sous_texte.SOCKETS.get(kind, kind == "particles"))
+        m.node_group = group(name, [fr(q[1]) for q in qs if q[2] == F] + list(maker.MORE[kind] if maker else ()) + [n for _k, n in fx_dosage.ENTREES if self.dosed(i, kind)], body, bool(kind in BEND and h) or far is not None or kind == "effector", fx_grains.SOCKETS[1:] if kind == "grains" else fx_feu.SOCKETS if kind == "feu" else tuple(fx_cloneur.SOCKETS.values()) if kind == "cloneur" else sous_texte.SOCKETS.get(kind, kind == "particles"))
         link = {fr(q[1]): prop(i, q[0]) for q in qs if q[2] == F} | more
         if kind == "rough" and o.type == "GREASEPENCIL" and "Encre" in o.modifiers:      # sur les traits, avant qu'ils deviennent des surfaces
             o.modifiers.move(len(o.modifiers) - 1, o.modifiers.find("Encre"))
@@ -381,7 +387,7 @@ class Pile:
             seen.add((i, kind))
             m = self.o.modifiers.new(f"{MOD}{FX[kind][0] if kind in FX else 'Fond' if kind == 'fond' else 'Fond à part' if kind == 'part' else 'Découpe' if kind == 'coupe' else 'Contour progressif'} {i}", "NODES")
             m.show_in_editmode = kind not in sous_texte.SOCKETS or not int(self.o.get(prop(i, "par"), 0))
-            maker = next((m_ for m_ in (fx_pieces, fx_audio, fx_reseau, fx_grains, fx_maille) if kind in m_.MORE), None)      # effets qui lisent l'heure
+            maker = next((m_ for m_ in (fx_pieces, fx_audio, fx_reseau, fx_grains, fx_maille, fx_feu) if kind in m_.MORE), None)      # effets qui lisent l'heure
             link, fixed = self.made(m, i, kind, maker) if kind in BODY or maker or kind in sous_texte.SOCKETS else self.soft(m, i, kind)
             self.wire(m, i, kind, maker, link, fixed)
 

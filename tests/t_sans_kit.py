@@ -108,6 +108,11 @@ def pluie_090():      # la pluie sur une vitre : sur une image, l'angle et le ve
 def pluie_reglage_090():
     lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "pluie"); q[fx.prop(i, "essuie")] = 40.0; cles_id(q, fx.prop(i, "buee"), (0, 0.0), (30, 80.0))
 @essai
+def feu_090():      # deux feux calculés : au bord d'un texte, et sur un calque qui bouge, le feu derrière lui ; leurs images voyagent avec le projet
+    from bl_ext.user_default.nemo_kit import fx_feu_pose
+    sc.frame_end = 30; o = lay("TEXT", "t", (.2, .8, 1), x=-1, s=.6); o.data.body = "Feu"; q = lay("RECT", "a", (.4, .4, .4), x=.7, y=-.4, s=.12); cles(q, "location", (0, (.4, -.4, 0)), (30, (1.2, -.4, 0)))
+    for n, z in enumerate((o, q)): i = fx.add(C, z, "feu"); z[fx.prop(i, "finesse")] = 0.0; z[fx.prop(i, "avance")] = .4; z[fx.prop(i, "couche")] = float(n); cles_id(z, fx.prop(i, "eclat"), (0, 60.0), (30, 130.0)); fx.rebuild(z); fx_feu_pose.calcule(z, i)
+@essai
 def encre_reglage_088():
     lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "craie"); q[fx.prop(i, "tenue")] = 4.0; fx.add(C, q, "croise"); cles_id(q, fx.prop(i, "contraste"), (0, 0.0), (30, 80.0))
 def effets_090(PART):      # les vingt-cinq effets de la 0.9 sur des formes, un texte et une image découpée, avec des clés sur ce qui les anime

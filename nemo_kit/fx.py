@@ -2,7 +2,7 @@
 Chaque réglage est une propriété « fx<numéro>_<réglage> » de l'objet ; matières, géométrie et composite la lisent."""
 import json
 import bpy
-from . import curves, decor_marques, fx_dosage_lu, fx_grains_trace, fx_grains_vie, fx_juste, fx_pile
+from . import curves, decor_marques, fx_dosage_lu, fx_feu, fx_grains_trace, fx_grains_vie, fx_juste, fx_pile
 from .fx_pile import AIM, AIMED, able, aim, aimed, carte, cast, clamp, fits, full, hold, items, label, names, needs, params, path, paths, prop, rename, spec, spoken, stack, swatch, title, unique, where
 from .fx_table import C, CATS, CHOICE, CONTROL, F, FINE, FREE, FX, GEO, GRID, GROUP, GROUPED, I, ITEMS, J, L, OLD, PATHS, S, SLOTS, STEP, STILL, TITLES, WORDS, bad, editing, neuf
 from .reperes import T, scenes
@@ -157,6 +157,8 @@ def begin(o, i, kind):
     if kind == "cloneur":
         from . import cloneur_pose
         cloneur_pose.start(o, i)
+    if kind == "feu":
+        fx_feu.debut(o, i)
     if kind in {"tube", "extrude"}:
         tones(o, i, kind)
     if kind == "forme":
@@ -242,6 +244,7 @@ def drop(o, i):
     curves.drop(o, i)
     fx_grains_vie.drop(o, i)
     fx_grains_trace.forget(o, i)
+    fx_feu.oublie(o, i)
 
 
 def adjust_layer(context):

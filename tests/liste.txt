@@ -958,6 +958,13 @@ p t_sans_kit effets_090_3,reglage_090_3
 l t_pluie
 p t_sans_kit pluie_090
 p t_sans_kit pluie_reglage_090
+p t_feu fluide
+p t_feu base
+p t_feu forme
+p t_feu vie
+p t_feu dossier
+p t_sans_kit feu_090
+f feu_ecran
 p t_modele3d 1
 p t_modele3d 2
 p t_modele3d 3
