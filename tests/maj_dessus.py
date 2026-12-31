@@ -22,8 +22,8 @@ def fiche(z):
 
 
 VERSION, AVANT_V = (tomllib.loads(fiche(z))["version"] for z in (A.apres, A.avant))
-SUIVANTE = VERSION + "1"
-ENV = {**os.environ, "VERSION": VERSION, "BLENDER_USER_RESOURCES": OUT + "/iso", "KEASE_USER_FOLDER": OUT + "/kease", "O": OUT, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+SUIVANTE = re.sub(r"\d+$", lambda m: str(int(m[0]) + 1), VERSION)              # « 0.9.01 » ne serait pas un numéro : Blender le refuse
+ENV = {**os.environ, "VERSION": VERSION, "SUIVANTE": SUIVANTE, "BLENDER_USER_RESOURCES": OUT + "/iso", "KEASE_USER_FOLDER": OUT + "/kease", "O": OUT, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 TETE = '''import bpy, os, sys, tomllib
 def ok(n, c, i=""): print("RESULTAT", "ok " if c else "ECHEC", n, i, flush=True)
 import bl_ext.user_default.nemo_kit as K
@@ -59,7 +59,7 @@ RETIRE = TETE + '''bpy.ops.nemo_kit.theme(restore=True); bpy.ops.wm.save_userpre
 HABILLE = TETE + '''bpy.ops.nemo_kit.theme(); q = C.preferences.view.font_path_ui; ok("la police de l'habillage n'est pas dans le dossier du kit", os.path.isfile(q) and not os.path.normcase(os.path.abspath(q)).startswith(os.path.normcase(os.path.abspath(D))), q)
 bpy.ops.wm.save_userpref(); print("FIN")
 '''
-SUITE = TETE + '''print("VERSION", V); ok("la suivante est bien là", allume and V == os.environ["VERSION"] + "1", V)
+SUITE = TETE + '''print("VERSION", V); ok("la suivante est bien là", allume and V == os.environ["SUIVANTE"], V)
 ok("la police de l'habillage est toujours là", os.path.isfile(C.preferences.view.font_path_ui), C.preferences.view.font_path_ui); print("FIN")
 '''
 
