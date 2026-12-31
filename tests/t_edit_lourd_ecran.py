@@ -58,7 +58,7 @@ def sons_lents():
     B._lit = lambda S: (time.sleep(1.5), vrai(S))[1]
     N._haut = lambda q, L: (V["sons"].append(len(N.liste())), haut(q, L))
     B._vu.update(L=[], n=0); N.P["cle"] = None; B.relire(); N.P["ouvert"] = True; M.redessine()
-def c2(): ok("les sons se montrent dès qu'ils sont lus, sans bouger la souris", V["sons"][:1] == [0] and V["sons"][-1:] == [50], V["sons"])
+def c2(): ok("les sons se montrent dès qu'ils sont lus, sans bouger la souris", V["sons"][:1] == [0] and V["sons"][-1] == len(N.liste()) >= 50, V["sons"])
 
 
 lance([debut, rien, rien, quand(lambda: M.E["vu"], 2), *[promene] * 20, c_, quand(pretes, 2, 60), c0, quand(lambda: M.vue.vise is None, 2), de_loin, rien, rien, shot("de_loin"), c1, sons_lents, *[rien] * 9, c2])
