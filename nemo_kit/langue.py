@@ -27,7 +27,7 @@ KEEP = {"ui": {"Matériau"}, "paint": {"Couleur", "Encre", "Matière"}, "espace"
         "liste_calque": {"Encre"}, "puppet": {"Angle", "Matière"}, "rig": {"Matière"}, "rig_noeuds": {"Droite", "Gauche", "Index", "Matière", "Position", "Rotation"}, "mattes_image": {"Distance", "Géométrie", "Position"},
         "fx_lut": {"Image", "Interpolation"}, "fx_table": {"Interpolation"}, "export_rive_formes": {"Image", "Rectangle", "Solo"}, "export_rive_scene": {"Image", "Rectangle", "Solo"}, "export_rive_rml": {"Double", "Ellipse", "Image", "Rectangle", "Solo"},
         "film_rendu": {"Image"}, "plume_masque": {"Contour progressif", "Matière", "Matière 2", "Rayon"}, "traces2d": {"Nemo Kit · remplissage", "Remplissage"},
-        "ai_images": {"Exclusion", "Image", "Normal", "Saturation"}, "import_ai": {"Normal"}, "comp": {"Standard"}, "fusion_ecran": {"Standard"}, "parcours_lieux": {"Place"},
+        "ai_images": {"Exclusion", "Image", "Normal", "Saturation"}, "import_ai": {"Normal"}, "comp": {"Standard"}, "fusion_ecran": {"Standard"}, "legeres_fils": {"Standard"}, "parcours_lecons_3d": {"Standard"}, "parcours_lieux": {"Place"},
         "apercu_fiche": {"Action", "Simulation"}, "export_rive_masques": {"Rectangle"}, "import_psd": {"Type"}, "pdf": {"Index", "Type"}, "keymap": {"Animation"}, "touches_after": {"Animation"},
         "touches_muettes": {"Animation"}, "tremble": {"Index"}, "scripts": {"Scripts"}, "track_points": {"Perspective"}}
 PHOTO = {"brosses_images", "build2d", "import_svg", "project", "projet_filtres", "projet_range"}      # ici, « Image » est une photo ou un dessin, pas une image du temps : « Image (photo) » dans les dictionnaires

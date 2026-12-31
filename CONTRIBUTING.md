@@ -57,7 +57,7 @@ The check refuses a placeholder such as `{0}` that was lost or added, changed qu
 
 ## Tests
 
-`python3 tests/noms.py` finds undefined names. It needs no Blender.
+`python3 tests/noms.py` finds undefined names. It needs no Blender. `python3 tests/mots_de_blender.py` finds Blender's own words, such as the `Standard` view transform, that a dictionary would translate.
 
 Before a pull request, these need no Blender either:
 
