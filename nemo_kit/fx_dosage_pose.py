@@ -8,7 +8,7 @@ from .reperes import scenes
 # ceux qui ne se dosent pas : ils refont le tracé, sèment des copies, changent l'heure ou remplacent la forme. Il n'y a pas d'image « avant » à laquelle les mêler
 TRACES = fx_table.PATHS | {"mask", "tube", "rope", "shatter", "tile", "echo", "poster", "turn", "repeat", "effector", "cloneur", "follow", "shift", "texte", "chemin", "vertical", "boite", "souligne", "ecrire", "frappe"}
 FORME = {"rough", "choke", "mirror", "kaleido"}         # sur une image, oui ; sur une forme, ils refont son bord ou la recopient
-BORD_FAIT = {"turb", "wave", "twirl", "bulge", "pin", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", "glitch", "ripple", "boil"}       # déforment la géométrie : pas de zone au tracé libre, qui la déchirerait
+BORD_FAIT = {"turb", "wave", "twirl", "bulge", "pin", "disp", "warp", "bezier", "maille", "bend", "polar", "lens", "haze", "transfo", "glitch", "ripple", "boil", "secousse"}       # déforment la géométrie : pas de zone au tracé libre, qui la déchirerait
 
 SANS, ZONE = "Le dosage ne va pas sur ce calque", "Le masque de la zone est resté sur l'autre calque"
 

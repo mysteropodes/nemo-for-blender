@@ -7,6 +7,7 @@ import numpy as np
 from bl_ext.user_default.nemo_kit import fx, fx_dosage_lu as lu, fx_dosage_pose as pose, fx_pile, fx_table
 C, A = bpy.context, bpy.ops.nemo_kit
 W, H = 240, 136
+EEVEE = sc.render.engine
 PARTIE, SORTES = os.environ.get("PARTIE", ""), [s for s in os.environ.get("SORTES", "").split(",") if s]
 yy, xx = np.mgrid[0:H, 0:W]
 
@@ -33,7 +34,7 @@ def ecart(p, q): return float(np.abs(visible(p) - visible(q)).mean() * 255)
 
 
 def calque(quoi, eevee=False):
-    compo(W, H, (.05, .05, .08)); sc.eevee.taa_render_samples = 32
+    compo(W, H, (.05, .05, .08)); sc.eevee.taa_render_samples = 32; sc.render.engine = EEVEE      # l'effet d'avant a pu laisser Cycles
     if not (eevee or os.environ.get("EEVEE")): sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.transparent_max_bounces, sc.cycles.use_adaptive_sampling, sc.cycles.pixel_filter_type = "CYCLES", 16, False, 32, False, "BOX"
     sc.render.compositor_device = "CPU"
     from bl_ext.user_default.nemo_kit.footage import add_image
@@ -64,6 +65,7 @@ def essaie(quoi, sorte):
     nu = vu("nu"); o.hide_render = False; i = fx.add(C, o, sorte); q = {s[0]: s for s in fx.FX[sorte][3]}
     for k, v in FORTS.get(sorte, {}).items():
         if k in q: fx.set_param(o, i, q[k], v)
+    if (quoi, sorte) == ("forme", "seuil"): fx.set_param(o, i, q["niveau"], 235)      # la forme passe au noir : au blanc, une image enregistrée n'aurait plus rien à comparer
     plein = vu("plein"); fort = ecart(nu, plein); nom = f"{quoi} · {sorte}"
     pose.pose(o, i, sorte)
     z = dict(z_x=0, z_y=0, z_l=130, z_h=90, z_doux=1); m = {k: vu(f"f{k}") for k in (0, 40, 100) if regle(o, i, "effet", k) is None}
