@@ -19,7 +19,9 @@ def un_pas(scene, at, n):
 fusion_vue._compose = un_pas
 def suspendu():
     """Un lissage commencé, pas fini : ses toiles ne sont pas dans la réserve"""
-    j = getattr(fusion_vue._view.get("job"), "gi_frame", None); j = j and getattr(j.f_locals.get("j"), "gi_frame", None)
+    j = getattr(fusion_vue._view.get("job"), "gi_frame", None); j = j and j.f_locals.get("j")
+    while getattr(j, "gi_yieldfrom", None): j = j.gi_yieldfrom      # la pile garde ses toiles au fond du calcul
+    j = getattr(j, "gi_frame", None)
     if not fusion_vue.LIVE or j and j.f_locals.get("mine"): return True
     if fusion_vue.COUVERTE:                             # arrêté sans rien tenir : la vue a changé entre-temps, on recommence
         print("DIAG lissage à refaire", {k: fusion_vue._view.get(k) for k in ("stale", "fine", "job", "window")}, flush=True); fusion_vue.COUVERTE.clear(); fusion_vue.refresh(S())
