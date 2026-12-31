@@ -4,6 +4,7 @@ import math
 
 PPS, PISTE_V, PISTE_A, REGLE, ROUGE, BORD = 24, 46, 28, 16, 8, 8      # à l'échelle 1 : une seconde, une piste d'image, une piste de son, la règle, l'écart entre images et sons, la marge
 CARTE, HAUT_IMAGE, HAUT_SON = 150, 84.4, 44
+SUITE = [""]                                            # à plusieurs, la fin des numéros créés ici
 GENRES = {"z": "zones", "e": "edits", "l": "liens", "k": "cartes", "n": "notes"}      # la première lettre d'un numéro dit de quelle liste il est
 TRANS = {"coupe": "Coupe franche", "fondu": "Fondu enchaîné", "volet": "Balayage", "iris": "Iris", "lames": "Lamelles", "eventail": "Éventail", "paves": "Pavés", "pousse": "Poussée"}
 
@@ -14,7 +15,7 @@ def vide():
 
 def neuf(d, genre):
     d["n"] += 1
-    return f"{genre}{d['n']}"
+    return f"{genre}{d['n']}{SUITE[0]}"
 
 
 def trouve(d, i):

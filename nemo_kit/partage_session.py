@@ -6,7 +6,7 @@ import time
 import uuid
 import bpy
 from bpy.app.handlers import persistent
-from . import partage_avis, partage_bilan, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_messages, partage_pas, partage_sur, rangement, remarques_compo
+from . import partage_avis, partage_bac, partage_bilan, partage_box, partage_code, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_messages, partage_pas, partage_sur, rangement, remarques_compo
 from .partage_medias import Medias, en_voyage
 from .reperes import gesture
 
@@ -33,6 +33,7 @@ class Session:
         self.pannes, self.ecrits, self.reprise, self.recul = 0, 0, 0.0, 0.0
         self.depart, self.depart_a = {}, None           # où étaient les calques choisis au début du geste
         self.rendu, self.prets = VERSION[0] if hote else "", {}        # rendre à plusieurs (rendu_partage.py) : le Nemo Kit de l'hôte s'il sait le faire ; {qui prête son ordinateur: son Nemo Kit}
+        self.bac = None                                 # voir partage_bac.py
         self.souffle = 0.0                              # pas de message lu avant
         self.envois, self.envoye, self.bilan, self.bilans, self.redits, self.redemandes = 0, 0.0, 0.0, 0, set(), {}        # voir partage_bilan.py
         self.a_noter, self.defait, self.dus, self.borne = False, False, 0, 0         # voir partage_pas.py
@@ -47,6 +48,7 @@ class Session:
         port = self.fil.ecoute({r: partage_code.cle(s, r) for r, s in self.secrets.items()}, port)
         self.etat = partage_etat.Etat(0, self.medias)
         self.etat.note()
+        partage_bac.note(self)
         self._codes([(a, port) for a in partage_code.ici()] or [("127.0.0.1", port)])
         if box:
             self.dit = "Ouverture de la box…"
@@ -114,6 +116,7 @@ class Session:
 
     def finit(self, dit=""):
         self.fil.arrete()
+        partage_bac.finit()
         if self.porte is not None:                      # le temps que la box referme le passage, pas plus
             self.porte.join(3)
         for n in os.listdir(self.dossier) if os.path.isdir(self.dossier) else ():
@@ -160,7 +163,8 @@ class Session:
         if self.annulee and self.etat is not None:
             self.fait(partage_pas.finit, self)
             self.annulee = False
-            if self.fait(self.etat.annule, self.rejoue):
+            remis = self.fait(self.etat.annule, self.rejoue)
+            if self.fait(partage_bac.annule, self) or remis:
                 partage_pas.change(self)
         if self.attente:
             if not self.flotte():
@@ -175,7 +179,10 @@ class Session:
             self.calcul = t
             if self.etat is not None:
                 partage_pas.borne(self) if self.borne else partage_pas.debut(self)
-            if self.flotte() and self.hote:
+            va = self.flotte()
+            if va and self.fait(partage_bac.tour, self):
+                partage_pas.change(self)
+            if va and self.hote:
                 partage_messages.accueille(self)
                 partage_messages.redit(self)
                 partage_bilan.dit(self)

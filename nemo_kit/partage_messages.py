@@ -4,15 +4,15 @@ import os
 import re
 import time
 import bpy
-from . import partage_avis, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
+from . import partage_avis, partage_bac, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
 from .partage_medias import en_voyage
 from .reperes import T, backstage, gesture, in_comp
 
-PROTOCOLE = 1
+PROTOCOLE = 2                                           # 2 : le bac à sable du mode Edit voyage aussi
 TEINTES = ("3F6BF5", "E5484D", "2FA36B", "E08A1E", "8E5BE8", "D6409F", "1597A5", "8A6D3B")
 COMMENTE = {"salut", "cle", "media", "rem", "ici", "redis"}
-RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "neuve", "sans", "vif", "fichier"},      # {(chez l'hôte, rôle de l'autre): ce qu'il a le droit de dire}
-         (False, "modifier"): {"bienvenue", "porte", "bilan", "non", "gens", "ok", "lot", "neuve", "sans", "vif", "media", "fichier", "rem", "ici"}}
+RECUS = {(True, "commenter"): COMMENTE, (True, "modifier"): COMMENTE | {"lot", "neuve", "sans", "bac", "vif", "fichier"},      # {(chez l'hôte, rôle de l'autre): ce qu'il a le droit de dire}
+         (False, "modifier"): {"bienvenue", "porte", "bilan", "non", "gens", "ok", "lot", "neuve", "sans", "bac", "vif", "media", "fichier", "rem", "ici"}}
 RECUS[False, "commenter"] = RECUS[False, "modifier"]    # chez un invité, le rôle est le sien : il écoute l'hôte dans les deux cas
 LOT, COMPO = 2 ** 29, 2 ** 31                           # octets au plus, une fois ouverts : des calques, un projet
 IMAGE = 1048574
@@ -42,13 +42,15 @@ def recoit(s, n, m, b, droit):
     if s.hote and n not in s.gens and t not in ("salut", "cle"):
         raise ValueError("pas encore présenté")
     _sain(m)
-    if t in {"lot", "neuve", "sans", "ok", "bienvenue", "bilan", "rem"}:
+    if t in {"lot", "neuve", "sans", "bac", "ok", "bienvenue", "bilan", "rem"}:
         if t == "bienvenue" and s.etat is not None:
             raise ValueError("déjà arrivé")
-        if t != "bienvenue" and not NUMERO.fullmatch(m["c"]):
+        if t not in {"bienvenue", "bac"} and not NUMERO.fullmatch(m["c"]):
             raise ValueError("numéro refusé")
         if t in {"lot", "neuve", "sans", "bilan"}:
             m = propre(m)                               # tout de suite : la file ne garde que des messages bien formés
+        elif t == "bac":
+            m = partage_bac.propre(m)
         elif t == "rem":
             m = partage_avis.recu(s, n, m, droit)
             if m is None:
@@ -147,6 +149,7 @@ def _bienvenue(s, _n, m, b):
         s.etat = partage_etat.Etat(s.moi, s.medias)
         s.etat.note()
         s.etat.reprend(m["v"])
+        partage_bac.note(s)
         c = next((c for c in bpy.data.scenes if in_comp(c) and not backstage(c)), None)
         for w in bpy.context.window_manager.windows:
             if c is not None and (backstage(w.scene) or not in_comp(w.scene)):
@@ -188,6 +191,10 @@ def projet(s, n, m, b, droit):
             return _bienvenue(s, n, m, b)
         if m["t"] == "bilan":
             return partage_bilan.compare(s, m)
+        if m["t"] == "bac":
+            if m.get("medias"):
+                demande(s, m["medias"])
+            return partage_bac.recoit(s, n, m) if s.bac is not None else None
         if m["t"] == "ok":
             s.envois = max(0, s.envois - 1)
             if m.get("plein"):
@@ -441,7 +448,11 @@ def _fichier(s, n, m, b):
 def _ici(s, n, m, _b):
     qui = n if s.hote else int(m["n"])
     p = m.get("p")
-    s.ici[qui] = {"c": str(m["c"])[:12], "f": max(-IMAGE, min(IMAGE, int(m["f"]))), "p": [max(-4.0, min(5.0, float(x))) for x in p[:2]] if p and len(p) > 1 else None, "s": [str(u)[:12] for u in m["s"][:200]]}
+    s.ici[qui] = {"c": str(m["c"])[:12], "f": max(-IMAGE, min(IMAGE, int(m["f"]))), "p": [max(-4.0, min(5.0, float(x))) for x in p[:2]] if p and len(p) > 1 else None, "s": [str(u)[:12] for u in m["s"][:200]], "b": partage_bac.main(m.get("b"))}
+    if not s.hote or s.gens.get(n, {}).get("role") == "modifier":
+        partage_bac.suit(s, s.ici[qui]["b"])
+    elif s.ici[qui]["b"]:                               # il ne fait que commenter : il montre, et ne bouge rien
+        s.ici[qui]["b"]["g"] = []
     if s.hote:
         s.vite({"t": "ici", "n": n, **s.ici[qui]}, ("ici", n), n)
     if s.suit == qui:
@@ -461,6 +472,7 @@ def suivre(s):
         k.frame_set(q["f"])
 
 
+BAC = [None]                                            # où l'on est dans le bac à sable, donné par l'interface
 REGARDE = []                                            # de quoi relire la souris pendant un geste, donné par l'interface
 
 
@@ -474,7 +486,10 @@ def dit_ici(s):
     if u is None:
         return
     L = [o for o in c.view_layer.objects.selected if o is not None and E.PART in o and not E.reflet(o)][:200]
-    q = {"t": "ici", "c": u, "f": k.frame_current, "p": s.souris, "s": [o[E.PART] for o in L]}
+    b = BAC[0]() if BAC[0] else None
+    if b and s.bac is not None:
+        s.bac.tenus.update(i for i, _x, _y in b["g"])
+    q = {"t": "ici", "c": u, "f": k.frame_current, "p": None if b else s.souris, "b": b, "s": [o[E.PART] for o in L]}
     if q != s.vu:
         s.vu = q
         s.vite({**q, "n": s.moi}, ("ici", s.moi))

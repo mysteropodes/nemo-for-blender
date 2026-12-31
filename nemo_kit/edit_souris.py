@@ -52,6 +52,7 @@ class AK_OT_edit_survol(_Ici, bpy.types.Operator):
     bl_label = "Survol du bac à sable"
 
     def invoke(self, context, event):
+        M.E["souris"] = pos(context, event)
         if M.E["geste"] is None and not M.vue.vise:
             panneau = N.survole(*pos(context, event))
             q = ("vide",) if panneau else S.sous(er.mesure(), *pos(context, event))
@@ -208,7 +209,7 @@ def _prend_element(context, p, genre, i, b, event):
 def suit(context, g, x, y, event):
     """La souris avance"""
     dx, dy = x - g["x0"], y - g["y0"]
-    g["x"], g["y"] = x, y
+    g["x"], g["y"] = M.E["souris"] = x, y
     if not g["bouge"]:
         if math.hypot(dx, dy) < 4 and g["k"] not in {"main", "tete"}:
             return

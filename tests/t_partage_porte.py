@@ -21,7 +21,7 @@ import ast, json
 SOURCE = next(ast.literal_eval(n.value) for n in ast.parse(open(PO.__file__, encoding="utf-8").read()).body if isinstance(n, ast.Assign) and n.targets[0].id == "RISQUES")         # en français, quelle que soit la langue de l'essai
 for l in ("en", "zh"):
     d = json.load(open(os.path.join(os.path.dirname(PO.__file__), l + ".json"), encoding="utf-8"))["py"]; ok("les risques se lisent en " + l, len(SOURCE) == 5 and all(d.get(r, r) != r for r in SOURCE))
-bpy.ops.nemo_kit.partage_option(allume=True); ok("allumée, le partage se propose", hasattr(bpy.types, "NEMO_KIT_OT_partage") and not fils() and len(PO._charges) == 3, fils())
+bpy.ops.nemo_kit.partage_option(allume=True); ok("allumée, le partage se propose", hasattr(bpy.types, "NEMO_KIT_OT_partage") and not fils() and len(PO._charges) == 4, fils())
 from bl_ext.user_default.nemo_kit import partage_code as K, partage_empreinte as E, partage_entree as D, partage_fil as F, partage_messages as P, partage_session as PS
 compo(320, 180); bpy.ops.nemo_kit.add_layer(kind="RECT"); ses = PS.partage("Ana", box=False); bpy.app.timers.unregister(PS._horloge); port = ses.fil.port; c = bpy.context.scene[E.PART]
 def attend(f, t=6):

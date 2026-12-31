@@ -13,8 +13,8 @@ _charges = []                                           # les fichiers du partag
 
 
 def _fichiers():
-    from . import partage_ui, partage_vue, rendu_partage_ui
-    return partage_ui, partage_vue, rendu_partage_ui
+    from . import partage_ui, partage_vue, partage_vue_bac, rendu_partage_ui
+    return partage_ui, partage_vue, partage_vue_bac, rendu_partage_ui
 
 
 def _change(_self, _context):

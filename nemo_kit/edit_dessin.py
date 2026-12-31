@@ -7,7 +7,7 @@ from .edit_plan import trouve
 from .edit_plume import Plume, seconde
 from .style import ACCENT, ACCENT_HI, BG
 
-_handle = None
+_handle, PAR_DESSUS = None, []                          # PAR_DESSUS : de quoi dessiner les autres, à plusieurs
 
 
 def courbe(p, q):
@@ -243,6 +243,8 @@ def dessine():
             q.a = 1.0
     if g:
         _geste(q, p, g)
+    for f in PAR_DESSUS:
+        f(q, p)
     edit_aide.ecran(q, g)
     if M.E["dit"]:
         w = q.large(M.E["dit"], 11.5) + 24

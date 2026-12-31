@@ -10,7 +10,7 @@ from .edit_plan import trouve
 ARBRE = "ak_bac"
 vue = Vue()
 sel = []                                                # ce qui est choisi dans le plan ou dans un montage : des numéros, et (« clip », numéro du montage, nom de l'objet)
-E = {"outil": "V", "aimant": True, "survol": None, "geste": None, "trait": None, "dit": "", "dernier": None, "piocher": None, "vu": False, "trou": None, "conseil": None}
+E = {"outil": "V", "aimant": True, "survol": None, "geste": None, "trait": None, "dit": "", "dernier": None, "piocher": None, "vu": False, "trou": None, "conseil": None, "souris": None}
 
 
 class AK_BacASable(bpy.types.NodeTree):
@@ -254,7 +254,7 @@ def entre_mode(context):
     _zones("NODE_EDITOR", "DOPESHEET_EDITOR", lambda a: not reperes.a_blender(a.spaces.active))
     panes.mode_edit(True)
     i = next((e["id"] for e in d["edits"] if er.cible(e["id"]) == context.scene), None)
-    E.update(vu=False, dernier=i, survol=None, geste=None, piocher=None)
+    E.update(vu=False, dernier=i, survol=None, geste=None, piocher=None, souris=None)
     vue.ouvert, vue.e, vue.vise, sel[:] = None, 0.0, None, []
 
 
