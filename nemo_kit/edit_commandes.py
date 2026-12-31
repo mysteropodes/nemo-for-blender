@@ -212,12 +212,12 @@ def _touches():
         if k.endswith("_ARROW"):                        # Blender lit ces touches avant nous, pour changer d'image
             a(_items, kc.keymaps.new(name="Frames", space_type="EMPTY"), "nemo_kit.edit_fait", k, m, {"do": do})
     a(_items, km, "nemo_kit.edit_espace", "SPACE")
+    plat = kc.keymaps.new(name="View2D", space_type="EMPTY")        # Blender y traite la molette, le pavé et le bouton du milieu avant de nous regarder
     for k in ("LEFTMOUSE", "MIDDLEMOUSE"):
         for v in ("PRESS", "DOUBLE_CLICK"):
-            i = km.keymap_items.new("nemo_kit.edit_souris", k, v, any=True)
-            _items.append((km, i))
+            _items.extend((m, m.keymap_items.new("nemo_kit.edit_souris", k, v, any=True)) for m in ((km, plat) if k == "MIDDLEMOUSE" else (km,)))
     for k in ("WHEELUPMOUSE", "WHEELDOWNMOUSE", "TRACKPADPAN", "TRACKPADZOOM"):
-        _items.append((km, km.keymap_items.new("nemo_kit.edit_roue", k, "ANY", any=True)))
+        _items.extend((m, m.keymap_items.new("nemo_kit.edit_roue", k, "ANY", any=True)) for m in (km, plat))
     a(_items, km, "nemo_kit.edit_menu", "RIGHTMOUSE")
     _items.append((km, km.keymap_items.new("nemo_kit.edit_survol", "MOUSEMOVE", "ANY", any=True)))
 
