@@ -175,7 +175,7 @@ def fits(o, kind):
         return o.type == "CURVE" and w == "F"
     if kind in PATHS | {"tube", "extrude"} and o.type not in {"CURVE", "FONT"}:
         return False
-    if kind in {"choke", "shatter", "particles", "grains"} and o.type == "GREASEPENCIL":
+    if kind in {"choke", "shatter", "particles", "grains", "feu"} and o.type == "GREASEPENCIL":
         return False
     if kind == "shift":                                 # il faut plusieurs moments à montrer
         from .fx_noeuds import able as moving

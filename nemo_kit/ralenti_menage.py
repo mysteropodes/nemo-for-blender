@@ -6,7 +6,7 @@ import bpy
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, StringProperty
 from . import projet_lu, rangement
 
-NOM, IMAGE = re.compile(r".+ - (ralenti|images)( \d+)?"), re.compile(r"r_\d{6}\.(jpg|png)|compo_\d{5}\.png")        # et les compos affichées sur un objet 3D (compo_objet.py)
+NOM, IMAGE = re.compile(r".+ - (ralenti|images|feu)( \d+)?"), re.compile(r"r_\d{6}\.(jpg|png)|compo_\d{5}\.png|feu_\d{5}\.jpg")        # et les compos affichées sur un objet 3D (compo_objet.py), et les feux (fx_feu_pose.py)
 VUS = 14                                                # lignes au plus dans la fenêtre
 
 

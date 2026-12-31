@@ -3,7 +3,7 @@ import json
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import decor_objets, decor_marques, curves, fx_choisis
+from . import decor_objets, decor_marques, curves, fx_choisis, fx_feu_pose
 from .fx import add, adjust_layer, drop, put_text, rebuild, reset, save, set_param, zone
 from .fx_pile import AIM, able, fits, items, label, path, prop, rename, stack, title, where
 from .fx_table import C, CATS, CHOICE, CONTROL, FIELDS, FX, GRID, I, ITEMS, J, L, S, SLOTS, W, WIDE, bad, editing
@@ -56,6 +56,8 @@ class AK_OT_fx_add(bpy.types.Operator):
             made[o] = add(context, o, self.kind)
             if made[o] is None:
                 self.report({"WARNING"}, f"{o.name} a déjà {SLOTS} effets")
+        if self.kind == "feu" and any(made.values()):
+            fx_feu_pose.ajoute(*next((o, i) for o, i in made.items() if i))
         if self.kind == "effector" and any(made.values()):
             zone(context, good, {o: i for o, i in made.items() if i})
             T().pick(context, good)
