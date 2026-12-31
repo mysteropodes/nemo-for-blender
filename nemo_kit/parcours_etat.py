@@ -1,6 +1,6 @@
 """Parcours guidés : ce qui entoure une leçon. Les leçons finies, les fenêtres, la vue à remettre comme avant, et le ménage de la compo d'exemple"""
 import bpy
-from . import comp, fichiers, pen_choix
+from . import comp, edit_mode, fichiers, pen_choix
 
 FILE = "parcours.json"                                  # les leçons finies
 MARK = "ak_parcours"                                    # marque la compo d'exemple ; sa valeur : la compo d'où l'on vient
@@ -48,7 +48,10 @@ LOOKS = ("show_overlays", "show_floor", "show_ortho_grid", "show_axis_x", "show_
 
 
 def keep_look(w):
-    out = {"views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search", "ak_pre_search", "ak_txt_out", "ak_txt_by", "ak_txt_rayon", "ak_rig_mode") if hasattr(bpy.context.window_manager, k)}}
+    """Ce qu'il faut remettre après la leçon. Le mode Edit se ferme d'abord : les leçons ont besoin de la timeline"""
+    edit = edit_mode.on()
+    edit_mode.quitte()
+    out = {"edit": edit, "views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search", "ak_pre_search", "ak_txt_out", "ak_txt_by", "ak_txt_rayon", "ak_rig_mode") if hasattr(bpy.context.window_manager, k)}}
     for q in windows():
         for a in q.screen.areas:
             if a.type == "VIEW_3D":
@@ -70,6 +73,7 @@ def keep_look(w):
 
 
 def put_look(d):
+    edit_mode.quitte()
     pen_choix._dit.clear()
     pen_choix._dit.update(d["plume"])                   # Forme ou Masque
     wm = bpy.context.window_manager
@@ -101,6 +105,8 @@ def put_look(d):
                             r.active_panel_category = d["tabs"][a.as_pointer()]
                     except (AttributeError, TypeError):
                         pass
+    if d["edit"]:
+        edit_mode.entre_mode(bpy.context)
 
 
 def stretch(w, a, x0, x1):

@@ -531,6 +531,7 @@ g texte_anime
 g degrade
 g duplicateur
 g calque_effets
+g edit
 g dosage
 g gouttes
 g prereglages
@@ -540,6 +541,7 @@ g modele3d
 f parcours_bords_ecran 1
 f parcours_bords_ecran 2
 f parcours_bords_ecran 3
+f parcours_edit_ecran
 f langues_ecran
 l t_parcours
 l t_col_places
@@ -962,7 +964,7 @@ p t_modele3d 3
 f modele3d_ecran
 f t_edit_ecran
 f t_edit_volets_ecran
-f t_edit_rendu
+l t_edit_rendu
 f t_edit_menus_ecran
 f t_edit_molette_ecran
 f t_edit_sons_ecran

@@ -1,0 +1,21 @@
+{
+"Du bac à sable au film": "From Sandbox to Film",
+"Ouvre un montage": "Open an edit",
+"Le bouton Edit, en haut, mène à ce bac à sable. Chaque montage est une compo. Ce petit bouton l'ouvre en grand.": "The Edit button, at the top, leads to this sandbox. Each edit is a comp. This small button opens it full size.",
+"Coupe un plan": "Cut a clip",
+"Tape ‹C›, l'outil Couper, puis clique au milieu de ce plan.": "Press ‹C› for the Cut tool, then click in the middle of this clip.",
+"Reviens au bac à sable": "Back to the sandbox",
+"‹Échap› : le montage reprend sa place parmi les autres.": "‹Esc›: the edit goes back to its place among the others.",
+"Relie les deux montages": "Link the two edits",
+"Tire ce rond jusqu'à l'autre montage : la flèche dit lequel vient après.": "Drag this circle to the other edit: the arrow tells which one comes next.",
+"Fais-en un film": "Make them a film",
+"Clique sur le nom d'un montage, puis ‹Maj›+clic sur l'autre, et tape ‹Cmd+G› : la zone autour d'eux devient une compo.": "Click the name of one edit, then ‹Shift›+click the other, and press ‹Cmd+G›: the area around them becomes a comp.",
+"Regarde le film": "Watch the film",
+"Clique sur le nom de la zone, puis ‹Espace› : les montages se suivent dans l'ordre des flèches.": "Click the name of the area, then ‹Space›: the edits follow each other in the order of the arrows.",
+"Pose autant d'essais que tu veux à côté : seul ce qui est relié entre dans le film. ‹Maj S› ouvre la bibliothèque de sons.": "Leave as many attempts as you like beside it: only what is linked goes into the film. ‹Shift+S› opens the sound library.",
+"Couper, relier des montages et en faire un film dans Edit": "Cut and link edits, and make them a film in Edit",
+"Un montage de l'exemple a été supprimé.": "An edit of the example was deleted.",
+"La zone de l'exemple a été supprimée.": "The area of the example was deleted.",
+"Le mode Edit est fermé.": "Edit is closed.",
+"Le montage est refermé.": "The edit is closed again."
+}

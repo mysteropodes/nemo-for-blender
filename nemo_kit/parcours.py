@@ -7,7 +7,7 @@ import time
 import traceback
 import bpy
 from bpy.props import StringProperty
-from . import parcours_lieux, pen, points_souris, reperes, tools
+from . import edit_mode, parcours_lieux, pen, points_souris, reperes, tools
 from .parcours_bulle import PAD, WIDTH, crossed, paint, pole, spot, wrap
 from .parcours_etat import MARK, by, finished, keep_look, lessons, over, purge, put_look, redraw, tick, windows
 from .rendu_fond_fils import COPIE
@@ -414,7 +414,7 @@ class AK_OT_parcours_ear(bpy.types.Operator):
             return {"RUNNING_MODAL"} if inside else {"PASS_THROUGH"}
         if inside and event.type in {"RIGHTMOUSE", "MIDDLEMOUSE"}:
             return {"RUNNING_MODAL"}
-        if event.type == "ESC" and event.value == "PRESS" and context.mode == "OBJECT" and not pen.active(context) and not points_souris.active(context):      # en plein texte, en plein tracé ou dans les points d'une forme, Échap finit d'abord ce travail
+        if event.type == "ESC" and event.value == "PRESS" and context.mode == "OBJECT" and not (edit_mode.on() and edit_mode.vue.ouvert) and not pen.active(context) and not points_souris.active(context):      # en plein texte, en plein tracé dans les points d'une forme ou dans un montage ouvert, Échap finit d'abord ce travail
             r.order = "QUIT"
             return {"RUNNING_MODAL"}
         return {"PASS_THROUGH"}

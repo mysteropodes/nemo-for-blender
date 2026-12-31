@@ -14,6 +14,7 @@ from .parcours_lecons_copies import cloning, shading, sharing
 from .parcours_lecons_3d import material3d, objects3d
 from .parcours_lecons_decor import backdrop, framing
 from .parcours_lecons_dosage import dosing
+from .parcours_lecons_edit import editing
 from .parcours_lecons_ecrire import writing
 from .parcours_lecons_entrees import letters_in, presets
 from .parcours_lecons_expr import tracing, writing as formula
@@ -361,7 +362,7 @@ display = Course("affichage", "Grille, zone et résolution", sun_and_word, [
 # ================================================================
 THEMES = [("Premiers pas", [tour, finding]),
           ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve, tracing, formula]),
-          ("Composition", [seeing, display, blending, matting, sharing, voicing, rendering]),
+          ("Composition", [seeing, display, blending, matting, sharing, editing, voicing, rendering]),
           ("Outils", [choosing, drawing, pen, points, masking, bending, typing, underlining, writing, keying, letters_in, swatches]),
           ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, merging, dosing, presets]),
           ("Animation 2D", [frames2d, cutting, between, cycle, exposing, color, following, backdrop, framing]),

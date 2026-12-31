@@ -47,6 +47,11 @@ def mode(k):
         x, y, w, h = MS._m["rect"]; m = MS.mesures(); L = [j for j in range(y, y + h) if (MS.ligne(MS._m["rect"], MS._m["cols"], x + w * .3, j, m) or ("",))[0] == k]
         la[:] = [x + w * .3, L[len(L) // 2]]; ev(la[0], la[1] - 1)
     return [*cl(), rien, rien, rien, vise, lambda: la and ev(*la), rien, rien, shot(f"{N}_liste_{k}"), lambda: la and clic(*la)]
+def nom_montage(n, **m):
+    """Le nom d'un montage de la leçon, juste au-dessus de lui dans le bac à sable"""
+    from bl_ext.user_default.nemo_kit import edit_mode as M, parcours_lecons_edit as LE
+    def p(): x, y, _w, _h = LE._rect(LE.montages()[n]); g, u = G("NODE_EDITOR", "WINDOW"), M.u(); return g.x + (x + 14) * u, g.y + g.height - (y - 10) * u
+    return [lambda: ev(*p(), **m), rien, lambda: clic(*p(), **m)]
 def range_effets():
     """Tire l'effet du bas au-dessus de l'autre, par son titre : la place des titres se lit au dessin suivant, quand la souris est dans le volet"""
     from bl_ext.user_default.nemo_kit import fx_pile, fx_tire as D, panes
@@ -173,6 +178,7 @@ JEU = {
     "objets3d": [cl(), cl(), gl(90, 20), cl(), gl(-160, 40)],
     "cycle": [gl(330, 0, 0, .03), [*cl(t="RIGHTMOUSE"), rien, rien, rien, shot("cycle_menu"), lambda: ev(900, 700, "A", "PRESS")], trait([(560, 300), (640, 260), (720, 300)]), t("RET")],
     "feuille": [cl(), cl(), [lambda: simule(W(), type="ONE", value="PRESS", unicode="1", x=int(milieu()[0]), y=int(milieu()[1])), lambda: ev(*milieu(), "ONE", "RELEASE"), rien, *t("RET")], [lambda: ev(milieu()[0], r().rects[0][1] + 3), rien, geste(lambda: tire(milieu()[0], r().rects[0][1] + 3, 0, -2 * (r().rects[0][3] - r().rects[0][1])))], t("RET")],
+    "edit": [cl(), [*survole(milieu), *t("C"), *cl()], t("ESC"), vers(0, 1), [*nom_montage(0), rien, rien, rien, rien, *nom_montage(1, shift=True), *t("G", **CLE)], [*cl(), rien, rien, *t("SPACE")]],
     "decor": [flotte(), gl(0, -60), trait([(900, 250), (1000, 262)]), gl(-50, 30), flotte(), flotte()],
     "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
     "cache": [menu(.4, .5, 28), gl(60, fx=.25), menu(.4, .5, 94), menu(.4, .5, -121)],

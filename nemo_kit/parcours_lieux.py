@@ -374,6 +374,8 @@ def montre_tout(since):
     q, _coupe[0] = _coupe[0], None
     if q is None or not .25 < time.time() - since < 4 or q[3] < 4:
         return False
+    if not any(w == q[0] and a == q[1] and r == q[2] for w in bpy.context.window_manager.windows for a in w.screen.areas for r in a.regions):
+        return False                                    # le volet s'est fermé entre-temps
     with bpy.context.temp_override(window=q[0], area=q[1], region=q[2]):
         if not bpy.ops.view2d.scroll_down.poll():
             return False

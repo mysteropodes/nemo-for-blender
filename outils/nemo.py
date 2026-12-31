@@ -108,6 +108,47 @@ def masque(o, points):
     return x
 
 
+def montage(nom, medias):
+    """Pour du code Python : un montage du mode Edit où ces médias se suivent, dans l'ordre → sa compo. Un média : un fichier, ou (fichier, début, durée), en secondes.
+    Une compo se donne par son nom. Un son se pose au début, sous les images"""
+    ec, er = kit("edit_clips"), kit("edit_range")
+    s = ec.nouveau(bpy.context.scene, nom)
+    s.name = s.name if nom in bpy.data.scenes else nom
+    t = er.mesure().tout()
+    i, au = er.montage(s, t[0] + t[2] + 100 if t else 50, t[1] if t else 90)["id"], 0.0
+    er.ecris()
+    for q in medias:
+        chemin, debut, duree = (q, 0, None) if isinstance(q, str) else (*q, None)[:3]
+        x = bpy.data.scenes.get(chemin)
+        if x is None:
+            chemin = os.path.abspath(chemin)
+            if not os.path.isfile(chemin):
+                raise SystemExit("Fichier introuvable : " + chemin)
+            x = (bpy.data.sounds if chemin.lower().endswith(tuple(kit("footage").SND)) else bpy.data.images).load(chemin, check_existing=True)
+        son, m = isinstance(x, bpy.types.Sound), ec.lis(s)
+        duree = duree or er.duree(x) - debut
+        vise = {"m": i, "rang": m.nv if son else m.nv - 1, "s": 0 if son else au, "d": duree}
+        if kit("edit_faire").poser(x, vise, prise=(debut, debut + duree)) is None:
+            raise SystemExit("Impossible à poser dans le montage : " + chemin)
+        au += 0 if son else duree
+    return s
+
+
+def film(nom, montages, transition="fondu", duree=1.0):
+    """Pour du code Python : ces montages l'un après l'autre, reliés par des flèches dans une zone → la compo du film.
+    transition : coupe, fondu, volet, iris, lames, eventail, paves ou pousse ; duree en secondes"""
+    er = kit("edit_range")
+    p = er.mesure()
+    L = [next(e for e in p.d["edits"] if er.cible(e["id"]) == s) for s in montages]
+    for a, b in zip(L, L[1:]):
+        p.relier(a["id"], b["id"], transition, duree)
+    z = p.englober(L, er.noms())
+    z["n"] = nom
+    kit("edit_faire").accorde()
+    s = bpy.context.window.scene = kit("edit_film").scene_de(z)
+    return s
+
+
 def script(a):
     """Lance un .jsx. Un script qui se trompe sort en erreur, et rien n'est enregistré"""
     if not kit("js").available():                       # charge aussi le moteur avant le fil du script

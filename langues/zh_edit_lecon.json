@@ -1,0 +1,21 @@
+{
+"Du bac à sable au film": "从沙盒到成片",
+"Ouvre un montage": "打开一个剪辑",
+"Le bouton Edit, en haut, mène à ce bac à sable. Chaque montage est une compo. Ce petit bouton l'ouvre en grand.": "顶部的 Edit 按钮进入这个沙盒。每个剪辑都是一个合成。这个小按钮把它放大打开。",
+"Coupe un plan": "剪开一个片段",
+"Tape ‹C›, l'outil Couper, puis clique au milieu de ce plan.": "按 ‹C› 选择剪切工具，然后点击这个片段的中间。",
+"Reviens au bac à sable": "回到沙盒",
+"‹Échap› : le montage reprend sa place parmi les autres.": "‹Esc›：剪辑回到其他剪辑之间的原位。",
+"Relie les deux montages": "连接两个剪辑",
+"Tire ce rond jusqu'à l'autre montage : la flèche dit lequel vient après.": "把这个圆点拖到另一个剪辑上：箭头表示哪个在后面。",
+"Fais-en un film": "把它们做成一部片子",
+"Clique sur le nom d'un montage, puis ‹Maj›+clic sur l'autre, et tape ‹Cmd+G› : la zone autour d'eux devient une compo.": "点击一个剪辑的名称，再 ‹Shift›+点击另一个，然后按 ‹Cmd+G›：围住它们的区域变成一个合成。",
+"Regarde le film": "观看片子",
+"Clique sur le nom de la zone, puis ‹Espace› : les montages se suivent dans l'ordre des flèches.": "点击区域的名称，然后按 ‹Space›：各剪辑按箭头的顺序播放。",
+"Pose autant d'essais que tu veux à côté : seul ce qui est relié entre dans le film. ‹Maj S› ouvre la bibliothèque de sons.": "旁边可以放任意多的尝试：只有连接起来的才会进入片子。‹Shift+S› 打开声音库。",
+"Couper, relier des montages et en faire un film dans Edit": "在 Edit 中剪切、连接剪辑，并做成一部片子",
+"Un montage de l'exemple a été supprimé.": "示例中的一个剪辑已被删除。",
+"La zone de l'exemple a été supprimée.": "示例中的区域已被删除。",
+"Le mode Edit est fermé.": "Edit 已关闭。",
+"Le montage est refermé.": "剪辑已经收起。"
+}
