@@ -1,0 +1,18 @@
+{
+"Manche": "手柄",
+"Torche": "火把",
+"Allumer une torche": "点燃火把",
+"Mets le feu": "点火",
+"La torche est déjà choisie. Dans la liste des effets, clique sur Feu.": "火把已经选中。在效果列表中点击“火焰”。",
+"Laisse les flammes se calculer": "让火焰完成计算",
+"Le calcul part tout seul. Le volet montre où il en est, et tu peux travailler pendant ce temps.": "计算会自动开始。面板显示进度，期间你可以继续工作。",
+"Règle la lumière": "调整光亮",
+"Tire Halo. Les couleurs, la fumée et les braises se règlent aussi en direct, sans nouveau calcul.": "拖动“光晕”。颜色、烟和火星也能实时调整，无需重新计算。",
+"Fais souffler le vent": "让风吹起来",
+"Tire Vent. Il change le mouvement des flammes : le volet propose de les recalculer.": "拖动“风”。它会改变火焰的运动：面板会提示重新计算。",
+"Recalcule": "重新计算",
+"Clique sur Recalculer le feu, puis attends la fin du calcul.": "点击“重新计算火焰”，然后等待计算完成。",
+"Lance la lecture : les flammes penchent avec le vent.": "开始播放：火焰随风倾斜。",
+"Le feu prend aussi sur un texte ou une image, et ses flammes suivent un calque qui bouge.": "文字和图片也能燃烧，火焰会跟随移动的图层。",
+"De vraies flammes, avec leur fumée et leurs braises": "真实的火焰，带有烟和火星"
+}

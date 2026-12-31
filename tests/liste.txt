@@ -533,6 +533,7 @@ g duplicateur
 g calque_effets
 g dosage
 g gouttes
+g feu
 g prereglages
 g camera
 g voix

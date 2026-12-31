@@ -2,6 +2,7 @@
 et ses braises dans un maillage caché. Les images s'appellent feu_00001.jpg, feu_00002.jpg…, une par image de la compo."""
 import os
 import shutil
+import tempfile
 import threading
 from functools import partial
 import bpy
@@ -21,12 +22,19 @@ from .reperes import in_comp
 PAS = 1 / 60                                            # le fluide avance par pas de cette durée, à peu près
 
 
+def _dossier(o, s):
+    """Les images d'une leçon guidée partent avec Blender : rien ne reste à côté du projet de la personne"""
+    if "ak_parcours" in s:
+        return tempfile.mkdtemp(prefix="feu", dir=bpy.app.tempdir)
+    return ralenti.dossier(f"{safe(o.name, 'calque')} - feu")
+
+
 class Calcul:
     # Un feu en route. part : ce qui est fait, de 0 à 1 ; fini, faute : comment il s'est terminé
 
     def __init__(self, o, i, s=None):
         self.q = Releve(o, i, s)
-        self.d = ralenti.dossier(f"{safe(o.name, 'calque')} - feu")
+        self.d = _dossier(o, s or bpy.context.scene)
         self.part, self.fini, self.faute, self.stop = 0.0, False, None, False
         self.points = []                                # les braises : une ligne par braise et par image
         self.grille = 0, 0

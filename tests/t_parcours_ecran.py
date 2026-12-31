@@ -179,6 +179,7 @@ JEU = {
     "calque_effets": [nouveau("add_layer", kind="ADJUST"), clic_a(47, 98), [geste(lambda: tire(*milieu(0), 0, -40))], gl(-500), gl(-40)],
     "dosage": [clic_a(224, 73), deroulant(192, 160, 20), [geste(lambda: tire(*a_(194, 200), 60, 0))], [geste(lambda: tire(*a_(194, 140), -40, 0))], clic_a(244, 159)],
     "gouttes": [clic_a(47, 98), gl(-150), [geste(lambda: tire(*a_(189, 90), 60, 0))], cl()],
+    "feu": [clic_a(47, 98), [quand(lambda: r().i > 1, 1, 900)], [geste(lambda: tire(*a_(189, 424), 60, 0))], [geste(lambda: tire(*a_(189, 281), 60, 0))], [*clic_a(140, 96), quand(lambda: r().i > 4, 1, 900)], cl()],
     "texte_anime": [clic_a(74, 120), cl(), [*t("SPACE"), *cl()], clic_a(201, 45), clic_a(74, 142), cl()],
     "prereglages": [clic_a(51, 124), cl(), clic_a(51, 124), cl(), t("U")],
     "expression": [[*cl(alt=True), rien, rien, *formule("wiggle(2, 60)")], cl(), [*cl(fx=.6), rien, rien, *formule("wiggle(2, 200)")], cl()],

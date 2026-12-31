@@ -1,0 +1,18 @@
+{
+"Manche": "Handle",
+"Torche": "Torch",
+"Allumer une torche": "Light a Torch",
+"Mets le feu": "Set it on fire",
+"La torche est déjà choisie. Dans la liste des effets, clique sur Feu.": "The torch is already selected. In the effect list, click Fire.",
+"Laisse les flammes se calculer": "Let the flames be calculated",
+"Le calcul part tout seul. Le volet montre où il en est, et tu peux travailler pendant ce temps.": "It starts by itself. The panel shows how far it has got, and you can keep working in the meantime.",
+"Règle la lumière": "Set the light",
+"Tire Halo. Les couleurs, la fumée et les braises se règlent aussi en direct, sans nouveau calcul.": "Drag Glow. Colors, smoke and embers are live settings too, with nothing to recalculate.",
+"Fais souffler le vent": "Make the wind blow",
+"Tire Vent. Il change le mouvement des flammes : le volet propose de les recalculer.": "Drag Wind. It changes how the flames move: the panel offers to recalculate them.",
+"Recalcule": "Recalculate",
+"Clique sur Recalculer le feu, puis attends la fin du calcul.": "Click Recalculate the Fire, then wait until it is done.",
+"Lance la lecture : les flammes penchent avec le vent.": "Start playback: the flames lean with the wind.",
+"Le feu prend aussi sur un texte ou une image, et ses flammes suivent un calque qui bouge.": "Text and images can burn too, and the flames follow a layer that moves.",
+"De vraies flammes, avec leur fumée et leurs braises": "Real flames, with their smoke and embers"
+}

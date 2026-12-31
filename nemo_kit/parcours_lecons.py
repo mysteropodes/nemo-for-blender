@@ -17,6 +17,7 @@ from .parcours_lecons_dosage import dosing
 from .parcours_lecons_ecrire import writing
 from .parcours_lecons_entrees import letters_in, presets
 from .parcours_lecons_expr import tracing, writing as formula
+from .parcours_lecons_feu import burn
 from .parcours_lecons_feuille import exposing
 from .parcours_lecons_frappe import keying
 from .parcours_lecons_liquide import merging
@@ -363,7 +364,7 @@ THEMES = [("Premiers pas", [tour, finding]),
           ("Timeline", [first_keys, letters, copie.copying, leaving, edges, family, boxes, nesting, fast.layers, curve, tracing, formula]),
           ("Composition", [seeing, display, blending, matting, sharing, voicing, rendering]),
           ("Outils", [choosing, drawing, pen, points, masking, bending, typing, underlining, writing, keying, letters_in, swatches]),
-          ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, merging, dosing, presets]),
+          ("Effets et propriétés", [effect, fast.fx_fast, effect_keys, shading, cloning, adjusting, merging, burn, dosing, presets]),
           ("Animation 2D", [frames2d, cutting, between, cycle, exposing, color, following, backdrop, framing]),
           ("3D", [lighting, filming, model, objects3d, material3d])]
 COURSES = {}
