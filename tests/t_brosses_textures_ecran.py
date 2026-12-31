@@ -5,7 +5,7 @@ from flottante import *
 from bl_ext.user_default.nemo_kit import anim2d, pelure_traits, brosses as br, brosses_atelier as at, brosse_texture as tx, brosses_vitrine as V, paint, panes
 Z = {}
 onde = lambda y, a=300, b=1600: [(x, y + 40 * math.sin((x - a) / 110)) for x in np.linspace(a, b, 26)]
-def neuf(): br.choix.name = "essai_brosses.json"; br.choix.now = None; br.FILE = "essai_mes_brosses.json"; br._etat["mes"] = {}; br.pick("Encre"); br.held().taille = 60; at.ici.update(edit=False, traits=[])
+def neuf(): br.choix.name = f"essai_brosses_{os.getpid()}.json"; br.choix.now = None; br.FILE = f"essai_mes_brosses_{os.getpid()}.json"; br._etat["mes"] = {}; br.pick("Encre"); br.held().taille = 60; at.ici.update(edit=False, traits=[])
 def calque_(): return bpy.context.view_layer.objects.active
 def fini(): m = calque_().modifiers[paint.MOD]; return m.show_viewport
 def numeros(): a = dr().attributes.get(tx.NUM); return [q.value for q in a.data] if a else []

@@ -4,7 +4,7 @@ from commun import *
 import base64, copy, json, tempfile, types, numpy as np
 from bl_ext.user_default.nemo_kit import anim2d, bucket, comp_layer as cl, comp, fichiers, paint, traits_pose as tp, brosses as br, brosses_rayon as ra, brosse_trait as bt, brosse_texture as tx, brosse_motifs as mo
 C, s = bpy.context, sc; F = fichiers.store(br.FILE, None)[0]; avant = open(F).read() if os.path.exists(F) else None
-br.choix.name, br.choix.now = "essai_brosses.json", copy.deepcopy(br.choix.start); br._etat["mes"] = {}
+br.choix.name, br.choix.now = f"essai_brosses_{os.getpid()}.json", copy.deepcopy(br.choix.start); br._etat["mes"] = {}
 brush = types.SimpleNamespace(color=(0, 0, 1), strength=1.0); BLANC, BLEU = (255, 255, 255), (0, 0, 255); LIGNE = lambda y, a=40, b=440: np.c_[np.linspace(a, b, 120), np.full(120, float(y))]
 
 

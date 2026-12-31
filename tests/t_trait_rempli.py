@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import types, numpy as np
 from bl_ext.user_default.nemo_kit import anim2d, brosses as br, bucket, couleurs_dessin as cd, flybar_bulle as fbb, paint, peinture as pe, strokes2d as st, tools, trait_rempli as tr, traits_pose as tp
-br.choix.name, br.choix.now, br.FILE = "essai_brosses.json", None, "essai_mes_brosses.json"
+br.choix.name, br.choix.now, br.FILE = f"essai_brosses_{os.getpid()}.json", None, f"essai_mes_brosses_{os.getpid()}.json"
 C, F, L = bpy.context, cd.FILL, cd.LINE; pres = lambda a, b, t=.002: np.allclose(a, b, atol=t); vu = lambda k: pe.read(C, k).color; nb = lambda: len(d.strokes); num = lambda i: int(d.attributes[tr.LIEN].data[i].value)
 compo(480, 270, (1, 1, 1)); o = paint.new_layer(C); C.view_layer.objects.active = o; sc.ak_2d = True; q = sc.ak_flot; ok("au départ : le contour seul, comme avant", q.contour and not q.rempli and not st.held(q, "BRUSH"))
 bpy.ops.object.mode_set(mode="PAINT_GREASE_PENCIL"); tools.set_brush("gp_draw", "Pen"); p = sc.tool_settings.gpencil_paint; pe.write(C, L, (.1, .1, .8)); br.pick(br.PLAIN)

@@ -10,8 +10,8 @@ def zones(v=None): return (v or V.shelf).zones.get(pan().as_pointer(), [])
 def centre(q): r = pan(); return r.x + (q[0] + q[2]) / 2, r.y + (q[1] + q[3]) / 2
 def ou(g, k, v=None): return centre(next(z for z in zones(v) if z[4:] == (g, k)))
 def neuf():
-    br.choix.name = "essai_brosses.json"; br.choix.now = {k: list(v) if isinstance(v, list) else dict(v) if isinstance(v, dict) else v for k, v in br.choix.start.items()}
-    br.FILE = "essai_mes_brosses.json"; br._etat["mes"] = {}; br.pick("Encre"); br.held().taille = 40; at.ici.update(edit=False, traits=[])
+    br.choix.name = f"essai_brosses_{os.getpid()}.json"; br.choix.now = {k: list(v) if isinstance(v, list) else dict(v) if isinstance(v, dict) else v for k, v in br.choix.start.items()}
+    br.FILE = f"essai_mes_brosses_{os.getpid()}.json"; br._etat["mes"] = {}; br.pick("Encre"); br.held().taille = 40; at.ici.update(edit=False, traits=[])
 def volet(): panes.show(bpy.context, "Brosses", "R")
 def va(g, k, v=None): return lambda: (Z.update(p=ou(g, k, v)), ev(Z["p"][0] - 3, Z["p"][1]), ev(*Z["p"])) and None
 def b(e, k="LEFTMOUSE"): return lambda: ev(*Z["p"], k, e) and None

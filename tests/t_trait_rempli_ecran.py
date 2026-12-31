@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from ecran import *
 from flottante import *
 from bl_ext.user_default.nemo_kit import brosses as br, paint, pastilles, peinture as pe, trait_rempli as tr
-br.choix.name, br.choix.now, br.FILE = "essai_brosses.json", None, "essai_mes_brosses.json"
+br.choix.name, br.choix.now, br.FILE = f"essai_brosses_{os.getpid()}.json", None, f"essai_mes_brosses_{os.getpid()}.json"
 F_, L_, C, B0 = pe.FILL, pe.LINE, bpy.context, {}; _p = pastilles._pair
 def note_(x, y, n, off, u, c): r = c.region; B0.update({F_: (r.x + x + n * .3, r.y + y - n * .3), L_: (r.x + x + off[0] + n * .8, r.y + y - off[1] - n * .8), "NONE": (r.x + x + off[0] / 2 - u, r.y + y - n - off[1] / 2 + u)}); _p(x, y, n, off, u, c)
 pastilles._pair = note_; appuie = lambda k: geste(lambda: presse(*B0[k])); vu = lambda k: pe.read(C, k).color

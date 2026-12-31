@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import time, types, numpy as np
 from bl_ext.user_default.nemo_kit import brosses as br, bucket, paint, peinture as pe, pinceau_garde as pg, strokes2d as st, tools, trait_choisi as tc, trait_rempli as tr, traits_pose as tp
-br.choix.name, br.choix.now, br.FILE = "essai_brosses.json", None, "essai_mes_brosses.json"
+br.choix.name, br.choix.now, br.FILE = f"essai_brosses_{os.getpid()}.json", None, f"essai_mes_brosses_{os.getpid()}.json"
 C = bpy.context; compo(480, 270, (1, 1, 1)); o = paint.new_layer(C); C.view_layer.objects.active = o; sc.ak_2d = True; q = sc.ak_flot
 bpy.ops.object.mode_set(mode="PAINT_GREASE_PENCIL"); tools.set_brush("gp_draw", "Pen"); b = sc.tool_settings.gpencil_paint.brush; pe.write(C, pe.FILL, (.9, .5, .1))
 d = bucket.shown(o.data.layers[0], 1); go, home = tp.plane(o, sc); area = types.SimpleNamespace(tag_redraw=lambda: None)

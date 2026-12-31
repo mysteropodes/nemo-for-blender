@@ -204,7 +204,7 @@ def main():
             court = nom.removeprefix("t_")
             if not os.path.isfile(os.path.join(ICI, "t_" + court + ".py")):
                 absents.add(court); continue
-            precis = f"{court}_{q[1] if q[0] in 'akg' else q[2]}"        # --seul parcours_ecran_dosage : une seule partie
+            precis = f"{court}_{(q[1] if q[0] in 'akg' else q[2]).replace(',', '-')}"        # --seul parcours_ecran_dosage : une seule partie
             vus |= {court, precis}
             if A.genre == "lot" and q[0] in "fakg" or A.genre == "ecran" and q[0] not in "fakg":
                 continue

@@ -3,7 +3,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import types, numpy as np
 from bl_ext.user_default.nemo_kit import brosses as br, bucket, couleurs_dessin as cd, paint, pastilles, peinture as pe, pinceau_garde as pg, tools, traits_pose as tp
-br.choix.name, br.choix.now, br.FILE = "essai_brosses.json", None, "essai_mes_brosses.json"      # un essai lancé à côté lit les vraies : il ne doit pas prendre notre brosse
+br.choix.name, br.choix.now, br.FILE = f"essai_brosses_{os.getpid()}.json", None, f"essai_mes_brosses_{os.getpid()}.json"      # un essai lancé à côté lit les vraies : il ne doit pas prendre notre brosse
 C, F, L = bpy.context, cd.FILL, cd.LINE; pres = lambda a, b: a is not None and np.allclose(a, b, atol=.002); vu = lambda k: pe.read(C, k).color; w = C.window_manager
 compo(480, 270, (1, 1, 1)); w.ak_new_fill, w.ak_new_color = True, (.3, .3, .3); ok("en Motion : les prochaines formes, comme avant", not cd.ici(C) and pres(vu(F), (.3, .3, .3)))
 o = paint.new_layer(C); C.view_layer.objects.active = o; sc.ak_2d = True; ok("sur un dessin, les carrés sont là", cd.ici(C) and pastilles.shown(C))

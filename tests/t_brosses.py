@@ -26,7 +26,7 @@ br.drop(n); br.drop("abîmée"); ok("supprimer", n not in br.every() and not br.
 # ranger, renommer, donner
 from bl_ext.user_default.nemo_kit import brosses_rayon as ra
 import copy, tempfile
-br.choix.name, br.choix.now = "essai_brosses.json", copy.deepcopy(br.choix.start); br._etat["mes"] = {}
+br.choix.name, br.choix.now = f"essai_brosses_{os.getpid()}.json", copy.deepcopy(br.choix.start); br._etat["mes"] = {}
 ok("chaque modèle est dans une famille, une seule fois", sorted(n for q in bt.FAMILLES.values() for n in q) == sorted(bt.MODELES)); a = br.add("Mon encre", {**bt.modele("Encre"), "fin": 77}); d = ra.new_dir("BD"); ra.move(a, d); br.choix.turn("fav", a); br.pick(a)
 c = br.rename(a, "Encre"); ok("renommée sans prendre un nom du kit, son dossier et son étoile suivent", c == "Encre 2" and br.held().nom == c and ra.home(c) == "BD" and c in br.choix.all()["fav"] and a not in br.every(), (c, br.choix.all())); w.fin = 12; br.write(); ok("enregistrer écrit dans la brosse", br.every()[c]["fin"] == 12 and not br.changed())
 f = os.path.join(tempfile.mkdtemp(), "lot" + ra.PACK); n = ra.pack(f, list(br.store())); br._etat["mes"] = {}; br.choix.now = copy.deepcopy(br.choix.start); br.pick(br.PLAIN); L = ra.unpack(f); ok("données puis reçues, avec leur dossier", n == 1 and L == ["Encre 2"] and ra.home(L[0]) == "BD" and br.every()[L[0]]["fin"] == 12, (n, L)); ok("reçues deux fois : rien n'est écrasé", ra.unpack(f) == [L[0] + " 2"], list(br.store()))
