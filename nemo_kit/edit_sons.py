@@ -223,7 +223,7 @@ def _haut(q, L):
     s, C = P["survol"] or ("",), P["champ"]
     x, y, w, _h = L.r
     q.mot("Sons", x + 12, y + TETE / 2, 60, TEXT, 12.5)
-    q.mot(str(len(liste())) + (" …" if B.lit() else ""), x + 50, y + TETE / 2, 80, GRIS, 10.5)
+    q.mot(str(len(liste())) + (" …" if B.lit() else ""), x + 20 + q.large("Sons", 12.5), y + TETE / 2, 80, GRIS, 10.5)
     q.rect(L.importe, PANEL3 if s[0] == "importe" else PANEL2, 1, 5)
     q.mot("Ajouter des sons", L.importe[0] + L.importe[2] / 2, L.importe[1] + 10, 0, TEXT, 10.5, centre=True)
     _croix(q, L.ferme, TEXT if s[0] == "ferme" else DIM)

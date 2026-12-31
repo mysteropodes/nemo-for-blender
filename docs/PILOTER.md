@@ -241,7 +241,7 @@ o.name = "Card"
 | choose when it shows | playhead on the frame, `O.decor_duree(do="TRIM_IN")` or `"TRIM_OUT"`; `"TOUT"` gives back the whole duration |
 | add an effect to it | `O.fx_add(kind="lisere")`: also `dissout`, `torsion`, `remous`, `eclat` and the color effects |
 | edit clips one after the other, in the Edit space | `a = nemo.montage("Opening", ["/path/title.png", ("/path/shot.mp4", 2, 5), "/path/music.wav"])`, with `nemo.py` loaded as above: the title, then 5 seconds of the video from its second 2, with the music underneath. It gives back a comp, and each clip is one of its layers. The name of a comp also works in the list |
-| link edits into a film | `f = nemo.film("Film", [a, b], transition="fondu", duree=1)`: the edits are linked by arrows in one area, and the film opens. Transitions: `coupe` (cut), `fondu` (dissolve), `volet` (wipe), `iris`, `lames` (blinds), `eventail` (fan), `paves` (tiles), `pousse` (push). Change an edit: the film follows once `nemo.kit("edit_faire").accorde()` has run |
+| link edits into a film | `f = nemo.film("Film", [a, b], transition="fondu", duree=1)`: the edits are linked by arrows in one area, and the film opens. Transitions: `coupe` (cut), `fondu` (crossfade), `volet` (wipe), `iris`, `lames` (slats), `eventail` (radial wipe), `paves` (blocks), `pousse` (push). Change an edit: the film follows once `nemo.kit("edit_faire").accorde()` has run |
 | open the Edit space | in the window only: `O.edit()`; `O.open_space(name="Motion")` goes back to the timeline |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
 | export an image sequence | `O.export(filepath="/path/shot", kind="PNG", image="EXR16")`: `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` or `JPEG`, from 0.8.8 on |
