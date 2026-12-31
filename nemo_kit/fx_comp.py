@@ -136,9 +136,9 @@ def step(net, o, i, kind, img, scene, px=None):
     return img
 
 
-def layer(net, o, fx, img, scene, apart=False, px=None):
-    """L'image, passée par les effets d'un calque : son opacité, son œil, son entrée et sa sortie. apart : l'image a des trous, un effet de couleur ne doit pas les remplir"""
-    before, net.apart, net.scene = img, apart, scene
+def layer(net, o, fx, img, scene, apart=False, px=None, fond=False):
+    """L'image, passée par les effets d'un calque : son opacité, son œil, son entrée et sa sortie. apart : l'image a des trous, un effet de couleur ne doit pas les remplir ; fond : celui de la compo y est déjà peint"""
+    before, net.apart, net.scene = img, apart and not fond, scene
     if px is None and any(k in SPREAD for _i, k, _on in fx):
         px = fx_echelle.pixels(net, img, scene)
     for i, kind, _on in fx:
@@ -210,7 +210,7 @@ def build(scene, apart=None):
     for o, fx in layers:
         if not fx:
             continue
-        img = layer(net, o, fx, img, scene, juste)
+        img = layer(net, o, fx, img, scene, juste, fond=True)
     keep = any(k in {"blur", "glow", "aberration", "rblur", "rays", "choke", "minmax", "rvb", "vhs", "croise", "craie", "pluie", *fx_table_090.VOISINS, *fx_plus.MOVED} for _o, f in layers for _i, k, _n in f)
     if not keep:                                        # couleur seule : la transparence d'origine reste intacte
         img = net("CompositorNodeSetAlpha", {"Image": img, "Alpha": alpha, "Type": "Replace Alpha" if juste else "Apply Mask"}).outputs[0]
