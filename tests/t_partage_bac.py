@@ -29,7 +29,7 @@ def vu():
     er.oublie(); d = er.lis(); return repr({o["id"]: (sorted(o.items()), montre(x) if (x := er.cible(o["id"])) else None) for L in plan.GENRES.values() for o in d[L]})
 def dico(s): return dict(sorted(eval(s).items()))
 def pareils(n):
-    tourne(4); V = ensemble(n, vu()); a = dico(V["ANA"])
+    ensemble("fini " + n); tourne(4); V = ensemble(n, vu()); a = dico(V["ANA"])
     if QUI == "ANA":
         for q in ("BEN", "ZOE"): b = dico(V[q]); ok(f"{n} : Ana et {q} ont le même bac à sable", a == b, [(i, a.get(i), b.get(i)) for i in {**a, **b} if a.get(i) != b.get(i)][:3])
     return a
