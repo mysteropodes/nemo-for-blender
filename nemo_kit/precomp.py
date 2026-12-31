@@ -3,7 +3,7 @@ Tout cela tient sur un objet vide, le « contrôle » du dossier, dont ses calqu
 import bpy
 from bpy.props import StringProperty
 from mathutils import Matrix, Vector
-from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, nul_suit, parents_lus, parents_passages, tl_data
+from . import ancre, caches, curves, fx, fx_pile, jeu, maille_calque, matieres_copie, nul_suit, parents_lus, parents_passages, tl_data
 from .attache import attach
 from .cadres import tour as box
 from .dossier import BACK, EDGE, KEY, LOW, ctl, folder, homes, inner, inside, is_ctl
@@ -182,6 +182,7 @@ def twin_object(o, mats):
             if s.material not in mats:
                 mats[s.material] = s.material.copy()
             s.material = mats[s.material]
+    matieres_copie.suit(n, mats)
     return n
 
 

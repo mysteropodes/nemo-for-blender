@@ -1,5 +1,6 @@
 """Le temps d'un dossier : ce que son contenu en reçoit. La copie de chaque courbe lue au temps du dossier, et les nœuds qui lisent l'horloge"""
 import bpy
+from . import matieres_copie
 from .reperes import T
 from .temps_lecture import CASE, GP, KEY, NOW, _driver, _var, ghost
 
@@ -168,11 +169,7 @@ def _apart(o, x):
         for s in o.material_slots:
             if s.material == x:
                 s.material = n
-        for m in o.modifiers:                           # ses effets s'en servent aussi
-            for it in m.node_group.interface.items_tree if m.type == "NODES" and m.node_group else ():
-                q = getattr(m.properties.inputs, it.identifier, None) if it.item_type == "SOCKET" and it.in_out == "INPUT" and it.socket_type == "NodeSocketMaterial" else None
-                if q is not None and q.value == x:
-                    q.value = n
+        matieres_copie.suit(o, {x: n})                  # ses effets s'en servent aussi
     return n
 
 

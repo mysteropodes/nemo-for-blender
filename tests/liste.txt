@@ -795,6 +795,7 @@ f correction_ecran
 f legeres_ecran
 l t_lumieres
 l t_axes
+l t_texte_copie
 l t_profondeur
 f profondeur_ecran
 p t_decor image,ciel,calques

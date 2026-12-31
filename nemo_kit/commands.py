@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import BoolProperty, FloatProperty, StringProperty
-from . import curves, fx_pile, parents_passages, temps_video, video_branche
+from . import curves, fx_pile, matieres_copie, parents_passages, temps_video, video_branche
 from .fx import rebuild
 from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
@@ -154,9 +154,11 @@ class AK_OT_duplicate(bpy.types.Operator):
                 maille_calque.twin(src, o)
                 parents_passages.twin({src: o})
             curves.own(o)
+            avant = [s.material for s in o.material_slots]
             for s in o.material_slots:
                 if s.material and not s.material.get("ak_interne"):
                     s.material = s.material.copy()
+            matieres_copie.suit(o, dict(zip(avant, (s.material for s in o.material_slots))))
             if "ak_start" in o and temps_video.source(o) == o:
                 video_branche.bind(o, context.scene)
             if o.get("ak_fx") or o.get("ak_fxs") or caches.live(o):

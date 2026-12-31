@@ -2,7 +2,7 @@
 import math
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
-from . import bench, caches, cadres, comp, comp_lu, film_marques, folder_time, fx, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche, workarea
+from . import bench, caches, cadres, comp, comp_lu, film_marques, folder_time, fx, matieres_copie, parents_passages, renommer, temps_lecture, temps_video, traj, traj_cles, video_branche, workarea
 from mathutils import Matrix
 from .cadence import set_fps
 from .comp import PX
@@ -117,6 +117,7 @@ def twin(context, s):
                 if m.material in mats and m.material not in own:
                     own[m.material] = m.material.copy()
                 m.material = own.get(m.material, m.material)
+        matieres_copie.suit(c, own)
         if "ak_start" in c and temps_video.source(c) == c:
             video_branche.bind(c, n)
         if temps_lecture.on_(c):

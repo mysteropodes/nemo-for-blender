@@ -4,7 +4,7 @@ import json
 import os
 import zlib
 import bpy
-from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, garde_dessous, partage_empreinte as E, partage_sur, precomp
+from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, garde_dessous, matieres_copie, partage_empreinte as E, partage_sur, precomp
 from .comp import drop_scene, get_background, set_background
 from .comp_cadre import ensure_frame
 from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
@@ -180,7 +180,8 @@ def _a_lui(n):
             ad.action_slot = next((s for s in ad.action.slots if s.identifier == q.identifier), None)
     for m in n.material_slots:
         if m.material is not None and m.material.users > 1 and "ak_interne" not in m.material:
-            m.material = m.material.copy()
+            avant, m.material = m.material, m.material.copy()
+            matieres_copie.suit(n, {avant: m.material})
 
 
 def _source(vieux, n):

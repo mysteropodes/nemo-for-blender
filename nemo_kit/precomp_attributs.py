@@ -4,7 +4,7 @@ import json
 import re
 import bpy
 from mathutils import Matrix
-from . import dossier, dossiers_lus, expr_commandes, expr_notes, fx, fx_pile, masques, parents_lus, temps_lecture, tl_durees
+from . import dossier, dossiers_lus, expr_commandes, expr_notes, fx, fx_pile, masques, matieres_copie, parents_lus, temps_lecture, tl_durees
 from .dossier_effets import SPREAD
 from .fx_color import COLORS
 from .fx_table import CONTROL, FX, GEO, HOLES, L as LAYER
@@ -223,7 +223,8 @@ def blend(o, c):
     for s in o.material_slots:
         if s.material and (s.material.ak_mode != "NORMAL" or on(s.material)):
             m, s.link = s.material.copy(), "OBJECT"
-            s.material = m
+            avant, s.material = s.material, m
+            matieres_copie.suit(o, {avant: m})
             change(m, False)
             m.ak_mode = "NORMAL"
     c.ak_mode = mode.removesuffix("+")

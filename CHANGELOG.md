@@ -39,6 +39,7 @@
 - **Environment image**: an image all around the comp lights the 3D models and shows in their reflections. Eight are ready to use (interior, studio, city, courtyard, forest, sunrise, sunset, night), or choose your own HDR or EXR. Its strength and rotation take keyframes, and *Show Image* puts it behind the layers. Flat layers keep their colors. A model that arrives in a comp without any light gets one by itself.
 
 **Fixed**
+- **A duplicated text keeps its own color**: with a variable font or animated letters, a copy (duplicated, pasted, or in a duplicated comp) kept showing the color of the original, whatever color was chosen for it.
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
 - **The two guided lessons on 3D no longer stop with an error in Chinese.** *Reported by ROTO0504.*
 - **A deleted adjustment layer** could leave a trace in the picture, such as a black band at the top, when the compositor runs on the processor.

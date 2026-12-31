@@ -1,6 +1,6 @@
 """Les endroits d'un calque qui portent une couleur : les lire, les changer"""
 import bpy
-from . import autokey, fx, temps_lecture, teintes_dessin
+from . import autokey, fx, matieres_copie, temps_lecture, teintes_dessin
 from .couleurs import srgb
 from .layers import color_source
 from .units import T
@@ -86,7 +86,8 @@ def put(o, s, c):
         return True
     m = next((m for m in o.material_slots if m.material and m.material.node_tree == color_source(o).id_data), None)
     if m and m.material.users - m.material.use_fake_user > 1 and any(q is not o and m.material in [x.material for x in q.material_slots] for q in bpy.data.objects):
-        m.material = m.material.copy()                  # sinon un autre calque changerait avec lui
+        avant, m.material = m.material, m.material.copy()      # sinon un autre calque changerait avec lui
+        matieres_copie.suit(o, {avant: m.material})
     n = color_source(o)
     if s == "fond":
         n.outputs[0].default_value = c

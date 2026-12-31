@@ -1,7 +1,7 @@
 """Compo posée dans une autre : copier ses calques vers l'origine, ou de l'origine vers le reflet"""
 import bpy
 from mathutils import Matrix
-from . import ancre, attache, curves, dossier, dossiers_lus, folders, garde_dessous, paint, parents_passages, precomp, reperes, temps_contenu
+from . import ancre, attache, curves, dossier, dossiers_lus, folders, garde_dessous, matieres_copie, paint, parents_passages, precomp, reperes, temps_contenu
 from .comp_cadre import ensure_frame
 from .comp_empreinte import OWN, _moving, _write, sign
 from .comp_lien import every, scan, source, title
@@ -25,6 +25,7 @@ def _double(o, mats, shapes):
                 mats[s.material] = s.material.copy()
             m, s.link = mats[s.material], "OBJECT"      # la matière tient au calque : le dessin, lui, est partagé
             s.material = m
+    matieres_copie.suit(n, mats)
     paint.own(n)
     return n
 

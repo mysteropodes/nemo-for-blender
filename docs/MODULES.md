@@ -1,6 +1,6 @@
 # Every file
 
-The 981 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 982 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -445,6 +445,7 @@ The comp, its layers, the effects, the render.
 | `matiere3d_formes.py` | Les effets d'un objet 3D qui déplacent ses points : torsion, remous, éclatement |
 | `matiere3d_noeuds.py` | La matière d'un objet 3D, en nœuds : quelques réglages simples, lus sur l'objet lui-même |
 | `matiere3d_projet.py` | Poser sur un objet 3D une matière faite avec les nœuds de Blender, sans quitter la compo, puis reprendre celle d'avant |
+| `matieres_copie.py` | Un calque copié a sa propre matière |
 | `mattes.py` | Caches (« track mattes ») : un calque ne se montre qu'à l'intérieur d'un autre, ou de plusieurs |
 | `mattes_boite.py` | La boîte et le soulignement d'un texte sous un cache exact (posé depuis la 0.8.9) : coupés net le long du cache, comme les lettres |
 | `mattes_halos.py` | Une forme ou un texte qui sert de cache avec une ombre ou une lueur : ce halo ne montre qu'à la mesure de ce qu'on en voit, au lieu de compter comme un rectangle plein |
