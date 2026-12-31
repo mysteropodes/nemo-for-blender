@@ -4,7 +4,7 @@ import os
 import re
 import time
 import bpy
-from . import partage_avis, partage_bac, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
+from . import partage_avis, partage_bac, partage_bac_sur, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
 from .partage_medias import en_voyage
 from .reperes import T, backstage, gesture, in_comp
 
@@ -50,7 +50,7 @@ def recoit(s, n, m, b, droit):
         if t in {"lot", "neuve", "sans", "bilan"}:
             m = propre(m)                               # tout de suite : la file ne garde que des messages bien formés
         elif t == "bac":
-            m = partage_bac.propre(m)
+            m = partage_bac_sur.propre(m)
         elif t == "rem":
             m = partage_avis.recu(s, n, m, droit)
             if m is None:
@@ -130,6 +130,7 @@ def _bienvenue(s, _n, m, b):
         L = partage_sur.tout()
         s.medias.pose(L)
         s.refuses = partage_sur.nettoie(L, s.medias)
+        partage_bac_sur.desarme(L, True)
         s.medias.polices()
 
     def ouvre():
@@ -448,7 +449,7 @@ def _fichier(s, n, m, b):
 def _ici(s, n, m, _b):
     qui = n if s.hote else int(m["n"])
     p = m.get("p")
-    s.ici[qui] = {"c": str(m["c"])[:12], "f": max(-IMAGE, min(IMAGE, int(m["f"]))), "p": [max(-4.0, min(5.0, float(x))) for x in p[:2]] if p and len(p) > 1 else None, "s": [str(u)[:12] for u in m["s"][:200]], "b": partage_bac.main(m.get("b"))}
+    s.ici[qui] = {"c": str(m["c"])[:12], "f": max(-IMAGE, min(IMAGE, int(m["f"]))), "p": [max(-4.0, min(5.0, float(x))) for x in p[:2]] if p and len(p) > 1 else None, "s": [str(u)[:12] for u in m["s"][:200]], "b": partage_bac_sur.main(m.get("b"))}
     if not s.hote or s.gens.get(n, {}).get("role") == "modifier":
         partage_bac.suit(s, s.ici[qui]["b"])
     elif s.ici[qui]["b"]:                               # il ne fait que commenter : il montre, et ne bouge rien

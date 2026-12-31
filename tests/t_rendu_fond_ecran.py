@@ -63,7 +63,7 @@ def arret():
     l = F.LOTS[0]; pid = l.t["pid"]; vu = os.path.isfile(D + "/long.mp4"); bpy.ops.nemo_kit.rendu_fond(do="STOP", lot=l.d)
     ok("arrêter : programme fermé, film commencé effacé, le reste en attente", vu and not F.vivant(pid) and not F.LOTS and not os.path.exists(D + "/long.mp4") and [q.state for q in S().ak_rendus] == ["STOP", "WAIT"], (vu, F.vivant(pid), [q.state for q in S().ak_rendus]))
 def deux():
-    S().frame_end = 11; renders.add(S(), D + "/chute_a", "MP4"); S().frame_end = 600; renders.add(S(), D + "/chute_b", "MP4")
+    S().frame_end = 11; renders.add(S(), D + "/chute_a", "MP4"); S().frame_end = 20000; renders.add(S(), D + "/chute_b", "MP4")      # assez long pour qu'une bonne carte n'ait pas fini avant la coupure
     with vue(): bpy.ops.nemo_kit.queue(do="RUN")
 def coupe():
     """Le programme meurt pendant que le moteur 2D dessine, comme avec un pilote de carte graphique en défaut"""

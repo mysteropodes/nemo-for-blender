@@ -4,7 +4,7 @@ import json
 import os
 import zlib
 import bpy
-from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, garde_dessous, matieres_copie, partage_empreinte as E, partage_sur, precomp
+from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, folders, garde_dessous, matieres_copie, partage_bac_sur, partage_empreinte as E, partage_sur, precomp
 from .comp import drop_scene, get_background, set_background
 from .comp_cadre import ensure_frame
 from .comp_lu import COMP, CROP, FRAME, KNOWN, LINKS, PLAN
@@ -76,6 +76,7 @@ class Arrivage:
             L = self.neufs()
             medias.pose(L)
             self.refuses = partage_sur.nettoie(L, medias)
+            partage_bac_sur.desarme(L)
         except Exception as e:                          # à moitié nettoyé, rien n'en reste
             self.jette()
             raise partage_sur.Refuse("colis refusé") from e

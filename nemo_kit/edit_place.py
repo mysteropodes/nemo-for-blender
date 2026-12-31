@@ -35,12 +35,16 @@ class Vue:
     def ecran(self, r):
         return (r[0] - self.x) * self.k, (r[1] - self.y) * self.k, r[2] * self.k, r[3] * self.k
 
-    def zone(self, p, z):
+    def zone(self, p, z, vus=None):
         """Une zone à l'écran, pour poser son nom : vue de loin, il monte au-dessus des noms des montages qu'elle contient"""
+        vus = {} if vus is None else vus                # chacune une seule fois, même quand elles s'emboîtent toutes
+        if z["id"] in vus:
+            return vus[z["id"]]
         r = self.ecran(p.rect(z))
-        haut = [(self.zone(p, o) if o["id"][0] == "z" else self.ecran(p.rect(o)))[1] - NOM for o in p.contenu(z) if o["id"][0] in "ez"]
+        haut = [(self.zone(p, o, vus) if o["id"][0] == "z" else self.ecran(p.rect(o)))[1] - NOM for o in p.contenu(z) if o["id"][0] in "ez"]
         y = min([r[1], *haut])
-        return r[0], y, r[2], r[3] + r[1] - y
+        vus[z["id"]] = r[0], y, r[2], r[3] + r[1] - y
+        return vus[z["id"]]
 
     def plan(self, x, y):
         return x / self.k + self.x, y / self.k + self.y

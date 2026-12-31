@@ -22,7 +22,8 @@ def file():
     C["png"] = D + "file.png"; [os.remove(f) for f in glob.glob(D + "file*")]; renders.add(S(), C["png"], kind=next(k[0] for k in renders.KINDS if "PNG" in k[0]))
     with vue(): bpy.ops.nemo_kit.queue(do="RUN")
 def file2():
-    L = sorted(glob.glob(D + "file*") + glob.glob(D + "file*/*.png")); L = [f for f in L if f.endswith(".png")]; ok("file de rendu : des images", len(L) >= 5, L[:3]); d = min(np.abs(lit(f) - C["ref"]).max() for f in L) * 255 if L else 255; ok("file de rendu : l'image fondue", d <= 1.01, d); propre("file")
+    L = sorted(glob.glob(D + "file*") + glob.glob(D + "file*/*.png")); L = [f for f in L if f.endswith(".png")]; ok("file de rendu : des images", len(L) >= 5, L[:3]); d = min((np.abs(lit(f) - C["ref"]).max(-1) * 255 for f in L), key=np.max) if L else np.array([255.]); ok("file de rendu : l'image fondue", d.max() <= 3.01 and (d > 1.01).mean() < .005, (d.max(), (d > 1.01).mean()))      # la file rend dans un Blender sans fenêtre : ses bords s'arrondissent un peu autrement, avec ou sans le kit
+    propre("file")
 def ferme():
     """L'image de rendu ouverte dans une fenêtre à part ne gêne pas la suite"""
     for w in bpy.context.window_manager.windows[1:]:

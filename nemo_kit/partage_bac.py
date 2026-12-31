@@ -2,14 +2,11 @@
 L'hôte tient l'ordre : ce qu'il redit vaut pour tous. Un invité attend sa réponse avant de prendre, pour le même élément, ce que disent les autres : tout le monde finit donc pareil.
 Un message n'apporte que des places et des mots, vérifiés un par un ; l'image ou le son d'une carte passe par les fichiers du partage."""
 import os
-import re
 import bpy
-from . import edit_plan as plan, edit_range as er, partage_colis as colis, partage_empreinte as E, projet_lu, remarques
+from . import edit_plan as plan, edit_range as er, partage_colis as colis, partage_empreinte as E, projet_lu
+from .partage_bac_sur import MAXI, SORTES, SOURCES, compte
 
-NUMERO, COMPO, FICHE = re.compile(r"[zelkn][0-9]{1,8}(_[0-9]{1,6})?"), re.compile(r"[0-9a-f]{12}"), re.compile(r"[0-9a-f]{16}")
-MAXI, LOIN = 3000, 1e7                                  # éléments par message ; points du plan
-SORTES = {"I": "images", "S": "sounds"}
-SOURCES = {"FILE", "MOVIE", "SEQUENCE"}
+TOTAL = 20000                                           # éléments du plan, au-delà desquels rien de neuf n'est pris
 
 
 class Bac:
@@ -17,69 +14,9 @@ class Bac:
 
     def __init__(self, moi):
         self.moi, self.vu, self.auteurs, self.dus, self.tour, self.attend, self.buts, self.scenes = moi, {}, {}, {}, 0, {}, {}, {}
+        self.rates = set()                              # fichiers arrivés que Blender ne sait pas lire : on ne les rouvre pas sans fin
         self.tenus = set()                              # ce que j'ai tenu depuis le dernier envoi : les autres l'ont vu bouger
         plan.SUITE[0] = f"_{moi}" if moi else ""        # deux personnes qui créent en même temps n'ont jamais le même numéro
-
-
-# ---------------------------------------------------------------- vérifier ce qui arrive
-def _x(v, a=-LOIN, b=LOIN):
-    if isinstance(v, bool) or not isinstance(v, (int, float)):
-        raise ValueError("nombre refusé")
-    return max(a, min(b, v))
-
-
-def _id(i, genres="zelkn"):
-    if not isinstance(i, str) or not NUMERO.fullmatch(i) or i[0] not in genres:
-        raise ValueError("numéro refusé")
-    return i
-
-
-def _mots(v, n):
-    return remarques._mots(v, n)
-
-
-def element(o):
-    """Un élément du plan, avec ses seuls champs connus"""
-    g = _id(o["id"])[0]
-    if g == "l":
-        if o["k"] not in plan.TRANS:
-            raise ValueError("transition refusée")
-        return {"id": o["id"], "a": _id(o["a"], "e"), "b": _id(o["b"], "e"), "k": o["k"], "d": _x(o["d"], 0, 60)}
-    q = {"id": o["id"], "x": _x(o["x"]), "y": _x(o["y"])}
-    if g in "zn":
-        q.update(w=_x(o["w"], 20), h=_x(o["h"], 20))
-    if g == "z":
-        q.update(n=_mots(o["n"], 200), compo=int(bool(o["compo"])))
-    elif g == "n":
-        q["t"] = _mots(o["t"], 2000)
-    elif g == "k" and o.get("muet"):
-        q["muet"] = 1
-    return q
-
-
-def _but(b):
-    """Ce que montre un élément : une compo, un fichier annoncé, ou un média rangé dans le projet"""
-    if b is None:
-        return None
-    if b[0] == "c" and COMPO.fullmatch(b[1]):
-        return ["c", b[1]]
-    if b[0] == "m" and FICHE.fullmatch(b[1]) and b[3] in SORTES and b[4] in SOURCES:
-        return ["m", b[1], str(b[2])[:255], b[3], b[4]]
-    if b[0] == "p" and b[1] in SORTES:
-        return ["p", b[1], str(b[2])[:255]]
-    raise ValueError("média refusé")
-
-
-def propre(m):
-    """Le message dans la forme attendue ; lève une erreur sinon"""
-    if len(m["o"]) + len(m["x"]) > MAXI:
-        raise ValueError("trop d'éléments")
-    out = {"t": "bac", "de": int(m.get("de", 0)), "o": [[element(o), _but(b)] for o, b in m["o"]], "x": [_id(i) for i in m["x"]], "k": int(m.get("k", 0))}
-    if m.get("a"):
-        out["a"] = [int(v) for v in m["a"][:2]]
-    if "medias" in m:
-        out["medias"] = m["medias"]
-    return out
 
 
 # ---------------------------------------------------------------- lire le plan d'ici
@@ -183,10 +120,11 @@ def _trouve(s, b):
     if p is None:
         return None
     x = next((x for x in L if x.library is None and x.filepath and projet_lu.full(x.filepath, None) == p), None)
-    if x is None and os.path.isfile(p):
+    if x is None and p not in s.bac.rates and os.path.isfile(p):
         try:
             x = L.load(p, check_existing=True)
         except RuntimeError:                            # ce n'est pas une image, ou pas un son
+            s.bac.rates.add(p)
             return None
         if b[3] == "I" and b[4] == "SEQUENCE":
             x.source = "SEQUENCE"
@@ -197,7 +135,8 @@ def _pose(s, o, b, de):
     """Pose un élément reçu → vrai s'il est là, faux s'il attend ce qu'il montre"""
     i, d = o["id"], er.lis()
     x = _trouve(s, b) if b else None
-    if b and x is None or not b and i[0] in "ek":
+    seule = i[0] == "l" and None in (plan.trouve(d, o["a"]), plan.trouve(d, o["b"]))       # une flèche attend ses deux montages
+    if b and x is None or not b and i[0] in "ek" or seule:
         s.bac.dus[i] = o, b, de
         return False
     s.bac.dus.pop(i, None)
@@ -206,7 +145,7 @@ def _pose(s, o, b, de):
         d[plan.GENRES[i[0]]].append(q := {})
     q.clear()
     q.update(o)
-    d["n"] = max(d["n"], int(i[1:].split("_")[0]))
+    d["n"] = max(d["n"], compte(i))
     if x is not None:
         er.lie(i, x)
         if isinstance(x, bpy.types.Scene):
@@ -219,6 +158,8 @@ def recoit(s, n, m):
     """Un message sur le plan, quand personne ne tient rien"""
     dit(s)                                              # d'abord ce qui a été fait ici : l'ordre est alors le même pour tous
     B, de = s.bac, n if s.hote else m["de"]
+    if s.hote and len(B.vu) + len(B.dus) + sum(o["id"] not in B.vu and o["id"] not in B.dus for o, _b in m["o"]) > TOTAL:
+        raise ValueError("bac à sable trop grand")
     if not s.hote and m.get("a") and m["a"][0] == s.moi:
         B.attend = {i: k for i, k in B.attend.items() if k > m["a"][1]}
     faits, d = [], er.lis()
@@ -226,7 +167,7 @@ def recoit(s, n, m):
         if o["id"] not in B.attend and _pose(s, o, b, de):
             faits.append(o["id"])
     for i in m["x"]:
-        if i not in B.attend:
+        if i not in B.attend and (i in B.vu or i in B.dus or plan.trouve(d, i)):
             B.dus.pop(i, None)
             if plan.trouve(d, i):
                 plan.Plan(d, {}, {}, {}).retire(i)
@@ -244,7 +185,8 @@ def tour(s):
     if s.bac is None:
         return False
     dit(s)
-    faits = [(i, de) for i, (o, b, de) in list(s.bac.dus.items()) if _pose(s, o, b, de)]
+    C = colis.compos() if s.bac.dus else ()
+    faits = [(i, de) for i, (o, b, de) in list(s.bac.dus.items()) if not (b and b[0] == "c" and b[1] not in C) and _pose(s, o, b, de)]
     if faits:
         er.ecris()
         if s.hote:
@@ -259,7 +201,7 @@ def annule(s):
         return False
     er.oublie()
     q, d, B, bouge = _lis(s), er.lis(), s.bac, False
-    for i in {*q, *B.vu}:
+    for i in sorted({*q, *B.vu}, key=lambda i: i[0] == "l"):       # les flèches après leurs montages
         if B.auteurs.get(i, s.moi) == s.moi or q.get(i) == B.vu.get(i):
             continue
         bouge = True
@@ -277,21 +219,6 @@ def finit():
 
 
 # ---------------------------------------------------------------- la main des autres
-def main(v):
-    """Où est quelqu'un dans le bac à sable, tel qu'il le dit : sa souris, ce qu'il a choisi, ce qu'il tient"""
-    if not isinstance(v, dict):
-        return None
-    out = {"s": [_id(i) for i in v.get("s", ())[:100]], "g": [[_id(i, "zekn"), _x(x), _x(y)] for i, x, y in v.get("g", ())[:200]]}
-    if v.get("p"):
-        out["p"] = [_x(c) for c in v["p"][:2]]
-    if v.get("m"):
-        i, t, r, f = v["m"]
-        out["m"] = [_id(i, "ez"), _x(t, 0), _x(r, -1, 200), _x(f, -5, 5)]
-    if v.get("l"):
-        out["l"] = _id(v["l"], "e")
-    return out
-
-
 def suit(s, v):
     """Ce que quelqu'un tient bouge déjà ici ; sa vraie place arrive quand il lâche"""
     d = er.lis() if s.bac is not None and v and v["g"] and er.groupe() else None

@@ -2,7 +2,7 @@
 import sys, os, random, subprocess, time; sys.path.insert(0, os.path.dirname(__file__))
 from commun import *
 import porte
-from bl_ext.user_default.nemo_kit import comp_layer, edit_clips as ec, edit_plan as plan, edit_range as er, partage_bac as B, partage_empreinte as E, partage_messages as PM, partage_session as PS
+from bl_ext.user_default.nemo_kit import comp_layer, edit_clips as ec, edit_plan as plan, edit_range as er, partage_bac as B, partage_bac_sur as BS, partage_empreinte as E, partage_messages as PM, partage_session as PS
 QUI = next((x for x in ("BEN", "ZOE") if x in sys.argv), "ANA"); D = os.path.join(OUT, "bac_trois"); TOUS = ("ANA", "BEN", "ZOE")
 def tourne(t, cond=None):
     fin, veille = time.time() + t, 0
@@ -84,11 +84,22 @@ for tour in range(3):
 # ce qui est piégé
 if QUI == "ANA":
     for nom, m in {"un numéro qui n'en est pas un": {"o": [], "x": ["../x"]}, "une transition inconnue": {"o": [[{"id": "l1", "a": "e1", "b": "e2", "k": "import os", "d": 1}, None]], "x": []}, "un nombre en mots": {"o": [[{"id": "n1", "x": "0", "y": 0, "w": 9, "h": 9, "t": ""}, None]], "x": []}, "un chemin à la place d'un numéro": {"o": [[{"id": "k1", "x": 0, "y": 0}, ["m", "/etc/passwd", "p", "I", "FILE"]]], "x": []}, "trop d'éléments": {"o": [], "x": ["n1"] * 9999}}.items():
-        try: B.propre(m); r = "accepté"
+        try: BS.propre(m); r = "accepté"
         except (ValueError, KeyError, TypeError): r = ""
         ok("refusé : " + nom, not r, r)
-    q = B.element({"id": "n1", "x": 1e99, "y": 0, "w": 9, "h": 9, "t": "a\x00b", "ak_script": "x"}); ok("les champs inconnus tombent, les nombres sont bornés", q == {"id": "n1", "x": 1e7, "y": 0, "w": 20, "h": 20, "t": "ab"}, q)
+    q = BS.element({"id": "n1", "x": 1e99, "y": 0, "w": 9, "h": 9, "t": "a\x00b", "ak_script": "x"}); ok("les champs inconnus tombent, les nombres sont bornés", q == {"id": "n1", "x": 1e7, "y": 0, "w": 20, "h": 20, "t": "ab"}, q)
     ok("un média non annoncé ne s'ouvre pas", B._trouve(s, ["m", "0" * 16, "secret.png", "I", "FILE"]) is None)
+    for nom, v in {"une souris à un seul nombre": {"p": [5]}, "une souris qui tient un numéro inventé": {"g": [["../x", 0, 0]]}}.items():
+        try: BS.main(v); r = "accepté"
+        except (ValueError, KeyError, TypeError): r = ""
+        ok("refusé : " + nom, not r, r)
+    ok("un numéro démesuré n'use pas la numérotation", BS.compte("n99999999") == 0 and BS.compte("e12_3") == 12)
+    import json; t = json.dumps({"n": 10 ** 12, "x": "script", "edits": [{"id": "e1", "x": 0, "y": 0, "z": "?"}, {"id": "e1", "x": 5, "y": 0}, {"id": "e2"}, 7], "zones": [{"id": "n3", "x": 0, "y": 0, "w": 9, "h": 9, "t": ""}], "liens": [{"id": "l4", "a": "e1", "b": "e9", "k": "iris", "d": 1}], "cartes": 3 * [None], "notes": []})
+    q = BS.plan_sur(t); ok("un plan piégé, dans le projet qu'on rejoint, n'en garde que le juste", q == {**plan.vide(), "edits": [{"id": "e1", "x": 0, "y": 0}], "n": 4}, q)
+    ok("un plan qui n'en est pas un devient vide", all(BS.plan_sur(t) == plan.vide() for t in ("[]", "3", "{", '{"edits": 4}', "[" * 5000)))
+    g = bpy.data.node_groups.new("Colis", "ShaderNodeTree"); g["ak_plan"] = t; BS.desarme([g]); ok("un colis de calques n'apporte pas de plan", "ak_plan" not in g); bpy.data.node_groups.remove(g)
+    from bl_ext.user_default.nemo_kit import edit_place; Z = [{"id": f"z{i}", "n": "", "x": i, "y": i, "w": 2000 - 2 * i, "h": 2000 - 2 * i, "compo": 1} for i in range(60)]; p = plan.Plan({**plan.vide(), "zones": Z}, {}, {}, {}); t0 = time.time(); edit_place.Vue().zone(p, Z[0]); ok("soixante zones emboîtées se mesurent tout de suite", time.time() - t0 < 1, time.time() - t0)
+    B.recoit(s, 1, {"t": "bac", "de": 1, "o": [[{"id": "l99999998_7", "a": "e777_7", "b": "e778_7", "k": "iris", "d": 1.0}, None]], "x": ["n555_7"], "k": 0}); ok("une flèche sans ses montages attend, et ce qui n'existe pas ne s'enlève pas", "l99999998_7" in s.bac.dus and "l99999998_7" not in vu() and "n555_7" not in s.bac.auteurs, s.bac.dus); s.bac.dus.clear()
 ok(f"{QUI} : personne n'est sorti", PS.ouverte() is not None and len(PS.ouverte().gens) == 3); ensemble("fin ")
 if QUI == "ANA": tourne(1); PS.arrete(); [x.wait(30) for x in autres]; ok("après le partage, les numéros redeviennent simples", plan.SUITE == [""])
 else: tourne(1.5); PS.arrete()
