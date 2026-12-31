@@ -54,7 +54,7 @@ def _dessine(q, p):
         if not b or g is None or n == s.moi:
             _places.pop(n, None)
             continue
-        c = "#" + g["teinte"]
+        c = g["teinte"]
         if not M.vue.ouvert:
             for i in b["s"]:
                 o = trouve(p.d, i)
