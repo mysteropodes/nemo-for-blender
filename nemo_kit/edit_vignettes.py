@@ -1,11 +1,12 @@
 """Les images du mode Edit : une bande de vignettes par vidéo, lue peu à peu quand rien ne bouge, et la vignette des compos et des images"""
 import math
+import time
 import bpy
 import numpy as np
 from . import edit_clips as ec, edit_mode as M, film, projet_lu as P, projet_vignettes as pics
 
 CASE, COLS, MAX = 144, 6, 36                            # largeur d'une vignette, combien par rangée, combien au plus par vidéo
-_bandes, _todo = {}, []
+_bandes, _todo, _calme = {}, [], [None, 0.0]            # _calme : le dernier regard vu, et l'heure où il a bougé
 
 
 class Bande:
@@ -50,9 +51,19 @@ class Bande:
         return c / W, r / H, 1 / W, 1 / H
 
 
+def _bouge(t, repos=.25):
+    """Le bac à sable est-il en train de glisser ou de grossir ? Une lecture à ce moment-là se verrait"""
+    v = M.vue
+    r = v.x, v.y, v.k, v.pps, v.sy, v.e
+    if v.vise or r != _calme[0]:
+        _calme[:] = r, t
+    return t - _calme[1] < repos
+
+
 def _lit():
     """Quelques images de plus, puis la main revient"""
-    import time
+    if _bouge(time.monotonic()):
+        return .1
     if pics._busy() or M.E["geste"]:
         return .4
     while _todo:

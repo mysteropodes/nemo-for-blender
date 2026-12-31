@@ -11,6 +11,7 @@ lieu = []                                              # rempli par docking : o�
 veille = []                                            # ce qui se vérifie deux fois par seconde : floating et docking s'inscrivent ici
 elargit = []                                           # à faire quand un volet ne remplit plus sa zone
 ouvert = []                                            # à faire quand un projet s'ouvre
+edit = []                                              # à faire quand on entre dans Edit (vrai) ou qu'on en sort (faux)
 
 
 def side_of(a):
@@ -28,6 +29,11 @@ def side_of(a):
         return ""                                      # un vrai éditeur NLA
     v = max((q for q in screen.areas if q.type == "VIEW_3D"), key=lambda q: q.width * q.height, default=None)
     return "L" if v is None or a.x < v.x else "R"
+
+
+def mode_edit(on):
+    for f in edit:
+        f(on)
 
 
 def side(context):

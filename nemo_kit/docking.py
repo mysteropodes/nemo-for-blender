@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 import bpy
-from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, etapes, fenetres_os, floating, kease, largeurs, onglets_icones, panes, peek, rangement, units, vue_tournee, zones
+from . import dispo_arbre as arbre, dispo_colonnes, dispo_fournies as fournies, dispositions, etapes, fenetres_os, floating, kease, largeurs, onglets_icones, panes, peek, rangement, units, vue_tournee, zones
 from .dispositions import START, base, complete, ferme, fermes, fenetre, find, noms, origine, ou, ouvre, ramene, rend, tabs, tete, tidy
 
 FILE = "disposition.json"
@@ -480,6 +480,21 @@ def montre_zone(k, on=True):
     commit(d)
 
 
+def mode_edit(on):
+    """On entre dans Edit, ou on en sort : la colonne qui ne tient que ses volets s'ouvre, ou se ferme"""
+    dispositions.absents.clear()
+    dispositions.absents.update(() if on else dispositions.EDIT)
+    if not _now:
+        return
+    d = a_jour()
+    seuls = [g for g, L in d["G"].items() if L and all(k in dispositions.EDIT for t in L for k in t[1])]
+    for g in seuls:
+        if on:
+            ouvre(d, g)
+    if seuls:
+        commit(d)
+
+
 def en_vue(k):
     """Ce volet est-il sous les yeux : sa zone ouverte, son onglet devant ?"""
     q = find(_now, k)
@@ -542,6 +557,7 @@ def register():
     panes.lieu[:] = [home, reveal]
     panes.veille.append(watch)
     panes.ouvert.append(_oublie)
+    panes.edit.append(mode_edit)
     panes.elargit.append(_elargit)
     floating.boutons.append(button)
     floating.titres.insert(0, nomme)
@@ -569,6 +585,7 @@ def unregister():
     panes.lieu.clear()
     panes.veille.remove(watch)
     panes.ouvert.remove(_oublie)
+    panes.edit.remove(mode_edit)
     panes.elargit.remove(_elargit)
     floating.boutons.remove(button)
     floating.titres.remove(nomme)

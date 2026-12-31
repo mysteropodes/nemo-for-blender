@@ -3,7 +3,7 @@ La zone de la timeline devient un éditeur de nœuds vide, sur lequel on dessine
 import time
 import bpy
 from bpy.app.handlers import persistent
-from . import edit_clips as ec, edit_film, edit_range as er, reperes
+from . import edit_clips as ec, edit_film, edit_range as er, panes, reperes
 from .edit_place import GOUTTIERE, Place, Vue
 from .edit_plan import trouve
 
@@ -252,6 +252,7 @@ def entre_mode(context):
     d = er.depart(context)
     context.window_manager.ak_edit = True
     _zones("NODE_EDITOR", "DOPESHEET_EDITOR", lambda a: not reperes.a_blender(a.spaces.active))
+    panes.mode_edit(True)
     i = next((e["id"] for e in d["edits"] if er.cible(e["id"]) == context.scene), None)
     E.update(vu=False, dernier=i, survol=None, geste=None, piocher=None)
     vue.ouvert, vue.e, vue.vise, sel[:] = None, 0.0, None, []
@@ -265,6 +266,7 @@ def quitte(context=None):
     context.window_manager.ak_edit = False
     vue.vise = None
     _zones("DOPESHEET_EDITOR", "NODE_EDITOR", ici)
+    panes.mode_edit(False)
 
 
 def dans_motion(context, s):
@@ -340,6 +342,7 @@ def _ouvert(*_a):
     if bpy.context.window_manager:
         bpy.context.window_manager.ak_edit = False
         _zones("DOPESHEET_EDITOR", "NODE_EDITOR", ici)
+        panes.mode_edit(False)
 
 
 HOOKS = (("depsgraph_update_post", _bouge), ("undo_post", _annule), ("redo_post", _annule), ("load_post", _ouvert), ("save_pre", _avant))

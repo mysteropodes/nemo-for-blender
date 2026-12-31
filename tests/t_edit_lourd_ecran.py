@@ -35,6 +35,10 @@ def debut():
 
 
 def bandes(): return [b for b in vig._bandes.values()]
+def promene():
+    """Le regard glisse sans arrêt : rien ne se lit pendant ce temps"""
+    M.vue.x += 3; M.redessine(); V["promene"] = V.get("promene", []) + [V["ouvre"]]
+def c_(): ok("rien ne se lit pendant qu'on se promène", V["promene"][2:] and len(set(V["promene"][2:])) == 1, V["promene"])
 def pretes(): return len(bandes()) == 2 and not any(b.reste for b in bandes())
 def c0(): ok("les deux vidéos lentes ont toutes leurs vignettes", pretes() and all(len(b.lus) == b.n for b in bandes()), [(b.img, len(b.lus), b.n) for b in bandes()]); ok("sans être rouvertes sans fin", V["ouvre"] <= sum(b.n for b in bandes()), V["ouvre"])
 
@@ -57,4 +61,4 @@ def sons_lents():
 def c2(): ok("les sons se montrent dès qu'ils sont lus, sans bouger la souris", V["sons"][:1] == [0] and V["sons"][-1:] == [50], V["sons"])
 
 
-lance([debut, rien, rien, quand(lambda: M.E["vu"], 2), quand(pretes, 2, 60), c0, quand(lambda: M.vue.vise is None, 2), de_loin, rien, rien, shot("de_loin"), c1, sons_lents, *[rien] * 9, c2])
+lance([debut, rien, rien, quand(lambda: M.E["vu"], 2), *[promene] * 20, c_, quand(pretes, 2, 60), c0, quand(lambda: M.vue.vise is None, 2), de_loin, rien, rien, shot("de_loin"), c1, sons_lents, *[rien] * 9, c2])
