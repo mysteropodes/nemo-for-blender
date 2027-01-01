@@ -1010,3 +1010,4 @@ p t_fractales vide
 p t_sans_kit fractales_plates
 p t_sans_kit fractales_volume
 f t_fractales_ecran
+l t_tout_garde
