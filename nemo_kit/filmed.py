@@ -15,7 +15,7 @@ from .precomp_opacite import BLOC, LOW
 from .reperes import SHOT
 from .units import T
 
-NAME, SIGN = "Nemo Kit – prise", "ak_film_signe"        # la scène qui filme ; ce dont elle a été faite
+NAME, SIGN = film_marques.PRISE, "ak_film_signe"        # la scène qui filme ; ce dont elle a été faite
 stale = []                                              # à appeler quand l'image d'une feuille n'est plus à jour : la vue s'y inscrit
 
 
@@ -156,10 +156,15 @@ def nearest(c, k, o):
 
 
 # ---------------------------------------------------------------- la scène qui filme
-def made(k, s, c):
+def reglee(s):
+    """Ce que la compo elle-même impose à l'image qu'on en filme, au-delà de ses calques"""
     r, e = s.render, s.eevee
     simple = lambda x: [str(getattr(x, p.identifier)) for p in x.bl_rna.properties if p.type in {"BOOLEAN", "INT", "FLOAT", "ENUM"} and not p.is_readonly and not getattr(p, "is_array", False)]
-    return json.dumps([sorted(o.session_uid for o in c.objects), [q.session_uid for q in c.children], s.name, s.camera.name if s.camera else "", s.world.name if s.world else "", r.engine, r.film_transparent, r.resolution_x, r.resolution_y, simple(e), film_effets.signe(c)])
+    return [s.name, s.camera.name if s.camera else "", s.world.name if s.world else "", r.engine, r.film_transparent, r.resolution_x, r.resolution_y, simple(e)]
+
+
+def made(k, s, c):
+    return json.dumps([sorted(o.session_uid for o in c.objects), [q.session_uid for q in c.children], *reglee(s), film_effets.signe(c)])
 
 
 def eye(k, s, c):

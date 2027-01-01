@@ -1,14 +1,13 @@
-"""L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, la tête de lecture qui avance, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage."""
+"""L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage."""
 import traceback
 import bpy
 from bpy.props import BoolProperty, IntProperty
-from . import apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, hors_cadre_garde, preferences, tc
+from . import apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, apercu_tete, hors_cadre_garde, preferences
 from .apercu_memoire import suites
-from .gfx import Pen, text, width
+from .gfx import Pen
 from .units import T, in_comp
 
-VERT, TETE = (.24, .80, .38), (.24, .80, .38, 1.0)
-NOIR = 0, 0, 0, 1
+VERT = .24, .80, .38
 _poignees, _dit = [], set()
 
 
@@ -33,6 +32,7 @@ def _dessus():
         s, at = bpy.context.scene, apercu_peint.ici(bpy.context)
         apercu_peint.montre(L["tex"], s, at)
         hors_cadre_garde.montre(s, at, L["f"], not L.get("tire"))
+        apercu_tete.montre(s, L["f"])
 
 
 @_sur
@@ -47,19 +47,8 @@ def _regle():
             x0, x1 = t.x_of(r, a), t.x_of(r, b + 1)
             if x1 > 0 and x0 < r.width:
                 p.rect(max(0, x0), haut - t.px(3), min(r.width, x1), haut, (*VERT, 1.0))
-    f = apercu_lecture.image()
-    if f is not None:
-        x = round(t.x_of(r, f))
-        p.rect(x, 0, x + max(1, t.px(1)), r.height, TETE)
-        if apercu_lecture.en_lecture():
-            p.tri((x - t.px(5), r.height), (x + t.px(6), r.height), (x + .5, r.height - t.px(8)), TETE)
-        else:                                           # on la tire : son temps la suit, dans une case comme celle de Blender
-            q = tc.show(c.scene, f)
-            m = width(q, t.px(10)) / 2 + t.px(5)
-            p.rect(x - m, r.height - t.px(20), x + m, r.height - t.px(3), TETE, t.px(4))
-            p.flush()
-            text(x, r.height - t.px(15), q, t.px(10), NOIR, center=True)
     p.flush()
+    apercu_tete.montre(c.scene, apercu_lecture.image())
 
 
 # ---------------------------------------------------------------- la souris qui bouge arrête le remplissage

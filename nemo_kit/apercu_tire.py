@@ -1,6 +1,6 @@
 """L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_lecture, tete_butee, voir
+from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_tete, tete_butee, voir
 from .tempo import holds
 from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
@@ -92,6 +92,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
         apercu_garde._vie["lit"] = False
 
     def modal(self, context, event):
+        apercu_tete.rend()
         L = apercu_lecture._lit
         if L.get("scene") != context.scene.session_uid or not L.get("tire"):       # un autre projet, une autre compo : il n'y a plus rien à rejoindre
             self.cancel(context)

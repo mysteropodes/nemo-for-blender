@@ -4,9 +4,8 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cadre, apercu_cles, apercu_course, apercu_moteur, apercu_objectif, fusion_tranches, fusion_vue, ombres
+from . import anim2d, apercu_cadre, apercu_cles, apercu_course, apercu_moteur, apercu_objectif, film_apercu, fusion_tranches, fusion_vue, ombres
 from .comp import frame
-from .filmed import films
 from .units import in_comp
 
 _gpu = {}                                               # nuanceurs et toiles de travail
@@ -55,7 +54,7 @@ def regard(scene, at):
         return None                                     # l'instantané se montre à la place de la compo ; la zone cible n'en calcule qu'un morceau
     montre = [(k, getattr(sp, k)) for k in dir(sp) if k.startswith("show_object_viewport_")]
     dit = apercu_moteur.nom(scene)
-    return dit + repr((_vide(scene), [q for q in _lit(sp.shading) if q[0] != "use_compositor"], apercu_cadre.DESSOUS.reglage(sp), montre, sp.local_view is not None, sp.use_local_collections, sp.use_render_border, sp.clip_start, sp.clip_end,
+    return dit + repr((film_apercu.regard(scene), _vide(scene), [q for q in _lit(sp.shading) if q[0] != "use_compositor"], apercu_cadre.DESSOUS.reglage(sp), montre, sp.local_view is not None, sp.use_local_collections, sp.use_render_border, sp.clip_start, sp.clip_end,
                  bpy.context.preferences.system.anisotropic_filter))
 
 
@@ -144,7 +143,7 @@ def _chez_soi():
     """Chaque fenêtre a ses toiles : celles faites pendant qu'une autre était active ne servent pas ici"""
     f = gpu.state.active_framebuffer_get()
     if _gpu.get("fenetre") is not f:
-        for k in ("toiles", "effets", "toile", "avant"):
+        for k in ("toiles", "effets", "toile", "avant", "films"):
             _gpu.pop(k, None)
         _gpu["fenetre"] = f
 
@@ -242,12 +241,18 @@ def _fond(scene, at, n):
     return True
 
 
+def filme(scene, at, n):
+    """Les compos posées « par leur caméra » se filment à l'image où l'on est"""
+    film_apercu.prend(scene, at, n, _gpu.setdefault("films", {}))
+
+
 def _va(scene, at, f, n):
     """Amène la compo à l'image f, calques, vue et modes de fusion compris. False : pas possible maintenant"""
     if scene.frame_current != f or scene.frame_subframe:
         scene.frame_set(f)
     else:
         at[0].view_layer.update()
+    filme(scene, at, n)
     at[3].region_3d.update()                            # la caméra a pu bouger, ou changer d'échelle : la vue ne le sait qu'à son prochain dessin
     return _fond(scene, at, n)
 
@@ -320,7 +325,8 @@ def ailleurs(scene, at, longue=True, pour=""):
     """Le temps de prendre des images ailleurs : la compo revient ensuite où elle était, et la vue n'a rien vu passer. longue, pour : voir apercu_moteur.seance"""
     ici, sous = scene.frame_current, scene.frame_subframe
     _chez_soi()
-    with apercu_cles.muet(), anim2d.comme_lu(scene, at[0].view_layer), _a_part():
+    at[0].view_layer.update()                           # ce que Blender a encore à signaler, avant qu'on cesse de l'écouter
+    with apercu_cles.muet(), anim2d.comme_lu(scene, at[0].view_layer), _a_part(), film_apercu.a_part(_gpu.setdefault("films", {})):
         try:
             apercu_moteur.seance(scene, longue, pour)
             yield
@@ -333,8 +339,8 @@ def ailleurs(scene, at, longue=True, pour=""):
 
 def permis(scene):
     """La compo peut-elle se garder telle qu'elle est affichée ? (lieu, regard), ou None"""
-    if bpy.app.background or not in_comp(scene) or not (bpy.context.mode == "OBJECT" or scene.ak_2d and "GREASE_PENCIL" in bpy.context.mode) or films(scene):
-        return None                                     # une compo « par sa caméra » se dessine avec la vue (film_vue.py) : hors d'elle, son image serait celle d'avant
+    if bpy.app.background or not in_comp(scene) or not (bpy.context.mode == "OBJECT" or scene.ak_2d and "GREASE_PENCIL" in bpy.context.mode):
+        return None
     at = place(scene)
     q = at and regard(scene, at)
     return (at, q) if q else None

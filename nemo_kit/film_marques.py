@@ -4,6 +4,7 @@ from . import dossier
 from .comp_lu import comp_of
 
 FILM, SHEET = "ak_filme", "ak_feuille"                 # sur le contrôle d'une compo posée : filmée par sa propre caméra ; la feuille où se pose son image
+PRISE = "Nemo Kit – prise"                              # début du nom de la scène qui filme, et de l'image qu'elle remplit
 BARE = "ak_nu"                                          # sur une scène de passage : la feuille d'une compo filmée se dessine pleine
 
 _S = []                                                 # l'atelier qui les filme : il s'inscrit ici de lui-même, voir filmed.py
@@ -49,3 +50,8 @@ def films(scene):
                 out.append(k)
     walk(scene.collection)
     return out
+
+
+def mondes(scene):
+    """Les décors des compos filmées : rien d'autre, dans cette compo, ne dit qu'ils s'y voient"""
+    return {s.world for s in (comp_of(k) for k in films(scene)) if s.world is not None}

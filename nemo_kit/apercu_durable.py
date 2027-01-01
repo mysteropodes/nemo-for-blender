@@ -3,7 +3,7 @@ la version du kit, celle de Blender, la carte graphique, et la date des fichiers
 import os
 import time
 import bpy
-from . import apercu_cles
+from . import apercu_cles, film_marques
 
 SUITE = 4000                                            # au-delà, regarder la date de chaque fichier d'une suite d'images coûterait plus que le cache ne rapporte
 _etat = {"ouvert": time.time(), "monde": None}
@@ -69,7 +69,7 @@ def _emballe(x):
 
 def cles(scene, vl, a, b, vue):
     """{image: nom durable} de a à b. Les images dont on doute n'y sont pas"""
-    X, todo = {}, [scene, *scene.objects]
+    X, todo = {}, [scene, *scene.objects, *film_marques.mondes(scene)]
     while todo:
         x = todo.pop()
         f = apercu_cles.fiche(x.session_uid)

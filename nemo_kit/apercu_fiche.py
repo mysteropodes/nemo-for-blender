@@ -5,7 +5,7 @@ import os
 import re
 import bpy
 import numpy as np
-from . import apercu_lus, fusion_ordre, jeu, tl_vue
+from . import apercu_lus, comp_lu, film_marques, fusion_ordre, jeu, tl_vue
 from .paint import MOD as ENCRE
 from .units import T
 
@@ -32,7 +32,8 @@ SAUF = {
     "ImageUser": {"frame_current"},
     "NodeLink": {"from_node", "to_node", "from_socket", "to_socket"},
     "NodeTree": {"name", "view_center", "annotation", "grease_pencil", "active_input", "active_output"},
-    "Node": {"select", "show_options", "show_preview", "show_texture", "location", "location_absolute", "width", "height", "dimensions", "internal_links", "color", "use_custom_color", "color_tag", "parent", "active_index", "active_item"},
+    "Node": {"select", "show_options", "show_preview", "show_texture", "location", "location_absolute", "width", "height", "dimensions", "internal_links", "color", "use_custom_color", "color_tag", "parent", "active_index", "active_item",
+             "label", "hide", "warning_propagation", "panel_states", "bl_label", "bl_description", "bl_icon", "bl_width_default", "bl_width_min", "bl_width_max", "bl_height_default", "bl_height_min", "bl_height_max"},
     "NodeSocket": {"node", "show_expanded", "description", "is_linked", "hide_value", "link_limit"},
     "Modifier": {"show_expanded", "is_active", "execution_time", "use_pin_to_last"},
     "Constraint": {"show_expanded", "active", "error_location", "error_rotation"},
@@ -40,7 +41,7 @@ SAUF = {
     "ID": {"name"},
 }
 JEU = jeu.VIEW, jeu.PRINT                               # ce que la timeline dit aux dessins d'un jeu : la durée et l'œil comptent déjà par ailleurs
-SOUS = {"ak_courbes", "ak_marques", "ak_marques_calque", "ak_tempo_poses", tl_vue.HID, tl_vue.LOOK, *JEU, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_fondu_a", "ak_fondu_z", "ak_fondu_debut", "ak_fondu_fin", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
+SOUS = {comp_lu.OF, "ak_courbes", "ak_marques", "ak_marques_calque", "ak_tempo_poses", tl_vue.HID, tl_vue.LOOK, *JEU, fusion_ordre.VIEW, fusion_ordre.EXACT, "cycles", "ak_vis", "ak_db", "ak_fondu_a", "ak_fondu_z", "ak_fondu_debut", "ak_fondu_fin", "ak_natif", "ak_flou_vu", "ak_verrou", "ak_sid", "ak_fxs", "ak_shy", "ak_cp_pas", "ak_duree", "ak_entree", "ak_sortie", "ak_visible"}       # qui se voit et quand : voir apercu_cles.visibles
 LOURDS = {"Mesh": {"vertices", "edges", "loops", "polygons", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "attributes", "color_attributes", "uv_layers", "vertex_colors", "uv_layer_clone", "uv_layer_stencil", "vertex_layers_float"},
           "GreasePencilLayer": {"frames"}, "GreasePencil": {"layers", "layer_groups", "root_nodes", "attributes", "color_attributes"}, "Curve": {"splines"}, "Key": {"key_blocks", "reference_key"}, "Curves": {"points", "curves", "attributes", "color_attributes", "position_data"}, "PointCloud": {"points", "attributes", "color_attributes"}}
 CHEMINS = {"filepath", "filepath_raw"}
@@ -211,7 +212,7 @@ class _Lecture:
                 if v is not None:
                     self.pointe(x, nom, v, fond)
             elif sorte == "COLLECTION":
-                self.liste(nom, v, fond)
+                (isinstance(x, _ARBRE) and _PRESSES.get(nom) or _Lecture.liste)(self, nom, v, fond)
             else:
                 v = _plat(v) if tableau else tuple(sorted(v)) if isinstance(v, set) else v
                 if nom in CHEMINS and v[:1] != "<":     # enregistrer le projet, ou le déplacer, récrit les chemins : c'est le même fichier
@@ -250,11 +251,32 @@ class _Lecture:
             elif isinstance(q, bpy.types.bpy_struct):
                 self.lit(q, fond + 1)
 
+    def prises(self, nom, L, _fond):
+        """Les prises d'un nœud : il y en a des centaines par matière, et seule leur valeur compte"""
+        mots = self.mots
+        mots.append((nom, len(L)))
+        for q in L:
+            v = getattr(q, "default_value", None)
+            if isinstance(v, bpy.types.ID):
+                self.renvoi("", v)
+                continue
+            if hasattr(v, "__len__") and not isinstance(v, str):
+                v = _plat(v)
+            mots.append((q.type, self.libre(q.as_pointer(), "default_value", v) if self.vifs else v))
+
+    def branchements(self, nom, L, _fond):
+        """Les liens d'un arbre de nœuds"""
+        self.mots.append((nom, [(q.from_node.name, q.from_socket.identifier, q.to_node.name, q.to_socket.identifier, q.is_muted) for q in L]))
+
     def propres(self, x, p):
         """Les propriétés que le kit, un script ou l'utilisateur a ajoutées"""
+        k = x.bl_rna.identifier
+        if k in _nues:
+            return
         try:
             L = list(x.items())
-        except (TypeError, AttributeError):
+        except (TypeError, AttributeError):             # cette sorte de chose n'en a jamais
+            _nues.add(k)
             return
         for n, v in L:
             if n in SOUS:
@@ -270,9 +292,7 @@ class _Lecture:
 
     def special(self, x, k):
         t = bpy.types
-        if isinstance(x, t.NodeLink):
-            self.mots.append((x.from_node.name, x.from_socket.identifier, x.to_node.name, x.to_socket.identifier))
-        elif isinstance(x, t.Node):
+        if isinstance(x, t.Node):
             self.temps |= x.type in TEMPS or "SceneTime" in x.bl_idname or "NodeTime" in x.bl_idname
             if x.bl_idname == "ShaderNodeAttribute" and x.attribute_type == "VIEW_LAYER":
                 apercu_lus.note_nom(x.attribute_name)
@@ -330,6 +350,28 @@ class _Lecture:
         for c in g.layers:
             self.lit(c, 6)
             self.cases.append(sorted((f.frame_number, bref(_attributs(f.drawing.attributes)) if f.drawing else b"") for f in c.frames))
+
+
+_ARBRE = bpy.types.Node, bpy.types.NodeTree
+_PRESSES = {"inputs": _Lecture.prises, "outputs": _Lecture.prises, "links": _Lecture.branchements}
+_nues = set()
+
+
+def legere(x):
+    """Ce qui peut changer dans une matière, un décor ou un arbre de nœuds cachés sans que Blender signale un nœud retouché : ses propres réglages, ses courbes et ses pilotes"""
+    L = _Lecture(x)
+    for nom, sorte, tableau, _a in _reglages(x):
+        if sorte not in {"POINTER", "COLLECTION"}:
+            v = getattr(x, nom)
+            L.mots.append(_plat(v) if tableau else v)
+    L.propres(x, 0)
+    for y in (x, getattr(x, "node_tree", None)):
+        ad = y.animation_data if y is not None else None
+        if ad is not None:
+            L.mots += [(fc.data_path, fc.array_index, fc.mute, entier(fc), [(m.type, m.mute, repr(_simple(m))) for m in fc.modifiers]) for fc in T().curves_of(y)]
+            L.mots += [(d.data_path, d.array_index, d.mute, d.driver.type, d.driver.expression, [(v.name, [(t.id.session_uid if t.id else 0, t.data_path) for t in v.targets]) for v in d.driver.variables]) for d in ad.drivers]
+            L.mots.append(len(ad.nla_tracks))
+    return bref(L.mots)
 
 
 def _simple(x):
@@ -428,6 +470,7 @@ def _montres(F, a, b):
 def fiche(x, a, b, mots=False):
     """La fiche de x, ses courbes suivies de l'image a à l'image b. mots : garde aussi tout ce qui a été lu, pour les essais"""
     L = _Lecture(x)
+    prise = isinstance(x, bpy.types.Image) and x.name.startswith(film_marques.PRISE)      # remplie par la vue : ce qu'elle filme est lu à sa place
     L.anime(x)
     if getattr(x, "type", "") == "GREASEPENCIL" and x.modifiers.get(ENCRE):     # montré ou non pendant qu'on dessine ; à la lecture, toujours
         L.vifs.add((x.modifiers[ENCRE].as_pointer(), "show_viewport"))
@@ -435,9 +478,9 @@ def fiche(x, a, b, mots=False):
         for fc in T().curves_of(x) if hasattr(x, "fcurves") else ():
             L.mots.append(entier(fc))
         L.temps = True
-    else:
+    elif not prise:
         L.lit(x)
-    if isinstance(x, bpy.types.Image):
+    if isinstance(x, bpy.types.Image) and not prise:
         L.mots.append(_contenu(x))
     f = Fiche()
     C = [(fc.data_path, fc.array_index, *suit(fc, a, b)) for fc in L.courbes]
@@ -448,5 +491,5 @@ def fiche(x, a, b, mots=False):
     f.table = np.concatenate(T_, 1) if T_ else None
     f.refs = {r for r in L.refs if r is not None and r != x and not (r.name.startswith(fusion_ordre.NAME))}
     f.temps, f.histoire, f.greffes, f.mots = L.temps, L.histoire, L.greffes, L.mots if mots else None
-    f.film = isinstance(x, bpy.types.Image) and x.source in {"MOVIE", "SEQUENCE"}
+    f.film = prise or isinstance(x, bpy.types.Image) and x.source in {"MOVIE", "SEQUENCE"}
     return f

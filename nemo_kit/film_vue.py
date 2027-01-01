@@ -3,7 +3,7 @@ import math
 import traceback
 import bpy
 import gpu
-from . import comp_lu, dossier, film_pile, filmed, fusion_ordre, fusion_tranches, fusion_vue, mips, units
+from . import apercu_cles, comp_lu, dossier, film_pile, filmed, fusion_ordre, fusion_tranches, fusion_vue, mips, units
 from .filmed import films, made, picture, roll, throw
 from .film_marques import SHEET
 from .fusion_ordre import TEMP
@@ -54,7 +54,14 @@ def _prepare():
     scene = bpy.context.scene
     if bpy.app.is_job_running("RENDER") or not in_comp(scene) or units.gesture():
         return .2 if units.gesture() else None
-    K, S = [k for k in films(scene) if k.get(SHEET) is not None], shots()
+    K = [k for k in films(scene) if k.get(SHEET) is not None]
+    prepare(scene, K, {k: _look["size"].get(k.name) for k in K})
+    refresh()
+
+
+def prepare(scene, K, tailles):
+    """Les scènes qui filment ces compos, et l'image de chaque feuille à sa taille"""
+    S = shots()
     for t in [t for t in bpy.data.scenes if SHOT in t and not t.name.startswith(TEMP) and t[SHOT] not in K]:
         _jette(t)
     for k in K:
@@ -64,13 +71,12 @@ def _prepare():
             t = None
         if t is None:
             t = roll(k)
-        img, size = picture(k[SHEET]), _look["size"].get(k.name)
+        img, size = picture(k[SHEET]), tailles[k]
         if size and tuple(img.size) != size:
             img.scale(*size)
     _wind(scene)
     for k, t in shots().items():
         film_pile.prepare(t, tuple(picture(k[SHEET]).size))
-    refresh()
 
 
 def _jette(t):
@@ -207,7 +213,7 @@ def _seen():
 @bpy.app.handlers.persistent
 def _watch(scene, dg=None):
     """L'origine est retouchée dans une autre fenêtre"""
-    if not bpy.app.background and dg is not None and _look.get("scene") and hasattr(scene, "objects") and not backstage(scene) and scene.name != _look["scene"] and any(u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading for u in dg.updates):
+    if not bpy.app.background and dg is not None and _look.get("scene") and not apercu_cles.en_sourdine() and hasattr(scene, "objects") and not backstage(scene) and scene.name != _look["scene"] and any(u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading for u in dg.updates):
         refresh()
 
 
@@ -215,7 +221,8 @@ def _watch(scene, dg=None):
 def _frame(scene, *_a):
     if not bpy.app.background and not backstage(scene) and in_comp(scene) and any(SHOT in t for t in bpy.data.scenes) and not bpy.app.is_job_running("RENDER"):
         _wind(scene)
-        refresh()
+        if not apercu_cles.en_sourdine():               # l'aperçu change d'image pour lui-même, et remet tout en place (film_apercu.py)
+            refresh()
 
 
 @bpy.app.handlers.persistent
