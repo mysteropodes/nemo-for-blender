@@ -6,7 +6,7 @@ import bpy
 import gpu
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, StringProperty
 from gpu_extras.batch import batch_for_shader
-from . import apercu_lecture, blur, canvas, fx_echelle, ombres, reperes, sound, units, vues3d
+from . import apercu_lecture, blur, canvas, fx_echelle, hors_cadre, ombres, reperes, sound, units, vue_figee_etat, vues3d
 from .comp import PX, comp_camera, frame, size_units
 from .units import T, in_comp
 from .vue_prise import adapte, grandeur, milieu, scaled
@@ -150,7 +150,7 @@ def _draw():
         ch = [q[0] for q in CHANNELS].index(s.ak_channel)
         opt = [ch, 2 ** s.ak_exposure, float(s.ak_alpha), ("NONE", "GRAY", "HARD", "DARK").index(s.ak_flot.look) if s.ak_2d else 0]
         old = s.ak_see_shot and _shot
-        pic = _shot if old else (_picture(c), _seen(f, turn, size)) if ch or s.ak_exposure or s.ak_alpha or opt[3] else None
+        pic = _shot if old else (_picture(c), _seen(f, turn, size)) if (ch or s.ak_exposure or s.ak_alpha or opt[3]) and not vue_figee_etat.figee(c.area) else None
         with turn.draw():
             if pic:
                 _paint(pic[0].texture_color, pic[1], f, opt[:2] + [0 if old else opt[2], opt[3]])
@@ -254,7 +254,7 @@ class AK_OT_viewer(bpy.types.Operator):
     def execute(self, context):
         global _take
         s, (a, _reg, _r3), v = context.scene, window(context), self.value
-        sp, cam = a.spaces.active, comp_camera(s)
+        sp = a.spaces.active
         if self.do == "zoom":
             if v == "FIT" and _r3.view_perspective != "CAMERA":
                 adapte(a, _reg, _r3, *size_units(s))
@@ -266,7 +266,7 @@ class AK_OT_viewer(bpy.types.Operator):
         elif self.do == "res":
             s.render.preview_pixel_size = v
         elif self.do == "fast":
-            sp.shading.type = "WIREFRAME" if v == "WIRE" else "MATERIAL"
+            vue_figee_etat.regle(a, "WIREFRAME" if v == "WIRE" else "MATERIAL")
             s.eevee.taa_samples = 1 if v == "DRAFT" else 16
         elif self.do == "alpha":
             s.ak_alpha = s.render.film_transparent = not s.ak_alpha
@@ -293,8 +293,8 @@ class AK_OT_viewer(bpy.types.Operator):
             if _shot is None and not s.ak_see_shot:
                 self.report({"INFO"}, "Prendre d'abord un instantané (Maj+F5)")
             s.ak_see_shot = not s.ak_see_shot and _shot is not None
-        elif self.do == "wide" and cam:
-            cam.data.show_passepartout = not cam.data.show_passepartout
+        elif self.do == "wide":
+            hors_cadre.bascule(s)
         elif self.do == "frames":
             s.ak_frames = not s.ak_frames
         a.tag_redraw()
@@ -324,8 +324,7 @@ def _res(l, context):
 
 
 def mode(context):
-    sp = window(context)[0].spaces.active
-    return "WIRE" if sp.shading.type == "WIREFRAME" else "DRAFT" if context.scene.eevee.taa_samples == 1 else "FULL"
+    return "WIRE" if vue_figee_etat.genre(window(context)[0]) == "WIREFRAME" else "DRAFT" if context.scene.eevee.taa_samples == 1 else "FULL"
 
 
 def _fast(l, context):
@@ -367,7 +366,7 @@ def menu_vue(r, vue, serre):
 
 def _plus(l, context):
     """Ce qui ne tient pas dans une barre étroite"""
-    s, sp, cam = context.scene, window(context)[0].spaces.active, comp_camera(context.scene)
+    s, sp = context.scene, window(context)[0].spaces.active
     l.menu("AK_MT_v_fast")
     for do, t, on in (("alpha", "Grille de transparence", s.ak_alpha), ("floor", "Sol 3D", floor(sp)), ("paths", "Trajectoires et poignées", sp.overlay.show_overlays), ("roi", "Zone cible", s.render.use_border)):
         _op(l, do, "", t, native="CHECKBOX_HLT" if on else "CHECKBOX_DEHLT")
@@ -377,7 +376,7 @@ def _plus(l, context):
     l.separator()
     _op(l, "shot", "", "Prendre un instantané")
     _op(l, "see", "", "Montrer l'instantané", native="CHECKBOX_HLT" if s.ak_see_shot else "CHECKBOX_DEHLT")
-    _op(l, "wide", "", "Voir autour de la compo", native="CHECKBOX_HLT" if cam and not cam.data.show_passepartout else "CHECKBOX_DEHLT")
+    _op(l, "wide", "", "Voir autour de la compo", native="CHECKBOX_HLT" if hors_cadre.montre(s) else "CHECKBOX_DEHLT")
     l.separator()
     l.prop(s, "ak_exposure", text="Exposition")
     _op(l, "expo0", "", "Remettre l'exposition à zéro")
@@ -422,8 +421,7 @@ def bar(self, context):
         r = l.row(align=True)
         _op(r, "shot", icon="v_shot")
         _op(r, "see", icon="v_see", depress=s.ak_see_shot)
-        cam = comp_camera(s)
-        _op(r, "wide", icon="v_wide", depress=bool(cam and not cam.data.show_passepartout))
+        _op(r, "wide", icon="v_wide", depress=hors_cadre.montre(s))
     l.separator_spacer()
     r = l.row(align=True)
     q = r.row()

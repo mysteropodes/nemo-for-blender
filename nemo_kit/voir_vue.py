@@ -6,7 +6,7 @@ import bpy
 import blf
 import gpu
 from bpy.props import EnumProperty, StringProperty
-from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, exprs, floating, gfx, voir, voir_barre, voir_image, voir_place, vues3d, vues3d_calques
+from . import apercu_cadre, apercu_garde, apercu_image, comp_layer, comp_ui, dispo_arbre, docking, exprs, floating, gfx, voir, voir_barre, voir_image, voir_place, vue_figee, vues3d, vues3d_calques
 from .dispositions import ferme, ou
 from .fusion_ordre import NAME
 from .reperes import gesture
@@ -89,8 +89,8 @@ def _tour():
     if not _vie["marche"]:
         return None
     wm, ici = bpy.context.window_manager, voir.ouverte()
-    if ici is None or bpy.app.is_job_running("RENDER") or apercu_garde._vie["lit"] or any(w.screen.is_animation_playing for w in wm.windows):
-        return .3                                       # pendant la lecture, toute la machine est pour la compo ouverte
+    if ici is None or vue_figee.suspendue() or bpy.app.is_job_running("RENDER") or apercu_garde._vie["lit"] or any(w.screen.is_animation_playing for w in wm.windows):
+        return .3                                       # vue suspendue, ou pendant la lecture : toute la machine est pour la compo ouverte
     t = time.perf_counter()
     if t < _vie["libre"]:
         return .02

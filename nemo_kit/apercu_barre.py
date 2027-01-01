@@ -2,7 +2,7 @@
 import traceback
 import bpy
 from bpy.props import BoolProperty, IntProperty
-from . import apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, preferences, tc
+from . import apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_moteur, apercu_peint, apercu_range, apercu_range_ui, hors_cadre_garde, preferences, tc
 from .apercu_memoire import suites
 from .gfx import Pen, text, width
 from .units import T, in_comp
@@ -30,7 +30,9 @@ def _dessus():
     """Après tout le reste : pendant la lecture, on ne voit que l'image"""
     L = apercu_lecture._lit
     if apercu_lecture.montre_ici(bpy.context.region) and L["scene"] == bpy.context.scene.session_uid:
-        apercu_peint.montre(L["tex"], bpy.context.scene, apercu_peint.ici(bpy.context))
+        s, at = bpy.context.scene, apercu_peint.ici(bpy.context)
+        apercu_peint.montre(L["tex"], s, at)
+        hors_cadre_garde.montre(s, at, L["f"], not L.get("tire"))
 
 
 @_sur

@@ -25,6 +25,12 @@ l t_comp_joue
 f nommer_ecran 1
 f nommer_ecran 2
 f viewer
+f vue_figee_ecran
+f hors_cadre_ecran simple
+f hors_cadre_ecran fusion
+f hors_cadre_ecran effet
+f hors_cadre_ecran tournee
+f hors_cadre_ecran 3d
 f regles
 f reperes_ecran
 l t_reperes
@@ -494,6 +500,7 @@ g dossiers
 g graphe
 g vue
 g affichage
+g autour
 g rendu
 g selection
 g formes

@@ -109,6 +109,7 @@ def place_camera(scene, mode):
         return cam
     if cam is None:
         cam = bpy.data.objects.new("Caméra compo", bpy.data.cameras.new("Caméra compo"))
+        cam.data.show_passepartout = all(q.data.show_passepartout for q in bpy.data.objects if q.type == "CAMERA" and q.get("ak_camera"))      # « Voir autour de la compo » vaut pour tout le projet
         cam["ak_camera"] = True
         scene.collection.objects.link(cam)
     elif mode == "2D" and cam.data.type == "PERSP":

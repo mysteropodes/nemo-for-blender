@@ -242,6 +242,8 @@ o.name = "Carte"
 | lui ajouter un effet | `O.fx_add(kind="lisere")` : aussi `dissout`, `torsion`, `remous`, `eclat` et les effets de couleur |
 | monter des plans à la suite, dans l'espace Edit | `a = nemo.montage("Ouverture", ["/chemin/titre.png", ("/chemin/plan.mp4", 2, 5), "/chemin/musique.wav"])`, avec `nemo.py` chargé comme plus haut : le titre, puis 5 secondes de la vidéo à partir de sa seconde 2, avec la musique dessous. On reçoit une compo, et chaque plan est un de ses calques. Le nom d'une compo marche aussi dans la liste |
 | relier des montages en un film | `f = nemo.film("Film", [a, b], transition="fondu", duree=1)` : les montages sont reliés par des flèches dans une zone, et le film s'ouvre. Transitions : `coupe`, `fondu`, `volet`, `iris`, `lames`, `eventail`, `paves`, `pousse`. Un montage change : le film suit une fois `nemo.kit("edit_faire").accorde()` lancé |
+| suspendre la vue pendant une longue série de changements, dans un Blender ouvert | `O.vue_figee(do="ON")`, puis `O.vue_figee(do="OFF")` : la compo garde son image entre les deux, comme avec Verr. Maj. Sans effet sur les rendus |
+| montrer ou cacher ce qui dépasse du cadre | `O.viewer(do="wide")`, avec la souris ou un contexte sur la vue de la compo |
 | ouvrir l'espace Edit | dans la fenêtre seulement : `O.edit()` ; `O.open_space(name="Motion")` rend la timeline |
 | exporter | `O.export(filepath="/chemin/film.mp4", kind="MP4")` |
 | exporter une suite d'images | `O.export(filepath="/chemin/plan", kind="PNG", image="EXR16")` : `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` ou `JPEG`, à partir de la 0.8.8 |
@@ -344,5 +346,7 @@ Le 30 décembre 2026, sous Linux, pour la version après la 0.8.9 : nettoyer une
 Le même jour, sous Linux, pour la même version : doser un effet et le limiter à une zone, une expression sur un objet 3D et un calque qui le suit, un tableau CSV lu par un texte, corriger une ancienne compo, sans fenêtre.
 
 Le 31 décembre 2026, sous Linux, pour la même version : `nemo.montage` et `nemo.film` avec une image, une vidéo rognée et un son, sans fenêtre.
+
+Le 1er janvier 2027, sous Linux, pour la version d'après : suspendre la vue et montrer ce qui dépasse du cadre, avec une fenêtre.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265 et WebM.

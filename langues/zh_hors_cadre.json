@@ -1,0 +1,21 @@
+{
+"Actualisation suspendue (menu Affichage pour reprendre)": "已暂停刷新（在“视图”菜单中恢复）",
+"Actualisation suspendue (Verr. Maj pour reprendre)": "已暂停刷新（按大写锁定键恢复）",
+"La compo garde l'image où elle en est : rien ne se recalcule tant que c'est coché. Verr. Maj fait pareil": "合成保持当前画面：勾选期间不再重新计算。大写锁定键效果相同",
+"Suspendre l'actualisation de la vue": "暂停视图刷新",
+"Verr. Maj suspend l'actualisation de la vue": "大写锁定键暂停视图刷新",
+"Tant que Verr. Maj est enfoncé, la compo garde la même image et rien ne se recalcule": "大写锁定开启期间，合成保持同一画面，不再重新计算",
+"Au-delà du cadre": "画框之外",
+"Ouvre le cadre": "打开画框",
+"Ce bouton montre ce qui dépasse de la compo. Le rendu, lui, s'arrête toujours au cadre.": "此按钮显示超出合成的部分。渲染始终止于画框。",
+"Sors le soleil": "把太阳移出去",
+"Tire-le hors du cadre : il reste visible, tu le retrouves et tu l'animes sans le perdre.": "把它拖出画框：它仍然可见，方便找到并制作动画。",
+"Suspends la vue": "暂停视图",
+"Appuie sur Verr. Maj, ou coche Suspendre l'actualisation dans le menu Affichage. Un trait rouge entoure la compo.": "按大写锁定键，或在“视图”菜单中勾选“暂停视图刷新”。合成周围会出现红线。",
+"Travaille sans attendre": "无需等待地工作",
+"Clique ailleurs dans la règle : la tête avance, l'image ne se recalcule pas.": "点击标尺的其他位置：播放头移动，画面不重新计算。",
+"Reprends": "恢复",
+"Appuie de nouveau sur Verr. Maj, ou décoche la commande du menu : la compo se remet à jour.": "再按一次大写锁定键，或取消菜单中的勾选：合成随即更新。",
+"Sur une compo lourde, suspends la vue, règle, puis reprends.": "合成较重时，先暂停视图，调整完再恢复。",
+"Voir autour de la compo, et suspendre la vue avec Verr. Maj": "查看合成周围，并用大写锁定键暂停视图"
+}

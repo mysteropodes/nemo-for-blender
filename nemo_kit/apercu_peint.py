@@ -3,7 +3,7 @@ import traceback
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import apercu_cadre, apercu_garde, apercu_image, apercu_objectif, canvas, viewer
+from . import apercu_cadre, apercu_garde, apercu_image, apercu_objectif, canvas, viewer, vue_figee_etat
 from .units import in_comp
 
 _nuanceur, _poignee = [], None
@@ -87,6 +87,8 @@ def _dessous():
     try:
         if in_comp(c.scene):
             apercu_image.vue_dessinee()
+            if vue_figee_etat.figee(c.area):            # elle a son image à elle
+                return
             t = apercu_garde.couverture()
             if t and not reglee(c.scene):
                 couvre(t, c.scene, ici(c))

@@ -43,7 +43,7 @@ Il faut **Blender 5.2 ou plus récent**, et rien d'autre, sur un Mac à puce App
 - **Un panneau Projet** qui range tes médias dans des dossiers, avec étiquettes de couleur, vignettes et recherche, et qui retrouve les fichiers déplacés.
 - **Expressions**, en JavaScript, avec 25 expressions prêtes et une ligne d'explication pour chaque mot du langage. **Scripts `.jsx`** aussi, mais tous ne marchent pas.
 
-**Des parcours guidés** dans Blender t'apprennent tout ça : 57 leçons courtes, dans le menu **Aide** d'une compo.
+**Des parcours guidés** dans Blender t'apprennent tout ça : 58 leçons courtes, dans le menu **Aide** d'une compo.
 
 **Tes projets s'ouvrent aussi sans Nemo Kit** : un fichier enregistré se lit et se rend dans un Blender ordinaire. [Ce qu'il faut savoir](docs/INSTALL.fr.md#ouvrir-un-projet-sans-nemo-kit).
 

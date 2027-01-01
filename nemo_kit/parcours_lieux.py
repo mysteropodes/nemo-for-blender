@@ -445,7 +445,7 @@ def effect(name):
     return line(name, f"{tl_rows.FX_ROW}{st[0][0]}", False)
 
 
-FOOT = {"zoom": (2, 88), "res": (90, 210), "alpha": (328, 350), "roi": (388, 410), "guides": (408, 430)}
+FOOT = {"zoom": (2, 88), "res": (90, 210), "alpha": (328, 350), "roi": (388, 410), "guides": (408, 430), "wide": (591, 613)}
 
 
 def footer(k):

@@ -1,6 +1,6 @@
 """Parcours guidés : ce qui entoure une leçon. Les leçons finies, les fenêtres, la vue à remettre comme avant, et le ménage de la compo d'exemple"""
 import bpy
-from . import comp, edit_mode, fichiers, pen_choix
+from . import comp, edit_mode, fichiers, pen_choix, vue_figee, vue_figee_etat
 
 FILE = "parcours.json"                                  # les leçons finies
 MARK = "ak_parcours"                                    # marque la compo d'exemple ; sa valeur : la compo d'où l'on vient
@@ -51,13 +51,13 @@ def keep_look(w):
     """Ce qu'il faut remettre après la leçon. Le mode Edit se ferme d'abord : les leçons ont besoin de la timeline"""
     edit = edit_mode.on()
     edit_mode.quitte()
-    out = {"edit": edit, "views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search", "ak_pre_search", "ak_txt_out", "ak_txt_by", "ak_txt_rayon", "ak_rig_mode") if hasattr(bpy.context.window_manager, k)}}
+    out = {"edit": edit, "main": vue_figee.demandee(), "views": {}, "tabs": {}, "plume": dict(pen_choix._dit), "wm": {k: getattr(bpy.context.window_manager, k) for k in ("ak_shape", "ak_solid", "ak_fx_search", "ak_pre_search", "ak_txt_out", "ak_txt_by", "ak_txt_rayon", "ak_rig_mode") if hasattr(bpy.context.window_manager, k)}}
     for q in windows():
         for a in q.screen.areas:
             if a.type == "VIEW_3D":
                 s, r3 = a.spaces.active, a.spaces.active.region_3d
                 out["views"][a.as_pointer()] = dict(persp=r3.view_perspective, zoom=r3.view_camera_zoom, off=tuple(r3.view_camera_offset), roll=getattr(r3, "view_camera_roll", None), rot=r3.view_rotation.copy(),
-                                                    at=r3.view_location.copy(), far=r3.view_distance, shade=s.shading.type, looks={k: getattr(s.overlay, k) for k in LOOKS if hasattr(s.overlay, k)})
+                                                    at=r3.view_location.copy(), far=r3.view_distance, shade=vue_figee_etat.genre(a), looks={k: getattr(s.overlay, k) for k in LOOKS if hasattr(s.overlay, k)})
             elif a.type == "DOPESHEET_EDITOR":
                 r = next(x for x in a.regions if x.type == "WINDOW")
                 if r.width > 1:
@@ -73,6 +73,7 @@ def keep_look(w):
 
 
 def put_look(d):
+    vue_figee.suspend(d["main"])
     edit_mode.quitte()
     pen_choix._dit.clear()
     pen_choix._dit.update(d["plume"])                   # Forme ou Masque
@@ -90,8 +91,7 @@ def put_look(d):
                 r3.view_camera_zoom, r3.view_camera_offset = v["zoom"], v["off"]
                 if v["roll"] is not None:
                     r3.view_camera_roll = v["roll"]
-                if s.shading.type != v["shade"]:
-                    s.shading.type = v["shade"]
+                vue_figee_etat.regle(a, v["shade"])
                 for k, x in v["looks"].items():
                     if getattr(s.overlay, k) != x:
                         setattr(s.overlay, k, x)

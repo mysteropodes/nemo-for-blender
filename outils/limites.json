@@ -2,6 +2,7 @@
  "etages": {
   "calcul": [
    "zones_feuille",
+   "verr_maj",
    "zones_paires",
    "palette_fichiers",
    "perspective",
@@ -545,6 +546,7 @@
    "voir_suivi",
    "vue_prise",
    "vue_tournee",
+   "vue_figee_etat",
    "jeu",
    "jeu_dessin",
    "jeu_os",
@@ -608,6 +610,10 @@
    "apercu_range_ui",
    "apercu_lecture",
    "apercu_peint",
+   "hors_cadre",
+   "parcours_lecons_vue",
+   "hors_cadre_garde",
+   "vue_figee",
    "apercu_tire",
    "arrange",
    "autre_projet_ops",

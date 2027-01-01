@@ -149,6 +149,13 @@ def _chez_soi():
         _gpu["fenetre"] = f
 
 
+def double(tex, taille):
+    """Une copie à garder de ce qui vient d'être dessiné : la toile, elle, ressert"""
+    t = _texture(taille)
+    _copie(tex, (0, 0), taille, t)
+    return t
+
+
 def rends(images):
     _libres.extend(images)
     images.clear()

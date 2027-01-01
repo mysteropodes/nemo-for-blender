@@ -10,6 +10,7 @@ RESERVE = Reserve(1 << 30)
 REPOS, SOIN, TOUR, TOT = .6, 2.5, .04, 1.2                        # secondes sans geste avant de remplir, puis avant d'affiner ; avant d'ouvrir une compo lourde au moteur 2D : TOT ; durée d'un passage : au-delà, la main revient à Blender
 VITE = ((.06, None), (.12, 4), (9e9, 1))                # une image qui prend plus que ça se fait d'abord en moins d'échantillons : 1, c'est la qualité de la lecture de Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
+A_COTE = []                                             # (le veut-on dans cette compo ? ; en calculer un de plus) : ce qui se garde en plus du cadre, une fois celui-ci prêt (hors_cadre_garde.py)
 _vie = {"geste": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0, "tete": (None, None, None)}
 
 
@@ -23,9 +24,16 @@ def actif():
     return bool(r and r.apercu)
 
 
-def limite():
+def total():
+    """La mémoire de l'aperçu, en octets"""
     r = reglages()
-    RESERVE.limite = r.apercu_memoire << 20 if r and r.apercu_memoire else apercu_range.memoire()
+    return r.apercu_memoire << 20 if r and r.apercu_memoire else apercu_range.memoire()
+
+
+def limite():
+    """Ce qu'en ont les images du cadre : le reste va à ce qui se garde à côté"""
+    q, s = total(), bpy.context.scene
+    RESERVE.limite = q * 3 // 4 if s and any(veut(s) for veut, _f in A_COTE) else q
     return RESERVE.limite
 
 
@@ -182,6 +190,9 @@ def _tour():
             if time.perf_counter() - _vie["ronde"] > 3:         # un raccourci, un script : rien ne l'a dit
                 _vie["ronde"] = time.perf_counter()
                 apercu_cles.ombre()
+            if any(veut(s) and une(s, p) for veut, une in A_COTE):
+                T().redraw()
+                return .004
             return .01 if apercu_range.une_de_plus(RESERVE, s, p) else .4        # rien d'autre à faire : ce qui est calculé se range sur le disque
         return _remplit(s, p, *q, soigne, depuis > TOT)
     except Exception:                                   # une panne d'aperçu ne doit pas revenir en boucle

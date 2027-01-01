@@ -32,6 +32,10 @@ class muet:
         _etat["muet"] = max(0, _etat["muet"] - 1)
 
 
+def en_sourdine():
+    return _etat["muet"] > 0
+
+
 def version():
     return _etat["version"]
 

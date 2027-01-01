@@ -242,6 +242,8 @@ o.name = "Card"
 | add an effect to it | `O.fx_add(kind="lisere")`: also `dissout`, `torsion`, `remous`, `eclat` and the color effects |
 | edit clips one after the other, in the Edit space | `a = nemo.montage("Opening", ["/path/title.png", ("/path/shot.mp4", 2, 5), "/path/music.wav"])`, with `nemo.py` loaded as above: the title, then 5 seconds of the video from its second 2, with the music underneath. It gives back a comp, and each clip is one of its layers. The name of a comp also works in the list |
 | link edits into a film | `f = nemo.film("Film", [a, b], transition="fondu", duree=1)`: the edits are linked by arrows in one area, and the film opens. Transitions: `coupe` (cut), `fondu` (crossfade), `volet` (wipe), `iris`, `lames` (slats), `eventail` (radial wipe), `paves` (blocks), `pousse` (push). Change an edit: the film follows once `nemo.kit("edit_faire").accorde()` has run |
+| pause the view during a long series of changes, in an open Blender | `O.vue_figee(do="ON")`, then `O.vue_figee(do="OFF")`: the comp keeps its picture in between, like with Caps Lock. Renders are not affected |
+| show or hide what goes past the frame | `O.viewer(do="wide")`, with the mouse or a context on the comp view |
 | open the Edit space | in the window only: `O.edit()`; `O.open_space(name="Motion")` goes back to the timeline |
 | export | `O.export(filepath="/path/film.mp4", kind="MP4")` |
 | export an image sequence | `O.export(filepath="/path/shot", kind="PNG", image="EXR16")`: `PNG8`, `PNG16`, `EXR16`, `EXR32`, `TIFF16` or `JPEG`, from 0.8.8 on |
@@ -344,5 +346,7 @@ On December 30, 2026, on Linux, for the version after 0.8.9: cleaning a voice, s
 The same day, on Linux, for the same version: set the strength and the zone of an effect, an expression on a 3D object and a layer that follows it, a CSV table read by a text, correct an older comp, without a window.
 
 On December 31, 2026, on Linux, for the same version: `nemo.montage` and `nemo.film` with an image, a trimmed video and a sound, without a window.
+
+On January 1, 2027, on Linux, for the version after: pausing the view and showing what goes past the frame, with a window.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265 and WebM.

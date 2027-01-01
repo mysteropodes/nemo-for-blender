@@ -1,6 +1,6 @@
 # Every file
 
-The 1025 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1031 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -137,6 +137,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `tl_survol.py` | Ce que la souris survole dans la liste de la timeline |
 | `track_math.py` | Les calculs du suivi : similitudes (déplacement, rotation, échelle) entre deux nuages de points, lissage, recadrage |
 | `traits_compares.py` | Comparer deux traits : place, forme, sens |
+| `verr_maj.py` | La touche Verr |
 | `voir_place.py` | Où ouvrir un viewer de plus : là où le plus petit de tous reste le plus grand |
 | `voix.py` | Quelle bouche pour quel son ? On écoute la voix par petits bouts : le niveau, le souffle, puis l'équilibre entre grave, médium et aigu, qui dit si la bouche est ouverte et si les lèvres avancent |
 | `vues3d.py` | Les vues 3D d'une compo, comme dans le menu d'After : la caméra, les six faces, et trois vues libres qu'on tourne |
@@ -634,6 +635,7 @@ The comp, its layers, the effects, the render.
 | `voir.py` | Les viewers en plus : ce que chacun montre |
 | `voir_image.py` | Les viewers en plus : l'image d'une compo qui n'est pas celle qu'on a ouverte, effets et modes de fusion compris |
 | `voir_suivi.py` | Pendant qu'on déplace un calque, les compos où il se montre le voient bouger tout de suite |
+| `vue_figee_etat.py` | Une vue figée ne calcule plus rien : Blender y dessine en fil de fer, sous l'image figée (vue_figee.py) |
 | `vue_prise.py` | Tenir un point de la compo sous la souris : pour zoomer dessus et pour tirer la vue, droite, tournée ou en miroir |
 | `vue_tournee.py` | Une vue tournée masque les calques d'effets qui ont une direction : le compositeur travaille à plat sur l'écran |
 | `web_temps.py` | Le temps d'un export Lottie : ce que lit chaque calque à chaque image de la compo, et quand il se voit |
@@ -811,6 +813,8 @@ Timeline, panels, menus, gestures, shortcuts.
 | `guides_decor.py` | Le décor en perspective dans la vue : une pièce, une rue ou un immeuble quadrillés, qu'on règle en tirant leurs coins, l'horizon et les points de fuite |
 | `guides_vue.py` | Changer de point de vue sur le décor en perspective : à hauteur d'œil, contre-plongée, plongée, vue d'en haut, cadre penché |
 | `headers.py` | En-têtes et barre d'outils d'After dans une compo |
+| `hors_cadre.py` | Voir ce qui dépasse du cadre de la compo, comme dans Nemo : les calques continuent autour, sur la couleur de la fenêtre |
+| `hors_cadre_garde.py` | Voir autour de la compo pendant la lecture de l'aperçu : le pourtour de chaque image, gardé lui aussi |
 | `index_ui.py` | Animer l'ordre des calques : le menu et les commandes de la propriété « Index » |
 | `ips.py` | Les images par seconde pendant la lecture, en haut à gauche de la compo, comme dans Resolve : un point vert tant que la lecture tient la cadence, rouge dès qu'elle en perd |
 | `jeu_ui.py` | Le volet « Jeu de dessins » : une vignette par dessin, le numéro et ses clés, l'os à suivre et la réglette des angles |
@@ -903,6 +907,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `parcours_lecons_vite.py` | Les leçons des parcours guidés, suite : les gestes rapides sur les calques et sur les effets |
 | `parcours_lecons_voix.py` | Une leçon des parcours guidés : nettoyer une voix, lui donner un timbre, revenir au son d'origine |
 | `parcours_lecons_volume.py` | Les leçons des parcours guidés, suite : une caméra entre des calques en profondeur, et un bras plié avec Shapper |
+| `parcours_lecons_vue.py` | La leçon sur la vue de la compo : voir ce qui dépasse du cadre, et suspendre l'actualisation le temps de régler |
 | `parcours_lieux.py` | Où se trouve chaque élément de l'interface, mesuré au moment du dessin : lignes, colonnes et clés de la timeline, calques de la compo, outils, volets, barres |
 | `parents_bulle.py` | La bulle de l'icône Parent : les parents d'un calque, la part de chacun, celui qui commande et la chaîne au-dessus |
 | `partage_option.py` | Travailler à plusieurs est une option, éteinte à l'installation |
@@ -1043,6 +1048,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `vitrine_images.py` | Les images des vitrines : pour les effets une planche d'images fixes, et pour chaque effet ou préréglage une petite planche de douze images qui bougent |
 | `voir_barre.py` | La barre du bas des viewers en plus, comme sous la compo : zoom, résolution, transparence, repères, couches, exposition, vue 3D |
 | `voir_vue.py` | Les viewers en plus, à l'écran : leur image, la barre du haut avec le cadenas, la souris, et le minuteur qui les tient à jour pendant qu'on travaille dans une autre compo |
+| `vue_figee.py` | Suspendre l'actualisation de la vue |
 | `vue_main.py` | Espace, comme dans After : tenue, la main apparaît et tirer déplace la vue ou la timeline ; relâchée sans avoir tiré, elle lance ou arrête la lecture |
 | `vue_timeline.py` | La timeline du kit sous une vue 3D : un bouton de l'en-tête de la vue l'ouvre en bas de cette vue, le clic suivant la referme |
 | `vues3d_calques.py` | Le contour des calques dans les vues 3D : de côté ou de dessus, un calque plat n'a pas d'épaisseur, on ne verrait rien |

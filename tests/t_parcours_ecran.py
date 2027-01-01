@@ -183,6 +183,7 @@ JEU = {
     "cadres": [cl(), flotte(), gl(-80, 0), gl(60, -40)],
     "cache": [menu(.4, .5, 28), gl(60, fx=.25), menu(.4, .5, 94), menu(.4, .5, -121)],
     "calque_effets": [nouveau("add_layer", kind="ADJUST"), clic_a(47, 98), [geste(lambda: tire(*milieu(0), 0, -40))], gl(-500), gl(-40)],
+    "autour": [cl(), gl(160, 40), [commande("vue_figee", do="ON")], cl(fx=.7), [commande("vue_figee", do="OFF")]],
     "dosage": [clic_a(224, 73), deroulant(192, 160, 20), [geste(lambda: tire(*a_(194, 200), 60, 0))], [geste(lambda: tire(*a_(194, 140), -40, 0))], clic_a(244, 159)],
     "gouttes": [clic_a(47, 98), gl(-150), [geste(lambda: tire(*a_(189, 90), 60, 0))], cl()],
     "texte_anime": [clic_a(74, 120), cl(), [*t("SPACE"), *cl()], clic_a(201, 45), clic_a(74, 142), cl()],
