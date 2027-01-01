@@ -80,10 +80,11 @@ def modele():
 def projet():
     d = os.path.join(OUT, "copie"); shutil.copytree(os.path.dirname(PROJET), d, ignore=lambda q, L: [n for n in L if n.endswith((".mp4", ".zip")) or n.endswith(".blend") and n != os.path.basename(PROJET)], dirs_exist_ok=True)
     import modeles_essai; m = tempfile.mkdtemp(); modeles_essai.objets(m); E["glb"] = os.path.join(m, "objets.glb")
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(d, os.path.basename(PROJET))); print("INFO compos", [s.name for s in comps()], flush=True)
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(d, os.path.basename(PROJET)), load_ui=False); print("INFO compos", [s.name for s in comps()], flush=True)
 def garni():
     AG.reglages().apercu = True; L = H.sample(comps(), min(3, len(comps())))
     for s in L: W().scene = s; modele()
+    ok("le film se voit par sa caméra, rendu", all(a.spaces.active.region_3d.view_perspective == "CAMERA" and a.spaces.active.shading.type in ("MATERIAL", "RENDERED") for a in W().screen.areas if a.type == "VIEW_3D"))
 GESTES = ((nouveau, 5), (met, 5), (ote, 4), (efface, 4), (mode, 4), (cle, 3), (change, 4), (annule, 4), (compose, 1), (lit, 2), *([(modele, 2)] if PROJET else []))
 def debut(): (projet if PROJET else deux)()
 def deux():

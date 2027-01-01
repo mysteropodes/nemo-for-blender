@@ -1,0 +1,35 @@
+"""L'aperçu d'un vrai projet, donné par USAGE_PROJET=<fichier.blend> : dans chaque compo, l'image de nos moteurs est celle de Blender, telle quelle puis avec un modèle 3D posé devant. Travaille sur une copie. Sans projet donné, rien à faire"""
+import os, shutil, sys, tempfile; sys.path.insert(0, os.path.dirname(__file__))
+from apercu_projets import *
+from apercu_aide import *
+import modeles_essai
+from bl_ext.user_default.nemo_kit import apercu_moteur as AM, modele3d
+PROJET, V = os.environ.get("USAGE_PROJET"), {"faux": [], "barre": [], "moteur": 0, "blender": {}}
+comps = lambda: [s for s in bpy.data.scenes if s.get("ak_compo") and "ak_scene_fx" not in s]
+def ouvre():
+    d = os.path.join(OUT, "copie"); shutil.copytree(os.path.dirname(PROJET), d, ignore=lambda q, L: [n for n in L if n.endswith((".mp4", ".zip")) or n.endswith(".blend") and n != os.path.basename(PROJET)], dirs_exist_ok=True)
+    m = tempfile.mkdtemp(); modeles_essai.objets(m); C["glb"] = m + "/objets.glb"; bpy.ops.wm.open_mainfile(filepath=os.path.join(d, os.path.basename(PROJET)), load_ui=False); AG.reglages().apercu = True; AG.REPOS = 1e9; C["compos"] = [s.name for s in comps()]
+def va(n, avec):
+    W().scene = bpy.data.scenes[n]
+    if avec: o, _ = modele3d.ajoute(bpy.context, C["glb"]); o.keyframe_insert("rotation_euler", frame=S().frame_start); o.rotation_euler.z = 3; o.keyframe_insert("rotation_euler", frame=S().frame_end)
+def regarde(n, avec):
+    recadre(); calme(); s = S(); q = n + (" + 3D" if avec else ""); a, b = s.frame_start, s.frame_end; F = [a + (b - a) * k // 6 for k in (1, 3, 5)]
+    if carte() is None: V["barre"].append(q)
+    L = []; f0 = AM.prend; AM.prend = lambda *z: (lambda t: (L.append(t is not None), t)[1])(f0(*z)); g = prises(F, 8); AM.prend = f0
+    if not g: print("INFO", q, "pas d'aperçu", flush=True); return
+    if not any(L): V["blender"][q] = AM.raison(s); print("INFO", q, "dessinée par Blender :", AM.raison(s), flush=True); return
+    V["moteur"] += 1; AG.reglages().apercu_moteur = False; v = prises(F, 8); AG.reglages().apercu_moteur = True
+    for f in F:
+        d = np.abs(g[f] - v[f]).max(2); net = float(np.abs(flou((g[f] - v[f]) / 255, 9)).max() * 255); bon = d.mean() < 4 and net < 40 and (d > 32).mean() < .02
+        print("INFO", "pareille" if bon else "AUTRE", q, f, "moyen", round(float(d.mean()), 2), "lissé", round(net, 1), "> 32 :", round(float((d > 32).mean() * 100), 2), "%", flush=True)
+        if not bon: V["faux"].append((q, f)); garde_image(f"{q}_{f}_moteur", g[f]); garde_image(f"{q}_{f}_blender", v[f])
+def suite():
+    """Les étapes se connaissent une fois le projet ouvert : une compo par passage"""
+    L = C.setdefault("reste", [(n, a) for a in (False, True) for n in C["compos"]]); k = C.get("temps", 0); C["temps"] = k + 1
+    if not L: return True
+    if k % 4 == 0: va(*L[0])
+    elif k % 4 == 3: regarde(*L.pop(0))
+    return False
+def bilan():
+    print("INFO par Blender", V["blender"], flush=True); ok("chaque image de nos moteurs est celle de Blender", not V["faux"], V["faux"]); ok("nos moteurs ont servi", V["moteur"] > 0, V["moteur"]); ok("chaque compo garde ses images (barre verte)", not V["barre"], V["barre"])
+lance([ouvre, rien, rien, quand(suite, 1, 3000), bilan] if PROJET else [lambda: ok("aucun projet donné : rien à comparer", True)], .2)

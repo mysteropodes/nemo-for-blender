@@ -1021,3 +1021,4 @@ f t_usage_ecran 1
 f t_usage_ecran 2
 f t_usage_ecran 3
 f t_usage_ecran 4
+f t_apercu_projet
