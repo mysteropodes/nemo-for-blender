@@ -118,12 +118,16 @@ def _faces(bouts, taille, garde, envers):
     return taille[garde].astype(np.uint32), bouts[n[np.repeat(garde, taille)]].astype(np.intp)
 
 
-def _sans_miettes(tailles, points):
-    if not len(tailles):
-        return tailles, points
+def grands(tailles, points):
+    """Ceux de ces contours qui se voient → (vrai ou faux pour chacun, leur premier point)"""
     debut = (np.cumsum(tailles) - tailles).astype(np.intp)
-    grand = (np.maximum.reduceat(points, debut) - np.minimum.reduceat(points, debut)).max(1) > MIETTE
-    return tailles[grand], points[np.repeat(grand, tailles)]
+    x, y = points.T.copy()                              # colonne par colonne : bien plus vite que les deux ensemble
+    return np.maximum(*(np.maximum.reduceat(q, debut) - np.minimum.reduceat(q, debut) for q in (x, y))) > MIETTE, debut
+
+
+def _sans_miettes(tailles, points):
+    grand = grands(tailles, points)[0] if len(tailles) else np.ones(0, bool)
+    return (tailles, points) if grand.all() else (tailles[grand], points[np.repeat(grand, tailles)])
 
 
 # ---------------------------------------------------------------- la surface
@@ -215,11 +219,27 @@ def _uv(m, xy, coins, bouts):
     return k.T if np.abs(P @ k - uv).max() < 1e-4 else None
 
 
+_notes = None                                           # le temps de prendre les formes, aucune matière ne change : ce qui s'en lit se garde (Montre)
+
+
+def _une_fois(calcule):
+    def lit(mat, *quoi):
+        if _notes is None or mat is None:
+            return calcule(mat, *quoi)
+        cle = calcule, mat.as_pointer(), *quoi
+        if cle not in _notes:
+            _notes[cle] = calcule(mat, *quoi)
+        return _notes[cle]
+    return lit
+
+
+@_une_fois
 def _lus(mat, sorte="GEOMETRY"):
     """Les attributs de surface que lit une matière, ou ceux de la copie (INSTANCER)"""
     return {n.attribute_name for n in mat.node_tree.nodes if n.type == "ATTRIBUTE" and n.attribute_type == sorte} if mat and mat.node_tree else set()
 
 
+@_une_fois
 def _images(mat):
     return bool(mat and mat.node_tree and any(n.type == "TEX_IMAGE" or n.type == "TEX_COORD" and n.outputs["UV"].is_linked for n in mat.node_tree.nodes))
 
@@ -240,22 +260,23 @@ def _maillage(o, m, place, sortie, copie=None, lu=None):
     aretes = _aretes(xyz[:, :2], bouts, debut, taille)
     plat = np.ptp(xyz[:, 2]) == 0                       # le cas d'un texte : la hauteur d'un seul point suffit
     s = o.material_slots
-    for r in np.unique(rangs).tolist():
+    for r in np.unique(rangs).tolist() if rangs.any() else [0]:
         mat = s[r].material if r < len(s) and (s[r].link == "OBJECT" or r >= len(m.materials) or m.materials[r] is None) else m.materials[r] if r < len(m.materials) else None
         mat = mat.original if mat else None
         propres = {COPIE + n: (copie or {}).get(n, o.get(n, 0.0)) for n in _lus(mat, "INSTANCER")}
         for garde, vu in _valeurs(lu, mat, rangs == r, bouts, debut, face):
-            coins = np.flatnonzero(garde[face])
+            images = _images(mat)
+            coins = None if plat and not images else np.flatnonzero(garde[face])
             z = xyz[:1, 2] if plat else xyz[bouts[coins], 2]
             if not plat and np.ptp(z) > refus.EPAISSEUR:
                 raise refus.Refus("forme qui n'est pas à plat")
             tailles, points = _sans_miettes(*contours(xyz[:, :2], aretes, garde))
             if len(tailles):
-                images, L = _images(mat), [n for n, v in vu.items() if v is None]
+                L = [n for n, v in vu.items() if v is None]
                 uv = _uv(m, xyz[:, :2], coins, bouts) if images else None
                 surface = Surface.prend(m, xyz[:, :2], garde, L) if L or images and (uv is None or place is not None) else None
                 sortie.append((mat, tailles, points, float(z.mean()), uv, vu | propres, surface))
-            elif np.ptp(xyz[bouts[coins], :2], axis=0).max() > MIETTE:
+            elif np.ptp(xyz[bouts[garde[face]], :2], axis=0).max() > MIETTE:
                 raise refus.Refus("forme en volume, sans bord")
     x, y = xyz[bouts, 0], xyz[bouts, 1]
     sortie.cadres.append((np.array((x.min(), y.min())), np.array((x.max(), y.max()))))
@@ -384,9 +405,13 @@ class Montre:
             o.hide_viewport = True
 
     def __enter__(self):
+        global _notes
         self.leve()
+        _notes = {}
 
     def __exit__(self, *_a):
+        global _notes
+        _notes = None
         self.rend()
 
 
