@@ -105,6 +105,7 @@ ok("cinq compos à regarder", all(n in B.scenes for n in IMAGES), [s.name for s 
 tri(); ref = images("avant"); va(B.scenes["Principale"]); sc.frame_set(7); C.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=lieu("un.blend")); C.view_layer.update()     # le premier enregistrement pose ce que le kit remettait à plus tard ; les images, elles, datent d'avant lui
 note("avant"); bpy.ops.wm.save_as_mainfile(filepath=lieu("un.blend")); C.view_layer.update(); note("garde")
+bpy.ops.wm.read_homefile(use_empty=True)                     # « fermé » : et la mémoire revient à ceux qui le rouvrent
 for p in ("lit1", "lit2"):
     r = subprocess.run([bpy.app.binary_path, "-b", "--python-exit-code", "3", "--python", os.path.abspath(__file__)], env={**os.environ, "AK_LIT": p}, capture_output=True, text=True, errors="replace"); ok(p + " : ouvert dans un Blender neuf", "FIN " + p in r.stdout, r.stdout[-1500:] + r.stderr[-1500:])
 def compare(nom, a, b):

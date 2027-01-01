@@ -6,6 +6,7 @@ import bpy
 SAUTE = {"rna_type", "bl_rna", "original", "is_evaluated", "session_uid", "users", "tag", "is_updated", "is_updated_data", "is_library_indirect", "name_full", "library", "library_weak_reference", "preview", "asset_data", "pixels", "bindcode", "has_data",
          "is_dirty", "is_missing", "depsgraph", "matrix_world", "matrix_basis", "matrix_local", "bound_box", "dimensions", "is_runtime_data", "loop_triangles", "loop_triangle_polygons", "corner_normals", "vertex_normals", "polygon_normals", "edges", "loops", "vertices", "polygons", "uv_layers", "color_attributes", "strokes", "dimensions_eval",
          "select", "select_control_point", "select_left_handle", "select_right_handle", "show_expanded", "warning_propagation", "objects_scene", "all_objects", "view_center", "location_absolute", "dimension", "fcurve_evaluated", "texspace_location", "texspace_size", "frame_duration", "storage_type", "node_warnings"}
+SESSION = {"ak_ambiance_de"}                            # un repère fait de numéros que Blender redonne à chaque ouverture ; les nœuds, eux, sont comparés
 HORS = {"all_ids", "window_managers", "screens", "workspaces", "libraries", "version", "file"}
 
 
@@ -47,7 +48,7 @@ def _propres(x, ou, out):
     try: K = list(x.keys())
     except (TypeError, AttributeError): return
     for k in K:
-        if k not in x.bl_rna.properties: out[f"{ou}[{k}]"] = _simple(x[k])
+        if k not in x.bl_rna.properties and k not in SESSION: out[f"{ou}[{k}]"] = _simple(x[k])
 
 
 def _lis(x, ou, out, vus):
@@ -57,6 +58,7 @@ def _lis(x, ou, out, vus):
     for n, sorte, chemin, depart in _fiche(x):
         try: v = getattr(x, n)
         except (AttributeError, TypeError, RuntimeError, UnicodeDecodeError): continue
+        if n == "file_format" and isinstance(x, bpy.types.Image): continue      # Blender l'apprend en lisant l'image
         if sorte == "POINTER":
             if v is None or n == "animation_data" and not (v.action or v.drivers or v.nla_tracks): continue      # des données d'animation vides
             if isinstance(v, bpy.types.ID) and not v.is_embedded_data: out[f"{ou}.{n}"] = _simple(v)
