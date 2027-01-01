@@ -76,8 +76,11 @@ def pas():
 def modele():
     """Un modèle 3D de plus dans la compo : des clés pour qu'il tourne"""
     if "glb" not in E: return "rien"
+    n = len(bpy.data.objects)
     with vue(): bpy.ops.nemo_kit.modele3d(filepath=E["glb"])
-    o = bpy.context.object; o.keyframe_insert("rotation_euler", frame=0); o.rotation_euler.z = 3; o.keyframe_insert("rotation_euler", frame=FIN_); pousse(); return o.name
+    o = bpy.context.object
+    if o is None or len(bpy.data.objects) == n: return "refusé"         # une compo qui montre une scène 3D : le kit dit de l'importer là-bas
+    o.keyframe_insert("rotation_euler", frame=0); o.rotation_euler.z = 3; o.keyframe_insert("rotation_euler", frame=FIN_); pousse(); return o.name
 def projet():
     d = os.path.join(OUT, "copie"); shutil.copytree(os.path.dirname(PROJET), d, ignore=lambda q, L: [n for n in L if n.endswith((".mp4", ".zip")) or n.endswith(".blend") and n != os.path.basename(PROJET)], dirs_exist_ok=True)
     import modeles_essai; m = tempfile.mkdtemp(); modeles_essai.objets(m); E["glb"] = os.path.join(m, "objets.glb")
