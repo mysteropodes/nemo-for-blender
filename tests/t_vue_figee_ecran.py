@@ -5,14 +5,15 @@ sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import lu, photo, zone, dessine
 from bl_ext.user_default.nemo_kit import apercu_image as AI, hors_cadre, verr_maj, vue_figee as VF, vue_figee_etat as E
+from bl_ext.user_default.nemo_kit.fusion_ordre import LIVE
 touche_ = [False]; verr_maj.enfoncee = lambda: touche_[0]
 VUE = lambda: A("VIEW_3D"); GENRE = lambda: VUE().spaces.active.shading.type
 n = {"prend": 0}; _vrai = AI.prend
 def compte(*a): n["prend"] += 1; return _vrai(*a)
 AI.prend = compte
 def monte():
-    compo(n=20, w=1280, h=720); ajoute("SOLID", "Fond", color=(.1, .12, .3)); ajoute("RECT", "Carré", color=(.9, .3, .1), s=.5, x=-4, y=1); ajoute("ELLIPSE", "Rond", color=(.1, .8, .5), s=.4, x=4, y=-1).active_material.ak_mode = "SCREEN"
-    bouge(O("Carré"), "location", (0, (-4, 1, 0)), (10, (4, 1, 0))); bpy.ops.object.select_all(action="DESELECT")
+    compo(n=20, w=1280, h=720); ajoute("SOLID", "Fond", color=(.1, .12, .3)); ajoute("RECT", "Carré", color=(.9, .3, .1), s=.5, x=-4, y=1); ajoute("ELLIPSE", "Rond", color=(.1, .8, .5), s=.4, x=4, y=-1).active_material.ak_mode = "SCREEN" if LIVE else "NORMAL"      # en 5.2, la vue vivante reste en Normal : seule l'image calculée a le mode
+    bouge(O("Carré"), "location", (0, (-4, 1, 0)), (10, (4, 1, 0))); bpy.ops.object.select_all(action="DESELECT"); S().frame_set(0)      # les clés viennent d'être posées : le carré est encore à la dernière
 def loin():
     with vue(): bpy.ops.nemo_kit.viewer(do="zoom", value="50")
 def press(v): return lambda: touche_.__setitem__(0, v)

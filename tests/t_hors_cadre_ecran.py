@@ -47,4 +47,4 @@ def compo_neuve():
 def autre(): n = compo_neuve(); ok("une compo neuve s'ouvre pareil", H.montre(n)); H.bascule(S()); ok("le bouton referme partout", not H.montre(S()) and not H.montre(n))
 R4 = [rien] * 4
 lance([monte, rien, rien, V("zoom", "50"), *([tourne] if P == "tournee" else []), *R4, *R4, voit("avant"), V("wide"), *R4, *R4, voit("autour"), juge,
-       *([garde, quand(lambda: len(HG.RESERVE) >= 10, 1, 90), lit, rien, rien, juge_lecture, *R4] if P == "simple" else []), autre], .25)
+       *([garde, quand(lambda: len(HG.RESERVE) >= 10, 1, 90), lit, rien, rien, juge_lecture, *R4] if P == "simple" else []), autre] if P != "tournee" or canvas.READY else [lambda: print("A PART vue tournée | ce Blender ne sait pas tourner la vue d'une caméra", flush=True)], .25)
