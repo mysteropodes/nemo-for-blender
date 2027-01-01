@@ -64,6 +64,7 @@
 - **Animated texts and paths are ready sooner** in the preview kept in memory, with the same picture.
 
 **Fixed**
+- **Layers or 3D models missing from some frames**, in the preview and in fast exports, when a comp renews many large pictures from one frame to the next: the graphics card kept too many old ones.
 - **Deleting a folder's control** in the view no longer fills the project with copies of it.
 - Blender no longer closes by itself while you drag the playhead in a comp with adjustment layers or with a comp shown by its own camera.
 - Fast exports: a repeated layer keeps its whole gradient on each copy, instead of one gradient stretched over all of them.

@@ -11,14 +11,15 @@ FINE, TIRAGE = 4, 8                                     # lectures par point et 
 PLANCHE = .75 * 8192 ** 2                               # la carte range toutes les images d'un dessin sur une planche de 8192 points de côté ; au-delà, elle en oublie sans le dire
 
 
-def tient(images, points):
-    """Lève Refus si ces images ne tiennent pas ensemble sur la planche. images : [(calcul, rang de sa place ou None)] ; points : de l'écran, pour une unité de chaque place"""
-    n = 0.0
+def tient(images, points, autres=0):
+    """→ leur surface. Lève Refus si ces images ne tiennent pas ensemble sur la planche. images : [(calcul, rang de sa place ou None)] ; points : de l'écran, pour une unité de chaque place"""
+    n = float(autres)
     for c, k in images:
         fin = c.w / max(c.matrice[0] * c.w, 1e-6) / max(points[k], 1e-6) if k is not None else 1.0      # points de l'image par point de l'écran : le moteur en prend une réduction
         n += c.w * c.h / 4 ** max(0, round(math.log2(max(fin, 1e-6))))
     if n > PLANCHE:
         refus.non("trop de grandes images à la fois pour la carte graphique")
+    return n
 
 
 def carre(taille):

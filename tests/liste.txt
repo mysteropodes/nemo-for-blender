@@ -132,6 +132,7 @@ p t_unprecomp garde,niveaux,dossiers,plusieurs,masques,annule,fichier
 l t_rendu_fil
 l t_rendu_2d
 l t_copies_2d
+l t_planche_2d
 l t_flou_2d
 l t_encre_2d
 l t_fusion_duree

@@ -410,7 +410,7 @@ class Compo:
                 self.prepare(q, points[q[5]] if q[5] is not None else 0)
                 if c := q[1].calcul(q[2]):
                     calculs.append((c, q[5]))
-        lit_calculs.tient(calculs, points)
+        self.surface = lit_calculs.tient(calculs, points)
         A = E[self._qui]
         for i, d in self._decale:
             A[i, :, 2] += A[i, :, :2] @ d()

@@ -3,7 +3,7 @@ Le moteur 2D garde les calques ; les modèles lui arrivent en images transparent
 L'export, lui, reste à Blender, comme toute compo où quelque chose n'est pas reconnu."""
 import numpy as np
 import bpy
-from . import modele3d_eclaires as eclaires, modele3d_lumieres as lumieres, modele3d_pieces as pieces, place_3d, refus_2d as refus
+from . import lit_calculs, modele3d_eclaires as eclaires, modele3d_lumieres as lumieres, modele3d_pieces as pieces, place_3d, refus_2d as refus
 from .reperes import TRANCHE
 from .moteur_3d import EFFACE, OMBRE, PLACE, PLEIN, RECOIT, VUE
 
@@ -174,9 +174,10 @@ class Modeles:
         ici = [self._rangs(x) for x in devant]
         self._envoie(vue, plans if len(B) else plans[:0], recus)
         coupes = []
-        for n, rang in enumerate(sorted(set().union(*ici))):
-            r = self._rectangle(B[[rang in q for q in ici]])
-            ou = self._morceau(r)
+        rangs = sorted(set().union(*ici))
+        places = [self._morceau(self._rectangle(B[[rang in q for q in ici]])) for rang in rangs]
+        lit_calculs.tient((), None, self.compo.surface + sum(ou[2] * ou[3] for ou in places if ou))
+        for n, (rang, ou) in enumerate(zip(rangs, places)):
             if ou:
                 coupes.append((int(fins[rang]) if rang >= 0 else 0, self._image(n, (rang, ou), ou, lambda r=rang, ou=ou: self.m3.tranche(r, *ou), calques.dtype)))
         ouvrent, ferment = self.eclaires.lignes(calques, lambda n: self._lumiere(n, calques.dtype), lambda n: self.forts.get(n, 0)) if recus else ([], [])

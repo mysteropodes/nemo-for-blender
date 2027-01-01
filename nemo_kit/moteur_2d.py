@@ -15,6 +15,8 @@ PLEIN, FLOU, LUEUR, OUVRE, FERME, PHOTO, DOUX = range(7)                # les ge
 LUMIERE, GARDE, PERCE, PLUS_GRAND, UN_SEUL = range(32, 37)      # les modes du moteur, après ceux du kit
 LARGE = 22                                              # nombres par sommet d'une matière calculée par la carte
 SOI = "ak_rendu_de"                                     # sur la scène de passage d'un export : la compo qu'elle rend (film_2d.py)
+PLANCHE = .6 * 8192 ** 2                                # points d'images neuves avant de faire de la place : la carte les range toutes sur une planche de 8192 de côté, garde celles des deux derniers dessins, et oublie sans le dire ce qui n'y tient plus
+VIDE = 3_999_999                                        # numéro d'une image d'un point, qui ne sert qu'à cela
 TEMPS = ("preparation", "dessin", "retour", "total")
 
 
@@ -46,6 +48,7 @@ class Moteur:
             f = getattr(self._b, nom)
             f.restype, f.argtypes = rend, prend
         self.largeur, self.hauteur = largeur, hauteur
+        self._poses, self._neuves = 0.0, 0.0            # points des images envoyées : avant le prochain dessin, depuis que la planche a été vidée
         self.en_route = 0                               # images parties, pas encore arrivées
         self._neuf, self._avant, self._remplie = True, b"", None        # quelque chose a-t-il été envoyé depuis la dernière image ? ses calques ; le tableau qui la montre
         self.sortie, self.temps = np.zeros((hauteur, largeur, 4), np.uint8), np.zeros(4, np.float64)
@@ -97,6 +100,7 @@ class Moteur:
         droite : couleurs non multipliées par l'opacité ; sinon multipliées en linéaire puis codées en sRGB. reduit : elle pourra être montrée bien plus petite.
         large : linéaire et sans plafond, chaque point rangé dans deux (tranches_3d.py). vue : la table des couleurs d'une vue (couleurs_vue.py)"""
         pixels, matrice = np.ascontiguousarray(pixels, np.uint8), np.array(matrice, np.float32)
+        self._poses += pixels.shape[0] * pixels.shape[1] * (4 / 3 if reduit else 1)
         self._verifie(self._b.nm2_peinture(self._change(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit + 4 * large + 8 * vue, matrice.ctypes.data))
 
     def source(self, numero, pixels):
@@ -106,6 +110,7 @@ class Moteur:
 
     def calcul(self, numero, taille, matrice, code, valeurs, lues, sommets, finesse=1, fixe=False, bouche=False, vue=False):
         """Une image que la carte calcule. code : la fonction recette() ; lues : (numéro, 1 si c'est une matière déjà calculée) ; sommets : trois par triangle, LARGE nombres chacun"""
+        self._poses += taille[0] * taille[1]
         code, valeurs, sommets, lues = code.encode(), np.ascontiguousarray(valeurs, np.float32), np.ascontiguousarray(sommets, np.float32), np.array(lues, np.uint32).reshape(-1, 2)
         d = Demande(code, valeurs.ctypes.data, lues.ctypes.data, sommets.ctypes.data, len(code), valeurs.size, len(lues), len(sommets), (U * 2)(*taille), finesse, fixe + 2 * bouche + 4 * vue, (F * 6)(*matrice))
         self._verifie(self._b.nm2_calcul(self._change(), numero, C.byref(d)))
@@ -126,6 +131,7 @@ class Moteur:
         pile = calques.tobytes()
         if self._neuf or pile != self._avant:
             self._neuf, self._avant, self._remplie = True, pile, None
+            self._place()
             self._verifie(self._b.nm2_image(self._ouvert(), len(calques), calques.ctypes.data, self.sortie.ctypes.data if rapporte else None, self.temps.ctypes.data if rapporte else None))
             self._neuf, self._remplie = False, self.sortie if rapporte else None
             return self._remplie
@@ -134,6 +140,20 @@ class Moteur:
             self.part()
             self._remplie = self.arrive(self.sortie)
         return self.sortie if rapporte else None
+
+    def _place(self):
+        """Trop d'images neuves depuis un moment : trois dessins d'un seul point, et la planche peut oublier les anciennes"""
+        self._neuves += self._poses
+        if self._neuves > PLANCHE:
+            self.forme(VIDE, [4], [(0, 0), (1, 0), (1, 1), (0, 1)])
+            self.peinture(VIDE, np.zeros((1, 1, 4), np.uint8), (1, 0, 0, 1, 0, 0))
+            q = np.zeros(1, CALQUE)
+            q["forme"] = q["peinture"] = VIDE
+            q["opacite"], q["matrice"] = 1.0, (1, 0, 0, 1, 0, 0)
+            for _ in range(3):
+                self._verifie(self._b.nm2_image(self._ouvert(), 1, q.ctypes.data, None, None))
+            self._neuves = self._poses
+        self._poses = 0.0
 
     def part(self):
         """L'image dessinée part vers la mémoire ; on peut préparer la suivante sans l'attendre"""
