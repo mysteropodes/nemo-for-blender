@@ -1,6 +1,6 @@
 # Every file
 
-The 1052 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1053 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -671,10 +671,11 @@ Timeline, panels, menus, gestures, shortcuts.
 | `ambiance_ui.py` | L'ambiance d'une compo : en choisir une toute prête, ou une image à soi, et la régler |
 | `anchor_vue.py` | La cible de l'ancrage dans la vue, et l'anneau de rotation posé sur elle |
 | `anim2d_ops.py` | Mode dessin : passer d'un mode à l'autre, et ce que font les touches F5, F6, F7… |
-| `apercu_barre.py` | L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, la tête de lecture qui avance, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage |
+| `apercu_barre.py` | L'aperçu en mémoire, ce qu'on en voit : la barre verte dans la règle, l'image par-dessus la vue ; ses réglages, dans les menus Aperçu et Affichage |
 | `apercu_lecture.py` | L'aperçu en mémoire : lire la compo |
 | `apercu_peint.py` | L'aperçu en mémoire : remontrer dans la vue une image gardée de la compo, où que la vue soit : agrandie, tirée, tournée, en miroir, une couche seule, exposée ou sur le damier |
 | `apercu_range_ui.py` | L'aperçu sur le disque : ses réglages, et de quoi le vider |
+| `apercu_tete.py` | Une seule tête de lecture, celle de Blender, sur l'image que l'aperçu montre |
 | `apercu_tire.py` | L'aperçu en mémoire : tirer la tête de lecture |
 | `arrange.py` | Ranger des calques ou des clés dans le temps : les menus de clic droit de Nemo |
 | `autre_projet_ops.py` | « Reprendre des calques d'un autre projet » : choisir le fichier, puis la compo et les calques |

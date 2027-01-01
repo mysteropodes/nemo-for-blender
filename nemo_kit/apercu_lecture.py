@@ -2,7 +2,7 @@
 joue() lance ou arrête : c'est la seule fonction dont les raccourcis ont besoin."""
 import time
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_son, au_calme
+from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_son, apercu_tete, au_calme
 from .apercu_memoire import ordre
 from .units import T, in_comp
 
@@ -49,6 +49,7 @@ def coupe():
     """Arrêt sans retour possible : fenêtre fermée, autre projet, kit éteint. Rend ce qui était emprunté, sans rien montrer"""
     L = dict(_lit)
     _lit.clear()
+    apercu_tete.rend()
     apercu_cadre.DESSOUS.rend()
     apercu_garde._vie["lit"] = au_calme.apercu[0] = False
     if L.get("horloge"):
@@ -117,6 +118,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
         return a, max(a, f - 1)
 
     def modal(self, context, event):
+        apercu_tete.rend()
         try:
             if _lit.get("fin") or not _lit:
                 return self.finit(context, _lit.get("fin") != "retour")
