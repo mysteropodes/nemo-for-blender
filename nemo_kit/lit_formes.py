@@ -11,10 +11,21 @@ MIETTE = 1e-4                                           # les facettes invisible
 class Morceau:
     """Ce qu'une matière remplit dans un calque. cadre : (x0, y0, x1, y1) de tout le calque ; uv : du calque à l'image (2 × 3), ou None ; marques : les attributs de surface que lit la matière"""
 
-    surface, regle, habille = None, 0, False                           # regle : 0 non nul, 1 pair-impair ; habille : une image le remplit, à refaire si son cadre change
+    surface, regle, habille = None, 0, False
+    propre, tour = None, None                           # une copie a son propre repère : du calque à elle (2 × 3), et le rectangle qu'elle prend dans le calque
+    # regle : 0 non nul, 1 pair-impair ; habille : une image le remplit, à refaire si son cadre change
 
     def __init__(self, matiere, tailles, points, z, cadre, uv, marques):
         self.matiere, self.tailles, self.points, self.z, self.cadre, self.uv, self.marques = matiere, tailles, points, z, cadre, uv, marques
+
+    @property
+    def image(self):
+        """Le rectangle que couvre l'image qui le remplit"""
+        return self.tour or self.cadre
+
+    def chez(self, ou):
+        """Ces points du calque, dans le repère que lit sa matière"""
+        return ou if self.propre is None else ou @ self.propre[:, :2].T + self.propre[:, 2]
 
 
 # ---------------------------------------------------------------- les contours
@@ -244,6 +255,23 @@ def _images(mat):
     return bool(mat and mat.node_tree and any(n.type == "TEX_IMAGE" or n.type == "TEX_COORD" and n.outputs["UV"].is_linked for n in mat.node_tree.nodes))
 
 
+@_une_fois
+def _situee(mat):
+    """Cette matière se place-t-elle selon l'objet qu'elle habille ? Sur une copie, Blender repart alors de la copie : chacune a son dégradé entier"""
+    return bool(mat and mat.node_tree and any(n.type == "TEX_COORD" and n.object is None and n.outputs["Object"].is_linked for n in mat.node_tree.nodes))
+
+
+def _propre(mat, place):
+    """Le repère d'une copie (du calque à elle, sur deux lignes) ; None si sa matière n'en dépend pas"""
+    if place is None or not _situee(mat):
+        return None
+    P = np.array(place)[:2, [0, 1, 3]]
+    if np.allclose(P, np.eye(2, 3), atol=1e-6) or abs(np.linalg.det(P[:, :2])) < 1e-9:
+        return None
+    A = np.linalg.inv(P[:, :2])
+    return tuple(np.round(np.c_[A, -A @ P[:, 2]], 6).ravel().tolist())
+
+
 def _maillage(o, m, place, sortie, copie=None, lu=None):
     """Ajoute les morceaux d'une surface. place : sa matrice dans le calque ; copie : ce que valent les attributs de la copie qu'elle est"""
     lu = lu or _Lu(m)
@@ -263,6 +291,7 @@ def _maillage(o, m, place, sortie, copie=None, lu=None):
     for r in np.unique(rangs).tolist() if rangs.any() else [0]:
         mat = s[r].material if r < len(s) and (s[r].link == "OBJECT" or r >= len(m.materials) or m.materials[r] is None) else m.materials[r] if r < len(m.materials) else None
         mat = mat.original if mat else None
+        propre = _propre(mat, place)
         propres = {COPIE + n: (copie or {}).get(n, o.get(n, 0.0)) for n in _lus(mat, "INSTANCER")}
         for garde, vu in _valeurs(lu, mat, rangs == r, bouts, debut, face):
             images = _images(mat)
@@ -275,7 +304,7 @@ def _maillage(o, m, place, sortie, copie=None, lu=None):
                 L = [n for n, v in vu.items() if v is None]
                 uv = _uv(m, xyz[:, :2], coins, bouts) if images else None
                 surface = Surface.prend(m, xyz[:, :2], garde, L) if L or images and (uv is None or place is not None) else None
-                sortie.append((mat, tailles, points, float(z.mean()), uv, vu | propres, surface))
+                sortie.append((mat, tailles, points, float(z.mean()), uv, vu | propres, surface, propre))
             elif np.ptp(xyz[bouts[garde[face]], :2], axis=0).max() > MIETTE:
                 raise refus.Refus("forme en volume, sans bord")
     x, y = xyz[bouts, 0], xyz[bouts, 1]
@@ -368,13 +397,18 @@ def morceaux(o, remplit=False):
         return []
     cadre = (*np.min([c[0] for c in sortie.cadres], 0), *np.max([c[1] for c in sortie.cadres], 0))
     par = {}                                            # les lettres d'une même matière, et de même valeur, font une seule forme
-    for mat, tailles, points, z, uv, vu, s in sortie:
-        par.setdefault((mat, round(z, 5), signe(vu)), []).append((tailles, points, uv, vu, s))
+    for mat, tailles, points, z, uv, vu, s, propre in sortie:
+        par.setdefault((mat, round(z, 5), signe(vu), propre), []).append((tailles, points, uv, vu, s))
     out = []
-    for (mat, z, _v), L in sorted(par.items(), key=lambda q: q[0][1]):
+    if sum(k[3] is not None for k in par) > PARTS:
+        refus.non("trop de copies, chacune avec son dégradé", o)
+    for (mat, z, _v, propre), L in sorted(par.items(), key=lambda q: q[0][1]):
         uv = L[0][2] if L[0][2] is not None and all(u[2] is not None and np.allclose(u[2], L[0][2], atol=1e-4) for u in L) else None
         out.append(Morceau(mat, np.concatenate([q[0] for q in L]), np.concatenate([q[1] for q in L]), z, cadre, uv, L[0][3]))
         out[-1].surface = Surface.ensemble([q[4] for q in L])
+        if propre:
+            out[-1].propre, p = np.reshape(propre, (2, 3)), out[-1].points
+            out[-1].tour = *p.min(0).tolist(), *p.max(0).tolist()
     if trace:
         if len(_dernieres) > 500:
             _dernieres.clear()

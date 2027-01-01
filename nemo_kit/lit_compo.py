@@ -2,7 +2,7 @@
 ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit ensuite que ce qui bouge. Ce qu'il faut envoyer au moteur (formes, images) attend dans envoie()."""
 import numpy as np
 import bpy
-from . import lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus_2d as refus
+from . import lit_calculs, lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus_2d as refus
 from .moteur_2d import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 
 NET = .3 / 100                                          # un flou plus court que ce tiers de pixel ne se voit pas : la forme nette suffit
@@ -231,7 +231,7 @@ class Compo:
         self._sales.update(self._vivants_caches, (o for o in self._textes if not o.hide_viewport))
         if not self._sales:
             return
-        allure = lambda o: [(q.matiere, q.z, q.uv is None, lit_formes.signe(q.marques)) for q in self._morceaux[o]]
+        allure = lambda o: [(q.matiere, q.z, q.uv is None, lit_formes.signe(q.marques), q.propre is None) for q in self._morceaux[o]]
         habille = lambda o: o in self._plumes or any(q.habille for q in self._morceaux[o])
         avant = {o: (allure(o), habille(o), self._morceaux[o]) for o in self._sales}
         with lit_formes.Montre(self._sales & set(self._vivants_caches)):
@@ -404,9 +404,13 @@ class Compo:
         E = E[:, :2] / np.where(E[:, 2:, 2:] > 0, E[:, 2:, 2:], 1.0)      # bien en face, l'éloignement est le même partout sur un calque
         E = np.concatenate([E, np.eye(2, 3)[None]])     # la dernière place : l'image elle-même
         points = np.linalg.norm(E[:, :, :2], axis=1).max(1)
+        calculs = []
         for q in self._images:
             if q[5] is None or vu[q[5]] and not (fuit[q[5]] or fuit[self._dessus[q[5]]]):      # un calque caché attend, un calque penché s'y prend autrement
                 self.prepare(q, points[q[5]] if q[5] is not None else 0)
+                if c := q[1].calcul(q[2]):
+                    calculs.append((c, q[5]))
+        lit_calculs.tient(calculs, points)
         A = E[self._qui]
         for i, d in self._decale:
             A[i, :, 2] += A[i, :, :2] @ d()

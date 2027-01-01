@@ -20,7 +20,15 @@ def pixels(scene):
 def drop_scene(scene):
     """Supprime une scène, et ce qu'un rendu en garde. Sans cela Blender 5.3 relit la scène supprimée à la modification suivante : il tombe sous Windows (une scène lue par le compositeur d'une autre garde son moteur EEVEE ; seul ce réglage, réécrit, le libère)"""
     scene.render.use_persistent_data = False
-    bpy.data.scenes.remove(scene)
+    fen = bpy.context.window_manager.windows
+    if not any(w.screen.is_scrubbing for w in fen):
+        bpy.data.scenes.remove(scene)
+        return
+    # la tête de lecture est tirée : scenes.remove y cherche une lecture en cours, n'en trouve pas, et Blender 5.3 tombe
+    autre = next((s for s in bpy.data.scenes if s != scene and s.library is None), None)
+    for w in [w for w in fen if w.scene == scene and autre]:
+        w.scene = autre
+    bpy.data.batch_remove([scene])
 
 
 GREY = (.0232, .0232, .0232)                            # le fond d'une nouvelle compo : gris foncé, 2A2A2A à l'écran
