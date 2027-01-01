@@ -21,7 +21,7 @@
 <a class="lang" href="../effects.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html" aria-current="page">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html" aria-current="page">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Effets</h1>
 <p class="lead">Poser un effet, le régler, et la liste complète par famille avec ce que fait chacun.</p>
@@ -73,28 +73,6 @@
 <li>Un réglage qui ne sert à rien pour l'instant reste caché.</li>
 </ul>
 <!-- effect-cards-FIN -->
-<!-- strength-and-zone-DEBUT -->
-<h2 id="strength-and-zone">Doser un effet, ou le limiter à une zone <a class="anchor" href="#strength-and-zone" aria-label="Lien vers cette section">#</a></h2>
-<p>Chaque effet peut agir plus ou moins fort, et seulement là où tu veux. Plus besoin de dupliquer le calque.</p>
-<ol>
-<li>Dans la <a href="#effect-cards">carte</a> de l'effet, clique <b class="ui">Dosage</b>, les deux carrés superposés de son en-tête.</li>
-<li><b class="ui">Force</b> : de 0 à 100 %. À 0 %, on voit le calque sans l'effet.</li>
-<li><b class="ui">Zone</b> : <b class="ui">Ellipse</b>, <b class="ui">Rectangle</b>, ou l'un des masques dessinés sur le calque.</li>
-<li>Place la zone dans l'image, avec ses poignées : bouge-la, étire-la, tourne-la. <b class="ui">Bord doux</b> adoucit son bord.</li>
-</ol>
-<ul>
-<li>Les deux flèches à côté de <b class="ui">Zone</b> la retournent : l'effet agit alors au dehors.</li>
-<li>Chaque réglage a son chronomètre : un effet peut arriver peu à peu, ou sa zone suivre un visage.</li>
-<li>La croix à côté de <b class="ui">Dosage</b> enlève tout : l'effet agit de nouveau en entier, partout.</li>
-</ul>
-<p>Pour essayer tout de suite : <b class="ui">Aide</b> › <b class="ui">Parcours guidés</b>, leçon <b class="ui">Un effet, juste ici</b>.</p>
-<p>Bon à savoir :</p>
-<ul>
-<li>Un masque dessiné choisi comme zone ne découpe plus le calque. Son œil rend la découpe.</li>
-<li>Un effet qui déforme une forme ou un texte prend une ellipse ou un rectangle, pas un masque dessiné.</li>
-<li>Le bouton n'est pas là où un demi-effet n'a pas de sens : opérateurs de tracé, répétiteurs, animateurs de texte, et objets d'une scène 3D.</li>
-</ul>
-<!-- strength-and-zone-FIN -->
 <h2 id="animated-duplicator">Duplicateur animé <a class="anchor" href="#animated-duplicator" aria-label="Lien vers cette section">#</a></h2>
 <p>L'effet <b class="ui">Duplicateur animé</b> range des copies d'un calque et les met en mouvement. Le calque peut être une forme, un texte, une image ou un dessin. Pour aller vite, choisis un <b class="ui">Modèle</b> : il règle tout d'un clic. Sinon, tout est rangé par groupes :</p>
 <figure><video class="clip" src="../media/help/dupli.mp4" poster="../media/help/dupli.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="Une forme devient un tournesol, des cercles qui respirent, puis une horloge"></video><figcaption>Trois modèles sur la même forme : Tournesol, Cercles qui respirent, Horloge.</figcaption></figure>
@@ -131,86 +109,6 @@
 </ul>
 <p>Sur une compo posée, coche d'abord <b class="ui">Par sa caméra</b>, ou mets un calque d'effets à l'intérieur.</p>
 <!-- redraw-by-hand-FIN -->
-<!-- new-looks-DEBUT -->
-<h2 id="new-looks">Verre, néon, pellicule, poussière : vingt-cinq allures <a class="anchor" href="#new-looks" aria-label="Lien vers cette section">#</a></h2>
-<p>Tous sont dans la liste d'effets, dans la famille indiquée par <a href="#every-effect">le tableau plus bas</a>.</p>
-<figure><a class="shot" href="../img/twenty-five-effects.jpg"><img src="../img/twenty-five-effects.jpg" width="1800" height="1000" alt="Les vingt-cinq effets, chacun sur une image ou un texte" loading="lazy"></a><figcaption>Chaque effet, rendu par le kit.</figcaption></figure>
-<ul>
-<li><b class="ui">Fusion liquide</b>, <b class="ui">Verre liquide</b>, <b class="ui">Loupe</b> et <b class="ui">Boule</b> agissent sur ce qui est dessous : ajoute un calque d'effets, puis l'effet. Pour <b class="ui">Fusion liquide</b>, le <b class="ui">Rayon</b> dit de combien deux formes peuvent être éloignées et se rejoindre quand même.</li>
-<li><b class="ui">Fondre avec le fond</b> : dans <b class="ui">Calque de fond</b>, choisis l'image ou la vidéo qui est derrière. Sans elle, le bord prend la couleur que tu règles.</li>
-<li><b class="ui">Page qui tourne</b>, <b class="ui">Encre qui s'étale</b> et <b class="ui">Partir en poussière</b> : anime <b class="ui">Achèvement de la transition</b> de 0 à 100.</li>
-<li><b class="ui">Secousse de caméra</b> : mets <b class="ui">Durée du choc (secondes)</b> au-dessus de 0 pour un seul impact, et <b class="ui">Départ (secondes)</b> pour le moment où il arrive.</li>
-<li><b class="ui">Peinture à l'huile</b>, <b class="ui">Papier découpé</b>, <b class="ui">Partir en poussière</b> et <b class="ui">Volutes d'encre</b> demandent plus de calcul que les autres.</li>
-</ul>
-<!-- new-looks-FIN -->
-<!-- rain-on-glass-DEBUT -->
-<h2 id="rain-on-glass">La pluie sur une vitre <a class="anchor" href="#rain-on-glass" aria-label="Lien vers cette section">#</a></h2>
-<p><b class="ui">Pluie sur la vitre</b> montre une image ou une vidéo à travers une vitre mouillée. Sur un calque d'effets, elle couvre tout ce qui est dessous.</p>
-<figure><a class="shot" href="../img/rain-on-glass.jpg"><img src="../img/rain-on-glass.jpg" width="960" height="540" alt="Un paysage vu à travers une vitre mouillée, un peu embuée" loading="lazy"></a><figcaption>Une image, un effet.</figcaption></figure>
-<div class="table"><table class="c2">
-<thead><tr><th scope="col">Pour…</th><th scope="col">Règle…</th></tr></thead><tbody>
-<tr><td>une fenêtre, sous la pluie</td><td><b class="ui">Inclinaison de la vitre</b> à 90° : les gouttes descendent tout droit</td></tr>
-<tr><td>un pare-brise</td><td><b class="ui">Inclinaison de la vitre</b> vers 30°, plus d'<b class="ui">Eau étalée</b>, et <b class="ui">Passages d'essuie-glace par minute</b>, 40 par exemple</td></tr>
-<tr><td>une voiture qui roule</td><td><b class="ui">Vent de face</b> : l'air pousse les gouttes vers le haut. <b class="ui">Vent de côté</b> penche les coulures</td></tr>
-<tr><td>une vitre vue de côté</td><td><b class="ui">Vitre vue de biais</b> : les gouttes se resserrent</td></tr>
-<tr><td>un soir froid</td><td>plus de <b class="ui">Buée</b>, avec des <b class="ui">Traces d'essuyage</b> là où une main est passée</td></tr>
-</tbody></table></div>
-<ul>
-<li><b class="ui">Flou derrière la vitre</b> règle le flou du fond. Les gouttes restent nettes.</li>
-<li>L'eau bouge toute seule. <b class="ui">Vitesse</b> la ralentit ou l'accélère, <b class="ui">Évolution</b> permet de la mener avec des clés ou une expression.</li>
-<li>C'est un effet lourd. Si l'aperçu ralentit, baisse sa résolution.</li>
-</ul>
-<!-- rain-on-glass-FIN -->
-<!-- fire-DEBUT -->
-<h2 id="fire">Mettre le feu à un calque <a class="anchor" href="#fire" aria-label="Lien vers cette section">#</a></h2>
-<p><b class="ui">Feu</b> fait des flammes qui s'enroulent, s'étirent et se déchirent, parce qu'elles viennent d'une vraie simulation de fluide. Choisis une forme, un texte ou une image, puis clique sur <b class="ui">Feu</b> dans la liste d'effets.</p>
-<figure><video class="clip" src="../media/help/fire.mp4" poster="../media/help/fire.jpg" width="1520" height="854" controls muted loop playsinline preload="none" aria-label="Une torche, puis un texte et un feu bleu"></video><figcaption>Un foyer sur une torche, le contour d'un texte, et d'autres couleurs.</figcaption></figure>
-<ol>
-<li>Les flammes se calculent toutes seules, pour toute la compo. Une barre montre où le calcul en est, et tu peux continuer à travailler.</li>
-<li>Lance la lecture. Rien ne se recalcule : chaque image est prête.</li>
-<li>Si tu changes ce qui fait bouger les flammes, le volet propose <b class="ui">Recalculer le feu</b>. Tant que tu ne cliques pas, tu gardes les flammes d'avant.</li>
-</ol>
-<div class="table"><table class="c2">
-<thead><tr><th scope="col">Pour…</th><th scope="col">Règle…</th></tr></thead><tbody>
-<tr><td>une torche ou une bougie</td><td><b class="ui">Ce qui brûle</b> sur <b class="ui">Un foyer</b>, et <b class="ui">Taille du foyer</b></td></tr>
-<tr><td>un logo ou un titre</td><td><b class="ui">Ce qui brûle</b> sur <b class="ui">Le contour du calque</b> ou <b class="ui">Toute la surface</b></td></tr>
-<tr><td>des flammes seules, sans le calque</td><td><b class="ui">Le feu passe</b> sur <b class="ui">À la place du calque</b></td></tr>
-<tr><td>un feu bleu ou vert</td><td>les quatre couleurs, de <b class="ui">Bord de la flamme</b> à <b class="ui">Cœur le plus chaud</b></td></tr>
-<tr><td>un feu qui prend au début</td><td><b class="ui">Feu déjà pris depuis (secondes)</b> à 0, avec des clés sur <b class="ui">Intensité du feu</b></td></tr>
-</tbody></table></div>
-<ul>
-<li>Se règlent en direct : les couleurs, l'éclat, le halo, l'opacité, la fumée et les braises. Le reste demande un nouveau calcul : l'intensité, la hauteur, les remous, le vent, la taille, ou un calque qui bouge autrement.</li>
-<li>Quand le calque se déplace, les flammes traînent derrière lui.</li>
-<li>Les images sont rangées dans un dossier à côté du projet, au nom du calque. Déplace-le avec le projet.</li>
-<li>Pour aller plus vite, ouvre <b class="ui">Calcul du feu</b> et choisis <b class="ui">Rapide</b>, ou raccourcis la compo le temps des essais.</li>
-<li>Un fichier Rive ou Lottie ne peut pas contenir ces flammes : l'export les laisse de côté et le dit. Exporte plutôt une vidéo.</li>
-</ul>
-<p>Pour un feu sans aucun calcul, plus simple et plus doux, vois le préréglage Feu des <a href="particles.html">Particules</a>.</p>
-<!-- fire-FIN -->
-<h2 id="fractals">Dessiner une fractale <a class="anchor" href="#fractals" aria-label="Lien vers cette section">#</a></h2>
-<p>La famille <b class="ui">Fractales</b> de la liste d'effets en contient sept. Chacun remplit le calque : une forme, un texte ou une image lui donne son contour.</p>
-<figure class="shot"><img src="../img/fractals.jpg" width="1600" height="675" loading="lazy" alt="Douze images faites avec les effets Fractales"><figcaption>Les sept effets, avec plusieurs palettes.</figcaption></figure>
-<ol>
-<li>Ajoute <b class="ui">Mandelbrot et Julia</b> à un solide. La fractale apparaît entière, au milieu du calque.</li>
-<li>Dans <b class="ui">Lieu</b>, choisis <b class="ui">Hippocampes</b> ou un autre endroit, puis monte <b class="ui">Zoom (×2)</b>. Chaque cran double la taille.</li>
-<li>Pour un zoom sans fin, pose une clé sur <b class="ui">Zoom (×2)</b> à 0, une autre à 15 : l'allure reste la même.</li>
-</ol>
-<div class="table"><table class="c2">
-<thead><tr><th scope="col">Pour…</th><th scope="col">Règle…</th></tr></thead><tbody>
-<tr><td>une forme qui se transforme doucement</td><td><b class="ui">Dessin</b> sur <b class="ui">Une forme de Julia</b>, puis <b class="ui">Balade</b></td></tr>
-<tr><td>ton image dans la fractale</td><td><b class="ui">Coloriage</b> sur <b class="ui">L'image du calque</b></td></tr>
-<tr><td>un aspect en relief</td><td><b class="ui">Aspect</b> sur <b class="ui">En relief</b></td></tr>
-<tr><td>un flocon ou un arbre qui pousse</td><td><b class="ui">Fractale géométrique</b>, avec des clés sur <b class="ui">Étapes</b></td></tr>
-<tr><td>un volume qui tourne</td><td><b class="ui">Fractale en volume</b>, avec <b class="ui">Tours par minute</b></td></tr>
-<tr><td>une texture qui boucle</td><td><b class="ui">Bruit fractal complet</b>, avec <b class="ui">Vitesse</b> et <b class="ui">Boucle (secondes)</b></td></tr>
-</tbody></table></div>
-<ul>
-<li><b class="ui">Palette</b> propose neuf jeux de couleurs. <b class="ui">Mes couleurs</b> montre quatre couleurs à choisir.</li>
-<li>Tout est en direct : rien à calculer d'avance.</li>
-<li>Mandelbrot et Julia à la puissance 2 restent nets jusqu'à un zoom d'environ 17. Les autres s'arrêtent vers 12 : au-delà, l'image se casse en carrés.</li>
-<li><b class="ui">Fractale en volume</b> et le détail <b class="ui">Très fin</b> sont lourds. Baisse-les pendant que tu travailles.</li>
-<li>Ces effets ne se posent pas sur un calque d'effets.</li>
-</ul>
 <h2 id="effects-that-need-something">Effets qui demandent quelque chose <a class="anchor" href="#effects-that-need-something" aria-label="Lien vers cette section">#</a></h2>
 <ul>
 <li><strong><b class="ui">Table de couleurs</b></strong> : clique sur <b class="ui">Choisir un fichier .cube…</b>, puis dose avec <b class="ui">Quantité</b>. La table est rangée dans le projet : tu peux ensuite déplacer le fichier.</li>
@@ -236,8 +134,6 @@
 <tr id="fx-dblur"><td><b class="ui">Flou filé</b></td><td>Flou dans une direction, comme un filé.</td><td>images, calque d'effets</td></tr>
 <tr id="fx-rblur"><td><b class="ui">Flou zoom et rotation</b></td><td>Flou qui part d'un centre, en zoom ou en tournant.</td><td>images, calque d'effets</td></tr>
 <tr id="fx-sharp"><td><b class="ui">Netteté</b></td><td>Accentue les détails de tout ce qui est dessous.</td><td>calque d'effets</td></tr>
-<tr id="fx-objectif"><td><b class="ui">Flou d'objectif</b> (0.9.0)</td><td>Floute comme un objectif photo : chaque point clair devient un rond ou un polygone.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-progressif"><td><b class="ui">Flou progressif</b> (0.9.0)</td><td>Reste net dans une bande ou un rond, et floute de plus en plus autour.</td><td>images, calque d'effets</td></tr>
 </tbody></table></div>
 <p>Avec <b class="ui">Qualité</b> sur <b class="ui">Fine</b>, ces flous n'ont ni marches ni grain : <b class="ui">Flou</b>, <b class="ui">Flou filé</b>, <b class="ui">Flou zoom et rotation</b>, et les bords doux de <b class="ui">Lueur</b>, <b class="ui">Ombre</b> et <b class="ui">Masque</b> (0.8.7).</p>
 <ul>
@@ -263,7 +159,6 @@
 <tr id="fx-photo"><td><b class="ui">Verre coloré</b> (0.8.2)</td><td>Un verre teinté devant l'image.</td><td>formes, texte, images, dossiers, calque d'effets</td></tr>
 <tr id="fx-balance"><td><b class="ui">Équilibre des couleurs</b> (0.8.2)</td><td>Règle les ombres, les tons moyens et les lumières à part.</td><td>formes, texte, images, dossiers, calque d'effets</td></tr>
 <tr id="fx-palette"><td><b class="ui">Couleurs en cycle</b> (0.8.5)</td><td>Cinq couleurs qui suivent la lumière de l'image et peuvent tourner.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-garde"><td><b class="ui">Garder une couleur</b> (0.9.0)</td><td>Garde une seule couleur et met le reste en gris.</td><td>formes, texte, images, calque d'effets</td></tr>
 </tbody></table></div>
 <h3 id="channel">Canal <a class="anchor" href="#channel" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -275,7 +170,6 @@
 <tr id="fx-couche"><td><b class="ui">Mélanger un autre calque</b> (0.8.2)</td><td>Fond un autre calque dans celui-ci, avec un mode de fusion.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-mixer"><td><b class="ui">Mélangeur de couches</b> (0.8.5)</td><td>Refait chaque couche avec une part des trois autres : échanger le rouge et le bleu, faux infrarouge.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-rvb"><td><b class="ui">Couleurs décalées</b> (0.8.5)</td><td>Écarte le rouge et le bleu, avec un tremblement si tu veux.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-bord"><td><b class="ui">Fondre avec le fond</b> (0.9.0)</td><td>La lumière du fond déborde sur le bord du calque.</td><td>formes, texte, images</td></tr>
 </tbody></table></div>
 <h3 id="generate">Génération <a class="anchor" href="#generate" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -305,9 +199,6 @@
 <tr id="fx-speed"><td><b class="ui">Lignes de vitesse</b> (0.8.5)</td><td>Des traits qui foncent vers un point, comme dans un manga.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-stars"><td><b class="ui">Champ d'étoiles</b> (0.8.5)</td><td>Des étoiles qui viennent vers toi.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-fluide"><td><b class="ui">Dégradé fluide</b> (0.8.5)</td><td>Quatre couleurs qui se mêlent lentement.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
-<tr id="fx-volutes"><td><b class="ui">Volutes d'encre</b> (0.9.0)</td><td>Des volutes de trois couleurs qui tournent sans fin.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-fuites"><td><b class="ui">Fuites de lumière</b> (0.9.0)</td><td>Des lueurs chaudes qui entrent par les bords, comme sur une vieille pellicule.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-niveaux"><td><b class="ui">Courbes de niveau</b> (0.9.0)</td><td>Les lignes d'une carte de randonnée, au hasard ou d'après la clarté de l'image.</td><td>formes, texte, images, calque d'effets</td></tr>
 </tbody></table></div>
 <h3 id="style">Style <a class="anchor" href="#style" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -335,19 +226,6 @@
 <tr id="fx-crt"><td><b class="ui">Écran cathodique</b> (0.8.5)</td><td>Lignes, points de couleur et scintillement d'un vieil écran.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-vhs"><td><b class="ui">Cassette vidéo</b> (0.8.5)</td><td>Couleurs qui bavent, lignes qui ondulent, bandes de neige.</td><td>calque d'effets</td></tr>
 <tr id="fx-cannele"><td><b class="ui">Verre cannelé</b> (0.8.5)</td><td>L'image vue à travers une vitre à rainures.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-lueur"><td><b class="ui">Lueur riche</b> (0.9.0)</td><td>Un halo doux qui porte loin, plus fort près de la lumière.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-verre"><td><b class="ui">Verre liquide</b> (0.9.0)</td><td>Une plaque de verre arrondie qui tord et floute ce qui est derrière.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-pellicule"><td><b class="ui">Pellicule</b> (0.9.0)</td><td>Grain, halo rouge, poussières, rayures et tremblement, comme un film.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-liquide"><td><b class="ui">Fusion liquide</b> (0.9.0)</td><td>Les formes proches se rejoignent comme des gouttes d'eau.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-neon"><td><b class="ui">Néon</b> (0.9.0)</td><td>Change le contour en tube allumé.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-eclaire"><td><b class="ui">Lampe sur un dessin</b> (0.9.0)</td><td>Donne du relief à un dessin plat et l'éclaire avec une lampe.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-papier"><td><b class="ui">Papier découpé</b> (0.9.0)</td><td>Une marge de papier, déchirée ou nette, avec son ombre.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-metal"><td><b class="ui">Métal liquide</b> (0.9.0)</td><td>Des reflets de chrome qui bougent, aux bords arc-en-ciel.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-huile"><td><b class="ui">Peinture à l'huile</b> (0.9.0)</td><td>Des touches de pinceau qui suivent les formes de l'image.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-holo"><td><b class="ui">Hologramme</b> (0.9.0)</td><td>Des lignes, un scintillement et des couleurs décalées, à demi transparent.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-froisse"><td><b class="ui">Papier froissé</b> (0.9.0)</td><td>Plie l'image comme une feuille chiffonnée puis rouverte.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-trie"><td><b class="ui">Pixels triés</b> (0.9.0)</td><td>Étire les pixels clairs en longues coulures.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-pluie"><td><b class="ui">Pluie sur la vitre</b> (0.9.0)</td><td>Des gouttes, des coulures, de la buée et un essuie-glace sur une vitre, devant l'image.</td><td>images, calque d'effets</td></tr>
 </tbody></table></div>
 <h3 id="perspective">Perspective <a class="anchor" href="#perspective" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -378,9 +256,6 @@
 <tr id="fx-ripple"><td><b class="ui">Ronds dans l'eau</b> (0.8.5)</td><td>Des ondes qui partent d'un point.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-boil"><td><b class="ui">Dessin qui tremble</b> (0.8.5)</td><td>Le trait change un peu plusieurs fois par seconde, comme redessiné.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-etire"><td><b class="ui">Pixels étirés</b> (0.8.5)</td><td>Tire les pixels en longues traînées à partir d'une ligne.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-secousse"><td><b class="ui">Secousse de caméra</b> (0.9.0)</td><td>Secoue l'image, tout le temps ou pour un choc qui s'amortit.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-loupe"><td><b class="ui">Loupe</b> (0.9.0)</td><td>Une loupe ronde avec sa monture, à promener sur l'image.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-sphere"><td><b class="ui">Boule</b> (0.9.0)</td><td>Enroule l'image autour d'une boule qui tourne.</td><td>images, calque d'effets</td></tr>
 </tbody></table></div>
 <h3 id="noise-grain">Bruit et grain <a class="anchor" href="#noise-grain" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -388,24 +263,12 @@
 <tr id="fx-grain"><td><b class="ui">Grain</b></td><td>Grain de pellicule.</td><td>formes, texte, images, calque d'effets, dossiers</td></tr>
 <tr id="fx-fractal"><td><b class="ui">Nuages</b></td><td>Nuages, fumée, textures.</td><td>formes, texte, images, dossiers</td></tr>
 </tbody></table></div>
-<h3 id="fractals-list">Fractales <a class="anchor" href="#fractals-list" aria-label="Lien vers cette section">#</a></h3>
-<div class="table"><table class="c3">
-<thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
-<tr id="fx-fractale"><td><b class="ui">Mandelbrot et Julia</b> (0.9.0)</td><td>Dix formules où zoomer, en carte entière ou en une seule forme de Julia.</td><td>formes, texte, images</td></tr>
-<tr id="fx-newton"><td><b class="ui">Fractale de Newton</b> (0.9.0)</td><td>De la dentelle entre des bassins de couleur.</td><td>formes, texte, images</td></tr>
-<tr id="fx-lyapunov"><td><b class="ui">Fractale de Lyapounov</b> (0.9.0)</td><td>Des formes métalliques au bord du chaos.</td><td>formes, texte, images</td></tr>
-<tr id="fx-fracgeo"><td><b class="ui">Fractale géométrique</b> (0.9.0)</td><td>Triangles, tapis, flocon, arbre ou polygone au choix, copiés en eux-mêmes étape après étape.</td><td>formes, texte, images</td></tr>
-<tr id="fx-apollon"><td><b class="ui">Fractale de cercles</b> (0.9.0)</td><td>Des bulles, de la dentelle ou une nébuleuse, faites de cercles retournés.</td><td>formes, texte, images</td></tr>
-<tr id="fx-frac3d"><td><b class="ui">Fractale en volume</b> (0.9.0)</td><td>Bulbe et boîte de Mandelbrot, éponge, pyramide, temple : des volumes éclairés dont on fait le tour.</td><td>formes, texte, images</td></tr>
-<tr id="fx-bruit"><td><b class="ui">Bruit fractal complet</b> (0.9.0)</td><td>Dix types de bruit, tous les réglages des sous-détails, une boucle parfaite.</td><td>formes, texte, images</td></tr>
-</tbody></table></div>
 <h3 id="simulation">Simulation <a class="anchor" href="#simulation" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effet</th><th scope="col">Ce qu'il fait</th><th scope="col">Se pose sur</th></tr></thead><tbody>
 <tr id="fx-shatter"><td><b class="ui">Briser en morceaux</b></td><td>Casse le calque en morceaux qui volent et tombent.</td><td>formes, texte, images</td></tr>
 <tr id="fx-rope"><td><b class="ui">Gravité sur un trait</b></td><td>Un tracé qui pend et se balance comme une corde.</td><td>formes, texte</td></tr>
 <tr id="fx-particles"><td><b class="ui">Particules</b></td><td>Fait partir des grains du calque : neige, étincelles, confettis.</td><td>formes, texte, images</td></tr>
-<tr id="fx-feu"><td><b class="ui">Feu</b> (0.9.0)</td><td>De vraies flammes qui s'enroulent, fument et jettent des braises, depuis un foyer ou depuis le calque.</td><td>formes, texte, images</td></tr>
 </tbody></table></div>
 <h3 id="time">Temps <a class="anchor" href="#time" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -426,9 +289,6 @@
 <tr id="fx-iris"><td><b class="ui">Volet en iris</b></td><td>Efface en rond, en polygone ou en étoile.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-gwipe"><td><b class="ui">Volet selon un dégradé</b></td><td>Efface selon les clairs et les foncés d'un calque.</td><td>formes, texte, images, dossiers</td></tr>
 <tr id="fx-brule"><td><b class="ui">Papier brûlé</b> (0.8.5)</td><td>Le calque disparaît comme un papier qui brûle.</td><td>formes, texte, images, dossiers</td></tr>
-<tr id="fx-page"><td><b class="ui">Page qui tourne</b> (0.9.0)</td><td>L'image s'enroule et part comme la page d'un livre.</td><td>images, calque d'effets</td></tr>
-<tr id="fx-encre"><td><b class="ui">Encre qui s'étale</b> (0.9.0)</td><td>Le calque apparaît ou disparaît dans une tache d'encre qui s'étend.</td><td>formes, texte, images, calque d'effets</td></tr>
-<tr id="fx-poussiere"><td><b class="ui">Partir en poussière</b> (0.9.0)</td><td>L'image se défait en grains qui s'envolent.</td><td>images, calque d'effets</td></tr>
 </tbody></table></div>
 <h3 id="keying">Masquage par transparence <a class="anchor" href="#keying" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c3">
@@ -463,8 +323,8 @@
 </tbody></table></div>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="folders-comps.html"><small>Précédent</small>Dossiers et compos</a><a rel="next" href="presets.html"><small>Suivant</small>Préréglages</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#the-effect-list">La liste d'effets</a></li><li><a href="#effect-cards">Les cartes d'effet</a></li><li><a href="#strength-and-zone">Doser un effet, ou le limiter à une zone</a></li><li><a href="#animated-duplicator">Duplicateur animé</a></li><li><a href="#redraw-by-hand">Redessiner un calque à la plume ou à la craie</a></li><li><a href="#new-looks">Verre, néon, pellicule, poussière : vingt-cinq allures</a></li><li><a href="#rain-on-glass">La pluie sur une vitre</a></li><li><a href="#fire">Mettre le feu à un calque</a></li><li><a href="#fractals">Dessiner une fractale</a></li><li><a href="#effects-that-need-something">Effets qui demandent quelque chose</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#add-an-effect">Poser un effet</a></li><li><a href="#the-effect-list">La liste d'effets</a></li><li><a href="#effect-cards">Les cartes d'effet</a></li><li><a href="#animated-duplicator">Duplicateur animé</a></li><li><a href="#redraw-by-hand">Redessiner un calque à la plume ou à la craie</a></li><li><a href="#effects-that-need-something">Effets qui demandent quelque chose</a></li><li><a href="#limits">Limites</a></li><li><a href="#every-effect">Tous les effets</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.9.0. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.8.9. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>
