@@ -1,19 +1,19 @@
-"""L'aperçu d'un vrai projet, donné par USAGE_PROJET=<fichier.blend> : dans chaque compo, l'image de nos moteurs est celle de Blender, telle quelle puis avec un modèle 3D posé devant. Travaille sur une copie. Sans projet donné, rien à faire"""
+"""L'aperçu d'un vrai projet, donné par USAGE_PROJET=<fichier.blend> : dans chaque compo, l'image de nos moteurs est celle de Blender, telle quelle puis avec un modèle 3D posé devant. USAGE_COMPO=<début du nom> : seulement ces compos-là. Travaille sur une copie. Sans projet donné, rien à faire"""
 import os, shutil, sys, tempfile; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
 import modeles_essai
 from bl_ext.user_default.nemo_kit import apercu_moteur as AM, modele3d
-PROJET, V = os.environ.get("USAGE_PROJET"), {"faux": [], "barre": [], "moteur": 0, "blender": {}}
+PROJET, SEUL, V = os.environ.get("USAGE_PROJET"), os.environ.get("USAGE_COMPO", ""), {"faux": [], "barre": [], "moteur": 0, "blender": {}}
 comps = lambda: [s for s in bpy.data.scenes if s.get("ak_compo") and "ak_scene_fx" not in s]
 def ouvre():
     d = os.path.join(OUT, "copie"); shutil.copytree(os.path.dirname(PROJET), d, ignore=lambda q, L: [n for n in L if n.endswith((".mp4", ".zip")) or n.endswith(".blend") and n != os.path.basename(PROJET)], dirs_exist_ok=True)
-    m = tempfile.mkdtemp(); modeles_essai.objets(m); C["glb"] = m + "/objets.glb"; bpy.ops.wm.open_mainfile(filepath=os.path.join(d, os.path.basename(PROJET)), load_ui=False); AG.reglages().apercu = True; AG.REPOS = 1e9; C["compos"] = [s.name for s in comps()]
+    m = tempfile.mkdtemp(); modeles_essai.objets(m); C["glb"] = m + "/objets.glb"; bpy.ops.wm.open_mainfile(filepath=os.path.join(d, os.path.basename(PROJET)), load_ui=False); AG.reglages().apercu = True; AG.REPOS = 1e9; C["compos"] = [s.name for s in comps() if s.name.startswith(SEUL)]
 def va(n, avec):
     W().scene = bpy.data.scenes[n]
     if avec: o, _ = modele3d.ajoute(bpy.context, C["glb"]); o.keyframe_insert("rotation_euler", frame=S().frame_start); o.rotation_euler.z = 3; o.keyframe_insert("rotation_euler", frame=S().frame_end)
 def regarde(n, avec):
-    recadre(); calme(); s = S(); q = n + (" + 3D" if avec else ""); a, b = s.frame_start, s.frame_end; F = [a + (b - a) * k // 6 for k in (1, 3, 5)]
+    recadre(); calme(); s = S(); q = n + (" + 3D" if avec else ""); memoire(q); a, b = s.frame_start, s.frame_end; F = [a + (b - a) * k // 6 for k in (1, 3, 5)]
     if carte() is None: V["barre"].append(q)
     L = []; f0 = AM.prend; AM.prend = lambda *z: (lambda t: (L.append(t is not None), t)[1])(f0(*z)); g = prises(F, 8); AM.prend = f0
     if not g: print("INFO", q, "pas d'aperçu", flush=True); return

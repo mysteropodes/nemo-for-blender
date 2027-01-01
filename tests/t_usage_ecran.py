@@ -2,7 +2,7 @@
 PARTIE : la graine du tirage. Le journal dit chaque geste : rejouer la même graine refait la même suite. USAGE_PROJET=<fichier.blend> : sur une copie de ce projet, avec des modèles 3D en plus, plutôt que sur des compos neuves"""
 import os, shutil, sys, tempfile, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
-from apercu_aide import rien, lance
+from apercu_aide import rien, lance, memoire
 from apercu_aide import AG
 from bl_ext.user_default.nemo_kit import fx_pile
 PROJET = os.environ.get("USAGE_PROJET")
@@ -66,6 +66,7 @@ def lache(): f, E["tire"] = E["tire"], None; ev(*ou(f), "LEFTMOUSE", "RELEASE");
 def pas():
     """Un geste. La tête de lecture est tirée les deux tiers du temps, et le reste arrive pendant ce temps-là"""
     E["n"] += 1
+    if E["n"] % 20 == 0: memoire(E["n"])
     if E["tire"] is not None:
         E["tire"] = max(1, min(FIN_ - 2, E["tire"] + H.randint(-9, 9))); ev(*ou(E["tire"]))
         if H.random() < .15: print("GESTE", E["n"], "lache", lache(), flush=True)

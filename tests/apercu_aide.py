@@ -62,6 +62,10 @@ def chrono(m, n, k):
         try: return f(*a, **q)
         finally: x = C.setdefault("chrono", {}).setdefault(k, [0, 0]); x[0] += 1; x[1] += time.perf_counter() - t
     setattr(m, n, g)
+def memoire(q=""):
+    """Ce que Blender tient en mémoire, en Mo : ce qui monte sans fin finit par l'arrêter"""
+    import subprocess
+    if sys.platform != "win32": print("INFO MÉMOIRE", q, int(subprocess.run(["ps", "-o", "rss=", "-p", str(os.getpid())], capture_output=True, text=True).stdout or 0) // 1024, "Mo", len(bpy.data.scenes), "scènes", len(bpy.data.objects), "objets", len(bpy.data.materials), "matières", len(bpy.data.images), "images", flush=True)
 def chronos(): print("INFO CHRONO", {k: (n, round(t * 1000 / n, 1)) for k, (n, t) in C.get("chrono", {}).items()}, flush=True); C["chrono"] = {}
 # ---------------------------------------------------------------- chercher une image fausse
 def pixels(t):
